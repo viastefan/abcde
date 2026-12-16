@@ -26,6 +26,7 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   const stage = useRef<HTMLDivElement>(null);
   const [play, setPlay] = useState(true);
   const [sicht, setSicht] = useState(false);
+  const [weg, setWeg] = useState(false);
   const [zeit, setZeit] = useState(0);
   const cur = VIDS[sel];
   const dur = cur.dur;
@@ -46,13 +47,13 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
         el.style.setProperty("--g", g.toFixed(4));
       }
       // Hero (Stefan, 16.12.2026): kein Live-Beschnitt mehr (das hat gewackelt). Ab ca. 20 % Hochscrollen
-      // faehrt das Video einmal ueber eine weiche Kurve nach oben raus (CSS-Transition), nicht scroll-gebunden.
+      // pausiert das Video von selbst (kein Ausblenden mehr); es laeuft weiter, sobald man zurueckscrollt.
       const st = stage.current;
       if (hero && st) {
         const h = st.offsetHeight || vh * 0.8;
         // Kopfzeile ~56px; sobald das Video ~20 % seiner Hoehe darueber hinaus ist, faehrt es raus (mit Hysterese zurueck).
         const weg = r.top < 56 - h * (lastWeg ? 0.04 : 0.2);
-        if (weg !== lastWeg) { lastWeg = weg; el.classList.toggle("vr--weg", weg); }
+        if (weg !== lastWeg) { lastWeg = weg; setWeg(weg); }
       }
       const s = r.bottom > 0 && r.top < vh;
       if (s !== lastSicht) { lastSicht = s; setSicht(s); }
@@ -70,7 +71,7 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
 
   // Platzhalter: Timer läuft selbst
   useEffect(() => {
-    if (echt || !play || !sicht) return;
+    if (echt || !play || !sicht || weg) return;
     const id = window.setInterval(() => {
       setZeit((z) => {
         if (z + 0.1 >= dur) { window.setTimeout(weiter, 0); return dur; }
@@ -79,15 +80,15 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
     }, 100);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sel, play, sicht, echt, dur]);
+  }, [sel, play, sicht, weg, echt, dur]);
 
   // Echtes Video folgt Play/Pause und Sichtbarkeit
   useEffect(() => {
     const v = vid.current;
     if (!v) return;
-    if (play && sicht) void v.play().catch(() => undefined);
+    if (play && sicht && !weg) void v.play().catch(() => undefined);
     else v.pause();
-  }, [play, sicht, sel]);
+  }, [play, sicht, weg, sel]);
 
   const p = Math.min(1, zeit / dur);
 
