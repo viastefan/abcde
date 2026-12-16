@@ -2,7 +2,6 @@
 
 import HeroDownload from "./HeroDownload";
 import HeroCards from "./HeroCards";
-import HeroFilm from "./HeroFilm";
 import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { useT } from "@/lib/i18n/client";
@@ -42,7 +41,6 @@ export default function HeroStory() {
   const lines = [`${t("site.hero.line1")} ${t("site.hero.line2")}`.replace(/\s+/g, " ").trim()]; void cut; void full;
   return (
     <div className="hero-stage">
-    <HeroFilm />
     <section className="hero-ap hero-top hero-center relative mx-auto w-full max-w-[1220px] px-6 pb-10 pt-14 sm:px-10 lg:px-16">
       <h1 className="hero-h1 hero-ap-h1 hero-one text-ink">
         {lines.map((l, i) => (

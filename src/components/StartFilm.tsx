@@ -9,8 +9,8 @@ import { useT } from "@/lib/i18n/client";
  * vier Video-Tabs. Nur das Konnektoren-Video ist echt, die anderen Platzhalter.
  */
 const VIDS = [
-  { id: 1, dur: 18, real: "/media/hero/konnektoren", poster: "/media/hero/konnektoren-poster.jpg?v=5" },
-  { id: 2, dur: 24, shot: "/screens/kalender.png" },
+  { id: 0, dur: 18, real: "/media/hero/laptop", poster: "/media/hero/laptop-poster.jpg", exts: ["mp4"] },
+  { id: 1, dur: 18, real: "/media/hero/konnektoren", poster: "/media/hero/konnektoren-poster.jpg?v=5", exts: ["webm", "mp4"] },
   { id: 3, dur: 20, shot: "/screens/heute.png" },
   { id: 4, dur: 22, shot: "/screens/aufgaben.png" },
 ] as const;
@@ -31,9 +31,19 @@ export default function StartFilm() {
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setSicht(e.isIntersecting), { threshold: 0.2 });
-    io.observe(el);
-    return () => io.disconnect();
+    let raf = 0;
+    const calc = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      el.style.setProperty("--g", Math.max(0, Math.min(1, -r.top / (vh * 0.7))).toFixed(4));
+      setSicht(r.bottom > 0 && r.top < vh);
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(calc); };
+    calc();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
   }, []);
 
   const weiter = () => { setSel((i) => (i + 1) % VIDS.length); setZeit(0); };
@@ -60,13 +70,12 @@ export default function StartFilm() {
   const p = Math.min(1, zeit / dur);
 
   return (
-    <div ref={box} className="sf" onClick={(e) => { if (!(e.target as HTMLElement).closest(".sf-glass")) setPlay((x) => !x); }}>
+    <div ref={box} className="sfp"><div className="sfp-in"><div className="sf" onClick={(e) => { if (!(e.target as HTMLElement).closest(".sf-glass")) setPlay((x) => !x); }}>
       <div className="sf-media" key={cur.id}>
         {"real" in cur ? (
           <video ref={vid} poster={cur.poster} autoPlay muted playsInline preload="auto"
             onTimeUpdate={(e) => setZeit(e.currentTarget.currentTime)} onEnded={weiter}>
-            <source src={`${cur.real}.webm?v=6`} type="video/webm" />
-            <source src={`${cur.real}.mp4?v=6`} type="video/mp4" />
+            {cur.exts.map((x) => <source key={x} src={`${cur.real}.${x}?v=6`} type={`video/${x}`} />)}
           </video>
         ) : (
           <div className="sf-ph">
@@ -93,5 +102,6 @@ export default function StartFilm() {
         </span>
       </div>
     </div>
+    </div></div>
   );
 }

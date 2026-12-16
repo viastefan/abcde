@@ -1902,3 +1902,23 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 .site-scope main .hero-stage .hero-split { gap: 0 !important; }
 .site-scope main .hero-stage .hero-sub { margin-top: 4px !important; }
 .site-scope main .hero-stage .hero-ap-links { margin-top: 18px !important; }
+
+/* ===== Hero ohne eigenen Film: Text oben, darunter die pinnende Video-Reihe ===== */
+.site-scope main .hero-stage { min-height: 0 !important; background: transparent !important; overflow: visible !important; clip-path: none !important; margin-left: 0 !important; margin-right: 0 !important; margin-bottom: 32px !important; border-radius: 0 !important; }
+.site-scope main .hero-stage .hero-sub { margin-top: 16px !important; }
+.site-scope main .hero-stage .hero-ap-links { margin-top: 20px !important; }
+.site-scope main .vr--hero { margin-top: 0; }
+.site-scope main .vr--hero .vr-pin { background: var(--color-paper, #fff); }
+.site-scope main .vr--hero .vr-stage { top: 0 !important; left: calc((1 - var(--g)) * 12px) !important; right: calc((1 - var(--g)) * 12px) !important; border-radius: calc(6px * (1 - var(--g))) calc(6px * (1 - var(--g))) 18px 18px !important; }
+/* Karten ohne Hintergrund, aktiv = voll sichtbar mit Fortschritt */
+.site-scope main .vr-card, .site-scope main .vr-card:hover, .site-scope main .vr-card.is-on, .dark .site-scope main .vr-card:hover, .dark .site-scope main .vr-card.is-on { background: transparent !important; }
+.site-scope main .vr-card { padding: 8px 4px; opacity: .5; }
+.site-scope main .vr-card.is-on { opacity: 1; }
+.site-scope main .vr-thumb { border-radius: 6px; }
+.site-scope main .vr-card.is-on .vr-thumb { box-shadow: 0 0 0 2px var(--color-ink); }
+
+/* Start 2: pinnt und waechst wie die Hero-Reihe */
+.sfp { --g: 0; position: relative; height: 260svh; }
+.sfp-in { position: sticky; top: 0; height: 100svh; padding: 10px 0 0; display: flex; align-items: flex-start; justify-content: center; }
+.sfp .sf { width: calc(100% - (1 - var(--g)) * 24px); height: calc(min(80svh, 800px) + (100svh - min(80svh, 800px)) * var(--g)); min-height: 0; border-radius: calc(30px * (1 - var(--g))); clip-path: none; margin-top: calc(10px * (1 - var(--g)) * 0); }
+.s2 .s2-wrap { display: none; }

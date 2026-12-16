@@ -13,7 +13,7 @@ export default function Start2() {
       <main className="w-full">
         <ForceDark />
         <SiteNav infoBar />
-        <div className="s2-wrap"><StartFilm /></div>
+        <StartFilm />
         <StartBelow />
       </main>
       <SiteFooter />

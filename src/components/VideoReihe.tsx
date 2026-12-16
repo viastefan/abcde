@@ -9,15 +9,15 @@ import { useT } from "@/lib/i18n/client";
  * folgt das nächste. Nur das Konnektoren-Video ist echt, die anderen sind Platzhalter.
  */
 const VIDS = [
-  { id: 1, dur: 18, real: "/media/hero/konnektoren", poster: "/media/hero/konnektoren-poster.jpg?v=5" },
-  { id: 2, dur: 24, shot: "/screens/kalender.png" },
+  { id: 0, dur: 18, real: "/media/hero/laptop", poster: "/media/hero/laptop-poster.jpg", exts: ["mp4"] },
+  { id: 1, dur: 18, real: "/media/hero/konnektoren", poster: "/media/hero/konnektoren-poster.jpg?v=5", exts: ["webm", "mp4"] },
   { id: 3, dur: 20, shot: "/screens/heute.png" },
   { id: 4, dur: 22, shot: "/screens/aufgaben.png" },
 ] as const;
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-export default function VideoReihe() {
+export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   const { t } = useT();
   const box = useRef<HTMLElement>(null);
   const vid = useRef<HTMLVideoElement>(null);
@@ -37,7 +37,7 @@ export default function VideoReihe() {
       raf = 0;
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight || 800;
-      const g = Math.max(0, Math.min(1, (-r.top + vh * 0.15) / (vh * 0.7)));
+      const g = Math.max(0, Math.min(1, (-r.top + (hero ? 0 : vh * 0.15)) / (vh * 0.7)));
       el.style.setProperty("--g", g.toFixed(4));
       setSicht(r.bottom > 0 && r.top < vh);
     };
@@ -46,7 +46,7 @@ export default function VideoReihe() {
     window.addEventListener("scroll", on, { passive: true });
     window.addEventListener("resize", on);
     return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
-  }, []);
+  }, [hero]);
 
   const weiter = () => { setSel((i) => (i + 1) % VIDS.length); setZeit(0); };
   const wahl = (i: number) => { setSel(i); setZeit(0); setPlay(true); };
@@ -75,17 +75,16 @@ export default function VideoReihe() {
   const p = Math.min(1, zeit / dur);
 
   return (
-    <section ref={box} className="vr" aria-label={t("site.vid.h2a")}>
+    <section ref={box} className={`vr${hero ? " vr--hero" : ""}`} aria-label={t("site.vid.h2a")}>
       <div className="vr-pin">
-        <h2 className="vr-h">{t("site.vid.h2a")}<span>{t("site.vid.h2b")}</span></h2>
+        {!hero && <h2 className="vr-h">{t("site.vid.h2a")}<span>{t("site.vid.h2b")}</span></h2>}
 
         <div className="vr-stage" onClick={(e) => { if (!(e.target as HTMLElement).closest(".vr-ctl")) setPlay((x) => !x); }}>
           <div className="vr-media" key={cur.id}>
             {"real" in cur ? (
               <video ref={vid} poster={cur.poster} muted playsInline preload="metadata"
                 onTimeUpdate={(e) => setZeit(e.currentTarget.currentTime)} onEnded={weiter}>
-                <source src={`${cur.real}.webm?v=6`} type="video/webm" />
-                <source src={`${cur.real}.mp4?v=6`} type="video/mp4" />
+                {cur.exts.map((x) => <source key={x} src={`${cur.real}.${x}?v=6`} type={`video/${x}`} />)}
               </video>
             ) : (
               <div className="vr-ph">
