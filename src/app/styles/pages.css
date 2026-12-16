@@ -1036,7 +1036,7 @@ html.embed #page-action-slot:empty{display:none}
 
 /* Gruppenbild im Chat: kleiner Schwarm statt drei Punkte (TeamSwarm.tsx). */
 .swarm { position: relative; flex: none; display: block; animation: swarm-turn 29s linear infinite; }
-.swarm i { position: absolute; left: 50%; top: 50%; display: block; transform: translate(var(--x), var(--y)); }
+.swarm i { font-style: normal; position: absolute; left: 50%; top: 50%; display: block; transform: translate(var(--x), var(--y)); }
 .swarm b { display: block; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--pg-card); animation: swarm-turn 29s linear infinite reverse; }
 .swarm.is-flow, .swarm.is-flow b { animation-duration: 52s; }
 .swarm.is-flow i { animation: swarm-flow var(--t) linear infinite; }

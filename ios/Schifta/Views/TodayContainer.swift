@@ -307,11 +307,11 @@ struct TodayContainer: View {
             if entries.count > 1 {
                 Text(T("%d von %d erledigt", doneCount, entries.count)).font(Typo.strong).foregroundStyle(Palette.soft)
             }
-            Button { state.homeRoute = .plan } label: {
+            Button { Haptics.tap(); state.openPlan() } label: {
                 Image(systemName: "calendar").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
                     .frame(width: 38, height: 38).background(Palette.fill, in: Circle())
             }
-            .buttonStyle(PressStyle())
+            .buttonStyle(PressStyle()).accessibilityLabel(T("Plan"))
         }
         .padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 2)
     }

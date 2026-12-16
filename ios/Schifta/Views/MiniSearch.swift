@@ -23,7 +23,7 @@ struct MiniSearch: View {
 
     private var q: String { query.trimmingCharacters(in: .whitespaces).lowercased() }
 
-    private func go(_ r: HomeRoute) { close(); state.selectedTab = 0; state.homeRoute = r }
+    private func go(_ r: HomeRoute) { close(); if r == .plan { state.openPlan() } else { state.selectedTab = 0; state.homeRoute = r } }
 
     private var sections: [Hit] {
         var list: [(String, String, HomeRoute)] = [

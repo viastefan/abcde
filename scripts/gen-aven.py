@@ -77,6 +77,8 @@ if __name__ == "__main__":
     icon(f"{I}/mail-logo.png", 144, .98, 50)
     imageset("BrandMark", 160, lambda p, px, mode, k: icon(p, px, .96, 50, mode))
     imageset("LaunchMorph", 180, launch)
+    # Zeichen in nativen Menues: so gross wie ein Symbol, kraeftige Punkte.
+    imageset("AvenMenu", 26, lambda p, px, mode, k: icon(p, px, .98, 20, mode))
     d = dots(100, "light", 50); dk = dots(100, "dark", 50); mx, my, span = fitted(d); k = 246 / span
     hexa = lambda c: "#" + "".join(f"{round(v * 255):02x}" for v in c)
     body = "".join(f'<circle class="d" style="--l:{hexa(a[4])};--n:{hexa(b[4])}" cx="{128 + (a[1] - mx) * k:.1f}" cy="{128 + (a[2] - my) * k:.1f}" r="{a[3] * k / 2:.1f}" opacity="{a[5]:.2f}"/>' for a, b in zip(d, dk))

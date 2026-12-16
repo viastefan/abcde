@@ -212,13 +212,13 @@ struct CalendarNativeView: View {
                 ForEach(members) { m in
                     Button { filter = (filter == m.email.lowercased() ? nil : m.email.lowercased()) } label: {
                         HStack(spacing: 8) {
-                            Avatar(name: m.displayName, size: 26, email: m.email)
-                                .overlay(Circle().stroke(PersonColor.color(m.email, in: members), lineWidth: 2.5).padding(-2.5))
-                                .padding(.leading, 3)
+                            // Nur Gesicht oder Initialen mit weißem Rand, keine Farbe (Stefan, 16.12.2026). Oben, unten und links gleich viel Luft.
+                            Avatar(name: m.displayName, size: 34, email: m.email)
+                                .padding(2).background(Palette.lift, in: Circle())
                             Text(m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName)
                                 .font(Typo.strong).foregroundStyle(filter == m.email.lowercased() ? Palette.startGlyph : Palette.ink)
                         }
-                        .padding(.leading, 5).padding(.trailing, 13).frame(height: 38)
+                        .padding(.leading, 4).padding(.trailing, 16).frame(height: 46)
                         .background(filter == m.email.lowercased() ? Palette.ink : Palette.fill, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
@@ -232,7 +232,7 @@ struct CalendarNativeView: View {
     private func filterChip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).font(Typo.strong).foregroundStyle(selected ? Palette.startGlyph : Palette.ink)
-                .padding(.horizontal, 18).frame(height: 38)
+                .padding(.horizontal, 20).frame(height: 46)
                 .background(selected ? Palette.ink : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle())

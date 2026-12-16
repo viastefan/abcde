@@ -179,7 +179,7 @@ final class Reminders: NSObject, ObservableObject {
         case "tasks":
             if state.lens == .worker { state.selectedTab = 1 } else { state.selectedTab = 0; state.homeRoute = .tasks }
         case "chat": state.openChat()
-        case "plan": state.selectedTab = 0; state.homeRoute = .plan
+        case "plan": state.openPlan()
         case "inbox": state.selectedTab = 0; state.homeRoute = .inbox
         default: state.selectedTab = 0
         }

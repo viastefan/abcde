@@ -65,8 +65,12 @@ export default function OperatorStart({
   const doneCount = steps.filter((s) => s.done).length;
   if (doneCount === steps.length) return null;
 
-  const scrollTo = (id: string) =>
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const scrollTo = (id: string) => {
+    // Die Ziele liegen auf eigenen Seiten der Leitung: erst dorthin wechseln, dann hinscrollen.
+    const view = id === "start-plaene" ? "plan" : "firma";
+    for (const name of ["schifta:team-view", "schifta:team-view-now"]) window.dispatchEvent(new CustomEvent(name, { detail: view }));
+    window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+  };
 
   return (
     <div className="mt-6 rounded-card p-5 ring-1 ring-line">

@@ -2,12 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import { useT } from "@/lib/i18n/client";
+import BuehneUi from "./BuehneUi";
 
 /**
  * Funktionsabschnitt (Stefan, 16.12.2026): links oben die Überschrift, darunter die Erklärung,
- * rechts die echten App-Screens. Kein Scroll-Pinning, nur ein sanftes Einblenden.
+ * rechts nur die passenden Bausteine der App. Kein Scroll-Pinning, nur ein sanftes Einblenden.
  */
-export default function BuehneApp({ k, ids, phones }: { k: "admin" | "worker"; ids: string[]; phones: [string, string] }) {
+export default function BuehneApp({ k, ids }: { k: "admin" | "worker"; ids: string[] }) {
   const { t } = useT();
   const box = useRef<HTMLElement>(null);
 
@@ -31,7 +32,7 @@ export default function BuehneApp({ k, ids, phones }: { k: "admin" | "worker"; i
           <p className="bz-big">{ids.map((id) => t(`site.szene.${id}`)).join(" ")}</p>
         </div>
         <div className="bz-ui" aria-hidden>
-          <img className="bz-shot" src={`/screens/${phones[0]}.png`} alt="" loading="lazy" draggable={false} />
+          <BuehneUi k={k} />
         </div>
       </div>
     </section>

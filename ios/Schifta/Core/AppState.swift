@@ -262,6 +262,12 @@ final class AppState: ObservableObject {
         return error.localizedDescription
     }
 
+    /// Zum Plan immer über den eigenen Reiter. Vorher öffnete er sich auf „Heute", und die Leiste unten blieb dort stehen.
+    func openPlan() {
+        homeRoute = nil
+        selectedTab = lens == .admin ? 3 : lens == .client ? 1 : 2
+    }
+
     // MARK: Laden
 
     func refreshAll() async {

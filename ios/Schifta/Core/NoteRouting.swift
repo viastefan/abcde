@@ -9,7 +9,7 @@ enum NoteTarget: Identifiable {
 }
 
 extension AppState {
-    private func route(_ r: HomeRoute) { selectedTab = 0; homeRoute = r }
+    private func route(_ r: HomeRoute) { if r == .plan { openPlan() } else { selectedTab = 0; homeRoute = r } }
 
     func open(_ n: AppNotification) {
         Haptics.tap()

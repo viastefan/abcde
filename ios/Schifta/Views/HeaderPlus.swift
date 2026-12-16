@@ -3,8 +3,6 @@ import SwiftUI
 /// Das „+“ rechts im Header, auf jeder Hauptseite gleich (Stefan, 15.12.2026).
 struct PlusMenu: View {
     @EnvironmentObject private var state: AppState
-    @State private var hub = false
-    @State private var pending: CreateKind?
     @State private var active: CreateKind?
     @State private var aven = false
 
@@ -27,15 +25,16 @@ struct PlusMenu: View {
         if state.lens == .admin, state.selectedTab == 2 {
             siteMenu
         } else if state.lens != .client {
-            Button { Haptics.tap(); hub = true } label: {
+            // Das Menü des Systems statt eines Blatts von unten (Stefan, 16.12.2026, 15:07 Uhr).
+            Menu {
+                Button { state.avenDraft = nil; aven = true } label: { avenLabel(T("Mit Aven besprechen")) }
+                Section { ForEach(order.prefix(2)) { entry($0) } }
+                Section { ForEach(order.dropFirst(2)) { entry($0) } }
+            } label: {
                 HeadIcon("plus")
             }
+            .menuOrder(.fixed)
             .accessibilityLabel(T("Neu"))
-            .sheet(isPresented: $hub, onDismiss: { if let p = pending { pending = nil; go(p) } }) {
-                CreateHubSheet(order: order) { pending = $0 }
-                    .presentationDetents([.height(CreateHubSheet.height(for: order.count) + 10)])
-                    .schiftaSheet()
-            }
             // Aven immer als ganze Seite, egal woher.
             .fullScreenCover(isPresented: $aven) { AvenAskSheet().environmentObject(state).preferredColorScheme(state.theme.scheme) }
             .sheet(item: $active) { kind in
@@ -54,11 +53,31 @@ struct PlusMenu: View {
         }
     }
 
+    /// Vor Aven steht immer ihre echte Iris, kein Symbol.
+    private func avenLabel(_ title: String) -> some View {
+        Label { Text(title) } icon: { Image("AvenMenu").renderingMode(.original) }
+    }
+
+    private func entry(_ k: CreateKind) -> some View {
+        Button { go(k) } label: {
+            switch k {
+            case .task: Label(T("Aufgabe"), systemImage: "checklist")
+            case .plan: Label(T("Einsatz planen"), systemImage: "calendar.badge.plus")
+            case .site: Label(T("Neues Objekt"), systemImage: "building.2")
+            case .invite: Label(T("Mitarbeiter einladen"), systemImage: "person.badge.plus")
+            case .absence: Label(T("Abwesenheit"), systemImage: "airplane")
+            case .material: Label(T("Material"), systemImage: "shippingbox")
+            case .message: Label(T("Nachricht"), systemImage: "bubble.left")
+            case .ai: avenLabel(T("Aven"))
+            }
+        }
+    }
+
     /// Auf „Objekte": das Menü des Systems (ab iOS 26 Liquid Glass), nur mit dem, was Objekte betrifft (Stefan, 16.12.2026).
     private var siteMenu: some View {
         Menu {
             Button { state.noteTarget = .site } label: { Label(T("Neues Objekt"), systemImage: "building.2") }
-            Button { state.noteTarget = .siteAven } label: { Text(T("Mit Aven anlegen")) }
+            Button { state.noteTarget = .siteAven } label: { avenLabel(T("Mit Aven anlegen")) }
             Section(T("Importieren")) {
                 Button { state.noteTarget = .importSites } label: { Label(T("Aus anderer App oder Excel"), systemImage: "square.and.arrow.down") }
                 Button { state.noteTarget = .connectors } label: { Label(T("Über Claude oder ChatGPT"), systemImage: "link") }
