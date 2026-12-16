@@ -161,6 +161,13 @@ fun SettingsPage(
         )
         VSpace(14.dp)
         RowGroup {
+            NavRow(
+                stringResource(R.string.help),
+                {
+                    val ok = Intents.mailSupport(context, "Schifta ${BuildConfig.VERSION_NAME}, Android ${android.os.Build.VERSION.RELEASE}, ${android.os.Build.MODEL}", "")
+                    if (!ok) vm.say(UiText.Plain(BuildConfig.SUPPORT_EMAIL))
+                },
+            )
             NavRow(stringResource(R.string.privacy), { Intents.openUrl(context, Intents.PRIVACY_URL) })
             NavRow(stringResource(R.string.imprint), { Intents.openUrl(context, Intents.IMPRINT_URL) })
             NavRow(

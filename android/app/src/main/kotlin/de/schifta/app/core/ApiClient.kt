@@ -123,6 +123,7 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
             put("lat", geo.lat)
             put("lng", geo.lng)
             geo.accuracy?.let { put("accuracy", it) }
+            if (geo.simulated == true) put("simulated", true)
         }
     }
 

@@ -18,6 +18,8 @@ data class GeoPoint(
     val lng: Double = 0.0,
     val accuracy: Double? = null,
     val at: String? = null,
+    /** Künstlicher Standort (Fake-GPS) erkannt. */
+    val simulated: Boolean? = null,
 )
 
 @Serializable

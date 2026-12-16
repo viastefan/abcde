@@ -45,14 +45,15 @@ jobs:
   bedienen:
     needs: bauen
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
           - { api: 26, target: default, profile: "Nexus 5" }
           - { api: 30, target: google_apis, profile: "pixel_3a" }
-          - { api: 36, target: google_apis, profile: "pixel_7" }
+          - { api: 34, target: google_apis, profile: "pixel_6" }
+          - { api: 36, target: google_apis, profile: "pixel_5", gpu: swiftshader }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -73,7 +74,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 6G
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu ${{ matrix.gpu || 'swiftshader_indirect' }} -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash .github/bedienen.sh
       - uses: actions/upload-artifact@v4

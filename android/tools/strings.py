@@ -12,6 +12,7 @@ from pathlib import Path
 LANGS = ["de", "en", "pl", "ru"]
 
 S = {
+    "help": ["Hilfe per E-Mail", "Help by email", "Pomoc e-mailem", "Помощь по почте"],
     # ── Bereiche (ui/web) ───────────────────────────────────────────────
     "yes": ["Ja", "Yes", "Tak", "Да"],
     "ok": ["Verstanden", "OK", "Rozumiem", "Понятно"],

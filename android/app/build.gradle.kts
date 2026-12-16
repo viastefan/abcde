@@ -32,10 +32,8 @@ android {
         buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
         buildConfigField("String", "SUPPORT_EMAIL", "\"stefandirnberger@viawen.com\"")
 
-        // Nur die Sprachen ausliefern, die die App wirklich hat.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        resourceConfigurations += listOf("de", "en", "pl", "ru")
     }
 
     signingConfigs {
@@ -71,6 +69,8 @@ android {
         buildConfig = true
     }
     androidResources {
+        // Nur die Sprachen ausliefern, die die App wirklich hat.
+        localeFilters += listOf("de", "en", "pl", "ru")
         // Sprach-Auswahl pro App (Android 13+): locales_config liegt von Hand in res/xml.
         generateLocaleConfig = false
     }

@@ -37,10 +37,21 @@ class RundgangTest {
     private fun find(text: String, wait: Long = 20_000): UiObject2? =
         device.wait(Until.findObject(By.text(text)), wait) ?: device.findObject(By.desc(text))
 
+    /** Der Emulator selbst hängt manchmal („System UI reagiert nicht"): warten, nicht schließen. */
+    private fun calm() {
+        device.findObject(By.res("android:id/aerr_wait"))?.let {
+            it.click()
+            Thread.sleep(3_000)
+        }
+    }
+
     private fun need(text: String, wait: Long = 20_000): UiObject2 {
         find(text, wait)?.let { return it }
+        calm()
+        find(text, 10_000)?.let { return it }
         photo("fehlt")
-        fail("Nicht gefunden: $text")
+        val seen = device.findObjects(By.text(Pattern.compile("(?s).*\\S.*"))).mapNotNull { runCatching { it.text }.getOrNull() }
+        fail("Nicht gefunden: $text. Zu sehen: $seen (${device.currentPackageName})")
         throw IllegalStateException()
     }
 
