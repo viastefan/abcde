@@ -1522,7 +1522,7 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
           <TimeInput className={field}  value={end} onChange={(e) => { touched.current = true; setEnd(e.target.value); }} aria-label={tr("cal.end")} />
         </div>
         {clashNow && (
-          <div className="rounded-2xl bg-[#fbe9e3] px-4 py-3 text-[14.5px] font-semibold text-[#9a2f17] dark:bg-[#3a2621] dark:text-[#f19a7f]" role="alert">
+          <div className="rounded-2xl bg-[#fbe9e3] px-4 py-3 text-[14.5px] font-semibold text-[#9a2f17] dark:bg-[#3a2621] dark:text-[#7fabf1]" role="alert">
             Überschneidung: {first || "Die Person"} ist {clashNow.startTime}{clashNow.endTime ? `–${clashNow.endTime}` : ""} bei {clashNow.label || clashNow.title}.
             <button
               type="button"

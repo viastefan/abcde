@@ -1,14 +1,21 @@
 import SwiftUI
 
-/// Das Zeichen für „Dein erstes Objekt" (Stefan, 16.12.2026): Avens Kugel baut ein kleines
-/// Haus. Dieselben Punkte sammeln sich, wachsen von unten nach oben zum Gebäude, die
-/// Fenster gehen nacheinander an, dann wird wieder die Kugel daraus. Es schwebt allein,
-/// ohne Punkte im Hintergrund. Ein Tipp baut neu.
+/// Was Avens Punkte bauen können: vier Gebäude im Wechsel und der Kalender.
+enum DotForm: CaseIterable { case tower, home, shop, school, calendar }
+
+/// Das Zeichen für „Dein erstes Objekt" (Stefan, 16.12.2026): Avens Kugel baut ein Gebäude.
+/// Dieselben Punkte sammeln sich, wachsen von unten nach oben, die Fenster gehen nacheinander
+/// an, dann wird wieder die Kugel daraus und das nächste Gebäude entsteht: Hochhaus,
+/// Einfamilienhaus, Laden, Schule. Es schwebt allein. Ein Tipp baut gleich das nächste.
 struct DotHouse: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var size: CGFloat = 88
+    var forms: [DotForm] = [.tower, .home, .shop, .school]
 
+    @State private var first = 0
+    /// Jedes Öffnen fängt mit dem nächsten Gebäude an.
+    @MainActor private static var turn = 0
     @State private var start = Date.timeIntervalSinceReferenceDate
 
     private enum Part { case wall, window, door }
@@ -20,25 +27,64 @@ struct DotHouse: View {
         let lit: Double
     }
 
-    /// Ein richtiges Hochhaus: gut doppelt so hoch wie breit, vier Stockwerke mit Fenstern über dem Eingang.
-    private static let height = 2.18
+    private struct Shape { let dots: [Dot]; let height: Double }
+    private static let gap = 0.082
     private static let loop = 11.0
-    private static let dots: [Dot] = build()
 
-    private static func build() -> [Dot] {
-        let wide = 0.98, deep = 0.74, gap = 0.082
-        let rows = Int((height / gap).rounded())
+    /// Alle Formen haben gleich viele Punkte, damit die Kugel beim Wechsel nicht springt.
+    private static let shapes: [DotForm: Shape] = {
+        let raw = DotForm.allCases.map { ($0, make($0)) }
+        let most = raw.map { $0.1.dots.count }.max() ?? 1
+        var out: [DotForm: Shape] = [:]
+        for (form, shape) in raw {
+            let n = shape.dots.count
+            out[form] = Shape(dots: (0..<most).map { shape.dots[$0 % n] }, height: shape.height)
+        }
+        return out
+    }()
+
+    private static func make(_ form: DotForm) -> Shape {
         var out: [Dot] = []
+        switch form {
+        case .tower:
+            // Gut doppelt so hoch wie breit, vier Stockwerke über dem Eingang.
+            box(&out, x: 0, wide: 0.98, deep: 0.74, top: -1.09, bottom: 1.09)
+            return Shape(dots: out, height: 2.18)
+        case .home:
+            box(&out, x: 0, wide: 1.36, deep: 0.94, top: -0.15, bottom: 0.75, lid: false)
+            roof(&out, wide: 1.36, deep: 0.94, ridge: -0.85, eaves: -0.15)
+            return Shape(dots: out, height: 1.6)
+        case .shop:
+            box(&out, x: 0, wide: 1.8, deep: 0.98, top: -0.46, bottom: 0.46)
+            return Shape(dots: out, height: 0.92)
+        case .school:
+            box(&out, x: -0.32, wide: 1.15, deep: 0.8, top: -0.17, bottom: 0.82, door: false, right: false)
+            box(&out, x: 0.58, wide: 0.66, deep: 0.8, top: -0.82, bottom: 0.82, cutLeftBelow: -0.17)
+            return Shape(dots: out, height: 1.64)
+        case .calendar:
+            page(&out)
+            return Shape(dots: out, height: 1.62)
+        }
+    }
 
-        func face(_ length: Double, door: Bool, shift: Int, normal: SIMD3<Double>, place: (Double, Double) -> SIMD3<Double>) {
+    /// Ein Quader aus Punkten: Fenster in Reihen, unten die Tür. Nach unten wächst y.
+    private static func box(_ out: inout [Dot], x cx: Double, wide: Double, deep: Double, top: Double, bottom: Double,
+                            door: Bool = true, lid: Bool = true, right: Bool = true, cutLeftBelow: Double? = nil) {
+        let height = bottom - top
+        let rows = Int((height / gap).rounded())
+        let floors = max(0, (rows - 5) / 5)
+
+        func face(_ length: Double, door: Bool, shift: Int, normal: SIMD3<Double>, keep: (Double) -> Bool = { _ in true }, place: (Double, Double) -> SIMD3<Double>) {
             let cols = Int((length / gap).rounded())
             let panes = (cols - 1) / 4
             let edge = Int((Double(cols - (panes * 4 - 2)) / 2).rounded())
             for j in 0...rows {
+                let y = top + Double(j) / Double(rows) * height
+                guard keep(y) else { continue }
                 for i in 0...cols {
                     let up = rows - j
                     let q = i - edge
-                    let inRow = j >= 2 && j < rows - 5 && (j - 2) % 5 < 3
+                    let inRow = j >= 2 && (j - 2) / 5 < floors && (j - 2) % 5 < 3
                     let inPane = q >= 0 && q < panes * 4 && q % 4 < 3
                     var part = Part.wall
                     var lit = 0.0
@@ -49,25 +95,89 @@ struct DotHouse: View {
                     } else if door && up < 4 && abs(Double(i) - Double(cols) / 2) <= 1.5 {
                         part = .door
                     }
-                    let u = Double(i) / Double(cols) - 0.5
-                    let v = (Double(j) / Double(rows) - 0.5) * height
-                    out.append(Dot(at: place(u, v), normal: normal, part: part, lit: lit))
+                    out.append(Dot(at: place(Double(i) / Double(cols) - 0.5, y), normal: normal, part: part, lit: lit))
                 }
             }
         }
 
-        face(wide, door: true, shift: 0, normal: SIMD3(0, 0, 1)) { u, v in SIMD3(u * wide, v, deep / 2) }
-        face(deep, door: false, shift: 2, normal: SIMD3(1, 0, 0)) { u, v in SIMD3(wide / 2, v, u * deep) }
-        face(deep, door: false, shift: 4, normal: SIMD3(-1, 0, 0)) { u, v in SIMD3(-wide / 2, v, u * deep) }
+        face(wide, door: door, shift: 0, normal: SIMD3(0, 0, 1)) { u, y in SIMD3(cx + u * wide, y, deep / 2) }
+        if right { face(deep, door: false, shift: 2, normal: SIMD3(1, 0, 0)) { u, y in SIMD3(cx + wide / 2, y, u * deep) } }
+        face(deep, door: false, shift: 4, normal: SIMD3(-1, 0, 0), keep: { y in cutLeftBelow.map { y < $0 } ?? true }) { u, y in SIMD3(cx - wide / 2, y, u * deep) }
+        guard lid else { return }
         let a = Int((wide / gap).rounded()), b = Int((deep / gap).rounded())
         for i in 0...a {
             for j in 0...b {
-                let x = (Double(i) / Double(a) - 0.5) * wide
-                let z = (Double(j) / Double(b) - 0.5) * deep
-                out.append(Dot(at: SIMD3(x, -height / 2, z), normal: SIMD3(0, -1, 0), part: .wall, lit: 0))
+                let x: Double = cx + (Double(i) / Double(a) - 0.5) * wide
+                let z: Double = (Double(j) / Double(b) - 0.5) * deep
+                out.append(Dot(at: SIMD3<Double>(x, top, z), normal: SIMD3<Double>(0, -1, 0), part: .wall, lit: 0))
             }
         }
-        return out
+    }
+
+    /// Satteldach: zwei schräge Flächen und die beiden Giebel.
+    private static func roof(_ out: inout [Dot], wide: Double, deep: Double, ridge: Double, eaves: Double) {
+        let over = 0.06, rise = eaves - ridge, half = deep / 2 + over
+        let slope = (rise * rise + half * half).squareRoot()
+        let cols = Int(((wide + 2 * over) / gap).rounded()), rows = Int((slope / gap).rounded())
+        for side in [1.0, -1.0] {
+            let ny: Double = -half / slope, nz: Double = side * rise / slope
+            let normal = SIMD3<Double>(0, ny, nz)
+            for j in 0...rows {
+                let v = Double(j) / Double(rows)
+                for i in 0...cols {
+                    let x: Double = (Double(i) / Double(cols) - 0.5) * (wide + 2 * over)
+                    let y: Double = ridge + v * rise, z: Double = side * v * half
+                    out.append(Dot(at: SIMD3<Double>(x, y, z), normal: normal, part: .wall, lit: 0))
+                }
+            }
+        }
+        for side in [1.0, -1.0] {
+            for j in 1...rows {
+                let v = Double(j) / Double(rows)
+                let n = max(1, Int((v * deep / gap).rounded()))
+                for i in 0...n {
+                    let y: Double = ridge + v * rise, z: Double = (Double(i) / Double(n) - 0.5) * v * deep
+                    out.append(Dot(at: SIMD3<Double>(side * wide / 2, y, z), normal: SIMD3<Double>(side, 0, 0), part: .wall, lit: 0))
+                }
+            }
+        }
+    }
+
+    /// Kalenderblatt: dunkler Kopf mit zwei Ringen, darunter die Tage. Sie gehen der Reihe nach gelb an.
+    private static func page(_ out: inout [Dot]) {
+        let step = 0.07, wide = 1.54, top = -0.62, deep = 0.16
+        let cols = 22, rows = 20
+        for j in 0...rows {
+            for i in 0...cols {
+                let x: Double = (Double(i) / Double(cols) - 0.5) * wide
+                let at = SIMD3<Double>(x, top + Double(j) * step, deep / 2)
+                var part = Part.door
+                var lit = 0.0
+                let q = i - 2, r = j - 7
+                if j < 5 || i == 0 || i == cols || j == rows { part = .wall }
+                else if q >= 0, q < 20, q % 4 < 3, r >= 0, r < 12, r % 4 < 3 {
+                    let day = r / 4 * 5 + q / 4
+                    part = .window
+                    lit = Double(day) * 0.2
+                }
+                out.append(Dot(at: at, normal: SIMD3(0, 0, 1), part: part, lit: lit))
+                // Kanten, damit das Blatt Dicke hat.
+                if i == 0 || i == cols {
+                    for z in [0.0, -deep / 2] { out.append(Dot(at: SIMD3(at.x, at.y, z), normal: SIMD3(i == 0 ? -1 : 1, 0, 0), part: .wall, lit: 0)) }
+                }
+                if j == 0 {
+                    for z in [0.0, -deep / 2] { out.append(Dot(at: SIMD3(at.x, at.y, z), normal: SIMD3(0, -1, 0), part: .wall, lit: 0)) }
+                }
+            }
+        }
+        for x in [-0.42, 0.42] {
+            for j in 0..<4 {
+                for i in 0..<3 {
+                    let px: Double = x + Double(i - 1) * step, py: Double = top - 0.22 + Double(j) * step
+                    out.append(Dot(at: SIMD3<Double>(px, py, deep / 2), normal: SIMD3(0, 0, 1), part: .wall, lit: 0))
+                }
+            }
+        }
     }
 
     private static func clamp(_ v: Double) -> Double { min(1, max(0, v)) }
@@ -87,9 +197,15 @@ struct DotHouse: View {
         }
         .frame(width: size, height: size * 1.3)
         .contentShape(Rectangle())
-        .onTapGesture { Haptics.tap(); start = Date.timeIntervalSinceReferenceDate }
-        .onAppear { start = Date.timeIntervalSinceReferenceDate }
+        .onTapGesture { Haptics.tap(); begin() }
+        .onAppear { begin() }
         .accessibilityHidden(true)
+    }
+
+    private func begin() {
+        first = Self.turn
+        Self.turn += 1
+        start = Date.timeIntervalSinceReferenceDate
     }
 
     private func draw(_ g: inout GraphicsContext, _ canvas: CGSize, _ t: Double, _ lift: Double) {
@@ -104,14 +220,16 @@ struct DotHouse: View {
         let off: SIMD3<Double> = dark ? SIMD3(0.35, 0.33, 0.3) : SIMD3(0.81, 0.78, 0.74)
         // Licht in den Fenstern: warmes Gelb, kein Orange. Die Tür bleibt grau.
         let warm: SIMD3<Double> = dark ? SIMD3(0.95, 0.78, 0.25) : SIMD3(0.95, 0.75, 0.16)
-        let n = Self.dots.count
+        let round = reduceMotion ? 0 : Int(t / Self.loop)
+        guard let shape = Self.shapes[forms[(first + round) % max(1, forms.count)]] else { return }
+        let n = shape.dots.count
         let lightsOut = 1 - Self.ease((c - 9.2) / 0.4)
 
         for i in 0..<n {
-            let d = Self.dots[i]
+            let d = shape.dots[i]
             let di = Double(i)
             let seed = (di * 0.6180339887).truncatingRemainder(dividingBy: 1)
-            let up = d.at.y / Self.height + 0.5
+            let up = d.at.y / shape.height + 0.5
             // Von unten nach oben bauen, von oben nach unten wieder lösen.
             let grow = Self.ease((c - 1.1 - (1 - up) - seed * 0.35) / 0.9)
             let melt = Self.ease((c - 9.4 - up * 0.5 - seed * 0.3) / 0.8)

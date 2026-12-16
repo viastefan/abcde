@@ -23,7 +23,7 @@ export default function AiConsent({ onDone }: { onDone: (yes: boolean) => void }
       <h3 className="text-[18px] tracking-tight">{t("ai.ok.title")}</h3>
       <p className="mt-2 text-[15px] leading-[1.5] text-soft">
         {t("ai.ok.text")}{" "}
-        <a href="/datenschutz" target="_blank" rel="noreferrer" className="font-semibold text-ink underline underline-offset-4">{t("ai.ok.more")}</a>
+        <a href="/datenschutz" target="_blank" rel="noreferrer" className="font-semibold text-link underline underline-offset-4">{t("ai.ok.more")}</a>
       </p>
       {failed && <p role="status" className="mt-2 text-[15px] font-semibold text-danger">{t("sd.failed")}</p>}
       <div className="mt-4 flex gap-2">

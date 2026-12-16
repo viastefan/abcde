@@ -241,7 +241,7 @@ struct ObjectDetailView: View {
                             Image(systemName: "play.fill").font(.mark(16, .heavy))
                             Text(T("Schicht hier starten")).font(.pt(18, .bold))
                         }
-                        .foregroundStyle(Palette.paper).frame(maxWidth: .infinity, minHeight: 58).background(Palette.ink, in: Capsule())
+                        .foregroundStyle(Palette.paper).frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -350,7 +350,7 @@ struct ObjectDetailView: View {
                 Text(title).font(.pt(14.5, .bold)).foregroundStyle(Palette.ink)
             }
             .padding(.horizontal, 14).frame(height: 40)
-            .background(Palette.surface, in: Capsule())
+            .background(Palette.surface, in: Capsule()).environment(\.onCard, true)
         }
         .buttonStyle(PressStyle())
     }
@@ -371,7 +371,7 @@ struct ObjectDetailView: View {
             Text(label).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 13)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous)).environment(\.onCard, true)
     }
 
     // Wirtschaftlichkeit
@@ -523,7 +523,7 @@ struct ObjectDetailView: View {
                     }
                 }
                 .padding(.vertical, 4)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
             }
         }
     }
@@ -569,7 +569,7 @@ struct ObjectDetailView: View {
                     if i < min(tasks.count, 8) - 1 { Divider().padding(.leading, 52).opacity(0.5) }
                 }
             }
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
         }
     }
 
@@ -608,7 +608,7 @@ struct ObjectDetailView: View {
                         if i < rows.count - 1 { Divider().padding(.leading, 56).opacity(0.5) }
                     }
                 }
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
             }
         }
     }
@@ -696,7 +696,7 @@ struct ObjectDetailView: View {
                         Spacer(minLength: 0)
                         Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                     }
-                    .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
                 }.buttonStyle(PressStyle())
             }
         }
@@ -720,7 +720,7 @@ struct ObjectDetailView: View {
                             Spacer(minLength: 0)
                             Image(systemName: "arrow.up.right").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
                         }
-                        .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).environment(\.onCard, true)
                     }.buttonStyle(PressStyle())
                 }
             }

@@ -5,6 +5,7 @@ import SwiftUI
 /// Leiste mit 3D-Zeichen: Nachtragen, Abwesenheit, Material, Aufgaben, Formulare …
 struct QuickAccessStrip: View {
     let isLead: Bool
+    @EnvironmentObject private var state: AppState
 
     private func web(_ title: String, section: String) -> some View {
         WebSectionView(section: section, tab: nil).ignoresSafeArea(edges: .bottom).background(Palette.paper)
@@ -27,7 +28,8 @@ struct QuickAccessStrip: View {
             list += [("vertraege", "i3d-vertrag", T("Verträge")), ("rechnungen", "i3d-rechnung", T("Rechnungen")),
                      ("loehne", "i3d-uhr", T("Löhne")), ("kontrolle", "i3d-kontrolle", T("Kontrolle"))]
         }
-        return list
+        // Ohne Objekt gibt es noch nichts abzugehen, zu kontrollieren oder zu belohnen.
+        return state.sites.isEmpty ? list.filter { !["rundgang", "nachtrag", "punkte", "kontrolle", "loehne"].contains($0.0) } : list
     }
 
     var body: some View {
@@ -135,7 +137,7 @@ struct FirstStepsCard: View {
 
     private func pill(_ t: String) -> some View {
         Text(t).font(.pt(14.5, .heavy)).foregroundStyle(Palette.startGlyph)
-            .padding(.horizontal, 16).frame(height: 38).background(Palette.ink, in: Capsule())
+            .padding(.horizontal, 16).frame(height: 38).background(Palette.action, in: Capsule())
     }
 
     @ViewBuilder
@@ -170,7 +172,7 @@ struct FirstStepsCard: View {
                         Button { submit(key) } label: {
                             Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Speichern")) } }
                                 .font(.pt(15, .heavy)).foregroundStyle(Palette.startGlyph)
-                                .frame(maxWidth: .infinity, minHeight: 46).background(Palette.ink, in: Capsule())
+                                .frame(maxWidth: .infinity, minHeight: 46).background(Palette.action, in: Capsule())
                         }.buttonStyle(PressStyle()).disabled(busy || a.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                 }

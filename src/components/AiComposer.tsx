@@ -380,7 +380,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
     const v = value.toLowerCase();
     const hour = new Date().getHours();
     const greet = /^(hi|hallo|hey|guten (morgen|tag|abend)|was geht|na)\b/.test(v.trim());
-    const salutation = hour < 11 ? "Guten Morgen" : hour < 18 ? "Guten Tag" : "Guten Abend";
+    const salutation = hour < 11 ? "Guten Morgen" : hour < 17 ? "Guten Tag" : "Guten Abend";
     try {
       const today = new Date().toISOString().slice(0, 10);
       if (admin) {

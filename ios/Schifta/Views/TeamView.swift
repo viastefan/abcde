@@ -34,14 +34,17 @@ struct TeamView: View {
     }
 
     var body: some View {
-        Group {
-            if mode == 1 { ChatListView(top: AnyView(switcher)) } else { teamStack }
+        NavigationStack {
+            SoftSwitch(second: mode == 1) { teamPage } b: { ChatListView(embedded: true) }
+                .safeAreaInset(edge: .top, spacing: 0) { switcher }
+                .pageTitle(T("Team"))
+                .toolbar { MenuToolbar(); PlusToolbar(place: .team) }
         }
     }
 
     /// Unter der Kopfleiste, damit Profil und Plus frei bleiben; unten läuft der Grund weich aus.
     private var switcher: some View {
-        Picker("", selection: $mode.animation(.schifta)) {
+        Picker("", selection: $mode) {
             Text(T("Team")).tag(0)
             Text(state.chatUnread > 0 ? T("Chat (%d)", state.chatUnread) : T("Chat")).tag(1)
         }
@@ -53,8 +56,7 @@ struct TeamView: View {
         }
     }
 
-    private var teamStack: some View {
-        NavigationStack {
+    private var teamPage: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 26) {
                     hero
@@ -69,11 +71,8 @@ struct TeamView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 120)
             }
-            .safeAreaInset(edge: .top, spacing: 0) { switcher }
             .avenPullAtEnd(state.lens != .client)
             .pageBackground()
-            .pageTitle(T("Team"))
-            .toolbar { MenuToolbar(); PlusToolbar() }
             .refreshable { await reload() }
             .task { await reload() }
             .onChange(of: showInvite) { _, on in if !on { Task { await reload() } } }
@@ -84,7 +83,6 @@ struct TeamView: View {
                     .presentationDetents(Metrics.tall).schiftaSheet()
             }
             .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents(Metrics.tall).schiftaSheet() }
-        }
     }
 
     /// Kopf: alle Gesichter übereinander, Zahl, Einladen.
@@ -105,21 +103,24 @@ struct TeamView: View {
                 }
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text(T("%d Personen", members.count)).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+                Text(members.count == 1 ? T("1 Person") : T("%d Personen", members.count)).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
                 Text([T("%d aktiv", leads.count + active.count), waiting.isEmpty ? nil : T("%d eingeladen", waiting.count)].compactMap { $0 }.joined(separator: " · "))
                     .font(Typo.body.weight(.semibold)).foregroundStyle(Palette.soft)
             }
             if state.lens == .admin {
                 Button { showInvite = true } label: {
-                    Label(T("Mitarbeiter einladen"), systemImage: "person.badge.plus")
-                        .font(.pt(16, .heavy)).foregroundStyle(Palette.startGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 52).background(Palette.ink, in: Capsule())
+                    HStack(alignment: .center, spacing: 9) {
+                        Image(systemName: "plus").font(.mark(15, .heavy))
+                        Text(T("Mitarbeiter einladen")).font(.pt(17, .heavy))
+                    }
+                        .foregroundStyle(Palette.startGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 52).background(Palette.action, in: Capsule())
                 }.buttonStyle(PressStyle())
             }
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 36, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 36, style: .continuous)).environment(\.onCard, true)
     }
 
     /// Offene Einladungen: jede eine eigene runde Box. Antippen zeigt alle Einzelheiten.
@@ -183,7 +184,7 @@ struct TeamView: View {
                         ForEach(list) { m in row(m) }
                     }
                     .padding(6)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous)).environment(\.onCard, true)
                 }
             }
         }
@@ -350,7 +351,7 @@ struct SitesView: View {
         .avenPullAtEnd(state.lens != .client)
         .pageBackground()
         .pageTitle(T("Objekte"))
-        .toolbar { if !embedded { MenuToolbar(); PlusToolbar() } }
+        .toolbar { if !embedded { MenuToolbar(); PlusToolbar(place: .team) } }
         .refreshable { await load() }
         .task { await load() }
         .navigationDestination(item: $selected) { ObjectDetailView(row: $0) }
@@ -400,7 +401,7 @@ struct SitesView: View {
             }
         }
         .padding(14)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous)).environment(\.onCard, true)
     }
 
     private func mapURL(_ item: Item) -> URL? {

@@ -702,7 +702,7 @@ struct ImportFlow: View {
                         model.assign(who.filter { model.strangers.contains($0.key) }, known: Set(team.map(\.email)), state)
                     } label: {
                         Text(T("Zuordnen")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
-                            .frame(maxWidth: .infinity, minHeight: 50).background(Palette.ink, in: Capsule())
+                            .frame(maxWidth: .infinity, minHeight: 50).background(Palette.action, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(model.busy)
                 }

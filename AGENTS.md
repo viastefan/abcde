@@ -222,3 +222,24 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 ## Adresse und Städte (16.12.2026)
 - Öffentliche Adresse ist **schifta.de** (`lib/siteurl.ts`): Sitemap, robots, Canonical. `NEXT_PUBLIC_APP_URL` ist nur für Anmeldung, Mails und Konnektor.
 - Stadtseiten: `lib/staedte.ts`, Aufruf `/blog/reinigungs-app-<stadt>`. Jede Stadt braucht eigenen, geprüften Text. Keine erfundenen Kunden, kein Büro vor Ort behaupten. Neue Stadt auch in `public/llms.txt`.
+
+## Native Menüs, Plan, Website-Bausteine (Stefan, 16.12.2026, 15:06 Uhr)
+- Das Plus oben rechts öffnet auf JEDER Seite das Menü des Systems (`PlusMenu`), nie ein Blatt mit Griff. Vor Aven steht dort ihre echte Iris (`AvenMenu`, aus `gen-aven.py`), kein Symbol und kein leerer Platz.
+- Zum Plan führt immer `state.openPlan()` (eigener Reiter), nie eine Plan-Seite innerhalb von „Heute".
+- Personen-Auswahl: Gesicht oder Initialen mit weißem Rand, keine farbigen Ringe.
+- Website, Abschnitt „Für Admins" und „Für unsere Putzfeen": nur einzelne Elemente der App (`BuehneApp.tsx`), nie ganze Bildschirme, nie rote Flächen.
+
+## Objekt-Fenster im Web (16.12.2026)
+- Bild, Zeichen, Farbe und Anhänge: immer `SiteLookFields` + `saveSiteLook` (Anlegen, Bearbeiten, Akte). Kennungen und Farben in `lib/site-look.ts` gleich halten wie `SiteIcons.swift`.
+- Ein gewähltes Zeichen (`icon`) gilt vor dem Namen, `ObjectIcon` macht das selbst. Beim Umbenennen nimmt `renameSite` Bild und Zeichen mit.
+- `npm audit` bleibt bei 0: feste Versionen in `overrides` (package.json), kein "latest".
+
+## 16.12.2026, Nachmittag
+- **Kein Orange**, nirgends. Links überall `--color-link` / `Palette.link` (#0A60E8, dunkel #6CA8FF). Einzige Ausnahme: das Claude-Logo.
+- **Heute ist modular**: ein Abschnitt steht nur da, wenn er etwas zu zeigen hat (Aufgaben, Heute gearbeitet, Team nur wenn jemand live ist). Ohne Objekt kein Lob, keine Punkte, keine Belohnung.
+- **Begrüßung**: Abend ab 17 Uhr, `fitsMoment` in `lib/greetings.ts` prüft Uhrzeit, Wochentag, offene Aufgaben und ob gearbeitet wurde.
+- **Plus-Menü** je Seite nur mit dem, was dazugehört (`PlusPlace` in iOS, `hubOrder` im Web, beide gleich halten).
+- **Umschalter** mit `SoftSwitch` (weiches Überblenden, nichts rutscht), nie Ansichten austauschen.
+- `DotHouse(forms:)`: vier Gebäude im Wechsel, `.calendar` für leere Pläne.
+- Initialen: gewählte Farbe der App, sonst grau, auf grauen Karten weiß (`\.onCard`). Haupttasten `Palette.action`.
+- Website-Bilder neu aufnehmen: aus der echten App, nie umfärben.

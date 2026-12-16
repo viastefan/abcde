@@ -77,12 +77,12 @@ struct EarningsView: View {
                             Text(T("Pro Person")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
                             VStack(spacing: 4) { ForEach(rows) { personRow($0) } }
                                 .padding(6)
-                                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+                                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous)).environment(\.onCard, true)
                         }
                         NavigationLink { PayrollAdminView() } label: {
                             Label(T("Löhne freigeben und auszahlen"), systemImage: "arrow.right")
                                 .font(.pt(16, .heavy)).foregroundStyle(Palette.startGlyph)
-                                .frame(maxWidth: .infinity, minHeight: 54).background(Palette.ink, in: Capsule())
+                                .frame(maxWidth: .infinity, minHeight: 54).background(Palette.action, in: Capsule())
                         }.buttonStyle(PressStyle())
                     }
                 }
@@ -167,7 +167,7 @@ struct EarningsView: View {
             }
         }
         .padding(20)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous)).environment(\.onCard, true)
     }
 
     private func personRow(_ r: WageRow) -> some View {
@@ -266,7 +266,7 @@ struct KeysView: View {
                             }
                             VStack(spacing: 4) { ForEach(g.1) { keyRow($0) } }
                                 .padding(6)
-                                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+                                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
                         }
                     }
                 }
@@ -310,7 +310,7 @@ struct KeysView: View {
             Text(l).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 14)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
     }
 
     private func keyRow(_ k: KeyItem) -> some View {
@@ -385,7 +385,7 @@ struct KeyAddSheet: View {
                                     Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                                 }
                                 .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
-                                .background(on ? Palette.ink : Palette.fill, in: Capsule())
+                                .background(on ? Palette.action : Palette.fill, in: Capsule())
                             }.buttonStyle(PressStyle())
                         }
                     }

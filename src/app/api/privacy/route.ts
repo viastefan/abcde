@@ -5,7 +5,7 @@ import { clearCookieHeader, findUser } from "@/lib/auth";
 import { companyOfOwner } from "@/lib/company";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, listJson, listPaths, putJson } from "@/lib/store";
-import { saveUser } from "@/lib/auth";
+import { saveUser, patchUser } from "@/lib/auth";
 import { listIosDevices, listSubscriptions } from "@/lib/push";
 import type { Person } from "@/lib/market";
 import { esc, sendMail } from "@/lib/mail";
@@ -131,9 +131,9 @@ export async function POST(req: Request) {
 
   // Einwilligung für Aven erteilen oder widerrufen, gilt sofort.
   if (action === "aiConsent") {
-    const { aiConsentAt: _was, ...rest } = me;
     const aiConsentAt = body.yes === true ? new Date().toISOString() : undefined;
-    await saveUser(aiConsentAt ? { ...rest, aiConsentAt } : rest);
+    // Nur dieses Feld: ein gleichzeitiges Speichern des Kontos darf die Erlaubnis nicht wieder löschen.
+    await patchUser(me.email, ({ aiConsentAt: _was, ...rest }) => (aiConsentAt ? { ...rest, aiConsentAt } : rest));
     await recordAudit({ actorEmail: me.email, actorName: me.name, targetEmail: me.email, action: "account.ai-consent", summary: aiConsentAt ? "Aven darf Fragen an das Sprachmodell schicken." : "Einwilligung für Aven widerrufen." });
     return NextResponse.json({ ok: true, aiConsentAt: aiConsentAt || null });
   }

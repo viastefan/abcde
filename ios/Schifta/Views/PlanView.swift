@@ -34,13 +34,9 @@ struct PlanView: View {
     /// Plan (Liste) und Kalender (komplette Web-Ansicht: Woche, Monat, Wünsche,
     /// Tausch, KI-Planung …) an einem Ort – für Mitarbeit und Leitung.
     private var content: some View {
-        Group {
-            if mode == 0 { listContent } else {
-                CalendarNativeView()
-                    .pageTitle(T("Plan"))
-                    .toolbar { if !embedded { MenuToolbar(); PlusToolbar() } }
-            }
-        }
+        SoftSwitch(second: mode == 1) { listContent } b: { CalendarNativeView() }
+            .pageTitle(T("Plan"))
+            .toolbar { if !embedded { MenuToolbar(); PlusToolbar(place: .plan) } }
         // Die Liste zeigt nur die eigenen Einsätze. Die Leitung will zuerst alle sehen.
         .onAppear { if !chosen { chosen = true; if state.lens == .admin { mode = 1 } } }
         .safeAreaInset(edge: .top, spacing: 0) {
@@ -76,8 +72,6 @@ struct PlanView: View {
         }
         .avenPullAtEnd(state.lens != .client)
         .pageBackground()
-        .pageTitle(T("Plan"))
-        .toolbar { if !embedded { MenuToolbar(); PlusToolbar() } }
         .refreshable { await state.refreshSchedule() }
         .task { await state.refreshSchedule() }
     }

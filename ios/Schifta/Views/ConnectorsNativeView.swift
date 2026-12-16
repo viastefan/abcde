@@ -136,7 +136,7 @@ struct ConnectorsNativeView: View {
         Button { if let u = URL(string: url) { openURL(u) } } label: {
             Label(title, systemImage: "arrow.up.right")
                 .font(Typo.strong).foregroundStyle(Palette.startGlyph)
-                .frame(maxWidth: .infinity, minHeight: 46).background(Palette.ink, in: Capsule())
+                .frame(maxWidth: .infinity, minHeight: 46).background(Palette.action, in: Capsule())
         }
         .buttonStyle(PressStyle())
     }
@@ -250,7 +250,7 @@ struct ConnectorsNativeView: View {
                     Button { Task { await saveKey() } } label: {
                         Text(T("Speichern")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
                             .padding(.horizontal, 18).padding(.vertical, 11)
-                            .background(Palette.ink, in: Capsule())
+                            .background(Palette.action, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(busy || byokKey.count < 20)
                 }

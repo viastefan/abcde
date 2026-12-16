@@ -416,7 +416,7 @@ const FARBEN: [number, number, number][] = [
   [226, 214, 196], // Mint #f1ece3
   [26, 25, 22], // Primär-Grün #1a1916
   [107, 101, 96], // Petrol #1c1a18
-  [194, 88, 31], // Salbei (ruhig) — kein Blau, kein Lila (13.12.2026)
+  [10, 96, 232], // Blau statt Orange (16.12.2026)
 ];
 
 /**

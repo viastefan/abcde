@@ -175,7 +175,7 @@ export default function NotificationsBell({
           <div className="flex items-center justify-between px-3 pb-1 pt-2">
             <p className="text-[15px] font-semibold tracking-tight">Hinweise</p>
             {unread > 0 && (
-              <button type="button" onClick={markAllRead} className="text-[14px] font-medium text-accent hover:underline">
+              <button type="button" onClick={markAllRead} className="text-[14px] font-medium text-link hover:underline">
                 Alle gelesen
               </button>
             )}

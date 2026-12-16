@@ -10,7 +10,7 @@
     ".smap-over{pointer-events:none}.smap-pins{pointer-events:none}.smap-g .smap-pins{inset:auto;left:0;top:0}" +
     ".smap-pin{position:absolute;display:block;margin:0;padding:0 12px;height:36px;border:0;border-radius:99px;background:var(--c);color:#fff;font:800 15px/36px inherit;font-family:inherit;font-size:15px;font-weight:800;line-height:36px;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums;transform:translate(-50%,-50%);box-shadow:0 4px 14px rgb(0 0 0/.28);cursor:pointer;pointer-events:auto;outline:0;-webkit-tap-highlight-color:transparent;transition:scale .18s}" +
     ".smap-pin:active{scale:.93}.smap-pin.is-top{box-shadow:0 0 0 3px #fff,0 6px 18px rgb(0 0 0/.36);z-index:2}.smap-pin.is-new:before{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px var(--c);animation:smapPing 1.7s ease-out infinite}@keyframes smapPing{to{opacity:0;transform:scale(1.7)}}" +
-    ".smap-me{position:absolute;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#c2581f center/cover;color:#fff;font-size:15px;font-weight:800;transform:translate(-50%,-50%);box-shadow:0 0 0 4px #fff,0 6px 18px rgb(0 0 0/.3)}" +
+    ".smap-me{position:absolute;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#0a60e8 center/cover;color:#fff;font-size:15px;font-weight:800;transform:translate(-50%,-50%);box-shadow:0 0 0 4px #fff,0 6px 18px rgb(0 0 0/.3)}" +
     "@media (prefers-reduced-motion:reduce){.smap-pin.is-new:before{animation:none}}";
   var CALM = [{ featureType: "poi", stylers: [{ visibility: "off" }] }, { featureType: "transit", stylers: [{ visibility: "off" }] }, { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] }];
   var NIGHT = [{ elementType: "geometry", stylers: [{ color: "#1d2023" }] }, { elementType: "labels.text.fill", stylers: [{ color: "#a3a8b0" }] }, { elementType: "labels.text.stroke", stylers: [{ color: "#14161a" }] }, { featureType: "road", elementType: "geometry", stylers: [{ color: "#2d3138" }] }, { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#3a3f49" }] }, { featureType: "water", elementType: "geometry", stylers: [{ color: "#12171d" }] }].concat(CALM);
@@ -84,7 +84,7 @@
         var f = base.firstChild; f.style.width = Math.round(w / s) + "px"; f.style.height = Math.round(h / s) + "px"; f.style.transform = "translate(-50%,-50%) scale(" + s + ")";
       }
       over.style.display = "";
-      over.innerHTML = '<defs><mask id="smapm"><rect width="100%" height="100%" fill="#fff"/><circle cx="' + w / 2 + '" cy="' + h / 2 + '" r="' + R + '" fill="#000"/></mask></defs><rect width="100%" height="100%" mask="url(#smapm)" fill="' + (d.dark ? "#0d0e10" : "#fff") + '" fill-opacity="' + (d.dark ? 0.5 : 0.42) + '"/><circle cx="' + w / 2 + '" cy="' + h / 2 + '" r="' + R + '" fill="#f08a4b" fill-opacity=".07" stroke="#e2703a" stroke-width="2.5"/>';
+      over.innerHTML = '<defs><mask id="smapm"><rect width="100%" height="100%" fill="#fff"/><circle cx="' + w / 2 + '" cy="' + h / 2 + '" r="' + R + '" fill="#000"/></mask></defs><rect width="100%" height="100%" mask="url(#smapm)" fill="' + (d.dark ? "#0d0e10" : "#fff") + '" fill-opacity="' + (d.dark ? 0.5 : 0.42) + '"/><circle cx="' + w / 2 + '" cy="' + h / 2 + '" r="' + R + '" fill="#6ca8ff" fill-opacity=".07" stroke="#2f7de1" stroke-width="2.5"/>';
       var c = world(d.lat, d.lng), k = Math.pow(2, z);
       draw(function (la, ln) { var p = world(la, ln); return { x: w / 2 + (p.x - c.x) * k, y: h / 2 + (p.y - c.y) * k }; }, { w: w, h: h });
     }
@@ -93,7 +93,7 @@
       if (!map || wasDark !== d.dark) {
         wasDark = d.dark; base.innerHTML = ""; over.style.display = "none"; root.classList.add("smap-g");
         map = new lib.Map(base, { center: { lat: d.lat, lng: d.lng }, zoom: 10, disableDefaultUI: true, styles: d.dark ? NIGHT : CALM, backgroundColor: d.dark ? "#1c1f22" : "#e9ebe6", gestureHandling: "cooperative", clickableIcons: false, keyboardShortcuts: false, isFractionalZoomEnabled: true });
-        ring = new lib.Circle({ map: map, fillColor: "#f08a4b", fillOpacity: 0.08, strokeColor: "#e2703a", strokeWeight: 2.5, clickable: false });
+        ring = new lib.Circle({ map: map, fillColor: "#6ca8ff", fillOpacity: 0.08, strokeColor: "#2f7de1", strokeWeight: 2.5, clickable: false });
         pane = new lib.OverlayView();
         pane.onAdd = function () { pane.getPanes().overlayMouseTarget.appendChild(layer); };
         pane.draw = function () { var pr = pane.getProjection(); if (pr) draw(function (la, ln) { return pr.fromLatLngToDivPixel(new lib.LatLng(la, ln)); }, null); };

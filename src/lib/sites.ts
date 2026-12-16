@@ -113,6 +113,14 @@ export async function getSite(companyId: string, name: string): Promise<SiteReco
   return getJson<SiteRecord>(path(companyId, siteSlug(name)));
 }
 
+/** Objekt umbenannt: Bild, Zeichen und Farbe gehen mit, der Schlüssel ist ja der Name. */
+export async function renameSite(companyId: string, from: string, to: string): Promise<void> {
+  const slug = siteSlug(to);
+  if (!slug || slug === siteSlug(from) || (await getJson(path(companyId, slug)))) return;
+  const old = await getSite(companyId, from);
+  if (old) await putJson(path(companyId, slug), { ...old, name: to.trim(), slug, updatedAt: new Date().toISOString() });
+}
+
 export async function upsertSite(
   companyId: string,
   input: { name: string; imageUrl?: string | null; address?: string; note?: string; icon?: string; color?: string },

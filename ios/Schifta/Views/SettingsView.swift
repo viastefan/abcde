@@ -99,7 +99,7 @@ struct SettingsView: View {
             .avenPullAtEnd(state.lens != .client)
             .pageBackground()
             .pageTitle(T("Mehr"))
-            .toolbar { MenuToolbar(); PlusToolbar() }
+            .toolbar { MenuToolbar(); PlusToolbar(place: .more) }
             .task { await loadPrivacy() }
             .photosPicker(isPresented: $showAvatarPicker, selection: $avatarPick, matching: .images)
             .sheet(isPresented: $showEditAccount) { EditAccountSheet().presentationDetents([.medium, .large]).schiftaSheet() }
@@ -195,7 +195,7 @@ struct SettingsView: View {
                                 .font(.mark(11, .bold))
                                 .foregroundStyle(Palette.startGlyph)
                                 .frame(width: 24, height: 24)
-                                .background(Palette.ink, in: Circle())
+                                .background(Palette.action, in: Circle())
                                 .offset(x: 3, y: 3)
                         }
                 }

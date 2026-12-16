@@ -3,7 +3,7 @@ import { BRAND } from "@/lib/brand";
 
 /**
  * PWA-Manifest — Name aus der zentralen Marken-Stelle, Icons:
- * Iris weiß auf Orange (Stefan, 15.12.2026) —
+ * Iris schwarz auf Weiß —
  * 192/512 „any" + 512 „maskable" (Safe-Zone). Start ist die
  * App-Ansicht; der Splash läuft über background_color + WelcomeSplash.
  */

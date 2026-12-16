@@ -1560,7 +1560,7 @@
 "Gemini: am Computer unter Settings, Connected Apps, Custom apps. Google schaltet das nach und nach frei, offiziell bisher nur in den USA." = "Gemini: on a computer under Settings, Connected Apps, Custom apps. Google is rolling this out gradually, officially only in the US so far.";
 "Claude, ChatGPT, Gemini und Muse" = "Claude, ChatGPT, Gemini and Muse";
 "Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Schifta." = "Claude, ChatGPT or Gemini work with Schifta through the connector.";
-"Schwarz, Links kupfer" = "Black, copper links";
+"Schwarz, Links blau" = "Black, blue links";
 "Lieber tippen" = "Type instead";
 "Sprechen" = "Speak";
 "Zuhören beenden" = "Stop listening";
@@ -1590,3 +1590,6 @@
 "Passt zum Plan, steht im Stundenzettel." = "Matches the plan, it is in the timesheet.";
 "Liegt jetzt bei der Leitung." = "It is with the manager now.";
 "Ja" = "Yes";
+"Mit Aven besprechen" = "Talk it over with Aven";
+"Danke. Ab jetzt denke ich mit. Was steht an?" = "Thanks. I'll think along from now on. What's up?";
+"Hat nicht geklappt. Tippe noch einmal." = "That didn't work. Tap again.";

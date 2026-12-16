@@ -118,7 +118,7 @@ enum MarketKind {
     }
     static func color(_ k: String) -> Color {
         switch k {
-        case "grund": return Color(hex: 0xD9622B)
+        case "grund": return Color(hex: 0xC93A5E)
         case "glas": return Color(hex: 0x1197AB)
         case "treppenhaus": return Color(hex: 0x8459D8)
         case "bau": return Color(hex: 0xB9810F)
@@ -338,7 +338,7 @@ struct MarketView: View {
                     Text(T("Mit Profil siehst du, wie gut jeder Auftrag zu dir passt.")).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
                 }
-                .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+                .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous)).environment(\.onCard, true)
             }
             .buttonStyle(PressStyle())
         }
@@ -384,12 +384,12 @@ struct MarketView: View {
             Text(title).font(.pt(26, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
             Text(sub).font(Typo.body).foregroundStyle(Palette.soft)
             if let button {
-                Button(action: go) { Text(button).font(Typo.strong).foregroundStyle(Palette.startGlyph).padding(.horizontal, 24).frame(minHeight: 50).background(Palette.ink, in: Capsule()) }
+                Button(action: go) { Text(button).font(Typo.strong).foregroundStyle(Palette.startGlyph).padding(.horizontal, 24).frame(minHeight: 50).background(Palette.action, in: Capsule()) }
                     .buttonStyle(PressStyle()).padding(.top, 10)
             }
         }
         .multilineTextAlignment(.center).padding(.horizontal, 22).padding(.vertical, 40).frame(maxWidth: .infinity)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 38, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 38, style: .continuous)).environment(\.onCard, true)
     }
 }
 

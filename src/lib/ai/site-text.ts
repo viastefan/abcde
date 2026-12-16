@@ -25,7 +25,10 @@ const ZIP = /\b\d{4,5}\s+\p{L}{2,}/u;
 export function draftFromText(raw: string): SiteDraft {
   const text = raw
     .replace(/^\s*(bitte\s+)?(leg|lege|erstelle?|mach|neues?|füge?)\b[^\n:]{0,24}?\bobjekt\b\s*[:,]?\s*/i, "")
-    .replace(/\s+(an|hinzu)\s*[.!]?\s*$/i, "")
+    // „Kannst du mir ein neues Objekt anlegen", „… für mich": das ist die Bitte, kein Name.
+    .replace(/^\s*(?:kannst|könntest|ich|bitte|aven|hey|hi)\b[^\n:]{0,40}?\bobjekte?\b\s*[:,]?\s*/i, "")
+    .replace(/^\s*(?:für (?:mich|uns)|bitte)\b[\s,.!:]*/i, "")
+    .replace(/(?:^|\s+)(an|hinzu|anlegen|erstellen|hinzufügen|bitte)\s*[.!?]?\s*$/i, "")
     // Gesprochen: „Das Objekt heißt …", „Hauptstraße 5 in Landshut", Sätze statt Kommas.
     .replace(/^\s*(?:(?:ja|also|hallo|hi|aven)[\s,]+)*(?:das\s+(?:neue\s+)?objekt|es)\s+(?:heißt|ist)\s+/i, "")
     .replace(/(\d+\s?[a-z]?)\s+in\s+(?=\d{4,5}\s|\p{Lu})/gu, "$1, ")

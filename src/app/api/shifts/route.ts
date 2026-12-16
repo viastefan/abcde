@@ -160,6 +160,9 @@ async function gameFeedbackForStop(user: SessionUser, shift: Shift): Promise<Awa
       const plan = ph * 60 + pm;
       onTime = actual <= plan + 5 && actual >= plan - 45;
     }
+    // Punkte nur für echte Arbeit: an einem Objekt und mindestens 15 Minuten (Stefan, 16.12.2026).
+    const ms = new Date(shift.endAt || Date.now()).getTime() - new Date(shift.startAt).getTime();
+    if (!shift.label?.trim() || ms < 15 * 60_000) return null;
     const done = await awardShiftDone({
       companyId: company.id,
       userEmail: user.email,

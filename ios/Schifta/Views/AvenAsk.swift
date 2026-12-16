@@ -64,7 +64,9 @@ struct AvenAskSheet: View {
     }
 
     @AppStorage("schifta.ai.spaeter") private var later = false
-    private var mustAsk: Bool { status?.askConsent == true && !later }
+    /// Gerade erlaubt: die Karte geht sofort weg, ohne auf den nächsten Stand zu warten.
+    @State private var allowed = false
+    private var mustAsk: Bool { status?.askConsent == true && !later && !allowed }
 
     private var mood: AvenIris.Mood { thinking ? .thinking : (talking ? .speaking : .idle) }
     private var isLead: Bool { state.lens == .admin }
@@ -115,7 +117,10 @@ struct AvenAskSheet: View {
                 VStack(alignment: .leading, spacing: 22) {
                     if mustAsk {
                         AvenConsentCard { yes in
-                            if yes { Task { await loadStatus() } } else { later = true }
+                            withAnimation(.schifta) { if yes { allowed = true; later = false } else { later = true } }
+                            guard yes else { return }
+                            say(T("Danke. Ab jetzt denke ich mit. Was steht an?"))
+                            Task { await loadStatus() }
                         }
                     }
                     if messages.isEmpty { welcome }
@@ -146,6 +151,7 @@ struct AvenAskSheet: View {
         }
         .onChange(of: messages) { _, m in History.save(m, state.me?.email) }
         .onChange(of: picks) { _, p in if !p.isEmpty { Task { await addPhotos(p) } } }
+        .notice($state.notice)
         .onDisappear { job?.cancel() }
         .photosPicker(isPresented: $choosingPhotos, selection: $picks, maxSelectionCount: max(1, Self.most - images.count), matching: .images)
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: Self.fileTypes, allowsMultipleSelection: true) { result in
@@ -308,7 +314,7 @@ struct AvenAskSheet: View {
                 Button { confirm(p, ok: true) } label: {
                     Text(p.steps.contains { !$0.warnings.isEmpty } ? T("Trotzdem ausführen") : T("Ausführen"))
                         .font(Typo.strong).lineLimit(1).minimumScaleFactor(0.75).foregroundStyle(Palette.startGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 50).background(Palette.ink, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 50).background(Palette.action, in: Capsule())
                 }.buttonStyle(PressStyle())
             }
         }
@@ -369,7 +375,7 @@ struct AvenAskSheet: View {
                             .font(.mark(15, .heavy)).foregroundStyle(Palette.startGlyph)
                             .contentTransition(.symbolEffect(.replace))
                             .frame(width: 42, height: 42)
-                            .background(Palette.ink, in: Circle())
+                            .background(Palette.action, in: Circle())
                     }
                     .buttonStyle(PressStyle())
                     .accessibilityLabel(thinking ? T("Anhalten") : canSend ? T("Senden") : T("Mit Aven sprechen"))

@@ -95,7 +95,7 @@ struct WalkNativeView: View {
                                         SitePhotoBadge(name: s.name, size: 34)
                                         Text(s.name).font(Typo.small.weight(.bold)).foregroundStyle(site == s.name ? Palette.startGlyph : Palette.ink)
                                     }
-                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 48).background(site == s.name ? Palette.ink : Palette.fill, in: Capsule())
+                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 48).background(site == s.name ? Palette.action : Palette.fill, in: Capsule())
                                 }
                                 .buttonStyle(PressStyle())
                             }
@@ -108,7 +108,7 @@ struct WalkNativeView: View {
             }
         }
         .padding(22)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 38, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 38, style: .continuous)).environment(\.onCard, true)
     }
 
     private func row(_ w: WalkItem) -> some View {
@@ -223,7 +223,7 @@ struct WalkLiveView: View {
             }
             Spacer(minLength: 0)
             Button { if walk.entries.isEmpty { dismiss() } else { ask = true } } label: {
-                Text(T("Fertig")).font(Typo.strong).foregroundStyle(Palette.startGlyph).padding(.horizontal, 20).frame(height: 44).background(Palette.ink, in: Capsule())
+                Text(T("Fertig")).font(Typo.strong).foregroundStyle(Palette.startGlyph).padding(.horizontal, 20).frame(height: 44).background(Palette.action, in: Capsule())
             }
             .buttonStyle(PressStyle()).disabled(busy)
         }
@@ -259,7 +259,7 @@ struct WalkLiveView: View {
                 if canAdd {
                     Button { add() } label: {
                         Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "arrow.up").font(.mark(20, .heavy)).foregroundStyle(Palette.startGlyph) } }
-                            .frame(width: 58, height: 58).background(Palette.ink, in: Circle())
+                            .frame(width: 58, height: 58).background(Palette.action, in: Circle())
                     }
                     .buttonStyle(PressStyle()).disabled(busy).accessibilityLabel(T("Punkt hinzufügen")).transition(.scale.combined(with: .opacity))
                 }
@@ -367,7 +367,7 @@ struct WalkReportSheet: View {
                                     ForEach(people) { p in
                                         Button { Haptics.select(); mail = p.email } label: {
                                             HStack(spacing: 8) { Avatar(name: p.name ?? p.email, size: 32, email: p.email); Text((p.name ?? p.email).components(separatedBy: " ").first ?? "").font(Typo.small.weight(.bold)) }
-                                                .foregroundStyle(mail == p.email ? Palette.startGlyph : Palette.ink).padding(.leading, 6).padding(.trailing, 14).frame(height: 44).background(mail == p.email ? Palette.ink : Palette.fill, in: Capsule())
+                                                .foregroundStyle(mail == p.email ? Palette.startGlyph : Palette.ink).padding(.leading, 6).padding(.trailing, 14).frame(height: 44).background(mail == p.email ? Palette.action : Palette.fill, in: Capsule())
                                         }
                                         .buttonStyle(PressStyle())
                                     }

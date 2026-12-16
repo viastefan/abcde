@@ -28,7 +28,7 @@ extension Color {
 
 /// Die eine Farbquelle der App, hell und dunkel.
 /// Hell wie bei Apple: weißer Grund, flache graue Karten, keine Schatten.
-/// Dunkel warme Kohle. Knöpfe schwarz, Kupfer nur für Laufendes.
+/// Dunkel warme Kohle. Knöpfe schwarz, Blau nur für Links.
 enum Palette {
     /// Grund jeder Seite.
     // Schwarz + Kupfer (14.12.2026) — wie Web: Knöpfe schwarz, Kupfer nur für Live.
@@ -52,12 +52,14 @@ enum Palette {
     static var fieldSoft: Color { Color(light: Accent.now.bubbleLight, dark: Accent.now.bubbleDark) }
     /// Die Farbe der App, wählbar in „Mehr" (Accent.swift): läuft, im Einsatz, erledigt.
     static var live: Color { Accent.now.live }
-    /// Links und winzige Punkte: der einzige Ort für Kupfer (Stefan, 16.12.2026), nie an Zeichen oder Flächen.
-    static var link: Color { Accent.hex == Accent.copper ? Color(light: Accent.copper, dark: 0xF08A4B) : live }
+    /// Links und winzige Punkte: Blau, überall gleich; Orange gibt es nicht mehr (Stefan, 16.12.2026), nie an Zeichen oder Flächen.
+    static var link: Color { Accent.hex == Accent.linkBlue ? Color(light: Accent.linkBlue, dark: 0x6CA8FF) : live }
     /// Eingeschaltete Schalter: im Dunkeln etwas grauer, sonst verschwindet der weiße Knopf.
     static var switchOn: Color { plain ? Color(light: 0x1D1D1F, dark: 0x8A867D) : live }
     /// Tasten sind schwarz, nie orange (Stefan, 16.12.2026). Wer selbst eine Farbe wählt, bekommt sie auch auf den Tasten.
     static var action: Color { plain ? ink : live }
+    /// Keine eigene Farbe gewählt: Tasten und Kreise bleiben neutral.
+    static var isPlain: Bool { plain }
     private static var plain: Bool { Accent.hexIsPlain(Accent.hex) }
     /// Schicht ohne Objekt: fast schwarz statt orange (Stefan, 16.12.2026). Objekte behalten ihre eigene Farbe.
     static var noSite: Color { plain ? Color(hex: 0x2A2826) : Color(hex: Accent.now.light) }
@@ -135,4 +137,27 @@ enum Metrics {
 /// Bewegung wie im Web: `cubic-bezier(.32,.72,0,1)`.
 extension Animation {
     static let schifta = Animation.timingCurve(0.32, 0.72, 0, 1, duration: 0.42)
+    /// Wechsel zwischen zwei Ansichten: nur weich überblenden, nichts rutscht.
+    static let soft = Animation.easeInOut(duration: 0.24)
+}
+
+/// Umschalter oben, Seiten darunter (Plan: Liste/Kalender, Team: Team/Chat): Beide bleiben
+/// stehen und blenden weich ineinander (Stefan, 16.12.2026: „zu wackelig"). Die zweite Seite
+/// entsteht erst beim ersten Öffnen. Titel, Leiste und Umschalter gehören an den Rahmen außen.
+struct SoftSwitch<A: View, B: View>: View {
+    let second: Bool
+    @ViewBuilder let a: () -> A
+    @ViewBuilder let b: () -> B
+    @State private var seenA = false
+    @State private var seenB = false
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            if seenA || !second { a().opacity(second ? 0 : 1).allowsHitTesting(!second).accessibilityHidden(second) }
+            if seenB || second { b().opacity(second ? 1 : 0).allowsHitTesting(second).accessibilityHidden(!second) }
+        }
+        .animation(.soft, value: second)
+        .onAppear { if second { seenB = true } else { seenA = true } }
+        .onChange(of: second) { _, now in if now { seenB = true } else { seenA = true } }
+    }
 }

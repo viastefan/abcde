@@ -25,7 +25,7 @@ struct RoomSheetResponse: Decodable {
 }
 
 enum RoomPriority {
-    static let colors: [UInt32] = [0xD4462B, 0xE07A2C, 0xE6AE36, 0x7FA653, 0x5590B5, 0x8F8A86]
+    static let colors: [UInt32] = [0xD4462B, 0xD9527A, 0xE6AE36, 0x7FA653, 0x5590B5, 0x8F8A86]
     static func hex(_ i: Int) -> UInt32 { colors[min(i, 5)] }
     static func color(_ i: Int) -> Color { Color(hex: hex(i)) }
     static func letter(_ i: Int) -> String { ["A", "B", "C", "D", "E", "F"][min(i, 5)] }
@@ -181,7 +181,7 @@ struct RoomsSection: View {
                     TextField(T("Raum hinzufügen"), text: $adding).font(Typo.body).foregroundStyle(Palette.ink).submitLabel(.done).onSubmit(add)
                         .padding(.horizontal, 18).frame(height: 52).background(Palette.surface, in: Capsule())
                     Button { if adding.isEmpty { walk = true } else { add() } } label: {
-                        Text(adding.isEmpty ? T("Abend-Rundgang") : T("Hinzufügen")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 18).frame(height: 52).background(Palette.ink, in: Capsule())
+                        Text(adding.isEmpty ? T("Abend-Rundgang") : T("Hinzufügen")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 18).frame(height: 52).background(Palette.action, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(model.busy)
                 }
@@ -649,6 +649,8 @@ struct RoomsTodayStrip: View {
     private struct Pick: Identifiable { var id: String; var name: String; var site: String; var index: Int }
     private struct Place: Identifiable { var id: String }
     @EnvironmentObject private var state: AppState
+    /// Wie viele gerade dastehen, für den Abschnitt darum.
+    @Binding var count: Int
     @State private var list: [Pick] = []
     @State private var open: Place?
 
@@ -688,6 +690,6 @@ struct RoomsTodayStrip: View {
     private func load() async {
         guard let r: R = try? await state.api.get("api/rooms", query: ["today": "1"]) else { return }
         let next = (r.sites ?? []).flatMap { s in s.rooms.filter { !$0.done }.prefix(2).map { Pick(id: $0.id, name: $0.name, site: s.site, index: $0.index) } }
-        withAnimation(.schifta) { list = Array(next.prefix(4)) }
+        withAnimation(.schifta) { list = Array(next.prefix(4)); count = list.count }
     }
 }

@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.sp
 
 /**
  * Schifta-Farbwelt wie iOS und Web (Stefan, 15.12.2026): weißer Grund, graue
- * Karten, Schwarz für Text, Orange für alles, was läuft oder startet.
+ * Karten, Schwarz für Text, Blau für alles, was läuft oder startet.
  * Kein Material You (keine dynamischen Farben).
  */
 @Immutable
@@ -28,7 +28,7 @@ data class SchiftaColors(
     val ink: Color,
     val soft: Color,
     val faint: Color,
-    /** Akzent: Orange, im Dunkeln heller. */
+    /** Akzent: Blau, im Dunkeln heller. */
     val accent: Color,
     val accentSoft: Color,
     /** Status „läuft / anwesend / erledigt". */
@@ -40,14 +40,14 @@ data class SchiftaColors(
     /** Die eine Haupttaste: dunkel im Hellen, hell im Dunkeln. */
     val buttonBg: Color,
     val buttonFg: Color,
-    /** Start-Taste: Orange. */
+    /** Start-Taste: Blau. */
     val startBg: Color,
     val startFg: Color,
     val isDark: Boolean,
 )
 
-private val Orange = Color(0xFFC2581F)
-private val OrangeLight = Color(0xFFF08A4B)
+private val LinkBlue = Color(0xFF0A60E8)
+private val LinkBlueLight = Color(0xFF6CA8FF)
 
 val LightSchifta = SchiftaColors(
     paper = Color(0xFFFFFFFF),
@@ -56,15 +56,15 @@ val LightSchifta = SchiftaColors(
     ink = Color(0xFF1D1D1F),
     soft = Color(0xFF6E6E73),
     faint = Color(0xFF75757A),
-    accent = Orange,
-    accentSoft = Color(0xFFFBEDE4),
-    live = Color(0xFFC2581F),
+    accent = LinkBlue,
+    accentSoft = Color(0xFFE7F0FE),
+    live = Color(0xFF0A60E8),
     pause = Color(0xFFB7ACA2),
     yellow = Color(0xFFF2C94C),
     danger = Color(0xFFC93A22),
     buttonBg = Color(0xFF1D1D1F),
     buttonFg = Color(0xFFFFFFFF),
-    startBg = Orange,
+    startBg = LinkBlue,
     startFg = Color(0xFFFFFFFF),
     isDark = false,
 )
@@ -76,15 +76,15 @@ val DarkSchifta = SchiftaColors(
     ink = Color(0xFFF3F0E8),
     soft = Color(0xFFB9B4A9),
     faint = Color(0xFFA39D90),
-    accent = OrangeLight,
-    accentSoft = Color(0xFF3A261A),
-    live = Color(0xFFF08A4B),
+    accent = LinkBlueLight,
+    accentSoft = Color(0xFF1A2740),
+    live = Color(0xFF6CA8FF),
     pause = Color(0xFFB7ACA2),
     yellow = Color(0xFFF2C94C),
     danger = Color(0xFFFF8A80),
     buttonBg = Color(0xFFF3F0E8),
     buttonFg = Color(0xFF141412),
-    startBg = Orange,
+    startBg = LinkBlue,
     startFg = Color(0xFFFFFFFF),
     isDark = true,
 )
@@ -101,7 +101,7 @@ object Schifta {
 private fun scheme(c: SchiftaColors) = if (c.isDark) {
     darkColorScheme(
         primary = c.accent, onPrimary = c.paper, primaryContainer = c.accentSoft, onPrimaryContainer = c.ink,
-        inversePrimary = Orange,
+        inversePrimary = LinkBlue,
         secondary = c.soft, onSecondary = c.paper, secondaryContainer = c.fill, onSecondaryContainer = c.ink,
         tertiary = c.live, onTertiary = c.paper, tertiaryContainer = c.accentSoft, onTertiaryContainer = c.ink,
         background = c.paper, onBackground = c.ink, surface = c.paper, onSurface = c.ink,
@@ -116,7 +116,7 @@ private fun scheme(c: SchiftaColors) = if (c.isDark) {
 } else {
     lightColorScheme(
         primary = c.accent, onPrimary = Color.White, primaryContainer = c.accentSoft, onPrimaryContainer = c.ink,
-        inversePrimary = OrangeLight,
+        inversePrimary = LinkBlueLight,
         secondary = c.soft, onSecondary = c.paper, secondaryContainer = c.fill, onSecondaryContainer = c.ink,
         tertiary = c.live, onTertiary = Color.White, tertiaryContainer = c.accentSoft, onTertiaryContainer = c.ink,
         background = c.paper, onBackground = c.ink, surface = c.paper, onSurface = c.ink,

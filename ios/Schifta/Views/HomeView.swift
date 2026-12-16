@@ -14,6 +14,8 @@ struct HomeView: View {
     @State private var pickSite = false
     @State private var overview: [OverviewMember] = []
     @State private var serverGreeting = ""
+    @State private var greetingStamp = ""
+    @Environment(\.scenePhase) private var scenePhase
     /// Projekt-Filter wie im Web (Stefan, 14.12.2026): leer = alle Projekte.
     @AppStorage("schifta.activeSite") private var activeSite: String = ""
     @State private var route: HomeRoute?
@@ -128,9 +130,10 @@ struct HomeView: View {
                         }
                     }
                     if isLead { DayWagesCard(home: true) }
-                    if isLead && !overview.isEmpty { TeamCard(members: overview) }
+                    // Erst, wenn gerade jemand arbeitet.
+                    if isLead && overview.contains(where: { $0.active != nil }) { TeamCard(members: overview) }
 
-                    if !isLead { PointsChip() }
+                    if !isLead && !state.sites.isEmpty { PointsChip() }
 
                     HomeObjectsSection()
 
@@ -182,8 +185,11 @@ struct HomeView: View {
                 }
             }
             .onChange(of: state.livePulse) { _, _ in Task { await loadOverview() } }
+            // Begrüßung passt immer zur Stunde und zur Schicht: neu bei Start, Pause, Ende und beim Zurückkommen.
+            .task(id: "\(scenePhase == .active)|\(shiftStamp)") {
+                if scenePhase == .active { await loadGreeting() }
+            }
             .task {
-                await loadGreeting()
                 await SiteIconStore.shared.load(state)
             }
             .task {
@@ -269,11 +275,16 @@ struct HomeView: View {
         }
     }
 
+    private var shiftStamp: String { state.activeShift.map { "\($0.id)\($0.isPaused)" } ?? "" }
+
     private func loadGreeting() async {
+        let stamp = "\(todayKey)|\(Calendar.current.component(.hour, from: Date()))|\(shiftStamp)"
+        guard stamp != greetingStamp else { return }
         struct G: Decodable { var text: String? }
         let last = UserDefaults.standard.string(forKey: "schifta.lastGreeting") ?? ""
         if let g: G = try? await state.api.get("api/greeting", query: last.isEmpty ? [:] : ["last": last]), let t = g.text, !t.isEmpty {
             withAnimation(.schifta) { serverGreeting = t }
+            greetingStamp = stamp
             UserDefaults.standard.set(t, forKey: "schifta.lastGreeting")
         }
     }
@@ -360,6 +371,9 @@ struct TasksCard: View {
     let due: [SchiftaTask]
     let open: [SchiftaTask]
     let isLead: Bool
+    @State private var rooms = 0
+    /// Jeder Abschnitt auf „Heute" steht nur da, wenn er etwas zu zeigen hat (Stefan, 16.12.2026).
+    private var visible: Bool { !due.isEmpty || rooms > 0 }
 
     private var allOpen: Int { state.tasks.filter { !$0.isComplete }.count }
     private var done: Int { due.count - open.count }
@@ -367,14 +381,15 @@ struct TasksCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("Aufgaben")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
-                if open.isEmpty {
-                    Text(due.isEmpty ? T("Heute steht nichts an.") : T("Alles erledigt."))
-                        .font(Typo.body).foregroundStyle(Palette.soft)
+            if visible {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("Aufgaben")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                    if open.isEmpty && !due.isEmpty {
+                        Text(T("Alles erledigt.")).font(Typo.body).foregroundStyle(Palette.soft)
+                    }
                 }
             }
-            RoomsTodayStrip()
+            RoomsTodayStrip(count: $rooms)
             ForEach(open.prefix(5)) { task in
                 TaskRowView(task: task)
                     .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .bottom).combined(with: .opacity)))
@@ -386,7 +401,7 @@ struct TasksCard: View {
                     .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity).combined(with: .scale(scale: 0.96)), removal: .opacity))
             }
             // Erst ab einer offenen Aufgabe: „0 Aufgaben ansehen" hilft niemandem.
-            if allOpen > 0 {
+            if visible && allOpen > 0 {
                 NavigationLink { TasksView(embedded: true) } label: {
                     HStack(spacing: 4) {
                         Text(allOpen == 1 ? T("1 Aufgabe ansehen") : allOpen > open.count ? T("Alle %d Aufgaben ansehen", allOpen) : T("%d Aufgaben ansehen", allOpen))
@@ -398,6 +413,8 @@ struct TasksCard: View {
             }
         }
         .animation(.spring(response: 0.5, dampingFraction: 0.8), value: due.map { $0.isComplete })
+        // Ohne Inhalt auch kein Abstand.
+        .padding(.bottom, visible ? 0 : -Metrics.sectionGap)
     }
 }
 
@@ -436,7 +453,6 @@ struct TeamCard: View {
                                 VStack(spacing: 6) {
                                     Avatar(name: m.displayName, size: 54, email: m.email)
                                         .overlay(Circle().strokeBorder(m.active != nil ? Palette.live : .clear, lineWidth: 2.5).padding(-3))
-                                        .shadow(color: .black.opacity(appeared ? 0.08 : 0), radius: 8, y: 4)
                                     Text(m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName)
                                         .font(.pt(14, .semibold))
                                         .foregroundStyle(Palette.soft)
@@ -758,7 +774,7 @@ struct OnSiteCrew: View {
                     }
                     if all.count > 4 {
                         Text(verbatim: "+\(all.count - 4)").font(.pt(14, .heavy)).foregroundStyle(Palette.ink)
-                            .frame(width: 38, height: 38).background(Palette.surface, in: Circle())
+                            .frame(width: 38, height: 38).background(Palette.surface, in: Circle()).environment(\.onCard, true)
                             .overlay(Circle().strokeBorder(.white, lineWidth: 2))
                     }
                 }

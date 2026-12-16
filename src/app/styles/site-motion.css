@@ -87,7 +87,7 @@
 .dark .lv-pin { background: #2b2925; }
 .lv-map-chip { position: absolute; left: 10px; bottom: 10px; padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--color-ink); background: rgba(255,255,255,.82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .dark .lv-map-chip { background: rgba(30,28,25,.82); }
-.lv-live-text { color: #1f6bff; }
+.lv-live-text { color: #0a60e8; }
 .shift-glass.is-paused .lv-live-text { color: var(--color-soft); }
 .lv-phone .shift-glass.is-paused::before { background: radial-gradient(closest-side, rgba(245, 197, 24, 0.3), transparent); }
 .lv-phone .shift-dot.is-paused { background: #f5c518; }
@@ -157,7 +157,7 @@
 .lv-tone-b { --lv-tone: #f3f1ef; }
 .lv-tone-c { --lv-tone: #fff3c4; }
 .dark .lv-tone-a { --lv-tone: rgba(185, 176, 165,.16); }
-.dark .lv-tone-b { --lv-tone: rgba(106, 166, 255,.14); }
+.dark .lv-tone-b { --lv-tone: rgba(108, 168, 255,.14); }
 .dark .lv-tone-c { --lv-tone: rgba(245,197,24,.13); }
 .lv-shift-time { display: flex; flex-direction: column; width: 50px; flex: none; line-height: 1.2; }
 .lv-shift-time b { font-size: 15px; font-weight: 800; }

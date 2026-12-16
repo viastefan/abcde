@@ -37,7 +37,7 @@ struct TasksView: View {
         .avenPullAtEnd(state.lens != .client)
         .pageBackground()
         .pageTitle(T("Aufgaben"))
-        .toolbar { if !embedded { MenuToolbar() }; if !embedded || state.lens == .admin { PlusToolbar() } }
+        .toolbar { if !embedded { MenuToolbar() }; if !embedded || state.lens == .admin { PlusToolbar(place: .tasks) } }
         .refreshable { await state.refreshTasks() }
         .task { await state.refreshTasks() }
     }

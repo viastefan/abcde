@@ -3,6 +3,9 @@
 import PhoneInput from "@/components/PhoneInput";
 import { useEffect, useState, type ReactNode } from "react";
 import Avatar from "../Avatar";
+import { savedSiteLook } from "@/lib/site-look";
+import SiteLookFields, { currentSiteLook, saveSiteLook, type SiteLookValue } from "../SiteLookFields";
+import { SkeletonRows } from "../UiStates";
 import Sheet from "../Sheet";
 import { SITES_CHANGED_EVENT } from "../ProjectCreateSheet";
 import { WEEKDAY_SHORT, type CleaningPlan } from "@/lib/types";
@@ -10,10 +13,11 @@ import type { ObjectBilling, ObjectContract, ObjectCustomer, ObjectHints } from 
 import { BackButton, Chevron, Icon3d, Tag, fmtDate, fmtDay, type ObjectDetail } from "./shared";
 import { DateInput, TimeInput } from "../TimeField";
 
-export type EditPanel = "root" | "name" | "team" | "areas" | "task" | "rates" | "contract" | "hints" | "absence";
+export type EditPanel = "root" | "look" | "name" | "team" | "areas" | "task" | "rates" | "contract" | "hints" | "absence";
 
 const TITLES: Record<EditPanel, string> = {
   root: "Objekt bearbeiten",
+  look: "Bild, Zeichen, Anhänge",
   name: "Name & Adresse",
   team: "Wer arbeitet wann",
   areas: "Bereiche",
@@ -75,6 +79,7 @@ export default function ObjectEditSheet({
         )}
         <div key={shown} className="obj-panel-in">
           {shown === "root" && <Root data={data} go={onPanel} />}
+          {shown === "look" && <LookPanel data={data} onDone={() => { done(); window.dispatchEvent(new Event(SITES_CHANGED_EVENT)); back(); }} />}
           {shown === "name" && <NamePanel data={data} onDone={() => { done(); window.dispatchEvent(new Event(SITES_CHANGED_EVENT)); back(); }} />}
           {shown === "team" && <TeamPanel data={data} onDone={done} />}
           {shown === "areas" && <AreasPanel data={data} onDone={done} />}
@@ -103,6 +108,7 @@ function Root({ data, go }: { data: ObjectDetail; go: (p: EditPanel) => void }) 
           warn: true,
         }]
       : []),
+    { key: "look", icon: "wunsch", label: "Bild, Zeichen, Anhänge", value: "" },
     { key: "name", icon: "home", label: "Name & Adresse", value: data.site.address || "Adresse ergänzen" },
     {
       key: "team",
@@ -233,6 +239,38 @@ function PersonPick({ data, value, onChange }: { data: ObjectDetail; value: stri
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/* ── Bild, Zeichen und Anhänge (gleich wie am iPhone) ─────────────── */
+
+function LookPanel({ data, onDone }: { data: ObjectDetail; onDone: () => void }) {
+  const name = data.site.name;
+  const [v, setV] = useState<SiteLookValue | null>(null);
+  const [image, setImage] = useState<string | undefined>();
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  useEffect(() => {
+    void savedSiteLook(name).then((raw) => { setImage(raw?.imageUrl); setV(currentSiteLook(name, raw)); });
+  }, [name]);
+  if (!v) return <SkeletonRows rows={2} />;
+  async function save() {
+    if (!v || busy) return;
+    setBusy(true);
+    setNote("");
+    try {
+      await saveSiteLook(name, v, undefined, (id) => setV((x) => x && { ...x, files: x.files.filter((f) => f.id !== id) }));
+      onDone();
+    } catch (e) {
+      setNote(e instanceof Error ? e.message : "Speichern hat nicht geklappt.");
+    }
+    setBusy(false);
+  }
+  return (
+    <div>
+      <SiteLookFields name={name} value={v} savedImage={image} onChange={setV} />
+      <Save busy={busy} onClick={() => void save()} note={note} />
     </div>
   );
 }

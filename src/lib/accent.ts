@@ -6,9 +6,9 @@
  * auf der Website. Das Skript in layout.tsx setzt sie vor dem ersten Bild.
  */
 export const ACCENT_KEY = "schifta-accent";
-export const COPPER = "#c2581f";
+export const LINK_BLUE = "#0a60e8";
 export const ACCENTS: { hex: string; key: string }[] = [
-  { hex: COPPER, key: "acc.copper" },
+  { hex: LINK_BLUE, key: "acc.links" },
   { hex: "#ffffff", key: "acc.mono" },
   { hex: "#1f6feb", key: "acc.blue" },
   { hex: "#0e8a8a", key: "acc.teal" },
@@ -34,8 +34,8 @@ function until(c: Rgb, to: Rgb, against: Rgb, need: number): string {
 
 /** Hell- und Dunkelwert zu einer gewählten Farbe. */
 export function accentTones(hex: string): { l: string; d: string } {
-  // Standard (Stefan, 16.12.2026: „weg vom Orange"): alles in Tinte, Kupfer nur an Links (--color-link).
-  if (hex === COPPER) return { l: "#1d1d1f", d: "#f1ece3" };
+  // Standard (Stefan, 16.12.2026: „weg vom Orange"): alles in Tinte, Blau nur an Links (--color-link).
+  if (hex === LINK_BLUE) return { l: "#1d1d1f", d: "#f1ece3" };
   const c = parse(hex);
   if (Math.max(...c) - Math.min(...c) < 23) return { l: "#1d1d1f", d: "#f1ece3" };
   return { l: until(c, [0, 0, 0], [255, 255, 255], 4.6), d: until(c, [255, 255, 255], [18, 17, 16], 6.5) };
@@ -44,9 +44,9 @@ export function accentTones(hex: string): { l: string; d: string } {
 export function getAccent(): string {
   try {
     const v = JSON.parse(window.localStorage.getItem(ACCENT_KEY) || "null") as { hex?: string } | null;
-    return v?.hex && /^#[0-9a-f]{6}$/i.test(v.hex) ? v.hex.toLowerCase() : COPPER;
+    return v?.hex && /^#[0-9a-f]{6}$/i.test(v.hex) && v.hex.toLowerCase() !== "#c2581f" ? v.hex.toLowerCase() : LINK_BLUE;
   } catch {
-    return COPPER;
+    return LINK_BLUE;
   }
 }
 
@@ -54,7 +54,7 @@ export function getAccent(): string {
 export function applyAccent(inApp: boolean, hex = getAccent()): void {
   const h = document.documentElement;
   h.classList.toggle("has-accent", inApp);
-  h.classList.toggle("own-accent", inApp && hex !== COPPER);
+  h.classList.toggle("own-accent", inApp && hex !== LINK_BLUE);
   if (!inApp) return;
   const { l, d } = accentTones(hex);
   h.style.setProperty("--acc-l", l);
@@ -63,7 +63,7 @@ export function applyAccent(inApp: boolean, hex = getAccent()): void {
 
 export function setAccent(hex: string): void {
   try {
-    if (hex === COPPER) window.localStorage.removeItem(ACCENT_KEY);
+    if (hex === LINK_BLUE) window.localStorage.removeItem(ACCENT_KEY);
     else window.localStorage.setItem(ACCENT_KEY, JSON.stringify({ hex, ...accentTones(hex) }));
   } catch { /* ohne Speicher gilt die Wahl bis zum Neuladen */ }
   applyAccent(true, hex);

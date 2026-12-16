@@ -253,7 +253,7 @@ private struct SaveBar: View {
         } label: {
             Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Speichern")) } }
                 .font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
-                .frame(maxWidth: .infinity, minHeight: 58).background(Palette.ink, in: Capsule())
+                .frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
         }
         .buttonStyle(PressStyle()).disabled(!enabled || busy).opacity(enabled ? 1 : 0.35)
         .padding(.horizontal, Metrics.pagePadding).padding(.vertical, 10).background(Palette.paper)
@@ -291,7 +291,7 @@ struct ServicePick: View {
                                 ForEach(options?.rhythms ?? [], id: \.self) { r in
                                     let on = value[i].rhythm == r
                                     Button { Haptics.select(); value[i].rhythm = on ? nil : r } label: {
-                                        Text(r).font(Typo.small.weight(.semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink).padding(.horizontal, 13).frame(height: 34).background(on ? Palette.ink : Palette.fill, in: Capsule())
+                                        Text(r).font(Typo.small.weight(.semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink).padding(.horizontal, 13).frame(height: 34).background(on ? Palette.action : Palette.fill, in: Capsule())
                                     }.buttonStyle(PressStyle())
                                 }
                             }
@@ -353,7 +353,7 @@ private struct SupplyPickSheet: View {
                         ForEach(templates, id: \.name) { t in
                             let on = s.name == t.name
                             Button { Haptics.select(); withAnimation(.schifta) { s = t; s.id = nil; how = (t.how ?? []).joined(separator: "\n") } } label: {
-                                Text(t.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink).padding(.horizontal, 16).frame(height: 42).background(on ? Palette.ink : Palette.fill, in: Capsule())
+                                Text(t.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink).padding(.horizontal, 16).frame(height: 42).background(on ? Palette.action : Palette.fill, in: Capsule())
                             }.buttonStyle(PressStyle())
                         }
                     }
@@ -401,7 +401,7 @@ struct DeviceArt: View {
         return ["staubsauger", "scheuersaugmaschine", "hochdruckreiniger", "dampfreiniger", "leiter", "fahrzeug"].first { k.contains($0) } ?? "sonstiges"
     }
     var body: some View {
-        AsyncImage(url: absoluteURL(photo?.hasPrefix("data:") == true ? nil : photo) ?? absoluteURL("/geraete/\(file).png")) { $0.image?.resizable().scaledToFit() }
+        AsyncImage(url: absoluteURL(photo?.hasPrefix("data:") == true ? nil : photo) ?? absoluteURL("/geraete/\(file).png?v=2")) { $0.image?.resizable().scaledToFit() }
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous)).accessibilityHidden(true)
     }
 }

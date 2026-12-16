@@ -5,12 +5,14 @@ import UIKit
 /// Eine Wahl, zwei Werte: Hell wird sie so weit abgedunkelt, Dunkel so weit aufgehellt, dass Text
 /// darauf und daneben lesbar bleibt. Ohne Farbton (Schwarz, Weiß, Grau) gilt die Schriftfarbe.
 enum Accent {
-    static let copper: UInt32 = 0xC2581F
+    static let linkBlue: UInt32 = 0x0A60E8
+    /// Der alte Standard (Kupfer). Wer ihn gespeichert hat, bekommt den neuen.
+    private static let oldCopper: UInt32 = 0xC2581F
     static let key = "schifta.akzent"
 
     struct Choice: Identifiable { let hex: UInt32; let name: String; var id: UInt32 { hex } }
     static var choices: [Choice] {
-        [Choice(hex: copper, name: T("Schwarz, Links kupfer")), Choice(hex: 0xFFFFFF, name: T("Schwarz und Weiß")),
+        [Choice(hex: linkBlue, name: T("Schwarz, Links blau")), Choice(hex: 0xFFFFFF, name: T("Schwarz und Weiß")),
          Choice(hex: 0x1F6FEB, name: T("Blau")), Choice(hex: 0x0E8A8A, name: T("Türkis")),
          Choice(hex: 0x2B8A4B, name: T("Grün")), Choice(hex: 0x7A4DE0, name: T("Violett")),
          Choice(hex: 0xD13B7F, name: T("Pink")), Choice(hex: 0xC93636, name: T("Rot"))]
@@ -28,7 +30,7 @@ enum Accent {
 
     static private(set) var hex: UInt32 = stored
     static private(set) var now: Tones = tones(stored)
-    private static var stored: UInt32 { (UserDefaults.standard.object(forKey: key) as? Int).flatMap { UInt32(exactly: $0) } ?? copper }
+    private static var stored: UInt32 { (UserDefaults.standard.object(forKey: key) as? Int).flatMap { UInt32(exactly: $0) } .map { $0 == oldCopper ? linkBlue : $0 } ?? linkBlue }
 
     static func use(_ new: UInt32) {
         hex = new
@@ -36,12 +38,12 @@ enum Accent {
         UserDefaults.standard.set(Int(new), forKey: key)
     }
 
-    /// Bei Kupfer und Schwarz/Weiß bleiben Tasten schwarz.
-    static func hexIsPlain(_ c: UInt32) -> Bool { c == copper || tones(c).dark == 0xF1ECE3 }
+    /// Beim Standard und Schwarz/Weiß bleiben Tasten schwarz.
+    static func hexIsPlain(_ c: UInt32) -> Bool { c == linkBlue || tones(c).dark == 0xF1ECE3 }
 
     static func tones(_ c: UInt32) -> Tones {
-        if c == copper {
-            // Standard (Stefan, 16.12.2026: „weg vom Orange"): alles in Tinte, Kupfer nur an Links (`Palette.link`).
+        if c == linkBlue {
+            // Standard (Stefan, 16.12.2026: „weg vom Orange"): alles in Tinte, Blau nur an Links (`Palette.link`).
             return Tones(light: 0x1D1D1F, dark: 0xF1ECE3, top: 0x3A3733, bottom: 0x1A1916, tintLight: 0xEFEFF2, tintDark: 0x24211E, bubbleLight: 0xE9E9EE, bubbleDark: 0x35302B)
         }
         let p = rgb(c)
@@ -86,7 +88,7 @@ enum Accent {
 /// Erst dann baut sich die App neu auf, sonst spränge sie bei jedem Tipp.
 struct AccentSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @AppStorage(Accent.key) private var saved = Int(Accent.copper)
+    @AppStorage(Accent.key) private var saved = Int(Accent.linkBlue)
     @State private var pick = Accent.hex
     @State private var own = Color(hex: Accent.hex)
 

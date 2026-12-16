@@ -110,7 +110,7 @@ struct AbsencesView: View {
                                 Text(k.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
                             }
                             .frame(maxWidth: .infinity).padding(.vertical, 18)
-                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
                         }
                         .buttonStyle(PressStyle())
                     }
@@ -236,7 +236,7 @@ struct AbsencesView: View {
     private func choice(_ t: String, main: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(t).font(Typo.strong).foregroundStyle(main ? Palette.startGlyph : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 48).background(main ? Palette.ink : Palette.fill, in: Capsule())
+                .frame(maxWidth: .infinity, minHeight: 48).background(main ? Palette.action : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).disabled(busy)
     }
@@ -400,7 +400,7 @@ struct AbsenceDetail: View {
                     PhotosPicker(selection: $picked, matching: .images) {
                         Text(item.attachment == nil ? T("Krankmeldung als Foto hinzufügen") : T("Foto ersetzen"))
                             .font(Typo.strong).foregroundStyle(Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 56).background(Palette.surface, in: Capsule())
+                            .frame(maxWidth: .infinity, minHeight: 56).background(Palette.surface, in: Capsule()).environment(\.onCard, true)
                     }
                     .disabled(busy)
                     if sickNow { PrimaryButton(title: T("Ich bin wieder fit"), isLoading: busy) { back() } }
@@ -522,7 +522,7 @@ struct NewAbsenceSheet: View {
                 }
                 TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(1...4)
                     .font(Typo.body).foregroundStyle(Palette.ink).padding(18)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous)).environment(\.onCard, true)
                 if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
                 PrimaryButton(title: kind == .urlaub ? T("Urlaub anfragen") : kind == .krank ? T("Krank melden") : T("Senden"), isLoading: busy) { send() }
                     .opacity(from == nil ? 0.4 : 1).disabled(from == nil)

@@ -7,8 +7,8 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">@bool/light_bars</item>
         <item name="android:windowLightNavigationBar">@bool/light_bars</item>
-        <item name="colorPrimary">@color/schifta_orange</item>
-        <item name="colorAccent">@color/schifta_orange</item>
+        <item name="colorPrimary">@color/schifta_blue</item>
+        <item name="colorAccent">@color/schifta_blue</item>
         <item name="android:colorBackground">@color/paper</item>
     </style>
 </resources>

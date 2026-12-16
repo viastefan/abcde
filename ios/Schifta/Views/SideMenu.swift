@@ -16,7 +16,7 @@ struct SideMenu: View {
 
     private func close() { withAnimation(.schifta) { state.menuOpen = false } }
     private func goTab(_ i: Int) { state.selectedTab = i; close() }
-    private func goRoute(_ r: HomeRoute) { state.selectedTab = 0; state.homeRoute = r; close() }
+    private func goRoute(_ r: HomeRoute) { if r == .plan { state.openPlan() } else { state.selectedTab = 0; state.homeRoute = r }; close() }
 
     private func row(_ symbol: String, _ title: String, active: Bool = false, badge: Int = 0, action: @escaping () -> Void) -> some View {
         Button(action: action) {

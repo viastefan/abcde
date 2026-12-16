@@ -1,22 +1,31 @@
 import SwiftUI
 
 /// Das „+“ rechts im Header, auf jeder Hauptseite gleich (Stefan, 15.12.2026).
+enum PlusPlace { case home, team, plan, tasks, more }
+
 struct PlusMenu: View {
+    var place: PlusPlace = .home
     @EnvironmentObject private var state: AppState
-    @State private var hub = false
-    @State private var pending: CreateKind?
     @State private var active: CreateKind?
     @State private var aven = false
 
-    /// Reihenfolge nach Seite: auf Objekte zuerst Objekt, bei Aufgaben/Plan zuerst Planung usw.
+    /// Nur, was zur Seite gehört (Stefan, 16.12.2026): Im Team keine Aufgabe und kein Objekt, das gibt es auf ihren Seiten.
     private var order: [CreateKind] {
-        let admin = state.lens == .admin
-        let onPlan = state.homeRoute == .plan || state.selectedTab == (admin ? 3 : 2) || state.planDay != nil
-        guard admin else { return onPlan ? [.plan, .absence, .task, .message] : [.task, .absence, .material, .message] }
-        if state.selectedTab == 2 { return [.site, .task, .plan, .invite, .absence, .material, .message] }
-        if state.selectedTab == 1 { return [.invite, .plan, .task, .site, .absence, .material, .message] }
-        if onPlan { return [.plan, .task, .site, .invite, .absence, .material, .message] }
-        return [.task, .plan, .site, .invite, .absence, .material, .message]
+        guard state.lens == .admin else {
+            switch place {
+            case .plan: return [.absence]
+            case .tasks: return [.task, .material]
+            case .team: return [.message]
+            case .home, .more: return [.task, .absence, .material, .message]
+            }
+        }
+        switch place {
+        case .team: return [.invite, .absence, .message]
+        case .plan: return [.plan, .absence]
+        case .tasks: return [.task, .material]
+        // Ohne Objekt lässt sich noch nichts planen: erst Objekt und Team.
+        case .home, .more: return state.sites.isEmpty ? [.site, .invite] : [.task, .plan, .site, .invite]
+        }
     }
 
     private var calMembers: [CalMember] {
@@ -27,15 +36,15 @@ struct PlusMenu: View {
         if state.lens == .admin, state.selectedTab == 2 {
             siteMenu
         } else if state.lens != .client {
-            Button { Haptics.tap(); hub = true } label: {
+            // Das Menü des Systems statt eines Blatts von unten (Stefan, 16.12.2026, 15:07 Uhr).
+            Menu {
+                Button { state.avenDraft = nil; aven = true } label: { avenLabel(T("Mit Aven besprechen")) }
+                Section { ForEach(order) { entry($0) } }
+            } label: {
                 HeadIcon("plus")
             }
+            .menuOrder(.fixed)
             .accessibilityLabel(T("Neu"))
-            .sheet(isPresented: $hub, onDismiss: { if let p = pending { pending = nil; go(p) } }) {
-                CreateHubSheet(order: order) { pending = $0 }
-                    .presentationDetents([.height(CreateHubSheet.height(for: order.count) + 10)])
-                    .schiftaSheet()
-            }
             // Aven immer als ganze Seite, egal woher.
             .fullScreenCover(isPresented: $aven) { AvenAskSheet().environmentObject(state).preferredColorScheme(state.theme.scheme) }
             .sheet(item: $active) { kind in
@@ -54,11 +63,31 @@ struct PlusMenu: View {
         }
     }
 
+    /// Vor Aven steht immer ihre echte Iris, kein Symbol.
+    private func avenLabel(_ title: String) -> some View {
+        Label { Text(title) } icon: { Image("AvenMenu").renderingMode(.original) }
+    }
+
+    private func entry(_ k: CreateKind) -> some View {
+        Button { go(k) } label: {
+            switch k {
+            case .task: Label(T("Aufgabe"), systemImage: "checklist")
+            case .plan: Label(T("Einsatz planen"), systemImage: "calendar.badge.plus")
+            case .site: Label(T("Neues Objekt"), systemImage: "building.2")
+            case .invite: Label(T("Mitarbeiter einladen"), systemImage: "person.badge.plus")
+            case .absence: Label(T("Abwesenheit"), systemImage: "airplane")
+            case .material: Label(T("Material"), systemImage: "shippingbox")
+            case .message: Label(T("Nachricht"), systemImage: "bubble.left")
+            case .ai: avenLabel(T("Aven"))
+            }
+        }
+    }
+
     /// Auf „Objekte": das Menü des Systems (ab iOS 26 Liquid Glass), nur mit dem, was Objekte betrifft (Stefan, 16.12.2026).
     private var siteMenu: some View {
         Menu {
             Button { state.noteTarget = .site } label: { Label(T("Neues Objekt"), systemImage: "building.2") }
-            Button { state.noteTarget = .siteAven } label: { Text(T("Mit Aven anlegen")) }
+            Button { state.noteTarget = .siteAven } label: { avenLabel(T("Mit Aven anlegen")) }
             Section(T("Importieren")) {
                 Button { state.noteTarget = .importSites } label: { Label(T("Aus anderer App oder Excel"), systemImage: "square.and.arrow.down") }
                 Button { state.noteTarget = .connectors } label: { Label(T("Über Claude oder ChatGPT"), systemImage: "link") }
@@ -223,7 +252,7 @@ struct NewTaskSheet: View {
                 TextField(T("Bereich hinzufügen"), text: $newArea).submitLabel(.done).onSubmit(addArea).fieldStyle()
                 if !newArea.trimmingCharacters(in: .whitespaces).isEmpty {
                     Button(action: addArea) {
-                        Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 50, height: 50).background(Palette.ink, in: Circle())
+                        Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 50, height: 50).background(Palette.action, in: Circle())
                     }
                     .buttonStyle(PressStyle()).accessibilityLabel(T("Bereich hinzufügen"))
                 }
@@ -276,9 +305,10 @@ struct NewTaskSheet: View {
 
 /// „+“ rechts im Kopf als runder Knopf, ohne Glas-Oval darum (iOS 26).
 struct PlusToolbar: ToolbarContent {
+    var place: PlusPlace = .home
     var body: some ToolbarContent {
         // Das Glas kommt vom System, siehe HeadIcon.
-        ToolbarItem(placement: .topBarTrailing) { PlusMenu() }
+        ToolbarItem(placement: .topBarTrailing) { PlusMenu(place: place) }
     }
 }
 
