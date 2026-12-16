@@ -143,7 +143,7 @@ struct LeadAlerts: View {
         VStack(spacing: 10) {
             ForEach(live.prefix(2)) { e in
                 NavigationLink { PlanningView() } label: {
-                    line(T("%@ fällt aus", e.personName.components(separatedBy: " ").first ?? e.personName), sub(e), warn: e.moves.contains { $0.state != "gebucht" }) { Avatar(name: e.personName, size: 48, email: e.personEmail) }
+                    line(T("%@ fällt aus", e.personName.components(separatedBy: " ").first ?? e.personName), sub(e), warn: e.moves.contains { $0.state != "gebucht" && $0.state != "markt" }) { Avatar(name: e.personName, size: 48, email: e.personEmail) }
                 }
                 .buttonStyle(PressStyle())
             }
@@ -180,7 +180,7 @@ struct LeadAlerts: View {
     private func sub(_ e: Event) -> String {
         let open = e.moves.filter { $0.state == "offen" }.count
         let wait = e.moves.contains { $0.state == "vorschlag" }
-        return AbsencesView.range(e.from, e.to) + ", " + (wait ? T("Ersatz steht bereit") : open > 0 ? T("%d noch offen", open) : T("alles ist besetzt"))
+        return AbsencesView.range(e.from, e.to) + ", " + (wait ? T("Ersatz steht bereit") : open > 0 && open == e.moves.count ? T("Ersatz im Marktplatz suchen") : open > 0 ? T("%d noch offen", open) : T("alles ist besetzt"))
     }
 
     private func line<I: View>(_ title: String, _ sub: String, warn: Bool, @ViewBuilder _ icon: () -> I) -> some View {

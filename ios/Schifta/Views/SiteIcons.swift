@@ -158,6 +158,8 @@ struct SitePhotoBadge: View {
     var mark = false
     @ObservedObject private var store = SiteIconStore.shared
     @State private var auto: UIImage?
+    @State private var settled = false
+    private var bare: Bool { store.bare.contains(name.lowercased()) }
 
     private var photo: URL? { absoluteURL(store.photos[name.lowercased()]) }
     private var coordinate: CLLocationCoordinate2D? {
@@ -170,10 +172,13 @@ struct SitePhotoBadge: View {
         Group {
             if let photo {
                 framedView(SitePicture(url: photo) { icon })
-            } else if let auto {
-                framed(Image(uiImage: auto)).transition(.opacity)
-            } else {
+            } else if let img = auto ?? PlaceImageCache.shared.images[name.lowercased() + "#badge"], !bare {
+                framed(Image(uiImage: img)).transition(.opacity)
+            } else if bare || coordinate == nil || settled {
                 icon
+            } else {
+                // Gleich kommt ein Bild vom Ort: bis dahin ruhiges Grau statt eines Zeichens, das wieder verschwindet.
+                framedView(onColor ? Color.white.opacity(0.25) : Palette.fill)
             }
         }
         .frame(width: size, height: size)
@@ -184,7 +189,7 @@ struct SitePhotoBadge: View {
             // Eigener Schlüssel: das kleine Bild darf das große der Objekt-Seite nicht ersetzen.
             let img = await PlaceImageCache.shared.image(for: name.lowercased() + "#badge", coordinate: c, size: CGSize(width: 200, height: 200))
             guard !Task.isCancelled else { return }
-            withAnimation(.schifta) { auto = img }
+            withAnimation(.schifta) { auto = img; settled = true }
         }
     }
 

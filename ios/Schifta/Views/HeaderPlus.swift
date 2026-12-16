@@ -231,7 +231,7 @@ struct NewTaskSheet: View {
         WrapRow(spacing: 8) {
             PickChip(T("Ohne"), on: site.isEmpty) { site = "" }
             ForEach(state.sites) { s in
-                PickChip(title: s.name, on: site == s.name, go: { site = s.name }) { SiteBadge(name: s.name, size: 28).padding(.leading, -8) }
+                PickChip(title: s.name, on: site == s.name, go: { site = s.name }) { SitePhotoBadge(name: s.name, size: 28).padding(.leading, -8) }
             }
         }
     }

@@ -65,7 +65,7 @@ struct CorrectionSheet: View {
                     FormRow(id: "site", symbol: "i3d-objekte", title: T("Objekt"), value: site.isEmpty ? T("Ohne") : site, open: $open) {
                         WrapRow(spacing: 8) {
                             PickChip(T("Ohne"), on: site.isEmpty) { site = "" }
-                            ForEach(state.sites) { s in PickChip(title: s.name, on: site == s.name, go: { site = s.name }) { SiteBadge(name: s.name, size: 28).padding(.leading, -8) } }
+                            ForEach(state.sites) { s in PickChip(title: s.name, on: site == s.name, go: { site = s.name }) { SitePhotoBadge(name: s.name, size: 28).padding(.leading, -8) } }
                         }
                     }
                 }

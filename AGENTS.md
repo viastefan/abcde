@@ -257,3 +257,6 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - **Neues Objekt**: `JobSite.addedAt` (nur frisch angelegte). „Heute" zeigt es der Leitung bis zu 14 Tage auch ohne Schicht (`TodayContainer.fresh`, `SiteSetupRows`), danach oder mit der ersten Schicht die normale Karte. Einladungen aus dem Objekt tragen `site`.
 - **Grüner Punkt am Profilbild** heißt: laufende Schicht (`state.working`, `GET /api/live?who=1`, nur Leitung; man selbst über `activeShift`). Keine Anzeige, wer die App offen hat.
 - Objekt-Bilder auf iOS immer über `SitePicture`/`PictureStore`; das Zeichen nur, wenn es kein Bild gibt.
+- **Marktplatz, zwei Seiten** (16.12.2026): Betriebe (`own`) sehen „Vergeben" und „Leute", nie fremde Aufträge, und können nichts annehmen. Selbstständige sehen „Finden" und „Meine". Leute erscheinen nur mit `findable`, Freischaltung und ohne E-Mail, Nachname, Foto (`lib/market-people.ts`).
+- **Ausfall → Marktplatz**: Einsatz ohne Ersatz im Team (`offen`) zeigt sofort passende Leute (`GET /api/market?cover=1`), sonst per Taste. Auftrag und Einsatz hängen über `Gig.cover` zusammen (`coverState`, Zustand `markt`).
+- Objekt im Fenster „Wo bist du gerade?" wählen startet keine Zeit. Nur „Schicht starten" startet.

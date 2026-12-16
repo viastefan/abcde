@@ -37,6 +37,7 @@ export default function MarketProfile({ data, call, busy, err, teamMax, onPass, 
   const [active, setActive] = useState(me?.active ?? true);
   const [business, setBusiness] = useState(false);
   const [team, setTeam] = useState("");
+  const [findable, setFindable] = useState(me ? me.findable : true);
   const [code, setCode] = useState("");
   const [copied, setCopied] = useState(false);
   const full = profileComplete({ avatarUrl: me?.avatarUrl, kinds, about, years: years ?? undefined, gear, langs, days, slots, minRate: rate ?? undefined });
@@ -85,9 +86,10 @@ export default function MarketProfile({ data, call, busy, err, teamMax, onPass, 
       ) : (
         <button type="button" role="switch" aria-checked={business} className="ko-follow" onClick={() => setBusiness(!business)}><span><b>{t("mk.pf.business")}</b>{t("mk.pf.businessSub")}</span><i aria-hidden /></button>
       )}
+      <button type="button" role="switch" aria-checked={findable} className="ko-follow" onClick={() => setFindable(!findable)}><span><b>{t("mk.pf.find")}</b>{t("mk.pf.findSub")}</span><i aria-hidden /></button>
       {me && <button type="button" className="mk-passrow" onClick={onPass}>{t("mk.ps.biz")}<span>{t(data.pass.ok ? "mk.ps.ok" : "mk.ps.open")}</span></button>}
       {err && <p className="sd-err" role="alert">{err}</p>}
-      <button type="button" className="mk-go" disabled={busy || !place || (!me && !business)} onClick={async () => { const d = await call({ action: "profile", place, radiusKm, kinds, about, active, business, days, slots, gear, langs, insured, years, minRate: rate }); if (d) onSaved(d); }}>{t(me ? "ctr.save" : "mk.profileMake")}</button>
+      <button type="button" className="mk-go" disabled={busy || !place || (!me && !business)} onClick={async () => { const d = await call({ action: "profile", place, radiusKm, kinds, about, active, findable, business, days, slots, gear, langs, insured, years, minRate: rate }); if (d) onSaved(d); }}>{t(me ? "ctr.save" : "mk.profileMake")}</button>
 
       {me && (
         <section className="mk-team">

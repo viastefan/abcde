@@ -585,7 +585,7 @@ struct CalendarNewEntrySheet: View {
     private var sitePick: some View {
         WrapRow(spacing: 8) {
             ForEach(state.sites) { s in
-                PickChip(title: s.name, on: site == s.name, go: { site = site == s.name ? "" : s.name }) { SiteBadge(name: s.name, size: 28).padding(.leading, -8) }
+                PickChip(title: s.name, on: site == s.name, go: { site = site == s.name ? "" : s.name }) { SitePhotoBadge(name: s.name, size: 28).padding(.leading, -8) }
             }
         }
     }

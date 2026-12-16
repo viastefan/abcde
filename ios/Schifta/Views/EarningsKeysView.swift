@@ -261,7 +261,7 @@ struct KeysView: View {
                     ForEach(groups, id: \.0) { g in
                         VStack(alignment: .leading, spacing: 10) {
                             HStack(spacing: 10) {
-                                SiteBadge(name: g.0, size: 30)
+                                SitePhotoBadge(name: g.0, size: 30)
                                 Text(g.0).font(.pt(20, .heavy)).tracking(-0.3).foregroundStyle(Palette.ink)
                             }
                             VStack(spacing: 4) { ForEach(g.1) { keyRow($0) } }
@@ -381,7 +381,7 @@ struct KeyAddSheet: View {
                             let on = site == s.name
                             Button { site = s.name } label: {
                                 HStack(spacing: 8) {
-                                    SiteBadge(name: s.name, size: 26)
+                                    SitePhotoBadge(name: s.name, size: 26)
                                     Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                                 }
                                 .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)

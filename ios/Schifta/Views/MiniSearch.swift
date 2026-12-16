@@ -138,7 +138,7 @@ struct MiniSearch: View {
                 Group {
                     switch h.lead {
                     case .symbol(let s): Image(systemName: s).font(.mark(15, .bold)).foregroundStyle(Palette.live).frame(width: 32, height: 32).background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    case .site(let n): SiteBadge(name: n, size: 32)
+                    case .site(let n): SitePhotoBadge(name: n, size: 32)
                     case .person(let n, let e): Avatar(name: n, size: 32, email: e)
                     }
                 }

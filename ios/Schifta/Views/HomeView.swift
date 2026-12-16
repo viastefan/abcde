@@ -224,8 +224,9 @@ struct HomeView: View {
                     Task { await state.moveShift(shift, to: name) }
                     return
                 }
-                selectedSite = name
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { startTapped() }
+                // Auswählen startet nichts: die Karte zeigt das Objekt, los geht es erst mit „Schicht starten".
+                Haptics.select()
+                withAnimation(.schifta) { selectedSite = name }
             }
             .presentationDetents([.medium, .large]).schiftaSheet()
         }
@@ -488,6 +489,8 @@ struct ShiftCard: View {
     var overview: [OverviewMember] = []
     /// Frisch angelegtes Objekt ohne Schicht: die Karte zeigt, was noch fehlt.
     var fresh: String? = nil
+    /// Selbst gewähltes Objekt ohne Einsatz im Plan.
+    var chosen: String? = nil
     var invitations: [Invitation] = []
     let sites: [JobSite]
     @Binding var selectedSite: String?
@@ -537,9 +540,9 @@ struct ShiftCard: View {
     /// Bereit-Zustand (Stefan, 15.12.2026): der große Container der nächsten Schicht —
     /// Objekt mit Icon, Zeit, Karte und Adresse; kein „Ort suchen", die Leitung hat
     /// den Ort ja bestimmt. Ohne Plan fragt Play nach dem Objekt.
-    private var upcoming: ScheduleEntry? { fresh != nil ? nil : next ?? state.nextShiftEntries.first }
+    private var upcoming: ScheduleEntry? { fresh != nil || chosen != nil ? nil : next ?? state.nextShiftEntries.first }
     private var targetName: String? {
-        if let fresh { return fresh }
+        if let own = fresh ?? chosen { return own }
         let n = upcoming.map { ($0.label ?? $0.title ?? "") } ?? ""
         if !n.isEmpty { return n }
         return selectedSite
@@ -1080,7 +1083,7 @@ struct SitePickSheet: View {
     private func bestCard(_ h: Hit) -> some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .top, spacing: 14) {
-                SiteBadge(name: h.site.name, size: 60)
+                SitePhotoBadge(name: h.site.name, size: 60)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(h.site.name).font(.pt(22, .heavy)).tracking(-0.4)
                     if let a = h.site.addressLine { Text(a).font(Typo.small).opacity(0.86) }
@@ -1109,7 +1112,7 @@ struct SitePickSheet: View {
         let isNow = current != nil && h.site.name == current
         return Button { Haptics.tap(); pick(h.site.name) } label: {
             HStack(spacing: 14) {
-                SiteBadge(name: h.site.name, size: 48)
+                SitePhotoBadge(name: h.site.name, size: 48)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(h.site.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                     if let a = h.site.addressLine { Text(a).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }

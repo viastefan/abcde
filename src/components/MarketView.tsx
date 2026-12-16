@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
-import { gigMinutes, gigPay, GIG_COLOR, GIG_KINDS, RADII, TEAM_MAX, type BookingView, type GigKind, type GigView, type MarketData, type Match, type Skills } from "@/lib/market-data";
+import { gigMinutes, gigPay, GIG_COLOR, GIG_KINDS, RADII, TEAM_MAX, type BookingView, type GigKind, type GigView, type MarketData, type Match, type PersonPublic, type Skills } from "@/lib/market-data";
 import Avatar from "./Avatar";
 import MarketMap from "./MarketMap";
 import MarketPass from "./MarketPass";
@@ -17,7 +17,7 @@ import MarketPost from "./MarketPost";
 import MarketProfile from "./MarketProfile";
 import Sheet from "./Sheet";
 
-type View = "suchen" | "meine" | "vergeben";
+type View = "suchen" | "meine" | "vergeben" | "leute";
 export type MarketCall = (body: Record<string, unknown>) => Promise<MarketData | null>;
 
 export const Star = ({ on = true, size = 16 }: { on?: boolean; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={on ? "mk-star" : "mk-star is-off"}><path fill="currentColor" d="M12 2.6l2.8 5.9 6.5.8-4.8 4.5 1.3 6.4L12 17l-5.8 3.2 1.3-6.4L2.7 9.3l6.5-.8z" /></svg>;
@@ -63,7 +63,7 @@ function Card({ g, fresh, on, onPick }: { g: GigView; fresh?: boolean; on?: bool
   return (
     <li>
       <button type="button" className={`mk-card ${fresh ? "is-new" : ""} ${on ? "is-on" : ""}`} style={{ ["--c" as string]: GIG_COLOR[g.kind] }} onClick={onPick}>
-        <span className="mk-k">{kind(g)}{g.match && !b?.status.match(/angefragt|bestaetigt/) && <Fit n={g.match.score} />}{fresh && <em>{t("mk.new")}</em>}{b && b.status !== "zurueck" && <em className={`is-${b.status}`}>{t(g.state === "abgesagt" ? "mk.st.cancelled" : g.state === "vorbei" && b.status === "bestaetigt" ? (b.forLead ? "mk.st.done" : "mk.st.rate") : `mk.st.${b.status}`)}</em>}</span>
+        <span className="mk-k">{kind(g)}{g.match && !b?.status.match(/angefragt|bestaetigt/) && <Fit n={g.match.score} />}{g.asked && !b ? <em className="is-bestaetigt">{t("mk.askedYou")}</em> : fresh && <em>{t("mk.new")}</em>}{b && b.status !== "zurueck" && <em className={`is-${b.status}`}>{t(g.state === "abgesagt" ? "mk.st.cancelled" : g.state === "vorbei" && b.status === "bestaetigt" ? (b.forLead ? "mk.st.done" : "mk.st.rate") : `mk.st.${b.status}`)}</em>}</span>
         <span className="mk-pay"><b>{eur(gigPay(g))}</b>{g.pay.type === "stunde" ? t("ctr.perH", { n: eur(g.pay.amount) }) : t("mk.fixed")}</span>
         <span className="mk-when"><b>{day(g.date)}, {g.start} {t("absence.until")} {g.end}</b>{g.city}{g.km ? `, ${t("mk.km", { n: g.km })}` : ""}, {long(gigMinutes(g))}</span>
         <span className="mk-who">{g.company.name}{g.company.stars ? <> <Star size={15} />{g.company.stars.toLocaleString()}</> : null}<Spots g={g} /></span>
@@ -187,7 +187,8 @@ export default function MarketView({ home = false }: { home?: boolean }) {
   const [kind, setKind] = useState<GigKind | "">("");
   const [openId, setOpenId] = useState<string | null>(null);
   const [won, setWon] = useState("");
-  const [panel, setPanel] = useState<"" | "profile" | "post" | "pass">("");
+  const [panel, setPanel] = useState<"" | "profile" | "post" | "pass" | "which">("")
+  const [askFor, setAskFor] = useState<PersonPublic | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [fresh, setFresh] = useState<Set<string>>(new Set());
@@ -203,7 +204,7 @@ export default function MarketView({ home = false }: { home?: boolean }) {
     if (seen.current) { const neu = ids.filter((i) => !seen.current!.has(i)); if (neu.length) setFresh((f) => new Set([...f, ...neu])); }
     seen.current = new Set([...(seen.current || []), ...ids]);
     setData(d);
-    setView((v) => v || (d.posted && !d.me ? "vergeben" : "suchen"));
+    setView((v) => v || (d.posted ? "vergeben" : "suchen"));
   }, []);
   const load = useCallback(async () => {
     if (document.hidden) return;
@@ -239,7 +240,8 @@ export default function MarketView({ home = false }: { home?: boolean }) {
   const kinds = GIG_KINDS.filter((k) => data.gigs.some((g) => g.kind === k));
   const asks = (data.posted || []).reduce((a, g) => a + (g.state === "offen" ? g.bookings!.filter((b) => b.status === "angefragt").length : 0), 0);
   const pick = (g: GigView) => { setErr(""); setWon(""); setOpenId(g.id); };
-  const views: View[] = [...(data.posted ? (["vergeben"] as View[]) : []), "suchen", "meine"];
+  // Zwei Seiten: Betriebe vergeben und finden Leute, Selbstständige finden Aufträge.
+  const views: View[] = data.posted ? ["vergeben", "leute", ...(data.mine.length ? (["meine"] as View[]) : [])] : ["suchen", "meine"];
   const upcoming = data.mine.filter((g) => g.state !== "vorbei" && g.state !== "abgesagt").reverse(), past = data.mine.filter((g) => g.state === "vorbei" || g.state === "abgesagt");
   const earned = past.filter((g) => g.state === "vorbei" && g.mine?.status === "bestaetigt").reduce((a, g) => a + gigPay(g), 0);
 
@@ -250,7 +252,7 @@ export default function MarketView({ home = false }: { home?: boolean }) {
         <div className="tsb-seg" role="tablist">
           {views.map((v) => <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}>{t(`mk.v.${v}`)}{v === "vergeben" && asks > 0 ? <b>{asks}</b> : v === "meine" && upcoming.length ? <b>{upcoming.length}</b> : null}</button>)}
         </div>
-        <button type="button" className="mk-prof" onClick={() => setPanel("profile")}>{data.me ? <><Avatar name={data.me.name} email={data.me.email} avatarUrl={data.me.avatarUrl} size={36} noMenu />{data.me.ratings ? <><Star />{data.me.stars!.toLocaleString()}</> : <span>{t("mk.profile")}</span>}</> : t("mk.profile")}</button>
+        {!data.posted && <button type="button" className="mk-prof" onClick={() => setPanel("profile")}>{data.me ? <><Avatar name={data.me.name} email={data.me.email} avatarUrl={data.me.avatarUrl} size={36} noMenu />{data.me.ratings ? <><Star />{data.me.stars!.toLocaleString()}</> : <span>{t("mk.profile")}</span>}</> : t("mk.profile")}</button>}
       </header>
 
       {view === "suchen" && (
@@ -281,9 +283,17 @@ export default function MarketView({ home = false }: { home?: boolean }) {
         </>
       ) : <div className="mk-none is-big"><h3>{t("mk.noMine")}</h3><p>{t("mk.noMineSub")}</p><button type="button" onClick={() => setView("suchen")}>{t("mk.v.suchen")}</button></div>)}
 
+      {view === "leute" && data.people && (
+        <>
+          <div className="mk-pphead"><h3>{t("mk.pp.title")}</h3><p>{t("mk.pp.sub")}</p></div>
+          {data.people.length ? <ul className="mk-people">{data.people.map((p) => <PersonRow key={p.key} p={p} asked={(data.posted || []).some((g) => g.state === "offen" && g.askedKeys?.includes(p.key))} onAsk={() => { setErr(""); setAskFor(p); if ((data.posted || []).some((g) => g.state === "offen")) setPanel("which"); else setPanel("post"); }} />)}</ul>
+            : <div className="mk-none is-big"><h3>{t("mk.pp.none")}</h3><p>{t("mk.pp.noneSub")}</p><button type="button" onClick={() => { setAskFor(null); setPanel("post"); }}>{t("mk.post")}</button></div>}
+        </>
+      )}
+
       {view === "vergeben" && data.posted && (
         <>
-          <section className="mk-hero"><div><h3>{t("mk.heroT")}</h3><p>{t("mk.heroP")}</p></div><button type="button" onClick={() => setPanel("post")}>{t("mk.post")}</button></section>
+          <section className="mk-hero"><div><h3>{t("mk.heroT")}</h3><p>{t("mk.heroP")}</p></div><button type="button" onClick={() => { setAskFor(null); setPanel("post"); }}>{t("mk.post")}</button></section>
           {data.posted.length > 0 && <ul className="mk-grid">{data.posted.map((g) => {
             const n = g.bookings!.filter((b) => b.status === "angefragt").length;
             return <PostedCard key={g.id} g={g} asks={n} onPick={() => pick(g)} />;
@@ -294,8 +304,29 @@ export default function MarketView({ home = false }: { home?: boolean }) {
       <Sheet open={Boolean(open)} onClose={() => setOpenId(null)} label={open ? t(`ctr.s.${open.kind}`) : t("section.market")}>{open && <Detail key={open.id} g={open} data={data} call={call} busy={busy} err={err} won={won === open.id} onProfile={() => { setBack(open.id); setOpenId(null); setPanel("profile"); }} onPass={() => { setBack(open.id); setOpenId(null); setPanel("pass"); }} />}</Sheet>
       <Sheet open={panel === "profile"} onClose={() => { setErr(""); setPanel(""); }} label={t("mk.profile")}>{panel === "profile" && <MarketProfile data={data} call={call} busy={busy} err={err} teamMax={TEAM_MAX} onPass={() => setPanel("pass")} onSaved={goOn} />}</Sheet>
       <Sheet open={panel === "pass"} onClose={() => { setErr(""); setPanel(""); setBack(""); }} label={t("mk.ps.title")}>{panel === "pass" && <MarketPass data={data} call={call} busy={busy} err={err} onDone={goOn} />}</Sheet>
-      <Sheet open={panel === "post"} onClose={() => { setErr(""); setPanel(""); }} label={t("mk.post")}>{panel === "post" && <MarketPost call={call} busy={busy} err={err} onDone={() => { setPanel(""); setView("vergeben"); }} />}</Sheet>
+      <Sheet open={panel === "post"} onClose={() => { setErr(""); setPanel(""); }} label={t("mk.post")}>{panel === "post" && <MarketPost ask={askFor ? [askFor] : []} call={call} busy={busy} err={err} onDone={() => { setPanel(""); setView("vergeben"); }} />}</Sheet>
+      <Sheet open={panel === "which"} onClose={() => setPanel("")} label={t("mk.pp.which")}>{panel === "which" && askFor && (
+        <div className="mk-form"><h2>{t("mk.pp.which")}</h2>
+          <div className="mk-which">
+            {(data.posted || []).filter((g) => g.state === "offen").map((g) => <button key={g.id} type="button" disabled={busy || g.askedKeys?.includes(askFor.key)} onClick={async () => { if (await call({ action: "ask", id: g.id, people: [askFor.key] })) { setPanel(""); } }}><b>{g.site || g.city}</b><span>{day(g.date)}, {g.start} {t("absence.until")} {g.end}</span>{g.askedKeys?.includes(askFor.key) && <em>{t("mk.pp.asked")}</em>}</button>)}
+            <button type="button" className="is-new" onClick={() => setPanel("post")}><b>{t("mk.pp.new")}</b></button>
+          </div>
+          {err && <p className="sd-err" role="alert">{err}</p>}
+        </div>)}</Sheet>
     </div>
+  );
+}
+
+/** Eine Person, wie ein Betrieb sie vor der Anfrage sieht: kein Nachname, kein Foto. */
+export function PersonRow({ p, asked, onAsk, small = false }: { p: PersonPublic; asked?: boolean; onAsk?: () => void; small?: boolean }) {
+  const { t } = useT();
+  return (
+    <li className={small ? "is-small" : ""}>
+      <Ring n={p.score} size={small ? 44 : 56} />
+      <span className="mk-pn"><b>{p.name}</b>{p.ratings ? <><Star size={15} /> {p.stars!.toLocaleString()}, </> : null}{p.city}, {t("mk.km", { n: p.km })}{!small && p.about ? <i>{p.about}</i> : null}</span>
+      {!small && <SkillTags p={p} />}
+      {onAsk && <button type="button" className={asked ? "is-asked" : ""} onClick={onAsk}>{t(asked ? "mk.pp.asked" : "mk.pp.ask")}</button>}
+    </li>
   );
 }
 

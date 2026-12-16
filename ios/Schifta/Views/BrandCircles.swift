@@ -21,8 +21,8 @@ struct BrandCircles: View {
                 }
             }
             circle(Self.brands.count) {
-                Circle().fill(Palette.ink)
-                    .overlay { Image(systemName: "plus").font(.system(size: size * 0.36, weight: .heavy)).foregroundStyle(Palette.startGlyph) }
+                Circle().fill(.white)
+                    .overlay { Image(systemName: "plus").font(.system(size: size * 0.24, weight: .heavy)).foregroundStyle(Color(hex: 0x1D1D1F)) }
             }
         }
         .onAppear { shown = true }

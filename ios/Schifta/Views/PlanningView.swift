@@ -14,12 +14,14 @@ struct PilotEvent: Decodable, Identifiable, Equatable {
         var id: String
         var entry: Entry
         var fromName: String?
-        /// "vorschlag" | "offen" | "gebucht" | "zurueck"
+        /// "vorschlag" | "offen" | "gebucht" | "zurueck" | "markt" (jemand aus dem Marktplatz übernimmt)
         var state: String
         var toEmail: String?
         var toName: String?
         var reasons: [String]?
         var others: [Other]?
+        /// Auftrag im Marktplatz für diesen Einsatz.
+        var gigId: String?
     }
     var id: String
     var personName: String
@@ -263,7 +265,7 @@ struct PlanningView: View {
     private func out(_ e: PilotEvent) -> some View {
         let today = Fmt.dayKey(Date())
         let waiting = e.moves.filter { $0.state == "vorschlag" }.count
-        return Card(padding: 18, tint: e.moves.contains { $0.state != "gebucht" } ? Palette.tintCopper : nil) {
+        return Card(padding: 18, tint: e.moves.contains { $0.state != "gebucht" && $0.state != "markt" } ? Palette.tintCopper : nil) {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 14) {
                     Avatar(name: e.personName, size: 56, email: e.personEmail)
@@ -289,9 +291,15 @@ struct PlanningView: View {
                             .font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink).lineLimit(1)
                             .padding(.leading, 5).padding(.trailing, 14).frame(height: 42).background(Palette.fill, in: Capsule())
                         }
-                        .buttonStyle(PressStyle()).disabled(past || mv.state == "zurueck" || !m.busy.isEmpty)
+                        .buttonStyle(PressStyle()).disabled(past || mv.state == "zurueck" || mv.state == "markt" || !m.busy.isEmpty)
                     }
                     .opacity(past ? 0.5 : 1)
+                    if !past, mv.state == "markt" || mv.gigId != nil {
+                        Text(mv.state == "markt" ? T("Aus dem Marktplatz") : T("Im Marktplatz angefragt")).font(Typo.small).foregroundStyle(Palette.soft).padding(.leading, 58).padding(.top, -12)
+                    } else if !past, mv.state == "offen" || mv.state == "vorschlag", let day = mv.entry.date, let a = mv.entry.startTime, let b = mv.entry.endTime, !b.isEmpty {
+                        // Im Team frei: nur ein Weg daneben. Niemand frei: der Marktplatz sucht gleich mit.
+                        MarketCoverBox(need: CoverNeed(site: mv.entry.place, date: day, start: a, end: b, event: e.id, move: mv.id), auto: mv.state == "offen") { Task { await m.load() } }
+                    }
                 }
                 if waiting > 0 {
                     PrimaryButton(title: waiting == 1 ? T("So einteilen") : T("Alle %d einteilen", waiting), isLoading: m.busy == e.id) { Task { await m.pilot(["action": "confirm", "event": e.id], e.id) } }
@@ -600,7 +608,7 @@ private struct NeedSheet: View {
                         ForEach(state.sites) { s in
                             let on = site == s.name
                             Button { Haptics.select(); site = s.name } label: {
-                                HStack(spacing: 8) { SiteBadge(name: s.name, size: 28); Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink) }
+                                HStack(spacing: 8) { SitePhotoBadge(name: s.name, size: 28); Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink) }
                                     .padding(.leading, 7).padding(.trailing, 16).frame(height: 46).background(on ? Palette.action : Palette.fill, in: Capsule())
                             }
                             .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])

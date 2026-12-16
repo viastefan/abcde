@@ -364,6 +364,7 @@ struct MarketProfileSheet: View {
     @State private var kinds: Set<String> = []
     @State private var about = ""
     @State private var active = true
+    @State private var findable = true
     @State private var business = false
     @State private var teamName = ""
     @State private var teamCode = ""
@@ -415,7 +416,8 @@ struct MarketProfileSheet: View {
                 }
 
                 if me != nil { toggle(T("Bei neuen Aufträgen Bescheid sagen"), T("Nur aus deinem Umkreis."), $active) }
-                else { toggle(T("Ich arbeite selbstständig"), T("Mit angemeldetem Gewerbe. Rechnung und Steuer machst du selbst."), $business) }
+                toggle(T("Betriebe dürfen mich finden"), T("Sie sehen Vorname, Ort, Arbeiten und Sterne und können dich anfragen."), $findable)
+                if me == nil { toggle(T("Ich arbeite selbstständig"), T("Mit angemeldetem Gewerbe. Rechnung und Steuer machst du selbst."), $business) }
 
                 if me != nil {
                     Button { Haptics.tap(); onPass() } label: {
@@ -449,6 +451,7 @@ struct MarketProfileSheet: View {
         kinds = Set(me.kinds ?? [])
         about = me.about ?? ""
         active = me.active ?? true
+        findable = me.findable ?? false
         days = Set(me.days ?? []); slots = Set(me.slots ?? []); gear = Set(me.gear ?? []); langs = Set(me.langs ?? [])
         insured = me.insured ?? false
         years = me.years
@@ -517,7 +520,7 @@ struct MarketProfileSheet: View {
     }
     private func save() {
         guard let p = place else { return }
-        var body: [String: Any] = ["action": "profile", "place": ["zip": p.zip, "city": p.city], "radiusKm": radius, "kinds": Array(kinds), "about": about, "active": active, "business": business]
+        var body: [String: Any] = ["action": "profile", "place": ["zip": p.zip, "city": p.city], "radiusKm": radius, "kinds": Array(kinds), "about": about, "active": active, "findable": findable, "business": business]
         body["days"] = Array(days); body["slots"] = Array(slots); body["gear"] = Array(gear); body["langs"] = Array(langs)
         body["insured"] = insured
         // Leer heißt: Angabe wieder entfernen.
@@ -619,6 +622,10 @@ struct MarketPostSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var model: MarketModel
+    /// Wer den Auftrag direkt angefragt bekommt.
+    var ask: [MarketHelper] = []
+    /// Ersatz bei Ausfall: Objekt und Zeit stehen schon fest.
+    var cover: CoverNeed? = nil
     let onDone: () -> Void
     @State private var site: String?
     @State private var place: MarketPlacePick?
@@ -635,6 +642,10 @@ struct MarketPostSheet: View {
     private static func at(_ h: Int) -> Date {
         let t = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
         return Calendar.current.date(bySettingHour: h, minute: 0, second: 0, of: t) ?? t
+    }
+    private static func clock(_ t: String, on day: Date) -> Date {
+        let p = t.split(separator: ":").compactMap { Int($0) }
+        return Calendar.current.date(bySettingHour: p.first ?? 8, minute: p.count > 1 ? p[1] : 0, second: 0, of: day) ?? day
     }
     private var value: Double {
         let plain = amount.replacingOccurrences(of: ",", with: ".")
@@ -658,6 +669,7 @@ struct MarketPostSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(T("Auftrag einstellen")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
+                if !ask.isEmpty { Text(T("Fragt direkt an: %@", ask.map(\.name).joined(separator: ", "))).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
                 section(T("Wo"))
                 siteRow
                 if site == nil { MarketPlaceField(place: $place) }
@@ -688,14 +700,20 @@ struct MarketPostSheet: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .pageBackground()
-        .onAppear { if site == nil, place == nil { site = state.sites.first?.name } }
+        .onAppear {
+            if let c = cover, let day = Fmt.date(fromDayKey: c.date) {
+                site = state.sites.first { $0.name.lowercased() == c.site.lowercased() }?.name
+                start = Self.clock(c.start, on: day); end = Self.clock(c.end, on: day)
+            }
+            if site == nil, place == nil { site = state.sites.first?.name }
+        }
     }
 
     private func section(_ t: String) -> some View { Text(t).font(.pt(19, .heavy)).foregroundStyle(Palette.ink).padding(.top, 14) }
     private var siteRow: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(state.sites) { s in siteKey(s.name, on: site == s.name) { SiteBadge(name: s.name, size: 38) } go: { site = s.name; place = nil } }
+                ForEach(state.sites) { s in siteKey(s.name, on: site == s.name) { SitePhotoBadge(name: s.name, size: 38) } go: { site = s.name; place = nil } }
                 siteKey(T("Anderer Ort"), on: site == nil) {
                     Image(systemName: "plus").font(.mark(17, .heavy)).foregroundStyle(Palette.startGlyph).frame(width: 38, height: 38).background(Palette.ink, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 } go: { site = nil }
@@ -760,6 +778,8 @@ struct MarketPostSheet: View {
         var body: [String: Any] = ["action": "post", "agree": true, "kind": kind, "date": Fmt.dayKey(start), "start": Fmt.time(start), "end": Fmt.time(end), "spots": spots,
                                    "pay": ["type": fixed ? "fest" : "stunde", "amount": value] as [String: Any], "mode": instant ? "sofort" : "auswahl", "material": material, "note": note]
         if let site { body["site"] = site } else if let p = place { body["place"] = ["zip": p.zip, "city": p.city] }
+        if !ask.isEmpty { body["ask"] = ask.map(\.key) }
+        if let cover { body["cover"] = ["event": cover.event, "move": cover.move] }
         Task { if await model.call(state, body) { onDone(); dismiss() } }
     }
 }
