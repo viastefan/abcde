@@ -70,7 +70,9 @@ jobs:
           target: ${{ matrix.target }}
           arch: x86_64
           profile: ${{ matrix.profile }}
-          ram-size: 3072M
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6G
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash .github/bedienen.sh

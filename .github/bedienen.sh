@@ -2,7 +2,10 @@
 # Installiert die App im Emulator, geht sie mit RundgangTest durch und holt Bilder und Fehler ab.
 APP=de.schifta.app.debug
 mkdir -p ergebnis
+timeout 120 adb wait-for-device || { echo "Emulator weg"; exit 1; }
+adb shell getprop ro.build.version.release; adb shell dumpsys webviewupdate | grep -i "current webview package"
 for f in $(find apk -name '*.apk'); do adb install -r -t "$f" || exit 1; done
+timeout 60 adb wait-for-device || { echo "Emulator weg"; exit 1; }
 adb logcat -G 8M; adb logcat -c
 OK=0
 for t in mitarbeiter leitung; do
