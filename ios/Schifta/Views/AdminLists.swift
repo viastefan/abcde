@@ -537,7 +537,7 @@ struct DocumentsNativeView: View {
     }
 }
 
-// MARK: - Geräte (`GET /api/devices`), Seite: eingebettet über WebAreaView
+// MARK: - Geräte am Objekt (`GET /api/devices`), die Seite selbst: DevicesNative.swift
 
 struct DeviceRow: Decodable, Identifiable, Equatable {
     struct Loan: Decodable, Equatable { var siteName: String?; var until: String? }

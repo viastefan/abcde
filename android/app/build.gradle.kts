@@ -17,12 +17,13 @@ val keystoreProps = Properties().apply {
 
 android {
     namespace = "de.schifta.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "de.schifta.app"
         minSdk = 26
-        targetSdk = 35
+        // Pflicht bei Google Play seit 31.08.2026.
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
 
@@ -31,8 +32,8 @@ android {
         buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
         buildConfigField("String", "SUPPORT_EMAIL", "\"stefandirnberger@viawen.com\"")
 
-        // Nur die Sprachen ausliefern, die die App wirklich hat.
-        resourceConfigurations += listOf("de", "en", "pl", "ru")
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
     }
 
     signingConfigs {
@@ -63,19 +64,24 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
     buildFeatures {
         compose = true
         buildConfig = true
     }
     androidResources {
+        // Nur die Sprachen ausliefern, die die App wirklich hat.
+        localeFilters += listOf("de", "en", "pl", "ru")
         // Sprach-Auswahl pro App (Android 13+): locales_config liegt von Hand in res/xml.
         generateLocaleConfig = false
     }
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 
@@ -99,4 +105,8 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.play.services.location)
+
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.junit)
+    androidTestImplementation(libs.androidx.test.uiautomator)
 }

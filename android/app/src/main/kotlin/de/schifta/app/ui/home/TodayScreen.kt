@@ -41,7 +41,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,13 +57,16 @@ import de.schifta.app.R
 import de.schifta.app.core.Fmt
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.core.ScheduleEntry
+import de.schifta.app.core.ServerClock
 import de.schifta.app.core.Shift
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.components.Avatar
 import de.schifta.app.ui.components.PauseGlyph
+import de.schifta.app.ui.components.NavRow
 import de.schifta.app.ui.components.Pill
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.QuietButton
+import de.schifta.app.ui.components.RowGroup
 import de.schifta.app.ui.components.SchiftaField
 import de.schifta.app.ui.components.SchiftaSheet
 import de.schifta.app.ui.components.ScreenPadding
@@ -68,6 +75,8 @@ import de.schifta.app.ui.components.SoftCard
 import de.schifta.app.ui.components.StatusDot
 import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.theme.Schifta
+import de.schifta.app.ui.web.Area
+import de.schifta.app.ui.web.AreaRow
 import kotlinx.coroutines.delay
 import java.util.Locale
 
@@ -96,7 +105,16 @@ fun HomeHeader(name: String, onSettings: () -> Unit) {
         Box(
             Modifier
                 .clip(CircleShape)
-                .clickable(role = Role.Button, onClickLabel = settingsLabel, onClick = onSettings),
+                .clickable(role = Role.Button, onClickLabel = settingsLabel, onClick = onSettings)
+                // Für TalkBack: die Taste heißt „Mehr", nicht nach den Anfangsbuchstaben.
+                .clearAndSetSemantics {
+                    contentDescription = settingsLabel
+                    role = Role.Button
+                    onClick(settingsLabel) {
+                        onSettings()
+                        true
+                    }
+                },
         ) {
             Avatar(name)
         }
@@ -106,7 +124,7 @@ fun HomeHeader(name: String, onSettings: () -> Unit) {
 /** „Heute" für Mitarbeitende: Schicht-Karte, heutige Schichten, heutiger Plan. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Unit) {
+fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Unit, onHub: () -> Unit, onArea: (Area) -> Unit) {
     val loading by vm.shifts.loading.collectAsStateWithLifecycle()
     var pulled by remember { mutableStateOf(false) }
     if (!loading) pulled = false
@@ -134,6 +152,11 @@ fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> U
             HomeHeader(profile.me?.name.orEmpty(), onSettings)
             VSpace(20.dp)
             ShiftSection(vm)
+            VSpace(28.dp)
+            RowGroup {
+                listOf(Area.OBJECTS, Area.EARNINGS, Area.ABSENCES, Area.MATERIALS).forEach { area -> AreaRow(area) { onArea(area) } }
+                NavRow(stringResource(R.string.hub_title), onHub)
+            }
         }
     }
 }
@@ -302,10 +325,10 @@ private fun IdleCard(
 @Composable
 private fun ActiveCard(shift: Shift, busy: Boolean, onPause: () -> Unit, onResume: () -> Unit, onStop: () -> Unit) {
     val c = Schifta.colors
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var now by remember { mutableLongStateOf(ServerClock.now()) }
     LaunchedEffect(shift.id, shift.status) {
         while (true) {
-            now = System.currentTimeMillis()
+            now = ServerClock.now()
             delay(1000)
         }
     }

@@ -1,5 +1,7 @@
 package de.schifta.app.core
 
+import android.util.Base64
+import android.webkit.MimeTypeMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.DeserializationStrategy
@@ -10,7 +12,9 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -20,6 +24,8 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.IOException
+import java.net.URLDecoder
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 /**
@@ -86,6 +92,7 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     ): String = withContext(Dispatchers.IO) {
         try {
             http.newCall(request(method, path, body, query)).execute().use { res ->
+                ServerClock.note(res.headers.getDate("Date")?.time, res.sentRequestAtMillis, res.receivedResponseAtMillis)
                 val text = res.body?.string().orEmpty()
                 if (!res.isSuccessful) throw fail(res.code, text, path.startsWith("api/auth/"))
                 text
@@ -116,6 +123,7 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
             put("lat", geo.lat)
             put("lng", geo.lng)
             geo.accuracy?.let { put("accuracy", it) }
+            if (geo.simulated == true) put("simulated", true)
         }
     }
 
@@ -211,8 +219,6 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
 
     suspend fun company(): CompanyResponse = call(CompanyResponse.serializer(), "GET", "api/company")
 
-    suspend fun sites(): List<JobSite> = call(SitesResponse.serializer(), "GET", "api/sites").sites
-
     /** GET /api/admin/overview — nur Leitung. */
     suspend fun overview(): AdminOverview = call(AdminOverview.serializer(), "GET", "api/admin/overview")
 
@@ -224,12 +230,13 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         call(ChatThread.serializer(), "GET", "api/chat", query = mapOf("with" to withEmail))
 
     /** POST /api/chat { toEmail, body } */
-    suspend fun sendMessage(toEmail: String, text: String): ChatMessage =
+    suspend fun sendMessage(toEmail: String, text: String, files: List<String> = emptyList()): ChatMessage =
         call(
             ChatSendResponse.serializer(), "POST", "api/chat",
             buildJsonObject {
                 put("toEmail", toEmail)
                 put("body", text)
+                if (files.isNotEmpty()) putJsonArray("files") { files.forEach { add(it) } }
             },
         ).message ?: throw ApiException(-1, null)
 
@@ -238,6 +245,65 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         raw("PATCH", "api/chat", buildJsonObject {
             put("action", "read")
             put("with", withEmail)
+        })
+    }
+
+    /** Anhang hochladen (POST /api/chat/file): in Stücken, weil der Server höchstens 4,5 MB je Anfrage nimmt. */
+    suspend fun uploadChatFile(toEmail: String, name: String, type: String, data: ByteArray): ChatFile {
+        val upload = UUID.randomUUID().toString()
+        val total = maxOf(1, (data.size + CHUNK - 1) / CHUNK)
+        var file: ChatFile? = null
+        for (index in 0 until total) {
+            val from = index * CHUNK
+            val part = withContext(Dispatchers.Default) { Base64.encodeToString(data, from, minOf(CHUNK, data.size - from), Base64.NO_WRAP) }
+            file = call(
+                ChatFileResponse.serializer(), "POST", "api/chat/file",
+                buildJsonObject {
+                    put("toEmail", toEmail)
+                    put("upload", upload)
+                    put("index", index)
+                    put("total", total)
+                    put("name", name)
+                    put("type", type)
+                    put("data", part)
+                },
+            ).file
+        }
+        return file ?: throw ApiException(-1, null)
+    }
+
+    // ── Sicher im Chat (/api/chat/safety) ───────────────────────────────
+
+    suspend fun chatSafety(): ChatSafety = call(ChatSafety.serializer(), "GET", "api/chat/safety")
+
+    suspend fun acceptChatRules() {
+        raw("POST", "api/chat/safety", buildJsonObject { put("action", "rules") })
+    }
+
+    suspend fun setBlocked(email: String, on: Boolean) {
+        raw("POST", "api/chat/safety", buildJsonObject {
+            put("action", if (on) "block" else "unblock")
+            put("email", email)
+        })
+    }
+
+    suspend fun reportMessage(with: String, messageId: String, reason: String, note: String): ReportDone =
+        call(
+            ReportDone.serializer(), "POST", "api/chat/safety",
+            buildJsonObject {
+                put("action", "report")
+                put("with", with)
+                put("messageId", messageId)
+                put("reason", reason)
+                put("note", note)
+            },
+        )
+
+    suspend fun decideReport(id: String, remove: Boolean) {
+        raw("POST", "api/chat/safety", buildJsonObject {
+            put("action", "decide")
+            put("id", id)
+            put("remove", remove)
         })
     }
 
@@ -275,6 +341,34 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         }
     }
 
+    /** Datei von Schifta holen. `address` ist die volle Adresse oder ein Pfad; der Name kommt vom Server. */
+    suspend fun download(address: String, target: (String) -> File): File = withContext(Dispatchers.IO) {
+        val from = base.resolve(address)?.takeIf { it.host == base.host && it.isHttps } ?: throw ApiException(-1, null)
+        try {
+            http.newCall(Request.Builder().url(from).header("User-Agent", USER_AGENT).build()).execute().use { res ->
+                val body = res.body
+                if (!res.isSuccessful || body == null) throw fail(res.code, body?.string().orEmpty(), false)
+                val file = target(fileName(res.header("Content-Disposition"), from, res.header("Content-Type")))
+                file.parentFile?.mkdirs()
+                file.outputStream().use { out -> body.byteStream().copyTo(out) }
+                file
+            }
+        } catch (e: IOException) {
+            throw ApiException(0, null)
+        }
+    }
+
+    private fun fileName(disposition: String?, url: HttpUrl, type: String?): String {
+        val head = disposition.orEmpty()
+        val star = Regex("filename\\*=UTF-8''([^;]+)", RegexOption.IGNORE_CASE).find(head)?.groupValues?.get(1)
+            ?.let { runCatching { URLDecoder.decode(it.replace("+", "%2B"), "UTF-8") }.getOrNull() }
+        val plain = Regex("filename=\"?([^\";]+)", RegexOption.IGNORE_CASE).find(head)?.groupValues?.get(1)
+        val name = star ?: plain ?: url.pathSegments.lastOrNull { it.isNotBlank() } ?: "datei"
+        if (name.contains('.')) return name
+        val mime = type?.substringBefore(';')?.trim()
+        return MimeTypeMap.getSingleton().getExtensionFromMimeType(mime)?.let { "$name.$it" } ?: name
+    }
+
     // ── Datenschutz (/api/privacy) ──────────────────────────────────────
 
     /** POST /api/privacy { action: "export" } — alle eigenen Daten als JSON-Text. */
@@ -296,6 +390,7 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
             explicitNulls = false
         }
         private val JSON_TYPE = "application/json; charset=utf-8".toMediaType()
+        private const val CHUNK = 3 * 1024 * 1024
         private const val USER_AGENT = "Schifta-Android"
     }
 }

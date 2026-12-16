@@ -235,8 +235,8 @@ private struct ProfileContent: View {
                     case .absences: AbsencesView()
                     case .earnings: EarningsView()
                     case .documents: DocumentsNativeView()
-                    case .devices: WebAreaView(title: T("Geräte"), section: "devices")
-                    case .learn: WebAreaView(title: T("Wissen"), section: "learn")
+                    case .devices: DevicesNativeView()
+                    case .learn: LearnNativeView()
                     }
                 }
                 .toolbar {

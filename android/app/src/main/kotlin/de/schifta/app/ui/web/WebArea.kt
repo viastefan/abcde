@@ -1,0 +1,453 @@
+package de.schifta.app.ui.web
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.net.Uri
+import android.provider.MediaStore
+import android.util.Base64
+import android.view.ViewGroup
+import android.webkit.CookieManager
+import android.webkit.GeolocationPermissions
+import android.webkit.JavascriptInterface
+import android.webkit.JsResult
+import android.webkit.MimeTypeMap
+import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import de.schifta.app.BuildConfig
+import de.schifta.app.R
+import de.schifta.app.ui.Intents
+import de.schifta.app.ui.MainViewModel
+import de.schifta.app.ui.UiText
+import de.schifta.app.ui.components.LoadingBox
+import de.schifta.app.ui.components.Page
+import de.schifta.app.ui.components.PrimaryButton
+import de.schifta.app.ui.components.ScreenPadding
+import de.schifta.app.ui.home.appLocale
+import de.schifta.app.ui.theme.Schifta
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import java.io.File
+import java.util.UUID
+
+private val HOST: String? = Uri.parse(BuildConfig.BASE_URL).host
+
+/**
+ * Was der Browser sonst selbst macht, muss hier von Hand geregelt sein: Rückfragen,
+ * Dateien hoch und runter, Kamera, fremde Links, Zurück-Geste, Ladefehler, Absturz
+ * der Web-Anzeige. Ohne das tut ein Tipp einfach nichts.
+ */
+@Composable
+fun WebAreaPage(vm: MainViewModel, title: String, query: String, onClose: () -> Unit) {
+    val c = Schifta.colors
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    // Jeder Neustart (Fehler, Absturz der Web-Anzeige) bekommt eine frische Ansicht.
+    var run by remember { mutableIntStateOf(0) }
+
+    key(run) {
+        var ready by remember { mutableStateOf(false) }
+        var failed by remember { mutableStateOf(false) }
+        val files = remember { FilePick() }
+        var geoAsk by remember { mutableStateOf<((Boolean) -> Unit)?>(null) }
+
+        val picker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            files.finish(result.resultCode == Activity.RESULT_OK, result.data)
+        }
+        val geo = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+            geoAsk?.invoke(r.values.any { it })
+            geoAsk = null
+        }
+
+        val locale = appLocale().language
+        val web = remember {
+            // Auf manchen Geräten fehlt die System-WebView, ist veraltet oder wird gerade aktualisiert.
+            if (!webIsCurrent()) return@remember null
+            runCatching {
+                build(
+                    context = context,
+                    vm = vm,
+                    scope = scope,
+                    onReady = { ready = true },
+                    onFailed = { failed = true },
+                    onGone = { run++ },
+                    onPick = { callback, params ->
+                        files.start(context, callback, params) { intent ->
+                            try {
+                                picker.launch(intent)
+                                true
+                            } catch (e: ActivityNotFoundException) {
+                                false
+                            }
+                        }
+                    },
+                    onGeo = { answer ->
+                        if (vm.location.hasPermission()) {
+                            answer(true)
+                        } else {
+                            geoAsk = answer
+                            geo.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                        }
+                    },
+                ).also { it.open(vm, query, dark = c.isDark, locale = locale) }
+            }.getOrNull()
+        }
+
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        DisposableEffect(web) {
+            val observer = LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) web?.onResume()
+                if (event == Lifecycle.Event.ON_PAUSE) web?.onPause()
+            }
+            lifecycle.addObserver(observer)
+            onDispose {
+                lifecycle.removeObserver(observer)
+                files.cancel()
+                web?.let {
+                    (it.parent as? ViewGroup)?.removeView(it)
+                    it.stopLoading()
+                    it.destroy()
+                }
+            }
+        }
+
+        // Zurück: erst eine Stufe in der Seite, dann die Seite schließen.
+        BackHandler {
+            if (web == null || !ready || failed) {
+                onClose()
+            } else {
+                web.evaluateJavascript(BACK_JS) { if (it != "1") onClose() }
+            }
+        }
+
+        Page(title, onClose = onClose, modifier = Modifier.imePadding(), scroll = false) {
+            Box(Modifier.fillMaxWidth().weight(1f).background(c.paper)) {
+                if (web != null && !failed) {
+                    AndroidView(factory = { web }, modifier = Modifier.fillMaxSize())
+                }
+                when {
+                    web == null || failed -> Column(
+                        Modifier.fillMaxSize().padding(horizontal = ScreenPadding),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            stringResource(if (web == null) R.string.web_missing else R.string.error_network),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = c.ink,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(bottom = 20.dp),
+                        )
+                        PrimaryButton(stringResource(R.string.retry), { run++ })
+                    }
+                    !ready -> Box(Modifier.fillMaxSize().background(c.paper), contentAlignment = Alignment.TopCenter) { LoadingBox() }
+                }
+            }
+        }
+    }
+}
+
+/** Die Seiten brauchen eine WebView ab Version 111 (2023). Ältere zeigen nur Bruchstücke, dann lieber ein klarer Hinweis. */
+private fun webIsCurrent(): Boolean {
+    val version = runCatching { WebView.getCurrentWebViewPackage()?.versionName }.getOrNull() ?: return true
+    val major = version.substringBefore('.').toIntOrNull() ?: return true
+    return major >= 111
+}
+
+private const val BACK_JS =
+    "(function(){var b=document.querySelector('.embed-back');if(b){b.click();return 1}return 0})()"
+
+/** Sitzung und Sprache mitgeben, dann laden. */
+private fun WebView.open(vm: MainViewModel, query: String, dark: Boolean, locale: String) {
+    val cookies = CookieManager.getInstance()
+    cookies.setAcceptCookie(true)
+    val base = BuildConfig.BASE_URL
+    if (locale in listOf("de", "en", "pl", "ru")) cookies.setCookie(base, "schifta-lang=$locale; Path=/; Max-Age=31536000; Secure; SameSite=Lax")
+    val target = "$base/app?embed=1&thema=${if (dark) "dunkel" else "hell"}&$query"
+    val session = vm.sessionCookie()
+    if (session == null) {
+        loadUrl(target)
+    } else {
+        cookies.setCookie(base, "$session; Path=/; Secure; HttpOnly; SameSite=Lax") { post { loadUrl(target) } }
+    }
+}
+
+@SuppressLint("SetJavaScriptEnabled", "AddJavascriptInterface")
+private fun build(
+    context: Context,
+    vm: MainViewModel,
+    scope: CoroutineScope,
+    onReady: () -> Unit,
+    onFailed: () -> Unit,
+    onGone: () -> Unit,
+    onPick: (ValueCallback<Array<Uri>>, WebChromeClient.FileChooserParams) -> Boolean,
+    onGeo: ((Boolean) -> Unit) -> Unit,
+): WebView {
+    val web = WebView(context)
+    web.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    web.setBackgroundColor(Color.TRANSPARENT)
+    web.overScrollMode = WebView.OVER_SCROLL_NEVER
+    web.settings.apply {
+        javaScriptEnabled = true
+        domStorageEnabled = true
+        mediaPlaybackRequiresUserGesture = false
+        allowFileAccess = false
+        mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        setSupportMultipleWindows(false)
+        setGeolocationEnabled(true)
+        // Große Schrift des Geräts gilt, sprengt aber keine Seite.
+        textZoom = textZoom.coerceIn(90, 130)
+        userAgentString = "$userAgentString Schifta-Android"
+    }
+
+    fun openFile(url: String) {
+        scope.launch {
+            val result = vm.downloadFile(url)
+            val file = result.getOrNull()
+            if (file == null) vm.say(UiText.Res(R.string.file_failed)) else show(context, vm, file)
+        }
+    }
+
+    // Dateien, die die Seite selbst baut (blob:), gibt sie hier ab. Der Schlüssel
+    // steht nur im Hauptfenster: fremde Rahmen (Karten) können nichts ablegen.
+    val token = UUID.randomUUID().toString()
+    web.addJavascriptInterface(
+        object {
+            @JavascriptInterface
+            fun save(key: String, name: String, data: String) {
+                if (key != token || data.length > 60_000_000) return
+                scope.launch(Dispatchers.IO) {
+                    val file = runCatching {
+                        vm.newSharedFile(name).apply { writeBytes(Base64.decode(data.substringAfter(','), Base64.DEFAULT)) }
+                    }.getOrNull()
+                    launch(Dispatchers.Main) { if (file == null) vm.say(UiText.Res(R.string.file_failed)) else show(context, vm, file) }
+                }
+            }
+        },
+        "SchiftaDateien",
+    )
+    val hook = """
+        (function(){if(window.__sd)return;window.__sd=1;var m={},k='$token',o=URL.createObjectURL;
+        URL.createObjectURL=function(b){var u=o.call(URL,b);if(b instanceof Blob){m[u]=b;setTimeout(function(){delete m[u]},600000)}return u};
+        function go(a){var h=a.href||'';if(!a.hasAttribute('download'))return false;
+        if(h.indexOf('blob:')===0&&m[h]){var r=new FileReader();r.onload=function(){SchiftaDateien.save(k,a.download||'Datei',String(r.result))};r.readAsDataURL(m[h]);return true}
+        if(h.indexOf('data:')===0){SchiftaDateien.save(k,a.download||'Datei',h);return true}return false}
+        var c=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(!go(this))c.call(this)};
+        document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[download]');if(a&&go(a)){e.preventDefault()}},true);})()
+    """.trimIndent()
+
+    web.webViewClient = object : WebViewClient() {
+        override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+            view.evaluateJavascript(hook, null)
+        }
+
+        override fun onPageCommitVisible(view: WebView, url: String?) {
+            view.evaluateJavascript(hook, null)
+            onReady()
+        }
+
+        override fun onPageFinished(view: WebView, url: String?) {
+            view.evaluateJavascript(hook, null)
+            onReady()
+        }
+
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+            // Karten im Rahmen dürfen fremd sein; die Seite selbst bleibt bei Schifta.
+            if (!request.isForMainFrame) return false
+            val url = request.url
+            val path = url.path.orEmpty()
+            val ours = url.scheme == "https" && url.host == HOST
+            return when {
+                ours && path.startsWith("/login") -> {
+                    // Anmeldung abgelaufen: nie die Login-Seite der Website in der App zeigen.
+                    onFailed()
+                    vm.checkSession()
+                    true
+                }
+                ours && (path.startsWith("/api/") || path.startsWith("/uploads/")) -> {
+                    openFile(url.toString())
+                    true
+                }
+                ours && (path == "/app" || path.startsWith("/app/")) -> false
+                else -> {
+                    if (url.scheme in listOf("https", "http", "mailto", "tel", "sms", "geo")) {
+                        if (!Intents.openUrl(context, url.toString())) vm.say(UiText.Res(R.string.error_generic))
+                    }
+                    true
+                }
+            }
+        }
+
+        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+            if (request.isForMainFrame) onFailed()
+        }
+
+        override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
+            if (request.isForMainFrame && response.statusCode >= 400) onFailed()
+        }
+
+        /** Auf Geräten mit wenig Speicher beendet Android die Web-Anzeige: neu aufbauen statt abstürzen. */
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            view.post { onGone() }
+            return true
+        }
+    }
+
+    web.webChromeClient = object : WebChromeClient() {
+        private fun ask(message: String?, result: JsResult, confirm: Boolean): Boolean {
+            val activity = context as? Activity
+            if (activity == null || activity.isFinishing) {
+                result.cancel()
+                return true
+            }
+            val dialog = AlertDialog.Builder(context)
+                .setMessage(message.orEmpty())
+                .setPositiveButton(if (confirm) R.string.yes else R.string.ok) { _, _ -> result.confirm() }
+                .setOnCancelListener { result.cancel() }
+            if (confirm) dialog.setNegativeButton(R.string.cancel) { _, _ -> result.cancel() }
+            dialog.show()
+            return true
+        }
+
+        override fun onJsAlert(view: WebView, url: String?, message: String?, result: JsResult) = ask(message, result, confirm = false)
+        override fun onJsConfirm(view: WebView, url: String?, message: String?, result: JsResult) = ask(message, result, confirm = true)
+
+        override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean = onPick(callback, params)
+
+        override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
+            if (Uri.parse(origin).host != HOST) callback.invoke(origin, false, false) else onGeo { ok -> callback.invoke(origin, ok, false) }
+        }
+
+        /** Kamera geht über die Kamera-App, Mikrofon braucht hier keine Seite. */
+        override fun onPermissionRequest(request: PermissionRequest) = request.deny()
+    }
+
+    web.setDownloadListener { url, _, _, _, _ ->
+        if (Uri.parse(url).let { it.scheme == "https" && it.host == HOST }) openFile(url)
+    }
+    return web
+}
+
+private fun show(context: Context, vm: MainViewModel, file: File) {
+    val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "application/octet-stream"
+    if (!Intents.openFile(context, file, mime) && !Intents.shareFile(context, file, mime, file.name)) vm.say(UiText.Res(R.string.file_failed))
+}
+
+/** Datei-Auswahl der Seite: Dateien, Fotos oder direkt die Kamera-App. */
+private class FilePick {
+    private var callback: ValueCallback<Array<Uri>>? = null
+    private var photo: File? = null
+    private var photoUri: Uri? = null
+
+    fun start(
+        context: Context,
+        next: ValueCallback<Array<Uri>>,
+        params: WebChromeClient.FileChooserParams,
+        launch: (Intent) -> Boolean,
+    ): Boolean {
+        // Eine offene Auswahl muss beantwortet werden, sonst öffnet sich nie wieder eine.
+        cancel()
+        callback = next
+        val types = params.acceptTypes.orEmpty().flatMap { it.split(',') }.map { it.trim() }.filter { it.isNotEmpty() }.map { t ->
+            if (t.startsWith(".")) MimeTypeMap.getSingleton().getMimeTypeFromExtension(t.drop(1).lowercase()) ?: "*/*" else t
+        }.distinct()
+        val images = types.isEmpty() || types.any { it == "*/*" || it.startsWith("image/") }
+
+        val camera = if (images) cameraIntent(context) else null
+        if (params.isCaptureEnabled && camera != null && launch(camera)) return true
+
+        val pick = Intent(Intent.ACTION_GET_CONTENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(types.singleOrNull() ?: "*/*")
+            .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE)
+        if (types.size > 1 && "*/*" !in types) pick.putExtra(Intent.EXTRA_MIME_TYPES, types.toTypedArray())
+        val chooser = Intent.createChooser(pick, context.getString(R.string.choose_file))
+        if (camera != null) chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(camera))
+        if (launch(chooser)) return true
+        cancel()
+        return true
+    }
+
+    private fun cameraIntent(context: Context): Intent? = runCatching {
+        val dir = File(context.cacheDir, "shared").apply { mkdirs() }
+        val file = File(dir, "foto-${System.currentTimeMillis()}.jpg")
+        val uri = FileProvider.getUriForFile(context, context.packageName + ".files", file)
+        photo = file
+        photoUri = uri
+        Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+            .putExtra(MediaStore.EXTRA_OUTPUT, uri)
+            .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            .apply { clipData = android.content.ClipData.newRawUri("", uri) }
+    }.getOrNull()
+
+    fun finish(ok: Boolean, data: Intent?) {
+        val clip = data?.clipData
+        val uris = when {
+            !ok -> emptyList()
+            (photo?.length() ?: 0L) > 0L -> listOfNotNull(photoUri)
+            clip != null && clip.itemCount > 0 -> (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
+            else -> listOfNotNull(data?.data)
+        }
+        callback?.onReceiveValue(if (uris.isEmpty()) null else uris.toTypedArray())
+        clear()
+    }
+
+    fun cancel() {
+        callback?.onReceiveValue(null)
+        clear()
+    }
+
+    private fun clear() {
+        callback = null
+        photo = null
+        photoUri = null
+    }
+}

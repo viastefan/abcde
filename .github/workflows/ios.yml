@@ -1,0 +1,29 @@
+name: iPhone
+
+on:
+  push:
+    branches: [main]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bauen:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bauen
+        run: |
+          set -o pipefail
+          brew install xcodegen >/dev/null
+          (cd ios && xcodegen generate)
+          P=$(ls -d ios/*.xcodeproj | head -1)
+          xcodebuild -version
+          xcodebuild -project "$P" -scheme Schifta -destination 'generic/platform=iOS Simulator' -configuration Debug CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build 2>&1 | tee build.log | grep -E "error:|BUILD|warning: unre" | sort -u | head -150

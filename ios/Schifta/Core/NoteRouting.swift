@@ -3,7 +3,7 @@ import SwiftUI
 /// Wohin eine Nachricht führt (Stefan, 16.12.2026): ein Tipp bringt dich genau dorthin, wo es
 /// etwas zu tun gibt, aus den Nachrichten, von „Heute" und aus einer Push-Mitteilung.
 enum NoteTarget: Identifiable {
-    case site, siteAven, importSites, connectors, task, invite, plan, material, contracts, protection, inspections, documents, autopilot, objects
+    case site, siteAven, importSites, connectors, task, invite, plan, material, contracts, protection, forms, devices, inspections, documents, autopilot, objects
     case shift(ShiftTarget)
     var id: String { if case .shift(let s) = self { return "shift-\(s.id)" }; return "\(self)" }
 }
@@ -31,8 +31,10 @@ extension AppState {
         else if k.hasPrefix("material") { noteTarget = .material }
         else if k == "contract.deadline" { noteTarget = .contracts }
         else if k == "inspection" { noteTarget = .inspections }
-        else if k == "report" || k == "form.submitted" { noteTarget = .documents }
-        else if k == "room.done" || k == "service.due" || k == "device.due" || k == "handover.note" { noteTarget = .objects }
+        else if k == "form.submitted" { noteTarget = .forms }
+        else if k == "report" { noteTarget = .documents }
+        else if k == "device.due" { noteTarget = .devices }
+        else if k == "room.done" || k == "service.due" || k == "handover.note" { noteTarget = .objects }
         else if k.hasPrefix("market") { selectedTab = 0 }
         else { route(.inbox) }
     }
@@ -77,6 +79,8 @@ struct NoteSheets: ViewModifier {
                 case .shift(let s): ShiftDetailSheet(target: s)
                 case .material: NavigationStack { MaterialNativeView() }
                 case .contracts: NavigationStack { ContractsNativeView() }
+                case .forms: NavigationStack { FormsNativeView() }
+                case .devices: NavigationStack { DevicesNativeView() }
                 case .protection: NavigationStack { ProtectionView() }
                 case .inspections: NavigationStack { InspectionsNativeView() }
                 case .documents: NavigationStack { DocumentsNativeView() }

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.schifta.app.R
 import de.schifta.app.core.Fmt
-import de.schifta.app.core.JobSite
 import de.schifta.app.core.Member
 import de.schifta.app.core.OverviewMember
 import de.schifta.app.core.ProfileResponse
@@ -38,6 +36,8 @@ import de.schifta.app.ui.components.SoftCard
 import de.schifta.app.ui.components.StatusDot
 import de.schifta.app.ui.home.HomeHeader
 import de.schifta.app.ui.theme.Schifta
+import de.schifta.app.ui.web.Area
+import de.schifta.app.ui.web.AreaRow
 
 /** Start der Leitung: wer arbeitet gerade (GET /api/admin/overview). */
 @Composable
@@ -47,7 +47,8 @@ fun OverviewScreen(
     onSettings: () -> Unit,
     onOwnShift: () -> Unit,
     onTeam: () -> Unit,
-    onSites: () -> Unit,
+    onHub: () -> Unit,
+    onArea: (Area) -> Unit,
     onChat: (String) -> Unit,
 ) {
     val c = Schifta.colors
@@ -84,7 +85,10 @@ fun OverviewScreen(
             RowGroup(Modifier.padding(top = 14.dp)) {
                 NavRow(stringResource(R.string.my_shift), onOwnShift, icon = Icons.Filled.PlayArrow)
                 NavRow(stringResource(R.string.team_title), onTeam, icon = Icons.Filled.Person)
-                NavRow(stringResource(R.string.sites_title), onSites, icon = Icons.Filled.Place)
+            }
+            RowGroup(Modifier.padding(top = 14.dp)) {
+                listOf(Area.OBJECTS, Area.APPROVALS, Area.PLANNING, Area.INSPECTIONS).forEach { area -> AreaRow(area) { onArea(area) } }
+                NavRow(stringResource(R.string.hub_title), onHub)
             }
         }
     }
@@ -169,44 +173,6 @@ fun TeamPage(vm: MainViewModel, myEmail: String, onClose: () -> Unit, onChat: (S
                             Text(roleLabel(m), style = MaterialTheme.typography.bodyMedium, color = c.soft)
                             Text(m.email, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** Objekte: Einsatzorte der Firma (GET /api/company, ergänzt um GET /api/sites). */
-@Composable
-fun SitesPage(vm: MainViewModel, onClose: () -> Unit) {
-    val c = Schifta.colors
-    val extra by vm.sites.data.collectAsStateWithLifecycle()
-    Page(stringResource(R.string.sites_title), onClose = onClose, scroll = false) {
-        ResourceList(vm.company, title = null, statusBarInset = false, onRefresh = { vm.company.refresh(); vm.sites.refresh() }) { company ->
-            // Zwei Quellen, ein Objekt: Radius und Adresse aus der Firma, Notiz aus der Objekt-Akte.
-            val byName = LinkedHashMap<String, JobSite>()
-            company.company?.sites.orEmpty().forEach { byName[it.name.trim().lowercase()] = it }
-            extra.orEmpty().forEach { s ->
-                val key = s.name.trim().lowercase()
-                val known = byName[key]
-                byName[key] = if (known == null) s else known.copy(address = known.address ?: s.address, note = known.note ?: s.note)
-            }
-            val sites = byName.values.filter { it.name.isNotBlank() }.sortedBy { it.name.lowercase() }
-            if (sites.isEmpty()) {
-                item(key = "empty") { EmptyState(stringResource(R.string.sites_empty_title), text = stringResource(R.string.sites_empty_text)) }
-            }
-            items(sites.size, key = { "s-" + sites[it].name }) { i ->
-                val s = sites[i]
-                SoftCard(padding = PaddingValues(horizontal = 20.dp, vertical = 16.dp)) {
-                    Text(s.name, style = MaterialTheme.typography.titleMedium, color = c.ink)
-                    s.address?.takeIf { it.isNotBlank() }?.let {
-                        Text(it, style = MaterialTheme.typography.bodyMedium, color = c.soft)
-                    }
-                    s.radiusM?.takeIf { it > 0 }?.let {
-                        Text(stringResource(R.string.site_radius, Math.round(it).toInt()), style = MaterialTheme.typography.bodyMedium, color = c.soft)
-                    }
-                    s.note?.takeIf { it.isNotBlank() }?.let {
-                        Text(it, style = MaterialTheme.typography.bodyMedium, color = c.soft)
                     }
                 }
             }

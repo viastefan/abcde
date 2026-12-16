@@ -1380,11 +1380,11 @@ export default function AppShell({
     };
   }, []);
   const [tab, setTab] = useState<Tab>(start?.tab === "admin" && userRole === "lead" ? "admin" : "home");
-  const [section, setSection] = useState<Section | null>(start?.section && start.section !== "objects" && start.section in SECTION_TITLES ? (start.section as Section) : null);
+  const [section, setSection] = useState<Section | null>(start?.section && (start.section !== "objects" || userRole !== "lead") && start.section in SECTION_TITLES ? (start.section as Section) : null);
   // Objekte (13.12.2026): gewähltes Objekt (Akte rechts), Deep-Link ?objekt=<id>.
   const [objectId, setObjectId] = useState<string | null>(null);
   // Client-Shell (Bündel 10): Kontrolle oder freigegebene Dokumente.
-  const [clientView, setClientView] = useState<"inspections" | "documents">("inspections");
+  const [clientView, setClientView] = useState<"inspections" | "documents">(start?.section === "documents" ? "documents" : "inspections");
   const [shifts, setShifts] = useState<Shift[]>([]);
   /** Arbeitet selbstständig, ohne Firma: nur Marktplatz, Zeiten und Büro. */
   const [free, setFree] = useState(false);
