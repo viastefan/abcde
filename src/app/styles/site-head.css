@@ -1745,3 +1745,4 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 .site-scope .site-head [class*="rounded-"], .site-scope .site-head .site-btn, .site-scope .site-head .scj-btn { border-radius: 999px; }
 .site-scope .site-head a.site-cta, html.hero-on .site-head a.site-cta { background: #C2581F !important; color: #fff !important; box-shadow: none !important; }
 .dark .site-scope .site-head a.site-cta { background: #F08A4B !important; color: #1a0e06 !important; }
+@media (max-width: 639px) { .site-scope main .hero-stage .hero-ap-h1 { font-size: clamp(20px, 5.4vw, 23px) !important; } }
