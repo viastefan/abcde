@@ -214,7 +214,7 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - **Nie einen Fehler schlucken.** Ein Tipp, der scheitert, sagt es: `state.notice = state.handle(error)`; im Fenster zeigt `schiftaSheet()` dieselbe Meldung. Wer eine Seite verlässt, bekommt keine Fehlermeldung (`CancellationError`).
 - **Nie „Noch keine …" zeigen, wenn das Laden scheiterte**: `AreaShell(failed:)` / `LoadFailed` mit „Noch einmal".
 - **Nichts Wichtiges beim ersten Tipp**: Löschen, Widerrufen, Schlüssel umbuchen fragen vorher.
-- Eingebettete Web-Seiten laufen nur über `WebSectionView` (Rückfragen, Dateien, fremde Links, Kamera, Fehler sind dort gelöst). Ziel steht in der Adresse: `/app?embed=1&section=…` oder `&tab=admin&view=…`. Ein neuer Bereich muss in `SECTION_TITLES` stehen, sonst öffnet sich „Heute".
+- In der iPhone-App gibt es keine eingebetteten Web-Seiten mehr (16.12.2026): Geräte `DevicesNative.swift`, Formulare `FormsNative.swift`, Wissen `LearnNative.swift`, Firma `CompanyNative.swift`. `WebSectionView` ist gelöscht, neue Bereiche werden nativ gebaut. `JobSite.id` ist in der App nur der Name: wer dem Server eine `siteId` schickt, liest die Objekte als `SiteRef` aus der Antwort. Systemdiagnose gibt es nur im Web.
 - Weiß auf `Palette.ink`/`live`/`action` gibt es nicht, im Dunkeln wäre es unsichtbar: `Palette.startGlyph`.
 - API: Antworten an Mitarbeitende enthalten nie `clientEmail` der Objekte.
 - Gruppenbild im Chat: `TeamSwarm` (iOS und Web), allein groß, ab fünf strömt es aus der Mitte.

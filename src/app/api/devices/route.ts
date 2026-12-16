@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
-import { devicePath, listDevices } from "@/lib/devices";
+import { guideFor } from "@/lib/device-guides";
+import { DEVICE_KINDS, devicePath, listDevices } from "@/lib/devices";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, putJson, updateJson } from "@/lib/store";
 import { notifyUser } from "@/lib/notify";
@@ -80,6 +81,9 @@ export async function GET() {
     company: { id: company.id, name: company.name, sites: me.role === "lead" ? company.sites || [] : (company.sites || []).map(({ clientEmail: _c, ...rest }) => rest) },
     me: { email: me.email, name: me.name, role: me.role },
     devices: devices.map(withDue),
+    kinds: DEVICE_KINDS,
+    // Fertige Anleitungen für die Apps (lib/device-guides).
+    guides: DEVICE_KINDS.map((k) => ({ ...guideFor(k), kind: k })).filter((g) => g.steps),
   });
 }
 

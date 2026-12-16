@@ -119,7 +119,7 @@ struct OnSiteSection: View {
             if !devices.isEmpty {
                 block(T("Geräte"), nil, nil) {
                     ForEach(devices) { d in
-                        NavigationLink { WebAreaView(title: T("Geräte"), section: "devices", device: d.id) } label: {
+                        NavigationLink { DeviceDetailView(id: d.id) } label: {
                             row(title: d.name ?? "", text: d.line) { DeviceArt(kind: d.kind, photo: d.photoUrl) }
                         }.buttonStyle(PressStyle())
                     }
@@ -403,16 +403,5 @@ struct DeviceArt: View {
     var body: some View {
         AsyncImage(url: absoluteURL(photo?.hasPrefix("data:") == true ? nil : photo) ?? absoluteURL("/geraete/\(file).png?v=2")) { $0.image?.resizable().scaledToFit() }
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous)).accessibilityHidden(true)
-    }
-}
-
-/// Ein Bereich der Web-App als eigene Seite, z. B. Geräte, Wissen, Rundgang.
-struct WebAreaView: View {
-    let title: String
-    let section: String
-    var device: String? = nil
-    var body: some View {
-        WebSectionView(section: section, tab: nil, device: device).ignoresSafeArea(edges: .bottom).background(Palette.paper)
-            .pageTitle(title)
     }
 }

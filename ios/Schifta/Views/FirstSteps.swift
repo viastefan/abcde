@@ -7,11 +7,6 @@ struct QuickAccessStrip: View {
     let isLead: Bool
     @EnvironmentObject private var state: AppState
 
-    private func web(_ title: String, section: String) -> some View {
-        WebSectionView(section: section, tab: nil).ignoresSafeArea(edges: .bottom).background(Palette.paper)
-            .pageTitle(title)
-    }
-
     /// Ziel per Zustand statt NavigationLink im Scroll-Streifen: tippt zuverlässig (Stefan, 15.12.2026).
     @State private var target: String?
     @State private var correcting = false
@@ -60,7 +55,7 @@ struct QuickAccessStrip: View {
         case "abwesenheit": AbsencesView()
         case "material": MaterialNativeView()
         case "aufgaben": TasksView(embedded: true)
-        case "formulare": web(T("Formulare"), section: "forms")
+        case "formulare": FormsNativeView()
         case "punkte": RewardsView()
         case "dokumente": DocumentsNativeView()
         case "vertraege": ContractsNativeView()
