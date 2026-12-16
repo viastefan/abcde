@@ -346,7 +346,7 @@ struct ChatFileList: View {
     private func card(_ f: ChatFileInfo) -> some View {
         HStack(spacing: 12) {
             Group {
-                if loading == f.id { ProgressView().tint(.white) } else { Image(systemName: f.symbol).font(.mark(17, .bold)).foregroundStyle(Palette.startGlyph) }
+                if loading == f.id { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: f.symbol).font(.mark(17, .bold)).foregroundStyle(Palette.startGlyph) }
             }
             .frame(width: 44, height: 44).background(Palette.live, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {

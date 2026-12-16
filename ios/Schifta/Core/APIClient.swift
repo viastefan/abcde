@@ -106,6 +106,8 @@ final class APIClient {
         do {
             (data, response) = try await session.data(for: request)
         } catch {
+            // Seite verlassen, bevor die Antwort da war: kein Fehler, also auch keine Meldung.
+            if Task.isCancelled || (error as? URLError)?.code == .cancelled { throw CancellationError() }
             throw APIError.transport
         }
         guard let http = response as? HTTPURLResponse else { throw APIError.transport }

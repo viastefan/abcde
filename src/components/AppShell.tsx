@@ -1336,7 +1336,10 @@ export default function AppShell({
   userAvatarUrl,
   memberRole = "worker",
   demo = false,
+  start,
 }: {
+  /** Nur eingebettet in der iPhone-App: womit die Seite beginnt. */
+  start?: { section?: string; tab?: string; view?: string; device?: string };
   userName: string;
   userEmail: string;
   userRole: UserRole;
@@ -1376,8 +1379,8 @@ export default function AppShell({
       window.removeEventListener("focus", refresh);
     };
   }, []);
-  const [tab, setTab] = useState<Tab>("home");
-  const [section, setSection] = useState<Section | null>(null);
+  const [tab, setTab] = useState<Tab>(start?.tab === "admin" && userRole === "lead" ? "admin" : "home");
+  const [section, setSection] = useState<Section | null>(start?.section && start.section !== "objects" && start.section in SECTION_TITLES ? (start.section as Section) : null);
   // Objekte (13.12.2026): gewähltes Objekt (Akte rechts), Deep-Link ?objekt=<id>.
   const [objectId, setObjectId] = useState<string | null>(null);
   // Client-Shell (Bündel 10): Kontrolle oder freigegebene Dokumente.
@@ -1475,7 +1478,7 @@ export default function AppShell({
     });
   }, []);
   const sbReorder = useReorder("schifta-sb-order");
-  const [teamView, setTeamView] = useState<TeamViewId>("team");
+  const [teamView, setTeamView] = useState<TeamViewId>((["team", "zeiten", "plan", "firma"] as const).find((v) => v === start?.view) || "team");
   useEffect(() => {
     const on = (e: Event) => setTeamView((e as CustomEvent<TeamViewId>).detail);
     window.addEventListener("schifta:team-view-now", on);
@@ -1540,7 +1543,15 @@ export default function AppShell({
   const [accountOpen, setAccountOpen] = useState(false);
   // In der iPhone- und Android-App eingebettet: keine Einführung, keine
   // Willkommens-Fenster, keine zweite Überschrift (Stefan, 15.12.2026).
-  const [embed, setEmbed] = useState(false);
+  const [embed, setEmbed] = useState(Boolean(start));
+  useState(() => {
+    // Vor dem ersten Bild: Geräte und Firma lesen ihr Ziel hier heraus.
+    if (typeof window === "undefined" || !start) return;
+    try {
+      if (start.device) sessionStorage.setItem("schifta:device", start.device);
+      if (start.view) sessionStorage.setItem("schifta:team-view", start.view);
+    } catch { /* ohne Speicher öffnet die Übersicht */ }
+  });
   useLayoutEffect(() => {
     if (new URLSearchParams(window.location.search).get("embed") !== "1" && !document.documentElement.classList.contains("embed")) return;
     document.documentElement.classList.add("embed");
@@ -2423,6 +2434,14 @@ export default function AppShell({
           key={section ? `section-${section}` : `tab-${tab}`}
           className={`view-in flex-1 pb-[136px] page-w lg:pb-36 ${section ? "pt-3 lg:pt-6" : "pt-6 lg:pt-10"}`}
         >
+          {embed && navDepth > 0 && (
+            <button type="button" className="embed-back" onClick={goBack}>
+              <svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 2 2 9l7 7" /></svg>
+              {t("nav.back")}
+            </button>
+          )}
+          {/* Eingebettet führt sonst nichts zu den anderen Seiten der Leitung. */}
+          {embed && tab === "admin" && !section && <HubTabs pages={(["firma", "team", "zeiten", "plan"] as const).map((v) => ({ key: v, label: placeLabel(`t:${v}`), active: teamView === v, go: () => { setTeamView(v); window.dispatchEvent(new CustomEvent("schifta:team-view", { detail: v })); } }))} label={t("tab.admin")} />}
           {!embed && !(section === "objects" && objectId) && <HubTabs pages={hubPages} label={hub?.label || ""} />}
           {section === "objects" && isAdmin ? (
             <div key={objectId || "alle"} className="obj-swap">
@@ -2514,7 +2533,7 @@ export default function AppShell({
                 />
               )}
               {tab === "chat" && <ChatView myName={userName} />}
-              {tab === "admin" && isAdmin && <AdminView />}
+              {tab === "admin" && isAdmin && <AdminView start={teamView} />}
             </>
           )}
         </div>

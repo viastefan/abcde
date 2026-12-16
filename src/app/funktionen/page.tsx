@@ -5,10 +5,8 @@ import { CtaBand, SiteFooter, SiteHeader, siteScopeClass } from "@/components/Si
 import FunktionenShow from "@/components/site/FunktionenShow";
 import ZoomShot from "@/components/ZoomShot";
 import SiteChat from "@/components/SiteChat";
+import { SITE_URL } from "@/lib/siteurl";
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
-).replace(/\/$/, "");
 
 export const metadata: Metadata = {
   title: `Funktionen — ${BRAND.name}`,

@@ -269,8 +269,9 @@ struct Avatar: View {
     }
 
     private var fallback: some View {
-        Text(initials)
-            .font(.system(size: max(14, size * 0.36), weight: .bold))
+        // Kleine Kreise zeigen einen Buchstaben, zwei liefen über den Rand.
+        Text(size < 34 ? String(initials.prefix(1)) : initials)
+            .font(.system(size: size < 34 ? size * 0.46 : max(14, size * 0.36), weight: .bold))
             .foregroundStyle(Palette.ink)
             .frame(width: size, height: size)
             .background(Palette.fill, in: Circle())
@@ -506,7 +507,7 @@ struct NoticeModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .top) {
-            if let message {
+            if let message, !message.isEmpty {
                 Text(message)
                     .font(Typo.small.weight(.semibold))
                     .foregroundStyle(Palette.paper)
@@ -837,6 +838,12 @@ struct SheetGrip: View {
     }
 }
 
+/// Dieselbe Meldung auch über einem offenen Fenster. Die der Hauptseite liegt darunter und wäre nicht zu sehen.
+private struct SheetNotice: ViewModifier {
+    @EnvironmentObject private var state: AppState
+    func body(content: Content) -> some View { content.notice($state.notice) }
+}
+
 extension View {
     /// Ein Aussehen für jedes Fenster von unten: Glas-Griff und runde Ecken.
     func schiftaSheet() -> some View {
@@ -847,6 +854,7 @@ extension View {
                     .frame(height: 18).padding(.top, Metrics.gripSpace).allowsHitTesting(false)
             }
             .overlay(alignment: .top) { SheetGrip() }
+            .modifier(SheetNotice())
             .background(Palette.paper.ignoresSafeArea())
             .presentationDragIndicator(.hidden)
             .presentationCornerRadius(Metrics.sheetRadius)

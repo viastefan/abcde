@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormFieldType, FormSubmission, FormTemplate } from "@/lib/types";
 import PageHero from "./PageHero";
-import { EmptyState } from "./UiStates";
+import { EmptyState, SkeletonRows } from "./UiStates";
 import { useDetailLevel } from "@/lib/detail-nav";
 
 /**
@@ -51,9 +51,11 @@ export default function FormsView() {
   const [newName, setNewName] = useState("");
   const [newFields, setNewFields] = useState<DraftField[]>([{ label: "", type: "text", options: "", required: false }]);
 
+  const [broken, setBroken] = useState(false);
   const load = useCallback(async () => {
     const res = await fetch("/api/forms", { cache: "no-store" }).catch(() => null);
-    if (!res?.ok) return;
+    if (!res?.ok) { setBroken(true); return; }
+    setBroken(false);
     const data = await res.json();
     setHasCompany(Boolean(data.company));
     setIsLead(data.me?.role === "lead");
@@ -72,7 +74,8 @@ export default function FormsView() {
     [submissions, filter],
   );
 
-  if (hasCompany === null || !hasCompany) return null;
+  if (hasCompany === null) return broken ? <EmptyState title="Das konnte nicht geladen werden." actionLabel="Noch einmal" onAction={() => void load()} /> : <SkeletonRows rows={3} />;
+  if (!hasCompany) return <EmptyState title="Formulare gehören zu deiner Firma." />;
 
   async function adopt(key: string) {
     setBusy(true);

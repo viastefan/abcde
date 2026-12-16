@@ -201,7 +201,7 @@ struct EarningsView: View {
 
     private func load() async {
         if res == nil, let cached = state.api.cached(WageSummaryResponse.self, key: "wages") { res = cached }
-        do { res = try await state.api.get("api/wages/summary", cacheKey: "wages") } catch { _ = state.handle(error) }
+        do { res = try await state.api.get("api/wages/summary", cacheKey: "wages") } catch { state.notice = state.handle(error) }
         loaded = true
     }
 }
@@ -290,9 +290,13 @@ struct KeysView: View {
         .sheet(isPresented: $adding, onDismiss: { Task { await load() } }) {
             KeyAddSheet().presentationDetents([.medium, .large]).schiftaSheet()
         }
-        .confirmationDialog(T("Ausgeben an"), isPresented: Binding(get: { issuing != nil }, set: { if !$0 { issuing = nil } }), titleVisibility: .visible) {
-            ForEach((state.company?.members?.items ?? []).filter { $0.memberRole != "client" }) { m in
-                Button(m.displayName) { if let k = issuing { act(["action": "issue", "id": k.id, "email": m.email]) } }
+        .confirmationDialog(issuing?.label ?? T("Schlüssel"), isPresented: Binding(get: { issuing != nil }, set: { if !$0 { issuing = nil } }), titleVisibility: .visible) {
+            // Erst fragen, dann umbuchen: ein Tipp auf die Zeile gab den Schlüssel früher sofort zurück.
+            if let k = issuing, k.holderName != nil {
+                Button(T("Zurück in den Kasten")) { act(["action": "return", "id": k.id]) }
+            }
+            ForEach((state.company?.members?.items ?? []).filter { $0.memberRole != "client" && $0.email.lowercased() != issuing?.holderEmail?.lowercased() }) { m in
+                Button(T("An %@", m.displayName)) { if let k = issuing { act(["action": "issue", "id": k.id, "email": m.email]) } }
             }
             Button(T("Abbrechen"), role: .cancel) {}
         }
@@ -331,18 +335,11 @@ struct KeysView: View {
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
         .contentShape(Rectangle())
-        .contextMenu {
-            if isAdmin {
-                Button { issuing = k } label: { Label(T("Ausgeben an …"), systemImage: "person.fill") }
-                if k.holderName != nil {
-                    Button { act(["action": "return", "id": k.id]) } label: { Label(T("Zurück in den Kasten"), systemImage: "tray.and.arrow.down.fill") }
-                }
-            }
-        }
         .onTapGesture {
             guard isAdmin else { return }
-            if k.holderName != nil { act(["action": "return", "id": k.id]) } else { issuing = k }
+            Haptics.tap(); issuing = k
         }
+        .accessibilityAddTraits(isAdmin ? .isButton : [])
     }
 
     private func act(_ body: [String: Any]) {
@@ -351,7 +348,7 @@ struct KeysView: View {
                 let _: Ok = try await state.api.request("POST", "api/keys", body: body)
                 Haptics.tap()
                 await load()
-            } catch { _ = state.handle(error) }
+            } catch { state.notice = state.handle(error) }
         }
     }
 
@@ -359,7 +356,7 @@ struct KeysView: View {
         do {
             let r: KeysResponse = try await state.api.get("api/keys")
             withAnimation(.schifta) { items = r.keys ?? [] }
-        } catch { _ = state.handle(error) }
+        } catch { state.notice = state.handle(error) }
         loaded = true
     }
 }
@@ -398,7 +395,7 @@ struct KeyAddSheet: View {
                 Stepper(value: $count, in: 1...20) { Text(T("%d Stück", count)).font(Typo.strong).foregroundStyle(Palette.ink) }
                 TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(1...3).fieldStyle()
                 Button { save() } label: {
-                    Group { if busy { ProgressView().tint(.white) } else { Text(T("Anlegen")) } }
+                    Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Anlegen")) } }
                         .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
                         .frame(maxWidth: .infinity, minHeight: 58).background(site.isEmpty ? Palette.faint.opacity(0.55) : Palette.action, in: Capsule())
                 }.buttonStyle(PressStyle()).disabled(site.isEmpty || busy)
@@ -417,7 +414,7 @@ struct KeyAddSheet: View {
                 let _: Ok = try await state.api.request("POST", "api/keys", body: ["action": "add", "siteName": site, "label": label.isEmpty ? T("Schlüssel") : label, "count": count, "note": note])
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
                 dismiss()
-            } catch { _ = state.handle(error) }
+            } catch { state.notice = state.handle(error) }
         }
     }
 }

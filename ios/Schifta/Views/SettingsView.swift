@@ -244,10 +244,7 @@ struct SettingsView: View {
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
                         }
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(T("KI verbinden")).font(Typo.title).foregroundStyle(Palette.ink)
-                            Text(T("Frag deine KI, was im Betrieb los ist.")).font(Typo.row).foregroundStyle(Palette.soft)
-                        }
+                        Text(T("KI verbinden")).font(Typo.title).foregroundStyle(Palette.ink)
                     }
                     .multilineTextAlignment(.leading)
                 }
@@ -259,10 +256,7 @@ struct SettingsView: View {
                 Card(padding: 18) {
                     HStack(spacing: 14) {
                         Image("i3d-einstellungen").resizable().scaledToFit().frame(width: 42, height: 42)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("Verwaltung")).font(Typo.section).foregroundStyle(Palette.ink)
-                            Text(T("Verträge, Rechnungen, Lohn, Kontrollen und mehr")).font(Typo.rowSmall).foregroundStyle(Palette.soft)
-                        }
+                        Text(T("Verwaltung")).font(Typo.section).foregroundStyle(Palette.ink)
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
                     }

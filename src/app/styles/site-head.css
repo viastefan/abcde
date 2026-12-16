@@ -2266,9 +2266,11 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
   .site-scope main .hero-stage .hero-ap-h1, .site-scope main .hero-stage .hero-ap-h1 .hl { font-size: clamp(38px, 10.6vw, 44px) !important; line-height: 1.04 !important; }
   .site-scope main .hero-stage .hero-ap-h1 { margin-top: 36px !important; }
   .site-scope main .hero-stage .hero-ap-links { align-items: center !important; }
-  .site-scope main .hero-stage .hero-ap-links > .hero-ap-btn { width: auto !important; min-width: 0 !important; padding-left: 28px !important; padding-right: 28px !important; }
+  .site-scope main .hero-stage .hero-ap-links > .hero-ap-btn { width: auto !important; min-width: 0 !important; padding-left: 20px !important; padding-right: 20px !important; }
   .site-scope main .hero-ap-links .hero-ap-btn { gap: 5px !important; }
   .site-scope main .hero-ap-links .hero-ap-btn svg { width: 18px !important; height: 18px !important; }
+  /* Apfel optisch auf die Schrift gesetzt: etwas höher, Leerraum im Zeichen links ausgeglichen (gleicher Rand wie rechts). */
+  .site-scope main .hero-ap-links .hero-ap-btn:not(.is-dark) svg { margin-left: -2px !important; transform: translateY(-1.5px); }
 }
 
 /* ===== 16.12.2026: Abschnitt 5 (Preise) ruhig im Abschnittsstil, Abschnitt 6 (KI mit Motion-Szenen) ===== */
@@ -2415,3 +2417,31 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .dark .site-scope.site-scope main .bz-el-img { filter: grayscale(1) invert(.92) brightness(.96) contrast(.98); }
 .site-scope.site-scope main .bz-tap { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(120,120,120,.35); opacity: 0; pointer-events: none; animation: bzTap .6s ease-out; }
 .site-scope.site-scope main .bz-stage .bz-pp { right: 0; top: -4px; }
+/* Einzugsgebiet (Stefan, 16.12.2026, 14:53): am Handy ein Blatt mit Griff zum Wegziehen; Deutschland trägt die Farbe, weil wir dort zu Hause sind. */
+.ez-grip { display: none; }
+.ez-pop .dk-de, .ez-tip .dk-de, .ez-leg .is-de { fill: #C2581F; background: #C2581F; }
+.ez-pop .dk-at, .ez-tip .dk-at { fill: color-mix(in srgb, var(--color-ink) 18%, transparent); animation-delay: .25s; }
+.ez-leg .is-at { background: color-mix(in srgb, var(--color-ink) 18%, transparent); }
+.ez-pop .dk-ch, .ez-tip .dk-ch { fill: color-mix(in srgb, var(--color-ink) 34%, transparent); }
+.ez-pop .dk-dot { fill: var(--color-ink); }
+.ez-pop .dk-ring { stroke: var(--color-ink); }
+@media (max-width: 760px) {
+  .hero-pop.ez-pop { place-items: end stretch; padding: 0; }
+  .ez-pop .ez-box { width: 100%; max-height: 92svh; overflow-y: auto; overscroll-behavior: contain; border-radius: 34px 34px 0 0; padding: 0 24px calc(24px + env(safe-area-inset-bottom)); opacity: 1; transform: translateY(100%); transition: transform .46s cubic-bezier(.32,.72,0,1); }
+  .ez-grip { display: grid; place-items: center; height: 34px; margin: 0 -24px; touch-action: none; cursor: grab; }
+  .ez-grip i { width: 44px; height: 5px; border-radius: 9px; background: color-mix(in srgb, var(--color-ink) 22%, transparent); }
+  .ez-pop .ez-text { touch-action: none; }
+  .ez-pop .hero-pop-x { top: 24px; right: 18px; }
+  .ez-pop .ez-text h3 { padding-right: 52px; }
+}
+
+/* Video-Reiter am Handy: lesbar wie der Rest der Seite (Stefan, 16.12.2026, 14:51). */
+@media (max-width: 860px) {
+  .site-scope main .vr-card { flex-basis: 84vw; gap: 15px; }
+  .site-scope main .vr-thumb { flex-basis: 92px; aspect-ratio: 5 / 4; border-radius: 12px; }
+  .site-scope main .vr-tx { gap: 4px; }
+  .site-scope main .vr-tx strong { font-size: 19px !important; line-height: 1.16; letter-spacing: -.025em; }
+  .site-scope main .vr-t { font-size: 16px !important; line-height: 1.3; -webkit-line-clamp: 2 !important; opacity: .68; }
+  .site-scope main .vr-tx em { font-size: 15px !important; }
+  .site-scope main .vr { --strip: 150px; }
+}

@@ -43,6 +43,8 @@ struct ConnectorsNativeView: View {
     @State private var copied: String?
     @State private var error: String?
     @State private var busy = false
+    @State private var revoking: TokenInfo?
+    @State private var dropKey = false
 
     private var aiModeText: String {
         switch data?.aiMode {
@@ -72,6 +74,14 @@ struct ConnectorsNativeView: View {
         .pageTitle(T("KI verbinden"))
         .task { await load() }
         .refreshable { await load() }
+        .confirmationDialog(T("Zugang widerrufen?"), isPresented: Binding(get: { revoking != nil }, set: { if !$0 { revoking = nil } }), titleVisibility: .visible) {
+            if let t = revoking { Button(T("Widerrufen"), role: .destructive) { Task { await revoke(t.id) } } }
+            Button(T("Abbrechen"), role: .cancel) {}
+        } message: { Text(T("Die KI kommt danach nicht mehr an eure Daten.")) }
+        .confirmationDialog(T("Schlüssel löschen?"), isPresented: $dropKey, titleVisibility: .visible) {
+            Button(T("Löschen"), role: .destructive) { Task { await removeKey() } }
+            Button(T("Abbrechen"), role: .cancel) {}
+        }
     }
 
     // MARK: Teile
@@ -125,7 +135,7 @@ struct ConnectorsNativeView: View {
     private func clientButton(_ title: String, _ url: String) -> some View {
         Button { if let u = URL(string: url) { openURL(u) } } label: {
             Label(title, systemImage: "arrow.up.right")
-                .font(Typo.strong).foregroundStyle(.white)
+                .font(Typo.strong).foregroundStyle(Palette.startGlyph)
                 .frame(maxWidth: .infinity, minHeight: 46).background(Palette.ink, in: Capsule())
         }
         .buttonStyle(PressStyle())
@@ -168,7 +178,7 @@ struct ConnectorsNativeView: View {
                         }
                         Spacer(minLength: 0)
                         if token.active != false {
-                            Button(role: .destructive) { Task { await revoke(token.id) } } label: {
+                            Button(role: .destructive) { revoking = token } label: {
                                 Text(T("Widerrufen")).font(Typo.small.weight(.semibold))
                             }
                         }
@@ -230,7 +240,7 @@ struct ConnectorsNativeView: View {
                     HStack {
                         Label(data?.byok?.hint ?? "••••", systemImage: "key.fill").font(Typo.body).foregroundStyle(Palette.ink)
                         Spacer()
-                        Button(role: .destructive) { Task { await removeKey() } } label: { Text(T("Löschen")).font(Typo.strong) }
+                        Button(role: .destructive) { dropKey = true } label: { Text(T("Löschen")).font(Typo.strong) }
                     }
                 } else {
                     SecureField(T("Anthropic-API-Schlüssel"), text: $byokKey)
@@ -238,7 +248,7 @@ struct ConnectorsNativeView: View {
                         .padding(.horizontal, 14).padding(.vertical, 12)
                         .background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     Button { Task { await saveKey() } } label: {
-                        Text(T("Speichern")).font(Typo.strong).foregroundStyle(.white)
+                        Text(T("Speichern")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
                             .padding(.horizontal, 18).padding(.vertical, 11)
                             .background(Palette.ink, in: Capsule())
                     }

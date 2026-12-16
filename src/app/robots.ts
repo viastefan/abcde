@@ -1,10 +1,9 @@
+import { SITE_URL } from "@/lib/siteurl";
 import type { MetadataRoute } from "next";
 
 /** Website offen für Suchmaschinen, App-, Auth- und API-Bereiche nicht. */
 export default function robots(): MetadataRoute.Robots {
-  const base = (
-    process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
-  ).replace(/\/$/, "");
+  const base = SITE_URL;
   return {
     rules: [
       {

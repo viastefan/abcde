@@ -3,6 +3,7 @@
 import { useT } from "@/lib/i18n/client";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ChatMessage } from "@/lib/types";
+import TeamSwarm from "./TeamSwarm";
 import Avatar from "./Avatar";
 import { DraftTray, MAX_FILE, MessageFiles, prepare, uploadFile } from "./ChatFiles";
 import ObjectIcon from "./ObjectIcon";
@@ -372,11 +373,5 @@ export default function ChatThread({
 export function ChatFace({ p, size }: { p: Person; size: number }) {
   if (p.role !== "room") return <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={size} />;
   if (p.site) return <ObjectIcon name={p.site} size={size} />;
-  const faces = (p.members || []).slice(0, 3);
-  const s = Math.round(size * 0.58);
-  return (
-    <span className="tc-trio" style={{ width: size, height: size }}>
-      {faces.map((m) => <Avatar key={m.email} name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={s} noMenu />)}
-    </span>
-  );
+  return <TeamSwarm people={p.members || []} size={size} />;
 }

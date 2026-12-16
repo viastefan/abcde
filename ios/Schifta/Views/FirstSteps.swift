@@ -13,6 +13,7 @@ struct QuickAccessStrip: View {
 
     /// Ziel per Zustand statt NavigationLink im Scroll-Streifen: tippt zuverlässig (Stefan, 15.12.2026).
     @State private var target: String?
+    @State private var correcting = false
 
     private var entries: [(String, String, String)] {
         // Rundgang steht vorn, er ist das Wichtigste vor Ort (Stefan, 15.12.2026).
@@ -33,7 +34,7 @@ struct QuickAccessStrip: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(entries, id: \.0) { e in
-                    Button { Haptics.tap(); target = e.0 } label: {
+                    Button { Haptics.tap(); if e.0 == "nachtrag" { correcting = true } else { target = e.0 } } label: {
                         VStack(spacing: 6) {
                             Image(e.1).resizable().scaledToFit().frame(width: 46, height: 46)
                             Text(e.2).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
@@ -48,12 +49,12 @@ struct QuickAccessStrip: View {
         }
         .padding(.horizontal, -Metrics.pagePadding)
         .navigationDestination(item: $target) { key in destination(key) }
+        .sheet(isPresented: $correcting) { CorrectionSheet().presentationDetents(Metrics.tall).schiftaSheet() }
     }
 
     @ViewBuilder
     private func destination(_ key: String) -> some View {
         switch key {
-        case "nachtrag": web(T("Nachtragen"), section: "nachtrag")
         case "abwesenheit": AbsencesView()
         case "material": MaterialNativeView()
         case "aufgaben": TasksView(embedded: true)

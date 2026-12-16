@@ -345,7 +345,7 @@ struct AbsencesView: View {
                 team = res.balances?.items ?? []
                 myEmail = (res.me?.email ?? state.me?.email ?? "").lowercased()
             }
-        } catch { _ = state.handle(error) }
+        } catch { let said = state.handle(error); if items.isEmpty { state.notice = said } }
         loaded = true
     }
 }

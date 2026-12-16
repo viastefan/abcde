@@ -699,7 +699,7 @@ private struct PlanRulesSheet: View {
             do {
                 _ = try await state.api.raw("PUT", "api/admin/planning-settings", body: ["restHours": rest, "weeklyCapHours": cap, "absenceMode": full ? "kompensieren" : "reduzieren", "roundingDurationMinutes": round])
                 Haptics.notify(.success); busy = false; dismiss()
-            } catch { busy = false; _ = state.handle(error) }
+            } catch { busy = false; state.notice = state.handle(error) }
         }
     }
 }

@@ -19,11 +19,9 @@ import PriceBand from "@/components/PriceBand";
 import SiteChat from "@/components/SiteChat";
 import AppStoreBar from "@/components/AppStoreBar";
 import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
+import { SITE_URL } from "@/lib/siteurl";
 
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
-).replace(/\/$/, "");
 
 /**
  * Sichtbarkeits-Prinzip (Bündel 4): Organization + WebSite +

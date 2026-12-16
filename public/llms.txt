@@ -38,24 +38,92 @@ Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Table
 
 ## Links
 
-- Website und Web-App: https://abcde-festag.vercel.app/
-- Funktionen im Überblick: https://abcde-festag.vercel.app/funktionen
-- KI, Konnektoren & MCP: https://abcde-festag.vercel.app/ki
-- Für Reinigungsbetriebe: https://abcde-festag.vercel.app/reinigung
-- Preise (kostenlos starten): https://abcde-festag.vercel.app/preise
-- Sicherheit & Prüfsicherheit: https://abcde-festag.vercel.app/sicherheit
-- Fragen & Antworten: https://abcde-festag.vercel.app/faq
-- Kontakt: https://abcde-festag.vercel.app/kontakt
-- Impressum: https://abcde-festag.vercel.app/impressum
-- Datenschutz: https://abcde-festag.vercel.app/datenschutz
-- Anmelden: https://abcde-festag.vercel.app/login
-- Registrieren: https://abcde-festag.vercel.app/register
-- Sitemap: https://abcde-festag.vercel.app/sitemap.xml
+- Website und Web-App: https://schifta.de/
+- Funktionen im Überblick: https://schifta.de/funktionen
+- KI, Konnektoren & MCP: https://schifta.de/ki
+- Für Reinigungsbetriebe: https://schifta.de/reinigung
+- Preise (kostenlos starten): https://schifta.de/preise
+- Sicherheit & Prüfsicherheit: https://schifta.de/sicherheit
+- Fragen & Antworten: https://schifta.de/faq
+- Kontakt: https://schifta.de/kontakt
+- Impressum: https://schifta.de/impressum
+- Datenschutz: https://schifta.de/datenschutz
+- Anmelden: https://schifta.de/login
+- Registrieren: https://schifta.de/register
+- Sitemap: https://schifta.de/sitemap.xml
+
+## Städte
+
+Für jede Stadt gibt es eine eigene Seite mit Besonderheiten, Feiertagen 2027 und Tipps zur Planung. Schifta ist Software und keine Reinigungsfirma vor Ort.
+
+- Reinigungs-App für Berlin: https://schifta.de/blog/reinigungs-app-berlin
+- Reinigungs-App für Hamburg: https://schifta.de/blog/reinigungs-app-hamburg
+- Reinigungs-App für München: https://schifta.de/blog/reinigungs-app-muenchen
+- Reinigungs-App für Köln: https://schifta.de/blog/reinigungs-app-koeln
+- Reinigungs-App für Frankfurt am Main: https://schifta.de/blog/reinigungs-app-frankfurt-am-main
+- Reinigungs-App für Stuttgart: https://schifta.de/blog/reinigungs-app-stuttgart
+- Reinigungs-App für Düsseldorf: https://schifta.de/blog/reinigungs-app-duesseldorf
+- Reinigungs-App für Leipzig: https://schifta.de/blog/reinigungs-app-leipzig
+- Reinigungs-App für Dortmund: https://schifta.de/blog/reinigungs-app-dortmund
+- Reinigungs-App für Essen: https://schifta.de/blog/reinigungs-app-essen
+- Reinigungs-App für Bremen: https://schifta.de/blog/reinigungs-app-bremen
+- Reinigungs-App für Dresden: https://schifta.de/blog/reinigungs-app-dresden
+- Reinigungs-App für Hannover: https://schifta.de/blog/reinigungs-app-hannover
+- Reinigungs-App für Nürnberg: https://schifta.de/blog/reinigungs-app-nuernberg
+- Reinigungs-App für Duisburg: https://schifta.de/blog/reinigungs-app-duisburg
+- Reinigungs-App für Bochum: https://schifta.de/blog/reinigungs-app-bochum
+- Reinigungs-App für Wuppertal: https://schifta.de/blog/reinigungs-app-wuppertal
+- Reinigungs-App für Bielefeld: https://schifta.de/blog/reinigungs-app-bielefeld
+- Reinigungs-App für Bonn: https://schifta.de/blog/reinigungs-app-bonn
+- Reinigungs-App für Münster: https://schifta.de/blog/reinigungs-app-muenster
+- Reinigungs-App für Mannheim: https://schifta.de/blog/reinigungs-app-mannheim
+- Reinigungs-App für Karlsruhe: https://schifta.de/blog/reinigungs-app-karlsruhe
+- Reinigungs-App für Augsburg: https://schifta.de/blog/reinigungs-app-augsburg
+- Reinigungs-App für Wiesbaden: https://schifta.de/blog/reinigungs-app-wiesbaden
+- Reinigungs-App für Mönchengladbach: https://schifta.de/blog/reinigungs-app-moenchengladbach
+- Reinigungs-App für Gelsenkirchen: https://schifta.de/blog/reinigungs-app-gelsenkirchen
+- Reinigungs-App für Aachen: https://schifta.de/blog/reinigungs-app-aachen
+- Reinigungs-App für Braunschweig: https://schifta.de/blog/reinigungs-app-braunschweig
+- Reinigungs-App für Chemnitz: https://schifta.de/blog/reinigungs-app-chemnitz
+- Reinigungs-App für Kiel: https://schifta.de/blog/reinigungs-app-kiel
+- Reinigungs-App für Magdeburg: https://schifta.de/blog/reinigungs-app-magdeburg
+- Reinigungs-App für Halle (Saale): https://schifta.de/blog/reinigungs-app-halle-saale
+- Reinigungs-App für Freiburg im Breisgau: https://schifta.de/blog/reinigungs-app-freiburg
+- Reinigungs-App für Krefeld: https://schifta.de/blog/reinigungs-app-krefeld
+- Reinigungs-App für Mainz: https://schifta.de/blog/reinigungs-app-mainz
+- Reinigungs-App für Lübeck: https://schifta.de/blog/reinigungs-app-luebeck
+- Reinigungs-App für Erfurt: https://schifta.de/blog/reinigungs-app-erfurt
+- Reinigungs-App für Rostock: https://schifta.de/blog/reinigungs-app-rostock
+- Reinigungs-App für Kassel: https://schifta.de/blog/reinigungs-app-kassel
+- Reinigungs-App für Saarbrücken: https://schifta.de/blog/reinigungs-app-saarbruecken
+- Reinigungs-App für Potsdam: https://schifta.de/blog/reinigungs-app-potsdam
+- Reinigungs-App für Oldenburg: https://schifta.de/blog/reinigungs-app-oldenburg
+- Reinigungs-App für Osnabrück: https://schifta.de/blog/reinigungs-app-osnabrueck
+- Reinigungs-App für Heidelberg: https://schifta.de/blog/reinigungs-app-heidelberg
+- Reinigungs-App für Darmstadt: https://schifta.de/blog/reinigungs-app-darmstadt
+- Reinigungs-App für Regensburg: https://schifta.de/blog/reinigungs-app-regensburg
+- Reinigungs-App für Ingolstadt: https://schifta.de/blog/reinigungs-app-ingolstadt
+- Reinigungs-App für Würzburg: https://schifta.de/blog/reinigungs-app-wuerzburg
+- Reinigungs-App für Ulm: https://schifta.de/blog/reinigungs-app-ulm
+- Reinigungs-App für Landshut: https://schifta.de/blog/reinigungs-app-landshut
+- Reinigungs-App für Passau: https://schifta.de/blog/reinigungs-app-passau
+- Reinigungs-App für Wien: https://schifta.de/blog/reinigungs-app-wien
+- Reinigungs-App für Graz: https://schifta.de/blog/reinigungs-app-graz
+- Reinigungs-App für Linz: https://schifta.de/blog/reinigungs-app-linz
+- Reinigungs-App für Salzburg: https://schifta.de/blog/reinigungs-app-salzburg
+- Reinigungs-App für Innsbruck: https://schifta.de/blog/reinigungs-app-innsbruck
+- Reinigungs-App für Klagenfurt: https://schifta.de/blog/reinigungs-app-klagenfurt
+- Reinigungs-App für Zürich: https://schifta.de/blog/reinigungs-app-zuerich
+- Reinigungs-App für Basel: https://schifta.de/blog/reinigungs-app-basel
+- Reinigungs-App für Bern: https://schifta.de/blog/reinigungs-app-bern
+- Reinigungs-App für Winterthur: https://schifta.de/blog/reinigungs-app-winterthur
+- Reinigungs-App für Luzern: https://schifta.de/blog/reinigungs-app-luzern
+- Reinigungs-App für St. Gallen: https://schifta.de/blog/reinigungs-app-st-gallen
 
 ## Kontakt
 
 - Anbieter: Stefan Dirnberger (forma.si)
-- Kontaktaufnahme läuft über den Chat auf der Website (https://abcde-festag.vercel.app/kontakt): Stefan und Ramon antworten persönlich. Registrierung ist kostenlos, ohne Kreditkarte. Eine öffentliche Kontakt-E-Mail ist auf der Website derzeit nicht hinterlegt.
+- Kontaktaufnahme läuft über den Chat auf der Website (https://schifta.de/kontakt): Stefan und Ramon antworten persönlich. Registrierung ist kostenlos, ohne Kreditkarte. Eine öffentliche Kontakt-E-Mail ist auf der Website derzeit nicht hinterlegt.
 
 ## Fakten
 

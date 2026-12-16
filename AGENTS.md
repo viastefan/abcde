@@ -208,3 +208,17 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - Wo Aven neben einem Feld steht, startet ein Tipp auf sie das Diktieren: `AvenTalkBox` (iOS `AvenDictation.swift`). Aven schwingt mit der Stimme, die Worte erscheinen live, „abschicken" am Satzende schickt ab.
 - Neue Objekte und Import nutzen dasselbe Feld. Import erklärt Aven mit `AvenImportArt`. Ohne Sprachmodell lesen feste Regeln Team und Objekte (`lib/import/spoken.ts`).
 - Objekt ohne Bild im Formular: hellgrauer Grund, darauf das Hochhaus aus Avens Punkten (`DotHouse`), keine farbige Fläche.
+
+## Durchgang Verwaltung (Stefan, 16.12.2026, 14:42 Uhr)
+- **Vorschau-Zeilen tragen nur den Namen**, keinen zweiten erklärenden Satz. Eine zweite Zeile gibt es nur für echte Daten (Uhrzeit, Betrag, Person, Status).
+- **Nie einen Fehler schlucken.** Ein Tipp, der scheitert, sagt es: `state.notice = state.handle(error)`; im Fenster zeigt `schiftaSheet()` dieselbe Meldung. Wer eine Seite verlässt, bekommt keine Fehlermeldung (`CancellationError`).
+- **Nie „Noch keine …" zeigen, wenn das Laden scheiterte**: `AreaShell(failed:)` / `LoadFailed` mit „Noch einmal".
+- **Nichts Wichtiges beim ersten Tipp**: Löschen, Widerrufen, Schlüssel umbuchen fragen vorher.
+- Eingebettete Web-Seiten laufen nur über `WebSectionView` (Rückfragen, Dateien, fremde Links, Kamera, Fehler sind dort gelöst). Ziel steht in der Adresse: `/app?embed=1&section=…` oder `&tab=admin&view=…`. Ein neuer Bereich muss in `SECTION_TITLES` stehen, sonst öffnet sich „Heute".
+- Weiß auf `Palette.ink`/`live`/`action` gibt es nicht, im Dunkeln wäre es unsichtbar: `Palette.startGlyph`.
+- API: Antworten an Mitarbeitende enthalten nie `clientEmail` der Objekte.
+- Gruppenbild im Chat: `TeamSwarm` (iOS und Web), allein groß, ab fünf strömt es aus der Mitte.
+
+## Adresse und Städte (16.12.2026)
+- Öffentliche Adresse ist **schifta.de** (`lib/siteurl.ts`): Sitemap, robots, Canonical. `NEXT_PUBLIC_APP_URL` ist nur für Anmeldung, Mails und Konnektor.
+- Stadtseiten: `lib/staedte.ts`, Aufruf `/blog/reinigungs-app-<stadt>`. Jede Stadt braucht eigenen, geprüften Text. Keine erfundenen Kunden, kein Büro vor Ort behaupten. Neue Stadt auch in `public/llms.txt`.

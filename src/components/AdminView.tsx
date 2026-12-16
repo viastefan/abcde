@@ -124,8 +124,9 @@ const HASH_VIEW: Record<string, TeamViewId> = {
   "#start-plaene": "plan",
 };
 
-export default function AdminView() {
-  const [view, setView] = useState<TeamViewId>("team");
+/** `start`: mit welcher Seite es losgeht. Aus dem Speicher allein ging das nie, der erste Durchlauf überschrieb ihn mit „team". */
+export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
+  const [view, setView] = useState<TeamViewId>(start);
   // Umgeschaltet wird über die Leiste oben (HubTabs); hier kommt nur an, was gilt.
   const { t: tr } = useT();
   useEffect(() => {
@@ -217,18 +218,19 @@ export default function AdminView() {
       if (!memberEmail && data.members?.length) setMemberEmail(data.members[0].email);
       setTaskDraft((d) => (d.forEmail ? d : { ...d, forEmail: data.members?.[0]?.email || "" }));
     }
-    const taskRes = await fetch("/api/tasks", { cache: "no-store" }).catch(() => null);
-    if (taskRes?.ok) setTasks((await taskRes.json()).tasks || []);
-    const timesRes = await fetch("/api/admin/times", { cache: "no-store" }).catch(() => null);
-    if (timesRes?.ok) setTimes((await timesRes.json()).times || []);
-    const corrRes = await fetch("/api/admin/corrections", { cache: "no-store" }).catch(() => null);
-    if (corrRes?.ok) setCorrections((await corrRes.json()).corrections || []);
-    const autoRes = await fetch("/api/automations", { cache: "no-store" }).catch(() => null);
-    if (autoRes?.ok) setAutomations((await autoRes.json()).automations || null);
-    const auditRes = await fetch("/api/admin/audit", { cache: "no-store" }).catch(() => null);
-    if (auditRes?.ok) setAudit((await auditRes.json()).entries || []);
-    const sysRes = await fetch("/api/admin/system", { cache: "no-store" }).catch(() => null);
-    if (sysRes?.ok) setSystem(await sysRes.json());
+    // Alles zugleich statt nacheinander: sonst blieb die Seite mehrere Sekunden halb leer.
+    const get = async (url: string) => {
+      const r = await fetch(url, { cache: "no-store" }).catch(() => null);
+      return r?.ok ? r.json() : null;
+    };
+    await Promise.all([
+      get("/api/tasks").then((d) => d && setTasks(d.tasks || [])),
+      get("/api/admin/times").then((d) => d && setTimes(d.times || [])),
+      get("/api/admin/corrections").then((d) => d && setCorrections(d.corrections || [])),
+      get("/api/automations").then((d) => d && setAutomations(d.automations || null)),
+      get("/api/admin/audit").then((d) => d && setAudit(d.entries || [])),
+      get("/api/admin/system").then((d) => d && setSystem(d)),
+    ]);
   }
   useEffect(() => {
     void load();
@@ -855,6 +857,7 @@ export default function AdminView() {
 
       </>)}
 
+      {view === "plan" && !companyLoaded && <WordLoader size={26} />}
       {view === "plan" && (<>
       {/* ── Putzpläne (Betreiber-Modus) ───────────────────────────── */}
       {company && (

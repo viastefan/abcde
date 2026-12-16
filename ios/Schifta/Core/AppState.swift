@@ -253,6 +253,7 @@ final class AppState: ObservableObject {
     /// Fehler einordnen: Bei abgelaufener Sitzung geht es zurück zur Anmeldung.
     @discardableResult
     func handle(_ error: Error) -> String {
+        if error is CancellationError { return "" }
         if let apiError = error as? APIError, apiError.isUnauthorized, phase == .signedIn {
             clearLocal()
             notice = T("Deine Sitzung ist abgelaufen. Bitte melde dich neu an.")

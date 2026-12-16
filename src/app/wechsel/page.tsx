@@ -7,8 +7,8 @@ import LiveImport from "@/components/site/LiveImport";
 import LiveReveal from "@/components/site/LiveReveal";
 import { getServerT } from "@/lib/i18n/server";
 import WechselCta from "./WechselCta";
+import { SITE_URL } from "@/lib/siteurl";
 
-const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app").replace(/\/$/, "");
 const OG_LOCALE = { de: "de_DE", en: "en_GB", pl: "pl_PL", ru: "ru_RU" } as const;
 
 export async function generateMetadata(): Promise<Metadata> {

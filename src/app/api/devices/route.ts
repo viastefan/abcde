@@ -77,7 +77,7 @@ export async function GET() {
     devices = all.filter((d) => !d.siteId || mySites.has(d.siteId) || names.has((d.siteName || "").toLowerCase()) || (d.loan && (d.loan.byEmail === me.email || names.has(d.loan.siteName.toLowerCase()))));
   }
   return NextResponse.json({
-    company: { id: company.id, name: company.name, sites: company.sites || [] },
+    company: { id: company.id, name: company.name, sites: me.role === "lead" ? company.sites || [] : (company.sites || []).map(({ clientEmail: _c, ...rest }) => rest) },
     me: { email: me.email, name: me.name, role: me.role },
     devices: devices.map(withDue),
   });
