@@ -38,6 +38,7 @@
     function spread(list, me) {
       for (var n = 0; n < 90; n++) for (var i = 0; i < list.length; i++) {
         var a = list[i];
+        a.x += (a.ox - a.x) * 0.05; a.y += (a.oy - a.y) * 0.05;
         for (var j = 0; j < list.length; j++) {
           if (i === j) continue;
           var b = list[j], dx = a.x - b.x || (i - j) * 0.5, dy = a.y - b.y || (i - j) * 0.5, ox = 72 - Math.abs(dx), oy = 42 - Math.abs(dy);
@@ -49,10 +50,15 @@
       return list;
     }
     function draw(place, frame) {
-      var me = place(d.lat, d.lng), list = d.pins.slice(0, 40).map(function (p) { var q = place(p.lat, p.lng); return { p: p, x: q.x, y: q.y }; });
+      var me = place(d.lat, d.lng), list = d.pins.slice(0, 40).map(function (p) { var q = place(p.lat, p.lng); return { p: p, x: q.x, y: q.y, ox: q.x, oy: q.y }; });
       spread(list, me);
       if (frame) list.forEach(function (q) { q.x = Math.max(44, Math.min(frame.w - 44, q.x)); q.y = Math.max(24, Math.min(frame.h - 34, q.y)); });
-      layer.innerHTML = "";
+      /* Punkt am echten Ort, feine Linie zum Preis. */
+      layer.innerHTML = '<svg width="1" height="1" style="position:absolute;left:0;top:0;overflow:visible" aria-hidden="true">' + list.map(function (q) {
+        if (Math.abs(q.x - q.ox) + Math.abs(q.y - q.oy) < 12) return "";
+        var c = /^#[0-9a-f]{6}$/i.test(q.p.color) ? q.p.color : "#2f7de1";
+        return '<line x1="' + q.ox + '" y1="' + q.oy + '" x2="' + q.x + '" y2="' + q.y + '" stroke="' + c + '" stroke-width="2.5"/><circle cx="' + q.ox + '" cy="' + q.oy + '" r="5" fill="' + c + '" stroke="#fff" stroke-width="2"/>';
+      }).join("") + "</svg>";
       var m = document.createElement("span"); m.className = "smap-me"; m.style.left = me.x + "px"; m.style.top = me.y + "px";
       if (d.avatar) m.style.backgroundImage = 'url("' + String(d.avatar).replace(/["\\\n]/g, "") + '")'; else m.textContent = d.initials || "";
       layer.appendChild(m);
