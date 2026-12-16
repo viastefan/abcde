@@ -1,7 +1,10 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
+import DotsIcon from "@/components/DotsIcon";
+import SuccessSeal from "@/components/SuccessSeal";
+import { AUFGABEN0, AufgabenLive, ChatLive, KalenderLive, UebersichtLive, type Aufgabe } from "@/components/BuehneLive";
 
 /**
  * Funktionen als Slider (Stefan, 16.12.2026): zwei grosse Container nebeneinander (Admins,
@@ -10,23 +13,6 @@ import { useT } from "@/lib/i18n/client";
  * rechts ein Element aus der App: Admin = Ausschnitte (klickbar), Putzfee = die Schicht-Karte,
  * die beim Start nach unten ausfaehrt und live laeuft. Farben aus den App-Tokens.
  */
-type Crop = { src: string; x0: number; y0: number; x1: number; y1: number };
-type El = { a: Crop; b: Crop; fade?: boolean };
-const c = (src: string, x0: number, y0: number, x1: number, y1: number): Crop => ({ src, x0, y0, x1, y1 });
-const ADMIN_ELS: [El, El] = [
-  { a: c("kalender", 24, 420, 756, 1240), b: c("chat", 24, 280, 756, 1000) },
-  { a: c("admin-heute", 24, 1112, 756, 1688), b: c("aufgaben", 24, 390, 756, 990), fade: true },
-];
-
-const ICON: Record<string, ReactNode> = {
-  live: <><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0" /></>,
-  material: <><path d="M4 12a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2l0 -7" /><path d="M6 10v-4a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v4" /><path d="M15 7h.01" /><path d="M18 9h.01" /><path d="M18 5h.01" /><path d="M21 3h.01" /></>,
-  zettel: <><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M12 12l3 2" /><path d="M12 7v5" /></>,
-  schicht: <path d="M7 4v16l13 -8l-13 -8" />,
-  aufgaben: <><path d="M3.5 5.5l1.5 1.5l2.5 -2.5" /><path d="M3.5 11.5l1.5 1.5l2.5 -2.5" /><path d="M3.5 17.5l1.5 1.5l2.5 -2.5" /><path d="M11 6l9 0" /><path d="M11 12l9 0" /><path d="M11 18l9 0" /></>,
-  melden: <><path d="M10 5a2 2 0 0 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></>,
-};
-
 /** Nur der erste Satz der Beschreibung (kurz halten); **fett** wird schwarz. */
 function erster(s: string) {
   const i = s.search(/[.!?](\*\*)?(\s|$)/);
@@ -38,26 +24,8 @@ function Rich({ s }: { s: string }) {
   return <>{parts.map((p, i) => (i % 2 ? <b key={i}>{p}</b> : <Fragment key={i}>{p}</Fragment>))}</>;
 }
 
-function Shot({ cr, on }: { cr: Crop; on: boolean }) {
-  const w = cr.x1 - cr.x0;
-  const pos = { width: `${(780 / w) * 100}cqw`, left: `${(-cr.x0 / w) * 100}cqw`, top: `${(-cr.y0 / w) * 100}cqw` };
-  // Im Dunkelmodus wird der Ausschnitt umgekehrt; das Profilfoto kommt deshalb ungefiltert als Kreis darueber.
-  const av = cr.src === "chat" ? { x: 80, y: 370, r: 48 } : null;
-  return (
-    <>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={`bz-el-img${on ? " on" : ""}`} src={`/screens/${cr.src}.png`} alt="" draggable={false} style={pos} />
-      {av && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className={`bz-el-img bz-av${on ? " on" : ""}`} src={`/screens/${cr.src}.png`} alt="" draggable={false}
-          style={{ ...pos, clipPath: `circle(${(av.r / w) * 100}cqw at ${((av.x - cr.x0) / w) * 100}cqw ${((av.y - cr.y0) / w) * 100}cqw)` }} />
-      )}
-    </>
-  );
-}
-
 const OBJ_NAME = "Praxis Dr. Sommer";
-const OBJ_ENDE = 118;
+const OBJ_ENDE = 178;
 
 /** Kleines Objekt-Zeichen wie in der App: Farb-Kachel mit weissem Motiv (3D-Schatten), haengt zur Haelfte am Objektfoto. */
 function ObjBadge({ className = "" }: { className?: string }) {
@@ -80,12 +48,12 @@ function ObjFoto({ size = 58 }: { size?: number }) {
 }
 
 /** Szene 1 (Admin): der Bildschirm „Neues Objekt“ der App: Name eintippen, der Rest füllt sich selbst. */
-function ObjektSzene({ n }: { n: number }) {
+function ObjektSzene({ n, speichern }: { n: number; speichern: () => void }) {
   const len = Math.max(0, Math.min(OBJ_NAME.length, n - 6));
   const gespeichert = n >= 100;
   const drueck = n >= 94 && n < 100;
   return (
-    <div className="bz-obj" aria-hidden>
+    <div className={`bz-obj${n >= 102 ? " is-fertig" : ""}`} aria-hidden>
       <h4 className="bz-obj-h">Neues Objekt<span>Name eintippen, der Rest füllt sich selbst.</span></h4>
       <div className="bz-obj-feld is-name"><b>{OBJ_NAME.slice(0, len)}<i className={`bz-caret${n < 32 ? " is-on" : ""}`} /></b></div>
       <div className={`bz-obj-gruppe${n >= 34 ? " is-in" : ""}`}>
@@ -101,29 +69,41 @@ function ObjektSzene({ n }: { n: number }) {
         <img className="bz-obj-av" src="/kugel/p03.webp" alt="" draggable={false} />
         <span><b>Kerstin</b><small>Team</small></span>
       </div>
-      <button type="button" tabIndex={-1} className={`bz-obj-save${drueck ? " is-press" : ""}${gespeichert ? " is-ok" : ""}`}>
-        {gespeichert ? "Objekt gespeichert" : "Objekt anlegen"}
-      </button>
-      {gespeichert && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="bz-obj-ok" src="/icons3d/objekte.png" alt="" draggable={false} />
+      <div className="bz-obj-bw">
+        <button type="button" tabIndex={-1} onClick={speichern} className={`bz-obj-save${drueck ? " is-press" : ""}${gespeichert ? " is-ok" : ""}`}>
+          {gespeichert ? "Objekt gespeichert" : "Objekt anlegen"}
+        </button>
+      </div>
+      {n >= 102 && (
+        <div className="bz-obj-fertig">
+          <div className="bz-obj-glas">
+            <div className="bz-obj-glas-bild">
+              {n < 146 ? <DotsIcon key="d" src="/icons3d/objekte.png" size={92} grid={30} /> : <SuccessSeal key="s" size={62} />}
+            </div>
+            <b>{n < 146 ? "Objekt wird angelegt" : "Objekt angelegt"}</b>
+            <small>Hauptstraße 12, München</small>
+          </div>
+        </div>
       )}
     </div>
   );
 }
 
-/** Admin: erst ein neues Objekt anlegen (live gebaut), dann zwei klickbare Ausschnitte aus der App, die von selbst wechseln. */
+/** Admin: erst ein neues Objekt anlegen (live gebaut), dann zwei bedienbare Karten aus der App, die von selbst wechseln.
+ *  Alles ist echt klickbar; die Szene läuft nebenher weiter. Wer eine Karte bedient, hält deren Wechsel kurz an. */
 function AdminElemente({ sicht }: { sicht: boolean }) {
   const [st, setSt] = useState<[boolean, boolean]>([false, false]);
-  const [ping, setPing] = useState<[number, number]>([0, 0]);
   const [play, setPlay] = useState(true);
   const [szene, setSzene] = useState<"obj" | "app">("obj");
   const [n, setN] = useState(0);
+  const [liste, setListe] = useState<Aufgabe[]>(AUFGABEN0);
   const turn = useRef(0);
+  const halt = useRef<[number, number]>([0, 0]);
   const flip = useCallback((i: 0 | 1) => {
     setSt((s) => (i === 0 ? [!s[0], s[1]] : [s[0], !s[1]]));
-    setPing((p) => (i === 0 ? [p[0] + 1, p[1]] : [p[0], p[1] + 1]));
   }, []);
+  const touch = useCallback((i: 0 | 1) => () => { halt.current[i] = Date.now() + 9000; }, []);
+  const touch0 = touch(0), touch1 = touch(1);
   // Szene 1: Takt für das Tippen und Hinzufügen.
   useEffect(() => {
     if (!play || !sicht || szene !== "obj") return;
@@ -133,33 +113,47 @@ function AdminElemente({ sicht }: { sicht: boolean }) {
     }), 46);
     return () => window.clearInterval(id);
   }, [play, sicht, szene]);
-  // Szene 2: die App-Ausschnitte wechseln, danach wieder von vorn.
+  // Szene 2: die Karten wechseln, danach wieder von vorn. Eine Karte, die gerade bedient wird, bleibt stehen.
   useEffect(() => {
     if (!play || !sicht || szene !== "app") return;
     const id = window.setInterval(() => {
-      if (turn.current >= 4) { setSzene("obj"); setN(0); return; }
-      flip((turn.current++ % 2) as 0 | 1);
+      const jetzt = Date.now();
+      const i = (turn.current % 2) as 0 | 1;
+      if (turn.current >= 4) {
+        if (jetzt < halt.current[0] || jetzt < halt.current[1]) return;
+        setSzene("obj"); setN(0); return;
+      }
+      turn.current++;
+      if (jetzt >= halt.current[i]) flip(i);
     }, 1900);
     return () => window.clearInterval(id);
   }, [play, sicht, szene, flip]);
+  // Tippen auf eine freie Stelle der Karte wechselt die Ansicht von Hand.
+  const frei = (i: 0 | 1) => (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest("button, input, a, form, li")) return;
+    halt.current[i] = Date.now() + 9000;
+    flip(i);
+  };
+  const karten = [
+    [<KalenderLive key="k" touch={touch0} />, <ChatLive key="c" touch={touch0} />],
+    [<AufgabenLive key="a" liste={liste} setListe={setListe} touch={touch1} />, <UebersichtLive key="u" liste={liste} touch={touch1} />],
+  ] as const;
   return (
     <div className="bz-stage bz-stage-admin">
-      <div className={`bz-scene${szene === "obj" ? " is-on" : ""}`}><ObjektSzene n={n} /></div>
+      <div className={`bz-scene${szene === "obj" ? " is-on" : ""}`}><ObjektSzene n={n} speichern={() => setN((v) => Math.max(v, 94))} /></div>
       <div className={`bz-scene bz-scene-app${szene === "app" ? " is-on" : ""}`}>
-        {ADMIN_ELS.map((e, i) => {
-          const cr = st[i] ? e.b : e.a;
-          return (
-            <button key={i} type="button" tabIndex={-1} className={`bz-el${e.fade ? " bz-fade" : ""}`} style={{ aspectRatio: `${cr.x1 - cr.x0} / ${cr.y1 - cr.y0}` }} onClick={() => { setPlay(false); flip(i as 0 | 1); }}>
-              <Shot cr={e.a} on={!st[i]} />
-              <Shot cr={e.b} on={st[i]} />
-              <i key={ping[i]} className="bz-tap" />
+        {karten.map((paar, i) => (
+          <div key={i} className="bz-el bz-live" onClick={frei(i as 0 | 1)}>
+<button type="button" tabIndex={-1} className="bz-pp" onClick={(e) => { e.stopPropagation(); setPlay((v) => !v); }} aria-label={play ? "Pause" : "Play"}>
+              {play ? <svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor" /></svg> : <svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 1l7 4-7 4z" fill="currentColor" /></svg>}
             </button>
-          );
-        })}
+            <div className="bzl-stack">
+              <div className={`bzl-view${!st[i] ? " on" : ""}`} inert={st[i]}>{paar[0]}</div>
+              <div className={`bzl-view${st[i] ? " on" : ""}`} inert={!st[i]}>{paar[1]}</div>
+            </div>
+          </div>
+        ))}
       </div>
-      <button type="button" tabIndex={-1} className="bz-pp" onClick={() => setPlay((v) => !v)} aria-label={play ? "Pause" : "Play"}>
-        {play ? <svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor" /></svg> : <svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 1l7 4-7 4z" fill="currentColor" /></svg>}
-      </button>
     </div>
   );
 }
@@ -285,7 +279,7 @@ function Text({ ids }: { ids: string[] }) {
     <p className="bz-big">
       {ids.map((id) => (
         <Fragment key={id}>
-          <strong>{(() => { const w = t(`site.szene.${id}`); const k = w.indexOf(" "); return (<><span className="bz-nb"><i className="bz-ic" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ICON[id]}</svg></i>{k < 0 ? w : w.slice(0, k)}</span>{k < 0 ? "" : w.slice(k)}</>); })()}</strong>{" "}
+          <strong>{t(`site.szene.${id}`)}</strong>{" "}
           <span className="bz-soft"><Rich s={erster(t(`site.szene.${id}.p`))} /></span>{" "}
         </Fragment>
       ))}
@@ -366,7 +360,7 @@ export default function BuehneApp({ admin, worker }: { admin: string[]; worker: 
           {slides.map((s, i) => (
             <button key={s.k} type="button" role="tab" aria-selected={akt === i} className={akt === i ? "is-on" : ""} onClick={() => gehe(i)} onMouseEnter={() => schweben(i)} onMouseLeave={() => { if (hov.current) clearTimeout(hov.current); }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="fsl-ti" src={`/icons3d/${s.k === "admin" ? "kalender" : "wischmop"}.png`} alt="" draggable={false} />
+              <img className="fsl-ti" src={`/icons3d/${s.k === "admin" ? "aufgaben" : "wischmop"}.png`} alt="" draggable={false} />
               {t(`site.szenen.${s.k}.tab`)}
             </button>
           ))}
@@ -376,9 +370,7 @@ export default function BuehneApp({ admin, worker }: { admin: string[]; worker: 
         {slides.map((s, i) => (
           <article key={s.k} className={`fsl-card${s.k === "worker" ? " is-rev" : ""}`} aria-hidden={akt !== i ? undefined : undefined}>
             <div className="fsl-copy">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="fsl-hi" src={`/icons3d/${s.k === "admin" ? "kalender" : "wischmop"}.png`} alt="" draggable={false} />
-              <h3 className="bz-h">{t(`site.szenen.${s.k}.h2a`)}<span>{t(`site.szenen.${s.k}.h2b`)}</span></h3>
+              <h3 className="bz-h"><span className="fsl-h1l">{t(`site.szenen.${s.k}.h2a`)}{/* eslint-disable-next-line @next/next/no-img-element */}<img className="fsl-hi-in" src={`/icons3d/${s.k === "admin" ? "aufgaben" : "wischmop"}.png`} alt="" draggable={false} /></span><span>{t(`site.szenen.${s.k}.h2b`)}</span></h3>
               <Text ids={s.ids} />
             </div>
             <div className="fsl-vis">

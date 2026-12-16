@@ -45,6 +45,7 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
     title: "site.footer.produkt",
     links: [
       { href: "/funktionen", label: "site.nav.funktionen" },
+      { href: "/ki", label: "site.nav.ki" },
       { href: "/marktplatz", label: "site.nav.marktplatz" },
       { href: "/probieren", label: "site.nav.probieren" },
       { href: "/ablauf", label: "site.footer.ablauf" },
@@ -66,6 +67,7 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
     title: "site.footer.hilfe",
     links: [
       { href: "/faq", label: "site.footer.faq" },
+      { href: "/docs", label: "site.nav.docs" },
       { href: "/kontakt", label: "site.nav.kontakt" },
       { href: "/login", label: "site.nav.login" },
       { href: "/register", label: "site.footer.register" },
@@ -101,19 +103,27 @@ export function SiteHeader() {
 export async function SiteFooter() {
   const { t } = await getServerT();
   return (
-    <footer className="site-foot mx-auto w-full max-w-6xl px-5 py-14 text-soft sm:px-8 sm:py-20 lg:px-10">
-      <div className="flex flex-col gap-12">
-        <div>
-          <Logo size={34} />
-          <p className="mt-5 max-w-[380px] leading-[1.5]">
+    <footer className="site-foot mx-auto w-full max-w-[1320px] px-5 py-16 text-soft sm:px-8 sm:py-24 lg:px-12">
+      <div className="site-foot-grid grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)] lg:gap-20">
+        <div className="site-foot-brand">
+          <Logo size={38} />
+          <p className="mt-6 max-w-[400px] text-[17px] leading-[1.5]">
             {t("site.footer.text")}
           </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link href="/register?von=footer" className="site-btn inline-flex h-11 items-center rounded-full px-6 text-[15px] font-bold transition">
+              {t("site.cta.start")}
+            </Link>
+            <Link href="/kontakt" className="site-foot-ghost inline-flex h-11 items-center rounded-full px-6 text-[15px] font-bold text-ink transition">
+              {t("site.nav.kontakt")}
+            </Link>
+          </div>
         </div>
-        <div className="grid grid-cols-2 gap-10 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4">
           {SITE_FOOTER_COLS.map((col) => (
             <nav key={col.title} aria-label={t(col.title)}>
               <p className="font-bold text-ink">{t(col.title)}</p>
-              <ul className="mt-4 flex flex-col gap-2.5">
+              <ul className="mt-5 flex flex-col gap-3">
                 {col.links.map((l) => (
                   <li key={l.href}>
                     <Link href={l.href} className="transition hover:text-ink">
@@ -126,14 +136,17 @@ export async function SiteFooter() {
           ))}
         </div>
       </div>
-      <SiteLangSwitch className="mt-14" />
-      <SiteThemeSwitch className="mt-4" />
-      {/* Kleine Rechtszeile wie bei forma-si.de (Stefan, 13.12.2026). */}
-      <div className="site-foot-legal mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 pt-6 text-[14px] font-medium text-faint">
-        <span>© {new Date().getFullYear()} {BRAND.name}</span>
-        <Link href="/impressum" className="transition-colors hover:text-ink">{t("site.footer.imprint")}</Link>
-        <Link href="/datenschutz" className="transition-colors hover:text-ink">{t("site.footer.privacy")}</Link>
-        <ConsentOpenButton className="transition-colors hover:text-ink" />
+      <div className="site-foot-bottom mt-16 flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <SiteLangSwitch />
+          <SiteThemeSwitch />
+        </div>
+        <div className="site-foot-legal flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] font-medium text-faint">
+          <span>© {new Date().getFullYear()} {BRAND.name}</span>
+          <Link href="/impressum" className="transition-colors hover:text-ink">{t("site.footer.imprint")}</Link>
+          <Link href="/datenschutz" className="transition-colors hover:text-ink">{t("site.footer.privacy")}</Link>
+          <ConsentOpenButton className="transition-colors hover:text-ink" />
+        </div>
       </div>
     </footer>
   );

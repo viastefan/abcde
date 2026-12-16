@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
-import { GARANTIE_EUR, STAFFEL_AB, TARIFE, TEAM_STAFFEL_EUR, ULTRA_STAFFEL_EUR, einstieg, euro, monatspreis, proKopf, type TarifId } from "@/lib/tarif";
+import { GARANTIE_EUR, STAFFEL_AB, TEAM_MINDEST_EUR, TEAM_PREIS_EUR_PRO_PERSON, ULTRA_MINDEST_EUR, ULTRA_PREIS_EUR_PRO_PERSON, TARIFE, TEAM_STAFFEL_EUR, ULTRA_STAFFEL_EUR, einstieg, euro, proKopf, type TarifId } from "@/lib/tarif";
 import { useT } from "@/lib/i18n/client";
 import Sheet from "./Sheet";
 
@@ -20,19 +20,10 @@ const nb = (x: string) => x.replace(/ (€|%)/g, "\u00A0$1").replace(/(\d) (je|p
 export default function PreisText() {
   const { t, lang } = useT();
   const wrap = useRef<HTMLDivElement>(null);
-  const [n, setN] = useState(10);
   const [offen, setOffen] = useState<TarifId | null>(null);
   const [gar, setGar] = useState(false);
   const [pos, setPos] = useState({ left: 0, top: 0 });
   const zu = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const BSP: Record<string, { kopf: string; fuss: string; wort: string }> = {
-    de: { wort: "Mitarbeiter", kopf: "Beispiel: 10 Mitarbeiter im Monat", fuss: "Preise aus der Preisliste, ohne Einrichtung." },
-    en: { wort: "employees", kopf: "Example: 10 employees per month", fuss: "Prices from the price list, excluding setup." },
-    pl: { wort: "pracowników", kopf: "Przykład: 10 pracowników miesięcznie", fuss: "Ceny z cennika, bez wdrożenia." },
-    ru: { wort: "сотрудников", kopf: "Пример: 10 сотрудников в месяц", fuss: "Цены из прайса, без настройки." },
-  };
-  const bsp = BSP[lang as string] || BSP.de;
 
   const label = (id: TarifId) =>
     id === "free" ? t("site.preis3.free") : t(id === "team" ? "site.preis3.plus" : "site.preis3.ultra", { p: euro(proKopf(id) ?? 0) });
@@ -125,15 +116,6 @@ export default function PreisText() {
           </p>
           {offen && karte(offen)}
         </div>
-        <div className="pt-calc" aria-label={bsp.kopf}>
-          <label className="pt-calc-n">
-            <input type="range" min={1} max={60} step={1} value={n} onChange={(e) => setN(Number(e.target.value))} style={{ ["--p" as string]: `${((n - 1) / 59) * 100}%` }} aria-label={bsp.kopf} />
-            <b>{n}</b> <span>{bsp.wort}</span>
-          </label>
-          <span className="pt-calc-r"><em>Free</em><b>0 €</b></span>
-          <span className="pt-calc-r"><em>Plus</em><b>{nb(euro(monatspreis("team", n)))}</b></span>
-          <span className="pt-calc-r"><em>Ultra</em><b>{nb(euro(monatspreis("ultra", n)))}</b></span>
-        </div>
         <div className="pt-chips">
           <span className="pt-chip">{t("site.preis3.chip0")}</span>
           <button type="button" className="pt-chip is-link" onClick={() => setGar(true)}>
@@ -173,12 +155,52 @@ function GarantieInhalt() {
           </li>
         ))}
       </ul>
+      <GarantieRechner />
       <details className="gar-det">
         <summary>{t("site.garantie.r")}</summary>
         <ul className="gar-klein">
           {["r1", "r2", "r3", "r4"].map((k) => <li key={k}>{t(`site.garantie.${k}`)}</li>)}
         </ul>
       </details>
+    </div>
+  );
+}
+
+/** Rechner: Tarif und Mitarbeiter wählen, unten steht immer der Monatspreis plus einmalig die Garantie. */
+function GarantieRechner() {
+  const { t } = useT();
+  const [plan, setPlan] = useState<"team" | "ultra">("team");
+  const [n, setN] = useState(10);
+  const pro = plan === "team" ? (TEAM_PREIS_EUR_PRO_PERSON ?? 48) : (ULTRA_PREIS_EUR_PRO_PERSON ?? 69);
+  const stf = plan === "team" ? TEAM_STAFFEL_EUR : ULTRA_STAFFEL_EUR;
+  const min = plan === "team" ? TEAM_MINDEST_EUR : ULTRA_MINDEST_EUR;
+  const voll = Math.min(n, STAFFEL_AB - 1);
+  const monat = Math.max(min, voll * pro + Math.max(0, n - voll) * stf);
+  const jahr = monat * 12 + GARANTIE_EUR;
+  return (
+    <div className="gar-re">
+      <div className="gar-re-row">
+        <span>{t("site.garantie.rech.plan")}</span>
+        <div className="gar-seg" role="tablist">
+          {(["team", "ultra"] as const).map((id) => (
+            <button key={id} type="button" role="tab" aria-selected={plan === id} className={plan === id ? "is-on" : ""} onClick={() => setPlan(id)}>{TARIFE[id].name}</button>
+          ))}
+        </div>
+      </div>
+      <div className="gar-re-row">
+        <span>{t("site.garantie.rech.ma")}</span>
+        <div className="gar-step">
+          <button type="button" aria-label="−" onClick={() => setN((v) => Math.max(1, v - 1))}>−</button>
+          <b>{n}</b>
+          <button type="button" aria-label="+" onClick={() => setN((v) => Math.min(200, v + 1))}>+</button>
+        </div>
+      </div>
+      <div className="gar-re-sum">
+        <p><span>{t("site.garantie.rech.mon")}</span><b>{euro(monat)}</b></p>
+        <p><span>{t("site.garantie.rech.ein")}</span><b>{euro(GARANTIE_EUR)}</b></p>
+        <p className="is-dez"><span>{t("site.garantie.rech.jahr")}</span><b>{euro(jahr)}</b></p>
+      </div>
+      <small>{t("site.garantie.rech.netto", { n: String(STAFFEL_AB) })}</small>
     </div>
   );
 }

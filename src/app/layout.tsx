@@ -58,17 +58,16 @@ export const metadata: Metadata = {
   // zeigten Geraete trotz neuer Icon-Dateien weiter eine alte Fassung
   // (Stefans Meldung 13.12.2026, 05:59 Uhr: „Favicon ist wieder nicht
   // das Logo"). Bei jeder kuenftigen Icon-Aenderung die Nummer erhoehen.
+  // Favicons 16.12.2026: Website = weisse Aven-Iris auf Schwarz, App = blaue Iris (scripts/gen-favicons.py).
   // Zwei Favicons (Stefan, 13.12.2026, 19:30 Uhr): Website = S ohne
   // Hintergrund, dunkel im hellen und weiß im dunklen Modus des Geräts.
   // Die App (/app, /login …) setzt ihr oranges Favicon in
   // ThemeSync. Versions-Nummer bei jeder Änderung erhöhen (?v=66).
   icons: {
     icon: [
-      { url: "/favicon-site.svg?v=66", type: "image/svg+xml" },
-      { url: "/icons/fav-site-light-32.png?v=66", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: light)" },
-      { url: "/icons/fav-site-dark-32.png?v=66", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: dark)" },
-      { url: "/icons/fav-site-light-48.png?v=66", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: light)" },
-      { url: "/icons/fav-site-dark-48.png?v=66", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: dark)" },
+      { url: "/favicon-site.svg?v=67", type: "image/svg+xml" },
+      { url: "/icons/fav-site-white-32.png?v=67", sizes: "32x32", type: "image/png" },
+      { url: "/icons/fav-site-white-48.png?v=67", sizes: "48x48", type: "image/png" },
     ],
     apple: "/icons/apple-touch-icon.png?v=66",
   },

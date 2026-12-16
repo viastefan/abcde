@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Iris, { type IrisState, type IrisTone } from "@/components/Iris";
 import BrandLogo, { type BrandId } from "@/components/BrandLogo";
 import { useT } from "@/lib/i18n/client";
@@ -32,12 +32,10 @@ const Haken = () => (
 export default function AvenIntro() {
   const { t } = useT();
   const box = useRef<HTMLElement>(null);
-  const tabs = useRef<HTMLDivElement>(null);
-  const btn = useRef<(HTMLButtonElement | null)[]>([]);
-  const hover = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const raf = useRef(0);
   const [sicht, setSicht] = useState(false);
   const [akt, setAkt] = useState(0);
-  const [pill, setPill] = useState({ l: 0, w: 0 });
 
   useEffect(() => {
     const el = box.current;
@@ -47,28 +45,27 @@ export default function AvenIntro() {
     return () => io.disconnect();
   }, []);
 
-  const messen = useCallback(() => {
-    const b = btn.current[akt];
-    if (b) setPill({ l: b.offsetLeft, w: b.offsetWidth });
-  }, [akt]);
-  useLayoutEffect(() => {
-    messen();
-    window.addEventListener("resize", messen);
-    document.fonts?.ready.then(messen).catch(() => {});
-    return () => window.removeEventListener("resize", messen);
-  }, [messen]);
-  // aktiven Tab bei schmalem Bildschirm in die Mitte der Leiste holen
-  useEffect(() => {
-    const b = btn.current[akt];
-    const w = tabs.current;
-    if (b && w && w.scrollWidth > w.clientWidth) w.scrollTo({ left: b.offsetLeft - (w.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
-  }, [akt]);
+  // Welche Karte vorne steht: nächste Karte zur linken Kante der Leiste (am Ende immer die letzte).
+  const lesen = useCallback(() => {
+    raf.current = 0;
+    const tr = track.current;
+    if (!tr) return;
+    const karten = Array.from(tr.children) as HTMLElement[];
+    const pad = parseFloat(getComputedStyle(tr).paddingLeft) || 0;
+    if (tr.scrollLeft >= tr.scrollWidth - tr.clientWidth - 4) { setAkt(karten.length - 1); return; }
+    let best = 0, d = Infinity;
+    karten.forEach((k, i) => { const x = Math.abs(k.offsetLeft - pad - tr.scrollLeft); if (x < d) { d = x; best = i; } });
+    setAkt(best);
+  }, []);
+  const onScroll = () => { if (!raf.current) raf.current = requestAnimationFrame(lesen); };
+  useEffect(() => () => { if (raf.current) cancelAnimationFrame(raf.current); }, []);
 
-  const wahl = (i: number) => { if (hover.current) clearTimeout(hover.current); setAkt(i); };
-  const schweben = (i: number, e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
-    if (hover.current) clearTimeout(hover.current);
-    hover.current = setTimeout(() => setAkt(i), 140);
+  const wahl = (i: number) => {
+    const tr = track.current;
+    const k = tr?.children[i] as HTMLElement | undefined;
+    if (!tr || !k) return;
+    const pad = parseFloat(getComputedStyle(tr).paddingLeft) || 0;
+    tr.scrollTo({ left: k.offsetLeft - pad, behavior: "smooth" });
   };
 
   const kopf = (i: number) => (
@@ -99,43 +96,26 @@ export default function AvenIntro() {
         <h2 className="av-h">{t("site.aven.h1")} <span>{t("site.aven.h2")}</span></h2>
         <p className="av-p">{t("site.aven.p")}</p>
 
-        <div className="avs-tabs" role="tablist" ref={tabs}>
-          <span className="avs-pill" aria-hidden style={{ transform: `translateX(${pill.l}px)`, width: pill.w, opacity: pill.w ? 1 : 0 }} />
-          {[0, 1, 2, 3, 4].map((i) => (
-            <button
-              key={i}
-              ref={(el) => { btn.current[i] = el; }}
-              type="button"
-              role="tab"
-              aria-selected={i === akt}
-              className={i === akt ? "is-on" : ""}
-              onClick={() => wahl(i)}
-              onPointerEnter={(e) => schweben(i, e)}
-              onPointerLeave={() => hover.current && clearTimeout(hover.current)}
-            >
-              {t(`site.aven.tab${i + 1}`)}
-            </button>
-          ))}
-        </div>
+      </div>
 
-        <div className="avs-box">
-          <div className="avs-track" style={{ transform: `translateX(${-akt * 100}%)` }}>
+      <div className="avs-track" ref={track} onScroll={onScroll}>
             {/* 1 Zuhören */}
-            <div className={`avs-sl${akt === 0 ? " is-act" : ""}`} aria-hidden={akt !== 0} inert={akt !== 0}>
+            <div className={`avs-sl${akt === 0 ? " is-act" : ""}`}>
               <div className="avs-tx">{kopf(0)}</div>
-              <div className="avs-vis" aria-hidden>
-                {iris(0, akt === 0)}
-                <div className="avs-s1">
-                  <span className="avs-wave"><i /><i /><i /><i /><i /><i /><i /></span>
-                  <span className="avs-type"><b>{t("site.aven.s.q")}</b></span>
+              <div className="avs-vis avs-chat" aria-hidden>
+                <div className="avs-c avs-me"><span className="avs-mic"><i /><i /><i /></span><span>{t("site.aven.s.q")}</span></div>
+                <div className="avs-c avs-ai">
+                  <Iris state={sicht && akt === 0 ? "listening" : "idle"} size={30} tone="grau" />
+                  <span className="avs-dots3"><i /><i /><i /></span>
+                  <span className="avs-rep">{t("site.aven.s.r")}</span>
                 </div>
               </div>
             </div>
             {/* 2 Mitdenken */}
-            <div className={`avs-sl${akt === 1 ? " is-act" : ""}`} aria-hidden={akt !== 1} inert={akt !== 1}>
+            <div className={`avs-sl${akt === 1 ? " is-act" : ""}`}>
               <div className="avs-tx">{kopf(1)}</div>
               <div className="avs-vis" aria-hidden>
-                {iris(1, akt === 1)}
+                <div className="avs-c avs-hd"><Iris state={sicht && akt === 1 ? "reasoning" : "idle"} size={30} tone="blau" /><b>{t("site.aven.s.chk")}</b><span className="avs-spin" /></div>
                 <ul className="avs-s2">
                   {["c1", "c2", "c3"].map((c, n) => (
                     <li key={c} style={{ ["--n" as string]: n }}><span><Haken /></span>{t(`site.aven.s.${c}`)}</li>
@@ -144,10 +124,9 @@ export default function AvenIntro() {
               </div>
             </div>
             {/* 3 Bestätigen */}
-            <div className={`avs-sl${akt === 2 ? " is-act" : ""}`} aria-hidden={akt !== 2} inert={akt !== 2}>
+            <div className={`avs-sl${akt === 2 ? " is-act" : ""}`}>
               <div className="avs-tx">{kopf(2)}</div>
               <div className="avs-vis" aria-hidden>
-                {iris(2, akt === 2)}
                 <div className="avs-s3">
                   <div className="avs-plan"><b>{t("site.aven.s.pl")}</b><span>{t("site.aven.s.pl2")}</span></div>
                   <span className="avs-btn"><em>{t("site.aven.s.ok")}</em><em><Haken />{t("site.aven.s.done")}</em></span>
@@ -155,7 +134,7 @@ export default function AvenIntro() {
               </div>
             </div>
             {/* 4 Konnektoren */}
-            <div className={`avs-sl avs-sl-k${akt === 3 ? " is-act" : ""}`} aria-hidden={akt !== 3} inert={akt !== 3}>
+            <div className={`avs-sl avs-sl-k${akt === 3 ? " is-act" : ""}`}>
               <div className="avs-tx">
                 <h3 className="avs-t">{t("site.connectors.h2")}</h3>
                 <p className="avs-d">{t("site.connectors.text")}</p>
@@ -168,7 +147,7 @@ export default function AvenIntro() {
               </ul>
             </div>
             {/* 5 Sicher */}
-            <div className={`avs-sl avs-sl-s${akt === 4 ? " is-act" : ""}`} aria-hidden={akt !== 4} inert={akt !== 4}>
+            <div className={`avs-sl avs-sl-s${akt === 4 ? " is-act" : ""}`}>
               <div className="avs-tx">
                 <h3 className="avs-t">{t("site.sec.h")}</h3>
                 <p className="avs-d">{t("site.sec.lead")}</p>
@@ -179,8 +158,11 @@ export default function AvenIntro() {
                 ))}
               </ul>
             </div>
-          </div>
-        </div>
+      </div>
+      <div className="avs-dots" role="tablist" aria-label={t("site.aven.h1")}>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <button key={i} type="button" role="tab" aria-selected={i === akt} aria-label={t(`site.aven.tab${i + 1}`)} className={i === akt ? "is-on" : ""} onClick={() => wahl(i)} />
+        ))}
       </div>
     </section>
   );

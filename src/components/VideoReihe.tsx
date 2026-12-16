@@ -6,14 +6,16 @@ import { useT } from "@/lib/i18n/client";
 /**
  * Video-Reihe (Stefan, 16.12.2026): links oben die Überschrift, darüber die Bühne mit dem
  * gewählten Video, darunter vier dezente Karten als Auswahl. Der Timer läuft ab, danach
- * folgt das nächste. Nur das Konnektoren-Video ist echt, die anderen sind Platzhalter.
+ * folgt das nächste. Alle fünf Videos sind echt; die ersten drei (Zeit, Stundenzettel, Aufgaben) ohne den Anmelde-Bildschirm geschnitten.
  */
-const VIDS = [
+type Vid = { id: number; dur: number; real?: string; poster?: string; exts?: readonly string[]; shot?: string };
+const VIDS: readonly Vid[] = [
+  { id: 5, dur: 16, real: "/media/hero/tag2", poster: "/media/hero/tag2-poster.jpg?v=7", exts: ["mp4"] },
+  { id: 3, dur: 16, real: "/media/hero/tag3", poster: "/media/hero/tag3-poster.jpg?v=7", exts: ["mp4"] },
+  { id: 4, dur: 16, real: "/media/hero/tag4", poster: "/media/hero/tag4-poster.jpg?v=7", exts: ["mp4"] },
   { id: 0, dur: 18, real: "/media/hero/laptop", poster: "/media/hero/laptop-poster.jpg?v=6", exts: ["mp4"] },
   { id: 1, dur: 18, real: "/media/hero/konnektoren", poster: "/media/hero/konnektoren-poster.jpg?v=6", exts: ["webm", "mp4"] },
-  { id: 3, dur: 20, shot: "/screens/heute.png" },
-  { id: 4, dur: 22, shot: "/screens/aufgaben.png" },
-] as const;
+];
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
@@ -30,7 +32,7 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   const [zeit, setZeit] = useState(0);
   const cur = VIDS[sel];
   const dur = cur.dur;
-  const echt = "real" in cur;
+  const echt = !!cur.real;
 
   useEffect(() => {
     const el = box.current;
@@ -111,10 +113,10 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
             </div>
           )}
           <div className="vr-media" key={cur.id}>
-            {"real" in cur ? (
+            {cur.real ? (
               <video ref={vid} poster={cur.poster} muted playsInline preload="auto"
                 onTimeUpdate={(e) => setZeit(e.currentTarget.currentTime)} onEnded={weiter}>
-                {cur.exts.map((x) => <source key={x} src={`${cur.real}.${x}?v=6`} type={`video/${x}`} />)}
+                {(cur.exts ?? []).map((x) => <source key={x} src={`${cur.real}.${x}?v=6`} type={`video/${x}`} />)}
               </video>
             ) : (
               <div className="vr-ph">
@@ -142,7 +144,7 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
             {VIDS.map((v, i) => (
               <button key={v.id} type="button" role="tab" aria-selected={i === sel} className={`vr-card${i === sel ? " is-on" : ""}`} onClick={() => wahl(i)}>
                 <span className="vr-thumb">
-                  <img src={"poster" in v ? v.poster : v.shot} alt="" loading="lazy" draggable={false} />
+                  <img src={v.poster ?? v.shot} alt="" loading="lazy" draggable={false} />
                   {i === sel && <span className="vr-tbar"><b style={{ transform: `scaleX(${p})` }} /></span>}
                 </span>
                 <span className="vr-tx">

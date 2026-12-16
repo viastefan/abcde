@@ -31,6 +31,8 @@ export default function AppStoreBar() {
   if (standalone || gone) return null;
   return (
     <aside className={`storebar${shown ? " is-on" : ""}`} aria-label={t("site.stores.title")}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="storebar-i" src="/icons/fav-app-blue-192.png" alt="" width={44} height={44} draggable={false} />
       <p className="storebar-t">{t("site.stores.title")}</p>
       <StoreBadges />
       <button
