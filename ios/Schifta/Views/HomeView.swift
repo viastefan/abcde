@@ -394,11 +394,12 @@ struct TasksCard: View {
             let finished = due.filter { $0.isComplete }
             if !finished.isEmpty {
                 HStack(spacing: 8) {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.live)
+                    // Nur Überschrift: den Haken trägt die Aufgabe selbst (Stefan, 16.12.2026).
                     Text(T("Heute erledigt")).font(.pt(17, .heavy)).foregroundStyle(Palette.soft)
                     Text("\(finished.count)").font(.pt(15, .heavy)).foregroundStyle(Palette.faint)
                 }
-                .padding(.top, 4)
+                .padding(.top, 10)
+                .accessibilityElement(children: .combine)
                 ForEach(finished.prefix(5)) { task in
                     TaskRowView(task: task)
                         .opacity(0.85)
