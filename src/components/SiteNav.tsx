@@ -12,6 +12,7 @@ import { SITE_NAV } from "@/lib/sitenav";
 import { useT } from "@/lib/i18n/client";
 import { navKey } from "@/lib/i18n/site";
 import SiteLangSwitch from "@/components/SiteLangSwitch";
+import { WHATSAPP_NUMMER } from "@/components/KontaktActions";
 
 /**
  * Website-Kopf EXAKT nach dem forma.si-Muster (Stefan, 11.12.2026,
@@ -79,12 +80,11 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
       {infoBar && (
         <div className="site-bar">
           <p>
-            <span className="site-bar-ic" aria-hidden>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4.5" y="11" width="9" height="10" rx="2.5" /><path d="M7.5 11V7h5v4" /><path d="M12.5 8h3.5l1.5-1.5" /><path d="M20 5h.01M21 8.5h.01M19.5 11.5h.01" /></svg>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5.5 10h13l-1.3 9.4a2 2 0 0 1-2 1.6H8.8a2 2 0 0 1-2-1.6z" /><path d="M7.5 10c0-3.3 2-5.5 4.5-5.5s4.5 2.2 4.5 5.5" /><path d="M9 14.5h6" /></svg>
-            </span>
-            {t("site.bar.text")}{" "}
-            <Link href="/preise" className="site-bar-link">{t("site.bar.link")} <span aria-hidden>›</span></Link>
+            <span className="site-bar-t">{t("site.bar.text")}</span>
+            <span className="site-bar-w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2l0 -7" /><path d="M6 10v-4a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v4" /><path d="M15 7h.01" /><path d="M18 9h.01" /><path d="M18 5h.01" /><path d="M21 3h.01" /><path d="M21 7h.01" /><path d="M21 11h.01" /><path d="M10 7h1" /></svg>{t("site.bar.w1")}</span>
+            <span className="site-bar-w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 7a8 4 0 1 0 16 0a8 4 0 1 0 -16 0" /><path d="M4 7c0 .664 .088 1.324 .263 1.965l2.737 10.035c.5 1.5 2.239 2 5 2s4.5 -.5 5 -2c.333 -1 1.246 -4.345 2.737 -10.035a7.45 7.45 0 0 0 .263 -1.965" /></svg>{t("site.bar.w2")}</span>
+            <span className="site-bar-w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 21v-4a4 4 0 1 1 4 4h-4" /><path d="M21 3a16 16 0 0 0 -12.8 10.2" /><path d="M21 3a16 16 0 0 1 -10.2 12.8" /><path d="M10.6 9a9 9 0 0 1 4.4 4.4" /></svg>{t("site.bar.w3")}</span>
+            <a href={`https://wa.me/${WHATSAPP_NUMMER}`} target="_blank" rel="noopener noreferrer" className="site-bar-link">{t("site.bar.link")} <span aria-hidden>›</span></a>
           </p>
         </div>
       )}

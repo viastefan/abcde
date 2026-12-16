@@ -2244,3 +2244,13 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .site-scope main .bz-ui { justify-content: center; }
 @media (max-width: 860px) { .site-scope main .bz-grid { grid-template-columns: 1fr; } .site-scope main .bz { padding-left: 16px; padding-right: 16px; } }
 .site-scope main .bz-shot { aspect-ratio: 780 / 980; width: min(100%, 360px); }
+
+/* Infobar (Stefan, 16.12.2026): WhatsApp-Hinweis, drei Reinigungs-Icons (Tabler, wie in der App) direkt im Text, exakt vertikal mittig. */
+.site-scope .site-bar p { display: flex !important; flex-wrap: wrap; align-items: center !important; justify-content: center; gap: 4px 12px !important; line-height: 1 !important; }
+.site-scope .site-bar-t { display: inline-flex; align-items: center; line-height: 1; margin-right: -4px; }
+.site-scope .site-bar-w { display: inline-flex; align-items: center; gap: 5px; line-height: 1; white-space: nowrap; color: var(--color-ink); }
+.site-scope .site-bar-w svg { display: block; flex: none; width: 15px; height: 15px; color: var(--color-soft, #8a857b); }
+.site-scope .site-bar-link { display: inline-flex; align-items: center; line-height: 1; margin-left: 2px; }
+@media (max-width: 639px) { .site-scope .site-bar-w svg { width: 13px; height: 13px; } .site-scope .site-bar p { gap: 4px 8px !important; } .site-scope .site-bar-t { margin-right: 0; width: 100%; justify-content: center; } }
+.site-scope .site-bar-link { gap: 3px; }
+@media (max-width: 639px) { .site-scope .site-bar p { flex-wrap: wrap !important; white-space: normal !important; padding: 6px 0 !important; min-height: 0 !important; } .site-scope .site-bar { padding-left: 12px; padding-right: 12px; } }
