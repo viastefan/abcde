@@ -322,7 +322,7 @@ struct EditAccountSheet: View {
                     Group { if busy { ProgressView().tint(.white) } else { Text(T("Speichern")) } }
                         .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
                         .frame(maxWidth: .infinity, minHeight: 58)
-                        .background(name.trimmingCharacters(in: .whitespaces).isEmpty ? Palette.faint.opacity(0.55) : Palette.live, in: Capsule())
+                        .background(name.trimmingCharacters(in: .whitespaces).isEmpty ? Palette.faint.opacity(0.55) : Palette.action, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
                 .disabled(busy || name.trimmingCharacters(in: .whitespaces).isEmpty)

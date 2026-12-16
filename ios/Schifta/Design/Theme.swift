@@ -52,8 +52,11 @@ enum Palette {
     static var fieldSoft: Color { Color(light: Accent.now.bubbleLight, dark: Accent.now.bubbleDark) }
     /// Die Farbe der App, wählbar in „Mehr" (Accent.swift): läuft, im Einsatz, erledigt.
     static var live: Color { Accent.now.live }
-    /// Eingeschaltete Schalter: bei Weiß im Dunkeln etwas grauer, sonst verschwindet der weiße Knopf.
-    static var switchOn: Color { Accent.now.dark == 0xF1ECE3 ? Color(light: Accent.now.light, dark: 0x8A867D) : live }
+    /// Eingeschaltete Schalter: im Dunkeln etwas grauer, sonst verschwindet der weiße Knopf.
+    static var switchOn: Color { plain ? Color(light: 0x1D1D1F, dark: 0x8A867D) : live }
+    /// Tasten sind schwarz, nie orange (Stefan, 16.12.2026). Wer selbst eine Farbe wählt, bekommt sie auch auf den Tasten.
+    static var action: Color { plain ? ink : live }
+    private static var plain: Bool { Accent.hexIsPlain(Accent.hex) }
     /// Große Karten mit weißer Schrift.
     static var hero: LinearGradient { Accent.now.gradient }
     /// Gelb, nur klein: wartet, ungelesen.

@@ -17,7 +17,8 @@ struct FirstWayView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                (Text((state.firstName.isEmpty ? T("Hallo") : T("Hallo %@", state.firstName)) + ". ").foregroundStyle(Palette.ink)
+                (Text(Image(systemName: "hand.wave.fill")).foregroundStyle(Palette.sun) + Text(" ")
+                    + Text((state.firstName.isEmpty ? T("Hallo") : T("Hallo %@", state.firstName)) + ". ").foregroundStyle(Palette.ink)
                     + Text(T("Wie arbeitest du?")).foregroundStyle(Palette.soft))
                     .font(.pt(34, .heavy)).tracking(-1.1).fixedSize(horizontal: false, vertical: true).padding(.bottom, 8)
                 card(.company, "i3d-objekte", T("Ich führe einen Betrieb"), T("Team, Schichten und Objekte an einem Ort."))

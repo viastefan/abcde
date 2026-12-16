@@ -268,7 +268,7 @@ struct ReminderSettings: View {
                     HStack(spacing: 14) {
                         Image("i3d-glocke").resizable().scaledToFit().frame(width: 34, height: 34)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(T("Push auf diesem iPhone")).font(Typo.strong).foregroundStyle(Palette.ink)
+                            Text(T("Push auf diesem iPhone")).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                             Text(reminders.prefs.on ? T("An") : T("Aus")).font(Typo.small).foregroundStyle(Palette.soft)
                         }
                     }

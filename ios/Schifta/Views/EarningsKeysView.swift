@@ -400,7 +400,7 @@ struct KeyAddSheet: View {
                 Button { save() } label: {
                     Group { if busy { ProgressView().tint(.white) } else { Text(T("Anlegen")) } }
                         .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 58).background(site.isEmpty ? Palette.faint.opacity(0.55) : Palette.live, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 58).background(site.isEmpty ? Palette.faint.opacity(0.55) : Palette.action, in: Capsule())
                 }.buttonStyle(PressStyle()).disabled(site.isEmpty || busy)
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 30)

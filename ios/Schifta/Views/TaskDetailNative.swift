@@ -330,7 +330,7 @@ struct AreaDetailSheet: View {
                                 TextField(T("z. B. Hinten rechts besonders gründlich"), text: $hintDraft, axis: .vertical).lineLimit(2...5).fieldStyle()
                                 Button { Task { await TaskEdit.setHint(state, task: task, areaId: area.id, hint: hintDraft); editingHint = false } } label: {
                                     Text(T("Speichern")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
-                                        .padding(.horizontal, 20).padding(.vertical, 11).background(Palette.live, in: Capsule())
+                                        .padding(.horizontal, 20).padding(.vertical, 11).background(Palette.action, in: Capsule())
                                 }
                                 .buttonStyle(PressStyle())
                             } else if let hint = area.hint, !hint.isEmpty {
@@ -373,7 +373,7 @@ struct AreaDetailSheet: View {
                         Button { Task { await state.toggleArea(taskId: task.id, areaId: area.id) } } label: {
                             Label(area.isDone ? T("Wieder öffnen") : T("Als erledigt markieren"), systemImage: area.isDone ? "arrow.uturn.backward" : "checkmark")
                                 .font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
-                                .frame(maxWidth: .infinity, minHeight: 56).background(Palette.live, in: Capsule())
+                                .frame(maxWidth: .infinity, minHeight: 56).background(Palette.action, in: Capsule())
                         }
                         .buttonStyle(PressStyle())
                     }

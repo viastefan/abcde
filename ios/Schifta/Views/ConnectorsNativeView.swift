@@ -178,7 +178,7 @@ struct ConnectorsNativeView: View {
                     Button { Task { await createToken() } } label: {
                         Text(T("Erzeugen")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
                             .padding(.horizontal, 16).padding(.vertical, 12)
-                            .background(Palette.live, in: Capsule())
+                            .background(Palette.action, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(busy)
                 }

@@ -36,6 +36,9 @@ enum Accent {
         UserDefaults.standard.set(Int(new), forKey: key)
     }
 
+    /// Bei Kupfer und Schwarz/Weiß bleiben Tasten schwarz.
+    static func hexIsPlain(_ c: UInt32) -> Bool { c == copper || tones(c).dark == 0xF1ECE3 }
+
     static func tones(_ c: UInt32) -> Tones {
         if c == copper {
             return Tones(light: copper, dark: 0xF08A4B, top: 0xD96D2F, bottom: 0xA3441A, tintLight: 0xFCEBDD, tintDark: 0x22170F, bubbleLight: 0xF6E3D4, bubbleDark: 0x3A2418)
@@ -113,7 +116,7 @@ struct AccentSheet: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { Accent.use(new); saved = Int(new) }
                 } label: {
                     Text(T("Übernehmen")).font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 58).background(tones.live, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 58).background(Accent.hexIsPlain(pick) ? Palette.ink : tones.live, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             }

@@ -113,7 +113,7 @@ struct TimesheetExportSheet: View {
                     Button { download() } label: {
                         Group { if busy { ProgressView().tint(.white) } else { Label(T("Herunterladen"), systemImage: "arrow.down.circle.fill") } }
                             .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
-                            .frame(maxWidth: .infinity, minHeight: 58).background(Palette.live, in: Capsule())
+                            .frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(busy)
                 }

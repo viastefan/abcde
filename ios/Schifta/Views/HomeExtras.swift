@@ -187,7 +187,7 @@ struct NewsStrip: View {
 
     private func strip(_ item: AppNotification) -> some View {
         let t = tone(item)
-        return Button { state.homeRoute = .inbox } label: {
+        return Button { dismiss(item); state.open(item) } label: {
             row(symbol: symbol(t), tint: color(t), title: item.title ?? T("Nachricht"), text: item.body, urgent: t == .urgent) { dismiss(item) }
         }
         .buttonStyle(PressStyle())

@@ -1036,3 +1036,10 @@
 "Rot" = "Красный";
 "Schichten, die einfach laufen." = "Смены, которые просто идут.";
 "Noch nicht ausgefüllt" = "Ещё не заполнено";
+"1 Aufgabe ansehen" = "Посмотреть 1 задачу";
+"Dein erstes Objekt." = "Твой первый объект.";
+"Noch kein Objekt." = "Пока нет объекта.";
+"Danach planst und startest du hier Schichten." = "После этого здесь можно планировать и начинать смены.";
+"Sobald deine Leitung eins anlegt, startest du hier." = "Как только руководитель его добавит, ты начнёшь здесь.";
+"Objekt hinzufügen" = "Добавить объект";
+"Deine Leitung legt zuerst ein Objekt an." = "Сначала руководитель должен добавить объект.";

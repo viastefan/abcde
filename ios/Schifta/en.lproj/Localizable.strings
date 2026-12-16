@@ -1503,3 +1503,10 @@
 "Rot" = "Red";
 "Schichten, die einfach laufen." = "Shifts that simply run.";
 "Noch nicht ausgefüllt" = "Not filled in yet";
+"1 Aufgabe ansehen" = "View 1 task";
+"Dein erstes Objekt." = "Your first site.";
+"Noch kein Objekt." = "No site yet.";
+"Danach planst und startest du hier Schichten." = "After that you plan and start shifts here.";
+"Sobald deine Leitung eins anlegt, startest du hier." = "Once your manager adds one, you start here.";
+"Objekt hinzufügen" = "Add site";
+"Deine Leitung legt zuerst ein Objekt an." = "Your manager needs to add a site first.";

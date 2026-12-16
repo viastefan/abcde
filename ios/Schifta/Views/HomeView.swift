@@ -244,37 +244,19 @@ struct HomeView: View {
                 soft = String(serverGreeting[serverGreeting.index(after: comma)...]).trimmingCharacters(in: .whitespaces)
             } else { strong = serverGreeting; soft = "" }
         }
-        // Zwei Zeilen: oben die Anrede, darunter ein Gedanke. Passt er nicht, bleibt nur sein erster Teil.
-        let short = soft.firstIndex(of: ",").map { String(soft[..<$0]) + "." } ?? soft
-        let words = strong.split(separator: " ").count + 1
-        return VStack(alignment: .leading, spacing: 0) {
-            ViewThatFits(in: .horizontal) {
-                helloLine(strong)
-                helloLine(strong).scaleEffect(0.8, anchor: .leading)
-            }
-            if !soft.isEmpty {
-                ViewThatFits(in: .horizontal) {
-                    GlassWords(text: soft, color: Palette.soft, offset: words).fixedSize()
-                    GlassWords(text: short, color: Palette.soft, offset: words).fixedSize()
-                    Text(short).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.62)
-                }
+        // Ein Satz in einer Größe, der normal umbricht. Nie kleiner, nie abgeschnitten (Stefan, 16.12.2026).
+        let words = strong.split(separator: " ").map(String.init), rest = soft.split(separator: " ").map(String.init)
+        return WrapRow(spacing: 8, rows: -2) {
+            Image(systemName: "hand.wave.fill").foregroundStyle(Palette.sun).padding(.vertical, 2)
+            ForEach(Array((words + rest).enumerated()), id: \.offset) { i, w in
+                GlassWords(text: w, color: i < words.count ? Palette.ink : Palette.soft, offset: i + 1)
             }
         }
-        .font(.pt(30, .heavy))
-        .tracking(-0.8)
-        // Nie weiter als bis vor das Plus.
-        .containerRelativeFrame(.horizontal, alignment: .leading) { w, _ in w * 0.8 - Metrics.pagePadding }
+        .font(.pt(32, .heavy))
+        .tracking(-0.9)
         .id(strong + soft)
         .transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.3).delay(0.16)), removal: .opacity.animation(.easeIn(duration: 0.14))))
-        .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
-    }
-
-    private func helloLine(_ strong: String) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: "hand.wave.fill").foregroundStyle(Palette.sun)
-            GlassWords(text: strong, offset: 1)
-        }
-        .fixedSize()
+        .accessibilityElement(children: .ignore).accessibilityLabel(strong + " " + soft).accessibilityAddTraits(.isHeader)
     }
 
     private func loadGreeting() async {
@@ -369,23 +351,20 @@ struct TasksCard: View {
     let open: [SchiftaTask]
     let isLead: Bool
 
+    private var allOpen: Int { state.tasks.filter { !$0.isComplete }.count }
     private var done: Int { due.count - open.count }
     private var frac: Double { due.isEmpty ? 0 : Double(done) / Double(due.count) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(T("Aufgaben"))
-                    .font(.pt(28, .heavy))
-                    .tracking(-0.7)
-                    .foregroundStyle(Palette.ink)
-                Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("Aufgaben")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                if open.isEmpty {
+                    Text(due.isEmpty ? T("Heute steht nichts an.") : T("Alles erledigt."))
+                        .font(Typo.body).foregroundStyle(Palette.soft)
+                }
             }
             RoomsTodayStrip()
-            if open.isEmpty {
-                Text(due.isEmpty ? T("Heute steht nichts an.") : T("Alles erledigt."))
-                    .font(Typo.body).foregroundStyle(Palette.soft)
-            }
             ForEach(open.prefix(5)) { task in
                 TaskRowView(task: task)
                     .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .bottom).combined(with: .opacity)))
@@ -396,19 +375,17 @@ struct TasksCard: View {
                 TaskRowView(task: task)
                     .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity).combined(with: .scale(scale: 0.96)), removal: .opacity))
             }
-            NavigationLink {
-                TasksView(embedded: true)
-            } label: {
-                HStack(spacing: 4) {
-                    // Mit Zahl: „Alle 13 Aufgaben ansehen", wenn hier nur das heutige Objekt steht.
-                    let allOpen = state.tasks.filter { !$0.isComplete }.count
-                    Text(allOpen > open.count ? T("Alle %d Aufgaben ansehen", allOpen) : T("%d Aufgaben ansehen", allOpen))
-                    Image(systemName: "chevron.right").font(.mark(12, .bold))
+            // Erst ab einer offenen Aufgabe: „0 Aufgaben ansehen" hilft niemandem.
+            if allOpen > 0 {
+                NavigationLink { TasksView(embedded: true) } label: {
+                    HStack(spacing: 4) {
+                        Text(allOpen == 1 ? T("1 Aufgabe ansehen") : allOpen > open.count ? T("Alle %d Aufgaben ansehen", allOpen) : T("%d Aufgaben ansehen", allOpen))
+                        Image(systemName: "chevron.right").font(.mark(12, .bold))
+                    }
+                    .font(.pt(16, .semibold)).foregroundStyle(Palette.soft).frame(minHeight: 44)
                 }
-                .font(.pt(16, .semibold))
-                .foregroundStyle(Palette.soft)
+                .buttonStyle(PressStyle())
             }
-            .buttonStyle(PressStyle())
         }
         .animation(.spring(response: 0.5, dampingFraction: 0.8), value: due.map { $0.isComplete })
     }

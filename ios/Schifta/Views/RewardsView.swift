@@ -199,7 +199,7 @@ struct RewardsView: View {
                             }
                             .font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph)
                             .padding(.horizontal, 16).padding(.vertical, 10)
-                            .background(pending || avail < cost ? Palette.faint.opacity(0.6) : Palette.live, in: Capsule())
+                            .background(pending || avail < cost ? Palette.faint.opacity(0.6) : Palette.action, in: Capsule())
                         }
                         .buttonStyle(PressStyle())
                         .disabled(pending || avail < cost || busyId != nil)

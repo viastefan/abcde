@@ -138,7 +138,9 @@ struct TodayContainer: View {
                     row(e, st)
                 }
             }
-            if entries.isEmpty && state.activeShift == nil && endedToday && !again {
+            if state.needsFirstSite {
+                FirstSiteCard()
+            } else if entries.isEmpty && state.activeShift == nil && endedToday && !again {
                 Button { Haptics.tap(); selectedSite = nil; withAnimation(.schifta) { again = true } } label: {
                     HStack(spacing: 10) {
                         Image(systemName: "play.fill").font(.mark(14, .heavy))

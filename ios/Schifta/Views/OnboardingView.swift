@@ -49,7 +49,7 @@ struct OnboardingView: View {
             } label: {
                 Text(page < last ? T("Weiter") : T("Los geht's"))
                     .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
-                    .frame(maxWidth: .infinity, minHeight: 58).background(Palette.live, in: Capsule())
+                    .frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
             }
             .buttonStyle(PressStyle())
             .padding(.horizontal, Metrics.pagePadding)
@@ -144,12 +144,16 @@ struct OnboardingView: View {
 
     /// Erinnerungen gleich am Anfang einstellen.
     private var reminderPage: some View {
-        VStack(spacing: 22) {
-            Spacer(minLength: 8)
-            DotIcon(name: "i3d-glocke", size: 100, ambient: false, active: page == last, keepDots: true)
-            headline(T("Erinnerungen"), T("Schicht, Pause und offene Aufgaben, nur wenn es wirklich zählt."))
-            ReminderSettings().padding(.horizontal, Metrics.pagePadding)
-            Spacer(minLength: 8)
+        ScrollView {
+            VStack(spacing: 22) {
+                DotIcon(name: "i3d-glocke", size: 100, ambient: false, active: page == last, keepDots: true)
+                headline(T("Erinnerungen"), T("Schicht, Pause und offene Aufgaben, nur wenn es wirklich zählt."))
+                ReminderSettings().padding(.horizontal, Metrics.pagePadding)
+            }
+            .padding(.top, 48).padding(.bottom, 36)
         }
+        .scrollIndicators(.hidden)
+        // Unten weich auslaufen, dann sieht man, dass es weitergeht.
+        .mask { LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.93), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom) }
     }
 }

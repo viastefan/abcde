@@ -445,11 +445,16 @@ export default function Clock({
   /* Objekte der Firma — Grundlage der Objekt-/Entfernungs-Anzeige an
      den Starten (Bündel 11). Ohne Firma bleibt die Liste leer. */
   const [sites, setSites] = useState<JobSite[]>([]);
+  const [sitesLoaded, setSitesLoaded] = useState(false);
   useEffect(() => {
     let alive = true;
     void (async () => {
       const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
-      if (alive && res?.ok) setSites((await res.json()).company?.sites || []);
+      if (alive && res?.ok) {
+        const company = (await res.json()).company;
+        setSites(company?.sites || []);
+        setSitesLoaded(Boolean(company));
+      }
     })();
     return () => {
       alive = false;
@@ -1245,6 +1250,7 @@ export default function Clock({
         )}
         {/* Heute (Stefan, 15.12.2026): gleiche Karte wie in der App, siehe DayCard. */}
         <DayCard
+          firstSite={isAdminUser && sitesLoaded && sites.length === 0}
           shift={active || null}
           entries={todayEntries}
           doneIds={doneIds}
