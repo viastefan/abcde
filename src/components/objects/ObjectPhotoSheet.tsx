@@ -149,13 +149,13 @@ export default function ObjectPhotoSheet({
         </div>
 
         {error && (
-          <p role="alert" className="mt-4 text-[15px] font-semibold text-[#b4421a] dark:text-[#f08a4b]">
+          <p role="alert" className="mt-4 text-[15px] font-semibold text-[#1a55b4] dark:text-[#6ca8ff]">
             {error}
           </p>
         )}
 
         {imageUrl && (
-          <button type="button" disabled={!!busy} onClick={() => void send("remove")} className="mt-5 text-[15px] font-semibold text-soft underline-offset-4 hover:underline">
+          <button type="button" disabled={!!busy} onClick={() => void send("remove")} className="mt-5 text-[15px] font-semibold text-link underline-offset-4 hover:underline">
             {busy === "remove" ? "Wird entfernt…" : "Bild entfernen"}
           </button>
         )}

@@ -229,7 +229,12 @@ struct DayWagesCard: View {
     @State private var open = ""
     @State private var busy = ""
 
-    private var rows: [DayRow] { (data?.rows?.items ?? []).filter { $0.minutes > 0 || $0.status != "done" } }
+    private var rows: [DayRow] {
+        (data?.rows?.items ?? []).filter { r in
+            // Auf „Heute" zählt nur Arbeit an einem Objekt: ein Probelauf ohne Objekt ist kein Arbeitstag.
+            (r.minutes > 0 || r.status != "done") && (!home || !(r.label ?? "").trimmingCharacters(in: .whitespaces).isEmpty)
+        }
+    }
     private var days: [Date] { (0..<14).reversed().compactMap { Calendar.current.date(byAdding: .day, value: -$0, to: Calendar.current.startOfDay(for: Date())) } }
 
     private var visible: Bool { !home || rows.contains(where: { $0.status == "done" }) }

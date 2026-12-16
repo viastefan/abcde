@@ -81,7 +81,7 @@ struct MarketMapCard: View {
     private struct Pin: Encodable { var id: String; var lat: Double; var lng: Double; var label: String; var title: String; var color: String; var top: Bool; var fresh: Bool }
     private struct Payload: Encodable { var lat: Double; var lng: Double; var km: Int; var dark: Bool; var key: String; var avatar: String; var initials: String; var pins: [Pin] }
 
-    private static let tints: [String: String] = ["grund": "#d9622b", "glas": "#0e7f90", "treppenhaus": "#8459d8", "bau": "#986905", "sonder": "#d4548f"]
+    private static let tints: [String: String] = ["grund": "#c93a5e", "glas": "#0e7f90", "treppenhaus": "#8459d8", "bau": "#986905", "sonder": "#d4548f"]
     private var payload: String {
         let pins: [Pin] = gigs.prefix(40).map { g in
             Pin(id: g.id, lat: g.lat, lng: g.lng, label: MarketKind.eur(g.total.rounded()), title: "\(g.name), \(g.city), \(MarketKind.day(g.date))",
@@ -142,7 +142,7 @@ struct MatchRing: View {
     var size: CGFloat = 76
     @State private var shown: CGFloat = 0
 
-    static func tint(_ s: Int) -> Color { s >= 75 ? Color(hex: 0x2F9A5C) : s >= 50 ? Color(hex: 0xD9902B) : Palette.faint }
+    static func tint(_ s: Int) -> Color { s >= 75 ? Color(hex: 0x2F9A5C) : s >= 50 ? Color(hex: 0x2F7DE1) : Palette.faint }
 
     var body: some View {
         let c = Self.tint(score)
@@ -190,7 +190,7 @@ struct MatchWhy: View {
     }
     private func tint(_ p: MarketMatch.Part) -> Color {
         let q = p.got / max(1, p.max)
-        return q >= 0.75 ? Color(hex: 0x2F9A5C) : q >= 0.4 ? Color(hex: 0xD9902B) : Palette.danger
+        return q >= 0.75 ? Color(hex: 0x2F9A5C) : q >= 0.4 ? Color(hex: 0x2F7DE1) : Palette.danger
     }
 
     var body: some View {

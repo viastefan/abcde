@@ -8,7 +8,7 @@ struct RootView: View {
     /// Der Start zeigt einmal die Welle durch den Namen; die App lädt schon darunter.
     @State private var waved = false
     /// Neue Farbe: alles baut sich einmal neu auf, dann sitzt sie überall.
-    @AppStorage(Accent.key) private var accent = Int(Accent.copper)
+    @AppStorage(Accent.key) private var accent = Int(Accent.linkBlue)
     @AppStorage("schifta.onboarded") private var onboardedEmails = ""
 
     private var key: String { (state.me?.email ?? "").lowercased() }

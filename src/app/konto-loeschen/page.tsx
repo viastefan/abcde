@@ -43,7 +43,7 @@ export default function KontoLoeschenPage() {
           <p className={p}>
             Kommst du nicht mehr in dein Konto, schreib uns von der Adresse, mit der du angemeldet bist. Die
             Adresse steht im{" "}
-            <Link href="/impressum" className="font-bold text-ink underline-offset-4 hover:underline">
+            <Link href="/impressum" className="font-bold text-link underline-offset-4 hover:underline">
               Impressum
             </Link>
             . Wir löschen innerhalb von 30 Tagen und bestätigen es dir.
@@ -70,7 +70,7 @@ export default function KontoLoeschenPage() {
 
           <p className={`${p} mb-20`}>
             Mehr dazu steht in der{" "}
-            <Link href="/datenschutz" className="font-bold text-ink underline-offset-4 hover:underline">
+            <Link href="/datenschutz" className="font-bold text-link underline-offset-4 hover:underline">
               Datenschutzerklärung
             </Link>
             .

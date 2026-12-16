@@ -307,7 +307,7 @@ struct ShiftDetailSheet: View {
                                     Text(T("Zum Objekt"))
                                         .font(Typo.strong).foregroundStyle(Palette.startGlyph).lineLimit(1).minimumScaleFactor(0.8)
                                         .frame(maxWidth: .infinity, minHeight: 50)
-                                        .background(Palette.ink, in: Capsule())
+                                        .background(Palette.action, in: Capsule())
                                 }
                                 .buttonStyle(PressStyle())
                                 Button { route(s) } label: {

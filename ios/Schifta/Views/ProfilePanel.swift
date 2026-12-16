@@ -267,7 +267,7 @@ private struct ProfileContent: View {
                     .overlay { if photoBusy { ProgressView().tint(.white).frame(width: 84, height: 84).background(.black.opacity(0.4), in: Circle()) } }
                     .overlay(alignment: .bottomTrailing) {
                         Image(systemName: "camera.fill").font(.mark(12, .bold)).foregroundStyle(Palette.startGlyph)
-                            .frame(width: 30, height: 30).background(Palette.ink, in: Circle())
+                            .frame(width: 30, height: 30).background(Palette.action, in: Circle())
                             .overlay(Circle().strokeBorder(Palette.paper, lineWidth: 2.5)).offset(x: 4, y: 4)
                     }
             }
@@ -344,7 +344,7 @@ private struct ProfileContent: View {
             link("i3d-dokumente", T("Wissen"), .learn)
         }
         .padding(.vertical, 6)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
     }
 
     private func link(_ image: String, _ title: String, _ target: Place) -> some View {
@@ -367,7 +367,7 @@ private struct ProfileContent: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
     }
 
     private func row(_ field: Field, _ label: String, _ hint: String, _ keys: UIKeyboardType, _ content: UITextContentType?) -> some View {

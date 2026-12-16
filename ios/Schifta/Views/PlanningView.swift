@@ -323,7 +323,7 @@ struct PlanningView: View {
                 modeRow("vorschlag", "person.2.fill", T("Ersatz vorschlagen"), T("Aven sucht sofort, du bestätigst."), "team")
                 modeRow("auto", "arrow.triangle.2.circlepath", T("Selbst umplanen"), T("Der Plan stellt sich um, alle wissen Bescheid."), "ultra")
             }
-            .padding(6).background(Palette.surface, in: RoundedRectangle(cornerRadius: 36, style: .continuous))
+            .padding(6).background(Palette.surface, in: RoundedRectangle(cornerRadius: 36, style: .continuous)).environment(\.onCard, true)
             if !m.canSet { Text(T("Das stellt die Inhaberin oder der Inhaber ein.")).font(Typo.small).foregroundStyle(Palette.soft) }
         }
     }
@@ -424,12 +424,12 @@ struct PlanningView: View {
                         if let best {
                             Button { Haptics.firm(); Task { await m.decide(row.run, p, "bestaetigt", email: best.email) } } label: {
                                 Group { if m.busy == p.id { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "checkmark").font(.system(size: 18, weight: .heavy)) } }
-                                    .foregroundStyle(Palette.startGlyph).frame(width: 50, height: 50).background(Palette.ink, in: Circle())
+                                    .foregroundStyle(Palette.startGlyph).frame(width: 50, height: 50).background(Palette.action, in: Circle())
                             }
                             .buttonStyle(PressStyle()).disabled(!m.busy.isEmpty).accessibilityLabel(T("%@ einteilen", firstName(best.name)))
                         }
                     }
-                    .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                    .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
                     .transition(.asymmetric(insertion: .opacity, removal: .scale(scale: 0.94).combined(with: .opacity)))
                 }
             }
@@ -473,7 +473,7 @@ struct PlanningView: View {
                     }
                     .buttonStyle(PressStyle()).disabled(!m.busy.isEmpty)
                 }
-                .padding(6).background(Palette.surface, in: RoundedRectangle(cornerRadius: 36, style: .continuous))
+                .padding(6).background(Palette.surface, in: RoundedRectangle(cornerRadius: 36, style: .continuous)).environment(\.onCard, true)
             }
         }
     }
@@ -516,7 +516,7 @@ struct PlanningView: View {
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
             }
-            .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).contentShape(Rectangle())
+            .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
     }
@@ -601,7 +601,7 @@ private struct NeedSheet: View {
                             let on = site == s.name
                             Button { Haptics.select(); site = s.name } label: {
                                 HStack(spacing: 8) { SiteBadge(name: s.name, size: 28); Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink) }
-                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 46).background(on ? Palette.ink : Palette.fill, in: Capsule())
+                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 46).background(on ? Palette.action : Palette.fill, in: Capsule())
                             }
                             .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                         }
@@ -613,7 +613,7 @@ private struct NeedSheet: View {
                         let on = days.contains(i)
                         Button { Haptics.select(); if on { days.remove(i) } else { days.insert(i) } } label: {
                             Text(WeekDots.names[i]).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink).frame(maxWidth: .infinity).frame(height: 48)
-                                .background(on ? Palette.ink : Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                                .background(on ? Palette.action : Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                         }
                         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                     }
@@ -626,7 +626,7 @@ private struct NeedSheet: View {
                     Stepper(value: $count, in: 1...20) { Text(count == 1 ? T("1 Person") : T("%d Personen", count)).contentTransition(.numericText()) }.frame(minHeight: 56)
                 }
                 .font(Typo.strong).foregroundStyle(Palette.ink).tint(Palette.switchOn)
-                .padding(.horizontal, 18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+                .padding(.horizontal, 18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
                 if failed { Text(T("Prüfe Tage und Zeiten. Die Endzeit muss nach dem Anfang liegen.")).font(Typo.small).foregroundStyle(Palette.danger) }
                 PrimaryButton(title: T("Anlegen"), isLoading: busy, isEnabled: !site.isEmpty && !days.isEmpty) { save() }
             }
@@ -675,7 +675,7 @@ private struct PlanRulesSheet: View {
                     }
                     .padding(.vertical, 12)
                 }
-                .tint(Palette.switchOn).padding(.horizontal, 18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+                .tint(Palette.switchOn).padding(.horizontal, 18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
                 .opacity(ready ? 1 : 0.4).disabled(!ready)
                 PrimaryButton(title: T("Speichern"), isLoading: busy, isEnabled: ready) { save() }
             }

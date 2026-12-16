@@ -29,7 +29,7 @@ export const kindOf = (name: string): RoomKind => ROOM_KINDS.find((k) => k.re.te
 export const LETTERS = ["A", "B", "C", "D", "E", "F"] as const;
 export const letterOf = (i: number) => LETTERS[Math.min(i, 5)];
 /** A kräftig, F ruhig. Gleich wie `RoomPriority` in der App. */
-export const PRIO_COLORS = ["#d4462b", "#e07a2c", "#e6ae36", "#7fa653", "#5590b5", "#8f8a86"];
+export const PRIO_COLORS = ["#d4462b", "#d9527a", "#e6ae36", "#7fa653", "#5590b5", "#8f8a86"];
 export const colorOf = (i: number) => PRIO_COLORS[Math.min(i, 5)];
 
 /** Vorschlag zum Start, passend zum Objekt. */

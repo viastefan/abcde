@@ -243,7 +243,7 @@ export default function InviteLandingPage() {
         </div>
 
         <p className="animate-rise mt-8 text-center text-sm text-soft" style={{ animationDelay: "180ms" }}>
-          <Link href="/" className="font-medium text-ink underline underline-offset-4">
+          <Link href="/" className="font-medium text-link underline underline-offset-4">
             Was ist {BRAND.name}?
           </Link>
         </p>

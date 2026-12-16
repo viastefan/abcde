@@ -1,20 +1,31 @@
 import SwiftUI
 
 /// Das „+“ rechts im Header, auf jeder Hauptseite gleich (Stefan, 15.12.2026).
+enum PlusPlace { case home, team, plan, tasks, more }
+
 struct PlusMenu: View {
+    var place: PlusPlace = .home
     @EnvironmentObject private var state: AppState
     @State private var active: CreateKind?
     @State private var aven = false
 
-    /// Reihenfolge nach Seite: auf Objekte zuerst Objekt, bei Aufgaben/Plan zuerst Planung usw.
+    /// Nur, was zur Seite gehört (Stefan, 16.12.2026): Im Team keine Aufgabe und kein Objekt, das gibt es auf ihren Seiten.
     private var order: [CreateKind] {
-        let admin = state.lens == .admin
-        let onPlan = state.homeRoute == .plan || state.selectedTab == (admin ? 3 : 2) || state.planDay != nil
-        guard admin else { return onPlan ? [.plan, .absence, .task, .message] : [.task, .absence, .material, .message] }
-        if state.selectedTab == 2 { return [.site, .task, .plan, .invite, .absence, .material, .message] }
-        if state.selectedTab == 1 { return [.invite, .plan, .task, .site, .absence, .material, .message] }
-        if onPlan { return [.plan, .task, .site, .invite, .absence, .material, .message] }
-        return [.task, .plan, .site, .invite, .absence, .material, .message]
+        guard state.lens == .admin else {
+            switch place {
+            case .plan: return [.absence]
+            case .tasks: return [.task, .material]
+            case .team: return [.message]
+            case .home, .more: return [.task, .absence, .material, .message]
+            }
+        }
+        switch place {
+        case .team: return [.invite, .absence, .message]
+        case .plan: return [.plan, .absence]
+        case .tasks: return [.task, .material]
+        // Ohne Objekt lässt sich noch nichts planen: erst Objekt und Team.
+        case .home, .more: return state.sites.isEmpty ? [.site, .invite] : [.task, .plan, .site, .invite]
+        }
     }
 
     private var calMembers: [CalMember] {
@@ -28,8 +39,7 @@ struct PlusMenu: View {
             // Das Menü des Systems statt eines Blatts von unten (Stefan, 16.12.2026, 15:07 Uhr).
             Menu {
                 Button { state.avenDraft = nil; aven = true } label: { avenLabel(T("Mit Aven besprechen")) }
-                Section { ForEach(order.prefix(2)) { entry($0) } }
-                Section { ForEach(order.dropFirst(2)) { entry($0) } }
+                Section { ForEach(order) { entry($0) } }
             } label: {
                 HeadIcon("plus")
             }
@@ -242,7 +252,7 @@ struct NewTaskSheet: View {
                 TextField(T("Bereich hinzufügen"), text: $newArea).submitLabel(.done).onSubmit(addArea).fieldStyle()
                 if !newArea.trimmingCharacters(in: .whitespaces).isEmpty {
                     Button(action: addArea) {
-                        Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 50, height: 50).background(Palette.ink, in: Circle())
+                        Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 50, height: 50).background(Palette.action, in: Circle())
                     }
                     .buttonStyle(PressStyle()).accessibilityLabel(T("Bereich hinzufügen"))
                 }
@@ -295,9 +305,10 @@ struct NewTaskSheet: View {
 
 /// „+“ rechts im Kopf als runder Knopf, ohne Glas-Oval darum (iOS 26).
 struct PlusToolbar: ToolbarContent {
+    var place: PlusPlace = .home
     var body: some ToolbarContent {
         // Das Glas kommt vom System, siehe HeadIcon.
-        ToolbarItem(placement: .topBarTrailing) { PlusMenu() }
+        ToolbarItem(placement: .topBarTrailing) { PlusMenu(place: place) }
     }
 }
 

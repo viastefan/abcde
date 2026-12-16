@@ -1,20 +1,20 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { ACCENTS, accentTones, COPPER, getAccent, setAccent } from "@/lib/accent";
+import { ACCENTS, accentTones, LINK_BLUE, getAccent, setAccent } from "@/lib/accent";
 import { useT } from "@/lib/i18n/client";
 
 /** Farbe der App wählen. Wirkt sofort, überall, auf diesem Gerät. */
 export default function AccentPicker() {
   const { t } = useT();
-  const [hex, setHex] = useState(() => (typeof window === "undefined" ? COPPER : getAccent()));
+  const [hex, setHex] = useState(() => (typeof window === "undefined" ? LINK_BLUE : getAccent()));
   const pick = (h: string) => { setAccent(h); setHex(h); };
   return (
     <section className="mt-10">
       <h3 className="text-[20px] tracking-tight">{t("acc.title")}</h3>
       <div className="acc">
         {ACCENTS.map((a) => {
-          const { l, d } = a.hex === COPPER ? { l: COPPER, d: COPPER } : accentTones(a.hex);
+          const { l, d } = a.hex === LINK_BLUE ? { l: LINK_BLUE, d: LINK_BLUE } : accentTones(a.hex);
           const on = hex === a.hex;
           return (
             <button key={a.hex} type="button" aria-pressed={on} className={on ? "is-on" : ""} onClick={() => pick(a.hex)}>

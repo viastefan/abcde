@@ -271,7 +271,7 @@ private fun IdleCard(
             VSpace(28.dp)
         }
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            // Start-Taste: Orange wie in der iPhone-App.
+            // Start-Taste: Blau wie in der iPhone-App.
             Box(
                 modifier = Modifier
                     .size(136.dp)

@@ -310,6 +310,7 @@ export const MCP_TOOLS: ToolDef[] = [
         title: { type: "string", description: "Titel der Aufgabe" },
         date: { type: "string", description: "Tag YYYY-MM-DD (Standard: heute)" },
         dueTime: { type: "string", description: "Fälligkeits-Uhrzeit HH:MM (optional)" },
+        siteName: { type: "string", description: "Objekt der Firma (Name), an dem die Aufgabe anfällt (optional)" },
         note: { type: "string", description: "Kurze Notiz (optional)" },
         priority: { type: "string", enum: ["hoch", "normal"], description: "Priorität der ganzen Aufgabe (nur Admins)" },
         areas: {
@@ -364,6 +365,8 @@ export const MCP_TOOLS: ToolDef[] = [
         ...(s.priority ? { priority: s.priority } : {}),
         ...(s.hint ? { hint: s.hint } : {}),
       }));
+      const wanted = (cleanText(args.siteName, 120) || "").toLowerCase();
+      const site = wanted ? (ctx.company.sites || []).find((x) => x.name.toLowerCase() === wanted) : undefined;
       const task: Task = {
         id: randomUUID(),
         companyId: ctx.company.id,
@@ -373,6 +376,7 @@ export const MCP_TOOLS: ToolDef[] = [
         date: cleanDate(args.date) || todayStr(),
         dueTime: cleanTime(args.dueTime),
         note: cleanText(args.note, 300),
+        ...(site ? { siteName: site.name } : {}),
         ...(ctx.isAdmin && args.priority === "hoch" ? { priority: "hoch" as const } : {}),
         areas,
         createdAt: new Date().toISOString(),

@@ -80,7 +80,7 @@
   --color-line: #eaeaea; /* Karten-Ringe, Eingabe-Ränder */
   --color-divider: #ededed; /* feine Trennflächen zwischen Zeilen */
   --color-fill: #f2f2f2; /* Sekundärflächen, Eingabefelder, Chips */
-  --color-accent: #171717; /* EIN Akzent — nur funktional (laufende Session, Senden); seit 11. Dez. 2026 = Primär, ersetzt das alte System-Blau #c2581f */
+  --color-accent: #171717; /* EIN Akzent — nur funktional (laufende Session, Senden); seit 11. Dez. 2026 = Primär, ersetzt das alte System-Blau #0a60e8 */
   --color-primary: #171717; /* PRIMÄR (Farb-Ausbau): Start-Knopf, Fortschritts-Ring, aktive Zustände, Senden */
   --color-field: #ececec; /* Farbfläche Mint (13.12.2026, 22:23 Uhr: Stefan stellt von Blau auf die Petrol-/Mint-Kombi um, Vorlage matchwerk.vercel.app) — Text darauf = inkfix */
   --color-petrol: #1c1a18; /* tiefe Abschnittsfarbe (Vorlage gemessen) — Text darauf weiß, Akzent Mint */
@@ -88,7 +88,7 @@
   --color-primary-faint: #f4f4f4; /* leiseste Tönung (20 % Field auf Creme) — Kachel-/Chip-Gründe */
   --color-secondary: #666666; /* SEKUNDÄR: zweite Akzentfamilie (Kacheln, Chips, Plan-Markierung) */
   --color-secondary-soft: #ececec; /* Flächen-Tönung (50 % Field auf Creme) — ersetzt die alte Violett-Tönung in Flächen */
-  --color-live: #c2581f; /* Status: eingestempelt / anwesend / erledigt (Azur — kein Grün, 14.12.2026) */
+  --color-live: #0a60e8; /* Status: eingestempelt / anwesend / erledigt (Azur — kein Grün, 14.12.2026) */
   --color-pause: #6b6560; /* Status: Pause — ORANGE-VERBOT (11.12.2026): Sekundär-Violett statt Amber */
   --color-danger: #dc2626; /* funktionale Statusfarbe (dringend, Fehler, Löschen) */
   --color-warn: #6b6560; /* funktionale Statusfarbe — ORANGE-VERBOT (11.12.2026): Violett statt Amber */
@@ -1413,7 +1413,7 @@ html.is-welcome .welcome-splash { display: flex; }
   width: 13px;
   height: 13px;
   border-radius: 9999px;
-  background: var(--color-live, #c2581f);
+  background: var(--color-live, #0a60e8);
   box-shadow: 0 0 0 2px #fff;
   flex: none;
 }
@@ -1422,7 +1422,7 @@ html.is-welcome .welcome-splash { display: flex; }
   position: absolute;
   inset: -2px;
   border-radius: 9999px;
-  border: 3px solid var(--color-live, #c2581f);
+  border: 3px solid var(--color-live, #0a60e8);
   opacity: 0.55;
   animation: live-ring 2s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
 }
@@ -1465,7 +1465,7 @@ html.is-welcome .welcome-splash { display: flex; }
   --ec-bg-color: #ffffff;
   --ec-text-color: var(--color-ink);
   --ec-border-color: var(--color-line);
-  --ec-today-bg-color: #f6ece2;
+  --ec-today-bg-color: #f0f0f3;
   --ec-highlight-color: rgba(26, 25, 22, 0.08);
   --ec-event-bg-color: var(--color-primary);
   --ec-event-text-color: #ffffff;
@@ -1576,7 +1576,7 @@ html.is-welcome .welcome-splash { display: flex; }
   --color-divider: #f9f6f2;
   --color-fill: #f7f3ee;
   --color-primary-soft: #f1f0ee;
-  --color-primary-faint: #f6ece2;
+  --color-primary-faint: #f4f4f4;
   --color-secondary-soft: #f0efee;
 }
 .auth-stage .bg-white { background-color: #ffffff; }
@@ -2349,7 +2349,7 @@ html:not(.dark) .shift-list { background: rgba(255, 251, 243, 0.6); }
 .dark .side-head-btn:not(:disabled):hover { background-color: rgb(255 255 255 / 0.12); }
 /* Ton-Container (Plus-Menü u. a.): Fläche = helle Tönung der Icon-Farbe,
    Schrift = satte Variante derselben Farbe. Kontrast ≥ 4,5:1 je Modus. */
-.tone-orange { background: #fbe7d8; color: #9a4512; }
+.tone-orange { background: #fbe7d8; color: #12469a; }
 .tone-green  { background: #f2efec; color: #5d5347; }
 .tone-blue   { background: #f0eeeb; color: #786d61; }
 .tone-violet { background: #efefee; color: #76716b; }
@@ -2357,7 +2357,7 @@ html:not(.dark) .shift-list { background: rgba(255, 251, 243, 0.6); }
 .tone-coral  { background: #fbe2d9; color: #a63a20; }
 .tone-teal   { background: #e8e6e3; color: #4c443a; }
 .tone-grey   { background: #efeae1; color: #3d3b35; }
-.dark .tone-orange { background: rgb(229 139 77 / 0.16); color: #f4b98f; }
+.dark .tone-orange { background: rgb(77 135 229 / 0.16); color: #f4b98f; }
 .dark .tone-green  { background: rgb(111 216 178 / 0.16); color: #e0dad4; }
 .dark .tone-blue   { background: rgb(128 217 190 / 0.17); color: #dbd6d1; }
 .dark .tone-violet { background: rgb(135 215 191 / 0.18); color: #dddbd8; }
@@ -2611,7 +2611,7 @@ html:not(.dark) .shift-list { background: rgba(255, 251, 243, 0.6); }
   --au-faint: #a39d90;
   --au-link: #f1ece3;
   --au-ring: rgba(241, 236, 227, 0.35);
-  --au-err: #f19a7f;
+  --au-err: #7fabf1;
   --au-err-soft: #3a2621;
   --au-ok: #d5cec6;
   --au-ok-soft: #2c2a28;
@@ -3736,7 +3736,7 @@ h1, h2, h3, h4, .page-title, .text-hero, .text-title, .text-headline, .text-sect
    der Bühne (0 runde Karte … 1 randlos), --p = Fortschritt im Film. */
 .site-scope .hs-stage {
   background:
-    radial-gradient(60% 50% at 50% 40%, rgba(240, 138, 75, calc(.14 * var(--g))), transparent 70%),
+    radial-gradient(60% 50% at 50% 40%, rgba(108, 168, 255, calc(.14 * var(--g))), transparent 70%),
     var(--color-fill);
   clip-path: inset(0 calc((1 - var(--g)) * 20px) calc((1 - var(--g)) * 6svh) round calc((1 - var(--g)) * 30px));
 }
@@ -4827,16 +4827,16 @@ html:not(.dark) .shift-start::before {
 
 /* „Bereit für die Schicht": klarer, im Dashboard warm getönt. */
 .shift-glass:not(.is-running):not(.is-paused) {
-  background: linear-gradient(155deg, #f7e9da 0%, #f3e6d6 45%, #efe4d4 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 24px 50px -32px rgba(120, 60, 20, .45);
+  background: #f5f5f7;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 24px 50px -32px rgba(20, 58, 120, .45);
 }
 .dark .shift-glass:not(.is-running):not(.is-paused) {
-  background: linear-gradient(155deg, #2b211a 0%, #221c17 55%, #1d1a17 100%);
+  background: #1f1e1c;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 24px 50px -30px rgba(0, 0, 0, .8);
 }
 .shift-ready-chip {
   display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 11px; border-radius: 99px;
-  font-size: 14px; font-weight: 770; color: #a24812; background: color-mix(in srgb, var(--color-live) 12%, transparent);
+  font-size: 14px; font-weight: 770; color: #1249a2; background: color-mix(in srgb, var(--color-live) 12%, transparent);
 }
 .dark .shift-ready-chip { color: var(--color-live-hi); background: color-mix(in srgb, var(--color-live-hi) 14%, transparent); }
 .shift-ready-chip i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-live) 16%, transparent); animation: ready-pulse 2.4s ease-in-out infinite; }
@@ -5029,7 +5029,7 @@ html:not(.dark) .au-root { --au-fill: #f2f2f2; --au-fill-2: #e6e6e6; --au-soft: 
 .pcs-add:disabled { opacity: .3; }
 .pcs-add:active:not(:disabled) { transform: scale(.94); }
 .pcs-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 16px; border-radius: 16px; background: color-mix(in srgb, var(--color-live) 11%, transparent); font-size: 15px; font-weight: 620; }
-.pcs-hint button { font-size: 15px; font-weight: 770; color: var(--color-live); }
+.pcs-hint button { font-size: 15px; font-weight: 770; color: var(--color-link); }
 .dark .pcs-hint button { color: var(--color-live-hi); }
 .pcs-hint button.is-soft { color: var(--color-soft); font-weight: 670; }
 .pcs-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; border-radius: 999px; background: var(--color-fill); }
@@ -5042,7 +5042,7 @@ html:not(.dark) .au-root { --au-fill: #f2f2f2; --au-fill-2: #e6e6e6; --au-soft: 
 .pcs-av { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 999px; background: var(--color-ink); color: var(--color-paper); font-size: 16px; font-weight: 800; }
 .pcs-chip-t, .pcs-res-t { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
 .pcs-chip-t strong, .pcs-res-t strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 720; }
-.pcs-chip-t button { font-size: 14.5px; font-weight: 670; color: var(--color-live); }
+.pcs-chip-t button { font-size: 14.5px; font-weight: 670; color: var(--color-link); }
 .dark .pcs-chip-t button { color: var(--color-live-hi); }
 .pcs-x { flex: none; width: 34px; height: 34px; font-size: 24px; line-height: 1; color: var(--color-soft); }
 .pcs-whonote { font-size: 14.5px; font-weight: 620; color: var(--color-soft); padding: 0 4px; }
@@ -5247,8 +5247,8 @@ button:focus, button:focus-visible, [role="tab"]:focus, [role="tab"]:focus-visib
 
 /* Farbe der App (lib/accent.ts, 16.12.2026): Ohne eigene Wahl Tinte, Kupfer nur an Links (--color-link).
    --on-live ist die Schrift auf der Farbe, --color-live-hi der hellere Ton. */
-:root { --on-live: #fff; --color-live-hi: #f08a4b; --color-link: #c2581f; }
-.dark { --color-link: #f08a4b; }
+:root { --on-live: #fff; --color-live-hi: #6ca8ff; --color-link: #0a60e8; }
+.dark { --color-link: #6ca8ff; }
 html.own-accent { --color-link: var(--color-live); }
 .text-link { color: var(--color-link); }
 html.has-accent { --color-live: var(--acc-l); --color-live-hi: var(--acc-d); }

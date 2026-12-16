@@ -47,7 +47,7 @@ struct ProtocolView: View {
             Area(id: "plan", name: T("Plan"), symbol: "calendar", color: Color(hex: 0x7A5AE0)),
             Area(id: "geld", name: T("Geld"), symbol: "eurosign", color: Color(hex: 0x2F9A5C)),
             Area(id: "team", name: T("Team"), symbol: "person.2.fill", color: Color(hex: 0xD9577E)),
-            Area(id: "objekte", name: T("Objekte"), symbol: "building.2.fill", color: Color(hex: 0xD96D2F)),
+            Area(id: "objekte", name: T("Objekte"), symbol: "building.2.fill", color: Color(hex: 0x0E8A8A)),
             Area(id: "system", name: T("System"), symbol: "gearshape.fill", color: Color(hex: 0x7B7F87)),
         ]
     }
@@ -120,7 +120,7 @@ struct ProtocolView: View {
             TextField(T("Name, Objekt, Vorgang"), text: $word).font(Typo.strong).foregroundStyle(Palette.ink).autocorrectionDisabled()
             if !word.isEmpty { Button { word = "" } label: { Image(systemName: "xmark.circle.fill").font(.mark(17, .bold)).foregroundStyle(Palette.faint) }.accessibilityLabel(T("Löschen")) }
         }
-        .padding(.horizontal, 18).frame(height: 52).background(Palette.surface, in: Capsule())
+        .padding(.horizontal, 18).frame(height: 52).background(Palette.surface, in: Capsule()).environment(\.onCard, true)
     }
 
     private var filters: some View {
@@ -181,7 +181,7 @@ struct ProtocolView: View {
                 ForEach(Array(d.items.enumerated()), id: \.element.id) { i, e in row(e, last: i == d.items.count - 1) }
             }
             .padding(.vertical, 8).padding(.horizontal, 16)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous)).environment(\.onCard, true)
         }
         .transition(.opacity)
     }

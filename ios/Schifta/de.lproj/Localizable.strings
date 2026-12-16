@@ -1560,7 +1560,7 @@
 "Gemini: am Computer unter Settings, Connected Apps, Custom apps. Google schaltet das nach und nach frei, offiziell bisher nur in den USA." = "Gemini: am Computer unter Settings, Connected Apps, Custom apps. Google schaltet das nach und nach frei, offiziell bisher nur in den USA.";
 "Claude, ChatGPT, Gemini und Muse" = "Claude, ChatGPT, Gemini und Muse";
 "Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Schifta." = "Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Schifta.";
-"Schwarz, Links kupfer" = "Schwarz, Links kupfer";
+"Schwarz, Links blau" = "Schwarz, Links blau";
 "Lieber tippen" = "Lieber tippen";
 "Sprechen" = "Sprechen";
 "Zuhören beenden" = "Zuhören beenden";
@@ -1591,3 +1591,5 @@
 "Liegt jetzt bei der Leitung." = "Liegt jetzt bei der Leitung.";
 "Ja" = "Ja";
 "Mit Aven besprechen" = "Mit Aven besprechen";
+"Danke. Ab jetzt denke ich mit. Was steht an?" = "Danke. Ab jetzt denke ich mit. Was steht an?";
+"Hat nicht geklappt. Tippe noch einmal." = "Hat nicht geklappt. Tippe noch einmal.";

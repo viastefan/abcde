@@ -2,7 +2,7 @@ import { fillActive, mergeView, rememberHome } from "./employers";
 import { createHmac, randomBytes, scrypt, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import type { SessionUser, StoredUser } from "./types";
-import { getJson, putJson } from "./store";
+import { getJson, putJson, updateJson } from "./store";
 
 const scryptAsync = promisify(scrypt);
 
@@ -102,6 +102,11 @@ export async function saveUser(user: StoredUser): Promise<void> {
   const next = fillActive(clean);
   rememberHome(next);
   await putJson(userPath(user.email), next);
+}
+
+/** Ein einzelnes Feld am Konto ändern, ohne gleichzeitige Schreiber zu überholen. */
+export async function patchUser(email: string, fn: (u: StoredUser) => StoredUser): Promise<void> {
+  await updateJson<StoredUser>(userPath(email), (u) => (u ? fn(u) : undefined));
 }
 
 export function sessionCookieHeader(token: string): string {

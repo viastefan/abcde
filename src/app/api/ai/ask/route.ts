@@ -107,8 +107,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Live mit Aven sprechen geht ab Plus.", upgrade: "team" }, { status: 402 });
   }
 
+  const before = Array.isArray(body.history) ? body.history[body.history.length - 1] : null;
+  const last = before?.role === "assistant" && typeof before.text === "string" ? before.text.slice(0, 300) : undefined;
   const resolved = await resolveAiKey(me.email);
-  if (!resolved) return rulesAnswer(ctx, plan, typed, null);
+  if (!resolved) return rulesAnswer(ctx, plan, typed, null, last);
 
   if (!(await takeAiCall(meter, plan.dailyLimit))) {
     return NextResponse.json(
@@ -177,7 +179,7 @@ export async function POST(req: Request) {
       if (res.status === 401) {
         return NextResponse.json({ error: "Der hinterlegte KI-Schlüssel wurde abgelehnt — bitte in den Einstellungen prüfen." }, { status: 502 });
       }
-      return rulesAnswer(ctx, plan, typed, res.error);
+      return rulesAnswer(ctx, plan, typed, null, last);
     }
     const data = res.data;
     messages.push({ role: "assistant", content: data.content });
@@ -244,7 +246,7 @@ function filesAsText(raw: unknown): string {
 
 /* ── Regel-Modus ─────────────────────────────────────────────────────── */
 
-async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: string | null) {
+async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: string | null, last?: string) {
   const people = await teamOf(ctx.company);
   const prefix = why ? `${why} Ich antworte im Regel-Modus. ` : "";
   const parsed = parseRules({
@@ -254,6 +256,7 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
     people,
     sites: (ctx.company.sites || []).map((s) => ({ id: s.id, name: s.name })),
     isAdmin: ctx.isAdmin,
+    last,
   });
   const base = { mode: "regeln" as const, plan: planInfo(plan) };
   if (parsed.kind === "none") return NextResponse.json({ ...base, reply: prefix + parsed.reply });

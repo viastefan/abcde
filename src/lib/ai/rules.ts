@@ -97,8 +97,13 @@ export function parseRules(opts: {
   people: RulePerson[];
   sites: RuleSite[];
   isAdmin: boolean;
+  /** Avens letzte Antwort: fragte sie nach Name oder Titel, ist der Text die Antwort darauf. */
+  last?: string;
 }): RuleResult {
-  const { text, today, people, sites } = opts;
+  const { today, people, sites } = opts;
+  let text = opts.text;
+  if (opts.isAdmin && opts.last && /^Wie heißt das Objekt/.test(opts.last) && !/^(abbrechen|nein|stopp|egal)\b/i.test(text.trim())) text = `Neues Objekt: ${text}`;
+  if (opts.last && /^Was ist zu tun\?/.test(opts.last) && !/^(abbrechen|nein|stopp|egal)\b/i.test(text.trim())) text = `Neue Aufgabe: ${text}`;
   const t = text.toLowerCase().trim();
 
   // Kurzes Hin und Her: normal antworten statt Beispiele aufzuzählen.
@@ -116,11 +121,30 @@ export function parseRules(opts: {
   if (/(offene|offen)\b.*aufgaben|aufgaben.*offen/.test(t)) return { kind: "read", question: "tasks" };
 
   // Objekt anlegen
-  if (opts.isAdmin && /\bobjekt\b/.test(t) && /^(bitte\s+)?(leg|erstell|mach|neue|füg)/.test(t)) {
+  if (opts.isAdmin && /\bobjekte?\b/.test(t) && !/\baufgabe/.test(t) && /\b(leg|lege|anleg|anlegen|erstell|erstelle|erstellen|mach|mache|neues?|füg|füge|hinzufügen|brauche)\b/.test(t)) {
     const d = draftFromText(text);
     if (!d.name) return { kind: "none", reply: "Wie heißt das Objekt und wo ist es? Zum Beispiel: „Neues Objekt: Praxis Sommer, Hauptstr. 5, Landshut“." };
     return { kind: "actions", reply: `Das werde ich tun: Objekt „${d.name}“ anlegen.`, actions: [{ tool: "schifta_site_create", input: { name: d.name, address: d.address, note: d.note } }] };
   }
+
+  // Aufgabe anlegen: „Neue Aufgabe: Fenster putzen morgen für Kerstin"
+  if (/\baufgaben?\b/.test(t) && /\b(leg|lege|anlegen|erstell|erstelle|erstellen|mach|mache|neue|füg|füge|hinzufügen|brauche)\b/.test(t)) {
+    const person = findPerson(text, people) || opts.me;
+    const site = findSite(text, sites);
+    const date = dateFromText(text, today) || today;
+    let title = (after(text) || text.replace(/^.*?\baufgaben?\b/i, "")).replace(/\b(über)?morgen\b|\bheute\b|\b(am\s+)?\d{1,2}\.\d{1,2}\.(\d{4})?/gi, " ");
+    title = title.replace(new RegExp(`\\b(für|an)\\s+${person.name.split(" ")[0]}\\b`, "i"), " ");
+    if (site) title = title.replace(new RegExp(`\\b(in|bei|im|an|am)?\\s*${site.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"), " ");
+    title = title.replace(/^[\s,:]*(für mich|für uns|an|anlegen|erstellen|hinzu|hinzufügen)?[\s,.!]*$/i, "").replace(/\s+/g, " ").replace(/^[\s,:]+|[\s,.!]+$/g, "");
+    if (title.length < 3) return { kind: "none", reply: "Was ist zu tun? Zum Beispiel: „Fenster putzen morgen“." };
+    title = title[0].toUpperCase() + title.slice(1);
+    return {
+      kind: "actions",
+      reply: `Das werde ich tun: Aufgabe „${title}“ für ${person.email === opts.me.email ? "dich" : person.name.split(" ")[0]} anlegen.`,
+      actions: [{ tool: "schifta_task_create", input: { forEmail: person.email, title, date, ...(site ? { siteName: site.name } : {}) } }],
+    };
+  }
+  if (opts.isAdmin && /\b(einladen|lade|einladung)\b/.test(t)) return { kind: "none", reply: "Einladen geht auf der Seite „Team“: tippe dort auf „Mitarbeiter einladen“." };
 
   // Notiz / Schaden / Übergabe
   if (/^(notiz|notiere|schaden|übergabe|mangel)\b/.test(t)) {
@@ -198,7 +222,7 @@ export function parseRules(opts: {
   return {
     kind: "none",
     reply: opts.isAdmin
-      ? `Das habe ich nicht ganz verstanden. Sag es mir zum Beispiel so:\n\n„Plane ${who} morgen 8–12 Uhr${where ? `, ${where}` : ""}“\n„Schreib dem Team: morgen bitte pünktlich“\n„Wer arbeitet heute?“`
+      ? `Das habe ich nicht ganz verstanden. Sag es mir zum Beispiel so:\n\n${where ? `„Plane ${who} morgen 8–12 Uhr, ${where}“` : "„Neues Objekt: Praxis Sommer, Hauptstr. 5, Landshut“"}\n„Neue Aufgabe: Fenster putzen morgen“\n„Wer arbeitet heute?“`
       : `Das habe ich nicht ganz verstanden. Frag mich zum Beispiel:\n\n„Welche Aufgaben sind offen?“${where ? `\n„Notiz an ${where}: Seife fehlt“` : ""}`,
   };
 }

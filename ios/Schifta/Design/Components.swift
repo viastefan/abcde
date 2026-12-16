@@ -42,6 +42,12 @@ struct PressStyle: ButtonStyle {
 // MARK: - Flächen
 
 /// Karte: eine ruhige Fläche, kein Rahmen, keine Linie.
+/// Liegt die Ansicht auf einer grauen Karte? Dann sind ruhige Kreise weiß statt grau.
+private struct OnCardKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    var onCard: Bool { get { self[OnCardKey.self] } set { self[OnCardKey.self] = newValue } }
+}
+
 struct Card<Content: View>: View {
     private let padding: CGFloat
     private let content: Content
@@ -59,6 +65,7 @@ struct Card<Content: View>: View {
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(tint ?? Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            .environment(\.onCard, true)
             // Weiß auf hellem Grund: nur ein weicher Schatten, keine Linie.
     }
 }
@@ -239,6 +246,7 @@ struct StatusDot: View {
 
 /// Gesicht: Profilbild, wenn die Person eins hat (Web-Regel), sonst Anfangsbuchstaben.
 struct Avatar: View {
+    @Environment(\.onCard) private var onCard
     @EnvironmentObject private var state: AppState
     let name: String
     var size: CGFloat = 44
@@ -272,9 +280,10 @@ struct Avatar: View {
         // Kleine Kreise zeigen einen Buchstaben, zwei liefen über den Rand.
         Text(size < 34 ? String(initials.prefix(1)) : initials)
             .font(.system(size: size < 34 ? size * 0.46 : max(14, size * 0.36), weight: .bold))
-            .foregroundStyle(Palette.ink)
+            // Initialen in der gewählten Farbe der App. Ohne eigene Farbe ruhig: auf Weiß grau, auf grauen Karten weiß (Stefan, 16.12.2026).
+            .foregroundStyle(Palette.isPlain ? Palette.ink : Palette.startGlyph)
             .frame(width: size, height: size)
-            .background(Palette.fill, in: Circle())
+            .background(Palette.isPlain ? (onCard ? Palette.lift : Palette.fill) : Palette.live, in: Circle())
     }
 
     var body: some View {
@@ -450,9 +459,12 @@ struct EmptyState: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.mark(40, .semibold))
-                .foregroundStyle(Palette.faint)
+            if symbol == "calendar" {
+                // Der Kalender entsteht aus Avens Punkten, die Tage gehen gelb an (Stefan, 16.12.2026).
+                DotHouse(size: 92, forms: [.calendar]).padding(.bottom, 14)
+            } else {
+                Image(systemName: symbol).font(.mark(40, .semibold)).foregroundStyle(Palette.faint)
+            }
             Text(title)
                 .font(Typo.section)
                 .foregroundStyle(Palette.ink)

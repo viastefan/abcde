@@ -43,7 +43,7 @@ struct ShiftEndOverlay: View {
                 if landed {
                     Button { close() } label: {
                         Text(T("Feierabend")).font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
-                            .frame(maxWidth: .infinity, minHeight: 58).background(Palette.ink, in: Capsule())
+                            .frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                     .modifier(Rise(on: shown > 3))

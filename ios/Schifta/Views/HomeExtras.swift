@@ -156,7 +156,8 @@ struct NewsStrip: View {
 
     /// Dringendes zuerst, dann nach Zeit; höchstens drei Streifen.
     private var visible: [AppNotification] {
-        let list = items.filter { !hidden.contains($0.id) }
+        // Belohnungen erst, wenn es ein Objekt und damit Arbeit gibt.
+        let list = items.filter { !hidden.contains($0.id) && !(state.sites.isEmpty && tone($0) == .reward) }
         let sorted = list.enumerated().sorted { a, b in
             let ua = tone(a.element) == .urgent, ub = tone(b.element) == .urgent
             if ua != ub { return ua }

@@ -233,3 +233,13 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - Bild, Zeichen, Farbe und Anhänge: immer `SiteLookFields` + `saveSiteLook` (Anlegen, Bearbeiten, Akte). Kennungen und Farben in `lib/site-look.ts` gleich halten wie `SiteIcons.swift`.
 - Ein gewähltes Zeichen (`icon`) gilt vor dem Namen, `ObjectIcon` macht das selbst. Beim Umbenennen nimmt `renameSite` Bild und Zeichen mit.
 - `npm audit` bleibt bei 0: feste Versionen in `overrides` (package.json), kein "latest".
+
+## 16.12.2026, Nachmittag
+- **Kein Orange**, nirgends. Links überall `--color-link` / `Palette.link` (#0A60E8, dunkel #6CA8FF). Einzige Ausnahme: das Claude-Logo.
+- **Heute ist modular**: ein Abschnitt steht nur da, wenn er etwas zu zeigen hat (Aufgaben, Heute gearbeitet, Team nur wenn jemand live ist). Ohne Objekt kein Lob, keine Punkte, keine Belohnung.
+- **Begrüßung**: Abend ab 17 Uhr, `fitsMoment` in `lib/greetings.ts` prüft Uhrzeit, Wochentag, offene Aufgaben und ob gearbeitet wurde.
+- **Plus-Menü** je Seite nur mit dem, was dazugehört (`PlusPlace` in iOS, `hubOrder` im Web, beide gleich halten).
+- **Umschalter** mit `SoftSwitch` (weiches Überblenden, nichts rutscht), nie Ansichten austauschen.
+- `DotHouse(forms:)`: vier Gebäude im Wechsel, `.calendar` für leere Pläne.
+- Initialen: gewählte Farbe der App, sonst grau, auf grauen Karten weiß (`\.onCard`). Haupttasten `Palette.action`.
+- Website-Bilder neu aufnehmen: aus der echten App, nie umfärben.

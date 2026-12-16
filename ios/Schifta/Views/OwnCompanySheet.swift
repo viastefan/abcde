@@ -94,7 +94,7 @@ struct AllPdfButton: View {
                     if busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "arrow.down.doc.fill").font(.mark(17, .bold)) }
                     Text(T("Alles als eine PDF")).font(Typo.strong)
                 }
-                .foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 54).background(Palette.ink, in: Capsule())
+                .foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 54).background(Palette.action, in: Capsule())
             }
         }
         .buttonStyle(PressStyle()).disabled(busy)

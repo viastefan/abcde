@@ -101,7 +101,7 @@ function timeLabel(iso: string): string {
 function greeting(tr: TFn): string {
   const h = new Date().getHours();
   if (h < 11) return tr("home.goodMorning");
-  if (h < 18) return tr("home.goodDay");
+  if (h < 17) return tr("home.goodDay");
   return tr("home.goodEvening");
 }
 /** „14:07 h" — Stunden:Minuten wie auf dem Stundenzettel. */
@@ -251,20 +251,21 @@ export default function HomeView({
   const greetOpenAt = useRef(0);
   const loadGreeting = useCallback(async (force = false) => {
     const KEY = "schifta:greeting:v2";
-    let stored: { text: string; group: string; n: number } | null = null;
+    let stored: { text: string; group: string; n: number; at?: number } | null = null;
     try {
       stored = JSON.parse(window.localStorage.getItem(KEY) || "null");
     } catch { /* ignore */ }
-    if (stored?.text) setGreetingText(stored.text);
+    // Ein Satz vom Mittag blitzt am Abend nicht mehr auf.
+    if (stored?.text && Date.now() - (stored.at || 0) < 90 * 60_000) setGreetingText(stored.text);
     const qs = stored?.text ? `?last=${encodeURIComponent(stored.text)}` : "";
     const res = await fetch(`/api/greeting${qs}`, { cache: "no-store" }).catch(() => null);
     if (!res?.ok) return;
     const d = await res.json().catch(() => null);
     if (!d?.text) return;
-    const group = String(d.group || "");
+    const group = `${d.group || ""}|${d.salutation || ""}`;
     const n = (stored?.n ?? 0) + 1;
     const keep = !force && stored?.text && stored.group === group && n < 3;
-    const next = keep ? { ...stored!, n } : { text: d.text as string, group, n: 0 };
+    const next = keep ? { ...stored!, n, at: Date.now() } : { text: d.text as string, group, n: 0, at: Date.now() };
     setGreetingText(next.text);
     try {
       window.localStorage.setItem(KEY, JSON.stringify(next));
@@ -1483,7 +1484,7 @@ export default function HomeView({
                   <span className="text-right text-[15px] font-bold">
                     {site.address || tr("home.addressSaved")}
                     {" "}
-                    <a href={`https://www.google.com/maps/search/?api=1&query=${mapsDest(site)}`} target="_blank" rel="noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">
+                    <a href={`https://www.google.com/maps/search/?api=1&query=${mapsDest(site)}`} target="_blank" rel="noreferrer" className="font-semibold text-link underline-offset-2 hover:underline">
                       {tr("home.map")}
                     </a>
                   </span>

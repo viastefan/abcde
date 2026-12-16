@@ -137,7 +137,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    id: "firma", title: "Dein eigener Betrieb", text: "Vom ersten Auftrag bis zum Team.", icon: "vertrag", tone: "#b0792b",
+    id: "firma", title: "Dein eigener Betrieb", text: "Vom ersten Auftrag bis zum Team.", icon: "vertrag", tone: "#2b5eb0",
     lessons: [
       { title: "Anmelden", points: ["Deutschland: Gewerbe anmelden und in das Verzeichnis der Handwerkskammer eintragen. Ein Meisterbrief ist nicht nötig. Dazu die Berufsgenossenschaft BG BAU.", "Österreich: Denkmal-, Fassaden- und Gebäudereinigung ist ein reglementiertes Gewerbe mit Befähigungsnachweis. Was ohne geht, sagt dir die Wirtschaftskammer.", "Schweiz: als selbstständig bei der Ausgleichskasse anmelden, ab 100 000 CHF Umsatz ins Handelsregister."] },
       { title: "Deinen Stundensatz finden", points: ["Lohn plus Nebenkosten plus Urlaub, Krankheit und Feiertage ergibt die echten Kosten pro Stunde.", "Dazu Material, Fahrt, Versicherung und Verwaltung.", "Erst dann kommt der Gewinn. Wer ihn vergisst, arbeitet umsonst."], tip: "Zähl nach: von 260 Arbeitstagen bleiben nach Urlaub, Feiertagen und Krankheit oft rund 210." },

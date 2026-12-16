@@ -230,7 +230,7 @@ export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolea
                           href={osmPointUrl(e.startGeo.lat, e.startGeo.lng)}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
+                          className="font-semibold text-link underline decoration-current/30 underline-offset-2 transition "
                         >
                           Karte
                         </a>
@@ -249,7 +249,7 @@ export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolea
                         href={osmPointUrl(e.livePos.lat, e.livePos.lng)}
                         target="_blank"
                         rel="noreferrer"
-                        className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
+                        className="font-semibold text-link underline decoration-current/30 underline-offset-2 transition "
                       >
                         Karte
                       </a>

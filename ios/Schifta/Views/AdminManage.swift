@@ -72,11 +72,11 @@ struct SiteEditorSheet: View {
                         .disabled(existing != nil).opacity(existing != nil ? 0.6 : 1)
                 }
                 .padding(.horizontal, 18).padding(.vertical, 18)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
                 TextField(T("Adresse"), text: $address, prompt: Text(T("Adresse")).foregroundStyle(Palette.faint), axis: .vertical)
                     .font(Typo.body).foregroundStyle(Palette.ink).lineLimit(1...3).textContentType(.fullStreetAddress)
                     .padding(.horizontal, 22).padding(.vertical, 21)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
             }
             FormCard {
                 if existing == nil, let options {
@@ -349,7 +349,7 @@ struct InviteSheet: View {
         Button(action: go) {
             Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(t) } }
                 .font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
-                .frame(maxWidth: .infinity, minHeight: 58).background(Palette.ink, in: Capsule())
+                .frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
         }.buttonStyle(PressStyle())
     }
     private func quiet(_ t: String, _ go: @escaping () -> Void) -> some View {
@@ -656,7 +656,7 @@ struct PayrollAdminView: View {
     private func action(_ t: String, filled: Bool, _ run: @escaping () -> Void) -> some View {
         Button(action: run) {
             Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.startGlyph : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 44).background(filled ? Palette.ink : Palette.fill, in: Capsule())
+                .frame(maxWidth: .infinity, minHeight: 44).background(filled ? Palette.action : Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle()).disabled(busy != nil)
     }
 
@@ -668,7 +668,7 @@ struct PayrollAdminView: View {
             }
         } label: {
             Label(t, systemImage: "square.and.arrow.down").font(.pt(14, .bold)).foregroundStyle(Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 46).background(Palette.surface, in: Capsule())
+                .frame(maxWidth: .infinity, minHeight: 46).background(Palette.surface, in: Capsule()).environment(\.onCard, true)
         }.buttonStyle(PressStyle())
     }
 

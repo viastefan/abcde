@@ -45,7 +45,7 @@ export default function DownloadPage() {
                 </a>
                 <p className="mt-4 text-[15px] leading-[1.5] text-soft">
                   Unter Windows installierst du {BRAND.name} aus Chrome oder Edge:{" "}
-                  <Link href="/app" className="font-bold text-ink underline-offset-4 hover:underline">App öffnen</Link>, dann oben in der Adresszeile auf „Installieren“.
+                  <Link href="/app" className="font-bold text-link underline-offset-4 hover:underline">App öffnen</Link>, dann oben in der Adresszeile auf „Installieren“.
                 </p>
               </>
             ) : (

@@ -40,7 +40,7 @@ struct OnboardingView: View {
             .tabViewStyle(.page(indexDisplayMode: .never))
             HStack(spacing: 7) {
                 ForEach(0...last, id: \.self) { i in
-                    Capsule().fill(i == page ? Palette.ink : Palette.fill).frame(width: i == page ? 22 : 8, height: 8)
+                    Capsule().fill(i == page ? Palette.action : Palette.fill).frame(width: i == page ? 22 : 8, height: 8)
                 }
             }
             .padding(.bottom, 18)
@@ -107,7 +107,7 @@ struct OnboardingView: View {
             Button { withAnimation(.schifta) { state.setTheme(.system) } } label: {
                 Text(T("Wie mein Gerät")).font(Typo.strong).foregroundStyle(state.theme == .system ? Palette.startGlyph : Palette.ink)
                     .padding(.horizontal, 22).padding(.vertical, 12)
-                    .background(state.theme == .system ? Palette.ink : Palette.fill, in: Capsule())
+                    .background(state.theme == .system ? Palette.action : Palette.fill, in: Capsule())
             }
             .buttonStyle(PressStyle())
             Spacer(minLength: 10)

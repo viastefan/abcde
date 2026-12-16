@@ -1269,7 +1269,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
                                         href={osmPointUrl(row.startGeo.lat, row.startGeo.lng)}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
+                                        className="font-semibold text-link underline decoration-current/30 underline-offset-2 transition "
                                       >
                                         Karte
                                       </a>
@@ -1283,7 +1283,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
                                         href={osmPointUrl(row.endGeo.lat, row.endGeo.lng)}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
+                                        className="font-semibold text-link underline decoration-current/30 underline-offset-2 transition "
                                       >
                                         Karte
                                       </a>

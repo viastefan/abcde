@@ -162,7 +162,7 @@ struct ShiftActionsBlock: View {
                                 Spacer(minLength: 0)
                             }
                             .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 68)
-                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous)).environment(\.onCard, true)
                         }
                         .buttonStyle(PressStyle())
                     }
@@ -214,7 +214,7 @@ struct ShiftActionsBlock: View {
     private func pill(_ t: String, main: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(t).font(Typo.strong).foregroundStyle(main ? Palette.startGlyph : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 50).background(main ? Palette.ink : Palette.fill, in: Capsule())
+                .frame(maxWidth: .infinity, minHeight: 50).background(main ? Palette.action : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).disabled(model.busy)
     }
@@ -262,7 +262,7 @@ struct ShiftRequestForm: View {
                 Button { submit() } label: {
                     Group { if model.busy { ProgressView().tint(Palette.startGlyph) } else { Text(button) } }
                         .font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 56).background(Palette.ink, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 56).background(Palette.action, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
                 .disabled(model.busy || (action == .frage && note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
@@ -370,7 +370,7 @@ struct ShiftPeopleBlock: View {
             content()
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
     }
 }
 
@@ -424,7 +424,7 @@ struct EmployersSection: View {
                         .padding(.horizontal, 16).frame(minHeight: 50).background(Palette.fill, in: Capsule())
                     Button(action: join) {
                         Group { if busy == "join" { ProgressView().tint(Palette.startGlyph) } else { Text(T("Beitreten")) } }
-                            .font(Typo.strong).foregroundStyle(Palette.startGlyph).padding(.horizontal, 18).frame(minHeight: 50).background(Palette.ink, in: Capsule())
+                            .font(Typo.strong).foregroundStyle(Palette.startGlyph).padding(.horizontal, 18).frame(minHeight: 50).background(Palette.action, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(code.trimmingCharacters(in: .whitespaces).isEmpty || busy != nil)
                 }
@@ -448,7 +448,7 @@ struct EmployersSection: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
         .sheet(isPresented: $founding) { OwnCompanySheet().environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet() }
         .task { await load() }
     }

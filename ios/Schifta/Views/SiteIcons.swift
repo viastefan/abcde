@@ -20,12 +20,12 @@ struct SiteIconKind: Identifiable, Equatable {
         .init(id: "hotel", symbol: "bed.double.fill", color: 0x8E5CE6, title: "Hotel"),
         .init(id: "gastro", symbol: "fork.knife", color: 0xD69A1E, title: "Gastro"),
         .init(id: "laden", symbol: "bag.fill", color: 0x18A3A3, title: "Laden"),
-        .init(id: "lager", symbol: "shippingbox.fill", color: 0x9A6B3F, title: "Lager"),
+        .init(id: "lager", symbol: "shippingbox.fill", color: 0x5F6F86, title: "Lager"),
         .init(id: "wohnen", symbol: "house.fill", color: 0x2FA36B, title: "Wohnen"),
         .init(id: "treppenhaus", symbol: "stairs", color: 0x6B7280, title: "Treppenhaus"),
         .init(id: "bank", symbol: "banknote.fill", color: 0x3C8D5A, title: "Bank"),
         .init(id: "auto", symbol: "car.fill", color: 0x3A4A5C, title: "Autohaus"),
-        .init(id: "werkstatt", symbol: "wrench.and.screwdriver.fill", color: 0x7A5A2E, title: "Werkstatt"),
+        .init(id: "werkstatt", symbol: "wrench.and.screwdriver.fill", color: 0x4A5568, title: "Werkstatt"),
         .init(id: "kirche", symbol: "building.columns.fill", color: 0x8A7A64, title: "Öffentlich"),
         .init(id: "sonst", symbol: "tag.fill", color: 0x3A4A5C, title: "Sonstiges"),
     ]
@@ -73,7 +73,7 @@ final class SiteIconStore: ObservableObject {
     private var loadedAt: Date?
 
     /// Auswahl im Objekt-Editor: ruhige, klare Farben.
-    static let palette: [UInt32] = [0x3A4A5C, 0x2F7DE1, 0x18A3A3, 0x2FA36B, 0x8E5CE6, 0xE25C9B, 0xD69A1E, 0xE0483A, 0x5B5BD6, 0xE0763A]
+    static let palette: [UInt32] = [0x3A4A5C, 0x2F7DE1, 0x18A3A3, 0x2FA36B, 0x8E5CE6, 0xE25C9B, 0xD69A1E, 0xE0483A, 0x5B5BD6, 0x7C8896]
 
     func kind(for name: String) -> SiteIconKind {
         SiteIconKind.by(icons[name.lowercased()]) ?? SiteIconKind.guess(name)

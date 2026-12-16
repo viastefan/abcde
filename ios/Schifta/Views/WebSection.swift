@@ -44,7 +44,7 @@ struct LoadFailed: View {
             Text(T("Keine Verbindung. Bitte prüfe dein Netz.")).font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center).padding(.top, 8)
             Button { Haptics.tap(); again() } label: {
                 Text(T("Noch einmal")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
-                    .padding(.horizontal, 30).frame(minHeight: 54).background(Palette.ink, in: Capsule())
+                    .padding(.horizontal, 30).frame(minHeight: 54).background(Palette.action, in: Capsule())
             }
             .buttonStyle(PressStyle()).padding(.top, 24)
         }

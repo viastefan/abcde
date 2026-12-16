@@ -499,6 +499,6 @@ html.dark { --color-danger: #ff8378; }
 /* Kontrast-Feinschliff (15.12.2026) */
 
 .cal3-cell.opacity-30 { opacity: .55; }
-.tp-cap.is-live { color: #a3430c; }
+.tp-cap.is-live { color: #0c46a3; }
 .prf-no b { opacity: 1; }
 .cal2-day.cal3-cell.opacity-30 .cal3-num { color: var(--color-soft); }

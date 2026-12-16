@@ -30,25 +30,37 @@ const META: Record<HubKind, { icon: string; key: string }> = {
   nachtrag: { icon: "uhr", key: "hub.nachtrag" },
 };
 
-/** Reihenfolge je Seite; was die Person nicht darf, fällt weg. */
+/**
+ * Nur, was zur Seite gehört (Stefan, 16.12.2026): Im Team keine Aufgabe und kein
+ * Objekt, das gibt es auf ihren Seiten. Gleiche Logik wie PlusPlace in HeaderPlus.swift.
+ */
 export function hubOrder(place: string, isAdmin: boolean): HubKind[] {
-  const all: HubKind[] = isAdmin
-    ? ["task", "plan", "site", "invite", "absence", "material", "message", "note"]
-    : ["task", "absence", "material", "message", "nachtrag", "note"];
-  const first: Record<string, HubKind[]> = {
-    objects: ["site", "task", "plan"],
-    admin: ["invite", "plan", "task"],
-    assign: ["plan", "invite", "task"],
-    schedule: isAdmin ? ["plan", "task", "absence"] : ["absence", "nachtrag", "task"],
+  const lead: Record<string, HubKind[]> = {
+    objects: ["site", "task"],
+    admin: ["invite", "absence", "message"],
+    chat: ["message", "invite"],
+    inbox: ["message", "note"],
+    assign: ["plan", "absence"],
+    schedule: ["plan", "absence"],
     timesheet: ["nachtrag", "absence"],
-    chat: ["message", "note"],
-    inbox: ["message", "task"],
-    materials: ["material", "message"],
-    absences: ["absence", "nachtrag"],
-    documents: ["note", "message"],
+    tasks: ["task", "material"],
+    materials: ["material"],
+    absences: ["absence"],
+    documents: ["note"],
   };
-  const lead = first[place] || [];
-  return [...lead, ...all.filter((k) => !lead.includes(k))].slice(0, 8);
+  const worker: Record<string, HubKind[]> = {
+    admin: ["message"],
+    chat: ["message"],
+    inbox: ["message", "note"],
+    schedule: ["absence", "nachtrag"],
+    timesheet: ["nachtrag", "absence"],
+    tasks: ["task", "material"],
+    materials: ["material"],
+    absences: ["absence"],
+    documents: ["note"],
+    objects: ["task", "note"],
+  };
+  return isAdmin ? lead[place] || ["task", "plan", "site", "invite"] : worker[place] || ["task", "absence", "material", "message"];
 }
 
 function useWide() {
@@ -110,10 +122,11 @@ export default function PlusHub({
     };
   }, [open, wide, onClose]);
 
-  const order = hubOrder(place, isAdmin);
+  // Hat die Seite schon ihre eigene Taste „Neues Objekt", steht das nicht zweimal da.
+  const order = hubOrder(place, isAdmin).filter((k) => !(pageAction && place === "objects" && k === "site"));
   // Seiten-Aktion breit oben; sonst bekommt bei ungerader Zahl die erste Kachel die Breite.
-  const lead = pageAction ? null : order.length % 2 ? order[0] : null;
-  const rest = lead ? order.slice(1) : pageAction && order.length % 2 ? order.slice(0, -1) : order;
+  const lead = order.length % 2 ? order[0] : null;
+  const rest = lead ? order.slice(1) : order;
 
   const send = () => onAsk(text.trim());
   const tile = (k: HubKind, wideTile = false) => (

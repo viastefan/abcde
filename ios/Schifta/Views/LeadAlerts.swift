@@ -88,7 +88,7 @@ struct DueCard: View {
     private func pill(_ t: String, main: Bool, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); go() } label: {
             Text(t).font(Typo.small.weight(.bold)).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(main ? Palette.startGlyph : Palette.ink)
-                .padding(.horizontal, 16).frame(height: 44).background(main ? Palette.ink : Palette.fill, in: Capsule())
+                .padding(.horizontal, 16).frame(height: 44).background(main ? Palette.action : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle())
     }

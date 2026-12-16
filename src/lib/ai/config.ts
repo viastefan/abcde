@@ -177,16 +177,19 @@ export async function callAnthropic(opts: {
   try {
     const viaGateway = opts.key.startsWith(GATEWAY);
     const payload = { model: modelFor(opts.tier), ...opts.body };
-    const res = await fetch(viaGateway ? "https://ai-gateway.vercel.sh/v1/messages" : "https://api.anthropic.com/v1/messages", {
+    const call = (model: string) => fetch(viaGateway ? "https://ai-gateway.vercel.sh/v1/messages" : "https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "anthropic-version": "2023-06-01",
         ...(viaGateway ? { Authorization: `Bearer ${opts.key.slice(GATEWAY.length)}` } : { "x-api-key": opts.key, ...workspaceHeaders() }),
       },
-      body: JSON.stringify(viaGateway ? { ...payload, model: gatewayModel(String(payload.model)) } : payload),
+      body: JSON.stringify({ ...payload, model: viaGateway ? gatewayModel(model) : model }),
       signal: ctrl.signal,
     });
+    let res = await call(String(payload.model));
+    // Ohne Guthaben gibt das Gateway nur kleine Modelle frei: dann antwortet das schnelle Modell desselben Anbieters.
+    if (viaGateway && res.status === 403 && opts.tier !== "leicht") res = await call(modelFor("leicht"));
     if (!res.ok && viaGateway) {
       const why = (await res.text().catch(() => "")).slice(0, 300);
       console.error("[ai] gateway", res.status, why);

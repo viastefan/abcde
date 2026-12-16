@@ -16,8 +16,8 @@ enum HiddenPeople {
 
 /// Team-Chat: eine Zeile je Person. Daten: `GET /api/chat`.
 struct ChatListView: View {
-    /// Umschalter der Team-Seite, sitzt unter der Kopfleiste.
-    var top: AnyView? = nil
+    /// Auf der Team-Seite: Kopf, Titel und Umschalter kommen von dort.
+    var embedded = false
     @EnvironmentObject private var state: AppState
     @State private var conversations: [ChatConversation] = []
     @State private var loaded = false
@@ -27,7 +27,14 @@ struct ChatListView: View {
     private var hiddenList: [ChatConversation] { conversations.filter { hidden.contains($0.id) } }
 
     var body: some View {
-        NavigationStack {
+        if embedded { list } else {
+            NavigationStack {
+                list.pageTitle(T("Chat")).toolbar { MenuToolbar(); PlusToolbar(place: .team) }
+            }
+        }
+    }
+
+    private var list: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     if loaded && conversations.isEmpty {
@@ -82,14 +89,10 @@ struct ChatListView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 32)
             }
-            .safeAreaInset(edge: .top, spacing: 0) { if let top { top } }
             .avenPullAtEnd()
             .pageBackground()
-            .pageTitle(T("Chat"))
-            .toolbar { MenuToolbar(); PlusToolbar() }
             .refreshable { await load() }
             .task { await load() }
-        }
     }
 
     private func hide(_ person: ChatPerson) {
@@ -299,7 +302,7 @@ struct ChatThreadView: View {
                         Text(phrase)
                             .font(Typo.strong).foregroundStyle(Palette.ink)
                             .padding(.horizontal, 18).padding(.vertical, 12)
-                            .background(Palette.surface, in: Capsule())
+                            .background(Palette.surface, in: Capsule()).environment(\.onCard, true)
                             .overlay(Capsule().stroke(Palette.fill, lineWidth: 1.5))
                     }
                     .buttonStyle(PressStyle())
@@ -329,7 +332,7 @@ struct ChatThreadView: View {
                             if sending { ProgressView(value: files.isEmpty ? nil : progress).progressViewStyle(.circular).tint(Palette.startGlyph) }
                             else { Image(systemName: "arrow.up").font(.mark(17, .heavy)).foregroundStyle(Palette.startGlyph) }
                         }
-                        .frame(width: 40, height: 40).background(Palette.ink, in: Circle())
+                        .frame(width: 40, height: 40).background(Palette.action, in: Circle())
                     }
                     .buttonStyle(PressStyle())
                     .disabled(sending)

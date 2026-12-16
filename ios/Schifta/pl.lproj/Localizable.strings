@@ -1096,7 +1096,7 @@
 "Gemini: am Computer unter Settings, Connected Apps, Custom apps. Google schaltet das nach und nach frei, offiziell bisher nur in den USA." = "Gemini: na komputerze w Settings, Connected Apps, Custom apps. Google udostępnia to stopniowo, oficjalnie na razie tylko w USA.";
 "Claude, ChatGPT, Gemini und Muse" = "Claude, ChatGPT, Gemini i Muse";
 "Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Schifta." = "Claude, ChatGPT lub Gemini pracują ze Schiftą przez konektor.";
-"Schwarz, Links kupfer" = "Czarny, miedziane linki";
+"Schwarz, Links blau" = "Czarny, niebieskie linki";
 "Lieber tippen" = "Wolę pisać";
 "Sprechen" = "Mów";
 "Zuhören beenden" = "Zakończ słuchanie";
@@ -1131,3 +1131,5 @@
 "Einsatz planen" = "Zaplanuj zmianę";
 "Mitarbeiter einladen" = "Zaproś pracownika";
 "Abwesenheit" = "Nieobecność";
+"Danke. Ab jetzt denke ich mit. Was steht an?" = "Dziękuję. Od teraz myślę razem z tobą. Co robimy?";
+"Hat nicht geklappt. Tippe noch einmal." = "Nie udało się. Stuknij jeszcze raz.";

@@ -131,7 +131,7 @@ struct PickChip<Lead: View>: View {
             }
             .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
             .padding(.horizontal, 17).frame(minHeight: 46)
-            .background(on ? Palette.ink : Palette.fill, in: Capsule())
+            .background(on ? Palette.action : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

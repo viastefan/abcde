@@ -153,7 +153,7 @@ struct TaskDetailView: View {
                         Text(task.isComplete ? T("Abschließen und weitergeben") : T("Alles abschließen, %d offen", task.totalCount - task.doneCount)).font(.pt(18, .bold))
                     }
                 }
-                .foregroundStyle(Palette.paper).frame(maxWidth: .infinity, minHeight: 60).background(Palette.ink, in: Capsule())
+                .foregroundStyle(Palette.paper).frame(maxWidth: .infinity, minHeight: 60).background(Palette.action, in: Capsule())
             }
             .buttonStyle(PressStyle()).disabled(finishing)
         }

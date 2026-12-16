@@ -273,7 +273,7 @@ struct MaterialNativeView: View {
             }
             Button { Haptics.tap(); start = Start(label: nil) } label: {
                 Text(T("Etwas anderes")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
-                    .padding(.horizontal, 30).frame(minHeight: 54).background(Palette.ink, in: Capsule())
+                    .padding(.horizontal, 30).frame(minHeight: 54).background(Palette.action, in: Capsule())
             }
             .buttonStyle(PressStyle())
         }
@@ -375,7 +375,7 @@ struct MaterialNewSheet: View {
                     TextField(T("Etwas anderes"), text: $other).submitLabel(.done).onSubmit(addTyped).fieldStyle()
                     if !typed.isEmpty {
                         Button(action: addTyped) {
-                            Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 52, height: 52).background(Palette.ink, in: Circle())
+                            Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 52, height: 52).background(Palette.action, in: Circle())
                         }
                         .buttonStyle(PressStyle()).accessibilityLabel(T("Hinzufügen"))
                     }
