@@ -822,7 +822,7 @@ struct SheetGrip: View {
             }
         }
         .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0.06)], startPoint: .top, endPoint: .bottom), lineWidth: 0.7))
-        .padding(.top, 8)
+        .padding(.top, 11)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -831,7 +831,14 @@ struct SheetGrip: View {
 extension View {
     /// Ein Aussehen für jedes Fenster von unten: Glas-Griff und runde Ecken.
     func schiftaSheet() -> some View {
-        overlay(alignment: .top) { SheetGrip().ignoresSafeArea(edges: .top) }
+        // Der Griff hat seinen eigenen Streifen: genug Luft darunter, nichts scrollt durch ihn hindurch.
+        padding(.top, Metrics.gripSpace)
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [Palette.paper, Palette.paper.opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 18).padding(.top, Metrics.gripSpace).allowsHitTesting(false)
+            }
+            .overlay(alignment: .top) { SheetGrip() }
+            .background(Palette.paper.ignoresSafeArea())
             .presentationDragIndicator(.hidden)
             .presentationCornerRadius(Metrics.sheetRadius)
     }

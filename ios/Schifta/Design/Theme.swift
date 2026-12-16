@@ -110,6 +110,8 @@ enum Metrics {
     static let fieldRadius: CGFloat = 24
     /// Fenster von unten: so rund wie das Gerät selbst (Stefan, 16.12.2026).
     static let sheetRadius: CGFloat = 54
+    /// Streifen für den Griff oben im Fenster.
+    static let gripSpace: CGFloat = 28
     static let pagePadding: CGFloat = 20
     /// Abstand zwischen den Abschnitten auf „Heute", überall derselbe (Stefan, 15.12.2026).
     static let sectionGap: CGFloat = 40

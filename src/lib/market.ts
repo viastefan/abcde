@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "crypto";
 import { marketSide, sideOf } from "./demo-room";
 import { distanceMeters } from "./geo";
-import { GIG_KINDS, RADII, TEAM_MAX, gigMinutes, overlaps, type BookingStatus, type BookingView, type GigKind, type GigView, type MarketMessage, type Pay, type PersonCard, type PersonLite, type PersonView, type Rating, type TeamView } from "./market-data";
+import { GEAR, GIG_KINDS, LANGS, RADII, SLOTS, TEAM_MAX, gigMinutes, matchGig, matchPerson, overlaps, profileComplete, type Match, type Skills, type Wishes, type BookingStatus, type BookingView, type GigKind, type GigView, type MarketMessage, type Pay, type PersonCard, type PersonLite, type PersonView, type Rating, type TeamView } from "./market-data";
 import { notifyUser } from "./notify";
 import { berlinDateStr, berlinWallMs } from "./planist";
 import { nearestPlace, searchPlaces } from "./places";
@@ -21,7 +21,7 @@ export type Gig = {
   id: string; companyId: string; companyName: string; demo?: boolean | string; postedBy: string; title: string; kind: GigKind; date: string; start: string; end: string; pay: Pay; spots: number;
   mode: "sofort" | "auswahl"; note?: string; material: boolean; zip: string; city: string; lat: number; lng: number; address?: string; site?: string; cancelled?: boolean; createdAt: string; bookings: Booking[];
 };
-export type Person = PersonLite & { zip: string; city: string; lat: number; lng: number; radiusKm: number; kinds: GigKind[]; about?: string; active: boolean; demo?: boolean | string; createdAt: string; teamId?: string };
+export type Person = PersonLite & { zip: string; city: string; lat: number; lng: number; radiusKm: number; kinds: GigKind[]; about?: string; active: boolean; demo?: boolean | string; createdAt: string; teamId?: string } & Skills & Wishes;
 export type Team = { id: string; name: string; code: string; owner: string; people: PersonLite[]; createdAt: string };
 
 const low = (s: string) => s.trim().toLowerCase();
@@ -48,16 +48,27 @@ function card(p: Person | null, b: PersonLite, all: Gig[]): PersonCard {
   const own = all.flatMap((g) => g.bookings.filter((x) => inTeam(x, email)).map((x) => ({ g, x })));
   const jobs = own.filter(({ g, x }) => x.status === "bestaetigt" && stateOf(g) === "vorbei").length;
   const broken = own.filter(({ x }) => x.late).length;
-  return { email: b.email, name: p?.name || b.name, avatarUrl: p?.avatarUrl || b.avatarUrl, city: p?.city || "", about: p?.about, kinds: p?.kinds || [], ...avg(own.map(({ x }) => x.forWorker)), jobs, kept: jobs + broken > 2 ? Math.round((jobs / (jobs + broken)) * 100) : 100, since: p?.createdAt || "" };
+  return { email: b.email, name: p?.name || b.name, avatarUrl: p?.avatarUrl || b.avatarUrl, city: p?.city || "", about: p?.about, kinds: p?.kinds || [], ...avg(own.map(({ x }) => x.forWorker)), jobs, kept: jobs + broken > 2 ? Math.round((jobs / (jobs + broken)) * 100) : 100, since: p?.createdAt || "", ...skillsOf(p) };
+}
+const skillsOf = (p: Person | null): Skills => (p ? { ...(p.years !== undefined ? { years: p.years } : {}), ...(p.gear?.length ? { gear: p.gear } : {}), ...(p.langs?.length ? { langs: p.langs } : {}), ...(p.insured ? { insured: true } : {}) } : {});
+const kmTo = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => Math.max(1, Math.round(distanceMeters(a, b) / 1000));
+/** Schon geschaffte Aufträge derselben Art. */
+const doneOf = (email: string, kind: GigKind, all: Gig[]) => all.filter((g) => g.kind === kind && stateOf(g) === "vorbei" && g.bookings.some((b) => b.status === "bestaetigt" && inTeam(b, email))).length;
+
+/** Passt der Auftrag zu mir? Eigene Zusagen und der Dienstplan zählen als „keine Zeit". */
+export function matchFor(p: Person, g: Gig, all: Gig[], plan: ScheduleEntry[]): Match {
+  const email = low(p.email);
+  const busy = all.some((x) => x.id !== g.id && !x.cancelled && overlaps(x, g) && x.bookings.some((b) => b.status === "bestaetigt" && inTeam(b, email))) || plan.some((x) => x.endTime && overlaps({ date: x.date, start: x.startTime, end: x.endTime }, g));
+  return matchGig(p, g, { km: kmTo(p, g), done: doneOf(email, g.kind, all), busy });
 }
 
 export function personView(p: Person, all: Gig[]): PersonView {
-  return { ...card(p, p, all), zip: p.zip, lat: p.lat, lng: p.lng, radiusKm: p.radiusKm, active: p.active };
+  return { ...card(p, p, all), zip: p.zip, lat: p.lat, lng: p.lng, radiusKm: p.radiusKm, active: p.active, ...(p.days?.length ? { days: p.days } : {}), ...(p.slots?.length ? { slots: p.slots } : {}), ...(p.minRate ? { minRate: p.minRate } : {}), complete: profileComplete(p) };
 }
 
 /** Ein Auftrag aus Sicht einer Person. `full` = der Betrieb selbst. */
 export function gigView(g: Gig, email: string, all: Gig[], people: Map<string, Person>, opts: { full?: boolean; from?: { lat: number; lng: number } } = {}): GigView {
-  const view = (b: Booking): BookingView => ({ person: card(people.get(low(b.email)) || null, b, all), size: b.size, ...(b.team ? { team: { name: b.team.name, people: b.team.people } } : {}), status: b.status, at: b.at, messages: b.messages, forWorker: b.forWorker, forLead: b.forLead });
+  const view = (b: Booking): BookingView => { const p = people.get(low(b.email)) || null, c = card(p, b, all); return { person: c, ...(opts.full ? { match: matchPerson(c, g, { km: p ? kmTo(p, g) : null, reach: p?.radiusKm || 25, done: doneOf(low(b.email), g.kind, all) }) } : {}), size: b.size, ...(b.team ? { team: { name: b.team.name, people: b.team.people } } : {}), status: b.status, at: b.at, messages: b.messages, forWorker: b.forWorker, forLead: b.forLead }; };
   const mineB = opts.full ? undefined : [...g.bookings].reverse().find((b) => inTeam(b, email));
   const open = opts.full || mineB?.status === "bestaetigt";
   const round = (n: number) => Math.round(n * 100) / 100;
@@ -86,6 +97,17 @@ export function placeOf(v: unknown): { zip: string; city: string; lat: number; l
   return hit ? { zip: hit.zip, city: hit.place, lat: hit.lat, lng: hit.lng } : null;
 }
 
+/** Angetippte Profil-Angaben: was mitkommt, wird geprüft übernommen, der Rest bleibt. */
+function wishesOf(raw: Record<string, unknown>, old: Person | null): Skills & Wishes {
+  const pick = <T extends string>(key: string, allowed: readonly T[], was?: T[]) => (Array.isArray(raw[key]) ? allowed.filter((x) => (raw[key] as unknown[]).includes(x)) : was || []);
+  const num = (key: string, max: number, was?: number) => { if (!(key in raw)) return was; const n = Number(String(raw[key] ?? "").replace(",", ".")); return raw[key] !== null && raw[key] !== "" && Number.isFinite(n) && n >= 0 ? Math.min(max, Math.round(n * 100) / 100) : undefined; };
+  const gear = pick("gear", GEAR, old?.gear), langs = pick("langs", LANGS, old?.langs), slots = pick("slots", SLOTS, old?.slots);
+  const days = Array.isArray(raw.days) ? [0, 1, 2, 3, 4, 5, 6].filter((d) => (raw.days as unknown[]).includes(d)) : old?.days || [];
+  const years = num("years", 60, old?.years), minRate = num("minRate", 500, old?.minRate);
+  const insured = typeof raw.insured === "boolean" ? raw.insured : old?.insured;
+  return { ...(gear.length ? { gear } : {}), ...(langs.length ? { langs } : {}), ...(slots.length ? { slots } : {}), ...(days.length ? { days } : {}), ...(years !== undefined ? { years: Math.round(years) } : {}), ...(minRate ? { minRate } : {}), ...(insured ? { insured: true } : {}) };
+}
+
 export async function savePerson(u: StoredUser, side: string, raw: Record<string, unknown>): Promise<Person> {
   const old = await getPerson(u.email);
   const place = raw.place ? placeOf(raw.place) : old;
@@ -96,6 +118,7 @@ export async function savePerson(u: StoredUser, side: string, raw: Record<string
     radiusKm: RADII.includes(Number(raw.radiusKm)) ? Number(raw.radiusKm) : old?.radiusKm || 25,
     kinds: Array.isArray(raw.kinds) ? GIG_KINDS.filter((k) => (raw.kinds as unknown[]).includes(k)) : old?.kinds || [],
     ...("about" in raw ? (txt(raw.about, 300) ? { about: txt(raw.about, 300) } : {}) : old?.about ? { about: old.about } : {}),
+    ...wishesOf(raw, old),
     active: typeof raw.active === "boolean" ? raw.active : old?.active ?? true, ...(side ? { demo: side } : {}), createdAt: old?.createdAt || new Date().toISOString(), ...(old?.teamId ? { teamId: old.teamId } : {}),
   };
   await putJson(personPath(u.email), next);

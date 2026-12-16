@@ -26,93 +26,80 @@ struct SiteEditorSheet: View {
     private var ready: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty && (existing != nil || !services.isEmpty || options == nil) }
 
     private struct Ignore: Decodable {}
+    @State private var open = ""
+
+    private var kindNow: SiteIconKind { SiteIconKind.by(icon) ?? SiteIconKind.guess(name) }
+    private var serviceText: String {
+        if services.isEmpty { return T("Auswählen") }
+        if services.count > 1 { return T("%d gewählt", services.count) }
+        return options?.services?.items.first { $0.id == services[0].id }?.name ?? T("1 gewählt")
+    }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(existing == nil ? T("Neues Objekt") : T("Objekt bearbeiten")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
-                        Text(T("Name, Ort und Hinweise für das Team.")).font(Typo.body).foregroundStyle(Palette.soft)
-                    }
-
-                    photoField
-                    fields
-                    if existing == nil, let options {
-                        VStack(alignment: .leading, spacing: 10) {
-                            label(T("Reinigungsart"))
-                            ServicePick(options: options, value: $services)
-                        }
-                    }
-
-                    if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
-                    Button { save() } label: {
-                        Group { if busy { ProgressView().tint(.white) } else { Text(T("Speichern")) } }
-                            .font(.pt(19, .heavy)).foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 58)
-                            .background(ready ? Palette.live : Palette.faint.opacity(0.55), in: Capsule())
-                    }
-                    .buttonStyle(PressStyle()).disabled(busy || !ready)
+        FormSheet(title: existing == nil ? T("Neues Objekt") : T("Objekt bearbeiten"), button: T("Speichern"), ready: ready, busy: busy, error: error, go: save) {
+            VStack(spacing: 10) {
+                HStack(spacing: 14) {
+                    SiteBadgePreview(kind: kindNow, color: color)
+                    TextField(T("Name"), text: $name, prompt: Text(T("Name")).foregroundStyle(Palette.faint))
+                        .font(.pt(24, .bold)).tracking(-0.4).foregroundStyle(Palette.ink)
+                        .disabled(existing != nil).opacity(existing != nil ? 0.6 : 1)
                 }
-                .padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 32)
+                .padding(.horizontal, 18).padding(.vertical, 18)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                TextField(T("Adresse"), text: $address, prompt: Text(T("Adresse")).foregroundStyle(Palette.faint), axis: .vertical)
+                    .font(Typo.body).foregroundStyle(Palette.ink).lineLimit(1...3).textContentType(.fullStreetAddress)
+                    .padding(.horizontal, 22).padding(.vertical, 21)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             }
-            .pageBackground()
-            .scrollDismissesKeyboard(.interactively)
-            .task {
-                struct R: Decodable { var options: OnSiteResponse.Options? }
-                if existing == nil, let r: R = try? await state.api.get("api/onsite", query: ["options": "1"]) { options = r.options }
+            FormCard {
+                if existing == nil, let options {
+                    FormRow(id: "service", symbol: "sparkles", title: T("Reinigungsart"), value: serviceText, missing: services.isEmpty, open: $open) {
+                        ServicePick(options: options, value: $services, plain: true)
+                    }
+                }
+                FormRow(id: "kind", symbol: kindNow.symbol, title: T("Branche"), value: T(kindNow.title), open: $open) {
+                    VStack(alignment: .leading, spacing: 18) {
+                        SiteIconPicker(selection: shownIcon)
+                        SiteColorPicker(selection: shownColor)
+                    }
+                }
+                photoField
+                FormRow(id: "note", symbol: "key.fill", title: T("Hinweis fürs Team"), value: note.isEmpty ? "" : "1", open: $open) {
+                    TextField(T("Schlüssel, Zugang, Besonderheiten"), text: $note, axis: .vertical).lineLimit(2...6).fieldStyle()
+                }
             }
-            .onAppear {
-                if let e = existing { name = e.name; address = e.address ?? ""; note = e.note ?? ""; icon = e.icon ?? SiteIconStore.shared.icons[e.name.lowercased()] ?? ""; color = SiteIconStore.parse(e.color) ?? SiteIconStore.shared.colors[e.name.lowercased()] ?? 0 }
-            }
+        }
+        .task {
+            struct R: Decodable { var options: OnSiteResponse.Options? }
+            if existing == nil, let r: R = try? await state.api.get("api/onsite", query: ["options": "1"]) { withAnimation(.schifta) { options = r.options } }
+        }
+        .onAppear {
+            if let e = existing { name = e.name; address = e.address ?? ""; note = e.note ?? ""; icon = e.icon ?? SiteIconStore.shared.icons[e.name.lowercased()] ?? ""; color = SiteIconStore.parse(e.color) ?? SiteIconStore.shared.colors[e.name.lowercased()] ?? 0 }
         }
     }
 
     private var shownIcon: Binding<String> {
-        Binding(get: { icon.isEmpty ? SiteIconKind.guess(name).id : icon }, set: { icon = $0 })
+        // Andere Branche: die Farbe geht mit, außer sie wurde schon selbst gewählt.
+        Binding(get: { kindNow.id }, set: { icon = $0 })
     }
     private var shownColor: Binding<UInt32> {
-        Binding(get: { color == 0 ? (SiteIconKind.by(icon) ?? SiteIconKind.guess(name)).color : color }, set: { color = $0 })
+        Binding(get: { color == 0 ? kindNow.color : color }, set: { color = $0 })
     }
     private var photoField: some View {
         PhotosPicker(selection: $photoItem, matching: .images) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 32, style: .continuous).fill(Palette.surface)
+            VStack(spacing: 0) {
+                FormRowLabel(symbol: "camera.fill", title: T("Foto"), value: photoData == nil ? "" : T("Ändern"))
                 if let d = photoData, let ui = UIImage(data: d) {
-                    Image(uiImage: ui).resizable().scaledToFill().clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
-                } else {
-                    VStack(spacing: 8) {
-                        Image("i3d-objekte").resizable().scaledToFit().frame(width: 54, height: 54)
-                        Text(T("Foto hinzufügen")).font(Typo.strong).foregroundStyle(Palette.ink)
-                    }
+                    Image(uiImage: ui).resizable().scaledToFill().frame(maxWidth: .infinity).frame(height: 160)
+                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .padding(.horizontal, 14).padding(.bottom, 10)
                 }
             }
-            .frame(height: 170).frame(maxWidth: .infinity)
         }
+        .buttonStyle(.plain)
         .onChange(of: photoItem) { _, item in
             Task { if let d = try? await item?.loadTransferable(type: Data.self) { withAnimation(.schifta) { photoData = d } } }
         }
-    }
-    private var fields: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            label(T("Name"))
-            HStack(spacing: 12) {
-                SiteBadgePreview(kind: SiteIconKind.by(icon) ?? SiteIconKind.guess(name), color: color)
-                TextField(T("z. B. Praxis Dr. Sommer"), text: $name).fieldStyle().disabled(existing != nil).opacity(existing != nil ? 0.6 : 1)
-            }
-            label(T("Icon"))
-            SiteIconPicker(selection: shownIcon)
-            label(T("Farbe"))
-            SiteColorPicker(selection: shownColor)
-            label(T("Adresse"))
-            TextField(T("Straße, PLZ Ort"), text: $address, axis: .vertical).lineLimit(1...3).fieldStyle()
-            label(T("Hinweis fürs Team"))
-            TextField(T("Schlüssel, Zugang, Besonderheiten"), text: $note, axis: .vertical).lineLimit(3...6).fieldStyle()
-        }
-    }
-
-    private func label(_ t: String) -> some View {
-        Text(t).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
     }
 
     private func save() {
@@ -190,17 +177,18 @@ struct InviteSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 FloatingFaces(members: members, newName: cleanName.isEmpty ? cleanEmail : cleanName, done: sent)
-                    .frame(height: focus == nil ? 168 : 120)
+                    .frame(height: focus == nil ? 150 : 104)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(title).font(Typo.largeTitle).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.75)
                         .contentTransition(.opacity)
-                    Text(subtitle).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                    Text(subtitle).id(subtitle).transition(.opacity).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 14)
                 if !sent { form.padding(.top, 18) }
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 24).padding(.bottom, 12)
+            .padding(.horizontal, 24).padding(.top, 26).padding(.bottom, 12)
         }
+        .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }
@@ -215,7 +203,7 @@ struct InviteSheet: View {
         return T("Dein Team wartet")
     }
     private var subtitle: String {
-        guard let result else { return T("Name und E-Mail reichen. Die Einladung kommt sofort per Mail.") }
+        guard let result else { return roleText }
         return result.mailSent == false
             ? T("Die Mail ging nicht raus. Teile den Link direkt.")
             : T("%@ bekommt gleich eine Mail und ist nach dem Anmelden dabei.", cleanName.isEmpty ? cleanEmail : cleanName)
@@ -237,9 +225,6 @@ struct InviteSheet: View {
                 }
             }
             .padding(4).background(Palette.fill, in: Capsule())
-            Text(roleText).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, 10).padding(.horizontal, 6)
-                .id(role).transition(.opacity)
-
             VStack(spacing: 10) {
                 if role == "worker" {
                     TextField(T("Name"), text: $name).textContentType(.name).submitLabel(.next)
@@ -514,7 +499,7 @@ struct PayrollAdminView: View {
                     ForEach(months, id: \.self) { m in
                         let on = (month ?? res?.month) == m
                         Button { month = m; Task { await load() } } label: {
-                            Text(label(m)).font(Typo.strong).foregroundStyle(on ? .white : Palette.ink)
+                            Text(label(m)).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                                 .padding(.horizontal, 16).padding(.vertical, 10)
                                 .background(on ? Palette.ink : Palette.surface, in: Capsule())
                         }.buttonStyle(PressStyle())

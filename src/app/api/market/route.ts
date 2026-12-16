@@ -4,7 +4,7 @@ import { findUser, saveUser } from "@/lib/auth";
 import { adminCompanyOf, companyMembers, companyOfUser } from "@/lib/company";
 import { marketSide, sideOf } from "@/lib/demo-room";
 import { distanceMeters } from "@/lib/geo";
-import { announce, cancelGig, decideGig, employersIds, getGig, getPerson, getTeam, gigView, joinTeam, leaveGig, leaveTeam, listGigs, makeTeam, MarketError, personView, postGig, rateGig, savePerson, stateOf, takeGig, teamView, txt, writeGig, type Gig, type Person } from "@/lib/market";
+import { announce, cancelGig, decideGig, employersIds, getGig, getPerson, getTeam, gigView, joinTeam, leaveGig, leaveTeam, listGigs, makeTeam, matchFor, MarketError, personView, postGig, rateGig, savePerson, stateOf, takeGig, teamView, txt, writeGig, type Gig, type Person } from "@/lib/market";
 import type { MarketData } from "@/lib/market-data";
 import { ensureDemoMarket } from "@/lib/market-demo";
 import { notifyUser } from "@/lib/notify";
@@ -12,6 +12,8 @@ import { nearestPlace, searchPlaces } from "@/lib/places";
 import { rateLimitOk } from "@/lib/ratelimit";
 import { currentUser } from "@/lib/session";
 import { listJson } from "@/lib/store";
+import { RADII } from "@/lib/market-data";
+import type { ScheduleEntry } from "@/lib/types";
 
 /**
  * Marktplatz: GET liefert alles für die Seite, POST {action} ändert genau eine
@@ -32,7 +34,7 @@ type Who = NonNullable<Awaited<ReturnType<typeof who>>>;
 
 async function data(w: Who, req: Request): Promise<MarketData> {
   const email = low(w.me.email);
-  const [gigs, list, person] = await Promise.all([listGigs(w.demo), listJson<Person>("tmax/market/people/"), getPerson(email)]);
+  const [gigs, list, person, plan] = await Promise.all([listGigs(w.demo), listJson<Person>("tmax/market/people/"), getPerson(email), listJson<ScheduleEntry>(`tmax/schedule/${encodeURIComponent(email)}/`)]);
   const people = new Map(list.map((p) => [low(p.email), p]));
   // Ohne Profil: grob aus der Verbindung, sonst das erste Objekt, sonst München.
   const h = req.headers;
@@ -40,7 +42,9 @@ async function data(w: Who, req: Request): Promise<MarketData> {
   const guess = h.get("x-vercel-ip-latitude") && Number.isFinite(lat) && Number.isFinite(lng) ? { city: decodeURIComponent(h.get("x-vercel-ip-city") || ""), zip: "", lat, lng } : null;
   const site = w.own?.sites?.[0];
   const around = guess && !w.demo ? guess : site ? { city: site.city || "", zip: site.zip || "", lat: site.lat, lng: site.lng } : { city: w.demo ? "Landshut" : "München", zip: "", lat: w.demo ? 48.54 : 48.137, lng: w.demo ? 12.15 : 11.575 };
-  const here = person ? { city: person.city, zip: person.zip, lat: person.lat, lng: person.lng, radiusKm: person.radiusKm } : { ...around, radiusKm: 50 };
+  // Ohne Profil darf man den Umkreis trotzdem ausprobieren (?km=25).
+  const ask = Number(new URL(req.url).searchParams.get("km"));
+  const here = person ? { city: person.city, zip: person.zip, lat: person.lat, lng: person.lng, radiusKm: person.radiusKm } : { ...around, radiusKm: RADII.includes(ask) ? ask : 50 };
   if (!here.city) here.city = nearestPlace(here.lat, here.lng);
   const from = { lat: here.lat, lng: here.lng };
   const view = (g: Gig, full = false) => gigView(g, email, gigs, people, { full, from });
@@ -50,7 +54,7 @@ async function data(w: Who, req: Request): Promise<MarketData> {
   return {
     me: person ? personView(person, gigs) : null,
     here,
-    gigs: foreign.filter((g) => stateOf(g) === "offen" && distanceMeters(from, g) <= here.radiusKm * 1000).map((g) => view(g)).filter((g) => !g.mine || g.mine.status === "zurueck" || g.mine.status === "abgelehnt").sort(byTime).slice(0, 120),
+    gigs: foreign.filter((g) => stateOf(g) === "offen" && distanceMeters(from, g) <= here.radiusKm * 1000).map((g) => ({ ...view(g), ...(person ? { match: matchFor(person, g, gigs, plan) } : {}) })).filter((g) => !g.mine || g.mine.status === "zurueck" || g.mine.status === "abgelehnt").sort((a, b) => (b.match?.score || 0) - (a.match?.score || 0) || byTime(a, b)).slice(0, 120),
     mine: foreign.map((g) => view(g)).filter((g) => g.mine && g.mine.status !== "zurueck" && g.mine.status !== "abgelehnt").sort((a, b) => byTime(b, a)).slice(0, 60),
     posted: w.own ? gigs.filter((g) => g.companyId === w.own!.id).map((g) => view(g, true)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 80) : null,
     team: team && team.people.length ? teamView(team) : null,
