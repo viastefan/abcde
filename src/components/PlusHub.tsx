@@ -18,16 +18,16 @@ import Sheet from "./Sheet";
 
 export type HubKind = "task" | "plan" | "site" | "invite" | "absence" | "material" | "message" | "note" | "nachtrag";
 
-const META: Record<HubKind, { icon: string; key: string; tone: string }> = {
-  task: { icon: "aufgaben", key: "hub.task", tone: "#4f8a6b" },
-  plan: { icon: "kalender", key: "hub.plan", tone: "#4c74a8" },
-  site: { icon: "home", key: "hub.site", tone: "#3f8c8c" },
-  invite: { icon: "team", key: "hub.invite", tone: "#7a64a8" },
-  absence: { icon: "sanduhr", key: "hub.absence", tone: "#b08a3c" },
-  material: { icon: "putzmittel", key: "hub.material", tone: "#8a7360" },
-  message: { icon: "chat", key: "hub.message", tone: "#c2581f" },
-  note: { icon: "dokumente", key: "hub.note", tone: "#8a7360" },
-  nachtrag: { icon: "uhr", key: "hub.nachtrag", tone: "#4c74a8" },
+const META: Record<HubKind, { icon: string; key: string }> = {
+  task: { icon: "aufgaben", key: "hub.task" },
+  plan: { icon: "kalender", key: "hub.plan" },
+  site: { icon: "home", key: "hub.site" },
+  invite: { icon: "team", key: "hub.invite" },
+  absence: { icon: "sanduhr", key: "hub.absence" },
+  material: { icon: "putzmittel", key: "hub.material" },
+  message: { icon: "chat", key: "hub.message" },
+  note: { icon: "dokumente", key: "hub.note" },
+  nachtrag: { icon: "uhr", key: "hub.nachtrag" },
 };
 
 /** Reihenfolge je Seite; was die Person nicht darf, fällt weg. */
@@ -117,7 +117,7 @@ export default function PlusHub({
 
   const send = () => onAsk(text.trim());
   const tile = (k: HubKind, wideTile = false) => (
-    <button key={k} type="button" className={`ph-tile ${wideTile ? "is-wide" : ""}`} style={{ ["--tone" as string]: META[k].tone }} onClick={() => onPick(k)}>
+    <button key={k} type="button" className={`ph-tile ${wideTile ? "is-wide" : ""}`} onClick={() => onPick(k)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={`/icons3d/${META[k].icon}.png`} alt="" aria-hidden />
       <span>{t(META[k].key)}</span>

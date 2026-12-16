@@ -258,7 +258,6 @@ enum CreateKind: String, Identifiable {
 struct CreateHubSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
     let order: [CreateKind]
     let pick: (CreateKind) -> Void
     @State private var question = ""
@@ -279,16 +278,16 @@ struct CreateHubSheet: View {
         return 38 + 62 + 16 + wide + rows * (tall + gap) + 14
     }
 
-    private func meta(_ k: CreateKind) -> (image: String, title: String, tone: UInt32) {
+    private func meta(_ k: CreateKind) -> (image: String, title: String) {
         switch k {
-        case .task: return ("i3d-aufgaben", T("Aufgaben"), 0x4F8A6B)
-        case .plan: return ("i3d-kalender", T("Planen"), 0x4C74A8)
-        case .site: return ("i3d-home", T("Objekt"), 0x3F8C8C)
-        case .invite: return ("i3d-team", T("Einladen"), 0x7A64A8)
-        case .absence: return ("i3d-sanduhr", T("Abwesend"), 0xB08A3C)
-        case .material: return ("i3d-putzmittel", T("Material"), 0x8A7360)
-        case .message: return ("i3d-chat", T("Nachricht"), 0xC2581F)
-        case .ai: return ("i3d-zauber", T("Aven"), 0x1A1916)
+        case .task: return ("i3d-aufgaben", T("Aufgaben"))
+        case .plan: return ("i3d-kalender", T("Planen"))
+        case .site: return ("i3d-home", T("Objekt"))
+        case .invite: return ("i3d-team", T("Einladen"))
+        case .absence: return ("i3d-sanduhr", T("Abwesend"))
+        case .material: return ("i3d-putzmittel", T("Material"))
+        case .message: return ("i3d-chat", T("Nachricht"))
+        case .ai: return ("i3d-zauber", T("Aven"))
         }
     }
 
@@ -358,21 +357,19 @@ struct CreateHubSheet: View {
                     Text(hint(k)).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                 }
                 Spacer(minLength: 0)
-                // In der Farbe der Kachel, im Dunkeln etwas heller.
-                Image(systemName: "plus").font(.mark(16, .heavy)).foregroundStyle(.white)
-                    .frame(width: 40, height: 40)
-                    .background(Color(hex: m.tone).mix(with: .white, by: scheme == .dark ? 0.14 : 0), in: Circle())
+                Image(systemName: "plus").font(.mark(16, .heavy)).foregroundStyle(Palette.startGlyph)
+                    .frame(width: 40, height: 40).background(Palette.action, in: Circle())
             }
             .padding(.leading, 16).padding(.trailing, 18)
             .frame(maxWidth: .infinity).frame(height: Self.wide)
-            .background(Color(hex: m.tone).opacity(0.16), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
         }
         .buttonStyle(PressStyle())
     }
 
     private func hint(_ k: CreateKind) -> String {
         switch k {
-        case .task: return T("Für dich oder jemanden im Team")
+        case .task: return T("Für dich oder dein Team")
         case .plan: return T("Wer, wann und wo")
         case .site: return T("Adresse und Fotos")
         case .invite: return T("Per Link oder E-Mail")
@@ -383,7 +380,7 @@ struct CreateHubSheet: View {
         }
     }
 
-    /// Alle Kacheln gleich: Zeichen oben, Wort darunter, überall dieselbe Schriftgröße.
+    /// Alle Kacheln gleich und hellgrau, Farbe bringt nur das Zeichen mit (Stefan, 16.12.2026): Zeichen oben, Wort darunter, überall dieselbe Schriftgröße.
     private func tile(_ k: CreateKind) -> some View {
         let m = meta(k)
         return Button { tap(k) } label: {
@@ -394,7 +391,7 @@ struct CreateHubSheet: View {
             }
             .padding(.horizontal, 6)
             .frame(maxWidth: .infinity).frame(height: Self.tall)
-            .background(Color(hex: m.tone).opacity(0.15), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
         }
         .buttonStyle(PressStyle())
     }
