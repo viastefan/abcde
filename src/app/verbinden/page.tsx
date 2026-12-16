@@ -4,7 +4,7 @@ import { companyOfUser } from "@/lib/company";
 import { checkRequest, knownHost } from "@/lib/mcp/oauth";
 import { currentUser } from "@/lib/session";
 import { headers } from "next/headers";
-import ConnectConsent, { GoLogin } from "./ConnectConsent";
+import ConnectConsent, { GoLogin, NeueFirma } from "./ConnectConsent";
 
 export const metadata: Metadata = { title: "KI verbinden", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -23,7 +23,9 @@ export default async function VerbindenPage({ searchParams }: { searchParams: Pr
   const me = session && !session.demo ? await findUser(session.email) : null;
   if (!me) return <GoLogin />;
   const company = await companyOfUser(me);
-  if (!company || me.memberRole === "client") return <ConnectConsent problem="Dafür brauchst du eine Firma in Schifta. Leg sie zuerst in der App an." />;
+  if (me.memberRole === "client") return <ConnectConsent problem="Mit einem Kunden-Zugang lässt sich keine KI verbinden." />;
+  // Neu angemeldet und noch ohne Firma: direkt hier anlegen, dann weiter zum Erlauben.
+  if (!company) return <NeueFirma known={knownHost(r.redirectUri)} />;
   const u = new URL(r.redirectUri);
   const known = knownHost(r.redirectUri);
   return <ConnectConsent params={params} name={known || r.client.name} known={known} target={u.protocol === "https:" ? u.hostname : u.protocol === "http:" ? "diesem Rechner" : `der App ${u.protocol.replace(":", "")}`} company={company.name} person={me.email} />;

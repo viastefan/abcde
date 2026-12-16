@@ -15,6 +15,39 @@ export function GoLogin() {
   return <main className="vb"><Iris size={96} /></main>;
 }
 
+/** Angemeldet, aber noch ohne Firma: Firma direkt hier anlegen, danach geht es mit dem Erlauben weiter. */
+export function NeueFirma({ known }: { known?: string | null }) {
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function anlegen(e: React.FormEvent) {
+    e.preventDefault();
+    if (!name.trim()) { setError("Bitte einen Firmennamen angeben."); return; }
+    setBusy(true);
+    setError("");
+    const res = await fetch("/api/company", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "create", name: name.trim() }) }).catch(() => null);
+    const j = await res?.json().catch(() => null);
+    if (res?.ok) { location.reload(); return; }
+    setBusy(false);
+    setError(j?.error || "Das ging gerade nicht. Versuch es noch einmal.");
+  }
+
+  return (
+    <main className="vb"><form className="vb-box" onSubmit={(e) => void anlegen(e)}>
+      <div className="vb-pair">
+        {known && <BrandLogo id={LOGO[known]} size={60} label={known} className="text-ink" />}
+        <Iris size={72} />
+      </div>
+      <h1>Leg zuerst deine Firma an.</h1>
+      <p className="vb-sub">Danach kann {known || "deine KI"} Team, Objekte und Schichtplan für dich einrichten.</p>
+      <input className="vb-in" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name deiner Firma" maxLength={80} autoFocus autoComplete="organization" aria-label="Name deiner Firma" />
+      {error && <p className="vb-err" role="alert">{error}</p>}
+      <button type="submit" className="vb-btn" disabled={busy}>{busy ? "Lege an …" : "Firma anlegen und weiter"}</button>
+    </form></main>
+  );
+}
+
 export default function ConnectConsent(p: { problem?: string; params?: Record<string, string>; name?: string; known?: string | null; target?: string; company?: string; person?: string }) {
   const [busy, setBusy] = useState<"ja" | "nein" | null>(null);
   const [error, setError] = useState("");
@@ -49,7 +82,7 @@ export default function ConnectConsent(p: { problem?: string; params?: Record<st
       <p className="vb-sub">{p.company}, angemeldet als {p.person}</p>
       <ul className="vb-list">
         <li>Liest Pläne, Aufgaben, Team und Zeiten, die auch du siehst.</li>
-        <li>Plant Schichten, legt Objekte und Aufgaben an und schreibt Nachrichten in deinem Namen.</li>
+        <li>Plant Schichten, legt Objekte und Aufgaben an, lädt Mitarbeiter ein und schreibt Nachrichten in deinem Namen.</li>
         <li>Jede Aktion steht im Protokoll. Trennen kannst du jederzeit unter „KI verbinden“.</li>
       </ul>
       <p className={`vb-note ${p.known ? "" : "is-warn"}`}>

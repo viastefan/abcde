@@ -110,6 +110,23 @@ function UmzugPopup({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** Zweite Zeile der Überschrift wechselt: Screenshot, Foto, Excel, PDF, Text. Wort für Wort, ruhig. */
+const UZ_KEYS = ["site.uz.h2b", "site.uz.r2", "site.uz.r3", "site.uz.r4", "site.uz.r5"];
+function UzWechsel() {
+  const { t } = useT();
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setI((n) => (n + 1) % UZ_KEYS.length), 2800);
+    return () => window.clearInterval(id);
+  }, []);
+  return (
+    <span className="uzb-w" key={i} aria-live="polite">
+      {t(UZ_KEYS[i]).split(/\s+/).map((w, n) => <span key={n} className="uzb-wd" style={{ ["--w" as string]: n }}>{w} </span>)}
+    </span>
+  );
+}
+
 export default function SiteKompakt() {
   const [pop, setPop] = useState(false);
   const { t } = useT();
@@ -117,21 +134,17 @@ export default function SiteKompakt() {
   return (
     <>
       <SiteSchutz />
-      <section ref={ref} className={`kp kp-zwei${visible ? " is-sicht" : ""}`} aria-label={t("site.mp.h")}>
-        <div className="kp-in kp-duo">
-          <div className="kp-card">
-            <h3>{t("site.mp.h")}</h3>
-            <Jobs />
-            <Link href="/marktplatz" prefetch className="kp-btn">{t("site.mp.more")}</Link>
-          </div>
-          <div className="kp-card">
-            <h3>{t("site.uz.h2a")} <span>{t("site.uz.h2b")}</span></h3>
-            <p className="kp-from">{t("site.uz.from")}</p>
-            <Umzug />
-            <div className="kp-acts">
+      <section ref={ref} className={`kp uzb${visible ? " is-sicht" : ""}`} aria-label={t("site.uz.h2a")}>
+        <div className="uzb-in">
+          <div className="uzb-tx">
+            <h2 className="uzb-h">{t("site.uz.h2a")} <UzWechsel /></h2>
+            <p className="uzb-p">{t("site.uz.band")}</p>
+            <div className="uzb-acts">
+              <Link href="/wechsel" prefetch className="kp-btn">{t("site.uz.btn")}</Link>
               <button type="button" className="kp-more" onClick={() => setPop(true)}>{t("site.uz.pop.btn")}</button>
             </div>
           </div>
+          <div className="uzb-vis"><Umzug /></div>
         </div>
       </section>
       {pop && <UmzugPopup onClose={() => setPop(false)} />}

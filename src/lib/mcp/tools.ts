@@ -174,6 +174,47 @@ export const MCP_TOOLS: ToolDef[] = [
     },
   },
   {
+    name: "schifta_team_invite",
+    description: "Mitarbeiter einladen: Schifta schickt der Person einen Einladungs-Link per E-Mail, darüber tritt sie der Firma bei. Nur Admins. Lädt immer als Mitarbeiter ein (Admin-Zugang vergibt der Inhaber in der App). Für mehrere Personen mehrfach aufrufen.",
+    inputSchema: {
+      type: "object",
+      required: ["email"],
+      properties: {
+        email: { type: "string", description: "E-Mail der Person" },
+        name: { type: "string", description: "Vorname für die Anrede in der Mail (optional)" },
+        site: { type: "string", description: "Objekt, für das die Person eingeplant wird (optional)" },
+      },
+    },
+    async run(ctx, args) {
+      const fail = (error: string) => ({ ok: false, data: { error }, summary: error });
+      if (!ctx.isAdmin) return fail("Einladen darf die Leitung.");
+      const to = typeof args.email === "string" ? args.email.trim().toLowerCase() : "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to) || to.length > 254) return fail("Bitte eine gültige E-Mail angeben.");
+      if (to === ctx.user.email.toLowerCase()) return fail("Das ist die eigene Adresse.");
+      const { findMember } = await import("../company");
+      if (await findMember(to, ctx.company.id)) return fail(`${to} gehört schon zum Team.`);
+      const { createInvite, markInviteSent } = await import("../invites");
+      const { sendInviteLinkMail } = await import("../mail");
+      const { appBaseUrl } = await import("../appurl");
+      const invite = await createInvite(ctx.company, "worker", { email: ctx.user.email, name: ctx.user.name }, to, cleanText(args.site, 80));
+      const sent = await sendInviteLinkMail({
+        to,
+        companyName: ctx.company.name,
+        inviterName: ctx.user.name,
+        url: `${appBaseUrl()}/einladung/${invite.token}`,
+        greetName: cleanText(args.name, 40),
+        role: "worker",
+      }).catch(() => false);
+      await markInviteSent(invite.token, sent);
+      return {
+        ok: true,
+        data: { email: to, mailSent: sent, expiresAt: invite.expiresAt },
+        summary: sent ? `Einladung an ${to} verschickt` : `Einladung für ${to} angelegt, die Mail ging gerade nicht raus (in der App erneut senden)`,
+        targetEmail: to,
+      };
+    },
+  },
+  {
     name: "schifta_schedule_list",
     description: "Dienstplan-Einsätze einer Person in einem Zeitraum lesen (Standard: ab heute, 14 Tage).",
     inputSchema: {

@@ -76,13 +76,15 @@ export default function SiteSchutz() {
         <article className="sg-card">
           <div className="sg-tx"><h3>{t("site.schutz.s2t")}</h3><p>{t("site.schutz.s2p")}</p></div>
           <div className="sg-vis" aria-hidden>
-            <div className="sg-c sg-proto">
-              <ul>
-                {rows.map(([z, k, o], n) => (
-                  <li key={z} className={n === 2 ? "is-last" : ""} style={{ ["--n" as string]: n }}><i className="pr-ic"><Ico k={k} /></i><span><b>{t(`site.schutz.g.${k}`)}</b><small>{o}</small></span><time>{z}<small>Lena</small></time></li>
-                ))}
-              </ul>
-              <div className="sg-av"><Iris state="idle" size={22} tone="grau" /><span>{t("site.schutz.g.aven")}</span><em className="pr-lock" title={t("site.schutz.g.lock")}><Schloss /></em></div>
+            <div className="sg-pk">
+              <div className="pk-kopf"><Iris state="generating" size={26} tone="blau" /><span>{t("site.schutz.g.aven")}</span><em className="pk-seal"><Schloss />{t("site.schutz.g.lock")}</em></div>
+              {rows.map(([z, k, o], n) => (
+                <div key={z} className={`pk-row pk-r${n}${n === 2 ? " is-last" : ""}`}>
+                  <i className="pk-ic"><Ico k={k} /></i>
+                  <span className="pk-tx"><b>{t(`site.schutz.g.${k}`)}</b><small>{o}</small></span>
+                  <time className="pk-t">{z}</time>
+                </div>
+              ))}
             </div>
           </div>
         </article>
