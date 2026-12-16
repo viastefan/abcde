@@ -1714,12 +1714,12 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 }
 
 /* Orange Haupt-Buttons, Infoleiste minimal grau, H1 kleiner */
-.site-scope main .hero-stage .hero-ap-btn.is-dark, .dark .site-scope main .hero-stage .hero-ap-btn.is-dark { background: #C2581F !important; color: #fff !important; }
-.dark .site-scope main .hero-stage .hero-ap-btn.is-dark { background: #F08A4B !important; color: #1a0e06 !important; }
-.site-scope .site-head .site-btn, .site-scope .site-head .site-nav-in .site-btn, .site-scope .site-head .site-nav-in .site-btn * { background: #C2581F !important; color: #fff !important; }
+.site-scope main .hero-stage .hero-ap-btn.is-dark, .dark .site-scope main .hero-stage .hero-ap-btn.is-dark { background: var(--color-ink) !important; color: var(--color-paper, #fff) !important; }
+.dark .site-scope main .hero-stage .hero-ap-btn.is-dark { background: var(--color-ink) !important; color: var(--color-paper, #111) !important; }
+.site-scope .site-head .site-btn, .site-scope .site-head .site-nav-in .site-btn, .site-scope .site-head .site-nav-in .site-btn * { background: var(--color-ink) !important; color: var(--color-paper, #fff) !important; }
 .site-scope .site-head .site-nav-in .site-btn * { background: transparent !important; }
-.dark .site-scope .site-head .site-btn, .dark .site-scope .site-head .site-nav-in .site-btn { background: #F08A4B !important; color: #1a0e06 !important; }
-.dark .site-scope .site-head .site-nav-in .site-btn * { color: #1a0e06 !important; }
+.dark .site-scope .site-head .site-btn, .dark .site-scope .site-head .site-nav-in .site-btn { background: var(--color-ink) !important; color: var(--color-paper, #111) !important; }
+.dark .site-scope .site-head .site-nav-in .site-btn * { color: var(--color-paper, #111) !important; }
 .site-scope .site-bar, .site-scope .site-bar p { background: #f5f5f4 !important; }
 .dark .site-scope .site-bar, .dark .site-scope .site-bar p { background: rgba(255,255,255,.05) !important; }
 .site-scope main .hero-stage .hero-ap-h1 { font-size: clamp(24px, 2.9vw, 40px) !important; max-width: 24ch !important; }
@@ -1743,8 +1743,8 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 .site-scope main [class*="rounded-["]:not([class*="rounded-[99"]):not([class*="rounded-[999"]), .site-scope main .rounded-3xl, .site-scope main .rounded-2xl, .site-scope main .rounded-xl { border-radius: 6px !important; }
 .site-scope main .bz-ph { border-radius: calc(var(--ph) * .17) !important; }
 .site-scope .site-head [class*="rounded-"], .site-scope .site-head .site-btn, .site-scope .site-head .scj-btn { border-radius: 999px; }
-.site-scope .site-head a.site-cta, html.hero-on .site-head a.site-cta { background: #C2581F !important; color: #fff !important; box-shadow: none !important; }
-.dark .site-scope .site-head a.site-cta { background: #F08A4B !important; color: #1a0e06 !important; }
+.site-scope .site-head a.site-cta, html.hero-on .site-head a.site-cta { background: var(--color-ink) !important; color: var(--color-paper, #fff) !important; box-shadow: none !important; }
+.dark .site-scope .site-head a.site-cta { background: var(--color-ink) !important; color: var(--color-paper, #111) !important; }
 @media (max-width: 639px) { .site-scope main .hero-stage .hero-ap-h1 { font-size: clamp(20px, 5.4vw, 23px) !important; } }
 
 /* Infoleiste: Text exakt mittig; Handy: Logo weiter links */
@@ -1835,4 +1835,10 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
   .site-scope main .vr-t { display: none; }
   .site-scope main .vr-ctl { bottom: 30px; }
   .site-scope main .vr-prog { display: none; }
+}
+
+/* Handy: Hero-Buttons schmal, nicht ueber die ganze Breite */
+@media (max-width: 639px) {
+  .site-scope main .hero-stage .hero-ap-links { width: auto !important; align-items: center !important; }
+  .site-scope main .hero-stage .hero-ap-links > * { width: auto !important; min-width: 180px; padding-left: 22px !important; padding-right: 22px !important; }
 }
