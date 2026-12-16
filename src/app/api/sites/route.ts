@@ -3,7 +3,7 @@ import { after, NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfOwner, companyOfUser , adminCompanyOf } from "@/lib/company";
 import { storePhoto } from "@/lib/photos";
-import { fillStreetImages, listSites, STOCK_IMAGES, upsertSite } from "@/lib/sites";
+import { autoImageNow, fillStreetImages, listSites, shownImage, STOCK_IMAGES, upsertSite } from "@/lib/sites";
 import { currentUser } from "@/lib/session";
 import { linkSite } from "@/lib/sitelink";
 
@@ -19,7 +19,7 @@ export async function GET() {
   if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ sites: [] });
-  const sites = (await listSites(company.id)).map((s) => ({ ...s, imageUrl: s.imageUrl || (s.imageUrl === "" ? undefined : s.autoImageUrl), imageOff: s.imageUrl === "" || undefined }));
+  const sites = (await listSites(company.id)).map((s) => ({ ...s, imageUrl: shownImage(s), imageOff: s.imageUrl === "" || undefined }));
   // Ohne Karten-Schlüssel gar nicht erst fragen, sonst gälte die Adresse als geprüft.
   if (process.env.GOOGLE_MAPS_API_KEY || process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY) after(() => fillStreetImages(company.id, company.sites || []).catch(() => undefined));
   return NextResponse.json({ sites });
@@ -62,7 +62,10 @@ async function runPost(req: Request) {
     ...(imageUrl !== undefined ? { imageUrl } : {}),
   });
   await linkSite(company.id, { name, address: body?.address });
-  return NextResponse.json({ site });
+  // Adresse erkannt oder importiert: Aven holt das Außenbild gleich (Google), sonst passt es nach Branche.
+  if (!site.imageUrl && site.imageUrl !== "") await autoImageNow(company.id, name, site.address);
+  const fresh = (await listSites(company.id)).find((x) => x.slug === site.slug) || site;
+  return NextResponse.json({ site: { ...fresh, imageUrl: shownImage(fresh), imageOff: fresh.imageUrl === "" || undefined } });
 }
 
 export const POST = logged("objekt", runPost, (b) => `Objekt gespeichert${von(b.name, (b.site as Record<string, unknown>)?.name)}`);

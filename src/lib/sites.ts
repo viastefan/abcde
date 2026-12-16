@@ -32,6 +32,40 @@ export const STOCK_IMAGES = new Set([
   "objekt-bad", "glas-reinigung-2", "team-buero", "fenster-reinigung-1", "reinigungswagen-1", "boden-saugen-1",
 ]);
 
+/**
+ * Aven ordnet ein passendes Beispielbild nach Branche zu, wenn die Adresse da ist, aber Google
+ * kein Straßenbild hat (oder noch keins geholt wurde). Nur Namen-Stichworte, nichts erfunden.
+ */
+const STOCK_BY_WORD: [RegExp, string][] = [
+  [/praxis|arzt|zahn|klinik|therap|apotheke/i, "praxis-raum-1"],
+  [/schule|kita|kindergarten|uni|hort/i, "schule-raum-1"],
+  [/fitness|gym|sport|studio/i, "gym-schifta"],
+  [/hotel|pension|hostel/i, "hotel-reinigung-1"],
+  [/restaurant|gasth|cafe|café|bistro|bar\b/i, "restaurant-reinigung-1"],
+  [/kueche|küche|kantine/i, "gastro-kueche"],
+  [/haus|treppe|wohn|hausverwaltung|mfh/i, "reinigung-treppenhaus"],
+  [/buero|büro|office|kanzlei|agentur/i, "team-buero"],
+  [/fenster|glas|fassade/i, "fenster-reinigung-1"],
+];
+export function stockFor(name: string): string | undefined {
+  const hit = STOCK_BY_WORD.find(([re]) => re.test(name));
+  return hit ? `/photos/${hit[1]}.jpg` : undefined;
+}
+/** Das Bild, das ein Objekt zeigt: eigenes Foto, sonst Straßenbild, sonst Avens Zuordnung (nur mit Adresse). */
+export function shownImage(s: SiteRecord): string | undefined {
+  if (s.imageUrl === "") return undefined;
+  return s.imageUrl || s.autoImageUrl || (s.address ? stockFor(s.name) : undefined);
+}
+
+/** Holt das Außenbild sofort (statt erst beim nächsten Laden der Liste), höchstens `ms` lang. */
+export async function autoImageNow(companyId: string, name: string, address: string | undefined, ms = 5000): Promise<void> {
+  if (!address?.trim() || !(process.env.GOOGLE_MAPS_API_KEY || process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY)) return;
+  await Promise.race([
+    fillStreetImages(companyId, [{ name, address }]).catch(() => undefined),
+    new Promise((r) => setTimeout(r, ms)),
+  ]);
+}
+
 /** Neue Objekte starten in Graphit, bis jemand eine andere Farbe wählt (Stefan, 16.12.2026). */
 export const NEW_SITE_COLOR = "#3A4A5C";
 

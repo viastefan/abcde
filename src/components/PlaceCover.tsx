@@ -1,4 +1,5 @@
 import ObjectIcon from "./ObjectIcon";
+import Iris from "./Iris";
 
 /**
  * Vorschau eines Objekts ohne eigenes Foto: das echte Luftbild von Google Maps an
@@ -16,7 +17,8 @@ export const mapsLink = (p: Place) => `https://www.google.com/maps/search/?api=1
 
 export default function PlaceCover({ place, pin = 46, empty = 64 }: { place: Place; /** Größe der Nadel */ pin?: number; /** Größe des Zeichens, wenn kein Standort bekannt ist */ empty?: number }) {
   const q = placeQuery(place);
-  if (!q) return <ObjectIcon name={place.name} size={empty} />;
+  // Noch kein Standort, kein Bild: Aven als runde, ruhig bewegte Punkte (Stefan, 16.12.2026).
+  if (!q) return <span className="pc-aven" style={{ width: empty, height: empty }} aria-hidden><Iris size={empty} flow /></span>;
   return (
     <span className="pc" aria-hidden>
       <iframe src={`https://www.google.com/maps?q=${encodeURIComponent(q)}&z=19&t=k&hl=de&output=embed`} title="" tabIndex={-1} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
