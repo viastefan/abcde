@@ -1948,3 +1948,4 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 .site-scope main .hero-with-i { display: inline-flex; align-items: center; gap: 6px; margin: 0 .35em 0 0; white-space: nowrap; color: var(--color-ink); font-weight: 700; vertical-align: -0.2em; }
 .site-scope main .hero-with-i .brand-logo { flex: none; }
 .site-scope main .hero-stage .hero-sub { text-wrap: balance; }
+.site-scope main .hero-stage > section.hero-top, .dark .site-scope main .hero-stage > section.hero-top { position: relative !important; }
