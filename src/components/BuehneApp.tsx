@@ -56,33 +56,95 @@ function Shot({ cr, on }: { cr: Crop; on: boolean }) {
   );
 }
 
-/** Admin: zwei klickbare Ausschnitte aus der App, wechseln von selbst. */
+const OBJ_NAME = "Praxis Dr. Sommer";
+const OBJ_TASKS = [
+  { t: "Wartezimmer + Empfang reinigen", pr: "Hoch", iv: "täglich" },
+  { t: "Behandlungsräume wischen", pr: "Hoch", iv: "täglich" },
+  { t: "Fenster putzen", pr: "Normal", iv: "alle 2 Wochen" },
+];
+const OBJ_ENDE = 118;
+
+/** Szene 1 (Admin): ein neues Objekt anlegen, live gebaut wie in der App-Einstellung; tippt, fügt Aufgaben mit Priorität und Intervall hinzu, speichert. */
+function ObjektSzene({ n }: { n: number }) {
+  const len = Math.max(0, Math.min(OBJ_NAME.length, n - 6));
+  const gespeichert = n >= 100;
+  const drueck = n >= 94 && n < 100;
+  return (
+    <div className="bz-obj" aria-hidden>
+      <p className="bz-obj-k">Neues Objekt</p>
+      <div className="bz-obj-name">
+        <span className={`bz-obj-tile${len >= 5 ? " is-in" : ""}`}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M6 4h-1a2 2 0 0 0 -2 2v3.5a5.5 5.5 0 0 0 11 0v-3.5a2 2 0 0 0 -2 -2h-1" /><path d="M8 15a6 6 0 1 0 12 0v-3" /><path d="M11 3v2" /><path d="M6 3v2" /><circle cx="20" cy="10" r="2" /></svg>
+        </span>
+        <span className="bz-obj-in"><small>Name</small><b>{OBJ_NAME.slice(0, len)}<i className={`bz-caret${n < 30 ? " is-on" : ""}`} /></b></span>
+      </div>
+      <div className="bz-obj-sec"><span>Aufgaben</span><span>Priorität und Intervall</span></div>
+      <ul className="bz-obj-list">
+        {OBJ_TASKS.map((x, i) => (
+          <li key={x.t} className={n >= 34 + i * 16 ? "is-in" : ""}>
+            <span className="bz-obj-dot" />
+            <b>{x.t}</b>
+            <em className={`is-${x.pr.toLowerCase()}`}>{x.pr}</em>
+            <em className="is-iv">{x.iv}</em>
+          </li>
+        ))}
+      </ul>
+      <button type="button" tabIndex={-1} className={`bz-obj-save${drueck ? " is-press" : ""}${gespeichert ? " is-ok" : ""}`}>
+        {gespeichert ? "Objekt gespeichert" : "Objekt speichern"}
+      </button>
+      {gespeichert && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="bz-obj-ok" src="/icons3d/objekte.png" alt="" draggable={false} />
+      )}
+    </div>
+  );
+}
+
+/** Admin: erst ein neues Objekt anlegen (live gebaut), dann zwei klickbare Ausschnitte aus der App, die von selbst wechseln. */
 function AdminElemente({ sicht }: { sicht: boolean }) {
   const [st, setSt] = useState<[boolean, boolean]>([false, false]);
   const [ping, setPing] = useState<[number, number]>([0, 0]);
   const [play, setPlay] = useState(true);
+  const [szene, setSzene] = useState<"obj" | "app">("obj");
+  const [n, setN] = useState(0);
   const turn = useRef(0);
   const flip = useCallback((i: 0 | 1) => {
     setSt((s) => (i === 0 ? [!s[0], s[1]] : [s[0], !s[1]]));
     setPing((p) => (i === 0 ? [p[0] + 1, p[1]] : [p[0], p[1] + 1]));
   }, []);
+  // Szene 1: Takt für das Tippen und Hinzufügen.
   useEffect(() => {
-    if (!play || !sicht) return;
-    const id = window.setInterval(() => flip((turn.current++ % 2) as 0 | 1), 2800);
+    if (!play || !sicht || szene !== "obj") return;
+    const id = window.setInterval(() => setN((v) => {
+      if (v >= OBJ_ENDE) { setSzene("app"); turn.current = 0; return v; }
+      return v + 1;
+    }), 80);
     return () => window.clearInterval(id);
-  }, [play, sicht, flip]);
+  }, [play, sicht, szene]);
+  // Szene 2: die App-Ausschnitte wechseln, danach wieder von vorn.
+  useEffect(() => {
+    if (!play || !sicht || szene !== "app") return;
+    const id = window.setInterval(() => {
+      if (turn.current >= 4) { setSzene("obj"); setN(0); return; }
+      flip((turn.current++ % 2) as 0 | 1);
+    }, 2600);
+    return () => window.clearInterval(id);
+  }, [play, sicht, szene, flip]);
   return (
     <div className="bz-stage bz-stage-admin">
-      {ADMIN_ELS.map((e, i) => {
-        const cr = st[i] ? e.b : e.a;
-        return (
-          <button key={i} type="button" tabIndex={-1} className={`bz-el${e.fade ? " bz-fade" : ""}`} style={{ aspectRatio: `${cr.x1 - cr.x0} / ${cr.y1 - cr.y0}` }} onClick={() => { setPlay(false); flip(i as 0 | 1); }}>
-            <Shot cr={e.a} on={!st[i]} />
-            <Shot cr={e.b} on={st[i]} />
-            <i key={ping[i]} className="bz-tap" />
-          </button>
-        );
-      })}
+      <div className={`bz-scene${szene === "obj" ? " is-on" : ""}`}><ObjektSzene n={n} /></div>
+      <div className={`bz-scene bz-scene-app${szene === "app" ? " is-on" : ""}`}>
+        {ADMIN_ELS.map((e, i) => {
+          const cr = st[i] ? e.b : e.a;
+          return (
+            <button key={i} type="button" tabIndex={-1} className={`bz-el${e.fade ? " bz-fade" : ""}`} style={{ aspectRatio: `${cr.x1 - cr.x0} / ${cr.y1 - cr.y0}` }} onClick={() => { setPlay(false); flip(i as 0 | 1); }}>
+              <Shot cr={e.a} on={!st[i]} />
+              <Shot cr={e.b} on={st[i]} />
+              <i key={ping[i]} className="bz-tap" />
+            </button>
+          );
+        })}
+      </div>
       <button type="button" tabIndex={-1} className="bz-pp" onClick={() => setPlay((v) => !v)} aria-label={play ? "Pause" : "Play"}>
         {play ? <svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor" /></svg> : <svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 1l7 4-7 4z" fill="currentColor" /></svg>}
       </button>
