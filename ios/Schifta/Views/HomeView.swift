@@ -509,10 +509,6 @@ struct ShiftCard: View {
                 running(shift)
                     .padding(22)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background {
-                        LiveGlow(paused: shift.isPaused)
-                            .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-                    }
                     .background(
                         CardWave(color: tint(shift.label), calm: shift.isPaused),
                         in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
@@ -522,10 +518,6 @@ struct ShiftCard: View {
                 idle
                     .padding(24)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background {
-                        LiveGlow(paused: true)
-                            .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-                    }
                     .background(
                         CardWave(color: tint(next?.label ?? next?.title ?? selectedSite), calm: false),
                         in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
@@ -850,46 +842,6 @@ struct ShiftStatusPill: View {
     }
 }
 
-/// Ruhige Wellen über die ganze Karte (Stefan, 15.12.2026): drei weiche, helle
-/// Bänder ziehen langsam durch. In der Pause noch langsamer; bei „Bewegung reduzieren" still.
-struct LiveGlow: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    var paused = false
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { context in
-            let t = context.date.timeIntervalSinceReferenceDate * (paused ? 0.35 : 1)
-            Canvas { g, size in
-                let layers: [(Double, Double, Double, Double, Double)] = [
-                    // Höhe (Anteil), Amplitude, Wellenlänge, Tempo, Deckkraft
-                    (0.30, 22, 1.25, 0.32, 0.10),
-                    (0.52, 18, 0.95, -0.24, 0.07),
-                    (0.74, 14, 1.6, 0.18, 0.06),
-                ]
-                for (base, amp, len, speed, alpha) in layers {
-                    var p = Path()
-                    let w = size.width, h = size.height
-                    let y0 = h * base
-                    p.move(to: CGPoint(x: 0, y: h))
-                    var x: Double = 0
-                    while x <= w + 8 {
-                        let k = x / w * .pi * 2 / len
-                        let y = y0 + amp * sin(k + t * speed) + amp * 0.35 * sin(k * 2.3 - t * speed * 1.4)
-                        p.addLine(to: CGPoint(x: x, y: y))
-                        x += 8
-                    }
-                    p.addLine(to: CGPoint(x: w, y: h))
-                    p.closeSubpath()
-                    g.fill(p, with: .linearGradient(Gradient(colors: [.white.opacity(alpha), .white.opacity(0)]),
-                                                    startPoint: CGPoint(x: 0, y: y0 - amp), endPoint: CGPoint(x: 0, y: h)))
-                }
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}
-
 // MARK: - Standort-Erklärung
 
 /// Erklärung vor der System-Frage: wozu, wann, und dass Ablehnen in Ordnung ist.
@@ -1012,7 +964,7 @@ struct ShiftRowCard: View {
 }
 
 
-/// Hintergrund der Heute-Karte: Objektfarbe als ruhige Welle (Stefan, 15.12.2026).
+/// Hintergrund der Heute-Karte: Objektfarbe als ruhiger Verlauf, ohne Wellen (Stefan, 16.12.2026).
 /// In der Pause wird sie gedämpft, damit man es sofort sieht — ohne neue Farbe.
 struct CardWave: ShapeStyle {
     let color: Color

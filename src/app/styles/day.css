@@ -23,6 +23,8 @@
 .dc-waves svg:nth-child(2) { top: 44%; animation-duration: 23s; animation-direction: reverse; }
 .dc-waves svg:nth-child(3) { top: 66%; animation-duration: 31s; }
 .dc-waves.is-calm svg { animation-duration: 46s; }
+/* Am Handy ruhig, ohne Wellen (Stefan, 16.12.2026). */
+@media (max-width: 1023px) { .dc-waves { display: none; } }
 @keyframes dc-wave { to { transform: translateX(-50%); } }
 
 .dc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
