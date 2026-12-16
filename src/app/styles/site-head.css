@@ -2402,3 +2402,16 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .site-scope.site-scope .welt-iris { translate: -28px -18px; }
 .site-scope.site-scope .welt-iris-core { width: 76px !important; height: 76px !important; }
 @media (max-width: 639px) { .site-scope.site-scope .welt-iris { translate: -11px -10px; } .site-scope.site-scope .welt-iris-core { width: 44px !important; height: 44px !important; } }
+/* Funktionsabschnitt: einzelne klickbare App-Elemente statt ganzer Bildschirme */
+.site-scope.site-scope main .bz-stage { position: relative; width: min(100%, 420px); aspect-ratio: 420 / 600; margin: 0 auto; }
+.site-scope.site-scope main .bz-el { position: absolute; display: block; width: 72%; padding: 0; border: 0; border-radius: 24px; overflow: hidden; background: #fff; cursor: pointer; outline: none !important; box-shadow: 0 22px 50px -22px rgba(0,0,0,.32), 0 0 0 1px rgba(0,0,0,.05); transition: transform .5s cubic-bezier(.32,.72,0,1), box-shadow .5s; -webkit-tap-highlight-color: transparent; }
+.site-scope.site-scope main .bz-el-0 { left: 0; top: 0; z-index: 2; }
+.site-scope.site-scope main .bz-el-1 { right: 0; bottom: 0; z-index: 1; }
+.site-scope.site-scope main .bz-el:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -24px rgba(0,0,0,.36), 0 0 0 1px rgba(0,0,0,.06); }
+.site-scope.site-scope main .bz-el:active { transform: scale(.985); }
+.dark .site-scope.site-scope main .bz-el { background: #1b1a18; box-shadow: 0 22px 50px -22px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.07); }
+.site-scope.site-scope main .bz-el-img { position: absolute; display: block; max-width: none; opacity: 0; transition: opacity .55s ease; filter: grayscale(1) contrast(1.02); pointer-events: none; user-select: none; }
+.site-scope.site-scope main .bz-el-img.on { opacity: 1; }
+.dark .site-scope.site-scope main .bz-el-img { filter: grayscale(1) invert(.92) brightness(.96) contrast(.98); }
+.site-scope.site-scope main .bz-tap { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(120,120,120,.35); opacity: 0; pointer-events: none; animation: bzTap .6s ease-out; }
+.site-scope.site-scope main .bz-stage .bz-pp { right: 0; top: -4px; }
