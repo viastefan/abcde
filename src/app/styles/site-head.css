@@ -2445,3 +2445,34 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
   .site-scope main .vr-tx em { font-size: 15px !important; }
   .site-scope main .vr { --strip: 150px; }
 }
+
+/* Funktionsabschnitt v3: langer Text, EIN heller Container mit klickbaren App-Ausschnitten */
+.site-scope.site-scope main .bz-big { max-width: 24em; font-size: clamp(21px, 2.15vw, 30px); line-height: 1.2; font-weight: 800; letter-spacing: -.03em; -webkit-text-stroke: .5px currentColor; color: var(--color-ink); }
+.site-scope.site-scope main .bz-big strong { font-weight: inherit; }
+.site-scope.site-scope main .bz-big .bz-soft { color: color-mix(in srgb, var(--color-ink) 46%, transparent); -webkit-text-stroke: .5px currentColor; }
+.site-scope.site-scope main .bz-big .bz-soft b { font-weight: inherit; color: var(--color-ink); -webkit-text-stroke: .5px currentColor; }
+.site-scope.site-scope main .bz-ic { display: inline-grid; place-items: center; width: 1.28em; height: 1.28em; margin: 0 .22em 0 .3em; vertical-align: -.2em; border-radius: .4em; background: color-mix(in srgb, var(--color-ink) 9%, transparent); color: var(--color-ink); -webkit-text-stroke: 0; }
+.site-scope.site-scope main .bz-ic svg { width: .78em; height: .78em; display: block; }
+
+.site-scope.site-scope main .bz-stage { position: relative; display: flex; flex-direction: column; gap: 12px; width: min(100%, 440px) !important; aspect-ratio: auto !important; max-height: 640px; margin: 0 auto; padding: 16px; border-radius: 30px; overflow: hidden; background: #f5f5f7; }
+.site-scope.site-scope main .bz-stage-admin { max-height: 720px; }
+.dark .site-scope.site-scope main .bz-stage { background: #1c1c1e; }
+.site-scope.site-scope main .bz-el { position: relative; flex: none; display: block; width: 100% !important; container-type: inline-size; padding: 0; border: 0; border-radius: 22px; overflow: hidden; background: #fff; cursor: pointer; outline: none !important; transition: aspect-ratio .6s cubic-bezier(.32,.72,0,1), transform .4s cubic-bezier(.32,.72,0,1); box-shadow: none; left: auto; right: auto; top: auto; bottom: auto; }
+.site-scope.site-scope main .bz-el:hover { transform: translateY(-2px); box-shadow: none; }
+.site-scope.site-scope main .bz-el:active { transform: scale(.99); }
+.site-scope.site-scope main .bz-plain { background: transparent; border-radius: 24px; }
+.dark .site-scope.site-scope main .bz-el { background: #26262a; box-shadow: none; }
+.dark .site-scope.site-scope main .bz-plain { background: transparent; }
+.site-scope.site-scope main .bz-fade { -webkit-mask-image: linear-gradient(#000 52%, transparent 98%); mask-image: linear-gradient(#000 52%, transparent 98%); }
+.site-scope.site-scope main .bz-el-img { max-width: none; height: auto; }
+.site-scope.site-scope main .bz-stage .bz-pp { right: 12px; top: 12px; z-index: 6; }
+
+/* Abschnitt 2 braucht mehr Luft zum Hero */
+.site-scope.site-scope main .welt { margin-top: clamp(44px, 6vw, 96px) !important; }
+
+/* Aven vorne, leichtes Liquid Glass darunter: die Profilbilder dahinter liegen leicht darunter */
+.site-scope.site-scope .welt-iris { z-index: 4000 !important; }
+.site-scope.site-scope .welt-iris-disc { display: block !important; width: 124px !important; height: 124px !important; background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.55), rgba(255,255,255,.14) 62%) !important; -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 0 0 1px rgba(255,255,255,.35), 0 14px 34px -16px rgba(0,0,0,.28) !important; }
+.dark .site-scope.site-scope .welt-iris-disc { background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.2), rgba(255,255,255,.05) 62%) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.12), 0 14px 34px -16px rgba(0,0,0,.6) !important; }
+@media (max-width: 639px) { .site-scope.site-scope .welt-iris-disc { width: 84px !important; height: 84px !important; } }
+.site-scope.site-scope .welt-kugel .kugel__disc { z-index: 2000 !important; pointer-events: none !important; }
