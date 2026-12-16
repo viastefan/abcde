@@ -14,17 +14,24 @@ export interface DocPage {
   title: string;
   intro: string;
   blocks: DocBlock[];
+  /** Letzte inhaltliche Änderung (ISO). Ohne Angabe gilt DOCS_UPDATED. */
+  updated?: string;
 }
 export interface DocGroup {
   id: string;
   title: string;
+  /** Ein Satz für die Kollektions-Karte auf der Docs-Startseite. */
+  blurb: string;
   pages: DocPage[];
 }
+
+export const DOCS_UPDATED = "2026-12-16";
 
 export const DOC_GROUPS: DocGroup[] = [
   {
     id: "start",
     title: "Start",
+    blurb: "Konto, Team, erste Schicht und Standort.",
     pages: [
       {
         slug: "erste-schritte",
@@ -110,8 +117,106 @@ export const DOC_GROUPS: DocGroup[] = [
     ],
   },
   {
+    id: "aven",
+    title: "Aven",
+    blurb: "Die KI in Schifta: Aven hört zu, prüft mit, und du bestätigst.",
+    pages: [
+      {
+        slug: "was-ist-aven",
+        title: "Was ist Aven?",
+        intro: "Aven ist die KI in Schifta. Du sprichst oder schreibst, Aven prüft mit, und nichts passiert ohne dein Ja.",
+        blocks: [
+          {
+            heading: "Was Aven macht",
+            list: [
+              "Zuhören: Du sagst es so, wie du es einem Kollegen sagen würdest, zum Beispiel „Plane Lena am Freitag 17–19 Uhr ins Büro am Stadtpark.“",
+              "Mitdenken: Aven achtet auf Konflikte, Pausen und Urlaub, bevor etwas im Plan landet.",
+              "Bestätigen: Du siehst den Vorschlag und sagst Ja. Erst dann ist er gespeichert, und alle im Team sehen den Plan.",
+            ],
+          },
+          {
+            heading: "Was Aven nicht macht",
+            text: "Aven ändert nichts im Hintergrund. Pläne und Daten ändern sich erst, wenn du bestätigst, und jeder Schritt bleibt im Protokoll nachvollziehbar.",
+          },
+          {
+            heading: "Mit deiner eigenen KI",
+            text: "Du kannst Claude, ChatGPT und andere KI-Programme per MCP mit Schifta verbinden. Wie das geht, steht unter „Schifta in Claude öffnen“.",
+          },
+        ],
+      },
+      {
+        slug: "plaene-mit-aven",
+        title: "Pläne mit Aven erstellen",
+        intro: "Einen Einsatz einteilen, indem du ihn einfach sagst.",
+        blocks: [
+          {
+            heading: "So geht's",
+            list: [
+              "Schreib oder sprich, was du brauchst, zum Beispiel „Plane Lena am Freitag 17–19 Uhr ins Büro am Stadtpark.“",
+              "Aven prüft, ob alles passt: keine Konflikte, Pausen passen, Urlaub beachtet.",
+              "Du siehst den Vorschlag, etwa „Fr 18.12. · Büro am Stadtpark, 17:00 Lena“, und klickst auf „Bestätigen“.",
+              "Danach steht der Plan, und alle im Team sehen ihn.",
+            ],
+          },
+          {
+            heading: "Ganze Wochen von selbst",
+            text: "Im Ultra-Plan plant die Auto-Einteilung ganze Wochen auf einmal. Mehr dazu unter „Auto-Einteilung (Ultra)“.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "umzug",
+    title: "Umzug",
+    blurb: "Von einer anderen App oder aus Excel zu Schifta.",
+    pages: [
+      {
+        slug: "von-anderer-app",
+        title: "Von einer anderen App umziehen",
+        intro: "Wirf rein, was du hast. Schifta liest es ab und fragt nach, was fehlt.",
+        blocks: [
+          {
+            heading: "So läuft der Umzug",
+            list: [
+              "Reinwerfen: Screenshots, Fotos, PDF, Excel oder ein kopierter Text.",
+              "Lesen: Aven liest Team, Objekte, Pläne und Zeiten ab.",
+              "Prüfen: Was fehlt oder doppelt ist, fragt Schifta kurz nach, zum Beispiel eine fehlende E-Mail-Adresse.",
+              "Fertig: Erst dein Ja speichert. Und alles lässt sich zurücknehmen.",
+            ],
+          },
+          {
+            heading: "Gut zu wissen",
+            text: "Neue Mitarbeiter werden erst eingeladen, wenn du es willst. Den Umzug startest du auf der Seite „Wechsel“ der Website.",
+          },
+        ],
+      },
+      {
+        slug: "import-quellen",
+        title: "Was sich übernehmen lässt",
+        intro: "Woher deine Daten kommen können und was dafür nötig ist.",
+        blocks: [
+          {
+            heading: "Das geht sofort",
+            list: [
+              "Screenshots, Fotos und PDF: Alles, was lesbar ist. Bildschirmfoto machen, hineinziehen, kurz prüfen.",
+              "Excel oder CSV: Listen exportieren und hochladen, oder Screenshots schicken. Das gilt zum Beispiel für Pland.",
+              "Kalender (Google, Outlook, Apple): Die private iCal-Adresse einfügen oder die .ics-Datei hochladen. Aus Terminen werden Einsätze.",
+              "Deine KI per MCP: Sie spielt Listen über das Werkzeug „schifta_import“ ein, mit derselben Prüfung wie im Umzug.",
+            ],
+          },
+          {
+            heading: "Hier braucht es noch Zugang",
+            text: "Für shyftplan, Papershift, Crewmeister, Clockodo, ZEP, Toggl, DATEV, Lexoffice, sevDesk und Personio ist der Weg ein Export als CSV oder Excel. Ein direkter Anschluss braucht Zugangsdaten oder eine Freigabe des jeweiligen Anbieters und ist noch nicht freigeschaltet. Schifta ist weder mit diesen Anbietern verbunden noch von ihnen empfohlen.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "alltag",
     title: "Alltag",
+    blurb: "Aufgaben, Rundgänge und Stundenzettel.",
     pages: [
       {
         slug: "aufgaben-rundgaenge",
@@ -148,6 +253,7 @@ export const DOC_GROUPS: DocGroup[] = [
   {
     id: "planung",
     title: "Planung",
+    blurb: "Verfügbarkeiten, Auto-Einteilung und Ersatz bei Ausfall.",
     pages: [
       {
         slug: "verfuegbarkeiten",
@@ -198,8 +304,50 @@ export const DOC_GROUPS: DocGroup[] = [
     ],
   },
   {
+    id: "marktplatz",
+    title: "Marktplatz",
+    blurb: "Aufträge in der Nähe annehmen oder selbst einstellen.",
+    pages: [
+      {
+        slug: "marktplatz-auftraege",
+        title: "Aufträge im Marktplatz",
+        intro: "Fehlt im Betrieb jemand, übernimmt eine selbstständige Kraft aus der Region.",
+        blocks: [
+          {
+            heading: "Wenn du selbstständig arbeitest",
+            list: [
+              "Sag, wo du arbeitest: Ort, Umkreis und welche Reinigung du machst.",
+              "Nimm an, was passt. Du siehst vorher, was du verdienst, wann es losgeht und wer dich bucht.",
+              "Nach dem Auftrag bewertet ihr euch gegenseitig.",
+              "Zu zweit, zu dritt oder zu viert: Schließt euch als Team zusammen und nehmt auch große Aufträge an. Eine eigene Firma braucht ihr dafür nicht.",
+            ],
+          },
+          {
+            heading: "Wenn dir heute jemand fehlt",
+            list: [
+              "Stell den Auftrag ein: Objekt wählen, Uhrzeit, Bezahlung.",
+              "Wer in der Nähe Arbeit sucht, bekommt sofort eine Mitteilung.",
+              "Du wählst aus: Profil und Sterne ansehen und zusagen, oder sofort an den Ersten vergeben.",
+            ],
+          },
+          {
+            heading: "Gut zu wissen",
+            list: [
+              "Aufträge annehmen darf, wer selbstständig ist und ein Gewerbe angemeldet hat. Das bestätigst du beim Anlegen deines Profils. Rechnung, Steuer und Versicherung machst du selbst.",
+              "Bezahlt wird direkt vom Betrieb, auf deine Rechnung. Schifta nimmt kein Geld entgegen.",
+              "Unter 15 € je Stunde lässt sich kein Auftrag einstellen, auch nicht als Festpreis.",
+              "Vorher steht nur der Ort da. Die genaue Adresse und den Kontakt sieht nur, wer eine Zusage hat.",
+              "Bist du angestellt, geht das trotzdem, wenn du daneben ein Gewerbe hast. Die Aufträge deines eigenen Arbeitgebers siehst du nicht. Sprich eine Nebentätigkeit vorher mit ihm ab.",
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "betrieb",
     title: "Betrieb",
+    blurb: "Team, Berichte und der Lohn-Export.",
     pages: [
       {
         slug: "team-rollen",
@@ -251,6 +399,7 @@ export const DOC_GROUPS: DocGroup[] = [
   {
     id: "technik",
     title: "Technik & Vertrauen",
+    blurb: "Claude per MCP, Sicherheit und Preise.",
     pages: [
       {
         slug: "claude-mcp",
@@ -299,6 +448,64 @@ export const DOC_GROUPS: DocGroup[] = [
       },
     ],
   },
+  {
+    id: "hilfe",
+    title: "Hilfe bei Problemen",
+    blurb: "Wenn Standort, Netz oder Konto nicht so wollen wie du.",
+    pages: [
+      {
+        slug: "standort-nicht-erkannt",
+        title: "Der Standort wird nicht erkannt",
+        intro: "Der Start meldet „außerhalb“ oder es kommt gar kein Standort an.",
+        blocks: [
+          {
+            heading: "Das hilft",
+            list: [
+              "Prüfe in den Einstellungen deines Geräts, ob Schifta den Standort nutzen darf. Erfasst wird er nur am Schichtstart, und nur, wenn du es erlaubst.",
+              "Steh beim Start am Objekt. Schifta gleicht deinen Standort mit dem Objekt ab: im Bereich oder außerhalb.",
+              "Das Objekt braucht eine Adresse und einen Radius. Admins prüfen das unter Verwaltung → Objekte.",
+            ],
+          },
+          {
+            heading: "Und wenn es trotzdem abweicht?",
+            text: "Eine Abweichung steht offen im Protokoll, sie wird nicht versteckt. Dein Admin kann sie ansehen und klären.",
+          },
+        ],
+      },
+      {
+        slug: "schicht-ohne-netz",
+        title: "Schicht ohne Netz",
+        intro: "Kein Empfang im Keller? Die Schicht geht trotzdem.",
+        blocks: [
+          {
+            list: [
+              "Starts ohne Netz werden auf dem Gerät vorgemerkt und später automatisch synchronisiert. Nichts geht verloren.",
+              "Sobald dein Gerät wieder Netz hat, landet der Start im Protokoll.",
+              "Fehlt ein Start trotzdem, steht das offen im Protokoll. Dein Admin fordert eine Korrektur an, und jede Änderung bleibt sichtbar.",
+            ],
+          },
+        ],
+      },
+      {
+        slug: "konto-loeschen",
+        title: "Konto löschen",
+        intro: "Du kannst dein Konto jederzeit selbst löschen, in der App oder per Nachricht.",
+        blocks: [
+          {
+            heading: "So geht's",
+            list: [
+              "In der App: Einstellungen, dann Datenschutz, dann „Konto löschen“. Zur Bestätigung gibst du deine E-Mail-Adresse ein.",
+              "Kommst du nicht mehr in dein Konto, schreib uns von der Adresse, mit der du angemeldet bist. Wir löschen innerhalb von 30 Tagen und bestätigen es dir.",
+            ],
+          },
+          {
+            heading: "Was bleiben muss",
+            text: "Arbeitest du für eine Firma, sind deine Arbeitszeiten deren Unterlagen. Sie bleiben bei der Firma, solange das Gesetz es verlangt, und werden danach gelöscht. Löschst du als Inhaber, wird auch die Firma mit ihren Daten gelöscht. Alle Einzelheiten stehen auf der Seite „Konto löschen“.",
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const ALL_DOC_PAGES: (DocPage & { group: DocGroup })[] = DOC_GROUPS.flatMap(
@@ -313,4 +520,26 @@ export function docPageBySlug(slug: string) {
 export function readMinutes(p: DocPage): number {
   const text = [p.intro, ...p.blocks.flatMap((b) => [b.heading || "", b.text || "", ...(b.list || [])])].join(" ");
   return Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 180));
+}
+
+/** „16. Dezember 2026“ — immer gleich, auf Server und Client. */
+export function docDate(iso: string): string {
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+/** Die Seite als Markdown (zum Kopieren für eine KI und für die Suche). */
+export function pageMarkdown(p: DocPage, groupTitle: string): string {
+  const out = [`# ${p.title}`, `_${groupTitle} · Aktualisiert am ${docDate(p.updated || DOCS_UPDATED)}_`, "", p.intro];
+  for (const b of p.blocks) {
+    out.push("");
+    if (b.heading) out.push(`## ${b.heading}`, "");
+    if (b.text) out.push(b.text);
+    if (b.list) out.push(...b.list.map((i) => `- ${i}`));
+  }
+  return out.join("\n");
+}
+
+/** Suchtext einer Seite (klein geschrieben, ohne Sonderzeichen-Unterschiede). */
+export function pageSearchText(p: DocPage): string {
+  return [p.title, p.intro, ...p.blocks.flatMap((b) => [b.heading || "", b.text || "", ...(b.list || [])])].join(" ").toLowerCase();
 }

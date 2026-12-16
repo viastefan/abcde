@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Iris from "@/components/Iris";
 import BrandLogo, { type BrandId } from "@/components/BrandLogo";
 import { useT } from "@/lib/i18n/client";
+import { splitLead } from "@/lib/splitLead";
 
 /**
  * Aven, die KI von Schifta (Stefan, 16.12.2026): ein kleiner Slider wie bei "Ein Tag mit Schifta".
@@ -24,6 +25,9 @@ const OBJ = [
   { n: "Hotel Alpenblick", img: "/media/aven/obj-hotel.webp", k: "b" },
   { n: "Grundschule Nord", img: "/media/aven/obj-schule.webp", k: "c" },
 ];
+
+// Streuung der Punkte beim Zerfall der Logos (x, y, Tiefe)
+const PUNKTE: [number, number, number][] = [[-30, -22, 10], [28, -26, -8], [-34, 14, -12], [32, 20, 12], [0, -36, 6], [2, 34, -6], [-18, 0, 16], [20, -2, -14], [-8, 22, 4], [10, -14, -4]];
 
 const Haken = () => (
   <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg>
@@ -57,9 +61,21 @@ const PLAN: number[][] = [
 
 
 /** Eingabefeld unten im Film: hier wird getippt, beim Absenden wandert der Text als Nachricht nach oben. */
-function Feld({ text, fotos, platzhalter }: { text: string; fotos: boolean; platzhalter: string }) {
+function Feld({ text, fotos, platzhalter, mitte = false }: { text: string; fotos: boolean; platzhalter: string; mitte?: boolean }) {
+  // Wie in der App: leer und beim Tippen steht das Feld mittig, nach dem Absenden rutscht es nach unten.
+  const el = useRef<HTMLDivElement>(null);
+  const [dy, setDy] = useState(0);
+  useEffect(() => {
+    const e = el.current; const par = e?.parentElement;
+    if (!e || !par) return;
+    const m = () => setDy(Math.max(0, (par.clientHeight - e.offsetHeight) / 2));
+    m();
+    const ro = new ResizeObserver(m);
+    ro.observe(par);
+    return () => ro.disconnect();
+  }, []);
   return (
-    <div className="fb-comp">
+    <div ref={el} className={`fb-comp${mitte ? " is-mid" : ""}`} style={{ transform: mitte ? `translateY(${-dy}px)` : "translateY(0)" }}>
       <span className="fb-comp-in">
         {fotos && (
           <span className="fb-comp-pics">
@@ -99,17 +115,23 @@ export default function AvenIntro() {
     setRuhig(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const el = box.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setSicht(e.isIntersecting), { threshold: 0.25 });
+    const io = new IntersectionObserver(([e]) => setSicht(e.isIntersecting), { threshold: 0.01, rootMargin: "0px 0px 260px 0px" });
     io.observe(el);
     return () => io.disconnect();
+  }, []);
+
+  // Bilder des Films sofort vorladen, damit die Szenen nicht erst weiß sind.
+  useEffect(() => {
+    const urls = [...OBJ.map((o) => o.img), "/media/mockups/ki-sagen.webp", "/media/mockups/ki-pruefen.webp", "/media/mockups/ki-fertig.webp"];
+    urls.forEach((u) => { const im = new Image(); im.decoding = "async"; im.src = u; });
   }, []);
 
   useEffect(() => {
     if (!sicht || gestartet.current) return;
     gestartet.current = true;
     if (ruhig) { setHand(2); return; }
-    const a = window.setTimeout(() => setHand(1), 350);
-    const b = window.setTimeout(() => setHand(2), 3200);
+    const a = window.setTimeout(() => setHand(1), 120);
+    const b = window.setTimeout(() => setHand(2), 1300);
     return () => { window.clearTimeout(a); window.clearTimeout(b); };
   }, [sicht, ruhig]);
 
@@ -157,11 +179,8 @@ export default function AvenIntro() {
     <section ref={box} className={`av${sicht ? " is-sicht" : ""}`} aria-label={t("site.aven.h1")}>
       <div className="av-in">
         <h2 className="av-h">
-          <span className="av-ico" aria-hidden>
-            <span className={`av-ico-cv${hand >= 2 ? " is-weg" : ""}`}><Iris state="idle" size={112} tone="grau" calm spell={hand === 1 ? "icon:hand" : null} /></span>
-            <span className={`av-hand${hand >= 2 ? " is-da" : ""}`}>👋</span>
-          </span>
-          {t("site.aven.h1")}
+          <span className={`av-wave${hand >= 1 ? " is-da" : ""}`} aria-hidden>👋</span>
+          <span className={`av-hallo${hand >= 2 ? " is-da" : ""}`}>{t("site.aven.h1")}</span>
         </h2>
       </div>
 
@@ -180,7 +199,7 @@ export default function AvenIntro() {
                     {step < 4 && !ruhig ? <span className="avs-dots3"><i /><i /><i /></span> : <span className="fb-txt">{antwort}</span>}
                   </div>
                 </div>
-                <Feld text={feld} fotos={false} platzhalter={t("site.aven.s.ph")} />
+                <Feld text={feld} fotos={false} platzhalter={t("site.aven.s.ph")} mitte={!ruhig && step < 2} />
               </div>
             </>
           )}
@@ -210,7 +229,7 @@ export default function AvenIntro() {
                   ))}
                 </div>
               </div>
-              <Feld text={feld} fotos={mitFotos} platzhalter={t("site.aven.s.ph")} />
+              <Feld text={feld} fotos={mitFotos} platzhalter={t("site.aven.s.ph")} mitte={!ruhig && step < 2} />
             </div>
           )}
           {szene === 2 && (
@@ -238,6 +257,7 @@ export default function AvenIntro() {
                   {KI.map((k, n) => (
                     <span key={k.id} className="fb-orb-slot" style={{ ["--a" as string]: `${n * 72}deg` }}>
                       <span className="fb-orb-l"><BrandLogo id={k.id} size={38} label={k.name} /></span>
+                      {PUNKTE.map((q, d) => <i key={d} className="fb-orb-p" style={{ ["--x" as string]: `${q[0]}px`, ["--y" as string]: `${q[1]}px`, ["--dz" as string]: `${q[2]}px` }} />)}
                     </span>
                   ))}
                 </div>
@@ -249,12 +269,8 @@ export default function AvenIntro() {
               {[1, 2, 3, 4].map((n) => (
                 <div key={n} className={`fb fb-sc fb-sc${n}${zeige(n) ? " is-on" : ""}`}>
                   <span className="sc-vis" aria-hidden>
-                    {n === 1 && <><Iris state="idle" size={34} tone="blau" /><em className="sc-pill">{t("site.aven.s.ok")}</em></>}
-                    {n === 2 && <>{[0, 1, 2].map((i) => <span key={i} className="sc-blk" style={{ ["--i" as string]: i }}><Haken /></span>)}</>}
-                    {n === 3 && <>{[6, 2].map((lit, r) => <span key={r} className="sc-row">{[0, 1, 2, 3, 4, 5].map((d) => <i key={d} className={d < lit ? "is-on" : ""} />)}</span>)}</>}
-                    {n === 4 && (
-                      <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z" /></svg>
-                    )}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/icons3d/bunt/${["freigabe", "rechnung", "team", "wunsch"][n - 1]}.png`} alt="" width={56} height={56} draggable={false} />
                   </span>
                   <b>{t(`site.sec.c${n}.h`)}</b>
                   <span className="sc-p">{t(`site.sec.c${n}.p`)}</span>
@@ -264,7 +280,7 @@ export default function AvenIntro() {
           )}
         </div>
 
-        <p className="afm-cap" key={`c${szene}`}>{t(`site.aven.a${szene + 1}p`)}</p>
+        <p className="afm-cap" key={`c${szene}`}>{splitLead(t(`site.aven.a${szene + 1}p`))}</p>
 
         <div className="afm-dots" role="tablist" aria-label={t("site.aven.h1")}>
           {[0, 1, 2, 3, 4].map((i) => (

@@ -118,7 +118,6 @@ export default function SiteKompakt() {
             <p className="kp-from">{t("site.uz.from")}</p>
             <Umzug />
             <div className="kp-acts">
-              <Link href="/wechsel" prefetch className="kp-btn">{t("site.uz.btn")}</Link>
               <button type="button" className="kp-more" onClick={() => setPop(true)}>{t("site.uz.pop.btn")}</button>
             </div>
           </div>
