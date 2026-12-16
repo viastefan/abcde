@@ -9,8 +9,8 @@ import { BRAND } from "@/lib/brand";
  */
 export default function Logo({ size = 32, tone = "dark", className = "" }: { size?: number; tone?: "dark" | "light"; className?: string }) {
   return (
-    <span role="img" aria-label={BRAND.name} className={`wordmark ${className}`} style={{ fontSize: Math.round(size * 0.74), color: tone === "light" ? "#fff" : undefined }}>
-      {BRAND.name}
+    <span role="img" aria-label={`${BRAND.name}s`} className={`wordmark ${className}`} style={{ fontSize: Math.round(size * 0.74), color: tone === "light" ? "#fff" : undefined }}>
+      {BRAND.name}s
     </span>
   );
 }

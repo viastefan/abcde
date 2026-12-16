@@ -1001,3 +1001,10 @@ html { background: var(--color-paper); }
 .tp-wait .tp-name { color: var(--color-soft); }
 @keyframes tp-wait { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .tp-wait::before { animation: none; transform: none; } .prf-shield { animation: none; } }
+/* Aven spielt das Objektbild ein: weich aufblenden; ohne Bild laufen die Aven-Punkte rund */
+@keyframes oiIn { from { opacity: 0; transform: scale(1.06); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.oi-in { animation: oiIn .8s cubic-bezier(.32,.72,0,1) both; }
+@keyframes oiFade { from { opacity: 0; } to { opacity: 1; } }
+.pc > iframe, .pc-pin { animation: oiFade .8s ease both; }
+.pc-aven { display: inline-grid; place-items: center; flex: none; }
+@media (prefers-reduced-motion: reduce) { .oi-in, .pc > iframe, .pc-pin { animation: none; } }

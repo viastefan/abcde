@@ -84,7 +84,7 @@ export default function ObjectIcon({
   if (photo && !bare) {
     const picture = (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={photo} alt="" aria-hidden className={`shrink-0 object-cover ${className}`} style={{ width: size, height: size, borderRadius: radius, boxShadow: onColor ? "0 0 0 2px rgb(255 255 255 / .85)" : undefined }} />
+      <img src={photo} alt="" aria-hidden className={`oi-in shrink-0 object-cover ${className}`} style={{ width: size, height: size, borderRadius: radius, boxShadow: onColor ? "0 0 0 2px rgb(255 255 255 / .85)" : undefined }} />
     );
     if (!mark) return picture;
     const s = Math.round(size * 0.46);

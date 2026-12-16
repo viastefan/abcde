@@ -227,4 +227,4 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - Das Plus oben rechts öffnet auf JEDER Seite das Menü des Systems (`PlusMenu`), nie ein Blatt mit Griff. Vor Aven steht dort ihre echte Iris (`AvenMenu`, aus `gen-aven.py`), kein Symbol und kein leerer Platz.
 - Zum Plan führt immer `state.openPlan()` (eigener Reiter), nie eine Plan-Seite innerhalb von „Heute".
 - Personen-Auswahl: Gesicht oder Initialen mit weißem Rand, keine farbigen Ringe.
-- Website, Abschnitt „Für Admins" und „Für unsere Putzfeen": einzelne Bausteine (`BuehneUi.tsx`), keine ganzen App-Screenshots. Flächen nur weiß, hellgrau oder dunkel, nie rot oder bunt.
+- Website, Abschnitt „Für Admins" und „Für unsere Putzfeen": nur einzelne Elemente der App (`BuehneApp.tsx`), nie ganze Bildschirme, nie rote Flächen.
