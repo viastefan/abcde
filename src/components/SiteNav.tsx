@@ -128,7 +128,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
             Typografie, KEINE Linien. Bleibt montiert, damit das
             Schließen weich ausblenden kann. */}
         <div
-          className={`absolute inset-x-0 top-full max-h-[calc(100dvh-40px)] overflow-y-auto bg-paper px-4 pb-7 pt-3 shadow-2xl transition-all duration-300 ease-out sm:px-6 lg:px-10 ${
+          className={`site-menu absolute inset-x-0 top-full max-h-[calc(100dvh-40px)] overflow-y-auto bg-paper px-4 pb-7 pt-3 shadow-2xl transition-all duration-300 ease-out sm:px-6 lg:px-10 ${
             open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
           }`}
         >
@@ -168,7 +168,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
               ))}
             </nav>
           ) : (
-            <nav className="mt-2 flex flex-col" aria-label={t("site.nav.menu")}>
+            <nav className="sm-nav mt-2 flex flex-col" aria-label={t("site.nav.menu")}>
               {SITE_NAV.map((n) => (
                 <Link
                   key={n.href}
@@ -180,7 +180,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
               ))}
             </nav>
           )}
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <div className="sm-acts mt-5 flex flex-wrap items-center gap-2.5">
             <Link
               href="/register?von=menue"
               className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition"
@@ -191,8 +191,8 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
               {t("site.cta.login")}
             </Link>
           </div>
-          <InstallButton variant="website" className="mt-5 sm:hidden" />
-          <SiteLangSwitch className="mt-6 px-2" />
+          <InstallButton variant="website" className="sm-install mt-5 sm:hidden" />
+          <SiteLangSwitch className="sm-lang mt-6 px-2" />
         </div>
       </header>
       {/* Verdunkelung hinter dem Menü — bewusst AUSSERHALB des
