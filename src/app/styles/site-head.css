@@ -2226,7 +2226,7 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 
 /* Abschnittsabstaende (Stefan, 16.12.2026): ueberall gleich und deutlich kleiner. Ein Wert fuer alle Abschnitte der Startseite. */
 .site-scope { --sec: clamp(28px, 3.6vw, 48px); }
-.site-scope main section:is(.welt, .bz, .hb, .dp, .irc, .kx, .mp, .sec-sec, .uz),
+.site-scope main section:is(.welt, .bz, .hb, .km, .pt, .dp, .irc, .kx, .mp, .sec-sec, .uz),
 .site-scope main > div.mx-auto > section,
 .site-scope main > div.mx-auto > .sz-wrap { padding-top: var(--sec) !important; padding-bottom: var(--sec) !important; margin-top: 0 !important; margin-bottom: 0 !important; }
 .site-scope main section.welt { margin-top: 0 !important; }
@@ -2272,3 +2272,66 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
   /* Apfel optisch auf die Schrift gesetzt: etwas höher, Leerraum im Zeichen links ausgeglichen (gleicher Rand wie rechts). */
   .site-scope main .hero-ap-links .hero-ap-btn:not(.is-dark) svg { margin-left: -2px !important; transform: translateY(-1.5px); }
 }
+
+/* ===== 16.12.2026: Abschnitt 5 (Preise) ruhig im Abschnittsstil, Abschnitt 6 (KI mit Motion-Szenen) ===== */
+.site-scope main .pt-in, .site-scope main .km { max-width: 1120px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
+.site-scope main .pt-h, .site-scope main .km-h { max-width: 16ch; margin: 0 0 24px !important; font-size: clamp(28px, 3.2vw, 46px) !important; line-height: 1.06 !important; font-weight: 800 !important; letter-spacing: -0.05em !important; text-align: left; color: var(--color-ink); }
+.site-scope main .km-h span { display: block; color: var(--color-soft, #8a857b); }
+.site-scope main .pt-p, .site-scope main .km-big { max-width: 30em; margin: 0; font-size: clamp(18px, 1.55vw, 22px) !important; line-height: 1.3 !important; font-weight: 700 !important; letter-spacing: -0.012em !important; -webkit-text-stroke: .35px currentColor; color: var(--color-ink) !important; }
+.site-scope main .pt-tok { color: var(--color-ink) !important; border: 0 !important; background: none !important; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--color-ink) 30%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 4px; font: inherit; letter-spacing: inherit; }
+.site-scope main .pt-tok:hover, .site-scope main .pt-tok.is-on { text-decoration-color: var(--color-ink); }
+.site-scope main .pt-bild-a { display: none !important; }
+.site-scope main .pt-duo { display: block !important; margin-top: 36px; }
+.site-scope main .pt-bild-b { background-image: none !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; min-height: 0 !important; aspect-ratio: auto !important; width: auto !important; padding: 0 !important; }
+.site-scope main .pt-glas { position: static !important; width: min(100%, 440px); border-radius: 14px; background: var(--color-fill) !important; backdrop-filter: none !important; box-shadow: none !important; padding: 20px 22px; }
+.site-scope main .pt-glas-k { color: var(--color-soft, #8a857b) !important; }
+.site-scope main .pt-glas, .site-scope main .pt-glas * { color: var(--color-ink); }
+.site-scope main .pt-glas .pt-glas-k { color: var(--color-soft, #8a857b); }
+
+.site-scope main .km-big { margin-bottom: 40px; }
+.site-scope main .km-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.site-scope main .km-card { text-align: left; display: flex; flex-direction: column; gap: 0; padding: 0; border: 0; background: none; cursor: pointer; color: var(--color-ink); opacity: .55; transition: opacity .35s ease; font: inherit; outline: none !important; }
+.site-scope main .km-card:hover, .site-scope main .km-card.is-on { opacity: 1; }
+.site-scope main .km-stage { display: block; height: 300px; border-radius: 14px; background: var(--color-fill); overflow: hidden; margin-bottom: 18px; }
+.site-scope main .km-scr { display: flex; flex-direction: column; gap: 10px; padding: 22px 20px; height: 100%; font-size: 14px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; }
+.site-scope main .km-lbl { margin: 0; font-size: 12px; font-weight: 700; color: var(--color-soft, #8a857b); }
+.site-scope main .km-bub { margin: 0; align-self: flex-end; max-width: 92%; padding: 11px 14px; border-radius: 14px 14px 4px 14px; background: var(--color-ink); color: var(--color-paper); font-size: 14px; font-weight: 650; }
+.site-scope main .km-type span { display: block; }
+.site-scope main .km-vor { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 12px; background: var(--color-paper); }
+.site-scope main .km-vor b, .site-scope main .km-push b { font-size: 15px; font-weight: 750; }
+.site-scope main .km-vor span, .site-scope main .km-push span { color: var(--color-soft, #8a857b); font-weight: 600; }
+.site-scope main .km-chk { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.site-scope main .km-chk li { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 12px; background: var(--color-paper); font-weight: 650; }
+.site-scope main .km-chk i { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: none; border-radius: 999px; background: var(--color-ink); color: var(--color-paper); }
+.site-scope main .km-chk i svg { display: block; width: 11px; height: 11px; }
+.site-scope main .km-btn { align-self: flex-start; padding: 12px 18px; border-radius: 999px; background: var(--color-ink); color: var(--color-paper); font-size: 14px; font-weight: 700; }
+.site-scope main .km-push { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; border-radius: 14px; background: var(--color-paper); box-shadow: 0 6px 22px rgba(0,0,0,.08); }
+.site-scope main .km-step { font-size: 13px; font-weight: 700; color: var(--color-soft, #8a857b); margin-bottom: 6px; }
+.site-scope main .km-ct { font-size: clamp(18px, 1.55vw, 22px); line-height: 1.2; font-weight: 750; letter-spacing: -0.02em; margin-bottom: 8px; }
+.site-scope main .km-cp { font-size: 15.5px; line-height: 1.4; font-weight: 600; color: var(--color-soft, #8a857b); }
+@keyframes kmType { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes kmIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes kmPress { 0%, 55% { transform: scale(1); } 65% { transform: scale(.94); } 80%, 100% { transform: scale(1); } }
+.site-scope main .km-card.is-on .km-type span { animation: kmType 1.8s steps(34, end) .3s both; }
+.site-scope main .km-card.is-on .km-late { animation: kmIn .6s cubic-bezier(.22,1,.36,1) 2.4s both; }
+.site-scope main .km-card.is-on .km-chk li { animation: kmIn .5s cubic-bezier(.22,1,.36,1) calc(.3s + var(--n) * .55s) both; }
+.site-scope main .km-card.is-on .km-btn { animation: kmPress 1.6s ease .4s both; }
+.site-scope main .km-card.is-on .km-scr .km-push.km-late { animation-delay: 1.9s; }
+.site-scope main .km-card.is-on .km-scr .km-lbl.km-late { animation-delay: 1.7s; }
+@media (prefers-reduced-motion: reduce) { .site-scope main .km-card * { animation: none !important; } }
+@media (max-width: 860px) {
+  .site-scope main .km-row { grid-template-columns: 1fr; gap: 28px; }
+  .site-scope main .km-card { opacity: 1; }
+  .site-scope main .km-stage { height: 260px; }
+  .site-scope main .pt-in, .site-scope main .km { padding-left: 16px; padding-right: 16px; }
+}
+.site-scope main .pt-in, .site-scope main .km { padding-left: 0 !important; padding-right: 0 !important; max-width: none !important; }
+/* gleiche Spalte und gleiche Ueberschrift in allen neuen Abschnitten */
+.site-scope main :is(.bz, .km, .sz-wrap > .pt > .pt-in) { box-sizing: content-box !important; max-width: 1120px !important; margin-left: auto !important; margin-right: auto !important; padding-left: 20px !important; padding-right: 20px !important; }
+.site-scope main .sz-wrap { max-width: none !important; padding-left: 0 !important; padding-right: 0 !important; }
+.site-scope main section :is(.bz-h, .pt-h, .km-h), .site-scope main :is(.bz-h, .pt-h, .km-h) { font-size: clamp(28px, 3.2vw, 46px) !important; line-height: 1.06 !important; font-weight: 800 !important; letter-spacing: -0.05em !important; }
+@media (min-width: 1160px) { .site-scope main :is(.bz, .km, .pt-in) { padding-left: 0 !important; padding-right: 0 !important; } }
+.site-scope.site-scope.site-scope main .pt .pt-h, .site-scope.site-scope.site-scope main .km .km-h { font-size: clamp(28px, 3.2vw, 46px) !important; line-height: 1.06 !important; font-weight: 800 !important; letter-spacing: -0.05em !important; margin: 0 0 24px !important; max-width: 16ch !important; }
+.site-scope.site-scope main .pt .pt-in { width: auto !important; flex: none; }
+.site-scope.site-scope main section.pt { display: block !important; padding-left: 0 !important; padding-right: 0 !important; }
+.site-scope.site-scope main section.pt .pt-in { display: block; margin-left: auto !important; margin-right: auto !important; }
