@@ -61,7 +61,7 @@ function baue(luecke: boolean): Kreis[] {
       ty: 50 + 40 * r * Math.sin(winkel),
       scx: Math.round((rnd() - 0.5) * 340),
       scy: Math.round((rnd() - 0.5) * 260),
-      d: Math.round((46 + 50 * z) * (luecke ? 1.22 : 1)),
+      d: Math.round((46 + 50 * z) * (luecke ? 1.02 : 1)),
       to: Math.round((0.6 + 0.4 * z) * 100) / 100,
       so: Math.round((0.25 + rnd() * 0.4) * 100) / 100,
       dly: luecke ? Math.round((r * 0.7 + rnd() * 0.12) * 1000) / 1000 : Math.round(r * 0.18 * 1000) / 1000,

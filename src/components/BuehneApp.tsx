@@ -41,8 +41,7 @@ export default function BuehneApp({ k, ids, phones }: { k: "admin" | "worker"; i
         </ul>
       </div>
       <div className="bz-ui" aria-hidden>
-        <div className="bz-ph bz-ph-a"><img src={`/screens/${phones[0]}.png`} alt="" loading="lazy" draggable={false} /></div>
-        <div className="bz-ph bz-ph-b"><img src={`/screens/${phones[1]}.png`} alt="" loading="lazy" draggable={false} /></div>
+        <img className="bz-shot" src={`/screens/${phones[0]}.png`} alt="" loading="lazy" draggable={false} />
       </div>
     </section>
   );
