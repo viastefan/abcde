@@ -27,6 +27,8 @@ Schifta fragt nur beim Start und Ende einer Schicht, und nur wenn du zustimmst. 
 
 Deutsch, Englisch, Polnisch und Russisch. Ohne Werbung. Zum Ausprobieren gibt es eine Demo ohne Konto.
 
+Aven, dein Assistent, nutzt nur mit deiner Erlaubnis ein Sprachmodell von Anthropic in den USA. Mehr dazu: schifta.de/datenschutz
+
 ## English
 **Title:** Schifta: time and rota
 **Short:** Working time, rota and team chat for cleaning companies.
@@ -51,6 +53,8 @@ Your location
 Schifta only asks at the start and end of a shift, and only if you agree. Never in the background.
 
 German, English, Polish and Russian. No ads. Try the demo without an account.
+
+Aven, your assistant, uses a language model from Anthropic in the USA, only with your permission. More: schifta.de/datenschutz
 
 ## Polski
 **Tytuł:** Schifta: czas pracy i grafik

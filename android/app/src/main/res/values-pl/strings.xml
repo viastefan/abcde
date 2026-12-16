@@ -10,6 +10,7 @@
     <string name="all_tasks">Wszystkie zadania</string>
     <string name="open_count">Do zrobienia: %1$d, dasz radę.</string>
     <string name="all_done">Na dziś wszystko zrobione.</string>
+    <string name="plan_via_company">%1$s przez twoją firmę</string>
     <string name="app_section">Aplikacja i konto</string>
     <string name="working_now">Teraz w pracy</string>
     <string name="open_play">Otwórz Sklep Play</string>

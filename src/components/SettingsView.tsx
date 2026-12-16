@@ -802,6 +802,7 @@ export default function SettingsView({
           ))}
         </ul>
         <p className="mt-4 text-[14px] text-faint">{t("st.frameworkNote")}</p>
+        <p className="mt-2 text-[14px] text-faint">{t("st.aiNote")} <a href="/datenschutz" target="_blank" rel="noreferrer" className="underline underline-offset-4">{t("ai.ok.more")}</a></p>
       </div>
     );
   }

@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Was Avens Punkte bauen können: vier Gebäude im Wechsel und der Kalender.
 enum DotForm: CaseIterable {
-    case tower, home, shop, school, calendar, tasks
-    var isBuilding: Bool { self != .calendar && self != .tasks }
+    case tower, home, shop, school, calendar, tasks, key, chat
+    var isBuilding: Bool { [.tower, .home, .shop, .school].contains(self) }
 }
 
 /// Das Zeichen für „Dein erstes Objekt" (Stefan, 16.12.2026): Avens Kugel baut ein Gebäude.
@@ -15,6 +15,8 @@ struct DotHouse: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var size: CGFloat = 88
     var forms: [DotForm] = [.tower, .home, .shop, .school]
+    /// In Listen genügen 30 Bilder je Sekunde, das schont den Akku.
+    var calm = false
 
     @State private var first = 0
     /// Jedes Öffnen fängt mit dem nächsten Gebäude an.
@@ -70,6 +72,12 @@ struct DotHouse: View {
         case .tasks:
             checklist(&out)
             return Shape(dots: out, height: 1.3)
+        case .key:
+            keyShape(&out)
+            return Shape(dots: out, height: 1.9)
+        case .chat:
+            bubble(&out)
+            return Shape(dots: out, height: 1.5)
         }
     }
 
@@ -248,11 +256,58 @@ struct DotHouse: View {
         bar(-0.2, 0.78, rowB)
     }
 
+    /// Flaches Zeichen mit etwas Dicke: `keep` sagt, wo Punkte liegen, `lamp` welche blau angehen (Sekunden, nil = nie).
+    private static func plate(_ out: inout [Dot], x: ClosedRange<Double>, y: ClosedRange<Double>, deep: Double = 0.16,
+                              keep: (Double, Double) -> Bool, lamp: (Double, Double) -> Double?) {
+        let step = 0.07
+        let cols = Int(((x.upperBound - x.lowerBound) / step).rounded()), rows = Int(((y.upperBound - y.lowerBound) / step).rounded())
+        for j in 0...rows {
+            for i in 0...cols {
+                let px = x.lowerBound + Double(i) * step, py = y.lowerBound + Double(j) * step
+                guard keep(px, py) else { continue }
+                let lit = lamp(px, py)
+                out.append(Dot(at: SIMD3(px, py, deep / 2), normal: SIMD3(0, 0, 1), part: lit == nil ? .wall : .window, lit: lit ?? 0))
+                // Am Rand noch zwei Lagen nach hinten, damit es Dicke hat.
+                for (dx, dy) in [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)] where !keep(px + dx * step, py + dy * step) {
+                    for z in [0.0, -deep / 2] { out.append(Dot(at: SIMD3(px, py, z), normal: SIMD3(dx, dy, 0), part: .wall, lit: 0)) }
+                }
+            }
+        }
+    }
+
+    /// Schlüssel: runder Kopf mit Loch, Schaft, zwei Zähne. Um das Loch läuft das Licht einmal herum, dann gehen die Zähne an.
+    private static func keyShape(_ out: inout [Dot]) {
+        let cy = -0.5
+        plate(&out, x: -0.56...0.56, y: -1.0...0.96, keep: { x, y in
+            let r = (x * x + (y - cy) * (y - cy)).squareRoot()
+            if r <= 0.46 { return r >= 0.17 }
+            if abs(x) <= 0.11, y > cy, y <= 0.95 { return true }
+            return x > 0 && x <= 0.4 && ((y >= 0.38 && y <= 0.54) || (y >= 0.7 && y <= 0.86))
+        }, lamp: { x, y in
+            let r = (x * x + (y - cy) * (y - cy)).squareRoot()
+            if r <= 0.27 { return (atan2(y - cy, x) / (2 * Double.pi) + 0.5) * 1.6 }
+            return x > 0.14 && y > 0.3 ? (y > 0.6 ? 2.2 : 1.9) : nil
+        })
+    }
+
+    /// Sprechblase: drei Punkte gehen nacheinander blau an, als würde gerade jemand schreiben.
+    private static func bubble(_ out: inout [Dot]) {
+        plate(&out, x: -0.84...0.84, y: -0.7...0.77, keep: { x, y in
+            let hw = 0.5, hh = 0.21, r = 0.34
+            let dx = max(0, abs(x) - hw), dy = max(0, abs(y + 0.15) - hh)
+            if (dx * dx + dy * dy).squareRoot() <= r { return true }
+            return y > 0.3 && y < 0.74 && x > -0.5 && x < -0.5 + (0.74 - y) * 0.95
+        }, lamp: { x, y in
+            for (k, cx) in [-0.42, 0.0, 0.42].enumerated() where ((x - cx) * (x - cx) + (y + 0.14) * (y + 0.14)).squareRoot() <= 0.13 { return Double(k) * 0.45 }
+            return nil
+        })
+    }
+
     private static func clamp(_ v: Double) -> Double { min(1, max(0, v)) }
     private static func ease(_ v: Double) -> Double { let k = clamp(v); return k * k * (3 - 2 * k) }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion)) { context in
+        TimelineView(.animation(minimumInterval: calm ? 1 / 30 : 1 / 60, paused: reduceMotion)) { context in
             let t = reduceMotion ? 7.5 : max(0, context.date.timeIntervalSinceReferenceDate - start)
             let lift = sin(t * 1.5)
             ZStack {
@@ -352,5 +407,24 @@ struct DotHouse: View {
             let rect = CGRect(x: cx + x * away - dia / 2, y: cy + y * away - dia / 2, width: dia, height: dia)
             g.fill(Path(ellipseIn: rect), with: .color(Color(red: tone.x, green: tone.y, blue: tone.z).opacity(alpha)))
         }
+    }
+}
+
+/// Kopf einer Seite: links was ansteht, rechts das Zeichen aus Avens Punkten.
+struct DotHead: View {
+    let form: DotForm
+    let title: String
+    let text: String
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.pt(28, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                Text(text).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            DotHouse(size: 78, forms: [form]).padding(.trailing, 8)
+        }
+        .padding(.leading, 22).padding(.trailing, 14).padding(.vertical, 12)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
     }
 }

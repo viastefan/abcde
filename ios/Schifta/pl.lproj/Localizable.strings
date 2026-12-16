@@ -1014,7 +1014,6 @@
 "Anträge" = "Wnioski";
 "Objekte und Material" = "Obiekty i materiały";
 "Nachts still, 22 bis 6 Uhr" = "Cisza nocna, 22:00–6:00";
-"Damit Aven frei antworten kann, gehen deine Frage, deine Anhänge und die nötigen Firmendaten (Namen und E-Mail-Adressen im Team, Objekte, Plan, Aufgaben) über Vercel an Anthropic in den USA. Ohne Erlaubnis antwortet Aven mit festen Regeln." = "Aby Aven mógł swobodnie odpowiadać, twoje pytanie, załączniki i potrzebne dane firmy (imiona i adresy e-mail zespołu, obiekty, plan, zadania) trafiają przez Vercel do Anthropic w USA. Bez zgody Aven odpowiada według stałych reguł.";
 "Darf Aven mitdenken?" = "Czy Aven może pomagać?";
 "Erlauben" = "Zezwól";
 "Nicht jetzt" = "Nie teraz";
@@ -1785,3 +1784,19 @@
 "Überall dasselbe" = "Wszędzie to samo";
 "Ich bin krank" = "Jestem na zwolnieniu";
 "Ich habe Urlaub" = "Mam urlop";
+"Für freie Antworten nutzt Aven ein Sprachmodell von Anthropic. Es bekommt deine Frage, deine Anhänge und die nötigen Daten deiner Firma. Ohne Erlaubnis antwortet Aven mit festen Regeln." = "Do swobodnych odpowiedzi Aven używa modelu językowego firmy Anthropic. Otrzymuje on twoje pytanie, załączniki i potrzebne dane firmy. Bez zgody Aven odpowiada według stałych reguł.";
+"1 Schlüssel" = "1 klucz";
+"%d Schlüssel" = "Klucze: %d";
+"Alle im Kasten." = "Wszystkie w skrzynce.";
+"%d gerade unterwegs." = "W obiegu: %d.";
+"1 neue Nachricht" = "1 nowa wiadomość";
+"%d neue Nachrichten" = "Nowe wiadomości: %d";
+"Du bist auf dem neuesten Stand." = "Wszystko przeczytane.";
+"Tippe darauf, dann geht es direkt dorthin." = "Dotknij, aby przejść dalej.";
+"Deine Firma nutzt Free" = "Twoja firma używa Free";
+"Du hast %@" = "Masz %@";
+"Bucht deine Leitung Plus, bist du automatisch dabei." = "Gdy kierownik wykupi Plus, masz go automatycznie.";
+"Nur für dich gebucht." = "Wykupione tylko dla ciebie.";
+"Läuft über deine Firma. Du zahlst nichts." = "Działa przez twoją firmę. Nic nie płacisz.";
+"Leitung um Plus bitten" = "Poproś kierownika o Plus";
+"Deine Leitung weiß Bescheid" = "Kierownik już wie";

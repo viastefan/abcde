@@ -10,6 +10,7 @@
     <string name="all_tasks">All tasks</string>
     <string name="open_count">%1$d open, you have got this.</string>
     <string name="all_done">Everything is done today.</string>
+    <string name="plan_via_company">%1$s through your company</string>
     <string name="app_section">App and account</string>
     <string name="working_now">Working now</string>
     <string name="open_play">Open Play Store</string>

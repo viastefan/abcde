@@ -22,6 +22,7 @@ S = {
     "all_tasks": ["Alle Aufgaben", "All tasks", "Wszystkie zadania", "Все задачи"],
     "open_count": ["%1$d offen, du packst das.", "%1$d open, you have got this.", "Do zrobienia: %1$d, dasz radę.", "Осталось: %1$d, ты справишься."],
     "all_done": ["Heute ist alles erledigt.", "Everything is done today.", "Na dziś wszystko zrobione.", "На сегодня всё сделано."],
+    "plan_via_company": ["%1$s über deine Firma", "%1$s through your company", "%1$s przez twoją firmę", "%1$s через вашу компанию"],
     "app_section": ["App und Konto", "App and account", "Aplikacja i konto", "Приложение и аккаунт"],
     "working_now": ["Gerade im Einsatz", "Working now", "Teraz w pracy", "Сейчас на работе"],
     "open_play": ["Play Store öffnen", "Open Play Store", "Otwórz Sklep Play", "Открыть Play Маркет"],

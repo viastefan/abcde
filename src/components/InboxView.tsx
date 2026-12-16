@@ -35,6 +35,7 @@ const KIND_ICON: Record<string, string> = {
   "shift.request": "kalender",
   "shift.decision": "kalender",
   "plan.release": "kalender",
+  "plan.wish": "preise",
   "plan.response": "kalender",
   "absence.request": "sanduhr",
   "absence.decision": "sanduhr",
@@ -89,7 +90,7 @@ const MODULES: { id: ModuleId; title: string; kinds: string[] }[] = [
     kinds: ["market.new", "market.booked", "market.decision", "market.message", "assignment", "cover.assigned", "shift.start", "shift.done", "shift.reminder", "plan.release", "plan.response", "geo.flag", "inspection"],
   },
   { id: "team", title: "Team & Chat", kinds: ["chat.message", "chat.report", "invite"] },
-  { id: "system", title: "Berichte & System", kinds: ["report", "room.done", "service.due", "device.due", "game.reward", "contract.deadline"] },
+  { id: "system", title: "Berichte & System", kinds: ["report", "room.done", "service.due", "device.due", "game.reward", "contract.deadline", "plan.wish"] },
 ];
 
 
@@ -456,7 +457,7 @@ export default function InboxView() {
           <SkeletonRows rows={4} />
         </div>
       ) : items.length === 0 ? (
-        <EmptyState title={empty[box].title} sub={empty[box].sub} />
+        <EmptyState title={empty[box].title} sub={empty[box].sub} icon="chat" />
       ) : (
         <div className="nb">
           <div className="nb-side">

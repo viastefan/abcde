@@ -754,6 +754,8 @@ function AccountSheet({
   /** Aktueller Tarif der Firma — wird im Pop-up groß gezeigt. */
   tarif?: TarifId;
   tarifSeit?: string;
+  /** Kommt der Tarif von der Firma? */
+  tarifFirma?: boolean;
   onSettings: () => void;
   onAdmin?: () => void;
   onLogout: () => void;
@@ -974,6 +976,7 @@ function SidebarAccount({
   collapsed = false,
   tarif = "free",
   tarifSeit,
+  tarifFirma,
   companyName,
   onSettings,
   onAdmin,
@@ -989,6 +992,8 @@ function SidebarAccount({
   /** Aktueller Tarif der Firma — wird im Pop-up groß gezeigt. */
   tarif?: TarifId;
   tarifSeit?: string;
+  /** Kommt der Tarif von der Firma? */
+  tarifFirma?: boolean;
   /** Betrieb — steht im Fuß unter dem Namen der Person. */
   companyName?: string | null;
   onSettings: () => void;
@@ -1065,7 +1070,7 @@ function SidebarAccount({
                 <p className="mt-0.5 truncate text-[14px] text-faint">{userEmail}</p>
               </div>
             </button>
-              <PlanCard tarif={tarif} seit={tarifSeit} onClick={close(() => setPreiseOpen(true))} />
+              <PlanCard tarif={tarif} seit={tarifSeit} firma={tarifFirma} onClick={close(() => setPreiseOpen(true))} />
             <div className="my-1" />
             <button ref={firstRef} type="button" role="menuitem" className={rowCls} onClick={close(onSettings)}>
               <TabIcon icon={icon3d("settings", 24)} size={20} />
@@ -1133,7 +1138,7 @@ function SidebarAccount({
               <p className="mt-0.5 truncate text-[14px] text-faint">{userEmail}</p>
             </div>
           </button>
-            <PlanCard tarif={tarif} seit={tarifSeit} onClick={close(() => setPreiseOpen(true))} />
+            <PlanCard tarif={tarif} seit={tarifSeit} firma={tarifFirma} onClick={close(() => setPreiseOpen(true))} />
           <div className="my-1" />
           <button ref={firstRef} type="button" role="menuitem" className={rowCls} onClick={close(onSettings)}>
             <TabIcon icon={icon3d("settings", 24)} size={20} />
@@ -1388,7 +1393,7 @@ export default function AppShell({
   const [shifts, setShifts] = useState<Shift[]>([]);
   /** Arbeitet selbstständig, ohne Firma: nur Marktplatz, Zeiten und Büro. */
   const [free, setFree] = useState(false);
-  const [companyInfo, setCompanyInfo] = useState<{ name: string; logoUrl?: string; industry?: string; tarif?: string; tarifSeit?: string } | null>(null);
+  const [companyInfo, setCompanyInfo] = useState<{ name: string; logoUrl?: string; industry?: string; tarif?: string; tarifSeit?: string; tarifFirma?: boolean } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Globale Suche (Stefan, 12.12.2026, 12:00 Uhr) — öffnet über
   // die Such-Pille in der Sidebar.
@@ -1567,7 +1572,7 @@ export default function AppShell({
       setAdminEmail(data.company?.ownerEmail);
       if (data.company?.region) setActiveRegion(data.company.region);
       setFree(!data.company && data.freelance === true);
-      setCompanyInfo(data.company ? { name: data.company.name, logoUrl: data.company.logoUrl, industry: data.company.industry, tarif: data.company.meinTarif || data.company.tarif, tarifSeit: data.company.tarifSeit } : null);
+      setCompanyInfo(data.company ? { name: data.company.name, logoUrl: data.company.logoUrl, industry: data.company.industry, tarif: data.company.meinTarif || data.company.tarif, tarifSeit: data.company.tarifSeit, tarifFirma: data.company.tarifVon === "firma" } : null);
     }
   }, []);
 
@@ -2148,6 +2153,7 @@ export default function AppShell({
             userAvatarUrl={liveAvatarUrl}
             tarif={(companyInfo?.tarif as TarifId) || "free"}
             tarifSeit={companyInfo?.tarifSeit}
+            tarifFirma={companyInfo?.tarifFirma}
             badgeLabel={roleBadgeLabel({ isOwner: false, memberRole: "client" })}
             isAdmin={false}
             settingsLabel={sectionTitle("documents")}
@@ -2385,6 +2391,7 @@ export default function AppShell({
           userAvatarUrl={liveAvatarUrl}
           tarif={(companyInfo?.tarif as TarifId) || "free"}
           tarifSeit={companyInfo?.tarifSeit}
+          tarifFirma={companyInfo?.tarifFirma}
           badgeLabel={roleBadgeLabel({ isOwner: isAdmin, memberRole, industry: companyInfo?.industry })}
           isAdmin={isAdmin}
           collapsed={sbCollapsed}

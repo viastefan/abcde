@@ -17,6 +17,12 @@ struct InboxView: View {
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
             }
+            if !items.isEmpty {
+                DotHead(form: .chat, title: unreadCount == 0 ? T("Alles gelesen") : unreadCount == 1 ? T("1 neue Nachricht") : T("%d neue Nachrichten", unreadCount),
+                        text: unreadCount == 0 ? T("Du bist auf dem neuesten Stand.") : T("Tippe darauf, dann geht es direkt dorthin."))
+                    .listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 4, leading: Metrics.pagePadding, bottom: 10, trailing: Metrics.pagePadding))
+            }
             ForEach(items) { item in
                 VStack(alignment: .leading, spacing: 12) {
                     if let head = dayHead(item) { SectionTitle(text: head).padding(.top, item.id == items.first?.id ? 0 : 16) }

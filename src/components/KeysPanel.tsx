@@ -1,5 +1,7 @@
 "use client";
 
+import PageHero from "./PageHero";
+import { EmptyState } from "./UiStates";
 import { useCallback, useEffect, useState } from "react";
 import ObjectIcon from "./ObjectIcon";
 import Sheet from "./Sheet";
@@ -67,7 +69,7 @@ export default function KeysPanel({ site }: { site?: string }) {
 
   if (data.role === "member") {
     return keys.length === 0 ? (
-      <p className="text-[16px] text-soft">Dir ist kein Schlüssel zugeteilt.</p>
+      <EmptyState title="Du hast gerade keinen Schlüssel." sub="Gibt dir die Leitung einen, steht er hier." icon="schluessel" />
     ) : (
       <ul className="divide-y divide-line">
         {keys.map((k) => (
@@ -86,9 +88,7 @@ export default function KeysPanel({ site }: { site?: string }) {
 
   return (
     <div>
-      <p className="text-[16px] font-medium text-soft">
-        {keys.length === 0 ? "Wer hat welchen Schlüssel? Hier siehst du es." : out === 0 ? "Alle Schlüssel hängen im Büro." : `${out} von ${keys.length} ${out === 1 ? "ist" : "sind"} ausgegeben.`}
-      </p>
+      <PageHero icon="schluessel" title={keys.length === 1 ? "1 Schlüssel" : `${keys.length} Schlüssel`} text={keys.length === 0 ? "Wer hat welchen Schlüssel? Hier siehst du es." : out === 0 ? "Alle hängen im Büro." : `${out} ${out === 1 ? "ist" : "sind"} ausgegeben.`} />
       {[...bySite.entries()].map(([name, list]) => (
         <section key={name} className="ky-board">
           {!site && <h3><ObjectIcon name={name} size={34} plain />{name}</h3>}

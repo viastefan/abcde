@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import DotShape from "./DotShape";
 import DotsIcon from "./DotsIcon";
 
 /**
@@ -13,7 +14,7 @@ export default function PageHero({ icon, title, text, children, tone = "#3a4a5c"
         {text && <p>{text}</p>}
         {children && <div className="phero-do">{children}</div>}
       </div>
-      <span className="phero-dots" aria-hidden><DotsIcon src={`/icons3d/${icon}.png`} size={112} grid={38} mono /></span>
+      <span className="phero-dots" aria-hidden>{icon === "chat" || icon === "schluessel" ? <DotShape shape={icon} size={112} /> : <DotsIcon src={`/icons3d/${icon}.png`} size={112} grid={38} mono />}</span>
     </section>
   );
 }

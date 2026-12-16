@@ -140,6 +140,13 @@ export function tarifFuer(user: { eigenerTarif?: string } | null | undefined, co
   return RANG[eigen] > RANG[firma] ? eigen : firma;
 }
 
+/** Woher der Tarif kommt: aus der Firma (zahlt nichts) oder selbst gebucht. Für die Kennzeichnung in allen Apps. */
+export function tarifVon(user: { email: string; eigenerTarif?: string }, company: { tarif?: string; ownerEmail?: string } | null | undefined): "firma" | "selbst" | undefined {
+  const gilt = tarifFuer(user, company);
+  if (gilt === "free") return undefined;
+  return gilt === tarifIdOf(company) && company?.ownerEmail !== user.email.toLowerCase() ? "firma" : "selbst";
+}
+
 /** Auto-Einteilung ist Ultra-exklusiv (Stefan, 11.12.2026, 20:27 Uhr). */
 export function hatAutoEinteilung(company: { tarif?: string } | null | undefined): boolean {
   return tarifIdOf(company) === "ultra";

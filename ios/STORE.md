@@ -25,6 +25,59 @@ Vor der Einreichung prüfen: Beide Adressen müssen ohne Anmeldung erreichbar
 sein. Zieht die Web-App auf eine eigene Domain um, die drei Adressen in
 `Schifta/AppConfig.swift` und hier anpassen.
 
+### Beschreibung
+
+Der Hinweis auf das Sprachmodell steht dezent am Schluss. In der App fragt Aven weiterhin
+einmal um Erlaubnis und nennt Anthropic beim Namen: das verlangt Apple (Richtlinie 5.1.2).
+
+**Deutsch**
+
+> Schifta ist für Reinigungsfirmen und ihre Teams. Ein Tipp startet die Schicht, ein Tipp beendet sie.
+>
+> Für dein Team
+> • Arbeitszeit mit Pause, auch ohne Standort
+> • Dein Plan mit Adresse und Hinweisen
+> • Aufgaben abhaken, Raum für Raum
+> • Chat mit Fotos, Dateien und Gruppen je Objekt
+> • Urlaub und Krankheit melden, Verdienst ansehen
+>
+> Für die Leitung
+> • Sehen, wer gerade arbeitet
+> • Zeiten prüfen und freigeben
+> • Objekte, Schlüssel, Geräte und Material an einem Ort
+> • Kontrollen, Formulare, Verträge und Rechnungen
+>
+> Dein Standort
+> Schifta fragt nur beim Start und Ende einer Schicht, und nur wenn du zustimmst. Nie im Hintergrund.
+>
+> Deutsch, Englisch, Polnisch und Russisch. Ohne Werbung. Zum Ausprobieren gibt es eine Demo ohne Konto.
+>
+> Aven, dein Assistent, nutzt nur mit deiner Erlaubnis ein Sprachmodell von Anthropic in den USA. Mehr dazu: schifta.de/datenschutz
+
+**Englisch**
+
+> Schifta is for cleaning companies and their teams. One tap starts the shift, one tap ends it.
+>
+> For your team
+> • Working time with breaks, also without location
+> • Your rota with address and notes
+> • Tick off tasks, room by room
+> • Chat with photos, files and a group per site
+> • Report holiday and sickness, see your earnings
+>
+> For managers
+> • See who is working right now
+> • Check and approve times
+> • Sites, keys, devices and supplies in one place
+> • Inspections, forms, contracts and invoices
+>
+> Your location
+> Schifta only asks at the start and end of a shift, and only if you agree. Never in the background.
+>
+> German, English, Polish and Russian. No ads. Try the demo without an account.
+>
+> Aven, your assistant, uses a language model from Anthropic in the USA, only with your permission. More: schifta.de/datenschutz
+
 ### Export-Compliance
 
 Frage „Verwendet deine App Verschlüsselung?“: Die App nutzt nur die

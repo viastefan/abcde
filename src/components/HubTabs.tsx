@@ -16,9 +16,16 @@ export default function HubTabs({ pages, label }: { pages: HubPage[]; label: str
     const r = rail.current;
     const b = r?.querySelector<HTMLElement>("[aria-current]");
     if (!r || !b) return;
-    r.style.setProperty("--x", `${b.offsetLeft}px`);
-    r.style.setProperty("--w", `${b.offsetWidth}px`);
+    const fit = () => {
+      r.style.setProperty("--x", `${b.offsetLeft}px`);
+      r.style.setProperty("--w", `${b.offsetWidth}px`);
+    };
+    fit();
+    // Verschwindet eine Zahl, wird die Taste schmaler: die dunkle Fläche geht mit, sonst ist sie rechts abgeschnitten.
+    const ro = new ResizeObserver(fit);
+    r.querySelectorAll("button").forEach((x) => ro.observe(x));
     r.scrollTo({ left: b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
+    return () => ro.disconnect();
   }, [on, pages.length]);
   if (pages.length < 2) return null;
   return (

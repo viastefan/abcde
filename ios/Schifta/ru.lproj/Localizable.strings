@@ -1014,7 +1014,6 @@
 "Anträge" = "Заявки";
 "Objekte und Material" = "Объекты и материалы";
 "Nachts still, 22 bis 6 Uhr" = "Тихо ночью, с 22 до 6 часов";
-"Damit Aven frei antworten kann, gehen deine Frage, deine Anhänge und die nötigen Firmendaten (Namen und E-Mail-Adressen im Team, Objekte, Plan, Aufgaben) über Vercel an Anthropic in den USA. Ohne Erlaubnis antwortet Aven mit festen Regeln." = "Чтобы Aven отвечал свободно, твой вопрос, вложения и нужные данные компании (имена и адреса почты команды, объекты, план, задачи) передаются через Vercel в Anthropic в США. Без разрешения Aven отвечает по фиксированным правилам.";
 "Darf Aven mitdenken?" = "Можно Aven помогать?";
 "Erlauben" = "Разрешить";
 "Nicht jetzt" = "Не сейчас";
@@ -1785,3 +1784,19 @@
 "Überall dasselbe" = "Везде одинаково";
 "Ich bin krank" = "Я на больничном";
 "Ich habe Urlaub" = "Я в отпуске";
+"Für freie Antworten nutzt Aven ein Sprachmodell von Anthropic. Es bekommt deine Frage, deine Anhänge und die nötigen Daten deiner Firma. Ohne Erlaubnis antwortet Aven mit festen Regeln." = "Для свободных ответов Aven использует языковую модель компании Anthropic. Она получает ваш вопрос, вложения и нужные данные компании. Без разрешения Aven отвечает по фиксированным правилам.";
+"1 Schlüssel" = "1 ключ";
+"%d Schlüssel" = "Ключей: %d";
+"Alle im Kasten." = "Все в ящике.";
+"%d gerade unterwegs." = "На руках: %d.";
+"1 neue Nachricht" = "1 новое сообщение";
+"%d neue Nachrichten" = "Новых сообщений: %d";
+"Du bist auf dem neuesten Stand." = "Вы в курсе всего.";
+"Tippe darauf, dann geht es direkt dorthin." = "Нажмите, чтобы сразу перейти.";
+"Deine Firma nutzt Free" = "Ваша компания использует Free";
+"Du hast %@" = "У вас %@";
+"Bucht deine Leitung Plus, bist du automatisch dabei." = "Если руководитель подключит Plus, он будет и у вас.";
+"Nur für dich gebucht." = "Подключено только для вас.";
+"Läuft über deine Firma. Du zahlst nichts." = "Через вашу компанию. Вы ничего не платите.";
+"Leitung um Plus bitten" = "Попросить руководителя о Plus";
+"Deine Leitung weiß Bescheid" = "Руководитель уже знает";
