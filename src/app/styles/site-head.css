@@ -1408,7 +1408,7 @@ html.hero-on .site-head .site-nav-in .site-btn, html.hero-on .site-head .site-na
 .site-scope .ma-in:focus, .site-scope .ma-in:focus-visible, .site-scope .ma-go:focus, .site-scope .ma-go:focus-visible { outline: 0 !important; box-shadow: none !important; }
 .ma-go { position: absolute; right: 8px; top: 8px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #1b1a18; color: #fff; opacity: 0; transform: scale(.7); pointer-events: none; transition: opacity .2s, transform .2s; cursor: pointer; }
 .ma-go.is-on { opacity: 1; transform: none; pointer-events: auto; }
-.ma-go:disabled { opacity: .35; cursor: default; }
+.ma-go.is-on:disabled { opacity: .35; cursor: default; }
 .dark .ma-go { background: #f4f1ea; color: #141413; }
 .ma-err { flex-basis: 100%; margin: 8px 0 0 22px; font-size: 14px; font-weight: 600; color: #b04c16; }
 .ma-ok { display: flex; align-items: center; gap: 12px; margin: 0; height: 56px; font-size: 17px; font-weight: 700; letter-spacing: -.02em; animation: ma-in .45s cubic-bezier(.2,.8,.2,1) both; }
@@ -1418,3 +1418,21 @@ html.hero-on .site-head .site-nav-in .site-btn, html.hero-on .site-head .site-na
 /* 00:59 Hero-Container reicht auf jedem Bildschirm genau bis zum unteren Rand */
 .site-scope main .hero-stage { --hs-top: 42px; height: calc(100vh - var(--hs-top)) !important; height: calc(100svh - var(--hs-top)) !important; min-height: 460px !important; max-height: none !important; aspect-ratio: auto !important; }
 @media (max-width: 639px) { .site-scope main .hero-stage { --hs-top: 40px; min-height: 420px !important; } }
+
+/* 01:03 Minimaler 3D-Effekt: Container neigt sich oben leicht nach hinten, die Seitenränder laufen minimal nach innen; beim Scrollen wieder flach */
+.site-scope main .hero-stage { transform: perspective(1600px) rotateX(calc(2.4deg * (1 - var(--p)))); transform-origin: 50% 100%; }
+@media (max-width: 639px) { .site-scope main .hero-stage { transform: perspective(1200px) rotateX(calc(1.8deg * (1 - var(--p)))); } }
+@media (prefers-reduced-motion: reduce) { .site-scope main .hero-stage { transform: none; } }
+
+/* Preis-Abschnitt: breites Foto links, rechts Foto mit Beispiel-Karte */
+.site-scope .pt-duo { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; margin-top: clamp(40px, 5vw, 70px); }
+.site-scope .pt-duo .pt-bild { margin: 0 !important; max-width: none !important; aspect-ratio: auto !important; min-height: 420px; }
+.site-scope .pt-duo .pt-bild-a img { position: absolute; inset: 0; object-position: 50% 12% !important; }
+.site-scope .pt-bild-b { position: relative; background: #2a2724 center / cover no-repeat; display: flex; align-items: flex-end; padding: 14px; }
+.site-scope .pt-bild-b::after { display: none; }
+.site-scope .pt-glas { position: relative; z-index: 1; width: 100%; padding: 20px 22px 18px; border-radius: 22px; background: rgba(255,255,255,.86); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); color: #141413; }
+.site-scope .pt-glas-k { margin: 0 0 10px; font-size: 14px; font-weight: 740; letter-spacing: -.02em; color: #6a665d; }
+.site-scope .pt-glas-z { display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding: 7px 0; font-size: 19px; font-weight: 700; letter-spacing: -.025em; }
+.site-scope .pt-glas-z b { font-weight: 780; }
+.site-scope .pt-glas-f { margin: 8px 0 0; font-size: 12.5px; font-weight: 620; color: #8a857b; }
+@media (max-width: 860px) { .site-scope .pt-duo { grid-template-columns: 1fr; } .site-scope .pt-duo .pt-bild { min-height: 340px; } }
