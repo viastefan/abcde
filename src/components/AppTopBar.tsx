@@ -29,6 +29,7 @@ import type { ObjectRow } from "./objects/shared";
 import { useT } from "@/lib/i18n/client";
 
 const KIND_DOT: Record<string, string> = {
+  "chat.report": "#1a1916",
   "chat.message": "#8a8f98",
   "material.request": "#6b6560",
   "material.status": "#6b6560",

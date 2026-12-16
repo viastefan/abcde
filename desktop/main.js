@@ -4,7 +4,17 @@
 const { app, BrowserWindow, shell, Menu, nativeTheme, session } = require("electron");
 const path = require("path");
 
-const ORIGIN = process.env.SCHIFTA_URL || "https://cleum.vercel.app";
+const ORIGIN = process.env.SCHIFTA_URL || "https://www.schifta.de";
+// Bis 16.12.2026 lief die App hier. Die Sitzung zieht einmal mit um.
+const OLD = "https://cleum.vercel.app";
+async function moveSession() {
+  const jar = session.defaultSession.cookies;
+  if ((await jar.get({ url: ORIGIN, name: "tmax_session" })).length) return;
+  const [c] = await jar.get({ url: OLD, name: "tmax_session" });
+  if (!c) return;
+  await jar.set({ url: ORIGIN, name: c.name, value: c.value, path: "/", secure: true, httpOnly: true, sameSite: "lax", expirationDate: c.expirationDate });
+  await jar.remove(OLD, c.name);
+}
 const START = ORIGIN + "/app";
 let win = null;
 
@@ -70,7 +80,7 @@ app.whenReady().then(() => {
       { role: "windowMenu" },
     ]),
   );
-  createWindow();
+  moveSession().catch(() => undefined).finally(createWindow);
   app.on("activate", () => (win ? win.show() : createWindow()));
 });
 app.on("second-instance", () => {

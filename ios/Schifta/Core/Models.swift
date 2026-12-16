@@ -531,9 +531,11 @@ struct ChatMessage: Decodable, Identifiable, Equatable {
     var readAt: String?
     var files: LossyList<ChatFileInfo>?
     var place: ChatPlace?
+    /// Nach einer Meldung von der Leitung entfernt.
+    var removedAt: String?
 
     static func == (a: ChatMessage, b: ChatMessage) -> Bool {
-        a.id == b.id && a.body == b.body && a.readAt == b.readAt && (a.files?.items ?? []) == (b.files?.items ?? [])
+        a.id == b.id && a.body == b.body && a.readAt == b.readAt && a.removedAt == b.removedAt && (a.files?.items ?? []) == (b.files?.items ?? [])
     }
 }
 

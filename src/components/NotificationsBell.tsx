@@ -18,6 +18,7 @@ function timeLabel(iso: string): string {
 }
 
 const KIND_COLOR: Partial<Record<NotificationKind, string>> = {
+  "chat.report": "#1a1916",
   "chat.message": "#1a1916",
   "material.request": "#6b6560",
   "material.status": "#6b6560",

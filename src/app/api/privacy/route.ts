@@ -145,6 +145,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true });
   }
 
+  // Die Demo gehört allen: ihr Konto löscht niemand.
+  if (action === "deleteAccount" && session.demo) {
+    return NextResponse.json({ error: "Das ist die Demo. Dein echtes Konto löschst du hier, wenn du damit angemeldet bist." }, { status: 403 });
+  }
   if (action === "deleteAccount") {
     if (String(body.confirm || "").trim().toLowerCase() !== lower) {
       return NextResponse.json(

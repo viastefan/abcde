@@ -65,7 +65,7 @@ struct InboxView: View {
     /// Dieselben Zeichen wie im Web (InboxView.tsx).
     static func icon(_ kind: String?) -> String {
         let k = kind ?? ""
-        if k == "chat.message" { return "chat" }
+        if k.hasPrefix("chat") { return "chat" }
         if k == "invite" { return "team" }
         if ["assignment", "cover.assigned", "shift.request", "shift.decision"].contains(k) || k.hasPrefix("swap") || k.hasPrefix("plan") { return "kalender" }
         if k.hasPrefix("shift") || k.hasPrefix("time") || k.hasPrefix("correction") { return "uhr" }
