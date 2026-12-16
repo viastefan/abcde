@@ -32,6 +32,8 @@ const BUILD_ID = process.env.SCHIFTA_BUILD_ID;
 
 const nextConfig = {
   devIndicators: false,
+  // Unterseiten sofort: bereits geladene Seiten bleiben im Browser, nichts wird beim Wechseln neu geholt.
+  experimental: { staleTimes: { dynamic: 300, static: 600 } },
   env: { NEXT_PUBLIC_BUILD_ID: BUILD_ID },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

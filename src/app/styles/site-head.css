@@ -2901,3 +2901,26 @@ html:not(.dark) .site-scope.site-scope main .pt-chip.is-link { color: #6aa6ff; }
 html:not(.dark) .site-scope.site-scope main .pt .pt-tok, html:not(.dark) .site-scope.site-scope main .pt .pt-tok:hover { color: #7db0ff !important; } .dark .site-scope.site-scope main .pt .pt-tok { color: #7db0ff !important; }
 .site-scope main .hero-sw { white-space: nowrap; }
 .site-scope main .hero-with-l { white-space: nowrap; }
+
+/* ===== Kompakte Abschnitte + Hero-Link (Stefan, 16.12.2026) ===== */
+.site-scope main .hero-more { display: flex; width: max-content; margin: 14px auto 0; font-size: 15px; font-weight: 650; color: var(--site-link, #1f6bff); }
+.site-scope.site-scope main .kp { padding: var(--sec) 20px; }
+.site-scope.site-scope main .kp-in { max-width: 1080px; margin: 0 auto; }
+.site-scope.site-scope main .kp-h { margin: 0 0 14px !important; max-width: 20ch; font-size: clamp(30px, 4.2vw, 56px) !important; line-height: 1.04 !important; font-weight: 800 !important; letter-spacing: -.038em !important; color: var(--color-ink); text-wrap: balance; }
+.site-scope.site-scope main .kp-h span { display: block; color: var(--color-soft, #8a857b); }
+.site-scope.site-scope main .kp-p { margin: 0; max-width: 40em; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.45; font-weight: 580; color: color-mix(in srgb, var(--color-ink) 68%, transparent); }
+.site-scope.site-scope main .kp-logos { list-style: none; margin: 26px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 26px; }
+.site-scope.site-scope main .kp-logos li { display: inline-flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 720; letter-spacing: -.02em; color: var(--color-ink); }
+.site-scope.site-scope main .kp-grid { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.site-scope.site-scope main .kp-grid li { display: flex; flex-direction: column; gap: 8px; padding: 22px; border-radius: 22px; background: var(--color-fill); }
+.site-scope.site-scope main .kp-grid b { font-size: 18px; line-height: 1.2; font-weight: 780; letter-spacing: -.028em; color: var(--color-ink); }
+.site-scope.site-scope main .kp-grid span { font-size: 14.5px; line-height: 1.4; font-weight: 560; color: var(--color-soft); }
+.site-scope.site-scope main .kp-links { margin-top: 22px; }
+.site-scope.site-scope main .kp-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.site-scope.site-scope main .kp-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 28px; min-height: 280px; padding: clamp(24px, 3vw, 40px); border-radius: 28px; background: var(--color-fill); }
+.site-scope.site-scope main .kp-card h3 { margin: 0; max-width: 16ch; font-size: clamp(26px, 3vw, 40px); line-height: 1.06; font-weight: 800; letter-spacing: -.035em; color: var(--color-ink); }
+.site-scope.site-scope main .kp-card h3 span { display: block; color: var(--color-soft, #8a857b); }
+.site-scope.site-scope main .kp-btn { display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; font-size: 15px; font-weight: 700; color: var(--color-paper, #fff); background: var(--color-ink); outline: none !important; }
+@media (max-width: 900px) { .site-scope.site-scope main .kp-grid { grid-template-columns: 1fr 1fr; } .site-scope.site-scope main .kp-duo { grid-template-columns: 1fr; } .site-scope.site-scope main .kp-card { min-height: 0; } }
+@media (max-width: 560px) { .site-scope.site-scope main .kp-grid { grid-template-columns: 1fr; } }
+.site-scope.site-scope main .site-arrow-link, .site-scope.site-scope main .site-arrow-link:visited { color: var(--site-link, #1f6bff) !important; }
