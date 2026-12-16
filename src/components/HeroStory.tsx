@@ -105,7 +105,7 @@ export default function HeroStory() {
         ))}
       </h1>
       <p className="hero-sub">
-        <span className="hero-sub-a">{t("site.hero.line3")}</span>
+        <span className="hero-sub-a">{t("site.hero.line3")}</span>{" "}
         <span className="hero-sub-b">
           <span className="hero-with-l">{t("site.hero.with")}</span>{" "}
           {KI.map((k, i) => (

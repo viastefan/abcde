@@ -529,13 +529,13 @@ export default function AuthForm({
           ? [t("auth.tCreateAccount"), t("auth.tNoPassword"), t("auth.tCodeOnly")]
           : [t("auth.tWelcomeBack"), t("auth.tNoPassword"), t("auth.tCodeOnly")];
   const hasOauth = oauth.google || oauth.apple;
+  // Die Weiche „zuerst zur App“ steht vor dem Login (MobileGate, Server), hier nicht noch einmal.
 
   return (
     <main ref={rootRef} data-keep-dark className={`auth-stage au-root ${formOpen ? "is-open" : ""}`}>
       {/* Handy: Video edge-to-edge hinter der Statusleiste (Glas). */}
       <div className="au-bg" aria-hidden>
-        <LoginVideo />
-        <div className="au-bg-dim" />
+        <div className="au-iris"><Iris state="generating" size={232} tone="blau" /></div>
       </div>
       <div className="au-statusglass" aria-hidden />
 
@@ -609,22 +609,24 @@ export default function AuthForm({
               <span className="au-title-dim">{t("auth.startSub")}</span>
             </h2>
             <div className="au-start-btns">
-              <button type="button" className="au-primary" onClick={() => setFormOpen(true)} tabIndex={formOpen ? -1 : 0}>
-                {mode === "register" ? t("auth.createAccount") : t("auth.signIn")}
-              </button>
-              <Link href={switchHref} className="au-secondary" tabIndex={formOpen ? -1 : 0}>
-                {mode === "register" ? t("auth.signIn") : t("auth.createAccount")}
-              </Link>
+                <button type="button" className="au-primary" onClick={() => setFormOpen(true)} tabIndex={formOpen ? -1 : 0}>
+                  {mode === "register" ? t("auth.createAccount") : t("auth.signIn")}
+                </button>
+                <Link href={switchHref} className="au-secondary" tabIndex={formOpen ? -1 : 0}>
+                  {mode === "register" ? t("auth.signIn") : t("auth.createAccount")}
+                </Link>
             </div>
-            <button
-              type="button"
-              className="au-demo-link"
-              onClick={() => void startDemo()}
-              disabled={demoBusy}
-              tabIndex={formOpen ? -1 : 0}
-            >
-              {demoBusy ? t("auth.demoLoading") : t("auth.demoNoAccount")}
-            </button>
+            <div className="au-start-minor">
+              <button
+                type="button"
+                className="au-demo-link"
+                onClick={() => void startDemo()}
+                disabled={demoBusy}
+                tabIndex={formOpen ? -1 : 0}
+              >
+                {demoBusy ? t("auth.demoLoading") : t("auth.demoNoAccount")}
+              </button>
+            </div>
             <p className="au-start-legal">
               <Link href="/datenschutz" tabIndex={formOpen ? -1 : 0}>{t("auth.privacy")}</Link>
               <Link href="/impressum" tabIndex={formOpen ? -1 : 0}>{t("auth.imprint")}</Link>

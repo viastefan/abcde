@@ -112,7 +112,12 @@ export default function AvenIntro() {
   const [hand, setHand] = useState(0);
   const [knall, setKnall] = useState(0);
   const [irisGr, setIrisGr] = useState(250);
-  useEffect(() => { if (window.matchMedia("(max-width: 699px)").matches) setIrisGr(172); }, []);
+  // Logo so groß wie der Bildschirm es zulässt: der Abschnitt (Satz bis Weiter-Punkte) soll immer auf einen Bildschirm passen.
+  useEffect(() => {
+    const mob = window.matchMedia("(max-width: 699px)").matches;
+    const hoch = window.innerHeight;
+    setIrisGr(Math.round(Math.max(120, Math.min(mob ? 172 : 250, hoch * (mob ? 0.17 : 0.22)))));
+  }, []);
   const gestartet = useRef(false);
   const [step, setStep] = useState(0);
 

@@ -388,7 +388,7 @@ export default function AppTopBar({
             <button type="button" aria-label="Schließen" className="fixed inset-0 z-[60] cursor-default" onClick={() => setAcctMenu(false)} />
             <div
               role="menu"
-              className="absolute left-4 z-[61] w-56 overflow-hidden rounded-[20px] bg-white p-1.5 text-[16px] font-semibold shadow-[0_18px_50px_-12px_rgba(0,0,0,.35)] dark:bg-[#2a2722]"
+              className="absolute left-4 z-[61] w-56 overflow-hidden rounded-[20px] bg-white p-1.5 text-[16px] font-semibold shadow-[0_18px_50px_-12px_rgba(0,0,0,.35)] dark:bg-[#141e36]"
               style={{ top: "calc(100% + 4px)" }}
             >
               {onSettings && (

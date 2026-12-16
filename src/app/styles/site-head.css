@@ -4885,3 +4885,116 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-logos { gap: 4px; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-ort { gap: 12px; padding: 12px 14px; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-ort .sg-ct b { font-size: 16px; }
+
+/* 23:30 Schriftstufen größer: T1 und Kartentitel (H5), Desktop und Mobil gleich gedacht */
+.site-scope { --ty-h5: 24px; --ty-t1: 24px; --ty-t2: 18px; }
+@media (max-width: 699px) { .site-scope { --ty-h5: 24px; --ty-t1: 21px; --ty-t2: 17px; } }
+
+/* 23:34 Menü mobil: Web-App öffnen dezent (nicht zweimal schwarz), Buttons näher */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-menu .sm-acts { margin-top: 14px !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-menu .sm-install, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-menu .sm-install a, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-menu .sm-install button { background: var(--color-fill) !important; color: var(--color-ink) !important; box-shadow: none !important; margin-top: 8px !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-menu .sm-lang { margin-top: 18px !important; }
+
+/* 23:38 H2: Zeilenhöhe minimal höher, Buchstabenabstand etwas weiter */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(h2.welt-h, h2.bz-h, h2.fsl-title, h2.av-h, h2.sg-h, h2.finale-h, h2.hb-h, h2.km-h, h2.hob-h, h2.vr-h, section h2:not([class]), h2.max-w-3xl) { line-height: 1.09 !important; letter-spacing: -.034em !important; }
+
+/* 23:42 Preis-Foto: Frau immer mittig im Ausschnitt (Hochformat und schmal), Bild geschärft */
+@media (max-aspect-ratio: 1/1), (max-width: 860px) {
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt::before { background-size: cover !important; background-position: 86% 100% !important; }
+}
+
+/* 23:46 Aven-Abschnitt: vom Satz bis zu den Weiter-Punkten immer auf einen Bildschirm */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av { padding-top: clamp(20px, 4svh, 48px) !important; padding-bottom: clamp(20px, 4svh, 44px) !important; min-height: 0 !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-h { margin: 6px auto clamp(12px, 2.4svh, 22px) !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-prompt { min-height: clamp(54px, 7svh, 66px); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm { margin-top: clamp(18px, 3.4svh, 34px) !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage { min-height: clamp(190px, 27svh, 270px) !important; margin-top: clamp(10px, 2svh, 20px) !important; padding: clamp(14px, 2.6svh, 26px) 18px !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-cap h3 { font-size: clamp(20px, 2.6svh, 26px) !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-cap p { margin-top: 4px !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-dots { margin-top: clamp(10px, 1.8svh, 16px) !important; }
+@media (max-width: 640px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage { min-height: clamp(210px, 32svh, 300px) !important; } }
+
+/* 23:50 Aven-Film: Bühne füllt genau den Rest des Bildschirms (H2 bis Weiter-Punkte) */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm { --sh: clamp(300px, calc(100svh - 450px), 520px); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage { min-height: var(--sh) !important; height: var(--sh) !important; max-height: var(--sh) !important; padding: 20px clamp(16px, 4vw, 44px) !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage .fb-ph, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage .fb-ph img { max-height: calc(var(--sh) - 44px) !important; height: auto; width: auto; max-width: 100%; object-fit: contain; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage.has-ph { grid-template-columns: 1fr auto !important; }
+@media (max-width: 640px) {
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm { --sh: clamp(300px, calc(100svh - 500px), 440px); }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage .fb-ph img { height: calc(var(--sh) - 44px) !important; width: auto; max-width: 150px; object-fit: contain !important; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage .fb-ph { width: auto !important; }
+}
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage { background: #070c1a !important; }
+
+/* 00:10 Umzug-Band: schmaler, volle Höhe, Grafik mit sich auflösenden Punkten (alte Dateien -> Aven -> Schifta, eingeladen) */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb { max-width: 1120px; margin-left: auto; margin-right: auto; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-in { align-items: stretch !important; padding: clamp(32px, 4vw, 56px) clamp(24px, 4vw, 56px) !important; background: var(--color-fill) !important; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-in { background: #070c1a !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-tx { align-self: center; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-vis { display: block !important; min-height: 480px; }
+.ub { position: relative; width: 100%; height: 100%; min-height: 480px; color: var(--color-ink); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.2fr); align-items: center; gap: 8px; }
+.ub-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.ub-files { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.ub-file { display: inline-flex; align-items: center; padding: 12px 16px; border-radius: 14px; background: var(--color-paper, #fff); color: var(--color-ink); font-size: 15px; font-weight: 700; letter-spacing: -.015em; box-shadow: 0 8px 22px -14px rgba(10, 20, 50, .35); transition: opacity .55s ease, filter .55s ease, transform .55s ease; }
+.ub-file.is-weg { opacity: .12; filter: blur(5px); transform: scale(.94) translateX(-6px); }
+html.dark .ub-file { background: #0d1528; box-shadow: none; }
+.ub-iris { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 6px; opacity: .55; transition: opacity .5s ease, transform .5s ease; }
+.ub-iris.is-aktiv { opacity: 1; transform: scale(1.08); }
+.ub-iris small { font-size: 13.5px; font-weight: 700; color: var(--site-gray); white-space: nowrap; }
+.ub-app { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 26px; background: var(--color-paper, #fff); box-shadow: 0 18px 44px -26px rgba(10, 20, 50, .4); }
+html.dark .ub-app { background: #0d1528; box-shadow: none; }
+.ub-app-h { display: flex; align-items: center; gap: 8px; padding: 2px 4px 6px; font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+.ub-row { position: relative; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 8px 14px 8px 10px; border-radius: 16px; background: color-mix(in srgb, var(--color-ink) 5%, transparent); font-size: 15px; font-weight: 700; letter-spacing: -.015em; opacity: .28; transform: scale(.985); transition: opacity .5s ease, transform .5s cubic-bezier(.2, 1.2, .3, 1), background-color .4s ease; }
+.ub-row > i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--color-ink) 12%, transparent); color: transparent; transition: background-color .35s ease, color .35s ease; }
+.ub-row > i svg { width: 13px; height: 13px; }
+.ub-row.is-on { opacity: 1; transform: none; }
+.ub-row.is-on > i { background: var(--color-ink); color: var(--color-paper, #fff); }
+.ub-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ub-inv { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 99px; background: #1f6bff; color: #fff; font-style: normal; font-size: 12.5px; font-weight: 750; opacity: 0; transform: scale(.7); transition: opacity .4s ease, transform .5s cubic-bezier(.2, 1.5, .4, 1); }
+.ub-inv svg { width: 12px; height: 12px; }
+.ub-inv.is-on { opacity: 1; transform: none; }
+@media (max-width: 860px) {
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-vis { min-height: 0; }
+  .ub { min-height: 520px; grid-template-columns: 1fr; grid-template-rows: auto auto auto; justify-items: center; gap: 16px; }
+  .ub-files { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .ub-file { padding: 9px 12px; font-size: 14px; }
+  .ub-app { width: 100%; }
+}
+
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-in { grid-template-columns: minmax(0, .8fr) minmax(0, 1.3fr) !important; gap: clamp(20px, 3vw, 48px) !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-w { white-space: normal !important; min-height: 2.06em !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-p { max-width: 30ch; }
+.ub { grid-template-columns: minmax(0, .85fr) auto minmax(0, 1.25fr); gap: 14px; }
+.ub-app { padding: 18px; }
+@media (max-width: 860px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-in { grid-template-columns: 1fr !important; } }
+
+.ub { grid-template-columns: minmax(0, .8fr) auto minmax(0, 1.45fr); }
+.ub-inv { position: absolute; right: 12px; top: 50%; margin-left: 0; translate: 0 -50%; }
+@media (max-width: 860px) {
+  .ub { grid-template-columns: 1fr; grid-template-rows: auto auto auto; min-height: 500px; }
+  .ub-files { align-items: center; }
+}
+
+/* 23:40 Fußzeile: Store-Badges klein, ruhig, ohne weißen Hintergrund */
+html .site-scope.site-scope.site-scope .site-foot .site-foot-stores { margin-top: 28px; gap: 8px; }
+html .site-scope.site-scope.site-scope .site-foot .site-foot-stores .store-badge { height: 38px; padding: 0 14px 0 11px; gap: 8px; border-radius: 10px; background: var(--color-fill) !important; color: var(--color-ink) !important; box-shadow: none !important; transition: background .2s ease, transform .2s ease; }
+html .site-scope.site-scope.site-scope .site-foot .site-foot-stores .store-badge:hover { background: color-mix(in srgb, var(--color-ink) 9%, var(--color-paper)) !important; }
+html .site-scope.site-scope.site-scope .site-foot .site-foot-stores .store-badge small { font-size: 8.5px; font-weight: 600; letter-spacing: .01em; opacity: .62; }
+html .site-scope.site-scope.site-scope .site-foot .site-foot-stores .store-badge b { margin-top: 2px; font-size: 14px; font-weight: 700; letter-spacing: -.02em; }
+html .site-scope.site-scope.site-scope .site-foot .site-foot-stores .store-badge > svg { width: auto; height: 18px; }
+html.dark .site-scope.site-scope.site-scope .site-foot .site-foot-stores .store-badge { background: #070c1a !important; color: #e9edf7 !important; }
+html.dark .site-scope.site-scope.site-scope .site-foot .site-foot-stores .store-badge:hover { background: #0d1528 !important; }
+
+/* 23:45 Hero: Konnektoren-Satz mit Logos im selben T1-Textblock, gleiche Größe und Farbe */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .hero-stage .hero-sub .hero-sub-a, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .hero-stage .hero-sub .hero-sub-b { display: inline !important; margin: 0 !important; font-size: inherit !important; font-weight: 700 !important; line-height: inherit !important; letter-spacing: inherit !important; color: var(--color-ink) !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .hero-stage .hero-sub .hero-sub-b .hero-with-l { color: var(--color-ink) !important; white-space: normal; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .hero-stage .hero-sub .hero-sub-b .hero-with-i { font-weight: 700 !important; color: var(--color-ink) !important; gap: .22em; margin: 0 .3em 0 0; vertical-align: -.14em; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .hero-stage .hero-sub .hero-sub-b .hero-with-i .brand-logo { width: 1em; height: 1em; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .hero-stage .hero-sub { max-width: 52ch; }
+
+/* 23:50 Finale: mehr Luft oben und unten */
+html .site-scope.site-scope.site-scope.site-scope.site-scope main section.finale { padding-top: clamp(150px, 24svh, 280px) !important; padding-bottom: clamp(170px, 28svh, 320px) !important; }
+@media (max-width: 699px) { html .site-scope.site-scope.site-scope.site-scope.site-scope main section.finale { padding-top: 130px !important; padding-bottom: 150px !important; } }
+
+/* 23:55 Objekt-Szene (Dunkel): kein eckiger Kasten hinter dem Bildschirm "Neues Objekt" */
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-obj, html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-obj { background-color: transparent !important; background: transparent !important; border-radius: 0 !important; box-shadow: none !important; }

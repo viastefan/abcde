@@ -191,6 +191,12 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                   {t(navKey(n.href))}
                 </Link>
               ))}
+              <Link
+                href="/docs"
+                className="rounded-2xl px-2 py-3 text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] transition hover:bg-fill"
+              >
+                {t("site.cta.docs")}
+              </Link>
             </nav>
           )}
           <div className="sm-acts mt-5 flex flex-wrap items-center gap-2.5">
@@ -201,11 +207,8 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
               {t("site.cta.start")}
             </Link>
           </div>
-          <InstallButton variant="website" className="sm-install mt-5 sm:hidden" />
+          <InstallButton variant="website" className="sm-install mt-2.5 sm:hidden" />
           <SiteLangSwitch className="sm-lang mt-6 px-2" />
-          <Link href="/docs" className="sm-docs mt-4 block px-2 text-[16px] font-bold text-soft transition hover:text-ink">
-            {t("site.cta.docs")}
-          </Link>
         </div>
       </header>
       {/* Verdunkelung hinter dem Menü — bewusst AUSSERHALB des

@@ -114,14 +114,6 @@ export async function SiteFooter() {
           <p className="mt-6 max-w-[400px] text-[17px] leading-[1.5]">
             {t("site.footer.text")}
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link href="/register?von=footer" className="site-btn inline-flex h-11 items-center rounded-full px-6 text-[15px] font-bold transition">
-              {t("site.cta.start")}
-            </Link>
-            <Link href="/kontakt" className="site-foot-ghost inline-flex h-11 items-center rounded-full px-6 text-[15px] font-bold text-ink transition">
-              {t("site.nav.kontakt")}
-            </Link>
-          </div>
           <StoreBadges className="site-foot-stores" />
           <Bewertungen className="foot-rev" />
         </div>
