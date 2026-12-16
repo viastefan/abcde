@@ -55,18 +55,16 @@ export default function HeroStory() {
           <span key={i} className="hl">{l}</span>
         ))}
       </h1>
-      <p className="hero-sub">{t("site.hero.line3")}</p>
+      <p className="hero-sub">
+        {t("site.hero.line3")}{" "}
+        <span className="hero-with-l">{t("site.hero.with")}</span>{" "}
+        {KI.map((k, i) => (
+          <span key={k.id} className="hero-with-i"><BrandLogo id={k.id} size={22} label={k.name} /><span>{k.name}{i < KI.length - 1 ? "," : "."}</span></span>
+        ))}
+      </p>
       <HeroCards
         lead={
           <>
-            <div className="hero-with">
-              <span className="hero-with-l">{t("site.hero.with")}</span>
-              <ul className="hero-with-ul">
-                {KI.map((k) => (
-                  <li key={k.id}><BrandLogo id={k.id} size={20} label={k.name} /><span>{k.name}</span></li>
-                ))}
-              </ul>
-            </div>
             <div className="hero-ap-links">
               <Link href="/probieren" className="hero-ap-btn is-dark">{t("site.hero.try")}</Link>
               <HeroDownload className="hero-ap-btn" />

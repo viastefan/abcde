@@ -1943,15 +1943,8 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
   .site-scope main .vr-tx strong { font-size: 13.5px; }
 }
 
-/* Hero: "Wir arbeiten mit" + echte Konnektor-Logos (Stefan 16.12.2026) */
-.site-scope main .hero-with { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; margin-top: 22px; color: var(--color-ink); }
-.site-scope main .hero-with-l { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; opacity: .55; }
-.site-scope main .hero-with-ul { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; list-style: none; margin: 0; padding: 0; }
-.site-scope main .hero-with-ul li { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; letter-spacing: -0.015em; }
-.site-scope main .hero-with + .hero-ap-links { margin-top: 20px !important; }
-@media (max-width: 860px) {
-  .site-scope main .hero-with { gap: 8px 14px; margin-top: 18px; }
-  .site-scope main .hero-with { justify-content: center; }
-  .site-scope main .hero-with-l { width: 100%; text-align: center; }
-  .site-scope main .hero-with-ul { gap: 8px 16px; justify-content: center; }
-}
+/* Hero: Konnektor-Logos inline im T1-Text (Stefan 16.12.2026) */
+.site-scope main .hero-with-l { color: inherit; }
+.site-scope main .hero-with-i { display: inline-flex; align-items: center; gap: 6px; margin: 0 .35em 0 0; white-space: nowrap; color: var(--color-ink); font-weight: 700; vertical-align: -0.2em; }
+.site-scope main .hero-with-i .brand-logo { flex: none; }
+.site-scope main .hero-stage .hero-sub { text-wrap: balance; }
