@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { splitLead } from "@/lib/splitLead";
 import { useT } from "@/lib/i18n/client";
 
 /**
@@ -11,6 +10,18 @@ import { useT } from "@/lib/i18n/client";
  * die Anweisung samt MCP-Adresse in die Zwischenablage.
  */
 const KEYS = ["site.finale.h2", "site.finale.v2", "site.finale.v3", "site.finale.v4", "site.finale.v5"];
+
+/** Wörter einzeln einblenden (kurze Staffel, ruhig). Erster Satz kräftig, Rest grau wie bei splitLead. */
+function Woerter({ text }: { text: string }) {
+  const m = /^(.+?[.!?:])\s+(.+)$/.exec(text.trim());
+  let n = 0;
+  const wort = (z: string) => z.split(/\s+/).filter(Boolean).map((w) => (
+    <span key={n} className="lg-wd" style={{ ["--w" as string]: n++ }}>{w}{" "}</span>
+  ));
+  if (!m) return <>{wort(text)}</>;
+  const a = wort(m[1]);
+  return <>{a}<span className="lead-soft">{wort(m[2])}</span></>;
+}
 
 export default function FinaleHead() {
   const { t } = useT();
@@ -51,8 +62,7 @@ export default function FinaleHead() {
     <div ref={box}>
       <div className="lg-wrap">
         <div className="lg-in">
-          <h2 className="finale-h mx-auto lg-h" key={i} aria-live="polite">{splitLead(t(KEYS[i]))}</h2>
-          {!ruhig && <span className="lg-glas" key={`g${i}`} aria-hidden />}
+          <h2 className="finale-h mx-auto lg-h" key={i} aria-live="polite"><Woerter text={t(KEYS[i])} /></h2>
         </div>
       </div>
       <div className="finale-acts">

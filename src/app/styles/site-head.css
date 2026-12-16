@@ -4603,3 +4603,92 @@ html .site-scope.site-scope.site-scope main .afm p.afm-cap .lead-soft { color: v
 .finale .fa-cp { display: block; flex: none; color: var(--site-gray); }
 
 html .site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-h .av-hallo { color: var(--color-ink) !important; }
+
+/* 22:30 Sprachwahl als kleines Fenster */
+.lgs { position: relative; display: inline-block; }
+.lgs-btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px 0 8px; border: 0; border-radius: 999px; background: none; color: var(--color-ink); font: inherit; font-size: 15px; font-weight: 680; letter-spacing: -.01em; cursor: pointer; outline: none !important; transition: background-color .2s ease; }
+.lgs-btn:hover, .lgs-btn[aria-expanded="true"] { background: var(--color-fill); }
+.lgs-btn:focus, .lgs-btn:focus-visible { outline: none !important; box-shadow: none; }
+.lgs-btn svg { display: block; flex: none; }
+.lgs-chev { color: var(--site-gray); transition: transform .2s ease; }
+.lgs-btn[aria-expanded="true"] .lgs-chev { transform: rotate(180deg); }
+.lgs-pop { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 60; min-width: 176px; margin: 0; padding: 6px; list-style: none; border-radius: 16px; background: var(--color-paper, #fff); box-shadow: 0 18px 44px -14px rgba(0,0,0,.3), 0 2px 8px rgba(0,0,0,.06); animation: lgsIn .16s ease-out; }
+.dark .lgs-pop { background: #0b1020; box-shadow: 0 18px 44px -14px rgba(0,0,0,.8); }
+@keyframes lgsIn { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: none; } }
+.lgs-pop button { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: 11px; background: none; color: var(--color-ink); font: inherit; font-size: 15px; font-weight: 640; text-align: left; cursor: pointer; outline: none !important; }
+.lgs-pop button:hover { background: var(--color-fill); }
+.lgs-pop button.is-on { font-weight: 780; }
+.lgs-pop svg { display: block; flex: none; }
+
+/* 22:33 Preis-Text im Bild etwas höher */
+@media (min-width: 861px) {
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt { padding-bottom: clamp(220px, 20vw, 380px) !important; }
+}
+
+/* 22:36 Marktplatz-Karte ohne Karte: Umkreis-Auswahl und Auftragskarten mit 3D-Icons */
+.kp-mk { display: flex; flex-direction: column; gap: 12px; width: 100%; padding: 18px; border-radius: 22px; background: var(--color-fill); aspect-ratio: auto; }
+.kp-mk-km { align-self: flex-start; display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--color-paper, #fff); }
+.kp-mk-km button { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--site-gray); font: inherit; font-size: 14.5px; font-weight: 720; letter-spacing: -.01em; cursor: pointer; outline: none !important; transition: background-color .35s ease, color .35s ease; }
+.kp-mk-km button.is-on { background: var(--color-ink); color: var(--color-paper, #fff); }
+.kp-mk .kp-job.kp-mk-job { position: static !important; display: flex; align-items: center; gap: 14px; padding: 14px 14px 14px 12px; border-radius: 18px; background: var(--color-paper, #fff) !important; box-shadow: none; opacity: 1; transform: none; }
+.kp-mk .kp-mk-ico { display: block; flex: none; width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0,0,0,.12)); }
+.kp-mk .kp-ct { flex: 1; }
+.kp-mk .kp-ct b { font-size: 17px; }
+.kp-mk .kp-ct small { font-size: 14.5px; }
+@media (max-width: 520px) { .kp-mk { padding: 12px; } .kp-mk .kp-mk-job { gap: 10px; } .kp-mk .kp-mk-ico { width: 42px; height: 42px; } .kp-mk .kp-ct b { font-size: 15.5px; } .kp-mk .kp-ct small { font-size: 13px; } .kp-mk .kp-take { min-width: 0; padding: 0 12px; } .kp-mk .kp-job:nth-of-type(2) { display: flex; } }
+html .site-scope.site-scope.site-scope.site-scope main .kp-mk { background: none !important; padding: 0 !important; width: 100%; }
+html .site-scope.site-scope.site-scope.site-scope main .kp-mk .kp-job.kp-mk-job { background: var(--color-paper, #fff) !important; }
+html .site-scope.site-scope.site-scope.site-scope main .kp-mk .kp-mk-km { background: var(--color-paper, #fff); }
+@media (max-width: 520px) { html .site-scope.site-scope.site-scope.site-scope main .kp-mk .kp-mk-ico { display: none; } html .site-scope.site-scope.site-scope.site-scope main .kp-mk .kp-job.kp-mk-job { padding: 14px 12px 14px 16px; } }
+
+/* 22:37 Footer-Texte kleiner */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-foot { font-size: 14px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-foot .site-foot-brand > p { font-size: 15.5px; line-height: 1.5; max-width: 360px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-foot nav > p { font-size: 14.5px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-foot nav li, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-foot nav li a { font-size: 14px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-foot nav ul { gap: 10px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-foot .site-foot-legal, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-foot .site-foot-legal * { font-size: 13px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-foot .lgs-btn, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-foot .site-foot-bottom button { font-size: 13.5px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-foot .site-foot-fine { font-size: 11.5px; line-height: 1.55; }
+
+/* 22:38 Agent-Pille: immer sichtbarer Container, gleiche Höhe wie der Start-Button */
+html .site-scope.site-scope.site-scope.site-scope main .finale .finale-acts > a, html .site-scope.site-scope.site-scope.site-scope main .finale .fa-pill { height: 48px; box-sizing: border-box; }
+html .site-scope.site-scope.site-scope.site-scope main .finale .fa-pill { background: color-mix(in srgb, var(--color-ink) 9%, transparent) !important; }
+html .site-scope.site-scope.site-scope.site-scope main .finale .fa-pill:hover { background: color-mix(in srgb, var(--color-ink) 16%, transparent) !important; }
+
+/* 22:39 Mobile H1 größer */
+@media (max-width: 699px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main h1.hero-h1 { font-size: clamp(42px, 14vw, 58px) !important; line-height: 1.03 !important; } }
+
+/* 22:41 Dunkel: Container wieder klar vom Hintergrund unterscheidbar */
+html.dark:has(.site-scope), html.dark .site-scope.site-scope.site-scope.site-scope { --color-fill: #0b1120; --page-card: #0b1120; --color-divider: #0b1120; --color-primary-faint: #0e1426; }
+html.dark .site-scope.site-scope.site-scope.site-scope main .fsl-card, html.dark .site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage { background: #0b1120 !important; }
+
+/* 22:42 H2 überall minimal kleiner */
+@media (min-width: 1101px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(h2.welt-h, h2.fsl-title, h2.av-h, h2.sg-h, h2.finale-h, h2.hb-h, h2.km-h, h2.hob-h, h2.vr-h) { font-size: clamp(41px, 4.6vw, 68px) !important; } }
+@media (min-width: 700px) and (max-width: 1100px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(h2.welt-h, h2.fsl-title, h2.av-h, h2.sg-h, h2.finale-h, h2.hb-h, h2.km-h, h2.hob-h, h2.vr-h) { font-size: clamp(50px, 6.9vw, 65px) !important; } }
+@media (max-width: 699px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(h2.welt-h, h2.fsl-title, h2.av-h, h2.sg-h, h2.finale-h, h2.hb-h, h2.km-h, h2.hob-h, h2.vr-h) { font-size: 34px !important; } }
+
+/* 22:44 Video-Hero: Rand links/rechts im Ruhezustand, beim Scrollen volle Breite ohne Rand, beim Hochscrollen wieder mit Rand */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .vr--hero .vr-stage { margin: 0 calc(24px * (1 - var(--hg, 0))) !important; border-radius: calc(6px * (1 - var(--hg, 0))) !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .vr--hero .vr-strip { padding-left: calc(24px * (1 - var(--hg, 0))) !important; padding-right: calc(24px * (1 - var(--hg, 0))) !important; }
+@media (max-width: 860px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .vr--hero .vr-stage { margin: 0 calc(14px * (1 - var(--hg, 0))) !important; width: auto !important; } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .vr--hero .vr-strip { padding-left: calc(14px * (1 - var(--hg, 0))) !important; padding-right: calc(14px * (1 - var(--hg, 0))) !important; } }
+
+/* 22:48 Einheitliche Schriftskala (Desktop und Mobil): H1 bis H5 und T1 bis T3, dicker */
+.site-scope { --ty-h1: clamp(46px, 5.2vw, 76px); --ty-h2: clamp(41px, 4.6vw, 68px); --ty-h3: clamp(32px, 3.2vw, 46px); --ty-h4: 26px; --ty-h5: 21px; --ty-t1: 22px; --ty-t2: 17px; --ty-t3: 14.5px; }
+@media (min-width: 700px) and (max-width: 1100px) { .site-scope { --ty-h1: clamp(52px, 7.4vw, 68px); --ty-h2: clamp(50px, 6.9vw, 65px); --ty-h3: clamp(34px, 4.6vw, 44px); } }
+@media (max-width: 699px) { .site-scope { --ty-h1: clamp(42px, 14vw, 58px); --ty-h2: 34px; --ty-h3: 29px; --ty-h4: 22px; --ty-h5: 19px; --ty-t1: 18.5px; --ty-t2: 16px; --ty-t3: 14px; } }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main h1 { font-size: var(--ty-h1) !important; font-weight: 800 !important; line-height: 1.03 !important; letter-spacing: -.045em !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(h2.welt-h, h2.bz-h, h2.fsl-title, h2.av-h, h2.sg-h, h2.finale-h, h2.hb-h, h2.km-h, h2.hob-h, h2.vr-h, section h2:not([class]), h2.max-w-3xl) { font-size: var(--ty-h2) !important; font-weight: 800 !important; line-height: 1.03 !important; letter-spacing: -.045em !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(h3.fsl-kurz, h3.bz-h, .kp-card h3, h3.pt-h) { font-size: var(--ty-h3) !important; font-weight: 800 !important; line-height: 1.05 !important; letter-spacing: -.04em !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(p.afm-cap, .kx-ch, .live-h h3) { font-size: var(--ty-h4) !important; font-weight: 800 !important; line-height: 1.12 !important; letter-spacing: -.035em !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(.sg-tx h3, p.site-h3, .site-h3) { font-size: var(--ty-h5) !important; font-weight: 800 !important; line-height: 1.18 !important; letter-spacing: -.03em !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(p.hero-sub, p.welt-big, p.bz-big, p.site-t, .site-t) { font-size: var(--ty-t1) !important; font-weight: 700 !important; line-height: 1.38 !important; letter-spacing: -.02em !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(.sg-tx p, p.kp-from, p.sr-note) { font-size: var(--ty-t2) !important; font-weight: 620 !important; line-height: 1.45 !important; letter-spacing: -.012em !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(p.mt-3, p.mt-4, p.mt-5):not([class*='text-']):not(.site-t):not(.site-h3) { font-size: var(--ty-t2) !important; font-weight: 620 !important; line-height: 1.5 !important; letter-spacing: -.012em !important; }
+
+/* 22:50 Finale: kein Glasverlauf mehr, Wörter nacheinander schnell und ruhig mit Glas-Unschärfe einblenden */
+.finale .lg-glas { display: none !important; }
+.finale .lg-wrap .lg-h { animation: none !important; }
+.finale .lg-wd { display: inline-block; white-space: pre; opacity: 0; animation: lgWd .75s cubic-bezier(.22,.9,.3,1) both; animation-delay: calc(var(--w, 0) * 70ms); }
+@keyframes lgWd { 0% { opacity: 0; filter: blur(12px); transform: translateY(10px) scale(.985); } 60% { opacity: 1; filter: blur(2px); } 100% { opacity: 1; filter: none; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .finale .lg-wd { animation: none; opacity: 1; } }

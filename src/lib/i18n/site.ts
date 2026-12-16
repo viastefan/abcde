@@ -639,7 +639,7 @@ const DE: Dict = {
   "site.finale.v4": "Zeiten, die stimmen. Ort geprüft, Lohn belegt.",
   "site.finale.v5": "Dein Team sieht seinen Plan. Du siehst alles auf einen Blick.",
   "site.finale.agent": "Agent verbinden",
-  "site.finale.agentp": "Verbinde dich mit Schifta über MCP. Adresse: {u} Melde dich an und lege los.",
+  "site.finale.agentp": "Richte Schifta als Konnektor ein (MCP-Server, Adresse: {u}). Beim Verbinden öffnet sich Schifta im Browser: Ich melde mich dort an und erlaube den Zugriff. Danach kannst du für mich in Schifta Team, Schichtplan, Aufgaben, Objekte, Arbeitszeiten, Berichte, Notizen und Nachrichten lesen und anlegen und Pläne vorschlagen, so weit meine Rolle es erlaubt.",
   "site.finale.copied": "Kopiert",
 
   // Fußzeile
@@ -1578,7 +1578,7 @@ const EN: Dict = {
   "site.finale.v4": "Hours that add up. Place checked, pay documented.",
   "site.finale.v5": "Your team sees its plan. You see everything at a glance.",
   "site.finale.agent": "Onboard your agent",
-  "site.finale.agentp": "Connect to Schifta over MCP. Address: {u} Sign in and get started.",
+  "site.finale.agentp": "Add Schifta as a connector (MCP server, address: {u}). When connecting, Schifta opens in the browser: I sign in there and allow access. After that you can read and create team, shift schedule, tasks, sites, working hours, reports, notes and messages in Schifta for me and propose plans, as far as my role allows.",
   "site.finale.copied": "Copied",
 
   "site.footer.text": "Download Schifta and finally get everything in one place: shifts, hours and team for your cleaning business.",
@@ -2532,7 +2532,7 @@ const PL: Dict = {
   "site.finale.v4": "Godziny, które się zgadzają. Miejsce sprawdzone, płaca udokumentowana.",
   "site.finale.v5": "Zespół widzi swój plan. Ty widzisz wszystko na jednym ekranie.",
   "site.finale.agent": "Podłącz agenta",
-  "site.finale.agentp": "Połącz się ze Schifta przez MCP. Adres: {u} Zaloguj się i zaczynaj.",
+  "site.finale.agentp": "Dodaj Schifta jako konektor (serwer MCP, adres: {u}). Podczas łączenia Schifta otworzy się w przeglądarce: tam się loguję i zezwalam na dostęp. Potem możesz w moim imieniu odczytywać i tworzyć w Schifta zespół, grafik zmian, zadania, obiekty, czas pracy, raporty, notatki i wiadomości oraz proponować plany, na ile pozwala moja rola.",
   "site.finale.copied": "Skopiowano",
 
   "site.footer.text": "Pobierz Schiftę i wreszcie miej wszystko w jednym miejscu: zmiany, czas pracy i zespół dla swojej firmy sprzątającej.",
@@ -3486,7 +3486,7 @@ const RU: Dict = {
   "site.finale.v4": "Часы, которые сходятся. Место проверено, оплата подтверждена.",
   "site.finale.v5": "Команда видит свой план. Ты видишь всё сразу.",
   "site.finale.agent": "Подключить агента",
-  "site.finale.agentp": "Подключись к Schifta через MCP. Адрес: {u} Войди и начинай.",
+  "site.finale.agentp": "Добавь Schifta как коннектор (MCP-сервер, адрес: {u}). При подключении Schifta откроется в браузере: я вхожу там и разрешаю доступ. После этого ты можешь от моего имени просматривать и создавать в Schifta команду, график смен, задачи, объекты, рабочее время, отчёты, заметки и сообщения и предлагать планы, насколько позволяет моя роль.",
   "site.finale.copied": "Скопировано",
 
   "site.footer.text": "Скачай Schifta и наконец получи всё в одном месте: смены, время и команду для своей клининговой компании.",
