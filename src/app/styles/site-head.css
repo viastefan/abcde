@@ -2483,3 +2483,65 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
   .site-scope.site-scope main .hero-stage .hero-center .hero-ap-h1.hero-one { font-size: clamp(38px, 4.9vw, 72px) !important; line-height: 1.05 !important; margin-bottom: clamp(18px, 2vw, 30px) !important; }
   .site-scope.site-scope main .hero-stage .hero-ap-h1.hero-one .hl { font-size: inherit !important; }
 }
+
+/* ===== Funktionen-Slider (Stefan, 16.12.2026) ===== */
+.site-scope.site-scope main .fsl { position: relative; width: 100%; padding: var(--sec) 0; overflow: hidden; }
+.site-scope.site-scope main .fsl-tabs { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; margin: 0 0 18px 8px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px rgba(0,0,0,.06), 0 10px 30px -18px rgba(0,0,0,.3); }
+.dark .site-scope.site-scope main .fsl-tabs { background: rgba(255,255,255,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 1px rgba(255,255,255,.08), 0 10px 30px -18px rgba(0,0,0,.7); }
+.site-scope.site-scope main .fsl-tabs button { position: relative; z-index: 1; min-width: 150px; height: 38px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: var(--color-soft); font: inherit; font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; cursor: pointer; outline: none !important; box-shadow: none; transition: color .3s; white-space: nowrap; }
+.site-scope.site-scope main .fsl-tabs button.is-on { color: var(--color-ink); }
+.site-scope.site-scope main .fsl-pill { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: rgba(255,255,255,.9); box-shadow: 0 2px 10px -2px rgba(0,0,0,.18), inset 0 1px 0 #fff; transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .5s cubic-bezier(.32,.72,0,1); }
+.dark .site-scope.site-scope main .fsl-pill { background: rgba(255,255,255,.16); box-shadow: 0 2px 10px -2px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.22); }
+.site-scope.site-scope main .fsl-track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 20px 4px max(20px, calc((100vw - 1120px) / 2 + 20px)); scroll-padding-left: max(20px, calc((100vw - 1120px) / 2 + 20px)); }
+.site-scope.site-scope main .fsl-track::-webkit-scrollbar { display: none; }
+.site-scope.site-scope main .fsl-card { flex: 0 0 min(1080px, calc(100vw - 64px)); scroll-snap-align: start; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(24px, 4vw, 64px); align-items: center; min-height: clamp(520px, 46vw, 640px); padding: clamp(28px, 4vw, 56px); border-radius: 24px; background: var(--color-fill); box-sizing: border-box; }
+.site-scope.site-scope main .fsl-card.is-rev { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
+.site-scope.site-scope main .fsl-card.is-rev .fsl-copy { order: 2; }
+.site-scope.site-scope main .fsl-card.is-rev .fsl-vis { order: 1; }
+.site-scope.site-scope main .fsl-copy { min-width: 0; align-self: center; }
+.site-scope.site-scope main .fsl-vis { min-width: 0; display: flex; justify-content: center; align-items: center; }
+.site-scope.site-scope main .fsl .bz-h { max-width: none; margin: 0 0 22px !important; }
+/* Text = exakt wie .welt-big (Konnektoren-Absatz) */
+.site-scope.site-scope main .fsl .bz-big { max-width: none; margin: 0; font-size: clamp(18px, 1.55vw, 22px); line-height: 1.3; font-weight: 700; letter-spacing: -0.012em; -webkit-text-stroke: .35px currentColor; color: var(--color-ink); }
+.site-scope.site-scope main .fsl .bz-big .bz-soft, .site-scope.site-scope main .fsl .bz-big .bz-soft b { font-size: inherit; line-height: inherit; letter-spacing: inherit; font-weight: inherit; }
+.site-scope.site-scope main .fsl .bz-ic { background: color-mix(in srgb, var(--color-ink) 10%, transparent); }
+.site-scope.site-scope main .fsl .bz-stage { background: transparent !important; padding: 0 !important; width: min(100%, 340px) !important; max-height: 560px; overflow: hidden; border-radius: 0; }
+.site-scope.site-scope main .fsl .bz-el { background: var(--page-card, #fff); }
+.site-scope.site-scope main .fsl .bz-stage .bz-pp { right: 8px; top: 8px; }
+
+/* Schicht-Karte (Putzfee) */
+.site-scope.site-scope main .sk { width: min(100%, 360px); padding: 18px; border-radius: 30px; color: #fff; background: linear-gradient(160deg, #707076, #54545a); box-shadow: 0 30px 60px -34px rgba(0,0,0,.5); overflow: hidden; transition: background .6s; }
+.dark .site-scope.site-scope main .sk { background: linear-gradient(160deg, #3b3b40, #2a2a2e); }
+.site-scope.site-scope main .sk-top { display: flex; align-items: center; gap: 14px; }
+.site-scope.site-scope main .sk-ic { flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 17px; background: #fff; color: #3a3a3e; }
+.site-scope.site-scope main .sk-ic svg { width: 28px; height: 28px; }
+.site-scope.site-scope main .sk-tt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.site-scope.site-scope main .sk-tt b { font-size: 21px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; -webkit-text-stroke: .3px currentColor; }
+.site-scope.site-scope main .sk-tt span { font-size: 14px; font-weight: 650; opacity: .78; }
+.site-scope.site-scope main .sk-chip { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255,255,255,.2); color: #fff; font: inherit; font-size: 13.5px; font-weight: 750; cursor: pointer; outline: none !important; }
+.site-scope.site-scope main .sk-start { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 54px; margin-top: 18px; border: 0; border-radius: 999px; background: #fff; color: #2a2a2e; font: inherit; font-size: 17px; font-weight: 800; letter-spacing: -.02em; cursor: pointer; outline: none !important; transition: transform .3s cubic-bezier(.32,.72,0,1); }
+.site-scope.site-scope main .sk-start:hover { transform: scale(1.015); }
+.site-scope.site-scope main .sk-start:active { transform: scale(.98); }
+.site-scope.site-scope main .sk-start svg { display: block; }
+.site-scope.site-scope main .sk-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .8s cubic-bezier(.32,.72,0,1); }
+.site-scope.site-scope main .sk.is-run .sk-body { grid-template-rows: 1fr; }
+.site-scope.site-scope main .sk-in { min-height: 0; overflow: hidden; opacity: 0; transition: opacity .5s .25s; }
+.site-scope.site-scope main .sk.is-run .sk-in { opacity: 1; }
+.site-scope.site-scope main .sk-lab { margin: 22px 0 0; font-size: 14px; font-weight: 700; opacity: .75; }
+.site-scope.site-scope main .sk-time { margin: 2px 0 0; font-size: 52px; line-height: 1.05; font-weight: 800; letter-spacing: -.045em; font-variant-numeric: tabular-nums; -webkit-text-stroke: .5px currentColor; }
+.site-scope.site-scope main .sk-list { list-style: none; margin: 18px 0 0; padding: 6px 14px; border-radius: 20px; background: rgba(255,255,255,.14); }
+.site-scope.site-scope main .sk-list li { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
+.site-scope.site-scope main .sk-list li b { font-size: 15.5px; font-weight: 700; letter-spacing: -.02em; }
+.site-scope.site-scope main .sk-chk { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.55); color: transparent; transition: background .4s, color .4s, box-shadow .4s; }
+.site-scope.site-scope main .sk-list li.is-on .sk-chk { background: #fff; color: #2a2a2e; box-shadow: none; }
+.site-scope.site-scope main .sk-list li.is-on b { opacity: .6; }
+.site-scope.site-scope main .sk-act { display: flex; gap: 10px; margin-top: 14px; }
+.site-scope.site-scope main .sk-act button { flex: 1; height: 48px; border: 0; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; outline: none !important; }
+.site-scope.site-scope main .sk-go { background: #fff; color: #2a2a2e; }
+.site-scope.site-scope main .sk-end { background: rgba(255,255,255,.2); color: #fff; }
+@media (max-width: 860px) {
+  .site-scope.site-scope main .fsl-card, .site-scope.site-scope main .fsl-card.is-rev { grid-template-columns: 1fr; flex-basis: calc(100vw - 48px); min-height: 0; }
+  .site-scope.site-scope main .fsl-card.is-rev .fsl-copy { order: 1; }
+  .site-scope.site-scope main .fsl-card.is-rev .fsl-vis { order: 2; }
+  .site-scope.site-scope main .fsl-tabs button { min-width: 0; padding: 0 12px; }
+}
