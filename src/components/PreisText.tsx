@@ -20,15 +20,16 @@ const nb = (x: string) => x.replace(/ (€|%)/g, "\u00A0$1").replace(/(\d) (je|p
 export default function PreisText() {
   const { t, lang } = useT();
   const wrap = useRef<HTMLDivElement>(null);
+  const [n, setN] = useState(10);
   const [offen, setOffen] = useState<TarifId | null>(null);
   const [pos, setPos] = useState({ left: 0, top: 0 });
   const zu = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const BSP: Record<string, { kopf: string; fuss: string }> = {
-    de: { kopf: "Beispiel: 10 Mitarbeiter im Monat", fuss: "Preise aus der Preisliste, ohne Einrichtung." },
-    en: { kopf: "Example: 10 employees per month", fuss: "Prices from the price list, excluding setup." },
-    pl: { kopf: "Przykład: 10 pracowników miesięcznie", fuss: "Ceny z cennika, bez wdrożenia." },
-    ru: { kopf: "Пример: 10 сотрудников в месяц", fuss: "Цены из прайса, без настройки." },
+  const BSP: Record<string, { kopf: string; fuss: string; wort: string }> = {
+    de: { wort: "Mitarbeiter", kopf: "Beispiel: 10 Mitarbeiter im Monat", fuss: "Preise aus der Preisliste, ohne Einrichtung." },
+    en: { wort: "employees", kopf: "Example: 10 employees per month", fuss: "Prices from the price list, excluding setup." },
+    pl: { wort: "pracowników", kopf: "Przykład: 10 pracowników miesięcznie", fuss: "Ceny z cennika, bez wdrożenia." },
+    ru: { wort: "сотрудников", kopf: "Пример: 10 сотрудников в месяц", fuss: "Цены из прайса, без настройки." },
   };
   const bsp = BSP[lang as string] || BSP.de;
 
@@ -120,21 +121,14 @@ export default function PreisText() {
           </p>
           {offen && karte(offen)}
         </div>
-        <div className="pt-duo">
-          <figure className="pt-bild pt-bild-a">
-            <img src="/photos/portrait-kraft-1.jpg" alt="Lächelnde Putzfee in dunkler Arbeitskleidung mit Sprühflasche" width={1600} height={2400} loading="lazy" decoding="async" />
-        </figure>
-          <figure className="pt-bild pt-bild-b" style={{ backgroundImage: "url(/photos/studio-putzfee.jpg)" }} aria-label={bsp.kopf}>
-            <div className="pt-glas">
-              <p className="pt-glas-k">{bsp.kopf}</p>
-              {(["free", "team", "ultra"] as TarifId[]).map((id) => (
-                <p key={id} className="pt-glas-z">
-                  <span>{TARIFE[id].name}</span>
-                  <b>{id === "free" ? "0 €" : `${euro(monatspreis(id, 10))}`}</b>
-                </p>
-              ))}
-            </div>
-          </figure>
+        <div className="pt-calc" aria-label={bsp.kopf}>
+          <label className="pt-calc-n">
+            <input type="range" min={1} max={60} step={1} value={n} onChange={(e) => setN(Number(e.target.value))} style={{ ["--p" as string]: `${((n - 1) / 59) * 100}%` }} aria-label={bsp.kopf} />
+            <b>{n}</b> <span>{bsp.wort}</span>
+          </label>
+          <span className="pt-calc-r"><em>Free</em> 0 €</span>
+          <span className="pt-calc-r"><em>Plus</em> {nb(euro(monatspreis("team", n)))}</span>
+          <span className="pt-calc-r"><em>Ultra</em> {nb(euro(monatspreis("ultra", n)))}</span>
         </div>
         <MailAnfrage />
       </div>

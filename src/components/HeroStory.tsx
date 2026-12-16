@@ -28,8 +28,53 @@ export function HeroGrow({ children }: { children: ReactNode }) {
  * als Überschrift (kein kleiner Text), rechts die App auf einem MacBook, das
  * leicht von der Seite geneigt auf einem Schreibtisch steht.
  */
+
+const BUENDEL = ["/photos/fenster-reinigung-1.jpg", "/photos/reinigungswagen-1.jpg", "/photos/kueche-reinigung-1.jpg"];
+
+/** Kleine 3D-Uhr: Zeiterfassung auf einen Blick (reines SVG, grau, glaenzend). */
+function Uhr3D() {
+  return (
+    <svg className="hbd-uhr" viewBox="0 0 64 64" aria-hidden>
+      <defs>
+        <radialGradient id="hbR" cx=".34" cy=".26" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset=".55" stopColor="#dcdde0" /><stop offset="1" stopColor="#9a9ca2" /></radialGradient>
+        <linearGradient id="hbB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f6f6f7" /><stop offset=".5" stopColor="#b9bbc0" /><stop offset="1" stopColor="#5d5f66" /></linearGradient>
+        <radialGradient id="hbD" cx=".4" cy=".3" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#e4e5e8" /></radialGradient>
+      </defs>
+      <ellipse cx="32" cy="59" rx="17" ry="3.2" fill="rgba(0,0,0,.28)" />
+      <circle cx="32" cy="31" r="28" fill="url(#hbB)" />
+      <circle cx="32" cy="31" r="24" fill="url(#hbR)" />
+      <circle cx="32" cy="31" r="21" fill="url(#hbD)" />
+      {[0, 90, 180, 270].map((a) => <rect key={a} x="31" y="12" width="2" height="4.5" rx="1" fill="#6b6d74" transform={`rotate(${a} 32 31)`} />)}
+      <path d="M32 31V18" stroke="#2a2b30" strokeWidth="2.8" strokeLinecap="round" />
+      <path d="M32 31l8.5 5" stroke="#2a2b30" strokeWidth="2.8" strokeLinecap="round" />
+      <circle cx="32" cy="31" r="2.6" fill="#2a2b30" />
+      <path d="M13 22a21 21 0 0 1 14-10" stroke="rgba(255,255,255,.85)" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+}
+
+function Buendel() {
+  return (
+    <span className="hbd" aria-hidden>
+      <span className="hbd-fotos">
+        {BUENDEL.map((src) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={src} src={src} alt="" draggable={false} />
+        ))}
+      </span>
+      <Uhr3D />
+    </span>
+  );
+}
+
+function ZeileMitBuendel({ l, de }: { l: string; de: boolean }) {
+  const i = l.indexOf(" ");
+  if (!de || i < 0) return <>{l} <Buendel /></>;
+  return <>{l.slice(0, i)} <Buendel /> {l.slice(i + 1)}</>;
+}
+
 export default function HeroStory() {
-  const { t } = useT();
+  const { t, lang } = useT();
   // Kopf liegt durchsichtig über dem Film (Klasse hero-on am <html>, weiße Schrift),
   // solange der Film oben im Bild ist.
   useEffect(() => {
@@ -53,7 +98,7 @@ export default function HeroStory() {
     <section className="hero-ap hero-top hero-center relative mx-auto w-full max-w-[1220px] px-6 pb-10 pt-14 sm:px-10 lg:px-16">
       <h1 className="hero-h1 hero-ap-h1 hero-one text-ink">
         {lines.map((l, i) => (
-          <span key={i} className="hl">{l}{i === 0 ? " " : ""}</span>
+          <span key={i} className="hl">{i === 1 ? <ZeileMitBuendel l={l} de={lang === "de"} /> : <>{l}{" "}</>}</span>
         ))}
       </h1>
       <p className="hero-sub">

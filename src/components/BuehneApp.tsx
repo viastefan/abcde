@@ -40,10 +40,19 @@ function Rich({ s }: { s: string }) {
 
 function Shot({ cr, on }: { cr: Crop; on: boolean }) {
   const w = cr.x1 - cr.x0;
+  const pos = { width: `${(780 / w) * 100}cqw`, left: `${(-cr.x0 / w) * 100}cqw`, top: `${(-cr.y0 / w) * 100}cqw` };
+  // Im Dunkelmodus wird der Ausschnitt umgekehrt; das Profilfoto kommt deshalb ungefiltert als Kreis darueber.
+  const av = cr.src === "chat" ? { x: 80, y: 370, r: 48 } : null;
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img className={`bz-el-img${on ? " on" : ""}`} src={`/screens/${cr.src}.png`} alt="" draggable={false}
-      style={{ width: `${(780 / w) * 100}cqw`, left: `${(-cr.x0 / w) * 100}cqw`, top: `${(-cr.y0 / w) * 100}cqw` }} />
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className={`bz-el-img${on ? " on" : ""}`} src={`/screens/${cr.src}.png`} alt="" draggable={false} style={pos} />
+      {av && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className={`bz-el-img bz-av${on ? " on" : ""}`} src={`/screens/${cr.src}.png`} alt="" draggable={false}
+          style={{ ...pos, clipPath: `circle(${(av.r / w) * 100}cqw at ${((av.x - cr.x0) / w) * 100}cqw ${((av.y - cr.y0) / w) * 100}cqw)` }} />
+      )}
+    </>
   );
 }
 

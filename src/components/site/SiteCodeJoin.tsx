@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import Sheet from "@/components/Sheet";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import Iris from "@/components/Iris";
 import { rememberJoin } from "@/lib/joinCode";
 import { useT } from "@/lib/i18n/client";
 
@@ -11,11 +13,54 @@ import { useT } from "@/lib/i18n/client";
  * als „Code", beim Antippen klappt das Feld breit auf. Abschicken führt
  * zum Anmelden — danach steht die Code-Eingabe mit dem Code bereit.
  */
+
+/** Prueft den Code live gegen die Datenbank (leicht verzoegert). */
+function useCodeCheck(code: string) {
+  const [st, setSt] = useState<{ state: "idle" | "check" | "ok" | "bad"; company?: string }>({ state: "idle" });
+  useEffect(() => {
+    const c = code.trim();
+    if (c.length < 4) { setSt({ state: "idle" }); return; }
+    setSt({ state: "check" });
+    const ac = new AbortController();
+    const id = window.setTimeout(() => {
+      fetch(`/api/code-check?code=${encodeURIComponent(c)}`, { signal: ac.signal })
+        .then((r) => r.json())
+        .then((j) => setSt(j.valid ? { state: "ok", company: j.company } : { state: "bad" }))
+        .catch(() => {});
+    }, 380);
+    return () => { window.clearTimeout(id); ac.abort(); };
+  }, [code]);
+  return st;
+}
+
+function CodePop({ company, onDone, onClose }: { company?: string; onDone: () => void; onClose: () => void }) {
+  const [in_, setIn] = useState(false);
+  useEffect(() => {
+    const a = requestAnimationFrame(() => setIn(true));
+    const id = window.setTimeout(onDone, 2400);
+    return () => { cancelAnimationFrame(a); window.clearTimeout(id); };
+  }, [onDone]);
+  return createPortal(
+    <div className={`scj-pop ${in_ ? "is-in" : ""}`} role="dialog" aria-modal="true" onClick={onClose}>
+      <div className="scj-pop-box" onClick={(e) => e.stopPropagation()}>
+        <span className="scj-pop-iris"><Iris state="generating" tone="grau" size={96} /></span>
+        <h3>{company ? `Willkommen bei ${company}` : "Code erkannt"}</h3>
+        <p>Dein Code stimmt. Wir bringen dich zu deinem Zugang.</p>
+        <i className="scj-pop-bar" />
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 export default function SiteCodeJoin({ className = "" }: { className?: string }) {
   const { t } = useT();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
+  const [pop, setPop] = useState(false);
+  const chk = useCodeCheck(code);
+  useEffect(() => { if (chk.state === "ok") setPop(true); }, [chk.state]);
   const input = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLFormElement>(null);
   // Handy/Touch: Eingabe im Sheet mit Griff (Stefan, 15.12.2026) — nur
@@ -44,13 +89,14 @@ export default function SiteCodeJoin({ className = "" }: { className?: string })
   }, [open, code, touch]);
   const go = () => {
     const c = code.trim();
-    if (c.length < 4) return;
+    if (c.length < 4 || chk.state !== "ok") return;
     rememberJoin(c);
     router.push(`/register?von=code&code=${encodeURIComponent(c.toUpperCase())}`);
   };
   if (touch) {
     return (
       <>
+        {pop && <CodePop company={chk.company} onDone={go} onClose={() => setPop(false)} />}
         <button type="button" className={`scj-btn ${className}`} onClick={() => setOpen(true)} aria-label={t("site.code.open")}>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <circle cx="8" cy="15" r="4" />
@@ -80,7 +126,7 @@ export default function SiteCodeJoin({ className = "" }: { className?: string })
               enterKeyHint="go"
               className="scj-sheet-in"
             />
-            <button type="submit" className="scj-sheet-go" disabled={code.trim().length < 4}>
+            <button type="submit" className="scj-sheet-go" disabled={chk.state !== "ok"}>
               {t("site.code.go")}
             </button>
           </form>
@@ -89,6 +135,8 @@ export default function SiteCodeJoin({ className = "" }: { className?: string })
     );
   }
   return (
+    <>
+    {pop && <CodePop company={chk.company} onDone={go} onClose={() => setPop(false)} />}
     <form
       ref={box}
       className={`scj ${open ? "is-open" : ""} ${className}`}
@@ -117,7 +165,7 @@ export default function SiteCodeJoin({ className = "" }: { className?: string })
             autoComplete="off"
             className="scj-input"
           />
-          <button type="submit" className="scj-go" disabled={code.trim().length < 4} aria-label={t("site.code.go")}>
+          <button type="submit" className={`scj-go is-${chk.state}`} disabled={chk.state !== "ok"} aria-label={t("site.code.go")}>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
@@ -125,5 +173,6 @@ export default function SiteCodeJoin({ className = "" }: { className?: string })
         </>
       )}
     </form>
+    </>
   );
 }
