@@ -2374,3 +2374,22 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .site-scope.site-scope.site-scope main :is(.bz-h, .pt-h, .km-h) { font-weight: 740 !important; }
 @media (max-width: 639px) { .site-scope .site-head .site-brand { gap: 14.6px !important; } }
 .site-scope.site-scope .site-head .site-brand .wordmark { font-size: 22.5px !important; }
+/* Funktionsabschnitt: feste App, geführter Cursor, nur Grau */
+.site-scope.site-scope main .bz-win { aspect-ratio: 400 / 660 !important; width: min(100%, 400px); }
+.site-scope.site-scope main .bz-win .bz-sc { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 780 / 1688; opacity: 0; transition: opacity .5s ease; filter: grayscale(1) contrast(1.02); pointer-events: none; user-select: none; }
+.site-scope.site-scope main .bz-win .bz-sc.on { opacity: 1; }
+.dark .site-scope.site-scope main .bz-win .bz-sc { filter: grayscale(1) invert(.92) brightness(.96) contrast(.98); }
+.site-scope.site-scope main .bz-hot { position: absolute; width: 24%; height: 9%; transform: translate(-50%, -50%); background: none; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: 999px; outline: none !important; z-index: 3; -webkit-tap-highlight-color: transparent; }
+.site-scope.site-scope main .bz-hot.still::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 1.5px solid rgba(110,110,110,.7); animation: bzPing 1.8s ease-out infinite; }
+@keyframes bzPing { from { transform: scale(.5); opacity: 1; } to { transform: scale(2); opacity: 0; } }
+.site-scope.site-scope main .bz-cur { position: absolute; z-index: 4; width: 0; height: 0; pointer-events: none; opacity: 0; transition: left 1.4s cubic-bezier(.45,.05,.2,1), top 1.4s cubic-bezier(.45,.05,.2,1), opacity .4s ease; }
+.site-scope.site-scope main .bz-cur.on { opacity: 1; }
+.site-scope.site-scope main .bz-cur svg { position: absolute; left: -4px; top: -3px; filter: drop-shadow(0 3px 5px rgba(0,0,0,.3)); transition: transform .18s ease; }
+.site-scope.site-scope main .bz-cur.tap svg { transform: scale(.82); }
+.site-scope.site-scope main .bz-cur i { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; background: rgba(120,120,120,.35); transform: scale(0); opacity: 0; }
+.site-scope.site-scope main .bz-cur.tap i { animation: bzTap .45s ease-out; }
+@keyframes bzTap { 0% { transform: scale(.3); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+.site-scope.site-scope main .bz-pp { position: absolute; right: 10px; top: 10px; z-index: 5; width: 20px; height: 20px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; background: rgba(120,120,120,.22); color: rgba(60,60,60,.8); cursor: pointer; opacity: .55; outline: none !important; transition: opacity .2s; }
+.site-scope.site-scope main .bz-pp:hover { opacity: 1; }
+.dark .site-scope.site-scope main .bz-pp { color: rgba(240,240,240,.85); }
+.site-scope.site-scope main .bz-bar { display: none !important; }
