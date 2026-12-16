@@ -107,7 +107,7 @@ struct FirstStepsCard: View {
                     step("person", "i3d-team", T("Ersten Mitarbeiter einladen"), personDone, T("Einladen"))
                     HStack(spacing: 12) {
                         DotIcon(name: "i3d-dokumente", size: 36, ambient: false).opacity(importDone ? 0.5 : 1)
-                        Text(T("Daten übernehmen")).font(.pt(16, .semibold)).foregroundStyle(importDone ? Palette.faint : Palette.ink)
+                        Text(T("Daten importieren")).font(.pt(16, .semibold)).foregroundStyle(importDone ? Palette.faint : Palette.ink)
                             .strikethrough(importDone, color: Palette.faint)
                         Spacer(minLength: 0)
                         if importDone { doneMark } else {
@@ -147,7 +147,11 @@ struct FirstStepsCard: View {
                 Spacer(minLength: 0)
                 if done { doneMark }
                 else if open != key {
-                    Button { withAnimation(.schifta) { open = key; a = ""; b = ""; error = nil } } label: { pill(cta) }.buttonStyle(PressStyle())
+                    Button {
+                        // Objekte legt man mit Aven an: sprechen, tippen oder Foto.
+                        if key == "site" { Haptics.tap(); state.noteTarget = .siteAven; return }
+                        withAnimation(.schifta) { open = key; a = ""; b = ""; error = nil }
+                    } label: { pill(cta) }.buttonStyle(PressStyle())
                 }
             }
             .frame(minHeight: 52)

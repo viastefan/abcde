@@ -26,6 +26,11 @@ export function draftFromText(raw: string): SiteDraft {
   const text = raw
     .replace(/^\s*(bitte\s+)?(leg|lege|erstelle?|mach|neues?|füge?)\b[^\n:]{0,24}?\bobjekt\b\s*[:,]?\s*/i, "")
     .replace(/\s+(an|hinzu)\s*[.!]?\s*$/i, "")
+    // Gesprochen: „Das Objekt heißt …", „Hauptstraße 5 in Landshut", Sätze statt Kommas.
+    .replace(/^\s*(?:(?:ja|also|hallo|hi|aven)[\s,]+)*(?:das\s+(?:neue\s+)?objekt|es)\s+(?:heißt|ist)\s+/i, "")
+    .replace(/(\d+\s?[a-z]?)\s+in\s+(?=\d{4,5}\s|\p{Lu})/gu, "$1, ")
+    .replace(/(?<!\b(?:Dr|St|Nr|Prof)|[Ss]tr)\.\s+(?=\p{Lu})/gu, ", ")
+    .replace(/[.!]\s*$/, "")
     .trim();
   const parts = text.split(/[\n,;]+/).map((p) => p.trim()).filter(Boolean);
   const address: string[] = [];

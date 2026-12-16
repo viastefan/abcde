@@ -10,6 +10,8 @@ struct FormSheet<Content: View>: View {
     let ready: Bool
     let busy: Bool
     var error: String? = nil
+    /// Während Aven zuhört oder getippt wird, gehört der Platz unten dem Feld.
+    var quiet = false
     let go: () -> Void
     @ViewBuilder let content: Content
 
@@ -27,13 +29,17 @@ struct FormSheet<Content: View>: View {
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !quiet {
             BigButton(title: button, busy: busy, go: go).disabled(!ready)
                 .padding(.horizontal, 24).padding(.top, 14).padding(.bottom, 12)
                 .background {
                     LinearGradient(stops: [.init(color: Palette.paper.opacity(0), location: 0), .init(color: Palette.paper, location: 0.28)], startPoint: .top, endPoint: .bottom)
                         .ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
                 }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
         }
+        .animation(.schifta, value: quiet)
         .pageBackground()
     }
 }

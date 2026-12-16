@@ -228,10 +228,10 @@ final class VoiceTalk: NSObject, ObservableObject {
     }
 
     // Diese Rückrufe kommen von fremden Threads: bewusst außerhalb des Hauptstrangs.
-    nonisolated private static func askSpeech() async -> SFSpeechRecognizerAuthorizationStatus {
+    nonisolated static func askSpeech() async -> SFSpeechRecognizerAuthorizationStatus {
         await withCheckedContinuation { c in SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0) } }
     }
-    nonisolated private static func tap(_ input: AVAudioInputNode, _ format: AVAudioFormat, _ req: SFSpeechAudioBufferRecognitionRequest, _ level: @escaping @Sendable (Double) -> Void) {
+    nonisolated static func tap(_ input: AVAudioInputNode, _ format: AVAudioFormat, _ req: SFSpeechAudioBufferRecognitionRequest, _ level: @escaping @Sendable (Double) -> Void) {
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
             req.append(buffer)
             level(loudness(buffer))

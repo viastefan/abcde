@@ -18,6 +18,7 @@
  * Der Server prüft JEDEN Abschnitt selbst neu (checkRows) — der Client
  * liefert nur Rohzeilen und Entscheidungen.
  */
+import { readSpoken } from "@/lib/import/spoken";
 import { randomUUID } from "crypto";
 import { lookup } from "dns/promises";
 import { isIP } from "net";
@@ -273,7 +274,11 @@ export async function POST(req: Request) {
     if (!parts.length && !text) return NextResponse.json({ error: "Schick mir ein Bild, ein PDF oder Text." }, { status: 400 });
     if (text.length > MAX_TEXT) return NextResponse.json({ error: "Der Text ist sehr lang — bitte in zwei Teilen einfügen." }, { status: 400 });
     const resolved = await resolveAiKey(me.email);
+    // Erzähltes lesen für Team und Objekte auch feste Regeln, wenn es kein Sprachmodell gibt.
+    const spoken = text && !parts.length ? readSpoken(text) : [];
     if (!resolved) {
+      if (spoken.length) return NextResponse.json({ tables: spoken, complete: true });
+      if (text && !parts.length) return NextResponse.json({ error: await noAiText(me.email, "Daraus werde ich noch nicht schlau. Sag zum Beispiel: Im Team sind Anna und Ben. Wir putzen die Praxis Sommer in der Hauptstraße 5 in Landshut."), reason: "no-key" }, { status: 409 });
       return NextResponse.json(
         { error: await noAiText(me.email, "Bilder lesen geht erst mit einem KI-Schlüssel. Excel, CSV und Kalender gehen sofort."), reason: "no-key" },
         { status: 409 },
@@ -292,6 +297,7 @@ export async function POST(req: Request) {
       source: typeof body.source === "string" ? body.source.slice(0, 40) : undefined,
       today,
     });
+    if (!read.ok && spoken.length) return NextResponse.json({ tables: spoken, complete: true });
     if (!read.ok) return NextResponse.json({ error: read.error }, { status: read.status });
     return NextResponse.json({ tables: read.tables, complete: read.complete });
   }

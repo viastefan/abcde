@@ -91,7 +91,6 @@ struct SiteCover: View {
     /// Seitenverhältnis von Vorschau und Zuschnitt.
     static let ratio: CGFloat = 1.75
 
-    private var tint: UInt32 { color == 0 ? kind.color : color }
     private var fromAven: Bool { if case .aven(let f) = pick { return f != nil } else { return false } }
     /// Das Bild vom Ort kommt live von Apple und wird nicht gespeichert, also auch nicht zugeschnitten.
     private var canCrop: Bool {
@@ -152,8 +151,9 @@ struct SiteCover: View {
             .clipShape(Self.shape)
             .overlay(alignment: .bottomLeading) { caption }
             .overlay(alignment: .bottomTrailing) {
-                Image(systemName: pick.hasImage ? "pencil" : "photo.badge.plus").font(.mark(16, .bold)).foregroundStyle(.white)
-                    .frame(width: 44, height: 44).background(.black.opacity(0.42), in: Circle()).padding(12)
+                Image(systemName: pick.hasImage ? "pencil" : "photo.badge.plus").font(.mark(16, .bold))
+                    .foregroundStyle(pick.hasImage ? Color.white : Palette.ink)
+                    .frame(width: 44, height: 44).background(pick.hasImage ? Color.black.opacity(0.42) : Palette.fill, in: Circle()).padding(12)
             }
             .contentShape(Self.shape)
     }
@@ -164,13 +164,22 @@ struct SiteCover: View {
         case .aven(.some(.place(let ui))): Image(uiImage: ui).resizable().scaledToFill().transition(.opacity)
         case .aven(.some(.stock(let n))): remote(SiteCoverFinder.stockURL(n))
         case .saved(let u): remote(absoluteURL(u))
-        case .off, .aven(.none): BigSiteIcon(symbol: kind.symbol, color: tint).transition(.opacity)
+        case .off, .aven(.none): placeholder.transition(.opacity)
+        }
+    }
+
+    /// Noch kein Bild: ruhiges Grau und das Hochhaus aus Avens Punkten, wie auf „Heute" (Stefan, 16.12.2026).
+    /// Zeichen und Farbe des Objekts stehen klein neben dem Namen.
+    private var placeholder: some View {
+        ZStack {
+            Palette.surface
+            DotHouse(size: 104).allowsHitTesting(false)
         }
     }
 
     private func remote(_ url: URL?) -> some View {
         AsyncImage(url: url, transaction: Transaction(animation: .schifta)) { ph in
-            if let img = ph.image { img.resizable().scaledToFill() } else { BigSiteIcon(symbol: kind.symbol, color: tint) }
+            if let img = ph.image { img.resizable().scaledToFill() } else { Palette.surface }
         }
         .id(url)
         .transition(.opacity)

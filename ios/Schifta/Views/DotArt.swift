@@ -27,6 +27,8 @@ struct AvenIris: View {
     var launch = false
     /// Startbild fertig: ab hier löst sich die Iris ruhig auf und gibt die App frei.
     var leaveAt: Double? = nil
+    /// Lautstärke der Stimme (0…1): beim Sprechen schwingt die Iris mit ihr statt von selbst.
+    var level: Double? = nil
 
     @State private var start = Date.timeIntervalSinceReferenceDate
     @State private var burstAt: Double = -100
@@ -153,7 +155,7 @@ struct AvenIris: View {
         let cp = cos(pitch), sp = sin(pitch)
         let focal = radius * 5.2
         let dark = scheme == .dark
-        let syllable = 0.35 + 0.65 * abs(sin(t * 2.7)) * (0.6 + 0.4 * sin(t * 1.3))
+        let syllable = level.map { 0.12 + 1.1 * $0 } ?? 0.35 + 0.65 * abs(sin(t * 2.7)) * (0.6 + 0.4 * sin(t * 1.3))
         let near: SIMD3<Double> = dark ? SIMD3(0.96, 0.95, 0.93) : SIMD3(0.11, 0.11, 0.115)
         let far: SIMD3<Double> = dark ? SIMD3(0.4, 0.39, 0.38) : SIMD3(0.7, 0.69, 0.68)
         // Nur wer in „Mehr" selbst eine Farbe wählt, sieht sie in wenigen Punkten.

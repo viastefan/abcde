@@ -15,6 +15,7 @@ struct SiteEditorSheet: View {
     @State private var telling = false
     @State private var told = ""
     @State private var reading = false
+    @State private var hearing = false
     @State private var importing = false
     @State private var tellPhoto: PhotosPickerItem?
     @FocusState private var tellFocus: Bool
@@ -45,7 +46,7 @@ struct SiteEditorSheet: View {
     }
 
     var body: some View {
-        FormSheet(title: existing == nil ? T("Neues Objekt") : T("Objekt bearbeiten"), button: T("Speichern"), ready: ready, busy: busy, error: error, go: save) {
+        FormSheet(title: existing == nil ? T("Neues Objekt") : T("Objekt bearbeiten"), button: T("Speichern"), ready: ready, busy: busy, error: error, quiet: telling && (hearing || tellFocus), go: save) {
             if existing == nil {
                 if telling { avenBox } else {
                     HStack(spacing: 10) {
@@ -115,35 +116,12 @@ struct SiteEditorSheet: View {
 
     /// Ein Satz oder ein Foto, Aven füllt die Felder darunter aus. Gespeichert wird erst mit der Taste.
     private var avenBox: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top, spacing: 12) {
-                AvenIris(size: 40, count: 220, mood: reading ? .thinking : .idle).frame(width: 40, height: 40)
-                // Eigener Beispieltext hinter dem Feld: mit dem von Apple steht der Cursor bei
-                // mehrzeiligen Feldern über der Schrift. Deshalb auch nie mehr als eine Zeile Mindesthöhe.
-                ZStack(alignment: .topLeading) {
-                    if told.isEmpty {
-                        Text(T("Praxis Sommer, Hauptstr. 5, Landshut, Schlüssel im Kasten")).foregroundStyle(Palette.faint)
-                            .fixedSize(horizontal: false, vertical: true).allowsHitTesting(false).accessibilityHidden(true)
-                    }
-                    TextField("", text: $told, axis: .vertical).foregroundStyle(Palette.ink).lineLimit(1...6).focused($tellFocus)
-                        .accessibilityLabel(T("Mit Aven"))
-                }
-                .font(Typo.body).padding(.top, 8)
-                .contentShape(Rectangle()).onTapGesture { tellFocus = true }
+        AvenTalkBox(text: $told, hint: T("Praxis Sommer, Hauptstr. 5, Landshut, Schlüssel im Kasten"), button: T("Ausfüllen"), busy: reading, live: $hearing, focus: $tellFocus, go: { tell(nil) }) {
+            PhotosPicker(selection: $tellPhoto, matching: .images) {
+                Image(systemName: "camera.fill").font(.mark(17, .bold)).foregroundStyle(Palette.ink).frame(width: 50, height: 50).background(Palette.fill, in: Circle())
             }
-            HStack(spacing: 10) {
-                PhotosPicker(selection: $tellPhoto, matching: .images) {
-                    Image(systemName: "camera.fill").font(.mark(17, .bold)).foregroundStyle(Palette.ink).frame(width: 50, height: 50).background(Palette.fill, in: Circle())
-                }
-                .accessibilityLabel(T("Foto"))
-                Button { tell(nil) } label: {
-                    Group { if reading { ProgressView().tint(Palette.startGlyph) } else { Text(T("Ausfüllen")) } }
-                        .font(Typo.strong).foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 50).background(Palette.action, in: Capsule())
-                }
-                .buttonStyle(PressStyle()).disabled(reading || told.trimmingCharacters(in: .whitespaces).isEmpty)
-            }
+            .accessibilityLabel(T("Foto"))
         }
-        .padding(18).background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
         .onChange(of: tellPhoto) { _, item in
             guard let item else { return }
             Task {

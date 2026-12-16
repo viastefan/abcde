@@ -250,7 +250,7 @@ final class ImportModel: ObservableObject {
                 var list: [Draft] = []
                 let whole = try await read(["text": String(text.prefix(20_000))], name: "Bild: Text", into: &list)
                 try await close(list, cut: !whole)
-            } catch { if !Task.isCancelled { fail(error, back: .ways) } }
+            } catch { if !Task.isCancelled { fail(error, back: source == nil ? .source : .ways) } }
         }
     }
 
@@ -483,6 +483,9 @@ struct ImportFlow: View {
     @State private var picks: [PhotosPickerItem] = []
     @State private var choosingFile = false
     @State private var address = ""
+    @State private var told = ""
+    @State private var hearing = false
+    @FocusState private var telling: Bool
     @State private var editing: Row?
     @State private var showColumns = false
     @State private var who: [String: String] = [:]
@@ -554,7 +557,14 @@ struct ImportFlow: View {
                     .presentationDetents(Metrics.tall).schiftaSheet()
             }
         }
+        .animation(.schifta, value: hearing)
+        .animation(.schifta, value: telling)
         .interactiveDismissDisabled(model.busy)
+    }
+
+    private func tell() {
+        telling = false
+        model.open(text: told)
     }
 
     private func headline(_ strong: String, _ soft: String) -> some View {
@@ -567,8 +577,9 @@ struct ImportFlow: View {
 
     private var sourcePage: some View {
         VStack(alignment: .leading, spacing: 20) {
-            DotIcon(name: "i3d-dokumente", size: 96).frame(maxWidth: .infinity)
-            headline(T("Nutzt du schon eine andere App?"), T("Dann nehmen wir deine Daten einfach mit."))
+            if !hearing && !telling { AvenImportArt().transition(.opacity.combined(with: .scale(scale: 0.94))) }
+            AvenTalkBox(text: $told, hint: T("Im Team sind Anna und Ben. Wir putzen die Praxis Sommer in der Hauptstraße 5 in Landshut."), button: T("Importieren"), live: $hearing, focus: $telling, go: tell) { EmptyView() }
+            headline(T("Oder aus einer App."), T("Dann nehmen wir alles mit."))
             ImportSourceGrid { model.choose($0) }
         }
     }
