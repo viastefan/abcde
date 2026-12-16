@@ -286,41 +286,88 @@ struct MaterialNewSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
     var onDone: () -> Void
-    @State private var lines: [(String, String)] = [("", "")]
+    private struct Line: Identifiable { let id = UUID(); var label: String; var n = 1 }
+    @State private var lines: [Line] = []
+    @State private var other = ""
     @State private var note = ""
     @State private var busy = false
+    @State private var error: String?
     private struct Ok: Decodable {}
 
+    /// Was fast immer fehlt: antippen statt tippen.
+    private var usual: [String] {
+        [T("Allzweckreiniger"), T("Sanitärreiniger"), T("Müllbeutel"), T("Handschuhe"), T("Toilettenpapier"), T("Papierhandtücher"), T("Seife"), T("Mikrofasertücher")]
+    }
+    private var typed: String { other.trimmingCharacters(in: .whitespaces) }
+
+    private func add(_ label: String) {
+        if let i = lines.firstIndex(where: { $0.label.lowercased() == label.lowercased() }) { lines[i].n += 1 } else { lines.append(Line(label: label)) }
+    }
+    private func addTyped() {
+        guard !typed.isEmpty else { return }
+        Haptics.select()
+        withAnimation(.schifta) { add(typed); other = "" }
+    }
+
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text(T("Material melden")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
-                    ForEach(lines.indices, id: \.self) { i in
-                        HStack(spacing: 8) {
-                            TextField(T("Artikel"), text: Binding(get: { lines[i].0 }, set: { lines[i].0 = $0 })).fieldStyle()
-                            TextField(T("Menge"), text: Binding(get: { lines[i].1 }, set: { lines[i].1 = $0 })).fieldStyle().frame(width: 100)
-                        }
-                    }
-                    Button { withAnimation(.schifta) { lines.append(("", "")) } } label: { Label(T("Weitere Zeile"), systemImage: "plus").font(Typo.strong).foregroundStyle(Palette.ink) }
-                    TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(2...4).fieldStyle()
-                    Button { send() } label: {
-                        Group { if busy { ProgressView().tint(.white) } else { Text(T("Absenden")) } }
-                            .font(.pt(19, .heavy)).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 58).background(Palette.live, in: Capsule())
-                    }.buttonStyle(PressStyle()).disabled(busy || lines.allSatisfy { $0.0.trimmingCharacters(in: .whitespaces).isEmpty })
-                }
-                .padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 32)
+        FormSheet(title: T("Was fehlt?"), button: T("Absenden"), ready: !lines.isEmpty || !typed.isEmpty, busy: busy, error: error, go: send) {
+            if !lines.isEmpty {
+                FormCard { ForEach(lines) { l in row(l) } }
+                    .transition(.opacity.combined(with: .scale(scale: 0.97)))
             }
-            .pageBackground().scrollDismissesKeyboard(.interactively)
+            WrapRow(spacing: 9) {
+                ForEach(usual.filter { u in !lines.contains { $0.label == u } }, id: \.self) { u in
+                    PickChip(u, on: false) { add(u) }
+                }
+            }
+            VStack(spacing: 10) {
+                HStack(spacing: 8) {
+                    TextField(T("Etwas anderes"), text: $other).submitLabel(.done).onSubmit(addTyped).fieldStyle()
+                    if !typed.isEmpty {
+                        Button(action: addTyped) {
+                            Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 52, height: 52).background(Palette.ink, in: Circle())
+                        }
+                        .buttonStyle(PressStyle()).accessibilityLabel(T("Hinzufügen"))
+                    }
+                }
+                TextField(T("Notiz"), text: $note, axis: .vertical).lineLimit(1...4).fieldStyle()
+            }
         }
     }
 
+    private func change(_ id: UUID, _ by: Int) {
+        guard let i = lines.firstIndex(where: { $0.id == id }) else { return }
+        if lines[i].n + by < 1 { lines.remove(at: i) } else { lines[i].n += by }
+    }
+    private func row(_ l: Line) -> some View {
+        HStack(spacing: 6) {
+            Text(l.label).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2)
+            Spacer(minLength: 10)
+            step(l.n > 1 ? "minus" : "trash", T("Weniger")) { change(l.id, -1) }
+            Text("\(l.n)").font(.pt(19, .heavy)).monospacedDigit().foregroundStyle(Palette.ink).frame(minWidth: 30).contentTransition(.numericText())
+            step("plus", T("Mehr")) { change(l.id, 1) }
+        }
+        .padding(.leading, 22).padding(.trailing, 12).frame(minHeight: 64)
+    }
+    private func step(_ symbol: String, _ label: String, _ go: @escaping () -> Void) -> some View {
+        Button { Haptics.select(); withAnimation(.schifta) { go() } } label: {
+            Image(systemName: symbol).font(.mark(15, .bold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).background(Palette.fill, in: Circle())
+        }
+        .buttonStyle(PressStyle()).accessibilityLabel(label)
+    }
+
     private func send() {
-        busy = true
+        guard !busy else { return }
+        if !typed.isEmpty { add(typed); other = "" }
+        busy = true; error = nil
+        let items = lines.map { ["label": $0.label, "qty": "\($0.n)"] }
         Task {
             defer { busy = false }
-            let items = lines.filter { !$0.0.trimmingCharacters(in: .whitespaces).isEmpty }.map { ["label": $0.0, "qty": $0.1] }
-            do { let _: Ok = try await state.api.request("POST", "api/materials", body: ["items": items, "note": note, "category": "material"]); onDone(); dismiss() } catch { state.handle(error) }
+            do {
+                let _: Ok = try await state.api.request("POST", "api/materials", body: ["items": items, "note": note, "category": "material"])
+                Haptics.notify(.success)
+                onDone(); dismiss()
+            } catch { self.error = state.handle(error) }
         }
     }
 }

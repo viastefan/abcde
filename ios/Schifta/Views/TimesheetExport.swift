@@ -59,7 +59,7 @@ struct TimesheetExportSheet: View {
 
     private func chip(_ t: String, _ on: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(t).font(Typo.strong).foregroundStyle(on ? .white : Palette.ink)
+            Text(t).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                 .padding(.horizontal, 16).padding(.vertical, 10)
                 .background(on ? Palette.ink : Palette.fill, in: Capsule())
         }
@@ -153,7 +153,7 @@ struct FlowChips: View {
             HStack(spacing: 8) {
                 ForEach(Array(items.enumerated()), id: \.offset) { i, item in
                     Button { action(i) } label: {
-                        Text(item.0).font(Typo.strong).foregroundStyle(item.1 ? .white : Palette.ink)
+                        Text(item.0).font(Typo.strong).foregroundStyle(item.1 ? Palette.startGlyph : Palette.ink)
                             .padding(.horizontal, 16).padding(.vertical, 10)
                             .background(item.1 ? Palette.ink : Palette.fill, in: Capsule())
                     }

@@ -264,6 +264,8 @@ private struct SaveBar: View {
 struct ServicePick: View {
     let options: OnSiteResponse.Options?
     @Binding var value: [OnSiteResponse.Service]
+    /// In einer aufgeklappten Zeile: ohne eigene Kästen.
+    var plain = false
     var body: some View {
         VStack(spacing: 8) {
             ForEach(options?.services?.items ?? []) { o in
@@ -296,7 +298,8 @@ struct ServicePick: View {
                         }
                     }
                 }
-                .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .padding(plain ? 0 : 14).padding(.vertical, plain ? 5 : 0)
+                .background(plain ? Color.clear : Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             }
         }
     }

@@ -31,7 +31,7 @@ struct PlusMenu: View {
             .accessibilityLabel(T("Neu"))
             .sheet(isPresented: $hub, onDismiss: { if let p = pending { pending = nil; go(p) } }) {
                 CreateHubSheet(order: order) { pending = $0 }
-                    .presentationDetents([.height(CreateHubSheet.height(for: order.count))])
+                    .presentationDetents([.height(CreateHubSheet.height(for: order.count) + 10)])
                     .schiftaSheet()
             }
             // Aven immer als ganze Seite, egal woher.
@@ -106,178 +106,106 @@ struct NewTaskSheet: View {
         return list
     }
 
-    private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(Typo.strong)
-                .foregroundStyle(selected ? .white : Palette.ink)
-                .padding(.horizontal, 16).padding(.vertical, 10)
-                .background(selected ? Palette.ink : Palette.fill, in: Capsule())
-        }
-        .buttonStyle(PressStyle())
-    }
-
-    private func label(_ text: String) -> some View {
-        Text(text).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
-    }
-
     private func addArea() {
         let typed = newArea.trimmingCharacters(in: .whitespaces)
         guard !typed.isEmpty else { return }
         withAnimation(.schifta) { areas.append(typed); newArea = "" }
     }
 
+    @State private var open = ""
+
+    private var whenText: String {
+        let c = Calendar.current
+        let d = c.isDateInToday(date) ? T("Heute") : c.isDateInTomorrow(date) ? T("Morgen") : Fmt.dayShort(date)
+        return days > 1 ? T("%@, %d Tage", d, days) : d
+    }
+    private var whoText: String {
+        if whoSet.isEmpty { return T("Auswählen") }
+        if whoSet.count > 1 { return T("%d Personen", whoSet.count) }
+        return people.first { whoSet.contains($0.email) }?.displayName ?? T("1 Person")
+    }
+    private var moreText: String {
+        let n = allAreas.count + (note.trimmingCharacters(in: .whitespaces).isEmpty ? 0 : 1)
+        return n == 0 ? "" : "\(n)"
+    }
+
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    Text(T("Aufgabe anlegen"))
-                        .font(Typo.largeTitle)
-                        .foregroundStyle(Palette.ink)
-
-                    VStack(alignment: .leading, spacing: 10) {
-                        label(T("Was ist zu tun?"))
-                        TextField(T("Titel – für mehrere: eine pro Zeile"), text: $title, axis: .vertical).lineLimit(1...10).fieldStyle()
-                        if titles.count > 1 {
-                            Text(T("%d Aufgaben erkannt", titles.count)).font(.pt(14, .bold)).foregroundStyle(Palette.live)
-                                .transition(.opacity)
-                        }
-                    }
-
-                    VStack(alignment: .leading, spacing: 10) {
-                        label(T("Bereiche (optional)"))
-                        if !areas.isEmpty {
-                            VStack(spacing: 8) {
-                                ForEach(Array(areas.enumerated()), id: \.offset) { index, area in
-                                    HStack(spacing: 12) {
-                                        Image(systemName: "square").foregroundStyle(Palette.faint)
-                                        Text(area).font(Typo.body).foregroundStyle(Palette.ink)
-                                        Spacer(minLength: 0)
-                                        Button { withAnimation(.schifta) { _ = areas.remove(at: index) } } label: {
-                                            Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.faint)
-                                        }
-                                    }
-                                    .padding(.horizontal, 14).padding(.vertical, 12)
-                                    .background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                                }
-                            }
-                        }
-                        HStack(spacing: 10) {
-                            TextField(T("Bereich hinzufügen"), text: $newArea)
-                                .submitLabel(.done)
-                                .onSubmit(addArea)
-                                .fieldStyle()
-                            Button(action: addArea) {
-                                Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(.white)
-                                    .frame(width: 50, height: 50).background(Palette.ink, in: Circle())
-                            }
-                            .buttonStyle(PressStyle())
-                            .disabled(newArea.trimmingCharacters(in: .whitespaces).isEmpty)
-                            .opacity(newArea.trimmingCharacters(in: .whitespaces).isEmpty ? 0.35 : 1)
-                        }
-                    }
-
-                    VStack(alignment: .leading, spacing: 10) {
-                        label(T("Wann"))
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
-                                chip(T("Heute"), selected: Calendar.current.isDateInToday(date)) { date = Date() }
-                                chip(T("Morgen"), selected: Calendar.current.isDateInTomorrow(date)) {
-                                    date = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
-                                }
-                                DatePicker("", selection: $date, displayedComponents: .date).labelsHidden()
-                            }
-                        }
-                        .scrollClipDisabled()
-                        HStack(spacing: 8) {
-                            chip(T("Einmal"), selected: days == 1) { days = 1 }
-                            chip(T("5 Tage"), selected: days == 5) { days = 5 }
-                            chip(T("7 Tage"), selected: days == 7) { days = 7 }
-                        }
-                    }
-
-                    if isLead {
-                        VStack(alignment: .leading, spacing: 10) {
-                            label(T("Für wen"))
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 10) {
-                                    ForEach(people) { p in
-                                        let on = whoSet.contains(p.email)
-                                        Button { withAnimation(.schifta) { if on { whoSet.remove(p.email) } else { whoSet.insert(p.email) } } } label: {
-                                            HStack(spacing: 8) {
-                                                Avatar(name: p.displayName, size: 28, email: p.email, url: p.avatarUrl)
-                                                Text(p.displayName).font(Typo.strong).foregroundStyle(on ? .white : Palette.ink)
-                                                if on { Image(systemName: "checkmark").font(.mark(12, .heavy)).foregroundStyle(.white) }
-                                            }
-                                            .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
-                                            .background(on ? Palette.ink : Palette.fill, in: Capsule())
-                                        }
-                                        .buttonStyle(PressStyle())
-                                    }
-                                }
-                            }
-                            .scrollClipDisabled()
-                        }
-                    }
-
-                    if !state.sites.isEmpty {
-                        VStack(alignment: .leading, spacing: 10) {
-                            label(T("Objekt"))
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 8) {
-                                    chip(T("Ohne Objekt"), selected: site.isEmpty) { site = "" }
-                                    ForEach(state.sites) { s in
-                                        let on = site == s.name
-                                        Button { withAnimation(.schifta) { site = on ? "" : s.name } } label: {
-                                            HStack(spacing: 8) {
-                                                SiteBadge(name: s.name, size: 28)
-                                                Text(s.name).font(Typo.strong).foregroundStyle(on ? .white : Palette.ink).lineLimit(1)
-                                            }
-                                            .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
-                                            .background(on ? Palette.ink : Palette.fill, in: Capsule())
-                                        }
-                                        .buttonStyle(PressStyle())
-                                    }
-                                }
-                            }
-                            .scrollClipDisabled()
-                        }
-                    }
-
-                    VStack(alignment: .leading, spacing: 10) {
-                        label(T("Notiz"))
-                        TextField(T("Notiz (optional)"), text: $note, axis: .vertical)
-                            .lineLimit(2...5)
-                            .fieldStyle()
-                    }
-                    if let error {
-                        Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger)
-                    }
-                    Button { save() } label: {
-                        Group {
-                            if busy { ProgressView().tint(.white) } else { Text(total > 1 ? T("%d Aufgaben anlegen", total) : T("Anlegen")) }
-                        }
-                        .font(.pt(19, .heavy))
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 58)
-                        .background(canSave ? Palette.live : Palette.faint.opacity(0.55), in: Capsule())
-                    }
-                    .buttonStyle(PressStyle())
-                    .disabled(!canSave || busy)
-                    .padding(.top, 4)
+        FormSheet(title: T("Aufgabe anlegen"), button: total > 1 ? T("%d Aufgaben anlegen", total) : T("Anlegen"), ready: canSave, busy: busy, error: error, go: save) {
+            FormHero(hint: T("Was ist zu tun?"), text: $title)
+            FormCard {
+                FormRow(id: "when", symbol: "calendar", title: T("Wann"), value: whenText, open: $open) { whenPick }
+                if isLead {
+                    FormRow(id: "who", symbol: "person.fill", title: T("Für wen"), value: whoText, missing: whoSet.isEmpty, open: $open) { whoPick }
                 }
-                .padding(.horizontal, Metrics.pagePadding)
-                .padding(.top, 20)
-                .padding(.bottom, 32)
-                .animation(.schifta, value: titles.count)
+                if !state.sites.isEmpty {
+                    FormRow(id: "site", symbol: "building.2.fill", title: T("Objekt"), value: site.isEmpty ? T("Ohne") : site, open: $open) { sitePick }
+                }
+                FormRow(id: "more", symbol: "ellipsis", title: T("Mehr"), value: moreText, open: $open) { morePick }
             }
-            .pageBackground()
-            .scrollDismissesKeyboard(.interactively)
-            .onAppear {
-                if title.isEmpty, !presetTitle.isEmpty { title = presetTitle }
-                if site.isEmpty, !presetSite.isEmpty { site = presetSite }
-                if !isLead { whoSet = [] }
+        }
+        .onAppear {
+            if title.isEmpty, !presetTitle.isEmpty { title = presetTitle }
+            if site.isEmpty, !presetSite.isEmpty { site = presetSite }
+            if !isLead { whoSet = [] }
+            else if whoSet.isEmpty, people.count == 1, let only = people.first { whoSet = [only.email] }
+        }
+    }
+
+    private var whenPick: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                PickChip(T("Heute"), on: Calendar.current.isDateInToday(date)) { date = Date() }
+                PickChip(T("Morgen"), on: Calendar.current.isDateInTomorrow(date)) { date = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date() }
+                DatePicker("", selection: $date, displayedComponents: .date).labelsHidden()
             }
+            HStack(spacing: 8) {
+                PickChip(T("Einmal"), on: days == 1) { days = 1 }
+                PickChip(T("5 Tage"), on: days == 5) { days = 5 }
+                PickChip(T("7 Tage"), on: days == 7) { days = 7 }
+            }
+        }
+    }
+    private var whoPick: some View {
+        WrapRow(spacing: 8) {
+            ForEach(people) { p in
+                let on = whoSet.contains(p.email)
+                PickChip(title: p.displayName, on: on, go: { if on { whoSet.remove(p.email) } else { whoSet.insert(p.email) } }) {
+                    Avatar(name: p.displayName, size: 28, email: p.email, url: p.avatarUrl).padding(.leading, -8)
+                }
+            }
+        }
+    }
+    private var sitePick: some View {
+        WrapRow(spacing: 8) {
+            PickChip(T("Ohne"), on: site.isEmpty) { site = "" }
+            ForEach(state.sites) { s in
+                PickChip(title: s.name, on: site == s.name, go: { site = s.name }) { SiteBadge(name: s.name, size: 28).padding(.leading, -8) }
+            }
+        }
+    }
+    private var morePick: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(Array(areas.enumerated()), id: \.offset) { index, area in
+                HStack(spacing: 12) {
+                    Image(systemName: "circle").font(.mark(17, .semibold)).foregroundStyle(Palette.faint)
+                    Text(area).font(Typo.body).foregroundStyle(Palette.ink)
+                    Spacer(minLength: 0)
+                    Button { withAnimation(.schifta) { _ = areas.remove(at: index) } } label: {
+                        Image(systemName: "xmark").font(.mark(13, .bold)).foregroundStyle(Palette.faint).frame(width: 40, height: 40).contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(T("Entfernen"))
+                }
+            }
+            HStack(spacing: 8) {
+                TextField(T("Bereich hinzufügen"), text: $newArea).submitLabel(.done).onSubmit(addArea).fieldStyle()
+                if !newArea.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Button(action: addArea) {
+                        Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 50, height: 50).background(Palette.ink, in: Circle())
+                    }
+                    .buttonStyle(PressStyle()).accessibilityLabel(T("Bereich hinzufügen"))
+                }
+            }
+            TextField(T("Notiz"), text: $note, axis: .vertical).lineLimit(1...5).fieldStyle()
         }
     }
 
