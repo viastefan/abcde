@@ -32,6 +32,8 @@ android {
         buildConfigField("String", "SUPPORT_EMAIL", "\"stefandirnberger@viawen.com\"")
 
         // Nur die Sprachen ausliefern, die die App wirklich hat.
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
         resourceConfigurations += listOf("de", "en", "pl", "ru")
     }
 
@@ -99,4 +101,8 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.play.services.location)
+
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.junit)
+    androidTestImplementation(libs.androidx.test.uiautomator)
 }

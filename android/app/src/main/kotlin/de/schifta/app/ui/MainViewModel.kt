@@ -1,6 +1,9 @@
 package de.schifta.app.ui
 
 import android.app.Application
+import android.net.Uri
+import android.webkit.CookieManager
+import android.webkit.WebStorage
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -9,13 +12,14 @@ import de.schifta.app.SchiftaApp
 import de.schifta.app.core.AdminOverview
 import de.schifta.app.core.ApiException
 import de.schifta.app.core.AppNotification
+import de.schifta.app.core.Attachments
 import de.schifta.app.core.Cache
 import de.schifta.app.core.ChatMessage
 import de.schifta.app.core.ChatOverview
+import de.schifta.app.core.ChatSafety
 import de.schifta.app.core.ChatThread
 import de.schifta.app.core.CompanyResponse
 import de.schifta.app.core.Fmt
-import de.schifta.app.core.JobSite
 import de.schifta.app.core.NotificationsResponse
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.core.ScheduleEntry
@@ -131,7 +135,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     lateinit var chats: Resource<ChatOverview> private set
     lateinit var inbox: Resource<NotificationsResponse> private set
     lateinit var overview: Resource<AdminOverview> private set
-    lateinit var sites: Resource<List<JobSite>> private set
+    lateinit var safety: Resource<ChatSafety> private set
+
+    /** Fotos aus dem Chat. */
+    val images get() = container.images
 
     private val _thread = MutableStateFlow<ChatThread?>(null)
     val thread: StateFlow<ChatThread?> = _thread.asStateFlow()
@@ -151,7 +158,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         chats = Resource(viewModelScope, cache, "chats", ChatOverview.serializer()) { api.conversations() }
         inbox = Resource(viewModelScope, cache, "inbox", NotificationsResponse.serializer()) { api.notifications() }
         overview = Resource(viewModelScope, cache, "overview", AdminOverview.serializer()) { api.overview() }
-        sites = Resource(viewModelScope, cache, "sites", ListSerializer(JobSite.serializer())) { api.sites() }
+        safety = Resource(viewModelScope, cache, "safety", ChatSafety.serializer()) { api.chatSafety() }
     }
 
     // ── Sitzung ─────────────────────────────────────────────────────────
@@ -192,12 +199,30 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (_session.value is SessionState.SignedOut) return
         container.session.clear()
         cache.clear()
+        container.images.clear()
+        clearWeb()
         settings.clearAccount()
         _thread.value = null
         threadEmail = null
         createResources()
         _session.value = SessionState.SignedOut
         if (message != null) _messages.trySend(UiText.Res(message))
+    }
+
+    /** Eingebettete Bereiche: nichts von diesem Konto bleibt auf dem Gerät. */
+    private fun clearWeb() {
+        // Ohne System-WebView gibt es auch nichts zu löschen.
+        runCatching {
+            CookieManager.getInstance().removeAllCookies(null)
+            WebStorage.getInstance().deleteAllData()
+        }
+    }
+
+    fun sessionCookie(): String? = container.session.cookiePair()
+
+    /** Die Web-Ansicht hat die Anmeldung verloren: gilt sie noch? Wenn nicht, räumt `onSessionLost` auf. */
+    fun checkSession() {
+        viewModelScope.launch { loadProfile(showUnreachable = false) }
     }
 
     /** „Demo ansehen": Beispieldaten, als Mitarbeiter oder als Leitung. */
@@ -353,6 +378,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             runCatching { api.markThreadRead(email) }
             chats.refresh()
         }
+        if (chats.data.value == null) chats.refresh()
         true
     } catch (e: ApiException) {
         if (!silent) _messages.trySend(e.toUiText())
@@ -360,8 +386,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Nachricht senden (POST /api/chat { toEmail, body }). */
-    suspend fun sendMessage(email: String, text: String): Boolean = try {
-        val sent: ChatMessage = api.sendMessage(email, text)
+    suspend fun sendMessage(email: String, text: String, files: List<String> = emptyList()): Boolean = try {
+        val sent: ChatMessage = api.sendMessage(email, text, files)
         if (threadEmail == email) {
             _thread.update { t -> (t ?: ChatThread()).let { it.copy(messages = it.messages + sent) } }
         }
@@ -370,6 +396,67 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     } catch (e: ApiException) {
         _messages.trySend(e.toUiText())
         false
+    }
+
+    /** Fotos und Dateien schicken. Fotos werden vorher auf handliche 2000 Punkte gebracht. */
+    suspend fun sendFiles(email: String, uris: List<Uri>): Boolean {
+        val ids = mutableListOf<String>()
+        try {
+            for (uri in uris.take(10)) {
+                val file = withContext(Dispatchers.IO) { Attachments.read(getApplication(), uri) }
+                if (file == null) {
+                    _messages.trySend(UiText.Res(R.string.file_too_big))
+                    continue
+                }
+                ids += api.uploadChatFile(email, file.name, file.type, file.data).id
+            }
+        } catch (e: ApiException) {
+            _messages.trySend(e.toUiText())
+            return false
+        }
+        return ids.isNotEmpty() && sendMessage(email, "", ids)
+    }
+
+    /** Läuft weiter, auch wenn man den Verlauf inzwischen verlässt. */
+    fun sendFilesInBackground(email: String, uris: List<Uri>, onDone: () -> Unit) {
+        viewModelScope.launch {
+            sendFiles(email, uris)
+            onDone()
+        }
+    }
+
+    // ── Sicher im Chat ──────────────────────────────────────────────────
+
+    private suspend fun safetyCall(block: suspend () -> Unit): Boolean = try {
+        block()
+        true
+    } catch (e: ApiException) {
+        _messages.trySend(e.toUiText())
+        false
+    }
+
+    suspend fun acceptChatRules(): Boolean = safetyCall {
+        api.acceptChatRules()
+        chats.update { it.copy(rules = true) }
+        chats.refresh()
+    }
+
+    suspend fun setBlocked(email: String, on: Boolean): Boolean = safetyCall {
+        api.setBlocked(email, on)
+        // In einer Gruppe verschwinden die Nachrichten der Person, im Direktchat das Eingabefeld.
+        threadEmail?.let { loadThread(it, silent = true) }
+        chats.refresh()
+    }
+
+    suspend fun reportMessage(with: String, messageId: String, reason: String, note: String): Boolean = safetyCall {
+        val done = api.reportMessage(with, messageId, reason, note)
+        _messages.trySend(UiText.Res(if (done.support) R.string.reported_support else R.string.reported_lead))
+    }
+
+    fun decideReport(id: String, remove: Boolean) {
+        viewModelScope.launch {
+            if (safetyCall { api.decideReport(id, remove) }) safety.refresh()
+        }
     }
 
     // ── Eingang ─────────────────────────────────────────────────────────
@@ -414,6 +501,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     // ── Dateien ─────────────────────────────────────────────────────────
 
     private fun sharedDir(): File = File(getApplication<Application>().cacheDir, "shared").apply { mkdirs() }
+
+    /** Platz für eine Datei, die gleich geöffnet oder geteilt wird. Der Name wird entschärft. */
+    fun newSharedFile(name: String): File {
+        val clean = name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "-").trim().trim('.').takeLast(100).ifBlank { "datei" }
+        return File(sharedDir(), clean)
+    }
+
+    /** Datei aus Schifta laden (PDF, Foto, Tabelle). */
+    suspend fun downloadFile(address: String): Result<File> = try {
+        Result.success(api.download(address) { newSharedFile(it) })
+    } catch (e: ApiException) {
+        Result.failure(e)
+    }
 
     /** Stundenzettel als PDF holen (GET /api/export/pdf?kind=times). */
     suspend fun timesheetPdf(from: LocalDate, to: LocalDate): Result<File> = try {

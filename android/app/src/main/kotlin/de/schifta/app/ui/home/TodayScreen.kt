@@ -57,9 +57,11 @@ import de.schifta.app.core.Shift
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.components.Avatar
 import de.schifta.app.ui.components.PauseGlyph
+import de.schifta.app.ui.components.NavRow
 import de.schifta.app.ui.components.Pill
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.QuietButton
+import de.schifta.app.ui.components.RowGroup
 import de.schifta.app.ui.components.SchiftaField
 import de.schifta.app.ui.components.SchiftaSheet
 import de.schifta.app.ui.components.ScreenPadding
@@ -68,6 +70,8 @@ import de.schifta.app.ui.components.SoftCard
 import de.schifta.app.ui.components.StatusDot
 import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.theme.Schifta
+import de.schifta.app.ui.web.Area
+import de.schifta.app.ui.web.AreaRow
 import kotlinx.coroutines.delay
 import java.util.Locale
 
@@ -106,7 +110,7 @@ fun HomeHeader(name: String, onSettings: () -> Unit) {
 /** „Heute" für Mitarbeitende: Schicht-Karte, heutige Schichten, heutiger Plan. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Unit) {
+fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Unit, onHub: () -> Unit, onArea: (Area) -> Unit) {
     val loading by vm.shifts.loading.collectAsStateWithLifecycle()
     var pulled by remember { mutableStateOf(false) }
     if (!loading) pulled = false
@@ -134,6 +138,11 @@ fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> U
             HomeHeader(profile.me?.name.orEmpty(), onSettings)
             VSpace(20.dp)
             ShiftSection(vm)
+            VSpace(28.dp)
+            RowGroup {
+                listOf(Area.OBJECTS, Area.EARNINGS, Area.ABSENCES, Area.MATERIALS).forEach { area -> AreaRow(area) { onArea(area) } }
+                NavRow(stringResource(R.string.hub_title), onHub)
+            }
         }
     }
 }

@@ -179,8 +179,6 @@ data class CompanyResponse(
     val members: List<Member> = emptyList(),
 )
 
-@Serializable data class SitesResponse(val sites: List<JobSite> = emptyList())
-
 @Serializable
 data class Me(
     val name: String = "",
@@ -190,6 +188,9 @@ data class Me(
 ) {
     /** Leitung = Rolle „lead" (wie `user.role === "lead"` in den Routen). */
     val isLead: Boolean get() = role == "lead"
+
+    /** Auftraggeber: sieht nur seine Objekte. */
+    val isClient: Boolean get() = !isLead && memberRole == "client"
 }
 
 @Serializable data class CompanyRef(val id: String = "", val name: String = "")
@@ -204,14 +205,23 @@ data class Person(val name: String = "", val email: String = "", val role: Strin
 data class LastMessage(val body: String = "", val createdAt: String? = null, val fromEmail: String? = null)
 
 @Serializable
-data class Conversation(val person: Person = Person(), val lastMessage: LastMessage? = null, val unread: Int = 0)
+data class Conversation(val person: Person = Person(), val lastMessage: LastMessage? = null, val unread: Int = 0, val blocked: Boolean = false)
 
 @Serializable
 data class ChatOverview(
     val company: CompanyRef? = null,
     val conversations: List<Conversation> = emptyList(),
     val totalUnread: Int = 0,
+    /** Chat-Regeln bestätigt. Ohne Antwort des Servers gilt ja, damit nichts aufblitzt. */
+    val rules: Boolean = true,
 )
+
+@Serializable
+data class ChatFile(val id: String = "", val name: String = "", val type: String = "", val size: Long = 0) {
+    val isImage: Boolean get() = type.startsWith("image/")
+}
+
+@Serializable data class ChatFileResponse(val file: ChatFile? = null)
 
 @Serializable
 data class ChatMessage(
@@ -222,6 +232,10 @@ data class ChatMessage(
     val body: String = "",
     val createdAt: String = "",
     val readAt: String? = null,
+    val files: List<ChatFile> = emptyList(),
+    val place: GeoPoint? = null,
+    /** Nach einer Meldung von der Leitung entfernt. */
+    val removedAt: String? = null,
 )
 
 @Serializable
@@ -229,7 +243,25 @@ data class ChatThread(
     val me: Person? = null,
     val partner: Person? = null,
     val messages: List<ChatMessage> = emptyList(),
+    val blocked: Boolean = false,
 )
+
+/** Gemeldete Nachricht (GET /api/chat/safety, nur Leitung). */
+@Serializable
+data class ChatReport(
+    val id: String = "",
+    val fromName: String = "",
+    val text: String = "",
+    val reason: String = "",
+    val note: String? = null,
+    val byName: String = "",
+    val status: String = "",
+)
+
+@Serializable
+data class ChatSafety(val rules: Boolean = true, val reports: List<ChatReport> = emptyList())
+
+@Serializable data class ReportDone(val support: Boolean = false)
 
 @Serializable data class ChatSendResponse(val message: ChatMessage? = null)
 

@@ -39,6 +39,9 @@ class SessionStore(context: Context, baseUrl: HttpUrl) : CookieJar {
 
     val hasSession: Boolean get() = value != null && expiresAt > System.currentTimeMillis()
 
+    /** `name=wert` für die eingebetteten Bereiche, sonst null. */
+    fun cookiePair(): String? = value?.takeIf { hasSession }?.let { "$COOKIE=$it" }
+
     fun clear() = synchronized(lock) {
         value = null
         expiresAt = 0L

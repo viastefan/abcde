@@ -67,7 +67,7 @@ fun SettingsPage(
     onClose: () -> Unit,
     onTimes: () -> Unit,
     onTeam: () -> Unit,
-    onSites: () -> Unit,
+    onHub: () -> Unit,
 ) {
     val c = Schifta.colors
     val context = LocalContext.current
@@ -111,12 +111,10 @@ fun SettingsPage(
             }
         }
         VSpace(14.dp)
-        RowGroup {
+        if (!me.isClient) RowGroup {
+            NavRow(stringResource(R.string.hub_title), onHub)
             NavRow(stringResource(R.string.timesheet_title), onTimes)
-            if (me.isLead) {
-                NavRow(stringResource(R.string.team_title), onTeam)
-                NavRow(stringResource(R.string.sites_title), onSites)
-            }
+            if (me.isLead) NavRow(stringResource(R.string.team_title), onTeam)
         }
         VSpace(14.dp)
         RowGroup {

@@ -17,8 +17,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DateRange
@@ -61,16 +63,17 @@ import androidx.navigation.navArgument
 import de.schifta.app.R
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.ui.admin.OverviewScreen
-import de.schifta.app.ui.admin.SitesPage
 import de.schifta.app.ui.admin.TeamPage
 import de.schifta.app.ui.auth.AuthFlow
 import de.schifta.app.ui.chat.ChatListScreen
 import de.schifta.app.ui.chat.ChatThreadPage
 import de.schifta.app.ui.components.LoadingBox
 import de.schifta.app.ui.components.Page
+import de.schifta.app.ui.components.RowGroup
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.ScreenPadding
 import de.schifta.app.ui.components.StatusDot
+import de.schifta.app.ui.home.HomeHeader
 import de.schifta.app.ui.home.ShiftSection
 import de.schifta.app.ui.home.TodayScreen
 import de.schifta.app.ui.inbox.InboxScreen
@@ -79,6 +82,10 @@ import de.schifta.app.ui.settings.SettingsPage
 import de.schifta.app.ui.tasks.TasksScreen
 import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.times.TimesheetPage
+import de.schifta.app.ui.web.Area
+import de.schifta.app.ui.web.AreaRow
+import de.schifta.app.ui.web.HubPage
+import de.schifta.app.ui.web.WebAreaPage
 
 @Composable
 fun SchiftaRoot(vm: MainViewModel) {
@@ -152,8 +159,10 @@ private object Routes {
     const val SETTINGS = "settings"
     const val TIMES = "times"
     const val TEAM = "team"
-    const val SITES = "sites"
     const val SHIFT = "shift"
+    const val HUB = "hub"
+    const val AREA = "area/{key}"
+    fun area(area: Area) = "area/" + area.key
     const val CHAT = "chat/{email}"
     fun chat(email: String) = "chat/" + android.net.Uri.encode(email)
 }
@@ -174,8 +183,16 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
                 onChat = { email -> go(Routes.chat(email)) },
                 onOwnShift = { go(Routes.SHIFT) },
                 onTeam = { go(Routes.TEAM) },
-                onSites = { go(Routes.SITES) },
+                onHub = { go(Routes.HUB) },
+                onArea = { area -> go(Routes.area(area)) },
             )
+        }
+        composable(Routes.HUB) { HubPage(me.isLead, onClose = close, onArea = { area -> go(Routes.area(area)) }) }
+        composable(Routes.AREA, arguments = listOf(navArgument("key") { type = NavType.StringType })) { entry ->
+            val area = Area.byKey(entry.arguments?.getString("key"))
+            // Auftraggeber sehen im Web nur ihre eigene Ansicht, dort gilt immer das Ziel für Mitarbeitende.
+            val query = area?.query(me.isLead) ?: area?.lead
+            if (area != null && query != null) WebAreaPage(vm, stringResource(area.title), query, onClose = close)
         }
         composable(Routes.SETTINGS) {
             SettingsPage(
@@ -185,12 +202,11 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
                 onClose = close,
                 onTimes = { go(Routes.TIMES) },
                 onTeam = { go(Routes.TEAM) },
-                onSites = { go(Routes.SITES) },
+                onHub = { go(Routes.HUB) },
             )
         }
         composable(Routes.TIMES) { TimesheetPage(vm, onClose = close) }
         composable(Routes.TEAM) { TeamPage(vm, myEmail = me.email, onClose = close, onChat = { email -> go(Routes.chat(email)) }) }
-        composable(Routes.SITES) { SitesPage(vm, onClose = close) }
         composable(Routes.SHIFT) {
             Page(stringResource(R.string.my_shift), onClose = close) {
                 ShiftSection(vm)
@@ -199,6 +215,25 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
         composable(Routes.CHAT, arguments = listOf(navArgument("email") { type = NavType.StringType })) { entry ->
             val email = entry.arguments?.getString("email").orEmpty()
             ChatThreadPage(vm, email = email, myEmail = me.email, onClose = close)
+        }
+    }
+}
+
+/** Auftraggeber: nur ihre Kontrollen und freigegebenen Dokumente, keine Schicht, kein Team. */
+@Composable
+private fun ClientHome(profile: ProfileResponse, onSettings: () -> Unit, onArea: (Area) -> Unit) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = ScreenPadding, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
+        HomeHeader(profile.me?.name.orEmpty(), onSettings)
+        RowGroup {
+            AreaRow(Area.INSPECTIONS) { onArea(Area.INSPECTIONS) }
+            AreaRow(Area.DOCUMENTS) { onArea(Area.DOCUMENTS) }
         }
     }
 }
@@ -213,10 +248,15 @@ private fun MainTabs(
     onChat: (String) -> Unit,
     onOwnShift: () -> Unit,
     onTeam: () -> Unit,
-    onSites: () -> Unit,
+    onHub: () -> Unit,
+    onArea: (Area) -> Unit,
 ) {
     val c = Schifta.colors
     val me = profile.me ?: return
+    if (me.isClient) {
+        ClientHome(profile, onSettings = onSettings, onArea = onArea)
+        return
+    }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = remember {
         listOf(
@@ -235,14 +275,14 @@ private fun MainTabs(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (tab) {
                 0 -> if (me.isLead) {
-                    OverviewScreen(vm, profile, onSettings = onSettings, onOwnShift = onOwnShift, onTeam = onTeam, onSites = onSites, onChat = onChat)
+                    OverviewScreen(vm, profile, onSettings = onSettings, onOwnShift = onOwnShift, onTeam = onTeam, onHub = onHub, onArea = onArea, onChat = onChat)
                 } else {
-                    TodayScreen(vm, profile, onSettings = onSettings)
+                    TodayScreen(vm, profile, onSettings = onSettings, onHub = onHub, onArea = onArea)
                 }
                 1 -> TasksScreen(vm, isLead = me.isLead)
                 2 -> PlanScreen(vm)
-                3 -> ChatListScreen(vm, onChat = onChat)
-                else -> InboxScreen(vm)
+                3 -> ChatListScreen(vm, isLead = me.isLead, onChat = onChat)
+                else -> InboxScreen(vm, isLead = me.isLead, onArea = onArea)
             }
         }
         // Untere Leiste: keine Linie, keine Fläche hinter dem Icon — gewählt ist, was dunkel und kräftig ist.

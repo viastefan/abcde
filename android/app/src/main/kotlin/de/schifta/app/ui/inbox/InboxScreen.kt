@@ -26,6 +26,7 @@ import de.schifta.app.core.AppNotification
 import de.schifta.app.core.Fmt
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.components.EmptyState
+import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.QuietButton
 import de.schifta.app.ui.components.ResourceList
 import de.schifta.app.ui.components.SchiftaSheet
@@ -35,6 +36,7 @@ import de.schifta.app.ui.components.TextKey
 import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.home.appLocale
 import de.schifta.app.ui.theme.Schifta
+import de.schifta.app.ui.web.Area
 import java.util.Locale
 
 private fun stamp(iso: String, locale: Locale): String {
@@ -44,7 +46,7 @@ private fun stamp(iso: String, locale: Locale): String {
 
 /** Eingang: Hinweise der Firma (GET /api/notifications). Antippen öffnet und markiert als gelesen. */
 @Composable
-fun InboxScreen(vm: MainViewModel) {
+fun InboxScreen(vm: MainViewModel, isLead: Boolean, onArea: (Area) -> Unit) {
     val locale = appLocale()
     val data by vm.inbox.data.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf<AppNotification?>(null) }
@@ -80,6 +82,13 @@ fun InboxScreen(vm: MainViewModel) {
             VSpace(12.dp)
             Text(n.body, style = MaterialTheme.typography.bodyLarge, color = Schifta.colors.ink)
             VSpace(24.dp)
+            Area.forNotification(n.kind, isLead)?.let { area ->
+                PrimaryButton(stringResource(R.string.open_area, stringResource(area.title)), {
+                    open = null
+                    onArea(area)
+                })
+                VSpace(10.dp)
+            }
             QuietButton(
                 stringResource(R.string.archive),
                 {
