@@ -166,6 +166,11 @@ class RundgangTest {
             }
             Thread.sleep(1_500)
             photo("$prefix-${area.key}")
+            // Fragt ein Bereich nach dem Standort, sagt der Test nein.
+            if (device.currentPackageName != context.packageName) {
+                device.findObject(By.res(Pattern.compile(".*permission_deny.*button.*")))?.click() ?: device.pressBack()
+                Thread.sleep(1_500)
+            }
             val old = device.hasObject(By.text(s(R.string.web_missing)))
             // Nur alte Android-Abbilder ohne Play Store haben eine veraltete WebView.
             if (old && Build.VERSION.SDK_INT >= 34) problems += "$prefix: ${area.key} meldet alte WebView"
@@ -188,9 +193,16 @@ class RundgangTest {
     fun mitarbeiter() {
         demo(R.string.demo_as_worker)
         // Schicht: starten ohne Standort, Pause, weiter, beenden.
-        need(s(R.string.start_shift)).click()
+        // Im geteilten Demo-Raum kann noch eine Schicht laufen: erst beenden.
+        if (find(s(R.string.start_shift), 6_000) == null && look(s(R.string.end_shift)) != null) {
+            tapUntil(s(R.string.end_shift), s(R.string.end_shift_title))
+            reach(s(R.string.end_now))?.click()
+            if (find(s(R.string.location_title), 5_000) != null) reach(s(R.string.location_decline))?.click()
+        }
+        need(s(R.string.start_shift), 30_000).click()
         // Ohne gewähltes Objekt fragt die App zuerst, wo gearbeitet wird.
         if (find(s(R.string.location_title), 4_000) == null) {
+            if (look("Büro am Stadtpark") == null) tapUntil(s(R.string.start_shift), "Büro am Stadtpark")
             need("Büro am Stadtpark").click()
             Thread.sleep(1_200)
             photo("ma-objekt")
