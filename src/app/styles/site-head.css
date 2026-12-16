@@ -1530,3 +1530,9 @@ html.hero-on .site-head .site-nav-in .site-btn, html.hero-on .site-head .site-na
 @media (min-width: 640px) {
   .site-scope main .hero-stage { --hs-top: 42px; margin-top: -18px !important; margin-left: calc(8px * (1 - var(--p, 0))) !important; margin-right: calc(8px * (1 - var(--p, 0))) !important; width: auto !important; max-width: none !important; }
 }
+
+/* Desktop: Scroll-Header mit weniger Luft nach oben */
+@media (min-width: 640px) {
+  html:not(.hero-on) body:has(.hero-stage) .site-head { padding-top: 4px !important; height: 60px; margin-bottom: -52px; }
+}
+.site-scope .hero-stage .hero-film video { --sc: 1; transform: none !important; image-rendering: auto; }
