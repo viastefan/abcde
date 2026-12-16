@@ -41,7 +41,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -101,7 +105,16 @@ fun HomeHeader(name: String, onSettings: () -> Unit) {
         Box(
             Modifier
                 .clip(CircleShape)
-                .clickable(role = Role.Button, onClickLabel = settingsLabel, onClick = onSettings),
+                .clickable(role = Role.Button, onClickLabel = settingsLabel, onClick = onSettings)
+                // Für TalkBack: die Taste heißt „Mehr", nicht nach den Anfangsbuchstaben.
+                .clearAndSetSemantics {
+                    contentDescription = settingsLabel
+                    role = Role.Button
+                    onClick(settingsLabel) {
+                        onSettings()
+                        true
+                    }
+                },
         ) {
             Avatar(name)
         }

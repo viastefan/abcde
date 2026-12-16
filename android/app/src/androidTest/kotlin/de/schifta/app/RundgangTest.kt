@@ -45,7 +45,7 @@ class RundgangTest {
     }
 
     private fun photo(name: String) {
-        val dir = File(context.getExternalFilesDir(null), "bilder").apply { mkdirs() }
+        val dir = File(context.filesDir, "bilder").apply { mkdirs() }
         device.takeScreenshot(File(dir, "%02d-%s.png".format(shot++, name)), 0.5f, 70)
     }
 
