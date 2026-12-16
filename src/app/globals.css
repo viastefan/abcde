@@ -5238,3 +5238,6 @@ html:not(.dark) .au-root { --au-fill: #f2f2f2; --au-fill-2: #e6e6e6; --au-soft: 
 
 /* Nie ein blauer Fokus-Rahmen um Buttons, Tabs oder Links (Stefan, 15.12.2026) */
 button:focus, button:focus-visible, [role="tab"]:focus, [role="tab"]:focus-visible, a:focus, a:focus-visible, [tabindex]:focus, [tabindex]:focus-visible { outline: none !important; }
+
+/* Website nutzt dieselbe variable Manrope wie die App (Stefan, 16.12.2026) */
+.site-scope { --font-site: var(--font-manrope); font-family: var(--font-manrope), "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }

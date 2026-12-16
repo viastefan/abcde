@@ -1670,3 +1670,15 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
   .site-scope main .hero-stage { --fh: max(260px, calc(100svh - 42px - 360px)); }
   .site-scope main .hero-stage .hero-ap-h1 { font-size: clamp(28px, 8vw, 34px) !important; }
 }
+
+/* Hero v4b: Video niedriger, Stapel höher, H1 kleiner, Buttons näher am Text */
+.site-scope main .hero-stage { --fh: max(280px, calc(100svh - var(--hs-top, 42px) - 400px)); }
+.site-scope main .hero-stage > section.hero-top { margin-top: calc(var(--fh) + 20px) !important; text-align: center; }
+.site-scope main .hero-stage .hero-ap-h1, .site-scope main .hero-stage .hero-ap-h1 .hl { text-align: center !important; }
+.site-scope main .hero-stage .hero-ap-h1 { font-size: clamp(26px, 3vw, 42px) !important; line-height: 1.08 !important; margin: 0 auto !important; }
+.site-scope main .hero-stage .hero-ap-links { margin-top: 12px !important; justify-content: center !important; width: 100% !important; max-width: none !important; }
+@media (max-width: 639px) {
+  .site-scope main .hero-stage { --fh: max(250px, calc(100svh - 42px - 430px)); }
+  .site-scope main .hero-stage .hero-ap-h1 { font-size: clamp(24px, 6.6vw, 29px) !important; }
+  .site-scope main .hero-stage .hero-ap-links { width: min(320px, 100%) !important; margin-left: auto !important; margin-right: auto !important; }
+}
