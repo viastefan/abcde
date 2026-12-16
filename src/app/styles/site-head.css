@@ -2201,3 +2201,20 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
   .site-scope .welt-kugel { --kd: .9 !important; }
   .site-scope .welt-iris-core { width: 70px !important; height: 70px !important; }
 }
+
+/* Hero-Video (Stefan, 16.12.2026): kein scroll-gebundener Beschnitt mehr. Ab ~20 % Hochscrollen faehrt es weich raus. */
+.site-scope main .vr--hero .vr-stage { clip-path: none !important; contain: none !important; will-change: transform, opacity; transition: transform 1s cubic-bezier(.22, 1, .36, 1), opacity .8s cubic-bezier(.22, 1, .36, 1), filter .8s ease; }
+.site-scope main .vr--hero.vr--weg .vr-stage { transform: translate3d(0, -7vh, 0) scale(.965); opacity: 0; filter: blur(6px); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .site-scope main .vr--hero .vr-stage { transition: opacity .2s linear; } .site-scope main .vr--hero.vr--weg .vr-stage { transform: none; filter: none; } }
+
+/* Lade-/Scroll-Linie oben: duenn, weiss, dezent (hell: dunkel-transparent, damit sie sichtbar bleibt). */
+.fx-bar { height: 1px !important; background: rgba(20, 20, 19, .3) !important; }
+.dark .fx-bar, .dark .site-scope .fx-bar { background: rgba(255, 255, 255, .5) !important; }
+
+/* Infobar (Stefan, 16.12.2026): echte Reinigungs-Icons, Link dezent grau (erst bei Hover/Klick hell), Schrift minimal kleiner. */
+.site-scope .site-bar p { font-size: 12.5px !important; }
+.site-scope .site-bar-ic { display: inline-flex; align-items: center; gap: 5px; margin-right: 3px; color: var(--color-soft, #8a857b); }
+.site-scope .site-bar-ic svg { display: block; width: 17px; height: 17px; flex: none; }
+.site-scope .site-bar-link, .dark .site-scope .site-bar-link { color: var(--color-soft, #8a857b) !important; font-weight: 640 !important; transition: color .18s ease; text-decoration: none !important; }
+.site-scope .site-bar-link:hover, .site-scope .site-bar-link:active, .site-scope .site-bar-link:focus-visible { color: var(--color-ink) !important; }
+@media (max-width: 639px) { .site-scope .site-bar p { font-size: 11.5px !important; } .site-scope .site-bar-ic { display: none; } }

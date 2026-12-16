@@ -79,6 +79,10 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
       {infoBar && (
         <div className="site-bar">
           <p>
+            <span className="site-bar-ic" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4.5" y="11" width="9" height="10" rx="2.5" /><path d="M7.5 11V7h5v4" /><path d="M12.5 8h3.5l1.5-1.5" /><path d="M20 5h.01M21 8.5h.01M19.5 11.5h.01" /></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5.5 10h13l-1.3 9.4a2 2 0 0 1-2 1.6H8.8a2 2 0 0 1-2-1.6z" /><path d="M7.5 10c0-3.3 2-5.5 4.5-5.5s4.5 2.2 4.5 5.5" /><path d="M9 14.5h6" /></svg>
+            </span>
             {t("site.bar.text")}{" "}
             <Link href="/preise" className="site-bar-link">{t("site.bar.link")} <span aria-hidden>›</span></Link>
           </p>

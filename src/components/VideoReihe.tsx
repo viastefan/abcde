@@ -35,8 +35,7 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
     const el = box.current;
     if (!el) return;
     let raf = 0;
-    let hb = document.querySelector(".site-head")?.getBoundingClientRect().bottom ?? 0;
-    let lastCut = -1;
+    let lastWeg = false;
     let lastSicht = false;
     const calc = () => {
       raf = 0;
@@ -46,16 +45,19 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
         const g = Math.max(0, Math.min(1, (-r.top + vh * 0.15) / (vh * 0.7)));
         el.style.setProperty("--g", g.toFixed(4));
       }
-      // Hero: Video endet kurz vor dem Header, obere Ecken bleiben sichtbar (nur bei Aenderung schreiben).
+      // Hero (Stefan, 16.12.2026): kein Live-Beschnitt mehr (das hat gewackelt). Ab ca. 20 % Hochscrollen
+      // faehrt das Video einmal ueber eine weiche Kurve nach oben raus (CSS-Transition), nicht scroll-gebunden.
       const st = stage.current;
       if (hero && st) {
-        const cut = Math.max(0, Math.round(hb + 8 - r.top));
-        if (cut !== lastCut) { lastCut = cut; st.style.setProperty("--cut", `${cut}px`); }
+        const h = st.offsetHeight || vh * 0.8;
+        // Kopfzeile ~56px; sobald das Video ~20 % seiner Hoehe darueber hinaus ist, faehrt es raus (mit Hysterese zurueck).
+        const weg = r.top < 56 - h * (lastWeg ? 0.04 : 0.2);
+        if (weg !== lastWeg) { lastWeg = weg; el.classList.toggle("vr--weg", weg); }
       }
       const s = r.bottom > 0 && r.top < vh;
       if (s !== lastSicht) { lastSicht = s; setSicht(s); }
     };
-    const onResize = () => { hb = document.querySelector(".site-head")?.getBoundingClientRect().bottom ?? 0; on(); };
+    const onResize = () => on();
     const on = () => { if (!raf) raf = requestAnimationFrame(calc); };
     calc();
     window.addEventListener("scroll", on, { passive: true });
