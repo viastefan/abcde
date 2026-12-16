@@ -57,40 +57,58 @@ function Shot({ cr, on }: { cr: Crop; on: boolean }) {
 }
 
 const OBJ_NAME = "Praxis Dr. Sommer";
-const OBJ_TASKS = [
-  { t: "Wartezimmer + Empfang reinigen", pr: "Hoch", iv: "täglich" },
-  { t: "Behandlungsräume wischen", pr: "Hoch", iv: "täglich" },
-  { t: "Fenster putzen", pr: "Normal", iv: "alle 2 Wochen" },
-];
 const OBJ_ENDE = 118;
 
-/** Szene 1 (Admin): ein neues Objekt anlegen, live gebaut wie in der App-Einstellung; tippt, fügt Aufgaben mit Priorität und Intervall hinzu, speichert. */
+/** Kleines Objekt-Zeichen wie in der App: Farb-Kachel mit weissem Motiv (3D-Schatten), haengt zur Haelfte am Objektfoto. */
+function ObjBadge({ className = "" }: { className?: string }) {
+  return (
+    <i className={`obj-badge ${className}`} aria-hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18" /><path d="M9 8h1" /><path d="M9 12h1" /><path d="M9 16h1" /><path d="M14 8h1" /><path d="M14 12h1" /><path d="M14 16h1" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></svg>
+    </i>
+  );
+}
+
+/** Objektfoto von aussen mit Badge, wie in der App. */
+function ObjFoto({ size = 58 }: { size?: number }) {
+  return (
+    <span className="obj-foto" style={{ width: size, height: size }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/photos/einsatz-anfahrt-1.jpg" alt="" draggable={false} />
+      <ObjBadge />
+    </span>
+  );
+}
+
+/** Szene 1 (Admin): der Bildschirm „Neues Objekt“ der App: Name eintippen, der Rest füllt sich selbst. */
 function ObjektSzene({ n }: { n: number }) {
   const len = Math.max(0, Math.min(OBJ_NAME.length, n - 6));
   const gespeichert = n >= 100;
   const drueck = n >= 94 && n < 100;
   return (
     <div className="bz-obj" aria-hidden>
-      <p className="bz-obj-k">Neues Objekt</p>
-      <div className="bz-obj-name">
-        <span className={`bz-obj-tile${len >= 5 ? " is-in" : ""}`}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M6 4h-1a2 2 0 0 0 -2 2v3.5a5.5 5.5 0 0 0 11 0v-3.5a2 2 0 0 0 -2 -2h-1" /><path d="M8 15a6 6 0 1 0 12 0v-3" /><path d="M11 3v2" /><path d="M6 3v2" /><circle cx="20" cy="10" r="2" /></svg>
-        </span>
-        <span className="bz-obj-in"><small>Name</small><b>{OBJ_NAME.slice(0, len)}<i className={`bz-caret${n < 30 ? " is-on" : ""}`} /></b></span>
-      </div>
-      <div className="bz-obj-sec"><span>Aufgaben</span><span>Priorität und Intervall</span></div>
-      <ul className="bz-obj-list">
-        {OBJ_TASKS.map((x, i) => (
-          <li key={x.t} className={n >= 34 + i * 16 ? "is-in" : ""}>
-            <span className="bz-obj-dot" />
-            <b>{x.t}</b>
-            <em className={`is-${x.pr.toLowerCase()}`}>{x.pr}</em>
-            <em className="is-iv">{x.iv}</em>
-          </li>
+      <div className="bz-obj-mosaik">
+        {["p03", "p05", "p08"].map((x) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={x} src={`/kugel/${x}.webp`} alt="" draggable={false} />
         ))}
-      </ul>
+      </div>
+      <h4 className="bz-obj-h">Neues Objekt<span>Name eintippen, der Rest füllt sich selbst.</span></h4>
+      <div className="bz-obj-feld is-name"><b>{OBJ_NAME.slice(0, len)}<i className={`bz-caret${n < 32 ? " is-on" : ""}`} /></b></div>
+      <div className={`bz-obj-gruppe${n >= 34 ? " is-in" : ""}`}>
+        <div className={n >= 34 ? "is-in" : ""}><small>Straße</small><b>Hauptstraße 12</b></div>
+        <div className={`bz-obj-split${n >= 42 ? " is-in" : ""}`}><span><small>PLZ</small><b>80331</b></span><span><small>Ort</small><b>München</b></span></div>
+      </div>
+      <div className={`bz-obj-zeile${n >= 52 ? " is-in" : ""}`}>
+        <ObjFoto size={52} />
+        <span><b>Foto von außen</b><small>Standort gesetzt</small></span>
+      </div>
+      <div className={`bz-obj-zeile is-leute${n >= 64 ? " is-in" : ""}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="bz-obj-av" src="/kugel/p03.webp" alt="" draggable={false} />
+        <span><b>Kerstin</b><small>Team</small></span>
+      </div>
       <button type="button" tabIndex={-1} className={`bz-obj-save${drueck ? " is-press" : ""}${gespeichert ? " is-ok" : ""}`}>
-        {gespeichert ? "Objekt gespeichert" : "Objekt speichern"}
+        {gespeichert ? "Objekt gespeichert" : "Objekt anlegen"}
       </button>
       {gespeichert && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -216,8 +234,7 @@ function SchichtKarte({ sicht }: { sicht: boolean }) {
   return (
     <div className={`sk${run ? " is-run" : ""}${phase === "ende" ? " is-ende" : ""}`}>
       <div className="sk-top">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <span className="sk-ic" aria-hidden><img src="/icons3d/objekte.png" alt="" draggable={false} /></span>
+        <ObjFoto size={60} />
         <span className="sk-tt"><b>Büro am Stadtpark</b><span>{phase === "idle" ? "20:00–22:00 Uhr" : phase === "ende" ? "Schicht beendet" : "seit 20:00 Uhr"}</span></span>
         {phase === "run" && <button type="button" tabIndex={-1} className="sk-chip" onClick={() => setPauseHand((p) => !p)}>{inPause ? "Weiter" : "Pause"}</button>}
       </div>
@@ -317,12 +334,32 @@ export default function BuehneApp({ admin, worker }: { admin: string[]; worker: 
     return () => { tr.removeEventListener("scroll", on); cancelAnimationFrame(raf); };
   }, []);
 
+  const anim = useRef(0);
   const gehe = (i: number) => {
     const tr = track.current;
     if (!tr) return;
     const cd = tr.children[i] as HTMLElement;
-    tr.scrollTo({ left: cd.offsetLeft - parseFloat(getComputedStyle(tr).paddingLeft), behavior: "smooth" });
+    const ziel = cd.offsetLeft - parseFloat(getComputedStyle(tr).paddingLeft);
     setAkt(i);
+    cancelAnimationFrame(anim.current);
+    const von = tr.scrollLeft, d = ziel - von;
+    if (Math.abs(d) < 2) return;
+    // Eigene sanfte Kurve; Einrasten währenddessen aus, damit nichts ruckelt.
+    tr.style.scrollSnapType = "none";
+    const t0 = performance.now(), dauer = 760;
+    const ease = (x: number) => 1 - Math.pow(1 - x, 4);
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / dauer);
+      tr.scrollLeft = von + d * ease(k);
+      if (k < 1) anim.current = requestAnimationFrame(step);
+      else tr.style.scrollSnapType = "";
+    };
+    anim.current = requestAnimationFrame(step);
+  };
+  const hov = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const schweben = (i: number) => {
+    if (hov.current) clearTimeout(hov.current);
+    hov.current = setTimeout(() => { if (i !== akt) gehe(i); }, 140);
   };
 
   return (
@@ -332,7 +369,9 @@ export default function BuehneApp({ admin, worker }: { admin: string[]; worker: 
         <div className="fsl-tabs" role="tablist" style={{ ["--i" as string]: akt }}>
           <span className="fsl-pill" aria-hidden />
           {slides.map((s, i) => (
-            <button key={s.k} type="button" role="tab" aria-selected={akt === i} className={akt === i ? "is-on" : ""} onClick={() => gehe(i)}>
+            <button key={s.k} type="button" role="tab" aria-selected={akt === i} className={akt === i ? "is-on" : ""} onClick={() => gehe(i)} onMouseEnter={() => schweben(i)} onMouseLeave={() => { if (hov.current) clearTimeout(hov.current); }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="fsl-ti" src={`/icons3d/${s.k === "admin" ? "kalender" : "wischmop"}.png`} alt="" draggable={false} />
               {t(`site.szenen.${s.k}.tab`)}
             </button>
           ))}
@@ -342,6 +381,8 @@ export default function BuehneApp({ admin, worker }: { admin: string[]; worker: 
         {slides.map((s, i) => (
           <article key={s.k} className={`fsl-card${s.k === "worker" ? " is-rev" : ""}`} aria-hidden={akt !== i ? undefined : undefined}>
             <div className="fsl-copy">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="fsl-hi" src={`/icons3d/${s.k === "admin" ? "kalender" : "wischmop"}.png`} alt="" draggable={false} />
               <h3 className="bz-h">{t(`site.szenen.${s.k}.h2a`)}<span>{t(`site.szenen.${s.k}.h2b`)}</span></h3>
               <Text ids={s.ids} />
             </div>

@@ -1,6 +1,7 @@
 import HeroWelt from "@/components/HeroWelt";
 import VideoReihe from "@/components/VideoReihe";
 import KiMotion from "@/components/KiMotion";
+import AvenIntro from "@/components/site/AvenIntro";
 import ScrollFx from "@/components/ScrollFx";
 import { BRAND } from "@/lib/brand";
 import HeroStory, { HeroGrow } from "@/components/HeroStory";
@@ -91,6 +92,7 @@ export default function Home() {
         <HeroWelt />
         <SiteBuehnen />
         <SiteSzenen />
+        <AvenIntro />
         <KiMotion />
 
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">

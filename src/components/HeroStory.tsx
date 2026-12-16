@@ -69,7 +69,7 @@ function Buendel() {
 
 function ZeileMitBuendel({ l, de }: { l: string; de: boolean }) {
   const i = l.indexOf(" ");
-  if (!de || i < 0) return <>{l} <Buendel /></>;
+  if (!de || i < 0) return <>{l}</>;
   return <>{l.slice(0, i)} <Buendel /> {l.slice(i + 1)}</>;
 }
 
