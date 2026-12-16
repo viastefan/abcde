@@ -5269,3 +5269,16 @@ html.has-accent.dark .bg-live.text-white, html.has-accent.dark .bg-live .text-wh
 .tel > input::placeholder { color: color-mix(in srgb, var(--color-soft) 65%, transparent); }
 .dark .pf-field .tel > *, .dark .tel > * { background: rgb(255 255 255 / .07); }
 .tel-code option { color: #171717; background: #fff; }
+
+/* Anmelden folgt dem gewaehlten Website-Thema (Stefan, 16.12.2026): im Dunkelmodus Flaechen und Schrift dunkel statt hart weiss. */
+.dark .au-root[data-keep-dark] .au-start { background: var(--au-card); color: var(--au-ink); box-shadow: 0 -24px 60px -28px rgba(0,0,0,.7); }
+.dark .au-root[data-keep-dark] .au-sheet { background: var(--au-card); color: var(--au-ink); }
+.dark .au-root[data-keep-dark] .au-desk-logo span { color: var(--au-ink); }
+
+/* Desktop: Zurueck als Icon links oben vor dem Schriftzug (nicht mehr im Eingabe-Container); nur im Code-Schritt bleibt es im Formular. */
+.au-desk-logo { display: inline-flex; align-items: center; gap: 10px; }
+.au-desk-back { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--au-ink); background: var(--au-fill); transition: background .18s ease, transform .18s ease; }
+.au-desk-logo:hover .au-desk-back { background: var(--au-fill-2); }
+.au-desk-back svg { display: block; }
+@media (max-width: 1023.98px) { .au-desk-back { display: none; } }
+@media (min-width: 1024px) { .au-back:not(.au-back--code) { display: none !important; } }

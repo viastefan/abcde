@@ -92,6 +92,15 @@ export default function SiteAccountButton({
     return (
       <Link
         href="/register"
+        onClick={(e) => {
+          // Desktop (Stefan, 16.12.2026): Anmeldung im eigenen Browser-Fenster, im gewaehlten Thema. Handy/blockiert: normal navigieren.
+          if (e.metaKey || e.ctrlKey || e.shiftKey || !window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches) return;
+          const w = 1100, h = 780;
+          const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - w) / 2));
+          const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - h) / 2));
+          const win = window.open("/register", "schifta-login", `popup=yes,width=${w},height=${h},left=${left},top=${top}`);
+          if (win) { e.preventDefault(); win.focus(); }
+        }}
         className="site-cta flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary py-[5px] px-4 text-[13px] font-semibold text-white shadow-[0_2px_14px_rgba(26, 25, 22,0.35)] transition hover:bg-primary/85"
       >
         {t("site.cta.start")}
