@@ -19,7 +19,7 @@ import { viewAs } from "./employers";
 import { findUser, saveUser } from "./auth";
 import { payrollMonth, type PayrollRow } from "./payroll";
 import { recordDigest } from "./protocol";
-import { getJson, listJson, putJson } from "./store";
+import { getJson, listJson, putJson, updateJson } from "./store";
 import type { Company, StoredUser } from "./types";
 import { berlinDay, OWN_CASE_TEXT, ownCase, rateOn, withRate } from "./wage-terms";
 
@@ -181,6 +181,8 @@ export type WageRecord = {
   paidByName?: string;
   method?: PayMethod;
   reference?: string;
+  /** Bestätigung der Person: Geld da oder fehlt. „Ausgezahlt" allein sagt nur die Leitung. */
+  receipt?: { ok: boolean; text?: string; at: string };
 };
 
 export type WageStatus = "ohne-vertrag" | "offen" | "freigegeben" | "ausgezahlt";
@@ -300,6 +302,17 @@ export async function markPaid(
     reference: input.reference?.trim().slice(0, 140) || undefined,
   };
   await putJson(wagePath(company.id, month, email), next);
+  return next;
+}
+
+/** Die Person sagt selbst, ob das Geld da ist. Ein „ist da" bleibt stehen, ein „fehlt" kann sich klären. */
+export async function confirmPaid(companyId: string, month: string, email: string, ok: boolean, text?: string): Promise<WageRecord> {
+  const at = new Date().toISOString();
+  const next = await updateJson<WageRecord>(wagePath(companyId, month, email), (cur) =>
+    !cur?.paidAt || cur.receipt?.ok ? undefined : { ...cur, receipt: { ok, at, ...(text?.trim() ? { text: text.trim().slice(0, 300) } : {}) } },
+  );
+  if (!next?.paidAt) throw new Error("Für diesen Monat ist noch keine Auszahlung vermerkt.");
+  if (next.receipt?.at !== at) throw new Error("Das hast du schon bestätigt.");
   return next;
 }
 

@@ -30,6 +30,7 @@ struct AdminHubView: View {
                 Row(icon: "i3d-freigabe", title: T("Formulare"), destination: web(T("Formulare"), section: "forms")),
             ]),
             (T("Team und Zeit"), [
+                Row(icon: "i3d-freigabe", title: T("Zeiten freigeben"), destination: AnyView(ApprovalsView())),
                 Row(icon: "i3d-sanduhr", title: T("Stunden"), destination: AnyView(TimesheetView())),
                 Row(icon: "i3d-krank", title: T("Abwesenheiten"), destination: AnyView(AbsencesView())),
                 Row(icon: "i3d-geld", title: T("Löhne"), destination: AnyView(PayrollAdminView())),

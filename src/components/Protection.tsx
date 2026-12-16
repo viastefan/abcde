@@ -5,7 +5,7 @@ import Sheet from "./Sheet";
 import { DateInput } from "./TimeField";
 import { useT } from "@/lib/i18n/client";
 import type { Amendment } from "@/lib/amendments";
-import type { CheckedShift, WageTermsView } from "@/lib/protection";
+import type { CheckedShift, FixView, ReceiptView, WageTermsView } from "@/lib/protection";
 import type { CheckPoint } from "@/lib/shift-check";
 
 /**
@@ -22,6 +22,8 @@ type Data = {
   changes: Amendment[];
   shifts: CheckedShift[];
   log: LogLine[];
+  fixes?: FixView[];
+  receipts?: ReceiptView[];
   terms?: WageTermsView;
   checked?: number;
 };
@@ -31,13 +33,17 @@ const field = "h-12 w-full rounded-full bg-fill px-5 text-[16px] font-semibold o
 const main = "w-full rounded-full bg-ink py-3 text-[16px] font-semibold text-paper disabled:opacity-50";
 const quiet = "w-full py-2 text-[15px] font-semibold text-soft disabled:opacity-50";
 
-function usePretty() {
+export function usePretty() {
   const { t, locale } = useT();
   return {
     t,
     euro: (v: number) => v.toLocaleString(locale, { style: "currency", currency: "EUR" }),
     day: (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }),
+    clock: (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
     short: (iso: string) => new Date(iso).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
+    weekday: (iso: string) => new Date(iso).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" }),
+    month: (m: string) => new Date(`${m}-15T12:00:00`).toLocaleDateString(locale, { month: "long", year: "numeric" }),
+    dur: (min: number) => `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} min`,
     kind: (k: string) => { const hit = KINDS.find((x) => x.toLowerCase() === k.toLowerCase()); return hit ? t(`wages.kind.${hit}`) : k; },
     point: (p: CheckPoint) => t(`prot.c.${p.code}`, { n: p.n !== undefined ? (p.n >= 1000 && p.code.startsWith("ort") ? `${(p.n / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} km` : p.code.startsWith("ort") ? `${p.n} m` : String(p.n)) : "", name: p.name || "" }),
   };
@@ -209,6 +215,62 @@ function ShiftRow({ s, lead, reload }: { s: CheckedShift; lead: boolean; reload:
   );
 }
 
+/** Ja mit einer Taste, Nein mit einem kurzen Satz. Für Korrekturen und den Eingang des Lohns. */
+function YesNo({ yes, no, ask, must, go }: { yes: string; no?: string; ask: string; must: boolean; go: (ok: boolean, text: string) => Promise<string> }) {
+  const f = usePretty();
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const run = async (ok: boolean) => { setBusy(true); const e = await go(ok, text); setBusy(false); setError(e); if (!e) setOpen(false); };
+  return (
+    <>
+      {open ? (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <input value={text} onChange={(e) => setText(e.target.value)} placeholder={ask} aria-label={ask} className="h-11 min-w-[180px] flex-1 rounded-full bg-paper px-4 text-[16px] font-semibold outline-none placeholder:text-soft" />
+          <button type="button" disabled={busy || (must && text.trim().length < 3)} onClick={() => void run(false)} className="rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-paper disabled:opacity-50">{f.t("prot.sendShort")}</button>
+          <button type="button" onClick={() => setOpen(false)} className="rounded-full bg-paper px-4 py-2.5 text-[15px] font-semibold">{f.t("prot.back")}</button>
+        </div>
+      ) : (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" disabled={busy} onClick={() => void run(true)} className="rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-paper disabled:opacity-50">{yes}</button>
+          {no && <button type="button" disabled={busy} onClick={() => setOpen(true)} className="rounded-full bg-paper px-4 py-2.5 text-[15px] font-semibold">{no}</button>}
+        </div>
+      )}
+      {error && <p className="mt-2 text-[15px] font-semibold text-danger">{error}</p>}
+    </>
+  );
+}
+
+function FixCard({ x, lead, reload }: { x: FixView; lead: boolean; reload: () => void }) {
+  const f = usePretty();
+  const time = (iso?: string) => (iso ? f.clock(iso) : "…");
+  return (
+    <li className="rounded-card bg-fill px-5 py-4">
+      <p className="text-[16px] font-semibold">{lead ? f.t("prot.fixLead", { name: x.name }) : f.t("prot.fixMine", { name: x.byName })}</p>
+      <p className="mt-0.5 text-[15px] font-medium text-soft">
+        {x.label ? `${x.label}, ` : ""}{f.weekday(x.after.startAt)}<br />
+        {x.before ? `${time(x.before.startAt)}–${time(x.before.endAt)} (${f.dur(x.before.minutes)}) → ` : ""}<span className="font-semibold text-ink">{time(x.after.startAt)}–{time(x.after.endAt)} ({f.dur(x.after.minutes)})</span>
+      </p>
+      {x.reason && <p className="mt-1 text-[15px] font-medium">{f.t("prot.reason")}: {x.reason}</p>}
+      {x.answer?.text && <p className="mt-1 text-[15px] font-semibold">{f.t("prot.said", { text: x.answer.text })}</p>}
+      {!lead && !x.answer && <YesNo yes={f.t("prot.fixYes")} no={f.t("prot.fixNo")} ask={f.t("prot.fixAsk")} must go={async (ok, text) => { const e = await send({ action: "fix", shiftId: x.id, ok, text }, f.t("wages.failed")); if (!e) reload(); return e; }} />}
+    </li>
+  );
+}
+
+function ReceiptCard({ x, lead, reload }: { x: ReceiptView; lead: boolean; reload: () => void }) {
+  const f = usePretty();
+  return (
+    <li className="rounded-card bg-fill px-5 py-4">
+      <p className="text-[16px] font-semibold">{lead ? f.t("prot.payLead", { name: x.name }) : f.t(x.receipt ? "prot.payMissing" : "prot.payAsk")}</p>
+      <p className="mt-0.5 text-[15px] font-medium text-soft">{f.month(x.month)}, {f.euro(x.amount)}, {f.t(`wages.method.${x.method || "ueberweisung"}`)}, {f.day(x.paidAt)}</p>
+      {x.receipt?.text && <p className="mt-1 text-[15px] font-semibold">{f.t("prot.said", { text: x.receipt.text })}</p>}
+      {!lead && <YesNo yes={f.t(x.receipt ? "prot.payNow" : "prot.payYes")} no={x.receipt ? undefined : f.t("prot.payNo")} ask={f.t("prot.payWhy")} must={false} go={async (ok, text) => { const e = await send({ action: "receipt", month: x.month, ok, text }, f.t("wages.failed")); if (!e) reload(); return e; }} />}
+    </li>
+  );
+}
+
 /** `only="open"`: nur was auf eine Antwort wartet, ganz oben bei der Person. */
 export default function Protection({ only }: { only?: "open" | "rest" } = {}) {
   const f = usePretty();
@@ -228,15 +290,19 @@ export default function Protection({ only }: { only?: "open" | "rest" } = {}) {
   if (!d) return null;
   const lead = d.role === "lead";
   const open = d.changes.filter((a) => a.status === "offen");
+  // Person: was sie noch nicht beantwortet hat. Leitung: was strittig ist.
+  const fixes = (d.fixes || []).filter((x) => lead || !x.answer);
+  const receipts = (d.receipts || []).filter((x) => lead || !x.receipt?.ok);
+  const waits = open.length + fixes.length + receipts.length;
   const past = d.changes.filter((a) => a.status !== "offen").slice(0, 6);
-  if (only === "open" && !open.length) return null;
+  if (only === "open" && !waits) return null;
   const shown = all ? d.shifts : d.shifts.slice(0, 4);
   const h = "mt-10 text-[22px] font-extrabold leading-tight tracking-tight";
   return (
     <section aria-label={f.t("prot.title")} className={only === "open" ? "mb-8" : undefined}>
-      {only !== "rest" && open.length > 0 && (
+      {only !== "rest" && waits > 0 && (
         <>
-          <h3 className={only ? "text-[22px] font-extrabold leading-tight tracking-tight" : h}>{f.t("prot.openTitle")}</h3>
+          <h3 className={only ? "text-[22px] font-extrabold leading-tight tracking-tight" : h}>{f.t(!lead || fixes.length + receipts.length ? "prot.waitTitle" : "prot.openTitle")}</h3>
           <ul className="mt-4 flex flex-col gap-2">
             {open.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-fill px-5 py-4">
@@ -251,6 +317,8 @@ export default function Protection({ only }: { only?: "open" | "rest" } = {}) {
                 )}
               </li>
             ))}
+            {receipts.map((x) => <ReceiptCard key={x.email + x.month} x={x} lead={lead} reload={() => void load()} />)}
+            {fixes.map((x) => <FixCard key={x.id} x={x} lead={lead} reload={() => void load()} />)}
           </ul>
         </>
       )}

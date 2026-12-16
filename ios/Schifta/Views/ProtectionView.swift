@@ -21,6 +21,16 @@ struct ProtectionData: Decodable {
         var check: Check; var note: Note?
         var hints: [Point] { check.points.filter { $0.level == "hinweis" } }
     }
+    struct Span: Decodable, Hashable { var startAt: String; var endAt: String?; var minutes: Int }
+    struct Reply: Decodable, Hashable { var ok: Bool; var text: String? }
+    struct Fix: Decodable, Identifiable, Hashable {
+        var id: String; var name: String; var label: String?; var reason: String?; var byName: String
+        var before: Span?; var after: Span; var answer: Reply?
+    }
+    struct Receipt: Decodable, Identifiable, Hashable {
+        var month: String; var email: String; var name: String; var amount: Double; var paidAt: String; var method: String?; var receipt: Reply?
+        var id: String { email + month }
+    }
     struct Next: Decodable, Hashable { var from: String; var hourlyRate: Double }
     struct Current: Decodable, Hashable { var rate: Double?; var kind: String?; var hoursPerWeek: Double?; var state: String?; var next: Next? }
     struct Person: Decodable, Identifiable, Hashable { var email: String; var name: String; var terms: Current; var id: String { email } }
@@ -35,16 +45,20 @@ struct ProtectionData: Decodable {
     var shifts: LossyList<CheckedShift>?
     var log: LossyList<Entry>?
     var people: LossyList<Person>?
+    var fixes: LossyList<Fix>?
+    var receipts: LossyList<Receipt>?
     var terms: Current?
     var offer: Offer?
     var checked: Int?
 }
 
-private enum Say {
+enum Say {
     static func day(_ key: String) -> String {
         guard let d = Fmt.date(fromDayKey: key) else { return key }
         return Fmt.dayMonth(d) + " " + String(key.prefix(4))
     }
+    static func weekday(_ iso: String) -> String { ISODate.parse(iso).map { Fmt.dayShort($0) } ?? "" }
+    static func month(_ key: String) -> String { Fmt.date(fromDayKey: key + "-01").map { Fmt.month($0) } ?? key }
     static func stamp(_ iso: String) -> String {
         guard let d = ISODate.parse(iso) else { return "" }
         return Fmt.dayMonth(d) + ", " + Fmt.time(d)
@@ -57,6 +71,12 @@ private enum Say {
         case "aushilfe": return T("Aushilfe")
         default: return k ?? ""
         }
+    }
+    static func span(_ s: ProtectionData.Span) -> String {
+        Fmt.time(iso: s.startAt) + "–" + Fmt.time(iso: s.endAt) + " (" + Money.hours(s.minutes) + ")"
+    }
+    static func method(_ m: String?) -> String {
+        m == "bar" ? T("Bar gegen Quittung") : m == "lohnbuero" ? T("Über das Lohnbüro") : T("Überweisung")
     }
     static func far(_ n: Double?) -> String {
         let m = n ?? 0
@@ -102,13 +122,16 @@ struct ProtectionView: View {
     private var changes: [ProtectionData.Change] { data?.changes?.items ?? [] }
     private var waiting: [ProtectionData.Change] { changes.filter { $0.status == "offen" } }
     private var past: [ProtectionData.Change] { Array(changes.filter { $0.status != "offen" }.prefix(6)) }
+    /// Person: was sie noch nicht beantwortet hat. Leitung: was strittig ist.
+    private var fixes: [ProtectionData.Fix] { (data?.fixes?.items ?? []).filter { lead || $0.answer == nil } }
+    private var receipts: [ProtectionData.Receipt] { (data?.receipts?.items ?? []).filter { lead || $0.receipt?.ok != true } }
     private var shifts: [ProtectionData.CheckedShift] { data?.shifts?.items ?? [] }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 30) {
                 if let d = data {
-                    if d.offer != nil || !waiting.isEmpty { openSection(d) }
+                    if d.offer != nil || !waiting.isEmpty || !fixes.isEmpty || !receipts.isEmpty { openSection(d) }
                     wageSection(d)
                     timeSection(d)
                     logSection(d)
@@ -146,7 +169,7 @@ struct ProtectionView: View {
     // Wartet auf Zustimmung
     private func openSection(_ d: ProtectionData) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            title(T("Wartet auf Zustimmung"))
+            title(T("Braucht eine Antwort"))
             if let o = d.offer {
                 Card { HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 3) {
@@ -168,6 +191,45 @@ struct ProtectionView: View {
                     else { pill(T("Ansehen"), filled: true) { answer = a } }
                 } }
             }
+            ForEach(receipts) { receiptCard($0) }
+            ForEach(fixes) { fixCard($0) }
+        }
+    }
+
+    private func receiptCard(_ r: ProtectionData.Receipt) -> some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(lead ? T("%@ hat den Lohn nicht bekommen", r.name) : r.receipt == nil ? T("Ist dein Lohn da?") : T("Du hast gemeldet, dass er fehlt")).font(Typo.strong).foregroundStyle(Palette.ink)
+                    Text(Say.month(r.month) + ", " + Money.eur(r.amount) + ", " + Say.method(r.method)).font(Typo.small).foregroundStyle(Palette.soft)
+                    if let t = r.receipt?.text, !t.isEmpty { Text(T("Antwort: %@", t)).font(Typo.small).foregroundStyle(Palette.soft) }
+                }
+                if !lead {
+                    YesNo(yes: r.receipt == nil ? T("Ja, ist da") : T("Jetzt ist er da"), no: r.receipt == nil ? T("Fehlt") : nil, ask: T("Notiz dazu (freiwillig)"), must: false) { ok, text in
+                        post(["action": "receipt", "month": r.month, "ok": ok, "text": text])
+                    }
+                }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func fixCard(_ x: ProtectionData.Fix) -> some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(lead ? T("%@ widerspricht einer Korrektur", x.name) : T("%@ hat deine Zeit korrigiert", x.byName)).font(Typo.strong).foregroundStyle(Palette.ink)
+                    Text((x.label.map { $0 + ", " } ?? "") + Say.weekday(x.after.startAt)).font(Typo.small).foregroundStyle(Palette.soft)
+                    if let b = x.before { Text(T("Bisher") + " " + Say.span(b)).font(Typo.body).foregroundStyle(Palette.soft) }
+                    Text(T("Jetzt") + " " + Say.span(x.after)).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink)
+                    if let r = x.reason { Text(T("Grund") + ": " + r).font(Typo.small).foregroundStyle(Palette.soft) }
+                    if let t = x.answer?.text { Text(T("Antwort: %@", t)).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink) }
+                }
+                if !lead {
+                    YesNo(yes: T("Stimmt"), no: T("Stimmt nicht"), ask: T("Was stimmt nicht?"), must: true) { ok, text in
+                        post(["action": "fix", "shiftId": x.id, "ok": ok, "text": text])
+                    }
+                }
+            }.frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -311,6 +373,41 @@ struct ProtectionView: View {
     private func load() async {
         do { data = try await state.api.get("api/protection"); failed = false }
         catch { failed = data == nil; if data != nil { state.notice = state.handle(error) } }
+    }
+}
+
+/// Ja mit einer Taste, Nein mit einem kurzen Satz.
+struct YesNo: View {
+    let yes: String
+    let no: String?
+    let ask: String
+    let must: Bool
+    let go: (Bool, String) -> Void
+    @State private var open = false
+    @State private var text = ""
+
+    private func pill(_ t: String, _ filled: Bool, _ run: @escaping () -> Void) -> some View {
+        Button(action: run) {
+            Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.startGlyph : Palette.ink)
+                .padding(.horizontal, 18).frame(minHeight: 44).background(filled ? Palette.action : Palette.fill, in: Capsule())
+        }.buttonStyle(PressStyle())
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if open {
+                TextField(ask, text: $text, axis: .vertical).lineLimit(1...3).fieldStyle()
+                HStack(spacing: 8) {
+                    pill(T("Senden"), true) { go(false, text) }.disabled(must && text.trimmingCharacters(in: .whitespaces).count < 3)
+                    pill(T("Zurück"), false) { withAnimation(.schifta) { open = false } }
+                }
+            } else {
+                HStack(spacing: 8) {
+                    pill(yes, true) { go(true, "") }
+                    if let no { pill(no, false) { Haptics.select(); withAnimation(.schifta) { open = true } } }
+                }
+            }
+        }
     }
 }
 

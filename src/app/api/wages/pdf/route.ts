@@ -76,6 +76,7 @@ function payslip(company: Company, line: WageLine, row: PayrollRow | undefined) 
   rows.push({ left: "Brutto", right: line.amount === null ? "Kein Stundenlohn hinterlegt" : euro(line.amount), strong: true });
   if (line.record) rows.push({ left: "Freigegeben", right: `${dayDe(line.record.approvedAt)}, ${line.record.approvedByName}` });
   if (line.record?.paidAt) rows.push({ left: "Ausgezahlt", right: `${dayDe(line.record.paidAt)}, ${PAY_METHOD_LABEL[line.record.method || "ueberweisung"]}` });
+  if (line.record?.receipt) rows.push({ left: "Eingang", right: line.record.receipt.ok ? `Bestätigt am ${dayDe(line.record.receipt.at)}` : `Als fehlend gemeldet am ${dayDe(line.record.receipt.at)}` });
   if (line.record?.reference) rows.push({ left: "Verwendungszweck", right: line.record.reference });
   if (line.record) rows.push({ left: "Prüfsumme", right: line.record.proofDigest.slice(0, 16) });
   const notes: string[] = [];

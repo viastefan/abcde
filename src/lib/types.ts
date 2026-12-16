@@ -697,6 +697,8 @@ export type Shift = {
   correctionReason?: string;
   /** Wer die Korrektur angelegt hat (E-Mail). */
   correctedBy?: string;
+  /** Antwort der Person auf eine Korrektur der Leitung (lib/protection.ts). */
+  fixAnswer?: { ok: boolean; text?: string; at: string };
   /** Herkunft aus einer Daten-Übernahme (Import-Charge) — Archiv-Zeit. */
   importBatchId?: string;
   createdAt: string;

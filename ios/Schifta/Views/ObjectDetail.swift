@@ -225,6 +225,10 @@ struct ObjectDetailView: View {
     @State private var loaded = false
     @State private var sheet: Sheet?
     @State private var file: URL?
+    /// Zeichen und Farbe, direkt vom Zeichen im Kopf aus.
+    @State private var looking = false
+    @State private var lookBefore: (icon: String?, color: UInt32?) = (nil, nil)
+    @ObservedObject private var looks = SiteIconStore.shared
 
     private enum Sheet: String, Identifiable { case edit, task, plan, invite; var id: String { rawValue } }
 
@@ -305,9 +309,50 @@ struct ObjectDetailView: View {
             }
             .presentationDetents(Metrics.tall).schiftaSheet()
         }
+        .sheet(isPresented: $looking, onDismiss: saveLook) {
+            SiteLookSheet(symbol: looks.kind(for: row.name).symbol, icon: lookIcon, color: lookColor)
+                .presentationDetents(Metrics.tall).schiftaSheet()
+        }
         .quickLookPreview($file)
         .task { await load() }
         .refreshable { await load() }
+    }
+
+    // Zeichen und Farbe: jede Wahl ist sofort überall zu sehen, gespeichert wird beim Schließen.
+    private var lookIcon: Binding<String> {
+        Binding(get: { looks.kind(for: row.name).id }, set: { looks.set(row.name, $0) })
+    }
+    private var lookColor: Binding<UInt32> {
+        Binding(get: { looks.colorHex(for: row.name) }, set: { looks.setColor(row.name, $0) })
+    }
+    private func openLook() {
+        let key = row.name.lowercased()
+        lookBefore = (looks.icons[key], looks.colors[key])
+        looking = true
+    }
+    private func saveLook() {
+        let key = row.name.lowercased()
+        let before = lookBefore
+        let icon = looks.icons[key], color = looks.colors[key]
+        guard icon != before.icon || color != before.color else { return }
+        var b: [String: Any] = ["name": row.name]
+        if let icon { b["icon"] = icon }
+        if let color { b["color"] = SiteIconStore.hexString(color) }
+        let body = b
+        Task {
+            struct Ignore: Decodable {}
+            do {
+                let _: Ignore = try await state.api.request("POST", "api/sites", body: body)
+                Haptics.notify(.success)
+                // Frisch vom Server, sonst zeigt „Bearbeiten" noch die alte Farbe.
+                await load()
+            } catch {
+                // Nicht gespeichert: zurück auf den alten Stand, nichts vortäuschen.
+                looks.icons[key] = before.icon
+                looks.colors[key] = before.color
+                state.notice = state.handle(error)
+            }
+        }
     }
 
     // Kopf: Bild, Name, Ort
@@ -317,7 +362,12 @@ struct ObjectDetailView: View {
                 .frame(height: 250).frame(maxWidth: .infinity)
             LinearGradient(colors: [.clear, .black.opacity(0.65)], startPoint: .center, endPoint: .bottom)
             HStack(alignment: .bottom, spacing: 12) {
-                SiteBadge(name: row.name, size: 46)
+                if isAdmin {
+                    Button { Haptics.tap(); openLook() } label: { SiteBadge(name: row.name, size: 46).contentShape(Rectangle()) }
+                        .buttonStyle(PressStyle()).accessibilityLabel(T("Zeichen und Farbe"))
+                } else {
+                    SiteBadge(name: row.name, size: 46)
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.name).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.8)
                     if let a = address { Text(a).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.85)).lineLimit(1) }
