@@ -53,7 +53,7 @@ export default function HeroStory() {
         lead={
           <>
             <div className="hero-ap-links">
-              <Link href="/probieren" className="hero-ap-btn is-dark">{t("site.hero.try")} <span aria-hidden>›</span></Link>
+              <Link href="/probieren" className="hero-ap-btn is-dark">{t("site.hero.try")}</Link>
               <HeroDownload className="hero-ap-btn" />
             </div>
           </>

@@ -1702,3 +1702,46 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
   .site-scope main .hero-stage > section.hero-top { padding-top: 84px !important; }
   .site-scope main .hero-stage .hero-ap-h1 { max-width: none !important; font-size: clamp(25px, 7vw, 30px) !important; }
 }
+
+/* Handy-Header immer klein (Logo, Code, Menü wie im Hero zuvor) */
+@media (max-width: 639px) {
+  .site-scope .site-head .site-nav-in { height: 48px !important; transform: translateY(-4px); }
+  .site-scope .site-head .site-nav-in > a:first-child { zoom: .8; }
+  .site-scope .site-head .site-nav-in .scj-btn { height: 34px !important; font-size: 14px !important; zoom: .86; }
+  .site-scope .site-head .site-nav-in button[class*="h-[34px]"] { zoom: .84; }
+  body:has(.hero-stage) .site-head { height: 52px; margin-bottom: -44px; }
+  .site-scope main .hero-stage > section.hero-top { padding-top: 70px !important; }
+}
+
+/* Orange Haupt-Buttons, Infoleiste minimal grau, H1 kleiner */
+.site-scope main .hero-stage .hero-ap-btn.is-dark, .dark .site-scope main .hero-stage .hero-ap-btn.is-dark { background: #C2581F !important; color: #fff !important; }
+.dark .site-scope main .hero-stage .hero-ap-btn.is-dark { background: #F08A4B !important; color: #1a0e06 !important; }
+.site-scope .site-head .site-btn, .site-scope .site-head .site-nav-in .site-btn, .site-scope .site-head .site-nav-in .site-btn * { background: #C2581F !important; color: #fff !important; }
+.site-scope .site-head .site-nav-in .site-btn * { background: transparent !important; }
+.dark .site-scope .site-head .site-btn, .dark .site-scope .site-head .site-nav-in .site-btn { background: #F08A4B !important; color: #1a0e06 !important; }
+.dark .site-scope .site-head .site-nav-in .site-btn * { color: #1a0e06 !important; }
+.site-scope .site-bar, .site-scope .site-bar p { background: #f5f5f4 !important; }
+.dark .site-scope .site-bar, .dark .site-scope .site-bar p { background: rgba(255,255,255,.05) !important; }
+.site-scope main .hero-stage .hero-ap-h1 { font-size: clamp(24px, 2.9vw, 40px) !important; max-width: 24ch !important; }
+@media (max-width: 639px) { .site-scope main .hero-stage .hero-ap-h1 { font-size: clamp(22px, 6vw, 26px) !important; max-width: none !important; } }
+
+/* H1 wie bei PayPal: sehr dick, eng */
+.site-scope main .hero-stage .hero-ap-h1, .site-scope main .hero-stage .hero-ap-h1 .hl { font-weight: 800 !important; letter-spacing: -.05em !important; -webkit-text-stroke: .6px currentColor; font-variation-settings: "wght" 800; }
+.site-scope main .hero-stage .hero-ap-h1 { line-height: 1.04 !important; }
+
+/* Ecken minimal (4–6 px), Hero schrumpft nur minimal, mehr Luft oben am Desktop */
+.site-scope main .hero-stage { --rad: 6px !important; }
+.site-scope main .hero-stage .hero-film { border-radius: 6px !important; }
+@media (min-width: 640px) {
+  .site-scope main .hero-stage { margin-left: calc(8px + 1.2vw * var(--p)) !important; margin-right: calc(8px + 1.2vw * var(--p)) !important; }
+  .site-scope main .hero-stage > section.hero-top { padding-top: 140px !important; }
+}
+@media (max-width: 639px) {
+  .site-scope main .hero-stage { margin-left: calc(5px + 1.2vw * var(--p, 0)) !important; margin-right: calc(5px + 1.2vw * var(--p, 0)) !important; border-radius: 0 !important; }
+  .site-scope main .hero-stage > section.hero-top { padding-top: 84px !important; }
+}
+.site-scope main [class*="rounded-["]:not([class*="rounded-[99"]):not([class*="rounded-[999"]), .site-scope main .rounded-3xl, .site-scope main .rounded-2xl, .site-scope main .rounded-xl { border-radius: 6px !important; }
+.site-scope main .bz-ph { border-radius: calc(var(--ph) * .17) !important; }
+.site-scope .site-head [class*="rounded-"], .site-scope .site-head .site-btn, .site-scope .site-head .scj-btn { border-radius: 999px; }
+.site-scope .site-head a.site-cta, html.hero-on .site-head a.site-cta { background: #C2581F !important; color: #fff !important; box-shadow: none !important; }
+.dark .site-scope .site-head a.site-cta { background: #F08A4B !important; color: #1a0e06 !important; }
