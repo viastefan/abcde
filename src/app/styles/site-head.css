@@ -1536,3 +1536,8 @@ html.hero-on .site-head .site-nav-in .site-btn, html.hero-on .site-head .site-na
   html:not(.hero-on) body:has(.hero-stage) .site-head { padding-top: 4px !important; height: 60px; margin-bottom: -52px; }
 }
 .site-scope .hero-stage .hero-film video { --sc: 1; transform: none !important; image-rendering: auto; }
+
+/* Desktop: unten wieder runde Ecken, die beim Scrollen nach außen aufgehen */
+@media (min-width: 640px) {
+  .site-scope main .hero-stage { border-radius: var(--rad) !important; clip-path: inset(0 round var(--rad)) !important; }
+}
