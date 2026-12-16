@@ -60,8 +60,8 @@ struct RootView: View {
 }
 
 /// Start (Stefan, 16.12.2026): die verformte Iris des App-Icons, genau dort und so, wie das Startbild des
-/// Systems sie zeigt (`LaunchAven`, Größe 148). Sie dreht sich weich los, eine Welle läuft durch die
-/// Punkte, und sobald die App geladen ist, fliegen sie auseinander und geben sie frei.
+/// Systems sie zeigt (`LaunchMorph`, Größe 84). Sie verformt sich fließend und dreht ganz langsam. Sobald die
+/// App geladen ist, löst sie sich ruhig auf.
 struct LaunchView: View {
     let ready: Bool
     var done: () -> Void = {}
@@ -70,7 +70,7 @@ struct LaunchView: View {
     @State private var began = Date.timeIntervalSinceReferenceDate
 
     var body: some View {
-        AvenIris(size: 148, progress: 1, room: 3, launch: true, leaveAt: leaveAt).allowsHitTesting(false)
+        AvenIris(size: 84, progress: 1, room: 2.4, launch: true, leaveAt: leaveAt).allowsHitTesting(false)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.paper.opacity(leaveAt == nil ? 1 : 0))
             .ignoresSafeArea()
@@ -81,8 +81,8 @@ struct LaunchView: View {
             .task(id: ready) {
                 guard ready else { return }
                 if !calm {
-                    // Mindestens eine ganze Welle, auch wenn die App sofort da ist.
-                    let left = 1.15 - (Date.timeIntervalSinceReferenceDate - began)
+                    // Kurz stehen lassen, damit man die Bewegung sieht, auch wenn die App sofort da ist.
+                    let left = 1.4 - (Date.timeIntervalSinceReferenceDate - began)
                     if left > 0 { try? await Task.sleep(nanoseconds: UInt64(left * 1_000_000_000)) }
                     leaveAt = Date.timeIntervalSinceReferenceDate
                     try? await Task.sleep(nanoseconds: 480_000_000)

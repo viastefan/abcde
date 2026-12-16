@@ -13,16 +13,18 @@ def grain(size):
     """Punktzahl und Punktstaerke je Groesse: klein weniger und kraeftigere Punkte, nur die Vorderseite."""
     return (70, 4.4, .5) if size < 17 else (110, 3.3, .46) if size < 24 else (170, 2.7, .44) if size < 34 else (230, 2.15, .4) if size < 60 else (340, 1.7, 0) if size < 120 else (460, 1.4, 0)
 
-def dots(size, mode, n=None):
+LAUNCH, AMP, FLOW = 84, 1.6, 2.6  # Startbild: Groesse, Verformung, Tempo der Verformung (wie AvenIris `launch`)
+
+def dots(size, mode, n=None, amp=1., since=0.):
     """x, y, Durchmesser, Farbe, Deckkraft um (0, 0); Radius wie in der App: 0,43 der Groesse."""
-    cnt, k, cut = grain(n or size); R = size * .43; t = T
-    spin, pitch = t * .22, .34 + .12 * math.sin(t * .21)
+    cnt, k, cut = grain(n or size); R = size * .43; run = since * since / 1.0 if since < .5 else since - .25; t = T + FLOW * run
+    spin, pitch = T * .22 + .5 * run, .34 + .12 * math.sin((T + since) * .21)
     cw, sw, cp, sp = math.cos(spin), math.sin(spin), math.cos(pitch), math.sin(pitch)
     out = []
     for i in range(cnt):
         y = 1 - i / (cnt - 1) * 2; r = math.sqrt(max(0, 1 - y * y)); a = GOLDEN * i; x, z = math.cos(a) * r, math.sin(a) * r
         lobe = .22 * math.sin(x * 1.7 + t * .42) * math.cos(y * 1.4 - t * .33) + .15 * math.sin(z * 2.3 + y * .8 + t * .5 + 1.1)
-        s = 1 + lobe + .09 * math.sin(x * 2.3 + t * .55) * math.sin(y * 2.9 - t * .45) + .025 * math.sin(t)
+        s = 1 + (lobe + .09 * math.sin(x * 2.3 + t * .55) * math.sin(y * 2.9 - t * .45)) * amp + .025 * math.sin(t)
         x, y, z = x * s * R, y * s * R, z * s * R
         X, Z = x * cw - z * sw, x * sw + z * cw; Y, Z = y * cp - Z * sp, y * sp + Z * cp
         f = min(1, max(0, (Z / R + 1) / 2)); q = R * 5.2 / (R * 5.2 - Z)
@@ -58,7 +60,7 @@ def imageset(name, pt, draw):
 
 def launch(path, px, mode, k):
     # Nicht eingepasst: gleiche Mitte und Groesse wie die Zeichnung in der App.
-    sf = C.ImageSurface(C.FORMAT_ARGB32, px, px); paint(C.Context(sf), dots(148, mode), px / 2, px / 2, k); sf.write_to_png(path)
+    sf = C.ImageSurface(C.FORMAT_ARGB32, px, px); paint(C.Context(sf), dots(LAUNCH, mode, 148, AMP), px / 2, px / 2, k); sf.write_to_png(path)
 
 if __name__ == "__main__":
     W = (1, 1, 1)
@@ -74,7 +76,7 @@ if __name__ == "__main__":
         for n, m in (("app", "light"), ("site-light", "light"), ("site-dark", "dark")): icon(f"{I}/fav-{n}-{px}.png", px, .98, like, m)
     icon(f"{I}/mail-logo.png", 144, .98, 50)
     imageset("BrandMark", 160, lambda p, px, mode, k: icon(p, px, .96, 50, mode))
-    imageset("LaunchAven", 260, launch)
+    imageset("LaunchMorph", 180, launch)
     d = dots(100, "light", 50); dk = dots(100, "dark", 50); mx, my, span = fitted(d); k = 246 / span
     hexa = lambda c: "#" + "".join(f"{round(v * 255):02x}" for v in c)
     body = "".join(f'<circle class="d" style="--l:{hexa(a[4])};--n:{hexa(b[4])}" cx="{128 + (a[1] - mx) * k:.1f}" cy="{128 + (a[2] - my) * k:.1f}" r="{a[3] * k / 2:.1f}" opacity="{a[5]:.2f}"/>' for a, b in zip(d, dk))

@@ -25,7 +25,7 @@ struct AvenIris: View {
     var room: CGFloat = 2.4
     /// Startbild: beginnt genau so, wie das Standbild des Systems steht, und dreht sich dann los.
     var launch = false
-    /// Startbild fertig: ab hier fliegen die Punkte auseinander und geben die App frei.
+    /// Startbild fertig: ab hier löst sich die Iris ruhig auf und gibt die App frei.
     var leaveAt: Double? = nil
 
     @State private var start = Date.timeIntervalSinceReferenceDate
@@ -54,7 +54,7 @@ struct AvenIris: View {
     private static func ease(_ v: Double) -> Double { let k = clamp(v); return k * k * (3 - 2 * k) }
 
     /// Ort eines Punktes in der jeweiligen Form, Einheitsgröße.
-    private static func point(_ form: Form, _ i: Int, _ n: Int, _ t: Double) -> SIMD3<Double> {
+    private static func point(_ form: Form, _ i: Int, _ n: Int, _ t: Double, amp: Double = 1) -> SIMD3<Double> {
         let d = Double(i)
         let part = d / Double(max(1, n - 1))
         switch form {
@@ -65,7 +65,7 @@ struct AvenIris: View {
             let x = cos(a) * r
             let z = sin(a) * r
             let lobe = 0.22 * sin(x * 1.7 + t * 0.42) * cos(y * 1.4 - t * 0.33) + 0.15 * sin(z * 2.3 + y * 0.8 + t * 0.5 + 1.1)
-            let swell = 1 + lobe + 0.09 * sin(x * 2.3 + t * 0.55) * sin(y * 2.9 - t * 0.45) + 0.025 * sin(t)
+            let swell = 1 + (lobe + 0.09 * sin(x * 2.3 + t * 0.55) * sin(y * 2.9 - t * 0.45)) * amp + 0.025 * sin(t)
             return SIMD3(x, y, z) * swell
         case .ring:
             let u = 2 * Double.pi * frac(d * 0.6180339887)
@@ -139,15 +139,16 @@ struct AvenIris: View {
         let since = max(0, now - start)
         // Das Startbild läuft genau dort weiter, wo das Standbild steht.
         let t = launch ? Self.still + since : now
-        let grain = Self.grain(size)
+        // Laden: kräftiger verformt, fließt weich und dreht nur langsam (Werte wie in gen-aven.py).
+        let run = since < 0.5 ? since * since : since - 0.25
+        let flow = Self.still + 2.6 * run
+        let grain = Self.grain(launch ? 148 : size)
         let radius = Double(size) * 0.43
         let cx = Double(canvas.width) / 2
         let cy = Double(canvas.height) / 2
-        // Startbild: steht kurz wie das Standbild, nimmt weich Fahrt auf und dreht dann gleichmäßig weiter.
-        let wake = Self.ease(since / 0.7)
-        let spin = launch ? Self.still * 0.22 + 1.9 * (since < 0.7 ? since * since / 1.4 : since - 0.35) : t * 0.22 + f.think * 1.2 * sin(t * 0.9)
+        let spin = launch ? Self.still * 0.22 + 0.5 * run : t * 0.22 + f.think * 1.2 * sin(t * 0.9)
         let cyaw = cos(spin), syaw = sin(spin)
-        let gone = leaveAt.map { Self.clamp((now - $0) / 0.5) } ?? 0
+        let gone = leaveAt.map { Self.clamp((now - $0) / 0.45) } ?? 0
         let pitch = 0.34 + 0.12 * sin(t * 0.21) + f.think * 0.35
         let cp = cos(pitch), sp = sin(pitch)
         let focal = radius * 5.2
@@ -163,7 +164,7 @@ struct AvenIris: View {
             // Versetzt, damit die Form wie ein Schwarm umzieht statt auf einmal.
             let lag = Double((i * 37) % 23) / 22
             let k = Self.ease(f.blend * 1.6 - lag * 0.6)
-            var p = Self.point(f.from, i, count, t)
+            var p = launch ? Self.point(.sphere, i, count, flow, amp: 1.6) : Self.point(f.from, i, count, t)
             if k > 0 { p += (Self.point(f.to, i, count, t) - p) * k }
             if f.think > 0 {
                 // Dieselbe Form, nur lebhafter und im Drehen: kein Ring, kein Zeichen.
@@ -177,12 +178,8 @@ struct AvenIris: View {
                 let voice = 1 + syllable * (0.15 * sin(ball.y * 6.2 + t * 9) + 0.06 * sin(ball.x * 4 - t * 5.5))
                 p += (ball * voice - p) * f.speak
             }
-            if launch {
-                // Eine Welle läuft von oben nach unten durch die Kugel.
-                let crest = max(0, cos(p.y * 2.2 - since * 4.6))
-                p *= 1 + 0.16 * wake * pow(crest, 6)
-                if gone > 0 { p *= 1 + gone * gone * (1.6 + 2.2 * lag) }
-            }
+            // Am Ende löst sie sich ruhig auf, ohne auseinanderzuspringen.
+            if gone > 0 { p *= 1 + 0.35 * gone * gone * (0.6 + 0.8 * lag) }
             if f.burst != 0 { p *= 1 + f.burst * (0.55 + 0.7 * lag) }
 
             let x = (p.x * cyaw - p.z * syaw) * radius

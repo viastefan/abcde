@@ -567,6 +567,7 @@ export default function Iris({
   tone = "grau",
   className = "",
   mini = false,
+  flow = false,
 }: {
   state?: IrisState;
   size?: number;
@@ -579,13 +580,15 @@ export default function Iris({
   /** Kopf-Iris neben dem Profilbild (Stefan, 13.12.2026, „wie bei Muse"):
    *  klein, feine Punkte, organisch verformt statt runder Kugel. */
   mini?: boolean;
+  /** Laden: stärker verformt, fließt weich und dreht langsam (wie das Startbild am iPhone). */
+  flow?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLSpanElement>(null);
   const simRef = useRef<IrisSim | null>(null);
   if (!simRef.current) simRef.current = new IrisSim();
-  const propsRef = useRef({ state, level, spell, tone, size, mini });
-  propsRef.current = { state, level, spell, tone, size, mini };
+  const propsRef = useRef({ state, level, spell, tone, size, mini, flow });
+  propsRef.current = { state, level, spell, tone, size, mini, flow };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -753,7 +756,12 @@ export default function Iris({
           ? (propsRef.current.mini ? 1 : 0.95 + 0.35 * sim.twist) * (0.2 * Math.sin(p[0] * 1.7 + t * 0.34) * Math.cos(p[1] * 1.4 - t * 0.27) +
             0.13 * Math.sin(p[2] * 2.3 + p[1] * 0.8 + t * 0.41 + 1.1))
           : 0;
-        const r = radius * (1 + ((wave + ripple) * swell * (propsRef.current.mini ? 1.6 : 1) + lobe) + breath + voice) * (1 + 0.14 * sim.flat);
+        const fl = propsRef.current.flow;
+        const ft = 13.2 + t * 2.6;
+        const melt = fl
+          ? 1.6 * (0.22 * Math.sin(p[0] * 1.7 + ft * 0.42) * Math.cos(p[1] * 1.4 - ft * 0.33) + 0.15 * Math.sin(p[2] * 2.3 + p[1] * 0.8 + ft * 0.5 + 1.1) + 0.09 * Math.sin(p[0] * 2.3 + ft * 0.55) * Math.sin(p[1] * 2.9 - ft * 0.45))
+          : 0;
+        const r = fl ? radius * (1 + melt) : radius * (1 + ((wave + ripple) * swell * (propsRef.current.mini ? 1.6 : 1) + lobe) + breath + voice) * (1 + 0.14 * sim.flat);
         // Formziel je Punkt, versetzt gestartet (fließt statt umzuschalten).
         let q0 = p[0], q1 = p[1], q2 = p[2], dust = 0;
         if (morph.w > 0.001) {
