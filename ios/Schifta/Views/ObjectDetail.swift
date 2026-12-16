@@ -402,7 +402,7 @@ struct ObjectDetailView: View {
             }
         }
         .padding(20)
-        .background(LinearGradient(colors: [Color(hex: 0x2B2622), Color(hex: 0x1A1714)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .background(LinearGradient(colors: [Color(hex: 0x24221F), Color(hex: 0x121110)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 34, style: .continuous))
     }
 
     private func billingLine(_ b: String, _ a: Double) -> String {
