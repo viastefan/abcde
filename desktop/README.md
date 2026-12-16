@@ -1,6 +1,6 @@
-# Schifta für den Mac (.dmg)
+# Fendara für den Mac (.dmg)
 
-Ein eigenes Fenster auf die Schifta-App (Electron), als signierte und von
+Ein eigenes Fenster auf die Fendara-App (Electron), als signierte und von
 Apple beglaubigte `.dmg`. Ohne Signatur und Beglaubigung blockiert macOS
 die App beim Öffnen, deshalb wird die Datei nur so veröffentlicht.
 
@@ -37,5 +37,5 @@ sie an ein Release.
 
 Die Adresse der fertigen `.dmg` in Vercel als
 `NEXT_PUBLIC_DESKTOP_DMG_URL` eintragen. Dann zeigt `/download` die Taste
-„Für Mac laden (.dmg)“. Bis dahin installiert die Seite Schifta aus dem
+„Für Mac laden (.dmg)“. Bis dahin installiert die Seite Fendara aus dem
 Browser als App im Dock.

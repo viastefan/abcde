@@ -630,7 +630,7 @@ struct ProjectMenu: View {
         } label: {
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(state.company?.company?.name ?? "Schifta")
+                    Text(state.company?.company?.name ?? "Fendara")
                         .font(.pt(16, .heavy))
                         .foregroundStyle(Palette.ink)
                         .lineLimit(1)

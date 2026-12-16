@@ -107,7 +107,7 @@ final class VoiceTalk: NSObject, ObservableObject {
             let req = SFSpeechAudioBufferRecognitionRequest()
             req.shouldReportPartialResults = true
             // Namen aus Team und Objekten helfen der Erkennung.
-            req.contextualStrings = (state?.sites.map(\.name) ?? []) + (state?.company?.members?.items.map(\.displayName) ?? []) + ["Aven", "Schifta"]
+            req.contextualStrings = (state?.sites.map(\.name) ?? []) + (state?.company?.members?.items.map(\.displayName) ?? []) + ["Aven", "Fendara"]
             request = req
             let input = engine.inputNode
             let format = input.outputFormat(forBus: 0)
@@ -309,7 +309,7 @@ struct AvenVoiceView: View {
             if talk.phase == .locked { locked } else { words }
             Spacer(minLength: 0)
             if !talk.steps.isEmpty { pending.transition(.move(edge: .bottom).combined(with: .opacity)) }
-            Text(T("Schifta speichert keine Aufnahme.")).font(Typo.small).foregroundStyle(Palette.faint).padding(.top, 14)
+            Text(T("Fendara speichert keine Aufnahme.")).font(Typo.small).foregroundStyle(Palette.faint).padding(.top, 14)
         }
         .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

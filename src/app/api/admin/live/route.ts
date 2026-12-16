@@ -16,7 +16,7 @@ const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.t
  * Admin-Live-Übersicht (Bündel 11): Wer ist GERADE im Einsatz — an
  * welchem Objekt, seit wann, mit welchem Start-Standort (Entfernung
  * zum Objekt + Bereichs-Status). Gezeigt werden Start-Punkte
- * (Start/Pause), kein Bewegungsverlauf — Standort gibt es in Schifta
+ * (Start/Pause), kein Bewegungsverlauf — Standort gibt es in Fendara
  * nur im Moment des Schichtstarts.
  */
 export async function GET() {

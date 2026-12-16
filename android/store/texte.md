@@ -3,11 +3,11 @@
 Titel höchstens 30 Zeichen, kurze Beschreibung höchstens 80, lange höchstens 4000.
 
 ## Deutsch
-**Titel:** Schifta: Zeiten und Plan
+**Titel:** Fendara: Zeiten und Plan
 **Kurz:** Arbeitszeit, Einsatzplan und Team-Chat für Reinigungsfirmen.
 
 **Lang:**
-Schifta ist für Reinigungsfirmen und ihre Teams. Ein Tipp startet die Schicht, ein Tipp beendet sie.
+Fendara ist für Reinigungsfirmen und ihre Teams. Ein Tipp startet die Schicht, ein Tipp beendet sie.
 
 Für dein Team
 • Arbeitszeit mit Pause, auch ohne Standort
@@ -23,18 +23,18 @@ Für die Leitung
 • Kontrollen, Formulare, Verträge und Rechnungen
 
 Dein Standort
-Schifta fragt nur beim Start und Ende einer Schicht, und nur wenn du zustimmst. Nie im Hintergrund.
+Fendara fragt nur beim Start und Ende einer Schicht, und nur wenn du zustimmst. Nie im Hintergrund.
 
 Deutsch, Englisch, Polnisch und Russisch. Ohne Werbung. Zum Ausprobieren gibt es eine Demo ohne Konto.
 
 Aven, dein Assistent, nutzt nur mit deiner Erlaubnis ein Sprachmodell von Anthropic in den USA. Mehr dazu: schifta.de/datenschutz
 
 ## English
-**Title:** Schifta: time and rota
+**Title:** Fendara: time and rota
 **Short:** Working time, rota and team chat for cleaning companies.
 
 **Long:**
-Schifta is for cleaning companies and their teams. One tap starts the shift, one tap ends it.
+Fendara is for cleaning companies and their teams. One tap starts the shift, one tap ends it.
 
 For your team
 • Working time with breaks, also without location
@@ -50,18 +50,18 @@ For managers
 • Inspections, forms, contracts and invoices
 
 Your location
-Schifta only asks at the start and end of a shift, and only if you agree. Never in the background.
+Fendara only asks at the start and end of a shift, and only if you agree. Never in the background.
 
 German, English, Polish and Russian. No ads. Try the demo without an account.
 
 Aven, your assistant, uses a language model from Anthropic in the USA, only with your permission. More: schifta.de/datenschutz
 
 ## Polski
-**Tytuł:** Schifta: czas pracy i grafik
+**Tytuł:** Fendara: czas pracy i grafik
 **Krótki:** Czas pracy, grafik i czat zespołu dla firm sprzątających.
 
 **Długi:**
-Schifta jest dla firm sprzątających i ich zespołów. Jedno dotknięcie zaczyna zmianę, jedno ją kończy.
+Fendara jest dla firm sprzątających i ich zespołów. Jedno dotknięcie zaczyna zmianę, jedno ją kończy.
 
 Dla zespołu
 • Czas pracy z przerwą, także bez lokalizacji
@@ -77,16 +77,16 @@ Dla kierownictwa
 • Kontrole, formularze, umowy i faktury
 
 Twoja lokalizacja
-Schifta pyta tylko na początku i na końcu zmiany, i tylko za twoją zgodą. Nigdy w tle.
+Fendara pyta tylko na początku i na końcu zmiany, i tylko za twoją zgodą. Nigdy w tle.
 
 Niemiecki, angielski, polski i rosyjski. Bez reklam. Demo działa bez konta.
 
 ## Русский
-**Название:** Schifta: время и график
+**Название:** Fendara: время и график
 **Кратко:** Рабочее время, график и чат команды для клининговых фирм.
 
 **Подробно:**
-Schifta для клининговых фирм и их команд. Одно касание начинает смену, одно заканчивает.
+Fendara для клининговых фирм и их команд. Одно касание начинает смену, одно заканчивает.
 
 Для команды
 • Рабочее время с перерывом, можно без местоположения
@@ -102,6 +102,6 @@ Schifta для клининговых фирм и их команд. Одно к
 • Проверки, формы, договоры и счета
 
 Твоё местоположение
-Schifta спрашивает только в начале и в конце смены, и только с твоего согласия. Никогда в фоне.
+Fendara спрашивает только в начале и в конце смены, и только с твоего согласия. Никогда в фоне.
 
 Немецкий, английский, польский и русский. Без рекламы. Демо работает без аккаунта.

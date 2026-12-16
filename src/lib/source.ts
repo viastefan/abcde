@@ -1,6 +1,6 @@
 /**
  * Herkunft des Besuchs (Lead-Messung — gleiches Muster wie forma-si.de
- * und Myulo, an Schiftas Datenmodell angepasst): Verweis-Adresse, erste
+ * und Myulo, an Fendaras Datenmodell angepasst): Verweis-Adresse, erste
  * aufgerufene Seite und Kampagnen-Parameter werden einmal beim ersten
  * Laden im Browser erfasst (nur im Arbeitsspeicher — kein Cookie, kein
  * Browser-Speicher) und bei der Registrierung sowie beim Einladungs-

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Alle Icons aus dem Schriftzug „Schifta" (Stefan, 15.12.2026, 20:08 Uhr: Zeichen
+Alle Icons aus dem Schriftzug „Fendara" (Stefan, 15.12.2026, 20:08 Uhr: Zeichen
 raus, nur der Name; die Iris bleibt Aven). Manrope 800, orange auf Weiß (21:16 Uhr).
 Favicons sind zu klein für sieben Buchstaben und tragen das S derselben Schrift.
 Aufruf:  python3 scripts/gen_wordmark_icons.py [Pfad zur iOS-Assets.xcassets]
@@ -42,8 +42,8 @@ def png(s, w, path=None, h=None, rgb=False):
 def text(p, s): open(p, 'w').write(s)
 P = os.path.join(R, 'public'); I = os.path.join(P, 'icons')
 
-app = svg(word('Schifta', 76, 50, 50, ORA)[0])
-mask = svg(word('Schifta', 64, 50, 50, ORA)[0])
+app = svg(word('Fendara', 76, 50, 50, ORA)[0])
+mask = svg(word('Fendara', 64, 50, 50, ORA)[0])
 text(f'{I}/icon-any.svg', app); text(f'{I}/icon-maskable.svg', mask)
 png(app, 192, f'{I}/icon-192.png', rgb=True); png(app, 512, f'{I}/icon-512.png', rgb=True); png(app, 180, f'{I}/apple-touch-icon.png', rgb=True); png(mask, 512, f'{I}/icon-maskable-512.png', rgb=True)
 
@@ -59,12 +59,12 @@ text(f'{P}/favicon-site.svg', hell.replace('fill="#171410"', 'class="m"').replac
 for n in (16, 32, 48, 192): png(hell, n, f'{I}/fav-site-light-{n}.png'); png(dunkel, n, f'{I}/fav-site-dark-{n}.png')
 
 # Vorschaubild beim Teilen
-og = svg(word('Schifta', 760, 600, 315, ORA)[0], 1200, 630)
+og = svg(word('Fendara', 760, 600, 315, ORA)[0], 1200, 630)
 png(og, 1200, f'{P}/og-image.png', 630, True)
 
 # Android (sicherer Bereich 66 von 108) und Desktop (macOS-Kachel mit Rand)
-png(svg(word('Schifta', 56, 50, 50, ORA)[0], bg=False), 432, f'{R}/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png')
-mac = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect x="100" y="100" width="824" height="824" rx="185" fill="{GRUND}"/>{word("Schifta", 620, 512, 512, ORA)[0]}</svg>'
+png(svg(word('Fendara', 56, 50, 50, ORA)[0], bg=False), 432, f'{R}/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png')
+mac = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect x="100" y="100" width="824" height="824" rx="185" fill="{GRUND}"/>{word("Fendara", 620, 512, 512, ORA)[0]}</svg>'
 png(mac, 1024, f'{R}/desktop/build/icon.png')
 
 # App-Icon, Startbild und Logo-Kugel: scripts/gen-aven.py

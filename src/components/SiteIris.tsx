@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import Iris, { type IrisState } from "./Iris";
 
 /**
- * Schifta Iris für die Website (Stefan, 13.12.2026: „die Punkte, wir
- * nennen es Schifta Iris, überall animieren"). Sie steht nie still:
+ * Fendara Iris für die Website (Stefan, 13.12.2026: „die Punkte, wir
+ * nennen es Fendara Iris, überall animieren"). Sie steht nie still:
  * sie wechselt ruhig zwischen ihren Zuständen und schreibt ab und zu
  * ein Wort. Jede Stelle bekommt über `seed` einen eigenen Takt, damit
  * zwei Iris auf einer Seite nie gleichzeitig dasselbe tun.

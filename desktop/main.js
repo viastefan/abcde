@@ -1,6 +1,6 @@
-// Schifta für den Mac: ein eigenes Fenster auf die Schifta-App, mit
+// Fendara für den Mac: ein eigenes Fenster auf die Fendara-App, mit
 // eigener Sitzung, Dock-Symbol und Mitteilungen. Fremde Links öffnen
-// im Browser, das Fenster bleibt bei Schifta.
+// im Browser, das Fenster bleibt bei Fendara.
 const { app, BrowserWindow, shell, Menu, nativeTheme, session } = require("electron");
 const path = require("path");
 
@@ -34,7 +34,7 @@ function createWindow() {
     height: 820,
     minWidth: 380,
     minHeight: 600,
-    title: "Schifta",
+    title: "Fendara",
     backgroundColor: nativeTheme.shouldUseDarkColors ? "#0b0b0a" : "#ffffff",
     titleBarStyle: "hiddenInset",
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
@@ -58,7 +58,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
-  // Nur was Schifta braucht: Standort, Mitteilungen, Kamera für Fotos.
+  // Nur was Fendara braucht: Standort, Mitteilungen, Kamera für Fotos.
   session.defaultSession.setPermissionRequestHandler((wc, permission, cb) => {
     const ok = sameSite(wc.getURL()) && ["geolocation", "notifications", "media", "clipboard-sanitized-write"].includes(permission);
     cb(ok);

@@ -66,7 +66,7 @@ export async function termsView(company: Company, person: StoredUser): Promise<W
   };
 }
 
-const line = (e: ProtocolEntry) => ({ no: e.seq, at: e.at, text: e.summary, by: e.actorName || "Schifta", sum: shortChecksum(e.checksum) });
+const line = (e: ProtocolEntry) => ({ no: e.seq, at: e.at, text: e.summary, by: e.actorName || "Fendara", sum: shortChecksum(e.checksum) });
 
 export async function protectionFor(company: Company, me: StoredUser, lead: boolean) {
   const mine = me.email.toLowerCase();

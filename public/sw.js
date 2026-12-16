@@ -1,4 +1,4 @@
-/* Schifta Service Worker — ruhiges Offline-Fundament.
+/* Fendara Service Worker — ruhiges Offline-Fundament.
    API-Aufrufe werden NIE gecacht (Zeiten müssen immer aktuell sein).
    Statische Dateien: Cache-first. Navigationen: Netz zuerst, Cache als Fallback.
    v17 (12.12.2026): RSC-/Flight-Antworten des App-Routers werden NICHT
@@ -6,7 +6,7 @@
    Abrufs fest (Geräte zeigten Alt-Stände trotz neuer Deployments).
    Cache-first gilt nur noch fuer wirklich unveraenderliche Dateien
    (Next-Static mit Hash, Icons, Manifest, Favicon). */
-const CACHE = "schifta-v288";
+const CACHE = "schifta-v289";
 const CORE = [
   "/",
   "/manifest.webmanifest",
@@ -39,7 +39,7 @@ self.addEventListener("activate", (event) => {
    öffnet die App an der passenden Stelle (Payload-URL), ein bereits
    offenes Fenster wird fokussiert statt ein neues zu öffnen. */
 self.addEventListener("push", (event) => {
-  let data = { title: "Schifta", body: "", url: "/app" };
+  let data = { title: "Fendara", body: "", url: "/app" };
   try {
     if (event.data) data = { ...data, ...event.data.json() };
   } catch {

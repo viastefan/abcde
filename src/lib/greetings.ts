@@ -16,7 +16,7 @@
  *   höchstens ZWEI Zeilen (Regel Stefan, 12.12.2026, 14:14 Uhr).
  *   Nach der Anrede höchstens 23 Zeichen, sonst fällt der Satz raus.
  * - Das Wort „Stempel/stempeln" und das Wort „Macher" kommen in
- *   Schifta-Texten NIRGENDS vor (Wort-Verbote).
+ *   Fendara-Texten NIRGENDS vor (Wort-Verbote).
  * - Keine erfundenen Fakten (kein Wetter, keine Orte ohne Daten).
  *
  * Platzhalter (werden von der Route mit echten Daten gefüllt; Sätze

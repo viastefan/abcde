@@ -311,7 +311,7 @@ private fun build(
         }
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-            // Karten im Rahmen dürfen fremd sein; die Seite selbst bleibt bei Schifta.
+            // Karten im Rahmen dürfen fremd sein; die Seite selbst bleibt bei Fendara.
             if (!request.isForMainFrame) return false
             val url = request.url
             val path = url.path.orEmpty()

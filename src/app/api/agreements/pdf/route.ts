@@ -24,7 +24,7 @@ export async function GET(req: Request) {
       const s = signs.find((x) => x.side === side);
       return { label: side === "company" ? a.companyName : a.person.name, name: s?.name, at: s?.at, image: s?.image };
     }),
-    footnote: a.status === "signed" ? `In Schifta unterschrieben. Fassung ${a.version}, Prüfsumme ${digestOf(a).slice(0, 24)}.` : `Fassung ${a.version}, noch nicht von beiden unterschrieben.`,
+    footnote: a.status === "signed" ? `In Fendara unterschrieben. Fassung ${a.version}, Prüfsumme ${digestOf(a).slice(0, 24)}.` : `Fassung ${a.version}, noch nicht von beiden unterschrieben.`,
   });
   return pdfResponse(pdf, `${fileSlug(a.title)}.pdf`);
 }

@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Eigene Unterseite „Schifta KI" (Stefan, 13.12.2026, 19:05 Uhr). */
+/** Eigene Unterseite „Fendara KI" (Stefan, 13.12.2026, 19:05 Uhr). */
 export default async function KiPage() {
   const { t } = await getServerT();
   const abilities = [1, 2, 3, 4, 5];

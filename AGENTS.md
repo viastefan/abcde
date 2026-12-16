@@ -1,7 +1,7 @@
-# Schifta — Regeln für jede KI, die hier baut
+# Fendara — Regeln für jede KI, die hier baut
 
-Schifta ist Zeiterfassung und Dienstplanung für Reinigungsfirmen (DACH).
-Die App heißt **Schifta**; in Demodaten steht „Shifta". Sprache der Oberfläche:
+Fendara ist Zeiterfassung und Dienstplanung für Reinigungsfirmen (DACH).
+Die App heißt **Fendara**; bis 17.12.2026 hieß sie „Schifta" (technische Kennungen, Domain und Bundle-ID bleiben vorerst so). Sprache der Oberfläche:
 Deutsch, dazu Englisch, Polnisch, Russisch (siehe unten). Wer hier Code
 schreibt — Claude, Muse, ein Agent —, hält sich an diese Seite. Sie fasst
 zusammen, was Stefan über viele Runden festgelegt hat.
@@ -56,7 +56,7 @@ Kleintext.
   Leiste eines Bereichs (`HubTabs`), nie als eigener Eintrag in die
   Seitenleiste. Die Suche findet weiter jede Seite.
 - **Marktplatz** (`lib/market.ts`, `MarketView`): genaue Adresse erst nach der
-  Zusage, Angestellte sehen Aufträge des eigenen Betriebs nicht, Schifta nimmt
+  Zusage, Angestellte sehen Aufträge des eigenen Betriebs nicht, Fendara nimmt
   kein Geld an, mindestens 15 € je Stunde. Einstieg in den Einstellungen; ohne
   Firma ist er die Startseite (`user.freelance`).
 - **Farben, weiter:**
@@ -140,7 +140,7 @@ Kleintext.
   Verändernde Schritte laufen nie direkt: erst Vorschlag, dann „Ausführen".
 - **Gemessen wird jeder Aufruf** (KI-Nutzung); ohne Schlüssel antwortet die
   KI ruhig mit einfachen Regeln, nie mit einem Fehler.
-- Externe KIs (Claude, ChatGPT, Gemini, Muse) verbinden sich per MCP. Claude, ChatGPT und Gemini melden die Person über Schifta an (OAuth 2.1 mit PKCE: `lib/mcp/oauth.ts`, `/verbinden`, `/api/oauth/*`, `/.well-known/*`); Muse und Cursor nehmen ein Zugriffs-Token;
+- Externe KIs (Claude, ChatGPT, Gemini, Muse) verbinden sich per MCP. Claude, ChatGPT und Gemini melden die Person über Fendara an (OAuth 2.1 mit PKCE: `lib/mcp/oauth.ts`, `/verbinden`, `/api/oauth/*`, `/.well-known/*`); Muse und Cursor nehmen ein Zugriffs-Token;
   Master-Prompt in `docs/master-prompt.md` und
   `src/lib/ai/external-master-prompt.ts` — nur gemeinsam ändern.
 

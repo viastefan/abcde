@@ -1,6 +1,6 @@
 /**
  * MCP-Endpunkt (Bündel 13): Eine fremde KI (Claude, ChatGPT, Muse
- * u. a.) steuert Schifta über das Model Context Protocol — JSON-RPC 2.0
+ * u. a.) steuert Fendara über das Model Context Protocol — JSON-RPC 2.0
  * über HTTP-POST, zustandslos. Authentifizierung: persönliches
  * Zugriffs-Token als Bearer (Einstellungen → „Verbinde deine KI").
  * Es gelten die Rollen-Rechte der Token-Person; JEDE Werkzeug-Aktion
@@ -39,7 +39,7 @@ export async function GET(req: Request) {
   return NextResponse.json({
     name: "schifta-mcp",
     status: "bereit",
-    auth: "Anmeldung über Schifta (OAuth 2.1) oder Zugriffs-Token aus „KI verbinden“",
+    auth: "Anmeldung über Fendara (OAuth 2.1) oder Zugriffs-Token aus „KI verbinden“",
     methods: ["initialize", "tools/list", "tools/call", "ping"],
   });
 }
@@ -85,7 +85,7 @@ export async function POST(req: Request) {
         capabilities: { tools: {} },
         serverInfo: { name: "schifta", version: "1.0.0" },
         instructions:
-          "Schifta: Dienstpläne, Aufgaben, Team-Chat, Zeiten und Kunden-Berichte. Antworte dem Nutzer auf Deutsch, kurz und ohne Erfindungen. Vor Nachrichten und Berichten Rückfrage halten. Halte jede Arbeit mit schifta_report im Dashboard fest: zu Beginn status laeuft, mit derselben reportId fortschreiben, am Ende abgeschlossen.",
+          "Fendara: Dienstpläne, Aufgaben, Team-Chat, Zeiten und Kunden-Berichte. Antworte dem Nutzer auf Deutsch, kurz und ohne Erfindungen. Vor Nachrichten und Berichten Rückfrage halten. Halte jede Arbeit mit schifta_report im Dashboard fest: zu Beginn status laeuft, mit derselben reportId fortschreiben, am Ende abgeschlossen.",
       });
     }
     case "ping":

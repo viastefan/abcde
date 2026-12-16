@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { LOGO_MARK_D } from "@/lib/logomark";
 
 /**
- * Das KI-Zeichen (13.12.2026, Stefan: „Das Schifta-Logo oben im Header
+ * Das KI-Zeichen (13.12.2026, Stefan: „Das Fendara-Logo oben im Header
  * kommt nur dann und wird animiert, groß, und geht da hin; einzelne Punkte
  * setzen sich rund zusammen — wenn man Plus oder Ultra hat und die KI
  * greift. Das ist das Zeichen dann.")

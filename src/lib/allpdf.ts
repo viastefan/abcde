@@ -57,7 +57,7 @@ export async function withOriginals(overview: Buffer, issuer: string, invoices: 
       const s = img.scaleToFit(483, 680);
       page.drawImage(img, { x: 56, y: 740 - s.height, width: s.width, height: s.height });
     } catch {
-      page.drawText("Dieser Beleg liess sich nicht einbetten. Das Original liegt in Schifta.", { x: 56, y: 730, size: 11, font });
+      page.drawText("Dieser Beleg liess sich nicht einbetten. Das Original liegt in Fendara.", { x: 56, y: 730, size: 11, font });
     }
   }
   return Buffer.from(await doc.save());

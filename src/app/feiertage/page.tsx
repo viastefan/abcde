@@ -4,7 +4,7 @@ import { COUNTRIES } from "@/lib/region";
 import { holidayTable } from "@/lib/wissen";
 
 export const metadata: Metadata = {
-  title: "Feiertage 2027 in Deutschland, Österreich und der Schweiz | Schifta",
+  title: "Feiertage 2027 in Deutschland, Österreich und der Schweiz | Fendara",
   description: "Alle gesetzlichen Feiertage 2027 nach Bundesland und Kanton auf einen Blick.",
   alternates: { canonical: "/feiertage" },
 };
@@ -17,7 +17,7 @@ export default function FeiertagePage() {
       <SiteHeader />
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
         <div className="bl">
-          <h1>Feiertage {YEAR}. <span>Nach Bundesland und Kanton, so wie Schifta sie im Dienstplan führt.</span></h1>
+          <h1>Feiertage {YEAR}. <span>Nach Bundesland und Kanton, so wie Fendara sie im Dienstplan führt.</span></h1>
           <div className="ft">
             {COUNTRIES.map((c) => (
               <section key={c.id} id={c.id.toLowerCase()}>

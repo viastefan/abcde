@@ -91,13 +91,13 @@ S = {
     "report_block": ["%1$s auch blockieren", "Also block %1$s", "Zablokuj też: %1$s", "Также заблокировать: %1$s"],
     "report_send": ["Melden", "Report", "Zgłoś", "Пожаловаться"],
     "report_hint": [
-        "Die Leitung sieht die Nachricht, den Grund und deinen Namen. Geht es um die einzige Leitung, sieht es das Schifta-Team. Die gemeldete Person bekommt davon keine Nachricht.",
-        "Management sees the message, the reason and your name. If it is about the only manager, the Schifta team sees it. The reported person is not notified.",
-        "Kierownictwo widzi wiadomość, powód i twoje imię. Jeśli chodzi o jedynego kierownika, widzi to zespół Schifta. Zgłoszona osoba nie dostaje powiadomienia.",
-        "Руководство видит сообщение, причину и твоё имя. Если речь о единственном руководителе, это увидит команда Schifta. Человек, на которого пожаловались, не получит уведомления.",
+        "Die Leitung sieht die Nachricht, den Grund und deinen Namen. Geht es um die einzige Leitung, sieht es das Fendara-Team. Die gemeldete Person bekommt davon keine Nachricht.",
+        "Management sees the message, the reason and your name. If it is about the only manager, the Fendara team sees it. The reported person is not notified.",
+        "Kierownictwo widzi wiadomość, powód i twoje imię. Jeśli chodzi o jedynego kierownika, widzi to zespół Fendara. Zgłoszona osoba nie dostaje powiadomienia.",
+        "Руководство видит сообщение, причину и твоё имя. Если речь о единственном руководителе, это увидит команда Fendara. Человек, на которого пожаловались, не получит уведомления.",
     ],
     "reported_lead": ["Gemeldet. Deine Leitung sieht es sich an.", "Reported. Your manager will look at it.", "Zgłoszono. Kierownictwo to sprawdzi.", "Отправлено. Руководство посмотрит."],
-    "reported_support": ["Gemeldet. Das Schifta-Team sieht es sich an.", "Reported. The Schifta team will look at it.", "Zgłoszono. Zespół Schifta to sprawdzi.", "Отправлено. Команда Schifta посмотрит."],
+    "reported_support": ["Gemeldet. Das Fendara-Team sieht es sich an.", "Reported. The Fendara team will look at it.", "Zgłoszono. Zespół Fendara to sprawdzi.", "Отправлено. Команда Fendara посмотрит."],
     "reports_title": ["Gemeldet", "Reported", "Zgłoszone", "Жалобы"],
     "reported_by": ["Gemeldet von %1$s", "Reported by %1$s", "Zgłasza: %1$s", "Жалоба от: %1$s"],
     "report_remove": ["Nachricht entfernen", "Remove message", "Usuń wiadomość", "Удалить сообщение"],
@@ -137,10 +137,10 @@ S = {
     ],
     "unreachable_title": ["Keine Verbindung", "No connection", "Brak połączenia", "Нет соединения"],
     "unreachable_text": [
-        "Schifta erreicht den Server gerade nicht. Deine Anmeldung bleibt erhalten.",
-        "Schifta cannot reach the server right now. You stay signed in.",
-        "Schifta nie może teraz połączyć się z serwerem. Pozostajesz zalogowany.",
-        "Schifta сейчас не может связаться с сервером. Ты остаёшься в аккаунте.",
+        "Fendara erreicht den Server gerade nicht. Deine Anmeldung bleibt erhalten.",
+        "Fendara cannot reach the server right now. You stay signed in.",
+        "Fendara nie może teraz połączyć się z serwerem. Pozostajesz zalogowany.",
+        "Fendara сейчас не может связаться с сервером. Ты остаёшься в аккаунте.",
     ],
     "time_range": ["%1$s – %2$s Uhr", "%1$s – %2$s", "%1$s – %2$s", "%1$s – %2$s"],
     "time_from": ["Ab %1$s Uhr", "From %1$s", "Od %1$s", "С %1$s"],
@@ -148,10 +148,10 @@ S = {
     # ── Willkommen und Anmeldung ────────────────────────────────────────
     "demo_view": ["Demo ansehen", "View demo", "Zobacz demo", "Посмотреть демо"],
     "demo_text": [
-        "Sieh dir Schifta mit Beispieldaten an. Nichts davon ist echt, du brauchst kein Konto.",
-        "Look at Schifta with sample data. None of it is real and you need no account.",
+        "Sieh dir Fendara mit Beispieldaten an. Nichts davon ist echt, du brauchst kein Konto.",
+        "Look at Fendara with sample data. None of it is real and you need no account.",
         "Zobacz Schiftę z przykładowymi danymi. Nic z tego nie jest prawdziwe, nie potrzebujesz konta.",
-        "Посмотри Schifta на примерах. Данные не настоящие, аккаунт не нужен.",
+        "Посмотри Fendara на примерах. Данные не настоящие, аккаунт не нужен.",
     ],
     "demo_as_worker": ["Als Mitarbeiter ansehen", "View as employee", "Zobacz jako pracownik", "Смотреть как сотрудник"],
     "demo_as_lead": ["Als Leitung ansehen", "View as manager", "Zobacz jako kierownik", "Смотреть как руководитель"],
@@ -246,10 +246,10 @@ S = {
         "Местоположение в начале и в конце",
     ],
     "location_what": [
-        "Schifta erfasst deinen Standort genau zweimal: in dem Moment, in dem du eine Schicht startest, und in dem Moment, in dem du sie beendest.",
-        "Schifta records your location exactly twice: at the moment you start a shift and at the moment you end it.",
-        "Schifta zapisuje twoją lokalizację dokładnie dwa razy: w chwili rozpoczęcia zmiany i w chwili jej zakończenia.",
-        "Schifta записывает твоё местоположение ровно два раза: в момент начала смены и в момент её окончания.",
+        "Fendara erfasst deinen Standort genau zweimal: in dem Moment, in dem du eine Schicht startest, und in dem Moment, in dem du sie beendest.",
+        "Fendara records your location exactly twice: at the moment you start a shift and at the moment you end it.",
+        "Fendara zapisuje twoją lokalizację dokładnie dwa razy: w chwili rozpoczęcia zmiany i w chwili jej zakończenia.",
+        "Fendara записывает твоё местоположение ровно два раза: в момент начала смены и в момент её окончания.",
     ],
     "location_why": [
         "Wozu: Der Standort wird mit der Schicht gespeichert. So sieht die Leitung deiner Firma, dass Start und Ende am Einsatzort waren. Sichtbar ist er für dich und für die Leitung deiner Firma.",
@@ -305,10 +305,10 @@ S = {
     # ── Chat ────────────────────────────────────────────────────────────
     "chat_empty_title": ["Noch niemand da", "Nobody here yet", "Nikogo tu jeszcze nie ma", "Пока никого нет"],
     "chat_empty_text": [
-        "Sobald dein Team in Schifta ist, kannst du hier schreiben.",
-        "As soon as your team is in Schifta you can write here.",
+        "Sobald dein Team in Fendara ist, kannst du hier schreiben.",
+        "As soon as your team is in Fendara you can write here.",
         "Gdy twój zespół dołączy do Schifty, będziesz mógł tu pisać.",
-        "Когда твоя команда появится в Schifta, здесь можно будет писать.",
+        "Когда твоя команда появится в Fendara, здесь можно будет писать.",
     ],
     "chat_no_company": [
         "Der Chat läuft über deine Firma. Tritt zuerst einer Firma bei.",
@@ -359,10 +359,10 @@ S = {
     "team_title": ["Team", "Team", "Zespół", "Команда"],
     "team_empty_title": ["Noch kein Team", "No team yet", "Jeszcze brak zespołu", "Команды пока нет"],
     "team_empty_text": [
-        "Lade dein Team in der Web-Ansicht von Schifta ein.",
-        "Invite your team in the web view of Schifta.",
+        "Lade dein Team in der Web-Ansicht von Fendara ein.",
+        "Invite your team in the web view of Fendara.",
         "Zaproś zespół w wersji przeglądarkowej Schifty.",
-        "Пригласи команду в веб-версии Schifta.",
+        "Пригласи команду в веб-версии Fendara.",
     ],
     "role_lead": ["Leitung", "Manager", "Kierownik", "Руководитель"],
     "role_worker": ["Mitarbeit", "Employee", "Pracownik", "Сотрудник"],
@@ -384,13 +384,13 @@ S = {
         "Planem twojej firmy zarządza właściciel firmy.",
         "Тарифом компании управляет её владелец.",
     ],
-    "version": ["Schifta %1$s", "Schifta %1$s", "Schifta %1$s", "Schifta %1$s"],
+    "version": ["Fendara %1$s", "Fendara %1$s", "Fendara %1$s", "Fendara %1$s"],
     "delete_account": ["Konto löschen", "Delete account", "Usuń konto", "Удалить аккаунт"],
     "delete_what": [
-        "Dein Konto wird sofort und endgültig gelöscht: dein Zugang, dein Profil, deine Hinweise und deine Verträge in Schifta.",
-        "Your account is deleted immediately and permanently: your access, your profile, your notices and your contracts in Schifta.",
+        "Dein Konto wird sofort und endgültig gelöscht: dein Zugang, dein Profil, deine Hinweise und deine Verträge in Fendara.",
+        "Your account is deleted immediately and permanently: your access, your profile, your notices and your contracts in Fendara.",
         "Twoje konto zostanie usunięte natychmiast i na stałe: dostęp, profil, powiadomienia i umowy w Schifcie.",
-        "Аккаунт удаляется сразу и навсегда: доступ, профиль, уведомления и договоры в Schifta.",
+        "Аккаунт удаляется сразу и навсегда: доступ, профиль, уведомления и договоры в Fendara.",
     ],
     "delete_kept": [
         "Arbeitszeiten, die du für eine Firma erfasst hast, bleiben bei dieser Firma. Sie muss sie nach dem Gesetz aufbewahren (Mindestlohngesetz § 17, Steuerrecht). Ohne Firma werden auch deine Zeiten gelöscht.",
@@ -441,7 +441,7 @@ def main() -> None:
     for i, lang in enumerate(LANGS):
         lines = ['<?xml version="1.0" encoding="utf-8"?>', "<!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->", "<resources>"]
         if lang == "de":
-            lines.append('    <string name="app_name" translatable="false">Schifta</string>')
+            lines.append('    <string name="app_name" translatable="false">Fendara</string>')
         for key, values in S.items():
             assert len(values) == len(LANGS), f"{key}: {len(values)} statt {len(LANGS)} Sprachen"
             value = values[i]

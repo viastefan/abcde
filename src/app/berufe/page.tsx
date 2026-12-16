@@ -11,7 +11,7 @@ import { SITE_URL } from "@/lib/siteurl";
 export const metadata: Metadata = {
   title: `Berufe — ${BRAND.name}`,
   description:
-    "Schifta ist für jeden Beruf gemacht, der draußen arbeitet — mit Schwerpunkt Reinigung: Putzpläne je Objekt, Rundgänge mit Foto-Bericht, Zeiten ohne Zettel.",
+    "Fendara ist für jeden Beruf gemacht, der draußen arbeitet — mit Schwerpunkt Reinigung: Putzpläne je Objekt, Rundgänge mit Foto-Bericht, Zeiten ohne Zettel.",
   alternates: { canonical: "/berufe" },
   openGraph: {
     type: "website",
@@ -102,7 +102,7 @@ export default function BerufePage() {
             </span>
           </span>
           <span className="shrink-0 text-[15px] font-semibold text-primary">
-            Schifta für Reinigung →
+            Fendara für Reinigung →
           </span>
         </Link>
         <div className="mt-12">

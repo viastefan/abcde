@@ -5,7 +5,7 @@ import SiteChat from "@/components/SiteChat";
 
 export const metadata: Metadata = {
   title: `Impressum — ${BRAND.name}`,
-  description: "Impressum und Anbieterangaben zu Schifta.",
+  description: "Impressum und Anbieterangaben zu Fendara.",
   alternates: { canonical: "/impressum" },
   robots: { index: true, follow: true },
 };

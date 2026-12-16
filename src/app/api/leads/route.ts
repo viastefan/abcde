@@ -71,7 +71,7 @@ export async function POST(req: Request) {
   if (lead.contactKind === "email") {
     await sendMail({
       to: lead.contact,
-      subject: `Deine Anfrage bei Schifta: ${lead.topicLabel}`,
+      subject: `Deine Anfrage bei Fendara: ${lead.topicLabel}`,
       html: mailLayout({
         headline: "Danke — wir melden uns.",
         // Bewusst ohne den eingegebenen Namen: Die Bestätigung geht an eine
@@ -88,7 +88,7 @@ export async function POST(req: Request) {
 }
 
 /**
- * Leads ansehen (nur Schifta-Team): erlaubt sind genau die Adressen aus
+ * Leads ansehen (nur Fendara-Team): erlaubt sind genau die Adressen aus
  * SCHIFTA_LEADS_TO (Komma-Liste). Ohne Variable sieht niemand die Leads
  * über die API — Prüfung serverseitig, nie aus dem Client.
  */

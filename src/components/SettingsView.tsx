@@ -582,7 +582,7 @@ export default function SettingsView({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "schifta-meine-daten.json";
+    a.download = "fendara-meine-daten.json";
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -987,7 +987,7 @@ export default function SettingsView({
           Status und dem Verwalten-Link in Primär). */}
       <section className={`${page ? "st-plan" : "mt-6"} rounded-card bg-white p-5 card-soft`}>
         <h3 className="text-[21px] font-bold leading-tight tracking-tight">
-          {tarif ? `Schifta ${tarif.name}` : t("settings.yourPlan")}
+          {tarif ? `Fendara ${tarif.name}` : t("settings.yourPlan")}
         </h3>
         <p className="mt-1.5 text-[15px] font-medium leading-snug text-soft">
           {!tarifStand
@@ -1052,7 +1052,7 @@ export default function SettingsView({
           )}
           <GroupRow icon="globe" title={t("settings.sprache")} onClick={() => setPanel("sprache")} control={<span className="flex shrink-0 items-center gap-1.5 text-[14px] font-semibold text-soft">{LANG_NAMES[lang]}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="text-faint"><path d="M9 5l7 7-7 7" /></svg></span>} />
           <GroupRow icon="file" title={t("settings.licenses")} onClick={() => setPanel("lizenzen")} />
-          {/* Docs-Zugang: die Schifta-Docs auf der Website. */}
+          {/* Docs-Zugang: die Fendara-Docs auf der Website. */}
           <GroupRow icon="book" title={t("settings.docs")} href="/docs" />
           <GroupRow
             icon="play"

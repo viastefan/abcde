@@ -44,7 +44,7 @@ struct MarketPassSheet: View {
         case "abgaben": return T("Um Steuern, Krankenversicherung und Vorsorge kümmere ich mich selbst.")
         case "haftung": return T("Ich bin betrieblich haftpflichtversichert und stehe für meine Arbeit ein.")
         case "team": return T("Wer mit mir kommt, ist selbst selbstständig oder bei mir angemeldet und bekommt mindestens den Mindestlohn.")
-        default: return T("Schifta vermittelt nur. Der Vertrag entsteht zwischen dem Betrieb und mir. Meine Angaben stimmen, und Schifta darf sie speichern und melden, wo das Gesetz es verlangt.")
+        default: return T("Fendara vermittelt nur. Der Vertrag entsteht zwischen dem Betrieb und mir. Meine Angaben stimmen, und Fendara darf sie speichern und melden, wo das Gesetz es verlangt.")
         }
     }
 
