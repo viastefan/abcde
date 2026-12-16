@@ -596,8 +596,8 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
               <span className="cal2-cap cal3-cap-abs" aria-hidden />
               <span className="min-w-0 flex-1">
                 <h4 className="truncate text-[17px] font-bold tracking-tight">
-                  {isTeam ? `${a.userName.split(" ")[0]}, ` : ""}
-                  {tr(`absence.kind.${a.kind}`)}
+                  {/* Bei einem selbst steht nie der eigene Name. */}
+                  {a.userEmail.toLowerCase() === data.me?.toLowerCase() || !isTeam ? (a.kind === "krank" ? tr("absence.meSick") : a.kind === "urlaub" ? tr("absence.meOff") : tr(`absence.kind.${a.kind}`)) : `${a.userName.split(" ")[0]}, ${tr(`absence.kind.${a.kind}`)}`}
                 </h4>
                 {(() => {
                   // Wo fehlt die Person? Die Objekte, an denen sie an dem Tag eingeplant war.

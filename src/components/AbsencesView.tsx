@@ -38,6 +38,7 @@ export default function AbsencesView() {
   const [info, setInfo] = useState<Preview | null>(null);
   const [busy, setBusy] = useState(false);
   const [hint, setHint] = useState("");
+  const [mail, setMail] = useState("");
 
   const load = useCallback(async () => {
     const res = await fetch("/api/absences", { cache: "no-store" }).catch(() => null);
@@ -48,6 +49,7 @@ export default function AbsencesView() {
     // Die API liefert Admins alle Anträge der Firma — hier nur die eigenen
     // (die Firmen-Ansicht mit Entscheidungen steht im Admin-Bereich).
     const myEmail = String(data.me?.email || "").toLowerCase();
+    setMail(myEmail);
     const all: Absence[] = Array.isArray(data.absences) ? data.absences : [];
     setAbsences(all.filter((a) => a.userEmail.toLowerCase() === myEmail));
     setPeople(Array.isArray(data.balances) ? data.balances : []);
@@ -259,7 +261,7 @@ export default function AbsencesView() {
             {open.map((a) => (
               <li key={a.id}>
                 <Avatar name={a.userName} email={a.userEmail} avatarUrl={people.find((p) => p.email.toLowerCase() === a.userEmail.toLowerCase())?.avatarUrl} size={48} />
-                <p className="min-w-0 flex-1"><b>{a.userName}</b>{kindLabel(a.kind)}, {span(a)}{a.note ? `. „${a.note}"` : ""}</p>
+                <p className="min-w-0 flex-1"><b>{a.userEmail.toLowerCase() === mail ? tr("absence.me") : a.userName}</b>{kindLabel(a.kind)}, {span(a)}{a.note ? `. „${a.note}"` : ""}</p>
                 <span className="ab-act">
                   <button type="button" className="is-main" disabled={busy} onClick={() => void patch({ action: "decide", id: a.id, decision: "genehmigt" })}>{tr("sd.approve")}</button>
                   <button type="button" disabled={busy} onClick={() => void patch({ action: "decide", id: a.id, decision: "abgelehnt" })}>{tr("sd.decline")}</button>

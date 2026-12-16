@@ -391,7 +391,7 @@ struct CalendarNativeView: View {
                 ForEach(away) { a in
                     HStack(spacing: 10) {
                         Image(systemName: a.kind == "krank" ? "cross.case.fill" : "airplane").foregroundStyle(Palette.danger)
-                        Text("\(AbsencesView.kindLabel(a.kind))\(a.userName.map { ", " + $0 } ?? "")")
+                        Text(AbsencesView.who(a, me: state.me?.email))
                             .font(Typo.strong).foregroundStyle(Palette.ink)
                         Spacer()
                         if a.status == "offen" || a.status == "beantragt" { Text(T("Beantragt")).font(Typo.small).foregroundStyle(Palette.faint) }

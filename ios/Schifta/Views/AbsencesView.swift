@@ -248,7 +248,7 @@ struct AbsencesView: View {
                         HStack(spacing: 12) {
                             Avatar(name: a.userName ?? "", size: 48, email: a.userEmail)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(a.userName ?? "").font(Typo.strong).foregroundStyle(Palette.ink)
+                                Text(a.userEmail?.lowercased() == state.me?.email.lowercased() ? T("Ich") : a.userName ?? "").font(Typo.strong).foregroundStyle(Palette.ink)
                                 Text(Self.kindLabel(a.kind) + ", " + Self.range(a)).font(Typo.small).foregroundStyle(Palette.soft)
                                 if let n = a.note, !n.isEmpty { Text("„" + n + "“").font(Typo.small).foregroundStyle(Palette.soft) }
                             }
@@ -324,6 +324,17 @@ struct AbsencesView: View {
 
     static func num(_ v: Double) -> String { v == v.rounded() ? String(Int(v)) : String(format: "%.1f", v) }
 
+    /// Bei einem selbst steht nie der eigene Name (Stefan, 16.12.2026).
+    static func who(_ a: AbsenceEntry, me: String?) -> String {
+        if let mail = a.userEmail, let me, mail.lowercased() == me.lowercased() {
+            switch a.kind {
+            case "krank": return T("Ich bin krank")
+            case "urlaub": return T("Ich habe Urlaub")
+            default: return T("Ich") + ", " + kindLabel(a.kind)
+            }
+        }
+        return kindLabel(a.kind) + (a.userName.map { ", " + $0 } ?? "")
+    }
     static func kindLabel(_ k: String) -> String {
         switch k {
         case "urlaub": return T("Urlaub")
