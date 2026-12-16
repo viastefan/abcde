@@ -157,8 +157,16 @@ struct AvenIris: View {
         let dark = scheme == .dark
         let syllable = level.map { 0.12 + 1.1 * $0 } ?? 0.35 + 0.65 * abs(sin(t * 2.7)) * (0.6 + 0.4 * sin(t * 1.3))
         // Kräftig genug auf dem tiefen Schwarzblau und auf Weiß (Stefan, 16.12.2026). Gleiche Werte in gen-aven.py.
-        let near: SIMD3<Double> = dark ? SIMD3(0.97, 0.98, 1) : SIMD3(0.07, 0.075, 0.09)
-        let far: SIMD3<Double> = dark ? SIMD3(0.55, 0.6, 0.72) : SIMD3(0.5, 0.52, 0.57)
+        var near: SIMD3<Double> = dark ? SIMD3(0.97, 0.98, 1) : SIMD3(0.07, 0.075, 0.09)
+        var far: SIMD3<Double> = dark ? SIMD3(0.55, 0.6, 0.72) : SIMD3(0.5, 0.52, 0.57)
+        if launch {
+            // Das Standbild hat einen Ton für hell und dunkel („start" in gen-aven.py). Daraus wird es im Hellen
+            // deutlich, aber nicht schwarz (Stefan, 16.12.2026), im Dunkeln hell.
+            let k = Self.ease(since / 0.6)
+            let nearStart = SIMD3(0.36, 0.4, 0.5), farStart = SIMD3(0.58, 0.62, 0.71)
+            near = nearStart + ((dark ? near : SIMD3(0.26, 0.29, 0.37)) - nearStart) * k
+            far = farStart + ((dark ? far : SIMD3(0.52, 0.56, 0.65)) - farStart) * k
+        }
         // Nur wer in „Mehr" selbst eine Farbe wählt, sieht sie in wenigen Punkten.
         let own: SIMD3<Double>? = launch || Accent.hexIsPlain(Accent.hex) ? nil : Accent.vector(dark: dark)
         let count = grain.count

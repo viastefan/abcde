@@ -9,6 +9,10 @@ A = "ios/Schifta/Assets.xcassets"; I = "public/icons"; T = 13.2
 GOLDEN = math.pi * (3 - 5 ** .5)
 TONE = {"light": ((.50, .52, .57), (.07, .075, .09)), "dark": ((.55, .60, .72), (.97, .98, 1.))}
 
+# Startbild: ein Ton, der auf Weiss UND auf Schwarzblau gut zu sehen ist. Steht das Geraet auf dunkel und die
+# App auf hell, mischt iOS beide Varianten: helle Punkte auf Weiss waren dann fast unsichtbar (16.12.2026).
+TONE["start"] = ((.58, .62, .71), (.36, .40, .50))
+
 def grain(size):
     """Punktzahl und Punktstaerke je Groesse: klein weniger und kraeftigere Punkte, nur die Vorderseite."""
     return (70, 4.4, .5) if size < 17 else (110, 3.3, .46) if size < 24 else (170, 2.7, .44) if size < 34 else (230, 2.15, .4) if size < 60 else (340, 1.7, 0) if size < 120 else (460, 1.4, 0)
@@ -60,7 +64,7 @@ def imageset(name, pt, draw):
 
 def launch(path, px, mode, k):
     # Nicht eingepasst: gleiche Mitte und Groesse wie die Zeichnung in der App.
-    sf = C.ImageSurface(C.FORMAT_ARGB32, px, px); paint(C.Context(sf), dots(LAUNCH, mode, 148, AMP), px / 2, px / 2, k); sf.write_to_png(path)
+    sf = C.ImageSurface(C.FORMAT_ARGB32, px, px); paint(C.Context(sf), dots(LAUNCH, "start", 148, AMP), px / 2, px / 2, k); sf.write_to_png(path)
 
 if __name__ == "__main__":
     W = (1, 1, 1)
