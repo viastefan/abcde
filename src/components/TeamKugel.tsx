@@ -268,6 +268,8 @@ export default function TeamKugel({ bilder, ziehen = false, luecke = false }: { 
                 translate: !ziehen && off[i] ? `${off[i].x}px ${off[i].y}px` : undefined,
                 transitionDelay: entered && !ziehen ? `${c.dly}s` : "0s",
                 "--scx": `${c.scx}px`,
+                "--dx": Math.round((50 - c.tx) * 10) / 10,
+                "--dy": Math.round((50 - c.ty) * 10) / 10,
                 "--scy": `${c.scy}px`,
                 "--so": c.so,
                 "--to": c.to,
