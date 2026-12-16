@@ -27,10 +27,10 @@ export default function HeroStory() {
   useEffect(() => {
     const root = document.documentElement;
     const on = () => {
-      // Kopf bleibt oben im Film, bis der Film hinter ihm verschwindet
+      // Kopf liegt durchsichtig im Film; ab etwas Scrollen geht er weich in den weißen Glaskopf über
       const st = document.querySelector(".hero-stage");
       const bottom = st ? st.getBoundingClientRect().bottom : 0;
-      root.classList.toggle("hero-on", bottom > 76);
+      root.classList.toggle("hero-on", bottom > 76 && window.scrollY < 140);
     };
     on();
     window.addEventListener("scroll", on, { passive: true });

@@ -1560,3 +1560,12 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
   .site-scope main .hero-stage .hero-ap-links { flex-direction: column !important; align-items: stretch !important; gap: 10px !important; width: min(320px, 100%); margin-left: auto; margin-right: auto; }
   .site-scope main .hero-stage .hero-ap-links > * { width: 100% !important; justify-content: center; }
 }
+
+/* Hero: Stapel tiefer, kein Schatten hinter der H1, dezenter Verlauf von unten für Text und Buttons */
+.site-scope main .hero-stage .hero-ap-h1, .site-scope main .hero-stage .hero-ap-h1 .hl, .site-scope main .hero-stage .hero-center .hero-ap-h1.hero-one { text-shadow: none !important; filter: none !important; }
+.site-scope main .hero-stage .hero-film::after { background: linear-gradient(180deg, rgba(8,8,8,.3) 0, rgba(8,8,8,0) 16%, rgba(8,8,8,0) 48%, rgba(8,8,8,.5) 100%) !important; }
+@media (min-width: 640px) { .site-scope main .hero-stage > section.hero-top { bottom: calc(5svh + 90px) !important; } }
+@media (max-width: 639px) {
+  .site-scope main .hero-stage > section.hero-top { bottom: 6svh !important; }
+  .site-scope main .hero-stage .hero-film::after { background: linear-gradient(180deg, rgba(8,8,8,.3) 0, rgba(8,8,8,0) 16%, rgba(8,8,8,0) 40%, rgba(8,8,8,.6) 100%) !important; }
+}
