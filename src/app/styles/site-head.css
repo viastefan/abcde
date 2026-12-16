@@ -1842,3 +1842,15 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
   .site-scope main .hero-stage .hero-ap-links { width: auto !important; align-items: center !important; }
   .site-scope main .hero-stage .hero-ap-links > * { width: auto !important; min-width: 180px; padding-left: 22px !important; padding-right: 22px !important; }
 }
+
+/* Handy: Apple-Play-Knopf mittig im Video (nur wenn pausiert), Tippen aufs Video schaltet um */
+.site-scope main .vr-center { display: none; }
+@media (max-width: 860px) {
+  .site-scope main .vr-stage { cursor: pointer; }
+  .site-scope main .vr-center { position: absolute; left: 50%; top: calc(50% - 16px); z-index: 4; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; border: 0; padding: 0 0 0 4px; display: grid; place-items: center; color: #fff; outline: none; cursor: pointer; opacity: 0; transform: scale(.82); pointer-events: none;
+    background: rgba(60,60,67,.42); -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 12px 32px -12px rgba(0,0,0,.5); transition: opacity .25s ease, transform .25s cubic-bezier(.2,.8,.2,1); }
+  .site-scope main .vr-center.is-paused { opacity: 1; transform: none; pointer-events: auto; }
+  .site-scope main .vr-play { display: none; }
+  .site-scope main .vr-ctl { padding-left: 16px; }
+}

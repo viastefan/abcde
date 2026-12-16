@@ -79,7 +79,7 @@ export default function VideoReihe() {
       <div className="vr-pin">
         <h2 className="vr-h">{t("site.vid.h2a")}<span>{t("site.vid.h2b")}</span></h2>
 
-        <div className="vr-stage">
+        <div className="vr-stage" onClick={(e) => { if (!(e.target as HTMLElement).closest(".vr-ctl")) setPlay((x) => !x); }}>
           <div className="vr-media" key={cur.id}>
             {"real" in cur ? (
               <video ref={vid} poster={cur.poster} muted playsInline preload="metadata"
@@ -94,6 +94,9 @@ export default function VideoReihe() {
               </div>
             )}
           </div>
+          <button type="button" className={`vr-center${play ? "" : " is-paused"}`} onClick={(e) => { e.stopPropagation(); setPlay((x) => !x); }} aria-label={play ? "Pause" : "Play"}>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>
+          </button>
           <div className="vr-ctl">
             <button type="button" className="vr-play" onClick={() => setPlay((x) => !x)} aria-label={play ? "Pause" : "Play"}>
               {play
