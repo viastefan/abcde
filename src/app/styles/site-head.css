@@ -2170,3 +2170,9 @@ html.site-authed .site-login-link { display: none !important; }
 .site-scope main .vr-tx strong { font-weight: 780 !important; }
 .site-scope main .vr-tx .vr-t { font-weight: 620 !important; }
 .site-scope main .vr-tx em { font-weight: 620 !important; }
+
+/* Infobar final: undurchsichtig, ein Ton, inneres p ohne Hintergrund (auch ohne .site-scope-Vorfahre) */
+html .site-bar { background: color-mix(in srgb, var(--color-ink, #000) 5%, var(--color-paper, #fff)) !important; background-image: none !important; }
+html .site-bar p, html .site-bar > * { background: transparent !important; background-image: none !important; box-shadow: none !important; }
+.dark .site-scope .site-bar { background: color-mix(in srgb, #fff 5%, var(--color-paper, #0b0b0a)) !important; }
+.dark .site-scope .site-bar p { background: transparent !important; }

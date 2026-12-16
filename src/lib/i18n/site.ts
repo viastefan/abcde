@@ -44,6 +44,7 @@ const DE: Dict = {
 
   "site.cta.start": "Kostenlos starten",
   "site.cta.login": "Anmelden",
+  "site.cta.docs": "Docs",
 
   // Hero
   "site.hero.line1": "Dienstplan und Zeiterfassung für",
@@ -882,6 +883,7 @@ const EN: Dict = {
 
   "site.cta.start": "Start for free",
   "site.cta.login": "Sign in",
+  "site.cta.docs": "Docs",
 
   "site.hero.line1": "Scheduling and time tracking for",
   "site.hero.line2": "cleaning companies. Hassle-free.",
@@ -1722,6 +1724,7 @@ const PL: Dict = {
 
   "site.cta.start": "Zacznij za darmo",
   "site.cta.login": "Zaloguj się",
+  "site.cta.docs": "Docs",
 
   "site.hero.line1": "Grafik i ewidencja czasu dla",
   "site.hero.line2": "firm sprzątających. Bez stresu.",
@@ -2562,6 +2565,7 @@ const RU: Dict = {
 
   "site.cta.start": "Начать бесплатно",
   "site.cta.login": "Войти",
+  "site.cta.docs": "Docs",
 
   "site.hero.line1": "График и учёт времени",
   "site.hero.line2": "для клининга. Без хлопот.",

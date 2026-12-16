@@ -692,7 +692,7 @@ export default function Iris({
       const sz = propsRef.current.size;
       const count = propsRef.current.mini ? Math.trunc(Math.min(600, Math.max(140, sz * sz * 0.05))) : Math.trunc(Math.min(900, Math.max(150, sz * sz * 0.085 + 130)));
       // Aven trägt überall das Logo (Stefan, 16.12.2026): dieselben Punkte und Farben wie das App-Icon.
-      const logo = tn !== "weiss";
+      const logo = false; // Stefan 16.12.2026: wieder die verformte Aven-Iris (Festag), nicht das Logo-Raster
       const tiny = sz < 60;
       const pts: readonly (readonly number[])[] = logo ? LOGO_DOTS : lattice(count);
       // Präsentation (Stefan, 11.12.2026, 16:08 Uhr): Netz etwas
