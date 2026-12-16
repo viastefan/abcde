@@ -42,11 +42,9 @@ struct WelcomeView: View {
             .padding(.bottom, 6)
         }
         .background(Palette.paper.ignoresSafeArea())
-        .preferredColorScheme(.light)
         .task { await perform() }
         .sheet(isPresented: $showLogin) {
             LoginView()
-                .preferredColorScheme(.light)
                 .schiftaSheet()
         }
         .confirmationDialog(T("Demo ansehen"), isPresented: $showDemoChoice, titleVisibility: .visible) {

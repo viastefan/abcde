@@ -135,7 +135,7 @@ fun TeamScreen(vm: MainViewModel, myEmail: String, onChat: (String) -> Unit) {
     val c = Schifta.colors
     val chats by vm.chats.data.collectAsStateWithLifecycle()
     val unread = chats?.conversations.orEmpty().associate { it.person.email.lowercase() to it.unread }
-    val room = chats?.conversations.orEmpty().firstOrNull { it.person.role == "room" }
+    val room = chats?.conversations.orEmpty().firstOrNull { it.person.email.startsWith("room:") }
     ResourceList(
         vm.overview,
         title = stringResource(R.string.team_title),
