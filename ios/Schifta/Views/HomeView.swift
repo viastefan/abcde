@@ -221,7 +221,7 @@ struct HomeView: View {
                 selectedSite = name
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { startTapped() }
             }
-            .presentationDetents([.medium, .large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            .presentationDetents([.medium, .large]).schiftaSheet()
         }
         .alert(T("Schicht beenden?"), isPresented: $confirmEnd) {
             Button(T("Abbrechen"), role: .cancel) {}
@@ -663,8 +663,8 @@ struct ShiftCard: View {
                         Spacer(minLength: 0)
                     }
                     .padding(14)
-                    .background(Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.white.opacity(0.35), lineWidth: 1))
+                    .background(Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(Color.white.opacity(0.35), lineWidth: 1))
                 }
             }
 
@@ -728,7 +728,7 @@ struct ShiftCard: View {
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 
@@ -920,7 +920,7 @@ struct LocationIntroSheet: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .pageBackground()
         .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
+        .schiftaSheet()
     }
 }
 

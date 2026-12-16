@@ -133,10 +133,10 @@ struct RoomsSection: View {
         }
         .task(id: site) { await model.load(site) }
         .sheet(item: $picked) { r in
-            RoomPage(id: r.id, model: model).presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            RoomPage(id: r.id, model: model).presentationDetents(Metrics.tall).schiftaSheet()
         }
         .sheet(isPresented: $walk) {
-            EveningWalk(model: model).presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            EveningWalk(model: model).presentationDetents(Metrics.tall).schiftaSheet()
         }
     }
 
@@ -218,8 +218,8 @@ struct RoomsSection: View {
                 if d != nil { Image(systemName: "checkmark.circle.fill").font(.mark(25, .bold)).foregroundStyle(Color(hex: 0x2F9A5C)).accessibilityLabel(T("Erledigt")) }
             }
             .padding(.horizontal, 14).padding(.vertical, 11).frame(minHeight: 64)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .contentShape(.dragPreview, RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .contentShape(.dragPreview, RoundedRectangle(cornerRadius: 28, style: .continuous))
         }
         .buttonStyle(PressStyle())
     }
@@ -453,7 +453,7 @@ private struct RoomPage: View {
                     }
                     if model.canEdit {
                         TextField(T("Worauf kommt es hier an?"), text: $focusText, axis: .vertical).lineLimit(1...4).font(Typo.body).foregroundStyle(Palette.ink)
-                            .padding(18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                            .padding(18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
                     } else if let f = r.focus, !f.isEmpty {
                         Text(f).font(Typo.section).foregroundStyle(Palette.ink)
                     }
@@ -463,7 +463,7 @@ private struct RoomPage: View {
                             VStack(alignment: .leading, spacing: 12) {
                                 Label(T("Erledigt"), systemImage: "checkmark.circle.fill").font(Typo.section).foregroundStyle(Color(hex: 0x2F9A5C))
                                 Text([d.name, T("%@ Uhr", Fmt.time(iso: d.at))].compactMap { $0 }.joined(separator: ", ")).font(Typo.body).foregroundStyle(Palette.soft)
-                                if let u = absoluteURL(d.photo) { AsyncImage(url: u) { $0.image?.resizable().scaledToFit() }.clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous)) }
+                                if let u = absoluteURL(d.photo) { AsyncImage(url: u) { $0.image?.resizable().scaledToFit() }.clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)) }
                                 Button { Task { await model.act("undone", id) } } label: { Text(T("Doch nicht fertig")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 50).background(Palette.fill, in: Capsule()) }.buttonStyle(PressStyle())
                             }
                         }
@@ -506,14 +506,14 @@ private struct RoomPage: View {
             ForEach(r.photos ?? []) { p in
                 Color.clear.aspectRatio(1, contentMode: .fit)
                     .overlay { AsyncImage(url: absoluteURL(p.url)) { $0.image?.resizable().scaledToFill() } }
-                    .background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                     .contextMenu { if model.canEdit { Button(role: .destructive) { Task { await model.act("unphoto", id, ["photo": p.id]) } } label: { Label(T("Foto entfernen"), systemImage: "trash") } } }
             }
             if model.canEdit {
                 Button { camera = .info } label: {
                     Color.clear.aspectRatio(1, contentMode: .fit)
                         .overlay { VStack(spacing: 6) { Image(systemName: "camera.fill").font(.mark(22, .bold)); Text(T("Foto dazu")).font(Typo.small.weight(.bold)) }.foregroundStyle(Palette.ink) }
-                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 }
                 .buttonStyle(PressStyle())
             }
@@ -587,7 +587,7 @@ struct EveningWalk: View {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                     ForEach(Array(shots.enumerated()), id: \.offset) { i, s in
                         Color.clear.aspectRatio(1, contentMode: .fit).overlay { Image(uiImage: s).resizable().scaledToFill() }
-                            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                             .overlay(alignment: .topTrailing) {
                                 Button { withAnimation(.schifta) { _ = shots.remove(at: i) } } label: { Image(systemName: "xmark").font(.mark(12, .heavy)).foregroundStyle(.white).frame(width: 30, height: 30).background(.black.opacity(0.5), in: Circle()).padding(6) }
                                     .accessibilityLabel(T("Foto entfernen"))
@@ -610,7 +610,7 @@ struct EveningWalk: View {
                     Text(sub).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading)
                 }
             }
-            .padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
         }
         .buttonStyle(PressStyle())
     }
@@ -627,7 +627,7 @@ struct EveningWalk: View {
                     Spacer(minLength: 0)
                     if let p = x.photo, shots.indices.contains(p) { Image(uiImage: shots[p]).resizable().scaledToFill().frame(width: 50, height: 50).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous)) }
                 }
-                .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             }
             PrimaryButton(title: T("Für morgen übernehmen"), isLoading: model.busy) {
                 Task {
@@ -667,7 +667,7 @@ struct RoomsTodayStrip: View {
                                         Text(p.site).font(Typo.small).foregroundStyle(Palette.soft)
                                     }
                                 }
-                                .padding(.leading, 9).padding(.trailing, 18).padding(.vertical, 8).background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                                .padding(.leading, 9).padding(.trailing, 18).padding(.vertical, 8).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                             }
                             .buttonStyle(PressStyle())
                         }
@@ -681,7 +681,7 @@ struct RoomsTodayStrip: View {
         .task { await load() }
         .sheet(item: $open, onDismiss: { Task { await load() } }) { p in
             ScrollView { RoomsSection(site: p.id).padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32) }
-                .background(Palette.paper).presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                .background(Palette.paper).presentationDetents(Metrics.tall).schiftaSheet()
         }
     }
 

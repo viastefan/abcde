@@ -69,7 +69,7 @@ struct WalkNativeView: View {
             }
         }
         .sheet(item: $report) { w in
-            WalkReportSheet(walk: w).presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            WalkReportSheet(walk: w).presentationDetents(Metrics.tall).schiftaSheet()
         }
     }
 
@@ -108,7 +108,7 @@ struct WalkNativeView: View {
             }
         }
         .padding(22)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 38, style: .continuous))
     }
 
     private func row(_ w: WalkItem) -> some View {
@@ -251,11 +251,11 @@ struct WalkLiveView: View {
                     Group {
                         if let shot { Image(uiImage: shot).resizable().scaledToFill() } else { Image(systemName: "camera.fill").font(.mark(22, .bold)).foregroundStyle(Palette.ink) }
                     }
-                    .frame(width: 58, height: 58).background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .frame(width: 58, height: 58).background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(shot == nil ? T("Foto aufnehmen") : T("Foto ersetzen"))
                 TextField(T("Was siehst du?"), text: $note, axis: .vertical).lineLimit(1...4).focused($typing).font(Typo.body).foregroundStyle(Palette.ink)
-                    .padding(.horizontal, 18).padding(.vertical, 17).background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .padding(.horizontal, 18).padding(.vertical, 17).background(Palette.fill, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
                 if canAdd {
                     Button { add() } label: {
                         Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "arrow.up").font(.mark(20, .heavy)).foregroundStyle(Palette.startGlyph) } }
@@ -352,7 +352,7 @@ struct WalkReportSheet: View {
                             Text("\(n)").font(.pt(32, .heavy)).foregroundStyle(Color(hex: g.hex))
                             Text(g.title).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.7)
                         }
-                        .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Color(hex: g.hex).opacity(0.11), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Color(hex: g.hex).opacity(0.11), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                         .accessibilityElement(children: .combine)
                     }
                 }

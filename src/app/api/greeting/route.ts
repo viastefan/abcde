@@ -251,10 +251,19 @@ export async function GET(req: Request) {
   }
 
   const fills: GreetingFills = { anrede, ...lage.fills };
-  const picked = pickGreeting(lage.group, fills, avoid, me.email.toLowerCase());
+  const picked = pickGreeting(lage.group, fills, avoid ? avoid.replace(new RegExp(`^(Guten \\S+|Hallo) ${firstName(me.name).replace(/[^\p{L}\p{N}-]/gu, ".")}(?=[,.!])`, "u"), "$1") : avoid, me.email.toLowerCase());
+
+  // Oben steht immer der Name (Stefan, 16.12.2026): „Guten Morgen Stefan, …".
+  const vorname = firstName(me.name);
+  const start = /^(Guten Morgen|Guten Tag|Guten Abend|Hallo)(?=[,.!])/;
+  const text = !vorname || picked.text.includes(vorname)
+    ? picked.text
+    : start.test(picked.text)
+      ? picked.text.replace(start, `$1 ${vorname}`)
+      : `${anrede} ${vorname}, ${picked.text}`;
 
   return NextResponse.json({
-    text: picked.text,
+    text,
     kind: lage.kind,
     group: lage.group,
     template: picked.index,

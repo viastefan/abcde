@@ -367,6 +367,6 @@ struct AvenVoiceView: View {
                 }
             }.buttonStyle(PressStyle())
         }
-        .padding(18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .padding(18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
     }
 }

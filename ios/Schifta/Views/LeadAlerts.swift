@@ -81,7 +81,7 @@ struct DueCard: View {
         .padding(18)
         .background(due.state == "ueberfaellig" ? Palette.tintCopper : Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
         .sheet(isPresented: $plan, onDismiss: { Task { await model.load() } }) {
-            NewTaskSheet(presetSite: due.siteName, presetTitle: due.name).presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            NewTaskSheet(presetSite: due.siteName, presetTitle: due.name).presentationDetents(Metrics.tall).schiftaSheet()
         }
     }
 
@@ -172,7 +172,7 @@ struct LeadAlerts: View {
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
             }
             .background(Palette.paper)
-            .presentationDetents([.medium, .fraction(0.88)]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            .presentationDetents([.medium, .fraction(0.88)]).schiftaSheet()
         }
         .onChange(of: hot.isEmpty) { _, none in if none { popup = false } }
     }

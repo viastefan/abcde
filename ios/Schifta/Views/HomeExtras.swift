@@ -218,8 +218,8 @@ struct NewsStrip: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(urgent ? tint.opacity(0.10) : Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(tint.opacity(urgent ? 0.5 : 0.22), lineWidth: urgent ? 1.5 : 1))
+        .background(urgent ? tint.opacity(0.10) : Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(tint.opacity(urgent ? 0.5 : 0.22), lineWidth: urgent ? 1.5 : 1))
     }
 
     private func dismiss(_ item: AppNotification) {

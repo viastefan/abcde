@@ -47,8 +47,7 @@ struct WelcomeView: View {
         .sheet(isPresented: $showLogin) {
             LoginView()
                 .preferredColorScheme(.light)
-                .presentationDragIndicator(.visible)
-                .presentationCornerRadius(40)
+                .schiftaSheet()
         }
         .confirmationDialog(T("Demo ansehen"), isPresented: $showDemoChoice, titleVisibility: .visible) {
             Button(T("Als Leitung")) { startDemo(asWorker: false) }

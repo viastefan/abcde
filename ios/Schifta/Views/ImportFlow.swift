@@ -67,7 +67,7 @@ struct ImportSourceGrid: View {
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 14).frame(maxWidth: .infinity, minHeight: 58)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 }
                 .buttonStyle(PressStyle())
             }
@@ -551,7 +551,7 @@ struct ImportFlow: View {
                 ImportRowEditor(title: d.kind.title, fields: model.fieldList(d.kind), draft: d, index: row.id,
                                 errors: model.checks.indices.contains(row.id) ? model.checks[row.id].errors : [],
                                 save: { model.save(row.id, $0) }, remove: { model.remove(row.id) })
-                    .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                    .presentationDetents(Metrics.tall).schiftaSheet()
             }
         }
         .interactiveDismissDisabled(model.busy)
@@ -584,7 +584,7 @@ struct ImportFlow: View {
             Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(main ? Palette.startGlyph.opacity(0.6) : Palette.faint)
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(main ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(main ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
     }
 
     private var waysPage: some View {
@@ -777,7 +777,7 @@ struct ImportFlow: View {
             Image(systemName: "pencil").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     private func finish(_ d: ImportModel.Draft) -> some View {
@@ -820,7 +820,7 @@ struct ImportFlow: View {
                         .buttonStyle(PressStyle()).disabled(model.busy)
                     }
                 }
-                .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             }
             PrimaryButton(title: T("Fertig")) { dismiss() }
             Button { withAnimation(.schifta) { model.error = nil; model.consent = false; model.stage = .ways } } label: {

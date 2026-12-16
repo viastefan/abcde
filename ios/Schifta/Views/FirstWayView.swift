@@ -31,7 +31,7 @@ struct FirstWayView: View {
         .refreshable { await state.reloadAccount() }
         .sheet(isPresented: $showProfile, onDismiss: { if market.data?.me != nil { Task { await state.refreshCompany() } } }) {
             MarketProfileSheet(model: market)
-                .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                .presentationDetents(Metrics.tall).schiftaSheet()
         }
     }
 

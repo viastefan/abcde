@@ -32,8 +32,7 @@ struct PlusMenu: View {
             .sheet(isPresented: $hub, onDismiss: { if let p = pending { pending = nil; go(p) } }) {
                 CreateHubSheet(order: order) { pending = $0 }
                     .presentationDetents([.height(CreateHubSheet.height(for: order.count))])
-                    .presentationDragIndicator(.visible)
-                    .presentationCornerRadius(40)
+                    .schiftaSheet()
             }
             // Aven immer als ganze Seite, egal woher.
             .fullScreenCover(isPresented: $aven) { AvenAskSheet().environmentObject(state).preferredColorScheme(state.theme.scheme) }
@@ -48,7 +47,7 @@ struct PlusMenu: View {
                     default: EmptyView()
                     }
                 }
-                .presentationDetents(Metrics.tall).presentationDragIndicator(kind == .invite ? .hidden : .visible).presentationCornerRadius(40)
+                .presentationDetents(Metrics.tall).schiftaSheet()
             }
         }
     }
@@ -159,7 +158,7 @@ struct NewTaskSheet: View {
                                         }
                                     }
                                     .padding(.horizontal, 14).padding(.vertical, 12)
-                                    .background(Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                    .background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                                 }
                             }
                         }
@@ -352,8 +351,10 @@ struct AvatarButton: View {
 
     var body: some View {
         Button { Haptics.tap(); state.profileOpen = true } label: {
-            Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 36, email: state.me?.email, ring: true)
-                .frame(width: 36, height: 36)
+            Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 44, email: state.me?.email, ring: true)
+                // Genau so groß wie das Plus gegenüber (44 pt).
+                .frame(width: 44, height: 44)
+                .fixedSize()
                 .contentShape(Circle())
         }
         .buttonStyle(PressStyle())

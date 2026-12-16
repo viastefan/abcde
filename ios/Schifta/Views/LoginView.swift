@@ -254,9 +254,9 @@ private struct CodeBoxes: View {
                     .monospacedDigit()
                     .foregroundStyle(failed ? Palette.danger : Palette.ink)
                     .frame(maxWidth: .infinity, minHeight: 64)
-                    .background(failed ? Palette.danger.opacity(0.08) : Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(failed ? Palette.danger.opacity(0.08) : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .overlay {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
                             .strokeBorder(Palette.ink, lineWidth: next && !failed ? 2 : 0)
                     }
             }

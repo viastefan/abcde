@@ -80,7 +80,6 @@ struct InvitationSheet: View {
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 30).padding(.bottom, 16)
         }
-        .overlay(alignment: .top) { Capsule().fill(Palette.ink.opacity(0.2)).frame(width: 38, height: 5).padding(.top, 5).allowsHitTesting(false).accessibilityHidden(true) }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }
         .pageBackground()
@@ -142,7 +141,7 @@ struct InvitationSheet: View {
             }
         }
         .padding(.horizontal, 20).padding(.vertical, 8)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
     }
 
     private func history(_ steps: [Invitation.Step]) -> some View {

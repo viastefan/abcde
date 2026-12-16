@@ -105,7 +105,7 @@ struct ShiftEventsList: View {
                     VStack(spacing: 14) { ForEach(Array(rest.enumerated()), id: \.offset) { _, e in line(e) } }
                 }
             } else {
-                RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.fill).frame(height: 52)
+                RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.fill).frame(height: 52)
             }
         }
         .task {
@@ -271,7 +271,7 @@ struct DayWagesCard: View {
                                 Text(d.formatted(.dateTime.day())).font(Typo.section)
                             }
                             .foregroundStyle(on ? Palette.startGlyph : Palette.ink).frame(width: 52, height: 64)
-                            .background(on ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                            .background(on ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                         }
                         .buttonStyle(PressStyle()).id(d).accessibilityLabel(Fmt.dayLong(d)).accessibilityAddTraits(on ? .isSelected : [])
                     }

@@ -505,7 +505,7 @@ struct NoticeModifier: ViewModifier {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 12)
-                    .background(Palette.ink, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .background(Palette.ink, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                     .padding(.horizontal, 20)
                     .padding(.top, 8)
                     .transition(.move(edge: .top).combined(with: .opacity))
@@ -805,5 +805,34 @@ private final class ClearBlurView: UIVisualEffectView {
                 sub.isHidden = true
             }
         }
+    }
+}
+
+// MARK: - Fenster von unten
+
+/// Griff aus feinem Glas: bricht das Licht von dem, was darunter vorbeizieht (Stefan, 16.12.2026).
+struct SheetGrip: View {
+    var body: some View {
+        let shape = Capsule()
+        Group {
+            if #available(iOS 26.0, *) {
+                shape.fill(Palette.ink.opacity(0.14)).frame(width: 44, height: 6).glassEffect(.clear, in: shape)
+            } else {
+                shape.fill(.ultraThinMaterial).frame(width: 44, height: 6).overlay(shape.fill(Palette.ink.opacity(0.18)))
+            }
+        }
+        .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0.06)], startPoint: .top, endPoint: .bottom), lineWidth: 0.7))
+        .padding(.top, 8)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// Ein Aussehen für jedes Fenster von unten: Glas-Griff und runde Ecken.
+    func schiftaSheet() -> some View {
+        overlay(alignment: .top) { SheetGrip().ignoresSafeArea(edges: .top) }
+            .presentationDragIndicator(.hidden)
+            .presentationCornerRadius(Metrics.sheetRadius)
     }
 }

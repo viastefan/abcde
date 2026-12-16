@@ -32,8 +32,8 @@ struct RegionPage: View {
                                 Text(c.name).font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                             }
                             .frame(maxWidth: .infinity).padding(.vertical, 18).padding(.horizontal, 4)
-                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                            .overlay { if on { RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Palette.ink, lineWidth: 2.5) } }
+                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                            .overlay { if on { RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Palette.ink, lineWidth: 2.5) } }
                         }
                         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                     }

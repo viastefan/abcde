@@ -119,7 +119,7 @@ struct TimesheetView: View {
         .pageTitle(T("Stundenzettel"))
         .quickLookPreview($pdfURL)
         .sheet(isPresented: $showExport) {
-            TimesheetExportSheet().presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(36)
+            TimesheetExportSheet().presentationDetents(Metrics.tall).schiftaSheet()
         }
         .refreshable {
             await state.refreshShifts()

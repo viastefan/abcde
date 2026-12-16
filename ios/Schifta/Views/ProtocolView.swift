@@ -105,7 +105,7 @@ struct ProtocolView: View {
             Text(ok ? T("Jeder Eintrag trägt eine Nummer und hängt am Eintrag davor. Ändert jemand etwas nachträglich, fällt es hier auf.") : T("Ein Eintrag wurde nachträglich verändert oder entfernt.")).font(Typo.small).foregroundStyle(.white.opacity(0.75))
         }
         .padding(22).frame(maxWidth: .infinity, alignment: .leading)
-        .background(LinearGradient(colors: [Color(hex: 0x2B2622), Color(hex: 0x16130F)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .background(LinearGradient(colors: [Color(hex: 0x2B2622), Color(hex: 0x16130F)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 36, style: .continuous))
         .onAppear { shown = true }
     }
     private var sealLine: String {
@@ -181,7 +181,7 @@ struct ProtocolView: View {
                 ForEach(Array(d.items.enumerated()), id: \.element.id) { i, e in row(e, last: i == d.items.count - 1) }
             }
             .padding(.vertical, 8).padding(.horizontal, 16)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
         }
         .transition(.opacity)
     }

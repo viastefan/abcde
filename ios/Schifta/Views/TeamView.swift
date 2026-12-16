@@ -81,9 +81,9 @@ struct TeamView: View {
             .sheet(item: $opened) { i in
                 InvitationSheet(invitation: i) { await reload() }
                     .environmentObject(state)
-                    .presentationDetents(Metrics.tall).presentationDragIndicator(.hidden).presentationCornerRadius(40)
+                    .presentationDetents(Metrics.tall).schiftaSheet()
             }
-            .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents(Metrics.tall).presentationDragIndicator(.hidden).presentationCornerRadius(40) }
+            .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents(Metrics.tall).schiftaSheet() }
         }
     }
 
@@ -119,7 +119,7 @@ struct TeamView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 36, style: .continuous))
     }
 
     /// Offene Einladungen: jede eine eigene runde Box. Antippen zeigt alle Einzelheiten.
@@ -147,8 +147,8 @@ struct TeamView: View {
                             }
                             .padding(.horizontal, 18).padding(.vertical, 16)
                             .background { PendingGlow() }
-                            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-                            .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+                            .contentShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
                         }
                         .buttonStyle(PressStyle())
                         .accessibilityHint(T("Zeigt alle Einzelheiten"))
@@ -175,7 +175,7 @@ struct TeamView: View {
                             row(m)
                                 .padding(6)
                                 .background { PendingGlow() }
-                                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                                .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
                         }
                     }
                 } else {
@@ -183,7 +183,7 @@ struct TeamView: View {
                         ForEach(list) { m in row(m) }
                     }
                     .padding(6)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
                 }
             }
         }
@@ -354,8 +354,8 @@ struct SitesView: View {
         .refreshable { await load() }
         .task { await load() }
         .navigationDestination(item: $selected) { ObjectDetailView(row: $0) }
-        .sheet(isPresented: $creating) { SiteEditorSheet(onDone: { Task { await load() } }).presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40) }
-        .sheet(item: $editing) { rec in SiteEditorSheet(existing: rec, onDone: { Task { await load() } }).presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40) }
+        .sheet(isPresented: $creating) { SiteEditorSheet(onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(item: $editing) { rec in SiteEditorSheet(existing: rec, onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }
     }
 
     private func row(for item: Item) -> ObjectRow {
@@ -373,7 +373,7 @@ struct SitesView: View {
                     PlaceImage(name: item.name, imageUrl: rec?.imageUrl ?? r.imageUrl,
                                coordinate: state.sites.first { $0.name.lowercased() == item.name.lowercased() }.flatMap { s in s.lat.flatMap { la in s.lng.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } } },
                                size: CGSize(width: 200, height: 200), address: item.address)
-                        .frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                         .overlay(alignment: .bottomTrailing) { SiteBadge(name: item.name, size: 24).offset(x: 6, y: 6) }
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.name).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2)
@@ -399,7 +399,7 @@ struct SitesView: View {
             }
         }
         .padding(14)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
     }
 
     private func mapURL(_ item: Item) -> URL? {

@@ -77,9 +77,9 @@ struct SiteEditorSheet: View {
     private var photoField: some View {
         PhotosPicker(selection: $photoItem, matching: .images) {
             ZStack {
-                RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Palette.surface)
+                RoundedRectangle(cornerRadius: 32, style: .continuous).fill(Palette.surface)
                 if let d = photoData, let ui = UIImage(data: d) {
-                    Image(uiImage: ui).resizable().scaledToFill().clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                    Image(uiImage: ui).resizable().scaledToFill().clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
                 } else {
                     VStack(spacing: 8) {
                         Image("i3d-objekte").resizable().scaledToFit().frame(width: 54, height: 54)
@@ -201,8 +201,6 @@ struct InviteSheet: View {
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 24).padding(.bottom, 12)
         }
-        // Eigener Griff, etwas höher als der vom System (Stefan, 15.12.2026).
-        .overlay(alignment: .top) { Capsule().fill(Palette.ink.opacity(0.2)).frame(width: 38, height: 5).padding(.top, 5).allowsHitTesting(false).accessibilityHidden(true) }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }

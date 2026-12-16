@@ -88,8 +88,7 @@ struct LiveView: View {
         .sheet(item: $mapPerson) { person in
             PersonMapSheet(person: person, geo: geos[person.id])
                 .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
-                .presentationCornerRadius(40)
+                .schiftaSheet()
         }
         .toolbar {
             if !embedded { ToolbarItem(placement: .topBarLeading) { ProjectMenu() } }
@@ -209,8 +208,8 @@ private struct LiveHero: View {
         }
         .frame(maxWidth: .infinity).padding(.vertical, 24).padding(.horizontal, 18)
         .background {
-            RoundedRectangle(cornerRadius: 34, style: .continuous).fill(Palette.surface)
-                .overlay { RoundedRectangle(cornerRadius: 34, style: .continuous).fill(RadialGradient(colors: [Palette.live.opacity(members.isEmpty ? 0.06 : 0.2), .clear], center: .top, startRadius: 0, endRadius: 260)) }
+            RoundedRectangle(cornerRadius: 38, style: .continuous).fill(Palette.surface)
+                .overlay { RoundedRectangle(cornerRadius: 38, style: .continuous).fill(RadialGradient(colors: [Palette.live.opacity(members.isEmpty ? 0.06 : 0.2), .clear], center: .top, startRadius: 0, endRadius: 260)) }
         }
         .accessibilityElement(children: .ignore).accessibilityLabel(headline)
     }
@@ -239,7 +238,7 @@ private struct LiveMap: View {
         }
         .mapControlVisibility(.hidden)
         .frame(height: 230)
-        .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 38, style: .continuous))
     }
 }
 
@@ -377,7 +376,7 @@ struct PersonMapSheet: View {
                 Map(initialPosition: .region(MKCoordinateRegion(center: coord, latitudinalMeters: 700, longitudinalMeters: 700))) {
                     Marker(person.displayName, coordinate: coord)
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
             }
         }
         .padding(20)
