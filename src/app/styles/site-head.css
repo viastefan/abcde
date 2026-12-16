@@ -2741,3 +2741,27 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
   .site-scope.site-scope main .pt-calc-n { grid-column: 1 / -1; }
   .site-scope.site-scope main .pt-calc input[type=range] { flex: 1; width: auto; min-width: 0; }
 }
+
+/* Garantie: Hinweis-Chips + Sheet (Desktop Pop-up, Handy Karte mit Griff) */
+.site-scope.site-scope main .pt-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.site-scope.site-scope main .pt-chip { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; letter-spacing: -.01em; color: var(--color-ink); background: color-mix(in srgb, var(--color-paper, #fff) 62%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); outline: none !important; }
+.dark .site-scope.site-scope main .pt-chip { background: rgba(255,255,255,.1); }
+.site-scope.site-scope main .pt-chip.is-link { cursor: pointer; color: var(--site-link); }
+.site-scope.site-scope main .pt-chip.is-link:hover { background: color-mix(in srgb, var(--site-link) 14%, transparent); }
+.gar { padding: 4px 4px 12px; color: #1d1d1f; }
+.dark .gar { color: #f5f5f7; }
+.gar-lead { margin: 6px 0 0; font-size: 15px; font-weight: 700; opacity: .6; }
+.gar-num { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 22px; }
+.gar-num b { font-size: clamp(48px, 9vw, 68px); line-height: 1; font-weight: 850; letter-spacing: -.05em; }
+.gar-num span { font-size: 14.5px; font-weight: 650; opacity: .6; }
+.gar-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.gar-list li { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 20px; background: rgba(120,120,128,.1); }
+.gar-list img { flex: none; width: 54px; height: 54px; object-fit: contain; background: none; filter: drop-shadow(0 6px 8px rgba(0,0,0,.18)); }
+.gar-list b { display: block; font-size: 17px; font-weight: 800; letter-spacing: -.025em; }
+.gar-list p { margin: 3px 0 0; font-size: 14.5px; line-height: 1.38; font-weight: 550; opacity: .72; }
+.gar-rk { margin: 26px 0 8px; font-size: 13.5px; font-weight: 800; opacity: .55; }
+.gar-klein { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.gar-klein li { position: relative; padding-left: 18px; font-size: 14px; line-height: 1.42; font-weight: 550; opacity: .78; }
+.gar-klein li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .5; }
+.gar-h { margin: 0; padding-right: 56px; font-size: 24px; font-weight: 850; letter-spacing: -.04em; }
+.gar-lead { margin-top: 4px; }
