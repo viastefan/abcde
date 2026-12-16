@@ -171,6 +171,7 @@ data class Member(
     val role: String? = null,
     /** "worker" | "client" | "admin" */
     val memberRole: String? = null,
+    val avatarUrl: String? = null,
 )
 
 @Serializable
@@ -187,6 +188,7 @@ data class Me(
     val email: String = "",
     val role: String? = null,
     val memberRole: String? = null,
+    val avatarUrl: String? = null,
 ) {
     /** Leitung = Rolle „lead" (wie `user.role === "lead"` in den Routen). */
     val isLead: Boolean get() = role == "lead"
@@ -195,13 +197,14 @@ data class Me(
     val isClient: Boolean get() = !isLead && memberRole == "client"
 }
 
+@Serializable data class GreetingResponse(val text: String? = null)
 @Serializable data class CompanyRef(val id: String = "", val name: String = "")
 @Serializable data class ProfileResponse(val me: Me? = null, val company: CompanyRef? = null)
 
 // ── Chat (/api/chat) ────────────────────────────────────────────────────
 
 @Serializable
-data class Person(val name: String = "", val email: String = "", val role: String? = null)
+data class Person(val name: String = "", val email: String = "", val role: String? = null, val avatarUrl: String? = null)
 
 @Serializable
 data class LastMessage(val body: String = "", val createdAt: String? = null, val fromEmail: String? = null)
@@ -310,6 +313,7 @@ data class OverviewMember(
     val name: String = "",
     val email: String = "",
     val memberRole: String? = null,
+    val avatarUrl: String? = null,
     val active: OverviewActive? = null,
     val todayShifts: List<OverviewShift> = emptyList(),
     val todayPlan: List<OverviewPlan> = emptyList(),

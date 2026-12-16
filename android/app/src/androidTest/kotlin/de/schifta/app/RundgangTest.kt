@@ -124,30 +124,29 @@ class RundgangTest {
         photo("start")
         need(s(R.string.demo_view)).click()
         need(s(role)).click()
-        need(s(R.string.tab_tasks), 60_000)
+        need(s(R.string.tab_plan), 60_000)
         device.waitForIdle(3_000)
     }
 
     private fun signOut() {
-        val initials = device.findObject(By.desc(s(R.string.settings_title))) ?: return
-        initials.click()
+        need(s(R.string.settings_title)).click()
         reach(s(R.string.sign_out))?.click()
         find(s(R.string.demo_view), 20_000)
     }
 
-    private fun tabs(prefix: String) {
-        listOf(R.string.tab_tasks, R.string.tab_plan, R.string.tab_chat, R.string.tab_inbox, R.string.tab_today).forEach { id ->
-            need(s(id)).click()
-            Thread.sleep(2_500)
+    private fun tabs(prefix: String, isLead: Boolean) {
+        val list = if (isLead) listOf(R.string.team_title, R.string.sites_title, R.string.tab_plan) else listOf(R.string.tab_tasks, R.string.tab_plan, R.string.tab_chat)
+        (list + listOf(R.string.settings_title, R.string.tab_today)).forEach { id ->
+            bar(id)
+            Thread.sleep(1_500)
             photo("$prefix-" + context.resources.getResourceEntryName(id))
             if (device.hasObject(By.text(s(R.string.error_generic)))) problems += "$prefix: Fehler in ${s(id)}"
         }
     }
 
     private fun areas(prefix: String, isLead: Boolean) {
-        (reach(s(R.string.hub_title)) ?: run { photo("fehlt"); fail("Alle Bereiche fehlt"); return }).click()
-        need(s(R.string.group_work))
-        photo("$prefix-bereiche")
+        bar(R.string.settings_title)
+        need(s(R.string.timesheet_title))
         Area.entries.filter { it.query(isLead) != null }.forEach { area ->
             val row = reach(s(area.title))
             if (row == null) {
@@ -173,17 +172,28 @@ class RundgangTest {
             if (!old && texts < 3) problems += "$prefix: ${area.key} bleibt leer"
             if (device.currentPackageName != context.packageName) problems += "$prefix: ${area.key} hat die App verlassen"
             device.pressBack()
-            if (find(s(R.string.hub_title), 8_000) == null) problems += "$prefix: zurück aus ${area.key} geht nicht"
+            if (find(s(R.string.tab_plan), 8_000) == null) problems += "$prefix: zurück aus ${area.key} geht nicht"
         }
-        device.pressBack()
+    }
+
+    /** Ein Reiter der unteren Leiste: derselbe Name kann auch weiter oben stehen. */
+    private fun bar(@StringRes id: Int) {
+        need(s(id))
+        fresh()
+        device.findObjects(By.text(s(id))).maxByOrNull { runCatching { it.visibleCenter.y }.getOrDefault(0) }?.click()
+        Thread.sleep(1_200)
     }
 
     @Test
     fun mitarbeiter() {
         demo(R.string.demo_as_worker)
         // Schicht: starten ohne Standort, Pause, weiter, beenden.
-        need(s(R.string.start_shift))
-        (device.findObject(By.desc(s(R.string.start_shift))) ?: need(s(R.string.start_shift))).click()
+        need(s(R.string.start_shift)).click()
+        // Ohne gewähltes Objekt fragt die App zuerst, wo gearbeitet wird.
+        find("Praxis Dr. Sommer", 6_000)?.click()
+        Thread.sleep(1_200)
+        photo("ma-objekt")
+        need(s(R.string.start_shift)).click()
         // Auf kleinen Bildschirmen steht die Taste weiter unten.
         if (find(s(R.string.location_title), 8_000) != null) reach(s(R.string.location_decline))?.click()
         need(s(R.string.pause), 30_000)
@@ -201,9 +211,8 @@ class RundgangTest {
         (reach(s(R.string.end_now)) ?: need(s(R.string.end_now))).click()
         need(s(R.string.start_shift), 30_000)
         photo("ma-fertig")
-        tabs("ma")
+        tabs("ma", isLead = false)
         chat("ma")
-        need(s(R.string.tab_today)).click()
         areas("ma", isLead = false)
         signOut()
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
@@ -213,7 +222,7 @@ class RundgangTest {
     fun leitung() {
         demo(R.string.demo_as_lead)
         photo("le-heute")
-        tabs("le")
+        tabs("le", isLead = true)
         areas("le", isLead = true)
         signOut()
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
@@ -221,7 +230,7 @@ class RundgangTest {
 
     /** Erstes Gespräch öffnen, Regeln bestätigen, schreiben. */
     private fun chat(prefix: String) {
-        need(s(R.string.tab_chat)).click()
+        bar(R.string.tab_chat)
         Thread.sleep(2_000)
         fresh()
         val row = device.findObjects(By.clickable(true)).firstOrNull { o ->

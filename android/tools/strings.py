@@ -12,6 +12,18 @@ from pathlib import Path
 LANGS = ["de", "en", "pl", "ru"]
 
 S = {
+    # ── Startbildschirm, Heute, Mehr (wie iPhone) ───────────────────────
+    "welcome_claim": ["Schichten, die einfach laufen.", "Shifts that simply run.", "Zmiany, które po prostu działają.", "Смены, которые просто идут."],
+    "quick_access": ["Schnellzugriff", "Quick access", "Szybki dostęp", "Быстрый доступ"],
+    "choose_site": ["Objekt wählen", "Choose a site", "Wybierz obiekt", "Выбери объект"],
+    "no_site_yet": ["Es gibt noch kein Objekt.", "There is no site yet.", "Nie ma jeszcze obiektu.", "Объекта ещё нет."],
+    "no_site_text": ["Sobald eins angelegt ist, startest du hier deine Schicht.", "Once one is added, you start your shift here.", "Gdy zostanie dodany, zaczniesz tu zmianę.", "Когда его создадут, ты начнёшь смену здесь."],
+    "add_site": ["Objekt anlegen", "Add a site", "Dodaj obiekt", "Создать объект"],
+    "all_tasks": ["Alle Aufgaben", "All tasks", "Wszystkie zadania", "Все задачи"],
+    "open_count": ["%1$d offen, du packst das.", "%1$d open, you have got this.", "Do zrobienia: %1$d, dasz radę.", "Осталось: %1$d, ты справишься."],
+    "all_done": ["Heute ist alles erledigt.", "Everything is done today.", "Na dziś wszystko zrobione.", "На сегодня всё сделано."],
+    "app_section": ["App und Konto", "App and account", "Aplikacja i konto", "Приложение и аккаунт"],
+    "working_now": ["Gerade im Einsatz", "Working now", "Teraz w pracy", "Сейчас на работе"],
     "open_play": ["Play Store öffnen", "Open Play Store", "Otwórz Sklep Play", "Открыть Play Маркет"],
     "help": ["Hilfe per E-Mail", "Help by email", "Pomoc e-mailem", "Помощь по почте"],
     # ── Bereiche (ui/web) ───────────────────────────────────────────────
@@ -133,19 +145,6 @@ S = {
     "time_from": ["Ab %1$s Uhr", "From %1$s", "Od %1$s", "С %1$s"],
 
     # ── Willkommen und Anmeldung ────────────────────────────────────────
-    "welcome_title": [
-        "Zeit erfassen und den Dienstplan sehen.",
-        "Track your time and see your rota.",
-        "Rejestruj czas i sprawdzaj grafik.",
-        "Учёт времени и график смен.",
-    ],
-    "welcome_text": [
-        "Für Reinigungsfirmen und ihre Teams. Schicht mit einem Tipp starten, Aufgaben abhaken, mit dem Team schreiben.",
-        "For cleaning companies and their teams. Start a shift with one tap, tick off tasks, message your team.",
-        "Dla firm sprzątających i ich zespołów. Zacznij zmianę jednym dotknięciem, odhaczaj zadania, pisz z zespołem.",
-        "Для клининговых компаний и их команд. Начни смену одним касанием, отмечай задачи, пиши команде.",
-    ],
-    "login_with_email": ["Mit E-Mail anmelden", "Sign in with email", "Zaloguj się e-mailem", "Войти по эл. почте"],
     "demo_view": ["Demo ansehen", "View demo", "Zobacz demo", "Посмотреть демо"],
     "demo_text": [
         "Sieh dir Schifta mit Beispieldaten an. Nichts davon ist echt, du brauchst kein Konto.",

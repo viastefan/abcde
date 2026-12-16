@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->
 <resources>
+    <string name="welcome_claim">Shifts that simply run.</string>
+    <string name="quick_access">Quick access</string>
+    <string name="choose_site">Choose a site</string>
+    <string name="no_site_yet">There is no site yet.</string>
+    <string name="no_site_text">Once one is added, you start your shift here.</string>
+    <string name="add_site">Add a site</string>
+    <string name="all_tasks">All tasks</string>
+    <string name="open_count">%1$d open, you have got this.</string>
+    <string name="all_done">Everything is done today.</string>
+    <string name="app_section">App and account</string>
+    <string name="working_now">Working now</string>
     <string name="open_play">Open Play Store</string>
     <string name="help">Help by email</string>
     <string name="yes">Yes</string>
@@ -81,9 +92,6 @@
     <string name="unreachable_text">Schifta cannot reach the server right now. You stay signed in.</string>
     <string name="time_range">%1$s – %2$s</string>
     <string name="time_from">From %1$s</string>
-    <string name="welcome_title">Track your time and see your rota.</string>
-    <string name="welcome_text">For cleaning companies and their teams. Start a shift with one tap, tick off tasks, message your team.</string>
-    <string name="login_with_email">Sign in with email</string>
     <string name="demo_view">View demo</string>
     <string name="demo_text">Look at Schifta with sample data. None of it is real and you need no account.</string>
     <string name="demo_as_worker">View as employee</string>

@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->
 <resources>
+    <string name="welcome_claim">Смены, которые просто идут.</string>
+    <string name="quick_access">Быстрый доступ</string>
+    <string name="choose_site">Выбери объект</string>
+    <string name="no_site_yet">Объекта ещё нет.</string>
+    <string name="no_site_text">Когда его создадут, ты начнёшь смену здесь.</string>
+    <string name="add_site">Создать объект</string>
+    <string name="all_tasks">Все задачи</string>
+    <string name="open_count">Осталось: %1$d, ты справишься.</string>
+    <string name="all_done">На сегодня всё сделано.</string>
+    <string name="app_section">Приложение и аккаунт</string>
+    <string name="working_now">Сейчас на работе</string>
     <string name="open_play">Открыть Play Маркет</string>
     <string name="help">Помощь по почте</string>
     <string name="yes">Да</string>
@@ -81,9 +92,6 @@
     <string name="unreachable_text">Schifta сейчас не может связаться с сервером. Ты остаёшься в аккаунте.</string>
     <string name="time_range">%1$s – %2$s</string>
     <string name="time_from">С %1$s</string>
-    <string name="welcome_title">Учёт времени и график смен.</string>
-    <string name="welcome_text">Для клининговых компаний и их команд. Начни смену одним касанием, отмечай задачи, пиши команде.</string>
-    <string name="login_with_email">Войти по эл. почте</string>
     <string name="demo_view">Посмотреть демо</string>
     <string name="demo_text">Посмотри Schifta на примерах. Данные не настоящие, аккаунт не нужен.</string>
     <string name="demo_as_worker">Смотреть как сотрудник</string>

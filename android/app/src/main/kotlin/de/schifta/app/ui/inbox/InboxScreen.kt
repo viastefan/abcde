@@ -46,7 +46,7 @@ private fun stamp(iso: String, locale: Locale): String {
 
 /** Eingang: Hinweise der Firma (GET /api/notifications). Antippen öffnet und markiert als gelesen. */
 @Composable
-fun InboxScreen(vm: MainViewModel, isLead: Boolean, onArea: (Area) -> Unit) {
+fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onArea: (Area) -> Unit) {
     val locale = appLocale()
     val data by vm.inbox.data.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf<AppNotification?>(null) }
@@ -54,14 +54,11 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, onArea: (Area) -> Unit) {
 
     ResourceList(
         vm.inbox,
-        title = stringResource(R.string.tab_inbox),
-        // „Alle gelesen" erscheint nur, wenn es etwas zu tun gibt.
-        action = if (unread > 0) {
-            { TextKey(stringResource(R.string.mark_all_read), vm::markAllRead) }
-        } else {
-            null
-        },
+        title = if (page) null else stringResource(R.string.tab_inbox),
+        statusBarInset = !page,
     ) { inbox ->
+        // „Alle gelesen" erscheint nur, wenn es etwas zu tun gibt.
+        if (unread > 0) item(key = "all") { TextKey(stringResource(R.string.mark_all_read), vm::markAllRead) }
         if (inbox.notifications.isEmpty()) {
             item(key = "empty") {
                 EmptyState(stringResource(R.string.inbox_empty_title), text = stringResource(R.string.inbox_empty_text))
@@ -121,8 +118,8 @@ private fun NotificationRow(n: AppNotification, locale: Locale, onClick: () -> U
             }
             if (unread) {
                 Spacer(Modifier.width(12.dp))
-                // Gelb als kleiner Akzent: „neu".
-                StatusDot(c.yellow, Modifier.padding(top = 6.dp), size = 11.dp)
+                // Blau als kleiner Akzent: „neu".
+                StatusDot(c.accent, Modifier.padding(top = 6.dp), size = 11.dp)
             }
         }
     }

@@ -217,6 +217,10 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
 
     suspend fun schedule(): List<ScheduleEntry> = call(ScheduleResponse.serializer(), "GET", "api/schedule").entries
 
+    /** Der Satz oben auf „Heute", nur auf Deutsch. */
+    suspend fun greeting(last: String?): String? =
+        call(GreetingResponse.serializer(), "GET", "api/greeting", query = if (last.isNullOrBlank()) emptyMap() else mapOf("last" to last)).text
+
     suspend fun company(): CompanyResponse = call(CompanyResponse.serializer(), "GET", "api/company")
 
     /** GET /api/admin/overview — nur Leitung. */
@@ -356,6 +360,23 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         } catch (e: IOException) {
             throw ApiException(0, null)
         }
+    }
+
+    private val plain by lazy { OkHttpClient() }
+
+    /** Profilbild aus der öffentlichen Ablage: eigener Weg, damit die Anmeldung nie an einen fremden Ort geht. */
+    private suspend fun picture(url: HttpUrl, target: File) = withContext(Dispatchers.IO) {
+        plain.newCall(Request.Builder().url(url).build()).execute().use { res ->
+            val body = res.body
+            if (!res.isSuccessful || body == null) throw ApiException(res.code, null)
+            target.parentFile?.mkdirs()
+            target.outputStream().use { out -> body.byteStream().copyTo(out) }
+        }
+    }
+
+    suspend fun image(address: String, target: File) {
+        val url = base.resolve(address) ?: throw ApiException(-1, null)
+        if (url.isHttps && url.host.endsWith(".blob.vercel-storage.com")) picture(url, target) else download(address) { target }
     }
 
     private fun fileName(disposition: String?, url: HttpUrl, type: String?): String {
