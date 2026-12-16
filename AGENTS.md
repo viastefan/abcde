@@ -243,3 +243,10 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - `DotHouse(forms:)`: vier Gebäude im Wechsel, `.calendar` für leere Pläne.
 - Initialen: gewählte Farbe der App, sonst grau, auf grauen Karten weiß (`\.onCard`). Haupttasten `Palette.action`.
 - Website-Bilder neu aufnehmen: aus der echten App, nie umfärben.
+
+## Marktplatz: Freischaltung (16.12.2026)
+- Anschauen darf jeder, annehmen nur mit Freischaltung (`lib/market-pass.ts`, `MarketPass.tsx`, `MarketPassSheet.swift`). Der Server prüft, nicht nur die Oberfläche, auch jede Person im Team und beim Zusagen.
+- Reinigung ist ein **Gewerbe**, kein freier Beruf: nie „Freiberufler" schreiben.
+- Steuer- und Gewerbedaten nur verschlüsselt (`lib/secretbox.ts`), zur Person nur die letzten Stellen. `AUTH_SECRET` nie wechseln, sonst sind sie unlesbar.
+- Erklärungen: deutscher Wortlaut in `PASS_POINTS`/`DEAL_POINTS` gilt. Text geändert → `PASS_VERSION` hochzählen.
+- Beleg je Zusage (`recordDeal`) wird einmal geschrieben, PDF über `/api/market?deal=`. Texte sind noch nicht anwaltlich geprüft.

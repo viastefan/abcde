@@ -69,7 +69,8 @@ export default function MarketPost({ call, busy, err, onDone }: { call: MarketCa
 
       {(err || low) && <p className="sd-err" role="alert">{err || t("mk.po.low")}</p>}
       <div className="mk-cost"><span>{t(spots === 1 ? "mk.po.sum1" : "mk.po.sumN", { n: spots, each: eur(each) })}</span><b>{eur(each * spots)}</b></div>
-      <button type="button" className="mk-go" disabled={busy || low || !n || (!siteId && !place)} onClick={async () => { if (await call({ action: "post", siteId: siteId || undefined, place, kind, date, start, end, spots, pay: { type, amount: n }, mode, material, note })) onDone(); }}>{t("mk.po.go")}</button>
+      <p className="mk-legal">{t("mk.dl.lead")}</p>
+      <button type="button" className="mk-go" disabled={busy || low || !n || (!siteId && !place)} onClick={async () => { if (await call({ action: "post", siteId: siteId || undefined, place, kind, date, start, end, spots, pay: { type, amount: n }, mode, material, note, agree: true })) onDone(); }}>{t("mk.po.go")}</button>
     </div>
   );
 }

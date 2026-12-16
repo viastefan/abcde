@@ -7,6 +7,8 @@ struct GigSheet: View {
     let gig: MarketGig
     @ObservedObject var model: MarketModel
     let onProfile: () -> Void
+    let onPass: () -> Void
+    @State private var confirm = false
     @State private var asTeam = false
     @State private var sure = false
 
@@ -101,16 +103,34 @@ struct GigSheet: View {
             if let team {
                 PairSwitch(left: T("Allein"), right: "\(team.name) (\(team.people.count))", isRight: $asTeam)
             }
-            BigButton(title: gig.mode == "sofort" ? T("Auftrag annehmen") : T("Anfragen"), busy: model.busy) {
-                Haptics.firm()
-                act(["action": "take", "asTeam": asTeam && team != nil])
+            if model.data?.pass?.ok != true {
+                BigButton(title: T("Freischalten und annehmen"), busy: false, go: onPass)
+                small(T("Einmal Gewerbe und Steuernummer angeben, danach reicht ein Tipp."))
+            } else if confirm {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(T("Kurz bestätigen")).font(Typo.section).foregroundStyle(Palette.ink)
+                    PassTick(text: T("Ich nehme diesen Auftrag als selbstständiges Unternehmen an, zu Zeit, Ort und Preis wie angegeben."), on: true)
+                    PassTick(text: T("Ich führe ihn eigenverantwortlich aus und stelle dem Betrieb selbst eine Rechnung."), on: true)
+                    BigButton(title: gig.mode == "sofort" ? T("Verbindlich annehmen") : T("Verbindlich anfragen"), busy: model.busy) {
+                        Haptics.firm()
+                        act(["action": "take", "asTeam": asTeam && team != nil, "agree": true])
+                    }
+                    .padding(.top, 6)
+                }
+                .transition(.opacity)
+            } else {
+                BigButton(title: gig.mode == "sofort" ? T("Auftrag annehmen") : T("Anfragen"), busy: false) { Haptics.tap(); withAnimation(.soft) { confirm = true } }
+                small(gig.mode == "sofort" ? T("Du bist sofort fest dabei.") : T("%@ entscheidet und sagt dir Bescheid.", gig.company.name))
             }
-            Text(gig.mode == "sofort" ? T("Du bist sofort fest dabei.") : T("%@ entscheidet und sagt dir Bescheid.", gig.company.name))
-                .font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.center).frame(maxWidth: .infinity)
         }
     }
 
+    private func small(_ t: String) -> some View {
+        Text(t).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+    }
+
     @ViewBuilder private func mine(_ b: MarketBooking) -> some View {
+        if b.deal == true { DealLink(gigId: gig.id, email: nil) }
         if b.status == "angefragt" { Text(T("Wartet auf Antwort von %@.", gig.company.name)).font(Typo.body).foregroundStyle(Palette.soft) }
         GigTalk(gig: gig, booking: b, isLead: false, me: me, model: model)
         if gig.isLive && b.person.email == me { away(T("Doch nicht"), T("Wirklich absagen?")) { act(["action": "leave"]) } }
@@ -150,6 +170,8 @@ struct GigSheet: View {
             }
             if let t = b.team { Text(t.people.map(\.name).joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft) }
             if b.status == "angefragt", let m = b.match { MatchWhy(match: m, plain: true) }
+            if b.person.checked == true { Label(T("Gewerbe und Versicherung angegeben"), systemImage: "checkmark.seal.fill").font(Typo.small.weight(.semibold)).foregroundStyle(Color(hex: 0x2F9A5C)) }
+            if b.deal == true { DealLink(gigId: gig.id, email: b.person.email) }
             SkillTags(person: b.person)
             if let a = b.person.about, !a.isEmpty { Text(a).font(Typo.body).foregroundStyle(Palette.ink) }
             if b.status == "angefragt" && gig.isLive {
@@ -335,6 +357,8 @@ struct MarketProfileSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var model: MarketModel
+    var onPass: () -> Void = {}
+    var onSaved: () -> Void = {}
     @State private var place: MarketPlacePick?
     @State private var radius = 25
     @State private var kinds: Set<String> = []
@@ -393,6 +417,19 @@ struct MarketProfileSheet: View {
                 if me != nil { toggle(T("Bei neuen Aufträgen Bescheid sagen"), T("Nur aus deinem Umkreis."), $active) }
                 else { toggle(T("Ich arbeite selbstständig"), T("Mit angemeldetem Gewerbe. Rechnung und Steuer machst du selbst."), $business) }
 
+                if me != nil {
+                    Button { Haptics.tap(); onPass() } label: {
+                        HStack {
+                            Text(T("Dein Gewerbe")).font(Typo.strong).foregroundStyle(Palette.ink)
+                            Spacer(minLength: 8)
+                            Text(model.data?.pass?.ok == true ? T("Freigeschaltet") : T("Noch nicht freigeschaltet")).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
+                            Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
+                        }
+                        .padding(.horizontal, 20).frame(minHeight: 62)
+                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                    }
+                    .buttonStyle(PressStyle())
+                }
                 if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
                 BigButton(title: me == nil ? T("Profil anlegen") : T("Speichern"), busy: model.busy, go: save)
                     .disabled(place == nil || (me == nil && !business)).padding(.top, 6)
@@ -486,7 +523,7 @@ struct MarketProfileSheet: View {
         // Leer heißt: Angabe wieder entfernen.
         body["years"] = years.map { "\($0)" } ?? ""
         body["minRate"] = rate.map { "\($0)" } ?? ""
-        Task { if await model.call(state, body) { dismiss() } }
+        Task { if await model.call(state, body) { dismiss(); onSaved() } }
     }
     private func section(_ t: String) -> some View { Text(t).font(.pt(19, .heavy)).foregroundStyle(Palette.ink).padding(.top, 14) }
     private func starText(_ s: Double?) -> String {
@@ -644,6 +681,7 @@ struct MarketPostSheet: View {
                     Text(MarketKind.eur(whole)).font(.pt(36, .heavy)).tracking(-1.6).monospacedDigit().foregroundStyle(Palette.ink).contentTransition(.numericText())
                 }
                 .padding(.top, 8)
+                Text(T("Wir vergeben an ein selbstständiges Unternehmen, geben nur das Ergebnis vor und zahlen die Rechnung direkt.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 BigButton(title: T("Jetzt einstellen"), busy: model.busy, go: post).disabled(!ready)
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 28).padding(.bottom, 40)
@@ -719,7 +757,7 @@ struct MarketPostSheet: View {
     }
 
     private func post() {
-        var body: [String: Any] = ["action": "post", "kind": kind, "date": Fmt.dayKey(start), "start": Fmt.time(start), "end": Fmt.time(end), "spots": spots,
+        var body: [String: Any] = ["action": "post", "agree": true, "kind": kind, "date": Fmt.dayKey(start), "start": Fmt.time(start), "end": Fmt.time(end), "spots": spots,
                                    "pay": ["type": fixed ? "fest" : "stunde", "amount": value] as [String: Any], "mode": instant ? "sofort" : "auswahl", "material": material, "note": note]
         if let site { body["site"] = site } else if let p = place { body["place"] = ["zip": p.zip, "city": p.city] }
         Task { if await model.call(state, body) { onDone(); dismiss() } }

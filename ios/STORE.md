@@ -16,9 +16,9 @@ kompiliert**; siehe den letzten Abschnitt.
 | Kategorie | Wirtschaft (zweite Kategorie: Produktivität) |
 | Geräte | nur iPhone, Hochformat |
 | Preis | kostenlos, keine In-App-Käufe |
-| Datenschutz-URL | https://cleum.vercel.app/datenschutz |
-| Support-URL | https://cleum.vercel.app/impressum (Kontakt: stefandirnberger@viawen.com) |
-| Marketing-URL | https://cleum.vercel.app (freiwillig) |
+| Datenschutz-URL | https://schifta.de/datenschutz |
+| Support-URL | https://schifta.de/impressum (Kontakt: stefandirnberger@viawen.com) |
+| Marketing-URL | https://schifta.de (freiwillig) |
 | Urheberrecht | Name des Anbieters laut Impressum |
 
 Vor der Einreichung prüfen: Beide Adressen müssen ohne Anmeldung erreichbar
@@ -58,13 +58,14 @@ Tracking: **Nein**. Daten werden erhoben: **Ja**, und zwar:
 |---|---|---|---|---|
 | Kontaktinformationen: E-Mail-Adresse | Anmeldung per Code | Ja | Nein | App-Funktionalität |
 | Kontaktinformationen: Name | Name im Konto, sichtbar im Team | Ja | Nein | App-Funktionalität |
+| Kontaktinformationen: Physische Adresse | Anschrift, nur zum Freischalten im Marktplatz | Ja | Nein | App-Funktionalität |
 | Standort: Genauer Standort | nur im Moment von Start und Ende einer Schicht, nur mit Erlaubnis | Ja | Nein | App-Funktionalität |
 | Nutzerinhalte: Andere Nutzerinhalte | Chat-Nachrichten, abgehakte Aufgaben, Arbeitszeiten | Ja | Nein | App-Funktionalität |
 | Standort: Ungefährer Standort | Marktplatz schätzt die Stadt aus der IP-Adresse | Ja | Nein | App-Funktionalität |
 | Nutzerinhalte: Fotos oder Videos | Profilbild, Rundgang, Chat, Belege, Geräte | Ja | Nein | App-Funktionalität |
 | Nutzerinhalte: E-Mails oder Textnachrichten | Chat im Team und zu Aufträgen | Ja | Nein | App-Funktionalität |
 | Nutzerinhalte: Audiodaten | Gespräch mit Aven, Apple wandelt es in Text um, keine Speicherung | Ja | Nein | App-Funktionalität |
-| Finanzdaten: Andere Finanzdaten | Stundenlohn, Verdienst, Wunschlohn | Ja | Nein | App-Funktionalität |
+| Finanzdaten: Andere Finanzdaten | Stundenlohn, Verdienst, Wunschlohn; im Marktplatz Steuernummer und Steuer-ID, nur zum Freischalten | Ja | Nein | App-Funktionalität |
 | Kennungen: Geräte-ID | Push-Kennung von Apple, sobald Push eingeschaltet ist | Ja | Nein | App-Funktionalität |
 | Kennungen: Nutzer-ID | Konto und Sitzung (Cookie) | Ja | Nein | App-Funktionalität |
 

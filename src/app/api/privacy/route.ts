@@ -1,3 +1,4 @@
+import { getPass, passPaths } from "@/lib/market-pass";
 import { NextResponse } from "next/server";
 import { removeIosDevice } from "@/lib/apns";
 import { recordAudit } from "@/lib/audit";
@@ -119,6 +120,7 @@ export async function POST(req: Request) {
       notifications,
       schedule,
       marketProfile: market,
+      marketPass: await getPass(me.email),
       pushDevices: devices.map((d) => ({ type: "iPhone", createdAt: d.createdAt })),
     };
     return new NextResponse(JSON.stringify(payload, null, 2), {
@@ -196,7 +198,7 @@ export async function POST(req: Request) {
     // eigener KI-Schlüssel, Verfügbarkeit und Sitzungen.
     for (const d of await listIosDevices(me.email)) await removeIosDevice(me.email, d.token);
     for (const prefix of [`tmax/push/${enc(me.email)}/`, `tmax/sessions/${enc(me.email)}/`]) for (const path of await listPaths(prefix)) await deleteJson(path).catch(() => undefined);
-    for (const path of [marketPath(me.email), `tmax/byok/${enc(me.email)}.json`, `tmax/availability/${enc(me.email)}.json`]) await deleteJson(path).catch(() => undefined);
+    for (const path of [marketPath(me.email), ...passPaths(me.email), `tmax/byok/${enc(me.email)}.json`, `tmax/availability/${enc(me.email)}.json`]) await deleteJson(path).catch(() => undefined);
     await deleteJson(userPath(me.email));
     await recordAudit({
       actorEmail: me.email,
