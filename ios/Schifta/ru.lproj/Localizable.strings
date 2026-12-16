@@ -1067,3 +1067,8 @@
 "LÖSCHEN" = "УДАЛИТЬ";
 "Alles als eine PDF" = "Всё в одном PDF";
 "Eigene Firma gründen" = "Создать свою компанию";
+"Vorwahl" = "Код страны";
+"Nummer" = "Номер";
+"Deutschland" = "Германия";
+"Österreich" = "Австрия";
+"Schweiz" = "Швейцария";

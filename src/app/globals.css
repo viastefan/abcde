@@ -5258,3 +5258,14 @@ html.has-accent.dark .bg-live.text-white, html.has-accent.dark .bg-live .text-wh
 .acc-own { display: flex; align-items: center; justify-content: space-between; min-height: 60px; margin-top: 22px; padding: 0 14px 0 20px; border-radius: 99px; background: var(--color-fill); font-size: 16px; font-weight: 650; cursor: pointer; }
 .acc-own input { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .acc-own input::-webkit-color-swatch-wrapper { padding: 0; } .acc-own input::-webkit-color-swatch { border: 0; border-radius: 50%; }
+
+/* Telefonnummer mit Vorwahl (PhoneInput.tsx) */
+.tel { display: flex; gap: 8px; width: 100%; margin-top: 6px; }
+.tel-code { position: relative; display: flex; flex: none; align-items: center; gap: 6px; min-height: 50px; padding: 0 14px; border-radius: 18px; background: var(--color-fill); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tel-code select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+.tel-code:focus-within { box-shadow: 0 0 0 2px var(--color-ink); }
+.tel > input { flex: 1; min-width: 0; min-height: 50px; padding: 0 16px; border-radius: 18px; background: var(--color-fill); outline: none; font-size: 17px; font-weight: 680; }
+.tel > input:focus { box-shadow: 0 0 0 2px var(--color-ink); }
+.tel > input::placeholder { color: color-mix(in srgb, var(--color-soft) 65%, transparent); }
+.dark .pf-field .tel > *, .dark .tel > * { background: rgb(255 255 255 / .07); }
+.tel-code option { color: #171717; background: #fff; }
