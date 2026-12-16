@@ -5,7 +5,7 @@ import { BRAND } from "@/lib/brand";
 import HeroStory, { HeroGrow } from "@/components/HeroStory";
 import SiteNav from "@/components/SiteNav";
 import DemoPlay from "@/components/DemoPlay";
-import SiteSzenen from "@/components/SiteSzenen";
+import SiteSzenen, { SiteBuehnen } from "@/components/SiteSzenen";
 import ConnectorsBand from "@/components/ConnectorsBand";
 import FinaleBand from "@/components/FinaleBand";
 import SiteUmzug from "@/components/SiteUmzug";
@@ -86,6 +86,8 @@ export default function Home() {
         <HeroGrow>
           <HeroStory />
         </HeroGrow>
+
+        <SiteBuehnen />
 
         <HeroWelt />
 
