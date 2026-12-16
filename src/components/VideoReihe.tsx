@@ -32,9 +32,20 @@ export default function VideoReihe() {
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setSicht(e.isIntersecting), { threshold: 0.35 });
-    io.observe(el);
-    return () => io.disconnect();
+    let raf = 0;
+    const calc = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const g = Math.max(0, Math.min(1, (-r.top + vh * 0.15) / (vh * 0.7)));
+      el.style.setProperty("--g", g.toFixed(4));
+      setSicht(r.bottom > 0 && r.top < vh);
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(calc); };
+    calc();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
   }, []);
 
   const weiter = () => { setSel((i) => (i + 1) % VIDS.length); setZeit(0); };
@@ -65,46 +76,52 @@ export default function VideoReihe() {
 
   return (
     <section ref={box} className="vr" aria-label={t("site.vid.h2a")}>
-      <h2 className="vr-h">{t("site.vid.h2a")}<span>{t("site.vid.h2b")}</span></h2>
+      <div className="vr-pin">
+        <h2 className="vr-h">{t("site.vid.h2a")}<span>{t("site.vid.h2b")}</span></h2>
 
-      <div className="vr-stage">
-        <div className="vr-media" key={cur.id}>
-          {"real" in cur ? (
-            <video ref={vid} poster={cur.poster} muted playsInline preload="metadata"
-              onTimeUpdate={(e) => setZeit(e.currentTarget.currentTime)} onEnded={weiter}>
-              <source src={`${cur.real}.webm?v=6`} type="video/webm" />
-              <source src={`${cur.real}.mp4?v=6`} type="video/mp4" />
-            </video>
-          ) : (
-            <div className="vr-ph">
-              <img src={cur.shot} alt="" draggable={false} />
-              <span className="vr-soon">{t("site.vid.soon")}</span>
-            </div>
-          )}
+        <div className="vr-stage">
+          <div className="vr-media" key={cur.id}>
+            {"real" in cur ? (
+              <video ref={vid} poster={cur.poster} muted playsInline preload="metadata"
+                onTimeUpdate={(e) => setZeit(e.currentTarget.currentTime)} onEnded={weiter}>
+                <source src={`${cur.real}.webm?v=6`} type="video/webm" />
+                <source src={`${cur.real}.mp4?v=6`} type="video/mp4" />
+              </video>
+            ) : (
+              <div className="vr-ph">
+                <img src={cur.shot} alt="" draggable={false} />
+                <span className="vr-soon">{t("site.vid.soon")}</span>
+              </div>
+            )}
+          </div>
+          <div className="vr-ctl">
+            <button type="button" className="vr-play" onClick={() => setPlay((x) => !x)} aria-label={play ? "Pause" : "Play"}>
+              {play
+                ? <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="6" y="5" width="4.2" height="14" rx="1.2" /><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" /></svg>
+                : <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>}
+            </button>
+            <span className="vr-time">{fmt(zeit)} <i>/ {fmt(dur)}</i></span>
+            <span className="vr-prog" aria-hidden><b style={{ transform: `scaleX(${p})` }} /></span>
+          </div>
         </div>
-        <div className="vr-ctl">
-          <button type="button" className="vr-play" onClick={() => setPlay((x) => !x)} aria-label={play ? "Pause" : "Play"}>
-            {play
-              ? <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="6" y="5" width="4.2" height="14" rx="1.2" /><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" /></svg>
-              : <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>}
-          </button>
-          <span className="vr-time">{fmt(zeit)} <i>/ {fmt(dur)}</i></span>
-        </div>
-        <div className="vr-bar" aria-hidden><b style={{ transform: `scaleX(${p})` }} /></div>
-      </div>
 
-      <div className="vr-tabs" role="tablist">
-        {VIDS.map((v, i) => (
-          <button key={v.id} type="button" role="tab" aria-selected={i === sel} className={`vr-card${i === sel ? " is-on" : ""}`} onClick={() => wahl(i)}>
-            <span className="vr-thumb">
-              <img src={"poster" in v ? v.poster : v.shot} alt="" loading="lazy" draggable={false} />
-              <span className="vr-dur">{fmt(v.dur)}</span>
-              {i === sel && <span className="vr-tbar"><b style={{ transform: `scaleX(${p})` }} /></span>}
-            </span>
-            <strong>{t(`site.vid.${v.id}.h`)}</strong>
-            <span className="vr-t">{t(`site.vid.${v.id}.t`)}</span>
-          </button>
-        ))}
+        <div className="vr-strip">
+          <div className="vr-tabs" role="tablist">
+            {VIDS.map((v, i) => (
+              <button key={v.id} type="button" role="tab" aria-selected={i === sel} className={`vr-card${i === sel ? " is-on" : ""}`} onClick={() => wahl(i)}>
+                <span className="vr-thumb">
+                  <img src={"poster" in v ? v.poster : v.shot} alt="" loading="lazy" draggable={false} />
+                  {i === sel && <span className="vr-tbar"><b style={{ transform: `scaleX(${p})` }} /></span>}
+                </span>
+                <span className="vr-tx">
+                  <strong>{t(`site.vid.${v.id}.h`)}</strong>
+                  <span className="vr-t">{t(`site.vid.${v.id}.t`)}</span>
+                  <em>{fmt(v.dur)}</em>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
