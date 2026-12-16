@@ -541,7 +541,7 @@ export default function AuthForm({
 
       {/* Marken-Moment oben (Handy) — unter der Uhr, nie darüber. */}
       <div className="au-brand">
-        <span>{BRAND.name}s</span>
+        <span>{BRAND.name}</span>
       </div>
 
       {/* Desktop (Stefan, 13.12.2026, 19:02 Uhr): Wortmarke oben links
@@ -560,7 +560,7 @@ export default function AuthForm({
           <span className="au-desk-back" aria-hidden>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
           </span>
-          <span>{BRAND.name}s</span>
+          <span>{BRAND.name}</span>
         </Link>
         <div className="au-docs">
           <button

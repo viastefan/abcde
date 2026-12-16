@@ -256,6 +256,8 @@ struct Avatar: View {
     var url: String? = nil
     /// Plus/Ultra: farbiger, ruhig drehender Ring ums Bild (wie im Web).
     var ring: Bool = false
+    /// Aus: nie das Foto, immer die Anfangsbuchstaben (Profilkarte in „Mehr").
+    var showPhoto: Bool = true
 
     private var isPaid: Bool { (state.company?.company?.tarif ?? "free") != "free" }
 
@@ -272,6 +274,7 @@ struct Avatar: View {
     }
 
     private var photoURL: URL? {
+        if !showPhoto { return nil }
         if let url, !url.isEmpty { return absoluteURL(url) }
         guard let email = email?.lowercased(), !email.isEmpty else { return nil }
         var raw: String?
@@ -443,6 +446,10 @@ struct RowLabel: View {
                 .font(Typo.row)
                 .foregroundStyle(tint)
                 .multilineTextAlignment(.leading)
+                // Lange Wörter („Push-Benachrichtigungen") schrumpfen leicht, statt ein einzelnes „n" in die nächste Zeile zu schieben.
+                .lineLimit(2)
+                .minimumScaleFactor(0.82)
+                .layoutPriority(1)
             Spacer(minLength: 8)
             if badge > 0 {
                 Text("\(badge)")
@@ -480,6 +487,9 @@ struct EmptyState: View {
             if symbol == "calendar" {
                 // Der Kalender entsteht aus Avens Punkten, die Tage gehen gelb an (Stefan, 16.12.2026).
                 DotHouse(size: 92, forms: [.calendar]).padding(.bottom, 14)
+            } else if symbol == "checklist" {
+                // Die Aufgabenliste entsteht aus Avens Punkten, der Haken geht gelb an.
+                DotHouse(size: 92, forms: [.tasks]).padding(.bottom, 14)
             } else {
                 Image(systemName: symbol).font(.mark(40, .semibold)).foregroundStyle(Palette.faint)
             }

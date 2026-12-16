@@ -1,5 +1,6 @@
 "use client";
 
+import GruessEmoji from "./GruessEmoji";
 import EarningsCard from "./EarningsCard";
 import SiteBriefing from "./SiteBriefing";
 import { KeyIcon, KEYS_EVENT } from "./KeysPanel";
@@ -984,7 +985,7 @@ export default function HomeView({
             Begrüßung vollständig — die 2-Zeilen-Grenze halten die
             kurzen Pool-Sätze. */}
         <TwoLineHeading className="h1-w font-bold leading-[1.08] tracking-[-0.035em]" max={30} maxLg={38}>
-          <span aria-hidden className="mr-2 inline-block align-[-0.06em] text-[0.92em]">👋</span>
+          <GruessEmoji />
           {(() => {
             const text = (lang === "de" && greetingText) || greeting(tr);
             const cut = text.indexOf(",");

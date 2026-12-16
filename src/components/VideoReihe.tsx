@@ -30,6 +30,15 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   const [sicht, setSicht] = useState(false);
   const [weg, setWeg] = useState(false);
   const [zeit, setZeit] = useState(0);
+  // Mobil: Steuerung blendet nach 5 s ohne Antippen der Fläche aus.
+  const [ctl, setCtl] = useState(true);
+  const ctlT = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const zeigen = () => {
+    setCtl(true);
+    if (ctlT.current) clearTimeout(ctlT.current);
+    ctlT.current = setTimeout(() => setCtl(false), 5000);
+  };
+  useEffect(() => { zeigen(); return () => { if (ctlT.current) clearTimeout(ctlT.current); }; /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
   const cur = VIDS[sel];
   const dur = cur.dur;
   const echt = !!cur.real;
@@ -99,7 +108,13 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
       <div className="vr-pin">
         {!hero && <h2 className="vr-h">{t("site.vid.h2a")}<span>{t("site.vid.h2b")}</span></h2>}
 
-        <div ref={stage} className="vr-stage" data-modus={modus} onClick={(e) => { if (!(e.target as HTMLElement).closest(".vr-ctl")) setPlay((x) => !x); }}>
+        <div ref={stage} className={`vr-stage${ctl ? "" : " ctl-aus"}`} data-modus={modus} onClick={(e) => {
+          const mobil = typeof window !== "undefined" && window.matchMedia("(max-width: 860px)").matches;
+          if ((e.target as HTMLElement).closest(".vr-ctl")) { if (mobil) zeigen(); return; }
+          if (mobil && !ctl) { zeigen(); return; }
+          if (mobil) zeigen();
+          setPlay((x) => !x);
+        }}>
           {hero && (
             <div className="vr-modus" role="tablist" aria-label="Ansicht" onClick={(e) => e.stopPropagation()}>
               <button type="button" role="tab" aria-selected={modus === "desktop"} className={modus === "desktop" ? "is-on" : ""} onClick={() => setModus("desktop")}>

@@ -188,18 +188,8 @@ struct SettingsView: View {
         let who = state.me?.name ?? mail ?? ""
         return Card(padding: 20) {
             HStack(spacing: 16) {
-                PhotosPicker(selection: $avatarPick, matching: .images) {
-                    Avatar(name: who, size: 64, email: mail, ring: true)
-                        .overlay(alignment: .bottomTrailing) {
-                            Image(systemName: avatarBusy ? "hourglass" : "camera.fill")
-                                .font(.mark(11, .bold))
-                                .foregroundStyle(Palette.startGlyph)
-                                .frame(width: 24, height: 24)
-                                .background(Palette.action, in: Circle())
-                                .offset(x: 3, y: 3)
-                        }
-                }
-                .accessibilityLabel(T("Profilfoto ändern"))
+                // Nur die Anfangsbuchstaben, kein Foto (Stefan, 16.12.2026).
+                Avatar(name: who, size: 64, email: mail, ring: false, showPhoto: false)
                 Button { state.profileOpen = true } label: {
                     HStack(spacing: 10) {
                         VStack(alignment: .leading, spacing: 3) {

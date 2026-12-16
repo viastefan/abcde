@@ -2,7 +2,7 @@ import { regionOf } from "@/lib/region-server";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser, saveUser } from "@/lib/auth";
-import { companyMembers, companyOfUser, findMember } from "@/lib/company";
+import { companyMembers, companyOfUser, findMember, saveCompanySickNote } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { absencePath, listAbsences } from "@/lib/planning";
 import { createAbsence } from "@/lib/shift-request";
@@ -101,6 +101,7 @@ export async function GET(req: Request) {
   }
   return NextResponse.json({
     company: { id: company.id, name: company.name },
+    sickNoteFromDay: company.sickNoteFromDay || 0,
     me: { email: me.email, name: me.name, role: me.role },
     absences,
     vacation: await accountOf(all, me, company),
@@ -135,6 +136,21 @@ export async function PATCH(req: Request) {
   if (!company) return NextResponse.json({ error: "Keine Firma gefunden." }, { status: 400 });
   const body = await req.json().catch(() => ({}));
   const action = String(body.action || "");
+
+  if (action === "sickNote") {
+    if (me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    const day = Number(body.fromDay);
+    if (!Number.isInteger(day) || day < 0 || day > 14) return NextResponse.json({ error: "Wähle Aus oder einen Tag von 1 bis 14." }, { status: 400 });
+    const saved = await saveCompanySickNote(company, day);
+    await recordAudit({
+      actorEmail: me.email,
+      actorName: me.name,
+      targetEmail: me.email,
+      action: "absence.sickNote",
+      summary: day ? `Krankenschein wird verlangt ab dem ${day}. Krankheitstag` : "Krankenschein wird nicht mehr verlangt",
+    });
+    return NextResponse.json({ ok: true, sickNoteFromDay: saved.sickNoteFromDay || 0 });
+  }
 
   if (action === "vacationDays") {
     if (me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });

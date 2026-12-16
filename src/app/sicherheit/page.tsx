@@ -10,7 +10,7 @@ import { SITE_URL } from "@/lib/siteurl";
 export const metadata: Metadata = {
   title: `Sicherheit & Prüfsicherheit — ${BRAND.name}`,
   description:
-    "Schiftas Arbeitsprotokoll ist fälschungssicher: Hash-Kette, Prüf-ID auf jedem Lohn- und Steuer-Export, Änderungen für immer sichtbar. Dazu gesperrte Freigaben, Zugriff nach Rollen und Standort nur bei Start und Ende.",
+    "Das Schifta-Arbeitsprotokoll ist fälschungssicher: Hash-Kette, Prüf-ID auf jedem Lohn- und Steuer-Export, Änderungen für immer sichtbar. Dazu gesperrte Freigaben, Zugriff nach Rollen und Standort nur bei Start und Ende.",
   alternates: { canonical: "/sicherheit" },
   openGraph: {
     type: "website",
@@ -96,7 +96,7 @@ export default function SicherheitPage() {
             Nachweis, der hält. <span className="text-faint">Auch später noch.</span>
           </>
         }
-        text="Ein Stundenzettel lässt sich nachträglich ändern — Schiftas Protokoll nicht unbemerkt. Jeder Eintrag ist in eine Prüfkette eingehängt, die jede Veränderung verrät."
+        text="Ein Stundenzettel lässt sich nachträglich ändern — das Schifta-Protokoll nicht unbemerkt. Jeder Eintrag ist in eine Prüfkette eingehängt, die jede Veränderung verrät."
       />
 
       {/* Hash-Kette in drei Schritten */}

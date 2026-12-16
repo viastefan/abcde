@@ -300,7 +300,7 @@ export default function MaterialsView() {
         <ul className="mt-4 flex flex-col gap-3">
           {shown.map((o) => {
             const cat = (o.category || "material") as MaterialCategory;
-            const sub = [isLead ? o.userName : "", dateLabel(o.createdAt), o.note ? `„${o.note}"` : ""].filter(Boolean).join(", ");
+            const sub = [o.urgent ? "Dringend" : "", o.siteName || "", isLead ? o.userName : "", dateLabel(o.createdAt), o.note ? `„${o.note}"` : ""].filter(Boolean).join(", ");
             return (
               <li key={o.id} className={`mom-card rounded-[26px] p-4 sm:p-5 ${o.status === "erledigt" ? "opacity-70" : ""}`}>
                 <div className="flex items-start gap-3.5">

@@ -49,6 +49,8 @@ const MENU_SEARCH: { href: string }[] = [
 export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {}) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [barZu, setBarZu] = useState(false);
+  useEffect(() => { try { if (sessionStorage.getItem("schifta-infobar") === "x") setBarZu(true); } catch { /* egal */ } }, []);
   const pathname = usePathname();
   const { t } = useT();
 
@@ -77,7 +79,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
 
   return (
     <>
-      {infoBar && (
+      {infoBar && !barZu && (
         <div className="site-bar">
           <p>
             <span className="site-bar-t">{t("site.bar.text")}</span>
@@ -86,6 +88,9 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
             <span className="site-bar-w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 21v-4a4 4 0 1 1 4 4h-4" /><path d="M21 3a16 16 0 0 0 -12.8 10.2" /><path d="M21 3a16 16 0 0 1 -10.2 12.8" /><path d="M10.6 9a9 9 0 0 1 4.4 4.4" /></svg>{t("site.bar.w3")}</span>
             <a href={`https://wa.me/${WHATSAPP_NUMMER}`} target="_blank" rel="noopener noreferrer" className="site-bar-link">{t("site.bar.link")} <span aria-hidden>›</span></a>
           </p>
+          <button type="button" className="site-bar-x" aria-label={t("site.stores.close")} onClick={() => { setBarZu(true); try { sessionStorage.setItem("schifta-infobar", "x"); } catch { /* egal */ } }}>
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M2 2l8 8M10 2l-8 8" /></svg>
+          </button>
         </div>
       )}
       <header className="site-head sticky top-0 z-50 w-full text-ink">

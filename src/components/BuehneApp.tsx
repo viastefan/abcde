@@ -169,7 +169,9 @@ const FAELLIG = [
 ];
 /** Drehbuch der Demo in Millisekunden (Echtzeit); die Arbeitszeit läuft dabei schneller. */
 const PAUSE_VON = 4000, PAUSE_BIS = 5300, ENDE = 7800, ZURUECK = 7800 + 3000;
-const SIM = 860; // 1 s Echtzeit = 560 s Arbeitszeit → 12 s ≈ 1:50 Std
+const SIM = 860; // nur noch für die Pause
+const ARBEIT_ENDE = 3 * 3600; // Arbeitszeit am Ende der Demo: 3:00:00
+const EFF_GESAMT = ENDE - (PAUSE_BIS - PAUSE_VON); // reine Laufzeit ohne Pause
 
 type Phase = "idle" | "run" | "ende";
 
@@ -209,14 +211,16 @@ function SchichtKarte({ sicht }: { sicht: boolean }) {
 
   const inPause = pauseHand || (!eigen && ms >= PAUSE_VON && ms < PAUSE_BIS);
   // Arbeitszeit: in der Pause steht sie still.
-  const arbeit = Math.floor((Math.min(ms, ENDE) - (!eigen ? Math.max(0, Math.min(ms, PAUSE_BIS) - PAUSE_VON) : 0)) / 1000 * SIM);
+  // Läuft zuerst langsam an, dann ziehen die Stunden schnell vorbei – bis 3:00:00, dann Stopp.
+  const effMs = Math.min(ms, ENDE) - (!eigen ? Math.max(0, Math.min(ms, PAUSE_BIS) - PAUSE_VON) : 0);
+  const arbeit = Math.floor(ARBEIT_ENDE * Math.pow(Math.max(0, Math.min(1, effMs / EFF_GESAMT)), 2.6));
   const pauseSek = !eigen ? Math.floor(Math.max(0, Math.min(ms, PAUSE_BIS) - PAUSE_VON) / 1000 * SIM / 4) : 0;
   const erledigt = (i: number) => ms >= FAELLIG[i].at;
   const offen = FAELLIG.filter((_, i) => !erledigt(i)).length;
   const run = phase !== "idle";
   const start = () => { setEigen(true); setPhase("run"); };
   const ende = () => { setEigen(false); setPauseHand(false); setPhase(phase === "run" ? "ende" : "idle"); };
-  const stunden = Math.max(arbeit, 6600) / 3600;
+  const stunden = arbeit / 3600;
   const lohn = (Math.round(stunden * 18 * 100) / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   return (
@@ -235,7 +239,7 @@ function SchichtKarte({ sicht }: { sicht: boolean }) {
               <img className="sk-sum-ic" src="/icons3d/geld.png" alt="" draggable={false} />
               <p className="sk-sum-satz">Deine Sorgfalt sieht man, auch heute wieder.</p>
               <dl>
-                <div><dt>Arbeitszeit</dt><dd>{hms(Math.max(arbeit, 6600))}</dd></div>
+                <div><dt>Arbeitszeit</dt><dd>{hms(arbeit)}</dd></div>
                 <div><dt>Pause</dt><dd>{hms(Math.max(pauseSek, 900))}</dd></div>
                 <div><dt>Stundenlohn</dt><dd>18,00 €</dd></div>
                 <div className="is-sum"><dt>Verdienst heute</dt><dd>{lohn} €</dd></div>
@@ -370,7 +374,7 @@ export default function BuehneApp({ admin, worker }: { admin: string[]; worker: 
         {slides.map((s, i) => (
           <article key={s.k} className={`fsl-card${s.k === "worker" ? " is-rev" : ""}`} aria-hidden={akt !== i ? undefined : undefined}>
             <div className="fsl-copy">
-              <h3 className="bz-h"><span className="fsl-h1l">{t(`site.szenen.${s.k}.h2a`)}{/* eslint-disable-next-line @next/next/no-img-element */}<img className="fsl-hi-in" src={`/icons3d/${s.k === "admin" ? "aufgaben" : "wischmop"}.png`} alt="" draggable={false} /></span><span>{t(`site.szenen.${s.k}.h2b`)}</span></h3>
+              <h3 className="bz-h fsl-kurz"><span className="fsl-h1l">{t(`site.szenen.${s.k}.h2a`).replace(/\.$/, "")}.</span></h3>
               <Text ids={s.ids} />
             </div>
             <div className="fsl-vis">
@@ -378,6 +382,10 @@ export default function BuehneApp({ admin, worker }: { admin: string[]; worker: 
             </div>
           </article>
         ))}
+      </div>
+      <div className="sl-nav" aria-hidden={false}>
+        <button type="button" className="sl-nav-b" aria-label="Zurück" disabled={akt === 0} onClick={() => gehe(Math.max(0, akt - 1))}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" className="sl-nav-b" aria-label="Weiter" disabled={akt === slides.length - 1} onClick={() => gehe(Math.min(slides.length - 1, akt + 1))}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
     </section>
   );

@@ -46,6 +46,7 @@ export type AuditEntry = {
     | "absence.create"
     | "absence.decide"
     | "absence.vacationDays"
+    | "absence.sickNote"
     | "schedule.reassign"
     | "swap.decide"
     | "swap.request"

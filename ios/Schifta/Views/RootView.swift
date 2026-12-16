@@ -74,6 +74,16 @@ struct LaunchView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.paper.opacity(leaveAt == nil ? 1 : 0))
             .ignoresSafeArea()
+            .overlay(alignment: .bottom) {
+                // Ganz unten dezent in Grau: der Name in Großbuchstaben, klein.
+                Text("SCHIFTA")
+                    .font(.system(size: 11, weight: .bold))
+                    .tracking(3.4)
+                    .foregroundStyle(Color.gray.opacity(0.55))
+                    .padding(.bottom, 54)
+                    .opacity(leaveAt == nil ? 1 : 0)
+                    .allowsHitTesting(false)
+            }
             .animation(.easeOut(duration: 0.4), value: leaveAt)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(AppConfig.brandName)

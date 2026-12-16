@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Was Avens Punkte bauen können: vier Gebäude im Wechsel und der Kalender.
-enum DotForm: CaseIterable { case tower, home, shop, school, calendar }
+enum DotForm: CaseIterable { case tower, home, shop, school, calendar, tasks }
 
 /// Das Zeichen für „Dein erstes Objekt" (Stefan, 16.12.2026): Avens Kugel baut ein Gebäude.
 /// Dieselben Punkte sammeln sich, wachsen von unten nach oben, die Fenster gehen nacheinander
@@ -64,6 +64,9 @@ struct DotHouse: View {
         case .calendar:
             page(&out)
             return Shape(dots: out, height: 1.62)
+        case .tasks:
+            checklist(&out)
+            return Shape(dots: out, height: 1.3)
         }
     }
 
@@ -178,6 +181,52 @@ struct DotHouse: View {
                 }
             }
         }
+    }
+
+    /// Aufgabenliste: oben ein gefüllter Kreis mit Haken, der gelb aufleuchtet, unten ein leerer Ring, daneben je ein Balken.
+    private static func checklist(_ out: inout [Dot]) {
+        let z = 0.06, step = 0.07
+        func ring(_ cx: Double, _ cy: Double, _ r: Double) {
+            let n = max(8, Int((2 * Double.pi * r / step).rounded()))
+            for k in 0..<n {
+                let a = Double(k) / Double(n) * 2 * Double.pi
+                out.append(Dot(at: SIMD3(cx + cos(a) * r, cy + sin(a) * r, z), normal: SIMD3(0, 0, 1), part: .wall, lit: 0))
+            }
+        }
+        func bar(_ x0: Double, _ x1: Double, _ cy: Double) {
+            let cols = Int(((x1 - x0) / step).rounded())
+            for j in 0..<2 {
+                for i in 0...cols {
+                    let x: Double = x0 + Double(i) / Double(cols) * (x1 - x0)
+                    let y: Double = cy + (Double(j) - 0.5) * step
+                    out.append(Dot(at: SIMD3(x, y, z), normal: SIMD3(0, 0, 1), part: .wall, lit: 0))
+                }
+            }
+        }
+        let cx = -0.62, rowA = -0.4, rowB = 0.4
+        // Zeile 1: gefüllter Kreis, Haken in Licht.
+        for r in [0.3, 0.23, 0.16, 0.09] { ring(cx, rowA, r) }
+        out.append(Dot(at: SIMD3(cx, rowA, z), normal: SIMD3(0, 0, 1), part: .wall, lit: 0))
+        let pts: [(Double, Double)] = [(-0.14, 0.0), (-0.04, 0.1), (0.15, -0.1)]
+        var idx = 0
+        for s in 0..<(pts.count - 1) {
+            let a = pts[s], b = pts[s + 1]
+            let len = ((b.0 - a.0) * (b.0 - a.0) + (b.1 - a.1) * (b.1 - a.1)).squareRoot()
+            let m = max(2, Int((len / 0.04).rounded()))
+            for k in 0...m {
+                let u = Double(k) / Double(m)
+                let px: Double = cx + a.0 + (b.0 - a.0) * u, py: Double = rowA + a.1 + (b.1 - a.1) * u
+                for off in [0.0, 0.035] {
+                    out.append(Dot(at: SIMD3(px, py + off, z + 0.03), normal: SIMD3(0, 0, 1), part: .window, lit: Double(idx) * 0.05))
+                }
+                idx += 1
+            }
+        }
+        // Zeile 2: leerer Ring.
+        ring(cx, rowB, 0.3)
+        ring(cx, rowB, 0.23)
+        bar(-0.2, 0.78, rowA)
+        bar(-0.2, 0.78, rowB)
     }
 
     private static func clamp(_ v: Double) -> Double { min(1, max(0, v)) }

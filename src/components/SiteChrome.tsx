@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Manrope } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import Logo from "@/components/Logo";
+import Iris from "@/components/Iris";
+import StoreBadges from "@/components/StoreBadges";
 import SiteNav from "@/components/SiteNav";
 import { ConsentOpenButton } from "@/components/CookieBanner";
 import FinaleBand from "@/components/FinaleBand";
@@ -103,10 +105,11 @@ export function SiteHeader() {
 export async function SiteFooter() {
   const { t } = await getServerT();
   return (
-    <footer className="site-foot mx-auto w-full max-w-[1320px] px-5 py-16 text-soft sm:px-8 sm:py-24 lg:px-12">
+    <footer className="site-foot mx-auto w-full max-w-[1320px] px-3 pb-6 pt-10 text-soft sm:px-5 sm:pb-8 sm:pt-16">
+     <div className="site-foot-card">
       <div className="site-foot-grid grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)] lg:gap-20">
         <div className="site-foot-brand">
-          <Logo size={38} />
+          <span className="site-foot-mark inline-flex items-center gap-2.5"><Iris size={38} tone="farben" /><Logo size={30} /></span>
           <p className="mt-6 max-w-[400px] text-[17px] leading-[1.5]">
             {t("site.footer.text")}
           </p>
@@ -118,6 +121,7 @@ export async function SiteFooter() {
               {t("site.nav.kontakt")}
             </Link>
           </div>
+          <StoreBadges className="site-foot-stores" />
         </div>
         <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4">
           {SITE_FOOTER_COLS.map((col) => (
@@ -148,6 +152,7 @@ export async function SiteFooter() {
           <ConsentOpenButton className="transition-colors hover:text-ink" />
         </div>
       </div>
+     </div>
     </footer>
   );
 }
