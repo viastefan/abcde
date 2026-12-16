@@ -203,3 +203,7 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - Kein Zeichen, keine Fläche und kein Logo in Orange. `live` ist in der App Tinte. Kupfer gibt es nur noch an Links und winzigen Punkten: iOS `Palette.link`, Web `--color-link` / `.text-link`.
 - 3D-Zeichen ohne Orange: `scripts/icons3d-ohne-orange.py`, Web und iPhone zeigen dieselben Bilder. Neue Zeichen vorher durch das Skript schicken.
 - App-Icon, Favicon, Startbild und Aven: dieselbe verformte Iris. Start am iPhone: klein (84 Punkt), stark verformt, fließt ruhig und löst sich am Ende auf, kein Auseinanderspringen (`LaunchView`, im Web `Iris flow`).
+
+## Mit Aven sprechen statt tippen (Stefan, 16.12.2026, 14:23 Uhr)
+- Wo Aven neben einem Feld steht, startet ein Tipp auf sie das Diktieren: `AvenTalkBox` (iOS `AvenDictation.swift`). Aven schwingt mit der Stimme, die Worte erscheinen live, „abschicken" am Satzende schickt ab.
+- Neue Objekte und Import nutzen dasselbe Feld. Import erklärt Aven mit `AvenImportArt`. Ohne Sprachmodell lesen feste Regeln Team und Objekte (`lib/import/spoken.ts`).

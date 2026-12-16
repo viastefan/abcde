@@ -31,7 +31,7 @@ targets:
         NSCameraUsageDescription: "Schifta braucht die Kamera nur, wenn du einen Moment oder eine Kontrolle mit Foto festhalten möchtest."
         NSPhotoLibraryUsageDescription: "Schifta braucht Zugriff auf deine Fotos nur, wenn du ein Bild zu einem Moment oder einer Kontrolle hinzufügen möchtest."
         NSLocationWhenInUseUsageDescription: "Schifta erfasst deinen Standort nur beim Start und Ende einer Schicht und bei Momenten, denen du ihn ausdrücklich hinzufügst — so steht der Einsatzort mit auf dem Bericht."
-        NSMicrophoneUsageDescription: "Schifta hört nur zu, wenn du das Gespräch mit Aven öffnest. Es wird keine Aufnahme gespeichert."
+        NSMicrophoneUsageDescription: "Schifta hört nur zu, wenn du mit Aven sprichst. Es wird keine Aufnahme gespeichert."
         NSSpeechRecognitionUsageDescription: "Damit Aven versteht, was du sagst, wandelt Apple deine Worte in Text um."
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
