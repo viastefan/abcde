@@ -16,6 +16,21 @@ struct MarketPerson: Decodable, Equatable {
     var zip: String?
     var radiusKm: Int?
     var active: Bool?
+    var years: Int?
+    var gear: [String]?
+    var langs: [String]?
+    var insured: Bool?
+    /// Nur im eigenen Profil: Tage (0 = Montag), Tageszeiten, Wunsch je Stunde, wie vollständig.
+    var days: [Int]?
+    var slots: [String]?
+    var minRate: Double?
+    var complete: Int?
+}
+/// Wie gut Auftrag und Person zusammenpassen, mit Gründen (lib/market-data.ts).
+struct MarketMatch: Decodable, Equatable {
+    struct Part: Decodable, Equatable { var key: String; var got: Double; var max: Double; var note: String; var n: Double? }
+    var score: Int
+    var parts: [Part]
 }
 struct MarketFace: Decodable, Equatable { var email: String; var name: String; var avatarUrl: String? }
 struct MarketMessage: Decodable, Equatable { var by: String; var name: String?; var text: String; var at: String }
@@ -23,6 +38,7 @@ struct MarketRating: Decodable, Equatable { var stars: Int; var text: String? }
 struct MarketBooking: Decodable, Equatable, Identifiable {
     struct Team: Decodable, Equatable { var name: String; var people: [MarketFace] }
     var person: MarketPerson
+    var match: MarketMatch?
     var size: Int?
     var team: Team?
     var status: String
@@ -53,6 +69,7 @@ struct MarketGig: Decodable, Equatable, Identifiable {
     var lat: Double
     var lng: Double
     var km: Int?
+    var match: MarketMatch?
     var company: Firm
     var state: String
     var address: String?
@@ -159,11 +176,13 @@ final class MarketModel: ObservableObject {
     @Published var won: String?
     /// Seit dem Öffnen neu dazugekommen: leuchtet auf dem Radar.
     @Published var fresh: Set<String> = []
+    /// Umkreis zum Ausprobieren, solange es noch kein Profil gibt.
+    var km = 50
     private var seen: Set<String>?
 
     func load(_ state: AppState) async {
         do {
-            let r: MarketResponse = try await state.api.get("api/market", cacheKey: "market")
+            let r: MarketResponse = try await state.api.get("api/market", query: ["km": "\(km)"], cacheKey: "market")
             take(r)
         } catch { if data == nil { self.error = state.handle(error) } }
     }
@@ -198,7 +217,7 @@ final class MarketModel: ObservableObject {
 
 // MARK: - Seite
 
-/// Marktplatz (Stefan, 15.12.2026): Radar mit Aufträgen in der Region, mit einem
+/// Marktplatz (Stefan, 15.12.2026): Google-Karte mit Aufträgen in der Region, mit einem
 /// Tipp annehmen, allein oder als Team. Betriebe stellen hier ein. Wie MarketView.tsx.
 struct MarketView: View {
     @EnvironmentObject private var state: AppState
@@ -294,8 +313,8 @@ struct MarketView: View {
     }
 
     @ViewBuilder private func find(_ d: MarketResponse) -> some View {
-        MarketRadar(data: d, gigs: gigs, fresh: model.fresh) { openId = $0 } onRadius: { r in
-            if d.me == nil { panel = .profile } else { Task { await model.call(state, ["action": "profile", "radiusKm": r]) } }
+        MarketMapCard(data: d, gigs: gigs, fresh: model.fresh) { openId = $0 } onRadius: { r in
+            if d.me == nil { model.km = r; Task { await model.load(state) } } else { Task { await model.call(state, ["action": "profile", "radiusKm": r]) } }
         }
         let kinds = MarketKind.all.filter { k in d.gigs.items.contains { $0.kind == k } }
         if kinds.count > 1 {
@@ -309,6 +328,17 @@ struct MarketView: View {
                 .padding(.horizontal, Metrics.pagePadding)
             }
             .padding(.horizontal, -Metrics.pagePadding)
+        }
+        if d.me == nil, !gigs.isEmpty {
+            Button { Haptics.tap(); panel = .profile } label: {
+                HStack(spacing: 14) {
+                    MatchRing(score: 92, size: 46)
+                    Text(T("Mit Profil siehst du, wie gut jeder Auftrag zu dir passt.")).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                }
+                .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+            }
+            .buttonStyle(PressStyle())
         }
         if gigs.isEmpty {
             empty(T("Gerade ist nichts frei"), d.me == nil ? T("Leg dein Profil an, dann sagen wir dir bei neuen Aufträgen sofort Bescheid.") : T("Sobald ein Betrieb in deiner Nähe etwas einstellt, bekommst du Bescheid."), d.me == nil ? T("Profil anlegen") : nil) { panel = .profile }
@@ -343,7 +373,7 @@ struct MarketView: View {
             .buttonStyle(PressStyle()).padding(.top, 10)
         }
         .padding(22).frame(maxWidth: .infinity, alignment: .leading)
-        .background(MarketRadar.sky, in: RoundedRectangle(cornerRadius: 38, style: .continuous))
+        .background(MarketMapCard.sky, in: RoundedRectangle(cornerRadius: 38, style: .continuous))
         ForEach(posted ?? []) { g in GigCard(gig: g, fresh: false) { openId = g.id } }
     }
 
@@ -380,122 +410,6 @@ struct KindChip: View {
     }
 }
 
-// MARK: - Radar
-
-/// Ich in der Mitte, Aufträge nach Himmelsrichtung und Entfernung. Dunkel auch im Hellen.
-struct MarketRadar: View {
-    let data: MarketResponse
-    let gigs: [MarketGig]
-    let fresh: Set<String>
-    let onPick: (String) -> Void
-    let onRadius: (Int) -> Void
-    @Environment(\.accessibilityReduceMotion) private var still
-    @State private var ping = false
-
-    static let sky = RadialGradient(colors: [Color(hex: 0x3F2315), Color(hex: 0x1B1411), Color(hex: 0x100D0C)], center: UnitPoint(x: 0.5, y: 0.34), startRadius: 0, endRadius: 380)
-
-    private struct Dot: Identifiable { var gig: MarketGig; var x: Double; var y: Double; var id: String { gig.id } }
-
-    /// Gleiche Rechnung wie im Web; wer zu dicht liegt, rückt ab.
-    private var dots: [Dot] {
-        let h = data.here
-        var out: [Dot] = gigs.prefix(20).map { g in
-            let dx: Double = (g.lng - h.lng) * cos(h.lat * .pi / 180)
-            let dy: Double = g.lat - h.lat
-            let a: Double = atan2(dy, dx)
-            let share: Double = min(1, Double(g.km ?? 1) / Double(max(1, h.radiusKm)))
-            let r: Double = 19 + 27 * share.squareRoot()
-            return Dot(gig: g, x: 50 + cos(a) * r, y: 50 - sin(a) * r)
-        }
-        for _ in 0..<40 {
-            for i in out.indices {
-                let cx: Double = out[i].x - 50, cy: Double = out[i].y - 50
-                let c: Double = max(0.01, (cx * cx + cy * cy).squareRoot())
-                if c < 19 { out[i].x = 50 + cx / c * 19; out[i].y = 50 + cy / c * 19 }
-                for j in out.indices where j != i {
-                    var dx: Double = out[i].x - out[j].x
-                    if dx == 0 { dx = 0.1 }
-                    let dy: Double = (out[i].y - out[j].y) * 1.8
-                    let d: Double = (dx * dx + dy * dy).squareRoot()
-                    if d < 19 { out[i].x += dx / d * 0.7; out[i].y += dy / d * 0.45 }
-                }
-                out[i].x = min(89, max(11, out[i].x))
-                out[i].y = min(94, max(6, out[i].y))
-            }
-        }
-        return out
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            GeometryReader { geo in field(geo.size) }
-                .aspectRatio(1 / 0.94, contentMode: .fit)
-            HStack(alignment: .bottom, spacing: 13) {
-                Text("\(gigs.count)").font(.pt(72, .heavy)).tracking(-4).foregroundStyle(.white).contentTransition(.numericText())
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(gigs.count == 1 ? T("Auftrag frei") : T("Aufträge frei")).font(.pt(21, .heavy)).tracking(-0.5).foregroundStyle(.white)
-                    Text(T("%d km um %@", data.here.radiusKm, data.here.city)).font(Typo.small).foregroundStyle(.white.opacity(0.68))
-                }
-                .padding(.bottom, 13)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 22)
-            HStack(spacing: 6) { ForEach([10, 25, 50, 100], id: \.self) { r in radius(r) } }
-                .padding(.horizontal, 13).padding(.bottom, 13)
-        }
-        .background(Self.sky, in: RoundedRectangle(cornerRadius: 40, style: .continuous))
-        .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
-        .onAppear { if !still { withAnimation(.easeOut(duration: 1.6).repeatForever(autoreverses: false)) { ping = true } } }
-    }
-
-    private func radius(_ r: Int) -> some View {
-        let on = data.here.radiusKm == r
-        return Button { Haptics.select(); onRadius(r) } label: {
-            Text("\(r) km").font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.8)
-                .foregroundStyle(on ? Color(hex: 0x1D1D1F) : .white)
-                .frame(maxWidth: .infinity, minHeight: 46)
-                .background(on ? Color.white : Color.white.opacity(0.11), in: Capsule())
-        }
-        .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
-    }
-
-    private func field(_ size: CGSize) -> some View {
-        let side: CGFloat = min(size.width, size.height)
-        return ZStack {
-            ForEach([0.95, 0.64, 0.34], id: \.self) { s in
-                Circle().strokeBorder(.white.opacity(0.11), lineWidth: 1.5).frame(width: side * s, height: side * s)
-            }
-            TimelineView(.animation(minimumInterval: 1 / 60, paused: still)) { ctx in
-                let turn: Double = still ? 40 : ctx.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 5.5) / 5.5 * 360
-                Circle()
-                    .fill(AngularGradient(stops: [.init(color: .clear, location: 0), .init(color: .clear, location: 0.78), .init(color: Color(hex: 0xF08A4B).opacity(0.36), location: 1)], center: .center))
-                    .frame(width: side * 0.95, height: side * 0.95)
-                    .rotationEffect(.degrees(turn))
-            }
-            Avatar(name: data.myName ?? "", size: 56, email: data.myEmail)
-                .overlay(Circle().stroke(.white.opacity(0.16), lineWidth: 4).padding(-4))
-                .shadow(color: Color(hex: 0xF08A4B).opacity(0.5), radius: 26)
-            ForEach(dots) { d in pin(d, size) }
-        }
-        .frame(width: size.width, height: size.height)
-    }
-
-    private func pin(_ d: Dot, _ size: CGSize) -> some View {
-        let g = d.gig
-        return Button { Haptics.tap(); onPick(g.id) } label: {
-            Text(MarketKind.eur(g.total.rounded())).font(.system(size: 16, weight: .heavy)).monospacedDigit().foregroundStyle(.white)
-                .padding(.horizontal, 12).frame(height: 40)
-                .background(g.color, in: Capsule())
-                .background { if fresh.contains(g.id) { Capsule().stroke(g.color, lineWidth: 3).scaleEffect(ping ? 1.7 : 1).opacity(ping ? 0 : 1) } }
-                .shadow(color: g.color.opacity(0.6), radius: 10, y: 5)
-        }
-        .buttonStyle(PressStyle())
-        .position(x: size.width * d.x / 100, y: size.height * d.y / 100)
-        .transition(.scale.combined(with: .opacity))
-        .accessibilityLabel("\(g.name), \(g.city), \(MarketKind.day(g.date)), \(MarketKind.eur(g.total))")
-    }
-}
-
 // MARK: - Karte
 
 struct GigCard: View {
@@ -520,6 +434,7 @@ struct GigCard: View {
             if gig.state == "vorbei" { return b.forLead == nil && b.status == "bestaetigt" ? (T("Jetzt bewerten"), Palette.live) : (T("Erledigt"), Palette.soft) }
             return b.status == "bestaetigt" ? (T("Du bist dabei"), Color(hex: 0x2F9A5C)) : (T("Angefragt"), gig.color)
         }
+        if let m = gig.match { return (T("%d %% passt", m.score), MatchRing.tint(m.score)) }
         return fresh ? (T("Neu"), Palette.live) : nil
     }
     private var place: String {

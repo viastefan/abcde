@@ -1,16 +1,17 @@
 "use client";
 
 /**
- * Marktplatz (Stefan, 15.12.2026): Wer selbstständig arbeitet, sieht auf dem
- * Radar, was in der eigenen Region gerade frei ist, und nimmt mit einem Tipp an,
+ * Marktplatz (Stefan, 15.12.2026): Wer selbstständig arbeitet, sieht auf der
+ * Google-Karte, was in der eigenen Region gerade frei ist, und nimmt mit einem Tipp an,
  * allein oder als Team. Betriebe stellen hier ein und sehen, wer kommt. Alles
  * aktualisiert sich von selbst. Regeln: lib/market.ts. `home`: steht anstelle
  * von „Heute", wenn jemand ohne Firma arbeitet.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
-import { gigMinutes, gigPay, GIG_COLOR, GIG_KINDS, RADII, TEAM_MAX, type BookingView, type GigKind, type GigView, type MarketData } from "@/lib/market-data";
+import { gigMinutes, gigPay, GIG_COLOR, GIG_KINDS, RADII, TEAM_MAX, type BookingView, type GigKind, type GigView, type MarketData, type Match, type Skills } from "@/lib/market-data";
 import Avatar from "./Avatar";
+import MarketMap from "./MarketMap";
 import MarketPost from "./MarketPost";
 import MarketProfile from "./MarketProfile";
 import Sheet from "./Sheet";
@@ -30,45 +31,28 @@ function useGigText() {
   return { t, locale, eur, day, kind, long };
 }
 
-/* ── Radar ────────────────────────────────────────────────────────────── */
-function Radar({ data, gigs, fresh, onPick, children }: { data: MarketData; gigs: GigView[]; fresh: Set<string>; onPick: (g: GigView) => void; children: React.ReactNode }) {
-  const { eur, kind, day } = useGigText();
-  const { here } = data;
-  const max = here.radiusKm;
-  // Lage aus Himmelsrichtung und Entfernung; wer zu nah aneinander liegt, rückt ab.
-  const dots = useMemo(() => {
-    const out = gigs.slice(0, 24).map((g) => {
-      const dx = (g.lng - here.lng) * Math.cos((here.lat * Math.PI) / 180), dy = g.lat - here.lat;
-      const a = Math.atan2(dy, dx), r = 17 + 29 * Math.sqrt(Math.min(1, (g.km || 1) / max));
-      return { g, x: 50 + Math.cos(a) * r, y: 50 - Math.sin(a) * r };
-    });
-    for (let n = 0; n < 40; n++) for (const p of out) {
-      const cx = p.x - 50, cy = p.y - 50, c = Math.hypot(cx, cy) || 1;
-      if (c < 17) { p.x = 50 + (cx / c) * 17; p.y = 50 + (cy / c) * 17; }
-      for (const q of out) {
-        if (p === q) continue;
-        const dx = p.x - q.x || 0.1, dy = (p.y - q.y || 0.1) * 1.7;
-        const d = Math.hypot(dx, dy);
-        if (d < 17) { p.x += (dx / d) * 0.7; p.y += (dy / d) * 0.45; }
-      }
-      p.x = Math.max(10, Math.min(90, p.x));
-      p.y = Math.max(6, Math.min(94, p.y));
-    }
-    return out;
-  }, [gigs, here, max]);
+/* ── Match-Score ──────────────────────────────────────────────────────── */
+export const Ring = ({ n, size = 64 }: { n: number; size?: number }) => {
+  const r = size / 2 - 4, c = 2 * Math.PI * r;
+  return <span className={`mk-ring ${n >= 75 ? "is-good" : n >= 50 ? "is-ok" : ""}`} style={{ width: size, height: size }}><svg width={size} height={size} aria-hidden><circle cx={size / 2} cy={size / 2} r={r} /><circle cx={size / 2} cy={size / 2} r={r} strokeDasharray={`${(c * n) / 100} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} /></svg><b style={{ fontSize: size * 0.32 }}>{n}</b></span>;
+};
+const Fit = ({ n }: { n: number }) => { const { t } = useT(); return <em className={`mk-fit ${n >= 75 ? "is-good" : n >= 50 ? "is-ok" : ""}`}>{t("mk.fit", { n })}</em>; };
+/** Der Score mit seinen Gründen, jeder in einer kurzen Zeile. */
+function Why({ m }: { m: Match }) {
+  const { t, locale } = useT();
   return (
-    <div className="mk-radar">
-      <div className="mk-sky">
-        {[1, 0.66, 0.33].map((s) => <i key={s} style={{ inset: `${(1 - s) * 46 + 4}%` }} />)}
-        <span className="mk-sweep" aria-hidden />
-        <span className="mk-me"><Avatar name={data.myName} email={data.myEmail} avatarUrl={data.me?.avatarUrl} size={56} noMenu /></span>
-        {dots.map(({ g, x, y }, i) => (
-          <button key={g.id} type="button" className={fresh.has(g.id) ? "is-new" : ""} style={{ left: `${x}%`, top: `${y}%`, ["--c" as string]: GIG_COLOR[g.kind], animationDelay: `${i * 60}ms` }} onClick={() => onPick(g)} aria-label={`${kind(g)}, ${g.city}, ${day(g.date)}, ${eur(gigPay(g))}`}>{eur(Math.round(gigPay(g)))}</button>
-        ))}
-      </div>
-      {children}
-    </div>
+    <section className="mk-why">
+      <Ring n={m.score} size={84} />
+      <div><h3>{t("mk.fitT")}</h3><ul>{m.parts.map((p) => { const q = p.got / p.max; return <li key={p.key} className={q >= 0.75 ? "is-good" : q >= 0.4 ? "is-ok" : "is-low"}>{t(`mk.mt.${p.note}`, { n: p.n === undefined ? "" : p.n.toLocaleString(locale) })}</li>; })}</ul></div>
+    </section>
   );
+}
+/** Profil-Angaben als kurze Kapseln, wie der Betrieb sie sieht. */
+export function SkillTags({ p }: { p: Skills }) {
+  const { t, locale } = useT();
+  const names = new Intl.DisplayNames([locale], { type: "language" });
+  const list = [p.years !== undefined ? t(p.years === 1 ? "mk.pf.year1" : "mk.pf.years", { n: p.years }) : "", ...(p.gear || []).map((g) => t(`mk.g.${g}`)), ...(p.langs || []).map((l) => names.of(l) || l), p.insured ? t("mk.pf.insuredSelf") : ""].filter(Boolean);
+  return list.length ? <p className="mk-tags">{list.map((x) => <span key={x}>{x}</span>)}</p> : null;
 }
 
 /* ── Karte in der Liste ───────────────────────────────────────────────── */
@@ -78,7 +62,7 @@ function Card({ g, fresh, on, onPick }: { g: GigView; fresh?: boolean; on?: bool
   return (
     <li>
       <button type="button" className={`mk-card ${fresh ? "is-new" : ""} ${on ? "is-on" : ""}`} style={{ ["--c" as string]: GIG_COLOR[g.kind] }} onClick={onPick}>
-        <span className="mk-k">{kind(g)}{fresh && <em>{t("mk.new")}</em>}{b && b.status !== "zurueck" && <em className={`is-${b.status}`}>{t(g.state === "abgesagt" ? "mk.st.cancelled" : g.state === "vorbei" && b.status === "bestaetigt" ? (b.forLead ? "mk.st.done" : "mk.st.rate") : `mk.st.${b.status}`)}</em>}</span>
+        <span className="mk-k">{kind(g)}{g.match && !b?.status.match(/angefragt|bestaetigt/) && <Fit n={g.match.score} />}{fresh && <em>{t("mk.new")}</em>}{b && b.status !== "zurueck" && <em className={`is-${b.status}`}>{t(g.state === "abgesagt" ? "mk.st.cancelled" : g.state === "vorbei" && b.status === "bestaetigt" ? (b.forLead ? "mk.st.done" : "mk.st.rate") : `mk.st.${b.status}`)}</em>}</span>
         <span className="mk-pay"><b>{eur(gigPay(g))}</b>{g.pay.type === "stunde" ? t("ctr.perH", { n: eur(g.pay.amount) }) : t("mk.fixed")}</span>
         <span className="mk-when"><b>{day(g.date)}, {g.start} {t("absence.until")} {g.end}</b>{g.city}{g.km ? `, ${t("mk.km", { n: g.km })}` : ""}, {long(gigMinutes(g))}</span>
         <span className="mk-who">{g.company.name}{g.company.stars ? <> <Star size={15} />{g.company.stars.toLocaleString()}</> : null}<Spots g={g} /></span>
@@ -139,6 +123,7 @@ function Detail({ g, data, call, busy, err, won, onProfile }: { g: GigView; data
         <div><dt>{t("mk.tools")}</dt><dd>{t(g.material ? "mk.toolsYes" : "mk.toolsNo")}</dd></div>
         {!lead && <div><dt>{t("mk.from")}</dt><dd>{g.company.name}{g.company.stars ? <> <Star size={15} />{g.company.stars.toLocaleString()} ({g.company.ratings})</> : null}</dd></div>}
       </dl>
+      {g.match && g.state === "offen" && !b?.status.match(/angefragt|bestaetigt/) && <Why m={g.match} />}
       {g.note && <p className="mk-note">{g.note}</p>}
       {!lead && !b?.status.match(/angefragt|bestaetigt/) && !g.address && <p className="mk-hint">{t("mk.addressLater")}</p>}
       {err && <p className="sd-err" role="alert">{err}</p>}
@@ -162,7 +147,7 @@ function Detail({ g, data, call, busy, err, won, onProfile }: { g: GigView; data
       {lead && (
         <div className="mk-app">
           {g.bookings!.length === 0 && live && <p className="mk-hint">{t("mk.nobody")}</p>}
-          {[...g.bookings!].sort((a, z) => Number(z.status === "angefragt") - Number(a.status === "angefragt")).map((x) => (
+          {[...g.bookings!].sort((a, z) => Number(z.status === "angefragt") - Number(a.status === "angefragt") || (z.match?.score || 0) - (a.match?.score || 0)).map((x) => (
             <article key={x.person.email + x.at} className={`is-${x.status}`}>
               <div className="mk-p">
                 <Avatar name={x.person.name} email={x.person.email} avatarUrl={x.person.avatarUrl} size={56} noMenu />
@@ -170,6 +155,8 @@ function Detail({ g, data, call, busy, err, won, onProfile }: { g: GigView; data
                 {x.status !== "angefragt" && <em className={`is-${x.status}`}>{t(`mk.stl.${x.status}`)}</em>}
               </div>
               {x.team && <p className="mk-hint">{x.team.people.map((p) => p.name).join(", ")}</p>}
+              {x.status === "angefragt" && x.match && <Why m={x.match} />}
+              <SkillTags p={x.person} />
               {x.person.about && <p className="mk-about">{x.person.about}</p>}
               {x.status === "angefragt" && live && <div className="mk-yn"><button type="button" className="is-main" disabled={busy} onClick={() => void call({ action: "decide", id: g.id, email: x.person.email, yes: true })}>{t("mk.yes")}</button><button type="button" disabled={busy} onClick={() => void call({ action: "decide", id: g.id, email: x.person.email, yes: false })}>{t("mk.no")}</button></div>}
               {x.status !== "abgelehnt" && <Talk g={g} b={x} lead me={data.myEmail} call={call} />}
@@ -183,7 +170,7 @@ function Detail({ g, data, call, busy, err, won, onProfile }: { g: GigView; data
 }
 
 export default function MarketView({ home = false }: { home?: boolean }) {
-  const { t } = useT();
+  const { t, eur, day, kind: kindName } = useGigText();
   const [data, setData] = useState<MarketData | null>(null);
   const [view, setView] = useState<View | null>(null);
   const [kind, setKind] = useState<GigKind | "">("");
@@ -193,6 +180,7 @@ export default function MarketView({ home = false }: { home?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [fresh, setFresh] = useState<Set<string>>(new Set());
+  const [km, setKm] = useState(50);
   const seen = useRef<Set<string> | null>(null);
 
   const take = useCallback((d: MarketData) => {
@@ -205,9 +193,9 @@ export default function MarketView({ home = false }: { home?: boolean }) {
   }, []);
   const load = useCallback(async () => {
     if (document.hidden) return;
-    const r = await fetch("/api/market", { cache: "no-store" }).catch(() => null);
+    const r = await fetch(`/api/market?km=${km}`, { cache: "no-store" }).catch(() => null);
     if (r?.ok) take(await r.json());
-  }, [take]);
+  }, [take, km]);
   useEffect(() => {
     void load();
     const i = window.setInterval(() => void load(), 12_000);
@@ -253,15 +241,17 @@ export default function MarketView({ home = false }: { home?: boolean }) {
 
       {view === "suchen" && (
         <div className="mk-find">
-          <Radar data={data} gigs={gigs} fresh={fresh} onPick={pick}>
-            <div className="mk-count">
-              <b key={gigs.length}>{gigs.length}</b>
-              <p>{t(gigs.length === 1 ? "mk.count1" : "mk.countN")}<span>{t("mk.around", { km: data.here.radiusKm, city: data.here.city })}</span></p>
+          <div className="mk-mapcard">
+            <MarketMap lat={data.here.lat} lng={data.here.lng} km={data.here.radiusKm} avatar={data.me?.avatarUrl} initials={data.myName.split(" ").map((x) => x[0]).slice(0, 2).join("")} onPick={(id) => { const g = data.gigs.find((x) => x.id === id); if (g) pick(g); }}
+              pins={gigs.slice(0, 40).map((g) => ({ id: g.id, lat: g.lat, lng: g.lng, label: eur(Math.round(gigPay(g))), title: `${kindName(g)}, ${g.city}, ${day(g.date)}`, color: GIG_COLOR[g.kind], top: (g.match?.score || 0) >= 75, fresh: fresh.has(g.id) }))} />
+            <div className="mk-mapfoot">
+              <p><b key={gigs.length}>{gigs.length}</b>{t(gigs.length === 1 ? "mk.count1" : "mk.countN")}<span>{t("mk.around", { km: data.here.radiusKm, city: data.here.city })}</span></p>
+              <div className="mk-km" role="radiogroup" aria-label={t("mk.radius")}>{RADII.map((r) => <button key={r} type="button" role="radio" aria-checked={data.here.radiusKm === r} onClick={() => (data.me ? void call({ action: "profile", radiusKm: r }) : setKm(r))}>{r} km</button>)}</div>
             </div>
-            <div className="mk-km" role="radiogroup" aria-label={t("mk.radius")}>{RADII.map((r) => <button key={r} type="button" role="radio" aria-checked={data.here.radiusKm === r} onClick={() => (data.me ? void call({ action: "profile", radiusKm: r }) : setPanel("profile"))}>{r} km</button>)}</div>
-          </Radar>
+          </div>
           <div className="mk-list">
             {kinds.length > 1 && <div className="mk-chips"><button type="button" aria-pressed={!kind} onClick={() => setKind("")}>{t("mk.all")}</button>{kinds.map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(kind === k ? "" : k)} style={{ ["--c" as string]: GIG_COLOR[k] }}><i />{t(`ctr.s.${k}`)}</button>)}</div>}
+            {!data.me && gigs.length > 0 && <button type="button" className="mk-teaser" onClick={() => setPanel("profile")}><Ring n={92} size={46} /><span>{t("mk.fitNone")}</span></button>}
             {gigs.length ? <ul>{gigs.map((g) => <Card key={g.id} g={g} fresh={fresh.has(g.id)} on={openId === g.id} onPick={() => pick(g)} />)}</ul> : (
               <div className="mk-none"><h3>{t("mk.none")}</h3><p>{t(data.me ? "mk.noneSub" : "mk.noneSubNew")}</p>{!data.me && <button type="button" onClick={() => setPanel("profile")}>{t("mk.profileMake")}</button>}</div>
             )}

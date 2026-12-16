@@ -282,7 +282,7 @@ struct SettingsView: View {
                     Image(systemName: "dot.radiowaves.left.and.right").font(.mark(24, .heavy)).foregroundStyle(Color(hex: 0xF08A4B))
                 }
                 .multilineTextAlignment(.leading).padding(22).frame(maxWidth: .infinity, alignment: .leading)
-                .background(MarketRadar.sky, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                .background(MarketMapCard.sky, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             }
             .buttonStyle(PressStyle())
             Card(padding: 8) {

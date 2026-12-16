@@ -29,6 +29,7 @@ struct GigSheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 head
                 facts
+                if let m = gig.match, booking == nil, gig.state == "offen" { MatchWhy(match: m) }
                 if let n = gig.note, !n.isEmpty {
                     Text(n).font(Typo.body).foregroundStyle(Palette.ink).padding(16).frame(maxWidth: .infinity, alignment: .leading)
                         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
@@ -116,7 +117,10 @@ struct GigSheet: View {
     }
 
     @ViewBuilder private var lead: some View {
-        let all = (gig.bookings ?? []).sorted { ($0.status == "angefragt" ? 0 : 1) < ($1.status == "angefragt" ? 0 : 1) }
+        let all = (gig.bookings ?? []).sorted { a, b in
+            let x = a.status == "angefragt" ? 0 : 1, y = b.status == "angefragt" ? 0 : 1
+            return x == y ? (a.match?.score ?? 0) > (b.match?.score ?? 0) : x < y
+        }
         if all.isEmpty && gig.isLive { Text(T("Noch hat sich niemand gemeldet. Du bekommst sofort Bescheid.")).font(Typo.body).foregroundStyle(Palette.soft) }
         ForEach(all) { b in applicant(b) }
         if gig.isLive { away(T("Auftrag absagen"), T("Wirklich absagen? Alle bekommen Bescheid.")) { act(["action": "cancel"]) } }
@@ -145,6 +149,8 @@ struct GigSheet: View {
                 }
             }
             if let t = b.team { Text(t.people.map(\.name).joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft) }
+            if b.status == "angefragt", let m = b.match { MatchWhy(match: m, plain: true) }
+            SkillTags(person: b.person)
             if let a = b.person.about, !a.isEmpty { Text(a).font(Typo.body).foregroundStyle(Palette.ink) }
             if b.status == "angefragt" && gig.isLive {
                 HStack(spacing: 8) {
@@ -338,6 +344,14 @@ struct MarketProfileSheet: View {
     @State private var teamName = ""
     @State private var teamCode = ""
     @State private var copied = false
+    @State private var open = ""
+    @State private var days: Set<Int> = []
+    @State private var slots: Set<String> = []
+    @State private var gear: Set<String> = []
+    @State private var langs: Set<String> = []
+    @State private var insured = false
+    @State private var years: Int?
+    @State private var rate: Int?
 
     private var me: MarketPerson? { model.data?.me }
 
@@ -347,15 +361,34 @@ struct MarketProfileSheet: View {
                 Text(me?.name ?? T("Dein Profil")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
                 if let me { numbers(me) } else { Text(T("Das sehen Betriebe, wenn du dich meldest.")).font(Typo.body).foregroundStyle(Palette.soft) }
 
-                section(T("Wo arbeitest du?"))
-                MarketPlaceField(place: $place)
-                HStack(spacing: 6) { ForEach([10, 25, 50, 100], id: \.self) { r in radiusKey(r) } }
-
-                section(T("Welche Arbeit?"))
-                WrapRow { ForEach(MarketKind.all, id: \.self) { k in
-                    KindChip(title: MarketKind.name(k), color: MarketKind.color(k), on: kinds.contains(k)) { if kinds.contains(k) { kinds.remove(k) } else { kinds.insert(k) } }
-                } }
-                TextField(T("Ein Satz über dich, z. B. eigenes Auto und Leitern"), text: $about, axis: .vertical).lineLimit(2...4).fieldStyle()
+                if let c = me?.complete, c < 100 { progress(c) }
+                FormCard {
+                    FormRow(id: "region", symbol: "mappin.and.ellipse", title: T("Region"), value: place.map { "\($0.city), \(radius) km" } ?? T("Auswählen"), missing: place == nil, open: $open) {
+                        VStack(spacing: 10) {
+                            MarketPlaceField(place: $place)
+                            HStack(spacing: 6) { ForEach([10, 25, 50, 100], id: \.self) { r in radiusKey(r) } }
+                        }
+                    }
+                    FormRow(id: "work", symbol: "sparkles", title: T("Arbeit"), value: kinds.isEmpty ? T("Alle") : MarketKind.all.filter { kinds.contains($0) }.map { MarketKind.name($0) }.joined(separator: ", "), open: $open) {
+                        WrapRow(spacing: 8) { ForEach(MarketKind.all, id: \.self) { k in
+                            PickChip(title: MarketKind.name(k), on: kinds.contains(k), go: { flip(&kinds, k) }) { Circle().fill(MarketKind.color(k)).frame(width: 11, height: 11) }
+                        } }
+                    }
+                    FormRow(id: "time", symbol: "clock.fill", title: T("Zeiten"), value: timeText, open: $open) { timePick }
+                    FormRow(id: "exp", symbol: "star.fill", title: T("Erfahrung"), value: expText, open: $open) { expPick }
+                    FormRow(id: "gear", symbol: "car.fill", title: T("Ausrüstung"), value: gear.isEmpty ? "" : "\(gear.count)", open: $open) {
+                        WrapRow(spacing: 8) {
+                            ForEach(MarketSkill.gear, id: \.self) { g in PickChip(MarketSkill.name(g), on: gear.contains(g)) { flip(&gear, g) } }
+                            PickChip(T("Betriebshaftpflicht"), on: insured) { insured.toggle() }
+                        }
+                    }
+                    FormRow(id: "lang", symbol: "globe", title: T("Sprachen"), value: MarketSkill.langs.filter { langs.contains($0) }.map { MarketSkill.lang($0) }.joined(separator: ", "), open: $open) {
+                        WrapRow(spacing: 8) { ForEach(MarketSkill.langs, id: \.self) { l in PickChip(MarketSkill.lang(l), on: langs.contains(l)) { flip(&langs, l) } } }
+                    }
+                    FormRow(id: "about", symbol: "text.quote", title: T("Über dich"), value: about, open: $open) {
+                        TextField(T("Ein Satz über dich, z. B. eigenes Auto und Leitern"), text: $about, axis: .vertical).lineLimit(2...4).fieldStyle()
+                    }
+                }
 
                 if me != nil { toggle(T("Bei neuen Aufträgen Bescheid sagen"), T("Nur aus deinem Umkreis."), $active) }
                 else { toggle(T("Ich arbeite selbstständig"), T("Mit angemeldetem Gewerbe. Rechnung und Steuer machst du selbst."), $business) }
@@ -369,7 +402,7 @@ struct MarketProfileSheet: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .pageBackground()
-        .onAppear(perform: fill)
+        .onAppear { fill(); if me == nil { open = "region" } }
     }
 
     private func fill() {
@@ -379,10 +412,80 @@ struct MarketProfileSheet: View {
         kinds = Set(me.kinds ?? [])
         about = me.about ?? ""
         active = me.active ?? true
+        days = Set(me.days ?? []); slots = Set(me.slots ?? []); gear = Set(me.gear ?? []); langs = Set(me.langs ?? [])
+        insured = me.insured ?? false
+        years = me.years
+        rate = me.minRate.map { Int($0.rounded()) }
+    }
+    private func flip<T: Hashable>(_ set: inout Set<T>, _ x: T) { if set.contains(x) { set.remove(x) } else { set.insert(x) } }
+
+    private var timeText: String {
+        let d: [String] = days.isEmpty || days.count == 7 ? [] : days.sorted().map { MarketSkill.day($0) }
+        let t = MarketSkill.slots.filter { slots.contains($0) }.map { MarketSkill.slot($0) }
+        return (d + t).isEmpty ? T("Immer") : (d + t).joined(separator: ", ")
+    }
+    private var expText: String {
+        [years.map { MarketSkill.years($0) }, rate.map { "\($0) €/h" }].compactMap { $0 }.joined(separator: ", ")
+    }
+    private var timePick: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 5) {
+                ForEach(0..<7, id: \.self) { d in
+                    let on = days.contains(d)
+                    Button { Haptics.select(); withAnimation(.schifta) { flip(&days, d) } } label: {
+                        Text(MarketSkill.day(d)).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                            .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.ink : Palette.fill, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+            WrapRow(spacing: 8) { ForEach(MarketSkill.slots, id: \.self) { s in PickChip(MarketSkill.slot(s), on: slots.contains(s)) { flip(&slots, s) } } }
+        }
+    }
+    private var expPick: some View {
+        VStack(spacing: 12) {
+            stepper(T("Erfahrung"), nil, years.map { MarketSkill.years($0) } ?? "–") { years = (years ?? 0) > 0 ? (years ?? 0) - 1 : nil } up: { years = min(60, (years ?? 0) + 1) }
+            stepper(T("Wunsch je Stunde"), T("Das siehst nur du."), rate.map { "\($0) €" } ?? "–") { rate = (rate ?? 0) > 15 ? (rate ?? 0) - 1 : nil } up: { rate = rate.map { min(200, $0 + 1) } ?? 22 }
+        }
+    }
+    private func stepper(_ title: String, _ sub: String?, _ value: String, down: @escaping () -> Void, up: @escaping () -> Void) -> some View {
+        HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(Typo.strong).foregroundStyle(Palette.ink)
+                if let sub { Text(sub).font(Typo.small).foregroundStyle(Palette.soft) }
+            }
+            Spacer(minLength: 6)
+            round("minus", T("Weniger"), down)
+            Text(value).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).frame(minWidth: 70).contentTransition(.numericText())
+            round("plus", T("Mehr"), up)
+        }
+    }
+    private func round(_ symbol: String, _ label: String, _ go: @escaping () -> Void) -> some View {
+        Button { Haptics.select(); withAnimation(.schifta) { go() } } label: {
+            Image(systemName: symbol).font(.mark(15, .bold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).background(Palette.fill, in: Circle())
+        }
+        .buttonStyle(PressStyle()).accessibilityLabel(label)
+    }
+    private func progress(_ c: Int) -> some View {
+        VStack(alignment: .leading, spacing: 9) {
+            Text(T("Profil zu %d %% fertig", c)).font(Typo.strong).foregroundStyle(Palette.ink)
+            GeometryReader { g in
+                let share: CGFloat = CGFloat(c) / 100
+                Capsule().fill(Palette.fill).overlay(alignment: .leading) { Capsule().fill(Color(hex: 0x2F9A5C)).frame(width: g.size.width * share) }
+            }
+            .frame(height: 8)
+        }
+        .padding(.vertical, 6)
     }
     private func save() {
         guard let p = place else { return }
-        let body: [String: Any] = ["action": "profile", "place": ["zip": p.zip, "city": p.city], "radiusKm": radius, "kinds": Array(kinds), "about": about, "active": active, "business": business]
+        var body: [String: Any] = ["action": "profile", "place": ["zip": p.zip, "city": p.city], "radiusKm": radius, "kinds": Array(kinds), "about": about, "active": active, "business": business]
+        body["days"] = Array(days); body["slots"] = Array(slots); body["gear"] = Array(gear); body["langs"] = Array(langs)
+        body["insured"] = insured
+        // Leer heißt: Angabe wieder entfernen.
+        body["years"] = years.map { "\($0)" } ?? ""
+        body["minRate"] = rate.map { "\($0)" } ?? ""
         Task { if await model.call(state, body) { dismiss() } }
     }
     private func section(_ t: String) -> some View { Text(t).font(.pt(19, .heavy)).foregroundStyle(Palette.ink).padding(.top, 14) }
