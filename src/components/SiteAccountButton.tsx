@@ -87,13 +87,8 @@ export default function SiteAccountButton({
     return (
       <Link
         href="/register"
-        className="site-cta flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary py-[5px] pl-3 pr-3.5 text-[13px] font-semibold text-white shadow-[0_2px_14px_rgba(26, 25, 22,0.35)] transition hover:bg-primary/85"
+        className="site-cta flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary py-[5px] px-4 text-[13px] font-semibold text-white shadow-[0_2px_14px_rgba(26, 25, 22,0.35)] transition hover:bg-primary/85"
       >
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="-mr-0.5 shrink-0">
-          <circle cx="13.5" cy="6.4" r="3.1" />
-          <path d="M13.5 10.6c-3.4 0-6.1 2-6.1 4.9 0 .9.7 1.6 1.6 1.6h9c.9 0 1.6-.7 1.6-1.6 0-2.9-2.7-4.9-6.1-4.9Z" />
-          <path d="M2.2 9.2h3.4M1.2 13h4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" fill="none" />
-        </svg>
         {t("site.cta.start")}
       </Link>
     );
