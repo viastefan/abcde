@@ -30,7 +30,7 @@ export default function HeroStory() {
       // Kopf liegt durchsichtig im Film; ab etwas Scrollen geht er weich in den weißen Glaskopf über
       const st = document.querySelector(".hero-stage");
       const bottom = st ? st.getBoundingClientRect().bottom : 0;
-      root.classList.toggle("hero-on", bottom > 76 && window.scrollY < 140);
+      void bottom; root.classList.remove("hero-on");
     };
     on();
     window.addEventListener("scroll", on, { passive: true });
@@ -39,7 +39,7 @@ export default function HeroStory() {
   // Zwei Zeilen: erster Satz, zweiter Satz.
   const full = `${t("site.hero.line1")} ${t("site.hero.line2")} ${t("site.hero.line3")}`.replace(/\s+/g, " ").trim();
   const cut = full.indexOf(". ");
-  const lines = cut > 0 ? [full.slice(0, cut + 1), full.slice(cut + 2)] : [full];
+  const lines = [full]; void cut;
   return (
     <div className="hero-stage">
     <HeroFilm />

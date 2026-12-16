@@ -1690,3 +1690,15 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
   html.hero-on .site-head .site-nav-in .scj-btn { height: 34px !important; font-size: 14px !important; zoom: .86; }
   html.hero-on .site-head .site-nav-in button[class*="h-[34px]"] { zoom: .84; }
 }
+
+/* ===== Hero v5: Text-Stapel oben, Video darunter; Header dunkel auf Hell ===== */
+.site-scope main .hero-stage { display: flex !important; flex-direction: column; --fh: clamp(300px, 58svh, 660px); }
+.site-scope main .hero-stage > section.hero-top { order: 1; margin-top: 0 !important; padding: 96px 20px 0 !important; }
+.site-scope main .hero-stage .hero-film { order: 2; position: relative !important; top: auto !important; left: auto !important; right: auto !important; width: auto; margin: clamp(26px, 4vh, 40px) 0 0 !important; }
+.site-scope main .hero-stage .hero-ap-h1 { max-width: 21ch !important; font-size: clamp(28px, 3.5vw, 50px) !important; line-height: 1.08 !important; }
+.site-scope main .hero-stage .hero-ap-h1 .hl { display: inline !important; }
+@media (max-width: 639px) {
+  .site-scope main .hero-stage { --fh: clamp(260px, 52svh, 520px); }
+  .site-scope main .hero-stage > section.hero-top { padding-top: 84px !important; }
+  .site-scope main .hero-stage .hero-ap-h1 { max-width: none !important; font-size: clamp(25px, 7vw, 30px) !important; }
+}
