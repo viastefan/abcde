@@ -47,7 +47,7 @@ const DE: Dict = {
   "site.cta.docs": "Docs",
 
   // Hero
-  "site.hero.line1": "Arbeitszeit für Reinigungsfirmen,",
+  "site.hero.line1": "Arbeitszeit für Reinigungsfirmen",
   "site.hero.line2": "besser orchestriert",
   "site.hero.text": "Einsätze planen, Schicht am Objekt starten, jede Kontrolle belegt. Die KI ist dabei.",
   "site.hero.book": "Gespräch buchen",
@@ -634,6 +634,13 @@ const DE: Dict = {
 
   // Finale
   "site.finale.h2": "Morgen früh steht dein Plan. Und alle wissen Bescheid.",
+  "site.finale.v2": "Kein Zettel mehr. Die Woche plant sich im Gespräch.",
+  "site.finale.v3": "Einmal sagen, Aven legt an. Du gibst nur frei.",
+  "site.finale.v4": "Zeiten, die stimmen. Ort geprüft, Lohn belegt.",
+  "site.finale.v5": "Dein Team sieht seinen Plan. Du siehst alles auf einen Blick.",
+  "site.finale.agent": "Agent verbinden",
+  "site.finale.agentp": "Verbinde dich mit Schifta über MCP. Adresse: {u} Melde dich an und lege los.",
+  "site.finale.copied": "Kopiert",
 
   // Fußzeile
   "site.footer.text": "Lade Schifta herunter und erhalte endlich alles in einem: Schichten, Zeiten und Team für deine Reinigung.",
@@ -991,7 +998,7 @@ const EN: Dict = {
   "site.cta.login": "Sign in",
   "site.cta.docs": "Docs",
 
-  "site.hero.line1": "Working hours for cleaning companies,",
+  "site.hero.line1": "Working hours for cleaning companies",
   "site.hero.line2": "better orchestrated",
   "site.hero.text": "Plan jobs, start shifts on site, every inspection documented. With AI built in.",
   "site.hero.book": "Book a call",
@@ -1566,6 +1573,13 @@ const EN: Dict = {
   "site.vertrauen.link": "All questions →",
 
   "site.finale.h2": "Tomorrow morning your plan is ready. And everyone knows.",
+  "site.finale.v2": "No more paper. The week plans itself in conversation.",
+  "site.finale.v3": "Say it once, Aven sets it up. You just approve.",
+  "site.finale.v4": "Hours that add up. Place checked, pay documented.",
+  "site.finale.v5": "Your team sees its plan. You see everything at a glance.",
+  "site.finale.agent": "Onboard your agent",
+  "site.finale.agentp": "Connect to Schifta over MCP. Address: {u} Sign in and get started.",
+  "site.finale.copied": "Copied",
 
   "site.footer.text": "Download Schifta and finally get everything in one place: shifts, hours and team for your cleaning business.",
   "site.footer.fine": "Schifta is software for time tracking, shift planning and team organisation in the cleaning industry. All product and brand names mentioned (including Claude, ChatGPT, Gemini, Cursor, Muse) as well as App Store (Apple Inc.) and Google Play (Google LLC) are trademarks of their respective owners and are used only to describe compatibility. Prices and features are listed on the pricing page, legal information in the imprint and the privacy policy.",
@@ -1938,7 +1952,7 @@ const PL: Dict = {
   "site.cta.login": "Zaloguj się",
   "site.cta.docs": "Docs",
 
-  "site.hero.line1": "Czas pracy firm sprzątających,",
+  "site.hero.line1": "Czas pracy firm sprzątających",
   "site.hero.line2": "lepiej zorganizowany",
   "site.hero.text": "Planuj zlecenia, rozpoczynaj zmiany na obiekcie, każda kontrola udokumentowana. Ze wsparciem AI.",
   "site.hero.book": "Umów rozmowę",
@@ -2513,6 +2527,13 @@ const PL: Dict = {
   "site.vertrauen.link": "Wszystkie pytania →",
 
   "site.finale.h2": "Jutro rano plan jest gotowy. I wszyscy wiedzą.",
+  "site.finale.v2": "Koniec z kartkami. Tydzień planuje się w rozmowie.",
+  "site.finale.v3": "Powiedz raz, Aven założy. Ty tylko zatwierdzasz.",
+  "site.finale.v4": "Godziny, które się zgadzają. Miejsce sprawdzone, płaca udokumentowana.",
+  "site.finale.v5": "Zespół widzi swój plan. Ty widzisz wszystko na jednym ekranie.",
+  "site.finale.agent": "Podłącz agenta",
+  "site.finale.agentp": "Połącz się ze Schifta przez MCP. Adres: {u} Zaloguj się i zaczynaj.",
+  "site.finale.copied": "Skopiowano",
 
   "site.footer.text": "Pobierz Schiftę i wreszcie miej wszystko w jednym miejscu: zmiany, czas pracy i zespół dla swojej firmy sprzątającej.",
   "site.footer.fine": "Schifta to oprogramowanie do rejestracji czasu pracy, planowania zmian i organizacji zespołu w branży sprzątającej. Wszystkie wymienione nazwy produktów i marek (m.in. Claude, ChatGPT, Gemini, Cursor, Muse) oraz App Store (Apple Inc.) i Google Play (Google LLC) są znakami towarowymi ich właścicieli i służą wyłącznie do opisu zgodności. Ceny i funkcje znajdziesz na stronie Cennik, informacje prawne w stopce redakcyjnej i polityce prywatności.",
@@ -2885,7 +2906,7 @@ const RU: Dict = {
   "site.cta.login": "Войти",
   "site.cta.docs": "Docs",
 
-  "site.hero.line1": "Рабочее время клининговых компаний,",
+  "site.hero.line1": "Рабочее время клининговых компаний",
   "site.hero.line2": "лучше организовано",
   "site.hero.text": "Планируйте выезды, начинайте смену на объекте, каждая проверка подтверждена. С искусственным интеллектом.",
   "site.hero.book": "Записаться на звонок",
@@ -3460,6 +3481,13 @@ const RU: Dict = {
   "site.vertrauen.link": "Все вопросы →",
 
   "site.finale.h2": "Завтра утром план готов. И все в курсе.",
+  "site.finale.v2": "Больше никаких бумажек. Неделя планируется в разговоре.",
+  "site.finale.v3": "Скажи один раз, Aven создаст. Тебе остаётся подтвердить.",
+  "site.finale.v4": "Часы, которые сходятся. Место проверено, оплата подтверждена.",
+  "site.finale.v5": "Команда видит свой план. Ты видишь всё сразу.",
+  "site.finale.agent": "Подключить агента",
+  "site.finale.agentp": "Подключись к Schifta через MCP. Адрес: {u} Войди и начинай.",
+  "site.finale.copied": "Скопировано",
 
   "site.footer.text": "Скачай Schifta и наконец получи всё в одном месте: смены, время и команду для своей клининговой компании.",
   "site.footer.fine": "Schifta — программа для учёта рабочего времени, планирования смен и организации команды в клининге. Все упомянутые названия продуктов и брендов (в том числе Claude, ChatGPT, Gemini, Cursor, Muse), а также App Store (Apple Inc.) и Google Play (Google LLC) являются товарными знаками их владельцев и используются только для описания совместимости. Цены и функции указаны на странице «Цены», правовая информация — в выходных данных и политике конфиденциальности.",

@@ -4,6 +4,7 @@ import MapArt from "./MapArt";
 import { useT } from "@/lib/i18n/client";
 import Iris from "@/components/Iris";
 import { useInView } from "./useInView";
+import { useId } from "react";
 
 /**
  * Zeiten, die stimmen (Stefan, 16.12.2026): Aven prüft den Standort, protokolliert jede Schicht,
@@ -14,8 +15,28 @@ import { useInView } from "./useInView";
 const Haken = () => (
   <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg>
 );
-const Pin = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></svg>
+/** Der Standort-Pin im Google-Maps-Stil (vier Farben, weißer Punkt). */
+const Pin = () => {
+  const id = useId().replace(/:/g, "");
+  return (
+    <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden>
+      <defs><clipPath id={id}><path d="M12 23.2S4.4 16 4.4 9.7a7.6 7.6 0 0 1 15.2 0C19.6 16 12 23.2 12 23.2z" /></clipPath></defs>
+      <g clipPath={`url(#${id})`}>
+        <rect x="3" y="1" width="9" height="11" fill="#4285F4" />
+        <rect x="12" y="1" width="9" height="9" fill="#EA4335" />
+        <rect x="3" y="1" width="18" height="5" fill="#EA4335" opacity="0" />
+        <path d="M12 10h9v4l-5 4z" fill="#FBBC05" />
+        <path d="M3 12h9l4 6-4 6H3z" fill="#34A853" />
+        <rect x="12" y="10" width="9" height="3" fill="#FBBC05" />
+      </g>
+      <circle cx="12" cy="9.7" r="3" fill="#fff" />
+    </svg>
+  );
+};
+const Ico = ({ k }: { k: string }) => (
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden>
+    {k === "start" ? <path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z" /> : k === "pause" ? <><rect x="6.5" y="5" width="4" height="14" rx="1.4" /><rect x="13.5" y="5" width="4" height="14" rx="1.4" /></> : <rect x="6" y="6" width="12" height="12" rx="2.6" />}
+  </svg>
 );
 const Schloss = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="5" y="11" width="14" height="9.5" rx="2.5" /><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>
@@ -23,7 +44,7 @@ const Schloss = () => (
 
 export default function SiteSchutz() {
   const { t } = useT();
-  const { ref, visible } = useInView<HTMLElement>(0.25);
+  const { ref, visible } = useInView<HTMLElement>(0.06);
   const rows: [string, string, string][] = [
     ["06:02", "start", "Büro am Stadtpark"],
     ["09:30", "pause", "30 min"],
@@ -44,7 +65,7 @@ export default function SiteSchutz() {
               <span className="sg-m">12 m</span>
             </div>
             <div className="sg-c sg-ort">
-              <span className="sg-pin"><i /><i /><Pin /></span>
+              <span className="sg-pin"><Pin /></span>
               <span className="sg-ct"><b>Büro am Stadtpark</b>
                 <small className="sg-st"><em>{t("site.schutz.g.pruef")}</em><em>{t("site.schutz.g.ok")}</em></small>
               </span>
@@ -58,10 +79,10 @@ export default function SiteSchutz() {
             <div className="sg-c sg-proto">
               <ul>
                 {rows.map(([z, k, o], n) => (
-                  <li key={z} style={{ ["--n" as string]: n }}><i /><span><b>{t(`site.schutz.g.${k}`)}</b><small>{o}</small></span><time>{z}</time></li>
+                  <li key={z} className={n === 2 ? "is-last" : ""} style={{ ["--n" as string]: n }}><i className="pr-ic"><Ico k={k} /></i><span><b>{t(`site.schutz.g.${k}`)}</b><small>{o}</small></span><time>{z}<small>Lena</small></time></li>
                 ))}
               </ul>
-              <div className="sg-av"><Iris state="idle" size={22} tone="grau" /><span>{t("site.schutz.g.aven")}</span></div>
+              <div className="sg-av"><Iris state="idle" size={22} tone="grau" /><span>{t("site.schutz.g.aven")}</span><em className="pr-lock" title={t("site.schutz.g.lock")}><Schloss /></em></div>
             </div>
           </div>
         </article>
