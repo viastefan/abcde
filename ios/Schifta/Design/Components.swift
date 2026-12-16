@@ -229,7 +229,7 @@ struct GlassIconButton: View {
 // MARK: - Kleine Bausteine
 
 struct StatusDot: View {
-    var color: Color = Palette.live
+    var color: Color = Palette.link
     var size: CGFloat = 10
 
     var body: some View {

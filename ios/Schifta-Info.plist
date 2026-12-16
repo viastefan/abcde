@@ -42,7 +42,7 @@
 		<key>UIColorName</key>
 		<string>LaunchBackground</string>
 		<key>UIImageName</key>
-		<string>LaunchLogo</string>
+		<string>LaunchSphere</string>
 	</dict>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>

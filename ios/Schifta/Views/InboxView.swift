@@ -102,7 +102,7 @@ struct InboxView: View {
                         .foregroundStyle(Palette.faint)
                 }
                 Spacer(minLength: 0)
-                if item.isUnread { StatusDot(color: Palette.live, size: 10).padding(.top, 7).accessibilityLabel(T("Ungelesen")) }
+                if item.isUnread { StatusDot(color: Palette.link, size: 10).padding(.top, 7).accessibilityLabel(T("Ungelesen")) }
             }
         }
         .contextMenu {

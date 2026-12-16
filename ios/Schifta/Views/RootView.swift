@@ -38,9 +38,7 @@ struct RootView: View {
         .overlay { if let n = state.joinNews, state.phase == .signedIn, seenOnboarding { JoinOverlay(item: n).id(n.id).transition(.opacity).zIndex(9) } }
         .id("\(language.code)-\(accent)")
         .overlay {
-            if !waved || state.phase == .launching {
-                LaunchView { waved = true }.transition(.opacity.combined(with: .scale(scale: 1.12))).zIndex(20)
-            }
+            if !waved { LaunchView(ready: state.phase != .launching) { waved = true }.zIndex(20) }
         }
         .animation(.easeOut(duration: 0.25), value: waved)
         .environment(\.locale, Locale(identifier: language.localeIdentifier))
@@ -61,21 +59,34 @@ struct RootView: View {
     }
 }
 
-/// Start (Stefan, 16.12.2026): das Logo aus Punkten, genau dort und so, wie es das Startbild des
-/// Systems zeigt (`LaunchLogo`, 148 Punkt). Es dreht sich los, dann öffnet sich die App.
+/// Start (Stefan, 16.12.2026): die Kugel des App-Icons, genau dort und so, wie das Startbild des
+/// Systems sie zeigt (`LaunchSphere`, 148 Punkt). Sie dreht sich weich los, eine Welle läuft durch die
+/// Punkte, und sobald die App geladen ist, fliegen sie auseinander und geben sie frei.
 struct LaunchView: View {
+    let ready: Bool
     var done: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var calm
+    @State private var leaveAt: Double?
+    @State private var began = Date.timeIntervalSinceReferenceDate
 
     var body: some View {
-        AvenIris(size: 148, progress: 1, room: 1.2, launch: true).allowsHitTesting(false)
+        AvenIris(size: 148, progress: 1, room: 3, launch: true, leaveAt: leaveAt).allowsHitTesting(false)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Palette.paper)
+            .background(Palette.paper.opacity(leaveAt == nil ? 1 : 0))
             .ignoresSafeArea()
+            .animation(.easeOut(duration: 0.4), value: leaveAt)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(AppConfig.brandName)
-            .task {
-                if !calm { try? await Task.sleep(nanoseconds: 850_000_000) }
+            .onAppear { began = Date.timeIntervalSinceReferenceDate }
+            .task(id: ready) {
+                guard ready else { return }
+                if !calm {
+                    // Mindestens eine ganze Welle, auch wenn die App sofort da ist.
+                    let left = 1.15 - (Date.timeIntervalSinceReferenceDate - began)
+                    if left > 0 { try? await Task.sleep(nanoseconds: UInt64(left * 1_000_000_000)) }
+                    leaveAt = Date.timeIntervalSinceReferenceDate
+                    try? await Task.sleep(nanoseconds: 480_000_000)
+                }
                 done()
             }
     }

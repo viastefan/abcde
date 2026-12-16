@@ -52,6 +52,8 @@ enum Palette {
     static var fieldSoft: Color { Color(light: Accent.now.bubbleLight, dark: Accent.now.bubbleDark) }
     /// Die Farbe der App, wählbar in „Mehr" (Accent.swift): läuft, im Einsatz, erledigt.
     static var live: Color { Accent.now.live }
+    /// Links und winzige Punkte: der einzige Ort für Kupfer (Stefan, 16.12.2026), nie an Zeichen oder Flächen.
+    static var link: Color { Accent.hex == Accent.copper ? Color(light: Accent.copper, dark: 0xF08A4B) : live }
     /// Eingeschaltete Schalter: im Dunkeln etwas grauer, sonst verschwindet der weiße Knopf.
     static var switchOn: Color { plain ? Color(light: 0x1D1D1F, dark: 0x8A867D) : live }
     /// Tasten sind schwarz, nie orange (Stefan, 16.12.2026). Wer selbst eine Farbe wählt, bekommt sie auch auf den Tasten.

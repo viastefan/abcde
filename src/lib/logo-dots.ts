@@ -1,6 +1,6 @@
 /**
  * Die 360 Punkte des Logos (App-Icon, `public/icons/icon-maskable.svg`) als Kugel:
- * x, y, z in Tausendsteln und die Farbe (0 Tinte, 1 Stein, 2 Sand, 3 Kupfer).
+ * x, y, z in Tausendsteln und die Farbe (0 Tinte, 1 Stein, 2 Sand, 3 Graphit).
  * Erzeugt von `scripts/gen-logo-dots.py`; dieselben Zahlen in ios `LogoDots.swift`.
  */
 const RAW = [
@@ -68,4 +68,4 @@ const RAW = [
 export type LogoDot = [number, number, number, number];
 export const LOGO_DOTS: LogoDot[] = Array.from({ length: RAW.length / 4 }, (_, i) => [RAW[i * 4] / 1000, RAW[i * 4 + 1] / 1000, RAW[i * 4 + 2] / 1000, RAW[i * 4 + 3]]);
 /** Farben je Ton, hell und dunkel. */
-export const LOGO_TONES = { light: ["27,27,27", "122,117,107", "216,203,184", "194,88,31"], dark: ["244,239,230", "163,156,144", "110,102,90", "224,122,62"] } as const;
+export const LOGO_TONES = { light: ["27,27,28", "112,111,109", "190,188,184", "66,65,64"], dark: ["244,242,238", "150,148,144", "98,96,93", "206,204,199"] } as const;

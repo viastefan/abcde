@@ -38,7 +38,7 @@ const KIND_COLOR: Partial<Record<NotificationKind, string>> = {
   "correction.request": "#6b6560",
   "correction.decision": "#6b6560",
   "room.done": "#4f8a6b",
-  "service.due": "#c2581f",
+  "service.due": "#3a4a5c",
   "device.due": "#6b6560",
 };
 

@@ -24,6 +24,8 @@ struct AvenIris: View {
     var room: CGFloat = 2.4
     /// Startbild: beginnt genau so, wie das Standbild des Systems steht, und dreht sich dann los.
     var launch = false
+    /// Startbild fertig: ab hier fliegen die Punkte auseinander und geben die App frei.
+    var leaveAt: Double? = nil
 
     @State private var start = Date.timeIntervalSinceReferenceDate
     @State private var burstAt: Double = -100
@@ -122,19 +124,23 @@ struct AvenIris: View {
         let cx = Double(canvas.width) / 2
         let cy = Double(canvas.height) / 2
         let since = max(0, t - start)
-        let spin = launch ? 0.9 * since * since : t * 0.22 + f.think * 1.2 * sin(t * 0.9)
+        // Startbild: steht kurz wie das Standbild, nimmt weich Fahrt auf und dreht dann gleichmäßig weiter.
+        let wake = Self.ease(since / 0.7)
+        let spin = launch ? 1.9 * (since < 0.7 ? since * since / 1.4 : since - 0.35) : t * 0.22 + f.think * 1.2 * sin(t * 0.9)
         let cyaw = cos(spin), syaw = sin(spin)
-        let pitch = launch ? 0 : 0.2 + 0.12 * sin(t * 0.21) + f.think * 0.35
+        let gone = leaveAt.map { Self.clamp((t - $0) / 0.5) } ?? 0
+        let pitch = launch ? 0.3 * wake : 0.2 + 0.12 * sin(t * 0.21) + f.think * 0.35
         let cp = cos(pitch), sp = sin(pitch)
         let focal = radius * 5.2
         // Ganz klein nur die Vorderseite, dafür kräftigere Punkte.
         let tiny = size < 60
         let dark = scheme == .dark
         let syllable = 0.35 + 0.65 * abs(sin(t * 2.7)) * (0.6 + 0.4 * sin(t * 1.3))
-        let copper: SIMD3<Double> = launch ? (dark ? SIMD3(0.878, 0.478, 0.243) : SIMD3(0.761, 0.345, 0.122)) : Accent.vector(dark: dark)
+        // Nur Grautöne wie im App-Icon. Wer in „Mehr" eine eigene Farbe wählt, sieht sie in einem Teil der Punkte.
+        let plain = launch || Accent.hexIsPlain(Accent.hex)
         let tones: [SIMD3<Double>] = dark
-            ? [SIMD3(0.957, 0.937, 0.902), SIMD3(0.639, 0.612, 0.565), SIMD3(0.431, 0.4, 0.353), copper]
-            : [SIMD3(0.106, 0.106, 0.106), SIMD3(0.478, 0.459, 0.42), SIMD3(0.847, 0.796, 0.722), copper]
+            ? [SIMD3(0.957, 0.949, 0.933), SIMD3(0.588, 0.58, 0.565), SIMD3(0.384, 0.376, 0.365), plain ? SIMD3(0.808, 0.8, 0.78) : Accent.vector(dark: true)]
+            : [SIMD3(0.106, 0.106, 0.11), SIMD3(0.439, 0.435, 0.427), SIMD3(0.745, 0.737, 0.722), plain ? SIMD3(0.259, 0.255, 0.251) : Accent.vector(dark: false)]
         let count = LogoDots.all.count
 
         for i in 0..<count {
@@ -155,6 +161,12 @@ struct AvenIris: View {
                 let voice = 1 + syllable * (0.15 * sin(ball.y * 6.2 + t * 9) + 0.06 * sin(ball.x * 4 - t * 5.5))
                 p += (ball * voice - p) * f.speak
             }
+            if launch {
+                // Eine Welle läuft von oben nach unten durch die Kugel.
+                let crest = max(0, cos(p.y * 2.2 - since * 4.6))
+                p *= 1 + 0.16 * wake * pow(crest, 6)
+                if gone > 0 { p *= 1 + gone * gone * (1.6 + 2.2 * lag) }
+            }
             if f.burst != 0 { p *= 1 + f.burst * (0.55 + 0.7 * lag) }
 
             let x = (p.x * cyaw - p.z * syaw) * radius
@@ -168,6 +180,8 @@ struct AvenIris: View {
             var px = x * scale
             var py = y * scale
             var opacity = min(1, 0.22 + 0.78 * front + (tiny ? 0.2 : 0))
+
+            if gone > 0 { opacity *= 1 - Self.ease(gone * (1.1 + 0.5 * lag)) }
 
             // Zusammensetzen: Schwarm mit Drall, von selbst oder mit dem Finger.
             let raw: Double

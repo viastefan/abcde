@@ -299,7 +299,7 @@ struct MarketPlaceField: View {
                     Text(p.city).font(.pt(19, .heavy)).foregroundStyle(Palette.ink)
                     Text(p.zip).font(Typo.body).foregroundStyle(Palette.soft)
                     Spacer(minLength: 0)
-                    Text(T("Ändern")).font(Typo.strong).foregroundStyle(Palette.live)
+                    Text(T("Ändern")).font(Typo.strong).foregroundStyle(Palette.link)
                 }
                 .padding(.horizontal, 18).frame(minHeight: 58).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             }

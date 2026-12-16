@@ -276,7 +276,7 @@ struct ReminderSettings: View {
                 .frame(minHeight: 48)
                 if reminders.denied {
                     Button { if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) } } label: {
-                        Text(T("In den iPhone-Einstellungen erlauben")).font(Typo.strong).foregroundStyle(Palette.live)
+                        Text(T("In den iPhone-Einstellungen erlauben")).font(Typo.strong).foregroundStyle(Palette.link)
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     }
                     .buttonStyle(PressStyle())

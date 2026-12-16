@@ -21,7 +21,7 @@ export default function WelcomeSplash() {
     if (seen) return;
     setPhase("show");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hold = reduced ? 250 : 620;
+    const hold = reduced ? 250 : 1150;
     const t1 = window.setTimeout(() => setPhase("leave"), hold);
     const t2 = window.setTimeout(() => {
       setPhase("hidden");
@@ -30,7 +30,7 @@ export default function WelcomeSplash() {
       } catch {
         /* ohne Storage läuft der Splash einfach bei jedem Start */
       }
-    }, hold + 220);
+    }, hold + 400);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
@@ -55,12 +55,12 @@ export default function WelcomeSplash() {
     <div
       role="presentation"
       onClick={dismiss}
-      className={`fixed inset-0 z-[100] flex items-center justify-center bg-paper transition-opacity duration-200 ${
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-paper transition-opacity duration-[400ms] ${
         phase === "leave" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <div className="splash-in relative flex flex-col items-center">
-        <Iris size={132} />
+      <div className={`relative flex flex-col items-center ${phase === "leave" ? "splash-out" : "splash-in"}`}>
+        <Iris size={148} state="thinking" />
       </div>
     </div>
   );

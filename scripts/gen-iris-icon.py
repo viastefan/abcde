@@ -20,6 +20,7 @@ def draw(path, px, share, clear=False):
     sf.write_to_png(path)
 
 draw("ios/Schifta/Assets.xcassets/AppIcon.appiconset/icon-1024.png", 1024, 0.77)
+draw("desktop/build/icon.png", 1024, 0.64)
 draw("public/icons/apple-touch-icon.png", 180, 0.77)
 draw("public/icons/icon-192.png", 192, 0.77)
 draw("public/icons/icon-512.png", 512, 0.77)

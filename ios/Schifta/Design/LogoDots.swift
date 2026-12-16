@@ -1,7 +1,7 @@
 import Foundation
 
 /// Die 360 Punkte des Logos (App-Icon) als Kugel: Ort und Farbe
-/// (0 Tinte, 1 Stein, 2 Sand, 3 Kupfer). Erzeugt von `scripts/gen-logo-dots.py`.
+/// (0 Tinte, 1 Stein, 2 Sand, 3 Graphit). Erzeugt von `scripts/gen-logo-dots.py`.
 enum LogoDots {
     struct Dot { let at: SIMD3<Double>; let tone: Int }
     static let all: [Dot] = stride(from: 0, to: raw.count, by: 4).map { i in

@@ -31,7 +31,7 @@ struct AvatarEditorSheet: View {
                 Spacer()
                 Text(T("Profilbild")).font(Typo.strong).foregroundStyle(Palette.ink)
                 Spacer()
-                Button(T("Sichern")) { onSave(render()); dismiss() }.font(Typo.strong).foregroundStyle(Palette.live)
+                Button(T("Sichern")) { onSave(render()); dismiss() }.font(Typo.strong).foregroundStyle(Palette.link)
             }
             .padding(.top, 20)
 

@@ -10,7 +10,7 @@ enum Accent {
 
     struct Choice: Identifiable { let hex: UInt32; let name: String; var id: UInt32 { hex } }
     static var choices: [Choice] {
-        [Choice(hex: copper, name: T("Kupfer")), Choice(hex: 0xFFFFFF, name: T("Schwarz und Weiß")),
+        [Choice(hex: copper, name: T("Schwarz, Links kupfer")), Choice(hex: 0xFFFFFF, name: T("Schwarz und Weiß")),
          Choice(hex: 0x1F6FEB, name: T("Blau")), Choice(hex: 0x0E8A8A, name: T("Türkis")),
          Choice(hex: 0x2B8A4B, name: T("Grün")), Choice(hex: 0x7A4DE0, name: T("Violett")),
          Choice(hex: 0xD13B7F, name: T("Pink")), Choice(hex: 0xC93636, name: T("Rot"))]
@@ -41,7 +41,8 @@ enum Accent {
 
     static func tones(_ c: UInt32) -> Tones {
         if c == copper {
-            return Tones(light: copper, dark: 0xF08A4B, top: 0xD96D2F, bottom: 0xA3441A, tintLight: 0xFCEBDD, tintDark: 0x22170F, bubbleLight: 0xF6E3D4, bubbleDark: 0x3A2418)
+            // Standard (Stefan, 16.12.2026: „weg vom Orange"): alles in Tinte, Kupfer nur an Links (`Palette.link`).
+            return Tones(light: 0x1D1D1F, dark: 0xF1ECE3, top: 0x3A3733, bottom: 0x1A1916, tintLight: 0xEFEFF2, tintDark: 0x24211E, bubbleLight: 0xE9E9EE, bubbleDark: 0x35302B)
         }
         let p = rgb(c)
         if (p.max() ?? 0) - (p.min() ?? 0) < 0.09 {
