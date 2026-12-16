@@ -31,7 +31,7 @@ export default function SiteSchutz() {
   return (
     <section ref={ref} className={`sg${visible ? " is-sicht" : ""}`} aria-label={t("site.schutz.h2a")}>
       <div className="sg-in">
-        <h2 className="sg-h"><span className="sg-h1l">{t("site.schutz.h2a")}{/* eslint-disable-next-line @next/next/no-img-element */}<img className="sg-hi" src="/icons3d/kontrolle.png" alt="" draggable={false} /></span> <span>{t("site.schutz.h2b")}</span></h2>
+        <h2 className="sg-h"><span className="sg-h1l">{t("site.schutz.h2a").replace(/\.$/, "")}{/* eslint-disable-next-line @next/next/no-img-element */}<img className="sg-hi" src="/icons3d/kontrolle.png" alt="" draggable={false} />.</span> <span>{t("site.schutz.h2b")}</span></h2>
       </div>
       <div className="sg-grid">
         <article className="sg-card">

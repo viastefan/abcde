@@ -183,6 +183,12 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                   {t(navKey(n.href))}
                 </Link>
               ))}
+              <Link
+                href="/docs"
+                className="rounded-2xl px-2 py-3 text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] transition hover:bg-fill sm:hidden"
+              >
+                {t("site.cta.docs")}
+              </Link>
             </nav>
           )}
           <div className="sm-acts mt-5 flex flex-wrap items-center gap-2.5">
@@ -192,7 +198,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
             >
               {t("site.cta.start")}
             </Link>
-            <Link href="/docs" className="px-4 py-3 text-[16px] font-bold text-ink transition hover:text-soft">
+            <Link href="/docs" className="hidden px-4 py-3 text-[16px] font-bold text-ink transition hover:text-soft sm:inline-flex">
               {t("site.cta.docs")}
             </Link>
           </div>

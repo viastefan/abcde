@@ -309,6 +309,10 @@ const DE: Dict = {
   "site.aven.a2p": "Aven achtet auf Konflikte, Pausen und Urlaub, bevor etwas im Plan landet.",
   "site.aven.a3t": "Du bestätigst",
   "site.aven.a3p": "Nichts passiert ohne dein Ja. Danach ist der Plan fertig und alle sehen ihn.",
+  "site.aven.a4t": "Verbunden mit deiner KI",
+  "site.aven.a4p": "Claude, ChatGPT, Muse, Cursor und Gemini legen per MCP Objekte an, tragen Schichten ein und lesen Zeiten.",
+  "site.aven.a5t": "Sicher mit Schifta",
+  "site.aven.a5p": "Du entscheidest, was deine KI sehen und ändern darf. Jeder Schritt bleibt nachvollziehbar.",
   "site.aven.s.r": "Erledigt. Morgen 06:00, Praxis Dr. Sommer.",
   "site.aven.s.chk": "Aven prüft",
   "site.schutz.h2a": "Zeiten, die stimmen.",
@@ -616,7 +620,7 @@ const DE: Dict = {
   "site.finale.h2": "Morgen früh plant sich die Woche nicht mehr auf Zetteln.",
 
   // Fußzeile
-  "site.footer.text": "Schichtplanung für Reinigungsfirmen. Stefan und Ramon antworten selbst, im Chat unten rechts.",
+  "site.footer.text": "Lade Schifta herunter und erhalte endlich alles in einem: Schichten, Zeiten und Team für deine Reinigung.",
   "site.footer.produkt": "Produkt",
   "site.footer.branchen": "Branchen",
   "site.footer.hilfe": "Hilfe",
@@ -1232,6 +1236,10 @@ const EN: Dict = {
   "site.aven.a2p": "Aven watches conflicts, breaks and time off before anything lands in the schedule.",
   "site.aven.a3t": "You confirm",
   "site.aven.a3p": "Nothing happens without your yes. Then the plan is done and everyone sees it.",
+  "site.aven.a4t": "Connected to your AI",
+  "site.aven.a4p": "Claude, ChatGPT, Muse, Cursor and Gemini create sites, log shifts and read times via MCP.",
+  "site.aven.a5t": "Safe with Schifta",
+  "site.aven.a5p": "You decide what your AI may see and change. Every step stays traceable.",
   "site.aven.s.r": "Done. Tomorrow 06:00, Dr. Sommer practice.",
   "site.aven.s.chk": "Aven checks",
   "site.schutz.h2a": "Hours you can trust.",
@@ -1526,7 +1534,7 @@ const EN: Dict = {
 
   "site.finale.h2": "From tomorrow morning, your week is no longer planned on scraps of paper.",
 
-  "site.footer.text": "Shift planning for cleaning companies. Stefan and Ramon answer personally, in the chat at the bottom right.",
+  "site.footer.text": "Download Schifta and finally get everything in one place: shifts, hours and team for your cleaning business.",
   "site.footer.produkt": "Product",
   "site.footer.branchen": "Industries",
   "site.footer.hilfe": "Help",
@@ -2158,6 +2166,10 @@ const PL: Dict = {
   "site.aven.a2p": "Aven pilnuje konfliktów, przerw i urlopów, zanim coś trafi do grafiku.",
   "site.aven.a3t": "Ty potwierdzasz",
   "site.aven.a3p": "Nic się nie dzieje bez twojego „tak”. Potem grafik jest gotowy i wszyscy go widzą.",
+  "site.aven.a4t": "Połączona z twoją AI",
+  "site.aven.a4p": "Claude, ChatGPT, Muse, Cursor i Gemini zakładają obiekty, wpisują zmiany i czytają czasy przez MCP.",
+  "site.aven.a5t": "Bezpiecznie ze Schiftą",
+  "site.aven.a5p": "Ty decydujesz, co twoja AI może widzieć i zmieniać. Każdy krok jest do prześledzenia.",
   "site.aven.s.r": "Gotowe. Jutro 06:00, gabinet dr. Sommera.",
   "site.aven.s.chk": "Aven sprawdza",
   "site.schutz.h2a": "Godziny, które się zgadzają.",
@@ -2452,7 +2464,7 @@ const PL: Dict = {
 
   "site.finale.h2": "Od jutra tygodnia nie planujesz już na karteczkach.",
 
-  "site.footer.text": "Grafiki zmian dla firm sprzątających. Stefan i Ramon odpowiadają osobiście, w czacie w prawym dolnym rogu.",
+  "site.footer.text": "Pobierz Schiftę i wreszcie miej wszystko w jednym miejscu: zmiany, czas pracy i zespół dla swojej firmy sprzątającej.",
   "site.footer.produkt": "Produkt",
   "site.footer.branchen": "Branże",
   "site.footer.hilfe": "Pomoc",
@@ -3084,6 +3096,10 @@ const RU: Dict = {
   "site.aven.a2p": "Aven следит за конфликтами, перерывами и отпусками, прежде чем что-то попадёт в график.",
   "site.aven.a3t": "Ты подтверждаешь",
   "site.aven.a3p": "Ничего не происходит без твоего «да». Потом график готов, и его видят все.",
+  "site.aven.a4t": "Подключена к вашему ИИ",
+  "site.aven.a4p": "Claude, ChatGPT, Muse, Cursor и Gemini создают объекты, вносят смены и читают время через MCP.",
+  "site.aven.a5t": "Безопасно со Schifta",
+  "site.aven.a5p": "Вы решаете, что ваш ИИ может видеть и менять. Каждый шаг можно проследить.",
   "site.aven.s.r": "Готово. Завтра 06:00, практика д-ра Соммера.",
   "site.aven.s.chk": "Aven проверяет",
   "site.schutz.h2a": "Часы, которые сходятся.",
@@ -3378,7 +3394,7 @@ const RU: Dict = {
 
   "site.finale.h2": "С завтрашнего утра неделя больше не планируется на бумажках.",
 
-  "site.footer.text": "Планирование смен для клининговых компаний. Стефан и Рамон отвечают лично — в чате справа внизу.",
+  "site.footer.text": "Скачай Schifta и наконец получи всё в одном месте: смены, время и команду для своей клининговой компании.",
   "site.footer.produkt": "Продукт",
   "site.footer.branchen": "Отрасли",
   "site.footer.hilfe": "Помощь",

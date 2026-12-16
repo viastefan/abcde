@@ -20,71 +20,41 @@ const nb = (x: string) => x.replace(/ (€|%)/g, "\u00A0$1").replace(/(\d) (je|p
 export default function PreisText() {
   const { t, lang } = useT();
   const wrap = useRef<HTMLDivElement>(null);
-  const [offen, setOffen] = useState<TarifId | null>(null);
   const [gar, setGar] = useState(false);
+  const [offen, setOffen] = useState<TarifId | null>(null);
   const [pos, setPos] = useState({ left: 0, top: 0 });
   const zu = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const label = (id: TarifId) =>
-    id === "free" ? t("site.preis3.free") : t(id === "team" ? "site.preis3.plus" : "site.preis3.ultra", { p: euro(proKopf(id) ?? 0) });
-
-  const oeffnen = useCallback((id: TarifId, el: HTMLElement) => {
+  const oeffnen = (id: TarifId, el: HTMLElement) => {
     if (zu.current) clearTimeout(zu.current);
     const w = wrap.current;
     if (!w) return;
-    const breite = Math.min(380, w.clientWidth);
-    const left = Math.max(0, Math.min(el.offsetLeft, w.clientWidth - breite));
-    setPos({ left, top: el.offsetTop + el.offsetHeight + 10 });
+    const breite = Math.min(300, w.clientWidth);
+    setPos({ left: Math.max(0, Math.min(el.offsetLeft, w.clientWidth - breite)), top: el.offsetTop + el.offsetHeight + 12 });
     setOffen(id);
-  }, []);
-  const spaeter = useCallback(() => {
-    if (zu.current) clearTimeout(zu.current);
-    zu.current = setTimeout(() => setOffen(null), 220);
-  }, []);
-  const halten = useCallback(() => { if (zu.current) clearTimeout(zu.current); }, []);
-
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOffen(null);
-    const aussen = (e: PointerEvent) => { if (wrap.current && !wrap.current.contains(e.target as Node)) setOffen(null); };
-    window.addEventListener("keydown", esc);
-    window.addEventListener("pointerdown", aussen);
-    return () => { window.removeEventListener("keydown", esc); window.removeEventListener("pointerdown", aussen); };
-  }, []);
-
-  const text = t("site.preis3.text", { n: String(STAFFEL_AB) });
-  const teile = text.split(/(\{free\}|\{plus\}|\{ultra\}|\{garantie\})/);
-
+  };
+  const spaeter = () => { if (zu.current) clearTimeout(zu.current); zu.current = setTimeout(() => setOffen(null), 160); };
+  const halten = () => { if (zu.current) clearTimeout(zu.current); };
   const karte = (id: TarifId) => {
     const staffel = id === "team" ? TEAM_STAFFEL_EUR : ULTRA_STAFFEL_EUR;
     return (
-      <div className="pt-card" role="dialog" aria-label={TARIFE[id].name} style={{ left: pos.left, top: pos.top }} onMouseEnter={halten} onMouseLeave={spaeter}>
-        <div className="pt-card-kopf">
-          <b>{TARIFE[id].name}</b>
-          <span>{t(`site.tarif.${id}.claim`)}</span>
-        </div>
-        {id !== "free" ? (
-          <p className="pt-card-preis">
-            <b>{nb(euro(proKopf(id) ?? 0))}</b> {nb(t("site.preise.monthLine", { m: euro(einstieg(id)) }))}
-            <br />
-            {nb(t("site.preis3.staffel", { n: String(STAFFEL_AB), p: euro(staffel) }))}
-            <br />
-            {nb(t("site.preis3.setup0", { p: euro(GARANTIE_EUR) }))}. {nb(t("site.preis3.netto"))}
-          </p>
+      <div className="pt-pop" role="tooltip" style={{ left: pos.left, top: pos.top }} onMouseEnter={halten} onMouseLeave={spaeter}>
+        <b className="pt-pop-n">{TARIFE[id].name}</b>
+        {id === "free" ? (
+          <p className="pt-pop-p"><strong>0 €</strong> <span>{t("site.preis3.free")}</span></p>
         ) : (
-          <p className="pt-card-preis"><b>0 €</b></p>
+          <p className="pt-pop-p"><strong>{euro(proKopf(id) ?? 0)}</strong><span>{t("site.preis3.staffel", { n: String(STAFFEL_AB), p: euro(staffel) })}</span></p>
         )}
-        <ul className="pt-card-liste">
-          {TARIFE[id].features.map((f, i) => (
-            <li key={f}>
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12.5l5 5L20 6.5" /></svg>
-              {t(`site.tarif.${id}.f${i}`)}
-            </li>
-          ))}
+        <ul>
+          {[0, 1].map((i) => <li key={i}>{t(`site.tarif.${id}.f${i}`)}</li>)}
         </ul>
-        <Link href="/preise" className="pt-card-link">{t("site.preis3.alle").replace(/\s*→\s*$/, "")}<svg width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden><path d="M1 1l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></Link>
       </div>
     );
   };
+  const label = (id: TarifId) =>
+    id === "free" ? t("site.preis3.free") : t(id === "team" ? "site.preis3.plus" : "site.preis3.ultra", { p: euro(proKopf(id) ?? 0) });
+
+  const text = t("site.preis3.text", { n: String(STAFFEL_AB) });
+  const teile = text.split(/(\{free\}|\{plus\}|\{ultra\}|\{garantie\})/);
 
   return (
     <section className="pt" aria-label={t("site.preis3.h3")}>
@@ -99,18 +69,7 @@ export default function PreisText() {
               }
               if (!id) return <Fragment key={i}>{s}</Fragment>;
               return (
-                <button
-                  key={i}
-                  type="button"
-                  className={`pt-tok ${offen === id ? "is-on" : ""}`}
-                  aria-expanded={offen === id}
-                  onMouseEnter={(e) => oeffnen(id, e.currentTarget)}
-                  onMouseLeave={spaeter}
-                  onFocus={(e) => oeffnen(id, e.currentTarget)}
-                  onClick={(e) => (offen === id ? setOffen(null) : oeffnen(id, e.currentTarget))}
-                >
-                  {label(id)}
-                </button>
+                <Link key={i} href="/preise" className="pt-tok" onMouseEnter={(e) => oeffnen(id, e.currentTarget)} onMouseLeave={spaeter} onFocus={(e) => oeffnen(id, e.currentTarget)} onBlur={spaeter}>{label(id)}</Link>
               );
             })}
           </p>

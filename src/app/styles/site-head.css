@@ -3732,3 +3732,64 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt
 .gar2-klein { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
 .gar2-klein li { position: relative; padding-left: 16px; font-size: 13.5px; line-height: 1.42; font-weight: 550; opacity: .66; }
 .gar2-klein li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+
+/* === 16.12.2026 18:25: Aven-Slider fest (nicht animiert), Farben je Theme richtig === */
+.site-scope.site-scope.site-scope.site-scope main .av .avs-c.avs-me { background: var(--color-ink) !important; color: var(--color-paper, #fff) !important; }
+.site-scope.site-scope.site-scope.site-scope main .av .avs-sl * { animation: none !important; transition: none !important; }
+.site-scope.site-scope.site-scope.site-scope main .av .avs-me, .site-scope.site-scope.site-scope.site-scope main .av .avs-ai, .site-scope.site-scope.site-scope.site-scope main .av .avs-rep, .site-scope.site-scope.site-scope.site-scope main .av .avs-s2 li, .site-scope.site-scope.site-scope.site-scope main .av .avs-logos li, .site-scope.site-scope.site-scope.site-scope main .av .avs-sec li { opacity: 1 !important; transform: none !important; }
+.site-scope.site-scope.site-scope.site-scope main .av .avs-dots3 { display: none !important; }
+.site-scope.site-scope.site-scope.site-scope main .av .avs-mic i { height: 12px; }
+.site-scope.site-scope.site-scope.site-scope main .av .avs-mic i:nth-child(2) { height: 16px; }
+.site-scope.site-scope.site-scope.site-scope main .av .avs-spin { animation: none; border-top-color: color-mix(in srgb, var(--color-ink) 16%, transparent); display: none; }
+.site-scope.site-scope.site-scope.site-scope main .av .avs-btn em:first-child { opacity: 1 !important; }
+.site-scope.site-scope.site-scope.site-scope main .av .avs-btn em:last-child { display: none; }
+.site-scope.site-scope.site-scope.site-scope main .av .avs-plan { flex-direction: row; align-items: center; gap: 12px; }
+.site-scope.site-scope.site-scope.site-scope main .av .avs-pl-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.site-scope.site-scope.site-scope.site-scope main .av :is(.avs-s2 li, .avs-plan, .avs-logos li, .avs-sec li) { background: color-mix(in srgb, var(--color-ink) 5.5%, transparent) !important; }
+.site-scope.site-scope.site-scope.site-scope main .av .avs-s2 li span { background: var(--color-ink); color: var(--color-paper, #fff); }
+
+/* Preissatz: Text weiss (dunkel), nur die Preise bleiben dezent und leuchten bei Mouseover */
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-p { color: #fff !important; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip { color: #fff !important; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok { color: rgba(255,255,255,.58) !important; border-color: rgba(255,255,255,.34) !important; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok:hover, html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok.is-on { color: #fff !important; background: rgba(255,255,255,.24) !important; border-color: #fff !important; text-shadow: 0 0 14px rgba(255,255,255,.75), 0 0 32px rgba(255,255,255,.4); box-shadow: 0 0 26px rgba(255,255,255,.28); }
+html:not(.dark) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok:hover { box-shadow: 0 0 24px rgba(255,255,255,.7); }
+
+/* Preis-Popup: klein, sauber, Glas, ohne Blau und ohne Haken */
+.pt-pop { position: absolute; z-index: 20; width: min(300px, 100%); padding: 16px 18px 15px; border-radius: 18px; color: #f4f2ee; background: rgba(24,24,26,.82); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); box-shadow: 0 24px 50px -24px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.1); animation: ptPop .22s cubic-bezier(.32,.72,0,1) both; font-size: 14px; line-height: 1.4; text-align: left; letter-spacing: -.012em; }
+html:not(.dark) .pt-pop { color: #14161a; background: rgba(255,255,255,.88); box-shadow: 0 24px 50px -26px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.06); }
+@keyframes ptPop { from { opacity: 0; transform: translateY(6px); } }
+.pt-pop-n { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.02em; }
+.pt-pop-p { margin: 6px 0 10px; font-weight: 600; opacity: .72; }
+.pt-pop-p strong { font-size: 22px; font-weight: 800; letter-spacing: -.03em; opacity: 1; margin-right: 4px; color: inherit; }
+.pt-pop ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.pt-pop li { position: relative; padding-left: 14px; font-weight: 600; opacity: .82; }
+.pt-pop li::before { content: ""; position: absolute; left: 1px; top: .6em; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .6; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-pop { font-size: 14px !important; line-height: 1.4 !important; width: 290px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-pop .pt-pop-n { font-size: 15px !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-pop .pt-pop-p { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 11px; font-size: 13px !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-pop .pt-pop-p strong { font-size: 24px !important; line-height: 1.1; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-pop li { font-size: 13.5px !important; line-height: 1.35 !important; }
+img.sg-hi { margin-left: .14em !important; margin-right: .02em !important; }
+
+/* Preistext mobil: volle Breite, kleinere Schrift, Tokens fließen im Text */
+@media (max-width: 899px) {
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-wrap { max-width: 100% !important; width: 100%; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-p { font-size: clamp(23px, 6.4vw, 30px) !important; line-height: 1.42 !important; text-align: left !important; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok { display: inline !important; padding: .02em .32em !important; text-align: left !important; -webkit-box-decoration-break: clone; box-decoration-break: clone; white-space: normal; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-pop { display: none !important; }
+}
+
+/* Lightmode: neues helles Studio-Foto (Putzfee mit Handy) */
+html:not(.dark) .site-scope.site-scope main .pt::before { background-image: url(/preis/gym-tag-neu-hoch.webp) !important; background-position: 50% 100% !important; background-size: cover !important; filter: none !important; opacity: 1 !important; }
+@media (max-width: 860px) { html:not(.dark) .site-scope.site-scope main .pt::before { background-size: 100% auto !important; background-repeat: no-repeat !important; } }
+html:not(.dark) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt::before { background-image: url(/preis/gym-tag-neu-hoch.webp) !important; background-size: cover !important; background-position: 50% 100% !important; }
+/* Lightmode: heller Verlauf links, damit der Preistext auf dem Foto lesbar bleibt */
+html:not(.dark) .site-scope.site-scope.site-scope main .pt::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(255,255,255,.94) 0%, rgba(255,255,255,.86) 30%, rgba(255,255,255,.5) 52%, rgba(255,255,255,0) 72%); }
+@media (max-width: 860px) { html:not(.dark) .site-scope.site-scope.site-scope main .pt::after { background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,.0) 60%); } }
+
+/* Admin-Bühne mobil: weniger Leerraum um die Grafiken */
+@media (max-width: 860px) {
+  .site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage.bz-stage-admin { height: 486px !important; }
+  .site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-scene.bz-scene-app { justify-content: flex-start; padding-top: 6px; }
+}

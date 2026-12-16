@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Iris, { type IrisState, type IrisTone } from "@/components/Iris";
 import BrandLogo, { type BrandId } from "@/components/BrandLogo";
@@ -94,7 +93,6 @@ export default function AvenIntro() {
     <section ref={box} className={`av${sicht ? " is-sicht" : ""}`} aria-label={t("site.aven.h1")}>
       <div className="av-in">
         <h2 className="av-h">{t("site.aven.h1")} <span>{t("site.aven.h2")}</span></h2>
-        <p className="av-p">{t("site.aven.p")}</p>
 
       </div>
 
@@ -128,7 +126,7 @@ export default function AvenIntro() {
               <div className="avs-tx">{kopf(2)}</div>
               <div className="avs-vis" aria-hidden>
                 <div className="avs-s3">
-                  <div className="avs-plan"><b>{t("site.aven.s.pl")}</b><span>{t("site.aven.s.pl2")}</span></div>
+                  <div className="avs-plan"><Iris state="idle" size={34} tone="violett" /><span className="avs-pl-t"><b>{t("site.aven.s.pl")}</b><span>{t("site.aven.s.pl2")}</span></span></div>
                   <span className="avs-btn"><em>{t("site.aven.s.ok")}</em><em><Haken />{t("site.aven.s.done")}</em></span>
                 </div>
               </div>
@@ -136,9 +134,8 @@ export default function AvenIntro() {
             {/* 4 Konnektoren */}
             <div className={`avs-sl avs-sl-k${akt === 3 ? " is-act" : ""}`}>
               <div className="avs-tx">
-                <h3 className="avs-t">{t("site.connectors.h2")}</h3>
-                <p className="avs-d">{t("site.connectors.text")}</p>
-                <Link href="/konnektoren" prefetch className="site-arrow-link avs-more">{t("site.ki.more")} <span aria-hidden>→</span></Link>
+                <h3 className="avs-t">{t("site.aven.a4t")}</h3>
+                <p className="avs-d">{t("site.aven.a4p")}</p>
               </div>
               <ul className="avs-logos">
                 {KI.map((k, n) => (
@@ -149,8 +146,8 @@ export default function AvenIntro() {
             {/* 5 Sicher */}
             <div className={`avs-sl avs-sl-s${akt === 4 ? " is-act" : ""}`}>
               <div className="avs-tx">
-                <h3 className="avs-t">{t("site.sec.h")}</h3>
-                <p className="avs-d">{t("site.sec.lead")}</p>
+                <h3 className="avs-t">{t("site.aven.a5t")}</h3>
+                <p className="avs-d">{t("site.aven.a5p")}</p>
               </div>
               <ul className="avs-sec">
                 {[1, 2, 3, 4].map((n) => (
