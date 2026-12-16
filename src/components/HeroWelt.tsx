@@ -45,7 +45,7 @@ export default function HeroWelt() {
           <div className="welt-kugel">
             <TeamKugel bilder={ORTE} ziehen luecke mitte={
               <span className="welt-iris" aria-hidden>
-                <span className="welt-iris-core"><Iris state="generating" tone="farben" size={100} /></span>
+                <span className="welt-iris-core"><Iris state="generating" tone="grau" size={100} /></span>
               </span>
             } />
           </div>

@@ -50,10 +50,30 @@ function baue(luecke: boolean): Kreis[] {
     const j = Math.floor(rnd() * (i + 1));
     [bilder[i], bilder[j]] = [bilder[j], bilder[i]];
   }
+  // Mit Iris in der Mitte: drei gleichmaessige Ringe um die Mitte (7 + 8 + 9 = 24),
+  // gegeneinander versetzt, damit alles um Aven herum zentriert steht.
+  const RINGE = [{ n: 7, r: 0.5, off: 0.2 }, { n: 8, r: 0.76, off: 0.55 }, { n: 9, r: 1, off: 0.05 }];
+  const ringPos: { r: number; w: number }[] = [];
+  RINGE.forEach((g) => { for (let k = 0; k < g.n; k++) ringPos.push({ r: g.r, w: ((k + g.off) / g.n) * Math.PI * 2 }); });
   return Array.from({ length: N }, (_, i) => {
+    if (luecke) {
+      const q = ringPos[i];
+      const z = 1 - q.r * q.r * 0.6;
+      return {
+        tx: 50 + 41 * q.r * Math.cos(q.w),
+        ty: 50 + 41 * q.r * Math.sin(q.w),
+        scx: Math.round((rnd() - 0.5) * 340),
+        scy: Math.round((rnd() - 0.5) * 260),
+        d: Math.round((52 + rnd() * 34) * 0.92),
+        to: 1,
+        so: Math.round((0.25 + rnd() * 0.4) * 100) / 100,
+        dly: Math.round(q.r * 0.9 * 1000) / 1000 + Math.round(rnd() * 150) / 1000,
+        zi: Math.round(z * 10),
+        bild: bilder[i],
+      };
+    }
     const r0 = Math.sqrt((i + 0.5) / N);
-    // Mit Lücke: Mitte bleibt frei (für die Iris), alle Kreise liegen drumherum.
-    const r = luecke ? 0.44 + 0.56 * r0 : r0;
+    const r = r0;
     const winkel = i * GOLDEN;
     const z = 1 - r * r;
     return {
@@ -61,7 +81,7 @@ function baue(luecke: boolean): Kreis[] {
       ty: 50 + 40 * r * Math.sin(winkel),
       scx: Math.round((rnd() - 0.5) * 340),
       scy: Math.round((rnd() - 0.5) * 260),
-      d: Math.round((46 + 50 * z) * (luecke ? 0.88 : 1)),
+      d: Math.round(46 + 50 * z),
       to: Math.round((0.6 + 0.4 * z) * 100) / 100,
       so: Math.round((0.25 + rnd() * 0.4) * 100) / 100,
       dly: Math.round(r * 0.18 * 1000) / 1000,
@@ -267,7 +287,7 @@ export default function TeamKugel({ bilder, ziehen = false, luecke = false, mitt
                 zIndex: zug?.i === i ? 999 : ebene[i] ?? c.zi,
                 "--z": zug?.i === i ? 999 : ebene[i] ?? c.zi,
                 translate: !ziehen && off[i] ? `${off[i].x}px ${off[i].y}px` : undefined,
-                transitionDelay: entered && !ziehen ? `${c.dly}s` : "0s",
+                transitionDelay: entered && (!ziehen || luecke) ? `${c.dly}s` : "0s",
                 "--scx": `${c.scx}px`,
                 "--dx": Math.round((50 - c.tx) * 10) / 10,
                 "--dy": Math.round((50 - c.ty) * 10) / 10,
