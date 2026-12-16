@@ -581,6 +581,11 @@ const DE: Dict = {
   // Umzug (SiteUmzug.tsx)
   "site.uz.h2a": "Alte App? Nimm alles mit.",
   "site.uz.h2b": "Ein Screenshot reicht.",
+  "site.uz.r2": "Ein Foto reicht.",
+  "site.uz.r3": "Eine Excel-Liste reicht.",
+  "site.uz.r4": "Ein PDF reicht.",
+  "site.uz.r5": "Kopierter Text reicht.",
+  "site.uz.band": "Schifta liest Team, Objekte, Pläne und Zeiten ab. Was fehlt, fragt Schifta kurz nach. Erst dein Ja speichert.",
   "site.uz.card.plan": "Dienstplan",
   "site.uz.card.chat": "Jonas übernimmt ab Montag die Kita, 17:30 bis 20 Uhr.",
   "site.uz.gap": "E-Mail fehlt",
@@ -639,7 +644,7 @@ const DE: Dict = {
   "site.finale.v4": "Zeiten, die stimmen. Ort geprüft, Lohn belegt.",
   "site.finale.v5": "Dein Team sieht seinen Plan. Du siehst alles auf einen Blick.",
   "site.finale.agent": "Agent verbinden",
-  "site.finale.agentp": "Richte Schifta als Konnektor ein (MCP-Server, Adresse: {u}). Beim Verbinden öffnet sich Schifta im Browser: Ich melde mich dort an und erlaube den Zugriff. Danach kannst du für mich in Schifta Team, Schichtplan, Aufgaben, Objekte, Arbeitszeiten, Berichte, Notizen und Nachrichten lesen und anlegen und Pläne vorschlagen, so weit meine Rolle es erlaubt.",
+  "site.finale.agentp": "Richte Schifta als Konnektor ein (MCP-Server, Adresse: {u}). Beim Verbinden öffnet sich Schifta im Browser: Ich melde mich dort an (oder lege dort mein Konto und meine Firma an) und erlaube den Zugriff. Danach kannst du für mich in Schifta Team, Schichtplan, Aufgaben, Objekte, Arbeitszeiten, Berichte, Notizen und Nachrichten lesen und anlegen Pläne vorschlagen und Mitarbeiter einladen, so weit meine Rolle es erlaubt.",
   "site.finale.copied": "Kopiert",
 
   // Fußzeile
@@ -1523,6 +1528,11 @@ const EN: Dict = {
   // Umzug (SiteUmzug.tsx)
   "site.uz.h2a": "Old app? Bring everything.",
   "site.uz.h2b": "One screenshot is enough.",
+  "site.uz.r2": "One photo is enough.",
+  "site.uz.r3": "An Excel sheet is enough.",
+  "site.uz.r4": "A PDF is enough.",
+  "site.uz.r5": "Pasted text is enough.",
+  "site.uz.band": "Schifta reads team, sites, schedules and hours. Anything missing, Schifta asks briefly. Only your yes saves it.",
   "site.uz.card.plan": "Schedule",
   "site.uz.card.chat": "Jonas takes the nursery from Monday, 5:30 to 8 pm.",
   "site.uz.gap": "Email missing",
@@ -1578,7 +1588,7 @@ const EN: Dict = {
   "site.finale.v4": "Hours that add up. Place checked, pay documented.",
   "site.finale.v5": "Your team sees its plan. You see everything at a glance.",
   "site.finale.agent": "Onboard your agent",
-  "site.finale.agentp": "Add Schifta as a connector (MCP server, address: {u}). When connecting, Schifta opens in the browser: I sign in there and allow access. After that you can read and create team, shift schedule, tasks, sites, working hours, reports, notes and messages in Schifta for me and propose plans, as far as my role allows.",
+  "site.finale.agentp": "Add Schifta as a connector (MCP server, address: {u}). When connecting, Schifta opens in the browser: I sign in there (or create my account and company there) and allow access. After that you can read and create team, shift schedule, tasks, sites, working hours, reports, notes and messages in Schifta for me propose plans and invite team members, as far as my role allows.",
   "site.finale.copied": "Copied",
 
   "site.footer.text": "Download Schifta and finally get everything in one place: shifts, hours and team for your cleaning business.",
@@ -2477,6 +2487,11 @@ const PL: Dict = {
   // Umzug (SiteUmzug.tsx)
   "site.uz.h2a": "Stara aplikacja? Zabierz wszystko.",
   "site.uz.h2b": "Wystarczy jeden zrzut ekranu.",
+  "site.uz.r2": "Wystarczy jedno zdjęcie.",
+  "site.uz.r3": "Wystarczy lista w Excelu.",
+  "site.uz.r4": "Wystarczy jeden PDF.",
+  "site.uz.r5": "Wystarczy wklejony tekst.",
+  "site.uz.band": "Schifta odczytuje zespół, obiekty, grafiki i czas pracy. O brakujące dane Schifta krótko dopyta. Zapisuje dopiero twoje tak.",
   "site.uz.card.plan": "Grafik",
   "site.uz.card.chat": "Jonas od poniedziałku bierze przedszkole, 17:30–20.",
   "site.uz.gap": "Brak e-maila",
@@ -2532,7 +2547,7 @@ const PL: Dict = {
   "site.finale.v4": "Godziny, które się zgadzają. Miejsce sprawdzone, płaca udokumentowana.",
   "site.finale.v5": "Zespół widzi swój plan. Ty widzisz wszystko na jednym ekranie.",
   "site.finale.agent": "Podłącz agenta",
-  "site.finale.agentp": "Dodaj Schifta jako konektor (serwer MCP, adres: {u}). Podczas łączenia Schifta otworzy się w przeglądarce: tam się loguję i zezwalam na dostęp. Potem możesz w moim imieniu odczytywać i tworzyć w Schifta zespół, grafik zmian, zadania, obiekty, czas pracy, raporty, notatki i wiadomości oraz proponować plany, na ile pozwala moja rola.",
+  "site.finale.agentp": "Dodaj Schifta jako konektor (serwer MCP, adres: {u}). Podczas łączenia Schifta otworzy się w przeglądarce: tam się loguję (albo zakładam tam konto i firmę) i zezwalam na dostęp. Potem możesz w moim imieniu odczytywać i tworzyć w Schifta zespół, grafik zmian, zadania, obiekty, czas pracy, raporty, notatki i wiadomości proponować plany i zapraszać pracowników, na ile pozwala moja rola.",
   "site.finale.copied": "Skopiowano",
 
   "site.footer.text": "Pobierz Schiftę i wreszcie miej wszystko w jednym miejscu: zmiany, czas pracy i zespół dla swojej firmy sprzątającej.",
@@ -3431,6 +3446,11 @@ const RU: Dict = {
   // Umzug (SiteUmzug.tsx)
   "site.uz.h2a": "Старое приложение? Забери всё с собой.",
   "site.uz.h2b": "Хватит одного скриншота.",
+  "site.uz.r2": "Хватит одного фото.",
+  "site.uz.r3": "Хватит таблицы Excel.",
+  "site.uz.r4": "Хватит одного PDF.",
+  "site.uz.r5": "Хватит вставленного текста.",
+  "site.uz.band": "Schifta считывает команду, объекты, графики и время. Если чего-то не хватает, Schifta коротко уточнит. Сохраняется только после твоего «да».",
   "site.uz.card.plan": "График",
   "site.uz.card.chat": "Йонас с понедельника берёт детский сад, 17:30–20.",
   "site.uz.gap": "Нет e-mail",
@@ -3486,7 +3506,7 @@ const RU: Dict = {
   "site.finale.v4": "Часы, которые сходятся. Место проверено, оплата подтверждена.",
   "site.finale.v5": "Команда видит свой план. Ты видишь всё сразу.",
   "site.finale.agent": "Подключить агента",
-  "site.finale.agentp": "Добавь Schifta как коннектор (MCP-сервер, адрес: {u}). При подключении Schifta откроется в браузере: я вхожу там и разрешаю доступ. После этого ты можешь от моего имени просматривать и создавать в Schifta команду, график смен, задачи, объекты, рабочее время, отчёты, заметки и сообщения и предлагать планы, насколько позволяет моя роль.",
+  "site.finale.agentp": "Добавь Schifta как коннектор (MCP-сервер, адрес: {u}). При подключении Schifta откроется в браузере: я вхожу там (или создаю там аккаунт и компанию) и разрешаю доступ. После этого ты можешь от моего имени просматривать и создавать в Schifta команду, график смен, задачи, объекты, рабочее время, отчёты, заметки и сообщения предлагать планы и приглашать сотрудников, насколько позволяет моя роль.",
   "site.finale.copied": "Скопировано",
 
   "site.footer.text": "Скачай Schifta и наконец получи всё в одном месте: смены, время и команду для своей клининговой компании.",

@@ -582,6 +582,7 @@ export default function Iris({
   tone = "grau",
   className = "",
   mini = false,
+  mono = false,
   flow = false,
 }: {
   state?: IrisState;
@@ -596,6 +597,8 @@ export default function Iris({
   /** Kopf-Iris neben dem Profilbild (Stefan, 13.12.2026, „wie bei Muse"):
    *  klein, feine Punkte, organisch verformt statt runder Kugel. */
   mini?: boolean;
+  /** Formen aus Punkten nicht bunt färben, sondern im gewählten Ton lassen. */
+  mono?: boolean;
   /** Laden: stärker verformt, fließt weich und dreht langsam (wie das Startbild am iPhone). */
   flow?: boolean;
 }) {
@@ -603,8 +606,8 @@ export default function Iris({
   const wrapRef = useRef<HTMLSpanElement>(null);
   const simRef = useRef<IrisSim | null>(null);
   if (!simRef.current) simRef.current = new IrisSim();
-  const propsRef = useRef({ state, level, spell, tone, size, mini, flow, calm });
-  propsRef.current = { state, level, spell, tone, size, mini, flow, calm };
+  const propsRef = useRef({ state, level, spell, tone, size, mini, flow, calm, mono });
+  propsRef.current = { state, level, spell, tone, size, mini, flow, calm, mono };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -668,7 +671,7 @@ export default function Iris({
       const { state: st, level: lv0, spell: sp, tone: tn0 } = propsRef.current;
       // Wörter und Formen aus Punkten sind immer farbig (13.12.2026):
       // die persönliche Palette aus dem Profilbild statt Grau.
-      const tn: IrisTone = sp && tn0 === "grau" && !propsRef.current.mini ? "farben" : tn0;
+      const tn: IrisTone = sp && tn0 === "grau" && !propsRef.current.mini && !propsRef.current.mono ? "farben" : tn0;
       let target: IrisParams = { ...TARGETS[st] };
       const voiced = st === "speaking" || st === "listening";
       const lv = sim.smooth(voiced ? lv0 : 0, now);

@@ -1061,3 +1061,6 @@ html.embed #page-action-slot:empty{display:none}
 .mt2-ready b{display:block;font-size:16px;font-weight:700;color:var(--color-ink)}
 .mt2-ready button{font-size:15px;font-weight:600;color:var(--color-soft);min-height:44px}
 .mt2-next{margin-top:14px;min-height:44px;font-size:16px;font-weight:600;color:var(--color-ink);text-decoration:underline;text-underline-offset:4px}
+
+.vb-in { width: 100%; height: 58px; margin-top: 26px; padding: 0 22px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--color-ink) 6%, var(--color-paper)); color: var(--color-ink); font: inherit; font-size: 17px; font-weight: 620; outline: none !important; box-shadow: none !important; }
+.vb-in::placeholder { color: var(--color-soft); }

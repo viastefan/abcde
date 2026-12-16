@@ -108,6 +108,8 @@ export default function AvenIntro() {
   const [szene, setSzene] = useState(0);
   // Begrüßung: erst die Kugel, dann formen die Punkte eine Hand, dann wird daraus das Emoji.
   const [hand, setHand] = useState(0);
+  const [irisGr, setIrisGr] = useState(72);
+  useEffect(() => { if (window.matchMedia("(max-width: 699px)").matches) setIrisGr(46); }, []);
   const gestartet = useRef(false);
   const [step, setStep] = useState(0);
 
@@ -129,10 +131,16 @@ export default function AvenIntro() {
   useEffect(() => {
     if (!sicht || gestartet.current) return;
     gestartet.current = true;
-    if (ruhig) { setHand(2); return; }
+    if (ruhig) { setHand(3); return; }
+    // Ablauf: 1 Aven als Punkte, 2 die Punkte werden zur winkenden Hand, 3 "Hallo, ich bin Aven.",
+    // 4 nur in der Weihnachtszeit (1. bis 26. Dezember): danach ein Weihnachtsemoji.
     // Timer bewusst nicht aufräumen: sonst bricht ein Neustart des Effekts (z. B. Strict Mode, Sichtwechsel) den Gruß ab.
-    window.setTimeout(() => setHand(1), 120);
-    window.setTimeout(() => setHand(2), 1300);
+    const d = new Date();
+    const weihnacht = d.getMonth() === 11 && d.getDate() <= 26;
+    window.setTimeout(() => setHand(1), 100);
+    window.setTimeout(() => setHand(2), 1500);
+    window.setTimeout(() => setHand(3), 2100);
+    if (weihnacht) window.setTimeout(() => setHand(4), 5200);
   }, [sicht, ruhig]);
 
   // Der "Film": Schritt für Schritt, danach die nächste Szene, am Ende wieder von vorn.
@@ -179,8 +187,12 @@ export default function AvenIntro() {
     <section ref={box} className={`av${sicht ? " is-sicht" : ""}`} aria-label={t("site.aven.h1")}>
       <div className="av-in">
         <h2 className="av-h">
-          <span className={`av-wave${hand >= 1 ? " is-da" : ""}`} aria-hidden>👋</span>
-          <span className={`av-hallo${hand >= 2 ? " is-da" : ""}`}>{t("site.aven.h1")}</span>
+          <span className={`av-ico av-ico-${hand}`} aria-hidden>
+            <span className="av-ico-iris"><Iris state="generating" size={irisGr} tone="blau" /></span>
+            <span className="av-ico-wave">👋</span>
+            <span className="av-ico-xmas">🎄</span>
+          </span>
+          <span className={`av-hallo${hand >= 3 ? " is-da" : ""}`}>{t("site.aven.h1")}</span>
         </h2>
       </div>
 
