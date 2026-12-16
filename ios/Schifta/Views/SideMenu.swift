@@ -138,7 +138,7 @@ struct MenuButton: View {
                 .foregroundStyle(Palette.ink)
                 .overlay(alignment: .topTrailing) {
                     if state.inboxUnread + state.chatUnread > 0 {
-                        StatusDot(color: Palette.live, size: 9).offset(x: 5, y: -4)
+                        StatusDot(color: Palette.link, size: 9).offset(x: 5, y: -4)
                     }
                 }
         }

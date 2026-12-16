@@ -36,6 +36,15 @@ export async function middleware(req: NextRequest) {
   res.headers.set("X-Frame-Options", frameable ? "SAMEORIGIN" : "DENY");
   res.headers.set("Content-Security-Policy", `frame-ancestors ${frameable ? "'self'" : "'none'"}`);
 
+  // Nach dem Login zurück zu „KI verbinden" (Ziel merkt sich app/verbinden). Nur dieses eine Ziel.
+  const back = req.cookies.get("schifta_next")?.value;
+  if (isApp && back && data && !data.user?.demo) {
+    // Next hat das Cookie schon entschlüsselt; ein zweites Mal würde Zeichen im Rückweg zerstören.
+    const go = back.startsWith("/verbinden?") ? NextResponse.redirect(new URL(back, req.url)) : res;
+    go.cookies.set("schifta_next", "", { path: "/", maxAge: 0 });
+    if (go !== res) return go;
+  }
+
   if (path.startsWith("/api/auth")) return res;
   if (!token || !data) return res;
 
@@ -59,6 +68,7 @@ export const config = {
     "/app/:path*",
     "/api/:path*",
     "/demo-start",
+    "/verbinden",
     "/",
     "/funktionen",
     "/reinigung",

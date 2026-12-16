@@ -14,7 +14,7 @@ type Raw = { color?: string; icon?: string; imageUrl?: string; address?: string 
 const KINDS: [string, string, string[]][] = [
   ["praxis", "#E0483A", ["praxis", "arzt", "dr.", "zahn", "physio", "therap"]],
   ["klinik", "#C2364F", ["klinik", "krankenhaus", "pflege", "senioren"]],
-  ["fitness", "#EE7A2B", ["fitness", "gym", "injoy", "sport", "studio", "mcfit"]],
+  ["fitness", "#3F6FB5", ["fitness", "gym", "injoy", "sport", "studio", "mcfit"]],
   ["schule", "#5B5BD6", ["schule", "uni", "akademie", "gymnasium"]],
   ["kita", "#E25C9B", ["kita", "kindergarten", "krippe", "hort"]],
   ["hotel", "#8E5CE6", ["hotel", "pension", "gästehaus", "hostel"]],
@@ -31,7 +31,7 @@ const KINDS: [string, string, string[]][] = [
 ];
 const REST = ["#2F7DE1", "#8E5CE6", "#18A3A3", "#E25C9B", "#D69A1E", "#2FA36B", "#5B5BD6"];
 /** Ohne Objekt: Kupfer, wie die Schicht-Karte der App. */
-export const NO_SITE_COLOR = "#C2581F";
+export const NO_SITE_COLOR = "#2A2826";
 
 export function guessColor(name: string): string {
   const n = name.trim().toLowerCase();

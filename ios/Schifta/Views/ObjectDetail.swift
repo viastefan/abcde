@@ -733,7 +733,7 @@ struct ObjectDetailView: View {
                 Text(title).font(.pt(21, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
                 Spacer()
                 if let t = trailing {
-                    Button(action: t.1) { Label(t.0, systemImage: "plus").font(.pt(14, .bold)).foregroundStyle(Palette.live) }
+                    Button(action: t.1) { Label(t.0, systemImage: "plus").font(.pt(14, .bold)).foregroundStyle(Palette.link) }
                 }
             }
             content()

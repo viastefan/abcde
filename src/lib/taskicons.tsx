@@ -151,7 +151,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "garten",
     label: "Garten",
-    color: "#c2581f",
+    color: "#3a4a5c",
     node: (
       <>
         <path d="M5.5 18.5C5.5 10.5 11.5 4.8 19.5 4.8c0 7.8-5.3 13.7-14 13.7z" />

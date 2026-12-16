@@ -26,7 +26,7 @@ const MARK: Record<string, { t: string; c: string }> = {
   claude: { t: "C", c: "#1a1916" },
   codex: { t: "Cx", c: "#17181c" },
   muse: { t: "M", c: "#6b6560" },
-  chatgpt: { t: "G", c: "#c2581f" },
+  chatgpt: { t: "G", c: "#3a4a5c" },
   cursor: { t: "Cu", c: "#938d87" },
   gemini: { t: "Ge", c: "#9c9286" },
   ki: { t: "KI", c: "#1a1916" },

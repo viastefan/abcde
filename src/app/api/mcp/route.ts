@@ -27,11 +27,19 @@ const rpcError = (id: RpcRequest["id"], code: number, message: string) =>
 const rpcResult = (id: RpcRequest["id"], result: unknown) =>
   NextResponse.json({ jsonrpc: "2.0", id: id ?? null, result });
 
-export async function GET() {
+/** 401 mit Wegweiser: daran erkennt die KI, wo sie die Person anmelden kann (RFC 9728). */
+const signIn = (req: Request) => ({ "WWW-Authenticate": `Bearer resource_metadata="${new URL(req.url).origin}/.well-known/oauth-protected-resource/api/mcp"` });
+
+export async function GET(req: Request) {
+  // Manche KIs fragen zuerst nach einem Ereignis-Strom: den gibt es nicht, aber den Weg zur Anmeldung.
+  if ((req.headers.get("accept") || "").includes("text/event-stream")) {
+    const known = await resolveApiToken((req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""));
+    return known ? new NextResponse(null, { status: 405, headers: { Allow: "POST" } }) : new NextResponse(null, { status: 401, headers: signIn(req) });
+  }
   return NextResponse.json({
     name: "schifta-mcp",
     status: "bereit",
-    auth: "Bearer-Token aus den Schifta-Einstellungen (Verbinde deine KI)",
+    auth: "Anmeldung über Schifta (OAuth 2.1) oder Zugriffs-Token aus „KI verbinden“",
     methods: ["initialize", "tools/list", "tools/call", "ping"],
   });
 }
@@ -42,7 +50,7 @@ export async function POST(req: Request) {
   if (!token) {
     return NextResponse.json(
       { jsonrpc: "2.0", id: null, error: { code: -32001, message: "Zugriffs-Token fehlt oder ist ungültig." } },
-      { status: 401 },
+      { status: 401, headers: signIn(req) },
     );
   }
   const ctx = await contextFromToken(token);
@@ -88,6 +96,7 @@ export async function POST(req: Request) {
           name: t.name,
           description: t.description,
           inputSchema: t.inputSchema,
+          annotations: { readOnlyHint: READ_ONLY_TOOLS.has(t.name), openWorldHint: false },
         })),
       });
     case "tools/call": {

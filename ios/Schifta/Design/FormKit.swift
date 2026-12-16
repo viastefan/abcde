@@ -76,7 +76,7 @@ struct FormRowLabel: View {
             }
             Text(title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).layoutPriority(1)
             Spacer(minLength: 4)
-            Text(value).minimumScaleFactor(0.8).font(Typo.body).foregroundStyle(missing ? Palette.live : Palette.soft).lineLimit(1)
+            Text(value).minimumScaleFactor(0.8).font(Typo.body).foregroundStyle(missing ? Palette.link : Palette.soft).lineLimit(1)
             Image(systemName: "chevron.down").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
                 .rotationEffect(.degrees(open == nil ? -90 : open == true ? 180 : 0))
         }

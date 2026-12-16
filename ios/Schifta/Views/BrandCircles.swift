@@ -10,7 +10,7 @@ struct BrandCircles: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var shown = false
 
-    private static let brands = ["claude", "openai", "meta", "cursor"]
+    private static let brands = ["claude", "openai", "gemini", "meta", "cursor"]
 
     var body: some View {
         HStack(spacing: -size * 0.24) {
@@ -27,7 +27,7 @@ struct BrandCircles: View {
         }
         .onAppear { shown = true }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("Claude, ChatGPT, Muse, Cursor und mehr"))
+        .accessibilityLabel(T("Claude, ChatGPT, Gemini, Muse und mehr"))
     }
 
     private func circle<C: View>(_ i: Int, @ViewBuilder _ content: () -> C) -> some View {

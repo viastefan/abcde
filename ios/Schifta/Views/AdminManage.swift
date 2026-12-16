@@ -96,7 +96,7 @@ struct SiteEditorSheet: View {
         .sheet(isPresented: $looking) { SiteLookSheet(symbol: kindNow.symbol, icon: shownIcon, color: shownColor).presentationDetents(Metrics.tall).schiftaSheet() }
         .sheet(isPresented: $importing, onDismiss: { if !state.sites.isEmpty { onDone() } }) { ImportFlow().environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet() }
         .onAppear {
-            // Neue Objekte starten in Orange (Stefan, 16.12.2026), auch wenn sich die Branche ändert.
+            // Neue Objekte starten in Graphit, nicht mehr orange (Stefan, 16.12.2026), auch wenn sich die Branche ändert.
             if existing == nil, color == 0 { color = SiteIconStore.palette[0] }
             if aven, existing == nil { telling = true; tellFocus = true }
             if let e = existing { name = e.name; address = e.address ?? ""; note = e.note ?? ""; icon = e.icon ?? SiteIconStore.shared.icons[e.name.lowercased()] ?? ""; color = SiteIconStore.parse(e.color) ?? SiteIconStore.shared.colors[e.name.lowercased()] ?? 0

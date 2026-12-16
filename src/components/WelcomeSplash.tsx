@@ -9,28 +9,27 @@ import Iris from "./Iris";
 const KEY = "schifta:welcomed";
 
 export default function WelcomeSplash() {
-  const [phase, setPhase] = useState<"hidden" | "show" | "leave">("hidden");
+  // Steht schon im ersten Bild da: das Skript in layout.tsx setzt `is-welcome`, bevor etwas
+  // gezeichnet wird. Sonst blitzt kurz die App auf, bevor die Iris kommt.
+  const [phase, setPhase] = useState<"hidden" | "show" | "leave">("show");
 
   useEffect(() => {
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem(KEY) === "1";
-    } catch {
-      seen = false;
+    if (!document.documentElement.classList.contains("is-welcome")) {
+      setPhase("hidden");
+      return;
     }
-    if (seen) return;
-    setPhase("show");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hold = reduced ? 250 : 620;
+    const hold = reduced ? 250 : 1400;
     const t1 = window.setTimeout(() => setPhase("leave"), hold);
     const t2 = window.setTimeout(() => {
       setPhase("hidden");
+      document.documentElement.classList.remove("is-welcome");
       try {
         sessionStorage.setItem(KEY, "1");
       } catch {
         /* ohne Storage läuft der Splash einfach bei jedem Start */
       }
-    }, hold + 220);
+    }, hold + 400);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
@@ -43,6 +42,7 @@ export default function WelcomeSplash() {
     setPhase("leave");
     window.setTimeout(() => {
       setPhase("hidden");
+      document.documentElement.classList.remove("is-welcome");
       try {
         sessionStorage.setItem(KEY, "1");
       } catch {
@@ -55,12 +55,12 @@ export default function WelcomeSplash() {
     <div
       role="presentation"
       onClick={dismiss}
-      className={`fixed inset-0 z-[100] flex items-center justify-center bg-paper transition-opacity duration-200 ${
+      className={`welcome-splash fixed inset-0 z-[100] items-center justify-center bg-paper transition-opacity duration-[400ms] ${
         phase === "leave" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <div className="splash-in relative flex flex-col items-center">
-        <Iris size={132} />
+      <div className={`relative flex flex-col items-center ${phase === "leave" ? "splash-out" : "splash-in"}`}>
+        <Iris size={88} flow />
       </div>
     </div>
   );

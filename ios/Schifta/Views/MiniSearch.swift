@@ -168,7 +168,7 @@ struct MiniSearch: View {
                 .font(.pt(17, .semibold))
                 .onSubmit { groups.first?.1.first?.run() }
             if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.faint) } }
-            Button { close() } label: { Text(T("Fertig")).font(.pt(15, .bold)).foregroundStyle(Palette.live) }
+            Button { close() } label: { Text(T("Fertig")).font(.pt(15, .bold)).foregroundStyle(Palette.link) }
         }
         .padding(.horizontal, 16).frame(height: 50)
         .background(.regularMaterial, in: Capsule())

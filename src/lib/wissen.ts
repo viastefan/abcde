@@ -69,7 +69,7 @@ export type Course = { id: string; title: string; text: string; icon: string; to
 
 export const COURSES: Course[] = [
   {
-    id: "grundlagen", title: "Sauber von Anfang an", text: "Die Reihenfolge, die jede Reinigung leichter macht.", icon: "aufgaben", tone: "#c2581f",
+    id: "grundlagen", title: "Sauber von Anfang an", text: "Die Reihenfolge, die jede Reinigung leichter macht.", icon: "aufgaben", tone: "#3a4a5c",
     lessons: [
       { title: "Erst schauen, dann putzen", points: ["Geh einmal durch den Raum, bevor du anfängst.", "Lüften, Licht an, Schäden merken und in Schifta melden.", "Persönliche Dinge auf Schreibtischen bleiben liegen, wo sie sind."], tip: "Ein Foto vorher erspart dir später Diskussionen." },
       { title: "Die drei Richtungen", points: ["Von oben nach unten, damit Staub nicht auf Sauberes fällt.", "Von sauber nach schmutzig, damit du nichts verteilst.", "Von hinten zur Tür, damit du nicht über den nassen Boden gehst."] },

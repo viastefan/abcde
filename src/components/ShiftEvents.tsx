@@ -63,7 +63,7 @@ export default function ShiftEvents({ id, email, label }: { id: string; email?: 
   const rest = ev.filter((e) => !["start", "pause", "weiter", "ende"].includes(e.kind) || (e.text && e.kind !== "pause"));
 
   return (
-    <div className="zb" style={{ ["--obj" as string]: label ? look.color : "#c2581f" }}>
+    <div className="zb" style={{ ["--obj" as string]: label ? look.color : "#3a4a5c" }}>
       {parts.length > 0 && (
         <div className="zb-top" role="img" aria-label={`${hm(start)} ${t("absence.until")} ${last ? hm(until) : t("dw.now")}`}>
           <div className={`zb-band ${marks.length ? "has-marks" : ""}`}>

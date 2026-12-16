@@ -91,7 +91,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
       <header className="site-head sticky top-0 z-50 w-full text-ink">
         <div className="site-nav-in relative flex h-[56px] w-full items-center justify-between pl-3 pr-2.5 sm:pl-3.5 sm:pr-3 lg:pl-4">
           <Link href="/" aria-label={t("site.nav.home")} className="shrink-0 min-[1180px]:mr-6">
-            <span className="site-brand relative top-[3px] inline-flex items-center gap-[6px]"><Iris size={20} tone="farben" /><Logo size={20} /></span>
+            <span className="site-brand relative top-[3px] inline-flex items-center gap-[6px]"><Iris size={30} tone="farben" /><Logo size={20} /></span>
           </Link>
           <nav
             className="hidden items-center gap-4 text-[12.5px] leading-none font-[580] tracking-[-0.01em] text-ink/75 min-[1180px]:flex"

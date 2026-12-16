@@ -244,7 +244,7 @@ const groups: Group[] = [
       },
       {
         title: "Eigene KI verbinden",
-        text: "Claude, ChatGPT oder Muse per MCP an deine Firmendaten — mit Token, jederzeit widerrufbar.",
+        text: "Claude, ChatGPT oder Gemini mit Schifta verbinden: anmelden, erlauben, jederzeit trennbar.",
       },
     ],
     link: { href: "/konnektoren", label: "Mehr zu Konnektoren & MCP" },
