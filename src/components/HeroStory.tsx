@@ -47,13 +47,13 @@ export default function HeroStory() {
   // Zwei Zeilen: erster Satz, zweiter Satz.
   const full = `${t("site.hero.line1")} ${t("site.hero.line2")} ${t("site.hero.line3")}`.replace(/\s+/g, " ").trim();
   const cut = full.indexOf(". ");
-  const lines = [`${t("site.hero.line1")} ${t("site.hero.line2")}`.replace(/\s+/g, " ").trim()]; void cut; void full;
+  const lines = [t("site.hero.line1").trim(), t("site.hero.line2").trim()]; void cut; void full;
   return (
     <div className="hero-stage">
     <section className="hero-ap hero-top hero-center relative mx-auto w-full max-w-[1220px] px-6 pb-10 pt-14 sm:px-10 lg:px-16">
       <h1 className="hero-h1 hero-ap-h1 hero-one text-ink">
         {lines.map((l, i) => (
-          <span key={i} className="hl">{l}</span>
+          <span key={i} className="hl">{l}{i === 0 ? " " : ""}</span>
         ))}
       </h1>
       <p className="hero-sub">

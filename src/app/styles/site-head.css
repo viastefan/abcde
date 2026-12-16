@@ -2476,3 +2476,10 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .dark .site-scope.site-scope .welt-iris-disc { background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.2), rgba(255,255,255,.05) 62%) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.12), 0 14px 34px -16px rgba(0,0,0,.6) !important; }
 @media (max-width: 639px) { .site-scope.site-scope .welt-iris-disc { width: 84px !important; height: 84px !important; } }
 .site-scope.site-scope .welt-kugel .kugel__disc { z-index: 2000 !important; pointer-events: none !important; }
+
+/* H1 Desktop: zwei ausgewogene Zeilen (Stefan, 16.12.2026) */
+@media (min-width: 900px) {
+  .site-scope.site-scope main .hero-stage .hero-ap-h1.hero-one .hl { display: block !important; white-space: nowrap; }
+  .site-scope.site-scope main .hero-stage .hero-center .hero-ap-h1.hero-one { font-size: clamp(38px, 4.9vw, 72px) !important; line-height: 1.05 !important; margin-bottom: clamp(18px, 2vw, 30px) !important; }
+  .site-scope.site-scope main .hero-stage .hero-ap-h1.hero-one .hl { font-size: inherit !important; }
+}
