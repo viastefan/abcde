@@ -2,12 +2,14 @@ import SwiftUI
 
 // MARK: - Häkchen mit Effekt
 
-/// Abgerundetes Quadrat wie bei Muse. Beim Erledigen füllt es sich kupfer, das Häkchen
-/// zeichnet sich, ein kurzer Funken-Ring springt heraus, dazu ein Haptik-Tipp.
+/// Schlichter Kreis: erledigt in Kupfer, das Häkchen in der Farbe des Grundes (dunkel bei Dunkel).
+/// Nur im Moment des Abhakens springt ein kurzer Funken-Ring heraus, dazu ein Haptik-Tipp.
 struct TaskCheck: View {
     let done: Bool
     let action: () -> Void
     @State private var burst = false
+    /// Funken nur beim Abhaken, nie auf schon erledigten Zeilen.
+    @State private var sparks = false
     @State private var pop = false
 
     var body: some View {
@@ -22,7 +24,7 @@ struct TaskCheck: View {
                     .opacity(done ? 1 : 0)
                 Image(systemName: "checkmark")
                     .font(.mark(13, .heavy))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Palette.paper)
                     .scaleEffect(done ? 1 : 0.2)
                     .opacity(done ? 1 : 0)
                 ForEach(0..<8, id: \.self) { i in
@@ -32,7 +34,7 @@ struct TaskCheck: View {
                         .offset(y: burst ? -26 : -10)
                         .rotationEffect(.degrees(Double(i) * 45))
                         .scaleEffect(burst ? 0.2 : 1)
-                        .opacity(burst ? 0 : (done ? 1 : 0))
+                        .opacity(sparks && !burst ? 1 : 0)
                 }
             }
             .frame(width: 26, height: 26)
@@ -42,13 +44,15 @@ struct TaskCheck: View {
         .buttonStyle(PressStyle())
         .sensoryFeedback(.success, trigger: done) { _, new in new && Haptics.enabled }
         .onChange(of: done) { _, new in
-            guard new else { burst = false; return }
+            guard new else { sparks = false; burst = false; return }
+            sparks = true
             burst = false
             withAnimation(.spring(response: 0.28, dampingFraction: 0.45)) { pop = true }
             withAnimation(.easeOut(duration: 0.55).delay(0.05)) { burst = true }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { pop = false }
             }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { sparks = false }
         }
         .animation(.spring(response: 0.32, dampingFraction: 0.62), value: done)
         .accessibilityLabel(done ? T("Erledigt") : T("Offen"))

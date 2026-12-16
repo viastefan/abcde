@@ -72,5 +72,3 @@ html:not(.dark):root .ko-areas .is-add { box-shadow: inset 0 0 0 2px #e8e8ed; }
 html:not(.dark):root .ctr-side :is(.ctr-do > *, .ctr-note) { background: #ffffff; }
 html:not(.dark):root .ctr-side :is(.inv-pick button, .inv-quick button:not([aria-pressed=true]), .inv-dates input, .inv-mail input) { background: #ffffff !important; }
 html:not(.dark):root :is(.walk-dc.walk-dc, .wk-side, .wk-stage) :is(.walk-tile, .walk-in, .wk-who button:not([aria-pressed=true]), .walk-cam, .walk-note, .walk-seg-b:not(.is-on)) { background: #ffffff !important; }
-html:not(.dark):root .tb2-done:not(#_) { border-radius: 30px; }
-@media (max-width: 1023px) { html:not(.dark):root .tb2-done:not(#_) { padding: 16px; } }
