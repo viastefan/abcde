@@ -307,7 +307,7 @@
 .site-scope .welt .welt-h { font-weight: 620; letter-spacing: -0.025em; }
 
 /* 21:12: Kugel mit Objekt-/Reinigungsfotos, Kreise zusammenziehen */
-.kugel__c--zieh { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.kugel__c--zieh { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .kugel__c--zieh.is-zug { cursor: grabbing; transition: none !important; }
 .kugel__c--zieh img { pointer-events: none; }
 .kugel__c.is-fus .kugel__img { box-shadow: 0 0 0 2.5px #C2581F, 0 16px 34px -14px rgba(194, 88, 31, .55); }

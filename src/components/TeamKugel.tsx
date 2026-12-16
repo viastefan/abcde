@@ -208,36 +208,18 @@ export default function TeamKugel({ bilder, ziehen = false, luecke = false, mitt
     const dx = e.clientX - zug.sx;
     const dy = e.clientY - zug.sy;
     if (Math.abs(dx) + Math.abs(dy) > 4) zog.current = true;
-    setOff((o) => ({ ...o, [zug.i]: { x: zug.bx + dx, y: zug.by + dy } }));
+    // Nur ein Hauch: der Kreis folgt dem Finger höchstens ~18 px, mit wachsendem Widerstand.
+    const d = Math.hypot(dx, dy) || 1;
+    const lim = 18;
+    const w = lim * Math.tanh(d / (lim * 3));
+    setOff((o) => ({ ...o, [zug.i]: { x: zug.bx + (dx / d) * w, y: zug.by + (dy / d) * w } }));
   };
+  // Loslassen: der Kreis schwebt von selbst ruhig zurück an seinen Platz.
   const loslassen = () => {
     if (!zug) return;
-    const box = ref.current?.querySelector(".kugel__disc")?.getBoundingClientRect();
     const i = zug.i;
     setZug(null);
-    if (!box || !zog.current) return;
-    const a = mitte(i, box.width, box.height);
-    let best = -1;
-    let bestD = Infinity;
-    kreise.forEach((c, j) => {
-      if (j === i) return;
-      const b = mitte(j, box.width, box.height);
-      const d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (d < (kreise[i].d + c.d) / 2 && d < bestD) { best = j; bestD = d; }
-    });
-    if (best < 0) return;
-    const b = mitte(best, box.width, box.height);
-    const len = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
-    // halb dahinter: der gezogene Kreis rutscht zur Hälfte hinter den anderen
-    const abst = (kreise[i].d + kreise[best].d) / 4;
-    const nx = b.x + ((a.x - b.x) / len) * abst;
-    const ny = b.y + ((a.y - b.y) / len) * abst;
-    setOff((o) => ({ ...o, [i]: { x: nx - (kreise[i].tx / 100) * box.width, y: ny - (kreise[i].ty / 100) * box.height } }));
-    setFus((f) => ({ ...f, [i]: true, [best]: true }));
-    stufe.current += 2;
-    setEbene((e) => ({ ...e, [i]: stufe.current, [best]: stufe.current + 1 }));
-    setBlitz([i, best]);
-    window.setTimeout(() => setBlitz([]), 800);
+    setOff((o) => ({ ...o, [i]: { x: 0, y: 0 } }));
   };
 
   const onPop = (i: number) => {
@@ -284,7 +266,7 @@ export default function TeamKugel({ bilder, ziehen = false, luecke = false, mitt
             onPointerDown={(e) => greifen(i, e)}
             onPointerMove={bewegen}
             onPointerUp={loslassen}
-            onPointerCancel={() => setZug(null)}
+            onPointerCancel={loslassen}
           >
             <span className="kugel__img">
               {/* eslint-disable-next-line @next/next/no-img-element */}
