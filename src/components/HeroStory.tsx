@@ -5,6 +5,14 @@ import HeroCards from "./HeroCards";
 import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { useT } from "@/lib/i18n/client";
+import BrandLogo, { type BrandId } from "./BrandLogo";
+
+const KI: { id: BrandId; name: string }[] = [
+  { id: "claude", name: "Claude" },
+  { id: "openai", name: "ChatGPT" },
+  { id: "meta", name: "Muse" },
+  { id: "cursor", name: "Cursor" },
+];
 
 /**
  * Erster Container der Startseite: fest, ohne Scroll-Effekt.
@@ -51,6 +59,14 @@ export default function HeroStory() {
       <HeroCards
         lead={
           <>
+            <div className="hero-with">
+              <span className="hero-with-l">{t("site.hero.with")}</span>
+              <ul className="hero-with-ul">
+                {KI.map((k) => (
+                  <li key={k.id}><BrandLogo id={k.id} size={20} label={k.name} /><span>{k.name}</span></li>
+                ))}
+              </ul>
+            </div>
             <div className="hero-ap-links">
               <Link href="/probieren" className="hero-ap-btn is-dark">{t("site.hero.try")}</Link>
               <HeroDownload className="hero-ap-btn" />
