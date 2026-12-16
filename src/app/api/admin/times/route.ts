@@ -1,5 +1,6 @@
 import { OWN_CASE_TEXT, ownCase } from "@/lib/wage-terms";
-import { shiftsAt } from "@/lib/workdata";
+import { checkShift, type ShiftCheck } from "@/lib/shift-check";
+import { entriesAt, shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
@@ -53,6 +54,12 @@ export type TimeRow = {
   /** Nachtrag-Markierung (Bündel 10): Schicht aus freigegebenem Zeit-Nachtrag. */
   lateEntry?: boolean;
   approval?: Shift["approval"];
+  /** Prüfung von Ort und Zeit (lib/shift-check.ts), nur bei offenen Zeiten. */
+  check?: ShiftCheck;
+  /** Erklärung der Person dazu. */
+  note?: string;
+  /** Eigene Zeit einer eingeladenen Leitung: entscheidet jemand anderes. */
+  own?: boolean;
   /** Prüfung der Freigabe gegen ihren Schnappschuss (lib/approval). */
   approvalCheck?: ReturnType<typeof verifyApproval>;
   /** Korrektur-Vorgang: ersetzt die freigegebene Schicht mit dieser ID. */
@@ -103,6 +110,7 @@ export async function GET(req: Request) {
   const rows: TimeRow[] = [];
   for (const group of groups) {
     if (emailFilter && group.email.toLowerCase() !== emailFilter) continue;
+    const plan = group.shifts.some((s) => !s.approval) ? await entriesAt(gate.company.id, group.email) : [];
     for (const s of group.shifts) {
       const day = berlinDateStr(s.startAt);
       if (from && day < from) continue;
@@ -122,6 +130,8 @@ export async function GET(req: Request) {
         offline: s.offline || undefined,
         lateEntry: s.lateEntry || undefined,
         approval: s.approval,
+        ...(s.approval ? {} : { check: checkShift(s, { sites: gate.company.sites, plan, others: group.shifts }), ...(ownCase(gate.company, gate.user.email, group.email) ? { own: true } : {}) }),
+        ...(s.checkNote ? { note: s.checkNote.text } : {}),
         approvalCheck: verifyApproval(s),
         correctsShiftId: s.correctsShiftId,
         correctionReason: s.correctionReason,
@@ -355,7 +365,7 @@ export async function POST(req: Request) {
       companyId: company.id,
       kind: "time.decision",
       title: "Zeit korrigiert",
-      body: `${user.name} hat deine Schicht vom ${berlinDateStr(original.startAt)} korrigiert: „${reason}".`,
+      body: `${user.name} hat deine Schicht vom ${berlinDateStr(original.startAt)} korrigiert: „${reason}". Stimmt das nicht, widersprich unter Verdienst.`,
     });
   }
   return NextResponse.json({ ok: true, correction: fix }, { status: 201 });

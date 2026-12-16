@@ -65,6 +65,8 @@ export type ProtocolKind =
   | "employment.change.withdraw"
   | "shift.check"
   | "shift.explain"
+  | "time.answer"
+  | "wage.receipt"
   // Alles, was Wege über lib/logged.ts melden; refType = Bereich.
   | "log";
 

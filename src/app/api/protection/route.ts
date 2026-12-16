@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { acceptAmendment, declineAmendment, proposeAmendment, withdrawAmendment, type Amendment } from "@/lib/amendments";
 import { findUser } from "@/lib/auth";
-import { adminCompanyOf, companyOfUser } from "@/lib/company";
+import { adminCompanyOf, companyMembers, companyOfUser } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
-import { explainShift, protectionFor } from "@/lib/protection";
+import { answerFix, explainShift, protectionFor } from "@/lib/protection";
 import { recordProtocol, sealOf, type ProtocolKind } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
+import type { Company } from "@/lib/types";
+import { confirmPaid } from "@/lib/wages";
 
 const euro = (v: number) => v.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 const dayDe = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
@@ -15,7 +17,8 @@ const dayDe = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("de-D
  * Prüfung bemerkt hat, was im Protokoll steht. Jede Person sieht nur sich,
  * die Leitung ihre Firma. POST: Vertragsänderung vorschlagen (Leitung),
  * zustimmen oder ablehnen (nur die Person selbst), zurückziehen (Leitung),
- * einen Hinweis zur eigenen Schicht erklären.
+ * einen Hinweis zur eigenen Schicht erklären, einer Korrektur zustimmen oder
+ * widersprechen, den Eingang des Lohns bestätigen oder melden, dass er fehlt.
  */
 export async function GET() {
   const session = await currentUser();
@@ -24,6 +27,14 @@ export async function GET() {
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   return NextResponse.json(await protectionFor(company, me, !!(await adminCompanyOf(me))));
+}
+
+const monthName = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+async function notifyLeads(company: Company, from: string, title: string, body: string) {
+  const admins = (await companyMembers(company.id).catch(() => [])).filter((m) => m.memberRole === "admin").map((m) => m.email.toLowerCase());
+  for (const to of new Set([company.ownerEmail.toLowerCase(), ...admins])) {
+    if (to !== from.toLowerCase()) await notifyUser({ userEmail: to, companyId: company.id, kind: "wage.change", title, body }).catch(() => undefined);
+  }
 }
 
 const KIND: Record<string, ProtocolKind> = { propose: "employment.change", accept: "employment.change.accept", decline: "employment.change.decline", withdraw: "employment.change.withdraw" };
@@ -42,6 +53,19 @@ export async function POST(req: Request) {
     if (action === "explain") {
       await explainShift(company, me, s(b.shiftId), s(b.text));
       return NextResponse.json({ ok: true });
+    }
+    if (action === "fix") {
+      const f = await answerFix(company, me, s(b.shiftId), b.ok === true, s(b.text));
+      if (!f.answer!.ok) await notifyLeads(company, me.email, `${me.name} widerspricht einer Korrektur`, `${f.label || "Schicht"} vom ${dayDe(f.after.startAt.slice(0, 10))}: ${f.answer!.text}`);
+      return NextResponse.json({ ok: true });
+    }
+    if (action === "receipt") {
+      const month = /^\d{4}-\d{2}$/.test(s(b.month)) ? s(b.month) : "";
+      if (!month) return NextResponse.json({ error: "Monat fehlt." }, { status: 400 });
+      const r = await confirmPaid(company.id, month, me.email, b.ok === true, s(b.text));
+      const entry = await recordProtocol(company.id, { kind: "wage.receipt", actorEmail: me.email, actorName: me.name, summary: r.receipt!.ok ? `${me.name} hat den Lohn ${month} erhalten` : `${me.name} meldet: Lohn ${month} ist nicht angekommen${r.receipt!.text ? `. ${r.receipt!.text}` : ""}`, refType: "wage", refId: `${month}:${me.email.toLowerCase()}`, digest: r.proofDigest });
+      if (!r.receipt!.ok) await notifyLeads(company, me.email, `${me.name}: Lohn nicht angekommen`, `${monthName(month)} ist als ausgezahlt vermerkt. Bitte prüfe die Überweisung.`);
+      return NextResponse.json({ ok: true, ...sealOf(entry) });
     }
     let a: Amendment;
     if (action === "propose" || action === "withdraw") {

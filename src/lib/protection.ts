@@ -8,9 +8,10 @@ import { companyById, companyMembers } from "./company";
 import { berlinDateStr } from "./planist";
 import { listProtocol, logShiftEvent, shortChecksum, verifyProtocol, type ProtocolEntry } from "./protocol";
 import { checkSentence, checkShift, type ShiftCheck } from "./shift-check";
-import type { Company, Shift, StoredUser } from "./types";
+import { listJson, updateJson } from "./store";
+import { netMs, type Company, type Shift, type StoredUser } from "./types";
 import { berlinDay, rateOn, SINCE_ALWAYS } from "./wage-terms";
-import { employmentActive, getEmployment, type Employment } from "./wages";
+import { employmentActive, getEmployment, getWage, lastMonths, type Employment, type WageRecord } from "./wages";
 import { entriesAt, shiftsAt } from "./workdata";
 
 export type CheckedShift = {
@@ -76,20 +77,64 @@ export async function protectionFor(company: Company, me: StoredUser, lead: bool
     const ids = new Set(shifts.map((s) => s.id));
     const about = log.filter((e) => e.kind !== "log" && (e.actorEmail === mine || e.refId === mine || (e.refId || "").endsWith(`:${mine}`) || ids.has(e.refId || "")));
     const employment = await getEmployment(company.id, mine);
-    return { ...base, terms: await termsView(company, me), offer: employment?.status === "angeboten" ? employment : null, shifts, log: about.slice(0, 12).map(line) };
+    return { ...base, fixes: await fixesOf(company, me), receipts: await receiptsOf(company, mine), terms: await termsView(company, me), offer: employment?.status === "angeboten" ? employment : null, shifts, log: about.slice(0, 12).map(line) };
   }
   const members = (await companyMembers(company.id)).filter((m) => m.memberRole !== "client" && m.email.toLowerCase() !== company.ownerEmail.toLowerCase());
   const people = await Promise.all(members.map(async (m) => ({ email: m.email.toLowerCase(), name: m.name, avatarUrl: m.avatarUrl, terms: await termsView(company, m) })));
   const all = (await Promise.all(members.map((m) => checkedShifts(company, m, 30)))).flat().sort((a, b) => b.startAt.localeCompare(a.startAt));
+  // Die Leitung sieht, was strittig ist; Bestätigtes steht im Protokoll.
+  const fixes = (await Promise.all(members.map((m) => fixesOf(company, m)))).flat().filter((f) => f.answer && !f.answer.ok);
+  const receipts = (await receiptsOf(company)).filter((r) => r.receipt && !r.receipt.ok);
   const about = log.filter((e) => /^(wage|employment|time|shift\.(check|explain|edit|delete))/.test(e.kind));
-  return { ...base, people, checked: all.length, shifts: all.filter((s) => s.check.verdict === "ansehen").slice(0, 40), log: about.slice(0, 12).map(line) };
+  return { ...base, fixes, receipts, people, checked: all.length, shifts: all.filter((s) => s.check.verdict === "ansehen").slice(0, 40), log: about.slice(0, 12).map(line) };
+}
+
+/** Was die Leitung nach der Freigabe an einer Zeit geändert hat, mit Vorher und Nachher. */
+export type FixView = {
+  id: string; email: string; name: string; label?: string; reason?: string; byName: string; at: string;
+  before?: { startAt: string; endAt?: string; minutes: number }; after: { startAt: string; endAt?: string; minutes: number };
+  answer?: { ok: boolean; text?: string; at: string };
+};
+const span = (s: Shift) => ({ startAt: s.startAt, endAt: s.endAt, minutes: Math.round(netMs(s) / 60_000) });
+
+async function fixesOf(company: Company, person: Pick<StoredUser, "email" | "name">): Promise<FixView[]> {
+  const mine = person.email.toLowerCase();
+  const all = await shiftsAt(company.id, mine);
+  const since = new Date(Date.now() - 90 * 86_400_000).toISOString();
+  const replaced = new Set(all.map((s) => s.correctsShiftId));
+  return all
+    // Was die Person selbst beantragt hat, braucht keine zweite Zustimmung.
+    .filter((s) => s.correctsShiftId && s.correctedBy && s.correctedBy.toLowerCase() !== mine && !replaced.has(s.id) && (s.approval?.at || s.createdAt) >= since)
+    .map((s) => {
+      const was = all.find((o) => o.id === s.correctsShiftId);
+      return { id: s.id, email: mine, name: person.name, label: s.label, reason: s.correctionReason, byName: s.approval?.byName || "Leitung", at: s.approval?.at || s.createdAt, ...(was ? { before: span(was) } : {}), after: span(s), ...(s.fixAnswer ? { answer: s.fixAnswer } : {}) };
+    })
+    .sort((a, b) => b.at.localeCompare(a.at));
+}
+
+export type ReceiptView = { month: string; email: string; name: string; amount: number; paidAt: string; method?: string; reference?: string; receipt?: { ok: boolean; text?: string; at: string } };
+async function receiptsOf(company: Company, email?: string): Promise<ReceiptView[]> {
+  const lists = await Promise.all(lastMonths(6).map((m) => (email ? getWage(company.id, m, email).then((r) => (r ? [r] : [])) : listJson<WageRecord>(`tmax/wages/${company.id}/${m}/`))));
+  return lists.flat().filter((r) => r.paidAt && r.email !== company.ownerEmail.toLowerCase()).map((r) => ({ month: r.month, email: r.email, name: r.name, amount: r.amount, paidAt: r.paidAt!, method: r.method, reference: r.reference, ...(r.receipt ? { receipt: r.receipt } : {}) }));
+}
+
+/** Zustimmung oder Widerspruch zu einer Korrektur. Der Widerspruch ändert die Zeit nicht, er steht daneben und im Protokoll. */
+export async function answerFix(company: Company, me: StoredUser, id: string, ok: boolean, text?: string): Promise<FixView> {
+  const fix = (await fixesOf(company, me)).find((f) => f.id === id);
+  if (!fix) throw new Error("Diese Korrektur gibt es nicht mehr.");
+  const clean = text?.trim().slice(0, 300) || undefined;
+  if (!ok && (clean || "").length < 3) throw new Error("Bitte schreib kurz, was nicht stimmt.");
+  const at = new Date().toISOString();
+  const next = await updateJson<Shift>(`tmax/shifts/${encodeURIComponent(me.email.toLowerCase())}/${id}.json`, (cur) => (!cur || cur.fixAnswer?.ok ? undefined : { ...cur, fixAnswer: { ok, at, ...(clean ? { text: clean } : {}) } }));
+  if (next?.fixAnswer?.at !== at) throw new Error("Das hast du schon beantwortet.");
+  await logShiftEvent(me, next, "time.answer", ok ? "Korrektur der Leitung bestätigt" : `Korrektur der Leitung widersprochen: ${clean}`);
+  return { ...fix, answer: next.fixAnswer };
 }
 
 /** Die Person erklärt einen Hinweis. An den Zeiten ändert das nichts. */
 export async function explainShift(company: Company, me: StoredUser, id: string, text: string): Promise<void> {
   const clean = text.trim().slice(0, 300);
   if (clean.length < 3) throw new Error("Bitte schreib kurz, was los war.");
-  const { updateJson } = await import("./store");
   const owns = (await shiftsAt(company.id, me.email)).some((s) => s.id === id);
   if (!owns) throw new Error("Diese Schicht gibt es bei dir nicht.");
   const next = await updateJson<Shift>(`tmax/shifts/${encodeURIComponent(me.email.toLowerCase())}/${id}.json`, (cur) => (cur ? { ...cur, checkNote: { text: clean, at: new Date().toISOString() } } : undefined));

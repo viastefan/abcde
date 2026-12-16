@@ -265,3 +265,5 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - **Niemand entscheidet über sich selbst** (`ownCase`): eingeladene Admins geben weder eigene Zeiten noch eigenen Lohn frei, nur die Inhaberin.
 - **Prüfung von Ort und Zeit** (`lib/shift-check.ts`): feste Regeln, nur Hinweise (Art. 22 DSGVO), keine Kürzung, keine Sperre. Person und Leitung sehen denselben Wortlaut. Nie Koordinaten ausgeben, nur die Entfernung. Kein Standort zwischen Anfang und Ende.
 - Ansicht: Web `Protection.tsx` (unter Löhne/Verdienst), iOS `ProtectionView.swift`, beide aus `GET /api/protection`.
+- **Beide Seiten bestätigen** (16.12.2026): Korrigiert die Leitung eine freigegebene Zeit, antwortet die Person (`Shift.fixAnswer`); „ausgezahlt" bestätigt sie selbst (`WageRecord.receipt`). Widerspruch ändert nichts still, er steht daneben, im Protokoll und bei der Leitung.
+- **Freigaben**: Web `TimeApprovals.tsx`, iOS `ApprovalsView.swift`. Hinweise werden nie mit „Alle freigeben" durchgewunken. Keine Koordinaten oder Kartenlinks anzeigen.
