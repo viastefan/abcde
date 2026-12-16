@@ -73,7 +73,7 @@ export default function BerufePage() {
       <figure className="mt-14 overflow-hidden rounded-card sm:mt-16">
         <Image
           src="/photos/reinigung-einsatz.jpg"
-          alt="Reinigungskraft bei der Glasreinigung in einem hellen Gebäude"
+          alt="Putzfee bei der Glasreinigung in einem hellen Gebäude"
           width={1600}
           height={900}
           className="aspect-[16/10] w-full object-cover sm:aspect-[21/9]"
@@ -89,7 +89,7 @@ export default function BerufePage() {
           <span className="flex items-center gap-5">
             <Image
               src="/photos/team-einsatz-fenster.jpg"
-              alt="Reinigungskraft bei der Fensterreinigung"
+              alt="Putzfee bei der Fensterreinigung"
               width={160}
               height={160}
               className="hidden h-24 w-24 shrink-0 rounded-2xl object-cover sm:block"

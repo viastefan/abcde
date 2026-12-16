@@ -111,7 +111,7 @@ export default function ReinigungPage() {
             />
             <PhoneShot
               src="/screens/heute.png"
-              alt="Schifta Heute-Ansicht einer Reinigungskraft"
+              alt="Schifta Heute-Ansicht einer Putzfee"
               eager
               className="hidden translate-y-16 sm:block"
             />
@@ -123,7 +123,7 @@ export default function ReinigungPage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/photos/reinigung-treppenhaus.jpg"
-            alt="Reinigungskraft bei der Arbeit in einem Treppenhaus"
+            alt="Putzfee bei der Arbeit in einem Treppenhaus"
             width={1600}
             height={900}
             className="aspect-[16/10] w-full object-cover sm:aspect-[21/9]"

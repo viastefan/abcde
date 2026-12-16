@@ -2372,3 +2372,4 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .site-scope main .bz.is-in .bz-bar i { animation: bzBar 12s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .site-scope main .bz .bz-shot-a { animation: none !important; opacity: 1; } .site-scope main .bz .bz-shot-b, .site-scope main .bz-bar { display: none; } }
 .site-scope.site-scope.site-scope main :is(.bz-h, .pt-h, .km-h) { font-weight: 740 !important; }
+@media (max-width: 639px) { .site-scope .site-head .site-brand { gap: 14.6px !important; } }

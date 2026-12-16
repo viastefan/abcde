@@ -122,7 +122,7 @@ export default function PreisText() {
         </div>
         <div className="pt-duo">
           <figure className="pt-bild pt-bild-a">
-            <img src="/photos/portrait-kraft-1.jpg" alt="Lächelnde Reinigungskraft in dunkler Arbeitskleidung mit Sprühflasche" width={1600} height={2400} loading="lazy" decoding="async" />
+            <img src="/photos/portrait-kraft-1.jpg" alt="Lächelnde Putzfee in dunkler Arbeitskleidung mit Sprühflasche" width={1600} height={2400} loading="lazy" decoding="async" />
         </figure>
           <figure className="pt-bild pt-bild-b" style={{ backgroundImage: "url(/photos/studio-putzfee.jpg)" }} aria-label={bsp.kopf}>
             <div className="pt-glas">
