@@ -265,7 +265,6 @@ function SchichtKarte({ sicht }: { sicht: boolean }) {
                   </li>
                 ))}
               </ul>
-              <p className="sk-next">3 weitere Aufgaben sind noch nicht fällig, die nächste am Donnerstag.</p>
               <div className="sk-act"><button type="button" tabIndex={-1} className="sk-go" onClick={() => setPauseHand((p) => !p)}>{inPause ? "Weiterarbeiten" : "Pause"}</button><button type="button" tabIndex={-1} className="sk-end" onClick={ende}>Beenden</button></div>
             </>
           )}
@@ -281,10 +280,9 @@ function Text({ ids }: { ids: string[] }) {
   const { t } = useT();
   return (
     <p className="bz-big">
-      {ids.map((id) => (
+      {ids.map((id, n) => (
         <Fragment key={id}>
-          <strong>{t(`site.szene.${id}`)}</strong>{" "}
-          <span className="bz-soft"><Rich s={erster(t(`site.szene.${id}.p`))} /></span>{" "}
+          <strong className={n ? "bz-gr" : undefined}>{t(`site.szene.${id}`)}</strong>{" "}
         </Fragment>
       ))}
     </p>

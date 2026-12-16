@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "@/components/Logo";
+import NavIris from "@/components/NavIris";
 import SiteAccountButton from "@/components/SiteAccountButton";
 import InstallButton from "@/components/InstallButton";
 import { SITE_NAV } from "@/lib/sitenav";
@@ -50,6 +51,8 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [barZu, setBarZu] = useState(false);
+  const [barWeg, setBarWeg] = useState(false);
+  const schliesseBar = () => { setBarWeg(true); try { sessionStorage.setItem("schifta-infobar", "x"); } catch { /* egal */ } window.setTimeout(() => setBarZu(true), 380); };
   useEffect(() => { try { if (sessionStorage.getItem("schifta-infobar") === "x") setBarZu(true); } catch { /* egal */ } }, []);
   const pathname = usePathname();
   const { t } = useT();
@@ -80,7 +83,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
   return (
     <>
       {infoBar && !barZu && (
-        <div className="site-bar">
+        <div className={`site-bar${barWeg ? " is-zu" : ""}`}>
           <p>
             <span className="site-bar-t">{t("site.bar.text")}</span>
             <span className="site-bar-w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2l0 -7" /><path d="M6 10v-4a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v4" /><path d="M15 7h.01" /><path d="M18 9h.01" /><path d="M18 5h.01" /><path d="M21 3h.01" /><path d="M21 7h.01" /><path d="M21 11h.01" /><path d="M10 7h1" /></svg>{t("site.bar.w1")}</span>
@@ -88,7 +91,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
             <span className="site-bar-w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 21v-4a4 4 0 1 1 4 4h-4" /><path d="M21 3a16 16 0 0 0 -12.8 10.2" /><path d="M21 3a16 16 0 0 1 -10.2 12.8" /><path d="M10.6 9a9 9 0 0 1 4.4 4.4" /></svg>{t("site.bar.w3")}</span>
             <a href={`https://wa.me/${WHATSAPP_NUMMER}`} target="_blank" rel="noopener noreferrer" className="site-bar-link">{t("site.bar.link")} <span aria-hidden>›</span></a>
           </p>
-          <button type="button" className="site-bar-x" aria-label={t("site.stores.close")} onClick={() => { setBarZu(true); try { sessionStorage.setItem("schifta-infobar", "x"); } catch { /* egal */ } }}>
+          <button type="button" className="site-bar-x" aria-label={t("site.stores.close")} onClick={schliesseBar}>
             <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M2 2l8 8M10 2l-8 8" /></svg>
           </button>
         </div>
@@ -96,7 +99,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
       <header className="site-head sticky top-0 z-50 w-full text-ink">
         <div className="site-nav-in relative flex h-[56px] w-full items-center justify-between pl-3 pr-2.5 sm:pl-3.5 sm:pr-3 lg:pl-4">
           <Link href="/" aria-label={t("site.nav.home")} className="shrink-0 min-[1180px]:mr-6">
-            <span className="site-brand relative top-[3px] inline-flex items-center gap-[6px]"><Iris size={30} tone="farben" /><Logo size={20} /></span>
+            <span className="site-brand relative top-[3px] inline-flex items-center gap-[6px]"><NavIris /><Logo size={20} /></span>
           </Link>
           <nav
             className="hidden items-center gap-4 text-[12.5px] leading-none font-[580] tracking-[-0.01em] text-ink/75 min-[1180px]:flex"

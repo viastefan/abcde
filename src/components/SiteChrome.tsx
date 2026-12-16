@@ -3,6 +3,7 @@ import { Manrope } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import Logo from "@/components/Logo";
 import Iris from "@/components/Iris";
+import Bewertungen from "@/components/site/Bewertungen";
 import StoreBadges from "@/components/StoreBadges";
 import SiteNav from "@/components/SiteNav";
 import { ConsentOpenButton } from "@/components/CookieBanner";
@@ -122,6 +123,7 @@ export async function SiteFooter() {
             </Link>
           </div>
           <StoreBadges className="site-foot-stores" />
+          <Bewertungen className="foot-rev" />
         </div>
         <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4">
           {SITE_FOOTER_COLS.map((col) => (
@@ -152,6 +154,7 @@ export async function SiteFooter() {
           <ConsentOpenButton className="transition-colors hover:text-ink" />
         </div>
       </div>
+      <p className="site-foot-fine">{t("site.footer.fine")}</p>
      </div>
     </footer>
   );

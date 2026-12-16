@@ -21,8 +21,7 @@ function appName(text: string) {
   return text.split(/(Schifta(?: [Aa]pp)?)/).map((part, i) =>
     /^Schifta/.test(part) ? (
       <span key={i} className="pt-app">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/apple-touch-icon.png?v=66" alt="" width={44} height={44} aria-hidden />
+        <i className="pt-logo" aria-hidden />
         <span>{part}</span>
       </span>
     ) : (
@@ -34,6 +33,27 @@ function appName(text: string) {
 export default function PreisText() {
   const { t, lang } = useT();
   const wrap = useRef<HTMLDivElement>(null);
+  const sec = useRef<HTMLElement>(null);
+
+  // Mobil: Der Bildcontainer wächst beim Hinscrollen von schmal auf volle Breite (--pt-g von 0 bis 1).
+  useEffect(() => {
+    const el = sec.current;
+    if (!el) return;
+    const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    const lauf = () => {
+      raf = 0;
+      const vh = window.innerHeight || 800;
+      const top = el.getBoundingClientRect().top;
+      const g = ruhig ? 1 : Math.min(1, Math.max(0, (vh * 0.95 - top) / (vh * 0.6)));
+      el.style.setProperty("--pt-g", g.toFixed(3));
+    };
+    const an = () => { if (!raf) raf = requestAnimationFrame(lauf); };
+    lauf();
+    window.addEventListener("scroll", an, { passive: true });
+    window.addEventListener("resize", an);
+    return () => { window.removeEventListener("scroll", an); window.removeEventListener("resize", an); if (raf) cancelAnimationFrame(raf); };
+  }, []);
   const [gar, setGar] = useState(false);
   const [offen, setOffen] = useState<TarifId | null>(null);
   const [pos, setPos] = useState({ left: 0, top: 0 });
@@ -83,7 +103,8 @@ export default function PreisText() {
   const teile = text.split(/(\{free\}|\{plus\}|\{ultra\}|\{garantie\})/);
 
   return (
-    <section className="pt" aria-label={t("site.preis3.h3")}>
+    <section className="pt" ref={sec} aria-label={t("site.preis3.h3")}>
+      <span className="pt-glas" aria-hidden><i /><i /><i /></span>
       <div className="pt-in">
         <h3 className="pt-h">{t("site.preis3.h3")}</h3>
         <div className="pt-wrap" ref={wrap}>
@@ -91,11 +112,11 @@ export default function PreisText() {
             {teile.map((s, i) => {
               const id = IDS.find((x) => TOKEN[x] === s);
               if (s === "{garantie}") {
-                return <button key={i} type="button" className="pt-tok" onClick={() => setGar(true)}>{t("site.preis3.garantie", { p: euro(GARANTIE_EUR) })}</button>;
+                return <span key={i} role="button" tabIndex={0} className="pt-tok" onClick={() => setGar(true)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setGar(true); } }}>{t("site.preis3.garantie", { p: euro(GARANTIE_EUR) })}</span>;
               }
               if (!id) return <Fragment key={i}>{appName(s)}</Fragment>;
               return (
-                <button key={i} type="button" className={`pt-tok pt-tok-${id}`} aria-expanded={offen === id} onMouseEnter={(e) => oeffnen(id, e.currentTarget)} onMouseLeave={spaeter} onClick={(e) => oeffnen(id, e.currentTarget)} onFocus={(e) => oeffnen(id, e.currentTarget)}>{label(id)}</button>
+                <span key={i} role="button" tabIndex={0} className={`pt-tok pt-tok-${id}`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); oeffnen(id, e.currentTarget); } }} aria-expanded={offen === id} onMouseEnter={(e) => oeffnen(id, e.currentTarget)} onMouseLeave={spaeter} onClick={(e) => oeffnen(id, e.currentTarget)} onFocus={(e) => oeffnen(id, e.currentTarget)}>{label(id)}</span>
               );
             })}
           </p>
