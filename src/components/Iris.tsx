@@ -921,6 +921,7 @@ export default function Iris({
     >
       <canvas
         ref={canvasRef}
+        className="iris-cv"
         style={{
           width: size * 3.4,
           height: size * 1.5,

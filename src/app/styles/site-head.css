@@ -2218,3 +2218,7 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .site-scope .site-bar-link, .dark .site-scope .site-bar-link { color: var(--color-soft, #8a857b) !important; font-weight: 640 !important; transition: color .18s ease; text-decoration: none !important; }
 .site-scope .site-bar-link:hover, .site-scope .site-bar-link:active, .site-scope .site-bar-link:focus-visible { color: var(--color-ink) !important; }
 @media (max-width: 639px) { .site-scope .site-bar p { font-size: 11.5px !important; } .site-scope .site-bar-ic { display: none; } }
+
+/* Website (Stefan, 16.12.2026): kein Orange. Die verformte Aven-Iris ist auf der Website grau/weiss, der Schein dahinter neutral. */
+.site-scope .iris-cv, .site-keep .iris-cv { filter: grayscale(1) contrast(1.15); }
+.site-scope .kih-bg, .kih-bg { background: radial-gradient(60% 50% at 50% 34%, color-mix(in srgb, #fff 9%, transparent), transparent 70%), radial-gradient(40% 40% at 20% 70%, rgba(28,26,24,.3), transparent 70%), radial-gradient(40% 40% at 82% 64%, rgba(26,25,22,.25), transparent 70%) !important; animation: none !important; }
