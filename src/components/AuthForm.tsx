@@ -11,6 +11,7 @@ import { captureSourceWithCta, sourceQueryString } from "@/lib/source";
 
 import InstallButton from "./InstallButton";
 import BrandLogo from "./BrandLogo";
+import Iris from "./Iris";
 import LoginMotion from "./LoginMotion";
 
 export type OAuthFlags = { google: boolean; apple: boolean };
@@ -540,7 +541,7 @@ export default function AuthForm({
 
       {/* Marken-Moment oben (Handy) — unter der Uhr, nie darüber. */}
       <div className="au-brand">
-        <span>{BRAND.name}</span>
+        <span>{BRAND.name}s</span>
       </div>
 
       {/* Desktop (Stefan, 13.12.2026, 19:02 Uhr): Wortmarke oben links
@@ -559,7 +560,7 @@ export default function AuthForm({
           <span className="au-desk-back" aria-hidden>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
           </span>
-          <span>{BRAND.name}</span>
+          <span>{BRAND.name}s</span>
         </Link>
         <div className="au-docs">
           <button
@@ -570,11 +571,7 @@ export default function AuthForm({
             aria-controls="au-docs-pop"
             onClick={() => setDocsOpen((v) => !v)}
           >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15z" />
-              <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20" transform="translate(0 -2)" />
-              <path d="M8.5 7.5h7M8.5 11h5" />
-            </svg>
+            <Iris size={28} tone="grau" />
           </button>
           {docsOpen && (
             <div id="au-docs-pop" className="au-docs-pop" role="dialog" aria-label={t("auth.docs")}>

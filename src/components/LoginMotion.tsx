@@ -147,10 +147,10 @@ function SceneLogin() {
 function SceneHome() {
   const { t } = useT();
   const team = [
-    ["MK", "#e8e1d3"],
-    ["JS", "#e6dcc8"],
-    ["LT", "#d8e6d3"],
-    ["AB", "#ead3d3"],
+    ["p03", "#e8e1d3"],
+    ["p04", "#e6dcc8"],
+    ["p06", "#d8e6d3"],
+    ["p13", "#ead3d3"],
   ];
   return (
     <div className="lm-col">
@@ -165,7 +165,10 @@ function SceneHome() {
         </div>
         <div className="lm-faces">
           {team.map(([n, c], i) => (
-            <span key={n} className="lm-in" style={{ background: c, animationDelay: `${600 + i * 140}ms` }}>{n}</span>
+            <span key={n} className="lm-in" style={{ background: c, animationDelay: `${600 + i * 140}ms` }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/kugel/${n}.webp`} alt="" draggable={false} />
+            </span>
           ))}
         </div>
       </div>

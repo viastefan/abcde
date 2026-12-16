@@ -47,7 +47,7 @@ const DE: Dict = {
   "site.cta.docs": "Docs",
 
   // Hero
-  "site.hero.line1": "Arbeitszeit für",
+  "site.hero.line1": "Arbeitszeit besser orchestriert für",
   "site.hero.line2": "Reinigungsfirmen ohne Nerv",
   "site.hero.text": "Einsätze planen, Schicht am Objekt starten, jede Kontrolle belegt. Die KI ist dabei.",
   "site.hero.book": "Gespräch buchen",
@@ -888,7 +888,7 @@ const EN: Dict = {
   "site.cta.login": "Sign in",
   "site.cta.docs": "Docs",
 
-  "site.hero.line1": "Working hours for",
+  "site.hero.line1": "Working hours, better orchestrated, for",
   "site.hero.line2": "cleaning companies without the hassle",
   "site.hero.text": "Plan jobs, start shifts on site, every inspection documented. With AI built in.",
   "site.hero.book": "Book a call",
@@ -1732,7 +1732,7 @@ const PL: Dict = {
   "site.cta.login": "Zaloguj się",
   "site.cta.docs": "Docs",
 
-  "site.hero.line1": "Czas pracy dla",
+  "site.hero.line1": "Czas pracy lepiej zorganizowany dla",
   "site.hero.line2": "firm sprzątających bez nerwów",
   "site.hero.text": "Planuj zlecenia, rozpoczynaj zmiany na obiekcie, każda kontrola udokumentowana. Ze wsparciem AI.",
   "site.hero.book": "Umów rozmowę",
@@ -2576,7 +2576,7 @@ const RU: Dict = {
   "site.cta.login": "Войти",
   "site.cta.docs": "Docs",
 
-  "site.hero.line1": "Рабочее время",
+  "site.hero.line1": "Рабочее время лучше организовано",
   "site.hero.line2": "для клининга без нервов",
   "site.hero.text": "Планируйте выезды, начинайте смену на объекте, каждая проверка подтверждена. С искусственным интеллектом.",
   "site.hero.book": "Записаться на звонок",
