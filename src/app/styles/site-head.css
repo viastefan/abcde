@@ -1513,3 +1513,12 @@ html.hero-on .site-head .site-nav-in .site-btn, html.hero-on .site-head .site-na
 @media (max-width: 639px) {
   .site-scope main .hero-stage { margin-left: calc(5px * (1 - var(--p, 0))) !important; margin-right: calc(5px * (1 - var(--p, 0))) !important; border-radius: calc(26px * (1 - var(--p, 0))) calc(26px * (1 - var(--p, 0))) 0 0 !important; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 17% * (1 - var(--p, 0))), transparent 100%); mask-image: linear-gradient(180deg, #000 calc(100% - 17% * (1 - var(--p, 0))), transparent 100%); }
 }
+
+/* Handy: Scroll-Header niedriger (nur im Hero bleibt er tiefer) */
+@media (max-width: 639px) {
+  html:not(.hero-on) body:has(.hero-stage) .site-scope .site-head, html:not(.hero-on) body:has(.hero-stage) .site-head { height: 60px; padding-top: 4px !important; margin-bottom: -52px; }
+}
+@media (max-width: 639px) {
+  html:not(.hero-on) body:has(.hero-stage) .site-head { background: linear-gradient(180deg, rgba(255,255,255,.94), rgba(255,255,255,.82)) !important; -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+  html.dark:not(.hero-on) body:has(.hero-stage) .site-head { background: linear-gradient(180deg, rgba(12,12,12,.92), rgba(12,12,12,.8)) !important; }
+}
