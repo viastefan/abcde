@@ -557,16 +557,16 @@ html.is-welcome .welcome-splash { display: flex; }
    alle Flächen laufen über Tokens, Karten (bg-white) bekommen im
    Dunkeln die Fill-Stufe, damit keine hellen Reste blitzen. */
 .dark {
-  --color-paper: #03060f; /* ganz tiefes Blau, fast Schwarz (16.12.2026) */
+  --color-paper: #01030a; /* Midnight: tiefes Blau, fast Schwarz (16.12.2026, 23:20) */
   --color-ink: #eef0f6;
   --color-soft: #aab2c4;
   --color-faint: #7b849a;
-  --color-line: #131b2e;
-  --color-divider: #0a1020;
-  --color-fill: #0f1628;
-  --color-primary-soft: #131b2e; /* Field-Familie auf Dunkel (40 %) */
-  --color-primary-faint: #0c1222; /* Field-Familie auf Dunkel (26 %) */
-  --color-secondary-soft: #162037; /* Field-Familie auf Dunkel (50 %) — kein Violett mehr */
+  --color-line: #131c32;
+  --color-divider: #050911;
+  --color-fill: #0a1122;
+  --color-primary-soft: #101a31; /* Field-Familie auf Dunkel (40 %) */
+  --color-primary-faint: #0a1122; /* Field-Familie auf Dunkel (26 %) */
+  --color-secondary-soft: #121b33; /* Field-Familie auf Dunkel (50 %) — kein Violett mehr */
 }
 .dark .bg-white {
   background-color: var(--color-fill);
@@ -579,7 +579,7 @@ html.is-welcome .welcome-splash { display: flex; }
   background-color: rgba(255, 255, 255, 0.9);
 }
 .dark .sheet-glass {
-  background-color: rgba(27, 30, 36, 0.94);
+  background-color: rgba(7, 12, 26, 0.94);
 }
 /* Darkmode-Kontrast (Stefan, 12.12.2026, 20:41 Uhr — „schau über
    jedes Detail"): Zwei Muster waren im Dunkeln unlesbar.
@@ -625,17 +625,17 @@ html.is-welcome .welcome-splash { display: flex; }
   background-color: var(--color-ink);
 }
 .dark .cal-band {
-  background-color: #0b0c0f;
+  background-color: #070c1a;
 }
 .dark .cal-band .cal-tab-on {
   background-color: var(--color-primary);
   color: #060916;
 }
 .dark .site-scope {
-  --color-paper: #060916;
-  --color-fill: #090e20;
-  --color-line: #0e1631;
-  --color-divider: #0a0f23;
+  --color-paper: #01030a;
+  --color-fill: #070c1a;
+  --color-line: #131c32;
+  --color-divider: #050911;
 }
 
 .site-scope h1,

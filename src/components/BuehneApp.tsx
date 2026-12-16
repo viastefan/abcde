@@ -93,7 +93,9 @@ function ObjektSzene({ n, speichern }: { n: number; speichern: () => void }) {
  *  Alles ist echt klickbar; die Szene läuft nebenher weiter. Wer eine Karte bedient, hält deren Wechsel kurz an. */
 function AdminElemente({ sicht }: { sicht: boolean }) {
   const [st, setSt] = useState<[boolean, boolean]>([false, false]);
-  const [play, setPlay] = useState(true);
+  // Jede der zwei Karten lässt sich einzeln anhalten (Pause oben rechts); die Szene läuft, solange mindestens eine läuft.
+  const [pl, setPl] = useState<[boolean, boolean]>([true, true]);
+  const play = pl[0] || pl[1];
   const [szene, setSzene] = useState<"obj" | "app">("obj");
   const [n, setN] = useState(0);
   const [liste, setListe] = useState<Aufgabe[]>(AUFGABEN0);
@@ -124,10 +126,10 @@ function AdminElemente({ sicht }: { sicht: boolean }) {
         setSzene("obj"); setN(0); return;
       }
       turn.current++;
-      if (jetzt >= halt.current[i]) flip(i);
+      if (pl[i] && jetzt >= halt.current[i]) flip(i);
     }, 1900);
     return () => window.clearInterval(id);
-  }, [play, sicht, szene, flip]);
+  }, [play, sicht, szene, flip, pl]);
   // Tippen auf eine freie Stelle der Karte wechselt die Ansicht von Hand.
   const frei = (i: 0 | 1) => (e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest("button, input, a, form, li")) return;
@@ -142,17 +144,19 @@ function AdminElemente({ sicht }: { sicht: boolean }) {
     <div className="bz-stage bz-stage-admin">
       <div className={`bz-scene${szene === "obj" ? " is-on" : ""}`}><ObjektSzene n={n} speichern={() => setN((v) => Math.max(v, 94))} /></div>
       <div className={`bz-scene bz-scene-app${szene === "app" ? " is-on" : ""}`}>
-        {karten.map((paar, i) => (
-          <div key={i} className="bz-el bz-live" onClick={frei(i as 0 | 1)}>
-<button type="button" tabIndex={-1} className="bz-pp" onClick={(e) => { e.stopPropagation(); setPlay((v) => !v); }} aria-label={play ? "Pause" : "Play"}>
-              {play ? <svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor" /></svg> : <svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 1l7 4-7 4z" fill="currentColor" /></svg>}
-            </button>
-            <div className="bzl-stack">
-              <div className={`bzl-view${!st[i] ? " on" : ""}`} inert={st[i]}>{paar[0]}</div>
-              <div className={`bzl-view${st[i] ? " on" : ""}`} inert={!st[i]}>{paar[1]}</div>
+        <div className="bz-duo">
+          {karten.map((paar, i) => (
+            <div key={i} className={`bz-el bz-live${pl[i] ? "" : " is-halt"}`} onClick={frei(i as 0 | 1)}>
+              <button type="button" tabIndex={-1} className="bz-pp" onClick={(e) => { e.stopPropagation(); setPl((v) => (i === 0 ? [!v[0], v[1]] : [v[0], !v[1]])); }} aria-label={pl[i] ? "Pause" : "Play"}>
+                {pl[i] ? <svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor" /></svg> : <svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 1l7 4-7 4z" fill="currentColor" /></svg>}
+              </button>
+              <div className="bzl-stack">
+                <div className={`bzl-view${!st[i] ? " on" : ""}`} inert={st[i]}>{paar[0]}</div>
+                <div className={`bzl-view${st[i] ? " on" : ""}`} inert={!st[i]}>{paar[1]}</div>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );

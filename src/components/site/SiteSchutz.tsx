@@ -38,6 +38,11 @@ const Ico = ({ k }: { k: string }) => (
     {k === "start" ? <path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z" /> : k === "pause" ? <><rect x="6.5" y="5" width="4" height="14" rx="1.4" /><rect x="13.5" y="5" width="4" height="14" rx="1.4" /></> : <rect x="6" y="6" width="12" height="12" rx="2.6" />}
   </svg>
 );
+/** App-Symbol für Karten auf dem iPhone: eigene Zeichnung in public/brand/karten.svg (lässt sich dort durch das offizielle Zeichen ersetzen). */
+const Karten = () => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img src="/brand/karten.svg" alt="" width={34} height={34} draggable={false} />
+);
 const Schloss = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="5" y="11" width="14" height="9.5" rx="2.5" /><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>
 );
@@ -53,11 +58,11 @@ export default function SiteSchutz() {
   return (
     <section ref={ref} className={`sg${visible ? " is-sicht" : ""}`} aria-label={t("site.schutz.h2a")}>
       <div className="sg-in">
-        <h2 className="sg-h"><span className="sg-h1l">{t("site.schutz.h2a").replace(/\.$/, "")}{/* eslint-disable-next-line @next/next/no-img-element */}<img className="sg-hi" src="/icons3d/kontrolle.png" alt="" draggable={false} />.</span> <span>{t("site.schutz.h2b")}</span></h2>
+        <h2 className="sg-h"><span className="sg-h1l">{t("site.schutz.h2a").replace(/\.$/, "")}{/* eslint-disable-next-line @next/next/no-img-element */}<img className="sg-hi" src="/icons3d/kontrolle.png" alt="" draggable={false} /></span> <span>{t("site.schutz.h2b")}</span></h2>
       </div>
       <div className="sg-grid">
         <article className="sg-card">
-          <div className="sg-tx"><h3>{t("site.schutz.s1t")}</h3><p>{t("site.schutz.s1p")}</p></div>
+          <div className="sg-tx"><span className="sg-ti"><img src="/icons3d/bunt/objekte.png" alt="" width={56} height={56} draggable={false} /></span><h3>{t("site.schutz.s1t")}</h3><p>{t("site.schutz.s1p")}</p></div>
           <div className="sg-vis" aria-hidden>
             <div className="sg-geo">
               <MapArt mode="geo" />
@@ -65,7 +70,7 @@ export default function SiteSchutz() {
               <span className="sg-m">12 m</span>
             </div>
             <div className="sg-c sg-ort">
-              <span className="sg-pin"><Pin /></span>
+              <span className="sg-logos"><span className="sg-lg"><Pin /></span><span className="sg-lg"><Karten /></span></span>
               <span className="sg-ct"><b>Büro am Stadtpark</b>
                 <small className="sg-st"><em>{t("site.schutz.g.pruef")}</em><em>{t("site.schutz.g.ok")}</em></small>
               </span>
@@ -74,7 +79,7 @@ export default function SiteSchutz() {
           </div>
         </article>
         <article className="sg-card">
-          <div className="sg-tx"><h3>{t("site.schutz.s2t")}</h3><p>{t("site.schutz.s2p")}</p></div>
+          <div className="sg-tx"><span className="sg-ti"><img src="/icons3d/bunt/dokumente.png" alt="" width={56} height={56} draggable={false} /></span><h3>{t("site.schutz.s2t")}</h3><p>{t("site.schutz.s2p")}</p></div>
           <div className="sg-vis" aria-hidden>
             <div className="sg-pk">
               <div className="pk-kopf"><Iris state="generating" size={26} tone="blau" /><span>{t("site.schutz.g.aven")}</span><em className="pk-seal"><Schloss />{t("site.schutz.g.lock")}</em></div>
@@ -89,11 +94,12 @@ export default function SiteSchutz() {
           </div>
         </article>
         <article className="sg-card">
-          <div className="sg-tx"><h3>{t("site.schutz.s3t")}</h3><p>{t("site.schutz.s3p")}</p></div>
+          <div className="sg-tx"><span className="sg-ti"><img src="/icons3d/bunt/vertrag.png" alt="" width={56} height={56} draggable={false} /></span><h3>{t("site.schutz.s3t")}</h3><p>{t("site.schutz.s3p")}</p></div>
           <div className="sg-vis" aria-hidden>
             <div className="sg-c sg-lohn">
-              <span className="sg-ct"><small>{t("site.schutz.g.lohn")}</small><b className="sg-zahl">18,00 €</b></span>
+              <span className="sg-lohn-k"><b>{t("site.schutz.g.avertrag")}</b><small>{t("site.schutz.g.lohn")}</small></span>
               <span className="sg-lock"><Schloss />{t("site.schutz.g.lock")}</span>
+              <span className="sg-lohn-z"><b className="sg-zahl">18,00 €</b><small>{t("site.schutz.g.pro")}</small></span>
             </div>
             <div className="sg-c sg-hint"><Schloss /><span>{t("site.schutz.g.hint")}</span></div>
           </div>
