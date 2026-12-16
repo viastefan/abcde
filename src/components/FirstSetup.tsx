@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import AddressSearch from "./AddressSearch";
 import { createPortal } from "react-dom";
 import { WordLoader } from "./Logo";
 import LeadHeading from "./LeadHeading";
@@ -503,7 +504,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
             <>
               <LeadHeading strong="Dein erstes Objekt." soft="Wo arbeitet dein Team?" />
               <input className="fs-input" placeholder="Name, z. B. Praxis Dr. Sommer" aria-label="Objektname" value={siteName} onChange={(e) => setSiteName(e.target.value)} autoFocus />
-              <input className="fs-input" placeholder="Adresse (optional)" aria-label="Adresse" value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="street-address" />
+              <AddressSearch value={address} onChange={setAddress} wrapCls="relative" className="fs-input" placeholder="Adresse (optional)" ariaLabel="Adresse" autoComplete="street-address" showPlaces={false} onPickAddress={(a) => setAddress(a.label)} />
               {error && <p role="alert" className="fs-err">{error}</p>}
             </>
           )}

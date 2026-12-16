@@ -74,6 +74,7 @@ function Talk({ onClose }: { onClose: () => void }) {
   const alive = useRef(true);
   const quiet = useRef(0);
   const empty = useRef(0);
+  const fast = useRef(0);
   const turn = useRef(0);
 
   const go = useCallback((p: Phase) => {
@@ -109,6 +110,12 @@ function Talk({ onClose }: { onClose: () => void }) {
     const done = () => {
       if (rec.current !== r) return;
       hush();
+      // Endet das Zuhören sofort ohne Text, mehrfach hintereinander: Erkennung steht nicht zur Verfügung.
+      if (!text.trim() && Date.now() - t0 < 900 && ++fast.current >= 2) {
+        fast.current = 0;
+        setSaid(tRef.current("vo.noRec"));
+        return go("error");
+      }
       if (text.trim()) {
         empty.current = 0;
         void answer(text.trim());
@@ -123,8 +130,16 @@ function Talk({ onClose }: { onClose: () => void }) {
       window.clearTimeout(quiet.current);
       quiet.current = window.setTimeout(done, 1250);
     };
+    const t0 = Date.now();
     r.onerror = (e) => {
       if (rec.current !== r) return;
+      // Erkennung ohne Dienst (z. B. Browser-Fenster ohne Google-Spracherkennung): nicht endlos neu starten.
+      if (e.error === "network" || e.error === "language-not-supported" || e.error === "bad-grammar") {
+        hush();
+        setSaid(tRef.current("vo.noRec"));
+        go("error");
+        return;
+      }
       if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") {
         hush();
         setSaid(tRef.current("vo.micBlocked"));
