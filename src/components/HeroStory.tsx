@@ -2,10 +2,18 @@
 
 import HeroDownload from "./HeroDownload";
 import HeroCards from "./HeroCards";
-import HeroFilm from "./HeroFilm";
 import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { useT } from "@/lib/i18n/client";
+import BrandLogo, { type BrandId } from "./BrandLogo";
+
+const KI: { id: BrandId; name: string }[] = [
+  { id: "claude", name: "Claude" },
+  { id: "openai", name: "ChatGPT" },
+  { id: "meta", name: "Muse" },
+  { id: "cursor", name: "Cursor" },
+  { id: "gemini", name: "Gemini" },
+];
 
 /**
  * Erster Container der Startseite: fest, ohne Scroll-Effekt.
@@ -42,14 +50,19 @@ export default function HeroStory() {
   const lines = [`${t("site.hero.line1")} ${t("site.hero.line2")}`.replace(/\s+/g, " ").trim()]; void cut; void full;
   return (
     <div className="hero-stage">
-    <HeroFilm />
     <section className="hero-ap hero-top hero-center relative mx-auto w-full max-w-[1220px] px-6 pb-10 pt-14 sm:px-10 lg:px-16">
       <h1 className="hero-h1 hero-ap-h1 hero-one text-ink">
         {lines.map((l, i) => (
           <span key={i} className="hl">{l}</span>
         ))}
       </h1>
-      <p className="hero-sub">{t("site.hero.line3")}</p>
+      <p className="hero-sub">
+        {t("site.hero.line3")}{" "}
+        <span className="hero-with-l">{t("site.hero.with")}</span>{" "}
+        {KI.map((k, i) => (
+          <span key={k.id} className="hero-with-i"><BrandLogo id={k.id} size={22} label={k.name} /><span>{k.name}{i < KI.length - 1 ? "," : "."}</span></span>
+        ))}
+      </p>
       <HeroCards
         lead={
           <>

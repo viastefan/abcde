@@ -9,9 +9,9 @@ import { getServerT } from "@/lib/i18n/server";
 const KI: { id: BrandId; name: string }[] = [
   { id: "claude", name: "Claude" },
   { id: "openai", name: "ChatGPT" },
-  { id: "gemini", name: "Gemini" },
   { id: "meta", name: "Muse" },
   { id: "cursor", name: "Cursor" },
+  { id: "gemini", name: "Gemini" },
 ];
 
 export default async function ConnectorsBand() {
