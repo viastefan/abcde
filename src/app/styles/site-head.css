@@ -2393,3 +2393,8 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .site-scope.site-scope main .bz-pp:hover { opacity: 1; }
 .dark .site-scope.site-scope main .bz-pp { color: rgba(240,240,240,.85); }
 .site-scope.site-scope main .bz-bar { display: none !important; }
+/* Preistext kleiner und leichter, Tarife orange markiert */
+.site-scope.site-scope.site-scope main .pt .pt-p { font-size: clamp(21px, 2.5vw, 34px) !important; line-height: 1.18 !important; font-weight: 700 !important; letter-spacing: -.035em !important; -webkit-text-stroke: .4px currentColor !important; }
+.site-scope.site-scope.site-scope main .pt .pt-tok { color: #C2581F !important; -webkit-text-stroke: .4px #C2581F; background: rgba(194, 88, 31, .13) !important; text-decoration: none !important; padding: 0 .22em; margin: 0 -.04em; border-radius: 7px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background .25s ease; }
+.site-scope.site-scope.site-scope main .pt .pt-tok:hover, .site-scope.site-scope.site-scope main .pt .pt-tok.is-on { background: rgba(194, 88, 31, .24) !important; }
+.dark .site-scope.site-scope.site-scope main .pt .pt-tok { color: #F08A4B !important; -webkit-text-stroke-color: #F08A4B; background: rgba(240, 138, 75, .16) !important; }
