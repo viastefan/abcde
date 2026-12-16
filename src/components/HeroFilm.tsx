@@ -30,7 +30,7 @@ export default function HeroFilm() {
 
   return (
     <div className="hero-film" aria-hidden>
-      <video ref={v} src="/media/hero/laptop.mp4" poster="/media/hero/laptop-poster.jpg" autoPlay muted loop playsInline preload="auto" />
+      <video ref={v} src="/media/hero/laptop.mp4?v=2" poster="/media/hero/laptop-poster.jpg?v=2" autoPlay muted loop playsInline preload="auto" />
     </div>
   );
 }

@@ -1436,3 +1436,8 @@ html.hero-on .site-head .site-nav-in .site-btn, html.hero-on .site-head .site-na
 .site-scope .pt-glas-z b { font-weight: 780; }
 .site-scope .pt-glas-f { margin: 8px 0 0; font-size: 12.5px; font-weight: 620; color: #8a857b; }
 @media (max-width: 860px) { .site-scope .pt-duo { grid-template-columns: 1fr; } .site-scope .pt-duo .pt-bild { min-height: 340px; } }
+
+/* Preis-Fotos höher; rechts das Studio-Foto, Person im Bild halten */
+.site-scope .pt-duo .pt-bild { min-height: clamp(460px, 44vw, 640px); }
+.site-scope .pt-bild-b { background-position: 36% 50% !important; }
+@media (max-width: 860px) { .site-scope .pt-duo .pt-bild { min-height: 420px; } }

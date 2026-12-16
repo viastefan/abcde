@@ -124,7 +124,7 @@ export default function PreisText() {
           <figure className="pt-bild pt-bild-a">
             <img src="/photos/portrait-kraft-1.jpg" alt="Lächelnde Reinigungskraft in dunkler Arbeitskleidung mit Sprühflasche" width={1600} height={2400} loading="lazy" decoding="async" />
         </figure>
-          <figure className="pt-bild pt-bild-b" style={{ backgroundImage: "url(/photos/reinigungswagen-1.jpg)" }} aria-label={bsp.kopf}>
+          <figure className="pt-bild pt-bild-b" style={{ backgroundImage: "url(/photos/gym-schifta.jpg)" }} aria-label={bsp.kopf}>
             <div className="pt-glas">
               <p className="pt-glas-k">{bsp.kopf}</p>
               {(["free", "team", "ultra"] as TarifId[]).map((id) => (
@@ -133,7 +133,6 @@ export default function PreisText() {
                   <b>{id === "free" ? "0 €" : `${euro(monatspreis(id, 10))}`}</b>
                 </p>
               ))}
-              <p className="pt-glas-f">{bsp.fuss}</p>
             </div>
           </figure>
         </div>
