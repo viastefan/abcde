@@ -49,14 +49,25 @@ enum Palette {
     /// Kornblume als Fläche.
     static let field = Color(light: 0xE9E9EE, dark: 0x2B211A)
     /// Leise blaue Tönung (eigene Chat-Blase, gewählte Kapsel).
-    static let fieldSoft = Color(light: 0xF6E3D4, dark: 0x3A2418)
-    /// Live-Azur: läuft, im Einsatz, erledigt.
-    static let live = Color(light: 0xC2581F, dark: 0xF08A4B)
+    static var fieldSoft: Color { Color(light: Accent.now.bubbleLight, dark: Accent.now.bubbleDark) }
+    /// Die Farbe der App, wählbar in „Mehr" (Accent.swift): läuft, im Einsatz, erledigt.
+    static var live: Color { Accent.now.live }
+    /// Eingeschaltete Schalter: im Dunkeln etwas grauer, sonst verschwindet der weiße Knopf.
+    static var switchOn: Color { plain ? Color(light: 0x1D1D1F, dark: 0x8A867D) : live }
+    /// Tasten sind schwarz, nie orange (Stefan, 16.12.2026). Wer selbst eine Farbe wählt, bekommt sie auch auf den Tasten.
+    static var action: Color { plain ? ink : live }
+    private static var plain: Bool { Accent.hexIsPlain(Accent.hex) }
+    /// Schicht ohne Objekt: fast schwarz statt orange (Stefan, 16.12.2026). Objekte behalten ihre eigene Farbe.
+    static var noSite: Color { plain ? Color(hex: 0x2A2826) : Color(hex: Accent.now.light) }
+    /// „Keine Schicht geplant": hell weiß, dunkel dunkel.
+    static let quietCard = Color(light: 0xFFFFFF, dark: 0x2A2622)
+    /// Große Karten mit weißer Schrift.
+    static var hero: LinearGradient { Accent.now.gradient }
     /// Gelb, nur klein: wartet, ungelesen.
     static let sun = Color(light: 0xE9B90F, dark: 0xF2C230)
     /// Dezente Tönungen für Karten (15.12.2026, mehr Farbe): Kupfer-Creme für Schicht und Live,
     /// Sand-Gelb für Aufgaben, kühles Stein-Blau für Team und Plan, Salbei für Erledigtes.
-    static let tintCopper = Color(light: 0xFCEBDD, dark: 0x22170F)
+    static var tintCopper: Color { Color(light: Accent.now.tintLight, dark: Accent.now.tintDark) }
     static let tintSand = Color(light: 0xFAF0D2, dark: 0x1F1C15)
     static let tintStone = Color(light: 0xE6ECF5, dark: 0x181C22)
     static let tintSage = Color(light: 0xE3F0E4, dark: 0x1A2620)

@@ -61,7 +61,7 @@ export async function POST(req: Request) {
   if (!(await rateLimitOk(`wish:${c.me.email.toLowerCase()}`, 10, 24 * 3600_000))) {
     return NextResponse.json({ error: "Heute sind schon viele Wünsche da. Morgen wieder." }, { status: 429 });
   }
-  const shape = await shapeWish(c.company.id, text);
+  const shape = c.me.aiConsentAt ? await shapeWish(c.company.id, text) : null;
   const wish: AppWish = {
     id: randomUUID(),
     companyId: c.company.id,

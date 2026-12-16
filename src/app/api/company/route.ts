@@ -2,6 +2,7 @@ import { cleanRegion } from "@/lib/region";
 import { regionOf } from "@/lib/region-server";
 import { tarifFuer, tarifIdOf } from "@/lib/tarif";
 import { readChurn, recordChurn, churnLabel } from "@/lib/churn";
+import { becomeOwner } from "@/lib/employers";
 import { randomUUID } from "crypto";
 import { billingOn, cancelPlan } from "@/lib/billing";
 import { NextResponse } from "next/server";
@@ -15,7 +16,7 @@ import { sendInviteLinkMail } from "@/lib/mail";
 import { notifyUser } from "@/lib/notify";
 import { clientIp, rateLimitOk } from "@/lib/ratelimit";
 import { currentUser } from "@/lib/session";
-import { putJson } from "@/lib/store";
+import { listJson, putJson } from "@/lib/store";
 import { inviteStatus, DEFAULT_SITE_RADIUS_M, type Company, type JobSite } from "@/lib/types";
 
 const companyPath = (id: string) => `tmax/companies/${id}.json`;
@@ -150,11 +151,34 @@ export async function POST(req: Request) {
   if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
 
   if (action === "create") {
-    if (user.role !== "lead") {
-      return NextResponse.json({ error: "Nur Admins legen eine Firma an." }, { status: 403 });
-    }
     const name = cleanText(body.name, 80);
     if (!name) return NextResponse.json({ error: "Bitte einen Firmennamen angeben." }, { status: 400 });
+    // Als Mitarbeiter angemeldet und jetzt selbst Chef (Stefan, 16.12.2026): „keep"
+    // behält die Stelle daneben, „leave" beendet sie und braucht ein getipptes Wort.
+    if (user.role !== "lead") {
+      if (user.demo) return NextResponse.json({ error: "In der Demo geht das nicht." }, { status: 403 });
+      const now = await companyOfUser(me);
+      const mode = body.mode === "leave" ? "leave" : body.mode === "keep" ? "keep" : null;
+      if (now && !mode) return NextResponse.json({ error: `Du arbeitest bei „${now.name}“. Soll die Stelle bleiben?`, reason: "mode" }, { status: 409 });
+      if (await companyOfOwner(me.email)) return NextResponse.json({ error: "Du hast schon eine eigene Firma. Wähle sie unter Arbeitgeber." }, { status: 409 });
+      if (now && (await listJson<{ status: string }>(`tmax/shifts/${encodeURIComponent(me.email.toLowerCase())}/`)).some((s) => s.status === "running" || s.status === "paused")) {
+        return NextResponse.json({ error: "Deine Schicht läuft noch. Beende sie zuerst." }, { status: 409 });
+      }
+      if (now && mode === "leave" && !["LÖSCHEN", "DELETE", "USUŃ", "УДАЛИТЬ"].includes(String(body.confirm || "").trim().toUpperCase())) {
+        return NextResponse.json({ error: "Tippe zur Bestätigung LÖSCHEN ein." }, { status: 400 });
+      }
+      const next = becomeOwner(me, now?.id || null, mode !== "leave");
+      await saveUser(next);
+      const own = await createCompany(next, name);
+      if (now && mode === "leave") {
+        await recordAudit({ actorEmail: user.email, actorName: user.name, targetEmail: now.ownerEmail, action: "company.leave", summary: `${user.name} ist aus der Firma „${now.name}" ausgetreten. Die Zeiten bleiben dokumentiert.` });
+        await notifyUser({ userEmail: now.ownerEmail, companyId: now.id, kind: "invite", title: "Mitglied ausgetreten", body: `${user.name} hat „${now.name}" verlassen. Alle Zeiten der Person bleiben im Protokoll erhalten.` });
+      }
+      await recordAudit({ actorEmail: user.email, actorName: user.name, targetEmail: user.email, action: "company.create", summary: `Firma angelegt: „${own.name}" (Einladungs-Code ${own.inviteCode})` });
+      const res = NextResponse.json({ company: { id: own.id, name: own.name, inviteCode: own.inviteCode } }, { status: 201 });
+      res.headers.set("Set-Cookie", sessionCookieHeader(createSessionToken({ id: next.id, email: next.email, name: next.name, role: "lead", epoch: next.sessionEpoch || 0, sid: user.sid })));
+      return res;
+    }
     const existed = await companyOfOwner(me.email);
     let company = await createCompany(me, name);
     // Anlege-Ablauf (Typeform-Sheet): Branche + Teamgröße gleich mit ablegen.

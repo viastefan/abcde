@@ -333,7 +333,7 @@ struct ChatFileList: View {
     private func card(_ f: ChatFileInfo) -> some View {
         HStack(spacing: 12) {
             Group {
-                if loading == f.id { ProgressView().tint(.white) } else { Image(systemName: f.symbol).font(.mark(17, .bold)).foregroundStyle(.white) }
+                if loading == f.id { ProgressView().tint(.white) } else { Image(systemName: f.symbol).font(.mark(17, .bold)).foregroundStyle(Palette.startGlyph) }
             }
             .frame(width: 44, height: 44).background(Palette.live, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
@@ -398,7 +398,7 @@ struct ChatPlaceCard: View {
             item.openInMaps()
         } label: {
             Map(initialPosition: .region(MKCoordinateRegion(center: point, latitudinalMeters: 500, longitudinalMeters: 500)), interactionModes: []) {
-                Marker(name, coordinate: point).tint(Palette.live)
+                Marker(name, coordinate: point).tint(Palette.switchOn)
             }
             .frame(width: 250, height: 160).allowsHitTesting(false)
             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))

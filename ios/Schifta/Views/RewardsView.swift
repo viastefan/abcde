@@ -167,7 +167,7 @@ struct RewardsView: View {
             }
         }
         .padding(24).frame(maxWidth: .infinity, alignment: .leading)
-        .background(LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xC2581F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing),
+        .background(Palette.hero,
                     in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
         .shadow(color: Color(hex: 0x963C12).opacity(0.3), radius: 20, y: 12)
     }
@@ -197,9 +197,9 @@ struct RewardsView: View {
                                 if busyId == r.id { ProgressView().tint(.white) }
                                 else { Text(pending ? T("Angefragt") : (avail >= cost ? T("Anfragen") : T("Noch %d", max(0, cost - avail)))) }
                             }
-                            .font(.pt(14, .heavy)).foregroundStyle(.white)
+                            .font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph)
                             .padding(.horizontal, 16).padding(.vertical, 10)
-                            .background(pending || avail < cost ? Palette.faint.opacity(0.6) : Palette.live, in: Capsule())
+                            .background(pending || avail < cost ? Palette.faint.opacity(0.6) : Palette.action, in: Capsule())
                         }
                         .buttonStyle(PressStyle())
                         .disabled(pending || avail < cost || busyId != nil)

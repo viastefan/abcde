@@ -24,7 +24,9 @@ struct PlusMenu: View {
     }
 
     var body: some View {
-        if state.lens != .client {
+        if state.lens == .admin, state.selectedTab == 2 {
+            siteMenu
+        } else if state.lens != .client {
             Button { Haptics.tap(); hub = true } label: {
                 HeadIcon("plus")
             }
@@ -50,6 +52,27 @@ struct PlusMenu: View {
                 .presentationDetents(Metrics.tall).schiftaSheet()
             }
         }
+    }
+
+    /// Auf „Objekte": das Menü des Systems (ab iOS 26 Liquid Glass), nur mit dem, was Objekte betrifft (Stefan, 16.12.2026).
+    private var siteMenu: some View {
+        Menu {
+            Button { state.noteTarget = .site } label: { Label(T("Neues Objekt"), systemImage: "building.2") }
+            Button { state.noteTarget = .siteAven } label: { Label(T("Mit Aven anlegen"), systemImage: "sparkles") }
+            Section(T("Übernehmen")) {
+                Button { state.noteTarget = .importSites } label: { Label(T("Aus anderer App oder Excel"), systemImage: "square.and.arrow.down") }
+                Button { state.noteTarget = .connectors } label: { Label(T("Über Claude oder ChatGPT"), systemImage: "link") }
+            }
+            if !state.sites.isEmpty {
+                Section {
+                    Button { state.noteTarget = .task } label: { Label(T("Aufgabe am Objekt"), systemImage: "checklist") }
+                    Button { state.noteTarget = .inspections } label: { Label(T("Kontrollen"), systemImage: "checkmark.seal") }
+                }
+            }
+        } label: {
+            HeadIcon("plus")
+        }
+        .accessibilityLabel(T("Neu"))
     }
 
     private func go(_ k: CreateKind) {
@@ -320,9 +343,9 @@ struct EditAccountSheet: View {
                 Spacer(minLength: 0)
                 Button { save() } label: {
                     Group { if busy { ProgressView().tint(.white) } else { Text(T("Speichern")) } }
-                        .font(.pt(19, .heavy)).foregroundStyle(.white)
+                        .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
                         .frame(maxWidth: .infinity, minHeight: 58)
-                        .background(name.trimmingCharacters(in: .whitespaces).isEmpty ? Palette.faint.opacity(0.55) : Palette.live, in: Capsule())
+                        .background(name.trimmingCharacters(in: .whitespaces).isEmpty ? Palette.faint.opacity(0.55) : Palette.action, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
                 .disabled(busy || name.trimmingCharacters(in: .whitespaces).isEmpty)

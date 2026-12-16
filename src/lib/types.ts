@@ -133,6 +133,8 @@ export type StoredUser = {
   mustSetPassword?: boolean;
   /** Letzte erfolgreiche Anmeldung (Code-Login) — Zugangs-Stand. */
   lastLoginAt?: string;
+  /** Hat die Person erlaubt, dass Aven ihre Fragen an das Sprachmodell schickt? Zeitpunkt der Zustimmung. */
+  aiConsentAt?: string;
   /** Wann die Einladungs-Mail zuletzt rausging (Admin-Anlage). */
   invitedAt?: string;
   /** Daten-Übernahme: Telefon, Eintritt, Vertragsstunden (Stammdaten). */

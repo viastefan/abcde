@@ -35,7 +35,10 @@ import { ProfileContent } from "./ProfileSheet";
 import ConnectorsView from "./ConnectorsView";
 import LocationConsentPanel from "./LocationConsentPanel";
 import LocationVisibilityPanel from "./LocationVisibilityPanel";
-import PushPanel from "./PushPanel";
+import PushPanel, { Toggle } from "./PushPanel";
+import { saveAiConsent } from "./AiConsent";
+import { savePdf } from "./PdfTiles";
+import AccentPicker from "./AccentPicker";
 import AvailabilityView from "./AvailabilityView";
 // SettingsAiInput ist geparkt (Stefan, 12.12.2026): Das KI-Feld
 // unten in den Einstellungen wird nicht mehr angezeigt.
@@ -51,7 +54,8 @@ const labelCls = "mb-1.5 block text-[14px] font-semibold text-soft";
 
 type PrivacyInfo = {
   account: { name: string; email: string; createdAt: string };
-  counts: { shifts: number; tasks: number; notifications: number };
+  counts: { shifts: number; tasks: number; notifications: number; pushDevices?: number };
+  aiConsentAt?: string | null;
   isCompanyOwner: boolean;
   deletionDueBy?: string;
   storage: string;
@@ -669,9 +673,35 @@ export default function SettingsView({
               <div className="flex justify-between"><dt className="text-soft">{t("st.shifts")}</dt><dd className="font-semibold">{privacy.counts.shifts}</dd></div>
               <div className="flex justify-between"><dt className="text-soft">{t("section.tasks")}</dt><dd className="font-semibold">{privacy.counts.tasks}</dd></div>
               <div className="flex justify-between"><dt className="text-soft">{t("st.notifications")}</dt><dd className="font-semibold">{privacy.counts.notifications}</dd></div>
+              <div className="flex justify-between"><dt className="text-soft">{t("st.pushDevices")}</dt><dd className="font-semibold">{privacy.counts.pushDevices ?? 0}</dd></div>
             </dl>
           </section>
         )}
+        {privacy && (
+          <section className="mt-6 rounded-card bg-white p-5 card-soft">
+            <div className="flex items-center justify-between gap-4">
+              <h4 className="text-[15px] font-bold tracking-tight">{t("ai.ok.row")}</h4>
+              <Toggle
+                on={Boolean(privacy.aiConsentAt)}
+                label={t("ai.ok.row")}
+                onClick={() => {
+                  const yes = !privacy.aiConsentAt;
+                  void saveAiConsent(yes).then((ok) => ok && setPrivacy((p) => (p ? { ...p, aiConsentAt: yes ? new Date().toISOString() : null } : p)));
+                }}
+              />
+            </div>
+            <p className="mt-2 text-[15px] leading-[1.5] text-soft">{t("ai.ok.text")}</p>
+          </section>
+        )}
+        <a href="/datenschutz" target="_blank" rel="noreferrer" className="mt-6 flex h-12 items-center justify-center rounded-full bg-fill text-base font-semibold transition hover:bg-line">
+          {t("st.readPolicy")}
+        </a>
+        <button
+          onClick={() => void savePdf("/api/export/pdf?kind=all").then((ok) => { if (!ok) setError(t("pdf.failed")); })}
+          className="mt-3 w-full rounded-full bg-ink py-3.5 text-base font-semibold text-paper transition active:scale-[0.99]"
+        >
+          {t("st.allPdf")}
+        </button>
         <button
           onClick={() => void exportData()}
           className="mt-6 w-full rounded-full bg-fill py-3.5 text-base font-semibold transition hover:bg-line"
@@ -809,6 +839,7 @@ export default function SettingsView({
         <p key={themeMode} className="mt-5 animate-rise text-center text-[15px] font-medium text-soft">
           {options.find((o) => o.id === themeMode)?.hint}
         </p>
+        <AccentPicker />
         <p className="mt-6 text-sm font-medium text-soft">
           {t("settings.themeNote")}
         </p>

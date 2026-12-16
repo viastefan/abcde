@@ -8,7 +8,7 @@ import UserNotifications
 ///  · Pause läuft seit 45 Min.
 ///  · Schicht läuft noch 15 Min. nach geplantem Ende (ohne Plan: nach 10 Std.)
 ///  · 17 Uhr, wenn heute noch Aufgaben offen sind
-/// Nachrichten bei geschlossener App brauchen echten Push über Apple, das ist hier nicht drin.
+/// Nachrichten vom Server bei geschlossener App kommen über Apple, siehe Push.swift.
 @MainActor
 final class Reminders: NSObject, ObservableObject {
     static let shared = Reminders()
@@ -23,7 +23,7 @@ final class Reminders: NSObject, ObservableObject {
         var tasks = true
     }
 
-    @Published var prefs: Prefs { didSet { if prefs != oldValue { save(); sync() } } }
+    @Published var prefs: Prefs { didSet { if prefs != oldValue { save(); sync(); if prefs.on != oldValue.on, let state { Push.shared.sync(state) } } } }
     @Published private(set) var denied = false
 
     private static let key = "schifta.erinnerungen"
@@ -45,7 +45,16 @@ final class Reminders: NSObject, ObservableObject {
     func attach(_ state: AppState) {
         self.state = state
         center.delegate = self
-        Task { await refreshStatus() }
+        Task { await refreshStatus(); Push.shared.sync(state) }
+        resume()
+    }
+
+    /// Tipp auf eine Mitteilung, bevor die App angemeldet war: danach dorthin gehen.
+    private var waiting: String?
+    func resume() {
+        guard let route = waiting, state?.phase == .signedIn else { return }
+        waiting = nil
+        go(route)
     }
 
     func refreshStatus() async {
@@ -165,11 +174,14 @@ final class Reminders: NSObject, ObservableObject {
     }
 
     private func go(_ route: String) {
-        guard let state, state.phase == .signedIn else { return }
-        if route == "tasks" {
+        guard let state, state.phase == .signedIn else { waiting = route; return }
+        switch route {
+        case "tasks":
             if state.lens == .worker { state.selectedTab = 1 } else { state.selectedTab = 0; state.homeRoute = .tasks }
-        } else {
-            state.selectedTab = 0
+        case "chat": state.openChat()
+        case "plan": state.selectedTab = 0; state.homeRoute = .plan
+        case "inbox": state.selectedTab = 0; state.homeRoute = .inbox
+        default: state.selectedTab = 0
         }
     }
 }
@@ -199,10 +211,15 @@ struct ReminderSync: ViewModifier {
             .onChange(of: state.schedule) { _, _ in Reminders.shared.sync() }
             .onChange(of: state.shifts) { _, _ in Reminders.shared.sync() }
             .onChange(of: state.tasks) { _, _ in Reminders.shared.sync() }
-            .onChange(of: state.phase) { _, _ in Reminders.shared.sync() }
+            .onChange(of: state.phase) { _, _ in
+                Reminders.shared.sync()
+                Push.shared.sync(state)
+                Reminders.shared.resume()
+            }
             .onChange(of: scenePhase) { _, p in
                 guard p == .active else { return }
-                Task { await Reminders.shared.refreshStatus(); Reminders.shared.sync() }
+                UNUserNotificationCenter.current().setBadgeCount(0)
+                Task { await Reminders.shared.refreshStatus(); Reminders.shared.sync(); Push.shared.sync(state) }
             }
     }
 }
@@ -228,6 +245,7 @@ struct PushSettingsRow: View {
                     (Text(T("Push-Benachrichtigungen.")).foregroundStyle(Palette.ink) + Text(" ") + Text(T("Du entscheidest, wann sich Schifta meldet.")).foregroundStyle(Palette.soft))
                         .font(.pt(28, .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
                     ReminderSettings()
+                    PushGroups()
                 }
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
             }
@@ -250,7 +268,7 @@ struct ReminderSettings: View {
                     HStack(spacing: 14) {
                         Image("i3d-glocke").resizable().scaledToFit().frame(width: 34, height: 34)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(T("Push auf diesem iPhone")).font(Typo.strong).foregroundStyle(Palette.ink)
+                            Text(T("Push auf diesem iPhone")).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                             Text(reminders.prefs.on ? T("An") : T("Aus")).font(Typo.small).foregroundStyle(Palette.soft)
                         }
                     }
@@ -277,7 +295,7 @@ struct ReminderSettings: View {
                     row("i3d-aufgaben", T("Offene Aufgaben um 17 Uhr"), $reminders.prefs.tasks)
                 }
             }
-            .tint(Palette.live)
+            .tint(Palette.switchOn)
         }
         .animation(.schifta, value: reminders.prefs)
         .onChange(of: reminders.prefs) { _, _ in Haptics.select() }

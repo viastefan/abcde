@@ -14,6 +14,7 @@
  */
 import { addDays } from "../assignment";
 import { weekdayOf } from "../types";
+import { draftFromText } from "./site-text";
 
 export type RulePerson = { name: string; email: string };
 export type RuleSite = { id: string; name: string };
@@ -113,6 +114,13 @@ export function parseRules(opts: {
     return { kind: "read", question: "who", date: dateFromText(t, today) || today };
   }
   if (/(offene|offen)\b.*aufgaben|aufgaben.*offen/.test(t)) return { kind: "read", question: "tasks" };
+
+  // Objekt anlegen
+  if (opts.isAdmin && /\bobjekt\b/.test(t) && /^(bitte\s+)?(leg|erstell|mach|neue|füg)/.test(t)) {
+    const d = draftFromText(text);
+    if (!d.name) return { kind: "none", reply: "Wie heißt das Objekt und wo ist es? Zum Beispiel: „Neues Objekt: Praxis Sommer, Hauptstr. 5, Landshut“." };
+    return { kind: "actions", reply: `Das werde ich tun: Objekt „${d.name}“ anlegen.`, actions: [{ tool: "schifta_site_create", input: { name: d.name, address: d.address, note: d.note } }] };
+  }
 
   // Notiz / Schaden / Übergabe
   if (/^(notiz|notiere|schaden|übergabe|mangel)\b/.test(t)) {

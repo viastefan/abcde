@@ -637,7 +637,7 @@ struct ObjectDetailView: View {
                     if let em = m.earnedMonth { Text(T("Diesen Monat %@ · %@ h", Money.eur(em), String(format: "%.1f", m.hoursMonth ?? 0))).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.85)).padding(.top, 4) }
                 }
                 .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-                .background(LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+                .background(Palette.hero, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
 
                 if let e = m.employer {
                     Card(padding: 16) {

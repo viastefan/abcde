@@ -6,7 +6,7 @@ import { takeAiCall } from "@/lib/ai/usage";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { adminCompanyOf, companyById, companyOfUser } from "@/lib/company";
-import { resolveAiKey } from "@/lib/connectors";
+import { noAiText, resolveAiKey } from "@/lib/connectors";
 import { notifyUser } from "@/lib/notify";
 import { berlinDateStr } from "@/lib/planist";
 import { changeRoom, getRooms, roomPhoto, saveRooms, trimDone } from "@/lib/rooms";
@@ -130,7 +130,7 @@ export async function POST(req: Request) {
   } else if (b.action === "scan") {
     if (!lead) return bad("Das macht die Leitung.", 403);
     const key = await resolveAiKey(me.email);
-    if (!key) return bad("Dafür braucht Aven das Sprachmodell. Es ist hier noch nicht verbunden. Räume kannst du von Hand anlegen.", 503);
+    if (!key) return bad(await noAiText(me.email, "Dafür braucht Aven das Sprachmodell. Es ist hier noch nicht verbunden. Räume kannst du von Hand anlegen."), 503);
     const photos = (Array.isArray(b.photos) ? b.photos : []).slice(0, 10).map((v: unknown) => /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(String(v))).filter((m: RegExpExecArray | null): m is RegExpExecArray => Boolean(m) && m![2].length < 1_500_000);
     if (!photos.length) return bad("Mach von jedem Raum ein Foto.", 400);
     const plan = aiPlanOf(company);

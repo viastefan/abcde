@@ -184,7 +184,7 @@ private struct ProfileContent: View {
             VStack(alignment: .leading, spacing: 14) {
                 identity.id(Field.name)
                 section(T("Kontakt")) {
-                    row(.phone, T("Telefon"), T("Nummer eintragen"), .phonePad, .telephoneNumber)
+                    phoneRow(.phone)
                     fixed(T("E-Mail"), state.me?.email ?? saved.email ?? "")
                 }
                 section(T("Anschrift")) {
@@ -196,7 +196,7 @@ private struct ProfileContent: View {
                 }
                 section(T("Im Notfall")) {
                     row(.emergencyName, T("Wen rufen wir an?"), T("Name"), .default, .name)
-                    row(.emergencyPhone, T("Telefon"), T("Nummer eintragen"), .phonePad, .telephoneNumber)
+                    phoneRow(.emergencyPhone)
                 }
                 work
                 EmployersSection()
@@ -309,7 +309,7 @@ private struct ProfileContent: View {
                     Spacer()
                     if let d = start {
                         DatePicker("", selection: Binding(get: { d }, set: { start = $0; saveStart($0) }), in: ...Date(), displayedComponents: .date)
-                            .labelsHidden().tint(Palette.live)
+                            .labelsHidden().tint(Palette.switchOn)
                     } else {
                         Button { start = Date(); saveStart(Date()); if locked { expand() } } label: {
                             Text(T("Datum wählen")).font(Typo.strong).foregroundStyle(Palette.ink)
@@ -385,6 +385,18 @@ private struct ProfileContent: View {
         }
         .contentShape(Rectangle())
         .onTapGesture { focus = field }
+        .id(field)
+    }
+
+    private func phoneRow(_ field: Field) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("Telefon")).font(Typo.small).foregroundStyle(Palette.soft)
+            HStack(spacing: 8) {
+                PhoneField(hint: T("Nummer"), text: bind(field), focus: $focus, field: field) { if focus != field { save(field) } }
+                mark(field)
+            }
+            if let e = error, e.0 == field { Text(e.1).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+        }
         .id(field)
     }
 

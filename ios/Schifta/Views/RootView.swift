@@ -7,6 +7,8 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// Der Start zeigt einmal die Welle durch den Namen; die App lädt schon darunter.
     @State private var waved = false
+    /// Neue Farbe: alles baut sich einmal neu auf, dann sitzt sie überall.
+    @AppStorage(Accent.key) private var accent = Int(Accent.copper)
     @AppStorage("schifta.onboarded") private var onboardedEmails = ""
 
     private var key: String { (state.me?.email ?? "").lowercased() }
@@ -22,6 +24,7 @@ struct RootView: View {
                 WelcomeView()
             case .signedIn:
                 MainTabView()
+                    .modifier(NoteSheets())
                     .transition(.opacity.combined(with: .scale(scale: 0.97)))
                     .fullScreenCover(isPresented: Binding(get: { !seenOnboarding }, set: { _ in })) {
                         OnboardingView { markOnboarded() }
@@ -33,7 +36,7 @@ struct RootView: View {
         .overlay { if let c = state.endCeremony { ShiftEndOverlay(ceremony: c).id(c.id).transition(.opacity).zIndex(10) } }
         .overlay { if let c = state.taskCeremony { TaskDoneOverlay(ceremony: c).id(c.id).transition(.opacity).zIndex(10) } }
         .overlay { if let n = state.joinNews, state.phase == .signedIn, seenOnboarding { JoinOverlay(item: n).id(n.id).transition(.opacity).zIndex(9) } }
-        .id(language.code)
+        .id("\(language.code)-\(accent)")
         .overlay {
             if !waved || state.phase == .launching {
                 LaunchView { waved = true }.transition(.opacity.combined(with: .scale(scale: 1.12))).zIndex(20)

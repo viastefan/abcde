@@ -96,7 +96,14 @@ struct PrimaryButton: View {
 
     var body: some View {
         Group {
-            if #available(iOS 26.0, *) {
+            if !isEnabled, !isLoading {
+                // Noch nicht bereit: ruhige graue Fläche mit lesbarer Schrift. Das Glas des Systems
+                // wurde gesperrt fast weiß, Taste und Text waren nicht zu erkennen (Stefan, 16.12.2026).
+                Text(title).font(Typo.strong).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
+                    .padding(.horizontal, 24).frame(maxWidth: .infinity, minHeight: 60)
+                    .background(Palette.fill, in: Capsule())
+                    .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton).accessibilityHint(T("Noch nicht ausgefüllt"))
+            } else if #available(iOS 26.0, *) {
                 Button(action: action) { label }
                     .buttonStyle(.glassProminent)
                     .buttonBorderShape(.capsule)
@@ -113,8 +120,9 @@ struct PrimaryButton: View {
                 .buttonStyle(PressStyle())
             }
         }
-        .opacity(isEnabled ? 1 : 0.5)
-        .disabled(isLoading || !isEnabled)
+        // Beim Laden bleibt die Taste dunkel, sie nimmt nur keine Tipps mehr an.
+        .allowsHitTesting(isEnabled && !isLoading)
+        .animation(.schifta, value: isEnabled)
     }
 }
 
@@ -642,8 +650,9 @@ struct PageTitleText: View {
     var small = false
     var body: some View {
         Text(text)
-            .font(.system(size: small ? 20 : 26, weight: .heavy))
-            .tracking(small ? -0.4 : -0.6)
+            // Überall groß, auch im Fenster und neben dem Zurück-Pfeil; nur sehr lange Titel kleiner (Stefan, 16.12.2026).
+            .font(.system(size: text.count <= 15 ? (small ? 30 : 28) : (text.count <= 20 ? 25 : 21), weight: .heavy))
+            .tracking(-0.8)
             .foregroundStyle(Palette.ink)
             .lineLimit(1)
             .fixedSize()

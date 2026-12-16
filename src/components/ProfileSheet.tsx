@@ -7,6 +7,8 @@
  * Öffnen: Event „schifta:profile". In den Einstellungen liegt derselbe
  * Inhalt (ProfileContent) direkt auf der Seite.
  */
+import OwnCompany from "./OwnCompany";
+import PhoneInput from "./PhoneInput";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import Avatar from "./Avatar";
@@ -76,9 +78,9 @@ export function ProfileContent() {
     return true;
   }
 
-  function leave(key: Key) {
+  function leave(key: Key, now = draft[key]) {
     if (!me) return;
-    const value = draft[key].trim();
+    const value = now.trim();
     if (key === "weeklyHours") {
       const n = value ? Number(value.replace(",", ".")) : null;
       if (n !== null && !Number.isFinite(n)) return setNote({ key, text: t("pf.badNumber") });
@@ -112,6 +114,17 @@ export function ProfileContent() {
     setSwitching("");
     setNote({ key: "join", text: d?.error || t("sd.failed") });
   }
+
+  const phone = (key: "phone" | "emergencyPhone") => (
+    <div className="pf-field">
+      <span>
+        {t("pf.phone")}
+        {note?.key === key && !note.text && <em role="status">{t("sd.saved")}</em>}
+      </span>
+      <PhoneInput value={draft[key]} label={t("pf.phone")} placeholder="163 1234567" disabled={!me} autoComplete={key === "phone" ? "tel" : "off"} onChange={(v) => setDraft((d) => ({ ...d, [key]: v }))} onDone={(v) => leave(key, v)} />
+      {note?.key === key && note.text && <i role="alert">{note.text}</i>}
+    </div>
+  );
 
   const field = (key: Key, label: string, placeholder: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <label className="pf-field">
@@ -151,7 +164,7 @@ export function ProfileContent() {
 
       <section>
         <h3>{t("pf.contact")}</h3>
-        {field("phone", t("pf.phone"), t("pf.phonePh"), { type: "tel", autoComplete: "tel" })}
+        {phone("phone")}
         {fixed(t("pf.mail"), me?.email || "")}
       </section>
       <section>
@@ -165,7 +178,7 @@ export function ProfileContent() {
       <section>
         <h3>{t("pf.emergency")}</h3>
         {field("emergencyName", t("pf.emergencyWho"), t("pf.emergencyPh"))}
-        {field("emergencyPhone", t("pf.phone"), t("pf.phonePh"), { type: "tel" })}
+        {phone("emergencyPhone")}
       </section>
 
       {work && (
@@ -215,6 +228,7 @@ export function ProfileContent() {
             <button type="submit" disabled={!code.trim() || switching === "join"}>{t("pf.join")}</button>
           </form>
         )}
+        {employers.length > 0 && !employers.some((e) => e.role === "owner") && <OwnCompany />}
         {note?.key === "join" && <i className="pf-err" role="alert">{note.text}</i>}
         <p className="pf-hint">{t("pf.employersHint")}</p>
       </section>

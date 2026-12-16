@@ -23,7 +23,7 @@ const PROVIDER = {
   street: "Lindenstraße 15",
   zipCity: "84036 Kumhausen",
   email: "stefandirnberger@viawen.com",
-  phone: "0163 70448775",
+  phone: "0163 7044875",
 } as const;
 
 const incomplete = !PROVIDER.street || !PROVIDER.email;

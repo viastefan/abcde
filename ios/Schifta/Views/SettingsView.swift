@@ -22,6 +22,7 @@ struct SettingsView: View {
     @State private var editing: EditableImage?
     @State private var privacy: PrivacyOverview?
     @State private var exporting = false
+    @State private var showAccent = false
     @State private var sharedFile: SharedFile?
     @State private var showDelete = false
     @State private var showImport = false
@@ -279,7 +280,7 @@ struct SettingsView: View {
                         Text(state.lens == .admin ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen.")).font(Typo.row).foregroundStyle(.white.opacity(0.74))
                     }
                     Spacer(minLength: 0)
-                    Image(systemName: "dot.radiowaves.left.and.right").font(.mark(24, .heavy)).foregroundStyle(Color(hex: 0xF08A4B))
+                    Image(systemName: "dot.radiowaves.left.and.right").font(.mark(24, .heavy)).foregroundStyle(Color(hex: Accent.now.dark))
                 }
                 .multilineTextAlignment(.leading).padding(22).frame(maxWidth: .infinity, alignment: .leading)
                 .background(MarketMapCard.sky, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
@@ -360,6 +361,19 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.segmented)
 
+                Button { Haptics.tap(); showAccent = true } label: {
+                    HStack(spacing: 14) {
+                        Circle().fill(Palette.live).frame(width: 30, height: 30)
+                        Text(T("Farbe der App")).font(Typo.row).foregroundStyle(Palette.ink)
+                        Spacer(minLength: 8)
+                        Text(Accent.choices.first { $0.hex == Accent.hex }?.name ?? T("Eigene Farbe")).font(Typo.row).foregroundStyle(Palette.soft).lineLimit(1)
+                        Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
+                    }
+                    .padding(.horizontal, 4).frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+                .sheet(isPresented: $showAccent) { AccentSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+
                 HStack(spacing: 14) {
                     Image(RowLabel.image3D["globe"] ?? "").resizable().scaledToFit().frame(width: 30, height: 30)
                     Text(T("Sprache"))
@@ -379,7 +393,7 @@ struct SettingsView: View {
                 HStack(spacing: 14) {
                     Image(RowLabel.image3D["hand.tap.fill"] ?? "").resizable().scaledToFit().frame(width: 30, height: 30)
                     Toggle(isOn: $haptics) { Text(T("Haptik")).font(Typo.row).foregroundStyle(Palette.ink) }
-                        .tint(Palette.live)
+                        .tint(Palette.switchOn)
                 }
                 .padding(.horizontal, 4)
             }
@@ -417,6 +431,8 @@ struct SettingsView: View {
     private var dataCard: some View {
         Card(padding: 8) {
             VStack(alignment: .leading, spacing: 0) {
+                AvenConsentToggle()
+                AllPdfButton(row: true)
                 Button {
                     exportData()
                 } label: {

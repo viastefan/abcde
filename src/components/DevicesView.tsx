@@ -198,7 +198,7 @@ function Detail({ d, lead, sites, onEdit, onChange, onGone }: { d: Row; lead: bo
           <ul className="wi-days">{care.map((c) => <li key={c}><b>{c}</b></li>)}</ul>
         </>
       )}
-      {d.manualUrl && <p className="mt-5"><a href={d.manualUrl} target="_blank" rel="noreferrer" className="text-[16px] font-semibold text-[#c2581f]">Anleitung des Herstellers öffnen</a></p>}
+      {d.manualUrl && <p className="mt-5"><a href={d.manualUrl} target="_blank" rel="noreferrer" className="text-[16px] font-semibold text-live">Anleitung des Herstellers öffnen</a></p>}
 
       {Boolean(d.loans?.length) && (
         <>

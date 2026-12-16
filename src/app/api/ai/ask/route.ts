@@ -21,7 +21,7 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { entryConflicts, loadPeople, planningSettings } from "@/lib/assignment";
-import { callAnthropic, TASK_TIER, textOf } from "@/lib/ai/config";
+import { platformKey, callAnthropic, TASK_TIER, textOf } from "@/lib/ai/config";
 import { SCHIFTA_MASTER_PROMPT } from "@/lib/ai/master-prompt";
 import { aiPlanFor, type AiPlan } from "@/lib/ai/plan";
 import { parseRules, type PendingAction } from "@/lib/ai/rules";
@@ -299,6 +299,7 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
 const TOOL_LABEL: Record<string, string> = {
   schifta_schedule_create: "Einsatz anlegen",
   schifta_task_create: "Aufgabe anlegen",
+  schifta_site_create: "Objekt anlegen",
   schifta_chat_send: "Nachricht senden",
   schifta_report_create: "Bericht erstellen",
   schifta_plan_propose: "Plan-Vorschläge erstellen",
@@ -320,7 +321,7 @@ async function storePending(ctx: McpContext, list: PendingAction[]): Promise<Sto
     if (typeof inp.date === "string") bits.push(de(inp.date));
     if (typeof inp.startTime === "string") bits.push(typeof inp.endTime === "string" ? `${inp.startTime}–${inp.endTime} Uhr` : `${inp.startTime} Uhr`);
     if (typeof inp.from === "string" && typeof inp.to === "string") bits.push(`${de(inp.from)}–${de(inp.to)}`);
-    for (const k of ["title", "siteName", "body", "text"]) {
+    for (const k of ["title", "name", "address", "siteName", "body", "text"]) {
       const v = inp[k];
       if (typeof v === "string" && v.trim()) bits.push(v.length > 60 ? `${v.slice(0, 60)}…` : v);
     }
@@ -413,5 +414,7 @@ export async function GET() {
   const { plan, meter } = aiPlanFor(me, company);
   const used = company ? await usedToday(meter) : 0;
   const key = await resolveAiKey(me.email);
-  return NextResponse.json({ plan: planInfo(plan), usedToday: used, model: Boolean(key), source: key?.source || null });
+  // Erst fragen, dann schicken: ohne Einwilligung antworten die festen Regeln.
+  const askConsent = !key && !me.aiConsentAt && Boolean(await platformKey());
+  return NextResponse.json({ plan: planInfo(plan), usedToday: used, model: Boolean(key), source: key?.source || null, askConsent });
 }

@@ -45,10 +45,6 @@ struct LoginView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    DotIcon(name: step == .email ? "i3d-chat" : "i3d-freigabe", size: 84)
-                        .id(step)
-                        .frame(maxWidth: .infinity)
-                        .padding(.bottom, 4)
                     (Text((step == .email ? T("Mit E-Mail anmelden") : T("Code eingeben")) + ". ").foregroundStyle(Palette.ink)
                         + Text(step == .email ? T("Wir schicken dir einen Code, ganz ohne Passwort.") : T("Der Code ist unterwegs an %@.", cleanEmail)).foregroundStyle(Palette.soft))
                         .font(.pt(26, .heavy))
@@ -67,7 +63,7 @@ struct LoginView: View {
                         Text(T("oder mit E-Mail")).font(Typo.small).foregroundStyle(Palette.soft).frame(maxWidth: .infinity)
                     }
                     if step == .email {
-                        TextField(T("E-Mail"), text: $email)
+                        TextField(T("E-Mail"), text: $email, prompt: Text(T("E-Mail")).foregroundStyle(Palette.soft))
                             .keyboardType(.emailAddress)
                             .textContentType(.emailAddress)
                             .textInputAutocapitalization(.never)
@@ -100,7 +96,7 @@ struct LoginView: View {
                                 if digits.count == 6, !needName { submit() }
                             }
                         if needName {
-                            TextField(T("Dein Name"), text: $name)
+                            TextField(T("Dein Name"), text: $name, prompt: Text(T("Dein Name")).foregroundStyle(Palette.soft))
                                 .textContentType(.name)
                                 .submitLabel(.done)
                                 .focused($focus, equals: .name)

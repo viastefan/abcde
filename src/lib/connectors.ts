@@ -165,6 +165,18 @@ export async function deleteByokKey(email: string): Promise<void> {
   await deleteJson(byokPath(email));
 }
 
+/** Hat die Person der Verarbeitung durch das Sprachmodell zugestimmt? */
+export async function aiAllowed(email: string): Promise<boolean> {
+  const { findUser } = await import("./auth");
+  return Boolean((await findUser(email))?.aiConsentAt);
+}
+
+/** Warum es gerade kein Sprachmodell gibt: fehlt nur die Erlaubnis, sagen wir das. Sonst gilt der Text der Stelle. */
+export async function noAiText(email: string, otherwise: string): Promise<string> {
+  if (!(await aiAllowed(email)) && (await platformKey())) return "Erlaube Aven zuerst das Sprachmodell. Öffne Aven und tippe auf „Erlauben“.";
+  return otherwise;
+}
+
 /**
  * Welcher Schlüssel gilt für diese Person? Eigener (BYOK) vor
  * Projekt-Schlüssel. null = kein Schlüssel → regelbasierter Modus.
@@ -174,7 +186,9 @@ export async function resolveAiKey(
 ): Promise<{ key: string; source: "eigen" | "projekt" } | null> {
   const own = await getByokKey(email);
   if (own) return { key: own, source: "eigen" };
-  // Projekt-Schlüssel unter jedem üblichen Namen (lib/ai/config.ts).
+  // Projekt-Zugang (lib/ai/config.ts) nur mit Einwilligung der Person (16.12.2026):
+  // Dann gehen Name, Frage und Plandaten an einen Anbieter außerhalb von Schifta.
+  if (!(await aiAllowed(email))) return null;
   const env = await platformKey();
   if (env) return { key: env, source: "projekt" };
   return null;

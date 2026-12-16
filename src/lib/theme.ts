@@ -5,6 +5,8 @@
  * Das Inline-Skript in layout.tsx setzt die Klasse vor dem ersten
  * Paint (kein Blitzen), ThemeSync hält System-Wechsel live nach.
  */
+import { applyAccent } from "./accent";
+
 export type ThemeMode = "hell" | "dunkel" | "system";
 
 export const THEME_KEY = "schifta-theme";
@@ -61,6 +63,7 @@ export function applyTheme(mode: ThemeMode): void {
   const path = window.location.pathname;
   const dark = AUTH_PATHS.test(path) ? false : isSitePath(path) ? isSiteDark() : isDarkActive(mode);
   setSchemeNow(dark);
+  applyAccent(!isSitePath(path) && !AUTH_PATHS.test(path));
 }
 
 /** Klasse, color-scheme und Meta-Tag zusammen setzen: Android/Samsung dunkelt

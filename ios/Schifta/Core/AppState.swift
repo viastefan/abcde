@@ -47,6 +47,8 @@ final class AppState: ObservableObject {
     @Published var menuOpen = false
     @Published var selectedTab = 0
     @Published var homeRoute: HomeRoute?
+    /// Ziel einer angetippten Nachricht (NoteRouting.swift).
+    @Published var noteTarget: NoteTarget?
     /// Im Kalender gewählter Tag; das Plus oben plant genau dafür.
     @Published var planDay: Date?
     /// Zählt hoch, wenn über das Plus geplant wurde, damit der Kalender neu lädt.
@@ -161,6 +163,7 @@ final class AppState: ObservableObject {
     private func clearLocal() {
         api.clearCookies()
         ResponseCache.clear()
+        Push.shared.forget()
         setDemo(false)
         me = nil
         company = nil
@@ -226,6 +229,7 @@ final class AppState: ObservableObject {
 
     /// Abmelden: `POST /api/auth/logout`, danach alles Lokale entfernen.
     func signOut() async {
+        await Push.shared.leave()
         _ = try? await api.raw("POST", "api/auth/logout")
         clearLocal()
         phase = .signedOut
@@ -328,9 +332,17 @@ final class AppState: ObservableObject {
         }
     }
 
+    /// Firma da, aber noch kein Objekt und nichts geplant: erst anlegen, dann starten (Stefan, 16.12.2026).
+    var needsFirstSite: Bool { company?.company != nil && sites.isEmpty && schedule.isEmpty && activeShift == nil }
+
     /// Schicht starten: `POST /api/shifts` mit Objekt und, falls erlaubt, Standort.
     func startShift(label: String?) async {
         guard !busyShift else { return }
+        // Ohne ein einziges Objekt gibt es nichts zu starten.
+        if needsFirstSite, (label ?? "").isEmpty {
+            if lens == .admin { noteTarget = .site } else { notice = T("Deine Leitung legt zuerst ein Objekt an.") }
+            return
+        }
         busyShift = true
         defer { busyShift = false }
         // Sofort laufen lassen, der Server bestätigt gleich danach.

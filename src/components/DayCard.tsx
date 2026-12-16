@@ -79,6 +79,7 @@ export default function DayCard({
   onStart,
   onPlace,
   isAdmin,
+  firstSite,
   onPause,
   onResume,
   onEnd,
@@ -112,6 +113,8 @@ export default function DayCard({
   onPlace?: () => void;
   /** Die Leitung teilt sich selbst nicht ein: eigener Text im leeren Tag. */
   isAdmin?: boolean;
+  /** Firma ohne ein einziges Objekt: erst anlegen, dann starten. */
+  firstSite?: boolean;
   onPause: () => void;
   onResume: () => void;
   onEnd: () => void;
@@ -172,11 +175,11 @@ export default function DayCard({
       ) : !shift && !current && !objectName ? (
         /* Wo heute gearbeitet wird, legt die Leitung im Plan fest: ohne Einsatz keine Suche. */
         <div className="dc-none">
-          <div className="min-w-0 flex-1"><h3>{t(isAdmin ? "day.selfTitle" : "day.noneTitle")}</h3><p>{t(isAdmin ? "day.selfSub" : "day.noneSub")}</p></div>
-          <button type="button" onClick={onStart} disabled={busy}>{busy ? <span className="shift-start-spin" aria-hidden /> : t(isAdmin ? "plus.shift" : "day.startAnyway")}</button>
+          <div className="min-w-0 flex-1"><h3>{t(firstSite ? "day.firstTitle" : isAdmin ? "day.selfTitle" : "day.noneTitle")}</h3><p>{t(firstSite ? "day.firstSub" : isAdmin ? "day.selfSub" : "day.noneSub")}</p></div>
+          <button type="button" onClick={firstSite ? () => window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "objects" } })) : onStart} disabled={busy}>{firstSite ? t("day.firstGo") : busy ? <span className="shift-start-spin" aria-hidden /> : t(isAdmin ? "plus.shift" : "day.startAnyway")}</button>
         </div>
       ) : (
-        <div className={`dc-card ${shift ? (paused ? "is-paused" : "is-running") : "is-idle"}`} style={{ ["--obj" as string]: look.color }}>
+        <div className={`dc-card ${shift ? (paused ? "is-paused" : "is-running") : "is-idle"}`} style={{ ["--obj" as string]: objectName ? look.color : "#2a2826" }}>
           <Waves calm={!shift || paused} />
           <div className="dc-top">
             <button type="button" className="dc-obj" onClick={() => onOpen(current)} disabled={!current && !shift}>

@@ -54,9 +54,9 @@ struct IdeasView: View {
 
                 Button { send() } label: {
                     Group { if busy { ProgressView().tint(.white) } else { Text(T("Absenden")) } }
-                        .font(.pt(19, .heavy)).foregroundStyle(.white)
+                        .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
                         .frame(maxWidth: .infinity, minHeight: 58)
-                        .background(text.trimmingCharacters(in: .whitespaces).count >= 6 ? Palette.live : Palette.faint.opacity(0.55), in: Capsule())
+                        .background(text.trimmingCharacters(in: .whitespaces).count >= 6 ? Palette.action : Palette.faint.opacity(0.55), in: Capsule())
                 }
                 .buttonStyle(PressStyle()).disabled(busy || text.trimmingCharacters(in: .whitespaces).count < 6)
 

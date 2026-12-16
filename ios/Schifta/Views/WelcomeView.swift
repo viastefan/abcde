@@ -8,42 +8,42 @@ struct WelcomeView: View {
     @State private var showDemoChoice = false
     @State private var demoLoading = false
 
-    /// „Zeiten und Schichten\nfür dein Team." — feste Umbruchstelle statt Zufall.
-    private var tagline: String {
-        T("Zeiten und Schichten für dein Team.").replacingOccurrences(of: " für ", with: "\nfür ")
-    }
+    /// 0 = noch unter dem Startbild, 1 = Aven setzt sich zusammen, 2 = der Satz kommt, 3 = die Knöpfe.
+    @State private var stage = 0
+    @State private var begin = Date()
+    @State private var talking = false
+    @Environment(\.accessibilityReduceMotion) private var calm
+
+    private var words: [String] { T("Schichten, die einfach laufen.").split(separator: " ").map(String.init) }
 
     var body: some View {
-        VStack(spacing: 0) {
-            Spacer(minLength: 24)
-            // Überschrift „fett + grau im selben Satz" wie im Web, sauber umbrochen:
-            // „Schifta." / „Zeiten und Schichten" / „für dein Team."
-            (Text(AppConfig.brandName + ".\n").foregroundStyle(Palette.ink)
-                + Text(tagline).foregroundStyle(Palette.soft))
-                .font(.pt(36, .heavy))
-                .tracking(-0.9)
-                .lineSpacing(2)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 26)
-            Spacer(minLength: 24)
-            VStack(spacing: 14) {
-                PrimaryButton(title: T("Anmelden")) { showLogin = true }
-                QuietButton(title: T("Demo ansehen"), isLoading: demoLoading) { showDemoChoice = true }
-                HStack(spacing: 24) {
-                    Link(T("Datenschutz"), destination: AppConfig.privacyURL)
-                    Link(T("Impressum"), destination: AppConfig.imprintURL)
+        GeometryReader { geo in
+            let size = min(geo.size.width * 1.34, geo.size.height * 0.74)
+            VStack(spacing: 0) {
+                // Aven, riesig, über die Ränder hinaus (Stefan, 16.12.2026). Antippen lässt ihn aufspringen.
+                Color.clear
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .overlay { if stage > 0 { iris(size).offset(y: -geo.size.height * 0.03) } }
+                sentence
+                VStack(spacing: 14) {
+                    PrimaryButton(title: T("Anmelden")) { showLogin = true }
+                    QuietButton(title: T("Demo ansehen"), isLoading: demoLoading) { showDemoChoice = true }
+                    HStack(spacing: 24) {
+                        Link(T("Datenschutz"), destination: AppConfig.privacyURL).frame(minHeight: 44)
+                        Link(T("Impressum"), destination: AppConfig.imprintURL).frame(minHeight: 44)
+                    }
+                    .font(Typo.small)
+                    .foregroundStyle(Palette.soft)
                 }
-                .font(Typo.small)
-                .foregroundStyle(Palette.soft)
-                .padding(.top, 6)
+                .padding(.top, 30)
+                .opacity(stage >= 3 ? 1 : 0).offset(y: stage >= 3 ? 0 : 44)
             }
+            .padding(.horizontal, Metrics.pagePadding)
+            .padding(.bottom, 6)
         }
-        .padding(.horizontal, Metrics.pagePadding)
-        .padding(.bottom, 20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .pageBackground()
+        .background(Palette.paper.ignoresSafeArea())
         .preferredColorScheme(.light)
+        .task { await perform() }
         .sheet(isPresented: $showLogin) {
             LoginView()
                 .preferredColorScheme(.light)
@@ -56,6 +56,54 @@ struct WelcomeView: View {
         } message: {
             Text(T("Eine Beispiel-Firma mit Beispiel-Daten. Du brauchst dafür kein Konto."))
         }
+    }
+
+    private func iris(_ size: CGFloat) -> some View {
+        TimelineView(.animation(paused: calm)) { c in
+            AvenIris(size: size, count: 860, mood: talking ? .speaking : .idle,
+                     progress: calm ? 1 : min(1, max(0.02, c.date.timeIntervalSince(begin) / 1.5)), room: 1.2)
+        }
+        .frame(width: size, height: size)
+    }
+
+    /// Ein Satz, Wort für Wort aus der Unschärfe. Der Platz steht von Anfang an fest.
+    private var sentence: some View {
+        WrapRow(spacing: 11, rows: -4) {
+            ForEach(Array(words.enumerated()), id: \.offset) { i, w in
+                Text(w).font(.pt(46, .heavy)).tracking(-1.6).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
+                    .blur(radius: stage >= 2 ? 0 : 14)
+                    .opacity(stage >= 2 ? 1 : 0)
+                    .offset(y: stage >= 2 ? 0 : 34)
+                    .animation(calm ? nil : .spring(response: 0.7, dampingFraction: 0.82).delay(Double(i) * 0.13), value: stage >= 2)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("Schichten, die einfach laufen."))
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func perform() async {
+        guard stage == 0 else { return }
+        if calm { stage = 3; return }
+        // Kurz warten, bis sich das Startbild geöffnet hat.
+        try? await Task.sleep(nanoseconds: 750_000_000)
+        begin = Date()
+        stage = 1
+        for i in 0..<9 {
+            Haptics.tick(0.26 + 0.07 * CGFloat(i))
+            try? await Task.sleep(nanoseconds: 120_000_000)
+        }
+        Haptics.firm()
+        talking = true
+        stage = 2
+        for _ in words {
+            try? await Task.sleep(nanoseconds: 130_000_000)
+            Haptics.tick(0.3)
+        }
+        withAnimation(.spring(response: 0.6, dampingFraction: 0.86)) { stage = 3 }
+        try? await Task.sleep(nanoseconds: 900_000_000)
+        talking = false
     }
 
     private func startDemo(asWorker: Bool) {

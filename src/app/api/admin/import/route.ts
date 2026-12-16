@@ -58,7 +58,7 @@ import { currentUser } from "@/lib/session";
 import { putJson } from "@/lib/store";
 import { aiPlanOf } from "@/lib/ai/plan";
 import { takeAiCall, usedToday } from "@/lib/ai/usage";
-import { resolveAiKey } from "@/lib/connectors";
+import { noAiText, resolveAiKey } from "@/lib/connectors";
 import { cleanParts, MAX_TEXT, readTables } from "@/lib/import/vision";
 
 /** Ein volles Foto zu lesen dauert länger als eine normale Anfrage. */
@@ -275,7 +275,7 @@ export async function POST(req: Request) {
     const resolved = await resolveAiKey(me.email);
     if (!resolved) {
       return NextResponse.json(
-        { error: "Bilder lesen geht erst mit einem KI-Schlüssel. Excel, CSV und Kalender gehen sofort.", reason: "no-key" },
+        { error: await noAiText(me.email, "Bilder lesen geht erst mit einem KI-Schlüssel. Excel, CSV und Kalender gehen sofort."), reason: "no-key" },
         { status: 409 },
       );
     }

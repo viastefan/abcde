@@ -18,6 +18,8 @@ struct AvenIris: View {
     var morphs = false
     /// 0…1 von außen gesteuert (Hochziehen), sonst läuft das Zusammensetzen von selbst.
     var progress: Double? = nil
+    /// Zeichenfläche im Verhältnis zur Größe. Bei riesigen Kugeln klein halten, sonst wird das Bild unnötig groß.
+    var room: CGFloat = 2.4
 
     @State private var start = Date.timeIntervalSinceReferenceDate
     @State private var burstAt: Double = -100
@@ -100,7 +102,7 @@ struct AvenIris: View {
             let t = context.date.timeIntervalSinceReferenceDate
             Canvas { g, canvas in draw(&g, canvas, t) }
         }
-        .frame(width: size * 2.4, height: size * 2.4)
+        .frame(width: size * room, height: size * room)
         .frame(width: size, height: size)
         .contentShape(Circle())
         .onTapGesture {
@@ -130,7 +132,7 @@ struct AvenIris: View {
         let syllable = 0.35 + 0.65 * abs(sin(t * 2.7)) * (0.6 + 0.4 * sin(t * 1.3))
         let ink = dark ? SIMD3(0.96, 0.93, 0.89) : SIMD3(0.16, 0.15, 0.13)
         let haze = dark ? SIMD3(0.41, 0.38, 0.34) : SIMD3(0.72, 0.69, 0.64)
-        let copper = dark ? SIMD3(0.94, 0.54, 0.29) : SIMD3(0.76, 0.35, 0.12)
+        let copper = Accent.vector(dark: dark)
 
         for i in 0..<count {
             // Versetzt, damit die Form wie ein Schwarm umzieht statt auf einmal.

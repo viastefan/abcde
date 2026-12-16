@@ -7,8 +7,6 @@ struct InboxView: View {
     @EnvironmentObject private var state: AppState
     @State private var items: [AppNotification] = []
     @State private var loaded = false
-    @State private var shift: ShiftTarget?
-    @State private var area: InboxArea?
 
     private var unreadCount: Int { items.filter { $0.isUnread }.count }
 
@@ -51,18 +49,6 @@ struct InboxView: View {
         }
         .refreshable { await load() }
         .task { await load() }
-        .sheet(item: $shift) { ShiftDetailSheet(target: $0) }
-        .sheet(item: $area) { a in
-            NavigationStack {
-                Group {
-                    switch a {
-                    case .autopilot: PlanningView()
-                    case .rooms, .service: ObjectsWithDue()
-                    }
-                }
-            }
-            .schiftaSheet()
-        }
     }
 
     /// „Heute", „Gestern", „Früher" über der ersten Nachricht des jeweiligen Tages.
@@ -134,39 +120,14 @@ struct InboxView: View {
             }
         }
 
-        if item.isUnread || item.ref?.id != nil || item.kind == "chat.message" {
-            // Antippen heißt gelesen; mit Verweis öffnet es den Einsatz.
-            Button {
-                if item.isUnread { change("read", item) }
-                if item.ref?.type == "shift", let id = item.ref?.id { openShift(id, item.ref?.email) }
-                else if item.kind == "chat.message" { state.openChat() }
-                else if let a = InboxArea(item.ref?.type) { area = a }
-            } label: {
-                card
-            }
-            .buttonStyle(PressStyle())
-            .accessibilityHint(T("Als gelesen markieren"))
-        } else {
+        // Antippen heißt gelesen und führt dorthin, wo es weitergeht (NoteRouting.swift).
+        Button {
+            if item.isUnread { change("read", item) }
+            state.open(item)
+        } label: {
             card
         }
-    }
-
-    /// Nachrichten, die in einen Bereich führen: Umplanung, Räume, wieder fällige Reinigungen.
-    enum InboxArea: String, Identifiable {
-        case autopilot, rooms, service
-        var id: String { rawValue }
-        init?(_ type: String?) { guard let type, let a = InboxArea(rawValue: type) else { return nil }; self = a }
-    }
-
-    private func openShift(_ id: String, _ email: String?) {
-        Task {
-            var q = ["id": id]
-            if let email { q["email"] = email }
-            do {
-                let info: ShiftInfo = try await state.api.get("api/schedule/detail", query: q)
-                if let e = info.entry { shift = .entry(e) }
-            } catch { state.notice = state.handle(error) }
-        }
+        .buttonStyle(PressStyle())
     }
 
     private func load() async {

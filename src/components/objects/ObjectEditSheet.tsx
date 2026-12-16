@@ -1,5 +1,6 @@
 "use client";
 
+import PhoneInput from "@/components/PhoneInput";
 import { useEffect, useState, type ReactNode } from "react";
 import Avatar from "../Avatar";
 import Sheet from "../Sheet";
@@ -664,7 +665,7 @@ function ContractPanel({ data, onDone }: { data: ObjectDetail; onDone: () => voi
       <Field label="Firma"><Input value={cu.company || ""} onChange={(e) => setCu({ ...cu, company: e.target.value })} /></Field>
       <Field label="Ansprechpartner"><Input value={cu.contactName || ""} onChange={(e) => setCu({ ...cu, contactName: e.target.value })} /></Field>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Telefon"><Input type="tel" value={cu.phone || ""} onChange={(e) => setCu({ ...cu, phone: e.target.value })} /></Field>
+        <div><span className="text-[15px] font-bold">Telefon</span><PhoneInput label="Telefon" value={cu.phone || ""} onChange={(v) => setCu({ ...cu, phone: v })} /></div>
         <Field label="E-Mail"><Input type="email" value={cu.email || ""} onChange={(e) => setCu({ ...cu, email: e.target.value })} /></Field>
       </div>
       <Field label="Rechnungs-Anschrift, falls abweichend">

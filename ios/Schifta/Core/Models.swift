@@ -641,6 +641,7 @@ struct PrivacyCounts: Decodable, Equatable {
 }
 
 struct PrivacyOverview: Decodable {
+    var aiConsentAt: String?
     var deletionDueBy: String?
     var counts: PrivacyCounts?
     var isCompanyOwner: Bool?
