@@ -4,20 +4,22 @@ import SwiftUI
 
 struct AreaShell<Content: View>: View {
     let title: String
-    var subtitle: String? = nil
     var loaded: Bool
     var isEmpty: Bool
+    /// 3D-Zeichen der leeren Seite, dieselbe Familie wie in „Mehr".
+    var icon: String
     var emptyTitle: String
     var emptyText: String
+    /// Unter dem Text der leeren Seite, zum Beispiel ein Knopf.
+    var emptyMore: AnyView? = nil
     var onRefresh: () async -> Void
     @ViewBuilder var content: () -> Content
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                if let subtitle { Text(subtitle).font(Typo.body).foregroundStyle(Palette.soft).padding(.horizontal, 4) }
                 if !loaded { SkeletonCards(count: 3, height: 96) }
-                else if isEmpty { EmptyState(symbol: "tray", title: emptyTitle, text: emptyText) }
+                else if isEmpty { empty }
                 else { content() }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 40)
@@ -25,6 +27,19 @@ struct AreaShell<Content: View>: View {
         .pageBackground()
         .pageTitle(title)
         .refreshable { await onRefresh() }
+    }
+
+    /// Leere Seite: mittig und ruhig, kein Satz unter der Überschrift (Stefan, 16.12.2026).
+    private var empty: some View {
+        VStack(spacing: 0) {
+            Image(icon).resizable().scaledToFit().frame(width: 104, height: 104).accessibilityHidden(true)
+            Text(emptyTitle).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center).padding(.top, 22)
+            Text(emptyText).font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 290).padding(.top, 8)
+            if let emptyMore { emptyMore.padding(.top, 26) }
+        }
+        .frame(maxWidth: .infinity)
+        .containerRelativeFrame(.vertical, alignment: .center) { h, _ in h * 0.8 }
     }
 }
 
@@ -68,8 +83,8 @@ struct ContractsNativeView: View {
     private static let services = ["unterhalt": "Unterhaltsreinigung", "glas": "Glasreinigung", "grund": "Grundreinigung", "bau": "Bauendreinigung", "treppenhaus": "Treppenhaus", "sonder": "Sonderreinigung"]
 
     var body: some View {
-        AreaShell(title: T("Verträge"), subtitle: T("Verträge mit deinen Kunden."), loaded: loaded, isEmpty: items.isEmpty,
-                  emptyTitle: T("Noch keine Verträge"), emptyText: T("Neue Verträge legst du am Computer an. Hier siehst du sie unterwegs."), onRefresh: load) {
+        AreaShell(title: T("Verträge"), loaded: loaded, isEmpty: items.isEmpty,
+                  icon: "i3d-vertrag", emptyTitle: T("Noch keine Verträge"), emptyText: T("Neue Verträge legst du am Computer an. Hier siehst du sie unterwegs."), onRefresh: load) {
             ForEach(items) { c in
                 Card {
                     VStack(alignment: .leading, spacing: 10) {
@@ -151,7 +166,7 @@ struct InvoicesNativeView: View {
 
     var body: some View {
         AreaShell(title: T("Rechnungen"), loaded: loaded, isEmpty: items.isEmpty,
-                  emptyTitle: T("Noch keine Rechnungen"), emptyText: T("Rechnungen entstehen aus den erfassten Zeiten und Verträgen."), onRefresh: load) {
+                  icon: "i3d-rechnung", emptyTitle: T("Noch keine Rechnungen"), emptyText: T("Rechnungen entstehen aus den erfassten Zeiten und Verträgen."), onRefresh: load) {
             HStack(spacing: 10) {
                 stat(Money.eur(openSum), T("Offen"), Palette.live)
                 stat(Money.eur(paidSum), T("Bezahlt"), Color(hex: 0x2F7DE1))
@@ -228,46 +243,73 @@ struct MaterialNativeView: View {
     @EnvironmentObject private var state: AppState
     @State private var items: [MaterialOrderRow] = []
     @State private var loaded = false
-    @State private var showNew = false
+    @State private var start: Start?
     private struct Ok: Decodable {}
+    private struct Start: Identifiable { let id = UUID(); let label: String? }
 
     var body: some View {
-        AreaShell(title: T("Material"), subtitle: T("Bedarf melden, Bestellungen verfolgen."), loaded: loaded, isEmpty: items.isEmpty,
-                  emptyTitle: T("Keine Bestellungen"), emptyText: T("Fehlt etwas? Tippe auf Neu und schreib auf, was gebraucht wird."), onRefresh: load) {
-            ForEach(items) { o in
-                Card {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(o.userName ?? "").font(Typo.strong).foregroundStyle(Palette.ink)
-                                if let d = dateText(o.createdAt) { Text(d).font(Typo.small).foregroundStyle(Palette.faint) }
-                            }
-                            Spacer(minLength: 8)
-                            switch o.status { case "erledigt": pill(T("Erledigt"), Color(hex: 0x2F7DE1)); case "bestellt": pill(T("Bestellt"), Palette.live); default: pill(T("Offen"), Palette.faint) }
-                        }
+        AreaShell(title: T("Material"), loaded: loaded, isEmpty: items.isEmpty,
+                  icon: "i3d-putzmittel", emptyTitle: T("Alles da?"), emptyText: T("Tippe an, was fehlt."), emptyMore: AnyView(quick), onRefresh: load) {
+            ForEach(items) { o in order(o) }
+        }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { start = Start(label: nil) } label: { HeadIcon("plus") }.accessibilityLabel(T("Neu")) } }
+        .sheet(item: $start) { st in MaterialNewSheet(first: st.label, onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }
+        .task { await load() }
+    }
+
+    /// Das Häufigste gleich zum Antippen, dann ist das Blatt schon gefüllt.
+    private var quick: some View {
+        VStack(spacing: 22) {
+            VStack(spacing: 9) {
+                HStack(spacing: 9) { chip(T("Müllbeutel")); chip(T("Handschuhe")) }
+                HStack(spacing: 9) { chip(T("Toilettenpapier")); chip(T("Seife")) }
+            }
+            Button { Haptics.tap(); start = Start(label: nil) } label: {
+                Text(T("Etwas anderes")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
+                    .padding(.horizontal, 30).frame(minHeight: 54).background(Palette.ink, in: Capsule())
+            }
+            .buttonStyle(PressStyle())
+        }
+    }
+    private func chip(_ label: String) -> some View { PickChip(label, on: false) { start = Start(label: label) } }
+
+    private func order(_ o: MaterialOrderRow) -> some View {
+        Card {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 8) {
                         ForEach(Array((o.items ?? []).enumerated()), id: \.offset) { _, l in
-                            HStack { Text(l.label ?? "").font(Typo.body).foregroundStyle(Palette.ink); Spacer(minLength: 8); Text(l.qty ?? "").font(Typo.body.weight(.bold)).foregroundStyle(Palette.soft) }
-                        }
-                        if let n = o.note, !n.isEmpty { Text(n).font(Typo.small).foregroundStyle(Palette.soft) }
-                        if state.lens == .admin {
-                            HStack(spacing: 8) {
-                                ForEach([("offen", T("Offen")), ("bestellt", T("Bestellt")), ("erledigt", T("Erledigt"))], id: \.0) { s in
-                                    Button { setStatus(o, s.0) } label: {
-                                        Text(s.1).font(.pt(14, .bold)).foregroundStyle(o.status == s.0 ? Palette.startGlyph : Palette.ink)
-                                            .frame(maxWidth: .infinity, minHeight: 38).background(o.status == s.0 ? Palette.ink : Palette.fill, in: Capsule())
-                                    }.buttonStyle(PressStyle())
-                                }
+                            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                Text((l.qty ?? "").isEmpty ? "1" : l.qty ?? "").font(.pt(18, .heavy)).monospacedDigit().foregroundStyle(Palette.soft).frame(minWidth: 22, alignment: .leading)
+                                Text(l.label ?? "").font(.pt(18, .bold)).foregroundStyle(Palette.ink)
                             }
-                        } else if o.status == "offen", o.userEmail?.lowercased() == state.me?.email.lowercased() {
-                            Button { cancel(o) } label: { Text(T("Zurückziehen")).font(.pt(14, .bold)).foregroundStyle(Palette.danger) }.buttonStyle(PressStyle())
                         }
                     }
+                    Spacer(minLength: 8)
+                    switch o.status { case "erledigt": pill(T("Erledigt"), Color(hex: 0x2F7DE1)); case "bestellt": pill(T("Bestellt"), Palette.live); default: pill(T("Offen"), Palette.soft) }
+                }
+                if let n = o.note, !n.isEmpty { Text(n).font(Typo.body).foregroundStyle(Palette.ink) }
+                Text([o.userName, dateText(o.createdAt)].compactMap { $0 }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft)
+                // Nur der nächste Schritt, nicht drei Knöpfe nebeneinander.
+                if state.lens == .admin, o.status != "erledigt" {
+                    let next = o.status == "bestellt" ? "erledigt" : "bestellt"
+                    Button { Haptics.tap(); setStatus(o, next) } label: {
+                        Text(next == "erledigt" ? T("Ist da") : T("Als bestellt markieren")).font(Typo.strong).foregroundStyle(Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 50).background(Palette.fill, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                } else if state.lens != .admin, o.status == "offen", o.userEmail?.lowercased() == state.me?.email.lowercased() {
+                    Button { cancel(o) } label: { Text(T("Zurückziehen")).font(Typo.strong).foregroundStyle(Palette.danger).frame(minHeight: 44) }.buttonStyle(PressStyle())
                 }
             }
         }
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { showNew = true } label: { HeadIcon("plus") }.accessibilityLabel(T("Neu")) } }
-        .sheet(isPresented: $showNew) { MaterialNewSheet(onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }
-        .task { await load() }
+        .contextMenu {
+            if state.lens == .admin {
+                ForEach([("offen", T("Offen")), ("bestellt", T("Bestellt")), ("erledigt", T("Erledigt"))], id: \.0) { st in
+                    if o.status != st.0 { Button(st.1) { setStatus(o, st.0) } }
+                }
+            }
+        }
     }
 
     private func setStatus(_ o: MaterialOrderRow, _ s: String) {
@@ -285,6 +327,7 @@ struct MaterialNativeView: View {
 struct MaterialNewSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
+    var first: String? = nil
     var onDone: () -> Void
     private struct Line: Identifiable { let id = UUID(); var label: String; var n = 1 }
     @State private var lines: [Line] = []
@@ -333,6 +376,7 @@ struct MaterialNewSheet: View {
                 TextField(T("Notiz"), text: $note, axis: .vertical).lineLimit(1...4).fieldStyle()
             }
         }
+        .onAppear { if let first, lines.isEmpty { add(first) } }
     }
 
     private func change(_ id: UUID, _ by: Int) {
@@ -394,13 +438,13 @@ struct DocumentsNativeView: View {
     @State private var loaded = false
 
     var body: some View {
-        AreaShell(title: T("Dokumente"), loaded: loaded, isEmpty: items.isEmpty, emptyTitle: T("Noch keine Dokumente"), emptyText: T("Pläne, Anweisungen und Verträge der Firma liegen hier."), onRefresh: load) {
+        AreaShell(title: T("Dokumente"), loaded: loaded, isEmpty: items.isEmpty, icon: "i3d-dokumente", emptyTitle: T("Noch keine Dokumente"), emptyText: T("Pläne, Anweisungen und Verträge der Firma liegen hier."), onRefresh: load) {
             ForEach(items) { d in
                 Button { if let u = absoluteURL(d.fileUrl) { openURL(u) } } label: {
                     Card(padding: 16) {
                         HStack(spacing: 14) {
                             Image(systemName: "doc.fill").font(.mark(20, .bold)).foregroundStyle(.white).frame(width: 46, height: 46)
-                                .background(LinearGradient(colors: [Color(hex: 0xF4924F), Color(hex: 0xD9622A)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                                .background(Palette.hero, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(d.title ?? d.fileName ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                                 Text([d.siteName, d.sizeBytes.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) }, dateText(d.createdAt)].compactMap { $0 }.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft)
@@ -459,7 +503,7 @@ struct InspectionsNativeView: View {
     @State private var loaded = false
 
     var body: some View {
-        AreaShell(title: T("Kontrollen"), subtitle: T("Qualität je Objekt, Bereich für Bereich."), loaded: loaded, isEmpty: items.isEmpty, emptyTitle: T("Noch keine Kontrollen"), emptyText: T("Kontrollen von Leitung und Auftraggebern stehen hier."), onRefresh: load) {
+        AreaShell(title: T("Kontrollen"), loaded: loaded, isEmpty: items.isEmpty, icon: "i3d-kontrolle", emptyTitle: T("Noch keine Kontrollen"), emptyText: T("Kontrollen von Leitung und Auftraggebern stehen hier."), onRefresh: load) {
             ForEach(items) { i in
                 let areas = i.areas ?? []
                 let done = areas.filter { $0.done == true }.count

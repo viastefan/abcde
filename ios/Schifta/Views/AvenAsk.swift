@@ -52,7 +52,7 @@ struct AvenAskSheet: View {
     private struct Move: Identifiable { let id = UUID(); let files: [URL] }
 
     private struct PlanInfo: Decodable { var tarif: String?; var name: String?; var abilities: [String]?; var dailyLimit: Int? }
-    private struct Status: Decodable { var plan: PlanInfo?; var usedToday: Int?; var model: Bool? }
+    private struct Status: Decodable { var plan: PlanInfo?; var usedToday: Int?; var model: Bool?; var askConsent: Bool? }
     private struct Reply: Decodable {
         struct P: Decodable { var label: String?; var warnings: [String]? }
         var mode: String?
@@ -62,6 +62,9 @@ struct AvenAskSheet: View {
         var pending: [P]?
         var failed: [String]?
     }
+
+    @AppStorage("schifta.ai.spaeter") private var later = false
+    private var mustAsk: Bool { status?.askConsent == true && !later }
 
     private var mood: AvenIris.Mood { thinking ? .thinking : (talking ? .speaking : .idle) }
     private var isLead: Bool { state.lens == .admin }
@@ -110,6 +113,11 @@ struct AvenAskSheet: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
+                    if mustAsk {
+                        AvenConsentCard { yes in
+                            if yes { Task { await loadStatus() } } else { later = true }
+                        }
+                    }
                     if messages.isEmpty { welcome }
                     ForEach(messages) { m in bubble(m).id(m.id) }
                     if let p = pending { pendingCard(p).id("pending") }
@@ -323,7 +331,7 @@ struct AvenAskSheet: View {
                     if isLead {
                         Button { takeOver() } label: {
                             Label(T("Daten daraus übernehmen"), systemImage: "square.and.arrow.down.fill").font(Typo.strong).foregroundStyle(.white)
-                                .padding(.horizontal, 16).frame(minHeight: 42).background(Color(hex: 0xC2581F), in: Capsule())
+                                .padding(.horizontal, 16).frame(minHeight: 42).background(Color(hex: Accent.now.top), in: Capsule())
                         }
                         .buttonStyle(PressStyle()).padding(.top, 4).padding(.leading, 2)
                     }

@@ -176,7 +176,7 @@ struct ConnectorsNativeView: View {
                         .padding(.horizontal, 14).padding(.vertical, 12)
                         .background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     Button { Task { await createToken() } } label: {
-                        Text(T("Erzeugen")).font(Typo.strong).foregroundStyle(.white)
+                        Text(T("Erzeugen")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
                             .padding(.horizontal, 16).padding(.vertical, 12)
                             .background(Palette.live, in: Capsule())
                     }

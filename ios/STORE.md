@@ -48,8 +48,9 @@ Fragebogen für Chat-Funktionen keine höhere Stufe verlangt.
 
 ### Datenschutz-Angaben („App Privacy“)
 
-Grundlage sind die wirklichen Datenflüsse der App (alles geht nur an die
-eigene API, kein Drittanbieter-SDK, keine Werbung, keine Analyse):
+Stand 16.12.2026. Die App spricht mit der eigenen API; Aven gibt Fragen nur mit
+Erlaubnis an ein Sprachmodell weiter (Vercel, Anthropic). Karten kommen von
+Apple und Google. Kein Werbe- oder Analyse-SDK:
 
 Tracking: **Nein**. Daten werden erhoben: **Ja**, und zwar:
 
@@ -59,10 +60,16 @@ Tracking: **Nein**. Daten werden erhoben: **Ja**, und zwar:
 | Kontaktinformationen: Name | Name im Konto, sichtbar im Team | Ja | Nein | App-Funktionalität |
 | Standort: Genauer Standort | nur im Moment von Start und Ende einer Schicht, nur mit Erlaubnis | Ja | Nein | App-Funktionalität |
 | Nutzerinhalte: Andere Nutzerinhalte | Chat-Nachrichten, abgehakte Aufgaben, Arbeitszeiten | Ja | Nein | App-Funktionalität |
+| Standort: Ungefährer Standort | Marktplatz schätzt die Stadt aus der IP-Adresse | Ja | Nein | App-Funktionalität |
+| Nutzerinhalte: Fotos oder Videos | Profilbild, Rundgang, Chat, Belege, Geräte | Ja | Nein | App-Funktionalität |
+| Nutzerinhalte: E-Mails oder Textnachrichten | Chat im Team und zu Aufträgen | Ja | Nein | App-Funktionalität |
+| Nutzerinhalte: Audiodaten | Gespräch mit Aven, Apple wandelt es in Text um, keine Speicherung | Ja | Nein | App-Funktionalität |
+| Finanzdaten: Andere Finanzdaten | Stundenlohn, Verdienst, Wunschlohn | Ja | Nein | App-Funktionalität |
+| Kennungen: Geräte-ID | Push-Kennung von Apple, sobald Push eingeschaltet ist | Ja | Nein | App-Funktionalität |
 | Kennungen: Nutzer-ID | Konto und Sitzung (Cookie) | Ja | Nein | App-Funktionalität |
 
-Nicht erhoben: Fotos, Kontakte, Gesundheit, Finanzdaten, Suchverlauf,
-Nutzungsdaten für Analyse, Diagnosedaten, Geräte-ID. Dasselbe steht in
+Nicht erhoben: Kontakte, Suchverlauf, Nutzungsdaten für Analyse, Diagnosedaten.
+Krankmeldungen enthalten nur den Zeitraum, keine Gesundheitsdaten. Dasselbe steht in
 `Schifta/PrivacyInfo.xcprivacy`; beide müssen übereinstimmen.
 
 Ehrlicher Hinweis: Wer in den Chat-Nachrichten eine eigene Zeile
@@ -114,9 +121,9 @@ so schnell bearbeitet werden. Sonst den Satz anpassen.
 |---|---|---|
 | 5.1.1(v) | Konto in der App löschen | `Schifta/Views/SettingsView.swift` (`DeleteAccountSheet`): Mehr, Deine Daten, „Konto löschen“, Bestätigung mit der eigenen E-Mail, `POST /api/privacy` mit `action: "deleteAccount"`, danach Abmeldung (`AppState.leaveAfterDeletion`). Wer eine Firma führt, stellt einen Antrag mit 30 Tagen Frist; Stand und „Antrag zurücknehmen“ stehen in derselben Ansicht |
 | 5.1.1(i) | Datenschutzerklärung in der App und vor der Anmeldung | `WelcomeView.swift` (Links Datenschutz und Impressum auf dem ersten Bildschirm), `LoginView.swift` („Datenschutz lesen“), `SettingsView.swift` (Rechtliches und Hilfe) |
-| 5.1.1(ii), 5.1.2 | Nur erklärte Berechtigungen, Funktion auch ohne | `project.yml`: einzig `NSLocationWhenInUseUsageDescription`, übersetzt in `*.lproj/InfoPlist.strings`. Erklärung vor der System-Frage: `LocationIntroSheet` in `HomeView.swift`. Ohne Erlaubnis startet die Schicht ohne Standort (`AppState.startShift`). Keine Kamera, keine Fotos, keine Kontakte, kein Mikrofon |
+| 5.1.1(ii), 5.1.2 | Nur erklärte Berechtigungen, Funktion auch ohne | `project.yml`: einzig `NSLocationWhenInUseUsageDescription`, übersetzt in `*.lproj/InfoPlist.strings`. Erklärung vor der System-Frage: `LocationIntroSheet` in `HomeView.swift`. Einwilligung vor dem Sprachmodell: `AvenConsent.swift`. Ohne Erlaubnis startet die Schicht ohne Standort (`AppState.startShift`). Kamera, Mikrofon und Spracherkennung fragt das System erst beim ersten Benutzen. Keine Kontakte |
 | 5.1.1 Datenexport | Auskunft über eigene Daten | `SettingsView.swift`: „Meine Daten exportieren“, `POST /api/privacy` mit `action: "export"`, Datei zum Teilen |
-| Privacy-Manifest | Datentypen und Gründe für geschützte APIs | `Schifta/PrivacyInfo.xcprivacy`: Tracking aus, fünf Datentypen wie oben, `NSPrivacyAccessedAPICategoryUserDefaults` mit Grund `CA92.1` (Sprache, Darstellung, Demo-Merker, ausgeblendete Personen) |
+| Privacy-Manifest | Datentypen und Gründe für geschützte APIs | `Schifta/PrivacyInfo.xcprivacy`: Tracking aus, dieselben Datentypen wie oben, `NSPrivacyAccessedAPICategoryUserDefaults` mit Grund `CA92.1` (Sprache, Darstellung, Demo-Merker, ausgeblendete Personen) |
 | Export | Keine eigene Verschlüsselung | `project.yml`: `ITSAppUsesNonExemptEncryption: false` |
 | 3.1.1, 3.1.3 | Keine Käufe am System vorbei | Die App zeigt keine Preise, keinen Tarif, keine Upgrade-Taste und keinen Link zu Preisen oder Käufen. Die Tarif-Felder aus `/api/company` werden nicht gelesen (`Core/Models.swift`, `CompanyInfo`). Externe Links führen nur zu Datenschutz, Impressum, Apple Karten und Mail |
 | 4.2 | Echte native App | Alle Ansichten sind SwiftUI (`Schifta/Views/`), kein WebView. Datenschutz und Impressum öffnen sich im Browser des Systems |

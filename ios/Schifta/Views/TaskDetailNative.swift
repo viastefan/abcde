@@ -23,7 +23,7 @@ struct TaskThumb: View {
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(alignment: .topLeading) {
             if photo.kind == "soll" {
-                Text(T("Soll")).font(.pt(14, .heavy)).foregroundStyle(.white)
+                Text(T("Soll")).font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph)
                     .padding(.horizontal, 8).padding(.vertical, 4).background(Palette.live, in: Capsule()).padding(6)
             } else if photo.kind == "schaden" {
                 Text(T("Schaden")).font(.pt(14, .heavy)).foregroundStyle(.white)
@@ -93,7 +93,7 @@ struct TaskDetailView: View {
 
                     if task.totalCount > 0 {
                         ProgressView(value: Double(task.doneCount), total: Double(task.totalCount))
-                            .tint(Palette.live)
+                            .tint(Palette.switchOn)
                             .accessibilityLabel(T("%d von %d erledigt", task.doneCount, task.totalCount))
                     }
 
@@ -185,7 +185,7 @@ struct TaskDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             if task.isHigh {
                 Label(T("Wichtig"), systemImage: "flag.fill")
-                    .font(.pt(13, .heavy)).foregroundStyle(.white)
+                    .font(.pt(13, .heavy)).foregroundStyle(Palette.startGlyph)
                     .padding(.horizontal, 12).padding(.vertical, 6).background(Palette.live, in: Capsule())
             }
             Text(task.title ?? T("Aufgabe")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
@@ -224,7 +224,7 @@ struct AreaInlineCard: View {
                                 .font(Typo.strong).foregroundStyle(area.isDone ? Palette.soft : Palette.ink)
                                 .strikethrough(area.isDone, color: Palette.faint).multilineTextAlignment(.leading)
                             if area.isHigh && !area.isDone {
-                                Text(T("Zuerst")).font(.pt(14, .heavy)).foregroundStyle(.white)
+                                Text(T("Zuerst")).font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph)
                                     .padding(.horizontal, 8).padding(.vertical, 3).background(Palette.live, in: Capsule())
                             }
                             Spacer(minLength: 0)
@@ -319,7 +319,7 @@ struct AreaDetailSheet: View {
                             Toggle(isOn: Binding(get: { area.isHigh }, set: { v in Task { await TaskEdit.setAreaPriority(state, task: task, areaId: area.id, high: v) } })) {
                                 Label(T("Hohe Priorität – zuerst erledigen"), systemImage: "flag.fill").font(Typo.strong).foregroundStyle(Palette.ink)
                             }
-                            .tint(Palette.live)
+                            .tint(Palette.switchOn)
                         } else if area.isHigh {
                             Label(T("Hohe Priorität – zuerst erledigen"), systemImage: "flag.fill").font(Typo.strong).foregroundStyle(Palette.live)
                         }
@@ -329,7 +329,7 @@ struct AreaDetailSheet: View {
                             if editingHint {
                                 TextField(T("z. B. Hinten rechts besonders gründlich"), text: $hintDraft, axis: .vertical).lineLimit(2...5).fieldStyle()
                                 Button { Task { await TaskEdit.setHint(state, task: task, areaId: area.id, hint: hintDraft); editingHint = false } } label: {
-                                    Text(T("Speichern")).font(Typo.strong).foregroundStyle(.white)
+                                    Text(T("Speichern")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
                                         .padding(.horizontal, 20).padding(.vertical, 11).background(Palette.live, in: Capsule())
                                 }
                                 .buttonStyle(PressStyle())
@@ -372,7 +372,7 @@ struct AreaDetailSheet: View {
 
                         Button { Task { await state.toggleArea(taskId: task.id, areaId: area.id) } } label: {
                             Label(area.isDone ? T("Wieder öffnen") : T("Als erledigt markieren"), systemImage: area.isDone ? "arrow.uturn.backward" : "checkmark")
-                                .font(.pt(18, .heavy)).foregroundStyle(.white)
+                                .font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
                                 .frame(maxWidth: .infinity, minHeight: 56).background(Palette.live, in: Capsule())
                         }
                         .buttonStyle(PressStyle())

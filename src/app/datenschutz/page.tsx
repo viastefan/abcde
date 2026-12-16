@@ -7,72 +7,119 @@ import SiteChat from "@/components/SiteChat";
 export const metadata: Metadata = {
   title: `Datenschutz — ${BRAND.name}`,
   description:
-    "Wie Schifta mit deinen Daten umgeht: was gespeichert wird, wo es liegt (Frankfurt, EU), wofür es genutzt wird — und wie du alles einsehen, herunterladen oder löschen kannst.",
+    "Wie Schifta mit deinen Daten umgeht: was gespeichert wird, wo es liegt (Frankfurt, EU), wofür es genutzt wird, und wie du alles einsehen, herunterladen oder löschen kannst.",
   alternates: { canonical: "/datenschutz" },
   robots: { index: true, follow: true },
 };
 
-const sections: { title: string; paragraphs: string[] }[] = [
+/**
+ * Stand 16.12.2026, aus dem Code abgeleitet. Kommt ein Dienst oder eine Datenart
+ * dazu, hier UND in ios/Schifta/PrivacyInfo.xcprivacy und ios/STORE.md nachziehen.
+ * Rechtlich geprüft ist der Text noch nicht.
+ */
+type Section = { title: string; paragraphs: string[]; list?: [string, string][] };
+const sections: Section[] = [
   {
     title: "Wer verantwortlich ist",
     paragraphs: [
-      "Verantwortlich für die Datenverarbeitung in Schifta ist der Anbieter — Name und Anschrift stehen im Impressum. Diese Seite erklärt in verständlicher Sprache, was die App mit deinen Daten tut. Sie beschreibt den echten Stand des Produkts.",
+      "Für Website, App, Konto und Marktplatz ist der Anbieter verantwortlich. Name, Anschrift und E-Mail stehen im Impressum. Dorthin kannst du jede Frage zum Datenschutz schicken.",
+      "Arbeitest du mit Schifta für eine Firma, entscheidet die Firma über deine Arbeitsdaten: Zeiten, Pläne, Aufgaben, Berichte. Wir verarbeiten sie dann in ihrem Auftrag. Wende dich für diese Daten zuerst an deine Firma.",
     ],
   },
   {
     title: "Was gespeichert wird",
-    paragraphs: [
-      "Konto: Name und E-Mail-Adresse, mit denen du dich registrierst — plus deine Rolle (Admin, Mitarbeiter oder Auftraggeber).",
-      "Arbeitsdaten: Arbeitszeiten mit dem Standort im Moment des Schichtstarts, Pausen und Fahrzeiten, Schichten und Pläne, Aufgaben, Abwesenheiten.",
-      "Dokumentation: Fotos und Notizen aus Rundgängen und der Session-Story, Berichte, Verträge, Formulare, Material-Bestellungen und Ausgaben-Belege, die du oder dein Team erfassen.",
-      "Kommunikation: Nachrichten im Team-Chat und Hinweise der App.",
+    paragraphs: ["Nur das, was du oder dein Team eingebt, und was für den Betrieb nötig ist."],
+    list: [
+      ["Konto", "Name, E-Mail-Adresse, Profilbild, Rolle, Sprache und angemeldete Geräte."],
+      ["Arbeit", "Zeiten, Pausen, Fahrten, Pläne, Aufgaben, Abwesenheiten und Verfügbarkeit. Je nach Firma auch Stundenlohn, Löhne und Verträge."],
+      ["Abwesenheit", "Bei einer Krankmeldung nur, dass und wie lange du fehlst. Trag bitte keine Diagnose ein."],
+      ["Standort", "Beim Start und Ende einer Schicht und wenn du ihn selbst teilst."],
+      ["Fotos und Dateien", "Aus Rundgängen, Chat, Belegen, Objekten und Formularen, und was du Aven schickst."],
+      ["Nachrichten", "Chat im Team, Nachrichten zu Aufträgen und Hinweise der App."],
+      ["Firma", "Objekte, Kunden, Ansprechpartner, Geräte, Material, Angebote, Rechnungen und Schlüssel."],
+      ["Technik", "IP-Adresse und Zeitpunkt deiner Zugriffe beim Hosting, zum Schutz vor Missbrauch und zur Fehlersuche."],
     ],
   },
   {
-    title: "Standort — nur beim Schichtstart",
+    title: "Standort",
     paragraphs: [
-      "Dein Standort wird ausschließlich in dem Moment erfasst, in dem du deine Schicht startest oder beendest — als Nachweis, dass du am Einsatzort warst. Es gibt kein laufendes Tracking.",
-      "Eine Ausnahme bestimmst du selbst: Du kannst deinen Live-Standort für eine laufende Schicht freigeben. Er läuft nur, solange deine Schicht läuft, und endet mit dem Schichtende.",
+      "Schifta erfasst deinen Standort, wenn du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit. Im Hintergrund ortet die App nicht, und ohne Erlaubnis funktioniert sie genauso.",
+      "Live zeigt die App deinen Standort nur, wenn deine Leitung es freigibt und du selbst zustimmst. Du wählst, wer ihn sieht. Mit dem Schichtende ist er weg. Im Chat teilst du einen Ort nur, wenn du ihn selbst schickst.",
+      "Auf dem Marktplatz schätzen wir beim ersten Öffnen deine Stadt aus der IP-Adresse, damit du Aufträge in der Nähe siehst. Gespeichert wird erst der Ort, den du im Profil einträgst.",
     ],
   },
   {
-    title: "Wofür die Daten genutzt werden",
+    title: "Aven und künstliche Intelligenz",
     paragraphs: [
-      "Ausschließlich dafür, wofür Schifta da ist: Zeiten erfassen und nachweisen, Einsätze planen, Berichte für Auftraggeber erstellen, Rechnungen und Lohn-Unterlagen vorbereiten. Keine Werbung, kein Verkauf von Daten, keine Weitergabe an Dritte zu fremden Zwecken.",
-      "Jeder Eintrag im Arbeitsprotokoll ist über eine Prüfsummen-Kette gesichert: Nachträgliche Änderungen bleiben sichtbar. Wie das funktioniert, steht auf der Seite zur Prüfsicherheit.",
+      "Aven fragt dich, bevor er ein Sprachmodell nutzt. Erlaubst du es, gehen deine Frage, deine Anhänge und die nötigen Firmendaten über Vercel an Anthropic in den USA. Dazu gehören Namen und E-Mail-Adressen im Team, Objekte, Pläne, Aufgaben und Zeiten. Dasselbe gilt, wenn Aven Belege, Fotos oder Listen für dich liest.",
+      "Ohne Erlaubnis antwortet Aven nach festen Regeln auf unserem Server. Du kannst sie in den Einstellungen unter Datenschutz jederzeit zurücknehmen. Aven ändert nichts ohne deine Bestätigung und entscheidet nicht über Menschen.",
+      "Sprichst du mit Aven, wandelt am iPhone Apple und im Browser dessen Anbieter deine Worte in Text um. Schifta speichert keine Aufnahme.",
+      "Verbindest du eine eigene KI, zum Beispiel Claude oder ChatGPT, sieht sie mit deinen Rechten die Daten deiner Firma. Du kannst die Verbindung jederzeit trennen.",
     ],
   },
   {
-    title: "Wo die Daten liegen",
+    title: "Marktplatz",
     paragraphs: [
-      "Dateien und Exporte werden in Frankfurt am Main gespeichert — also in der EU, unter der DSGVO. Die App selbst läuft bei unserem Hosting-Partner Vercel; der E-Mail-Versand (Einladungen, Berichte) läuft über den Versanddienst Resend.",
-      "Verbunden werden nur Dienste, die für den Betrieb nötig sind. Schifta setzt keine Werbe- oder Tracking-Cookies; die Besucher-Messung der Website läuft cookielos. Für deine Anmeldung nutzt die App technisch notwendige Sitzungs-Cookies.",
+      "Dein Profil auf dem Marktplatz ist freiwillig: Ort, Umkreis, Arbeiten, Erfahrung, Sprachen, Ausrüstung, freie Tage und Wunschlohn. Firmen sehen es, wenn du dich auf einen Auftrag meldest oder sie passende Leute suchen. Die genaue Adresse eines Auftrags siehst du erst nach der Zusage.",
+      "Die Prozentzahl zeigt, wie gut Auftrag und Profil zusammenpassen. Sie rechnet mit Entfernung, Arbeit, Zeit, Lohn und Erfahrung. Sie sortiert nur vor, die Entscheidung trifft immer ein Mensch.",
     ],
   },
   {
-    title: "KI-Verbindungen — nur auf deinen Wunsch",
+    title: "Wofür und auf welcher Grundlage",
+    paragraphs: ["Wir nutzen deine Daten nicht für Werbung und verkaufen sie nicht."],
+    list: [
+      ["Vertrag", "Konto, Zeiterfassung, Planung, Chat, Marktplatz und Bezahlung (Art. 6 Abs. 1 b DSGVO)."],
+      ["Gesetz", "Aufbewahrung von Arbeitszeiten, Löhnen und Rechnungen (Art. 6 Abs. 1 c DSGVO)."],
+      ["Einwilligung", "Sprachmodell für Aven, Live-Standort, Push und Website-Statistik (Art. 6 Abs. 1 a DSGVO). Du kannst sie jederzeit widerrufen."],
+      ["Berechtigtes Interesse", "Sicherheit, Schutz vor Missbrauch und Fehlersuche (Art. 6 Abs. 1 f DSGVO)."],
+    ],
+  },
+  {
+    title: "Wer Daten für uns verarbeitet",
     paragraphs: [
-      "Der eingebaute Assistent arbeitet innerhalb von Schifta. Eine Verbindung zu einer eigenen KI (zum Beispiel Claude, ChatGPT oder Muse) entsteht nur, wenn du sie selbst einrichtest: Du erzeugst ein Zugriffs-Token für deine Firma, kannst es jederzeit widerrufen, und jede Aktion läuft mit deinen Rechten. Ein eigener hinterlegter KI-Schlüssel wird serverseitig verwahrt und nie im Klartext angezeigt.",
+      "Daten und Dateien liegen in Frankfurt am Main. Einige Dienste sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU.",
+    ],
+    list: [
+      ["Vercel", "Hosting, Speicher, Weiterleitung an das Sprachmodell und, mit deiner Zustimmung, Website-Statistik."],
+      ["Anthropic", "Sprachmodell für Aven, nur mit deiner Erlaubnis."],
+      ["Resend", "Versand von Anmelde-Codes, Einladungen und Berichten per E-Mail."],
+      ["Stripe", "Bezahlung der Tarife. Kartendaten gehen direkt an Stripe, wir sehen sie nicht."],
+      ["Google", "Karten und Ortssuche, und die Anmeldung, wenn du „Mit Google“ wählst. Beim Laden einer Karte erfährt Google deine IP-Adresse."],
+      ["OpenStreetMap und Photon", "Kartenbilder und Adress-Suche."],
+      ["Apple und Browser-Anbieter", "Zustellung von Push-Mitteilungen. Dafür speichern wir eine Kennung deines Geräts."],
+    ],
+  },
+  {
+    title: "Push-Mitteilungen",
+    paragraphs: [
+      "Push kommt nur, wenn du ihn einschaltest. Du wählst, worüber du etwas hören willst und wann Ruhe ist. Text und Gerätekennung laufen über Apple oder den Anbieter deines Browsers. Meldest du dich ab, kommt auf dem Gerät nichts mehr an.",
     ],
   },
   {
     title: "Wer was sehen kann",
     paragraphs: [
-      "Der Zugriff folgt den Rollen: Admins sehen die Daten ihrer Firma, Mitarbeiter ihre eigenen Schichten und Aufgaben, Auftraggeber ausschließlich ihre eigenen Objekte und deren Kontrollen und Berichte — keine Zeiten und keine Team-Daten anderer.",
+      "Die Leitung sieht die Daten ihrer Firma. Mitarbeiter sehen ihre eigenen Zeiten und Aufgaben, den Plan und den Team-Chat. Auftraggeber sehen nur ihre Objekte mit Kontrollen und Berichten.",
     ],
   },
   {
-    title: "Website-Statistik nur mit deiner Zustimmung",
+    title: "Wie lange",
     paragraphs: [
-      "Diese Website läuft ohne Werbe-Tracker und ohne US-Tracking-Dienste. Nur wenn du im Cookie-Banner zustimmst, messen wir anonym und cookiefrei, wie die Website genutzt wird (Vercel Web Analytics) — ohne Profile, ohne Weitergabe an Werbenetzwerke. Ohne Zustimmung läuft nur, was für den Betrieb nötig ist.",
-      "Deine Auswahl wird auf deinem Gerät gespeichert. Du kannst sie jederzeit über den Punkt Cookie-Einstellungen in der Fußzeile ändern oder widerrufen.",
+      "Wir speichern deine Daten, solange dein Konto besteht. Löschst du es, sind Konto, Profilbild, Hinweise, Marktplatz-Profil und Push-Kennungen sofort weg. Was du im Team-Chat geschrieben hast, bleibt für die anderen sichtbar.",
+      "Arbeitszeiten für eine Firma bleiben bei der Firma, solange das Gesetz es verlangt: nach dem Mindestlohngesetz zwei Jahre, für Steuer und Lohn länger. Löscht ein Inhaber seine Firma, erledigen wir das innerhalb von 30 Tagen. Bis dahin lässt es sich zurücknehmen.",
+    ],
+  },
+  {
+    title: "Cookies und Statistik",
+    paragraphs: [
+      "Für deine Anmeldung setzt Schifta ein notwendiges Cookie. Einstellungen und Einträge ohne Netz liegen auf deinem Gerät. Werbe-Tracker gibt es nicht.",
+      "Nur wenn du im Banner zustimmst, zählen wir anonym und ohne Cookies, wie die Website genutzt wird (Vercel Web Analytics). Du änderst das in der Fußzeile unter Cookie-Einstellungen.",
     ],
   },
   {
     title: "Deine Rechte",
     paragraphs: [
-      "Du kannst in den Einstellungen der App jederzeit sehen, was über dich gespeichert ist, deine Daten als Datei herunterladen und dein Konto löschen. Darüber hinaus hast du die gesetzlichen Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch — und das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren.",
-      "Firmen-Inhaber können ihr Konto erst löschen, wenn die Firma aufgelöst ist — die App sagt dir das an dieser Stelle ehrlich, statt still zu scheitern.",
+      "In den Einstellungen unter Datenschutz siehst du, was gespeichert ist, lädst deine Daten herunter und löschst dein Konto. Außerdem hast du das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Übertragbarkeit und Widerspruch.",
+      "Bist du nicht einverstanden, kannst du dich bei einer Aufsichtsbehörde beschweren. Für Firmen in Bayern ist das das Bayerische Landesamt für Datenschutzaufsicht in Ansbach.",
     ],
   },
 ];
@@ -85,7 +132,7 @@ export default function DatenschutzPage() {
 
       <PageHero
         title="Datenschutz."
-        text="Was Schifta speichert, wo es liegt und wofür es genutzt wird — kurz und ehrlich. Stand: Dezember 2026."
+        text="Was Schifta speichert, wo es liegt und wofür es genutzt wird. Stand: 16. Dezember 2026."
       />
 
       <section className="mt-14 max-w-3xl sm:mt-16">
@@ -97,12 +144,27 @@ export default function DatenschutzPage() {
                 {p}
               </p>
             ))}
+            {s.list && (
+              <dl className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-[11rem_1fr]">
+                {s.list.map(([k, v]) => (
+                  <div key={k} className="sm:contents">
+                    <dt className="text-[16px] font-bold leading-[1.65]">{k}</dt>
+                    <dd className="text-[16px] leading-[1.65] text-soft">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </article>
         ))}
         <p className="mt-4 text-[15px] leading-[1.6] text-soft">
           Mehr zur Prüfsicherheit:{" "}
           <Link href="/sicherheit" className="font-semibold text-primary transition hover:text-primary/75">
             So bleibt dein Nachweis fälschungssicher →
+          </Link>
+          <br />
+          Konto loswerden:{" "}
+          <Link href="/konto-loeschen" className="font-semibold text-primary transition hover:text-primary/75">
+            So löschst du dein Konto →
           </Link>
         </p>
       </section>

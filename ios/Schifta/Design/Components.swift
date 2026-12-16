@@ -96,7 +96,14 @@ struct PrimaryButton: View {
 
     var body: some View {
         Group {
-            if #available(iOS 26.0, *) {
+            if !isEnabled, !isLoading {
+                // Noch nicht bereit: ruhige graue Fläche mit lesbarer Schrift. Das Glas des Systems
+                // wurde gesperrt fast weiß, Taste und Text waren nicht zu erkennen (Stefan, 16.12.2026).
+                Text(title).font(Typo.strong).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
+                    .padding(.horizontal, 24).frame(maxWidth: .infinity, minHeight: 60)
+                    .background(Palette.fill, in: Capsule())
+                    .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton).accessibilityHint(T("Noch nicht ausgefüllt"))
+            } else if #available(iOS 26.0, *) {
                 Button(action: action) { label }
                     .buttonStyle(.glassProminent)
                     .buttonBorderShape(.capsule)
@@ -113,8 +120,9 @@ struct PrimaryButton: View {
                 .buttonStyle(PressStyle())
             }
         }
-        .opacity(isEnabled ? 1 : 0.5)
-        .disabled(isLoading || !isEnabled)
+        // Beim Laden bleibt die Taste dunkel, sie nimmt nur keine Tipps mehr an.
+        .allowsHitTesting(isEnabled && !isLoading)
+        .animation(.schifta, value: isEnabled)
     }
 }
 

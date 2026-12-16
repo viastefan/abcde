@@ -151,7 +151,7 @@ export async function sendMail(opts: {
 
 /**
  * Einmal-Code für die passwortlose Anmeldung (Stefan, 11.12.2026):
- * Der Code steht groß und klar in der Mail, 10 Minuten gültig.
+ * Der Code steht groß und klar in der Mail, 5 Minuten gültig.
  * Absender wie immer: Schifta <noreply@festag.app> (über sendMail).
  */
 export async function sendLoginCodeMail(email: string, code: string): Promise<void> {
@@ -161,8 +161,8 @@ export async function sendLoginCodeMail(email: string, code: string): Promise<vo
     subject: `Dein Anmelde-Code: ${code}`,
     html: mailLayout({
       headline: "Dein Anmelde-Code",
-      preheader: "Dein Code ist 10 Minuten gültig und funktioniert nur einmal.",
-      lead: "Gib diesen Code in der App ein. Er gilt 10 Minuten und nur einmal. Du hast keinen Code angefordert? Dann ignoriere diese Mail.",
+      preheader: "Dein Code ist 5 Minuten gültig und funktioniert nur einmal.",
+      lead: "Gib diesen Code in der App ein. Er gilt 5 Minuten und nur einmal. Du hast keinen Code angefordert? Dann ignoriere diese Mail.",
       securityNote: MAIL_SECURITY_NOTE,
       ctaLabel: undefined,
       ctaHref: undefined,

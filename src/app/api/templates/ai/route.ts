@@ -11,7 +11,7 @@ import { aiPlanOf } from "@/lib/ai/plan";
 import { takeAiCall } from "@/lib/ai/usage";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
-import { resolveAiKey } from "@/lib/connectors";
+import { noAiText, resolveAiKey } from "@/lib/connectors";
 import { currentUser } from "@/lib/session";
 import { templateById } from "@/lib/templates";
 
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   const resolved = await resolveAiKey(me.email);
   if (!resolved) {
     return NextResponse.json(
-      { error: "Die KI ist noch nicht eingerichtet. Der Text bleibt unverändert, du kannst ihn direkt im Feld bearbeiten.", text },
+      { error: await noAiText(me.email, "Die KI ist noch nicht eingerichtet. Der Text bleibt unverändert, du kannst ihn direkt im Feld bearbeiten."), text },
       { status: 503 },
     );
   }

@@ -86,6 +86,7 @@ export type AuditEntry = {
     | "document.delete"
     | "profile.update"
     | "account.delete"
+    | "account.ai-consent"
     | "mcp.call"
     | "connector.token.create"
     | "connector.token.revoke"

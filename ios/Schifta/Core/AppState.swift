@@ -161,6 +161,7 @@ final class AppState: ObservableObject {
     private func clearLocal() {
         api.clearCookies()
         ResponseCache.clear()
+        Push.shared.forget()
         setDemo(false)
         me = nil
         company = nil
@@ -226,6 +227,7 @@ final class AppState: ObservableObject {
 
     /// Abmelden: `POST /api/auth/logout`, danach alles Lokale entfernen.
     func signOut() async {
+        await Push.shared.leave()
         _ = try? await api.raw("POST", "api/auth/logout")
         clearLocal()
         phase = .signedOut

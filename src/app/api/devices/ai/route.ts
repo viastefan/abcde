@@ -3,7 +3,7 @@ import { findUser } from "@/lib/auth";
 import { adminCompanyOf, companyOfUser } from "@/lib/company";
 import { devicePath } from "@/lib/devices";
 import { callAnthropic } from "@/lib/ai/config";
-import { resolveAiKey } from "@/lib/connectors";
+import { noAiText, resolveAiKey } from "@/lib/connectors";
 import { aiPlanOf } from "@/lib/ai/plan";
 import { takeAiCall } from "@/lib/ai/usage";
 import { regionOf } from "@/lib/region-server";
@@ -44,7 +44,7 @@ export async function POST(req: Request) {
   if (plan.tarif === "free") return NextResponse.json({ error: "Aven liest Geräte und Preise ab Plus.", upgrade: "team" }, { status: 402 });
   const body = await req.json().catch(() => ({}));
   const key = await resolveAiKey(me.email);
-  if (!key) return NextResponse.json({ error: "Dafür braucht Aven das Sprachmodell. Es ist hier noch nicht verbunden." }, { status: 503 });
+  if (!key) return NextResponse.json({ error: await noAiText(me.email, "Dafür braucht Aven das Sprachmodell. Es ist hier noch nicht verbunden.") }, { status: 503 });
 
   const image = (v: unknown) => {
     const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(typeof v === "string" ? v : "");

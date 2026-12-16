@@ -114,11 +114,11 @@
 .site-scope .hs-wrap[data-out] .hs-tone { opacity: 0; }
 .site-scope .hs-tone-1 { background: color-mix(in srgb, #f1ece3 20%, var(--color-paper)); }
 .site-scope .hs-tone-2 { background: color-mix(in srgb, #F2C94C 18%, var(--color-paper)); }
-.site-scope .hs-tone-3 { background: color-mix(in srgb, #c2581f 13%, var(--color-paper)); }
+.site-scope .hs-tone-3 { background: color-mix(in srgb, var(--color-live) 13%, var(--color-paper)); }
 .site-scope .hs-tone-4 { background: color-mix(in srgb, #171717 14%, var(--color-paper)); }
 .dark .site-scope .hs-tone-1 { background: color-mix(in srgb, #f1ece3 15%, var(--color-paper)); }
 .dark .site-scope .hs-tone-2 { background: color-mix(in srgb, #F2C94C 10%, var(--color-paper)); }
-.dark .site-scope .hs-tone-3 { background: color-mix(in srgb, #f08a4b 13%, var(--color-paper)); }
+.dark .site-scope .hs-tone-3 { background: color-mix(in srgb, var(--color-live-hi) 13%, var(--color-paper)); }
 .dark .site-scope .hs-tone-4 { background: color-mix(in srgb, #171717 26%, var(--color-paper)); }
 @media (prefers-reduced-motion: reduce) { .site-scope .hs-tone { transition: none; } }
 

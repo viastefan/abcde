@@ -389,7 +389,7 @@ struct PlanningView: View {
                             Text(T("Jeden Donnerstag, automatisch.")).font(Typo.small).foregroundStyle(Palette.soft)
                         }
                     }
-                    .tint(Palette.live).disabled(!m.canSet || !m.busy.isEmpty)
+                    .tint(Palette.switchOn).disabled(!m.canSet || !m.busy.isEmpty)
                 }
             }
         }
@@ -625,7 +625,7 @@ private struct NeedSheet: View {
                     Divider()
                     Stepper(value: $count, in: 1...20) { Text(count == 1 ? T("1 Person") : T("%d Personen", count)).contentTransition(.numericText()) }.frame(minHeight: 56)
                 }
-                .font(Typo.strong).foregroundStyle(Palette.ink).tint(Palette.live)
+                .font(Typo.strong).foregroundStyle(Palette.ink).tint(Palette.switchOn)
                 .padding(.horizontal, 18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
                 if failed { Text(T("Prüfe Tage und Zeiten. Die Endzeit muss nach dem Anfang liegen.")).font(Typo.small).foregroundStyle(Palette.danger) }
                 PrimaryButton(title: T("Anlegen"), isLoading: busy, isEnabled: !site.isEmpty && !days.isEmpty) { save() }
@@ -675,7 +675,7 @@ private struct PlanRulesSheet: View {
                     }
                     .padding(.vertical, 12)
                 }
-                .tint(Palette.live).padding(.horizontal, 18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+                .tint(Palette.switchOn).padding(.horizontal, 18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
                 .opacity(ready ? 1 : 0.4).disabled(!ready)
                 PrimaryButton(title: T("Speichern"), isLoading: busy, isEnabled: ready) { save() }
             }

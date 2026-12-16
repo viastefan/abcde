@@ -10,6 +10,7 @@
  * Verändernde Schritte laufen nie direkt: Sie stehen als Vorschlag da
  * und werden erst mit „Ausführen" wirksam.
  */
+import AiConsent from "./AiConsent";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSpeechInput } from "@/lib/useSpeechInput";
@@ -88,6 +89,7 @@ export default function AiControl({ isAdmin, initial, dock = false }: { isAdmin:
   const [pending, setPending] = useState<Pending | null>(null);
   const [note, setNote] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [askOk, setAskOk] = useState(false);
 
   useEffect(() => {
     fetch("/api/ai/ask", { cache: "no-store" })
@@ -95,6 +97,9 @@ export default function AiControl({ isAdmin, initial, dock = false }: { isAdmin:
       .then((d) => {
         if (d?.plan) setPlan(d.plan);
         setModel(Boolean(d?.model));
+        let later = false;
+        try { later = localStorage.getItem("schifta-ai-later") === "1"; } catch { /* Privatmodus */ }
+        setAskOk(Boolean(d?.askConsent) && !later);
       })
       .catch(() => setModel(false));
   }, []);
@@ -233,6 +238,16 @@ export default function AiControl({ isAdmin, initial, dock = false }: { isAdmin:
         {busy ? t("av.think") : reply ? "Aven." : t("av.ask")}{" "}
         <span className="aik-h2-dim">{model === false ? "Kurze, klare Befehle." : "Fragen, planen, schreiben."}</span>
       </h2>
+
+      {askOk && (
+        <AiConsent
+          onDone={(yes) => {
+            setAskOk(false);
+            if (yes) setModel(true);
+            else try { localStorage.setItem("schifta-ai-later", "1"); } catch { /* Privatmodus */ }
+          }}
+        />
+      )}
 
       {!reply && !pending && (
         <div className="aik-grid">

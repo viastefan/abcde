@@ -233,7 +233,7 @@ struct StepRow: View {
     var body: some View {
         HStack(spacing: 16) {
             Text("\(number)").font(.pt(18, .heavy)).foregroundStyle(.white).frame(width: 40, height: 40)
-                .background(LinearGradient(colors: [Color(hex: 0xE08A52), Color(hex: 0xC2581F)], startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
+                .background(Palette.hero, in: Circle())
             Text(text).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }

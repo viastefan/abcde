@@ -320,7 +320,7 @@ struct EditAccountSheet: View {
                 Spacer(minLength: 0)
                 Button { save() } label: {
                     Group { if busy { ProgressView().tint(.white) } else { Text(T("Speichern")) } }
-                        .font(.pt(19, .heavy)).foregroundStyle(.white)
+                        .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
                         .frame(maxWidth: .infinity, minHeight: 58)
                         .background(name.trimmingCharacters(in: .whitespaces).isEmpty ? Palette.faint.opacity(0.55) : Palette.live, in: Capsule())
                 }

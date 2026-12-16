@@ -141,10 +141,12 @@ enum MarketKind {
 /// Umbrechende Reihe für Kapseln.
 struct WrapRow: Layout {
     var spacing: CGFloat = 7
+    /// Abstand der Zeilen, sonst wie zwischen den Teilen.
+    var rows: CGFloat? = nil
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? 320
-        let rows = arrange(width, subviews)
-        return CGSize(width: width, height: rows.last.map { $0.y + $0.h } ?? 0)
+        let slots = arrange(width, subviews)
+        return CGSize(width: width, height: slots.last.map { $0.y + $0.h } ?? 0)
     }
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         for (i, s) in arrange(bounds.width, subviews).enumerated() {
@@ -159,7 +161,7 @@ struct WrapRow: Layout {
         var line: CGFloat = 0
         for v in subviews {
             let s = v.sizeThatFits(ProposedViewSize(width: width, height: nil))
-            if x > 0 && x + s.width > width { x = 0; y += line + spacing; line = 0 }
+            if x > 0 && x + s.width > width { x = 0; y += line + (rows ?? spacing); line = 0 }
             out.append(Slot(x: x, y: y, w: s.width, h: s.height))
             x += s.width + spacing
             line = max(line, s.height)
@@ -302,7 +304,7 @@ struct MarketView: View {
         return Button { Haptics.select(); withAnimation(.schifta) { tab = t } } label: {
             HStack(spacing: 6) {
                 Text(title).font(.pt(16, .bold)).lineLimit(1)
-                if n > 0 { Text("\(n)").font(.pt(14, .heavy)).foregroundStyle(.white).padding(.horizontal, 7).padding(.vertical, 2).background(Palette.live, in: Capsule()) }
+                if n > 0 { Text("\(n)").font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 7).padding(.vertical, 2).background(Palette.live, in: Capsule()) }
             }
             .foregroundStyle(on ? Palette.ink : Palette.soft)
             .padding(.horizontal, 13).frame(minHeight: 40)

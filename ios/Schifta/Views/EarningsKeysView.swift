@@ -399,7 +399,7 @@ struct KeyAddSheet: View {
                 TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(1...3).fieldStyle()
                 Button { save() } label: {
                     Group { if busy { ProgressView().tint(.white) } else { Text(T("Anlegen")) } }
-                        .font(.pt(19, .heavy)).foregroundStyle(.white)
+                        .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
                         .frame(maxWidth: .infinity, minHeight: 58).background(site.isEmpty ? Palette.faint.opacity(0.55) : Palette.live, in: Capsule())
                 }.buttonStyle(PressStyle()).disabled(site.isEmpty || busy)
             }

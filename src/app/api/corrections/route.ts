@@ -190,7 +190,7 @@ export async function POST(req: Request) {
     today: berlinToday(),
   });
   const ai =
-    autoEnabled && rules.pass
+    autoEnabled && rules.pass && me.aiConsentAt
       ? await judgeCorrectionReason({ companyId: company.id, reason, label: correction.label, date, startTime, endTime }).catch(() => null)
       : null;
   const check = toCheck(rules, ai, autoEnabled);

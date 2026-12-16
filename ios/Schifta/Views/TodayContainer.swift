@@ -242,7 +242,7 @@ struct TodayContainer: View {
             HStack(spacing: 12) {
                 SitePhotoBadge(name: n, size: 40)
                     .overlay(alignment: .bottomTrailing) {
-                        if st == .done { Image(systemName: "checkmark.circle.fill").font(.mark(17, .bold)).foregroundStyle(.white, Palette.live).offset(x: 5, y: 5) }
+                        if st == .done { Image(systemName: "checkmark.circle.fill").font(.mark(17, .bold)).foregroundStyle(Palette.startGlyph, Palette.live).offset(x: 5, y: 5) }
                     }
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 7) {

@@ -298,7 +298,7 @@ struct ShiftRequestForm: View {
     }
 
     private func field<C: View>(@ViewBuilder _ content: () -> C) -> some View {
-        content().font(Typo.strong).tint(Palette.live)
+        content().font(Typo.strong).tint(Palette.switchOn)
             .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 58)
             .background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }

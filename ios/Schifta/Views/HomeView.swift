@@ -499,7 +499,7 @@ struct ShiftCard: View {
 
     /// Farbe des Objekts (Stefan, 15.12.2026): die Karte nimmt die Objektfarbe an.
     private func tint(_ name: String?) -> Color {
-        guard let n = name, !n.isEmpty else { return Color(hex: 0xC2581F) }
+        guard let n = name, !n.isEmpty else { return Color(hex: Accent.now.light) }
         return siteColors.color(for: n)
     }
 

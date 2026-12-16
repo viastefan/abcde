@@ -309,7 +309,7 @@ private struct ProfileContent: View {
                     Spacer()
                     if let d = start {
                         DatePicker("", selection: Binding(get: { d }, set: { start = $0; saveStart($0) }), in: ...Date(), displayedComponents: .date)
-                            .labelsHidden().tint(Palette.live)
+                            .labelsHidden().tint(Palette.switchOn)
                     } else {
                         Button { start = Date(); saveStart(Date()); if locked { expand() } } label: {
                             Text(T("Datum wählen")).font(Typo.strong).foregroundStyle(Palette.ink)

@@ -66,7 +66,7 @@ struct DueCard: View {
             Text(text).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             if picking {
                 HStack {
-                    DatePicker("", selection: $day, in: ...Date(), displayedComponents: .date).labelsHidden().tint(Palette.live)
+                    DatePicker("", selection: $day, in: ...Date(), displayedComponents: .date).labelsHidden().tint(Palette.switchOn)
                     Spacer()
                     pill(T("Eintragen"), main: true) { Task { await model.send(due, ["action": "done", "date": Fmt.dayKey(day)]) }; picking = false }
                 }

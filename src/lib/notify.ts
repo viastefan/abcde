@@ -10,6 +10,7 @@
  * zusätzlich über lib/push.ts — nur mit VAPID-Schlüsseln und nur an
  * Geräte, die der Nutzer in den Einstellungen aktiviert hat.
  */
+import { after } from "next/server";
 import { touchPulse } from "./pulse";
 import { randomUUID } from "crypto";
 import { BRAND } from "./brand";
@@ -60,6 +61,15 @@ export function countBoxes(all: AppNotification[]) {
 }
 
 /**
+ * Zusatz-Kanäle nach der Antwort, aber sicher zu Ende: `after` hält die Funktion
+ * auf Vercel wach. Ohne Anfrage (Tests, Skripte) läuft es einfach los.
+ */
+function later(job: () => Promise<unknown>) {
+  const safe = () => job().catch((e) => console.error("[notify]", (e as Error)?.message));
+  try { after(safe); } catch { void safe(); }
+}
+
+/**
  * Benachrichtigung anlegen. Fehler beim Zusatz-Kanal (Mail) ändern nichts
  * am In-App-Eintrag — der ist die Wahrheit.
  */
@@ -87,20 +97,16 @@ export async function notifyUser(opts: {
   await touchPulse(note.companyId);
   // Web-Push zusätzlich (Einstellungen des Nutzers entscheiden:
   // Master-Schalter, Typ-Schalter, Ruhezeiten — lib/push.ts).
-  // Fire-and-forget; ohne VAPID-Schlüssel passiert ehrlich nichts.
-  void import("./push")
-    .then((m) =>
-      m.pushToUser({ userEmail: note.userEmail, kind: note.kind, title: note.title, body: note.body }),
-    )
-    .catch(() => undefined);
+  // Ohne VAPID- und Apple-Schlüssel passiert ehrlich nichts.
+  later(async () => (await import("./push")).pushToUser({ userEmail: note.userEmail, kind: note.kind, title: note.title, body: note.body }));
   if (opts.mail) {
-    // Fire-and-forget: Ohne Schlüssel loggt sendMail nur und gibt false
+    // Ohne Schlüssel loggt sendMail nur und gibt false
     // zurück — die In-App-Benachrichtigung bleibt davon unberührt.
-    void sendMail({
+    later(() => sendMail({
       to: note.userEmail,
       subject: `${BRAND.name}: ${note.title}`,
       html: mailLayout({ headline: note.title, lead: note.body }),
-    }).catch(() => undefined);
+    }));
   }
   return note;
 }

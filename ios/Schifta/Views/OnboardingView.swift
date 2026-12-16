@@ -48,7 +48,7 @@ struct OnboardingView: View {
                 if page < last { withAnimation(.schifta) { page += 1 } } else { onFinish() }
             } label: {
                 Text(page < last ? T("Weiter") : T("Los geht's"))
-                    .font(.pt(19, .heavy)).foregroundStyle(.white)
+                    .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
                     .frame(maxWidth: .infinity, minHeight: 58).background(Palette.live, in: Capsule())
             }
             .buttonStyle(PressStyle())
@@ -76,7 +76,7 @@ struct OnboardingView: View {
                     RoundedRectangle(cornerRadius: 12, style: .continuous).fill(dark ? Color(hex: 0x24211E) : .white).frame(height: 44)
                         .overlay(alignment: .leading) { Capsule().fill(dark ? Color(hex: 0x8A857C) : Color(hex: 0x8F8F8F)).frame(width: 60, height: 8).padding(.leading, 12) }
                     RoundedRectangle(cornerRadius: 12, style: .continuous).fill(dark ? Color(hex: 0x24211E) : .white).frame(height: 30)
-                        .overlay(alignment: .leading) { Capsule().fill(Color(hex: 0xC2581F)).frame(width: 40, height: 8).padding(.leading, 12) }
+                        .overlay(alignment: .leading) { Capsule().fill(Palette.live).frame(width: 40, height: 8).padding(.leading, 12) }
                     Spacer(minLength: 0)
                 }
                 .padding(14).frame(height: 190)

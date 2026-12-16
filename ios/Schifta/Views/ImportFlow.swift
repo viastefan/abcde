@@ -724,7 +724,7 @@ struct ImportFlow: View {
                     }
                 }
             }
-            .tint(Palette.live)
+            .tint(Palette.switchOn)
             .disabled(model.busy)
         }
     }
@@ -793,7 +793,7 @@ struct ImportFlow: View {
             }
             .buttonStyle(PressStyle()).disabled(model.busy)
         }
-        .tint(Palette.live)
+        .tint(Palette.switchOn)
         .padding(.top, 8)
     }
 

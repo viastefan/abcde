@@ -518,7 +518,7 @@ struct PayrollAdminView: View {
             Text(sumLine).font(Typo.body).foregroundStyle(.white.opacity(0.85))
         }
         .padding(24).frame(maxWidth: .infinity, alignment: .leading)
-        .background(LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xC2581F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        .background(Palette.hero, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
     }
 
     private func label(_ m: String) -> String {

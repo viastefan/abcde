@@ -686,7 +686,7 @@ struct MarketPostSheet: View {
                 DatePicker(T("Bis"), selection: $end, displayedComponents: .hourAndMinute).padding(.leading, 12)
             }
         }
-        .font(Typo.strong).foregroundStyle(Palette.ink).tint(Palette.live)
+        .font(Typo.strong).foregroundStyle(Palette.ink).tint(Palette.switchOn)
         .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
     private var people: some View {
