@@ -9,6 +9,7 @@ import { coordsText, osmPointUrl, siteMatchFor } from "@/lib/geo";
 import { getActiveSite, getAutoSwitch, setActiveSite as setActiveSiteContext } from "@/lib/site-context";
 import { naechsteMotivation } from "@/lib/motivation";
 import { naechsterSchlussSatz } from "@/lib/schichtende";
+import { useFreshSites } from "./FreshSite";
 import GoogleMap from "./GoogleMap";
 import Avatar from "./Avatar";
 import ObjectIcon from "./ObjectIcon";
@@ -448,16 +449,19 @@ export default function Clock({
   const [sitesLoaded, setSitesLoaded] = useState(false);
   useEffect(() => {
     let alive = true;
-    void (async () => {
+    const read = async () => {
       const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
       if (alive && res?.ok) {
         const company = (await res.json()).company;
         setSites(company?.sites || []);
         setSitesLoaded(Boolean(company));
       }
-    })();
+    };
+    void read();
+    window.addEventListener("schifta:sites-changed", read);
     return () => {
       alive = false;
+      window.removeEventListener("schifta:sites-changed", read);
     };
   }, []);
 
@@ -606,6 +610,9 @@ export default function Clock({
   }, [allShifts]);
   const [, bumpIdle] = useState(0);
   const [pickedEntry, setPickedEntry] = useState("");
+  /** Im Fenster gewähltes Objekt: steht groß da, startet aber erst mit der Taste. */
+  const [chosen, setChosen] = useState("");
+  const freshData = useFreshSites(Boolean(isAdminUser));
   const showRecent = !active && todayMs > 0 && lastEndMs > 0 && Date.now() - lastEndMs < 60 * 60 * 1000;
   useEffect(() => {
     if (!showRecent) return;
@@ -1151,7 +1158,9 @@ export default function Clock({
   const nextOpen = todayEntries.find((e) => isOpenEntry(e) && (!e.endTime || e.endTime < e.startTime || e.endTime > hmNow)) || todayEntries.find(isOpenEntry) || null;
   const currentEntry: ScheduleEntry | null = active
     ? todayEntries.find((e) => entryName(e).toLowerCase() === (activeObjectName || "").trim().toLowerCase()) || null
-    : todayEntries.find((e) => e.id === pickedEntry && isOpenEntry(e)) || (label.trim() && !doneToday.has(label.trim().toLowerCase()) && !todayEntries.some((e) => entryName(e).toLowerCase() === label.trim().toLowerCase()) ? null : nextOpen);
+    : todayEntries.find((e) => e.id === pickedEntry && isOpenEntry(e)) || (label.trim() && (chosen === label || !doneToday.has(label.trim().toLowerCase())) && !todayEntries.some((e) => entryName(e).toLowerCase() === label.trim().toLowerCase()) ? null : nextOpen);
+
+  const freshSpot = freshData.sites[0]?.lat ? freshData.sites[0] : null;
 
   /* Vor dem Start: Zeigt das Eingabe-Label auf ein bekanntes Objekt,
      steht dessen Karte schon oben (Orientierung vor dem Start). */
@@ -1256,7 +1265,10 @@ export default function Clock({
           doneIds={doneIds}
           ended={endedToday}
           current={currentEntry}
-          objectName={active ? activeObjectName || "" : currentEntry ? entryName(currentEntry) : doneToday.has(label.trim().toLowerCase()) ? "" : label.trim()}
+          objectName={active ? activeObjectName || "" : currentEntry ? entryName(currentEntry) : chosen !== label && doneToday.has(label.trim().toLowerCase()) ? "" : label.trim()}
+          fresh={freshData}
+          freshMap={freshSpot ? <GoogleMap markers={[{ id: "neu", lat: freshSpot.lat, lng: freshSpot.lng, label: freshSpot.name }]} height={190} plain /> : null}
+          onStartSite={(name) => void act("start", name)}
           clock={timerText(active ? Math.max(0, grossActive - breakMsTotal(active, nowMs)) : 0)}
           pauseClock={openBreak ? timerText(serverNow() - new Date(openBreak.startAt).getTime()) : ""}
           breakText={active && breakMsTotal(active, nowMs) >= 60_000 ? formatDuration(breakMsTotal(active, nowMs)) : ""}
@@ -1306,10 +1318,13 @@ export default function Clock({
         sites={sites}
         current={active?.label}
         onClose={() => setWhere(null)}
-        onPick={(name) => {
+        onPick={(name, go) => {
           const change = where === "change";
           setWhere(null);
+          const entry = name ? todayEntries.find((e) => isOpenEntry(e) && entryName(e).toLowerCase() === name.toLowerCase()) : undefined;
           if (change) void moveShift(name || "");
+          // Auswählen startet nichts: erst „Schicht starten" auf der Karte.
+          else if (name && !go) { setPickedEntry(entry?.id || ""); setLabel(name); setChosen(name); }
           else void act("start", name || "");
         }}
       />

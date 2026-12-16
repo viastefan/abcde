@@ -260,3 +260,4 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - **Marktplatz, zwei Seiten** (16.12.2026): Betriebe (`own`) sehen „Vergeben" und „Leute", nie fremde Aufträge, und können nichts annehmen. Selbstständige sehen „Finden" und „Meine". Leute erscheinen nur mit `findable`, Freischaltung und ohne E-Mail, Nachname, Foto (`lib/market-people.ts`).
 - **Ausfall → Marktplatz**: Einsatz ohne Ersatz im Team (`offen`) zeigt sofort passende Leute (`GET /api/market?cover=1`), sonst per Taste. Auftrag und Einsatz hängen über `Gig.cover` zusammen (`coverState`, Zustand `markt`).
 - Objekt im Fenster „Wo bist du gerade?" wählen startet keine Zeit. Nur „Schicht starten" startet.
+- **Frische Objekte** kommen für Web und iOS aus `GET /api/sites/fresh` (nur der Server kennt den Plan aller). Web: `FreshSite.tsx`, `DayCard`, `TeamNow` in `TeamLive.tsx`.

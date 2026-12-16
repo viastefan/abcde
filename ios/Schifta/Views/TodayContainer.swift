@@ -20,17 +20,14 @@ struct TodayContainer: View {
 
     @State private var selectedId: String?
     @State private var invitations: [Invitation] = []
+    @State private var freshNames: Set<String> = []
 
     /// Neu angelegt, noch nie geplant und noch nicht bearbeitet: steht trotzdem schon hier (nur Leitung).
     private var fresh: [JobSite] {
         guard isLead, state.activeShift == nil else { return [] }
-        let planned = Set(state.schedule.map { name($0).lowercased() })
-        let worked = Set(state.shifts.compactMap { $0.label?.lowercased() })
-        return state.sites.filter { s in
-            guard let at = ISODate.parse(s.addedAt), now.timeIntervalSince(at) < 14 * 86_400 else { return false }
-            let n = s.name.lowercased()
-            return !planned.contains(n) && !worked.contains(n)
-        }
+        // Ob jemand anderes dort schon eingeteilt ist, weiß nur der Server. Der eigene Plan kommt sofort dazu.
+        let used = Set(state.schedule.map { name($0).lowercased() } + state.shifts.compactMap { $0.label?.lowercased() })
+        return state.sites.filter { freshNames.contains($0.name.lowercased()) && !used.contains($0.name.lowercased()) }
         .sorted { ($0.addedAt ?? "") > ($1.addedAt ?? "") }
     }
     /// Im Fenster gewählt, steht aber nicht im Plan von heute: bekommt die große Karte, startet aber noch nicht.
@@ -271,8 +268,11 @@ struct TodayContainer: View {
         .animation(.schifta, value: current?.id)
         .animation(.schifta, value: doneCount)
         .animation(.schifta, value: fresh.map(\.id))
-        .task(id: "\(fresh.count)|\(state.company?.members?.items.count ?? 0)") {
-            guard !fresh.isEmpty else { return }
+        .task(id: "\(state.sites.count)|\(state.company?.members?.items.count ?? 0)|\(state.livePulse)|\(state.planTick)") {
+            guard isLead else { return }
+            struct New: Decodable { struct Site: Decodable { var name: String }; var sites: [Site]? }
+            if let r: New = try? await state.api.get("api/sites/fresh") { withAnimation(.schifta) { freshNames = Set((r.sites ?? []).map { $0.name.lowercased() }) } }
+            guard !freshNames.isEmpty else { return }
             if let r: InvitationsResponse = try? await state.api.get("api/admin/invitations") { withAnimation(.schifta) { invitations = r.invitations?.items ?? [] } }
         }
         .animation(.spring(response: 0.55, dampingFraction: 0.82), value: ended.map(\.id))

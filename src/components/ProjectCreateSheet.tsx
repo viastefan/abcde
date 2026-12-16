@@ -25,6 +25,8 @@ import SiteLookFields, { currentSiteLook, newSiteLook, saveSiteLook, type SiteLo
 import type { JobSite } from "@/lib/types";
 import { ServicePicker } from "./OnSite";
 import type { Service } from "@/lib/onsite-data";
+import { useT } from "@/lib/i18n/client";
+import ObjectIcon from "./ObjectIcon";
 import Sheet from "./Sheet";
 import AddressSearch, { type Addr } from "./AddressSearch";
 
@@ -57,6 +59,7 @@ export default function ProjectCreateSheet({
 }) {
   const editing = Boolean(site);
   const [name, setName] = useState("");
+  const { t } = useT();
   const [search, setSearch] = useState("");
   const [street, setStreet] = useState("");
   const [zip, setZip] = useState("");
@@ -213,7 +216,7 @@ export default function ProjectCreateSheet({
           const r = await fetch("/api/company", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "invite", email: p.email, role: p.role }),
+            body: JSON.stringify({ action: "invite", email: p.email, role: p.role, site: name.trim() }),
           }).catch(() => null);
           const d = r ? await r.json().catch(() => ({})) : {};
           if (r?.ok) {
@@ -223,7 +226,7 @@ export default function ProjectCreateSheet({
             out.push({ email: p.email, role: p.role, ok: false, sent: false, error: (d as { error?: string }).error || "Einladung fehlgeschlagen." });
           }
         }
-        if (out.length) {
+        {
           window.dispatchEvent(new Event(SITES_CHANGED_EVENT));
           onCreated?.();
           setResults(out);
@@ -294,17 +297,18 @@ export default function ProjectCreateSheet({
       <div className="pcs">
         {results ? (
           <div className="pcs-done">
+            <div className="pcs-added" aria-hidden><ObjectIcon name={name.trim()} size={116} /><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5.5 12.6 4.3 4.3 8.700-9.400" /></svg></i></div>
             <h3 className="pcs-h">
-              Projekt gespeichert.{" "}
+              {t("fs.added", { name: name.trim() })}{" "}
               <span className="pcs-h2">
-                {results.every((r) => r.ok && r.sent)
+                {!results.length ? t("fs.sub") : results.every((r) => r.ok && r.sent)
                   ? "Alle Einladungen sind per Mail raus."
                   : demo
                     ? "Im Demo-Konto gehen keine echten Mails raus."
                     : "Bei manchen ging die Mail nicht raus, teile den Link direkt."}
               </span>
             </h3>
-            <ul className="pcs-res">
+            {results.length > 0 && <ul className="pcs-res">
               {results.map((r) => (
                 <li key={r.email} className={r.ok ? (r.sent ? "is-ok" : "is-link") : "is-err"}>
                   <span className="pcs-av" aria-hidden>{r.email.slice(0, 1).toUpperCase()}</span>
@@ -325,8 +329,9 @@ export default function ProjectCreateSheet({
                   )}
                 </li>
               ))}
-            </ul>
-            <button type="button" className="pcs-save" onClick={onClose}>Fertig</button>
+            </ul>}
+            <button type="button" className="pcs-save" onClick={() => { onClose(); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "home" } })); }}>{t("fs.today")}</button>
+            <button type="button" className="pcs-next" onClick={() => { onClose(); window.setTimeout(() => window.dispatchEvent(new CustomEvent("schifta:create", { detail: "shift" })), 320); }}>{t("fs.plan")}</button>
           </div>
         ) : (
         <>
