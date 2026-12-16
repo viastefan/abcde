@@ -137,14 +137,12 @@ so schnell bearbeitet werden. Sonst den Satz anpassen.
 
 ## 3. Offene Punkte vor der Einreichung
 
-1. **Melde-Weg im Chat:** Apple erwartet bei nutzergenerierten Inhalten
-   einen Weg zu melden, einen Weg zu blockieren und eine zeitnahe Reaktion.
-   Melden läuft per Mail, Ausblenden nur auf dem Gerät. Für einen
-   firmeninternen Chat ist das vertretbar, eine Melde-Route in der API
-   (mit Eingang bei der Leitung) wäre belastbarer.
-2. **Konto löschen in der Demo:** Der Server schützt `deleteAccount` nicht
-   gegen Demo-Sitzungen. Die App ruft die Route in der Demo deshalb nicht
-   auf und sagt das offen. Besser wäre ein Schutz auf dem Server.
+1. **Chat (Richtlinie 1.2), seit 16.12.2026 gebaut:** Regeln vor der ersten
+   Nachricht, Melden mit Grund an die Leitung (über die einzige Leitung an
+   das Schifta-Team), Entfernen für alle, Blockieren auf dem Server.
+   Noch am Gerät prüfen. Meldungen an support@schifta.de müssen innerhalb
+   von 24 Stunden beantwortet werden, dafür braucht es ein gelesenes Postfach.
+2. **Konto löschen in der Demo:** erledigt, der Server lehnt es ab.
 3. **Neues Konto ohne Firma:** Wer sich in der App zum ersten Mal anmeldet
    und keiner Firma angehört, sieht „Heute“ mit eigener Schicht. Firma
    gründen, Team einladen und Einladungen annehmen gibt es in der App noch

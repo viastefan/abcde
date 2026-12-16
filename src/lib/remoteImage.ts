@@ -50,7 +50,7 @@ export async function fetchImageAsDataUrl(raw: string): Promise<{ dataUrl: strin
     const res = await fetch(u, {
       redirect: "manual",
       signal: AbortSignal.timeout(8000),
-      headers: { Accept: "image/webp,image/png,image/jpeg;q=0.9", "User-Agent": "Schifta/1.0 (+https://cleum.vercel.app)" },
+      headers: { Accept: "image/webp,image/png,image/jpeg;q=0.9", "User-Agent": "Schifta/1.0 (+https://www.schifta.de)" },
     }).catch(() => null);
     if (!res) return { error: "fetch" };
     if (res.status >= 300 && res.status < 400) {

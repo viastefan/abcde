@@ -9,6 +9,7 @@ import { useDetailLevel } from "@/lib/detail-nav";
 
 import { WordLoader } from "./Logo";
 import ChatThread, { ChatFace } from "./ChatThread";
+import { BlockedList, OpenReports, useSafety } from "./ChatSafety";
 /**
  * Team-Chat (Bündel 3): Konversationsliste mit Ungelesen-Markierung,
  * Verlauf je Person. Geschrieben wird über das EINE globale
@@ -19,7 +20,7 @@ import ChatThread, { ChatFace } from "./ChatThread";
  */
 
 type Person = { name: string; email: string; role: string; avatarUrl?: string; site?: string; members?: { name: string; email: string; avatarUrl?: string }[] };
-type Convo = { person: Person; lastMessage?: { body: string; createdAt: string; fromEmail: string; fromName?: string }; unread: number };
+type Convo = { person: Person; blocked?: boolean; lastMessage?: { body: string; createdAt: string; fromEmail: string; fromName?: string }; unread: number };
 function timeLabel(iso: string, locale: string): string {
   const d = new Date(iso);
   const today = new Date();
@@ -35,6 +36,7 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
   const [myEmail, setMyEmail] = useState("");
   const [openEmail, setOpenEmail] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const safety = useSafety();
   const [wide, setWide] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
@@ -46,7 +48,8 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
   // Am Desktop ist immer ein Gespräch offen: zuerst das mit der neuesten Nachricht.
   useEffect(() => {
     if (!wide || openEmail || !conversations.length) return;
-    const best = [...conversations].sort((a, b) => (b.lastMessage?.createdAt || "").localeCompare(a.lastMessage?.createdAt || ""))[0];
+    const best = [...conversations].sort((a, b) => (b.lastMessage?.createdAt || "").localeCompare(a.lastMessage?.createdAt || "")).find((c) => !c.blocked);
+    if (!best) return;
     setOpenEmail(best.person.email);
   }, [wide, openEmail, conversations]);
 
@@ -121,10 +124,8 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
   // Composer hat eine Nachricht geschickt → Verlauf sofort neu laden.
   useEffect(() => {
     const onSent = () => {
-      if (openEmail) {
-        void loadThread(openEmail);
-        void loadOverview();
-      }
+      if (openEmail) void loadThread(openEmail);
+      void loadOverview();
     };
     window.addEventListener("schifta:chat-sent", onSent);
     return () => window.removeEventListener("schifta:chat-sent", onSent);
@@ -148,6 +149,8 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
       myEmail={myEmail}
       messages={messages}
       pane={wide}
+      rules={safety ? safety.rules : true}
+      blocked={Boolean(safety?.blocked.some((b) => b.email === partner.email))}
       onSent={async () => {
         await loadThread(partner.email);
         void loadOverview();
@@ -160,7 +163,7 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
   const q = query.trim().toLowerCase();
   const shown = conversations.filter((c) => !q || c.person.name.toLowerCase().includes(q) || c.person.members?.some((m) => m.name.toLowerCase().includes(q)));
   const groups = shown.filter((c) => c.person.role === "room");
-  const direct = shown.filter((c) => c.person.role !== "room");
+  const direct = shown.filter((c) => c.person.role !== "room" && !c.blocked);
   const row = (c: Convo) => {
     const mine = c.lastMessage?.fromEmail === myEmail;
     const who = mine ? tr("chat.youPrefix") : c.person.role === "room" && c.lastMessage?.fromName ? `${c.lastMessage.fromName.split(" ")[0]}: ` : "";
@@ -190,8 +193,10 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("chat.search")} aria-label={tr("chat.search")} />
           </label>
           {conversations.length === 0 && <EmptyState title={tr("chat.noMembers")} />}
+          <OpenReports s={safety} />
           {groups.length > 0 && <><h3>{tr("chat.groups")}</h3><ul>{groups.map(row)}</ul></>}
           {direct.length > 0 && <><h3>{tr("chat.direct")}</h3><ul>{direct.map(row)}</ul></>}
+          <BlockedList s={safety} />
         </div>
         {wide && <div className="tc-main">{thread || <p className="tc-pick">{tr("chat.pick")}</p>}</div>}
       </div>

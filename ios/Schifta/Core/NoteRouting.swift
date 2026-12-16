@@ -3,7 +3,7 @@ import SwiftUI
 /// Wohin eine Nachricht führt (Stefan, 16.12.2026): ein Tipp bringt dich genau dorthin, wo es
 /// etwas zu tun gibt, aus den Nachrichten, von „Heute" und aus einer Push-Mitteilung.
 enum NoteTarget: Identifiable {
-    case site, siteAven, importSites, connectors, task, invite, plan, material, contracts, inspections, documents, autopilot, objects
+    case site, siteAven, importSites, connectors, task, invite, plan, material, contracts, protection, inspections, documents, autopilot, objects
     case shift(ShiftTarget)
     var id: String { if case .shift(let s) = self { return "shift-\(s.id)" }; return "\(self)" }
 }
@@ -21,7 +21,8 @@ extension AppState {
         case "rooms", "service": noteTarget = .objects; return
         default: break
         }
-        if k == "chat.message" { openChat() }
+        if k == "wage.change" { noteTarget = .protection }
+        else if k.hasPrefix("chat") { openChat() }
         else if k == "invite" { if lens == .admin { UserDefaults.standard.set(0, forKey: "schifta.team.mode"); selectedTab = 1 } else { selectedTab = 0 } }
         else if k == "assignment" || k.hasPrefix("plan") || k.hasPrefix("cover") || k.hasPrefix("swap") || k.hasPrefix("shift") { route(.plan) }
         else if k.hasPrefix("absence") { route(.absences) }
@@ -76,6 +77,7 @@ struct NoteSheets: ViewModifier {
                 case .shift(let s): ShiftDetailSheet(target: s)
                 case .material: NavigationStack { MaterialNativeView() }
                 case .contracts: NavigationStack { ContractsNativeView() }
+                case .protection: NavigationStack { ProtectionView() }
                 case .inspections: NavigationStack { InspectionsNativeView() }
                 case .documents: NavigationStack { DocumentsNativeView() }
                 case .autopilot: NavigationStack { PlanningView() }

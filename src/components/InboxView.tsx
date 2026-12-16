@@ -16,6 +16,7 @@ import { useT } from "@/lib/i18n/client";
 /** Das passende 3D-Zeichen je Art, dieselben wie in der Seitenleiste. */
 const KIND_ICON: Record<string, string> = {
   "chat.message": "chat",
+  "chat.report": "chat",
   invite: "team",
   "shift.start": "uhr",
   "shift.done": "uhr",
@@ -85,7 +86,7 @@ const MODULES: { id: ModuleId; title: string; kinds: string[] }[] = [
     title: "Schichten & Einsätze",
     kinds: ["market.new", "market.booked", "market.decision", "market.message", "assignment", "cover.assigned", "shift.start", "shift.done", "shift.reminder", "plan.release", "plan.response", "geo.flag", "inspection"],
   },
-  { id: "team", title: "Team & Chat", kinds: ["chat.message", "invite"] },
+  { id: "team", title: "Team & Chat", kinds: ["chat.message", "chat.report", "invite"] },
   { id: "system", title: "Berichte & System", kinds: ["report", "room.done", "service.due", "device.due", "game.reward", "contract.deadline"] },
 ];
 

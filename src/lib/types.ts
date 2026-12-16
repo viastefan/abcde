@@ -1450,6 +1450,7 @@ export type NotificationKind =
   | "time.decision" // Zeiten freigegeben / zurückgeschickt (an den Mitarbeiter)
   | "inspection" // neue Kontrolle/Rundgang zu einem Objekt
   | "geo.flag" // Start außerhalb des Orts-Radius (an den Admin)
+  | "chat.report" // Nachricht gemeldet (an die Leitung) oder geprüft (an die Person)
   | "chat.message" // neue Chat-Nachricht (an den Empfänger)
   | "material.request" // neue Materialbestellung (an den Admin)
   | "material.status" // Status einer Materialbestellung geändert (an den Besteller)
@@ -1565,6 +1566,8 @@ export type ChatMessage = {
   createdAt: string;
   /** Gesetzt, sobald der Empfänger die Konversation geöffnet hat. */
   readAt?: string;
+  /** Nach einer Meldung von der Leitung entfernt (lib/chat-safety.ts). */
+  removedAt?: string;
 };
 
 /** Materialbestellung: Positionen als Freitext (Artikel + Menge). */

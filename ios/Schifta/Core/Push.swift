@@ -85,7 +85,7 @@ final class Push: ObservableObject {
     struct Group: Identifiable { let id: String; let icon: String; let title: String; let kinds: [String] }
     /// Sechs Gruppen statt dreißig Schalter. Einzeln geht es im Web unter Benachrichtigungen.
     static var groups: [Group] {
-        [Group(id: "team", icon: "i3d-chat", title: T("Nachrichten und Team"), kinds: ["chat.message", "invite", "game.reward"]),
+        [Group(id: "team", icon: "i3d-chat", title: T("Nachrichten und Team"), kinds: ["chat.message", "chat.report", "invite", "game.reward"]),
          Group(id: "plan", icon: "i3d-kalender", title: T("Einsätze und Plan"), kinds: ["assignment", "plan.release", "plan.response", "cover.assigned", "swap.request", "swap.decision", "shift.request", "shift.decision"]),
          Group(id: "dienst", icon: "i3d-uhr", title: T("Dienst und Zeiten"), kinds: ["shift.start", "shift.done", "task.done", "geo.flag", "wage.paid", "wage.change", "time.decision"]),
          Group(id: "antrag", icon: "i3d-sanduhr", title: T("Anträge"), kinds: ["absence.request", "absence.decision", "correction.request", "correction.decision", "location.request", "location.decision"]),

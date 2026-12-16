@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { chatPath, convoKey, listCompanyMessages, listConversation, markRoomRead, ROOM, roomKey, roomReads } from "@/lib/chat";
 import { chatContext, partner, roomList } from "@/lib/chat-people";
 import { ownFiles, previewOf } from "@/lib/chat-files";
+import { chatSettings, talkStop } from "@/lib/chat-safety";
 import { notifyUser } from "@/lib/notify";
 import { putJson } from "@/lib/store";
 import type { ChatMessage } from "@/lib/types";
@@ -26,16 +27,21 @@ export async function GET(req: Request) {
     const room = withParam.startsWith(ROOM);
     const person = room ? (await roomList({ people, me, company })).find((r) => r.email === withParam) : partner(ctx, withParam);
     if (!person) return NextResponse.json({ error: "Person nicht im Team gefunden." }, { status: 404 });
-    const messages = await listConversation(company.id, room ? roomKey(withParam) : convoKey(myEmail, person.email));
+    const { blocked } = await chatSettings(company.id, myEmail);
+    const messages = (await listConversation(company.id, room ? roomKey(withParam) : convoKey(myEmail, person.email))).filter((m) => !room || !blocked.includes(m.fromEmail));
     return NextResponse.json({
       company: { id: company.id, name: company.name },
       me: { email: myEmail, name: me.name },
       partner: person,
+      ...(blocked.includes(person.email) ? { blocked: true } : {}),
       messages,
     });
   }
 
-  const [all, rooms, reads] = await Promise.all([listCompanyMessages(company.id), roomList({ people, me, company }), roomReads(company.id, myEmail)]);
+  const [every, rooms, reads, settings] = await Promise.all([listCompanyMessages(company.id), roomList({ people, me, company }), roomReads(company.id, myEmail), chatSettings(company.id, myEmail)]);
+  const gone = new Set(settings.blocked);
+  // Wer blockiert ist, zählt nirgends mehr: keine Vorschau, kein Punkt.
+  const all = every.filter((m) => !gone.has(m.fromEmail));
   const groups = rooms.map((r) => {
     const key = roomKey(r.email);
     const thread = all.filter((m) => m.convoKey === key);
@@ -56,7 +62,8 @@ export async function GET(req: Request) {
       const unread = thread.filter((m) => m.toEmail === myEmail && !m.readAt).length;
       return {
         person: p,
-        lastMessage: last
+        ...(gone.has(p.email) ? { blocked: true } : {}),
+        lastMessage: last && !gone.has(p.email)
           ? { body: previewOf(last), createdAt: last.createdAt, fromEmail: last.fromEmail }
           : undefined,
         unread,
@@ -71,6 +78,7 @@ export async function GET(req: Request) {
     me: { email: myEmail, name: me.name },
     conversations,
     totalUnread,
+    rules: Boolean(settings.rulesAt),
   });
 }
 
@@ -136,9 +144,12 @@ export async function POST(req: Request) {
     };
     await putJson(chatPath(company.id, message.convoKey, message.id), message);
     await markRoomRead(company.id, from, target);
+    // Wer mich blockiert hat, bekommt auch aus der Gruppe nichts von mir.
+    const others = (room.members || []).filter((m) => m.email !== from);
+    const shut = await Promise.all(others.map(async (m) => (await chatSettings(company.id, m.email)).blocked.includes(from)));
     await Promise.all(
-      (room.members || [])
-        .filter((m) => m.email !== from)
+      others
+        .filter((_, i) => !shut[i])
         .map((m) => notifyUser({ userEmail: m.email, companyId: company.id, kind: "chat.message", title: `${me.name.split(" ")[0]} in ${room.name}`, body: short.length > 140 ? `${short.slice(0, 140)}…` : short }).catch(() => undefined)),
     );
     return NextResponse.json({ message, sick: await sickHint(company, from, text) }, { status: 201 });
@@ -146,6 +157,8 @@ export async function POST(req: Request) {
   const person = partner(ctx, target);
   if (!person) return NextResponse.json({ error: "Person nicht im Team gefunden." }, { status: 404 });
   const myEmail = me.email.toLowerCase();
+  const stop = await talkStop(company.id, myEmail, person.email, person.name);
+  if (stop) return NextResponse.json({ error: stop, reason: "blocked" }, { status: 403 });
   const message: ChatMessage = {
     id: randomUUID(),
     companyId: company.id,

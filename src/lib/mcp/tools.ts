@@ -439,6 +439,9 @@ export const MCP_TOOLS: ToolDef[] = [
         return { ok: false, data: { error }, summary: error };
       }
       const myEmail = ctx.user.email.toLowerCase();
+      const { talkStop } = await import("../chat-safety");
+      const stop = await talkStop(ctx.company.id, myEmail, person.email, person.name);
+      if (stop) return { ok: false, data: { error: stop }, summary: stop };
       const message = {
         id: randomUUID(),
         companyId: ctx.company.id,

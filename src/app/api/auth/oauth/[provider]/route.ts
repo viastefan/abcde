@@ -59,6 +59,14 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
     return NextResponse.redirect(new URL(`${backTo}?oauth=${provider}-off${inviteQs}${utmQs}`, url.origin));
   }
 
+  // Start und Rückweg müssen auf derselben Adresse liegen, sonst fehlt dort das State-Cookie.
+  const home = appBaseUrl(url.origin);
+  if (process.env.NODE_ENV === "production" && home !== url.origin && url.searchParams.get("hop") !== "1") {
+    const there = new URL(url.pathname + url.search, home);
+    there.searchParams.set("hop", "1");
+    return NextResponse.redirect(there);
+  }
+
   const state = randomBytes(24).toString("hex");
   const hintRaw = (url.searchParams.get("hint") || "").trim().slice(0, 120);
   const hint = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(hintRaw) ? hintRaw : "";

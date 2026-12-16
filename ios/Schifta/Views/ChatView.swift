@@ -1,19 +1,6 @@
 import SwiftUI
 import UIKit
 
-/// Personen, die jemand für sich ausgeblendet hat (nur auf diesem Gerät).
-enum HiddenPeople {
-    private static let key = "schifta.ausgeblendet"
-
-    static func load() -> Set<String> {
-        Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
-    }
-
-    static func save(_ value: Set<String>) {
-        UserDefaults.standard.set(Array(value).sorted(), forKey: key)
-    }
-}
-
 /// Team-Chat: eine Zeile je Person. Daten: `GET /api/chat`.
 struct ChatListView: View {
     /// Auf der Team-Seite: Kopf, Titel und Umschalter kommen von dort.
@@ -21,10 +8,10 @@ struct ChatListView: View {
     @EnvironmentObject private var state: AppState
     @State private var conversations: [ChatConversation] = []
     @State private var loaded = false
-    @State private var hidden: Set<String> = HiddenPeople.load()
+    @ObservedObject private var safety = ChatSafety.shared
+    @State private var askBlock: ChatPerson?
 
-    private var visible: [ChatConversation] { conversations.filter { !hidden.contains($0.id) } }
-    private var hiddenList: [ChatConversation] { conversations.filter { hidden.contains($0.id) } }
+    private var visible: [ChatConversation] { conversations.filter { !safety.isBlocked($0.person.email) } }
 
     var body: some View {
         if embedded { list } else {
@@ -44,42 +31,34 @@ struct ChatListView: View {
                             text: T("Der Chat verbindet dich mit den Menschen in deiner Firma.")
                         )
                     }
+                    ChatReportsSection()
                     if visible.contains(where: \.person.isRoom) { SectionTitle(text: T("Gruppen")) }
                     ForEach(visible.sorted { $0.person.isRoom && !$1.person.isRoom }) { convo in
                         if !convo.person.isRoom, convo.id == visible.first(where: { !$0.person.isRoom })?.id, visible.contains(where: \.person.isRoom) {
                             SectionTitle(text: T("Direkt")).padding(.top, 16)
                         }
                         NavigationLink {
-                            ChatThreadView(person: convo.person, onHide: convo.person.isRoom ? nil : { hide(convo.person) })
+                            ChatThreadView(person: convo.person)
                         } label: {
                             ConversationCard(convo: convo, myEmail: state.me?.email.lowercased() ?? "")
                         }
                         .buttonStyle(PressStyle())
                         .contextMenu {
-                            Button(role: .destructive) {
-                                hide(convo.person)
-                            } label: {
-                                Label(T("Person ausblenden"), systemImage: "eye.slash")
+                            if !convo.person.isRoom {
+                                Button(role: .destructive) { askBlock = convo.person } label: { Label(T("Person blockieren"), systemImage: "hand.raised") }
                             }
                         }
                     }
-                    if !hiddenList.isEmpty {
-                        SectionTitle(text: T("Ausgeblendet"))
-                            .padding(.top, 16)
-                        ForEach(hiddenList) { convo in
+                    if !safety.blocked.isEmpty {
+                        SectionTitle(text: T("Blockiert")).padding(.top, 16)
+                        ForEach(safety.blocked) { p in
                             Card(padding: 18) {
                                 HStack(spacing: 14) {
-                                    Avatar(name: convo.person.displayName, email: convo.person.email)
-                                    Text(convo.person.displayName)
-                                        .font(Typo.strong)
-                                        .foregroundStyle(Palette.soft)
+                                    Avatar(name: p.name, email: p.email)
+                                    Text(p.name).font(Typo.strong).foregroundStyle(Palette.soft)
                                     Spacer(minLength: 8)
-                                    Button(T("Einblenden")) {
-                                        hidden.remove(convo.id)
-                                        HiddenPeople.save(hidden)
-                                    }
-                                    .font(Typo.small.weight(.semibold))
-                                    .foregroundStyle(Palette.primary)
+                                    Button(T("Entsperren")) { Task { await safety.post(state, ["action": "unblock", "email": p.email]); await load() } }
+                                        .font(Typo.small.weight(.semibold)).foregroundStyle(Palette.link)
                                 }
                             }
                         }
@@ -93,14 +72,11 @@ struct ChatListView: View {
             .pageBackground()
             .refreshable { await load() }
             .task { await load() }
-    }
-
-    private func hide(_ person: ChatPerson) {
-        hidden.insert(person.id)
-        HiddenPeople.save(hidden)
+            .blockDialog($askBlock)
     }
 
     private func load() async {
+        await safety.load(state)
         if !loaded, let cached = state.api.cached(ChatOverview.self, key: "chat") {
             conversations = cached.conversations?.items ?? []
         }
@@ -108,7 +84,7 @@ struct ChatListView: View {
             let res: ChatOverview = try await state.api.get("api/chat", cacheKey: "chat")
             let fresh = res.conversations?.items ?? []
             if fresh != conversations { conversations = fresh }
-            state.chatUnread = fresh.filter { !hidden.contains($0.id) }.reduce(0) { $0 + ($1.unread ?? 0) }
+            state.chatUnread = fresh.reduce(0) { $0 + ($1.unread ?? 0) }
         } catch {
             if conversations.isEmpty { state.notice = state.handle(error) } else { state.handle(error) }
         }
@@ -158,14 +134,12 @@ struct ConversationCard: View {
 /// Verlauf mit einer Person. Lesen: `GET /api/chat?with=<email>`,
 /// senden: `POST /api/chat` mit `toEmail` und `body`,
 /// gelesen: `PATCH /api/chat` mit `action: "read"`, `with`.
-/// Eine fremde Nachricht lässt sich melden (langes Drücken).
+/// Eine fremde Nachricht lässt sich melden (langes Drücken), eine Person blockieren (ChatSafety.swift).
 struct ChatThreadView: View {
     @EnvironmentObject private var state: AppState
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
+    @ObservedObject private var safety = ChatSafety.shared
 
     let person: ChatPerson
-    var onHide: (() -> Void)? = nil
 
     @State private var messages: [ChatMessage] = []
     @State private var loaded = false
@@ -174,7 +148,8 @@ struct ChatThreadView: View {
     @State private var files: [ChatDraftFile] = []
     /// Fortschritt beim Hochladen, 0 bis 1.
     @State private var progress: Double = 0
-    @State private var showMailFallback = false
+    @State private var reporting: ChatMessage?
+    @State private var askBlock: ChatPerson?
     /// Letzte Gruppen-Nachricht, die schon als gelesen gemeldet ist.
     @State private var readUpTo: String?
     @FocusState private var composerFocused: Bool
@@ -188,7 +163,7 @@ struct ChatThreadView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 10) {
-                    if loaded && messages.isEmpty {
+                    if loaded && messages.isEmpty && !blocked && safety.rules {
                         intro
                     }
                     ForEach(messages) { message in
@@ -206,19 +181,14 @@ struct ChatThreadView: View {
             }
         }
         .pageBackground()
-        .safeAreaInset(edge: .bottom) { composer }
+        .safeAreaInset(edge: .bottom) { foot }
         .navigationTitle(person.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if let onHide {
+            if !person.isRoom, !blocked {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Button(role: .destructive) {
-                            onHide()
-                            dismiss()
-                        } label: {
-                            Label(T("Person ausblenden"), systemImage: "eye.slash")
-                        }
+                        Button(role: .destructive) { askBlock = person } label: { Label(T("Person blockieren"), systemImage: "hand.raised") }
                     } label: {
                         HeadIcon("ellipsis")
                     }
@@ -226,14 +196,13 @@ struct ChatThreadView: View {
                 }
             }
         }
-        .alert(T("Nachricht melden"), isPresented: $showMailFallback) {
-            Button(T("Adresse kopieren")) { UIPasteboard.general.string = AppConfig.supportEmail }
-            Button(T("Schließen"), role: .cancel) {}
-        } message: {
-            Text(T("Auf diesem Gerät ist kein Mail-Programm eingerichtet. Schreib uns bitte an %@.", AppConfig.supportEmail))
+        .blockDialog($askBlock)
+        .sheet(item: $reporting, onDismiss: { Task { await load() } }) { m in
+            ChatReportSheet(message: m, with: person.email, name: m.fromName ?? person.displayName).presentationDetents(Metrics.tall).schiftaSheet()
         }
         .onChange(of: state.livePulse) { _, _ in Task { await load() } }
         .task {
+            await safety.load(state)
             if let cached = state.api.cached(ChatThreadResponse.self, key: cacheKey) {
                 messages = cached.messages?.items ?? []
             }
@@ -242,6 +211,25 @@ struct ChatThreadView: View {
                 await load()
                 try? await Task.sleep(nanoseconds: 8_000_000_000)
             }
+        }
+    }
+
+    private var blocked: Bool { !person.isRoom && safety.isBlocked(person.email) }
+
+    /// Unten steht das Feld, vor der ersten Nachricht die Chat-Regeln, bei Blockierten der Weg zurück.
+    @ViewBuilder private var foot: some View {
+        if blocked { ChatBlockedBar(person: person).padding(.horizontal, Metrics.pagePadding).padding(.vertical, 10).background(Palette.paper) }
+        else if !safety.rules { ChatRulesCard().padding(.horizontal, Metrics.pagePadding).padding(.vertical, 10).background(Palette.paper) }
+        else { composer }
+    }
+
+    /// Kopieren und Melden, an Text, Bildern und Standort gleich.
+    @ViewBuilder private func menu(_ message: ChatMessage, mine: Bool) -> some View {
+        if let t = message.body, !t.isEmpty {
+            Button { UIPasteboard.general.string = t } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") }
+        }
+        if !mine {
+            Button(role: .destructive) { reporting = message } label: { Label(T("Nachricht melden"), systemImage: "exclamationmark.bubble") }
         }
     }
 
@@ -254,28 +242,16 @@ struct ChatThreadView: View {
                     Text(message.fromName?.split(separator: " ").first.map(String.init) ?? "").font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
                 }
             }
-            if let list = message.files?.items, !list.isEmpty { ChatFileList(files: list, mine: mine) }
-            if let place = message.place { ChatPlaceCard(place: place, name: message.fromName ?? T("Standort")) }
+            if let list = message.files?.items, !list.isEmpty { ChatFileList(files: list, mine: mine).contextMenu { menu(message, mine: mine) } }
+            if let place = message.place { ChatPlaceCard(place: place, name: message.fromName ?? T("Standort")).contextMenu { menu(message, mine: mine) } }
+            if message.removedAt != nil { Text(T("Nachricht entfernt")).font(Typo.body).foregroundStyle(Palette.faint).padding(.horizontal, 16).padding(.vertical, 11).background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous)) }
             if let text = message.body, !text.isEmpty { Text(text)
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 11)
                 .background(mine ? Palette.fieldSoft : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-                .contextMenu {
-                    Button {
-                        UIPasteboard.general.string = message.body ?? ""
-                    } label: {
-                        Label(T("Kopieren"), systemImage: "doc.on.doc")
-                    }
-                    if !mine {
-                        Button(role: .destructive) {
-                            report(message)
-                        } label: {
-                            Label(T("Nachricht melden"), systemImage: "exclamationmark.bubble")
-                        }
-                    }
-                }
+                .contextMenu { menu(message, mine: mine) }
             }
             Text(Fmt.stamp(iso: message.createdAt))
                 .font(Typo.small)
@@ -409,34 +385,21 @@ struct ChatThreadView: View {
             sending = false
         }
     }
+}
 
-    /// Melden: Es gibt dafür keine API-Route. Darum öffnet sich eine
-    /// vorbereitete Mail an die Adresse aus dem Impressum.
-    private func report(_ message: ChatMessage) {
-        let lines = [
-            T("Ich melde diese Nachricht aus dem Team-Chat:"),
-            "",
-            T("Von: %@", message.fromName ?? person.displayName),
-            T("Zeit: %@", message.createdAt ?? ""),
-            T("Kennung: %@", message.id),
-            T("Text: %@", message.body ?? ""),
-            "",
-            T("Grund der Meldung:"),
-            "",
-        ]
-        var components = URLComponents()
-        components.scheme = "mailto"
-        components.path = AppConfig.supportEmail
-        components.queryItems = [
-            URLQueryItem(name: "subject", value: T("Schifta: Nachricht melden")),
-            URLQueryItem(name: "body", value: lines.joined(separator: "\n")),
-        ]
-        guard let url = components.url else {
-            showMailFallback = true
-            return
-        }
-        openURL(url) { accepted in
-            if !accepted { showMailFallback = true }
+extension View {
+    /// Vor dem Blockieren sagen, was es heißt.
+    func blockDialog(_ person: Binding<ChatPerson?>) -> some View { modifier(BlockDialog(person: person)) }
+}
+private struct BlockDialog: ViewModifier {
+    @EnvironmentObject private var state: AppState
+    @Binding var person: ChatPerson?
+    func body(content: Content) -> some View {
+        content.confirmationDialog(T("%@ blockieren?", person?.displayName ?? ""), isPresented: Binding(get: { person != nil }, set: { if !$0 { person = nil } }), titleVisibility: .visible, presenting: person) { p in
+            Button(T("Blockieren"), role: .destructive) { Task { if await ChatSafety.shared.post(state, ["action": "block", "email": p.email]) != nil { Haptics.notify(.success) } } }
+            Button(T("Abbrechen"), role: .cancel) {}
+        } message: { _ in
+            Text(T("Ihr könnt euch dann nicht mehr direkt schreiben, und in Gruppen siehst du die Nachrichten nicht. Einsätze und Freigaben kommen weiter an."))
         }
     }
 }

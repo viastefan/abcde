@@ -94,6 +94,7 @@ const KIND_GROUPS: { title: string; icon: string; kinds: Row[] }[] = [
     icon: "chat",
     kinds: [
       { kind: "chat.message", label: "Chat" },
+      { kind: "chat.report", label: "Gemeldete Nachrichten" },
       { kind: "invite", label: "Einladungen und neue Leute" },
       { kind: "game.reward", label: "Punkte und Prämien", me: true },
     ],
