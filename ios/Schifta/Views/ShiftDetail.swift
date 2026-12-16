@@ -245,9 +245,6 @@ struct ShiftDetailSheet: View {
         }
         .padding(22)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            LiveGlow(paused: shift.isPaused).clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-        }
         .background(
             CardWave(color: tint, calm: shift.isPaused),
             in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
