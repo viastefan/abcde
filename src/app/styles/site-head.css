@@ -1682,3 +1682,11 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
   .site-scope main .hero-stage .hero-ap-h1 { font-size: clamp(24px, 6.6vw, 29px) !important; }
   .site-scope main .hero-stage .hero-ap-links { width: min(320px, 100%) !important; margin-left: auto !important; margin-right: auto !important; }
 }
+
+/* Handy: Header im Hero kleiner und etwas höher im Container */
+@media (max-width: 639px) {
+  html.hero-on .site-head .site-nav-in { transform: translateY(-9px); height: 48px !important; }
+  html.hero-on .site-head .site-nav-in > a:first-child { zoom: .8; }
+  html.hero-on .site-head .site-nav-in .scj-btn { height: 34px !important; font-size: 14px !important; zoom: .86; }
+  html.hero-on .site-head .site-nav-in button[class*="h-[34px]"] { zoom: .84; }
+}
