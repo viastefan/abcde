@@ -1,6 +1,7 @@
 package de.schifta.app.ui.components
 
 import android.graphics.Bitmap
+import android.graphics.Canvas as BitmapCanvas
 import android.provider.Settings
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
