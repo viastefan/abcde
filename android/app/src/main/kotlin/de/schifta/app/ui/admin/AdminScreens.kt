@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,7 +24,6 @@ import de.schifta.app.core.ProfileResponse
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.components.Avatar
 import de.schifta.app.ui.components.EmptyState
-import de.schifta.app.ui.components.NavRow
 import de.schifta.app.ui.components.Page
 import de.schifta.app.ui.components.ResourceList
 import de.schifta.app.ui.components.RowGroup
@@ -38,6 +34,7 @@ import de.schifta.app.ui.home.HomeHeader
 import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.web.Area
 import de.schifta.app.ui.web.AreaRow
+import de.schifta.app.ui.web.IconRow
 
 /** Start der Leitung: wer arbeitet gerade (GET /api/admin/overview). */
 @Composable
@@ -83,12 +80,12 @@ fun OverviewScreen(
         }
         item(key = "links") {
             RowGroup(Modifier.padding(top = 14.dp)) {
-                NavRow(stringResource(R.string.my_shift), onOwnShift, icon = Icons.Filled.PlayArrow)
-                NavRow(stringResource(R.string.team_title), onTeam, icon = Icons.Filled.Person)
+                IconRow(R.drawable.i3d_uhr, R.string.my_shift, onOwnShift)
+                IconRow(R.drawable.i3d_team, R.string.team_title, onTeam)
             }
             RowGroup(Modifier.padding(top = 14.dp)) {
                 listOf(Area.OBJECTS, Area.APPROVALS, Area.PLANNING, Area.INSPECTIONS).forEach { area -> AreaRow(area) { onArea(area) } }
-                NavRow(stringResource(R.string.hub_title), onHub)
+                IconRow(R.drawable.i3d_home, R.string.hub_title, onHub)
             }
         }
     }

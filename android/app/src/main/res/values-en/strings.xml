@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->
 <resources>
+    <string name="open_play">Open Play Store</string>
     <string name="help">Help by email</string>
     <string name="yes">Yes</string>
     <string name="ok">OK</string>

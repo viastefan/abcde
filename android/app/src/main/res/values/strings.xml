@@ -2,6 +2,7 @@
 <!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->
 <resources>
     <string name="app_name" translatable="false">Schifta</string>
+    <string name="open_play">Play Store öffnen</string>
     <string name="help">Hilfe per E-Mail</string>
     <string name="yes">Ja</string>
     <string name="ok">Verstanden</string>

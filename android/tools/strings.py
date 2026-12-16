@@ -12,6 +12,7 @@ from pathlib import Path
 LANGS = ["de", "en", "pl", "ru"]
 
 S = {
+    "open_play": ["Play Store öffnen", "Open Play Store", "Otwórz Sklep Play", "Открыть Play Маркет"],
     "help": ["Hilfe per E-Mail", "Help by email", "Pomoc e-mailem", "Помощь по почте"],
     # ── Bereiche (ui/web) ───────────────────────────────────────────────
     "yes": ["Ja", "Yes", "Tak", "Да"],

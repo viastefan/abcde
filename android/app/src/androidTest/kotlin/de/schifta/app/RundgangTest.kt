@@ -33,8 +33,24 @@ class RundgangTest {
 
     private fun s(@StringRes id: Int): String = context.getString(id)
 
-    private fun find(text: String, wait: Long = 20_000): UiObject2? =
-        device.wait(Until.findObject(By.text(text)), wait) ?: device.findObject(By.desc(text))
+    /** Ab Android 14 merkt sich das Testwerkzeug alte Bildschirme. Vor jedem Suchen vergessen. */
+    private fun fresh() {
+        if (Build.VERSION.SDK_INT >= 34) InstrumentationRegistry.getInstrumentation().uiAutomation.clearCache()
+    }
+
+    private fun look(text: String): UiObject2? {
+        fresh()
+        return device.findObject(By.text(text)) ?: device.findObject(By.desc(text))
+    }
+
+    private fun find(text: String, wait: Long = 20_000): UiObject2? {
+        val end = System.currentTimeMillis() + wait
+        while (true) {
+            look(text)?.let { return it }
+            if (System.currentTimeMillis() > end) return null
+            Thread.sleep(300)
+        }
+    }
 
     /** Der Emulator selbst hängt manchmal („System UI reagiert nicht"): warten, nicht schließen. */
     private fun calm() {
@@ -63,7 +79,7 @@ class RundgangTest {
     private fun reach(text: String): UiObject2? {
         find(text, 4_000)
         repeat(12) {
-            device.findObject(By.text(text))?.let { o ->
+            look(text)?.let { o ->
                 val y = runCatching { o.visibleCenter.y }.getOrDefault(Int.MAX_VALUE)
                 if (y < device.displayHeight * 0.9) return o
             }
@@ -72,7 +88,7 @@ class RundgangTest {
             device.swipe(x, device.displayHeight * 7 / 10, x, device.displayHeight * 4 / 10, 25)
             Thread.sleep(700)
         }
-        return device.findObject(By.text(text))
+        return look(text)
     }
 
     /** Antippen, bis es wirkt: ein Tipp mitten im Drehen oder Neuzeichnen geht auch beim Menschen ins Leere. */
@@ -144,6 +160,7 @@ class RundgangTest {
             var texts = 0
             for (i in 0 until 25) {
                 if (device.hasObject(By.text(s(R.string.web_missing))) || device.hasObject(By.text(s(R.string.error_network)))) break
+                fresh()
                 texts = device.findObject(By.clazz("android.webkit.WebView"))?.findObjects(By.text(Pattern.compile("(?s).*\\S.*")))?.size ?: 0
                 if (texts >= 3) break
                 Thread.sleep(1_000)
@@ -206,7 +223,11 @@ class RundgangTest {
     private fun chat(prefix: String) {
         need(s(R.string.tab_chat)).click()
         Thread.sleep(2_000)
-        val row = device.findObjects(By.clickable(true)).firstOrNull { it.visibleBounds.top > device.displayHeight / 6 && it.visibleBounds.width() > device.displayWidth / 2 }
+        fresh()
+        val row = device.findObjects(By.clickable(true)).firstOrNull { o ->
+            val box = runCatching { o.visibleBounds }.getOrNull()
+            box != null && box.top > device.displayHeight / 10 && box.width() > device.displayWidth / 2
+        }
         if (row == null) {
             problems += "$prefix: kein Gespräch"
             return
@@ -214,7 +235,7 @@ class RundgangTest {
         row.click()
         Thread.sleep(2_500)
         photo("$prefix-gespraech")
-        find(s(R.string.rules_ok), 3_000)?.click()
+        find(s(R.string.rules_ok), 5_000)?.click()
         val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 15_000)
         if (field == null) {
             problems += "$prefix: kein Eingabefeld"
@@ -228,6 +249,6 @@ class RundgangTest {
             if (!device.hasObject(By.text("Hallo vom Prüfstand"))) problems += "$prefix: Nachricht nicht zu sehen"
         }
         device.findObject(By.desc(s(R.string.close)))?.click()
-        device.wait(Until.hasObject(By.text(s(R.string.tab_today))), 8_000)
+        find(s(R.string.tab_today), 8_000)
     }
 }
