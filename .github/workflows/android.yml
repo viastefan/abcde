@@ -45,7 +45,7 @@ jobs:
   bedienen:
     needs: bauen
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:

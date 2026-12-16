@@ -107,7 +107,7 @@ private fun WelcomeScreen(vm: MainViewModel, onLogin: () -> Unit) {
 
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().windowInsetsPadding(WindowInsets.safeDrawing)) {
         val wide = maxWidth > maxHeight
-        val ball = if (wide) maxHeight * 0.9f else minOf(maxWidth * 1.24f, maxHeight * 0.62f)
+        val ball = if (wide) maxHeight * 0.9f else minOf(maxWidth * 1.2f, maxHeight - 345.dp).coerceAtLeast(150.dp)
         AvenIris(
             ball,
             // Darf über die Ränder hinausragen.

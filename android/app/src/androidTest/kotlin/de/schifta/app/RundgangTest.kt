@@ -190,10 +190,12 @@ class RundgangTest {
         // Schicht: starten ohne Standort, Pause, weiter, beenden.
         need(s(R.string.start_shift)).click()
         // Ohne gewähltes Objekt fragt die App zuerst, wo gearbeitet wird.
-        find("Praxis Dr. Sommer", 6_000)?.click()
-        Thread.sleep(1_200)
-        photo("ma-objekt")
-        need(s(R.string.start_shift)).click()
+        if (find(s(R.string.location_title), 4_000) == null) {
+            need("Büro am Stadtpark").click()
+            Thread.sleep(1_200)
+            photo("ma-objekt")
+            need(s(R.string.start_shift)).click()
+        }
         // Auf kleinen Bildschirmen steht die Taste weiter unten.
         if (find(s(R.string.location_title), 8_000) != null) reach(s(R.string.location_decline))?.click()
         need(s(R.string.pause), 30_000)
@@ -208,6 +210,8 @@ class RundgangTest {
         device.setOrientationNatural()
         Thread.sleep(1_500)
         tapUntil(s(R.string.end_shift), s(R.string.end_shift_title))
+        photo("ma-ende")
+        if (find(s(R.string.end_now), 4_000) == null && device.executeShellCommand("dumpsys input_method").contains("mInputShown=true")) device.pressBack()
         (reach(s(R.string.end_now)) ?: need(s(R.string.end_now))).click()
         need(s(R.string.start_shift), 30_000)
         photo("ma-fertig")
