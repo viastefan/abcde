@@ -10,9 +10,6 @@ import { BRAND } from "@/lib/brand";
 import { captureSourceWithCta, sourceQueryString } from "@/lib/source";
 
 import InstallButton from "./InstallButton";
-import { useInstall } from "@/lib/install";
-import { AppleMark, PlayMark } from "./StoreBadges";
-import { APPSTORE_URL, PLAY_URL } from "@/lib/stores";
 import BrandLogo from "./BrandLogo";
 import Iris from "./Iris";
 import LoginMotion from "./LoginMotion";
@@ -532,10 +529,7 @@ export default function AuthForm({
           ? [t("auth.tCreateAccount"), t("auth.tNoPassword"), t("auth.tCodeOnly")]
           : [t("auth.tWelcomeBack"), t("auth.tNoPassword"), t("auth.tCodeOnly")];
   const hasOauth = oauth.google || oauth.apple;
-  // Handy im Browser: erst zur App führen, der Browser bleibt als Notweg.
-  const { standalone } = useInstall();
-  const [browserOpen, setBrowserOpen] = useState(false);
-  const appFirst = !standalone && !inviteToken;
+  // Die Weiche „zuerst zur App“ steht vor dem Login (MobileGate, Server), hier nicht noch einmal.
 
   return (
     <main ref={rootRef} data-keep-dark className={`auth-stage au-root ${formOpen ? "is-open" : ""}`}>
@@ -611,37 +605,18 @@ export default function AuthForm({
           >
             <span className="au-start-grip" aria-hidden />
             <h2 className="au-start-title">
-              {appFirst ? t("auth.appTitle") : mode === "register" ? t("auth.startRegA") : t("auth.startLoginA", { brand: BRAND.name })}{" "}
-              <span className="au-title-dim">{appFirst ? t("auth.appSub") : t("auth.startSub")}</span>
+              {mode === "register" ? t("auth.startRegA") : t("auth.startLoginA", { brand: BRAND.name })}{" "}
+              <span className="au-title-dim">{t("auth.startSub")}</span>
             </h2>
-            {appFirst && (
-              <div className="au-stores">
-                <a href={APPSTORE_URL} className="au-store" tabIndex={formOpen ? -1 : 0}>
-                  <AppleMark size={22} />
-                  <span><small>{t("site.stores.apple.s")}</small><b>{t("site.stores.apple.b")}</b></span>
-                </a>
-                <a href={PLAY_URL} className="au-store" tabIndex={formOpen ? -1 : 0}>
-                  <PlayMark size={21} />
-                  <span><small>{t("site.stores.play.s")}</small><b>{t("site.stores.play.b")}</b></span>
-                </a>
-              </div>
-            )}
-            {(!appFirst || browserOpen) && (
-              <div className="au-start-btns">
+            <div className="au-start-btns">
                 <button type="button" className="au-primary" onClick={() => setFormOpen(true)} tabIndex={formOpen ? -1 : 0}>
                   {mode === "register" ? t("auth.createAccount") : t("auth.signIn")}
                 </button>
                 <Link href={switchHref} className="au-secondary" tabIndex={formOpen ? -1 : 0}>
                   {mode === "register" ? t("auth.signIn") : t("auth.createAccount")}
                 </Link>
-              </div>
-            )}
+            </div>
             <div className="au-start-minor">
-              {appFirst && !browserOpen && (
-                <button type="button" className="au-demo-link" onClick={() => setBrowserOpen(true)} tabIndex={formOpen ? -1 : 0}>
-                  {t("auth.browserFallback")}
-                </button>
-              )}
               <button
                 type="button"
                 className="au-demo-link"
@@ -657,11 +632,9 @@ export default function AuthForm({
               <Link href="/impressum" tabIndex={formOpen ? -1 : 0}>{t("auth.imprint")}</Link>
             </p>
             {demoError && <p className="au-start-error" role="alert">{demoError}</p>}
-            {!appFirst && (
-              <div className="au-install empty:hidden">
-                <InstallButton variant="login" />
-              </div>
-            )}
+            <div className="au-install empty:hidden">
+              <InstallButton variant="login" />
+            </div>
           </div>
 
           {/* Das Formular: Handy = Sheet, Desktop = Karte */}
