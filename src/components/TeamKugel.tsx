@@ -43,7 +43,7 @@ type Kreis = {
   bild: number;
 };
 
-const kreise: Kreis[] = (() => {
+function baue(luecke: boolean): Kreis[] {
   const rnd = mulberry32(20261211);
   const bilder = Array.from({ length: N }, (_, i) => i + 1);
   for (let i = bilder.length - 1; i > 0; i--) {
@@ -51,7 +51,9 @@ const kreise: Kreis[] = (() => {
     [bilder[i], bilder[j]] = [bilder[j], bilder[i]];
   }
   return Array.from({ length: N }, (_, i) => {
-    const r = Math.sqrt((i + 0.5) / N);
+    const r0 = Math.sqrt((i + 0.5) / N);
+    // Mit Lücke: Mitte bleibt frei (für die Iris), alle Kreise liegen drumherum.
+    const r = luecke ? 0.44 + 0.56 * r0 : r0;
     const winkel = i * GOLDEN;
     const z = 1 - r * r;
     return {
@@ -59,7 +61,7 @@ const kreise: Kreis[] = (() => {
       ty: 50 + 40 * r * Math.sin(winkel),
       scx: Math.round((rnd() - 0.5) * 340),
       scy: Math.round((rnd() - 0.5) * 260),
-      d: Math.round(46 + 50 * z),
+      d: Math.round((46 + 50 * z) * (luecke ? 0.88 : 1)),
       to: Math.round((0.6 + 0.4 * z) * 100) / 100,
       so: Math.round((0.25 + rnd() * 0.4) * 100) / 100,
       dly: Math.round(r * 0.18 * 1000) / 1000,
@@ -67,9 +69,13 @@ const kreise: Kreis[] = (() => {
       bild: bilder[i],
     };
   });
-})();
+}
+const kreiseNormal = baue(false);
+const kreiseLuecke = baue(true);
 
-export default function TeamKugel({ bilder, ziehen = false }: { bilder?: readonly string[]; ziehen?: boolean } = {}) {
+
+export default function TeamKugel({ bilder, ziehen = false, luecke = false }: { bilder?: readonly string[]; ziehen?: boolean; luecke?: boolean } = {}) {
+  const kreise = luecke ? kreiseLuecke : kreiseNormal;
   const ref = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
   const [armed, setArmed] = useState(false);
@@ -254,8 +260,8 @@ export default function TeamKugel({ bilder, ziehen = false }: { bilder?: readonl
               {
                 left: `${c.tx}%`,
                 top: `${c.ty}%`,
-                width: c.d,
-                height: c.d,
+                width: `calc(${c.d}px * var(--kd, 1))`,
+                height: `calc(${c.d}px * var(--kd, 1))`,
                 opacity: c.to,
                 zIndex: zug?.i === i ? 999 : ebene[i] ?? c.zi,
                 "--z": zug?.i === i ? 999 : ebene[i] ?? c.zi,
