@@ -1,3 +1,4 @@
+import Iris from "./Iris";
 import { BRAND } from "@/lib/brand";
 
 /**
@@ -22,9 +23,7 @@ export default function Logo({ size = 32, tone = "dark", className = "" }: { siz
 export function WordLoader({ text, size = 20, inline = false, className = "" }: { text?: string; size?: number; inline?: boolean; className?: string }) {
   return (
     <div className={`flex items-center justify-center ${inline ? "py-2" : "py-6"} ${className}`} role="status" aria-live="polite">
-      <span aria-hidden className="wordmark word-load" style={{ fontSize: size }}>
-        {[...BRAND.name].map((c, i) => <i key={i} style={{ animationDelay: `${i * 90}ms` }}>{c}</i>)}
-      </span>
+      <span aria-hidden><Iris size={Math.round(size * 2.2)} state="thinking" /></span>
       <span className="sr-only">{text || BRAND.name}</span>
     </div>
   );

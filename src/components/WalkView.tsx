@@ -300,7 +300,7 @@ export default function WalkView() {
           {photo && (
             <button type="button" className="wk-read" onClick={() => void readPhoto()} disabled={reading}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icons3d/zauber.png" alt="" aria-hidden />{reading ? "Aven schaut hin …" : "Aven beschreibt das Foto"}
+              <img src="/icons/logo-mark.svg" alt="" aria-hidden />{reading ? "Aven schaut hin …" : "Aven beschreibt das Foto"}
             </button>
           )}
           <div className="walk-seg">

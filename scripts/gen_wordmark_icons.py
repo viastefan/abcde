@@ -67,15 +67,4 @@ png(svg(word('Schifta', 56, 50, 50, ORA)[0], bg=False), 432, f'{R}/android/app/s
 mac = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect x="100" y="100" width="824" height="824" rx="185" fill="{GRUND}"/>{word("Schifta", 620, 512, 512, ORA)[0]}</svg>'
 png(mac, 1024, f'{R}/desktop/build/icon.png')
 
-if len(sys.argv) > 1:
-    A = sys.argv[1]
-    png(app, 1024, f'{A}/AppIcon.appiconset/icon-1024.png', rgb=True)
-    for mode in ('light', 'dark'):
-        body, h = word('Schifta', 116, 60, 22, '#171410' if mode == 'light' else '#f3f0e8')  # nie orange
-        for k in (1, 2, 3): png(svg(body, 120, 44, bg=False), 120 * k, f'{A}/LaunchName.imageset/launch-{mode}@{k}x.png', 44 * k)
-    # Dieselben sieben Buchstaben einzeln an derselben Stelle, für die Welle beim Start (RootView.swift)
-    for n in range(7):
-        d = f'{A}/launch-{n}.imageset'; os.makedirs(d, exist_ok=True)
-        part = word('Schifta', 116, 60, 22, '#000', only=n)[0]
-        text(f'{d}/l{n}.svg', f'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="44" viewBox="0 0 120 44">{part}</svg>')
-        text(f'{d}/Contents.json', '{"images":[{"filename":"l%d.svg","idiom":"universal"}],"info":{"author":"xcode","version":1},"properties":{"preserves-vector-representation":true,"template-rendering-intent":"template"}}' % n)
+# App-Icon, Startbild und Logo-Kugel: scripts/gen-iris-icon.py und scripts/gen-logo-dots.py

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { LOGO_DOTS, LOGO_TONES } from "@/lib/logo-dots";
 
 /**
  * IRIS — die Netz-Kugel aus Festag (AvenOrb.swift, NetIrisOrb).
@@ -690,7 +691,10 @@ export default function Iris({
     ) => {
       const sz = propsRef.current.size;
       const count = propsRef.current.mini ? Math.trunc(Math.min(600, Math.max(140, sz * sz * 0.05))) : Math.trunc(Math.min(900, Math.max(150, sz * sz * 0.085 + 130)));
-      const pts = lattice(count);
+      // Aven trägt überall das Logo (Stefan, 16.12.2026): dieselben Punkte und Farben wie das App-Icon.
+      const logo = tn !== "weiss";
+      const tiny = sz < 60;
+      const pts: readonly (readonly number[])[] = logo ? LOGO_DOTS : lattice(count);
       // Präsentation (Stefan, 11.12.2026, 16:08 Uhr): Netz etwas
       // kompakter als im Original (Faktor 0.9), Punkte dafür dicker
       // (s. Sichtbarkeits-Anhebung unten) — Kugel wirkt dichter.
@@ -717,7 +721,7 @@ export default function Iris({
       const focal = radius * 5.6;
       const near = radius * 0.75;
       const unit = Math.max(0.62, radius / 44);
-      const goals: Goal[] = sim.shown ? targets(sim.shown, count, sz) : [];
+      const goals: Goal[] = sim.shown ? targets(sim.shown, pts.length, sz) : [];
       const forming = sim.word !== null;
       // Verformung: beim Schreiben eines Worts ruht sie, sonst Formenfolge;
       // „complete“ zerstäubt einmal kurz und setzt sich wieder zusammen.
@@ -748,14 +752,15 @@ export default function Iris({
           ? (propsRef.current.mini ? 1 : 0.95 + 0.35 * sim.twist) * (0.2 * Math.sin(p[0] * 1.7 + t * 0.34) * Math.cos(p[1] * 1.4 - t * 0.27) +
             0.13 * Math.sin(p[2] * 2.3 + p[1] * 0.8 + t * 0.41 + 1.1))
           : 0;
-        const r = radius * (1 + (wave + ripple) * swell * (propsRef.current.mini ? 1.6 : 1) + lobe + breath + voice) * (1 + 0.14 * sim.flat);
+        const calm = logo ? 0.3 : 1;
+        const r = radius * (1 + ((wave + ripple) * swell * (propsRef.current.mini ? 1.6 : 1) + lobe) * calm + breath + voice) * (1 + 0.14 * sim.flat);
         // Formziel je Punkt, versetzt gestartet (fließt statt umzuschalten).
         let q0 = p[0], q1 = p[1], q2 = p[2], dust = 0;
         if (morph.w > 0.001) {
           const lag = frac(Math.sin(i * 91.17 + 0.3) * 51231.13);
           const wi = smooth01(morph.w * 1.45 - lag * 0.45);
           if (wi > 0) {
-            const g = shapeVec(morph.shape, p, i, t);
+            const g = shapeVec(morph.shape, p as [number, number, number], i, t);
             q0 += (g[0] - q0) * wi;
             q1 += (g[1] - q1) * wi;
             q2 += (g[2] - q2) * wi;
@@ -793,6 +798,7 @@ export default function Iris({
         // Staub: feinere, leicht flimmernde Punkte.
         let dia = d * (1 - 0.32 * dust);
         let al = alpha * (1 - 0.22 * dust * (0.6 + 0.4 * Math.sin(t * 3 + i)));
+        let spelled = 0;
         if (i < goals.length) {
           const goal = goals[i];
           const rnd = ((i * 2654435761) % 1000) / 1000;
@@ -820,6 +826,7 @@ export default function Iris({
             const p2x = tx + (rnd - 0.5) * radius * 0.7;
             const p2y = ty - radius * (0.4 + 0.6 * rnd);
             const v = Math.min(1, u);
+            spelled = v;
             const wgt = 1 - v;
             px =
               wgt * wgt * wgt * px +
@@ -839,6 +846,18 @@ export default function Iris({
             al = al + (1 - al) * v;
           }
         }
+        if (logo) {
+          // Größe und Deckkraft wie im App-Icon; ganz klein nur die Vorderseite, dafür kräftiger.
+          if (tiny && front < 0.5 && spelled < 0.02) continue;
+          const dot = radius * (0.0374 + 0.0404 * front) * (tiny ? 1.5 : 1) * 1.04;
+          const see = Math.min(1, 0.22 + 0.78 * front + (tiny ? 0.2 : 0));
+          const out = dot + (dia * 1.3 + 0.3 - dot) * spelled;
+          gc.fillStyle = `rgba(${LOGO_TONES[dark ? "dark" : "light"][p[3]]},${(see + (1 - see) * spelled).toFixed(3)})`;
+          gc.beginPath();
+          gc.arc(px, py, out / 2, 0, Math.PI * 2);
+          gc.fill();
+          continue;
+        }
         // Sichtbarkeits-Anhebung (s. Kopf): erst NACH der Original-Rechnung.
         // Zweite Stufe (Stefan, 11.12.2026, 15:58 Uhr): Die Kugel war an
         // der Begrüßung praktisch unsichtbar — Punkte jetzt deutlich
@@ -846,28 +865,12 @@ export default function Iris({
         // auf hellem Grund satt Blau/Violett trägt.
         // GRAU-Ausnahme (23:45 Uhr): dezentes Grau bleibt dezent —
         // nur eine leichte Anhebung statt der satten Farb-Stufe.
-        if (propsRef.current.mini) {
-          // Feine Punkte, leise Rückseite — minimal statt kräftig.
-          al = Math.min(1, dark ? al * 1.75 + 0.22 : al * 1.5 + 0.12);
-          dia = Math.max(0.8, dia * 1.05);
-        } else if (tn === "grau") {
-          al = Math.min(1, al * 1.15 + 0.05);
-          dia = dia * 1.3 + 0.3;
-        } else if (tn === "farben") {
-          // Lade-Farben: mittlere Stufe — satt genug für Creme-Grund,
-          // aber ruhiger als die volle Farb-Stufe unten.
-          al = Math.min(1, al * 1.32 + 0.1);
-          dia = dia * 1.4 + 0.35;
-        } else {
-          al = Math.min(1, al * 1.55 + 0.16);
-          dia = dia * 1.5 + 0.4;
-        }
+        al = Math.min(1, al * 1.55 + 0.16);
+        dia = dia * 1.5 + 0.4;
         // Stabiler Farb-Seed je Punkt aus seiner Gitter-Position:
         // beim Ton „farben" behält jeder Lade-Punkt seine eigene Farbe.
         const seed = Math.abs(Math.sin(p[0] * 12.9898 + p[1] * 78.233 + p[2] * 37.719) * 43758.5453) * 997;
-        gc.fillStyle = propsRef.current.mini && !dark
-          ? `rgba(${Math.round(168 - 92 * front)},${Math.round(164 - 90 * front)},${Math.round(156 - 88 * front)},${Math.min(1, al).toFixed(3)})`
-          : dotColor(tn, front, al, dark, seed);
+        gc.fillStyle = dotColor(tn, front, al, dark, seed);
         gc.beginPath();
         gc.arc(px, py, dia / 2, 0, Math.PI * 2);
         gc.fill();

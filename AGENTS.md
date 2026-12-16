@@ -182,7 +182,7 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - App-Icon: weiße Iris auf Orange (`public/icons/icon-any.svg`, iOS `AppIcon`).
 
 - **Pop-ups am Desktop (15.12.2026):** Pfeil links, X rechts, beide oben in den Ecken; die Überschrift des Inhalts steht auf derselben Linie und ist 30 px groß (`Sheet.tsx` setzt `.sheet-title-up`). Pause/Weiter warten höchstens 0,4 s auf den Standort. Ein Tipp auf einen Kalendertag öffnet ihn für alle Konten (Leitung: einteilen, Mitarbeiter: eigener Tag mit Urlaub/Krank).
-- Marke (15.12.2026): nur der Schriftzug „Schifta" (`Logo.tsx`), kein Zeichen. Laden = `WordLoader`. Die Iris steht nur für Aven. Icons: `scripts/gen_wordmark_icons.py`.
+- Marke (16.12.2026): das Logo ist die farbige Punkt-Kugel des App-Icons. Startbild, Laden (`WordLoader`) und Aven zeigen überall genau diese Kugel (`lib/logo-dots.ts`, iOS `LogoDots.swift`, `AvenIris`; Bilder aus `scripts/gen-logo-dots.py`). Der Zauberstab (`zauber`) steht nirgends mehr. Icons: `scripts/gen_wordmark_icons.py`.
 - Preise: 48 € / 69 € je Mitarbeiter, Mindestpreis 148 / 699, Einrichtung 899 / 1.499 einmalig; alles in `lib/tarif.ts`.
 
 ## Logos im Fließtext (Stefan, 15.12.2026)

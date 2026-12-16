@@ -61,41 +61,22 @@ struct RootView: View {
     }
 }
 
-/// Start (Stefan, 15.12.2026, 23:14 Uhr): der Name steht in Schriftfarbe genau dort, wo ihn das
-/// Startbild des Systems zeigt, nie in Orange. Eine flache, ruhige Welle läuft durch die
-/// Buchstaben; nach gut einer halben Sekunde öffnet sich die App, sobald sie geladen ist.
+/// Start (Stefan, 16.12.2026): das Logo aus Punkten, genau dort und so, wie es das Startbild des
+/// Systems zeigt (`LaunchLogo`, 148 Punkt). Es dreht sich los, dann öffnet sich die App.
 struct LaunchView: View {
     var done: () -> Void = {}
-    @State private var start = Date()
     @Environment(\.accessibilityReduceMotion) private var calm
 
-    private func lift(_ i: Int, _ t: Double) -> CGFloat {
-        guard !calm else { return 0 }
-        let x = (t - Double(i) * 0.09).truncatingRemainder(dividingBy: 1.8) / 0.8
-        guard x > 0, x < 1 else { return 0 }
-        return -4 * CGFloat(pow(sin(x * .pi), 2))
-    }
-
     var body: some View {
-        TimelineView(.animation(paused: calm)) { c in
-            let t = c.date.timeIntervalSince(start)
-            ZStack {
-                ForEach(0..<7, id: \.self) { i in
-                    Image("launch-\(i)").renderingMode(.template).resizable().frame(width: 120, height: 44)
-                        .foregroundStyle(Palette.ink)
-                        .offset(y: lift(i, t))
-                }
+        AvenIris(size: 148, progress: 1, room: 1.2, launch: true).allowsHitTesting(false)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Palette.paper)
+            .ignoresSafeArea()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(AppConfig.brandName)
+            .task {
+                if !calm { try? await Task.sleep(nanoseconds: 850_000_000) }
+                done()
             }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Palette.paper)
-        .ignoresSafeArea()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(AppConfig.brandName)
-        .onAppear { start = Date() }
-        .task {
-            if !calm { try? await Task.sleep(nanoseconds: 650_000_000) }
-            done()
-        }
     }
 }

@@ -24,7 +24,7 @@ targets:
         CFBundleName: Schifta
         # Moderner Launch-Screen ohne Storyboard: Logo + weißer Grund (Assets).
         UILaunchScreen:
-          UIImageName: LaunchName
+          UIImageName: LaunchLogo
           UIColorName: LaunchBackground
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false

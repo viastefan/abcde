@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { WordLoader } from "./Logo";
+import Iris from "./Iris";
 
 /**
- * Start der App (Stefan, 15.12.2026): nur der kleine Schriftzug,
- * die Buchstaben springen einmal durch. Rund 0,6 s, Tipp überspringt, einmal je Sitzung.
+ * Start der App (Stefan, 15.12.2026): die Logo-Kugel dreht sich (16.12.2026, vorher der Schriftzug). Rund 0,6 s, Tipp überspringt, einmal je Sitzung.
  */
 const KEY = "schifta:welcomed";
 
@@ -61,7 +60,7 @@ export default function WelcomeSplash() {
       }`}
     >
       <div className="splash-in relative flex flex-col items-center">
-        <WordLoader size={30} />
+        <Iris size={132} />
       </div>
     </div>
   );

@@ -3,7 +3,8 @@ import UIKit
 
 // MARK: - Aven-Iris, lebendig
 
-/// Die große Iris in Aven: Die Punkte wandern ruhig zwischen Kugel, Ring, Spirale und
+/// Aven trägt überall das Logo (Stefan, 16.12.2026): dieselben 360 Punkte und Farben wie das
+/// App-Icon (`LogoDots`), nur lebendig. Die Punkte wandern ruhig zwischen Kugel, Ring, Spirale und
 /// Welle. Beim Denken kreisen sie als Ring, beim Antworten schwingt die Kugel. Ein Tipp
 /// lässt sie auseinanderspringen. `progress` steuert das Zusammensetzen beim Hochziehen.
 struct AvenIris: View {
@@ -12,7 +13,8 @@ struct AvenIris: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var size: CGFloat = 120
-    var count: Int = 560
+    /// Ohne Wirkung, seit die Kugel aus den Logo-Punkten besteht; Aufrufe dürfen sie weiter nennen.
+    var count: Int = 360
     var mood: Mood = .idle
     /// Formwechsel im Ruhezustand.
     var morphs = false
@@ -20,6 +22,8 @@ struct AvenIris: View {
     var progress: Double? = nil
     /// Zeichenfläche im Verhältnis zur Größe. Bei riesigen Kugeln klein halten, sonst wird das Bild unnötig groß.
     var room: CGFloat = 2.4
+    /// Startbild: beginnt genau so, wie das Standbild des Systems steht, und dreht sich dann los.
+    var launch = false
 
     @State private var start = Date.timeIntervalSinceReferenceDate
     @State private var burstAt: Double = -100
@@ -41,15 +45,10 @@ struct AvenIris: View {
         let part = d / Double(max(1, n - 1))
         switch form {
         case .sphere:
-            let y = 1 - part * 2
-            let r = max(0, 1 - y * y).squareRoot()
-            let a = golden * d
-            let x = cos(a) * r
-            let z = sin(a) * r
-            // Weich verformt statt rund (Stefan, 15.12.2026), wie im Web.
-            let lobe = 0.22 * sin(x * 1.7 + t * 0.42) * cos(y * 1.4 - t * 0.33) + 0.15 * sin(z * 2.3 + y * 0.8 + t * 0.5 + 1.1)
-            let swell = 1 + lobe + 0.09 * sin(x * 2.3 + t * 0.55) * sin(y * 2.9 - t * 0.45) + 0.025 * sin(t)
-            return SIMD3(x, y, z) * swell
+            let p = LogoDots.all[i % LogoDots.all.count].at
+            // Bleibt als Logo erkennbar, atmet nur leise.
+            let lobe = 0.06 * sin(p.x * 1.7 + t * 0.42) * cos(p.y * 1.4 - t * 0.33) + 0.04 * sin(p.z * 2.3 + p.y * 0.8 + t * 0.5 + 1.1)
+            return p * (1 + lobe + 0.015 * sin(t))
         case .ring:
             let u = 2 * Double.pi * frac(d * 0.6180339887)
             let v = 2 * Double.pi * frac(d * 0.7548776662)
@@ -119,26 +118,30 @@ struct AvenIris: View {
 
     private func draw(_ g: inout GraphicsContext, _ canvas: CGSize, _ t: Double) {
         let f = frame(at: t)
-        let radius = Double(size) * 0.43
+        let radius = Double(size) * 0.47
         let cx = Double(canvas.width) / 2
         let cy = Double(canvas.height) / 2
-        let spin = t * 0.22 + f.think * 1.2 * sin(t * 0.9)
+        let since = max(0, t - start)
+        let spin = launch ? 0.9 * since * since : t * 0.22 + f.think * 1.2 * sin(t * 0.9)
         let cyaw = cos(spin), syaw = sin(spin)
-        let pitch = 0.34 + 0.12 * sin(t * 0.21) + f.think * 0.35
+        let pitch = launch ? 0 : 0.2 + 0.12 * sin(t * 0.21) + f.think * 0.35
         let cp = cos(pitch), sp = sin(pitch)
         let focal = radius * 5.2
-        let unit = max(0.6, radius / 46)
+        // Ganz klein nur die Vorderseite, dafür kräftigere Punkte.
+        let tiny = size < 60
         let dark = scheme == .dark
         let syllable = 0.35 + 0.65 * abs(sin(t * 2.7)) * (0.6 + 0.4 * sin(t * 1.3))
-        let ink = dark ? SIMD3(0.96, 0.93, 0.89) : SIMD3(0.16, 0.15, 0.13)
-        let haze = dark ? SIMD3(0.41, 0.38, 0.34) : SIMD3(0.72, 0.69, 0.64)
-        let copper = Accent.vector(dark: dark)
+        let copper: SIMD3<Double> = launch ? (dark ? SIMD3(0.878, 0.478, 0.243) : SIMD3(0.761, 0.345, 0.122)) : Accent.vector(dark: dark)
+        let tones: [SIMD3<Double>] = dark
+            ? [SIMD3(0.957, 0.937, 0.902), SIMD3(0.639, 0.612, 0.565), SIMD3(0.431, 0.4, 0.353), copper]
+            : [SIMD3(0.106, 0.106, 0.106), SIMD3(0.478, 0.459, 0.42), SIMD3(0.847, 0.796, 0.722), copper]
+        let count = LogoDots.all.count
 
         for i in 0..<count {
             // Versetzt, damit die Form wie ein Schwarm umzieht statt auf einmal.
             let lag = Double((i * 37) % 23) / 22
             let k = Self.ease(f.blend * 1.6 - lag * 0.6)
-            var p = Self.point(f.from, i, count, t)
+            var p = launch ? LogoDots.all[i].at : Self.point(f.from, i, count, t)
             if k > 0 { p += (Self.point(f.to, i, count, t) - p) * k }
             if f.think > 0 {
                 // Dieselbe Form, nur lebhafter und im Drehen: kein Ring, kein Zeichen.
@@ -159,11 +162,12 @@ struct AvenIris: View {
             let yr = p.y * radius
             let y = yr * cp - zr * sp
             let z = yr * sp + zr * cp
-            let scale = focal / (focal - z)
+            let scale = launch ? 1 : focal / (focal - z)
             let front = Self.clamp((z / radius + 1) / 2)
+            if tiny && front < 0.5 { continue }
             var px = x * scale
             var py = y * scale
-            var opacity = 0.2 + 0.72 * front * front
+            var opacity = min(1, 0.22 + 0.78 * front + (tiny ? 0.2 : 0))
 
             // Zusammensetzen: Schwarm mit Drall, von selbst oder mit dem Finger.
             let raw: Double
@@ -183,11 +187,8 @@ struct AvenIris: View {
                 opacity *= 0.2 + 0.8 * e
             }
 
-            var tone = haze + (ink - haze) * front
-            // Wenige Kupfer-Punkte, beim Denken mehr.
-            let warm = i % 9 == 0 ? 0.85 : (i % 3 == 0 ? f.think * 0.9 : 0)
-            if warm > 0 { tone += (copper - tone) * warm }
-            let dia = unit * (0.8 + 0.75 * front) * scale + 0.35
+            let tone = tones[LogoDots.all[i].tone]
+            let dia = radius * (0.0374 + 0.0404 * front) * (tiny ? 1.5 : 1) * scale
             let rect = CGRect(x: cx + px - dia / 2, y: cy + py - dia / 2, width: dia, height: dia)
             g.fill(Path(ellipseIn: rect), with: .color(Color(red: tone.x, green: tone.y, blue: tone.z).opacity(opacity)))
         }
