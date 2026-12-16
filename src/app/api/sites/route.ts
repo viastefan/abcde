@@ -3,7 +3,7 @@ import { after, NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfOwner, companyOfUser , adminCompanyOf } from "@/lib/company";
 import { storePhoto } from "@/lib/photos";
-import { fillStreetImages, listSites, upsertSite } from "@/lib/sites";
+import { fillStreetImages, listSites, STOCK_IMAGES, upsertSite } from "@/lib/sites";
 import { currentUser } from "@/lib/session";
 import { linkSite } from "@/lib/sitelink";
 
@@ -19,7 +19,7 @@ export async function GET() {
   if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ sites: [] });
-  const sites = (await listSites(company.id)).map((s) => ({ ...s, imageUrl: s.imageUrl || (s.imageUrl === "" ? undefined : s.autoImageUrl) }));
+  const sites = (await listSites(company.id)).map((s) => ({ ...s, imageUrl: s.imageUrl || (s.imageUrl === "" ? undefined : s.autoImageUrl), imageOff: s.imageUrl === "" || undefined }));
   // Ohne Karten-Schlüssel gar nicht erst fragen, sonst gälte die Adresse als geprüft.
   if (process.env.GOOGLE_MAPS_API_KEY || process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY) after(() => fillStreetImages(company.id, company.sites || []).catch(() => undefined));
   return NextResponse.json({ sites });
@@ -39,12 +39,19 @@ async function runPost(req: Request) {
     icon?: string;
     color?: string;
     imageDataUrl?: string;
+    /** "auto" (Bild vom Ort), "none" (nur das Zeichen) oder "stock:<name>" (Avens Zuordnung). */
+    image?: string;
   } | null;
   const name = String(body?.name || "").trim();
   if (!name) return NextResponse.json({ error: "Objekt-Name fehlt." }, { status: 400 });
-  let imageUrl: string | undefined;
+  let imageUrl: string | null | undefined;
+  const stock = /^stock:([a-z0-9-]+)$/.exec(String(body?.image || ""))?.[1];
+  if (body?.image === "auto") imageUrl = null;
+  else if (body?.image === "none") imageUrl = "";
+  else if (stock && STOCK_IMAGES.has(stock)) imageUrl = `/photos/${stock}.jpg`;
   if (body?.imageDataUrl) {
     imageUrl = await storePhoto(`tmax/sites/${company.id}`, body.imageDataUrl);
+    if (!imageUrl) return NextResponse.json({ error: "Dieses Bild geht nicht. Nimm ein anderes Foto." }, { status: 400 });
   }
   const site = await upsertSite(company.id, {
     name,
@@ -52,7 +59,7 @@ async function runPost(req: Request) {
     note: body?.note,
     icon: body?.icon,
     color: body?.color,
-    ...(imageUrl ? { imageUrl } : {}),
+    ...(imageUrl !== undefined ? { imageUrl } : {}),
   });
   await linkSite(company.id, { name, address: body?.address });
   return NextResponse.json({ site });

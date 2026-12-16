@@ -1682,3 +1682,6 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
   .site-scope main .hero-stage .hero-ap-h1 { font-size: clamp(24px, 6.6vw, 29px) !important; }
   .site-scope main .hero-stage .hero-ap-links { width: min(320px, 100%) !important; margin-left: auto !important; margin-right: auto !important; }
 }
+
+/* Ein Satz unter der Überschrift, in Tinte statt grau (Stefan, 16.12.2026). */
+.site-scope main .hero-center .hero-line { margin: -12px auto -10px; max-width: 40ch; text-align: center; text-wrap: balance; color: var(--color-ink); font-size: clamp(18px, 1.6vw, 22px); line-height: 1.35; font-weight: 500; letter-spacing: -0.01em; }

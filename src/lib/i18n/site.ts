@@ -48,7 +48,7 @@ const DE: Dict = {
   // Hero
   "site.hero.line1": "Schichtplanung für",
   "site.hero.line2": "Reinigungsfirmen.",
-  "site.hero.text": "Einsätze planen, Schicht am Objekt starten, jede Kontrolle belegt. Die KI ist dabei.",
+  "site.hero.text": "Deine App für Schichten, Zeiten und Nachweise.",
   "site.hero.book": "Gespräch buchen",
   "site.hero.clip": "So läuft Schifta",
   "site.hero.clipPlay": "Erklärvideo abspielen",
@@ -860,7 +860,7 @@ const EN: Dict = {
 
   "site.hero.line1": "Shift planning for",
   "site.hero.line2": "cleaning companies.",
-  "site.hero.text": "Plan jobs, start shifts on site, every inspection documented. With AI built in.",
+  "site.hero.text": "Your app for shifts, hours and proof of work.",
   "site.hero.book": "Book a call",
   "site.hero.clip": "How Schifta works",
   "site.hero.clipPlay": "Play the explainer video",
@@ -1675,7 +1675,7 @@ const PL: Dict = {
 
   "site.hero.line1": "Grafiki zmian dla",
   "site.hero.line2": "firm sprzątających.",
-  "site.hero.text": "Planuj zlecenia, rozpoczynaj zmiany na obiekcie, każda kontrola udokumentowana. Ze wsparciem AI.",
+  "site.hero.text": "Twoja aplikacja do zmian, godzin i potwierdzeń pracy.",
   "site.hero.book": "Umów rozmowę",
   "site.hero.clip": "Tak działa Schifta",
   "site.hero.clipPlay": "Odtwórz film",
@@ -2490,7 +2490,7 @@ const RU: Dict = {
 
   "site.hero.line1": "Планирование смен",
   "site.hero.line2": "для клининга.",
-  "site.hero.text": "Планируйте выезды, начинайте смену на объекте, каждая проверка подтверждена. С искусственным интеллектом.",
+  "site.hero.text": "Ваше приложение для смен, часов и подтверждения работ.",
   "site.hero.book": "Записаться на звонок",
   "site.hero.clip": "Как работает Schifta",
   "site.hero.clipPlay": "Смотреть видео",

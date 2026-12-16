@@ -83,6 +83,7 @@ export type AuditEntry = {
     | "device.update"
     | "device.delete"
     | "document.upload"
+    | "document.visibility"
     | "document.delete"
     | "profile.update"
     | "account.delete"

@@ -9,7 +9,7 @@
  */
 import { randomUUID } from "crypto";
 import { listJson, putFile } from "./store";
-import type { CompanyDocument } from "./types";
+import type { Company, CompanyDocument } from "./types";
 
 export const documentPath = (companyId: string, id: string) =>
   `tmax/documents/${companyId}/${id}.json`;
@@ -19,6 +19,14 @@ export const documentPrefix = (companyId: string) => `tmax/documents/${companyId
 export async function listDocuments(companyId: string): Promise<CompanyDocument[]> {
   const all = await listJson<CompanyDocument>(documentPrefix(companyId));
   return all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** Was diese Person sehen darf: Leitung alles, Kräfte die Team-Freigaben, Auftraggeber nur ihre Objekte. */
+export function visibleDocuments(me: { email: string; role: string; memberRole?: string }, company: Company, all: CompanyDocument[]): CompanyDocument[] {
+  if (me.role === "lead") return all;
+  if (me.memberRole !== "client") return all.filter((d) => d.visibility === "team" || d.visibility === "all");
+  const mine = new Set((company.sites || []).filter((s) => s.clientEmail?.toLowerCase() === me.email.toLowerCase()).map((s) => s.id));
+  return all.filter((d) => (d.visibility === "clients" || d.visibility === "all") && (!d.siteId || mine.has(d.siteId)));
 }
 
 const EXT_BY_TYPE: Record<string, string> = {

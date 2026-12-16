@@ -68,6 +68,8 @@ final class SiteIconStore: ObservableObject {
     @Published var colors: [String: UInt32] = [:]
     /// Hochgeladene Objekt-Fotos (Adresse je Objektname).
     @Published var photos: [String: String] = [:]
+    /// Objekte, die bewusst kein Bild haben.
+    @Published var bare: Set<String> = []
     private var loadedAt: Date?
 
     /// Auswahl im Objekt-Editor: ruhige, klare Farben.
@@ -88,6 +90,8 @@ final class SiteIconStore: ObservableObject {
         var map: [String: String] = [:]
         for s in records { if let u = s.imageUrl, !u.isEmpty { map[s.name.lowercased()] = u } }
         if map != photos { photos = map }
+        let off = Set(records.filter { $0.imageOff == true }.map { $0.name.lowercased() })
+        if off != bare { bare = off }
     }
 
     static func parse(_ s: String?) -> UInt32? {
@@ -173,7 +177,8 @@ struct SitePhotoBadge: View {
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
-        .task(id: "\(name)|\(photo?.absoluteString ?? "")|\(coordinate?.latitude ?? 0)|\(coordinate?.longitude ?? 0)") {
+        .task(id: "\(name)|\(photo?.absoluteString ?? "")|\(coordinate?.latitude ?? 0)|\(coordinate?.longitude ?? 0)|\(store.bare.contains(name.lowercased()))") {
+            guard !store.bare.contains(name.lowercased()) else { auto = nil; return }
             guard photo == nil, let c = coordinate else { return }
             // Eigener Schlüssel: das kleine Bild darf das große der Objekt-Seite nicht ersetzen.
             let img = await PlaceImageCache.shared.image(for: name.lowercased() + "#badge", coordinate: c, size: CGSize(width: 200, height: 200))
@@ -208,7 +213,7 @@ struct SiteIconPicker: View {
                         Image(systemName: k.symbol).font(.mark(20, .bold)).foregroundStyle(.white)
                             .frame(width: 48, height: 48)
                             .background(Color(hex: k.color), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(on ? Palette.ink : .clear, lineWidth: 2.5).padding(-4))
+                            .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(on ? Palette.ink : .clear, lineWidth: 2.5).padding(-4))
                             .scaleEffect(on ? 1.06 : 1)
                         Text(T(k.title)).font(.pt(14, .semibold)).foregroundStyle(on ? Palette.ink : Palette.soft).lineLimit(1).minimumScaleFactor(0.7)
                     }

@@ -49,6 +49,7 @@ export default function HeroStory() {
           <span key={i} className="hl">{l}</span>
         ))}
       </h1>
+      <p className="hero-line">{t("site.hero.text")}</p>
       <HeroCards
         lead={
           <>

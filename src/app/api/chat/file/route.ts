@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { fileData, fileMeta, isId, MAX_PARTS, takePart } from "@/lib/chat-files";
+import { fileData, fileMeta, fileResponse, isId, MAX_PARTS, takePart } from "@/lib/chat-files";
 import { chatContext, mayTalk } from "@/lib/chat-people";
 
 export const maxDuration = 60;
@@ -24,8 +24,6 @@ export async function POST(req: Request) {
   }
 }
 
-const INLINE = /^(image\/(jpeg|png|gif|webp|heic|heif)|video\/|audio\/|application\/pdf$|text\/plain$)/;
-
 /** Anhang öffnen: nur wer im Gespräch ist. */
 export async function GET(req: Request) {
   const ctx = await chatContext();
@@ -38,23 +36,5 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
   const data = await fileData(m);
   if (!data) return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
-  const inline = INLINE.test(m.type) && q.get("save") !== "1";
-  // Als Strom, sonst begrenzt Vercel die Antwort auf 4,5 MB.
-  let at = 0;
-  const body = new ReadableStream<Uint8Array>({
-    pull(c) {
-      if (at >= data.length) return c.close();
-      c.enqueue(new Uint8Array(data.subarray(at, at + 262_144)));
-      at += 262_144;
-    },
-  });
-  return new Response(body, {
-    headers: {
-      "Content-Type": inline ? m.type : "application/octet-stream",
-      "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${m.name.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(m.name)}`,
-      "Cache-Control": "private, max-age=86400",
-      "X-Content-Type-Options": "nosniff",
-      "Content-Security-Policy": "sandbox",
-    },
-  });
+  return fileResponse(m, data, q.get("save") === "1");
 }
