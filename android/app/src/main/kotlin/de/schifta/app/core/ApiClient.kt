@@ -92,6 +92,7 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     ): String = withContext(Dispatchers.IO) {
         try {
             http.newCall(request(method, path, body, query)).execute().use { res ->
+                ServerClock.note(res.headers.getDate("Date")?.time, res.sentRequestAtMillis, res.receivedResponseAtMillis)
                 val text = res.body?.string().orEmpty()
                 if (!res.isSuccessful) throw fail(res.code, text, path.startsWith("api/auth/"))
                 text

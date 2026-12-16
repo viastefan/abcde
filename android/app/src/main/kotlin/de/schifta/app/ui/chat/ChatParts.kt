@@ -27,9 +27,9 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -120,8 +120,9 @@ private fun FileRow(name: String, onLong: () -> Unit, onClick: () -> Unit) {
 private fun ChatPhoto(vm: MainViewModel, file: ChatFile, onLong: () -> Unit, onClick: () -> Unit) {
     val c = Schifta.colors
     val images = vm.images
-    val bitmap by produceState(initialValue = images.now(file.id), file.id) {
-        if (value == null) value = images.load(file.id)
+    var bitmap by remember(file.id) { mutableStateOf(images.now(file.id)) }
+    LaunchedEffect(file.id) {
+        if (bitmap == null) bitmap = images.load(file.id)
     }
     Box(
         Modifier

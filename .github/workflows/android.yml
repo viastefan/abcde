@@ -30,7 +30,10 @@ jobs:
       - name: Bauen
         run: ./gradlew --no-daemon --console=plain assembleDebug assembleDebugAndroidTest assembleRelease
       - name: Lint
-        run: ./gradlew --no-daemon --console=plain lintDebug
+        run: |
+          ./gradlew --no-daemon --console=plain lintDebug || L=1
+          cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt app/build/reports/lint-results-debug.txt 2>/dev/null | grep -E "(Error|Warning):" | sed "s#.*/android/##" | sort -u | head -80
+          exit ${L:-0}
       - uses: actions/upload-artifact@v4
         with:
           name: schifta-debug-apk

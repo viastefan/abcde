@@ -70,10 +70,10 @@ data class Shift(
         return sum
     }
 
-    fun breakMs(nowMs: Long = System.currentTimeMillis()): Long = periodsMs(breaks, nowMs)
+    fun breakMs(nowMs: Long = ServerClock.now()): Long = periodsMs(breaks, nowMs)
 
     /** Netto-Arbeitszeit: Brutto minus Pausen minus Fahrzeit — dieselbe Rechnung wie `netMs` im Web. */
-    fun netMs(nowMs: Long = System.currentTimeMillis()): Long {
+    fun netMs(nowMs: Long = ServerClock.now()): Long {
         val start = Fmt.millis(startAt) ?: return 0L
         val end = Fmt.millis(endAt) ?: nowMs
         return (end - start - periodsMs(breaks, nowMs) - periodsMs(drives, nowMs)).coerceAtLeast(0L)

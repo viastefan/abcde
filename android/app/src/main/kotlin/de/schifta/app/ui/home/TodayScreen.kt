@@ -53,6 +53,7 @@ import de.schifta.app.R
 import de.schifta.app.core.Fmt
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.core.ScheduleEntry
+import de.schifta.app.core.ServerClock
 import de.schifta.app.core.Shift
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.components.Avatar
@@ -311,10 +312,10 @@ private fun IdleCard(
 @Composable
 private fun ActiveCard(shift: Shift, busy: Boolean, onPause: () -> Unit, onResume: () -> Unit, onStop: () -> Unit) {
     val c = Schifta.colors
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var now by remember { mutableLongStateOf(ServerClock.now()) }
     LaunchedEffect(shift.id, shift.status) {
         while (true) {
-            now = System.currentTimeMillis()
+            now = ServerClock.now()
             delay(1000)
         }
     }
