@@ -2231,3 +2231,16 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .site-scope main > div.mx-auto > .sz-wrap { padding-top: var(--sec) !important; padding-bottom: var(--sec) !important; margin-top: 0 !important; margin-bottom: 0 !important; }
 .site-scope main section.welt { margin-top: 0 !important; }
 .site-scope main .scroll-mt-28 > section.bz { padding-top: var(--sec) !important; padding-bottom: var(--sec) !important; }
+
+/* Funktionsabschnitte (Stefan, 16.12.2026): Ueberschrift und Text GENAU wie in der Welt-Sektion darueber; unter der Ueberschrift links Text, rechts die App-Grafik. */
+.site-scope main .bz { display: block; max-width: 1120px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+.site-scope main .bz-h { max-width: 16ch; margin: 0 0 24px !important; font-size: clamp(28px, 3.2vw, 46px); line-height: 1.06; font-weight: 740; letter-spacing: -0.05em; text-align: left; color: var(--color-ink); }
+.site-scope main .bz-h span { display: block; color: var(--color-soft, #8a857b); }
+.site-scope main .bz-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: clamp(24px, 5vw, 80px); }
+.site-scope main .bz-text { padding-left: 0; }
+.site-scope main .bz-list { gap: 22px; }
+.site-scope main .bz-list p { margin: 0; max-width: none; font-size: clamp(18px, 1.55vw, 22px); line-height: 1.3; font-weight: 700; letter-spacing: -0.012em; -webkit-text-stroke: .35px currentColor; color: var(--color-soft, #8a857b); opacity: 1; }
+.site-scope main .bz-list p b, .site-scope main .bz-list p strong { display: inline; margin: 0; font-size: inherit; font-weight: 700; letter-spacing: inherit; color: var(--color-ink); }
+.site-scope main .bz-ui { justify-content: center; }
+@media (max-width: 860px) { .site-scope main .bz-grid { grid-template-columns: 1fr; } .site-scope main .bz { padding-left: 16px; padding-right: 16px; } }
+.site-scope main .bz-shot { aspect-ratio: 780 / 980; width: min(100%, 360px); }

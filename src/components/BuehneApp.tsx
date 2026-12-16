@@ -26,22 +26,23 @@ export default function BuehneApp({ k, ids, phones }: { k: "admin" | "worker"; i
 
   return (
     <section ref={box} className={`bz bz-${k}`} aria-label={`${t(`site.szenen.${k}.h2a`)} ${t(`site.szenen.${k}.h2b`)}`}>
-      <div className="bz-text">
-        <h2 className="bz-h">
-          {t(`site.szenen.${k}.h2a`)}
-          <span>{t(`site.szenen.${k}.h2b`)}</span>
-        </h2>
-        <ul className="bz-list">
-          {ids.map((id) => (
-            <li key={id}>
-              <b>{t(`site.szene.${id}`)}</b>
-              <p><Fett s={t(`site.szene.${id}.p`)} /></p>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="bz-ui" aria-hidden>
-        <img className="bz-shot" src={`/screens/${phones[0]}.png`} alt="" loading="lazy" draggable={false} />
+      <h2 className="bz-h">
+        {t(`site.szenen.${k}.h2a`)}
+        <span>{t(`site.szenen.${k}.h2b`)}</span>
+      </h2>
+      <div className="bz-grid">
+        <div className="bz-text">
+          <ul className="bz-list">
+            {ids.map((id) => (
+              <li key={id}>
+                <p><b>{t(`site.szene.${id}`)}</b> <Fett s={t(`site.szene.${id}.p`)} /></p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="bz-ui" aria-hidden>
+          <img className="bz-shot" src={`/screens/${phones[0]}.png`} alt="" loading="lazy" draggable={false} />
+        </div>
       </div>
     </section>
   );
