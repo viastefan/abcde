@@ -91,63 +91,113 @@ function AdminElemente({ sicht }: { sicht: boolean }) {
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
+const hms = (sec: number) => `${pad(Math.floor(sec / 3600))}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`;
 
-/** Putzfee: die Schicht-Karte. Vor dem Start klein; "Schicht starten" faehrt sie aus, der Inhalt laeuft live. */
+/** Fällige Aufgaben, nach Priorität sortiert (Hoch zuerst). Reinigung hakt nicht alles täglich ab, nur was fällig ist. */
+const FAELLIG = [
+  { t: "Behandlungsräume wischen", pr: "Hoch", at: 2600 },
+  { t: "Wartezimmer + Empfang reinigen", pr: "Normal", at: 4600 },
+  { t: "Papierkörbe leeren", pr: "Niedrig", at: 9800 },
+];
+/** Drehbuch der Demo in Millisekunden (Echtzeit); die Arbeitszeit läuft dabei schneller. */
+const PAUSE_VON = 6200, PAUSE_BIS = 8200, ENDE = 12000, ZURUECK = 12000 + 4200;
+const SIM = 560; // 1 s Echtzeit = 560 s Arbeitszeit → 12 s ≈ 1:50 Std
+
+type Phase = "idle" | "run" | "ende";
+
+/** Putzfee: die Schicht-Karte aus der App. Vor dem Start klein, dann fährt sie aus und läuft von selbst durch:
+ *  fällige Aufgaben nach Priorität, Pause, Beenden, Feierabend-Satz und Verdienst. */
 function SchichtKarte({ sicht }: { sicht: boolean }) {
   const { t } = useT();
-  const [run, setRun] = useState(false);
-  const [sek, setSek] = useState(0);
-  const [done, setDone] = useState(0);
-  const [pause, setPause] = useState(false);
-  const eigen = useRef(false);
-  const TASKS = ["Wartezimmer + Empfang reinigen", "Behandlungsräume wischen", "Konferenzraum vorbereiten"];
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [ms, setMs] = useState(0);
+  const [eigen, setEigen] = useState(false);
+  const [pauseHand, setPauseHand] = useState(false);
 
   // Von selbst starten, bis jemand selbst klickt.
   useEffect(() => {
-    if (!sicht || eigen.current || run) return;
-    const id = window.setTimeout(() => { if (!eigen.current) setRun(true); }, 2600);
+    if (!sicht || eigen || phase !== "idle") return;
+    const id = window.setTimeout(() => setPhase("run"), 2200);
     return () => window.clearTimeout(id);
-  }, [sicht, run]);
-  useEffect(() => {
-    if (!run) { setSek(0); setDone(0); setPause(false); return; }
-    const id = window.setInterval(() => { if (!pause) setSek((s) => s + 1); }, 1000);
-    return () => window.clearInterval(id);
-  }, [run, pause]);
-  useEffect(() => {
-    if (!run) return;
-    const id = window.setInterval(() => setDone((d) => Math.min(TASKS.length, d + 1)), 2600);
-    return () => window.clearInterval(id);
-  }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Ende der Demo: nach allen Aufgaben wieder zuruecksetzen (nur im Auto-Lauf).
-  useEffect(() => {
-    if (!run || eigen.current || done < TASKS.length) return;
-    const id = window.setTimeout(() => setRun(false), 3400);
-    return () => window.clearTimeout(id);
-  }, [run, done]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sicht, eigen, phase]);
 
-  const start = () => { eigen.current = true; setRun(true); };
-  const ende = () => { eigen.current = true; setRun(false); };
+  useEffect(() => {
+    if (phase !== "run") return;
+    setMs(0);
+    const t0 = performance.now();
+    const id = window.setInterval(() => {
+      const d = performance.now() - t0;
+      setMs(d);
+      if (!eigen && d >= ENDE) setPhase("ende");
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [phase, eigen]);
+
+  useEffect(() => {
+    if (phase !== "ende" || eigen) return;
+    const id = window.setTimeout(() => { setPhase("idle"); setMs(0); }, ZURUECK - ENDE);
+    return () => window.clearTimeout(id);
+  }, [phase, eigen]);
+
+  const inPause = pauseHand || (!eigen && ms >= PAUSE_VON && ms < PAUSE_BIS);
+  // Arbeitszeit: in der Pause steht sie still.
+  const arbeit = Math.floor((Math.min(ms, ENDE) - (!eigen ? Math.max(0, Math.min(ms, PAUSE_BIS) - PAUSE_VON) : 0)) / 1000 * SIM);
+  const pauseSek = !eigen ? Math.floor(Math.max(0, Math.min(ms, PAUSE_BIS) - PAUSE_VON) / 1000 * SIM / 4) : 0;
+  const erledigt = (i: number) => ms >= FAELLIG[i].at;
+  const offen = FAELLIG.filter((_, i) => !erledigt(i)).length;
+  const run = phase !== "idle";
+  const start = () => { setEigen(true); setPhase("run"); };
+  const ende = () => { setEigen(false); setPauseHand(false); setPhase(phase === "run" ? "ende" : "idle"); };
+  const stunden = Math.max(arbeit, 6600) / 3600;
+  const lohn = (Math.round(stunden * 18 * 100) / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
   return (
-    <div className={`sk${run ? " is-run" : ""}`}>
+    <div className={`sk${run ? " is-run" : ""}${phase === "ende" ? " is-ende" : ""}`}>
       <div className="sk-top">
-        <span className="sk-ic" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><path d="M12 12v.01" /><path d="M3 13a20 20 0 0 0 18 0" /></svg></span>
-        <span className="sk-tt"><b>Büro am Stadtpark</b><span>{run ? `seit 20:00 Uhr` : "20:00–22:00 Uhr"}</span></span>
-        {run && <button type="button" tabIndex={-1} className="sk-chip" onClick={() => setPause((p) => !p)}>{pause ? "Weiter" : "Pause"}</button>}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <span className="sk-ic" aria-hidden><img src="/icons3d/objekte.png" alt="" draggable={false} /></span>
+        <span className="sk-tt"><b>Büro am Stadtpark</b><span>{phase === "idle" ? "20:00–22:00 Uhr" : phase === "ende" ? "Schicht beendet" : "seit 20:00 Uhr"}</span></span>
+        {phase === "run" && <button type="button" tabIndex={-1} className="sk-chip" onClick={() => setPauseHand((p) => !p)}>{inPause ? "Weiter" : "Pause"}</button>}
       </div>
-      {!run && <button type="button" tabIndex={-1} className="sk-start" onClick={start}><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden><path d="M7 4v16l13-8z" /></svg>{t("site.szene.schicht.btn")}</button>}
+      {phase === "idle" && <button type="button" tabIndex={-1} className="sk-start" onClick={start}><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden><path d="M7 4v16l13-8z" /></svg>{t("site.szene.schicht.btn")}</button>}
       <div className="sk-body" aria-hidden={!run}>
         <div className="sk-in">
-          <p className="sk-lab">{pause ? "Arbeitszeit, angehalten" : "Arbeitszeit"}</p>
-          <p className="sk-time">00:{pad(Math.floor(sek / 60) % 60)}:{pad(sek % 60)}</p>
-          <ul className="sk-list">
-            {TASKS.map((x, i) => (
-              <li key={x} className={i < done ? "is-on" : ""}>
-                <span className="sk-chk"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg></span>
-                <b>{x}</b>
-              </li>
-            ))}
-          </ul>
-          <div className="sk-act"><button type="button" tabIndex={-1} className="sk-go" onClick={() => setPause((p) => !p)}>{pause ? "Weiterarbeiten" : "Pause"}</button><button type="button" tabIndex={-1} className="sk-end" onClick={ende}>Beenden</button></div>
+          {phase === "ende" ? (
+            <div className="sk-sum">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="sk-sum-ic" src="/icons3d/geld.png" alt="" draggable={false} />
+              <p className="sk-sum-satz">Deine Sorgfalt sieht man, auch heute wieder.</p>
+              <dl>
+                <div><dt>Arbeitszeit</dt><dd>{hms(Math.max(arbeit, 6600))}</dd></div>
+                <div><dt>Pause</dt><dd>{hms(Math.max(pauseSek, 900))}</dd></div>
+                <div><dt>Stundenlohn</dt><dd>18,00 €</dd></div>
+                <div className="is-sum"><dt>Verdienst heute</dt><dd>{lohn} €</dd></div>
+              </dl>
+            </div>
+          ) : (
+            <>
+              <div className="sk-time-row">
+                <div>
+                  <p className="sk-lab">{inPause ? "Pause läuft" : "Arbeitszeit"}</p>
+                  <p className="sk-time">{inPause ? hms(pauseSek) : hms(arbeit)}</p>
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className={`sk-live${inPause ? " is-pause" : ""}`} src={inPause ? "/icons3d/sanduhr.png" : "/icons3d/uhr.png"} alt="" draggable={false} />
+              </div>
+              <div className="sk-list-head"><span>Fällig heute</span><span>{offen === 0 ? "Alles erledigt" : `${offen} offen`}</span></div>
+              <ul className="sk-list">
+                {FAELLIG.map((x, i) => (
+                  <li key={x.t} className={`${erledigt(i) ? "is-on" : ""}${ms >= x.at - 1800 || eigen ? " is-in" : ""}`}>
+                    <span className="sk-chk"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg></span>
+                    <b>{x.t}</b>
+                    <em className={`sk-pr is-${x.pr.toLowerCase()}`}>{x.pr}</em>
+                  </li>
+                ))}
+              </ul>
+              <p className="sk-next">3 weitere Aufgaben sind noch nicht fällig, die nächste am Donnerstag.</p>
+              <div className="sk-act"><button type="button" tabIndex={-1} className="sk-go" onClick={() => setPauseHand((p) => !p)}>{inPause ? "Weiterarbeiten" : "Pause"}</button><button type="button" tabIndex={-1} className="sk-end" onClick={ende}>Beenden</button></div>
+            </>
+          )}
         </div>
       </div>
     </div>
@@ -215,19 +265,22 @@ export default function BuehneApp({ admin, worker }: { admin: string[]; worker: 
 
   return (
     <section ref={sec} className="fsl" aria-label={t("site.szenen.admin.h2a")}>
-      <div className="fsl-tabs" role="tablist" style={{ ["--i" as string]: akt }}>
-        <span className="fsl-pill" aria-hidden />
-        {slides.map((s, i) => (
-          <button key={s.k} type="button" role="tab" aria-selected={akt === i} className={akt === i ? "is-on" : ""} onClick={() => gehe(i)}>
-            {t(`site.szenen.${s.k}.tab`)}
-          </button>
-        ))}
+      <div className="fsl-head">
+        <h2 className="bz-h fsl-title">{t("site.szenen.h2a")} <span>{t("site.szenen.h2b")}</span></h2>
+        <div className="fsl-tabs" role="tablist" style={{ ["--i" as string]: akt }}>
+          <span className="fsl-pill" aria-hidden />
+          {slides.map((s, i) => (
+            <button key={s.k} type="button" role="tab" aria-selected={akt === i} className={akt === i ? "is-on" : ""} onClick={() => gehe(i)}>
+              {t(`site.szenen.${s.k}.tab`)}
+            </button>
+          ))}
+        </div>
       </div>
       <div ref={track} className="fsl-track">
         {slides.map((s, i) => (
           <article key={s.k} className={`fsl-card${s.k === "worker" ? " is-rev" : ""}`} aria-hidden={akt !== i ? undefined : undefined}>
             <div className="fsl-copy">
-              <h2 className="bz-h">{t(`site.szenen.${s.k}.h2a`)}<span>{t(`site.szenen.${s.k}.h2b`)}</span></h2>
+              <h3 className="bz-h">{t(`site.szenen.${s.k}.h2a`)}<span>{t(`site.szenen.${s.k}.h2b`)}</span></h3>
               <Text ids={s.ids} />
             </div>
             <div className="fsl-vis">
