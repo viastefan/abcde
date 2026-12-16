@@ -31,7 +31,7 @@ struct GigSheet: View {
                 facts
                 if let n = gig.note, !n.isEmpty {
                     Text(n).font(Typo.body).foregroundStyle(Palette.ink).padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
                 }
                 if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
                 if isLead { lead } else if let b = booking { mine(b) } else if gig.state == "offen" { take }
@@ -155,7 +155,7 @@ struct GigSheet: View {
             if b.isOn { GigTalk(gig: gig, booking: b, isLead: true, me: me, model: model) }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
         .opacity(b.status == "abgelehnt" ? 0.55 : 1)
     }
     private func half(_ t: String, filled: Bool, _ go: @escaping () -> Void) -> some View {
@@ -236,7 +236,7 @@ struct GigTalk: View {
             if mine { Spacer(minLength: 50) }
             Text(m.text).font(Typo.body).foregroundStyle(mine ? Palette.startGlyph : Palette.ink)
                 .padding(.horizontal, 15).padding(.vertical, 11)
-                .background(mine ? Palette.ink : Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(mine ? Palette.ink : Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             if !mine { Spacer(minLength: 50) }
         }
     }
@@ -270,7 +270,7 @@ struct GigTalk: View {
             }
         }
         .padding(16).frame(maxWidth: .infinity)
-        .background(Color(hex: 0xE8A31B).opacity(0.13), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(Color(hex: 0xE8A31B).opacity(0.13), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
     }
 }
 
@@ -295,7 +295,7 @@ struct MarketPlaceField: View {
                     Spacer(minLength: 0)
                     Text(T("Ändern")).font(Typo.strong).foregroundStyle(Palette.live)
                 }
-                .padding(.horizontal, 18).frame(minHeight: 58).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .padding(.horizontal, 18).frame(minHeight: 58).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             }
             .buttonStyle(PressStyle())
         } else {
@@ -308,7 +308,7 @@ struct MarketPlaceField: View {
                             Text([h.zip, h.state ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft)
                             Spacer(minLength: 0)
                         }
-                        .padding(.horizontal, 18).frame(minHeight: 52).background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .padding(.horizontal, 18).frame(minHeight: 52).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -402,7 +402,7 @@ struct MarketProfileSheet: View {
             Text(a).font(.pt(26, .heavy)).tracking(-1).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
             Text(b).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
         }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
     private func radiusKey(_ r: Int) -> some View {
         let on = radius == r
@@ -419,7 +419,7 @@ struct MarketProfileSheet: View {
                 Text(sub).font(Typo.small).foregroundStyle(Palette.soft)
             }
         }
-        .tint(Color(hex: 0x2F9A5C)).padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .tint(Color(hex: 0x2F9A5C)).padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
 
     @ViewBuilder private var team: some View {
@@ -441,7 +441,7 @@ struct MarketProfileSheet: View {
                         Spacer()
                         Text(t.code).font(.pt(25, .heavy)).tracking(2).foregroundStyle(Palette.ink)
                     }
-                    .padding(.horizontal, 18).frame(minHeight: 60).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .padding(.horizontal, 18).frame(minHeight: 60).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
                 }
                 .buttonStyle(PressStyle())
             }
@@ -460,7 +460,7 @@ struct MarketProfileSheet: View {
             face()
             Text(label()).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
         }
-        .padding(.vertical, 14).frame(maxWidth: .infinity).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .padding(.vertical, 14).frame(maxWidth: .infinity).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
     }
     private func duo(_ hint: String, _ text: Binding<String>, _ key: String, ready: Bool, _ body: @escaping () -> [String: Any]) -> some View {
         HStack(spacing: 8) {
@@ -531,7 +531,7 @@ struct MarketPostSheet: View {
                 PairSwitch(left: T("Ich wähle aus"), right: T("Sofort vergeben"), isRight: $instant)
                 Text(instant ? T("Wer zuerst annimmt, ist fest dabei.") : T("Du siehst Profil und Sterne und sagst zu.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.horizontal, 6)
                 Toggle(isOn: $material) { Text(T("Material ist vor Ort")).font(Typo.strong).foregroundStyle(Palette.ink) }
-                    .tint(Color(hex: 0x2F9A5C)).padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .tint(Color(hex: 0x2F9A5C)).padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
                 TextField(T("Was ist zu tun? Schlüssel, Zugang, Besonderes"), text: $note, axis: .vertical).lineLimit(2...5).fieldStyle()
                 if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
                 else if tooLow { Text(T("Mindestens 15 € je Stunde, weniger ist für Selbstständige nicht fair.")).font(Typo.strong).foregroundStyle(Palette.danger) }
@@ -570,8 +570,8 @@ struct MarketPostSheet: View {
                 Text(name).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
             }
             .padding(14).frame(width: 134, height: 118, alignment: .topLeading)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(on ? Palette.ink : .clear, lineWidth: 2.5))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).strokeBorder(on ? Palette.ink : .clear, lineWidth: 2.5))
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -584,7 +584,7 @@ struct MarketPostSheet: View {
             }
         }
         .font(Typo.strong).foregroundStyle(Palette.ink).tint(Palette.live)
-        .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
     private var people: some View {
         HStack(spacing: 8) {
@@ -612,7 +612,7 @@ struct MarketPostSheet: View {
             .padding(.horizontal, 8)
             PairSwitch(left: T("Je Stunde"), right: T("Festpreis"), isRight: $fixed)
         }
-        .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
     }
 
     private func post() {

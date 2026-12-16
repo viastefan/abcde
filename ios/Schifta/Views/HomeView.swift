@@ -221,7 +221,7 @@ struct HomeView: View {
                 selectedSite = name
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { startTapped() }
             }
-            .presentationDetents([.medium, .large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            .presentationDetents([.medium, .large]).schiftaSheet()
         }
         .alert(T("Schicht beenden?"), isPresented: $confirmEnd) {
             Button(T("Abbrechen"), role: .cancel) {}
@@ -390,20 +390,11 @@ struct TasksCard: View {
                 TaskRowView(task: task)
                     .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .bottom).combined(with: .opacity)))
             }
-            // Erledigtes bleibt sichtbar (Stefan, 15.12.2026): durchgestrichen unter „Heute erledigt".
-            let finished = due.filter { $0.isComplete }
-            if !finished.isEmpty {
-                HStack(spacing: 8) {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.live)
-                    Text(T("Heute erledigt")).font(.pt(17, .heavy)).foregroundStyle(Palette.soft)
-                    Text("\(finished.count)").font(.pt(15, .heavy)).foregroundStyle(Palette.faint)
-                }
-                .padding(.top, 4)
-                ForEach(finished.prefix(5)) { task in
-                    TaskRowView(task: task)
-                        .opacity(0.85)
-                        .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity).combined(with: .scale(scale: 0.96)), removal: .opacity))
-                }
+            // Erledigtes bleibt durchgestrichen darunter stehen, ohne eigene Überschrift:
+            // der Haken sagt es schon (Stefan, 16.12.2026).
+            ForEach(due.filter { $0.isComplete }.prefix(5)) { task in
+                TaskRowView(task: task)
+                    .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity).combined(with: .scale(scale: 0.96)), removal: .opacity))
             }
             NavigationLink {
                 TasksView(embedded: true)
@@ -672,8 +663,8 @@ struct ShiftCard: View {
                         Spacer(minLength: 0)
                     }
                     .padding(14)
-                    .background(Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.white.opacity(0.35), lineWidth: 1))
+                    .background(Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(Color.white.opacity(0.35), lineWidth: 1))
                 }
             }
 
@@ -737,7 +728,7 @@ struct ShiftCard: View {
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 
@@ -929,7 +920,7 @@ struct LocationIntroSheet: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .pageBackground()
         .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
+        .schiftaSheet()
     }
 }
 

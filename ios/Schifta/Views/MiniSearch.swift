@@ -104,7 +104,7 @@ struct MiniSearch: View {
         .animation(.snappy(duration: 0.22), value: query)
         .sheet(item: Binding(get: { openTask.map { IdBox(id: $0) } }, set: { openTask = $0?.id })) { box in
             NavigationStack { TaskDetailView(taskId: box.id) }
-                .presentationDragIndicator(.visible).presentationCornerRadius(40)
+                .schiftaSheet()
                 .onDisappear { close() }
         }
     }
@@ -128,7 +128,7 @@ struct MiniSearch: View {
         .scrollBounceBehavior(.basedOnSize)
         .frame(maxHeight: 380)
         .fixedSize(horizontal: false, vertical: true)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
         .shadow(color: .black.opacity(0.12), radius: 18, y: 8)
     }
 

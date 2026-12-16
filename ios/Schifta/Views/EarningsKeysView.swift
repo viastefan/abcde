@@ -77,7 +77,7 @@ struct EarningsView: View {
                             Text(T("Pro Person")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
                             VStack(spacing: 4) { ForEach(rows) { personRow($0) } }
                                 .padding(6)
-                                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
                         }
                         NavigationLink { PayrollAdminView() } label: {
                             Label(T("Löhne freigeben und auszahlen"), systemImage: "arrow.right")
@@ -112,7 +112,7 @@ struct EarningsView: View {
             .padding(.top, 10)
         }
         .padding(22).frame(maxWidth: .infinity, alignment: .leading)
-        .background(LinearGradient(colors: [Color(hex: 0x2B2622), Color(hex: 0x16130F)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .background(LinearGradient(colors: [Color(hex: 0x2B2622), Color(hex: 0x16130F)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 36, style: .continuous))
         .overlay(alignment: .topTrailing) { Image("i3d-preise").resizable().scaledToFit().frame(width: 64, height: 64).padding(16).opacity(0.95) }
     }
 
@@ -122,7 +122,7 @@ struct EarningsView: View {
             Text(l).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.6))
         }
         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     /// Woraus sich der Betrag zusammensetzt: Balken + Zeilen.
@@ -167,7 +167,7 @@ struct EarningsView: View {
             }
         }
         .padding(20)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
     }
 
     private func personRow(_ r: WageRow) -> some View {
@@ -266,7 +266,7 @@ struct KeysView: View {
                             }
                             VStack(spacing: 4) { ForEach(g.1) { keyRow($0) } }
                                 .padding(6)
-                                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
                         }
                     }
                 }
@@ -288,7 +288,7 @@ struct KeysView: View {
             }
         }
         .sheet(isPresented: $adding, onDismiss: { Task { await load() } }) {
-            KeyAddSheet().presentationDetents([.medium, .large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            KeyAddSheet().presentationDetents([.medium, .large]).schiftaSheet()
         }
         .confirmationDialog(T("Ausgeben an"), isPresented: Binding(get: { issuing != nil }, set: { if !$0 { issuing = nil } }), titleVisibility: .visible) {
             ForEach((state.company?.members?.items ?? []).filter { $0.memberRole != "client" }) { m in
@@ -306,7 +306,7 @@ struct KeysView: View {
             Text(l).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 14)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private func keyRow(_ k: KeyItem) -> some View {

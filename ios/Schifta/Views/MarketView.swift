@@ -248,7 +248,7 @@ struct MarketView: View {
         .sheet(item: Binding(get: { openId.map { SheetId(id: $0) } }, set: { openId = $0?.id; if $0 == nil { model.error = nil; model.won = nil } })) { s in
             if let g = gig(s.id) {
                 GigSheet(gig: g, model: model, onProfile: { openId = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { panel = .profile } })
-                    .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                    .presentationDetents(Metrics.tall).schiftaSheet()
             } else { Color.clear.onAppear { openId = nil } }
         }
         .sheet(item: $panel) { p in
@@ -258,7 +258,7 @@ struct MarketView: View {
                 case .post: MarketPostSheet(model: model) { tab = .post }
                 }
             }
-            .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            .presentationDetents(Metrics.tall).schiftaSheet()
         }
     }
     private struct SheetId: Identifiable { var id: String }
@@ -357,7 +357,7 @@ struct MarketView: View {
             }
         }
         .multilineTextAlignment(.center).padding(.horizontal, 22).padding(.vertical, 40).frame(maxWidth: .infinity)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 38, style: .continuous))
     }
 }
 
@@ -565,7 +565,7 @@ struct GigCard: View {
             .multilineTextAlignment(.leading)
             .padding(.horizontal, 19).padding(.vertical, 17)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(gig.isLive ? gig.color.opacity(scheme == .dark ? 0.2 : 0.1) : Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .background(gig.isLive ? gig.color.opacity(scheme == .dark ? 0.2 : 0.1) : Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
         }
         .buttonStyle(PressStyle())
         .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))

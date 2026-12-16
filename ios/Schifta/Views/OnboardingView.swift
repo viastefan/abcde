@@ -63,7 +63,7 @@ struct OnboardingView: View {
         .onChange(of: page) { _, _ in Haptics.select() }
         .sheet(item: $importFrom) { s in
             ImportFlow(start: s).environmentObject(state)
-                .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                .presentationDetents(Metrics.tall).schiftaSheet()
         }
     }
 
@@ -80,12 +80,12 @@ struct OnboardingView: View {
                     Spacer(minLength: 0)
                 }
                 .padding(14).frame(height: 190)
-                .background(dark ? Color(hex: 0x121110) : Color(hex: 0xF5F5F7), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(dark ? Color(hex: 0x121110) : Color(hex: 0xF5F5F7), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 Text(theme.label).font(Typo.strong).foregroundStyle(Palette.ink)
             }
             .padding(10)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(selected ? Palette.live : Color.clear, lineWidth: 3))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 32, style: .continuous).stroke(selected ? Palette.live : Color.clear, lineWidth: 3))
         }
         .buttonStyle(PressStyle())
     }

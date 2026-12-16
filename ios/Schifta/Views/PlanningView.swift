@@ -246,7 +246,7 @@ struct PlanningView: View {
                     }
                 }
             }
-            .presentationDetents([.medium, .fraction(0.88)]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            .presentationDetents([.medium, .fraction(0.88)]).schiftaSheet()
         }
         .alert(T("Dafür brauchst du Ultra"), isPresented: $plans) { Button(T("Verstanden"), role: .cancel) {} } message: { Text(T("Den Tarif änderst du unter Mehr, Einstellungen.")) }
     }
@@ -323,7 +323,7 @@ struct PlanningView: View {
                 modeRow("vorschlag", "person.2.fill", T("Ersatz vorschlagen"), T("Aven sucht sofort, du bestätigst."), "team")
                 modeRow("auto", "sparkles", T("Selbst umplanen"), T("Der Plan stellt sich um, alle wissen Bescheid."), "ultra")
             }
-            .padding(6).background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+            .padding(6).background(Palette.surface, in: RoundedRectangle(cornerRadius: 36, style: .continuous))
             if !m.canSet { Text(T("Das stellt die Inhaberin oder der Inhaber ein.")).font(Typo.small).foregroundStyle(Palette.soft) }
         }
     }
@@ -351,8 +351,8 @@ struct PlanningView: View {
             }
             .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
             .padding(.leading, 12).padding(.trailing, 20).padding(.vertical, 12)
-            .background(on ? Palette.ink : .clear, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background(on ? Palette.ink : .clear, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
         }
         .buttonStyle(PressStyle()).disabled(!m.canSet || !m.busy.isEmpty).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -373,7 +373,7 @@ struct PlanningView: View {
                         .frame(maxWidth: .infinity).contentTransition(.opacity)
                         arrow("chevron.right", T("Woche danach")) { shift(1) }
                     }
-                    if !m.note.isEmpty { Text(m.note).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(14).background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous)).transition(.opacity) }
+                    if !m.note.isEmpty { Text(m.note).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(14).background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous)).transition(.opacity) }
                     VStack(spacing: 8) {
                         PrimaryButton(title: T("Woche planen"), isLoading: m.busy == "auto") { Task { await m.plan(from: week, book: true) } }
                         Button { Haptics.tap(); Task { await m.plan(from: week, book: false) } } label: {
@@ -473,7 +473,7 @@ struct PlanningView: View {
                     }
                     .buttonStyle(PressStyle()).disabled(!m.busy.isEmpty)
                 }
-                .padding(6).background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+                .padding(6).background(Palette.surface, in: RoundedRectangle(cornerRadius: 36, style: .continuous))
             }
         }
     }
@@ -613,7 +613,7 @@ private struct NeedSheet: View {
                         let on = days.contains(i)
                         Button { Haptics.select(); if on { days.remove(i) } else { days.insert(i) } } label: {
                             Text(WeekDots.names[i]).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink).frame(maxWidth: .infinity).frame(height: 48)
-                                .background(on ? Palette.ink : Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .background(on ? Palette.ink : Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                         }
                         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                     }
@@ -626,7 +626,7 @@ private struct NeedSheet: View {
                     Stepper(value: $count, in: 1...20) { Text(count == 1 ? T("1 Person") : T("%d Personen", count)).contentTransition(.numericText()) }.frame(minHeight: 56)
                 }
                 .font(Typo.strong).foregroundStyle(Palette.ink).tint(Palette.live)
-                .padding(.horizontal, 18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .padding(.horizontal, 18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
                 if failed { Text(T("Prüfe Tage und Zeiten. Die Endzeit muss nach dem Anfang liegen.")).font(Typo.small).foregroundStyle(Palette.danger) }
                 PrimaryButton(title: T("Anlegen"), isLoading: busy, isEnabled: !site.isEmpty && !days.isEmpty) { save() }
             }
@@ -675,7 +675,7 @@ private struct PlanRulesSheet: View {
                     }
                     .padding(.vertical, 12)
                 }
-                .tint(Palette.live).padding(.horizontal, 18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .tint(Palette.live).padding(.horizontal, 18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
                 .opacity(ready ? 1 : 0.4).disabled(!ready)
                 PrimaryButton(title: T("Speichern"), isLoading: busy, isEnabled: ready) { save() }
             }

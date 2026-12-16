@@ -232,7 +232,7 @@ struct PushSettingsRow: View {
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
             }
             .background(Palette.paper)
-            .presentationDetents([.medium, .fraction(0.88)]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            .presentationDetents([.medium, .fraction(0.88)]).schiftaSheet()
         }
         .task { await reminders.refreshStatus() }
     }

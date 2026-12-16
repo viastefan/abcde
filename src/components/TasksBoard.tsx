@@ -10,7 +10,7 @@ import { useT } from "@/lib/i18n/client";
 /**
  * Aufgaben auf „Heute" wie in der App (Stefan, 15.12.2026, TasksCard in
  * HomeView.swift): große Überschrift ohne Karte, offene Aufgaben zum direkten
- * Abhaken, darunter „Heute erledigt" mit allem, was heute fertig wurde. Ein
+ * Abhaken, darunter durchgestrichen, was heute fertig wurde (ohne Überschrift, 16.12.2026). Ein
  * Haken lässt die Aufgabe sichtbar dorthin wandern, ein Tipp holt sie zurück.
  * Dieselbe Quelle wie die Aufgaben-Seite (lib/taskcheck).
  */
@@ -100,12 +100,7 @@ export default function TasksBoard({
       )}
 
       {finished.length > 0 && (
-        <div className="tb2-done">
-          <h3>
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="11" fill="currentColor" /><path d="m7.4 12.4 3.1 3.1 6.1-6.6" fill="none" stroke="#fff" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            {tr("tasks.doneToday")}
-            <span>{finished.length}</span>
-          </h3>
+        <div className="tb2-done" role="group" aria-label={tr("tasks.doneToday")}>
           <ul className="tb2-list">{finished.slice(0, moreDone ? undefined : LIMIT_DONE).map(row)}</ul>
           {finished.length > LIMIT_DONE && (
             <button type="button" onClick={() => setMoreDone((v) => !v)} className="tb2-more" aria-expanded={moreDone}>

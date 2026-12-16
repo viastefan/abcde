@@ -152,7 +152,7 @@ struct CalendarNativeView: View {
         .refreshable { await load(); await state.refreshSchedule() }
         .sheet(isPresented: $showNew, onDismiss: { quickPlanning = false }) {
             CalendarNewEntrySheet(date: selected, members: members.isEmpty ? [] : members) { await load(); await state.refreshSchedule() }
-                .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(36)
+                .presentationDetents(Metrics.tall).schiftaSheet()
         }
         .sheet(item: $detail) { ShiftDetailSheet(target: $0) }
     }
@@ -258,7 +258,7 @@ struct CalendarNativeView: View {
             legend.padding(.top, 10).padding(.bottom, 4)
         }
         .padding(12)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
     }
 
     /// Punkte je Tag: Leitung = eine Farbe je Person, sonst orange. Erledigt und abwesend haben eigene Zeichen.
@@ -296,7 +296,7 @@ struct CalendarNativeView: View {
             awayMark.opacity(absences(on: k).isEmpty ? 0 : 1)
         }
         .frame(maxWidth: .infinity, minHeight: 54)
-        .background(isSel ? Palette.ink : (isToday ? Palette.live.opacity(0.12) : Color.clear), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(isSel ? Palette.ink : (isToday ? Palette.live.opacity(0.12) : Color.clear), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .contentShape(Rectangle())
         .onTapGesture { withAnimation(.schifta) { selected = d } }
         .onLongPressGesture(minimumDuration: 0.4) {
@@ -358,7 +358,7 @@ struct CalendarNativeView: View {
                         Text(n > 0 ? "\(n)" : "·").font(.pt(14, .bold)).foregroundStyle(isSel ? Palette.startGlyph.opacity(0.9) : Palette.live)
                     }
                     .frame(maxWidth: .infinity).padding(.vertical, 10)
-                    .background(isSel ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(isSel ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 .buttonStyle(PressStyle())
             }
@@ -392,7 +392,7 @@ struct CalendarNativeView: View {
                         Spacer()
                         if a.status == "offen" || a.status == "beantragt" { Text(T("Beantragt")).font(Typo.small).foregroundStyle(Palette.faint) }
                     }
-                    .padding(14).background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .padding(14).background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 ForEach(list) { item in row(item) }
             }
@@ -430,7 +430,7 @@ struct CalendarNativeView: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .buttonStyle(PressStyle())
     }
@@ -514,7 +514,7 @@ struct CalendarNewEntrySheet: View {
             DatePicker("", selection: binding, displayedComponents: .hourAndMinute).labelsHidden().datePickerStyle(.compact)
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private var summary: String {
@@ -569,7 +569,7 @@ struct CalendarNewEntrySheet: View {
                                             Text("\(Calendar.current.component(.day, from: d))").font(.pt(20, .heavy)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                                         }
                                         .frame(width: 54, height: 66)
-                                        .background(on ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                                        .background(on ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                                     }
                                     .buttonStyle(PressStyle())
                                 }
@@ -585,7 +585,7 @@ struct CalendarNewEntrySheet: View {
                                         Text("\(p.1)–\(p.2)").font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
                                     }
                                     .frame(maxWidth: .infinity).padding(.vertical, 12)
-                                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                                 }
                                 .buttonStyle(PressStyle())
                             }
@@ -609,7 +609,7 @@ struct CalendarNewEntrySheet: View {
                                             Spacer(minLength: 0)
                                         }
                                         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                                        .background(on ? Palette.live.opacity(0.12) : Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                                        .background(on ? Palette.live.opacity(0.12) : Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                                     }
                                     .buttonStyle(PressStyle())
                                 }

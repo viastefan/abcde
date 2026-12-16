@@ -200,7 +200,7 @@ struct InvoicesNativeView: View {
             Text(v).font(.pt(20, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
             Text(l).font(.pt(14, .bold)).foregroundStyle(c)
         }
-        .padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
 
     private func load() async {
@@ -266,7 +266,7 @@ struct MaterialNativeView: View {
             }
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { showNew = true } label: { HeadIcon("plus") }.accessibilityLabel(T("Neu")) } }
-        .sheet(isPresented: $showNew) { MaterialNewSheet(onDone: { Task { await load() } }).presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40) }
+        .sheet(isPresented: $showNew) { MaterialNewSheet(onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }
         .task { await load() }
     }
 
@@ -353,7 +353,7 @@ struct DocumentsNativeView: View {
                     Card(padding: 16) {
                         HStack(spacing: 14) {
                             Image(systemName: "doc.fill").font(.mark(20, .bold)).foregroundStyle(.white).frame(width: 46, height: 46)
-                                .background(LinearGradient(colors: [Color(hex: 0xF4924F), Color(hex: 0xD9622A)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .background(LinearGradient(colors: [Color(hex: 0xF4924F), Color(hex: 0xD9622A)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(d.title ?? d.fileName ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                                 Text([d.siteName, d.sizeBytes.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) }, dateText(d.createdAt)].compactMap { $0 }.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft)

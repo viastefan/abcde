@@ -153,7 +153,7 @@ struct ConnectorsNativeView: View {
                         pill(T("Token kopieren"), key: "token", text: freshToken)
                     }
                     .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 }
                 ForEach(data?.tokens ?? []) { token in
                     HStack(spacing: 12) {
@@ -209,7 +209,7 @@ struct ConnectorsNativeView: View {
                     Text(prompt).font(.system(size: 13, weight: .regular, design: .monospaced))
                         .foregroundStyle(Palette.soft).textSelection(.enabled)
                         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 }
             }
         }

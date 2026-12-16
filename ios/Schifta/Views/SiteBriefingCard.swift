@@ -88,7 +88,7 @@ struct SiteBriefingCard: View {
                             }
                             .padding(16)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                         }
 
                         if let h = hints {
@@ -156,7 +156,7 @@ struct SiteBriefingCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     private func whenText(_ iso: String) -> String {

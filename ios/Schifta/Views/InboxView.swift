@@ -61,7 +61,7 @@ struct InboxView: View {
                     }
                 }
             }
-            .presentationDragIndicator(.visible).presentationCornerRadius(40)
+            .schiftaSheet()
         }
     }
 

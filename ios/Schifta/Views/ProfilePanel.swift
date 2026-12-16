@@ -223,7 +223,7 @@ private struct ProfileContent: View {
         .onChange(of: photo) { _, p in if let p { Task { await pickUp(p) } } }
         .sheet(item: $cropping) { e in
             AvatarEditorSheet(image: e.image) { out in Task { await upload(out) } }
-                .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                .presentationDetents(Metrics.tall).schiftaSheet()
         }
         .task { await load() }
         .onDisappear { if let f = focus { save(f) } }
@@ -246,7 +246,7 @@ private struct ProfileContent: View {
                     }
                 }
             }
-            .presentationDragIndicator(.visible).presentationCornerRadius(40)
+            .schiftaSheet()
         }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {

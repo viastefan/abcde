@@ -208,7 +208,7 @@ struct SiteIconPicker: View {
                         Image(systemName: k.symbol).font(.mark(20, .bold)).foregroundStyle(.white)
                             .frame(width: 48, height: 48)
                             .background(Color(hex: k.color), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(on ? Palette.ink : .clear, lineWidth: 2.5).padding(-4))
+                            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(on ? Palette.ink : .clear, lineWidth: 2.5).padding(-4))
                             .scaleEffect(on ? 1.06 : 1)
                         Text(T(k.title)).font(.pt(14, .semibold)).foregroundStyle(on ? Palette.ink : Palette.soft).lineLimit(1)
                     }
@@ -337,7 +337,7 @@ struct CreateHubSheet: View {
         }
         .padding(.leading, 11).padding(.trailing, 9)
         .frame(height: 62)
-        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
         .contentShape(Rectangle())
         .onTapGesture { typing = true }
         .animation(.snappy(duration: 0.22), value: trimmed.isEmpty)
@@ -360,7 +360,7 @@ struct CreateHubSheet: View {
             }
             .padding(.leading, 16).padding(.trailing, 18)
             .frame(maxWidth: .infinity).frame(height: Self.wide)
-            .background(Color(hex: m.tone).opacity(0.16), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .background(Color(hex: m.tone).opacity(0.16), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
         }
         .buttonStyle(PressStyle())
     }
@@ -389,7 +389,7 @@ struct CreateHubSheet: View {
             }
             .padding(.horizontal, 6)
             .frame(maxWidth: .infinity).frame(height: Self.tall)
-            .background(Color(hex: m.tone).opacity(0.15), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .background(Color(hex: m.tone).opacity(0.15), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
         }
         .buttonStyle(PressStyle())
     }

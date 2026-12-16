@@ -127,7 +127,7 @@ struct OnSiteSection: View {
             }
         }
         .task(id: site) { await load() }
-        .sheet(item: $supply) { s in SupplySheet(supply: s, canEdit: canEdit) { remove(s) }.presentationDetents([.medium, .large]).presentationDragIndicator(.visible).presentationCornerRadius(40) }
+        .sheet(item: $supply) { s in SupplySheet(supply: s, canEdit: canEdit) { remove(s) }.presentationDetents([.medium, .large]).schiftaSheet() }
         .sheet(item: $panel) { p in
             Group {
                 switch p {
@@ -136,7 +136,7 @@ struct OnSiteSection: View {
                 case .supplies: SupplyPickSheet(templates: (data?.options?.supplies?.items ?? []).filter { t in !supplies.contains { $0.name == t.name } }) { new in await put(["supplies": (supplies + [new]).map(\.body)]) }
                 }
             }
-            .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            .presentationDetents(Metrics.tall).schiftaSheet()
         }
     }
 
@@ -166,7 +166,7 @@ struct OnSiteSection: View {
             if let trailing { ClothView(color: trailing, size: 28) }
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private func load() async {
@@ -217,7 +217,7 @@ private struct SupplySheet: View {
                 ForEach(Array((supply.how ?? []).enumerated()), id: \.offset) { i, s in StepRow(number: i + 1, text: s) }
                 if let c = supply.caution, !c.isEmpty {
                     Text(c).font(Typo.strong).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, alignment: .leading).padding(18)
-                        .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 }
                 if canEdit { Button(T("Entfernen"), role: .destructive, action: remove).font(Typo.strong).frame(minHeight: 44) }
             }
@@ -237,7 +237,7 @@ struct StepRow: View {
             Text(text).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 }
 
@@ -296,7 +296,7 @@ struct ServicePick: View {
                         }
                     }
                 }
-                .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             }
         }
     }
@@ -361,8 +361,8 @@ private struct SupplyPickSheet: View {
                     ForEach(["rot", "gelb", "blau", "gruen"], id: \.self) { c in
                         Button { Haptics.select(); s.cloth = s.cloth == c ? nil : c } label: {
                             ClothView(color: c, size: 36).frame(maxWidth: .infinity, minHeight: 66)
-                                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                                .overlay { if s.cloth == c { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Palette.ink, lineWidth: 2.5) } }
+                                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                                .overlay { if s.cloth == c { RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Palette.ink, lineWidth: 2.5) } }
                         }.buttonStyle(PressStyle())
                     }
                 }

@@ -148,7 +148,7 @@ struct AvenAskSheet: View {
         }
         .sheet(item: $moving) { m in
             ImportFlow(files: m.files).environmentObject(state)
-                .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                .presentationDetents(Metrics.tall).schiftaSheet()
         }
         .fullScreenCover(isPresented: $talkOpen) { AvenVoiceView().environmentObject(state).preferredColorScheme(state.theme.scheme) }
         .confirmationDialog(T("Neues Gespräch beginnen?"), isPresented: $askNew, titleVisibility: .visible) {
@@ -226,7 +226,7 @@ struct AvenAskSheet: View {
                                 Text(idea.text).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(3)
                             }
                             .padding(16).frame(maxWidth: .infinity, minHeight: 122, alignment: .leading)
-                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
                         }
                         .buttonStyle(PressStyle())
                     }
@@ -244,7 +244,7 @@ struct AvenAskSheet: View {
                             Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                         }
                         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -305,7 +305,7 @@ struct AvenAskSheet: View {
             }
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
         .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
@@ -368,7 +368,7 @@ struct AvenAskSheet: View {
                 }
             }
             .padding(8)
-            .modifier(GlassSurface(shape: RoundedRectangle(cornerRadius: 30, style: .continuous)))
+            .modifier(GlassSurface(shape: RoundedRectangle(cornerRadius: 34, style: .continuous)))
         }
         .padding(.horizontal, 14).padding(.top, 14).padding(.bottom, 8)
         .background {
@@ -408,7 +408,7 @@ struct AvenAskSheet: View {
             .foregroundStyle(mine ? Palette.startGlyph : Palette.ink)
             // Aven spricht frei auf der Seite, nur eigene Fragen sitzen in einer Blase.
             .padding(.horizontal, mine ? 18 : 0).padding(.vertical, mine ? 12 : 0)
-            .background { if mine { RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.ink) } }
+            .background { if mine { RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Palette.ink) } }
             if !mine { Spacer(minLength: 12) }
         }
         .transition(.opacity.combined(with: .move(edge: .bottom)))

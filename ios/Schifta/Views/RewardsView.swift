@@ -231,7 +231,7 @@ struct RewardsView: View {
                         Text(t.hint ?? "").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2)
                     }
                     .padding(16).frame(maxWidth: .infinity, minHeight: 120, alignment: .leading)
-                    .background(on ? Palette.live.opacity(0.1) : Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .background(on ? Palette.live.opacity(0.1) : Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
                     .opacity(on ? 1 : 0.7)
                 }
             }

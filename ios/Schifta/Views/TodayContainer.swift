@@ -173,7 +173,7 @@ struct TodayContainer: View {
                     }
                 }
                 .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             }
         }
         .padding(10)
@@ -192,7 +192,7 @@ struct TodayContainer: View {
         }
         .sheet(isPresented: $dayDone) {
             DayDoneSheet(count: entries.count, names: entries.map { name($0) })
-                .presentationDetents([.medium]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                .presentationDetents([.medium]).schiftaSheet()
         }
         .animation(.schifta, value: current?.id)
         .animation(.schifta, value: doneCount)
@@ -278,8 +278,8 @@ struct TodayContainer: View {
         }
         }
             .padding(.horizontal, 12).padding(.vertical, 11)
-            .background(c.opacity(st == .done ? 0.06 : 0.11), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(c.opacity(st == .done ? 0 : 0.25), lineWidth: 1))
+            .background(c.opacity(st == .done ? 0.06 : 0.11), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(c.opacity(st == .done ? 0 : 0.25), lineWidth: 1))
             .opacity(st == .done ? 0.8 : 1)
     }
 

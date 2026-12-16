@@ -293,7 +293,7 @@ struct ChatDraftTray: View {
                         }
                     }
                     .background(Palette.fill)
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                     .overlay(alignment: .topTrailing) {
                         Button { withAnimation(.schifta) { files.removeAll { $0.id == f.id } } } label: {
                             Image(systemName: "xmark").font(.mark(10, .heavy)).foregroundStyle(.white)
@@ -343,7 +343,7 @@ struct ChatFileList: View {
             Spacer(minLength: 0)
         }
         .padding(10).frame(maxWidth: 280)
-        .background(mine ? Palette.fieldSoft : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(mine ? Palette.fieldSoft : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private func open(_ f: ChatFileInfo) {
@@ -381,7 +381,7 @@ private struct ChatPicture: View {
             }
         }
         .overlay { if busy { ProgressView().tint(.white) } }
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .task(id: file.id) { image = await ChatFiles.picture(file.id, api: state.api) }
     }
 }
@@ -401,7 +401,7 @@ struct ChatPlaceCard: View {
                 Marker(name, coordinate: point).tint(Palette.live)
             }
             .frame(width: 250, height: 160).allowsHitTesting(false)
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .buttonStyle(PressStyle())
         .accessibilityLabel(T("Standort"))

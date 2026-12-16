@@ -140,14 +140,14 @@ struct ShiftActionsBlock: View {
             if let d = model.done {
                 Label(d, systemImage: "checkmark.circle.fill").font(Typo.strong).foregroundStyle(Palette.ink)
                     .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(hex: 0x2FA36B).opacity(0.14), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .background(Color(hex: 0x2FA36B).opacity(0.14), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let a = info?.absence {
                 Label(AbsencesView.kindLabel(a.kind) + (a.status == "beantragt" ? ", " + T("wartet auf Freigabe") : ""), systemImage: "cross.case.fill")
                     .font(Typo.strong).foregroundStyle(Palette.live)
                     .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             }
             if mine, !past, !model.gone, let pilot = entry.autopilot ?? info?.entry?.autopilot {
                 VStack(alignment: .leading, spacing: 12) {
@@ -155,7 +155,7 @@ struct ShiftActionsBlock: View {
                     pill(T("Geht bei mir nicht"), main: false) { Task { await model.cannot(pilot, state) } }
                 }
                 .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             }
             if let r = request, !model.gone { requestCard(r) }
             if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
@@ -170,7 +170,7 @@ struct ShiftActionsBlock: View {
                                 Spacer(minLength: 0)
                             }
                             .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 68)
-                            .background(Color(hex: a.tone).opacity(0.15), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                            .background(Color(hex: a.tone).opacity(0.15), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
                         }
                         .buttonStyle(PressStyle())
                     }
@@ -180,7 +180,7 @@ struct ShiftActionsBlock: View {
         .sheet(item: $form) { a in
             ShiftRequestForm(action: a, entry: entry, planned: info?.planned ?? true, model: model)
                 .environmentObject(state)
-                .presentationDetents([.medium, .large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                .presentationDetents([.medium, .large]).schiftaSheet()
         }
     }
 
@@ -201,7 +201,7 @@ struct ShiftActionsBlock: View {
                 }
             }
             .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
         }
     }
 
@@ -264,7 +264,7 @@ struct ShiftRequestForm: View {
                 if action != .absage || planned {
                     TextField(action == .frage ? T("Was möchtest du wissen?") : T("Kurzer Grund (wenn du magst)"), text: $note, axis: .vertical)
                         .lineLimit(3...6).font(.pt(17, .medium)).foregroundStyle(Palette.ink)
-                        .padding(16).background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .padding(16).background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 }
                 if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
                 Button { submit() } label: {
@@ -300,7 +300,7 @@ struct ShiftRequestForm: View {
     private func field<C: View>(@ViewBuilder _ content: () -> C) -> some View {
         content().font(Typo.strong).tint(Palette.live)
             .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 58)
-            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     private func clock(_ s: String?) -> Date? {
@@ -420,7 +420,7 @@ struct EmployersSection: View {
                         }
                     }
                     .padding(12)
-                    .background(e.active == true ? Palette.live.opacity(0.11) : Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .background(e.active == true ? Palette.live.opacity(0.11) : Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 }
                 .buttonStyle(PressStyle()).disabled(e.active == true || busy != nil)
             }

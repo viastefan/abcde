@@ -20,7 +20,7 @@ struct TaskThumb: View {
             else { Rectangle().fill(Palette.fill).overlay(ProgressView()) }
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(alignment: .topLeading) {
             if photo.kind == "soll" {
                 Text(T("Soll")).font(.pt(14, .heavy)).foregroundStyle(.white)
@@ -126,7 +126,7 @@ struct TaskDetailView: View {
         }
         .sheet(item: Binding(get: { areaSheet.map { AreaRef(id: $0) } }, set: { areaSheet = $0?.id })) { ref in
             AreaDetailSheet(taskId: taskId, areaId: ref.id)
-                .presentationDetents([.medium, .large]).presentationDragIndicator(.visible).presentationCornerRadius(36)
+                .presentationDetents([.medium, .large]).schiftaSheet()
         }
         .fullScreenCover(item: $viewer) { PhotoViewer(photo: $0) }
     }
@@ -145,7 +145,7 @@ struct TaskDetailView: View {
                 Spacer(minLength: 0)
             }
             .padding(16)
-            .background(Color(hex: 0x2F9A5C).opacity(0.13), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .background(Color(hex: 0x2F9A5C).opacity(0.13), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
         } else {
             Button { finish(task) } label: {
                 Group {

@@ -101,7 +101,7 @@ struct SettingsView: View {
             .toolbar { MenuToolbar(); PlusToolbar() }
             .task { await loadPrivacy() }
             .photosPicker(isPresented: $showAvatarPicker, selection: $avatarPick, matching: .images)
-            .sheet(isPresented: $showEditAccount) { EditAccountSheet().presentationDetents([.medium, .large]).presentationDragIndicator(.visible) }
+            .sheet(isPresented: $showEditAccount) { EditAccountSheet().presentationDetents([.medium, .large]).schiftaSheet() }
             .onChange(of: state.pickAvatarRequest) { _, on in if on { showAvatarPicker = true; state.pickAvatarRequest = false } }
             .onChange(of: state.editAccountRequest) { _, on in if on { showEditAccount = true; state.editAccountRequest = false } }
             .onAppear {
@@ -120,18 +120,18 @@ struct SettingsView: View {
             }
             .sheet(item: $editing) { e in
                 AvatarEditorSheet(image: e.image) { out in Task { await uploadEdited(out) } }
-                    .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                    .presentationDetents(Metrics.tall).schiftaSheet()
             }
         }
         .sheet(isPresented: $showImport) {
-            ImportFlow().presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            ImportFlow().presentationDetents(Metrics.tall).schiftaSheet()
         }
         .sheet(item: $sharedFile) { file in
             ShareSheet(items: [file.url])
         }
         .sheet(isPresented: $showDelete, onDismiss: { Task { await loadPrivacy() } }) {
             DeleteAccountSheet(isCompanyOwner: privacy?.isCompanyOwner ?? (state.company?.isOwner ?? false))
-                .presentationDragIndicator(.visible)
+                .schiftaSheet()
         }
         .confirmationDialog(T("Abmelden?"), isPresented: $confirmSignOut, titleVisibility: .visible) {
             Button(T("Abmelden")) {

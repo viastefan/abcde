@@ -140,8 +140,7 @@ struct ShiftDetailSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(36)
+        .schiftaSheet()
     }
 
     private func label(_ text: String) -> some View {

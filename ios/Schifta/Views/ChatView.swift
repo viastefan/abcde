@@ -258,7 +258,7 @@ struct ChatThreadView: View {
                 .foregroundStyle(Palette.ink)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 11)
-                .background(mine ? Palette.fieldSoft : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(mine ? Palette.fieldSoft : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 .contextMenu {
                     Button {
                         UIPasteboard.general.string = message.body ?? ""
@@ -338,7 +338,7 @@ struct ChatThreadView: View {
                 }
             }
             .padding(6)
-            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
         }
         .padding(.horizontal, Metrics.pagePadding)
         .padding(.vertical, 10)

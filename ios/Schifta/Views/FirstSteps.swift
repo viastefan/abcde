@@ -123,7 +123,7 @@ struct FirstStepsCard: View {
         }
         .task { await load() }
         .sheet(isPresented: $importing, onDismiss: { Task { await load() } }) {
-            ImportFlow().presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            ImportFlow().presentationDetents(Metrics.tall).schiftaSheet()
         }
     }
 

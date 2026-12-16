@@ -175,8 +175,8 @@ struct PlaceMapThumb: View {
                     Image(uiImage: map).resizable().scaledToFill()
                         .frame(width: side, height: side)
                         .overlay { Image(systemName: "mappin.circle.fill").font(.mark(22, .bold)).symbolRenderingMode(.palette).foregroundStyle(.white, Color(hex: 0xE0483A)) }
-                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white, lineWidth: 3))
+                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.white, lineWidth: 3))
                         .shadow(color: .black.opacity(0.22), radius: 8, y: 3)
                 }
                 .buttonStyle(PressStyle())
@@ -285,7 +285,7 @@ struct ObjectDetailView: View {
                 case .invite: InviteSheet()
                 }
             }
-            .presentationDetents(Metrics.tall).presentationDragIndicator(s == .invite ? .hidden : .visible).presentationCornerRadius(40)
+            .presentationDetents(Metrics.tall).schiftaSheet()
         }
         .task { await load() }
         .refreshable { await load() }
@@ -306,7 +306,7 @@ struct ObjectDetailView: View {
             }
             .padding(18)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 38, style: .continuous))
         .overlay(alignment: .topTrailing) {
             if isAdmin {
                 Button { sheet = .edit } label: {
@@ -362,7 +362,7 @@ struct ObjectDetailView: View {
             Text(label).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 13)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     // Wirtschaftlichkeit
@@ -393,7 +393,7 @@ struct ObjectDetailView: View {
             }
         }
         .padding(20)
-        .background(LinearGradient(colors: [Color(hex: 0x2B2622), Color(hex: 0x1A1714)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .background(LinearGradient(colors: [Color(hex: 0x2B2622), Color(hex: 0x1A1714)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 34, style: .continuous))
     }
 
     private func billingLine(_ b: String, _ a: Double) -> String {
@@ -410,7 +410,7 @@ struct ObjectDetailView: View {
             Text(l).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.65))
         }
         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     // Auftraggeber
@@ -514,7 +514,7 @@ struct ObjectDetailView: View {
                     }
                 }
                 .padding(.vertical, 4)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
             }
         }
     }
@@ -560,7 +560,7 @@ struct ObjectDetailView: View {
                     if i < min(tasks.count, 8) - 1 { Divider().padding(.leading, 52).opacity(0.5) }
                 }
             }
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
         }
     }
 
@@ -599,7 +599,7 @@ struct ObjectDetailView: View {
                         if i < rows.count - 1 { Divider().padding(.leading, 56).opacity(0.5) }
                     }
                 }
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
             }
         }
     }
@@ -637,7 +637,7 @@ struct ObjectDetailView: View {
                     if let em = m.earnedMonth { Text(T("Diesen Monat %@ · %@ h", Money.eur(em), String(format: "%.1f", m.hoursMonth ?? 0))).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.85)).padding(.top, 4) }
                 }
                 .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-                .background(LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+                .background(LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 34, style: .continuous))
 
                 if let e = m.employer {
                     Card(padding: 16) {
@@ -671,7 +671,7 @@ struct ObjectDetailView: View {
                     Marker(row.name, coordinate: c).tint(Color(hex: SiteIconStore.shared.kind(for: row.name).color))
                 }
                 .frame(height: 180).allowsHitTesting(false)
-                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
                 .overlay(alignment: .bottomTrailing) {
                     Text(T("Route")).font(.pt(14, .heavy)).foregroundStyle(.white)
                         .padding(.horizontal, 14).padding(.vertical, 8).background(Palette.ink.opacity(0.85), in: Capsule()).padding(12)
@@ -687,7 +687,7 @@ struct ObjectDetailView: View {
                         Spacer(minLength: 0)
                         Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                     }
-                    .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 }.buttonStyle(PressStyle())
             }
         }
@@ -704,7 +704,7 @@ struct ObjectDetailView: View {
                             Spacer(minLength: 0)
                             Image(systemName: "arrow.up.right").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
                         }
-                        .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                     }.buttonStyle(PressStyle())
                 }
             }
