@@ -207,3 +207,4 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 ## Mit Aven sprechen statt tippen (Stefan, 16.12.2026, 14:23 Uhr)
 - Wo Aven neben einem Feld steht, startet ein Tipp auf sie das Diktieren: `AvenTalkBox` (iOS `AvenDictation.swift`). Aven schwingt mit der Stimme, die Worte erscheinen live, „abschicken" am Satzende schickt ab.
 - Neue Objekte und Import nutzen dasselbe Feld. Import erklärt Aven mit `AvenImportArt`. Ohne Sprachmodell lesen feste Regeln Team und Objekte (`lib/import/spoken.ts`).
+- Objekt ohne Bild im Formular: hellgrauer Grund, darauf das Hochhaus aus Avens Punkten (`DotHouse`), keine farbige Fläche.

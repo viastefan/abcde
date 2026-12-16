@@ -20,12 +20,13 @@ struct DotHouse: View {
         let lit: Double
     }
 
-    private static let height = 1.64
+    /// Ein richtiges Hochhaus: gut doppelt so hoch wie breit, vier Stockwerke mit Fenstern über dem Eingang.
+    private static let height = 2.18
     private static let loop = 11.0
     private static let dots: [Dot] = build()
 
     private static func build() -> [Dot] {
-        let wide = 1.0, deep = 0.78, gap = 0.082
+        let wide = 0.98, deep = 0.74, gap = 0.082
         let rows = Int((height / gap).rounded())
         var out: [Dot] = []
 
@@ -79,12 +80,12 @@ struct DotHouse: View {
             ZStack {
                 Ellipse().fill(Color.black.opacity(scheme == .dark ? 0.5 : 0.13))
                     .frame(width: size * (0.62 - 0.05 * lift), height: size * 0.09)
-                    .blur(radius: 4).offset(y: size * 0.6)
+                    .blur(radius: 4).offset(y: size * 0.64)
                 Canvas { g, canvas in draw(&g, canvas, t, lift) }
                     .frame(width: size * 1.7, height: size * 1.7)
             }
         }
-        .frame(width: size, height: size * 1.2)
+        .frame(width: size, height: size * 1.3)
         .contentShape(Rectangle())
         .onTapGesture { Haptics.tap(); start = Date.timeIntervalSinceReferenceDate }
         .onAppear { start = Date.timeIntervalSinceReferenceDate }
@@ -92,7 +93,7 @@ struct DotHouse: View {
     }
 
     private func draw(_ g: inout GraphicsContext, _ canvas: CGSize, _ t: Double, _ lift: Double) {
-        let s = Double(size), radius = s * 0.5
+        let s = Double(size), radius = s * 0.44
         let cx = Double(canvas.width) / 2
         let cy = Double(canvas.height) / 2 + lift * s * 0.03
         let c = t.truncatingRemainder(dividingBy: Self.loop)
