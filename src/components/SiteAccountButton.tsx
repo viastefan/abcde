@@ -58,6 +58,11 @@ export default function SiteAccountButton({
     };
   }, []);
 
+  // Angemeldet: „Anmelden" im Kopf ausblenden (Stefan, 16.12.2026).
+  useEffect(() => {
+    if (!profileOnly) document.documentElement.classList.toggle("site-authed", !!me);
+  }, [me, profileOnly]);
+
   useEffect(() => {
     if (!open) return;
     const onDoc = (e: MouseEvent) => {

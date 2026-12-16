@@ -290,7 +290,7 @@ export default function TeamKugel({ bilder, ziehen = false, luecke = false }: { 
                 alt=""
                 width={192}
                 height={192}
-                loading="lazy"
+                loading="eager"
                 decoding="async"
               />
             </span>

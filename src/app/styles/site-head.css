@@ -2096,3 +2096,30 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 
 /* Schifta-Zeichen vor den KI-Logos im Welt-Text */
 .site-scope .welt .welt-text p.welt-big .welt-logo-schifta { display: inline-block; width: 1.15em; height: 1.15em; margin: 0 .22em 0 .04em; vertical-align: -0.2em; object-fit: contain; }
+
+/* Angemeldet (Profilbild sichtbar): kein "Anmelden" daneben */
+html.site-authed .site-login-link { display: none !important; }
+
+/* Infobar: ein einheitliches Grau wie das Einladungs-Code-Feld (auch im Dunkelmodus, kein Zweiton-Bug) */
+.site-scope .site-bar { background: var(--color-fill) !important; background-image: none !important; isolation: isolate; }
+.site-scope .site-bar::before, .site-scope .site-bar::after { content: none !important; }
+/* Logo-Namen im Hero im selben dezenten Grau wie der Text */
+.site-scope main .hero-with-i { color: var(--color-soft) !important; }
+/* Hero-Video endet kurz vor dem Header, obere Ecken bleiben sichtbar */
+.site-scope main .vr--hero .vr-stage { clip-path: inset(var(--cut, 0px) 0 0 0 round 6px); }
+
+/* Ansicht-Umschalter im Hero-Video: Desktop | App (pro Thema spaeter je ein eigenes Video) */
+.site-scope main .vr-modus { position: absolute; z-index: 6; top: 14px; left: 50%; transform: translateX(-50%); display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: 0 6px 22px -10px rgba(0,0,0,.4); }
+.site-scope main .vr-modus button { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: #1a1916; font: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: -.02em; cursor: pointer; transition: background .25s ease, color .25s ease; outline: none !important; }
+.site-scope main .vr-modus button.is-on { background: #161513; color: #fff; }
+.dark .site-scope main .vr-modus { background: rgba(30,29,27,.62); }
+.dark .site-scope main .vr-modus button { color: #f2f0ea; }
+.dark .site-scope main .vr-modus button.is-on { background: #f2f0ea; color: #161513; }
+
+/* Welt-Cluster (Desktop): groesser, ruhiger, Fotos im Dunkelmodus heller */
+@media (min-width: 640px) {
+  .site-scope .welt-kugel { --kd: 1.16; }
+  .site-scope .welt-kugel .kugel__stage { height: clamp(460px, 44vw, 640px); }
+  .dark .site-scope .welt-kugel .kugel__c { opacity: 1 !important; }
+  .dark .site-scope .welt-kugel .kugel__img img { filter: brightness(.92); }
+}

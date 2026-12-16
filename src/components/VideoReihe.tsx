@@ -22,6 +22,8 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   const box = useRef<HTMLElement>(null);
   const vid = useRef<HTMLVideoElement>(null);
   const [sel, setSel] = useState(0);
+  const [modus, setModus] = useState<"desktop" | "app">("desktop");
+  const stage = useRef<HTMLDivElement>(null);
   const [play, setPlay] = useState(true);
   const [sicht, setSicht] = useState(false);
   const [zeit, setZeit] = useState(0);
@@ -39,6 +41,13 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
       const vh = window.innerHeight || 800;
       const g = Math.max(0, Math.min(1, (-r.top + (hero ? 0 : vh * 0.15)) / (vh * 0.7)));
       el.style.setProperty("--g", g.toFixed(4));
+      // Hero: Video endet kurz vor dem Header, obere Ecken bleiben sichtbar.
+      const st = stage.current;
+      if (hero && st) {
+        const hb = document.querySelector(".site-head")?.getBoundingClientRect().bottom ?? 0;
+        const cut = Math.max(0, hb + 8 - st.getBoundingClientRect().top);
+        st.style.setProperty("--cut", `${cut.toFixed(1)}px`);
+      }
       setSicht(r.bottom > 0 && r.top < vh);
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(calc); };
@@ -79,7 +88,19 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
       <div className="vr-pin">
         {!hero && <h2 className="vr-h">{t("site.vid.h2a")}<span>{t("site.vid.h2b")}</span></h2>}
 
-        <div className="vr-stage" onClick={(e) => { if (!(e.target as HTMLElement).closest(".vr-ctl")) setPlay((x) => !x); }}>
+        <div ref={stage} className="vr-stage" data-modus={modus} onClick={(e) => { if (!(e.target as HTMLElement).closest(".vr-ctl")) setPlay((x) => !x); }}>
+          {hero && (
+            <div className="vr-modus" role="tablist" aria-label="Ansicht" onClick={(e) => e.stopPropagation()}>
+              <button type="button" role="tab" aria-selected={modus === "desktop"} className={modus === "desktop" ? "is-on" : ""} onClick={() => setModus("desktop")}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
+                Desktop
+              </button>
+              <button type="button" role="tab" aria-selected={modus === "app"} className={modus === "app" ? "is-on" : ""} onClick={() => setModus("app")}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></svg>
+                App
+              </button>
+            </div>
+          )}
           <div className="vr-media" key={cur.id}>
             {"real" in cur ? (
               <video ref={vid} poster={cur.poster} muted playsInline preload="auto"

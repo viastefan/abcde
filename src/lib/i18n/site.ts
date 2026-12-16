@@ -436,7 +436,7 @@ const DE: Dict = {
     "Wird ein Mittel knapp, meldet das Team es mit einem Tipp in der App. Du siehst die Bestellung sofort, mit Objekt und Menge. Den Beleg vom Einkauf fotografierst du, Schifta trägt Betrag und Kategorie ein.",
 
   // Menschen
-  "site.menschen.h2a": "Menschen, die mit Schifta arbeiten.",
+  "site.menschen.h2a": "Menschen, die mit Schifta reinigen.",
   "site.menschen.h2b": "Werde Teil davon.",
   "site.menschen.symbol": "Symbolbilder",
   "site.menschen.tabs": "Wie du einsteigst",
@@ -1267,7 +1267,7 @@ const EN: Dict = {
   "site.objekte.matText":
     "When a product runs low, your team reports it with one tap in the app. You see the order right away, with site and quantity. Snap a photo of the purchase receipt and Schifta records the amount and category.",
 
-  "site.menschen.h2a": "People who work with Schifta.",
+  "site.menschen.h2a": "People who clean with Schifta.",
   "site.menschen.h2b": "Join them.",
   "site.menschen.symbol": "Stock photos",
   "site.menschen.tabs": "How you get started",
@@ -2107,7 +2107,7 @@ const PL: Dict = {
   "site.objekte.matText":
     "Gdy jakiegoś środka zaczyna brakować, zespół zgłasza to jednym dotknięciem w aplikacji. Od razu widzisz zamówienie, z obiektem i ilością. Paragon z zakupów fotografujesz, a Schifta wpisuje kwotę i kategorię.",
 
-  "site.menschen.h2a": "Ludzie, którzy pracują ze Schiftą.",
+  "site.menschen.h2a": "Ludzie, którzy sprzątają ze Schiftą.",
   "site.menschen.h2b": "Dołącz do nich.",
   "site.menschen.symbol": "Zdjęcia poglądowe",
   "site.menschen.tabs": "Jak zacząć",
@@ -2947,7 +2947,7 @@ const RU: Dict = {
   "site.objekte.matText":
     "Когда средство на исходе, команда сообщает об этом одним касанием в приложении. Вы сразу видите заявку с объектом и количеством. Чек о покупке вы фотографируете, а Schifta вносит сумму и категорию.",
 
-  "site.menschen.h2a": "Люди, которые работают со Schifta.",
+  "site.menschen.h2a": "Люди, которые убирают со Schifta.",
   "site.menschen.h2b": "Присоединяйтесь.",
   "site.menschen.symbol": "Иллюстративные фото",
   "site.menschen.tabs": "Как начать",

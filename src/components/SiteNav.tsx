@@ -105,7 +105,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
           </nav>
           <div className="ml-auto flex items-center gap-2.5 min-[1180px]:gap-3.5">
             <SiteCodeJoin />
-            <Link href="/login" className="hidden text-[14px] font-[580] text-ink/80 transition-colors hover:text-ink min-[1180px]:inline-flex">
+            <Link href="/login" className="site-login-link hidden text-[14px] font-[580] text-ink/80 transition-colors hover:text-ink min-[1180px]:inline-flex">
               {t("site.cta.login")}
             </Link>
             <span className="hidden sm:contents"><SiteAccountButton /></span>
@@ -187,7 +187,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
             >
               {t("site.cta.start")}
             </Link>
-            <Link href="/login" className="px-4 py-3 text-[16px] font-bold text-ink transition hover:text-soft">
+            <Link href="/login" className="site-login-link px-4 py-3 text-[16px] font-bold text-ink transition hover:text-soft">
               {t("site.cta.login")}
             </Link>
           </div>
