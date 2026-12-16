@@ -602,7 +602,7 @@ struct ImportFlow: View {
                 else { model.error = T("In der Zwischenablage ist gerade kein Text."); Haptics.notify(.warning) }
             } label: { way("doc.on.clipboard", T("Kopierter Text"), T("Aus WhatsApp, Mail oder Notizen kopieren, dann hier tippen")) }
                 .buttonStyle(PressStyle())
-            NavigationLink { ConnectorsNativeView() } label: { way("sparkles", T("Deine eigene KI"), T("Claude oder ChatGPT verbinden, sie trägt alles ein")) }
+            NavigationLink { ConnectorsNativeView() } label: { way("powerplug.fill", T("Deine eigene KI"), T("Claude oder ChatGPT verbinden, sie trägt alles ein")) }
                 .buttonStyle(PressStyle())
             if model.source?.id == "kalender" {
                 VStack(spacing: 10) {

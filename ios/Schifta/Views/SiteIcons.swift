@@ -27,7 +27,7 @@ struct SiteIconKind: Identifiable, Equatable {
         .init(id: "auto", symbol: "car.fill", color: 0x3A4A5C, title: "Autohaus"),
         .init(id: "werkstatt", symbol: "wrench.and.screwdriver.fill", color: 0x7A5A2E, title: "Werkstatt"),
         .init(id: "kirche", symbol: "building.columns.fill", color: 0x8A7A64, title: "Öffentlich"),
-        .init(id: "sonst", symbol: "sparkles", color: 0xC2581F, title: "Sonstiges"),
+        .init(id: "sonst", symbol: "tag.fill", color: 0xC2581F, title: "Sonstiges"),
     ]
 
     static func by(_ id: String?) -> SiteIconKind? { all.first { $0.id == id } }

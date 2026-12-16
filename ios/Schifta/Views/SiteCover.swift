@@ -102,7 +102,7 @@ struct SiteCover: View {
     var body: some View {
         Menu {
             Button { Task { await search(next: fromAven) } } label: {
-                Label(fromAven ? T("Anderes Bild von Aven") : T("Aven sucht ein Bild"), systemImage: "sparkles")
+                Text(fromAven ? T("Anderes Bild von Aven") : T("Aven sucht ein Bild"))
             }
             Divider()
             Button { camera = true } label: { Label(T("Foto aufnehmen"), systemImage: "camera") }
@@ -186,10 +186,7 @@ struct SiteCover: View {
 
     @ViewBuilder private var caption: some View {
         if !searching, case .aven(.some(let f)) = pick {
-            HStack(spacing: 6) {
-                Image(systemName: "sparkles").font(.mark(12, .bold))
-                Text(isPlace(f) ? T("Bild vom Ort") : T("Beispielbild")).font(.pt(14, .bold))
-            }
+            Text(isPlace(f) ? T("Bild vom Ort") : T("Beispielbild")).font(.pt(14, .bold))
             .foregroundStyle(.white).padding(.horizontal, 13).frame(height: 34)
             .background(.black.opacity(0.42), in: Capsule()).padding(16)
             .transition(.opacity)

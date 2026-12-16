@@ -58,8 +58,8 @@ struct PlusMenu: View {
     private var siteMenu: some View {
         Menu {
             Button { state.noteTarget = .site } label: { Label(T("Neues Objekt"), systemImage: "building.2") }
-            Button { state.noteTarget = .siteAven } label: { Label(T("Mit Aven anlegen"), systemImage: "sparkles") }
-            Section(T("Übernehmen")) {
+            Button { state.noteTarget = .siteAven } label: { Text(T("Mit Aven anlegen")) }
+            Section(T("Importieren")) {
                 Button { state.noteTarget = .importSites } label: { Label(T("Aus anderer App oder Excel"), systemImage: "square.and.arrow.down") }
                 Button { state.noteTarget = .connectors } label: { Label(T("Über Claude oder ChatGPT"), systemImage: "link") }
             }

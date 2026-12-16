@@ -68,7 +68,7 @@ struct SiteFilesField: View {
     var body: some View {
         VStack(spacing: 0) {
             AttachMenu(files: $picked) { busy in
-                FormRowLabel(symbol: "paperclip", title: T("Anhänge"), value: busy ? "…" : count == 0 ? "" : "\(count)")
+                FormRowLabel(symbol: "i3d-dokumente", title: T("Anhänge"), value: busy ? "…" : count == 0 ? "" : "\(count)")
             }
             ForEach(saved) { d in
                 let name = d.fileName ?? d.title ?? ""

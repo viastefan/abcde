@@ -49,8 +49,8 @@ struct SiteEditorSheet: View {
             if existing == nil {
                 if telling { avenBox } else {
                     HStack(spacing: 10) {
-                        quick("sparkles", T("Mit Aven")) { telling = true; tellFocus = true }
-                        quick("square.and.arrow.down", T("Übernehmen")) { importing = true }
+                        quick(T("Mit Aven")) { telling = true; tellFocus = true }
+                        quick(T("Importieren")) { importing = true }
                     }
                 }
             }
@@ -79,12 +79,12 @@ struct SiteEditorSheet: View {
             }
             FormCard {
                 if existing == nil, let options {
-                    FormRow(id: "service", symbol: "sparkles", title: T("Reinigungsart"), value: serviceText, missing: services.isEmpty, open: $open) {
+                    FormRow(id: "service", symbol: "i3d-putzmittel", title: T("Reinigungsart"), value: serviceText, missing: services.isEmpty, open: $open) {
                         ServicePick(options: options, value: $services, plain: true)
                     }
                 }
                 SiteFilesField(site: existing?.name ?? "", drafts: $files)
-                FormRow(id: "note", symbol: "key.fill", title: T("Hinweis fürs Team"), value: note.isEmpty ? "" : "1", open: $open) {
+                FormRow(id: "note", symbol: "i3d-schluessel", title: T("Hinweis fürs Team"), value: note.isEmpty ? "" : "1", open: $open) {
                     TextField(T("Schlüssel, Zugang, Besonderheiten"), text: $note, axis: .vertical).lineLimit(2...6).fieldStyle()
                 }
             }
@@ -103,12 +103,9 @@ struct SiteEditorSheet: View {
         }
     }
 
-    private func quick(_ symbol: String, _ title: String, _ go: @escaping () -> Void) -> some View {
+    private func quick(_ title: String, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); withAnimation(.schifta) { go() } } label: {
-            HStack(spacing: 9) {
-                Image(systemName: symbol).font(.mark(16, .bold))
-                Text(title).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.8)
-            }
+            Text(title).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.8)
             .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 52).background(Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle())

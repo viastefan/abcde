@@ -369,7 +369,7 @@ struct MarketProfileSheet: View {
                             HStack(spacing: 6) { ForEach([10, 25, 50, 100], id: \.self) { r in radiusKey(r) } }
                         }
                     }
-                    FormRow(id: "work", symbol: "sparkles", title: T("Arbeit"), value: kinds.isEmpty ? T("Alle") : MarketKind.all.filter { kinds.contains($0) }.map { MarketKind.name($0) }.joined(separator: ", "), open: $open) {
+                    FormRow(id: "work", symbol: "briefcase.fill", title: T("Arbeit"), value: kinds.isEmpty ? T("Alle") : MarketKind.all.filter { kinds.contains($0) }.map { MarketKind.name($0) }.joined(separator: ", "), open: $open) {
                         WrapRow(spacing: 8) { ForEach(MarketKind.all, id: \.self) { k in
                             PickChip(title: MarketKind.name(k), on: kinds.contains(k), go: { flip(&kinds, k) }) { Circle().fill(MarketKind.color(k)).frame(width: 11, height: 11) }
                         } }

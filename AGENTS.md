@@ -190,3 +190,8 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 
 ## Zweige (Stefan, 15.12.2026, 21:54 Uhr)
 - ALLES kommt auf `main`: Web, iPhone (`ios/`), Android, Desktop. Kein eigener iOS-Zweig mehr.
+
+## Kein KI-Zeichen (Stefan, 16.12.2026)
+- Nie Funkeln, Zauberstab oder ein anderes KI-Symbol, auch nicht bei „Mit Aven": dort steht nur Text. „Mit Aven" und „Importieren" im Objekt-Formular haben kein Zeichen.
+- „Importieren" statt „Übernehmen", wenn Daten von woanders kommen.
+- Zeilen im Objekt-Formular tragen 3D-Zeichen (`FormRowLabel` nimmt `i3d-…`): Reinigungsart = Putzmittel, Anhänge = Dokumente, Hinweis = Schlüssel.
