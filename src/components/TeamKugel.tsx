@@ -50,30 +50,10 @@ function baue(luecke: boolean): Kreis[] {
     const j = Math.floor(rnd() * (i + 1));
     [bilder[i], bilder[j]] = [bilder[j], bilder[i]];
   }
-  // Mit Iris in der Mitte: drei gleichmaessige Ringe um die Mitte (7 + 8 + 9 = 24),
-  // gegeneinander versetzt, damit alles um Aven herum zentriert steht.
-  const RINGE = [{ n: 7, r: 0.5, off: 0.2 }, { n: 8, r: 0.76, off: 0.55 }, { n: 9, r: 1, off: 0.05 }];
-  const ringPos: { r: number; w: number }[] = [];
-  RINGE.forEach((g) => { for (let k = 0; k < g.n; k++) ringPos.push({ r: g.r, w: ((k + g.off) / g.n) * Math.PI * 2 }); });
   return Array.from({ length: N }, (_, i) => {
-    if (luecke) {
-      const q = ringPos[i];
-      const z = 1 - q.r * q.r * 0.6;
-      return {
-        tx: 50 + 41 * q.r * Math.cos(q.w),
-        ty: 50 + 41 * q.r * Math.sin(q.w),
-        scx: Math.round((rnd() - 0.5) * 340),
-        scy: Math.round((rnd() - 0.5) * 260),
-        d: Math.round((52 + rnd() * 34) * 0.92),
-        to: 1,
-        so: Math.round((0.25 + rnd() * 0.4) * 100) / 100,
-        dly: Math.round(q.r * 0.9 * 1000) / 1000 + Math.round(rnd() * 150) / 1000,
-        zi: Math.round(z * 10),
-        bild: bilder[i],
-      };
-    }
     const r0 = Math.sqrt((i + 0.5) / N);
-    const r = r0;
+    // Mit Lücke: kleine freie Mitte für Aven, dicht überlappende Sonnenblumen-Anordnung wie bei forma.si.
+    const r = luecke ? 0.34 + 0.66 * r0 : r0;
     const winkel = i * GOLDEN;
     const z = 1 - r * r;
     return {
@@ -81,10 +61,10 @@ function baue(luecke: boolean): Kreis[] {
       ty: 50 + 40 * r * Math.sin(winkel),
       scx: Math.round((rnd() - 0.5) * 340),
       scy: Math.round((rnd() - 0.5) * 260),
-      d: Math.round(46 + 50 * z),
+      d: Math.round((46 + 50 * z) * (luecke ? 1.22 : 1)),
       to: Math.round((0.6 + 0.4 * z) * 100) / 100,
       so: Math.round((0.25 + rnd() * 0.4) * 100) / 100,
-      dly: Math.round(r * 0.18 * 1000) / 1000,
+      dly: luecke ? Math.round((r * 0.7 + rnd() * 0.12) * 1000) / 1000 : Math.round(r * 0.18 * 1000) / 1000,
       zi: Math.round(z * 10),
       bild: bilder[i],
     };
