@@ -3704,3 +3704,31 @@ html:not(.dark) .site-scope.site-scope.site-scope.site-scope.site-scope main .pt
 .site-scope.site-scope.site-scope main .vr-tx strong { letter-spacing: -.028em !important; }
 .site-scope.site-scope.site-scope main .vr-tx :is(.vr-t, em), .site-scope.site-scope.site-scope main .vr-time { letter-spacing: -.018em !important; }
 .site-scope.site-scope.site-scope main .vr-tx em { font-variant-numeric: normal; }
+
+/* === 16.12.2026 18:23: Preistext (gestrichelte Container statt Blau), Garantie-Popup sachlich === */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok { color: color-mix(in srgb, currentColor 80%, transparent) !important; -webkit-text-stroke: 0 !important; background: rgba(255,255,255,.07) !important; border: 1.5px dashed color-mix(in srgb, currentColor 42%, transparent) !important; border-radius: .34em !important; padding: .01em .26em .03em !important; margin: 0 .02em !important; text-decoration: none !important; box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background .25s ease, color .25s ease, border-color .25s ease; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok:hover, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok.is-on { color: #fff !important; background: rgba(255,255,255,.2) !important; border-color: rgba(255,255,255,.85) !important; }
+html:not(.dark) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok { background: rgba(255,255,255,.38) !important; }
+html:not(.dark) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok:hover, html:not(.dark) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok.is-on { color: #0b0c0e !important; background: rgba(255,255,255,.85) !important; border-color: #0b0c0e !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip.is-link { color: color-mix(in srgb, currentColor 78%, transparent) !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip.is-link:hover { color: inherit !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-p { font-size: clamp(26px, 2.75vw, 40px) !important; line-height: 1.36 !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chips { margin-top: clamp(30px, 3.4vw, 46px) !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-wrap { max-width: min(700px, 48vw); }
+
+.gar2 { padding: 2px 2px 10px; color: var(--color-ink, #1d1d1f); }
+.dark .gar2 { color: #f2f1ee; }
+.gar2-h { margin: 0; padding-right: 52px; font-size: 22px; font-weight: 800; letter-spacing: -.03em; }
+.gar2-lead { margin: 6px 0 0; font-size: 15.5px; font-weight: 600; opacity: .66; }
+.gar2-preis { margin: 16px 0 0; font-size: 15px; font-weight: 600; opacity: .8; }
+.gar2-preis b { font-size: 22px; font-weight: 800; letter-spacing: -.03em; margin-right: 4px; opacity: 1; }
+.gar2-pkt { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 16px; }
+.gar2-pkt li { display: grid; grid-template-columns: 18px 1fr; gap: 12px; align-items: start; }
+.gar2-pkt svg { margin-top: 3px; opacity: .7; }
+.gar2-pkt b { display: block; font-size: 16px; font-weight: 750; letter-spacing: -.015em; }
+.gar2-pkt p { margin: 3px 0 0; font-size: 14.5px; line-height: 1.42; font-weight: 550; opacity: .68; }
+.gar2 .gar-re { margin-top: 26px; background: rgba(120,120,128,.1); border-radius: 14px; }
+.gar2-rk { margin: 26px 0 8px; font-size: 14px; font-weight: 750; opacity: .8; }
+.gar2-klein { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.gar2-klein li { position: relative; padding-left: 16px; font-size: 13.5px; line-height: 1.42; font-weight: 550; opacity: .66; }
+.gar2-klein li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }

@@ -131,37 +131,32 @@ export default function PreisText() {
   );
 }
 
-/** Garantie erklärt: grosse Zahl, drei Punkte mit 3D-Icons, das Kleingedruckte verständlich. */
+/** Garantie erklärt: sachlich, ohne Schmuck. Zuerst das Wichtigste, dann der Rechner, dann das Kleingedruckte. */
 function GarantieInhalt() {
   const { t } = useT();
   const pkt = [
-    { i: "wunsch", h: "site.garantie.1t", p: "site.garantie.1p" },
-    { i: "geld", h: "site.garantie.2t", p: "site.garantie.2p" },
-    { i: "kalender", h: "site.garantie.3t", p: "site.garantie.3p" },
+    ["site.garantie.1t", "site.garantie.1p"],
+    ["site.garantie.2t", "site.garantie.2p"],
+    ["site.garantie.3t", "site.garantie.3p"],
   ];
   return (
-    <div className="gar">
-      <div className="gar-top">
-        <h3 className="gar-h">{t("site.garantie.t")}</h3>
-        <p className="gar-lead">{t("site.garantie.lead")}</p>
-        <p className="gar-num"><b>{euro(GARANTIE_EUR)}</b><span>{t("site.garantie.sub")}</span></p>
-      </div>
-      <ul className="gar-list">
-        {pkt.map((x, k) => (
-          <li key={x.i} style={{ ["--k" as string]: k }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/icons3d/${x.i}.png`} alt="" draggable={false} />
-            <div><b>{t(x.h)}</b><p>{t(x.p)}</p></div>
+    <div className="gar2">
+      <h3 className="gar2-h">{t("site.garantie.t")}</h3>
+      <p className="gar2-lead">{t("site.garantie.lead")}</p>
+      <p className="gar2-preis"><b>{euro(GARANTIE_EUR)}</b> {t("site.garantie.sub")}</p>
+      <ul className="gar2-pkt">
+        {pkt.map(([h, p]) => (
+          <li key={h}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12.5l5 5L20 6.5" /></svg>
+            <div><b>{t(h)}</b><p>{t(p)}</p></div>
           </li>
         ))}
       </ul>
       <GarantieRechner />
-      <details className="gar-det">
-        <summary>{t("site.garantie.r")}</summary>
-        <ul className="gar-klein">
-          {["r1", "r2", "r3", "r4"].map((k) => <li key={k}>{t(`site.garantie.${k}`)}</li>)}
-        </ul>
-      </details>
+      <h4 className="gar2-rk">{t("site.garantie.r")}</h4>
+      <ul className="gar2-klein">
+        {["r1", "r2", "r3", "r4"].map((k) => <li key={k}>{t(`site.garantie.${k}`)}</li>)}
+      </ul>
     </div>
   );
 }
