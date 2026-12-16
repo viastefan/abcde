@@ -31,7 +31,11 @@ export default function BuehneApp({ k, ids, phones }: { k: "admin" | "worker"; i
           <p className="bz-big">{ids.map((id) => t(`site.szene.${id}`)).join(" ")}</p>
         </div>
         <div className="bz-ui" aria-hidden>
-          <img className="bz-shot" src={`/screens/${phones[0]}.png`} alt="" loading="lazy" draggable={false} />
+          <div className="bz-win">
+            <img className="bz-shot bz-shot-a" src={`/screens/${phones[0]}.png`} alt="" loading="lazy" draggable={false} />
+            <img className="bz-shot bz-shot-b" src={`/screens/${phones[1]}.png`} alt="" loading="lazy" draggable={false} />
+            <span className="bz-bar"><i /></span>
+          </div>
         </div>
       </div>
     </section>

@@ -2353,3 +2353,22 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 /* Abschnittsabstand: etwas mehr Luft */
 .site-scope { --sec: clamp(48px, 4.6vw, 64px); }
 @media (max-width: 639px) { .site-scope { --sec: 64px; } }
+
+/* ===== Funktionsabschnitt: Grafik als ruhiger App-Ablauf (zwei Ansichten, weich ueberblendet, langsam gescrollt) im runden Fenster ===== */
+.site-scope main .bz-grid { align-items: center !important; }
+.site-scope main :is(.bz-h, .km-h, .pt-h) span, .site-scope main .welt-soft { -webkit-text-stroke: .9px currentColor !important; color: var(--color-soft, #8a857b) !important; }
+.site-scope main .bz-ui { display: flex; justify-content: center; }
+.site-scope main .bz-win { position: relative; width: min(100%, 400px); aspect-ratio: 4 / 5; border-radius: 24px; overflow: hidden; background: #f5f5f4; box-shadow: 0 18px 50px rgba(0,0,0,.14); }
+.dark .site-scope main .bz-win { background: #121211; box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+.site-scope main .bz-win .bz-shot { position: absolute; left: 0; top: 0; width: 100% !important; height: auto !important; aspect-ratio: 780 / 1240; max-width: none !important; border-radius: 0 !important; box-shadow: none !important; -webkit-mask-image: none !important; mask-image: none !important; opacity: 0; will-change: transform, opacity; }
+.dark .site-scope main .bz-win .bz-shot { filter: invert(.92) hue-rotate(180deg) brightness(.96) contrast(.98); }
+@keyframes bzA { 0% { opacity: 0; transform: translateY(0); } 6% { opacity: 1; } 44% { opacity: 1; } 52%, 100% { opacity: 0; transform: translateY(-9%); } }
+@keyframes bzB { 0%, 46% { opacity: 0; transform: translateY(0); } 54% { opacity: 1; } 94% { opacity: 1; } 100% { opacity: 0; transform: translateY(-9%); } }
+.site-scope main .bz.is-in .bz-shot-a { animation: bzA 12s ease-in-out infinite; }
+.site-scope main .bz.is-in .bz-shot-b { animation: bzB 12s ease-in-out infinite; }
+.site-scope main .bz-bar { position: absolute; left: 18px; right: 18px; bottom: 14px; height: 3px; border-radius: 3px; background: rgba(120,120,120,.28); overflow: hidden; }
+.site-scope main .bz-bar i { display: block; height: 100%; width: 100%; background: var(--color-ink); transform-origin: left; transform: scaleX(0); }
+@keyframes bzBar { to { transform: scaleX(1); } }
+.site-scope main .bz.is-in .bz-bar i { animation: bzBar 12s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .site-scope main .bz .bz-shot-a { animation: none !important; opacity: 1; } .site-scope main .bz .bz-shot-b, .site-scope main .bz-bar { display: none; } }
+.site-scope.site-scope.site-scope main :is(.bz-h, .pt-h, .km-h) { font-weight: 740 !important; }
