@@ -2266,7 +2266,9 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
   .site-scope main .hero-stage .hero-ap-h1, .site-scope main .hero-stage .hero-ap-h1 .hl { font-size: clamp(38px, 10.6vw, 44px) !important; line-height: 1.04 !important; }
   .site-scope main .hero-stage .hero-ap-h1 { margin-top: 36px !important; }
   .site-scope main .hero-stage .hero-ap-links { align-items: center !important; }
-  .site-scope main .hero-stage .hero-ap-links > .hero-ap-btn { width: auto !important; min-width: 0 !important; padding-left: 28px !important; padding-right: 28px !important; }
+  .site-scope main .hero-stage .hero-ap-links > .hero-ap-btn { width: auto !important; min-width: 0 !important; padding-left: 20px !important; padding-right: 20px !important; }
   .site-scope main .hero-ap-links .hero-ap-btn { gap: 5px !important; }
   .site-scope main .hero-ap-links .hero-ap-btn svg { width: 18px !important; height: 18px !important; }
+  /* Apfel optisch auf die Schrift gesetzt: etwas höher, Leerraum im Zeichen links ausgeglichen (gleicher Rand wie rechts). */
+  .site-scope main .hero-ap-links .hero-ap-btn:not(.is-dark) svg { margin-left: -2px !important; transform: translateY(-1.5px); }
 }
