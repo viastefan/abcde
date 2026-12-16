@@ -671,3 +671,14 @@
 .dark .scj-sheet-go { color: #060916; }
 .scj-sheet-go:disabled { opacity: .35; }
 .scj-sheet-go:active:not(:disabled) { transform: scale(.98); }
+
+/* ── Am Handy im Browser: zur App (MobileGate.tsx) ── */
+.mg { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100dvh; overflow: hidden; padding: 0 22px max(18px, env(safe-area-inset-bottom)); background: var(--color-paper); color: var(--color-ink); opacity: 0; }
+.mg.is-in { opacity: 1; transition: opacity .3s; }
+.mg-iris { position: absolute; left: 50%; top: max(5dvh, env(safe-area-inset-top)); width: 360px; height: 360px; margin-left: -180px; scale: .88; transform-origin: 50% 0; }
+.mg h1 { position: relative; font-size: 38px; font-weight: 820; line-height: 1.04; letter-spacing: -.045em; text-wrap: balance; }
+.mg h1 span { color: var(--color-soft); }
+.mg-main { position: relative; display: flex; min-height: 62px; margin-top: 28px; align-items: center; justify-content: center; gap: 9px; border-radius: 99px; font-size: 18px; font-weight: 760; line-height: 1; color: var(--color-paper); background: var(--color-ink); transition: transform .25s cubic-bezier(.32,.72,0,1); }
+.mg-main:active { transform: scale(.975); }
+.mg-main svg { display: block; flex: none; }
+.mg button { position: relative; min-height: 48px; margin-top: 10px; font-size: 15px; font-weight: 620; color: var(--color-soft); }

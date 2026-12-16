@@ -286,6 +286,11 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null) {
         vm.shifts.refresh()
         vm.company.refresh()
         vm.schedule.refresh()
+        // Gerade erst angemeldet oder beigetreten: die Firma kann ein paar Sekunden nachkommen.
+        repeat(6) {
+            delay(5_000)
+            if (vm.company.data.value?.company?.sites.isNullOrEmpty()) vm.company.refresh() else return@LaunchedEffect
+        }
     }
 
     val active = shifts?.firstOrNull { it.isActive }

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { findUser, hashPassword, saveUser, verifyPassword } from "./auth";
 import { DEMO_ROOMS, demoAccounts } from "./demo-room";
 import { DEMO_SITE_KITA, seedDemoWeek } from "./demo-week";
-import { companyById, companyOfOwner, createCompany } from "./company";
+import { companyById, createCompany } from "./company";
 import {
   ledgerPath,
   ledgerPrefix,
@@ -39,7 +39,7 @@ export const DEMO_PASSWORD = "Demo2026";
 const SITE_PRAXIS = { name: "Praxis Dr. Sommer", address: "Altstadt 12, 84028 Landshut", lat: 48.5442, lng: 12.1467 };
 const SITE_BUERO = { name: "Büro am Stadtpark", address: "Am Stadtpark 3, 84028 Landshut", lat: 48.5398, lng: 12.1521 };
 
-async function ensureUser(email: string, name: string, role: StoredUser["role"], face = ""): Promise<StoredUser> {
+async function ensureUser(email: string, name: string, role: StoredUser["role"], face = "", companyId = ""): Promise<StoredUser> {
   const avatarUrl = face ? `/kugel/${face}.webp` : undefined; // Symbolbilder, Nachweis in public/kugel/CREDITS.md
   const existing = await findUser(email);
   if (existing) {
@@ -55,6 +55,7 @@ async function ensureUser(email: string, name: string, role: StoredUser["role"],
     email,
     passwordHash: await hashPassword(DEMO_PASSWORD),
     role,
+    ...(companyId ? { companyId, memberRole: "worker" as const } : {}),
     ...(avatarUrl ? { avatarUrl } : {}),
     lastLoginAt: new Date().toISOString(),
     createdAt: new Date().toISOString(),
@@ -149,15 +150,26 @@ export async function ensureDemoData(room = ""): Promise<{ admin: StoredUser; wo
     }
   }
 
-  const [admin, kerstin, marco, lena] = await Promise.all([
-    ensureUser(DEMO_ADMIN_EMAIL, room ? "Petra Beispiel" : "Demo Inhaber", "lead", "p03"),
-    ensureUser(DEMO_WORKER_EMAIL, "Kerstin Beispiel", "solo", "p20"),
-    ensureUser(DEMO_MARCO_EMAIL, "Marco Beispiel", "solo", "p14"),
-    ensureUser(DEMO_LENA_EMAIL, "Lena Beispiel", "solo", "p13"),
+  // Alles gleich beim ersten Schreiben vollständig (16.12.2026): wird eine Datei kurz
+  // nach dem Anlegen überschrieben, liefert die Ablage für Sekunden noch die alte,
+  // und die Demo stand ohne Firma und ohne Objekte da.
+  const admin = await ensureUser(DEMO_ADMIN_EMAIL, room ? "Petra Beispiel" : "Demo Inhaber", "lead", "p03");
+  let company = await createCompany(admin, "Demo Reinigung GmbH", {
+    demo: true,
+    industry: "Reinigung",
+    ...(room ? { tarif: "ultra" as const } : {}),
+    sites: [
+      { id: randomUUID(), ...SITE_PRAXIS, radiusM: 200, clientEmail: "kunde@beispiel.de" },
+      { id: randomUUID(), ...SITE_BUERO, radiusM: 200 },
+      { id: randomUUID(), ...DEMO_SITE_KITA, radiusM: 200 },
+    ],
+  });
+  const [kerstin, marco, lena] = await Promise.all([
+    ensureUser(DEMO_WORKER_EMAIL, "Kerstin Beispiel", "solo", "p20", company.id),
+    ensureUser(DEMO_MARCO_EMAIL, "Marco Beispiel", "solo", "p14", company.id),
+    ensureUser(DEMO_LENA_EMAIL, "Lena Beispiel", "solo", "p13", company.id),
   ]);
 
-  let company = await companyOfOwner(admin.email);
-  if (!company) company = await createCompany(admin, "Demo Reinigung GmbH");
   if (!company.demo || !(company.sites || []).length || !company.industry) {
     company = {
       ...company,

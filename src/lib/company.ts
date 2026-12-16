@@ -45,7 +45,7 @@ export async function companyByInviteCode(code: string): Promise<Company | null>
   return all.find((c) => c.inviteCode === clean) || null;
 }
 
-export async function createCompany(owner: StoredUser, name: string): Promise<Company> {
+export async function createCompany(owner: StoredUser, name: string, extra: Partial<Company> = {}): Promise<Company> {
   const existing = await companyOfOwner(owner.email);
   if (existing) return existing;
   let code = makeInviteCode();
@@ -57,6 +57,7 @@ export async function createCompany(owner: StoredUser, name: string): Promise<Co
     ownerEmail: owner.email.toLowerCase(),
     inviteCode: code,
     createdAt: new Date().toISOString(),
+    ...extra,
   };
   await putJson(companyPath(company.id), company);
   return company;
