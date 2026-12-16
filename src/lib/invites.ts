@@ -40,6 +40,7 @@ export async function createInvite(
   role: InviteRole,
   admin: { email: string; name: string },
   invitedEmail?: string,
+  site?: string,
 ): Promise<CompanyInvite> {
   // Admin-Zugang nie über einen offenen Team-Link: immer an eine E-Mail gebunden.
   if (role === "admin" && !invitedEmail) throw new Error("Admin-Einladung braucht eine E-Mail.");
@@ -55,6 +56,7 @@ export async function createInvite(
     createdAt: now.toISOString(),
     expiresAt: new Date(now.getTime() + (role === "admin" ? ADMIN_INVITE_TTL_DAYS : INVITE_TTL_DAYS) * 24 * 60 * 60 * 1000).toISOString(),
     ...(invitedEmail ? { invitedEmail: invitedEmail.trim().toLowerCase() } : {}),
+    ...(site ? { site } : {}),
     usedBy: [],
   };
   await putJson(invitePath(token), invite);

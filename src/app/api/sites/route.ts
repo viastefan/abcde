@@ -25,6 +25,14 @@ export async function GET() {
   return NextResponse.json({ sites });
 }
 
+/** Nur Punkte im DACH-Raum, sonst wird die Adresse selbst nachgeschlagen. */
+function readSpot(v?: { lat?: unknown; lng?: unknown; street?: unknown; zip?: unknown; city?: unknown }) {
+  const lat = Number(v?.lat), lng = Number(v?.lng);
+  if (!v || !(lat > 45.5 && lat < 55.5 && lng > 5.5 && lng < 17.5)) return undefined;
+  const t = (x: unknown, n: number) => (typeof x === "string" && x.trim() ? x.trim().slice(0, n) : undefined);
+  return { lat, lng, street: t(v.street, 120), zip: t(v.zip, 10), city: t(v.city, 80) };
+}
+
 async function runPost(req: Request) {
   const session = await currentUser();
   if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
@@ -36,6 +44,8 @@ async function runPost(req: Request) {
     name?: string;
     address?: string;
     note?: string;
+    /** Gewählter Treffer der Adresssuche. */
+    spot?: { lat?: unknown; lng?: unknown; street?: unknown; zip?: unknown; city?: unknown };
     icon?: string;
     color?: string;
     imageDataUrl?: string;
@@ -61,7 +71,7 @@ async function runPost(req: Request) {
     color: body?.color,
     ...(imageUrl !== undefined ? { imageUrl } : {}),
   });
-  await linkSite(company.id, { name, address: body?.address });
+  await linkSite(company.id, { name, address: body?.address, spot: readSpot(body?.spot) });
   // Adresse erkannt oder importiert: Aven holt das Außenbild gleich (Google), sonst passt es nach Branche.
   if (!site.imageUrl && site.imageUrl !== "") await autoImageNow(company.id, name, site.address);
   const fresh = (await listSites(company.id)).find((x) => x.slug === site.slug) || site;

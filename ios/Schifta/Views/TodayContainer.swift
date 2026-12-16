@@ -19,6 +19,49 @@ struct TodayContainer: View {
     var onPlace: (() -> Void)? = nil
 
     @State private var selectedId: String?
+    @State private var invitations: [Invitation] = []
+
+    /// Neu angelegt, noch nie geplant und noch nicht bearbeitet: steht trotzdem schon hier (nur Leitung).
+    private var fresh: [JobSite] {
+        guard isLead, state.activeShift == nil else { return [] }
+        let planned = Set(state.schedule.map { name($0).lowercased() })
+        let worked = Set(state.shifts.compactMap { $0.label?.lowercased() })
+        return state.sites.filter { s in
+            guard let at = ISODate.parse(s.addedAt), now.timeIntervalSince(at) < 14 * 86_400 else { return false }
+            let n = s.name.lowercased()
+            return !planned.contains(n) && !worked.contains(n)
+        }
+        .sorted { ($0.addedAt ?? "") > ($1.addedAt ?? "") }
+    }
+    private func startAt(_ site: String) {
+        selectedSite = site
+        DispatchQueue.main.async { onStart() }
+    }
+
+    private func freshCard(_ s: JobSite) -> some View {
+        ShiftCard(shift: nil, overview: overview, fresh: s.name, invitations: invitations, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
+                  onStart: { startAt(s.name) }, onPause: onPause, onResume: onResume, onEnd: onEnd)
+            .transition(.asymmetric(insertion: .scale(scale: 0.96).combined(with: .opacity), removal: .opacity))
+    }
+    /// Neben geplanten Schichten oder einem zweiten neuen Objekt genügt eine Zeile.
+    private func freshRow(_ s: JobSite) -> some View {
+        let c = siteColors.color(for: s.name)
+        return HStack(spacing: 12) {
+            SitePhotoBadge(name: s.name, size: 40)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(s.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(T("Noch keine Schicht")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            Button { Haptics.firm(); startAt(s.name) } label: {
+                Image(systemName: "play.fill").font(.mark(14, .heavy)).foregroundStyle(.white).frame(width: 40, height: 40).background(c, in: Circle())
+            }
+            .buttonStyle(PressStyle()).disabled(state.busyShift).accessibilityLabel(T("%@ starten", s.name))
+        }
+        .padding(.horizontal, 12).padding(.vertical, 11)
+        .background(c.opacity(0.11), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .transition(.opacity)
+    }
 
     private var today: String { Fmt.dayKey(Date()) }
 
@@ -141,6 +184,9 @@ struct TodayContainer: View {
             }
             if state.needsFirstSite {
                 FirstSiteCard()
+            } else if entries.isEmpty, let s = fresh.first {
+                freshCard(s)
+                ForEach(fresh.dropFirst().prefix(2)) { freshRow($0) }
             } else if entries.isEmpty && state.activeShift == nil && endedToday && !again {
                 Button { Haptics.tap(); selectedSite = nil; withAnimation(.schifta) { again = true } } label: {
                     HStack(spacing: 10) {
@@ -157,6 +203,7 @@ struct TodayContainer: View {
                     .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                     .onTapGesture { onOpen(state.activeShift != nil ? .active : .idle) }
             }
+            if !entries.isEmpty { ForEach(fresh.prefix(3)) { freshRow($0) } }
             // Läuft schon eine Schicht ohne Objekt: gleich eins anlegen.
             if state.sites.isEmpty, state.activeShift != nil, state.lens == .admin {
                 Button { Haptics.tap(); state.noteTarget = .site } label: {
@@ -210,6 +257,11 @@ struct TodayContainer: View {
         }
         .animation(.schifta, value: current?.id)
         .animation(.schifta, value: doneCount)
+        .animation(.schifta, value: fresh.map(\.id))
+        .task(id: "\(fresh.count)|\(state.company?.members?.items.count ?? 0)") {
+            guard !fresh.isEmpty else { return }
+            if let r: InvitationsResponse = try? await state.api.get("api/admin/invitations") { withAnimation(.schifta) { invitations = r.invitations?.items ?? [] } }
+        }
         .animation(.spring(response: 0.55, dampingFraction: 0.82), value: ended.map(\.id))
         .onReceive(tick) { now = $0 }
         .onChange(of: state.activeShift?.id) { _, _ in now = Date(); again = false }

@@ -109,7 +109,6 @@ struct HomeObjectsSection: View {
                             PlaceImage(name: site.name, imageUrl: SiteIconStore.shared.photos[site.name.lowercased()], coordinate: site.spot,
                                        size: CGSize(width: 200, height: 200), address: site.addressLine)
                                 .frame(width: 62, height: 62).clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
-                                .overlay(alignment: .bottomTrailing) { SiteBadge(name: site.name, size: 24).offset(x: 6, y: 6) }
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(site.name).font(Typo.strong).foregroundStyle(Palette.ink)
                                 Text(site.addressLine ?? T("Kein Einsatz geplant")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)

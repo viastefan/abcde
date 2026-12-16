@@ -175,6 +175,8 @@ final class AppState: ObservableObject {
         Push.shared.forget()
         setDemo(false)
         me = nil
+        working = [:]
+        PictureStore.clear()
         company = nil
         shifts = []
         tasks = []
@@ -453,12 +455,24 @@ final class AppState: ObservableObject {
 
     /// Zählt hoch, sobald sich in der Firma etwas geändert hat; Ansichten mit eigenen Daten hören darauf.
     @Published var livePulse = 0
+    /// Wer gerade eine laufende Schicht hat (nur für die Leitung): der grüne Punkt am Profilbild.
+    @Published var working: [String: WorkingNow] = [:]
+
+    func refreshWorking() async {
+        struct Who: Decodable { var working: LossyList<WorkingNow>? }
+        guard lens == .admin else { if !working.isEmpty { working = [:] }; return }
+        if let w: Who = try? await api.get("api/live", query: ["who": "1"]) {
+            let now = Dictionary((w.working?.items ?? []).map { ($0.email.lowercased(), $0) }, uniquingKeysWith: { a, _ in a })
+            if now != working { working = now }
+        }
+    }
 
     /// Puls (Stefan, 15.12.2026): fragt nur EINEN Wert ab (`GET /api/live`) und lädt erst neu,
     /// wenn er sich ändert. Leitung alle 4 Sekunden, Team alle 12. Läuft, solange die App offen ist.
     func followPulse() async {
         struct Pulse: Decodable { var v: Double? }
         var last: Double?
+        await refreshWorking()
         while !Task.isCancelled {
             if let p: Pulse = try? await api.get("api/live"), let v = p.v {
                 if let last, last != v {
@@ -468,6 +482,7 @@ final class AppState: ObservableObject {
                     async let d: Void = refreshBadges()
                     _ = await (a, b, c, d)
                     livePulse += 1
+                    await refreshWorking()
                 }
                 last = v
             }

@@ -486,6 +486,9 @@ struct ShiftCard: View {
     var more: Int = 0
     /// Nur für die Leitung gefüllt: daraus zeigt die Karte, wer gerade vor Ort arbeitet.
     var overview: [OverviewMember] = []
+    /// Frisch angelegtes Objekt ohne Schicht: die Karte zeigt, was noch fehlt.
+    var fresh: String? = nil
+    var invitations: [Invitation] = []
     let sites: [JobSite]
     @Binding var selectedSite: String?
     @EnvironmentObject private var state: AppState
@@ -534,8 +537,9 @@ struct ShiftCard: View {
     /// Bereit-Zustand (Stefan, 15.12.2026): der große Container der nächsten Schicht —
     /// Objekt mit Icon, Zeit, Karte und Adresse; kein „Ort suchen", die Leitung hat
     /// den Ort ja bestimmt. Ohne Plan fragt Play nach dem Objekt.
-    private var upcoming: ScheduleEntry? { next ?? state.nextShiftEntries.first }
+    private var upcoming: ScheduleEntry? { fresh != nil ? nil : next ?? state.nextShiftEntries.first }
     private var targetName: String? {
+        if let fresh { return fresh }
         let n = upcoming.map { ($0.label ?? $0.title ?? "") } ?? ""
         if !n.isEmpty { return n }
         return selectedSite
@@ -553,7 +557,7 @@ struct ShiftCard: View {
                     Text(targetName ?? T("Keine Schicht geplant"))
                         .font(.pt(24, .heavy)).tracking(-0.5)
                         .foregroundStyle(quiet ? Palette.ink : .white).lineLimit(2).minimumScaleFactor(0.8)
-                    Text(upcoming.map { nextChip($0) } ?? (targetName == nil ? T("Starte trotzdem, du wählst das Objekt.") : T("Bereit")))
+                    Text(upcoming.map { nextChip($0) } ?? (targetName == nil ? T("Starte trotzdem, du wählst das Objekt.") : fresh != nil ? T("Neu angelegt") : T("Bereit")))
                         .font(.pt(quiet ? 16 : 14, .semibold)).foregroundStyle(quiet ? Palette.soft : .white.opacity(0.78))
                 }
                 Spacer(minLength: 8)
@@ -571,6 +575,8 @@ struct ShiftCard: View {
             if site != nil {
                 ShiftMapPreview(site: site)
             }
+
+            if let fresh { SiteSetupRows(site: fresh, invitations: invitations) }
 
             Button(action: onStart) {
                 HStack(spacing: 12) {

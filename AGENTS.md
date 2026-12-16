@@ -253,3 +253,7 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - **App-Dunkel = Website-Dunkel** (16.12.2026): Grund `#0b0b0a`, Karten `#151413`/`#161514`, nächste Stufe `#1e1c1a`, Linien `#262421`. Kein warmes Braungrau (`#161513`, `#262420`) mehr als Fläche. Hell = `styles/light.css` (Weiß, `#f5f5f7`).
 - iOS zieht mit: `Palette.paper` dunkel `0x0B0B0A`, `surface` `0x161514`, `fill` `0x22201E`, `lift` `0x2B2926`.
 - `UIUserInterfaceStyle` steht auf Automatic, sonst bleibt „System" immer hell. Startbild bleibt weiß, weil die App ab Werk hell ist.
+- **Adresssuche**: iOS `Core/AddressFinder.swift` (Apple Karten + `/api/places`), Server `findAddresses` in `lib/geocode.ts` (Google mit Schlüssel, sonst Photon; Ort wird aus der Eingabe getrennt). Gewählter Punkt geht als `spot` an `POST /api/sites`. Keine heruntergeladene Adress-Datenbank.
+- **Neues Objekt**: `JobSite.addedAt` (nur frisch angelegte). „Heute" zeigt es der Leitung bis zu 14 Tage auch ohne Schicht (`TodayContainer.fresh`, `SiteSetupRows`), danach oder mit der ersten Schicht die normale Karte. Einladungen aus dem Objekt tragen `site`.
+- **Grüner Punkt am Profilbild** heißt: laufende Schicht (`state.working`, `GET /api/live?who=1`, nur Leitung; man selbst über `activeShift`). Keine Anzeige, wer die App offen hat.
+- Objekt-Bilder auf iOS immer über `SitePicture`/`PictureStore`; das Zeichen nur, wenn es kein Bild gibt.

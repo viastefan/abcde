@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { google, photon, type Addr, type Bias } from "@/lib/geocode";
+import { findAddresses, type Addr, type Bias } from "@/lib/geocode";
 import { searchPlaces } from "@/lib/places";
 import { currentUser } from "@/lib/session";
 import { findUser } from "@/lib/auth";
@@ -46,8 +46,7 @@ export async function GET(req: Request) {
   const bias: Bias = Number.isFinite(la) && Number.isFinite(lo) && sp.get("lat") && sp.get("lng") && Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? { lat: la, lng: lo } : null;
   let addresses: Addr[] = [];
   if (admin && sp.get("addr") === "1" && raw.length >= 3) {
-    addresses = await google(raw, bias);
-    if (addresses.length === 0) addresses = await photon(raw, bias);
+    addresses = await findAddresses(raw, bias);
   }
   return NextResponse.json({ admin: isAdmin, results, addresses, customers: [] });
 }

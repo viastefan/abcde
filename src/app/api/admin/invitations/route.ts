@@ -29,6 +29,8 @@ export type Invitation = {
   expiresAt?: string;
   state: "offen" | "abgelaufen";
   token?: string;
+  /** Objekt, in dem die Einladung verschickt wurde. */
+  site?: string;
   phone?: string;
   startDate?: string;
   weeklyHours?: number;
@@ -83,6 +85,7 @@ export async function GET(req: Request) {
       expiresAt: i.expiresAt,
       state: status === "expired" ? "abgelaufen" : "offen",
       token: i.token,
+      site: i.site,
     });
   }
 

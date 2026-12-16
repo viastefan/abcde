@@ -159,6 +159,8 @@ export type JobSite = {
   id: string;
   /** Name des Orts — wird gegen das Schicht-Label (Ort/Kunde) abgeglichen. */
   name: string;
+  /** Wann angelegt: frische Objekte stehen bei „Heute", auch ohne Schicht. */
+  addedAt?: string;
   /** Adresse des Objekts (Bündel 11) — wird an Starten und in der
       Live-Übersicht mit angezeigt. Fehlt = nur Koordinaten. Wird aus
       den strukturierten Teilen (street/zip/city) zusammengesetzt,
@@ -390,6 +392,8 @@ export type CompanyInvite = {
   /** Adresse, an die die Einladung ging (nur bei Einladung per E-Mail).
    *  Damit findet die App offene Einladungen eines Kontos von selbst. */
   invitedEmail?: string;
+  /** Objekt, in dem die Einladung verschickt wurde. */
+  site?: string;
   /** Letzter Versuch, die Einladung per Mail zu schicken (Team-Paket). */
   lastSentAt?: string;
   /** Ging die letzte Einladungs-Mail wirklich raus? */

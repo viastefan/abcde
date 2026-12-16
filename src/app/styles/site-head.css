@@ -3221,3 +3221,11 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope main .pt::before { 
 }
 html:not(.dark) .site-scope.site-scope.site-scope.site-scope.site-scope main .pt::after { display: none !important; }
 @media (max-width: 860px) { html.dark .site-scope.site-scope.site-scope.site-scope.site-scope main .pt::before { background-image: url(/preis/gym-dunkel-hoch.webp) !important; } }
+
+/* Buchstabenabstand (16.12.2026): Überschriften etwas luftiger, die Titel der Video-Reihe etwas enger, damit beides zusammenpasst. */
+.site-scope.site-scope.site-scope main :is(h1, h2, .welt-h, .vr-h, .bz-h, .pt-h, .km-h, .av-h, .kp-h), .site-scope.site-scope.site-scope :is(.welt-h, .vr-h) { letter-spacing: -.028em !important; }
+.site-scope.site-scope.site-scope main .hero-stage .hero-ap-h1, .site-scope.site-scope.site-scope main .hero-stage .hero-ap-h1 .hl { letter-spacing: -.032em !important; }
+.site-scope.site-scope.site-scope main h3:not(.bz-h):not(.pt-h) { letter-spacing: -.024em !important; }
+.site-scope.site-scope.site-scope main .vr-tx strong { letter-spacing: -.028em !important; }
+.site-scope.site-scope.site-scope main .vr-tx :is(.vr-t, em), .site-scope.site-scope.site-scope main .vr-time { letter-spacing: -.018em !important; }
+.site-scope.site-scope.site-scope main .vr-tx em { font-variant-numeric: normal; }

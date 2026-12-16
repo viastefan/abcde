@@ -23,6 +23,8 @@ struct Invitation: Decodable, Identifiable, Equatable {
     /// "offen" | "abgelaufen"
     var state: String?
     var token: String?
+    /// Objekt, in dem die Einladung verschickt wurde.
+    var site: String?
     var phone: String?
     var startDate: String?
     var weeklyHours: Double?

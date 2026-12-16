@@ -1,3 +1,4 @@
+import CoreLocation
 import SwiftUI
 import PhotosUI
 import QuickLook
@@ -21,6 +22,16 @@ struct SiteEditorSheet: View {
     @FocusState private var tellFocus: Bool
     @State private var name = ""
     @State private var address = ""
+    @StateObject private var finder = AddressFinder()
+    /// Gewählter Treffer der Suche: sein Punkt auf der Karte geht mit.
+    @State private var found: FoundPlace?
+    @FocusState private var addressFocus: Bool
+    @State private var guests: [SiteGuest] = []
+    @State private var guestText = ""
+    @State private var links: [SiteGuestLink] = []
+    @State private var sentTo: [String] = []
+    /// Angelegt: das Fenster zeigt den Erfolg.
+    @State private var added = false
     @State private var note = ""
     @State private var icon = ""
     @State private var color: UInt32 = 0
@@ -45,9 +56,55 @@ struct SiteEditorSheet: View {
         return options?.services?.items.first { $0.id == services[0].id }?.name ?? T("1 gewählt")
     }
 
+    /// Wo gesucht wird: rund um das letzte eigene Objekt, sonst im ganzen DACH-Raum.
+    private var near: CLLocationCoordinate2D? {
+        guard let s = state.sites.last(where: { $0.lat != nil && $0.lng != nil }), let lat = s.lat, let lng = s.lng else { return nil }
+        return CLLocationCoordinate2D(latitude: lat, longitude: lng)
+    }
+    private var guestCount: Int { guests.count + (SiteGuest.clean(guestText) == nil ? 0 : 1) }
+
     var body: some View {
-        FormSheet(title: existing == nil ? T("Neues Objekt") : T("Objekt bearbeiten"), button: T("Speichern"), ready: ready, busy: busy, error: error, quiet: telling && (hearing || tellFocus), go: save) {
-            if existing == nil {
+        ZStack {
+            if added {
+                SiteAddedView(name: name.trimmingCharacters(in: .whitespaces), fresh: existing == nil, invited: sentTo, links: links)
+                    .transition(.opacity.combined(with: .scale(scale: 0.97)))
+            } else {
+                form.transition(.opacity)
+            }
+        }
+        .animation(.schifta, value: added)
+    }
+
+    private var addressField: some View {
+        TextField(T("Adresse"), text: $address, prompt: Text(T("Adresse oder Firma suchen")).foregroundStyle(Palette.faint), axis: .vertical)
+            .font(Typo.body).foregroundStyle(Palette.ink).lineLimit(1...3).autocorrectionDisabled().submitLabel(.done)
+            .focused($addressFocus)
+            .padding(.horizontal, 22).padding(.vertical, 21)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
+            .onChange(of: address) { _, now in
+                // Die Eingabetaste schließt die Tastatur, statt eine Zeile anzufangen.
+                if now.contains("\n") { address = now.replacingOccurrences(of: "\n", with: ""); addressFocus = false }
+                if let f = found, f.line != address { found = nil }
+            }
+            .task(id: "\(addressFocus)|\(address)") {
+                guard addressFocus, found == nil else { finder.clear(); return }
+                await finder.search(address, name: name, near: near, state: state)
+            }
+    }
+
+    private func take(_ p: FoundPlace) {
+        withAnimation(.schifta) {
+            found = p
+            address = p.line
+            if existing == nil, name.trimmingCharacters(in: .whitespaces).isEmpty, !p.name.isEmpty { name = p.name }
+            finder.clear()
+        }
+        addressFocus = false
+    }
+
+    private var form: some View {
+        FormSheet(title: existing == nil ? T("Neues Objekt") : T("Objekt bearbeiten"), button: T("Speichern"), ready: ready, busy: busy, error: error, quiet: addressFocus || (telling && (hearing || tellFocus)), go: save) {
+            if existing == nil, !addressFocus {
                 if telling { avenBox } else {
                     HStack(spacing: 10) {
                         quick(T("Mit Aven")) { telling = true; tellFocus = true }
@@ -57,6 +114,8 @@ struct SiteEditorSheet: View {
             }
             VStack(spacing: 10) {
                 SiteCover(pick: $cover, kind: kindNow, color: color, address: address) { looking = true }
+                    // Beim Suchen gehört der Platz den Treffern.
+                    .frame(height: addressFocus ? 0 : nil).opacity(addressFocus ? 0 : 1).clipped().allowsHitTesting(!addressFocus)
                 HStack(spacing: 14) {
                     Button { Haptics.tap(); looking = true } label: {
                         SiteBadgePreview(kind: kindNow, color: color)
@@ -73,16 +132,18 @@ struct SiteEditorSheet: View {
                 }
                 .padding(.horizontal, 18).padding(.vertical, 18)
                 .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
-                TextField(T("Adresse"), text: $address, prompt: Text(T("Adresse")).foregroundStyle(Palette.faint), axis: .vertical)
-                    .font(Typo.body).foregroundStyle(Palette.ink).lineLimit(1...3).textContentType(.fullStreetAddress)
-                    .padding(.horizontal, 22).padding(.vertical, 21)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
+                addressField
+                if addressFocus { FoundPlaces(finder: finder, pick: take) }
             }
+            .animation(.schifta, value: addressFocus)
             FormCard {
                 if existing == nil, let options {
                     FormRow(id: "service", symbol: "i3d-putzmittel", title: T("Reinigungsart"), value: serviceText, missing: services.isEmpty, open: $open) {
                         ServicePick(options: options, value: $services, plain: true)
                     }
+                }
+                FormRow(id: "team", symbol: "i3d-team", title: T("Mitarbeiter einladen"), value: guestCount == 0 ? "" : "\(guestCount)", open: $open) {
+                    SiteInviteField(guests: $guests, text: $guestText)
                 }
                 SiteFilesField(site: existing?.name ?? "", drafts: $files)
                 FormRow(id: "note", symbol: "i3d-schluessel", title: T("Hinweis fürs Team"), value: note.isEmpty ? "" : "1", open: $open) {
@@ -174,6 +235,7 @@ struct SiteEditorSheet: View {
             defer { busy = false }
             var body: [String: Any] = ["name": name.trimmingCharacters(in: .whitespaces)]
             if !address.trimmingCharacters(in: .whitespaces).isEmpty { body["address"] = address.trimmingCharacters(in: .whitespaces) }
+            if let found { body["spot"] = found.spot }
             if !note.trimmingCharacters(in: .whitespaces).isEmpty { body["note"] = note.trimmingCharacters(in: .whitespaces) }
             switch cover {
             case .own(let ui): if let url = PhotoEncoder.dataURL(from: ui, maxSide: 1600, quality: 0.78) { body["imageDataUrl"] = url }
@@ -201,10 +263,18 @@ struct SiteEditorSheet: View {
                     try await SiteFiles.upload(next, site: name.trimmingCharacters(in: .whitespaces), api: state.api)
                     files.removeFirst()
                 }
+                // Einladungen gehen zuletzt raus. Was geklappt hat, fällt aus der Liste.
+                if let mail = SiteGuest.clean(guestText), !guests.contains(where: { $0.email == mail }) { guests.append(SiteGuest(email: mail, role: "worker")) }
+                guestText = ""
+                while let g = guests.first {
+                    let a: InviteSheet.InviteAnswer = try await state.api.request("POST", "api/company", body: ["action": "invite", "email": g.email, "role": g.role, "site": name.trimmingCharacters(in: .whitespaces)])
+                    if a.mailSent == false, let url = absoluteURL(a.invitePath ?? a.path) { links.append(SiteGuestLink(email: g.email, url: url)) } else { sentTo.append(g.email) }
+                    guests.removeFirst()
+                }
                 await SiteIconStore.shared.load(state, force: true)
                 await state.refreshAll()
                 onDone()
-                dismiss()
+                if existing == nil || !links.isEmpty { Haptics.notify(.success); added = true } else { dismiss() }
             } catch { self.error = state.handle(error) }
         }
     }
