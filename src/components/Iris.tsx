@@ -378,16 +378,16 @@ export type IrisTone = "blau" | "violett" | "weiss" | "grau" | "farben";
 /** [vorne, hinten] als RGB — Schifta-Blau/Violett statt Festag-Tinte. */
 const TONES: Record<Exclude<IrisTone, "grau" | "farben">, [[number, number, number], [number, number, number]]> = {
   blau: [
-    [26, 25, 22],
-    [226, 214, 196],
+    [20, 24, 36],
+    [150, 160, 182],
   ],
   violett: [
-    [107, 101, 96],
-    [226, 214, 196],
+    [92, 104, 136],
+    [176, 186, 206],
   ],
   weiss: [
     [255, 255, 255],
-    [236, 228, 214],
+    [222, 228, 242],
   ],
 };
 
@@ -398,12 +398,12 @@ const TONES: Record<Exclude<IrisTone, "grau" | "farben">, [[number, number, numb
  */
 const GRAU: Record<"hell" | "dunkel", [[number, number, number], [number, number, number]]> = {
   hell: [
-    [146, 150, 158],
-    [198, 202, 208],
+    [64, 70, 84],
+    [138, 146, 162],
   ],
   dunkel: [
-    [172, 176, 184],
-    [104, 109, 118],
+    [238, 241, 250],
+    [132, 142, 168],
   ],
 };
 
@@ -419,9 +419,9 @@ const GRAU: Record<"hell" | "dunkel", [[number, number, number], [number, number
  * Erfolgs-Momente bleiben grau wie bisher.
  */
 const FARBEN: [number, number, number][] = [
-  [226, 214, 196], // Mint #f1ece3
-  [26, 25, 22], // Primär-Grün #1a1916
-  [107, 101, 96], // Petrol #1c1a18
+  [46, 123, 255], // Kornblume
+  [20, 24, 36], // Tinte
+  [92, 104, 136], // Schieferblau
   [10, 96, 232], // Blau statt Orange (16.12.2026)
 ];
 
@@ -526,7 +526,7 @@ export function buildPersonFarbenPalette(baseHex: string, secondHex: string): [n
 const FORM_FARBEN: [number, number, number][] = [
   [31, 107, 255],
   [0, 168, 150],
-  [245, 176, 0],
+  [92, 150, 255],
   [236, 84, 100],
   [132, 92, 235],
 ];
@@ -540,14 +540,14 @@ function dotColor(tone: IrisTone, front: number, alpha: number, dark = false, se
     const hitF = colorCache.get(key);
     if (hitF) return hitF;
     const base = farbenPalette[idx];
-    const nb: [number, number, number] = dark ? [64, 66, 74] : [233, 231, 221];
+    const nb: [number, number, number] = dark ? [74, 88, 124] : [206, 212, 224];
     const mix = (c: [number, number, number], t: [number, number, number], k: number): [number, number, number] => [
       Math.round(c[0] + (t[0] - c[0]) * k),
       Math.round(c[1] + (t[1] - c[1]) * k),
       Math.round(c[2] + (t[2] - c[2]) * k),
     ];
-    const b = mix(base, nb, dark ? 0.45 : 0.62);
-    const f = dark ? mix(base, [255, 255, 255], 0.16) : base;
+    const b = mix(base, nb, dark ? 0.4 : 0.45);
+    const f = dark ? mix(base, [255, 255, 255], 0.45) : base;
     const t = fq / 24;
     const s = `rgba(${Math.round(b[0] + (f[0] - b[0]) * t)},${Math.round(b[1] + (f[1] - b[1]) * t)},${Math.round(b[2] + (f[2] - b[2]) * t)},${(aq / 24).toFixed(3)})`;
     colorCache.set(key, s);
@@ -562,7 +562,7 @@ function dotColor(tone: IrisTone, front: number, alpha: number, dark = false, se
     tone === "grau"
       ? GRAU[dark ? "dunkel" : "hell"]
       : tone === "blau" && dark
-        ? ([[226, 214, 196], [150, 140, 128]] as [[number, number, number], [number, number, number]])
+        ? ([[238, 241, 250], [132, 142, 168]] as [[number, number, number], [number, number, number]])
         : TONES[tone];
   const t = fq / 24;
   const r = Math.round(b[0] + (f[0] - b[0]) * t);
@@ -811,7 +811,7 @@ export default function Iris({
         // Tiefenunschärfe-Anteil schmaler.
         const d = unit * (0.55 + 0.38 * front) * scale + blur * blur * unit * 0.5;
         const alpha =
-          ((0.14 + 0.86 * front * front) * (1 - blur * 0.3)) / (1 + blur * blur * 0.9) *
+          ((0.34 + 0.66 * front * front) * (1 - blur * 0.3)) / (1 + blur * blur * 0.9) *
           sim.p.bright;
         let px = cx + x * scale;
         let py = cy + y * scale;

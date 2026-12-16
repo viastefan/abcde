@@ -1,0 +1,514 @@
+import SwiftUI
+
+// MARK: - Verträge unterschreiben (`GET/POST/PATCH /api/agreements`, Web: Agreements.tsx)
+
+struct AgreementItem: Decodable, Identifiable, Equatable {
+    struct Who: Decodable, Equatable { var email: String; var name: String }
+    struct Sign: Decodable, Equatable { var side: String; var name: String; var at: String; var image: String }
+    struct Step: Decodable, Equatable { var at: String; var name: String; var what: String; var note: String? }
+    var id: String
+    var companyName: String
+    var title: String
+    var text: String
+    var templateId: String?
+    var person: Who
+    var version: Int
+    var from: String
+    /// open | signed | declined | withdrawn
+    var status: String
+    var steps: [Step]?
+    var before: String?
+    var updatedAt: String
+    var signs: [Sign]
+    /// Auf welcher Seite man selbst steht: company | person
+    var mine: String
+    var paper: String?
+    var gaps: Bool?
+
+    func sign(_ side: String) -> Sign? { signs.first { $0.side == side } }
+    var other: String { mine == "company" ? person.name : companyName }
+    var myTurn: Bool { status == "open" && sign(mine) == nil }
+}
+
+struct AgreementsResponse: Decodable {
+    struct Person: Decodable, Identifiable, Equatable { var email: String; var name: String; var id: String { email } }
+    struct Template: Decodable, Identifiable, Equatable { var id: String; var title: String; var text: String }
+    var agreements: LossyList<AgreementItem>?
+    var people: LossyList<Person>?
+    var templates: LossyList<Template>?
+    var lead: Bool?
+}
+
+/// Die Liste, oben in „Dokumente" und „Verträge".
+struct AgreementsList: View {
+    let items: [AgreementItem]
+    let open: (String) -> Void
+
+    var body: some View {
+        SectionTitle(text: T("Zum Unterschreiben"))
+        ForEach(items) { a in
+            Button { Haptics.tap(); open(a.id) } label: {
+                Card(padding: 16) {
+                    HStack(spacing: 14) {
+                        leaf(a)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(a.title).font(Typo.strong).foregroundStyle(Palette.ink)
+                            Text(a.other + ", " + Fmt.stamp(iso: a.updatedAt)).font(Typo.small).foregroundStyle(Palette.soft)
+                            Text(state(a)).font(Typo.small.weight(.bold)).foregroundStyle(a.myTurn ? Palette.link : a.status == "signed" ? Color(hex: 0x2F9A5C) : Palette.soft)
+                        }
+                        .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
+                    }
+                }
+            }
+            .buttonStyle(PressStyle())
+        }
+    }
+
+    /// Ein Blatt mit zwei Unterschriftslinien: blau, sobald unterschrieben ist.
+    private func leaf(_ a: AgreementItem) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            ForEach([24, 30, 20], id: \.self) { w in Capsule().fill(Color(hex: 0xD5DCEB)).frame(width: CGFloat(w), height: 3) }
+            Spacer(minLength: 0)
+            HStack(spacing: 5) {
+                ForEach(["company", "person"], id: \.self) { s in Capsule().fill(a.sign(s) == nil ? Color(hex: 0xC4CDDD) : Color(hex: 0x0A60E8)).frame(height: 3) }
+            }
+        }
+        .padding(.horizontal, 8).padding(.vertical, 11).frame(width: 46, height: 58)
+        .background(Color(hex: 0xF6F8FC), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+        .accessibilityHidden(true)
+    }
+
+    private func state(_ a: AgreementItem) -> String {
+        switch a.status {
+        case "signed": return T("Unterschrieben")
+        case "declined": return T("Abgelehnt")
+        case "withdrawn": return T("Zurückgezogen")
+        default: return a.myTurn ? T("Du bist dran") : T("Wartet auf %@", a.other)
+        }
+    }
+}
+
+/// Lesen, auf das eigene Feld tippen, mit dem Finger unterschreiben, absenden.
+struct AgreementSheet: View {
+    @EnvironmentObject private var state: AppState
+    @Environment(\.dismiss) private var dismiss
+    let id: String
+    @State private var item: AgreementItem?
+    @State private var failed = false
+    @State private var signing = false
+    @State private var strokes: [[CGPoint]] = []
+    @State private var editing = false
+    @State private var draft = ""
+    @State private var why = ""
+    @State private var busy = ""
+    @State private var error: String?
+    @State private var sure = false
+    @State private var file: URL?
+    private struct Done: Decodable { var agreement: AgreementItem }
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    if let a = item { if editing { edit(a) } else { read(a, proxy) } }
+                    else if failed { LoadFailed { Task { await load() } }.padding(.top, 80) }
+                    else { SkeletonCards(count: 3, height: 140) }
+                }
+                .padding(.horizontal, Metrics.pagePadding).padding(.top, Metrics.gripSpace + 12).padding(.bottom, 30)
+            }
+            .scrollDisabled(signing)
+            .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom) { if let a = item { bar(a, proxy) } }
+        }
+        .background(Palette.paper)
+        .interactiveDismissDisabled(signing || !busy.isEmpty)
+        .quickLookPreview($file)
+        .task { await load() }
+    }
+
+    // MARK: Lesen
+
+    @ViewBuilder private func read(_ a: AgreementItem, _ proxy: ScrollViewProxy) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(a.title).font(Typo.largeTitle).tracking(-0.7).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+            Text(T("%@ und %@", a.companyName, a.person.name) + (a.version > 1 ? ", " + T("Fassung %d", a.version) : "")).font(Typo.body).foregroundStyle(Palette.soft)
+        }
+        if a.status == "open" {
+            if let p = a.paper { hint(p) }
+            if a.gaps == true { hint(T("Im Text sind noch Lücken. Füllt sie aus, dann könnt ihr unterschreiben.")) }
+            if a.version > 1, let s = a.steps?.last(where: { $0.what == "changed" }) {
+                hint(T("%@ hat etwas geändert.", s.name) + " " + ((s.note ?? "").isEmpty ? T("Neues ist blau markiert.") : s.note!), tint: Color(hex: 0x0A60E8).opacity(0.14))
+            }
+        }
+        sheet(a)
+        if !signing {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(Array((a.steps ?? []).reversed().enumerated()), id: \.offset) { _, s in
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(what(s)).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+                        Text(Fmt.stamp(iso: s.at) + ((s.note ?? "").isEmpty ? "" : ", " + s.note!)).font(Typo.small).foregroundStyle(Palette.soft)
+                    }
+                }
+            }
+            .padding(.top, 6)
+        }
+    }
+
+    private func hint(_ t: String, tint: Color = Palette.surface) -> some View {
+        Text(t).font(Typo.body).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, alignment: .leading)
+            .padding(18).background(tint, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+
+    private func what(_ s: AgreementItem.Step) -> String {
+        switch s.what {
+        case "changed": return T("%@ hat geändert", s.name)
+        case "signed": return T("%@ hat unterschrieben", s.name)
+        case "declined": return T("%@ hat abgelehnt", s.name)
+        case "withdrawn": return T("%@ hat zurückgezogen", s.name)
+        default: return T("%@ hat geschickt", s.name)
+        }
+    }
+
+    /// Das Papier bleibt in beiden Ansichten hell, wie ein echtes Blatt.
+    private func sheet(_ a: AgreementItem) -> some View {
+        let ink = Color(hex: 0x131722)
+        let old = Set((a.before ?? "").components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) })
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(a.text.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
+                let s = line.trimmingCharacters(in: .whitespaces)
+                if s.isEmpty { Color.clear.frame(height: 12) } else {
+                    let head = s.count < 80 && s.range(of: #"^(§\s*\d+|\d{1,2}\.\s+\S)"#, options: .regularExpression) != nil
+                    let fresh = a.before != nil && a.status == "open" && !old.contains(s)
+                    Text(line).font(.system(.callout, weight: head ? .bold : .regular)).foregroundStyle(ink).lineSpacing(3)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 1).padding(.horizontal, 6)
+                        .background(fresh ? Color(hex: 0x0A60E8).opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                        .padding(.horizontal, -6)
+                }
+            }
+            VStack(spacing: 20) { field(a, "company"); field(a, "person") }.padding(.top, 34)
+        }
+        .padding(.horizontal, 22).padding(.vertical, 28)
+        .background(Color(hex: 0xF7F9FD), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+
+    @ViewBuilder private func field(_ a: AgreementItem, _ side: String) -> some View {
+        let s = a.sign(side)
+        let mine = side == a.mine && a.myTurn && a.gaps != true
+        VStack(alignment: .leading, spacing: 8) {
+            if let s, let img = Self.picture(s.image) {
+                Image(uiImage: img).resizable().scaledToFit().frame(maxWidth: .infinity, minHeight: 80, maxHeight: 80, alignment: .bottomLeading)
+                    .accessibilityLabel(T("Unterschrift von %@", s.name))
+            } else if mine, signing {
+                SignaturePadView(strokes: $strokes).frame(height: 200)
+            } else if mine {
+                Button { begin() } label: {
+                    Text(T("Hier unterschreiben")).font(Typo.strong).foregroundStyle(Color(hex: 0x0A50C8)).frame(maxWidth: .infinity, minHeight: 92)
+                        .background(Color(hex: 0x0A60E8).opacity(0.12), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                }
+                .buttonStyle(PressStyle())
+            } else {
+                Text(a.status == "open" ? T("Noch offen") : " ").font(Typo.small).foregroundStyle(Color(hex: 0x5B6478)).frame(height: 60, alignment: .bottom)
+            }
+            Rectangle().fill(Color(hex: 0x131722)).frame(height: 1.5)
+            Text(s?.name ?? (side == "company" ? a.companyName : a.person.name)).font(Typo.small.weight(.bold)).foregroundStyle(Color(hex: 0x131722))
+            Text(s.map { Fmt.stamp(iso: $0.at) } ?? (side == "company" ? T("für die Firma") : T("persönlich"))).font(Typo.small).foregroundStyle(Color(hex: 0x5B6478))
+        }
+        .id("feld-" + side)
+    }
+
+    static func picture(_ dataURL: String) -> UIImage? {
+        guard let raw = dataURL.split(separator: ",", maxSplits: 1).last, let d = Data(base64Encoded: String(raw)) else { return nil }
+        return UIImage(data: d)
+    }
+
+    // MARK: Ändern
+
+    @ViewBuilder private func edit(_ a: AgreementItem) -> some View {
+        Text(T("Was soll anders sein?")).font(Typo.largeTitle).tracking(-0.7).foregroundStyle(Palette.ink)
+        AgreementAI(text: $draft, templateId: a.templateId)
+        TextField(T("Text des Vertrags"), text: $draft, axis: .vertical).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(10...400)
+            .padding(20).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        TextField(T("Warum? Ein kurzer Satz dazu"), text: $why, axis: .vertical).fieldStyle()
+    }
+
+    // MARK: Knöpfe
+
+    @ViewBuilder private func bar(_ a: AgreementItem, _ proxy: ScrollViewProxy) -> some View {
+        VStack(spacing: 10) {
+            if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, alignment: .leading) }
+            if editing {
+                BigButton(title: T("Änderung schicken"), busy: busy == "change") { patch(a, ["action": "change", "text": draft, "note": why], "change") }
+                    .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines) == a.text.trimmingCharacters(in: .whitespacesAndNewlines))
+                quiet(T("Zurück")) { withAnimation(.schifta) { editing = false; error = nil } }
+            } else if signing {
+                BigButton(title: T("Unterschreiben und absenden"), busy: busy == "sign") {
+                    patch(a, ["action": "sign", "image": SignaturePadView.png(strokes)], "sign")
+                }
+                .disabled(SignaturePadView.length(strokes) < 40)
+                HStack(spacing: 10) {
+                    quiet(T("Abbrechen")) { withAnimation(.schifta) { signing = false; strokes = [] } }
+                    quiet(T("Noch einmal")) { strokes = [] }
+                }
+            } else {
+                if a.myTurn, a.gaps != true {
+                    BigButton(title: T("Unterschreiben"), busy: false) {
+                        begin()
+                        Task { try? await Task.sleep(nanoseconds: 80_000_000); withAnimation(.schifta) { proxy.scrollTo("feld-" + a.mine, anchor: .center) } }
+                    }
+                }
+                HStack(spacing: 10) {
+                    if a.status == "open" { quiet(a.gaps == true ? T("Lücken ausfüllen") : T("Etwas ändern")) { draft = a.text; why = ""; error = nil; withAnimation(.schifta) { editing = true } } }
+                    quiet(T("Als PDF")) { pdf(a) }
+                    if a.status == "open" {
+                        let act = a.from == a.mine ? "withdraw" : "decline"
+                        quiet(sure ? T("Wirklich?") : act == "withdraw" ? T("Zurückziehen") : T("Ablehnen"), red: true) { if sure { patch(a, ["action": act], act) } else { sure = true } }
+                    }
+                }
+            }
+        }
+        .disabled(!busy.isEmpty)
+        .padding(.horizontal, Metrics.pagePadding).padding(.top, 12).padding(.bottom, 8)
+        .background(Palette.paper)
+    }
+
+    private func quiet(_ t: String, red: Bool = false, _ go: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); go() } label: {
+            Text(t).font(Typo.strong).foregroundStyle(red ? Palette.danger : Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
+                .padding(.horizontal, 10).frame(maxWidth: .infinity, minHeight: 52).background(Palette.fill, in: Capsule())
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    private func begin() { Haptics.tap(); strokes = []; error = nil; withAnimation(.schifta) { signing = true } }
+
+    private func patch(_ a: AgreementItem, _ extra: [String: Any], _ tag: String) {
+        busy = tag
+        error = nil
+        Task {
+            do {
+                let r: Done = try await state.api.request("PATCH", "api/agreements", body: extra.merging(["id": a.id, "version": a.version]) { $1 })
+                Haptics.notify(.success)
+                withAnimation(.schifta) { item = r.agreement; signing = false; editing = false; strokes = []; sure = false }
+            } catch {
+                self.error = state.handle(error)
+                // Inzwischen geändert: die neue Fassung zeigen, nichts Altes unterschreiben.
+                if case APIError.server(_, _, 409) = error { signing = false; strokes = []; await load() }
+            }
+            busy = ""
+        }
+    }
+
+    private func pdf(_ a: AgreementItem) {
+        busy = "pdf"
+        Task {
+            do { file = try await state.api.download("GET", "api/agreements/pdf", query: ["id": a.id], fallbackName: "vertrag.pdf") } catch { self.error = state.handle(error) }
+            busy = ""
+        }
+    }
+
+    private func load() async {
+        do {
+            let r: AgreementsResponse = try await state.api.get("api/agreements")
+            withAnimation(.schifta) { item = r.agreements?.items.first { $0.id == id } }
+            failed = item == nil
+        } catch { failed = item == nil && !(error is CancellationError); state.handle(error) }
+    }
+}
+
+/// Sagen, was der Vertrag regeln soll, die KI schreibt oder ändert den Text.
+struct AgreementAI: View {
+    @EnvironmentObject private var state: AppState
+    @Binding var text: String
+    var templateId: String?
+    @State private var ask = ""
+    @State private var busy = false
+    @State private var error: String?
+    private struct Out: Decodable { var text: String }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            TextField(text.isEmpty ? T("Worum geht es? Die KI schreibt den ersten Entwurf") : T("Was soll sich ändern? Zum Beispiel: 30 Tage Urlaub statt 28"), text: $ask, axis: .vertical)
+                .font(Typo.body).foregroundStyle(Palette.ink).lineLimit(2...6)
+            HStack {
+                if let error { Text(error).font(Typo.small).foregroundStyle(Palette.danger) }
+                Spacer(minLength: 8)
+                Button { go() } label: {
+                    Group { if busy { ProgressView().tint(.white) } else { Text(T("Mit KI schreiben")) } }
+                        .font(Typo.strong).foregroundStyle(.white).padding(.horizontal, 20).frame(minHeight: 46).background(Color(hex: 0x0A60E8), in: Capsule())
+                }
+                .buttonStyle(PressStyle()).disabled(busy || ask.trimmingCharacters(in: .whitespaces).isEmpty).opacity(ask.isEmpty ? 0.45 : 1)
+            }
+        }
+        .padding(18).background(Color(hex: 0x0A60E8).opacity(0.12), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+
+    private func go() {
+        busy = true
+        error = nil
+        Task {
+            do {
+                var body: [String: Any] = ["text": text, "instruction": ask, "fresh": text.isEmpty]
+                if let templateId { body["templateId"] = templateId }
+                let r: Out = try await state.api.request("POST", "api/templates/ai", body: body)
+                withAnimation(.schifta) { text = r.text }
+                ask = ""
+                Haptics.notify(.success)
+            } catch { self.error = state.handle(error) }
+            busy = false
+        }
+    }
+}
+
+/// Neuer Vertrag: wer, Vorlage oder KI, schicken.
+struct AgreementNewSheet: View {
+    @EnvironmentObject private var state: AppState
+    @Environment(\.dismiss) private var dismiss
+    let people: [AgreementsResponse.Person]
+    let templates: [AgreementsResponse.Template]
+    let lead: Bool
+    let done: (String) -> Void
+    @State private var to = ""
+    @State private var title = ""
+    @State private var text = ""
+    @State private var templateId: String?
+    @State private var busy = false
+    @State private var error: String?
+    private struct Done: Decodable { var agreement: AgreementItem }
+
+    private var ready: Bool { (!lead || !to.isEmpty) && !title.trimmingCharacters(in: .whitespaces).isEmpty && text.count >= 20 }
+
+    var body: some View {
+        FormSheet(title: lead ? T("Wer soll unterschreiben?") : T("An deine Leitung"), button: T("Zum Unterschreiben schicken"), ready: ready, busy: busy, error: error, go: send) {
+            if lead {
+                if people.isEmpty { Text(T("Lade zuerst jemanden in deine Firma ein.")).font(Typo.body).foregroundStyle(Palette.soft) }
+                WrapRow(spacing: 8) { ForEach(people) { p in PickChip(p.name, on: to == p.email) { to = p.email } } }
+                if text.isEmpty {
+                    WrapRow(spacing: 8) { ForEach(templates) { t in PickChip(t.title, on: false) { use(t) } } }
+                }
+            }
+            TextField(T("Name des Vertrags"), text: $title).fieldStyle()
+            AgreementAI(text: $text, templateId: templateId)
+            TextField(T("Text des Vertrags"), text: $text, axis: .vertical).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(8...400)
+                .padding(20).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            if text.contains("____") { Text(T("Im Text sind noch Lücken. Füll sie aus, bevor du schickst.")).font(Typo.small).foregroundStyle(Palette.soft) }
+        }
+    }
+
+    private func use(_ t: AgreementsResponse.Template) {
+        let name = people.first { $0.email == to }?.name
+        templateId = t.id
+        title = name.map { t.title + " " + $0 } ?? t.title
+        withAnimation(.schifta) { text = t.text.replacingOccurrences(of: "{{person}}", with: name ?? "________") }
+    }
+
+    private func send() {
+        guard !busy else { return }
+        busy = true
+        error = nil
+        Task {
+            do {
+                var body: [String: Any] = ["to": to, "title": title, "text": text]
+                if let templateId { body["templateId"] = templateId }
+                let r: Done = try await state.api.request("POST", "api/agreements", body: body)
+                Haptics.notify(.success)
+                dismiss()
+                done(r.agreement.id)
+            } catch { self.error = state.handle(error) }
+            busy = false
+        }
+    }
+}
+
+/// Mit dem Finger unterschreiben. Die Linie ist weich, das Bild wird zugeschnitten.
+struct SignaturePadView: View {
+    @Binding var strokes: [[CGPoint]]
+    @State private var drawing = false
+
+    var body: some View {
+        Canvas { g, _ in
+            for s in strokes { g.stroke(Path(Self.line(s)), with: .color(Color(hex: 0x0B1A45)), style: StrokeStyle(lineWidth: 2.8, lineCap: .round, lineJoin: .round)) }
+        }
+        .background(Color(hex: 0x0A60E8).opacity(0.08), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .contentShape(Rectangle())
+        .highPriorityGesture(
+            DragGesture(minimumDistance: 0, coordinateSpace: .local)
+                .onChanged { v in
+                    if !drawing { drawing = true; strokes.append([v.startLocation]) }
+                    strokes[strokes.count - 1].append(v.location)
+                }
+                .onEnded { _ in drawing = false }
+        )
+        .accessibilityLabel(T("Unterschriftsfeld"))
+        .onChange(of: strokes.isEmpty) { _, empty in if empty { drawing = false } }
+    }
+
+    /// Durch die Mitten der Punkte: rund statt eckig.
+    private static func line(_ p: [CGPoint]) -> CGPath {
+        let path = CGMutablePath()
+        guard let first = p.first else { return path }
+        path.move(to: first)
+        for i in 1..<max(1, p.count) {
+            let a = p[i - 1], b = p[i]
+            path.addQuadCurve(to: CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2), control: a)
+        }
+        if let last = p.last { path.addLine(to: last) }
+        return path
+    }
+
+    static func length(_ strokes: [[CGPoint]]) -> CGFloat {
+        strokes.reduce(0) { sum, s in zip(s, s.dropFirst()).reduce(sum) { $0 + hypot($1.1.x - $1.0.x, $1.1.y - $1.0.y) } }
+    }
+
+    static func png(_ strokes: [[CGPoint]]) -> String {
+        let all = CGMutablePath()
+        strokes.forEach { all.addPath(line($0)) }
+        let box = all.boundingBoxOfPath.insetBy(dx: -8, dy: -8)
+        guard !box.isNull, box.width > 0, box.height > 0 else { return "" }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 2
+        format.opaque = false
+        let img = UIGraphicsImageRenderer(size: box.size, format: format).image { r in
+            let c = r.cgContext
+            c.translateBy(x: -box.minX, y: -box.minY)
+            c.setStrokeColor(UIColor(red: 0.043, green: 0.102, blue: 0.27, alpha: 1).cgColor)
+            c.setLineWidth(2.8); c.setLineCap(.round); c.setLineJoin(.round)
+            c.addPath(all); c.strokePath()
+        }
+        return "data:image/png;base64," + (img.pngData()?.base64EncodedString() ?? "")
+    }
+}
+
+/// Anhängsel für Seiten, auf denen Verträge stehen: laden, öffnen, neu.
+struct AgreementsHost: ViewModifier {
+    @EnvironmentObject private var state: AppState
+    @Binding var res: AgreementsResponse?
+    @Binding var openId: String?
+    @State private var writing = false
+    private struct Pick: Identifiable { var id: String }
+
+    func body(content: Content) -> some View {
+        content
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { Haptics.tap(); writing = true } label: { HeadIcon("plus") }.accessibilityLabel(T("Vertrag schicken"))
+                }
+            }
+            .sheet(item: Binding(get: { openId.map { Pick(id: $0) } }, set: { openId = $0?.id }), onDismiss: { Task { await load() } }) { p in
+                AgreementSheet(id: p.id).presentationDetents([.large]).schiftaSheet()
+            }
+            .sheet(isPresented: $writing, onDismiss: { Task { await load() } }) {
+                AgreementNewSheet(people: res?.people?.items ?? [], templates: res?.templates?.items ?? [], lead: res?.lead == true) { id in
+                    Task { try? await Task.sleep(nanoseconds: 450_000_000); openId = id }
+                }
+                .presentationDetents(Metrics.tall).schiftaSheet()
+            }
+            .task { await load() }
+    }
+
+    private func load() async {
+        if let r: AgreementsResponse = try? await state.api.get("api/agreements") { withAnimation(.schifta) { res = r } }
+    }
+}

@@ -66,7 +66,7 @@ export default function DotSeal({ size = 230, delay = 1.1 }: { size?: number; /*
     ctx.scale(dpr, dpr);
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dark = document.documentElement.classList.contains("dark");
-    const ink = dark ? [241, 236, 227] : [38, 35, 31];
+    const ink = dark ? [238, 240, 246] : [23, 24, 29];
     const haze = dark ? [104, 97, 87] : [184, 176, 163];
     const copper = dark ? [108, 168, 255] : [10, 96, 232];
     const R = size * 0.36;

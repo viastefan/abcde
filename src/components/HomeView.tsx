@@ -867,7 +867,7 @@ export default function HomeView({
     { id: "absences", icon: "kalender", title: tr("section.absences"), count: counts.absences },
     { id: "materials", icon: "putzmittel", title: tr("section.materials"), count: counts.materials },
     { id: "tasks", icon: "aufgaben", title: tr("section.tasks"), count: todaysTasks.filter((t) => !taskProgress(t).complete).length },
-    { id: "forms", icon: "freigabe", title: tr("section.forms"), count: counts.forms },
+    { id: "forms", icon: "aufgaben", title: tr("section.forms"), count: counts.forms },
     { id: "fortschritt", icon: "pokal", title: tr("home.qPoints") },
     { id: "documents", icon: "dokumente", title: tr("section.documents") },
     ...(isLead

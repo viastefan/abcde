@@ -38,7 +38,8 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const text = typeof body.text === "string" ? body.text.slice(0, 30_000) : "";
   const instruction = typeof body.instruction === "string" ? body.instruction.trim().slice(0, 1_000) : "";
-  if (!text.trim()) return NextResponse.json({ error: "Der Text ist leer." }, { status: 400 });
+  const fresh = body.fresh === true;
+  if (!text.trim() && !fresh) return NextResponse.json({ error: "Der Text ist leer." }, { status: 400 });
   if (!instruction) return NextResponse.json({ error: "Schreib kurz, was sich ändern soll." }, { status: 400 });
   const template = typeof body.templateId === "string" ? templateById(body.templateId) : undefined;
 
@@ -64,7 +65,7 @@ export async function POST(req: Request) {
       messages: [
         {
           role: "user",
-          content: `${template ? `Dokument: ${template.title}\n\n` : ""}Anweisung:\n${instruction}\n\nText:\n<<<\n${text}\n>>>`,
+          content: fresh ? `Schreibe ein neues, vollständiges Dokument. Verwende „________" für alles, was du nicht weißt, und lass die Unterschriftszeilen weg.\n\nWas es regeln soll:\n${instruction}` : `${template ? `Dokument: ${template.title}\n\n` : ""}Anweisung:\n${instruction}\n\nText:\n<<<\n${text}\n>>>`,
         },
       ],
     },

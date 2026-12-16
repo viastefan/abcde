@@ -1085,13 +1085,25 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
     setBusy(false);
   }
 
+  // Jede Bestellung gehört zu einem Objekt; die Leitung darf auch für alle bestellen (16.12.2026).
+  const [matSites, setMatSites] = useState<string[]>([]);
+  const [matSite, setMatSite] = useState("");
+  useEffect(() => {
+    if (!materialDraft) return;
+    void fetch("/api/sites", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+      const names = ((d?.sites || []) as { name: string }[]).map((x) => x.name).filter(Boolean);
+      setMatSites(names);
+      setMatSite((m) => (names.includes(m) ? m : names.length === 1 ? names[0] : ""));
+    }).catch(() => undefined);
+  }, [materialDraft]);
+
   async function confirmMaterial() {
     if (!materialDraft) return;
     setBusy(true);
     const res = await fetch("/api/materials", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: [{ label: materialDraft.label, qty: materialDraft.qty }], category: "material" }),
+      body: JSON.stringify({ items: [{ label: materialDraft.label, qty: materialDraft.qty }], category: "material", siteName: matSite || undefined }),
     }).catch(() => null);
     if (res?.ok) {
       setSuccess(`Bestellt: ${materialDraft.qty} × ${materialDraft.label}.`);
@@ -2070,6 +2082,11 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
             <p className="mt-2 text-[15px] leading-[1.5]">
               {materialDraft.qty} × {materialDraft.label}
             </p>
+            {matSites.length > 0 && (
+              <div className="nb-chips mt-3" role="group" aria-label="Objekt">
+                {matSites.map((n) => <button key={n} type="button" aria-pressed={matSite === n} onClick={() => setMatSite(matSite === n ? "" : n)}>{n}</button>)}
+              </div>
+            )}
             <div className="mt-4 flex gap-2">
               <button onClick={confirmMaterial} disabled={busy} className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50">
                 Bestellen

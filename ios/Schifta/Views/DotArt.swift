@@ -156,8 +156,9 @@ struct AvenIris: View {
         let focal = radius * 5.2
         let dark = scheme == .dark
         let syllable = level.map { 0.12 + 1.1 * $0 } ?? 0.35 + 0.65 * abs(sin(t * 2.7)) * (0.6 + 0.4 * sin(t * 1.3))
-        let near: SIMD3<Double> = dark ? SIMD3(0.96, 0.95, 0.93) : SIMD3(0.11, 0.11, 0.115)
-        let far: SIMD3<Double> = dark ? SIMD3(0.4, 0.39, 0.38) : SIMD3(0.7, 0.69, 0.68)
+        // Kräftig genug auf dem tiefen Schwarzblau und auf Weiß (Stefan, 16.12.2026). Gleiche Werte in gen-aven.py.
+        let near: SIMD3<Double> = dark ? SIMD3(0.97, 0.98, 1) : SIMD3(0.07, 0.075, 0.09)
+        let far: SIMD3<Double> = dark ? SIMD3(0.55, 0.6, 0.72) : SIMD3(0.5, 0.52, 0.57)
         // Nur wer in „Mehr" selbst eine Farbe wählt, sieht sie in wenigen Punkten.
         let own: SIMD3<Double>? = launch || Accent.hexIsPlain(Accent.hex) ? nil : Accent.vector(dark: dark)
         let count = grain.count
@@ -194,7 +195,7 @@ struct AvenIris: View {
             if front < grain.cut { continue }
             var px = x * scale
             var py = y * scale
-            var opacity = min(1, 0.2 + 0.76 * front * front + (grain.cut > 0 ? 0.2 : 0))
+            var opacity = min(1, 0.42 + 0.58 * front * front + (grain.cut > 0 ? 0.2 : 0))
 
             if gone > 0 { opacity *= 1 - Self.ease(gone * (1.1 + 0.5 * lag)) }
 
@@ -241,6 +242,9 @@ struct DotIcon: View {
     var intro: String? = nil
     /// Bleibt aus Punkten und atmet leise, genau wie in der Einführung am Desktop.
     var keepDots = false
+    /// In Avens Farbe statt in den Farben des Bildes: so sehen alle leeren Seiten aus (Stefan, 16.12.2026).
+    var mono = false
+    @Environment(\.colorScheme) private var scheme
 
     @State private var start = Date.timeIntervalSinceReferenceDate
     @State private var settled = false
@@ -248,7 +252,7 @@ struct DotIcon: View {
 
     private static let total = 2.3
 
-    fileprivate struct Dot { let x: Double; let y: Double; let color: Color; let seed: Int }
+    fileprivate struct Dot { let x: Double; let y: Double; let color: Color; let seed: Int; let lum: Double }
 
     @MainActor fileprivate enum Sampler {
         static var cache: [String: [Dot]] = [:]
@@ -316,7 +320,7 @@ struct DotIcon: View {
                     let b = min(1, Double(px[o + 2]) / 255 / a)
                     let x = (Double(col) + 0.5) / Double(n) - 0.5
                     let y = (Double(row) + 0.5) / Double(n) - 0.5
-                    out.append(Dot(x: x, y: y, color: Color(red: r, green: g, blue: b), seed: row * 131 + col * 37))
+                    out.append(Dot(x: x, y: y, color: Color(red: r, green: g, blue: b), seed: row * 131 + col * 37, lum: 0.3 * r + 0.59 * g + 0.11 * b))
                 }
             }
             cache[name] = out
@@ -357,6 +361,14 @@ struct DotIcon: View {
     /// So lange steht das Wort, bevor daraus das Zeichen wird.
     private var hold: Double { intro == nil || reduceMotion ? 0 : 2.1 }
 
+    /// Hell und Dunkel des Bildes bleiben, die Farbe ist Avens Tinte.
+    private func tone(_ d: Dot) -> Color {
+        guard mono else { return d.color }
+        return scheme == .dark
+            ? Color(red: 0.42 + 0.53 * d.lum, green: 0.47 + 0.48 * d.lum, blue: 0.6 + 0.38 * d.lum)
+            : Color(red: 0.08 + 0.6 * d.lum, green: 0.09 + 0.6 * d.lum, blue: 0.13 + 0.61 * d.lum)
+    }
+
     private func replay() {
         start = Date.timeIntervalSinceReferenceDate
         run += 1
@@ -385,7 +397,7 @@ struct DotIcon: View {
                 let y = sy + (d.y * s - sy) * e + (keepDots ? sin(age * 1.6 + a * 6.28) * 0.006 * s * raw : 0)
                 let w = dia * (0.45 + 0.55 * raw)
                 let alpha = min(1, 0.15 + raw) * (1 - solid)
-                g.fill(Path(ellipseIn: CGRect(x: cx + x - w / 2, y: cy + y - w / 2, width: w, height: w)), with: .color(d.color.opacity(alpha)))
+                g.fill(Path(ellipseIn: CGRect(x: cx + x - w / 2, y: cy + y - w / 2, width: w, height: w)), with: .color(tone(d).opacity(alpha)))
             }
         }
         guard ambient, solid > 0, !reduceMotion, !dots.isEmpty else { return }

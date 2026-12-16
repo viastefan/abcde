@@ -248,6 +248,12 @@ export async function POST(req: Request) {
     const lead = company.ownerEmail === user.email.toLowerCase() || me?.memberRole === "admin";
     return NextResponse.json({ error: lead ? "Leg zuerst ein Objekt an, dann kannst du die Schicht starten." : "Es gibt noch kein Objekt. Deine Leitung legt zuerst eins an.", reason: "no-site" }, { status: 409 });
   }
+  // Gibt es Objekte, gehört jede Schicht zu einem (Stefan, 16.12.2026). Eins allein nimmt der Server von selbst.
+  if (company && !shift.label) {
+    const names = (company.sites || []).map((s) => s.name).filter(Boolean);
+    if (names.length === 1) shift.label = names[0];
+    else if (names.length && !shift.offline) return NextResponse.json({ error: "Wähle zuerst das Objekt, an dem du arbeitest.", reason: "pick-site" }, { status: 409 });
+  }
   if (company) shift.companyId = company.id;
   const flag = evaluateGeoFlag({ sites: company?.sites, label: shift.label, geo: shift.startGeo, at: "start" });
   if (flag) shift.geoFlag = flag;

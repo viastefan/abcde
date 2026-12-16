@@ -36,7 +36,7 @@ struct AreaShell<Content: View>: View {
     /// Leere Seite: mittig und ruhig, kein Satz unter der Überschrift (Stefan, 16.12.2026).
     private var empty: some View {
         VStack(spacing: 0) {
-            Image(icon).resizable().scaledToFit().frame(width: 104, height: 104).accessibilityHidden(true)
+            DotIcon(name: icon, size: 116, ambient: false, keepDots: true, mono: true)
             Text(emptyTitle).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center).padding(.top, 22)
             Text(emptyText).font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 290).padding(.top, 8)
@@ -84,12 +84,15 @@ struct ContractsNativeView: View {
     @State private var items: [ContractItem] = []
     @State private var loaded = false
     @State private var failed = false
+    @State private var signs: AgreementsResponse?
+    @State private var signId: String?
 
     private static let services = ["unterhalt": "Unterhaltsreinigung", "glas": "Glasreinigung", "grund": "Grundreinigung", "bau": "Bauendreinigung", "treppenhaus": "Treppenhaus", "sonder": "Sonderreinigung"]
 
     var body: some View {
-        AreaShell(title: T("Verträge"), loaded: loaded, isEmpty: items.isEmpty, failed: failed,
+        AreaShell(title: T("Verträge"), loaded: loaded, isEmpty: items.isEmpty && (signs?.agreements?.items ?? []).isEmpty, failed: failed,
                   icon: "i3d-vertrag", emptyTitle: T("Noch keine Verträge"), emptyText: T("Neue Verträge legst du am Computer an. Hier siehst du sie unterwegs."), onRefresh: load) {
+            if let list = signs?.agreements?.items, !list.isEmpty { AgreementsList(items: list) { signId = $0 }; if !items.isEmpty { SectionTitle(text: T("Laufende Verträge")).padding(.top, 18) } }
             ForEach(items) { c in
                 Card {
                     VStack(alignment: .leading, spacing: 10) {
@@ -126,6 +129,7 @@ struct ContractsNativeView: View {
                 }
             }
         }
+        .modifier(AgreementsHost(res: $signs, openId: $signId))
         .task { if let c = state.api.cached(ContractsResponse.self, key: "contracts") { items = c.contracts?.items ?? []; loaded = true }; await load() }
     }
 
@@ -351,14 +355,23 @@ struct MaterialNewSheet: View {
     var first: String? = nil
     var onDone: () -> Void
     private struct Line: Identifiable { let id = UUID(); var label: String; var n = 1 }
-    @State private var lines: [Line] = []
+    /// Liste je Objekt. "" = eine Liste für alles, was gewählt ist.
+    @State private var lists: [String: [Line]] = [:]
+    @State private var chosen: [String] = []
+    /// Mehrere Objekte: überall dasselbe oder jedes mit eigener Liste.
+    @State private var same = true
+    @State private var tab = ""
     @State private var other = ""
     @State private var note = ""
-    @State private var site: String?
     @State private var urgent = false
     @State private var busy = false
     @State private var error: String?
     private struct Ok: Decodable {}
+
+    private var isLead: Bool { state.lens == .admin }
+    private var split: Bool { chosen.count > 1 && !same }
+    private var key: String { split ? (chosen.contains(tab) ? tab : chosen[0]) : "" }
+    private var lines: [Line] { lists[key] ?? [] }
 
     /// Was fast immer fehlt: antippen statt tippen.
     private var usual: [String] {
@@ -367,12 +380,28 @@ struct MaterialNewSheet: View {
     private var typed: String { other.trimmingCharacters(in: .whitespaces) }
 
     private func add(_ label: String) {
-        if let i = lines.firstIndex(where: { $0.label.lowercased() == label.lowercased() }) { lines[i].n += 1 } else { lines.append(Line(label: label)) }
+        var l = lines
+        if let i = l.firstIndex(where: { $0.label.lowercased() == label.lowercased() }) { l[i].n += 1 } else { l.append(Line(label: label)) }
+        lists[key] = l
     }
     private func addTyped() {
         guard !typed.isEmpty else { return }
         Haptics.select()
         withAnimation(.schifta) { add(typed); other = "" }
+    }
+    private func toggle(_ n: String) {
+        if let i = chosen.firstIndex(of: n) { chosen.remove(at: i); lists[n] = nil } else { chosen.append(n); tab = n }
+    }
+    private func separate() {
+        // Die gemeinsame Liste ist der Anfang für jedes Objekt.
+        for n in chosen where (lists[n] ?? []).isEmpty { lists[n] = (lists[""] ?? []).map { Line(label: $0.label, n: $0.n) } }
+        same = false
+        tab = chosen.first ?? ""
+    }
+    /// Mitarbeitende bestellen immer für ein Objekt, die Leitung auch für alle.
+    private var placed: Bool { isLead || !chosen.isEmpty }
+    private var filled: Bool {
+        split ? chosen.contains { !(lists[$0] ?? []).isEmpty } || !typed.isEmpty : !lines.isEmpty || !typed.isEmpty
     }
 
     private var siteNames: [String] { state.sites.map(\.name).filter { !$0.isEmpty } }
@@ -385,21 +414,39 @@ struct MaterialNewSheet: View {
     }
 
     var body: some View {
-        FormSheet(title: T("Was fehlt?"), button: T("Absenden"), ready: !lines.isEmpty || !typed.isEmpty, busy: busy, error: error, go: send) {
+        FormSheet(title: T("Was fehlt?"), button: T("Absenden"), ready: filled && placed, busy: busy, error: error, go: send) {
             Text(receiver).font(Typo.body).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, alignment: .leading).padding(.top, -12)
-            if !siteNames.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    label(T("Für welches Objekt?"))
+            VStack(alignment: .leading, spacing: 10) {
+                label(T("Für welches Objekt?"))
+                if siteNames.isEmpty, !isLead {
+                    Text(T("Es gibt noch kein Objekt. Deine Leitung legt zuerst eins an.")).font(Typo.body).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, alignment: .leading)
+                } else {
                     WrapRow(spacing: 9) {
+                        if isLead { PickChip(T("Alle Objekte"), on: chosen.isEmpty) { chosen = [] } }
                         ForEach(siteNames, id: \.self) { n in
-                            PickChip(title: n, on: site == n, go: { site = (site == n) ? nil : n }) {
-                                Image(systemName: "mappin.and.ellipse").font(.mark(14, .bold))
-                            }
+                            PickChip(title: n, on: chosen.contains(n), go: { toggle(n) }) { SitePhotoBadge(name: n, size: 26).padding(.leading, -6) }
                         }
                     }
                 }
+                if chosen.count > 1 {
+                    HStack(spacing: 9) {
+                        PickChip(T("Überall dasselbe"), on: same) { same = true }
+                        PickChip(T("Jedes anders"), on: !same) { if same { separate() } }
+                    }
+                    .padding(.top, 4)
+                }
             }
             VStack(alignment: .leading, spacing: 10) {
+                if split {
+                    label(T("Liste für"))
+                    WrapRow(spacing: 9) {
+                        ForEach(chosen, id: \.self) { n in
+                            let count = (lists[n] ?? []).count
+                            PickChip(count > 0 ? "\(n) (\(count))" : n, on: key == n) { tab = n }
+                        }
+                    }
+                    .padding(.bottom, 6)
+                }
                 label(T("Was fehlt?"))
                 if !lines.isEmpty {
                     FormCard { ForEach(lines) { l in row(l) } }
@@ -417,7 +464,7 @@ struct MaterialNewSheet: View {
                 label(T("Wie eilig?"))
                 HStack(spacing: 9) {
                     PickChip(T("Normal"), on: !urgent) { urgent = false }
-                    PickChip(title: T("Dringend, heute nötig"), on: urgent, go: { urgent = true }) {
+                    PickChip(title: T("Dringend"), on: urgent, go: { urgent = true }) {
                         Image(systemName: "bolt.fill").font(.mark(13, .bold))
                     }
                 }
@@ -437,17 +484,19 @@ struct MaterialNewSheet: View {
         }
         .onAppear {
             if let first, lines.isEmpty { add(first) }
-            // Das Objekt vorbelegen: wo du gerade arbeitest, sonst das einzige.
-            if site == nil {
-                if let l = state.activeShift?.label, siteNames.contains(where: { $0.lowercased() == l.lowercased() }) { site = siteNames.first { $0.lowercased() == l.lowercased() } }
-                else if siteNames.count == 1 { site = siteNames.first }
+            // Vorbelegt: wo du gerade arbeitest, sonst das einzige.
+            if chosen.isEmpty {
+                if let l = state.activeShift?.label?.lowercased(), let here = siteNames.first(where: { $0.lowercased() == l }) { chosen = [here] }
+                else if siteNames.count == 1, !isLead { chosen = siteNames }
             }
         }
     }
 
     private func change(_ id: UUID, _ by: Int) {
-        guard let i = lines.firstIndex(where: { $0.id == id }) else { return }
-        if lines[i].n + by < 1 { lines.remove(at: i) } else { lines[i].n += by }
+        var l = lines
+        guard let i = l.firstIndex(where: { $0.id == id }) else { return }
+        if l[i].n + by < 1 { l.remove(at: i) } else { l[i].n += by }
+        lists[key] = l
     }
     private func row(_ l: Line) -> some View {
         HStack(spacing: 6) {
@@ -470,11 +519,14 @@ struct MaterialNewSheet: View {
         guard !busy else { return }
         if !typed.isEmpty { add(typed); other = "" }
         busy = true; error = nil
-        let items = lines.map { ["label": $0.label, "qty": "\($0.n)"] }
+        func items(_ l: [Line]) -> [[String: String]] { l.map { ["label": $0.label, "qty": "\($0.n)"] } }
+        let targets: [String] = chosen.isEmpty ? [""] : chosen
+        let orders: [[String: Any]] = targets.map { n in ["siteName": n, "items": items(split ? lists[n] ?? [] : lines)] }
+        let body: [String: Any] = ["orders": orders, "note": note, "category": "material", "urgent": urgent]
         Task {
             defer { busy = false }
             do {
-                let _: Ok = try await state.api.request("POST", "api/materials", body: ["items": items, "note": note, "category": "material", "siteName": site ?? "", "urgent": urgent] as [String: Any])
+                let _: Ok = try await state.api.request("POST", "api/materials", body: body)
                 Haptics.notify(.success)
                 onDone(); dismiss()
             } catch { self.error = state.handle(error) }
@@ -501,11 +553,14 @@ struct DocumentsNativeView: View {
     @EnvironmentObject private var state: AppState
     @State private var file: URL?
     @State private var items: [DocRow] = []
+    @State private var signs: AgreementsResponse?
+    @State private var signId: String?
     @State private var loaded = false
     @State private var failed = false
 
     var body: some View {
-        AreaShell(title: T("Dokumente"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, icon: "i3d-dokumente", emptyTitle: T("Noch keine Dokumente"), emptyText: T("Pläne, Anweisungen und Verträge der Firma liegen hier."), onRefresh: load) {
+        AreaShell(title: T("Dokumente"), loaded: loaded, isEmpty: items.isEmpty && (signs?.agreements?.items ?? []).isEmpty, failed: failed, icon: "i3d-dokumente", emptyTitle: T("Noch keine Dokumente"), emptyText: T("Pläne, Anweisungen und Verträge der Firma liegen hier."), onRefresh: load) {
+            if let list = signs?.agreements?.items, !list.isEmpty { AgreementsList(items: list) { signId = $0 }; if !items.isEmpty { SectionTitle(text: T("Dokumente")).padding(.top, 18) } }
             ForEach(items) { d in
                 Button { open(d) } label: {
                     Card(padding: 16) {
@@ -524,6 +579,7 @@ struct DocumentsNativeView: View {
             }
         }
         .quickLookPreview($file)
+        .modifier(AgreementsHost(res: $signs, openId: $signId))
         .task { await load() }
     }
     private func open(_ d: DocRow) {

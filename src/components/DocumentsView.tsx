@@ -7,6 +7,7 @@
  * nur ihre Dokumente. Die Vertrags-Stammdaten (Sätze, Laufzeiten)
  * bleiben der eigene Bereich „Verträge" daneben.
  */
+import Agreements from "./Agreements";
 import { useCallback, useEffect, useRef, useState } from "react";
 import PageAction from "./PageAction";
 import {
@@ -120,6 +121,7 @@ export default function DocumentsView() {
 
   return (
     <div>
+      <Agreements quiet={isAdmin} />
       {isAdmin && !showForm && (
         <PageAction onClick={() => setShowForm(true)} icon="upload">
           Hochladen

@@ -15,6 +15,7 @@ import ObjectIcon from "./ObjectIcon";
 import PageHero from "./PageHero";
 import Sheet from "./Sheet";
 import { DateInput } from "./TimeField";
+import Agreements from "./Agreements";
 import TemplatesSheet from "./TemplatesSheet";
 
 /**
@@ -290,6 +291,7 @@ export default function ContractsView() {
         </>
       )}
 
+      <Agreements />
       {docs.length > 0 && (
         <div className="mt-8">
           <h3 className="px-1 text-[19px] font-bold tracking-tight">{t("ctr.docs")}</h3>

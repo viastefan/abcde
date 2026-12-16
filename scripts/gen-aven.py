@@ -7,7 +7,7 @@ import json, math, os, shutil
 import cairocffi as C
 A = "ios/Schifta/Assets.xcassets"; I = "public/icons"; T = 13.2
 GOLDEN = math.pi * (3 - 5 ** .5)
-TONE = {"light": ((.70, .69, .68), (.11, .11, .115)), "dark": ((.40, .39, .38), (.96, .95, .93))}
+TONE = {"light": ((.50, .52, .57), (.07, .075, .09)), "dark": ((.55, .60, .72), (.97, .98, 1.))}
 
 def grain(size):
     """Punktzahl und Punktstaerke je Groesse: klein weniger und kraeftigere Punkte, nur die Vorderseite."""
@@ -30,7 +30,7 @@ def dots(size, mode, n=None, amp=1., since=0.):
         f = min(1, max(0, (Z / R + 1) / 2)); q = R * 5.2 / (R * 5.2 - Z)
         if f < cut: continue
         b, v = TONE[mode]; col = [p + (w - p) * f for p, w in zip(b, v)]
-        out.append((Z, X * q, Y * q, R / 46 * (.8 + .75 * f) * q * k, col, min(1, .2 + .76 * f * f + (.2 if cut else 0))))
+        out.append((Z, X * q, Y * q, R / 46 * (.8 + .75 * f) * q * k, col, min(1, .42 + .58 * f * f + (.2 if cut else 0))))
     return sorted(out)
 
 def paint(c, d, cx, cy, k=1.):

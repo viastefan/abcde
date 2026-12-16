@@ -1445,6 +1445,7 @@ export type NotificationKind =
   | "report" // neuer Bericht (Rundgang fertig / Session-Bericht gesendet)
   | "invite" // Einladung erhalten / neues Mitglied beigetreten
   | "task.done" // Aufgabe abgeschlossen (an die Leitung)
+  | "agreement" // Vertrag zum Unterschreiben, Änderung, fertig unterschrieben
   | "wage.change" // Vertragsänderung: Vorschlag, Zustimmung, Ablehnung
   | "wage.paid" // Lohn ist ausgezahlt (an den Mitarbeiter)
   | "time.decision" // Zeiten freigegeben / zurückgeschickt (an den Mitarbeiter)
@@ -1500,7 +1501,9 @@ export type AppNotification = {
     /** Wiederkehrende Reinigung ist fällig. */
     | { type: "service"; id: string; email: string }
     /** Raum mit Priorität erledigt. */
-    | { type: "rooms"; id: string; email: string };
+    | { type: "rooms"; id: string; email: string }
+    /** Vertrag zum Lesen und Unterschreiben. */
+    | { type: "agreement"; id: string; email: string };
   /** Archiviert (Stefan, 13.12.2026): aus dem Eingang genommen, bleibt
    *  gespeichert und jederzeit unter „Archiv" abrufbar. */
   archivedAt?: string;

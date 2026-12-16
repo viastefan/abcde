@@ -78,7 +78,7 @@ export default function DevicesView() {
       {detail ? (
         <Detail d={detail} lead={lead} sites={sites} onEdit={() => edit(detail)} onChange={load} onGone={() => { setOpenId(null); void load(); }} />
       ) : rows && rows.length === 0 ? (
-        <PageHero icon="geraet" title={lead ? "Das erste Gerät" : "Noch keine Geräte"} text={lead ? "Ein Foto reicht. Dein Team sieht dann vor Ort, was da ist und wie man es bedient." : "Für deine Objekte ist noch nichts hinterlegt."}>
+        <PageHero icon="wischmop" title={lead ? "Das erste Gerät" : "Noch keine Geräte"} text={lead ? "Ein Foto reicht. Dein Team sieht dann vor Ort, was da ist und wie man es bedient." : "Für deine Objekte ist noch nichts hinterlegt."}>
           {lead && <button type="button" onClick={() => edit()}>Gerät anlegen</button>}
         </PageHero>
       ) : (

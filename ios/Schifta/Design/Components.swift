@@ -442,6 +442,7 @@ struct RowLabel: View {
                     .foregroundStyle(tint)
                     .frame(width: 30)
             }
+            VStack(alignment: .leading, spacing: 1) {
             Text(title)
                 .font(Typo.row)
                 .foregroundStyle(tint)
@@ -449,7 +450,12 @@ struct RowLabel: View {
                 // Lange Wörter („Push-Benachrichtigungen") schrumpfen leicht, statt ein einzelnes „n" in die nächste Zeile zu schieben.
                 .lineLimit(2)
                 .minimumScaleFactor(0.82)
-                .layoutPriority(1)
+            // Der Wert steht unter dem Namen: daneben wurde er vor dem Pfeil zu „…" (Stefan, 16.12.2026).
+            if let value {
+                Text(value).font(Typo.rowSmall).foregroundStyle(Palette.soft).multilineTextAlignment(.leading)
+            }
+            }
+            .layoutPriority(1)
             Spacer(minLength: 8)
             if badge > 0 {
                 Text("\(badge)")
@@ -457,13 +463,7 @@ struct RowLabel: View {
                     .foregroundStyle(Palette.ink)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 3)
-                    .background(Palette.sun.opacity(0.55), in: Capsule())
-            }
-            if let value {
-                Text(value)
-                    .font(Typo.rowSmall)
-                    .foregroundStyle(Palette.soft)
-                    .lineLimit(1)
+                    .background(Palette.sun.opacity(0.22), in: Capsule())
             }
             if showsChevron {
                 Image(systemName: "chevron.right")
@@ -478,6 +478,11 @@ struct RowLabel: View {
 
 /// Leerer Ort: ein Zeichen, ein Satz, höchstens eine Erklärung.
 struct EmptyState: View {
+    /// Alle leeren Stellen zeigen ihr Zeichen aus Avens Punkten, in Avens Farbe.
+    static let images: [String: String] = [
+        "calendar.badge.clock": "i3d-kalender", "tray": "i3d-glocke", "wrench.and.screwdriver": "i3d-wischmop", "building.2": "i3d-objekte",
+        "checkmark.circle": "i3d-freigabe", "checkmark.shield": "i3d-kontrolle", "person.2": "i3d-team", "clock": "i3d-uhr", "key": "i3d-schluessel",
+    ]
     let symbol: String
     let title: String
     var text: String? = nil
@@ -485,11 +490,13 @@ struct EmptyState: View {
     var body: some View {
         VStack(spacing: 12) {
             if symbol == "calendar" {
-                // Der Kalender entsteht aus Avens Punkten, die Tage gehen gelb an (Stefan, 16.12.2026).
+                // Der Kalender entsteht aus Avens Punkten, die Tage gehen blau an (Stefan, 16.12.2026).
                 DotHouse(size: 92, forms: [.calendar]).padding(.bottom, 14)
             } else if symbol == "checklist" {
-                // Die Aufgabenliste entsteht aus Avens Punkten, der Haken geht gelb an.
+                // Die Aufgabenliste entsteht aus Avens Punkten, der Haken geht blau an.
                 DotHouse(size: 92, forms: [.tasks]).padding(.bottom, 14)
+            } else if let image = EmptyState.images[symbol] ?? RowLabel.image3D[symbol] {
+                DotIcon(name: image, size: 104, ambient: false, keepDots: true, mono: true).padding(.bottom, 10)
             } else {
                 Image(systemName: symbol).font(.mark(40, .semibold)).foregroundStyle(Palette.faint)
             }

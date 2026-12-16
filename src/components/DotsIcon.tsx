@@ -69,7 +69,7 @@ function wordPoints(word: string, width: number, count: number): { x: number; y:
   return Array.from({ length: count }, (_, n) => all[(n * 7919) % all.length]);
 }
 
-export default function DotsIcon({ src, size = 96, grid = 30, intro }: { src: string; size?: number; grid?: number; /** Wort, das die Punkte zuerst schreiben. */ intro?: string }) {
+export default function DotsIcon({ src, size = 96, grid = 30, intro, mono = false }: { src: string; size?: number; grid?: number; /** In Avens Farbe statt bunt: leere Seiten und Kopfkarten. */ mono?: boolean; /** Wort, das die Punkte zuerst schreiben. */ intro?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const width = intro ? Math.max(size, 260) : size;
   useEffect(() => {
@@ -84,7 +84,12 @@ export default function DotsIcon({ src, size = 96, grid = 30, intro }: { src: st
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dark = document.documentElement.classList.contains("dark");
     const file = src;
-    const ink = dark ? [241, 236, 227] : [23, 23, 23];
+    const ink = dark ? [238, 240, 246] : [23, 23, 23];
+    /** Hell und Dunkel des Bildes bleiben, die Farbe ist Avens Tinte (wie DotIcon in der iPhone-App). */
+    const tone = (p: { r: number; g: number; b: number }) => {
+      const l = (0.3 * p.r + 0.59 * p.g + 0.11 * p.b) / 255;
+      return dark ? { r: 107 + 135 * l, g: 120 + 122 * l, b: 153 + 97 * l } : { r: 20 + 153 * l, g: 23 + 153 * l, b: 33 + 156 * l };
+    };
     let raf = 0;
     let alive = true;
     void sample(file, grid).then(({ pts }) => {
@@ -93,7 +98,7 @@ export default function DotsIcon({ src, size = 96, grid = 30, intro }: { src: st
       const list: Pt[] = pts.map((p, n) => {
         const a = n * 2.399963;
         const rad = 0.18 + ((n * 7919) % 100) / 100 * 0.22;
-        return { ...p, sx: 0.5 + Math.cos(a) * rad, sy: 0.5 + Math.sin(a) * rad, d: ((n * 104729) % 1000) / 1000 };
+        return { ...p, ...(mono ? tone(p) : {}), sx: 0.5 + Math.cos(a) * rad, sy: 0.5 + Math.sin(a) * rad, d: ((n * 104729) % 1000) / 1000 };
       });
       const dot = (size / grid) * 0.42;
       const left = (width - size) / 2;
@@ -133,6 +138,6 @@ export default function DotsIcon({ src, size = 96, grid = 30, intro }: { src: st
       alive = false;
       cancelAnimationFrame(raf);
     };
-  }, [src, size, grid, intro, width]);
+  }, [src, size, grid, intro, width, mono]);
   return <canvas ref={ref} aria-hidden style={{ width, height: size }} />;
 }

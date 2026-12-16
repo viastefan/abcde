@@ -7,8 +7,8 @@ struct IrisOrb: View {
     var size: CGFloat = 150
     /// [vorne, hinten] als RGB 0…1.
     @Environment(\.colorScheme) private var scheme
-    private var front: (Double, Double, Double) { scheme == .dark ? (0.96, 0.93, 0.89) : (0.16, 0.15, 0.13) }
-    private var back: (Double, Double, Double) { scheme == .dark ? (0.41, 0.38, 0.34) : (0.72, 0.69, 0.64) }
+    private var front: (Double, Double, Double) { scheme == .dark ? (0.97, 0.98, 1) : (0.07, 0.075, 0.09) }
+    private var back: (Double, Double, Double) { scheme == .dark ? (0.55, 0.6, 0.72) : (0.5, 0.52, 0.57) }
     /// Beim Erscheinen fließen die Punkte aus einem weiten Schwarm zur Kugel zusammen.
     var assemble = true
     /// Die Kugel „spricht": Stimmbänder-Wellen und weiches Dehnen, wie beim Sprechen von Aven.
@@ -69,7 +69,7 @@ struct IrisOrb: View {
                     let fr = min(1, max(0, (z / radius + 1) / 2))
                     let blur = min(1, max(0, abs(z - near) / (radius * 1.5)))
                     let d = unit * (0.55 + 0.38 * fr) * scale + blur * blur * unit * 0.5
-                    var alpha = ((0.14 + 0.86 * fr * fr) * (1 - blur * 0.3)) / (1 + blur * blur * 0.9) * 0.78
+                    var alpha = ((0.14 + 0.86 * fr * fr) * (1 - blur * 0.3)) / (1 + blur * blur * 0.9) * 0.95
                     alpha = min(1, alpha * 1.15 + 0.05)
                     let dia = d * 1.3 + 0.3
                     let col = Color(

@@ -206,7 +206,7 @@ const ICON3D: Record<string, string> = {
   objects: "/icons3d/objekte.png",
   absences: "/icons3d/sanduhr.png",
   materials: "/icons3d/putzmittel.png",
-  forms: "/icons3d/freigabe.png",
+  forms: "/icons3d/aufgaben.png",
   earnings: "/icons3d/geld.png",
   keys: "/icons3d/schluessel.png",
   protokoll: "/icons3d/kontrolle.png",
@@ -2265,7 +2265,7 @@ export default function AppShell({
         targets={[
           ...visibleTabs.map((id) => ({ key: id as string, label: tabLabel(id), kind: "tab" as const, icon: ICON3D[id], words: TAB_WORDS[id] })),
           ...sectionItems.map((item) => ({ key: item.id as string, label: item.label, kind: "section" as const, icon: ICON3D[item.id === "inspections" ? "inspection" : item.id] })),
-          { key: "forms", label: sectionTitle("forms"), kind: "section" as const, icon: "/icons3d/dokumente.png", words: "formular checkliste vorlage" },
+          { key: "forms", label: sectionTitle("forms"), kind: "section" as const, icon: "/icons3d/aufgaben.png", words: "formular checkliste vorlage" },
           { key: "materials", label: t("nav.material"), kind: "section" as const, icon: "/icons3d/putzmittel.png", words: "materialbestellung bestellen putzmittel" },
           { key: "absences", label: t("nav.absences"), kind: "section" as const, icon: "/icons3d/kalender.png", words: "urlaub krank abwesenheit frei" },
           ...SETTINGS_TARGETS.map((s) => ({ ...s, label: t(`settings.${s.key}`) === `settings.${s.key}` ? s.label : t(`settings.${s.key}`) })),

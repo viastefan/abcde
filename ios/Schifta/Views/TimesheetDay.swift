@@ -191,8 +191,11 @@ struct ShiftEventsList: View {
 
 /// Eine eigene Schicht im Stundenzettel: Objekt, Zeit, Dauer. Ein Tipp zeigt den Verlauf.
 struct ShiftLogRow: View {
+    @EnvironmentObject private var state: AppState
     let shift: Shift
     @State private var open = false
+    private var lost: Bool { (shift.label ?? "").trimmingCharacters(in: .whitespaces).isEmpty }
+    private struct Ok: Decodable {}
     var body: some View {
         Card(padding: 16) {
             VStack(alignment: .leading, spacing: 18) {
@@ -213,8 +216,28 @@ struct ShiftLogRow: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle())
+                // Alte Schichten ohne Objekt: hier gehört sie hin.
+                if lost, shift.approval?.status != "freigegeben", !state.sites.isEmpty {
+                    Menu {
+                        ForEach(state.sites) { s in Button(s.name) { assign(s.name) } }
+                    } label: {
+                        Text(T("Objekt zuordnen")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
+                    }
+                }
                 if open { ShiftEventsList(id: shift.id, label: shift.label).transition(.opacity.combined(with: .move(edge: .top))) }
             }
+        }
+    }
+}
+
+extension ShiftLogRow {
+    private func assign(_ name: String) {
+        Task {
+            do {
+                let _: Ok = try await state.api.request("PATCH", "api/shifts", body: ["id": shift.id, "action": "edit", "label": name])
+                Haptics.notify(.success)
+                await state.refreshShifts()
+            } catch { state.notice = state.handle(error) }
         }
     }
 }

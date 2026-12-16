@@ -15,6 +15,7 @@ import Avatar from "./Avatar";
 import DayWages from "./DayWages";
 import Nachtrag from "./Nachtrag";
 import PdfTiles from "./PdfTiles";
+import TimesheetFilter from "./TimesheetFilter";
 
 const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const hours = (iso: string) => { const d = new Date(iso); return d.getHours() + d.getMinutes() / 60; };
@@ -39,6 +40,7 @@ export default function Timesheet({ lead, phone, records }: { lead: boolean; pho
   return (
     <div className="flex flex-col gap-10">
       {wide ? <Board lead={lead} /> : phone}
+      <TimesheetFilter lead={lead} />
       <PdfTiles only={["times", "plan", "history", "all"]} />
       {wide ? <details className="tsb-edit"><summary>{t("tsb.edit")}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg></summary>{records}</details> : records}
     </div>

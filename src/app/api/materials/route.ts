@@ -76,50 +76,67 @@ export async function POST(req: Request) {
     );
   }
   const body = await req.json().catch(() => ({}));
-  const items = cleanItems(body.items);
-  if (!items) {
-    return NextResponse.json({ error: "Mindestens eine Position (Artikel) wird gebraucht." }, { status: 400 });
-  }
+  const lead = me.role === "lead";
   const category: MaterialCategory = (MATERIAL_CATEGORIES as string[]).includes(body.category)
     ? (body.category as MaterialCategory)
     : "material";
-  // Das Objekt gilt nur, wenn es in der Firma existiert; sonst bleibt die Meldung ohne Zuordnung.
-  const wantedSite = cleanText(body.siteName, 120);
-  const siteName = wantedSite
-    ? (company.sites || []).find((s) => s.name.trim().toLowerCase() === wantedSite.toLowerCase())?.name
-    : undefined;
   const urgent = body.urgent === true;
-  const order: MaterialOrder = {
+  const note = cleanText(body.note, 300);
+  // Ein Objekt gilt nur, wenn es in der Firma existiert.
+  const known = (value: unknown) => {
+    const want = cleanText(value, 120)?.toLowerCase();
+    return want ? (company.sites || []).find((s) => s.name.trim().toLowerCase() === want)?.name : undefined;
+  };
+  // Mehrere Objekte auf einmal: jedes mit seiner eigenen Liste (Stefan, 16.12.2026). Je Objekt eine Bestellung.
+  const raw: { siteName?: unknown; items?: unknown }[] = Array.isArray(body.orders) ? body.orders.slice(0, 40) : [{ siteName: body.siteName, items: body.items }];
+  const parts: { siteName?: string; items: MaterialItem[] }[] = [];
+  for (const r of raw) {
+    const items = cleanItems(r?.items);
+    if (!items) continue;
+    const siteName = known(r?.siteName);
+    // Mitarbeitende bestellen immer für ein Objekt, „für alle Objekte" gibt es nur für die Leitung.
+    if (!siteName && !lead) {
+      return NextResponse.json({ error: (company.sites || []).length ? "Wähle zuerst, für welches Objekt." : "Es gibt noch kein Objekt. Deine Leitung legt zuerst eins an." }, { status: 400 });
+    }
+    parts.push({ siteName, items });
+  }
+  if (!parts.length) return NextResponse.json({ error: "Mindestens eine Position (Artikel) wird gebraucht." }, { status: 400 });
+
+  const list = (items: MaterialItem[]) => items.map((i) => `${i.label}${i.qty ? ` × ${i.qty}` : ""}`).join(", ");
+  const orders: MaterialOrder[] = parts.map(({ siteName, items }) => ({
     id: randomUUID(),
     companyId: company.id,
     userEmail: me.email.toLowerCase(),
     userName: me.name,
     category,
     items,
-    note: cleanText(body.note, 300),
+    note,
     ...(siteName ? { siteName } : {}),
     ...(urgent ? { urgent: true } : {}),
     status: "offen",
     createdAt: new Date().toISOString(),
-  };
-  await putJson(materialPath(company.id, order.id), order);
-  await recordAudit({
-    actorEmail: me.email,
-    actorName: me.name,
-    targetEmail: me.email,
-    action: "material.create",
-    summary: `Materialbestellung${siteName ? ` für ${siteName}` : ""} eingereicht${urgent ? " (dringend)" : ""}: ${items.map((i) => `${i.label}${i.qty ? ` × ${i.qty}` : ""}`).join(", ")}`,
-  });
+  }));
+  await Promise.all(orders.map((o) => putJson(materialPath(company.id, o.id), o)));
+  for (const o of orders) {
+    await recordAudit({
+      actorEmail: me.email,
+      actorName: me.name,
+      targetEmail: me.email,
+      action: "material.create",
+      summary: `Materialbestellung für ${o.siteName || "alle Objekte"} eingereicht${urgent ? " (dringend)" : ""}: ${list(o.items)}`,
+    });
+  }
   if (company.ownerEmail !== me.email.toLowerCase()) {
+    const where = orders.length === 1 ? orders[0].siteName || "alle Objekte" : `${orders.length} Objekte`;
     await notifyUser({
       userEmail: company.ownerEmail,
       companyId: company.id,
       kind: "material.request",
-      title: `${urgent ? "Dringend: " : ""}Material${siteName ? ` für ${siteName}` : ""} von ${me.name}`,
-      body: `${items.map((i) => `${i.label}${i.qty ? ` × ${i.qty}` : ""}`).join(", ")}${order.note ? ` · „${order.note}"` : ""} — Status steht auf „Offen".`,
+      title: `${urgent ? "Dringend: " : ""}Material für ${where} von ${me.name}`,
+      body: `${orders.map((o) => `${orders.length > 1 ? `${o.siteName || "Alle Objekte"}: ` : ""}${list(o.items)}`).join(". ")}${note ? `. Notiz: ${note}` : ""}`,
     });
   }
-  return NextResponse.json({ order }, { status: 201 });
+  return NextResponse.json({ order: orders[0], orders }, { status: 201 });
 }
 
 /** Status setzen (Admin) oder eigene offene Bestellung zurückziehen (löschen). */
