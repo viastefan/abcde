@@ -60,7 +60,7 @@ export default function HeroCards({ lead }: { lead?: ReactNode }) {
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/media/probieren/lead-mac.jpg" alt="" width={1600} height={1000} />
-                  <Link href="/probieren" className="hero-ap-btn is-dark hero-pop-go">{t("site.hero.try")} <span aria-hidden>›</span></Link>
+                  <Link href="/probieren" className="hero-ap-btn is-dark hero-pop-go">{t("site.hero.try")}</Link>
                 </>
               )}
               <button type="button" onClick={close} aria-label={t("site.nav.menuClose")} className="hero-pop-x">

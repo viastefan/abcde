@@ -1683,5 +1683,162 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
   .site-scope main .hero-stage .hero-ap-links { width: min(320px, 100%) !important; margin-left: auto !important; margin-right: auto !important; }
 }
 
-/* Ein Satz unter der Überschrift, in Tinte statt grau (Stefan, 16.12.2026). */
-.site-scope main .hero-center .hero-line { margin: -12px auto -10px; max-width: 40ch; text-align: center; text-wrap: balance; color: var(--color-ink); font-size: clamp(18px, 1.6vw, 22px); line-height: 1.35; font-weight: 500; letter-spacing: -0.01em; }
+/* Handy: Header im Hero kleiner und etwas höher im Container */
+@media (max-width: 639px) {
+  html.hero-on .site-head .site-nav-in { transform: translateY(-9px); height: 48px !important; }
+  html.hero-on .site-head .site-nav-in > a:first-child { zoom: .8; }
+  html.hero-on .site-head .site-nav-in .scj-btn { height: 34px !important; font-size: 14px !important; zoom: .86; }
+  html.hero-on .site-head .site-nav-in button[class*="h-[34px]"] { zoom: .84; }
+}
+
+/* ===== Hero v5: Text-Stapel oben, Video darunter; Header dunkel auf Hell ===== */
+.site-scope main .hero-stage { display: flex !important; flex-direction: column; --fh: clamp(300px, 58svh, 660px); }
+.site-scope main .hero-stage > section.hero-top { order: 1; margin-top: 0 !important; padding: 96px 20px 0 !important; }
+.site-scope main .hero-stage .hero-film { order: 2; position: relative !important; top: auto !important; left: auto !important; right: auto !important; width: auto; margin: clamp(26px, 4vh, 40px) 0 0 !important; }
+.site-scope main .hero-stage .hero-ap-h1 { max-width: 21ch !important; font-size: clamp(28px, 3.5vw, 50px) !important; line-height: 1.08 !important; }
+.site-scope main .hero-stage .hero-ap-h1 .hl { display: inline !important; }
+@media (max-width: 639px) {
+  .site-scope main .hero-stage { --fh: clamp(260px, 52svh, 520px); }
+  .site-scope main .hero-stage > section.hero-top { padding-top: 84px !important; }
+  .site-scope main .hero-stage .hero-ap-h1 { max-width: none !important; font-size: clamp(25px, 7vw, 30px) !important; }
+}
+
+/* Handy-Header immer klein (Logo, Code, Menü wie im Hero zuvor) */
+@media (max-width: 639px) {
+  .site-scope .site-head .site-nav-in { height: 48px !important; transform: translateY(-4px); }
+  .site-scope .site-head .site-nav-in > a:first-child { zoom: .8; }
+  .site-scope .site-head .site-nav-in .scj-btn { height: 34px !important; font-size: 14px !important; zoom: .86; }
+  .site-scope .site-head .site-nav-in button[class*="h-[34px]"] { zoom: .84; }
+  body:has(.hero-stage) .site-head { height: 52px; margin-bottom: -44px; }
+  .site-scope main .hero-stage > section.hero-top { padding-top: 70px !important; }
+}
+
+/* Orange Haupt-Buttons, Infoleiste minimal grau, H1 kleiner */
+.site-scope main .hero-stage .hero-ap-btn.is-dark, .dark .site-scope main .hero-stage .hero-ap-btn.is-dark { background: var(--color-ink) !important; color: var(--color-paper, #fff) !important; }
+.dark .site-scope main .hero-stage .hero-ap-btn.is-dark { background: var(--color-ink) !important; color: var(--color-paper, #111) !important; }
+.site-scope .site-head .site-btn, .site-scope .site-head .site-nav-in .site-btn, .site-scope .site-head .site-nav-in .site-btn * { background: var(--color-ink) !important; color: var(--color-paper, #fff) !important; }
+.site-scope .site-head .site-nav-in .site-btn * { background: transparent !important; }
+.dark .site-scope .site-head .site-btn, .dark .site-scope .site-head .site-nav-in .site-btn { background: var(--color-ink) !important; color: var(--color-paper, #111) !important; }
+.dark .site-scope .site-head .site-nav-in .site-btn * { color: var(--color-paper, #111) !important; }
+.site-scope .site-bar, .site-scope .site-bar p { background: #f5f5f4 !important; }
+.dark .site-scope .site-bar, .dark .site-scope .site-bar p { background: rgba(255,255,255,.05) !important; }
+.site-scope main .hero-stage .hero-ap-h1 { font-size: clamp(24px, 2.9vw, 40px) !important; max-width: 24ch !important; }
+@media (max-width: 639px) { .site-scope main .hero-stage .hero-ap-h1 { font-size: clamp(22px, 6vw, 26px) !important; max-width: none !important; } }
+
+/* H1 wie bei PayPal: sehr dick, eng */
+.site-scope main .hero-stage .hero-ap-h1, .site-scope main .hero-stage .hero-ap-h1 .hl { font-weight: 800 !important; letter-spacing: -.05em !important; -webkit-text-stroke: .6px currentColor; font-variation-settings: "wght" 800; }
+.site-scope main .hero-stage .hero-ap-h1 { line-height: 1.04 !important; }
+
+/* Ecken minimal (4–6 px), Hero schrumpft nur minimal, mehr Luft oben am Desktop */
+.site-scope main .hero-stage { --rad: 6px !important; }
+.site-scope main .hero-stage .hero-film { border-radius: 6px !important; }
+@media (min-width: 640px) {
+  .site-scope main .hero-stage { margin-left: calc(8px + 1.2vw * var(--p)) !important; margin-right: calc(8px + 1.2vw * var(--p)) !important; }
+  .site-scope main .hero-stage > section.hero-top { padding-top: 140px !important; }
+}
+@media (max-width: 639px) {
+  .site-scope main .hero-stage { margin-left: calc(5px + 1.2vw * var(--p, 0)) !important; margin-right: calc(5px + 1.2vw * var(--p, 0)) !important; border-radius: 0 !important; }
+  .site-scope main .hero-stage > section.hero-top { padding-top: 84px !important; }
+}
+.site-scope main [class*="rounded-["]:not([class*="rounded-[99"]):not([class*="rounded-[999"]), .site-scope main .rounded-3xl, .site-scope main .rounded-2xl, .site-scope main .rounded-xl { border-radius: 6px !important; }
+.site-scope main .bz-ph { border-radius: calc(var(--ph) * .17) !important; }
+.site-scope .site-head [class*="rounded-"], .site-scope .site-head .site-btn, .site-scope .site-head .scj-btn { border-radius: 999px; }
+.site-scope .site-head a.site-cta, html.hero-on .site-head a.site-cta { background: var(--color-ink) !important; color: var(--color-paper, #fff) !important; box-shadow: none !important; }
+.dark .site-scope .site-head a.site-cta { background: var(--color-ink) !important; color: var(--color-paper, #111) !important; }
+@media (max-width: 639px) { .site-scope main .hero-stage .hero-ap-h1 { font-size: clamp(20px, 5.4vw, 23px) !important; } }
+
+/* Infoleiste: Text exakt mittig; Handy: Logo weiter links */
+.site-scope .site-bar { padding-top: 0 !important; padding-bottom: 0 !important; }
+.site-scope .site-bar p { min-height: 34px !important; padding: 0 !important; line-height: 1 !important; }
+@media (max-width: 639px) {
+  .site-scope .site-bar p { min-height: 32px !important; }
+  .site-scope .site-head { padding-left: 6px !important; padding-right: 8px !important; }
+}
+@media (max-width: 639px) {
+  html body .site-scope .site-head.site-head { padding-left: 8px !important; padding-right: 8px !important; }
+  html body .site-scope .site-head .site-nav-in.site-nav-in { padding-left: 0 !important; padding-right: 0 !important; }
+}
+
+/* Menü-Bug: Kopf darf beim offenen Menü nicht auf feste Höhe geclippt werden */
+.site-scope .site-head:has(button[aria-expanded="true"]), html body:has(.hero-stage) .site-head:has(button[aria-expanded="true"]) { height: auto !important; overflow: visible !important; }
+
+/* Dezenter Mouseover für Buttons (hell/dunkel) */
+.site-scope .hero-ap-btn, .site-scope .site-btn, .site-scope a.site-cta, .site-scope .scj-btn, .site-scope .sec-btn { transition: filter .2s ease, transform .2s ease, background-color .2s ease, box-shadow .2s ease; }
+@media (hover: hover) {
+  .site-scope .hero-ap-btn:hover, .site-scope .site-btn:hover, .site-scope a.site-cta:hover { filter: brightness(.93); transform: translateY(-1px); }
+  .site-scope .scj-btn:hover { background-color: rgba(20,20,19,.07) !important; }
+  .dark .site-scope .hero-ap-btn:hover, .dark .site-scope .site-btn:hover, .dark .site-scope a.site-cta:hover { filter: brightness(1.12); }
+  .dark .site-scope .scj-btn:hover { background-color: rgba(255,255,255,.1) !important; }
+}
+.site-scope .site-head > div[class*="top-full"] { height: auto !important; }
+
+/* ===== Hero: Untertitel; Einladungs-Feld grau ohne Linien ===== */
+.site-scope main .hero-stage .hero-sub { margin: 12px auto 0; max-width: 40ch; text-align: center; font-size: clamp(16px, 1.5vw, 20px); font-weight: 620; line-height: 1.35; letter-spacing: -.015em; color: var(--color-soft, #6b6560); }
+.site-scope main .hero-stage .hero-ap-h1 { max-width: none !important; }
+@media (max-width: 639px) { .site-scope main .hero-stage .hero-sub { font-size: 15px; max-width: 30ch; } }
+.site-scope .site-head .scj.is-open, html.hero-on .site-head .site-nav-in .scj.is-open { background: #f5f5f7 !important; box-shadow: none !important; border: 0 !important; outline: 0 !important; }
+.dark .site-scope .site-head .scj.is-open { background: rgba(255,255,255,.08) !important; }
+.site-scope .site-head .scj-input { border: 0 !important; outline: 0 !important; box-shadow: none !important; }
+.site-scope .site-head .scj-go { background: #d2d2d7 !important; color: #fff !important; }
+
+/* ===== Video-Reihe: pinnt, Video waechst auf Vollbild, unten Streifen mit Tabs ===== */
+.site-scope main .vr { --g: 0; --strip: 132px; position: relative; height: 300svh; padding: 0; width: 100vw; max-width: none; margin: 0 0 0 calc(50% - 50vw); }
+.site-scope main .vr-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--color-paper, #fff); }
+.site-scope main .vr-h { position: absolute; left: clamp(20px, 4vw, 56px); top: clamp(76px, 11svh, 110px); margin: 0; z-index: 3; text-align: left; font-size: clamp(30px, 4.2vw, 56px); line-height: 1.04; font-weight: 800; letter-spacing: -.035em; opacity: calc(1 - var(--g) * 1.7); transform: translateY(calc(var(--g) * -24px)); pointer-events: none; }
+.site-scope main .vr-h span { display: block; color: rgba(20,20,19,.5); }
+.dark .site-scope main .vr-h span { color: rgba(255,255,255,.5); }
+.site-scope main .vr-stage { position: absolute; z-index: 2; overflow: hidden; background: #0e0e10;
+  left: calc((1 - var(--g)) * clamp(20px, 4vw, 56px)); right: calc((1 - var(--g)) * clamp(20px, 4vw, 56px));
+  top: calc(clamp(190px, 30svh, 260px) * (1 - var(--g)));
+  bottom: calc(var(--strip) - 18px);
+  border-radius: calc(6px + var(--g) * 0px) calc(6px + var(--g) * 0px) 18px 18px; }
+.site-scope main .vr-media { position: absolute; inset: 0; animation: vr-in .6s cubic-bezier(.2,.7,.2,1) both; }
+.site-scope main .vr-media video, .site-scope main .vr-ph { width: 100%; height: 100%; object-fit: cover; display: block; }
+.site-scope main .vr-ph { position: relative; display: grid; place-items: center; background: linear-gradient(135deg, #2a2a2e, #17171a); overflow: hidden; }
+.site-scope main .vr-ph img { height: 82%; width: auto; border-radius: 22px; box-shadow: 0 30px 60px -28px rgba(0,0,0,.6); }
+.site-scope main .vr-soon { position: absolute; top: 16px; right: 16px; padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 650; color: #fff; background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); }
+@keyframes vr-in { from { opacity: 0; transform: scale(1.015); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+/* Liquid Glass: Steuerung */
+.site-scope main .vr-ctl { position: absolute; left: clamp(14px, 2.4vw, 32px); bottom: 34px; z-index: 4; display: inline-flex; align-items: center; gap: 12px; padding: 6px 18px 6px 6px; border-radius: 99px; color: #fff;
+  background: linear-gradient(135deg, rgba(255,255,255,.26), rgba(255,255,255,.08));
+  -webkit-backdrop-filter: blur(26px) saturate(1.9) brightness(1.08); backdrop-filter: blur(26px) saturate(1.9) brightness(1.08);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.12), 0 14px 34px -14px rgba(0,0,0,.55); }
+.site-scope main .vr-play { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; border: 0; color: #111; cursor: pointer; outline: none; background: rgba(255,255,255,.92); box-shadow: 0 4px 12px -4px rgba(0,0,0,.4); transition: transform .2s ease, background-color .2s ease; }
+.site-scope main .vr-play:hover { transform: scale(1.06); background: #fff; }
+.site-scope main .vr-time { font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.site-scope main .vr-time i { font-style: normal; opacity: .6; }
+.site-scope main .vr-prog { width: clamp(60px, 9vw, 120px); height: 3px; border-radius: 3px; background: rgba(255,255,255,.28); overflow: hidden; }
+.site-scope main .vr-prog b, .site-scope main .vr-tbar b { display: block; height: 100%; width: 100%; background: #fff; transform-origin: 0 50%; }
+/* Streifen unten in Hintergrundfarbe, Video liegt leicht darueber */
+.site-scope main .vr-strip { position: absolute; left: 0; right: 0; bottom: 0; height: var(--strip); z-index: 1; display: flex; align-items: flex-end; padding: 0 clamp(14px, 2.4vw, 32px) 14px; background: var(--color-paper, #fff); }
+.site-scope main .vr-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; padding-top: 30px; }
+.site-scope main .vr-card { display: flex; align-items: center; gap: 12px; text-align: left; padding: 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; outline: none; opacity: .55; min-width: 0; transition: opacity .25s ease, background-color .25s ease; }
+.site-scope main .vr-card:hover { opacity: .9; background: rgba(20,20,19,.04); }
+.dark .site-scope main .vr-card:hover { background: rgba(255,255,255,.06); }
+.site-scope main .vr-card.is-on { opacity: 1; background: rgba(20,20,19,.05); }
+.dark .site-scope main .vr-card.is-on { background: rgba(255,255,255,.08); }
+.site-scope main .vr-thumb { position: relative; flex: 0 0 84px; aspect-ratio: 16 / 10; border-radius: 4px; overflow: hidden; background: #ececf0; }
+.site-scope main .vr-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+.site-scope main .vr-tbar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.4); }
+.site-scope main .vr-tbar b { background: #C2581F; }
+.dark .site-scope main .vr-tbar b { background: #F08A4B; }
+.site-scope main .vr-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.site-scope main .vr-tx strong { font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; }
+.site-scope main .vr-t { font-size: 12.5px; line-height: 1.3; opacity: .62; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.site-scope main .vr-tx em { font-style: normal; font-size: 11.5px; font-weight: 650; opacity: .5; font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) {
+  .site-scope main .vr { --strip: 112px; }
+  .site-scope main .vr-tabs { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 6px; scrollbar-width: none; padding-top: 26px; }
+  .site-scope main .vr-tabs::-webkit-scrollbar { display: none; }
+  .site-scope main .vr-card { flex: 0 0 76vw; scroll-snap-align: start; }
+  .site-scope main .vr-thumb { flex-basis: 72px; }
+  .site-scope main .vr-t { display: none; }
+  .site-scope main .vr-ctl { bottom: 30px; }
+  .site-scope main .vr-prog { display: none; }
+}
+
+/* Handy: Hero-Buttons schmal, nicht ueber die ganze Breite */
+@media (max-width: 639px) {
+  .site-scope main .hero-stage .hero-ap-links { width: auto !important; align-items: center !important; }
+  .site-scope main .hero-stage .hero-ap-links > * { width: auto !important; min-width: 180px; padding-left: 22px !important; padding-right: 22px !important; }
+}
