@@ -1791,7 +1791,7 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
   left: calc((1 - var(--g)) * clamp(20px, 4vw, 56px)); right: calc((1 - var(--g)) * clamp(20px, 4vw, 56px));
   top: calc(clamp(190px, 30svh, 260px) * (1 - var(--g)));
   bottom: calc(var(--strip) - 18px);
-  border-radius: calc(6px + var(--g) * 0px) calc(6px + var(--g) * 0px) 18px 18px; }
+  border-radius: 6px; }
 .site-scope main .vr-media { position: absolute; inset: 0; animation: vr-in .6s cubic-bezier(.2,.7,.2,1) both; }
 .site-scope main .vr-media video, .site-scope main .vr-ph { width: 100%; height: 100%; object-fit: cover; display: block; }
 .site-scope main .vr-ph { position: relative; display: grid; place-items: center; background: linear-gradient(135deg, #2a2a2e, #17171a); overflow: hidden; }
@@ -1909,7 +1909,7 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 .site-scope main .hero-stage .hero-ap-links { margin-top: 20px !important; }
 .site-scope main .vr--hero { margin-top: 0; }
 .site-scope main .vr--hero .vr-pin { background: var(--color-paper, #fff); }
-.site-scope main .vr--hero .vr-stage { top: 0 !important; left: 12px !important; right: 12px !important; border-radius: 6px 6px 18px 18px !important; }
+.site-scope main .vr--hero .vr-stage { top: 0 !important; left: 12px !important; right: 12px !important; border-radius: 6px !important; }
 /* Karten ohne Hintergrund, aktiv = voll sichtbar mit Fortschritt */
 .site-scope main .vr-card, .site-scope main .vr-card:hover, .site-scope main .vr-card.is-on, .dark .site-scope main .vr-card:hover, .dark .site-scope main .vr-card.is-on { background: transparent !important; }
 .site-scope main .vr-card { padding: 8px 4px; opacity: .5; }
