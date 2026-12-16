@@ -2138,3 +2138,9 @@ html.site-authed .site-login-link { display: none !important; }
 /* Hero-Buttons: enger Innenabstand, Breite nach Inhalt (Stefan, 16.12.2026) */
 .site-scope main .hero-stage .hero-ap-links { width: auto !important; align-items: center !important; }
 .site-scope main .hero-stage .hero-ap-links > .hero-ap-btn { width: auto !important; min-width: 0 !important; padding-left: 18px !important; padding-right: 18px !important; }
+
+/* Infobar: auch der innere Container ohne eigenen Hintergrund (kein Hinger links/rechts im Dunkelmodus) */
+.site-scope .site-bar p, .site-scope .site-bar > * { background: transparent !important; }
+/* Ruhiges Scrollen: Video auf eigener Ebene, kein Layout-Zucken */
+.site-scope main .vr--hero .vr-stage { will-change: clip-path; contain: paint; }
+.site-scope main .vr--hero video { transform: translateZ(0); }

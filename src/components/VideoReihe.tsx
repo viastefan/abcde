@@ -35,26 +35,32 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
     const el = box.current;
     if (!el) return;
     let raf = 0;
+    let hb = document.querySelector(".site-head")?.getBoundingClientRect().bottom ?? 0;
+    let lastCut = -1;
+    let lastSicht = false;
     const calc = () => {
       raf = 0;
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight || 800;
-      const g = Math.max(0, Math.min(1, (-r.top + (hero ? 0 : vh * 0.15)) / (vh * 0.7)));
-      el.style.setProperty("--g", g.toFixed(4));
-      // Hero: Video endet kurz vor dem Header, obere Ecken bleiben sichtbar.
+      if (!hero) {
+        const g = Math.max(0, Math.min(1, (-r.top + vh * 0.15) / (vh * 0.7)));
+        el.style.setProperty("--g", g.toFixed(4));
+      }
+      // Hero: Video endet kurz vor dem Header, obere Ecken bleiben sichtbar (nur bei Aenderung schreiben).
       const st = stage.current;
       if (hero && st) {
-        const hb = document.querySelector(".site-head")?.getBoundingClientRect().bottom ?? 0;
-        const cut = Math.max(0, hb + 8 - st.getBoundingClientRect().top);
-        st.style.setProperty("--cut", `${cut.toFixed(1)}px`);
+        const cut = Math.max(0, Math.round(hb + 8 - r.top));
+        if (cut !== lastCut) { lastCut = cut; st.style.setProperty("--cut", `${cut}px`); }
       }
-      setSicht(r.bottom > 0 && r.top < vh);
+      const s = r.bottom > 0 && r.top < vh;
+      if (s !== lastSicht) { lastSicht = s; setSicht(s); }
     };
+    const onResize = () => { hb = document.querySelector(".site-head")?.getBoundingClientRect().bottom ?? 0; on(); };
     const on = () => { if (!raf) raf = requestAnimationFrame(calc); };
     calc();
     window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
-    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
+    window.addEventListener("resize", onResize);
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", onResize); if (raf) cancelAnimationFrame(raf); };
   }, [hero]);
 
   const weiter = () => { setSel((i) => (i + 1) % VIDS.length); setZeit(0); };
