@@ -43,7 +43,7 @@ type Kreis = {
   bild: number;
 };
 
-function baue(luecke: boolean): Kreis[] {
+function baue(luecke: boolean, loch = 0.17): Kreis[] {
   const rnd = mulberry32(20261211);
   const bilder = Array.from({ length: N }, (_, i) => i + 1);
   for (let i = bilder.length - 1; i > 0; i--) {
@@ -53,7 +53,7 @@ function baue(luecke: boolean): Kreis[] {
   return Array.from({ length: N }, (_, i) => {
     const r0 = Math.sqrt((i + 0.5) / N);
     // Mit Lücke: kleine freie Mitte für Aven, dicht überlappende Sonnenblumen-Anordnung wie bei forma.si.
-    const r = luecke ? 0.17 + 0.83 * r0 : r0;
+    const r = luecke ? loch + (1 - loch) * r0 : r0;
     const winkel = i * GOLDEN;
     const z = 1 - r * r;
     return {
@@ -72,10 +72,13 @@ function baue(luecke: boolean): Kreis[] {
 }
 const kreiseNormal = baue(false);
 const kreiseLuecke = baue(true);
+const kreiseLueckeMobil = baue(true, 0.3);
 
 
 export default function TeamKugel({ bilder, ziehen = false, luecke = false, mitte: mitteKnoten }: { bilder?: readonly string[]; ziehen?: boolean; luecke?: boolean; mitte?: React.ReactNode } = {}) {
-  const kreise = luecke ? kreiseLuecke : kreiseNormal;
+  const [mobil, setMobil] = useState(false);
+  useEffect(() => { const m = window.matchMedia("(max-width: 639px)"); const f = () => setMobil(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
+  const kreise = luecke ? (mobil ? kreiseLueckeMobil : kreiseLuecke) : kreiseNormal;
   const ref = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
   const [armed, setArmed] = useState(false);
