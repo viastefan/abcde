@@ -817,14 +817,14 @@ export default function Iris({
         // mit Verzögerung zurück; die Kugel ordnet sich neu.
         let boom = 0;
         const bu = t - sim.blastAt;
-        if (bu >= 0 && bu < 1.6) {
+        if (bu >= 0 && bu < 1.0) {
           const hb = frac(Math.sin(i * 53.31 + 2.1) * 9137.7);
-          const up = Math.min(1, bu / 0.3);
+          // Kurz raus (0,22 s), sofort zurück (fertig nach ~0,9 s), nicht so weit: die Kugel setzt sich gleich wieder zusammen (Stefan, 17.12. 19:25).
+          const up = Math.min(1, bu / 0.22);
           const eo = 1 - (1 - up) * (1 - up) * (1 - up);
-          // Zurück zur Kugel: beginnt früh und ist nach gut einer Sekunde fertig, die Punkte bleiben nie zerstreut stehen.
-          const back = bu < 0.42 ? 0 : smooth01((bu - 0.42) / (0.95 - hb * 0.3));
+          const back = bu < 0.26 ? 0 : smooth01((bu - 0.26) / (0.62 - hb * 0.18));
           boom = eo * (1 - back);
-          const k = 1 + (1.3 + 2.4 * hb) * boom;
+          const k = 1 + (0.7 + 1.3 * hb) * boom;
           q0 *= k; q1 *= k; q2 *= k;
         }
         const tw = sim.twist * q1 * 1.1 * Math.sin(t * 0.7);

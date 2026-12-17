@@ -5940,3 +5940,5 @@ html:not(#_) .site-scope .ps-zyklus button, html:not(#_) .site-scope .ps-zyklus 
 /* 17.12.2026 18:40 — Kopf: Logo klebt nicht mehr an der Infobar (etwas mehr Luft oben); Hero: Trustpilot/Google mittig unter den Tasten */
 html:not(#_) header.site-head .site-nav-in { height: 64px; padding-top: 6px; box-sizing: border-box; }
 html:not(#_) .site-scope .hero-lead .hero-rev { align-self: center; justify-content: center; width: 100%; }
+/* Aven-Gruß: Satz liegt immer über den Punkten. */
+html:not(#_) .site-scope main .av .av-h { position: relative; z-index: 4; }
