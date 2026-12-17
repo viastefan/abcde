@@ -112,7 +112,7 @@ async function runPut(req: Request) {
             ? undefined
             : Number(p.hourlyRate);
         if (rate !== undefined && (!Number.isFinite(rate) || rate < 0 || rate > 10000)) {
-          return NextResponse.json({ error: "Stundenlohn ungültig." }, { status: 400 });
+          return NextResponse.json({ error: "Bitte gib einen gültigen Stundenlohn ein." }, { status: 400 });
         }
         // Der Lohn anderer ändert sich nur mit Vertragsänderung (lib/amendments.ts).
         const mineAsOwner = email === ctx.company.ownerEmail.toLowerCase() && ctx.me.email.toLowerCase() === email;

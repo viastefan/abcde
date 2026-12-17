@@ -69,7 +69,7 @@ export async function PATCH(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
-  if (!body || typeof body !== "object") return NextResponse.json({ error: "Ungültige Anfrage." }, { status: 400 });
+  if (!body || typeof body !== "object") return NextResponse.json({ error: "Das hat nicht geklappt. Bitte versuche es noch einmal." }, { status: 400 });
   const raw = String(body.action || "");
   // Alte Clients schicken noch „dismiss" (oben weggeklickt): heute = gesehen.
   const action = raw === "dismiss" ? "seen" : raw;

@@ -55,7 +55,7 @@ export async function GET(req: Request) {
   const from = cleanDate(params.get("from")) || dateStr(monday);
   const to = cleanDate(params.get("to")) || dateStr(sunday);
   if (to < from || (new Date(to).getTime() - new Date(from).getTime()) / 86400000 > 62) {
-    return NextResponse.json({ error: "Zeitraum ungültig (max. 62 Tage)." }, { status: 400 });
+    return NextResponse.json({ error: "Bitte wähle einen gültigen Zeitraum (höchstens 62 Tage)." }, { status: 400 });
   }
 
   const me = await findUser(user.email);
