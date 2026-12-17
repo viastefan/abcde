@@ -102,6 +102,8 @@ S = {
     "area_inspections": ["Kontrollen", "Inspections", "Kontrole", "Проверки"],
     "area_keys": ["Schlüssel", "Keys", "Klucze", "Ключи"],
     "area_devices": ["Geräte", "Devices", "Urządzenia", "Устройства"],
+    "area_special": ["Besonderes melden", "Report something unusual", "Zgłoś coś szczególnego", "Сообщить о необычном"],
+    "report_special": ["Besonderes melden", "Report something unusual", "Zgłoś coś szczególnego", "Сообщить о необычном"],
     "area_materials": ["Material", "Supplies", "Materiały", "Материалы"],
     "area_forms": ["Formulare", "Forms", "Formularze", "Формы"],
     "area_incidents": ["Unfall melden", "Report an accident", "Zgłoś wypadek", "Сообщить о несчастном случае"],

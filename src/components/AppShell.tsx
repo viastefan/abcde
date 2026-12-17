@@ -64,6 +64,7 @@ import AbsencesView from "./AbsencesView";
 import MaterialsView from "./MaterialsView";
 import FormsView from "./FormsView";
 import IncidentsView from "./IncidentsView";
+import SpecialView from "./SpecialView";
 import DevicesView from "./DevicesView";
 import DocumentsView from "./DocumentsView";
 import SettingsView from "./SettingsView";
@@ -81,7 +82,7 @@ import { useReorder } from "@/lib/useReorder";
 import { useT } from "@/lib/i18n/client";
 
 export type Tab = "home" | "inbox" | "schedule" | "timesheet" | "chat" | "admin";
-type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects" | "earnings" | "learn" | "keys" | "market" | "protokoll" | "incidents";
+type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects" | "earnings" | "learn" | "keys" | "market" | "protokoll" | "incidents" | "special";
 
 const ICONS: Record<string, ReactNode> = {
   home: <path d="M4 11.5L12 4l8 7.5M6 10v9.5h12V10" />,
@@ -274,6 +275,7 @@ const SECTION_TITLES: Record<Section, string> = {
   walk: "Rundgang",
   inspections: "Kontrolle",
   devices: "Geräte",
+  special: "Besonderes melden",
   documents: "Dokumente",
   settings: "Einstellungen",
   fortschritt: "Fortschritt",
@@ -2486,6 +2488,7 @@ export default function AppShell({
                 {section === "fortschritt" && <GameView isAdmin={isAdmin} />}
                 {section === "assign" && <AssignView />}
                 {section === "devices" && <DevicesView />}
+                {section === "special" && <SpecialView />}
                 {section === "learn" && <WissenView />}
                 {section === "documents" && <><DocumentsView /><PdfTiles /></>}
                 {section === "settings" && (

@@ -2085,6 +2085,65 @@ const dvListEmp = await (await call(emp, "GET", "/api/devices")).json().catch(()
 step("Geräte: Kraft sieht unzugeordnetes Gerät", (dvListEmp.devices || []).some((d) => d.id === dv1?.id));
 const dvDenied = await call(emp, "POST", "/api/devices", { name: "Verboten", kind: "Sonstiges" });
 step("Geräte: Kraft darf keins anlegen (403)", dvDenied.status === 403);
+/* 55b) Defekt mit Video (17.12.2026): Kraft lädt ein Video in Stücken hoch, meldet den Defekt, Admin sieht
+   Video + Benachrichtigung und kann es (auch mit Range) abspielen; Auftraggeber nicht; fremdes/unbekanntes Video wird abgelehnt. */
+const vidBytes = Buffer.alloc(300_000, 7);
+const vidUp = "11111111-2222-3333-4444-555555555555";
+const vidParts = [vidBytes.subarray(0, 150_000), vidBytes.subarray(150_000)];
+let vidFile = null;
+for (let i = 0; i < vidParts.length; i++) {
+  const r = await call(emp, "POST", "/api/devices/video", { upload: vidUp, index: i, total: vidParts.length, name: "Video.mp4", type: "video/mp4", data: vidParts[i].toString("base64") });
+  const j = await r.json().catch(() => ({}));
+  if (i === vidParts.length - 1) vidFile = j.file;
+}
+step("Defekt-Video: Hochladen in Stücken", Boolean(vidFile?.id) && vidFile?.size === 300_000, JSON.stringify(vidFile));
+const vidNoVideo = await call(emp, "POST", "/api/devices/video", { upload: "99999999-2222-3333-4444-555555555555", index: 0, total: 1, name: "x.pdf", type: "application/pdf", data: "AAAA" });
+step("Defekt-Video: Kein Video wird abgelehnt (400)", vidNoVideo.status === 400);
+const dvV = (await (await call(adm, "POST", "/api/devices", { name: "E2E Staubsauger", kind: "Reinigungsmaschine" })).json().catch(() => ({}))).device;
+const dvBad = await call(emp, "PATCH", "/api/devices", { action: "defect", id: dvV?.id, text: "Wackelt", videoId: "00000000-0000-0000-0000-000000000000" });
+step("Defekt-Video: Unbekannte Video-Kennung (400)", dvBad.status === 400);
+const dvRep = await call(emp, "PATCH", "/api/devices", { action: "defect", id: dvV?.id, text: "Wackelt am Griff", videoId: vidFile?.id });
+const dvRepData = await dvRep.json().catch(() => ({}));
+step("Defekt-Video: Kraft meldet Defekt mit Video", dvRep.status === 201 && dvRepData.device?.defects?.[0]?.video?.id === vidFile?.id);
+const dvPlay = await call(adm, "GET", `/api/devices/video?id=${vidFile?.id}`);
+const dvPlayBytes = Buffer.from(await dvPlay.arrayBuffer());
+step("Defekt-Video: Admin spielt es ab (300000 Bytes)", dvPlay.status === 200 && dvPlayBytes.length === 300_000);
+const dvRange = await fetch(`${BASE}/api/devices/video?id=${vidFile?.id}`, { headers: { Cookie: adm, Range: "bytes=100-199" } });
+step("Defekt-Video: Bereichsanfrage liefert 206 mit 100 Bytes", dvRange.status === 206 && (await dvRange.arrayBuffer()).byteLength === 100);
+const dvCliPlay = await call(cli, "GET", `/api/devices/video?id=${vidFile?.id}`);
+step("Defekt-Video: Auftraggeber darf nicht (404)", dvCliPlay.status === 404);
+const dvChatLeak = await call(adm, "GET", `/api/chat/file?id=${vidFile?.id}`);
+step("Defekt-Video: Nicht über den Chat-Weg abrufbar", dvChatLeak.status !== 200);
+await call(adm, "PATCH", "/api/devices", { action: "delete", id: dvV?.id });
+const dvNew = await call(emp, "POST", "/api/devices", { action: "defectNew", name: "Staubsauger Fitness", text: "Wackelt", videoId: vidFile?.id });
+const dvNewData = await dvNew.json().catch(() => ({}));
+step("Defekt-Video: Gerät ohne Eintrag melden (Kraft, 201)", dvNew.status === 201 && dvNewData.device?.name === "Staubsauger Fitness" && dvNewData.device?.defects?.[0]?.video?.id === vidFile?.id);
+const dvNewNoName = await call(emp, "POST", "/api/devices", { action: "defectNew", name: "", text: "x" });
+step("Defekt-Video: Ohne Gerätename abgelehnt (400)", dvNewNoName.status === 400);
+const dvNewCli = await call(cli, "POST", "/api/devices", { action: "defectNew", name: "Hack", text: "x" });
+step("Defekt-Video: Auftraggeber darf nicht melden (403)", dvNewCli.status === 403);
+await call(adm, "PATCH", "/api/devices", { action: "delete", id: dvNewData.device?.id });
+/* 55c) Besonderes in der Schicht (17.12.2026): Kraft startet eine Schicht, meldet „Kot auf dem Boden“ mit Video und Thema;
+   die Meldung hängt automatisch an der Schicht, Admin wird benachrichtigt, Video spielt (Marke note), Auftraggeber sieht nichts. */
+const spUp = "22222222-3333-4444-5555-666666666666";
+const spVid = await (await call(emp, "POST", "/api/devices/video", { upload: spUp, index: 0, total: 1, name: "Boden.mp4", type: "video/mp4", data: Buffer.alloc(50_000, 3).toString("base64"), mark: "note" })).json().catch(() => ({}));
+const spStart = await call(emp, "POST", "/api/shifts", { label: "Fitnessstudio", geo: { lat: 48.137, lng: 11.575, accuracy: 18 } });
+const spShift = (await spStart.json().catch(() => ({}))).shift;
+const spNoteRes = await call(emp, "POST", "/api/notes", { text: "Kot auf dem Boden im Flur", kind: "besonderheit", topic: "verschmutzung", videoId: spVid.file?.id });
+const spNote = (await spNoteRes.json().catch(() => ({}))).note;
+step("Besonderes: Meldung mit Video gespeichert (201)", spNoteRes.status === 201 && spNote?.kind === "besonderheit" && spNote?.topic === "verschmutzung" && spNote?.video?.id === spVid.file?.id, JSON.stringify(spNote || {}).slice(0, 160));
+step("Besonderes: hängt automatisch an der laufenden Schicht", spNote?.ref?.type === "schicht" && spNote?.ref?.id === spShift?.id, JSON.stringify(spNote?.ref || {}));
+const spNotif = await (await call(adm, "GET", "/api/notifications")).json().catch(() => ({}));
+step("Besonderes: Admin wird benachrichtigt", JSON.stringify(spNotif).includes("Besonderes (Verschmutzung)"));
+const spPlay = await call(adm, "GET", `/api/devices/video?id=${spVid.file?.id}`);
+step("Besonderes: Admin spielt das Video ab", spPlay.status === 200 && (await spPlay.arrayBuffer()).byteLength === 50_000);
+const spBadVid = await call(emp, "POST", "/api/notes", { text: "x", kind: "besonderheit", videoId: vidFile?.id });
+step("Besonderes: Defekt-Video lässt sich nicht als Notiz-Video missbrauchen (400)", spBadVid.status === 400);
+const spOnlyVideo = await call(emp, "POST", "/api/notes", { text: "", kind: "besonderheit", videoId: (await (await call(emp, "POST", "/api/devices/video", { upload: "33333333-3333-4444-5555-666666666666", index: 0, total: 1, name: "a.mp4", type: "video/mp4", data: "AAAA", mark: "note" })).json().catch(() => ({}))).file?.id });
+step("Besonderes: nur Video ohne Text geht (201)", spOnlyVideo.status === 201);
+const spCli = await call(cli, "POST", "/api/notes", { text: "x", kind: "besonderheit" });
+step("Besonderes: Auftraggeber darf nicht melden (403)", spCli.status === 403);
+await call(emp, "PATCH", "/api/shifts", { id: spShift?.id, action: "stop", geo: { lat: 48.137, lng: 11.575, accuracy: 20 } });
 const dvUpd = await call(adm, "PATCH", "/api/devices", {
   action: "update", id: dv1?.id, name: "E2E Scheuersauger", kind: "Reinigungsmaschine", maintenanceDate: "2999-01-01",
 });

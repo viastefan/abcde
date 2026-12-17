@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
+import { fileMeta, isId } from "@/lib/chat-files";
 import { companyOfUser } from "@/lib/company";
 import { storeDocument } from "@/lib/documents";
 import {
@@ -14,6 +15,7 @@ import {
   patchNote,
   pendingHandovers,
   saveNewNote,
+  runningShiftOf,
   type TeamNote,
 } from "@/lib/notes";
 import { notifyUser } from "@/lib/notify";
@@ -99,7 +101,21 @@ export async function POST(req: Request) {
     if (!stored) return NextResponse.json({ error: "Das Foto ließ sich nicht speichern (Bild bis 4 MB)." }, { status: 400 });
     photoUrl = stored.fileUrl;
   }
-  const result = cleanInput({ ...body, photoUrl }, (company.sites || []).map((s) => ({ id: s.id, name: s.name })));
+  // Video: nur ein eigenes, als Notiz-Video hochgeladenes.
+  let video: TeamNote["video"];
+  if (body.videoId) {
+    const vm = typeof body.videoId === "string" && isId(body.videoId) ? await fileMeta(company.id, body.videoId) : null;
+    if (!vm || vm.owner !== me.email.toLowerCase() || vm.toEmail !== "note" || !vm.type.startsWith("video/"))
+      return NextResponse.json({ error: "Das Video ist nicht angekommen. Bitte noch einmal aufnehmen." }, { status: 400 });
+    video = { id: vm.id, name: vm.name, type: vm.type, size: vm.size };
+  }
+  // Besonderheit ohne Bezug: an die laufende Schicht hängen (und deren Objekt).
+  let ref = body.ref;
+  if (body.kind === "besonderheit" && !(ref && typeof ref === "object" && (ref as { type?: string }).type && (ref as { type?: string }).type !== "allgemein")) {
+    const run = await runningShiftOf(me.email);
+    if (run) ref = { type: "schicht", id: run.id, label: run.label, siteName: (ref as { siteName?: string } | undefined)?.siteName || run.label };
+  }
+  const result = cleanInput({ ...body, ref, photoUrl, video }, (company.sites || []).map((s) => ({ id: s.id, name: s.name })));
   if ("error" in result) return NextResponse.json({ error: result.error }, { status: 400 });
   const note = await saveNewNote(company.id, { email: me.email, name: me.name }, result.value);
   await afterNoteCreate(company, me, note);

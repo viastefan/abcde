@@ -254,7 +254,7 @@ fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> U
         ) {
             HomeHeader(vm, profile, onSettings, onInbox, onAven)
             VSpace(22.dp)
-            ShiftSection(vm)
+            ShiftSection(vm, onSpecial = { onArea(Area.SPECIAL) })
             VSpace(34.dp)
             TasksPeek(vm, isLead = false, onTasks)
             VSpace(34.dp)
@@ -269,7 +269,7 @@ fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> U
  * genutzt („Meine Schicht").
  */
 @Composable
-fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null) {
+fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: (() -> Unit)? = null) {
     val c = Schifta.colors
     val shifts by vm.shifts.data.collectAsStateWithLifecycle()
     val company by vm.company.data.collectAsStateWithLifecycle()
@@ -335,6 +335,7 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null) {
                     onPause = { vm.pauseShift(active.id) },
                     onResume = { vm.resumeShift(active.id) },
                     onStop = { stopSheet = true },
+                    onSpecial = { onSpecial?.invoke() },
                 )
                 siteNames.isEmpty() -> NoSiteCard(onAddSite)
                 chosen != null -> NextShiftCard(

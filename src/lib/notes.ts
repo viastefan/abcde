@@ -21,7 +21,12 @@
 import { randomUUID } from "crypto";
 import { listJson, getJson, putJson, updateJson } from "./store";
 
-export type NoteKind = "hinweis" | "schaden" | "uebergabe" | "frage";
+export type NoteKind = "hinweis" | "schaden" | "uebergabe" | "frage" | "besonderheit";
+
+/** Worum geht es bei einer Besonderheit (Stefan, 17.12.2026: Dreck, Kot, Schaden … in der Schicht melden). */
+export const NOTE_TOPICS = ["verschmutzung", "schaden", "gefahr", "fund", "sonstiges"] as const;
+export type NoteTopic = (typeof NOTE_TOPICS)[number];
+export const NOTE_TOPIC_LABELS: Record<NoteTopic, string> = { verschmutzung: "Verschmutzung", schaden: "Schaden", gefahr: "Gefahr", fund: "Fund", sonstiges: "Sonstiges" };
 export type NoteRefType = "schicht" | "objekt" | "aufgabe" | "bereich" | "allgemein";
 
 export const NOTE_KINDS: { id: NoteKind; label: string }[] = [
@@ -29,6 +34,7 @@ export const NOTE_KINDS: { id: NoteKind; label: string }[] = [
   { id: "schaden", label: "Schaden" },
   { id: "uebergabe", label: "Übergabe" },
   { id: "frage", label: "Frage" },
+  { id: "besonderheit", label: "Besonderes" },
 ];
 
 export type NoteRef = {
@@ -53,6 +59,10 @@ export type TeamNote = {
   kind: NoteKind;
   ref: NoteRef;
   photoUrl?: string;
+  /** Kurzes Video dazu: Abspielen über /api/devices/video?id= (Marke `note`). */
+  video?: { id: string; name: string; type: string; size: number };
+  /** Nur bei Besonderheiten: Art des Vorfalls. */
+  topic?: NoteTopic;
   /** Nur bei Notizen aus einer laufenden Schicht: deren Standort-Kontext. */
   location?: { lat: number; lng: number };
   /** Gesetzt, wenn die Notiz per KI-Feld angelegt wurde. */
@@ -92,11 +102,13 @@ export type NoteInput = {
   kind?: unknown;
   ref?: unknown;
   photoUrl?: string;
+  video?: TeamNote["video"];
+  topic?: unknown;
   location?: unknown;
   writtenAt?: unknown;
 };
 
-const KINDS = new Set<NoteKind>(["hinweis", "schaden", "uebergabe", "frage"]);
+const KINDS = new Set<NoteKind>(["hinweis", "schaden", "uebergabe", "frage", "besonderheit"]);
 const REFS = new Set<NoteRefType>(["schicht", "objekt", "aufgabe", "bereich", "allgemein"]);
 
 /** Eingaben prüfen — dieselbe Validierung für Sheet, Schicht, Objekt, Aufgabe und KI. */
@@ -104,7 +116,9 @@ export function cleanInput(
   input: NoteInput,
   sites: { id: string; name: string }[],
 ): { ok: true; value: Omit<TeamNote, "id" | "companyId" | "authorEmail" | "authorName" | "createdAt"> } | { error: string } {
-  const text = typeof input.text === "string" ? input.text.trim().slice(0, 2000) : "";
+  let text = typeof input.text === "string" ? input.text.trim().slice(0, 2000) : "";
+  if (!text && input.video) text = "Siehe Video";
+  if (!text && input.photoUrl) text = "Siehe Foto";
   if (!text) return { error: "Die Notiz ist leer." };
   const kind: NoteKind = typeof input.kind === "string" && KINDS.has(input.kind as NoteKind) ? (input.kind as NoteKind) : "hinweis";
   const r = (input.ref && typeof input.ref === "object" ? input.ref : {}) as Record<string, unknown>;
@@ -143,6 +157,8 @@ export function cleanInput(
       kind,
       ref,
       photoUrl: input.photoUrl,
+      video: input.video,
+      topic: kind === "besonderheit" && typeof input.topic === "string" && (NOTE_TOPICS as readonly string[]).includes(input.topic) ? (input.topic as NoteTopic) : kind === "besonderheit" ? "sonstiges" : undefined,
       location,
       writtenAt,
       damage: kind === "schaden" ? { status: "offen" } : undefined,
@@ -226,7 +242,7 @@ export async function afterNoteCreate(
     summary: `Notiz (${note.kind})${where}: ${note.text.slice(0, 80)}`,
     refType: "note",
     refId: note.id,
-    digest: recordDigest({ text: note.text, kind: note.kind, ref: note.ref, photoUrl: note.photoUrl }),
+    digest: recordDigest({ text: note.text, kind: note.kind, ref: note.ref, photoUrl: note.photoUrl, video: note.video?.id, topic: note.topic }),
   }).catch(() => undefined);
   await recordAudit({
     actorEmail: me.email,
@@ -235,6 +251,15 @@ export async function afterNoteCreate(
     action: "note.create",
     summary: `Notiz (${note.kind})${where}`,
   }).catch(() => undefined);
+  if (note.kind === "besonderheit" && company.ownerEmail.toLowerCase() !== me.email.toLowerCase()) {
+    await notifyUser({
+      userEmail: company.ownerEmail,
+      companyId: company.id,
+      kind: "note.damage",
+      title: `Besonderes${note.topic ? ` (${NOTE_TOPIC_LABELS[note.topic]})` : ""}${note.ref.siteName ? `: ${note.ref.siteName}` : ""}${note.video ? " mit Video" : note.photoUrl ? " mit Foto" : ""}`,
+      body: `${me.name.split(" ")[0]}: ${note.text.slice(0, 200)}`,
+    }).catch(() => undefined);
+  }
   if (note.kind === "schaden" && company.ownerEmail !== me.email.toLowerCase()) {
     await notifyUser({
       userEmail: company.ownerEmail,
@@ -244,4 +269,11 @@ export async function afterNoteCreate(
       body: `${me.name}: ${note.text.slice(0, 200)}`,
     }).catch(() => undefined);
   }
+}
+
+/** Die laufende Schicht einer Person (für Besonderheiten, die automatisch an die Schicht gehängt werden). */
+export async function runningShiftOf(email: string): Promise<{ id: string; label?: string } | null> {
+  const list = await listJson<{ id: string; status: string; label?: string; startAt: string }>(`tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`).catch(() => []);
+  const open = list.filter((s) => s && (s.status === "running" || s.status === "paused")).sort((a, b) => b.startAt.localeCompare(a.startAt))[0];
+  return open ? { id: open.id, label: open.label } : null;
 }

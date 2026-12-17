@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DateInput } from "./TimeField";
 import DeviceArt from "./DeviceArt";
 import ObjectIcon from "./ObjectIcon";
+import { VIDEO_MAX, VIDEO_TOO_BIG, uploadVideo } from "@/lib/video-upload";
 import PageAction from "./PageAction";
 import PageHero from "./PageHero";
 import Sheet from "./Sheet";
@@ -41,6 +42,7 @@ export default function DevicesView() {
   const [site, setSite] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const [form, setForm] = useState<{ id?: string; f: Form } | null>(null);
+  const [quick, setQuick] = useState(false);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/devices", { cache: "no-store" }).catch(() => null);
@@ -79,7 +81,7 @@ export default function DevicesView() {
         <Detail d={detail} lead={lead} sites={sites} onEdit={() => edit(detail)} onChange={load} onGone={() => { setOpenId(null); void load(); }} />
       ) : rows && rows.length === 0 ? (
         <PageHero icon="wischmop" title={lead ? "Das erste Gerät" : "Noch keine Geräte"} text={lead ? "Ein Foto reicht. Dein Team sieht dann vor Ort, was da ist und wie man es bedient." : "Für deine Objekte ist noch nichts hinterlegt."}>
-          {lead && <button type="button" onClick={() => edit()}>Gerät anlegen</button>}
+          {lead ? <button type="button" onClick={() => edit()}>Gerät anlegen</button> : <button type="button" onClick={() => setQuick(true)}>Defekt melden</button>}
         </PageHero>
       ) : (
         rows && (
@@ -118,9 +120,13 @@ export default function DevicesView() {
                 );
               })}
             </ul>
+            <button type="button" className="dv-quick" onClick={() => setQuick(true)}>Anderes Gerät melden</button>
           </>
         )
       )}
+      <Sheet open={quick} onClose={() => setQuick(false)} label="Defekt melden">
+        <ReportForm d={null} site={site} onSent={() => { setQuick(false); void load(); }} />
+      </Sheet>
       <Sheet open={Boolean(form)} onClose={() => setForm(null)} label="Gerät" size="lg">
         {form && <DeviceForm key={form.id || "neu"} id={form.id} start={form.f} sites={sites} hasPhoto={Boolean(form.id && detail?.photoUrl)} onSaved={(id) => { setForm(null); setOpenId(id); void load(); }} />}
       </Sheet>
@@ -272,6 +278,7 @@ function Defect({ d, x, lead, onChange }: { d: Row; x: DeviceDefect; lead: boole
           <span>{x.byName.split(" ")[0]}, {day(x.at)}{x.doneAt ? `, repariert am ${day(x.doneAt)}` : ""}</span>
         </div>
       </div>
+      {x.video && <video className="dv-video" controls playsInline preload="metadata" src={`/api/devices/video?id=${encodeURIComponent(x.video.id)}`} aria-label="Video vom Defekt" />}
       {e && (
         <div className="dv-est">
           {e.cause && <p>{e.cause}</p>}
@@ -310,19 +317,57 @@ function PhotoPick({ src, onPick, label }: { src: string; onPick: (dataUrl: stri
   );
 }
 
-function ReportForm({ d, onSent }: { d: Row; onSent: () => void }) {
+function ReportForm({ d, site, onSent }: { d: Row | null; site?: string; onSent: () => void }) {
+  const [name, setName] = useState("");
   const [text, setText] = useState("");
   const [photo, setPhoto] = useState("");
+  const [video, setVideo] = useState<File | null>(null);
+  const [preview, setPreview] = useState("");
+  const [pct, setPct] = useState(0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const vref = useRef<HTMLInputElement>(null);
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+  const pick = (f: File | undefined) => {
+    if (!f) return;
+    if (f.size > VIDEO_MAX) { setErr(VIDEO_TOO_BIG); return; }
+    setErr(""); setVideo(f); setPreview(URL.createObjectURL(f));
+  };
+  const go = async () => {
+    setBusy(true); setErr(""); setPct(0);
+    let videoId: string | undefined;
+    if (video) {
+      const up = await uploadVideo(video, "device", setPct);
+      if (!up.id) { setBusy(false); setErr(up.error || "Das Video ist nicht angekommen."); return; }
+      videoId = up.id;
+    }
+    const r = d
+      ? await send("/api/devices", "PATCH", { action: "defect", id: d.id, text, photo: photo || undefined, videoId })
+      : await send("/api/devices", "POST", { action: "defectNew", name, siteName: site || undefined, text, photo: photo || undefined, videoId });
+    setBusy(false);
+    if (r.ok) onSent(); else setErr(r.error);
+  };
   return (
     <div className="dv-f">
       <h2>Was ist kaputt?</h2>
-      <p>{d.name}{d.siteName ? `, ${d.siteName}` : ""}</p>
-      <PhotoPick src={photo} onPick={setPhoto} label="Foto aufnehmen" />
+      {d ? <p>{d.name}{d.siteName ? `, ${d.siteName}` : ""}</p> : <input className="dv-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="Welches Gerät? Zum Beispiel Staubsauger" aria-label="Welches Gerät?" />}
+      {preview ? (
+        <div className="dv-vid">
+          <video src={preview} controls playsInline preload="metadata" aria-label="Dein Video" />
+          <button type="button" onClick={() => { setVideo(null); setPreview(""); }} disabled={busy}>Video entfernen</button>
+        </div>
+      ) : (
+        <button type="button" className="dv-cam dv-cam-video" onClick={() => vref.current?.click()}>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="3" y="6.5" width="12.5" height="11" rx="2.5" /><path d="m15.5 10.5 5-2.5v8l-5-2.5" /></svg>
+          <span>Video aufnehmen</span>
+          <small>So sieht die Leitung sofort, was los ist</small>
+        </button>
+      )}
+      <input ref={vref} type="file" accept="video/*" capture="environment" className="sr-only" aria-label="Video aufnehmen" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
+      <PhotoPick src={photo} onPick={setPhoto} label="Oder Foto aufnehmen" />
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder="Zum Beispiel: geht an, saugt aber nicht mehr" aria-label="Was ist kaputt?" />
       {err && <ErrorNote>{err}</ErrorNote>}
-      <button type="button" className="wk-go" disabled={busy || (!text.trim() && !photo)} onClick={async () => { setBusy(true); const r = await send("/api/devices", "PATCH", { action: "defect", id: d.id, text, photo: photo || undefined }); setBusy(false); if (r.ok) onSent(); else setErr(r.error); }}>{busy ? "Wird gesendet …" : "Melden"}</button>
+      <button type="button" className="wk-go" disabled={busy || (!d && !name.trim()) || (!text.trim() && !photo && !video)} onClick={go}>{busy ? (video && pct < 1 ? `Video wird gesendet ${Math.round(pct * 100)} %` : "Wird gesendet …") : "An die Leitung melden"}</button>
     </div>
   );
 }

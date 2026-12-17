@@ -149,7 +149,7 @@ fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boo
 
 /** Laufende Schicht: Objekt, große Uhr, Pause und Ende. In der Pause wird die Karte dunkler. */
 @Composable
-fun ActiveCard(shift: Shift, busy: Boolean, onPause: () -> Unit, onResume: () -> Unit, onStop: () -> Unit) {
+fun ActiveCard(shift: Shift, busy: Boolean, onPause: () -> Unit, onResume: () -> Unit, onStop: () -> Unit, onSpecial: () -> Unit = {}) {
     var now by remember { mutableLongStateOf(ServerClock.now()) }
     LaunchedEffect(shift.id, shift.status) {
         while (true) {
@@ -176,6 +176,8 @@ fun ActiveCard(shift: Shift, busy: Boolean, onPause: () -> Unit, onResume: () ->
             Text(stringResource(R.string.break_total, Fmt.duration(it)), style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.85f))
         }
         Spacer(Modifier.size(18.dp))
+        CardKey(stringResource(R.string.report_special), lerp(color, Color.Black, 0.22f), onSpecial, Modifier.fillMaxWidth(), enabled = !busy)
+        Spacer(Modifier.size(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             CardKey(stringResource(if (paused) R.string.resume else R.string.pause), color, if (paused) onResume else onPause, Modifier.weight(1f), filled = false, enabled = !busy) {
                 if (paused) Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = it, modifier = Modifier.size(22.dp)) else PauseGlyph(it)

@@ -649,27 +649,30 @@ export const MCP_TOOLS: ToolDef[] = [
   {
     name: "schifta_note_create",
     description:
-      "Eine Notiz mit Bezug anlegen (Hinweis, Schaden, Übergabe oder Frage) — z. B. „Notiz an Praxis Sommer: Fenster im Wartezimmer hat einen Sprung“. Ein Schaden öffnet einen Punkt am Objekt und benachrichtigt den Admin; eine Übergabe sieht die nächste Schicht am Objekt.",
+      "Eine Notiz mit Bezug anlegen (Hinweis, Schaden, Übergabe, Frage oder Besonderes) — z. B. „Notiz an Praxis Sommer: Fenster im Wartezimmer hat einen Sprung“. Ein Schaden öffnet einen Punkt am Objekt und benachrichtigt den Admin; eine Übergabe sieht die nächste Schicht am Objekt. „Besonderes“ ist für alles Auffällige während der Schicht (Dreck, Kot auf dem Boden, Gefahr, Fund): es hängt automatisch an der laufenden Schicht, der Admin wird sofort benachrichtigt. Melde dort jedes Detail, das die Person nennt.",
     inputSchema: {
       type: "object",
       required: ["text"],
       properties: {
         text: { type: "string", description: "Inhalt der Notiz" },
-        kind: { type: "string", enum: ["hinweis", "schaden", "uebergabe", "frage"], description: "Art (Standard: hinweis)" },
+        kind: { type: "string", enum: ["hinweis", "schaden", "uebergabe", "frage", "besonderheit"], description: "Art (Standard: hinweis; Besonderes für Auffälliges in der Schicht)" },
+        topic: { type: "string", enum: ["verschmutzung", "schaden", "gefahr", "fund", "sonstiges"], description: "Nur bei Besonderes: Worum geht es" },
         siteName: { type: "string", description: "Objekt der Firma (Name), falls die Notiz dazu gehört" },
       },
     },
     async run(ctx, args) {
       const { afterNoteCreate, cleanInput, saveNewNote } = await import("../notes");
       const siteName = cleanText(args.siteName, 120);
+      const { runningShiftOf } = await import("../notes");
+      const run = args.kind === "besonderheit" ? await runningShiftOf(ctx.user.email) : null;
       const result = cleanInput(
-        { text: args.text, kind: args.kind, ref: siteName ? { type: "objekt", siteName } : { type: "allgemein" } },
+        { text: args.text, kind: args.kind, topic: args.topic, ref: run ? { type: "schicht", id: run.id, label: run.label, siteName: siteName || run.label } : siteName ? { type: "objekt", siteName } : { type: "allgemein" } },
         (ctx.company.sites || []).map((s) => ({ id: s.id, name: s.name })),
       );
       if ("error" in result) return { ok: false, data: { error: result.error }, summary: result.error };
       const note = await saveNewNote(ctx.company.id, { email: ctx.user.email, name: ctx.user.name }, result.value, true);
       await afterNoteCreate(ctx.company, { email: ctx.user.email, name: ctx.user.name }, note);
-      const kind = { hinweis: "Notiz", schaden: "Schaden", uebergabe: "Übergabe", frage: "Frage" }[note.kind];
+      const kind = { hinweis: "Notiz", schaden: "Schaden", uebergabe: "Übergabe", frage: "Frage", besonderheit: "Besonderes" }[note.kind];
       return {
         ok: true,
         data: { noteId: note.id, kind: note.kind, site: note.ref.siteName || null },

@@ -498,6 +498,7 @@ struct ShiftCard: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.openURL) private var openURL
     @State private var showPlaces = false
+    @State private var reportingSpecial = false
     let busy: Bool
     let onStart: () -> Void
     let onPause: () -> Void
@@ -683,6 +684,17 @@ struct ShiftCard: View {
             OnSiteCrew(site: site, overview: overview, own: shift)
 
             ShiftMapPreview(site: sites.first { $0.name.lowercased() == site.lowercased() })
+
+            Button { Haptics.tap(); reportingSpecial = true } label: {
+                Label(T("Besonderes melden"), systemImage: "exclamationmark.bubble.fill")
+                    .font(Typo.strong).foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background(Color.white.opacity(0.14), in: Capsule())
+            }
+            .buttonStyle(PressStyle())
+            .sheet(isPresented: $reportingSpecial) {
+                SpecialReportSheet(shift: shift).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
+            }
 
             if paused {
                 Button(action: onResume) {

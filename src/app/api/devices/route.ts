@@ -3,6 +3,10 @@ import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
+import { fileMeta, isId } from "@/lib/chat-files";
+
+/** Marke der Defekt-Videos (gleich wie in ./video/route.ts). */
+const DEVICE_MARK = "device";
 import { guideFor } from "@/lib/device-guides";
 import { DEVICE_KINDS, devicePath, listDevices } from "@/lib/devices";
 import { currentUser } from "@/lib/session";
@@ -126,14 +130,46 @@ function cleanDeviceFields(body: Record<string, unknown>, company: { sites?: { i
   };
 }
 
-/** Gerät anlegen (nur Admin). */
+/** Defekt zu einem Gerät melden (Text, Foto und/oder Video); die Leitung erfährt es sofort. */
+async function reportDefect(company: Company, me: Awaited<ReturnType<typeof findUser>> & object, existing: Device, body: Record<string, unknown>) {
+  const id = existing.id;
+  if (me.memberRole === "client") return NextResponse.json({ error: "Das meldet das Team." }, { status: 403 });
+  const text = cleanText(body.text, 600);
+  const photoUrl = body.photo ? await storePhoto(`tmax/device-photos/${company.id}`, body.photo) : undefined;
+  // Video: nur ein eigenes, als Defekt-Video hochgeladenes.
+  const vm = typeof body.videoId === "string" && isId(body.videoId) ? await fileMeta(company.id, body.videoId) : null;
+  const video = vm && vm.owner === me.email.toLowerCase() && vm.toEmail === DEVICE_MARK && vm.type.startsWith("video/") ? { id: vm.id, name: vm.name, type: vm.type, size: vm.size } : undefined;
+  if (body.videoId && !video) return NextResponse.json({ error: "Das Video ist nicht angekommen. Bitte noch einmal aufnehmen." }, { status: 400 });
+  if (!text && !photoUrl && !video) return NextResponse.json({ error: "Sag kurz, was kaputt ist, oder filme oder fotografiere es." }, { status: 400 });
+  const defect: DeviceDefect = { id: randomUUID(), text: text || (video ? "Siehe Video" : "Siehe Foto"), ...(photoUrl ? { photoUrl } : {}), ...(video ? { video } : {}), byEmail: me.email, byName: me.name, at: new Date().toISOString() };
+  const saved = await updateJson<Device>(devicePath(company.id, id), (d) => (d ? { ...d, defects: [defect, ...(d.defects || [])].slice(0, 30), updatedAt: defect.at } : undefined));
+  if (company.ownerEmail.toLowerCase() !== me.email.toLowerCase())
+    await notifyUser({ userEmail: company.ownerEmail, companyId: company.id, kind: "note.damage", title: `${existing.name} ist defekt${video ? " (mit Video)" : ""}`, body: `${me.name.split(" ")[0]}: ${defect.text}${existing.siteName ? ` (${existing.siteName})` : ""}` });
+  return NextResponse.json({ device: withDue(saved || existing), defectId: defect.id }, { status: 201 });
+}
+
+/** Gerät anlegen (nur Admin). Ausnahme: `defectNew` – das Team meldet ein Gerät, das noch nicht in der Liste steht. */
 export async function POST(req: Request) {
   const ctx = await context();
   if ("error" in ctx) return ctx.error;
   const { me, company } = ctx;
   if (!company) return NextResponse.json({ error: "Keine Firma gefunden." }, { status: 400 });
-  if (me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
   const body = await req.json().catch(() => ({}));
+  if (body.action === "defectNew") {
+    if (me.memberRole === "client") return NextResponse.json({ error: "Das meldet das Team." }, { status: 403 });
+    const name = cleanText(body.name, 80);
+    if (!name) return NextResponse.json({ error: "Sag kurz, welches Gerät das ist." }, { status: 400 });
+    const site = cleanText(body.siteName, 120);
+    const at = new Date().toISOString();
+    const fresh: Device = { id: randomUUID(), companyId: company.id, name, kind: "Sonstiges", ...(site ? { siteName: site } : {}), note: `Von ${me.name.split(" ")[0]} gemeldet`, createdBy: me.email, createdAt: at, updatedAt: at };
+    const vm = typeof body.videoId === "string" && isId(body.videoId) ? await fileMeta(company.id, body.videoId) : null;
+    if (body.videoId && !vm) return NextResponse.json({ error: "Das Video ist nicht angekommen. Bitte noch einmal aufnehmen." }, { status: 400 });
+    await putJson(devicePath(company.id, fresh.id), fresh);
+    const res = await reportDefect(company, me, fresh, body);
+    if (!res.ok) await deleteJson(devicePath(company.id, fresh.id)).catch(() => undefined);
+    return res;
+  }
+  if (me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
   const fields = cleanDeviceFields(body, company);
   if (!fields) {
     return NextResponse.json({ error: "Name und Art werden gebraucht." }, { status: 400 });
@@ -176,15 +212,7 @@ export async function PATCH(req: Request) {
 
   // Defekt melden darf jede Person im Team, die Leitung erfährt es sofort.
   if (action === "defect") {
-    if (me.memberRole === "client") return NextResponse.json({ error: "Das meldet das Team." }, { status: 403 });
-    const text = cleanText(body.text, 600);
-    const photoUrl = body.photo ? await storePhoto(`tmax/device-photos/${company.id}`, body.photo) : undefined;
-    if (!text && !photoUrl) return NextResponse.json({ error: "Sag kurz, was kaputt ist, oder mach ein Foto." }, { status: 400 });
-    const defect: DeviceDefect = { id: randomUUID(), text: text || "Siehe Foto", ...(photoUrl ? { photoUrl } : {}), byEmail: me.email, byName: me.name, at: new Date().toISOString() };
-    const saved = await updateJson<Device>(devicePath(company.id, id), (d) => (d ? { ...d, defects: [defect, ...(d.defects || [])].slice(0, 30), updatedAt: defect.at } : undefined));
-    if (company.ownerEmail.toLowerCase() !== me.email.toLowerCase())
-      await notifyUser({ userEmail: company.ownerEmail, companyId: company.id, kind: "note.damage", title: `${existing.name} ist defekt`, body: `${me.name.split(" ")[0]}: ${defect.text}${existing.siteName ? ` (${existing.siteName})` : ""}` });
-    return NextResponse.json({ device: withDue(saved || existing), defectId: defect.id }, { status: 201 });
+    return reportDefect(company, me, existing, body);
   }
   // Ausleihen und zurückgeben: wer das Gerät mitnimmt, trägt es ein.
   if (action === "loan" || action === "loanReturn") {
