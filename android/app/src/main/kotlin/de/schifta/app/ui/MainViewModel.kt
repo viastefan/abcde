@@ -1,5 +1,11 @@
 package de.schifta.app.ui
 
+import de.schifta.app.core.Connectors
+import de.schifta.app.core.AvenLine
+import de.schifta.app.core.AiTokenMade
+import de.schifta.app.core.AiStatus
+import de.schifta.app.core.AiReply
+import de.schifta.app.core.AiActivity
 import android.app.Application
 import android.net.Uri
 import android.webkit.CookieManager
@@ -184,6 +190,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun start() {
         if (!container.session.hasSession) {
             _session.value = SessionState.SignedOut
+            forgetAven()
             return
         }
         val cached = cache.read("profile", ProfileResponse.serializer())
@@ -243,6 +250,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         threadEmail = null
         createResources()
         _session.value = SessionState.SignedOut
+        forgetAven()
         if (message != null) _messages.trySend(UiText.Res(message))
     }
 
@@ -489,6 +497,155 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             sendFiles(email, uris)
             onDone()
         }
+    }
+
+    /** Leere Datei, in die die Kamera-App das Foto schreibt. */
+    fun cameraFile(): File = File(sharedDir(), "kamera.jpg").apply { delete() }
+
+    /** Foto eines Objekts ändern. [uri]: Galerie oder Kamera, sonst [image] = "auto", "none", "stock:<name>". */
+    suspend fun setSitePhoto(name: String, uri: Uri? = null, image: String? = null): Boolean {
+        val jpeg = uri?.let { u ->
+            withContext(Dispatchers.IO) { runCatching { getApplication<Application>().contentResolver.openInputStream(u)?.use { it.readBytes() }?.let(Attachments::cover) }.getOrNull() }
+        }
+        if (uri != null && jpeg == null) {
+            say(UiText.Res(R.string.file_failed))
+            return false
+        }
+        return safetyCall {
+            val done = api.setSitePhoto(name, jpeg, image)
+            looks.set(looks.data.value.orEmpty().filterNot { it.name.equals(done.name, ignoreCase = true) } + done)
+        }
+    }
+
+    // ── Aven ────────────────────────────────────────────────────────────
+
+    /** Gespräch mit Aven, bleibt auf dem Gerät und verschwindet beim Abmelden. */
+    private val _aven = MutableStateFlow<List<AvenLine>?>(null)
+    val aven: StateFlow<List<AvenLine>?> = _aven.asStateFlow()
+    private val _avenPlan = MutableStateFlow<AiReply?>(null)
+    val avenPlan: StateFlow<AiReply?> = _avenPlan.asStateFlow()
+    private val _avenBusy = MutableStateFlow(false)
+    val avenBusy: StateFlow<Boolean> = _avenBusy.asStateFlow()
+    private val _aiStatus = MutableStateFlow<AiStatus?>(null)
+    val aiStatus: StateFlow<AiStatus?> = _aiStatus.asStateFlow()
+    private val avenStore = ListSerializer(AvenLine.serializer())
+
+    fun openAven() {
+        if (_aven.value == null) _aven.value = container.cache.read("aven", avenStore).orEmpty()
+        viewModelScope.launch { runCatching { api.aiStatus() }.onSuccess { _aiStatus.value = it } }
+    }
+
+    private fun avenSay(lines: List<AvenLine>) {
+        val next = lines.takeLast(60)
+        _aven.value = next
+        viewModelScope.launch(Dispatchers.IO) { container.cache.write("aven", avenStore, next) }
+    }
+
+    /** Nächstes Konto auf diesem Gerät: kein Wort aus dem alten Gespräch. */
+    private fun forgetAven() {
+        _aven.value = null
+        _avenPlan.value = null
+        _aiStatus.value = null
+    }
+
+    fun clearAven() {
+        _avenPlan.value = null
+        avenSay(emptyList())
+    }
+
+    fun askAven(text: String, uris: List<Uri> = emptyList()) {
+        if (_avenBusy.value) return
+        _avenBusy.value = true
+        _avenPlan.value = null
+        val before = _aven.value.orEmpty().filter { it.retry == null }
+        avenSay(before + AvenLine(mine = true, text = text, files = uris.size))
+        viewModelScope.launch {
+            try {
+                val files = withContext(Dispatchers.IO) { uris.take(3).mapNotNull { Attachments.read(getApplication(), it) } }
+                // Eine Anfrage darf höchstens 4,5 MB haben.
+                if (files.size < uris.take(3).size || files.sumOf { it.data.size } > 3_000_000) {
+                    say(UiText.Res(R.string.aven_file_big))
+                    avenSay(before)
+                    return@launch
+                }
+                avenTake(api.aiAsk(text, before, files))
+            } catch (e: ApiException) {
+                val why = e.serverMessage?.takeIf { it.isNotBlank() } ?: getApplication<Application>().getString(if (e.status == 0) R.string.error_network else R.string.error_generic)
+                avenSay(_aven.value.orEmpty() + AvenLine(mine = false, text = why, retry = text))
+            } finally {
+                _avenBusy.value = false
+            }
+            runCatching { api.aiStatus() }.onSuccess { _aiStatus.value = it }
+        }
+    }
+
+    private fun avenTake(r: AiReply) {
+        r.reply?.takeIf { it.isNotBlank() }?.let { avenSay(_aven.value.orEmpty() + AvenLine(mine = false, text = it)) }
+        _avenPlan.value = r.takeIf { it.pendingId != null && it.pending.isNotEmpty() }
+    }
+
+    /** Vorschlag ausführen oder verwerfen. */
+    fun decideAven(yes: Boolean) {
+        val id = _avenPlan.value?.pendingId ?: return
+        if (_avenBusy.value) return
+        if (!yes) {
+            _avenPlan.value = null
+            viewModelScope.launch { runCatching { api.aiCancel(id) } }
+            return
+        }
+        _avenBusy.value = true
+        viewModelScope.launch {
+            try {
+                val done = api.aiConfirm(id)
+                _avenPlan.value = null
+                avenTake(done)
+                // Was Aven angelegt hat, soll sofort überall stehen.
+                schedule.refresh()
+                tasks.refresh()
+                company.refresh()
+                looks.refresh()
+            } catch (e: ApiException) {
+                _messages.trySend(e.toUiText())
+            } finally {
+                _avenBusy.value = false
+            }
+        }
+    }
+
+    suspend fun allowAven(yes: Boolean): Boolean = safetyCall {
+        api.aiConsent(yes)
+        _aiStatus.value = runCatching { api.aiStatus() }.getOrNull() ?: _aiStatus.value?.copy(askConsent = !yes)
+    }
+
+    /** Antwort melden: geht an uns, ohne die App zu verlassen. */
+    fun reportAven(index: Int) {
+        val lines = _aven.value.orEmpty()
+        val answer = lines.getOrNull(index) ?: return
+        val question = lines.take(index).lastOrNull { it.mine }?.text.orEmpty()
+        viewModelScope.launch {
+            val ok = safetyCall { api.aiReport(question, answer.text) }
+            if (ok) {
+                avenSay(_aven.value.orEmpty().map { if (it == answer) it.copy(reported = true) else it })
+                say(UiText.Res(R.string.aven_reported))
+            }
+        }
+    }
+
+    suspend fun loadConnectors(): Connectors? = try {
+        api.connectors()
+    } catch (e: ApiException) {
+        _messages.trySend(e.toUiText())
+        null
+    }
+
+    suspend fun aiActivity(): List<AiActivity> = runCatching { api.aiActivity() }.getOrDefault(emptyList())
+
+    /** null = hat nicht geklappt (steht dann schon unten). */
+    suspend fun connectorAction(action: String, field: String? = null, value: String? = null): AiTokenMade? = try {
+        api.connectorAction(action, field, value)
+    } catch (e: ApiException) {
+        _messages.trySend(e.toUiText())
+        null
     }
 
     // ── Sicher im Chat ──────────────────────────────────────────────────

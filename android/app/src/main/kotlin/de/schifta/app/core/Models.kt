@@ -157,6 +157,7 @@ data class JobSite(
 
 /** Aussehen eines Objekts (GET /api/sites): Farbe, Zeichen, Bild. */
 @Serializable data class SiteRecord(val name: String = "", val icon: String? = null, val color: String? = null, val imageUrl: String? = null)
+@Serializable data class SiteResponse(val site: SiteRecord = SiteRecord())
 @Serializable data class SitesResponse(val sites: List<SiteRecord> = emptyList())
 
 @Serializable
@@ -339,3 +340,22 @@ data class AdminOverview(
 // ── Hüllen ──────────────────────────────────────────────────────────────
 
 @Serializable data class OkResponse(val ok: Boolean? = null, val created: Boolean? = null, val message: String? = null)
+
+// ── Aven (/api/ai/ask) ──────────────────────────────────────────────
+
+@Serializable data class AiPlanInfo(val tarif: String? = null, val name: String? = null, val dailyLimit: Int? = null)
+@Serializable data class AiStatus(val plan: AiPlanInfo? = null, val usedToday: Int? = null, val model: Boolean = false, val askConsent: Boolean = false)
+@Serializable data class AiStep(val label: String = "", val warnings: List<String> = emptyList())
+@Serializable data class AiReply(val reply: String? = null, val pendingId: String? = null, val pending: List<AiStep> = emptyList())
+
+/** Eine Zeile im Gespräch mit Aven. [retry]: Frage, die nicht durchging. */
+@Serializable data class AvenLine(val mine: Boolean, val text: String, val files: Int = 0, val retry: String? = null, val reported: Boolean = false)
+
+// ── KI verbinden (/api/connectors) ──────────────────────────────────
+
+@Serializable data class AiToken(val id: String, val label: String = "", val lastUsedAt: String? = null, val active: Boolean = true)
+@Serializable data class AiKeyInfo(val set: Boolean = false, val hint: String? = null)
+@Serializable data class Connectors(val mcpUrl: String? = null, val tokens: List<AiToken> = emptyList(), val byok: AiKeyInfo? = null, val masterPrompt: String? = null)
+@Serializable data class AiTokenMade(val token: String? = null)
+@Serializable data class AiActivity(val id: String, val client: String? = null, val title: String = "", val text: String? = null, val status: String? = null, val updatedAt: String? = null)
+@Serializable data class AiActivities(val items: List<AiActivity> = emptyList())

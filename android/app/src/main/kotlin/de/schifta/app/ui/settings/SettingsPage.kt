@@ -1,5 +1,6 @@
 package de.schifta.app.ui.settings
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
@@ -76,6 +77,8 @@ fun SettingsPage(
     onTimes: () -> Unit,
     onInbox: () -> Unit,
     onArea: (Area) -> Unit,
+    onAven: () -> Unit = {},
+    onConnect: () -> Unit = {},
 ) {
     val c = Schifta.colors
     val context = LocalContext.current
@@ -133,6 +136,14 @@ fun SettingsPage(
         RowGroup {
             IconRow(R.drawable.i3d_glocke, R.string.tab_inbox, onInbox)
             if (!me.isClient) IconRow(R.drawable.i3d_uhr, R.string.timesheet_title, onTimes)
+        }
+        if (!me.isClient) {
+            SectionTitle(stringResource(R.string.group_ai), Modifier.padding(top = 28.dp, bottom = 12.dp))
+            RowGroup {
+                IconRow(R.drawable.i3d_chat, R.string.aven_ask, onAven)
+                if (me.isLead) IconRow(R.drawable.i3d_freigabe, R.string.connect_title, onConnect)
+                AvenPermission(vm)
+            }
         }
         // Alle Bereiche, nach Gruppen. Jede Person sieht nur, was es für sie gibt.
         if (!me.isClient) Area.groups.forEach { (title, areas) ->
@@ -337,4 +348,30 @@ private fun DeleteAccountSheet(vm: MainViewModel, email: String, demo: Boolean, 
         VSpace(4.dp)
         TextKey(stringResource(R.string.delete_on_web), { Intents.openUrl(context, Intents.DELETE_URL) }, Modifier.fillMaxWidth(), color = c.soft)
     }
+}
+
+/** Die Erlaubnis für das Sprachmodell lässt sich hier jederzeit zurücknehmen. */
+@Composable
+private fun AvenPermission(vm: MainViewModel) {
+    val status by vm.aiStatus.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { vm.openAven() }
+    val s = status ?: return
+    // Weder Modell noch Frage: Aven antwortet hier mit festen Regeln, es gibt nichts zu erlauben.
+    if (!s.model && !s.askConsent) return
+    NavRow(
+        stringResource(R.string.aven_permission),
+        {
+            if (!busy) {
+                busy = true
+                scope.launch {
+                    vm.allowAven(!s.model)
+                    busy = false
+                }
+            }
+        },
+        value = stringResource(if (s.model) R.string.on else R.string.off),
+        showArrow = false,
+    )
 }

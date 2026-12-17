@@ -72,6 +72,8 @@ import de.schifta.app.R
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.ui.admin.OverviewScreen
 import de.schifta.app.ui.auth.AuthFlow
+import de.schifta.app.ui.aven.AvenScreen
+import de.schifta.app.ui.aven.ConnectScreen
 import de.schifta.app.ui.chat.ChatListScreen
 import de.schifta.app.ui.chat.ChatThreadPage
 import de.schifta.app.ui.components.LoadingBox
@@ -166,6 +168,8 @@ private object Routes {
     const val SITE = "site/{id}"
     fun site(id: String) = "site/" + android.net.Uri.encode(id)
     const val TIMES = "times"
+    const val AVEN = "aven"
+    const val CONNECT = "connect"
     const val TASKS = "tasks"
     const val AREA = "area/{key}"
     fun area(area: Area) = "area/" + area.key
@@ -215,6 +219,8 @@ private fun Pages(vm: MainViewModel, profile: ProfileResponse, demo: Boolean, na
         composable(Routes.TASKS) {
             Page(stringResource(R.string.tab_tasks), onClose = close, scroll = false) { TasksScreen(vm, isLead = me.isLead, page = true) }
         }
+        composable(Routes.AVEN) { AvenScreen(vm, isLead = me.isLead, onClose = close) }
+        composable(Routes.CONNECT) { ConnectScreen(vm, onClose = close) }
         composable(Routes.TIMES) { TimesheetPage(vm, onClose = close) }
         composable(Routes.CHAT, arguments = listOf(navArgument("email") { type = NavType.StringType })) { entry ->
             val email = entry.arguments?.getString("email").orEmpty()
@@ -292,16 +298,16 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
             keep.SaveableStateProvider(tab.name) {
                 when (tab) {
                     Tab.TODAY -> if (me.isLead) {
-                        OverviewScreen(vm, profile, onSettings = { show(Tab.MORE) }, onInbox = onInbox, onTasks = { go(Routes.TASKS) }, onArea = onArea, onChat = onChat)
+                        OverviewScreen(vm, profile, onSettings = { show(Tab.MORE) }, onInbox = onInbox, onTasks = { go(Routes.TASKS) }, onArea = onArea, onChat = onChat, onAven = { go(Routes.AVEN) })
                     } else {
-                        TodayScreen(vm, profile, onSettings = { show(Tab.MORE) }, onInbox = onInbox, onTasks = { show(Tab.TASKS) }, onArea = onArea)
+                        TodayScreen(vm, profile, onSettings = { show(Tab.MORE) }, onInbox = onInbox, onTasks = { show(Tab.TASKS) }, onArea = onArea, onAven = { go(Routes.AVEN) })
                     }
                     Tab.TASKS -> TasksScreen(vm, isLead = me.isLead)
                     Tab.TEAM -> TeamScreen(vm, myEmail = me.email, onChat = onChat)
                     Tab.SITES -> SitesScreen(vm, onSite = { id -> go(Routes.site(id)) }, onAll = { onArea(Area.OBJECTS) })
                     Tab.PLAN -> PlanScreen(vm)
                     Tab.CHAT -> ChatListScreen(vm, isLead = me.isLead, onChat = onChat)
-                    Tab.MORE -> SettingsPage(vm, profile, demo, onClose = null, onTimes = { go(Routes.TIMES) }, onInbox = onInbox, onArea = onArea)
+                    Tab.MORE -> SettingsPage(vm, profile, demo, onClose = null, onTimes = { go(Routes.TIMES) }, onInbox = onInbox, onArea = onArea, onAven = { go(Routes.AVEN) }, onConnect = { go(Routes.CONNECT) })
                 }
             }
         }

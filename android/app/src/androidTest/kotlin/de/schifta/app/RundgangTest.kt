@@ -256,6 +256,7 @@ class RundgangTest {
         photo("ma-fertig")
         tabs("ma", isLead = false)
         chat("ma")
+        aven("ma")
         areas("ma", isLead = false)
         signOut()
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
@@ -267,9 +268,69 @@ class RundgangTest {
         Thread.sleep(6_000)
         photo("le-heute")
         tabs("le", isLead = true)
+        sitePhoto()
+        aven("le")
+        connect()
         areas("le", isLead = true)
         signOut()
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    /** Aven fragen: Vorschlag antippen, Antwort abwarten. */
+    private fun aven(prefix: String) {
+        bar(R.string.tab_today)
+        val entry = reach(s(R.string.aven_ask), 0.8)
+        if (entry == null) {
+            problems += "$prefix: Aven fehlt"
+            return
+        }
+        entry.click()
+        Thread.sleep(3_500)
+        photo("$prefix-aven")
+        val idea = find(s(if (prefix == "le") R.string.aven_idea_who else R.string.aven_idea_todo), 5_000)
+        if (idea == null) problems += "$prefix: Aven ohne Vorschläge" else idea.click()
+        if (find(s(R.string.aven_report), 60_000) == null) problems += "$prefix: Aven antwortet nicht"
+        Thread.sleep(1_500)
+        photo("$prefix-aven-antwort")
+        device.pressBack()
+        need(s(R.string.tab_plan))
+    }
+
+    /** KI verbinden: Adresse, KIs und Zugänge sind da. */
+    private fun connect() {
+        bar(R.string.settings_title)
+        val row = reach(s(R.string.connect_title), 0.78)
+        if (row == null) {
+            problems += "le: KI verbinden fehlt"
+            return
+        }
+        row.click()
+        if (find(s(R.string.connect_copy), 15_000) == null) problems += "le: Konnektor-Adresse fehlt"
+        photo("le-verbinden")
+        device.pressBack()
+        need(s(R.string.tab_plan))
+    }
+
+    /** Bild eines Objekts aus den Vorschlägen wählen: danach zeigt die Karte es an. */
+    private fun sitePhoto() {
+        bar(R.string.sites_title)
+        Thread.sleep(2_500)
+        val pen = find(s(R.string.site_photo), 10_000)
+        if (pen == null) {
+            problems += "le: Bild lässt sich nicht ändern"
+            return
+        }
+        pen.click()
+        need(s(R.string.photo_take))
+        Thread.sleep(4_000)
+        photo("le-bild")
+        reach("Bild glas-reinigung-2", 0.95)?.click() ?: run { problems += "le: keine Vorschläge" }
+        Thread.sleep(5_000)
+        photo("le-bild-neu")
+        if (device.hasObject(By.text(s(R.string.error_generic)))) problems += "le: Bild speichern"
+        look(s(R.string.close))?.click() ?: device.pressBack()
+        Thread.sleep(1_500)
+        photo("le-objekte-bild")
     }
 
     /** Erstes Gespräch öffnen, Regeln bestätigen, schreiben. */

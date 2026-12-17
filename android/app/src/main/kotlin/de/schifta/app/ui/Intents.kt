@@ -33,7 +33,7 @@ object Intents {
         start(context, Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(goal)))) ||
             openUrl(context, "https://www.google.com/maps/dir/?api=1&destination=" + Uri.encode(goal))
 
-    private fun uriFor(context: Context, file: File): Uri =
+    fun uriFor(context: Context, file: File): Uri =
         FileProvider.getUriForFile(context, context.packageName + ".files", file)
 
     /** Datei in einer passenden App öffnen (z. B. PDF-Anzeige). */
