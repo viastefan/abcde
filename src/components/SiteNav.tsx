@@ -62,10 +62,11 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
   // Ganz oben auf der Startseite strahlt der Verlauf voll, danach wird er etwas tiefer (verlauf.css).
   useEffect(() => {
     const root = document.documentElement;
-    const on = () => root.classList.toggle("vl-oben", pathname === "/" && window.scrollY < window.innerHeight * 0.35);
+    // is-ab: sobald gescrollt wird, bekommt der Kopf sofort seine Fläche (am Handy schien sonst die Überschrift durch).
+    const on = () => { root.classList.toggle("vl-oben", pathname === "/" && window.scrollY < window.innerHeight * 0.35); root.classList.toggle("is-ab", window.scrollY > 6); };
     on();
     window.addEventListener("scroll", on, { passive: true });
-    return () => { window.removeEventListener("scroll", on); root.classList.remove("vl-oben"); };
+    return () => { window.removeEventListener("scroll", on); root.classList.remove("vl-oben"); root.classList.remove("is-ab"); };
   }, [pathname]);
 
   useEffect(() => {
@@ -134,7 +135,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-label={open ? t("site.nav.menuClose") : t("site.nav.menuOpen")}
-              className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-fill transition hover:bg-line min-[1180px]:hidden"
+              className="site-burger grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full transition min-[1180px]:hidden"
             >
               <span aria-hidden className="relative block h-[10px] w-[16px]">
                 <span className={`absolute left-0 h-[1.8px] w-full rounded bg-current transition-all duration-300 ${open ? "top-1/2 -translate-y-1/2 rotate-45" : "top-0"}`} />
