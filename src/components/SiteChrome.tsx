@@ -118,7 +118,7 @@ export async function SiteFooter() {
             {t("site.footer.text")}
           </p>
           <StoreBadges className="site-foot-stores" />
-          <Bewertungen className="foot-rev" />
+          <Bewertungen className="foot-rev" insta />
         </div>
         <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4">
           {SITE_FOOTER_COLS.map((col) => (

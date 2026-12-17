@@ -5819,3 +5819,7 @@ html.is-sub:not(#_):not(#__):not(#___) .site-scope main h1 + p { font-size: 18px
 }
 /* Team mit drei Personen (Kerstin dazu, 17.12. 18:10): Netzwerk-Karte als ganze Zeile darunter. */
 html:not(#_) .site-scope main .un-team .un-netz { grid-column: 1 / -1; min-height: 0 !important; }
+
+/* 17.12.2026 18:40 — Kopf: Logo klebt nicht mehr an der Infobar (etwas mehr Luft oben); Hero: Trustpilot/Google mittig unter den Tasten */
+html:not(#_) header.site-head .site-nav-in { height: 64px; padding-top: 6px; box-sizing: border-box; }
+html:not(#_) .site-scope .hero-lead .hero-rev { align-self: center; justify-content: center; width: 100%; }
