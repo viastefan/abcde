@@ -1,7 +1,7 @@
 /**
  * Farbe der App (Stefan, 16.12.2026): statt Kupfer zum Beispiel Weiß, und alles
  * Laufende, Gewählte und Erledigte zieht mit. Dieselbe Rechnung wie
- * ios/Schifta/Design/Accent.swift: hell so weit abgedunkelt, dunkel so weit
+ * ios/Stundello/Design/Accent.swift: hell so weit abgedunkelt, dunkel so weit
  * aufgehellt, dass Text lesbar bleibt. Gilt pro Gerät und nur in der App, nicht
  * auf der Website. Das Skript in layout.tsx setzt sie vor dem ersten Bild.
  */

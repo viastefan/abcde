@@ -13,7 +13,7 @@ for n in names:
             for d in ("", "bunt/", "site/"):
                 if d != "site/" or os.path.exists(f"{R}/public/icons3d/site/{n}.png"): put(im, 288, f"{R}/public/icons3d/{d}{n}.png", optimize=True)
         else: put(im, 288, f"{R}/public/icons3d/dunkel/{n}.png", optimize=True)
-        st = f"{R}/ios/Schifta/Assets.xcassets/i3d-{n}.imageset"
+        st = f"{R}/ios/Stundello/Assets.xcassets/i3d-{n}.imageset"
         put(im, 192, f"{st}/{n}-{mode}@2x.png", optimize=True); put(im, 288, f"{st}/{n}-{mode}@3x.png", optimize=True)
         put(im, 384, f"{R}/android/app/src/main/res/drawable-{'night-' if mode == 'dark' else ''}nodpi/i3d_{n}.webp", quality=92, method=6)
     dark = {"appearances": [{"appearance": "luminosity", "value": "dark"}]}

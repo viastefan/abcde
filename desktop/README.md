@@ -21,7 +21,7 @@ export CSC_KEY_PASSWORD='…'
 export APPLE_ID='deine@apple-id'
 export APPLE_APP_SPECIFIC_PASSWORD='…'
 export APPLE_TEAM_ID='XXXXXXXXXX'
-npm run dist          # ergibt dist/Schifta-1.0.0-universal.dmg
+npm run dist          # ergibt dist/Stundello-1.0.0-universal.dmg
 ```
 
 `npm start` öffnet die App ohne Bauen zum Ausprobieren.

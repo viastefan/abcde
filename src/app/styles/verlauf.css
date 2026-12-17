@@ -1,6 +1,6 @@
 /* Der Verlauf ist DER Hintergrund der Marke (Stefan, 17.12.2026, Branding-Plan Fassung 2): dunkel voll,
    hell fast weiß mit zarten Rändern. In Code nachgebaut aus seinen Zielbildern, kein Bild.
-   Dieselben Werte stehen in ios/Schifta/Design/Verlauf.swift und android/.../ui/theme/Verlauf.kt. */
+   Dieselben Werte stehen in ios/Stundello/Design/Verlauf.swift und android/.../ui/theme/Verlauf.kt. */
 :root {
   --st-dark:
     radial-gradient(42% 34% at -13% 96%, rgb(38 207 212 / 0.924) 0%, rgb(38 207 212 / 0.832) 20%, rgb(38 207 212 / 0.573) 40%, rgb(38 207 212 / 0.296) 60%, rgb(38 207 212 / 0.092) 80%, rgb(38 207 212 / 0) 100%),

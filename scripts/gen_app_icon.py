@@ -142,7 +142,7 @@ Erzeugt:
   public/icons/icon-192.png, icon-512.png, icon-maskable-512.png,
   public/icons/apple-touch-icon.png (180),
   public/favicon-16/32/48.png, public/favicon.ico (16/32/48),
-  ios/Schifta/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+  ios/Stundello/Assets.xcassets/AppIcon.appiconset/icon-1024.png
   (das native iOS-Icon trug noch das alte dunkle Design — gleichgezogen).
 Aufruf: python3 scripts/gen_app_icon.py
 """

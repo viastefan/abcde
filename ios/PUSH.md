@@ -1,6 +1,6 @@
 # Push auf dem iPhone freischalten
 
-Der Code ist fertig (Server: `src/lib/apns.ts`, App: `Schifta/Core/Push.swift`).
+Der Code ist fertig (Server: `src/lib/apns.ts`, App: `Stundello/Core/Push.swift`).
 Es fehlt nur die Freigabe durch Apple. Sie braucht das **bezahlte Apple Developer
 Program** (99 € im Jahr). Mit dem kostenlosen Konto lehnt Xcode die
 Push-Berechtigung ab und die App lässt sich nicht mehr bauen. Deshalb ist sie
@@ -13,7 +13,7 @@ noch nicht eingeschaltet.
    Danach neu veröffentlichen.
 3. Xcode: Ziel Stundello, Signing & Capabilities, bezahltes Team wählen,
    „+ Capability“, Push Notifications. Xcode trägt die Berechtigung selbst in
-   `Schifta.entitlements` ein.
+   `Stundello.entitlements` ein.
 4. App auf das iPhone, Mehr, Push-Benachrichtigungen einschalten. Erscheinen
    darunter die Gruppen (Nachrichten, Einsätze …), ist alles verbunden.
 

@@ -1,7 +1,7 @@
 /**
  * Telefonnummer mit Vorwahl (Stefan, 16.12.2026): Deutschland, Österreich,
  * Schweiz. Gespeichert wird immer „+49 163 …". Eine andere Vorwahl bleibt, wie
- * sie eingefügt wurde. Dieselben Regeln wie ios/Schifta/Design/PhoneField.swift.
+ * sie eingefügt wurde. Dieselben Regeln wie ios/Stundello/Design/PhoneField.swift.
  */
 import type { Country } from "./region";
 

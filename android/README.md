@@ -63,7 +63,7 @@ python3 tools/strings.py
 
 ## Icon neu erzeugen
 
-Wenn sich `ios/Schifta/Assets.xcassets/AppIcon.appiconset/icon-1024.png` ändert:
+Wenn sich `ios/Stundello/Assets.xcassets/AppIcon.appiconset/icon-1024.png` ändert:
 
 ```bash
 python3 ../scripts/gen-icons.py   # braucht Pillow

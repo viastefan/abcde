@@ -59,7 +59,7 @@ for px in (192, 512):
 save(app(512, .58), I + "icon-maskable-512.png", True)
 for n in ("apple-touch-icon", "apple-touch-icon-dark"):
     save(app(180), f"{I}{n}.png", True)
-save(app(1024), "ios/Schifta/Assets.xcassets/AppIcon.appiconset/icon-1024.png", True)
+save(app(1024), "ios/Stundello/Assets.xcassets/AppIcon.appiconset/icon-1024.png", True)
 save(app(512), "android/store/icon-512.png", True)
 RES = "android/app/src/main/res/"
 save(app(432, .46, ground=False), RES + "mipmap-xxxhdpi/ic_launcher_foreground.png")
@@ -68,7 +68,7 @@ mac = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
 mac.alpha_composite(app(824, radius=.225), (100, 100))
 save(mac, "desktop/build/icon.png")
 # Das S in den Apps: blau auf hell, weiß auf dunkel (LogoLoader auf iPhone und Android).
-L = "ios/Schifta/Assets.xcassets/StundelloS.imageset/"
+L = "ios/Stundello/Assets.xcassets/StundelloS.imageset/"
 (R / L).mkdir(parents=True, exist_ok=True)
 save(fit(MARK, 600), L + "hell.png")
 save(fit(FLAT, 600), L + "dunkel.png")

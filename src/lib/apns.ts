@@ -20,7 +20,7 @@ const devicePath = (email: string, token: string) => `tmax/push/${enc(email)}/io
 /** Ein iPhone gehört immer nur zu einem Konto: hier steht, zu welchem. */
 const ownerPath = (token: string) => `tmax/push-owner/${hash(token)}.json`;
 
-const TOPIC = "de.schifta.app";
+const TOPIC = "de.stundello.app";
 const teamId = () => (process.env.APNS_TEAM_ID || process.env.APPLE_TEAM_ID || "").trim();
 const keyText = () => (process.env.APNS_PRIVATE_KEY || "").replace(/\\n/g, "\n").trim();
 export const apnsConfigured = () => Boolean(process.env.APNS_KEY_ID && teamId() && keyText());

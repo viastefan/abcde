@@ -40,10 +40,10 @@ cd abcde/ios
 
 ```bash
 xcodegen generate
-open Schifta.xcodeproj
+open Stundello.xcodeproj
 ```
 
-Es entsteht `Schifta.xcodeproj` (wird nicht eingecheckt, jederzeit neu
+Es entsteht `Stundello.xcodeproj` (wird nicht eingecheckt, jederzeit neu
 erzeugbar).
 
 ### 3. Team & Signierung einstellen
@@ -52,10 +52,10 @@ erzeugbar).
    **Signing & Capabilities**.
 2. **Automatically manage signing** anhaken.
 3. Bei **Team** dein Apple-Developer-Team auswählen.
-4. Die Bundle-ID ist `de.schifta.app`. Falls Xcode meldet, dass sie belegt
+4. Die Bundle-ID ist `de.stundello.app`. Falls Xcode meldet, dass sie belegt
    ist: in `project.yml` ändern, erneut `xcodegen generate` ausführen und
    hier vermerken, welche ID aktiv ist.
-   **Aktive Bundle-ID: `de.schifta.app`**
+   **Aktive Bundle-ID: `de.stundello.app`**
 
 ### 4. App aufs eigene iPhone bringen
 
@@ -79,7 +79,7 @@ Geräteverwaltung → deinem Developer-Konto vertrauen.
 2. Menü **Product → Archive**.
 3. Im Organizer: **Distribute App → App Store Connect → Upload**.
 4. In [App Store Connect](https://appstoreconnect.apple.com) die App
-   anlegen (Bundle-ID `de.schifta.app`), Build erscheint nach kurzer
+   anlegen (Bundle-ID `de.stundello.app`), Build erscheint nach kurzer
    Verarbeitung unter TestFlight.
 
 ## Was die App kann (Screens)
@@ -106,7 +106,7 @@ Geräteverwaltung → deinem Developer-Konto vertrauen.
 - **Vorschau-Modus** (auf dem Anmelde-Screen und ohne Server): klar
   gekennzeichnete Beispiel-Daten (`Core/DemoData.swift`) mit sichtbarem
   Banner. Nichts davon geht an den Server.
-- Server-Basis steht in `Schifta/AppConfig.swift`
+- Server-Basis steht in `Stundello/AppConfig.swift`
   (`https://abcde-festag.vercel.app`) — nach dem Domain-Kauf dort auf
   stundello.de umstellen.
 
@@ -115,7 +115,7 @@ Geräteverwaltung → deinem Developer-Konto vertrauen.
 - Echtes Liquid Glass braucht **iOS 26**: `glassEffect`,
   `GlassEffectContainer`, `.buttonStyle(.glass/.glassProminent)` und die
   automatisch gläserne Tab-Bar. Diese APIs stecken in
-  `Schifta/Design/Glass.swift` hinter `#available(iOS 26.0, *)`.
+  `Stundello/Design/Glass.swift` hinter `#available(iOS 26.0, *)`.
 - Deployment-Target ist **iOS 18**: Auf iOS 18–25 fallen Glas-Flächen auf
   `.ultraThinMaterial` + Haarlinie + weichen Schatten zurück — gleiche
   Form, gleiche Radien (Karte 28, Composer 26).
