@@ -72,8 +72,8 @@ class RundgangTest {
 
     private fun photo(name: String) {
         val dir = File(context.filesDir, "bilder").apply { mkdirs() }
-        // Android 14 liefert die Bilder für den Play Store in voller Größe.
-        device.takeScreenshot(File(dir, "%02d-%s.png".format(shot++, name)), if (Build.VERSION.SDK_INT == 34) 1f else 0.5f, 90)
+        // Android 11 liefert die Bilder für den Play Store in voller Größe.
+        device.takeScreenshot(File(dir, "%02d-%s.png".format(shot++, name)), if (Build.VERSION.SDK_INT == 30) 1f else 0.5f, 90)
     }
 
     /** Nach unten suchen. Was unter der Leiste liegt, zählt noch nicht. */
@@ -221,7 +221,9 @@ class RundgangTest {
             photo("ma-standort")
             reach(s(R.string.location_decline))?.click()
         }
-        need(s(R.string.pause), 30_000)
+        find(s(R.string.pause), 15_000)
+        // Auf kleinen Bildschirmen steht die Taste unter der Leiste.
+        reach(s(R.string.pause), 0.8) ?: need(s(R.string.pause), 15_000)
         Thread.sleep(1_500)
         photo("ma-laeuft")
         tapUntil(s(R.string.pause), s(R.string.resume))
