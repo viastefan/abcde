@@ -641,7 +641,7 @@ const DE: Dict = {
   "site.vertrauen.link": "Alle Fragen →",
 
   // Finale
-  "site.finale.v0": "Das alles. Und noch viel mehr Unerwartetes in der App.",
+  "site.finale.v0": "Das alles. Und das ist noch lange nicht alles.",
   "site.finale.h2": "Morgen früh steht dein Plan. Und alle wissen Bescheid.",
   "site.finale.v2": "Kein Zettel mehr. Die Woche plant sich im Gespräch.",
   "site.finale.v3": "Einmal sagen, Aven legt an. Du gibst nur frei.",
@@ -1589,7 +1589,7 @@ const EN: Dict = {
   "site.vertrauen.4.a": "You can cancel in the settings, effective at the end of the month. Your data stays accessible.",
   "site.vertrauen.link": "All questions →",
 
-  "site.finale.v0": "All of this. And much more you will not expect, in the app.",
+  "site.finale.v0": "All of this. And that is far from everything.",
   "site.finale.h2": "Tomorrow morning your plan is ready. And everyone knows.",
   "site.finale.v2": "No more paper. The week plans itself in conversation.",
   "site.finale.v3": "Say it once, Aven sets it up. You just approve.",
@@ -2552,7 +2552,7 @@ const PL: Dict = {
   "site.vertrauen.4.a": "Wypowiedzenie złożysz w ustawieniach, ze skutkiem na koniec miesiąca. Twoje dane pozostają dostępne.",
   "site.vertrauen.link": "Wszystkie pytania →",
 
-  "site.finale.v0": "To wszystko. I jeszcze więcej niespodzianek w aplikacji.",
+  "site.finale.v0": "To wszystko. I to jeszcze nie wszystko.",
   "site.finale.h2": "Jutro rano plan jest gotowy. I wszyscy wiedzą.",
   "site.finale.v2": "Koniec z kartkami. Tydzień planuje się w rozmowie.",
   "site.finale.v3": "Powiedz raz, Aven założy. Ty tylko zatwierdzasz.",
@@ -3515,7 +3515,7 @@ const RU: Dict = {
   "site.vertrauen.4.a": "Отказаться можно в настройках, с конца месяца. Ваши данные остаются доступны.",
   "site.vertrauen.link": "Все вопросы →",
 
-  "site.finale.v0": "Всё это. И ещё много неожиданного в приложении.",
+  "site.finale.v0": "Всё это. И это ещё далеко не всё.",
   "site.finale.h2": "Завтра утром план готов. И все в курсе.",
   "site.finale.v2": "Больше никаких бумажек. Неделя планируется в разговоре.",
   "site.finale.v3": "Скажи один раз, Aven создаст. Тебе остаётся подтвердить.",

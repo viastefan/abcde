@@ -4998,3 +4998,22 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope main section.finale
 
 /* 23:55 Objekt-Szene (Dunkel): kein eckiger Kasten hinter dem Bildschirm "Neues Objekt" */
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-obj, html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-obj { background-color: transparent !important; background: transparent !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* 00:05 Schutz-Karten: auf schmalen Handys nie breiter als der Bildschirm */
+@media (max-width: 699px) {
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-card, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-tx, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-vis, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-c { min-width: 0; max-width: 100%; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-lohn-z { flex-wrap: wrap; gap: 0 10px; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-lohn-z .sg-zahl { font-size: clamp(34px, 12vw, 44px) !important; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-h .sg-hi, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-h1l { max-width: 100%; }
+}
+@media (max-width: 380px) {
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg h2.sg-h { font-size: 29px !important; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-hi { height: .9em; width: auto; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-lohn .sg-lock { padding: 0 11px; font-size: 13px; height: 34px; gap: 6px; flex: none; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-lohn-k b { font-size: 16px; }
+}
+@media (max-width: 699px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-lohn { column-gap: 12px; } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-lohn-k b { overflow-wrap: anywhere; } }
+
+/* 00:45 Aven-Abschnitt: mehr Luft zum Bild darüber, Punkte oben nicht abschneiden */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main section.av { overflow-x: clip !important; overflow-y: visible !important; padding-top: clamp(64px, 9svh, 110px) !important; }
