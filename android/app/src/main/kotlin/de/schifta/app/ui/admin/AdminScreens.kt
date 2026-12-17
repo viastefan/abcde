@@ -61,6 +61,8 @@ fun OverviewScreen(
 ) {
     val c = Schifta.colors
     val myEmail = profile.me?.email.orEmpty()
+    var person by remember { mutableStateOf<Triple<String, String, String?>?>(null) }
+    person?.let { (mail, who, photo) -> PersonSheet(vm, mail, who, photo, onChat = { onChat(mail) }) { person = null } }
     ResourceList(vm.overview, title = null, onRefresh = { vm.refreshHome(isLead = true) }) { overview ->
         item(key = "head") {
             Column(Modifier.padding(top = 12.dp, bottom = 12.dp)) { HomeHeader(vm, profile, onSettings, onInbox, onAven) }
@@ -78,7 +80,7 @@ fun OverviewScreen(
             item(key = "working") { SectionTitle(stringResource(R.string.working_now), Modifier.padding(top = 24.dp, bottom = 4.dp)) }
             items(working.size, key = { "m-" + working[it].email }) { i ->
                 val m = working[i]
-                OverviewRow(m, onClick = if (m.email.equals(myEmail, ignoreCase = true)) null else ({ onChat(m.email) }))
+                OverviewRow(m, onClick = if (m.email.equals(myEmail, ignoreCase = true)) null else ({ person = Triple(m.email, m.name, m.avatarUrl) }))
             }
         }
     }

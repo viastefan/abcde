@@ -25,6 +25,8 @@ targets:
         # Schlichter weißer Grund, danach malt LaunchView das S.
         UILaunchScreen:
           UIColorName: LaunchBackground
+          UIImageName: LaunchLogo
+          UIImageRespectsSafeAreaInsets: false
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         NSCameraUsageDescription: "Stundello braucht die Kamera nur, wenn du einen Moment oder eine Kontrolle mit Foto festhalten möchtest."

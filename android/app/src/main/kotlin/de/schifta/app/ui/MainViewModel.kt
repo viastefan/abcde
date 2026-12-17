@@ -145,6 +145,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val avenBusy: StateFlow<Boolean> = _avenBusy.asStateFlow()
     private val _aiStatus = MutableStateFlow<AiStatus?>(null)
     val aiStatus: StateFlow<AiStatus?> = _aiStatus.asStateFlow()
+    /** Ein Feld des eigenen Profils speichern; true, wenn es geklappt hat. Danach steht der neue Stand überall. */
+    suspend fun saveProfile(field: String, value: String): Boolean =
+        runCatching { api.saveProfile(field, value) }.isSuccess && loadProfile(showUnreachable = false)
+
     /** Profilkarte laden; ohne Netz bleibt die Karte bei Name und Foto. */
     suspend fun profileCard(email: String?) = runCatching { api.profileCard(email) }.getOrNull()
     val settings = container.settings

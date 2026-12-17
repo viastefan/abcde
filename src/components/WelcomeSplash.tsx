@@ -19,7 +19,7 @@ export default function WelcomeSplash() {
       return;
     }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hold = reduced ? 250 : 1150;
+    const hold = reduced ? 250 : 650;
     const t1 = window.setTimeout(() => setPhase("leave"), hold);
     const t2 = window.setTimeout(() => {
       setPhase("hidden");
@@ -61,7 +61,7 @@ export default function WelcomeSplash() {
       style={{ background: "var(--color-paper)" }}
     >
       <div className={`relative flex items-center ${phase === "leave" ? "splash-out" : "splash-in"}`}>
-        <LogoLoader size={96} once />
+        <LogoLoader size={96} once className="is-still" />
       </div>
       {/* Ganz unten klein in Grau, wie beim Start der iPhone-App (Stefan, 17.12.2026, 13:32 Uhr). */}
       <span

@@ -1,5 +1,19 @@
 package de.schifta.app.ui.components
 
+import kotlinx.coroutines.launch
+import de.schifta.app.ui.theme.Schifta
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Image
@@ -184,5 +198,46 @@ fun PersonSheet(vm: MainViewModel, email: String, name: String, photo: String?, 
             }
         }
         VSpace(20.dp)
+    }
+}
+
+/**
+ * Meine Karte bearbeiten (wie im Profil auf dem iPhone): Name und ein Satz über sich. Gespeichert wird beim
+ * Verlassen des Feldes oder mit „Fertig"; die Karte darüber zeigt sofort, wie andere einen sehen.
+ */
+@Composable
+fun ProfileEdit(vm: MainViewModel, name: String, about: String) {
+    val c = Schifta.colors
+    val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
+    var nameNow by rememberSaveable(name) { mutableStateOf(name) }
+    var aboutNow by rememberSaveable(about) { mutableStateOf(about) }
+    var failed by remember { mutableStateOf(false) }
+    fun save(field: String, now: String, before: String) {
+        val value = now.trim()
+        if (value == before.trim() || (field == "name" && value.isEmpty())) return
+        scope.launch { failed = !vm.saveProfile(field, value) }
+    }
+    SoftCard {
+        Text(stringResource(R.string.pk_mine), style = MaterialTheme.typography.titleLarge, color = c.ink)
+        VSpace(12.dp)
+        SchiftaField(
+            nameNow, { nameNow = it.take(80) }, stringResource(R.string.pk_name),
+            modifier = Modifier.onFocusChanged { if (!it.isFocused) save("name", nameNow, name) },
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
+        )
+        VSpace(10.dp)
+        SchiftaField(
+            aboutNow, { aboutNow = it.take(140).replace("\n", "") }, stringResource(R.string.pk_about),
+            modifier = Modifier.onFocusChanged { if (!it.isFocused) save("about", aboutNow, about) },
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
+        )
+        VSpace(10.dp)
+        Text(
+            stringResource(if (failed) R.string.error_network else R.string.pk_preview),
+            style = MaterialTheme.typography.bodyMedium, color = if (failed) c.danger else c.soft,
+        )
     }
 }
