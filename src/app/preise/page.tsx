@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
-import PriceCalculator, { PriceCompareTable } from "@/components/PriceCalculator";
-import PriceCards from "@/components/site/PriceCards";
-import { STAFFEL_AB, TEAM_PREIS_EUR_PRO_PERSON as TP, ULTRA_PREIS_EUR_PRO_PERSON as UP, euro, monatspreis } from "@/lib/tarif";
+import PreisSeite from "@/components/site/PreisSeite";
+import { TEAM_PREIS_EUR_PRO_PERSON as TP, ULTRA_PREIS_EUR_PRO_PERSON as UP } from "@/lib/tarif";
 import { getServerT } from "@/lib/i18n/server";
 import { SITE_URL } from "@/lib/siteurl";
 
@@ -59,29 +58,7 @@ export default async function PreisePage() {
           text={t("site.preise.heroText")}
         />
 
-        <section className="mt-14 sm:mt-20">
-          <PriceCalculator />
-        </section>
-
-        {/* Tarife 2.0 mit Monat/Jahr-Schalter (Stefan, 14.12.2026, 01:35 Uhr). */}
-        <PriceCards />
-
-        <section className="mt-20 sm:mt-28">
-          <h2 className="max-w-3xl">{t("site.preise.tableH2")}</h2>
-          <p className="mt-5 max-w-2xl text-soft">
-            {t("site.preise.tableText", { a: euro(monatspreis("team", 15)), b: euro(monatspreis("ultra", 15)), n: STAFFEL_AB })}
-          </p>
-          <div className="mt-10">
-            <PriceCompareTable />
-          </div>
-        </section>
-
-        <section className="mt-20 sm:mt-28">
-          <h2 className="max-w-3xl">{t("site.preise.betterH2")}</h2>
-          <p className="mt-5 max-w-2xl text-soft">
-            {t("site.preise.betterText")}
-          </p>
-        </section>
+        <PreisSeite />
 
         <CtaBand />
         <SiteFooter />
