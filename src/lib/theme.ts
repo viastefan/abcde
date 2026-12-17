@@ -13,9 +13,10 @@ export const THEME_KEY = "schifta-theme";
 export const THEME_EVENT = "schifta:theme-change";
 
 export function getThemeMode(): ThemeMode {
-  if (typeof window === "undefined") return "system";
+  // Hell ist der Standard (Stefan, 17.12.2026, 13:41 Uhr), System und Dunkel nur nach eigener Wahl.
+  if (typeof window === "undefined") return "hell";
   const v = window.localStorage.getItem(THEME_KEY);
-  return v === "hell" || v === "dunkel" ? v : "system";
+  return v === "system" || v === "dunkel" ? v : "hell";
 }
 
 export function isDarkActive(mode: ThemeMode): boolean {

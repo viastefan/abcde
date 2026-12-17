@@ -35,10 +35,10 @@ struct ShiftEndOverlay: View {
             Rectangle().fill(.regularMaterial).overlay(Palette.paper.opacity(0.45)).ignoresSafeArea()
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
-                // Beim Sichern die Aven-Iris, die sich fließend verformt; zum Schluss ein neuer Haken
+                // Beim Sichern malt sich das S; zum Schluss ein neuer Haken
                 // in der Farbe des Objekt-Typs (Stefan, 16.12.2026).
                 ZStack {
-                    AvenIris(size: 112, progress: 1, room: 2.4, launch: true)
+                    LogoLoader(height: 104)
                         .opacity(finished ? 0 : 1)
                         .scaleEffect(finished ? 0.55 : 1)
                         .animation(.easeIn(duration: 0.28), value: finished)

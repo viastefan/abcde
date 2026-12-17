@@ -1,9 +1,10 @@
-import Iris from "./Iris";
+import { useId } from "react";
 import { BRAND } from "@/lib/brand";
+import { S_H, S_PARTS, S_PATH, S_SPINE, S_W } from "@/lib/brand-s";
 
 /**
- * Marke (Stefan, 17.12.2026): das Glas-S und daneben „stundello" klein geschrieben, beides aus seinem
- * Entwurf (scripts/logo, scripts/gen-icons.py). Die Iris (Iris.tsx) gehört allein Aven.
+ * Marke (Stefan, 17.12.2026): das blaue S und daneben „stundello" klein geschrieben, beides aus seinem
+ * Entwurf (scripts/logo, scripts/gen-icons.py). Die Iris (Iris.tsx) gehört allein Aven. Auf dunklem Grund ist das S flach weiß.
  */
 export default function Logo({ size = 32, tone = "dark", className = "" }: { size?: number; tone?: "dark" | "light"; className?: string }) {
   return (
@@ -16,14 +17,40 @@ export default function Logo({ size = 32, tone = "dark", className = "" }: { siz
 }
 
 /**
- * Laden (23:14 Uhr): eine flache, ruhige Welle läuft durch die Buchstaben,
- * immer in Schriftfarbe, nie orange. Wie beim Start der iPhone-App.
- * Kein Icon, kein Satz; `text` hört nur die Sprachausgabe.
+ * Laden (Stefan, 17.12.2026, 13:41 Uhr): das S malt sich in einem Zug, ein Licht läuft darüber, dann zieht es
+ * weiter und beginnt neu. Auf jedem Gerät gleich. Die Iris steht nur noch für Aven.
  */
+export function LogoLoader({ size = 48, once = false, className = "" }: { size?: number; once?: boolean; className?: string }) {
+  const id = useId().replace(/:/g, "");
+  const all = { x: -60, y: -60, width: 960, height: 1160 };
+  return (
+    <svg className={`ll ${once ? "is-once" : ""} ${className}`} width={Math.round(size * 0.78)} height={size} viewBox="-12 -12 782 1024" aria-hidden focusable="false">
+      <defs>
+        {S_PARTS.map(([, area], i) => <clipPath key={i} id={`${id}c${i}`}><path d={area} /></clipPath>)}
+        <clipPath id={`${id}s`}><path d={S_PATH} /></clipPath>
+        <mask id={`${id}m`} maskUnits="userSpaceOnUse" {...all}>
+          {S_PARTS.map(([from], i) => (
+            <g key={i} clipPath={`url(#${id}c${i})`}>
+              <path d={S_SPINE} className="ll-zug" pathLength={1} style={{ "--ab": from } as React.CSSProperties} />
+            </g>
+          ))}
+        </mask>
+        <linearGradient id={`${id}l`} x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".7" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+      </defs>
+      <g mask={`url(#${id}m)`}>
+        <image href="/brand/stundello-s.png" width={S_W} height={S_H} preserveAspectRatio="none" className="ll-farbe" />
+        <path d={S_PATH} fill="#fff" className="ll-weiss" />
+        <g clipPath={`url(#${id}s)`}><rect x="-500" y="-60" width="440" height="1160" fill={`url(#${id}l)`} className="ll-licht" /></g>
+      </g>
+    </svg>
+  );
+}
+
+/** Ladeanzeige in einer Fläche; `text` hört nur die Sprachausgabe. */
 export function WordLoader({ text, size = 20, inline = false, className = "" }: { text?: string; size?: number; inline?: boolean; className?: string }) {
   return (
     <div className={`flex items-center justify-center ${inline ? "py-2" : "py-6"} ${className}`} role="status" aria-live="polite">
-      <span aria-hidden><Iris size={Math.round(size * 2.2)} flow /></span>
+      <LogoLoader size={Math.round(size * 2.2)} />
       <span className="sr-only">{text || BRAND.name}</span>
     </div>
   );

@@ -248,6 +248,7 @@ struct PendingGlow: View {
 
 struct MemberCard: View {
     let member: Member
+    var industry: String?
     let isMe: Bool
     let opensChat: Bool
 
@@ -256,7 +257,7 @@ struct MemberCard: View {
         switch member.memberRole {
         case "admin": parts.append(T("Leitung"))
         case "client": parts.append(T("Auftraggeber"))
-        default: parts.append(member.role == "lead" ? T("Leitung") : T("Mitarbeit"))
+        default: parts.append(member.role == "lead" ? T("Leitung") : workerWord(industry))
         }
         if isMe { parts.append(T("Du")) }
         if member.accessState == "ausstehend" { parts.append(T("Einladung offen")) }

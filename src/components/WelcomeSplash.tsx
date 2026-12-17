@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LogoLoader } from "./Logo";
 
 /**
  * Start der App (Stefan, 15.12.2026): das Glas-S (17.12.2026, vorher die Iris). Rund 0,6 s, Tipp überspringt, einmal je Sitzung.
@@ -57,17 +58,16 @@ export default function WelcomeSplash() {
       className={`welcome-splash fixed inset-0 z-[100] items-center justify-center transition-opacity duration-[400ms] ${
         phase === "leave" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
-      style={{ background: "var(--st-dark, #05003f)" }}
+      style={{ background: "var(--start-grund)" }}
     >
       <div className={`relative flex items-center ${phase === "leave" ? "splash-out" : "splash-in"}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/stundello-s-weiss.svg" alt="" width={74} height={92} draggable={false} />
+        <LogoLoader size={104} once />
       </div>
       {/* Ganz unten klein in Grau, wie beim Start der iPhone-App (Stefan, 17.12.2026, 13:32 Uhr). */}
       <span
         aria-hidden
         className="pointer-events-none absolute left-0 right-0 text-center text-[11px] font-bold uppercase tracking-[0.3em]"
-        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 40px)", color: "rgb(201 203 218 / .8)" }}
+        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 40px)", color: "rgb(140 144 160)" }}
       >
         Stundello
       </span>

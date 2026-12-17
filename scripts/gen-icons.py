@@ -67,12 +67,16 @@ save(app(432, .46, ground=False), RES + "mipmap-xxxhdpi/ic_launcher_foreground.p
 mac = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
 mac.alpha_composite(app(824, radius=.225), (100, 100))
 save(mac, "desktop/build/icon.png")
-# Start am iPhone: das weiße S auf dem Verlauf, genau so groß wie in LaunchView.
-L = "ios/Schifta/Assets.xcassets/LaunchLogo.imageset/"
+# Das S in den Apps: blau auf hell, weiß auf dunkel (LogoLoader auf iPhone und Android).
+L = "ios/Schifta/Assets.xcassets/StundelloS.imageset/"
 (R / L).mkdir(parents=True, exist_ok=True)
-for k in (2, 3):
-    save(fit(FLAT, 92 * k), f"{L}logo@{k}x.png")
-(R / L / "Contents.json").write_text('{"images":[{"idiom":"universal","scale":"1x"},{"filename":"logo@2x.png","idiom":"universal","scale":"2x"},{"filename":"logo@3x.png","idiom":"universal","scale":"3x"}],"info":{"author":"xcode","version":1}}')
+save(fit(MARK, 600), L + "hell.png")
+save(fit(FLAT, 600), L + "dunkel.png")
+dark = '"appearances":[{"appearance":"luminosity","value":"dark"}],'
+(R / L / "Contents.json").write_text('{"images":[{"filename":"hell.png","idiom":"universal"},{' + dark + '"filename":"dunkel.png","idiom":"universal"}],"info":{"author":"xcode","version":1}}')
+(R / RES / "drawable-nodpi").mkdir(exist_ok=True)
+save(fit(MARK, 600), RES + "drawable-nodpi/stundello_s.png")
+save(fit(FLAT, 600), RES + "drawable-nodpi/stundello_s_weiss.png")
 # Logo auf Blau: Teilen-Bild und Banner.
 blue = Image.open(R / "scripts/logo/marke-blau.jpg").convert("RGB")
 for w, h, out in ((1200, 630, "public/og-image.png"), (1024, 500, "android/store/feature-1024x500.png")):

@@ -31,7 +31,7 @@ struct MyPlanCard: View {
                     }
                 }
                 Spacer(minLength: 0)
-                if plan != "free" { AvenIris(size: 62) }
+                if plan != "free" { LogoMark(height: 56) }
             }
         }
     }

@@ -457,7 +457,7 @@ struct EmployersSection: View {
         switch e.role {
         case "owner", "admin": return T("Leitung")
         case "client": return T("Auftraggeber")
-        default: return [T("Mitarbeit"), e.contactName].compactMap { $0 }.joined(separator: ", ")
+        default: return [T("Teammitglied"), e.contactName].compactMap { $0 }.joined(separator: ", ")
         }
     }
 

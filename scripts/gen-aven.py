@@ -76,7 +76,6 @@ if __name__ == "__main__":
         for n, m in (("app", "light"), ("site-light", "light"), ("site-dark", "dark")): icon(f"{I}/fav-{n}-{px}.png", px, .98, like, m)
     icon(f"{I}/mail-logo.png", 144, .98, 50)
     imageset("BrandMark", 160, lambda p, px, mode, k: icon(p, px, .96, 50, mode))
-    imageset("LaunchMorph", 180, launch)
     # Zeichen in nativen Menues: so gross wie ein Symbol, kraeftige Punkte.
     imageset("AvenMenu", 26, lambda p, px, mode, k: icon(p, px, .98, 20, mode))
     d = dots(100, "light", 50); dk = dots(100, "dark", 50); mx, my, span = fitted(d); k = 246 / span

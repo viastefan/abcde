@@ -11,9 +11,9 @@ import androidx.appcompat.app.AppCompatDelegate
 class Settings(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
-    /** "system" | "light" | "dark" */
+    /** "system" | "light" | "dark". Hell ist der Standard (Stefan, 17.12.2026). */
     var theme: String
-        get() = prefs.getString("theme", "system") ?: "system"
+        get() = prefs.getString("theme", "light") ?: "light"
         set(v) {
             prefs.edit().putString("theme", v).apply()
             applyTheme()

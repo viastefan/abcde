@@ -329,7 +329,7 @@ fun EmptyState(title: String, modifier: Modifier = Modifier, text: String? = nul
 @Composable
 fun LoadingBox(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
-        AvenIris(64.dp, assemble = false)
+        LogoLoader(64.dp)
     }
 }
 

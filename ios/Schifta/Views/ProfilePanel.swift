@@ -295,7 +295,7 @@ private struct ProfileContent: View {
         switch state.lens {
         case .admin: return T("Leitung")
         case .client: return T("Auftraggeber")
-        case .worker: return T("Mitarbeit")
+        case .worker: return workerWord(state.company?.company?.industry)
         }
     }
 

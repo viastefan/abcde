@@ -59,31 +59,34 @@ struct RootView: View {
     }
 }
 
-/// Start (Stefan, 17.12.2026): das weiße S auf dem Verlauf, genau dort und so groß, wie das Startbild des Systems es zeigt
-/// (`LaunchLogo`, 92 Punkt hoch). Es atmet ganz leicht und löst sich auf, sobald die App geladen ist.
+/// Start (Stefan, 17.12.2026, 13:41 Uhr): das S malt sich in einem Zug, ein Licht läuft darüber. Hell auf dem zarten
+/// Verlauf, dunkel weiß auf dem vollen. Sobald die App geladen ist, öffnet es sich auf dich zu.
 struct LaunchView: View {
     let ready: Bool
     var done: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var calm
     @State private var leaveAt: Double?
-    @State private var breathe = false
+    @State private var shown = false
     @State private var began = Date.timeIntervalSinceReferenceDate
 
     var body: some View {
-        Image("LaunchLogo")
-            .scaleEffect(leaveAt != nil ? 1.18 : breathe ? 1.05 : 1)
+        LogoLoader(height: 124, once: true)
+            .scaleEffect(leaveAt == nil ? 1 : 1.7)
+            .blur(radius: leaveAt == nil ? 0 : 10)
             .opacity(leaveAt == nil ? 1 : 0)
-            .animation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true), value: breathe)
             .allowsHitTesting(false)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Verlauf(alwaysDark: true).opacity(leaveAt == nil ? 1 : 0))
+            .background {
+                // Der Systemstart ist schlicht, der Verlauf kommt weich dazu.
+                ZStack { Palette.paper; Verlauf().opacity(shown ? 1 : 0) }.ignoresSafeArea().opacity(leaveAt == nil ? 1 : 0)
+            }
             .ignoresSafeArea()
             .overlay(alignment: .bottom) {
-                // Ganz unten klein in Grau: der Name in Großbuchstaben (Stefan, 17.12.2026, 13:32 Uhr).
+                // Ganz unten klein in Grau: der Name in Großbuchstaben (13:32 Uhr).
                 Text("STUNDELLO")
                     .font(.system(size: 11, weight: .bold))
                     .tracking(3.4)
-                    .foregroundStyle(Color(hex: 0xC9CBDA).opacity(0.8))
+                    .foregroundStyle(Color.gray.opacity(0.85))
                     .padding(.bottom, 54)
                     .opacity(leaveAt == nil ? 1 : 0)
                     .allowsHitTesting(false)
@@ -93,7 +96,7 @@ struct LaunchView: View {
             .accessibilityLabel(AppConfig.brandName)
             .onAppear {
                 began = Date.timeIntervalSinceReferenceDate
-                if !calm { breathe = true }
+                withAnimation(.easeOut(duration: 0.7)) { shown = true }
             }
             .task(id: ready) {
                 guard ready else { return }
