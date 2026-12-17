@@ -63,7 +63,7 @@ function pinIcon(color: string): string {
 }
 
 function liveIcon(): string {
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><circle cx='17' cy='17' r='15' fill='#3a4a5c' opacity='0.25'/><circle cx='17' cy='17' r='9' fill='#3a4a5c' stroke='white' stroke-width='3'/></svg>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><circle cx='17' cy='17' r='15' fill='#0a60e8' opacity='0.25'/><circle cx='17' cy='17' r='9' fill='#0a60e8' stroke='white' stroke-width='3'/></svg>`;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
@@ -80,7 +80,7 @@ const CALM_STYLES = [
 const NIGHT_STYLES = [
   { elementType: "geometry", stylers: [{ color: "#0a0f1d" }] },
   { elementType: "labels.text.fill", stylers: [{ color: "#9aa0ab" }] },
-  { elementType: "labels.text.stroke", stylers: [{ color: "#14161a" }] },
+  { elementType: "labels.text.stroke", stylers: [{ color: "#0d1742" }] },
   { featureType: "poi", stylers: [{ visibility: "off" }] },
   { featureType: "transit", stylers: [{ visibility: "off" }] },
   { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
@@ -161,7 +161,7 @@ function MapView({
           title: m.label,
           icon: m.live
             ? { url: liveIcon(), scaledSize: { width: 34, height: 34 } }
-            : { url: pinIcon(m.color || "#1a1916"), scaledSize: { width: 30, height: 38 } },
+            : { url: pinIcon(m.color || "#0d1742"), scaledSize: { width: 30, height: 38 } },
         });
         bounds.extend({ lat: m.lat, lng: m.lng });
         marker.addListener("click", () => {

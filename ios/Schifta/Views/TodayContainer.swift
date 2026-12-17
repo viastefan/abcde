@@ -394,7 +394,7 @@ struct DayDoneSheet: View {
     let names: [String]
     var body: some View {
         VStack(spacing: 16) {
-            IrisOrb(size: 70, speaking: true).padding(.top, 30)
+            SealCheck(size: 150).padding(.top, 18)
             Text(T("Geschafft. Heute ist alles erledigt.")).font(.pt(26, .heavy)).tracking(-0.6).multilineTextAlignment(.center).foregroundStyle(Palette.ink)
             Text(T("%d Objekte abgeschlossen. Deine Zeiten sind eingetragen und an die Leitung weitergeleitet.", count))
                 .font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center)

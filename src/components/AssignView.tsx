@@ -231,7 +231,7 @@ export default function AssignView() {
       <h3 className="mt-8 text-section font-bold tracking-tight">Vorschläge</h3>
       {openRuns.length === 0 ? (
         <div className="mt-3">
-          <EmptyState title="Keine offenen Vorschläge." sub="Erstelle oben einen Lauf für die Woche — die Vorschläge erscheinen hier." compact />
+          <EmptyState icon="kalender" title="Keine offenen Vorschläge." sub="Erstelle oben einen Lauf für die Woche — die Vorschläge erscheinen hier." compact />
         </div>
       ) : (
         openRuns.map((run) => (
@@ -300,7 +300,7 @@ export default function AssignView() {
       <h3 className="mt-10 text-section font-bold tracking-tight">Bedarf je Objekt</h3>
       {demands.length === 0 ? (
         <div className="mt-3">
-          <EmptyState title="Noch kein Bedarf." sub="Lege unten fest, welches Objekt wann wie viele Kräfte braucht — oder leite ihn aus den Putzplänen ab." compact />
+          <EmptyState icon="kalender" title="Noch kein Bedarf." sub="Lege unten fest, welches Objekt wann wie viele Kräfte braucht — oder leite ihn aus den Putzplänen ab." compact />
         </div>
       ) : (
         <ul className="mt-3 flex flex-col gap-2">

@@ -1,14 +1,14 @@
 import SwiftUI
 
 /// „Heute", solange es noch kein Objekt gibt (Stefan, 16.12.2026): keine Schicht zum Starten,
-/// sondern ein einziger Schritt. Avens Punkte bauen das Haus (DotHouse).
+/// sondern ein einziger Schritt. 
 struct FirstSiteCard: View {
     @EnvironmentObject private var state: AppState
     private var isLead: Bool { state.lens == .admin }
 
     var body: some View {
         VStack(spacing: 0) {
-            DotHouse(size: 88)
+            Zeichen(name: "i3d-objekte", size: 100)
                 .padding(.top, 10)
             Text(isLead ? T("Dein erstes Objekt.") : T("Noch kein Objekt."))
                 .font(.pt(30, .heavy)).tracking(-0.9).foregroundStyle(Palette.ink).multilineTextAlignment(.center)

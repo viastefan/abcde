@@ -59,7 +59,7 @@ export default function DevicesView() {
   const detail = rows?.find((r) => r.id === openId) || null;
   useDetailLevel(Boolean(detail), () => setOpenId(null));
 
-  if (!hasCompany && rows) return <EmptyState title="Noch keine Firma. Geräte gehören zu deiner Firma." />;
+  if (!hasCompany && rows) return <EmptyState icon="geraet" title="Noch keine Firma. Geräte gehören zu deiner Firma." />;
 
   const edit = (d?: Row) =>
     setForm(d

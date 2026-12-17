@@ -130,7 +130,7 @@ struct EarningsView: View {
     /// Woraus sich der Betrag zusammensetzt: Balken + Zeilen.
     private func breakdown(_ r: WageRow) -> some View {
         var parts: [(String, Double, UInt32)] = []
-        parts.append((T("Grundlohn"), r.baseAmount ?? 0, 0x1A1916))
+        parts.append((T("Grundlohn"), r.baseAmount ?? 0, 0x0D1742))
         parts.append((T("Nacht"), r.nightAmount ?? 0, 0x5B5BD6))
         parts.append((T("Sonntag"), r.sundayAmount ?? 0, 0x2F7DE1))
         parts.append((T("Feiertag"), r.holidayAmount ?? 0, 0x18A3A3))
@@ -255,7 +255,7 @@ struct KeysView: View {
                 } else if items.isEmpty {
                     EmptyState(symbol: "key", title: T("Keine Schlüssel"), text: isAdmin ? T("Lege den ersten Schlüssel an – oben mit Plus.") : T("Dir sind keine Schlüssel zugeordnet."))
                 } else {
-                    DotHead(form: .key, title: items.count == 1 ? T("1 Schlüssel") : T("%d Schlüssel", items.count), text: out == 0 ? T("Alle im Kasten.") : T("%d gerade unterwegs.", out))
+                    PageHead(icon: "i3d-schluessel", title: items.count == 1 ? T("1 Schlüssel") : T("%d Schlüssel", items.count), text: out == 0 ? T("Alle im Kasten.") : T("%d gerade unterwegs.", out))
                     HStack(spacing: 10) {
                         stat("\(items.count)", T("Schlüssel"))
                         stat("\(out)", T("Ausgegeben"))

@@ -14,7 +14,7 @@ struct JoinOverlay: View {
             Rectangle().fill(.regularMaterial).overlay(Palette.paper.opacity(0.45)).ignoresSafeArea()
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
-                if mine { DotSeal(size: 230, done: shown) } else { face }
+                if mine { if shown { SealCheck(size: 230) } else { Color.clear.frame(width: 230, height: 230) } } else { face }
                 Text(item.title ?? "").font(.pt(36, .heavy)).tracking(-1.2).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center).padding(.top, 26)
                 Text(item.body ?? "").font(.pt(18, .semibold)).foregroundStyle(Palette.soft)

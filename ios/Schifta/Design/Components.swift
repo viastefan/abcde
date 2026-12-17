@@ -478,9 +478,9 @@ struct RowLabel: View {
 
 /// Leerer Ort: ein Zeichen, ein Satz, höchstens eine Erklärung.
 struct EmptyState: View {
-    /// Alle leeren Stellen zeigen ihr Zeichen aus Avens Punkten, in Avens Farbe.
+    /// Jede leere Stelle zeigt ihr Zeichen aus dem Satz.
     static let images: [String: String] = [
-        "calendar.badge.clock": "i3d-kalender", "tray": "i3d-glocke", "wrench.and.screwdriver": "i3d-wischmop", "building.2": "i3d-objekte",
+        "calendar": "i3d-kalender", "calendar.badge.clock": "i3d-kalender", "checklist": "i3d-aufgaben", "bubble.left.and.bubble.right": "i3d-chat", "bubble.left": "i3d-chat", "tray": "i3d-glocke", "wrench.and.screwdriver": "i3d-wischmop", "building.2": "i3d-objekte",
         "checkmark.circle": "i3d-freigabe", "checkmark.shield": "i3d-kontrolle", "person.2": "i3d-team", "clock": "i3d-uhr", "key": "i3d-schluessel",
     ]
     let symbol: String
@@ -489,20 +489,8 @@ struct EmptyState: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            if symbol == "calendar" {
-                // Der Kalender entsteht aus Avens Punkten, die Tage gehen blau an (Stefan, 16.12.2026).
-                DotHouse(size: 92, forms: [.calendar]).padding(.bottom, 14)
-            } else if symbol == "checklist" {
-                // Die Aufgabenliste entsteht aus Avens Punkten, der Haken geht blau an.
-                DotHouse(size: 92, forms: [.tasks]).padding(.bottom, 14)
-            } else if symbol == "key" {
-                DotHouse(size: 92, forms: [.key]).padding(.bottom, 14)
-            } else if symbol == "tray" || symbol.hasPrefix("bubble") {
-                DotHouse(size: 92, forms: [.chat]).padding(.bottom, 14)
-            } else if symbol == "building.2" {
-                DotHouse(size: 92).padding(.bottom, 14)
-            } else if let image = EmptyState.images[symbol] ?? RowLabel.image3D[symbol] {
-                DotIcon(name: image, size: 104, ambient: false, keepDots: true, mono: true).padding(.bottom, 10)
+            if let image = EmptyState.images[symbol] ?? RowLabel.image3D[symbol] {
+                Zeichen(name: image, size: 92).padding(.bottom, 8)
             } else {
                 Image(systemName: symbol).font(.mark(40, .semibold)).foregroundStyle(Palette.faint)
             }

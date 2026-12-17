@@ -72,15 +72,15 @@ struct OnboardingView: View {
         return Button { withAnimation(.schifta) { state.setTheme(theme) } } label: {
             VStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Capsule().fill(dark ? Color(hex: 0xC3CADB) : Color(hex: 0x3A3835)).frame(width: 70, height: 10)
+                    Capsule().fill(dark ? Color(hex: 0xC3CADB) : Color(hex: 0x0D1742)).frame(width: 70, height: 10)
                     RoundedRectangle(cornerRadius: 12, style: .continuous).fill(dark ? Color(hex: 0x131B2E) : .white).frame(height: 44)
-                        .overlay(alignment: .leading) { Capsule().fill(dark ? Color(hex: 0x8A93A8) : Color(hex: 0x8F8F8F)).frame(width: 60, height: 8).padding(.leading, 12) }
+                        .overlay(alignment: .leading) { Capsule().fill(dark ? Color(hex: 0x8A93A8) : Color(hex: 0x8A93A8)).frame(width: 60, height: 8).padding(.leading, 12) }
                     RoundedRectangle(cornerRadius: 12, style: .continuous).fill(dark ? Color(hex: 0x131B2E) : .white).frame(height: 30)
                         .overlay(alignment: .leading) { Capsule().fill(Palette.live).frame(width: 40, height: 8).padding(.leading, 12) }
                     Spacer(minLength: 0)
                 }
                 .padding(14).frame(height: 190)
-                .background(dark ? Color(hex: 0x03060F) : Color(hex: 0xF5F5F7), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .background(dark ? Color(hex: 0x03060F) : Color(hex: 0xF4F6FB), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 Text(theme.label).font(Typo.strong).foregroundStyle(Palette.ink)
             }
             .padding(10)
@@ -93,8 +93,7 @@ struct OnboardingView: View {
     private var themePage: some View {
         VStack(spacing: 18) {
             Spacer(minLength: 8)
-            // Nur hier schreiben die Punkte ein Wort, danach sind es reine Zeichen (wie am Desktop).
-            DotIcon(name: "i3d-home", size: 108, ambient: false, active: page == 0, intro: T("Hallo"), keepDots: true)
+            LogoLoader(height: 84, once: true)
                 .padding(.bottom, 4)
             Text(T("Hell oder dunkel?")).font(.pt(32, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
             Text(T("Such dir aus, wie Stundello für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern."))
@@ -117,7 +116,7 @@ struct OnboardingView: View {
     private func stepPage(_ step: Step, active: Bool) -> some View {
         VStack(spacing: 34) {
             Spacer()
-            DotIcon(name: step.symbol, size: 180, ambient: false, active: active, keepDots: true)
+            Zeichen(name: step.symbol, size: 148, active: active)
             headline(step.title, step.text)
             Spacer()
         }
@@ -135,7 +134,7 @@ struct OnboardingView: View {
     private var importPage: some View {
         VStack(spacing: 24) {
             Spacer(minLength: 8)
-            DotIcon(name: "i3d-dokumente", size: 110, ambient: false, active: page == 1, keepDots: true)
+            Zeichen(name: "i3d-dokumente", size: 104, active: page == 1)
             headline(T("Nutzt du schon eine andere App?"), T("Dann nehmen wir deine Daten einfach mit."))
             ImportSourceGrid { importFrom = $0 }.padding(.horizontal, Metrics.pagePadding)
             Spacer(minLength: 8)
@@ -146,7 +145,7 @@ struct OnboardingView: View {
     private var reminderPage: some View {
         ScrollView {
             VStack(spacing: 22) {
-                DotIcon(name: "i3d-glocke", size: 100, ambient: false, active: page == last, keepDots: true)
+                Zeichen(name: "i3d-glocke", size: 96, active: page == last)
                 headline(T("Erinnerungen"), T("Schicht, Pause und offene Aufgaben, nur wenn es wirklich zählt."))
                 ReminderSettings().padding(.horizontal, Metrics.pagePadding)
             }

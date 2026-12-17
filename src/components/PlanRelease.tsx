@@ -101,7 +101,7 @@ export default function PlanReleaseCard() {
       <>
         <button type="button" onClick={() => setOpen(true)} className="mt-6 flex w-full items-center gap-3 rounded-card bg-white p-4 text-left card-soft transition active:scale-[.99]">
           <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${wishes || free ? "bg-primary-faint" : "bg-fill"}`}>
-            <Iris size={28} tone="grau" />
+            <img src="/icons3d/kalender.png" width={28} height={28} alt="" />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[16px] font-bold">Plan {short(rel.from)}–{short(rel.to)}</span>
@@ -127,7 +127,7 @@ export default function PlanReleaseCard() {
     <>
       <button type="button" onClick={() => setOpen(true)} className="mt-6 flex w-full items-center gap-3 rounded-card bg-white p-4 text-left card-soft transition active:scale-[.99]">
         <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${pending ? "bg-primary-faint" : "bg-fill"}`}>
-          <Iris size={28} tone="grau" />
+          <img src="/icons3d/kalender.png" width={28} height={28} alt="" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[16px] font-bold">Dein Plan {short(rel.from)}–{short(rel.to)}</span>

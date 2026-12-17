@@ -640,7 +640,7 @@ struct ImportFlow: View {
         if let d = model.draft {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 14) {
-                    DotIcon(name: d.kind.icon, size: 60, ambient: false).id(d.kind)
+                    Zeichen(name: d.kind.icon, size: 56).id(d.kind)
                     headline("\(d.rows.count) \(d.kind.title).", model.broken > 0 ? T("Bei %d fehlt noch etwas.", model.broken) : T("Passt das so?"))
                 }
                 if let n = model.note {
@@ -810,7 +810,7 @@ struct ImportFlow: View {
 
     private var donePage: some View {
         VStack(alignment: .leading, spacing: 18) {
-            DotIcon(name: "i3d-pokal", size: 130).frame(maxWidth: .infinity)
+            Zeichen(name: "i3d-pokal", size: 116).frame(maxWidth: .infinity)
             headline(T("Alles drin."), model.finished.contains { $0.kind == .employees && !$0.undone }
                      ? T("Dein Team ist angelegt, aber noch nicht eingeladen. Das machst du, wenn du so weit bist.")
                      : T("Passt etwas nicht, machst du es hier rückgängig."))

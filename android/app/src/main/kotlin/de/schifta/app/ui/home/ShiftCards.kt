@@ -115,9 +115,9 @@ private fun SitePlace(name: String, site: JobSite?) {
                     .padding(start = 12.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Filled.LocationOn, contentDescription = null, tint = Color(0xFF1D1D1F), modifier = Modifier.size(20.dp))
+                Icon(Icons.Filled.LocationOn, contentDescription = null, tint = Color(0xFF0D1742), modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.route), style = MaterialTheme.typography.labelMedium, color = Color(0xFF1D1D1F))
+                Text(stringResource(R.string.route), style = MaterialTheme.typography.labelMedium, color = Color(0xFF0D1742))
             }
         }
     }

@@ -1,54 +1,54 @@
 {
-  "images" : [
+  "images": [
     {
-      "idiom" : "universal",
-      "scale" : "1x"
+      "idiom": "universal",
+      "scale": "1x"
     },
     {
-      "appearances" : [
+      "appearances": [
         {
-          "appearance" : "luminosity",
-          "value" : "dark"
+          "appearance": "luminosity",
+          "value": "dark"
         }
       ],
-      "idiom" : "universal",
-      "scale" : "1x"
+      "idiom": "universal",
+      "scale": "1x"
     },
     {
-      "filename" : "einstellungen-light@2x.png",
-      "idiom" : "universal",
-      "scale" : "2x"
+      "filename": "einstellungen-light@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
     },
     {
-      "appearances" : [
+      "appearances": [
         {
-          "appearance" : "luminosity",
-          "value" : "dark"
+          "appearance": "luminosity",
+          "value": "dark"
         }
       ],
-      "filename" : "einstellungen-dark@2x.png",
-      "idiom" : "universal",
-      "scale" : "2x"
+      "filename": "einstellungen-dark@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
     },
     {
-      "filename" : "einstellungen-light@3x.png",
-      "idiom" : "universal",
-      "scale" : "3x"
+      "filename": "einstellungen-light@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
     },
     {
-      "appearances" : [
+      "appearances": [
         {
-          "appearance" : "luminosity",
-          "value" : "dark"
+          "appearance": "luminosity",
+          "value": "dark"
         }
       ],
-      "filename" : "einstellungen-dark@3x.png",
-      "idiom" : "universal",
-      "scale" : "3x"
+      "filename": "einstellungen-dark@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
     }
   ],
-  "info" : {
-    "author" : "xcode",
-    "version" : 1
+  "info": {
+    "author": "xcode",
+    "version": 1
   }
 }

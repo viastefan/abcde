@@ -104,7 +104,7 @@ struct FirstStepsCard: View {
                     step("site", "i3d-objekte", T("Erstes Objekt"), siteDone, T("Anlegen"))
                     step("person", "i3d-team", T("Ersten Mitarbeiter einladen"), personDone, T("Einladen"))
                     HStack(spacing: 12) {
-                        DotIcon(name: "i3d-dokumente", size: 36, ambient: false).opacity(importDone ? 0.5 : 1)
+                        Zeichen(name: "i3d-dokumente", size: 38).opacity(importDone ? 0.5 : 1)
                         Text(T("Daten importieren")).font(.pt(16, .semibold)).foregroundStyle(importDone ? Palette.faint : Palette.ink)
                             .strikethrough(importDone, color: Palette.faint)
                         Spacer(minLength: 0)
@@ -139,7 +139,7 @@ struct FirstStepsCard: View {
     private func step(_ key: String, _ image: String, _ title: String, _ done: Bool, _ cta: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
-                DotIcon(name: image, size: 36, ambient: false).opacity(done ? 0.5 : 1)
+                Zeichen(name: image, size: 38).opacity(done ? 0.5 : 1)
                 Text(title).font(.pt(16, .semibold)).foregroundStyle(done ? Palette.faint : Palette.ink)
                     .strikethrough(done, color: Palette.faint)
                 Spacer(minLength: 0)

@@ -64,7 +64,7 @@
 .dc-chips button { padding: 10px 16px; border-radius: 99px; font-size: 15px; font-weight: 700; color: #fff; background: rgb(255 255 255 / .18); transition: background .2s, color .2s; }
 .dc-chips button:hover { background: rgb(255 255 255 / .28); }
 .dc-chips button.is-on { background: #fff; color: color-mix(in srgb, var(--obj) 88%, #000); }
-.dc-pick .lp-input.lp-input { color: #171717; background: rgb(255 255 255 / .95); box-shadow: none; }
+.dc-pick .lp-input.lp-input { color: #0d1742; background: rgb(255 255 255 / .95); box-shadow: none; }
 .dc-pick .lp-input::placeholder { color: rgb(26 25 22 / .55); }
 .dc-pick .lp-pin { color: var(--obj); }
 .dc-pick > div:first-child:not(.dc-chips) { margin-top: 0; }
@@ -142,8 +142,8 @@
 .tb2-done .is-fresh .tcr-box::after { content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; animation: tb2-spark .65s .08s ease-out both; }
 @keyframes tb2-in { from { opacity: 0; transform: translateY(-22px) scale(.97); } }
 @keyframes tb2-spark {
-  0% { opacity: 1; box-shadow: 0 -14px var(--color-live), 10px -10px #e0b04a, 14px 0 var(--color-live), 10px 10px #e0b04a, 0 14px var(--color-live), -10px 10px #e0b04a, -14px 0 var(--color-live), -10px -10px #e0b04a; }
-  100% { opacity: 0; box-shadow: 0 -30px var(--color-live), 21px -21px #e0b04a, 30px 0 var(--color-live), 21px 21px #e0b04a, 0 30px var(--color-live), -21px 21px #e0b04a, -30px 0 var(--color-live), -21px -21px #e0b04a; }
+  0% { opacity: 1; box-shadow: 0 -14px var(--color-live), 10px -10px #1f8bff, 14px 0 var(--color-live), 10px 10px #1f8bff, 0 14px var(--color-live), -10px 10px #1f8bff, -14px 0 var(--color-live), -10px -10px #1f8bff; }
+  100% { opacity: 0; box-shadow: 0 -30px var(--color-live), 21px -21px #1f8bff, 30px 0 var(--color-live), 21px 21px #1f8bff, 0 30px var(--color-live), -21px 21px #1f8bff, -30px 0 var(--color-live), -21px -21px #1f8bff; }
 }
 .tb2-more, .tb2-all { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 8px 0; font-size: 16px; font-weight: 700; color: var(--color-soft); transition: color .2s; }
 .tb2-more:hover, .tb2-all:hover { color: var(--color-ink); }
@@ -485,7 +485,7 @@ html.dark { --color-danger: #ff8378; }
 .sheet-dbody .sheet-title-up * { font-size: inherit !important; line-height: inherit !important; }
 
 /* Standort-Freigabe (15.12.2026): ruhige, klare Zustände statt Grau auf Grau. */
-.lv-status { background: #f5f5f7; }
+.lv-status { background: #f4f6fb; }
 .lv-status.is-live { background: color-mix(in srgb, var(--color-live) 13%, #fff); }
 .dark .lv-status { background: #0a0f22; }
 .dark .lv-status.is-live { background: color-mix(in srgb, var(--color-live) 18%, #060a18); }
@@ -526,7 +526,7 @@ html.dark { --color-danger: #ff8378; }
 /* Jetzt vor Ort */
 .tn { margin-top: 24px; }
 .tn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; margin-top: 12px; }
-.tn article { padding: 18px; border-radius: 32px; background: #f5f5f7; }
+.tn article { padding: 18px; border-radius: 32px; background: #f4f6fb; }
 .dark .tn article { background: #070b19; }
 .tn header { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
 .tn header b { min-width: 0; font-size: 19px; font-weight: 770; letter-spacing: -.025em; }
@@ -534,7 +534,7 @@ html.dark { --color-danger: #ff8378; }
 .tn article > button b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16.5px; font-weight: 700; }
 .tn em { font-style: normal; font-size: 15px; font-weight: 600; color: var(--color-soft); font-variant-numeric: tabular-nums; }
 .tn-face { position: relative; flex: none; }
-.tn-face::after { content: ""; position: absolute; left: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: #22a75d; box-shadow: 0 0 0 2.5px #f5f5f7; }
+.tn-face::after { content: ""; position: absolute; left: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: #22a75d; box-shadow: 0 0 0 2.5px #f4f6fb; }
 .dark .tn-face::after { background: #3bd67f; box-shadow: 0 0 0 2.5px #070b19; }
 @media (prefers-reduced-motion: reduce) { .pcs-added, .pcs-added i { animation: none; } }
 

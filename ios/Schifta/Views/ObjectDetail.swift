@@ -165,9 +165,9 @@ struct PlaceImage: View {
     private var fallback: some View {
         // Das Zeichen richtet sich nach der Fläche und passt immer ganz hinein.
         GeometryReader { g in
-            // Genug Platz: Avens Punkte bauen das Haus, wie beim Anlegen eines Objekts (Stefan, 17.12.2026).
+            // Genug Platz: das Zeichen für Objekte, wie beim Anlegen.
             if min(g.size.width, g.size.height) >= 110 {
-                DotHouse(size: min(104, g.size.height * 0.56), calm: true).allowsHitTesting(false)
+                Zeichen(name: "i3d-objekte", size: min(88, g.size.height * 0.5))
                     .frame(width: g.size.width, height: g.size.height).background(Palette.surface)
             } else {
             BigSiteIcon(symbol: store.kind(for: name).symbol, color: store.colorHex(for: name), size: min(72, min(g.size.width, g.size.height) * 0.42))

@@ -11,7 +11,7 @@ import { useT } from "@/lib/i18n/client";
  * was das Band nicht schon zeigt.
  */
 type Kind = ShiftEvent["kind"];
-const TONE: Partial<Record<Kind, string>> = { weiter: "#2f9a5c", fahrt: "#5590b5", foto: "#8a6fc0", unterschrift: "#5590b5", freigabe: "#2f9a5c", zurueck: "#d4462b", kulanz: "#c79a2b", hinweis: "#d4462b" };
+const TONE: Partial<Record<Kind, string>> = { weiter: "#0a60e8", fahrt: "#5590b5", foto: "#8a6fc0", unterschrift: "#5590b5", freigabe: "#0a60e8", zurueck: "#d4462b", kulanz: "#c79a2b", hinweis: "#d4462b" };
 const svg = (d: ReactNode) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d}</svg>;
 const CHECK = svg(<path d="m5.5 12.6 4.3 4.3 8.7-9.4" />);
 const ICON: Partial<Record<Kind, ReactNode>> = {
@@ -63,7 +63,7 @@ export default function ShiftEvents({ id, email, label }: { id: string; email?: 
   const rest = ev.filter((e) => !["start", "pause", "weiter", "ende"].includes(e.kind) || (e.text && e.kind !== "pause"));
 
   return (
-    <div className="zb" style={{ ["--obj" as string]: label ? look.color : "#3a4a5c" }}>
+    <div className="zb" style={{ ["--obj" as string]: label ? look.color : "#0a60e8" }}>
       {parts.length > 0 && (
         <div className="zb-top" role="img" aria-label={`${hm(start)} ${t("absence.until")} ${last ? hm(until) : t("dw.now")}`}>
           <div className={`zb-band ${marks.length ? "has-marks" : ""}`}>

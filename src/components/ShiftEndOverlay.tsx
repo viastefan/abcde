@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import DotSeal from "./DotSeal";
+import SuccessSeal from "./SuccessSeal";
 import ObjectIcon from "./ObjectIcon";
 import { useT } from "@/lib/i18n/client";
 
@@ -68,7 +68,7 @@ export default function ShiftEndOverlay() {
   return (
     <div className={`se ${fading ? "is-out" : ""}`} role="status" aria-live="polite" onClick={close}>
       <div className="se-in">
-        <DotSeal size={230} />
+        <SuccessSeal size={132} />
         <h2 aria-label={title}>
           {title.split(" ").map((w, i) => (
             <span key={i} aria-hidden>

@@ -35,9 +35,9 @@ function until(c: Rgb, to: Rgb, against: Rgb, need: number): string {
 /** Hell- und Dunkelwert zu einer gewählten Farbe. */
 export function accentTones(hex: string): { l: string; d: string } {
   // Standard (Stefan, 16.12.2026: „weg vom Orange"): alles in Tinte, Blau nur an Links (--color-link).
-  if (hex === LINK_BLUE) return { l: "#1d1d1f", d: "#eef0f6" };
+  if (hex === LINK_BLUE) return { l: "#0a60e8", d: "#6ca8ff" };
   const c = parse(hex);
-  if (Math.max(...c) - Math.min(...c) < 23) return { l: "#1d1d1f", d: "#eef0f6" };
+  if (Math.max(...c) - Math.min(...c) < 23) return { l: "#0d1742", d: "#eef0f6" };
   return { l: until(c, [0, 0, 0], [255, 255, 255], 4.6), d: until(c, [255, 255, 255], [18, 17, 16], 6.5) };
 }
 

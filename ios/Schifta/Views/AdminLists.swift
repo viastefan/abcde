@@ -36,7 +36,7 @@ struct AreaShell<Content: View>: View {
     /// Leere Seite: mittig und ruhig, kein Satz unter der Überschrift (Stefan, 16.12.2026).
     private var empty: some View {
         VStack(spacing: 0) {
-            DotIcon(name: icon, size: 116, ambient: false, keepDots: true, mono: true)
+            Zeichen(name: icon, size: 96)
             Text(emptyTitle).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center).padding(.top, 22)
             Text(emptyText).font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 290).padding(.top, 8)

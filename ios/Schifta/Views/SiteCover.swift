@@ -168,12 +168,12 @@ struct SiteCover: View {
         }
     }
 
-    /// Noch kein Bild: ruhiges Grau und das Hochhaus aus Avens Punkten, wie auf „Heute" (Stefan, 16.12.2026).
+    /// Noch kein Bild: ruhiges Grau und das Zeichen für Objekte, wie auf „Heute".
     /// Zeichen und Farbe des Objekts stehen klein neben dem Namen.
     private var placeholder: some View {
         ZStack {
             Palette.surface
-            DotHouse(size: 104).allowsHitTesting(false)
+            Zeichen(name: "i3d-objekte", size: 96)
         }
     }
 

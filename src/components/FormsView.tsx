@@ -74,8 +74,8 @@ export default function FormsView() {
     [submissions, filter],
   );
 
-  if (hasCompany === null) return broken ? <EmptyState title="Das konnte nicht geladen werden." actionLabel="Noch einmal" onAction={() => void load()} /> : <SkeletonRows rows={3} />;
-  if (!hasCompany) return <EmptyState title="Formulare gehören zu deiner Firma." />;
+  if (hasCompany === null) return broken ? <EmptyState icon="dokumente" title="Das konnte nicht geladen werden." actionLabel="Noch einmal" onAction={() => void load()} /> : <SkeletonRows rows={3} />;
+  if (!hasCompany) return <EmptyState icon="dokumente" title="Formulare gehören zu deiner Firma." />;
 
   async function adopt(key: string) {
     setBusy(true);

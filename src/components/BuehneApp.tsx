@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
-import DotsIcon from "@/components/DotsIcon";
+import Zeichen from "./Zeichen";
 import SuccessSeal from "@/components/SuccessSeal";
 import { AUFGABEN0, AufgabenLive, ChatLive, KalenderLive, UebersichtLive, type Aufgabe } from "@/components/BuehneLive";
 
@@ -78,7 +78,7 @@ function ObjektSzene({ n, speichern }: { n: number; speichern: () => void }) {
         <div className="bz-obj-fertig">
           <div className="bz-obj-glas">
             <div className="bz-obj-glas-bild">
-              {n < 146 ? <DotsIcon key="d" src="/icons3d/objekte.png" size={92} grid={30} /> : <SuccessSeal key="s" size={62} />}
+              {n < 146 ? <Zeichen key="d" name="objekte" size={86} /> : <SuccessSeal key="s" size={62} />}
             </div>
             <b>{n < 146 ? "Objekt wird angelegt" : "Objekt angelegt"}</b>
             <small>Hauptstraße 12, München</small>
