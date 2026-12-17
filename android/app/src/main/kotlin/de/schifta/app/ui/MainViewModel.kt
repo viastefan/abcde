@@ -134,6 +134,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val container = app as SchiftaApp
     private val api = container.api
     private val cache = container.cache
+
+    // Steht vor allem anderen: schon der erste Blick auf die Anmeldung räumt ein altes Gespräch weg.
+    /** Gespräch mit Aven, bleibt auf dem Gerät und verschwindet beim Abmelden. */
+    private val _aven = MutableStateFlow<List<AvenLine>?>(null)
+    val aven: StateFlow<List<AvenLine>?> = _aven.asStateFlow()
+    private val _avenPlan = MutableStateFlow<AiReply?>(null)
+    val avenPlan: StateFlow<AiReply?> = _avenPlan.asStateFlow()
+    private val _avenBusy = MutableStateFlow(false)
+    val avenBusy: StateFlow<Boolean> = _avenBusy.asStateFlow()
+    private val _aiStatus = MutableStateFlow<AiStatus?>(null)
+    val aiStatus: StateFlow<AiStatus?> = _aiStatus.asStateFlow()
     val settings = container.settings
     val location = container.location
 
@@ -519,15 +530,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     // ── Aven ────────────────────────────────────────────────────────────
 
-    /** Gespräch mit Aven, bleibt auf dem Gerät und verschwindet beim Abmelden. */
-    private val _aven = MutableStateFlow<List<AvenLine>?>(null)
-    val aven: StateFlow<List<AvenLine>?> = _aven.asStateFlow()
-    private val _avenPlan = MutableStateFlow<AiReply?>(null)
-    val avenPlan: StateFlow<AiReply?> = _avenPlan.asStateFlow()
-    private val _avenBusy = MutableStateFlow(false)
-    val avenBusy: StateFlow<Boolean> = _avenBusy.asStateFlow()
-    private val _aiStatus = MutableStateFlow<AiStatus?>(null)
-    val aiStatus: StateFlow<AiStatus?> = _aiStatus.asStateFlow()
     private val avenStore = ListSerializer(AvenLine.serializer())
 
     fun openAven() {
