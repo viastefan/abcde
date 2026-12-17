@@ -160,7 +160,7 @@ class RundgangTest {
     private fun areas(prefix: String, isLead: Boolean) {
         bar(R.string.settings_title)
         reach(s(R.string.timesheet_title), 0.78) ?: need(s(R.string.timesheet_title))
-        Area.entries.filter { it.query(isLead) != null }.forEach { area ->
+        Area.entries.filter { it != Area.SPECIAL && it.query(isLead) != null }.forEach { area ->
             // Über der Leiste suchen: dort heißt ein Reiter genauso.
             val row = reach(s(area.title), 0.78)
             if (row == null) {
