@@ -14,6 +14,12 @@ sleep $(( (SDK % 5) * 15 ))
 for t in mitarbeiter leitung; do
   # Jeder Durchgang beginnt wie frisch installiert.
   adb shell pm clear $APP || { echo "Emulator weg"; OK=1; break; }
+  # Ab Android 13 gilt die Sprache der App erst, wenn sie einmal lief.
+  if [ "$SDK" -ge 33 ]; then
+    adb shell am start -W -n $APP/de.schifta.app.MainActivity >/dev/null; sleep 8
+    adb shell cmd locale set-app-locales $APP --user 0 --locales de-DE; sleep 5
+    adb shell am force-stop $APP
+  fi
   timeout 1100 adb shell am instrument -w -e class de.schifta.app.RundgangTest#$t $APP.test/androidx.test.runner.AndroidJUnitRunner | tee ergebnis/$t.txt
   grep -q "^OK (" ergebnis/$t.txt || OK=1
   mkdir -p ergebnis/$t

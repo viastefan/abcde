@@ -799,7 +799,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
                         </span>
                       )}
                       <span className="block text-[14px] text-faint">
-                        {s.lat.toFixed(5)}, {s.lng.toFixed(5)} · Radius {s.radiusM} m
+                        Start im Umkreis von {s.radiusM} m
                       </span>
                     </span>
                     <span className="flex shrink-0 items-center gap-1.5">

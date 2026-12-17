@@ -12,6 +12,7 @@
  *   ?kind=all                                  alles von mir: Profil, Plan, Zeiten, Abwesenheiten, Löhne
  *   ?kind=security                             Konto, Geräte, Sicherheits-Vorgänge
  */
+import { readableSummary } from "@/lib/readable";
 import { shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { listAudit } from "@/lib/audit";
@@ -304,8 +305,3 @@ export async function GET(req: Request) {
 const same = (a?: string, b?: string) => (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
 
 /** Rohe ISO-Zeitstempel im Protokolltext als deutsche Uhrzeit lesbar machen. */
-function readableSummary(text: string): string {
-  return text.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/g, (iso) =>
-    new Date(iso).toLocaleString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + " Uhr",
-  );
-}

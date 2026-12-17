@@ -114,6 +114,7 @@ class RundgangTest {
     @Before
     fun start() {
         if (Build.VERSION.SDK_INT >= 33) context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags("de-DE")
+        Thread.sleep(1_500)
         val home = device.launcherPackageName
         device.pressHome()
         if (home != null) device.wait(Until.hasObject(By.pkg(home).depth(0)), 10_000)
@@ -190,7 +191,10 @@ class RundgangTest {
                 device.pressBack()
                 Thread.sleep(1_500)
             }
+            // Der Hinweis zum Standort kann spät kommen, dann gilt das erste Zurück ihm.
+            look(s(R.string.location_decline))?.let { it.click(); Thread.sleep(1_200) }
             device.pressBack()
+            if (find(s(R.string.tab_plan), 6_000) == null) device.pressBack()
             if (find(s(R.string.tab_plan), 8_000) == null) problems += "$prefix: zurück aus ${area.key} geht nicht"
         }
     }
