@@ -108,7 +108,7 @@ Geräteverwaltung → deinem Developer-Konto vertrauen.
   Banner. Nichts davon geht an den Server.
 - Server-Basis steht in `Schifta/AppConfig.swift`
   (`https://abcde-festag.vercel.app`) — nach dem Domain-Kauf dort auf
-  schifta.de umstellen.
+  stundello.de umstellen.
 
 ## Liquid Glass — ehrliche API-Lage
 

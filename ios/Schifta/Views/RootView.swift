@@ -79,11 +79,11 @@ struct LaunchView: View {
             .background(Verlauf(alwaysDark: true).opacity(leaveAt == nil ? 1 : 0))
             .ignoresSafeArea()
             .overlay(alignment: .bottom) {
-                // Ganz unten der Name in Weiß, klein geschrieben wie im Logo.
-                Text("stundello")
-                    .font(.system(size: 22, weight: .semibold))
-                    .tracking(-0.4)
-                    .foregroundStyle(Color.white.opacity(0.8))
+                // Ganz unten klein in Grau: der Name in Großbuchstaben (Stefan, 17.12.2026, 13:32 Uhr).
+                Text("STUNDELLO")
+                    .font(.system(size: 11, weight: .bold))
+                    .tracking(3.4)
+                    .foregroundStyle(Color(hex: 0xC9CBDA).opacity(0.8))
                     .padding(.bottom, 54)
                     .opacity(leaveAt == nil ? 1 : 0)
                     .allowsHitTesting(false)

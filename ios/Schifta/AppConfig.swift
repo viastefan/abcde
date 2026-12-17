@@ -8,18 +8,18 @@ enum AppConfig {
     /// true = Seitenmenü mit Hamburger (der frühere Stand, bleibt zum Zurückschalten).
     static let useSidebar = false
 
-    /// Live-Stand der Web-App. Mit www: schifta.de leitet dorthin weiter und verlöre dabei die Anmeldung.
-    static let baseURL = URL(string: "https://www.schifta.de")!
+    /// Live-Stand der Web-App. Mit www: stundello.de leitet dorthin weiter und verlöre dabei die Anmeldung.
+    static let baseURL = URL(string: "https://www.stundello.de")!
 
-    /// Bis 16.12.2026 lief die App hier; `APIClient` nimmt die Anmeldung einmal mit.
-    static let oldBaseURL = URL(string: "https://cleum.vercel.app")!
+    /// Hier lief die App früher (bis 16. und bis 17.12.2026); `APIClient` nimmt die Anmeldung einmal mit.
+    static let oldBaseURLs = ["https://www.schifta.de", "https://cleum.vercel.app"].compactMap { URL(string: $0) }
 
     /// Produktname, im Web zentral in `src/lib/brand.ts`.
     static let brandName = "Stundello"
 
     /// Rechtliches: in der App und schon vor der Anmeldung erreichbar.
-    static let privacyURL = URL(string: "https://www.schifta.de/datenschutz")!
-    static let imprintURL = URL(string: "https://www.schifta.de/impressum")!
+    static let privacyURL = URL(string: "https://www.stundello.de/datenschutz")!
+    static let imprintURL = URL(string: "https://www.stundello.de/impressum")!
 
     /// Kontakt laut Impressum der Web-App (Support und Meldungen aus dem Chat).
     static let supportEmail = "support@schifta.de"

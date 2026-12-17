@@ -1,6 +1,5 @@
 "use client";
 
-import Logo from "./Logo";
 import { useEffect, useState } from "react";
 
 /**
@@ -61,8 +60,17 @@ export default function WelcomeSplash() {
       style={{ background: "var(--st-dark, #05003f)" }}
     >
       <div className={`relative flex items-center ${phase === "leave" ? "splash-out" : "splash-in"}`}>
-        <Logo size={56} tone="light" className="is-weiss" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/stundello-s-weiss.svg" alt="" width={74} height={92} draggable={false} />
       </div>
+      {/* Ganz unten klein in Grau, wie beim Start der iPhone-App (Stefan, 17.12.2026, 13:32 Uhr). */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute left-0 right-0 text-center text-[11px] font-bold uppercase tracking-[0.3em]"
+        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 40px)", color: "rgb(201 203 218 / .8)" }}
+      >
+        Stundello
+      </span>
     </div>
   );
 }

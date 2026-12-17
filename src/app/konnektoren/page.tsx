@@ -6,7 +6,7 @@ import BrandLogo, { BRAND_NAME } from "@/components/BrandLogo";
 import SiteChat from "@/components/SiteChat";
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_APP_URL || "https://www.schifta.de"
+  process.env.NEXT_PUBLIC_APP_URL || "https://www.stundello.de"
 ).replace(/\/$/, "");
 const MCP_URL = `${SITE_URL}/api/mcp`;
 
