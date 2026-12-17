@@ -139,19 +139,12 @@ Die Anleitung auf Englisch einreichen (die Prüfer lesen Englisch):
 
 ## 9. Signieren und Hochladen
 
-1. **Upload-Schlüssel anlegen** (einmal, sicher aufbewahren, nie ins Repository):
-   ```bash
-   keytool -genkeypair -v -keystore schifta-upload.jks -alias schifta -keyalg RSA -keysize 4096 -validity 10000
-   ```
-2. `android/keystore.properties` anlegen (steht in `.gitignore`):
-   ```properties
-   storeFile=schifta-upload.jks
-   storePassword=…
-   keyAlias=schifta
-   keyPassword=…
-   ```
-3. **Bundle bauen:** `./gradlew bundleRelease` → `app/build/outputs/bundle/release/app-release.aab`
-   (R8 und Ressourcen-Verkleinerung sind an; Regeln in `app/proguard-rules.pro`).
+1. Android Studio öffnen, **Open**, den Ordner `android/` wählen und warten, bis unten nichts mehr lädt.
+2. **Build → Generate Signed App Bundle or APK → Android App Bundle → Create new…** Speicherort: Dokumente,
+   Name `fendara-upload.jks`, Alias `fendara`, Passwort frei wählen. **Datei und Passwort sichern** (Passwort-Manager).
+   Nie ins Repository.
+3. **Next → release → Create.** Das Ergebnis liegt in `android/app/release/app-release.aab`.
+   Für jede weitere Fassung vorher `versionCode` in `app/build.gradle.kts` um 1 erhöhen.
 4. **Play Console:** App anlegen, **Play App Signing** annehmen (Google hält den App-Schlüssel, der eigene
    Schlüssel ist nur der Upload-Schlüssel), das AAB in einen Test-Track laden.
 5. Vor dem ersten Upload: Release-Build auf einem echten Gerät durchspielen (Anmeldung, Schicht mit und ohne
@@ -159,8 +152,8 @@ Die Anleitung auf Englisch einreichen (die Prüfer lesen Englisch):
 6. **Neue private Entwicklerkonten** (nach dem 13.11.2023 angelegt): vor der Freigabe für die Produktion
    verlangt Google einen **geschlossenen Test mit mindestens 12 Testern, die 14 Tage am Stück** angemeldet
    sind. Erst danach lässt sich der Produktionszugang beantragen. Für Organisationskonten gilt das nicht.
-7. Für die Store-Seite nötig: Icon 512 × 512, Feature-Grafik 1024 × 500, mindestens zwei Telefon-Screenshots,
-   kurze und lange Beschreibung. In Texten und Bildern kein Grün, kein Orange, die verbotenen Wörter aus
+7. Für die Store-Seite nötig: Icon (`store/icon-512.png`), Feature-Grafik (`store/feature-1024x500.png`), Bilder (`store/bilder/`),
+   Texte (`store/texte.md`). In Texten und Bildern kein Grün, kein Orange, die verbotenen Wörter aus
    `AGENTS.md` meiden.
 
 ## 10. Richtlinie → Datei
@@ -192,6 +185,7 @@ Die Anleitung auf Englisch einreichen (die Prüfer lesen Englisch):
 **Geprüft bei jeder Änderung** (GitHub, `.github/workflows/android.yml`):
 
 - Debug- und Release-Build mit R8, Lint ohne Fehler.
+- Die verkleinerte Fassung (R8, wie im Store) startet im Emulator und meldet sich in der Demo an (`.github/smoke.py`).
 - `RundgangTest.kt` bedient die App im Emulator auf Android 8, 11, 14 und 16 mit dem Demo-Konto gegen den
   echten Server: Schicht starten, Pause, weiter, beenden, drehen, alle Reiter, Chat mit Regeln, alle Bereiche,
   abmelden. Bilder davon liegen auf dem Zweig `pruefstand`.

@@ -177,7 +177,7 @@ class RundgangTest {
                 texts = device.findObject(By.clazz("android.webkit.WebView"))?.findObjects(By.text(Pattern.compile("(?s).*\\S.*")))?.size ?: 0
                 if (texts >= 3) break
                 // Der eigene Hinweis zum Standort kommt vor jeder Frage des Systems.
-                look(s(R.string.location_decline))?.click()
+                if (look(s(R.string.location_title)) != null) reach(s(R.string.location_decline), 0.97)?.click()
                 Thread.sleep(1_000)
             }
             Thread.sleep(1_500)
@@ -294,12 +294,12 @@ class RundgangTest {
             problems += "$prefix: kein Eingabefeld"
         } else {
             field.click()
-            field.text = "Hallo vom Prüfstand"
+            field.text = "Danke euch, bis morgen"
             val send = device.wait(Until.findObject(By.desc(s(R.string.send))), 5_000)
             if (send == null) problems += "$prefix: Senden fehlt" else send.click()
             Thread.sleep(3_000)
             photo("$prefix-geschrieben")
-            if (!device.hasObject(By.text("Hallo vom Prüfstand"))) problems += "$prefix: Nachricht nicht zu sehen"
+            if (!device.hasObject(By.text("Danke euch, bis morgen"))) problems += "$prefix: Nachricht nicht zu sehen"
         }
         device.findObject(By.desc(s(R.string.close)))?.click()
         find(s(R.string.tab_today), 8_000)
