@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Alle Marken-Bilder aus scripts/logo (Stefan, 17.12.2026): python3 scripts/gen-icons.py
-App-Icon (iPhone, Android, Mac, Web-App): weißes S auf dem blauen Verlauf. Favicon und Logo: Glas-S ohne Grund.
+App-Icon (iPhone, Android, Mac, Web-App): weißes S auf dem blauen Verlauf. Favicon ebenso, Logo: Glas-S ohne Grund.
 Teilen-Bild und Google-Play-Banner: das Logo auf Blau. Die Iris gehört weiter nur Aven."""
 import base64, io
 from pathlib import Path
@@ -49,12 +49,12 @@ I = "public/icons/"
 for px in (16, 32, 48, 64, 192):
     for name in ("site-lm", "site-dm", "app-blue"):
         if (R / f"{I}fav-{name}-{px}.png").exists():
-            save(glass(px, 1), f"{I}fav-{name}-{px}.png")
+            save(app(px, .74, .225), f"{I}fav-{name}-{px}.png")
 for px in (16, 32, 48):
-    save(glass(px, 1), f"public/favicon-{px}.png")
-glass(48, 1).save(R / "public/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+    save(app(px, .74, .225), f"public/favicon-{px}.png")
+app(48, .74, .225).save(R / "public/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
 buf = io.BytesIO()
-glass(128, 1).save(buf, "PNG", optimize=True)
+app(128, .74, .225).save(buf, "PNG", optimize=True)
 svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><image width="100" height="100" href="data:image/png;base64,{base64.b64encode(buf.getvalue()).decode()}"/></svg>\n'
 for n in ("favicon", "favicon-site", "favicon-app"):
     (R / f"public/{n}.svg").write_text(svg)
@@ -74,11 +74,11 @@ save(GROUND.resize((432, 432), Image.LANCZOS), RES + "mipmap-xxxhdpi/ic_launcher
 mac = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
 mac.alpha_composite(app(824, radius=.225), (100, 100))
 save(mac, "desktop/build/icon.png")
-# Start am iPhone: das Glas-S, genau so groß wie in LaunchView.
+# Start am iPhone: das weiße S auf dem Verlauf, genau so groß wie in LaunchView.
 L = "ios/Schifta/Assets.xcassets/LaunchLogo.imageset/"
 (R / L).mkdir(parents=True, exist_ok=True)
 for k in (2, 3):
-    save(fit(MARK, 92 * k), f"{L}logo@{k}x.png")
+    save(fit(FLAT, 92 * k), f"{L}logo@{k}x.png")
 (R / L / "Contents.json").write_text('{"images":[{"idiom":"universal","scale":"1x"},{"filename":"logo@2x.png","idiom":"universal","scale":"2x"},{"filename":"logo@3x.png","idiom":"universal","scale":"3x"}],"info":{"author":"xcode","version":1}}')
 # Logo auf Blau: Teilen-Bild und Banner.
 blue = Image.open(R / "scripts/logo/marke-blau.jpg").convert("RGB")

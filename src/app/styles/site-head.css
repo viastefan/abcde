@@ -2512,13 +2512,13 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .site-scope.site-scope main .sk { width: min(100%, 360px); padding: 18px; border-radius: 30px; color: #fff; background: linear-gradient(160deg, #707076, #54545a); box-shadow: 0 30px 60px -34px rgba(0,0,0,.5); overflow: hidden; transition: background .6s; }
 .dark .site-scope.site-scope main .sk { background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.075)); }
 .site-scope.site-scope main .sk-top { display: flex; align-items: center; gap: 14px; }
-.site-scope.site-scope main .sk-ic { flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 17px; background: #fff; color: rgba(255,255,255,.12); }
+.site-scope.site-scope main .sk-ic { flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 17px; background: #fff; color: #14124a; }
 .site-scope.site-scope main .sk-ic svg { width: 28px; height: 28px; }
 .site-scope.site-scope main .sk-tt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .site-scope.site-scope main .sk-tt b { font-size: 21px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; -webkit-text-stroke: .3px currentColor; }
 .site-scope.site-scope main .sk-tt span { font-size: 14px; font-weight: 650; opacity: .78; }
 .site-scope.site-scope main .sk-chip { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255,255,255,.2); color: #fff; font: inherit; font-size: 13.5px; font-weight: 750; cursor: pointer; outline: none !important; }
-.site-scope.site-scope main .sk-start { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 54px; margin-top: 18px; border: 0; border-radius: 999px; background: #fff; color: rgba(255,255,255,.075); font: inherit; font-size: 17px; font-weight: 800; letter-spacing: -.02em; cursor: pointer; outline: none !important; transition: transform .3s cubic-bezier(.32,.72,0,1); }
+.site-scope.site-scope main .sk-start { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 54px; margin-top: 18px; border: 0; border-radius: 999px; background: #fff; color: #14124a; font: inherit; font-size: 17px; font-weight: 800; letter-spacing: -.02em; cursor: pointer; outline: none !important; transition: transform .3s cubic-bezier(.32,.72,0,1); }
 .site-scope.site-scope main .sk-start:hover { transform: scale(1.015); }
 .site-scope.site-scope main .sk-start:active { transform: scale(.98); }
 .site-scope.site-scope main .sk-start svg { display: block; }
@@ -2532,11 +2532,11 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .site-scope.site-scope main .sk-list li { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
 .site-scope.site-scope main .sk-list li b { font-size: 15.5px; font-weight: 700; letter-spacing: -.02em; }
 .site-scope.site-scope main .sk-chk { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.55); color: transparent; transition: background .4s, color .4s, box-shadow .4s; }
-.site-scope.site-scope main .sk-list li.is-on .sk-chk { background: #fff; color: rgba(255,255,255,.075); box-shadow: none; }
+.site-scope.site-scope main .sk-list li.is-on .sk-chk { background: #fff; color: #14124a; box-shadow: none; }
 .site-scope.site-scope main .sk-list li.is-on b { opacity: .6; }
 .site-scope.site-scope main .sk-act { display: flex; gap: 10px; margin-top: 14px; }
 .site-scope.site-scope main .sk-act button { flex: 1; height: 48px; border: 0; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; outline: none !important; }
-.site-scope.site-scope main .sk-go { background: #fff; color: rgba(255,255,255,.075); }
+.site-scope.site-scope main .sk-go { background: #fff; color: #14124a; }
 .site-scope.site-scope main .sk-end { background: rgba(255,255,255,.2); color: #fff; }
 @media (max-width: 860px) {
   .site-scope.site-scope main .fsl-card, .site-scope.site-scope main .fsl-card.is-rev { grid-template-columns: 1fr; flex-basis: calc(100vw - 48px); min-height: 0; }
@@ -2661,7 +2661,7 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .site-scope.site-scope main .sk-list li.is-in { opacity: 1; transform: none; }
 .site-scope.site-scope main .sk-list li b { flex: 1; min-width: 0; }
 .site-scope.site-scope main .sk-pr { flex: none; font-style: normal; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.2); }
-.site-scope.site-scope main .sk-pr.is-hoch { background: #fff; color: rgba(255,255,255,.075); }
+.site-scope.site-scope main .sk-pr.is-hoch { background: #fff; color: #14124a; }
 .site-scope.site-scope main .sk-pr.is-niedrig { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
 .site-scope.site-scope main .sk-next { margin: 10px 4px 0; font-size: 13px; line-height: 1.35; font-weight: 600; opacity: .62; }
 .site-scope.site-scope main .sk-sum { padding-top: 8px; text-align: center; }
@@ -4852,7 +4852,13 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 }
 
 /* ===== 23:20 Midnight: ein einziges tiefes Blau, fast Schwarz, für Seite und App ===== */
-html.dark, html.dark .site-scope, html.dark:has(.site-scope), html.dark .site-scope.site-scope.site-scope.site-scope {
+/* Die App behält ihr eigenes Dunkel mit deckenden Flächen, nur die Website liegt auf dem Verlauf. */
+html.dark {
+  --mn-0: #01030a; --mn-1: #070c1a; --mn-2: #0d1528; --mn-3: #141e36; --mn-ln: #131c32;
+  --color-paper: #01030a; --color-fill: #070c1a; --page-card: #070c1a; --color-line: #131c32; --color-divider: #050911;
+  --color-primary-soft: #101a31; --color-primary-faint: #0a1122; --color-secondary-soft: #121b33;
+}
+html.dark .site-scope, html.dark:has(.site-scope), html.dark .site-scope.site-scope.site-scope.site-scope {
   --mn-0: #05003f; --mn-1: rgba(255,255,255,.085); --mn-2: rgba(255,255,255,.075); --mn-3: rgba(255,255,255,.12); --mn-ln: rgba(255,255,255,.14);
   --color-paper: #05003f; --color-fill: rgba(255,255,255,.085); --page-card: rgba(255,255,255,.085); --color-line: rgba(255,255,255,.14); --color-divider: rgba(255,255,255,.07);
   --color-primary-soft: rgba(255,255,255,.11); --color-primary-faint: rgba(255,255,255,.07); --color-secondary-soft: rgba(255,255,255,.10);
@@ -5243,24 +5249,6 @@ html.company:not(.hero-on) body:has(.hero-stage) .site-head .site-btn { box-shad
    Dunkel: voller Verlauf Tiefblau/Violett → Blau → Türkis → Pfirsich (Milchglas, weich, ohne Muster).
    Hell: fast Weiß mit zarten Pastell-Schimmern (Hellblau/Türkis links, Pfirsich unten rechts).
    Eine Fläche (fixiert hinter allem), Farblogik in Variablen; Karten sind im Dunkeln Milchglas. */
-html {
-  --st-dark:
-    radial-gradient(70% 55% at 6% 100%, rgba(236, 140, 104, .95) 0%, rgba(236, 140, 104, 0) 62%),
-    radial-gradient(60% 50% at 96% 100%, rgba(238, 146, 110, .9) 0%, rgba(238, 146, 110, 0) 60%),
-    radial-gradient(70% 38% at 52% 92%, rgba(80, 172, 180, .85) 0%, rgba(80, 172, 180, 0) 70%),
-    radial-gradient(60% 40% at 12% 66%, rgba(58, 98, 170, .9) 0%, rgba(58, 98, 170, 0) 70%),
-    radial-gradient(55% 40% at 92% 58%, rgba(72, 140, 190, .85) 0%, rgba(72, 140, 190, 0) 70%),
-    radial-gradient(60% 38% at 88% 30%, rgba(40, 50, 160, .8) 0%, rgba(40, 50, 160, 0) 70%),
-    radial-gradient(50% 30% at 10% 14%, rgba(70, 40, 130, .55) 0%, rgba(70, 40, 130, 0) 70%),
-    linear-gradient(180deg, #040038 0%, #06004a 20%, #0b0b68 38%, #1a2c8c 54%, #2f5aa6 68%, #5a9db0 82%, #b69f93 100%);
-  --st-light:
-    radial-gradient(48% 38% at 0% 16%, rgba(202, 220, 246, .95) 0%, rgba(202, 220, 246, 0) 72%),
-    radial-gradient(34% 30% at 0% 44%, rgba(179, 218, 225, .85) 0%, rgba(179, 218, 225, 0) 72%),
-    radial-gradient(52% 40% at 100% 104%, rgba(255, 186, 154, .95) 0%, rgba(255, 186, 154, 0) 72%),
-    radial-gradient(34% 26% at 100% 82%, rgba(254, 226, 213, .9) 0%, rgba(254, 226, 213, 0) 72%),
-    radial-gradient(40% 24% at 30% 104%, rgba(222, 240, 243, .9) 0%, rgba(222, 240, 243, 0) 72%),
-    linear-gradient(#fff, #fff);
-}
 html:has(.site-scope)::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--st-light); }
 html.dark:has(.site-scope)::before { background: var(--st-dark); }
 html.company:has(.site-scope)::before { display: none; }
@@ -5280,7 +5268,7 @@ html .site-scope.site-scope .site-head .site-brand { top: 0 !important; }
 html:not(.company) .site-scope.site-scope.site-scope .vr-pin { background: transparent !important; }
 
 /* Dunkel auf dem Verlauf: Text weiß in Stufen, Karten als Milchglas mit feinem Ring */
-html.dark, html.dark .site-scope, html.dark:has(.site-scope), html.dark .site-scope.site-scope.site-scope.site-scope.site-scope { --color-soft: rgba(255, 255, 255, .82); --site-soft: rgba(255, 255, 255, .82); --color-faint: rgba(255, 255, 255, .6); --site-gray: rgba(255, 255, 255, .62); --color-ink: #fff; --site-link: #a9ccff; --site-link-h: #d0e2ff; }
+html.dark .site-scope, html.dark:has(.site-scope), html.dark .site-scope.site-scope.site-scope.site-scope.site-scope { --color-soft: rgba(255, 255, 255, .82); --site-soft: rgba(255, 255, 255, .82); --color-faint: rgba(255, 255, 255, .6); --site-gray: rgba(255, 255, 255, .62); --color-ink: #fff; --site-link: #a9ccff; --site-link-h: #d0e2ff; }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(.fsl-card, .afm .afm-stage, .sg-card, .kp-c, .uzb-in, .vr-stage[data-modus="app"], .kx-tile, .kx-tfc, .kx-wk, .dn-tile, .pt-card, .bzl-card, .kx-ab) { backdrop-filter: blur(22px) saturate(1.25); -webkit-backdrop-filter: blur(22px) saturate(1.25); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15) !important; }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top { background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .1)) !important; }
 

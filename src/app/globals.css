@@ -14,6 +14,7 @@
 @import "./styles/site-mp.css";
 @import "./styles/light.css";
 @import "./styles/site-head.css";
+@import "./styles/verlauf.css";
 
 /* Darkmode über die Klasse .dark am <html> (Theme-Wahl in den
    Einstellungen: Hell / Dunkel / System — lib/theme.ts). */

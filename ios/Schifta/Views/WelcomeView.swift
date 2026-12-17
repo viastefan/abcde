@@ -41,7 +41,7 @@ struct WelcomeView: View {
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.bottom, 6)
         }
-        .background(Palette.paper.ignoresSafeArea())
+        .background(Verlauf(veil: 0.4))
         .task { await perform() }
         .sheet(isPresented: $showLogin) {
             LoginView()

@@ -232,6 +232,8 @@ class RundgangTest {
         // Schicht: starten ohne Standort, Pause, weiter, beenden.
         // Im geteilten Demo-Raum kann noch eine Schicht laufen: erst beenden.
         if (find(s(R.string.start_shift), 6_000) == null && reach(s(R.string.end_shift), 0.8) != null) finish()
+        // Das Suchen nach „Beenden“ hat gescrollt, die Taste steht ganz oben.
+        top()
         // Ohne Plan und ohne letztes Objekt fragt die App zuerst, wo gearbeitet wird.
         if (find(s(R.string.start_shift), 8_000) == null) {
             (reach(s(R.string.choose_site), 0.8) ?: need(s(R.string.choose_site))).click()
@@ -297,7 +299,7 @@ class RundgangTest {
         photo("$prefix-aven")
         val idea = reach(s(if (prefix == "le") R.string.aven_idea_who else R.string.aven_idea_todo), 0.8)
         if (idea == null) problems += "$prefix: Aven ohne Vorschläge" else idea.click()
-        if (find(s(R.string.aven_report), 60_000) == null) problems += "$prefix: Aven antwortet nicht"
+        if (find(s(R.string.aven_report), 45_000) == null && reach(s(R.string.aven_report)) == null) problems += "$prefix: Aven antwortet nicht"
         Thread.sleep(1_500)
         photo("$prefix-aven-antwort")
         device.pressBack()

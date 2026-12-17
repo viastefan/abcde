@@ -59,7 +59,7 @@ struct RootView: View {
     }
 }
 
-/// Start (Stefan, 17.12.2026): das Glas-S, genau dort und so groß, wie das Startbild des Systems es zeigt
+/// Start (Stefan, 17.12.2026): das weiße S auf dem Verlauf, genau dort und so groß, wie das Startbild des Systems es zeigt
 /// (`LaunchLogo`, 92 Punkt hoch). Es atmet ganz leicht und löst sich auf, sobald die App geladen ist.
 struct LaunchView: View {
     let ready: Bool
@@ -76,14 +76,14 @@ struct LaunchView: View {
             .animation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true), value: breathe)
             .allowsHitTesting(false)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Palette.paper.opacity(leaveAt == nil ? 1 : 0))
+            .background(Verlauf(alwaysDark: true).opacity(leaveAt == nil ? 1 : 0))
             .ignoresSafeArea()
             .overlay(alignment: .bottom) {
-                // Ganz unten dezent in Grau: der Name in Großbuchstaben, klein.
-                Text("STUNDELLO")
-                    .font(.system(size: 11, weight: .bold))
-                    .tracking(3.4)
-                    .foregroundStyle(Color.gray.opacity(0.55))
+                // Ganz unten der Name in Weiß, klein geschrieben wie im Logo.
+                Text("stundello")
+                    .font(.system(size: 22, weight: .semibold))
+                    .tracking(-0.4)
+                    .foregroundStyle(Color.white.opacity(0.8))
                     .padding(.bottom, 54)
                     .opacity(leaveAt == nil ? 1 : 0)
                     .allowsHitTesting(false)
