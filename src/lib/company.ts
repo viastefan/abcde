@@ -272,7 +272,9 @@ export async function mergeCompany(before: Company, after: Company): Promise<Com
   const changed: Partial<Company> = {};
   const keys = new Set([...Object.keys(before), ...Object.keys(after)]) as Set<keyof Company>;
   for (const k of keys) {
-    if (JSON.stringify(before[k]) !== JSON.stringify(after[k])) {
+    // Neue Referenz zählt auch dann als Änderung, wenn die Aufrufer ein Objekt innerhalb der Liste verändert haben
+    // (z. B. site.clientEmail = …): dann stimmen `before` und `after` inhaltlich schon überein.
+    if (before[k] !== after[k] || JSON.stringify(before[k]) !== JSON.stringify(after[k])) {
       (changed as Record<string, unknown>)[k] = after[k];
     }
   }

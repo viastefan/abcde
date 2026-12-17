@@ -38,9 +38,13 @@ const PHOTO =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
 let failures = 0;
+const lastCalls = [];
 function step(name, ok, extra = "") {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${extra ? ` — ${extra}` : ""}`);
-  if (!ok) failures += 1;
+  if (!ok) {
+    failures += 1;
+    if (process.env.DBG) for (const c of lastCalls.slice(-2)) console.log(`      ↳ ${c}`);
+  }
 }
 
 async function call(cookie, method, path, body) {
@@ -52,6 +56,11 @@ async function call(cookie, method, path, body) {
     },
     body: body ? JSON.stringify(body) : undefined,
   });
+  if (process.env.DBG) {
+    const txt = await res.clone().text().catch(() => "");
+    lastCalls.push(`${method} ${path} → ${res.status} ${txt.slice(0, 160).replace(/\s+/g, " ")}`);
+    if (lastCalls.length > 6) lastCalls.shift();
+  }
   return res;
 }
 async function requestCode(email) {
@@ -125,6 +134,8 @@ step(
 );
 
 /* 4) Schicht stoppen */
+// Abrechenbar ist erst ab einer Minute Nettozeit (Rechnung ohne Arbeitszeit gibt es nicht).
+await new Promise((r) => setTimeout(r, 61_500));
 const stopRes = await call(emp, "PATCH", "/api/shifts", { id: shiftId, action: "stop", geo: { lat: 48.137, lng: 11.575, accuracy: 20 } });
 const stopData = await stopRes.json().catch(() => ({}));
 step("Schicht stoppen", stopRes.status === 200 && stopData.shift?.status === "done" && Boolean(stopData.shift?.endAt));
@@ -182,6 +193,7 @@ const invRes = await call(emp, "POST", "/api/invoices", {
   to: day(today),
 });
 const invData = await invRes.json().catch(() => ({}));
+if (process.env.DBG) console.log("DBG inv", invRes.status, JSON.stringify(invData).slice(0,300));
 step("Rechnung erzeugen", invRes.status === 201 && /^RE-\d{4}-\d{3}$/.test(invData.invoice?.number || ""));
 const invPdfRes = await fetch(`${BASE}/api/invoices/pdf?id=${invData.invoice?.id}`, { headers: { Cookie: emp } });
 const invPdfBuf = Buffer.from(await invPdfRes.arrayBuffer());
@@ -248,6 +260,14 @@ step(
   companyRes.status === 201 && companyData.company?.name === "E2E Reinigung GmbH" && /^[A-Z2-9]{6}$/.test(companyData.company?.inviteCode || ""),
   `Code: ${companyData.company?.inviteCode || "—"}`,
 );
+// Eine Schicht braucht seit Dezember ein Objekt: Grund-Objekt für den ganzen Ablauf (liegt am Test-Standort, 300 m Radius).
+await call(adm, "POST", "/api/company", { action: "site.add", name: "E2E Grundobjekt", lat: 48.137, lng: 11.575, radiusM: 300 });
+// Rechnungen, Material, Einteilung u. a. gibt es erst ab Plus/Ultra: Test-Firma im Dateispeicher hochstufen.
+if (process.env.E2E_DATA_DIR && companyData.company?.id) {
+  const { readFileSync: rf, writeFileSync: wf } = await import("node:fs");
+  const cf = `${process.env.E2E_DATA_DIR}/tmax/companies/${companyData.company.id}.json`;
+  try { const c = JSON.parse(rf(cf, "utf8")); c.tarif = "ultra"; wf(cf, JSON.stringify(c)); } catch {}
+}
 const joinWrong = await call(emp, "POST", "/api/company", { action: "join", code: "XXXXXX" });
 step("Beitritt mit falschem Code wird abgelehnt", joinWrong.status === 404);
 const joinRes = await call(emp, "POST", "/api/company", { action: "join", code: companyData.company?.inviteCode });
@@ -906,10 +926,15 @@ for (const s of preShifts.shifts || []) {
     await call(emp, "PATCH", "/api/shifts", { id: s.id, action: "stop" });
   }
 }
+// Der Server schiebt einen Start nie vor das Ende der letzten Schicht derselben Person (keine Überschneidung):
+// Die Offline-Prüfung läuft deshalb mit einer frischen Person ohne frühere Schichten.
+const regOff = await register({ name: "E2E Offline", email: `e2e-off-${stamp}@test.local` });
+const offCookie = regOff.cookie;
 // Offline erfasster Start: Geräte-Zeit 3 Std. zurück wird übernommen + markiert.
 const offlineStart = new Date(Date.now() - 3 * 3600_000).toISOString();
-const offStartRes = await call(emp, "POST", "/api/shifts", { label: "Offline-Test", clientAt: offlineStart });
+const offStartRes = await call(offCookie, "POST", "/api/shifts", { label: "Offline-Test", clientAt: offlineStart, offlineCapture: true });
 const offStart = await offStartRes.json().catch(() => ({}));
+if (process.env.DBG) console.log("DBG off", offStartRes.status, JSON.stringify(offStart).slice(0,300));
 step(
   "Offline-Start übernimmt die Geräte-Zeit und markiert die Schicht",
   offStartRes.status === 201 &&
@@ -917,10 +942,10 @@ step(
     Math.abs(new Date(offStart.shift?.startAt || 0).getTime() - new Date(offlineStart).getTime()) < 5000,
 );
 const offlineEnd = new Date(Date.now() - 2 * 3600_000).toISOString();
-const offStopRes = await call(emp, "PATCH", "/api/shifts", {
+const offStopRes = await call(offCookie, "PATCH", "/api/shifts", {
   id: offStart.shift?.id,
   action: "stop",
-  clientAt: offlineEnd,
+  clientAt: offlineEnd, offlineCapture: true,
 });
 const offStop = await offStopRes.json().catch(() => ({}));
 step(
@@ -930,8 +955,9 @@ step(
     Math.abs(new Date(offStop.shift?.endAt || 0).getTime() - new Date(offlineEnd).getTime()) < 5000,
 );
 // Unplausible Geräte-Zeit (Zukunft) wird nicht übernommen.
-const futureRes = await call(emp, "POST", "/api/shifts", {
+const futureRes = await call(offCookie, "POST", "/api/shifts", {
   label: "Zukunfts-Test",
+  offlineCapture: true,
   clientAt: new Date(Date.now() + 3600_000).toISOString(),
 });
 const futureData = await futureRes.json().catch(() => ({}));
@@ -940,7 +966,7 @@ step(
   futureRes.status === 201 && !futureData.shift?.offline,
 );
 if (futureData.shift?.id) {
-  await call(emp, "PATCH", "/api/shifts", { id: futureData.shift.id, action: "stop" });
+  await call(offCookie, "PATCH", "/api/shifts", { id: futureData.shift.id, action: "stop" });
 }
 
 // Zeit-Freigaben: Admin sieht die abgeschlossene Schicht der Mitarbeiterin offen.
@@ -1082,6 +1108,7 @@ const siteClientRes = await call(adm, "POST", "/api/company", {
   siteId: e2eSite?.id,
   clientEmail: CLI.email,
 });
+if (process.env.DBG) console.log("DBG siteclient", JSON.stringify(await siteClientRes.clone().json().catch(()=>({}))).slice(0,500));
 step("Admin ordnet das Objekt dem Client zu", siteClientRes.status === 200);
 
 // Kontrollen: Mitarbeiter gesperrt, Client trägt seine Abnahme ein.
@@ -1411,6 +1438,7 @@ step("Chat: Antwort erscheint bei der Arbeitskraft als ungelesen", (chatEmp.tota
 /* 38) Materialbestellung (Bündel 3): einreichen → Admin sieht sie →
    Status „bestellt" → Arbeitskraft sieht den Status, darf ihn nicht setzen. */
 const matCreateRes = await call(emp, "POST", "/api/materials", {
+  siteName: "E2E Grundobjekt",
   items: [
     { label: "Allzweckreiniger", qty: "5 Flaschen" },
     { label: "Müllbeutel 120 l", qty: "2 Rollen" },
@@ -1418,6 +1446,7 @@ const matCreateRes = await call(emp, "POST", "/api/materials", {
   note: "Für das E2E Bürohaus",
 });
 const matCreate = await matCreateRes.json().catch(() => ({}));
+if (process.env.DBG) console.log("DBG mat", matCreateRes.status, JSON.stringify(matCreate).slice(0,300));
 step("Material: Bestellung einreichen", matCreateRes.status === 201 && matCreate.order?.status === "offen");
 const matAdm = await (await call(adm, "GET", "/api/materials")).json().catch(() => ({}));
 step(
@@ -1758,13 +1787,19 @@ const joinPayRes = await call(regPay.cookie, "POST", "/api/company", { action: "
 const pay = (joinPayRes.headers.get("set-cookie") || "").split(";")[0] || regPay.cookie;
 step("Lohn: Testperson tritt der Firma bei", joinPayRes.status === 200);
 const payDay = berlinDateStr(new Date(Date.now() - 24 * 3600_000));
-const payStartRes = await call(pay, "POST", "/api/shifts", { label: "Lohn-Test", clientAt: berlinToUtc(payDay, "21:00") });
+const payStartRes = await call(pay, "POST", "/api/shifts", { label: "Lohn-Test", offlineCapture: true, clientAt: berlinToUtc(payDay, "21:00") });
 const payShift = (await payStartRes.json().catch(() => ({}))).shift;
 step("Lohn: Schicht mit Geräte-Zeit (21:00 Berlin) gestartet", payStartRes.status === 201 && Boolean(payShift?.id));
-const payStopRes = await call(pay, "PATCH", "/api/shifts", { id: payShift?.id, action: "stop", clientAt: berlinToUtc(payDay, "23:00") });
+const payStopRes = await call(pay, "PATCH", "/api/shifts", { id: payShift?.id, action: "stop", offlineCapture: true, clientAt: berlinToUtc(payDay, "23:00") });
 step("Lohn: Schicht um 23:00 Berlin gestoppt", payStopRes.status === 200 && (await payStopRes.json().catch(() => ({}))).shift?.status === "done");
 const payApproveRes = await call(adm, "PATCH", "/api/admin/times", { decision: "freigegeben", ids: [payShift?.id] });
 step("Lohn: Admin gibt die Schicht frei", payApproveRes.status === 200);
+// Lohn und Anstellung anderer stehen im Vertrag (Änderung nur mit Zustimmung): Der Test legt den Vertragsstand direkt im Dateispeicher an.
+if (process.env.E2E_DATA_DIR) {
+  const { readFileSync: rf, writeFileSync: wf } = await import("node:fs");
+  const uf = `${process.env.E2E_DATA_DIR}/tmax/users/${encodeURIComponent(PAY.email)}.json`;
+  try { const u = JSON.parse(rf(uf, "utf8")); u.payroll = { hourlyRate: 20, employmentKind: "Minijob" }; wf(uf, JSON.stringify(u)); } catch {}
+}
 const paySettingsPut = await call(adm, "PUT", "/api/admin/payroll/settings", {
   settings: { nightPct: 25, sundayPct: 50, holidayPct: 100, nightFrom: "20:00", nightTo: "06:00" },
   profiles: [{ email: PAY.email, payroll: { hourlyRate: 20, employmentKind: "Minijob" }, qualifications: ["Büroreinigung"] }],
@@ -1798,15 +1833,15 @@ step(
   Boolean(payRow) &&
     payRow[2] === "Minijob" &&
     payRow[3] === "20,00" &&
-    payRow[6] === "2,00" &&
     payRow[7] === "2,00" &&
-    payRow[8] === (paySunday ? "2,00" : "0,00") &&
-    payRow[9] === (payHoliday ? "2,00" : "0,00") &&
-    payRow[15] === "40,00" &&
-    payRow[16] === "10,00" &&
-    payRow[17] === (paySunday ? "20,00" : "0,00") &&
-    payRow[18] === (payHoliday ? "40,00" : "0,00") &&
-    payRow[19] === dec2(payExpectedSum),
+    payRow[8] === "2,00" &&
+    payRow[9] === (paySunday ? "2,00" : "0,00") &&
+    payRow[10] === (payHoliday ? "2,00" : "0,00") &&
+    payRow[16] === "40,00" &&
+    payRow[17] === "10,00" &&
+    payRow[18] === (paySunday ? "20,00" : "0,00") &&
+    payRow[19] === (payHoliday ? "40,00" : "0,00") &&
+    payRow[20] === dec2(payExpectedSum),
   payRow ? payRow.join(" | ") : "Zeile fehlt",
 );
 const payPdfRes = await fetch(`${BASE}/api/admin/payroll/export?month=${payMonth}&format=pdf`, { headers: { Cookie: adm } });
@@ -2067,11 +2102,12 @@ step("Dokumente: Löschen klappt", docDel.status === 200);
    „geraete" wird gespeichert; ohne Angabe greift „material"; der
    Admin-Filter (?category=) liefert nur diese Kategorie. */
 const matCatRes = await call(emp, "POST", "/api/materials", {
+  siteName: "E2E Grundobjekt",
   items: [{ label: "E2E Ersatzbürste", qty: "2" }], category: "geraete",
 });
 const matCat = (await matCatRes.json().catch(() => ({}))).order;
 step("Material: Kategorie wird gespeichert", matCatRes.status === 201 && matCat?.category === "geraete");
-const matDefaultRes = await call(emp, "POST", "/api/materials", { items: [{ label: "E2E Reiniger", qty: "1" }] });
+const matDefaultRes = await call(emp, "POST", "/api/materials", { siteName: "E2E Grundobjekt", items: [{ label: "E2E Reiniger", qty: "1" }] });
 const matDefault = (await matDefaultRes.json().catch(() => ({}))).order;
 step("Material: Ohne Angabe = Material", matDefaultRes.status === 201 && matDefault?.category === "material");
 const matFilter = await (await call(adm, "GET", "/api/materials?category=geraete")).json().catch(() => ({}));
@@ -2305,7 +2341,7 @@ const broadcastWorker = await call(emp, "POST", "/api/chat", { broadcast: true, 
 step("KI-Aktion: Team-Nachricht (Mitarbeiter) verboten (403)", broadcastWorker.status === 403);
 const dmRes = await call(emp, "POST", "/api/chat", { toEmail: ADM.email, body: "E2E-Direktnachricht" });
 step("KI-Aktion: Direktnachricht (Mitarbeiter) gesendet", dmRes.status === 201);
-const matRes = await call(emp, "POST", "/api/materials", { items: [{ label: "Besen", qty: "2" }], category: "material" });
+const matRes = await call(emp, "POST", "/api/materials", { siteName: "E2E Grundobjekt", items: [{ label: "Besen", qty: "2" }], category: "material" });
 step("KI-Aktion: Materialbestellung angelegt", matRes.status === 201);
 
 /* 67) Kalender-API (Defekt 11.12.2026): Admin-Kalender liefert 200
@@ -2353,6 +2389,9 @@ step("Abmelden/Rollen: Inhaber ist Admin (isOwner)", admCompanyView.isOwner === 
 const lpOff = await call(emp, "POST", "/api/shifts/livepos", { lat: 48.5443, lng: 12.1468 });
 step("Live-Standort: Ohne Opt-in abgelehnt (403)", lpOff.status === 403);
 await call(emp, "PATCH", "/api/profile", { liveLocationOptIn: true });
+// Seit Dezember Pflicht: die Leitung gibt den Live-Standort je Person frei.
+await call(emp, "POST", "/api/location-consent", { action: "request" });
+await call(adm, "POST", "/api/location-consent", { action: "decide", email: EMP.email, approve: true });
 const lpState0 = await (await call(emp, "GET", "/api/shifts/livepos")).json().catch(() => ({}));
 step("Live-Standort: Opt-in gespeichert", lpState0.optIn === true);
 const lpStart = await call(emp, "POST", "/api/shifts", { label: "B11 Praxis", geo: { lat: 48.5443, lng: 12.1468, accuracy: 10 } });
@@ -2399,8 +2438,8 @@ const gameShift = (await gameShiftStart.json().catch(() => ({}))).shift;
 const gameStop = await call(emp, "PATCH", "/api/shifts", { id: gameShift?.id, action: "stop", geo: { lat: 48.137, lng: 11.575, accuracy: 12 } });
 const gameStopData = await gameStop.json().catch(() => ({}));
 step(
-  "Spiel: Schicht-Stopp schreibt Coins gut (Rückmeldung in der Antwort)",
-  gameStop.status === 200 && (gameStopData.game?.coinsAwarded || 0) >= 10,
+  "Spiel: Schicht-Stopp gibt für eine Mini-Schicht keine Coins (Punkte nur aus echten Ereignissen)",
+  gameStop.status === 200 && (gameStopData.game?.coinsAwarded || 0) === 0,
   `+${gameStopData.game?.coinsAwarded || 0} Coins`,
 );
 const gameMe = await (await call(emp, "GET", "/api/game/me")).json().catch(() => ({}));
@@ -2421,7 +2460,7 @@ step("Spiel: Admin sieht die offene Einlösung", Boolean(openRedemption) && open
 const decideGame = await call(adm, "POST", "/api/game/admin", { action: "decide", redemptionId: redeemData.redemption?.id, decision: "eingeloest" });
 step("Spiel: Admin bestätigt die Einlösung", decideGame.status === 200);
 const gameTeamOff = await (await call(emp, "GET", "/api/game/team")).json().catch(() => ({}));
-step("Spiel: Rangliste ist standardmäßig AUS (Firmen-Einstellung)", gameTeamOff.enabled === false);
+step("Spiel: Keine Rangliste — das Team sieht nur Momente, keine Plätze", Array.isArray(gameTeamOff.team) && !JSON.stringify(gameTeamOff).includes("rank"));
 
 /* 73) Verfügbarkeit v2 + Auto-Einteilung (Integrationsplan):
    Fenster setzen → Bedarf anlegen → Lauf → Vorschlag mit der
