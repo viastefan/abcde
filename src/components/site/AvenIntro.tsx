@@ -116,7 +116,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
   useEffect(() => {
     const mob = window.matchMedia("(max-width: 699px)").matches;
     const hoch = window.innerHeight;
-    setIrisGr(Math.round(Math.max(120, Math.min(mob ? 172 : 250, hoch * (mob ? 0.17 : 0.22)))));
+    setIrisGr(Math.round(Math.max(110, Math.min(mob ? 150 : 176, hoch * (mob ? 0.15 : 0.17)))));
   }, []);
   const gestartet = useRef(false);
   const [step, setStep] = useState(0);

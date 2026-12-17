@@ -64,44 +64,41 @@ export default function SiteSchutz() {
         <article className="sg-card">
           <div className="sg-tx"><span className="sg-ti"><img src="/icons3d/bunt/objekte.png" alt="" width={56} height={56} draggable={false} /></span><h3>{t("site.schutz.s1t")}</h3><p>{t("site.schutz.s1p")}</p></div>
           <div className="sg-vis" aria-hidden>
-            <div className="sg-geo">
+            <div className="s2 s2-map">
               <MapArt mode="geo" />
-              <span className="sg-live"><u />Live</span>
-              <span className="sg-m">12 m</span>
-            </div>
-            <div className="sg-c sg-ort">
-              <span className="sg-logos"><span className="sg-lg"><Pin /></span><span className="sg-lg"><Karten /></span></span>
-              <span className="sg-ct"><b>Büro am Stadtpark</b>
-                <small className="sg-st"><em>{t("site.schutz.g.pruef")}</em><em>{t("site.schutz.g.ok")}</em></small>
-              </span>
-              <span className="sg-ok"><Haken /></span>
+              <span className="s2-live"><u />Live</span>
+              <div className="s2-ort">
+                <span className="s2-ok"><Haken /></span>
+                <span className="s2-ot"><b>Büro am Stadtpark</b><small>{t("site.schutz.g.ok")} · 12 m</small></span>
+              </div>
             </div>
           </div>
         </article>
         <article className="sg-card">
           <div className="sg-tx"><span className="sg-ti"><img src="/icons3d/bunt/dokumente.png" alt="" width={56} height={56} draggable={false} /></span><h3>{t("site.schutz.s2t")}</h3><p>{t("site.schutz.s2p")}</p></div>
           <div className="sg-vis" aria-hidden>
-            <div className="sg-pk">
-              <div className="pk-kopf"><Iris state="generating" size={26} tone="blau" /><span>{t("site.schutz.g.aven")}</span><em className="pk-seal"><Schloss />{t("site.schutz.g.lock")}</em></div>
-              {rows.map(([z, k, o], n) => (
-                <div key={z} className={`pk-row pk-r${n}${n === 2 ? " is-last" : ""}`}>
-                  <i className="pk-ic"><Ico k={k} /></i>
-                  <span className="pk-tx"><b>{t(`site.schutz.g.${k}`)}</b><small>{o}</small></span>
-                  <time className="pk-t">{z}</time>
-                </div>
-              ))}
+            <div className="s2 s2-log">
+              <div className="s2-kopf"><Iris state="generating" size={22} tone="blau" /><span>{t("site.schutz.g.aven")}</span><em><Schloss />{t("site.schutz.g.lock")}</em></div>
+              <ol>
+                {rows.map(([z, k, o], n) => (
+                  <li key={z} className={`s2-r s2-r${n}`}>
+                    <time>{z}</time>
+                    <i className={`s2-pt is-${k}`} />
+                    <span className="s2-rt"><b>{t(`site.schutz.g.${k}`)}</b><small>{o}</small></span>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         </article>
         <article className="sg-card">
           <div className="sg-tx"><span className="sg-ti"><img src="/icons3d/bunt/vertrag.png" alt="" width={56} height={56} draggable={false} /></span><h3>{t("site.schutz.s3t")}</h3><p>{t("site.schutz.s3p")}</p></div>
           <div className="sg-vis" aria-hidden>
-            <div className="sg-c sg-lohn">
-              <span className="sg-lohn-k"><b>{t("site.schutz.g.avertrag")}</b><small>{t("site.schutz.g.lohn")}</small></span>
-              <span className="sg-lock"><Schloss />{t("site.schutz.g.lock")}</span>
-              <span className="sg-lohn-z"><b className="sg-zahl">18,00 €</b><small>{t("site.schutz.g.pro")}</small></span>
+            <div className="s2 s2-lohn">
+              <div className="s2-lk"><span><b>{t("site.schutz.g.avertrag")}</b><small>{t("site.schutz.g.lohn")}</small></span><em><Schloss />{t("site.schutz.g.lock")}</em></div>
+              <p className="s2-zahl"><b>18,00 €</b><small>{t("site.schutz.g.pro")}</small></p>
+              <div className="s2-hint"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z" /><path d="M13.5 6.5l4 4" /></svg><span>{t("site.schutz.g.hint")}</span></div>
             </div>
-            <div className="sg-c sg-hint"><Schloss /><span>{t("site.schutz.g.hint")}</span></div>
           </div>
         </article>
       </div>

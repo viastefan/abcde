@@ -15,7 +15,7 @@ const H = "/media/serie/handy/";
 const VQ = 7;  // Version der Videodateien (Cache)
 const PQ = 8;  // Version der Poster
 const VIDS: readonly Vid[] = [
-  { id: 5, m: "desktop", dur: 18, real: `${D}anmelden-schicht-ablauf`, poster: `${D}anmelden-schicht-ablauf-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
+  { id: 5, m: "desktop", dur: 18, real: `${D}anmelden-schicht-ablauf-2`, poster: `${D}anmelden-schicht-ablauf-2-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
   { id: 3, m: "desktop", dur: 10, real: `${D}stundenzettel`, poster: `${D}stundenzettel-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
   { id: 4, m: "desktop", dur: 10, real: `${D}aufgaben-vor-ort`, poster: `${D}aufgaben-vor-ort-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
   { id: 0, m: "desktop", dur: 18, real: `${D}alles-im-blick`, poster: `${D}alles-im-blick-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
@@ -36,6 +36,8 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   const vid = useRef<HTMLVideoElement>(null);
   const [sel, setSel] = useState(0);
   const [modus, setModus] = useState<"desktop" | "app">("desktop");
+  // Am Handy startet die Reihe mit den App-Videos: der Laptop-Bildschirm wäre dort zu klein zum Lesen (Stefan, 17.12.2026).
+  useEffect(() => { if (window.matchMedia("(max-width: 699px)").matches) setModus("app"); }, []);
   const stage = useRef<HTMLDivElement>(null);
   // Handy (bis 860 px): beim Laden direkt die App-Fassung, sonst Desktop.
   // Beim Ankommen immer Desktop zeigen, auch mobil (Stefan, 16.12.2026, 22:46).
