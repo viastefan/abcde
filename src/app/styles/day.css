@@ -567,3 +567,28 @@ html.dark { --color-danger: #ff8378; }
 @media (prefers-reduced-motion: reduce) { .tsf * { animation: none !important; } }
 .plan-firm { margin-top: 10px; font-size: 25px; font-weight: 800; line-height: 1.08; letter-spacing: -.035em; }
 .tc2-grid[hidden] { display: none; }
+
+/* Bestellung: Bild, was und wie viel, darunter der Weg gemeldet, bestellt, da. */
+.mo { position: relative; padding: 20px; border-radius: 32px; background: var(--color-card, #f4f4f6); }
+.dark .mo { background: rgba(160, 185, 255, .07); }
+.mo.is-done { opacity: .7; }
+.mo-top { display: flex; align-items: center; gap: 14px; }
+.mo-pic { display: grid; place-items: center; flex: none; width: 60px; height: 60px; border-radius: 21px; background: var(--color-fill); }
+.mo-pic img { width: 42px; height: 42px; object-fit: contain; }
+.mo-top ul { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.mo-top li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 20px; line-height: 1.25; letter-spacing: -.02em; }
+.mo-top b { font-weight: 800; overflow-wrap: anywhere; }
+.mo-top em { flex: none; font-style: normal; font-weight: 800; color: var(--color-soft); font-variant-numeric: tabular-nums; }
+.mo-note { margin-top: 14px; font-size: 17px; font-weight: 600; }
+.mo-way { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
+.mo-way li { padding-top: 15px; position: relative; font-size: 15px; font-weight: 600; color: var(--color-soft); white-space: nowrap; }
+.mo-way li::before { content: ""; position: absolute; inset: 0 0 auto; height: 7px; border-radius: 9px; background: var(--color-fill); }
+.mo-way .is-on::before { background: #0a60e8; }
+.dark .mo-way .is-on::before { background: #6ca8ff; }
+.mo-way .is-now { font-weight: 800; color: var(--color-ink); }
+.mo-way.is-urgent .is-on::before { background: var(--color-danger); }
+.mo-way.is-urgent .is-now { color: var(--color-danger); }
+.mo-who { display: flex; flex-direction: column; margin-top: 18px; font-size: 15px; font-weight: 600; color: var(--color-soft); }
+.mo-who b { font-size: 17px; font-weight: 700; color: var(--color-ink); }
+.mo-back { position: absolute; right: 20px; bottom: 20px; min-height: 46px; padding: 0 18px; border-radius: 99px; background: var(--color-fill); color: var(--color-ink); font-size: 15px; font-weight: 700; }
+.dark .mo-pic, .dark .mo-back, .dark .mo-way li:not(.is-on)::before { background: rgba(160, 185, 255, .14); }

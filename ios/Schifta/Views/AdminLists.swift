@@ -264,6 +264,11 @@ struct MaterialNativeView: View {
         AreaShell(title: T("Material"), loaded: loaded, isEmpty: items.isEmpty, failed: failed,
                   icon: "i3d-putzmittel", emptyTitle: T("Alles da?"), emptyText: T("Tippe an, was fehlt."), emptyMore: AnyView(quick), onRefresh: load) {
             ForEach(items) { o in order(o) }
+            VStack(spacing: 16) {
+                Text(T("Fehlt noch etwas?")).font(.pt(21, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                quick
+            }
+            .frame(maxWidth: .infinity).padding(.top, 26)
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { start = Start(label: nil) } label: { HeadIcon("plus") }.accessibilityLabel(T("Neu")) } }
         .sheet(item: $start) { st in MaterialNewSheet(first: st.label, onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }
@@ -287,43 +292,52 @@ struct MaterialNativeView: View {
     private func chip(_ label: String) -> some View { PickChip(label, on: false) { start = Start(label: label) } }
 
     private func order(_ o: MaterialOrderRow) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .top, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        ForEach(Array((o.items ?? []).enumerated()), id: \.offset) { _, l in
-                            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                Text((l.qty ?? "").isEmpty ? "1" : l.qty ?? "").font(.pt(18, .heavy)).monospacedDigit().foregroundStyle(Palette.soft).frame(minWidth: 22, alignment: .leading)
-                                Text(l.label ?? "").font(.pt(18, .bold)).foregroundStyle(Palette.ink)
-                            }
+        let lines = o.items ?? []
+        let done = o.status == "erledigt"
+        return VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .center, spacing: 14) {
+                Image("i3d-putzmittel").resizable().scaledToFit().frame(width: 44, height: 44)
+                    .frame(width: 64, height: 64).background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                VStack(alignment: .leading, spacing: 5) {
+                    ForEach(Array(lines.enumerated()), id: \.offset) { _, l in
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Text(l.label ?? "").font(.pt(21, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
+                            Text("\((l.qty ?? "").isEmpty ? "1" : l.qty ?? "1") ×").font(.pt(19, .heavy)).monospacedDigit().foregroundStyle(Palette.soft).fixedSize()
                         }
                     }
-                    Spacer(minLength: 8)
-                    switch o.status { case "erledigt": pill(T("Erledigt"), Color(hex: 0x2F7DE1)); case "bestellt": pill(T("Bestellt"), Palette.live); default: pill(T("Offen"), Palette.soft) }
-                }
-                if o.siteName != nil || o.urgent == true {
-                    HStack(spacing: 8) {
-                        if let site = o.siteName, !site.isEmpty {
-                            Label(site, systemImage: "mappin.and.ellipse").font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink).lineLimit(1)
-                        }
-                        if o.urgent == true { pill(T("Dringend"), Palette.danger) }
-                    }
-                }
-                if let n = o.note, !n.isEmpty { Text(n).font(Typo.body).foregroundStyle(Palette.ink) }
-                Text([o.userName, dateText(o.createdAt)].compactMap { $0 }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft)
-                // Nur der nächste Schritt, nicht drei Knöpfe nebeneinander.
-                if state.lens == .admin, o.status != "erledigt" {
-                    let next = o.status == "bestellt" ? "erledigt" : "bestellt"
-                    Button { Haptics.tap(); setStatus(o, next) } label: {
-                        Text(next == "erledigt" ? T("Ist da") : T("Als bestellt markieren")).font(Typo.strong).foregroundStyle(Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 50).background(Palette.fill, in: Capsule())
-                    }
-                    .buttonStyle(PressStyle())
-                } else if state.lens != .admin, o.status == "offen", o.userEmail?.lowercased() == state.me?.email.lowercased() {
-                    Button { cancel(o) } label: { Text(T("Zurückziehen")).font(Typo.strong).foregroundStyle(Palette.danger).frame(minHeight: 44) }.buttonStyle(PressStyle())
                 }
             }
+            if let n = o.note, !n.isEmpty { Text(n).font(Typo.body).foregroundStyle(Palette.ink) }
+            MaterialTrack(step: done ? 2 : o.status == "bestellt" ? 1 : 0, urgent: o.urgent == true && !done)
+            HStack(spacing: 10) {
+                if let site = o.siteName, !site.isEmpty { SitePhotoBadge(name: site, size: 34) }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text((o.siteName ?? "").isEmpty ? T("Alle Objekte") : o.siteName ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text([o.userName, dateText(o.createdAt)].compactMap { $0 }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                }
+                Spacer(minLength: 8)
+                if mine(o) {
+                    Button { Haptics.tap(); cancel(o) } label: {
+                        Text(T("Zurückziehen")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+                            .padding(.horizontal, 18).frame(minHeight: 46).background(Palette.fill, in: Capsule()).fixedSize()
+                    }
+                    .buttonStyle(PressStyle())
+                }
+            }
+            // Nur der nächste Schritt, nicht drei Knöpfe nebeneinander.
+            if state.lens == .admin, !done {
+                let next = o.status == "bestellt" ? "erledigt" : "bestellt"
+                Button { Haptics.tap(); setStatus(o, next) } label: {
+                    Text(next == "erledigt" ? T("Ist da") : T("Als bestellt markieren")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 54).background(Palette.action, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+            }
         }
+        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .opacity(done ? 0.7 : 1)
         .contextMenu {
             if state.lens == .admin {
                 ForEach([("offen", T("Offen")), ("bestellt", T("Bestellt")), ("erledigt", T("Erledigt"))], id: \.0) { st in
@@ -331,6 +345,11 @@ struct MaterialNativeView: View {
                 }
             }
         }
+    }
+
+    /// Eigene Bestellung, die noch niemand angefasst hat.
+    private func mine(_ o: MaterialOrderRow) -> Bool {
+        state.lens != .admin && o.status == "offen" && o.userEmail?.lowercased() == state.me?.email.lowercased()
     }
 
     private func setStatus(_ o: MaterialOrderRow, _ s: String) {
@@ -346,6 +365,26 @@ struct MaterialNativeView: View {
                 return ra < rb
             }; failed = false } catch { failed = !(error is CancellationError); state.handle(error) }
         loaded = true
+    }
+}
+
+/// Wo die Bestellung steht: gemeldet, bestellt, da. Der aktuelle Schritt ist kräftig.
+private struct MaterialTrack: View {
+    let step: Int
+    var urgent = false
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(Array([T("Gemeldet"), T("Bestellt"), T("Ist da")].enumerated()), id: \.offset) { i, name in
+                VStack(alignment: .leading, spacing: 8) {
+                    Capsule().fill(i <= step ? (urgent ? Palette.danger : Palette.live) : Palette.fill).frame(height: 7)
+                    Text(i == 0 && step == 0 && urgent ? T("Dringend") : name).font(.pt(15, i == step ? .heavy : .semibold))
+                        .foregroundStyle(i == step ? (urgent ? Palette.danger : Palette.ink) : Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([T("Gemeldet"), T("Bestellt"), T("Ist da")][step])
     }
 }
 
