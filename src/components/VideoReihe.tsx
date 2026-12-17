@@ -36,6 +36,8 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   const vid = useRef<HTMLVideoElement>(null);
   const [sel, setSel] = useState(0);
   const [modus, setModus] = useState<"desktop" | "app">("desktop");
+  // Am Handy startet die Reihe mit den App-Videos: der Laptop-Bildschirm wäre dort zu klein zum Lesen (Stefan, 17.12.2026).
+  useEffect(() => { if (window.matchMedia("(max-width: 699px)").matches) setModus("app"); }, []);
   const stage = useRef<HTMLDivElement>(null);
   // Handy (bis 860 px): beim Laden direkt die App-Fassung, sonst Desktop.
   // Beim Ankommen immer Desktop zeigen, auch mobil (Stefan, 16.12.2026, 22:46).
