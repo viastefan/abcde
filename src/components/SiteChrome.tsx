@@ -91,7 +91,7 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
  * Startseite — die ruft SiteNav direkt mit infoBar auf.
  */
 export function SiteHeader() {
-  return <SiteNav />;
+  return <SiteNav infoBar />;
 }
 
 /**

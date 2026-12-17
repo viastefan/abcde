@@ -817,11 +817,12 @@ export default function Iris({
         // mit Verzögerung zurück; die Kugel ordnet sich neu.
         let boom = 0;
         const bu = t - sim.blastAt;
-        if (bu >= 0 && bu < 3.2) {
+        if (bu >= 0 && bu < 1.6) {
           const hb = frac(Math.sin(i * 53.31 + 2.1) * 9137.7);
-          const up = Math.min(1, bu / 0.38);
+          const up = Math.min(1, bu / 0.3);
           const eo = 1 - (1 - up) * (1 - up) * (1 - up);
-          const back = bu < 0.7 ? 0 : smooth01((bu - 0.7) / (2.1 - hb * 0.7));
+          // Zurück zur Kugel: beginnt früh und ist nach gut einer Sekunde fertig, die Punkte bleiben nie zerstreut stehen.
+          const back = bu < 0.42 ? 0 : smooth01((bu - 0.42) / (0.95 - hb * 0.3));
           boom = eo * (1 - back);
           const k = 1 + (1.3 + 2.4 * hb) * boom;
           q0 *= k; q1 *= k; q2 *= k;
@@ -957,7 +958,8 @@ export default function Iris({
     }
 
     const loop = () => {
-      if (visible && pageVisible) draw(performance.now() / 1000);
+      // Mit Knall (Aven-Gruß) immer zeichnen, solange die Seite sichtbar ist: sonst konnte das Bild im zerstreuten Zustand stehen bleiben.
+      if ((visible || propsRef.current.blast !== undefined) && pageVisible) draw(performance.now() / 1000);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
