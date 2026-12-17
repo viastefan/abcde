@@ -620,6 +620,7 @@ export default function Iris({
   useEffect(() => {
     const canvas = canvasRef.current;
     const wrap = wrapRef.current;
+    const onSite = Boolean(wrap?.closest(".site-scope"));
     if (!canvas || !wrap) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -910,7 +911,8 @@ export default function Iris({
           const see = Math.min(1, 0.2 + 0.76 * front * front + (cut ? 0.2 : 0));
           const out = dot + (dia * 1.3 + 0.3 - dot) * spelled;
           const k = front + (1 - front) * spelled;
-          const [near, far] = GRAU[dark ? "dunkel" : "hell"];
+          // Auf der Website bleibt die Iris, wie sie dort gestaltet ist (grau); in der App trägt Aven die Markentöne.
+          const [near, far] = onSite ? (dark ? [[243, 242, 241], [102, 101, 100]] : [[28, 27, 26], [177, 176, 175]]) : GRAU[dark ? "dunkel" : "hell"];
           const [g, gg, gb] = [0, 1, 2].map((n) => Math.round(far[n] + (near[n] - far[n]) * k));
           const aLogo = see + (1 - see) * spelled;
           const bunt = spelled > 0.02 && !!sim.shown && sim.shown.startsWith("icon:") && !propsRef.current.calm;

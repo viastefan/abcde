@@ -9,7 +9,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useT } from "@/lib/i18n/client";
 
-export type Card = { email: string; name: string; avatarUrl: string | null; role: "owner" | "admin" | "worker"; company: string; since: string | null; monthMinutes: number; shifts: number; sites: number; working: boolean; phone: string | null; self: boolean };
+export type Card = { email: string; name: string; avatarUrl: string | null; role: "owner" | "admin" | "worker"; company: string; since: string | null; monthMinutes: number; shifts: number; sites: number; working: boolean; phone: string | null; self: boolean; about?: string | null; city?: string | null; stars?: number | null; ratings?: number; jobs?: number; hasCard?: boolean };
 
 export function useCard(email: string | undefined, tick = 0): Card | null {
   const [card, setCard] = useState<Card | null>(null);
@@ -51,9 +51,10 @@ export default function ProfilKarte({ card, name, avatarUrl, children }: { card:
           )}
         </h2>
         <p>{card ? `${t(`pf.role.${card.role}`)} · ${card.company}` : "\u00a0"}</p>
+        {card?.about && <p className="pk2-about">{card.about}</p>}
         <dl>
           <div><dt>{card ? `${hours} h` : "–"}</dt><dd>{t("pk.month")}</dd></div>
-          <div><dt>{card ? card.shifts : "–"}</dt><dd>{t("pk.shifts")}</dd></div>
+          {card?.stars ? <div><dt><span aria-hidden>★ </span>{card.stars.toLocaleString(locale)}</dt><dd>{t("pk.rating")}</dd></div> : <div><dt>{card ? card.shifts : "–"}</dt><dd>{t("pk.shifts")}</dd></div>}
           <div><dt>{since}</dt><dd>{t("pk.since")}</dd></div>
         </dl>
         {children && <div className="pk2-do">{children}</div>}

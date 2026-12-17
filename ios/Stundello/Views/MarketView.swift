@@ -281,6 +281,8 @@ final class MarketModel: ObservableObject {
 /// Tipp annehmen, allein oder als Team. Betriebe stellen hier ein. Wie MarketView.tsx.
 struct MarketView: View {
     @EnvironmentObject private var state: AppState
+    /// „Meine Karte" in den Einstellungen: gleich das eigene Profil öffnen.
+    var opensCard = false
     @StateObject private var model = MarketModel()
     private enum Tab: String, CaseIterable { case post, people, find, mine }
     private enum Panel: String, Identifiable { case profile, post, pass; var id: String { rawValue } }
@@ -334,8 +336,10 @@ struct MarketView: View {
         .refreshable { await model.load(state) }
         .task {
             // Solange die Seite offen ist, kommt Neues von selbst.
+            var first = opensCard
             while !Task.isCancelled {
                 await model.load(state)
+                if first { first = false; panel = .profile }
                 try? await Task.sleep(for: .seconds(12))
             }
         }

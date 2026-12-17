@@ -254,6 +254,7 @@
     <string name="pk_shifts">Смены</string>
     <string name="pk_since">В команде с</string>
     <string name="pk_message">Сообщение</string>
+    <string name="pk_rating">Оценка</string>
     <string name="pk_call">Позвонить</string>
     <string name="role_lead">Руководитель</string>
     <string name="role_worker">Сотрудник</string>

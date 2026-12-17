@@ -70,23 +70,23 @@ struct LaunchView: View {
     @State private var began = Date.timeIntervalSinceReferenceDate
 
     var body: some View {
-        LogoLoader(height: 124, once: true)
-            .scaleEffect(leaveAt == nil ? 1 : 1.7)
-            .blur(radius: leaveAt == nil ? 0 : 10)
+        LogoLoader(height: 112, once: true)
+            .scaleEffect(leaveAt == nil ? 1 : 1.12)
             .opacity(leaveAt == nil ? 1 : 0)
             .allowsHitTesting(false)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
-                // Der Systemstart ist schlicht, der Verlauf kommt weich dazu.
-                ZStack { Palette.paper; Verlauf().opacity(shown ? 1 : 0) }.ignoresSafeArea().opacity(leaveAt == nil ? 1 : 0)
+                // Der Grund der App: hell im Hellen, dunkel im Dunkeln, genau wie das Standbild des Systems.
+                Palette.paper.ignoresSafeArea().opacity(leaveAt == nil ? 1 : 0)
             }
             .ignoresSafeArea()
             .overlay(alignment: .bottom) {
                 // Ganz unten klein in Grau: der Name in Großbuchstaben (13:32 Uhr).
                 Text("STUNDELLO")
-                    .font(.system(size: 11, weight: .bold))
-                    .tracking(3.4)
-                    .foregroundStyle(Color.gray.opacity(0.85))
+                    .font(.system(size: 10, weight: .bold))
+                    .tracking(3.2)
+                    // Fast im Grund: helles Grau auf Weiß, dunkles Blau auf Schwarzblau.
+                    .foregroundStyle(Color(light: 0xC9CED9, dark: 0x27325A))
                     .padding(.bottom, 54)
                     .opacity(leaveAt == nil ? 1 : 0)
                     .allowsHitTesting(false)
@@ -102,7 +102,7 @@ struct LaunchView: View {
                 guard ready else { return }
                 if !calm {
                     // Kurz stehen lassen, damit man die Bewegung sieht, auch wenn die App sofort da ist.
-                    let left = 1.4 - (Date.timeIntervalSinceReferenceDate - began)
+                    let left = 1.15 - (Date.timeIntervalSinceReferenceDate - began)
                     if left > 0 { try? await Task.sleep(nanoseconds: UInt64(left * 1_000_000_000)) }
                     leaveAt = Date.timeIntervalSinceReferenceDate
                     try? await Task.sleep(nanoseconds: 480_000_000)

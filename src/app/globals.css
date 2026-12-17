@@ -348,8 +348,8 @@ h4,
   97%, 100% { --ll-bis: 1; --ll-von: 1; transform: scale(.97); }
 }
 @keyframes ll-licht { 0%, 36% { transform: none; } 66%, 100% { transform: translateX(1500px); } }
-.ll.is-once { animation: ll-einmal 1s cubic-bezier(.45,.05,.2,1) both; } .ll.is-once .ll-licht { animation: ll-licht-einmal 1s .75s ease-in-out both; }
-@keyframes ll-einmal { 0% { --ll-bis: 0; transform: scale(.92); } 82% { --ll-bis: 1; transform: scale(1.04); } 100% { --ll-bis: 1; transform: scale(1); } }
+.ll.is-once { animation: ll-einmal .85s cubic-bezier(.6,0,.9,.55) both; } .ll.is-once .ll-licht { display: none; }
+@keyframes ll-einmal { from { --ll-bis: 0; } to { --ll-bis: 1; } }
 @keyframes ll-licht-einmal { to { transform: translateX(1500px); } }
 @media (prefers-reduced-motion: reduce) { .ll, .ll-licht, .ll.is-once, .ll.is-once .ll-licht { animation: none; } }
 
@@ -358,11 +358,12 @@ h4,
 .wordmark > i { display: block; height: .84em; aspect-ratio: 1000 / 163.7; background: currentColor; -webkit-mask: url(/brand/stundello-wort.svg) center / 100% 100% no-repeat; mask: url(/brand/stundello-wort.svg) center / 100% 100% no-repeat; }
 .word-load i { display: inline-block; font-style: normal; animation: word-hop 1.9s ease-in-out infinite; }
 @keyframes word-hop { 0%, 48%, 100% { transform: none; } 24% { transform: translateY(-.1em); } }
-@keyframes splash-in { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } }
+@keyframes splash-in { from { opacity: 0; } to { opacity: 1; } }
 .welcome-splash { display: none; }
+.welcome-name { color: #c9ced9; } .dark .welcome-name { color: #27325a; }
 html.is-welcome .welcome-splash { display: flex; }
 .splash-out { transition: transform .42s cubic-bezier(.5,0,.9,.4); transform: scale(1.12); }
-.splash-in { animation: splash-in .5s cubic-bezier(.22, 1, .36, 1) both; }
+.splash-in { animation: splash-in .2s cubic-bezier(.22, 1, .36, 1) both; }
 @media (prefers-reduced-motion: reduce) {
   .splash-in { animation: none; }
   .word-load i { animation: none; }
@@ -2023,9 +2024,9 @@ html.is-welcome .welcome-splash { display: flex; }
 :is(button, a)[class~="bg-primary"]:not(.site-scope *):not(.auth-stage *) :where(svg) { color: inherit; }
 
 /* Website-Tasten: hell Tinte, dunkel Weiß (Hero, Buchen). */
-.site-btn { background: #0d1742; color: #fff; }
+.site-btn { background: #17181c; color: #fff; }
 .site-btn:hover { background: #2a2c32; }
-.dark .site-btn { background: #fafafa; color: #0d1742; }
+.dark .site-btn { background: #fafafa; color: #17181c; }
 .book-call-btn { background: rgba(23, 24, 28, 0.06); color: var(--color-ink); }
 .book-call-btn:hover { background: rgba(23, 24, 28, 0.1); }
 .dark .book-call-btn { background: rgba(255, 255, 255, 0.1); }
@@ -3740,7 +3741,7 @@ h1, h2, h3, h4, .page-title, .text-hero, .text-title, .text-headline, .text-sect
 
 /* Live-Anpassung (Website, 13.12.2026): leuchtendes Grün für „Live",
    weiches Licht in der Bühne, blinkender Cursor. */
-.site-scope .lw-live { background: linear-gradient(140deg, #e9f1ff, #0d1742); box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--color-live) 60%, transparent); }
+.site-scope .lw-live { background: linear-gradient(140deg, #f1ece3, #171717); box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--color-live) 60%, transparent); }
 .site-scope .lw-glow { background: radial-gradient(closest-side, color-mix(in srgb, var(--color-live-hi) 22%, transparent), transparent); }
 .site-scope .lw-caret { animation: lw-blink 1s steps(1) infinite; }
 @keyframes lw-blink { 50% { opacity: 0; } }

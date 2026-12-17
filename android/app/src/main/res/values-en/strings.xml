@@ -254,6 +254,7 @@
     <string name="pk_shifts">Shifts</string>
     <string name="pk_since">Joined</string>
     <string name="pk_message">Message</string>
+    <string name="pk_rating">Rating</string>
     <string name="pk_call">Call</string>
     <string name="role_lead">Manager</string>
     <string name="role_worker">Employee</string>

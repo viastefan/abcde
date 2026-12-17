@@ -100,8 +100,9 @@ fun LogoLoader(height: Dp, modifier: Modifier = Modifier, once: Boolean = false)
         when {
             calm -> mark(image, figure, 0f, 1f, 0f)
             once -> {
-                val draw = ease(s / .95f)
-                scale(.92f + .08f * draw + .035f * bump(s, .75f, 1.25f)) { mark(image, figure, 0f, draw, part(s % 3.2f, .8f, 1.7f)) }
+                // Nur die Linie: ruhig los, dann zügig hinunter. Kein Licht, kein Wachsen.
+                val x = (s / .85f).coerceIn(0f, 1f)
+                mark(image, figure, 0f, .86f * x.pow(2.6f) + .14f * x, 0f)
             }
             else -> {
                 val t = s % 2.5f

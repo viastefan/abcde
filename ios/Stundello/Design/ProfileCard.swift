@@ -13,6 +13,9 @@ struct ProfileCardData: Decodable, Equatable {
     var shifts: Int
     var working: Bool
     var phone: String?
+    /// Vom Marktplatz („Meine Karte"): Satz über sich und Bewertung.
+    var about: String?
+    var stars: Double?
 }
 
 /// Profilkarte (Stefan, 17.12.2026): so sieht jedes Profil aus, Mitarbeit wie Leitung. Das Foto füllt die Karte,
@@ -93,10 +96,14 @@ struct ProfileCard<Actions: View>: View {
                     }
                 }
                 Text(roleLine).font(.pt(16, .medium)).foregroundStyle(.white.opacity(0.82)).lineLimit(1).padding(.top, 4)
+                if let about = card?.about, !about.isEmpty {
+                    Text(about).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.9)).lineLimit(2).padding(.top, 8)
+                }
                 HStack(spacing: 0) {
                     stat(card.map { "\($0.monthMinutes / 60) h" } ?? "–", T("Dieser Monat"))
                     divider
-                    stat(card.map { "\($0.shifts)" } ?? "–", T("Schichten"))
+                    if let stars = card?.stars { stat("★ " + stars.formatted(.number.precision(.fractionLength(1))), T("Bewertung")) }
+                    else { stat(card.map { "\($0.shifts)" } ?? "–", T("Schichten")) }
                     divider
                     stat(since, T("Dabei seit"))
                 }

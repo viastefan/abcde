@@ -606,6 +606,8 @@ html.dark { --color-danger: #ff8378; }
 .pk2 h2 { display: flex; align-items: center; gap: 7px; font-size: 27px; font-weight: 760; line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; }
 .pk2 h2 svg { flex: none; }
 .pk2-in > p { margin-top: 4px; font-size: 15.500px; font-weight: 520; color: rgb(255 255 255 / .82); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk2-in > p.pk2-about { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-top: 8px; white-space: normal; font-size: 15px; line-height: 1.35; color: rgb(255 255 255 / .9); }
+.pk2 dt span { color: #ffd166; }
 .pk2 dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; }
 .pk2 dl div { padding: 0 5px; text-align: center; }
 .pk2 dl div + div { box-shadow: -1px 0 0 rgb(255 255 255 / .22); }

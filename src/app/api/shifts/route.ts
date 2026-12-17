@@ -15,6 +15,7 @@ import { currentUser } from "@/lib/session";
 import { employerOf } from "@/lib/shift-request";
 import { storePhoto } from "@/lib/photos";
 import { deleteJson, listJson, putJson } from "@/lib/store";
+import { scopeTo } from "@/lib/employers";
 import { isMonthLocked } from "@/lib/terms";
 import { normalizeShift } from "@/lib/normalize";
 import { formatDuration, netMs } from "@/lib/types";
@@ -131,7 +132,13 @@ async function storeStoryPhoto(email: string, shiftId: string, dataUrl: unknown)
 export async function GET() {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
-  const shifts = (await listJson<Shift>(shiftPrefix(user.email))).map(normalizeShift);
+  const all = (await listJson<Shift>(shiftPrefix(user.email))).map(normalizeShift);
+  // Mehrere Arbeitgeber: der Stundenzettel zeigt nur die Schichten des gewählten Betriebs (17.12.2026, vorher alle gemischt).
+  // Eine noch laufende Schicht bleibt immer sichtbar, sonst ließe sie sich nach dem Wechsel nicht beenden.
+  const me = await findUser(user.email);
+  const company = me ? await companyOfUser(me) : null;
+  const mine = me && company ? scopeTo(company.id, me, all) : all;
+  const shifts = all.filter((s) => !s.endAt || mine.includes(s));
   shifts.sort((a, b) => b.startAt.localeCompare(a.startAt));
   return NextResponse.json({ shifts });
 }

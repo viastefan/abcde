@@ -128,10 +128,15 @@ fun ProfileCard(
                 color = Color.White.copy(alpha = 0.82f), fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 4.dp),
             )
+            card?.about?.takeIf { it.isNotBlank() }?.let {
+                Text(it, color = Color.White.copy(alpha = 0.9f), fontSize = 15.sp, lineHeight = 20.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
+            }
             Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Stat(card?.let { "${it.monthMinutes / 60} h" } ?: "–", stringResource(R.string.pk_month))
                 Box(Modifier.size(width = 1.dp, height = 34.dp).background(Color.White.copy(alpha = 0.22f)))
-                Stat(card?.shifts?.toString() ?: "–", stringResource(R.string.pk_shifts))
+                val stars = card?.stars
+                if (stars != null) Stat("★ " + String.format(Locale.getDefault(), "%.1f", stars), stringResource(R.string.pk_rating))
+                else Stat(card?.shifts?.toString() ?: "–", stringResource(R.string.pk_shifts))
                 Box(Modifier.size(width = 1.dp, height = 34.dp).background(Color.White.copy(alpha = 0.22f)))
                 Stat(since, stringResource(R.string.pk_since))
             }

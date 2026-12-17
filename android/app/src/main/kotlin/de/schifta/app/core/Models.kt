@@ -211,6 +211,7 @@ data class Me(
 data class ProfileCardData(
     val email: String = "", val name: String = "", val avatarUrl: String? = null, val role: String = "worker", val company: String = "",
     val since: String? = null, val monthMinutes: Int = 0, val shifts: Int = 0, val working: Boolean = false, val phone: String? = null,
+    val about: String? = null, val stars: Double? = null,
 )
 @Serializable data class ProfileCardResponse(val card: ProfileCardData? = null)
 @Serializable data class ProfileResponse(val me: Me? = null, val company: CompanyRef? = null)

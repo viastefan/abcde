@@ -188,6 +188,13 @@ export default function MarketView({ home = false }: { home?: boolean }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [won, setWon] = useState("");
   const [panel, setPanel] = useState<"" | "profile" | "post" | "pass" | "which">("")
+  // „Meine Karte" in den Einstellungen führt direkt hierher in das Profil.
+  useEffect(() => {
+    const open = () => { try { if (sessionStorage.getItem("schifta:market-card")) { sessionStorage.removeItem("schifta:market-card"); setPanel("profile"); } } catch { /* ignorieren */ } };
+    open();
+    window.addEventListener("schifta:market-card", open);
+    return () => window.removeEventListener("schifta:market-card", open);
+  }, []);
   const [askFor, setAskFor] = useState<PersonPublic | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");

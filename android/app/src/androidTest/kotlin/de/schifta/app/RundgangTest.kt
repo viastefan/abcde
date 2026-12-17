@@ -208,6 +208,8 @@ class RundgangTest {
     }
 
     private fun bar(@StringRes id: Int) {
+        // Liegt noch ein Blatt über der Leiste (zum Beispiel das Objektbild), erst schließen.
+        if (find(s(id), 2_500) == null) { device.pressBack(); Thread.sleep(700) }
         need(s(id))
         fresh()
         device.findObjects(By.text(s(id))).maxByOrNull { runCatching { it.visibleCenter.y }.getOrDefault(0) }?.click()
