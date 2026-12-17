@@ -173,7 +173,7 @@ struct SiteCover: View {
     private var placeholder: some View {
         ZStack {
             Palette.surface
-            Zeichen(name: "i3d-objekte", size: 96)
+            DotHouse(size: 96).allowsHitTesting(false)
         }
     }
 

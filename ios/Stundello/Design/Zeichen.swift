@@ -28,6 +28,8 @@ struct Zeichen: View {
 /// Kopf einer Seite: links was ansteht, rechts das Zeichen.
 struct PageHead: View {
     let icon: String
+    /// Statt des Zeichens bauen Avens Punkte die Form, leise im Grund.
+    var form: DotForm? = nil
     let title: String
     let text: String
     var body: some View {
@@ -37,7 +39,7 @@ struct PageHead: View {
                 Text(text).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            Zeichen(name: icon, size: 76).padding(.trailing, 8)
+            if let form { DotHouse(size: 72, forms: [form]).padding(.trailing, 8) } else { Zeichen(name: icon, size: 76).padding(.trailing, 8) }
         }
         .padding(.leading, 22).padding(.trailing, 14).padding(.vertical, 16)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))

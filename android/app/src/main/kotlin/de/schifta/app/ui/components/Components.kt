@@ -317,7 +317,7 @@ fun EmptyState(title: String, modifier: Modifier = Modifier, text: String? = nul
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Zeichen(icon)
+        DotIcon(icon)
         VSpace(10.dp)
         Text(title, style = MaterialTheme.typography.headlineMedium, color = c.ink, textAlign = TextAlign.Center)
         if (text != null) {
