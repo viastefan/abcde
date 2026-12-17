@@ -24,6 +24,7 @@ struct AdminHubView: View {
                 Row(icon: "i3d-kontrolle", title: T("Kontrollen"), destination: AnyView(InspectionsNativeView())),
                 Row(icon: "i3d-putzmittel", title: T("Material"), destination: AnyView(MaterialNativeView())),
                 Row(icon: "i3d-aufgaben", title: T("Formulare"), destination: AnyView(FormsNativeView())),
+                Row(icon: "i3d-krank", title: T("Unfall melden"), destination: AnyView(IncidentsNativeView())),
             ]),
             (T("Team und Zeit"), [
                 Row(icon: "i3d-freigabe", title: T("Zeiten freigeben"), destination: AnyView(ApprovalsView())),

@@ -5937,3 +5937,6 @@ html.dark:not(#_) .site-scope .ps-zyklus button.is-on { background: #fff; color:
 html.dark:not(#_) .site-scope .ps-garantie { box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
 html:not(#_) .site-scope .ps-zyklus button, html:not(#_) .site-scope .ps-zyklus em { white-space: nowrap; }
 @media (max-width: 420px) { html:not(#_) .site-scope .ps-zyklus button { padding: 0 12px; } }
+/* 17.12.2026 18:40 — Kopf: Logo klebt nicht mehr an der Infobar (etwas mehr Luft oben); Hero: Trustpilot/Google mittig unter den Tasten */
+html:not(#_) header.site-head .site-nav-in { height: 64px; padding-top: 6px; box-sizing: border-box; }
+html:not(#_) .site-scope .hero-lead .hero-rev { align-self: center; justify-content: center; width: 100%; }

@@ -51,6 +51,8 @@ export type ProtocolKind =
   | "note.delete"
   | "note.hide"
   | "note.resolve"
+  | "incident.create"
+  | "incident.status"
   // Löhne (14.12.2026)
   | "wage.approve"
   | "wage.paid"

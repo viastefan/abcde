@@ -40,7 +40,8 @@ function startServer(port) {
     SCHIFTA_DATA_BACKEND: "file",
     SCHIFTA_DATA_DIR: dataDir,
     CRON_SECRET,
-    SCHIFTA_RATELIMIT_MULTIPLIER: "10",
+    SCHIFTA_RATELIMIT_MULTIPLIER: "100",
+    SCHIFTA_OTP_DEV_ECHO: "1",
     NODE_ENV: "production",
   });
   const child = spawn(process.execPath, [NEXT_BIN, "start", "-p", String(port)], {
@@ -119,7 +120,9 @@ try {
   );
 
   /* Registrieren + Firma anlegen */
-  const regRes = await call(baseA, null, "POST", "/api/auth/register", ADMIN);
+  const codeRes = await call(baseA, null, "POST", "/api/auth/code/request", { email: ADMIN.email });
+  const codeData = await codeRes.json().catch(() => ({}));
+  const regRes = await call(baseA, null, "POST", "/api/auth/register", { name: ADMIN.name, email: ADMIN.email, code: codeData.devCode || "" });
   const cookieA = (regRes.headers.get("set-cookie") || "").split(";")[0];
   step("Persistenz: Admin registriert (Server A)", regRes.status === 200 && cookieA.includes("tmax_session"), `Status ${regRes.status}`);
   const compRes = await call(baseA, cookieA, "POST", "/api/company", { action: "create", name: COMPANY_NAME });
@@ -188,7 +191,8 @@ try {
   const healthB = await waitForHealth(3212);
   step("Persistenz: Server B gesund (gleiches Verzeichnis)", healthB.data?.backend === "file");
 
-  const loginRes = await call(baseB, null, "POST", "/api/auth/login", { identifier: ADMIN.email, password: ADMIN.password });
+  const codeB = await (await call(baseB, null, "POST", "/api/auth/code/request", { email: ADMIN.email })).json().catch(() => ({}));
+  const loginRes = await call(baseB, null, "POST", "/api/auth/code/verify", { email: ADMIN.email, code: codeB.devCode || "" });
   const cookieB = (loginRes.headers.get("set-cookie") || "").split(";")[0];
   step("Persistenz: Login nach Neustart funktioniert — Daten haben überlebt", loginRes.status === 200 && cookieB.includes("tmax_session"), `Status ${loginRes.status}`);
   const compBRes = await call(baseB, cookieB, "GET", "/api/company");

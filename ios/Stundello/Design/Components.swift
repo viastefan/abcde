@@ -256,12 +256,15 @@ struct Avatar: View {
     var url: String? = nil
     /// Plus/Ultra: farbiger, ruhig drehender Ring ums Bild (wie im Web).
     var ring: Bool = false
+    /// Grüner „arbeitet gerade“-Punkt: nur im Team (Heute, Team-Liste), nie am eigenen Profilbild im Header.
+    var live: Bool = true
     /// Aus: nie das Foto, immer die Anfangsbuchstaben (Profilkarte in „Mehr").
     var showPhoto: Bool = true
 
     private var isPaid: Bool { (state.company?.company?.mine ?? "free") != "free" }
 
     private var isLive: Bool {
+        guard live else { return false }
         guard let mail = email?.lowercased(), !mail.isEmpty else { return false }
         if mail == state.me?.email.lowercased() { return state.activeShift != nil }
         return state.working[mail] != nil

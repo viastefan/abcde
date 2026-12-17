@@ -378,7 +378,7 @@ struct AvatarButton: View {
 
     var body: some View {
         Button { Haptics.tap(); state.profileOpen = true } label: {
-            Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 44, email: state.me?.email, ring: true)
+            Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 44, email: state.me?.email, ring: true, live: false)
                 // Genau so groß wie das Plus gegenüber (44 pt).
                 .frame(width: 44, height: 44)
                 .fixedSize()

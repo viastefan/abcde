@@ -17,7 +17,7 @@ struct QuickAccessStrip: View {
             ("rundgang", "i3d-rundgang", T("Rundgang")),
             ("nachtrag", "i3d-sanduhr", T("Nachtragen")), ("abwesenheit", "i3d-kalender", T("Abwesenheit")),
             ("material", "i3d-putzmittel", T("Material")), ("aufgaben", "i3d-aufgaben", T("Aufgaben")),
-            ("formulare", "i3d-aufgaben", T("Formulare")), ("punkte", "i3d-pokal", T("Punkte")), ("dokumente", "i3d-dokumente", T("Dokumente")),
+            ("formulare", "i3d-aufgaben", T("Formulare")), ("unfall", "i3d-krank", T("Unfall melden")), ("punkte", "i3d-pokal", T("Punkte")), ("dokumente", "i3d-dokumente", T("Dokumente")),
         ]
         if isLead {
             list += [("vertraege", "i3d-vertrag", T("Verträge")), ("rechnungen", "i3d-rechnung", T("Rechnungen")),
@@ -56,6 +56,7 @@ struct QuickAccessStrip: View {
         case "material": MaterialNativeView()
         case "aufgaben": TasksView(embedded: true)
         case "formulare": FormsNativeView()
+        case "unfall": IncidentsNativeView()
         case "punkte": RewardsView()
         case "dokumente": DocumentsNativeView()
         case "vertraege": ContractsNativeView()
