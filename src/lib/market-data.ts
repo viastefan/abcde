@@ -16,13 +16,17 @@ export const TEAM_MAX = 4;
 export const GEAR = ["auto", "sauger", "einscheibe", "leiter", "mittel"] as const;
 export const SLOTS = ["frueh", "tag", "abend", "nacht"] as const;
 export const LANGS = ["de", "en", "pl", "ru", "uk", "tr", "ro", "hr", "ar"] as const;
+/** Hinweise auf passende Aufträge (Stefan, 17.12.2026, 19:37 Uhr): ab welcher Passgenauigkeit es klingelt. */
+export const ALERTS = ["alle", "gut", "top"] as const;
+export type Alert = (typeof ALERTS)[number];
+export const ALERT_MIN: Record<Alert, number> = { alle: 0, gut: 60, top: 80 };
 export type Gear = (typeof GEAR)[number];
 export type Slot = (typeof SLOTS)[number];
 export type Lang = (typeof LANGS)[number];
 /** Was alle sehen, die eine Person beurteilen. Versichert ist die eigene Angabe, nicht geprüft. */
 export type Skills = { years?: number; gear?: Gear[]; langs?: Lang[]; insured?: boolean };
 /** Was nur die Person selbst sieht und der Match-Score nutzt. Tage: 0 = Montag. */
-export type Wishes = { days?: number[]; slots?: Slot[]; minRate?: number };
+export type Wishes = { days?: number[]; slots?: Slot[]; minRate?: number; /** Wie viele Hinweise: alle, nur gute oder nur beste Treffer. */ alert?: Alert };
 
 /** Ein Grund im Match-Score: Punkte von höchstens `max`, `note` ist der Textschlüssel mk.mt.<note>. */
 export type MatchPart = { key: "work" | "near" | "time" | "pay" | "gear" | "stars" | "kept"; got: number; max: number; note: string; n?: number };

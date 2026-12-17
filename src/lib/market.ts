@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "crypto";
 import { marketSide, sideOf } from "./demo-room";
 import { distanceMeters } from "./geo";
-import { GEAR, GIG_KINDS, LANGS, PASS_VERSION, RADII, SLOTS, TEAM_MAX, gigMinutes, matchGig, matchPerson, overlaps, profileComplete, type Match, type Skills, type Wishes, type BookingStatus, type BookingView, type GigKind, type GigView, type MarketMessage, type Pay, type PersonCard, type PersonLite, type PersonView, type Rating, type TeamView } from "./market-data";
+import { ALERTS, ALERT_MIN, GEAR, GIG_KINDS, LANGS, PASS_VERSION, RADII, SLOTS, TEAM_MAX, gigMinutes, matchGig, matchPerson, overlaps, profileComplete, type Alert, type Match, type Skills, type Wishes, type BookingStatus, type BookingView, type GigKind, type GigView, type MarketMessage, type Pay, type PersonCard, type PersonLite, type PersonView, type Rating, type TeamView } from "./market-data";
 import { notifyUser } from "./notify";
 import { berlinDateStr, berlinWallMs } from "./planist";
 import { nearestPlace, searchPlaces } from "./places";
@@ -64,7 +64,7 @@ export function matchFor(p: Person, g: Gig, all: Gig[], plan: ScheduleEntry[]): 
 }
 
 export function personView(p: Person, all: Gig[]): PersonView {
-  return { ...card(p, p, all), zip: p.zip, lat: p.lat, lng: p.lng, radiusKm: p.radiusKm, active: p.active, findable: p.findable === true, ...(p.days?.length ? { days: p.days } : {}), ...(p.slots?.length ? { slots: p.slots } : {}), ...(p.minRate ? { minRate: p.minRate } : {}), complete: profileComplete(p) };
+  return { ...card(p, p, all), zip: p.zip, lat: p.lat, lng: p.lng, radiusKm: p.radiusKm, active: p.active, findable: p.findable === true, ...(p.days?.length ? { days: p.days } : {}), ...(p.slots?.length ? { slots: p.slots } : {}), ...(p.minRate ? { minRate: p.minRate } : {}), alert: p.alert || "gut", complete: profileComplete(p) };
 }
 
 /** Ein Auftrag aus Sicht einer Person. `full` = der Betrieb selbst. */
@@ -106,8 +106,9 @@ function wishesOf(raw: Record<string, unknown>, old: Person | null): Skills & Wi
   const gear = pick("gear", GEAR, old?.gear), langs = pick("langs", LANGS, old?.langs), slots = pick("slots", SLOTS, old?.slots);
   const days = Array.isArray(raw.days) ? [0, 1, 2, 3, 4, 5, 6].filter((d) => (raw.days as unknown[]).includes(d)) : old?.days || [];
   const years = num("years", 60, old?.years), minRate = num("minRate", 500, old?.minRate);
+  const alert = ALERTS.includes(raw.alert as Alert) ? (raw.alert as Alert) : old?.alert;
   const insured = typeof raw.insured === "boolean" ? raw.insured : old?.insured;
-  return { ...(gear.length ? { gear } : {}), ...(langs.length ? { langs } : {}), ...(slots.length ? { slots } : {}), ...(days.length ? { days } : {}), ...(years !== undefined ? { years: Math.round(years) } : {}), ...(minRate ? { minRate } : {}), ...(insured ? { insured: true } : {}) };
+  return { ...(gear.length ? { gear } : {}), ...(langs.length ? { langs } : {}), ...(slots.length ? { slots } : {}), ...(days.length ? { days } : {}), ...(years !== undefined ? { years: Math.round(years) } : {}), ...(minRate ? { minRate } : {}), ...(insured ? { insured: true } : {}), ...(alert ? { alert } : {}) };
 }
 
 export async function savePerson(u: StoredUser, side: string, raw: Record<string, unknown>): Promise<Person> {
@@ -156,13 +157,34 @@ export async function postGig(company: Company, u: StoredUser, raw: Record<strin
   return gig;
 }
 
-/** Allen in der Nähe Bescheid sagen, die diese Arbeit suchen. */
+const worth = (p: Person, m: { score: number; parts: { key: string; note: string }[] }) => !m.parts.some((x) => x.key === "time" && x.note === "busy") && m.score >= ALERT_MIN[p.alert || "gut"];
+const payText = (g: Gig) => (g.pay.type === "fest" ? `${g.pay.amount} €` : `${g.pay.amount} €/h`);
+
+/** Allen in der Nähe Bescheid sagen, die diese Arbeit suchen und zu der sie passen. Wer schon belegt ist oder weniger Hinweise will, wird nicht gestört. */
 export async function announce(gig: Gig, staff: Set<string>) {
-  const people = (await listJson<Person>("tmax/market/people/")).filter((p) => p.active && sideOf(p.demo) === sideOf(gig.demo) && !staff.has(low(p.email)) && (!p.kinds.length || p.kinds.includes(gig.kind)) && distanceMeters(p, gig) <= p.radiusKm * 1000);
+  const [all, list] = await Promise.all([listGigs(sideOf(gig.demo)), listJson<Person>("tmax/market/people/")]);
+  const people = list.filter((p) => p.active && sideOf(p.demo) === sideOf(gig.demo) && !staff.has(low(p.email)) && (!p.kinds.length || p.kinds.includes(gig.kind)) && distanceMeters(p, gig) <= p.radiusKm * 1000);
   for (const p of people.slice(0, 300)) {
-    const pay = gig.pay.type === "fest" ? `${gig.pay.amount} €` : `${gig.pay.amount} €/h`;
-    await notifyUser({ userEmail: p.email, kind: "market.new", title: `Neuer Auftrag in ${gig.city}`, body: `${gig.start} bis ${gig.end}, ${pay}, ${Math.max(1, Math.round(distanceMeters(p, gig) / 1000))} km entfernt` }).catch(() => undefined);
+    const plan = await listJson<ScheduleEntry>(`tmax/schedule/${enc(p.email)}/`).catch(() => [] as ScheduleEntry[]);
+    const m = matchFor(p, gig, all, plan);
+    if (!worth(p, m)) continue;
+    await notifyUser({ userEmail: p.email, kind: "market.new", title: `Passt zu ${m.score} %: Auftrag in ${gig.city}`, body: `${gig.date.split("-").reverse().slice(0, 2).join(".")}., ${gig.start} bis ${gig.end}, ${payText(gig)}, ${Math.max(1, Math.round(distanceMeters(p, gig) / 1000))} km entfernt` }).catch(() => undefined);
   }
+}
+
+/** Gleich nach dem Anlegen oder Einschalten des Profils: was schon offen ist und passt, in einer einzigen Nachricht. */
+export async function suggestNow(p: Person, employers: Set<string>): Promise<number> {
+  const all = await listGigs(sideOf(p.demo));
+  const plan = await listJson<ScheduleEntry>(`tmax/schedule/${enc(p.email)}/`).catch(() => [] as ScheduleEntry[]);
+  const picks = all
+    .filter((g) => stateOf(g) === "offen" && !employers.has(g.companyId) && !g.bookings.some((b) => inTeam(b, low(p.email))) && distanceMeters(p, g) <= p.radiusKm * 1000 && (!p.kinds.length || p.kinds.includes(g.kind)))
+    .map((g) => ({ g, m: matchFor(p, g, all, plan) }))
+    .filter((x) => worth(p, x.m))
+    .sort((a, b) => b.m.score - a.m.score);
+  if (!picks.length) return 0;
+  const best = picks[0];
+  await notifyUser({ userEmail: p.email, kind: "market.new", title: picks.length === 1 ? "Ein Auftrag passt zu dir" : `${picks.length} Aufträge passen zu dir`, body: `Am besten: ${best.g.city}, ${best.g.date.split("-").reverse().slice(0, 2).join(".")}., ${best.g.start} bis ${best.g.end}, ${payText(best.g)} (${best.m.score} %)` }).catch(() => undefined);
+  return picks.length;
 }
 
 async function change(id: string, fn: (g: Gig) => Gig): Promise<Gig> {

@@ -117,6 +117,7 @@ struct NewsStrip: View {
     @EnvironmentObject private var state: AppState
     @State private var items: [AppNotification] = []
     @State private var hidden: Set<String> = []
+    @State private var showAll = false
 
     private enum Tone { case urgent, money, plan, team, reward, general }
 
@@ -154,19 +155,24 @@ struct NewsStrip: View {
         }
     }
 
-    /// Dringendes zuerst, dann nach Zeit; höchstens drei Streifen.
-    private var visible: [AppNotification] {
+    /// Dringendes zuerst, dann nach Zeit.
+    private var sorted: [AppNotification] {
         // Belohnungen erst, wenn es ein Objekt und damit Arbeit gibt.
         let list = items.filter { !hidden.contains($0.id) && !(state.sites.isEmpty && tone($0) == .reward) }
-        let sorted = list.enumerated().sorted { a, b in
+        return list.enumerated().sorted { a, b in
             let ua = tone(a.element) == .urgent, ub = tone(b.element) == .urgent
             if ua != ub { return ua }
             return a.offset < b.offset
         }.map(\.element)
-        return Array(sorted.prefix(3))
     }
 
-    private var hasContent: Bool { state.chatUnread > 0 || !visible.isEmpty }
+    /// Höchstens vier Zeilen, damit „Heute" nicht nach unten rutscht (Stefan, 17.12.2026, 21:41 Uhr):
+    /// Chat-Zeile plus Streifen; gibt es mehr als vier, bleiben drei und die vierte Zeile heißt „Alle anzeigen".
+    private var total: Int { sorted.count + (state.chatUnread > 0 ? 1 : 0) }
+    private var overflow: Bool { total > 4 }
+    private var visible: [AppNotification] { Array(sorted.prefix(overflow ? 2 + (state.chatUnread > 0 ? 0 : 1) : 4)) }
+
+    private var hasContent: Bool { state.chatUnread > 0 || !sorted.isEmpty }
 
     var body: some View {
         VStack(spacing: 6) {
@@ -180,8 +186,16 @@ struct NewsStrip: View {
                 .buttonStyle(PressStyle())
             }
             ForEach(visible.filter { tone($0) != .urgent }) { item in strip(item) }
+            if overflow {
+                Button { showAll = true } label: {
+                    row(symbol: "tray.full.fill", tint: Color(light: 0x16307A, dark: 0xAAB8E8),
+                        title: T("Alle anzeigen"), text: nil, urgent: false, dismiss: nil)
+                }
+                .buttonStyle(PressStyle())
+            }
         }
         .padding(.top, hasContent ? 16 : 0)
+        .sheet(isPresented: $showAll) { NavigationStack { InboxView() } }
         .task { await load() }
         .onChange(of: state.inboxUnread) { _, _ in Task { await load() } }
     }
@@ -229,7 +243,7 @@ struct NewsStrip: View {
     }
 
     private func load() async {
-        if let res: NotificationsResponse = try? await state.api.get("api/notifications", query: ["box": "inbox", "limit": "6"]) {
+        if let res: NotificationsResponse = try? await state.api.get("api/notifications", query: ["box": "inbox", "limit": "12"]) {
             items = (res.notifications?.items ?? []).filter { $0.isUnread }
         }
     }

@@ -3,7 +3,7 @@
 /** Profil für den Marktplatz: Ort, Umkreis, Arbeiten, kurzer Satz, dazu das Team. */
 import { useState } from "react";
 import { useT } from "@/lib/i18n/client";
-import { GEAR, GIG_COLOR, GIG_KINDS, LANGS, profileComplete, RADII, SLOTS, type Gear, type GigKind, type Lang, type MarketData, type Slot } from "@/lib/market-data";
+import { ALERTS, GEAR, GIG_COLOR, GIG_KINDS, LANGS, profileComplete, RADII, SLOTS, type Alert, type Gear, type GigKind, type Lang, type MarketData, type Slot } from "@/lib/market-data";
 import Avatar from "./Avatar";
 import MarketPlace, { type PlacePick } from "./MarketPlace";
 import { Star, type MarketCall } from "./MarketView";
@@ -27,6 +27,7 @@ export default function MarketProfile({ data, call, busy, err, teamMax, onPass, 
   const [langs, setLangs] = useState<Lang[]>(me?.langs || []);
   const [insured, setInsured] = useState(Boolean(me?.insured));
   const [years, setYears] = useState<number | null>(me?.years ?? null);
+  const [alert, setAlert] = useState<Alert>(me?.alert || "gut");
   const [rate, setRate] = useState<number | null>(me?.minRate ?? null);
   const names = new Intl.DisplayNames([locale], { type: "language" });
   const dayName = (d: number) => new Date(Date.UTC(2024, 0, 1 + d, 12)).toLocaleDateString(locale, { weekday: "short", timeZone: "UTC" }).replace(".", "");
@@ -86,10 +87,16 @@ export default function MarketProfile({ data, call, busy, err, teamMax, onPass, 
       ) : (
         <button type="button" role="switch" aria-checked={business} className="ko-follow" onClick={() => setBusiness(!business)}><span><b>{t("mk.pf.business")}</b>{t("mk.pf.businessSub")}</span><i aria-hidden /></button>
       )}
+      {me && active && (
+        <div className="mk-alert">
+          <b>{t("mk.pf.alert")}</b><small>{t("mk.pf.alertSub")}</small>
+          <div className="mk-chips is-fill" role="radiogroup" aria-label={t("mk.pf.alert")}>{ALERTS.map((a) => <button key={a} type="button" role="radio" aria-checked={alert === a} aria-pressed={alert === a} onClick={() => setAlert(a)}>{t(`mk.al.${a}`)}</button>)}</div>
+        </div>
+      )}
       <button type="button" role="switch" aria-checked={findable} className="ko-follow" onClick={() => setFindable(!findable)}><span><b>{t("mk.pf.find")}</b>{t("mk.pf.findSub")}</span><i aria-hidden /></button>
       {me && <button type="button" className="mk-passrow" onClick={onPass}>{t("mk.ps.biz")}<span>{t(data.pass.ok ? "mk.ps.ok" : "mk.ps.open")}</span></button>}
       {err && <p className="sd-err" role="alert">{err}</p>}
-      <button type="button" className="mk-go" disabled={busy || !place || (!me && !business)} onClick={async () => { const d = await call({ action: "profile", place, radiusKm, kinds, about, active, findable, business, days, slots, gear, langs, insured, years, minRate: rate }); if (d) onSaved(d); }}>{t(me ? "ctr.save" : "mk.profileMake")}</button>
+      <button type="button" className="mk-go" disabled={busy || !place || (!me && !business)} onClick={async () => { const d = await call({ action: "profile", place, radiusKm, kinds, about, active, findable, business, days, slots, gear, langs, insured, years, minRate: rate, alert }); if (d) onSaved(d); }}>{t(me ? "ctr.save" : "mk.profileMake")}</button>
 
       {me && (
         <section className="mk-team">

@@ -213,8 +213,14 @@ private fun webIsCurrent(): Boolean {
     return major >= 111
 }
 
+/**
+ * Zurück im Web-Bereich (Stefan, 17.12.2026: im Marktplatz ging „zurück" nicht): zuerst das oberste offene Blatt
+ * (Auftrag, Profil, Gewerbe …) schließen, erst dann die eigene Zurück-Taste des Bereichs, sonst den Bereich verlassen.
+ */
 private const val BACK_JS =
-    "(function(){var b=document.querySelector('.embed-back');if(b){b.click();return 1}return 0})()"
+    "(function(){var d=[].slice.call(document.querySelectorAll('[role=dialog][aria-modal=true]')).filter(function(x){return x.style.pointerEvents!=='none'});" +
+    "var t=d[d.length-1];if(t){var c=t.querySelector('button[aria-label=\"Eine Ebene zurück\"]')||t.querySelector('button.sheet-x')||t.querySelector('button[aria-label=\"Schließen\"]');if(c){c.click();return 1}}" +
+    "var b=document.querySelector('.embed-back');if(b){b.click();return 1}return 0})()"
 
 /** Sitzung und Sprache mitgeben, dann laden. */
 private fun WebView.open(vm: MainViewModel, query: String, dark: Boolean, locale: String) {

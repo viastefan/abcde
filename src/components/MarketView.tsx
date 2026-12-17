@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
-import { gigMinutes, gigPay, GIG_COLOR, GIG_KINDS, RADII, TEAM_MAX, type BookingView, type GigKind, type GigView, type MarketData, type Match, type PersonPublic, type Skills } from "@/lib/market-data";
+import { ALERT_MIN, gigMinutes, gigPay, GIG_COLOR, GIG_KINDS, RADII, TEAM_MAX, type BookingView, type GigKind, type GigView, type MarketData, type Match, type PersonPublic, type Skills } from "@/lib/market-data";
 import Avatar from "./Avatar";
 import MarketMap from "./MarketMap";
 import MarketPass from "./MarketPass";
@@ -268,7 +268,7 @@ export default function MarketView({ home = false }: { home?: boolean }) {
             <MarketMap lat={data.here.lat} lng={data.here.lng} km={data.here.radiusKm} avatar={data.me?.avatarUrl} initials={data.myName.split(" ").map((x) => x[0]).slice(0, 2).join("")} onPick={(id) => { const g = data.gigs.find((x) => x.id === id); if (g) pick(g); }}
               pins={gigs.slice(0, 40).map((g) => ({ id: g.id, lat: g.lat, lng: g.lng, label: eur(Math.round(gigPay(g))), title: `${kindName(g)}, ${g.city}, ${day(g.date)}`, color: GIG_COLOR[g.kind], top: (g.match?.score || 0) >= 75, fresh: fresh.has(g.id) }))} />
             <div className="mk-mapfoot">
-              <p><b key={gigs.length}>{gigs.length}</b>{t(gigs.length === 1 ? "mk.count1" : "mk.countN")}<span>{t("mk.around", { km: data.here.radiusKm, city: data.here.city })}</span></p>
+              <p><b key={gigs.length}>{gigs.length}</b>{t(gigs.length === 1 ? "mk.count1" : "mk.countN")}<span>{t("mk.around", { km: data.here.radiusKm, city: data.here.city })}</span>{data.me && gigs.filter((g) => (g.match?.score || 0) >= Math.max(60, ALERT_MIN[data.me!.alert || "gut"])).length > 0 && <em className="mk-foryou">{t("mk.foryou", { n: gigs.filter((g) => (g.match?.score || 0) >= Math.max(60, ALERT_MIN[data.me!.alert || "gut"])).length })}</em>}</p>
               <div className="mk-km" role="radiogroup" aria-label={t("mk.radius")}>{RADII.map((r) => <button key={r} type="button" role="radio" aria-checked={data.here.radiusKm === r} onClick={() => (data.me ? void call({ action: "profile", radiusKm: r }) : setKm(r))}>{r} km</button>)}</div>
             </div>
           </div>
