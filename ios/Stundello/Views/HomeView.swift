@@ -1191,7 +1191,8 @@ struct GreetingMark: View {
     var body: some View {
         ZStack {
             Image(systemName: "hand.wave.fill").font(.pt(25, .heavy))
-                .foregroundStyle(LinearGradient(colors: [Color(hex: 0x1F8BFF), Color(hex: 0x0A60E8)], startPoint: .top, endPoint: .bottom))
+                // Das einzige Gelb der App (Stefan, 17.12.2026, 17:00 Uhr).
+                .foregroundStyle(LinearGradient(colors: [Color(hex: 0xFFD54A), Color(hex: 0xF5B300)], startPoint: .top, endPoint: .bottom))
                 .rotationEffect(.degrees(wave), anchor: .bottomTrailing)
                 .opacity(season ? 0 : 1).scaleEffect(season ? 0.4 : 1).rotationEffect(.degrees(season ? -24 : 0))
             if let emoji {
