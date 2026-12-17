@@ -506,7 +506,7 @@ private struct DeviceDefectSheet: View {
 }
 
 /// Video zur Defekt-Meldung: filmen (höchstens 30 Sekunden) oder aus den Fotos wählen.
-private struct DefectVideoPick: View {
+struct DefectVideoPick: View {
     @EnvironmentObject private var state: AppState
     @Binding var video: ChatDraftFile?
     let busy: Bool

@@ -89,6 +89,8 @@
     <string name="area_inspections">Inspections</string>
     <string name="area_keys">Keys</string>
     <string name="area_devices">Devices</string>
+    <string name="area_special">Report something unusual</string>
+    <string name="report_special">Report something unusual</string>
     <string name="area_materials">Supplies</string>
     <string name="area_forms">Forms</string>
     <string name="area_incidents">Report an accident</string>

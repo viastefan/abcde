@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DateInput } from "./TimeField";
 import DeviceArt from "./DeviceArt";
 import ObjectIcon from "./ObjectIcon";
+import { VIDEO_MAX, VIDEO_TOO_BIG, uploadVideo } from "@/lib/video-upload";
 import PageAction from "./PageAction";
 import PageHero from "./PageHero";
 import Sheet from "./Sheet";
@@ -31,27 +32,6 @@ async function send(url: string, method: string, body: unknown) {
   const r = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
   const d = r ? await r.json().catch(() => ({})) : {};
   return { ok: Boolean(r?.ok), d, error: r?.ok ? "" : (d.error as string) || "Das hat nicht geklappt." };
-}
-
-const VIDEO_MAX = 25 * 1024 * 1024;
-const VIDEO_CHUNK = 2 * 1024 * 1024;
-
-/** Video in Stücken hochladen (wie im Chat); gibt die Datei-Kennung zurück. */
-async function uploadVideo(file: File, step: (p: number) => void): Promise<{ id?: string; error?: string }> {
-  if (!file.type.startsWith("video/")) return { error: "Das ist kein Video." };
-  if (file.size > VIDEO_MAX) return { error: "Das Video ist zu groß. Bitte höchstens etwa 30 Sekunden filmen." };
-  const total = Math.max(1, Math.ceil(file.size / VIDEO_CHUNK));
-  const upload = crypto.randomUUID();
-  for (let i = 0; i < total; i++) {
-    const buf = new Uint8Array(await file.slice(i * VIDEO_CHUNK, (i + 1) * VIDEO_CHUNK).arrayBuffer());
-    let bin = "";
-    for (let k = 0; k < buf.length; k += 0x8000) bin += String.fromCharCode(...buf.subarray(k, k + 0x8000));
-    const r = await send("/api/devices/video", "POST", { upload, index: i, total, name: file.name || "Video.mp4", type: file.type, data: btoa(bin) });
-    if (!r.ok) return { error: r.error };
-    step((i + 1) / total);
-    if (i === total - 1) return { id: (r.d as { file?: { id?: string } }).file?.id };
-  }
-  return { error: "Das Hochladen hat nicht geklappt." };
 }
 
 export default function DevicesView() {
@@ -350,14 +330,14 @@ function ReportForm({ d, site, onSent }: { d: Row | null; site?: string; onSent:
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
   const pick = (f: File | undefined) => {
     if (!f) return;
-    if (f.size > VIDEO_MAX) { setErr("Das Video ist zu groß. Bitte höchstens etwa 30 Sekunden filmen."); return; }
+    if (f.size > VIDEO_MAX) { setErr(VIDEO_TOO_BIG); return; }
     setErr(""); setVideo(f); setPreview(URL.createObjectURL(f));
   };
   const go = async () => {
     setBusy(true); setErr(""); setPct(0);
     let videoId: string | undefined;
     if (video) {
-      const up = await uploadVideo(video, setPct);
+      const up = await uploadVideo(video, "device", setPct);
       if (!up.id) { setBusy(false); setErr(up.error || "Das Video ist nicht angekommen."); return; }
       videoId = up.id;
     }

@@ -89,6 +89,8 @@
     <string name="area_inspections">Проверки</string>
     <string name="area_keys">Ключи</string>
     <string name="area_devices">Устройства</string>
+    <string name="area_special">Сообщить о необычном</string>
+    <string name="report_special">Сообщить о необычном</string>
     <string name="area_materials">Материалы</string>
     <string name="area_forms">Формы</string>
     <string name="area_incidents">Сообщить о несчастном случае</string>

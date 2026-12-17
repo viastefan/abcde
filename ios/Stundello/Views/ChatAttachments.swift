@@ -81,14 +81,14 @@ enum ChatFiles {
 
     /// In Stücken hochladen. `step` meldet den Fortschritt von 0 bis 1.
     @MainActor
-    static func upload(_ f: ChatDraftFile, to: String, path: String = "api/chat/file", api: APIClient, step: (Double) -> Void) async throws -> ChatFileInfo {
+    static func upload(_ f: ChatDraftFile, to: String, path: String = "api/chat/file", extra: [String: Any] = [:], api: APIClient, step: (Double) -> Void) async throws -> ChatFileInfo {
         let total = max(1, Int((Double(f.data.count) / Double(chunk)).rounded(.up)))
         let id = UUID().uuidString.lowercased()
         for i in 0..<total {
             let part = f.data.subdata(in: (i * chunk)..<min(f.data.count, (i + 1) * chunk))
-            let (raw, _) = try await api.raw("POST", path, body: [
-                "toEmail": to, "upload": id, "index": i, "total": total, "name": f.name, "type": f.type, "data": part.base64EncodedString(),
-            ], timeout: 120)
+            var body: [String: Any] = ["toEmail": to, "upload": id, "index": i, "total": total, "name": f.name, "type": f.type, "data": part.base64EncodedString()]
+            extra.forEach { body[$0.key] = $0.value }
+            let (raw, _) = try await api.raw("POST", path, body: body, timeout: 120)
             step(Double(i + 1) / Double(total))
             if i == total - 1, let done = try? JSONDecoder().decode(Up.self, from: raw).file { return done }
         }

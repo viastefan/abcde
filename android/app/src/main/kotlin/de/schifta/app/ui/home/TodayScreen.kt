@@ -335,6 +335,7 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null) {
                     onPause = { vm.pauseShift(active.id) },
                     onResume = { vm.resumeShift(active.id) },
                     onStop = { stopSheet = true },
+                    onSpecial = { onArea(Area.SPECIAL) },
                 )
                 siteNames.isEmpty() -> NoSiteCard(onAddSite)
                 chosen != null -> NextShiftCard(

@@ -5,11 +5,11 @@ import { chatContext } from "@/lib/chat-people";
 export const maxDuration = 60;
 
 /**
- * Video zu einer Defekt-Meldung (Stefan, 17.12.2026, 22:09 Uhr: „Staubsauger geht nicht, direkt ein Video an den
+ * Video zu einer Defekt-Meldung oder Besonderheit (Marke `device` bzw. `note`) (Stefan, 17.12.2026, 22:09 Uhr: „Staubsauger geht nicht, direkt ein Video an den
  * Arbeitgeber schicken"). Hochgeladen wird in Stücken wie im Chat (lib/chat-files), gespeichert unter der Marke
  * `device`, damit diese Datei nur hier ausgeliefert wird: an alle im Team der Firma, nicht an Auftraggeber.
  */
-const DEVICE_MARK = "device";
+const MARKS = ["device", "note"];
 
 const inTeam = (ctx: Awaited<ReturnType<typeof chatContext>>) => "company" in ctx && ctx.company && ctx.people.some((p) => p.email === ctx.me.email.toLowerCase());
 
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   if (total > MAX_PARTS) return NextResponse.json({ error: "Das Video ist zu lang. Bitte höchstens 30 Sekunden filmen." }, { status: 413 });
   if (typeof b.type !== "string" || !b.type.startsWith("video/")) return NextResponse.json({ error: "Das ist kein Video." }, { status: 400 });
   try {
-    const file = await takePart({ companyId: ctx.company.id, owner: ctx.me.email.toLowerCase(), toEmail: DEVICE_MARK, upload: b.upload, index, total, name: b.name, type: b.type, data: b.data });
+    const file = await takePart({ companyId: ctx.company.id, owner: ctx.me.email.toLowerCase(), toEmail: MARKS.includes(b.mark) ? b.mark : "device", upload: b.upload, index, total, name: b.name, type: b.type, data: b.data });
     return NextResponse.json({ ok: true, file });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Das Hochladen hat nicht geklappt." }, { status: 400 });
@@ -38,7 +38,7 @@ export async function GET(req: Request) {
   if (!inTeam(ctx) || !ctx.company) return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
   const id = new URL(req.url).searchParams.get("id");
   const m = isId(id) ? await fileMeta(ctx.company.id, id) : null;
-  if (!m || m.toEmail !== DEVICE_MARK) return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
+  if (!m || !MARKS.includes(m.toEmail)) return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
   const data = await fileData(m);
   if (!data) return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
   // Safari und iPhone spielen Video nur mit Bereichsanfragen (Range) ab.

@@ -146,6 +146,20 @@ export function parseRules(opts: {
   }
   if (opts.isAdmin && /\b(einladen|lade|einladung)\b/.test(t)) return { kind: "none", reply: "Einladen geht auf der Seite „Team“: tippe dort auf „Mitarbeiter einladen“." };
 
+  // Besonderes in der Schicht (Dreck, Kot, Scherben, Schimmel …): wird an die laufende Schicht gehängt, Admin erfährt es sofort.
+  const mess = /\b(kot|urin|erbrochen\w*|scherben|blut|spritze|nadel|schimmel|ungeziefer|kakerlake\w*|mäuse|maus|ratte\w*|wasserschaden|überschwemmt|verschmutzt|dreck\w*|schmutz\w*|müll|gestunken|stinkt)\b/;
+  if ((/^(besonderes|besonderheit|melde|meldung|auffällig\w*)\b/.test(t) || mess.test(t)) && !/\baufgaben?\b/.test(t) && !/^(notiz|notiere|schaden|übergabe|mangel)\b/.test(t)) {
+    const body = (after(text) || text.replace(/^\s*(besonderes|besonderheit|melde|meldung)\b\s*/i, "")).trim();
+    const site = findSite(text, sites);
+    const topic = /\b(kot|urin|erbrochen\w*|dreck\w*|schmutz\w*|verschmutzt|müll|stinkt|gestunken)\b/.test(t) ? "verschmutzung" : /\b(scherben|blut|spritze|nadel|schimmel|wasserschaden|überschwemmt|ungeziefer|kakerlake\w*|ratte\w*|mäuse|maus)\b/.test(t) ? "gefahr" : /gefunden/.test(t) ? "fund" : "sonstiges";
+    if (body.length >= 3)
+      return {
+        kind: "actions",
+        reply: `Das werde ich tun: Besonderes${site ? ` bei ${site.name}` : ""} an deine Schicht hängen und die Leitung informieren.`,
+        actions: [{ tool: "schifta_note_create", input: { text: body, kind: "besonderheit", topic, siteName: site?.name } }],
+      };
+  }
+
   // Notiz / Schaden / Übergabe
   if (/^(notiz|notiere|schaden|übergabe|mangel)\b/.test(t)) {
     const body = after(text) || text.replace(/^\s*(notiz|notiere|schaden|übergabe|mangel)\b\s*/i, "");
