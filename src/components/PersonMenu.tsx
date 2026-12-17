@@ -7,7 +7,7 @@
  */
 import { useEffect, useState } from "react";
 import Sheet from "./Sheet";
-import { AvatarFace } from "./Avatar";
+import ProfilKarte, { MailIcon, PhoneIcon, useCard } from "./ProfilKarte";
 import { QUICK_TASK_EVENT } from "./QuickTask";
 import { useT } from "@/lib/i18n/client";
 
@@ -40,6 +40,7 @@ export default function PersonMenuHost({ onChat, onPlan }: { onChat: (email: str
     }
   }, [person, me]);
 
+  const card = useCard(person?.email);
   const own = Boolean(person && me && person.email.toLowerCase() === me);
   const first = (person?.name || "").trim().split(/\s+/)[0] || person?.name || "";
   const close = () => setPerson(null);
@@ -50,7 +51,6 @@ export default function PersonMenuHost({ onChat, onPlan }: { onChat: (email: str
 
   const rows = person
     ? [
-        { label: t("person.messageTo", { name: first }), icon: "/icons3d/chat.png", go: () => onChat(person.email) },
         { label: t("person.taskFor", { name: first }), icon: "/icons3d/aufgaben.png", go: () => window.dispatchEvent(new CustomEvent(QUICK_TASK_EVENT, { detail: { forEmail: person.email } })) },
         { label: t("person.planShift"), icon: "/icons3d/kalender.png", go: onPlan },
       ]
@@ -60,13 +60,10 @@ export default function PersonMenuHost({ onChat, onPlan }: { onChat: (email: str
     <Sheet open={Boolean(person) && !own} onClose={close} label={person?.name || t("person.person")}>
       {person && (
         <div className="pm">
-          <div className="pm-head">
-            <span className="pm-face">
-              <AvatarFace name={person.name} email={person.email} avatarUrl={person.avatarUrl} size={72} />
-            </span>
-            <p className="pm-name">{person.name}</p>
-            <p className="pm-mail">{person.email}</p>
-          </div>
+          <ProfilKarte card={card?.email.toLowerCase() === person.email.toLowerCase() ? card : null} name={person.name} avatarUrl={person.avatarUrl}>
+            <button type="button" onClick={() => run(() => onChat(person.email))}><MailIcon />{t("pk.message")}</button>
+            {card?.phone && card.email.toLowerCase() === person.email.toLowerCase() && <a href={`tel:${card.phone.replace(/[^+0-9]/g, "")}`} aria-label={t("pk.call")} title={t("pk.call")}><PhoneIcon /></a>}
+          </ProfilKarte>
           <div className="pm-rows">
             {rows.map((r) => (
               <button key={r.label} type="button" className="pm-row" onClick={() => run(r.go)}>

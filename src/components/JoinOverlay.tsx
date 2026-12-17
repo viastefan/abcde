@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import type { AppNotification } from "@/lib/types";
 import Avatar from "./Avatar";
-import DotSeal from "./DotSeal";
+import SuccessSeal from "./SuccessSeal";
 
 const KEY = "schifta-join-seen";
 const seen = (): string[] => {
@@ -63,7 +63,7 @@ export default function JoinOverlay() {
   return (
     <div className={`se ${out ? "is-out" : ""}`} role="dialog" aria-modal="true" aria-label={item.title}>
       <div className="se-in jo">
-        {mine ? <DotSeal size={210} /> : <span className="jo-face"><Avatar name={item.body.split(" hat ")[0]} email={item.ref.email} size={148} noMenu /><i /><i /></span>}
+        {mine ? <SuccessSeal size={132} /> : <span className="jo-face"><Avatar name={item.body.split(" hat ")[0]} email={item.ref.email} size={148} noMenu /><i /><i /></span>}
         <h2>{item.title}</h2>
         <p className="se-line">{item.body}</p>
         <button type="button" className="se-go" onClick={() => close(mine ? "home" : "chat")}>{mine ? t("jo.start") : t("jo.hello")}</button>

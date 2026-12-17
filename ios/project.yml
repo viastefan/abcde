@@ -1,8 +1,8 @@
-# Schifta iOS-App — XcodeGen-Projektdefinition (gleiches Muster wie bei Festag/Myulo).
-# Auf dem Mac:  cd ios && xcodegen generate  → erzeugt Schifta.xcodeproj
-name: Schifta
+# Stundello iOS-App — XcodeGen-Projektdefinition (gleiches Muster wie bei Festag/Myulo).
+# Auf dem Mac:  cd ios && xcodegen generate  → erzeugt Stundello.xcodeproj
+name: Stundello
 options:
-  bundleIdPrefix: de.schifta
+  bundleIdPrefix: de.stundello
   deploymentTarget:
     iOS: "18.0"
   createIntermediateGroups: true
@@ -12,13 +12,13 @@ settings:
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
-  Schifta:
+  Stundello:
     type: application
     platform: iOS
     sources:
-      - path: Schifta
+      - path: Stundello
     info:
-      path: Schifta/Info.plist
+      path: Stundello/Info.plist
       properties:
         CFBundleDisplayName: Stundello
         CFBundleName: Stundello
@@ -42,21 +42,21 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
     entitlements:
-      path: Schifta/Schifta.entitlements
+      path: Stundello/Stundello.entitlements
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: de.schifta.app
-        PRODUCT_NAME: Schifta
+        PRODUCT_BUNDLE_IDENTIFIER: de.stundello.app
+        PRODUCT_NAME: Stundello
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
         SWIFT_EMIT_LOC_STRINGS: NO
 schemes:
-  Schifta:
+  Stundello:
     build:
       targets:
-        Schifta: all
+        Stundello: all
     run:
       config: Debug
     test:

@@ -175,7 +175,7 @@ export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolea
       </div>
 
       {live.length === 0 ? (
-        <EmptyState title="Gleich geht's los." sub="Sobald jemand die Schicht startet, siehst du es hier live." />
+        <EmptyState icon="uhr" title="Gleich geht's los." sub="Sobald jemand die Schicht startet, siehst du es hier live." />
       ) : (
         <>
           {mapMarkers.length > 0 && (

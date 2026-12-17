@@ -65,7 +65,7 @@ function icsFile(slotIso: string, title: string, text: string): string {
     "VERSION:2.0",
     "PRODID:-//Stundello//Gespraech//DE",
     "BEGIN:VEVENT",
-    `UID:${f(s)}-schifta@cleum.vercel.app`,
+    `UID:${f(s)}-stundello@stundello.de`,
     `DTSTAMP:${f(new Date())}`,
     `DTSTART:${f(s)}`,
     `DTEND:${f(e)}`,

@@ -5,7 +5,7 @@ Schreibt logo-mark.svg, BrandMark und LaunchAven.
 Aufruf: python3 scripts/gen-aven.py  (braucht cairocffi)"""
 import json, math, os, shutil
 import cairocffi as C
-A = "ios/Schifta/Assets.xcassets"; I = "public/icons"; T = 13.2
+A = "ios/Stundello/Assets.xcassets"; I = "public/icons"; T = 13.2
 GOLDEN = math.pi * (3 - 5 ** .5)
 TONE = {"light": ((.50, .52, .57), (.07, .075, .09)), "dark": ((.55, .60, .72), (.97, .98, 1.))}
 

@@ -1,0 +1,539 @@
+import CoreLocation
+import SceneKit
+import SwiftUI
+
+// Rundgang nativ (Stefan, 15.12.2026): Objekt wird am Standort erkannt, das Haus steht in 3D da,
+// jeder Punkt ist eine Nadel daran. Foto, kurzer Satz, weiter. `GET/POST/PATCH /api/walkthroughs`.
+
+struct WalkItem: Decodable, Identifiable, Equatable {
+    struct Entry: Decodable, Identifiable, Equatable { var id: String; var note: String; var category: String; var photoUrl: String?; var at: String? }
+    struct Report: Decodable, Equatable { struct Counts: Decodable, Equatable { var ok: Int?; var mangel: Int?; var dringend: Int? }; var summary: String?; var counts: Counts? }
+    var id: String
+    var title: String
+    var status: String?
+    var startedAt: String?
+    var endedAt: String?
+    var entries: [Entry]
+    var report: Report?
+    var isLive: Bool { status != "done" }
+}
+
+enum WalkGrade: String, CaseIterable, Identifiable {
+    case ok, mangel, dringend
+    var id: String { rawValue }
+    var title: String { self == .ok ? T("In Ordnung") : self == .mangel ? T("Zu verbessern") : T("Dringend") }
+    var hex: UInt32 { self == .ok ? 0x2F9A5C : self == .mangel ? 0xE0981F : 0xD4462B }
+    var symbol: String { self == .ok ? "checkmark" : self == .mangel ? "wrench.adjustable.fill" : "exclamationmark" }
+}
+
+struct WalkNativeView: View {
+    @EnvironmentObject private var state: AppState
+    @State private var walks: [WalkItem] = []
+    @State private var loaded = false
+    @State private var site = ""
+    @State private var found = false
+    @State private var busy = false
+    @State private var live: WalkItem?
+    @State private var report: WalkItem?
+
+    private struct R: Decodable { var walks: LossyList<WalkItem>? }
+    private struct One: Decodable { var walk: WalkItem }
+
+    private var running: WalkItem? { walks.first { $0.isLive } }
+    private var past: [WalkItem] { walks.filter { !$0.isLive } }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                start
+                if !past.isEmpty {
+                    SectionTitle(text: T("Frühere Rundgänge"))
+                    VStack(spacing: 10) {
+                        ForEach(past.prefix(20)) { w in
+                            Button { Haptics.tap(); report = w } label: { row(w) }.buttonStyle(PressStyle())
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 32)
+        }
+        .pageBackground()
+        .pageTitle(T("Rundgang"))
+        .refreshable { await load() }
+        .task { await load(); await locate() }
+        .fullScreenCover(item: $live, onDismiss: { Task { await load() } }) { w in
+            WalkLiveView(walk: w) { done in
+                live = nil
+                // Erst schließt der Rundgang, dann öffnet der Bericht.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { report = done }
+            }
+        }
+        .sheet(item: $report) { w in
+            WalkReportSheet(walk: w).presentationDetents(Metrics.tall).schiftaSheet()
+        }
+    }
+
+    private var start: some View {
+        VStack(spacing: 18) {
+            HouseScene(name: running?.title ?? site, color: UIColor(SiteIconStore.shared.color(for: running?.title ?? site)), grades: (running?.entries ?? []).compactMap { WalkGrade(rawValue: $0.category) })
+                .frame(height: 250).accessibilityHidden(true)
+            if let r = running {
+                Text(r.title).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
+                PrimaryButton(title: T("Weitergehen"), isLoading: false) { live = r }
+            } else {
+                VStack(spacing: 4) {
+                    Text(site.isEmpty ? T("Wo gehst du durch?") : site).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
+                        .contentTransition(.opacity)
+                    if found { Label(T("Du bist hier"), systemImage: "location.fill").font(Typo.small.weight(.bold)).foregroundStyle(Palette.live) }
+                }
+                if state.sites.count > 1 || site.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(state.sites) { s in
+                                Button { Haptics.select(); withAnimation(.schifta) { site = s.name; found = false } } label: {
+                                    HStack(spacing: 9) {
+                                        SitePhotoBadge(name: s.name, size: 34)
+                                        Text(s.name).font(Typo.small.weight(.bold)).foregroundStyle(site == s.name ? Palette.startGlyph : Palette.ink)
+                                    }
+                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 48).background(site == s.name ? Palette.action : Palette.fill, in: Capsule())
+                                }
+                                .buttonStyle(PressStyle())
+                            }
+                        }
+                        .padding(.horizontal, 22)
+                    }
+                    .padding(.horizontal, -22)
+                }
+                PrimaryButton(title: T("Losgehen"), isLoading: busy) { begin() }.opacity(site.isEmpty ? 0.4 : 1).disabled(site.isEmpty)
+            }
+        }
+        .padding(22)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 38, style: .continuous)).environment(\.onCard, true)
+    }
+
+    private func row(_ w: WalkItem) -> some View {
+        Card(padding: 14) {
+            HStack(spacing: 14) {
+                SitePhotoBadge(name: w.title, size: 52, mark: true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(w.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(Fmt.stamp(iso: w.startedAt)).font(Typo.small).foregroundStyle(Palette.soft)
+                }
+                Spacer(minLength: 0)
+                HStack(spacing: 5) {
+                    ForEach(WalkGrade.allCases.reversed()) { g in
+                        let n = w.entries.filter { $0.category == g.rawValue }.count
+                        if n > 0 { Text("\(n)").font(.pt(14, .heavy)).foregroundStyle(.white).frame(minWidth: 28, minHeight: 28).background(Color(hex: g.hex), in: Circle()).accessibilityLabel("\(n) " + g.title) }
+                    }
+                }
+            }
+        }
+    }
+
+    private func load() async {
+        if let r: R = try? await state.api.get("api/walkthroughs", cacheKey: "walks") { withAnimation(.schifta) { walks = r.walks?.items ?? [] } }
+        loaded = true
+    }
+
+    /// Das nächste Objekt ist schon gewählt, wenn man davorsteht.
+    private func locate() async {
+        guard site.isEmpty, running == nil else { return }
+        if state.sites.count == 1 { site = state.sites[0].name }
+        guard let p = await state.location.currentPoint(), let lat = p["lat"] as? Double, let lng = p["lng"] as? Double else { return }
+        let here = CLLocation(latitude: lat, longitude: lng)
+        let near = state.sites.compactMap { s -> (String, Double)? in
+            guard let a = s.lat, let b = s.lng, !(a == 0 && b == 0) else { return nil }
+            return (s.name, here.distance(from: CLLocation(latitude: a, longitude: b)))
+        }.min { $0.1 < $1.1 }
+        if let near, near.1 < 400 { withAnimation(.schifta) { site = near.0; found = true } }
+    }
+
+    private func begin() {
+        guard !busy, !site.isEmpty else { return }
+        busy = true
+        Task {
+            do {
+                let r: One = try await state.api.request("POST", "api/walkthroughs", body: ["title": site])
+                Haptics.notify(.success)
+                live = r.walk
+            } catch { state.notice = state.handle(error) }
+            busy = false
+        }
+    }
+}
+
+/// Unterwegs: oben Haus und Zeit, darunter die Punkte, unten groß „Foto" und die Bewertung.
+struct WalkLiveView: View {
+    @EnvironmentObject private var state: AppState
+    @Environment(\.dismiss) private var dismiss
+    @State var walk: WalkItem
+    let finished: (WalkItem) -> Void
+    @State private var grade: WalkGrade = .ok
+    @State private var note = ""
+    @State private var shot: UIImage?
+    @State private var camera = false
+    @State private var busy = false
+    @State private var ask = false
+    @State private var error: String?
+    @FocusState private var typing: Bool
+    private struct One: Decodable { var walk: WalkItem }
+
+    private var canAdd: Bool { shot != nil || !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    HouseScene(name: walk.title, color: UIColor(SiteIconStore.shared.color(for: walk.title)), grades: walk.entries.compactMap { WalkGrade(rawValue: $0.category) })
+                        .frame(height: typing ? 120 : 230).animation(.schifta, value: typing).accessibilityHidden(true)
+                    if walk.entries.isEmpty {
+                        Text(T("Geh los. Mach ein Foto von allem, was auffällt, auch von dem, was gut ist.")).font(Typo.section).foregroundStyle(Palette.soft).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                    }
+                    ForEach(walk.entries.reversed()) { e in WalkEntryCard(entry: e).transition(.move(edge: .bottom).combined(with: .opacity)) }
+                    if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                }
+                .padding(.horizontal, Metrics.pagePadding).padding(.top, 70).padding(.bottom, 260)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            composer
+        }
+        .background(Palette.paper.ignoresSafeArea())
+        .overlay(alignment: .top) { head }
+        .fullScreenCover(isPresented: $camera) {
+            CameraView { i, _ in withAnimation(.schifta) { shot = i } }.ignoresSafeArea()
+        }
+        .confirmationDialog(T("Rundgang beenden?"), isPresented: $ask, titleVisibility: .visible) {
+            Button(T("Beenden und Bericht ansehen")) { finish() }
+            Button(T("Weitergehen"), role: .cancel) {}
+        }
+        .interactiveDismissDisabled()
+    }
+
+    private var head: some View {
+        HStack(spacing: 12) {
+            Button { dismiss() } label: { HeadDisc("chevron.down") }.buttonStyle(PressStyle()).accessibilityLabel(T("Kurz weglegen"))
+            VStack(alignment: .leading, spacing: 0) {
+                Text(walk.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                HStack(spacing: 6) {
+                    StatusDot(size: 8)
+                    TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                        Text(Fmt.clock(ms: max(0, ctx.date.timeIntervalSince(ISODate.parse(walk.startedAt) ?? ctx.date)) * 1000)).font(Typo.small.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.live)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+            Button { if walk.entries.isEmpty { dismiss() } else { ask = true } } label: {
+                Text(T("Fertig")).font(Typo.strong).foregroundStyle(Palette.startGlyph).padding(.horizontal, 20).frame(height: 44).background(Palette.action, in: Capsule())
+            }
+            .buttonStyle(PressStyle()).disabled(busy)
+        }
+        .padding(.horizontal, Metrics.pagePadding).padding(.vertical, 8)
+        .background { Rectangle().fill(.regularMaterial).overlay(Palette.paper.opacity(0.7)).ignoresSafeArea(edges: .top).mask(LinearGradient(stops: [.init(color: .black, location: 0.75), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom)) }
+    }
+
+    private var composer: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 8) {
+                ForEach(WalkGrade.allCases) { g in
+                    Button { Haptics.select(); withAnimation(.snappy(duration: 0.25)) { grade = g } } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: g.symbol).font(.mark(13, .heavy))
+                            Text(g.title).font(Typo.small.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
+                        }
+                        .foregroundStyle(grade == g ? .white : Color(hex: g.hex)).frame(maxWidth: .infinity, minHeight: 46)
+                        .background(grade == g ? Color(hex: g.hex) : Color(hex: g.hex).opacity(0.14), in: Capsule())
+                    }
+                    .buttonStyle(PressStyle()).accessibilityAddTraits(grade == g ? .isSelected : [])
+                }
+            }
+            HStack(alignment: .bottom, spacing: 10) {
+                Button { Haptics.firm(); camera = true } label: {
+                    Group {
+                        if let shot { Image(uiImage: shot).resizable().scaledToFill() } else { Image(systemName: "camera.fill").font(.mark(22, .bold)).foregroundStyle(Palette.ink) }
+                    }
+                    .frame(width: 58, height: 58).background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                }
+                .buttonStyle(PressStyle()).accessibilityLabel(shot == nil ? T("Foto aufnehmen") : T("Foto ersetzen"))
+                TextField(T("Was siehst du?"), text: $note, axis: .vertical).lineLimit(1...4).focused($typing).font(Typo.body).foregroundStyle(Palette.ink)
+                    .padding(.horizontal, 18).padding(.vertical, 17).background(Palette.fill, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                if canAdd {
+                    Button { add() } label: {
+                        Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "arrow.up").font(.mark(20, .heavy)).foregroundStyle(Palette.startGlyph) } }
+                            .frame(width: 58, height: 58).background(Palette.action, in: Circle())
+                    }
+                    .buttonStyle(PressStyle()).disabled(busy).accessibilityLabel(T("Punkt hinzufügen")).transition(.scale.combined(with: .opacity))
+                }
+            }
+        }
+        .animation(.snappy(duration: 0.3), value: canAdd)
+        .padding(16)
+        .background { RoundedRectangle(cornerRadius: 36, style: .continuous).fill(.regularMaterial).overlay(RoundedRectangle(cornerRadius: 36, style: .continuous).fill(Palette.surface.opacity(0.75))).shadow(color: .black.opacity(0.12), radius: 24, y: 10) }
+        .padding(.horizontal, 10).padding(.bottom, 6)
+    }
+
+    private func add() {
+        guard !busy, canAdd else { return }
+        busy = true; error = nil
+        let text = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        let image = shot
+        Task {
+            var body: [String: Any] = ["id": walk.id, "action": "addEntry", "note": text.isEmpty ? grade.title : text, "category": grade.rawValue]
+            if let image, let u = PhotoEncoder.dataURL(from: image, maxSide: 1280) { body["photo"] = u }
+            if let p = await state.location.currentPoint() { body["geo"] = p }
+            do {
+                let r: One = try await state.api.request("PATCH", "api/walkthroughs", body: body)
+                Haptics.notify(.success)
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { walk = r.walk; note = ""; shot = nil; grade = .ok }
+                typing = false
+            } catch { self.error = state.handle(error); Haptics.notify(.error) }
+            busy = false
+        }
+    }
+
+    private func finish() {
+        guard !busy else { return }
+        busy = true
+        Task {
+            do {
+                let r: One = try await state.api.request("PATCH", "api/walkthroughs", body: ["id": walk.id, "action": "finish"])
+                Haptics.notify(.success)
+                finished(r.walk)
+            } catch { self.error = state.handle(error) }
+            busy = false
+        }
+    }
+}
+
+struct WalkEntryCard: View {
+    let entry: WalkItem.Entry
+    var body: some View {
+        let g = WalkGrade(rawValue: entry.category) ?? .ok
+        VStack(alignment: .leading, spacing: 0) {
+            if let u = absoluteURL(entry.photoUrl) {
+                Color.clear.frame(height: 210).overlay { AsyncImage(url: u) { $0.image?.resizable().scaledToFill() } }.background(Palette.fill).clipped()
+            }
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: g.symbol).font(.mark(14, .heavy)).foregroundStyle(.white).frame(width: 34, height: 34).background(Color(hex: g.hex), in: Circle()).accessibilityLabel(g.title)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(entry.note).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                    Text(T("%@ Uhr", Fmt.time(iso: entry.at))).font(Typo.small).foregroundStyle(Palette.soft)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(16)
+        }
+        .background(Palette.surface).clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Der Bericht: Zahlen, Text, alle Punkte. Senden an Kunde oder Team, teilen.
+struct WalkReportSheet: View {
+    @EnvironmentObject private var state: AppState
+    let walk: WalkItem
+    @State private var mail = ""
+    @State private var sent = ""
+    @State private var busy = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(spacing: 16) {
+                    SitePhotoBadge(name: walk.title, size: 66, mark: true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(walk.title).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+                        Text(Fmt.stamp(iso: walk.startedAt)).font(Typo.body).foregroundStyle(Palette.soft)
+                    }
+                }
+                HStack(spacing: 8) {
+                    ForEach(WalkGrade.allCases) { g in
+                        let n = walk.entries.filter { $0.category == g.rawValue }.count
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(n)").font(.pt(32, .heavy)).foregroundStyle(Color(hex: g.hex))
+                            Text(g.title).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.7)
+                        }
+                        .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Color(hex: g.hex).opacity(0.11), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                ForEach(walk.entries) { WalkEntryCard(entry: $0) }
+                Card(padding: 18) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(T("Bericht senden")).font(Typo.section).foregroundStyle(Palette.ink)
+                        let people = (state.company?.members?.items ?? []).filter { !$0.email.isEmpty }
+                        if !people.isEmpty {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    ForEach(people) { p in
+                                        Button { Haptics.select(); mail = p.email } label: {
+                                            HStack(spacing: 8) { Avatar(name: p.name ?? p.email, size: 32, email: p.email); Text((p.name ?? p.email).components(separatedBy: " ").first ?? "").font(Typo.small.weight(.bold)) }
+                                                .foregroundStyle(mail == p.email ? Palette.startGlyph : Palette.ink).padding(.leading, 6).padding(.trailing, 14).frame(height: 44).background(mail == p.email ? Palette.action : Palette.fill, in: Capsule())
+                                        }
+                                        .buttonStyle(PressStyle())
+                                    }
+                                }
+                            }
+                        }
+                        TextField(T("E-Mail"), text: $mail).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
+                        PrimaryButton(title: T("Senden"), isLoading: busy) { send() }.disabled(!mail.contains("@")).opacity(mail.contains("@") ? 1 : 0.4)
+                        if !sent.isEmpty { Text(sent).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft) }
+                    }
+                }
+                if let s = walk.report?.summary {
+                    ShareLink(item: s) { Label(T("Als Text teilen"), systemImage: "square.and.arrow.up").font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 52) }
+                }
+            }
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
+        }
+        .background(Palette.paper)
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    private func send() {
+        guard !busy else { return }
+        busy = true
+        Task {
+            do {
+                _ = try await state.api.raw("POST", "api/walkthroughs/send", body: ["id": walk.id, "to": mail])
+                sent = T("Ist unterwegs.")
+                Haptics.notify(.success)
+            } catch { sent = state.handle(error) }
+            busy = false
+        }
+    }
+}
+
+/// Das Objekt als Haus in echtem 3D, in seiner Farbe. Jeder Punkt des Rundgangs wird eine Nadel.
+struct HouseScene: UIViewRepresentable {
+    let name: String
+    let color: UIColor
+    let grades: [WalkGrade]
+
+    func makeCoordinator() -> RoomsScene.Coordinator { RoomsScene.Coordinator { _ in } }
+
+    func makeUIView(context: Context) -> SCNView {
+        let v = SCNView()
+        v.backgroundColor = .clear
+        v.antialiasingMode = .multisampling4X
+        v.scene = SCNScene()
+        let cam = SCNNode()
+        cam.camera = SCNCamera()
+        cam.camera?.fieldOfView = 32
+        cam.position = SCNVector3(x: 0, y: 3.6, z: 8.6)
+        cam.look(at: SCNVector3(x: 0, y: 0.95, z: 0))
+        v.scene?.rootNode.addChildNode(cam)
+        let sun = SCNNode()
+        sun.light = SCNLight()
+        sun.light?.type = .directional
+        sun.light?.intensity = 900
+        sun.eulerAngles = SCNVector3(x: -0.8, y: 0.8, z: 0)
+        v.scene?.rootNode.addChildNode(sun)
+        let sky = SCNNode()
+        sky.light = SCNLight()
+        sky.light?.type = .ambient
+        sky.light?.intensity = 620
+        v.scene?.rootNode.addChildNode(sky)
+        let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(RoomsScene.Coordinator.turn(_:)))
+        pan.delegate = context.coordinator
+        v.addGestureRecognizer(pan)
+        return v
+    }
+
+    func updateUIView(_ v: SCNView, context: Context) {
+        let house = "h" + name + "|"
+        let key = house + grades.map(\.rawValue).joined(separator: ",")
+        let c = context.coordinator
+        guard c.key != key, let root = v.scene?.rootNode else { return }
+        let pins = c.plate?.childNodes(passingTest: { n, _ in n.name == "pin" }).count ?? 0
+        let sameHouse = c.key.hasPrefix(house) && c.plate != nil && pins <= grades.count
+        let before = sameHouse ? pins : 0
+        c.key = key
+        if !sameHouse {
+            let fresh = build()
+            fresh.eulerAngles.y = c.plate?.eulerAngles.y ?? -0.5
+            c.plate?.removeFromParentNode()
+            root.addChildNode(fresh)
+            c.plate = fresh
+            if !UIAccessibility.isReduceMotionEnabled { fresh.runAction(SCNAction.repeatForever(SCNAction.rotateBy(x: 0, y: CGFloat.pi * 2, z: 0, duration: 46))) }
+        }
+        guard let plate = c.plate, grades.count > before else { return }
+        for i in before..<grades.count {
+            let pin = self.pin(i, grades[i])
+            plate.addChildNode(pin)
+            let end = pin.scale
+            pin.scale = SCNVector3(x: 0.01, y: 0.01, z: 0.01)
+            let grow = SCNAction.customAction(duration: 0.45) { n, t in
+                let k: Float = min(1, Float(t) / 0.45)
+                let s: Float = 1 + 0.35 * sin(k * Float.pi) * (1 - k)
+                n.scale = SCNVector3(x: end.x * k * s, y: end.y * k * s, z: end.z * k * s)
+            }
+            pin.runAction(grow)
+        }
+    }
+
+    private func material(_ c: UIColor) -> SCNMaterial {
+        let m = SCNMaterial()
+        m.diffuse.contents = c
+        m.roughness.contents = 0.7
+        m.lightingModel = .physicallyBased
+        return m
+    }
+
+    private static let W: Float = 2.9, H: Float = 2.2, D: Float = 1.9
+
+    private func build() -> SCNNode {
+        let node = SCNNode()
+        let body = SCNBox(width: CGFloat(Self.W), height: CGFloat(Self.H), length: CGFloat(Self.D), chamferRadius: 0.06)
+        body.materials = [material(color.mixed(with: .white, 0.3))]
+        let b = SCNNode(geometry: body)
+        b.position = SCNVector3(x: 0, y: Self.H / 2, z: 0)
+        node.addChildNode(b)
+        let roof = SCNBox(width: CGFloat(Self.W) + 0.16, height: 0.12, length: CGFloat(Self.D) + 0.16, chamferRadius: 0.05)
+        roof.materials = [material(color.mixed(with: .black, 0.18))]
+        let r = SCNNode(geometry: roof)
+        r.position = SCNVector3(x: 0, y: Self.H + 0.05, z: 0)
+        node.addChildNode(r)
+        let ground = SCNCylinder(radius: 2.5, height: 0.05)
+        ground.materials = [material(UIColor.label.withAlphaComponent(0.07))]
+        let g = SCNNode(geometry: ground)
+        g.position = SCNVector3(x: 0, y: -0.03, z: 0)
+        node.addChildNode(g)
+        // Fenster rundum, ein paar leuchten.
+        let dark = material(UIColor(hex: 0xEAF2FA)), lit = material(UIColor(hex: 0x9FD4FF))
+        lit.emission.contents = UIColor(hex: 0x1F6BC8)
+        for side in 0..<4 {
+            let wide = side % 2 == 0, cols = wide ? 5 : 3
+            let span = wide ? Self.W : Self.D, depth = (wide ? Self.D : Self.W) / 2 + 0.005
+            let wall = SCNNode()
+            wall.eulerAngles.y = Float(side) * .pi / 2
+            for row in 0..<3 {
+                for col in 0..<cols {
+                    let w = SCNBox(width: 0.3, height: 0.4, length: 0.04, chamferRadius: 0.02)
+                    w.materials = [(row * 5 + col * 3 + side) % 4 == 0 ? lit : dark]
+                    let n = SCNNode(geometry: w)
+                    n.position = SCNVector3(x: (Float(col) + 0.5) / Float(cols) * span - span / 2, y: 0.42 + Float(row) * 0.66, z: depth)
+                    wall.addChildNode(n)
+                }
+            }
+            node.addChildNode(wall)
+        }
+        return node
+    }
+
+    private func pin(_ i: Int, _ g: WalkGrade) -> SCNNode {
+        let ball = SCNSphere(radius: 0.17)
+        let m = material(UIColor(hex: g.hex))
+        m.emission.contents = UIColor(hex: g.hex).withAlphaComponent(0.35)
+        ball.materials = [m]
+        let n = SCNNode(geometry: ball)
+        n.name = "pin"
+        // Gleichmäßig verteilt: eine Seite nach der anderen, nie übereinander.
+        let side = i % 4, wide = side % 2 == 0
+        let span = (wide ? Self.W : Self.D) * 0.8, depth = (wide ? Self.D : Self.W) / 2 + 0.14
+        let x = (Float(i) * 0.618).truncatingRemainder(dividingBy: 1) * span - span / 2
+        let y = 0.4 + (Float(i) * 0.37).truncatingRemainder(dividingBy: 1) * (Self.H - 0.7)
+        let a = Float(side) * .pi / 2
+        n.position = SCNVector3(x: x * cos(a) + depth * sin(a), y: y, z: -x * sin(a) + depth * cos(a))
+        return n
+    }
+}

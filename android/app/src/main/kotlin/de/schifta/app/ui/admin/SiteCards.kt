@@ -57,7 +57,7 @@ import de.schifta.app.ui.Intents
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.UiText
 import de.schifta.app.ui.components.Avatar
-import de.schifta.app.ui.components.DotIcon
+import de.schifta.app.ui.components.Zeichen
 import de.schifta.app.ui.components.LocalPhotos
 import de.schifta.app.ui.components.NavRow
 import de.schifta.app.ui.components.QuietButton
@@ -93,7 +93,7 @@ fun SiteCard(site: JobSite, live: List<OverviewMember>, onOpen: () -> Unit, onPh
     val change = stringResource(R.string.site_photo)
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(c.card).clickable(onClick = onOpen)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.9f).background(c.fill)) {
-            Picture(photo, Modifier.fillMaxSize()) { DotIcon(R.drawable.i3d_objekte, size = 120.dp) }
+            Picture(photo, Modifier.fillMaxSize()) { Zeichen(R.drawable.i3d_objekte, size = 120.dp) }
             if (live.isNotEmpty()) {
                 Row(
                     Modifier.padding(14.dp).clip(CircleShape).background(Color.White).padding(horizontal = 13.dp, vertical = 8.dp),
@@ -101,7 +101,7 @@ fun SiteCard(site: JobSite, live: List<OverviewMember>, onOpen: () -> Unit, onPh
                 ) {
                     StatusDot(Color(0xFF0A60E8), size = 9.dp)
                     Spacer(Modifier.width(7.dp))
-                    Text(stringResource(R.string.live_count, live.size), style = MaterialTheme.typography.labelMedium, color = Color(0xFF1D1D1F))
+                    Text(stringResource(R.string.live_count, live.size), style = MaterialTheme.typography.labelMedium, color = Color(0xFF0D1742))
                 }
             }
             Box(
@@ -164,7 +164,7 @@ fun SitePhotoSheet(vm: MainViewModel, name: String, onDismiss: () -> Unit) {
 
     SchiftaSheet(onDismiss = { if (!busy) onDismiss() }, title = stringResource(R.string.site_photo)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.75f).clip(RoundedCornerShape(28.dp)).background(c.card)) {
-            Picture(looks.photo(name), Modifier.fillMaxSize()) { DotIcon(R.drawable.i3d_objekte, size = 130.dp) }
+            Picture(looks.photo(name), Modifier.fillMaxSize()) { Zeichen(R.drawable.i3d_objekte, size = 130.dp) }
             if (busy) {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(Modifier.size(36.dp), color = Color.White, strokeWidth = 3.dp)

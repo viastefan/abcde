@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 /**
  * Stand 16.12.2026, aus dem Code abgeleitet. Kommt ein Dienst oder eine Datenart
- * dazu, hier UND in ios/Schifta/PrivacyInfo.xcprivacy und ios/STORE.md nachziehen.
+ * dazu, hier UND in ios/Stundello/PrivacyInfo.xcprivacy und ios/STORE.md nachziehen.
  * Rechtlich geprüft ist der Text noch nicht.
  */
 type Section = { title: string; paragraphs: string[]; list?: [string, string][] };

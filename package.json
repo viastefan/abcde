@@ -21,7 +21,7 @@
     "tailwindcss": "^4.1.0",
     "typescript": "^5.8.0"
   },
-  "name": "t-max",
+  "name": "stundello",
   "private": true,
   "scripts": {
     "build": "next build",

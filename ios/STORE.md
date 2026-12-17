@@ -10,7 +10,7 @@ kompiliert**; siehe den letzten Abschnitt.
 | Feld | Eintrag |
 |---|---|
 | Name | Stundello |
-| Bundle-ID | `de.schifta.app` |
+| Bundle-ID | `de.stundello.app` |
 | Primäre Sprache | Deutsch |
 | Weitere Sprachen der App | Englisch, Polnisch, Russisch |
 | Kategorie | Wirtschaft (zweite Kategorie: Produktivität) |
@@ -23,7 +23,7 @@ kompiliert**; siehe den letzten Abschnitt.
 
 Vor der Einreichung prüfen: Beide Adressen müssen ohne Anmeldung erreichbar
 sein. Zieht die Web-App auf eine eigene Domain um, die drei Adressen in
-`Schifta/AppConfig.swift` und hier anpassen.
+`Stundello/AppConfig.swift` und hier anpassen.
 
 ### Beschreibung
 
@@ -124,7 +124,7 @@ Tracking: **Nein**. Daten werden erhoben: **Ja**, und zwar:
 
 Nicht erhoben: Kontakte, Suchverlauf, Nutzungsdaten für Analyse, Diagnosedaten.
 Krankmeldungen enthalten nur den Zeitraum, keine Gesundheitsdaten. Dasselbe steht in
-`Schifta/PrivacyInfo.xcprivacy`; beide müssen übereinstimmen.
+`Stundello/PrivacyInfo.xcprivacy`; beide müssen übereinstimmen.
 
 Ehrlicher Hinweis: Wer in den Chat-Nachrichten eine eigene Zeile
 „Nutzerinhalte: E-Mails oder Textnachrichten“ ankreuzen möchte, kann das
@@ -173,17 +173,17 @@ so schnell bearbeitet werden. Sonst den Satz anpassen.
 
 | Richtlinie | Anforderung | Erfüllt durch |
 |---|---|---|
-| 5.1.1(v) | Konto in der App löschen | `Schifta/Views/SettingsView.swift` (`DeleteAccountSheet`): Mehr, Deine Daten, „Konto löschen“, Bestätigung mit der eigenen E-Mail, `POST /api/privacy` mit `action: "deleteAccount"`, danach Abmeldung (`AppState.leaveAfterDeletion`). Wer eine Firma führt, stellt einen Antrag mit 30 Tagen Frist; Stand und „Antrag zurücknehmen“ stehen in derselben Ansicht |
+| 5.1.1(v) | Konto in der App löschen | `Stundello/Views/SettingsView.swift` (`DeleteAccountSheet`): Mehr, Deine Daten, „Konto löschen“, Bestätigung mit der eigenen E-Mail, `POST /api/privacy` mit `action: "deleteAccount"`, danach Abmeldung (`AppState.leaveAfterDeletion`). Wer eine Firma führt, stellt einen Antrag mit 30 Tagen Frist; Stand und „Antrag zurücknehmen“ stehen in derselben Ansicht |
 | 5.1.1(i) | Datenschutzerklärung in der App und vor der Anmeldung | `WelcomeView.swift` (Links Datenschutz und Impressum auf dem ersten Bildschirm), `LoginView.swift` („Datenschutz lesen“), `SettingsView.swift` (Rechtliches und Hilfe) |
 | 5.1.1(ii), 5.1.2 | Nur erklärte Berechtigungen, Funktion auch ohne | `project.yml`: einzig `NSLocationWhenInUseUsageDescription`, übersetzt in `*.lproj/InfoPlist.strings`. Erklärung vor der System-Frage: `LocationIntroSheet` in `HomeView.swift`. Einwilligung vor dem Sprachmodell: `AvenConsent.swift`. Ohne Erlaubnis startet die Schicht ohne Standort (`AppState.startShift`). Kamera, Mikrofon und Spracherkennung fragt das System erst beim ersten Benutzen. Keine Kontakte |
 | 5.1.1 Datenexport | Auskunft über eigene Daten | `SettingsView.swift`: „Meine Daten exportieren“, `POST /api/privacy` mit `action: "export"`, Datei zum Teilen |
-| Privacy-Manifest | Datentypen und Gründe für geschützte APIs | `Schifta/PrivacyInfo.xcprivacy`: Tracking aus, dieselben Datentypen wie oben, `NSPrivacyAccessedAPICategoryUserDefaults` mit Grund `CA92.1` (Sprache, Darstellung, Demo-Merker, ausgeblendete Personen) |
+| Privacy-Manifest | Datentypen und Gründe für geschützte APIs | `Stundello/PrivacyInfo.xcprivacy`: Tracking aus, dieselben Datentypen wie oben, `NSPrivacyAccessedAPICategoryUserDefaults` mit Grund `CA92.1` (Sprache, Darstellung, Demo-Merker, ausgeblendete Personen) |
 | Export | Keine eigene Verschlüsselung | `project.yml`: `ITSAppUsesNonExemptEncryption: false` |
 | 3.1.1, 3.1.3 | Keine Käufe am System vorbei | Die App zeigt keine Preise, keinen Tarif, keine Upgrade-Taste und keinen Link zu Preisen oder Käufen. Die Tarif-Felder aus `/api/company` werden nicht gelesen (`Core/Models.swift`, `CompanyInfo`). Externe Links führen nur zu Datenschutz, Impressum, Apple Karten und Mail |
-| 4.2 | Echte native App | Alle Ansichten sind SwiftUI (`Schifta/Views/`), kein WebView. Datenschutz und Impressum öffnen sich im Browser des Systems |
+| 4.2 | Echte native App | Alle Ansichten sind SwiftUI (`Stundello/Views/`), kein WebView. Datenschutz und Impressum öffnen sich im Browser des Systems |
 | 4.8 | Anmeldung mit Drittanbietern | Es gibt nur die Anmeldung per E-Mail-Code (`LoginView.swift`), keinen Drittanbieter; „Mit Apple anmelden“ ist darum nicht nötig |
 | 1.2 | Nutzergenerierte Inhalte | `ChatView.swift`: langes Drücken auf eine fremde Nachricht, „Nachricht melden“ (vorbereitete Mail an die Adresse aus dem Impressum, weil die API keine Melde-Route hat), „Person ausblenden“ in der Liste und im Verlauf, Kontakt unter Mehr, Hilfe und Kontakt. Der Chat ist nicht öffentlich, nur Menschen derselben Firma |
-| 2.5.4 | Hintergrund-Dienste | Keine `UIBackgroundModes` in `project.yml`, leere Entitlements (`Schifta.entitlements`), Standort nur „Beim Verwenden“ |
+| 2.5.4 | Hintergrund-Dienste | Keine `UIBackgroundModes` in `project.yml`, leere Entitlements (`Stundello.entitlements`), Standort nur „Beim Verwenden“ |
 | 2.1 | Vollständigkeit, Demo-Zugang | „Demo ansehen“ auf dem ersten Bildschirm (`WelcomeView.swift`, `POST /api/auth/demo`), keine Platzhalter-Ansichten |
 | 2.3.3, 2.3.7 | Bildschirmfotos und Name | Name „Stundello“; Bildschirmfotos müssen aus der gebauten App stammen (noch offen) |
 | 5.1.1(iv) | Zugang ohne Zwang zur Erlaubnis | Ablehnen des Standorts ändert nichts an der Funktion |
@@ -218,7 +218,7 @@ ist belegt:
   Swift-Compiler. Keine Datei wurde kompiliert, kein Typfehler ist
   ausgeschlossen. Geprüft wurde nur: jede Swift-Datei lässt sich von einem
   Syntax-Parser (tree-sitter) ohne Fehler lesen, `project.yml` ist
-  gültiges YAML, `PrivacyInfo.xcprivacy` und `Schifta.entitlements` sind
+  gültiges YAML, `PrivacyInfo.xcprivacy` und `Stundello.entitlements` sind
   gültige Property-Lists, jeder Text aus dem Code hat einen Eintrag in
   allen vier `Localizable.strings` mit denselben Platzhaltern.
 - **Kein Lauf.** Die App wurde nie gestartet, weder im Simulator noch auf

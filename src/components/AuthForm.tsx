@@ -11,7 +11,6 @@ import { captureSourceWithCta, sourceQueryString } from "@/lib/source";
 
 import InstallButton from "./InstallButton";
 import BrandLogo from "./BrandLogo";
-import Iris from "./Iris";
 import Logo, { LogoLoader } from "./Logo";
 import LoginMotion from "./LoginMotion";
 
@@ -572,7 +571,7 @@ export default function AuthForm({
             aria-controls="au-docs-pop"
             onClick={() => setDocsOpen((v) => !v)}
           >
-            <Iris size={28} tone="grau" />
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9.200 9a2.900 2.900 0 1 1 4.300 2.600c-.9.500-1.500 1.100-1.500 2.100M12 17.300v.1" /></svg>
           </button>
           {docsOpen && (
             <div id="au-docs-pop" className="au-docs-pop" role="dialog" aria-label={t("auth.docs")}>

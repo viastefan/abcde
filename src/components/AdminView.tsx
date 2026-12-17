@@ -1308,7 +1308,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
       {/* Verlauf (Audit-Log) */}
       <h3 className="mt-12 text-section font-bold tracking-tight">Verlauf</h3>
       {audit.length === 0 ? (
-        <EmptyState title="Noch keine Einträge." />
+        <EmptyState icon="uhr" title="Noch keine Einträge." />
       ) : (
         <ul className="mt-2 flex flex-col">
           {audit.map((e) => (

@@ -380,12 +380,12 @@ export type IrisTone = "blau" | "violett" | "weiss" | "grau" | "farben";
 /** [vorne, hinten] als RGB — Stundello-Blau/Violett statt Festag-Tinte. */
 const TONES: Record<Exclude<IrisTone, "grau" | "farben">, [[number, number, number], [number, number, number]]> = {
   blau: [
-    [20, 24, 36],
-    [150, 160, 182],
+    [0, 40, 140],
+    [112, 160, 226],
   ],
   violett: [
-    [92, 104, 136],
-    [176, 186, 206],
+    [0, 40, 140],
+    [112, 160, 226],
   ],
   weiss: [
     [255, 255, 255],
@@ -394,18 +394,16 @@ const TONES: Record<Exclude<IrisTone, "grau" | "farben">, [[number, number, numb
 };
 
 /**
- * GRAU-Regel (Stefan, 23:45 Uhr): Die Iris-Animation läuft NIE in
- * Blau — immer in dezentem Grau, im Lightmode hell und zurückhaltend,
- * im Darkmode entsprechend angepasst. [vorne, hinten] je Modus.
+ * Ruheton (17.12.2026): Navy vorne, Eisblau hinten, im Dunkeln umgekehrt. [vorne, hinten] je Modus.
  */
 const GRAU: Record<"hell" | "dunkel", [[number, number, number], [number, number, number]]> = {
   hell: [
-    [64, 70, 84],
-    [138, 146, 162],
+    [0, 40, 140],
+    [112, 160, 226],
   ],
   dunkel: [
-    [238, 241, 250],
-    [132, 142, 168],
+    [232, 243, 255],
+    [84, 138, 220],
   ],
 };
 
@@ -421,10 +419,10 @@ const GRAU: Record<"hell" | "dunkel", [[number, number, number], [number, number
  * Erfolgs-Momente bleiben grau wie bisher.
  */
 const FARBEN: [number, number, number][] = [
-  [46, 123, 255], // Kornblume
-  [20, 24, 36], // Tinte
-  [92, 104, 136], // Schieferblau
-  [10, 96, 232], // Blau statt Orange (16.12.2026)
+  [0, 87, 214], // Markenblau
+  [0, 20, 92], // Navy
+  [0, 160, 220], // Cyan
+  [31, 139, 255], // Hellblau
 ];
 
 /**
@@ -445,7 +443,8 @@ let farbenPaletteId = 0;
 
 /** Persönliche Palette setzen (null = zurück auf die App-Palette). */
 export function setFarbenPalette(palette: [number, number, number][] | null) {
-  farbenPalette = palette && palette.length >= 2 ? palette : FARBEN;
+  void palette; // Seit 17.12.2026 trägt Aven überall dieselben Markentöne, nie die Farben eines Fotos.
+  farbenPalette = FARBEN;
   farbenPaletteId += 1;
 }
 
@@ -568,7 +567,7 @@ function dotColor(tone: IrisTone, front: number, alpha: number, dark = false, se
       : tone === "grau"
       ? GRAU[dark ? "dunkel" : "hell"]
       : tone === "blau" && dark
-        ? ([[238, 241, 250], [132, 142, 168]] as [[number, number, number], [number, number, number]])
+        ? ([[232, 243, 255], [84, 138, 220]] as [[number, number, number], [number, number, number]])
         : TONES[tone];
   const t = fq / 24;
   const r = Math.round(b[0] + (f[0] - b[0]) * t);
@@ -726,7 +725,7 @@ export default function Iris({
       dark: boolean,
     ) => {
       const sz = propsRef.current.size;
-      const count = propsRef.current.mini ? Math.trunc(Math.min(600, Math.max(140, sz * sz * 0.05))) : Math.trunc(Math.min(900, Math.max(150, sz * sz * 0.085 + 130)));
+      const count = propsRef.current.mini ? Math.trunc(Math.min(380, Math.max(96, sz * sz * 0.034))) : Math.trunc(Math.min(560, Math.max(104, sz * sz * 0.055 + 84)));
       // Aven = Logo: die weich verformte Iris, schwarz und grau, nie orange (Stefan, 16.12.2026).
       // Zahl und Stärke der Punkte wie in scripts/gen-aven.py und AvenIris am iPhone.
       const logo = tn !== "weiss";
@@ -911,11 +910,11 @@ export default function Iris({
           const see = Math.min(1, 0.2 + 0.76 * front * front + (cut ? 0.2 : 0));
           const out = dot + (dia * 1.3 + 0.3 - dot) * spelled;
           const k = front + (1 - front) * spelled;
-          const [far, near] = dark ? [102, 243] : [177, 28];
-          const g = Math.round(far + (near - far) * k);
+          const [near, far] = GRAU[dark ? "dunkel" : "hell"];
+          const [g, gg, gb] = [0, 1, 2].map((n) => Math.round(far[n] + (near[n] - far[n]) * k));
           const aLogo = see + (1 - see) * spelled;
           const bunt = spelled > 0.02 && !!sim.shown && sim.shown.startsWith("icon:") && !propsRef.current.calm;
-          gc.fillStyle = `rgba(${g},${g - 1},${g - 2},${(bunt ? aLogo * (1 - spelled) : aLogo).toFixed(3)})`;
+          gc.fillStyle = `rgba(${g},${gg},${gb},${(bunt ? aLogo * (1 - spelled) : aLogo).toFixed(3)})`;
           gc.beginPath();
           gc.arc(px, py, out / 2, 0, Math.PI * 2);
           gc.fill();

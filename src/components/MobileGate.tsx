@@ -9,7 +9,7 @@
 import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import { detectStandalone } from "@/lib/install";
-import Iris from "./Iris";
+import { LogoLoader } from "./Logo";
 import { AppleMark, PlayMark } from "./StoreBadges";
 
 const pass = () => {
@@ -26,7 +26,7 @@ export default function MobileGate({ ios, store }: { ios: boolean; store: string
   }, []);
   return (
     <main className={`mg ${show ? "is-in" : ""}`}>
-      <div className="mg-iris" aria-hidden>{show && <Iris size={360} tone="grau" />}</div>
+      <div className="mg-iris" aria-hidden>{show && <LogoLoader size={190} once />}</div>
       <h1>{t("mg.title")} <span>{t("mg.sub")}</span></h1>
       <a href={store || "/download"} className="mg-main">
         {store ? ios ? <AppleMark size={21} /> : <PlayMark size={19} /> : null}

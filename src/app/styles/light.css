@@ -5,51 +5,51 @@
 html:not(.dark):root {
   --color-paper: #ffffff;
   --color-paperfix: #ffffff;
-  --color-ink: #1d1d1f;
-  --color-inkfix: #1d1d1f;
-  --color-soft: #626267;
-  --color-faint: #707075;
-  --color-line: #e8e8ed;
-  --color-divider: #ececf0;
-  --color-fill: #f5f5f7;
-  --color-accent: #1d1d1f;
-  --color-primary: #1d1d1f;
-  --color-primary-soft: #ececf0;
-  --color-primary-faint: #f5f5f7;
-  --color-secondary: #6e6e73;
-  --color-secondary-soft: #ececf0;
-  --color-field: #f5f5f7;
-  --pg-card: #f5f5f7;
+  --color-ink: #0d1742;
+  --color-inkfix: #0d1742;
+  --color-soft: #56607d;
+  --color-faint: #69728f;
+  --color-line: #e3e8f3;
+  --color-divider: #e9edf6;
+  --color-fill: #f4f6fb;
+  --color-accent: #0d1742;
+  --color-primary: #0d1742;
+  --color-primary-soft: #e9edf6;
+  --color-primary-faint: #f4f6fb;
+  --color-secondary: #56607d;
+  --color-secondary-soft: #e9edf6;
+  --color-field: #f4f6fb;
+  --pg-card: #f4f6fb;
   --pg-shadow: none;
-  --page-card: #f5f5f7;
-  --page-field: #f5f5f7;
-  --area-surface: #f5f5f7;
-  --lift: #f5f5f7;
+  --page-card: #f4f6fb;
+  --page-field: #f4f6fb;
+  --area-surface: #f4f6fb;
+  --lift: #f4f6fb;
 }
-html:not(.dark) .site-scope.site-scope { --color-paper: #ffffff; --color-fill: #f5f5f7; --color-line: #e8e8ed; --color-divider: #ececf0; }
+html:not(.dark) .site-scope.site-scope { --color-paper: #ffffff; --color-fill: #f4f6fb; --color-line: #e3e8f3; --color-divider: #e9edf6; }
 
 /* Karten: grau, flach. */
-html:not(.dark):root :is(.dc, .pf section, .wo-card, .task-group, .task-card, .shift-list, .hob-empty, .inbox-row.inbox-unread, .inbox-row.is-open, .obj-card, .tp-card, .cal2-card, .mom-card, .cai-bar, .contract-sum, .gm-tile):not(#_) { background-color: #f5f5f7; box-shadow: none; }
+html:not(.dark):root :is(.dc, .pf section, .wo-card, .task-group, .task-card, .shift-list, .hob-empty, .inbox-row.inbox-unread, .inbox-row.is-open, .obj-card, .tp-card, .cal2-card, .mom-card, .cai-bar, .contract-sum, .gm-tile):not(#_) { background-color: #f4f6fb; box-shadow: none; }
 html:not(.dark):root [class~="bg-white"]:not(.site-scope *):not(.auth-stage *):not(.auth-stage):not(#_) { background-color: var(--lift); }
 html:not(.dark):root :is(.card-soft, .rounded-card):not(.site-scope *):not(.auth-stage *):not([class*="bg-ink"]):not([class*="bg-primary"]):not([class*="tile-"]):not(#_) { box-shadow: none; }
-html:not(.dark):root .card-soft:not(.site-scope *):not(.auth-stage *):not([class*="bg-"]):not([class*="tile-"]):not(#_) { background-color: #f5f5f7; }
+html:not(.dark):root .card-soft:not(.site-scope *):not(.auth-stage *):not([class*="bg-"]):not([class*="tile-"]):not(#_) { background-color: #f4f6fb; }
 
 /* In einer Karte: Zeilen und Tasten werden weiß, Schienen einen Ton dunkler. */
 html:not(.dark):root :is(.dc, .pf section, .wo-card, .task-group, .task-card, .shift-list, .hob-empty, .inbox-row.inbox-unread, .obj-card, .tp-card, .cal2-card, .contract-sum, .gm-tile, .rounded-panel, .card-soft, .rounded-card, .tc.tc, .tv-card, .ws-hero, .ws-days ul, .pu-hero, .pu-group, .phero, .wk-stage, .wk-side, .mt2-shelf, .mt2-cart, .ab-acc, .ab-new, .ab-list, .fo, .dv, .wi-land, .wi-days, .wi-card, .ap-set, .ap-event, .ap-old, .mom-card, .dw:not(.is-home), .dw.is-home > ul, .tsb-card, .ko-stage, .ctr-side):not(.site-scope *) > * {
-  --color-fill: #e9e9ee;
+  --color-fill: #e6ebf5;
   --lift: #ffffff;
   --page-field: #ffffff;
   --area-surface: #ffffff;
 }
 html:not(.dark):root [class~="bg-fill"]:not(.site-scope *) > * { --lift: #ffffff; }
 /* Fenster liegen weiß über der Seite, darin beginnt die Stufung von vorn. */
-html:not(.dark):root :is(.sheet-surface, .sheet-surface-paper, [role="dialog"], [role="menu"]):not(#_) { --color-fill: #f5f5f7; --lift: #f5f5f7; --page-field: #f5f5f7; --area-surface: #f5f5f7; }
+html:not(.dark):root :is(.sheet-surface, .sheet-surface-paper, [role="dialog"], [role="menu"]):not(#_) { --color-fill: #f4f6fb; --lift: #f4f6fb; --page-field: #f4f6fb; --area-surface: #f4f6fb; }
 html:not(.dark):root :is(.sheet-surface, .sheet-surface-paper):not(#_) { background: #ffffff; }
 
 /* Weiße Zeilen auf grauer Karte. */
 html:not(.dark):root :is(.dw:not(.is-home) li, .rounded-card .rm-list li, .card-soft .rm-list li, .ap-move, .ap-modes button:not(.is-on), .ap-week, .os-services li, .os-cloths li, .os-sup button, .ab-pre, .ab-kinds button:not([aria-checked="true"]), .ab-new .ab-note) { background-color: #ffffff; }
-html:not(.dark):root .sheet-surface :is(.os-services li, .os-cloths li, .os-sup button):not(.rounded-card *):not(.card-soft *) { background-color: #f5f5f7; }
-html:not(.dark):root :is(.ap-do button, .du-do button, .du-day button, .ap-pick button, .dw-up):not(.is-main):not(.is-on) { background-color: #ececf0; }
+html:not(.dark):root .sheet-surface :is(.os-services li, .os-cloths li, .os-sup button):not(.rounded-card *):not(.card-soft *) { background-color: #f4f6fb; }
+html:not(.dark):root :is(.ap-do button, .du-do button, .du-day button, .ap-pick button, .dw-up):not(.is-main):not(.is-on) { background-color: #e9edf6; }
 html:not(.dark):root .rm-list .is-drag { background-color: #ffffff; }
 
 html:not(.dark):root :is(.cal2-row, .obj-card [class*="rounded"][class~="bg-fill"]):not(.is-on) { background-color: #ffffff; }
@@ -61,14 +61,14 @@ html:not(.dark):root .mt2-shelf li button:not(.is-on) { background-color: #fffff
 
 /* Seitenleiste wie die Kopfleiste bei Apple: ein Hauch heller als Grau. */
 html:not(.dark):root .glass-header.glass-header::before { background: color-mix(in srgb, #ffffff 78%, transparent); }
-html:not(.dark):root .sel-on { background-color: #e8e8ed; }
+html:not(.dark):root .sel-on { background-color: #e3e8f3; }
 
 /* PDF-Kacheln und Anmeldung: gleiche Flächen wie überall. */
-html:not(.dark):root .pdf button, html:not(.dark):root .pdf button:hover { background: #f5f5f7; box-shadow: none; }
-html:not(.dark) .auth-stage.au-root { --au-ground: #ffffff; --au-fill: #f5f5f7; --au-fill-2: #e8e8ed; --au-soft: #6e6e73; --au-faint: #86868b; --au-ink: #1d1d1f; }
-html:not(.dark) .auth-stage .lm-stage { background: #f5f5f7; }
+html:not(.dark):root .pdf button, html:not(.dark):root .pdf button:hover { background: #f4f6fb; box-shadow: none; }
+html:not(.dark) .auth-stage.au-root { --au-ground: #ffffff; --au-fill: #f4f6fb; --au-fill-2: #e3e8f3; --au-soft: #56607d; --au-faint: #86868b; --au-ink: #0d1742; }
+html:not(.dark) .auth-stage .lm-stage { background: #f4f6fb; }
 html:not(.dark):root :is(.ko-areas li:not(.is-add), .ko-note textarea, .ko-note button, .ko-follow) { background: #ffffff; }
-html:not(.dark):root .ko-areas .is-add { box-shadow: inset 0 0 0 2px #e8e8ed; }
+html:not(.dark):root .ko-areas .is-add { box-shadow: inset 0 0 0 2px #e3e8f3; }
 html:not(.dark):root .ctr-side :is(.ctr-do > *, .ctr-note) { background: #ffffff; }
 html:not(.dark):root .ctr-side :is(.inv-pick button, .inv-quick button:not([aria-pressed=true]), .inv-dates input, .inv-mail input) { background: #ffffff !important; }
 html:not(.dark):root :is(.walk-dc.walk-dc, .wk-side, .wk-stage) :is(.walk-tile, .walk-in, .wk-who button:not([aria-pressed=true]), .walk-cam, .walk-note, .walk-seg-b:not(.is-on)) { background: #ffffff !important; }

@@ -1,5 +1,5 @@
 {
-  "name": "schifta-desktop",
+  "name": "stundello-desktop",
   "productName": "Stundello",
   "version": "1.0.0",
   "description": "Stundello für den Mac",
@@ -15,7 +15,7 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "de.schifta.desktop",
+    "appId": "de.stundello.desktop",
     "productName": "Stundello",
     "files": ["main.js", "offline.html"],
     "mac": {

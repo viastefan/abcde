@@ -1,0 +1,27 @@
+/* Erzeugt von scripts/zeichen/verteilen.py: im Dunkeln die hellere Fassung desselben Zeichens. */
+html.dark img[src*="/aufgaben.png"][src*="icons3d"] { content: url("/icons3d/dunkel/aufgaben.png"); }
+html.dark img[src*="/chat.png"][src*="icons3d"] { content: url("/icons3d/dunkel/chat.png"); }
+html.dark img[src*="/dokumente.png"][src*="icons3d"] { content: url("/icons3d/dunkel/dokumente.png"); }
+html.dark img[src*="/einstellungen.png"][src*="icons3d"] { content: url("/icons3d/dunkel/einstellungen.png"); }
+html.dark img[src*="/freigabe.png"][src*="icons3d"] { content: url("/icons3d/dunkel/freigabe.png"); }
+html.dark img[src*="/geld.png"][src*="icons3d"] { content: url("/icons3d/dunkel/geld.png"); }
+html.dark img[src*="/geraet.png"][src*="icons3d"] { content: url("/icons3d/dunkel/geraet.png"); }
+html.dark img[src*="/glocke.png"][src*="icons3d"] { content: url("/icons3d/dunkel/glocke.png"); }
+html.dark img[src*="/home.png"][src*="icons3d"] { content: url("/icons3d/dunkel/home.png"); }
+html.dark img[src*="/kalender.png"][src*="icons3d"] { content: url("/icons3d/dunkel/kalender.png"); }
+html.dark img[src*="/kontrolle.png"][src*="icons3d"] { content: url("/icons3d/dunkel/kontrolle.png"); }
+html.dark img[src*="/krank.png"][src*="icons3d"] { content: url("/icons3d/dunkel/krank.png"); }
+html.dark img[src*="/objekte.png"][src*="icons3d"] { content: url("/icons3d/dunkel/objekte.png"); }
+html.dark img[src*="/pokal.png"][src*="icons3d"] { content: url("/icons3d/dunkel/pokal.png"); }
+html.dark img[src*="/preise.png"][src*="icons3d"] { content: url("/icons3d/dunkel/preise.png"); }
+html.dark img[src*="/putzmittel.png"][src*="icons3d"] { content: url("/icons3d/dunkel/putzmittel.png"); }
+html.dark img[src*="/rechnung.png"][src*="icons3d"] { content: url("/icons3d/dunkel/rechnung.png"); }
+html.dark img[src*="/rundgang.png"][src*="icons3d"] { content: url("/icons3d/dunkel/rundgang.png"); }
+html.dark img[src*="/sanduhr.png"][src*="icons3d"] { content: url("/icons3d/dunkel/sanduhr.png"); }
+html.dark img[src*="/schluessel.png"][src*="icons3d"] { content: url("/icons3d/dunkel/schluessel.png"); }
+html.dark img[src*="/team.png"][src*="icons3d"] { content: url("/icons3d/dunkel/team.png"); }
+html.dark img[src*="/uhr.png"][src*="icons3d"] { content: url("/icons3d/dunkel/uhr.png"); }
+html.dark img[src*="/vertrag.png"][src*="icons3d"] { content: url("/icons3d/dunkel/vertrag.png"); }
+html.dark img[src*="/wischmop.png"][src*="icons3d"] { content: url("/icons3d/dunkel/wischmop.png"); }
+html.dark img[src*="/wunsch.png"][src*="icons3d"] { content: url("/icons3d/dunkel/wunsch.png"); }
+html.dark img[src*="/zauber.png"][src*="icons3d"] { content: url("/icons3d/dunkel/zauber.png"); }

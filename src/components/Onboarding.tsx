@@ -2,7 +2,7 @@
 
 import { useT } from "@/lib/i18n/client";
 import { useCallback, useEffect, useState } from "react";
-import DotsIcon from "./DotsIcon";
+import Zeichen from "./Zeichen";
 import { getThemeMode, setThemeMode, type ThemeMode } from "@/lib/theme";
 
 /**
@@ -167,10 +167,8 @@ export default function Onboarding({
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label={t("ob.intro")}>
       <div className="pop-in w-full max-w-sm rounded-[28px] bg-white p-7 shadow-pop">
-        {/* Nur das Zeichen aus Punkten (Stefan, 15.12.2026); auf der ersten
-            Karte schreiben die Punkte einmal „Hallo" und werden dann zum Haus. */}
         <div className="grid h-[132px] place-items-center" key={step}>
-          <DotsIcon src={current.icon} size={124} grid={36} intro={step === 0 ? t("ob.sp.Hallo") : undefined} />
+          <Zeichen name={current.icon.replace(/^.*\/|\.png$/g, "")} size={116} />
         </div>
         <h2 className="mt-4 text-center text-[24px] font-bold leading-[1.08] tracking-tight">{current.title}</h2>
         <p className="mt-2.5 text-center text-[15px] leading-[1.5] text-soft">{current.text}</p>

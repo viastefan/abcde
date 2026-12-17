@@ -1,0 +1,163 @@
+import SwiftUI
+import UIKit
+
+extension UIColor {
+    convenience init(hex: UInt32) {
+        self.init(
+            red: CGFloat((hex >> 16) & 0xFF) / 255,
+            green: CGFloat((hex >> 8) & 0xFF) / 255,
+            blue: CGFloat(hex & 0xFF) / 255,
+            alpha: 1
+        )
+    }
+}
+
+extension Color {
+    /// Feste Farbe aus Hex (z. B. die Kupfer-Fläche der Schicht-Karte).
+    init(hex: UInt32) {
+        self.init(uiColor: UIColor(hex: hex))
+    }
+
+    /// Farbe mit hellem und dunklem Wert; folgt dem Modus von selbst.
+    init(light: UInt32, dark: UInt32) {
+        self.init(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light)
+        })
+    }
+}
+
+/// Die eine Farbquelle der App, hell und dunkel.
+/// Hell wie bei Apple: weißer Grund, flache graue Karten, keine Schatten.
+/// Dunkel warme Kohle. Knöpfe schwarz, Blau nur für Links.
+enum Palette {
+    /// Grund jeder Seite.
+    // Dunkel: ganz tiefes Schwarzblau, dieselben Werte wie im Web (`.dark` in globals.css) und auf Android (Stefan, 16.12.2026).
+    static let paper = Color(light: 0xFFFFFF, dark: 0x03060F)
+    /// Karten und Blasen.
+    static let surface = Color(light: 0xF4F6FB, dark: 0x0A0F1D)
+    /// Liegt auf einer Karte: gewählte Schiene, Kachel in der Karte.
+    static let lift = Color(light: 0xFFFFFF, dark: 0x1B2540)
+    /// Ruhige Zweitfläche: Felder, Kapseln, Nebentasten.
+    static let fill = Color(light: 0xE6EBF5, dark: 0x131B2E)
+    /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).
+    static let ink = Color(light: 0x0D1742, dark: 0xEEF0F6)
+    // Dezenteres, helleres Grau (Stefan, 15.12.2026).
+    static let soft = Color(light: 0x56607D, dark: 0xAAB2C4)
+    static let faint = Color(light: 0x69728F, dark: 0x8A93A8)
+    /// Stundello-Blau; im Dunkeln die Kornblume, damit Text lesbar bleibt.
+    static let primary = Color(light: 0x0D1742, dark: 0xEEF0F6)
+    /// Kornblume als Fläche.
+    static let field = Color(light: 0xE6EBF5, dark: 0x101828)
+    /// Leise blaue Tönung (eigene Chat-Blase, gewählte Kapsel).
+    static var fieldSoft: Color { Color(light: Accent.now.bubbleLight, dark: Accent.now.bubbleDark) }
+    /// Die Farbe der App, wählbar in „Mehr" (Accent.swift): läuft, im Einsatz, erledigt.
+    static var live: Color { Accent.now.live }
+    /// Links und winzige Punkte: Blau, überall gleich; Orange gibt es nicht mehr (Stefan, 16.12.2026), nie an Zeichen oder Flächen.
+    static var link: Color { Accent.hex == Accent.linkBlue ? Color(light: Accent.linkBlue, dark: 0x6CA8FF) : live }
+    /// Eingeschaltete Schalter: im Dunkeln etwas grauer, sonst verschwindet der weiße Knopf.
+    static var switchOn: Color { plain ? Color(light: 0x0A60E8, dark: 0x2F7BFF) : live }
+    /// Tasten sind schwarz, nie orange (Stefan, 16.12.2026). Wer selbst eine Farbe wählt, bekommt sie auch auf den Tasten.
+    static var action: Color { plain ? ink : live }
+    /// Keine eigene Farbe gewählt: Tasten und Kreise bleiben neutral.
+    static var isPlain: Bool { plain }
+    private static var plain: Bool { Accent.hexIsPlain(Accent.hex) }
+    /// Schicht ohne Objekt: fast schwarz statt orange (Stefan, 16.12.2026). Objekte behalten ihre eigene Farbe.
+    static var noSite: Color { plain ? Color(hex: 0x1B2540) : Color(hex: Accent.now.light) }
+    /// „Keine Schicht geplant": hell weiß, dunkel dunkel.
+    static let quietCard = Color(light: 0xFFFFFF, dark: 0x0E1526)
+    /// Große Karten mit weißer Schrift.
+    static var hero: LinearGradient { Accent.now.gradient }
+    /// Wartet, ungelesen: Blau. Gelb gibt es nur noch als Licht in den Fenstern der Objekte (Stefan, 16.12.2026).
+    static var sun: Color { link }
+    /// Dezente Tönungen für Karten (15.12.2026, mehr Farbe): Kupfer-Creme für Schicht und Live,
+    /// Sand-Gelb für Aufgaben, kühles Stein-Blau für Team und Plan, Salbei für Erledigtes.
+    static var tintCopper: Color { Color(light: Accent.now.tintLight, dark: Accent.now.tintDark) }
+    static let tintSand = Color(light: 0xF1F3F8, dark: 0x0D1424)
+    static let tintStone = Color(light: 0xE6ECF5, dark: 0x0F172A)
+    static let tintSage = Color(light: 0xE4EEFC, dark: 0x0B1720)
+    /// Löschen und Fehler.
+    static let danger = Color(light: 0xC62020, dark: 0xF28B82)
+    /// Start-Taste: hell Stundello-Blau (nie schwarz), dunkel hell.
+    static let startKey = Color(light: 0x0D1742, dark: 0xEEF0F6)
+    static let startGlyph = Color(light: 0xFFFFFF, dark: 0x03060F)
+}
+
+/// Schrift: Systemschrift, nie dünn, nie unter 14 Punkt, folgt der
+/// Textgröße des Geräts (Dynamic Type).
+enum Typo {
+    /// 34: Begrüßung.
+    static let largeTitle = Font.system(.largeTitle, design: .default, weight: .heavy)
+    /// 22: Überschrift einer Seite oder Karte.
+    static let title = Font.system(.title2, design: .default, weight: .heavy)
+    /// 20: Abschnitt.
+    static let section = Font.system(.title3, design: .default, weight: .bold)
+    /// 17: Text.
+    static let body = Font.system(.body, design: .default, weight: .medium)
+    /// 17: betonter Text, Tasten.
+    static let strong = Font.system(.body, design: .default, weight: .semibold)
+    /// 15: Nebenzeile (kleinste Stufe).
+    static let small = Font.system(.subheadline, design: .default, weight: .medium)
+    /// Einstellungen: überall ein Punkt größer (Stefan, 15.12.2026), 18 und 16.
+    static var row: Font { .pt(18, .medium) }
+    static var rowStrong: Font { .pt(18, .semibold) }
+    static var rowSmall: Font { .pt(16, .medium) }
+}
+
+/// Feste Größen, die trotzdem der Textgröße des Geräts folgen (Stefan, 15.12.2026:
+/// „so wie am Handy eingestellt"). Kleine Schrift wächst bis 1,6-fach, große bis
+/// 1,3-fach, Zeichen in runden Tasten nur bis 1,25-fach, damit nichts überläuft.
+extension Font {
+    private static func grown(_ size: CGFloat, _ most: CGFloat) -> CGFloat {
+        min(UIFontMetrics.default.scaledValue(for: size), size * most)
+    }
+    static func pt(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        .system(size: grown(size, size >= 26 ? 1.3 : 1.6), weight: weight)
+    }
+    static func mark(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        .system(size: grown(size, 1.25), weight: weight)
+    }
+}
+
+enum Metrics {
+    /// Große Fenster von unten lassen oben Luft, der Griff bleibt gut erreichbar (Stefan, 15.12.2026).
+    static let tall: Set<PresentationDetent> = [.fraction(0.88)]
+    static let cardRadius: CGFloat = 34
+    static let fieldRadius: CGFloat = 24
+    /// Fenster von unten: so rund wie das Gerät selbst (Stefan, 16.12.2026).
+    static let sheetRadius: CGFloat = 54
+    /// Streifen für den Griff oben im Fenster.
+    static let gripSpace: CGFloat = 28
+    static let pagePadding: CGFloat = 20
+    /// Abstand zwischen den Abschnitten auf „Heute", überall derselbe (Stefan, 15.12.2026).
+    static let sectionGap: CGFloat = 40
+    /// Abstand von der Abschnitts-Überschrift zum Inhalt.
+    static let headingGap: CGFloat = 16
+}
+
+/// Bewegung wie im Web: `cubic-bezier(.32,.72,0,1)`.
+extension Animation {
+    static let schifta = Animation.timingCurve(0.32, 0.72, 0, 1, duration: 0.42)
+    /// Wechsel zwischen zwei Ansichten: nur weich überblenden, nichts rutscht.
+    static let soft = Animation.easeInOut(duration: 0.24)
+}
+
+/// Umschalter oben, Seiten darunter (Plan: Liste/Kalender, Team: Team/Chat): Beide bleiben
+/// stehen und blenden weich ineinander (Stefan, 16.12.2026: „zu wackelig"). Die zweite Seite
+/// entsteht erst beim ersten Öffnen. Titel, Leiste und Umschalter gehören an den Rahmen außen.
+struct SoftSwitch<A: View, B: View>: View {
+    let second: Bool
+    @ViewBuilder let a: () -> A
+    @ViewBuilder let b: () -> B
+    @State private var seenA = false
+    @State private var seenB = false
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            if seenA || !second { a().opacity(second ? 0 : 1).allowsHitTesting(!second).accessibilityHidden(second) }
+            if seenB || second { b().opacity(second ? 1 : 0).allowsHitTesting(second).accessibilityHidden(!second) }
+        }
+        .animation(.soft, value: second)
+        .onAppear { if second { seenB = true } else { seenA = true } }
+        .onChange(of: second) { _, now in if now { seenB = true } else { seenA = true } }
+    }
+}

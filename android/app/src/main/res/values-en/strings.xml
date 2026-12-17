@@ -249,6 +249,12 @@
     <string name="team_title">Team</string>
     <string name="team_empty_title">No team yet</string>
     <string name="team_empty_text">Invite your team in the web view of Stundello.</string>
+    <string name="pk_working">On shift</string>
+    <string name="pk_month">This month</string>
+    <string name="pk_shifts">Shifts</string>
+    <string name="pk_since">Joined</string>
+    <string name="pk_message">Message</string>
+    <string name="pk_call">Call</string>
     <string name="role_lead">Manager</string>
     <string name="role_worker">Employee</string>
     <string name="role_client">Client</string>

@@ -110,10 +110,10 @@
 .site-scope .hs-tone { position: absolute; inset: 0; opacity: 0; transition: opacity .9s cubic-bezier(.32,.72,0,1); }
 .site-scope .hs-tone.is-on { opacity: 1; }
 .site-scope .hs-wrap[data-out] .hs-tone { opacity: 0; }
-.site-scope .hs-tone-1 { background: color-mix(in srgb, #f1ece3 20%, var(--color-paper)); }
+.site-scope .hs-tone-1 { background: color-mix(in srgb, #e9f1ff 20%, var(--color-paper)); }
 .site-scope .hs-tone-2 { background: color-mix(in srgb, #F2C94C 18%, var(--color-paper)); }
 .site-scope .hs-tone-3 { background: color-mix(in srgb, var(--color-live) 13%, var(--color-paper)); }
-.site-scope .hs-tone-4 { background: color-mix(in srgb, #171717 14%, var(--color-paper)); }
+.site-scope .hs-tone-4 { background: color-mix(in srgb, #0d1742 14%, var(--color-paper)); }
 .dark .site-scope .hs-tone-1 { background: color-mix(in srgb, #eef0f6 15%, var(--color-paper)); }
 .dark .site-scope .hs-tone-2 { background: color-mix(in srgb, #F2C94C 10%, var(--color-paper)); }
 .dark .site-scope .hs-tone-3 { background: color-mix(in srgb, var(--color-live-hi) 13%, var(--color-paper)); }

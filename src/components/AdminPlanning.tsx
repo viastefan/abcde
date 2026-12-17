@@ -330,7 +330,7 @@ export default function AdminPlanning() {
       {/* Offene Anträge — Vertretung VOR der Genehmigung regeln (Bündel 8) */}
       <p className="mt-6 text-[15px] font-semibold">Offene Anträge</p>
       {openAbsences.length === 0 ? (
-        <EmptyState title="Keine offenen Anträge." />
+        <EmptyState icon="freigabe" title="Keine offenen Anträge." />
       ) : (
         <ul className="mt-2 flex flex-col">
           {openAbsences.map((a) => (

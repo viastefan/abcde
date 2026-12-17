@@ -102,7 +102,7 @@ export default function InspectionsView({ hideTitle = false }: { hideTitle?: boo
   }, [site]);
 
   if (!role) return <div className="flex flex-col gap-4 py-2"><SkeletonCard /><SkeletonRows rows={2} /></div>;
-  if (role === "denied" || role === "none" || !sites.length) return <EmptyState title={t(role === "denied" ? "ko.denied" : role === "none" ? "ko.noCompany" : role === "client" ? "ko.noSite" : "ko.noSites")} />;
+  if (role === "denied" || role === "none" || !sites.length) return <EmptyState icon="kontrolle" title={t(role === "denied" ? "ko.denied" : role === "none" ? "ko.noCompany" : role === "client" ? "ko.noSite" : "ko.noSites")} />;
 
   const rows = areas || [];
   const judged = rows.filter((a) => a.ok !== undefined).length;

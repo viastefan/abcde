@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import BrandLogo, { type BrandId } from "@/components/BrandLogo";
-import Iris from "@/components/Iris";
+import { LogoLoader } from "@/components/Logo";
 
 const LOGO: Record<string, BrandId> = { Claude: "claude", ChatGPT: "openai", Gemini: "gemini" };
 
@@ -12,7 +12,7 @@ export function GoLogin() {
     document.cookie = `schifta_next=${encodeURIComponent(location.pathname + location.search)}; path=/; max-age=900; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
     location.replace("/login");
   }, []);
-  return <main className="vb"><Iris size={96} /></main>;
+  return <main className="vb"><LogoLoader size={72} /></main>;
 }
 
 /** Angemeldet, aber noch ohne Firma: Firma direkt hier anlegen, danach geht es mit dem Erlauben weiter. */
@@ -37,7 +37,7 @@ export function NeueFirma({ known }: { known?: string | null }) {
     <main className="vb"><form className="vb-box" onSubmit={(e) => void anlegen(e)}>
       <div className="vb-pair">
         {known && <BrandLogo id={LOGO[known]} size={60} label={known} className="text-ink" />}
-        <Iris size={72} />
+        <LogoLoader size={58} once />
       </div>
       <h1>Leg zuerst deine Firma an.</h1>
       <p className="vb-sub">Danach kann {known || "deine KI"} Team, Objekte und Schichtplan für dich einrichten.</p>
@@ -65,7 +65,7 @@ export default function ConnectConsent(p: { problem?: string; params?: Record<st
   if (p.problem) {
     return (
       <main className="vb"><div className="vb-box">
-        <Iris size={84} />
+        <LogoLoader size={64} once />
         <h1>Das klappt so nicht.</h1>
         <p className="vb-sub">{p.problem}</p>
         <a className="vb-btn" href="/app">Zu Stundello</a>
@@ -76,7 +76,7 @@ export default function ConnectConsent(p: { problem?: string; params?: Record<st
     <main className="vb"><div className="vb-box">
       <div className="vb-pair">
         {p.known && <BrandLogo id={LOGO[p.known]} size={60} label={p.known} className="text-ink" />}
-        <Iris size={72} />
+        <LogoLoader size={58} once />
       </div>
       <h1>{p.known || "Fremde KI"} mit Stundello verbinden?</h1>
       <p className="vb-sub">{p.company}, angemeldet als {p.person}</p>
