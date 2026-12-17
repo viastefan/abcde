@@ -59,18 +59,22 @@ struct RootView: View {
     }
 }
 
-/// Start (Stefan, 16.12.2026): die verformte Iris des App-Icons, genau dort und so, wie das Startbild des
-/// Systems sie zeigt (`LaunchMorph`, Größe 84). Sie verformt sich fließend und dreht ganz langsam. Sobald die
-/// App geladen ist, löst sie sich ruhig auf.
+/// Start (Stefan, 17.12.2026): das Glas-S, genau dort und so groß, wie das Startbild des Systems es zeigt
+/// (`LaunchLogo`, 92 Punkt hoch). Es atmet ganz leicht und löst sich auf, sobald die App geladen ist.
 struct LaunchView: View {
     let ready: Bool
     var done: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var calm
     @State private var leaveAt: Double?
+    @State private var breathe = false
     @State private var began = Date.timeIntervalSinceReferenceDate
 
     var body: some View {
-        AvenIris(size: 84, progress: 1, room: 2.4, launch: true, leaveAt: leaveAt).allowsHitTesting(false)
+        Image("LaunchLogo")
+            .scaleEffect(leaveAt != nil ? 1.18 : breathe ? 1.05 : 1)
+            .opacity(leaveAt == nil ? 1 : 0)
+            .animation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true), value: breathe)
+            .allowsHitTesting(false)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.paper.opacity(leaveAt == nil ? 1 : 0))
             .ignoresSafeArea()
@@ -87,7 +91,10 @@ struct LaunchView: View {
             .animation(.easeOut(duration: 0.4), value: leaveAt)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(AppConfig.brandName)
-            .onAppear { began = Date.timeIntervalSinceReferenceDate }
+            .onAppear {
+                began = Date.timeIntervalSinceReferenceDate
+                if !calm { breathe = true }
+            }
             .task(id: ready) {
                 guard ready else { return }
                 if !calm {

@@ -1,16 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Iris from "./Iris";
 
 /**
- * Start der App (Stefan, 15.12.2026): die Logo-Kugel dreht sich (16.12.2026, vorher der Schriftzug). Rund 0,6 s, Tipp überspringt, einmal je Sitzung.
+ * Start der App (Stefan, 15.12.2026): das Glas-S (17.12.2026, vorher die Iris). Rund 0,6 s, Tipp überspringt, einmal je Sitzung.
  */
 const KEY = "schifta:welcomed";
 
 export default function WelcomeSplash() {
   // Steht schon im ersten Bild da: das Skript in layout.tsx setzt `is-welcome`, bevor etwas
-  // gezeichnet wird. Sonst blitzt kurz die App auf, bevor die Iris kommt.
+  // gezeichnet wird. Sonst blitzt kurz die App auf, bevor das S kommt.
   const [phase, setPhase] = useState<"hidden" | "show" | "leave">("show");
 
   useEffect(() => {
@@ -60,7 +59,8 @@ export default function WelcomeSplash() {
       }`}
     >
       <div className={`relative flex flex-col items-center ${phase === "leave" ? "splash-out" : "splash-in"}`}>
-        <Iris size={88} flow />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/stundello-s.png" alt="" width={70} height={92} className="splash-s" draggable={false} />
       </div>
       <span
         aria-hidden

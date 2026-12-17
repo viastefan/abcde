@@ -77,7 +77,7 @@ export default function Probieren({ testflight }: { testflight: string }) {
 
       <div className="pb-phone">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/icon-192.png?v=65" alt="" width={84} height={84} />
+        <img src="/icons/icon-192.png?v=80" alt="" width={84} height={84} />
         <div><h2>{t("site.pb.tf.h")}</h2><p>{t(testflight ? "site.pb.tf.on" : "site.pb.tf.off")}</p></div>
         {testflight ? <a href={testflight} className="site-btn">{t("site.pb.tf.cta")}</a> : <Link href="/kontakt" className="site-btn">{t("site.pb.tf.ask")}</Link>}
       </div>

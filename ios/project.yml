@@ -24,7 +24,7 @@ targets:
         CFBundleName: Stundello
         # Moderner Launch-Screen ohne Storyboard: Logo + weißer Grund (Assets).
         UILaunchScreen:
-          UIImageName: LaunchMorph
+          UIImageName: LaunchLogo
           UIColorName: LaunchBackground
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false

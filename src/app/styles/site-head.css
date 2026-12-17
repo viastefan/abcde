@@ -1353,7 +1353,6 @@ html.hero-on .site-head .site-nav-in .scj.is-open .scj-go { background: #141413 
 /* 00:46 Kopf am Handy größer: Zeichen, Schriftzug, Code, Menü */
 @media (max-width: 639px) {
   .site-scope .site-head .site-brand { gap: 12px; top: 2px; }
-  .site-scope .site-head .site-brand > :first-child { transform: scale(1.5); transform-origin: left center; margin-right: 8px; }
   .site-scope .site-head .wordmark { font-size: 25px !important; }
   .site-scope .site-head .scj { width: auto; }
   .site-scope .site-head .scj-btn { height: 40px !important; font-size: 17px !important; font-weight: 740 !important; padding: 0 8px !important; width: auto; }
@@ -4396,7 +4395,6 @@ html.dark .site-scope.site-scope main .kp-more { color: #6aa6ff; }
 @media (prefers-reduced-motion: reduce) { .kp-pop .kp-pop-card, .kp-pop .kp-pop-steps li { transition: none; animation: none !important; opacity: 1; transform: none; } }
 
 /* Wortmarke im Footer wie im Kopf: dick */
-html .site-scope.site-scope .site-foot .site-foot-mark .wordmark { font-weight: 800 !important; letter-spacing: -.055em !important; -webkit-text-stroke: .5px currentColor; }
 
 /* "Stundello App" im Satz: nur das Logo (Punktkugel in Textfarbe), größer, auf der Zeile */
 html .site-scope.site-scope.site-scope main .pt .pt-app { display: inline; white-space: nowrap; gap: 0; margin: 0 0 0 .04em; }

@@ -50,8 +50,8 @@ export default function ThemeSync() {
       const size = l.getAttribute("sizes")?.split("x")[0];
       const next = app
         ? l.type === "image/svg+xml"
-          ? "/favicon-app.svg?v=67"
-          : `/icons/fav-app-blue-${size === "48" ? 48 : size === "16" ? 16 : 32}.png?v=67`
+          ? "/favicon-app.svg?v=80"
+          : `/icons/fav-app-blue-${size === "48" ? 48 : size === "16" ? 16 : 32}.png?v=80`
         : l.dataset.siteHref;
       if (l.getAttribute("href") !== next) l.setAttribute("href", next);
     }
