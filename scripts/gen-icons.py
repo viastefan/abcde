@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Alle Marken-Bilder aus scripts/logo (Stefan, 17.12.2026): python3 scripts/gen-icons.py
-App-Icon (iPhone, Android, Mac, Web-App): das farbige Glas-S auf reinem Weiß. Favicon und Logo: Glas-S ohne Grund.
+App-Icon (iPhone, Android, Mac, Web-App): das blaue S auf reinem Weiß. Favicon und Logo: dasselbe S ohne Grund, auf dunkel flach weiß.
 Teilen-Bild und Google-Play-Banner: das Logo auf Blau. Die Iris gehört weiter nur Aven."""
 import base64, io
 from pathlib import Path
@@ -9,7 +9,6 @@ from PIL import Image, ImageDraw
 R = Path(__file__).resolve().parent.parent
 MARK = Image.open(R / "scripts/logo/stundello-s.png").convert("RGBA")
 FLAT = Image.open(R / "scripts/logo/stundello-s-weiss.png").convert("RGBA")
-LIGHT = Image.open(R / "scripts/logo/stundello-s-hell.png").convert("RGBA")  # mit feiner Kante für weißen Grund
 
 
 def fit(mark, h):
@@ -24,10 +23,10 @@ def glass(px, share):
 
 
 def app(px, share=.7, radius=0, ground=True):
-    """Glas-S auf Weiß, groß gerechnet und dann verkleinert."""
+    """Blaues S auf Weiß, groß gerechnet und dann verkleinert."""
     S = 2048
     im = Image.new("RGBA", (S, S), (255, 255, 255, 255 if ground else 0))
-    s = fit(LIGHT, S * share)
+    s = fit(MARK, S * share)
     im.alpha_composite(s, ((S - s.width) // 2, (S - s.height) // 2))
     if radius:
         m = Image.new("L", (S, S), 0)
