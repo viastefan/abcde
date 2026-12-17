@@ -63,6 +63,8 @@ import de.schifta.app.ui.components.ScreenPadding
 import de.schifta.app.ui.components.TextKey
 import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.theme.Schifta
+import de.schifta.app.ui.theme.verlauf
+import androidx.compose.ui.graphics.luminance
 import kotlinx.coroutines.launch
 
 @Composable
@@ -105,7 +107,7 @@ private fun WelcomeScreen(vm: MainViewModel, onLogin: () -> Unit) {
     val words = stringResource(R.string.welcome_claim)
     val title = with(LocalDensity.current) { if (fontScale > 1.3f) 34.dp.toSp() * fontScale.coerceAtMost(1.6f) else 46.dp.toSp() }
 
-    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().windowInsetsPadding(WindowInsets.safeDrawing)) {
+    BoxWithConstraints(Modifier.fillMaxSize().verlauf(dark = c.paper.luminance() < 0.5f, veil = 0.4f).clipToBounds().windowInsetsPadding(WindowInsets.safeDrawing)) {
         val wide = maxWidth > maxHeight
         val ball = if (wide) maxHeight * 0.9f else minOf(maxWidth * 1.2f, maxHeight - 345.dp).coerceAtLeast(150.dp)
         AvenIris(

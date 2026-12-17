@@ -201,10 +201,10 @@ class RundgangTest {
 
     /** Ein Reiter der unteren Leiste: derselbe Name kann auch weiter oben stehen. */
     /** Ganz nach oben: der Einstieg zu Aven steht über der Schicht. */
-    private fun top() = repeat(5) {
+    private fun top() = repeat(8) {
         val x = device.displayWidth / 2
-        device.swipe(x, device.displayHeight * 4 / 10, x, device.displayHeight * 7 / 10, 20)
-        Thread.sleep(400)
+        device.swipe(x, device.displayHeight * 3 / 10, x, device.displayHeight * 8 / 10, 12)
+        Thread.sleep(350)
     }
 
     private fun bar(@StringRes id: Int) {
@@ -232,8 +232,11 @@ class RundgangTest {
         // Schicht: starten ohne Standort, Pause, weiter, beenden.
         // Im geteilten Demo-Raum kann noch eine Schicht laufen: erst beenden.
         if (find(s(R.string.start_shift), 6_000) == null && reach(s(R.string.end_shift), 0.8) != null) finish()
+        // Das Suchen nach „Beenden“ hat gescrollt, die Taste steht ganz oben.
+        top()
         // Ohne Plan und ohne letztes Objekt fragt die App zuerst, wo gearbeitet wird.
-        if (find(s(R.string.start_shift), 8_000) == null) {
+        if (find(s(R.string.start_shift), 8_000) == null && reach(s(R.string.start_shift), 0.8) == null) {
+            top()
             (reach(s(R.string.choose_site), 0.8) ?: need(s(R.string.choose_site))).click()
             Thread.sleep(1_200)
             photo("ma-objekt")
@@ -297,7 +300,7 @@ class RundgangTest {
         photo("$prefix-aven")
         val idea = reach(s(if (prefix == "le") R.string.aven_idea_who else R.string.aven_idea_todo), 0.8)
         if (idea == null) problems += "$prefix: Aven ohne Vorschläge" else idea.click()
-        if (find(s(R.string.aven_report), 60_000) == null) problems += "$prefix: Aven antwortet nicht"
+        if (find(s(R.string.aven_report), 45_000) == null && reach(s(R.string.aven_report)) == null) problems += "$prefix: Aven antwortet nicht"
         Thread.sleep(1_500)
         photo("$prefix-aven-antwort")
         device.pressBack()

@@ -59,6 +59,15 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
     setOpen(false);
   }, [pathname]);
 
+  // Ganz oben auf der Startseite strahlt der Verlauf voll, danach wird er etwas tiefer (verlauf.css).
+  useEffect(() => {
+    const root = document.documentElement;
+    const on = () => root.classList.toggle("vl-oben", pathname === "/" && window.scrollY < window.innerHeight * 0.35);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => { window.removeEventListener("scroll", on); root.classList.remove("vl-oben"); };
+  }, [pathname]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
