@@ -5495,3 +5495,53 @@ html:not(#_) .site-scope header.site-head .sm-shade { position: absolute; top: 1
 html:not(#_) .site-scope main .kx-kopf { text-align: left !important; align-items: flex-start !important; }
 html:not(#_) .site-scope main .kx-kopf :is(.kx-t1, .kx-acts) { margin-left: 0 !important; margin-right: auto !important; text-align: left !important; justify-content: flex-start !important; }
 html:not(#_) .site-scope main .hero-aven { display: inline-flex; vertical-align: -.3em; margin: 0 .04em 0 .02em; line-height: 0; }
+
+/* ===== 17.12. 15:59 Unternehmen ===== */
+.site-scope .un-kopf { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: center; gap: clamp(28px, 5vw, 72px); padding: clamp(120px, 14vw, 170px) 0 clamp(48px, 7vw, 96px); }
+.site-scope .un h1 span, .site-scope .un h2 span { color: var(--site-gray); }
+.site-scope .un-lead { margin-top: 20px; max-width: 30em; font-size: 19px; line-height: 1.5; font-weight: 580; color: var(--site-soft, var(--color-soft)); }
+.site-scope .un-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 30px; }
+.site-scope .un-bilder { position: relative; height: clamp(300px, 34vw, 460px); }
+.site-scope .un-bild { position: absolute; width: 58%; height: 86%; object-fit: cover; border-radius: 6px; box-shadow: 0 30px 60px -30px rgba(13, 23, 66, .45); }
+.site-scope .un-b0 { left: 0; top: 0; z-index: 2; }
+.site-scope .un-b1 { right: 0; bottom: 0; }
+.site-scope .un-sek { padding: clamp(48px, 7vw, 96px) 0; }
+.site-scope .un-sek > h2, .site-scope .un-zwei h2 { max-width: 16em; }
+.site-scope .un-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: clamp(28px, 4vw, 48px); }
+.site-scope .un-karte, .site-scope .un-schritt { padding: 24px 22px 26px; border-radius: 6px; background: #fff; box-shadow: 0 1px 2px rgba(13, 23, 66, .04), 0 14px 36px -20px rgba(13, 23, 66, .16), inset 0 0 0 1px rgba(13, 23, 66, .05); }
+.site-scope .un-nr { display: inline-block; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; color: var(--site-link, #2f6bff); }
+.site-scope .un-zahl { display: block; font-size: 44px; font-weight: 760; line-height: 1; letter-spacing: -.04em; color: color-mix(in srgb, var(--color-ink) 20%, transparent); }
+.site-scope .un h3 { margin-top: 14px; font-size: 20px; letter-spacing: -.02em; }
+.site-scope .un-karte p, .site-scope .un-schritt p, .site-scope .un-weg p, .site-scope .un-person p { margin-top: 8px; font-size: 15.5px; line-height: 1.5; color: var(--site-soft, var(--color-soft)); }
+.site-scope .un-weg { list-style: none; margin: clamp(28px, 4vw, 48px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+.site-scope .un-weg li { position: relative; padding: 26px 24px 0 0; border-top: 2px solid color-mix(in srgb, var(--color-ink) 12%, transparent); }
+.site-scope .un-weg li::before { content: ""; position: absolute; left: 0; top: -7px; width: 12px; height: 12px; border-radius: 50%; background: var(--site-link, #2f6bff); box-shadow: 0 0 0 5px color-mix(in srgb, var(--site-link, #2f6bff) 16%, transparent); }
+.site-scope .un-jahr { font-size: 14px; font-weight: 700; color: var(--site-link, #2f6bff); }
+.site-scope .un-zwei { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.site-scope .un-text { margin-top: 18px; max-width: 32em; font-size: 17px; line-height: 1.55; color: var(--site-soft, var(--color-soft)); }
+.site-scope .un-fakten { margin: 0; border-radius: 6px; background: #fff; box-shadow: 0 1px 2px rgba(13, 23, 66, .04), 0 14px 36px -20px rgba(13, 23, 66, .16), inset 0 0 0 1px rgba(13, 23, 66, .05); padding: 6px 22px; }
+.site-scope .un-fakten > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; padding: 14px 0; }
+.site-scope .un-fakten > div + div { border-top: 1px solid color-mix(in srgb, var(--color-ink) 7%, transparent); }
+.site-scope .un-fakten dt { font-size: 14px; font-weight: 640; color: var(--site-gray); }
+.site-scope .un-fakten dd { margin: 0; font-size: 15.5px; font-weight: 640; color: var(--color-ink); }
+.site-scope .un-fakten a { color: var(--site-link, #2f6bff); }
+.site-scope .un-team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: clamp(28px, 4vw, 48px); }
+.site-scope .un-person { overflow: hidden; border-radius: 6px; background: #fff; box-shadow: 0 1px 2px rgba(13, 23, 66, .04), 0 14px 36px -20px rgba(13, 23, 66, .16), inset 0 0 0 1px rgba(13, 23, 66, .05); }
+.site-scope .un-person img { display: block; width: 100%; aspect-ratio: 4 / 4.4; object-fit: cover; }
+.site-scope .un-person > div { padding: 18px 20px 22px; }
+.site-scope .un-person h3 { margin-top: 0; }
+.site-scope .un-netz { display: flex; align-items: flex-end; background: radial-gradient(120% 90% at 100% 100%, rgba(40, 190, 200, .45) 0%, rgba(40, 190, 200, 0) 60%), radial-gradient(90% 80% at 0% 0%, rgba(70, 60, 190, .55) 0%, rgba(70, 60, 190, 0) 65%), linear-gradient(160deg, #0b0f55 0%, #0d1742 55%, #123a78 100%); }
+.site-scope .un-netz h3, .site-scope .un-netz p { color: #fff !important; }
+.site-scope .un-netz p { opacity: .82; }
+.site-scope .un-ende { text-align: left; }
+html.dark .site-scope :is(.un-karte, .un-schritt, .un-fakten, .un-person:not(.un-netz)) { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+@media (max-width: 900px) {
+  .site-scope .un-kopf, .site-scope .un-zwei { grid-template-columns: 1fr; }
+  .site-scope .un-kopf { padding-top: 104px; }
+  .site-scope .un-grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-scope .un-team { grid-template-columns: 1fr 1fr; }
+  .site-scope .un-netz { grid-column: 1 / -1; min-height: 150px; }
+  .site-scope .un-weg { grid-template-columns: 1fr; gap: 28px; }
+  .site-scope .un-bilder { height: 78vw; max-height: 420px; }
+}
+@media (max-width: 520px) { .site-scope .un-grid4 { grid-template-columns: 1fr; } .site-scope .un-fakten > div { grid-template-columns: 96px minmax(0, 1fr); } }
