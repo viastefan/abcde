@@ -35,13 +35,13 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `${BRAND.name} — ${BRAND.tagline}`,
     description: BRAND.description,
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
   },
   twitter: {
     card: "summary_large_image",
     title: `${BRAND.name} — ${BRAND.tagline}`,
     description: BRAND.description,
-    images: ["/og-image.png"],
+    images: ["/og-stundello.png"],
   },
   robots: { index: true, follow: true },
   // Statusleisten-Regel (Stefan, 11.12.2026, 15:38 Uhr): Über dem

@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     title: `Sicherheit & Prüfsicherheit — ${BRAND.name}`,
     description:
       "Jede nachträgliche Änderung bleibt für immer sichtbar. So schützt Stundello deinen Nachweis.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 

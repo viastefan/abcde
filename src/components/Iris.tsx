@@ -822,7 +822,7 @@ export default function Iris({
           const eo = 1 - (1 - up) * (1 - up) * (1 - up);
           const back = bu < 0.7 ? 0 : smooth01((bu - 0.7) / (2.1 - hb * 0.7));
           boom = eo * (1 - back);
-          const k = 1 + (0.6 + 1.5 * hb) * boom;
+          const k = 1 + (1.3 + 2.4 * hb) * boom;
           q0 *= k; q1 *= k; q2 *= k;
         }
         const tw = sim.twist * q1 * 1.1 * Math.sin(t * 0.7);

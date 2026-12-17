@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `Konnektoren & MCP — ${BRAND.name}`,
     description: "Deine eigene KI steuert Stundello — per MCP, mit deinen Rechten, jederzeit widerrufbar.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 

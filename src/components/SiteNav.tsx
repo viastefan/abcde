@@ -148,6 +148,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
             smoothes Auf-/Zu-Verhalten, SUCHE im Menü, ruhige
             Typografie, KEINE Linien. Bleibt montiert, damit das
             Schließen weich ausblenden kann. */}
+        {open && <button type="button" tabIndex={-1} aria-hidden className="sm-shade" onClick={() => setOpen(false)} />}
         <div
           className={`site-menu absolute inset-x-0 top-full max-h-[calc(100dvh-40px)] overflow-y-auto bg-paper px-4 pb-7 pt-3 shadow-2xl transition-all duration-300 ease-out sm:px-6 lg:px-10 ${
             open ? "is-open visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"

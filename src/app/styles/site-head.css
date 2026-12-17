@@ -5464,3 +5464,33 @@ html:not(#_) .site-scope .rev-l { display: none !important; }
 html:not(#_):not(.dark):not(.company) .site-scope main :is(.fsl-card, .bz-duo, .sg-card, .kx-wk, .kx-tile, .kx-sicher, .kx-tfc:not(.is-top), .rounded-card, .dn-tile, .docs-ask, .wx-card, .wx-step, .uz-in) { background: #fff !important; box-shadow: 0 1px 2px rgba(13, 23, 66, .04), 0 14px 36px -20px rgba(13, 23, 66, .16), inset 0 0 0 1px rgba(13, 23, 66, .05) !important; }
 html:not(#_):not(.dark):not(.company) .site-scope main :is(.bz-obj-feld, .bz-obj-split, .bz-el, .s2-log, .ub-file, .ub-app, .kx-day, .kx-r, .kx-stile, .kx-tfc-chip, .uz-card) { background: #f5f5f7 !important; box-shadow: none !important; }
 /* Ende VERSUCH */
+
+/* ===== 17.12. 15:38 ===== */
+/* Kopf: kein Flackern mehr. Ganz oben ohne Fläche, sobald gescrollt wird deckend, ohne Glas-Filter und ohne Übergang (alle Breiten). */
+html:not(#_):not(.company) .site-scope header.site-head { transition: none !important; }
+html:not(#_).is-ab:not(.company) .site-scope header.site-head { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 1px 0 rgba(13, 23, 66, .05); }
+html:not(#_).dark.is-ab:not(.company) .site-scope header.site-head { background: #08063e !important; box-shadow: 0 1px 0 rgba(255, 255, 255, .07); }
+html:not(#_):not(.company) .site-scope header.site-head:has(.site-menu.is-open) { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:not(#_).dark:not(.company) .site-scope header.site-head:has(.site-menu.is-open) { background: #08063e !important; }
+/* Info-Leiste über dem Kopf: hell weiß, dunkel tiefes Blau; die Statusleiste des Handys schließt daran an. */
+html:not(#_):not(.dark):not(.company) .site-scope .site-bar { background: #fff !important; }
+html:not(#_).dark:not(.company) .site-scope .site-bar { background: #05003f !important; }
+/* Menü am Handy: Seite dahinter leicht abgedunkelt; zwei Knöpfe, zwei Farben. */
+html:not(#_) .site-scope header.site-head .site-menu { z-index: 2; }
+html:not(#_) .site-scope header.site-head .sm-shade { position: fixed; left: 0; right: 0; top: 0; height: 100lvh; z-index: 1; border: 0; padding: 0; background: rgba(8, 10, 44, .32); animation: sm-dim .3s ease both; cursor: default; }
+html:not(#_) .site-scope header.site-head .site-nav-in { position: relative; z-index: 3; }
+@keyframes sm-dim { from { opacity: 0; } }
+html:not(#_):not(.dark):not(.company) .site-scope header.site-head .site-menu .sm-install, html:not(#_):not(.dark):not(.company) .site-scope header.site-head .site-menu .sm-install :is(a, button) { background: #eef0f6 !important; color: #0d1742 !important; box-shadow: inset 0 0 0 1px rgba(13, 23, 66, .06) !important; }
+html:not(#_).dark .site-scope header.site-head .site-menu .sm-install, html:not(#_).dark .site-scope header.site-head .site-menu .sm-install :is(a, button) { background: rgba(255, 255, 255, .12) !important; color: #fff !important; }
+/* Aven-Gruß: beginnt mittig (Kugel, Knall, Satz), fährt dann nach oben; erst dann erscheint der Film darunter. */
+html:not(#_) .site-scope main .av .av-in { transition: transform .9s cubic-bezier(.2, .85, .2, 1); will-change: transform; }
+html:not(#_) .site-scope main .av .afm { transition: opacity .7s ease .25s, transform .9s cubic-bezier(.2, .85, .2, 1) .15s; }
+html:not(#_) .site-scope main .av:not(.is-oben) .av-in { transform: translateY(clamp(70px, 20svh, 210px)); }
+html:not(#_) .site-scope main .av:not(.is-oben) .afm { opacity: 0; transform: translateY(64px) scale(.985); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { html:not(#_) .site-scope main .av .av-in, html:not(#_) .site-scope main .av .afm { transition: none; transform: none !important; opacity: 1 !important; } }
+/* Unterseiten: H1 im Kopf linksbündig und kleiner. */
+html:not(#_) .site-scope main h1:not(.hero-h1) { text-align: left !important; margin-left: 0 !important; margin-right: auto !important; font-size: clamp(34px, 3.3vw, 48px) !important; }
+@media (max-width: 699px) { html:not(#_) .site-scope main h1:not(.hero-h1) { font-size: clamp(29px, 8.4vw, 35px) !important; } }
+html:not(#_) .site-scope header.site-head .sm-shade { position: absolute; top: 100%; height: 100lvh; }
+html:not(#_) .site-scope main .kx-kopf { text-align: left !important; align-items: flex-start !important; }
+html:not(#_) .site-scope main .kx-kopf :is(.kx-t1, .kx-acts) { margin-left: 0 !important; margin-right: auto !important; text-align: left !important; justify-content: flex-start !important; }

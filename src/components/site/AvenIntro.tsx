@@ -124,8 +124,10 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
   useEffect(() => {
     setRuhig(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const el = box.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setSicht(e.isIntersecting), { threshold: 0.01, rootMargin: "0px 0px 260px 0px" });
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") { setHand(5); return; }
+    // Der Gruß beginnt erst, wenn der Abschnitt gut im Bild steht (obere zwei Drittel), nicht schon unterhalb.
+    const io = new IntersectionObserver(([e]) => setSicht(e.isIntersecting), { threshold: 0.01, rootMargin: "0px 0px -30% 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -145,7 +147,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
     window.setTimeout(() => setHand(2), 1500);
     window.setTimeout(() => { setKnall(1); setHand(3); }, 1950);
     window.setTimeout(() => setHand(4), 2700);
-    window.setTimeout(() => setHand(5), 3500);
+    window.setTimeout(() => setHand(5), 4000);
   }, [sicht, ruhig]);
 
   // Der "Film": Schritt für Schritt, danach die nächste Szene, am Ende wieder von vorn.
@@ -196,7 +198,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
   };
 
   return (
-    <section ref={box} className={`av${sicht ? " is-sicht" : ""}`} aria-label={titel ? t(titel) : t("site.aven.h1")}>
+    <section ref={box} className={`av${sicht ? " is-sicht" : ""}${hand >= 5 ? " is-oben" : ""}`} aria-label={titel ? t(titel) : t("site.aven.h1")}>
       <div className="av-in">
         <div className={`av-logo av-p${hand}${knall ? " is-knall" : ""}`} style={{ ["--lg" as string]: `${irisGr}px` }} aria-hidden>
           <span className="av-glow" />

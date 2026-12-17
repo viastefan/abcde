@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     title: `Für Reinigungsbetriebe — ${BRAND.name}`,
     description:
       "Putzpläne, Rundgänge, Zeiten — eine App für deinen ganzen Reinigungsbetrieb.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
