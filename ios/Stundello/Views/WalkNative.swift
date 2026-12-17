@@ -499,8 +499,8 @@ struct HouseScene: UIViewRepresentable {
         g.position = SCNVector3(x: 0, y: -0.03, z: 0)
         node.addChildNode(g)
         // Fenster rundum, ein paar leuchten.
-        let dark = material(UIColor(hex: 0xEAF2FA)), lit = material(UIColor(hex: 0xFFD27A))
-        lit.emission.contents = UIColor(hex: 0x8A5A10)
+        let dark = material(UIColor(hex: 0xEAF2FA)), lit = material(UIColor(hex: 0x9FD4FF))
+        lit.emission.contents = UIColor(hex: 0x1F6BC8)
         for side in 0..<4 {
             let wide = side % 2 == 0, cols = wide ? 5 : 3
             let span = wide ? Self.W : Self.D, depth = (wide ? Self.D : Self.W) / 2 + 0.005
