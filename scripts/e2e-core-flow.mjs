@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Fendara Kernfluss-Test (E2E über die echte API, kein Mock):
+ * Stundello Kernfluss-Test (E2E über die echte API, kein Mock):
  *   Registrieren → Login → Schicht starten → Story-Moment (Foto + Notiz)
  *   → Stopp → Planen → Bericht (Zeiten-PDF mit Session-Story) → Vertrag
  *   → Rechnung + Rechnungs-PDF → Firma anlegen → Beitritt per Code

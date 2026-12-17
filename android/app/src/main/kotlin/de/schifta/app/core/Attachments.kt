@@ -45,6 +45,16 @@ object Attachments {
         if (raw.isEmpty() || raw.size > MAX_FILE) null else Attachment(name, type, raw)
     }.getOrNull()
 
+    /** Objektbild: quer zugeschnitten (7:4) und klein genug für eine Anfrage. */
+    fun cover(raw: ByteArray): ByteArray? {
+        val b = decode(raw, 1400) ?: return null
+        val w = minOf(b.width, b.height * 7 / 4)
+        val h = w * 4 / 7
+        val cut = Bitmap.createBitmap(b, (b.width - w) / 2, (b.height - h) / 2, max(1, w), max(1, h))
+        val small = if (w > 1400) Bitmap.createScaledBitmap(cut, 1400, 800, true) else cut
+        return ByteArrayOutputStream().also { small.compress(Bitmap.CompressFormat.JPEG, 82, it) }.toByteArray()
+    }
+
     private fun shrink(raw: ByteArray): ByteArray? {
         val bitmap = decode(raw, MAX_SIDE) ?: return null
         val side = max(bitmap.width, bitmap.height)

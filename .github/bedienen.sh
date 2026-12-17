@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installiert die App im Emulator, geht sie mit RundgangTest durch und holt Bilder und Fehler ab.
-APP=de.fendara.app.debug
+APP=de.stundello.app.debug
 mkdir -p ergebnis
 timeout 120 adb wait-for-device || { echo "Emulator weg"; exit 1; }
 adb shell getprop ro.build.version.release; adb shell dumpsys webviewupdate | grep -i "current webview package"
@@ -26,7 +26,7 @@ for t in mitarbeiter leitung; do
   adb exec-out run-as $APP tar c -C files bilder 2>/dev/null | tar x -C ergebnis/$t || true
 done
 timeout 60 adb logcat -d > ergebnis/logcat.txt
-echo "=== Abstürze"; grep -E "FATAL EXCEPTION|ANR in de.fendara|StrictMode policy violation" -A 14 ergebnis/logcat.txt | head -80
+echo "=== Abstürze"; grep -E "FATAL EXCEPTION|ANR in de.stundello|StrictMode policy violation" -A 14 ergebnis/logcat.txt | head -80
 grep -q "Process: $APP" ergebnis/logcat.txt && OK=1
 echo "=== Meldungen der Seiten"; grep -E "chromium.*(Uncaught|Error)" ergebnis/logcat.txt | cut -c1-260 | sort | uniq -c | sort -rn | head -20
 echo "=== Kaltstart"; for i in 1 2 3; do timeout 20 adb shell am force-stop $APP || break; timeout 30 adb shell am start -W -n $APP/de.schifta.app.MainActivity | grep TotalTime; sleep 2; done

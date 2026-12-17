@@ -179,10 +179,10 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - Tasten oben rechts: überall dasselbe Glas in derselben Größe. iOS `HeadIcon` (Leiste) und `HeadDisc` (eigene Köpfe), nie Text, nie ein eigener Kreis. Web: `.top-plus`.
 - Verlauf einer Schicht ist ein Band (`ShiftEvents.tsx`, `ShiftEventsList`), keine Liste mit Punkten.
 - Aufrunden gibt es nicht mehr, nur das Zurücknehmen alter Fälle.
-- App-Icon: weiße Iris auf Orange (`public/icons/icon-any.svg`, iOS `AppIcon`).
+- Marke (Stefan, 17.12.2026, gilt vor allem Älteren): App-Icon auf iPhone, Android, Mac und Web-App = weißes S auf blauem Verlauf. Favicon, Startbild und Logo = Glas-S ohne Grund, daneben „stundello“ klein (`Logo.tsx`). Alles aus `scripts/logo` mit `scripts/gen-icons.py`. Die Iris ist nur noch Aven und Laden, nie das Logo.
 
 - **Pop-ups am Desktop (15.12.2026):** Pfeil links, X rechts, beide oben in den Ecken; die Überschrift des Inhalts steht auf derselben Linie und ist 30 px groß (`Sheet.tsx` setzt `.sheet-title-up`). Pause/Weiter warten höchstens 0,4 s auf den Standort. Ein Tipp auf einen Kalendertag öffnet ihn für alle Konten (Leitung: einteilen, Mitarbeiter: eigener Tag mit Urlaub/Krank).
-- Marke (16.12.2026): das Logo ist Aven, die weich verformte Iris aus Festag, schwarz und grau, NIE eine glatte runde Kugel und nie orange. Startbild, Laden (`WordLoader`), App-Icon, Favicon und Aven zeigen überall genau sie (`Iris.tsx`, iOS `AvenIris`, Bilder aus `scripts/gen-aven.py`, gleiche Formel an drei Stellen). Der Zauberstab (`zauber`) steht nirgends mehr. Icons: `scripts/gen_wordmark_icons.py`.
+- Marke (16.12.2026): das Logo ist Aven, die weich verformte Iris aus Festag, schwarz und grau, NIE eine glatte runde Kugel und nie orange. Startbild, Laden (`WordLoader`) und Aven zeigen überall genau sie (`Iris.tsx`, iOS `AvenIris`, Bilder aus `scripts/gen-aven.py`, gleiche Formel an drei Stellen). Der Zauberstab (`zauber`) steht nirgends mehr. Icons: `scripts/gen-icons.py`.
 - Preise: 48 € / 69 € je Mitarbeiter, Mindestpreis 148 / 699, Einrichtung 899 / 1.499 einmalig; alles in `lib/tarif.ts`.
 
 ## Logos im Fließtext (Stefan, 15.12.2026)
@@ -202,7 +202,7 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 ## Weg vom Orange (Stefan, 16.12.2026, 13:46 Uhr)
 - Kein Zeichen, keine Fläche und kein Logo in Orange. `live` ist in der App Tinte. Kupfer gibt es nur noch an Links und winzigen Punkten: iOS `Palette.link`, Web `--color-link` / `.text-link`.
 - 3D-Zeichen ohne Orange: `scripts/icons3d-ohne-orange.py`, Web und iPhone zeigen dieselben Bilder. Neue Zeichen vorher durch das Skript schicken.
-- App-Icon, Favicon, Startbild und Aven: dieselbe verformte Iris. Start am iPhone: klein (84 Punkt), stark verformt, fließt ruhig und löst sich am Ende auf, kein Auseinanderspringen (`LaunchView`, im Web `Iris flow`).
+- Startbild und Aven: dieselbe verformte Iris. Start am iPhone: klein (84 Punkt), stark verformt, fließt ruhig und löst sich am Ende auf, kein Auseinanderspringen (`LaunchView`, im Web `Iris flow`).
 
 ## Mit Aven sprechen statt tippen (Stefan, 16.12.2026, 14:23 Uhr)
 - Wo Aven neben einem Feld steht, startet ein Tipp auf sie das Diktieren: `AvenTalkBox` (iOS `AvenDictation.swift`). Aven schwingt mit der Stimme, die Worte erscheinen live, „abschicken" am Satzende schickt ab.

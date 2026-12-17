@@ -1,17 +1,18 @@
 package de.schifta.app.ui.admin
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.Icon
 import androidx.compose.ui.res.painterResource
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.QuietButton
 import de.schifta.app.ui.home.QuickAccess
 import de.schifta.app.ui.home.ShiftSection
-import de.schifta.app.ui.home.SiteThumb
 import de.schifta.app.ui.home.TasksPeek
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -54,12 +55,13 @@ fun OverviewScreen(
     onTasks: () -> Unit,
     onArea: (Area) -> Unit,
     onChat: (String) -> Unit,
+    onAven: () -> Unit,
 ) {
     val c = Schifta.colors
     val myEmail = profile.me?.email.orEmpty()
     ResourceList(vm.overview, title = null, onRefresh = { vm.refreshHome(isLead = true) }) { overview ->
         item(key = "head") {
-            Column(Modifier.padding(top = 12.dp, bottom = 12.dp)) { HomeHeader(vm, profile, onSettings, onInbox) }
+            Column(Modifier.padding(top = 12.dp, bottom = 12.dp)) { HomeHeader(vm, profile, onSettings, onInbox, onAven) }
         }
         // Reihenfolge wie auf dem iPhone: Heute, Aufgaben, Schnellzugriff, wer gerade arbeitet.
         item(key = "shift") { Column { ShiftSection(vm, onAddSite = { onArea(Area.OBJECTS) }) } }
@@ -174,7 +176,10 @@ fun TeamScreen(vm: MainViewModel, myEmail: String, onChat: (String) -> Unit) {
 /** Objekte: sofort da, auch ohne Netz. Ein Tipp öffnet das Objekt. */
 @Composable
 fun SitesScreen(vm: MainViewModel, onSite: (String) -> Unit, onAll: () -> Unit) {
-    val c = Schifta.colors
+    val team by vm.overview.data.collectAsStateWithLifecycle()
+    var photoOf by rememberSaveable { mutableStateOf<String?>(null) }
+    photoOf?.let { SitePhotoSheet(vm, it) { photoOf = null } }
+    LaunchedEffect(Unit) { vm.looks.refresh() }
     ResourceList(vm.company, title = stringResource(R.string.sites_title)) { data ->
         val sites = data.company?.sites.orEmpty().filter { it.name.isNotBlank() }.sortedBy { it.name.lowercase() }
         if (sites.isEmpty()) {
@@ -185,17 +190,9 @@ fun SitesScreen(vm: MainViewModel, onSite: (String) -> Unit, onAll: () -> Unit) 
         }
         items(sites.size, key = { "s-" + (sites[it].id ?: sites[it].name) }) { i ->
             val site = sites[i]
-            SoftCard(onClick = { site.id?.let(onSite) ?: onAll() }, padding = PaddingValues(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    SiteThumb(site.name)
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(site.name, style = MaterialTheme.typography.titleLarge, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        site.address?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-                    }
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = c.faint, modifier = Modifier.size(22.dp))
-                }
-            }
+            val here = team?.members.orEmpty().filter { m -> m.active != null && (m.active.site?.name ?: m.active.label).orEmpty().trim().equals(site.name.trim(), ignoreCase = true) }
+            SiteCard(site, here, onOpen = { site.id?.let(onSite) ?: onAll() }, onPhoto = { photoOf = site.name })
+            Spacer(Modifier.height(6.dp))
         }
         if (sites.isNotEmpty()) item(key = "add") { QuietButton(stringResource(R.string.add_site), onAll, Modifier.fillMaxWidth().padding(top = 8.dp)) }
     }

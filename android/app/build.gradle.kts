@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         // Steht nach dem ersten Hochladen für immer fest.
-        applicationId = "de.fendara.app"
+        applicationId = "de.stundello.app"
         minSdk = 26
         // Pflicht bei Google Play seit 31.08.2026.
         targetSdk = 36

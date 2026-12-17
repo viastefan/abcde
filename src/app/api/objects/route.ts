@@ -20,7 +20,7 @@ import {
 import { listAbsences, listEntries } from "@/lib/planning";
 import { companyTasks, listPlans, todayStr } from "@/lib/plans";
 import { listReports } from "@/lib/reports";
-import { listSites } from "@/lib/sites";
+import { listSites, shownImage, stockFor } from "@/lib/sites";
 import { currentUser } from "@/lib/session";
 import { listJson } from "@/lib/store";
 import {
@@ -157,7 +157,9 @@ async function loadShared(company: Company, me: StoredUser): Promise<Shared> {
   ]);
   const owner = norm(company.ownerEmail) === norm(me.email) ? me : (await findUser(company.ownerEmail)) || me;
   const people = [owner, ...members.filter((m) => norm(m.email) !== norm(owner.email))];
-  const images = new Map(siteRecords.map((r) => [norm(r.name), r.imageUrl] as const));
+  // Dasselbe Bild wie überall: eigenes Foto, Straßenbild, sonst passend zur Branche.
+  const images = new Map<string, string | undefined>((company.sites || []).map((x) => [norm(x.name), x.address || x.street ? stockFor(x.name) : undefined]));
+  for (const r of siteRecords) images.set(norm(r.name), shownImage(r));
   return { plans, tasks, inspections, absences, people, images };
 }
 

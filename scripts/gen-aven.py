@@ -1,7 +1,7 @@
 """Aven = Logo: die weich verformte Iris aus Festag, schwarz und grau (Stefan, 16.12.2026, 13:57 Uhr).
 Dieselbe Formel wie AvenIris (ios DotArt.swift) und Iris.tsx, angehalten bei T. Das Startbild am iPhone
 zeigt genau dieses Bild, `AvenIris(launch:)` laeuft von T aus weiter. Aendert sich hier etwas, dann auch dort.
-Schreibt App-Icons (iOS, Android, Web, Desktop), Favicons, logo-mark.svg, BrandMark und LaunchAven.
+Schreibt logo-mark.svg, BrandMark und LaunchAven.
 Aufruf: python3 scripts/gen-aven.py  (braucht cairocffi)"""
 import json, math, os, shutil
 import cairocffi as C
@@ -68,13 +68,9 @@ def launch(path, px, mode, k):
 
 if __name__ == "__main__":
     W = (1, 1, 1)
-    icon(f"{A}/AppIcon.appiconset/icon-1024.png", 1024, .78, 80, ground=W)
     icon("desktop/build/icon.png", 1024, .64, 80, ground=W)
     icon(f"{I}/apple-touch-icon.png", 180, .78, 80, ground=W)
-    for px in (192, 512): icon(f"{I}/icon-{px}.png", px, .78, 80, ground=W)
     # Android schneidet rund zu: im sicheren Bereich bleiben.
-    icon(f"{I}/icon-maskable-512.png", 512, .61, 80, ground=W)
-    icon("android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png", 432, .61, 80)
     for px in (16, 32, 48, 192):
         like = {16: 16, 32: 20, 48: 30, 192: 50}[px]
         for n, m in (("app", "light"), ("site-light", "light"), ("site-dark", "dark")): icon(f"{I}/fav-{n}-{px}.png", px, .98, like, m)

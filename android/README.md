@@ -49,7 +49,7 @@ app/src/main/kotlin/de/schifta/app/
   ui/auth, home, tasks, plan, chat, inbox, times, admin, settings
 app/src/main/res/                  Texte (de, en, pl, ru), Icon, XML-Regeln
 tools/strings.py                   Quelle aller Texte; schreibt die vier strings.xml
-tools/make-icon.py                 erzeugt das Icon-Zeichen aus dem iOS-Icon
+../scripts/gen-icons.py              erzeugt alle App-Zeichen aus dem Glas-S
 STORE.md                           alles für Google Play
 ```
 
@@ -66,7 +66,7 @@ python3 tools/strings.py
 Wenn sich `ios/Schifta/Assets.xcassets/AppIcon.appiconset/icon-1024.png` ändert:
 
 ```bash
-python3 tools/make-icon.py       # braucht Pillow; gibt icon_top / icon_bottom aus
+python3 ../scripts/gen-icons.py   # braucht Pillow
 ```
 
 Die zwei ausgegebenen Farben in `app/src/main/res/values/colors.xml` eintragen.

@@ -81,6 +81,7 @@ import de.schifta.app.ui.components.SectionTitle
 import de.schifta.app.ui.components.SoftCard
 import de.schifta.app.ui.components.StatusDot
 import de.schifta.app.ui.components.VSpace
+import de.schifta.app.ui.aven.AvenBar
 import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.web.Area
 import kotlinx.coroutines.delay
@@ -92,7 +93,7 @@ fun appLocale(): Locale =
 
 /** Kopf wie auf dem iPhone: Profilbild links (öffnet „Mehr"), Firma, Glocke rechts, darunter der Satz des Tages. */
 @Composable
-fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Unit, onInbox: () -> Unit) {
+fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Unit, onInbox: () -> Unit, onAven: (() -> Unit)? = null) {
     val c = Schifta.colors
     val locale = appLocale()
     val name = profile.me?.name.orEmpty()
@@ -149,6 +150,7 @@ fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Un
             color = c.ink,
             modifier = Modifier.semantics { heading() },
         )
+        if (onAven != null) AvenBar(onAven, Modifier.padding(top = 18.dp))
     }
 }
 
@@ -225,7 +227,7 @@ fun TasksPeek(vm: MainViewModel, isLead: Boolean, onTasks: () -> Unit) {
 /** „Heute" für Mitarbeitende, Reihenfolge wie auf dem iPhone: Schicht, Aufgaben, Schnellzugriff. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Unit, onInbox: () -> Unit, onTasks: () -> Unit, onArea: (Area) -> Unit) {
+fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Unit, onInbox: () -> Unit, onTasks: () -> Unit, onArea: (Area) -> Unit, onAven: () -> Unit) {
     val loading by vm.shifts.loading.collectAsStateWithLifecycle()
     var pulled by remember { mutableStateOf(false) }
     if (!loading) pulled = false
@@ -250,7 +252,7 @@ fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> U
                 .padding(horizontal = ScreenPadding)
                 .padding(top = 12.dp, bottom = 32.dp),
         ) {
-            HomeHeader(vm, profile, onSettings, onInbox)
+            HomeHeader(vm, profile, onSettings, onInbox, onAven)
             VSpace(22.dp)
             ShiftSection(vm)
             VSpace(34.dp)
@@ -381,7 +383,7 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null) {
                             .padding(horizontal = 18.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        SiteMark(name, size = 40.dp)
+                        SiteThumb(name, size = 48.dp)
                         Spacer(Modifier.width(14.dp))
                         Text(name, style = MaterialTheme.typography.titleMedium, color = c.ink, modifier = Modifier.weight(1f))
                         if (name == chosen) StatusDot(c.accent, size = 12.dp)

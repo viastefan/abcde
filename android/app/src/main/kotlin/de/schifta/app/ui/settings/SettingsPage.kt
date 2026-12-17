@@ -1,5 +1,6 @@
 package de.schifta.app.ui.settings
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
@@ -13,6 +14,7 @@ import android.app.Activity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -48,6 +50,7 @@ import de.schifta.app.ui.Intents
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.UiText
 import de.schifta.app.ui.components.Avatar
+import de.schifta.app.ui.components.AvenIris
 import de.schifta.app.ui.components.NavRow
 import de.schifta.app.ui.components.Page
 import de.schifta.app.ui.components.PrimaryButton
@@ -76,6 +79,8 @@ fun SettingsPage(
     onTimes: () -> Unit,
     onInbox: () -> Unit,
     onArea: (Area) -> Unit,
+    onAven: () -> Unit = {},
+    onConnect: () -> Unit = {},
 ) {
     val c = Schifta.colors
     val context = LocalContext.current
@@ -133,6 +138,15 @@ fun SettingsPage(
         RowGroup {
             IconRow(R.drawable.i3d_glocke, R.string.tab_inbox, onInbox)
             if (!me.isClient) IconRow(R.drawable.i3d_uhr, R.string.timesheet_title, onTimes)
+        }
+        if (!me.isClient) {
+            SectionTitle(stringResource(R.string.group_ai), Modifier.padding(top = 28.dp, bottom = 12.dp))
+            RowGroup {
+                // Aven erkennt man überall an der Iris, nie an einem anderen Zeichen.
+                IconRow(R.string.aven_ask, onAven) { AvenIris(38.dp, assemble = false) }
+                if (me.isLead) IconRow(R.string.connect_title, onConnect) { BrandDots() }
+                AvenPermission(vm)
+            }
         }
         // Alle Bereiche, nach Gruppen. Jede Person sieht nur, was es für sie gibt.
         if (!me.isClient) Area.groups.forEach { (title, areas) ->
@@ -336,5 +350,48 @@ private fun DeleteAccountSheet(vm: MainViewModel, email: String, demo: Boolean, 
         }
         VSpace(4.dp)
         TextKey(stringResource(R.string.delete_on_web), { Intents.openUrl(context, Intents.DELETE_URL) }, Modifier.fillMaxWidth(), color = c.soft)
+    }
+}
+
+/** Die Erlaubnis für das Sprachmodell lässt sich hier jederzeit zurücknehmen. */
+@Composable
+private fun AvenPermission(vm: MainViewModel) {
+    val status by vm.aiStatus.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { vm.openAven() }
+    val s = status ?: return
+    // Weder Modell noch Frage: Aven antwortet hier mit festen Regeln, es gibt nichts zu erlauben.
+    if (!s.model && !s.askConsent) return
+    NavRow(
+        stringResource(R.string.aven_permission),
+        {
+            if (!busy) {
+                busy = true
+                scope.launch {
+                    vm.allowAven(!s.model)
+                    busy = false
+                }
+            }
+        },
+        value = stringResource(if (s.model) R.string.on else R.string.off),
+        showArrow = false,
+    )
+}
+
+/** Claude, ChatGPT und Gemini als ein Zeichen, so groß wie die anderen in der Liste. */
+@Composable
+private fun BrandDots() = androidx.compose.foundation.layout.Box(Modifier.size(38.dp)) {
+    listOf(
+        R.drawable.brand_claude to androidx.compose.ui.Alignment.TopCenter,
+        R.drawable.brand_openai to androidx.compose.ui.Alignment.BottomStart,
+        R.drawable.brand_gemini to androidx.compose.ui.Alignment.BottomEnd,
+    ).forEach { (mark, place) ->
+        androidx.compose.foundation.Image(
+            androidx.compose.ui.res.painterResource(mark),
+            contentDescription = null,
+            modifier = Modifier.align(place).size(17.dp),
+            colorFilter = if (mark == R.drawable.brand_openai) androidx.compose.ui.graphics.ColorFilter.tint(Schifta.colors.ink) else null,
+        )
     }
 }

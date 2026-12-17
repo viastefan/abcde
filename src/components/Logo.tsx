@@ -2,15 +2,15 @@ import Iris from "./Iris";
 import { BRAND } from "@/lib/brand";
 
 /**
- * Marke (Stefan, 17.12.2026): Schriftzug immer klein „stundello", leicht abgerundete Sans, enge
- * Laufweite. Das S-Zeichen (StundelloS.tsx) steht je nach Stelle daneben; die Iris (Iris.tsx)
- * gehört allein Aven und steht nie für Stundello.
- * App-Icons und Favicon: scripts/gen-aven.py (Punkte-Iris), dieselbe Schrift.
+ * Marke (Stefan, 17.12.2026): das Glas-S und daneben „stundello" klein geschrieben, beides aus seinem
+ * Entwurf (scripts/logo, scripts/gen-icons.py). Die Iris (Iris.tsx) gehört allein Aven.
  */
 export default function Logo({ size = 32, tone = "dark", className = "" }: { size?: number; tone?: "dark" | "light"; className?: string }) {
   return (
     <span role="img" aria-label={BRAND.name} className={`wordmark ${className}`} style={{ fontSize: Math.round(size * 0.74), color: tone === "light" ? "#fff" : undefined }}>
-      {BRAND.name.toLowerCase()}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/stundello-s.png" alt="" width={219} height={288} draggable={false} />
+      <i aria-hidden />
     </span>
   );
 }

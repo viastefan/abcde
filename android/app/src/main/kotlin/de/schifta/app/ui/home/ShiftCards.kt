@@ -198,7 +198,7 @@ fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null) {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(color.copy(alpha = if (c.isDark) 0.2f else 0.1f)).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SiteMark(entry.place, size = 46.dp, onColor = !c.isDark)
+        SiteThumb(entry.place, size = 54.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(entry.place, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -225,7 +225,7 @@ fun ShiftCard(shift: Shift, showDay: String? = null) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (name != null) {
-            SiteMark(name, size = 44.dp)
+            SiteThumb(name, size = 50.dp)
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {

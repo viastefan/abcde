@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Manrope } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import Logo from "@/components/Logo";
-import StundelloS from "@/components/StundelloS";
 import Bewertungen from "@/components/site/Bewertungen";
 import StoreBadges from "@/components/StoreBadges";
 import SiteNav from "@/components/SiteNav";
@@ -110,7 +109,7 @@ export async function SiteFooter() {
      <div className="site-foot-card">
       <div className="site-foot-grid grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)] lg:gap-20">
         <div className="site-foot-brand">
-          <span className="site-foot-mark inline-flex items-center gap-2.5"><StundelloS height={34} /><Logo size={30} /></span>
+          <span className="site-foot-mark inline-flex items-center gap-2.5"><Logo size={30} /></span>
           <p className="mt-6 max-w-[400px] text-[17px] leading-[1.5]">
             {t("site.footer.text")}
           </p>

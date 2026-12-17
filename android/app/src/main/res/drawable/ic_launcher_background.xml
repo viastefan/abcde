@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Grund des Stundello-Icons: Verlauf tiefes Blau -> Türkis (scripts/gen_stundello_icons.py). -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:type="linear" android:angle="315" android:startColor="#030F45" android:centerColor="#06256C" android:endColor="#14A39F" />
-</shape>

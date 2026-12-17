@@ -1,5 +1,5 @@
 import { after, NextResponse } from "next/server";
-import { createSessionToken, sessionCookieHeader } from "@/lib/auth";
+import { createSessionToken, findUser, sessionCookieHeader } from "@/lib/auth";
 import { claimDemoRoom, ensureDemoData, ensureDemoFree, prepareDemoRoom } from "@/lib/demo";
 import { demoRoomOf } from "@/lib/demo-room";
 import { clientIp, rateLimitOk } from "@/lib/ratelimit";
@@ -19,6 +19,8 @@ export async function POST(req: Request) {
   const room = have || ((await rateLimitOk(`demo:${clientIp(req)}`, 12, 60 * 60_000)) ? await claimDemoRoom() : "");
   const { admin, worker } = await ensureDemoData(room);
   const user = body?.as === "worker" ? worker : body?.as === "free" ? await ensureDemoFree(room) : admin;
+  // Gerade erst angelegte Konten sind in der Ablage erst nach einem Moment überall lesbar.
+  for (let i = 0; i < 12 && !(await findUser(user.email)); i++) await new Promise((r) => setTimeout(r, 400));
   if (!have) after(() => prepareDemoRoom().catch(() => undefined));
   const token = createSessionToken({ id: user.id, email: user.email, name: user.name, role: user.role, epoch: user.sessionEpoch || 0, demo: true });
   return NextResponse.json({ ok: true, demo: true, role: user.role }, { headers: { "Set-Cookie": sessionCookieHeader(token) } });

@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
@@ -34,6 +35,10 @@ class SiteLooks(records: List<SiteRecord>) {
         parse(rec?.color)?.let { return it }
         return Color(KINDS[rec?.icon] ?: guess(name))
     }
+
+    /** Branche: gewähltes Zeichen, sonst aus dem Namen. */
+    fun kind(name: String): String =
+        byName[name.trim().lowercase()]?.icon?.takeIf { it in KINDS } ?: kindOf(name.lowercase()) ?: "sonst"
 
     fun photo(name: String): String? = byName[name.trim().lowercase()]?.imageUrl?.takeIf { it.isNotBlank() }
 
@@ -69,9 +74,11 @@ class SiteLooks(records: List<SiteRecord>) {
         )
         val SPREAD = listOf(0xFF2F7DE1, 0xFF8E5CE6, 0xFF18A3A3, 0xFFE25C9B, 0xFFD69A1E, 0xFF2FA36B, 0xFF5B5BD6)
 
+        fun kindOf(n: String): String? = WORDS.firstOrNull { (_, words) -> words.any { it in n } }?.first
+
         fun guess(name: String): Long {
             val n = name.lowercase()
-            WORDS.firstOrNull { (_, words) -> words.any { it in n } }?.let { return KINDS.getValue(it.first) }
+            kindOf(n)?.let { return KINDS.getValue(it) }
             var h = 0
             n.codePoints().forEach { h = (h * 31 + it) and 0xFFFF }
             return SPREAD[h % SPREAD.size]
@@ -90,14 +97,33 @@ fun cardWave(color: Color, calm: Boolean = false): Brush = Brush.linearGradient(
     end = Offset.Infinite,
 )
 
-/** Zeichen des Objekts auf ruhiger Kachel: weiß auf der farbigen Karte, sonst ein Hauch der Objektfarbe. */
+private val SIGNS = mapOf(
+    "praxis" to R.drawable.site_praxis, "klinik" to R.drawable.site_klinik, "buero" to R.drawable.site_buero, "fitness" to R.drawable.site_fitness,
+    "schule" to R.drawable.site_schule, "kita" to R.drawable.site_kita, "hotel" to R.drawable.site_hotel, "gastro" to R.drawable.site_gastro,
+    "laden" to R.drawable.site_laden, "lager" to R.drawable.site_lager, "wohnen" to R.drawable.site_wohnen, "treppenhaus" to R.drawable.site_treppenhaus,
+    "bank" to R.drawable.site_bank, "auto" to R.drawable.site_auto, "werkstatt" to R.drawable.site_werkstatt, "kirche" to R.drawable.site_kirche,
+)
+
+/** Beispielbilder je Branche (public/photos), dieselbe Liste wie SiteCover.swift. */
+private val STOCK = mapOf(
+    "praxis" to listOf("praxis-raum-1"), "klinik" to listOf("praxis-raum-1"), "schule" to listOf("schule-raum-1"), "kita" to listOf("schule-raum-1"),
+    "fitness" to listOf("gym-schifta", "studio-putzfee", "handy-arbeit"), "hotel" to listOf("hotel-reinigung-1", "hotel-reinigung-2"),
+    "gastro" to listOf("restaurant-reinigung-1", "restaurant-reinigung-2", "gastro-kueche"), "treppenhaus" to listOf("reinigung-treppenhaus"),
+    "wohnen" to listOf("boden-reinigung-1", "boden-reinigung-2", "objekt-bad"), "buero" to listOf("team-buero", "glas-reinigung-2"), "bank" to listOf("team-buero", "glas-reinigung-2"),
+    "laden" to listOf("fenster-reinigung-1"), "lager" to listOf("reinigungswagen-1"),
+)
+
+/** Passende zuerst, dann der Rest zum Auswählen. */
+fun stockPhotos(kind: String): List<String> = (STOCK[kind].orEmpty() + STOCK.values.flatten() + "boden-saugen-1").distinct()
+
+/** Zeichen der Branche: weiß auf der Objektfarbe, auf der farbigen Karte umgekehrt. */
 @Composable
 fun SiteMark(name: String, size: Dp = 44.dp, onColor: Boolean = false) {
-    Box(
-        Modifier.size(size).clip(RoundedCornerShape(size * 0.32f)).background(if (onColor) Color.White else LocalSites.current.color(name).copy(alpha = 0.16f)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Image(painterResource(R.drawable.i3d_objekte), contentDescription = null, modifier = Modifier.size(size * 0.7f))
+    val looks = LocalSites.current
+    val color = looks.color(name)
+    val tile = Modifier.size(size).clip(RoundedCornerShape(size * 0.32f))
+    Box(if (onColor) tile.background(Color.White) else tile.background(cardWave(color)), contentAlignment = Alignment.Center) {
+        Icon(painterResource(SIGNS[looks.kind(name)] ?: R.drawable.site_sonst), contentDescription = null, tint = if (onColor) color else Color.White, modifier = Modifier.size(size * 0.54f))
     }
 }
 

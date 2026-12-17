@@ -52,25 +52,25 @@ export const metadata: Metadata = {
   // „mobile-web-app-capable" — iOS-Safari wertet für den
   // Home-Bildschirm-Start das Apple-Meta aus, also explizit mitliefern.
   other: { "apple-mobile-web-app-capable": "yes" },
-  // Icons = Schriftzug bzw. S (scripts/gen_wordmark_icons.py).
-  // Die Icon-URLs tragen eine Versions-Nummer (?v=70): Browser halten
+  // Icons = Glas-S (scripts/gen-icons.py).
+  // Die Icon-URLs tragen eine Versions-Nummer (?v=66): Browser halten
   // Favicons extrem hartnaeckig im eigenen Cache — ohne URL-Wechsel
   // zeigten Geraete trotz neuer Icon-Dateien weiter eine alte Fassung
   // (Stefans Meldung 13.12.2026, 05:59 Uhr: „Favicon ist wieder nicht
   // das Logo"). Bei jeder kuenftigen Icon-Aenderung die Nummer erhoehen.
-  // Favicons 16.12.2026: Website = weisse Aven-Iris auf Schwarz, App = blaue Iris (scripts/gen-favicons.py).
+  // Favicons 17.12.2026: das Glas-S ohne Grund, überall gleich (scripts/gen-icons.py).
   // Zwei Favicons (Stefan, 13.12.2026, 19:30 Uhr): Website = S ohne
   // Hintergrund, dunkel im hellen und weiß im dunklen Modus des Geräts.
   // Die App (/app, /login …) setzt ihr oranges Favicon in
-  // ThemeSync. Versions-Nummer bei jeder Änderung erhöhen (?v=70).
+  // ThemeSync. Versions-Nummer bei jeder Änderung erhöhen (?v=66).
   icons: {
     icon: [
-      { url: "/icons/fav-site-lm-32.png?v=70", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: light)" },
-      { url: "/icons/fav-site-lm-48.png?v=70", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: light)" },
-      { url: "/icons/fav-site-dm-32.png?v=70", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: dark)" },
-      { url: "/icons/fav-site-dm-48.png?v=70", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: dark)" },
+      { url: "/icons/fav-site-lm-32.png?v=80", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: light)" },
+      { url: "/icons/fav-site-lm-48.png?v=80", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: light)" },
+      { url: "/icons/fav-site-dm-32.png?v=80", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: dark)" },
+      { url: "/icons/fav-site-dm-48.png?v=80", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: dark)" },
     ],
-    apple: "/icons/apple-touch-icon.png?v=70",
+    apple: "/icons/apple-touch-icon.png?v=80",
   },
 };
 
@@ -116,7 +116,7 @@ const serif = localFont({
 // Website = hell als Standard (dunkel nur über die eigene Wahl dort,
 // Schlüssel schifta-site-theme); App = Hell/Dunkel/System wie gewählt.
 // Dieselbe Regel wie lib/theme.ts (applyTheme).
-const THEME_INIT = `(function(){try{var eq=new URLSearchParams(location.search),et=eq.get("embed")==="1"?eq.get("thema"):"";if(et==="hell"||et==="dunkel")localStorage.setItem("schifta-theme",et);var app=/^\\/(app|login|register|einladung|demo-start|passwort-setzen)(\\/|$)/.test(location.pathname);var d;if(/^\\/(login|register)(\\/|$)/.test(location.pathname)){var st=localStorage.getItem("schifta-site-theme"),am=localStorage.getItem("schifta-theme");d=st?st==="dunkel":am==="dunkel"||(am!=="hell"&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else if(app){var m=localStorage.getItem("schifta-theme");d=m==="dunkel"||(m!=="hell"&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("schifta-site-theme")==="dunkel";}var h=document.documentElement;h.classList.toggle("dark",d);h.classList.toggle("company",!app&&localStorage.getItem("schifta-site-theme")==="company");h.style.colorScheme=d?"dark":"light";var cs=document.querySelector('meta[name="color-scheme"]');if(!cs){cs=document.createElement("meta");cs.name="color-scheme";document.head.appendChild(cs);}cs.content=d?"dark":"light";if(app&&!/^\\/(login|register)(\\/|$)/.test(location.pathname)){var ac=JSON.parse(localStorage.getItem("schifta-accent")||"null"),ok=/^#[0-9a-f]{6}$/i;if(ac&&ok.test(ac.l)&&ok.test(ac.d)){h.style.setProperty("--acc-l",ac.l);h.style.setProperty("--acc-d",ac.d);h.classList.add("has-accent");}}var ua=navigator.userAgent||"";h.classList.add(/Android/i.test(ua)?"os-android":/iPhone|iPad|iPod/i.test(ua)?"os-ios":"os-other");}catch(e){}})();`;
+const THEME_INIT = `(function(){try{var eq=new URLSearchParams(location.search),et=eq.get("embed")==="1"?eq.get("thema"):"";if(et==="hell"||et==="dunkel")localStorage.setItem("schifta-theme",et);var app=/^\\/(app|login|register|einladung|demo-start|passwort-setzen)(\\/|$)/.test(location.pathname);var d;if(/^\\/(login|register)(\\/|$)/.test(location.pathname)){var st=localStorage.getItem("schifta-site-theme"),am=localStorage.getItem("schifta-theme");d=st?st==="dunkel":am==="dunkel"||(am!=="hell"&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else if(app){var m=localStorage.getItem("schifta-theme");d=m==="dunkel"||(m!=="hell"&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("schifta-site-theme")==="dunkel";}var h=document.documentElement;h.classList.toggle("dark",d);h.style.colorScheme=d?"dark":"light";var cs=document.querySelector('meta[name="color-scheme"]');if(!cs){cs=document.createElement("meta");cs.name="color-scheme";document.head.appendChild(cs);}cs.content=d?"dark":"light";if(app&&!/^\\/(login|register)(\\/|$)/.test(location.pathname)){var ac=JSON.parse(localStorage.getItem("schifta-accent")||"null"),ok=/^#[0-9a-f]{6}$/i;if(ac&&ok.test(ac.l)&&ok.test(ac.d)){h.style.setProperty("--acc-l",ac.l);h.style.setProperty("--acc-d",ac.d);h.classList.add("has-accent");}}var ua=navigator.userAgent||"";h.classList.add(/Android/i.test(ua)?"os-android":/iPhone|iPad|iPod/i.test(ua)?"os-ios":"os-other");}catch(e){}})();`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getServerLang();

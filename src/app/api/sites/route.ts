@@ -3,7 +3,7 @@ import { after, NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfOwner, companyOfUser , adminCompanyOf } from "@/lib/company";
 import { storePhoto } from "@/lib/photos";
-import { autoImageNow, fillStreetImages, listSites, shownImage, STOCK_IMAGES, upsertSite } from "@/lib/sites";
+import { autoImageNow, fillStreetImages, listSites, shownImage, siteSlug, STOCK_IMAGES, stockFor, upsertSite } from "@/lib/sites";
 import { currentUser } from "@/lib/session";
 import { linkSite } from "@/lib/sitelink";
 
@@ -20,6 +20,13 @@ export async function GET() {
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ sites: [] });
   const sites = (await listSites(company.id)).map((s) => ({ ...s, imageUrl: shownImage(s), imageOff: s.imageUrl === "" || undefined }));
+  // Objekte ohne eigenen Datensatz (Firma angelegt, Import, Demo) zeigen trotzdem ein passendes Bild.
+  const have = new Set(sites.map((s) => s.slug));
+  for (const k of company.sites || []) {
+    const slug = siteSlug(k.name || "");
+    const address = k.address || [k.street, [k.zip, k.city].filter(Boolean).join(" ")].filter(Boolean).join(", ") || undefined;
+    if (slug && !have.has(slug)) sites.push({ name: k.name, slug, address, imageUrl: address ? stockFor(k.name) : undefined, imageOff: undefined, updatedAt: "" });
+  }
   // Ohne Karten-Schlüssel gar nicht erst fragen, sonst gälte die Adresse als geprüft.
   if (process.env.GOOGLE_MAPS_API_KEY || process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY) after(() => fillStreetImages(company.id, company.sites || []).catch(() => undefined));
   return NextResponse.json({ sites });

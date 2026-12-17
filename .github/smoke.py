@@ -26,7 +26,7 @@ def tap(words, wait=40):
     return False
 
 
-adb("am", "start", "-n", "de.fendara.app.smoke/de.schifta.app.MainActivity")
+adb("am", "start", "-n", "de.stundello.app.smoke/de.schifta.app.MainActivity")
 time.sleep(6)
 ok = tap(["View demo", "Demo ansehen"])
 time.sleep(2)

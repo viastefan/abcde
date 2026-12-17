@@ -84,6 +84,8 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         return ApiException(status, message, needName)
     }
 
+    private val slow by lazy { http.newBuilder().readTimeout(100, TimeUnit.SECONDS).build() }
+
     private suspend fun raw(
         method: String,
         path: String,
@@ -91,7 +93,8 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         query: Map<String, String> = emptyMap(),
     ): String = withContext(Dispatchers.IO) {
         try {
-            http.newCall(request(method, path, body, query)).execute().use { res ->
+            // Aven denkt manchmal länger nach als eine normale Anfrage dauert.
+            (if (path.startsWith("api/ai/")) slow else http).newCall(request(method, path, body, query)).execute().use { res ->
                 ServerClock.note(res.headers.getDate("Date")?.time, res.sentRequestAtMillis, res.receivedResponseAtMillis)
                 val text = res.body?.string().orEmpty()
                 if (!res.isSuccessful) throw fail(res.code, text, path.startsWith("api/auth/"))
@@ -220,6 +223,98 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     /** Der Satz oben auf „Heute", nur auf Deutsch. */
     suspend fun greeting(last: String?): String? =
         call(GreetingResponse.serializer(), "GET", "api/greeting", query = if (last.isNullOrBlank()) emptyMap() else mapOf("last" to last)).text
+
+    // ── Aven und Konnektoren ────────────────────────────────────────────
+
+    suspend fun aiStatus(): AiStatus = call(AiStatus.serializer(), "GET", "api/ai/ask")
+
+    /** Frage an Aven. Änderungen kommen als Vorschlag zurück und laufen erst nach [aiConfirm]. */
+    suspend fun aiAsk(text: String, history: List<AvenLine>, files: List<Attachment>): AiReply {
+        val encoded = withContext(Dispatchers.Default) { files.map { it to Base64.encodeToString(it.data, Base64.NO_WRAP) } }
+        return call(
+            AiReply.serializer(), "POST", "api/ai/ask",
+            buildJsonObject {
+                put("text", text)
+                putJsonArray("history") {
+                    history.takeLast(12).forEach { l ->
+                        add(buildJsonObject {
+                            put("role", if (l.mine) "user" else "assistant")
+                            put("text", l.text)
+                        })
+                    }
+                }
+                putJsonArray("images") {
+                    encoded.filter { (f, _) -> f.seen }.forEach { (f, data) ->
+                        add(buildJsonObject {
+                            put("mediaType", f.type)
+                            put("data", data)
+                        })
+                    }
+                }
+                putJsonArray("files") {
+                    encoded.filterNot { (f, _) -> f.seen }.forEach { (f, data) ->
+                        add(buildJsonObject {
+                            put("name", f.name)
+                            put("data", data)
+                        })
+                    }
+                }
+            },
+        )
+    }
+
+    /** Bild oder PDF: das liest das Modell selbst. Tabellen und Texte liest der Server vor. */
+    private val Attachment.seen get() = type.startsWith("image/") || type == "application/pdf"
+
+    suspend fun aiConfirm(id: String): AiReply = call(AiReply.serializer(), "POST", "api/ai/ask", buildJsonObject {
+        put("confirm", true)
+        put("pendingId", id)
+    })
+
+    suspend fun aiCancel(id: String) {
+        raw("POST", "api/ai/ask", buildJsonObject {
+            put("cancel", true)
+            put("pendingId", id)
+        })
+    }
+
+    suspend fun aiReport(question: String, answer: String) {
+        raw("POST", "api/ai/report", buildJsonObject {
+            put("question", question)
+            put("answer", answer)
+        })
+    }
+
+    suspend fun aiConsent(yes: Boolean) {
+        raw("POST", "api/privacy", buildJsonObject {
+            put("action", "aiConsent")
+            put("yes", yes)
+        })
+    }
+
+    suspend fun connectors(): Connectors = call(Connectors.serializer(), "GET", "api/connectors")
+
+    suspend fun aiActivity(): List<AiActivity> = call(AiActivities.serializer(), "GET", "api/connectors/activity").items
+
+    /** token.create (label), token.revoke (id), byok.set (key), byok.delete. */
+    suspend fun connectorAction(action: String, field: String? = null, value: String? = null): AiTokenMade =
+        call(AiTokenMade.serializer(), "POST", "api/connectors", buildJsonObject {
+            put("action", action)
+            if (field != null && value != null) put(field, value)
+        })
+
+    /** Bild eines Objekts: eigenes Foto als JPEG oder [image] = "auto", "none", "stock:<name>". */
+    suspend fun setSitePhoto(name: String, jpeg: ByteArray?, image: String?): SiteRecord {
+        val data = jpeg?.let { withContext(Dispatchers.Default) { "data:image/jpeg;base64," + Base64.encodeToString(it, Base64.NO_WRAP) } }
+        return call(
+            SiteResponse.serializer(), "POST", "api/sites",
+            buildJsonObject {
+                put("name", name)
+                if (data != null) put("imageDataUrl", data)
+                if (image != null) put("image", image)
+            },
+        ).site
+    }
 
     suspend fun sites(): List<SiteRecord> = call(SitesResponse.serializer(), "GET", "api/sites").sites
 

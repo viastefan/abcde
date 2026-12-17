@@ -2,7 +2,7 @@
 """
 App-Icon KORREKTUR (Stefan, 13.12.2026, 05:02 Uhr): Das Icon aus der
 letzten Runde war "nur eine Kugel" — es nutzte die perfekte, statische
-Fibonacci-Kugel aus Logo.tsx. Das echte Fendara-Zeichen ist aber die
+Fibonacci-Kugel aus Logo.tsx. Das echte Stundello-Zeichen ist aber die
 IRIS aus src/components/Iris.tsx: eine lebendige Punkte-Wolke, die sich
 staendig VERFORMT (Wellen ueber die Oberflaeche, Atem, Drall in den
 Denk-Zustaenden) — organisch und asymmetrisch, nie eine perfekte Kugel.
@@ -174,9 +174,9 @@ THINKING = {"thinking", "analyzing", "reasoning", "generating"}
 # Hintergrund v45 (LIVE): DoktorABC-Gruen als weicher Verlauf,
 # Farben aus Stefans Referenz-Screenshot abgegriffen (s. Kopf):
 # oben tieferes Gruen, unten frischeres, leicht gelblicheres Gruen.
-BG_TOP = (37, 69, 211)          # #2545D3 oben (Fendara-Primaer)
+BG_TOP = (37, 69, 211)          # #2545D3 oben (Stundello-Primaer)
 BG_BOTTOM = (61, 104, 236)      # #3D68EC unten (eine Spur heller)
-# v48 (13.12.2026): Regel „kein Gruen“ — Verlauf im Fendara-Blau statt Gruen.
+# v48 (13.12.2026): Regel „kein Gruen“ — Verlauf im Stundello-Blau statt Gruen.
 BG_FLAT_A = (37, 39, 45)        # A: #25272D weiches Tief-Anthrazit
 SHADOW = (8, 61, 30)            # (v45 ungenutzt — Symbol ist FLACH)
 SHADOW_A = (10, 10, 12)         # A: weiches Fast-Schwarz (Schattenwurf)
@@ -446,7 +446,7 @@ def main():
     (PUB / "favicon.svg").write_text(svg())
     (PUB / "icons" / "icon-any.svg").write_text(svg())
     (PUB / "icons" / "icon-maskable.svg").write_text(svg(fill=0.80 * 0.86))
-    ios_icon = ROOT / "ios" / "Fendara" / "Assets.xcassets" / "AppIcon.appiconset" / "icon-1024.png"
+    ios_icon = ROOT / "ios" / "Stundello" / "Assets.xcassets" / "AppIcon.appiconset" / "icon-1024.png"
     if ios_icon.parent.exists():
         render(1024).save(ios_icon)
     print("OK: Icons erzeugt (v47: das App-Logo aus Logo.tsx als Icon — 140 Punkte statt 228, ruhige Fibonacci-Kugel yaw 0,55/pitch 0,42, Punkt-Radien exakt 1,15 + f*1,25, DOT_BOOST 1,0; volles Weiss, volle Deckkraft, flach auf dem unveraenderten DoktorABC-Gruen-Verlauf #50A95C -> #72B649, keine Kontur).")
