@@ -1,0 +1,152 @@
+"use client";
+
+import Link from "next/link";
+import { useT } from "@/lib/i18n/client";
+import { splitLead } from "@/lib/splitLead";
+import { useInView } from "./useInView";
+
+/**
+ * Unterseite „KI“ im neuen Stil (Stefan, 17.12.2026): ruhig, sehr kräftige Schrift,
+ * Flächen statt Linien, ein Gedanke je Abschnitt. Aven ist die KI; die Seite
+ * spricht Aven nie mit einem Fürwort an. Reihenfolge: Kopf, Aven (AvenIntro),
+ * Woche, Fähigkeiten, Sicherheit, Tarife.
+ */
+
+export function KiKopf() {
+  const { t } = useT();
+  return (
+    <section className="kx kx-kopf">
+      <h1 className="kx-h1">{splitLead(t("site.kx.h1"))}</h1>
+      <p className="kx-t1">{t("site.kx.lead")}</p>
+      <div className="kx-acts">
+        <Link href="/register?von=ki" className="site-btn kx-btn">{t("site.cta.start")}</Link>
+        <Link href="/funktionen" className="site-arrow-link kx-more">{t("site.hero.more")} <span aria-hidden>→</span></Link>
+      </div>
+    </section>
+  );
+}
+
+export function KiWoche({ tarif }: { tarif: string }) {
+  const { t } = useT();
+  const { ref, seen } = useInView<HTMLDivElement>(0.3);
+  const tage = t("site.kx.days").split(",");
+  return (
+    <section className="kx kx-sec">
+      <div ref={ref} className="kx-wk">
+        <div className="kx-wk-tx">
+          <h2 className="kx-h kx-h-s">{splitLead(t("site.kx.wk.h"))}</h2>
+          <p className="kx-p">{t("site.kx.wk.p")}</p>
+          <p className="kx-note">{t("site.ki.wk.note", { tarif })}</p>
+        </div>
+        <div className={`kx-wk-art${seen ? " is-on" : ""}`} aria-hidden>
+          <div className="kx-days">
+            {tage.map((d, i) => (
+              <div key={d} className="kx-day" style={{ ["--i" as string]: i }}>
+                <span>{d}</span>
+                <i />
+                <i />
+                {i !== 3 && <i />}
+              </div>
+            ))}
+          </div>
+          <span className="kx-auto">{t("site.ki.wk.btn")}</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const FAEHIG = [
+  { n: 1, ico: "kalender", p: "site.kx.ab1.p" },
+  { n: 2, ico: "aufgaben", p: "site.ki.ab2.p" },
+  { n: 3, ico: "chat", p: "site.kx.ab3.p" },
+  { n: 4, ico: "dokumente", p: "site.ki.ab4.p" },
+  { n: 5, ico: "team", p: "site.ki.ab5.p" },
+];
+
+export function KiFaehig() {
+  const { t } = useT();
+  return (
+    <section className="kx kx-sec">
+      <h2 className="kx-h kx-h-mitte">{splitLead(t("site.kx.ab.h"))}</h2>
+      <div className="kx-grid">
+        {FAEHIG.map((a) => (
+          <article key={a.n} className={`kx-tile kx-tile-${a.n}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/icons3d/bunt/${a.ico}.png`} alt="" width={56} height={56} draggable={false} />
+            <h3>{t(`site.ki.ab${a.n}.h`)}</h3>
+            <p>{t(a.p)}</p>
+            {a.n === 1 && (
+              <div className="kx-scene" aria-hidden>
+                <span className="kx-q">{t("site.aven.s.q")}</span>
+                <div className="kx-r">
+                  <b>{t("site.aven.s.r")}</b>
+                  <div className="kx-ck">
+                    <i>{t("site.aven.s.c1")}</i>
+                    <i>{t("site.aven.s.c2")}</i>
+                    <i>{t("site.aven.s.c3")}</i>
+                  </div>
+                  <span className="kx-ok">{t("site.aven.s.ok")}</span>
+                </div>
+              </div>
+            )}
+            {a.n === 5 && (
+              <div className="kx-chips" aria-hidden>
+                <span>{t("site.ki.ab5.q1")}</span>
+                <span>{t("site.ki.ab5.q2")}</span>
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const SICHER = [
+  { n: 1, ico: "freigabe" },
+  { n: 2, ico: "kontrolle" },
+  { n: 3, ico: "schluessel" },
+  { n: 4, ico: "wunsch" },
+];
+
+export function KiSicher() {
+  const { t } = useT();
+  return (
+    <section className="kx kx-sec">
+      <div className="kx-sicher">
+        <h2 className="kx-h kx-h-s">{t("site.sec.h")} <span className="lead-soft">{t("site.sec.lead")}</span></h2>
+        <div className="kx-sgrid">
+          {SICHER.map((s) => (
+            <article key={s.n} className="kx-stile">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/icons3d/bunt/${s.ico}.png`} alt="" width={48} height={48} draggable={false} />
+              <h3>{t(`site.sec.c${s.n}.h`)}</h3>
+              <p>{t(`site.sec.c${s.n}.p`)}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function KiTarife({ names }: { names: { free: string; team: string; ultra: string } }) {
+  const { t } = useT();
+  return (
+    <section className="kx kx-sec">
+      <h2 className="kx-h kx-h-mitte">{t("site.ki.tf.h")}</h2>
+      <div className="kx-tf">
+        {(["free", "team", "ultra"] as const).map((k) => (
+          <div key={k} className={`kx-tfc${k === "ultra" ? " is-top" : ""}`}>
+            <b>{names[k]}</b>
+            <p>{t(`site.ki.tf.${k}`)}</p>
+          </div>
+        ))}
+      </div>
+      <div className="kx-tf-link">
+        <Link href="/preise" className="site-arrow-link">{t("site.nav.preise")} <span aria-hidden>→</span></Link>
+      </div>
+    </section>
+  );
+}
