@@ -4,7 +4,7 @@ import { findUser, saveUser } from "@/lib/auth";
 import { adminCompanyOf, companyMembers, companyOfUser } from "@/lib/company";
 import { marketSide, sideOf } from "@/lib/demo-room";
 import { distanceMeters } from "@/lib/geo";
-import { announce, cancelGig, decideGig, employersIds, inviteTo, linkCover, getGig, getPerson, getTeam, gigView, joinTeam, leaveGig, leaveTeam, listGigs, makeTeam, matchFor, MarketError, personView, postGig, rateGig, savePerson, stateOf, takeGig, teamView, txt, writeGig, type Gig, type Person } from "@/lib/market";
+import { suggestNow, announce, cancelGig, decideGig, employersIds, inviteTo, linkCover, getGig, getPerson, getTeam, gigView, joinTeam, leaveGig, leaveTeam, listGigs, makeTeam, matchFor, MarketError, personView, postGig, rateGig, savePerson, stateOf, takeGig, teamView, txt, writeGig, type Gig, type Person } from "@/lib/market";
 import type { GigKind, MarketData } from "@/lib/market-data";
 import { dealPdf, getPass, passOk, passView, recordDeal, savePass } from "@/lib/market-pass";
 import { findPeople, personKey, type Need } from "@/lib/market-people";
@@ -141,7 +141,10 @@ export async function POST(req: Request) {
   const cover = async (g: Gig) => { if (w.own && g.companyId === w.own.id ? true : Boolean(g.cover)) await coverState(g).catch(() => undefined); };
   try {
     if (action === "profile") {
+      const before = await getPerson(w.me.email);
       const p = await savePerson(w.me, w.demo, b);
+      // Neu angelegt, wieder eingeschaltet oder mehr Hinweise gewählt: gleich zeigen, was schon passt (Stefan, 17.12.2026).
+      if (p.active && (!before || !before.active || (before.alert || "gut") !== (p.alert || "gut"))) after(() => suggestNow(p, w.employers).catch(() => undefined));
       if (!w.me.freelance) await saveUser({ ...w.me, freelance: true });
       await log(`Marktplatz-Profil gespeichert: ${p.city}, ${p.radiusKm} km.`);
     } else if (action === "pass") {

@@ -244,5 +244,45 @@ const mk = async (tag) => reg(`Profil ${tag}`, `p-${tag}-${stamp}@test.local`);
   step("20 Aussteiger: Profil-Müll, Export ohne Zeiten → nie 5xx", rs.every((x) => x < 500) && ex.status < 500 && pdf.status < 500 && csv.status < 500, `${rs.join(",")}/${ex.status}/${pdf.status}/${csv.status}`);
 }
 
+/* 21–25 Matching: Reinigungskräfte bekommen passende Aufträge von selbst, ohne zu suchen */
+{
+  const boss = await mk("chef-markt");
+  await call(boss, "POST", "/api/company", { action: "create", name: "Match GmbH" });
+  await call(boss, "POST", "/api/company", { action: "site.add", name: "Hauptobjekt", lat: 48.137, lng: 11.575, radiusM: 300, zip: "80331", city: "München" });
+  const dayAt = (n) => { const d = new Date(Date.now() + n * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const tomorrow = dayAt(2);
+  const prof = async (tag, extra) => {
+    const c = await mk(tag);
+    const r = await call(c, "POST", "/api/market", { action: "profile", place: { zip: "80331", city: "München" }, radiusKm: 25, business: true, active: true, ...extra });
+    return { c, r };
+  };
+  const maria = await prof("maria", { kinds: ["unterhalt"], alert: "gut" });
+  const glas = await prof("glaser", { kinds: ["glas"], alert: "alle" });
+  const belegt = await prof("belegt", { kinds: ["unterhalt"], alert: "alle" });
+  const gierig = await prof("gierig", { kinds: ["unterhalt"], alert: "top", minRate: 200 });
+  const ohneHinweis = await prof("still", { kinds: ["unterhalt"], active: false });
+  step("21 Profil anlegen klappt ohne Suchen (Reinigungskraft)", [maria, glas, belegt, gierig, ohneHinweis].every((x) => x.r.status === 200), [maria, glas, belegt, gierig, ohneHinweis].map((x) => x.r.status).join("/") + " " + (maria.r.json.error || ""));
+  const me = await call(maria.c, "GET", "/api/market");
+  step("21b Hinweis-Stufe wird gespeichert und angezeigt", me.json.me?.alert === "gut", `alert=${me.json.me?.alert}`);
+  await call(belegt.c, "POST", "/api/schedule", { date: tomorrow, startTime: "07:00", endTime: "13:00", title: "Anderer Job" });
+  const post = await call(boss, "POST", "/api/market", { action: "post", agree: true, kind: "unterhalt", date: tomorrow, start: "08:00", end: "12:00", pay: { type: "stunde", amount: 20 }, spots: 1, mode: "auswahl", site: "Hauptobjekt", material: true });
+  step("22 Betrieb stellt Auftrag ein", post.status === 200 || post.status === 201, `Status ${post.status}: ${post.json.error || ""}`);
+  await new Promise((r) => setTimeout(r, 2500));
+  const got = async (x) => ((await call(x.c, "GET", "/api/notifications")).json.notifications || []).filter((n) => n.kind === "market.new");
+  const nm = await got(maria), ng = await got(glas), nb = await got(belegt), ni = await got(gierig), ns = await got(ohneHinweis);
+  step("23 Passende Kraft bekommt den Hinweis mit Prozent", nm.length >= 1 && /Passt zu \d+ %/.test(nm[0].title || ""), `${nm.length} Hinweise: ${nm[0]?.title || ""}`);
+  step("23b Wer andere Arbeit sucht (Glas), wird nicht gestört", ng.length === 0, `${ng.length}`);
+  step("23c Wer zur Zeit schon belegt ist, wird nicht gestört", nb.length === 0, `${nb.length}`);
+  step("23d Wer nur die Besten will und viel verlangt, wird nicht gestört", ni.length === 0, `${ni.length}`);
+  step("23e Wer die Hinweise aus hat, wird nicht gestört", ns.length === 0, `${ns.length}`);
+  const feed = await call(maria.c, "GET", "/api/market");
+  const top = (feed.json.gigs || [])[0];
+  step("24 Im Feed steht der Auftrag mit Passgenauigkeit oben", Boolean(top?.match) && top.match.score >= 60, `Score ${top?.match?.score}`);
+  const still = await call(ohneHinweis.c, "POST", "/api/market", { action: "profile", active: true });
+  await new Promise((r) => setTimeout(r, 2000));
+  const nsn = await got(ohneHinweis);
+  step("25 Wer die Hinweise einschaltet, bekommt gleich eine Sammel-Nachricht mit dem, was schon passt", still.status === 200 && nsn.length === 1 && /passt|passen/.test(nsn[0].title), `${nsn.length}: ${nsn[0]?.title || ""}`);
+}
+
 console.log(`\n${n - failures}/${n} bestanden`);
 process.exit(failures ? 1 : 0);

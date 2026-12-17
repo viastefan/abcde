@@ -377,6 +377,7 @@ struct MarketProfileSheet: View {
     @State private var insured = false
     @State private var years: Int?
     @State private var rate: Int?
+    @State private var alertLevel = "gut"
 
     private var me: MarketPerson? { model.data?.me }
 
@@ -400,6 +401,14 @@ struct MarketProfileSheet: View {
                         } }
                     }
                     FormRow(id: "time", symbol: "clock.fill", title: T("Zeiten"), value: timeText, open: $open) { timePick }
+                    if me != nil {
+                        FormRow(id: "alert", symbol: "bell.fill", title: T("Hinweise"), value: Self.alertName(alertLevel), open: $open) {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(T("Die App sagt dir von selbst Bescheid, wenn ein Auftrag zu dir passt. Du musst nicht suchen.")).font(Typo.caption).foregroundStyle(Palette.soft)
+                                WrapRow(spacing: 8) { ForEach(["alle", "gut", "top"], id: \.self) { a in PickChip(Self.alertName(a), on: alertLevel == a) { alertLevel = a } } }
+                            }
+                        }
+                    }
                     FormRow(id: "exp", symbol: "star.fill", title: T("Erfahrung"), value: expText, open: $open) { expPick }
                     FormRow(id: "gear", symbol: "car.fill", title: T("Ausrüstung"), value: gear.isEmpty ? "" : "\(gear.count)", open: $open) {
                         WrapRow(spacing: 8) {
@@ -456,7 +465,9 @@ struct MarketProfileSheet: View {
         insured = me.insured ?? false
         years = me.years
         rate = me.minRate.map { Int($0.rounded()) }
+        alertLevel = me.alert ?? "gut"
     }
+    static func alertName(_ a: String) -> String { a == "alle" ? T("Alle im Umkreis") : a == "top" ? T("Nur die besten") : T("Gute Treffer") }
     private func flip<T: Hashable>(_ set: inout Set<T>, _ x: T) { if set.contains(x) { set.remove(x) } else { set.insert(x) } }
 
     private var timeText: String {
@@ -523,6 +534,7 @@ struct MarketProfileSheet: View {
         var body: [String: Any] = ["action": "profile", "place": ["zip": p.zip, "city": p.city], "radiusKm": radius, "kinds": Array(kinds), "about": about, "active": active, "findable": findable, "business": business]
         body["days"] = Array(days); body["slots"] = Array(slots); body["gear"] = Array(gear); body["langs"] = Array(langs)
         body["insured"] = insured
+        body["alert"] = alertLevel
         // Leer heißt: Angabe wieder entfernen.
         body["years"] = years.map { "\($0)" } ?? ""
         body["minRate"] = rate.map { "\($0)" } ?? ""

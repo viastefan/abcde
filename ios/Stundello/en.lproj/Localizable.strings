@@ -2055,3 +2055,8 @@
 "Notiz der Leitung" = "Note from management";
 "Stand" = "Status";
 "Notiz, zum Beispiel Aktenzeichen der Versicherung" = "Note, for example the insurer's case number";
+"Hinweise" = "Alerts";
+"Die App sagt dir von selbst Bescheid, wenn ein Auftrag zu dir passt. Du musst nicht suchen." = "The app tells you on its own when a job fits you. No need to search.";
+"Alle im Umkreis" = "All nearby";
+"Nur die besten" = "Best only";
+"Gute Treffer" = "Good matches";

@@ -26,6 +26,8 @@ struct MarketPerson: Decodable, Equatable {
     var days: [Int]?
     var slots: [String]?
     var minRate: Double?
+    /// Wie viele Hinweise auf passende Aufträge: alle, gut oder top.
+    var alert: String?
     var complete: Int?
     /// Betriebe dürfen mich finden und fragen.
     var findable: Bool?
