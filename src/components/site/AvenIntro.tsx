@@ -144,11 +144,12 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
     if (ruhig) { setHand(5); return; }
     // Timer bewusst nicht aufräumen: sonst bricht ein Neustart des Effekts (z. B. Strict Mode, Sichtwechsel) den Gruß ab.
     // Zügig (Stefan, 17.12.2026, 16:44): aufbauen, Knall, Punkte kehren zur Kugel zurück, Satz, dann fährt alles nach oben und der Film erscheint.
+    // Ablauf (17.12. 19:25): Kugel erscheint, Punkte kurz raus, Kugel wieder ganz, dann verformt sie sich; erst dann der Text.
     window.setTimeout(() => setHand(1), 40);
-    window.setTimeout(() => setHand(2), 520);
-    window.setTimeout(() => { setKnall(1); setHand(3); }, 800);
-    window.setTimeout(() => setHand(4), 1350);
-    window.setTimeout(() => setHand(5), 2250);
+    window.setTimeout(() => setHand(2), 420);
+    window.setTimeout(() => { setKnall((k) => (k ? k : 1)); setHand(3); }, 640);
+    window.setTimeout(() => setHand(4), 1650);
+    window.setTimeout(() => setHand(5), 2350);
   }, [sicht, ruhig]);
 
   // Der "Film": Schritt für Schritt, danach die nächste Szene, am Ende wieder von vorn.
@@ -203,7 +204,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
       <div className="av-in">
         <div className={`av-logo av-p${hand}${knall ? " is-knall" : ""}`} style={{ ["--lg" as string]: `${irisGr}px` }} aria-hidden>
           <span className="av-glow" />
-          <span className="av-core"><Iris state="generating" size={irisGr} tone="blau" blast={knall} /></span>
+          <span className="av-core"><Iris state={hand >= 4 ? "reasoning" : "generating"} size={irisGr} tone="blau" blast={knall} /></span>
         </div>
         <h2 className="av-h">
           <span className={`av-hallo${hand >= 4 ? " is-da" : ""}`}>{titel ? t(titel) : t("site.aven.h1")}</span>

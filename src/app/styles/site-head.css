@@ -5820,6 +5820,125 @@ html.is-sub:not(#_):not(#__):not(#___) .site-scope main h1 + p { font-size: 18px
 /* Team mit drei Personen (Kerstin dazu, 17.12. 18:10): Netzwerk-Karte als ganze Zeile darunter. */
 html:not(#_) .site-scope main .un-team .un-netz { grid-column: 1 / -1; min-height: 0 !important; }
 
+/* Ladehülle der Unterseiten: ruhige Platzhalter an der Stelle der H1, damit der Wechsel sofort passiert. */
+.site-scope .sl-hull { display: grid; gap: 14px; padding-top: clamp(118px, 12vw, 150px); min-height: 70vh; }
+.site-scope .sl-z { display: block; height: 18px; width: min(560px, 80%); border-radius: 6px; background: rgba(13,23,66,.06); animation: sl-puls 1.2s ease-in-out infinite; }
+.site-scope .sl-z.sl-h1 { height: 44px; width: min(620px, 88%); }
+.site-scope .sl-z.sl-kurz { width: min(380px, 60%); }
+.site-scope .sl-z.sl-p { margin-top: 6px; }
+html.dark .site-scope .sl-z { background: rgba(255,255,255,.07); }
+@keyframes sl-puls { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .site-scope .sl-z { animation: none; } }
+@media (max-width: 760px) { .site-scope .sl-hull { padding-top: 96px; } .site-scope .sl-z.sl-h1 { height: 34px; } }
+
+/* ===== 17.12. 18:25 Protokoll-Grafik modern (Stefan): helle Karte, ruhige Zeitleiste, Prüfketten-Fuß. ===== */
+html:not(#_):not(#__) .site-scope main .s2-log { padding: 18px 18px 14px !important; border-radius: 6px !important; background: #fff !important; box-shadow: 0 1px 1px rgba(13,23,66,.03), 0 18px 40px -24px rgba(13,23,66,.22), inset 0 0 0 1px rgba(13,23,66,.07) !important; }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-kopf { display: flex; align-items: center; gap: 8px; padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px solid rgba(13,23,66,.07); }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-kopf > span { flex: 1; min-width: 0; overflow: visible !important; text-overflow: clip !important; white-space: normal !important; font-size: 13px; font-weight: 600; line-height: 1.25; color: rgba(13,23,66,.62); }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-kopf em { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 99px; background: rgba(13,23,66,.06); font-style: normal; font-size: 12px; font-weight: 650; color: #0d1742; }
+html:not(#_):not(#__) .site-scope main .s2-log ol { position: relative; display: grid; gap: 0; margin: 0; padding: 4px 0 0; }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-r { display: grid; grid-template-columns: 46px 22px 1fr; align-items: start; column-gap: 10px; padding: 10px 0; }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-r time { padding-top: 1px; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; color: rgba(13,23,66,.55); }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-pt { position: relative; justify-self: center; width: 10px; height: 10px; margin-top: 4px; border-radius: 99px; box-shadow: 0 0 0 4px rgba(13,23,66,.05); }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-r:not(:last-child) .s2-pt::after { content: ""; position: absolute; left: 4px; top: 16px; width: 2px; height: 34px; border-radius: 2px; background: linear-gradient(rgba(13,23,66,.14), rgba(13,23,66,.04)); }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-rt b { display: block; font-size: 14.5px; font-weight: 650; color: #0d1742; }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-rt small { display: block; margin-top: 2px; font-size: 12.5px; color: rgba(13,23,66,.5); }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-fuss { display: flex; align-items: center; gap: 7px; margin-top: 6px; padding-top: 12px; border-top: 1px solid rgba(13,23,66,.07); font-size: 12.5px; font-weight: 620; color: #0d1742; }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-ok { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 99px; background: #18a058; color: #fff; }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-fuss code { margin-left: auto; font: 500 11.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: rgba(13,23,66,.42); letter-spacing: .02em; }
+html.dark:not(#_):not(#__) .site-scope main .s2-log { background: rgba(255,255,255,.05) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1) !important; }
+html.dark:not(#_):not(#__) .site-scope main .s2-log :is(.s2-kopf, .s2-fuss) { border-color: rgba(255,255,255,.1); }
+html.dark:not(#_):not(#__) .site-scope main .s2-log .s2-kopf > span, html.dark:not(#_):not(#__) .site-scope main .s2-log time, html.dark:not(#_):not(#__) .site-scope main .s2-log .s2-rt small, html.dark:not(#_):not(#__) .site-scope main .s2-log .s2-fuss code { color: rgba(255,255,255,.55); }
+html.dark:not(#_):not(#__) .site-scope main .s2-log :is(.s2-rt b, .s2-fuss, .s2-kopf em) { color: #fff; }
+html.dark:not(#_):not(#__) .site-scope main .s2-log .s2-kopf em { background: rgba(255,255,255,.1); }
+html.dark:not(#_):not(#__) .site-scope main .s2-log .s2-pt { box-shadow: 0 0 0 4px rgba(255,255,255,.08); }
+html.dark:not(#_):not(#__) .site-scope main .s2-log .s2-r:not(:last-child) .s2-pt::after { background: linear-gradient(rgba(255,255,255,.2), rgba(255,255,255,.05)); }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-kopf > :first-child { flex: 0 0 auto !important; width: auto !important; }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-kopf > span:not(:first-child) { white-space: nowrap !important; }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-kopf > :first-child { width: 24px !important; height: 24px; display: grid; place-items: center; margin-right: 2px; }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-kopf > span:not(:first-child) { font-size: 12.5px !important; margin-right: 6px; }
+
+/* ===== 17.12. 19:10 Footer überall wie auf der Startseite: aus dem Seiten-Container heraus auf volle Breite. ===== */
+html:not(#_) .site-scope main .max-w-6xl > footer.site-foot, html:not(#_) .site-scope main.max-w-6xl > footer.site-foot, html:not(#_) .site-scope main [class*="max-w-"] > footer.site-foot {
+  width: calc(100vw - var(--sbw, 0px)) !important; max-width: none !important;
+  margin-left: calc(50% - (100vw - var(--sbw, 0px)) / 2) !important; margin-right: 0 !important;
+}
+html:not(#_) .site-scope main [class*="max-w-"] > footer.site-foot { margin-left: 0 !important; position: relative; left: 50%; transform: translateX(-50%); }
+/* Startseite Aven: mehr Luft zwischen Karte und Satz darunter, und zum nächsten Abschnitt (Stefan 19:06). */
+html:not(#_):not(#__) .site-scope main .afm p.afm-cap { margin-top: clamp(28px, 3.2vw, 44px) !important; }
+
+/* ===== 17.12. 19:20 Preisseite neu (Stefan: „sieht komplett scheiße aus, mach die neu"). ===== */
+html:not(#_) .site-scope .ps { margin-top: clamp(36px, 5vw, 56px); }
+html:not(#_) .site-scope .ps-steuer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 20px 40px; padding: 22px 24px; border-radius: 6px; background: #fff; box-shadow: 0 1px 1px rgba(13,23,66,.03), 0 6px 18px -14px rgba(13,23,66,.09), inset 0 0 0 1px rgba(13,23,66,.06); }
+html:not(#_) .site-scope .ps-regler { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 14px 16px; }
+html:not(#_) .site-scope .ps-frage { font-size: 15px; font-weight: 600; color: #0d1742; }
+html:not(#_) .site-scope .ps-zahl { font-size: 28px; font-weight: 720; font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: #0d1742; line-height: 1; }
+html:not(#_) .site-scope .ps-regler input { grid-column: 1 / -1; -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 99px; background: linear-gradient(90deg, #0d1742 var(--p), rgba(13,23,66,.1) var(--p)); outline: none !important; cursor: pointer; }
+html:not(#_) .site-scope .ps-regler input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1px rgba(13,23,66,.12), 0 4px 12px -2px rgba(13,23,66,.3); }
+html:not(#_) .site-scope .ps-regler input::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1px rgba(13,23,66,.12), 0 4px 12px -2px rgba(13,23,66,.3); }
+html:not(#_) .site-scope .ps-zyklus { display: inline-flex; gap: 4px; padding: 4px; border-radius: 99px; background: rgba(13,23,66,.05); }
+html:not(#_) .site-scope .ps-zyklus button { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 99px; font-size: 14px; font-weight: 620; color: rgba(13,23,66,.6); transition: background .2s, color .2s, box-shadow .2s; outline: none !important; }
+html:not(#_) .site-scope .ps-zyklus button.is-on { background: #fff; color: #0d1742; box-shadow: 0 1px 3px rgba(13,23,66,.14); }
+html:not(#_) .site-scope .ps-zyklus em { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: rgba(24,160,88,.12); color: #12804a; }
+html:not(#_) .site-scope .ps-karten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+html:not(#_) .site-scope .ps-karte { display: flex; flex-direction: column; padding: 26px 24px 24px; border-radius: 6px; background: #fff; color: #0d1742; box-shadow: 0 1px 1px rgba(13,23,66,.03), 0 6px 18px -14px rgba(13,23,66,.09), inset 0 0 0 1px rgba(13,23,66,.06); }
+html:not(#_) .site-scope .ps-karte.is-top { background: #0d1742; color: #fff; box-shadow: 0 30px 60px -30px rgba(13,23,66,.6); }
+html:not(#_) .site-scope .ps-kopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+html:not(#_) .site-scope .ps-kopf h3 { margin: 0; font-size: 20px !important; font-weight: 700; letter-spacing: -.015em; color: inherit; }
+html:not(#_) .site-scope .ps-chip { flex: none; height: 24px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700; background: rgba(13,23,66,.06); color: #0d1742; }
+html:not(#_) .site-scope .is-top .ps-chip { background: rgba(255,255,255,.14); color: #fff; }
+html:not(#_) .site-scope .ps-claim { margin: 6px 0 0; min-height: 2.6em; font-size: 14px; line-height: 1.35; opacity: .62; }
+html:not(#_) .site-scope .ps-preis { display: grid; gap: 4px; margin: 22px 0 0; }
+html:not(#_) .site-scope .ps-preis b { font-size: 44px; font-weight: 740; letter-spacing: -.035em; line-height: 1; font-variant-numeric: tabular-nums; }
+html:not(#_) .site-scope .ps-preis span { font-size: 13.5px; opacity: .6; }
+html:not(#_) .site-scope .ps-summe { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 46px; margin: 18px 0 0; padding: 12px 0; border-top: 1px solid rgba(13,23,66,.08); border-bottom: 1px solid rgba(13,23,66,.08); font-size: 13.5px; }
+html:not(#_) .site-scope .is-top .ps-summe { border-color: rgba(255,255,255,.14); }
+html:not(#_) .site-scope .ps-summe span { opacity: .62; }
+html:not(#_) .site-scope .ps-summe b { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+html:not(#_) .site-scope .ps-summe small { font-size: 12.5px; font-weight: 500; opacity: .6; }
+html:not(#_) .site-scope .ps-cta { display: inline-flex; align-items: center; justify-content: center; height: 46px; margin-top: 18px; border-radius: 99px; background: #0d1742; color: #fff; font-size: 15px; font-weight: 650; transition: transform .15s, opacity .15s; outline: none !important; }
+html:not(#_) .site-scope .ps-cta.is-hell { background: #fff; color: #0d1742; }
+html:not(#_) .site-scope .ps-cta:active { transform: scale(.98); }
+html:not(#_) .site-scope .ps-liste { display: grid; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+html:not(#_) .site-scope .ps-liste li { display: grid; grid-template-columns: 16px 1fr; gap: 10px; align-items: start; font-size: 14px; line-height: 1.45; }
+html:not(#_) .site-scope .ps-liste svg { margin-top: 3px; color: #2f76e8; }
+html:not(#_) .site-scope .is-top .ps-liste svg { color: #8fb6ff; }
+html:not(#_) .site-scope .ps-liste span { opacity: .85; }
+html:not(#_) .site-scope .ps-netto { margin: 12px 0 0; font-size: 13px; color: rgba(13,23,66,.5); }
+html:not(#_) .site-scope .ps-garantie { display: grid; gap: 12px; margin-top: clamp(56px, 8vw, 96px); padding: clamp(28px, 4vw, 44px); border-radius: 6px; background: var(--st-dark); background-size: cover; color: #fff; }
+html:not(#_) .site-scope .ps-garantie h2 { margin: 0; color: #fff !important; max-width: 22ch; }
+html:not(#_) .site-scope .ps-garantie p { margin: 0; max-width: 62ch; font-size: 16px; line-height: 1.55; color: rgba(255,255,255,.82); }
+html:not(#_) .site-scope .ps-regeln { margin-top: clamp(56px, 8vw, 96px); }
+html:not(#_) .site-scope .ps-r3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+html:not(#_) .site-scope .ps-r3 article { padding: 22px 22px 24px; border-radius: 6px; background: #fff; box-shadow: 0 1px 1px rgba(13,23,66,.03), 0 6px 18px -14px rgba(13,23,66,.09), inset 0 0 0 1px rgba(13,23,66,.06); }
+html:not(#_) .site-scope .ps-r3 h3 { margin: 0; font-size: 17px !important; font-weight: 680; color: #0d1742; }
+html:not(#_) .site-scope .ps-r3 p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; color: rgba(13,23,66,.66); }
+@media (max-width: 900px) {
+  html:not(#_) .site-scope .ps-steuer { grid-template-columns: 1fr; }
+  html:not(#_) .site-scope .ps-zyklus { justify-self: start; }
+  html:not(#_) .site-scope .ps-karten, html:not(#_) .site-scope .ps-r3 { grid-template-columns: 1fr; }
+  html:not(#_) .site-scope .ps-claim { min-height: 0; }
+}
+html.dark:not(#_) .site-scope :is(.ps-steuer, .ps-karte:not(.is-top), .ps-r3 article) { background: rgba(255,255,255,.05); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+html.dark:not(#_) .site-scope :is(.ps-frage, .ps-zahl, .ps-r3 h3) { color: #fff; }
+html.dark:not(#_) .site-scope .ps-r3 p, html.dark:not(#_) .site-scope .ps-netto { color: rgba(255,255,255,.6); }
+html.dark:not(#_) .site-scope .ps-karte.is-top { background: #fff; color: #0d1742; }
+html.dark:not(#_) .site-scope .is-top .ps-chip { background: rgba(13,23,66,.08); color: #0d1742; }
+html.dark:not(#_) .site-scope .is-top .ps-summe { border-color: rgba(13,23,66,.1); }
+html.dark:not(#_) .site-scope .is-top .ps-liste svg { color: #2f76e8; }
+html.dark:not(#_) .site-scope .ps-cta.is-hell { background: #0d1742; color: #fff; }
+html.dark:not(#_) .site-scope .ps-cta:not(.is-hell) { background: #fff; color: #0d1742; }
+html.dark:not(#_) .site-scope .ps-karte:not(.is-top) .ps-chip { background: rgba(255,255,255,.1); color: #fff; }
+html.dark:not(#_) .site-scope .ps-karte:not(.is-top) .ps-summe { border-color: rgba(255,255,255,.1); }
+html.dark:not(#_) .site-scope .ps-regler input { background: linear-gradient(90deg, #fff var(--p), rgba(255,255,255,.15) var(--p)); }
+html.dark:not(#_) .site-scope .ps-zyklus { background: rgba(255,255,255,.08); }
+html.dark:not(#_) .site-scope .ps-zyklus button { color: rgba(255,255,255,.65); }
+html.dark:not(#_) .site-scope .ps-zyklus button.is-on { background: #fff; color: #0d1742; }
+html.dark:not(#_) .site-scope .ps-garantie { box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+html:not(#_) .site-scope .ps-zyklus button, html:not(#_) .site-scope .ps-zyklus em { white-space: nowrap; }
+@media (max-width: 420px) { html:not(#_) .site-scope .ps-zyklus button { padding: 0 12px; } }
 /* 17.12.2026 18:40 — Kopf: Logo klebt nicht mehr an der Infobar (etwas mehr Luft oben); Hero: Trustpilot/Google mittig unter den Tasten */
 html:not(#_) header.site-head .site-nav-in { height: 64px; padding-top: 6px; box-sizing: border-box; }
 html:not(#_) .site-scope .hero-lead .hero-rev { align-self: center; justify-content: center; width: 100%; }
+/* Aven-Gruß: Satz liegt immer über den Punkten. */
+html:not(#_) .site-scope main .av .av-h { position: relative; z-index: 4; }

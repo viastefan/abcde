@@ -62,7 +62,9 @@ export default function ThemeSync() {
     // (iOS Safari, Android). Ohne theme-color nimmt der Browser den Seiteninhalt
     // durchscheinend; sonst blieb unten ein dunkler Balken bei hellem System-Modus.
     if (isSitePath(pathname)) {
-      const strip = () => document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+      // Nicht entfernen, nur unwirksam machen: React verwaltet das Meta-Tag selbst und stolperte beim
+      // Seitenwechsel über das fehlende Element („removeChild of null", 17.12.2026).
+      const strip = () => document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("name", "theme-color-aus"));
       strip();
       const mo0 = new MutationObserver(strip);
       mo0.observe(document.head, { childList: true });
