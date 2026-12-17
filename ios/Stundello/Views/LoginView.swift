@@ -51,11 +51,25 @@ struct LoginView: View {
                     }
                     .frame(height: 62)
                     .padding(.bottom, 6)
-                    (Text((step == .email ? T("Mit E-Mail anmelden") : T("Code eingeben")) + ". ").foregroundStyle(Palette.ink)
-                        + Text(step == .email ? T("Wir schicken dir einen Code, ganz ohne Passwort.") : T("Der Code ist unterwegs an %@.", cleanEmail)).foregroundStyle(Palette.soft))
-                        .font(.pt(34, .heavy))
-                        .tracking(-1.1)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if step == .email {
+                        (Text(T("Mit E-Mail anmelden") + ". ").foregroundStyle(Palette.ink)
+                            + Text(T("Wir schicken dir einen Code, ganz ohne Passwort.")).foregroundStyle(Palette.soft))
+                            .font(.pt(34, .heavy))
+                            .tracking(-1.1)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        // Kurze Überschrift, die Adresse steht klein und ganz in einer Zeile (Stefan, 17.12.2026, 21:45 Uhr).
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(T("Code eingeben."))
+                                .font(.pt(38, .heavy)).tracking(-1.2).foregroundStyle(Palette.ink)
+                            Text(T("Wir haben dir einen 6-stelligen Code geschickt an"))
+                                .font(.pt(18, .medium)).foregroundStyle(Palette.soft)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(cleanEmail)
+                                .font(.pt(19, .bold)).foregroundStyle(Palette.ink)
+                                .lineLimit(1).minimumScaleFactor(0.6)
+                        }
+                    }
 
                     if step == .email, hasGoogle {
                         Button { withGoogle() } label: {
@@ -252,16 +266,20 @@ private struct CodeBoxes: View {
         HStack(spacing: 8) {
             ForEach(0..<6, id: \.self) { i in
                 let next = active && i == min(digits.count, 5)
-                Text(i < digits.count ? String(digits[i]) : "")
-                    .font(.pt(26, .heavy))
+                let filled = i < digits.count
+                Text(filled ? String(digits[i]) : "")
+                    .font(.pt(28, .heavy))
                     .monospacedDigit()
                     .foregroundStyle(failed ? Palette.danger : Palette.ink)
-                    .frame(maxWidth: .infinity, minHeight: 64)
-                    .background(failed ? Palette.danger.opacity(0.08) : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .frame(maxWidth: .infinity, minHeight: 68)
+                    .background(failed ? Palette.danger.opacity(0.08) : (filled ? Palette.ink.opacity(0.07) : Palette.surface), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 22, style: .continuous)
                             .strokeBorder(Palette.ink, lineWidth: next && !failed ? 2 : 0)
                     }
+                    .scaleEffect(filled ? 1 : 0.97)
+                    // Zwei Dreiergruppen wie in der Mail: 123 456.
+                    .padding(.trailing, i == 2 ? 10 : 0)
             }
         }
         .animation(.schifta, value: code)

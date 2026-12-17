@@ -35,7 +35,7 @@ struct ShiftEndOverlay: View {
                     LogoLoader(height: 104)
                         .opacity(finished ? 0 : 1)
                         .scaleEffect(finished ? 0.55 : 1)
-                        .animation(.easeIn(duration: 0.28), value: finished)
+                        .animation(.easeOut(duration: 0.26), value: finished)
                         .allowsHitTesting(false)
                     if finished { SealCheck(size: 250) }
                 }
@@ -124,11 +124,11 @@ struct ShiftEndOverlay: View {
 
     private func run() async {
         for i in 1...2 {
-            try? await Task.sleep(nanoseconds: 560_000_000)
+            try? await Task.sleep(nanoseconds: 430_000_000)
             withAnimation(.schifta) { step = i }
             Haptics.select()
         }
-        try? await Task.sleep(nanoseconds: 560_000_000)
+        try? await Task.sleep(nanoseconds: 430_000_000)
         minTimePassed = true
         await tryFinish()
     }
@@ -137,16 +137,16 @@ struct ShiftEndOverlay: View {
         guard minTimePassed, ceremony.done, !finished else { return }
         withAnimation(.easeOut(duration: 0.3)) { finished = true }
         // Spürbar mitlaufen, während die Punkte den Haken ziehen.
-        for i in 0..<7 {
-            Haptics.tick(0.35 + 0.09 * CGFloat(i))
-            try? await Task.sleep(nanoseconds: 130_000_000)
+        for i in 0..<5 {
+            Haptics.tick(0.35 + 0.12 * CGFloat(i))
+            try? await Task.sleep(nanoseconds: 100_000_000)
         }
         Haptics.notify(.success)
         landed = true
-        try? await Task.sleep(nanoseconds: 520_000_000)
+        try? await Task.sleep(nanoseconds: 260_000_000)
         for i in 1...4 {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.82)) { shown = i }
-            try? await Task.sleep(nanoseconds: 130_000_000)
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { shown = i }
+            try? await Task.sleep(nanoseconds: 110_000_000)
         }
         try? await Task.sleep(nanoseconds: 8_000_000_000)
         if state.endCeremony?.id == ceremony.id { close() }
@@ -274,45 +274,36 @@ private struct CheckShape: Shape {
     }
 }
 
-/// Haken zum Schluss: Eine Scheibe im Markenverlauf springt auf, überall dieselbe, zwei Wellen laufen nach außen,
-/// dann zeichnet sich der Haken in einem Zug. Ruhig, rund, ohne Orange.
+/// Haken zum Schluss (Stefan, 17.12.2026, 21:44 Uhr): nur der Haken im Markenverlauf, kein Kreis, keine Welle.
+/// Er zeichnet sich in einem weichen Zug, federt dabei leicht auf und bekommt einen zarten Schein.
 struct SealCheck: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private let color = Color(hex: 0x0A60E8)
     var size: CGFloat = 250
-    @State private var pop = false
     @State private var draw: CGFloat = 0
-    @State private var ripple = false
+    @State private var rise = false
+    @State private var glow = false
+
+    private var gradient: LinearGradient {
+        LinearGradient(colors: [Color(hex: 0x00145C), Color(hex: 0x0057D6), Color(hex: 0x00BDE8)], startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
 
     var body: some View {
-        let disc = size * 0.52
+        let w = size * 0.44, h = size * 0.33
         ZStack {
-            ForEach(0..<2, id: \.self) { i in
-                Circle().stroke(color.opacity(0.4), lineWidth: 2.5)
-                    .frame(width: disc, height: disc)
-                    .scaleEffect(ripple ? 1.7 + CGFloat(i) * 0.45 : 1)
-                    .opacity(ripple ? 0 : 0.9)
-                    .animation(.easeOut(duration: 1.25).delay(0.12 + Double(i) * 0.2), value: ripple)
-            }
-            Circle()
-                .fill(LinearGradient(colors: [Color(hex: 0x00145C), Color(hex: 0x0057D6), Color(hex: 0x00BDE8)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                .overlay(Circle().strokeBorder(Color.white.opacity(0.28), lineWidth: 1.5))
-                .frame(width: disc, height: disc)
-                .shadow(color: color.opacity(0.42), radius: 26, y: 12)
-                .scaleEffect(pop ? 1 : 0.15)
-                .opacity(pop ? 1 : 0)
             CheckShape()
                 .trim(from: 0, to: draw)
-                .stroke(Color.white, style: StrokeStyle(lineWidth: size * 0.05, lineCap: .round, lineJoin: .round))
-                .frame(width: disc * 0.42, height: disc * 0.31)
-                .shadow(color: .black.opacity(0.18), radius: 3, y: 2)
+                .stroke(gradient, style: StrokeStyle(lineWidth: size * 0.075, lineCap: .round, lineJoin: .round))
+                .frame(width: w, height: h)
+                .shadow(color: Color(hex: 0x0A60E8).opacity(glow ? 0.34 : 0), radius: size * 0.09, y: size * 0.035)
+                .scaleEffect(rise ? 1 : 0.86)
+                .opacity(rise ? 1 : 0)
         }
         .frame(width: size, height: size)
         .onAppear {
-            if reduceMotion { pop = true; draw = 1; return }
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.58)) { pop = true }
-            withAnimation(.easeInOut(duration: 0.5).delay(0.22)) { draw = 1 }
-            ripple = true
+            if reduceMotion { draw = 1; rise = true; glow = true; return }
+            withAnimation(.easeOut(duration: 0.28)) { rise = true }
+            withAnimation(.timingCurve(0.45, 0, 0.2, 1, duration: 0.7).delay(0.06)) { draw = 1 }
+            withAnimation(.easeOut(duration: 0.9).delay(0.35)) { glow = true }
         }
         .accessibilityHidden(true)
     }
