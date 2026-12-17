@@ -1,9 +1,9 @@
 {
   "name": "schifta-desktop",
-  "productName": "Fendara",
+  "productName": "Stundello",
   "version": "1.0.0",
-  "description": "Fendara für den Mac",
-  "author": "Fendara",
+  "description": "Stundello für den Mac",
+  "author": "Stundello",
   "private": true,
   "main": "main.js",
   "scripts": {
@@ -16,7 +16,7 @@
   },
   "build": {
     "appId": "de.schifta.desktop",
-    "productName": "Fendara",
+    "productName": "Stundello",
     "files": ["main.js", "offline.html"],
     "mac": {
       "category": "public.app-category.business",
@@ -27,9 +27,9 @@
       "entitlementsInherit": "build/entitlements.mac.plist",
       "notarize": true,
       "extendInfo": {
-        "NSLocationUsageDescription": "Fendara erfasst deinen Standort nur beim Start und Ende einer Schicht."
+        "NSLocationUsageDescription": "Stundello erfasst deinen Standort nur beim Start und Ende einer Schicht."
       }
     },
-    "dmg": { "title": "Fendara" }
+    "dmg": { "title": "Stundello" }
   }
 }

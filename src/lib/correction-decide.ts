@@ -18,7 +18,7 @@ import { OWN_CASE_TEXT, ownCase } from "./wage-terms";
 const shiftPath = (email: string, id: string) =>
   `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/${id}.json`;
 
-export const KI_ACTOR = { email: "ki@schifta", name: "Fendara KI" } as const;
+export const KI_ACTOR = { email: "ki@schifta", name: "Stundello KI" } as const;
 
 export type DecideResult =
   | { ok: true; correction: TimeCorrection; shiftId?: string }

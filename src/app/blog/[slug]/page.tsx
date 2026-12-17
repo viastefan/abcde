@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const stadt = stadtOf(slug);
   if (stadt) return stadtMeta(stadt);
   const a = articleOf(slug);
-  return a ? { title: `${a.title} | Fendara`, description: a.text, alternates: { canonical: `/blog/${a.slug}` }, openGraph: { images: [a.img] } } : { title: "Fendara" };
+  return a ? { title: `${a.title} | Stundello`, description: a.text, alternates: { canonical: `/blog/${a.slug}` }, openGraph: { images: [a.img] } } : { title: "Stundello" };
 }
 
 export default async function ArticlePage({ params }: P) {
@@ -25,7 +25,7 @@ export default async function ArticlePage({ params }: P) {
   const a = articleOf(slug);
   if (!a) notFound();
   const more = ARTICLES.filter((x) => x.slug !== a.slug).slice(0, 3);
-  const ld = { "@context": "https://schema.org", "@type": "Article", headline: a.title, description: a.text, datePublished: a.iso, author: { "@type": "Organization", name: "Fendara" } };
+  const ld = { "@context": "https://schema.org", "@type": "Article", headline: a.title, description: a.text, datePublished: a.iso, author: { "@type": "Organization", name: "Stundello" } };
   return (
     <div className={siteScopeClass}>
       <SiteHeader />

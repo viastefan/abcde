@@ -799,7 +799,7 @@ export default function ImportWizard({ open, onClose, startKind, source = "", fi
             <LeadHeading
               as="h2"
               className="text-center"
-              strong="Fendara liest."
+              strong="Stundello liest."
               soft={reading.of > 1 ? `${reading.at} von ${reading.of}` : "Das dauert ein paar Sekunden."}
             />
           </div>
@@ -1098,7 +1098,7 @@ export default function ImportWizard({ open, onClose, startKind, source = "", fi
                 className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-ink)]"
               />
               <span className="text-[15px] font-semibold leading-snug">
-                Ich darf diese Daten an Fendara übertragen. Personen werden erst eingeladen, wenn ich es auslöse.
+                Ich darf diese Daten an Stundello übertragen. Personen werden erst eingeladen, wenn ich es auslöse.
               </span>
             </label>
             <div className="mt-6 flex justify-end">

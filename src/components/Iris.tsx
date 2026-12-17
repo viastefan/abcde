@@ -12,7 +12,7 @@ import { useEffect, useRef } from "react";
  * beim Sprechen, Bézier-Flug der Punkte beim Schreiben eines Wortes
  * inkl. LCG-verstreuter Zuordnung und Overshoot-Easing).
  * Einzige Abweichungen: die Sprache (Swift → TS), die Farben —
- * Fendaras neues Blau #1a1916 (vorne) und Violett #6b6560 (hinten)
+ * Stundellos neues Blau #1a1916 (vorne) und Violett #6b6560 (hinten)
  * statt der Festag-Tinte — und eine Sichtbarkeits-Anhebung der
  * Punkte (Stefan, 11.12.2026, 15:54 Uhr: „deutlich sichtbarer";
  * verschärft 15:58 Uhr: an der Begrüßung praktisch unsichtbar):
@@ -377,7 +377,7 @@ function shapeTargets(name: string, count: number, size: number): Goal[] {
 }
 
 export type IrisTone = "blau" | "violett" | "weiss" | "grau" | "farben";
-/** [vorne, hinten] als RGB — Fendara-Blau/Violett statt Festag-Tinte. */
+/** [vorne, hinten] als RGB — Stundello-Blau/Violett statt Festag-Tinte. */
 const TONES: Record<Exclude<IrisTone, "grau" | "farben">, [[number, number, number], [number, number, number]]> = {
   blau: [
     [20, 24, 36],
@@ -555,13 +555,17 @@ function dotColor(tone: IrisTone, front: number, alpha: number, dark = false, se
     colorCache.set(key, s);
     return s;
   }
-  const key = `${tone}|${dark ? "d" : "l"}|${fq}|${aq}`;
+  // Company-Theme (17.12.2026): vorn tiefes Indigo, hinten Kupfer — wie das Produktfoto.
+  const co = (tone === "grau" || tone === "blau") && typeof document !== "undefined" && document.documentElement.classList.contains("company");
+  const key = `${tone}|${co ? "c" : dark ? "d" : "l"}|${fq}|${aq}`;
   const hit = colorCache.get(key);
   if (hit) return hit;
   // Blau im Dunkeln (13.12.2026): Kornblume statt Königsblau, sonst
   // versinken die Punkte im warmen Dunkel.
   const [f, b] =
-    tone === "grau"
+    co
+      ? ([[43, 53, 133], [222, 142, 100]] as [[number, number, number], [number, number, number]])
+      : tone === "grau"
       ? GRAU[dark ? "dunkel" : "hell"]
       : tone === "blau" && dark
         ? ([[238, 241, 250], [132, 142, 168]] as [[number, number, number], [number, number, number]])
@@ -819,7 +823,7 @@ export default function Iris({
           const eo = 1 - (1 - up) * (1 - up) * (1 - up);
           const back = bu < 0.7 ? 0 : smooth01((bu - 0.7) / (2.1 - hb * 0.7));
           boom = eo * (1 - back);
-          const k = 1 + (0.9 + 2.7 * hb) * boom;
+          const k = 1 + (0.6 + 1.5 * hb) * boom;
           q0 *= k; q1 *= k; q2 *= k;
         }
         const tw = sim.twist * q1 * 1.1 * Math.sin(t * 0.7);

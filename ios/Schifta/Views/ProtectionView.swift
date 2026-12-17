@@ -294,7 +294,7 @@ struct ProtectionView: View {
     // Ort und Zeit geprüft
     private func timeSection(_ d: ProtectionData) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            title(T("Ort und Zeit geprüft"), lead ? T("Fendara prüft jede Schicht. Hier steht nur, was du dir ansehen solltest. Entscheiden tust immer du.") : T("Das sieht auch deine Leitung, im selben Wortlaut. Ein Hinweis ändert nichts an deiner Zeit."))
+            title(T("Ort und Zeit geprüft"), lead ? T("Stundello prüft jede Schicht. Hier steht nur, was du dir ansehen solltest. Entscheiden tust immer du.") : T("Das sieht auch deine Leitung, im selben Wortlaut. Ein Hinweis ändert nichts an deiner Zeit."))
             if shifts.isEmpty {
                 Card { Text(lead && (d.checked ?? 0) > 0 ? T("Alle %d Schichten der letzten 30 Tage passen.", d.checked ?? 0) : T("Noch keine beendeten Schichten in den letzten 30 Tagen.")).font(Typo.strong).foregroundStyle(Palette.ink) }
             }
@@ -353,7 +353,7 @@ struct ProtectionView: View {
                         ForEach(entries) { e in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(e.text).font(Typo.body).foregroundStyle(Palette.ink)
-                                Text(Say.stamp(e.at) + ", " + (e.by ?? "Fendara") + ", " + T("Nr. %d", e.no)).font(Typo.small).foregroundStyle(Palette.soft)
+                                Text(Say.stamp(e.at) + ", " + (e.by ?? "Stundello") + ", " + T("Nr. %d", e.no)).font(Typo.small).foregroundStyle(Palette.soft)
                             }
                         }
                     }.frame(maxWidth: .infinity, alignment: .leading)

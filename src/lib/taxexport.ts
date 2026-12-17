@@ -64,7 +64,7 @@ const dec = (v: number) => v.toFixed(2).replace(".", ",");
 
 export function taxCsv(data: TaxData, meta: { createdAt: string; pruefId: string | null }): string {
   const lines: string[] = [];
-  lines.push("Fendara — Steuer-Vorbereitung");
+  lines.push("Stundello — Steuer-Vorbereitung");
   lines.push(`Firma;${data.companyName}`);
   lines.push(`Zeitraum;${data.month}`);
   lines.push(`Erstellt;${meta.createdAt}`);
@@ -88,7 +88,7 @@ export function taxCsv(data: TaxData, meta: { createdAt: string; pruefId: string
   }
   lines.push(`Summe Lohn-Kosten (soweit Stundenlöhne hinterlegt);;;;;;${eur(data.payrollTotal)}`);
   lines.push("");
-  lines.push("Ausgaben (Belege liegen in Fendara an den Ausgaben)");
+  lines.push("Ausgaben (Belege liegen in Stundello an den Ausgaben)");
   lines.push("Datum;Kategorie;Händler;Notiz;Objekt;Betrag (EUR);Beleg");
   for (const e of data.expenses) {
     lines.push(
@@ -137,7 +137,7 @@ export async function taxPdf(
   };
   const footer = () => {
     page.drawText(
-      `Erstellt mit Fendara · ${meta.createdAt.slice(0, 10)} · ${TAX_DISCLAIMER}`,
+      `Erstellt mit Stundello · ${meta.createdAt.slice(0, 10)} · ${TAX_DISCLAIMER}`,
       { x: 48, y: 32, size: 8, font: regular, color: GREY },
     );
   };

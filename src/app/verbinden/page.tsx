@@ -9,7 +9,7 @@ import ConnectConsent, { GoLogin, NeueFirma } from "./ConnectConsent";
 export const metadata: Metadata = { title: "KI verbinden", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-/** Hier landet, wer Fendara in Claude, ChatGPT oder Gemini einträgt: anmelden, lesen, erlauben. */
+/** Hier landet, wer Stundello in Claude, ChatGPT oder Gemini einträgt: anmelden, lesen, erlauben. */
 export default async function VerbindenPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;
   const params = Object.fromEntries(Object.entries(raw).filter((e): e is [string, string] => typeof e[1] === "string"));

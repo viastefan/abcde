@@ -41,12 +41,21 @@ export function isSitePath(pathname: string): boolean {
   return !APP_PATHS.test(pathname);
 }
 
-export function isSiteDark(): boolean {
+/** Website-Themes: Hell (Standard), Dunkel (Midnight) und Company (Stefan, 17.12.2026:
+ *  Studio-Grau, mattweiß, tiefes Indigo mit Kupfer — Farbwelt wie ein Produktfoto). */
+export type SiteTheme = "hell" | "dunkel" | "company";
+
+export function getSiteTheme(): SiteTheme {
   try {
-    return window.localStorage.getItem(SITE_THEME_KEY) === "dunkel";
+    const v = window.localStorage.getItem(SITE_THEME_KEY);
+    return v === "dunkel" || v === "company" ? v : "hell";
   } catch {
-    return false;
+    return "hell";
   }
+}
+
+export function isSiteDark(): boolean {
+  return getSiteTheme() === "dunkel";
 }
 
 function isAuthDark(mode: ThemeMode): boolean {
@@ -55,28 +64,33 @@ function isAuthDark(mode: ThemeMode): boolean {
   return site ? site === "dunkel" : isDarkActive(mode);
 }
 
-export function setSiteDark(dark: boolean): void {
+export function setSiteTheme(theme: SiteTheme): void {
   try {
-    window.localStorage.setItem(SITE_THEME_KEY, dark ? "dunkel" : "hell");
+    window.localStorage.setItem(SITE_THEME_KEY, theme);
   } catch {
     /* ohne Speicher gilt die Wahl nur für diese Seite */
   }
-  setSchemeNow(dark);
-  window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: dark ? "dunkel" : "hell" }));
+  setSchemeNow(theme === "dunkel", theme === "company");
+  window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: theme }));
+}
+
+export function setSiteDark(dark: boolean): void {
+  setSiteTheme(dark ? "dunkel" : "hell");
 }
 
 export function applyTheme(mode: ThemeMode): void {
   const path = window.location.pathname;
   const dark = AUTH_PATHS.test(path) ? isAuthDark(mode) : isSitePath(path) ? isSiteDark() : isDarkActive(mode);
-  setSchemeNow(dark);
+  setSchemeNow(dark, isSitePath(path) && getSiteTheme() === "company");
   applyAccent(!isSitePath(path) && !AUTH_PATHS.test(path));
 }
 
 /** Klasse, color-scheme und Meta-Tag zusammen setzen: Android/Samsung dunkelt
  *  sonst eine helle Seite selbst ab („Weiß wird schwarz"). */
-function setSchemeNow(dark: boolean): void {
+function setSchemeNow(dark: boolean, company = false): void {
   const h = document.documentElement;
   h.classList.toggle("dark", dark);
+  h.classList.toggle("company", company);
   h.style.colorScheme = dark ? "dark" : "light";
   let cs = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
   if (!cs) {

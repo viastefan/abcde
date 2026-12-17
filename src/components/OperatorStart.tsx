@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 /**
  * Betreiber-Start: der geführte Weg für einen neuen Betreiber (Admin),
- * der Fendara für seine eigene Reinigungsfirma nutzt — vier Schritte
+ * der Stundello für seine eigene Reinigungsfirma nutzt — vier Schritte
  * von der Firma bis zum eingeladenen Team. Die Karte zeigt ehrlich,
  * was schon steht und was noch fehlt, und springt per Tipp zur
  * passenden Stelle in diesem Bereich. Sobald alles steht, ist sie weg.

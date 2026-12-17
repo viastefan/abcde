@@ -1,4 +1,5 @@
 import Logo from "./Logo";
+import StundelloS from "./StundelloS";
 
 /**
  * App-Vorschau für die Website: eine gebaute Mini-Ansicht des echten
@@ -13,8 +14,8 @@ export default function AppPreview() {
       {/* Kopf wie in der App */}
       <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-7">
         <span className="flex items-center gap-2.5">
+          <StundelloS height={22} />
           <Logo size={26} />
-          <span className="text-[17px] font-bold tracking-tight">Fendara</span>
         </span>
         <span className="truncate rounded-full bg-fill px-3 py-1 text-[11px] font-semibold text-soft">
           Mitarbeiterin · Reinigung Berger

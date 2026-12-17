@@ -65,7 +65,7 @@ export const PASS_POINTS = [
   { key: "abgaben", text: "Um Steuern, Krankenversicherung und Vorsorge kümmere ich mich selbst." },
   { key: "haftung", text: "Ich bin betrieblich haftpflichtversichert und stehe für meine Arbeit ein." },
   { key: "team", text: "Wer mit mir kommt, ist selbst selbstständig oder bei mir angemeldet und bekommt mindestens den Mindestlohn." },
-  { key: "schifta", text: "Fendara vermittelt nur. Der Vertrag entsteht zwischen dem Betrieb und mir. Meine Angaben stimmen, und Fendara darf sie speichern und melden, wo das Gesetz es verlangt." },
+  { key: "schifta", text: "Stundello vermittelt nur. Der Vertrag entsteht zwischen dem Betrieb und mir. Meine Angaben stimmen, und Stundello darf sie speichern und melden, wo das Gesetz es verlangt." },
 ] as const;
 /** Was bei jedem einzelnen Auftrag bestätigt und in den Beleg geschrieben wird. */
 export const DEAL_POINTS = {

@@ -86,7 +86,7 @@ final class AvenDictation: ObservableObject {
             req.shouldReportPartialResults = true
             req.addsPunctuation = true
             req.taskHint = .dictation
-            req.contextualStrings = hints + ["Aven", "Fendara", "abschicken"]
+            req.contextualStrings = hints + ["Aven", "Stundello", "abschicken"]
             request = req
             let input = engine.inputNode
             let format = input.outputFormat(forBus: 0)

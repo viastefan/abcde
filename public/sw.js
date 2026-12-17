@@ -1,4 +1,4 @@
-/* Fendara Service Worker — ruhiges Offline-Fundament.
+/* Stundello Service Worker — ruhiges Offline-Fundament.
    API-Aufrufe werden NIE gecacht (Zeiten müssen immer aktuell sein).
    Statische Dateien: Cache-first. Navigationen: Netz zuerst, Cache als Fallback.
    v17 (12.12.2026): RSC-/Flight-Antworten des App-Routers werden NICHT
@@ -39,7 +39,7 @@ self.addEventListener("activate", (event) => {
    öffnet die App an der passenden Stelle (Payload-URL), ein bereits
    offenes Fenster wird fokussiert statt ein neues zu öffnen. */
 self.addEventListener("push", (event) => {
-  let data = { title: "Fendara", body: "", url: "/app" };
+  let data = { title: "Stundello", body: "", url: "/app" };
   try {
     if (event.data) data = { ...data, ...event.data.json() };
   } catch {

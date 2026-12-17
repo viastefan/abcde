@@ -70,9 +70,9 @@
     <string name="report_note">Что случилось? (необязательно)</string>
     <string name="report_block">Также заблокировать: %1$s</string>
     <string name="report_send">Пожаловаться</string>
-    <string name="report_hint">Руководство видит сообщение, причину и твоё имя. Если речь о единственном руководителе, это увидит команда Fendara. Человек, на которого пожаловались, не получит уведомления.</string>
+    <string name="report_hint">Руководство видит сообщение, причину и твоё имя. Если речь о единственном руководителе, это увидит команда Stundello. Человек, на которого пожаловались, не получит уведомления.</string>
     <string name="reported_lead">Отправлено. Руководство посмотрит.</string>
-    <string name="reported_support">Отправлено. Команда Fendara посмотрит.</string>
+    <string name="reported_support">Отправлено. Команда Stundello посмотрит.</string>
     <string name="reports_title">Жалобы</string>
     <string name="reported_by">Жалоба от: %1$s</string>
     <string name="report_remove">Удалить сообщение</string>
@@ -95,11 +95,11 @@
     <string name="error_generic">Не получилось. Попробуй ещё раз.</string>
     <string name="session_expired">Ты вышел из аккаунта. Войди снова.</string>
     <string name="unreachable_title">Нет соединения</string>
-    <string name="unreachable_text">Fendara сейчас не может связаться с сервером. Ты остаёшься в аккаунте.</string>
+    <string name="unreachable_text">Stundello сейчас не может связаться с сервером. Ты остаёшься в аккаунте.</string>
     <string name="time_range">%1$s – %2$s</string>
     <string name="time_from">С %1$s</string>
     <string name="demo_view">Посмотреть демо</string>
-    <string name="demo_text">Посмотри Fendara на примерах. Данные не настоящие, аккаунт не нужен.</string>
+    <string name="demo_text">Посмотри Stundello на примерах. Данные не настоящие, аккаунт не нужен.</string>
     <string name="demo_as_worker">Смотреть как сотрудник</string>
     <string name="demo_as_lead">Смотреть как руководитель</string>
     <string name="demo_badge">Демо с примерами данных</string>
@@ -144,7 +144,7 @@
     <string name="my_shift">Моя смена</string>
     <string name="location_none">Местоположение не найдено. Смена записана без него.</string>
     <string name="location_title">Местоположение в начале и в конце</string>
-    <string name="location_what">Fendara записывает твоё местоположение, когда ты начинаешь и заканчиваешь смену. В остальных случаях только когда оно нужно тебе самому, например при обходе или для заказов рядом.</string>
+    <string name="location_what">Stundello записывает твоё местоположение, когда ты начинаешь и заканчиваешь смену. В остальных случаях только когда оно нужно тебе самому, например при обходе или для заказов рядом.</string>
     <string name="location_why">Зачем: местоположение сохраняется вместе со сменой. Руководство твоей компании видит, что начало и конец были на объекте. Его видишь ты и руководство твоей компании.</string>
     <string name="location_never">Никогда в фоне, никогда при закрытом приложении, без истории перемещений. Без рекламы, без продажи третьим лицам.</string>
     <string name="location_optional">Ты можешь отказаться. Тогда смена запишется без местоположения, всё остальное работает как обычно. Изменить это можно в любой момент: Ещё, Местоположение.</string>
@@ -162,7 +162,7 @@
     <string name="plan_empty_title">Ничего не запланировано</string>
     <string name="plan_empty_text">Твои ближайшие смены появятся здесь, когда руководитель их запланирует.</string>
     <string name="chat_empty_title">Пока никого нет</string>
-    <string name="chat_empty_text">Когда твоя команда появится в Fendara, здесь можно будет писать.</string>
+    <string name="chat_empty_text">Когда твоя команда появится в Stundello, здесь можно будет писать.</string>
     <string name="chat_no_company">Чат работает внутри компании. Сначала присоединись к компании.</string>
     <string name="chat_no_messages">Сообщений пока нет</string>
     <string name="chat_start_title">Напиши первое сообщение</string>
@@ -190,7 +190,7 @@
     <string name="not_working">Сегодня не работает</string>
     <string name="team_title">Команда</string>
     <string name="team_empty_title">Команды пока нет</string>
-    <string name="team_empty_text">Пригласи команду в веб-версии Fendara.</string>
+    <string name="team_empty_text">Пригласи команду в веб-версии Stundello.</string>
     <string name="role_lead">Руководитель</string>
     <string name="role_worker">Сотрудник</string>
     <string name="role_client">Заказчик</string>
@@ -204,9 +204,9 @@
     <string name="theme_dark">Тёмное</string>
     <string name="export_data">Экспорт моих данных</string>
     <string name="plan_managed">Тарифом компании управляет её владелец.</string>
-    <string name="version">Fendara %1$s</string>
+    <string name="version">Stundello %1$s</string>
     <string name="delete_account">Удалить аккаунт</string>
-    <string name="delete_what">Аккаунт удаляется сразу и навсегда: доступ, профиль, уведомления и договоры в Fendara.</string>
+    <string name="delete_what">Аккаунт удаляется сразу и навсегда: доступ, профиль, уведомления и договоры в Stundello.</string>
     <string name="delete_kept">Рабочее время, записанное для компании, остаётся у неё. Она обязана хранить его по закону (немецкий закон о минимальной оплате труда § 17, налоговое право). Без компании удаляется и твоё время.</string>
     <string name="delete_confirm_hint">Для подтверждения введи свой адрес эл. почты: %1$s</string>
     <string name="delete_now">Удалить аккаунт навсегда</string>

@@ -1,10 +1,10 @@
-# Fendara für iOS — Bauanleitung (Mac)
+# Stundello für iOS — Bauanleitung (Mac)
 
-Die **native** Fendara-App: SwiftUI, Projekt per XcodeGen aus `project.yml`
+Die **native** Stundello-App: SwiftUI, Projekt per XcodeGen aus `project.yml`
 (gleiches Muster wie bei Festag und Myulo). Sie spricht **dieselbe API wie
 die Web-App** (`src/app/api/`) — ein Backend, zwei Oberflächen. Kein
 WebView-Umschlag: alle Screens sind echte native SwiftUI-Screens im
-Fendara-Design (Weiß, Fast-Schwarz, schwarze Primär-Knöpfe) mit
+Stundello-Design (Weiß, Fast-Schwarz, schwarze Primär-Knöpfe) mit
 Liquid-Glass-Flächen, wo iOS 26 sie hergibt.
 
 > **Wichtig:** Bauen, Signieren und Hochladen geht **nur auf deinem Mac** —
@@ -26,8 +26,8 @@ Liquid-Glass-Flächen, wo iOS 26 sie hergibt.
 
 ### 1. Aktuellen Stand auf den Mac holen
 
-Der `ios/`-Ordner liegt im Fendara-Repo (`viastefan/abcde`), sobald der
-große Fendara-Push durch ist:
+Der `ios/`-Ordner liegt im Stundello-Repo (`viastefan/abcde`), sobald der
+große Stundello-Push durch ist:
 
 ```bash
 git clone git@github.com:viastefan/abcde.git
@@ -48,7 +48,7 @@ erzeugbar).
 
 ### 3. Team & Signierung einstellen
 
-1. Links das Projekt **Fendara** anklicken → Target **Fendara** → Tab
+1. Links das Projekt **Stundello** anklicken → Target **Stundello** → Tab
    **Signing & Capabilities**.
 2. **Automatically manage signing** anhaken.
 3. Bei **Team** dein Apple-Developer-Team auswählen.
@@ -86,7 +86,7 @@ Geräteverwaltung → deinem Developer-Konto vertrauen.
 
 | Screen | Inhalt |
 |---|---|
-| **Welcome** | Minimal: Punktring-Logo + „Fendara", zentriert, ~1,6 s (Referenz-Regel), dann Sitzungs-Check |
+| **Welcome** | Minimal: Punktring-Logo + „Stundello", zentriert, ~1,6 s (Referenz-Regel), dann Sitzungs-Check |
 | **Anmelden** | Gleiches Konto wie die Web-App (Sitzungs-Cookie), darunter ehrlicher Vorschau-Einstieg ohne Konto |
 | **Heute** | Dashboard „Was heute ansteht" — **modular je Rolle**: Arbeitskraft (laufende Schicht, Aufgaben, erledigte Zeiten + Abschluss-Status), Admin (Team-Stand: anwesend/geplant/offene Aufgaben, Team-Liste, letzte Kontrollen), Client (eigene Objekte, letzte Kontrollen, Kontrolle eintragen) |
 | **Session** | Großer runder Timer (Netto-Zeit, Pausen/Fahrzeit getrennt wie im Web), Start/Pause/Weiter, Standort beim Schichtstart (Markierung statt Blockade, wie im Web), **Session-Story**: Momente mit Foto/Notiz/Zeit/Standort |

@@ -187,7 +187,7 @@ fun SettingsPage(
             NavRow(
                 stringResource(R.string.help),
                 {
-                    val ok = Intents.mailSupport(context, "Fendara ${BuildConfig.VERSION_NAME}, Android ${android.os.Build.VERSION.RELEASE}, ${android.os.Build.MODEL}", "")
+                    val ok = Intents.mailSupport(context, "Stundello ${BuildConfig.VERSION_NAME}, Android ${android.os.Build.VERSION.RELEASE}, ${android.os.Build.MODEL}", "")
                     if (!ok) vm.say(UiText.Plain(BuildConfig.SUPPORT_EMAIL))
                 },
             )

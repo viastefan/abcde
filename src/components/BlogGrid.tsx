@@ -16,7 +16,7 @@ export const GUIDES = [
     href: "/konnektoren",
     img: "/screens/chat.png",
     tag: "KI & Konnektoren",
-    title: "Fendara per MCP in drei Schritten mit deiner KI verbinden",
+    title: "Stundello per MCP in drei Schritten mit deiner KI verbinden",
     date: "Dezember 2026",
   },
   {

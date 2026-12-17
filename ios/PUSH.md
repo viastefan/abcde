@@ -11,7 +11,7 @@ noch nicht eingeschaltet.
 2. In Vercel beim Projekt `cleum` eintragen: `APNS_KEY_ID` (Key-ID),
    `APNS_TEAM_ID` (Team-ID), `APNS_PRIVATE_KEY` (ganzer Inhalt der `.p8`-Datei).
    Danach neu veröffentlichen.
-3. Xcode: Ziel Fendara, Signing & Capabilities, bezahltes Team wählen,
+3. Xcode: Ziel Stundello, Signing & Capabilities, bezahltes Team wählen,
    „+ Capability“, Push Notifications. Xcode trägt die Berechtigung selbst in
    `Schifta.entitlements` ein.
 4. App auf das iPhone, Mehr, Push-Benachrichtigungen einschalten. Erscheinen

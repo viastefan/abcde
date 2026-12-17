@@ -7,9 +7,9 @@ import { useT } from "@/lib/i18n/client";
 import { splitLead } from "@/lib/splitLead";
 
 /**
- * Aven, die KI von Fendara (Stefan, 16.12.2026): ein kleiner Slider wie bei "Ein Tag mit Fendara".
+ * Aven, die KI von Stundello (Stefan, 16.12.2026): ein kleiner Slider wie bei "Ein Tag mit Stundello".
  * Drei Schritte mit je eigener Iris (Hört zu, Denkt nach, Fertig), dazu zwei Container:
- * Konnektoren mit den echten Logos und "Sicher mit Fendara". Text immer linksbündig, kein Kasten
+ * Konnektoren mit den echten Logos und "Sicher mit Stundello". Text immer linksbündig, kein Kasten
  * hinter den Szenen. Alle Texte kommen aus vorhandenen Schlüsseln.
  */
 const KI: { id: BrandId; name: string }[] = [
@@ -100,7 +100,7 @@ function Feld({ text, fotos, platzhalter, mitte = false }: { text: string; fotos
   );
 }
 
-export default function AvenIntro() {
+export default function AvenIntro({ titel }: { titel?: string } = {}) {
   const { t } = useT();
   const box = useRef<HTMLElement>(null);
   const [sicht, setSicht] = useState(false);
@@ -196,14 +196,14 @@ export default function AvenIntro() {
   };
 
   return (
-    <section ref={box} className={`av${sicht ? " is-sicht" : ""}`} aria-label={t("site.aven.h1")}>
+    <section ref={box} className={`av${sicht ? " is-sicht" : ""}`} aria-label={titel ? t(titel) : t("site.aven.h1")}>
       <div className="av-in">
         <div className={`av-logo av-p${hand}${knall ? " is-knall" : ""}`} style={{ ["--lg" as string]: `${irisGr}px` }} aria-hidden>
           <span className="av-glow" />
           <span className="av-core"><Iris state="generating" size={irisGr} tone="blau" blast={knall} /></span>
         </div>
         <h2 className="av-h">
-          <span className={`av-hallo${hand >= 4 ? " is-da" : ""}`}>{t("site.aven.h1")}</span>
+          <span className={`av-hallo${hand >= 4 ? " is-da" : ""}`}>{titel ? t(titel) : t("site.aven.h1")}</span>
         </h2>
         <button type="button" className={`av-prompt${hand >= 5 ? " is-da" : ""}`} onClick={zumFilm} aria-label={t("site.aven.s.ph")}>
           <span className={`av-prompt-t${gruss ? " is-typing" : ""}`}>{gruss || t("site.aven.s.ph")}{gruss && gruss.length < t("site.aven.s.q").length ? <b className="fb-cur" /> : null}</span>

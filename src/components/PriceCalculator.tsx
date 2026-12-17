@@ -41,7 +41,7 @@ export default function PriceCalculator({ start = 15, compact = false }: { start
       <div className={`mt-8 grid gap-3 ${compact ? "sm:grid-cols-2" : "md:grid-cols-2"}`}>
         {([["team", plus], ["ultra", ultra]] as const).map(([tid, preis]) => (
           <div key={tid} className="rounded-[22px] bg-paper p-6">
-            <p className="site-h3">Fendara {TARIFE[tid].name}</p>
+            <p className="site-h3">Stundello {TARIFE[tid].name}</p>
             <p className="mt-3 flex items-baseline gap-2">
               <span className="text-[44px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{euro(preis)}</span>
               <span className="site-t">{t("site.calc.month")}</span>
@@ -72,7 +72,7 @@ export function PriceCompareTable() {
       <table className="w-full min-w-[420px] border-separate border-spacing-0 text-left">
         <thead>
           <tr>
-            {[t("site.calc.thStaff"), "Fendara Plus", "Fendara Ultra"].map((h) => (
+            {[t("site.calc.thStaff"), "Stundello Plus", "Stundello Ultra"].map((h) => (
               <th key={h} className="px-4 py-4 text-[15px] font-bold text-ink">{h}</th>
             ))}
           </tr>

@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.sp
 import de.schifta.app.R
 
 /**
- * Fendara-Farbwelt wie iOS und Web (Stefan, 15.12.2026): weißer Grund, graue
+ * Stundello-Farbwelt wie iOS und Web (Stefan, 15.12.2026): weißer Grund, graue
  * Karten, Schwarz für Text, Blau für alles, was läuft oder startet.
  * Kein Material You (keine dynamischen Farben).
  */

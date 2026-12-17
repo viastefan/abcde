@@ -15,7 +15,7 @@ enum AppConfig {
     static let oldBaseURL = URL(string: "https://cleum.vercel.app")!
 
     /// Produktname, im Web zentral in `src/lib/brand.ts`.
-    static let brandName = "Fendara"
+    static let brandName = "Stundello"
 
     /// Rechtliches: in der App und schon vor der Anmeldung erreichbar.
     static let privacyURL = URL(string: "https://www.schifta.de/datenschutz")!

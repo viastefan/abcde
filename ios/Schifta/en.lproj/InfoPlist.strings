@@ -1,5 +1,5 @@
-"CFBundleDisplayName" = "Fendara";
-"NSLocationWhenInUseUsageDescription" = "Fendara uses your location when you start or end a shift or share it yourself, so the place of work is noted with your working time. There is no location tracking in the background.";
+"CFBundleDisplayName" = "Stundello";
+"NSLocationWhenInUseUsageDescription" = "Stundello uses your location when you start or end a shift or share it yourself, so the place of work is noted with your working time. There is no location tracking in the background.";
 "NSCameraUsageDescription" = "For photos you take yourself: walkthroughs, devices, cleaning products and receipts.";
-"NSMicrophoneUsageDescription" = "Fendara only listens while you have a conversation with Aven open. No recording is stored.";
+"NSMicrophoneUsageDescription" = "Stundello only listens while you have a conversation with Aven open. No recording is stored.";
 "NSSpeechRecognitionUsageDescription" = "So Aven understands you, Apple turns your words into text.";

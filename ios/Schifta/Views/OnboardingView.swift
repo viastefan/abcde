@@ -15,7 +15,7 @@ struct OnboardingView: View {
         ? [
             Step(symbol: "i3d-team", title: T("Dein Team live"), text: T("Sieh, wer gerade wo arbeitet – mit Karte, Fotos und Objekt.")),
             Step(symbol: "i3d-kalender", title: T("Planen mit Überblick"), text: T("Einsätze im Kalender einplanen, Überschneidungen werden markiert.")),
-            Step(symbol: "BrandMark", title: T("KI verbinden"), text: T("Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Fendara.")),
+            Step(symbol: "BrandMark", title: T("KI verbinden"), text: T("Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Stundello.")),
         ]
         : [
             Step(symbol: "i3d-uhr", title: T("Schicht starten"), text: T("Ein Tipp startet die Zeit. Pause und Ende gehen genauso schnell.")),
@@ -97,7 +97,7 @@ struct OnboardingView: View {
             DotIcon(name: "i3d-home", size: 108, ambient: false, active: page == 0, intro: T("Hallo"), keepDots: true)
                 .padding(.bottom, 4)
             Text(T("Hell oder dunkel?")).font(.pt(32, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
-            Text(T("Such dir aus, wie Fendara für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern."))
+            Text(T("Such dir aus, wie Stundello für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern."))
                 .font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center).padding(.horizontal, 28)
             HStack(spacing: 14) {
                 themeCard(.light, dark: false)

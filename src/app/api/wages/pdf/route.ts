@@ -135,7 +135,7 @@ export async function GET(req: Request) {
         { left: "Prüfsumme", right: a.termsDigest.slice(0, 16) },
       ],
       text: a.status === "angenommen" ? "Alles andere aus dem bisherigen Vertrag gilt unverändert weiter." : "Solange keine Zustimmung vorliegt, gilt der bisherige Vertrag unverändert weiter.",
-      footnote: "In Fendara vorgeschlagen und beantwortet. Name, Zeitpunkt und Prüfsumme stehen im Protokoll der Firma.",
+      footnote: "In Stundello vorgeschlagen und beantwortet. Name, Zeitpunkt und Prüfsumme stehen im Protokoll der Firma.",
     });
     return pdfResponse(pdf, `vertragsaenderung-${slug(a.name)}-${a.from}.pdf`);
   }

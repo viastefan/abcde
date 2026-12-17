@@ -12,6 +12,8 @@ import { captureSourceWithCta, sourceQueryString } from "@/lib/source";
 import InstallButton from "./InstallButton";
 import BrandLogo from "./BrandLogo";
 import Iris from "./Iris";
+import StundelloS from "./StundelloS";
+import Logo from "./Logo";
 import LoginMotion from "./LoginMotion";
 
 export type OAuthFlags = { google: boolean; apple: boolean };
@@ -535,13 +537,13 @@ export default function AuthForm({
     <main ref={rootRef} data-keep-dark className={`auth-stage au-root ${formOpen ? "is-open" : ""}`}>
       {/* Handy: Video edge-to-edge hinter der Statusleiste (Glas). */}
       <div className="au-bg" aria-hidden>
-        <div className="au-iris"><Iris state="generating" size={232} tone="blau" /></div>
+        <div className="au-iris"><StundelloS height={132} /></div>
       </div>
       <div className="au-statusglass" aria-hidden />
 
       {/* Marken-Moment oben (Handy) — unter der Uhr, nie darüber. */}
       <div className="au-brand">
-        <span>{BRAND.name}</span>
+        <span className="inline-flex items-center gap-[8px]"><StundelloS height={20} /><Logo size={26} /></span>
       </div>
 
       {/* Desktop (Stefan, 13.12.2026, 19:02 Uhr): Wortmarke oben links
@@ -560,7 +562,7 @@ export default function AuthForm({
           <span className="au-desk-back" aria-hidden>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
           </span>
-          <span>{BRAND.name}</span>
+          <span className="inline-flex items-center gap-[9px]"><StundelloS height={22} /><Logo size={28} /></span>
         </Link>
         <div className="au-docs">
           <button

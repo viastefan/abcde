@@ -2,11 +2,11 @@
 import Iris from "./Iris";
 
 import SiteCodeJoin from "./site/SiteCodeJoin";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "@/components/Logo";
-import NavIris from "@/components/NavIris";
+import StundelloS from "@/components/StundelloS";
 import SiteAccountButton from "@/components/SiteAccountButton";
 import InstallButton from "@/components/InstallButton";
 import { SITE_NAV } from "@/lib/sitenav";
@@ -49,6 +49,7 @@ const MENU_SEARCH: { href: string }[] = [
  */
 export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {}) {
   const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [barZu, setBarZu] = useState(false);
   const [barWeg, setBarWeg] = useState(false);
@@ -70,8 +71,19 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
     // dann an den Seitenanfang — gescrollt war das Menü unsichtbar.
     const root = document.documentElement;
     root.style.overflow = "hidden";
+    // Höhe des Menüs = Platz zwischen Menü-Oberkante und Bildschirmende (Stefan, 17.12.2026:
+    // „ich kann nicht scrollen darin“ — vorher ragte der untere Teil über den Bildschirm hinaus).
+    const mass = () => {
+      const m = menuRef.current;
+      if (!m) return;
+      const top = m.parentElement?.getBoundingClientRect().bottom ?? m.getBoundingClientRect().top;
+      m.style.maxHeight = `${Math.max(240, Math.floor(window.innerHeight - top))}px`;
+    };
+    mass();
+    window.addEventListener("resize", mass);
     return () => {
       document.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", mass);
       root.style.overflow = "";
     };
   }, [open ]);
@@ -99,7 +111,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
       <header className="site-head sticky top-0 z-50 w-full text-ink">
         <div className="site-nav-in relative flex h-[56px] w-full items-center justify-between pl-3 pr-2.5 sm:pl-3.5 sm:pr-3 lg:pl-4">
           <Link href="/" aria-label={t("site.nav.home")} className="shrink-0 min-[1180px]:mr-6">
-            <span className="site-brand relative top-[3px] inline-flex items-center gap-[6px]"><NavIris /><Logo size={20} /></span>
+            <span className="site-brand relative top-[3px] inline-flex items-center gap-[6px]"><StundelloS height={22} /><Logo size={20} /></span>
           </Link>
           <nav
             className="hidden items-center gap-4 text-[12.5px] leading-none font-[580] tracking-[-0.01em] text-ink/75 min-[1180px]:flex"
@@ -141,8 +153,9 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
             Typografie, KEINE Linien. Bleibt montiert, damit das
             Schließen weich ausblenden kann. */}
         <div
-          className={`site-menu absolute inset-x-0 top-full max-h-[calc(100dvh-40px)] overflow-y-auto bg-paper px-4 pb-7 pt-3 shadow-2xl transition-all duration-300 ease-out sm:px-6 lg:px-10 ${
-            open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
+          ref={menuRef}
+          className={`site-menu absolute inset-x-0 top-full max-h-[calc(100dvh-40px)] overflow-y-auto overscroll-contain bg-paper px-4 pb-7 pt-3 shadow-2xl sm:px-6 lg:px-10 ${
+            open ? "is-open" : ""
           }`}
         >
           {/* Suche im Menü */}

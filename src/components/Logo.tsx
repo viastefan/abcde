@@ -2,15 +2,15 @@ import Iris from "./Iris";
 import { BRAND } from "@/lib/brand";
 
 /**
- * Marke (Stefan, 15.12.2026, 20:08 Uhr): NUR der Schriftzug „Fendara" (wieder ohne s, Stefan 16.12.2026) in der
- * Hausschrift (Manrope, 800). Kein Zeichen daneben, nirgends. Die Iris
- * (Iris.tsx) gehört allein Aven und steht nie für Fendara.
+ * Marke (Stefan, 17.12.2026): Schriftzug immer klein „stundello", leicht abgerundete Sans, enge
+ * Laufweite. Das S-Zeichen (StundelloS.tsx) steht je nach Stelle daneben; die Iris (Iris.tsx)
+ * gehört allein Aven und steht nie für Stundello.
  * App-Icons und Favicon: scripts/gen-aven.py (Punkte-Iris), dieselbe Schrift.
  */
 export default function Logo({ size = 32, tone = "dark", className = "" }: { size?: number; tone?: "dark" | "light"; className?: string }) {
   return (
     <span role="img" aria-label={BRAND.name} className={`wordmark ${className}`} style={{ fontSize: Math.round(size * 0.74), color: tone === "light" ? "#fff" : undefined }}>
-      {BRAND.name}
+      {BRAND.name.toLowerCase()}
     </span>
   );
 }

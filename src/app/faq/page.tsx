@@ -10,7 +10,7 @@ import { SITE_URL } from "@/lib/siteurl";
 export const metadata: Metadata = {
   title: `Fragen & Antworten — ${BRAND.name}`,
   description:
-    "Echte Fragen zu Fendara, kurz beantwortet: Installation, Preise, KI inklusive, Prüfsicherheit, Lohnbüro, Wechsel von einem anderen Tool, Standort und Offline-Betrieb.",
+    "Echte Fragen zu Stundello, kurz beantwortet: Installation, Preise, KI inklusive, Prüfsicherheit, Lohnbüro, Wechsel von einem anderen Tool, Standort und Offline-Betrieb.",
   alternates: { canonical: "/faq" },
   openGraph: {
     type: "website",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     locale: "de_DE",
     siteName: BRAND.name,
     title: `Fragen & Antworten — ${BRAND.name}`,
-    description: "Alles Wichtige zu Fendara — ohne Kleingedrucktes.",
+    description: "Alles Wichtige zu Stundello — ohne Kleingedrucktes.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
@@ -30,19 +30,19 @@ const groups: FaqGroup[] = [
     title: "Start & Installation",
     items: [
       {
-        q: "Was ist Fendara?",
-        a: "Fendara ist Schichtplanung für Reinigungsfirmen und alle, die an wechselnden Einsatzorten arbeiten: Einsätze planen, Schicht mit einem Tipp am Objekt starten, Zeit und Pausen werden festgehalten. Dazu kommen Kalender und Schichtplanung, Aufgaben, Rundgang-Dokumentation mit Foto und KI-Bericht, Verträge und Rechnungen. Fendara läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer.",
+        q: "Was ist Stundello?",
+        a: "Stundello ist Schichtplanung für Reinigungsfirmen und alle, die an wechselnden Einsatzorten arbeiten: Einsätze planen, Schicht mit einem Tipp am Objekt starten, Zeit und Pausen werden festgehalten. Dazu kommen Kalender und Schichtplanung, Aufgaben, Rundgang-Dokumentation mit Foto und KI-Bericht, Verträge und Rechnungen. Stundello läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer.",
       },
       {
         q: "Wie installiere ich die App?",
-        a: "Gar nicht aus einem Store: Du öffnest Fendara im Browser und legst sie auf den Startbildschirm — dann startet sie wie eine eigene App. Die Versionen für App Store und Google Play sind in Vorbereitung; bis dahin ist die Web-App der schnellste Weg.",
+        a: "Gar nicht aus einem Store: Du öffnest Stundello im Browser und legst sie auf den Startbildschirm — dann startet sie wie eine eigene App. Die Versionen für App Store und Google Play sind in Vorbereitung; bis dahin ist die Web-App der schnellste Weg.",
       },
       {
-        q: "Für wen ist Fendara?",
-        a: "Für alle, die unterwegs oder an wechselnden Einsatzorten arbeiten — zum Beispiel Reinigung, Handwerk, Pflege, Bau und Gastronomie. Besonders stark ist Fendara auf Reinigung zugeschnitten: mit Putzplänen je Objekt, Rundgang-Dokumentation mit Fotos und Kontrollen, die auch Auftraggeber je Objekt einsehen können.",
+        q: "Für wen ist Stundello?",
+        a: "Für alle, die unterwegs oder an wechselnden Einsatzorten arbeiten — zum Beispiel Reinigung, Handwerk, Pflege, Bau und Gastronomie. Besonders stark ist Stundello auf Reinigung zugeschnitten: mit Putzplänen je Objekt, Rundgang-Dokumentation mit Fotos und Kontrollen, die auch Auftraggeber je Objekt einsehen können.",
       },
       {
-        q: "Funktioniert Fendara auch ohne Internet?",
+        q: "Funktioniert Stundello auch ohne Internet?",
         a: "Ja. Start ohne Verbindung werden auf deinem Gerät gespeichert, offen als „offline erfasst“ markiert und automatisch synchronisiert, sobald du wieder Netz hast.",
       },
     ],
@@ -51,12 +51,12 @@ const groups: FaqGroup[] = [
     title: "Kosten",
     items: [
       {
-        q: "Was kostet Fendara?",
+        q: "Was kostet Stundello?",
         a: `Der Start ist kostenlos. Plus kostet ${euro(proKopf("team") ?? 0)} je Mitarbeiter im Monat, Ultra ${euro(proKopf("ultra") ?? 0)}. Der Mindestpreis liegt bei ${euro(einstieg("team"))} bzw. ${euro(einstieg("ultra"))}, ab dem ${STAFFEL_AB}. Mitarbeiter wird es günstiger. Dazu kommt einmalig die Einrichtung: ${euro(EINRICHTUNG_EUR.team)} bzw. ${euro(EINRICHTUNG_EUR.ultra)}. Bei 15 Mitarbeitern sind das ${euro(monatspreis("team", 15))} oder ${euro(monatspreis("ultra", 15))} im Monat. Zahlst du jährlich, sind zwei Monate gratis. Alle Preise netto.`,
       },
       {
         q: "Wer zählt als Mitarbeiter?",
-        a: "Nur wer im Einsatz arbeitet. Inhaber, Disposition und eingeladene Kunden zählen nie mit — Fendara zählt das selbst, du musst nichts melden.",
+        a: "Nur wer im Einsatz arbeitet. Inhaber, Disposition und eingeladene Kunden zählen nie mit — Stundello zählt das selbst, du musst nichts melden.",
       },
       {
         q: "Kostet die KI extra?",
@@ -105,8 +105,8 @@ const groups: FaqGroup[] = [
         a: "Ja. Deine Zeiten lassen sich als PDF oder CSV exportieren — inklusive der Session-Story mit Fotos und Notizen. Aus freigegebenen Zeiten entsteht per Tipp die Rechnung.",
       },
       {
-        q: "Ersetzt Fendara mein Lohnbüro?",
-        a: "Nein — Fendara bereitet die Lohnabrechnung vor: Der Lohn-Export schlüsselt Nacht-, Sonntags- und Feiertags-Zuschläge auf und geht ans Lohnbüro. Er ist bewusst nicht als zertifizierte Abrechnung ausgezeichnet. Für den Steuerberater gibt es einen eigenen Export mit Zeiten und Ausgaben.",
+        q: "Ersetzt Stundello mein Lohnbüro?",
+        a: "Nein — Stundello bereitet die Lohnabrechnung vor: Der Lohn-Export schlüsselt Nacht-, Sonntags- und Feiertags-Zuschläge auf und geht ans Lohnbüro. Er ist bewusst nicht als zertifizierte Abrechnung ausgezeichnet. Für den Steuerberater gibt es einen eigenen Export mit Zeiten und Ausgaben.",
       },
     ],
   },
@@ -115,11 +115,11 @@ const groups: FaqGroup[] = [
     items: [
       {
         q: "Ich nutze schon ein anderes Tool — wie wechsle ich?",
-        a: "Eine automatische Übernahme aus anderen Tools gibt es noch nicht. Darum der Wechsel-Check: Du schickst uns deinen heutigen Plan als Liste, Tabelle oder Foto, wir zeigen dir, wie er in Fendara aussieht, und richten die ersten Objekte mit dir ein — kostenlos. Starten kannst du parallel, ohne Verkaufsgespräch.",
+        a: "Eine automatische Übernahme aus anderen Tools gibt es noch nicht. Darum der Wechsel-Check: Du schickst uns deinen heutigen Plan als Liste, Tabelle oder Foto, wir zeigen dir, wie er in Stundello aussieht, und richten die ersten Objekte mit dir ein — kostenlos. Starten kannst du parallel, ohne Verkaufsgespräch.",
       },
       {
-        q: "Brauche ich eine eigene KI für Fendara?",
-        a: "Nein. Der Assistent ist eingebaut: Du tippst oder sprichst ins Eingabefeld, Fendara legt Einsätze, Aufgaben und Berichte zur Bestätigung vor. Wer schon eine eigene KI nutzt — Claude, ChatGPT, Gemini oder Muse — kann sie zusätzlich per MCP mit den Firmendaten verbinden.",
+        q: "Brauche ich eine eigene KI für Stundello?",
+        a: "Nein. Der Assistent ist eingebaut: Du tippst oder sprichst ins Eingabefeld, Stundello legt Einsätze, Aufgaben und Berichte zur Bestätigung vor. Wer schon eine eigene KI nutzt — Claude, ChatGPT, Gemini oder Muse — kann sie zusätzlich per MCP mit den Firmendaten verbinden.",
       },
     ],
   },

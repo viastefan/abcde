@@ -9,7 +9,7 @@ import { SITE_URL } from "@/lib/siteurl";
 export const metadata: Metadata = {
   title: `Für Reinigungsbetriebe — ${BRAND.name}`,
   description:
-    "Fendara für Reinigungsbetriebe: Putzpläne je Objekt, Rundgänge mit Foto-Bericht, Kontrollen durch Auftraggeber, Stundenzettel ohne Zettelwirtschaft. Kostenlos starten.",
+    "Stundello für Reinigungsbetriebe: Putzpläne je Objekt, Rundgänge mit Foto-Bericht, Kontrollen durch Auftraggeber, Stundenzettel ohne Zettelwirtschaft. Kostenlos starten.",
   alternates: { canonical: "/reinigung" },
   openGraph: {
     type: "website",
@@ -103,13 +103,13 @@ export default function ReinigungPage() {
           <div className="mx-auto grid max-w-3xl items-end gap-6 sm:grid-cols-2">
             <PhoneShot
               src="/screens/kalender.png"
-              alt="Fendara Monats-Kalender mit Putzplänen je Objekt"
+              alt="Stundello Monats-Kalender mit Putzplänen je Objekt"
               eager
               className="translate-y-8"
             />
             <PhoneShot
               src="/screens/heute.png"
-              alt="Fendara Heute-Ansicht einer Putzfee"
+              alt="Stundello Heute-Ansicht einer Putzfee"
               eager
               className="hidden translate-y-16 sm:block"
             />
@@ -162,7 +162,7 @@ export default function ReinigungPage() {
           Bisher ein anderes Tool im Einsatz?
         </h2>
         <p className="mt-5 max-w-2xl text-soft">
-          Schick uns deinen heutigen Plan. Im Wechsel-Check zeigen wir dir, wie er in Fendara aussieht,
+          Schick uns deinen heutigen Plan. Im Wechsel-Check zeigen wir dir, wie er in Stundello aussieht,
           und richten die ersten Objekte mit dir ein. Kostenlos.
         </p>
         <Link href="/wechsel" className="site-link mt-7 inline-block text-[18px] font-bold">

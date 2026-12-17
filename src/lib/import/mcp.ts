@@ -22,7 +22,7 @@ const fail = (error: string): ToolResult => ({ ok: false, data: { error }, summa
 export const IMPORT_TOOL: ToolDef = {
   name: "schifta_import",
   description:
-    "Liste in Fendara übernehmen (nur Admin): Mitarbeiter, Kunden, Objekte, Einsätze, Aufgaben oder frühere Zeiten. " +
+    "Liste in Stundello übernehmen (nur Admin): Mitarbeiter, Kunden, Objekte, Einsätze, Aufgaben oder frühere Zeiten. " +
     "Zeilen als Objekte mit Spaltennamen wie in einer Tabelle (z. B. {\"Vorname\":\"Anna\",\"E-Mail\":\"…\"}). " +
     "Standard mode=pruefen schreibt nichts und meldet Fehler und Duplikate. mode=uebernehmen braucht consent=true " +
     "(der Nutzer bestätigt, dass er die Daten übertragen darf). Mitarbeiter werden nicht eingeladen.",

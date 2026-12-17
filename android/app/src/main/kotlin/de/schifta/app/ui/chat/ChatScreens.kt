@@ -350,7 +350,7 @@ fun ChatThreadPage(vm: MainViewModel, email: String, myEmail: String, onClose: (
                     stringResource(R.string.copy_text),
                     onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                        clipboard?.setPrimaryClip(ClipData.newPlainText("Fendara", m.body))
+                        clipboard?.setPrimaryClip(ClipData.newPlainText("Stundello", m.body))
                         selected = null
                     },
                     showArrow = false,

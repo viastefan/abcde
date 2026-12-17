@@ -16,10 +16,10 @@ const TOKEN = { free: "{free}", team: "{plus}", ultra: "{ultra}" } as const;
 /** Zahl und € bleiben zusammen, keine Zeile beginnt mit „€.“ */
 const nb = (x: string) => x.replace(/ (€|%)/g, "\u00A0$1").replace(/(\d) (je|pro) /g, "$1 $2 ");
 
-/** „Fendara App“ im Satz: davor das App-Symbol im Apple-Format (abgerundetes Quadrat), direkt am Text. */
+/** „Stundello App“ im Satz: davor das App-Symbol im Apple-Format (abgerundetes Quadrat), direkt am Text. */
 function appName(text: string) {
-  return text.split(/(Fendara(?: [Aa]pp)?)/).map((part, i) =>
-    /^Fendara/.test(part) ? (
+  return text.split(/(Stundello(?: [Aa]pp)?)/).map((part, i) =>
+    /^Stundello/.test(part) ? (
       <span key={i} className="pt-app">
         <i className="pt-logo" aria-hidden />
         <span>{part}</span>
@@ -35,24 +35,10 @@ export default function PreisText() {
   const wrap = useRef<HTMLDivElement>(null);
   const sec = useRef<HTMLElement>(null);
 
-  // Mobil: Der Bildcontainer wächst beim Hinscrollen von schmal auf volle Breite (--pt-g von 0 bis 1).
+  // Mobil: Der Bildcontainer steht von Anfang an in voller Breite (Stefan, 17.12.2026:
+  // „ganz aufziehen, nicht erst beim Scrollen“), --pt-g bleibt deshalb fest auf 1.
   useEffect(() => {
-    const el = sec.current;
-    if (!el) return;
-    const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let raf = 0;
-    const lauf = () => {
-      raf = 0;
-      const vh = window.innerHeight || 800;
-      const top = el.getBoundingClientRect().top;
-      const g = ruhig ? 1 : Math.min(1, Math.max(0, (vh * 0.95 - top) / (vh * 0.6)));
-      el.style.setProperty("--pt-g", g.toFixed(3));
-    };
-    const an = () => { if (!raf) raf = requestAnimationFrame(lauf); };
-    lauf();
-    window.addEventListener("scroll", an, { passive: true });
-    window.addEventListener("resize", an);
-    return () => { window.removeEventListener("scroll", an); window.removeEventListener("resize", an); if (raf) cancelAnimationFrame(raf); };
+    sec.current?.style.setProperty("--pt-g", "1");
   }, []);
   const [gar, setGar] = useState(false);
   const [offen, setOffen] = useState<TarifId | null>(null);

@@ -23,7 +23,7 @@ export async function savePdf(href: string): Promise<boolean> {
   const url = URL.createObjectURL(await res.blob());
   const a = document.createElement("a");
   a.href = url;
-  a.download = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") || "")?.[1] || "fendara.pdf";
+  a.download = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") || "")?.[1] || "stundello.pdf";
   document.body.appendChild(a);
   a.click();
   a.remove();

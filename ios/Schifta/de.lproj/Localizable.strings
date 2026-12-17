@@ -1,4 +1,4 @@
-/* Fendara, de. Die deutschen Texte sind die Schlüssel. */
+/* Stundello, de. Die deutschen Texte sind die Schlüssel. */
 
 "%@ Uhr" = "%@ Uhr";
 "%@ brutto" = "%@ brutto";
@@ -149,8 +149,8 @@
 "Schicht beenden?" = "Schicht beenden?";
 "Schicht läuft" = "Schicht läuft";
 "Schicht starten" = "Schicht starten";
-"Fendara hält deinen Standort nur in dem Moment fest, in dem du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit." = "Fendara hält deinen Standort nur in dem Moment fest, in dem du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit.";
-"Fendara: Nachricht melden" = "Fendara: Nachricht melden";
+"Stundello hält deinen Standort nur in dem Moment fest, in dem du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit." = "Stundello hält deinen Standort nur in dem Moment fest, in dem du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit.";
+"Stundello: Nachricht melden" = "Stundello: Nachricht melden";
 "Schließen" = "Schließen";
 "Schreib die erste Nachricht" = "Schreib die erste Nachricht";
 "Senden" = "Senden";
@@ -308,7 +308,7 @@
 "Ort, PLZ oder Adresse eingeben." = "Ort, PLZ oder Adresse eingeben.";
 "Nichts gefunden." = "Nichts gefunden.";
 "KI verbinden" = "KI verbinden";
-"Deine KI arbeitet mit Fendara" = "Deine KI arbeitet mit Fendara";
+"Deine KI arbeitet mit Stundello" = "Deine KI arbeitet mit Stundello";
 "1. Token erzeugen. 2. Adresse in Claude, ChatGPT oder Muse als Konnektor eintragen. 3. Master-Prompt einmal in ein neues Gespräch einfügen." = "1. Token erzeugen. 2. Adresse in Claude, ChatGPT oder Muse als Konnektor eintragen. 3. Master-Prompt einmal in ein neues Gespräch einfügen.";
 "MCP-Adresse" = "MCP-Adresse";
 "Kopiert" = "Kopiert";
@@ -321,7 +321,7 @@
 "Name, z. B. Claude" = "Name, z. B. Claude";
 "Erzeugen" = "Erzeugen";
 "Master-Prompt" = "Master-Prompt";
-"Einmal in ein neues Gespräch deiner KI einfügen – sie kennt dann Fendara und darf damit arbeiten." = "Einmal in ein neues Gespräch deiner KI einfügen – sie kennt dann Fendara und darf damit arbeiten.";
+"Einmal in ein neues Gespräch deiner KI einfügen – sie kennt dann Stundello und darf damit arbeiten." = "Einmal in ein neues Gespräch deiner KI einfügen – sie kennt dann Stundello und darf damit arbeiten.";
 "Prompt kopieren" = "Prompt kopieren";
 "Ausblenden" = "Ausblenden";
 "Ansehen" = "Ansehen";
@@ -396,7 +396,7 @@
 "Sieh, wer gerade wo arbeitet – mit Karte, Fotos und Objekt." = "Sieh, wer gerade wo arbeitet – mit Karte, Fotos und Objekt.";
 "Planen mit Überblick" = "Planen mit Überblick";
 "Einsätze im Kalender einplanen, Überschneidungen werden markiert." = "Einsätze im Kalender einplanen, Überschneidungen werden markiert.";
-"Claude, ChatGPT oder Muse arbeiten über den Konnektor mit Fendara." = "Claude, ChatGPT oder Muse arbeiten über den Konnektor mit Fendara.";
+"Claude, ChatGPT oder Muse arbeiten über den Konnektor mit Stundello." = "Claude, ChatGPT oder Muse arbeiten über den Konnektor mit Stundello.";
 "Ein Tipp startet die Zeit. Pause und Ende gehen genauso schnell." = "Ein Tipp startet die Zeit. Pause und Ende gehen genauso schnell.";
 "Aufgaben abhaken" = "Aufgaben abhaken";
 "Alles, was heute zu tun ist, steht auf einen Blick da." = "Alles, was heute zu tun ist, steht auf einen Blick da.";
@@ -405,10 +405,10 @@
 "Los geht's" = "Los geht's";
 "Überspringen" = "Überspringen";
 "Hell oder dunkel?" = "Hell oder dunkel?";
-"Such dir aus, wie Fendara für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern." = "Such dir aus, wie Fendara für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern.";
+"Such dir aus, wie Stundello für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern." = "Such dir aus, wie Stundello für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern.";
 "Wie mein Gerät" = "Wie mein Gerät";
 "Konnektor einrichten" = "Konnektor einrichten";
-"Öffne deine KI, füge die Adresse unten als Konnektor ein und arbeite von dort aus mit Fendara – Schichten planen, Aufgaben anlegen, Team fragen." = "Öffne deine KI, füge die Adresse unten als Konnektor ein und arbeite von dort aus mit Fendara – Schichten planen, Aufgaben anlegen, Team fragen.";
+"Öffne deine KI, füge die Adresse unten als Konnektor ein und arbeite von dort aus mit Stundello – Schichten planen, Aufgaben anlegen, Team fragen." = "Öffne deine KI, füge die Adresse unten als Konnektor ein und arbeite von dort aus mit Stundello – Schichten planen, Aufgaben anlegen, Team fragen.";
 "Stundenzettel laden" = "Stundenzettel laden";
 "Diese Woche" = "Diese Woche";
 "Dieser Monat" = "Dieser Monat";
@@ -977,7 +977,7 @@
 "Tippe zum Unterbrechen" = "Tippe zum Unterbrechen";
 "Pausiert, tippe zum Weiterreden" = "Pausiert, tippe zum Weiterreden";
 "Sag einfach, was du brauchst." = "Sag einfach, was du brauchst.";
-"Fendara speichert keine Aufnahme." = "Fendara speichert keine Aufnahme.";
+"Stundello speichert keine Aufnahme." = "Stundello speichert keine Aufnahme.";
 "iPhone-Einstellungen öffnen" = "iPhone-Einstellungen öffnen";
 "Sprechen statt tippen" = "Sprechen statt tippen";
 "Frag nach dem Plan, lass Einsätze anlegen und schreib dem Team, alles per Stimme. Ab Plus dabei." = "Frag nach dem Plan, lass Einsätze anlegen und schreib dem Team, alles per Stimme. Ab Plus dabei.";
@@ -1068,7 +1068,7 @@
 "Doch nicht fertig" = "Doch nicht fertig";
 "Dringend" = "Dringend";
 "Du bist hier" = "Du bist hier";
-"Du entscheidest, wann sich Fendara meldet." = "Du entscheidest, wann sich Fendara meldet.";
+"Du entscheidest, wann sich Stundello meldet." = "Du entscheidest, wann sich Stundello meldet.";
 "Du kannst es danach noch verschieben." = "Du kannst es danach noch verschieben.";
 "Du springst für %@ ein." = "Du springst für %@ ein.";
 "Durch das Objekt gehen" = "Durch das Objekt gehen";
@@ -1555,10 +1555,10 @@
 "Importieren" = "Importieren";
 "Für dich oder dein Team" = "Für dich oder dein Team";
 "Claude, ChatGPT, Gemini, Muse und mehr" = "Claude, ChatGPT, Gemini, Muse und mehr";
-"1. Adresse kopieren. 2. In deiner KI als eigenen Konnektor eintragen. 3. Bei Fendara anmelden und erlauben." = "1. Adresse kopieren. 2. In deiner KI als eigenen Konnektor eintragen. 3. Bei Fendara anmelden und erlauben.";
+"1. Adresse kopieren. 2. In deiner KI als eigenen Konnektor eintragen. 3. Bei Stundello anmelden und erlauben." = "1. Adresse kopieren. 2. In deiner KI als eigenen Konnektor eintragen. 3. Bei Stundello anmelden und erlauben.";
 "Gemini: am Computer unter Settings, Connected Apps, Custom apps. Google schaltet das nach und nach frei, offiziell bisher nur in den USA." = "Gemini: am Computer unter Settings, Connected Apps, Custom apps. Google schaltet das nach und nach frei, offiziell bisher nur in den USA.";
 "Claude, ChatGPT, Gemini und Muse" = "Claude, ChatGPT, Gemini und Muse";
-"Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Fendara." = "Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Fendara.";
+"Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Stundello." = "Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Stundello.";
 "Schwarz, Links blau" = "Schwarz, Links blau";
 "Lieber tippen" = "Lieber tippen";
 "Sprechen" = "Sprechen";
@@ -1619,7 +1619,7 @@
 "Um Steuern, Krankenversicherung und Vorsorge kümmere ich mich selbst." = "Um Steuern, Krankenversicherung und Vorsorge kümmere ich mich selbst.";
 "Ich bin betrieblich haftpflichtversichert und stehe für meine Arbeit ein." = "Ich bin betrieblich haftpflichtversichert und stehe für meine Arbeit ein.";
 "Wer mit mir kommt, ist selbst selbstständig oder bei mir angemeldet und bekommt mindestens den Mindestlohn." = "Wer mit mir kommt, ist selbst selbstständig oder bei mir angemeldet und bekommt mindestens den Mindestlohn.";
-"Fendara vermittelt nur. Der Vertrag entsteht zwischen dem Betrieb und mir. Meine Angaben stimmen, und Fendara darf sie speichern und melden, wo das Gesetz es verlangt." = "Fendara vermittelt nur. Der Vertrag entsteht zwischen dem Betrieb und mir. Meine Angaben stimmen, und Fendara darf sie speichern und melden, wo das Gesetz es verlangt.";
+"Stundello vermittelt nur. Der Vertrag entsteht zwischen dem Betrieb und mir. Meine Angaben stimmen, und Stundello darf sie speichern und melden, wo das Gesetz es verlangt." = "Stundello vermittelt nur. Der Vertrag entsteht zwischen dem Betrieb und mir. Meine Angaben stimmen, und Stundello darf sie speichern und melden, wo das Gesetz es verlangt.";
 "Freischalten" = "Freischalten";
 "Beispieldaten. Trag hier nichts Echtes ein." = "Beispieldaten. Trag hier nichts Echtes ein.";
 "Freischalten und annehmen" = "Freischalten und annehmen";
@@ -1732,7 +1732,7 @@
 "Das sieht auch deine Leitung, im selben Wortlaut. Ein Hinweis ändert nichts an deiner Zeit." = "Das sieht auch deine Leitung, im selben Wortlaut. Ein Hinweis ändert nichts an deiner Zeit.";
 "Neuer Stundenlohn" = "Neuer Stundenlohn";
 "Ohne Standort erfasst" = "Ohne Standort erfasst";
-"Fendara prüft jede Schicht. Hier steht nur, was du dir ansehen solltest. Entscheiden tust immer du." = "Fendara prüft jede Schicht. Hier steht nur, was du dir ansehen solltest. Entscheiden tust immer du.";
+"Stundello prüft jede Schicht. Hier steht nur, was du dir ansehen solltest. Entscheiden tust immer du." = "Stundello prüft jede Schicht. Hier steht nur, was du dir ansehen solltest. Entscheiden tust immer du.";
 "Noch keine beendeten Schichten in den letzten 30 Tagen." = "Noch keine beendeten Schichten in den letzten 30 Tagen.";
 "Noch kein Lohn hinterlegt" = "Noch kein Lohn hinterlegt";
 "Ab %1$@: %2$@" = "Ab %1$@: %2$@";
@@ -1777,8 +1777,8 @@
 "Melden" = "Melden";
 "Was ist passiert? (freiwillig)" = "Was ist passiert? (freiwillig)";
 "%@ auch blockieren" = "%@ auch blockieren";
-"Die Leitung sieht die Nachricht, den Grund und deinen Namen. Geht es um die einzige Leitung, sieht es das Fendara-Team. Die gemeldete Person bekommt davon keine Nachricht." = "Die Leitung sieht die Nachricht, den Grund und deinen Namen. Geht es um die einzige Leitung, sieht es das Fendara-Team. Die gemeldete Person bekommt davon keine Nachricht.";
-"Gemeldet. Das Fendara-Team sieht es sich an." = "Gemeldet. Das Fendara-Team sieht es sich an.";
+"Die Leitung sieht die Nachricht, den Grund und deinen Namen. Geht es um die einzige Leitung, sieht es das Stundello-Team. Die gemeldete Person bekommt davon keine Nachricht." = "Die Leitung sieht die Nachricht, den Grund und deinen Namen. Geht es um die einzige Leitung, sieht es das Stundello-Team. Die gemeldete Person bekommt davon keine Nachricht.";
+"Gemeldet. Das Stundello-Team sieht es sich an." = "Gemeldet. Das Stundello-Team sieht es sich an.";
 "Gemeldet. Deine Leitung sieht es sich an." = "Gemeldet. Deine Leitung sieht es sich an.";
 "Gemeldet" = "Gemeldet";
 "Gemeldet von %@" = "Gemeldet von %@";
@@ -1909,7 +1909,7 @@
 "Logo ändern" = "Logo ändern";
 "Firmenname" = "Firmenname";
 "Beitritts-Code" = "Beitritts-Code";
-"Komm in unser Team bei Fendara. Code: %@" = "Komm in unser Team bei Fendara. Code: %@";
+"Komm in unser Team bei Stundello. Code: %@" = "Komm in unser Team bei Stundello. Code: %@";
 "Teilen" = "Teilen";
 "Sie sehen nur ihre Objekte mit Kontrollen und Berichten." = "Sie sehen nur ihre Objekte mit Kontrollen und Berichten.";
 "Als Mitarbeiter führen" = "Als Mitarbeiter führen";

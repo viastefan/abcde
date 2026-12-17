@@ -136,7 +136,7 @@ export async function GET(req: Request) {
   if (template) {
     if (!isKind(template)) return NextResponse.json({ error: "Unbekannte Art." }, { status: 400 });
     const rows = templateRows(template);
-    const name = `fendara-vorlage-${KIND_LABEL[template].toLowerCase().replace(/[^a-z]+/g, "-")}`;
+    const name = `stundello-vorlage-${KIND_LABEL[template].toLowerCase().replace(/[^a-z]+/g, "-")}`;
     if (params.get("format") === "xlsx") {
       return new NextResponse(new Uint8Array(buildXlsx(rows, KIND_LABEL[template])), {
         headers: {

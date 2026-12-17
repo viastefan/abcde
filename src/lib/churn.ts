@@ -3,7 +3,7 @@ import { listJson, putJson } from "./store";
 
 /**
  * Warum jemand geht (Businessplan Schritt 15, 14.12.2026): beim Wechsel
- * zurück auf Free und beim Kündigen fragt Fendara EINMAL kurz nach dem
+ * zurück auf Free und beim Kündigen fragt Stundello EINMAL kurz nach dem
  * Grund. Freiwillig: ohne Grund geht es genauso. Gespeichert je Firma
  * unter tmax/churn/, nie mit Inhalt aus der Firma selbst, nur der Grund,
  * ein optionaler Satz, von welchem Tarif und auf welchem Weg.

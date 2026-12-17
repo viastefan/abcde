@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->
 <resources>
-    <string name="app_name" translatable="false">Fendara</string>
+    <string name="app_name" translatable="false">Stundello</string>
     <string name="welcome_claim">Schichten, die einfach laufen.</string>
     <string name="ready">Bereit</string>
     <string name="up_next">Als Nächstes</string>
@@ -71,9 +71,9 @@
     <string name="report_note">Was ist passiert? (freiwillig)</string>
     <string name="report_block">%1$s auch blockieren</string>
     <string name="report_send">Melden</string>
-    <string name="report_hint">Die Leitung sieht die Nachricht, den Grund und deinen Namen. Geht es um die einzige Leitung, sieht es das Fendara-Team. Die gemeldete Person bekommt davon keine Nachricht.</string>
+    <string name="report_hint">Die Leitung sieht die Nachricht, den Grund und deinen Namen. Geht es um die einzige Leitung, sieht es das Stundello-Team. Die gemeldete Person bekommt davon keine Nachricht.</string>
     <string name="reported_lead">Gemeldet. Deine Leitung sieht es sich an.</string>
-    <string name="reported_support">Gemeldet. Das Fendara-Team sieht es sich an.</string>
+    <string name="reported_support">Gemeldet. Das Stundello-Team sieht es sich an.</string>
     <string name="reports_title">Gemeldet</string>
     <string name="reported_by">Gemeldet von %1$s</string>
     <string name="report_remove">Nachricht entfernen</string>
@@ -96,11 +96,11 @@
     <string name="error_generic">Das hat nicht geklappt. Bitte versuch es nochmal.</string>
     <string name="session_expired">Du wurdest abgemeldet. Bitte melde dich neu an.</string>
     <string name="unreachable_title">Keine Verbindung</string>
-    <string name="unreachable_text">Fendara erreicht den Server gerade nicht. Deine Anmeldung bleibt erhalten.</string>
+    <string name="unreachable_text">Stundello erreicht den Server gerade nicht. Deine Anmeldung bleibt erhalten.</string>
     <string name="time_range">%1$s – %2$s Uhr</string>
     <string name="time_from">Ab %1$s Uhr</string>
     <string name="demo_view">Demo ansehen</string>
-    <string name="demo_text">Sieh dir Fendara mit Beispieldaten an. Nichts davon ist echt, du brauchst kein Konto.</string>
+    <string name="demo_text">Sieh dir Stundello mit Beispieldaten an. Nichts davon ist echt, du brauchst kein Konto.</string>
     <string name="demo_as_worker">Als Mitarbeiter ansehen</string>
     <string name="demo_as_lead">Als Leitung ansehen</string>
     <string name="demo_badge">Demo mit Beispieldaten</string>
@@ -145,7 +145,7 @@
     <string name="my_shift">Meine Schicht</string>
     <string name="location_none">Kein Standort gefunden. Die Schicht wird ohne Standort erfasst.</string>
     <string name="location_title">Standort bei Start und Ende</string>
-    <string name="location_what">Fendara hält deinen Standort fest, wenn du eine Schicht startest und wenn du sie beendest. Sonst nur, wenn du ihn selbst brauchst, zum Beispiel beim Rundgang oder für Aufträge in deiner Nähe.</string>
+    <string name="location_what">Stundello hält deinen Standort fest, wenn du eine Schicht startest und wenn du sie beendest. Sonst nur, wenn du ihn selbst brauchst, zum Beispiel beim Rundgang oder für Aufträge in deiner Nähe.</string>
     <string name="location_why">Wozu: Der Standort wird mit der Schicht gespeichert. So sieht die Leitung deiner Firma, dass Start und Ende am Einsatzort waren. Sichtbar ist er für dich und für die Leitung deiner Firma.</string>
     <string name="location_never">Nie im Hintergrund, nie bei geschlossener App, kein Bewegungsverlauf. Keine Werbung, kein Verkauf an Dritte.</string>
     <string name="location_optional">Du kannst ablehnen. Dann wird deine Schicht ohne Standort erfasst, alles andere funktioniert wie gewohnt. Ändern kannst du das jederzeit unter Mehr, Standort.</string>
@@ -163,7 +163,7 @@
     <string name="plan_empty_title">Nichts geplant</string>
     <string name="plan_empty_text">Deine kommenden Einsätze erscheinen hier, sobald die Leitung sie plant.</string>
     <string name="chat_empty_title">Noch niemand da</string>
-    <string name="chat_empty_text">Sobald dein Team in Fendara ist, kannst du hier schreiben.</string>
+    <string name="chat_empty_text">Sobald dein Team in Stundello ist, kannst du hier schreiben.</string>
     <string name="chat_no_company">Der Chat läuft über deine Firma. Tritt zuerst einer Firma bei.</string>
     <string name="chat_no_messages">Noch keine Nachricht</string>
     <string name="chat_start_title">Schreib die erste Nachricht</string>
@@ -191,7 +191,7 @@
     <string name="not_working">Heute nicht im Einsatz</string>
     <string name="team_title">Team</string>
     <string name="team_empty_title">Noch kein Team</string>
-    <string name="team_empty_text">Lade dein Team in der Web-Ansicht von Fendara ein.</string>
+    <string name="team_empty_text">Lade dein Team in der Web-Ansicht von Stundello ein.</string>
     <string name="role_lead">Leitung</string>
     <string name="role_worker">Mitarbeit</string>
     <string name="role_client">Auftraggeber</string>
@@ -205,9 +205,9 @@
     <string name="theme_dark">Dunkel</string>
     <string name="export_data">Meine Daten exportieren</string>
     <string name="plan_managed">Der Tarif deiner Firma wird von der Firmenleitung verwaltet.</string>
-    <string name="version">Fendara %1$s</string>
+    <string name="version">Stundello %1$s</string>
     <string name="delete_account">Konto löschen</string>
-    <string name="delete_what">Dein Konto wird sofort und endgültig gelöscht: dein Zugang, dein Profil, deine Hinweise und deine Verträge in Fendara.</string>
+    <string name="delete_what">Dein Konto wird sofort und endgültig gelöscht: dein Zugang, dein Profil, deine Hinweise und deine Verträge in Stundello.</string>
     <string name="delete_kept">Arbeitszeiten, die du für eine Firma erfasst hast, bleiben bei dieser Firma. Sie muss sie nach dem Gesetz aufbewahren (Mindestlohngesetz § 17, Steuerrecht). Ohne Firma werden auch deine Zeiten gelöscht.</string>
     <string name="delete_confirm_hint">Tippe zur Bestätigung deine E-Mail-Adresse ein: %1$s</string>
     <string name="delete_now">Konto endgültig löschen</string>

@@ -1,9 +1,9 @@
 /**
- * Mail-Versand über Resend im Fendara-Look (Stefans Ansage 11.12.2026,
- * 05:38 Uhr: „Mails gleich branden auf Fendara"): Kopf mit Iris-Zeichen
- * + Produktname, Akzent Fendara-Blau (#1a1916), ruhiges einspaltiges
+ * Mail-Versand über Resend im Stundello-Look (Stefans Ansage 11.12.2026,
+ * 05:38 Uhr: „Mails gleich branden auf Stundello"): Kopf mit Iris-Zeichen
+ * + Produktname, Akzent Stundello-Blau (#1a1916), ruhiges einspaltiges
  * Layout, eine Aktion, Fußzeile mit Produktname. Absender steht in der
- * zentralen Marken-Stelle (lib/brand): „Fendara <noreply@festag.app>" —
+ * zentralen Marken-Stelle (lib/brand): „Stundello <noreply@festag.app>" —
  * die Festag-Domain ist nur der Übergang im Hintergrund (eigene Domain
  * noch nicht verifiziert) und taucht in Betreff, Text und Gestaltung
  * nicht auf. Ohne RESEND_API_KEY wird nicht gesendet — Key nie erfinden.
@@ -20,8 +20,8 @@
  * „pending" und der Hintergrund-Job versucht es erneut. Die Rückgabe
  * bleibt ehrlich: true heißt wirklich versendet.
  *
- * Mail-Regeln (Stefan, 13.12.2026 — gelten für JEDE Mail aus Fendara):
- *  - Absender fest „Fendara <noreply@festag.app>", nie eine
+ * Mail-Regeln (Stefan, 13.12.2026 — gelten für JEDE Mail aus Stundello):
+ *  - Absender fest „Stundello <noreply@festag.app>", nie eine
  *    @schifta.app-Adresse (Domain bei Resend nicht verifiziert).
  *  - Wenig Text, kurze Sätze, ehrlicher Betreff, keine erfundenen
  *    Fakten, korrekte Umlaute (ä, ö, ü, ß — kein ae/oe/ue).
@@ -115,7 +115,7 @@ export type MailAttachment = { filename: string; contentBase64: string };
 /** Sicherheits-Hinweis für alle Mails mit Code oder Zugangs-Link
  *  (Festag-Muster: steht auf jeder solchen Mail, immer gleich). */
 export const MAIL_SECURITY_NOTE =
-  "Sicherheit: Fendara fragt dich nie per E-Mail nach deinem Anmelde-Code oder anderen Zugangsdaten — gib den Code an niemanden weiter.";
+  "Sicherheit: Stundello fragt dich nie per E-Mail nach deinem Anmelde-Code oder anderen Zugangsdaten — gib den Code an niemanden weiter.";
 
 /** Läuft die aktuelle Anfrage in einer Demo-Sitzung? (ausserhalb einer
  *  Anfrage, z. B. Cron, gibt es keine Sitzung → false) */
@@ -152,7 +152,7 @@ export async function sendMail(opts: {
 /**
  * Einmal-Code für die passwortlose Anmeldung (Stefan, 11.12.2026):
  * Der Code steht groß und klar in der Mail, 5 Minuten gültig.
- * Absender wie immer: Fendara <noreply@festag.app> (über sendMail).
+ * Absender wie immer: Stundello <noreply@festag.app> (über sendMail).
  */
 export async function sendLoginCodeMail(email: string, code: string): Promise<void> {
   await sendMail({

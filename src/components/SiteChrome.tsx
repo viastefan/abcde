@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Manrope } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import Logo from "@/components/Logo";
-import Iris from "@/components/Iris";
+import StundelloS from "@/components/StundelloS";
 import Bewertungen from "@/components/site/Bewertungen";
 import StoreBadges from "@/components/StoreBadges";
 import SiteNav from "@/components/SiteNav";
@@ -99,8 +99,8 @@ export function SiteHeader() {
  * gleiche Struktur und Vollständigkeit — oben Marke + Beschreibung
  * und der persönliche Kontakt-Block, darunter die Link-Spalten,
  * unten die Abschluss-Zeile mit Frage, Ehrlichkeits-Hinweis und ©.
- * Dunkle Bühne wie bei Praxio, Inhalte und Links von Fendara.
- * (Kein Newsletter-Formular: Fendara hat keinen — statt Fake-Formular
+ * Dunkle Bühne wie bei Praxio, Inhalte und Links von Stundello.
+ * (Kein Newsletter-Formular: Stundello hat keinen — statt Fake-Formular
  * stehen die echten Wege: Demo, Chat, Kontakt.)
  */
 export async function SiteFooter() {
@@ -110,7 +110,7 @@ export async function SiteFooter() {
      <div className="site-foot-card">
       <div className="site-foot-grid grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)] lg:gap-20">
         <div className="site-foot-brand">
-          <span className="site-foot-mark inline-flex items-center gap-2.5"><Iris size={38} tone="farben" /><Logo size={30} /></span>
+          <span className="site-foot-mark inline-flex items-center gap-2.5"><StundelloS height={34} /><Logo size={30} /></span>
           <p className="mt-6 max-w-[400px] text-[17px] leading-[1.5]">
             {t("site.footer.text")}
           </p>

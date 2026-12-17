@@ -60,7 +60,7 @@ export default function PriceCards() {
           return (
             <article key={id} className={`pc-card pc-${id} site-keep`}>
               <div className="flex items-center justify-between gap-3">
-                <p className="site-h3">{id === "free" ? "Free" : `Fendara ${TARIFE[id].name}`}</p>
+                <p className="site-h3">{id === "free" ? "Free" : `Stundello ${TARIFE[id].name}`}</p>
                 {id === "team" && <span className="pc-pop">{t("site.preise.popular")}</span>}
               </div>
               {id !== "free" && yearly ? (

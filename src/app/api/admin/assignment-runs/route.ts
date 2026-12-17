@@ -37,7 +37,7 @@ async function runPost(req: Request) {
   if (!hatAutoEinteilung(ctx.company)) {
     return NextResponse.json(
       {
-        error: "Die Auto-Einteilung ist Teil von Fendara Ultra.",
+        error: "Die Auto-Einteilung ist Teil von Stundello Ultra.",
         upgrade: true,
         tarif: "ultra",
       },

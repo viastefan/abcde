@@ -20,18 +20,18 @@ targets:
     info:
       path: Schifta/Info.plist
       properties:
-        CFBundleDisplayName: Fendara
-        CFBundleName: Fendara
+        CFBundleDisplayName: Stundello
+        CFBundleName: Stundello
         # Moderner Launch-Screen ohne Storyboard: Logo + weißer Grund (Assets).
         UILaunchScreen:
           UIImageName: LaunchMorph
           UIColorName: LaunchBackground
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
-        NSCameraUsageDescription: "Fendara braucht die Kamera nur, wenn du einen Moment oder eine Kontrolle mit Foto festhalten möchtest."
-        NSPhotoLibraryUsageDescription: "Fendara braucht Zugriff auf deine Fotos nur, wenn du ein Bild zu einem Moment oder einer Kontrolle hinzufügen möchtest."
-        NSLocationWhenInUseUsageDescription: "Fendara erfasst deinen Standort nur beim Start und Ende einer Schicht und bei Momenten, denen du ihn ausdrücklich hinzufügst — so steht der Einsatzort mit auf dem Bericht."
-        NSMicrophoneUsageDescription: "Fendara hört nur zu, wenn du mit Aven sprichst. Es wird keine Aufnahme gespeichert."
+        NSCameraUsageDescription: "Stundello braucht die Kamera nur, wenn du einen Moment oder eine Kontrolle mit Foto festhalten möchtest."
+        NSPhotoLibraryUsageDescription: "Stundello braucht Zugriff auf deine Fotos nur, wenn du ein Bild zu einem Moment oder einer Kontrolle hinzufügen möchtest."
+        NSLocationWhenInUseUsageDescription: "Stundello erfasst deinen Standort nur beim Start und Ende einer Schicht und bei Momenten, denen du ihn ausdrücklich hinzufügst — so steht der Einsatzort mit auf dem Bericht."
+        NSMicrophoneUsageDescription: "Stundello hört nur zu, wenn du mit Aven sprichst. Es wird keine Aufnahme gespeichert."
         NSSpeechRecognitionUsageDescription: "Damit Aven versteht, was du sagst, wandelt Apple deine Worte in Text um."
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

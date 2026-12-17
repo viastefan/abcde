@@ -1,6 +1,6 @@
-// Fendara für den Mac: ein eigenes Fenster auf die Fendara-App, mit
+// Stundello für den Mac: ein eigenes Fenster auf die Stundello-App, mit
 // eigener Sitzung, Dock-Symbol und Mitteilungen. Fremde Links öffnen
-// im Browser, das Fenster bleibt bei Fendara.
+// im Browser, das Fenster bleibt bei Stundello.
 const { app, BrowserWindow, shell, Menu, nativeTheme, session } = require("electron");
 const path = require("path");
 
@@ -34,7 +34,7 @@ function createWindow() {
     height: 820,
     minWidth: 380,
     minHeight: 600,
-    title: "Fendara",
+    title: "Stundello",
     backgroundColor: nativeTheme.shouldUseDarkColors ? "#0b0b0a" : "#ffffff",
     titleBarStyle: "hiddenInset",
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
@@ -58,7 +58,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
-  // Nur was Fendara braucht: Standort, Mitteilungen, Kamera für Fotos.
+  // Nur was Stundello braucht: Standort, Mitteilungen, Kamera für Fotos.
   session.defaultSession.setPermissionRequestHandler((wc, permission, cb) => {
     const ok = sameSite(wc.getURL()) && ["geolocation", "notifications", "media", "clipboard-sanitized-write"].includes(permission);
     cb(ok);

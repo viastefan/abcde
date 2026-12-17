@@ -1,34 +1,40 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { isSiteDark, setSiteDark, THEME_EVENT } from "@/lib/theme";
+import { getSiteTheme, setSiteTheme, THEME_EVENT, type SiteTheme } from "@/lib/theme";
 import { useT } from "@/lib/i18n/client";
 
 /**
- * Hell / Dunkel für die Website (Stefan, 13.12.2026, 18:47 Uhr): zwei
+ * Hell / Dunkel / Company für die Website (Stefan, 13.12.2026, 18:47 Uhr; Company 17.12.2026):
  * ruhige Wörter wie die Sprachwahl. Hell ist der Standard; die Wahl gilt
  * nur für die Website und bleibt im Browser gemerkt.
  */
+const THEMES: { id: SiteTheme; key: string }[] = [
+  { id: "hell", key: "settings.themeLight" },
+  { id: "dunkel", key: "settings.themeDark" },
+  { id: "company", key: "site.theme.company" },
+];
+
 export default function SiteThemeSwitch({ className = "" }: { className?: string }) {
   const { t } = useT();
-  const [dark, setDark] = useState(false);
+  const [theme, setTheme] = useState<SiteTheme>("hell");
   useEffect(() => {
-    const sync = () => setDark(isSiteDark());
+    const sync = () => setTheme(getSiteTheme());
     sync();
     window.addEventListener(THEME_EVENT, sync);
     return () => window.removeEventListener(THEME_EVENT, sync);
   }, []);
   return (
-    <div role="group" aria-label={`${t("settings.themeLight")} / ${t("settings.themeDark")}`} className={`flex items-center gap-x-5 text-[15px] ${className}`}>
-      {[false, true].map((d) => (
+    <div role="group" aria-label={THEMES.map((x) => t(x.key)).join(" / ")} className={`flex flex-wrap items-center gap-x-5 gap-y-1 text-[15px] ${className}`}>
+      {THEMES.map((x) => (
         <button
-          key={String(d)}
+          key={x.id}
           type="button"
-          aria-pressed={dark === d}
-          onClick={() => setSiteDark(d)}
-          className={`font-semibold transition ${dark === d ? "text-ink" : "text-soft hover:text-ink"}`}
+          aria-pressed={theme === x.id}
+          onClick={() => setSiteTheme(x.id)}
+          className={`font-semibold transition ${theme === x.id ? "text-ink" : "text-soft hover:text-ink"}`}
         >
-          {t(d ? "settings.themeDark" : "settings.themeLight")}
+          {t(x.key)}
         </button>
       ))}
     </div>

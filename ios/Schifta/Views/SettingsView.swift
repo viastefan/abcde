@@ -477,7 +477,7 @@ struct SettingsView: View {
         exporting = true
         Task {
             do {
-                let url = try await state.api.download("POST", "api/privacy", body: ["action": "export"], fallbackName: "fendara-meine-daten.json")
+                let url = try await state.api.download("POST", "api/privacy", body: ["action": "export"], fallbackName: "stundello-meine-daten.json")
                 sharedFile = SharedFile(url: url)
             } catch {
                 state.notice = state.handle(error)
@@ -506,7 +506,7 @@ struct SettingsView: View {
         var components = URLComponents()
         components.scheme = "mailto"
         components.path = AppConfig.supportEmail
-        components.queryItems = [URLQueryItem(name: "subject", value: "Fendara iOS \(AppConfig.versionLabel)")]
+        components.queryItems = [URLQueryItem(name: "subject", value: "Stundello iOS \(AppConfig.versionLabel)")]
         guard let url = components.url else { return }
         openURL(url) { accepted in
             if !accepted {

@@ -44,7 +44,7 @@ enum Palette {
     // Dezenteres, helleres Grau (Stefan, 15.12.2026).
     static let soft = Color(light: 0x626267, dark: 0xAAB2C4)
     static let faint = Color(light: 0x707075, dark: 0x8A93A8)
-    /// Fendara-Blau; im Dunkeln die Kornblume, damit Text lesbar bleibt.
+    /// Stundello-Blau; im Dunkeln die Kornblume, damit Text lesbar bleibt.
     static let primary = Color(light: 0x1A1916, dark: 0xEEF0F6)
     /// Kornblume als Fläche.
     static let field = Color(light: 0xE9E9EE, dark: 0x101828)
@@ -77,7 +77,7 @@ enum Palette {
     static let tintSage = Color(light: 0xE3F0E4, dark: 0x0B1720)
     /// Löschen und Fehler.
     static let danger = Color(light: 0xC62020, dark: 0xF28B82)
-    /// Start-Taste: hell Fendara-Blau (nie schwarz), dunkel hell.
+    /// Start-Taste: hell Stundello-Blau (nie schwarz), dunkel hell.
     static let startKey = Color(light: 0x1A1916, dark: 0xEEF0F6)
     static let startGlyph = Color(light: 0xF7F4EE, dark: 0x03060F)
 }

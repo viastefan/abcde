@@ -70,7 +70,7 @@ export default function WishButton() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Wunsch an Fendara"
+        aria-label="Wunsch an Stundello"
         title={tr("wsh.title")}
         className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink/[.06] text-soft transition hover:text-ink active:scale-90"
       >

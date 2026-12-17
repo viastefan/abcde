@@ -904,7 +904,7 @@ html:not(.dark) .site-scope.site-scope .sz.sz .sz-p { color: var(--color-ink) !i
 .sz.sz .sz-body { transition: grid-template-rows .9s cubic-bezier(.4, 0, .2, 1), opacity .7s ease .1s !important; }
 .sz.sz .sz-titel { transition: opacity .7s cubic-bezier(.4, 0, .2, 1), color .7s ease !important; }
 
-/* "Was Fendara kostet.": Überschrift dick und etwas größer, darunter ein echtes Foto in unseren Farben */
+/* "Was Stundello kostet.": Überschrift dick und etwas größer, darunter ein echtes Foto in unseren Farben */
 .site-scope.site-scope .pt .pt-h { font-weight: 740 !important; font-size: clamp(36px, 4.4vw, 62px); line-height: 1.04; letter-spacing: -0.032em; margin-bottom: clamp(22px, 2.6vw, 34px); }
 .pt-bild { position: relative; margin: clamp(40px, 5vw, 70px) 0 0; border-radius: 28px; overflow: hidden; aspect-ratio: 21 / 9; background: #f3e9df; }
 .pt-bild img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
@@ -1794,7 +1794,7 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
   border-radius: 6px; }
 .site-scope main .vr-media { position: absolute; inset: 0; animation: vr-in .6s cubic-bezier(.2,.7,.2,1) both; }
 .site-scope main .vr-media video, .site-scope main .vr-ph { width: 100%; height: 100%; object-fit: cover; display: block; }
-.site-scope main .vr-ph { position: relative; display: grid; place-items: center; background: linear-gradient(135deg, #0d1528, #17171a); overflow: hidden; }
+.site-scope main .vr-ph { position: relative; display: grid; place-items: center; background: linear-gradient(135deg, rgba(255,255,255,.075), #17171a); overflow: hidden; }
 .site-scope main .vr-ph img { height: 82%; width: auto; border-radius: 22px; box-shadow: 0 30px 60px -28px rgba(0,0,0,.6); }
 .site-scope main .vr-soon { position: absolute; top: 16px; right: 16px; padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 650; color: #fff; background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); }
 @keyframes vr-in { from { opacity: 0; transform: scale(1.015); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
@@ -1861,7 +1861,7 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 .sf { position: relative; height: min(80svh, 800px); min-height: 460px; border-radius: 30px; overflow: hidden; clip-path: inset(0 round 30px); background: #1b1a18; isolation: isolate; cursor: pointer; }
 .sf-media { position: absolute; inset: 0; animation: vr-in .6s cubic-bezier(.2,.7,.2,1) both; }
 .sf-media video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; display: block; filter: brightness(.92) saturate(.95); }
-.sf-ph { position: relative; width: 100%; height: 100%; display: grid; place-items: center; background: linear-gradient(135deg, #0d1528, #17171a); }
+.sf-ph { position: relative; width: 100%; height: 100%; display: grid; place-items: center; background: linear-gradient(135deg, rgba(255,255,255,.075), #17171a); }
 .sf-ph img { height: 74%; width: auto; border-radius: 26px; box-shadow: 0 30px 60px -28px rgba(0,0,0,.6); }
 .sf-soon { position: absolute; top: 90px; right: 22px; padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 650; color: #fff; background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 .sf-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(8,8,8,.25) 0, transparent 22%, transparent 62%, rgba(8,8,8,.55) 100%); }
@@ -2094,7 +2094,7 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 .site-scope main :is(h1, h2), .site-scope .welt-h, .site-scope .vr-h { font-weight: 800 !important; -webkit-text-stroke: .9px currentColor !important; letter-spacing: -.052em !important; }
 .site-scope main .hero-sub, .site-scope main .hero-top p, .site-scope .welt .welt-text p.welt-big { font-weight: 700 !important; -webkit-text-stroke: .35px currentColor; }
 
-/* Fendara-Zeichen vor den KI-Logos im Welt-Text */
+/* Stundello-Zeichen vor den KI-Logos im Welt-Text */
 .site-scope .welt .welt-text p.welt-big .welt-logo-schifta { display: inline-block; width: 1.15em; height: 1.15em; margin: 0 .22em 0 .04em; vertical-align: -0.2em; object-fit: contain; }
 
 /* Angemeldet (Profilbild sichtbar): kein "Anmelden" daneben */
@@ -2461,7 +2461,7 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .site-scope.site-scope main .bz-el:hover { transform: translateY(-2px); box-shadow: none; }
 .site-scope.site-scope main .bz-el:active { transform: scale(.99); }
 .site-scope.site-scope main .bz-plain { background: transparent; border-radius: 24px; }
-.dark .site-scope.site-scope main .bz-el { background: #0d1528; box-shadow: none; }
+.dark .site-scope.site-scope main .bz-el { background: rgba(255,255,255,.075); box-shadow: none; }
 .dark .site-scope.site-scope main .bz-plain { background: transparent; }
 .site-scope.site-scope main .bz-fade { -webkit-mask-image: linear-gradient(#000 52%, transparent 98%); mask-image: linear-gradient(#000 52%, transparent 98%); }
 .site-scope.site-scope main .bz-el-img { max-width: none; height: auto; }
@@ -2511,15 +2511,15 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 
 /* Schicht-Karte (Putzfee) */
 .site-scope.site-scope main .sk { width: min(100%, 360px); padding: 18px; border-radius: 30px; color: #fff; background: linear-gradient(160deg, #707076, #54545a); box-shadow: 0 30px 60px -34px rgba(0,0,0,.5); overflow: hidden; transition: background .6s; }
-.dark .site-scope.site-scope main .sk { background: linear-gradient(160deg, #141e36, #0d1528); }
+.dark .site-scope.site-scope main .sk { background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.075)); }
 .site-scope.site-scope main .sk-top { display: flex; align-items: center; gap: 14px; }
-.site-scope.site-scope main .sk-ic { flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 17px; background: #fff; color: #141e36; }
+.site-scope.site-scope main .sk-ic { flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 17px; background: #fff; color: rgba(255,255,255,.12); }
 .site-scope.site-scope main .sk-ic svg { width: 28px; height: 28px; }
 .site-scope.site-scope main .sk-tt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .site-scope.site-scope main .sk-tt b { font-size: 21px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; -webkit-text-stroke: .3px currentColor; }
 .site-scope.site-scope main .sk-tt span { font-size: 14px; font-weight: 650; opacity: .78; }
 .site-scope.site-scope main .sk-chip { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255,255,255,.2); color: #fff; font: inherit; font-size: 13.5px; font-weight: 750; cursor: pointer; outline: none !important; }
-.site-scope.site-scope main .sk-start { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 54px; margin-top: 18px; border: 0; border-radius: 999px; background: #fff; color: #0d1528; font: inherit; font-size: 17px; font-weight: 800; letter-spacing: -.02em; cursor: pointer; outline: none !important; transition: transform .3s cubic-bezier(.32,.72,0,1); }
+.site-scope.site-scope main .sk-start { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 54px; margin-top: 18px; border: 0; border-radius: 999px; background: #fff; color: rgba(255,255,255,.075); font: inherit; font-size: 17px; font-weight: 800; letter-spacing: -.02em; cursor: pointer; outline: none !important; transition: transform .3s cubic-bezier(.32,.72,0,1); }
 .site-scope.site-scope main .sk-start:hover { transform: scale(1.015); }
 .site-scope.site-scope main .sk-start:active { transform: scale(.98); }
 .site-scope.site-scope main .sk-start svg { display: block; }
@@ -2533,11 +2533,11 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .site-scope.site-scope main .sk-list li { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
 .site-scope.site-scope main .sk-list li b { font-size: 15.5px; font-weight: 700; letter-spacing: -.02em; }
 .site-scope.site-scope main .sk-chk { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.55); color: transparent; transition: background .4s, color .4s, box-shadow .4s; }
-.site-scope.site-scope main .sk-list li.is-on .sk-chk { background: #fff; color: #0d1528; box-shadow: none; }
+.site-scope.site-scope main .sk-list li.is-on .sk-chk { background: #fff; color: rgba(255,255,255,.075); box-shadow: none; }
 .site-scope.site-scope main .sk-list li.is-on b { opacity: .6; }
 .site-scope.site-scope main .sk-act { display: flex; gap: 10px; margin-top: 14px; }
 .site-scope.site-scope main .sk-act button { flex: 1; height: 48px; border: 0; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; outline: none !important; }
-.site-scope.site-scope main .sk-go { background: #fff; color: #0d1528; }
+.site-scope.site-scope main .sk-go { background: #fff; color: rgba(255,255,255,.075); }
 .site-scope.site-scope main .sk-end { background: rgba(255,255,255,.2); color: #fff; }
 @media (max-width: 860px) {
   .site-scope.site-scope main .fsl-card, .site-scope.site-scope main .fsl-card.is-rev { grid-template-columns: 1fr; flex-basis: calc(100vw - 48px); min-height: 0; }
@@ -2662,7 +2662,7 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .site-scope.site-scope main .sk-list li.is-in { opacity: 1; transform: none; }
 .site-scope.site-scope main .sk-list li b { flex: 1; min-width: 0; }
 .site-scope.site-scope main .sk-pr { flex: none; font-style: normal; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.2); }
-.site-scope.site-scope main .sk-pr.is-hoch { background: #fff; color: #0d1528; }
+.site-scope.site-scope main .sk-pr.is-hoch { background: #fff; color: rgba(255,255,255,.075); }
 .site-scope.site-scope main .sk-pr.is-niedrig { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
 .site-scope.site-scope main .sk-next { margin: 10px 4px 0; font-size: 13px; line-height: 1.35; font-weight: 600; opacity: .62; }
 .site-scope.site-scope main .sk-sum { padding-top: 8px; text-align: center; }
@@ -2877,7 +2877,7 @@ html:not(.dark) .site-scope.site-scope main .pt-chip.is-link { color: #6aa6ff; }
 /* Fotokugeln der Iris nie ueber dem Kopf */
 .site-scope .irc { position: relative; z-index: 0; isolation: isolate; }
 .site-head { z-index: 60 !important; }
-/* Hero: Fendara-Logo vor dem Namen */
+/* Hero: Stundello-Logo vor dem Namen */
 .site-scope main .hero-sch { display: inline-flex; vertical-align: middle; margin: -4px 7px 0 0; }
 /* Popup */
 .gar { padding: 0 !important; }
@@ -2946,9 +2946,9 @@ html:not(.dark) .site-scope.site-scope main .pt .pt-tok, html:not(.dark) .site-s
 .site-scope.site-scope main .bz-stage-admin .bz-scene { inset: 0; }
 .site-scope.site-scope main .bz-stage-admin .bz-scene-app { justify-content: center; }
 .site-scope.site-scope main .bz-stage-admin .bz-scene-app .bz-el { background: #fff !important; border-radius: 24px; box-shadow: 0 22px 44px -30px rgba(0,0,0,.34), 0 0 0 1px rgba(0,0,0,.035); }
-.dark .site-scope.site-scope main .bz-stage-admin .bz-scene-app .bz-el { background: #0d1528 !important; box-shadow: none; }
+.dark .site-scope.site-scope main .bz-stage-admin .bz-scene-app .bz-el { background: rgba(255,255,255,.075) !important; box-shadow: none; }
 .site-scope.site-scope main .bz-stage-admin .bz-obj { padding: 22px 20px 20px; border-radius: 26px; background: #fff; box-shadow: 0 22px 44px -30px rgba(0,0,0,.34), 0 0 0 1px rgba(0,0,0,.035); }
-.dark .site-scope.site-scope main .bz-stage-admin .bz-obj { background: #0d1528; box-shadow: none; }
+.dark .site-scope.site-scope main .bz-stage-admin .bz-obj { background: rgba(255,255,255,.075); box-shadow: none; }
 .site-scope.site-scope main .bz-stage-admin .bz-pp { right: 8px; top: -34px; }
 
 /* Schicht beendet: Münzen mittig, Zeilen laufen nacheinander ein */
@@ -2989,7 +2989,7 @@ html:not(.dark) .site-scope.site-scope.site-scope main .pt .pt-tok, html:not(.da
 .site-scope.site-scope main .av-c:hover { transform: translateY(-4px); }
 .dark .site-scope.site-scope main .av-c { background: #0a0f23; }
 .site-scope.site-scope main .av-vis { position: relative; height: 260px; border-radius: 18px; background: #fff; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding-top: 18px; gap: 6px; }
-.dark .site-scope.site-scope main .av-vis { background: #0d1528; }
+.dark .site-scope.site-scope main .av-vis { background: rgba(255,255,255,.075); }
 .site-scope.site-scope main .av-iris { display: grid; place-items: center; width: 72px; height: 72px; }
 .site-scope.site-scope main .av-mood { padding: 3px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 750; letter-spacing: -.01em; color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 8%, transparent); }
 .site-scope.site-scope main .av-t { margin: 20px 10px 6px; font-size: 21px; font-weight: 780; letter-spacing: -.03em; color: var(--color-ink); }
@@ -3084,7 +3084,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip.i
 html .site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip.is-link:hover { background: none !important; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) { html .site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-in { padding: 0 18px clamp(300px, 92vw, 560px) !important; } }
 
-/* Aven-Slider (Stefan, 16.12.2026, 16:55): kleiner Slider wie "Ein Tag mit Fendara", je Schritt eine eigene Iris, Konnektoren und Sicher als Container, alles linksbündig, kein Kasten hinter den Szenen. */
+/* Aven-Slider (Stefan, 16.12.2026, 16:55): kleiner Slider wie "Ein Tag mit Stundello", je Schritt eine eigene Iris, Konnektoren und Sicher als Container, alles linksbündig, kein Kasten hinter den Szenen. */
 .site-scope.site-scope main .avs-tabs { position: relative; display: flex; width: max-content; max-width: 100%; margin: 34px auto 16px; padding: 3px; border-radius: 999px; background: rgba(0,0,0,.05); overflow-x: auto; scrollbar-width: none; }
 .site-scope.site-scope main .avs-tabs::-webkit-scrollbar { display: none; }
 .dark .site-scope.site-scope main .avs-tabs { background: rgba(255,255,255,.08); }
@@ -3234,7 +3234,7 @@ html:not(.dark) .site-scope.site-scope.site-scope.site-scope.site-scope main .pt
 /* Kalender */
 .bzl-seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: .22em; border-radius: 999px; background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
 .bzl-seg i { position: absolute; left: .22em; top: .22em; bottom: .22em; width: calc((100% - .44em) / 3); border-radius: 999px; background: var(--page-card, #fff); box-shadow: 0 6px 14px -8px rgba(0,0,0,.35); transition: transform .45s cubic-bezier(.32,.72,0,1); }
-.dark .bzl-seg i { background: #141e36; box-shadow: none; }
+.dark .bzl-seg i { background: rgba(255,255,255,.12); box-shadow: none; }
 .bzl-seg button { position: relative; z-index: 1; height: 2.35em; font-weight: 800; color: var(--color-soft); transition: color .25s; }
 .bzl-seg button.is-on { color: var(--color-ink); }
 .bzl-cal-body { height: 16em; margin-top: .5em; overflow: hidden; }
@@ -3338,7 +3338,7 @@ html:not(.dark) .site-scope.site-scope.site-scope.site-scope.site-scope main .pt
   html .site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-p { font-size: 25px !important; line-height: 1.2 !important; font-weight: 800 !important; letter-spacing: -.026em !important; }
 }
 
-/* Aven-Slider v2 (Stefan, 16.12.2026, 17:50): keine Tabs mehr. Kleine Container nebeneinander wie bei "Ein Tag mit Fendara", gleicher Start links, gleiches Wischen; unten nur Punkte in einem runden Liquid-Container, Klick springt. */
+/* Aven-Slider v2 (Stefan, 16.12.2026, 17:50): keine Tabs mehr. Kleine Container nebeneinander wie bei "Ein Tag mit Stundello", gleicher Start links, gleiches Wischen; unten nur Punkte in einem runden Liquid-Container, Klick springt. */
 .site-scope.site-scope.site-scope main .av .avs-track { display: flex; gap: 16px; width: 100%; margin: 40px 0 0; padding: 0 20px 4px max(20px, calc((100vw - 1120px) / 2 + 20px)); scroll-padding-left: max(20px, calc((100vw - 1120px) / 2 + 20px)); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; box-sizing: border-box; transform: none !important; transition: none; will-change: auto; -webkit-overflow-scrolling: touch; }
 .site-scope.site-scope.site-scope main .av .avs-track::-webkit-scrollbar { display: none; }
 .site-scope.site-scope.site-scope main .av .avs-track::after { content: ""; flex: 0 0 1px; }
@@ -3891,7 +3891,7 @@ html .site-scope.site-scope.site-scope.site-scope main .bz-big .bz-soft b { colo
   html .site-scope.site-scope.site-scope.site-scope main .vr-stage.ctl-aus .vr-ctl { opacity: 0; pointer-events: none; }
 }
 
-/* „Fendara App“ im Preis-Satz: das App-Symbol mit Apple-Rundung direkt vor dem Namen (Stefan, 16.12.2026) */
+/* „Stundello App“ im Preis-Satz: das App-Symbol mit Apple-Rundung direkt vor dem Namen (Stefan, 16.12.2026) */
 .site-scope .pt-app { display: inline-flex; align-items: center; gap: .26em; white-space: nowrap; vertical-align: baseline; }
 .site-scope .pt-app img { width: .98em; height: .98em; border-radius: 22.37%; flex: none; display: block; transform: translateY(.06em); box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 2px 6px rgba(0, 0, 0, .1); }
 .dark .site-scope .pt-app img { box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 2px 6px rgba(0, 0, 0, .4); }
@@ -3912,7 +3912,7 @@ html .site-scope.site-scope.site-scope.site-scope main .bz-big .bz-soft b { colo
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt::after { background: linear-gradient(180deg, rgba(8,8,10,.74) 0%, rgba(8,8,10,.6) 42%, rgba(8,8,10,0) 66%, rgba(8,8,10,0) 80%, rgba(8,8,10,.55) 100%) !important; }
 }
 
-/* „Ein Tag mit Fendara“ (Stefan, 16.12.2026, 20:32): Überschrift (h3) fett, Fließtext dünner und kleiner, h2 und Objekt-Titel etwas kleiner. */
+/* „Ein Tag mit Stundello“ (Stefan, 16.12.2026, 20:32): Überschrift (h3) fett, Fließtext dünner und kleiner, h2 und Objekt-Titel etwas kleiner. */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-h.fsl-kurz { font-size: clamp(25px, 2.1vw, 32px) !important; line-height: 1.1 !important; font-weight: 800 !important; letter-spacing: -.035em !important; margin: 0 0 10px !important; -webkit-text-stroke: 0 !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-big { font-size: clamp(17px, 1.3vw, 19px) !important; line-height: 1.42 !important; font-weight: 500 !important; letter-spacing: -.012em !important; -webkit-text-stroke: 0 !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-big strong { font-weight: 650 !important; }
@@ -3942,7 +3942,7 @@ html .site-scope.site-scope.site-scope main .pt .pt-app img { width: 1.2em; heig
   html .site-scope.site-scope.site-scope main .vr-card:not(.is-on) .vr-thumb { box-shadow: none !important; }
 }
 
-/* „Ein Tag mit Fendara“ h2 wieder größer (20:36) */
+/* „Ein Tag mit Stundello“ h2 wieder größer (20:36) */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl-head .fsl-title { font-size: clamp(32px, 3.6vw, 52px) !important; line-height: 1.08 !important; }
 
 /* Alle Startseiten-h2 gleich groß (20:37), etwas größer als zuvor; h1 mobil minimal größer. */
@@ -3974,7 +3974,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .avs-ring, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .avs-orbit, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .avs-spin, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .avs-dots3 { display: none !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .avs-chat { gap: 12px; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av :is(.avs-ai, .avs-hd, .avs-plan, .avs-s2 li, .avs-logos li, .avs-sec li) { background: #fff !important; box-shadow: 0 1px 2px rgba(20,22,26,.05), 0 10px 26px -14px rgba(20,22,26,.2) !important; }
-html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av :is(.avs-ai, .avs-hd, .avs-plan, .avs-s2 li, .avs-logos li, .avs-sec li) { background: #0d1528 !important; box-shadow: 0 1px 0 rgba(255,255,255,.05) inset !important; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av :is(.avs-ai, .avs-hd, .avs-plan, .avs-s2 li, .avs-logos li, .avs-sec li) { background: rgba(255,255,255,.075) !important; box-shadow: 0 1px 0 rgba(255,255,255,.05) inset !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .avs-me { box-shadow: 0 10px 26px -12px rgba(20,22,26,.45) !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .avs-ai { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 6px 18px 18px 18px; font-size: 15.5px; font-weight: 650; letter-spacing: -.01em; color: var(--color-ink); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .avs-hd { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; font-size: 15.5px; color: var(--color-ink); }
@@ -4398,7 +4398,7 @@ html.dark .site-scope.site-scope main .kp-more { color: #6aa6ff; }
 /* Wortmarke im Footer wie im Kopf: dick */
 html .site-scope.site-scope .site-foot .site-foot-mark .wordmark { font-weight: 800 !important; letter-spacing: -.055em !important; -webkit-text-stroke: .5px currentColor; }
 
-/* "Fendara App" im Satz: nur das Logo (Punktkugel in Textfarbe), größer, auf der Zeile */
+/* "Stundello App" im Satz: nur das Logo (Punktkugel in Textfarbe), größer, auf der Zeile */
 html .site-scope.site-scope.site-scope main .pt .pt-app { display: inline; white-space: nowrap; gap: 0; margin: 0 0 0 .04em; }
 html .site-scope.site-scope.site-scope main .pt .pt-app .pt-logo { display: inline-block; width: 1.36em; height: 1.36em; margin: 0 .1em 0 0; vertical-align: -.3em; background: currentColor; -webkit-mask: url(/icons/fav-site-dm-192.png?v=69) center / contain no-repeat; mask: url(/icons/fav-site-dm-192.png?v=69) center / contain no-repeat; transform: none; box-shadow: none; }
 html .site-scope.site-scope.site-scope main .pt .pt-app > span { display: inline; }
@@ -4438,7 +4438,7 @@ html .site-scope.site-scope.site-scope main .pt .pt-app > span { display: inline
 @media (max-width: 719px) { .afm .fb-orb { --R: 104px; --L: 62px; --Z: 120px; height: 380px; perspective: 800px; } .afm .fb-orb .fb-orb-ai { transform: scale(.8); } }
 @media (prefers-reduced-motion: reduce) { .afm .fb-orb > .fb-orb-cam, .afm .fb-orb .fb-orb-ring, .afm .fb-orb .fb-orb-l { animation: none; } .afm .fb-orb > .fb-orb-cam { transform: rotateX(-14deg); } }
 
-/* Sicher mit Fendara: vier Karten mit kleiner Zeichnung */
+/* Sicher mit Stundello: vier Karten mit kleiner Zeichnung */
 .afm .fb-sec4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; width: 100%; max-width: 840px; }
 html .site-scope.site-scope.site-scope main .afm .fb-sc { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: none; padding: 22px 22px 24px; border-radius: 26px; background: var(--color-fill); box-shadow: none; text-align: left; }
 html .site-scope.site-scope.site-scope main .afm .fb-sc b { font-size: 20px; line-height: 1.15; font-weight: 800; letter-spacing: -.028em; }
@@ -4809,8 +4809,8 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-card .sg-vis { height: 348px; margin: 0 !important; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-card .sg-geo { flex: 1 1 0; min-height: 0; aspect-ratio: auto; border-radius: 20px; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-card .sg-c { background: #fff !important; border-radius: 20px; box-shadow: 0 16px 30px -20px rgba(18, 28, 70, .34) !important; }
-html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-card { background-color: #070c1a !important; background-image: radial-gradient(120% 52% at 0% 0%, rgba(31, 107, 255, .10), transparent 64%); }
-html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-card .sg-c { background: #0d1528 !important; box-shadow: none !important; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-card { background-color: rgba(255,255,255,.085) !important; background-image: radial-gradient(120% 52% at 0% 0%, rgba(31, 107, 255, .10), transparent 64%); }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-card .sg-c { background: rgba(255,255,255,.075) !important; box-shadow: none !important; }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-card .sg-geo { background: #0a1224; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-ort { display: flex; align-items: center; gap: 14px; min-height: 78px; padding: 12px 16px 12px 12px; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-logos { flex: none; display: flex; align-items: center; gap: 8px; }
@@ -4837,8 +4837,8 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-scene-app { justify-content: flex-start; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-duo { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 8px; border-radius: 30px; background: color-mix(in srgb, var(--color-ink) 5%, transparent); box-sizing: border-box; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-duo .bz-el.bz-live { position: relative; flex: 1 1 0; width: 100% !important; max-height: 270px; border-radius: 22px; background: #fff !important; box-shadow: 0 14px 26px -20px rgba(18, 28, 70, .34) !important; }
-html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-duo { background: #070c1a; }
-html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-duo .bz-el.bz-live { background: #0d1528 !important; box-shadow: none !important; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-duo { background: rgba(255,255,255,.085); }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-duo .bz-el.bz-live { background: rgba(255,255,255,.075) !important; box-shadow: none !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-duo .bz-pp { position: absolute !important; right: 10px !important; top: 10px !important; z-index: 8; width: 24px; height: 24px; opacity: .6; background: color-mix(in srgb, var(--color-ink) 9%, transparent) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: var(--color-ink); box-shadow: none !important; transition: opacity .2s ease, background-color .2s ease; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-duo .bz-pp:hover { opacity: 1; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-duo .bz-pp svg { width: 8px; height: 8px; }
@@ -4855,15 +4855,15 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 
 /* ===== 23:20 Midnight: ein einziges tiefes Blau, fast Schwarz, für Seite und App ===== */
 html.dark, html.dark .site-scope, html.dark:has(.site-scope), html.dark .site-scope.site-scope.site-scope.site-scope {
-  --mn-0: #01030a; --mn-1: #070c1a; --mn-2: #0d1528; --mn-3: #141e36; --mn-ln: #131c32;
-  --color-paper: #01030a; --color-fill: #070c1a; --page-card: #070c1a; --color-line: #131c32; --color-divider: #050911;
-  --color-primary-soft: #101a31; --color-primary-faint: #0a1122; --color-secondary-soft: #121b33;
+  --mn-0: #05003f; --mn-1: rgba(255,255,255,.085); --mn-2: rgba(255,255,255,.075); --mn-3: rgba(255,255,255,.12); --mn-ln: rgba(255,255,255,.14);
+  --color-paper: #05003f; --color-fill: rgba(255,255,255,.085); --page-card: rgba(255,255,255,.085); --color-line: rgba(255,255,255,.14); --color-divider: rgba(255,255,255,.07);
+  --color-primary-soft: rgba(255,255,255,.11); --color-primary-faint: rgba(255,255,255,.07); --color-secondary-soft: rgba(255,255,255,.10);
 }
-html.dark:has(.site-scope), html.dark:has(.site-scope) body, html.dark .site-scope.site-scope.site-scope.site-scope { background-color: #01030a; }
-html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(.fsl-card, .afm .afm-stage, .sg-card, .kp-c, .uzb, .vr-stage[data-modus="app"]) { background: #070c1a !important; }
-html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sk { background: linear-gradient(160deg, #101a31, #0a1122) !important; }
-html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(.bz-el, .bz-obj, .av-vis, .avs-ai, .avs-hd, .avs-plan, .avs-me, .afm .fb-obj, .afm .fb-sc, .afm .fb-foto) { background-color: #0d1528 !important; }
-html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .bzl-seg i { background: #141e36; }
+html.dark:has(.site-scope), html.dark:has(.site-scope) body, html.dark .site-scope.site-scope.site-scope.site-scope { background-color: #05003f; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(.fsl-card, .afm .afm-stage, .sg-card, .kp-c, .uzb, .vr-stage[data-modus="app"]) { background: rgba(255,255,255,.085) !important; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sk { background: linear-gradient(160deg, rgba(255,255,255,.11), rgba(255,255,255,.07)) !important; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(.bz-el, .bz-obj, .av-vis, .avs-ai, .avs-hd, .avs-plan, .avs-me, .afm .fb-obj, .afm .fb-sc, .afm .fb-foto) { background-color: rgba(255,255,255,.075) !important; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .bzl-seg i { background: rgba(255,255,255,.12); }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(1, 3, 10, .55), rgba(1, 6, 22, .42)); mix-blend-mode: normal; }
 
 /* 23:25 Feinschliff Schutz */
@@ -4924,12 +4924,12 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage .fb-ph img { height: calc(var(--sh) - 44px) !important; width: auto; max-width: 150px; object-fit: contain !important; }
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage .fb-ph { width: auto !important; }
 }
-html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage { background: #070c1a !important; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage { background: rgba(255,255,255,.085) !important; }
 
-/* 00:10 Umzug-Band: schmaler, volle Höhe, Grafik mit sich auflösenden Punkten (alte Dateien -> Aven -> Fendara, eingeladen) */
+/* 00:10 Umzug-Band: schmaler, volle Höhe, Grafik mit sich auflösenden Punkten (alte Dateien -> Aven -> Stundello, eingeladen) */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb { max-width: 1120px; margin-left: auto; margin-right: auto; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-in { align-items: stretch !important; padding: clamp(32px, 4vw, 56px) clamp(24px, 4vw, 56px) !important; background: var(--color-fill) !important; }
-html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-in { background: #070c1a !important; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-in { background: rgba(255,255,255,.085) !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-tx { align-self: center; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-vis { display: block !important; min-height: 480px; }
 .ub { position: relative; width: 100%; height: 100%; min-height: 480px; color: var(--color-ink); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.2fr); align-items: center; gap: 8px; }
@@ -4937,12 +4937,12 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 .ub-files { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .ub-file { display: inline-flex; align-items: center; padding: 12px 16px; border-radius: 14px; background: var(--color-paper, #fff); color: var(--color-ink); font-size: 15px; font-weight: 700; letter-spacing: -.015em; box-shadow: 0 8px 22px -14px rgba(10, 20, 50, .35); transition: opacity .55s ease, filter .55s ease, transform .55s ease; }
 .ub-file.is-weg { opacity: .12; filter: blur(5px); transform: scale(.94) translateX(-6px); }
-html.dark .ub-file { background: #0d1528; box-shadow: none; }
+html.dark .ub-file { background: rgba(255,255,255,.075); box-shadow: none; }
 .ub-iris { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 6px; opacity: .55; transition: opacity .5s ease, transform .5s ease; }
 .ub-iris.is-aktiv { opacity: 1; transform: scale(1.08); }
 .ub-iris small { font-size: 13.5px; font-weight: 700; color: var(--site-gray); white-space: nowrap; }
 .ub-app { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 26px; background: var(--color-paper, #fff); box-shadow: 0 18px 44px -26px rgba(10, 20, 50, .4); }
-html.dark .ub-app { background: #0d1528; box-shadow: none; }
+html.dark .ub-app { background: rgba(255,255,255,.075); box-shadow: none; }
 .ub-app-h { display: flex; align-items: center; gap: 8px; padding: 2px 4px 6px; font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
 .ub-row { position: relative; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 8px 14px 8px 10px; border-radius: 16px; background: color-mix(in srgb, var(--color-ink) 5%, transparent); font-size: 15px; font-weight: 700; letter-spacing: -.015em; opacity: .28; transform: scale(.985); transition: opacity .5s ease, transform .5s cubic-bezier(.2, 1.2, .3, 1), background-color .4s ease; }
 .ub-row > i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--color-ink) 12%, transparent); color: transparent; transition: background-color .35s ease, color .35s ease; }
@@ -4982,8 +4982,8 @@ html .site-scope.site-scope.site-scope .site-foot .site-foot-stores .store-badge
 html .site-scope.site-scope.site-scope .site-foot .site-foot-stores .store-badge small { font-size: 8.5px; font-weight: 600; letter-spacing: .01em; opacity: .62; }
 html .site-scope.site-scope.site-scope .site-foot .site-foot-stores .store-badge b { margin-top: 2px; font-size: 14px; font-weight: 700; letter-spacing: -.02em; }
 html .site-scope.site-scope.site-scope .site-foot .site-foot-stores .store-badge > svg { width: auto; height: 18px; }
-html.dark .site-scope.site-scope.site-scope .site-foot .site-foot-stores .store-badge { background: #070c1a !important; color: #e9edf7 !important; }
-html.dark .site-scope.site-scope.site-scope .site-foot .site-foot-stores .store-badge:hover { background: #0d1528 !important; }
+html.dark .site-scope.site-scope.site-scope .site-foot .site-foot-stores .store-badge { background: rgba(255,255,255,.085) !important; color: #e9edf7 !important; }
+html.dark .site-scope.site-scope.site-scope .site-foot .site-foot-stores .store-badge:hover { background: rgba(255,255,255,.075) !important; }
 
 /* 23:45 Hero: Konnektoren-Satz mit Logos im selben T1-Textblock, gleiche Größe und Farbe */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .hero-stage .hero-sub .hero-sub-a, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .hero-stage .hero-sub .hero-sub-b { display: inline !important; margin: 0 !important; font-size: inherit !important; font-weight: 700 !important; line-height: inherit !important; letter-spacing: inherit !important; color: var(--color-ink) !important; }
@@ -5020,7 +5020,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 
 /* 01:50 KI-Seite im neuen Stil: ruhige Flächen, sehr kräftige Schrift, Midnight im Dunkelmodus */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx { --kx-fill: var(--color-fill); --kx-inner: var(--color-paper, #fff); --kx-w: 1120px; width: 100%; max-width: var(--kx-w); margin: 0 auto; padding-left: 20px; padding-right: 20px; box-sizing: border-box; }
-html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx { --kx-fill: #070c1a; --kx-inner: #0d1528; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx { --kx-fill: rgba(255,255,255,.085); --kx-inner: rgba(255,255,255,.075); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-sec { padding-top: clamp(72px, 10vw, 140px); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-kopf { padding-top: clamp(120px, 16vw, 200px); text-align: center; display: flex; flex-direction: column; align-items: center; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-h1 { margin: 0; font-size: clamp(46px, 7.4vw, 96px) !important; line-height: 1.03 !important; font-weight: 800 !important; letter-spacing: -.045em !important; color: var(--color-ink); text-wrap: balance; max-width: 15ch; }
@@ -5073,7 +5073,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tf { margin-top: clamp(32px, 4vw, 52px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc { padding: 26px 26px 28px; border-radius: 22px; background: var(--kx-fill); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top { background: color-mix(in srgb, var(--color-ink) 9%, var(--color-paper, #fff)); }
-html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top { background: #141e36; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top { background: rgba(255,255,255,.12); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.03em; color: var(--color-ink); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc p { margin: 10px 0 0; font-size: var(--ty-t2) !important; font-weight: 640 !important; line-height: 1.45 !important; color: var(--site-gray); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tf-link { margin-top: 26px; text-align: center; font-size: 18px; font-weight: 670; }
@@ -5130,3 +5130,158 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx
 @media (max-width: 560px) {
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-1, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-2, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-3, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-4, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-5 { grid-column: span 1; min-height: 0; }
 }
+
+/* 03:00 Docs-Start im neuen Stil */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-home { --dn-fill: var(--color-fill); --dn-inner: var(--color-paper, #fff); width: 100%; max-width: 1180px; margin: 0 auto; padding: clamp(120px, 14vw, 190px) 20px clamp(80px, 9vw, 130px); box-sizing: border-box; text-align: center; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-home { --dn-fill: rgba(255,255,255,.085); --dn-inner: rgba(255,255,255,.075); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-h1 { margin: 0 auto; max-width: 12ch; font-size: clamp(46px, 7.4vw, 96px) !important; line-height: 1.03 !important; font-weight: 800 !important; letter-spacing: -.045em !important; color: var(--color-ink); text-wrap: balance; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-h1 span { color: var(--site-gray); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-search { max-width: 620px; width: 100%; height: 60px; margin: clamp(26px, 3vw, 40px) auto 0; padding: 0 16px 0 24px; border: 0; border-radius: 999px; background: var(--dn-fill); font-size: 18px; font-weight: 650; color: var(--site-gray); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-n { margin: 16px 0 0; font-size: 16px; font-weight: 650; color: var(--site-gray); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-grid { margin-top: clamp(48px, 6vw, 80px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; text-align: left; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-tile { display: flex; flex-direction: column; padding: clamp(24px, 2.6vw, 32px); border-radius: clamp(22px, 2.6vw, 30px); background: var(--dn-fill); scroll-margin-top: 110px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-tile img { width: 72px; height: 72px; object-fit: contain; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-t { margin: 26px 0 0; font-size: clamp(25px, 2.3vw, 30px) !important; line-height: 1.1 !important; font-weight: 800 !important; letter-spacing: -.034em !important; color: var(--color-ink); text-wrap: balance; overflow-wrap: anywhere; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-t a { color: inherit; text-decoration: none; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-b { margin: 10px 0 0; font-size: var(--ty-t2) !important; line-height: 1.42 !important; font-weight: 640 !important; letter-spacing: -.012em !important; color: var(--site-gray); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-tile ul { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-tile li a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 14px; background: var(--dn-inner); font-size: 16px; font-weight: 720; letter-spacing: -.012em; color: var(--color-ink); text-decoration: none; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-tile li a:hover { color: var(--site-link); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-home .docs-ask { margin-top: clamp(72px, 9vw, 120px); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-home .docs-ask-h { margin: 0 auto; max-width: 20ch; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.1; font-weight: 800; letter-spacing: -.034em; color: var(--color-ink); text-wrap: balance; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-home .docs-ask .lead-soft { color: var(--site-gray); }
+@media (max-width: 980px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-grid { grid-template-columns: minmax(0, 1fr); } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-h1 { font-size: 44px !important; } }
+
+/* 11:10 Aven: mehr Abstand nach oben zum Bild, Knall kleiner; graue Satzteile gleich groß wie die schwarzen */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main section.av { padding-top: clamp(150px, 24svh, 260px) !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .welt .welt-text p.welt-big .welt-grau { font-size: inherit !important; line-height: inherit !important; font-weight: inherit !important; letter-spacing: inherit !important; }
+
+/* 11:20 Menü: weiches Ein- und Ausfahren, Scrollen bis ganz unten */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-menu { transform-origin: 50% 0; opacity: 0; visibility: hidden; transform: translateY(-14px) scale(.985); pointer-events: none; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)) !important; transition: opacity .28s cubic-bezier(.4,0,.2,1), transform .4s cubic-bezier(.22,.9,.3,1), visibility 0s linear .4s; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-menu.is-open { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity .3s cubic-bezier(.22,.9,.3,1), transform .5s cubic-bezier(.22,.9,.3,1), visibility 0s; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-menu .sm-nav a, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-menu nav a { opacity: 0; transform: translateY(10px); transition: opacity .4s ease, transform .5s cubic-bezier(.22,.9,.3,1); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-menu.is-open .sm-nav a, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-menu.is-open nav a { opacity: 1; transform: none; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-menu.is-open nav a:nth-child(2) { transition-delay: .03s; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-menu.is-open nav a:nth-child(3) { transition-delay: .06s; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-menu.is-open nav a:nth-child(4) { transition-delay: .09s; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-menu.is-open nav a:nth-child(5) { transition-delay: .12s; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-menu.is-open nav a:nth-child(6) { transition-delay: .15s; }
+@media (prefers-reduced-motion: reduce) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-menu, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-menu a { transition: none !important; transform: none !important; } }
+
+/* 11:20 Aven-Film mobil: Bühne hoch genug, damit die Sprechblasen oben nicht abgeschnitten werden */
+@media (max-width: 640px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage { min-height: 580px; justify-content: flex-start; } }
+
+/* 11:40 KI: H1 neu, Tarife als Preiskarten (Free ohne KI, Plus mit KI, Ultra plant selbst) */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-h1 { max-width: 13ch !important; font-size: clamp(42px, 7.4vw, 100px) !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-h1 .lead-soft { display: block; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tf { margin-top: clamp(32px, 4vw, 56px); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc { position: relative; display: flex; flex-direction: column; padding: clamp(24px, 2.6vw, 34px); border-radius: clamp(22px, 2.6vw, 30px); background: var(--kx-fill); min-height: 380px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc-chip { align-self: flex-start; padding: 7px 14px; border-radius: 999px; background: var(--kx-inner); font-size: 14px; font-weight: 740; color: var(--color-ink); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-aus .kx-tfc-chip { color: var(--site-gray); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc-n { display: block; margin-top: 28px; font-size: clamp(26px, 2.4vw, 32px); font-weight: 800; letter-spacing: -.034em; color: var(--color-ink); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc-p { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc-p strong { font-size: clamp(44px, 4.4vw, 64px); line-height: 1; font-weight: 800; letter-spacing: -.045em; color: var(--color-ink); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc-p small { font-size: 15px; font-weight: 650; color: var(--site-gray); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc p { margin: auto 0 0; padding-top: 22px; font-size: var(--ty-t2) !important; line-height: 1.42 !important; font-weight: 640 !important; letter-spacing: -.012em !important; color: var(--site-gray); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-aus { opacity: .92; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top { background: var(--color-ink); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top .kx-tfc-n, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top .kx-tfc-p strong { color: var(--color-paper, #fff); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top .kx-tfc-p small, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top p { color: color-mix(in srgb, var(--color-paper, #fff) 62%, transparent); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top .kx-tfc-chip { background: color-mix(in srgb, var(--color-paper, #fff) 16%, transparent); color: var(--color-paper, #fff); }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top { background: #eef0f6; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top .kx-tfc-n, html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top .kx-tfc-p strong { color: #0a1024; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top .kx-tfc-p small, html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top p { color: #5a6178; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top .kx-tfc-chip { background: #dfe3ee; color: #0a1024; }
+@media (max-width: 900px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tf { grid-template-columns: minmax(0, 1fr); } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc { min-height: 0; } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc p { margin-top: 0; } }
+@media (max-width: 560px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-h1 { font-size: 40px !important; max-width: 12ch !important; } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-kopf { padding-bottom: 270px; } }
+
+@media (max-width: 560px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-h1 { font-size: 36px !important; max-width: 14ch !important; } }
+
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-more { display: inline-flex; align-items: center; height: 48px; }
+
+/* 11:50 Aven-Film mobil: feste Bühnenhöhe hoch genug für alle Szenen */
+@media (max-width: 640px) {
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm { --sh: 668px; }
+}
+
+
+/* ===== 17.12. Company: drittes Website-Theme — Studio-Grau, mattweißes Frostglas, tiefes Indigo, Kupfer (Farbwelt eines Produktfotos) ===== */
+html.company, html.company .site-scope, html.company:has(.site-scope), html.company .site-scope.site-scope.site-scope.site-scope {
+  --cp-ind: #161a4c; --cp-ind-2: #2b3585; --cp-cu: #d98a63; --cp-cu-2: #c4673c; --cp-frost: #f3f3f6;
+  --color-paper: #dcdde2; --color-fill: #eeeff3; --page-card: #eeeff3;
+  --color-ink: #161a4c; --color-soft: #555a86; --color-faint: #8387a6;
+  --color-line: #c8cad4; --color-divider: #d2d4dc;
+  --color-primary: #161a4c; --color-accent: #161a4c; --color-petrol: #161a4c;
+  --color-primary-soft: #e6e3ec; --color-primary-faint: #eae9ef; --color-secondary-soft: #e3e2ea;
+  --site-link: #2f3cae; --site-link-h: #222c8c; --color-copper: #2f3cae; --site-gray: #8b8fae;
+}
+html.company:has(.site-scope), html.company:has(.site-scope) body { background-color: #dcdde2; background-image: none; }
+html.company .site-scope.site-scope.site-scope.site-scope {
+  background-color: #dcdde2;
+  background-image: radial-gradient(75% 100% at 50% 0%, rgba(43, 53, 133, .14), transparent 72%), radial-gradient(95% 100% at 50% 100%, rgba(217, 138, 99, .30), transparent 72%);
+  background-size: 100% 1000px, 100% 820px; background-position: top, bottom; background-repeat: no-repeat;
+}
+
+/* Company: harte Schwarztöne werden Indigo, Hauptknöpfe mit leichtem Verlauf, Kupfer als Lichtkante */
+html.company [class*="bg-[#17181c]"], html.company .site-scope .hero-ap-btn.is-dark, html.company .hero-card-play, html.company .site-scope main .vr-modus button.is-on,
+html.company .site-scope .sz-body .site-arrow-link, html.company .site-scope .site-foot .site-foot-stores .store-badge, html.company .storebar .store-badge { background: #161a4c !important; color: #fff !important; }
+html.company .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-btn, html.company .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-btn, html.company .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-nav-in .site-btn { background: linear-gradient(180deg, #2b3585 0%, #161a4c 100%) !important; color: #fff !important; box-shadow: 0 10px 24px -14px rgba(22, 26, 76, .9), inset 0 1px 0 rgba(255, 255, 255, .18); }
+html.company .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-btn *, html.company .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-btn * { color: #fff !important; background: none !important; }
+html.company .site-scope [class*="bg-ink"] { background-color: #161a4c; }
+html.company .site-scope [class*="bg-ink"]:where(.text-white) { color: #fff; }
+
+/* Company: der hervorgehobene Tarif wie das Produkt — Indigo oben, Kupferlicht unten */
+html.company .site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top { background: radial-gradient(90% 65% at 50% 118%, rgba(232, 150, 104, .95), rgba(232, 150, 104, 0) 72%), linear-gradient(172deg, #3a46a6 0%, #1c2262 55%, #161a4c 100%) !important; }
+html.company .site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top :is(.kx-tfc-n, .kx-tfc-p, .kx-tfc-p strong, p, h3, small, span) { color: #fff !important; }
+html.company .site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top :is(p, small) { color: rgba(255, 255, 255, .78) !important; }
+html.company .site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top .kx-tfc-chip, html.company .site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top .kx-tfc-c { background: rgba(255, 255, 255, .18) !important; color: #fff !important; }
+html.company [class~="bg-primary"] { background-color: #161a4c !important; color: #fff !important; }
+html.company:not(.hero-on) body:has(.hero-stage) .site-head { background: linear-gradient(180deg, rgba(222, 223, 228, .94), rgba(222, 223, 228, .82)) !important; }
+html.company:not(.hero-on) body:has(.hero-stage) .site-head .site-btn { box-shadow: none !important; }
+
+
+/* ===== 17.12. Stundello-Hintergrund (Stefan, Branding-Plan Fassung 2): EIN Verlauf für die ganze Marke =====
+   Dunkel: voller Verlauf Tiefblau/Violett → Blau → Türkis → Pfirsich (Milchglas, weich, ohne Muster).
+   Hell: fast Weiß mit zarten Pastell-Schimmern (Hellblau/Türkis links, Pfirsich unten rechts).
+   Eine Fläche (fixiert hinter allem), Farblogik in Variablen; Karten sind im Dunkeln Milchglas. */
+html {
+  --st-dark:
+    radial-gradient(70% 55% at 6% 100%, rgba(236, 140, 104, .95) 0%, rgba(236, 140, 104, 0) 62%),
+    radial-gradient(60% 50% at 96% 100%, rgba(238, 146, 110, .9) 0%, rgba(238, 146, 110, 0) 60%),
+    radial-gradient(70% 38% at 52% 92%, rgba(80, 172, 180, .85) 0%, rgba(80, 172, 180, 0) 70%),
+    radial-gradient(60% 40% at 12% 66%, rgba(58, 98, 170, .9) 0%, rgba(58, 98, 170, 0) 70%),
+    radial-gradient(55% 40% at 92% 58%, rgba(72, 140, 190, .85) 0%, rgba(72, 140, 190, 0) 70%),
+    radial-gradient(60% 38% at 88% 30%, rgba(40, 50, 160, .8) 0%, rgba(40, 50, 160, 0) 70%),
+    radial-gradient(50% 30% at 10% 14%, rgba(70, 40, 130, .55) 0%, rgba(70, 40, 130, 0) 70%),
+    linear-gradient(180deg, #040038 0%, #06004a 20%, #0b0b68 38%, #1a2c8c 54%, #2f5aa6 68%, #5a9db0 82%, #b69f93 100%);
+  --st-light:
+    radial-gradient(48% 38% at 0% 16%, rgba(202, 220, 246, .95) 0%, rgba(202, 220, 246, 0) 72%),
+    radial-gradient(34% 30% at 0% 44%, rgba(179, 218, 225, .85) 0%, rgba(179, 218, 225, 0) 72%),
+    radial-gradient(52% 40% at 100% 104%, rgba(255, 186, 154, .95) 0%, rgba(255, 186, 154, 0) 72%),
+    radial-gradient(34% 26% at 100% 82%, rgba(254, 226, 213, .9) 0%, rgba(254, 226, 213, 0) 72%),
+    radial-gradient(40% 24% at 30% 104%, rgba(222, 240, 243, .9) 0%, rgba(222, 240, 243, 0) 72%),
+    linear-gradient(#fff, #fff);
+}
+html:has(.site-scope)::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--st-light); }
+html.dark:has(.site-scope)::before { background: var(--st-dark); }
+html.company:has(.site-scope)::before { display: none; }
+html:not(.company):has(.site-scope) { background-color: #fff; background-image: none; }
+html.dark:has(.site-scope) { background-color: #05003f !important; background-image: none; }
+html:not(.company):has(.site-scope) body { background-color: transparent !important; background-image: none; }
+html:not(.company) .site-scope.site-scope.site-scope.site-scope, html:not(.company) .site-scope.site-scope.site-scope.site-scope:where(.bg-paper), html:not(.company) .site-scope .bg-paper:not(.site-menu):not(.site-head) { background-color: transparent !important; background-image: none; }
+
+/* S-Zeichen: im Hellen die Farb-Version (Glas), im Dunkeln die Weiß-Version */
+.st-mark { display: inline-flex; flex: none; line-height: 0; }
+.st-mark .st-s { display: block; }
+html.dark .st-mark-auto .st-s-farbe, html:not(.dark) .st-mark-auto .st-s-weiss { display: none; }
+/* Schriftzug: klein, leicht abgerundete Sans, enge Laufweite (max. ca. +2 %) */
+html .site-scope.site-scope .wordmark, html .site-scope.site-scope .site-head .site-brand .wordmark, html .site-scope.site-scope .site-foot .site-foot-mark .wordmark { font-weight: 600 !important; letter-spacing: -.012em !important; -webkit-text-stroke: 0 !important; text-transform: none; }
+html .site-scope.site-scope .site-head .site-brand { gap: 9px !important; align-items: center; }
+html .site-scope.site-scope .site-head .site-brand { top: 0 !important; }
+html:not(.company) .site-scope.site-scope.site-scope .vr-pin { background: transparent !important; }
+
+/* Dunkel auf dem Verlauf: Text weiß in Stufen, Karten als Milchglas mit feinem Ring */
+html.dark, html.dark .site-scope, html.dark:has(.site-scope), html.dark .site-scope.site-scope.site-scope.site-scope.site-scope { --color-soft: rgba(255, 255, 255, .82); --site-soft: rgba(255, 255, 255, .82); --color-faint: rgba(255, 255, 255, .6); --site-gray: rgba(255, 255, 255, .62); --color-ink: #fff; --site-link: #a9ccff; --site-link-h: #d0e2ff; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(.fsl-card, .afm .afm-stage, .sg-card, .kp-c, .uzb-in, .vr-stage[data-modus="app"], .kx-tile, .kx-tfc, .kx-wk, .dn-tile, .pt-card, .bzl-card, .kx-ab) { backdrop-filter: blur(22px) saturate(1.25); -webkit-backdrop-filter: blur(22px) saturate(1.25); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15) !important; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top { background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .1)) !important; }

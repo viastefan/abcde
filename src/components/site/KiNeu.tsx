@@ -12,11 +12,18 @@ import { useInView } from "./useInView";
  * Woche, Fähigkeiten, Sicherheit, Tarife.
  */
 
+/** Alle Sätze schwarz, nur der letzte grau (H1: „Ein Satz. Aven plant die Woche. Du gibst nur frei.“). */
+function letzterSatzGrau(text: string) {
+  const m = /^(.+[.!?„“»«])\s+([^.!?]+[.!?“”]?)$/.exec(text.trim());
+  if (!m) return text;
+  return (<>{m[1]} <span className="lead-soft">{m[2]}</span></>);
+}
+
 export function KiKopf() {
   const { t } = useT();
   return (
     <section className="kx kx-kopf">
-      <h1 className="kx-h1">{splitLead(t("site.kx.h1"))}</h1>
+      <h1 className="kx-h1">{letzterSatzGrau(t("site.kx.h1"))}</h1>
       <p className="kx-t1">{t("site.kx.lead")}</p>
       <div className="kx-acts">
         <Link href="/register?von=ki" className="site-btn kx-btn">{t("site.cta.start")}</Link>
@@ -131,21 +138,28 @@ export function KiSicher() {
   );
 }
 
-export function KiTarife({ names }: { names: { free: string; team: string; ultra: string } }) {
+export function KiTarife({ preise }: { preise: { free: string; team: string; ultra: string; teamP: string; ultraP: string } }) {
   const { t } = useT();
+  const karten = [
+    { id: "free", name: preise.free, preis: "0 €", sub: t("site.kx.tf.forever"), chip: t("site.kx.tf.c0"), text: t("site.kx.tf.free"), aus: true },
+    { id: "team", name: preise.team, preis: preise.teamP, sub: t("site.kx.tf.per"), chip: t("site.kx.tf.c1"), text: t("site.kx.tf.team"), top: true },
+    { id: "ultra", name: preise.ultra, preis: preise.ultraP, sub: t("site.kx.tf.per"), chip: t("site.kx.tf.c2"), text: t("site.kx.tf.ultra") },
+  ];
   return (
     <section className="kx kx-sec">
-      <h2 className="kx-h kx-h-mitte">{t("site.ki.tf.h")}</h2>
+      <h2 className="kx-h kx-h-mitte">{splitLead(t("site.kx.tf.h"))}</h2>
       <div className="kx-tf">
-        {(["free", "team", "ultra"] as const).map((k) => (
-          <div key={k} className={`kx-tfc${k === "ultra" ? " is-top" : ""}`}>
-            <b>{names[k]}</b>
-            <p>{t(`site.ki.tf.${k}`)}</p>
-          </div>
+        {karten.map((c) => (
+          <article key={c.id} className={`kx-tfc${c.top ? " is-top" : ""}${c.aus ? " is-aus" : ""}`}>
+            <span className="kx-tfc-chip">{c.chip}</span>
+            <b className="kx-tfc-n">{c.name}</b>
+            <div className="kx-tfc-p"><strong>{c.preis}</strong><small>{c.sub}</small></div>
+            <p>{c.text}</p>
+          </article>
         ))}
       </div>
       <div className="kx-tf-link">
-        <Link href="/preise" className="site-arrow-link">{t("site.nav.preise")} <span aria-hidden>→</span></Link>
+        <Link href="/preise" className="site-arrow-link">{t("site.kx.tf.all")} <span aria-hidden>→</span></Link>
       </div>
     </section>
   );

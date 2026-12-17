@@ -5,7 +5,7 @@ import { useT } from "@/lib/i18n/client";
 
 /**
  * Portrait-Kugel der Website (Muster: die Community-Kugel von
- * forma-si.de — für Fendara adaptiert: eigene Porträts, Farbwelt
+ * forma-si.de — für Stundello adaptiert: eigene Porträts, Farbwelt
  * Weiß/Blau/Violett, kein Orange). 24 echte Portrait-Fotos
  * (Unsplash, Nachweis in public/kugel/CREDITS.md — Symbolbilder,
  * keine Kunden) ordnen sich als überlappendes Cluster (Fibonacci-

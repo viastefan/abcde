@@ -47,7 +47,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
         >
           <p style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>Das hat kurz geklemmt.</p>
           <p style={{ fontSize: 15, lineHeight: 1.5, color: "#5a5f6a", marginTop: 8, maxWidth: 340 }}>
-            Fendara konnte nicht starten. Deine Daten sind sicher gespeichert.
+            Stundello konnte nicht starten. Deine Daten sind sicher gespeichert.
           </p>
           <button
             type="button"

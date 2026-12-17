@@ -4,7 +4,7 @@ import type { Region } from "@/lib/region";
  * Stadtseiten im Blog (Stefan, 16.12.2026): gefunden werden, wenn jemand vor Ort nach einer
  * Reinigungs-App sucht. Jede Stadt trägt eigenen Inhalt (was dort geputzt wird, was die Planung
  * besonders macht, Stadtteile, Kammer, Feiertage). Keine erfundenen Kunden, keine Filialen:
- * Fendara ist eine App und hat kein Büro in diesen Städten.
+ * Stundello ist eine App und hat kein Büro in diesen Städten.
  */
 export type Stadt = {
   slug: string;
@@ -106,7 +106,7 @@ export const STAEDTE: Stadt[] = [
     tipp: "Fasse Häuser einer Verwaltung zu einer Tour zusammen und schick ihr am Monatsende einen Bericht für alle." },
   { slug: "aachen", name: "Aachen", region: d("NW"), kammer: "Handwerkskammer Aachen", teile: ["Burtscheid", "Brand", "Laurensberg", "Eilendorf", "Haaren"], objekte: ["Hochschule und Institute", "Kliniken", "Printen und Lebensmittel", "Hotels"],
     eigen: "Aachen grenzt an Belgien und die Niederlande. Im Team kommen deshalb oft mehrere Sprachen zusammen, und manche Kollegin wohnt jenseits der Grenze, wo andere Feiertage gelten.",
-    tipp: "Fendara gibt es auf Deutsch, Englisch, Polnisch und Russisch. Jede Person stellt ihre Sprache selbst ein." },
+    tipp: "Stundello gibt es auf Deutsch, Englisch, Polnisch und Russisch. Jede Person stellt ihre Sprache selbst ein." },
   { slug: "braunschweig", name: "Braunschweig", region: d("NI"), kammer: "Handwerkskammer Braunschweig-Lüneburg-Stade", teile: ["Östliches Ringgebiet", "Weststadt", "Gliesmarode", "Stöckheim", "Lehndorf"], objekte: ["Forschung und Flughafen", "Automobilzulieferer", "Behörden", "Praxen"],
     eigen: "Forschungseinrichtungen und Zulieferer der Autoindustrie liegen hier dicht beieinander. Werksferien im Sommer sind die Zeit für Grundreinigungen, dann ist alles auf einmal fällig.",
     tipp: "Sammle Grundreinigungen schon im Frühjahr in einem eigenen Plan, sonst wollen alle Kunden dieselben drei Wochen." },
@@ -163,7 +163,7 @@ export const STAEDTE: Stadt[] = [
     tipp: "Zeig dem Team Stunden und Lohn offen in der App. Wer nicht nachfragen muss, bleibt länger." },
   { slug: "regensburg", name: "Regensburg", region: d("BY"), kammer: "Handwerkskammer Niederbayern-Oberpfalz", teile: ["Stadtamhof", "Kumpfmühl", "Burgweinting", "Prüfening", "Reinhausen"], objekte: ["Autowerk und Elektronik", "Uniklinikum", "Hotels in der Altstadt", "Praxen"],
     eigen: "Im Sommer legen an der Donau die Kreuzfahrtschiffe an und die Altstadt ist voll. Im Süden und Osten laufen Werke im Schichtbetrieb. Beides verlangt frühe und späte Einsätze am selben Tag.",
-    tipp: "Achte auf elf Stunden Ruhe zwischen Spät- und Frühschicht. Fendara warnt, bevor du speicherst." },
+    tipp: "Achte auf elf Stunden Ruhe zwischen Spät- und Frühschicht. Stundello warnt, bevor du speicherst." },
   { slug: "ingolstadt", name: "Ingolstadt", region: d("BY"), kammer: "Handwerkskammer für München und Oberbayern", teile: ["Friedrichshofen", "Haunwöhr", "Etting", "Oberhaunstadt", "Altstadt"], objekte: ["Automobilwerk und Zulieferer", "Klinikum", "Einkaufszentren", "Hotels"],
     eigen: "Der Takt der Stadt folgt dem Autowerk: Schichtwechsel, Werksferien, Brückentage. In den Werksferien im August fallen Unterhaltsreinigungen weg, dafür stehen Grundreinigungen an.",
     tipp: "Leg die Werksferien als eigenen Zeitraum an und biete Kunden dafür früh eine Grundreinigung an." },

@@ -1,12 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Iris from "./Iris";
+import StundelloS from "./StundelloS";
+import Logo from "./Logo";
 
 /**
- * Start der App (Stefan, 15.12.2026): die Logo-Kugel dreht sich (16.12.2026, vorher der Schriftzug). Rund 0,6 s, Tipp überspringt, einmal je Sitzung.
+ * Start der App (Stefan, 15.12.2026): das Stundello-Lockup (weißes S + Schriftzug) auf dem Markenverlauf (17.12.2026, vorher die Kugel). Rund 1,4 s, Klick überspringt, einmal je Sitzung.
  */
 const KEY = "schifta:welcomed";
+
+/** Markenverlauf dunkel (gleiche Farben wie --st-dark in site-head.css): tiefes Blau oben, Türkis, Pfirsich unten. */
+const SPLASH_BG =
+  "radial-gradient(70% 55% at 6% 100%, rgba(236,140,104,.95) 0%, rgba(236,140,104,0) 62%), radial-gradient(60% 50% at 96% 100%, rgba(238,146,110,.9) 0%, rgba(238,146,110,0) 60%), radial-gradient(70% 38% at 52% 92%, rgba(80,172,180,.85) 0%, rgba(80,172,180,0) 70%), radial-gradient(60% 40% at 12% 66%, rgba(58,98,170,.9) 0%, rgba(58,98,170,0) 70%), radial-gradient(55% 40% at 92% 58%, rgba(72,140,190,.85) 0%, rgba(72,140,190,0) 70%), radial-gradient(60% 38% at 88% 30%, rgba(40,50,160,.8) 0%, rgba(40,50,160,0) 70%), linear-gradient(180deg,#040038 0%,#06004a 20%,#0b0b68 38%,#1a2c8c 54%,#2f5aa6 68%,#5a9db0 82%,#b69f93 100%)";
 
 export default function WelcomeSplash() {
   // Steht schon im ersten Bild da: das Skript in layout.tsx setzt `is-welcome`, bevor etwas
@@ -55,20 +60,15 @@ export default function WelcomeSplash() {
     <div
       role="presentation"
       onClick={dismiss}
-      className={`welcome-splash fixed inset-0 z-[100] items-center justify-center bg-paper transition-opacity duration-[400ms] ${
+      className={`welcome-splash fixed inset-0 z-[100] items-center justify-center transition-opacity duration-[400ms] ${
         phase === "leave" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
+      style={{ background: SPLASH_BG }}
     >
-      <div className={`relative flex flex-col items-center ${phase === "leave" ? "splash-out" : "splash-in"}`}>
-        <Iris size={88} flow />
+      <div className={`relative flex items-center gap-[14px] ${phase === "leave" ? "splash-out" : "splash-in"}`}>
+        <StundelloS height={64} tone="weiss" />
+        <Logo size={58} tone="light" />
       </div>
-      <span
-        aria-hidden
-        className="pointer-events-none absolute left-0 right-0 text-center text-[11px] font-bold uppercase tracking-[0.3em] text-faint/80"
-        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 40px)" }}
-      >
-        Fendara
-      </span>
     </div>
   );
 }

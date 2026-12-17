@@ -123,7 +123,7 @@ export default function InviteSheetHost() {
     const url = `${window.location.origin}${path}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: "Einladung zu Fendara", url });
+        await navigator.share({ title: "Einladung zu Stundello", url });
         return;
       }
     } catch { /* abgebrochen → kopieren */ }

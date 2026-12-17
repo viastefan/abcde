@@ -871,7 +871,7 @@ struct LocationIntroSheet: View {
             Text(T("Standort nur beim Start und Ende"))
                 .font(Typo.title)
                 .foregroundStyle(Palette.ink)
-            Text(T("Fendara hält deinen Standort nur in dem Moment fest, in dem du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit."))
+            Text(T("Stundello hält deinen Standort nur in dem Moment fest, in dem du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit."))
                 .font(Typo.body)
                 .foregroundStyle(Palette.soft)
             Text(T("Dazwischen und im Hintergrund wird nichts geortet. Wenn du ablehnst, läuft deine Schicht trotzdem."))

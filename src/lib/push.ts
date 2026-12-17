@@ -190,7 +190,7 @@ export async function sendTestPush(email: string): Promise<number> {
       await webpush.sendNotification(
         { endpoint: sub.endpoint, keys: sub.keys },
         JSON.stringify({
-          title: "Fendara Push läuft ✓",
+          title: "Stundello Push läuft ✓",
           body: "So kommen deine Benachrichtigungen ab jetzt an.",
           url: "/app",
           kind: "test",
