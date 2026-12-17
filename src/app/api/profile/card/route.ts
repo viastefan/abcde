@@ -47,7 +47,7 @@ export async function GET(req: Request) {
       shifts: shifts.length,
       sites: new Set(shifts.map((s) => (s.label || "").trim().toLowerCase()).filter(Boolean)).size,
       working: shifts.some((s) => !s.endAt),
-      about: market?.about || null,
+      about: person.about || market?.about || null,
       city: market?.city || null,
       stars: market?.ratings ? market.stars ?? null : null,
       ratings: market?.ratings || 0,

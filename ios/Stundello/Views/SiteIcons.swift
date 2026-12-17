@@ -11,8 +11,8 @@ struct SiteIconKind: Identifiable, Equatable {
     let title: String
 
     static let all: [SiteIconKind] = [
-        .init(id: "praxis", symbol: "cross.case.fill", color: 0xE0483A, title: "Praxis"),
-        .init(id: "klinik", symbol: "cross.fill", color: 0xC2364F, title: "Klinik"),
+        .init(id: "praxis", symbol: "cross.case.fill", color: 0x0A60E8, title: "Praxis"),
+        .init(id: "klinik", symbol: "cross.fill", color: 0x16307A, title: "Klinik"),
         .init(id: "buero", symbol: "building.2.fill", color: 0x2F7DE1, title: "Büro"),
         .init(id: "fitness", symbol: "dumbbell.fill", color: 0x3F6FB5, title: "Fitness"),
         .init(id: "schule", symbol: "graduationcap.fill", color: 0x5B5BD6, title: "Schule"),

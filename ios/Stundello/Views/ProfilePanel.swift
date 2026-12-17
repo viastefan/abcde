@@ -136,6 +136,7 @@ struct ProfileData: Decodable, Equatable {
     var city: String?
     var emergencyName: String?
     var emergencyPhone: String?
+    var about: String?
     var startDate: String?
     var weeklyHours: Double?
     var vacationDays: Int?
@@ -144,7 +145,7 @@ struct ProfileData: Decodable, Equatable {
 }
 
 private struct ProfileContent: View {
-    private enum Field: Hashable { case name, phone, street, zip, city, emergencyName, emergencyPhone, hours }
+    private enum Field: Hashable { case name, about, phone, street, zip, city, emergencyName, emergencyPhone, hours }
     private enum Place: String, Identifiable { case hours, absences, earnings, documents, devices, learn, card; var id: String { rawValue } }
     private struct Envelope: Decodable { var me: ProfileData? }
 
@@ -272,7 +273,7 @@ private struct ProfileContent: View {
                 .disabled(photoBusy)
                 .accessibilityLabel(T("Profilfoto ändern"))
                 if state.lens != .client, !state.isFree, !state.needsWay {
-                    Button { place = .card } label: { ProfileCardKey(symbol: "person.text.rectangle", title: T("Meine Karte")) }
+                    Button { place = .card } label: { ProfileCardKey(symbol: "dot.radiowaves.left.and.right", title: T("Marktplatz")) }
                         .buttonStyle(PressStyle())
                 }
             }
@@ -286,6 +287,16 @@ private struct ProfileContent: View {
                 }
                 if state.lens != .client, let t = state.company?.company?.mine { TarifTag(tarif: t).padding(.top, 6) }
                 if let e = error, e.0 == .name { Text(e.1).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                // Meine Karte: ein Satz über sich, die Karte oben zeigt sofort, wie andere einen sehen.
+                HStack(spacing: 8) {
+                    TextField(T("Ein Satz über dich"), text: bind(.about), axis: .vertical).lineLimit(1...3)
+                        .font(.pt(17, .medium)).foregroundStyle(Palette.ink)
+                        .submitLabel(.done).focused($focus, equals: .about)
+                        .onChange(of: text[.about] ?? "") { _, v in if v.count > 140 { text[.about] = String(v.prefix(140)) }; if v.contains("\n") { text[.about] = v.replacingOccurrences(of: "\n", with: ""); focus = nil } }
+                    mark(.about)
+                }
+                .padding(.top, 6)
+                Text(T("Die Karte oben ist die Vorschau: so sehen dich Team und Leitung, wenn sie auf dein Profil tippen.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, 2)
             }
             .padding(.horizontal, 4)
         }
@@ -428,6 +439,7 @@ private struct ProfileContent: View {
     private func value(_ f: Field) -> String {
         switch f {
         case .name: return saved.name ?? ""
+        case .about: return saved.about ?? ""
         case .phone: return saved.phone ?? ""
         case .street: return saved.street ?? ""
         case .zip: return saved.zip ?? ""
@@ -441,6 +453,7 @@ private struct ProfileContent: View {
     private func key(_ f: Field) -> String {
         switch f {
         case .name: return "name"
+        case .about: return "about"
         case .phone: return "phone"
         case .street: return "street"
         case .zip: return "zip"
@@ -454,7 +467,7 @@ private struct ProfileContent: View {
     private func take(_ d: ProfileData, keep: Set<Field> = []) {
         saved = d
         cardTick += 1
-        for f in [Field.name, .phone, .street, .zip, .city, .emergencyName, .emergencyPhone, .hours] where f != focus && !keep.contains(f) { text[f] = value(f) }
+        for f in [Field.name, .about, .phone, .street, .zip, .city, .emergencyName, .emergencyPhone, .hours] where f != focus && !keep.contains(f) { text[f] = value(f) }
         start = Fmt.date(fromDayKey: d.startDate)
     }
 
@@ -488,7 +501,7 @@ private struct ProfileContent: View {
                 let r: Envelope = try await state.api.request("PATCH", "api/profile", body: body)
                 if let d = r.me {
                     // Andere Felder, die gerade getippt werden, bleiben stehen.
-                    let open = Set([Field.name, .phone, .street, .zip, .city, .emergencyName, .emergencyPhone, .hours].filter { $0 != f && (text[$0] ?? "") != value($0) })
+                    let open = Set([Field.name, .about, .phone, .street, .zip, .city, .emergencyName, .emergencyPhone, .hours].filter { $0 != f && (text[$0] ?? "") != value($0) })
                     take(d, keep: open)
                     if var me = state.me { me.name = d.name ?? me.name; me.avatarUrl = d.avatarUrl; state.me = me }
                 }
