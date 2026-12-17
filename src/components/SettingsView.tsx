@@ -582,7 +582,7 @@ export default function SettingsView({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "schifta-meine-daten.json";
+    a.download = "fendara-meine-daten.json";
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -802,6 +802,7 @@ export default function SettingsView({
           ))}
         </ul>
         <p className="mt-4 text-[14px] text-faint">{t("st.frameworkNote")}</p>
+        <p className="mt-2 text-[14px] text-faint">{t("st.aiNote")} <a href="/datenschutz" target="_blank" rel="noreferrer" className="underline underline-offset-4">{t("ai.ok.more")}</a></p>
       </div>
     );
   }

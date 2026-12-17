@@ -1481,7 +1481,6 @@
 "Anträge" = "Anträge";
 "Objekte und Material" = "Objekte und Material";
 "Nachts still, 22 bis 6 Uhr" = "Nachts still, 22 bis 6 Uhr";
-"Damit Aven frei antworten kann, gehen deine Frage, deine Anhänge und die nötigen Firmendaten (Namen und E-Mail-Adressen im Team, Objekte, Plan, Aufgaben) über Vercel an Anthropic in den USA. Ohne Erlaubnis antwortet Aven mit festen Regeln." = "Damit Aven frei antworten kann, gehen deine Frage, deine Anhänge und die nötigen Firmendaten (Namen und E-Mail-Adressen im Team, Objekte, Plan, Aufgaben) über Vercel an Anthropic in den USA. Ohne Erlaubnis antwortet Aven mit festen Regeln.";
 "Darf Aven mitdenken?" = "Darf Aven mitdenken?";
 "Erlauben" = "Erlauben";
 "Nicht jetzt" = "Nicht jetzt";
@@ -1989,3 +1988,19 @@
 "Überall dasselbe" = "Überall dasselbe";
 "Ich bin krank" = "Ich bin krank";
 "Ich habe Urlaub" = "Ich habe Urlaub";
+"Für freie Antworten nutzt Aven ein Sprachmodell von Anthropic. Es bekommt deine Frage, deine Anhänge und die nötigen Daten deiner Firma. Ohne Erlaubnis antwortet Aven mit festen Regeln." = "Für freie Antworten nutzt Aven ein Sprachmodell von Anthropic. Es bekommt deine Frage, deine Anhänge und die nötigen Daten deiner Firma. Ohne Erlaubnis antwortet Aven mit festen Regeln.";
+"1 Schlüssel" = "1 Schlüssel";
+"%d Schlüssel" = "%d Schlüssel";
+"Alle im Kasten." = "Alle im Kasten.";
+"%d gerade unterwegs." = "%d gerade unterwegs.";
+"1 neue Nachricht" = "1 neue Nachricht";
+"%d neue Nachrichten" = "%d neue Nachrichten";
+"Du bist auf dem neuesten Stand." = "Du bist auf dem neuesten Stand.";
+"Tippe darauf, dann geht es direkt dorthin." = "Tippe darauf, dann geht es direkt dorthin.";
+"Deine Firma nutzt Free" = "Deine Firma nutzt Free";
+"Du hast %@" = "Du hast %@";
+"Bucht deine Leitung Plus, bist du automatisch dabei." = "Bucht deine Leitung Plus, bist du automatisch dabei.";
+"Nur für dich gebucht." = "Nur für dich gebucht.";
+"Läuft über deine Firma. Du zahlst nichts." = "Läuft über deine Firma. Du zahlst nichts.";
+"Leitung um Plus bitten" = "Leitung um Plus bitten";
+"Deine Leitung weiß Bescheid" = "Deine Leitung weiß Bescheid";

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Was Aven verschickt, in einem Satz. Steht in der Karte und in „Mehr" gleich.
 private var consentText: String {
-    T("Damit Aven frei antworten kann, gehen deine Frage, deine Anhänge und die nötigen Firmendaten (Namen und E-Mail-Adressen im Team, Objekte, Plan, Aufgaben) über Vercel an Anthropic in den USA. Ohne Erlaubnis antwortet Aven mit festen Regeln.")
+    T("Für freie Antworten nutzt Aven ein Sprachmodell von Anthropic. Es bekommt deine Frage, deine Anhänge und die nötigen Daten deiner Firma. Ohne Erlaubnis antwortet Aven mit festen Regeln.")
 }
 
 /// Erst fragen, dann schicken (16.12.2026): einmal erlauben, bevor das Sprachmodell etwas bekommt.

@@ -11,6 +11,7 @@
     <string name="all_tasks">Alle Aufgaben</string>
     <string name="open_count">%1$d offen, du packst das.</string>
     <string name="all_done">Heute ist alles erledigt.</string>
+    <string name="plan_via_company">%1$s über deine Firma</string>
     <string name="app_section">App und Konto</string>
     <string name="working_now">Gerade im Einsatz</string>
     <string name="open_play">Play Store öffnen</string>

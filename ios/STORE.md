@@ -1,4 +1,4 @@
-# Schifta für iOS: App Store Connect und App Review
+# Fendara für iOS: App Store Connect und App Review
 
 Stand: 13. Dezember 2026. Dieses Dokument sagt, was in App Store Connect
 einzutragen ist, welche Richtlinie durch welche Datei erfüllt wird und was
@@ -9,7 +9,7 @@ kompiliert**; siehe den letzten Abschnitt.
 
 | Feld | Eintrag |
 |---|---|
-| Name | Schifta |
+| Name | Fendara |
 | Bundle-ID | `de.schifta.app` |
 | Primäre Sprache | Deutsch |
 | Weitere Sprachen der App | Englisch, Polnisch, Russisch |
@@ -24,6 +24,59 @@ kompiliert**; siehe den letzten Abschnitt.
 Vor der Einreichung prüfen: Beide Adressen müssen ohne Anmeldung erreichbar
 sein. Zieht die Web-App auf eine eigene Domain um, die drei Adressen in
 `Schifta/AppConfig.swift` und hier anpassen.
+
+### Beschreibung
+
+Der Hinweis auf das Sprachmodell steht dezent am Schluss. In der App fragt Aven weiterhin
+einmal um Erlaubnis und nennt Anthropic beim Namen: das verlangt Apple (Richtlinie 5.1.2).
+
+**Deutsch**
+
+> Fendara ist für Reinigungsfirmen und ihre Teams. Ein Tipp startet die Schicht, ein Tipp beendet sie.
+>
+> Für dein Team
+> • Arbeitszeit mit Pause, auch ohne Standort
+> • Dein Plan mit Adresse und Hinweisen
+> • Aufgaben abhaken, Raum für Raum
+> • Chat mit Fotos, Dateien und Gruppen je Objekt
+> • Urlaub und Krankheit melden, Verdienst ansehen
+>
+> Für die Leitung
+> • Sehen, wer gerade arbeitet
+> • Zeiten prüfen und freigeben
+> • Objekte, Schlüssel, Geräte und Material an einem Ort
+> • Kontrollen, Formulare, Verträge und Rechnungen
+>
+> Dein Standort
+> Fendara fragt nur beim Start und Ende einer Schicht, und nur wenn du zustimmst. Nie im Hintergrund.
+>
+> Deutsch, Englisch, Polnisch und Russisch. Ohne Werbung. Zum Ausprobieren gibt es eine Demo ohne Konto.
+>
+> Aven, dein Assistent, nutzt nur mit deiner Erlaubnis ein Sprachmodell von Anthropic in den USA. Mehr dazu: schifta.de/datenschutz
+
+**Englisch**
+
+> Fendara is for cleaning companies and their teams. One tap starts the shift, one tap ends it.
+>
+> For your team
+> • Working time with breaks, also without location
+> • Your rota with address and notes
+> • Tick off tasks, room by room
+> • Chat with photos, files and a group per site
+> • Report holiday and sickness, see your earnings
+>
+> For managers
+> • See who is working right now
+> • Check and approve times
+> • Sites, keys, devices and supplies in one place
+> • Inspections, forms, contracts and invoices
+>
+> Your location
+> Fendara only asks at the start and end of a shift, and only if you agree. Never in the background.
+>
+> German, English, Polish and Russian. No ads. Try the demo without an account.
+>
+> Aven, your assistant, uses a language model from Anthropic in the USA, only with your permission. More: schifta.de/datenschutz
 
 ### Export-Compliance
 
@@ -82,7 +135,7 @@ tun; dann denselben Typ im Privacy-Manifest ergänzen.
 Anmeldung erforderlich: Ja. Kein Passwort nötig. Text für das Feld
 „Notes“ (auf Englisch einreichen):
 
-> Schifta is a time tracking and shift planning app for cleaning
+> Fendara is a time tracking and shift planning app for cleaning
 > companies. Accounts sign in with a one-time code sent by email; there is
 > no password and no third-party sign-in.
 >
@@ -132,14 +185,14 @@ so schnell bearbeitet werden. Sonst den Satz anpassen.
 | 1.2 | Nutzergenerierte Inhalte | `ChatView.swift`: langes Drücken auf eine fremde Nachricht, „Nachricht melden“ (vorbereitete Mail an die Adresse aus dem Impressum, weil die API keine Melde-Route hat), „Person ausblenden“ in der Liste und im Verlauf, Kontakt unter Mehr, Hilfe und Kontakt. Der Chat ist nicht öffentlich, nur Menschen derselben Firma |
 | 2.5.4 | Hintergrund-Dienste | Keine `UIBackgroundModes` in `project.yml`, leere Entitlements (`Schifta.entitlements`), Standort nur „Beim Verwenden“ |
 | 2.1 | Vollständigkeit, Demo-Zugang | „Demo ansehen“ auf dem ersten Bildschirm (`WelcomeView.swift`, `POST /api/auth/demo`), keine Platzhalter-Ansichten |
-| 2.3.3, 2.3.7 | Bildschirmfotos und Name | Name „Schifta“; Bildschirmfotos müssen aus der gebauten App stammen (noch offen) |
+| 2.3.3, 2.3.7 | Bildschirmfotos und Name | Name „Fendara“; Bildschirmfotos müssen aus der gebauten App stammen (noch offen) |
 | 5.1.1(iv) | Zugang ohne Zwang zur Erlaubnis | Ablehnen des Standorts ändert nichts an der Funktion |
 
 ## 3. Offene Punkte vor der Einreichung
 
 1. **Chat (Richtlinie 1.2), seit 16.12.2026 gebaut:** Regeln vor der ersten
    Nachricht, Melden mit Grund an die Leitung (über die einzige Leitung an
-   das Schifta-Team), Entfernen für alle, Blockieren auf dem Server.
+   das Fendara-Team), Entfernen für alle, Blockieren auf dem Server.
    Noch am Gerät prüfen. Meldungen an support@schifta.de müssen innerhalb
    von 24 Stunden beantwortet werden, dafür braucht es ein gelesenes Postfach.
 2. **Konto löschen in der Demo:** erledigt, der Server lehnt es ab.

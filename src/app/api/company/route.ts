@@ -2,7 +2,7 @@ import { healSites } from "@/lib/sitelink";
 import { getSite, NEW_SITE_COLOR, renameSite, upsertSite } from "@/lib/sites";
 import { cleanRegion } from "@/lib/region";
 import { regionOf } from "@/lib/region-server";
-import { tarifFuer, tarifIdOf } from "@/lib/tarif";
+import { tarifFuer, tarifIdOf, tarifVon } from "@/lib/tarif";
 import { readChurn, recordChurn, churnLabel } from "@/lib/churn";
 import { becomeOwner } from "@/lib/employers";
 import { randomUUID } from "crypto";
@@ -102,6 +102,7 @@ export async function GET() {
       tarif: tarifIdOf(company),
       // Was für mich selbst gilt (eigenes Plus zählt nur für mich).
       meinTarif: tarifFuer(me, company),
+      tarifVon: tarifVon(me, company),
       tarifSeit: company.tarifSeit,
       ultraJemals: company.ultraJemals,
       ultraRabattProzent: company.ultraRabattProzent,

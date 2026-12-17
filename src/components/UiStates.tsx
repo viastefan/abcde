@@ -1,5 +1,7 @@
 "use client";
 
+import DotShape from "./DotShape";
+import DotsIcon from "./DotsIcon";
 import Iris, { type IrisState } from "./Iris";
 import { WordLoader } from "./Logo";
 
@@ -29,7 +31,10 @@ export function EmptyState({
   compact = false,
   actionLabel,
   onAction,
+  icon,
 }: {
+  /** 3D-Zeichen aus Avens Punkten statt der Kugel („chat", „schluessel" …). */
+  icon?: string;
   /** Kurzer, positiver Satz — was hier stehen wird / dass alles gut ist. */
   title: string;
   /** Optionaler zweiter, leiser Satz. */
@@ -43,7 +48,7 @@ export function EmptyState({
       className={`flex flex-col items-center text-center ${compact ? "px-4 py-5" : "px-6 py-10"}`}
       role="status"
     >
-      <DotMotif compact={compact} seed={title} />
+      {icon === "chat" || icon === "schluessel" ? <DotShape shape={icon} size={compact ? 76 : 124} /> : icon ? <DotsIcon src={`/icons3d/${icon}.png`} size={compact ? 64 : 104} grid={compact ? 30 : 42} mono /> : <DotMotif compact={compact} seed={title} />}
       <p className={`font-bold tracking-tight ${compact ? "mt-2 text-[15px]" : "mt-3 text-[17px]"}`}>
         {title}
       </p>

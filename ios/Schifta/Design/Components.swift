@@ -259,7 +259,7 @@ struct Avatar: View {
     /// Aus: nie das Foto, immer die Anfangsbuchstaben (Profilkarte in „Mehr").
     var showPhoto: Bool = true
 
-    private var isPaid: Bool { (state.company?.company?.tarif ?? "free") != "free" }
+    private var isPaid: Bool { (state.company?.company?.mine ?? "free") != "free" }
 
     private var isLive: Bool {
         guard let mail = email?.lowercased(), !mail.isEmpty else { return false }
@@ -323,7 +323,7 @@ struct Avatar: View {
             }
         }
         .animation(.schifta, value: isLive)
-        .background { if ring && isPaid { ProRing(size: size, ultra: state.company?.company?.tarif == "ultra", url: photoURL) } }
+        .background { if ring && isPaid { ProRing(size: size, ultra: state.company?.company?.mine == "ultra", url: photoURL) } }
         .accessibilityHidden(true)
     }
 }
@@ -495,6 +495,12 @@ struct EmptyState: View {
             } else if symbol == "checklist" {
                 // Die Aufgabenliste entsteht aus Avens Punkten, der Haken geht blau an.
                 DotHouse(size: 92, forms: [.tasks]).padding(.bottom, 14)
+            } else if symbol == "key" {
+                DotHouse(size: 92, forms: [.key]).padding(.bottom, 14)
+            } else if symbol == "tray" || symbol.hasPrefix("bubble") {
+                DotHouse(size: 92, forms: [.chat]).padding(.bottom, 14)
+            } else if symbol == "building.2" {
+                DotHouse(size: 92).padding(.bottom, 14)
             } else if let image = EmptyState.images[symbol] ?? RowLabel.image3D[symbol] {
                 DotIcon(name: image, size: 104, ambient: false, keepDots: true, mono: true).padding(.bottom, 10)
             } else {
@@ -713,7 +719,7 @@ struct TarifTag: View {
     let tarif: String?
     var body: some View {
         let ultra = tarif == "ultra", plus = tarif == "team"
-        let tone = ultra ? Color(light: 0x1769E0, dark: 0x6FB0FF) : plus ? Color(light: 0x9A6A00, dark: 0xF0C75E) : Palette.soft
+        let tone = ultra ? Color(light: 0x1769E0, dark: 0x6FB0FF) : plus ? Color(light: 0x3566B8, dark: 0xA9C6FF) : Palette.soft
         Text(ultra ? "Ultra" : plus ? "Plus" : "Free")
             .font(.pt(14, .heavy)).foregroundStyle(tone)
             .padding(.horizontal, 11).padding(.vertical, 5)

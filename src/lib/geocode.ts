@@ -72,7 +72,7 @@ export async function photon(q: string, bias: Bias): Promise<Addr[]> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 2500);
   try {
-    const res = await fetch(url, { signal: ctrl.signal, headers: { "User-Agent": "Schifta/1.0" }, next: { revalidate: 86400 } });
+    const res = await fetch(url, { signal: ctrl.signal, headers: { "User-Agent": "Fendara/1.0" }, next: { revalidate: 86400 } });
     if (!res.ok) return [];
     const j = (await res.json()) as {
       features?: { geometry: { coordinates: [number, number] }; properties: Record<string, string> }[];

@@ -10,6 +10,7 @@
     <string name="all_tasks">Все задачи</string>
     <string name="open_count">Осталось: %1$d, ты справишься.</string>
     <string name="all_done">На сегодня всё сделано.</string>
+    <string name="plan_via_company">%1$s через вашу компанию</string>
     <string name="app_section">Приложение и аккаунт</string>
     <string name="working_now">Сейчас на работе</string>
     <string name="open_play">Открыть Play Маркет</string>

@@ -39,7 +39,7 @@ und Monat. Die Staffel ab dem 26. Mitarbeiter ist tragbar, weil die Kosten je Kr
 PlanD veröffentlicht keine Preise. Einzige öffentliche Zahl: rund 10 € je Mitarbeiter und Monat (Handwerksblatt), die KI-Assistentin
 „Paula" ab 99 € im Monat zusätzlich (PlanD-Website). Stand 13.12.2026. Die PlanD-Spalten sind daraus **geschätzt**.
 
-| Mitarbeiter | Schifta Plus | Schifta Ultra (KI inkl.) | PlanD (geschätzt) | PlanD + Paula (geschätzt) |
+| Mitarbeiter | Fendara Plus | Fendara Ultra (KI inkl.) | PlanD (geschätzt) | PlanD + Paula (geschätzt) |
 |---|---|---|---|---|
 | 5 | 148 € (deckt 18 Mitarbeiter) | 699 € (deckt 69 Mitarbeiter) | 50 € | 149 € |
 | 15 | 120 € | 180 € | 150 € | 249 € |
@@ -96,7 +96,7 @@ Der knappe Fall sind kleine Firmen, nicht die großen. Dort entscheidet der Mind
 | Papershift mit Dienstplan | 60 € (24 Monate) | 90 € (24 Monate) | 339 € |
 | Crew Active | 69 € | – | 379 € |
 | Blink (Gebäudereinigung) | 345 € | 345 € | 394 € |
-| Schifta Plus heute | 148 € (deckt 18 Mitarbeiter) | 120 € | 350 € |
+| Fendara Plus heute | 148 € (deckt 18 Mitarbeiter) | 120 € | 350 € |
 
 Keiner davon hat eine KI, die den Plan selbst einteilt.
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/lib/i18n/client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useRef, useEffect, useState } from "react";
 import type { ChatMessage } from "@/lib/types";
 import { EmptyState } from "./UiStates";
 import { setChatTarget } from "@/lib/chat-context";
@@ -29,6 +29,9 @@ function timeLabel(iso: string, locale: string): string {
     : d.toLocaleDateString(locale, { day: "numeric", month: "short" });
 }
 
+/** Das Gespräch mit der neuesten Nachricht. */
+const newest = (list: Convo[]) => [...list].sort((a, b) => (b.lastMessage?.createdAt || "").localeCompare(a.lastMessage?.createdAt || "")).find((c) => !c.blocked)?.person.email || null;
+
 export default function ChatView({ embedded = false }: { myName?: string; /** Im Team-Bereich der Leitung: Überschrift steht schon darüber. */ embedded?: boolean }) {
   const { t: tr, locale } = useT();
   const [hasCompany, setHasCompany] = useState<boolean | null>(null);
@@ -48,9 +51,8 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
   // Am Desktop ist immer ein Gespräch offen: zuerst das mit der neuesten Nachricht.
   useEffect(() => {
     if (!wide || openEmail || !conversations.length) return;
-    const best = [...conversations].sort((a, b) => (b.lastMessage?.createdAt || "").localeCompare(a.lastMessage?.createdAt || "")).find((c) => !c.blocked);
-    if (!best) return;
-    setOpenEmail(best.person.email);
+    const best = newest(conversations);
+    if (best) setOpenEmail(best);
   }, [wide, openEmail, conversations]);
 
   // Offener Verlauf = Detail-Ebene im App-Verlauf (kein Zurück-Knopf
@@ -90,16 +92,39 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
     if (res?.ok) setMessages((await res.json()).messages || []);
   }, []);
 
+  // Erster Aufruf: Liste, Gespräch und Verlauf kommen zusammen. Vorher stand kurz ein
+  // geteilter, halb leerer Kasten da („Wähle links ein Gespräch", Stefan, 17.12.2026).
+  const ready = useRef<string | null>(null);
+  const loadFirst = useCallback(async () => {
+    const d = await fetch("/api/chat", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!d) return;
+    const list: Convo[] = d.conversations || [];
+    const best = window.matchMedia("(min-width: 1024px)").matches ? newest(list) : null;
+    const first = best ? await fetch(`/api/chat?with=${encodeURIComponent(best)}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null;
+    if (d.me?.email) setMyEmail(d.me.email);
+    setConversations(list);
+    setOpenEmail((now) => {
+      if (now || !best) return now;
+      ready.current = best;
+      return best;
+    });
+    if (best && first) setMessages((now) => (now.length ? now : first.messages || []));
+    setHasCompany(Boolean(d.company));
+  }, []);
+
   useEffect(() => {
-    void loadOverview();
+    void loadFirst();
     const t = setInterval(() => void loadOverview(), 15_000);
     return () => clearInterval(t);
-  }, [loadOverview]);
+  }, [loadFirst, loadOverview]);
 
   useEffect(() => {
     if (!openEmail) return;
-    setMessages([]);
-    void loadThread(openEmail);
+    if (ready.current !== openEmail) {
+      setMessages([]);
+      void loadThread(openEmail);
+    }
+    ready.current = null;
     // Öffnen = gelesen markieren.
     void fetch("/api/chat", {
       method: "PATCH",
@@ -131,7 +156,13 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
     return () => window.removeEventListener("schifta:chat-sent", onSent);
   }, [openEmail, loadThread, loadOverview]);
 
-  if (hasCompany === null) return <WordLoader className="py-10" />;
+  if (hasCompany === null)
+    return (
+      <section>
+        {!embedded && <h2 className="page-title">{tr("hub.team.chat")}</h2>}
+        <WordLoader className="py-10" />
+      </section>
+    );
   if (!hasCompany) {
     return (
       <section>
@@ -185,14 +216,14 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
 
   return (
     <section>
-      {!embedded && <h2 className="page-title">{tr("tab.chat")}</h2>}
+      {!embedded && <h2 className="page-title">{tr("hub.team.chat")}</h2>}
       <div className="tc">
         <div className="tc-side">
           <label className="tc-find">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("chat.search")} aria-label={tr("chat.search")} />
           </label>
-          {conversations.length === 0 && <EmptyState title={tr("chat.noMembers")} />}
+          {conversations.length === 0 && <EmptyState title={tr("chat.noMembers")} icon="chat" />}
           <OpenReports s={safety} />
           {groups.length > 0 && <><h3>{tr("chat.groups")}</h3><ul>{groups.map(row)}</ul></>}
           {direct.length > 0 && <><h3>{tr("chat.direct")}</h3><ul>{direct.map(row)}</ul></>}

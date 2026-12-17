@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -405,6 +406,8 @@ fun SchiftaSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                // Tastatur offen: die Taste unten bleibt erreichbar.
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .padding(start = ScreenPadding, end = ScreenPadding, bottom = 24.dp),

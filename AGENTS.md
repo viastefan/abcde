@@ -1,7 +1,7 @@
 # Fendara — Regeln für jede KI, die hier baut
 
 Fendara ist Zeiterfassung und Dienstplanung für Reinigungsfirmen (DACH).
-Die App heißt **Fendara**; in Demodaten steht „Shifta". Sprache der Oberfläche:
+Die App heißt **Fendara**; bis 17.12.2026 hieß sie „Schifta" (technische Kennungen, Domain und Bundle-ID bleiben vorerst so). Sprache der Oberfläche:
 Deutsch, dazu Englisch, Polnisch, Russisch (siehe unten). Wer hier Code
 schreibt — Claude, Muse, ein Agent —, hält sich an diese Seite. Sie fasst
 zusammen, was Stefan über viele Runden festgelegt hat.

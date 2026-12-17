@@ -283,7 +283,7 @@ private struct ProfileContent: View {
                 }
                 Text([role, state.company?.company?.name].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
                     .font(.pt(17, .semibold)).foregroundStyle(Palette.soft).lineLimit(2)
-                if state.lens == .admin { TarifTag(tarif: state.company?.company?.tarif).padding(.top, 6) }
+                if state.lens != .client, let t = state.company?.company?.mine { TarifTag(tarif: t).padding(.top, 6) }
                 if let e = error, e.0 == .name { Text(e.1).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
             }
             Spacer(minLength: 0)

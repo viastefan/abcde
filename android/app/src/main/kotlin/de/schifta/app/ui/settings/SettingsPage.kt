@@ -1,5 +1,9 @@
 package de.schifta.app.ui.settings
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
 import de.schifta.app.ui.components.SectionTitle
 import de.schifta.app.ui.web.Area
 import de.schifta.app.ui.web.AreaRow
@@ -108,6 +112,17 @@ fun SettingsPage(
                         Text(it, style = MaterialTheme.typography.bodyMedium, color = c.soft)
                     }
                 }
+            }
+            val firm by vm.company.data.collectAsStateWithLifecycle()
+            val plan = when (firm?.company?.meinTarif) { "ultra" -> "Ultra"; "team" -> "Plus"; else -> null }
+            if (plan != null && !me.isClient) {
+                VSpace(12.dp)
+                Text(
+                    if (firm?.company?.tarifVon == "firma") stringResource(R.string.plan_via_company, plan) else plan,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = c.accent,
+                    modifier = Modifier.clip(CircleShape).background(c.accentSoft).padding(horizontal = 13.dp, vertical = 7.dp),
+                )
             }
             if (demo) {
                 VSpace(12.dp)

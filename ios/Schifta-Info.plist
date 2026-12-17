@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Schifta</string>
+	<string>Fendara</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -27,9 +27,9 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Für Fotos, die du selbst aufnimmst: Rundgang, Geräte, Putzmittel und Belege.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Schifta erfasst deinen Standort nur beim Start und Ende einer Schicht und bei Momenten, denen du ihn ausdrücklich hinzufügst — so steht der Einsatzort mit auf dem Bericht.</string>
+	<string>Fendara erfasst deinen Standort nur beim Start und Ende einer Schicht und bei Momenten, denen du ihn ausdrücklich hinzufügst — so steht der Einsatzort mit auf dem Bericht.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Schifta hört nur zu, wenn du mit Aven sprichst. Es wird keine Aufnahme gespeichert.</string>
+	<string>Fendara hört nur zu, wenn du mit Aven sprichst. Es wird keine Aufnahme gespeichert.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Damit Aven versteht, was du sagst, wandelt Apple deine Worte in Text um.</string>
 	<key>UIApplicationSceneManifest</key>

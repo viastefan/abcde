@@ -160,6 +160,9 @@ data class CompanyInfo(
     val id: String = "",
     val name: String = "",
     val ownerEmail: String? = null,
+    val meinTarif: String? = null,
+    /** "firma" = der Tarif kommt von der Firma, man zahlt nichts. */
+    val tarifVon: String? = null,
     val sites: List<JobSite>? = null,
 )
 

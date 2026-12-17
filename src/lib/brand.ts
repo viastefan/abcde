@@ -1,6 +1,6 @@
 /**
  * ZENTRALE MARKEN-STELLE.
- * Der Produktname steht fest: „Fendara" (entschieden am 9. Dez. 2026;
+ * Der Produktname steht fest: „Fendara" (Stefan, 17.12.2026, vorher „Schifta";
  * Arbeitsname „T-Max" verworfen). Der Name wird NUR hier geführt —
  * UI, Mails, Manifest und PDFs ziehen ihn von hier.
  */

@@ -104,19 +104,22 @@ struct HomeObjectsSection: View {
                 NavigationLink {
                     ObjectDetailView(row: ObjectRow(id: site.id, name: site.name, city: site.city, address: site.addressLine))
                 } label: {
-                    Card(padding: 16) {
-                        HStack(spacing: 14) {
-                            PlaceImage(name: site.name, imageUrl: SiteIconStore.shared.photos[site.name.lowercased()], coordinate: site.spot,
-                                       size: CGSize(width: 200, height: 200), address: site.addressLine)
-                                .frame(width: 62, height: 62).clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
+                    VStack(alignment: .leading, spacing: 0) {
+                        PlaceImage(name: site.name, imageUrl: SiteIconStore.shared.photos[site.name.lowercased()], coordinate: site.spot, address: site.addressLine)
+                            .frame(height: 168)
+                        HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(site.name).font(Typo.strong).foregroundStyle(Palette.ink)
-                                Text(site.addressLine ?? T("Kein Einsatz geplant")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                                Text(site.name).font(Typo.title).tracking(-0.4).foregroundStyle(Palette.ink)
+                                if let line = site.addressLine { Text(line).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2) }
                             }
+                            .multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
                         }
+                        .padding(18)
                     }
+                    .background(Palette.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                 }
                 .buttonStyle(PressStyle())
             }

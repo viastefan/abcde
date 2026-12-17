@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Schifta Backend-Test (Bündel 7) — Persistenz, Job-Endpunkt, Konkurrenz:
+ * Fendara Backend-Test (Bündel 7) — Persistenz, Job-Endpunkt, Konkurrenz:
  *   Server A (Datei-Backend) → Registrieren → Firma → 8 parallele
  *   Schreibvorgänge auf denselben Firmen-Datensatz → Job-Lauf mit
  *   CRON_SECRET → Server-Neustart (Server B, gleiches Datenverzeichnis)

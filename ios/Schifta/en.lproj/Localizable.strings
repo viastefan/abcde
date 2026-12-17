@@ -1481,7 +1481,6 @@
 "Anträge" = "Requests";
 "Objekte und Material" = "Sites and supplies";
 "Nachts still, 22 bis 6 Uhr" = "Quiet at night, 10 pm to 6 am";
-"Damit Aven frei antworten kann, gehen deine Frage, deine Anhänge und die nötigen Firmendaten (Namen und E-Mail-Adressen im Team, Objekte, Plan, Aufgaben) über Vercel an Anthropic in den USA. Ohne Erlaubnis antwortet Aven mit festen Regeln." = "For Aven to answer freely, your question, your attachments and the company data needed (names and email addresses in the team, sites, schedule, tasks) go via Vercel to Anthropic in the USA. Without permission, Aven answers with fixed rules.";
 "Darf Aven mitdenken?" = "May Aven think along?";
 "Erlauben" = "Allow";
 "Nicht jetzt" = "Not now";
@@ -1989,3 +1988,19 @@
 "Überall dasselbe" = "Same everywhere";
 "Ich bin krank" = "I'm sick";
 "Ich habe Urlaub" = "I'm on holiday";
+"Für freie Antworten nutzt Aven ein Sprachmodell von Anthropic. Es bekommt deine Frage, deine Anhänge und die nötigen Daten deiner Firma. Ohne Erlaubnis antwortet Aven mit festen Regeln." = "For free answers, Aven uses a language model from Anthropic. It receives your question, your attachments and the company data needed. Without permission, Aven answers with fixed rules.";
+"1 Schlüssel" = "1 key";
+"%d Schlüssel" = "%d keys";
+"Alle im Kasten." = "All in the box.";
+"%d gerade unterwegs." = "%d out right now.";
+"1 neue Nachricht" = "1 new message";
+"%d neue Nachrichten" = "%d new messages";
+"Du bist auf dem neuesten Stand." = "You are up to date.";
+"Tippe darauf, dann geht es direkt dorthin." = "Tap one to go straight there.";
+"Deine Firma nutzt Free" = "Your company uses Free";
+"Du hast %@" = "You have %@";
+"Bucht deine Leitung Plus, bist du automatisch dabei." = "If your manager books Plus, you are included automatically.";
+"Nur für dich gebucht." = "Booked just for you.";
+"Läuft über deine Firma. Du zahlst nichts." = "Runs through your company. You pay nothing.";
+"Leitung um Plus bitten" = "Ask your manager for Plus";
+"Deine Leitung weiß Bescheid" = "Your manager has been told";

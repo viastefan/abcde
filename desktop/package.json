@@ -1,9 +1,9 @@
 {
   "name": "schifta-desktop",
-  "productName": "Schifta",
+  "productName": "Fendara",
   "version": "1.0.0",
-  "description": "Schifta für den Mac",
-  "author": "Schifta",
+  "description": "Fendara für den Mac",
+  "author": "Fendara",
   "private": true,
   "main": "main.js",
   "scripts": {
@@ -16,7 +16,7 @@
   },
   "build": {
     "appId": "de.schifta.desktop",
-    "productName": "Schifta",
+    "productName": "Fendara",
     "files": ["main.js", "offline.html"],
     "mac": {
       "category": "public.app-category.business",
@@ -27,9 +27,9 @@
       "entitlementsInherit": "build/entitlements.mac.plist",
       "notarize": true,
       "extendInfo": {
-        "NSLocationUsageDescription": "Schifta erfasst deinen Standort nur beim Start und Ende einer Schicht."
+        "NSLocationUsageDescription": "Fendara erfasst deinen Standort nur beim Start und Ende einer Schicht."
       }
     },
-    "dmg": { "title": "Schifta" }
+    "dmg": { "title": "Fendara" }
   }
 }

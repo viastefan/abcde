@@ -50,6 +50,7 @@ struct SettingsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Metrics.headingGap) {
                     accountCard
+                    if state.lens == .worker, state.company?.company?.id != nil { MyPlanCard() }
                     areasCard
 
                     SectionTitle(text: T("Darstellung")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
@@ -195,7 +196,7 @@ struct SettingsView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             HStack(spacing: 9) {
                                 Text(state.me?.name ?? "").font(Typo.title).foregroundStyle(Palette.ink)
-                                if state.lens == .admin { TarifTag(tarif: state.company?.company?.tarif) }
+                                if state.lens != .client, let t = state.company?.company?.mine { TarifTag(tarif: t) }
                             }
                             Text(state.me?.email ?? "")
                                 .font(Typo.rowSmall)
@@ -476,7 +477,7 @@ struct SettingsView: View {
         exporting = true
         Task {
             do {
-                let url = try await state.api.download("POST", "api/privacy", body: ["action": "export"], fallbackName: "schifta-meine-daten.json")
+                let url = try await state.api.download("POST", "api/privacy", body: ["action": "export"], fallbackName: "fendara-meine-daten.json")
                 sharedFile = SharedFile(url: url)
             } catch {
                 state.notice = state.handle(error)

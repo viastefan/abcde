@@ -437,9 +437,14 @@ struct CompanyInfo: Decodable, Equatable {
     var sites: LossyList<JobSite>?
     /// "free" | "team" (Plus) | "ultra"
     var tarif: String?
+    /// Was für mich gilt: der Tarif der Firma oder mein eigener, der bessere von beiden.
+    var meinTarif: String?
+    /// "firma" | "selbst" | nil (Free)
+    var tarifVon: String?
+    var mine: String? { meinTarif ?? tarif }
 
     static func == (lhs: CompanyInfo, rhs: CompanyInfo) -> Bool {
-        lhs.id == rhs.id && lhs.name == rhs.name && lhs.tarif == rhs.tarif && (lhs.sites?.items ?? []) == (rhs.sites?.items ?? [])
+        lhs.id == rhs.id && lhs.name == rhs.name && lhs.tarif == rhs.tarif && lhs.meinTarif == rhs.meinTarif && lhs.tarifVon == rhs.tarifVon && (lhs.sites?.items ?? []) == (rhs.sites?.items ?? [])
     }
 }
 

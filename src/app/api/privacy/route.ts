@@ -126,7 +126,7 @@ export async function POST(req: Request) {
     return new NextResponse(JSON.stringify(payload, null, 2), {
       headers: {
         "Content-Type": "application/json",
-        "Content-Disposition": `attachment; filename="schifta-meine-daten.json"`,
+        "Content-Disposition": `attachment; filename="fendara-meine-daten.json"`,
       },
     });
   }

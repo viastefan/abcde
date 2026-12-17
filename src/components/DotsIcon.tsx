@@ -100,7 +100,7 @@ export default function DotsIcon({ src, size = 96, grid = 30, intro, mono = fals
         const rad = 0.18 + ((n * 7919) % 100) / 100 * 0.22;
         return { ...p, ...(mono ? tone(p) : {}), sx: 0.5 + Math.cos(a) * rad, sy: 0.5 + Math.sin(a) * rad, d: ((n * 104729) % 1000) / 1000 };
       });
-      const dot = (size / grid) * 0.42;
+      const dot = (size / grid) * (mono ? 0.36 : 0.42);
       const left = (width - size) / 2;
       const hold = word.length ? 2.1 : 0;
       const t0 = performance.now();

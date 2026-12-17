@@ -98,6 +98,16 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
     loadOwn();
   }
 
+  const [asked, setAsked] = useState(false);
+  async function bitten() {
+    setBusy("team");
+    setNote("");
+    const r = await fetch("/api/me/plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ask: true }) }).catch(() => null);
+    setBusy(null);
+    if (r?.ok) setAsked(true);
+    else setNote(((await r?.json().catch(() => null)) as { error?: string } | null)?.error || t("tarif.failed"));
+  }
+
   const aktuell: TarifId = stand?.tarif ?? "free";
   const darfWechseln = stand === null || stand.isOwner;
 
@@ -110,6 +120,7 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
           {own.buchbar && !own.eigen && (
             <button type="button" disabled={busy !== null} onClick={() => void eigenes(true)}>{t("mine.book", { p: euro(own.preis) })}</button>
           )}
+          {own.firma === "free" && <button type="button" className="is-quiet" disabled={busy !== null || asked} onClick={() => void bitten()}>{t(asked ? "mine.asked" : "mine.ask")}</button>}
           {own.eigen && !own.endet && <button type="button" className="is-quiet" disabled={busy !== null} onClick={() => void eigenes(false)}>{t("mine.cancel")}</button>}
         </section>
       )}
@@ -119,7 +130,8 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
           <button type="button" aria-pressed={year} onClick={() => setYear(true)} className={`tm-seg-b ${year ? "is-on" : ""}`}>{t("tarif.yearly")}</button>
         </div>
       )}
-      <div className="tc2-grid">
+      {/* Über die Firma schon dabei: keine Preise zum Vergleichen, es gibt nichts zu kaufen. */}
+      <div className="tc2-grid" hidden={Boolean(own && own.firma !== "free")}>
         {(Object.keys(TARIFE) as TarifId[]).map((id) => {
           const aktiv = aktuell === id;
           const upgrade = STUFE[id] > STUFE[aktuell];

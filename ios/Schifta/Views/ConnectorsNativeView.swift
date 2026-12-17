@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// „KI verbinden" (nur Leitung): Claude, ChatGPT, Muse & Co. greifen über den
-/// MCP-Konnektor auf Schifta zu. Hier: Adresse, Zugriffs-Tokens, Master-Prompt,
+/// MCP-Konnektor auf Fendara zu. Hier: Adresse, Zugriffs-Tokens, Master-Prompt,
 /// eigener Schlüssel und was die KI zuletzt getan hat – wie im Web.
 struct ConnectorsNativeView: View {
     @EnvironmentObject private var state: AppState

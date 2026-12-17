@@ -568,7 +568,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return File(sharedDir(), clean)
     }
 
-    /** Datei aus Schifta laden (PDF, Foto, Tabelle). */
+    /** Datei aus Fendara laden (PDF, Foto, Tabelle). */
     suspend fun downloadFile(address: String): Result<File> = try {
         Result.success(api.download(address) { newSharedFile(it) })
     } catch (e: ApiException) {
