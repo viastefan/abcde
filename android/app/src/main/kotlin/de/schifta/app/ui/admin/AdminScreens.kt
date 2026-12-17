@@ -78,7 +78,7 @@ fun OverviewScreen(
             item(key = "working") { SectionTitle(stringResource(R.string.working_now), Modifier.padding(top = 24.dp, bottom = 4.dp)) }
             items(working.size, key = { "m-" + working[it].email }) { i ->
                 val m = working[i]
-                OverviewRow(m, onClick = if (m.email.equals(myEmail, ignoreCase = true)) null else ({ person = Triple(m.email, m.name, m.avatarUrl) }))
+                OverviewRow(m, onClick = if (m.email.equals(myEmail, ignoreCase = true)) null else ({ onChat(m.email) }))
             }
         }
     }
