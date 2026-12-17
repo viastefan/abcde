@@ -6,7 +6,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "@/components/Logo";
 import SiteAccountButton from "@/components/SiteAccountButton";
-import InstallButton from "@/components/InstallButton";
+import { AppleMark } from "@/components/StoreBadges";
+
+/** Google-Play-Zeichen einfarbig in Schriftfarbe. */
+const PlayMono = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden style={{ display: "block", flex: "none" }}>
+    <path d="M3.6 2.4c-.3.3-.5.8-.5 1.4v16.4c0 .6.2 1.1.5 1.4l9.3-9.3v-.2L3.6 2.4Zm12.4 12.9-3.1-3.1v-.2l3.1-3.1 3.8 2.2c1 .6 1 1.6 0 2.2l-3.8 2Zm.1-.1-3.2-3.2-9.3 9.3c.3.4.9.4 1.5.1l11-6.2Zm0-6.4L5.1 2.6c-.6-.3-1.2-.3-1.5.1l9.3 9.3 3.2-3.2Z" />
+  </svg>
+);
 import { SITE_NAV } from "@/lib/sitenav";
 import { useT } from "@/lib/i18n/client";
 import { navKey } from "@/lib/i18n/site";
@@ -216,7 +223,11 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
               {t("site.cta.start")}
             </Link>
           </div>
-          <InstallButton variant="website" className="sm-install mt-2.5 sm:hidden" />
+          {/* App laden (Stefan, 17.12.2026, 16:51): ein Knopf mit beiden Store-Zeichen nebeneinander, in Schriftfarbe; Fläche = Schriftfarbe zu 30 %. */}
+          <Link href="/download" className="sm-app mt-2.5 sm:hidden" onClick={() => setOpen(false)}>
+            <span className="sm-app-ic" aria-hidden><AppleMark size={19} /><PlayMono /></span>
+            <span>{t("site.menu.app")}</span>
+          </Link>
           <SiteLangSwitch className="sm-lang mt-6 px-2" />
         </div>
       </header>

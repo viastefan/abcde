@@ -728,6 +728,7 @@ const DE: Dict = {
   // Installieren und Konto
   "site.install.webapp": "Web-App öffnen",
   "site.install.download": "Downloaden",
+  "site.menu.app": "App downloaden",
   "site.install.install": "App installieren",
   "site.account.open": "Konto-Menü öffnen",
   "site.account.app": "Zur App",
@@ -1694,6 +1695,7 @@ const EN: Dict = {
 
   "site.install.webapp": "Open web app",
   "site.install.download": "Download",
+  "site.menu.app": "Get the app",
   "site.install.install": "Install app",
   "site.account.open": "Open account menu",
   "site.account.app": "Go to app",
@@ -2678,6 +2680,7 @@ const PL: Dict = {
 
   "site.install.webapp": "Otwórz aplikację webową",
   "site.install.download": "Pobierz",
+  "site.menu.app": "Pobierz aplikację",
   "site.install.install": "Zainstaluj aplikację",
   "site.account.open": "Otwórz menu konta",
   "site.account.app": "Do aplikacji",
@@ -3662,6 +3665,7 @@ const RU: Dict = {
 
   "site.install.webapp": "Открыть веб-приложение",
   "site.install.download": "Скачать",
+  "site.menu.app": "Скачать приложение",
   "site.install.install": "Установить приложение",
   "site.account.open": "Открыть меню аккаунта",
   "site.account.app": "В приложение",
