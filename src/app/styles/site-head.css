@@ -5274,3 +5274,66 @@ html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.sit
 
 /* Logo je Grund: auf dem dunklen Verlauf das weiße flache S, sonst das Glas-S. */
 html.dark .site-scope .wordmark > img, html.dark .au-root .wordmark > img, .wordmark.is-weiss > img { content: url(/brand/stundello-s-weiss.svg); height: 1.5em; }
+
+/* ===== 17.12. Stundello Design-System, Dunkel: der volle Verlauf gehört dem Seitenkopf (Hero) und dem Fuß.
+   Dazwischen ruhiges tiefes Blau mit weichem Schimmer, damit Text überall klar lesbar bleibt. ===== */
+html.dark:not(.company):has(.site-scope)::before {
+  background:
+    radial-gradient(55% 42% at 88% 12%, rgba(52, 62, 190, .42) 0%, rgba(52, 62, 190, 0) 70%),
+    radial-gradient(50% 44% at 4% 58%, rgba(34, 84, 170, .36) 0%, rgba(34, 84, 170, 0) 70%),
+    radial-gradient(60% 40% at 62% 108%, rgba(46, 140, 160, .30) 0%, rgba(46, 140, 160, 0) 70%),
+    radial-gradient(40% 30% at 8% 6%, rgba(80, 40, 140, .35) 0%, rgba(80, 40, 140, 0) 70%),
+    #05003f;
+}
+html.dark:not(.company) .site-scope { position: relative; }
+html.dark:not(.company) .site-scope::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: min(1240px, 140vh); z-index: -1; pointer-events: none;
+  background: var(--st-dark);
+  -webkit-mask: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%); mask: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%);
+}
+html.dark:not(.company) .site-scope footer { position: relative; }
+html.dark:not(.company) .site-scope footer::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: -180px; z-index: -1; pointer-events: none;
+  background: var(--st-dark);
+  -webkit-mask: linear-gradient(180deg, transparent 0%, #000 55%); mask: linear-gradient(180deg, transparent 0%, #000 55%);
+}
+
+/* Hell: derselbe Aufbau in Weiß. Kräftigerer Pastell-Schimmer im Seitenkopf und am Fuß, dazwischen fast weiß. */
+html:not(.dark):not(.company) .site-scope { position: relative; }
+html:not(.dark):not(.company) .site-scope::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: min(1240px, 140vh); z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(46% 40% at 0% 8%, rgba(160, 190, 246, .85) 0%, rgba(160, 190, 246, 0) 70%),
+    radial-gradient(38% 36% at 2% 62%, rgba(140, 214, 220, .7) 0%, rgba(140, 214, 220, 0) 70%),
+    radial-gradient(46% 42% at 100% 78%, rgba(255, 182, 150, .8) 0%, rgba(255, 182, 150, 0) 70%),
+    radial-gradient(40% 30% at 92% 4%, rgba(196, 190, 250, .55) 0%, rgba(196, 190, 250, 0) 70%);
+  -webkit-mask: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%); mask: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%);
+}
+html:not(.dark):not(.company) .site-scope footer { position: relative; }
+html:not(.dark):not(.company) .site-scope footer::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: -160px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(50% 70% at 0% 100%, rgba(160, 190, 246, .7) 0%, rgba(160, 190, 246, 0) 70%),
+    radial-gradient(50% 70% at 100% 100%, rgba(255, 182, 150, .75) 0%, rgba(255, 182, 150, 0) 70%),
+    radial-gradient(40% 50% at 50% 110%, rgba(140, 214, 220, .5) 0%, rgba(140, 214, 220, 0) 70%);
+}
+
+/* ===== 17.12. 13:31 Stefan: Text unter „Für Admins/Putzfeen" ganz in Schriftfarbe, Schichtkarte in Markenblau, Einrichtung/Garantie als ruhige kleine Zeile,
+   ein Schriftsystem: Überschriften minimal dünner (720), Unter-Überschriften 680, Fließtext 580. ===== */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-big .bz-gr { color: var(--color-ink) !important; }
+html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sk { background: linear-gradient(160deg, #16277a 0%, #0d1742 58%, #0e4f7c 100%) !important; box-shadow: 0 30px 60px -34px rgba(13, 23, 66, .55); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chips { gap: 0; margin-top: 18px; align-items: center; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip { height: auto; padding: 0; background: none !important; border-radius: 0; font-size: 13.5px; font-weight: 580; letter-spacing: 0; opacity: .78; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip + .pt-chip::before { content: "·"; margin: 0 9px; opacity: .7; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip.is-link:hover { background: none !important; opacity: 1; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip svg { width: 13px; height: 13px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(h1, h2, h3, .bz-h, .site-h1, .site-h2) { font-weight: 720 !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(h4, h5, .site-h3) { font-weight: 680 !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-in { padding-bottom: clamp(40px, 6vw, 72px); }
+/* Neues Putzbild (Stefan, 17.12. 13:31): hell, mit Markenhimmel. Darauf steht die Schrift im Hellmodus dunkel. */
+html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt::before { background-image: url(/preis/gym-stundello-hoch.webp) !important; background-size: cover !important; background-position: 50% 100% !important; }
+html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt, html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-text, html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt p, html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok, html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip, html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip.is-link { color: #0d1742 !important; }
+html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok { background: rgba(13, 23, 66, .08) !important; box-shadow: inset 0 0 0 1px rgba(13, 23, 66, .14) !important; }
+html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt::after { background: none !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-app .pt-logo { background: url(/icons/icon-192.png?v=80) center / cover no-repeat !important; -webkit-mask: none !important; mask: none !important; border-radius: 24%; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-h { margin-top: 18px !important; }
