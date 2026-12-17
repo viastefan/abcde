@@ -64,9 +64,9 @@
     <string name="report_note">What happened? (optional)</string>
     <string name="report_block">Also block %1$s</string>
     <string name="report_send">Report</string>
-    <string name="report_hint">Management sees the message, the reason and your name. If it is about the only manager, the Schifta team sees it. The reported person is not notified.</string>
+    <string name="report_hint">Management sees the message, the reason and your name. If it is about the only manager, the Fendara team sees it. The reported person is not notified.</string>
     <string name="reported_lead">Reported. Your manager will look at it.</string>
-    <string name="reported_support">Reported. The Schifta team will look at it.</string>
+    <string name="reported_support">Reported. The Fendara team will look at it.</string>
     <string name="reports_title">Reported</string>
     <string name="reported_by">Reported by %1$s</string>
     <string name="report_remove">Remove message</string>
@@ -89,11 +89,11 @@
     <string name="error_generic">That did not work. Please try again.</string>
     <string name="session_expired">You were signed out. Please sign in again.</string>
     <string name="unreachable_title">No connection</string>
-    <string name="unreachable_text">Schifta cannot reach the server right now. You stay signed in.</string>
+    <string name="unreachable_text">Fendara cannot reach the server right now. You stay signed in.</string>
     <string name="time_range">%1$s – %2$s</string>
     <string name="time_from">From %1$s</string>
     <string name="demo_view">View demo</string>
-    <string name="demo_text">Look at Schifta with sample data. None of it is real and you need no account.</string>
+    <string name="demo_text">Look at Fendara with sample data. None of it is real and you need no account.</string>
     <string name="demo_as_worker">View as employee</string>
     <string name="demo_as_lead">View as manager</string>
     <string name="demo_badge">Demo with sample data</string>
@@ -140,7 +140,7 @@
     <string name="my_shift">My shift</string>
     <string name="location_none">No location found. The shift is recorded without location.</string>
     <string name="location_title">Location at start and end</string>
-    <string name="location_what">Schifta records your location exactly twice: at the moment you start a shift and at the moment you end it.</string>
+    <string name="location_what">Fendara records your location exactly twice: at the moment you start a shift and at the moment you end it.</string>
     <string name="location_why">Why: The location is stored with the shift. Your company’s management can see that start and end were on site. It is visible to you and to your company’s management.</string>
     <string name="location_never">Never in the background, never while the app is closed, no movement history. No advertising, no sale to third parties.</string>
     <string name="location_optional">You can decline. Your shift is then recorded without location and everything else works as usual. You can change this any time under More, Location.</string>
@@ -158,7 +158,7 @@
     <string name="plan_empty_title">Nothing planned</string>
     <string name="plan_empty_text">Your upcoming shifts appear here as soon as your manager plans them.</string>
     <string name="chat_empty_title">Nobody here yet</string>
-    <string name="chat_empty_text">As soon as your team is in Schifta you can write here.</string>
+    <string name="chat_empty_text">As soon as your team is in Fendara you can write here.</string>
     <string name="chat_no_company">Chat runs through your company. Join a company first.</string>
     <string name="chat_no_messages">No message yet</string>
     <string name="chat_start_title">Write the first message</string>
@@ -186,7 +186,7 @@
     <string name="not_working">Not working today</string>
     <string name="team_title">Team</string>
     <string name="team_empty_title">No team yet</string>
-    <string name="team_empty_text">Invite your team in the web view of Schifta.</string>
+    <string name="team_empty_text">Invite your team in the web view of Fendara.</string>
     <string name="role_lead">Manager</string>
     <string name="role_worker">Employee</string>
     <string name="role_client">Client</string>
@@ -200,9 +200,9 @@
     <string name="theme_dark">Dark</string>
     <string name="export_data">Export my data</string>
     <string name="plan_managed">Your company’s plan is managed by the company owner.</string>
-    <string name="version">Schifta %1$s</string>
+    <string name="version">Fendara %1$s</string>
     <string name="delete_account">Delete account</string>
-    <string name="delete_what">Your account is deleted immediately and permanently: your access, your profile, your notices and your contracts in Schifta.</string>
+    <string name="delete_what">Your account is deleted immediately and permanently: your access, your profile, your notices and your contracts in Fendara.</string>
     <string name="delete_kept">Working times you recorded for a company stay with that company. It is legally required to keep them (German Minimum Wage Act § 17, tax law). Without a company your times are deleted too.</string>
     <string name="delete_confirm_hint">Type your email address to confirm: %1$s</string>
     <string name="delete_now">Delete account permanently</string>

@@ -2,9 +2,9 @@ import Iris from "./Iris";
 import { BRAND } from "@/lib/brand";
 
 /**
- * Marke (Stefan, 15.12.2026, 20:08 Uhr): NUR der Schriftzug „Schifta" (wieder ohne s, Stefan 16.12.2026) in der
+ * Marke (Stefan, 15.12.2026, 20:08 Uhr): NUR der Schriftzug „Fendara" (wieder ohne s, Stefan 16.12.2026) in der
  * Hausschrift (Manrope, 800). Kein Zeichen daneben, nirgends. Die Iris
- * (Iris.tsx) gehört allein Aven und steht nie für Schifta.
+ * (Iris.tsx) gehört allein Aven und steht nie für Fendara.
  * App-Icons und Favicon: scripts/gen_wordmark_icons.py, dieselbe Schrift.
  */
 export default function Logo({ size = 32, tone = "dark", className = "" }: { size?: number; tone?: "dark" | "light"; className?: string }) {

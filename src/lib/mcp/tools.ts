@@ -175,7 +175,7 @@ export const MCP_TOOLS: ToolDef[] = [
   },
   {
     name: "schifta_team_invite",
-    description: "Mitarbeiter einladen: Schifta schickt der Person einen Einladungs-Link per E-Mail, darüber tritt sie der Firma bei. Nur Admins. Lädt immer als Mitarbeiter ein (Admin-Zugang vergibt der Inhaber in der App). Für mehrere Personen mehrfach aufrufen.",
+    description: "Mitarbeiter einladen: Fendara schickt der Person einen Einladungs-Link per E-Mail, darüber tritt sie der Firma bei. Nur Admins. Lädt immer als Mitarbeiter ein (Admin-Zugang vergibt der Inhaber in der App). Für mehrere Personen mehrfach aufrufen.",
     inputSchema: {
       type: "object",
       required: ["email"],
@@ -763,7 +763,7 @@ MCP_TOOLS.push(IMPORT_TOOL);
 MCP_TOOLS.push({
   name: "schifta_report",
   description:
-    "Bericht im Schifta-Dashboard festhalten: was du umgesetzt hast oder gerade tust. Erst mit status \"laeuft\" anlegen, dann mit derselben reportId fortschreiben und am Ende status \"abgeschlossen\" setzen. Kurz, sachlich, auf Deutsch, ohne Geheimnisse.",
+    "Bericht im Fendara-Dashboard festhalten: was du umgesetzt hast oder gerade tust. Erst mit status \"laeuft\" anlegen, dann mit derselben reportId fortschreiben und am Ende status \"abgeschlossen\" setzen. Kurz, sachlich, auf Deutsch, ohne Geheimnisse.",
   inputSchema: {
     type: "object",
     required: ["title"],

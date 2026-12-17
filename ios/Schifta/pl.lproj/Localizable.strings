@@ -1,4 +1,4 @@
-/* Schifta, pl. Die deutschen Texte sind die Schlüssel. */
+/* Fendara, pl. Die deutschen Texte sind die Schlüssel. */
 
 "%@ Uhr" = "%@";
 "%@ brutto" = "%@ brutto";
@@ -149,8 +149,8 @@
 "Schicht beenden?" = "Zakończyć zmianę?";
 "Schicht läuft" = "Zmiana trwa";
 "Schicht starten" = "Rozpocznij zmianę";
-"Schifta hält deinen Standort nur in dem Moment fest, in dem du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit." = "Schifta zapisuje twoją lokalizację tylko w chwili, gdy zaczynasz lub kończysz zmianę. Dzięki temu miejsce pracy jest zapisane przy czasie pracy.";
-"Schifta: Nachricht melden" = "Schifta: zgłoszenie wiadomości";
+"Fendara hält deinen Standort nur in dem Moment fest, in dem du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit." = "Fendara zapisuje twoją lokalizację tylko w chwili, gdy zaczynasz lub kończysz zmianę. Dzięki temu miejsce pracy jest zapisane przy czasie pracy.";
+"Fendara: Nachricht melden" = "Fendara: zgłoszenie wiadomości";
 "Schließen" = "Zamknij";
 "Schreib die erste Nachricht" = "Napisz pierwszą wiadomość";
 "Senden" = "Wyślij";
@@ -458,7 +458,7 @@
 "Tippe zum Unterbrechen" = "Dotknij, by przerwać";
 "Pausiert, tippe zum Weiterreden" = "Pauza, dotknij, by mówić dalej";
 "Sag einfach, was du brauchst." = "Powiedz, czego potrzebujesz.";
-"Schifta speichert keine Aufnahme." = "Schifta nie zapisuje nagrań.";
+"Fendara speichert keine Aufnahme." = "Fendara nie zapisuje nagrań.";
 "iPhone-Einstellungen öffnen" = "Otwórz ustawienia iPhone'a";
 "Sprechen statt tippen" = "Mów zamiast pisać";
 "Frag nach dem Plan, lass Einsätze anlegen und schreib dem Team, alles per Stimme. Ab Plus dabei." = "Pytaj o grafik, dodawaj zmiany i pisz do zespołu głosem. Od planu Plus.";
@@ -555,7 +555,7 @@
 "Doch nicht fertig" = "Jednak nie gotowe";
 "Dringend" = "Pilne";
 "Du bist hier" = "Jesteś tutaj";
-"Du entscheidest, wann sich Schifta meldet." = "Ty decydujesz, kiedy Schifta się odzywa.";
+"Du entscheidest, wann sich Fendara meldet." = "Ty decydujesz, kiedy Fendara się odzywa.";
 "Du kannst es danach noch verschieben." = "Potem możesz to jeszcze zmienić.";
 "Du springst für %@ ein." = "Zastępujesz: %@.";
 "Durch das Objekt gehen" = "Przejdź przez obiekt";
@@ -1092,10 +1092,10 @@
 "Importieren" = "Importuj";
 "Für dich oder dein Team" = "Dla ciebie lub zespołu";
 "Claude, ChatGPT, Gemini, Muse und mehr" = "Claude, ChatGPT, Gemini, Muse i inne";
-"1. Adresse kopieren. 2. In deiner KI als eigenen Konnektor eintragen. 3. Bei Schifta anmelden und erlauben." = "1. Skopiuj adres. 2. Dodaj go w swojej AI jako własny konektor. 3. Zaloguj się do Schifty i zezwól.";
+"1. Adresse kopieren. 2. In deiner KI als eigenen Konnektor eintragen. 3. Bei Fendara anmelden und erlauben." = "1. Skopiuj adres. 2. Dodaj go w swojej AI jako własny konektor. 3. Zaloguj się do Schifty i zezwól.";
 "Gemini: am Computer unter Settings, Connected Apps, Custom apps. Google schaltet das nach und nach frei, offiziell bisher nur in den USA." = "Gemini: na komputerze w Settings, Connected Apps, Custom apps. Google udostępnia to stopniowo, oficjalnie na razie tylko w USA.";
 "Claude, ChatGPT, Gemini und Muse" = "Claude, ChatGPT, Gemini i Muse";
-"Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Schifta." = "Claude, ChatGPT lub Gemini pracują ze Schiftą przez konektor.";
+"Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Fendara." = "Claude, ChatGPT lub Gemini pracują ze Schiftą przez konektor.";
 "Schwarz, Links blau" = "Czarny, niebieskie linki";
 "Lieber tippen" = "Wolę pisać";
 "Sprechen" = "Mów";
@@ -1161,7 +1161,7 @@
 "Um Steuern, Krankenversicherung und Vorsorge kümmere ich mich selbst." = "Sam dbam o podatki, ubezpieczenie zdrowotne i emeryturę.";
 "Ich bin betrieblich haftpflichtversichert und stehe für meine Arbeit ein." = "Mam firmowe ubezpieczenie OC i odpowiadam za swoją pracę.";
 "Wer mit mir kommt, ist selbst selbstständig oder bei mir angemeldet und bekommt mindestens den Mindestlohn." = "Osoby, które przyprowadzam, są samozatrudnione albo u mnie zgłoszone i dostają co najmniej płacę minimalną.";
-"Schifta vermittelt nur. Der Vertrag entsteht zwischen dem Betrieb und mir. Meine Angaben stimmen, und Schifta darf sie speichern und melden, wo das Gesetz es verlangt." = "Schifta tylko pośredniczy. Umowa powstaje między firmą a mną. Moje dane są prawdziwe, a Schifta może je przechowywać i zgłaszać, gdy wymaga tego prawo.";
+"Fendara vermittelt nur. Der Vertrag entsteht zwischen dem Betrieb und mir. Meine Angaben stimmen, und Fendara darf sie speichern und melden, wo das Gesetz es verlangt." = "Fendara tylko pośredniczy. Umowa powstaje między firmą a mną. Moje dane są prawdziwe, a Fendara może je przechowywać i zgłaszać, gdy wymaga tego prawo.";
 "Freischalten" = "Aktywuj";
 "Beispieldaten. Trag hier nichts Echtes ein." = "Dane przykładowe. Nie wpisuj prawdziwych.";
 "Freischalten und annehmen" = "Aktywuj i przyjmij";
@@ -1276,7 +1276,7 @@
 "Das sieht auch deine Leitung, im selben Wortlaut. Ein Hinweis ändert nichts an deiner Zeit." = "Kierownictwo widzi to samo. Uwaga nie zmienia Twojego czasu.";
 "Neuer Stundenlohn" = "Nowa stawka godzinowa";
 "Ohne Standort erfasst" = "Bez lokalizacji";
-"Schifta prüft jede Schicht. Hier steht nur, was du dir ansehen solltest. Entscheiden tust immer du." = "Schifta sprawdza każdą zmianę. Widzisz tylko to, co warto obejrzeć. Decyzja zawsze należy do Ciebie.";
+"Fendara prüft jede Schicht. Hier steht nur, was du dir ansehen solltest. Entscheiden tust immer du." = "Fendara sprawdza każdą zmianę. Widzisz tylko to, co warto obejrzeć. Decyzja zawsze należy do Ciebie.";
 "Noch keine beendeten Schichten in den letzten 30 Tagen." = "Brak zakończonych zmian w ostatnich 30 dniach.";
 "Noch kein Lohn hinterlegt" = "Brak ustalonej płacy";
 "Ab %1$@: %2$@" = "Od %1$@: %2$@";
@@ -1321,8 +1321,8 @@
 "Melden" = "Zgłoś";
 "Was ist passiert? (freiwillig)" = "Co się stało? (opcjonalnie)";
 "%@ auch blockieren" = "Zablokuj też: %@";
-"Die Leitung sieht die Nachricht, den Grund und deinen Namen. Geht es um die einzige Leitung, sieht es das Schifta-Team. Die gemeldete Person bekommt davon keine Nachricht." = "Kierownictwo widzi wiadomość, powód i Twoje imię. Jeśli chodzi o jedynego kierownika, widzi to zespół Schifta. Zgłoszona osoba nie dostaje powiadomienia.";
-"Gemeldet. Das Schifta-Team sieht es sich an." = "Zgłoszono. Zajmie się tym zespół Schifta.";
+"Die Leitung sieht die Nachricht, den Grund und deinen Namen. Geht es um die einzige Leitung, sieht es das Fendara-Team. Die gemeldete Person bekommt davon keine Nachricht." = "Kierownictwo widzi wiadomość, powód i Twoje imię. Jeśli chodzi o jedynego kierownika, widzi to zespół Fendara. Zgłoszona osoba nie dostaje powiadomienia.";
+"Gemeldet. Das Fendara-Team sieht es sich an." = "Zgłoszono. Zajmie się tym zespół Fendara.";
 "Gemeldet. Deine Leitung sieht es sich an." = "Zgłoszono. Kierownictwo się tym zajmie.";
 "Gemeldet" = "Zgłoszone";
 "Gemeldet von %@" = "Zgłosił(a): %@";
@@ -1453,7 +1453,7 @@
 "Logo ändern" = "Zmień logo";
 "Firmenname" = "Nazwa firmy";
 "Beitritts-Code" = "Kod dołączenia";
-"Komm in unser Team bei Schifta. Code: %@" = "Dołącz do naszego zespołu w Schifta. Kod: %@";
+"Komm in unser Team bei Fendara. Code: %@" = "Dołącz do naszego zespołu w Fendara. Kod: %@";
 "Teilen" = "Udostępnij";
 "Sie sehen nur ihre Objekte mit Kontrollen und Berichten." = "Widzą tylko swoje obiekty z kontrolami i raportami.";
 "Als Mitarbeiter führen" = "Ustaw jako pracownika";
@@ -1538,7 +1538,7 @@
 "Nächste Schichten, Adresse, Route und Chat – alles an einem Ort." = "Następne zmiany, adres, trasa i czat w jednym miejscu.";
 "Überspringen" = "Pomiń";
 "Hell oder dunkel?" = "Jasny czy ciemny?";
-"Such dir aus, wie Schifta für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern." = "Wybierz wygląd Schifta. Możesz go zawsze zmienić w ustawieniach.";
+"Such dir aus, wie Fendara für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern." = "Wybierz wygląd Fendara. Możesz go zawsze zmienić w ustawieniach.";
 "Wie mein Gerät" = "Jak moje urządzenie";
 "Stundenzettel laden" = "Pobierz kartę czasu";
 "Diese Woche" = "Ten tydzień";

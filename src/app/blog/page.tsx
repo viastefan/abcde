@@ -4,7 +4,7 @@ import { StadtListe } from "@/components/site/StadtSeite";
 import { SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 
 export const metadata: Metadata = {
-  title: "Wissen & Anleitungen — Schifta",
+  title: "Wissen & Anleitungen — Fendara",
   description: "Anleitungen und Vergleiche rund um Zeiterfassung, Planung und Reinigung, dazu eine Seite für jede große Stadt in Deutschland, Österreich und der Schweiz.",
   alternates: { canonical: "/blog" },
 };
@@ -19,7 +19,7 @@ export default function BlogPage() {
             Wissen &amp; Anleitungen
           </h1>
           <p className="mt-4 max-w-xl text-[16px] leading-[1.55] text-soft">
-            Kurz, ehrlich, ohne Verkaufsdruck: So holst du das Meiste aus Schifta heraus.
+            Kurz, ehrlich, ohne Verkaufsdruck: So holst du das Meiste aus Fendara heraus.
           </p>
           <div className="mt-12">
             <BlogGrid />

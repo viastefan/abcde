@@ -11,7 +11,7 @@
  * Verwendungszweck) → die Person sieht Betrag, Stand und Beweis.
  *
  * Ehrliche Grenze: Beträge sind BRUTTO aus Zeiten × Stundenlohn plus
- * Zuschlägen. Steuern und Sozialabgaben rechnet das Lohnbüro; Schifta
+ * Zuschlägen. Steuern und Sozialabgaben rechnet das Lohnbüro; Fendara
  * bewegt kein Geld, sondern dokumentiert, wer wann was freigab und
  * auszahlte. Alles hier ist deterministisch, nie von der KI.
  */

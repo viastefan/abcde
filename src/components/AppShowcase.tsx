@@ -84,7 +84,7 @@ export default function AppShowcase() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/screens/heute.png"
-            alt="Schifta App auf dem Handy — Heute-Ansicht"
+            alt="Fendara App auf dem Handy — Heute-Ansicht"
             className="block h-[150px] w-full object-cover object-top"
             loading="eager"
           />

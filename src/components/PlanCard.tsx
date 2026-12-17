@@ -18,9 +18,9 @@ export default function PlanCard({ tarif, seit, onClick }: { tarif: TarifId; sei
     ? t("nav.planSince", { date: new Date(seit).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }) })
     : t("nav.planOn");
   return (
-    <button type="button" onClick={onClick} className={`plan-card is-${tarif}`} aria-label={`Schifta ${TARIFE[tarif].name}. ${t("nav.seePrices")}`}>
+    <button type="button" onClick={onClick} className={`plan-card is-${tarif}`} aria-label={`Fendara ${TARIFE[tarif].name}. ${t("nav.seePrices")}`}>
       <span className="plan-name">
-        Schifta <b>{TARIFE[tarif].name}</b>
+        Fendara <b>{TARIFE[tarif].name}</b>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 5.5l6.5 6.5L9 18.5" /></svg>
       </span>
       <span className="plan-price">{price}</span>

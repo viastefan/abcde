@@ -14,7 +14,7 @@ export const metadata: Metadata = {
  * Download-Seite (13.12.2026). Die Mac-App (.dmg) wird außerhalb gebaut,
  * signiert und von Apple beglaubigt (Ordner desktop/); liegt ihre
  * Adresse in NEXT_PUBLIC_DESKTOP_DMG_URL, ist sie hier die Haupttaste.
- * Bis dahin installiert die Taste Schifta direkt aus dem Browser als
+ * Bis dahin installiert die Taste Fendara direkt aus dem Browser als
  * eigene App im Dock, das läuft heute schon.
  */
 const DMG = process.env.NEXT_PUBLIC_DESKTOP_DMG_URL || "";

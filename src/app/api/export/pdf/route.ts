@@ -278,7 +278,7 @@ export async function GET(req: Request) {
       await withOriginals(await listPdf({
         title: "Alles von mir",
         account,
-        intro: "Deine Daten in Schifta auf einen Blick: Profil, kommende Einsätze, alle Zeiten, Abwesenheiten, Löhne, Verträge, Rechnungen und Belege. Originale stehen am Ende.",
+        intro: "Deine Daten in Fendara auf einen Blick: Profil, kommende Einsätze, alle Zeiten, Abwesenheiten, Löhne, Verträge, Rechnungen und Belege. Originale stehen am Ende.",
         groups: [
           { heading: "Profil", rows: [["Name", me.name], ["E-Mail", me.email], ["Telefon", me.phone], ["Anschrift", address], ["Dabei seit", me.startDate ? dateDe(`${me.startDate}T12:00:00Z`) : ""]].filter(([, v]) => v).map(([left, right]) => ({ left: String(left), right: String(right) })) },
           ...(await planGroups()).map((g) => ({ ...g, heading: `Geplant, ${g.heading}` })),

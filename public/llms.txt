@@ -1,8 +1,8 @@
-# Schifta
+# Fendara
 
-> Schifta ist eine Web-App zur Zeiterfassung für alle Berufe: Schichtstart mit einem Tipp am Einsatzort — Zeit und Standort werden erfasst, Pausen inklusive. Dazu kommen Schicht- und Einsatzplanung im Kalender, Aufgaben, Rundgang-Dokumentation mit Fotos, Berichte, Verträge und Rechnungen aus den erfassten Zeiten.
+> Fendara ist eine Web-App zur Zeiterfassung für alle Berufe: Schichtstart mit einem Tipp am Einsatzort — Zeit und Standort werden erfasst, Pausen inklusive. Dazu kommen Schicht- und Einsatzplanung im Kalender, Aufgaben, Rundgang-Dokumentation mit Fotos, Berichte, Verträge und Rechnungen aus den erfassten Zeiten.
 
-Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer — und lässt sich wie eine App auf den Startbildschirm legen. Die Versionen für App Store und Google Play folgen; aktuell ist die Web-App der Weg zu Schifta. Besonders stark ist Schifta auf Reinigung zugeschnitten — mit Putzplänen je Objekt, Rundgang-Dokumentation und Kontrollen je Objekt.
+Fendara läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer — und lässt sich wie eine App auf den Startbildschirm legen. Die Versionen für App Store und Google Play folgen; aktuell ist die Web-App der Weg zu Fendara. Besonders stark ist Fendara auf Reinigung zugeschnitten — mit Putzplänen je Objekt, Rundgang-Dokumentation und Kontrollen je Objekt.
 
 ## Zielgruppen
 
@@ -22,14 +22,14 @@ Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Table
 - Start mit Standort: Beginn und Ende der Arbeit werden mit Zeit und Standort direkt am Einsatzort erfasst.
 - Pausen: Pausen werden in der laufenden Session gestoppt und automatisch von der Arbeitszeit abgezogen.
 - Session-Story: Momente der Schicht (Foto, Notiz, Standort, Zeit) bleiben als Verlauf gespeichert und landen im Bericht.
-- Rundgang mit Foto-Bericht: Objekt ablaufen, Fotos und Notizen sammeln — Schifta fasst den Rundgang zu einem Bericht zusammen und meldet ihn an die andere Seite.
+- Rundgang mit Foto-Bericht: Objekt ablaufen, Fotos und Notizen sammeln — Fendara fasst den Rundgang zu einem Bericht zusammen und meldet ihn an die andere Seite.
 - Putzpläne (Reinigung): Wiederkehrende Reinigungspläne je Objekt erzeugen automatisch die Einsätze und Aufgaben für das Team.
 - Kontrollen durch Auftraggeber: Auftraggeber werden je Objekt eingeladen und dokumentieren eigene Kontrollen und Abnahmen; sie sehen nur ihre eigenen Objekte und deren Kontrollen — keine Zeiten und keine Team-Daten.
 - Aufgaben mit Bereichen: Aufgaben zerfallen in Bereiche mit eigenem Icon; abhaken, Foto dazu, Fortschritt sehen.
 - Firmenbereich & Rollen: Firma anlegen, Team per Code oder E-Mail einladen; Admins planen und weisen zu, Mitarbeitende starten ihre Schicht und erledigen.
 - Kalender: Alle Einsätze und Schichten in einem Kalender — vom Admin gesetzt, für das ganze Team sichtbar.
 - Verträge & Rechnungen: Verträge liegen in der App bereit, und aus den erfassten Zeiten entsteht per Tipp die Rechnung.
-- KI-Eingabefeld: Einfach hinschreiben, was passieren soll — Schifta macht daraus Einsätze und Aufgaben und legt sie zur Bestätigung vor.
+- KI-Eingabefeld: Einfach hinschreiben, was passieren soll — Fendara macht daraus Einsätze und Aufgaben und legt sie zur Bestätigung vor.
 - Anmeldung: E-Mail/Passwort sowie Social Login mit Google und Apple.
 - Lohn-Export mit Zuschlägen fürs Lohnbüro, Arbeitsschein mit Kunden-Unterschrift im PDF, automatischer Plan-Ist-Abgleich, Vertretungs-Vorschläge bei Ausfall.
 - Prüfsicherheit: Jeder Protokoll-Eintrag trägt eine Prüfsumme, die die des Vorgängers enthält (Hash-Kette) — nachträgliche Änderungen bleiben sichtbar; jeder Kunden-Bericht trägt eine Prüf-ID.
@@ -54,7 +54,7 @@ Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Table
 
 ## Städte
 
-Für jede Stadt gibt es eine eigene Seite mit Besonderheiten, Feiertagen 2027 und Tipps zur Planung. Schifta ist Software und keine Reinigungsfirma vor Ort.
+Für jede Stadt gibt es eine eigene Seite mit Besonderheiten, Feiertagen 2027 und Tipps zur Planung. Fendara ist Software und keine Reinigungsfirma vor Ort.
 
 - Reinigungs-App für Berlin: https://schifta.de/blog/reinigungs-app-berlin
 - Reinigungs-App für Hamburg: https://schifta.de/blog/reinigungs-app-hamburg
@@ -127,7 +127,7 @@ Für jede Stadt gibt es eine eigene Seite mit Besonderheiten, Feiertagen 2027 un
 
 ## Fakten
 
-- Produktname: Schifta (Arbeitsname „T-Max" wurde verworfen)
+- Produktname: Fendara (Arbeitsname „T-Max" wurde verworfen)
 - Kategorie: Zeiterfassung / Business-Software (SoftwareApplication, BusinessApplication)
 - Plattform: Web (Browser, installierbar als PWA)
 - Sprache der Website: Deutsch (de)

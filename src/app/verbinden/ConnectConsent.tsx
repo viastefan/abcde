@@ -68,7 +68,7 @@ export default function ConnectConsent(p: { problem?: string; params?: Record<st
         <Iris size={84} />
         <h1>Das klappt so nicht.</h1>
         <p className="vb-sub">{p.problem}</p>
-        <a className="vb-btn" href="/app">Zu Schifta</a>
+        <a className="vb-btn" href="/app">Zu Fendara</a>
       </div></main>
     );
   }
@@ -78,7 +78,7 @@ export default function ConnectConsent(p: { problem?: string; params?: Record<st
         {p.known && <BrandLogo id={LOGO[p.known]} size={60} label={p.known} className="text-ink" />}
         <Iris size={72} />
       </div>
-      <h1>{p.known || "Fremde KI"} mit Schifta verbinden?</h1>
+      <h1>{p.known || "Fremde KI"} mit Fendara verbinden?</h1>
       <p className="vb-sub">{p.company}, angemeldet als {p.person}</p>
       <ul className="vb-list">
         <li>Liest Pläne, Aufgaben, Team und Zeiten, die auch du siehst.</li>

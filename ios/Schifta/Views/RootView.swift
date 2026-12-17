@@ -76,7 +76,7 @@ struct LaunchView: View {
             .ignoresSafeArea()
             .overlay(alignment: .bottom) {
                 // Ganz unten dezent in Grau: der Name in Großbuchstaben, klein.
-                Text("SCHIFTA")
+                Text("FENDARA")
                     .font(.system(size: 11, weight: .bold))
                     .tracking(3.4)
                     .foregroundStyle(Color.gray.opacity(0.55))

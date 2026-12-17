@@ -133,7 +133,7 @@ struct ChatReportSheet: View {
             }
             TextField(T("Was ist passiert? (freiwillig)"), text: $note, axis: .vertical).lineLimit(1...5).fieldStyle()
             Toggle(isOn: $block) { Text(T("%@ auch blockieren", first)).font(Typo.strong).foregroundStyle(Palette.ink) }.tint(Palette.switchOn)
-            Text(T("Die Leitung sieht die Nachricht, den Grund und deinen Namen. Geht es um die einzige Leitung, sieht es das Schifta-Team. Die gemeldete Person bekommt davon keine Nachricht.")).font(Typo.small).foregroundStyle(Palette.soft)
+            Text(T("Die Leitung sieht die Nachricht, den Grund und deinen Namen. Geht es um die einzige Leitung, sieht es das Fendara-Team. Die gemeldete Person bekommt davon keine Nachricht.")).font(Typo.small).foregroundStyle(Palette.soft)
         }
     }
 
@@ -146,7 +146,7 @@ struct ChatReportSheet: View {
             if block, let mail = message.fromEmail { await ChatSafety.shared.post(state, ["action": "block", "email": mail]) }
             Haptics.notify(.success)
             dismiss()
-            state.notice = d.support == true ? T("Gemeldet. Das Schifta-Team sieht es sich an.") : T("Gemeldet. Deine Leitung sieht es sich an.")
+            state.notice = d.support == true ? T("Gemeldet. Das Fendara-Team sieht es sich an.") : T("Gemeldet. Deine Leitung sieht es sich an.")
         }
     }
 }

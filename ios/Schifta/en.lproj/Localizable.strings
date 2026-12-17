@@ -1,4 +1,4 @@
-/* Schifta, en. Die deutschen Texte sind die Schlüssel. */
+/* Fendara, en. Die deutschen Texte sind die Schlüssel. */
 
 "%@ Uhr" = "%@";
 "%@ brutto" = "%@ gross";
@@ -149,8 +149,8 @@
 "Schicht beenden?" = "End shift?";
 "Schicht läuft" = "Shift running";
 "Schicht starten" = "Start shift";
-"Schifta hält deinen Standort nur in dem Moment fest, in dem du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit." = "Schifta records your location only at the moment you start or end a shift. That way the place of work is noted with your working time.";
-"Schifta: Nachricht melden" = "Schifta: report a message";
+"Fendara hält deinen Standort nur in dem Moment fest, in dem du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit." = "Fendara records your location only at the moment you start or end a shift. That way the place of work is noted with your working time.";
+"Fendara: Nachricht melden" = "Fendara: report a message";
 "Schließen" = "Close";
 "Schreib die erste Nachricht" = "Write the first message";
 "Senden" = "Send";
@@ -307,7 +307,7 @@
 "Ort, PLZ oder Adresse eingeben." = "Enter a place, ZIP or address.";
 "Nichts gefunden." = "Nothing found.";
 "KI verbinden" = "Connect AI";
-"Deine KI arbeitet mit Schifta" = "Your AI works with Schifta";
+"Deine KI arbeitet mit Fendara" = "Your AI works with Fendara";
 "1. Token erzeugen. 2. Adresse in Claude, ChatGPT oder Muse als Konnektor eintragen. 3. Master-Prompt einmal in ein neues Gespräch einfügen." = "1. Create a token. 2. Add the address as a connector in Claude, ChatGPT or Muse. 3. Paste the master prompt once into a new chat.";
 "MCP-Adresse" = "MCP address";
 "Kopiert" = "Copied";
@@ -320,7 +320,7 @@
 "Name, z. B. Claude" = "Name, e.g. Claude";
 "Erzeugen" = "Create";
 "Master-Prompt" = "Master prompt";
-"Einmal in ein neues Gespräch deiner KI einfügen – sie kennt dann Schifta und darf damit arbeiten." = "Paste once into a new chat with your AI – it then knows Schifta and can work with it.";
+"Einmal in ein neues Gespräch deiner KI einfügen – sie kennt dann Fendara und darf damit arbeiten." = "Paste once into a new chat with your AI – it then knows Fendara and can work with it.";
 "Prompt kopieren" = "Copy prompt";
 "Ausblenden" = "Hide";
 "Ansehen" = "View";
@@ -396,7 +396,7 @@
 "Sieh, wer gerade wo arbeitet – mit Karte, Fotos und Objekt." = "See who is working where – with map, photos and site.";
 "Planen mit Überblick" = "Plan with an overview";
 "Einsätze im Kalender einplanen, Überschneidungen werden markiert." = "Schedule assignments in the calendar; overlaps are flagged.";
-"Claude, ChatGPT oder Muse arbeiten über den Konnektor mit Schifta." = "Claude, ChatGPT or Muse work with Schifta through the connector.";
+"Claude, ChatGPT oder Muse arbeiten über den Konnektor mit Fendara." = "Claude, ChatGPT or Muse work with Fendara through the connector.";
 "Ein Tipp startet die Zeit. Pause und Ende gehen genauso schnell." = "One tap starts the clock. Break and end are just as quick.";
 "Aufgaben abhaken" = "Check off tasks";
 "Alles, was heute zu tun ist, steht auf einen Blick da." = "Everything to do today at a glance.";
@@ -405,10 +405,10 @@
 "Los geht's" = "Let's go";
 "Überspringen" = "Skip";
 "Hell oder dunkel?" = "Light or dark?";
-"Such dir aus, wie Schifta für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern." = "Choose how Schifta looks for you. You can change it any time in settings.";
+"Such dir aus, wie Fendara für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern." = "Choose how Fendara looks for you. You can change it any time in settings.";
 "Wie mein Gerät" = "Like my device";
 "Konnektor einrichten" = "Set up connector";
-"Öffne deine KI, füge die Adresse unten als Konnektor ein und arbeite von dort aus mit Schifta – Schichten planen, Aufgaben anlegen, Team fragen." = "Open your AI, add the address below as a connector and work with Schifta from there – plan shifts, create tasks, ask your team.";
+"Öffne deine KI, füge die Adresse unten als Konnektor ein und arbeite von dort aus mit Fendara – Schichten planen, Aufgaben anlegen, Team fragen." = "Open your AI, add the address below as a connector and work with Fendara from there – plan shifts, create tasks, ask your team.";
 "Stundenzettel laden" = "Download timesheet";
 "Diese Woche" = "This week";
 "Dieser Monat" = "This month";
@@ -977,7 +977,7 @@
 "Tippe zum Unterbrechen" = "Tap to interrupt";
 "Pausiert, tippe zum Weiterreden" = "Paused, tap to go on";
 "Sag einfach, was du brauchst." = "Just say what you need.";
-"Schifta speichert keine Aufnahme." = "Schifta does not store recordings.";
+"Fendara speichert keine Aufnahme." = "Fendara does not store recordings.";
 "iPhone-Einstellungen öffnen" = "Open iPhone settings";
 "Sprechen statt tippen" = "Talk instead of typing";
 "Frag nach dem Plan, lass Einsätze anlegen und schreib dem Team, alles per Stimme. Ab Plus dabei." = "Ask about the roster, create shifts and message the team, all by voice. Included from Plus.";
@@ -1068,7 +1068,7 @@
 "Doch nicht fertig" = "Not done after all";
 "Dringend" = "Urgent";
 "Du bist hier" = "You are here";
-"Du entscheidest, wann sich Schifta meldet." = "You decide when Schifta gets in touch.";
+"Du entscheidest, wann sich Fendara meldet." = "You decide when Fendara gets in touch.";
 "Du kannst es danach noch verschieben." = "You can still rearrange it afterwards.";
 "Du springst für %@ ein." = "You are covering for %@.";
 "Durch das Objekt gehen" = "Walk through the site";
@@ -1556,10 +1556,10 @@
 "Importieren" = "Import";
 "Für dich oder dein Team" = "For you or your team";
 "Claude, ChatGPT, Gemini, Muse und mehr" = "Claude, ChatGPT, Gemini, Muse and more";
-"1. Adresse kopieren. 2. In deiner KI als eigenen Konnektor eintragen. 3. Bei Schifta anmelden und erlauben." = "1. Copy the address. 2. Add it to your AI as a custom connector. 3. Sign in to Schifta and allow it.";
+"1. Adresse kopieren. 2. In deiner KI als eigenen Konnektor eintragen. 3. Bei Fendara anmelden und erlauben." = "1. Copy the address. 2. Add it to your AI as a custom connector. 3. Sign in to Fendara and allow it.";
 "Gemini: am Computer unter Settings, Connected Apps, Custom apps. Google schaltet das nach und nach frei, offiziell bisher nur in den USA." = "Gemini: on a computer under Settings, Connected Apps, Custom apps. Google is rolling this out gradually, officially only in the US so far.";
 "Claude, ChatGPT, Gemini und Muse" = "Claude, ChatGPT, Gemini and Muse";
-"Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Schifta." = "Claude, ChatGPT or Gemini work with Schifta through the connector.";
+"Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Fendara." = "Claude, ChatGPT or Gemini work with Fendara through the connector.";
 "Schwarz, Links blau" = "Black, blue links";
 "Lieber tippen" = "Type instead";
 "Sprechen" = "Speak";
@@ -1620,7 +1620,7 @@
 "Um Steuern, Krankenversicherung und Vorsorge kümmere ich mich selbst." = "I take care of taxes, health insurance and pension myself.";
 "Ich bin betrieblich haftpflichtversichert und stehe für meine Arbeit ein." = "I have business liability insurance and stand behind my work.";
 "Wer mit mir kommt, ist selbst selbstständig oder bei mir angemeldet und bekommt mindestens den Mindestlohn." = "Anyone who comes with me is self-employed or registered with me and gets at least minimum wage.";
-"Schifta vermittelt nur. Der Vertrag entsteht zwischen dem Betrieb und mir. Meine Angaben stimmen, und Schifta darf sie speichern und melden, wo das Gesetz es verlangt." = "Schifta only connects us. The contract is between the business and me. My details are correct, and Schifta may store them and report them where the law requires it.";
+"Fendara vermittelt nur. Der Vertrag entsteht zwischen dem Betrieb und mir. Meine Angaben stimmen, und Fendara darf sie speichern und melden, wo das Gesetz es verlangt." = "Fendara only connects us. The contract is between the business and me. My details are correct, and Fendara may store them and report them where the law requires it.";
 "Freischalten" = "Unlock";
 "Beispieldaten. Trag hier nichts Echtes ein." = "Sample data. Don't enter real details here.";
 "Freischalten und annehmen" = "Unlock and accept";
@@ -1733,7 +1733,7 @@
 "Das sieht auch deine Leitung, im selben Wortlaut. Ein Hinweis ändert nichts an deiner Zeit." = "Your manager sees the same wording. A note never changes your hours.";
 "Neuer Stundenlohn" = "New hourly rate";
 "Ohne Standort erfasst" = "Recorded without location";
-"Schifta prüft jede Schicht. Hier steht nur, was du dir ansehen solltest. Entscheiden tust immer du." = "Schifta checks every shift. You only see what needs a look. You always decide.";
+"Fendara prüft jede Schicht. Hier steht nur, was du dir ansehen solltest. Entscheiden tust immer du." = "Fendara checks every shift. You only see what needs a look. You always decide.";
 "Noch keine beendeten Schichten in den letzten 30 Tagen." = "No finished shifts in the last 30 days.";
 "Noch kein Lohn hinterlegt" = "No pay set yet";
 "Ab %1$@: %2$@" = "From %1$@: %2$@";
@@ -1778,8 +1778,8 @@
 "Melden" = "Report";
 "Was ist passiert? (freiwillig)" = "What happened? (optional)";
 "%@ auch blockieren" = "Also block %@";
-"Die Leitung sieht die Nachricht, den Grund und deinen Namen. Geht es um die einzige Leitung, sieht es das Schifta-Team. Die gemeldete Person bekommt davon keine Nachricht." = "Your manager sees the message, the reason and your name. If it is about the only manager, the Schifta team sees it. The reported person is not notified.";
-"Gemeldet. Das Schifta-Team sieht es sich an." = "Reported. The Schifta team will look at it.";
+"Die Leitung sieht die Nachricht, den Grund und deinen Namen. Geht es um die einzige Leitung, sieht es das Fendara-Team. Die gemeldete Person bekommt davon keine Nachricht." = "Your manager sees the message, the reason and your name. If it is about the only manager, the Fendara team sees it. The reported person is not notified.";
+"Gemeldet. Das Fendara-Team sieht es sich an." = "Reported. The Fendara team will look at it.";
 "Gemeldet. Deine Leitung sieht es sich an." = "Reported. Your manager will look at it.";
 "Gemeldet" = "Reported";
 "Gemeldet von %@" = "Reported by %@";
@@ -1910,7 +1910,7 @@
 "Logo ändern" = "Change logo";
 "Firmenname" = "Company name";
 "Beitritts-Code" = "Join code";
-"Komm in unser Team bei Schifta. Code: %@" = "Join our team on Schifta. Code: %@";
+"Komm in unser Team bei Fendara. Code: %@" = "Join our team on Fendara. Code: %@";
 "Teilen" = "Share";
 "Sie sehen nur ihre Objekte mit Kontrollen und Berichten." = "They only see their own sites with inspections and reports.";
 "Als Mitarbeiter führen" = "Make an employee";

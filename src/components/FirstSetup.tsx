@@ -134,7 +134,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
   /** Kopiertext für die eigene KI (Vorlage Stripe „Help me get started",
       Stefan, 13.12.2026, 23:30 Uhr): echte MCP-Adresse und ein frischer
       Zugangs-Token, der nur hier einmal vollständig steht. Versprochen
-      wird nur, was die Schifta-Werkzeuge können. */
+      wird nur, was die Fendara-Werkzeuge können. */
   async function prepareAi() {
     if (aiPrompt && promptFor === from) return;
     setAiPrompt("");
@@ -155,14 +155,14 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
     token.current = tok?.token || "";
     const old = SOURCES.find((x) => x.id === from && x.id !== "neu");
     const url = info?.mcpUrl || `${window.location.origin}/api/mcp`;
-    const bearer = tok?.token || "(Token in Schifta unter Einstellungen → Konnektoren erzeugen)";
+    const bearer = tok?.token || "(Token in Fendara unter Einstellungen → Konnektoren erzeugen)";
     setAiPrompt(
       [
-        `Hilf mir, Schifta für meinen Betrieb „${name.trim()}“${industry ? ` (${industry})` : ""} einzurichten.`,
+        `Hilf mir, Fendara für meinen Betrieb „${name.trim()}“${industry ? ` (${industry})` : ""} einzurichten.`,
         "",
         "Geh diese Schritte der Reihe nach durch:",
         "",
-        "1. Mit Schifta verbinden:",
+        "1. Mit Fendara verbinden:",
         `  - Füge ${url} als MCP-Server hinzu.`,
         `  - Melde dich mit diesem Zugangs-Token als Bearer an: ${bearer}`,
         "  - Prüfe, ob das Werkzeug schifta_team_list verfügbar ist. Falls nicht, lade die Werkzeuge neu oder starte ein neues Gespräch.",
@@ -181,7 +181,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
         "  - Prüfe jede Liste zuerst mit mode pruefen und zeig mir, was neu ist und was fehlt. Mitarbeiter brauchen eine E-Mail, Objekte eine Postleitzahl.",
         "  - Erst nach meinem Ja übernimmst du sie mit mode uebernehmen und consent true.",
         "  - Einzelne Schichten legst du mit schifta_schedule_create an, Aufgaben mit schifta_task_create.",
-        "  - Mitarbeiter lade ich selbst in der Schifta-App ein.",
+        "  - Mitarbeiter lade ich selbst in der Fendara-App ein.",
         "",
         "Fasse danach zusammen, was eingerichtet ist und was noch offen ist.",
       ].join("\n"),
@@ -342,13 +342,13 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
   );
 
   return createPortal(
-    <div className="fs-root" role="dialog" aria-modal="true" aria-label="Willkommen bei Schifta">
+    <div className="fs-root" role="dialog" aria-modal="true" aria-label="Willkommen bei Fendara">
       {/* Aufbau wie die Stripe-Einrichtung (Stefan, 13.12.2026, 23:27 Uhr):
           Wortmarke links, Fortschritt rechts, große Frage „fett + grau im
           selben Satz", Auswahl als Karten mit Häkchen, unten Zurück,
           Überspringen und Weiter. */}
       <div className="fs-top">
-        <span className="fs-word">Schifta</span>
+        <span className="fs-word">Fendara</span>
         <span className="fs-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
           <i style={{ width: `${pct}%` }} />
         </span>
@@ -365,7 +365,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
         >
           {step === "choose" && (
             <>
-              <LeadHeading strong={first ? `Willkommen, ${first}. Wie nutzt du Schifta?` : "Willkommen. Wie nutzt du Schifta?"} soft="Du kannst das später jederzeit ändern." />
+              <LeadHeading strong={first ? `Willkommen, ${first}. Wie nutzt du Fendara?` : "Willkommen. Wie nutzt du Fendara?"} soft="Du kannst das später jederzeit ändern." />
               <div className="fs-opts" role="radiogroup">
                 <Opt round on={role === "company"} onPick={() => setRole("company")} title="Als Unternehmen" text="Ich leite einen Betrieb und plane mein Team." />
                 <Opt round on={role === "worker"} onPick={() => setRole("worker")} title="Als Mitarbeiter" text="Ich habe einen Einladungs-Code von meinem Admin." />
@@ -414,7 +414,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
 
           {step === "how" && (
             <>
-              <LeadHeading strong="Wie möchtest du Schifta einrichten?" soft="Wähle den Weg, der zu deinem Arbeiten passt." />
+              <LeadHeading strong="Wie möchtest du Fendara einrichten?" soft="Wähle den Weg, der zu deinem Arbeiten passt." />
               <div className="fs-opts" role="radiogroup">
                 <button type="button" role="radio" aria-checked={how === "guide"} onClick={() => setHow("guide")} className="fs-pic">
                   <span className="fs-art" aria-hidden>
@@ -486,7 +486,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
               <div className="fs-opts" role="radiogroup">
                 <Opt round on={startWith === "site"} onPick={() => setStartWith("site")} title="Erstes Objekt anlegen" text="Wo arbeitet dein Team? Das Objekt erscheint als Karte im Dashboard." />
                 <Opt round on={startWith === "person"} onPick={() => setStartWith("person")} title="Ersten Mitarbeiter einladen" text="Die Einladung kommt per E-Mail, angemeldet wird mit einem Code." />
-                <Opt round on={startWith === "import"} onPick={() => setStartWith("import")} title="Daten übernehmen" text="Aus Screenshots, Excel, PDF oder deinem Kalender. Schifta prüft alles vor dem Speichern." />
+                <Opt round on={startWith === "import"} onPick={() => setStartWith("import")} title="Daten übernehmen" text="Aus Screenshots, Excel, PDF oder deinem Kalender. Fendara prüft alles vor dem Speichern." />
               </div>
             </>
           )}

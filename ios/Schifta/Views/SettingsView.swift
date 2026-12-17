@@ -505,7 +505,7 @@ struct SettingsView: View {
         var components = URLComponents()
         components.scheme = "mailto"
         components.path = AppConfig.supportEmail
-        components.queryItems = [URLQueryItem(name: "subject", value: "Schifta iOS \(AppConfig.versionLabel)")]
+        components.queryItems = [URLQueryItem(name: "subject", value: "Fendara iOS \(AppConfig.versionLabel)")]
         guard let url = components.url else { return }
         openURL(url) { accepted in
             if !accepted {

@@ -19,7 +19,7 @@ export const STATES: Record<Country, [string, string][]> = {
   CH: [["AG", "Aargau"], ["AI", "Appenzell Innerrhoden"], ["AR", "Appenzell Ausserrhoden"], ["BE", "Bern"], ["BL", "Basel-Landschaft"], ["BS", "Basel-Stadt"], ["FR", "Freiburg"], ["GE", "Genf"], ["GL", "Glarus"], ["GR", "Graubünden"], ["JU", "Jura"], ["LU", "Luzern"], ["NE", "Neuenburg"], ["NW", "Nidwalden"], ["OW", "Obwalden"], ["SG", "St. Gallen"], ["SH", "Schaffhausen"], ["SO", "Solothurn"], ["SZ", "Schwyz"], ["TG", "Thurgau"], ["TI", "Tessin"], ["UR", "Uri"], ["VD", "Waadt"], ["VS", "Wallis"], ["ZG", "Zug"], ["ZH", "Zürich"]],
 };
 
-/** Stand vor der Auswahl: so rechnete Schifta bisher. */
+/** Stand vor der Auswahl: so rechnete Fendara bisher. */
 export const DEFAULT_REGION: Region = { country: "DE", state: "BY" };
 
 export function cleanRegion(v: unknown): Region | null {

@@ -99,8 +99,8 @@ export function SiteHeader() {
  * gleiche Struktur und Vollständigkeit — oben Marke + Beschreibung
  * und der persönliche Kontakt-Block, darunter die Link-Spalten,
  * unten die Abschluss-Zeile mit Frage, Ehrlichkeits-Hinweis und ©.
- * Dunkle Bühne wie bei Praxio, Inhalte und Links von Schifta.
- * (Kein Newsletter-Formular: Schifta hat keinen — statt Fake-Formular
+ * Dunkle Bühne wie bei Praxio, Inhalte und Links von Fendara.
+ * (Kein Newsletter-Formular: Fendara hat keinen — statt Fake-Formular
  * stehen die echten Wege: Demo, Chat, Kontakt.)
  */
 export async function SiteFooter() {

@@ -20,7 +20,7 @@ targets:
     info:
       path: Schifta/Info.plist
       properties:
-        CFBundleDisplayName: Schifta
+        CFBundleDisplayName: Fendara
         CFBundleName: Schifta
         # Moderner Launch-Screen ohne Storyboard: Logo + weißer Grund (Assets).
         UILaunchScreen:

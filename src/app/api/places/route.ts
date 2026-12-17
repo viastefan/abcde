@@ -33,7 +33,7 @@ export async function GET(req: Request) {
       ...cust.map((c) => ({ id: c.id, name: c.name, sub: [c.street, [c.zip, c.city].filter(Boolean).join(" ")].filter(Boolean).join(", ") || c.contact || "" })),
       ...members
         .filter((m) => m.memberRole === "client")
-        .map((m) => ({ id: m.email, name: m.name || m.email, sub: "Kunde in Schifta" })),
+        .map((m) => ({ id: m.email, name: m.name || m.email, sub: "Kunde in Fendara" })),
     ]
       .filter((c) => !q || c.name.toLowerCase().includes(q))
       .slice(0, 8);

@@ -1,4 +1,4 @@
-/* Schifta, ru. Die deutschen Texte sind die Schlüssel. */
+/* Fendara, ru. Die deutschen Texte sind die Schlüssel. */
 
 "%@ Uhr" = "%@";
 "%@ brutto" = "%@ до вычетов";
@@ -149,8 +149,8 @@
 "Schicht beenden?" = "Завершить смену?";
 "Schicht läuft" = "Смена идёт";
 "Schicht starten" = "Начать смену";
-"Schifta hält deinen Standort nur in dem Moment fest, in dem du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit." = "Schifta сохраняет твоё местоположение только в момент начала или завершения смены. Так место работы указано рядом с рабочим временем.";
-"Schifta: Nachricht melden" = "Schifta: жалоба на сообщение";
+"Fendara hält deinen Standort nur in dem Moment fest, in dem du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit." = "Fendara сохраняет твоё местоположение только в момент начала или завершения смены. Так место работы указано рядом с рабочим временем.";
+"Fendara: Nachricht melden" = "Fendara: жалоба на сообщение";
 "Schließen" = "Закрыть";
 "Schreib die erste Nachricht" = "Напиши первое сообщение";
 "Senden" = "Отправить";
@@ -458,7 +458,7 @@
 "Tippe zum Unterbrechen" = "Нажми, чтобы прервать";
 "Pausiert, tippe zum Weiterreden" = "Пауза, нажми, чтобы продолжить";
 "Sag einfach, was du brauchst." = "Просто скажи, что нужно.";
-"Schifta speichert keine Aufnahme." = "Schifta не сохраняет записи.";
+"Fendara speichert keine Aufnahme." = "Fendara не сохраняет записи.";
 "iPhone-Einstellungen öffnen" = "Открыть настройки iPhone";
 "Sprechen statt tippen" = "Говори, а не печатай";
 "Frag nach dem Plan, lass Einsätze anlegen und schreib dem Team, alles per Stimme. Ab Plus dabei." = "Спрашивай о графике, создавай смены и пиши команде голосом. Начиная с Plus.";
@@ -555,7 +555,7 @@
 "Doch nicht fertig" = "Ещё не готово";
 "Dringend" = "Срочно";
 "Du bist hier" = "Ты здесь";
-"Du entscheidest, wann sich Schifta meldet." = "Ты решаешь, когда Schifta пишет.";
+"Du entscheidest, wann sich Fendara meldet." = "Ты решаешь, когда Fendara пишет.";
 "Du kannst es danach noch verschieben." = "Потом можно изменить порядок.";
 "Du springst für %@ ein." = "Ты заменяешь: %@.";
 "Durch das Objekt gehen" = "Пройти по объекту";
@@ -1092,10 +1092,10 @@
 "Importieren" = "Импорт";
 "Für dich oder dein Team" = "Для вас или команды";
 "Claude, ChatGPT, Gemini, Muse und mehr" = "Claude, ChatGPT, Gemini, Muse и другие";
-"1. Adresse kopieren. 2. In deiner KI als eigenen Konnektor eintragen. 3. Bei Schifta anmelden und erlauben." = "1. Скопируйте адрес. 2. Добавьте его в свой ИИ как собственный коннектор. 3. Войдите в Schifta и разрешите.";
+"1. Adresse kopieren. 2. In deiner KI als eigenen Konnektor eintragen. 3. Bei Fendara anmelden und erlauben." = "1. Скопируйте адрес. 2. Добавьте его в свой ИИ как собственный коннектор. 3. Войдите в Fendara и разрешите.";
 "Gemini: am Computer unter Settings, Connected Apps, Custom apps. Google schaltet das nach und nach frei, offiziell bisher nur in den USA." = "Gemini: на компьютере в Settings, Connected Apps, Custom apps. Google открывает это постепенно, официально пока только в США.";
 "Claude, ChatGPT, Gemini und Muse" = "Claude, ChatGPT, Gemini и Muse";
-"Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Schifta." = "Claude, ChatGPT или Gemini работают со Schifta через коннектор.";
+"Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Fendara." = "Claude, ChatGPT или Gemini работают со Fendara через коннектор.";
 "Schwarz, Links blau" = "Чёрный, синие ссылки";
 "Lieber tippen" = "Лучше напечатать";
 "Sprechen" = "Говорить";
@@ -1161,7 +1161,7 @@
 "Um Steuern, Krankenversicherung und Vorsorge kümmere ich mich selbst." = "Налоги, медстраховку и пенсию я плачу сам.";
 "Ich bin betrieblich haftpflichtversichert und stehe für meine Arbeit ein." = "У меня есть страховка ответственности, и я отвечаю за свою работу.";
 "Wer mit mir kommt, ist selbst selbstständig oder bei mir angemeldet und bekommt mindestens den Mindestlohn." = "Те, кто приходит со мной, сами самозаняты или оформлены у меня и получают не меньше минимальной зарплаты.";
-"Schifta vermittelt nur. Der Vertrag entsteht zwischen dem Betrieb und mir. Meine Angaben stimmen, und Schifta darf sie speichern und melden, wo das Gesetz es verlangt." = "Schifta только посредник. Договор заключается между фирмой и мной. Мои данные верны, и Schifta может хранить их и передавать, если этого требует закон.";
+"Fendara vermittelt nur. Der Vertrag entsteht zwischen dem Betrieb und mir. Meine Angaben stimmen, und Fendara darf sie speichern und melden, wo das Gesetz es verlangt." = "Fendara только посредник. Договор заключается между фирмой и мной. Мои данные верны, и Fendara может хранить их и передавать, если этого требует закон.";
 "Freischalten" = "Активировать";
 "Beispieldaten. Trag hier nichts Echtes ein." = "Пример. Не вводите настоящие данные.";
 "Freischalten und annehmen" = "Активировать и принять";
@@ -1276,7 +1276,7 @@
 "Das sieht auch deine Leitung, im selben Wortlaut. Ein Hinweis ändert nichts an deiner Zeit." = "Руководство видит то же самое. Замечание не меняет твоё время.";
 "Neuer Stundenlohn" = "Новая почасовая ставка";
 "Ohne Standort erfasst" = "Без геопозиции";
-"Schifta prüft jede Schicht. Hier steht nur, was du dir ansehen solltest. Entscheiden tust immer du." = "Schifta проверяет каждую смену. Здесь только то, что стоит посмотреть. Решаешь всегда ты.";
+"Fendara prüft jede Schicht. Hier steht nur, was du dir ansehen solltest. Entscheiden tust immer du." = "Fendara проверяет каждую смену. Здесь только то, что стоит посмотреть. Решаешь всегда ты.";
 "Noch keine beendeten Schichten in den letzten 30 Tagen." = "Нет завершённых смен за последние 30 дней.";
 "Noch kein Lohn hinterlegt" = "Зарплата ещё не указана";
 "Ab %1$@: %2$@" = "С %1$@: %2$@";
@@ -1321,8 +1321,8 @@
 "Melden" = "Отправить жалобу";
 "Was ist passiert? (freiwillig)" = "Что случилось? (по желанию)";
 "%@ auch blockieren" = "Также заблокировать: %@";
-"Die Leitung sieht die Nachricht, den Grund und deinen Namen. Geht es um die einzige Leitung, sieht es das Schifta-Team. Die gemeldete Person bekommt davon keine Nachricht." = "Руководство видит сообщение, причину и твоё имя. Если речь о единственном руководителе, это видит команда Schifta. Человек, на которого пожаловались, уведомления не получит.";
-"Gemeldet. Das Schifta-Team sieht es sich an." = "Жалоба отправлена. Посмотрит команда Schifta.";
+"Die Leitung sieht die Nachricht, den Grund und deinen Namen. Geht es um die einzige Leitung, sieht es das Fendara-Team. Die gemeldete Person bekommt davon keine Nachricht." = "Руководство видит сообщение, причину и твоё имя. Если речь о единственном руководителе, это видит команда Fendara. Человек, на которого пожаловались, уведомления не получит.";
+"Gemeldet. Das Fendara-Team sieht es sich an." = "Жалоба отправлена. Посмотрит команда Fendara.";
 "Gemeldet. Deine Leitung sieht es sich an." = "Жалоба отправлена. Посмотрит руководство.";
 "Gemeldet" = "Жалобы";
 "Gemeldet von %@" = "Сообщил(а): %@";
@@ -1453,7 +1453,7 @@
 "Logo ändern" = "Изменить логотип";
 "Firmenname" = "Название фирмы";
 "Beitritts-Code" = "Код для вступления";
-"Komm in unser Team bei Schifta. Code: %@" = "Вступай в нашу команду в Schifta. Код: %@";
+"Komm in unser Team bei Fendara. Code: %@" = "Вступай в нашу команду в Fendara. Код: %@";
 "Teilen" = "Поделиться";
 "Sie sehen nur ihre Objekte mit Kontrollen und Berichten." = "Они видят только свои объекты с проверками и отчётами.";
 "Als Mitarbeiter führen" = "Сделать сотрудником";
@@ -1538,7 +1538,7 @@
 "Nächste Schichten, Adresse, Route und Chat – alles an einem Ort." = "Ближайшие смены, адрес, маршрут и чат в одном месте.";
 "Überspringen" = "Пропустить";
 "Hell oder dunkel?" = "Светлая или тёмная?";
-"Such dir aus, wie Schifta für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern." = "Выбери, как выглядит Schifta. Это всегда можно изменить в настройках.";
+"Such dir aus, wie Fendara für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern." = "Выбери, как выглядит Fendara. Это всегда можно изменить в настройках.";
 "Wie mein Gerät" = "Как на устройстве";
 "Stundenzettel laden" = "Скачать табель";
 "Diese Woche" = "Эта неделя";

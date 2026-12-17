@@ -1,12 +1,12 @@
 /**
  * ZENTRALE MARKEN-STELLE.
- * Der Produktname steht fest: „Schifta" (entschieden am 9. Dez. 2026;
+ * Der Produktname steht fest: „Fendara" (entschieden am 9. Dez. 2026;
  * Arbeitsname „T-Max" verworfen). Der Name wird NUR hier geführt —
  * UI, Mails, Manifest und PDFs ziehen ihn von hier.
  */
 export const BRAND = {
   /** Produktname — an genau einer Stelle gepflegt. */
-  name: "Schifta",
+  name: "Fendara",
   tagline: "Schichtplanung ohne Zettelwirtschaft.",
   claim: "Zeit + Standort. Einfach erfasst.",
   description:
@@ -15,7 +15,7 @@ export const BRAND = {
       05:17 Uhr): Der Versand läuft ERSTMAL über die Festag-Domain
       (Absender-Adresse auf festag.app, Anzeigename = Produktname), bis
       schifta.app bei Resend verifiziert ist — dann hier zurückstellen. */
-  mailFromName: "Schifta",
+  mailFromName: "Fendara",
   mailAddress: "noreply@festag.app",
   /** Akzentfarbe = Primär-Blau des Farbsystems — nur für den primären Aktionszustand. */
   accent: "#1a1916",
@@ -29,7 +29,7 @@ export const BRAND = {
  * Bündel 3 (Primär #1a1916, Sekundär #6b6560) — das frühere
  * System-Blau #0a60e8 ist am 11. Dez. 2026 darauf vereinheitlicht.
  *
- * Logo (15. Dez. 2026): nur der Schriftzug „Schifta" in Manrope 800, kein
+ * Logo (15. Dez. 2026): nur der Schriftzug „Fendara" in Manrope 800, kein
  * Zeichen. Komponente: src/components/Logo.tsx; alle Icons erzeugt
  * scripts/gen_wordmark_icons.py. Die Iris gehört allein Aven.
  */

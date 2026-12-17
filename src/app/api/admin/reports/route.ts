@@ -143,7 +143,7 @@ export async function POST(req: Request) {
     : await enqueueMail({
     to: clientEmail,
     subject: `Bericht ${site.name}, ${dateLabel(from)} bis ${dateLabel(to)}`,
-    // Kunden-Bericht im Schifta-Layout wie alle anderen Mails (vorher
+    // Kunden-Bericht im Fendara-Layout wie alle anderen Mails (vorher
     // nacktes HTML ohne Marken-Rahmen). Alle Werte laufen durch esc()
     // im Layout — keine ungesicherten Firmen-/Objektnamen im HTML.
     html: mailLayout({

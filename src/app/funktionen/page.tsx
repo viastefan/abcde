@@ -11,7 +11,7 @@ import { SITE_URL } from "@/lib/siteurl";
 export const metadata: Metadata = {
   title: `Funktionen — ${BRAND.name}`,
   description:
-    "Alle Funktionen von Schifta in zehn Gruppen: Start & Zeiten, Pläne & Putzpläne, Protokoll & Prüfsicherheit, Berichte, Team & Chat, Formulare & Material, Abwesenheiten, Lohn & Steuer, Ausgaben & Belegscan, KI-Steuerung.",
+    "Alle Funktionen von Fendara in zehn Gruppen: Start & Zeiten, Pläne & Putzpläne, Protokoll & Prüfsicherheit, Berichte, Team & Chat, Formulare & Material, Abwesenheiten, Lohn & Steuer, Ausgaben & Belegscan, KI-Steuerung.",
   alternates: { canonical: "/funktionen" },
   openGraph: {
     type: "website",
@@ -40,7 +40,7 @@ const groups: Group[] = [
     intro: "Ein Tipp am Einsatzort — Zeit und Standort sind erfasst, der Rest läuft von selbst.",
     screen: {
       img: "/screens/pause.png",
-      alt: "Schifta Arbeitsuhr mit laufender Pause",
+      alt: "Fendara Arbeitsuhr mit laufender Pause",
       title: "Arbeitsuhr mit Pausen",
       text: "Ein Tipp startet, ein Tipp pausiert — die Pause steht als eigene Zeile im Stundenzettel.",
     },
@@ -68,7 +68,7 @@ const groups: Group[] = [
     intro: "Einmal anlegen, was wann wo zu tun ist — die Einsätze entstehen von selbst.",
     screen: {
       img: "/screens/kalender.png",
-      alt: "Schifta Monats-Kalender mit Team-Planung",
+      alt: "Fendara Monats-Kalender mit Team-Planung",
       title: "Putzpläne & Monats-Kalender",
       text: "Wiederkehrende Pläne je Objekt erzeugen die Einsätze von selbst — der Monat auf einen Blick.",
     },
@@ -87,7 +87,7 @@ const groups: Group[] = [
       },
       {
         title: "Vertretung auf Knopfdruck",
-        text: "Jemand fällt aus? Schifta schlägt die Vertretung vor, der Admin bestätigt mit einem Tipp.",
+        text: "Jemand fällt aus? Fendara schlägt die Vertretung vor, der Admin bestätigt mit einem Tipp.",
       },
     ],
   },
@@ -101,7 +101,7 @@ const groups: Group[] = [
       },
       {
         title: "Rundgang mit Foto-Bericht",
-        text: "Objekt ablaufen, Fotos sammeln — Schifta fasst alles zu einem Bericht zusammen.",
+        text: "Objekt ablaufen, Fotos sammeln — Fendara fasst alles zu einem Bericht zusammen.",
       },
       {
         title: "Fälschungssicheres Protokoll",
@@ -141,7 +141,7 @@ const groups: Group[] = [
     intro: "Firma anlegen, Team einladen, kurze Wege — alles in derselben App.",
     screen: {
       img: "/screens/chat.png",
-      alt: "Schifta Team-Chat",
+      alt: "Fendara Team-Chat",
       title: "Team-Chat",
       text: "Kurze Wege im Team — Nachrichten dort, wo auch die Einsätze stehen.",
     },
@@ -198,7 +198,7 @@ const groups: Group[] = [
   },
   {
     title: "Lohn- & Steuer-Vorbereitung",
-    intro: "Schifta bereitet alles für Lohnbüro und Steuerberater vor — ehrlich benannt, nicht zertifiziert versprochen.",
+    intro: "Fendara bereitet alles für Lohnbüro und Steuerberater vor — ehrlich benannt, nicht zertifiziert versprochen.",
     features: [
       {
         title: "Lohn-Export mit Zuschlägen",
@@ -238,11 +238,11 @@ const groups: Group[] = [
     features: [
       {
         title: "KI-Eingabefeld",
-        text: "Ein Satz genügt: Schifta macht daraus Einsätze, Aufgaben und Pläne — du bestätigst nur noch.",
+        text: "Ein Satz genügt: Fendara macht daraus Einsätze, Aufgaben und Pläne — du bestätigst nur noch.",
       },
       {
         title: "Eigene KI verbinden",
-        text: "Claude, ChatGPT oder Gemini mit Schifta verbinden: anmelden, erlauben, jederzeit trennbar.",
+        text: "Claude, ChatGPT oder Gemini mit Fendara verbinden: anmelden, erlauben, jederzeit trennbar.",
       },
     ],
     link: { href: "/konnektoren", label: "Mehr zu Konnektoren & MCP" },
@@ -297,7 +297,7 @@ export default function FunktionenPage() {
         </p>
         <div className="mt-12 grid items-start gap-10 md:grid-cols-2">
           <div className="mx-auto w-full max-w-[300px]">
-            <ZoomShot src="/screens/fortschritt.png" alt="Schifta Fortschritt: Level, Coins, Pokale und Prämien" />
+            <ZoomShot src="/screens/fortschritt.png" alt="Fendara Fortschritt: Level, Coins, Pokale und Prämien" />
           </div>
           <div className="flex flex-col gap-4">
             {[

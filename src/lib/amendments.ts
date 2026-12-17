@@ -10,7 +10,7 @@
  * Rücknahme stehen mit Prüfsumme in der Protokollkette.
  *
  * Ehrliche Grenze: Das ist ein dokumentierter Änderungsvertrag in Textform,
- * keine Rechtsberatung. Tarif, Mitbestimmung und Befristungen prüft Schifta nicht.
+ * keine Rechtsberatung. Tarif, Mitbestimmung und Befristungen prüft Fendara nicht.
  */
 import { randomUUID } from "crypto";
 import { findUser, saveUser } from "./auth";

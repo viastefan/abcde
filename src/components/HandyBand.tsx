@@ -6,7 +6,7 @@ import { useT } from "@/lib/i18n/client";
 /**
  * Bildabschnitt „Handy bei der Arbeit?" (Stefan, 16.12.2026): dunkles
  * Einsatzfoto, darüber setzt sich der Spruch Wort für Wort schnell in
- * Liquid-Glass-Plättchen zusammen. Foto: eigenes Schifta-Foto.
+ * Liquid-Glass-Plättchen zusammen. Foto: eigenes Fendara-Foto.
  */
 export default function HandyBand() {
   const { t } = useT();

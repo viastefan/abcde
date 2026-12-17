@@ -16,10 +16,10 @@ const TOKEN = { free: "{free}", team: "{plus}", ultra: "{ultra}" } as const;
 /** Zahl und € bleiben zusammen, keine Zeile beginnt mit „€.“ */
 const nb = (x: string) => x.replace(/ (€|%)/g, "\u00A0$1").replace(/(\d) (je|pro) /g, "$1 $2 ");
 
-/** „Schifta App“ im Satz: davor das App-Symbol im Apple-Format (abgerundetes Quadrat), direkt am Text. */
+/** „Fendara App“ im Satz: davor das App-Symbol im Apple-Format (abgerundetes Quadrat), direkt am Text. */
 function appName(text: string) {
-  return text.split(/(Schifta(?: [Aa]pp)?)/).map((part, i) =>
-    /^Schifta/.test(part) ? (
+  return text.split(/(Fendara(?: [Aa]pp)?)/).map((part, i) =>
+    /^Fendara/.test(part) ? (
       <span key={i} className="pt-app">
         <i className="pt-logo" aria-hidden />
         <span>{part}</span>

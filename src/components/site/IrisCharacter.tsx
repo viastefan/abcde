@@ -7,7 +7,7 @@ import { useInView } from "./useInView";
 import { serifLast } from "@/lib/splitLead";
 
 /**
- * Iris als Charakter (Stefan, 14.12.2026, 00:59 Uhr): die KI von Schifta
+ * Iris als Charakter (Stefan, 14.12.2026, 00:59 Uhr): die KI von Fendara
  * stellt sich vor — groß, mit Stimmungen zum Antippen. Beim ersten
  * Sichtbarwerden schreibt sie mit ihren Punkten „Hallo".
  */

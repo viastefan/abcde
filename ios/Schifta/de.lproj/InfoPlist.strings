@@ -1,5 +1,5 @@
-"CFBundleDisplayName" = "Schifta";
-"NSLocationWhenInUseUsageDescription" = "Schifta nutzt deinen Standort, wenn du eine Schicht startest oder beendest oder ihn selbst teilst. So steht der Einsatzort bei deiner Arbeitszeit. Es gibt keine Ortung im Hintergrund.";
+"CFBundleDisplayName" = "Fendara";
+"NSLocationWhenInUseUsageDescription" = "Fendara nutzt deinen Standort, wenn du eine Schicht startest oder beendest oder ihn selbst teilst. So steht der Einsatzort bei deiner Arbeitszeit. Es gibt keine Ortung im Hintergrund.";
 "NSCameraUsageDescription" = "Für Fotos, die du selbst aufnimmst: Rundgang, Geräte, Putzmittel und Belege.";
-"NSMicrophoneUsageDescription" = "Schifta hört nur zu, wenn du mit Aven sprichst. Es wird keine Aufnahme gespeichert.";
+"NSMicrophoneUsageDescription" = "Fendara hört nur zu, wenn du mit Aven sprichst. Es wird keine Aufnahme gespeichert.";
 "NSSpeechRecognitionUsageDescription" = "Damit Aven versteht, was du sagst, wandelt Apple deine Worte in Text um.";

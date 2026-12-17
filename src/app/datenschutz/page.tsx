@@ -7,7 +7,7 @@ import SiteChat from "@/components/SiteChat";
 export const metadata: Metadata = {
   title: `Datenschutz — ${BRAND.name}`,
   description:
-    "Wie Schifta mit deinen Daten umgeht: was gespeichert wird, wo es liegt (Frankfurt, EU), wofür es genutzt wird, und wie du alles einsehen, herunterladen oder löschen kannst.",
+    "Wie Fendara mit deinen Daten umgeht: was gespeichert wird, wo es liegt (Frankfurt, EU), wofür es genutzt wird, und wie du alles einsehen, herunterladen oder löschen kannst.",
   alternates: { canonical: "/datenschutz" },
   robots: { index: true, follow: true },
 };
@@ -23,7 +23,7 @@ const sections: Section[] = [
     title: "Wer verantwortlich ist",
     paragraphs: [
       "Für Website, App, Konto und Marktplatz ist der Anbieter verantwortlich. Name, Anschrift und E-Mail stehen im Impressum. Dorthin kannst du jede Frage zum Datenschutz schicken.",
-      "Arbeitest du mit Schifta für eine Firma, entscheidet die Firma über deine Arbeitsdaten: Zeiten, Pläne, Aufgaben, Berichte. Wir verarbeiten sie dann in ihrem Auftrag. Wende dich für diese Daten zuerst an deine Firma.",
+      "Arbeitest du mit Fendara für eine Firma, entscheidet die Firma über deine Arbeitsdaten: Zeiten, Pläne, Aufgaben, Berichte. Wir verarbeiten sie dann in ihrem Auftrag. Wende dich für diese Daten zuerst an deine Firma.",
     ],
   },
   {
@@ -31,7 +31,7 @@ const sections: Section[] = [
     paragraphs: ["Nur das, was du oder dein Team eingebt, und was für den Betrieb nötig ist."],
     list: [
       ["Konto", "Name, E-Mail-Adresse, Profilbild, Rolle, Sprache und angemeldete Geräte."],
-      ["Chat", "Nachrichten und Anhänge, wen du blockiert hast und Meldungen mit Wortlaut, Grund und deinem Namen. Eine Meldung sieht deine Leitung. Betrifft sie die einzige Leitung, sieht sie das Schifta-Team."],
+      ["Chat", "Nachrichten und Anhänge, wen du blockiert hast und Meldungen mit Wortlaut, Grund und deinem Namen. Eine Meldung sieht deine Leitung. Betrifft sie die einzige Leitung, sieht sie das Fendara-Team."],
       ["Arbeit", "Zeiten, Pausen, Fahrten, Pläne, Aufgaben, Abwesenheiten und Verfügbarkeit. Je nach Firma auch Stundenlohn, Löhne, Verträge und Vertragsänderungen mit deiner Antwort."],
       ["Abwesenheit", "Bei einer Krankmeldung nur, dass und wie lange du fehlst. Trag bitte keine Diagnose ein."],
       ["Standort", "Beim Start und Ende einer Schicht und wenn du ihn selbst teilst."],
@@ -44,8 +44,8 @@ const sections: Section[] = [
   {
     title: "Standort",
     paragraphs: [
-      "Schifta erfasst deinen Standort, wenn du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit. Im Hintergrund ortet die App nicht, und ohne Erlaubnis funktioniert sie genauso.",
-      "Nach jeder Schicht vergleicht Schifta nach festen Regeln Ort, Plan und Zeiten: Entfernung zum Objekt, Abweichung vom Plan, Pausen, Länge, Überschneidungen und ob das iPhone einen künstlichen Standort meldet. Heraus kommt nur ein Hinweis. Du siehst ihn im selben Wortlaut wie deine Leitung und kannst ihn erklären. Er ändert weder Zeit noch Lohn, darüber entscheidet ein Mensch.",
+      "Fendara erfasst deinen Standort, wenn du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit. Im Hintergrund ortet die App nicht, und ohne Erlaubnis funktioniert sie genauso.",
+      "Nach jeder Schicht vergleicht Fendara nach festen Regeln Ort, Plan und Zeiten: Entfernung zum Objekt, Abweichung vom Plan, Pausen, Länge, Überschneidungen und ob das iPhone einen künstlichen Standort meldet. Heraus kommt nur ein Hinweis. Du siehst ihn im selben Wortlaut wie deine Leitung und kannst ihn erklären. Er ändert weder Zeit noch Lohn, darüber entscheidet ein Mensch.",
       "Live zeigt die App deinen Standort nur, wenn deine Leitung es freigibt und du selbst zustimmst. Du wählst, wer ihn sieht. Mit dem Schichtende ist er weg. Im Chat teilst du einen Ort nur, wenn du ihn selbst schickst.",
       "Auf dem Marktplatz schätzen wir beim ersten Öffnen deine Stadt aus der IP-Adresse, damit du Aufträge in der Nähe siehst. Gespeichert wird erst der Ort, den du im Profil einträgst.",
     ],
@@ -55,7 +55,7 @@ const sections: Section[] = [
     paragraphs: [
       "Aven fragt dich, bevor er ein Sprachmodell nutzt. Erlaubst du es, gehen deine Frage, deine Anhänge und die nötigen Firmendaten über Vercel an Anthropic in den USA. Dazu gehören Namen und E-Mail-Adressen im Team, Objekte, Pläne, Aufgaben und Zeiten. Dasselbe gilt, wenn Aven Belege, Fotos oder Listen für dich liest.",
       "Ohne Erlaubnis antwortet Aven nach festen Regeln auf unserem Server. Du kannst sie in den Einstellungen unter Datenschutz jederzeit zurücknehmen. Aven ändert nichts ohne deine Bestätigung und entscheidet nicht über Menschen.",
-      "Sprichst du mit Aven, wandelt am iPhone Apple und im Browser dessen Anbieter deine Worte in Text um. Schifta speichert keine Aufnahme.",
+      "Sprichst du mit Aven, wandelt am iPhone Apple und im Browser dessen Anbieter deine Worte in Text um. Fendara speichert keine Aufnahme.",
       "Verbindest du eine eigene KI, zum Beispiel Claude, ChatGPT oder Gemini, sieht sie mit deinen Rechten die Daten deiner Firma. Du kannst die Verbindung jederzeit trennen.",
     ],
   },
@@ -115,7 +115,7 @@ const sections: Section[] = [
   {
     title: "Cookies und Statistik",
     paragraphs: [
-      "Für deine Anmeldung setzt Schifta ein notwendiges Cookie. Einstellungen und Einträge ohne Netz liegen auf deinem Gerät. Werbe-Tracker gibt es nicht.",
+      "Für deine Anmeldung setzt Fendara ein notwendiges Cookie. Einstellungen und Einträge ohne Netz liegen auf deinem Gerät. Werbe-Tracker gibt es nicht.",
       "Nur wenn du im Banner zustimmst, zählen wir anonym und ohne Cookies, wie die Website genutzt wird (Vercel Web Analytics). Du änderst das in der Fußzeile unter Cookie-Einstellungen.",
     ],
   },
@@ -136,7 +136,7 @@ export default function DatenschutzPage() {
 
       <PageHero
         title="Datenschutz."
-        text="Was Schifta speichert, wo es liegt und wofür es genutzt wird. Stand: 16. Dezember 2026."
+        text="Was Fendara speichert, wo es liegt und wofür es genutzt wird. Stand: 16. Dezember 2026."
       />
 
       <section className="mt-14 max-w-3xl sm:mt-16">

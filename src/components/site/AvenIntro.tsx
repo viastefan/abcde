@@ -7,9 +7,9 @@ import { useT } from "@/lib/i18n/client";
 import { splitLead } from "@/lib/splitLead";
 
 /**
- * Aven, die KI von Schifta (Stefan, 16.12.2026): ein kleiner Slider wie bei "Ein Tag mit Schifta".
+ * Aven, die KI von Fendara (Stefan, 16.12.2026): ein kleiner Slider wie bei "Ein Tag mit Fendara".
  * Drei Schritte mit je eigener Iris (Hört zu, Denkt nach, Fertig), dazu zwei Container:
- * Konnektoren mit den echten Logos und "Sicher mit Schifta". Text immer linksbündig, kein Kasten
+ * Konnektoren mit den echten Logos und "Sicher mit Fendara". Text immer linksbündig, kein Kasten
  * hinter den Szenen. Alle Texte kommen aus vorhandenen Schlüsseln.
  */
 const KI: { id: BrandId; name: string }[] = [

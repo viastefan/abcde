@@ -2,7 +2,7 @@
 
 /**
  * „Verbinde deine KI": Adresse kopieren, in Claude, ChatGPT oder Gemini
- * eintragen, bei Schifta erlauben (lib/mcp/oauth). Dazu Verbindungen und
+ * eintragen, bei Fendara erlauben (lib/mcp/oauth). Dazu Verbindungen und
  * Tokens, Master-Prompt, eigener Anthropic-Schlüssel und die Firmen-Garantie.
  */
 import BrandLogo, { type BrandId } from "./BrandLogo";
@@ -133,7 +133,7 @@ export default function ConnectorsView() {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-[15px] leading-[1.5] text-soft">
-        Deine eigene KI steuert Schifta live: Pläne und Aufgaben lesen und anlegen, Team-Nachrichten
+        Deine eigene KI steuert Fendara live: Pläne und Aufgaben lesen und anlegen, Team-Nachrichten
         schicken, Zeiten abrufen, Kunden-Berichte erzeugen. Es gelten deine Rechte — jede Aktion der
         KI steht im Protokoll.
       </p>
@@ -145,7 +145,7 @@ export default function ConnectorsView() {
         <ol className="flex flex-col gap-2 text-[16px] font-semibold leading-[1.45]">
           <li>1. Adresse kopieren.</li>
           <li>2. In deiner KI als eigenen Konnektor eintragen.</li>
-          <li>3. Bei Schifta anmelden und „Erlauben“ tippen.</li>
+          <li>3. Bei Fendara anmelden und „Erlauben“ tippen.</li>
         </ol>
         <div className="mt-4 flex items-center gap-2">
           <code className="min-w-0 flex-1 truncate rounded-xl bg-fill px-3 py-2.5 text-[14px]">{data.mcpUrl}</code>

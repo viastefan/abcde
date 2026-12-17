@@ -11,9 +11,9 @@ const SITE_URL = (
 const MCP_URL = `${SITE_URL}/api/mcp`;
 
 export const metadata: Metadata = {
-  title: `Konnektoren & MCP — deine KI mit Schifta verbinden — ${BRAND.name}`,
+  title: `Konnektoren & MCP — deine KI mit Fendara verbinden — ${BRAND.name}`,
   description:
-    "Verbinde Claude, ChatGPT, Gemini oder Muse mit Schifta: Adresse eintragen, bei Schifta anmelden, erlauben. Deine Rechte, jederzeit trennbar.",
+    "Verbinde Claude, ChatGPT, Gemini oder Muse mit Fendara: Adresse eintragen, bei Fendara anmelden, erlauben. Deine Rechte, jederzeit trennbar.",
   alternates: { canonical: "/konnektoren" },
   openGraph: {
     type: "website",
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     locale: "de_DE",
     siteName: BRAND.name,
     title: `Konnektoren & MCP — ${BRAND.name}`,
-    description: "Deine eigene KI steuert Schifta — per MCP, mit deinen Rechten, jederzeit widerrufbar.",
+    description: "Deine eigene KI steuert Fendara — per MCP, mit deinen Rechten, jederzeit widerrufbar.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
@@ -40,7 +40,7 @@ const steps = [
   {
     nr: "3",
     title: "Anmelden und erlauben",
-    text: "Schifta öffnet sich, du meldest dich an und tippst auf Erlauben. Deine KI arbeitet direkt in deiner Firma: Einsätze planen, Aufgaben anlegen, Berichte erstellen. Jede Aktion läuft mit deinen Rechten und steht im Protokoll.",
+    text: "Fendara öffnet sich, du meldest dich an und tippst auf Erlauben. Deine KI arbeitet direkt in deiner Firma: Einsätze planen, Aufgaben anlegen, Berichte erstellen. Jede Aktion läuft mit deinen Rechten und steht im Protokoll.",
   },
 ];
 
@@ -50,7 +50,7 @@ const tools = [
   { name: "schifta_schedule_create", text: "Einsätze anlegen: Person, Objekt, Datum und Zeit — direkt im Plan." },
   { name: "schifta_tasks_list", text: "Aufgaben lesen: Was ist offen, was ist erledigt." },
   { name: "schifta_task_create", text: "Aufgaben anlegen: Titel, Objekt, Termin — zugewiesen ans Team." },
-  { name: "schifta_chat_send", text: "Nachrichten senden: Ansagen ans Team über den Schifta-Chat." },
+  { name: "schifta_chat_send", text: "Nachrichten senden: Ansagen ans Team über den Fendara-Chat." },
   { name: "schifta_times_list", text: "Zeiten lesen: Erfasste Arbeitszeiten je Person und Zeitraum." },
   { name: "schifta_report_create", text: "Berichte erstellen: Kunden-Bericht aus dem Protokoll erzeugen." },
 ];
@@ -73,7 +73,7 @@ export default function KonnektorenPage() {
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
         <PageHero
           title="Deine KI. Deine Firma. Verbunden."
-          text="Schifta spricht MCP — den offenen Standard, mit dem Claude, ChatGPT, Gemini und Muse sicher mit deinen Firmendaten arbeiten. Du verbindest einmal, danach steuerst du Schifta aus deiner KI."
+          text="Fendara spricht MCP — den offenen Standard, mit dem Claude, ChatGPT, Gemini und Muse sicher mit deinen Firmendaten arbeiten. Du verbindest einmal, danach steuerst du Fendara aus deiner KI."
         />
 
         <ul className="site-keep mt-10 flex flex-wrap items-center gap-x-10 gap-y-6">

@@ -158,7 +158,7 @@ export default function AppSzene({ id, tall = false }: { id: string; tall?: bool
   return (
     <div ref={box} className={`ak${tall ? " is-tall" : ""}`} style={{ aspectRatio: `${W} / ${tall ? 860 : H}` }}>
       <div className="ak-in" style={{ width: W, height: tall ? 860 : H, transform: `scale(${scale})` }}>
-        <div className="ak-bar0"><b>Schifta</b><span>{x.ex}</span></div>
+        <div className="ak-bar0"><b>Fendara</b><span>{x.ex}</span></div>
         {tall && <div className="ak-tabs" aria-hidden><i className="is-on" /><i /><i /><i /></div>}
         {Object.keys(SZENEN).map((k) => {
           const S = SZENEN[k];

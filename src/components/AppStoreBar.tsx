@@ -7,7 +7,7 @@ import { useT } from "@/lib/i18n/client";
 import StoreBadges from "./StoreBadges";
 
 /**
- * Fester Hinweis unten auf der Startseite (Stefan, 16.12.2026): Schifta
+ * Fester Hinweis unten auf der Startseite (Stefan, 16.12.2026): Fendara
  * gibt es jetzt als iOS-App, dazu App Store und Google Play. Lässt sich
  * schließen (merkt sich das nur für diesen Besuch), fehlt in der
  * installierten App.

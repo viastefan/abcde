@@ -63,7 +63,7 @@ struct SideMenu: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 2) {
-                Text(state.company?.company?.name ?? "Schifta")
+                Text(state.company?.company?.name ?? "Fendara")
                     .font(.pt(24, .heavy))
                     .tracking(-0.5)
                     .foregroundStyle(Palette.ink)

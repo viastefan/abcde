@@ -797,7 +797,7 @@ function AccountSheet({
 
 /**
  * Sidebar-Kopf (Desktop, wie mobil — Stefan 11.12.2026): In EINER
- * Reihe die Schifta-Wortmarke, daneben das runde Profilbild, daneben
+ * Reihe die Fendara-Wortmarke, daneben das runde Profilbild, daneben
  * der Name mit dem Rollen-Badge (dieselbe Badge-Logik wie mobil).
  * Darunter leise der Firmenname.
  */
@@ -912,7 +912,7 @@ function SidebarHead({
     <div className="pl-2">
       {/* Kopf der Desktop-Leiste (Stefan, 13.12.2026, 18:41 Uhr): Das
           Profilbild stand zweimal da (oben und unten). Oben steht jetzt
-          die Schifta-Wortmarke, darunter Rollen-Abzeichen und Tarif; die
+          die Fendara-Wortmarke, darunter Rollen-Abzeichen und Tarif; die
           Person mit Bild und Betrieb steht nur noch unten. */}
       <div className="flex items-center gap-2.5">
         {buttonsOutside ? null : marks}
@@ -1108,7 +1108,7 @@ function SidebarAccount({
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[14px] font-semibold leading-tight tracking-tight">{userName}</span>
             <span className="mt-0.5 block truncate text-[14px] font-medium leading-tight text-soft">
-              {companyName || `Schifta ${TARIFE[tarif].name}`}
+              {companyName || `Fendara ${TARIFE[tarif].name}`}
             </span>
           </span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-soft">

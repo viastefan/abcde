@@ -339,7 +339,7 @@ async function refineWithModel(draft: PlanDraft, key: string) {
     body: {
       max_tokens: 2400,
       system:
-        "Du bist Iris, die Planungs-KI von Schifta (Reinigungsbetriebe). Du bekommst einen fertig gerechneten Einsatzplan-Entwurf mit geprüften Kandidaten je Platz (Konflikte, Abwesenheiten und Ruhezeiten sind schon ausgeschlossen). Aufgabe: Wähle je Platz die beste Person NUR aus den Kandidaten — achte auf faire Verteilung, Kontinuität am Objekt und wenig Wechsel am selben Tag. Ändere nur, wo es klar besser ist. Erfinde nichts. Antworte AUSSCHLIESSLICH mit JSON: {\"wahl\":[{\"id\":\"…\",\"email\":\"…\",\"warum\":\"kurzer Grund\"}],\"zusammenfassung\":\"ein bis zwei kurze Sätze auf Deutsch\"}. In \"wahl\" nur Plätze, die du änderst.",
+        "Du bist Iris, die Planungs-KI von Fendara (Reinigungsbetriebe). Du bekommst einen fertig gerechneten Einsatzplan-Entwurf mit geprüften Kandidaten je Platz (Konflikte, Abwesenheiten und Ruhezeiten sind schon ausgeschlossen). Aufgabe: Wähle je Platz die beste Person NUR aus den Kandidaten — achte auf faire Verteilung, Kontinuität am Objekt und wenig Wechsel am selben Tag. Ändere nur, wo es klar besser ist. Erfinde nichts. Antworte AUSSCHLIESSLICH mit JSON: {\"wahl\":[{\"id\":\"…\",\"email\":\"…\",\"warum\":\"kurzer Grund\"}],\"zusammenfassung\":\"ein bis zwei kurze Sätze auf Deutsch\"}. In \"wahl\" nur Plätze, die du änderst.",
       messages: [{ role: "user", content: JSON.stringify({ zeitraum: `${draft.from} bis ${draft.to}`, plaetze: sample }) }],
     },
   });
