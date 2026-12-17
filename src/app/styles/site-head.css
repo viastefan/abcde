@@ -5707,3 +5707,13 @@ html.dark .site-scope .kw-haupt .kw-p { color: rgba(13, 23, 66, .7); }
 .site-scope .kw-fakten p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--site-soft, var(--color-soft)); }
 .site-scope .kw-fakten b { display: block; color: var(--color-ink); font-weight: 720; }
 @media (max-width: 640px) { .site-scope .kw { grid-template-columns: 1fr; } .site-scope .kw-passt { flex-direction: column; align-items: flex-start; } .site-scope .kw-fakten { grid-template-columns: 1fr; } }
+html:not(#_) .site-scope main .vr .vr-stage[data-modus="app"][data-breit="1"] .vr-media video { object-fit: cover !important; }
+
+/* ===== 17.12. 17:07 Weiße Container: Schatten deutlich dezenter (nur Hauch plus feiner Rand). Einrichtung/Garantie in Schriftfarbe auf Glas. ===== */
+html:not(#_):not(.dark):not(.company) .site-scope main :is(.fsl-card, .bz-duo, .sg-card, .kx-wk, .kx-tile, .kx-sicher, .kx-tfc:not(.is-top), .rounded-card, .dn-tile, .docs-ask, .wx-card, .wx-step, .uz-in, .un-karte:not(.rg-lohn), .un-fakten, .un-person:not(.un-netz), .kw-k:not(.kw-haupt), .s2-log) { box-shadow: 0 1px 1px rgba(13, 23, 66, .03), 0 6px 18px -14px rgba(13, 23, 66, .09), inset 0 0 0 1px rgba(13, 23, 66, .06) !important; }
+@media (hover: hover) { html:not(#_):not(.dark):not(.company) .site-scope main .un-karte:not(.rg-lohn):hover { box-shadow: 0 1px 1px rgba(13, 23, 66, .03), 0 12px 28px -18px rgba(13, 23, 66, .16), inset 0 0 0 1px rgba(13, 23, 66, .07) !important; } }
+html:not(#_) .site-scope main .pt .pt-chips { display: inline-flex !important; width: auto !important; max-width: max-content; padding: 8px 14px !important; border-radius: 999px; background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 6px 18px -12px rgba(13, 23, 66, .3); }
+html:not(#_) .site-scope main .pt .pt-chip, html:not(#_) .site-scope main .pt .pt-chip.is-link { color: #0d1742 !important; text-shadow: none !important; font-weight: 640 !important; font-size: 12.5px !important; }
+html:not(#_).dark .site-scope main .pt .pt-chips { background: rgba(10, 8, 70, .62); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+html:not(#_).dark .site-scope main .pt .pt-chip, html:not(#_).dark .site-scope main .pt .pt-chip.is-link { color: #fff !important; }
+@media (max-width: 860px) { html:not(#_) .site-scope main .pt .pt-chips { align-self: flex-start; margin-left: 0 !important; } }

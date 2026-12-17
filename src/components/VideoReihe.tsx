@@ -133,7 +133,7 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
       <div className="vr-pin">
         {!hero && <h2 className="vr-h">{t("site.vid.h2a")}<span>{t("site.vid.h2b")}</span></h2>}
 
-        <div ref={stage} className={`vr-stage${ctl ? "" : " ctl-aus"}`} data-modus={modus} onClick={(e) => {
+        <div ref={stage} className={`vr-stage${ctl ? "" : " ctl-aus"}`} data-modus={modus} data-breit={cur.real && (cur.real.startsWith(D) || cur.real.includes("-169-")) ? "1" : undefined} onClick={(e) => {
           const mobil = typeof window !== "undefined" && window.matchMedia("(max-width: 860px)").matches;
           if ((e.target as HTMLElement).closest(".vr-ctl")) { if (mobil) zeigen(); return; }
           if (mobil && !ctl) { zeigen(); return; }
