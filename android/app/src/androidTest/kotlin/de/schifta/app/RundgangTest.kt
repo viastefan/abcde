@@ -235,7 +235,8 @@ class RundgangTest {
         // Das Suchen nach „Beenden“ hat gescrollt, die Taste steht ganz oben.
         top()
         // Ohne Plan und ohne letztes Objekt fragt die App zuerst, wo gearbeitet wird.
-        if (find(s(R.string.start_shift), 8_000) == null) {
+        if (find(s(R.string.start_shift), 8_000) == null && reach(s(R.string.start_shift), 0.8) == null) {
+            top()
             (reach(s(R.string.choose_site), 0.8) ?: need(s(R.string.choose_site))).click()
             Thread.sleep(1_200)
             photo("ma-objekt")

@@ -1,6 +1,6 @@
 # Stundello für Android: Google Play
 
-Stand: 16.12.2026. Dieses Dokument beschreibt, was die App wirklich tut, und was davon in die
+Stand: 17.12.2026. Dieses Dokument beschreibt, was die App wirklich tut, und was davon in die
 Play Console gehört. Am Ende steht ehrlich, was nicht geprüft werden konnte.
 
 ## 1. Eckdaten
@@ -37,7 +37,8 @@ Grundlage sind die echten Datenflüsse der App (`core/ApiClient.kt`) und der API
 
 **Werden Daten erhoben oder geteilt?** Ja, erhoben. **Geteilt** im Sinne von Google (Weitergabe an Dritte
 zu deren eigenen Zwecken): nein. Die App enthält keine Werbe-, Analyse- oder Absturz-SDKs. Der Server
-läuft bei einem Hoster und verschickt Anmelde-Codes per E-Mail; das sind Auftragsverarbeiter
+läuft bei einem Hoster und verschickt Anmelde-Codes per E-Mail. Für freie Antworten von Aven geht die Frage mit
+den nötigen Firmendaten an Anthropic (USA), nur nach eigener Zustimmung in der App; das sind Auftragsverarbeiter
 („service providers“), die nach Googles Definition nicht als „Teilen“ zählen. Bitte gegen die
 Datenschutzerklärung prüfen (siehe Abschnitt 11).
 
@@ -55,6 +56,7 @@ Datenschutzerklärung prüfen (siehe Abschnitt 11).
 | Dateien und Dokumente | Anhänge im Chat, Dokumente und Krankmeldungen, die jemand selbst hochlädt | ja | freiwillig | App-Funktion |
 | Finanzdaten → Andere Finanzdaten | Stundenlohn, Verdienst, Vertrag und Rechnungen der Firma | ja | Pflicht, wenn die Firma es nutzt | App-Funktion |
 | Gesundheit → Gesundheitsdaten | nur dass jemand krank ist und von wann bis wann; Foto der Krankmeldung, wenn selbst hochgeladen | ja | freiwillig | App-Funktion |
+| Nachrichten → Andere In-App-Nachrichten | Fragen an Aven, dazu Anhänge; mit Zustimmung an ein Sprachmodell von Anthropic | ja | freiwillig | App-Funktion |
 | App-Aktivität → Andere von Nutzern erstellte Inhalte | Arbeitszeiten (Start, Pausen, Ende), Notiz und Zustand am Schichtende, abgehakte Aufgaben | ja | Pflicht für die Kernfunktion | App-Funktion |
 
 Nicht erhoben: Zahlungsdaten, Kontakte, Audio, Kalender des Handys, Web-Verlauf, Geräte-IDs oder Werbe-ID,
@@ -108,6 +110,16 @@ Bereich, keine Fremden). Alles, was Google für Inhalte von Nutzern verlangt, is
 - **Entfernen:** die Leitung löscht gemeldete Nachrichten für alle.
 
 Bei der Einstufung „Nutzer können miteinander kommunizieren: ja“ angeben.
+
+## 6a. Antworten der KI (Aven)
+
+Google verlangt bei KI-Inhalten einen Weg zum Melden in der App:
+
+- **Zustimmung vorab:** eigene Karte, nennt Anthropic als Empfänger. „Nicht jetzt“ lässt Aven mit festen Regeln antworten. Unter Mehr → Aven und KI jederzeit änderbar.
+- **Antwort melden:** unter jeder Antwort (`POST /api/ai/report`), landet beim Support.
+- **Nichts ohne Ja:** Aven schlägt Änderungen nur vor, ausgeführt wird erst nach dem Antippen.
+
+Im Formular „KI-generierte Inhalte“ angeben: ja, Text, mit Meldeweg.
 
 ## 7. Einstufung, Zielgruppe, Erklärungen
 
