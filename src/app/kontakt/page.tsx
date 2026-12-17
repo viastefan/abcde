@@ -32,6 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const FACES = [
   { name: "Stefan", src: "/images/stefan-480w.webp", pos: "50% 25%" },
   { name: "Ramon", src: "/images/ramon-960w.webp", pos: "50% 30%" },
+  { name: "Kerstin", src: "/images/kerstin-800w.webp", pos: "50% 22%" },
 ] as const;
 
 const FAKTEN: { k: string; href?: string }[] = [

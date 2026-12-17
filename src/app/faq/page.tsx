@@ -164,7 +164,7 @@ export default function FaqPage() {
           <Link href="/kontakt" className="font-bold text-ink transition hover:opacity-70">
             Schreib uns
           </Link>
-          , Stefan und Ramon antworten persönlich.
+          , Stefan, Ramon und Kerstin antworten persönlich.
         </p>
       </section>
 

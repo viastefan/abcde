@@ -33,7 +33,7 @@ export function GarantieSiegel({ tone = "light", className = "" }: { tone?: "lig
 /** Textmarker auf dem Kernsatz — wie von Hand angestrichen. */
 export function Marker({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-[3px] bg-amber-300 px-1.5 py-0.5 font-bold !text-[#15130f] [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">
+    <span className="st-marker rounded-[3px] px-1.5 py-0.5 font-bold [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">
       {children}
     </span>
   );
