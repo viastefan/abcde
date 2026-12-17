@@ -105,7 +105,7 @@ enum ChatFiles {
     }
 }
 
-struct ChatFileInfo: Decodable, Equatable, Identifiable {
+struct ChatFileInfo: Decodable, Equatable, Hashable, Identifiable {
     var id: String
     var name: String
     var type: String
