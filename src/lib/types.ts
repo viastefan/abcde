@@ -817,6 +817,8 @@ export type DeviceDefect = {
   id: string;
   text: string;
   photoUrl?: string;
+  /** Kurzes Video vom Defekt (Stefan, 17.12.2026): Abspielen über /api/devices/video?id=. */
+  video?: { id: string; name: string; type: string; size: number };
   byEmail: string;
   byName: string;
   at: string;

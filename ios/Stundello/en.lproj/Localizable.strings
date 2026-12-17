@@ -2063,3 +2063,14 @@
 "Alle anzeigen" = "Show all";
 "Code eingeben." = "Enter the code.";
 "Wir haben dir einen 6-stelligen Code geschickt an" = "We sent a 6-digit code to";
+"An die Leitung melden" = "Report to management";
+"Oder Foto aufnehmen" = "Or take a photo";
+"Video wird vorbereitet" = "Preparing video";
+"So sieht die Leitung sofort, was los ist" = "Management sees right away what is wrong";
+"Das Video konnte nicht gelesen werden." = "The video could not be read.";
+"Das Video ist zu lang. Bitte höchstens 30 Sekunden filmen." = "The video is too long. Please film 30 seconds at most.";
+"Wird gesendet" = "Sending";
+"Video entfernen" = "Remove video";
+"Video ansehen" = "Watch video";
+"Anderes Gerät melden" = "Report another device";
+"Welches Gerät? Zum Beispiel Staubsauger" = "Which device? For example vacuum cleaner";

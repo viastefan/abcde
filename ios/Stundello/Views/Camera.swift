@@ -6,6 +6,8 @@ import UniformTypeIdentifiers
 /// Die Kamera des iPhones für Foto oder kurzes Video. Ohne Kamera (Simulator) die Mediathek.
 struct CameraView: UIViewControllerRepresentable {
     var video = false
+    /// Längste Aufnahme in Sekunden (Chat: 2 Minuten, Defekt-Meldung: 30 Sekunden).
+    var seconds: TimeInterval = 120
     let done: (UIImage?, URL?) -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -17,7 +19,7 @@ struct CameraView: UIViewControllerRepresentable {
         c.mediaTypes = [video ? UTType.movie.identifier : UTType.image.identifier]
         if video {
             c.videoQuality = .typeMedium
-            c.videoMaximumDuration = 120
+            c.videoMaximumDuration = seconds
             if c.sourceType == .camera { c.cameraCaptureMode = .video }
         }
         c.delegate = context.coordinator

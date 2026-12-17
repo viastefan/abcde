@@ -1,3 +1,4 @@
+import AVKit
 import PhotosUI
 import SwiftUI
 
@@ -15,7 +16,7 @@ struct DeviceItem: Decodable, Identifiable, Hashable {
         var currency: String?; var advice: String?; var why: String?; var sources: [Source]?; var at: String?
     }
     struct Defect: Decodable, Identifiable, Hashable {
-        var id: String; var text: String; var photoUrl: String?; var byName: String?; var at: String; var doneAt: String?; var estimate: Estimate?
+        var id: String; var text: String; var photoUrl: String?; var video: ChatFileInfo?; var byName: String?; var at: String; var doneAt: String?; var estimate: Estimate?
     }
     var id: String
     var name: String
@@ -132,6 +133,7 @@ struct DevicesNativeView: View {
     @State private var failed = false
     @State private var site = ""
     @State private var adding = false
+    @State private var reporting = false
 
     private var all: [DeviceItem] { res?.devices?.items ?? [] }
     private var lead: Bool { res?.me?.role == "lead" }
@@ -142,7 +144,7 @@ struct DevicesNativeView: View {
         AreaShell(title: T("Geräte"), loaded: loaded, isEmpty: all.isEmpty, failed: failed, icon: "i3d-wischmop",
                   emptyTitle: lead ? T("Das erste Gerät") : T("Noch keine Geräte"),
                   emptyText: lead ? T("Ein Foto reicht. Dein Team sieht dann vor Ort, was da ist und wie man es bedient.") : T("Für deine Objekte ist noch nichts hinterlegt."),
-                  emptyMore: lead ? AnyView(BigButton(title: T("Gerät anlegen"), busy: false) { adding = true }) : nil,
+                  emptyMore: lead ? AnyView(BigButton(title: T("Gerät anlegen"), busy: false) { adding = true }) : AnyView(BigButton(title: T("Defekt melden"), busy: false) { reporting = true }),
                   onRefresh: load) {
             if names.count > 1 {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -157,6 +159,11 @@ struct DevicesNativeView: View {
                     NavigationLink { DeviceDetailView(id: d.id, start: d, res: res) } label: { tile(d) }.buttonStyle(PressStyle())
                 }
             }
+            Button { Haptics.tap(); reporting = true } label: {
+                Label(T("Anderes Gerät melden"), systemImage: "video.badge.plus").font(Typo.strong).foregroundStyle(Palette.ink)
+                    .padding(.horizontal, 20).padding(.vertical, 13).background(Palette.fill, in: Capsule())
+            }
+            .buttonStyle(PressStyle()).frame(maxWidth: .infinity).padding(.top, 8)
         }
         .toolbar {
             if lead {
@@ -167,6 +174,9 @@ struct DevicesNativeView: View {
         }
         .sheet(isPresented: $adding, onDismiss: { Task { await load() } }) {
             DeviceFormSheet(existing: nil, res: res).presentationDetents(Metrics.tall).schiftaSheet()
+        }
+        .sheet(isPresented: $reporting, onDismiss: { Task { await load() } }) {
+            DeviceDefectSheet(device: nil, site: site).presentationDetents(Metrics.tall).schiftaSheet()
         }
         .task { await load() }
     }
@@ -382,6 +392,7 @@ struct DeviceDetailView: View {
                         Text([x.byName ?? "", Loan.day(x.at)].filter { !$0.isEmpty }.joined(separator: ", ") + (x.doneAt == nil ? "" : ", " + T("repariert am %@", Loan.day(x.doneAt)))).font(Typo.small).foregroundStyle(Palette.soft)
                     }
                 }
+                if let v = x.video { DefectVideoCard(file: v) }
                 if let e = x.estimate { estimate(e) }
                 if lead, x.doneAt == nil {
                     HStack(spacing: 8) {
@@ -446,33 +457,196 @@ struct DeviceDetailView: View {
 private struct DeviceDefectSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
-    let device: DeviceItem
+    /// `nil` = ein Gerät, das noch nicht in der Liste steht (Name wird mit abgefragt).
+    let device: DeviceItem?
+    var site = ""
+    @State private var name = ""
     @State private var text = ""
     @State private var photo: UIImage?
+    @State private var video: ChatDraftFile?
+    @State private var progress: Double?
     @State private var busy = false
     @State private var error: String?
     private struct Ok: Decodable {}
 
     var body: some View {
-        FormSheet(title: T("Was ist kaputt?"), button: T("Melden"), ready: photo != nil || !text.trimmingCharacters(in: .whitespaces).isEmpty, busy: busy, error: error, go: send) {
-            Text([device.name, device.siteName ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.body).foregroundStyle(Palette.soft)
-            PhotoPickCard(image: $photo, label: T("Foto aufnehmen"))
+        FormSheet(title: T("Was ist kaputt?"), button: T("An die Leitung melden"), ready: (device != nil || !name.trimmingCharacters(in: .whitespaces).isEmpty) && (video != nil || photo != nil || !text.trimmingCharacters(in: .whitespaces).isEmpty), busy: busy, error: error, go: send) {
+            if let device {
+                Text([device.name, device.siteName ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.body).foregroundStyle(Palette.soft)
+            } else {
+                TextField(T("Welches Gerät? Zum Beispiel Staubsauger"), text: $name).fieldStyle()
+            }
+            DefectVideoPick(video: $video, busy: busy, progress: progress)
+            if video == nil { PhotoPickCard(image: $photo, label: T("Oder Foto aufnehmen")) }
             FormHero(hint: T("Zum Beispiel: geht an, saugt aber nicht mehr"), text: $text)
         }
     }
     private func send() {
         guard !busy else { return }
-        busy = true; error = nil
-        var b: [String: Any] = ["action": "defect", "id": device.id, "text": text]
+        busy = true; error = nil; progress = nil
+        var b: [String: Any] = device.map { ["action": "defect", "id": $0.id, "text": text] } ?? ["action": "defectNew", "name": name, "text": text]
+        if device == nil, !site.isEmpty { b["siteName"] = site }
         if let photo, let url = PhotoEncoder.dataURL(from: photo, maxSide: 1400, quality: 0.78) { b["photo"] = url }
-        let body = b
+        let clip = video
+        let base = b
         Task {
-            defer { busy = false }
-            do { let _: Ok = try await state.api.request("PATCH", "api/devices", body: body); Haptics.notify(.success); dismiss() }
-            catch { self.error = state.handle(error); Haptics.notify(.error) }
+            defer { busy = false; progress = nil }
+            do {
+                var body = base
+                if let clip {
+                    progress = 0
+                    let up = try await ChatFiles.upload(clip, to: "defekt", path: "api/devices/video", api: state.api) { progress = $0 }
+                    body["videoId"] = up.id
+                }
+                let _: Ok = try await state.api.request(device == nil ? "POST" : "PATCH", "api/devices", body: body)
+                Haptics.notify(.success); dismiss()
+            } catch { self.error = state.handle(error); Haptics.notify(.error) }
         }
     }
 }
+
+/// Video zur Defekt-Meldung: filmen (höchstens 30 Sekunden) oder aus den Fotos wählen.
+private struct DefectVideoPick: View {
+    @EnvironmentObject private var state: AppState
+    @Binding var video: ChatDraftFile?
+    let busy: Bool
+    let progress: Double?
+    @State private var camera = false
+    @State private var choosing = false
+    @State private var item: PhotosPickerItem?
+    @State private var working = false
+
+    var body: some View {
+        Group {
+            if let video { clip(video) } else { empty }
+        }
+        .photosPicker(isPresented: $choosing, selection: $item, matching: .videos)
+        .onChange(of: item) { _, i in
+            guard let i else { return }
+            Task {
+                working = true
+                if let m = try? await i.loadTransferable(type: Movie.self) { await take(m.url) }
+                working = false; item = nil
+            }
+        }
+        .fullScreenCover(isPresented: $camera) {
+            CameraView(video: true, seconds: 30) { _, url in
+                if let url { Task { working = true; await take(url); working = false } }
+            }.ignoresSafeArea()
+        }
+    }
+
+    private func take(_ url: URL) async {
+        guard let f = await ChatFiles.video(url) else { state.notice = T("Das Video konnte nicht gelesen werden."); return }
+        guard f.data.count <= ChatFiles.limit else { state.notice = T("Das Video ist zu lang. Bitte höchstens 30 Sekunden filmen."); return }
+        Haptics.tap()
+        withAnimation(.schifta) { video = f }
+    }
+
+    private var empty: some View {
+        Menu {
+            Button { camera = true } label: { Label(T("Video aufnehmen"), systemImage: "video") }
+            Button { choosing = true } label: { Label(T("Aus Fotos wählen"), systemImage: "photo.on.rectangle") }
+        } label: {
+            VStack(spacing: 10) {
+                if working { ProgressView().tint(.white) } else { Image(systemName: "video.fill").font(.mark(28, .bold)) }
+                Text(working ? T("Video wird vorbereitet") : T("Video aufnehmen")).font(Typo.strong)
+                Text(T("So sieht die Leitung sofort, was los ist")).font(Typo.small).opacity(0.72)
+            }
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity).frame(height: 150)
+            .background(Palette.ink, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(working)
+    }
+
+    private func clip(_ v: ChatDraftFile) -> some View {
+        ZStack {
+            if let t = v.thumb { Image(uiImage: t).resizable().scaledToFill() } else { Palette.fill }
+            Color.black.opacity(0.28)
+            if let progress {
+                VStack(spacing: 8) {
+                    ProgressView(value: progress).tint(.white).frame(width: 140)
+                    Text(T("Wird gesendet")).font(Typo.small).foregroundStyle(.white)
+                }
+            } else {
+                Image(systemName: "play.fill").font(.mark(26, .bold)).foregroundStyle(.white)
+                    .frame(width: 60, height: 60).background(.ultraThinMaterial, in: Circle())
+            }
+        }
+        .frame(maxWidth: .infinity).frame(height: 220).clipped()
+        .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        .overlay(alignment: .topTrailing) {
+            if !busy {
+                Button { withAnimation(.schifta) { video = nil } } label: {
+                    Image(systemName: "xmark").font(.mark(13, .bold)).foregroundStyle(.white)
+                        .frame(width: 34, height: 34).background(.black.opacity(0.5), in: Circle())
+                }
+                .padding(10).accessibilityLabel(T("Video entfernen"))
+            }
+        }
+    }
+}
+
+/// Video in der Meldung: Tipp lädt es und spielt es groß ab.
+private struct DefectVideoCard: View {
+    @EnvironmentObject private var state: AppState
+    let file: ChatFileInfo
+    @State private var loading = false
+    @State private var playing: Playing?
+    private struct Playing: Identifiable { let url: URL; var id: String { url.absoluteString } }
+
+    var body: some View {
+        Button(action: open) {
+            HStack(spacing: 12) {
+                ZStack {
+                    if loading { ProgressView().tint(.white) } else { Image(systemName: "play.fill").font(.mark(16, .bold)).foregroundStyle(.white) }
+                }
+                .frame(width: 44, height: 44).background(Palette.ink, in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("Video ansehen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                    if let s = file.sizeLine { Text(s).font(Typo.small).foregroundStyle(Palette.soft) }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(10)
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .buttonStyle(PressStyle())
+        .disabled(loading)
+        .fullScreenCover(item: $playing) { u in
+            ZStack(alignment: .topTrailing) {
+                Color.black.ignoresSafeArea()
+                VideoPlayer(player: AVPlayer(url: u.url)).ignoresSafeArea()
+                Button { playing = nil } label: {
+                    Image(systemName: "xmark").font(.mark(15, .bold)).foregroundStyle(.white)
+                        .frame(width: 40, height: 40).background(.black.opacity(0.55), in: Circle())
+                }
+                .padding(16).accessibilityLabel(T("Schließen"))
+            }
+        }
+    }
+
+    private func open() {
+        Haptics.tap()
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("defekt-" + file.id, isDirectory: true)
+        let to = dir.appendingPathComponent("Video.mp4")
+        if FileManager.default.fileExists(atPath: to.path) { playing = Playing(url: to); return }
+        loading = true
+        Task {
+            defer { loading = false }
+            do {
+                let (data, _) = try await state.api.raw("GET", "api/devices/video", query: ["id": file.id], timeout: 120)
+                try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                try data.write(to: to)
+                playing = Playing(url: to)
+            } catch { state.notice = state.handle(error) }
+        }
+    }
+}
+
 
 private struct DeviceLoanSheet: View {
     @EnvironmentObject private var state: AppState
