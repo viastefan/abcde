@@ -25,7 +25,7 @@ Play Console gehört. Am Ende steht ehrlich, was nicht geprüft werden konnte.
 | Berechtigung | Wozu | Wann |
 |---|---|---|
 | `INTERNET` | Verbindung zum Fendara-Server | immer |
-| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | ein einzelner Standort beim Start und beim Ende einer Schicht | nur im Vordergrund, nur nach eigener Erklär-Seite und Zustimmung |
+| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | ein einzelner Standort beim Start und beim Ende einer Schicht, dazu beim Rundgang und im Marktplatz, wenn man ihn dort nutzt | nur im Vordergrund, nur nach eigener Erklär-Seite und Zustimmung |
 
 Nicht angefordert: Hintergrund-Standort, Kamera, Mikrofon, Medien/Speicher, Kontakte, Benachrichtigungen,
 exakte Alarme, `QUERY_ALL_PACKAGES`. Fotos kommen über die Foto-Auswahl von Android (`PickVisualMedia`) oder
@@ -48,7 +48,7 @@ Datenschutzerklärung prüfen (siehe Abschnitt 11).
 |---|---|---|---|---|
 | Persönliche Daten → E-Mail-Adresse | Anmeldung per Code | ja | Pflicht | App-Funktion, Kontoverwaltung |
 | Persönliche Daten → Name | Anzeigename im Team | ja | Pflicht | App-Funktion |
-| Standort → Genauer Standort | ein Punkt bei Schichtstart und Schichtende (Breite, Länge, Genauigkeit) | ja | freiwillig | App-Funktion (Nachweis des Einsatzorts für die Firma) |
+| Standort → Genauer Standort | ein Punkt bei Schichtstart, Schichtende und auf Wunsch beim Rundgang (Breite, Länge, Genauigkeit) | ja | freiwillig | App-Funktion (Nachweis des Einsatzorts für die Firma) |
 | Standort → Ungefährer Standort | wie oben, wenn nur „ungefähr“ erlaubt wird | ja | freiwillig | App-Funktion |
 | Nachrichten → Andere In-App-Nachrichten | Chat-Nachrichten im Team | ja | freiwillig | App-Funktion |
 | Fotos und Videos → Fotos, Videos | Anhänge im Chat, Fotos zu Objekt, Gerät, Kontrolle, Schaden, Profilbild | ja | freiwillig | App-Funktion |

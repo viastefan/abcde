@@ -366,7 +366,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 // Läuft schon eine Schicht (doppelt getippt, anderes Gerät): einfach zeigen, nicht meckern.
                 val fresh = runCatching { api.shifts() }.getOrNull()
                 if (fresh != null) shifts.set(fresh)
-                if (e.status != 409 || fresh?.any { it.isActive } != true) _messages.trySend(e.toUiText())
+                val settled = fresh != null && (e.status == 409 && fresh.any { it.isActive } || e.status == 400 && e.serverMessage?.startsWith("Aktion passt nicht") == true)
+                if (!settled) _messages.trySend(e.toUiText())
             } finally {
                 _shiftBusy.value = false
             }

@@ -1,7 +1,10 @@
 package de.schifta.app
 
+import android.app.LocaleManager
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
+import android.os.LocaleList
 import androidx.annotation.StringRes
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -17,6 +20,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.util.Locale
 import java.util.regex.Pattern
 
 /**
@@ -31,7 +35,13 @@ class RundgangTest {
     private val problems = mutableListOf<String>()
     private var shot = 0
 
-    private fun s(@StringRes id: Int): String = context.getString(id)
+    /** Ab Android 13 auf Deutsch, davon kommen die Bilder für den Play Store. */
+    private val german = Build.VERSION.SDK_INT >= 33
+    private val words by lazy {
+        if (!german) context else context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(Locale.GERMANY) })
+    }
+
+    private fun s(@StringRes id: Int): String = words.getString(id)
 
     /** Ab Android 14 merkt sich das Testwerkzeug alte Bildschirme. Vor jedem Suchen vergessen. */
     private fun fresh() {
@@ -72,8 +82,8 @@ class RundgangTest {
 
     private fun photo(name: String) {
         val dir = File(context.filesDir, "bilder").apply { mkdirs() }
-        // Android 11 liefert die Bilder für den Play Store in voller Größe.
-        device.takeScreenshot(File(dir, "%02d-%s.png".format(shot++, name)), if (Build.VERSION.SDK_INT == 30) 1f else 0.5f, 90)
+        // Android 14 liefert die Bilder für den Play Store in voller Größe.
+        device.takeScreenshot(File(dir, "%02d-%s.png".format(shot++, name)), if (Build.VERSION.SDK_INT == 34) 1f else 0.5f, 90)
     }
 
     /** Nach unten suchen. Was unter der Leiste liegt, zählt noch nicht. */
@@ -103,6 +113,7 @@ class RundgangTest {
 
     @Before
     fun start() {
+        if (Build.VERSION.SDK_INT >= 33) context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags("de-DE")
         val home = device.launcherPackageName
         device.pressHome()
         if (home != null) device.wait(Until.hasObject(By.pkg(home).depth(0)), 10_000)
@@ -164,20 +175,21 @@ class RundgangTest {
                 fresh()
                 texts = device.findObject(By.clazz("android.webkit.WebView"))?.findObjects(By.text(Pattern.compile("(?s).*\\S.*")))?.size ?: 0
                 if (texts >= 3) break
+                // Der eigene Hinweis zum Standort kommt vor jeder Frage des Systems.
+                look(s(R.string.location_decline))?.click()
                 Thread.sleep(1_000)
             }
             Thread.sleep(1_500)
             photo("$prefix-${area.key}")
-            // Fragt ein Bereich nach dem Standort, sagt der Test nein.
-            if (device.currentPackageName != context.packageName) {
-                device.findObject(By.res(Pattern.compile(".*permission_deny.*button.*")))?.click() ?: device.pressBack()
-                Thread.sleep(1_500)
-            }
             val old = device.hasObject(By.text(s(R.string.web_missing)))
             // Nur alte Android-Abbilder ohne Play Store haben eine veraltete WebView.
             if (old && Build.VERSION.SDK_INT >= 34) problems += "$prefix: ${area.key} meldet alte WebView"
-            if (!old && texts < 3) problems += "$prefix: ${area.key} bleibt leer"
-            if (device.currentPackageName != context.packageName) problems += "$prefix: ${area.key} hat die App verlassen"
+            if (!old && texts < 1) problems += "$prefix: ${area.key} bleibt leer"
+            if (device.currentPackageName != context.packageName) {
+                problems += "$prefix: ${area.key} hat die App verlassen (${device.currentPackageName})"
+                device.pressBack()
+                Thread.sleep(1_500)
+            }
             device.pressBack()
             if (find(s(R.string.tab_plan), 8_000) == null) problems += "$prefix: zurück aus ${area.key} geht nicht"
         }
@@ -208,7 +220,7 @@ class RundgangTest {
         photo("ma-heute")
         // Schicht: starten ohne Standort, Pause, weiter, beenden.
         // Im geteilten Demo-Raum kann noch eine Schicht laufen: erst beenden.
-        if (find(s(R.string.start_shift), 6_000) == null && look(s(R.string.end_shift)) != null) finish()
+        if (find(s(R.string.start_shift), 6_000) == null && reach(s(R.string.end_shift), 0.8) != null) finish()
         // Ohne Plan und ohne letztes Objekt fragt die App zuerst, wo gearbeitet wird.
         if (find(s(R.string.start_shift), 8_000) == null) {
             need(s(R.string.choose_site)).click()

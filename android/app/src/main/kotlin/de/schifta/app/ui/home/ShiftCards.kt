@@ -124,22 +124,13 @@ private fun SitePlace(name: String, site: JobSite?) {
 }
 
 @Composable
-private fun CardHead(name: String, sub: String, pill: String?, color: Color) {
+private fun CardHead(name: String, sub: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         SiteMark(name, size = 58.dp, onColor = true)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(name, style = MaterialTheme.typography.headlineSmall, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(sub, style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.85f))
-        }
-        if (pill != null) {
-            Text(
-                pill,
-                style = MaterialTheme.typography.labelMedium,
-                color = Color.White,
-                maxLines = 1,
-                modifier = Modifier.padding(start = 10.dp).clip(CircleShape).background(lerp(color, Color.Black, 0.28f)).padding(horizontal = 12.dp, vertical = 7.dp),
-            )
         }
     }
 }
@@ -149,7 +140,7 @@ private fun CardHead(name: String, sub: String, pill: String?, color: Color) {
 fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, onStart: () -> Unit) {
     val color = LocalSites.current.color(name)
     ColorCard(color) {
-        CardHead(name, entry?.span() ?: stringResource(R.string.ready), if (entry != null) stringResource(R.string.up_next) else null, color)
+        CardHead(name, if (entry != null) stringResource(R.string.up_next) + ", " + entry.span() else stringResource(R.string.ready))
         SitePlace(name, site)
         Spacer(Modifier.size(18.dp))
         CardKey(stringResource(R.string.start_shift), lerp(color, Color.Black, 0.22f), onStart, Modifier.fillMaxWidth(), loading = busy) { Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = it, modifier = Modifier.size(26.dp)) }
@@ -173,8 +164,6 @@ fun ActiveCard(shift: Shift, busy: Boolean, onPause: () -> Unit, onResume: () ->
         CardHead(
             name.ifBlank { stringResource(R.string.my_shift) },
             if (paused) stringResource(R.string.paused_since, Fmt.time(shift.openBreakStart)) else stringResource(R.string.running_since, Fmt.time(shift.startAt)),
-            pill = null,
-            color = color,
         )
         Text(
             Fmt.clock(shift.netMs(now)),

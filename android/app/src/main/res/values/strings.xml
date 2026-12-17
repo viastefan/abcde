@@ -145,7 +145,7 @@
     <string name="my_shift">Meine Schicht</string>
     <string name="location_none">Kein Standort gefunden. Die Schicht wird ohne Standort erfasst.</string>
     <string name="location_title">Standort bei Start und Ende</string>
-    <string name="location_what">Fendara erfasst deinen Standort genau zweimal: in dem Moment, in dem du eine Schicht startest, und in dem Moment, in dem du sie beendest.</string>
+    <string name="location_what">Fendara hält deinen Standort fest, wenn du eine Schicht startest und wenn du sie beendest. Sonst nur, wenn du ihn selbst brauchst, zum Beispiel beim Rundgang oder für Aufträge in deiner Nähe.</string>
     <string name="location_why">Wozu: Der Standort wird mit der Schicht gespeichert. So sieht die Leitung deiner Firma, dass Start und Ende am Einsatzort waren. Sichtbar ist er für dich und für die Leitung deiner Firma.</string>
     <string name="location_never">Nie im Hintergrund, nie bei geschlossener App, kein Bewegungsverlauf. Keine Werbung, kein Verkauf an Dritte.</string>
     <string name="location_optional">Du kannst ablehnen. Dann wird deine Schicht ohne Standort erfasst, alles andere funktioniert wie gewohnt. Ändern kannst du das jederzeit unter Mehr, Standort.</string>

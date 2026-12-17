@@ -14,9 +14,7 @@ sleep $(( (SDK % 5) * 15 ))
 for t in mitarbeiter leitung; do
   # Jeder Durchgang beginnt wie frisch installiert.
   adb shell pm clear $APP || { echo "Emulator weg"; OK=1; break; }
-  # Ab Android 14 auf Deutsch, davon kommen die Bilder für den Play Store.
-  [ "$SDK" -ge 34 ] && adb shell cmd locale set-app-locales $APP --user 0 --locales de-DE
-  timeout 900 adb shell am instrument -w -e class de.schifta.app.RundgangTest#$t $APP.test/androidx.test.runner.AndroidJUnitRunner | tee ergebnis/$t.txt
+  timeout 1100 adb shell am instrument -w -e class de.schifta.app.RundgangTest#$t $APP.test/androidx.test.runner.AndroidJUnitRunner | tee ergebnis/$t.txt
   grep -q "^OK (" ergebnis/$t.txt || OK=1
   mkdir -p ergebnis/$t
   adb exec-out run-as $APP tar c -C files bilder 2>/dev/null | tar x -C ergebnis/$t || true

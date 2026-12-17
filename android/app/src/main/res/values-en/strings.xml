@@ -144,7 +144,7 @@
     <string name="my_shift">My shift</string>
     <string name="location_none">No location found. The shift is recorded without location.</string>
     <string name="location_title">Location at start and end</string>
-    <string name="location_what">Fendara records your location exactly twice: at the moment you start a shift and at the moment you end it.</string>
+    <string name="location_what">Fendara records your location when you start a shift and when you end it. Otherwise only when you need it yourself, for example on a walkthrough or for jobs near you.</string>
     <string name="location_why">Why: The location is stored with the shift. Your company’s management can see that start and end were on site. It is visible to you and to your company’s management.</string>
     <string name="location_never">Never in the background, never while the app is closed, no movement history. No advertising, no sale to third parties.</string>
     <string name="location_optional">You can decline. Your shift is then recorded without location and everything else works as usual. You can change this any time under More, Location.</string>

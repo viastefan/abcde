@@ -541,6 +541,12 @@ html.embed body{padding-top:0!important;-webkit-touch-callout:none}
 html.embed main{padding-top:10px!important;padding-bottom:150px!important}
 html.embed .page-body{margin-top:0!important}
 html.embed #page-action-slot:empty{display:none}
+/* Den Titel zeigt die App selbst: ohne Tasten bleibt oben keine leere Zeile. */
+html.embed .page-head:has(#page-action-slot:empty){display:none}
+/* In der Android-App dieselbe Schrift wie in den nativen Ansichten. */
+@font-face{font-family:"InterApp";src:url(/fonts/inter-app.woff2) format("woff2");font-weight:100 900;font-display:swap}
+html.embed.os-android{--font-sans:"InterApp",Roboto,system-ui,sans-serif}
+html.embed.os-android :where(*):not(code):not(pre){font-family:"InterApp",Roboto,system-ui,sans-serif}
 
 /* ── Autopilot bei Ausfall (AutopilotPanel) ─────────────────────────── */
 .ap{display:flex;flex-direction:column;gap:18px}

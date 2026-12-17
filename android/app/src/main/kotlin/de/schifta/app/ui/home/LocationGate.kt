@@ -73,7 +73,7 @@ class LocationGate internal constructor(
 }
 
 @Composable
-fun rememberLocationGate(vm: MainViewModel): LocationGate {
+fun rememberLocationGate(vm: MainViewModel, onClosed: () -> Unit = {}): LocationGate {
     var pending by remember { mutableStateOf<((Boolean) -> Unit)?>(null) }
     var disclosure by remember { mutableStateOf(false) }
 
@@ -102,6 +102,7 @@ fun rememberLocationGate(vm: MainViewModel): LocationGate {
                 // Geschlossen ohne Entscheidung: nichts passiert, beim nächsten Mal wird wieder gefragt.
                 disclosure = false
                 pending = null
+                onClosed()
             },
         )
     }

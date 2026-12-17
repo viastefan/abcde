@@ -52,9 +52,9 @@ jobs:
       matrix:
         include:
           - { api: 26, target: default, profile: "Nexus 5" }
-          - { api: 30, target: google_apis, profile: "pixel_3a", extra: "-change-locale de-DE" }
+          - { api: 30, target: google_apis, profile: "pixel_3a" }
           - { api: 34, target: google_apis, profile: "pixel_6", gpu: guest }
-          - { api: 36, target: google_apis, profile: "pixel_5", gpu: swangle_indirect }
+          - { api: 36, target: google_apis, profile: "pixel_5", gpu: guest }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -75,7 +75,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 6G
-          emulator-options: -no-window -gpu ${{ matrix.gpu || 'swiftshader_indirect' }} -noaudio -no-boot-anim -camera-back none ${{ matrix.extra }}
+          emulator-options: -no-window -gpu ${{ matrix.gpu || 'swiftshader_indirect' }} -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash .github/bedienen.sh
       - uses: actions/upload-artifact@v4
@@ -105,7 +105,7 @@ jobs:
             montage -label '%t' "$d"/*.png -tile 6x -geometry 360x+8+8 -quality 78 "$n.jpg"
           done
           # Für den Play Store: deutsch, volle Größe, ohne Beschriftung.
-          for d in ../roh/bilder-android-30/*/bilder; do
+          for d in ../roh/bilder-android-34/*/bilder; do
             [ -d "$d" ] || continue
             n=$(basename "$(dirname "$d")"); mkdir -p "store/$n"
             mogrify -path "store/$n" -format jpg -quality 92 "$d"/*.png

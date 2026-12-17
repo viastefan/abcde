@@ -244,10 +244,10 @@ S = {
         "Местоположение в начале и в конце",
     ],
     "location_what": [
-        "Fendara erfasst deinen Standort genau zweimal: in dem Moment, in dem du eine Schicht startest, und in dem Moment, in dem du sie beendest.",
-        "Fendara records your location exactly twice: at the moment you start a shift and at the moment you end it.",
-        "Fendara zapisuje twoją lokalizację dokładnie dwa razy: w chwili rozpoczęcia zmiany i w chwili jej zakończenia.",
-        "Fendara записывает твоё местоположение ровно два раза: в момент начала смены и в момент её окончания.",
+        "Fendara hält deinen Standort fest, wenn du eine Schicht startest und wenn du sie beendest. Sonst nur, wenn du ihn selbst brauchst, zum Beispiel beim Rundgang oder für Aufträge in deiner Nähe.",
+        "Fendara records your location when you start a shift and when you end it. Otherwise only when you need it yourself, for example on a walkthrough or for jobs near you.",
+        "Fendara zapisuje twoją lokalizację, gdy zaczynasz zmianę i gdy ją kończysz. Poza tym tylko wtedy, gdy sam jej potrzebujesz, na przykład przy obchodzie albo przy zleceniach w pobliżu.",
+        "Fendara записывает твоё местоположение, когда ты начинаешь и заканчиваешь смену. В остальных случаях только когда оно нужно тебе самому, например при обходе или для заказов рядом.",
     ],
     "location_why": [
         "Wozu: Der Standort wird mit der Schicht gespeichert. So sieht die Leitung deiner Firma, dass Start und Ende am Einsatzort waren. Sichtbar ist er für dich und für die Leitung deiner Firma.",

@@ -2460,7 +2460,7 @@ export default function AppShell({
             <section>
               {/* Kein Zurück (Stefan, 13.12.2026): gesteuert wird über die
                   Seitenleiste — am Handy per Profilbild oder Wisch vom Rand. */}
-              <div className="flex min-h-10 items-center justify-between gap-3">
+              <div className="page-head flex min-h-10 items-center justify-between gap-3">
                 <h2 className="page-title min-w-0">{section === "earnings" && isAdmin ? t("section.payroll") : sectionTitle(section)}</h2>
                 <div id="page-action-slot" className="flex shrink-0 items-center gap-2" />
               </div>
