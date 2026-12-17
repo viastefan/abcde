@@ -5353,7 +5353,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 /* 13:43: App-Zeichen im Satz = weißes S auf dem dunklen Markenverlauf (das Store-Icon selbst ist weiß mit blauem S). */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-app .pt-logo { background: url(/brand/stundello-s-weiss.svg) center / auto 58% no-repeat, var(--st-dark) !important; -webkit-mask: none !important; mask: none !important; border-radius: 24%; }
 /* 13:45: Info-Leiste oben im Hellmodus weiß hinterlegt. */
-html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-bar { background: #fff !important; }
+/* Info-Leiste: wieder ohne eigene Fläche, sie trägt je Theme den Grund der Website (Stefan, 14:42). */
 /* 13:46 Stefan: große Container wieder mit 6px Ecken (Regel: Karten und Flächen 4–6px). */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(.pt, .fsl-card, .uzb-in, .afm-stage, .vr-stage, .kx-wk, .kx-tile, .kx-tfc, .kx-sicher, .kx-ab, .sg-card, .kp-c, .dn-tile, .bzl-card, .pt-card, .rounded-card, .site-keep.overflow-x-auto) { border-radius: 6px !important; }
 /* 13:52 Design-Durchgang Dunkel: graue Schrift deckend (sonst zeichnet die Kontur die Buchstaben-Überlappungen nach), Abschnitt hinter der Umzugs-Karte ohne eigene Fläche, Navigation klar weiß. */
@@ -5443,3 +5443,24 @@ html:not(#_):not(.dark):not(.company) .site-scope :is(.site-btn, .store-badge), 
 html:not(#_):not(.dark):not(.company) .site-scope main .pc-card.pc-team { color: #fff !important; background: radial-gradient(120% 90% at 100% 100%, rgba(40, 190, 200, .4) 0%, rgba(40, 190, 200, 0) 60%), radial-gradient(90% 80% at 0% 0%, rgba(70, 60, 190, .55) 0%, rgba(70, 60, 190, 0) 65%), linear-gradient(160deg, #0b0f55 0%, #0d1742 55%, #123a78 100%) !important; box-shadow: 0 30px 70px -36px rgba(13, 23, 66, .7) !important; }
 html:not(#_):not(.dark):not(.company) .site-scope main .pc-card.pc-team .pc-tick { background: #fff !important; color: #0d1742 !important; }
 html:not(#_).dark .site-scope main .uz-app { background: rgba(255, 255, 255, .08) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14) !important; }
+
+/* ===== 17.12. 14:29 ===== */
+/* Aven-Bühne: nichts wird mehr oben abgeschnitten. Am Desktop höher, dekorative Teile dürfen leicht überstehen. */
+@media (min-width: 641px) { html:not(#_) .site-scope main .afm { --sh: clamp(580px, calc(100svh - 230px), 640px); } }
+html:not(#_) .site-scope main .afm .afm-stage { overflow-x: clip !important; overflow-y: visible !important; }
+/* Info-Leiste etwas höher. */
+html:not(#_) .site-scope .site-bar { max-height: 120px; }
+html:not(#_) .site-scope .site-bar p { padding-top: 11px !important; padding-bottom: 11px !important; }
+html:not(#_) .site-scope .site-bar.is-zu { max-height: 0; }
+/* „Bewertungen auf" entfällt, die Zeichen reichen (Hero und Fuß). */
+html:not(#_) .site-scope .rev-l { display: none !important; }
+/* Kopf am Handy: Logo und „Code" kleiner und aufeinander abgestimmt, minimal eingerückt. */
+@media (max-width: 699px) {
+  html:not(#_) .site-scope header.site-head .site-nav-in { padding-left: 18px !important; padding-right: 14px !important; }
+  html:not(#_) .site-scope header.site-head .site-brand .wordmark { font-size: 16.5px !important; }
+  html:not(#_) .site-scope header.site-head .scj-btn, html:not(#_) .site-scope header.site-head .site-nav-in > div > button:not(.site-burger), html:not(#_) .site-scope header.site-head .site-nav-in > div > a { font-size: 13.5px !important; }
+}
+/* VERSUCH (Stefan, 14:29, lässt sich als Block wieder entfernen): im Hellmodus weiße Container statt grauer, darin die Felder im hellen Apple-Grau. */
+html:not(#_):not(.dark):not(.company) .site-scope main :is(.fsl-card, .bz-duo, .sg-card, .kx-wk, .kx-tile, .kx-sicher, .kx-tfc:not(.is-top), .rounded-card, .dn-tile, .docs-ask, .wx-card, .wx-step, .uz-in) { background: #fff !important; box-shadow: 0 1px 2px rgba(13, 23, 66, .04), 0 14px 36px -20px rgba(13, 23, 66, .16), inset 0 0 0 1px rgba(13, 23, 66, .05) !important; }
+html:not(#_):not(.dark):not(.company) .site-scope main :is(.bz-obj-feld, .bz-obj-split, .bz-el, .s2-log, .ub-file, .ub-app, .kx-day, .kx-r, .kx-stile, .kx-tfc-chip, .uz-card) { background: #f5f5f7 !important; box-shadow: none !important; }
+/* Ende VERSUCH */
