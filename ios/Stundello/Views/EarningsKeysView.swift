@@ -255,7 +255,7 @@ struct KeysView: View {
                 } else if items.isEmpty {
                     EmptyState(symbol: "key", title: T("Keine Schlüssel"), text: isAdmin ? T("Lege den ersten Schlüssel an – oben mit Plus.") : T("Dir sind keine Schlüssel zugeordnet."))
                 } else {
-                    PageHead(icon: "i3d-schluessel", title: items.count == 1 ? T("1 Schlüssel") : T("%d Schlüssel", items.count), text: out == 0 ? T("Alle im Kasten.") : T("%d gerade unterwegs.", out))
+                    PageHead(icon: "i3d-schluessel", form: .key, title: items.count == 1 ? T("1 Schlüssel") : T("%d Schlüssel", items.count), text: out == 0 ? T("Alle im Kasten.") : T("%d gerade unterwegs.", out))
                     HStack(spacing: 10) {
                         stat("\(items.count)", T("Schlüssel"))
                         stat("\(out)", T("Ausgegeben"))

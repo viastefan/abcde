@@ -167,7 +167,7 @@ struct PlaceImage: View {
         GeometryReader { g in
             // Genug Platz: das Zeichen für Objekte, wie beim Anlegen.
             if min(g.size.width, g.size.height) >= 110 {
-                Zeichen(name: "i3d-objekte", size: min(88, g.size.height * 0.5))
+                DotHouse(size: min(96, g.size.height * 0.54), calm: true).allowsHitTesting(false)
                     .frame(width: g.size.width, height: g.size.height).background(Palette.surface)
             } else {
             BigSiteIcon(symbol: store.kind(for: name).symbol, color: store.colorHex(for: name), size: min(72, min(g.size.width, g.size.height) * 0.42))

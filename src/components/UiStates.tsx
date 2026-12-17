@@ -1,6 +1,7 @@
 "use client";
 
-import Zeichen from "./Zeichen";
+import DotShape from "./DotShape";
+import DotsIcon from "./DotsIcon";
 import { WordLoader } from "./Logo";
 
 /**
@@ -32,7 +33,7 @@ export function EmptyState({
       className={`flex flex-col items-center text-center ${compact ? "px-4 py-5" : "px-6 py-10"}`}
       role="status"
     >
-      <Zeichen name={icon} size={compact ? 60 : 92} />
+      {icon === "chat" || icon === "schluessel" ? <DotShape shape={icon} size={compact ? 68 : 108} /> : <DotsIcon src={`/icons3d/${icon}.png`} size={compact ? 58 : 92} grid={compact ? 20 : 26} mono />}
       <p className={`font-bold tracking-tight ${compact ? "mt-2 text-[15px]" : "mt-3 text-[17px]"}`}>
         {title}
       </p>

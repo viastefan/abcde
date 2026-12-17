@@ -8,7 +8,7 @@ struct FirstSiteCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Zeichen(name: "i3d-objekte", size: 100)
+            DotHouse(size: 88)
                 .padding(.top, 10)
             Text(isLead ? T("Dein erstes Objekt.") : T("Noch kein Objekt."))
                 .font(.pt(30, .heavy)).tracking(-0.9).foregroundStyle(Palette.ink).multilineTextAlignment(.center)

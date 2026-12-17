@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import Zeichen from "./Zeichen";
+import DotShape from "./DotShape";
+import DotsIcon from "./DotsIcon";
 
 /**
  * Kopfkarte der Bereiche (Stefan, 15.12.2026): großes Zeichen, ein Satz, die
@@ -13,7 +14,7 @@ export default function PageHero({ icon, title, text, children, tone = "#0a60e8"
         {text && <p>{text}</p>}
         {children && <div className="phero-do">{children}</div>}
       </div>
-      <span className="phero-dots" aria-hidden><Zeichen name={icon} size={104} /></span>
+      <span className="phero-dots" aria-hidden>{icon === "chat" || icon === "schluessel" ? <DotShape shape={icon} size={108} /> : <DotsIcon src={`/icons3d/${icon}.png`} size={104} grid={26} mono />}</span>
     </section>
   );
 }

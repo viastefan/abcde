@@ -206,7 +206,7 @@
 .phero-do button,.wk-go{height:46px;padding:0 22px;border-radius:999px;background:var(--color-ink);color:var(--color-paper);font-size:16px;font-weight:600;transition:transform .2s,opacity .2s}
 .phero-do button:active,.wk-go:active{transform:scale(.97)}
 .wk-go{width:100%;margin-top:18px}.wk-go:disabled{opacity:.4}
-@media (max-width:700px){.phero{padding:20px;gap:12px}.phero-dots{width:80px;height:80px}.phero-dots img{width:80px;height:80px}.phero h3{font-size:21px}}
+@media (max-width:700px){.phero{padding:20px;gap:12px}.phero-dots{width:80px;height:80px}.phero-dots canvas{zoom:.74}.phero h3{font-size:21px}}
 
 /* Rundgang: links das Haus, rechts die Arbeit */
 .wk{display:grid;gap:16px}

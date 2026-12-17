@@ -483,13 +483,20 @@ struct EmptyState: View {
         "calendar": "i3d-kalender", "calendar.badge.clock": "i3d-kalender", "checklist": "i3d-aufgaben", "bubble.left.and.bubble.right": "i3d-chat", "bubble.left": "i3d-chat", "tray": "i3d-glocke", "wrench.and.screwdriver": "i3d-wischmop", "building.2": "i3d-objekte",
         "checkmark.circle": "i3d-freigabe", "checkmark.shield": "i3d-kontrolle", "person.2": "i3d-team", "clock": "i3d-uhr", "key": "i3d-schluessel",
     ]
+    static let forms: [String: [DotForm]] = [
+        "calendar": [.calendar], "calendar.badge.clock": [.calendar], "checklist": [.tasks], "key": [.key], "tray": [.chat],
+        "bubble.left.and.bubble.right": [.chat], "bubble.left": [.chat], "building.2": [.tower, .home, .shop, .school],
+    ]
     let symbol: String
     let title: String
     var text: String? = nil
 
     var body: some View {
         VStack(spacing: 12) {
-            if let image = EmptyState.images[symbol] ?? RowLabel.image3D[symbol] {
+            if let form = EmptyState.forms[symbol] {
+                // Avens Punkte bauen das Zeichen, leise im Grund.
+                DotHouse(size: 84, forms: form).padding(.bottom, 12)
+            } else if let image = EmptyState.images[symbol] ?? RowLabel.image3D[symbol] {
                 Zeichen(name: image, size: 92).padding(.bottom, 8)
             } else {
                 Image(systemName: symbol).font(.mark(40, .semibold)).foregroundStyle(Palette.faint)
