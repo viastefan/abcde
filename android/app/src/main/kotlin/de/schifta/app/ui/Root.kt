@@ -1,5 +1,7 @@
 package de.schifta.app.ui
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.unit.sp
 import de.schifta.app.ui.home.SiteLooks
 import de.schifta.app.ui.home.LocalSites
 import de.schifta.app.core.Me
@@ -114,7 +116,15 @@ fun SchiftaRoot(vm: MainViewModel) {
     Surface(color = c.paper, contentColor = c.ink, modifier = Modifier.fillMaxSize()) {
         CompositionLocalProvider(LocalPhotos provides vm.images) { Box(Modifier.fillMaxSize()) {
             when (val s = session) {
-                SessionState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingBox() }
+                SessionState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    // Start: das S steht ruhig, unten klein der Name, fast im Grund (wie auf dem iPhone).
+                    de.schifta.app.ui.components.LogoMark(112.dp)
+                    androidx.compose.material3.Text(
+                        "STUNDELLO", color = if (c.isDark) androidx.compose.ui.graphics.Color(0xFF27325A) else androidx.compose.ui.graphics.Color(0xFFC9CED9),
+                        fontSize = 10.sp, letterSpacing = 3.2.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 40.dp),
+                    )
+                }
                 SessionState.SignedOut -> AuthFlow(vm)
                 SessionState.Unreachable -> UnreachableScreen(onRetry = vm::retryStart, onSignOut = vm::signOut)
                 is SessionState.SignedIn -> SignedIn(vm, s.profile, s.demo)

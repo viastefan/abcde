@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import de.schifta.app.BuildConfig
 import de.schifta.app.R
 import de.schifta.app.ui.components.ProfileCard
+import de.schifta.app.ui.components.ProfileEdit
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.ui.Intents
 import de.schifta.app.ui.MainViewModel
@@ -108,6 +109,8 @@ fun SettingsPage(
 
     Page(stringResource(R.string.settings_title), onClose = onClose) {
         ProfileCard(vm, null, me.name.ifBlank { me.email }, photo = me.avatarUrl)
+        VSpace(12.dp)
+        ProfileEdit(vm, me.name, me.about)
         VSpace(12.dp)
         SoftCard {
             Text(me.email, style = MaterialTheme.typography.bodyMedium, color = c.soft)

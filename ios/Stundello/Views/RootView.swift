@@ -70,8 +70,8 @@ struct LaunchView: View {
     @State private var began = Date.timeIntervalSinceReferenceDate
 
     var body: some View {
-        LogoLoader(height: 112, once: true)
-            .scaleEffect(leaveAt == nil ? 1 : 1.12)
+        // Das S steht ruhig, genau dort, wo es das Standbild des Systems zeigt (Stefan, 17.12.2026, 17:36 Uhr): kein Sprung, keine Bewegung.
+        Image("LaunchLogo")
             .opacity(leaveAt == nil ? 1 : 0)
             .allowsHitTesting(false)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -91,7 +91,7 @@ struct LaunchView: View {
                     .opacity(leaveAt == nil ? 1 : 0)
                     .allowsHitTesting(false)
             }
-            .animation(.easeOut(duration: 0.4), value: leaveAt)
+            .animation(.easeInOut(duration: 0.38), value: leaveAt)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(AppConfig.brandName)
             .onAppear {
@@ -102,10 +102,10 @@ struct LaunchView: View {
                 guard ready else { return }
                 if !calm {
                     // Kurz stehen lassen, damit man die Bewegung sieht, auch wenn die App sofort da ist.
-                    let left = 1.15 - (Date.timeIntervalSinceReferenceDate - began)
+                    let left = 0.55 - (Date.timeIntervalSinceReferenceDate - began)
                     if left > 0 { try? await Task.sleep(nanoseconds: UInt64(left * 1_000_000_000)) }
                     leaveAt = Date.timeIntervalSinceReferenceDate
-                    try? await Task.sleep(nanoseconds: 480_000_000)
+                    try? await Task.sleep(nanoseconds: 380_000_000)
                 }
                 done()
             }

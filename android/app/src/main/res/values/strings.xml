@@ -256,6 +256,10 @@
     <string name="pk_since">Dabei seit</string>
     <string name="pk_message">Nachricht</string>
     <string name="pk_rating">Bewertung</string>
+    <string name="pk_mine">Meine Karte</string>
+    <string name="pk_name">Dein Name</string>
+    <string name="pk_about">Ein Satz über dich</string>
+    <string name="pk_preview">Die Karte oben ist die Vorschau: so sehen dich Team und Leitung.</string>
     <string name="pk_call">Anrufen</string>
     <string name="role_lead">Leitung</string>
     <string name="role_worker">Mitarbeit</string>

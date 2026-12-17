@@ -197,6 +197,9 @@ data class Me(
     val role: String? = null,
     val memberRole: String? = null,
     val avatarUrl: String? = null,
+    /** Ein Satz über sich, steht auf der Profilkarte. */
+    val about: String = "",
+    val phone: String = "",
 ) {
     /** Leitung = Rolle „lead" (wie `user.role === "lead"` in den Routen). */
     val isLead: Boolean get() = role == "lead"
