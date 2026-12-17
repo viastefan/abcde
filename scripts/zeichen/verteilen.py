@@ -10,8 +10,7 @@ for n in names:
     for mode in ("light", "dark"):
         im = Image.open(f"/tmp/zeichen/{n}-{mode}.png").convert("RGBA")
         if mode == "light":
-            for d in ("", "bunt/", "site/"):
-                if d != "site/" or os.path.exists(f"{R}/public/icons3d/site/{n}.png"): put(im, 288, f"{R}/public/icons3d/{d}{n}.png", optimize=True)
+            put(im, 288, f"{R}/public/icons3d/{n}.png", optimize=True)  # bunt/ und site/ gehören der Website und bleiben, wie sie sind
         else: put(im, 288, f"{R}/public/icons3d/dunkel/{n}.png", optimize=True)
         st = f"{R}/ios/Stundello/Assets.xcassets/i3d-{n}.imageset"
         put(im, 192, f"{st}/{n}-{mode}@2x.png", optimize=True); put(im, 288, f"{st}/{n}-{mode}@3x.png", optimize=True)
@@ -22,5 +21,5 @@ for n in names:
         for m, extra in (("light", {}), ("dark", dark)):
             images.append({**extra, **({"filename": f"{n}-{m}@{s}x.png"} if s > 1 else {}), "idiom": "universal", "scale": f"{s}x"})
     json.dump({"images": images, "info": {"author": "xcode", "version": 1}}, open(f"{st}/Contents.json", "w"), indent=2, sort_keys=True)
-    css.append(f'html.dark img[src*="/{n}.png"][src*="icons3d"] {{ content: url("/icons3d/dunkel/{n}.png"); }}')
+    css.append(f'html.dark img[src^="/icons3d/{n}.png"]:not(.site-scope *) {{ content: url("/icons3d/dunkel/{n}.png"); }}')
 open(f"{R}/src/app/styles/zeichen.css", "w").write("\n".join(css) + "\n")

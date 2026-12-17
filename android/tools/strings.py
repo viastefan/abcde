@@ -425,6 +425,7 @@ S = {
     "pk_shifts": ["Schichten", "Shifts", "Zmiany", "Смены"],
     "pk_since": ["Dabei seit", "Joined", "W zespole od", "В команде с"],
     "pk_message": ["Nachricht", "Message", "Wiadomość", "Сообщение"],
+    "pk_rating": ["Bewertung", "Rating", "Ocena", "Оценка"],
     "pk_call": ["Anrufen", "Call", "Zadzwoń", "Позвонить"],
     "role_lead": ["Leitung", "Manager", "Kierownik", "Руководитель"],
     "role_worker": ["Mitarbeit", "Employee", "Pracownik", "Сотрудник"],

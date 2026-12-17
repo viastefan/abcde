@@ -79,8 +79,8 @@ private struct LogoArea: Shape {
     }
 }
 
-/// Laden: malt sich, ein Licht läuft darüber, zieht weiter, beginnt neu. `once`: malt sich einmal und bleibt stehen,
-/// das Licht kommt dann ab und zu wieder.
+/// Laden: malt sich, ein Licht läuft darüber, zieht weiter, beginnt neu. `once`: malt sich einmal als reine Linie
+/// und bleibt stehen.
 struct LogoLoader: View {
     var height: CGFloat = 56
     var once = false
@@ -93,9 +93,8 @@ struct LogoLoader: View {
             if calm {
                 LogoMark(height: height)
             } else if once {
-                let draw = Self.ease(time / 0.95)
-                LogoMark(height: height, to: draw, shine: Self.part(time.truncatingRemainder(dividingBy: 3.2), 0.8, 1.7))
-                    .scaleEffect(0.92 + 0.08 * draw + 0.035 * Self.bump(time, 0.75, 1.25))
+                // Nur die Linie, von rechts oben nach unten: ruhig los, dann zügig hinunter. Kein Licht, kein Wachsen (Stefan, 17.12.2026, 16:02 Uhr).
+                LogoMark(height: height, to: Self.run(time / 0.85))
             } else {
                 let t = time.truncatingRemainder(dividingBy: 2.5)
                 LogoMark(height: height, from: pow(Self.part(t, 1.6, 2.4), 2.2), to: Self.ease(t / 1.05), shine: Self.part(t, 0.9, 1.65))
@@ -108,6 +107,11 @@ struct LogoLoader: View {
 
     private static func part(_ t: Double, _ a: Double, _ b: Double) -> CGFloat { CGFloat(min(1, max(0, (t - a) / (b - a)))) }
     private static func bump(_ t: Double, _ a: Double, _ b: Double) -> CGFloat { sin(part(t, a, b) * .pi) }
+    /// Langsam los, schnell ins Ziel, die letzten Hundertstel weich.
+    private static func run(_ t: Double) -> CGFloat {
+        let x = min(1, max(0, t))
+        return CGFloat(0.86 * pow(x, 2.6) + 0.14 * x)
+    }
     /// Zügig los, weich ins Ziel.
     private static func ease(_ t: Double) -> CGFloat {
         let x = min(1, max(0, t))

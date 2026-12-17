@@ -148,6 +148,7 @@ export function ProfileContent() {
     <div className={`pf ${me ? "" : "is-loading"}`}>
       <ProfilKarte card={card} name={me?.name} avatarUrl={me?.avatarUrl}>
         <button type="button" onClick={() => picker.current?.click()} disabled={photoBusy}><CameraIcon />{t("pk.photo")}</button>
+        <button type="button" onClick={() => { try { sessionStorage.setItem("schifta:market-card", "1"); } catch { /* ignorieren */ } window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); window.dispatchEvent(new Event("schifta:market-card")); }}>{t("pk.mine")}</button>
       </ProfilKarte>
       <input ref={picker} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.currentTarget.value = ""; if (f?.type.startsWith("image/")) setFile(f); }} />
       <section>

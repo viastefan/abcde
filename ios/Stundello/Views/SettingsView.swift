@@ -254,6 +254,23 @@ struct SettingsView: View {
             .buttonStyle(PressStyle())
         }
         if state.lens != .client, !state.isFree, !state.needsWay {
+            // Die persönliche Karte: so sehen dich Team und Marktplatz (Stefan, 17.12.2026, 16:09 Uhr).
+            NavigationLink {
+                MarketView(opensCard: true)
+            } label: {
+                HStack(spacing: 14) {
+                    Image("i3d-team").resizable().scaledToFit().frame(width: 30, height: 30)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(T("Meine Karte")).font(Typo.rowStrong).foregroundStyle(Palette.ink)
+                        Text(T("So sehen dich Team und Marktplatz")).font(Typo.rowSmall).foregroundStyle(Palette.soft)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
+                }
+                .padding(.horizontal, 18).frame(minHeight: 68)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            }
+            .buttonStyle(PressStyle())
             NavigationLink {
                 MarketView()
             } label: {
@@ -347,7 +364,7 @@ struct SettingsView: View {
                 Button { Haptics.tap(); showAccent = true } label: {
                     HStack(spacing: 14) {
                         Circle().fill(Palette.live).frame(width: 30, height: 30)
-                        Text(T("Farbe der App")).font(Typo.row).foregroundStyle(Palette.ink)
+                        Text(T("Farbe")).font(Typo.row).foregroundStyle(Palette.ink)
                         Spacer(minLength: 8)
                         Text(Accent.choices.first { $0.hex == Accent.hex }?.name ?? T("Eigene Farbe")).font(Typo.row).foregroundStyle(Palette.soft).lineLimit(1)
                         Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)

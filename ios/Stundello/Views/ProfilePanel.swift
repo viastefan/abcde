@@ -145,7 +145,7 @@ struct ProfileData: Decodable, Equatable {
 
 private struct ProfileContent: View {
     private enum Field: Hashable { case name, phone, street, zip, city, emergencyName, emergencyPhone, hours }
-    private enum Place: String, Identifiable { case hours, absences, earnings, documents, devices, learn; var id: String { rawValue } }
+    private enum Place: String, Identifiable { case hours, absences, earnings, documents, devices, learn, card; var id: String { rawValue } }
     private struct Envelope: Decodable { var me: ProfileData? }
 
     @EnvironmentObject private var state: AppState
@@ -239,6 +239,7 @@ private struct ProfileContent: View {
                     case .documents: DocumentsNativeView()
                     case .devices: DevicesNativeView()
                     case .learn: LearnNativeView()
+                    case .card: MarketView(opensCard: true)
                     }
                 }
                 .toolbar {
@@ -270,6 +271,10 @@ private struct ProfileContent: View {
                 }
                 .disabled(photoBusy)
                 .accessibilityLabel(T("Profilfoto ändern"))
+                if state.lens != .client, !state.isFree, !state.needsWay {
+                    Button { place = .card } label: { ProfileCardKey(symbol: "person.text.rectangle", title: T("Meine Karte")) }
+                        .buttonStyle(PressStyle())
+                }
             }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {

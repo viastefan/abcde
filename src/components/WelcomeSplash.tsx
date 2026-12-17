@@ -19,7 +19,7 @@ export default function WelcomeSplash() {
       return;
     }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hold = reduced ? 250 : 1400;
+    const hold = reduced ? 250 : 1150;
     const t1 = window.setTimeout(() => setPhase("leave"), hold);
     const t2 = window.setTimeout(() => {
       setPhase("hidden");
@@ -58,16 +58,16 @@ export default function WelcomeSplash() {
       className={`welcome-splash fixed inset-0 z-[100] items-center justify-center transition-opacity duration-[400ms] ${
         phase === "leave" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
-      style={{ background: "var(--start-grund)" }}
+      style={{ background: "var(--color-paper)" }}
     >
       <div className={`relative flex items-center ${phase === "leave" ? "splash-out" : "splash-in"}`}>
-        <LogoLoader size={104} once />
+        <LogoLoader size={96} once />
       </div>
       {/* Ganz unten klein in Grau, wie beim Start der iPhone-App (Stefan, 17.12.2026, 13:32 Uhr). */}
       <span
         aria-hidden
-        className="pointer-events-none absolute left-0 right-0 text-center text-[11px] font-bold uppercase tracking-[0.3em]"
-        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 40px)", color: "rgb(140 144 160)" }}
+        className="pointer-events-none absolute left-0 right-0 text-center welcome-name text-[10px] font-bold uppercase tracking-[0.3em]"
+        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 40px)" }}
       >
         Stundello
       </span>

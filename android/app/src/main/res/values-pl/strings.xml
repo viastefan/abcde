@@ -254,6 +254,7 @@
     <string name="pk_shifts">Zmiany</string>
     <string name="pk_since">W zespole od</string>
     <string name="pk_message">Wiadomość</string>
+    <string name="pk_rating">Ocena</string>
     <string name="pk_call">Zadzwoń</string>
     <string name="role_lead">Kierownik</string>
     <string name="role_worker">Pracownik</string>

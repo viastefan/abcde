@@ -1021,6 +1021,7 @@ export default function SettingsView({
           {tarifStand?.companyName && (
             <GroupRow icon="loehne" title={tarifStand.isOwner ? t("settings.wages") : t("settings.earnings")} onClick={() => setPanel("loehne")} />
           )}
+          <GroupRow icon="profil" title={t("pk.mine")} onClick={() => { try { sessionStorage.setItem("schifta:market-card", "1"); } catch { /* ohne Speicher öffnet sich nur der Marktplatz */ } window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); window.dispatchEvent(new Event("schifta:market-card")); }} />
           <GroupRow icon="loehne" title={t("section.market")} onClick={() => { window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); }} />
           <GroupRow icon="plug" title={t("settings.konnektoren")} onClick={() => setPanel("konnektoren")} control={<span className="st-ki" aria-hidden>{(["claude", "openai", "meta", "cursor"] as const).map((b) => <i key={b}><BrandLogo id={b} size={17} /></i>)}<i className="is-plus">+</i></span>} />
           {tarifStand?.isOwner && (

@@ -23,7 +23,8 @@ export const READ_TOOLS = [
   "schifta_updates",
 ] as const;
 /** Geht in jedem Tarif: von Hand ist es das auch. */
-const BASE_TOOLS = ["schifta_site_create"] as const;
+// Einladen gehört zum Grundumfang: ohne Team geht nichts (17.12.2026, vorher stand es in keiner Stufe und lief nie).
+const BASE_TOOLS = ["schifta_site_create", "schifta_team_invite"] as const;
 const TEAM_TOOLS = [
   "schifta_schedule_create",
   "schifta_task_create",
