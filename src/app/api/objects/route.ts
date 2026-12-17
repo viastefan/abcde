@@ -586,7 +586,7 @@ export async function POST(req: Request) {
     const raw = body.hourlyRate;
     const rate = raw === null || raw === "" ? undefined : Number(String(raw).replace(",", "."));
     if (rate !== undefined && (!Number.isFinite(rate) || rate < 0 || rate > 10000)) {
-      return NextResponse.json({ error: "Stundenlohn ungültig." }, { status: 400 });
+      return NextResponse.json({ error: "Bitte gib einen gültigen Stundenlohn ein." }, { status: 400 });
     }
     // Der Lohn anderer steht im Vertrag (Stefan, 16.12.2026): ändern nur mit
     // einer Vertragsänderung, der die Person zustimmt (lib/amendments.ts).

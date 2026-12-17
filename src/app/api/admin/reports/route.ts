@@ -68,7 +68,7 @@ export async function POST(req: Request) {
   const now = new Date();
   const from = cleanDate(body.from) || `${berlinDateStr(now).slice(0, 7)}-01`;
   const to = cleanDate(body.to) || berlinDateStr(now);
-  if (to < from) return NextResponse.json({ error: "Zeitraum ungültig." }, { status: 400 });
+  if (to < from) return NextResponse.json({ error: "Bitte wähle einen gültigen Zeitraum." }, { status: 400 });
 
   // Zeiten: Schichten aller Mitglieder, deren Start-Label das Objekt ist.
   const memberUsers = await companyMembers(company.id);
