@@ -143,11 +143,12 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
     gestartet.current = true;
     if (ruhig) { setHand(5); return; }
     // Timer bewusst nicht aufräumen: sonst bricht ein Neustart des Effekts (z. B. Strict Mode, Sichtwechsel) den Gruß ab.
-    window.setTimeout(() => setHand(1), 80);
-    window.setTimeout(() => setHand(2), 1500);
-    window.setTimeout(() => { setKnall(1); setHand(3); }, 1950);
-    window.setTimeout(() => setHand(4), 2700);
-    window.setTimeout(() => setHand(5), 4000);
+    // Zügig (Stefan, 17.12.2026, 16:44): aufbauen, Knall, Punkte kehren zur Kugel zurück, Satz, dann fährt alles nach oben und der Film erscheint.
+    window.setTimeout(() => setHand(1), 40);
+    window.setTimeout(() => setHand(2), 520);
+    window.setTimeout(() => { setKnall(1); setHand(3); }, 800);
+    window.setTimeout(() => setHand(4), 1350);
+    window.setTimeout(() => setHand(5), 2250);
   }, [sicht, ruhig]);
 
   // Der "Film": Schritt für Schritt, danach die nächste Szene, am Ende wieder von vorn.

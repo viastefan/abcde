@@ -65,7 +65,7 @@ const BAND: [string, string][] = [
 
 const TEAM = [
   { name: "Stefan Dirnberger", rolle: "Gründer, Konzeption und Entwicklung", src: "/images/stefan-480w.webp", pos: "50% 22%" },
-  { name: "Ramon", rolle: "Betreuung der Firmen und technischer Support", src: "/images/team-hardware-480w.webp", pos: "50% 28%" },
+  { name: "Ramon", rolle: "Betreuung der Firmen und technischer Support", src: "/images/ramon-960w.webp", pos: "50% 30%" },
 ];
 
 const jsonLd = {
@@ -84,7 +84,7 @@ export default function UnternehmenPage() {
     <div className={siteScopeClass}>
       <main className="w-full">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <SiteNav />
+        <SiteNav infoBar />
         <div className="un mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
           <section className="un-kopf">
             <div className="un-kopf-tx">

@@ -5591,3 +5591,36 @@ html:not(#_).dark.is-ab:not(.company) .site-scope header.site-head { background:
 html:not(#_):not(.company) .site-scope header.site-head:has(.site-menu.is-open) { background: #fff !important; }
 html:not(#_).dark:not(.company) .site-scope header.site-head:has(.site-menu.is-open) { background: #08063e !important; }
 @media (max-width: 699px) { html:not(#_) .site-scope header.site-head .site-nav-in { padding-left: 13px !important; padding-right: 11px !important; } }
+
+/* ===== 17.12. 16:44 Aven-Gruß zügiger: Aufbau .5s, Knall .5s, Satz kommt schnell, dann fährt alles nach oben. ===== */
+html:not(#_) .site-scope main .av .av-logo:is(.av-p1, .av-p2, .av-p3, .av-p4, .av-p5) .av-core { transition: opacity .4s ease, transform .5s cubic-bezier(.2, 1.1, .3, 1), filter .4s ease !important; }
+html:not(#_) .site-scope main .av .av-logo.av-p2 .av-core { transition: transform .26s cubic-bezier(.5, 0, .85, .4) !important; }
+html:not(#_) .site-scope main .av .av-logo.av-p3 .av-core { animation-duration: .5s !important; }
+html:not(#_) .site-scope main .av .av-hallo { transition: opacity .4s ease, filter .4s ease, transform .45s cubic-bezier(.2, .9, .3, 1) !important; }
+html:not(#_) .site-scope main .av .av-in { transition: transform .75s cubic-bezier(.2, .85, .2, 1) !important; }
+html:not(#_) .site-scope main .av .afm { transition: opacity .55s ease .2s, transform .75s cubic-bezier(.2, .85, .2, 1) .1s !important; }
+
+/* ===== 17.12. 16:46 Unterseiten: Kopf überall gleich. H1 links, gleiche Größe, mehr Luft zum Header (Ziel rund 128px am Desktop, 96px am Handy). ===== */
+html:not(#_) .site-scope main h1:not(.hero-h1):not(.dn-h1):not(.szene-h2):not(.kx-h1) { margin-top: 32px !important; }
+html:not(#_) .site-scope main :is(section[class*="pt-14"], section[class*="py-14"]) > h1 { margin-top: 48px !important; }
+html:not(#_) .site-scope main .kx-kopf .kx-h1 { margin-top: 64px !important; }
+html:not(#_) .site-scope main .un h1, html:not(#_) .site-scope main h1.mt-8, html:not(#_) .site-scope main:has(.fs-stage) h1, html:not(#_) .site-scope main:has(.pb-stage) h1 { margin-top: 0 !important; }
+html:not(#_) .site-scope main h1.mt-8 { margin-top: 32px !important; }
+html:not(#_) .site-scope main h1:not(.hero-h1) + p { max-width: 34em; }
+@media (max-width: 699px) {
+  html:not(#_) .site-scope main h1:not(.hero-h1):not(.dn-h1):not(.szene-h2):not(.kx-h1) { margin-top: 18px !important; }
+  html:not(#_) .site-scope main :is(section[class*="pt-14"], section[class*="py-14"]) > h1 { margin-top: 26px !important; }
+  html:not(#_) .site-scope main .kx-kopf .kx-h1, html:not(#_) .site-scope main h1.szene-h2 { margin-top: 32px !important; }
+  html:not(#_) .site-scope main .un h1, html:not(#_) .site-scope main:has(.fs-stage) h1, html:not(#_) .site-scope main:has(.pb-stage) h1 { margin-top: 0 !important; }
+  html:not(#_) .site-scope .un-kopf { padding-top: 136px; }
+}
+
+/* ===== 17.12. 16:50 Reinigung: Bausteine als Karten mit Zeichen (gleiche Karte wie auf Unternehmen), Lohn-Karte im Markenverlauf. ===== */
+.site-scope .rg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: clamp(28px, 4vw, 48px); }
+.site-scope .rg-ic { width: 48px; height: 48px; filter: drop-shadow(0 8px 10px rgba(13, 23, 66, .16)); }
+.site-scope .rg-grid .un-karte h3 { margin-top: 16px; }
+.site-scope .rg-lohn { grid-column: span 2; color: #fff; background: radial-gradient(120% 140% at 100% 100%, rgba(40, 190, 200, .5) 0%, rgba(40, 190, 200, 0) 60%), radial-gradient(90% 120% at 0% 0%, rgba(70, 60, 190, .6) 0%, rgba(70, 60, 190, 0) 65%), linear-gradient(120deg, #0b0f55 0%, #0d1742 55%, #123a78 100%) !important; }
+.site-scope .rg-lohn h3, .site-scope .rg-lohn p { color: #fff !important; }
+.site-scope .rg-lohn p { opacity: .84; max-width: 34em; }
+@media (max-width: 900px) { .site-scope .rg-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .site-scope .rg-grid { grid-template-columns: 1fr; } .site-scope .rg-lohn { grid-column: auto; } }

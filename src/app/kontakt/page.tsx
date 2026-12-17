@@ -68,7 +68,7 @@ export default async function KontaktPage() {
     <div className={siteScopeClass}>
       <main className="w-full">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <SiteNav />
+        <SiteNav infoBar />
 
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
           <section className="pb-16 pt-32 sm:pb-24 sm:pt-40">

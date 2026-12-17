@@ -21,7 +21,7 @@ const VIDS: readonly Vid[] = [
   { id: 0, m: "desktop", dur: 18, real: `${D}alles-im-blick`, poster: `${D}alles-im-blick-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
   { id: 1, m: "desktop", dur: 15, real: `${D}konnektoren`, poster: `${D}konnektoren-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
   // Mobil: gleiche Reihenfolge und Texte wie am Desktop. Stundenzettel und Konnektoren haben keine eigene Handy-Fassung, dort läuft die Desktop-Datei.
-  { id: 6, m: "app", dur: 12, real: `${H}schicht-starten`, poster: `${H}schicht-starten-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
+  { id: 6, m: "app", dur: 13, real: `${H}schicht-starten-2`, poster: `${H}schicht-starten-2-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
   { id: 13, tx: 3, m: "app", dur: 10, real: `${D}stundenzettel`, poster: `${D}stundenzettel-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
   { id: 14, tx: 4, m: "app", dur: 12, real: `${H}aufgaben-abhaken`, poster: `${H}aufgaben-abhaken-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
   { id: 16, tx: 0, m: "app", dur: 12, real: `${H}objekt-anlegen`, poster: `${H}objekt-anlegen-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
@@ -36,8 +36,6 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   const vid = useRef<HTMLVideoElement>(null);
   const [sel, setSel] = useState(0);
   const [modus, setModus] = useState<"desktop" | "app">("desktop");
-  // Am Handy startet die Reihe mit den App-Videos: der Laptop-Bildschirm wäre dort zu klein zum Lesen (Stefan, 17.12.2026).
-  useEffect(() => { if (window.matchMedia("(max-width: 699px)").matches) setModus("app"); }, []);
   const stage = useRef<HTMLDivElement>(null);
   // Handy (bis 860 px): beim Laden direkt die App-Fassung, sonst Desktop.
   // Beim Ankommen immer Desktop zeigen, auch mobil (Stefan, 16.12.2026, 22:46).
