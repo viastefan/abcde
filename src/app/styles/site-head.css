@@ -5461,7 +5461,7 @@ html:not(#_) .site-scope .rev-l { display: none !important; }
   html:not(#_) .site-scope header.site-head .scj-btn, html:not(#_) .site-scope header.site-head .site-nav-in > div > button:not(.site-burger), html:not(#_) .site-scope header.site-head .site-nav-in > div > a { font-size: 13.5px !important; }
 }
 /* VERSUCH (Stefan, 14:29, lässt sich als Block wieder entfernen): im Hellmodus weiße Container statt grauer, darin die Felder im hellen Apple-Grau. */
-html:not(#_):not(.dark):not(.company) .site-scope main :is(.fsl-card, .bz-duo, .sg-card, .kx-wk, .kx-tile, .kx-sicher, .kx-tfc:not(.is-top), .rounded-card, .dn-tile, .docs-ask, .wx-card, .wx-step, .uz-in) { background: #fff !important; box-shadow: 0 1px 2px rgba(13, 23, 66, .04), 0 14px 36px -20px rgba(13, 23, 66, .16), inset 0 0 0 1px rgba(13, 23, 66, .05) !important; }
+html:not(#_):not(.dark):not(.company) .site-scope main :is(.fsl-card, .bz-duo, .sg-card, .kx-wk, .kx-tile, .kx-sicher, .kx-tfc:not(.is-top), .rounded-card:not(.bg-inkfix):not(.bg-ink):not(.bg-primary), .dn-tile, .docs-ask, .wx-card, .wx-step, .uz-in) { background: #fff !important; box-shadow: 0 1px 2px rgba(13, 23, 66, .04), 0 14px 36px -20px rgba(13, 23, 66, .16), inset 0 0 0 1px rgba(13, 23, 66, .05) !important; }
 html:not(#_):not(.dark):not(.company) .site-scope main :is(.bz-obj-feld, .bz-obj-split, .bz-el, .s2-log, .ub-file, .ub-app, .kx-day, .kx-r, .kx-stile, .kx-tfc-chip, .uz-card) { background: #f5f5f7 !important; box-shadow: none !important; }
 /* Ende VERSUCH */
 
@@ -5710,7 +5710,7 @@ html.dark .site-scope .kw-haupt .kw-p { color: rgba(13, 23, 66, .7); }
 html:not(#_) .site-scope main .vr .vr-stage[data-modus="app"][data-breit="1"] .vr-media video { object-fit: cover !important; }
 
 /* ===== 17.12. 17:07 Weiße Container: Schatten deutlich dezenter (nur Hauch plus feiner Rand). Einrichtung/Garantie in Schriftfarbe auf Glas. ===== */
-html:not(#_):not(.dark):not(.company) .site-scope main :is(.fsl-card, .bz-duo, .sg-card, .kx-wk, .kx-tile, .kx-sicher, .kx-tfc:not(.is-top), .rounded-card, .dn-tile, .docs-ask, .wx-card, .wx-step, .uz-in, .un-karte:not(.rg-lohn), .un-fakten, .un-person:not(.un-netz), .kw-k:not(.kw-haupt), .s2-log) { box-shadow: 0 1px 1px rgba(13, 23, 66, .03), 0 6px 18px -14px rgba(13, 23, 66, .09), inset 0 0 0 1px rgba(13, 23, 66, .06) !important; }
+html:not(#_):not(.dark):not(.company) .site-scope main :is(.fsl-card, .bz-duo, .sg-card, .kx-wk, .kx-tile, .kx-sicher, .kx-tfc:not(.is-top), .rounded-card:not(.bg-inkfix):not(.bg-ink):not(.bg-primary), .dn-tile, .docs-ask, .wx-card, .wx-step, .uz-in, .un-karte:not(.rg-lohn), .un-fakten, .un-person:not(.un-netz), .kw-k:not(.kw-haupt), .s2-log) { box-shadow: 0 1px 1px rgba(13, 23, 66, .03), 0 6px 18px -14px rgba(13, 23, 66, .09), inset 0 0 0 1px rgba(13, 23, 66, .06) !important; }
 @media (hover: hover) { html:not(#_):not(.dark):not(.company) .site-scope main .un-karte:not(.rg-lohn):hover { box-shadow: 0 1px 1px rgba(13, 23, 66, .03), 0 12px 28px -18px rgba(13, 23, 66, .16), inset 0 0 0 1px rgba(13, 23, 66, .07) !important; } }
 html:not(#_) .site-scope main .pt .pt-chips { display: inline-flex !important; width: auto !important; max-width: max-content; padding: 8px 14px !important; border-radius: 999px; background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 6px 18px -12px rgba(13, 23, 66, .3); }
 html:not(#_) .site-scope main .pt .pt-chip, html:not(#_) .site-scope main .pt .pt-chip.is-link { color: #0d1742 !important; text-shadow: none !important; font-weight: 640 !important; font-size: 12.5px !important; }
@@ -5779,3 +5779,43 @@ html.dark:not(#_) .site-scope .fq-item > button i { background: rgba(255,255,255
 html.dark:not(#_) .site-scope .fq-antwort { background: rgba(47,118,232,.12); box-shadow: inset 0 0 0 1px rgba(120,170,255,.2); }
 html.dark:not(#_) .site-scope .fq-klein, html.dark:not(#_) .site-scope .fq-link { color: #8fb6ff; }
 html:not(#_) .site-scope .fq-antwort p, html:not(#_) .site-scope .fq-body p { font-weight: 450 !important; }
+
+/* ===== 17.12. 17:55 Kopf: Funktionen-Dropdown, aktive Seite, Dunkel ohne grelles Blau. ===== */
+html:not(#_) .site-scope .nav-dd { position: relative; display: flex; align-items: center; }
+html:not(#_) .site-scope .nav-dd::after { content: ""; position: absolute; left: -12px; right: -12px; top: 100%; height: 16px; }
+html:not(#_) .site-scope .nav-dd-k { display: inline-flex; align-items: center; gap: 5px; font: inherit; color: inherit; outline: none !important; }
+html:not(#_) .site-scope .nav-dd-k svg { display: block; opacity: .55; transition: transform .25s cubic-bezier(.32,.72,0,1); }
+html:not(#_) .site-scope .nav-dd.is-auf .nav-dd-k svg { transform: rotate(180deg); }
+html:not(#_) .site-scope .nav-dd-p { position: absolute; left: -14px; top: calc(100% + 14px); z-index: 60; display: grid; min-width: 236px; padding: 6px; border-radius: 6px; background: rgba(255,255,255,.92); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); box-shadow: 0 1px 1px rgba(13,23,66,.04), 0 18px 40px -18px rgba(13,23,66,.28), inset 0 0 0 1px rgba(13,23,66,.07); opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .18s, transform .22s cubic-bezier(.32,.72,0,1), visibility 0s .22s; }
+html:not(#_) .site-scope .nav-dd.is-auf .nav-dd-p { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .22s cubic-bezier(.32,.72,0,1); }
+html:not(#_) .site-scope .nav-dd-p a { display: flex; align-items: center; height: 38px; padding: 0 12px; border-radius: 4px; font-size: 13.5px; font-weight: 560; color: rgba(13,23,66,.8); white-space: nowrap; transition: background .15s, color .15s; outline: none !important; }
+html:not(#_) .site-scope .nav-dd-p a:hover, html:not(#_) .site-scope .nav-dd-p a.is-hier { background: rgba(13,23,66,.05); color: #0d1742; }
+html:not(#_) .site-scope nav a.is-hier { color: #0d1742; }
+html.dark:not(#_) .site-scope .nav-dd-p { background: rgba(12,10,60,.9); box-shadow: 0 18px 40px -18px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.1); }
+html.dark:not(#_) .site-scope .nav-dd-p a { color: rgba(255,255,255,.78); }
+html.dark:not(#_) .site-scope .nav-dd-p a:hover, html.dark:not(#_) .site-scope .nav-dd-p a.is-hier { background: rgba(255,255,255,.08); color: #fff; }
+html.dark:not(#_) .site-scope nav a.is-hier { color: #fff; }
+/* Dunkel: Sättigung hob das Blau hinter dem Glas grell an (Stefan, 17.12. 17:48) — nur leicht sättigen. */
+html:not(#_).dark:not(.company) .site-scope header.site-head, html:not(#_).dark.vl-oben:not(.company) .site-scope header.site-head, html:not(#_).dark.is-ab:not(.company) .site-scope header.site-head { -webkit-backdrop-filter: blur(20px) saturate(1.05) !important; backdrop-filter: blur(20px) saturate(1.05) !important; }
+html:not(#_) .site-scope .nav-dd-p { background: rgba(255,255,255,.985); }
+html.dark:not(#_) .site-scope .nav-dd-p { background: rgba(10,8,58,.98); }
+/* Bug 17.12.: „KI inklusive" auf der dunklen Plus-Karte war weiß auf hellgrau, also unsichtbar. */
+html:not(#_):not(.dark):not(.company) .site-scope main .kx-tfc.is-top .kx-tfc-chip { background: rgba(255,255,255,.16) !important; color: #fff !important; }
+
+/* ===== 17.12. 18:05 Stefan: Dunkel — Kopf oben farblos, Infobar im Seitengrund, Preis-Foto im Dunkel-Blau, Logo kleiner. ===== */
+html:not(#_).dark:not(.company) .site-scope .site-bar { background: #050034 !important; }
+html:not(#_):not(#__).dark:not(.is-ab):not(.company) .site-scope header.site-head { background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:not(#_):not(#__).dark.is-ab:not(.company) .site-scope header.site-head { background: rgba(8, 5, 60, .72) !important; -webkit-backdrop-filter: blur(20px) saturate(1.05) !important; backdrop-filter: blur(20px) saturate(1.05) !important; }
+html:not(#_):not(#__).dark:not(.company) .site-scope main .pt::before { filter: sepia(1) hue-rotate(195deg) saturate(2.6) brightness(.82) contrast(1.05) !important; }
+@media (min-width: 1180px) { html:not(#_) .site-scope.site-scope .site-head .site-brand .wordmark { font-size: 19px !important; } }
+
+/* ===== 17.12. 18:10 Schriftordnung Unterseiten (Stefan): H1 > H2 > H3, T1 ruhig. H2 war mit 66px größer als H1 (48px). ===== */
+html.is-sub:not(#_):not(#__):not(#___) .site-scope main h2:not(.dn-t):not(.fq-gruppe h2):not(.kx-tfc h2) { font-size: clamp(30px, 2.8vw, 40px) !important; line-height: 1.08 !important; letter-spacing: -.025em !important; }
+html.is-sub:not(#_):not(#__):not(#___) .site-scope main h3 { letter-spacing: -.015em; }
+html.is-sub:not(#_):not(#__):not(#___) .site-scope main h1 + p { font-size: 18px !important; font-weight: 500 !important; line-height: 1.5 !important; }
+@media (max-width: 760px) {
+  html.is-sub:not(#_):not(#__):not(#___) .site-scope main h2:not(.dn-t):not(.fq-gruppe h2):not(.kx-tfc h2) { font-size: clamp(25px, 7vw, 29px) !important; }
+  html.is-sub:not(#_):not(#__):not(#___) .site-scope main h1 + p { font-size: 16.5px !important; }
+}
+/* Team mit drei Personen (Kerstin dazu, 17.12. 18:10): Netzwerk-Karte als ganze Zeile darunter. */
+html:not(#_) .site-scope main .un-team .un-netz { grid-column: 1 / -1; min-height: 0 !important; }

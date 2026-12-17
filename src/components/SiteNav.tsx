@@ -14,7 +14,7 @@ const PlayMono = () => (
     <path d="M3.6 2.4c-.3.3-.5.8-.5 1.4v16.4c0 .6.2 1.1.5 1.4l9.3-9.3v-.2L3.6 2.4Zm12.4 12.9-3.1-3.1v-.2l3.1-3.1 3.8 2.2c1 .6 1 1.6 0 2.2l-3.8 2Zm.1-.1-3.2-3.2-9.3 9.3c.3.4.9.4 1.5.1l11-6.2Zm0-6.4L5.1 2.6c-.6-.3-1.2-.3-1.5.1l9.3 9.3 3.2-3.2Z" />
   </svg>
 );
-import { SITE_NAV } from "@/lib/sitenav";
+import { FUNKTIONEN_SUB, SITE_NAV } from "@/lib/sitenav";
 import { useT } from "@/lib/i18n/client";
 import { navKey } from "@/lib/i18n/site";
 import SiteLangSwitch from "@/components/SiteLangSwitch";
@@ -62,8 +62,10 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
   const pathname = usePathname();
   const { t } = useT();
 
+  const [ddOffen, setDdOffen] = useState(false);
   useEffect(() => {
     setOpen(false);
+    setDdOffen(false);
   }, [pathname]);
 
   // Ganz oben auf der Startseite strahlt der Verlauf voll, danach wird er etwas tiefer (verlauf.css).
@@ -71,6 +73,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
     const root = document.documentElement;
     // is-ab: sobald gescrollt wird, bekommt der Kopf sofort seine Fläche (am Handy schien sonst die Überschrift durch).
     const on = () => { root.classList.toggle("vl-oben", pathname === "/" && window.scrollY < window.innerHeight * 0.35); root.classList.toggle("is-ab", window.scrollY > 6); };
+    root.classList.toggle("is-sub", pathname !== "/");
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => { window.removeEventListener("scroll", on); root.classList.remove("vl-oben"); root.classList.remove("is-ab"); };
@@ -120,16 +123,32 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
             className="hidden items-center gap-4 text-[12.5px] leading-none font-[580] tracking-[-0.01em] text-ink/75 min-[1180px]:flex"
             aria-label={t("site.nav.main")}
           >
-            {SITE_NAV.map((n) => (
-              <Link
-                key={n.href}
-                href={n.href}
-                prefetch
-                className="transition-colors duration-200 hover:text-ink"
-              >
-                {t(navKey(n.href))}
-              </Link>
-            ))}
+            {SITE_NAV.map((n) =>
+              n.href === "/funktionen" ? (
+                <div key={n.href} className={`nav-dd${ddOffen ? " is-auf" : ""}`} onMouseEnter={() => setDdOffen(true)} onMouseLeave={() => setDdOffen(false)}>
+                  <button type="button" className="nav-dd-k transition-colors duration-200 hover:text-ink" aria-expanded={ddOffen} aria-haspopup="true" onClick={() => setDdOffen((v) => !v)}>
+                    {t(navKey(n.href))}
+                    <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  </button>
+                  <div className="nav-dd-p" role="menu">
+                    {FUNKTIONEN_SUB.map((u) => (
+                      <Link key={u.href} href={u.href} prefetch role="menuitem" onClick={() => setDdOffen(false)} className={pathname === u.href ? "is-hier" : ""}>
+                        {t(u.key)}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  prefetch
+                  className={`transition-colors duration-200 hover:text-ink${pathname === n.href ? " is-hier" : ""}`}
+                >
+                  {t(navKey(n.href))}
+                </Link>
+              )
+            )}
           </nav>
           <div className="ml-auto flex items-center gap-2.5 min-[1180px]:gap-3.5">
             <SiteCodeJoin />
@@ -212,6 +231,12 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                 className="rounded-2xl px-2 py-3 text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] transition hover:bg-fill"
               >
                 {t("site.cta.docs")}
+              </Link>
+              <Link
+                href="/kontakt"
+                className="rounded-2xl px-2 py-3 text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] transition hover:bg-fill"
+              >
+                {t("site.nav.kontakt")}
               </Link>
             </nav>
           )}
