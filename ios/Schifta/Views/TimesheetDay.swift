@@ -284,7 +284,7 @@ struct DayWagesCard: View {
             }
         }
         // Ohne Inhalt auch kein Abstand auf „Heute".
-        .padding(.bottom, visible ? 0 : -Metrics.sectionGap)
+        .padding(.top, home && visible ? Metrics.sectionGap : 0)
         .task(id: day) { await load() }
     }
 

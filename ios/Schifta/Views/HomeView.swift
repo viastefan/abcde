@@ -118,18 +118,19 @@ struct HomeView: View {
 
                         // Fällt jemand aus oder ist etwas wieder dran, steht das gleich unter „Heute".
                         if isLead { LeadAlerts() }
-                    }
 
-                    // Reihenfolge (Stefan, 15.12.2026): Heute, Aufgaben, Schnellzugriff, Team.
-                    TasksCard(due: dueTasks, open: openTasks, isLead: isLead)
+                        // Reihenfolge (Stefan, 15.12.2026): Heute, Aufgaben, Schnellzugriff, Team.
+                        // Bringt seinen Abstand selbst mit: ohne Aufgaben bleibt hier keine Lücke.
+                        TasksCard(due: dueTasks, open: openTasks, isLead: isLead)
+                    }
 
                     if state.lens != .client {
-                        VStack(alignment: .leading, spacing: Metrics.headingGap) {
+                        VStack(alignment: .leading, spacing: 0) {
                             Text(T("Schnellzugriff")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
-                            QuickAccessStrip(isLead: isLead)
+                            QuickAccessStrip(isLead: isLead).padding(.top, Metrics.headingGap)
+                            if isLead { DayWagesCard(home: true) }
                         }
                     }
-                    if isLead { DayWagesCard(home: true) }
                     // Erst, wenn gerade jemand arbeitet.
                     if isLead && overview.contains(where: { $0.active != nil }) { TeamCard(members: overview) }
 
@@ -415,7 +416,7 @@ struct TasksCard: View {
         }
         .animation(.spring(response: 0.5, dampingFraction: 0.8), value: due.map { $0.isComplete })
         // Ohne Inhalt auch kein Abstand.
-        .padding(.bottom, visible ? 0 : -Metrics.sectionGap)
+        .padding(.top, visible ? Metrics.sectionGap : 0)
     }
 }
 
