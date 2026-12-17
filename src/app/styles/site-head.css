@@ -5017,3 +5017,116 @@ html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.sit
 
 /* 00:45 Aven-Abschnitt: mehr Luft zum Bild darüber, Punkte oben nicht abschneiden */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main section.av { overflow-x: clip !important; overflow-y: visible !important; padding-top: clamp(64px, 9svh, 110px) !important; }
+
+/* 01:50 KI-Seite im neuen Stil: ruhige Flächen, sehr kräftige Schrift, Midnight im Dunkelmodus */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx { --kx-fill: var(--color-fill); --kx-inner: var(--color-paper, #fff); --kx-w: 1120px; width: 100%; max-width: var(--kx-w); margin: 0 auto; padding-left: 20px; padding-right: 20px; box-sizing: border-box; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx { --kx-fill: #070c1a; --kx-inner: #0d1528; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-sec { padding-top: clamp(72px, 10vw, 140px); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-kopf { padding-top: clamp(120px, 16vw, 200px); text-align: center; display: flex; flex-direction: column; align-items: center; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-h1 { margin: 0; font-size: clamp(46px, 7.4vw, 96px) !important; line-height: 1.03 !important; font-weight: 800 !important; letter-spacing: -.045em !important; color: var(--color-ink); text-wrap: balance; max-width: 15ch; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-h1 .lead-soft, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-h .lead-soft { color: var(--site-gray) !important; font-weight: 800 !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-t1 { margin: clamp(20px, 2.4vw, 30px) 0 0; max-width: 34ch; font-size: var(--ty-t1) !important; font-weight: 700 !important; line-height: 1.38 !important; letter-spacing: -.02em !important; color: var(--color-ink); text-wrap: balance; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-acts { margin-top: clamp(26px, 3vw, 38px); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 26px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-btn { display: inline-flex; align-items: center; height: 48px; padding: 0 28px; border-radius: 999px; font-size: 16px; font-weight: 720; text-decoration: none; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-more { font-size: 18px; font-weight: 670; color: var(--site-link); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-h { margin: 0; font-size: clamp(41px, 4.6vw, 68px) !important; line-height: 1.09 !important; font-weight: 800 !important; letter-spacing: -.034em !important; color: var(--color-ink); text-wrap: balance; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-h-mitte { text-align: center; margin-left: auto; margin-right: auto; max-width: 18ch; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-p { margin: 22px 0 0; font-size: var(--ty-t2) !important; font-weight: 640 !important; line-height: 1.5 !important; letter-spacing: -.012em !important; color: var(--site-gray); max-width: 38ch; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-note { margin: 16px 0 0; font-size: 15px; font-weight: 700; color: var(--color-ink); }
+
+/* Woche */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-wk { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(28px, 5vw, 72px); padding: clamp(28px, 5vw, 72px); border-radius: clamp(22px, 3vw, 32px); background: var(--kx-fill); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-wk-art { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-days { width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-day { display: flex; flex-direction: column; gap: 7px; padding: 10px 8px 12px; border-radius: 16px; background: var(--kx-inner); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-day span { font-size: 13px; font-weight: 750; text-align: center; color: var(--site-gray); margin-bottom: 3px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-day i { display: block; height: 30px; border-radius: 9px; background: var(--color-ink); opacity: 0; transform: translateY(8px) scale(.96); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-day i:nth-of-type(2) { background: var(--site-link); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-wk-art.is-on .kx-day i { animation: kxIn .6s cubic-bezier(.22,.9,.3,1) both; animation-delay: calc(var(--i, 0) * .12s + .1s); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-wk-art.is-on .kx-day i:nth-of-type(2) { animation-delay: calc(var(--i, 0) * .12s + .22s); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-wk-art.is-on .kx-day i:nth-of-type(3) { animation-delay: calc(var(--i, 0) * .12s + .34s); }
+@keyframes kxIn { to { opacity: 1; transform: none; } }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-auto { display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border-radius: 999px; background: var(--color-ink); color: var(--color-paper, #fff); font-size: 15px; font-weight: 740; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-auto { background: #eef0f6; color: #0a1024; }
+@media (prefers-reduced-motion: reduce) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-day i { opacity: 1; transform: none; animation: none !important; } }
+
+/* Fähigkeiten */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-grid { margin-top: clamp(36px, 5vw, 60px); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile { grid-column: span 2; display: flex; flex-direction: column; align-items: flex-start; padding: clamp(22px, 2.6vw, 32px); border-radius: clamp(20px, 2.4vw, 28px); background: var(--kx-fill); min-height: 260px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-4, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-5 { grid-column: span 3; min-height: 240px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile img { width: 56px; height: 56px; object-fit: contain; margin-bottom: auto; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile h3 { margin: 28px 0 0; font-size: clamp(22px, 2.1vw, 26px); font-weight: 800; letter-spacing: -.03em; line-height: 1.12; color: var(--color-ink); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile p { margin: 8px 0 0; font-size: var(--ty-t2) !important; font-weight: 640 !important; line-height: 1.45 !important; letter-spacing: -.012em !important; color: var(--site-gray); max-width: 30ch; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-chips span { padding: 9px 16px; border-radius: 999px; background: var(--kx-inner); font-size: 15px; font-weight: 700; color: var(--color-ink); }
+
+/* Sicherheit */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-sicher { padding: clamp(28px, 5vw, 72px); border-radius: clamp(22px, 3vw, 32px); background: var(--kx-fill); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-sicher .kx-h { max-width: 20ch; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-sgrid { margin-top: clamp(32px, 4vw, 52px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-stile { padding: 22px 20px 24px; border-radius: 20px; background: var(--kx-inner); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-stile img { width: 48px; height: 48px; object-fit: contain; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-stile h3 { margin: 20px 0 0; font-size: 20px; font-weight: 800; letter-spacing: -.028em; line-height: 1.15; color: var(--color-ink); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-stile p { margin: 8px 0 0; font-size: 16px !important; font-weight: 620 !important; line-height: 1.45 !important; color: var(--site-gray); }
+
+/* Tarife */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tf { margin-top: clamp(32px, 4vw, 52px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc { padding: 26px 26px 28px; border-radius: 22px; background: var(--kx-fill); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top { background: color-mix(in srgb, var(--color-ink) 9%, var(--color-paper, #fff)); }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top { background: #141e36; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.03em; color: var(--color-ink); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc p { margin: 10px 0 0; font-size: var(--ty-t2) !important; font-weight: 640 !important; line-height: 1.45 !important; color: var(--site-gray); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tf-link { margin-top: 26px; text-align: center; font-size: 18px; font-weight: 670; }
+
+@media (max-width: 900px) {
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-wk { grid-template-columns: minmax(0, 1fr); }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-4, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-5 { grid-column: span 1; min-height: 230px; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-5 { grid-column: span 2; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tf { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-grid { grid-template-columns: minmax(0, 1fr); }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-4, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-5 { grid-column: span 1; min-height: 0; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile img { margin-bottom: 20px; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-sgrid { grid-template-columns: minmax(0, 1fr); }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-h { font-size: 34px !important; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-h1 { font-size: 44px !important; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-days { gap: 5px; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-day { padding: 8px 5px 10px; }
+}
+
+/* Feinschliff 01:58 */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-kopf { padding-bottom: clamp(300px, 34vw, 460px); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-h-s { font-size: clamp(30px, 3.4vw, 50px) !important; line-height: 1.1 !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-wk { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile img { width: 72px; height: 72px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-stile img { width: 60px; height: 60px; }
+@media (max-width: 900px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-kopf { padding-bottom: 300px; } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-wk { grid-template-columns: minmax(0, 1fr); } }
+
+/* 02:30 KI: erste Kachel mit echter Szene (Satz, Prüfung, Bestätigen) */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-1 { grid-column: span 4; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-rows: auto 1fr; column-gap: clamp(20px, 3vw, 44px); align-items: end; min-height: 300px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-1 img { grid-column: 1; grid-row: 1; margin-bottom: 0; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-1 h3 { grid-column: 1; grid-row: 2; align-self: end; margin-top: 20px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-1 p { display: none; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-1 .kx-scene { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-2 { grid-column: span 2; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-3, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-4, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-5 { grid-column: span 2; min-height: 250px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-q { align-self: flex-end; max-width: 92%; padding: 12px 18px; border-radius: 20px 20px 6px 20px; background: var(--color-ink); color: var(--color-paper, #fff); font-size: 16px; font-weight: 700; line-height: 1.35; letter-spacing: -.012em; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-q { background: #eef0f6; color: #0a1024; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-r { align-self: flex-start; max-width: 96%; padding: 16px 18px 18px; border-radius: 20px 20px 20px 6px; background: var(--kx-inner); display: flex; flex-direction: column; gap: 12px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-r b { font-size: 16px; font-weight: 750; line-height: 1.35; letter-spacing: -.012em; color: var(--color-ink); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-ck { display: flex; flex-wrap: wrap; gap: 6px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-ck i { font-style: normal; padding: 6px 12px; border-radius: 999px; background: var(--kx-fill); font-size: 14px; font-weight: 700; color: var(--color-ink); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-ok { align-self: flex-start; display: inline-flex; align-items: center; height: 36px; padding: 0 18px; border-radius: 999px; background: var(--site-link); color: #fff; font-size: 15px; font-weight: 740; }
+@media (max-width: 900px) {
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-1 { grid-column: span 2; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-1 .kx-scene { grid-column: 1; grid-row: 3; margin-top: 20px; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-1 h3 { grid-row: 2; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-2, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-3, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-4 { grid-column: span 1; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-5 { grid-column: span 2; }
+}
+@media (max-width: 560px) {
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-1, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-2, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-3, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-4, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tile-5 { grid-column: span 1; min-height: 0; }
+}
