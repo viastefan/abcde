@@ -16,9 +16,9 @@ const VQ = 7;  // Version der Videodateien (Cache)
 const PQ = 8;  // Version der Poster
 const VIDS: readonly Vid[] = [
   { id: 5, m: "desktop", dur: 18, real: `${D}anmelden-schicht-ablauf-hd`, poster: `${D}anmelden-schicht-ablauf-hd-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
-  { id: 4, m: "desktop", dur: 14, real: `${D}objekte-aufgaben-hd`, poster: `${D}objekte-aufgaben-hd-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
+  { id: 4, m: "desktop", dur: 16, real: `${D}objekte-aufgaben-2-hd`, poster: `${D}objekte-aufgaben-2-hd-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
+  { id: 0, m: "desktop", dur: 18, real: `${D}einrichtung-objekte-hd`, poster: `${D}einrichtung-objekte-hd-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
   { id: 3, m: "desktop", dur: 10, real: `${D}stundenzettel`, poster: `${D}stundenzettel-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
-  { id: 0, m: "desktop", dur: 18, real: `${D}alles-im-blick`, poster: `${D}alles-im-blick-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
   { id: 1, m: "desktop", dur: 15, real: `${D}konnektoren`, poster: `${D}konnektoren-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
   // Mobil: gleiche Reihenfolge und Texte wie am Desktop. Stundenzettel und Konnektoren haben keine eigene Handy-Fassung, dort läuft die Desktop-Datei.
   { id: 6, m: "app", dur: 14, real: `${H}app-start-169-hd`, poster: `${H}app-start-169-hd-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
