@@ -1481,7 +1481,9 @@ export type NotificationKind =
   | "market.booked" // Jemand nimmt an, fragt an oder springt ab (an den Betrieb, im Team an alle)
   | "market.decision" // Zusage, Absage, Auftrag abgesagt (an Selbstständige)
   | "market.message" // Nachricht zu einem Auftrag
-  | "note.damage"; // Schaden/Mangel gemeldet (an den Admin) bzw. behoben (an den Melder)
+  | "note.damage" // Schaden/Mangel gemeldet (an den Admin) bzw. behoben (an den Melder)
+  | "incident.new" // Unfall/Verletzung gemeldet (an die Leitung, 17.12.2026)
+  | "incident.status"; // Leitung hat die Unfallmeldung bearbeitet (an die Person)
 
 export type AppNotification = {
   id: string;
@@ -1616,6 +1618,64 @@ export type MaterialOrder = {
   /** Dringend: wird heute noch gebraucht. */
   urgent?: boolean;
   status: MaterialStatus;
+  statusBy?: string;
+  statusAt?: string;
+  createdAt: string;
+};
+
+/**
+ * Unfallmeldung (Stefan, 17.12.2026: „Arbeitsunfall … wegen der Versicherung … riesiges Thema für den Admin, mit Foto").
+ * Die App dokumentiert nur — ob und wie ein Fall bei BG/Versicherung gemeldet wird, entscheidet die Leitung mit dem Versicherer.
+ */
+export const INCIDENT_KINDS = ["unfall", "wegeunfall", "beinahe"] as const;
+export type IncidentKind = (typeof INCIDENT_KINDS)[number];
+export const INCIDENT_KIND_LABELS: Record<IncidentKind, string> = {
+  unfall: "Arbeitsunfall",
+  wegeunfall: "Wegeunfall",
+  beinahe: "Beinahe-Unfall",
+};
+export const INCIDENT_SEVERITIES = ["leicht", "mittel", "schwer"] as const;
+export type IncidentSeverity = (typeof INCIDENT_SEVERITIES)[number];
+export const INCIDENT_CARE = ["keine", "erstehilfe", "arzt", "krankenhaus"] as const;
+export type IncidentCare = (typeof INCIDENT_CARE)[number];
+export const INCIDENT_STATUS = ["neu", "pruefung", "versicherung", "abgeschlossen"] as const;
+export type IncidentStatus = (typeof INCIDENT_STATUS)[number];
+export const INCIDENT_STATUS_LABELS: Record<IncidentStatus, string> = {
+  neu: "Neu",
+  pruefung: "In Prüfung",
+  versicherung: "Bei Versicherung gemeldet",
+  abgeschlossen: "Abgeschlossen",
+};
+
+export type Incident = {
+  id: string;
+  companyId: string;
+  userEmail: string;
+  userName: string;
+  kind: IncidentKind;
+  /** Wann es passiert ist (ISO). */
+  occurredAt: string;
+  siteName?: string;
+  /** Ort genauer (Raum, Treppe, Straße …). */
+  place?: string;
+  /** Was ist passiert? */
+  description: string;
+  /** Welche Verletzung (Körperteil, Art). */
+  injury?: string;
+  severity: IncidentSeverity;
+  care: IncidentCare;
+  /** Arzt-/Klinikname, falls behandelt. */
+  careName?: string;
+  /** Arbeitsunfähig seit dem Vorfall. */
+  unfit?: boolean;
+  witnesses?: string;
+  /** Krankenkasse / Berufsgenossenschaft, falls bekannt. */
+  insurance?: string;
+  /** Fotos als data:image/… (höchstens 4). */
+  photos?: string[];
+  status: IncidentStatus;
+  /** Notiz der Leitung (z. B. Aktenzeichen der Versicherung). */
+  adminNote?: string;
   statusBy?: string;
   statusAt?: string;
   createdAt: string;

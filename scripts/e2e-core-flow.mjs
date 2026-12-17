@@ -1463,6 +1463,33 @@ step(
 const matForbiddenRes = await call(emp, "PATCH", "/api/materials", { action: "status", id: matCreate.order?.id, status: "erledigt" });
 step("Material: Arbeitskraft darf den Status nicht setzen (403)", matForbiddenRes.status === 403);
 
+/* 38b) Unfallmeldung (17.12.2026): Arbeitskraft meldet mit Foto → Admin bekommt Hinweis, sieht Foto,
+   setzt Stand → Arbeitskraft wird benachrichtigt; Stand setzen bleibt Admin-Sache. */
+const TINY = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+const incRes = await call(emp, "POST", "/api/incidents", {
+  kind: "unfall", siteName: "E2E Grundobjekt", description: "Auf der nassen Treppe ausgerutscht", injury: "Handgelenk verstaucht",
+  severity: "mittel", care: "arzt", careName: "Dr. Test", unfit: true, photos: [TINY, "kein-bild"],
+});
+const inc = await incRes.json().catch(() => ({}));
+step("Unfall: Meldung mit Foto einreichen", incRes.status === 201 && inc.incident?.status === "neu" && inc.incident?.photoCount === 1);
+const incEmpty = await call(emp, "POST", "/api/incidents", { kind: "unfall", description: "  " });
+step("Unfall: ohne Beschreibung wird abgelehnt (400)", incEmpty.status === 400);
+const incAdm = await (await call(adm, "GET", "/api/incidents")).json().catch(() => ({}));
+step("Unfall: Admin sieht die Meldung (Liste ohne Foto-Daten)", (incAdm.incidents || []).some((i) => i.id === inc.incident?.id && i.photoCount === 1 && !i.photos));
+const incOne = await (await call(adm, "GET", `/api/incidents?id=${inc.incident?.id}`)).json().catch(() => ({}));
+step("Unfall: Admin öffnet die Meldung mit Foto", incOne.incident?.photos?.length === 1);
+const incNote = await (await call(adm, "GET", "/api/notifications")).json().catch(() => ({}));
+step("Unfall: Admin bekommt einen Hinweis", (incNote.notifications || []).some((n) => n.kind === "incident.new" && /Wichtig/.test(n.title)));
+const incForbid = await call(emp, "PATCH", "/api/incidents", { id: inc.incident?.id, status: "abgeschlossen" });
+step("Unfall: Arbeitskraft darf den Stand nicht setzen (403)", incForbid.status === 403);
+const incSet = await call(adm, "PATCH", "/api/incidents", { id: inc.incident?.id, status: "versicherung", adminNote: "AZ 123" });
+step("Unfall: Admin setzt „bei Versicherung gemeldet\"", incSet.status === 200);
+const incEmp = await (await call(emp, "GET", "/api/incidents")).json().catch(() => ({}));
+step("Unfall: Arbeitskraft sieht den neuen Stand", (incEmp.incidents || []).find((i) => i.id === inc.incident?.id)?.status === "versicherung");
+const incRep = await call(adm, "GET", `/api/incidents/report?id=${inc.incident?.id}`);
+const incHtml = await incRep.text();
+step("Unfall: Bericht für die Versicherung öffnet sich", incRep.status === 200 && incHtml.includes("Handgelenk verstaucht") && incHtml.includes("AZ 123"));
+
 /* 39) Formulare (Bündel 3): Admin übernimmt die Start-Vorlage
    „Übergabeprotokoll" → Arbeitskraft füllt aus → Admin sieht die
    Einreichung; Vorlagen anlegen bleibt Admin-Sache. */

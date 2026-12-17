@@ -33,6 +33,8 @@ const KIND_DOT: Record<string, string> = {
   "chat.message": "#8a8f98",
   "material.request": "#56607d",
   "material.status": "#56607d",
+  "incident.new": "#0d1742",
+  "incident.status": "#56607d",
   "cover.assigned": "#8a8f98",
   assignment: "#8a8f98",
   "absence.request": "#56607d",

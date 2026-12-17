@@ -22,6 +22,8 @@ const KIND_COLOR: Partial<Record<NotificationKind, string>> = {
   "chat.message": "#0d1742",
   "material.request": "#56607d",
   "material.status": "#56607d",
+  "incident.new": "#0d1742",
+  "incident.status": "#56607d",
   "cover.assigned": "#0d1742",
   "form.submitted": "#0d1742",
   assignment: "#0d1742",

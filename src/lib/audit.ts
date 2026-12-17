@@ -122,7 +122,9 @@ export type AuditEntry = {
     | "note.edit"
     | "note.delete"
     | "note.hide"
-    | "note.resolve";
+    | "note.resolve"
+    | "incident.create"
+    | "incident.status";
   summary: string;
   /** Firma des Vorgangs (Mandanten-Trennung, Sicherheits-Runde 13.12.2026). */
   companyId?: string;

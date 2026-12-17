@@ -73,6 +73,8 @@ const KIND_GROUPS: { title: string; icon: string; kinds: Row[] }[] = [
       { kind: "handover.note", label: "Übergabe am Objekt" },
       { kind: "material.request", label: "Material bestellt", lead: true },
       { kind: "material.status", label: "Bestellung unterwegs", me: true },
+      { kind: "incident.new", label: "Unfall gemeldet", lead: true },
+      { kind: "incident.status", label: "Stand deiner Unfallmeldung", me: true },
       { kind: "form.submitted", label: "Formular eingereicht", lead: true },
       { kind: "room.done", label: "Wichtiger Raum erledigt", lead: true },
       { kind: "service.due", label: "Fenster oder Grundreinigung fällig", lead: true },
