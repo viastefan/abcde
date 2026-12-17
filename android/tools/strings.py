@@ -104,6 +104,7 @@ S = {
     "area_devices": ["Geräte", "Devices", "Urządzenia", "Устройства"],
     "area_materials": ["Material", "Supplies", "Materiały", "Материалы"],
     "area_forms": ["Formulare", "Forms", "Formularze", "Формы"],
+    "area_incidents": ["Unfall melden", "Report an accident", "Zgłoś wypadek", "Сообщить о несчастном случае"],
     "area_approvals": ["Zeiten freigeben", "Approve times", "Zatwierdź czasy", "Подтвердить время"],
     "area_planning": ["Planung", "Planning", "Planowanie", "Планирование"],
     "area_absences": ["Abwesenheit", "Absences", "Nieobecności", "Отсутствие"],

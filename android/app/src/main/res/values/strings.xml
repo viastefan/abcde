@@ -92,6 +92,7 @@
     <string name="area_devices">Geräte</string>
     <string name="area_materials">Material</string>
     <string name="area_forms">Formulare</string>
+    <string name="area_incidents">Unfall melden</string>
     <string name="area_approvals">Zeiten freigeben</string>
     <string name="area_planning">Planung</string>
     <string name="area_absences">Abwesenheit</string>

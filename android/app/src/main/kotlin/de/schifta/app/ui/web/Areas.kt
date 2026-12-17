@@ -25,6 +25,7 @@ enum class Area(
     DEVICES("devices", R.string.area_devices, R.drawable.i3d_wischmop, "section=devices", "section=devices"),
     MATERIALS("materials", R.string.area_materials, R.drawable.i3d_putzmittel, "section=materials", "section=materials"),
     FORMS("forms", R.string.area_forms, R.drawable.i3d_aufgaben, "section=forms", "section=forms"),
+    INCIDENTS("incidents", R.string.area_incidents, R.drawable.i3d_krank, "section=incidents", "section=incidents"),
 
     APPROVALS("approvals", R.string.area_approvals, R.drawable.i3d_uhr, "tab=admin&view=zeiten", null),
     PLANNING("planning", R.string.area_planning, R.drawable.i3d_kalender, "tab=admin&view=plan", null),
@@ -46,7 +47,7 @@ enum class Area(
     companion object {
         /** Gruppen der Übersicht: Überschrift und Bereiche. */
         val groups: List<Pair<Int, List<Area>>> = listOf(
-            R.string.group_work to listOf(OBJECTS, WALK, INSPECTIONS, KEYS, DEVICES, MATERIALS, FORMS),
+            R.string.group_work to listOf(OBJECTS, WALK, INSPECTIONS, KEYS, DEVICES, MATERIALS, FORMS, INCIDENTS),
             R.string.group_team to listOf(APPROVALS, PLANNING, ABSENCES, EARNINGS, LEARN, PROGRESS),
             R.string.group_office to listOf(MARKET, CONTRACTS, INVOICES, DOCUMENTS, PROTOCOL, COMPANY),
         )
@@ -64,6 +65,7 @@ enum class Area(
                 k == "contract.deadline" -> CONTRACTS
                 k == "inspection" -> INSPECTIONS
                 k == "form.submitted" -> FORMS
+                k.startsWith("incident") -> INCIDENTS
                 k == "report" || k == "agreement" -> DOCUMENTS
                 k == "device.due" || k == "note.damage" -> DEVICES
                 k.startsWith("invoice") -> INVOICES

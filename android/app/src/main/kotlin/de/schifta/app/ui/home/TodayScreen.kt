@@ -258,7 +258,7 @@ fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> U
             VSpace(34.dp)
             TasksPeek(vm, isLead = false, onTasks)
             VSpace(34.dp)
-            QuickAccess(listOf(Area.OBJECTS, Area.EARNINGS, Area.ABSENCES, Area.MATERIALS, Area.DOCUMENTS, Area.FORMS, Area.KEYS, Area.PROGRESS), onArea)
+            QuickAccess(listOf(Area.OBJECTS, Area.EARNINGS, Area.ABSENCES, Area.MATERIALS, Area.INCIDENTS, Area.DOCUMENTS, Area.FORMS, Area.KEYS, Area.PROGRESS), onArea)
         }
     }
 }
