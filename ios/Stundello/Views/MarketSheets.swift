@@ -404,7 +404,7 @@ struct MarketProfileSheet: View {
                     if me != nil {
                         FormRow(id: "alert", symbol: "bell.fill", title: T("Hinweise"), value: Self.alertName(alertLevel), open: $open) {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text(T("Die App sagt dir von selbst Bescheid, wenn ein Auftrag zu dir passt. Du musst nicht suchen.")).font(Typo.caption).foregroundStyle(Palette.soft)
+                                Text(T("Die App sagt dir von selbst Bescheid, wenn ein Auftrag zu dir passt. Du musst nicht suchen.")).font(Typo.body).foregroundStyle(Palette.soft)
                                 WrapRow(spacing: 8) { ForEach(["alle", "gut", "top"], id: \.self) { a in PickChip(Self.alertName(a), on: alertLevel == a) { alertLevel = a } } }
                             }
                         }
