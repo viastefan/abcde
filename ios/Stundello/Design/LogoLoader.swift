@@ -83,26 +83,13 @@ private struct LogoArea: Shape {
 /// und bleibt stehen.
 struct LogoLoader: View {
     var height: CGFloat = 56
+    /// Bleibt aus Gründen der Aufrufer, hat keine Wirkung mehr: das S steht ruhig (Stefan, 17.12.2026, 19:37 Uhr).
     var once = false
-    @Environment(\.accessibilityReduceMotion) private var calm
-    @State private var began = Date()
 
     var body: some View {
-        TimelineView(.animation(paused: calm)) { context in
-            let time = context.date.timeIntervalSince(began)
-            if calm {
-                LogoMark(height: height)
-            } else if once {
-                // Nur die Linie, von rechts oben nach unten: ruhig los, dann zügig hinunter. Kein Licht, kein Wachsen (Stefan, 17.12.2026, 16:02 Uhr).
-                LogoMark(height: height, to: Self.run(time / 0.85))
-            } else {
-                let t = time.truncatingRemainder(dividingBy: 2.5)
-                LogoMark(height: height, from: pow(Self.part(t, 1.6, 2.4), 2.2), to: Self.ease(t / 1.05), shine: Self.part(t, 0.9, 1.65))
-                    .scaleEffect(0.95 + 0.05 * Self.ease(t / 1.05) + 0.03 * Self.bump(t, 0.85, 1.3))
-            }
-        }
-        .frame(height: height)
-        .accessibilityLabel(T("Lädt"))
+        LogoMark(height: height)
+            .frame(height: height)
+            .accessibilityLabel(T("Lädt"))
     }
 
     private static func part(_ t: Double, _ a: Double, _ b: Double) -> CGFloat { CGFloat(min(1, max(0, (t - a) / (b - a)))) }

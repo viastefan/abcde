@@ -84,35 +84,8 @@ private fun ease(t: Float): Float {
  */
 @Composable
 fun LogoLoader(height: Dp, modifier: Modifier = Modifier, once: Boolean = false) {
-    val calm = isCalm()
-    val dark = Schifta.colors.paper.luminance() < 0.5f
-    val image = painterResource(if (dark) R.drawable.stundello_s_weiss else R.drawable.stundello_s)
-    val figure = remember { Figure() }
-    var time by remember { mutableLongStateOf(0L) }
-    if (!calm) {
-        LaunchedEffect(Unit) {
-            val began = withFrameMillis { it }
-            while (true) withFrameMillis { time = it - began }
-        }
-    }
-    Canvas(modifier.size(height * (W / H), height)) {
-        val s = time / 1000f
-        when {
-            calm -> mark(image, figure, 0f, 1f, 0f)
-            once -> {
-                // Nur die Linie: ruhig los, dann zügig hinunter. Kein Licht, kein Wachsen.
-                val x = (s / .85f).coerceIn(0f, 1f)
-                mark(image, figure, 0f, .86f * x.pow(2.6f) + .14f * x, 0f)
-            }
-            else -> {
-                val t = s % 2.5f
-                val draw = ease(t / 1.05f)
-                scale(.95f + .05f * draw + .03f * bump(t, .85f, 1.3f)) {
-                    mark(image, figure, part(t, 1.6f, 2.4f).pow(2.2f), draw, part(t, .9f, 1.65f))
-                }
-            }
-        }
-    }
+    // Das S steht ruhig da, es malt sich nicht mehr (Stefan, 17.12.2026, 19:37 Uhr). `once` bleibt nur für die Aufrufer.
+    LogoMark(height, modifier)
 }
 
 private fun DrawScope.mark(image: Painter, figure: Figure, from: Float, to: Float, shine: Float) {
