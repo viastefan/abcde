@@ -4,6 +4,7 @@
  * Quellen: die Prüfsummen-Kette (lib/protocol.ts) und das Änderungs-Log
  * (lib/audit.ts). Derselbe Vorgang aus beiden erscheint einmal, mit Siegel.
  */
+import { readableSummary } from "@/lib/readable";
 import { NextResponse } from "next/server";
 import { listAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
@@ -34,11 +35,11 @@ export async function GET(req: Request) {
   const members = await companyMembers(company.id);
   const emails = [company.ownerEmail, ...members.map((m) => m.email)];
   const [chain, entries, audit] = await Promise.all([verifyProtocol(company.id), listProtocol(company.id, 5000), listAudit({ companyId: company.id, emails }, 5000)]);
-  const sealed = entries.map((e) => ({ id: e.id, at: e.at, area: areaOf(e.kind === "log" ? e.refType || "" : e.kind), kind: e.kind === "log" ? e.refType || "log" : e.kind, text: e.summary, name: e.actorName || e.actorEmail, email: e.actorEmail, no: e.seq as number | undefined, seal: shortChecksum(e.checksum) as string | undefined }));
+  const sealed = entries.map((e) => ({ id: e.id, at: e.at, area: areaOf(e.kind === "log" ? e.refType || "" : e.kind), kind: e.kind === "log" ? e.refType || "log" : e.kind, text: readableSummary(e.summary), name: e.actorName || e.actorEmail, email: e.actorEmail, no: e.seq as number | undefined, seal: shortChecksum(e.checksum) as string | undefined }));
   const twin = new Set(sealed.map((e) => `${e.email}|${e.kind}|${Math.round(Date.parse(e.at) / 5000)}`));
   const loose = audit
     .filter((a) => ![-1, 0, 1].some((d) => twin.has(`${a.actorEmail.toLowerCase()}|${a.action}|${Math.round(Date.parse(a.at) / 5000) + d}`)))
-    .map((a) => ({ id: a.id, at: a.at, area: areaOf(a.action), kind: a.action as string, text: a.summary, name: a.actorName || a.actorEmail, email: a.actorEmail.toLowerCase(), no: undefined, seal: undefined }));
+    .map((a) => ({ id: a.id, at: a.at, area: areaOf(a.action), kind: a.action as string, text: readableSummary(a.summary), name: a.actorName || a.actorEmail, email: a.actorEmail.toLowerCase(), no: undefined, seal: undefined }));
   const all = [...sealed, ...loose].sort((a, b) => b.at.localeCompare(a.at));
   const counts: Record<string, number> = {};
   const people = new Map<string, { email: string; name: string; n: number }>();

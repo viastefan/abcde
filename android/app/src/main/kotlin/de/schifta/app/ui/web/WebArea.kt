@@ -1,6 +1,5 @@
 package de.schifta.app.ui.web
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -73,6 +72,7 @@ import de.schifta.app.ui.components.QuietButton
 import de.schifta.app.ui.components.ScreenPadding
 import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.home.appLocale
+import de.schifta.app.ui.home.rememberLocationGate
 import de.schifta.app.ui.theme.Schifta
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -104,10 +104,11 @@ fun WebAreaPage(vm: MainViewModel, title: String, query: String, onClose: () -> 
         val picker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             files.finish(result.resultCode == Activity.RESULT_OK, result.data)
         }
-        val geo = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
-            geoAsk?.invoke(r.values.any { it })
+        // Braucht eine Seite den Standort (Rundgang, Marktplatz): erst die eigene Erklär-Seite, dann das System.
+        val gate = rememberLocationGate(vm, onClosed = {
+            geoAsk?.invoke(false)
             geoAsk = null
-        }
+        })
 
         val locale = appLocale().language
         val web = remember {
@@ -132,11 +133,10 @@ fun WebAreaPage(vm: MainViewModel, title: String, query: String, onClose: () -> 
                         }
                     },
                     onGeo = { answer ->
-                        if (vm.location.hasPermission()) {
-                            answer(true)
-                        } else {
-                            geoAsk = answer
-                            geo.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                        geoAsk = answer
+                        gate.run { allowed ->
+                            geoAsk = null
+                            answer(allowed)
                         }
                     },
                 ).also { it.open(vm, query, dark = c.isDark, locale = locale) }

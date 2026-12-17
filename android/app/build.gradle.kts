@@ -20,11 +20,12 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "de.schifta.app"
+        // Steht nach dem ersten Hochladen für immer fest.
+        applicationId = "de.fendara.app"
         minSdk = 26
         // Pflicht bei Google Play seit 31.08.2026.
         targetSdk = 36
-        versionCode = 1
+        versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
         versionName = "1.0.0"
 
         // Server der Web-App. Überschreiben: ./gradlew assembleDebug -PschiftaBaseUrl=https://…
@@ -53,6 +54,13 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release")
+        }
+        // Die verkleinerte Store-Fassung zum Ausprobieren im Emulator, mit dem üblichen Debug-Schlüssel. Geht nie in den Store.
+        create("smoke") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".smoke"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
         }
         debug {
             applicationIdSuffix = ".debug"

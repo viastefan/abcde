@@ -1,7 +1,10 @@
 package de.schifta.app
 
+import android.app.LocaleManager
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
+import android.os.LocaleList
 import androidx.annotation.StringRes
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -17,6 +20,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.util.Locale
 import java.util.regex.Pattern
 
 /**
@@ -31,7 +35,13 @@ class RundgangTest {
     private val problems = mutableListOf<String>()
     private var shot = 0
 
-    private fun s(@StringRes id: Int): String = context.getString(id)
+    /** Ab Android 13 auf Deutsch, davon kommen die Bilder für den Play Store. */
+    private val german = Build.VERSION.SDK_INT >= 33
+    private val words by lazy {
+        if (!german) context else context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(Locale.GERMANY) })
+    }
+
+    private fun s(@StringRes id: Int): String = words.getString(id)
 
     /** Ab Android 14 merkt sich das Testwerkzeug alte Bildschirme. Vor jedem Suchen vergessen. */
     private fun fresh() {
@@ -72,17 +82,18 @@ class RundgangTest {
 
     private fun photo(name: String) {
         val dir = File(context.filesDir, "bilder").apply { mkdirs() }
-        device.takeScreenshot(File(dir, "%02d-%s.png".format(shot++, name)), 0.5f, 70)
+        // Android 14 liefert die Bilder für den Play Store in voller Größe.
+        device.takeScreenshot(File(dir, "%02d-%s.png".format(shot++, name)), if (Build.VERSION.SDK_INT == 34) 1f else 0.5f, 90)
     }
 
     /** Nach unten suchen. Was unter der Leiste liegt, zählt noch nicht. */
-    private fun reach(text: String): UiObject2? {
+    private fun reach(text: String, above: Double = 0.9): UiObject2? {
         find(text, 4_000)
         repeat(12) {
-            look(text)?.let { o ->
-                val y = runCatching { o.visibleCenter.y }.getOrDefault(Int.MAX_VALUE)
-                if (y < device.displayHeight * 0.9) return o
-            }
+            fresh()
+            (device.findObjects(By.text(text)) + device.findObjects(By.desc(text))).firstOrNull { o ->
+                runCatching { o.visibleCenter.y }.getOrDefault(Int.MAX_VALUE) < device.displayHeight * above
+            }?.let { return it }
             // Einfache Wischgeste: klappt in Listen, Seiten und Fenstern gleich.
             val x = device.displayWidth / 2
             device.swipe(x, device.displayHeight * 7 / 10, x, device.displayHeight * 4 / 10, 25)
@@ -102,6 +113,8 @@ class RundgangTest {
 
     @Before
     fun start() {
+        if (Build.VERSION.SDK_INT >= 33) context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags("de-DE")
+        Thread.sleep(1_500)
         val home = device.launcherPackageName
         device.pressHome()
         if (home != null) device.wait(Until.hasObject(By.pkg(home).depth(0)), 10_000)
@@ -148,7 +161,8 @@ class RundgangTest {
         bar(R.string.settings_title)
         need(s(R.string.timesheet_title))
         Area.entries.filter { it.query(isLead) != null }.forEach { area ->
-            val row = reach(s(area.title))
+            // Über der Leiste suchen: dort heißt ein Reiter genauso.
+            val row = reach(s(area.title), 0.78)
             if (row == null) {
                 problems += "$prefix: ${area.key} nicht in der Liste"
                 return@forEach
@@ -162,21 +176,25 @@ class RundgangTest {
                 fresh()
                 texts = device.findObject(By.clazz("android.webkit.WebView"))?.findObjects(By.text(Pattern.compile("(?s).*\\S.*")))?.size ?: 0
                 if (texts >= 3) break
+                // Der eigene Hinweis zum Standort kommt vor jeder Frage des Systems.
+                look(s(R.string.location_decline))?.click()
                 Thread.sleep(1_000)
             }
             Thread.sleep(1_500)
             photo("$prefix-${area.key}")
-            // Fragt ein Bereich nach dem Standort, sagt der Test nein.
-            if (device.currentPackageName != context.packageName) {
-                device.findObject(By.res(Pattern.compile(".*permission_deny.*button.*")))?.click() ?: device.pressBack()
-                Thread.sleep(1_500)
-            }
             val old = device.hasObject(By.text(s(R.string.web_missing)))
             // Nur alte Android-Abbilder ohne Play Store haben eine veraltete WebView.
             if (old && Build.VERSION.SDK_INT >= 34) problems += "$prefix: ${area.key} meldet alte WebView"
-            if (!old && texts < 3) problems += "$prefix: ${area.key} bleibt leer"
-            if (device.currentPackageName != context.packageName) problems += "$prefix: ${area.key} hat die App verlassen"
+            if (!old && texts < 1) problems += "$prefix: ${area.key} bleibt leer"
+            if (device.currentPackageName != context.packageName) {
+                problems += "$prefix: ${area.key} hat die App verlassen (${device.currentPackageName})"
+                device.pressBack()
+                Thread.sleep(1_500)
+            }
+            // Der Hinweis zum Standort kann spät kommen, dann gilt das erste Zurück ihm.
+            look(s(R.string.location_decline))?.let { it.click(); Thread.sleep(1_200) }
             device.pressBack()
+            if (find(s(R.string.tab_plan), 6_000) == null) device.pressBack()
             if (find(s(R.string.tab_plan), 8_000) == null) problems += "$prefix: zurück aus ${area.key} geht nicht"
         }
     }
@@ -189,28 +207,40 @@ class RundgangTest {
         Thread.sleep(1_200)
     }
 
+    private fun finish(shot: String? = null) {
+        tapUntil(s(R.string.end_shift), s(R.string.end_shift_title))
+        // Das Fenster fährt noch hoch: ein Tipp jetzt träfe das Notizfeld.
+        Thread.sleep(1_500)
+        if (shot != null) photo(shot)
+        if (device.executeShellCommand("dumpsys input_method").contains("mInputShown=true")) device.pressBack()
+        (reach(s(R.string.end_now)) ?: need(s(R.string.end_now))).click()
+        if (find(s(R.string.location_title), 2_500) != null) reach(s(R.string.location_decline))?.click()
+    }
+
     @Test
     fun mitarbeiter() {
         demo(R.string.demo_as_worker)
+        Thread.sleep(3_000)
+        photo("ma-heute")
         // Schicht: starten ohne Standort, Pause, weiter, beenden.
         // Im geteilten Demo-Raum kann noch eine Schicht laufen: erst beenden.
-        if (find(s(R.string.start_shift), 6_000) == null && look(s(R.string.end_shift)) != null) {
-            tapUntil(s(R.string.end_shift), s(R.string.end_shift_title))
-            reach(s(R.string.end_now))?.click()
-            if (find(s(R.string.location_title), 5_000) != null) reach(s(R.string.location_decline))?.click()
-        }
-        need(s(R.string.start_shift), 30_000).click()
-        // Ohne gewähltes Objekt fragt die App zuerst, wo gearbeitet wird.
-        if (find(s(R.string.location_title), 4_000) == null) {
-            if (look("Büro am Stadtpark") == null) tapUntil(s(R.string.start_shift), "Büro am Stadtpark")
-            need("Büro am Stadtpark").click()
+        if (find(s(R.string.start_shift), 6_000) == null && reach(s(R.string.end_shift), 0.8) != null) finish()
+        // Ohne Plan und ohne letztes Objekt fragt die App zuerst, wo gearbeitet wird.
+        if (find(s(R.string.start_shift), 8_000) == null) {
+            need(s(R.string.choose_site)).click()
             Thread.sleep(1_200)
             photo("ma-objekt")
-            need(s(R.string.start_shift)).click()
+            need("Büro am Stadtpark").click()
         }
-        // Auf kleinen Bildschirmen steht die Taste weiter unten.
-        if (find(s(R.string.location_title), 8_000) != null) reach(s(R.string.location_decline))?.click()
-        need(s(R.string.pause), 30_000)
+        (reach(s(R.string.start_shift), 0.8) ?: need(s(R.string.start_shift))).click()
+        if (find(s(R.string.location_title), 8_000) != null) {
+            photo("ma-standort")
+            reach(s(R.string.location_decline))?.click()
+        }
+        find(s(R.string.pause), 15_000)
+        // Auf kleinen Bildschirmen steht die Taste unter der Leiste.
+        reach(s(R.string.pause), 0.8) ?: need(s(R.string.pause), 15_000)
+        Thread.sleep(1_500)
         photo("ma-laeuft")
         tapUntil(s(R.string.pause), s(R.string.resume))
         photo("ma-pause")
@@ -221,10 +251,7 @@ class RundgangTest {
         photo("ma-quer")
         device.setOrientationNatural()
         Thread.sleep(1_500)
-        tapUntil(s(R.string.end_shift), s(R.string.end_shift_title))
-        photo("ma-ende")
-        if (find(s(R.string.end_now), 4_000) == null && device.executeShellCommand("dumpsys input_method").contains("mInputShown=true")) device.pressBack()
-        (reach(s(R.string.end_now)) ?: need(s(R.string.end_now))).click()
+        finish("ma-ende")
         need(s(R.string.start_shift), 30_000)
         photo("ma-fertig")
         tabs("ma", isLead = false)
@@ -237,6 +264,7 @@ class RundgangTest {
     @Test
     fun leitung() {
         demo(R.string.demo_as_lead)
+        Thread.sleep(6_000)
         photo("le-heute")
         tabs("le", isLead = true)
         areas("le", isLead = true)

@@ -2,6 +2,11 @@
 <!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->
 <resources>
     <string name="welcome_claim">Смены, которые просто идут.</string>
+    <string name="ready">Готово</string>
+    <string name="up_next">Дальше</string>
+    <string name="route">Маршрут</string>
+    <string name="start_elsewhere">Начать в другом месте</string>
+    <string name="start_named">Начать: %1$s</string>
     <string name="quick_access">Быстрый доступ</string>
     <string name="choose_site">Выбери объект</string>
     <string name="no_site_yet">Объекта ещё нет.</string>
@@ -121,7 +126,6 @@
     <string name="hello_name">Привет, %1$s</string>
     <string name="where_today">Где ты работаешь?</string>
     <string name="start_shift">Начать смену</string>
-    <string name="start_hint">Одно касание, и время пошло.</string>
     <string name="running_since">Идёт с %1$s</string>
     <string name="paused_since">Перерыв с %1$s</string>
     <string name="break_total">Перерыв %1$s</string>
@@ -137,11 +141,10 @@
     <string name="note_optional">Заметка для руководителя, если хочешь</string>
     <string name="end_now">Закончить сейчас</string>
     <string name="today_shifts">Отработано сегодня</string>
-    <string name="today_plan">Запланировано на сегодня</string>
     <string name="my_shift">Моя смена</string>
     <string name="location_none">Местоположение не найдено. Смена записана без него.</string>
     <string name="location_title">Местоположение в начале и в конце</string>
-    <string name="location_what">Fendara записывает твоё местоположение ровно два раза: в момент начала смены и в момент её окончания.</string>
+    <string name="location_what">Fendara записывает твоё местоположение, когда ты начинаешь и заканчиваешь смену. В остальных случаях только когда оно нужно тебе самому, например при обходе или для заказов рядом.</string>
     <string name="location_why">Зачем: местоположение сохраняется вместе со сменой. Руководство твоей компании видит, что начало и конец были на объекте. Его видишь ты и руководство твоей компании.</string>
     <string name="location_never">Никогда в фоне, никогда при закрытом приложении, без истории перемещений. Без рекламы, без продажи третьим лицам.</string>
     <string name="location_optional">Ты можешь отказаться. Тогда смена запишется без местоположения, всё остальное работает как обычно. Изменить это можно в любой момент: Ещё, Местоположение.</string>

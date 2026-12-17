@@ -3,6 +3,11 @@
 <resources>
     <string name="app_name" translatable="false">Fendara</string>
     <string name="welcome_claim">Schichten, die einfach laufen.</string>
+    <string name="ready">Bereit</string>
+    <string name="up_next">Als Nächstes</string>
+    <string name="route">Route</string>
+    <string name="start_elsewhere">Woanders starten</string>
+    <string name="start_named">%1$s starten</string>
     <string name="quick_access">Schnellzugriff</string>
     <string name="choose_site">Objekt wählen</string>
     <string name="no_site_yet">Es gibt noch kein Objekt.</string>
@@ -122,7 +127,6 @@
     <string name="hello_name">Hallo, %1$s</string>
     <string name="where_today">Wo arbeitest du?</string>
     <string name="start_shift">Schicht starten</string>
-    <string name="start_hint">Ein Tipp, und die Zeit läuft.</string>
     <string name="running_since">Läuft seit %1$s Uhr</string>
     <string name="paused_since">Pause seit %1$s Uhr</string>
     <string name="break_total">Pause %1$s</string>
@@ -138,11 +142,10 @@
     <string name="note_optional">Notiz für die Leitung, wenn du magst</string>
     <string name="end_now">Jetzt beenden</string>
     <string name="today_shifts">Heute gearbeitet</string>
-    <string name="today_plan">Heute geplant</string>
     <string name="my_shift">Meine Schicht</string>
     <string name="location_none">Kein Standort gefunden. Die Schicht wird ohne Standort erfasst.</string>
     <string name="location_title">Standort bei Start und Ende</string>
-    <string name="location_what">Fendara erfasst deinen Standort genau zweimal: in dem Moment, in dem du eine Schicht startest, und in dem Moment, in dem du sie beendest.</string>
+    <string name="location_what">Fendara hält deinen Standort fest, wenn du eine Schicht startest und wenn du sie beendest. Sonst nur, wenn du ihn selbst brauchst, zum Beispiel beim Rundgang oder für Aufträge in deiner Nähe.</string>
     <string name="location_why">Wozu: Der Standort wird mit der Schicht gespeichert. So sieht die Leitung deiner Firma, dass Start und Ende am Einsatzort waren. Sichtbar ist er für dich und für die Leitung deiner Firma.</string>
     <string name="location_never">Nie im Hintergrund, nie bei geschlossener App, kein Bewegungsverlauf. Keine Werbung, kein Verkauf an Dritte.</string>
     <string name="location_optional">Du kannst ablehnen. Dann wird deine Schicht ohne Standort erfasst, alles andere funktioniert wie gewohnt. Ändern kannst du das jederzeit unter Mehr, Standort.</string>

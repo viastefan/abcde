@@ -14,6 +14,11 @@ LANGS = ["de", "en", "pl", "ru"]
 S = {
     # ── Startbildschirm, Heute, Mehr (wie iPhone) ───────────────────────
     "welcome_claim": ["Schichten, die einfach laufen.", "Shifts that simply run.", "Zmiany, które po prostu działają.", "Смены, которые просто идут."],
+    "ready": ["Bereit", "Ready", "Gotowe", "Готово"],
+    "up_next": ["Als Nächstes", "Up next", "Następna", "Дальше"],
+    "route": ["Route", "Directions", "Trasa", "Маршрут"],
+    "start_elsewhere": ["Woanders starten", "Start elsewhere", "Zacznij gdzie indziej", "Начать в другом месте"],
+    "start_named": ["%1$s starten", "Start %1$s", "Zacznij: %1$s", "Начать: %1$s"],
     "quick_access": ["Schnellzugriff", "Quick access", "Szybki dostęp", "Быстрый доступ"],
     "choose_site": ["Objekt wählen", "Choose a site", "Wybierz obiekt", "Выбери объект"],
     "no_site_yet": ["Es gibt noch kein Objekt.", "There is no site yet.", "Nie ma jeszcze obiektu.", "Объекта ещё нет."],
@@ -203,12 +208,6 @@ S = {
     "hello_name": ["Hallo, %1$s", "Hello, %1$s", "Cześć, %1$s", "Привет, %1$s"],
     "where_today": ["Wo arbeitest du?", "Where are you working?", "Gdzie pracujesz?", "Где ты работаешь?"],
     "start_shift": ["Schicht starten", "Start shift", "Zacznij zmianę", "Начать смену"],
-    "start_hint": [
-        "Ein Tipp, und die Zeit läuft.",
-        "One tap and the clock runs.",
-        "Jedno dotknięcie i czas biegnie.",
-        "Одно касание, и время пошло.",
-    ],
     "running_since": ["Läuft seit %1$s Uhr", "Running since %1$s", "Trwa od %1$s", "Идёт с %1$s"],
     "paused_since": ["Pause seit %1$s Uhr", "On break since %1$s", "Przerwa od %1$s", "Перерыв с %1$s"],
     "break_total": ["Pause %1$s", "Break %1$s", "Przerwa %1$s", "Перерыв %1$s"],
@@ -229,7 +228,6 @@ S = {
     "note_optional": ["Notiz für die Leitung, wenn du magst", "Note for your manager, if you like", "Notatka dla kierownika, jeśli chcesz", "Заметка для руководителя, если хочешь"],
     "end_now": ["Jetzt beenden", "End now", "Zakończ teraz", "Закончить сейчас"],
     "today_shifts": ["Heute gearbeitet", "Worked today", "Dzisiaj przepracowane", "Отработано сегодня"],
-    "today_plan": ["Heute geplant", "Planned today", "Zaplanowane na dziś", "Запланировано на сегодня"],
     "my_shift": ["Meine Schicht", "My shift", "Moja zmiana", "Моя смена"],
     "location_none": [
         "Kein Standort gefunden. Die Schicht wird ohne Standort erfasst.",
@@ -246,10 +244,10 @@ S = {
         "Местоположение в начале и в конце",
     ],
     "location_what": [
-        "Fendara erfasst deinen Standort genau zweimal: in dem Moment, in dem du eine Schicht startest, und in dem Moment, in dem du sie beendest.",
-        "Fendara records your location exactly twice: at the moment you start a shift and at the moment you end it.",
-        "Fendara zapisuje twoją lokalizację dokładnie dwa razy: w chwili rozpoczęcia zmiany i w chwili jej zakończenia.",
-        "Fendara записывает твоё местоположение ровно два раза: в момент начала смены и в момент её окончания.",
+        "Fendara hält deinen Standort fest, wenn du eine Schicht startest und wenn du sie beendest. Sonst nur, wenn du ihn selbst brauchst, zum Beispiel beim Rundgang oder für Aufträge in deiner Nähe.",
+        "Fendara records your location when you start a shift and when you end it. Otherwise only when you need it yourself, for example on a walkthrough or for jobs near you.",
+        "Fendara zapisuje twoją lokalizację, gdy zaczynasz zmianę i gdy ją kończysz. Poza tym tylko wtedy, gdy sam jej potrzebujesz, na przykład przy obchodzie albo przy zleceniach w pobliżu.",
+        "Fendara записывает твоё местоположение, когда ты начинаешь и заканчиваешь смену. В остальных случаях только когда оно нужно тебе самому, например при обходе или для заказов рядом.",
     ],
     "location_why": [
         "Wozu: Der Standort wird mit der Schicht gespeichert. So sieht die Leitung deiner Firma, dass Start und Ende am Einsatzort waren. Sichtbar ist er für dich und für die Leitung deiner Firma.",

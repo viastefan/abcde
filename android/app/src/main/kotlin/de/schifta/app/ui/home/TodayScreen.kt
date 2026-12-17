@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -35,16 +34,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -70,12 +66,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.schifta.app.R
 import de.schifta.app.core.Fmt
 import de.schifta.app.core.ProfileResponse
-import de.schifta.app.core.ScheduleEntry
 import de.schifta.app.core.ServerClock
 import de.schifta.app.core.Shift
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.components.Avatar
-import de.schifta.app.ui.components.PauseGlyph
 import de.schifta.app.ui.components.Pill
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.QuietButton
@@ -308,38 +302,59 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null) {
     val openToday = planToday.filter { it.id !in doneIds }
     val siteNames = company?.company?.sites.orEmpty().map { it.name }.filter { it.isNotBlank() }.distinct()
 
-    var label by rememberSaveable { mutableStateOf(vm.settings.lastLabel) }
-    // Ein einziges Objekt braucht keine Wahl. Ohne Objekt startet nichts, das prüft auch der Server.
-    val chosen = label?.takeIf { it in siteNames } ?: siteNames.singleOrNull()
+    // Was als Nächstes dran ist: selbst gewählt, sonst der Plan von heute, sonst das letzte Objekt.
+    var picked by rememberSaveable { mutableStateOf<String?>(null) }
+    val clock = Fmt.time(java.time.Instant.ofEpochMilli(ServerClock.now()).toString())
+    val next = (openToday.firstOrNull { it.endTime.isNullOrBlank() || it.endTime < it.startTime || it.endTime > clock } ?: openToday.firstOrNull()).takeIf { picked == null || picked !in siteNames }
+    val chosen = picked?.takeIf { it in siteNames } ?: next?.place ?: vm.settings.lastLabel?.takeIf { it in siteNames } ?: siteNames.singleOrNull()
     var pick by rememberSaveable { mutableStateOf(false) }
     val start: (String) -> Unit = { site -> gate.run { withLocation -> vm.startShift(site, withLocation) } }
     var stopSheet by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(active?.id) { if (active != null) picked = null }
 
-    when {
-        shifts == null && error != null -> SoftCard {
+    if (shifts == null && error != null) {
+        SoftCard {
             Text(error?.asText().orEmpty(), style = MaterialTheme.typography.bodyLarge, color = c.ink)
             VSpace(16.dp)
             QuietButton(stringResource(R.string.retry), { vm.shifts.refresh() })
         }
-        shifts == null -> SoftCard {
-            LoadingBox()
+    } else if (shifts == null || (active == null && company == null)) {
+        SoftCard { LoadingBox() }
+    } else {
+        SoftCard(padding = PaddingValues(10.dp)) {
+            Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 14.dp)) {
+                Text(stringResource(R.string.tab_today), style = MaterialTheme.typography.headlineMedium, color = c.ink)
+                Text(Fmt.dayLong(today, appLocale()), style = MaterialTheme.typography.bodyMedium, color = c.soft)
+            }
+            when {
+                active != null -> ActiveCard(
+                    shift = active,
+                    busy = busy,
+                    onPause = { vm.pauseShift(active.id) },
+                    onResume = { vm.resumeShift(active.id) },
+                    onStop = { stopSheet = true },
+                )
+                siteNames.isEmpty() -> NoSiteCard(onAddSite)
+                chosen != null -> NextShiftCard(
+                    name = chosen,
+                    entry = next,
+                    site = company?.company?.sites.orEmpty().firstOrNull { it.name.equals(chosen, ignoreCase = true) },
+                    busy = busy,
+                    onStart = { start(chosen) },
+                )
+                else -> PrimaryButton(stringResource(R.string.choose_site), { pick = true })
+            }
+            val rest = openToday.filter { it.id != next?.id || active != null }.filterNot { active != null && it.place.equals(active.label.orEmpty().trim(), ignoreCase = true) }
+            rest.forEach { e ->
+                VSpace(10.dp)
+                PlanCard(e, onStart = if (active == null && !busy) ({ start(e.place) }) else null)
+            }
+            if (active == null && siteNames.size > 1 && chosen != null) {
+                Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.Center) {
+                    TextKey(stringResource(R.string.start_elsewhere), { pick = true }, color = c.soft)
+                }
+            }
         }
-        active == null -> IdleCard(
-            known = company != null,
-            hasSites = siteNames.isNotEmpty(),
-            chosen = chosen,
-            onChoose = { pick = true },
-            onAddSite = onAddSite,
-            busy = busy,
-            onStart = { if (chosen != null) start(chosen) else pick = true },
-        )
-        else -> ActiveCard(
-            shift = active,
-            busy = busy,
-            onPause = { vm.pauseShift(active.id) },
-            onResume = { vm.resumeShift(active.id) },
-            onStop = { stopSheet = true },
-        )
     }
 
     if (doneToday.isNotEmpty()) {
@@ -351,17 +366,6 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null) {
         }
     }
 
-    if (openToday.isNotEmpty()) {
-        VSpace(28.dp)
-        SectionTitle(stringResource(R.string.today_plan))
-        VSpace(12.dp)
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            openToday.forEach { e ->
-                PlanCard(e, onStart = if (active == null && !busy) ({ gate.run { withLocation -> vm.startShift(e.place, withLocation) } }) else null)
-            }
-        }
-    }
-
     if (pick) {
         SchiftaSheet(onDismiss = { pick = false }, title = stringResource(R.string.where_today)) {
             RowGroup {
@@ -370,14 +374,14 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null) {
                         Modifier
                             .fillMaxWidth()
                             .clickable(role = Role.RadioButton) {
-                                label = name
+                                picked = name
                                 pick = false
                             }
                             .heightIn(min = 64.dp)
                             .padding(horizontal = 18.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Image(painterResource(R.drawable.i3d_objekte), contentDescription = null, modifier = Modifier.size(34.dp))
+                        SiteMark(name, size = 40.dp)
                         Spacer(Modifier.width(14.dp))
                         Text(name, style = MaterialTheme.typography.titleMedium, color = c.ink, modifier = Modifier.weight(1f))
                         if (name == chosen) StatusDot(c.accent, size = 12.dp)
@@ -405,106 +409,16 @@ private fun de.schifta.app.ui.UiText.asText(): String = when (this) {
     is de.schifta.app.ui.UiText.Res -> stringResource(id)
 }
 
-/** Karte „Heute": wo, dann starten. */
+/** Noch kein Objekt: dann gibt es nichts zu starten. */
 @Composable
-private fun IdleCard(
-    known: Boolean,
-    hasSites: Boolean,
-    chosen: String?,
-    onChoose: () -> Unit,
-    onAddSite: (() -> Unit)?,
-    busy: Boolean,
-    onStart: () -> Unit,
-) {
+private fun NoSiteCard(onAddSite: (() -> Unit)?) {
     val c = Schifta.colors
-    SoftCard(padding = PaddingValues(12.dp)) {
-        Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 14.dp)) {
-            Text(stringResource(R.string.tab_today), style = MaterialTheme.typography.headlineMedium, color = c.ink)
-            Text(Fmt.dayLong(Fmt.today(), appLocale()), style = MaterialTheme.typography.bodyMedium, color = c.soft)
-        }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(if (c.isDark) c.fill else c.paper).padding(18.dp)) {
-            if (known && !hasSites) {
-                Text(stringResource(R.string.no_site_yet), style = MaterialTheme.typography.titleLarge, color = c.ink)
-                Text(stringResource(R.string.no_site_text), style = MaterialTheme.typography.bodyMedium, color = c.soft, modifier = Modifier.padding(top = 4.dp))
-                if (onAddSite != null) {
-                    VSpace(16.dp)
-                    PrimaryButton(stringResource(R.string.add_site), onAddSite)
-                }
-            } else {
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onChoose).padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Image(painterResource(R.drawable.i3d_objekte), contentDescription = null, modifier = Modifier.size(44.dp))
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(chosen ?: stringResource(R.string.where_today), style = MaterialTheme.typography.titleLarge, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(stringResource(if (chosen == null) R.string.choose_site else R.string.start_hint), style = MaterialTheme.typography.bodyMedium, color = c.soft)
-                    }
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = c.faint, modifier = Modifier.size(22.dp))
-                }
-                VSpace(16.dp)
-                PrimaryButton(stringResource(R.string.start_shift), onStart, loading = busy, enabled = known)
-            }
-        }
-    }
-}
-
-@Composable
-private fun ActiveCard(shift: Shift, busy: Boolean, onPause: () -> Unit, onResume: () -> Unit, onStop: () -> Unit) {
-    val c = Schifta.colors
-    var now by remember { mutableLongStateOf(ServerClock.now()) }
-    LaunchedEffect(shift.id, shift.status) {
-        while (true) {
-            now = ServerClock.now()
-            delay(1000)
-        }
-    }
-    val paused = shift.isPaused
-    SoftCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            StatusDot(if (paused) c.pause else c.live, size = 12.dp)
-            Spacer(Modifier.width(10.dp))
-            Text(
-                if (paused) {
-                    stringResource(R.string.paused_since, Fmt.time(shift.openBreakStart))
-                } else {
-                    stringResource(R.string.running_since, Fmt.time(shift.startAt))
-                },
-                style = MaterialTheme.typography.titleMedium,
-                color = c.ink,
-            )
-        }
-        VSpace(8.dp)
-        Text(
-            Fmt.clock(shift.netMs(now)),
-            style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
-            color = c.ink,
-            maxLines = 1,
-        )
-        val detail = listOfNotNull(
-            shift.label?.takeIf { it.isNotBlank() },
-            shift.breakMs(now).takeIf { it >= 60_000 }?.let { stringResource(R.string.break_total, Fmt.duration(it)) },
-        )
-        if (detail.isNotEmpty()) {
-            Text(detail.joinToString(", "), style = MaterialTheme.typography.bodyLarge, color = c.soft)
-        }
-        VSpace(20.dp)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            QuietButton(
-                text = stringResource(if (paused) R.string.resume else R.string.pause),
-                onClick = if (paused) onResume else onPause,
-                modifier = Modifier.weight(1f),
-                enabled = !busy,
-                leading = {
-                    if (paused) {
-                        Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(22.dp))
-                    } else {
-                        PauseGlyph(if (busy) c.faint else c.ink)
-                    }
-                },
-            )
-            PrimaryButton(stringResource(R.string.end_shift), onStop, Modifier.weight(1f), enabled = !busy)
+    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Text(stringResource(R.string.no_site_yet), style = MaterialTheme.typography.titleLarge, color = c.ink)
+        Text(stringResource(R.string.no_site_text), style = MaterialTheme.typography.bodyMedium, color = c.soft, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
+        if (onAddSite != null) {
+            VSpace(8.dp)
+            PrimaryButton(stringResource(R.string.add_site), onAddSite)
         }
     }
 }
@@ -537,59 +451,5 @@ private fun StopSheet(shift: Shift, onDismiss: () -> Unit, onConfirm: (String?, 
         SchiftaField(note, { note = it.take(300) }, stringResource(R.string.note_optional), singleLine = false)
         VSpace(24.dp)
         PrimaryButton(stringResource(R.string.end_now), { onConfirm(condition, note.trim().ifBlank { null }) })
-    }
-}
-
-@Composable
-fun ShiftCard(shift: Shift, showDay: String? = null) {
-    val c = Schifta.colors
-    SoftCard(padding = PaddingValues(horizontal = 20.dp, vertical = 16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                if (showDay != null) {
-                    Text(showDay, style = MaterialTheme.typography.bodyMedium, color = c.soft)
-                }
-                Text(
-                    stringResource(R.string.time_range, Fmt.time(shift.startAt), Fmt.time(shift.endAt)),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = c.ink,
-                )
-                shift.label?.takeIf { it.isNotBlank() }?.let {
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-            }
-            Spacer(Modifier.width(12.dp))
-            Text(Fmt.duration(shift.netMs()), style = MaterialTheme.typography.titleMedium, color = c.ink)
-        }
-    }
-}
-
-/** [onStart]: startet genau diesen Einsatz, ohne erst ein Objekt zu wählen. */
-@Composable
-fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null) {
-    val c = Schifta.colors
-    SoftCard(padding = PaddingValues(horizontal = 20.dp, vertical = 16.dp)) {
-        Text(
-            if (entry.endTime.isNullOrBlank()) {
-                stringResource(R.string.time_from, entry.startTime)
-            } else {
-                stringResource(R.string.time_range, entry.startTime, entry.endTime)
-            },
-            style = MaterialTheme.typography.titleMedium,
-            color = c.ink,
-        )
-        Text(entry.title, style = MaterialTheme.typography.bodyLarge, color = c.ink)
-        val extra = listOfNotNull(entry.label?.takeIf { it.isNotBlank() && it != entry.title }, entry.note?.takeIf { it.isNotBlank() })
-        if (extra.isNotEmpty()) {
-            Text(extra.joinToString("\n"), style = MaterialTheme.typography.bodyMedium, color = c.soft)
-        }
-        if (onStart != null) {
-            VSpace(12.dp)
-            QuietButton(
-                text = stringResource(R.string.start_shift),
-                onClick = onStart,
-                leading = { Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(22.dp)) },
-            )
-        }
     }
 }

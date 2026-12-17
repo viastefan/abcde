@@ -3,6 +3,7 @@
  * (16.12.2026): was gilt, was wartet, was die Prüfung bemerkt hat und was im
  * Protokoll steht. Lesen nur die Person selbst und ihre Leitung.
  */
+import { readableSummary } from "./readable";
 import { listAmendments, type Amendment } from "./amendments";
 import { companyById, companyMembers } from "./company";
 import { berlinDateStr } from "./planist";
@@ -66,7 +67,7 @@ export async function termsView(company: Company, person: StoredUser): Promise<W
   };
 }
 
-const line = (e: ProtocolEntry) => ({ no: e.seq, at: e.at, text: e.summary, by: e.actorName || "Fendara", sum: shortChecksum(e.checksum) });
+const line = (e: ProtocolEntry) => ({ no: e.seq, at: e.at, text: readableSummary(e.summary), by: e.actorName || "Fendara", sum: shortChecksum(e.checksum) });
 
 export async function protectionFor(company: Company, me: StoredUser, lead: boolean) {
   const mine = me.email.toLowerCase();

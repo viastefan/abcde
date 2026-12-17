@@ -40,12 +40,6 @@ const CAT_TONE: Record<MaterialCategory, string> = {
   sonstiges: "tg-grey",
 };
 
-const STATUS_TONE: Record<MaterialStatus, string> = {
-  offen: "tg-grey",
-  bestellt: "tg-teal",
-  erledigt: "tg-green",
-};
-
 const ICON: Record<MaterialCategory, ReactNode> = {
   material: <path d="M9 3h6v3l2 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9l2-3V3Zm-2 9h10" />,
   geraete: <path d="M14.5 5.5a4 4 0 0 0-5.3 5.3L4 16l4 4 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6Z" />,
@@ -352,27 +346,20 @@ export default function MaterialsView() {
         <ul className="mt-4 flex flex-col gap-3">
           {shown.map((o) => {
             const cat = (o.category || "material") as MaterialCategory;
-            const sub = [o.urgent ? "Dringend" : "", o.siteName || "Alle Objekte", isLead ? o.userName : "", dateLabel(o.createdAt), o.note ? `„${o.note}"` : ""].filter(Boolean).join(", ");
             return (
-              <li key={o.id} className={`mom-card rounded-[26px] p-4 sm:p-5 ${o.status === "erledigt" ? "opacity-70" : ""}`}>
-                <div className="flex items-start gap-3.5">
-                  <span className={`tg ${CAT_TONE[cat]} grid h-11 w-11 shrink-0 place-items-center rounded-full`}>
-                    <span className="tg-ic">
-                      <CatIcon c={cat} />
-                    </span>
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="text-[17px] font-extrabold leading-snug tracking-tight">
-                        {o.items.map((i) => `${i.label}${i.qty ? ` × ${i.qty}` : ""}`).join(", ")}
-                      </p>
-                      <span className={`tg ${STATUS_TONE[o.status]} shrink-0 rounded-full px-3 py-1 text-[15px] font-bold`}>
-                        {MATERIAL_STATUS_LABELS[o.status]}
-                      </span>
-                    </div>
-                    <p className="mt-1 truncate text-[16px] font-semibold text-soft">{sub}</p>
-                  </div>
+              <li key={o.id} className={`mo ${o.status === "erledigt" ? "is-done" : ""}`}>
+                <div className="mo-top">
+                  <span className="mo-pic">{cat === "material" ? <img src="/icons3d/putzmittel.png" alt="" /> : <CatIcon c={cat} />}</span>
+                  <ul>{o.items.map((i, n) => <li key={n}><b>{i.label}</b><em>{i.qty || 1} ×</em></li>)}</ul>
                 </div>
+                {o.note && <p className="mo-note">{o.note}</p>}
+                <ol className={`mo-way ${o.urgent && o.status !== "erledigt" ? "is-urgent" : ""}`}>
+                  {(["offen", "bestellt", "erledigt"] as MaterialStatus[]).map((s, i, all) => {
+                    const at = all.indexOf(o.status);
+                    return <li key={s} className={`${i <= at ? "is-on" : ""} ${i === at ? "is-now" : ""}`}>{i === 0 ? (at === 0 && o.urgent ? "Dringend" : "Gemeldet") : i === 1 ? "Bestellt" : "Ist da"}</li>;
+                  })}
+                </ol>
+                <p className="mo-who"><b>{o.siteName || "Alle Objekte"}</b>{[isLead ? o.userName : "", dateLabel(o.createdAt)].filter(Boolean).join(", ")}</p>
 
                 {isLead ? (
                   <div className="cal2-seg mt-4" role="radiogroup" aria-label="Status setzen">
@@ -394,7 +381,7 @@ export default function MaterialsView() {
                     <button
                       onClick={() => void cancel(o.id)}
                       disabled={busy}
-                      className="ml-[58px] mt-3 rounded-full bg-fill px-4 py-2 text-[15px] font-bold text-soft transition hover:text-danger disabled:opacity-50"
+                      className="mo-back"
                     >
                       Zurückziehen
                     </button>
