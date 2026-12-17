@@ -23,7 +23,7 @@ struct TaskThumb: View {
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(alignment: .topLeading) {
             if photo.kind == "soll" {
-                Text(T("Soll")).font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph)
+                Text(T("So soll es sein")).font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph)
                     .padding(.horizontal, 8).padding(.vertical, 4).background(Palette.live, in: Capsule()).padding(6)
             } else if photo.kind == "schaden" {
                 Text(T("Schaden")).font(.pt(14, .heavy)).foregroundStyle(.white)

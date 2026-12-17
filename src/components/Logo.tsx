@@ -17,8 +17,7 @@ export default function Logo({ size = 32, tone = "dark", className = "" }: { siz
 }
 
 /**
- * Laden (Stefan, 17.12.2026, 13:41 Uhr): das S malt sich in einem Zug, ein Licht läuft darüber, dann zieht es
- * weiter und beginnt neu. Auf jedem Gerät gleich. Die Iris steht nur noch für Aven.
+ * Laden (Stefan, 17.12.2026, 19:37 Uhr, ersetzt das Malen): das S steht ruhig da, ohne Zeichnen und ohne Bewegung. Auf jedem Gerät gleich. Die Iris steht nur noch für Aven.
  */
 export function LogoLoader({ size = 48, once = false, className = "" }: { size?: number; once?: boolean; className?: string }) {
   const id = useId().replace(/:/g, "");
@@ -37,10 +36,9 @@ export function LogoLoader({ size = 48, once = false, className = "" }: { size?:
         </mask>
         <linearGradient id={`${id}l`} x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".7" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
       </defs>
-      <g mask={`url(#${id}m)`}>
+      <g>
         <image href="/brand/stundello-s.png" width={S_W} height={S_H} preserveAspectRatio="none" className="ll-farbe" />
         <path d={S_PATH} fill="#fff" className="ll-weiss" />
-        <g clipPath={`url(#${id}s)`}><rect x="-500" y="-60" width="440" height="1160" fill={`url(#${id}l)`} className="ll-licht" /></g>
       </g>
     </svg>
   );
