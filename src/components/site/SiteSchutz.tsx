@@ -88,6 +88,7 @@ export default function SiteSchutz() {
                   </li>
                 ))}
               </ol>
+              <div className="s2-fuss"><span className="s2-ok"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 8.5 6.5 11.5 12.5 5" /></svg></span>{t("site.schutz.g.kette")}<code>a3f9 · 7c21 · e04b</code></div>
             </div>
           </div>
         </article>

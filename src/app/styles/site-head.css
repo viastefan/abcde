@@ -5819,3 +5819,41 @@ html.is-sub:not(#_):not(#__):not(#___) .site-scope main h1 + p { font-size: 18px
 }
 /* Team mit drei Personen (Kerstin dazu, 17.12. 18:10): Netzwerk-Karte als ganze Zeile darunter. */
 html:not(#_) .site-scope main .un-team .un-netz { grid-column: 1 / -1; min-height: 0 !important; }
+
+/* Ladehülle der Unterseiten: ruhige Platzhalter an der Stelle der H1, damit der Wechsel sofort passiert. */
+.site-scope .sl-hull { display: grid; gap: 14px; padding-top: clamp(118px, 12vw, 150px); min-height: 70vh; }
+.site-scope .sl-z { display: block; height: 18px; width: min(560px, 80%); border-radius: 6px; background: rgba(13,23,66,.06); animation: sl-puls 1.2s ease-in-out infinite; }
+.site-scope .sl-z.sl-h1 { height: 44px; width: min(620px, 88%); }
+.site-scope .sl-z.sl-kurz { width: min(380px, 60%); }
+.site-scope .sl-z.sl-p { margin-top: 6px; }
+html.dark .site-scope .sl-z { background: rgba(255,255,255,.07); }
+@keyframes sl-puls { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .site-scope .sl-z { animation: none; } }
+@media (max-width: 760px) { .site-scope .sl-hull { padding-top: 96px; } .site-scope .sl-z.sl-h1 { height: 34px; } }
+
+/* ===== 17.12. 18:25 Protokoll-Grafik modern (Stefan): helle Karte, ruhige Zeitleiste, Prüfketten-Fuß. ===== */
+html:not(#_):not(#__) .site-scope main .s2-log { padding: 18px 18px 14px !important; border-radius: 6px !important; background: #fff !important; box-shadow: 0 1px 1px rgba(13,23,66,.03), 0 18px 40px -24px rgba(13,23,66,.22), inset 0 0 0 1px rgba(13,23,66,.07) !important; }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-kopf { display: flex; align-items: center; gap: 8px; padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px solid rgba(13,23,66,.07); }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-kopf > span { flex: 1; min-width: 0; overflow: visible !important; text-overflow: clip !important; white-space: normal !important; font-size: 13px; font-weight: 600; line-height: 1.25; color: rgba(13,23,66,.62); }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-kopf em { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 99px; background: rgba(13,23,66,.06); font-style: normal; font-size: 12px; font-weight: 650; color: #0d1742; }
+html:not(#_):not(#__) .site-scope main .s2-log ol { position: relative; display: grid; gap: 0; margin: 0; padding: 4px 0 0; }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-r { display: grid; grid-template-columns: 46px 22px 1fr; align-items: start; column-gap: 10px; padding: 10px 0; }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-r time { padding-top: 1px; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; color: rgba(13,23,66,.55); }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-pt { position: relative; justify-self: center; width: 10px; height: 10px; margin-top: 4px; border-radius: 99px; box-shadow: 0 0 0 4px rgba(13,23,66,.05); }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-r:not(:last-child) .s2-pt::after { content: ""; position: absolute; left: 4px; top: 16px; width: 2px; height: 34px; border-radius: 2px; background: linear-gradient(rgba(13,23,66,.14), rgba(13,23,66,.04)); }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-rt b { display: block; font-size: 14.5px; font-weight: 650; color: #0d1742; }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-rt small { display: block; margin-top: 2px; font-size: 12.5px; color: rgba(13,23,66,.5); }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-fuss { display: flex; align-items: center; gap: 7px; margin-top: 6px; padding-top: 12px; border-top: 1px solid rgba(13,23,66,.07); font-size: 12.5px; font-weight: 620; color: #0d1742; }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-ok { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 99px; background: #18a058; color: #fff; }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-fuss code { margin-left: auto; font: 500 11.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: rgba(13,23,66,.42); letter-spacing: .02em; }
+html.dark:not(#_):not(#__) .site-scope main .s2-log { background: rgba(255,255,255,.05) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1) !important; }
+html.dark:not(#_):not(#__) .site-scope main .s2-log :is(.s2-kopf, .s2-fuss) { border-color: rgba(255,255,255,.1); }
+html.dark:not(#_):not(#__) .site-scope main .s2-log .s2-kopf > span, html.dark:not(#_):not(#__) .site-scope main .s2-log time, html.dark:not(#_):not(#__) .site-scope main .s2-log .s2-rt small, html.dark:not(#_):not(#__) .site-scope main .s2-log .s2-fuss code { color: rgba(255,255,255,.55); }
+html.dark:not(#_):not(#__) .site-scope main .s2-log :is(.s2-rt b, .s2-fuss, .s2-kopf em) { color: #fff; }
+html.dark:not(#_):not(#__) .site-scope main .s2-log .s2-kopf em { background: rgba(255,255,255,.1); }
+html.dark:not(#_):not(#__) .site-scope main .s2-log .s2-pt { box-shadow: 0 0 0 4px rgba(255,255,255,.08); }
+html.dark:not(#_):not(#__) .site-scope main .s2-log .s2-r:not(:last-child) .s2-pt::after { background: linear-gradient(rgba(255,255,255,.2), rgba(255,255,255,.05)); }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-kopf > :first-child { flex: 0 0 auto !important; width: auto !important; }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-kopf > span:not(:first-child) { white-space: nowrap !important; }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-kopf > :first-child { width: 24px !important; height: 24px; display: grid; place-items: center; margin-right: 2px; }
+html:not(#_):not(#__) .site-scope main .s2-log .s2-kopf > span:not(:first-child) { font-size: 12.5px !important; margin-right: 6px; }
