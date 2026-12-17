@@ -1817,3 +1817,8 @@
 "So sehen dich Team und Marktplatz" = "Так тебя видят команда и биржа";
 "Ein Satz über dich" = "Одно предложение о себе";
 "Die Karte oben ist die Vorschau: so sehen dich Team und Leitung, wenn sie auf dein Profil tippen." = "Карточка выше и есть предпросмотр: так тебя видят команда и руководство, когда открывают профиль.";
+
+/* Nachrichten-Container auf Heute (17.12.2026) */
+"1 weitere" = "Ещё 1";
+"%d weitere" = "Ещё %d";
+"Ausblenden" = "Скрыть";

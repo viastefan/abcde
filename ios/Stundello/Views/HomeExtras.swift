@@ -132,28 +132,6 @@ struct NewsStrip: View {
         return .general
     }
 
-    private func color(_ t: Tone) -> Color {
-        switch t {
-        case .urgent: return Color(hex: 0xD93A2B)
-        // Nur Markentöne (17.12.2026): Blau, Navy, Cyan. Rot bleibt allein dem Dringenden.
-        case .money, .plan: return Color(light: 0x0A60E8, dark: 0x6CA8FF)
-        case .team: return Color(light: 0x0057D6, dark: 0x7CC4FF)
-        case .reward: return Color(light: 0x00A0DC, dark: 0x5FD0FF)
-        case .general: return Color(light: 0x16307A, dark: 0xAAB8E8)
-        }
-    }
-
-    private func symbol(_ t: Tone) -> String {
-        switch t {
-        case .urgent: return "exclamationmark.triangle.fill"
-        case .money: return "eurosign.circle.fill"
-        case .plan: return "calendar"
-        case .team: return "person.2.fill"
-        case .reward: return "star.fill"
-        case .general: return "bell.fill"
-        }
-    }
-
     /// Dringendes zuerst, dann nach Zeit; höchstens drei Streifen.
     private var visible: [AppNotification] {
         // Belohnungen erst, wenn es ein Objekt und damit Arbeit gibt.
@@ -168,59 +146,132 @@ struct NewsStrip: View {
 
     private var hasContent: Bool { state.chatUnread > 0 || !visible.isEmpty }
 
+    /// Eine Zeile im gemeinsamen Container: Chat oder Nachricht.
+    private struct Line: Identifiable {
+        let id: String
+        let title: String
+        let text: String?
+        /// Gehört die Nachricht zu einem Objekt, steht dessen Bild davor (sonst sein Zeichen); sonst nichts.
+        let site: String?
+        let urgent: Bool
+        let open: () -> Void
+        let dismiss: (() -> Void)?
+    }
+
+    /// Das Objekt, um das es geht: Verweis auf ein Objekt, sonst der längste Objektname im Text.
+    private func site(_ n: AppNotification) -> String? {
+        let names = state.sites.map(\.name).filter { !$0.isEmpty }
+        if let ref = n.ref, (ref.type ?? "").lowercased().contains("site"), let id = ref.id?.lowercased(),
+           let hit = names.first(where: { $0.lowercased() == id }) { return hit }
+        let text = ((n.title ?? "") + " " + (n.body ?? "")).lowercased()
+        return names.filter { text.contains($0.lowercased()) }.max(by: { $0.count < $1.count })
+    }
+
+    /// Dringendes zuerst, dann der Chat, dann der Rest.
+    private var lines: [Line] {
+        let urgent = visible.filter { tone($0) == .urgent }
+        let rest = visible.filter { tone($0) != .urgent }
+        var out = urgent.map { line($0) }
+        if state.chatUnread > 0 {
+            out.append(Line(id: "chat", title: state.chatUnread == 1 ? T("1 neue Chat-Nachricht") : T("%d neue Chat-Nachrichten", state.chatUnread),
+                            text: nil, site: nil, urgent: false, open: { state.openChat() }, dismiss: nil))
+        }
+        out += rest.map { line($0) }
+        return out
+    }
+
+    private func line(_ n: AppNotification) -> Line {
+        Line(id: n.id, title: n.title ?? T("Nachricht"), text: n.body, site: site(n), urgent: tone(n) == .urgent,
+             open: { dismiss(n); state.open(n) }, dismiss: { dismiss(n) })
+    }
+
+    /// Ab drei Einträgen liegt der Rest als Stapel hinter dem ersten, ein Tipp klappt ihn auf (wie bei iOS).
+    @State private var expanded = false
+    private var stacked: Bool { lines.count >= 3 && !expanded }
+
+    // Ein Container statt einzelner Streifen (Stefan, 17.12.2026): keine Zeichen davor, nur das Bild eines Objekts;
+    // die Farbe kommt aus dem Theme, nichts ist blau eingefärbt.
     var body: some View {
-        VStack(spacing: 6) {
-            ForEach(visible.filter { tone($0) == .urgent }) { item in strip(item) }
-            if state.chatUnread > 0 {
-                Button { state.openChat() } label: {
-                    row(symbol: "bubble.left.and.bubble.right.fill", tint: Color(light: 0x0A60E8, dark: 0x6CA8FF),
-                        title: state.chatUnread == 1 ? T("1 neue Chat-Nachricht") : T("%d neue Chat-Nachrichten", state.chatUnread),
-                        text: nil, urgent: false, dismiss: nil)
+        let all = lines
+        let shown = stacked ? Array(all.prefix(1)) : all
+        VStack(spacing: 0) {
+            if !all.isEmpty {
+                VStack(spacing: 2) {
+                    ForEach(shown) { l in
+                        Button { Haptics.tap(); l.open() } label: { row(l) }
+                            .buttonStyle(PressStyle())
+                            .transition(.opacity.combined(with: .move(edge: .top)))
+                    }
+                    if stacked {
+                        Button { Haptics.tap(); withAnimation(.schifta) { expanded = true } } label: {
+                            HStack(spacing: 8) {
+                                Text(all.count - 1 == 1 ? T("1 weitere") : T("%d weitere", all.count - 1))
+                                    .font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
+                                Image(systemName: "chevron.down").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.horizontal, 14).padding(.vertical, 10)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressStyle())
+                    }
                 }
-                .buttonStyle(PressStyle())
+                .padding(6)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                // Der Stapel: zwei ruhige Kanten unter dem Container, nur solange er zu ist.
+                .background(alignment: .bottom) {
+                    if stacked {
+                        ZStack(alignment: .bottom) {
+                            RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.surface.opacity(0.55))
+                                .padding(.horizontal, 22).offset(y: 14)
+                            RoundedRectangle(cornerRadius: 25, style: .continuous).fill(Palette.surface.opacity(0.8))
+                                .padding(.horizontal, 11).offset(y: 7)
+                        }
+                        .transition(.opacity)
+                    }
+                }
+                .padding(.bottom, stacked ? 14 : 0)
             }
-            ForEach(visible.filter { tone($0) != .urgent }) { item in strip(item) }
         }
         .padding(.top, hasContent ? 16 : 0)
+        .animation(.schifta, value: all.map(\.id))
+        .animation(.schifta, value: expanded)
+        .onChange(of: all.count) { _, n in if n < 3 { expanded = false } }
         .task { await load() }
         .onChange(of: state.inboxUnread) { _, _ in Task { await load() } }
     }
 
-    private func strip(_ item: AppNotification) -> some View {
-        let t = tone(item)
-        return Button { dismiss(item); state.open(item) } label: {
-            row(symbol: symbol(t), tint: color(t), title: item.title ?? T("Nachricht"), text: item.body, urgent: t == .urgent) { dismiss(item) }
-        }
-        .buttonStyle(PressStyle())
-        .transition(.opacity.combined(with: .move(edge: .top)))
-    }
-
-    private func row(symbol: String, tint: Color, title: String, text: String?, urgent: Bool, dismiss: (() -> Void)?) -> some View {
+    private func row(_ l: Line) -> some View {
         HStack(alignment: .center, spacing: 12) {
-            // Getöntes Feld statt voller Farbscheibe: ruhiger, das Zeichen trägt die Farbe.
-            Image(systemName: symbol)
-                .font(.mark(15, .bold)).foregroundStyle(tint)
-                .frame(width: 38, height: 38)
-                .background(tint.opacity(0.13), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            if let site = l.site {
+                SitePhotoBadge(name: site, size: 42)
+                    .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+            }
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.pt(16, .semibold)).foregroundStyle(urgent ? tint : Palette.ink).lineLimit(1).multilineTextAlignment(.leading)
-                if let text, !text.isEmpty {
-                    Text(text).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).multilineTextAlignment(.leading)
+                HStack(spacing: 6) {
+                    // Dringend: ein kleiner Punkt, der Text bleibt in Schriftfarbe.
+                    if l.urgent { Circle().fill(Color(hex: 0xD93A2B)).frame(width: 7, height: 7) }
+                    Text(l.title).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                }
+                if let text = l.text, !text.isEmpty {
+                    Text(text).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                 }
             }
+            .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
-            if let dismiss {
+            if let dismiss = l.dismiss {
                 Button(action: dismiss) {
-                    Image(systemName: "xmark").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
+                    Image(systemName: "xmark").font(.mark(11, .bold)).foregroundStyle(Palette.faint)
                         .frame(width: 30, height: 30).contentShape(Rectangle())
                 }
+                .accessibilityLabel(T("Ausblenden"))
             } else {
-                Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
+                Image(systemName: "chevron.right").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
             }
         }
-        .padding(.horizontal, 12).padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(urgent ? tint.opacity(0.10) : Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(.leading, l.site == nil ? 14 : 8).padding(.trailing, 8).padding(.vertical, l.site == nil ? 12 : 8)
+        .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
+        .contentShape(Rectangle())
     }
 
     private func dismiss(_ item: AppNotification) {
