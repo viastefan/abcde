@@ -201,10 +201,10 @@ class RundgangTest {
 
     /** Ein Reiter der unteren Leiste: derselbe Name kann auch weiter oben stehen. */
     /** Ganz nach oben: der Einstieg zu Aven steht über der Schicht. */
-    private fun top() = repeat(5) {
+    private fun top() = repeat(8) {
         val x = device.displayWidth / 2
-        device.swipe(x, device.displayHeight * 4 / 10, x, device.displayHeight * 7 / 10, 20)
-        Thread.sleep(400)
+        device.swipe(x, device.displayHeight * 3 / 10, x, device.displayHeight * 8 / 10, 12)
+        Thread.sleep(350)
     }
 
     private fun bar(@StringRes id: Int) {
