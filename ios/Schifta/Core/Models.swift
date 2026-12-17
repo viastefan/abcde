@@ -430,6 +430,11 @@ struct JobSite: Decodable, Identifiable, Equatable {
     }
 }
 
+/// So heißt, wer im Einsatz arbeitet: in der Reinigung „Putzfee“, sonst „Teammitglied“ (wie `lib/rolebadge.ts`).
+func workerWord(_ industry: String?) -> String {
+    (industry ?? "").trimmingCharacters(in: .whitespaces).lowercased() == "reinigung" ? T("Putzfee") : T("Teammitglied")
+}
+
 struct CompanyInfo: Decodable, Equatable {
     var id: String?
     var name: String?
@@ -442,9 +447,11 @@ struct CompanyInfo: Decodable, Equatable {
     /// "firma" | "selbst" | nil (Free)
     var tarifVon: String?
     var mine: String? { meinTarif ?? tarif }
+    /// Branche der Firma, zum Beispiel „Reinigung“.
+    var industry: String?
 
     static func == (lhs: CompanyInfo, rhs: CompanyInfo) -> Bool {
-        lhs.id == rhs.id && lhs.name == rhs.name && lhs.tarif == rhs.tarif && lhs.meinTarif == rhs.meinTarif && lhs.tarifVon == rhs.tarifVon && (lhs.sites?.items ?? []) == (rhs.sites?.items ?? [])
+        lhs.id == rhs.id && lhs.name == rhs.name && lhs.industry == rhs.industry && lhs.tarif == rhs.tarif && lhs.meinTarif == rhs.meinTarif && lhs.tarifVon == rhs.tarifVon && (lhs.sites?.items ?? []) == (rhs.sites?.items ?? [])
     }
 }
 

@@ -332,6 +332,26 @@ h4,
 }
 
 /* Schriftzug „Stundello" und das Laden damit: ein Lichtband läuft durch die Buchstaben. */
+@property --ll-bis { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --ll-von { syntax: "<number>"; inherits: true; initial-value: 0; }
+/* Laden: das S malt sich in einem Zug (Logo.tsx). */
+.ll { --ll-bis: 1; --ll-von: 0; overflow: visible; animation: ll-lauf 2.5s linear infinite; }
+.ll-zug { --a: max(var(--ll-von), var(--ab)); fill: none; stroke: #fff; stroke-width: 440px; stroke-dasharray: calc(max(0, var(--ll-bis) - var(--a)) * 1px) 3px; stroke-dashoffset: calc(var(--a) * -1px); }
+.ll-licht { animation: ll-licht 2.5s ease-in-out infinite; }
+.ll-weiss { display: none; } .dark .ll-weiss, .is-weiss .ll-weiss { display: block; } .dark .ll-farbe, .is-weiss .ll-farbe { display: none; }
+@keyframes ll-lauf {
+  0% { --ll-bis: 0; --ll-von: 0; transform: scale(.94); animation-timing-function: cubic-bezier(.45,.05,.2,1); }
+  42% { --ll-bis: 1; --ll-von: 0; transform: scale(1.03); animation-timing-function: ease-out; }
+  52% { transform: scale(1); }
+  64% { --ll-bis: 1; --ll-von: 0; transform: scale(1); animation-timing-function: cubic-bezier(.6,0,.75,.4); }
+  97%, 100% { --ll-bis: 1; --ll-von: 1; transform: scale(.97); }
+}
+@keyframes ll-licht { 0%, 36% { transform: none; } 66%, 100% { transform: translateX(1500px); } }
+.ll.is-once { animation: ll-einmal 1s cubic-bezier(.45,.05,.2,1) both; } .ll.is-once .ll-licht { animation: ll-licht-einmal 1s .75s ease-in-out both; }
+@keyframes ll-einmal { 0% { --ll-bis: 0; transform: scale(.92); } 82% { --ll-bis: 1; transform: scale(1.04); } 100% { --ll-bis: 1; transform: scale(1); } }
+@keyframes ll-licht-einmal { to { transform: translateX(1500px); } }
+@media (prefers-reduced-motion: reduce) { .ll, .ll-licht, .ll.is-once, .ll.is-once .ll-licht { animation: none; } }
+
 .wordmark { display: inline-flex !important; align-items: center; gap: .34em; line-height: 1; color: var(--color-ink); user-select: none; white-space: nowrap; }
 .wordmark > img { width: auto; height: 1.62em; max-width: none; flex: none; }
 .wordmark > i { display: block; height: .84em; aspect-ratio: 1000 / 163.7; background: currentColor; -webkit-mask: url(/brand/stundello-wort.svg) center / 100% 100% no-repeat; mask: url(/brand/stundello-wort.svg) center / 100% 100% no-repeat; }

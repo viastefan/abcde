@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Alle Marken-Bilder aus scripts/logo (Stefan, 17.12.2026): python3 scripts/gen-icons.py
-App-Icon (iPhone, Android, Mac, Web-App): weißes S auf dem blauen Verlauf. Favicon ebenso, Logo: Glas-S ohne Grund.
+App-Icon (iPhone, Android, Mac, Web-App): das blaue S auf reinem Weiß. Favicon und Logo: dasselbe S ohne Grund, auf dunkel flach weiß.
 Teilen-Bild und Google-Play-Banner: das Logo auf Blau. Die Iris gehört weiter nur Aven."""
 import base64, io
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 R = Path(__file__).resolve().parent.parent
 MARK = Image.open(R / "scripts/logo/stundello-s.png").convert("RGBA")
 FLAT = Image.open(R / "scripts/logo/stundello-s-weiss.png").convert("RGBA")
-GROUND = Image.open(R / "scripts/logo/grund.png").convert("RGBA")
 
 
 def fit(mark, h):
@@ -23,17 +22,12 @@ def glass(px, share):
     return im
 
 
-def app(px, share=.63, radius=0, ground=True):
-    """Weißes S mit weichem Schatten auf dem Verlauf, groß gerechnet und dann verkleinert."""
+def app(px, share=.7, radius=0, ground=True):
+    """Blaues S auf Weiß, groß gerechnet und dann verkleinert."""
     S = 2048
-    im = GROUND.resize((S, S), Image.BICUBIC) if ground else Image.new("RGBA", (S, S), (255, 255, 255, 0))
-    s = fit(FLAT, S * share)
-    at = ((S - s.width) // 2, (S - s.height) // 2)
-    if ground:
-        sh = Image.new("RGBA", (S, S), (0, 10, 40, 0))
-        sh.paste((0, 10, 40, 95), (at[0] + 8, at[1] + 22), s.getchannel("A").point(lambda v: v))
-        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(20)))
-    im.alpha_composite(s, at)
+    im = Image.new("RGBA", (S, S), (255, 255, 255, 255 if ground else 0))
+    s = fit(MARK, S * share)
+    im.alpha_composite(s, ((S - s.width) // 2, (S - s.height) // 2))
     if radius:
         m = Image.new("L", (S, S), 0)
         ImageDraw.Draw(m).rounded_rectangle((0, 0, S - 1, S - 1), radius * S, fill=255)
@@ -49,12 +43,12 @@ I = "public/icons/"
 for px in (16, 32, 48, 64, 192):
     for name in ("site-lm", "site-dm", "app-blue"):
         if (R / f"{I}fav-{name}-{px}.png").exists():
-            save(app(px, .74, .225), f"{I}fav-{name}-{px}.png")
+            save(glass(px, 1), f"{I}fav-{name}-{px}.png")
 for px in (16, 32, 48):
-    save(app(px, .74, .225), f"public/favicon-{px}.png")
-app(48, .74, .225).save(R / "public/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+    save(glass(px, 1), f"public/favicon-{px}.png")
+glass(48, 1).save(R / "public/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
 buf = io.BytesIO()
-app(128, .74, .225).save(buf, "PNG", optimize=True)
+glass(128, 1).save(buf, "PNG", optimize=True)
 svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><image width="100" height="100" href="data:image/png;base64,{base64.b64encode(buf.getvalue()).decode()}"/></svg>\n'
 for n in ("favicon", "favicon-site", "favicon-app"):
     (R / f"public/{n}.svg").write_text(svg)
@@ -62,24 +56,27 @@ save(glass(144, .94), I + "mail-logo.png")
 save(fit(MARK, 288), "public/brand/stundello-s.png")
 for px in (192, 512):
     save(app(px, radius=.225), f"{I}icon-{px}.png")
-save(app(512, .52), I + "icon-maskable-512.png", True)
+save(app(512, .58), I + "icon-maskable-512.png", True)
 for n in ("apple-touch-icon", "apple-touch-icon-dark"):
     save(app(180), f"{I}{n}.png", True)
 save(app(1024), "ios/Schifta/Assets.xcassets/AppIcon.appiconset/icon-1024.png", True)
 save(app(512), "android/store/icon-512.png", True)
 RES = "android/app/src/main/res/"
-save(app(432, .42, ground=False), RES + "mipmap-xxxhdpi/ic_launcher_foreground.png")
-save(GROUND.resize((432, 432), Image.LANCZOS), RES + "mipmap-xxxhdpi/ic_launcher_background.png", True)
+save(app(432, .46, ground=False), RES + "mipmap-xxxhdpi/ic_launcher_foreground.png")
 # Mac: Kachel mit Rand, wie Apple es vorgibt.
 mac = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
 mac.alpha_composite(app(824, radius=.225), (100, 100))
 save(mac, "desktop/build/icon.png")
-# Start am iPhone: das weiße S auf dem Verlauf, genau so groß wie in LaunchView.
-L = "ios/Schifta/Assets.xcassets/LaunchLogo.imageset/"
+# Das S in den Apps: blau auf hell, weiß auf dunkel (LogoLoader auf iPhone und Android).
+L = "ios/Schifta/Assets.xcassets/StundelloS.imageset/"
 (R / L).mkdir(parents=True, exist_ok=True)
-for k in (2, 3):
-    save(fit(FLAT, 92 * k), f"{L}logo@{k}x.png")
-(R / L / "Contents.json").write_text('{"images":[{"idiom":"universal","scale":"1x"},{"filename":"logo@2x.png","idiom":"universal","scale":"2x"},{"filename":"logo@3x.png","idiom":"universal","scale":"3x"}],"info":{"author":"xcode","version":1}}')
+save(fit(MARK, 600), L + "hell.png")
+save(fit(FLAT, 600), L + "dunkel.png")
+dark = '"appearances":[{"appearance":"luminosity","value":"dark"}],'
+(R / L / "Contents.json").write_text('{"images":[{"filename":"hell.png","idiom":"universal"},{' + dark + '"filename":"dunkel.png","idiom":"universal"}],"info":{"author":"xcode","version":1}}')
+(R / RES / "drawable-nodpi").mkdir(exist_ok=True)
+save(fit(MARK, 600), RES + "drawable-nodpi/stundello_s.png")
+save(fit(FLAT, 600), RES + "drawable-nodpi/stundello_s_weiss.png")
 # Logo auf Blau: Teilen-Bild und Banner.
 blue = Image.open(R / "scripts/logo/marke-blau.jpg").convert("RGB")
 for w, h, out in ((1200, 630, "public/og-image.png"), (1024, 500, "android/store/feature-1024x500.png")):

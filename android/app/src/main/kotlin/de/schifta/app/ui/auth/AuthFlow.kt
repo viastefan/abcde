@@ -5,8 +5,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.draw.clipToBounds
@@ -14,7 +15,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import de.schifta.app.ui.components.AvenIris
+import de.schifta.app.ui.components.LogoLoader
 import de.schifta.app.ui.components.isCalm
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Arrangement
@@ -95,7 +96,7 @@ private fun WelcomeScreen(vm: MainViewModel, onLogin: () -> Unit) {
     var demoBusy by rememberSaveable { mutableStateOf(false) }
     var demoError by rememberSaveable { mutableStateOf<String?>(null) }
 
-    // Wie auf dem iPhone: Aven setzt sich zusammen, dann kommt der Satz Wort für Wort, dann die Tasten.
+    // Wie auf dem iPhone: das S malt sich, dann kommt der Satz Wort für Wort, dann die Tasten.
     val calm = isCalm()
     var stage by rememberSaveable { mutableIntStateOf(if (calm) 3 else 0) }
     LaunchedEffect(Unit) {
@@ -109,16 +110,14 @@ private fun WelcomeScreen(vm: MainViewModel, onLogin: () -> Unit) {
 
     BoxWithConstraints(Modifier.fillMaxSize().verlauf(dark = c.paper.luminance() < 0.5f, veil = 0.4f).clipToBounds().windowInsetsPadding(WindowInsets.safeDrawing)) {
         val wide = maxWidth > maxHeight
-        val ball = if (wide) maxHeight * 0.9f else minOf(maxWidth * 1.2f, maxHeight - 345.dp).coerceAtLeast(150.dp)
-        AvenIris(
-            ball,
-            // Darf über die Ränder hinausragen.
+        val mark = if (wide) maxHeight * 0.6f else minOf(maxWidth * 0.66f, (maxHeight - 345.dp) * 0.72f).coerceAtLeast(96.dp)
+        // Das S malt sich groß in einem Zug, mittig über dem Satz.
+        Box(
             Modifier
                 .align(if (wide) Alignment.CenterEnd else Alignment.TopCenter)
-                .offset(y = if (wide) 0.dp else maxHeight * 0.015f)
-                .requiredSize(ball),
-            speaking = stage in 1..2,
-        )
+                .then(if (wide) Modifier.fillMaxWidth(0.4f).fillMaxHeight() else Modifier.fillMaxWidth().height((maxHeight - 345.dp).coerceAtLeast(120.dp))),
+            contentAlignment = Alignment.Center,
+        ) { LogoLoader(mark, once = true) }
         Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)

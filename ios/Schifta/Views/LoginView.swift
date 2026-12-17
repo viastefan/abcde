@@ -45,10 +45,16 @@ struct LoginView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    // Das S begleitet die Anmeldung und malt sich neu, solange etwas lädt.
+                    Group {
+                        if loading { LogoLoader(height: 58) } else { LogoMark(height: 58) }
+                    }
+                    .frame(height: 62)
+                    .padding(.bottom, 6)
                     (Text((step == .email ? T("Mit E-Mail anmelden") : T("Code eingeben")) + ". ").foregroundStyle(Palette.ink)
                         + Text(step == .email ? T("Wir schicken dir einen Code, ganz ohne Passwort.") : T("Der Code ist unterwegs an %@.", cleanEmail)).foregroundStyle(Palette.soft))
-                        .font(.pt(26, .heavy))
-                        .tracking(-0.6)
+                        .font(.pt(34, .heavy))
+                        .tracking(-1.1)
                         .fixedSize(horizontal: false, vertical: true)
 
                     if step == .email, hasGoogle {
@@ -57,7 +63,7 @@ struct LoginView: View {
                                 Image("brand-google").resizable().frame(width: 22, height: 22)
                                 Text(T("Mit Google anmelden")).font(Typo.strong).foregroundStyle(Palette.ink)
                             }
-                            .frame(maxWidth: .infinity, minHeight: 58).background(Palette.surface, in: Capsule())
+                            .frame(maxWidth: .infinity, minHeight: 60).background(Palette.fill, in: Capsule())
                         }
                         .buttonStyle(PressStyle()).disabled(loading)
                         Text(T("oder mit E-Mail")).font(Typo.small).foregroundStyle(Palette.soft).frame(maxWidth: .infinity)
@@ -154,7 +160,8 @@ struct LoginView: View {
                 .padding(.bottom, 32)
             }
             .scrollDismissesKeyboard(.interactively)
-            .pageBackground()
+            .scrollContentBackground(.hidden)
+            .background(Verlauf(veil: 0.55))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {

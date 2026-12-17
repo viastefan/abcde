@@ -13,8 +13,8 @@ Play Console gehört. Am Ende steht ehrlich, was nicht geprüft werden konnte.
 | Version | 1.0.0 (versionCode 1) |
 | Kategorie | Büro / Produktivität (Vorschlag: „Business“) |
 | Sprachen | Deutsch (Standard), Englisch, Polnisch, Russisch |
-| Datenschutzerklärung | https://www.schifta.de/datenschutz |
-| Konto löschen (Web) | https://www.schifta.de/konto-loeschen |
+| Datenschutzerklärung | https://www.stundello.de/datenschutz |
+| Konto löschen (Web) | https://www.stundello.de/konto-loeschen |
 | Support-Adresse | stefandirnberger@viawen.com (aus dem Impressum der Web-App) |
 | Store-Texte und Bilder | `android/store/` |
 | Werbung | keine |
@@ -90,7 +90,7 @@ Start und Ende am Einsatzort waren. Die Freigabe ist freiwillig.“
 - **In der App:** Mehr → Konto löschen. Die Seite sagt, was gelöscht wird und was bei der Firma bleibt
   (Arbeitszeiten, gesetzliche Aufbewahrung), verlangt die eigene E-Mail-Adresse zur Bestätigung, ruft
   `POST /api/privacy {action:"deleteAccount"}` auf und meldet danach ab.
-- **Im Web (ohne App):** https://www.schifta.de/konto-loeschen (dieser Link gehört in das Feld
+- **Im Web (ohne App):** https://www.stundello.de/konto-loeschen (dieser Link gehört in das Feld
   „URL zum Löschen des Kontos“ der Play Console; er steht auch in der App).
 - Wer eine Firma besitzt, kann das Konto nicht löschen, solange die Firma besteht (der Server antwortet
   mit einer Erklärung, die App zeigt sie). Für die Play Console: als „Daten, die aufbewahrt werden“

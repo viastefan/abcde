@@ -27,7 +27,7 @@ Stundello fragt nur beim Start und Ende einer Schicht, und nur wenn du zustimmst
 
 Deutsch, Englisch, Polnisch und Russisch. Ohne Werbung. Zum Ausprobieren gibt es eine Demo ohne Konto.
 
-Aven, dein Assistent, nutzt nur mit deiner Erlaubnis ein Sprachmodell von Anthropic in den USA. Mehr dazu: schifta.de/datenschutz
+Aven, dein Assistent, nutzt nur mit deiner Erlaubnis ein Sprachmodell von Anthropic in den USA. Mehr dazu: stundello.de/datenschutz
 
 ## English
 **Title:** Stundello: time and rota
@@ -54,7 +54,7 @@ Stundello only asks at the start and end of a shift, and only if you agree. Neve
 
 German, English, Polish and Russian. No ads. Try the demo without an account.
 
-Aven, your assistant, uses a language model from Anthropic in the USA, only with your permission. More: schifta.de/datenschutz
+Aven, your assistant, uses a language model from Anthropic in the USA, only with your permission. More: stundello.de/datenschutz
 
 ## Polski
 **Tytuł:** Stundello: czas pracy i grafik

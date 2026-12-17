@@ -61,11 +61,11 @@ final class APIClient {
         moveSession()
     }
 
-    /// Wer schon angemeldet war, bleibt es nach dem Umzug auf schifta.de.
+    /// Wer schon angemeldet war, bleibt es nach dem Umzug auf stundello.de.
     private func moveSession() {
         guard !hasSessionCookie else { return }
         let storage = HTTPCookieStorage.shared
-        guard let old = storage.cookies(for: AppConfig.oldBaseURL)?.first(where: { $0.name == cookieName && !$0.value.isEmpty }), let host = baseURL.host else { return }
+        guard let old = AppConfig.oldBaseURLs.flatMap({ storage.cookies(for: $0) ?? [] }).first(where: { $0.name == cookieName && !$0.value.isEmpty }), let host = baseURL.host else { return }
         var p: [HTTPCookiePropertyKey: Any] = [.name: old.name, .value: old.value, .domain: host, .path: "/", .secure: "TRUE"]
         if let until = old.expiresDate { p[.expires] = until }
         if let moved = HTTPCookie(properties: p) { storage.setCookie(moved); storage.deleteCookie(old) }

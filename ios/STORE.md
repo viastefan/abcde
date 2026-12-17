@@ -16,9 +16,9 @@ kompiliert**; siehe den letzten Abschnitt.
 | Kategorie | Wirtschaft (zweite Kategorie: Produktivität) |
 | Geräte | nur iPhone, Hochformat |
 | Preis | kostenlos, keine In-App-Käufe |
-| Datenschutz-URL | https://schifta.de/datenschutz |
-| Support-URL | https://schifta.de/impressum (Kontakt: stefandirnberger@viawen.com) |
-| Marketing-URL | https://schifta.de (freiwillig) |
+| Datenschutz-URL | https://stundello.de/datenschutz |
+| Support-URL | https://stundello.de/impressum (Kontakt: stefandirnberger@viawen.com) |
+| Marketing-URL | https://stundello.de (freiwillig) |
 | Urheberrecht | Name des Anbieters laut Impressum |
 
 Vor der Einreichung prüfen: Beide Adressen müssen ohne Anmeldung erreichbar
@@ -52,7 +52,7 @@ einmal um Erlaubnis und nennt Anthropic beim Namen: das verlangt Apple (Richtlin
 >
 > Deutsch, Englisch, Polnisch und Russisch. Ohne Werbung. Zum Ausprobieren gibt es eine Demo ohne Konto.
 >
-> Aven, dein Assistent, nutzt nur mit deiner Erlaubnis ein Sprachmodell von Anthropic in den USA. Mehr dazu: schifta.de/datenschutz
+> Aven, dein Assistent, nutzt nur mit deiner Erlaubnis ein Sprachmodell von Anthropic in den USA. Mehr dazu: stundello.de/datenschutz
 
 **Englisch**
 
@@ -76,7 +76,7 @@ einmal um Erlaubnis und nennt Anthropic beim Namen: das verlangt Apple (Richtlin
 >
 > German, English, Polish and Russian. No ads. Try the demo without an account.
 >
-> Aven, your assistant, uses a language model from Anthropic in the USA, only with your permission. More: schifta.de/datenschutz
+> Aven, your assistant, uses a language model from Anthropic in the USA, only with your permission. More: stundello.de/datenschutz
 
 ### Export-Compliance
 

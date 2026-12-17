@@ -12,8 +12,7 @@ import { captureSourceWithCta, sourceQueryString } from "@/lib/source";
 import InstallButton from "./InstallButton";
 import BrandLogo from "./BrandLogo";
 import Iris from "./Iris";
-import StundelloS from "./StundelloS";
-import Logo from "./Logo";
+import Logo, { LogoLoader } from "./Logo";
 import LoginMotion from "./LoginMotion";
 
 export type OAuthFlags = { google: boolean; apple: boolean };
@@ -537,7 +536,7 @@ export default function AuthForm({
     <main ref={rootRef} data-keep-dark className={`auth-stage au-root ${formOpen ? "is-open" : ""}`}>
       {/* Handy: Video edge-to-edge hinter der Statusleiste (Glas). */}
       <div className="au-bg" aria-hidden>
-        <div className="au-iris"><StundelloS height={132} /></div>
+        <div className="au-iris"><LogoLoader size={150} once /></div>
       </div>
       <div className="au-statusglass" aria-hidden />
 

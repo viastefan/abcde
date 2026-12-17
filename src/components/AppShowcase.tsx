@@ -37,7 +37,7 @@ export default function AppShowcase() {
             <span className="h-[9px] w-[9px] rounded-full bg-line" />
             <span className="h-[9px] w-[9px] rounded-full bg-line" />
             <span className="mx-auto w-full max-w-[280px] flex-1 rounded-full bg-white px-2.5 py-[3px] text-center text-[11px] text-soft ring-1 ring-line">
-              schifta.de
+              stundello.de
             </span>
             <span className="w-[45px]" aria-hidden />
           </div>

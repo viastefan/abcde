@@ -40,3 +40,7 @@ html.dark .auth-stage.au-root.au-root { --au-ground: #05023d; --au-card: #0c0945
 html.dark .au-root .au-brand { color: #fff; }
 html .au-root.au-root.au-root .au-bg { background: none; }
 html.dark .auth-stage.auth-stage .lm-stage { background: rgb(255 255 255 / .08); }
+
+/* Grund beim Start der App */
+html { --start-grund: var(--st-light); }
+html.dark { --start-grund: var(--st-dark); }

@@ -34,15 +34,13 @@ struct SettingsView: View {
         switch state.lens {
         case .admin: return T("Leitung")
         case .client: return T("Auftraggeber")
-        case .worker: return T("Mitarbeit")
+        case .worker: return workerWord(state.company?.company?.industry)
         }
     }
 
     private var accountLine: String {
-        if let company = state.company?.company?.name, !company.isEmpty {
-            return "\(company), \(roleLabel)"
-        }
-        return roleLabel
+        // Nur die Rolle, ohne Firmennamen (Stefan, 17.12.2026, 13:41 Uhr).
+        roleLabel
     }
 
     var body: some View {
