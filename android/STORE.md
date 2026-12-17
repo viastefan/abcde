@@ -8,7 +8,7 @@ Play Console gehört. Am Ende steht ehrlich, was nicht geprüft werden konnte.
 | | |
 |---|---|
 | App-Name | Fendara |
-| Paketname (applicationId) | `de.schifta.app` (Debug: `de.schifta.app.debug`) |
+| Paketname (applicationId) | `de.fendara.app` (Debug: `de.fendara.app.debug`) |
 | minSdk / targetSdk / compileSdk | 26 / 36 / 36 (36 ist seit 31.08.2026 Pflicht für neue Apps) |
 | Version | 1.0.0 (versionCode 1) |
 | Kategorie | Büro / Produktivität (Vorschlag: „Business“) |

@@ -11,6 +11,7 @@ import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.QuietButton
 import de.schifta.app.ui.home.QuickAccess
 import de.schifta.app.ui.home.ShiftSection
+import de.schifta.app.ui.home.SiteThumb
 import de.schifta.app.ui.home.TasksPeek
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -184,9 +185,9 @@ fun SitesScreen(vm: MainViewModel, onSite: (String) -> Unit, onAll: () -> Unit) 
         }
         items(sites.size, key = { "s-" + (sites[it].id ?: sites[it].name) }) { i ->
             val site = sites[i]
-            SoftCard(onClick = { site.id?.let(onSite) ?: onAll() }, padding = PaddingValues(horizontal = 16.dp, vertical = 16.dp)) {
+            SoftCard(onClick = { site.id?.let(onSite) ?: onAll() }, padding = PaddingValues(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Image(painterResource(R.drawable.i3d_objekte), contentDescription = null, modifier = Modifier.size(52.dp))
+                    SiteThumb(site.name)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(site.name, style = MaterialTheme.typography.titleLarge, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)

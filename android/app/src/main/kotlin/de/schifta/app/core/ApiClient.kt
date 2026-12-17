@@ -221,6 +221,8 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     suspend fun greeting(last: String?): String? =
         call(GreetingResponse.serializer(), "GET", "api/greeting", query = if (last.isNullOrBlank()) emptyMap() else mapOf("last" to last)).text
 
+    suspend fun sites(): List<SiteRecord> = call(SitesResponse.serializer(), "GET", "api/sites").sites
+
     suspend fun company(): CompanyResponse = call(CompanyResponse.serializer(), "GET", "api/company")
 
     /** GET /api/admin/overview — nur Leitung. */

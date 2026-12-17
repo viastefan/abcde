@@ -155,6 +155,10 @@ data class JobSite(
     val radiusM: Double? = null,
 )
 
+/** Aussehen eines Objekts (GET /api/sites): Farbe, Zeichen, Bild. */
+@Serializable data class SiteRecord(val name: String = "", val icon: String? = null, val color: String? = null, val imageUrl: String? = null)
+@Serializable data class SitesResponse(val sites: List<SiteRecord> = emptyList())
+
 @Serializable
 data class CompanyInfo(
     val id: String = "",

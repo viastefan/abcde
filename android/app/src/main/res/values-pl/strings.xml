@@ -2,6 +2,11 @@
 <!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->
 <resources>
     <string name="welcome_claim">Zmiany, które po prostu działają.</string>
+    <string name="ready">Gotowe</string>
+    <string name="up_next">Następna</string>
+    <string name="route">Trasa</string>
+    <string name="start_elsewhere">Zacznij gdzie indziej</string>
+    <string name="start_named">Zacznij: %1$s</string>
     <string name="quick_access">Szybki dostęp</string>
     <string name="choose_site">Wybierz obiekt</string>
     <string name="no_site_yet">Nie ma jeszcze obiektu.</string>
@@ -121,7 +126,6 @@
     <string name="hello_name">Cześć, %1$s</string>
     <string name="where_today">Gdzie pracujesz?</string>
     <string name="start_shift">Zacznij zmianę</string>
-    <string name="start_hint">Jedno dotknięcie i czas biegnie.</string>
     <string name="running_since">Trwa od %1$s</string>
     <string name="paused_since">Przerwa od %1$s</string>
     <string name="break_total">Przerwa %1$s</string>
@@ -137,7 +141,6 @@
     <string name="note_optional">Notatka dla kierownika, jeśli chcesz</string>
     <string name="end_now">Zakończ teraz</string>
     <string name="today_shifts">Dzisiaj przepracowane</string>
-    <string name="today_plan">Zaplanowane na dziś</string>
     <string name="my_shift">Moja zmiana</string>
     <string name="location_none">Nie znaleziono lokalizacji. Zmiana zostanie zapisana bez lokalizacji.</string>
     <string name="location_title">Lokalizacja na początku i na końcu</string>

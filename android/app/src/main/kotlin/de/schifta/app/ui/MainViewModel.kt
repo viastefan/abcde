@@ -25,6 +25,7 @@ import de.schifta.app.core.ProfileResponse
 import de.schifta.app.core.ScheduleEntry
 import de.schifta.app.core.ServerClock
 import de.schifta.app.core.Shift
+import de.schifta.app.core.SiteRecord
 import de.schifta.app.core.Task
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -144,6 +145,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     // Daten-Stände — entstehen neu bei jeder Anmeldung.
     lateinit var shifts: Resource<List<Shift>> private set
     lateinit var company: Resource<CompanyResponse> private set
+    lateinit var looks: Resource<List<SiteRecord>> private set
     lateinit var schedule: Resource<List<ScheduleEntry>> private set
     lateinit var tasks: Resource<List<Task>> private set
     lateinit var chats: Resource<ChatOverview> private set
@@ -168,6 +170,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun createResources() {
         shifts = Resource(viewModelScope, cache, "shifts", ListSerializer(Shift.serializer())) { api.shifts() }
         company = Resource(viewModelScope, cache, "company", CompanyResponse.serializer()) { api.company() }
+        looks = Resource(viewModelScope, cache, "looks", ListSerializer(SiteRecord.serializer())) { api.sites() }
         schedule = Resource(viewModelScope, cache, "schedule", ListSerializer(ScheduleEntry.serializer())) { api.schedule() }
         tasks = Resource(viewModelScope, cache, "tasks", ListSerializer(Task.serializer())) { api.tasks() }
         chats = Resource(viewModelScope, cache, "chats", ChatOverview.serializer()) { api.conversations() }
@@ -337,6 +340,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshHome(isLead: Boolean) {
         shifts.refresh()
         company.refresh()
+        looks.refresh()
         schedule.refresh()
         tasks.refresh()
         inbox.refresh()
@@ -359,9 +363,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 replaceShift(block())
             } catch (e: ApiException) {
-                _messages.trySend(e.toUiText())
-                // z. B. „Es läuft schon eine Schicht." — den echten Stand holen.
-                shifts.refresh()
+                // Läuft schon eine Schicht (doppelt getippt, anderes Gerät): einfach zeigen, nicht meckern.
+                val fresh = runCatching { api.shifts() }.getOrNull()
+                if (fresh != null) shifts.set(fresh)
+                if (e.status != 409 || fresh?.any { it.isActive } != true) _messages.trySend(e.toUiText())
             } finally {
                 _shiftBusy.value = false
             }

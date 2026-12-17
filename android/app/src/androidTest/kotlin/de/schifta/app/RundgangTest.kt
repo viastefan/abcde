@@ -72,17 +72,18 @@ class RundgangTest {
 
     private fun photo(name: String) {
         val dir = File(context.filesDir, "bilder").apply { mkdirs() }
-        device.takeScreenshot(File(dir, "%02d-%s.png".format(shot++, name)), 0.5f, 70)
+        // Android 14 liefert die Bilder für den Play Store in voller Größe.
+        device.takeScreenshot(File(dir, "%02d-%s.png".format(shot++, name)), if (Build.VERSION.SDK_INT == 34) 1f else 0.5f, 90)
     }
 
     /** Nach unten suchen. Was unter der Leiste liegt, zählt noch nicht. */
-    private fun reach(text: String): UiObject2? {
+    private fun reach(text: String, above: Double = 0.9): UiObject2? {
         find(text, 4_000)
         repeat(12) {
-            look(text)?.let { o ->
-                val y = runCatching { o.visibleCenter.y }.getOrDefault(Int.MAX_VALUE)
-                if (y < device.displayHeight * 0.9) return o
-            }
+            fresh()
+            (device.findObjects(By.text(text)) + device.findObjects(By.desc(text))).firstOrNull { o ->
+                runCatching { o.visibleCenter.y }.getOrDefault(Int.MAX_VALUE) < device.displayHeight * above
+            }?.let { return it }
             // Einfache Wischgeste: klappt in Listen, Seiten und Fenstern gleich.
             val x = device.displayWidth / 2
             device.swipe(x, device.displayHeight * 7 / 10, x, device.displayHeight * 4 / 10, 25)
@@ -148,7 +149,8 @@ class RundgangTest {
         bar(R.string.settings_title)
         need(s(R.string.timesheet_title))
         Area.entries.filter { it.query(isLead) != null }.forEach { area ->
-            val row = reach(s(area.title))
+            // Über der Leiste suchen: dort heißt ein Reiter genauso.
+            val row = reach(s(area.title), 0.78)
             if (row == null) {
                 problems += "$prefix: ${area.key} nicht in der Liste"
                 return@forEach
@@ -189,28 +191,38 @@ class RundgangTest {
         Thread.sleep(1_200)
     }
 
+    private fun finish(shot: String? = null) {
+        tapUntil(s(R.string.end_shift), s(R.string.end_shift_title))
+        // Das Fenster fährt noch hoch: ein Tipp jetzt träfe das Notizfeld.
+        Thread.sleep(1_500)
+        if (shot != null) photo(shot)
+        if (device.executeShellCommand("dumpsys input_method").contains("mInputShown=true")) device.pressBack()
+        (reach(s(R.string.end_now)) ?: need(s(R.string.end_now))).click()
+        if (find(s(R.string.location_title), 2_500) != null) reach(s(R.string.location_decline))?.click()
+    }
+
     @Test
     fun mitarbeiter() {
         demo(R.string.demo_as_worker)
+        Thread.sleep(3_000)
+        photo("ma-heute")
         // Schicht: starten ohne Standort, Pause, weiter, beenden.
         // Im geteilten Demo-Raum kann noch eine Schicht laufen: erst beenden.
-        if (find(s(R.string.start_shift), 6_000) == null && look(s(R.string.end_shift)) != null) {
-            tapUntil(s(R.string.end_shift), s(R.string.end_shift_title))
-            reach(s(R.string.end_now))?.click()
-            if (find(s(R.string.location_title), 5_000) != null) reach(s(R.string.location_decline))?.click()
-        }
-        need(s(R.string.start_shift), 30_000).click()
-        // Ohne gewähltes Objekt fragt die App zuerst, wo gearbeitet wird.
-        if (find(s(R.string.location_title), 4_000) == null) {
-            if (look("Büro am Stadtpark") == null) tapUntil(s(R.string.start_shift), "Büro am Stadtpark")
-            need("Büro am Stadtpark").click()
+        if (find(s(R.string.start_shift), 6_000) == null && look(s(R.string.end_shift)) != null) finish()
+        // Ohne Plan und ohne letztes Objekt fragt die App zuerst, wo gearbeitet wird.
+        if (find(s(R.string.start_shift), 8_000) == null) {
+            need(s(R.string.choose_site)).click()
             Thread.sleep(1_200)
             photo("ma-objekt")
-            need(s(R.string.start_shift)).click()
+            need("Büro am Stadtpark").click()
         }
-        // Auf kleinen Bildschirmen steht die Taste weiter unten.
-        if (find(s(R.string.location_title), 8_000) != null) reach(s(R.string.location_decline))?.click()
+        (reach(s(R.string.start_shift), 0.8) ?: need(s(R.string.start_shift))).click()
+        if (find(s(R.string.location_title), 8_000) != null) {
+            photo("ma-standort")
+            reach(s(R.string.location_decline))?.click()
+        }
         need(s(R.string.pause), 30_000)
+        Thread.sleep(1_500)
         photo("ma-laeuft")
         tapUntil(s(R.string.pause), s(R.string.resume))
         photo("ma-pause")
@@ -221,10 +233,7 @@ class RundgangTest {
         photo("ma-quer")
         device.setOrientationNatural()
         Thread.sleep(1_500)
-        tapUntil(s(R.string.end_shift), s(R.string.end_shift_title))
-        photo("ma-ende")
-        if (find(s(R.string.end_now), 4_000) == null && device.executeShellCommand("dumpsys input_method").contains("mInputShown=true")) device.pressBack()
-        (reach(s(R.string.end_now)) ?: need(s(R.string.end_now))).click()
+        finish("ma-ende")
         need(s(R.string.start_shift), 30_000)
         photo("ma-fertig")
         tabs("ma", isLead = false)
@@ -237,6 +246,7 @@ class RundgangTest {
     @Test
     fun leitung() {
         demo(R.string.demo_as_lead)
+        Thread.sleep(6_000)
         photo("le-heute")
         tabs("le", isLead = true)
         areas("le", isLead = true)

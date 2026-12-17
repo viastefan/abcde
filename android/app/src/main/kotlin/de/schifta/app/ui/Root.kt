@@ -1,5 +1,9 @@
 package de.schifta.app.ui
 
+import de.schifta.app.ui.home.SiteLooks
+import de.schifta.app.ui.home.LocalSites
+import de.schifta.app.core.Me
+import androidx.navigation.NavHostController
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.widthIn
@@ -176,6 +180,14 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
     val close: () -> Unit = { nav.popBackStack() }
     val go: (String) -> Unit = { route -> nav.navigate(route) { launchSingleTop = true } }
 
+    val looks by vm.looks.data.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalSites provides remember(looks) { SiteLooks(looks.orEmpty()) }) {
+        Pages(vm, profile, demo, nav, me, close, go)
+    }
+}
+
+@Composable
+private fun Pages(vm: MainViewModel, profile: ProfileResponse, demo: Boolean, nav: NavHostController, me: Me, close: () -> Unit, go: (String) -> Unit) {
     NavHost(navController = nav, startDestination = Routes.MAIN, modifier = Modifier.fillMaxSize()) {
         composable(Routes.MAIN) {
             MainTabs(vm, profile, demo, go)

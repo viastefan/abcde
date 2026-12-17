@@ -28,7 +28,7 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
       - name: Bauen
-        run: ./gradlew --no-daemon --console=plain assembleDebug assembleDebugAndroidTest assembleRelease
+        run: ./gradlew --no-daemon --console=plain assembleDebug assembleDebugAndroidTest assembleSmoke bundleRelease
       - name: Lint
         run: |
           ./gradlew --no-daemon --console=plain lintDebug || L=1
@@ -40,12 +40,13 @@ jobs:
           path: |
             android/app/build/outputs/apk/debug/*.apk
             android/app/build/outputs/apk/androidTest/debug/*.apk
+            android/app/build/outputs/apk/smoke/*.apk
 
   # Die App wirklich bedienen: alte, mittlere und neue Android-Version, kleiner und großer Bildschirm.
   bedienen:
     needs: bauen
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -74,7 +75,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 6G
-          emulator-options: -no-window -gpu ${{ matrix.gpu || 'swiftshader_indirect' }} -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu ${{ matrix.gpu || 'swiftshader_indirect' }} -noaudio -no-boot-anim -camera-back none ${{ matrix.api >= 34 && '-feature -Vulkan' || '' }}
           disable-animations: true
           script: bash .github/bedienen.sh
       - uses: actions/upload-artifact@v4
@@ -102,6 +103,12 @@ jobs:
             [ -d "$d" ] || continue
             n=$(echo "$d" | sed 's#../roh/bilder-android-##; s#/bilder##; s#/#-#')
             montage -label '%t' "$d"/*.png -tile 6x -geometry 360x+8+8 -quality 78 "$n.jpg"
+          done
+          # Für den Play Store: deutsch, volle Größe, ohne Beschriftung.
+          for d in ../roh/bilder-android-34/*/bilder; do
+            [ -d "$d" ] || continue
+            n=$(basename "$(dirname "$d")"); mkdir -p "store/$n"
+            mogrify -path "store/$n" -format jpg -quality 92 "$d"/*.png
           done
           echo '{"git":{"deploymentEnabled":false}}' > vercel.json
           git init -q -b pruefstand
