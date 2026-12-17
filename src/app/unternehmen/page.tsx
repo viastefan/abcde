@@ -27,10 +27,10 @@ export const metadata: Metadata = {
 };
 
 const GRUND = [
-  { n: "01", t: "Echte Menschen", p: "Stefan baut Stundello, Ramon betreut die Firmen. Keine Hotline, kein Ticket, kein Callcenter dazwischen." },
-  { n: "02", t: "Nichts ohne dein Ja", p: "Aven schlägt vor, prüft Konflikte und wartet. Erst deine Freigabe macht einen Plan gültig." },
-  { n: "03", t: "Daten in Deutschland", p: "Gehostet in Frankfurt, verarbeitet nach DSGVO. Löschen geht jederzeit." },
-  { n: "04", t: "Kostenlos anfangen", p: "Du startest ohne Demo-Gespräch. Gezählt wird nur, wer im Einsatz arbeitet." },
+  { n: "01", ic: "team", t: "Echte Menschen", p: "Stefan baut Stundello, Ramon betreut die Firmen. Keine Hotline, kein Ticket, kein Callcenter dazwischen." },
+  { n: "02", ic: "freigabe", t: "Nichts ohne dein Ja", p: "Aven schlägt vor, prüft Konflikte und wartet. Erst deine Freigabe macht einen Plan gültig." },
+  { n: "03", ic: "schluessel", t: "Daten in Deutschland", p: "Gehostet in Frankfurt, verarbeitet nach DSGVO. Löschen geht jederzeit." },
+  { n: "04", ic: "zauber", t: "Kostenlos anfangen", p: "Du startest ohne Demo-Gespräch. Gezählt wird nur, wer im Einsatz arbeitet." },
 ];
 
 const WEG = [
@@ -54,6 +54,13 @@ const FAKTEN: [string, string][] = [
   ["Sitz", "Bayern"],
   ["Für wen", "Reinigungsfirmen und Betriebe mit wechselnden Einsatzorten"],
   ["Hosting", "Frankfurt, Deutschland"],
+];
+
+const BAND: [string, string][] = [
+  ["Bayern", "Sitz und Team"],
+  ["Seit 2018", "Web und Software"],
+  ["Frankfurt", "Daten in Deutschland"],
+  ["2 Menschen", "bauen und betreuen"],
 ];
 
 const TEAM = [
@@ -89,19 +96,26 @@ export default function UnternehmenPage() {
               </div>
             </div>
             <div className="un-bilder" aria-hidden>
+              <span className="un-platte" />
               {TEAM.map((p, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img key={p.name} src={p.src} alt="" width={480} height={600} className={`un-bild un-b${i}`} style={{ objectPosition: p.pos }} />
               ))}
+              <span className="un-schild un-s0"><b>Stefan</b>baut Stundello</span>
+              <span className="un-schild un-s1"><b>Ramon</b>betreut die Firmen</span>
             </div>
           </section>
 
-          <section className="un-sek">
+          <ul className="un-band" aria-label="Auf einen Blick">
+            {BAND.map(([a, b]) => (<li key={a}><b>{a}</b><span>{b}</span></li>))}
+          </ul>
+
+          <section className="un-sek un-rein">
             <h2>Wie wir arbeiten. <span>Vier Grundsätze.</span></h2>
             <div className="un-grid4">
               {GRUND.map((g) => (
                 <article key={g.n} className="un-karte">
-                  <span className="un-nr">{g.n}</span>
+                  <span className="un-kopfzeile">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`/icons3d/bunt/${g.ic}.png`} alt="" width={44} height={44} loading="lazy" /><span className="un-nr">{g.n}</span></span>
                   <h3>{g.t}</h3>
                   <p>{g.p}</p>
                 </article>
@@ -109,7 +123,7 @@ export default function UnternehmenPage() {
             </div>
           </section>
 
-          <section className="un-sek">
+          <section className="un-sek un-rein">
             <h2>Seit 2018. <span>Entdecken, gründen, Stundello.</span></h2>
             <ol className="un-weg">
               {WEG.map((w) => (
@@ -122,7 +136,7 @@ export default function UnternehmenPage() {
             </ol>
           </section>
 
-          <section className="un-sek un-zwei">
+          <section className="un-sek un-zwei un-rein">
             <div>
               <h2>Das Unternehmen <span>im Überblick.</span></h2>
               <p className="un-text">Stundello ist ein Produkt von Forma SI. Wir kommen aus der Auftragsarbeit für Betriebe und haben gesehen, wie viel Zeit Reinigungsfirmen mit Zetteln, Listen und Rückfragen verlieren. Daraus ist Stundello entstanden.</p>
@@ -135,7 +149,7 @@ export default function UnternehmenPage() {
             </dl>
           </section>
 
-          <section className="un-sek">
+          <section className="un-sek un-rein">
             <h2>So läuft es ab. <span>Vom Start bis zum Alltag.</span></h2>
             <div className="un-grid4">
               {ABLAUF.map((a) => (
@@ -148,7 +162,7 @@ export default function UnternehmenPage() {
             </div>
           </section>
 
-          <section className="un-sek" id="team">
+          <section className="un-sek un-rein" id="team">
             <h2>Das Team. <span>Menschen entscheiden, Aven hilft.</span></h2>
             <div className="un-team">
               {TEAM.map((p) => (
@@ -164,7 +178,7 @@ export default function UnternehmenPage() {
             </div>
           </section>
 
-          <section className="un-sek un-ende">
+          <section className="un-sek un-ende un-rein">
             <h2>Lern uns kennen. <span>Oder fang einfach an.</span></h2>
             <div className="un-acts">
               <Link href="/register?von=unternehmen" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[15px] font-bold">Kostenlos starten</Link>
