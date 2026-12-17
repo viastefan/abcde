@@ -31,7 +31,7 @@ export const BRAND = {
  *
  * Logo (15. Dez. 2026): nur der Schriftzug „Fendara" in Manrope 800, kein
  * Zeichen. Komponente: src/components/Logo.tsx; alle Icons erzeugt
- * scripts/gen_wordmark_icons.py. Die Iris gehört allein Aven.
+ * scripts/gen-aven.py (Punkte-Iris). Die Iris gehört allein Aven.
  */
 
 export const mailFrom = () => `${BRAND.mailFromName} <${BRAND.mailAddress}>`;

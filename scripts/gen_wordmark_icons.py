@@ -1,3 +1,7 @@
+import sys
+# VERALTET (seit 16.12.2026): Icons und Favicons sind die Punkte-Iris, nie der Schriftzug, nie Orange.
+# Neu erzeugen nur mit scripts/gen-aven.py. Dieses Skript überschriebe sie mit dem alten Stand.
+if "--trotzdem" not in sys.argv: sys.exit("Veraltet: Icons kommen aus scripts/gen-aven.py (Punkte-Iris).")
 #!/usr/bin/env python3
 """
 Alle Icons aus dem Schriftzug „Fendara" (Stefan, 15.12.2026, 20:08 Uhr: Zeichen
