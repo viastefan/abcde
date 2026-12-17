@@ -80,7 +80,7 @@ export async function POST(req: Request) {
   });
   if (!sent) {
     return NextResponse.json(
-      { error: "Versand ausstehend — der Mail-Schlüssel ist im Projekt noch nicht hinterlegt.", pending: true },
+      { error: "Die Mail ist noch nicht raus. Sie wird gesendet, sobald der Versand wieder geht.", pending: true },
       { status: 503 },
     );
   }

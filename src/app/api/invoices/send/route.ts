@@ -43,7 +43,7 @@ async function runPost(req: Request) {
   });
   if (!sent) {
     return NextResponse.json(
-      { error: "Mail wurde nicht gesendet — der Mail-Schlüssel ist im Projekt noch nicht hinterlegt." },
+      { error: "Die Mail konnte gerade nicht gesendet werden. Bitte versuche es später noch einmal." },
       { status: 503 },
     );
   }
