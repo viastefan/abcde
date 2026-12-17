@@ -73,6 +73,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
     const root = document.documentElement;
     // is-ab: sobald gescrollt wird, bekommt der Kopf sofort seine Fläche (am Handy schien sonst die Überschrift durch).
     const on = () => { root.classList.toggle("vl-oben", pathname === "/" && window.scrollY < window.innerHeight * 0.35); root.classList.toggle("is-ab", window.scrollY > 6); };
+    root.classList.toggle("is-sub", pathname !== "/");
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => { window.removeEventListener("scroll", on); root.classList.remove("vl-oben"); root.classList.remove("is-ab"); };

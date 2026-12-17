@@ -60,12 +60,13 @@ const BAND: [string, string][] = [
   ["Bayern", "Sitz und Team"],
   ["Seit 2018", "Web und Software"],
   ["Frankfurt", "Daten in Deutschland"],
-  ["2 Menschen", "bauen und betreuen"],
+  ["3 Menschen", "bauen und betreuen"],
 ];
 
 const TEAM = [
   { name: "Stefan Dirnberger", rolle: "Gründer, Konzeption und Entwicklung", src: "/images/stefan-480w.webp", pos: "50% 22%" },
   { name: "Ramon", rolle: "Betreuung der Firmen und technischer Support", src: "/images/ramon-960w.webp", pos: "50% 30%" },
+  { name: "Kerstin Gollnow", rolle: "Kundenservice", src: "/images/kerstin-800w.webp", pos: "50% 25%" },
 ];
 
 const jsonLd = {
@@ -97,7 +98,7 @@ export default function UnternehmenPage() {
             </div>
             <div className="un-bilder" aria-hidden>
               <span className="un-platte" />
-              {TEAM.map((p, i) => (
+              {TEAM.slice(0, 2).map((p, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img key={p.name} src={p.src} alt="" width={480} height={600} className={`un-bild un-b${i}`} style={{ objectPosition: p.pos }} />
               ))}

@@ -5801,3 +5801,21 @@ html:not(#_) .site-scope .nav-dd-p { background: rgba(255,255,255,.985); }
 html.dark:not(#_) .site-scope .nav-dd-p { background: rgba(10,8,58,.98); }
 /* Bug 17.12.: „KI inklusive" auf der dunklen Plus-Karte war weiß auf hellgrau, also unsichtbar. */
 html:not(#_):not(.dark):not(.company) .site-scope main .kx-tfc.is-top .kx-tfc-chip { background: rgba(255,255,255,.16) !important; color: #fff !important; }
+
+/* ===== 17.12. 18:05 Stefan: Dunkel — Kopf oben farblos, Infobar im Seitengrund, Preis-Foto im Dunkel-Blau, Logo kleiner. ===== */
+html:not(#_).dark:not(.company) .site-scope .site-bar { background: #050034 !important; }
+html:not(#_):not(#__).dark:not(.is-ab):not(.company) .site-scope header.site-head { background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:not(#_):not(#__).dark.is-ab:not(.company) .site-scope header.site-head { background: rgba(8, 5, 60, .72) !important; -webkit-backdrop-filter: blur(20px) saturate(1.05) !important; backdrop-filter: blur(20px) saturate(1.05) !important; }
+html:not(#_):not(#__).dark:not(.company) .site-scope main .pt::before { filter: sepia(1) hue-rotate(195deg) saturate(2.6) brightness(.82) contrast(1.05) !important; }
+@media (min-width: 1180px) { html:not(#_) .site-scope.site-scope .site-head .site-brand .wordmark { font-size: 19px !important; } }
+
+/* ===== 17.12. 18:10 Schriftordnung Unterseiten (Stefan): H1 > H2 > H3, T1 ruhig. H2 war mit 66px größer als H1 (48px). ===== */
+html.is-sub:not(#_):not(#__):not(#___) .site-scope main h2:not(.dn-t):not(.fq-gruppe h2):not(.kx-tfc h2) { font-size: clamp(30px, 2.8vw, 40px) !important; line-height: 1.08 !important; letter-spacing: -.025em !important; }
+html.is-sub:not(#_):not(#__):not(#___) .site-scope main h3 { letter-spacing: -.015em; }
+html.is-sub:not(#_):not(#__):not(#___) .site-scope main h1 + p { font-size: 18px !important; font-weight: 500 !important; line-height: 1.5 !important; }
+@media (max-width: 760px) {
+  html.is-sub:not(#_):not(#__):not(#___) .site-scope main h2:not(.dn-t):not(.fq-gruppe h2):not(.kx-tfc h2) { font-size: clamp(25px, 7vw, 29px) !important; }
+  html.is-sub:not(#_):not(#__):not(#___) .site-scope main h1 + p { font-size: 16.5px !important; }
+}
+/* Team mit drei Personen (Kerstin dazu, 17.12. 18:10): Netzwerk-Karte als ganze Zeile darunter. */
+html:not(#_) .site-scope main .un-team .un-netz { grid-column: 1 / -1; min-height: 0 !important; }
