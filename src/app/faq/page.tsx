@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
+import FaqListe from "@/components/site/FaqListe";
 import { EINRICHTUNG_EUR, STAFFEL_AB, einstieg, euro, monatspreis, proKopf } from "@/lib/tarif";
 import { SITE_URL } from "@/lib/siteurl";
 
@@ -31,7 +32,7 @@ const groups: FaqGroup[] = [
     items: [
       {
         q: "Was ist Stundello?",
-        a: "Stundello ist Schichtplanung für Reinigungsfirmen und alle, die an wechselnden Einsatzorten arbeiten: Einsätze planen, Schicht mit einem Tipp am Objekt starten, Zeit und Pausen werden festgehalten. Dazu kommen Kalender und Schichtplanung, Aufgaben, Rundgang-Dokumentation mit Foto und KI-Bericht, Verträge und Rechnungen. Stundello läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer.",
+        a: "Stundello ist Schichtplanung für Reinigungsfirmen und alle, die an wechselnden Einsatzorten arbeiten: Einsätze planen, Schicht mit einem Klick am Objekt starten, Zeit und Pausen werden festgehalten. Dazu kommen Kalender und Schichtplanung, Aufgaben, Rundgang-Dokumentation mit Foto und KI-Bericht, Verträge und Rechnungen. Stundello läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer.",
       },
       {
         q: "Wie installiere ich die App?",
@@ -98,11 +99,11 @@ const groups: FaqGroup[] = [
     items: [
       {
         q: "Wie werden Pausen gezählt?",
-        a: "Du stoppst die Pause in der laufenden Session per Tipp. Pausenzeiten werden automatisch von der Arbeitszeit abgezogen und im Bericht getrennt ausgewiesen — genauso wie Fahrzeiten.",
+        a: "Du stoppst die Pause in der laufenden Session mit einem Klick. Pausenzeiten werden automatisch von der Arbeitszeit abgezogen und im Bericht getrennt ausgewiesen — genauso wie Fahrzeiten.",
       },
       {
         q: "Kann ich meine Zeiten exportieren?",
-        a: "Ja. Deine Zeiten lassen sich als PDF oder CSV exportieren — inklusive der Session-Story mit Fotos und Notizen. Aus freigegebenen Zeiten entsteht per Tipp die Rechnung.",
+        a: "Ja. Deine Zeiten lassen sich als PDF oder CSV exportieren — inklusive der Session-Story mit Fotos und Notizen. Aus freigegebenen Zeiten entsteht mit einem Klick die Rechnung.",
       },
       {
         q: "Ersetzt Stundello mein Lohnbüro?",
@@ -155,21 +156,9 @@ export default function FaqPage() {
         text="Echte Fragen aus dem Produkt — Installation, Kosten, Prüfsicherheit, Lohnbüro und der Wechsel von einem anderen Tool."
       />
 
-      {groups.map((g) => (
-        <section key={g.title} className="mt-20 sm:mt-28">
-          <h2>{g.title}</h2>
-          <div className="mt-10 grid gap-x-10 md:grid-cols-2">
-            {g.items.map((f) => (
-              <article key={f.q} className="py-6">
-                <h3>{f.q}</h3>
-                <p className="mt-2 text-soft">{f.a}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-      ))}
+      <FaqListe groups={groups} />
 
-      <section className="mt-20 sm:mt-28">
+      <section className="mt-16 sm:mt-20">
         <p className="max-w-xl text-soft">
           Deine Frage fehlt?{" "}
           <Link href="/kontakt" className="font-bold text-ink transition hover:opacity-70">
