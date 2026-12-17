@@ -8,10 +8,10 @@
  * Inhalt (ProfileContent) direkt auf der Seite.
  */
 import OwnCompany from "./OwnCompany";
+import ProfilKarte, { CameraIcon, useCard } from "./ProfilKarte";
 import PhoneInput from "./PhoneInput";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
-import Avatar from "./Avatar";
 import ImageEditor from "./ImageEditor";
 import Sheet from "./Sheet";
 import { DateInput } from "./TimeField";
@@ -139,27 +139,21 @@ export function ProfileContent() {
   const fixed = (label: string, value: string) => (
     <p className="pf-fixed"><span>{label}</span><b>{value}</b></p>
   );
-  const active = employers.find((e) => e.active);
+  const card = useCard("", (me?.avatarUrl || "").length + (me?.name || "").length);
   const lead = me?.role === "lead";
   const skills = (me?.qualifications || []).join(", ");
   const work = lead || me?.startDate || me?.weeklyHours != null || me?.vacationDays != null || me?.hourlyRate != null || skills;
 
   return (
     <div className={`pf ${me ? "" : "is-loading"}`}>
-      <div className="pf-id">
-        <button type="button" onClick={() => picker.current?.click()} disabled={photoBusy} aria-label={t("pf.photo")} className={photoBusy ? "is-busy" : ""}>
-          <Avatar name={me?.name || ""} email={me?.email} avatarUrl={me?.avatarUrl} size={84} />
-          <span aria-hidden>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M9 4.5 7.6 6.5H5A2.5 2.5 0 0 0 2.5 9v8.5A2.5 2.5 0 0 0 5 20h14a2.5 2.5 0 0 0 2.5-2.5V9A2.5 2.5 0 0 0 19 6.5h-2.6L15 4.5H9Zm3 4.7a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" /></svg>
-          </span>
-        </button>
-        <input ref={picker} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.currentTarget.value = ""; if (f?.type.startsWith("image/")) setFile(f); }} />
-        <div className="min-w-0 flex-1">
-          <input className="pf-name" aria-label={t("pf.name")} placeholder={t("pf.name")} value={draft.name} disabled={!me} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} onBlur={() => leave("name")} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
-          <p>{[active ? t(`pf.role.${active.role}`) : "", active?.name].filter(Boolean).join(", ")}</p>
-          {(note?.key === "avatar" || note?.key === "name") && <i role={note.text ? "alert" : "status"} className={note.text ? "" : "is-ok"}>{note.text || t("sd.saved")}</i>}
-        </div>
-      </div>
+      <ProfilKarte card={card} name={me?.name} avatarUrl={me?.avatarUrl}>
+        <button type="button" onClick={() => picker.current?.click()} disabled={photoBusy}><CameraIcon />{t("pk.photo")}</button>
+      </ProfilKarte>
+      <input ref={picker} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.currentTarget.value = ""; if (f?.type.startsWith("image/")) setFile(f); }} />
+      <section>
+        {field("name", t("pf.name"), t("pf.name"), { autoComplete: "name" })}
+        {note?.key === "avatar" && <i className={note.text ? "pf-err" : "pf-hint"} role={note.text ? "alert" : "status"}>{note.text || t("sd.saved")}</i>}
+      </section>
       <ImageEditor open={file !== null} file={file} title={t("st.cropAvatar")} onClose={() => setFile(null)} onDone={(u) => { setFile(null); void upload(u); }} />
 
       <section>

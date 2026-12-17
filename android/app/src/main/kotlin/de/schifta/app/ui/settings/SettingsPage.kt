@@ -45,6 +45,7 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import de.schifta.app.BuildConfig
 import de.schifta.app.R
+import de.schifta.app.ui.components.ProfileCard
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.ui.Intents
 import de.schifta.app.ui.MainViewModel
@@ -106,18 +107,10 @@ fun SettingsPage(
     var theme by remember { mutableStateOf(vm.settings.theme) }
 
     Page(stringResource(R.string.settings_title), onClose = onClose) {
+        ProfileCard(vm, null, me.name.ifBlank { me.email }, photo = me.avatarUrl)
+        VSpace(12.dp)
         SoftCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Avatar(me.name.ifBlank { me.email }, size = 60.dp, photo = me.avatarUrl)
-                Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(me.name.ifBlank { me.email }, style = MaterialTheme.typography.titleLarge, color = c.ink)
-                    Text(me.email, style = MaterialTheme.typography.bodyMedium, color = c.soft)
-                    profile.company?.name?.takeIf { it.isNotBlank() }?.let {
-                        Text(it, style = MaterialTheme.typography.bodyMedium, color = c.soft)
-                    }
-                }
-            }
+            Text(me.email, style = MaterialTheme.typography.bodyMedium, color = c.soft)
             val firm by vm.company.data.collectAsStateWithLifecycle()
             val plan = when (firm?.company?.meinTarif) { "ultra" -> "Ultra"; "team" -> "Plus"; else -> null }
             if (plan != null && !me.isClient) {

@@ -145,6 +145,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val avenBusy: StateFlow<Boolean> = _avenBusy.asStateFlow()
     private val _aiStatus = MutableStateFlow<AiStatus?>(null)
     val aiStatus: StateFlow<AiStatus?> = _aiStatus.asStateFlow()
+    /** Profilkarte laden; ohne Netz bleibt die Karte bei Name und Foto. */
+    suspend fun profileCard(email: String?) = runCatching { api.profileCard(email) }.getOrNull()
     val settings = container.settings
     val location = container.location
 

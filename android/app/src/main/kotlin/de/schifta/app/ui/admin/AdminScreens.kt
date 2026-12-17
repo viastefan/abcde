@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import de.schifta.app.ui.components.PersonSheet
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,7 +78,7 @@ fun OverviewScreen(
             item(key = "working") { SectionTitle(stringResource(R.string.working_now), Modifier.padding(top = 24.dp, bottom = 4.dp)) }
             items(working.size, key = { "m-" + working[it].email }) { i ->
                 val m = working[i]
-                OverviewRow(m, onClick = if (m.email.equals(myEmail, ignoreCase = true)) null else ({ onChat(m.email) }))
+                OverviewRow(m, onClick = if (m.email.equals(myEmail, ignoreCase = true)) null else ({ person = Triple(m.email, m.name, m.avatarUrl) }))
             }
         }
     }
@@ -139,6 +141,8 @@ fun TeamScreen(vm: MainViewModel, myEmail: String, onChat: (String) -> Unit) {
     val chats by vm.chats.data.collectAsStateWithLifecycle()
     val unread = chats?.conversations.orEmpty().associate { it.person.email.lowercase() to it.unread }
     val room = chats?.conversations.orEmpty().firstOrNull { it.person.email.startsWith("room:") }
+    var person by remember { mutableStateOf<Triple<String, String, String?>?>(null) }
+    person?.let { (mail, who, photo) -> PersonSheet(vm, mail, who, photo, onChat = { onChat(mail) }) { person = null } }
     ResourceList(
         vm.overview,
         title = stringResource(R.string.team_title),
@@ -168,7 +172,7 @@ fun TeamScreen(vm: MainViewModel, myEmail: String, onChat: (String) -> Unit) {
         }
         items(people.size, key = { "tm-" + people[it].email }) { i ->
             val m = people[i]
-            OverviewRow(m, news = (unread[m.email.lowercase()] ?: 0) > 0, onClick = if (m.email.equals(myEmail, ignoreCase = true)) null else ({ onChat(m.email) }))
+            OverviewRow(m, news = (unread[m.email.lowercase()] ?: 0) > 0, onClick = if (m.email.equals(myEmail, ignoreCase = true)) null else ({ person = Triple(m.email, m.name, m.avatarUrl) }))
         }
     }
 }

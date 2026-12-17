@@ -208,9 +208,8 @@ struct TeamView: View {
             }
             Spacer(minLength: 8)
             if !me {
-                Image(systemName: "bubble.left.fill").font(.mark(14, .bold)).foregroundStyle(Palette.ink)
-                    .frame(width: 38, height: 38).background(Palette.fill, in: Circle())
-                    .accessibilityLabel(T("Chat öffnen"))
+                Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
+                    .accessibilityHidden(true)
             }
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
@@ -219,7 +218,7 @@ struct TeamView: View {
             content
         } else {
             NavigationLink {
-                ChatThreadView(person: ChatPerson(name: m.name, email: m.email, role: m.role))
+                PersonProfileView(member: m)
             } label: { content }
             .buttonStyle(PressStyle())
         }

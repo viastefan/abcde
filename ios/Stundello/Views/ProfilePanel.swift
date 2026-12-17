@@ -164,6 +164,8 @@ private struct ProfileContent: View {
     @State private var photo: PhotosPickerItem?
     @State private var cropping: EditableImage?
     @State private var photoBusy = false
+    /// Zählt hoch, wenn Foto oder Name gespeichert sind: dann lädt die Profilkarte neu.
+    @State private var cardTick = 0
     @State private var place: Place?
     @FocusState private var focus: Field?
 
@@ -261,32 +263,26 @@ private struct ProfileContent: View {
     private var identity: some View {
         let mail = state.me?.email
         let who = state.me?.name ?? mail ?? ""
-        return HStack(spacing: 18) {
-            PhotosPicker(selection: $photo, matching: .images) {
-                Avatar(name: who, size: 84, email: mail)
-                    .overlay { if photoBusy { ProgressView().tint(.white).frame(width: 84, height: 84).background(.black.opacity(0.4), in: Circle()) } }
-                    .overlay(alignment: .bottomTrailing) {
-                        Image(systemName: "camera.fill").font(.mark(12, .bold)).foregroundStyle(Palette.startGlyph)
-                            .frame(width: 30, height: 30).background(Palette.action, in: Circle())
-                            .overlay(Circle().strokeBorder(Palette.paper, lineWidth: 2.5)).offset(x: 4, y: 4)
-                    }
+        return VStack(alignment: .leading, spacing: 16) {
+            ProfileCard(name: who, reload: cardTick, industry: state.company?.company?.industry) { _ in
+                PhotosPicker(selection: $photo, matching: .images) {
+                    ProfileCardKey(symbol: "camera", title: photoBusy ? T("Lädt …") : T("Foto ändern"))
+                }
+                .disabled(photoBusy)
+                .accessibilityLabel(T("Profilfoto ändern"))
             }
-            .disabled(photoBusy)
-            .accessibilityLabel(T("Profilfoto ändern"))
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     TextField(T("Dein Name"), text: bind(.name), axis: .vertical).lineLimit(1...2)
-                        .font(.pt(27, .heavy)).foregroundStyle(Palette.ink)
+                        .font(.pt(22, .heavy)).foregroundStyle(Palette.ink)
                         .textContentType(.name).submitLabel(.done).focused($focus, equals: .name)
                         .onSubmit { focus = nil }
                     mark(.name)
                 }
-                Text([role, state.company?.company?.name].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
-                    .font(.pt(17, .semibold)).foregroundStyle(Palette.soft).lineLimit(2)
                 if state.lens != .client, let t = state.company?.company?.mine { TarifTag(tarif: t).padding(.top, 6) }
                 if let e = error, e.0 == .name { Text(e.1).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
             }
-            Spacer(minLength: 0)
+            .padding(.horizontal, 4)
         }
         .padding(.bottom, 8)
     }
@@ -452,6 +448,7 @@ private struct ProfileContent: View {
 
     private func take(_ d: ProfileData, keep: Set<Field> = []) {
         saved = d
+        cardTick += 1
         for f in [Field.name, .phone, .street, .zip, .city, .emergencyName, .emergencyPhone, .hours] where f != focus && !keep.contains(f) { text[f] = value(f) }
         start = Fmt.date(fromDayKey: d.startDate)
     }

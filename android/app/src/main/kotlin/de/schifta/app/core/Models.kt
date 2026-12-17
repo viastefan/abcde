@@ -207,6 +207,12 @@ data class Me(
 
 @Serializable data class GreetingResponse(val text: String? = null)
 @Serializable data class CompanyRef(val id: String = "", val name: String = "")
+@Serializable
+data class ProfileCardData(
+    val email: String = "", val name: String = "", val avatarUrl: String? = null, val role: String = "worker", val company: String = "",
+    val since: String? = null, val monthMinutes: Int = 0, val shifts: Int = 0, val working: Boolean = false, val phone: String? = null,
+)
+@Serializable data class ProfileCardResponse(val card: ProfileCardData? = null)
 @Serializable data class ProfileResponse(val me: Me? = null, val company: CompanyRef? = null)
 
 // ── Chat (/api/chat) ────────────────────────────────────────────────────

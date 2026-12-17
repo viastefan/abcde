@@ -159,6 +159,10 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     /** GET /api/profile — wer bin ich, in welcher Firma. */
     suspend fun profile(): ProfileResponse = call(ProfileResponse.serializer(), "GET", "api/profile")
 
+    /** Profilkarte einer Person der eigenen Firma; ohne E-Mail die eigene. */
+    suspend fun profileCard(email: String?): ProfileCardData? =
+        call(ProfileCardResponse.serializer(), "GET", "api/profile/card", query = if (email.isNullOrBlank()) emptyMap() else mapOf("email" to email)).card
+
     // ── Schichten (/api/shifts) ─────────────────────────────────────────
 
     suspend fun shifts(): List<Shift> = call(ShiftsResponse.serializer(), "GET", "api/shifts").shifts
