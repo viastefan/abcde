@@ -1164,7 +1164,6 @@ enum Season {
             let today = cal.startOfDay(for: now)
             if today >= from && today <= to { return "🐰" }
         }
-        if m == 12 && d <= 26 { return "🎅" }
         if (m == 12 && d >= 27) || (m == 1 && d <= 2) { return "🎆" }
         if m == 10 && d >= 24 { return "🎃" }
         return nil
@@ -1185,12 +1184,15 @@ enum Season {
 
 struct GreetingMark: View {
     @State private var season = false
+    @State private var wave = 0.0
     private let emoji = Season.emoji()
     @Environment(\.accessibilityReduceMotion) private var calm
 
     var body: some View {
         ZStack {
-            Image(systemName: "hand.wave.fill").font(.pt(25, .heavy)).foregroundStyle(Palette.sun)
+            Image(systemName: "hand.wave.fill").font(.pt(25, .heavy))
+                .foregroundStyle(LinearGradient(colors: [Color(hex: 0x1F8BFF), Color(hex: 0x0A60E8)], startPoint: .top, endPoint: .bottom))
+                .rotationEffect(.degrees(wave), anchor: .bottomTrailing)
                 .opacity(season ? 0 : 1).scaleEffect(season ? 0.4 : 1).rotationEffect(.degrees(season ? -24 : 0))
             if let emoji {
                 Text(emoji).font(.system(size: 25))
@@ -1198,6 +1200,13 @@ struct GreetingMark: View {
             }
         }
         .task {
+            // Die Hand winkt zweimal kurz, dann steht sie still.
+            if !calm {
+                for angle in [16.0, -8, 14, 0] {
+                    withAnimation(.easeInOut(duration: 0.22)) { wave = angle }
+                    try? await Task.sleep(nanoseconds: 220_000_000)
+                }
+            }
             guard emoji != nil else { return }
             if !calm { try? await Task.sleep(nanoseconds: 1_600_000_000) }
             withAnimation(calm ? nil : .spring(response: 0.55, dampingFraction: 0.6)) { season = true }

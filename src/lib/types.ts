@@ -149,6 +149,8 @@ export type StoredUser = {
   city?: string;
   emergencyName?: string;
   emergencyPhone?: string;
+  /** Ein Satz über sich, steht auf der Profilkarte (alle in der Firma sehen ihn). */
+  about?: string;
   /** Aus einer Daten-Übernahme angelegt (Charge) — „importiert, noch nicht eingeladen", bis invitedAt gesetzt ist. */
   importBatchId?: string;
   createdAt: string;

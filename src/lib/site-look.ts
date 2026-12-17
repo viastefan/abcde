@@ -12,8 +12,8 @@ export type SiteLook = { color: string; imageUrl?: string; address?: string; ico
 type Raw = { imageOff?: boolean; color?: string; icon?: string; imageUrl?: string; address?: string };
 
 const KINDS: [string, string, string[]][] = [
-  ["praxis", "#E0483A", ["praxis", "arzt", "dr.", "zahn", "physio", "therap"]],
-  ["klinik", "#C2364F", ["klinik", "krankenhaus", "pflege", "senioren"]],
+  ["praxis", "#0A60E8", ["praxis", "arzt", "dr.", "zahn", "physio", "therap"]],
+  ["klinik", "#16307A", ["klinik", "krankenhaus", "pflege", "senioren"]],
   ["fitness", "#3F6FB5", ["fitness", "gym", "injoy", "sport", "studio", "mcfit"]],
   ["schule", "#5B5BD6", ["schule", "uni", "akademie", "gymnasium"]],
   ["kita", "#E25C9B", ["kita", "kindergarten", "krippe", "hort"]],

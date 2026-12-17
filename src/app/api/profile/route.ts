@@ -33,6 +33,7 @@ const OWN = [
   ["city", "Ort", 80],
   ["emergencyName", "Notfall-Kontakt", 80],
   ["emergencyPhone", "Notfall-Telefon", 30],
+  ["about", "Satz über dich", 140],
 ] as const;
 
 function profileOf(me: StoredUser) {
@@ -46,6 +47,7 @@ function profileOf(me: StoredUser) {
     city: me.city || "",
     emergencyName: me.emergencyName || "",
     emergencyPhone: me.emergencyPhone || "",
+    about: me.about || "",
     startDate: me.startDate || null,
     weeklyHours: me.weeklyHours ?? null,
     vacationDays: me.vacationDays ?? null,

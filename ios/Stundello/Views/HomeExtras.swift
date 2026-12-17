@@ -135,11 +135,11 @@ struct NewsStrip: View {
     private func color(_ t: Tone) -> Color {
         switch t {
         case .urgent: return Color(hex: 0xD93A2B)
-        case .money: return Color(hex: 0x2F7DE1)
-        case .plan: return Palette.live
-        case .team: return Color(hex: 0x2FA36B)
-        case .reward: return Color(hex: 0xD6A21E)
-        case .general: return Color(hex: 0x8E5CE6)
+        // Nur Markentöne (17.12.2026): Blau, Navy, Cyan. Rot bleibt allein dem Dringenden.
+        case .money, .plan: return Color(light: 0x0A60E8, dark: 0x6CA8FF)
+        case .team: return Color(light: 0x0057D6, dark: 0x7CC4FF)
+        case .reward: return Color(light: 0x00A0DC, dark: 0x5FD0FF)
+        case .general: return Color(light: 0x16307A, dark: 0xAAB8E8)
         }
     }
 
@@ -169,11 +169,11 @@ struct NewsStrip: View {
     private var hasContent: Bool { state.chatUnread > 0 || !visible.isEmpty }
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 6) {
             ForEach(visible.filter { tone($0) == .urgent }) { item in strip(item) }
             if state.chatUnread > 0 {
                 Button { state.openChat() } label: {
-                    row(symbol: "bubble.left.and.bubble.right.fill", tint: Color(hex: 0x2FA36B),
+                    row(symbol: "bubble.left.and.bubble.right.fill", tint: Color(light: 0x0A60E8, dark: 0x6CA8FF),
                         title: state.chatUnread == 1 ? T("1 neue Chat-Nachricht") : T("%d neue Chat-Nachrichten", state.chatUnread),
                         text: nil, urgent: false, dismiss: nil)
                 }
@@ -196,15 +196,16 @@ struct NewsStrip: View {
     }
 
     private func row(symbol: String, tint: Color, title: String, text: String?, urgent: Bool, dismiss: (() -> Void)?) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .center, spacing: 12) {
+            // Getöntes Feld statt voller Farbscheibe: ruhiger, das Zeichen trägt die Farbe.
             Image(systemName: symbol)
-                .font(.mark(15, .bold)).foregroundStyle(.white)
-                .frame(width: 34, height: 34)
-                .background(tint, in: Circle())
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(Typo.strong).foregroundStyle(urgent ? tint : Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
+                .font(.mark(15, .bold)).foregroundStyle(tint)
+                .frame(width: 38, height: 38)
+                .background(tint.opacity(0.13), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.pt(16, .semibold)).foregroundStyle(urgent ? tint : Palette.ink).lineLimit(1).multilineTextAlignment(.leading)
                 if let text, !text.isEmpty {
-                    Text(text).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
+                    Text(text).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).multilineTextAlignment(.leading)
                 }
             }
             Spacer(minLength: 0)
@@ -217,10 +218,9 @@ struct NewsStrip: View {
                 Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
             }
         }
-        .padding(14)
+        .padding(.horizontal, 12).padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(urgent ? tint.opacity(0.10) : Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(tint.opacity(urgent ? 0.5 : 0.22), lineWidth: urgent ? 1.5 : 1))
+        .background(urgent ? tint.opacity(0.10) : Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private func dismiss(_ item: AppNotification) {

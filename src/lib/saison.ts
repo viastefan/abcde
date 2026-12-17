@@ -21,7 +21,6 @@ export function saisonEmoji(jetzt: Date = new Date()): string | null {
   const ostern = ostersonntag(j).getTime();
   const T = 86400000;
   if (tag >= ostern - 7 * T && tag <= ostern + T) return "🐰";
-  if (m === 12 && t <= 26) return "🎅";
   if ((m === 12 && t >= 27) || (m === 1 && t <= 2)) return "🎆";
   if (m === 10 && t >= 24) return "🎃";
   return null;

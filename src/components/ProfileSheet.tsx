@@ -18,11 +18,11 @@ import { DateInput } from "./TimeField";
 
 type Profile = {
   name: string; email: string; avatarUrl?: string; phone: string; street: string; zip: string; city: string;
-  emergencyName: string; emergencyPhone: string; startDate: string | null; weeklyHours: number | null;
+  emergencyName: string; emergencyPhone: string; about?: string; startDate: string | null; weeklyHours: number | null;
   vacationDays: number | null; qualifications: string[]; hourlyRate: number | null; role?: string;
 };
 type Employer = { id: string; name: string; logoUrl?: string; role: "owner" | "admin" | "worker" | "client"; active: boolean; contactName?: string };
-type Key = "name" | "phone" | "street" | "zip" | "city" | "emergencyName" | "emergencyPhone" | "weeklyHours";
+type Key = "about" | "name" | "phone" | "street" | "zip" | "city" | "emergencyName" | "emergencyPhone" | "weeklyHours";
 
 export const PROFILE_EVENT = "schifta:profile";
 export const openProfile = () => window.dispatchEvent(new Event(PROFILE_EVENT));
@@ -45,7 +45,7 @@ export default function ProfileHost() {
 export function ProfileContent() {
   const { t, locale } = useT();
   const [me, setMe] = useState<Profile | null>(null);
-  const [draft, setDraft] = useState<Record<Key, string>>({ name: "", phone: "", street: "", zip: "", city: "", emergencyName: "", emergencyPhone: "", weeklyHours: "" });
+  const [draft, setDraft] = useState<Record<Key, string>>({ about: "", name: "", phone: "", street: "", zip: "", city: "", emergencyName: "", emergencyPhone: "", weeklyHours: "" });
   const [note, setNote] = useState<{ key: string; text?: string } | null>(null);
   const [employers, setEmployers] = useState<Employer[]>([]);
   const [switching, setSwitching] = useState("");
@@ -56,7 +56,7 @@ export function ProfileContent() {
 
   const take = useCallback((p: Profile) => {
     setMe((old) => ({ ...(old || {}), ...p }));
-    setDraft({ name: p.name, phone: p.phone, street: p.street, zip: p.zip, city: p.city, emergencyName: p.emergencyName, emergencyPhone: p.emergencyPhone, weeklyHours: p.weeklyHours === null ? "" : String(p.weeklyHours).replace(".", ",") });
+    setDraft({ about: p.about || "", name: p.name, phone: p.phone, street: p.street, zip: p.zip, city: p.city, emergencyName: p.emergencyName, emergencyPhone: p.emergencyPhone, weeklyHours: p.weeklyHours === null ? "" : String(p.weeklyHours).replace(".", ",") });
   }, []);
 
   useEffect(() => {
@@ -139,7 +139,7 @@ export function ProfileContent() {
   const fixed = (label: string, value: string) => (
     <p className="pf-fixed"><span>{label}</span><b>{value}</b></p>
   );
-  const card = useCard("", (me?.avatarUrl || "").length + (me?.name || "").length);
+  const card = useCard("", (me?.avatarUrl || "").length + (me?.name || "").length + (me?.about || "").length * 7);
   const lead = me?.role === "lead";
   const skills = (me?.qualifications || []).join(", ");
   const work = lead || me?.startDate || me?.weeklyHours != null || me?.vacationDays != null || me?.hourlyRate != null || skills;
@@ -148,11 +148,14 @@ export function ProfileContent() {
     <div className={`pf ${me ? "" : "is-loading"}`}>
       <ProfilKarte card={card} name={me?.name} avatarUrl={me?.avatarUrl}>
         <button type="button" onClick={() => picker.current?.click()} disabled={photoBusy}><CameraIcon />{t("pk.photo")}</button>
-        <button type="button" onClick={() => { try { sessionStorage.setItem("schifta:market-card", "1"); } catch { /* ignorieren */ } window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); window.dispatchEvent(new Event("schifta:market-card")); }}>{t("pk.mine")}</button>
+        <button type="button" onClick={() => { try { sessionStorage.setItem("schifta:market-card", "1"); } catch { /* ignorieren */ } window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); window.dispatchEvent(new Event("schifta:market-card")); }}>{t("section.market")}</button>
       </ProfilKarte>
       <input ref={picker} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.currentTarget.value = ""; if (f?.type.startsWith("image/")) setFile(f); }} />
       <section>
+        <h3>{t("pk.mine")}</h3>
         {field("name", t("pf.name"), t("pf.name"), { autoComplete: "name" })}
+        {field("about", t("pk.about"), t("pk.aboutPh"), { maxLength: 140 })}
+        <p className="pf-hint">{t("pk.preview")}</p>
         {note?.key === "avatar" && <i className={note.text ? "pf-err" : "pf-hint"} role={note.text ? "alert" : "status"}>{note.text || t("sd.saved")}</i>}
       </section>
       <ImageEditor open={file !== null} file={file} title={t("st.cropAvatar")} onClose={() => setFile(null)} onDone={(u) => { setFile(null); void upload(u); }} />
