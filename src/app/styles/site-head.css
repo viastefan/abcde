@@ -5717,3 +5717,9 @@ html:not(#_) .site-scope main .pt .pt-chip, html:not(#_) .site-scope main .pt .p
 html:not(#_).dark .site-scope main .pt .pt-chips { background: rgba(10, 8, 70, .62); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
 html:not(#_).dark .site-scope main .pt .pt-chip, html:not(#_).dark .site-scope main .pt .pt-chip.is-link { color: #fff !important; }
 @media (max-width: 860px) { html:not(#_) .site-scope main .pt .pt-chips { align-self: flex-start; margin-left: 0 !important; } }
+
+/* ===== 17.12. 17:10 Marktplatz: Radar im Markenverlauf, Karten mit 6px, Ablauf als Stepper. ===== */
+html:not(#_) .site-scope main .mk-radar { border-radius: 6px !important; background: var(--st-dark) !important; box-shadow: 0 30px 60px -34px rgba(8, 10, 44, .55); }
+html:not(#_) .site-scope main .mk-card, html:not(#_) .site-scope main .sr-card { border-radius: 6px !important; }
+html:not(#_) .site-scope main .mp-ablauf { padding: clamp(40px, 6vw, 80px) 0 0; }
+html:not(#_) .site-scope main .mp-ablauf h2 span { color: var(--site-gray); }
