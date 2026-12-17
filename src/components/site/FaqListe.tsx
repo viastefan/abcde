@@ -18,7 +18,7 @@ const TX: Record<string, Record<Lang, string>> = {
   send: { de: "Fragen", en: "Ask", pl: "Zapytaj", ru: "Спросить" },
   alle: { de: "Alle", en: "All", pl: "Wszystkie", ru: "Все" },
   treffer: { de: "Das passt am besten zu deiner Frage:", en: "This fits your question best:", pl: "To najlepiej pasuje do pytania:", ru: "Лучше всего подходит:" },
-  nichts: { de: "Dazu steht hier noch nichts. Stefan und Ramon antworten dir persönlich.", en: "Nothing here yet. Stefan and Ramon will answer you personally.", pl: "Brak odpowiedzi. Stefan i Ramon odpowiedzą osobiście.", ru: "Пока нет ответа. Стефан и Рамон ответят лично." },
+  nichts: { de: "Dazu steht hier noch nichts. Stefan, Ramon und Kerstin antworten dir persönlich.", en: "Nothing here yet. Stefan, Ramon and Kerstin will answer you personally.", pl: "Brak odpowiedzi. Stefan, Ramon i Kerstin odpowiedzą osobiście.", ru: "Пока нет ответа. Стефан, Рамон и Керстин ответят лично." },
   stellen: { de: "Frage stellen", en: "Send question", pl: "Wyślij pytanie", ru: "Задать вопрос" },
   weiter: { de: "Antwort öffnen", en: "Open answer", pl: "Otwórz odpowiedź", ru: "Открыть ответ" },
 };

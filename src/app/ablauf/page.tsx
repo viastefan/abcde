@@ -29,7 +29,7 @@ const steps = [
   {
     nr: "1",
     title: "Schicht starten",
-    text: "Ein Tipp am Einsatzort: Zeit + Standort erfasst.",
+    text: "Ein Klick am Einsatzort: Zeit + Standort erfasst.",
   },
   {
     nr: "2",
@@ -66,7 +66,7 @@ export default function AblaufPage() {
 
       <PageHero
         title="So funktioniert es."
-        text="Drei Schritte — vom ersten Tipp am Einsatzort bis zur Rechnung aus den Stunden."
+        text="Drei Schritte — vom ersten Klick am Einsatzort bis zur Rechnung aus den Stunden."
       />
 
       <section className="mt-16 sm:mt-20">

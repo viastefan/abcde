@@ -37,12 +37,12 @@ type Group = {
 const groups: Group[] = [
   {
     title: "Start & Zeiten",
-    intro: "Ein Tipp am Einsatzort — Zeit und Standort sind erfasst, der Rest läuft von selbst.",
+    intro: "Ein Klick am Einsatzort — Zeit und Standort sind erfasst, der Rest läuft von selbst.",
     screen: {
       img: "/screens/pause.png",
       alt: "Stundello Arbeitsuhr mit laufender Pause",
       title: "Arbeitsuhr mit Pausen",
-      text: "Ein Tipp startet, ein Tipp pausiert — die Pause steht als eigene Zeile im Stundenzettel.",
+      text: "Ein Klick startet, ein Klick pausiert — die Pause steht als eigene Zeile im Stundenzettel.",
     },
     features: [
       {
@@ -87,7 +87,7 @@ const groups: Group[] = [
       },
       {
         title: "Vertretung auf Knopfdruck",
-        text: "Jemand fällt aus? Stundello schlägt die Vertretung vor, der Admin bestätigt mit einem Tipp.",
+        text: "Jemand fällt aus? Stundello schlägt die Vertretung vor, der Admin bestätigt mit einem Klick.",
       },
     ],
   },
@@ -128,7 +128,7 @@ const groups: Group[] = [
       },
       {
         title: "Verträge & Rechnungen",
-        text: "Verträge liegen bereit, und aus freigegebenen Zeiten entsteht per Tipp die Rechnung.",
+        text: "Verträge liegen bereit, und aus freigegebenen Zeiten entsteht mit einem Klick die Rechnung.",
       },
       {
         title: "Versand-Protokoll",

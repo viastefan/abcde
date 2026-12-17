@@ -40,7 +40,7 @@ const steps = [
   {
     nr: "3",
     title: "Anmelden und erlauben",
-    text: "Stundello öffnet sich, du meldest dich an und tippst auf Erlauben. Deine KI arbeitet direkt in deiner Firma: Einsätze planen, Aufgaben anlegen, Berichte erstellen. Jede Aktion läuft mit deinen Rechten und steht im Protokoll.",
+    text: "Stundello öffnet sich, du meldest dich an und klickst auf Erlauben. Deine KI arbeitet direkt in deiner Firma: Einsätze planen, Aufgaben anlegen, Berichte erstellen. Jede Aktion läuft mit deinen Rechten und steht im Protokoll.",
   },
 ];
 
@@ -144,7 +144,7 @@ export default function KonnektorenPage() {
           <article className="rounded-card bg-fill p-8">
             <h2 className="text-section font-bold tracking-tight">Sicher per Design</h2>
             <p className="mt-2 text-[15px] leading-[1.55] text-soft">
-              Deine KI darf, was du darfst, nicht mehr. Widerruf mit einem Tipp in den Einstellungen —
+              Deine KI darf, was du darfst, nicht mehr. Widerruf mit einem Klick in den Einstellungen —
               ab dann ist die Verbindung tot. Jede Werkzeug-Aktion wird protokolliert
               (fälschungssicher verkettet).
             </p>
