@@ -22,7 +22,7 @@ export default function Bewertungen({ className = "" }: { className?: string }) 
     <div className={`rev ${className}`}>
       <span className="rev-l">{t("site.rev.t")}</span>
       <a className="rev-c" href="https://www.trustpilot.com/review/schifta.de" target="_blank" rel="noopener noreferrer nofollow"><TrustpilotMark /><span>Trustpilot</span></a>
-      <a className="rev-c" href="https://www.google.com/search?q=Fendara+Bewertungen" target="_blank" rel="noopener noreferrer nofollow"><BrandLogo id="google" size={20} label="Google" /><span>Google</span></a>
+      <a className="rev-c" href="https://www.google.com/search?q=Stundello+Bewertungen" target="_blank" rel="noopener noreferrer nofollow"><BrandLogo id="google" size={20} label="Google" /><span>Google</span></a>
     </div>
   );
 }

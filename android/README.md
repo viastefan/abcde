@@ -1,4 +1,4 @@
-# Fendara für Android
+# Stundello für Android
 
 Native Android-App (Kotlin, Jetpack Compose). Sie spricht dieselbe HTTP-API wie die Web-App
 (`https://www.schifta.de`). Schicht, Aufgaben, Plan, Chat und Eingang sind nativ, alle weiteren Bereiche

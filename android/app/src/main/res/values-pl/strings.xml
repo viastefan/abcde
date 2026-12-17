@@ -44,7 +44,7 @@
     <string name="aven_later">Nie teraz</string>
     <string name="aven_permission">Model językowy dozwolony</string>
     <string name="connect_title">Połącz AI</string>
-    <string name="connect_head">Twoja własna AI pracuje z Fendara.</string>
+    <string name="connect_head">Twoja własna AI pracuje z Stundello.</string>
     <string name="connect_step_copy">Skopiuj adres</string>
     <string name="connect_step_open">Dodaj jako konektor</string>
     <string name="connect_step_allow">Zaloguj się i zezwól</string>
@@ -128,9 +128,9 @@
     <string name="report_note">Co się stało? (opcjonalnie)</string>
     <string name="report_block">Zablokuj też: %1$s</string>
     <string name="report_send">Zgłoś</string>
-    <string name="report_hint">Kierownictwo widzi wiadomość, powód i twoje imię. Jeśli chodzi o jedynego kierownika, widzi to zespół Fendara. Zgłoszona osoba nie dostaje powiadomienia.</string>
+    <string name="report_hint">Kierownictwo widzi wiadomość, powód i twoje imię. Jeśli chodzi o jedynego kierownika, widzi to zespół Stundello. Zgłoszona osoba nie dostaje powiadomienia.</string>
     <string name="reported_lead">Zgłoszono. Kierownictwo to sprawdzi.</string>
-    <string name="reported_support">Zgłoszono. Zespół Fendara to sprawdzi.</string>
+    <string name="reported_support">Zgłoszono. Zespół Stundello to sprawdzi.</string>
     <string name="reports_title">Zgłoszone</string>
     <string name="reported_by">Zgłasza: %1$s</string>
     <string name="report_remove">Usuń wiadomość</string>
@@ -153,7 +153,7 @@
     <string name="error_generic">Nie udało się. Spróbuj ponownie.</string>
     <string name="session_expired">Wylogowano cię. Zaloguj się ponownie.</string>
     <string name="unreachable_title">Brak połączenia</string>
-    <string name="unreachable_text">Fendara nie może teraz połączyć się z serwerem. Pozostajesz zalogowany.</string>
+    <string name="unreachable_text">Stundello nie może teraz połączyć się z serwerem. Pozostajesz zalogowany.</string>
     <string name="time_range">%1$s – %2$s</string>
     <string name="time_from">Od %1$s</string>
     <string name="demo_view">Zobacz demo</string>
@@ -202,7 +202,7 @@
     <string name="my_shift">Moja zmiana</string>
     <string name="location_none">Nie znaleziono lokalizacji. Zmiana zostanie zapisana bez lokalizacji.</string>
     <string name="location_title">Lokalizacja na początku i na końcu</string>
-    <string name="location_what">Fendara zapisuje twoją lokalizację, gdy zaczynasz zmianę i gdy ją kończysz. Poza tym tylko wtedy, gdy sam jej potrzebujesz, na przykład przy obchodzie albo przy zleceniach w pobliżu.</string>
+    <string name="location_what">Stundello zapisuje twoją lokalizację, gdy zaczynasz zmianę i gdy ją kończysz. Poza tym tylko wtedy, gdy sam jej potrzebujesz, na przykład przy obchodzie albo przy zleceniach w pobliżu.</string>
     <string name="location_why">Po co: Lokalizacja jest zapisywana razem ze zmianą. Kierownictwo twojej firmy widzi, że początek i koniec były na miejscu pracy. Widzisz ją ty i kierownictwo twojej firmy.</string>
     <string name="location_never">Nigdy w tle, nigdy przy zamkniętej aplikacji, bez historii przemieszczania. Bez reklam, bez sprzedaży osobom trzecim.</string>
     <string name="location_optional">Możesz odmówić. Wtedy zmiana zostanie zapisana bez lokalizacji, a wszystko inne działa jak zwykle. Możesz to zmienić w każdej chwili w Więcej, Lokalizacja.</string>
@@ -262,7 +262,7 @@
     <string name="theme_dark">Ciemny</string>
     <string name="export_data">Eksportuj moje dane</string>
     <string name="plan_managed">Planem twojej firmy zarządza właściciel firmy.</string>
-    <string name="version">Fendara %1$s</string>
+    <string name="version">Stundello %1$s</string>
     <string name="delete_account">Usuń konto</string>
     <string name="delete_what">Twoje konto zostanie usunięte natychmiast i na stałe: dostęp, profil, powiadomienia i umowy w Schifcie.</string>
     <string name="delete_kept">Czas pracy zapisany dla firmy pozostaje w tej firmie. Musi go przechowywać zgodnie z prawem (niemiecka ustawa o płacy minimalnej § 17, prawo podatkowe). Bez firmy usuwane są także twoje czasy.</string>

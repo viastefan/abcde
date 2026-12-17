@@ -54,7 +54,7 @@ export default function HashChain() {
         ))}
       </div>
       <p className="mt-4 text-center text-[14px] font-medium text-paperfix/50">
-        Prinzip-Darstellung mit Beispiel-Werten — so verkettet Fendara jeden Eintrag im echten Protokoll.
+        Prinzip-Darstellung mit Beispiel-Werten — so verkettet Stundello jeden Eintrag im echten Protokoll.
       </p>
     </div>
   );

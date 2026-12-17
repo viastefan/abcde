@@ -13,7 +13,7 @@ import type { Company, ScheduleEntry, StoredUser } from "./types";
  * - Genaue Adresse, Objektname und Kontakt sieht nur, wer eine Zusage hat.
  * - Wer im Betrieb angestellt ist, sieht dessen Aufträge nicht (keine
  *   Scheinselbstständigkeit neben dem Arbeitsvertrag).
- * - Fendara nimmt kein Geld an; bezahlt wird direkt zwischen beiden Seiten.
+ * - Stundello nimmt kein Geld an; bezahlt wird direkt zwischen beiden Seiten.
  * - Demo-Aufträge und echte Aufträge sehen einander nie.
  */
 export type Booking = PersonLite & { size: number; team?: { id: string; name: string; people: PersonLite[] }; status: BookingStatus; at: string; late?: boolean; /** Bestätigt beim Annehmen (DEAL_POINTS). */ agreed?: { v: number; at: string }; messages: MarketMessage[]; forWorker?: Rating; forLead?: Rating };

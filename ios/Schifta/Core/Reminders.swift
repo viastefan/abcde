@@ -242,7 +242,7 @@ struct PushSettingsRow: View {
         .sheet(isPresented: $open) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    (Text(T("Push-Benachrichtigungen.")).foregroundStyle(Palette.ink) + Text(" ") + Text(T("Du entscheidest, wann sich Fendara meldet.")).foregroundStyle(Palette.soft))
+                    (Text(T("Push-Benachrichtigungen.")).foregroundStyle(Palette.ink) + Text(" ") + Text(T("Du entscheidest, wann sich Stundello meldet.")).foregroundStyle(Palette.soft))
                         .font(.pt(28, .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
                     ReminderSettings()
                     PushGroups()

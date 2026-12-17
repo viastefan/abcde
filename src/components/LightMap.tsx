@@ -38,7 +38,7 @@ function project(lat: number, lng: number, zoom: number) {
   return { x, y };
 }
 
-/** Ruhige Objekt-Farben (Fendara-Palette, keine Verläufe). */
+/** Ruhige Objekt-Farben (Stundello-Palette, keine Verläufe). */
 // Objektfarben nur aus der Marke (14.12.2026): Tinte, Kupfer, warme Grau-
 // und Sandtöne — kein Gelb, kein Grün, kein Pink mehr.
 const SITE_COLORS = ["#1a1916", "#3a4a5c", "#8a7f72", "#5e5850", "#7c8ca3", "#a89b8b", "#2e3f5c", "#b8a58c"];

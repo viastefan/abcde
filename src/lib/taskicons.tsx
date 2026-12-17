@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * ZENTRALE ICON-BIBLIOTHEK von Fendara (Ausbau Stefan, 11.12.2026):
+ * ZENTRALE ICON-BIBLIOTHEK von Stundello (Ausbau Stefan, 11.12.2026):
  * Alle Bereichs-, Kategorie- und Objekt-Icons der App leben hier —
  * ein Strich-Stil (24er-Raster, runde Enden), je Icon eine gedeckte
  * Eigenfarbe + Tönung. Jedes Bereichs-Label bekommt automatisch ein

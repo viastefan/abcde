@@ -1,7 +1,7 @@
 /**
  * Anmeldung für fremde KIs (Stefan, 16.12.2026): Claude, ChatGPT und Gemini
  * tragen im Browser nur die MCP-Adresse ein und melden die Person dann bei
- * Fendara an (OAuth 2.1 mit PKCE, RFC 8414/9728, Selbst-Registrierung RFC 7591).
+ * Stundello an (OAuth 2.1 mit PKCE, RFC 8414/9728, Selbst-Registrierung RFC 7591).
  *
  * Regeln: nur Code mit PKCE S256, Rücksprung muss exakt zur Registrierung passen,
  * Codes gelten 2 Minuten und genau einmal, im Speicher liegen nur SHA-256-Hashes.
@@ -98,7 +98,7 @@ export type AuthRequest = { client: OauthClient; redirectUri: string; challenge:
 export async function checkRequest(q: Record<string, unknown>, origin: string): Promise<AuthRequest | { fatal: string } | { back: string }> {
   const s = (k: string) => (typeof q[k] === "string" ? (q[k] as string) : "");
   const client = await findClient(s("client_id"));
-  if (!client) return { fatal: "Diese KI ist bei Fendara nicht angemeldet. Trenne die Verbindung dort und verbinde sie neu." };
+  if (!client) return { fatal: "Diese KI ist bei Stundello nicht angemeldet. Trenne die Verbindung dort und verbinde sie neu." };
   const redirectUri = s("redirect_uri");
   if (!redirectUri || !redirectAllowed(client, redirectUri)) return { fatal: "Die Adresse für den Rückweg passt nicht zu dieser KI. Aus Sicherheit geht es hier nicht weiter." };
   const state = s("state").slice(0, 2000) || undefined;

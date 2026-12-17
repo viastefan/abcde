@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// „KI verbinden" (nur Leitung): Claude, ChatGPT, Muse & Co. greifen über den
-/// MCP-Konnektor auf Fendara zu. Hier: Adresse, Zugriffs-Tokens, Master-Prompt,
+/// MCP-Konnektor auf Stundello zu. Hier: Adresse, Zugriffs-Tokens, Master-Prompt,
 /// eigener Schlüssel und was die KI zuletzt getan hat – wie im Web.
 struct ConnectorsNativeView: View {
     @EnvironmentObject private var state: AppState
@@ -88,9 +88,9 @@ struct ConnectorsNativeView: View {
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("Deine KI arbeitet mit Fendara"))
+            Text(T("Deine KI arbeitet mit Stundello"))
                 .font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
-            Text(T("1. Adresse kopieren. 2. In deiner KI als eigenen Konnektor eintragen. 3. Bei Fendara anmelden und erlauben."))
+            Text(T("1. Adresse kopieren. 2. In deiner KI als eigenen Konnektor eintragen. 3. Bei Stundello anmelden und erlauben."))
                 .font(Typo.body).foregroundStyle(Palette.soft)
         }
     }
@@ -118,7 +118,7 @@ struct ConnectorsNativeView: View {
         Card(padding: 18) {
             VStack(alignment: .leading, spacing: 12) {
                 Text(T("Konnektor einrichten")).font(Typo.section).foregroundStyle(Palette.ink)
-                Text(T("Öffne deine KI, füge die Adresse unten als Konnektor ein und arbeite von dort aus mit Fendara – Schichten planen, Aufgaben anlegen, Team fragen."))
+                Text(T("Öffne deine KI, füge die Adresse unten als Konnektor ein und arbeite von dort aus mit Stundello – Schichten planen, Aufgaben anlegen, Team fragen."))
                     .font(Typo.small).foregroundStyle(Palette.soft)
                 VStack(spacing: 10) {
                     clientButton("Claude", "brand-claude", "https://claude.ai/settings/connectors")
@@ -218,7 +218,7 @@ struct ConnectorsNativeView: View {
                     Spacer()
                     if let v = data?.masterPromptVersion { Text("v\(v)").font(Typo.small).foregroundStyle(Palette.faint) }
                 }
-                Text(T("Einmal in ein neues Gespräch deiner KI einfügen – sie kennt dann Fendara und darf damit arbeiten."))
+                Text(T("Einmal in ein neues Gespräch deiner KI einfügen – sie kennt dann Stundello und darf damit arbeiten."))
                     .font(Typo.body).foregroundStyle(Palette.soft)
                 HStack(spacing: 10) {
                     if let prompt = data?.masterPrompt { pill(T("Prompt kopieren"), key: "prompt", text: prompt) }

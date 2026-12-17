@@ -17,7 +17,7 @@ import InfoChip, { ChipIcon } from "./InfoChip";
  * welchem Objekt, seit wann, mit welchem Start-Standort. Karte
  * (helle LightMap im Apple-Stil, CARTO/OSM) + Liste mit Entfernung
  * und Bereich je Person. Gezeigt werden Start-Punkte — Standort
- * gibt es in Fendara nur im Moment des Schichtstarts, nie als Verlauf.
+ * gibt es in Stundello nur im Moment des Schichtstarts, nie als Verlauf.
  * Daten: /api/admin/live, Aktualisierung alle 30 Sekunden.
  */
 

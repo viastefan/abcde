@@ -87,7 +87,7 @@ export default function AblaufPage() {
           Loslegen statt Demo buchen.
         </h2>
         <p className="mt-4 max-w-xl text-[17px] leading-[1.5] text-soft">
-          Kein Verkaufsgespräch, keine Wartezeit: Fendara startet kostenlos im Browser.
+          Kein Verkaufsgespräch, keine Wartezeit: Stundello startet kostenlos im Browser.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-2.5">
           <Link

@@ -5,7 +5,7 @@ import ForceDark from "@/components/ForceDark";
 import StartBelow from "@/components/StartBelow";
 import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
 
-export const metadata: Metadata = { title: "Fendara (Start 2, Test)", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Stundello (Start 2, Test)", robots: { index: false, follow: false } };
 
 export default function Start2() {
   return (

@@ -10,7 +10,7 @@ import DocsSearch, { DocsSearchButton } from "@/components/site/DocsSearch";
 export const metadata: Metadata = {
   title: `Docs — ${BRAND.name}`,
   description:
-    "Die Fendara-Dokumentation: Erste Schritte, Aven, Umzug, Planung, Marktplatz, Betrieb und Hilfe bei Problemen, kurz und ehrlich erklärt.",
+    "Die Stundello-Dokumentation: Erste Schritte, Aven, Umzug, Planung, Marktplatz, Betrieb und Hilfe bei Problemen, kurz und ehrlich erklärt.",
   alternates: { canonical: "/docs" },
 };
 

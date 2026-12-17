@@ -58,7 +58,7 @@ import de.schifta.app.ui.home.appLocale
 import de.schifta.app.ui.theme.Schifta
 import kotlinx.coroutines.launch
 
-/** „KI verbinden" für die Leitung: Claude, ChatGPT und Gemini arbeiten über den Konnektor mit Fendara. */
+/** „KI verbinden" für die Leitung: Claude, ChatGPT und Gemini arbeiten über den Konnektor mit Stundello. */
 @Composable
 fun ConnectScreen(vm: MainViewModel, onClose: () -> Unit) {
     val c = Schifta.colors
@@ -217,7 +217,7 @@ private fun Client(name: String, @DrawableRes mark: Int, onClick: () -> Unit) {
 
 /** [secret]: ab Android 13 zeigt die Vorschau den Inhalt dann nicht an. */
 private fun copyText(context: Context, text: String, secret: Boolean) {
-    val clip = ClipData.newPlainText("Fendara", text)
+    val clip = ClipData.newPlainText("Stundello", text)
     if (secret) clip.description.extras = android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
     (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(clip)
 }

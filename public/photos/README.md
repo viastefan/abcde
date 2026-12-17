@@ -1,4 +1,4 @@
-# Reinigungs-Fotos für die Fendara-Website
+# Reinigungs-Fotos für die Stundello-Website
 
 Kuratierte, lizenzsaubere Fotos für Website, Berufe-Seiten und Objekt-Akten.
 Alle Bilder liegen direkt in diesem Ordner und werden im Code als
@@ -6,7 +6,7 @@ Alle Bilder liegen direkt in diesem Ordner und werden im Code als
 
 **Lizenz für alle Fotos unten:** Pexels License — kostenlos nutzbar, keine
 Namensnennung erforderlich (https://www.pexels.com/license/). Es sind
-Symbolbilder; sie zeigen keine Kunden von Fendara.
+Symbolbilder; sie zeigen keine Kunden von Stundello.
 
 **Technik:** JPEG, max. 1600 px Breite, web-optimiert (ca. 130–450 KB).
 Querformat = 1600×~1070, Hochformat = 1600×~2400.

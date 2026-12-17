@@ -1,4 +1,4 @@
-# Fendara für Android: Google Play
+# Stundello für Android: Google Play
 
 Stand: 16.12.2026. Dieses Dokument beschreibt, was die App wirklich tut, und was davon in die
 Play Console gehört. Am Ende steht ehrlich, was nicht geprüft werden konnte.
@@ -7,8 +7,8 @@ Play Console gehört. Am Ende steht ehrlich, was nicht geprüft werden konnte.
 
 | | |
 |---|---|
-| App-Name | Fendara |
-| Paketname (applicationId) | `de.fendara.app` (Debug: `de.fendara.app.debug`) |
+| App-Name | Stundello |
+| Paketname (applicationId) | `de.stundello.app` (Debug: `de.stundello.app.debug`) |
 | minSdk / targetSdk / compileSdk | 26 / 36 / 36 (36 ist seit 31.08.2026 Pflicht für neue Apps) |
 | Version | 1.0.0 (versionCode 1) |
 | Kategorie | Büro / Produktivität (Vorschlag: „Business“) |
@@ -24,7 +24,7 @@ Play Console gehört. Am Ende steht ehrlich, was nicht geprüft werden konnte.
 
 | Berechtigung | Wozu | Wann |
 |---|---|---|
-| `INTERNET` | Verbindung zum Fendara-Server | immer |
+| `INTERNET` | Verbindung zum Stundello-Server | immer |
 | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | ein einzelner Standort beim Start und beim Ende einer Schicht, dazu beim Rundgang und im Marktplatz, wenn man ihn dort nutzt | nur im Vordergrund, nur nach eigener Erklär-Seite und Zustimmung |
 
 Nicht angefordert: Hintergrund-Standort, Kamera, Mikrofon, Medien/Speicher, Kontakte, Benachrichtigungen,
@@ -79,7 +79,7 @@ Abmelden und Konto löschen leeren Cookie, Zwischenspeicher, Chat-Fotos und die 
 - Kein Hintergrund-Standort, darum ist das Formular „Standortberechtigungen im Hintergrund“ nicht nötig.
 
 Text für die Play Console (Feld zur Standort-Nutzung, falls gefragt):
-„Fendara erfasst den Standort nur in dem Moment, in dem eine Schicht gestartet oder beendet wird, und nur,
+„Stundello erfasst den Standort nur in dem Moment, in dem eine Schicht gestartet oder beendet wird, und nur,
 während die App geöffnet ist. Der Standort wird mit der Schicht gespeichert, damit die Firma sieht, dass
 Start und Ende am Einsatzort waren. Die Freigabe ist freiwillig.“
 
@@ -103,7 +103,7 @@ Bereich, keine Fremden). Alles, was Google für Inhalte von Nutzern verlangt, is
 
 - **Regeln vor der ersten Nachricht:** ohne „Einverstanden“ gibt es kein Eingabefeld.
 - **Melden:** lange auf eine Nachricht drücken, Grund wählen. Die Leitung entscheidet in der App, geht es um
-  die einzige Leitung, bekommt es der Fendara-Support (`POST /api/chat/safety`).
+  die einzige Leitung, bekommt es der Stundello-Support (`POST /api/chat/safety`).
 - **Blockieren:** lange auf eine Nachricht drücken. Wirkt in beide Richtungen, in Gruppen verschwindet die Person.
 - **Entfernen:** die Leitung löscht gemeldete Nachrichten für alle.
 
@@ -141,7 +141,7 @@ Die Anleitung auf Englisch einreichen (die Prüfer lesen Englisch):
 
 1. Android Studio öffnen, **Open**, den Ordner `android/` wählen und warten, bis unten nichts mehr lädt.
 2. **Build → Generate Signed App Bundle or APK → Android App Bundle → Create new…** Speicherort: Dokumente,
-   Name `fendara-upload.jks`, Alias `fendara`, Passwort frei wählen. **Datei und Passwort sichern** (Passwort-Manager).
+   Name `stundello-upload.jks`, Alias `stundello`, Passwort frei wählen. **Datei und Passwort sichern** (Passwort-Manager).
    Nie ins Repository.
 3. **Next → release → Create.** Das Ergebnis liegt in `android/app/release/app-release.aab`.
    Für jede weitere Fassung vorher `versionCode` in `app/build.gradle.kts` um 1 erhöhen.

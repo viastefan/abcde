@@ -200,6 +200,13 @@ class RundgangTest {
     }
 
     /** Ein Reiter der unteren Leiste: derselbe Name kann auch weiter oben stehen. */
+    /** Ganz nach oben: der Einstieg zu Aven steht über der Schicht. */
+    private fun top() = repeat(5) {
+        val x = device.displayWidth / 2
+        device.swipe(x, device.displayHeight * 4 / 10, x, device.displayHeight * 7 / 10, 20)
+        Thread.sleep(400)
+    }
+
     private fun bar(@StringRes id: Int) {
         need(s(id))
         fresh()
@@ -227,7 +234,7 @@ class RundgangTest {
         if (find(s(R.string.start_shift), 6_000) == null && reach(s(R.string.end_shift), 0.8) != null) finish()
         // Ohne Plan und ohne letztes Objekt fragt die App zuerst, wo gearbeitet wird.
         if (find(s(R.string.start_shift), 8_000) == null) {
-            need(s(R.string.choose_site)).click()
+            (reach(s(R.string.choose_site), 0.8) ?: need(s(R.string.choose_site))).click()
             Thread.sleep(1_200)
             photo("ma-objekt")
             need("Büro am Stadtpark").click()
@@ -279,6 +286,7 @@ class RundgangTest {
     /** Aven fragen: Vorschlag antippen, Antwort abwarten. */
     private fun aven(prefix: String) {
         bar(R.string.tab_today)
+        top()
         val entry = reach(s(R.string.aven_ask), 0.8)
         if (entry == null) {
             problems += "$prefix: Aven fehlt"
@@ -287,7 +295,7 @@ class RundgangTest {
         entry.click()
         Thread.sleep(3_500)
         photo("$prefix-aven")
-        val idea = find(s(if (prefix == "le") R.string.aven_idea_who else R.string.aven_idea_todo), 5_000)
+        val idea = reach(s(if (prefix == "le") R.string.aven_idea_who else R.string.aven_idea_todo), 0.8)
         if (idea == null) problems += "$prefix: Aven ohne Vorschläge" else idea.click()
         if (find(s(R.string.aven_report), 60_000) == null) problems += "$prefix: Aven antwortet nicht"
         Thread.sleep(1_500)

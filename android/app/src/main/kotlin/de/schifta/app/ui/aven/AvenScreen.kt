@@ -159,7 +159,7 @@ fun AvenScreen(vm: MainViewModel, isLead: Boolean, onClose: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 if (ask) item(key = "ask") { ConsentCard(vm) { later = true } }
-                if (lines != null && shown.isEmpty()) item(key = "hello") { Hello(isLead, firstSite(vm), send) }
+                if (lines != null && shown.isEmpty()) item(key = "hello") { Hello(ask, isLead, firstSite(vm), send) }
                 items(shown.size) { i -> Line(shown[i], onRetry = send, onReport = { vm.reportAven(i) }) }
                 plan?.let { p -> item(key = "plan") { PlanProposal(p, busy, vm::decideAven) } }
                 if (busy) item(key = "busy") { AvenIris(58.dp, speaking = true) }
@@ -249,7 +249,7 @@ private fun firstSite(vm: MainViewModel): String? {
 }
 
 @Composable
-private fun Hello(isLead: Boolean, site: String?, onAsk: (String) -> Unit) {
+private fun Hello(compact: Boolean, isLead: Boolean, site: String?, onAsk: (String) -> Unit) {
     val c = Schifta.colors
     val ideas = buildList {
         if (isLead) {
@@ -264,8 +264,9 @@ private fun Hello(isLead: Boolean, site: String?, onAsk: (String) -> Unit) {
     }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         VSpace(12.dp)
-        AvenIris(210.dp)
-        VSpace(18.dp)
+        // Solange die Erlaubnis offen ist, bleibt Platz für die Vorschläge.
+        AvenIris(if (compact) 120.dp else 210.dp)
+        VSpace(if (compact) 10.dp else 18.dp)
         Text(
             buildAnnotatedString {
                 append(stringResource(R.string.aven_hello) + " ")

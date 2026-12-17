@@ -904,7 +904,7 @@ html:not(.dark) .site-scope.site-scope .sz.sz .sz-p { color: var(--color-ink) !i
 .sz.sz .sz-body { transition: grid-template-rows .9s cubic-bezier(.4, 0, .2, 1), opacity .7s ease .1s !important; }
 .sz.sz .sz-titel { transition: opacity .7s cubic-bezier(.4, 0, .2, 1), color .7s ease !important; }
 
-/* "Was Fendara kostet.": Überschrift dick und etwas größer, darunter ein echtes Foto in unseren Farben */
+/* "Was Stundello kostet.": Überschrift dick und etwas größer, darunter ein echtes Foto in unseren Farben */
 .site-scope.site-scope .pt .pt-h { font-weight: 740 !important; font-size: clamp(36px, 4.4vw, 62px); line-height: 1.04; letter-spacing: -0.032em; margin-bottom: clamp(22px, 2.6vw, 34px); }
 .pt-bild { position: relative; margin: clamp(40px, 5vw, 70px) 0 0; border-radius: 28px; overflow: hidden; aspect-ratio: 21 / 9; background: #f3e9df; }
 .pt-bild img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
@@ -2094,7 +2094,7 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 .site-scope main :is(h1, h2), .site-scope .welt-h, .site-scope .vr-h { font-weight: 800 !important; -webkit-text-stroke: .9px currentColor !important; letter-spacing: -.052em !important; }
 .site-scope main .hero-sub, .site-scope main .hero-top p, .site-scope .welt .welt-text p.welt-big { font-weight: 700 !important; -webkit-text-stroke: .35px currentColor; }
 
-/* Fendara-Zeichen vor den KI-Logos im Welt-Text */
+/* Stundello-Zeichen vor den KI-Logos im Welt-Text */
 .site-scope .welt .welt-text p.welt-big .welt-logo-schifta { display: inline-block; width: 1.15em; height: 1.15em; margin: 0 .22em 0 .04em; vertical-align: -0.2em; object-fit: contain; }
 
 /* Angemeldet (Profilbild sichtbar): kein "Anmelden" daneben */
@@ -2877,7 +2877,7 @@ html:not(.dark) .site-scope.site-scope main .pt-chip.is-link { color: #6aa6ff; }
 /* Fotokugeln der Iris nie ueber dem Kopf */
 .site-scope .irc { position: relative; z-index: 0; isolation: isolate; }
 .site-head { z-index: 60 !important; }
-/* Hero: Fendara-Logo vor dem Namen */
+/* Hero: Stundello-Logo vor dem Namen */
 .site-scope main .hero-sch { display: inline-flex; vertical-align: middle; margin: -4px 7px 0 0; }
 /* Popup */
 .gar { padding: 0 !important; }
@@ -3084,7 +3084,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip.i
 html .site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip.is-link:hover { background: none !important; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) { html .site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-in { padding: 0 18px clamp(300px, 92vw, 560px) !important; } }
 
-/* Aven-Slider (Stefan, 16.12.2026, 16:55): kleiner Slider wie "Ein Tag mit Fendara", je Schritt eine eigene Iris, Konnektoren und Sicher als Container, alles linksbündig, kein Kasten hinter den Szenen. */
+/* Aven-Slider (Stefan, 16.12.2026, 16:55): kleiner Slider wie "Ein Tag mit Stundello", je Schritt eine eigene Iris, Konnektoren und Sicher als Container, alles linksbündig, kein Kasten hinter den Szenen. */
 .site-scope.site-scope main .avs-tabs { position: relative; display: flex; width: max-content; max-width: 100%; margin: 34px auto 16px; padding: 3px; border-radius: 999px; background: rgba(0,0,0,.05); overflow-x: auto; scrollbar-width: none; }
 .site-scope.site-scope main .avs-tabs::-webkit-scrollbar { display: none; }
 .dark .site-scope.site-scope main .avs-tabs { background: rgba(255,255,255,.08); }
@@ -3338,7 +3338,7 @@ html:not(.dark) .site-scope.site-scope.site-scope.site-scope.site-scope main .pt
   html .site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-p { font-size: 25px !important; line-height: 1.2 !important; font-weight: 800 !important; letter-spacing: -.026em !important; }
 }
 
-/* Aven-Slider v2 (Stefan, 16.12.2026, 17:50): keine Tabs mehr. Kleine Container nebeneinander wie bei "Ein Tag mit Fendara", gleicher Start links, gleiches Wischen; unten nur Punkte in einem runden Liquid-Container, Klick springt. */
+/* Aven-Slider v2 (Stefan, 16.12.2026, 17:50): keine Tabs mehr. Kleine Container nebeneinander wie bei "Ein Tag mit Stundello", gleicher Start links, gleiches Wischen; unten nur Punkte in einem runden Liquid-Container, Klick springt. */
 .site-scope.site-scope.site-scope main .av .avs-track { display: flex; gap: 16px; width: 100%; margin: 40px 0 0; padding: 0 20px 4px max(20px, calc((100vw - 1120px) / 2 + 20px)); scroll-padding-left: max(20px, calc((100vw - 1120px) / 2 + 20px)); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; box-sizing: border-box; transform: none !important; transition: none; will-change: auto; -webkit-overflow-scrolling: touch; }
 .site-scope.site-scope.site-scope main .av .avs-track::-webkit-scrollbar { display: none; }
 .site-scope.site-scope.site-scope main .av .avs-track::after { content: ""; flex: 0 0 1px; }
@@ -3891,7 +3891,7 @@ html .site-scope.site-scope.site-scope.site-scope main .bz-big .bz-soft b { colo
   html .site-scope.site-scope.site-scope.site-scope main .vr-stage.ctl-aus .vr-ctl { opacity: 0; pointer-events: none; }
 }
 
-/* „Fendara App“ im Preis-Satz: das App-Symbol mit Apple-Rundung direkt vor dem Namen (Stefan, 16.12.2026) */
+/* „Stundello App“ im Preis-Satz: das App-Symbol mit Apple-Rundung direkt vor dem Namen (Stefan, 16.12.2026) */
 .site-scope .pt-app { display: inline-flex; align-items: center; gap: .26em; white-space: nowrap; vertical-align: baseline; }
 .site-scope .pt-app img { width: .98em; height: .98em; border-radius: 22.37%; flex: none; display: block; transform: translateY(.06em); box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 2px 6px rgba(0, 0, 0, .1); }
 .dark .site-scope .pt-app img { box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 2px 6px rgba(0, 0, 0, .4); }
@@ -3912,7 +3912,7 @@ html .site-scope.site-scope.site-scope.site-scope main .bz-big .bz-soft b { colo
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt::after { background: linear-gradient(180deg, rgba(8,8,10,.74) 0%, rgba(8,8,10,.6) 42%, rgba(8,8,10,0) 66%, rgba(8,8,10,0) 80%, rgba(8,8,10,.55) 100%) !important; }
 }
 
-/* „Ein Tag mit Fendara“ (Stefan, 16.12.2026, 20:32): Überschrift (h3) fett, Fließtext dünner und kleiner, h2 und Objekt-Titel etwas kleiner. */
+/* „Ein Tag mit Stundello“ (Stefan, 16.12.2026, 20:32): Überschrift (h3) fett, Fließtext dünner und kleiner, h2 und Objekt-Titel etwas kleiner. */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-h.fsl-kurz { font-size: clamp(25px, 2.1vw, 32px) !important; line-height: 1.1 !important; font-weight: 800 !important; letter-spacing: -.035em !important; margin: 0 0 10px !important; -webkit-text-stroke: 0 !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-big { font-size: clamp(17px, 1.3vw, 19px) !important; line-height: 1.42 !important; font-weight: 500 !important; letter-spacing: -.012em !important; -webkit-text-stroke: 0 !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-big strong { font-weight: 650 !important; }
@@ -3942,7 +3942,7 @@ html .site-scope.site-scope.site-scope main .pt .pt-app img { width: 1.2em; heig
   html .site-scope.site-scope.site-scope main .vr-card:not(.is-on) .vr-thumb { box-shadow: none !important; }
 }
 
-/* „Ein Tag mit Fendara“ h2 wieder größer (20:36) */
+/* „Ein Tag mit Stundello“ h2 wieder größer (20:36) */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl-head .fsl-title { font-size: clamp(32px, 3.6vw, 52px) !important; line-height: 1.08 !important; }
 
 /* Alle Startseiten-h2 gleich groß (20:37), etwas größer als zuvor; h1 mobil minimal größer. */
@@ -4398,7 +4398,7 @@ html.dark .site-scope.site-scope main .kp-more { color: #6aa6ff; }
 /* Wortmarke im Footer wie im Kopf: dick */
 html .site-scope.site-scope .site-foot .site-foot-mark .wordmark { font-weight: 800 !important; letter-spacing: -.055em !important; -webkit-text-stroke: .5px currentColor; }
 
-/* "Fendara App" im Satz: nur das Logo (Punktkugel in Textfarbe), größer, auf der Zeile */
+/* "Stundello App" im Satz: nur das Logo (Punktkugel in Textfarbe), größer, auf der Zeile */
 html .site-scope.site-scope.site-scope main .pt .pt-app { display: inline; white-space: nowrap; gap: 0; margin: 0 0 0 .04em; }
 html .site-scope.site-scope.site-scope main .pt .pt-app .pt-logo { display: inline-block; width: 1.36em; height: 1.36em; margin: 0 .1em 0 0; vertical-align: -.3em; background: currentColor; -webkit-mask: url(/icons/fav-site-dm-192.png?v=69) center / contain no-repeat; mask: url(/icons/fav-site-dm-192.png?v=69) center / contain no-repeat; transform: none; box-shadow: none; }
 html .site-scope.site-scope.site-scope main .pt .pt-app > span { display: inline; }
@@ -4438,7 +4438,7 @@ html .site-scope.site-scope.site-scope main .pt .pt-app > span { display: inline
 @media (max-width: 719px) { .afm .fb-orb { --R: 104px; --L: 62px; --Z: 120px; height: 380px; perspective: 800px; } .afm .fb-orb .fb-orb-ai { transform: scale(.8); } }
 @media (prefers-reduced-motion: reduce) { .afm .fb-orb > .fb-orb-cam, .afm .fb-orb .fb-orb-ring, .afm .fb-orb .fb-orb-l { animation: none; } .afm .fb-orb > .fb-orb-cam { transform: rotateX(-14deg); } }
 
-/* Sicher mit Fendara: vier Karten mit kleiner Zeichnung */
+/* Sicher mit Stundello: vier Karten mit kleiner Zeichnung */
 .afm .fb-sec4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; width: 100%; max-width: 840px; }
 html .site-scope.site-scope.site-scope main .afm .fb-sc { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: none; padding: 22px 22px 24px; border-radius: 26px; background: var(--color-fill); box-shadow: none; text-align: left; }
 html .site-scope.site-scope.site-scope main .afm .fb-sc b { font-size: 20px; line-height: 1.15; font-weight: 800; letter-spacing: -.028em; }
@@ -4926,7 +4926,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage { background: #070c1a !important; }
 
-/* 00:10 Umzug-Band: schmaler, volle Höhe, Grafik mit sich auflösenden Punkten (alte Dateien -> Aven -> Fendara, eingeladen) */
+/* 00:10 Umzug-Band: schmaler, volle Höhe, Grafik mit sich auflösenden Punkten (alte Dateien -> Aven -> Stundello, eingeladen) */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb { max-width: 1120px; margin-left: auto; margin-right: auto; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-in { align-items: stretch !important; padding: clamp(32px, 4vw, 56px) clamp(24px, 4vw, 56px) !important; background: var(--color-fill) !important; }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-in { background: #070c1a !important; }

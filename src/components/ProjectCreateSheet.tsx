@@ -287,7 +287,7 @@ export default function ProjectCreateSheet({
   async function shareLink(path: string) {
     const url = `${window.location.origin}${path}`;
     try {
-      if (navigator.share) await navigator.share({ title: "Einladung zu Fendara", url });
+      if (navigator.share) await navigator.share({ title: "Einladung zu Stundello", url });
       else { await navigator.clipboard.writeText(url); setCopied(path); }
     } catch { /* abgebrochen */ }
   }

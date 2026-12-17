@@ -132,7 +132,7 @@ export async function dealPdf(gigId: string, email: string): Promise<{ name: str
       { heading: "Vom Auftraggeber bestätigt", rows: d.points.filter((p) => p.who === "betrieb").map((p) => ({ left: when(p.at), sub: p.text })) },
       { heading: "Vom Auftragnehmer bestätigt", rows: d.points.filter((p) => p.who === "person").map((p) => ({ left: when(p.at), sub: p.text })) },
     ],
-    notice: `Fendara vermittelt nur und ist nicht Vertragspartner. Prüfsumme ${d.sha.slice(0, 24)}`,
+    notice: `Stundello vermittelt nur und ist nicht Vertragspartner. Prüfsumme ${d.sha.slice(0, 24)}`,
   });
   return { name: `Auftrag-${d.id}.pdf`, data };
 }

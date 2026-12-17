@@ -7,7 +7,7 @@ import { useT } from "@/lib/i18n/client";
  * KI-Vorstellung (Stefan, 16.12.2026): Abschnittsstil wie Welt/Admin (Überschrift, ein Absatz),
  * darunter drei klickbare Motion-Ausschnitte aus der mobilen App: Sagen, Prüfen, Bestätigen.
  * Die aktive Szene spielt ihre Animation, bis zum ersten Klick wechselt sie von selbst.
- * Alle Texte kommen aus den vorhandenen Schlüsseln der Fendara KI.
+ * Alle Texte kommen aus den vorhandenen Schlüsseln der Stundello KI.
  */
 const Haken = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12.5l5 5L20 6.5" /></svg>

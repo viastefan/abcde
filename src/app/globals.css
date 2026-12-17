@@ -20,13 +20,13 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /**
- * FENDARA MASTERBRAND — die eine Token-Quelle für die ganze App.
+ * STUNDELLO MASTERBRAND — die eine Token-Quelle für die ganze App.
  * Design-Linie (9. Dez. 2026, 17:30 Uhr): einfach Weiß, Fast-Schwarz,
  * Grau nur als feine Struktur, keine Verläufe, keine Farbflächen.
  * Farb-Lockerung (9. Dez. 2026, 20:35 Uhr, Vorbild Wettbewerber-Apps):
  * Bereichs-Icons tragen je eine gedeckte eigene Farbe (lib/taskicons),
  * Status ist farbcodiert (live = Grün, Pause = Amber, läuft = Akzent-Blau).
- * FARB-AUSBAU (10. Dez. 2026, 21:07 Uhr, Pland-Vorbild): Fendara wird
+ * FARB-AUSBAU (10. Dez. 2026, 21:07 Uhr, Pland-Vorbild): Stundello wird
  * ausdrücklich MIT Farben ausgebaut — begrenzte Palette (max. 3):
  * Primär-Blau für Interaktion (Start-Knopf, Fortschritts-Ring, aktive
  * Zustände), Sekundär-Violett als zweite Familie, Neutral Weiß/
@@ -330,7 +330,7 @@ h4,
   animation: logobreathe 11s ease-in-out infinite alternate;
 }
 
-/* Schriftzug „Fendara" und das Laden damit: ein Lichtband läuft durch die Buchstaben. */
+/* Schriftzug „Stundello" und das Laden damit: ein Lichtband läuft durch die Buchstaben. */
 .wordmark { display: inline-block; font-family: var(--font-display); font-weight: 800; letter-spacing: -.045em; line-height: 1.15; color: var(--color-ink); user-select: none; white-space: nowrap; }
 .word-load i { display: inline-block; font-style: normal; animation: word-hop 1.9s ease-in-out infinite; }
 @keyframes word-hop { 0%, 48%, 100% { transform: none; } 24% { transform: translateY(-.1em); } }
@@ -535,7 +535,7 @@ html.is-welcome .welcome-splash { display: flex; }
    Bündel 9 · Hybrid-Design (Stefan, 11.12.2026): Die ÖFFENTLICHE
    Website spricht die Design-Sprache von Myulo — Inter Tight (dort
    per next/font geladen, hier als --font-site im Site-Scope),
-   Creme-Wärme statt Reinweiß, große enge Headlines. Fendaras
+   Creme-Wärme statt Reinweiß, große enge Headlines. Stundellos
    Marken-Farben (Primär #171717, Sekundär #6b6560) bleiben.
    Wirkt NUR in .site-scope (Landing + Unterseiten); die App-Ober-
    flächen bleiben unverändert Apple-klar auf Weiß. */
@@ -549,7 +549,7 @@ html.is-welcome .welcome-splash { display: flex; }
     BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 /* SERIF-ENTSCHEIDUNG AUFGEHOBEN (Stefan, 11.12.2026, 15:37 Uhr):
-   Fendara bleibt komplett bei der Grotesk — keine Serif nirgends. */
+   Stundello bleibt komplett bei der Grotesk — keine Serif nirgends. */
 
 /* ————————————————————————————————————————————————————————————————
    DARKMODE (Stefan, 11.12.2026, 15:41 + 15:58 Uhr): BEIDE Modi
@@ -1195,7 +1195,7 @@ html.is-welcome .welcome-splash { display: flex; }
 }
 
 /* ── Portrait-Kugel der Website (Muster: forma-si.de-Community-Kugel,
-   für Fendara adaptiert — eigene Porträts, Farbwelt Weiß/Blau/Violett,
+   für Stundello adaptiert — eigene Porträts, Farbwelt Weiß/Blau/Violett,
    kein Orange): Überlappende Portrait-Kreise als Cluster (Fibonacci-
    Gitter, deterministisch). Ohne JS liegen die Kreise bereits geordnet
    da; mit JS + Sichtbarkeit fahren sie aus der Streuposition ein.
@@ -1458,7 +1458,7 @@ html.is-welcome .welcome-splash { display: flex; }
 }
 
 
-/* ── Kalender (EventCalendar, MIT) im Fendara-Look ─────────────────
+/* ── Kalender (EventCalendar, MIT) im Stundello-Look ─────────────────
    Ruhig und hell: echte Tages-Zellen, Heute klar markiert, lesbare
    Schrift (Schrift-Regel: nichts dünn), Primär #171717. */
 .schifta-calendar .ec {
@@ -4696,7 +4696,7 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
 :where(h3):not(.site-scope *) { font-weight: 780; }
 .tabular-nums:not(.site-scope *), .tc2-price, .gm-pts { font-weight: 800; }
 
-/* Login-Sheet am Handy (Stefan, 13.12.2026): Logo + „Fendara" oben
+/* Login-Sheet am Handy (Stefan, 13.12.2026): Logo + „Stundello" oben
    links in der Zeile des X, der Griff höher, darunter alles einen
    Hauch kleiner. Desktop unverändert. */
 @media (max-width: 1023.98px) {
@@ -4723,7 +4723,7 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
    auseinander"): proportionale Ziffern, leicht enger gesetzt. */
 .sb-rw-coins { font-variant-numeric: proportional-nums; letter-spacing: -0.04em; }
 
-/* Play-Taste (13.12.2026): im Hellen nie schwarz. Fendara-Blau mit
+/* Play-Taste (13.12.2026): im Hellen nie schwarz. Stundello-Blau mit
    Glaslicht; im Dunkeln bleibt sie hell. */
 html:not(.dark) .shift-start {
   color: #fff;

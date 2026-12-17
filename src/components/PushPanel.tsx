@@ -235,7 +235,7 @@ export default function PushPanel({ isAdmin = false }: { isAdmin?: boolean }) {
       : permission === "unsupported"
         ? "Dieser Browser kann kein Push. Am iPhone geht es in der App oder über „Zum Home-Bildschirm“."
         : permission === "denied"
-          ? "Im Browser gesperrt. Erlaube Fendara dort Mitteilungen, dann geht es hier weiter."
+          ? "Im Browser gesperrt. Erlaube Stundello dort Mitteilungen, dann geht es hier weiter."
           : active
             ? devices > 1 ? `An auf diesem und ${devices - 1} weiteren ${devices === 2 ? "Gerät" : "Geräten"}.` : "An. Du bekommst alles, was unten eingeschaltet ist."
             : "Noch aus. Schalte es ein, dann kommt alles sofort aufs Gerät.";

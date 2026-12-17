@@ -3,7 +3,7 @@
 /**
  * Handy im Browser (Stefan, 16.12.2026): hier geht es in die App. Nur im Notfall
  * arbeitet man im Browser weiter, das gilt dann bis zum Schließen des Browsers.
- * Wer Fendara auf dem Home-Bildschirm hat, kommt sofort durch. Wann die Seite
+ * Wer Stundello auf dem Home-Bildschirm hat, kommt sofort durch. Wann die Seite
  * erscheint, entscheidet der Server (lib/mobile-gate.ts), so blitzt nichts auf.
  */
 import { useEffect, useState } from "react";

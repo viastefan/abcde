@@ -303,7 +303,7 @@ function SceneCheck() {
 function SceneIris() {
   return (
     <div className="lm-iris">
-      <p className="lm-in lm-word" style={{ animationDelay: "100ms" }}>Fendara</p>
+      <p className="lm-in lm-word" style={{ animationDelay: "100ms" }}>Stundello</p>
     </div>
   );
 }

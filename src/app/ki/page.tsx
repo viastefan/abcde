@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Unterseite „Fendara KI“ im neuen Stil (Stefan, 17.12.2026). */
+/** Unterseite „Stundello KI“ im neuen Stil (Stefan, 17.12.2026). */
 export default function KiPage() {
   return (
     <div className={siteScopeClass}>

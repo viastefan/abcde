@@ -6,7 +6,7 @@
  * in Gruppen aus. Dienstliches (Einsätze, Freigaben) kommt weiter an, das
  * läuft nicht über den Chat. Eine Meldung hält den Wortlaut fest, auch wenn
  * die Nachricht später verschwindet. Wer gemeldet wurde, sieht sie nie. Gibt
- * es keine andere Leitung, landet sie beim Fendara-Support.
+ * es keine andere Leitung, landet sie beim Stundello-Support.
  */
 import { randomUUID } from "crypto";
 import { chatPath, convoKey, listConversation, ROOM, roomKey } from "./chat";

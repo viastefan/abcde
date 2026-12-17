@@ -14,6 +14,7 @@ import android.app.Activity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -49,6 +50,7 @@ import de.schifta.app.ui.Intents
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.UiText
 import de.schifta.app.ui.components.Avatar
+import de.schifta.app.ui.components.AvenIris
 import de.schifta.app.ui.components.NavRow
 import de.schifta.app.ui.components.Page
 import de.schifta.app.ui.components.PrimaryButton
@@ -140,8 +142,9 @@ fun SettingsPage(
         if (!me.isClient) {
             SectionTitle(stringResource(R.string.group_ai), Modifier.padding(top = 28.dp, bottom = 12.dp))
             RowGroup {
-                IconRow(R.drawable.i3d_chat, R.string.aven_ask, onAven)
-                if (me.isLead) IconRow(R.drawable.i3d_freigabe, R.string.connect_title, onConnect)
+                // Aven erkennt man überall an der Iris, nie an einem anderen Zeichen.
+                IconRow(R.string.aven_ask, onAven) { AvenIris(38.dp, assemble = false) }
+                if (me.isLead) IconRow(R.string.connect_title, onConnect) { BrandDots() }
                 AvenPermission(vm)
             }
         }
@@ -198,7 +201,7 @@ fun SettingsPage(
             NavRow(
                 stringResource(R.string.help),
                 {
-                    val ok = Intents.mailSupport(context, "Fendara ${BuildConfig.VERSION_NAME}, Android ${android.os.Build.VERSION.RELEASE}, ${android.os.Build.MODEL}", "")
+                    val ok = Intents.mailSupport(context, "Stundello ${BuildConfig.VERSION_NAME}, Android ${android.os.Build.VERSION.RELEASE}, ${android.os.Build.MODEL}", "")
                     if (!ok) vm.say(UiText.Plain(BuildConfig.SUPPORT_EMAIL))
                 },
             )
@@ -374,4 +377,21 @@ private fun AvenPermission(vm: MainViewModel) {
         value = stringResource(if (s.model) R.string.on else R.string.off),
         showArrow = false,
     )
+}
+
+/** Claude, ChatGPT und Gemini als ein Zeichen, so groß wie die anderen in der Liste. */
+@Composable
+private fun BrandDots() = androidx.compose.foundation.layout.Box(Modifier.size(38.dp)) {
+    listOf(
+        R.drawable.brand_claude to androidx.compose.ui.Alignment.TopCenter,
+        R.drawable.brand_openai to androidx.compose.ui.Alignment.BottomStart,
+        R.drawable.brand_gemini to androidx.compose.ui.Alignment.BottomEnd,
+    ).forEach { (mark, place) ->
+        androidx.compose.foundation.Image(
+            androidx.compose.ui.res.painterResource(mark),
+            contentDescription = null,
+            modifier = Modifier.align(place).size(17.dp),
+            colorFilter = if (mark == R.drawable.brand_openai) androidx.compose.ui.graphics.ColorFilter.tint(Schifta.colors.ink) else null,
+        )
+    }
 }

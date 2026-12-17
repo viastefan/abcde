@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Fendara Bündel 13 — Konnektoren & MCP, Prüfsicherheit, Ausgaben:
+ * Stundello Bündel 13 — Konnektoren & MCP, Prüfsicherheit, Ausgaben:
  *   Registrieren → Firma + Beitritt → Token erzeugen → MCP ohne/mit
  *   falschem Token (401) → initialize + tools/list (8 Tools)
  *   → Aufgabe per MCP anlegen → im Produkt sichtbar → Einsatz per MCP
@@ -101,7 +101,7 @@ step(
     typeof conn.mcpUrl === "string" &&
     conn.mcpUrl.endsWith("/api/mcp") &&
     typeof conn.masterPrompt === "string" &&
-    conn.masterPrompt.includes("Fendara") &&
+    conn.masterPrompt.includes("Stundello") &&
     conn.aiMode === "regeln" &&
     conn.byok?.set === false,
 );

@@ -1,5 +1,5 @@
 /**
- * Konnektoren (Bündel 13): Fendara lässt sich von außen mit der eigenen
+ * Konnektoren (Bündel 13): Stundello lässt sich von außen mit der eigenen
  * KI des Nutzers steuern (Claude, ChatGPT, Muse) — über zwei
  * Bausteine, die beide vollständig in der Hand des Nutzers liegen:
  *
@@ -44,7 +44,7 @@ export type ApiToken = {
   revokedAt?: string;
   /** Zuletzt erkannter KI-Client (MCP clientInfo / User-Agent), z. B. „Claude Code“. */
   client?: string;
-  /** Nur bei Anmeldung über Fendara (lib/mcp/oauth): Zugang läuft ab und erneuert sich. */
+  /** Nur bei Anmeldung über Stundello (lib/mcp/oauth): Zugang läuft ab und erneuert sich. */
   expiresAt?: string;
   oauth?: { clientId: string; refreshHash: string; refreshExpiresAt: number; previousHash?: string; previousUntil?: number };
 };
@@ -210,7 +210,7 @@ export async function resolveAiKey(
   const own = await getByokKey(email);
   if (own) return { key: own, source: "eigen" };
   // Projekt-Zugang (lib/ai/config.ts) nur mit Einwilligung der Person (16.12.2026):
-  // Dann gehen Name, Frage und Plandaten an einen Anbieter außerhalb von Fendara.
+  // Dann gehen Name, Frage und Plandaten an einen Anbieter außerhalb von Stundello.
   if (!(await aiAllowed(email))) return null;
   const env = await platformKey();
   if (env) return { key: env, source: "projekt" };

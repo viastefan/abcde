@@ -8,7 +8,7 @@ import { useT } from "@/lib/i18n/client";
 
 /**
  * Hero-Bühne (Stefan, 15.12.2026, 20:50 Uhr): zwei kleine Container
- * nebeneinander. Links das Erklärvideo („so läuft Fendara"), rechts das
+ * nebeneinander. Links das Erklärvideo („so läuft Stundello"), rechts das
  * Dashboard. Ein Klick öffnet den Container groß in einem animierten Pop-up.
  */
 export default function HeroCards({ lead }: { lead?: ReactNode }) {

@@ -1,10 +1,10 @@
 /**
- * FENDARA-LOGO — kanonische Vektor-Daten (EINE Quelle fuer App-Komponente,
+ * STUNDELLO-LOGO — kanonische Vektor-Daten (EINE Quelle fuer App-Komponente,
  * Favicon/Icons und Social-Bilder).
  *
  * Zeichen: schwarzes S-Band (zwei Band-Teile, weisser Schlitz dazwischen),
  * darunter der breite Schriftzug "schifta". Vorlage: Stefans Bild vom
- * 11. Dez. 2026 (Entscheidung: Name bleibt FENDARA, dieses Zeichen wird
+ * 11. Dez. 2026 (Entscheidung: Name bleibt STUNDELLO, dieses Zeichen wird
  * ueberall eingebaut; das Punkte-Uhr-Logo aus dem Marken-Paket ist
  * verworfen und liegt nur noch dort als verworfene Variante).
  *

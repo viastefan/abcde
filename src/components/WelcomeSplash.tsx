@@ -67,7 +67,7 @@ export default function WelcomeSplash() {
         className="pointer-events-none absolute left-0 right-0 text-center text-[11px] font-bold uppercase tracking-[0.3em] text-faint/80"
         style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 40px)" }}
       >
-        Fendara
+        Stundello
       </span>
     </div>
   );

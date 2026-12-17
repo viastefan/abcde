@@ -51,7 +51,7 @@ const jsonLd = {
       applicationCategory: "BusinessApplication",
       offers: (["free", "team", "ultra"] as const).map((id) => ({
         "@type": "Offer",
-        name: `Fendara ${TARIFE[id].name}`,
+        name: `Stundello ${TARIFE[id].name}`,
         price: monatspreis(id, 1),
         priceCurrency: "EUR",
       })),

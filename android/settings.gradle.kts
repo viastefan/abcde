@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Fendara"
+rootProject.name = "Stundello"
 include(":app")

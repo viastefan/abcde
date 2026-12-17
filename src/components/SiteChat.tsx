@@ -16,9 +16,9 @@ import { useT } from "@/lib/i18n/client";
  * (lib/leads.ts). Nur auf den Website-Seiten eingebunden (über die
  * SiteChrome-Seiten), nicht in der App.
  *
- * Marke (Stefan, 11.12.2026): Der Produktname bleibt „Fendara"
+ * Marke (Stefan, 11.12.2026): Der Produktname bleibt „Stundello"
  * (der Zwischenname „Cleum" wurde gehalten) — alle Texte dieses
- * Chats laufen auf „Fendara". Die Gesichter in der Pille bleiben
+ * Chats laufen auf „Stundello". Die Gesichter in der Pille bleiben
  * wie beauftragt Stefan und Ramon.
  *
  * Einstieg (Stefan, 11.12.2026, 05:25 Uhr): KEINE Begrüßung mehr —

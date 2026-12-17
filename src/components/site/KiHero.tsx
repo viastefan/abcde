@@ -7,7 +7,7 @@ import { useT } from "@/lib/i18n/client";
 import Iris from "../Iris";
 
 /**
- * Hero der Unterseite „Fendara KI": große Iris in der Mitte, darum
+ * Hero der Unterseite „Stundello KI": große Iris in der Mitte, darum
  * schweben Sätze, wie man sie Iris schreibt. Die Fläche wechselt
  * langsam zwischen Petrol und Mint; mit der Maus kippt die Bühne
  * leicht (3D). Ohne Bewegung (reduced motion) steht alles still.

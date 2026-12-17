@@ -70,7 +70,7 @@ function Umzug() {
 }
 
 
-/** Umzug als Bild: alte Dateien lösen sich links in Punkte auf, Aven liest sie, rechts landen sie sortiert in der Fendara-App und die Person wird eingeladen. */
+/** Umzug als Bild: alte Dateien lösen sich links in Punkte auf, Aven liest sie, rechts landen sie sortiert in der Stundello-App und die Person wird eingeladen. */
 function UmzugBild() {
   const { t } = useT();
   const box = useRef<HTMLDivElement>(null);
@@ -154,7 +154,7 @@ function UmzugBild() {
       </div>
       <div className="ub-iris"><Iris state="reasoning" size={64} tone="blau" /><small>{t("site.kp.liest")}</small></div>
       <div className="ub-app">
-        <div className="ub-app-h"><Iris size={22} tone="grau" /><b>Fendara</b></div>
+        <div className="ub-app-h"><Iris size={22} tone="grau" /><b>Stundello</b></div>
         {rows.map((r, i) => (
           <span key={r} className="ub-row" style={{ ["--n" as string]: i }}>
             <i><Haken /></i><span>{r}</span>

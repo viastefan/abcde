@@ -52,7 +52,7 @@ export default function AppAusschnitt({ als, tab, section, vorschau }: { als: "l
         <iframe
           key={f.id}
           src={f.src}
-          title="Fendara App"
+          title="Stundello App"
           className={f.ready ? "is-on" : ""}
           style={{ width: W, height: H, transform: `scale(${scale})` }}
           onLoad={() => geladen(f.id)}

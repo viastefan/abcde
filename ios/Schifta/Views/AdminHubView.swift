@@ -42,7 +42,7 @@ struct AdminHubView: View {
                 Row(icon: "i3d-rechnung", title: T("Rechnungen"), destination: AnyView(InvoicesNativeView())),
                 Row(icon: "i3d-dokumente", title: T("Dokumente"), destination: AnyView(DocumentsNativeView())),
                 Row(icon: "i3d-wischmop", title: T("Geräte"), destination: AnyView(DevicesNativeView())),
-                Row(icon: "i3d-chat", title: T("KI verbinden"), destination: AnyView(ConnectorsNativeView())),
+                Row(icon: "brands", title: T("KI verbinden"), destination: AnyView(ConnectorsNativeView())),
                 Row(icon: "i3d-einstellungen", title: T("Firma"), destination: AnyView(CompanyNativeView())),
             ]),
         ]
@@ -59,7 +59,7 @@ struct AdminHubView: View {
                                 ForEach(group.1) { row in
                                     NavigationLink { row.destination } label: {
                                         HStack(spacing: 14) {
-                                            Image(row.icon).resizable().scaledToFit().frame(width: 38, height: 38)
+                                            if row.icon == "brands" { BrandTrio() } else { Image(row.icon).resizable().scaledToFit().frame(width: 38, height: 38) }
                                             Text(row.title).font(Typo.strong).foregroundStyle(Palette.ink)
                                             Spacer(minLength: 0)
                                             Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)

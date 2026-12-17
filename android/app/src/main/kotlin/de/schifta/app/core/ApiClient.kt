@@ -39,7 +39,7 @@ class ApiException(val status: Int, val serverMessage: String?, val needName: Bo
 }
 
 /**
- * Client gegen die bestehenden Fendara-Routen (`src/app/api/`). Anmeldung wie
+ * Client gegen die bestehenden Stundello-Routen (`src/app/api/`). Anmeldung wie
  * im Web über das Sitzungs-Cookie; [SessionStore] hält es verschlüsselt.
  */
 class ApiClient(baseUrl: String, private val session: SessionStore) {
@@ -442,7 +442,7 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         }
     }
 
-    /** Datei von Fendara holen. `address` ist die volle Adresse oder ein Pfad; der Name kommt vom Server. */
+    /** Datei von Stundello holen. `address` ist die volle Adresse oder ein Pfad; der Name kommt vom Server. */
     suspend fun download(address: String, target: (String) -> File): File = withContext(Dispatchers.IO) {
         val from = base.resolve(address)?.takeIf { it.host == base.host && it.isHttps } ?: throw ApiException(-1, null)
         try {

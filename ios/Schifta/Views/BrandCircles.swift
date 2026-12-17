@@ -42,3 +42,28 @@ struct BrandCircles: View {
             .zIndex(Double(-i))
     }
 }
+
+/// Claude, ChatGPT und Gemini als ein Zeichen, so groß wie die 3D-Zeichen in Listen. Gleich auf Android.
+struct BrandTrio: View {
+    var size: CGFloat = 38
+
+    var body: some View {
+        ZStack {
+            mark("claude").frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            mark("openai").frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            mark("gemini").frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func mark(_ id: String) -> some View {
+        let side = size * 0.45
+        if id == "openai" {
+            Image("brand-openai").renderingMode(.template).resizable().scaledToFit().foregroundStyle(Palette.ink).frame(width: side, height: side)
+        } else {
+            Image("brand-\(id)").resizable().scaledToFit().frame(width: side, height: side)
+        }
+    }
+}

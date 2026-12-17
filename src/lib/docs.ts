@@ -1,5 +1,5 @@
 /**
- * Fendara-Docs (Stefan, 11.12.2026, 20:30 Uhr) — aufgebaut wie die
+ * Stundello-Docs (Stefan, 11.12.2026, 20:30 Uhr) — aufgebaut wie die
  * Festag-Docs: Startseite mit Gruppen, eine Seite je Thema, Seiten-
  * navigation links, Weiter/Zurück unten. Kurze, ehrliche Texte —
  * nur, was die App wirklich kann.
@@ -62,7 +62,7 @@ export const DOC_GROUPS: DocGroup[] = [
             heading: "Auf der Website",
             list: [
               "Oben im Kopf auf „Code“ tippen und den Code eintragen, z. B. K7P2QX.",
-              "Mit dem Pfeil weiter: Du landest beim Anmelden. Neu bei Fendara? Dann legst du dort dein Konto an.",
+              "Mit dem Pfeil weiter: Du landest beim Anmelden. Neu bei Stundello? Dann legst du dort dein Konto an.",
               "Nach dem Anmelden steht die Code-Eingabe schon bereit, der Code ist eingetragen.",
               "„Beitreten“ tippen. Ab jetzt siehst du deine Schichten und Aufgaben in diesem Betrieb.",
             ],
@@ -107,7 +107,7 @@ export const DOC_GROUPS: DocGroup[] = [
           {
             list: [
               "Admins legen Objekte mit Adresse und Radius an (Verwaltung → Objekte).",
-              "Am Schichtstart gleicht Fendara den Standort mit dem Objekt ab: im Bereich oder außerhalb.",
+              "Am Schichtstart gleicht Stundello den Standort mit dem Objekt ab: im Bereich oder außerhalb.",
               "Die Karte oben in der Schicht-Ansicht zeigt Start-Standort und Objekt.",
               "Live-Standort während der Schicht gibt es nur, wenn die Person ihn ausdrücklich teilt — und nur während der Schicht.",
             ],
@@ -119,12 +119,12 @@ export const DOC_GROUPS: DocGroup[] = [
   {
     id: "aven",
     title: "Aven",
-    blurb: "Die KI in Fendara: Aven hört zu, prüft mit, und du bestätigst.",
+    blurb: "Die KI in Stundello: Aven hört zu, prüft mit, und du bestätigst.",
     pages: [
       {
         slug: "was-ist-aven",
         title: "Was ist Aven?",
-        intro: "Aven ist die KI in Fendara. Du sprichst oder schreibst, Aven prüft mit, und nichts passiert ohne dein Ja.",
+        intro: "Aven ist die KI in Stundello. Du sprichst oder schreibst, Aven prüft mit, und nichts passiert ohne dein Ja.",
         blocks: [
           {
             heading: "Was Aven macht",
@@ -140,7 +140,7 @@ export const DOC_GROUPS: DocGroup[] = [
           },
           {
             heading: "Mit deiner eigenen KI",
-            text: "Du kannst Claude, ChatGPT und andere KI-Programme per MCP mit Fendara verbinden. Wie das geht, steht unter „Fendara in Claude öffnen“.",
+            text: "Du kannst Claude, ChatGPT und andere KI-Programme per MCP mit Stundello verbinden. Wie das geht, steht unter „Stundello in Claude öffnen“.",
           },
         ],
       },
@@ -169,19 +169,19 @@ export const DOC_GROUPS: DocGroup[] = [
   {
     id: "umzug",
     title: "Umzug",
-    blurb: "Von einer anderen App oder aus Excel zu Fendara.",
+    blurb: "Von einer anderen App oder aus Excel zu Stundello.",
     pages: [
       {
         slug: "von-anderer-app",
         title: "Von einer anderen App umziehen",
-        intro: "Wirf rein, was du hast. Fendara liest es ab und fragt nach, was fehlt.",
+        intro: "Wirf rein, was du hast. Stundello liest es ab und fragt nach, was fehlt.",
         blocks: [
           {
             heading: "So läuft der Umzug",
             list: [
               "Reinwerfen: Screenshots, Fotos, PDF, Excel oder ein kopierter Text.",
               "Lesen: Aven liest Team, Objekte, Pläne und Zeiten ab.",
-              "Prüfen: Was fehlt oder doppelt ist, fragt Fendara kurz nach, zum Beispiel eine fehlende E-Mail-Adresse.",
+              "Prüfen: Was fehlt oder doppelt ist, fragt Stundello kurz nach, zum Beispiel eine fehlende E-Mail-Adresse.",
               "Fertig: Erst dein Ja speichert. Und alles lässt sich zurücknehmen.",
             ],
           },
@@ -207,7 +207,7 @@ export const DOC_GROUPS: DocGroup[] = [
           },
           {
             heading: "Hier braucht es noch Zugang",
-            text: "Für shyftplan, Papershift, Crewmeister, Clockodo, ZEP, Toggl, DATEV, Lexoffice, sevDesk und Personio ist der Weg ein Export als CSV oder Excel. Ein direkter Anschluss braucht Zugangsdaten oder eine Freigabe des jeweiligen Anbieters und ist noch nicht freigeschaltet. Fendara ist weder mit diesen Anbietern verbunden noch von ihnen empfohlen.",
+            text: "Für shyftplan, Papershift, Crewmeister, Clockodo, ZEP, Toggl, DATEV, Lexoffice, sevDesk und Personio ist der Weg ein Export als CSV oder Excel. Ein direkter Anschluss braucht Zugangsdaten oder eine Freigabe des jeweiligen Anbieters und ist noch nicht freigeschaltet. Stundello ist weder mit diesen Anbietern verbunden noch von ihnen empfohlen.",
           },
         ],
       },
@@ -273,7 +273,7 @@ export const DOC_GROUPS: DocGroup[] = [
       {
         slug: "auto-einteilung",
         title: "Auto-Einteilung (Ultra)",
-        intro: "Im Ultra-Plan erstellt Fendara den Einsatzplan von selbst — der Admin muss nichts zusammenstellen.",
+        intro: "Im Ultra-Plan erstellt Stundello den Einsatzplan von selbst — der Admin muss nichts zusammenstellen.",
         blocks: [
           {
             heading: "So plant die Auto-Einteilung",
@@ -293,7 +293,7 @@ export const DOC_GROUPS: DocGroup[] = [
         blocks: [
           {
             list: [
-              "Die Krankmeldung wird genehmigt — Fendara sucht sofort den Nächsten, der an dem Tag kann.",
+              "Die Krankmeldung wird genehmigt — Stundello sucht sofort den Nächsten, der an dem Tag kann.",
               "Der Ersatz wird automatisch eingeteilt und bekommt die Aufgabe als Nachricht in der App.",
               "Der Admin erhält eine Meldung im Admin-Bereich: Wer wurde ersetzt, durch wen.",
               "Ohne Ultra liegt der Ersatz als Vorschlag in der Auto-Einteilung bereit.",
@@ -334,7 +334,7 @@ export const DOC_GROUPS: DocGroup[] = [
             heading: "Gut zu wissen",
             list: [
               "Aufträge annehmen darf, wer selbstständig ist und ein Gewerbe angemeldet hat. Das bestätigst du beim Anlegen deines Profils. Rechnung, Steuer und Versicherung machst du selbst.",
-              "Bezahlt wird direkt vom Betrieb, auf deine Rechnung. Fendara nimmt kein Geld entgegen.",
+              "Bezahlt wird direkt vom Betrieb, auf deine Rechnung. Stundello nimmt kein Geld entgegen.",
               "Unter 15 € je Stunde lässt sich kein Auftrag einstellen, auch nicht als Festpreis.",
               "Vorher steht nur der Ort da. Die genaue Adresse und den Kontakt sieht nur, wer eine Zusage hat.",
               "Bist du angestellt, geht das trotzdem, wenn du daneben ein Gewerbe hast. Die Aufträge deines eigenen Arbeitgebers siehst du nicht. Sprich eine Nebentätigkeit vorher mit ihm ab.",
@@ -381,13 +381,13 @@ export const DOC_GROUPS: DocGroup[] = [
       {
         slug: "lohn-steuer",
         title: "Lohn-Export & Steuer",
-        intro: "Fendara bereitet die Lohn- und Steuer-Unterlagen vor — die Abrechnung selbst bleibt beim Lohnbüro und Steuerberater.",
+        intro: "Stundello bereitet die Lohn- und Steuer-Unterlagen vor — die Abrechnung selbst bleibt beim Lohnbüro und Steuerberater.",
         blocks: [
           {
             list: [
               "Der Lohn-Export (CSV oder PDF) enthält die freigegebenen Zeiten je Mitarbeiter — Nacht-, Sonntags- und Feiertags-Zuschläge nach den Regeln deiner Firma aufgeschlüsselt, Pausen und Fahrzeit abgezogen.",
               "Jeder Export trägt einen Prüfvermerk mit Prüf-ID und ist gegen das fälschungssichere Arbeitsprotokoll nachprüfbar.",
-              "Wichtig und ehrlich: Der Export ist eine Vorbereitung für dein Lohnbüro — keine DATEV-zertifizierte Lohnabrechnung und kein DATEV-Originalformat. Fendara gibt keine Steuer-Aussagen und erstellt keine Steuererklärung.",
+              "Wichtig und ehrlich: Der Export ist eine Vorbereitung für dein Lohnbüro — keine DATEV-zertifizierte Lohnabrechnung und kein DATEV-Originalformat. Stundello gibt keine Steuer-Aussagen und erstellt keine Steuererklärung.",
               "Die eigentliche Lohnabrechnung, alle Meldungen und die Steuer macht dein Lohnbüro bzw. Steuerberater aus dieser Vorbereitung — dort liegt auch die Verantwortung für Fristen und Richtigkeit.",
               "Die Steuer-Datei aus den Einstellungen ist ebenfalls eine Vorbereitung für den Steuerberater, keine Steuererklärung.",
             ],
@@ -403,8 +403,8 @@ export const DOC_GROUPS: DocGroup[] = [
     pages: [
       {
         slug: "claude-mcp",
-        title: "Fendara in Claude öffnen",
-        intro: "Fendara spricht MCP: Verbinde deinen Claude-Chat und arbeite mit deinen Betriebsdaten im Gespräch.",
+        title: "Stundello in Claude öffnen",
+        intro: "Stundello spricht MCP: Verbinde deinen Claude-Chat und arbeite mit deinen Betriebsdaten im Gespräch.",
         blocks: [
           {
             list: [
@@ -461,8 +461,8 @@ export const DOC_GROUPS: DocGroup[] = [
           {
             heading: "Das hilft",
             list: [
-              "Prüfe in den Einstellungen deines Geräts, ob Fendara den Standort nutzen darf. Erfasst wird er nur am Schichtstart, und nur, wenn du es erlaubst.",
-              "Steh beim Start am Objekt. Fendara gleicht deinen Standort mit dem Objekt ab: im Bereich oder außerhalb.",
+              "Prüfe in den Einstellungen deines Geräts, ob Stundello den Standort nutzen darf. Erfasst wird er nur am Schichtstart, und nur, wenn du es erlaubst.",
+              "Steh beim Start am Objekt. Stundello gleicht deinen Standort mit dem Objekt ab: im Bereich oder außerhalb.",
               "Das Objekt braucht eine Adresse und einen Radius. Admins prüfen das unter Verwaltung → Objekte.",
             ],
           },

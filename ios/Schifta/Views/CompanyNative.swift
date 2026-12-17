@@ -118,7 +118,7 @@ struct CompanyNativeView: View {
                         UIPasteboard.general.string = code; Haptics.notify(.success); copied = true
                         Task { try? await Task.sleep(nanoseconds: 1_800_000_000); copied = false }
                     }
-                    ShareLink(item: T("Komm in unser Team bei Fendara. Code: %@", code)) {
+                    ShareLink(item: T("Komm in unser Team bei Stundello. Code: %@", code)) {
                         Text(T("Teilen")).font(.pt(15, .heavy)).foregroundStyle(Palette.ink).padding(.horizontal, 18).frame(minHeight: 44).background(Palette.fill, in: Capsule())
                     }
                 }

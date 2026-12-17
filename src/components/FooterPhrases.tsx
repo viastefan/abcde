@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 /**
  * Animierte Wechsel-Zeile im Fuß (Stefan, 11.12.2026, 18:39 Uhr):
- * Kurze, positive Fendara-Sätze (max. 4 Wörter) rotieren wie das
+ * Kurze, positive Stundello-Sätze (max. 4 Wörter) rotieren wie das
  * Wechselwort im Hero — weicher Übergang, ruhiges Tempo. Wort-Verbot
  * „Stempel" ist eingehalten.
  */

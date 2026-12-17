@@ -48,7 +48,7 @@ export async function POST(req: Request) {
         error:
           (await findMember(email, company.id))
             ? "Diese Person ist schon Mitglied deiner Firma — nutze „Neu senden“. "
-            : "Diese Person hat schon ein Fendara-Konto. Lade sie per Link ein, dann kommt deine Firma als weiterer Arbeitgeber dazu.",
+            : "Diese Person hat schon ein Stundello-Konto. Lade sie per Link ein, dann kommt deine Firma als weiterer Arbeitgeber dazu.",
       },
       { status: 409 },
     );
