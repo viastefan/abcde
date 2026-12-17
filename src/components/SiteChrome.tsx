@@ -7,6 +7,7 @@ import StoreBadges from "@/components/StoreBadges";
 import SiteNav from "@/components/SiteNav";
 import { ConsentOpenButton } from "@/components/CookieBanner";
 import FinaleBand from "@/components/FinaleBand";
+import Anfrage from "@/components/site/Anfrage";
 import SiteLangSwitch from "@/components/SiteLangSwitch";
 import SiteThemeSwitch from "@/components/SiteThemeSwitch";
 import { getServerT } from "@/lib/i18n/server";
@@ -106,6 +107,8 @@ export function SiteHeader() {
 export async function SiteFooter() {
   const { t } = await getServerT();
   return (
+    <>
+    <Anfrage />
     <footer className="site-foot mx-auto w-full max-w-[1320px] px-3 pb-6 pt-10 text-soft sm:px-5 sm:pb-8 sm:pt-16">
      <div className="site-foot-card">
       <div className="site-foot-grid grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)] lg:gap-20">
@@ -149,6 +152,7 @@ export async function SiteFooter() {
       <p className="site-foot-fine">{t("site.footer.fine")}</p>
      </div>
     </footer>
+    </>
   );
 }
 

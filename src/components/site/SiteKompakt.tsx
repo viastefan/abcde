@@ -233,7 +233,7 @@ export default function SiteKompakt() {
       <section ref={ref} className={`kp uzb${visible ? " is-sicht" : ""}`} aria-label={t("site.uz.h2a")}>
         <div className="uzb-in">
           <div className="uzb-tx">
-            <h2 className="uzb-h">{t("site.uz.h2a")} <UzWechsel /></h2>
+            <h2 className="uzb-h">{t("site.uz.h2a")}</h2>
             <p className="uzb-p">{t("site.uz.band")}</p>
             <div className="uzb-acts">
               <Link href="/wechsel" prefetch className="kp-btn">{t("site.uz.btn")}</Link>
