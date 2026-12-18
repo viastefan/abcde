@@ -81,7 +81,7 @@ struct MarketMapCard: View {
     private struct Pin: Encodable { var id: String; var lat: Double; var lng: Double; var label: String; var title: String; var color: String; var top: Bool; var fresh: Bool }
     private struct Payload: Encodable { var lat: Double; var lng: Double; var km: Int; var dark: Bool; var key: String; var avatar: String; var initials: String; var pins: [Pin] }
 
-    private static let tints: [String: String] = ["grund": "#c93a5e", "glas": "#0e7f90", "treppenhaus": "#8459d8", "bau": "#986905", "sonder": "#d4548f"]
+    private static let tints: [String: String] = ["grund": "#c93a5e", "glas": "#0e7f90", "treppenhaus": "#8459d8", "bau": "#986905", "sonder": "#e0703a"]
     private var payload: String {
         let pins: [Pin] = gigs.prefix(40).map { g in
             Pin(id: g.id, lat: g.lat, lng: g.lng, label: MarketKind.eur(g.total.rounded()), title: "\(g.name), \(g.city), \(MarketKind.day(g.date))",

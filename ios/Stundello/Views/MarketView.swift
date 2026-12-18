@@ -182,7 +182,7 @@ enum MarketKind {
         case "glas": return Color(hex: 0x1197AB)
         case "treppenhaus": return Color(hex: 0x8459D8)
         case "bau": return Color(hex: 0xB9810F)
-        case "sonder": return Color(hex: 0xD4548F)
+        case "sonder": return Color(hex: 0xE0703A)
         default: return Color(hex: 0x2F7DE1)
         }
     }
@@ -644,43 +644,59 @@ struct GigCard: View {
         return parts.joined(separator: ", ")
     }
 
+    /// Schrift in der Farbe der Art; im Dunkelmodus aufgehellt, damit sie auf dem getönten Grund gut lesbar bleibt.
+    private var tone: Color {
+        guard scheme == .dark else { return gig.color }
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(gig.color).getRed(&r, green: &g, blue: &b, alpha: &a)
+        let t: CGFloat = 0.38
+        return Color(red: r + (1 - r) * t, green: g + (1 - g) * t, blue: b + (1 - b) * t)
+    }
+
     var body: some View {
         Button { Haptics.tap(); go() } label: {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .top, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(gig.name).font(.pt(16, .heavy)).foregroundStyle(gig.color)
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .top, spacing: 14) {
+                    // Links: was, wann, wo.
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack(spacing: 8) {
+                            Circle().fill(tone).frame(width: 10, height: 10)
+                            Text(gig.name).font(.pt(15, .heavy)).foregroundStyle(tone).lineLimit(1).minimumScaleFactor(0.7)
+                        }
+                        .padding(.bottom, 4)
+                        Text(MarketKind.day(gig.date)).font(.pt(22, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                        Text("\(gig.start) \(T("bis")) \(gig.end)").font(.pt(17, .bold)).foregroundStyle(Palette.ink.opacity(0.82))
+                        Text(place).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).padding(.top, 2)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // Rechts: Preis, wie berechnet, Stand.
+                    VStack(alignment: .trailing, spacing: 6) {
+                        Text(gig.bookings == nil ? MarketKind.eur(gig.total) : "\(gig.taken)/\(gig.spots)").font(.pt(32, .heavy)).tracking(-1.4).monospacedDigit().foregroundStyle(Palette.ink)
+                        Text(gig.bookings != nil ? T("besetzt") : gig.pay.type == "fest" ? T("Festpreis") : T("%@ je Stunde", MarketKind.eur(gig.pay.amount))).font(Typo.small).foregroundStyle(Palette.soft)
                         if let tag {
-                            Text(tag.0).font(.pt(14, .bold)).foregroundStyle(tag.1).padding(.horizontal, 10).padding(.vertical, 4).background(tag.1.opacity(0.15), in: Capsule())
+                            Text(tag.0).font(.pt(14, .bold)).foregroundStyle(tag.1).padding(.horizontal, 11).padding(.vertical, 5).background(tag.1.opacity(0.16), in: Capsule()).padding(.top, 4)
                         }
                     }
-                    Spacer(minLength: 0)
-                    VStack(alignment: .trailing, spacing: 0) {
-                        Text(gig.bookings == nil ? MarketKind.eur(gig.total) : "\(gig.taken)/\(gig.spots)").font(.pt(31, .heavy)).tracking(-1.4).monospacedDigit().foregroundStyle(Palette.ink)
-                        Text(gig.bookings != nil ? T("besetzt") : gig.pay.type == "fest" ? T("Festpreis") : T("%@ je Stunde", MarketKind.eur(gig.pay.amount))).font(Typo.small).foregroundStyle(Palette.soft)
-                    }
+                    .fixedSize(horizontal: true, vertical: false)
                 }
-                Text("\(MarketKind.day(gig.date)), \(gig.start) \(T("bis")) \(gig.end)").font(.pt(19, .heavy)).tracking(-0.5).foregroundStyle(Palette.ink)
-                Text(place).font(Typo.small).foregroundStyle(Palette.soft)
-                HStack(spacing: 5) {
+                HStack(spacing: 6) {
                     if gig.bookings == nil {
-                        Text(gig.company.name).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.ink)
+                        Text(gig.company.name).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                         if let s = gig.company.stars { StarText(value: s) }
                     }
-                    Spacer(minLength: 0)
+                    Spacer(minLength: 8)
                     HStack(spacing: 4) {
                         ForEach(0..<min(8, gig.spots), id: \.self) { i in
-                            Circle().fill(i < gig.taken ? gig.color : .clear).overlay(Circle().strokeBorder(gig.color, lineWidth: 2)).frame(width: 11, height: 11)
+                            Circle().fill(i < gig.taken ? tone : .clear).overlay(Circle().strokeBorder(tone, lineWidth: 2)).frame(width: 11, height: 11)
                         }
                     }
                     .accessibilityLabel(T("%d von %d frei", gig.spots - gig.taken, gig.spots))
                 }
-                .padding(.top, 7)
             }
             .multilineTextAlignment(.leading)
-            .padding(.horizontal, 19).padding(.vertical, 17)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(gig.isLive ? gig.color.opacity(scheme == .dark ? 0.2 : 0.1) : Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+            .padding(.horizontal, 22).padding(.vertical, 24)
+            .frame(maxWidth: .infinity, minHeight: 190, alignment: .topLeading)
+            .background(gig.isLive ? gig.color.opacity(scheme == .dark ? 0.22 : 0.11) : Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
         }
         .buttonStyle(PressStyle())
         .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
