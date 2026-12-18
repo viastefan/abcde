@@ -6209,3 +6209,13 @@ html.dark:not(#_):not(#__) .site-scope main .un-mensch { background: rgba(255,25
 html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .un-mensch h3, html.dark:not(#_):not(#__) .site-scope main .un-koepfe-tx b { color: #fff; }
 html.dark:not(#_):not(#__) .site-scope main :is(.un-mensch p, .un-koepfe-tx, .un-netzzeile) { color: rgba(255,255,255,.62); }
 html.dark:not(#_):not(#__) .site-scope main .un-kreise img { box-shadow: 0 0 0 3px #0b0850; }
+
+/* ===== 18.12. 22:40 Ursache gefunden, warum die Überschriften gleich aussahen: ältere Regeln setzen die Stärke über
+   font-variation-settings ("wght" 800) und einen Kontur-Strich (-webkit-text-stroke). Beides überstimmt font-weight.
+   Jetzt hier mit zurückgesetzt. ===== */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope :is(main, footer) :is(h1, h2), html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope :is(main, footer) :is(h1, h2) :is(span, b, strong, em, i), html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main h1.hero-h1, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main h1.hero-h1 .hl { font-weight: 600 !important; font-variation-settings: "wght" 600 !important; -webkit-text-stroke: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope :is(main, footer) h3, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope :is(main, footer) h3 :is(span, b, strong, em) { font-weight: 580 !important; font-variation-settings: "wght" 580 !important; -webkit-text-stroke: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(.hero-sub, .hero-with, p:has(> .hero-aven)), html:not(#_):not(#__):not(#___):not(#____) .site-scope main p:has(> .hero-aven) * { font-weight: 560 !important; font-variation-settings: "wght" 560 !important; -webkit-text-stroke: 0 !important; }
+/* Info-Banner: Schrift etwas größer. */
+html:not(#_):not(#__):not(#___) .site-scope .site-bar, html:not(#_):not(#__):not(#___) .site-scope .site-bar :is(a, span, p) { font-size: 14.5px !important; }
+@media (max-width: 760px) { html:not(#_):not(#__):not(#___) .site-scope .site-bar, html:not(#_):not(#__):not(#___) .site-scope .site-bar :is(a, span, p) { font-size: 14px !important; } }
