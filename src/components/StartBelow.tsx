@@ -33,7 +33,7 @@ export default function StartBelow() {
           <h1 className="s2b-h">{t("site.hero.line1")} {t("site.hero.line2")}</h1>
           <p className="s2b-sub">{t("site.hero.line3")}</p>
           <div className="s2b-btns">
-            <Link href="/probieren" className="s2b-btn is-main">{t("site.hero.try")}</Link>
+            <Link href="/demo-start" className="s2b-btn is-main">{t("site.hero.try")}</Link>
             <HeroDownload className="s2b-btn" />
           </div>
           <div className="welt-kugel s2b-kugel">
