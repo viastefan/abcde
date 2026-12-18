@@ -108,6 +108,12 @@ struct ConversationCard: View {
         return body
     }
 
+    /// Ungelesen: blau, bei Objekt-Chats in der gewählten Objektfarbe.
+    private var dotColor: Color {
+        if let site = convo.person.site, !site.isEmpty { return SiteIconStore.shared.color(for: site) }
+        return Color(hex: 0x2F7DE1)
+    }
+
     var body: some View {
         Card(padding: 18) {
             HStack(spacing: 14) {
@@ -124,7 +130,7 @@ struct ConversationCard: View {
                 }
                 Spacer(minLength: 8)
                 if (convo.unread ?? 0) > 0 {
-                    StatusDot(color: Palette.sun, size: 12)
+                    StatusDot(color: dotColor, size: 12)
                         .accessibilityLabel(T("%d ungelesen", convo.unread ?? 0))
                 }
             }
