@@ -56,7 +56,7 @@ struct FormsNativeView: View {
     private var sent: [FormsResponse.Submission] { (res?.submissions?.items ?? []).filter { filter.isEmpty || $0.templateId == filter } }
 
     var body: some View {
-        AreaShell(title: T("Formulare"), loaded: loaded, isEmpty: templates.isEmpty && fresh.isEmpty && sent.isEmpty, failed: failed, icon: "i3d-aufgaben",
+        AreaShell(title: T("Formulare"), loaded: loaded, isEmpty: templates.isEmpty && fresh.isEmpty && sent.isEmpty, failed: failed, icon: "i3d-formular",
                   emptyTitle: T("Noch keine Formulare"), emptyText: T("Sobald die Leitung eins anlegt, füllst du es hier aus."), onRefresh: load) {
             if !active.isEmpty {
                 SectionTitle(text: T("Ausfüllen"))
@@ -116,7 +116,7 @@ struct FormsNativeView: View {
     private func row(_ title: String, _ text: String, symbol: String) -> some View {
         Card(padding: 18) {
             HStack(spacing: 14) {
-                Image("i3d-aufgaben").resizable().scaledToFit().frame(width: 40, height: 40)
+                Image("i3d-formular").resizable().scaledToFit().frame(width: 40, height: 40)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title).font(Typo.strong).foregroundStyle(Palette.ink)
                     if !text.isEmpty { Text(text).font(Typo.small).foregroundStyle(Palette.soft) }
