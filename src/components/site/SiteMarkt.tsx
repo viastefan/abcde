@@ -14,7 +14,7 @@ export default function SiteMarkt({ page = false }: { page?: boolean }) {
         <H className="szene-h2">{t("site.mp.h")} <span className="lead-soft">{t(page ? "site.mp.hp" : "site.mp.p")}</span></H>
         <div className="mp-cta">
           <Link href={page ? "/register?von=marktplatz" : "/marktplatz"} className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition">{t(page ? "site.mp.join" : "site.mp.more")}</Link>
-          <Link href="/probieren?als=frei" className="book-call-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition">{t("site.mp.try")}</Link>
+          <Link href="/demo-start?as=free" className="book-call-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition">{t("site.mp.try")}</Link>
         </div>
       </div>
       <SiteRadar />

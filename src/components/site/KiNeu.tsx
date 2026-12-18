@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import Iris from "@/components/Iris";
 import { useT } from "@/lib/i18n/client";
 import { splitLead } from "@/lib/splitLead";
 import { useInView } from "./useInView";
@@ -12,22 +14,30 @@ import { useInView } from "./useInView";
  * Woche, Fähigkeiten, Sicherheit, Tarife.
  */
 
-/** Alle Sätze schwarz, nur der letzte grau (H1: „Ein Satz. Aven plant die Woche. Du gibst nur frei.“). */
-function letzterSatzGrau(text: string) {
-  const m = /^(.+[.!?„“»«])\s+([^.!?]+[.!?“”]?)$/.exec(text.trim());
-  if (!m) return text;
-  return (<>{m[1]} <span className="lead-soft">{m[2]}</span></>);
-}
+
+/** Was Aven kann, als wechselnde Zeile im Kopf (Stefan, 18.12.2026): Aven spricht selbst. */
+const KANN: Record<string, string[]> = {
+  de: ["Ich plane deine Woche aus einem Satz.", "Ich achte auf Konflikte, Pausen und Urlaub.", "Ich finde Ersatz, wenn jemand ausfällt.", "Ich bereite Stundenzettel und Lohn-Export vor.", "Ich warte immer auf dein Ja."],
+  en: ["I plan your week from one sentence.", "I watch for conflicts, breaks and leave.", "I find cover when someone drops out.", "I prepare timesheets and payroll export.", "I always wait for your yes."],
+  pl: ["Planuję tydzień z jednego zdania.", "Pilnuję konfliktów, przerw i urlopów.", "Znajduję zastępstwo, gdy ktoś wypada.", "Przygotowuję karty czasu i eksport płac.", "Zawsze czekam na Twoje tak."],
+  ru: ["Я планирую неделю по одной фразе.", "Я слежу за конфликтами, перерывами и отпусками.", "Я нахожу замену, если кто-то выпал.", "Я готовлю табели и выгрузку зарплат.", "Я всегда жду твоего «да»."],
+};
 
 export function KiKopf() {
-  const { t } = useT();
+  const { t, lang } = useT();
+  const saetze = KANN[lang] ?? KANN.de;
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setI((x) => (x + 1) % saetze.length), 2800);
+    return () => window.clearInterval(id);
+  }, [saetze.length]);
   return (
-    <section className="kx kx-kopf">
-      <h1 className="kx-h1">{letzterSatzGrau(t("site.kx.h1"))}</h1>
-      <p className="kx-t1">{t("site.kx.lead")}</p>
-      <div className="kx-acts">
-        <Link href="/register?von=ki" className="site-btn kx-btn">{t("site.cta.start")}</Link>
-        <Link href="/funktionen" className="site-arrow-link kx-more">{t("site.hero.more")} <span aria-hidden>→</span></Link>
+    <section className="kx kx-kopf kx-kopf-neu">
+      <h1 className="kx-hallo">{t("site.aven.h1")}</h1>
+      <div className="kx-kann" aria-live="polite">
+        <span className="kx-kann-iris" aria-hidden><Iris state="reasoning" size={26} tone="blau" /></span>
+        <span className="kx-kann-tx" key={i}>{saetze[i]}</span>
       </div>
     </section>
   );

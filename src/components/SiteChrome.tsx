@@ -50,7 +50,6 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
       { href: "/funktionen", label: "site.nav.funktionen" },
       { href: "/ki", label: "site.nav.ki" },
       { href: "/marktplatz", label: "site.nav.marktplatz" },
-      { href: "/probieren", label: "site.nav.probieren" },
       { href: "/ablauf", label: "site.footer.ablauf" },
       { href: "/konnektoren", label: "site.footer.konnektoren" },
       { href: "/preise", label: "site.nav.preise" },

@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 const GRUND = [
-  { n: "01", ic: "team", t: "Echte Menschen", p: "Stefan baut Stundello, Ramon betreut die Firmen. Keine Hotline, kein Ticket, kein Callcenter dazwischen." },
+  { n: "01", ic: "team", t: "Echte Menschen", p: "Stefan baut Stundello, Ramon betreut die Firmen, Kerstin kümmert sich um den Kundenservice. Keine Hotline, kein Ticket, kein Callcenter dazwischen." },
   { n: "02", ic: "freigabe", t: "Nichts ohne dein Ja", p: "Aven schlägt vor, prüft Konflikte und wartet. Erst deine Freigabe macht einen Plan gültig." },
   { n: "03", ic: "schluessel", t: "Daten in Deutschland", p: "Gehostet in Frankfurt, verarbeitet nach DSGVO. Löschen geht jederzeit." },
   { n: "04", ic: "zauber", t: "Kostenlos anfangen", p: "Du startest ohne Demo-Gespräch. Gezählt wird nur, wer im Einsatz arbeitet." },

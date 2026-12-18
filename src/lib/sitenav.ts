@@ -2,7 +2,6 @@
  *  damit SiteChrome und SiteNav sie beide nutzen können, ohne sich
  *  gegenseitig zu importieren. */
 export const SITE_NAV = [
-  { href: "/funktionen", label: "Funktionen" },
   { href: "/ki", label: "KI" },
   { href: "/marktplatz", label: "Marktplatz" },
   { href: "/reinigung", label: "Reinigung" },
@@ -18,5 +17,4 @@ export const FUNKTIONEN_SUB = [
   { href: "/sicherheit", key: "site.nav.sicherheit" },
   { href: "/wechsel", key: "site.nav.wechsel" },
   { href: "/gebaeudereinigung", key: "site.nav.gebaeudereinigung" },
-  { href: "/probieren", key: "site.nav.probieren" },
 ] as const;

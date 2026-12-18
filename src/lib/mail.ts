@@ -38,6 +38,8 @@ import { appBaseUrl } from "./appurl";
 export const MAIL_FROM = mailFrom();
 
 const APP_URL = appBaseUrl();
+/** Neues Stundello-Logo (S-Zeichen + Wortmarke) als PNG, weil Mailprogramme kein SVG zeigen (18.12.2026). */
+const MAIL_LOGO = `${APP_URL || "https://www.stundello.de"}/brand/mail-logo-stundello.png`;
 
 const FONT =
   "'Manrope', 'Helvetica Neue', Helvetica, Arial, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
@@ -98,7 +100,7 @@ export function mailLayout(opts: {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 10px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:#ffffff;border-radius:24px;">
       <tr><td style="padding:28px 22px;word-break:break-word;overflow-wrap:anywhere;">
-        <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="font-family:${FONT};font-size:21px;font-weight:800;color:#111111;letter-spacing:-0.02em;">${esc(BRAND.name)}</td></tr></table>
+        <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="font-family:${FONT};font-size:21px;font-weight:800;color:#0d1742;letter-spacing:-0.02em;"><img src="${MAIL_LOGO}" width="151" height="28" alt="${esc(BRAND.name)}" style="display:block;border:0;outline:none;text-decoration:none;height:28px;width:151px;"></td></tr></table>
         <h1 style="font-family:${FONT};font-size:26px;line-height:1.15;font-weight:800;color:#111111;margin:24px 0 12px;">${esc(opts.headline)}</h1>
         ${greeting}${leadHtml}
         ${opts.extra || ""}${more}

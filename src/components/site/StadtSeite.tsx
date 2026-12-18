@@ -65,7 +65,7 @@ export default function StadtSeite({ s }: { s: Stadt }) {
             <section><h2>Pausen und Ruhezeit</h2><p>In {COUNTRIES.find((x) => x.id === s.region.country)!.id === "CH" ? "der Schweiz" : countryName(s.region.country)} gilt das {regel.law}. Zwischen zwei Schichten liegen mindestens {regel.restHours} Stunden Ruhe. Stundello warnt, bevor ein Plan dagegen verstößt.</p><ul>{pausen.map((p) => <li key={p}>{p}</li>)}</ul></section>
             <section><h2>Wer vor Ort hilft</h2><p>{s.kammer ? `Für Fragen zu Anmeldung, Ausbildung und Betrieb ist in ${s.name} die ${s.kammer} zuständig.` : `In der Deutschschweiz gilt für viele Betriebe der Gesamtarbeitsvertrag der Reinigungsbranche. Auskunft in ${s.name} geben die Gemeinde und die Ausgleichskasse.`}</p></section>
             {fragen.map((f) => <section key={f.q}><h2>{f.q}</h2><p>{f.a}</p></section>)}
-            <div className="st-acts"><Link href="/probieren">Neu testen</Link><Link href="/preise">Preise ansehen</Link></div>
+            <div className="st-acts"><Link href="/demo-start">Neu testen</Link><Link href="/preise">Preise ansehen</Link></div>
             <p className="bl-note">Stand 16. Dezember 2026. Das ist eine Orientierung und ersetzt keine Rechtsberatung.</p>
           </div>
           <h2 className="bl-more">Auch in diesen Städten</h2>

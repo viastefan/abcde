@@ -36,7 +36,7 @@ import { WHATSAPP_NUMMER } from "@/components/KontaktActions";
 /** Such-Index des Menüs: Hauptnavigation + die wichtigsten Ziele. */
 const MENU_SEARCH: { href: string }[] = [
   ...SITE_NAV,
-  { href: "/probieren" },
+  { href: "/funktionen" },
   { href: "/konnektoren" },
   { href: "/blog" },
   { href: "/sicherheit" },
@@ -128,7 +128,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
             aria-label={t("site.nav.main")}
           >
             {SITE_NAV.map((n) =>
-              n.href === "/funktionen" ? (
+              (n.href as string) === "/funktionen" ? (
                 <div key={n.href} className={`nav-dd${ddOffen ? " is-auf" : ""}`} onMouseEnter={() => setDdOffen(true)} onMouseLeave={() => setDdOffen(false)}>
                   <button type="button" className="nav-dd-k transition-colors duration-200 hover:text-ink" aria-expanded={ddOffen} aria-haspopup="true" onClick={() => setDdOffen((v) => !v)}>
                     {t(navKey(n.href))}
@@ -221,7 +221,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
             </nav>
           ) : (
             <nav className="sm-nav mt-2 flex flex-col" aria-label={t("site.nav.menu")}>
-              {SITE_NAV.filter((n) => n.href !== "/funktionen").map((n) => (
+              {SITE_NAV.filter((n) => (n.href as string) !== "/funktionen").map((n) => (
                 <Link
                   key={n.href}
                   href={n.href}

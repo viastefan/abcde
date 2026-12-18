@@ -5806,7 +5806,7 @@ html:not(#_):not(.dark):not(.company) .site-scope main .kx-tfc.is-top .kx-tfc-ch
 html:not(#_).dark:not(.company) .site-scope .site-bar { background: #050034 !important; }
 html:not(#_):not(#__).dark:not(.is-ab):not(.company) .site-scope header.site-head { background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html:not(#_):not(#__).dark.is-ab:not(.company) .site-scope header.site-head { background: rgba(8, 5, 60, .72) !important; -webkit-backdrop-filter: blur(20px) saturate(1.05) !important; backdrop-filter: blur(20px) saturate(1.05) !important; }
-html:not(#_):not(#__).dark:not(.company) .site-scope main .pt::before { filter: sepia(1) hue-rotate(195deg) saturate(2.6) brightness(.82) contrast(1.05) !important; }
+/* Preis-Foto im Dunkelmodus wieder wie im Hellmodus (Stefan, 18.12. 01:35). */
 @media (min-width: 1180px) { html:not(#_) .site-scope.site-scope .site-head .site-brand .wordmark { font-size: 19px !important; } }
 
 /* ===== 17.12. 18:10 Schriftordnung Unterseiten (Stefan): H1 > H2 > H3, T1 ruhig. H2 war mit 66px größer als H1 (48px). ===== */
@@ -6037,3 +6037,43 @@ html.dark:not(#_):not(#__):not(#___) .site-scope .pt .pt-chips .pt-chip { color:
 html:not(#_):not(#__):not(#___) .site-scope .pt .pt-chips .pt-chip svg { opacity: 1 !important; width: 16px; height: 16px; }
 html:not(#_):not(#__):not(#___) .site-scope .pt .pt-chips .pt-chip svg * { stroke: currentColor !important; }
 html:not(#_):not(#__):not(#___) .site-scope .pt .pt-chips .pt-chip svg * { fill: none !important; }
+html.dark:not(#_) .site-scope .ps-zyklus em { background: rgba(70,210,140,.16); color: #7fe0ad; }
+
+/* ===== 18.12. 01:35 Aven am Handy (Stefan: „hier Abstand noch verbessern"): Bühne niedriger, Objekt-Karten kompakter,
+   Luft zwischen Kugel und Satz. ===== */
+@media (max-width: 640px) {
+  html:not(#_):not(#__):not(#___) .site-scope main .afm { --sh: 468px; }
+  html:not(#_):not(#__):not(#___) .site-scope main .afm .afm-stage { min-height: var(--sh) !important; height: var(--sh) !important; max-height: var(--sh) !important; margin-top: 8px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope main .afm .fb-objs { gap: 8px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope main .afm .fb-objs > * { padding-top: 8px !important; padding-bottom: 8px !important; min-height: 0 !important; }
+  html:not(#_):not(#__):not(#___) .site-scope main .afm .fb-objs img { width: 52px !important; height: 52px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope main .av .av-h { margin-top: 22px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope main .afm p.afm-cap { margin-top: 22px !important; }
+}
+/* Dunkelmodus: dasselbe Tagesfoto wie im Hellmodus, links leicht abgedunkelt, damit die weiße Schrift lesbar bleibt. */
+html.dark:not(#_):not(#__) .site-scope main .pt::before { background-image: linear-gradient(90deg, rgba(5,0,52,.66) 0%, rgba(5,0,52,.38) 55%, rgba(5,0,52,.12) 100%), url(/preis/gym-tag.webp) !important; filter: none !important; }
+@media (max-width: 860px) { html.dark:not(#_):not(#__) .site-scope main .pt::before { background-image: linear-gradient(180deg, rgba(5,0,52,.6) 0%, rgba(5,0,52,.3) 60%, rgba(5,0,52,.5) 100%), url(/preis/gym-tag-hoch.webp) !important; } }
+/* Mehr über den KI-Einsatz + Einzugsgebiet: klarer Abstand zwischen Link und Knopf. */
+html:not(#_):not(#__) .site-scope .welt-acts { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 22px !important; }
+html:not(#_):not(#__) .site-scope .welt-acts > * { margin: 0 !important; }
+
+/* ===== 18.12. 01:40 KI-Seite Kopf neu (Stefan): mittig, groß, nur „Hallo, ich bin Aven.", darunter eine Glas-Zeile,
+   in der wechselt, was Aven kann. Kein Einleitungstext, keine Knöpfe. ===== */
+html:not(#_):not(#__):not(#___) .site-scope main .kx-kopf-neu { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(150px, 16vw, 210px) 20px clamp(40px, 6vw, 80px) !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .kx-hallo { margin: 0; font-size: clamp(44px, 6.4vw, 92px) !important; font-weight: 800 !important; line-height: 1 !important; letter-spacing: -.045em !important; color: #0d1742; }
+html:not(#_):not(#__):not(#___) .site-scope main .kx-kann { display: inline-flex; align-items: center; gap: 12px; max-width: min(640px, 92vw); min-height: 58px; margin-top: clamp(26px, 3vw, 38px); padding: 10px 22px 10px 12px; border-radius: 99px; background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), inset 0 0 0 1px rgba(255,255,255,.55), 0 14px 40px -22px rgba(13,23,66,.35); }
+html:not(#_):not(#__):not(#___) .site-scope main .kx-kann-iris { display: grid; place-items: center; flex: none; width: 36px; height: 36px; }
+html:not(#_):not(#__):not(#___) .site-scope main .kx-kann-tx { font-size: clamp(16px, 1.5vw, 19px); font-weight: 600; line-height: 1.3; color: #0d1742; text-align: left; animation: kx-kann-in .55s cubic-bezier(.32,.72,0,1) both; }
+@keyframes kx-kann-in { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { html:not(#_):not(#__):not(#___) .site-scope main .kx-kann-tx { animation: none; } }
+@media (max-width: 640px) { html:not(#_):not(#__):not(#___) .site-scope main .kx-kann { border-radius: 22px; padding: 10px 16px 10px 10px; } }
+html.dark:not(#_):not(#__):not(#___) .site-scope main .kx-hallo, html.dark:not(#_):not(#__):not(#___) .site-scope main .kx-kann-tx { color: #fff; }
+html.dark:not(#_):not(#__):not(#___) .site-scope main .kx-kann { background: rgba(255,255,255,.07); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.1), 0 14px 40px -22px rgba(0,0,0,.6); }
+/* Einrichtung/Garantie an den unteren Bildrand statt direkt unter den Text (Stefan 01:39). */
+@media (min-width: 861px) {
+  html:not(#_):not(#__):not(#___) .site-scope main .pt .pt-in { position: static !important; }
+  html:not(#_):not(#__):not(#___) .site-scope main .pt .pt-chips { position: absolute !important; left: auto !important; right: auto !important; top: auto !important; bottom: clamp(36px, 4vw, 56px) !important; z-index: 2; }
+}
+@media (max-width: 860px) {
+  html:not(#_):not(#__):not(#___) .site-scope main .pt .pt-chips { margin-top: auto !important; padding-top: 24px !important; }
+}
