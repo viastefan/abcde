@@ -17,10 +17,10 @@ import { useInView } from "./useInView";
 
 /** Was Aven kann, als wechselnde Zeile im Kopf (Stefan, 18.12.2026): Aven spricht selbst. */
 const KANN: Record<string, string[]> = {
-  de: ["Ich plane deine Woche aus einem Satz.", "Ich achte auf Konflikte, Pausen und Urlaub.", "Ich finde Ersatz, wenn jemand ausfällt.", "Ich bereite Stundenzettel und Lohn-Export vor.", "Ich warte immer auf dein Ja."],
-  en: ["I plan your week from one sentence.", "I watch for conflicts, breaks and leave.", "I find cover when someone drops out.", "I prepare timesheets and payroll export.", "I always wait for your yes."],
-  pl: ["Planuję tydzień z jednego zdania.", "Pilnuję konfliktów, przerw i urlopów.", "Znajduję zastępstwo, gdy ktoś wypada.", "Przygotowuję karty czasu i eksport płac.", "Zawsze czekam na Twoje tak."],
-  ru: ["Я планирую неделю по одной фразе.", "Я слежу за конфликтами, перерывами и отпусками.", "Я нахожу замену, если кто-то выпал.", "Я готовлю табели и выгрузку зарплат.", "Я всегда жду твоего «да»."],
+  de: ["Ich bin die KI in Stundello: Du sagst es in einem Satz, ich bereite es vor.", "Ich plane deine Woche aus einem Satz.", "Ich achte auf Konflikte, Pausen und Urlaub.", "Ich finde Ersatz, wenn jemand ausfällt.", "Ich bereite Stundenzettel und Lohn-Export vor.", "Ich warte immer auf dein Ja."],
+  en: ["I am the AI in Stundello: say it in one sentence, I prepare it.", "I plan your week from one sentence.", "I watch for conflicts, breaks and leave.", "I find cover when someone drops out.", "I prepare timesheets and payroll export.", "I always wait for your yes."],
+  pl: ["Jestem AI w Stundello: mówisz jednym zdaniem, ja przygotowuję.", "Planuję tydzień z jednego zdania.", "Pilnuję konfliktów, przerw i urlopów.", "Znajduję zastępstwo, gdy ktoś wypada.", "Przygotowuję karty czasu i eksport płac.", "Zawsze czekam na Twoje tak."],
+  ru: ["Я ИИ в Stundello: скажи одной фразой, я подготовлю.", "Я планирую неделю по одной фразе.", "Я слежу за конфликтами, перерывами и отпусками.", "Я нахожу замену, если кто-то выпал.", "Я готовлю табели и выгрузку зарплат.", "Я всегда жду твоего «да»."],
 };
 
 export function KiKopf() {
@@ -29,7 +29,7 @@ export function KiKopf() {
   const [i, setI] = useState(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => setI((x) => (x + 1) % saetze.length), 2800);
+    const id = window.setInterval(() => setI((x) => (x + 1) % saetze.length), 2200);
     return () => window.clearInterval(id);
   }, [saetze.length]);
   return (
@@ -98,7 +98,7 @@ export function KiTag() {
     const mess = () => {
       raf = 0;
       const r = el.getBoundingClientRect();
-      const ziel = window.innerHeight * 0.62;
+      const ziel = window.innerHeight * 0.82;
       setP(Math.max(0, Math.min(1, (ziel - r.top) / Math.max(1, r.height))));
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(mess); };
@@ -116,7 +116,7 @@ export function KiTag() {
       <div ref={ref} className="kt-liste" style={{ ["--p" as string]: p }}>
         <span className="kt-linie" aria-hidden><i /></span>
         {d.momente.map((m, i) => {
-          const da = p >= (i + 0.12) / n;
+          const da = p >= (i + 0.02) / n;
           return (
             <article key={m.zeit} className={`kt-m${da ? " is-da" : ""}`}>
               <time className="kt-zeit">{m.zeit}</time>

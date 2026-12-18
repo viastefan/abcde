@@ -146,10 +146,10 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
     // Zügig (Stefan, 17.12.2026, 16:44): aufbauen, Knall, Punkte kehren zur Kugel zurück, Satz, dann fährt alles nach oben und der Film erscheint.
     // Ablauf (17.12. 19:25): Kugel erscheint, Punkte kurz raus, Kugel wieder ganz, dann verformt sie sich; erst dann der Text.
     window.setTimeout(() => setHand(1), 40);
-    window.setTimeout(() => setHand(2), 420);
-    window.setTimeout(() => { setKnall((k) => (k ? k : 1)); setHand(3); }, 640);
-    window.setTimeout(() => setHand(4), 1650);
-    window.setTimeout(() => setHand(5), 2350);
+    window.setTimeout(() => setHand(2), 260);
+    window.setTimeout(() => { setKnall((k) => (k ? k : 1)); setHand(3); }, 420);
+    window.setTimeout(() => setHand(4), 1100);
+    window.setTimeout(() => setHand(5), 1500);
   }, [sicht, ruhig]);
 
   // Der "Film": Schritt für Schritt, danach die nächste Szene, am Ende wieder von vorn.

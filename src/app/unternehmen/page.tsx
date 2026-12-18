@@ -91,19 +91,19 @@ export default function UnternehmenPage() {
             <div className="un-kopf-tx">
               <h1>Das Team hinter Stundello. <span>Aus Bayern.</span></h1>
               <p className="un-lead">Wir bauen Schichtplanung für Reinigungsfirmen und betreuen sie selbst. Ein kleines Team, kurze Wege, ein fester Ansprechpartner.</p>
+              <a href="#team" className="un-koepfe" aria-label="Das Team">
+                <span className="un-kreise">
+                  {TEAM.map((p) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={p.name} src={p.src} alt="" width={96} height={96} style={{ objectPosition: p.pos }} />
+                  ))}
+                </span>
+                <span className="un-koepfe-tx"><b>Stefan, Ramon und Kerstin</b>bauen und betreuen Stundello</span>
+              </a>
               <div className="un-acts">
                 <Link href="/kontakt" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[15px] font-bold">Mit uns sprechen</Link>
                 <a href="#team" className="site-arrow-link">Das Team <span aria-hidden>→</span></a>
               </div>
-            </div>
-            <div className="un-bilder" aria-hidden>
-              <span className="un-platte" />
-              {TEAM.slice(0, 2).map((p, i) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={p.name} src={p.src} alt="" width={480} height={600} className={`un-bild un-b${i}`} style={{ objectPosition: p.pos }} />
-              ))}
-              <span className="un-schild un-s0"><b>Stefan</b>baut Stundello</span>
-              <span className="un-schild un-s1"><b>Ramon</b>betreut die Firmen</span>
             </div>
           </section>
 
@@ -165,18 +165,17 @@ export default function UnternehmenPage() {
 
           <section className="un-sek un-rein" id="team">
             <h2>Das Team. <span>Menschen entscheiden, Aven hilft.</span></h2>
-            <div className="un-team">
+            <div className="un-team3">
               {TEAM.map((p) => (
-                <article key={p.name} className="un-person">
+                <article key={p.name} className="un-mensch">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.src} alt={`${p.name}, ${p.rolle}`} width={480} height={600} loading="lazy" style={{ objectPosition: p.pos }} />
-                  <div><h3>{p.name}</h3><p>{p.rolle}</p></div>
+                  <img src={p.src} alt={`${p.name}, ${p.rolle}`} width={240} height={240} loading="lazy" style={{ objectPosition: p.pos }} />
+                  <h3>{p.name}</h3>
+                  <p>{p.rolle}</p>
                 </article>
               ))}
-              <article className="un-person un-netz">
-                <div><h3>Im Netzwerk</h3><p>Design sowie Texte, Foto und Video kommen aus unserem Netzwerk, wenn ein Thema es braucht.</p></div>
-              </article>
             </div>
+            <p className="un-netzzeile">Design sowie Texte, Foto und Video kommen aus unserem Netzwerk, wenn ein Thema es braucht.</p>
           </section>
 
           <section className="un-sek un-ende un-rein">
