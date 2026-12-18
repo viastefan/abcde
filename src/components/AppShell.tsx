@@ -2446,7 +2446,7 @@ export default function AppShell({
 
         <div
           key={section ? `section-${section}` : `tab-${tab}`}
-          className={`view-in flex-1 pb-[136px] page-w lg:pb-36 ${section ? "pt-3 lg:pt-6" : "pt-6 lg:pt-10"}`}
+          className={`view-in flex-1 pb-[136px] page-w lg:pb-36 ${section ? "pt-3 lg:pt-6" : "pt-6 lg:pt-10"}${!embed && hubPages.length > 1 ? " hub-on" : ""}`}
         >
           {embed && navDepth > 0 && (
             <button type="button" className="embed-back" onClick={goBack}>

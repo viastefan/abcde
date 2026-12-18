@@ -5375,3 +5375,13 @@ html.has-accent.dark .bg-live.text-white, html.has-accent.dark .bg-live .text-wh
 /* Code-Schritt (Stefan, 17.12.2026): große Überschrift „Code eingeben.“, darunter klein, wohin der Code ging. */
 .au-code-sub{margin:10px 0 0;font-size:15px;font-weight:500;line-height:1.4;color:var(--au-faint);overflow-wrap:anywhere}
 .au-code-sub b{font-weight:700;color:inherit;filter:brightness(1.25)}
+
+/* Desktop: steht die Reiter-Leiste schon da, wiederholt eine reine Text-Überschrift nur den aktiven Reiter (Stefan, 18.12.2026) */
+@media (min-width: 1024px) {
+  .hub-on .page-title:not(:has(*)):not(.keep-title) { display: none; }
+  .hub-on .obj-head:has(> .page-title:only-child) { display: none; }
+}
+@media (min-width: 1024px) {
+  .hub-on .tn { display: none; }
+  .rm-today { display: none; }
+}

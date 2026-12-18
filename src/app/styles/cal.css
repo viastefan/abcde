@@ -1022,3 +1022,16 @@ html { background: var(--color-paper); }
 .slf-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; } .slf-kinds button { display: grid; justify-items: center; gap: 7px; padding: 14px 4px 12px; border-radius: 18px; background: var(--color-paper); font-size: 14px; font-weight: 650; } .slf-kinds svg { color: inherit !important; } .slf-kinds button[aria-checked="true"] { background: var(--color-ink); color: var(--color-paper); }
 .slf-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .slf-files li { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 20px; border-radius: 20px; background: var(--color-fill); } .slf-files span { flex: 1; min-width: 0; display: grid; } .slf-files b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 680; } .slf-files small { font-size: 14px; color: var(--color-soft); }
 .slf-files button { flex: none; display: grid; place-items: center; height: 40px; min-width: 40px; padding: 0 14px; border-radius: 99px; background: var(--color-paper); font-size: 14.5px; font-weight: 700; } .slf-files button[aria-pressed="true"] { background: var(--color-ink); color: var(--color-paper); }
+
+/* Objekt-Karten: alle gleich hoch, ruhiger (Stefan, 18.12.2026) */
+.oc2-grid { align-items: stretch; }
+.oc2-grid > li { display: flex; }
+.oc2-grid > li > .obj-card2 { height: 100%; }
+.oc2-body { flex: 1; }
+.oc2-crew { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; margin-top: 14px; }
+.oc2-crew .oc2-stack { margin-top: 0; }
+.oc2-stack > .oc2-on { box-shadow: 0 0 0 2px var(--color-surface, #fff), 0 0 0 4px var(--color-live-hi); }
+.oc2-none { font-size: 14px; font-weight: 600; color: var(--color-soft); }
+.oc2-facts { margin-top: auto; padding-top: 16px; }
+.oc2-warn { margin-top: 10px; }
+@media (min-width: 900px) { .oc2-cover { height: 148px; } }
