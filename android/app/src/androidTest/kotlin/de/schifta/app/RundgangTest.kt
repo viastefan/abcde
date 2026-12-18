@@ -236,9 +236,22 @@ class RundgangTest {
         if (find(s(R.string.start_shift), 6_000) == null && reach(s(R.string.end_shift), 0.8) != null) finish()
         // Das Suchen nach „Beenden“ hat gescrollt, die Taste steht ganz oben.
         top()
-        // Der Demo-Raum kann auf dem Server mal bis zu einer Minute brauchen: erst warten, bis Heute da ist.
-        val until = System.currentTimeMillis() + 45_000
-        while (System.currentTimeMillis() < until && find(s(R.string.start_shift), 1_000) == null && find(s(R.string.choose_site), 1_000) == null) Thread.sleep(500)
+        // Ein frisch vergebener Demo-Raum kann kurz ohne Objekte zurückkommen („Es gibt noch
+        // kein Objekt“). Das ist ein Wartezustand, kein Fehler: bis etwa 90 Sekunden immer
+        // wieder über den Plan-Reiter auf „Heute“ wechseln (das lädt die Firma neu) und erneut
+        // nach „Schicht starten“ oder „Objekt wählen“ suchen, statt gleich zu scheitern.
+        if (look(s(R.string.no_site_yet)) != null) photo("ma-noch-kein-objekt")
+        val siteWaitEnd = System.currentTimeMillis() + 90_000
+        while (System.currentTimeMillis() < siteWaitEnd &&
+            find(s(R.string.start_shift), 2_000) == null &&
+            find(s(R.string.choose_site), 2_000) == null &&
+            find(s(R.string.end_shift), 2_000) == null
+        ) {
+            bar(R.string.tab_plan)
+            bar(R.string.tab_today)
+            top()
+            Thread.sleep(2_000)
+        }
         // Ohne Plan und ohne letztes Objekt fragt die App zuerst, wo gearbeitet wird.
         if (find(s(R.string.start_shift), 8_000) == null && reach(s(R.string.start_shift), 0.8) == null) {
             top()

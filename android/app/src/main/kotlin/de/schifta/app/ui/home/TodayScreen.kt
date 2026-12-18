@@ -285,9 +285,16 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
         vm.company.refresh()
         vm.schedule.refresh()
         // Gerade erst angemeldet oder beigetreten: die Firma kann ein paar Sekunden nachkommen.
-        repeat(6) {
+        // Solange noch kein Objekt da ist und keine Schicht läuft, weiter nachladen — bis etwa
+        // drei Minuten: frisch angelegte Daten sind nicht sofort überall lesbar, die Objektliste
+        // kann also eine Weile leer zurückkommen und füllt sich dann von selbst.
+        var waitedMs = 0L
+        while (waitedMs < 180_000L) {
             delay(5_000)
-            if (vm.company.data.value?.company?.sites.isNullOrEmpty()) vm.company.refresh() else return@LaunchedEffect
+            waitedMs += 5_000
+            val sitesEmpty = vm.company.data.value?.company?.sites.isNullOrEmpty()
+            val shiftRunning = vm.shifts.data.value?.any { it.isActive } == true
+            if (sitesEmpty && !shiftRunning) vm.company.refresh() else return@LaunchedEffect
         }
     }
 
