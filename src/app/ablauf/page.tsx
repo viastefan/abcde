@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
-import InstallButton from "@/components/InstallButton";
 import SiteChat from "@/components/SiteChat";
 import { SITE_URL } from "@/lib/siteurl";
 
@@ -29,17 +28,17 @@ const steps = [
   {
     nr: "1",
     title: "Schicht starten",
-    text: "Ein Klick am Einsatzort: Zeit + Standort erfasst.",
+    text: "Ein Klick am Einsatzort, und Zeit und Standort sind erfasst.",
   },
   {
     nr: "2",
     title: "Arbeiten",
-    text: "Pausen, Momente, Aufgaben — in der Session.",
+    text: "Pausen, Momente und Aufgaben laufen in derselben Schicht mit.",
   },
   {
     nr: "3",
     title: "Fertig",
-    text: "Dokumentiert. Versandbereit. Rechnung aus den Stunden.",
+    text: "Dokumentiert und versandbereit. Aus den Stunden wird die Rechnung.",
   },
 ];
 
@@ -66,37 +65,30 @@ export default function AblaufPage() {
 
       <PageHero
         title="So funktioniert es."
-        text="Drei Schritte — vom ersten Klick am Einsatzort bis zur Rechnung aus den Stunden."
+        text="Drei Schritte: vom ersten Klick am Einsatzort bis zur Rechnung aus den Stunden."
       />
 
-      <section className="mt-16 sm:mt-20">
-        <div className="grid gap-10 md:grid-cols-3 md:gap-8">
+      <section className="un ab-schritte">
+        <div className="ab-grid">
           {steps.map((s) => (
-            <div key={s.nr} className="border-t-2 border-ink pt-6">
-              <p className="text-[15px] font-bold tabular-nums text-faint">{s.nr}</p>
-              <h2 className="mt-3 text-headline font-bold tracking-tight">{s.title}</h2>
-              <p className="mt-2 text-[17px] leading-[1.5] text-soft">{s.text}</p>
-            </div>
+            <article key={s.nr} className="un-schritt">
+              <span className="un-zahl" aria-hidden>{s.nr}</span>
+              <h2 className="ab-h">{s.title}</h2>
+              <p>{s.text}</p>
+            </article>
           ))}
         </div>
       </section>
 
       {/* Loslegen — bis 12.12.2026 Sektion der Startseite (Nr. 117). */}
-      <section className="mt-20 border-t border-divider pt-14 sm:mt-24">
-        <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          Loslegen statt Demo buchen.
-        </h2>
-        <p className="mt-4 max-w-xl text-[17px] leading-[1.5] text-soft">
-          Kein Verkaufsgespräch, keine Wartezeit: Stundello startet kostenlos im Browser.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center gap-2.5">
-          <Link
-            href="/register"
-            className="site-btn rounded-full px-6 py-3 text-[16px] font-bold transition"
-          >
-            Kostenlos starten
-          </Link>
-          <InstallButton variant="card" />
+      <section className="ab-los">
+        <div>
+          <h2 className="ab-los-h">Loslegen statt Demo buchen.</h2>
+          <p>Kein Verkaufsgespräch, keine Wartezeit: Stundello startet kostenlos im Browser.</p>
+        </div>
+        <div className="ab-los-btns">
+          <Link href="/register" className="ab-btn">Kostenlos starten</Link>
+          <Link href="/demo-start" className="ab-btn ab-btn-zwei">Demo ansehen</Link>
         </div>
       </section>
 
