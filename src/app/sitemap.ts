@@ -29,6 +29,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/feiertage`, lastModified: now, changeFrequency: "yearly" as const, priority: 0.7 },
     ...ARTICLES.map((a) => ({ url: `${base}/blog/${a.slug}`, lastModified: new Date(a.iso), changeFrequency: "monthly" as const, priority: 0.7 })),
     ...STAEDTE.map((s) => ({ url: `${base}/blog/${stadtSlug(s)}`, lastModified: new Date("2026-12-16"), changeFrequency: "monthly" as const, priority: 0.6 })),
+    { url: `${base}/vergleich`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/konnektoren`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${base}/docs`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     { url: `${base}/datenschutz`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];
 }

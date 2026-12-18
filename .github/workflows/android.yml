@@ -49,6 +49,8 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
+      # Alle vier Emulatoren teilen einen Demo-Raum auf dem Server; parallel stören sie sich (laufende Schicht des anderen).
+      max-parallel: 1
       matrix:
         include:
           - { api: 26, target: default, profile: "Nexus 5" }
