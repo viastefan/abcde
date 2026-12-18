@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.LaunchedEffect
+import de.schifta.app.core.GoogleLogin
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
@@ -213,6 +216,10 @@ private fun LoginPage(vm: MainViewModel, onClose: () -> Unit) {
         is UiText.Res -> context.getString(t.id)
     }
 
+    var google by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { google = vm.googleAvailable() }
+    val googleError by vm.googleError.collectAsState()
+
     val cleanEmail = email.trim().lowercase()
     val emailOk = cleanEmail.length in 5..254 && cleanEmail.contains("@") && cleanEmail.substringAfterLast("@").contains(".")
 
@@ -281,12 +288,16 @@ private fun LoginPage(vm: MainViewModel, onClose: () -> Unit) {
                     enabled = !busy,
                 )
             }
-            error?.let {
+            (error ?: googleError?.let { text(it) })?.let {
                 VSpace(12.dp)
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = c.danger)
             }
             VSpace(20.dp)
             PrimaryButton(stringResource(R.string.send_code), sendCode, enabled = emailOk && (!needName || name.isNotBlank()), loading = busy)
+            if (google) {
+                VSpace(12.dp)
+                QuietButton(stringResource(R.string.google_button), { GoogleLogin.start(context) }, Modifier.fillMaxWidth().heightIn(min = 60.dp), enabled = !busy)
+            }
         } else {
             Text(info ?: stringResource(R.string.code_sent, cleanEmail), style = MaterialTheme.typography.bodyLarge, color = c.soft)
             VSpace(20.dp)

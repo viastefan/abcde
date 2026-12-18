@@ -253,6 +253,8 @@ S = {
         "Dla tego adresu nie ma jeszcze konta. Podaj imię i nazwisko, a wyślemy nowy kod.",
         "Для этого адреса ещё нет аккаунта. Укажи имя, и мы пришлём новый код.",
     ],
+    "google_button": ["Mit Google anmelden", "Sign in with Google", "Zaloguj się przez Google", "Войти через Google"],
+    "google_failed": ["Die Anmeldung mit Google hat nicht geklappt. Nimm kurz den Code per E-Mail.", "Signing in with Google didn't work. Please use the code by email.", "Logowanie przez Google nie udało się. Użyj kodu z e-maila.", "Не удалось войти через Google. Используйте код из письма."],
     "sign_in": ["Anmelden", "Sign in", "Zaloguj się", "Войти"],
     "resend_code": ["Neuen Code senden", "Send a new code", "Wyślij nowy kod", "Отправить новый код"],
     "other_email": ["Andere E-Mail-Adresse", "Use another email", "Inny adres e-mail", "Другой адрес"],
