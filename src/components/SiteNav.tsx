@@ -252,11 +252,6 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
               {t("site.cta.start")}
             </Link>
           </div>
-          {/* App laden (Stefan, 17.12.2026, 16:51): ein Knopf mit beiden Store-Zeichen nebeneinander, in Schriftfarbe; Fläche = Schriftfarbe zu 30 %. */}
-          <Link href="/download" className="sm-app mt-2.5 sm:hidden" onClick={() => setOpen(false)}>
-            <span className="sm-app-ic" aria-hidden><AppleMark size={19} /><PlayMono /></span>
-            <span>{t("site.menu.app")}</span>
-          </Link>
           <SiteLangSwitch className="sm-lang mt-6 px-2" />
         </div>
       </header>
