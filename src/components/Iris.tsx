@@ -590,6 +590,7 @@ export default function Iris({
   mono = false,
   flow = false,
   blast,
+  still = false,
 }: {
   state?: IrisState;
   size?: number;
@@ -609,6 +610,8 @@ export default function Iris({
   flow?: boolean;
   /** Zähler: bei jeder Erhöhung platzt die Kugel auseinander und setzt sich wieder zusammen (kräftiger als „complete"). */
   blast?: number;
+  /** Immer ruhig: ein Standbild ohne jede Bewegung (Stefan, 18.12.2026: Logo im Header nie animieren). */
+  still?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLSpanElement>(null);
@@ -625,7 +628,7 @@ export default function Iris({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const sim = simRef.current!;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = still || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const cw = size * 3.4;
     // Mit Zähler „blast" braucht die Fläche Platz nach allen Seiten, damit die Punkte nicht abgeschnitten werden.
@@ -985,7 +988,7 @@ export default function Iris({
       wrap.removeEventListener("pointerleave", onLeave);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [size]);
+  }, [size, still]);
 
   return (
     <span

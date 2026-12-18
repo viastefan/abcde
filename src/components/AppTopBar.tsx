@@ -459,8 +459,8 @@ export default function AppTopBar({
                 {/* Aven-Iris halb hinter dem Profilbild (Stefan,
                     13.12.2026: „hat schon so gepasst, halb versteckt");
                     arbeitet die KI, übernimmt das Dock. */}
-                <AiSignDock size={44} here={<Iris size={44} tone="grau" mini state="thinking" />}>
-                  <Iris size={44} tone="grau" mini />
+                <AiSignDock size={44} here={<Iris size={44} tone="grau" mini still />}>
+                  <Iris size={44} tone="grau" mini still />
                 </AiSignDock>
               </span>
             </span>
@@ -512,7 +512,7 @@ export default function AppTopBar({
         {/* Aven (Stefan, 15.12.2026, 22:21 Uhr): nur die Iris, ohne Fläche, links neben dem Plus. Sichtbar ab Plus am Desktop (AvenDock). */}
         <span className="top-aven">
           <button type="button" onClick={() => window.dispatchEvent(new Event("schifta:aven-dock"))} aria-label={t("avd.open")} title={`${t("avd.ask")} ⌘J`}>
-            <Iris size={48} tone="blau" state="idle" />
+            <Iris size={48} tone="blau" state="idle" still />
           </button>
         </span>
         <button
