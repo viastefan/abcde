@@ -186,10 +186,10 @@ export async function PATCH(req: Request) {
   const ctx = await chatContext();
   if ("error" in ctx) return ctx.error;
   const { me, company } = ctx;
-  if (!company) return NextResponse.json({ error: "Keine Firma gefunden." }, { status: 400 });
+  if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   const body = await req.json().catch(() => ({}));
   if (String(body.action || "") !== "read") {
-    return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+    return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
   }
   const withWhom = String(body.with || "");
   if (withWhom.startsWith(ROOM)) {

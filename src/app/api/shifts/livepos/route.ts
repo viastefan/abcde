@@ -23,7 +23,7 @@ async function activeShift(email: string): Promise<Shift | null> {
  */
 export async function GET() {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(user.email);
   const company = me ? await companyOfUser(me) : null;
   const approved = await locationApproved(company?.id ?? null, user.email);
@@ -42,7 +42,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(user.email);
   if (!me?.liveLocationOptIn) {
     return NextResponse.json({ error: "Live-Standort ist nicht eingeschaltet." }, { status: 403 });
@@ -77,7 +77,7 @@ export async function POST(req: Request) {
 
 export async function DELETE() {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   await deleteJson(posPath(user.email));
   return NextResponse.json({ ok: true });
 }

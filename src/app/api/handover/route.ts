@@ -33,9 +33,9 @@ const prefix = (companyId: string, siteId: string) => `tmax/handover/${companyId
 
 async function context(siteName: string) {
   const session = await currentUser();
-  if (!session) return { error: NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 }) } as const;
+  if (!session) return { error: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) } as const;
   const me = await findUser(session.email);
-  if (!me) return { error: NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 }) } as const;
+  if (!me) return { error: NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 }) } as const;
   if ((me.memberRole || "worker") === "client") return { error: NextResponse.json({ error: "Nicht erlaubt." }, { status: 403 }) } as const;
   const company = await companyOfUser(me);
   const site = company?.sites?.find((s) => norm(s.name) === norm(siteName));

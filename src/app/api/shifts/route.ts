@@ -131,7 +131,7 @@ async function storeStoryPhoto(email: string, shiftId: string, dataUrl: unknown)
 
 export async function GET() {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const all = (await listJson<Shift>(shiftPrefix(user.email))).map(normalizeShift);
   // Mehrere Arbeitgeber: der Stundenzettel zeigt nur die Schichten des gewählten Betriebs (17.12.2026, vorher alle gemischt).
   // Eine noch laufende Schicht bleibt immer sichtbar, sonst ließe sie sich nach dem Wechsel nicht beenden.
@@ -209,7 +209,7 @@ async function gameFeedbackForStop(user: SessionUser, shift: Shift): Promise<Awa
 
 export async function POST(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const existing = await listJson<Shift>(shiftPrefix(user.email));
   if (existing.some((s) => s.status === "running" || s.status === "paused")) {
@@ -309,7 +309,7 @@ export async function POST(req: Request) {
 /** pause | resume | stop | edit | delete | addStory | driveStart | driveStop | addDrive | sign */
 export async function PATCH(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const id = String(body.id || "");
   const action = String(body.action || "");

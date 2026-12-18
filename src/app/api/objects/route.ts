@@ -53,10 +53,10 @@ type Ctx = { me: StoredUser; company: Company };
 
 async function adminCtx(): Promise<Ctx | NextResponse> {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
-  if (me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
+  if (me.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
   const company = await adminCompanyOf(me);
   if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
   return { me, company };
@@ -467,9 +467,9 @@ function fmtDate(d: string): string {
  *  Arbeitgeber, Adresse, die eigenen nächsten Einsätze. Nichts von anderen. */
 async function workerObject(siteName: string) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ mine: null });
   const site = (company.sites || []).find((s) => norm(s.name) === norm(siteName));
@@ -509,9 +509,9 @@ async function workerObject(siteName: string) {
 /** Hinweise vor Ort für Kräfte — nur wenn sie dem Objekt zugeordnet sind. */
 async function workerHints(siteName: string) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   if ((me.memberRole || "worker") === "client") return NextResponse.json({ hints: null });
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ hints: null });
@@ -613,5 +613,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ email, hourlyRate: rate ?? null });
   }
 
-  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 }

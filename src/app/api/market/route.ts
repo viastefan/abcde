@@ -78,7 +78,7 @@ async function data(w: Who, req: Request): Promise<MarketData> {
 
 export async function GET(req: Request) {
   const w = await who();
-  if (!w) return bad("Nicht eingeloggt.", 401);
+  if (!w) return bad("Bitte melde dich neu an.", 401);
   if (w.client) return bad("Der Marktplatz ist für Betriebe und Selbstständige.", 403);
   const places = new URL(req.url).searchParams.get("places");
   if (places !== null) return NextResponse.json({ places: searchPlaces(txt(places, 60), 6).map((p) => ({ zip: p.zip, city: p.place, state: p.state })) });
@@ -107,7 +107,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const w = await who();
-  if (!w) return bad("Nicht eingeloggt.", 401);
+  if (!w) return bad("Bitte melde dich neu an.", 401);
   if (w.client) return bad("Der Marktplatz ist für Betriebe und Selbstständige.", 403);
   const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const id = txt(b.id, 64), email = low(w.me.email), action = txt(b.action, 20);
@@ -213,7 +213,7 @@ export async function POST(req: Request) {
         await rateGig(id, person, lead ? "forWorker" : "forLead", Number(b.stars), text.slice(0, 300));
         await log(`Bewertung abgegeben: ${Number(b.stars)} Sterne.`, lead ? person : g0.postedBy);
       }
-    } else return bad("Unbekannte Aktion.", 400);
+    } else return bad("Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal.", 400);
   } catch (e) {
     if (e instanceof MarketError) return bad(e.message, e.status);
     throw e;

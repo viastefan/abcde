@@ -12,9 +12,9 @@ import { currentUser } from "@/lib/session";
  */
 export async function GET() {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await adminCompanyOf(me);
   if (!company) return NextResponse.json({ error: "Nur für die Leitung." }, { status: 403 });
 

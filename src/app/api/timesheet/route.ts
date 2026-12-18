@@ -23,7 +23,7 @@ async function who() {
 }
 export async function GET(req: Request) {
   const w = await who();
-  if (!w) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!w) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const q = new URL(req.url).searchParams;
   const mine = w.me.email.toLowerCase();
   const id = q.get("shift") || "";

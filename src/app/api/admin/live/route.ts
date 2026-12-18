@@ -21,9 +21,9 @@ const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.t
  */
 export async function GET() {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   if (user.role !== "lead") {
-    return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
   }
   const me = await findUser(user.email);
   const company = me ? await companyOfUser(me) : null;

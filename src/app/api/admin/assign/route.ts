@@ -36,9 +36,9 @@ function cleanTime(value: unknown): string | undefined {
  */
 export async function POST(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   if (user.role !== "lead") {
-    return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
   }
   const body = await req.json().catch(() => ({}));
   const kind = String(body.kind || "");

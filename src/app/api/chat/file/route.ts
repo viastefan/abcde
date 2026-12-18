@@ -8,7 +8,7 @@ export const maxDuration = 60;
 export async function POST(req: Request) {
   const ctx = await chatContext();
   if ("error" in ctx) return ctx.error;
-  if (!ctx.company) return NextResponse.json({ error: "Keine Firma gefunden." }, { status: 400 });
+  if (!ctx.company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   const b = await req.json().catch(() => ({}));
   const toEmail = String(b.toEmail || "").toLowerCase();
   const index = Number(b.index), total = Number(b.total);

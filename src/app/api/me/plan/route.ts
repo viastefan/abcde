@@ -23,7 +23,7 @@ async function who() {
 
 export async function GET() {
   const w = await who();
-  if (!w) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!w) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   return NextResponse.json({
     firma: tarifIdOf(w.company), gilt: tarifFuer(w.me, w.company), eigen: w.me.eigenerTarif || null,
     endet: w.me.eigenesAbo?.endsAt || null, preis: proKopf("team"),
@@ -33,7 +33,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const w = await who();
-  if (!w) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!w) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   if (w.owner) return NextResponse.json({ error: "Als Inhaber buchst du für die ganze Firma." }, { status: 400 });
   const body = await req.json().catch(() => ({}));
   if (body.ask === true) {

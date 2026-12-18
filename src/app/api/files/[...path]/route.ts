@@ -73,7 +73,7 @@ export async function GET(
   { params }: { params: Promise<{ path: string[] }> },
 ) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const { path } = await params;
   const rel = (path || []).join("/");
   // Nur hochgeladene Dateien (Fotos, PDFs …), nie Datensätze: JSON-

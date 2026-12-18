@@ -12,7 +12,7 @@ const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.t
 /** Automatisierung: Wochenbericht an die eigene Adresse mailen. */
 export async function POST() {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   // Automation „Freitags-Wochenberichte" (9.5): Ist sie in der Firma
   // ausgeschaltet, wird ehrlich nichts versendet.
   const me = await findUser(user.email);

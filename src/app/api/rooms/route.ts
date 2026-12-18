@@ -56,7 +56,7 @@ async function find(me: StoredUser, q: string) {
 
 export async function GET(req: Request) {
   const me = await person();
-  if (!me) return bad("Nicht eingeloggt.", 401);
+  if (!me) return bad("Bitte melde dich neu an.", 401);
   const q = new URL(req.url).searchParams;
   const today = berlinDateStr(new Date());
   if (q.get("today")) {
@@ -80,7 +80,7 @@ export async function GET(req: Request) {
 
 export async function PUT(req: Request) {
   const me = await person();
-  if (!me) return bad("Nicht eingeloggt.", 401);
+  if (!me) return bad("Bitte melde dich neu an.", 401);
   const b = await req.json().catch(() => ({}));
   const hit = await find(me, String(b.site || ""));
   if (!hit) return bad("Objekt nicht gefunden.", 404);
@@ -92,7 +92,7 @@ export async function PUT(req: Request) {
 
 export async function POST(req: Request) {
   const me = await person();
-  if (!me) return bad("Nicht eingeloggt.", 401);
+  if (!me) return bad("Bitte melde dich neu an.", 401);
   const b = await req.json().catch(() => ({}));
   const hit = await find(me, String(b.site || ""));
   if (!hit) return bad("Objekt nicht gefunden.", 404);
@@ -158,6 +158,6 @@ export async function POST(req: Request) {
     // Nur ein Vorschlag: gespeichert wird erst, wenn die Leitung „Übernehmen" tippt.
     const rest = have.filter((r) => !named.some((x) => low(x.name) === low(r.name)));
     return NextResponse.json({ proposal: [...named.map((x) => ({ ...x, id: have.find((r) => low(r.name) === low(x.name))?.id })), ...rest.map((r) => ({ id: r.id, name: r.name, focus: r.focus || "", photo: -1 }))] });
-  } else return bad("Unbekannte Aktion.", 400);
+  } else return bad("Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal.", 400);
   return sheet ? NextResponse.json(sheet) : bad("Diesen Raum gibt es nicht mehr.", 404);
 }

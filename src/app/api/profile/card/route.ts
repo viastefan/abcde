@@ -16,10 +16,10 @@ import { shiftsAt } from "@/lib/workdata";
  */
 export async function GET(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
   const company = me ? await companyOfUser(me) : null;
-  if (!me || !company) return NextResponse.json({ error: "Keine Firma." }, { status: 404 });
+  if (!me || !company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 404 });
   const email = (new URL(req.url).searchParams.get("email") || me.email).toLowerCase();
   const self = email === me.email.toLowerCase();
   // Die Inhaberin steht nicht in der Mitgliederliste, gehört aber dazu.

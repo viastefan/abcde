@@ -53,9 +53,9 @@ async function ownData(email: string) {
 /** Übersicht: Was ist über mich gespeichert? (nur Zähler + Konto). */
 export async function GET() {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const [{ user, shifts, tasks, notifications }, ios, web, market] = await Promise.all([ownData(session.email), listIosDevices(session.email), listSubscriptions(session.email), getJson<Person>(marketPath(session.email))]);
-  if (!user) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!user) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfOwner(session.email);
   const deletion = company ? await getJson<DeletionRequest>(deletionPath(session.email)).catch(() => null) : null;
   return NextResponse.json({
@@ -78,9 +78,9 @@ export async function GET() {
 /** Aktionen: export (JSON-Download) · deleteAccount (mit E-Mail-Bestätigung). */
 export async function POST(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const body = await req.json().catch(() => ({}));
   const action = String(body.action || "");
   const lower = me.email.toLowerCase();
@@ -217,5 +217,5 @@ export async function POST(req: Request) {
     );
   }
 
-  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 }

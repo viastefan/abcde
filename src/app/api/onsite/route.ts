@@ -26,7 +26,7 @@ async function siteOf(c: Company | null, q: string): Promise<{ id: string; name:
 export async function GET(req: Request) {
   const session = await currentUser();
   const me = session ? await findUser(session.email) : null;
-  if (!me) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!me) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const options = { services: SERVICES, rhythms: RHYTHMS, cloths: CLOTHS, supplies: SUPPLY_TEMPLATES };
   const params = new URL(req.url).searchParams;
   if (params.get("options")) return NextResponse.json({ options });
@@ -48,7 +48,7 @@ export async function GET(req: Request) {
 async function runPut(req: Request) {
   const session = await currentUser();
   const me = session ? await findUser(session.email) : null;
-  if (!me) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!me) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const company = await adminCompanyOf(me);
   const body = await req.json().catch(() => ({}));
   const site = await siteOf(company, String(body.site || ""));

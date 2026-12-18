@@ -15,7 +15,7 @@ import {
  */
 export async function GET() {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const jar = await cookies();
   const token = readSessionToken(jar.get(SESSION_COOKIE)?.value);
   const sessions = await listDeviceSessions(user.email);
@@ -33,7 +33,7 @@ export async function GET() {
 
 export async function DELETE(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   if (body.others) {
     const jar = await cookies();

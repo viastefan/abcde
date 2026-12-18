@@ -52,9 +52,9 @@ function berlinToday(): string {
 
 export async function POST(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
   if (!company) {
     return NextResponse.json({ error: "Die KI steuert deine Firma — lege zuerst eine an oder tritt einer bei." }, { status: 400 });
@@ -410,9 +410,9 @@ async function contextPrompt(ctx: McpContext): Promise<string> {
 /** Was die KI in diesem Tarif kann, plus heutiger Verbrauch — für die Oberfläche. */
 export async function GET() {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
   const { plan, meter } = aiPlanFor(me, company);
   const used = company ? await usedToday(meter) : 0;

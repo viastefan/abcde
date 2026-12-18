@@ -11,9 +11,9 @@ const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().sli
 
 async function ctx() {
   const session = await currentUser();
-  if (!session) return { err: NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 }) };
+  if (!session) return { err: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) };
   const me = await findUser(session.email);
-  if (!me) return { err: NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 }) };
+  if (!me) return { err: NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 }) };
   const company = await companyOfUser(me);
   if (!company) return { err: NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 }) };
   const admin = await adminCompanyOf(me);
@@ -93,7 +93,7 @@ async function runPost(req: Request) {
     await deleteJson(keyPath(c.company.id, key.id));
     return NextResponse.json({ ok: true });
   } else {
-    return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+    return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
   }
   key.history = key.history.slice(-40);
   await putJson(keyPath(c.company.id, key.id), key);

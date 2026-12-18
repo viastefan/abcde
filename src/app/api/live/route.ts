@@ -10,7 +10,7 @@ const known = new Map<string, { id: string; until: number }>();
 
 export async function GET(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const key = user.email.toLowerCase();
   // Wer arbeitet gerade? Nur die Leitung der eigenen Firma, nur laufende Schichten, sonst nichts.
   if (new URL(req.url).searchParams.get("who") === "1") {

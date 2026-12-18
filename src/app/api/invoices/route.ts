@@ -23,7 +23,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export async function GET() {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const invoices = await listJson<Invoice>(invoicePrefix(user.email));
   invoices.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return NextResponse.json({ invoices });
@@ -32,7 +32,7 @@ export async function GET() {
 /** Rechnung aus den erfassten Zeiten eines Zeitraums + Vertrags erzeugen. */
 async function runPost(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const contractId = String(body.contractId || "");
   const from = cleanDate(body.from);
@@ -150,7 +150,7 @@ async function runPost(req: Request) {
 /** status | delete | dueDate */
 async function runPatch(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const id = String(body.id || "");
   const action = String(body.action || "");
@@ -196,7 +196,7 @@ async function runPatch(req: Request) {
     await putJson(invoicePath(user.email, invoice.id), invoice);
     return NextResponse.json({ invoice });
   }
-  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 }
 
 export const POST = logged("rechnung", runPost, (_b, d) => `Rechnung geschrieben${von((d.invoice as Record<string, unknown>)?.number)}`);

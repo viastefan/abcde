@@ -23,7 +23,7 @@ const dayDe = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("de-D
 export async function GET() {
   const session = await currentUser();
   const me = session ? await findUser(session.email) : null;
-  if (!me) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!me) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   return NextResponse.json(await protectionFor(company, me, !!(await adminCompanyOf(me))));
@@ -42,7 +42,7 @@ const KIND: Record<string, ProtocolKind> = { propose: "employment.change", accep
 export async function POST(req: Request) {
   const session = await currentUser();
   const me = session ? await findUser(session.email) : null;
-  if (!me) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!me) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
@@ -77,7 +77,7 @@ export async function POST(req: Request) {
         : await proposeAmendment(lead, me, { email: s(b.email), hourlyRate: num(b.hourlyRate), kind: s(b.kind) || undefined, hoursPerWeek: week && week > 0 && week <= 60 ? week : undefined, from: s(b.from), reason: s(b.reason) });
     } else if (action === "accept") a = await acceptAmendment(company, me, s(b.id), s(b.name));
     else if (action === "decline") a = await declineAmendment(company, me, s(b.id), s(b.comment));
-    else return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+    else return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 
     const terms = `${euro(a.before.hourlyRate)} auf ${euro(a.after.hourlyRate)} ab ${dayDe(a.from)}`;
     const said = {

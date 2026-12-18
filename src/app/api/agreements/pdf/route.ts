@@ -9,7 +9,7 @@ import { pdfResponse, textDocPdf } from "../../templates/doc-pdf";
 
 export async function GET(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
   const company = me ? await companyOfUser(me) : null;
   const a = company ? await readAgreement(company.id, new URL(req.url).searchParams.get("id") || "") : null;

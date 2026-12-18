@@ -20,7 +20,7 @@ const str = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/ [–
 
 export async function POST(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
   const company = me ? await adminCompanyOf(me) : null;
   if (!me || !company) return NextResponse.json({ error: "Objekte legt die Leitung an." }, { status: 403 });

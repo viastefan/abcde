@@ -28,7 +28,7 @@ function cleanRate(value: unknown): number | undefined {
 
 export async function GET() {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const contracts = await listJson<Contract>(contractPrefix(user.email));
   contracts.sort((a, b) => a.client.localeCompare(b.client));
   return NextResponse.json({ contracts });
@@ -63,7 +63,7 @@ function extraFields(body: Record<string, unknown>): Partial<Contract> {
 /** Vertrag anlegen. */
 async function runPost(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const client = cleanText(body.client, 120);
   const extra = extraFields(body);
@@ -94,7 +94,7 @@ async function runPost(req: Request) {
 /** Ändern, kündigen, wieder aktivieren oder löschen — nur eigene Verträge. */
 async function runPatch(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const id = String(body.id || "");
   const action = String(body.action || "");
@@ -131,7 +131,7 @@ async function runPatch(req: Request) {
       return NextResponse.json({ error: "Die Monatspauschale fehlt." }, { status: 400 });
     }
   } else {
-    return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+    return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
   }
   await putJson(contractPath(user.email, id), next);
   return NextResponse.json({ contract: next });

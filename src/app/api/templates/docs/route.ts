@@ -19,7 +19,7 @@ const ID = /^[a-f0-9-]{36}$/;
 
 export async function GET() {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const docs = await listJson<SavedDoc>(docPrefix(session.email));
   docs.sort((a, b) => (b.updatedAt || b.createdAt).localeCompare(a.updatedAt || a.createdAt));
   return NextResponse.json({ docs });
@@ -36,7 +36,7 @@ function cleanValues(v: unknown): Record<string, string> {
 
 export async function POST(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const template = typeof body.templateId === "string" ? templateById(body.templateId) : undefined;
   if (!template) return NextResponse.json({ error: "Unbekannte Vorlage." }, { status: 400 });
@@ -90,7 +90,7 @@ export async function POST(req: Request) {
 
 export async function DELETE(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const id = new URL(req.url).searchParams.get("id") || "";
   if (!ID.test(id)) return NextResponse.json({ error: "Dokument nicht gefunden." }, { status: 404 });
   const existing = await getJson<SavedDoc>(docPath(session.email, id));

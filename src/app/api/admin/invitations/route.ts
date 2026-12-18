@@ -42,8 +42,8 @@ const RESENT = new Set(["member.inviteResent", "company.invite-resend"]);
 
 export async function GET(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
-  if (user.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
+  if (user.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
   const me = await findUser(user.email);
   const company = me ? await adminCompanyOf(me) : null;
   if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });

@@ -47,9 +47,9 @@ type Gate =
 
 async function gate(): Promise<Gate> {
   const user = await currentUser();
-  if (!user) return { error: NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 }) };
+  if (!user) return { error: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) };
   const me = await findUser(user.email);
-  if (!me) return { error: NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 }) };
+  if (!me) return { error: NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 }) };
   const company = await companyOfUser(me);
   if (!company) {
     return { user, me, company: null, isOwner: false, isClient: false, sites: [] };
@@ -105,7 +105,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const g = await gate();
   if (g.error) return g.error;
-  if (!g.company) return NextResponse.json({ error: "Keine Firma gefunden." }, { status: 400 });
+  if (!g.company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   if (!g.isOwner && !g.isClient) {
     return NextResponse.json({ error: "Nur Admin und Auftraggeber tragen Kontrollen ein." }, { status: 403 });
   }

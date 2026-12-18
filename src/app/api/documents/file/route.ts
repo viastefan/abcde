@@ -13,7 +13,7 @@ const gone = () => NextResponse.json({ error: "Nicht gefunden." }, { status: 404
 /** Dokument oder Anhang öffnen: nur wer es auch in der Liste sieht. */
 export async function GET(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
   const company = me ? await companyOfUser(me) : null;
   const q = new URL(req.url).searchParams;

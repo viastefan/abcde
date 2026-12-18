@@ -24,7 +24,7 @@ const areaOf = (k: string): LogArea => AREA.find(([r]) => r.test(k))?.[1] || "sy
 
 export async function GET(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
   if (!me || me.role !== "lead") return NextResponse.json({ error: "Nur für die Leitung." }, { status: 403 });
   const company = await companyOfUser(me);
