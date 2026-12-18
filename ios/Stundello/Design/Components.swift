@@ -697,6 +697,28 @@ struct PageTitleModifier: ViewModifier {
     }
 }
 
+/// Fester Untergrund hinter dem Titel in Sheets: der Inhalt läuft beim Scrollen nicht mehr durch die Überschrift.
+struct TitleBacking: ViewModifier {
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .top) {
+            GeometryReader { geo in
+                LinearGradient(stops: [
+                    .init(color: Palette.paper, location: 0),
+                    .init(color: Palette.paper, location: 0.82),
+                    .init(color: Palette.paper.opacity(0), location: 1),
+                ], startPoint: .top, endPoint: .bottom)
+                .frame(height: geo.safeAreaInsets.top + 12)
+                .ignoresSafeArea(edges: .top)
+            }
+            .allowsHitTesting(false)
+        }
+    }
+}
+
+extension View {
+    func titleBacking() -> some View { modifier(TitleBacking()) }
+}
+
 struct PageTitleText: View {
     let text: String
     var small = false

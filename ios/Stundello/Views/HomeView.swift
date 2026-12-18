@@ -931,31 +931,62 @@ struct PlanCard: View {
             .sheet(item: $detail) { ShiftDetailSheet(target: $0) }
     }
 
+    private var tint: Color {
+        let name = entry.label ?? entry.title ?? ""
+        return name.isEmpty ? Palette.primary : SiteIconStore.shared.color(for: name)
+    }
+
     private var content: some View {
-        Card(padding: 18) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(entry.timeRange.isEmpty ? T("Ohne Uhrzeit") : T("%@ Uhr", entry.timeRange))
-                    .font(Typo.strong)
-                    .foregroundStyle(Palette.primary)
-                Text(entry.title ?? entry.label ?? T("Einsatz"))
-                    .font(Typo.section)
-                    .foregroundStyle(Palette.ink)
-                if let label = entry.label, !label.isEmpty, label != entry.title {
-                    Text(label)
-                        .font(Typo.body)
-                        .foregroundStyle(Palette.soft)
+        Card(padding: 0) {
+            HStack(alignment: .stretch, spacing: 0) {
+                // Zeit links: Beginn groß, Ende leise darunter.
+                VStack(alignment: .leading, spacing: 2) {
+                    if let start = entry.startTime, !start.isEmpty {
+                        Text(start).font(Typo.section).foregroundStyle(Palette.ink).monospacedDigit()
+                        if let end = entry.endTime, !end.isEmpty {
+                            Text(end).font(Typo.body).foregroundStyle(Palette.soft).monospacedDigit()
+                        }
+                    } else {
+                        Text(T("Ohne Uhrzeit")).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
+                    }
                 }
-                if let note = entry.note, !note.isEmpty {
-                    Text(note)
-                        .font(Typo.body)
-                        .foregroundStyle(Palette.soft)
+                .frame(width: 64, alignment: .leading)
+                .padding(.leading, 18)
+
+                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    .fill(tint)
+                    .frame(width: 4)
+                    .padding(.vertical, 18)
+                    .padding(.horizontal, 14)
+
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(entry.title ?? entry.label ?? T("Einsatz"))
+                        .font(Typo.strong)
+                        .foregroundStyle(Palette.ink)
+                    if let label = entry.label, !label.isEmpty, label != entry.title {
+                        Label {
+                            Text(label).font(Typo.body).foregroundStyle(Palette.soft)
+                        } icon: {
+                            Image(systemName: "mappin.and.ellipse").font(.system(size: 12, weight: .semibold)).foregroundStyle(tint)
+                        }
+                    }
+                    if let note = entry.note, !note.isEmpty {
+                        Text(note)
+                            .font(Typo.small)
+                            .foregroundStyle(Palette.soft)
+                            .lineLimit(3)
+                            .padding(.top, 2)
+                    }
+                    if let clash {
+                        Label(clash, systemImage: "exclamationmark.circle.fill")
+                            .font(Typo.small.weight(.bold))
+                            .foregroundStyle(Palette.danger)
+                            .padding(.top, 2)
+                    }
                 }
-                if let clash {
-                    Label(clash, systemImage: "exclamationmark.circle.fill")
-                        .font(Typo.small.weight(.bold))
-                        .foregroundStyle(Palette.danger)
-                        .padding(.top, 2)
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 18)
+                .padding(.trailing, 18)
             }
         }
     }

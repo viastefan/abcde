@@ -236,6 +236,9 @@ class RundgangTest {
         if (find(s(R.string.start_shift), 6_000) == null && reach(s(R.string.end_shift), 0.8) != null) finish()
         // Das Suchen nach „Beenden“ hat gescrollt, die Taste steht ganz oben.
         top()
+        // Der Demo-Raum kann auf dem Server mal bis zu einer Minute brauchen: erst warten, bis Heute da ist.
+        val until = System.currentTimeMillis() + 45_000
+        while (System.currentTimeMillis() < until && find(s(R.string.start_shift), 1_000) == null && find(s(R.string.choose_site), 1_000) == null) Thread.sleep(500)
         // Ohne Plan und ohne letztes Objekt fragt die App zuerst, wo gearbeitet wird.
         if (find(s(R.string.start_shift), 8_000) == null && reach(s(R.string.start_shift), 0.8) == null) {
             top()

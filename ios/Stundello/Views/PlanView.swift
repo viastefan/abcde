@@ -68,7 +68,7 @@ struct PlanView: View {
             }
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, 8)
-            .padding(.bottom, 32)
+            .padding(.bottom, 140)
         }
         .avenPullAtEnd(state.lens != .client)
         .pageBackground()

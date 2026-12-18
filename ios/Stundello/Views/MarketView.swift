@@ -334,6 +334,7 @@ struct MarketView: View {
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 60)
         }
         .pageBackground()
+        .titleBacking()
         .pageTitle(T("Marktplatz"))
         .refreshable { await model.load(state) }
         .task {
