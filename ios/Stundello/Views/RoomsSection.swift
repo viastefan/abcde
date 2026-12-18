@@ -131,6 +131,8 @@ struct RoomsSection: View {
                 if let e = model.error { Text(e).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
             }
         }
+        // Immer volle Breite und linksbündig: sonst schrumpft der Inhalt beim Laden zu einer schmalen Spalte in der Mitte.
+        .frame(maxWidth: .infinity, alignment: .leading)
         .task(id: site) { await model.load(site) }
         .sheet(item: $picked) { r in
             RoomPage(id: r.id, model: model).presentationDetents(Metrics.tall).schiftaSheet()
@@ -166,6 +168,7 @@ struct RoomsSection: View {
     private var plan: some View {
         VStack(alignment: .leading, spacing: 10) {
             RoomsScene(rooms: model.rooms, done: Set(model.rooms.filter { model.isDone($0) }.map(\.id))) { id in picked = model.rooms.first { $0.id == id } }
+                .frame(maxWidth: .infinity)
                 .frame(height: 250)
                 .accessibilityHidden(true)
             ForEach(Array(model.rooms.enumerated()), id: \.element.id) { i, r in
