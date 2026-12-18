@@ -4,6 +4,7 @@ import { rememberJoin } from "@/lib/joinCode";
 
 import { useT } from "@/lib/i18n/client";
 import { useEffect, useRef, useState } from "react";
+import { detectStandalone } from "@/lib/install";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
@@ -145,6 +146,14 @@ export default function AuthForm({
   const [lastMethod, setLastMethod] = useState<"google" | "apple" | "email" | null>(null);
   // Handy: Sheet zu = Start-Schirm (Marke + Tasten). Desktop: Karte immer da.
   const [formOpen, setFormOpen] = useState(Boolean(oauthNotice || inviteToken || initialIdentifier));
+  // Handy im Browser (nicht als App installiert): schlichte Login-Seite wie bei anderen Web-Diensten,
+  // ohne App-Startschirm und Sheet (Stefan, 18.12.2026). Die installierte App behält den App-Ablauf.
+  const [webLogin, setWebLogin] = useState(false);
+  useEffect(() => {
+    const ist = window.innerWidth < 1024 && !detectStandalone();
+    setWebLogin(ist);
+    if (ist) setFormOpen(true);
+  }, []);
   // Doku-Pop-up oben rechts (nur Desktop).
   const [docsOpen, setDocsOpen] = useState(false);
   useEffect(() => {
@@ -532,7 +541,7 @@ export default function AuthForm({
   // Die Weiche „zuerst zur App“ steht vor dem Login (MobileGate, Server), hier nicht noch einmal.
 
   return (
-    <main ref={rootRef} data-keep-dark className={`auth-stage au-root ${formOpen ? "is-open" : ""}`}>
+    <main ref={rootRef} data-keep-dark className={`auth-stage au-root ${formOpen ? "is-open" : ""}${webLogin ? " au-web" : ""}`}>
       {/* Handy: Video edge-to-edge hinter der Statusleiste (Glas). */}
       <div className="au-bg" aria-hidden>
         <div className="au-iris"><LogoLoader size={150} once /></div>

@@ -5389,3 +5389,41 @@ html.has-accent.dark .bg-live.text-white, html.has-accent.dark .bg-live .text-wh
 /* Immer ruhig (Stefan, 18.12.2026): Das S im Ladebild wird nie gemalt und nie bewegt. */
 .ll, .ll.is-once, .ll-licht, .ll.is-once .ll-licht, .logo-ring { animation: none !important; }
 .ll { --ll-bis: 1; --ll-von: 0; transform: none; }
+
+/* ===== 18.12. 13:05 Login im Handy-Browser (Stefan: „so sehen andere mobile Internet-Logins aus … clean"):
+   schlichte Seite statt App-Startschirm — Logo oben, großer Titel, Feld, Knopf, Rechtliches. Gilt nur im Browser
+   (Klasse au-web), die installierte App behält ihren Ablauf. ===== */
+@media (max-width: 1023px) {
+  html body main.au-root.au-web { position: relative !important; display: block !important; min-height: 100svh !important; height: auto !important; overflow: visible !important; background: linear-gradient(180deg, #b7d1fb 0%, #d9e6fd 26%, #f3f7ff 46%, #ffffff 62%) !important; color: #0d1742; }
+  html body main.au-root.au-web :is(.au-bg, .au-statusglass, .au-brand, .au-start, .au-stage-wrap, .au-grip, .au-x, .au-steps, .au-install, .au-docs) { display: none !important; }
+  html body main.au-root.au-web .au-back:not(.au-back--code) { display: none !important; }
+  html body main.au-root.au-web .au-desk-top { display: flex !important; position: static !important; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top, 0px) + 20px) 24px 0 !important; background: none !important; }
+  html body main.au-root.au-web .au-desk-logo { display: inline-flex !important; align-items: center; gap: 10px; color: #0d1742; }
+  html body main.au-root.au-web .au-desk-back { display: grid !important; place-items: center; width: 34px; height: 34px; border-radius: 99px; background: rgba(255,255,255,.6); }
+  html body main.au-root.au-web :is(.au-grid, .au-side) { position: static !important; display: block !important; width: 100% !important; max-width: 520px !important; height: auto !important; min-height: 0 !important; margin: 0 auto !important; padding: 0 !important; transform: none !important; }
+  html body main.au-root.au-web .au-sheet { position: static !important; inset: auto !important; display: block !important; width: auto !important; max-height: none !important; height: auto !important; margin: clamp(48px, 9vh, 84px) 0 0 !important; padding: 0 24px !important; transform: none !important; opacity: 1 !important; visibility: visible !important; background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; overflow: visible !important; }
+  html body main.au-root.au-web .au-head { padding: 0 !important; margin: 0 !important; touch-action: auto !important; background: none !important; }
+  html body main.au-root.au-web .au-title { margin: 0 !important; font-size: 40px !important; line-height: 1.05 !important; font-weight: 800 !important; letter-spacing: -.035em !important; color: #0d1742 !important; text-align: left !important; }
+  html body main.au-root.au-web .au-title > span:first-child { display: block; }
+  html body main.au-root.au-web .au-title .au-title-dim { display: block !important; margin-top: 14px !important; font-size: 17px !important; line-height: 1.45 !important; font-weight: 500 !important; letter-spacing: 0 !important; color: rgba(13,23,66,.62) !important; }
+  html body main.au-root.au-web .au-code-sub { margin-top: 12px !important; font-size: 16px !important; color: rgba(13,23,66,.62) !important; text-align: left !important; }
+  html body main.au-root.au-web .au-back--code { position: static !important; display: inline-flex !important; margin: 0 0 20px !important; }
+  html body main.au-root.au-web .au-form { margin-top: 32px !important; padding: 0 !important; background: none !important; }
+  html body main.au-root.au-web .au-body { padding: 0 !important; display: grid; gap: 12px; }
+  html body main.au-root.au-web .au-field input { height: 56px !important; padding: 0 18px !important; border-radius: 12px !important; background: #fff !important; border: 1px solid rgba(13,23,66,.16) !important; box-shadow: 0 1px 2px rgba(13,23,66,.04) !important; font-size: 17px !important; color: #0d1742 !important; outline: none !important; }
+  html body main.au-root.au-web .au-field input:focus { border-color: rgba(13,23,66,.45) !important; box-shadow: 0 0 0 4px rgba(13,23,66,.06) !important; }
+  html body main.au-root.au-web .au-social { height: 54px !important; border-radius: 12px !important; background: #fff !important; border: 1px solid rgba(13,23,66,.14) !important; box-shadow: none !important; }
+  html body main.au-root.au-web .au-foot { position: static !important; padding: 0 !important; margin-top: 16px !important; background: none !important; box-shadow: none !important; display: grid; gap: 14px; }
+  html body main.au-root.au-web .au-primary { width: 100% !important; height: 56px !important; border-radius: 99px !important; background: #0d1742 !important; color: #fff !important; font-size: 17px !important; font-weight: 650 !important; }
+  html body main.au-root.au-web .au-switch { justify-self: center; font-size: 15px !important; font-weight: 600 !important; color: #0d1742 !important; }
+  html body main.au-root.au-web .au-desk-extra { display: flex !important; justify-content: center; margin: 10px 0 0 !important; padding: 0 24px !important; }
+  html body main.au-root.au-web .au-desk-extra .au-text-btn { font-size: 14.5px !important; color: rgba(13,23,66,.6) !important; text-decoration: underline; text-underline-offset: 3px; }
+  html body main.au-root.au-web .au-legal-bottom { position: static !important; display: flex !important; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin: 56px auto 0 !important; padding: 0 24px calc(env(safe-area-inset-bottom, 0px) + 28px) !important; max-width: 520px; font-size: 13px !important; line-height: 1.5; color: rgba(13,23,66,.5) !important; text-align: center; transform: none !important; }
+  html body main.au-root.au-web .au-legal-bottom > span { flex-basis: 100%; }
+  html body main.au-root.au-web .au-legal-bottom a { color: rgba(13,23,66,.62) !important; text-decoration: underline; text-underline-offset: 3px; }
+  html.dark body main.au-root.au-web { background: linear-gradient(180deg, #14106e 0%, #0b0850 30%, #050034 60%) !important; color: #fff; }
+  html.dark body main.au-root.au-web :is(.au-title, .au-desk-logo, .au-switch) { color: #fff !important; }
+  html.dark body main.au-root.au-web :is(.au-title .au-title-dim, .au-code-sub, .au-desk-extra .au-text-btn, .au-legal-bottom, .au-legal-bottom a) { color: rgba(255,255,255,.62) !important; }
+  html.dark body main.au-root.au-web .au-field input, html.dark body main.au-root.au-web .au-social { background: rgba(255,255,255,.06) !important; border-color: rgba(255,255,255,.16) !important; color: #fff !important; }
+  html.dark body main.au-root.au-web .au-primary { background: #fff !important; color: #0d1742 !important; }
+}

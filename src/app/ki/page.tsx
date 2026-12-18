@@ -5,7 +5,7 @@ import { SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome"
 import SiteChat from "@/components/SiteChat";
 import AvenIntro from "@/components/site/AvenIntro";
 import FinaleBand from "@/components/FinaleBand";
-import { KiFaehig, KiKopf, KiSicher, KiTarife, KiWoche } from "@/components/site/KiNeu";
+import { KiFaehig, KiKopf, KiSicher, KiTag, KiTarife, KiWoche } from "@/components/site/KiNeu";
 import { getServerT } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,6 +24,7 @@ export default function KiPage() {
       <SiteHeader />
       <main className="w-full">
         <KiKopf />
+        <KiTag />
         <AvenIntro titel="site.kx.film" />
         <KiWoche tarif={TARIFE.ultra.name} />
         <KiFaehig />

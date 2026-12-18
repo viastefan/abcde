@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Iris from "@/components/Iris";
 import { useT } from "@/lib/i18n/client";
 import { splitLead } from "@/lib/splitLead";
@@ -34,10 +34,108 @@ export function KiKopf() {
   }, [saetze.length]);
   return (
     <section className="kx kx-kopf kx-kopf-neu">
+      <span className="kx-kugel" aria-hidden><Iris state="reasoning" size={132} tone="blau" /></span>
+      <p className="kx-marke">{(TAG[lang] ?? TAG.de).marke}</p>
       <h1 className="kx-hallo">{t("site.aven.h1")}</h1>
       <div className="kx-kann" aria-live="polite">
-        <span className="kx-kann-iris" aria-hidden><Iris state="reasoning" size={26} tone="blau" /></span>
         <span className="kx-kann-tx" key={i}>{saetze[i]}</span>
+      </div>
+    </section>
+  );
+}
+
+/** „Ein Tag mit Aven." (Stefan, 18.12.2026): Zeitleiste, die sich beim Scrollen füllt; jeder Moment blendet ein, wenn die Linie ihn erreicht. */
+type Moment = { zeit: string; art: string; h: string; p: string; du: string; aven: string; frei: string };
+const TAG: Record<string, { marke: string; label: string; h: string; du: string; momente: Moment[] }> = {
+  de: {
+    marke: "Aven · die KI in Stundello", label: "Tagesablauf", h: "Ein Tag mit Aven.", du: "Du",
+    momente: [
+      { zeit: "06:40", art: "Ausfall", h: "Jemand fällt aus. Aven findet Ersatz.", p: "Die Schicht ist wieder besetzt, bevor du im Büro bist.", du: "Lena ist krank und schafft die Frühschicht heute nicht.", aven: "Marco ist frei und war schon im Objekt. Soll Marco die Schicht übernehmen?", frei: "Wartet auf dein Ja" },
+      { zeit: "09:15", art: "Planung", h: "Ein Satz. Aven plant die Schicht.", p: "Aven achtet auf Konflikte, Pausen und Urlaub, bevor etwas im Plan landet.", du: "Plane Lena am Freitag 17–19 Uhr ins Büro am Stadtpark.", aven: "Passt: kein Konflikt, kein Urlaub. Schicht ist vorbereitet.", frei: "Wartet auf dein Ja" },
+      { zeit: "14:00", art: "Frage", h: "Frag einfach. Die Antwort kommt aus deinem Plan.", p: "Aven liest Objekte, Schichten und Zeiten, die schon in Stundello stehen.", du: "Wer putzt morgen früh die Praxis Dr. Sommer?", aven: "Lena, 6:00 bis 8:00 Uhr. Die Aufgaben für die Praxis sind hinterlegt.", frei: "Aus deinem Plan" },
+      { zeit: "17:30", art: "Monatsende", h: "Stundenzettel und Lohn-Export stehen bereit.", p: "Aus den erfassten Schichten bereitet Aven alles fürs Lohnbüro vor.", du: "Mach die Stundenzettel für diesen Monat fertig.", aven: "Stundenzettel und Lohn-Export sind vorbereitet. Du prüfst und gibst frei.", frei: "Wartet auf dein Ja" },
+    ],
+  },
+  en: {
+    marke: "Aven · the AI in Stundello", label: "A day", h: "A day with Aven.", du: "You",
+    momente: [
+      { zeit: "06:40", art: "Absence", h: "Someone drops out. Aven finds cover.", p: "The shift is staffed again before you are in the office.", du: "Lena is ill and can't do the early shift today.", aven: "Marco is free and knows the site. Should Marco take the shift?", frei: "Waiting for your yes" },
+      { zeit: "09:15", art: "Planning", h: "One sentence. Aven plans the shift.", p: "Aven checks conflicts, breaks and leave before anything lands in the plan.", du: "Plan Lena on Friday 5–7 pm at the Stadtpark office.", aven: "Fits: no conflict, no leave. The shift is prepared.", frei: "Waiting for your yes" },
+      { zeit: "14:00", art: "Question", h: "Just ask. The answer comes from your plan.", p: "Aven reads the sites, shifts and times already in Stundello.", du: "Who cleans Dr. Sommer's practice tomorrow morning?", aven: "Lena, 6:00 to 8:00 am. The tasks for the practice are on file.", frei: "From your plan" },
+      { zeit: "17:30", art: "Month end", h: "Timesheets and payroll export are ready.", p: "From the recorded shifts Aven prepares everything for payroll.", du: "Get this month's timesheets ready.", aven: "Timesheets and payroll export are prepared. You check and approve.", frei: "Waiting for your yes" },
+    ],
+  },
+  pl: {
+    marke: "Aven · AI w Stundello", label: "Przebieg dnia", h: "Dzień z Aven.", du: "Ty",
+    momente: [
+      { zeit: "06:40", art: "Nieobecność", h: "Ktoś wypada. Aven znajduje zastępstwo.", p: "Zmiana jest obsadzona, zanim dotrzesz do biura.", du: "Lena jest chora i nie da rady dziś rano.", aven: "Marco jest wolny i zna obiekt. Czy Marco ma przejąć zmianę?", frei: "Czeka na Twoje tak" },
+      { zeit: "09:15", art: "Planowanie", h: "Jedno zdanie. Aven planuje zmianę.", p: "Aven sprawdza konflikty, przerwy i urlopy, zanim coś trafi do planu.", du: "Zaplanuj Lenę w piątek 17–19 w biurze przy Stadtpark.", aven: "Pasuje: bez konfliktu, bez urlopu. Zmiana jest przygotowana.", frei: "Czeka na Twoje tak" },
+      { zeit: "14:00", art: "Pytanie", h: "Po prostu zapytaj. Odpowiedź pochodzi z Twojego planu.", p: "Aven czyta obiekty, zmiany i czasy zapisane w Stundello.", du: "Kto jutro rano sprząta gabinet dr. Sommera?", aven: "Lena, 6:00–8:00. Zadania dla gabinetu są zapisane.", frei: "Z Twojego planu" },
+      { zeit: "17:30", art: "Koniec miesiąca", h: "Karty czasu i eksport płac są gotowe.", p: "Z zapisanych zmian Aven przygotowuje wszystko dla działu płac.", du: "Przygotuj karty czasu za ten miesiąc.", aven: "Karty czasu i eksport płac są przygotowane. Sprawdzasz i zatwierdzasz.", frei: "Czeka na Twoje tak" },
+    ],
+  },
+  ru: {
+    marke: "Aven · ИИ в Stundello", label: "Ход дня", h: "День с Aven.", du: "Ты",
+    momente: [
+      { zeit: "06:40", art: "Замена", h: "Кто-то выпал. Aven находит замену.", p: "Смена снова закрыта, пока ты ещё не в офисе.", du: "Лена заболела и не выйдет в утреннюю смену.", aven: "Марко свободен и знает объект. Передать смену Марко?", frei: "Ждёт твоего «да»" },
+      { zeit: "09:15", art: "Планирование", h: "Одна фраза. Aven планирует смену.", p: "Aven проверяет конфликты, перерывы и отпуска, прежде чем что-то попадёт в план.", du: "Поставь Лену в пятницу 17–19 в офис у Штадтпарка.", aven: "Подходит: нет конфликта, нет отпуска. Смена подготовлена.", frei: "Ждёт твоего «да»" },
+      { zeit: "14:00", art: "Вопрос", h: "Просто спроси. Ответ берётся из твоего плана.", p: "Aven читает объекты, смены и время, которые уже есть в Stundello.", du: "Кто завтра утром убирает практику д-ра Зоммера?", aven: "Лена, с 6:00 до 8:00. Задачи для практики записаны.", frei: "Из твоего плана" },
+      { zeit: "17:30", art: "Конец месяца", h: "Табели и выгрузка зарплат готовы.", p: "Из учтённых смен Aven готовит всё для расчёта зарплаты.", du: "Подготовь табели за этот месяц.", aven: "Табели и выгрузка зарплат подготовлены. Ты проверяешь и подтверждаешь.", frei: "Ждёт твоего «да»" },
+    ],
+  },
+};
+
+export function KiTag() {
+  const { lang } = useT();
+  const d = TAG[lang] ?? TAG.de;
+  const ref = useRef<HTMLDivElement>(null);
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setP(1); return; }
+    let raf = 0;
+    const mess = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const ziel = window.innerHeight * 0.62;
+      setP(Math.max(0, Math.min(1, (ziel - r.top) / Math.max(1, r.height))));
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(mess); };
+    mess();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+  const n = d.momente.length;
+  return (
+    <section className="kx kx-sec kt">
+      <span className="kt-kugel" aria-hidden><Iris state="idle" size={44} tone="blau" /></span>
+      <p className="kt-label">{d.label}</p>
+      <h2 className="kt-h">{d.h}</h2>
+      <div ref={ref} className="kt-liste" style={{ ["--p" as string]: p }}>
+        <span className="kt-linie" aria-hidden><i /></span>
+        {d.momente.map((m, i) => {
+          const da = p >= (i + 0.12) / n;
+          return (
+            <article key={m.zeit} className={`kt-m${da ? " is-da" : ""}`}>
+              <time className="kt-zeit">{m.zeit}</time>
+              <div className="kt-in">
+                <p className="kt-art">{m.art}</p>
+                <h3>{m.h}</h3>
+                <p className="kt-p">{m.p}</p>
+                <div className="kt-chat">
+                  <div className="kt-b"><b>{d.du}</b><p>{m.du}</p></div>
+                  <div className="kt-b kt-b-aven">
+                    <b><span aria-hidden><Iris state="idle" size={18} tone="blau" /></span>Aven</b>
+                    <p>{m.aven}</p>
+                    <span className="kt-frei">{m.frei}</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
