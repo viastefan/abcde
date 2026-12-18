@@ -1,9 +1,7 @@
 import SwiftUI
-import CoreImage
-import CoreImage.CIFilterBuiltins
 
 /// Profilbild bearbeiten (Stefan, 15.12.2026): Ausschnitt mit zwei Fingern zoomen
-/// und verschieben, drehen, Filter, Helligkeit — dann rund zugeschnitten hochladen.
+/// und verschieben, drehen — dann rund zugeschnitten hochladen. Keine Filter (Stefan, 18.12.2026).
 struct AvatarEditorSheet: View {
     @Environment(\.dismiss) private var dismiss
     let image: UIImage
@@ -14,15 +12,9 @@ struct AvatarEditorSheet: View {
     @State private var offset: CGSize = .zero
     @State private var baseOffset: CGSize = .zero
     @State private var rotation: Int = 0
-    @State private var filter = 0
-    @State private var brightness: Double = 0
     @State private var moving = false
 
-    private let filters = ["Original", "Warm", "Kühl", "S/W", "Klar"]
     private let side: CGFloat = 300
-    private static let ctx = CIContext()
-
-    private var filtered: UIImage { Self.apply(image, filter: filter, brightness: brightness) }
 
     var body: some View {
         VStack(spacing: 22) {
@@ -37,32 +29,10 @@ struct AvatarEditorSheet: View {
 
             stage
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
-                    ForEach(filters.indices, id: \.self) { i in
-                        Button { withAnimation(.schifta) { filter = i } } label: {
-                            VStack(spacing: 6) {
-                                Image(uiImage: Self.apply(image.thumb(120), filter: i, brightness: 0)).resizable().scaledToFill()
-                                    .frame(width: 58, height: 58).clipShape(Circle())
-                                    .overlay(Circle().stroke(filter == i ? Palette.ink : .clear, lineWidth: 2.5).padding(-4))
-                                Text(T(filters[i])).font(.pt(14, .semibold)).foregroundStyle(filter == i ? Palette.ink : Palette.soft)
-                            }
-                        }.buttonStyle(PressStyle())
-                    }
-                }
-                .padding(.horizontal, 4).padding(.vertical, 6)
-            }
-            .scrollClipDisabled()
-
-            HStack(spacing: 12) {
-                Image(systemName: "sun.min").foregroundStyle(Palette.soft)
-                Slider(value: $brightness, in: -0.25...0.25).tint(Palette.ink)
-                Image(systemName: "sun.max.fill").foregroundStyle(Palette.soft)
-            }
             HStack(spacing: 10) {
                 tool("rotate.left", T("Drehen")) { withAnimation(.schifta) { rotation = (rotation - 90) % 360; offset = held(.zero, scale) }; baseOffset = offset }
                 tool("arrow.counterclockwise", T("Zurücksetzen")) {
-                    withAnimation(.schifta) { scale = 1; baseScale = 1; offset = .zero; baseOffset = .zero; rotation = 0; filter = 0; brightness = 0 }
+                    withAnimation(.schifta) { scale = 1; baseScale = 1; offset = .zero; baseOffset = .zero; rotation = 0 }
                 }
             }
             Spacer(minLength: 0)
@@ -92,7 +62,7 @@ struct AvatarEditorSheet: View {
     }
 
     private var photo: some View {
-        Image(uiImage: filtered).resizable()
+        Image(uiImage: image).resizable()
             .frame(width: fitted.width, height: fitted.height)
             .rotationEffect(.degrees(Double(rotation)))
             .scaleEffect(scale)
@@ -103,9 +73,9 @@ struct AvatarEditorSheet: View {
     /// Ein Finger schiebt, zwei zoomen, Doppeltipp springt heran und zurück.
     private var stage: some View {
         ZStack {
-            Color.black
+            Color(white: 0.12)
             photo
-            Rectangle().fill(.black.opacity(moving ? 0.4 : 0.6))
+            Rectangle().fill(.black.opacity(moving ? 0.3 : 0.45))
                 .overlay { Circle().frame(width: side, height: side).blendMode(.destinationOut) }
                 .compositingGroup()
             Circle().strokeBorder(.white.opacity(0.9), lineWidth: 2).frame(width: side, height: side)
@@ -154,28 +124,17 @@ struct AvatarEditorSheet: View {
         r.scale = 800 / side
         return r.uiImage ?? image
     }
-
-    static func apply(_ img: UIImage, filter: Int, brightness: Double) -> UIImage {
-        guard filter != 0 || brightness != 0, let ci = CIImage(image: img) else { return img }
-        var out = ci
-        switch filter {
-        case 1: let f = CIFilter.temperatureAndTint(); f.inputImage = out; f.neutral = CIVector(x: 6500, y: 0); f.targetNeutral = CIVector(x: 5200, y: 0); out = f.outputImage ?? out
-        case 2: let f = CIFilter.temperatureAndTint(); f.inputImage = out; f.neutral = CIVector(x: 6500, y: 0); f.targetNeutral = CIVector(x: 8000, y: 0); out = f.outputImage ?? out
-        case 3: let f = CIFilter.photoEffectNoir(); f.inputImage = out; out = f.outputImage ?? out
-        case 4: let f = CIFilter.colorControls(); f.inputImage = out; f.saturation = 1.15; f.contrast = 1.08; out = f.outputImage ?? out
-        default: break
-        }
-        if brightness != 0 { let f = CIFilter.colorControls(); f.inputImage = out; f.brightness = Float(brightness); out = f.outputImage ?? out }
-        guard let cg = ctx.createCGImage(out, from: ci.extent) else { return img }
-        return UIImage(cgImage: cg, scale: img.scale, orientation: img.imageOrientation)
-    }
 }
 
 extension UIImage {
     func thumb(_ maxSide: CGFloat) -> UIImage {
         let s = min(1, maxSide / max(size.width, size.height))
         let target = CGSize(width: size.width * s, height: size.height * s)
-        return UIGraphicsImageRenderer(size: target).image { _ in draw(in: CGRect(origin: .zero, size: target)) }
+        // Pixel statt Punkte: sonst wird aus 1800 auf dem Handy ein Bild mit 5400 Pixeln, das die Grafikkarte schwarz zeichnet.
+        let f = UIGraphicsImageRendererFormat.default()
+        f.scale = 1
+        f.opaque = false
+        return UIGraphicsImageRenderer(size: target, format: f).image { _ in draw(in: CGRect(origin: .zero, size: target)) }
     }
 }
 
