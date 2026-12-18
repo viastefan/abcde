@@ -6038,3 +6038,15 @@ html:not(#_):not(#__):not(#___) .site-scope .pt .pt-chips .pt-chip svg { opacity
 html:not(#_):not(#__):not(#___) .site-scope .pt .pt-chips .pt-chip svg * { stroke: currentColor !important; }
 html:not(#_):not(#__):not(#___) .site-scope .pt .pt-chips .pt-chip svg * { fill: none !important; }
 html.dark:not(#_) .site-scope .ps-zyklus em { background: rgba(70,210,140,.16); color: #7fe0ad; }
+
+/* ===== 18.12. 01:35 Aven am Handy (Stefan: „hier Abstand noch verbessern"): Bühne niedriger, Objekt-Karten kompakter,
+   Luft zwischen Kugel und Satz. ===== */
+@media (max-width: 640px) {
+  html:not(#_):not(#__):not(#___) .site-scope main .afm { --sh: 468px; }
+  html:not(#_):not(#__):not(#___) .site-scope main .afm .afm-stage { min-height: var(--sh) !important; height: var(--sh) !important; max-height: var(--sh) !important; margin-top: 8px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope main .afm .fb-objs { gap: 8px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope main .afm .fb-objs > * { padding-top: 8px !important; padding-bottom: 8px !important; min-height: 0 !important; }
+  html:not(#_):not(#__):not(#___) .site-scope main .afm .fb-objs img { width: 52px !important; height: 52px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope main .av .av-h { margin-top: 22px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope main .afm p.afm-cap { margin-top: 22px !important; }
+}
