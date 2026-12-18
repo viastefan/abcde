@@ -186,6 +186,9 @@
     <string name="tab_inbox">Skrzynka</string>
     <string name="hello_name">Cześć, %1$s</string>
     <string name="where_today">Gdzie pracujesz?</string>
+    <string name="start_confirm_title">Zacząć zmianę?</string>
+    <string name="start_confirm_message">%1$s. Twój czas liczy się od teraz.</string>
+    <string name="start_confirm_go">Zacznij</string>
     <string name="start_shift">Zacznij zmianę</string>
     <string name="running_since">Trwa od %1$s</string>
     <string name="paused_since">Przerwa od %1$s</string>

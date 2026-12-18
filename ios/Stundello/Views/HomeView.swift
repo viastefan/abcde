@@ -11,6 +11,7 @@ struct HomeView: View {
     @State private var selectedSite: String?
     @State private var showLocationIntro = false
     @State private var confirmEnd = false
+    @State private var confirmStart = false
     @State private var pickSite = false
     @State private var overview: [OverviewMember] = []
     @State private var serverGreeting = ""
@@ -237,6 +238,12 @@ struct HomeView: View {
         } message: {
             Text(T("Deine Zeit wird gespeichert und an die Leitung gemeldet."))
         }
+        .alert(T("Schicht starten?"), isPresented: $confirmStart) {
+            Button(T("Abbrechen"), role: .cancel) {}
+            Button(T("Starten")) { beginShift() }
+        } message: {
+            Text((selectedSite ?? "").isEmpty ? T("Deine Zeit läuft ab jetzt.") : T("%@. Deine Zeit läuft ab jetzt.", selectedSite ?? ""))
+        }
     }
 
     /// „👋 Hallo Kerstin. 3 offen, du packst das." — fett + grau im selben Satz.
@@ -305,6 +312,12 @@ struct HomeView: View {
             pickSite = true
             return
         }
+        // Immer erst kurz nachfragen: ein Tipp zu viel startet sonst die Zeit.
+        Haptics.firm()
+        confirmStart = true
+    }
+
+    private func beginShift() {
         if state.location.isUndecided {
             showLocationIntro = true
         } else {

@@ -17,6 +17,7 @@ import ObjectHead from "./ObjectHead";
 import ShiftGlyph, { shiftPart, shiftTitle } from "./ShiftGlyph";
 import ShiftSheet from "./ShiftSheet";
 import StartPlace from "./StartPlace";
+import NativeConfirm from "./NativeConfirm";
 import DayCard, { type DayCrew } from "./DayCard";
 import { breakMsTotal, CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type ScheduleEntry, type Shift } from "@/lib/types";
 import { serverNow } from "@/lib/servertime";
@@ -673,12 +674,18 @@ export default function Clock({
       try { await onChanged(); } catch { /* dann entscheidet der Server */ }
       window.setTimeout(() => {
         if (activeRef.current) setHint(tr("wo.running"));
-        else void act("start", name);
+        else askToStart(name);
       }, 60);
     })();
     // Nur einmal beim Öffnen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startNow]);
+
+  /** Schicht starten fragt immer kurz nach (Stefan, 18.12.2026): ein Tipp zu viel startet sonst die Zeit. */
+  const [askStart, setAskStart] = useState<{ label?: string } | null>(null);
+  function askToStart(startLabel?: string) {
+    setAskStart({ label: startLabel });
+  }
 
   async function act(kind: "start" | "pause" | "resume" | "stop", startLabel?: string) {
     const useLabel = startLabel !== undefined ? startLabel : label;
@@ -1268,7 +1275,7 @@ export default function Clock({
           objectName={active ? activeObjectName || "" : currentEntry ? entryName(currentEntry) : chosen !== label && doneToday.has(label.trim().toLowerCase()) ? "" : label.trim()}
           fresh={freshData}
           freshMap={freshSpot ? <GoogleMap markers={[{ id: "neu", lat: freshSpot.lat, lng: freshSpot.lng, label: freshSpot.name }]} height={190} plain /> : null}
-          onStartSite={(name) => void act("start", name)}
+          onStartSite={(name) => askToStart(name)}
           clock={timerText(active ? Math.max(0, grossActive - breakMsTotal(active, nowMs)) : 0)}
           pauseClock={openBreak ? timerText(serverNow() - new Date(openBreak.startAt).getTime()) : ""}
           breakText={active && breakMsTotal(active, nowMs) >= 60_000 ? formatDuration(breakMsTotal(active, nowMs)) : ""}
@@ -1285,7 +1292,7 @@ export default function Clock({
           onStartEntry={(e) => {
             setPickedEntry(e.id);
             setLabel(entryName(e));
-            void act("start", entryName(e));
+            askToStart(entryName(e));
           }}
           onOpen={(e) =>
             e
@@ -1295,7 +1302,7 @@ export default function Clock({
                 : window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "timesheet" } }))
           }
           onCalendar={() => window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "schedule" } }))}
-          onStart={() => (currentEntry ? void act("start", entryName(currentEntry)) : label.trim() ? void act("start") : sites.length ? setWhere("start") : void act("start"))}
+          onStart={() => (currentEntry ? askToStart(entryName(currentEntry)) : label.trim() ? askToStart() : sites.length ? setWhere("start") : askToStart())}
           onPlace={sites.length ? () => setWhere(active ? "change" : "start") : undefined}
           isAdmin={isAdminUser}
           onPause={() => void act("pause")}
@@ -1325,7 +1332,21 @@ export default function Clock({
           if (change) void moveShift(name || "");
           // Auswählen startet nichts: erst „Schicht starten" auf der Karte.
           else if (name && !go) { setPickedEntry(entry?.id || ""); setLabel(name); setChosen(name); }
-          else void act("start", name || "");
+          else askToStart(name || "");
+        }}
+      />
+      <NativeConfirm
+        open={askStart !== null}
+        title="Schicht starten?"
+        message={(askStart?.label || label).trim() ? `${(askStart?.label || label).trim()}. Deine Zeit läuft ab jetzt.` : "Deine Zeit läuft ab jetzt."}
+        confirmLabel="Starten"
+        cancelLabel="Abbrechen"
+        busy={busy}
+        onCancel={() => setAskStart(null)}
+        onConfirm={() => {
+          const a = askStart;
+          setAskStart(null);
+          void act("start", a?.label);
         }}
       />
       <ShiftSheet
@@ -1336,7 +1357,7 @@ export default function Clock({
         busy={busy}
         onStart={(l) => {
           setSheetShiftId(null);
-          void act("start", l || "");
+          askToStart(l || "");
         }}
         onStop={() => {
           setSheetShiftId(null);

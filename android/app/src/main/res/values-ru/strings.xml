@@ -186,6 +186,9 @@
     <string name="tab_inbox">Входящие</string>
     <string name="hello_name">Привет, %1$s</string>
     <string name="where_today">Где ты работаешь?</string>
+    <string name="start_confirm_title">Начать смену?</string>
+    <string name="start_confirm_message">%1$s. Ваше время идёт с этого момента.</string>
+    <string name="start_confirm_go">Начать</string>
     <string name="start_shift">Начать смену</string>
     <string name="running_since">Идёт с %1$s</string>
     <string name="paused_since">Перерыв с %1$s</string>

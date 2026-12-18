@@ -34,7 +34,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -310,7 +312,9 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     val next = (openToday.firstOrNull { it.endTime.isNullOrBlank() || it.endTime < it.startTime || it.endTime > clock } ?: openToday.firstOrNull()).takeIf { picked == null || picked !in siteNames }
     val chosen = picked?.takeIf { it in siteNames } ?: next?.place ?: vm.settings.lastLabel?.takeIf { it in siteNames } ?: siteNames.singleOrNull()
     var pick by rememberSaveable { mutableStateOf(false) }
-    val start: (String) -> Unit = { site -> gate.run { withLocation -> vm.startShift(site, withLocation) } }
+    // Schicht starten fragt immer kurz nach (Stefan, 18.12.2026): Pop-up mittig, wie auf iPhone und Desktop.
+    var askStart by rememberSaveable { mutableStateOf<String?>(null) }
+    val start: (String) -> Unit = { site -> askStart = site }
     var stopSheet by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(active?.id) { if (active != null) picked = null }
 
@@ -392,6 +396,21 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
                 }
             }
         }
+    }
+
+    askStart?.let { site ->
+        AlertDialog(
+            onDismissRequest = { askStart = null },
+            title = { Text(stringResource(R.string.start_confirm_title)) },
+            text = { Text(stringResource(R.string.start_confirm_message, site)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    askStart = null
+                    gate.run { withLocation -> vm.startShift(site, withLocation) }
+                }) { Text(stringResource(R.string.start_confirm_go)) }
+            },
+            dismissButton = { TextButton(onClick = { askStart = null }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 
     if (stopSheet && active != null) {

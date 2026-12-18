@@ -29,6 +29,10 @@ struct AvenIris: View {
     var leaveAt: Double? = nil
     /// Lautstärke der Stimme (0…1): beim Sprechen schwingt die Iris mit ihr statt von selbst.
     var level: Double? = nil
+    /// Zeitpunkt (`Date.timeIntervalSinceReferenceDate`), ab dem die Punkte in einen Haken fließen (Bestätigungen).
+    var checkAt: Double? = nil
+    /// Größe des Hakens, dem sie folgen (gleich der des gezeichneten Hakens darüber).
+    var checkSize: CGFloat = 250
 
     @State private var start = Date.timeIntervalSinceReferenceDate
     @State private var burstAt: Double = -100
@@ -223,6 +227,28 @@ struct AvenIris: View {
                 px = rx + (px - rx) * e
                 py = ry + (py - ry) * e
                 opacity *= 0.2 + 0.8 * e
+            }
+
+            if let checkAt {
+                let e = Self.ease(Self.clamp((now - checkAt) / 0.8 * 1.6 - lag * 0.6))
+                if e > 0 {
+                    let s = Double(checkSize)
+                    let w = s * 0.44, h = s * 0.33
+                    let a = SIMD2(-0.5 * w, 0.05 * h), b = SIMD2(-0.14 * w, 0.5 * h), c = SIMD2(0.5 * w, -0.5 * h)
+                    let l1 = ((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)).squareRoot()
+                    let l2 = ((c.x - b.x) * (c.x - b.x) + (c.y - b.y) * (c.y - b.y)).squareRoot()
+                    let along = Double(i) / Double(max(1, count - 1)) * (l1 + l2)
+                    let from = along < l1 ? a : b, to = along < l1 ? b : c
+                    let len = along < l1 ? l1 : l2
+                    let u = (along < l1 ? along : along - l1) / len
+                    let dx = (to.x - from.x) / len, dy = (to.y - from.y) / len
+                    let side = (Double((i * 47) % 19) / 18 - 0.5) * s * 0.06
+                    let tx = from.x + (to.x - from.x) * u - dy * side
+                    let ty = from.y + (to.y - from.y) * u + dx * side
+                    px += (tx - px) * e
+                    py += (ty - py) * e
+                    opacity += (1 - opacity) * e
+                }
             }
 
             var tone = far + (near - far) * front

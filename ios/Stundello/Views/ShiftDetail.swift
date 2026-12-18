@@ -25,6 +25,7 @@ struct ShiftDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     let target: ShiftTarget
     @State private var confirmEnd = false
+    @State private var confirmStart = false
     @StateObject private var info = ShiftInfoModel()
 
     /// Einsatz einer anderen Person: ansehen und entscheiden, aber nicht starten.
@@ -132,6 +133,17 @@ struct ShiftDetailSheet: View {
                 }
             }
             .task(id: detailEntry?.id) { if let e = detailEntry { await info.load(e) } }
+            .alert(T("Schicht starten?"), isPresented: $confirmStart) {
+                Button(T("Abbrechen"), role: .cancel) {}
+                Button(T("Starten")) {
+                    Task {
+                        if state.location.isUndecided { await state.location.requestAuthorization() }
+                        await state.startShift(label: siteName)
+                    }
+                }
+            } message: {
+                Text((siteName ?? "").isEmpty ? T("Deine Zeit läuft ab jetzt.") : T("%@. Deine Zeit läuft ab jetzt.", siteName ?? ""))
+            }
             .alert(T("Schicht beenden?"), isPresented: $confirmEnd) {
                 Button(T("Abbrechen"), role: .cancel) {}
                 Button(T("Beenden"), role: .destructive) { if let a = active { Task { await state.shiftAction("stop", shift: a); dismiss() } } }
@@ -258,10 +270,7 @@ struct ShiftDetailSheet: View {
                     .font(Typo.strong).foregroundStyle(Palette.ink)
                 if active == nil {
                     Button {
-                        Task {
-                            if state.location.isUndecided { await state.location.requestAuthorization() }
-                            await state.startShift(label: siteName)
-                        }
+                        Haptics.firm(); confirmStart = true
                     } label: {
                         Label(T("Schicht starten"), systemImage: "play.fill")
                             .font(.pt(19, .heavy)).foregroundStyle(.white)

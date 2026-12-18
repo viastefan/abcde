@@ -18,6 +18,8 @@ struct ShiftEndOverlay: View {
     let ceremony: EndCeremony
     @State private var step = 0
     @State private var finished = false
+    @State private var sealed = false
+    @State private var checkAt: Double?
     @State private var landed = false
     @State private var shown = 0
     @State private var minTimePassed = false
@@ -32,12 +34,12 @@ struct ShiftEndOverlay: View {
                 // Beim Sichern malt sich das S; zum Schluss ein neuer Haken
                 // in der Farbe des Objekt-Typs (Stefan, 16.12.2026).
                 ZStack {
-                    LogoLoader(height: 104)
-                        .opacity(finished ? 0 : 1)
-                        .scaleEffect(finished ? 0.55 : 1)
-                        .animation(.easeOut(duration: 0.26), value: finished)
+                    // Die Iris kreist beim Sichern, dann fließen ihre Punkte in den Haken (Stefan, 18.12.2026).
+                    AvenIris(size: 150, mood: .thinking, checkAt: checkAt, checkSize: 250)
+                        .opacity(sealed ? 0 : 1)
+                        .animation(.easeOut(duration: 0.4), value: sealed)
                         .allowsHitTesting(false)
-                    if finished { SealCheck(size: 250) }
+                    if sealed { SealCheck(size: 250) }
                 }
                 .frame(width: 250, height: 250)
                 ZStack(alignment: .top) {
@@ -136,11 +138,13 @@ struct ShiftEndOverlay: View {
     private func tryFinish() async {
         guard minTimePassed, ceremony.done, !finished else { return }
         withAnimation(.easeOut(duration: 0.3)) { finished = true }
-        // Spürbar mitlaufen, während die Punkte den Haken ziehen.
-        for i in 0..<5 {
-            Haptics.tick(0.35 + 0.12 * CGFloat(i))
+        checkAt = Date.timeIntervalSinceReferenceDate
+        // Spürbar mitlaufen, während die Punkte den Haken ziehen; zum Schluss zeichnet sich der Haken über ihnen.
+        for i in 0..<6 {
+            Haptics.tick(0.35 + 0.1 * CGFloat(i))
             try? await Task.sleep(nanoseconds: 100_000_000)
         }
+        sealed = true
         Haptics.notify(.success)
         landed = true
         try? await Task.sleep(nanoseconds: 260_000_000)
@@ -168,6 +172,8 @@ struct TaskDoneOverlay: View {
     @EnvironmentObject private var state: AppState
     let ceremony: TaskCeremony
     @State private var finished = false
+    @State private var sealed = false
+    @State private var checkAt: Double?
     @State private var landed = false
     @State private var shown = 0
 
@@ -176,9 +182,11 @@ struct TaskDoneOverlay: View {
             Rectangle().fill(.regularMaterial).overlay(Palette.paper.opacity(0.45)).ignoresSafeArea()
             VStack(spacing: 0) {
                 ZStack {
-                    LogoLoader(height: 88).opacity(finished ? 0 : 1).scaleEffect(finished ? 0.6 : 1)
-                        .animation(.easeIn(duration: 0.2), value: finished)
-                    if finished { SealCheck(size: 220) }
+                    AvenIris(size: 130, mood: .thinking, checkAt: checkAt, checkSize: 220)
+                        .opacity(sealed ? 0 : 1)
+                        .animation(.easeOut(duration: 0.3), value: sealed)
+                        .allowsHitTesting(false)
+                    if sealed { SealCheck(size: 220) }
                 }
                 .frame(width: 220, height: 220)
                 ZStack(alignment: .top) {
@@ -221,10 +229,12 @@ struct TaskDoneOverlay: View {
     private func finish() async {
         guard !finished else { return }
         finished = true
-        for i in 0..<4 {
-            Haptics.tick(0.4 + 0.14 * CGFloat(i))
-            try? await Task.sleep(nanoseconds: 70_000_000)
+        checkAt = Date.timeIntervalSinceReferenceDate
+        for i in 0..<5 {
+            Haptics.tick(0.4 + 0.12 * CGFloat(i))
+            try? await Task.sleep(nanoseconds: 110_000_000)
         }
+        sealed = true
         Haptics.notify(.success)
         landed = true
         for i in 1...2 {

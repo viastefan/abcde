@@ -245,6 +245,8 @@ class RundgangTest {
             need("Büro am Stadtpark").click()
         }
         (reach(s(R.string.start_shift), 0.8) ?: need(s(R.string.start_shift))).click()
+        // Neu: Bestätigungs-Pop-up „Schicht starten?"
+        need(s(R.string.start_confirm_go), 8_000).click()
         if (find(s(R.string.location_title), 8_000) != null) {
             photo("ma-standort")
             reach(s(R.string.location_decline))?.click()

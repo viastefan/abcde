@@ -268,6 +268,9 @@ S = {
     # ── Heute und Schicht ───────────────────────────────────────────────
     "hello_name": ["Hallo, %1$s", "Hello, %1$s", "Cześć, %1$s", "Привет, %1$s"],
     "where_today": ["Wo arbeitest du?", "Where are you working?", "Gdzie pracujesz?", "Где ты работаешь?"],
+    "start_confirm_title": ["Schicht starten?", "Start shift?", "Zacząć zmianę?", "Начать смену?"],
+    "start_confirm_message": ["%1$s. Deine Zeit läuft ab jetzt.", "%1$s. Your time starts now.", "%1$s. Twój czas liczy się od teraz.", "%1$s. Ваше время идёт с этого момента."],
+    "start_confirm_go": ["Starten", "Start", "Zacznij", "Начать"],
     "start_shift": ["Schicht starten", "Start shift", "Zacznij zmianę", "Начать смену"],
     "running_since": ["Läuft seit %1$s Uhr", "Running since %1$s", "Trwa od %1$s", "Идёт с %1$s"],
     "paused_since": ["Pause seit %1$s Uhr", "On break since %1$s", "Przerwa od %1$s", "Перерыв с %1$s"],

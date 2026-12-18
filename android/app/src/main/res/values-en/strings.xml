@@ -186,6 +186,9 @@
     <string name="tab_inbox">Inbox</string>
     <string name="hello_name">Hello, %1$s</string>
     <string name="where_today">Where are you working?</string>
+    <string name="start_confirm_title">Start shift?</string>
+    <string name="start_confirm_message">%1$s. Your time starts now.</string>
+    <string name="start_confirm_go">Start</string>
     <string name="start_shift">Start shift</string>
     <string name="running_since">Running since %1$s</string>
     <string name="paused_since">On break since %1$s</string>

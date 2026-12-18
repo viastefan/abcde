@@ -146,7 +146,6 @@ struct TodayContainer: View {
     private var doneCount: Int { entries.filter { status($0) == .done }.count }
 
     @ObservedObject private var siteColors = SiteIconStore.shared
-    @State private var dayDone = false
     @State private var now = Date()
     /// Nach Feierabend ohne Plan: erst ein Tipp öffnet wieder die große Karte.
     @State private var again = false
@@ -155,6 +154,15 @@ struct TodayContainer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
+            // Alles erledigt: oben, ruhig und ohne eigenes Zeichen (die erledigten Zeilen darunter tragen die Haken).
+            if !entries.isEmpty && doneCount == entries.count {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("Heute ist alles erledigt")).font(Typo.strong).foregroundStyle(Palette.ink)
+                    Text(T("Alle Zeiten sind eingetragen und an die Leitung gemeldet.")).font(Typo.small).foregroundStyle(Palette.soft)
+                }
+                .padding(.horizontal, 12).padding(.bottom, 4)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
             ForEach(ended) { s in endedRow(s) }
             if looseShift && !entries.isEmpty {
                 ShiftCard(shift: state.activeShift, next: nil, more: 0, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
@@ -235,17 +243,6 @@ struct TodayContainer: View {
                 }
                 .buttonStyle(PressStyle()).frame(maxWidth: .infinity)
             }
-            if !entries.isEmpty && doneCount == entries.count {
-                HStack(spacing: 12) {
-                    Image(systemName: "checkmark.seal.fill").font(.mark(22, .bold)).foregroundStyle(Palette.live)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("Heute ist alles erledigt")).font(Typo.strong).foregroundStyle(Palette.ink)
-                        Text(T("Alle Zeiten sind eingetragen und an die Leitung gemeldet.")).font(Typo.small).foregroundStyle(Palette.soft)
-                    }
-                }
-                .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-            }
         }
         .padding(10)
         .background {
@@ -254,17 +251,7 @@ struct TodayContainer: View {
         }
         .onChange(of: current?.id) { _, _ in if let c = current, state.activeShift == nil { selectedSite = name(c) } }
         .onAppear { if let c = current, state.activeShift == nil, selectedSite == nil { selectedSite = name(c) } }
-        .onChange(of: doneCount) { old, new in
-            guard new > old, !entries.isEmpty, new == entries.count else { return }
-            let key = "schifta.dayDone." + today
-            guard !UserDefaults.standard.bool(forKey: key) else { return }
-            UserDefaults.standard.set(true, forKey: key)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.2) { dayDone = true }
-        }
-        .sheet(isPresented: $dayDone) {
-            DayDoneSheet(count: entries.count, names: entries.map { name($0) })
-                .presentationDetents([.medium]).schiftaSheet()
-        }
+        // Kein zweites Blatt nach dem Schichtende: die Bestätigung und der Hinweis oben reichen.
         .animation(.schifta, value: current?.id)
         .animation(.schifta, value: doneCount)
         .animation(.schifta, value: fresh.map(\.id))
