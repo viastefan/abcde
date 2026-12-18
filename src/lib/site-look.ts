@@ -27,7 +27,7 @@ const KINDS: [string, string, string[]][] = [
   ["auto", "#3A4A5C", ["auto", "kfz"]],
   ["werkstatt", "#4a5568", ["werkstatt", "handwerk"]],
   ["kirche", "#8A7A64", ["kirche", "rathaus", "amt", "gemeinde"]],
-  ["buero", "#2F7DE1", ["büro", "buero", "office", "kanzlei", "agentur", "gmbh"]],
+  ["buero", "#0A60E8", ["büro", "buero", "office", "kanzlei", "agentur", "gmbh"]],
 ];
 /** Zum Auswählen, gleiche Kennungen und Reihenfolge wie SiteIconKind.all (SiteIcons.swift). */
 export const SITE_KINDS: { id: string; title: string }[] = [

@@ -40,6 +40,10 @@ export const MAIL_FROM = mailFrom();
 const APP_URL = appBaseUrl();
 /** Neues Stundello-Logo (S-Zeichen + Wortmarke) als PNG, weil Mailprogramme kein SVG zeigen (18.12.2026). */
 const MAIL_LOGO = `${APP_URL || "https://www.stundello.de"}/brand/mail-logo-stundello.png`;
+const MAIL_LOGO_DARK = `${APP_URL || "https://www.stundello.de"}/brand/mail-logo-stundello-hell.png`;
+/** Markenblau der App (18.12.2026): Knöpfe, Nummern; Tinte für Überschriften. */
+const MAIL_BLUE = "#0a60e8";
+const MAIL_INK = "#0d1742";
 
 const FONT =
   "'Manrope', 'Helvetica Neue', Helvetica, Arial, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
@@ -74,38 +78,38 @@ export function mailLayout(opts: {
 }): string {
   const cta =
     opts.ctaLabel && opts.ctaHref
-      ? `<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin-top:28px;"><tr><td align="center" style="border-radius:999px;background:${BRAND.accent};"><a href="${esc(opts.ctaHref)}" style="display:inline-block;padding:12px 26px;color:#ffffff;text-decoration:none;border-radius:999px;font-family:${FONT};font-weight:600;font-size:15px;">${esc(opts.ctaLabel)}</a></td></tr></table>`
+      ? `<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin-top:28px;"><tr><td align="center" style="border-radius:999px;background:${MAIL_BLUE};"><a href="${esc(opts.ctaHref)}" style="display:inline-block;padding:12px 26px;color:#ffffff;text-decoration:none;border-radius:999px;font-family:${FONT};font-weight:600;font-size:15px;">${esc(opts.ctaLabel)}</a></td></tr></table>`
       : "";
   const more = (opts.more || [])
     .map(
       (p) =>
-        `<p style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:14px 0 0;">${esc(p)}</p>`,
+        `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:14px 0 0;">${esc(p)}</p>`,
     )
     .join("");
   const preheader = opts.preheader
     ? `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;opacity:0;">${esc(opts.preheader)}</div>`
     : "";
   const leadHtml = opts.leadHtml
-    ? `<div style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:0;">${opts.leadHtml}</div>`
-    : `<p style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:0;">${esc(opts.lead || "")}</p>`;
+    ? `<div class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:0;">${opts.leadHtml}</div>`
+    : `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:0;">${esc(opts.lead || "")}</p>`;
   const greeting = opts.greetName
-    ? `<p style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:0 0 14px;">Hallo ${esc(opts.greetName)},</p>`
+    ? `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:0 0 14px;">Hallo ${esc(opts.greetName)},</p>`
     : "";
-  const signoff = `<p style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:28px 0 0;">Viele Grüße<br>${esc(opts.signoff || BRAND.name)}</p>`;
+  const signoff = `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:28px 0 0;">Viele Grüße<br>${esc(opts.signoff || BRAND.name)}</p>`;
   const securityNote = opts.securityNote
-    ? `<p style="font-family:${FONT};font-size:12.5px;line-height:1.5;color:#999999;margin:28px 0 0;">${esc(opts.securityNote)}</p>`
+    ? `<p class="m-s" style="font-family:${FONT};font-size:12.5px;line-height:1.5;color:#999999;margin:28px 0 0;">${esc(opts.securityNote)}</p>`
     : "";
   // Kopf: nur der Schriftzug (Marke ohne Zeichen, 15.12.2026).
-  return `<!doctype html><html><body style="margin:0;padding:0;background:#f5f5f4;">${preheader}
+  return `<!doctype html><html><head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>@media (prefers-color-scheme: dark){.m-bg{background:#0b1020!important}.m-card{background:#121a33!important}.m-h,.m-t strong{color:#f1f4ff!important}.m-t{color:#c4cde6!important}.m-s{color:#8b96b8!important}.m-code{background:#1b2750!important}.m-code span{color:#f1f4ff!important}.m-step{background:#18224a!important}.m-light{display:none!important;max-height:0!important}.m-darkimg{display:block!important;max-height:none!important}}.m-darkimg{display:none;max-height:0}</style></head><body class="m-bg" style="margin:0;padding:0;background:#eef2f9;">${preheader}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 10px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:#ffffff;border-radius:24px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="m-card" style="width:100%;max-width:560px;background:#ffffff;border-radius:24px;">
       <tr><td style="padding:28px 22px;word-break:break-word;overflow-wrap:anywhere;">
-        <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="font-family:${FONT};font-size:21px;font-weight:800;color:#0d1742;letter-spacing:-0.02em;"><img src="${MAIL_LOGO}" width="151" height="28" alt="${esc(BRAND.name)}" style="display:block;border:0;outline:none;text-decoration:none;height:28px;width:151px;"></td></tr></table>
-        <h1 style="font-family:${FONT};font-size:26px;line-height:1.15;font-weight:800;color:#111111;margin:24px 0 12px;">${esc(opts.headline)}</h1>
+        <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="font-family:${FONT};font-size:21px;font-weight:800;color:#0d1742;letter-spacing:-0.02em;"><img class="m-light" src="${MAIL_LOGO}" width="151" height="28" alt="${esc(BRAND.name)}" style="display:block;border:0;outline:none;text-decoration:none;height:28px;width:151px;"><img class="m-darkimg" src="${MAIL_LOGO_DARK}" width="151" height="28" alt="" style="border:0;outline:none;text-decoration:none;height:28px;width:151px;"></td></tr></table>
+        <h1 class="m-h" style="font-family:${FONT};font-size:26px;line-height:1.15;font-weight:800;color:#0d1742;margin:24px 0 12px;">${esc(opts.headline)}</h1>
         ${greeting}${leadHtml}
         ${opts.extra || ""}${more}
         ${cta}${signoff}${securityNote}
-        <p style="font-family:${FONT};font-size:12.5px;color:#999999;margin:36px 0 0;">${esc(BRAND.name)} — ${esc(BRAND.tagline)}</p>
+        <p class="m-s" style="font-family:${FONT};font-size:12.5px;color:#999999;margin:36px 0 0;">${esc(BRAND.name)} — ${esc(BRAND.tagline)}</p>
       </td></tr>
     </table>
   </td></tr></table>
@@ -171,7 +175,7 @@ export async function sendLoginCodeMail(email: string, code: string): Promise<vo
       // Code-Design (Stefan, 16:20 Uhr): Der Code als ruhige, große
       // Ziffern-Gruppe in einer weichen Blau-Fläche — auf einen Blick
       // ablesbar und in die App übertragbar (dort 6 Ziffern-Felder).
-      extra: `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 6px;"><tr><td align="center" style="background:#f6ece2;border-radius:18px;padding:18px 24px;"><span style="font-family:${FONT};font-size:38px;font-weight:800;letter-spacing:8px;color:#1a1916;">${code}</span></td></tr></table>`,
+      extra: `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 6px;"><tr><td align="center" class="m-code" style="background:#e8f0fd;border-radius:18px;padding:18px 24px;"><span style="font-family:${FONT};font-size:38px;font-weight:800;letter-spacing:8px;color:#1a1916;">${code}</span></td></tr></table>`,
     }),
   });
 }
@@ -209,16 +213,16 @@ export async function sendWelcomeMail(name: string, email: string): Promise<void
 function mailSteps(steps: { title: string; mock: string; href?: string }[]): string {
   const rows = steps
     .map(
-      (st, i) => `<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fafafa;border-radius:16px;"><tr>
-<td width="44" valign="top" style="padding:14px 0 14px 14px;"><div style="width:28px;height:28px;border-radius:14px;background:#1a1916;color:#ffffff;font-family:${FONT};font-size:14px;font-weight:800;line-height:28px;text-align:center;">${i + 1}</div></td>
-<td style="padding:14px 14px 14px 10px;font-family:${FONT};"><div style="font-size:15px;font-weight:700;color:#1a1916;line-height:1.35;">${esc(st.title)}</div>${st.href ? `<a href="${esc(st.href)}" style="margin-top:8px;display:inline-block;padding:10px 16px;border-radius:999px;background:#1a1916;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">${esc(st.mock)}</a>` : `<div style="margin-top:8px;display:inline-block;padding:8px 12px;border-radius:10px;background:#ffffff;font-size:14px;font-weight:700;color:#1a1916;">${esc(st.mock)}</div>`}</td>
+      (st, i) => `<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="m-step" style="background:#f3f6fc;border-radius:16px;"><tr>
+<td width="44" valign="top" style="padding:14px 0 14px 14px;"><div style="width:28px;height:28px;border-radius:14px;background:#0a60e8;color:#ffffff;font-family:${FONT};font-size:14px;font-weight:800;line-height:28px;text-align:center;">${i + 1}</div></td>
+<td style="padding:14px 14px 14px 10px;font-family:${FONT};"><div class="m-h" style="font-size:15px;font-weight:700;color:#0d1742;line-height:1.35;">${esc(st.title)}</div>${st.href ? `<a href="${esc(st.href)}" style="margin-top:8px;display:inline-block;padding:10px 16px;border-radius:999px;background:#1a1916;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">${esc(st.mock)}</a>` : `<div style="margin-top:8px;display:inline-block;padding:8px 12px;border-radius:10px;background:#ffffff;font-size:14px;font-weight:700;color:#1a1916;">${esc(st.mock)}</div>`}</td>
 </tr></table></td></tr>`,
     )
     .join("");
   const docs = APP_URL
-    ? `<p style="font-family:${FONT};font-size:14px;color:#5f5953;margin:6px 0 0;">Ausführlich mit Bildern: <a href="${APP_URL}/docs/mit-code-beitreten" style="color:#1a1916;font-weight:700;">Anleitung in den Docs</a></p>`
+    ? `<p style="font-family:${FONT};font-size:14px;color:#5f5953;margin:6px 0 0;">Ausführlich mit Bildern: <a href="${APP_URL}/docs/mit-code-beitreten" class="m-h" style="color:#0d1742;font-weight:700;">Anleitung in den Docs</a></p>`
     : "";
-  return `<p style="font-family:${FONT};font-size:17px;font-weight:800;color:#1a1916;margin:26px 0 12px;">So geht's</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>${docs}`;
+  return `<p class="m-h" style="font-family:${FONT};font-size:17px;font-weight:800;color:#0d1742;margin:26px 0 12px;">So geht's</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>${docs}`;
 }
 
 export async function sendInviteLinkMail(opts: {
