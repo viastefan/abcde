@@ -6037,3 +6037,4 @@ html.dark:not(#_):not(#__):not(#___) .site-scope .pt .pt-chips .pt-chip { color:
 html:not(#_):not(#__):not(#___) .site-scope .pt .pt-chips .pt-chip svg { opacity: 1 !important; width: 16px; height: 16px; }
 html:not(#_):not(#__):not(#___) .site-scope .pt .pt-chips .pt-chip svg * { stroke: currentColor !important; }
 html:not(#_):not(#__):not(#___) .site-scope .pt .pt-chips .pt-chip svg * { fill: none !important; }
+html.dark:not(#_) .site-scope .ps-zyklus em { background: rgba(70,210,140,.16); color: #7fe0ad; }
