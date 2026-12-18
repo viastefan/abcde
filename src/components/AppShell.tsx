@@ -208,7 +208,7 @@ const ICON3D: Record<string, string> = {
   objects: "/icons3d/objekte.png",
   absences: "/icons3d/sanduhr.png",
   materials: "/icons3d/putzmittel.png",
-  forms: "/icons3d/aufgaben.png",
+  forms: "/icons3d/formular.png",
   incidents: "/icons3d/krank.png",
   earnings: "/icons3d/geld.png",
   keys: "/icons3d/schluessel.png",
@@ -2277,7 +2277,7 @@ export default function AppShell({
         targets={[
           ...visibleTabs.map((id) => ({ key: id as string, label: tabLabel(id), kind: "tab" as const, icon: ICON3D[id], words: TAB_WORDS[id] })),
           ...sectionItems.map((item) => ({ key: item.id as string, label: item.label, kind: "section" as const, icon: ICON3D[item.id === "inspections" ? "inspection" : item.id] })),
-          { key: "forms", label: sectionTitle("forms"), kind: "section" as const, icon: "/icons3d/aufgaben.png", words: "formular checkliste vorlage" },
+          { key: "forms", label: sectionTitle("forms"), kind: "section" as const, icon: "/icons3d/formular.png", words: "formular checkliste vorlage" },
           { key: "incidents", label: sectionTitle("incidents"), kind: "section" as const, icon: "/icons3d/krank.png", words: "unfall verletzt arbeitsunfall versicherung verletzung beinahe" },
           { key: "materials", label: t("nav.material"), kind: "section" as const, icon: "/icons3d/putzmittel.png", words: "materialbestellung bestellen putzmittel" },
           { key: "absences", label: t("nav.absences"), kind: "section" as const, icon: "/icons3d/kalender.png", words: "urlaub krank abwesenheit frei" },

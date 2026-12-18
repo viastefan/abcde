@@ -23,7 +23,7 @@ struct AdminHubView: View {
                 Row(icon: "i3d-rundgang", title: T("Rundgang"), destination: AnyView(WalkNativeView())),
                 Row(icon: "i3d-kontrolle", title: T("Kontrollen"), destination: AnyView(InspectionsNativeView())),
                 Row(icon: "i3d-putzmittel", title: T("Material"), destination: AnyView(MaterialNativeView())),
-                Row(icon: "i3d-aufgaben", title: T("Formulare"), destination: AnyView(FormsNativeView())),
+                Row(icon: "i3d-formular", title: T("Formulare"), destination: AnyView(FormsNativeView())),
                 Row(icon: "i3d-krank", title: T("Unfall melden"), destination: AnyView(IncidentsNativeView())),
             ]),
             (T("Team und Zeit"), [

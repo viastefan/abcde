@@ -24,7 +24,7 @@ enum class Area(
     KEYS("keys", R.string.area_keys, R.drawable.i3d_schluessel, "section=keys", "section=keys"),
     DEVICES("devices", R.string.area_devices, R.drawable.i3d_wischmop, "section=devices", "section=devices"),
     MATERIALS("materials", R.string.area_materials, R.drawable.i3d_putzmittel, "section=materials", "section=materials"),
-    FORMS("forms", R.string.area_forms, R.drawable.i3d_aufgaben, "section=forms", "section=forms"),
+    FORMS("forms", R.string.area_forms, R.drawable.i3d_formular, "section=forms", "section=forms"),
     INCIDENTS("incidents", R.string.area_incidents, R.drawable.i3d_krank, "section=incidents", "section=incidents"),
     /** Besonderes melden: Dreck, Schaden, Gefahr, Fund, mit Foto oder Video, an die laufende Schicht (nur über die Schichtkarte, nicht in der Übersicht). */
     SPECIAL("special", R.string.area_special, R.drawable.i3d_glocke, "section=special", "section=special"),
