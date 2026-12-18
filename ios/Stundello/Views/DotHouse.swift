@@ -12,7 +12,8 @@ enum DotForm: CaseIterable {
 /// Einfamilienhaus, Laden, Schule. Es schwebt allein. Ein Tipp baut gleich das nächste.
 struct DotHouse: View {
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Immer ruhig (Stefan, 18.12.2026): das Gebäude steht fertig da, ohne Bauen, Drehen oder Schweben.
+    private let reduceMotion = true
     var size: CGFloat = 88
     var forms: [DotForm] = [.tower, .home, .shop, .school]
     /// In Listen genügen 30 Bilder je Sekunde, das schont den Akku.
@@ -320,7 +321,6 @@ struct DotHouse: View {
         }
         .frame(width: size, height: size * 1.3)
         .contentShape(Rectangle())
-        .onTapGesture { Haptics.tap(); begin() }
         .onAppear { begin() }
         .accessibilityHidden(true)
     }

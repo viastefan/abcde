@@ -53,7 +53,7 @@ export default function DotShape({ shape, size = 104 }: { shape: ShapeId; size?:
     const k = Math.min(2, window.devicePixelRatio || 1);
     cv.width = cv.height = size * k;
     g.scale(k, k);
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = true; // immer ruhig (Stefan, 18.12.2026)
     const dots = dotsOf(shape), n = dots.length, t0 = performance.now();
     let raf = 0;
     const draw = (now: number) => {

@@ -74,7 +74,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Metrics.sectionGap) {
                     VStack(alignment: .leading, spacing: 0) {
-                        greeting
+                        greeting.padding(.top, 9)
                         NewsStrip()
                     }
                     .padding(.bottom, -16)
