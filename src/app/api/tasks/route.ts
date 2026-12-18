@@ -109,7 +109,7 @@ async function allTasks(): Promise<Task[]> {
  */
 export async function GET() {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const tasks = await allTasks();
   // Erklär-Text der App-KI zu jeder Aufgabe (lib/taskexplain.ts):
   // deterministisch aus den echten Daten erzeugt, per Daten-Hash
@@ -138,7 +138,7 @@ export async function GET() {
  */
 export async function POST(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(user.email);
   const company = me
     ? user.role === "lead"
@@ -209,7 +209,7 @@ export async function PATCH(req: Request) {
 
 async function patchTask(req: Request): Promise<NextResponse> {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const id = String(body.id || "");
   const action = String(body.action || "");
@@ -655,7 +655,7 @@ async function patchTask(req: Request): Promise<NextResponse> {
     return NextResponse.json({ ok: true });
   }
 
-  if (!isAdmin) return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+  if (!isAdmin) return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
 
   if (action === "delete") {
     await deleteJson(taskPath(task.id));
@@ -702,5 +702,5 @@ async function patchTask(req: Request): Promise<NextResponse> {
     return NextResponse.json({ task });
   }
 
-  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 }

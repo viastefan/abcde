@@ -55,10 +55,10 @@ function cleanAreas(input: unknown): CleaningPlanArea[] | null {
 
 async function context() {
   const session = await currentUser();
-  if (!session) return { error: NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 }) };
+  if (!session) return { error: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) };
   const me = await findUser(session.email);
-  if (!me) return { error: NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 }) };
-  if (me.role !== "lead") return { error: NextResponse.json({ error: "Nur für Admins." }, { status: 403 }) };
+  if (!me) return { error: NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 }) };
+  if (me.role !== "lead") return { error: NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 }) };
   const company = await companyOfUser(me);
   if (!company) return { error: NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 }) };
   return { session, me, company };
@@ -277,5 +277,5 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ plan: next, created });
   }
 
-  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 }

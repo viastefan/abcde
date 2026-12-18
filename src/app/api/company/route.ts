@@ -56,9 +56,9 @@ function composeAddress(parts: { street?: string; zip?: string; city?: string })
  */
 export async function GET() {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(user.email);
-  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const found = await companyOfUser(me);
   // Früher angelegte Objekte nachtragen, die nur als Datensatz da sind.
   const company = found && !found.sites?.length ? await healSites(found).catch(() => found) : found;
@@ -149,11 +149,11 @@ export async function GET() {
  */
 export async function POST(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const action = String(body.action || "");
   const me = await findUser(user.email);
-  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
 
   if (action === "create") {
     const name = cleanText(body.name, 80);
@@ -215,7 +215,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Nur Admins ändern die Firma." }, { status: 403 });
     }
     const own = await companyOfUser(me);
-    if (!own) return NextResponse.json({ error: "Keine Firma gefunden." }, { status: 404 });
+    if (!own) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 404 });
     const patch: { name?: string; industry?: string; teamSize?: string; logoUrl?: string } = {};
     const name = cleanText(body.name, 80);
     if (name) patch.name = name;
@@ -275,7 +275,7 @@ export async function POST(req: Request) {
     // ENTFERNEN durch den Admin: Zugang endet sofort (Sitzungs-Epoche
     // steigt → alte Sitzungen ungültig), Zeiten bleiben dokumentiert.
     if (user.role !== "lead") {
-      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+      return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
     }
     const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
@@ -320,10 +320,10 @@ export async function POST(req: Request) {
     // zum Monatsende. Daten/Zeiten bleiben erhalten (Aufbewahrung) —
     // gekündigt heißt nicht gelöscht.
     if (user.role !== "lead") {
-      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+      return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
     }
     const company = await companyOfOwner(me.email);
-    if (!company) return NextResponse.json({ error: "Keine Firma gefunden." }, { status: 404 });
+    if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 404 });
     if (action === "cancel.undo") {
       if (!company.cancelledAt) return NextResponse.json({ error: "Keine Kündigung offen." }, { status: 400 });
       const updated: Company = { ...company, cancelledAt: undefined, cancelEffectiveAt: undefined };
@@ -398,7 +398,7 @@ export async function POST(req: Request) {
 
   if (action === "invite") {
     if (user.role !== "lead") {
-      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+      return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
     }
     const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
@@ -478,7 +478,7 @@ export async function POST(req: Request) {
 
   if (action === "invite.link") {
     if (user.role !== "lead") {
-      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+      return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
     }
     const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
@@ -500,7 +500,7 @@ export async function POST(req: Request) {
 
   if (action === "invite.resend") {
     if (user.role !== "lead") {
-      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+      return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
     }
     const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
@@ -538,7 +538,7 @@ export async function POST(req: Request) {
 
   if (action === "invite.revoke") {
     if (user.role !== "lead") {
-      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+      return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
     }
     const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
@@ -561,7 +561,7 @@ export async function POST(req: Request) {
 
   if (action === "member.role") {
     if (user.role !== "lead") {
-      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+      return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
     }
     const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
@@ -600,7 +600,7 @@ export async function POST(req: Request) {
 
   if (action === "site.client") {
     if (user.role !== "lead") {
-      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+      return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
     }
     const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
@@ -639,7 +639,7 @@ export async function POST(req: Request) {
     // Dashboard samt Navigation sehen. address wird serverseitig aus
     // den Teilen zusammengesetzt (eine Anzeige-Form überall).
     if (user.role !== "lead") {
-      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+      return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
     }
     const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
@@ -683,7 +683,7 @@ export async function POST(req: Request) {
 
   if (action === "site.add" || action === "site.remove") {
     if (user.role !== "lead") {
-      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+      return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
     }
     const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
@@ -758,5 +758,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ sites: next });
   }
 
-  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 }

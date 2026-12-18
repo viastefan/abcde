@@ -15,7 +15,7 @@ const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice
 
 async function context(): Promise<Ctx | Response> {
   const session = await currentUser();
-  if (!session) return no("Nicht eingeloggt.", 401);
+  if (!session) return no("Bitte melde dich neu an.", 401);
   const me = await findUser(session.email);
   const company = me ? await companyOfUser(me) : null;
   if (!me || !company) return no("Verträge gibt es, sobald du zu einer Firma gehörst.");
@@ -149,6 +149,6 @@ export async function PATCH(req: Request) {
     await saveAgreement(a);
     await log(c, a, "agreement.close", `${back ? "Zurückgezogen" : "Abgelehnt"}: ${a.title}`);
     await tell(c, a, other, back ? "Vertrag zurückgezogen" : `${name} lehnt den Vertrag ab`, a.title);
-  } else return no("Unbekannte Aktion.");
+  } else return no("Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal.");
   return NextResponse.json({ agreement: await view(a, mine) });
 }

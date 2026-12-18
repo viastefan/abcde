@@ -8,7 +8,7 @@ const invoicePrefix = (email: string) => `tmax/invoices/${encodeURIComponent(ema
 
 export async function GET(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const id = new URL(req.url).searchParams.get("id") || "";
   const invoices = await listJson<Invoice>(invoicePrefix(user.email));
   const invoice = invoices.find((i) => i.id === id);

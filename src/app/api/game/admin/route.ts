@@ -44,13 +44,13 @@ import { payrollMonth } from "@/lib/payroll";
  */
 async function adminContext() {
   const session = await currentUser();
-  if (!session) return { error: NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 }) };
+  if (!session) return { error: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) };
   const me = await findUser(session.email);
   if (!me || me.role !== "lead") {
-    return { error: NextResponse.json({ error: "Nur für Admins." }, { status: 403 }) };
+    return { error: NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 }) };
   }
   const company = await adminCompanyOf(me);
-  if (!company) return { error: NextResponse.json({ error: "Keine Firma gefunden." }, { status: 400 }) };
+  if (!company) return { error: NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 }) };
   return { me, company };
 }
 
@@ -321,5 +321,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ bonus });
   }
 
-  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 }

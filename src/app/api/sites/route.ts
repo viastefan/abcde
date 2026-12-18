@@ -14,9 +14,9 @@ import { linkSite } from "@/lib/sitelink";
  */
 export async function GET() {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ sites: [] });
   const sites = (await listSites(company.id)).map((s) => ({ ...s, imageUrl: shownImage(s), imageOff: s.imageUrl === "" || undefined }));
@@ -42,11 +42,11 @@ function readSpot(v?: { lat?: unknown; lng?: unknown; street?: unknown; zip?: un
 
 async function runPost(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me || me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+  if (!me || me.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
   const company = await adminCompanyOf(me);
-  if (!company) return NextResponse.json({ error: "Keine Firma." }, { status: 404 });
+  if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 404 });
   const body = (await req.json().catch(() => null)) as {
     name?: string;
     address?: string;

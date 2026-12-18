@@ -60,12 +60,12 @@ export async function GET(_req: Request, ctx: { params: Promise<{ token: string 
 export async function POST(req: Request, ctx: { params: Promise<{ token: string }> }) {
   const { token } = await ctx.params;
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   if (!(await rateLimitOk(`invite-accept:${clientIp(req)}`, 20, 10 * 60 * 1000))) {
     return NextResponse.json({ error: "Zu viele Versuche. Bitte kurz warten." }, { status: 429 });
   }
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
 
   // Herkunft des Beitritts (Lead-Messung) — der Client schickt sie mit,
   // acceptInvite bereinigt sie und hält sie am Beitritt fest.

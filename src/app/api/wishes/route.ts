@@ -42,7 +42,7 @@ async function ctx() {
 
 export async function GET() {
   const c = await ctx();
-  if (!c) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!c) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const all = await listJson<AppWish>(prefix(c.company.id));
   const mine = all
     .filter((w) => w.email === c.me.email.toLowerCase())
@@ -53,7 +53,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const c = await ctx();
-  if (!c) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!c) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => null);
   const text = String(body?.text || "").trim();
   if (text.length < 6) return NextResponse.json({ error: "Schreib kurz, was Stundello noch können soll." }, { status: 400 });

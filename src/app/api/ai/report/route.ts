@@ -14,7 +14,7 @@ import { listPaths, putJson } from "@/lib/store";
 export async function POST(req: Request) {
   const session = await currentUser();
   const me = session && (await findUser(session.email));
-  if (!me) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (!me) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const b = (await req.json().catch(() => ({}))) as { question?: unknown; answer?: unknown };
   const text = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 4000) : "");
   const question = text(b.question), answer = text(b.answer);

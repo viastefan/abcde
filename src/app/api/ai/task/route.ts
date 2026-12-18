@@ -49,10 +49,10 @@ function byRules(text: string, sites: string[], people: string[]): Draft {
 
 export async function POST(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
   const company = me ? await companyOfUser(me) : null;
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const body = await req.json().catch(() => ({}));
   const text = clean(body.text, 1500);
   if (!text) return NextResponse.json({ error: "Sag kurz, was zu tun ist." }, { status: 400 });

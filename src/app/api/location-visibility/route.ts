@@ -30,9 +30,9 @@ const LABEL: Record<LocationVisibility, string> = {
 
 export async function GET() {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
   const solo = !company;
   const visibility = effectiveVisibility(me.locationVisibility, company?.defaultLocationVisibility);
@@ -75,13 +75,13 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const body = await req.json().catch(() => ({}));
 
   if (body.companyDefault !== undefined) {
-    if (session.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    if (session.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
     const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
     if (!isLocationVisibility(body.companyDefault)) {

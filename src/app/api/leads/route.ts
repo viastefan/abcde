@@ -94,7 +94,7 @@ export async function POST(req: Request) {
  */
 export async function GET() {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const team = (process.env.SCHIFTA_LEADS_TO || "")
     .split(",")
     .map((m) => m.trim().toLowerCase())

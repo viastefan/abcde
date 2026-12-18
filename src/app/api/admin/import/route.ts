@@ -69,8 +69,8 @@ const MAX_BYTES = 10 * 1024 * 1024;
 
 async function gate() {
   const session = await currentUser();
-  if (!session) return { error: NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 }) };
-  if (session.role !== "lead") return { error: NextResponse.json({ error: "Nur für Admins." }, { status: 403 }) };
+  if (!session) return { error: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) };
+  if (session.role !== "lead") return { error: NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 }) };
   const me = await findUser(session.email);
   const company = me ? await adminCompanyOf(me) : null;
   if (!me || !company) return { error: NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 }) };
@@ -404,5 +404,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, removed, kept });
   }
 
-  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 }

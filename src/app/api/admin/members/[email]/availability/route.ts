@@ -16,11 +16,11 @@ import type { Absence } from "@/lib/types";
  */
 export async function GET(_req: Request, ctx: { params: Promise<{ email: string }> }) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me || me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+  if (!me || me.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
   const company = await adminCompanyOf(me);
-  if (!company) return NextResponse.json({ error: "Keine Firma." }, { status: 404 });
+  if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 404 });
   const { email } = await ctx.params;
   const target = decodeURIComponent(email).toLowerCase();
   const members = await companyMembers(company.id);

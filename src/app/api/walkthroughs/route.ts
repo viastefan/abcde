@@ -46,7 +46,7 @@ async function storeWalkPhoto(email: string, walkId: string, dataUrl: unknown): 
 
 export async function GET() {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const walks = await listJson<Walkthrough>(walkPrefix(user.email));
   walks.sort((a, b) => b.startedAt.localeCompare(a.startedAt));
   return NextResponse.json({ walks });
@@ -55,7 +55,7 @@ export async function GET() {
 /** Rundgang starten. */
 async function runPost(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const title = cleanText(body.title, 120);
   if (!title) return NextResponse.json({ error: "Objektname wird gebraucht." }, { status: 400 });
@@ -77,7 +77,7 @@ async function runPost(req: Request) {
 /** addEntry | finish | delete */
 async function runPatch(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const id = String(body.id || "");
   const action = String(body.action || "");
@@ -158,7 +158,7 @@ async function runPatch(req: Request) {
     }
     return NextResponse.json({ walk });
   }
-  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 }
 
 export const POST = logged("objekt", runPost, (b) => `Rundgang begonnen${von(b.title)}`);

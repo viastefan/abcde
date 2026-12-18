@@ -27,7 +27,7 @@ import type { NotificationKind } from "@/lib/types";
  */
 export async function GET() {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const [subs, ios, prefs] = await Promise.all([listSubscriptions(user.email), listIosDevices(user.email), getPushPrefs(user.email)]);
   return NextResponse.json({
     configured: pushConfigured(),
@@ -42,7 +42,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = (await req.json().catch(() => ({}))) as {
     action?: string;
     subscription?: { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
@@ -100,5 +100,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: sent > 0, sent });
   }
 
-  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 }

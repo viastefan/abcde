@@ -22,9 +22,9 @@ async function ownCompany(): Promise<
   | { error: NextResponse }
 > {
   const user = await currentUser();
-  if (!user) return { error: NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 }) };
+  if (!user) return { error: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) };
   if (user.role !== "lead") {
-    return { error: NextResponse.json({ error: "Nur für Admins." }, { status: 403 }) };
+    return { error: NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 }) };
   }
   const me = await findUser(user.email);
   const company = me ? await companyOfUser(me) : null;

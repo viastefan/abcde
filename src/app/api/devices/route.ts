@@ -44,9 +44,9 @@ function localToday(): string {
 
 async function context() {
   const session = await currentUser();
-  if (!session) return { error: NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 }) };
+  if (!session) return { error: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) };
   const me = await findUser(session.email);
-  if (!me) return { error: NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 }) };
+  if (!me) return { error: NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 }) };
   const company = await companyOfUser(me);
   return { session, me, company };
 }
@@ -153,7 +153,7 @@ export async function POST(req: Request) {
   const ctx = await context();
   if ("error" in ctx) return ctx.error;
   const { me, company } = ctx;
-  if (!company) return NextResponse.json({ error: "Keine Firma gefunden." }, { status: 400 });
+  if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   const body = await req.json().catch(() => ({}));
   if (body.action === "defectNew") {
     if (me.memberRole === "client") return NextResponse.json({ error: "Das meldet das Team." }, { status: 403 });
@@ -169,7 +169,7 @@ export async function POST(req: Request) {
     if (!res.ok) await deleteJson(devicePath(company.id, fresh.id)).catch(() => undefined);
     return res;
   }
-  if (me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+  if (me.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
   const fields = cleanDeviceFields(body, company);
   if (!fields) {
     return NextResponse.json({ error: "Name und Art werden gebraucht." }, { status: 400 });
@@ -202,7 +202,7 @@ export async function PATCH(req: Request) {
   const ctx = await context();
   if ("error" in ctx) return ctx.error;
   const { me, company } = ctx;
-  if (!company) return NextResponse.json({ error: "Keine Firma gefunden." }, { status: 400 });
+  if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   const body = await req.json().catch(() => ({}));
   const id = String(body.id || "");
   if (!id) return NextResponse.json({ error: "Gerät fehlt." }, { status: 400 });
@@ -237,7 +237,7 @@ export async function PATCH(req: Request) {
       await notifyUser({ userEmail: company.ownerEmail, companyId: company.id, kind: "device.due", title: loan ? `${existing.name} ist unterwegs` : `${existing.name} ist zurück`, body: loan ? `${me.name.split(" ")[0]} hat es bis ${loan.until.slice(8)}.${loan.until.slice(5, 7)}. in ${loan.siteName}.` : `${me.name.split(" ")[0]} hat es zurückgebracht.` });
     return NextResponse.json({ device: withDue(saved || existing) });
   }
-  if (me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+  if (me.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
   if (action === "defectDone") {
     const at = new Date().toISOString();
     let who: DeviceDefect | undefined;
@@ -284,5 +284,5 @@ export async function PATCH(req: Request) {
     });
     return NextResponse.json({ device: withDue(updated) });
   }
-  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 }

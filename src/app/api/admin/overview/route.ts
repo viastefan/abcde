@@ -31,9 +31,9 @@ function sameDay(iso: string, dateStr: string): boolean {
  */
 export async function GET() {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   if (user.role !== "lead") {
-    return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
   }
   const me = await findUser(user.email);
   // companyOfUser statt nur companyOfOwner (BUG-FIX 13.12.2026, Stefan:

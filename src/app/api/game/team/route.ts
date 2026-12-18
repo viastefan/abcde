@@ -16,7 +16,7 @@ import { currentUser } from "@/lib/session";
  */
 async function ctx() {
   const session = await currentUser();
-  if (!session) return { error: NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 }) };
+  if (!session) return { error: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) };
   const me = await findUser(session.email);
   const company = me ? await companyOfUser(me) : null;
   if (!me || !company) return { error: NextResponse.json({ error: "Keine Firma zugeordnet." }, { status: 400 }) };

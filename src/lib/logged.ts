@@ -14,7 +14,7 @@ type Handler = (req: Request) => Promise<Response>;
 export function logged(area: string, run: (req: Request) => Promise<Response | undefined>, say: (b: Record<string, unknown>, d: Record<string, unknown>) => string | null): Handler {
   return async (req) => {
     const copy = req.clone();
-    const res = (await run(req)) || NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+    const res = (await run(req)) || NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
     if (!res.ok) return res;
     try {
       const body = ((await copy.json().catch(() => null)) || {}) as Record<string, unknown>;

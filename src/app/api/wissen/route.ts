@@ -14,7 +14,7 @@ const learnPath = (email: string) => `tmax/learn/${encodeURIComponent(email.toLo
 
 export async function GET() {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
   const company = me ? await companyOfUser(me) : null;
   const region = regionOf(company);
@@ -37,7 +37,7 @@ export async function GET() {
 /** Kurs abgeschlossen. */
 export async function POST(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const id = String(body.course || "");
   if (!COURSES.some((c) => c.id === id)) return NextResponse.json({ error: "Diesen Kurs gibt es nicht." }, { status: 404 });

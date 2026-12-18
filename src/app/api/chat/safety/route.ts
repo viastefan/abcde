@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   const ctx = await chatContext();
   if ("error" in ctx) return ctx.error;
   const { me, company } = ctx;
-  if (!company) return NextResponse.json({ error: "Keine Firma gefunden." }, { status: 400 });
+  if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const s = (v: unknown) => (typeof v === "string" ? v : "");
   try {
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
       await decideReport(lead.id, ctx.people.map((p) => p.email), me, s(b.id), b.remove === true);
       return NextResponse.json({ ok: true });
     }
-    return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+    return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Das hat nicht geklappt." }, { status: 400 });
   }

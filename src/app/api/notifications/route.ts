@@ -27,7 +27,7 @@ type Action = (typeof ACTIONS)[number];
 
 export async function GET(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const url = new URL(req.url);
   const boxParam = url.searchParams.get("box") || "inbox";
   const box = (BOXES as string[]).includes(boxParam) ? (boxParam as NotificationBox | "all") : "inbox";
@@ -67,7 +67,7 @@ function apply(n: AppNotification, action: Action, now: string): AppNotification
 
 export async function PATCH(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Das hat nicht geklappt. Bitte versuche es noch einmal." }, { status: 400 });
   const raw = String(body.action || "");
@@ -87,7 +87,7 @@ export async function PATCH(req: Request) {
   }
 
   if (!(ACTIONS as readonly string[]).includes(action)) {
-    return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+    return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
   }
   const ids = (Array.isArray(body.ids) ? body.ids : [body.id])
     .map((x) => String(x ?? ""))
