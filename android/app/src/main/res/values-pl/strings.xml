@@ -175,6 +175,8 @@
     <string name="code_label">6-cyfrowy kod</string>
     <string name="your_name">Twoje imię i nazwisko</string>
     <string name="need_name">Dla tego adresu nie ma jeszcze konta. Podaj imię i nazwisko, a wyślemy nowy kod.</string>
+    <string name="google_button">Zaloguj się przez Google</string>
+    <string name="google_failed">Logowanie przez Google nie udało się. Użyj kodu z e-maila.</string>
     <string name="sign_in">Zaloguj się</string>
     <string name="resend_code">Wyślij nowy kod</string>
     <string name="other_email">Inny adres e-mail</string>

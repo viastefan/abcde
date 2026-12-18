@@ -151,6 +151,13 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     suspend fun demoLogin(asWorker: Boolean): OkResponse =
         call(OkResponse.serializer(), "POST", "api/auth/demo", buildJsonObject { put("as", if (asWorker) "worker" else "admin") })
 
+    /** GET /api/auth/providers — ist die Anmeldung mit Google eingerichtet? */
+    suspend fun providers(): ProvidersResponse = call(ProvidersResponse.serializer(), "GET", "api/auth/providers")
+
+    /** POST /api/auth/native { code, verifier } — Einmal-Code aus der Google-Anmeldung gegen eine Sitzung. */
+    suspend fun nativeLogin(code: String, verifier: String): OkResponse =
+        call(OkResponse.serializer(), "POST", "api/auth/native", buildJsonObject { put("code", code); put("verifier", verifier) })
+
     /** POST /api/auth/logout — beendet die Sitzung auch serverseitig. */
     suspend fun logout() {
         runCatching { raw("POST", "api/auth/logout") }

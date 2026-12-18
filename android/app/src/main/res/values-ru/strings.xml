@@ -175,6 +175,8 @@
     <string name="code_label">Код из 6 цифр</string>
     <string name="your_name">Твоё имя</string>
     <string name="need_name">Для этого адреса ещё нет аккаунта. Укажи имя, и мы пришлём новый код.</string>
+    <string name="google_button">Войти через Google</string>
+    <string name="google_failed">Не удалось войти через Google. Используйте код из письма.</string>
     <string name="sign_in">Войти</string>
     <string name="resend_code">Отправить новый код</string>
     <string name="other_email">Другой адрес</string>

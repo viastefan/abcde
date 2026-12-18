@@ -1,6 +1,7 @@
 package de.schifta.app.ui
 
 import de.schifta.app.core.Connectors
+import de.schifta.app.core.GoogleLogin
 import de.schifta.app.core.AvenLine
 import de.schifta.app.core.AiTokenMade
 import de.schifta.app.core.AiStatus
@@ -289,6 +290,31 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** „Demo ansehen": Beispieldaten, als Mitarbeiter oder als Leitung. */
     suspend fun demoLogin(asWorker: Boolean): UiText? = signIn(demo = true) { api.demoLogin(asWorker) }
+
+    /** Ist „Mit Google anmelden" eingerichtet? Nur dann zeigt die App die Taste. */
+    suspend fun googleAvailable(): Boolean = runCatching { api.providers().google }.getOrDefault(false)
+
+    private val _googleError = MutableStateFlow<UiText?>(null)
+    val googleError: StateFlow<UiText?> = _googleError
+    private var googleListening = false
+
+    /** Nimmt den Rückweg aus dem Browser entgegen und meldet an. Einmal beim Start der Activity aufrufen. */
+    fun listenGoogle() {
+        if (googleListening) return
+        googleListening = true
+        viewModelScope.launch {
+            GoogleLogin.result.collect { r ->
+                if (r == null) return@collect
+                _googleError.value = null
+                val failure = when (r) {
+                    is GoogleLogin.Result.Code -> signIn(demo = false) { api.nativeLogin(r.code, r.verifier) }
+                    GoogleLogin.Result.Failed -> UiText.Res(R.string.google_failed)
+                }
+                GoogleLogin.consume()
+                _googleError.value = failure
+            }
+        }
+    }
 
     suspend fun requestCode(email: String): UiText? = try {
         api.requestCode(email)
