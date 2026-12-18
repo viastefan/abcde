@@ -186,6 +186,8 @@ struct ChatThreadView: View {
         .safeAreaInset(edge: .bottom) { foot }
         .navigationTitle(person.displayName)
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { state.hideSearch = true }
+        .onDisappear { state.hideSearch = false }
         .toolbar {
             if !person.isRoom, !blocked {
                 ToolbarItem(placement: .topBarTrailing) {

@@ -106,7 +106,7 @@ struct MainTabView: View {
         }
         .toolbar(AppConfig.useSidebar ? .hidden : .automatic, for: .tabBar)
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .overlay(alignment: .bottom) { if state.lens != .client, !state.isFree, !state.needsWay { MiniSearch() } }
+        .overlay(alignment: .bottom) { if state.lens != .client, !state.isFree, !state.needsWay, !state.hideSearch { MiniSearch() } }
         .overlay { if state.lens != .client, !state.isFree, !state.needsWay { AvenPullHost() } }
         .overlay { ProfilePanel() }
         .onChange(of: state.selectedTab) { _, _ in Haptics.select() }

@@ -65,6 +65,8 @@ final class AppState: ObservableObject {
     @Published var schedule: [ScheduleEntry] = []
     @Published var inboxUnread: Int = 0
     @Published var chatUnread: Int = 0
+    /// Seiten mit eigenem Eingabefeld unten (Chat-Gespräch): die Such-Kapsel bleibt weg, sonst liegt sie über dem Feld.
+    @Published var hideSearch = false
     @Published var isDemo: Bool
     @Published var theme: AppTheme
     @Published var busyShift: Bool = false
