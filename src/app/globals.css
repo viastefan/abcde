@@ -5360,3 +5360,15 @@ html.has-accent.dark .bg-live.text-white, html.has-accent.dark .bg-live .text-wh
 /* 17.12.2026 19:37 — Laden: das S steht ruhig, nichts malt sich */
 .ll, .ll.is-once { animation: none !important; }
 .ll-licht { display: none; }
+
+/* ===== 18.12. 01:30 Login am Handy (Stefan): Wortmarke oben links weg (das S steht ja mittig), S kleiner und
+   höher, ruhiges Schweben, damit es nie an die untere Karte stößt. ===== */
+@media (max-width: 1023px) {
+  .au-root .au-brand { display: none !important; }
+  .au-root .au-iris { height: 44svh !important; padding-top: calc(var(--au-safe-top, 0px) + 8px) !important; }
+  .au-root .au-iris > * { transform: scale(.66); transform-origin: 50% 50%; }
+  .au-root .au-iris > * > * { animation: au-schweben 5.5s ease-in-out 1.2s infinite; }
+  .au-root .au-iris::before { width: 300px !important; height: 300px !important; }
+}
+@keyframes au-schweben { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .au-root .au-iris > * > * { animation: none !important; } }
