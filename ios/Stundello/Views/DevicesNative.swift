@@ -474,7 +474,7 @@ private struct DeviceDefectSheet: View {
             if let device {
                 Text([device.name, device.siteName ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.body).foregroundStyle(Palette.soft)
             } else {
-                TextField(T("Welches Gerät? Zum Beispiel Staubsauger"), text: $name).fieldStyle()
+                TextField(T("Welches Gerät? (z. B. Staubsauger)"), text: $name).fieldStyle()
             }
             DefectVideoPick(video: $video, busy: busy, progress: progress)
             if video == nil { PhotoPickCard(image: $photo, label: T("Oder Foto aufnehmen")) }

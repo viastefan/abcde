@@ -679,9 +679,16 @@ export default function AuthForm({
                   <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
               </button>
-              <h1 id="au-title" className="au-title" aria-label={title}>
-                <span>{titleParts[0]}</span> <span className="au-title-dim">{titleParts[1]} <span className={step === "code" ? "break-all" : undefined}>{titleParts[2]}</span></span>
-              </h1>
+              {step === "code" ? (
+                <>
+                  <h1 id="au-title" className="au-title" aria-label={title}>{titleParts[0]}</h1>
+                  <p className="au-code-sub">{t("auth.codeSub")} <b>{email}</b></p>
+                </>
+              ) : (
+                <h1 id="au-title" className="au-title" aria-label={title}>
+                  <span>{titleParts[0]}</span> <span className="au-title-dim">{titleParts[1]} <span>{titleParts[2]}</span></span>
+                </h1>
+              )}
             </div>
 
             <form onSubmit={submit} noValidate className="au-form" autoComplete="on">

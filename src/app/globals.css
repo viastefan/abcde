@@ -5372,3 +5372,6 @@ html.has-accent.dark .bg-live.text-white, html.has-accent.dark .bg-live .text-wh
 }
 @keyframes au-schweben { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .au-root .au-iris > * > * { animation: none !important; } }
+/* Code-Schritt (Stefan, 17.12.2026): große Überschrift „Code eingeben.“, darunter klein, wohin der Code ging. */
+.au-code-sub{margin:10px 0 0;font-size:15px;font-weight:500;line-height:1.4;color:var(--au-faint);overflow-wrap:anywhere}
+.au-code-sub b{font-weight:700;color:inherit;filter:brightness(1.25)}

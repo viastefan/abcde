@@ -234,7 +234,7 @@ struct PushSettingsRow: View {
         Button { Haptics.tap(); open = true } label: {
             Card(padding: 8) {
                 // Dieselbe Zeile wie alle anderen in „Mehr", nichts größer.
-                RowLabel(symbol: "bell.fill", title: T("Push-Benachrichtigungen"), value: reminders.prefs.on && !reminders.denied ? T("An") : T("Aus"), showsChevron: true)
+                RowLabel(symbol: "bell.fill", title: T("Benachrichtigungen"), value: reminders.prefs.on && !reminders.denied ? T("An") : T("Aus"), showsChevron: true)
                     .padding(.horizontal, 12)
             }
         }
@@ -242,7 +242,7 @@ struct PushSettingsRow: View {
         .sheet(isPresented: $open) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    (Text(T("Push-Benachrichtigungen.")).foregroundStyle(Palette.ink) + Text(" ") + Text(T("Du entscheidest, wann sich Stundello meldet.")).foregroundStyle(Palette.soft))
+                    (Text(T("Benachrichtigungen.")).foregroundStyle(Palette.ink) + Text(" ") + Text(T("Du entscheidest, wann sich Stundello meldet.")).foregroundStyle(Palette.soft))
                         .font(.pt(28, .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
                     ReminderSettings()
                     PushGroups()
@@ -268,7 +268,7 @@ struct ReminderSettings: View {
                     HStack(spacing: 14) {
                         Image("i3d-glocke").resizable().scaledToFit().frame(width: 34, height: 34)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(T("Push auf diesem iPhone")).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                            Text(T("Benachrichtigungen auf diesem iPhone")).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                             Text(reminders.prefs.on ? T("An") : T("Aus")).font(Typo.small).foregroundStyle(Palette.soft)
                         }
                     }
