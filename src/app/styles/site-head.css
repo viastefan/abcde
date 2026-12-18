@@ -5983,3 +5983,47 @@ html.is-sub:not(#_):not(#__):not(#___) .site-scope main :is(.rounded-card, artic
 /* Regel Stefan: Erfolgs-Haken nie in einem Kreis. */
 html:not(#_):not(#__) .site-scope main .s2-log .s2-ok { width: auto !important; height: auto !important; border-radius: 0 !important; background: none !important; color: #18a058 !important; }
 html:not(#_):not(#__) .site-scope main .s2-log .s2-ok svg { width: 14px; height: 14px; }
+/* Anfrage gesendet: nur der Haken, kein Kreis (Regel Stefan). */
+html:not(#_) .af-okring { width: auto !important; height: auto !important; border-radius: 0 !important; background: none !important; color: #1faa5b !important; animation: af-hk .4s ease both !important; }
+html:not(#_) .af-okring svg { width: 30px; height: 30px; }
+@keyframes af-hk { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { html:not(#_) .af-okring { animation: none !important; } }
+
+/* Fragen-Listen auf Marktplatz und Gebäudereinigung: gleicher ruhiger Aufklapp-Stil wie auf der Fragen-Seite. */
+html:not(#_):not(#__) .site-scope .mp-faq details { margin: 0 !important; padding: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; border-top: 1px solid rgba(13,23,66,.08); max-width: 860px; }
+html:not(#_):not(#__) .site-scope .mp-faq details:last-of-type { border-bottom: 1px solid rgba(13,23,66,.08); }
+html:not(#_):not(#__) .site-scope .mp-faq h2 { margin-bottom: 18px; }
+html:not(#_):not(#__) .site-scope .mp-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0 !important; list-style: none; cursor: pointer; font-size: 16.5px !important; font-weight: 640 !important; color: #0d1742; outline: none !important; }
+html:not(#_):not(#__) .site-scope .mp-faq summary::-webkit-details-marker { display: none; }
+html:not(#_):not(#__) .site-scope .mp-faq summary::after { content: "+"; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 99px; background: rgba(13,23,66,.05); font-size: 17px; font-weight: 500; line-height: 1; transition: transform .3s cubic-bezier(.32,.72,0,1), background .2s, color .2s; }
+html:not(#_):not(#__) .site-scope .mp-faq details[open] summary::after { transform: rotate(45deg); background: #0d1742; color: #fff; }
+html:not(#_):not(#__) .site-scope .mp-faq details > p { margin: 0 0 18px; padding-right: 44px; font-size: 15.5px; line-height: 1.6; color: rgba(13,23,66,.72); }
+html.dark:not(#_):not(#__) .site-scope .mp-faq details { border-color: rgba(255,255,255,.1); }
+html.dark:not(#_):not(#__) .site-scope .mp-faq summary { color: #fff; }
+html.dark:not(#_):not(#__) .site-scope .mp-faq details > p { color: rgba(255,255,255,.7); }
+html.dark:not(#_):not(#__) .site-scope .mp-faq summary::after { background: rgba(255,255,255,.08); }
+html.dark:not(#_):not(#__) .site-scope .mp-faq details[open] summary::after { background: #fff; color: #0d1742; }
+
+/* Download-Seite neu: zwei klare Karten mit Symbol, Store-Knöpfe im Handy-Teil. */
+html:not(#_) .site-scope .dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: clamp(32px, 5vw, 56px); }
+html:not(#_) .site-scope .dl-karte { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(24px, 3vw, 36px); border-radius: 6px; background: #fff; box-shadow: 0 1px 1px rgba(13,23,66,.03), 0 6px 18px -14px rgba(13,23,66,.09), inset 0 0 0 1px rgba(13,23,66,.06); }
+html:not(#_) .site-scope .dl-ic { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 20px; border-radius: 6px; background: rgba(13,23,66,.05); color: #0d1742; }
+html:not(#_) .site-scope .dl-h { margin: 0; font-size: clamp(22px, 2vw, 26px) !important; font-weight: 700; letter-spacing: -.02em; line-height: 1.15 !important; color: #0d1742; }
+html:not(#_) .site-scope .dl-karte p { flex: 1; }
+html:not(#_) .site-scope .dl-fuss { display: flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 14px; color: rgba(13,23,66,.55); }
+@media (max-width: 760px) { html:not(#_) .site-scope .dl-grid { grid-template-columns: 1fr; } html:not(#_) .site-scope .dl-fuss { align-items: flex-start; } html:not(#_) .site-scope .dl-fuss svg { margin-top: 3px; flex: none; } }
+html.dark:not(#_) .site-scope .dl-karte { background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+html.dark:not(#_) .site-scope .dl-ic { background: rgba(255,255,255,.08); color: #fff; }
+html.dark:not(#_) .site-scope .dl-h { color: #fff; }
+html.dark:not(#_) .site-scope .dl-fuss { color: rgba(255,255,255,.55); }
+
+/* Footer-Ausbruch auch, wenn er noch in einem Abstands-Block steckt. */
+html:not(#_) .site-scope main[class*="max-w-"] div > footer.site-foot, html:not(#_) .site-scope main [class*="max-w-"] div > footer.site-foot {
+  width: calc(100vw - var(--sbw, 0px)) !important; max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; position: relative; left: 50%; transform: translateX(-50%);
+}
+/* Blog: Städte-Liste am Handy kompakter (kleine Textlinks statt großer Kacheln). */
+@media (max-width: 760px) {
+  html:not(#_) .site-scope .st-list .st-chips { gap: 6px 14px !important; }
+  html:not(#_) .site-scope .st-list .st-chips a { padding: 0 !important; height: auto !important; background: none !important; box-shadow: none !important; font-size: 14.5px !important; font-weight: 560 !important; color: rgba(13,23,66,.72) !important; }
+  html.dark:not(#_) .site-scope .st-list .st-chips a { color: rgba(255,255,255,.72) !important; }
+}
