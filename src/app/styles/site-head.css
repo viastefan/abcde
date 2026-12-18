@@ -6157,3 +6157,11 @@ html.dark:not(#_) .site-scope .ab-los { box-shadow: inset 0 0 0 1px rgba(255,255
 /* Kontakt: Abschnittsüberschrift war mit 66px größer als die H1. */
 html.is-sub:not(#_):not(#__):not(#___):not(#____) .site-scope main h2.mx-auto { font-size: clamp(30px, 2.8vw, 40px) !important; line-height: 1.08 !important; }
 @media (max-width: 760px) { html.is-sub:not(#_):not(#__):not(#___):not(#____) .site-scope main h2.mx-auto { font-size: clamp(25px, 7vw, 29px) !important; } }
+
+/* ===== 18.12. 18:15 Stefan: „sehe keine Änderung" — die Startseiten-Überschrift hatte innen noch 800. Jetzt wirklich dünner;
+   Info-Banner etwas höher. ===== */
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(h1, h2, h3) :is(span, b, strong, em):not(.hl-chip):not([class*="chip"]) { font-weight: inherit !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main h1.hero-h1 { font-weight: 650 !important; letter-spacing: -.035em !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(.hero-sub, .hero-with, .hero-aven-line, p:has(> .hero-aven)) { font-weight: 560 !important; }
+html:not(#_):not(#__):not(#___) .site-scope .site-bar { padding-top: 9px !important; padding-bottom: 9px !important; min-height: 48px; }
+@media (max-width: 760px) { html:not(#_):not(#__):not(#___) .site-scope .site-bar { padding-top: 12px !important; padding-bottom: 12px !important; } }
