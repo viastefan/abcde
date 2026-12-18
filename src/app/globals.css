@@ -5360,3 +5360,7 @@ html.has-accent.dark .bg-live.text-white, html.has-accent.dark .bg-live .text-wh
 /* 17.12.2026 19:37 — Laden: das S steht ruhig, nichts malt sich */
 .ll, .ll.is-once { animation: none !important; }
 .ll-licht { display: none; }
+
+/* Code-Schritt (Stefan, 17.12.2026): große Überschrift „Code eingeben.“, darunter klein, wohin der Code ging. */
+.au-code-sub{margin:10px 0 0;font-size:15px;font-weight:500;line-height:1.4;color:var(--au-faint);overflow-wrap:anywhere}
+.au-code-sub b{font-weight:700;color:inherit;filter:brightness(1.25)}

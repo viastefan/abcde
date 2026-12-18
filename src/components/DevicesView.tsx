@@ -350,7 +350,7 @@ function ReportForm({ d, site, onSent }: { d: Row | null; site?: string; onSent:
   return (
     <div className="dv-f">
       <h2>Was ist kaputt?</h2>
-      {d ? <p>{d.name}{d.siteName ? `, ${d.siteName}` : ""}</p> : <input className="dv-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="Welches Gerät? Zum Beispiel Staubsauger" aria-label="Welches Gerät?" />}
+      {d ? <p>{d.name}{d.siteName ? `, ${d.siteName}` : ""}</p> : <input className="dv-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="Welches Gerät? (z. B. Staubsauger)" aria-label="Welches Gerät?" />}
       {preview ? (
         <div className="dv-vid">
           <video src={preview} controls playsInline preload="metadata" aria-label="Dein Video" />
