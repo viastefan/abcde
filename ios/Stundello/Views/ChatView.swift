@@ -31,6 +31,8 @@ struct ChatListView: View {
                             text: T("Der Chat verbindet dich mit den Menschen in deiner Firma.")
                         )
                     }
+                    // Beim Laden nie eine leere Seite: ruhige Platzhalter statt schwarzer Fläche.
+                    if !loaded && conversations.isEmpty { SkeletonCards(count: 5, height: 84) }
                     ChatReportsSection()
                     if visible.contains(where: \.person.isRoom) { SectionTitle(text: T("Gruppen")) }
                     ForEach(visible.sorted { $0.person.isRoom && !$1.person.isRoom }) { convo in
