@@ -348,19 +348,20 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
                             onClick = { show(item) },
                         )
                         .semantics { this.selected = selected }
-                        .defaultMinSize(minHeight = 56.dp)
-                        .padding(vertical = 5.dp, horizontal = 2.dp),
+                        // Leichter (Stefan, 19.12.2026): flacher, Schrift eine Stufe kleiner, nur der gewählte Reiter kräftig.
+                        .defaultMinSize(minHeight = 50.dp)
+                        .padding(vertical = 4.dp, horizontal = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Box {
-                        Icon(painterResource(item.icon), contentDescription = null, tint = if (selected) c.ink else c.faint, modifier = Modifier.size(25.dp))
+                        Icon(painterResource(item.icon), contentDescription = null, tint = if (selected) c.ink else c.faint, modifier = Modifier.size(23.dp))
                         if (news(item)) StatusDot(c.accent, Modifier.align(Alignment.TopEnd), size = 9.dp)
                     }
                     Text(
                         stringResource(item.label),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, lineHeight = 16.sp),
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         color = if (selected) c.ink else c.faint,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

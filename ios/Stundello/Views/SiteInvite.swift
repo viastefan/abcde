@@ -192,16 +192,16 @@ struct SiteSetupRows: View {
     private func row(_ symbol: String, _ title: String, _ sub: String, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); go() } label: {
             HStack(spacing: 12) {
-                Image(systemName: symbol).font(.mark(16, .bold)).foregroundStyle(.white).frame(width: 40, height: 40).background(Color.white.opacity(0.18), in: Circle())
+                Image(systemName: symbol).font(.mark(16, .bold)).foregroundStyle(Palette.ink).frame(width: 40, height: 40).background(Palette.ink.opacity(0.07), in: Circle())
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(Typo.strong).foregroundStyle(.white).lineLimit(1).truncationMode(.middle)
-                    Text(sub).font(Typo.small).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
+                    Text(title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).truncationMode(.middle)
+                    Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
                 }
                 Spacer(minLength: 6)
-                Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(.white.opacity(0.7))
+                Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.soft)
             }
             .padding(.leading, 10).padding(.trailing, 18).frame(minHeight: 60)
-            .background(Color.white.opacity(0.14), in: Capsule()).contentShape(Capsule())
+            .background(Palette.ink.opacity(0.07), in: Capsule()).contentShape(Capsule())
         }
         .buttonStyle(PressStyle())
     }

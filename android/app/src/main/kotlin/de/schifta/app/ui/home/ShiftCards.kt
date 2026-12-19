@@ -2,6 +2,7 @@ package de.schifta.app.ui.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +37,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.lerp
@@ -60,19 +64,37 @@ import kotlinx.coroutines.delay
 
 private val CardCorner = RoundedCornerShape(30.dp)
 
+/**
+ * Ruhige Karte (Stefan, 19.12.2026): helle Fläche mit Tinte statt einer ganz gefärbten Karte, wie im Web und
+ * auf dem iPhone. Die Farbe des Objekts ist nur ein Schein in der Ecke; läuft die Schicht, trägt der Rand die Farbe.
+ */
 @Composable
-private fun ColorCard(color: Color, calm: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(CardCorner).background(cardWave(color, calm)).padding(20.dp), content = content)
+private fun ColorCard(color: Color, calm: Boolean = false, live: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    val c = Schifta.colors
+    val glow = color.copy(alpha = if (live) 0.24f else 0.15f)
+    val edge = color.copy(alpha = if (!live) 0f else if (calm) 0.3f else 0.72f)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(CardCorner)
+            .background(c.paper)
+            .drawBehind { drawRect(Brush.radialGradient(listOf(glow, Color.Transparent), center = Offset(size.width, 0f), radius = size.width * 0.9f)) }
+            .border(2.dp, edge, CardCorner)
+            .padding(20.dp),
+        content = content,
+    )
 }
 
-/** Taste auf der farbigen Karte: weiß gefüllt oder als heller Hauch. */
+/** Taste auf der Karte: gefüllt in Tinte oder ruhig grau. [tint] bleibt für Aufrufer, färbt aber nichts mehr. */
 @Composable
 private fun CardKey(text: String, tint: Color, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = true, enabled: Boolean = true, loading: Boolean = false, leading: @Composable (RowScope.(Color) -> Unit)? = null) {
-    val fg = if (filled) tint else Color.White
+    // Haupttaste in Tinte, Nebentaste als ruhige graue Fläche; die Objektfarbe färbt keine Tasten mehr.
+    val c = Schifta.colors
+    val fg = if (filled) c.buttonFg else c.ink
     Row(
         modifier
             .clip(CircleShape)
-            .background(if (filled) Color.White else Color.White.copy(alpha = 0.2f))
+            .background(if (filled) c.buttonBg else c.fill)
             .clickable(enabled = enabled && !loading, role = Role.Button, onClick = onClick)
             .heightIn(min = 60.dp)
             .padding(horizontal = 18.dp, vertical = 12.dp),
@@ -126,11 +148,12 @@ private fun SitePlace(name: String, site: JobSite?) {
 @Composable
 private fun CardHead(name: String, sub: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        SiteMark(name, size = 58.dp, onColor = true)
+        val c = Schifta.colors
+        SiteMark(name, size = 58.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.headlineSmall, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(sub, style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.85f))
+            Text(name, style = MaterialTheme.typography.headlineSmall, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(sub, style = MaterialTheme.typography.titleSmall, color = c.soft)
         }
     }
 }
@@ -160,7 +183,8 @@ fun ActiveCard(shift: Shift, busy: Boolean, onPause: () -> Unit, onResume: () ->
     val name = shift.label.orEmpty().trim()
     val paused = shift.isPaused
     val color = LocalSites.current.color(name)
-    ColorCard(color, calm = paused) {
+    val c = Schifta.colors
+    ColorCard(color, calm = paused, live = true) {
         CardHead(
             name.ifBlank { stringResource(R.string.my_shift) },
             if (paused) stringResource(R.string.paused_since, Fmt.time(shift.openBreakStart)) else stringResource(R.string.running_since, Fmt.time(shift.startAt)),
@@ -168,15 +192,15 @@ fun ActiveCard(shift: Shift, busy: Boolean, onPause: () -> Unit, onResume: () ->
         Text(
             Fmt.clock(shift.netMs(now)),
             style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
-            color = Color.White.copy(alpha = if (paused) 0.55f else 1f),
+            color = c.ink.copy(alpha = if (paused) 0.55f else 1f),
             maxLines = 1,
             modifier = Modifier.padding(top = 16.dp),
         )
         shift.breakMs(now).takeIf { it >= 60_000 }?.let {
-            Text(stringResource(R.string.break_total, Fmt.duration(it)), style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.85f))
+            Text(stringResource(R.string.break_total, Fmt.duration(it)), style = MaterialTheme.typography.titleSmall, color = c.soft)
         }
         Spacer(Modifier.size(18.dp))
-        CardKey(stringResource(R.string.report_special), lerp(color, Color.Black, 0.22f), onSpecial, Modifier.fillMaxWidth(), enabled = !busy)
+        CardKey(stringResource(R.string.report_special), color, onSpecial, Modifier.fillMaxWidth(), filled = false, enabled = !busy)
         Spacer(Modifier.size(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             CardKey(stringResource(if (paused) R.string.resume else R.string.pause), color, if (paused) onResume else onPause, Modifier.weight(1f), filled = false, enabled = !busy) {

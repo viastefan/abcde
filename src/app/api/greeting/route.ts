@@ -1,3 +1,4 @@
+import { tasksFor } from "@/lib/task-index";
 import { entriesAt, shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
@@ -83,7 +84,8 @@ export async function GET(req: Request) {
 
   const [myShifts, allTasksRaw, myEntriesAll] = await Promise.all([
     listJson<Shift>(shiftPrefix(me.email)),
-    listJson<Task>("tmax/tasks/"),
+    // Nur die eigene Firma und die eigenen Aufgaben, nicht die aller Firmen (19.12.2026).
+    tasksFor({ companyIds: company ? [company.id] : [], email: me.email }),
     listJson<ScheduleEntry>(schedulePrefix(me.email)),
   ]);
   const myActive = myShifts.find((s) => s.status === "running" || s.status === "paused") || null;

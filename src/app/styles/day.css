@@ -625,3 +625,37 @@ html.dark { --color-danger: #ff8378; }
 .pf .pk2 { margin-bottom: 18px; }
 /* Farbsystem (19.12.2026): PDF-Blätter alle in Tinte, nicht mehr blau, grün, gelb, violett. */
 .pdf-sheet { --tone: var(--color-ink) !important; }
+
+/* ── Ruhige Objektkarte (Stefan, 19.12.2026, 16:27 Uhr) ───────────────────────────────
+   Die Karte der Schicht ist nicht mehr ganz in der Farbe des Objekts gefüllt (wirkte
+   kindisch). Sie ist eine ruhige graue Fläche mit Tinte; die Farbe des Objekts ist nur
+   noch ein Signal: ein weicher Schein in der Ecke, das Zeichen des Objekts und, sobald
+   die Schicht läuft, ein feiner farbiger Rand. Farbe heißt damit „hier lebt etwas“. */
+.dc-card, .dc-card.is-paused {
+  --dc-surface: #f5f6f8;
+  color: var(--color-ink);
+  background:
+    radial-gradient(110% 85% at 100% 0%, color-mix(in srgb, var(--obj) 15%, transparent) 0%, transparent 62%),
+    var(--dc-surface);
+  box-shadow: none;
+  transition: box-shadow .5s, background .5s;
+}
+.dark .dc-card, .dark .dc-card.is-paused { --dc-surface: #0e1526; }
+/* Läuft: der Rand trägt die Farbe, der Schein wird kräftiger. */
+.dc-card:not(.is-idle) {
+  background:
+    radial-gradient(120% 95% at 100% 0%, color-mix(in srgb, var(--obj) 24%, transparent) 0%, transparent 66%),
+    var(--dc-surface);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--obj) 72%, transparent);
+}
+.dc-card.is-paused { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--obj) 30%, transparent); }
+.dc-waves { display: none !important; }
+.dc-card .dc-go, .dc-card .dc-btns button.is-main, .dc-card .dc-chips button.is-on { background: var(--color-ink); color: var(--color-paper); box-shadow: none; }
+.dc-card .dc-btns button, .dc-card .dc-chips button, .dc-card .dc-setup button { color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
+.dc-card .dc-btns button:hover, .dc-card .dc-chips button:hover, .dc-card .dc-setup button:hover { background: color-mix(in srgb, var(--color-ink) 12%, transparent); }
+.dc-card .dc-btns button.is-main:hover, .dc-card .dc-chips button.is-on:hover { background: var(--color-ink); }
+.dc-card .dc-setup i, .dc-card .dc-break { background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
+.dc-card .dc-pill { color: color-mix(in srgb, var(--obj) 80%, var(--color-ink)); background: color-mix(in srgb, var(--obj) 13%, transparent); box-shadow: none; }
+.dc-card .dc-faces > span { box-shadow: 0 0 0 2.5px var(--dc-surface); }
+.dc-card .oi-mark { box-shadow: 0 0 0 2.5px var(--dc-surface); }
+.dc-card .dc-pick .lp-input.lp-input { background: var(--color-paper); color: var(--color-ink); }
