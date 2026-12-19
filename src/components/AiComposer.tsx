@@ -2031,7 +2031,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
             ) : (
               <ul className="mt-3 flex flex-col gap-3">
                 {decisions.decisions.map((d) => (
-                  <li key={d.id} className="border-b border-divider pb-3 last:border-0 last:pb-0">
+                  <li key={d.id} className="pb-3 last:pb-0">
                     <p className="text-[15px] font-semibold leading-[1.4]">{d.title}</p>
                     <p className="mt-0.5 text-sm text-soft">
                       {d.project}
@@ -2385,7 +2385,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
             { label: "Foto", run: () => photoRef.current?.click() },
             { label: "Foto aufnehmen", run: () => cameraRef.current?.click() },
           ].map((item, i) => (
-            <li key={item.label} className={i > 0 ? "border-t border-divider" : ""}>
+            <li key={item.label} className={i > 0 ? "pt-1" : ""}>
               <button
                 type="button"
                 onClick={() => {

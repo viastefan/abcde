@@ -79,17 +79,17 @@
   --color-ink: #0d1742; /* Text: tiefes Tinten-Schwarz */
   --color-soft: #56607d; /* Sekundärtext — warmes Grau, klar lesbar (≈7:1) */
   --color-faint: #69728f; /* leiseste Stufe — nur Platzhalter/Großes */
-  --color-line: #e3e8f3; /* Karten-Ringe, Eingabe-Ränder */
-  --color-divider: #e9edf6; /* feine Trennflächen zwischen Zeilen */
-  --color-fill: #f1f4fa; /* Sekundärflächen, Eingabefelder, Chips */
+  --color-line: #eceef3; /* Karten-Ringe, Eingabe-Ränder */
+  --color-divider: #f0f1f5; /* feine Trennflächen zwischen Zeilen */
+  --color-fill: #f3f4f7; /* Sekundärflächen, Eingabefelder, Chips */
   --color-accent: #0d1742; /* EIN Akzent — nur funktional (laufende Session, Senden); seit 11. Dez. 2026 = Primär, ersetzt das alte System-Blau #0a60e8 */
   --color-primary: #0d1742; /* PRIMÄR (Farb-Ausbau): Start-Knopf, Fortschritts-Ring, aktive Zustände, Senden */
-  --color-field: #e9edf6; /* Farbfläche Mint (13.12.2026, 22:23 Uhr: Stefan stellt von Blau auf die Petrol-/Mint-Kombi um, Vorlage matchwerk.vercel.app) — Text darauf = inkfix */
+  --color-field: #eceef3; /* Farbfläche Mint (13.12.2026, 22:23 Uhr: Stefan stellt von Blau auf die Petrol-/Mint-Kombi um, Vorlage matchwerk.vercel.app) — Text darauf = inkfix */
   --color-petrol: #0d1742; /* tiefe Abschnittsfarbe (Vorlage gemessen) — Text darauf weiß, Akzent Mint */
-  --color-primary-soft: #e6ebf5; /* Tönung der Farbfläche (35 % Field auf Creme) — getönte Karten (Stundenzettel-Karte) */
-  --color-primary-faint: #f4f6fb; /* leiseste Tönung (20 % Field auf Creme) — Kachel-/Chip-Gründe */
+  --color-primary-soft: #eceef3; /* Tönung der Farbfläche (35 % Field auf Creme) — getönte Karten (Stundenzettel-Karte) */
+  --color-primary-faint: #f5f6f8; /* leiseste Tönung (20 % Field auf Creme) — Kachel-/Chip-Gründe */
   --color-secondary: #56607d; /* SEKUNDÄR: zweite Akzentfamilie (Kacheln, Chips, Plan-Markierung) */
-  --color-secondary-soft: #e9edf6; /* Flächen-Tönung (50 % Field auf Creme) — ersetzt die alte Violett-Tönung in Flächen */
+  --color-secondary-soft: #eceef3; /* Flächen-Tönung (50 % Field auf Creme) — ersetzt die alte Violett-Tönung in Flächen */
   --color-live: #0a60e8; /* Status: eingestempelt / anwesend / erledigt (Azur — kein Grün, 14.12.2026) */
   --color-pause: #56607d; /* Status: Pause — ORANGE-VERBOT (11.12.2026): Sekundär-Violett statt Amber */
   --color-danger: #dc2626; /* funktionale Statusfarbe (dringend, Fehler, Löschen) */

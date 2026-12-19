@@ -102,7 +102,7 @@ export default function EarningsCard({ page = false, hideForLead = false }: { pa
         Löhne {monthName(data.month)}. <span className="text-soft">{euro(total)}.</span>
       </h2>
       {page && <p className="mt-1 text-[14px] text-soft">{data.rows.length} Personen · Tippe auf einen Namen für Zuschläge und Boni.</p>}
-      <ul className="mt-3 divide-y divide-line">
+      <ul className="mt-3">
         {data.rows.map((r) => (
           <li key={r.email}>
             <button

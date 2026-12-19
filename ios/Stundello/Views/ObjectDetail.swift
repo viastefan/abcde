@@ -583,12 +583,10 @@ struct ObjectDetailView: View {
                     if isAdmin {
                         ForEach(Array(adminEntries.prefix(8).enumerated()), id: \.element.key) { i, e in
                             entryRow(date: e.date, from: e.startTime, to: e.endTime, who: person(e.userEmail))
-                            if i < min(adminEntries.count, 8) - 1 { Divider().padding(.leading, 62).opacity(0.5) }
                         }
                     } else {
                         ForEach(Array(mineNext.enumerated()), id: \.offset) { i, e in
                             entryRow(date: e.date, from: e.startTime, to: e.endTime, who: nil)
-                            if i < mineNext.count - 1 { Divider().padding(.leading, 62).opacity(0.5) }
                         }
                     }
                 }
@@ -636,7 +634,6 @@ struct ObjectDetailView: View {
                         if t.priority == "hoch" { Image(systemName: "flame.fill").foregroundStyle(Color(hex: 0xD93A2B)) }
                     }
                     .padding(.horizontal, 14).padding(.vertical, 11)
-                    if i < min(tasks.count, 8) - 1 { Divider().padding(.leading, 52).opacity(0.5) }
                 }
             }
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
@@ -675,7 +672,6 @@ struct ObjectDetailView: View {
                             Spacer(minLength: 0)
                         }
                         .padding(.horizontal, 14).padding(.vertical, 11)
-                        if i < rows.count - 1 { Divider().padding(.leading, 56).opacity(0.5) }
                     }
                 }
                 .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)

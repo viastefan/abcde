@@ -27,18 +27,18 @@ extension Color {
 }
 
 /// Die eine Farbquelle der App, hell und dunkel.
-/// Hell wie bei Apple: weißer Grund, flache graue Karten, keine Schatten.
+/// Hell wie bei Apple: weißer Grund, flache neutrale Graukarten, keine Schatten, keine Linien (Stefan, 19.12.2026).
 /// Dunkel warme Kohle. Knöpfe schwarz, Blau nur für Links.
 enum Palette {
     /// Grund jeder Seite.
     // Dunkel: ganz tiefes Schwarzblau, dieselben Werte wie im Web (`.dark` in globals.css) und auf Android (Stefan, 16.12.2026).
     static let paper = Color(light: 0xFFFFFF, dark: 0x03060F)
     /// Karten und Blasen.
-    static let surface = Color(light: 0xF4F6FB, dark: 0x0A0F1D)
+    static let surface = Color(light: 0xF5F6F8, dark: 0x0A0F1D)
     /// Liegt auf einer Karte: gewählte Schiene, Kachel in der Karte.
     static let lift = Color(light: 0xFFFFFF, dark: 0x1B2540)
     /// Ruhige Zweitfläche: Felder, Kapseln, Nebentasten.
-    static let fill = Color(light: 0xE6EBF5, dark: 0x131B2E)
+    static let fill = Color(light: 0xEAEDF2, dark: 0x131B2E)
     /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).
     static let ink = Color(light: 0x0D1742, dark: 0xEEF0F6)
     // Dezenteres, helleres Grau (Stefan, 15.12.2026).
@@ -47,7 +47,7 @@ enum Palette {
     /// Stundello-Blau; im Dunkeln die Kornblume, damit Text lesbar bleibt.
     static let primary = Color(light: 0x0D1742, dark: 0xEEF0F6)
     /// Kornblume als Fläche.
-    static let field = Color(light: 0xE6EBF5, dark: 0x101828)
+    static let field = Color(light: 0xEAEDF2, dark: 0x101828)
     /// Leise blaue Tönung (eigene Chat-Blase, gewählte Kapsel).
     static var fieldSoft: Color { Color(light: Accent.now.bubbleLight, dark: Accent.now.bubbleDark) }
     /// Die Farbe der App, wählbar in „Mehr" (Accent.swift): läuft, im Einsatz, erledigt.
@@ -72,9 +72,9 @@ enum Palette {
     /// Dezente Tönungen für Karten (15.12.2026, mehr Farbe): Kupfer-Creme für Schicht und Live,
     /// Sand-Gelb für Aufgaben, kühles Stein-Blau für Team und Plan, Salbei für Erledigtes.
     static var tintCopper: Color { Color(light: Accent.now.tintLight, dark: Accent.now.tintDark) }
-    static let tintSand = Color(light: 0xF1F3F8, dark: 0x0D1424)
-    static let tintStone = Color(light: 0xE6ECF5, dark: 0x0F172A)
-    static let tintSage = Color(light: 0xE4EEFC, dark: 0x0B1720)
+    static let tintSand = Color(light: 0xF5F6F8, dark: 0x0D1424)
+    static let tintStone = Color(light: 0xF1F3F6, dark: 0x0F172A)
+    static let tintSage = Color(light: 0xF1F3F6, dark: 0x0B1720)
     /// Löschen und Fehler.
     static let danger = Color(light: 0xC62020, dark: 0xF28B82)
     /// Start-Taste: hell Stundello-Blau (nie schwarz), dunkel hell.
