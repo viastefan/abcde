@@ -1639,7 +1639,7 @@ export default function AppShell({
     };
     // LIVE-TAKT (Stefan, 12.12.2026, 21:35 Uhr — „keine Live-
     // Aktualisierung"): Solange die App sichtbar ist, holt die Shell
-    // alle 20 s Schichten + Firma neu und gibt den Takt an die
+    // alle 45 s Schichten + Firma neu und gibt den Takt an die
     // Ansichten weiter (Home, Betriebs-Übersicht). Vorher änderte sich
     // der Bildschirm erst beim Zurückkehren in die App oder nach einem
     // Neuladen — ein neues Mitglied oder eine gestartete Schicht eines
@@ -1649,9 +1649,10 @@ export default function AppShell({
       void loadShifts();
       void loadCompany();
       window.dispatchEvent(new Event("schifta:live-tick"));
-    }, 20000);
+    }, 45000);
     // Puls (Stefan, 15.12.2026): Nur EIN Wert wird ständig gefragt; ändert er
-    // sich, zieht die ganze App sofort nach. Leitung alle 4 s, Team alle 12 s.
+    // sich, zieht die ganze App sofort nach. Leitung alle 10 s, Team alle 30 s
+    // (Takt am 19.12.2026 zur Kostensenkung verlangsamt, war 4 s / 12 s).
     let pulse = -1;
     let asking = false;
     let beats = 0;
@@ -1668,7 +1669,7 @@ export default function AppShell({
       void loadShifts();
       void loadUnread();
       window.dispatchEvent(new Event("schifta:live-tick"));
-    }, 4000);
+    }, 10000);
     window.addEventListener("focus", onWake);
     document.addEventListener("visibilitychange", onWake);
     return () => {

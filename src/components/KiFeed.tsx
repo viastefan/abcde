@@ -136,7 +136,7 @@ export default function KiFeed({ className = "" }: { className?: string }) {
   useEffect(() => {
     void load();
     const tick = () => document.visibilityState === "visible" && void load();
-    const t = window.setInterval(tick, 6000);
+    const t = window.setInterval(tick, 20000);
     const clock = window.setInterval(() => setNow(Date.now()), 30_000);
     window.addEventListener("schifta:live-tick", tick);
     document.addEventListener("visibilitychange", tick);
