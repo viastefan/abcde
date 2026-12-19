@@ -2,15 +2,31 @@
 
 import { useEffect, useState } from "react";
 import { LANG_COOKIE, LANG_EVENT, LANG_LOCALE, isLang, pickLang, translate, type Dict, type Lang } from "./core";
-import { APP_DICT } from "./app";
-import { SITE_DICT } from "./site";
+import { SITE_DE } from "./site-de";
+import { APP_DE } from "./app-de";
 
-const ALL: Record<Lang, Dict> = {
-  de: { ...SITE_DICT.de, ...APP_DICT.de },
-  en: { ...SITE_DICT.en, ...APP_DICT.en },
-  pl: { ...SITE_DICT.pl, ...APP_DICT.pl },
-  ru: { ...SITE_DICT.ru, ...APP_DICT.ru },
+/**
+ * Wörterbücher im Browser (19.12.2026, Ladezeit): Deutsch liegt im Hauptpaket, Englisch, Polnisch und Russisch
+ * werden erst nachgeladen, wenn jemand sie wirklich nutzt. Vorher steckten alle vier Sprachen (rund 180 KB
+ * komprimiert) in jedem Seitenaufruf. Bis die Sprache da ist, gilt Deutsch (translate fällt darauf zurück).
+ */
+const ALL: Record<Lang, Dict> = { de: { ...SITE_DE, ...APP_DE }, en: {}, pl: {}, ru: {} };
+const LADER: Record<Exclude<Lang, "de">, () => Promise<Dict>> = {
+  en: async () => { const [s, a] = await Promise.all([import("./site-en"), import("./app-en")]); return { ...s.SITE_EN, ...a.APP_EN }; },
+  pl: async () => { const [s, a] = await Promise.all([import("./site-pl"), import("./app-pl")]); return { ...s.SITE_PL, ...a.APP_PL }; },
+  ru: async () => { const [s, a] = await Promise.all([import("./site-ru"), import("./app-ru")]); return { ...s.SITE_RU, ...a.APP_RU }; },
 };
+const geladen = new Set<Lang>(["de"]);
+const laufend = new Map<Lang, Promise<void>>();
+function sprachePruefen(lang: Lang): Promise<void> {
+  if (geladen.has(lang) || lang === "de") return Promise.resolve();
+  let p = laufend.get(lang);
+  if (!p) {
+    p = LADER[lang]().then((d) => { ALL[lang] = d; geladen.add(lang); }).catch(() => { laufend.delete(lang); });
+    laufend.set(lang, p);
+  }
+  return p;
+}
 
 export function readLang(): Lang {
   if (typeof document === "undefined") return "de";
@@ -36,6 +52,13 @@ export function setLang(lang: Lang, reload = true) {
 /** Hook: aktuelle Sprache + t(). Bis zum Mount Deutsch (gleich wie der Server). */
 export function useT() {
   const [lang, setL] = useState<Lang>("de");
+  const [, neu] = useState(0);
+  useEffect(() => {
+    if (geladen.has(lang)) return;
+    let aktiv = true;
+    void sprachePruefen(lang).then(() => { if (aktiv && geladen.has(lang)) neu((n) => n + 1); });
+    return () => { aktiv = false; };
+  }, [lang]);
   useEffect(() => {
     setL(readLang());
     const on = (e: Event) => {

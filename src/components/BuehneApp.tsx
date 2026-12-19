@@ -41,7 +41,7 @@ function ObjFoto({ size = 58 }: { size?: number }) {
   return (
     <span className="obj-foto" style={{ width: size, height: size }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/photos/einsatz-anfahrt-1.jpg" alt="" draggable={false} />
+      <img src="/photos/m/einsatz-anfahrt-1.webp" alt="" draggable={false} />
       <ObjBadge />
     </span>
   );

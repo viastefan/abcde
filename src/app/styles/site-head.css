@@ -5814,7 +5814,7 @@ html.is-sub:not(#_):not(#__):not(#___) .site-scope main h2:not(.dn-t):not(.fq-gr
 html.is-sub:not(#_):not(#__):not(#___) .site-scope main h3 { letter-spacing: -.015em; }
 html.is-sub:not(#_):not(#__):not(#___) .site-scope main h1 + p { font-size: 18px !important; font-weight: 500 !important; line-height: 1.5 !important; }
 @media (max-width: 760px) {
-  html.is-sub:not(#_):not(#__):not(#___) .site-scope main h2:not(.dn-t):not(.fq-gruppe h2):not(.kx-tfc h2) { font-size: clamp(25px, 7vw, 29px) !important; }
+  html.is-sub:not(#_):not(#__):not(#___) .site-scope main h2:not(.dn-t):not(.fq-gruppe h2):not(.kx-tfc h2) { font-size: clamp(28px, 7.8vw, 31px) !important; }
   html.is-sub:not(#_):not(#__):not(#___) .site-scope main h1 + p { font-size: 16.5px !important; }
 }
 /* Team mit drei Personen (Kerstin dazu, 17.12. 18:10): Netzwerk-Karte als ganze Zeile darunter. */
@@ -6156,7 +6156,7 @@ html.dark:not(#_) .site-scope .ab-los { box-shadow: inset 0 0 0 1px rgba(255,255
 
 /* Kontakt: Abschnittsüberschrift war mit 66px größer als die H1. */
 html.is-sub:not(#_):not(#__):not(#___):not(#____) .site-scope main h2.mx-auto { font-size: clamp(30px, 2.8vw, 40px) !important; line-height: 1.08 !important; }
-@media (max-width: 760px) { html.is-sub:not(#_):not(#__):not(#___):not(#____) .site-scope main h2.mx-auto { font-size: clamp(25px, 7vw, 29px) !important; } }
+@media (max-width: 760px) { html.is-sub:not(#_):not(#__):not(#___):not(#____) .site-scope main h2.mx-auto { font-size: clamp(28px, 7.8vw, 31px) !important; } }
 
 /* ===== 18.12. 18:15 Stefan: „sehe keine Änderung" — die Startseiten-Überschrift hatte innen noch 800. Jetzt wirklich dünner;
    Info-Banner etwas höher. ===== */
@@ -6305,3 +6305,103 @@ html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .pt
   html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope .site-bar .site-bar-x { position: absolute !important; right: 8px !important; top: 50% !important; bottom: auto !important; margin: 0 !important; transform: translateY(-50%) !important; }
 }
 @media (max-width: 372px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-bar, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-bar :is(a, span, p) { font-size: 13px !important; } html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-bar { padding-left: 16px !important; padding-right: 44px !important; } }
+
+/* ————————————————————————————————————————————————————————————————
+   19.12.2026 · Handy: Info-Streifen ohne Überlappung, Menü-Button und Menüliste aufgewertet.
+   Der Text im Streifen kürzt sich bei Bedarf mit „…“, der Link und das Schließen-Kreuz behalten ihren Platz.
+   Button: 40 px Glas-Kreis (Trefferfläche 46 px), Striche morphen zum X; offen = Marken-Navy mit weissen Strichen
+   (Dunkelmodus: weiss mit Navy-Strichen). Liste: ruhigeres Gewicht wie die Überschriften, Pfeil rechts, aktuelle Seite markiert.
+   ———————————————————————————————————————————————————————————————— */
+@media (max-width: 760px) {
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar > :first-child:not(.site-bar-x) { min-width: 0 !important; max-width: 100% !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-k { display: block !important; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-link { flex: none !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar { padding-right: 56px !important; }
+}
+
+@media (max-width: 1179.98px) {
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger { position: relative; width: 40px !important; height: 40px !important; border-radius: 50% !important; display: grid; place-items: center; color: var(--color-ink); -webkit-tap-highlight-color: transparent; transition: background-color .32s ease, box-shadow .32s ease, color .32s ease, transform .22s cubic-bezier(.3, 1.5, .5, 1) !important; }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger::before { content: ""; position: absolute; inset: -3px; border-radius: 50%; }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger:active { transform: scale(.9); }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger .sb { position: relative; display: block; width: 18px; height: 10px; }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger .sb-l { position: absolute; left: 0; width: 18px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .5s cubic-bezier(.3, 1.25, .4, 1), top .3s cubic-bezier(.3, 1, .4, 1); }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger .sb-1 { top: 0; }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger .sb-2 { top: 8px; }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger[aria-expanded="true"] .sb-1 { top: 4px; transform: rotate(45deg); }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger[aria-expanded="true"] .sb-2 { top: 4px; transform: rotate(-45deg); }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger[aria-expanded="true"] { background: #0d1742 !important; color: #fff; box-shadow: 0 6px 16px -6px rgba(13, 23, 66, .55) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.dark:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger[aria-expanded="true"] { background: #fff !important; color: #0d1742; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .5) !important; }
+
+  /* Menüliste */
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-menu .sm-nav { margin-top: 8px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-menu .sm-nav a {
+    display: flex !important; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: clamp(25px, 6.9vw, 38px) !important; line-height: 1.12 !important;
+    font-weight: 640 !important; font-variation-settings: "wght" 640 !important; -webkit-text-stroke: 0 !important;
+    letter-spacing: -.03em !important; padding: 14px 6px !important; border-radius: 6px !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-menu .sm-nav a::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 8px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); opacity: .26; transition: transform .25s cubic-bezier(.3, 1.3, .4, 1), opacity .2s ease; }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-menu .sm-nav a:active { background: var(--color-fill); }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-menu .sm-nav a:active::after { opacity: .6; transform: translateX(3px) rotate(45deg); }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-menu .sm-nav a.is-hier { color: #0a60e8; }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-menu .sm-nav a.is-hier::after { opacity: .7; }
+  html.dark:not(#_):not(#__):not(#___) .site-scope header.site-head .site-menu .sm-nav a.is-hier { color: #7db0ff; }
+}
+
+/* 19.12.2026 · Handy: Schutz-Karten (Standort geprüft, Alles protokolliert, Lohn festgelegt) ohne Leerraum zwischen Text und Grafik.
+   Die Grafik-Spalte hatte 348 px feste Höhe und richtete ihren Inhalt unten aus; mobil wächst sie jetzt mit dem Inhalt. */
+@media (max-width: 860px) {
+  html:not(#_):not(#__) .site-scope main .sg .sg-card { justify-content: flex-start !important; padding: 28px 22px 22px !important; }
+  html:not(#_):not(#__) .site-scope main .sg .sg-card .sg-vis { height: auto !important; justify-content: flex-start !important; margin-top: 4px !important; }
+  html:not(#_):not(#__) .site-scope main .sg .sg-card .sg-vis .s2-map { min-height: 230px; }
+}
+
+/* 19.12.2026 · Handy (320–430 px): einspaltige Gitter mit minmax(0,1fr), damit die Spalte nie breiter wird als der Bildschirm.
+   Betraf /download (Karten rechts abgeschnitten) und /preise (Regler-Zahl und Umschalter über den Rand). */
+@media (max-width: 760px) {
+  html:not(#_):not(#__) .site-scope .dl-grid { grid-template-columns: minmax(0, 1fr); }
+  html:not(#_):not(#__) .site-scope .dl-karte { min-width: 0; }
+  html:not(#_):not(#__) .site-scope .dl-karte :is(p, h2, h3) { overflow-wrap: anywhere; }
+  html:not(#_):not(#__) .site-scope .ps-steuer { grid-template-columns: minmax(0, 1fr); }
+  html:not(#_):not(#__) .site-scope .ps-regler { grid-template-columns: minmax(0, 1fr) auto; }
+  html:not(#_):not(#__) .site-scope .ps-zyklus { max-width: 100%; flex-wrap: wrap; }
+  html:not(#_):not(#__) .site-scope .ps-zyklus button { min-width: 0; }
+}
+@media (max-width: 372px) {
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope .site-bar { padding-right: 54px !important; padding-left: 14px !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope .site-bar > :first-child:not(.site-bar-x) { gap: 8px !important; }
+}
+@media (max-width: 380px) {
+  html:not(#_):not(#__) .site-scope .store-badges { flex-wrap: wrap; width: 100%; }
+  html:not(#_):not(#__) .site-scope .store-badges .store-badge { flex: 1 1 132px; min-width: 0; justify-content: center; }
+}
+
+/* Marktplatz: echte Google-Karte im Radar (Stefan, 19.12.2026) — erst nach Klick geladen */
+html:not(#_):not(#__) .site-scope .sr .mk-sky.sr-echt { aspect-ratio: 1 / .94; margin: 6px; border-radius: 6px; overflow: hidden; background: #e9ebe6; }
+html:not(#_):not(#__) .site-scope .sr .sr-karte { position: absolute; inset: 0; }
+html:not(#_):not(#__) .site-scope .sr .sr-karte .smap-pin { height: 36px; font-size: 15px; letter-spacing: -.02em; }
+html:not(#_):not(#__) .site-scope .sr .mk-sky > button.sr-laden { position: absolute; left: 50%; bottom: 10px; top: auto; translate: -50% 0; min-width: 0; height: auto; padding: 11px 18px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 99px; background: #fff; color: #0d1742; font-size: 15px; font-weight: 700; letter-spacing: -.02em; box-shadow: 0 10px 28px -10px rgba(0, 0, 0, .55); white-space: nowrap; z-index: 6; }
+html:not(#_):not(#__) .site-scope .sr .mk-sky > button.sr-laden small { font-size: 11.5px; font-weight: 560; letter-spacing: 0; color: #5b6070; white-space: normal; max-width: 250px; text-align: center; line-height: 1.25; }
+html:not(#_):not(#__) .site-scope .sr .mk-sky > button.sr-laden:hover { scale: 1; }
+
+html:not(#_):not(#__) .site-scope .sr .mk-sky > button.sr-laden { padding: 0 18px; height: 42px; flex-direction: row; display: inline-flex; align-items: center; bottom: 4px; }
+html:not(#_):not(#__) .site-scope .sr .sr-note small { display: block; margin-top: 4px; font-size: 13px; font-weight: 520; opacity: .85; }
+html:not(#_):not(#__) .site-scope .sr .mk-sky.sr-echt { margin-bottom: 12px; }
+
+/* Marktplatz: die zwei Seiten-Container (Selbstständige / Betriebe), ruhiger und klarer (Stefan, 19.12.2026) */
+html:not(#_):not(#__) .site-scope main .mp-two { gap: 12px; padding: 12px 0 40px; }
+html:not(#_):not(#__) .site-scope main .mp-side { position: relative; overflow: hidden; isolation: isolate; padding: clamp(26px, 4vw, 44px) clamp(22px, 3.6vw, 40px) clamp(24px, 3.6vw, 36px); border-radius: 6px !important; color: #fff; box-shadow: 0 30px 60px -38px rgba(8, 10, 44, .6); }
+html:not(#_):not(#__) .site-scope main .mp-side.is-frei { background: radial-gradient(120% 90% at 100% 0%, rgba(120, 170, 255, .55), transparent 60%), linear-gradient(165deg, #1f6bef 0%, #0f3fa6 100%); }
+html:not(#_):not(#__) .site-scope main .mp-side.is-firma { background: radial-gradient(120% 90% at 100% 0%, rgba(47, 118, 232, .38), transparent 62%), #0d1742; }
+html.dark:not(#_):not(#__) .site-scope main .mp-side.is-firma { background: radial-gradient(120% 90% at 100% 0%, rgba(47, 118, 232, .3), transparent 62%), #0a1030; }
+html:not(#_):not(#__) .site-scope main .mp-side::after { content: ""; position: absolute; z-index: -1; right: -60px; bottom: -70px; width: 240px; height: 240px; border-radius: 50%; box-shadow: 0 0 0 38px rgba(255, 255, 255, .035), 0 0 0 78px rgba(255, 255, 255, .025); pointer-events: none; }
+html:not(#_):not(#__) .site-scope main .mp-side h2 { max-width: 15ch; font-size: clamp(28px, 7.4vw, 40px) !important; font-weight: 700 !important; line-height: 1.06 !important; letter-spacing: -.035em !important; text-wrap: balance; color: #fff; -webkit-text-stroke: 0 !important; font-variation-settings: "wght" 700 !important; }
+html:not(#_):not(#__) .site-scope main .mp-side ol { counter-reset: mps; margin: 26px 0 28px; gap: 0; list-style: none; padding: 0; }
+html:not(#_):not(#__) .site-scope main .mp-side li { counter-increment: mps; display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 6px; padding: 16px 0; border-top: 1px solid rgba(255, 255, 255, .16); font-size: 15.5px; font-weight: 500; line-height: 1.45; color: rgba(255, 255, 255, .76); }
+html:not(#_):not(#__) .site-scope main .mp-side li::before { content: "0" counter(mps); grid-row: 1 / span 2; grid-column: 1; padding-top: 3px; font-size: 13px; font-weight: 700; letter-spacing: .02em; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .5); }
+html:not(#_):not(#__) .site-scope main .mp-side li b { grid-column: 2; display: block; margin: 0 0 2px; font-size: 18.5px; font-weight: 660; letter-spacing: -.02em; line-height: 1.25; color: #fff; }
+html:not(#_):not(#__) .site-scope main .mp-side a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; align-self: stretch; height: 52px; padding: 0 24px; line-height: 1; border-radius: 99px; background: #fff; color: #0d1742; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+html:not(#_):not(#__) .site-scope main .mp-side a::after { content: "→"; font-size: 18px; line-height: 1; transform: translateY(-.5px); transition: transform .2s; }
+html:not(#_):not(#__) .site-scope main .mp-side a:hover::after { transform: translate(3px, -.5px); }
+@media (min-width: 640px) { html:not(#_):not(#__) .site-scope main .mp-side a { align-self: flex-start; } }

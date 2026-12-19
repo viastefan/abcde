@@ -75,6 +75,9 @@ const kreiseLuecke = baue(true);
 const kreiseLueckeMobil = baue(true, 0.3);
 
 
+/** Die Kugel zeigt höchstens 192-px-Kreise: statt der 1600-px-Fotos kommen die kleinen Vorschauen (public/photos/k). */
+const klein = (src: string) => src.replace(/^\/photos\/([^/]+)\.jpg$/, "/photos/k/$1.webp");
+
 export default function TeamKugel({ bilder, ziehen = false, luecke = false, mitte: mitteKnoten }: { bilder?: readonly string[]; ziehen?: boolean; luecke?: boolean; mitte?: React.ReactNode } = {}) {
   const [mobil, setMobil] = useState(false);
   useEffect(() => { const m = window.matchMedia("(max-width: 639px)"); const f = () => setMobil(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
@@ -271,12 +274,12 @@ export default function TeamKugel({ bilder, ziehen = false, luecke = false, mitt
             <span className="kugel__img">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={bilder ? bilder[(c.bild - 1) % bilder.length] : `/kugel/p${String(c.bild).padStart(2, "0")}.webp`}
+                src={bilder ? klein(bilder[(c.bild - 1) % bilder.length]) : `/kugel/p${String(c.bild).padStart(2, "0")}.webp`}
                 draggable={false}
                 alt=""
                 width={192}
                 height={192}
-                loading="eager"
+                loading="lazy"
                 decoding="async"
               />
             </span>

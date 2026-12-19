@@ -31,7 +31,7 @@ export function HeroGrow({ children }: { children: ReactNode }) {
  * leicht von der Seite geneigt auf einem Schreibtisch steht.
  */
 
-const BUENDEL = ["/photos/fenster-reinigung-1.jpg", "/photos/reinigungswagen-1.jpg", "/photos/kueche-reinigung-1.jpg"];
+const BUENDEL = ["/photos/m/fenster-reinigung-1.webp", "/photos/m/reinigungswagen-1.webp", "/photos/m/kueche-reinigung-1.webp"];
 
 /** Kleine 3D-Uhr: Zeiterfassung auf einen Blick (reines SVG, grau, glaenzend). */
 function Uhr3D() {

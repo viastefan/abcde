@@ -41,3 +41,8 @@ export function translate(dicts: Record<Lang, Dict>, lang: Lang, key: string, va
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
   return s;
 }
+
+/** Schlüssel eines Navigationsziels („/preise“ → „site.nav.preise“). */
+export function navKey(href: string): string {
+  return `site.nav.${href.replace(/^\//, "").split(/[/?#]/)[0] || "home"}`;
+}
