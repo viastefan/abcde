@@ -60,7 +60,7 @@ Kleintext.
   kein Geld an, mindestens 15 € je Stunde. Einstieg in den Einstellungen; ohne
   Firma ist er die Startseite (`user.freelance`).
 - **Farben, weiter:**
-  3D-Icons stehen in **Tinte** (seit 19.12.2026, ersetzt „farbig“, siehe „Farbsystem“ unten) und
+  3D-Icons stehen in **einer Blau-Familie** (seit 19.12.2026, siehe „Farbsystem“ unten) und
   dieselben wie in der iPhone-App (`i3d-*`): klein in `public/icons3d/`, groß in
   `public/icons3d/bunt/`; ändert sich eins, alle Orte tauschen. **Objekte haben eine eigene Farbe** (seit 15.12.2026):
   gewählt oder aus dem Namen, überall gleich über `src/lib/site-look.ts`
@@ -313,7 +313,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Web `DevicesView.tsx` (ReportForm), iOS `DevicesNative.swift` (`DeviceDefectSheet`, `DefectVideoPick`, `DefectVideoCard`); Android über die Web-Ansicht. E2E: Schritte „Defekt-Video: …".
 - **Farbsystem (Stefan, 19.12.2026, 15:45 Uhr, gilt vor allem Älteren; Web, iPhone, Android und Desktop immer gleichzeitig):** „Zu viel Blau“ ist vorbei. Vorbild: ruhige Apps mit weißem Grund und dezent grauen Boxen.
   1. **Grund und Boxen (hell):** Grund weiß, Karte `#f5f6f8`, Fläche/Feld `#eaedf2` (Web `--color-fill #f3f4f7`), neutral statt bläulich. **Keine Linien:** keine Rahmen um Karten, keine Trennstriche zwischen Zeilen; Abstand und Flächenstufe trennen. Dunkel bleibt, wie es ist.
-  2. **Zeichen in Tinte:** alle 3D-Zeichen in der Schriftfarbe (`#0d1742` mit hellem Glas, dunkel aufgehellt). Das macht `scripts/zeichen/verteilen.py` (`tinte`) von selbst; nie wieder von Hand einfärben.
+  2. **Zeichen in einer Blau-Familie** (20:13 Uhr, ersetzt „in Tinte“, das wirkte zu schwarz): alle 3D-Zeichen Navy bis Himmelblau mit weißen Details, nie grün, violett oder rot. Das macht `scripts/zeichen/verteilen.py` (`tinte`) von selbst; nie von Hand einfärben.
   3. **Farbe nur mit Bedeutung, vier feste Familien, sonst nichts:**
      - **Rolle:** Betrieb blau, angestellt violett, eigene Rechnung grün. Farbige Zeichen `rolle-betrieb`, `rolle-team`, `rolle-frei` (Web `/icons3d/rolle-*.png`, iPhone `i3d-rolle-*`, Android `i3d_rolle_*`). Nur dort, wo es um die Rolle geht (Wahl am Anfang, Rollen-Abzeichen).
      - **Status:** läuft/erledigt/ungelesen blau `#0a60e8`, Fehler/Löschen rot. Kein Orange, kein Gelb.
@@ -324,4 +324,5 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 
 - Start und Ladebild (Stefan, 19.12.2026, 16:19 Uhr, ersetzt „hell weiß, dunkel Schwarzblau“): **immer weiß mit dem blauen S**, auch im Dunkeln, auf allen Plattformen (iPhone `LaunchBackground`/`LaunchLogo`/`LaunchView`, Android `windowSplashScreenBackground`, Web `WelcomeSplash`, Desktop Fenstergrund). Nie mal hell, mal dunkel.
 - Ruhige Objektkarte (Stefan, 19.12.2026, 16:27 Uhr, ersetzt „die Karte nimmt die Objektfarbe an“): Karten von Schicht und Objekt werden **nie ganz in der Objektfarbe gefüllt** (wirkt kindisch). Fläche hell/grau mit Tinte, Haupttaste in Tinte. Die Objektfarbe ist nur Signal: weicher Schein oben rechts (15 %, laufend 24 %), das Zeichen des Objekts und bei laufender Schicht ein 2-Punkt-Rand in der Farbe (Pause blasser). Web `.dc-card` (Ende von `day.css`), iPhone `ShiftCard.calm` in `HomeView.swift`, Android `ColorCard` in `ShiftCards.kt`. Neue Karten genauso bauen.
+- Stille Wache (Stefan, 19.12.2026): `src/lib/silent-watch.ts`, läuft alle 15 Minuten mit den Hintergrund-Aufgaben. Meldet je einmal: Einsatz nicht angetreten (20 bis 90 Minuten nach Beginn, an die Leitung) und Ausstempeln vergessen (30 Minuten nach geplantem Ende, an die Person). Beendet nie selbst eine Schicht: gestempelt wird nur von Menschen, auch nicht per KI oder MCP. Beispiel-Firmen bleiben still. Prüfung: `npx tsx scripts/test-silent-watch.ts`.
 

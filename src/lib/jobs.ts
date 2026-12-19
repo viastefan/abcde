@@ -37,6 +37,8 @@ export type JobReport = {
   deviceDueNotified: number;
   /** Schicht-Erinnerungen (Feature-Paket 16:30 Uhr, Web-Push). */
   shiftRemindersSent: number;
+  /** Stille Wache: gemeldete nicht angetretene Einsätze und vergessenes Ausstempeln. */
+  silentWatch?: { noshow: number; forgot: number };
   errors: string[];
 };
 
@@ -197,6 +199,9 @@ export async function runBackgroundJobs(): Promise<JobReport> {
     return sent;
   }, 0);
 
+  // Stille Wache (19.12.2026): nicht angetretene Einsätze an die Leitung, vergessenes Ausstempeln an die Person.
+  const watch = await guard("silent-watch", async () => (await import("./silent-watch")).silentWatch(), { noshow: 0, forgot: 0 });
+
   const report: JobReport = {
     at: new Date().toISOString(),
     durationMs: Date.now() - started,
@@ -209,6 +214,7 @@ export async function runBackgroundJobs(): Promise<JobReport> {
     mailCleaned,
     deviceDueNotified,
     shiftRemindersSent,
+    silentWatch: watch,
     errors,
   };
   await putJson(LAST_JOB_PATH, report);

@@ -207,11 +207,11 @@ struct ShiftDetailSheet: View {
 
     private func liveCard(_ shift: Shift) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            ShiftStatusPill(paused: shift.isPaused, accent: tint)
+            ShiftStatusPill(paused: shift.isPaused, accent: tint, onColor: false)
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 Text(Fmt.clock(ms: shift.netMs(now: context.date)))
                     .font(.pt(52, .heavy)).monospacedDigit()
-                    .foregroundStyle(.white).minimumScaleFactor(0.6).lineLimit(1)
+                    .foregroundStyle(Palette.ink).minimumScaleFactor(0.6).lineLimit(1)
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(T("Beginn %@ Uhr", Fmt.time(iso: shift.startAt)))
@@ -223,44 +223,47 @@ struct ShiftDetailSheet: View {
                 }
                 if shift.breakMs() >= 60_000 { Text(T("Pause gesamt %@", Fmt.duration(ms: shift.breakMs()))) }
             }
-            .font(Typo.body).foregroundStyle(.white.opacity(0.9))
+            .font(Typo.body).foregroundStyle(Palette.soft)
             if shift.isPaused {
                 Button { Haptics.notify(.success); Task { await state.shiftAction("resume", shift: shift) } } label: {
                     Label(T("Pause beenden"), systemImage: "play.fill")
-                        .font(.pt(19, .heavy)).foregroundStyle(tint)
-                        .frame(maxWidth: .infinity, minHeight: 58).background(Color.white, in: Capsule())
+                        .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             } else {
                 HStack(spacing: 12) {
                     Button { Haptics.firm(); Task { await state.shiftAction("pause", shift: shift) } } label: {
                         Label(T("Pause"), systemImage: "pause.fill")
-                            .font(Typo.strong).foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 54).background(Color.white.opacity(0.2), in: Capsule())
+                            .font(Typo.strong).foregroundStyle(Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 54).background(Palette.ink.opacity(0.07), in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                     Button { Haptics.firm(); confirmEnd = true } label: {
                         Text(T("Beenden"))
-                            .font(Typo.strong).foregroundStyle(tint)
-                            .frame(maxWidth: .infinity, minHeight: 54).background(Color.white, in: Capsule())
+                            .font(Typo.strong).foregroundStyle(Palette.startGlyph)
+                            .frame(maxWidth: .infinity, minHeight: 54).background(Palette.action, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }
             }
             if shift.isPaused {
                 Button { Haptics.firm(); confirmEnd = true } label: {
-                    Text(T("Schicht beenden")).font(Typo.strong).foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 46).background(Color.white.opacity(0.2), in: Capsule())
+                    Text(T("Schicht beenden")).font(Typo.strong).foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, minHeight: 46).background(Palette.ink.opacity(0.07), in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             }
         }
         .padding(22)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            CardWave(color: tint, calm: shift.isPaused),
-            in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-        )
+        // Ruhige Karte wie auf „Heute“ (19.12.2026): helle Fläche mit Tinte, die Objektfarbe nur als Schein und Rand.
+        .background {
+            let shape = RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+            shape.fill(Palette.surface)
+                .overlay(RadialGradient(colors: [tint.opacity(0.24), .clear], center: .topTrailing, startRadius: 0, endRadius: 320).clipShape(shape))
+                .overlay(shape.strokeBorder(tint.opacity(shift.isPaused ? 0.3 : 0.72), lineWidth: 2))
+        }
     }
 
     private var startCard: some View {

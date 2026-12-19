@@ -2,16 +2,19 @@
 import glob, json, os
 from PIL import Image
 import numpy as np
-# Farbsystem (Stefan, 19.12.2026): Zeichen stehen in Tinte (Schriftfarbe), nicht mehr blau/bunt.
-# Farbig bleiben nur die drei Rollen: Betrieb blau, angestellt violett, eigene Rechnung grün.
-TINTE = {"light": ((13, 23, 66), (214, 220, 238)), "dark": ((34, 42, 72), (206, 213, 233))}
+# Farbsystem (Stefan, 19.12.2026, 20:13 Uhr): Zeichen stehen in EINER Blau-Familie (Navy bis Himmelblau, Details weiß).
+# Reine Tinte wirkte zu schwarz, bunt (grün, violett, rot) zu unruhig. Der Farbton jedes Bildpunkts wird auf Blau
+# gedreht, Helligkeit und Glas bleiben. Farbig bleiben nur die drei Rollen: Betrieb blau, angestellt violett, eigene Rechnung grün.
 ROLLEN = {"objekte": "rolle-betrieb", "team": "rolle-team", "geld": "rolle-frei"}
 def tinte(im, mode):
-    a = np.array(im).astype(float); lum = (0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]) / 255
-    lo, hi = np.percentile(lum[a[..., 3] > 40], [2, 98]); lum = np.clip((lum - lo) / (hi - lo + 1e-6), 0, 1)
-    d, l = (np.array(c, float) for c in TINTE[mode])
-    return Image.fromarray(np.dstack([d + (l - d) * lum[..., None], a[..., 3]]).astype("uint8"), "RGBA")
-R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    a = np.array(im.convert("RGBA")).astype(float) / 255
+    mx = a[..., :3].max(-1); mn = a[..., :3].min(-1); v = mx
+    s = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0) * 0.92
+    h = 0.605 + 0.03 * (0.5 - v)
+    i = np.floor(h * 6).astype(int) % 6; f = h * 6 - np.floor(h * 6)
+    p = v * (1 - s); q = v * (1 - f * s); t = v * (1 - (1 - f) * s)
+    rgb = [np.choose(i, c) for c in ([v, q, p, p, t, v], [t, v, v, q, p, p], [p, p, t, v, v, q])]
+    return Image.fromarray((np.dstack([*rgb, a[..., 3]]) * 255).round().astype("uint8"), "RGBA")
 names = sorted({os.path.basename(f).rsplit("-", 1)[0] for f in glob.glob("/tmp/zeichen/*.png")})
 jobs = [(n, n, True) for n in names] + [(n, r, False) for n, r in ROLLEN.items() if n in names]
 css = ["/* Erzeugt von scripts/zeichen/verteilen.py: im Dunkeln die hellere Fassung desselben Zeichens. */"]

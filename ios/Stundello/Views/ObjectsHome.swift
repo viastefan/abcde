@@ -305,7 +305,7 @@ struct ShiftMapPreview: View {
                 }
             if let line = site?.addressLine {
                 Label(line, systemImage: "mappin.and.ellipse")
-                    .font(Typo.small).foregroundStyle(.white.opacity(0.9)).lineLimit(1)
+                    .font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
             }
         }
         .fullScreenCover(isPresented: $fullscreen) {
