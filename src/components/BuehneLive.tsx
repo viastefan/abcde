@@ -189,7 +189,7 @@ export function UebersichtLive({ liste, touch }: { liste: Aufgabe[]; touch: Touc
       <div className="bzl-ueb-o">
         <span className="bzl-ueb-foto">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/photos/einsatz-anfahrt-1.jpg" alt="" draggable={false} />
+          <img src="/photos/m/einsatz-anfahrt-1.webp" alt="" draggable={false} />
           <i aria-hidden>
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18" /><path d="M9 8h1" /><path d="M9 12h1" /><path d="M9 16h1" /><path d="M14 8h1" /><path d="M14 12h1" /><path d="M14 16h1" /><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></svg>
           </i>

@@ -5,10 +5,10 @@ import { taskProgress, type Task } from "@/lib/types";
 import { checkTask } from "@/lib/taskcheck";
 import { useT } from "@/lib/i18n/client";
 import { translate } from "@/lib/i18n/core";
-import { APP_DICT } from "@/lib/i18n/app";
+import { APP_DE } from "@/lib/i18n/app-de";
 
 type TFn = (key: string, vars?: Record<string, string | number>) => string;
-const deT: TFn = (key, vars) => translate(APP_DICT, "de", key, vars);
+const deT: TFn = (key, vars) => translate({ de: APP_DE, en: {}, pl: {}, ru: {} }, "de", key, vars);
 
 /**
  * Aufgabe als Abhak-Zeile (14.12.2026): links ein Kreis zum Abhaken

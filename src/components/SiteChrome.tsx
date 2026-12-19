@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Manrope } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import Logo from "@/components/Logo";
 import Bewertungen from "@/components/site/Bewertungen";
@@ -13,19 +12,12 @@ import SiteThemeSwitch from "@/components/SiteThemeSwitch";
 import { getServerT } from "@/lib/i18n/server";
 
 /**
- * Website-Schrift = MANROPE wie in der App (Stefan, 16:27 Uhr: eine
- * Schrift für alles, nur kräftige Schnitte 500–800). Als --font-site
- * im Website-Scope (.site-scope in globals.css) aktiv.
+ * Website-Schrift = MANROPE wie in der App. Die variable Schrift kommt aus dem Layout (--font-manrope),
+ * .site-scope setzt --font-site darauf (globals.css). Früher lud diese Datei zusätzlich vier statische
+ * Schnitte (500–800): doppelte Downloads, ohne dass die Seite sie brauchte (19.12.2026, Ladezeit).
  */
-export const siteFont = Manrope({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-site",
-  display: "swap",
-});
-
 /** Klassen für die Wurzel jeder öffentlichen Seite (Creme + Schrift). */
-export const siteScopeClass = `site-scope bg-paper text-ink ${siteFont.variable}`;
+export const siteScopeClass = "site-scope bg-paper text-ink";
 
 /**
  * Gemeinsame Hülle der öffentlichen Website (Bündel 9): Kopf, Fuß,

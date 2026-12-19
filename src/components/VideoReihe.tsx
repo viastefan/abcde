@@ -43,6 +43,10 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   const [play, setPlay] = useState(true);
   const [sicht, setSicht] = useState(false);
   const [weg, setWeg] = useState(false);
+  // Schmale Bildschirme laden eine leichte 720p-Fassung (unter 1 MB statt bis zu 8 MB). Bis die Breite bekannt ist,
+  // hängt am Video noch keine Quelle, damit das Handy nie kurz die grosse Datei anfordert.
+  const [klein, setKlein] = useState<boolean | null>(null);
+  useEffect(() => { setKlein(window.matchMedia("(max-width: 860px)").matches); }, []);
   const [zeit, setZeit] = useState(0);
   // Mobil: Steuerung blendet nach 5 s ohne Antippen der Fläche aus.
   const [ctl, setCtl] = useState(true);
@@ -125,7 +129,7 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
     if (play && sicht && !weg) void v.play().catch(() => undefined);
     else v.pause();
     // cur.id/modus: nach einem Wechsel ist es ein neues Video-Element, das wieder gestartet werden muss.
-  }, [play, sicht, weg, sel, modus, cur.id]);
+  }, [play, sicht, weg, sel, modus, cur.id, klein]);
 
   const p = Math.min(1, zeit / dur);
 
@@ -157,7 +161,10 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
             {cur.real ? (
               <video ref={vid} poster={cur.poster} muted playsInline preload="auto"
                 onTimeUpdate={(e) => setZeit(e.currentTarget.currentTime)} onEnded={weiter}>
-                {(cur.exts ?? []).map((x) => <source key={x} src={`${cur.real}.${x}?v=${VQ}`} type={`video/${x}`} />)}
+                {klein === null ? null
+                  : klein && cur.real.startsWith(D)
+                    ? <source src={`${cur.real}-m.mp4?v=${VQ}`} type="video/mp4" />
+                    : (cur.exts ?? []).map((x) => <source key={x} src={`${cur.real}.${x}?v=${VQ}`} type={`video/${x}`} />)}
               </video>
             ) : (
               <div className="vr-ph">

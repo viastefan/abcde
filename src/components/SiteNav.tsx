@@ -16,7 +16,7 @@ const PlayMono = () => (
 );
 import { FUNKTIONEN_SUB, SITE_NAV } from "@/lib/sitenav";
 import { useT } from "@/lib/i18n/client";
-import { navKey } from "@/lib/i18n/site";
+import { navKey } from "@/lib/i18n/core";
 import SiteLangSwitch from "@/components/SiteLangSwitch";
 import { WHATSAPP_NUMMER } from "@/components/KontaktActions";
 
@@ -166,11 +166,11 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-label={open ? t("site.nav.menuClose") : t("site.nav.menuOpen")}
-              className="site-burger grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full transition min-[1180px]:hidden"
+              className="site-burger grid h-[40px] w-[40px] shrink-0 place-items-center rounded-full transition min-[1180px]:hidden"
             >
-              <span aria-hidden className="relative block h-[10px] w-[16px]">
-                <span className={`absolute left-0 h-[1.8px] w-full rounded bg-current transition-all duration-300 ${open ? "top-1/2 -translate-y-1/2 rotate-45" : "top-0"}`} />
-                <span className={`absolute left-0 h-[1.8px] w-full rounded bg-current transition-all duration-300 ${open ? "top-1/2 -translate-y-1/2 -rotate-45" : "bottom-0"}`} />
+              <span aria-hidden className="sb">
+                <span className="sb-l sb-1" />
+                <span className="sb-l sb-2" />
               </span>
             </button>
           </div>
@@ -226,20 +226,21 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                 <Link
                   key={n.href}
                   href={n.href}
-                  className="rounded-2xl px-2 py-3 text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] transition hover:bg-fill"
+                  className={`rounded-2xl px-2 py-3 text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] transition hover:bg-fill${pathname === n.href ? " is-hier" : ""}`}
+                  aria-current={pathname === n.href ? "page" : undefined}
                 >
                   {t(navKey(n.href))}
                 </Link>
               ))}
               <Link
                 href="/docs"
-                className="rounded-2xl px-2 py-3 text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] transition hover:bg-fill"
+                className={`rounded-2xl px-2 py-3 text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] transition hover:bg-fill${pathname === "/docs" ? " is-hier" : ""}`}
               >
                 {t("site.cta.docs")}
               </Link>
               <Link
                 href="/kontakt"
-                className="rounded-2xl px-2 py-3 text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] transition hover:bg-fill"
+                className={`rounded-2xl px-2 py-3 text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] transition hover:bg-fill${pathname === "/kontakt" ? " is-hier" : ""}`}
               >
                 {t("site.nav.kontakt")}
               </Link>
