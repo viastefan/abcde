@@ -274,7 +274,7 @@ export default function FunktionenPage() {
 
       {/* Alles Weitere zum Aufklappen: vollständig, ohne dass man daran vorbeiscrollen muss. */}
       <section className="fs-all site-keep" id="ki-steuerung">
-        <h2>Und was ist noch drin?</h2>
+        <h2>Weitere Funktionen.</h2>
         {groups.map((g) => (
           <details key={g.title}>
             <summary>{g.title}</summary>

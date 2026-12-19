@@ -141,7 +141,7 @@ export default function SicherheitPage() {
 
       {/* Die Punkte */}
       <section className="mt-20 border-t border-divider pt-14 sm:mt-24">
-        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Und alles drumherum.</h2>
+        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Weitere Schutzmaßnahmen.</h2>
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {points.map((p) => (
             <article key={p.title} className="rounded-card bg-fill p-7">
