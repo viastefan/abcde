@@ -323,3 +323,5 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
   5. Website (`.site-scope`, `public/icons3d/bunt`, `public/icons3d/site`) bleibt davon unberührt.
 
 - Start und Ladebild (Stefan, 19.12.2026, 16:19 Uhr, ersetzt „hell weiß, dunkel Schwarzblau“): **immer weiß mit dem blauen S**, auch im Dunkeln, auf allen Plattformen (iPhone `LaunchBackground`/`LaunchLogo`/`LaunchView`, Android `windowSplashScreenBackground`, Web `WelcomeSplash`, Desktop Fenstergrund). Nie mal hell, mal dunkel.
+- Ruhige Objektkarte (Stefan, 19.12.2026, 16:27 Uhr, ersetzt „die Karte nimmt die Objektfarbe an“): Karten von Schicht und Objekt werden **nie ganz in der Objektfarbe gefüllt** (wirkt kindisch). Fläche hell/grau mit Tinte, Haupttaste in Tinte. Die Objektfarbe ist nur Signal: weicher Schein oben rechts (15 %, laufend 24 %), das Zeichen des Objekts und bei laufender Schicht ein 2-Punkt-Rand in der Farbe (Pause blasser). Web `.dc-card` (Ende von `day.css`), iPhone `ShiftCard.calm` in `HomeView.swift`, Android `ColorCard` in `ShiftCards.kt`. Neue Karten genauso bauen.
+
