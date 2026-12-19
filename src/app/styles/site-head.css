@@ -6289,3 +6289,19 @@ html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .pt
   html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head { height: 52px !important; min-height: 0 !important; }
   html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-nav-in { height: 52px !important; }
 }
+
+/* ===== 19.12. Info-Banner am Handy: eine ruhige Zeile statt drei (kurzer Satz, Link, Kreuz). ===== */
+.site-scope .site-bar .site-bar-k { display: none; }
+@media (max-width: 760px) {
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-t, html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-w { display: none !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-k { display: inline !important; font-weight: 500; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar { min-height: 44px !important; padding: 6px 52px 6px 20px !important; display: flex !important; align-items: center !important; justify-content: flex-start !important; text-align: left !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar > :first-child:not(.site-bar-x) { display: flex !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: flex-start !important; gap: 10px !important; white-space: nowrap !important; margin: 0 !important; padding: 0 !important; width: auto !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-link { font-weight: 650 !important; white-space: nowrap !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-x { position: absolute !important; right: 8px !important; top: 50% !important; transform: translateY(-50%) !important; }
+}
+@media (max-width: 760px) {
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope .site-bar { position: relative !important; min-height: 44px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope .site-bar .site-bar-x { position: absolute !important; right: 8px !important; top: 50% !important; bottom: auto !important; margin: 0 !important; transform: translateY(-50%) !important; }
+}
+@media (max-width: 372px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-bar, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-bar :is(a, span, p) { font-size: 13px !important; } html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-bar { padding-left: 16px !important; padding-right: 44px !important; } }
