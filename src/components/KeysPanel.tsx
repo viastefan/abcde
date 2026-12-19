@@ -71,7 +71,7 @@ export default function KeysPanel({ site }: { site?: string }) {
     return keys.length === 0 ? (
       <EmptyState title="Du hast gerade keinen Schlüssel." sub="Gibt dir die Leitung einen, steht er hier." icon="schluessel" />
     ) : (
-      <ul className="divide-y divide-line">
+      <ul className="">
         {keys.map((k) => (
           <li key={k.id} className="py-3">
             <p className="text-[16px] font-semibold">{k.siteName}</p>

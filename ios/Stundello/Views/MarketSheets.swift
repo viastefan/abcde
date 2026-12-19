@@ -84,7 +84,6 @@ struct GigSheet: View {
     }
     private func fact(_ k: String, _ v: String, link: Bool = false) -> some View {
         VStack(spacing: 0) {
-            Divider().opacity(0.6)
             HStack(alignment: .firstTextBaseline, spacing: 18) {
                 Text(k).font(Typo.body).foregroundStyle(Palette.soft)
                 Spacer(minLength: 0)

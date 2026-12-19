@@ -628,9 +628,7 @@ private struct NeedSheet: View {
                 }
                 VStack(spacing: 0) {
                     DatePicker(T("Von"), selection: $from, displayedComponents: .hourAndMinute).frame(minHeight: 56)
-                    Divider()
                     DatePicker(T("Bis"), selection: $to, displayedComponents: .hourAndMinute).frame(minHeight: 56)
-                    Divider()
                     Stepper(value: $count, in: 1...20) { Text(count == 1 ? T("1 Person") : T("%d Personen", count)).contentTransition(.numericText()) }.frame(minHeight: 56)
                 }
                 .font(Typo.strong).foregroundStyle(Palette.ink).tint(Palette.switchOn)
@@ -671,11 +669,8 @@ private struct PlanRulesSheet: View {
                 Text(T("Regeln für die Planung")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
                 VStack(spacing: 0) {
                     Stepper(value: $rest, in: 0...24) { line(T("Ruhe zwischen zwei Schichten"), T("%d Stunden", rest)) }.padding(.vertical, 12)
-                    Divider()
                     Stepper(value: $cap, in: 0...80) { line(T("Höchstens je Woche"), T("%d Stunden", cap)) }.padding(.vertical, 12)
-                    Divider()
                     Toggle(isOn: $full) { line(T("Fehltage voll anrechnen"), T("Krank und Urlaub zählen wie gearbeitet")) }.padding(.vertical, 12)
-                    Divider()
                     HStack {
                         line(T("Zeiten runden"), T("Auf Minuten genau oder gröber"))
                         Spacer(minLength: 8)
