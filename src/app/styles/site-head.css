@@ -6409,3 +6409,29 @@ html:not(#_):not(#__) .site-scope main .mp-side a:hover::after { transform: tran
 /* Bewertungs-Links kleiner (Stefan, 19.12.2026) */
 html:not(#_):not(#__) .site-scope .rev-c { height: 26px; gap: 6px; font-size: 13px; font-weight: 620; }
 html:not(#_):not(#__) .site-scope .rev-c svg { width: 16px; height: 16px; }
+
+/* ===== 19.12. 19:10 Stefan: heller Verlauf ohne Lila, nicht mehr von links: er steigt dezent von unten auf,
+   dazwischen bleibt die Seite weiß, erst am Fuß kommt er wieder. ===== */
+html:not(.dark):not(.company):has(.site-scope)::before { background: #fdfdfe !important; }
+html:not(#_):not(#__):not(.dark):not(.company) .site-scope::before {
+  top: 0; height: max(1180px, 150vh);
+  background:
+    radial-gradient(58% 34% at 50% 64%, rgba(150, 190, 250, .5) 0%, rgba(150, 190, 250, 0) 72%),
+    radial-gradient(34% 26% at 14% 70%, rgba(140, 214, 220, .38) 0%, rgba(140, 214, 220, 0) 72%),
+    radial-gradient(34% 26% at 86% 70%, rgba(150, 190, 250, .34) 0%, rgba(150, 190, 250, 0) 72%);
+  -webkit-mask: none; mask: none;
+}
+html:not(#_):not(#__):not(.dark):not(.company) .site-scope footer::before {
+  top: -220px;
+  background:
+    radial-gradient(60% 80% at 50% 108%, rgba(150, 190, 250, .5) 0%, rgba(150, 190, 250, 0) 72%),
+    radial-gradient(36% 60% at 12% 112%, rgba(140, 214, 220, .36) 0%, rgba(140, 214, 220, 0) 72%),
+    radial-gradient(36% 60% at 88% 112%, rgba(150, 190, 250, .3) 0%, rgba(150, 190, 250, 0) 72%);
+}
+
+/* ===== 19.12. 19:10 Stefan: Container dezent grau wie die neuen Flächen in der App (Theme.surface #F5F6F8), ohne Rand und Schatten; was darin liegt, bleibt weiß. ===== */
+html:not(#_):not(#__):not(#___):not(.dark):not(.company) .site-scope main .fsl-card,
+html:not(#_):not(#__):not(#___):not(.dark):not(.company) .site-scope main .sg .sg-card,
+html:not(#_):not(#__):not(#___):not(.dark):not(.company) .site-scope main .un-karte { background: #f5f6f8 !important; box-shadow: none !important; border: 0 !important; outline: 0 !important; }
+html:not(#_):not(#__):not(#___):not(.dark):not(.company) .site-scope main .sg .sg-card .s2-log { box-shadow: none !important; }
+html:not(#_):not(#__):not(#___):not(.dark):not(.company) .site-scope main .uzb-in { background: #f5f6f8 !important; box-shadow: none !important; }
