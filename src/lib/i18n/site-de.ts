@@ -436,6 +436,8 @@ export const SITE_DE: Dict = {
     "site.mp.try": "Ausprobieren",
     "site.mp.close": "Schließen",
     "site.mp.example": "Beispiele zum Anklicken",
+    "site.mp.karte": "Echte Karte laden",
+    "site.mp.karteHint": "Lädt Google Maps. Dein Browser verbindet sich dann mit Google.",
     "site.mp.wonP": "Adresse und Kontakt von {firm} stehen jetzt in deinem Auftrag.",
     "site.mp.metaTitle": "Marktplatz für Reinigungsaufträge",
     "site.mp.metaDesc": "Selbstständige finden Reinigungsaufträge in ihrer Region, Betriebe finden kurzfristig Verstärkung.",

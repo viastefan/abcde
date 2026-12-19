@@ -422,6 +422,8 @@ export const SITE_EN: Dict = {
     "site.mp.try": "Try it",
     "site.mp.close": "Close",
     "site.mp.example": "Examples, go ahead and tap",
+    "site.mp.karte": "Load real map",
+    "site.mp.karteHint": "Loads Google Maps. Your browser then connects to Google.",
     "site.mp.wonP": "Address and contact of {firm} are now in your job.",
     "site.mp.metaTitle": "Marketplace for cleaning jobs",
     "site.mp.metaDesc": "Freelancers find cleaning jobs in their region, companies find help at short notice.",

@@ -116,7 +116,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
   useEffect(() => {
     const mob = window.matchMedia("(max-width: 699px)").matches;
     const hoch = window.innerHeight;
-    setIrisGr(Math.round(Math.max(110, Math.min(mob ? 150 : 176, hoch * (mob ? 0.15 : 0.17)))));
+    setIrisGr(Math.round(Math.max(100, Math.min(mob ? 136 : 160, hoch * (mob ? 0.135 : 0.155)))));
   }, []);
   const gestartet = useRef(false);
   const [step, setStep] = useState(0);
@@ -204,7 +204,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
       <div className="av-in">
         <div className={`av-logo av-p${hand}${knall ? " is-knall" : ""}`} style={{ ["--lg" as string]: `${irisGr}px` }} aria-hidden>
           <span className="av-glow" />
-          <span className="av-core"><Iris state={hand >= 4 ? "reasoning" : "generating"} size={irisGr} tone="blau" blast={knall} /></span>
+          <span className="av-core"><Iris state={hand >= 5 ? "idle" : hand >= 4 ? "reasoning" : "generating"} size={irisGr} tone="blau" blast={knall} /></span>
         </div>
         <h2 className="av-h">
           <span className={`av-hallo${hand >= 4 ? " is-da" : ""}`}>{titel ? t(titel) : t("site.aven.h1")}</span>
@@ -222,8 +222,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
                     <span className="fb-txt">{t("site.aven.s.q")}</span>
                   </div>
                   <div className={`fb fb-ai${zeige(3) ? " is-on" : ""}`}>
-                    <Iris state="idle" size={30} tone="grau" />
-                    {step < 4 && !ruhig ? <span className="avs-dots3"><i /><i /><i /></span> : <span className="fb-txt">{antwort}</span>}
+                                        {step < 4 && !ruhig ? <span className="avs-dots3"><i /><i /><i /></span> : <span className="fb-txt">{antwort}</span>}
                   </div>
                 </div>
                 <Feld text={feld} fotos={false} platzhalter={t("site.aven.s.ph")} mitte={!ruhig && step < 2} />
@@ -240,7 +239,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
                   ))}</span>
                   <span className="fb-txt">{t("site.aven.s.foto")}</span>
                 </div>
-                <div className={`fb fb-ai${zeige(3) ? " is-on" : ""}`}><Iris state="idle" size={30} tone="blau" /><b>{step >= 4 ? t("site.aven.s.angelegt") : t("site.aven.s.chk")}</b>{step < 4 && <span className="avs-spin" />}</div>
+                <div className={`fb fb-ai${zeige(3) ? " is-on" : ""}`}><b>{step >= 4 ? t("site.aven.s.angelegt") : t("site.aven.s.chk")}</b>{step < 4 && <span className="avs-spin" />}</div>
                 <div className="fb-objs">
                   {OBJ.map((o, n) => (
                     <div key={o.n} className={`fb fb-obj${zeige(4) ? " is-on" : ""}`} style={{ transitionDelay: `${n * 140}ms` }}>
@@ -265,7 +264,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
               <div className="fb-chat">
                 <div className="fb-msgs">
                   <div className={`fb fb-ai fb-wide${zeige(1) ? " is-on" : ""}`}>
-                    <Iris state="idle" size={34} tone="violett" />
+                    
                     <span className="fb-pl"><b>{t("site.aven.s.pl")}</b><span>{t("site.aven.s.pl2")}</span></span>
                   </div>
                   <div className={`fb fb-btn${zeige(2) ? " is-on" : ""}${step >= 3 ? " is-done" : ""}`}>

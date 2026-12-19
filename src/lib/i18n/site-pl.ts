@@ -422,6 +422,8 @@ export const SITE_PL: Dict = {
     "site.mp.try": "Wypróbuj",
     "site.mp.close": "Zamknij",
     "site.mp.example": "Przykłady, dotknij śmiało",
+    "site.mp.karte": "Wczytaj prawdziwą mapę",
+    "site.mp.karteHint": "Wczytuje Google Maps. Twoja przeglądarka połączy się wtedy z Google.",
     "site.mp.wonP": "Adres i kontakt firmy {firm} są teraz w zleceniu.",
     "site.mp.metaTitle": "Giełda zleceń sprzątania",
     "site.mp.metaDesc": "Samozatrudnieni znajdują zlecenia sprzątania w regionie, firmy szybkie wsparcie.",

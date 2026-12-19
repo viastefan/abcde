@@ -422,6 +422,8 @@ export const SITE_RU: Dict = {
     "site.mp.try": "Попробовать",
     "site.mp.close": "Закрыть",
     "site.mp.example": "Примеры, можно нажимать",
+    "site.mp.karte": "Загрузить реальную карту",
+    "site.mp.karteHint": "Загружает Google Maps. Браузер подключится к Google.",
     "site.mp.wonP": "Адрес и контакт {firm} теперь в твоём заказе.",
     "site.mp.metaTitle": "Биржа заказов на уборку",
     "site.mp.metaDesc": "Самозанятые находят заказы на уборку в своём районе, фирмы быстро находят помощь.",
