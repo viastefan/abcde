@@ -15,7 +15,8 @@ const H = "/media/serie/handy/";
 const VQ = 7;  // Version der Videodateien (Cache)
 const PQ = 8;  // Version der Poster
 const VIDS: readonly Vid[] = [
-  { id: 5, m: "desktop", dur: 18, real: `${D}anmelden-schicht-ablauf-hd`, poster: `${D}anmelden-schicht-ablauf-hd-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
+  // 19.12.2026: neues Desktop-Video, echte App im gezeichneten Laptop (vorher anmelden-schicht-ablauf-hd).
+  { id: 5, m: "desktop", dur: 10, real: `${D}schicht-desktop-neu`, poster: `${D}schicht-desktop-neu-poster.jpg?v=${PQ}`, exts: ["mp4"] },
   { id: 4, m: "desktop", dur: 14, real: `${D}objekte-aufgaben-hd`, poster: `${D}objekte-aufgaben-hd-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
   { id: 3, m: "desktop", dur: 10, real: `${D}stundenzettel`, poster: `${D}stundenzettel-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
   { id: 0, m: "desktop", dur: 18, real: `${D}alles-im-blick`, poster: `${D}alles-im-blick-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
