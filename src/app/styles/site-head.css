@@ -6219,3 +6219,6 @@ html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(.hero-sub, .hero
 /* Info-Banner: Schrift etwas größer. */
 html:not(#_):not(#__):not(#___) .site-scope .site-bar, html:not(#_):not(#__):not(#___) .site-scope .site-bar :is(a, span, p) { font-size: 14.5px !important; }
 @media (max-width: 760px) { html:not(#_):not(#__):not(#___) .site-scope .site-bar, html:not(#_):not(#__):not(#___) .site-scope .site-bar :is(a, span, p) { font-size: 14px !important; } }
+
+/* ===== 19.12. Überschriften = gleiche Stärke wie der große Fließtext (welt-big): 700 + .35px Kontur ===== */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope :is(main, footer) :is(h1, h2, h3), html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope :is(main, footer) :is(h1, h2, h3) :is(span, b, strong, em, i), html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main h1.hero-h1, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main h1.hero-h1 .hl { font-weight: 700 !important; font-variation-settings: "wght" 700 !important; -webkit-text-stroke: .35px currentColor !important; }
