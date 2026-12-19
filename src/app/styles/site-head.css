@@ -6219,3 +6219,8 @@ html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(.hero-sub, .hero
 /* Info-Banner: Schrift etwas größer. */
 html:not(#_):not(#__):not(#___) .site-scope .site-bar, html:not(#_):not(#__):not(#___) .site-scope .site-bar :is(a, span, p) { font-size: 14.5px !important; }
 @media (max-width: 760px) { html:not(#_):not(#__):not(#___) .site-scope .site-bar, html:not(#_):not(#__):not(#___) .site-scope .site-bar :is(a, span, p) { font-size: 14px !important; } }
+
+/* ===== 19.12. Eine Schriftstärke für alle Überschriften (H1–H3, auch "Für Admins", "Alles protokolliert"): 620, keine Kontur.
+   Großer Fließtext (welt-big, bz-big, hero-sub): einheitlich 700 ohne Kontur. ===== */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope :is(main, footer) :is(h1, h2, h3), html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope :is(main, footer) :is(h1, h2, h3) :is(span, b, strong, em, i), html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main h1.hero-h1, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main h1.hero-h1 .hl { font-weight: 620 !important; font-variation-settings: "wght" 620 !important; -webkit-text-stroke: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main :is(p.welt-big, p.bz-big), html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main :is(p.welt-big, p.bz-big) * { font-weight: 700 !important; font-variation-settings: "wght" 700 !important; -webkit-text-stroke: 0 !important; }
