@@ -6237,3 +6237,33 @@ html:not(#_):not(#__):not(#___) .site-scope main .uz-card { border-radius: 6px !
 /* 5) Schließen-Kreuz im Info-Banner: größere Klickfläche, gleiche Optik. */
 html:not(#_):not(#__):not(#___) .site-scope .site-bar .site-bar-x { min-width: 36px !important; min-height: 36px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
 @media (max-width: 899px) { html:not(#_):not(#__):not(#___) .site-scope main .fsl-card .bz-stage .bz-scene > .bz-obj { justify-content: flex-start !important; padding-top: 8px !important; } }
+
+/* ===== 19.12. Wissen als Liste (Muster forma-si.de/ressourcen): Themen oben, Beiträge untereinander ===== */
+.site-scope .bx { max-width: 820px; }
+.site-scope .bx-themen { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.site-scope .bx-thema { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgb(13 23 66 / .12); font-size: 14px; font-weight: 600; color: #0d1742; text-decoration: none; background: rgb(255 255 255 / .6); }
+.site-scope .bx-thema span { font-weight: 500; color: #6b7392; }
+.site-scope .bx-thema:hover { border-color: rgb(13 23 66 / .3); }
+.site-scope .bx-liste { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgb(13 23 66 / .12); }
+.site-scope .bx-post { padding: 28px 0; border-bottom: 1px solid rgb(13 23 66 / .12); scroll-margin-top: 110px; }
+.site-scope .bx-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 10px; font-size: 13.5px; color: #6b7392; }
+.site-scope .bx-tag { font-weight: 650; color: #0d1742; }
+.site-scope .bx-neu { padding: 2px 9px; border-radius: 999px; background: #0d1742; color: #fff; font-size: 12px; font-weight: 650; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main h2.bx-titel { font-size: clamp(21px, 2.2vw, 27px) !important; line-height: 1.22 !important; margin: 0 !important; letter-spacing: -.01em; }
+.site-scope .bx-titel a { color: inherit; text-decoration: none; }
+.site-scope .bx-titel a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.site-scope .bx-text { margin: 10px 0 14px; font-size: 16.5px; line-height: 1.55; color: #4c5577; max-width: 64ch; }
+.site-scope .bx-mehr { font-size: 15px; font-weight: 650; color: #1f5fe0; text-decoration: none; }
+.site-scope .bx-mehr:hover span { margin-left: 3px; }
+.site-scope .bx-mehr span { transition: margin .15s ease; display: inline-block; }
+html.dark .site-scope .bx-thema { color: #fff; border-color: rgb(255 255 255 / .22); background: rgb(255 255 255 / .06); }
+html.dark .site-scope .bx-thema span, html.dark .site-scope .bx-meta { color: #b9c0e6; }
+html.dark .site-scope .bx-liste, html.dark .site-scope .bx-post { border-color: rgb(255 255 255 / .16); }
+html.dark .site-scope .bx-tag { color: #fff; }
+html.dark .site-scope .bx-neu { background: #fff; color: #0d1742; }
+html.dark .site-scope .bx-text { color: #d3d8f3; }
+html.dark .site-scope .bx-mehr { color: #8fb8ff; }
+/* Beitrag: Anriss unter dem Titel als ruhiger Vorspann statt in Titelgröße. */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .bl h1 > span { display: block !important; margin-top: 14px !important; font-size: clamp(18px, 1.6vw, 21px) !important; line-height: 1.5 !important; font-weight: 500 !important; font-variation-settings: "wght" 500 !important; letter-spacing: 0 !important; max-width: 60ch; }
+.site-scope main .bl h1 { max-width: 22ch; }
+.site-scope main .bl h1 > span { max-width: 60ch; }

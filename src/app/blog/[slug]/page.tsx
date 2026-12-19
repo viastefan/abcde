@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import StadtSeite, { stadtMeta } from "@/components/site/StadtSeite";
 import { STAEDTE, stadtOf, stadtSlug } from "@/lib/staedte";
-import { ARTICLES, articleOf } from "@/lib/wissen";
+import { ARTICLES, articleOf, leseMinuten } from "@/lib/wissen";
 
 export const generateStaticParams = () => [...ARTICLES.map((a) => ({ slug: a.slug })), ...STAEDTE.map((s) => ({ slug: stadtSlug(s) }))];
 type P = { params: Promise<{ slug: string }> };
@@ -32,7 +32,7 @@ export default async function ArticlePage({ params }: P) {
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
         <article className="bl">
-          <p className="bl-meta"><Link href="/blog">Wissen</Link> {a.date}</p>
+          <p className="bl-meta"><Link href="/blog">Wissen</Link> {a.tag} · {leseMinuten(a)} Min. · {a.date}</p>
           <h1>{a.title} <span>{a.text}</span></h1>
           <Image src={a.img} alt="" width={1400} height={760} priority className="bl-img" />
           <div className="bl-body">

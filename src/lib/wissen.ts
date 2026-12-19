@@ -158,6 +158,18 @@ export type Article = { slug: string; title: string; text: string; img: string; 
 
 export const ARTICLES: Article[] = [
   {
+    slug: "arbeitszeitnachweis-gebaeudereinigung", title: "Arbeitszeitnachweis in der Gebäudereinigung: was aufgezeichnet werden muss", text: "Beginn, Ende und Dauer, innerhalb von sieben Tagen, zwei Jahre aufbewahren. So bleibt der Nachweis bei einer Prüfung vollständig.", img: "/photos/reinigung-einsatz.jpg", tag: "Recht", date: "19. Dezember 2026", iso: "2026-12-19", countries: ["DE"],
+    body: [
+      { p: "Die Gebäudereinigung gehört zu den Branchen, für die das Mindestlohngesetz eine eigene Aufzeichnungspflicht vorsieht. Sie gilt für alle Beschäftigten im Betrieb, nicht nur für Minijobs. Geprüft wird sie von der Finanzkontrolle Schwarzarbeit beim Zoll." },
+      { h: "Was aufgezeichnet werden muss", list: ["Beginn der täglichen Arbeitszeit", "Ende der täglichen Arbeitszeit", "Dauer der täglichen Arbeitszeit, also ohne Pausen"] },
+      { h: "Bis wann und wie lange", p: "Die Aufzeichnung muss spätestens am siebten Kalendertag nach dem Arbeitstag vorliegen. Aufbewahrt wird sie mindestens zwei Jahre. Eine bestimmte Form schreibt das Gesetz nicht vor: Papier, Tabelle oder Zeiterfassung sind möglich. Die Verantwortung bleibt beim Arbeitgeber, auch wenn die Beschäftigten ihre Zeiten selbst eintragen." },
+      { h: "Wo es in der Praxis hakt", list: ["Zeiten werden am Monatsende aus dem Gedächtnis nachgetragen. Dann ist die Sieben-Tage-Frist schon vorbei.", "Auf dem Zettel steht nur die Stundenzahl. Beginn und Ende fehlen.", "Zettel aus den Objekten kommen nicht im Büro an oder sind nach einem Jahr nicht mehr auffindbar.", "Vertretungen arbeiten in einem fremden Objekt und stehen auf keiner Liste."] },
+      { h: "So bleibt der Nachweis vollständig", p: "Am einfachsten ist es, wenn die Zeit dort entsteht, wo gearbeitet wird: Start und Ende im Objekt, am selben Tag, je Person. Wer weiter mit Papier arbeitet, sammelt die Zettel wöchentlich ein und prüft sie auf Beginn, Ende und Dauer." },
+      { p: "In Stundello starten und beenden die Putzfeen ihre Schicht in der App. Beginn, Ende, Pause und Dauer stehen danach mit Uhrzeit und Person im Protokoll und im Stundenzettel, den du als PDF oder Tabelle ausgibst." },
+      { link: { label: "§ 17 Mindestlohngesetz im Wortlaut", url: "https://www.gesetze-im-internet.de/milog/__17.html" } },
+    ],
+  },
+  {
     slug: "mindestlohn-gebaeudereinigung-2027", title: "Mindestlohn 2027: Was ohne neuen Tarifvertrag gilt", text: "Die Verhandlungen sind gescheitert. Das heißt es ab Januar für Betriebe und Teams.", img: "/photos/team-einsatz-1.jpg", tag: "Lohn", date: "15. Dezember 2026", iso: "2026-12-15", countries: ["DE"],
     body: [
       { p: "Am 8. Dezember 2026 endete die vierte Tarifrunde zwischen der IG BAU und dem Bundesinnungsverband ohne Einigung. Der Mindestlohn-Tarifvertrag mit 15,00 € in Lohngruppe 1 und 18,40 € in Lohngruppe 6 läuft am 31. Dezember aus." },
@@ -206,6 +218,8 @@ export const ARTICLES: Article[] = [
   },
 ];
 
+/** Lesezeit in Minuten aus der Wortzahl (200 Wörter je Minute, mindestens 2). */
+export const leseMinuten = (a: Article) => Math.max(2, Math.round(a.body.map((b) => [b.h, b.p, ...(b.list || [])].filter(Boolean).join(" ")).join(" ").split(/\s+/).length / 200));
 export const articleOf = (slug: string) => ARTICLES.find((a) => a.slug === slug) || null;
 
 /** Die nächsten Feiertage einer Region ab einem Tag. */
