@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { after, NextResponse } from "next/server";
+import { tasksFor } from "@/lib/task-index";
 import { touchPulse } from "@/lib/pulse";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
@@ -8,7 +9,7 @@ import { awardCoins, awardSafe, COIN_RULES } from "@/lib/game";
 import { explainTask } from "@/lib/taskexplain";
 import { normalizeTask } from "@/lib/normalize";
 import { currentUser } from "@/lib/session";
-import { deleteJson, listJson, putFile, putJson, updateJson } from "@/lib/store";
+import { deleteJson, listJson, putFile, putJson, updateJson, getJson } from "@/lib/store";
 import { suggestTaskIcon, TASK_ICON_KEYS } from "@/lib/taskicons";
 import { notifyUser } from "@/lib/notify";
 import { taskProgress, type AreaNote, type AreaNoteKind, type AreaPhoto, type Task, type TaskArea, type TaskIssue } from "@/lib/types";
@@ -97,12 +98,6 @@ function captureTime(raw: unknown): { at: string; offline?: true } {
 const NOTE_KINDS: AreaNoteKind[] = ["hinweis", "schaden", "uebergabe", "frage"];
 const NOTE_EDIT_MS = 15 * 60_000;
 
-async function allTasks(): Promise<Task[]> {
-  const tasks = (await listJson<Task>(taskPrefix)).map(normalizeTask);
-  tasks.sort((a, b) => `${a.date}T${a.dueTime || ""}`.localeCompare(`${b.date}T${b.dueTime || ""}`));
-  return tasks;
-}
-
 /**
  * Aufgaben lesen: Mitarbeiter sehen ihre eigenen, Admins alle Aufgaben
  * ihrer Firma.
@@ -110,25 +105,30 @@ async function allTasks(): Promise<Task[]> {
 export async function GET() {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
-  const tasks = await allTasks();
+  // Nur die Aufgaben der eigenen Firma laden, nicht mehr die aller Firmen (lib/task-index, 19.12.2026).
+  const byTime = (list: Task[]) => list.sort((x, y) => `${x.date}T${x.dueTime || ""}`.localeCompare(`${y.date}T${y.dueTime || ""}`));
   // Erklär-Text der App-KI zu jeder Aufgabe (lib/taskexplain.ts):
   // deterministisch aus den echten Daten erzeugt, per Daten-Hash
   // versioniert — bei jeder Änderung entsteht automatisch der neue Text.
   const withExplain = (list: Task[]) => list.map((t) => ({ ...t, explain: explainTask(t) }));
+  const me = await findUser(user.email);
+  const mail = user.email.toLowerCase();
   if (user.role === "lead") {
-    const me = await findUser(user.email);
     const company = me ? await adminCompanyOf(me) : null;
-    const visible = company ? tasks.filter((t) => t.companyId === company.id) : [];
+    const visible = company ? byTime((await tasksFor({ companyIds: [company.id] })).filter((t) => t.companyId === company.id)) : [];
     return NextResponse.json({
       tasks: withExplain(visible),
       scope: "company",
-      viewer: { email: user.email.toLowerCase(), isLead: true },
+      viewer: { email: mail, isLead: true },
     });
   }
+  // Firma mitnehmen: eine frisch umverteilte Aufgabe steht im Verzeichnis noch bei der alten Person.
+  const co = me ? await companyOfUser(me).catch(() => null) : null;
+  const own = byTime((await tasksFor({ companyIds: co ? [co.id] : [], email: mail })).filter((t) => t.forEmail === mail));
   return NextResponse.json({
-    tasks: withExplain(tasks.filter((t) => t.forEmail === user.email.toLowerCase())),
+    tasks: withExplain(own),
     scope: "own",
-    viewer: { email: user.email.toLowerCase(), isLead: false },
+    viewer: { email: mail, isLead: false },
   });
 }
 
@@ -213,8 +213,9 @@ async function patchTask(req: Request): Promise<NextResponse> {
   const body = await req.json().catch(() => ({}));
   const id = String(body.id || "");
   const action = String(body.action || "");
-  const tasks = await allTasks();
-  const task = tasks.find((t) => t.id === id);
+  // Genau diese eine Aufgabe lesen, nicht alle (19.12.2026).
+  const found = /^[\w-]+$/.test(id) ? await getJson<Task>(taskPath(id)) : null;
+  const task = found ? normalizeTask(found) : null;
   if (!task) return NextResponse.json({ error: "Aufgabe nicht gefunden." }, { status: 404 });
   // Admin der Firma der Aufgabe — nicht nur, wer sie angelegt hat
   // (Putzplan-Aufgaben und Aufgaben anderer Admins, 13.12.2026).
