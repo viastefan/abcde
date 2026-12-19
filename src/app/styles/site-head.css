@@ -6224,3 +6224,16 @@ html:not(#_):not(#__):not(#___) .site-scope .site-bar, html:not(#_):not(#__):not
    Großer Fließtext (welt-big, bz-big, hero-sub): einheitlich 700 ohne Kontur. ===== */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope :is(main, footer) :is(h1, h2, h3), html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope :is(main, footer) :is(h1, h2, h3) :is(span, b, strong, em, i), html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main h1.hero-h1, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main h1.hero-h1 .hl { font-weight: 620 !important; font-variation-settings: "wght" 620 !important; -webkit-text-stroke: 0 !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main :is(p.welt-big, p.bz-big), html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main :is(p.welt-big, p.bz-big) * { font-weight: 700 !important; font-variation-settings: "wght" 700 !important; -webkit-text-stroke: 0 !important; }
+
+/* ===== 19.12. Durchgang Einheitlichkeit ===== */
+/* 1) Gleicher Seitenrand am Handy auf allen Unterseiten (vorher 15 und 19 gemischt). */
+@media (max-width: 699px) { html:not(#_):not(#__) .site-scope > main.px-4, html:not(#_):not(#__) .site-scope main.mx-auto.px-4 { padding-left: 20px !important; padding-right: 20px !important; } }
+/* 2) "Ein Tag mit Stundello": Zwischenüberschrift nie größer als die Abschnittsüberschrift. */
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main h3.bz-h { font-size: clamp(26px, 3vw, 44px) !important; line-height: 1.08 !important; }
+/* 3) Karte am Handy: Grafik direkt unter dem Text statt mit Loch dazwischen. */
+@media (max-width: 899px) { html:not(#_):not(#__):not(#___) .site-scope main .fsl-card .fsl-vis { align-items: flex-start !important; margin-top: 4px !important; } }
+/* 4) Kartenecken nach Regel 4–6 px. */
+html:not(#_):not(#__):not(#___) .site-scope main .uz-card { border-radius: 6px !important; }
+/* 5) Schließen-Kreuz im Info-Banner: größere Klickfläche, gleiche Optik. */
+html:not(#_):not(#__):not(#___) .site-scope .site-bar .site-bar-x { min-width: 36px !important; min-height: 36px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
+@media (max-width: 899px) { html:not(#_):not(#__):not(#___) .site-scope main .fsl-card .bz-stage .bz-scene > .bz-obj { justify-content: flex-start !important; padding-top: 8px !important; } }
