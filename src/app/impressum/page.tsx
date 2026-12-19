@@ -19,7 +19,7 @@ export const metadata: Metadata = {
  */
 const PROVIDER = {
   name: "Stefan Dirnberger",
-  brand: "forma.si",
+  brand: "Forma SI",
   street: "Lindenstraße 15",
   zipCity: "84036 Kumhausen",
   email: "stefandirnberger@viawen.com",

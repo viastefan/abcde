@@ -188,7 +188,7 @@ export function KiFaehig() {
         {FAEHIG.map((a) => (
           <article key={a.n} className={`kx-tile kx-tile-${a.n}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/icons3d/bunt/${a.ico}.png`} alt="" width={56} height={56} draggable={false} />
+            <img className="ic-h" src={`/icons3d/${a.ico}.png`} alt="" width={56} height={56} draggable={false} /><img className="ic-d" src={`/icons3d/dunkel/${a.ico}.png`} alt="" width={56} height={56} draggable={false} loading="lazy" />
             <h3>{t(`site.ki.ab${a.n}.h`)}</h3>
             <p>{t(a.p)}</p>
             {a.n === 1 && (
@@ -235,7 +235,7 @@ export function KiSicher() {
           {SICHER.map((s) => (
             <article key={s.n} className="kx-stile">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/icons3d/bunt/${s.ico}.png`} alt="" width={48} height={48} draggable={false} />
+              <img className="ic-h" src={`/icons3d/${s.ico}.png`} alt="" width={48} height={48} draggable={false} /><img className="ic-d" src={`/icons3d/dunkel/${s.ico}.png`} alt="" width={48} height={48} draggable={false} loading="lazy" />
               <h3>{t(`site.sec.c${s.n}.h`)}</h3>
               <p>{t(`site.sec.c${s.n}.p`)}</p>
             </article>

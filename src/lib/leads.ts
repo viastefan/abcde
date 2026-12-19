@@ -45,7 +45,7 @@ export type WebsiteLead = {
   source?: Source;
   /** Gesprächs-Buchung (14.12.2026): Wunschtermin (ISO, Europe/Berlin
    *  gewählt), Teamgröße, Anliegen und Firma — alles optional. */
-  booking?: { slot?: string; team?: string; needs?: string[]; company?: string };
+  booking?: { slot?: string; team?: string; needs?: string[]; company?: string; note?: string };
   createdAt: string;
 };
 
@@ -123,6 +123,9 @@ export function cleanBooking(raw: unknown): WebsiteLead["booking"] | undefined {
   }
   const company = clean(b.company, 80);
   if (company) out.company = company;
+  // Nachricht aus dem Kontaktformular (19.12.2026): kurzer Freitext, bereinigt.
+  const note = typeof b.note === "string" ? b.note.replace(/[\u0000-\u0008\u000b-\u001f\u007f<>]/g, "").trim().slice(0, 1200) : "";
+  if (note) out.note = note;
   return Object.keys(out).length ? out : undefined;
 }
 

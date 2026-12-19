@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 const ICO: Record<string, string> = {
-  start: "home", aven: "zauber", umzug: "dokumente", alltag: "aufgaben", planung: "kalender",
+  start: "home", aven: "chat", umzug: "dokumente", alltag: "aufgaben", planung: "kalender",
   marktplatz: "objekte", betrieb: "team", technik: "schluessel", hilfe: "glocke",
 };
 
@@ -39,7 +39,9 @@ export default function DocsPage() {
           {DOC_GROUPS.map((g) => (
             <section key={g.id} id={g.id} className="dn-tile">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/icons3d/bunt/${ICO[g.id] ?? "home"}.png`} alt="" width={72} height={72} draggable={false} />
+              <img className="dn-ic-h" src={`/icons3d/${ICO[g.id] ?? "home"}.png`} alt="" width={72} height={72} draggable={false} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="dn-ic-d" src={`/icons3d/dunkel/${ICO[g.id] ?? "home"}.png`} alt="" width={72} height={72} draggable={false} loading="lazy" />
               <h2 className="dn-t"><Link href={`/docs/${g.pages[0].slug}`}>{g.title}</Link></h2>
               <p className="dn-b">{g.blurb}</p>
               <ul>

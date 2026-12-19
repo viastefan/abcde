@@ -6435,3 +6435,89 @@ html:not(#_):not(#__):not(#___):not(.dark):not(.company) .site-scope main .sg .s
 html:not(#_):not(#__):not(#___):not(.dark):not(.company) .site-scope main .un-karte { background: #f5f6f8 !important; box-shadow: none !important; border: 0 !important; outline: 0 !important; }
 html:not(#_):not(#__):not(#___):not(.dark):not(.company) .site-scope main .sg .sg-card .s2-log { box-shadow: none !important; }
 html:not(#_):not(#__):not(#___):not(.dark):not(.company) .site-scope main .uzb-in { background: #f5f6f8 !important; box-shadow: none !important; }
+
+/* ===== 19.12. 19:28 Stefan: Einrichtung/Garantie kleiner und ohne Container, einfach eine ruhige Textzeile. ===== */
+html:is(html, .dark):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .pt .pt-chips { gap: 2px 18px !important; margin-top: 14px !important; }
+html:is(html, .dark):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .pt .pt-chips .pt-chip { height: auto !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; font-size: 14px !important; font-weight: 600 !important; letter-spacing: -.005em !important; gap: 6px !important; opacity: .82; }
+html:is(html, .dark):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .pt .pt-chips .pt-chip + .pt-chip::before { content: "·"; margin: 0 9px 0 9px; opacity: .6; }
+html:is(html, .dark):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .pt .pt-chips .pt-chip.is-link:hover { opacity: 1; }
+html:is(html, .dark):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .pt .pt-chips svg.pt-info { width: 15px !important; height: 15px !important; }
+
+/* ===== 19.12. 19:28 Stefan: Kontakt-Pop-up ganz als Liquid Glass, Schrift darauf weiß, Themen-Knöpfe als Glas-Zeilen mit Pfeil. ===== */
+html:not(#_):not(#__) .site-chat__backdrop { display: block !important; background: rgba(6, 10, 40, .34) !important; -webkit-backdrop-filter: blur(6px) !important; backdrop-filter: blur(6px) !important; }
+html:not(#_):not(#__) .site-chat__panel {
+  --color-ink: #fff; --color-soft: rgba(255, 255, 255, .8); --color-faint: rgba(255, 255, 255, .62); --color-fill: rgba(255, 255, 255, .13); --color-line: rgba(255, 255, 255, .22); --color-paper: #0d1742; --color-live: #6ee7a8;
+  color: #fff !important; border-radius: 26px !important;
+  background: linear-gradient(160deg, rgba(64, 96, 200, .42) 0%, rgba(18, 26, 78, .5) 55%, rgba(12, 18, 60, .56) 100%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(1.7) !important; backdrop-filter: blur(30px) saturate(1.7) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .26), inset 0 1px 0 0 rgba(255, 255, 255, .42), 0 40px 80px -30px rgba(4, 8, 40, .7) !important;
+}
+html:not(#_):not(#__) .site-chat__panel :is(h2, h3, p, span, b, strong, button, input) { -webkit-text-stroke: 0 !important; }
+html:not(#_):not(#__) .site-chat__panel .site-chat__msg.bg-fill { background: rgba(255, 255, 255, .14) !important; color: #fff !important; }
+html:not(#_):not(#__) .site-chat__panel .site-chat__msg.bg-ink { background: #fff !important; color: #0d1742 !important; }
+html:not(#_):not(#__) .site-chat__panel input { background: rgba(255, 255, 255, .14) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2) !important; outline: 0 !important; }
+html:not(#_):not(#__) .site-chat__panel input::placeholder { color: rgba(255, 255, 255, .6) !important; }
+html:not(#_):not(#__) .site-chat__panel .bg-primary { background: #fff !important; color: #0d1742 !important; }
+html:not(#_):not(#__) .site-chat__panel img { box-shadow: 0 0 0 2px rgba(255, 255, 255, .7) !important; }
+html:not(#_):not(#__) .site-chat__panel .sc-thema { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 18px !important; border-radius: 16px !important; background: rgba(255, 255, 255, .12) !important; color: #fff !important; font-size: 16px !important; font-weight: 620 !important; letter-spacing: -.012em; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), inset 0 1px 0 0 rgba(255, 255, 255, .22); transition: background-color .2s ease, transform .2s ease !important; }
+html:not(#_):not(#__) .site-chat__panel .sc-thema::after { content: "→"; font-size: 18px; line-height: 1; opacity: .7; transition: transform .2s ease, opacity .2s ease; }
+html:not(#_):not(#__) .site-chat__panel .sc-thema:hover { background: rgba(255, 255, 255, .22) !important; }
+html:not(#_):not(#__) .site-chat__panel .sc-thema:hover::after { transform: translateX(3px); opacity: 1; }
+html:not(#_):not(#__) .site-chat__panel .sc-thema:active { transform: scale(.985); }
+html:not(#_):not(#__) .site-chat__panel .sc-haken { color: #6ee7a8; background: none !important; }
+
+/* ===== 19.12. 19:28 Stefan: Kontaktformular, ruhig wie bei Forma SI. Graue Fläche, weiße Felder, kein blauer Rahmen. ===== */
+.site-scope .kf-reihe { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 14px; align-items: start; margin-top: 40px; }
+.site-scope .kf-reihe .kw { grid-template-columns: minmax(0, 1fr); margin-top: 0; max-width: none; }
+@media (max-width: 900px) { .site-scope .kf-reihe { grid-template-columns: minmax(0, 1fr); } }
+.site-scope .kf { display: flex; flex-direction: column; gap: 18px; padding: clamp(22px, 3.4vw, 36px); border-radius: 6px; background: #f5f6f8; color: var(--color-ink); min-width: 0; }
+html.dark .site-scope .kf { background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+html:not(#_):not(#__) .site-scope main .kf h2 { margin: 0 0 2px; font-size: clamp(24px, 3vw, 30px) !important; line-height: 1.1 !important; letter-spacing: -.03em !important; }
+.site-scope .kf label, .site-scope .kf fieldset { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.site-scope .kf label > span, .site-scope .kf legend { padding: 0; font-size: 14px; font-weight: 640; letter-spacing: -.005em; color: var(--color-soft); }
+.site-scope .kf legend { margin-bottom: 8px; }
+.site-scope .kf input, .site-scope .kf textarea { width: 100%; min-width: 0; border: 0; border-radius: 12px; padding: 14px 16px; background: #fff; color: var(--color-ink); font: inherit; font-size: 16px; font-weight: 560; line-height: 1.4; outline: 0 !important; box-shadow: inset 0 0 0 1px rgba(13, 23, 66, .08); transition: box-shadow .2s ease; -webkit-appearance: none; appearance: none; }
+.site-scope .kf textarea { resize: vertical; min-height: 112px; }
+.site-scope .kf input:focus, .site-scope .kf textarea:focus { box-shadow: inset 0 0 0 1.5px rgba(13, 23, 66, .55); }
+html.dark .site-scope .kf input, html.dark .site-scope .kf textarea { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+html.dark .site-scope .kf input:focus, html.dark .site-scope .kf textarea:focus { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .6); }
+.site-scope .kf-zwei { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 560px) { .site-scope .kf-zwei { grid-template-columns: minmax(0, 1fr); } }
+.site-scope .kf-wahl > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.site-scope .kf-wahl button { height: 40px; padding: 0 16px; border-radius: 99px; background: #fff; color: var(--color-ink); font-size: 15px; font-weight: 620; letter-spacing: -.01em; line-height: 1; box-shadow: inset 0 0 0 1px rgba(13, 23, 66, .08); outline: 0 !important; transition: background-color .2s ease, color .2s ease, transform .15s ease; }
+.site-scope .kf-wahl button:active { transform: scale(.97); }
+.site-scope .kf-wahl button[aria-pressed="true"] { background: #0d1742; color: #fff; box-shadow: none; }
+html.dark .site-scope .kf-wahl button { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+html.dark .site-scope .kf-wahl button[aria-pressed="true"] { background: #fff; color: #0d1742; }
+.site-scope .kf-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 4px; }
+.site-scope .kf-senden { height: 52px; padding: 0 28px; border-radius: 99px; background: #0d1742; color: #fff; font-size: 16px; font-weight: 700; letter-spacing: -.01em; line-height: 1; outline: 0 !important; transition: opacity .2s ease, transform .15s ease; }
+.site-scope .kf-senden:hover { opacity: .9; } .site-scope .kf-senden:active { transform: scale(.98); } .site-scope .kf-senden:disabled { opacity: .5; }
+html.dark .site-scope .kf-senden { background: #fff; color: #0d1742; }
+.site-scope .kf-fuss small { font-size: 13px; font-weight: 540; color: var(--color-soft); }
+.site-scope .kf-hinweis { margin: 0; font-size: 14px; font-weight: 600; color: #b3261e; }
+html.dark .site-scope .kf-hinweis { color: #ffb4ab; }
+.site-scope .kf-fertig { gap: 10px; min-height: 260px; justify-content: center; }
+.site-scope .kf-fertig svg { color: #1a8f5c; }
+.site-scope .kf-fertig p { margin: 0; font-size: 17px; font-weight: 540; line-height: 1.5; color: var(--color-soft); max-width: 36ch; }
+
+/* ===== 19.12. 19:28 Stefan: Docs-Icons einheitlich in den Farben der App (Navy-Glas), kein Bunt mehr. ===== */
+html:not(#_):not(#__) .site-scope main .dn-tile img { width: 56px; height: 56px; }
+html:not(#_):not(#__) .site-scope main .dn-tile img.dn-ic-d { display: none; }
+html.dark:not(#_):not(#__) .site-scope main .dn-tile img.dn-ic-h { display: none; }
+html.dark:not(#_):not(#__) .site-scope main .dn-tile img.dn-ic-d { display: block; }
+
+/* ===== 19.12. 19:28 Stefan: Preise klarer. Free ruhig grau, Plus Navy, Ultra im Markenverlauf; Preis groß. ===== */
+html:not(#_):not(#__):not(#___) .site-scope main .ps-karte .ps-preis b { font-size: clamp(44px, 4.6vw, 60px) !important; line-height: 1 !important; letter-spacing: -.045em !important; }
+html:not(#_):not(#__):not(#___):not(.dark):not(.company) .site-scope main .ps-karte.is-free { background: #f5f6f8 !important; box-shadow: none !important; border: 0 !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .ps-karte.is-ultra { position: relative; isolation: isolate; overflow: hidden; color: #fff !important; border: 0 !important; background: linear-gradient(rgb(6 3 48 / .34), rgb(6 3 48 / .34)), var(--st-dark) !important; background-size: cover !important; box-shadow: 0 34px 70px -34px rgba(10, 30, 140, .6) !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .ps-karte.is-ultra :is(h3, p, b, span, small, li) { color: #fff !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .ps-karte.is-ultra :is(.ps-claim, .ps-preis span, .ps-summe span, .ps-summe small) { color: rgba(255, 255, 255, .78) !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .ps-karte.is-ultra .ps-chip { background: rgba(255, 255, 255, .16) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+html:not(#_):not(#__):not(#___) .site-scope main .ps-karte.is-ultra .ps-cta { background: #fff !important; color: #0d1742 !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .ps-karte.is-ultra .ps-summe { border-color: rgba(255, 255, 255, .2) !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .ps-karte.is-ultra .ps-liste svg, html:not(#_):not(#__):not(#___) .site-scope main .ps-karte.is-ultra .ps-liste svg * { stroke: #8ff0dc !important; color: #8ff0dc !important; }
+html:not(#_):not(#__):not(#___):not(.dark):not(.company) .site-scope main :is(.dn-tile, .docs-ask, .kx-wk, .kx-tile, .kx-sicher, .kx-tfc:not(.is-top), .kx-stile) { background: #f5f6f8 !important; box-shadow: none !important; border: 0 !important; }
+html:not(#_):not(#__):not(#___):not(.dark):not(.company) .site-scope main .dn-tile li a { background: #fff !important; }
+html .site-scope img.ic-d { display: none !important; }
+html.dark .site-scope img.ic-h { display: none !important; }
+html.dark .site-scope img.ic-d { display: inline-block !important; }

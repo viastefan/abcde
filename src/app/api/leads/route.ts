@@ -59,6 +59,7 @@ export async function POST(req: Request) {
           ...(b?.company ? [`Firma: ${b.company}`] : []),
           ...(b?.team ? [`Teamgröße: ${b.team}`] : []),
           ...(b?.needs?.length ? [`Anliegen: ${b.needs.map((n) => NEED_DE[n] || n).join(", ")}`] : []),
+          ...(b?.note ? [`Nachricht: ${b.note}`] : []),
           `Seite: ${lead.page || "—"}`,
         ],
       }),

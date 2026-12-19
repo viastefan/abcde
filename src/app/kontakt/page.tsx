@@ -5,6 +5,7 @@ import SiteNav from "@/components/SiteNav";
 import SiteChat from "@/components/SiteChat";
 import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
 import { KontaktWege } from "@/components/KontaktActions";
+import KontaktFormular from "@/components/site/KontaktFormular";
 import { getServerT } from "@/lib/i18n/server";
 import { SITE_URL } from "@/lib/siteurl";
 
@@ -86,7 +87,10 @@ export default async function KontaktPage() {
             <p className="mt-5 max-w-xl text-[18px] leading-[1.5] text-soft">
               {t("site.kontakt.text")}
             </p>
-            <KontaktWege />
+            <div className="kf-reihe">
+              <KontaktFormular />
+              <KontaktWege />
+            </div>
           </section>
 
           <section className="kw-fakten">

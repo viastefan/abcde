@@ -14,7 +14,7 @@ import { SITE_URL } from "@/lib/siteurl";
  */
 export const metadata: Metadata = {
   title: `Unternehmen — ${BRAND.name}`,
-  description: "Wer hinter Stundello steht: ein kleines Team aus Bayern, das Schichtplanung für Reinigungsfirmen baut und selbst betreut. Daten in Deutschland.",
+  description: "Wer hinter Stundello steht: ein festes Team aus Bayern, das Software für Schichtplanung in der Gebäudereinigung entwickelt und selbst betreut. Daten in Deutschland.",
   alternates: { canonical: "/unternehmen" },
   openGraph: {
     type: "website",
@@ -27,10 +27,10 @@ export const metadata: Metadata = {
 };
 
 const GRUND = [
-  { n: "01", ic: "team", t: "Echte Menschen", p: "Stefan baut Stundello, Ramon betreut die Firmen, Kerstin kümmert sich um den Kundenservice. Keine Hotline, kein Ticket, kein Callcenter dazwischen." },
+  { n: "01", ic: "team", t: "Persönliche Betreuung", p: "Stefan entwickelt Stundello, Ramon betreut die Betriebe, Kerstin übernimmt den Kundenservice. Du erreichst uns direkt, ohne Callcenter." },
   { n: "02", ic: "freigabe", t: "Nichts ohne dein Ja", p: "Aven schlägt vor, prüft Konflikte und wartet. Erst deine Freigabe macht einen Plan gültig." },
   { n: "03", ic: "schluessel", t: "Daten in Deutschland", p: "Gehostet in Frankfurt, verarbeitet nach DSGVO. Löschen geht jederzeit." },
-  { n: "04", ic: "zauber", t: "Kostenlos anfangen", p: "Du startest ohne Demo-Gespräch. Gezählt wird nur, wer im Einsatz arbeitet." },
+  { n: "04", ic: "zauber", t: "Kostenlos anfangen", p: "Der Einstieg ist kostenlos und ohne Demo-Termin möglich. Berechnet wird nur, wer im Einsatz arbeitet." },
 ];
 
 const WEG = [
@@ -60,7 +60,7 @@ const BAND: [string, string][] = [
   ["Bayern", "Sitz und Team"],
   ["Seit 2018", "Web und Software"],
   ["Frankfurt", "Daten in Deutschland"],
-  ["3 Menschen", "bauen und betreuen"],
+  ["3 Personen", "Entwicklung und Betreuung"],
 ];
 
 const TEAM = [
@@ -89,8 +89,8 @@ export default function UnternehmenPage() {
         <div className="un mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
           <section className="un-kopf">
             <div className="un-kopf-tx">
-              <h1>Das Team hinter Stundello. <span>Aus Bayern.</span></h1>
-              <p className="un-lead">Wir bauen Schichtplanung für Reinigungsfirmen und betreuen sie selbst. Ein kleines Team, kurze Wege, ein fester Ansprechpartner.</p>
+              <h1>Das Unternehmen hinter Stundello. <span>Aus Bayern.</span></h1>
+              <p className="un-lead">Stundello ist die Software für Schichtplanung, Zeiterfassung und Kontrolle in der Gebäudereinigung. Entwickelt und betreut von einem festen Team in Bayern, mit einem persönlichen Ansprechpartner für deinen Betrieb.</p>
               <a href="#team" className="un-koepfe" aria-label="Das Team">
                 <span className="un-kreise">
                   {TEAM.map((p) => (
@@ -98,7 +98,7 @@ export default function UnternehmenPage() {
                     <img key={p.name} src={p.src} alt="" width={96} height={96} style={{ objectPosition: p.pos }} />
                   ))}
                 </span>
-                <span className="un-koepfe-tx"><b>Stefan, Ramon und Kerstin</b>bauen und betreuen Stundello</span>
+                <span className="un-koepfe-tx"><b>Stefan, Ramon und Kerstin</b>Entwicklung, Betreuung und Kundenservice</span>
               </a>
               <div className="un-acts">
                 <Link href="/kontakt" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[15px] font-bold">Mit uns sprechen</Link>
@@ -164,7 +164,7 @@ export default function UnternehmenPage() {
           </section>
 
           <section className="un-sek un-rein" id="team">
-            <h2>Das Team. <span>Menschen entscheiden, Aven hilft.</span></h2>
+            <h2>Das Team. <span>Menschen entscheiden, Aven unterstützt.</span></h2>
             <div className="un-team3">
               {TEAM.map((p) => (
                 <article key={p.name} className="un-mensch">

@@ -395,7 +395,7 @@ export default function SiteChat() {
               )}
               {step === "done" && (
                 <div className="site-chat__msg flex items-center gap-3 pt-1">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-full tg tg-green">
+                  <span className="sc-haken grid size-9 shrink-0 place-items-center">
                     <IconCheck />
                   </span>
                   <p className="text-[14.5px] font-medium leading-[1.45] text-ink">
@@ -414,7 +414,7 @@ export default function SiteChat() {
                       key={t.id}
                       type="button"
                       onClick={() => chooseTopic(t)}
-                      className="rounded-2xl bg-fill px-4 py-3 text-left text-[15px] font-medium text-ink transition hover:bg-primary-faint hover:text-primary"
+                      className="sc-thema rounded-2xl bg-fill px-4 py-3 text-left text-[15px] font-medium text-ink transition"
                     >
                       {topicLabel(t.id)}
                     </button>
