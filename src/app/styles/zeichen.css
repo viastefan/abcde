@@ -25,3 +25,6 @@ html.dark img[src^="/icons3d/vertrag.png"]:not(.site-scope *) { content: url("/i
 html.dark img[src^="/icons3d/wischmop.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/wischmop.png"); }
 html.dark img[src^="/icons3d/wunsch.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/wunsch.png"); }
 html.dark img[src^="/icons3d/zauber.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/zauber.png"); }
+html.dark img[src^="/icons3d/rolle-betrieb.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/rolle-betrieb.png"); }
+html.dark img[src^="/icons3d/rolle-team.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/rolle-team.png"); }
+html.dark img[src^="/icons3d/rolle-frei.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/rolle-frei.png"); }
