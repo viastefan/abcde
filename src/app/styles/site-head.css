@@ -5305,7 +5305,7 @@ html:not(.dark):not(.company) .site-scope::before {
   background:
     radial-gradient(46% 40% at 0% 8%, rgba(160, 190, 246, .85) 0%, rgba(160, 190, 246, 0) 70%),
     radial-gradient(38% 36% at 2% 62%, rgba(140, 214, 220, .7) 0%, rgba(140, 214, 220, 0) 70%),
-    radial-gradient(46% 42% at 100% 78%, rgba(255, 182, 150, 0.12) 0%, rgba(255, 182, 150, 0) 70%),
+    radial-gradient(46% 42% at 100% 78%, rgba(255, 182, 150, 0.048) 0%, rgba(255, 182, 150, 0) 70%),
     radial-gradient(40% 30% at 92% 4%, rgba(196, 190, 250, .55) 0%, rgba(196, 190, 250, 0) 70%);
   -webkit-mask: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%); mask: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%);
 }
@@ -5314,7 +5314,7 @@ html:not(.dark):not(.company) .site-scope footer::before {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: -160px; z-index: -1; pointer-events: none;
   background:
     radial-gradient(50% 70% at 0% 100%, rgba(160, 190, 246, .7) 0%, rgba(160, 190, 246, 0) 70%),
-    radial-gradient(50% 70% at 100% 100%, rgba(255, 182, 150, 0.112) 0%, rgba(255, 182, 150, 0) 70%),
+    radial-gradient(50% 70% at 100% 100%, rgba(255, 182, 150, 0.045) 0%, rgba(255, 182, 150, 0) 70%),
     radial-gradient(40% 50% at 50% 110%, rgba(140, 214, 220, .5) 0%, rgba(140, 214, 220, 0) 70%);
 }
 
@@ -5418,7 +5418,7 @@ html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.sit
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .welt-grau { color: inherit !important; -webkit-text-stroke-color: currentColor; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-in { padding-top: clamp(64px, 8vw, 120px) !important; padding-bottom: clamp(56px, 7vw, 104px) !important; }
 @media (max-width: 640px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm { --sh: clamp(430px, calc(100svh - 236px), 668px); } }
-html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-in { background: radial-gradient(70% 90% at 0% 0%, rgba(160, 190, 246, .5) 0%, rgba(160, 190, 246, 0) 62%), radial-gradient(60% 90% at 100% 100%, rgba(255, 182, 150, 0.1) 0%, rgba(255, 182, 150, 0) 62%), radial-gradient(50% 70% at 60% 0%, rgba(140, 214, 220, .28) 0%, rgba(140, 214, 220, 0) 70%), #f6f8fd !important; box-shadow: inset 0 0 0 1px rgba(13, 23, 66, .06) !important; }
+html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-in { background: radial-gradient(70% 90% at 0% 0%, rgba(160, 190, 246, .5) 0%, rgba(160, 190, 246, 0) 62%), radial-gradient(60% 90% at 100% 100%, rgba(255, 182, 150, 0.04) 0%, rgba(255, 182, 150, 0) 62%), radial-gradient(50% 70% at 60% 0%, rgba(140, 214, 220, .28) 0%, rgba(140, 214, 220, 0) 70%), #f6f8fd !important; box-shadow: inset 0 0 0 1px rgba(13, 23, 66, .06) !important; }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-in { background: radial-gradient(70% 90% at 0% 0%, rgba(70, 70, 210, .45) 0%, rgba(70, 70, 210, 0) 62%), radial-gradient(60% 90% at 100% 100%, rgba(40, 170, 190, .32) 0%, rgba(40, 170, 190, 0) 62%), rgba(255, 255, 255, .07) !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-vis :is(.ub-app, [class*="ub-list"], [class*="ub-card"]) { border-radius: 6px !important; }
 @media (min-width: 861px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .vr--hero .vr-stage { --a: min(1260px, 100vw - 40px); height: calc(min(1080px, 100vw - 40px) * .6) !important; } }
@@ -5542,7 +5542,7 @@ html.dark .site-scope :is(.un-karte, .un-schritt, .un-fakten, .un-person:not(.un
 
 /* ===== 17.12. 16:07 Unternehmen, zweite Fassung: Bühne hinter den Fotos, Namensschilder, Faktenband, Zeichen auf den Karten, Schritte mit Linie, sanftes Einblenden. ===== */
 .site-scope .un-bilder { height: clamp(340px, 38vw, 500px); }
-.site-scope .un-platte { position: absolute; inset: 9% 6% 4% 10%; border-radius: 6px; background: radial-gradient(90% 80% at 100% 100%, rgba(255, 170, 130, 0.225) 0%, rgba(255, 170, 130, 0) 62%), radial-gradient(80% 80% at 0% 0%, rgba(110, 150, 245, .95) 0%, rgba(110, 150, 245, 0) 62%), radial-gradient(60% 60% at 70% 10%, rgba(120, 215, 220, .8) 0%, rgba(120, 215, 220, 0) 70%), #e9eefc; }
+.site-scope .un-platte { position: absolute; inset: 9% 6% 4% 10%; border-radius: 6px; background: radial-gradient(90% 80% at 100% 100%, rgba(255, 170, 130, 0.09) 0%, rgba(255, 170, 130, 0) 62%), radial-gradient(80% 80% at 0% 0%, rgba(110, 150, 245, .95) 0%, rgba(110, 150, 245, 0) 62%), radial-gradient(60% 60% at 70% 10%, rgba(120, 215, 220, .8) 0%, rgba(120, 215, 220, 0) 70%), #e9eefc; }
 html.dark .site-scope .un-platte { background: var(--st-dark); }
 .site-scope .un-bild { width: 54%; height: 80%; box-shadow: 0 34px 70px -34px rgba(13, 23, 66, .55), 0 0 0 5px #fff; }
 html.dark .site-scope .un-bild { box-shadow: 0 34px 70px -34px rgba(0, 0, 0, .7), 0 0 0 5px rgba(255, 255, 255, .14); }
@@ -5637,7 +5637,7 @@ html:not(#_) .site-scope main .uzb .uzb-p { font-size: var(--ty-t2, 17px) !impor
 /* ===== 17.12. 16:55 Anfrage-Dialog (Typeform-Stil) und Felder mit wanderndem Platzhalter ===== */
 .af { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 20px; background: rgba(8, 10, 44, .38); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: af-in .25s ease both; }
 @keyframes af-in { from { opacity: 0; } }
-.af-box { position: relative; width: min(620px, 100%); max-height: min(720px, calc(100dvh - 40px)); overflow: auto; border-radius: 6px; padding: 18px 26px 30px; color: #0d1742; background: radial-gradient(70% 60% at 0% 0%, rgba(160, 190, 246, .55) 0%, rgba(160, 190, 246, 0) 62%), radial-gradient(60% 60% at 100% 100%, rgba(255, 182, 150, 0.11) 0%, rgba(255, 182, 150, 0) 62%), #fff; box-shadow: 0 40px 90px -30px rgba(8, 10, 44, .55), inset 0 0 0 1px rgba(13, 23, 66, .06); animation: af-box .4s cubic-bezier(.2, .9, .25, 1) both; font-family: var(--font-display, inherit); }
+.af-box { position: relative; width: min(620px, 100%); max-height: min(720px, calc(100dvh - 40px)); overflow: auto; border-radius: 6px; padding: 18px 26px 30px; color: #0d1742; background: radial-gradient(70% 60% at 0% 0%, rgba(160, 190, 246, .55) 0%, rgba(160, 190, 246, 0) 62%), radial-gradient(60% 60% at 100% 100%, rgba(255, 182, 150, 0.044) 0%, rgba(255, 182, 150, 0) 62%), #fff; box-shadow: 0 40px 90px -30px rgba(8, 10, 44, .55), inset 0 0 0 1px rgba(13, 23, 66, .06); animation: af-box .4s cubic-bezier(.2, .9, .25, 1) both; font-family: var(--font-display, inherit); }
 @keyframes af-box { from { opacity: 0; transform: translateY(18px) scale(.985); } }
 html.dark .af-box { color: #fff; background: var(--st-dark, #0b0840); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .12); }
 .af-kopf { display: flex; align-items: center; gap: 8px; min-height: 40px; }
@@ -6267,3 +6267,41 @@ html.dark .site-scope .bx-mehr { color: #8fb8ff; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .bl h1 > span { display: block !important; margin-top: 14px !important; font-size: clamp(18px, 1.6vw, 21px) !important; line-height: 1.5 !important; font-weight: 500 !important; font-variation-settings: "wght" 500 !important; letter-spacing: 0 !important; max-width: 60ch; }
 .site-scope main .bl h1 { max-width: 22ch; }
 .site-scope main .bl h1 > span { max-width: 60ch; }
+
+/* ===== 19.12. 15:45 ===== */
+/* 1) Einrichtung/Garantie: nicht mehr auf dem Foto, sondern direkt unter dem Preistext als zwei ruhige Marken. */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .pt .pt-chips { position: static !important; inset: auto !important; transform: none !important; display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; align-items: center !important; gap: 10px !important; margin: 22px 0 0 !important; padding: 0 !important; background: none !important; width: auto !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .pt .pt-chips .pt-chip { display: inline-flex !important; align-items: center !important; gap: 8px !important; height: 38px !important; padding: 0 15px !important; margin: 0 !important; border-radius: 999px !important; border: 1px solid rgb(13 23 66 / .14) !important; background: rgb(255 255 255 / .75) !important; color: #0d1742 !important; font-size: 15px !important; font-weight: 600 !important; line-height: 1 !important; box-shadow: none !important; text-shadow: none !important; cursor: default; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .pt .pt-chips .pt-chip.is-link { cursor: pointer; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .pt .pt-chips .pt-chip.is-link:hover { border-color: rgb(13 23 66 / .34) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .pt .pt-chips svg.pt-info { width: 17px !important; height: 17px !important; flex: none; opacity: .7; margin: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .pt .pt-chips svg.pt-info, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .pt .pt-chips svg.pt-info * { stroke: currentColor !important; fill: none !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .pt .pt-chips .pt-chip { border-color: rgb(255 255 255 / .24) !important; background: rgb(255 255 255 / .08) !important; color: #fff !important; }
+/* 2) Kopf am Desktop: flacher, Inhalt genau in der Mitte. */
+@media (min-width: 900px) {
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head { padding-top: 0 !important; padding-bottom: 0 !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-nav-in { height: 50px !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; align-items: center !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-brand { top: 0 !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar { min-height: 38px !important; padding-top: 6px !important; padding-bottom: 6px !important; align-items: center !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-x { top: 50% !important; transform: translateY(-50%) !important; }
+}
+@media (min-width: 900px) {
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head { height: 52px !important; min-height: 0 !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-nav-in { height: 52px !important; }
+}
+
+/* ===== 19.12. Info-Banner am Handy: eine ruhige Zeile statt drei (kurzer Satz, Link, Kreuz). ===== */
+.site-scope .site-bar .site-bar-k { display: none; }
+@media (max-width: 760px) {
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-t, html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-w { display: none !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-k { display: inline !important; font-weight: 500; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar { min-height: 44px !important; padding: 6px 52px 6px 20px !important; display: flex !important; align-items: center !important; justify-content: flex-start !important; text-align: left !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar > :first-child:not(.site-bar-x) { display: flex !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: flex-start !important; gap: 10px !important; white-space: nowrap !important; margin: 0 !important; padding: 0 !important; width: auto !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-link { font-weight: 650 !important; white-space: nowrap !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-x { position: absolute !important; right: 8px !important; top: 50% !important; transform: translateY(-50%) !important; }
+}
+@media (max-width: 760px) {
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope .site-bar { position: relative !important; min-height: 44px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope .site-bar .site-bar-x { position: absolute !important; right: 8px !important; top: 50% !important; bottom: auto !important; margin: 0 !important; transform: translateY(-50%) !important; }
+}
+@media (max-width: 372px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-bar, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-bar :is(a, span, p) { font-size: 13px !important; } html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-bar { padding-left: 16px !important; padding-right: 44px !important; } }

@@ -112,7 +112,7 @@ export default function PreisText() {
           <span className="pt-chip">{t("site.preis3.chip0")}</span>
           <button type="button" className="pt-chip is-link" onClick={() => setGar(true)}>
             {t("site.preis3.chip1", { p: euro(GARANTIE_EUR) })}
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 9h.01" /><path d="M11 12h1v4h1" /><circle cx="12" cy="12" r="9" /></svg>
+            <svg className="pt-info" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="9.2" /><path d="M12 11v5.2" /><path d="M12 7.6v.1" /></svg>
           </button>
         </div>
       </div>
