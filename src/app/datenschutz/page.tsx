@@ -74,7 +74,7 @@ const sections: Section[] = [
     list: [
       ["Vertrag", "Konto, Zeiterfassung, Planung, Chat, Marktplatz und Bezahlung (Art. 6 Abs. 1 b DSGVO)."],
       ["Gesetz", "Aufbewahrung von Arbeitszeiten, Löhnen und Rechnungen (Art. 6 Abs. 1 c DSGVO)."],
-      ["Einwilligung", "Sprachmodell für Aven, Live-Standort, Push und Website-Statistik (Art. 6 Abs. 1 a DSGVO). Du kannst sie jederzeit widerrufen."],
+      ["Einwilligung", "Sprachmodell für Aven, Live-Standort, Push, Website-Statistik und Newsletter (Art. 6 Abs. 1 a DSGVO). Du kannst sie jederzeit widerrufen."],
       ["Berechtigtes Interesse", "Sicherheit, Schutz vor Missbrauch und Fehlersuche (Art. 6 Abs. 1 f DSGVO)."],
     ],
   },
@@ -86,11 +86,18 @@ const sections: Section[] = [
     list: [
       ["Vercel", "Hosting, Speicher, Weiterleitung an das Sprachmodell und, mit deiner Zustimmung, Website-Statistik."],
       ["Anthropic", "Sprachmodell für Aven, nur mit deiner Erlaubnis."],
-      ["Resend", "Versand von Anmelde-Codes, Einladungen und Berichten per E-Mail."],
+      ["Resend", "Versand von Anmelde-Codes, Einladungen und Berichten per E-Mail und, mit deiner Einwilligung, des Newsletters."],
       ["Stripe", "Bezahlung der Tarife. Kartendaten gehen direkt an Stripe, wir sehen sie nicht."],
       ["Google", "Karten und Ortssuche, und die Anmeldung, wenn du „Mit Google“ wählst. Beim Laden einer Karte erfährt Google deine IP-Adresse."],
       ["OpenStreetMap und Photon", "Kartenbilder und Adress-Suche."],
       ["Apple und Browser-Anbieter", "Zustellung von Push-Mitteilungen. Dafür speichern wir eine Kennung deines Geräts."],
+    ],
+  },
+  {
+    title: "Newsletter",
+    paragraphs: [
+      "Den Newsletter bekommst du nur, wenn du dich selbst einträgst und deine Adresse über den Link in der Bestätigungs-Mail bestätigst. Wir speichern dafür deine E-Mail-Adresse, den Zeitpunkt von Anmeldung und Bestätigung und die Seite, auf der du dich eingetragen hast. Ohne Bestätigung bekommst du keine weiteren Mails.",
+      "Abmelden kannst du dich jederzeit über den Link in jeder Mail. Der Versand läuft über Resend.",
     ],
   },
   {

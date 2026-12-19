@@ -662,6 +662,44 @@ export const SITE_EN: Dict = {
   "site.finale.copied": "Copied",
 
   "site.footer.text": "Download Stundello and finally get everything in one place: shifts, hours and team for your cleaning business.",
+
+  "site.nl.h": "The Stundello newsletter",
+
+  "site.nl.p": "News from the app, practical know-how for cleaning companies and current industry topics. Twice a month at most.",
+
+  "site.nl.ph": "Your email address",
+
+  "site.nl.btn": "Subscribe",
+
+  "site.nl.ja": "I would like to receive the newsletter by email. You can unsubscribe at any time.",
+
+  "site.nl.ds": "Privacy",
+
+  "site.nl.badMail": "Please enter a valid email address.",
+
+  "site.nl.needJa": "Please confirm that you want to receive the newsletter.",
+
+  "site.nl.done": "Almost done.",
+
+  "site.nl.doneText": "We have sent you an email. Please confirm your address there.",
+
+  "site.nl.heim": "Back to home",
+
+  "site.nl.s.ok.h": "Subscription confirmed.",
+
+  "site.nl.s.ok.p": "Thank you. You will now receive the Stundello newsletter.",
+
+  "site.nl.s.ab.h": "You are unsubscribed.",
+
+  "site.nl.s.ab.p": "You will no longer receive our newsletter.",
+
+  "site.nl.s.ungueltig.h": "This link is no longer valid.",
+
+  "site.nl.s.ungueltig.p": "Simply sign up again and we will send you a new link.",
+
+  "site.nl.s.spaeter.h": "Please try again in a moment.",
+
+  "site.nl.s.spaeter.p": "There were too many requests just now. It will work again in a few minutes.",
   "site.footer.fine": "Stundello is software for time tracking, shift planning and team organisation in the cleaning industry. All product and brand names mentioned (including Claude, ChatGPT, Gemini, Cursor, Muse) as well as App Store (Apple Inc.) and Google Play (Google LLC) are trademarks of their respective owners and are used only to describe compatibility. Prices and features are listed on the pricing page, legal information in the imprint and the privacy policy.",
   "site.footer.produkt": "Product",
   "site.footer.branchen": "Industries",

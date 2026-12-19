@@ -124,7 +124,7 @@ export default async function GebaeudereinigungPage() {
             <div className="lv-stage">
               <figure className="lv-photo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/photos/reinigung-treppenhaus.jpg" alt={t("site.gr.photo1")} style={{ objectPosition: "50% 40%" }} />
+                <img src="/photos/fenster-reinigung-1.jpg" alt={t("site.gr.photo1")} style={{ objectPosition: "50% 40%" }} />
               </figure>
               <div className="lv-ui"><LiveShift /></div>
             </div>

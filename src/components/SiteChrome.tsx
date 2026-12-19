@@ -1,3 +1,4 @@
+import NewsletterForm from "@/components/site/NewsletterForm";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import Logo from "@/components/Logo";
@@ -92,8 +93,7 @@ export function SiteHeader() {
  * und der persönliche Kontakt-Block, darunter die Link-Spalten,
  * unten die Abschluss-Zeile mit Frage, Ehrlichkeits-Hinweis und ©.
  * Dunkle Bühne wie bei Praxio, Inhalte und Links von Stundello.
- * (Kein Newsletter-Formular: Stundello hat keinen — statt Fake-Formular
- * stehen die echten Wege: Demo, Chat, Kontakt.)
+ * Newsletter-Anmeldung seit 19.12.2026 (Bestätigung per Mail, lib/newsletter).
  */
 export async function SiteFooter() {
   const { t } = await getServerT();
@@ -108,6 +108,7 @@ export async function SiteFooter() {
           <p className="mt-6 max-w-[400px] text-[17px] leading-[1.5]">
             {t("site.footer.text")}
           </p>
+          <NewsletterForm className="mt-8" />
           <StoreBadges className="site-foot-stores" />
           <Bewertungen className="foot-rev" insta />
         </div>

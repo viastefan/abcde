@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { CtaBand, PhoneShot, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
+import { CtaBand, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
 import { SITE_URL } from "@/lib/siteurl";
 
@@ -103,31 +103,22 @@ export default function ReinigungPage() {
         {/* Bühne OHNE eigene Farbfläche (Abschnitts-Regel, 12.12.2026,
             17:10 Uhr): Die Screens stehen auf dem Seiten-Grund wie auf
             der Startseite — kein abgesetztes Farbfeld. */}
-        <div className="mt-12 w-full px-6 pb-0 pt-10 sm:mt-16 sm:px-10">
-          <div className="mx-auto grid max-w-3xl items-end gap-6 sm:grid-cols-2">
-            <PhoneShot
-              src="/screens/kalender.png"
-              alt="Stundello Monats-Kalender mit Putzplänen je Objekt"
-              eager
-              className="translate-y-8"
-            />
-            <PhoneShot
-              src="/screens/heute.png"
-              alt="Stundello Heute-Ansicht einer Putzfee"
-              eager
-              className="hidden translate-y-16 sm:block"
-            />
-          </div>
-        </div>
-        <div className="mt-24 sm:mt-28" />
-        {/* Foto-Band — echte Fotografie (Pexels, Cafer Caner Şavli) */}
-        <figure className="mt-12 overflow-hidden rounded-card">
+        {/* 19.12.2026: oben die echte App als Film statt alter Screenshots. */}
+        <figure className="mt-12 overflow-hidden rounded-card sm:mt-16">
+          <video className="block aspect-video w-full object-cover" autoPlay muted loop playsInline preload="metadata" poster="/media/serie/desktop/schicht-desktop-neu-poster.jpg" aria-label="Stundello am Desktop: Schicht starten, Objekt und Plan">
+            <source src="/media/serie/desktop/schicht-desktop-neu-m.mp4" type="video/mp4" media="(max-width: 860px)" />
+            <source src="/media/serie/desktop/schicht-desktop-neu.mp4" type="video/mp4" />
+          </video>
+        </figure>
+        <div className="mt-3" />
+        {/* Foto-Band: Reinigung im Einsatz (Foto aus public/photos, Nachweis in CREDITS.md) */}
+        <figure className="overflow-hidden rounded-card">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/photos/reinigung-treppenhaus.jpg"
-            alt="Putzfee bei der Arbeit in einem Treppenhaus"
+            src="/photos/boden-reinigung-1.jpg"
+            alt="Zwei Putzfeen reinigen den Boden eines Wohnraums"
             width={1600}
-            height={900}
+            height={1067}
             className="aspect-[16/10] w-full object-cover sm:aspect-[21/9]"
             loading="lazy"
           />

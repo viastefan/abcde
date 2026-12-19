@@ -662,6 +662,44 @@ export const SITE_PL: Dict = {
   "site.finale.copied": "Skopiowano",
 
   "site.footer.text": "Pobierz Stundello i wreszcie miej wszystko w jednym miejscu: zmiany, czas pracy i zespół dla swojej firmy sprzątającej.",
+
+  "site.nl.h": "Newsletter Stundello",
+
+  "site.nl.p": "Nowości z aplikacji, praktyczna wiedza dla firm sprzątających i aktualne tematy branży. Najwyżej dwa razy w miesiącu.",
+
+  "site.nl.ph": "Twój adres e-mail",
+
+  "site.nl.btn": "Zapisz się",
+
+  "site.nl.ja": "Chcę otrzymywać newsletter e-mailem. Wypisać się można w każdej chwili.",
+
+  "site.nl.ds": "Ochrona danych",
+
+  "site.nl.badMail": "Podaj prawidłowy adres e-mail.",
+
+  "site.nl.needJa": "Potwierdź, że chcesz otrzymywać newsletter.",
+
+  "site.nl.done": "Prawie gotowe.",
+
+  "site.nl.doneText": "Wysłaliśmy Ci e-mail. Potwierdź w nim swój adres.",
+
+  "site.nl.heim": "Do strony głównej",
+
+  "site.nl.s.ok.h": "Zapis potwierdzony.",
+
+  "site.nl.s.ok.p": "Dziękujemy. Od teraz otrzymujesz newsletter Stundello.",
+
+  "site.nl.s.ab.h": "Wypisano.",
+
+  "site.nl.s.ab.p": "Nie będziesz już otrzymywać naszego newslettera.",
+
+  "site.nl.s.ungueltig.h": "Ten link jest już nieważny.",
+
+  "site.nl.s.ungueltig.p": "Zapisz się ponownie, a wyślemy nowy link.",
+
+  "site.nl.s.spaeter.h": "Spróbuj ponownie za chwilę.",
+
+  "site.nl.s.spaeter.p": "Było zbyt wiele wywołań. Za kilka minut znów zadziała.",
   "site.footer.fine": "Stundello to oprogramowanie do rejestracji czasu pracy, planowania zmian i organizacji zespołu w branży sprzątającej. Wszystkie wymienione nazwy produktów i marek (m.in. Claude, ChatGPT, Gemini, Cursor, Muse) oraz App Store (Apple Inc.) i Google Play (Google LLC) są znakami towarowymi ich właścicieli i służą wyłącznie do opisu zgodności. Ceny i funkcje znajdziesz na stronie Cennik, informacje prawne w stopce redakcyjnej i polityce prywatności.",
   "site.footer.produkt": "Produkt",
   "site.footer.branchen": "Branże",
