@@ -16,8 +16,21 @@ export async function POST(req: Request) {
   const me = await currentUser().catch(() => null);
   const have = me?.demo && body?.fresh !== true ? demoRoomOf(me.email) : "";
   // Wer ungewöhnlich oft neu anfängt, landet im gemeinsamen Raum.
-  const room = have || ((await rateLimitOk(`demo:${clientIp(req)}`, 12, 60 * 60_000)) ? await claimDemoRoom() : "");
-  const { admin, worker } = await ensureDemoData(room);
+  // Einen eigenen Raum frisch zu füllen kann lange dauern (viele Zugriffe auf die Ablage, vor
+  // allem aus fernen Regionen). Früher lief die Anfrage dann nach 60 Sekunden in den Abbruch und
+  // die App zeigte „Keine Verbindung“. Jetzt: höchstens 22 Sekunden warten, sonst geht es in den
+  // gemeinsamen Raum; der eigene Raum wird im Hintergrund fertig gefüllt.
+  const own = (async () => {
+    const r = have || ((await rateLimitOk(`demo:${clientIp(req)}`, 12, 60 * 60_000)) ? await claimDemoRoom() : "");
+    return { r, ...(await ensureDemoData(r)) };
+  })();
+  const late = new Promise<null>((done) => setTimeout(() => done(null), 22_000));
+  let got = await Promise.race([own, late]);
+  if (!got) {
+    after(() => own.catch(() => undefined));
+    got = { r: "", ...(await ensureDemoData("")) };
+  }
+  const { r: room, admin, worker } = got;
   const user = body?.as === "worker" ? worker : body?.as === "free" ? await ensureDemoFree(room) : admin;
   // Gerade erst angelegte Konten sind in der Ablage erst nach einem Moment überall lesbar.
   for (let i = 0; i < 12 && !(await findUser(user.email)); i++) await new Promise((r) => setTimeout(r, 400));
