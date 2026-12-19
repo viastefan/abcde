@@ -938,7 +938,7 @@ struct PlanCard: View {
 
     private var content: some View {
         Card(padding: 0) {
-            HStack(alignment: .stretch, spacing: 0) {
+            HStack(alignment: .center, spacing: 0) {
                 // Zeit links: Beginn groß, Ende leise darunter.
                 VStack(alignment: .leading, spacing: 2) {
                     if let start = entry.startTime, !start.isEmpty {
