@@ -20,11 +20,12 @@ import kotlin.math.cos
 
 private class Light(val x: Float, val y: Float, val r: Float, val dx: Float, val dy: Float, val period: Float, val color: Long, val alpha: Float)
 
+// Das ganz helle Blau des Hellmodus, weit ausgebreitet (Stefan, 19.12.2026, 20:49 Uhr): kein Pfirsich, kein schweres Navy.
 private val LIGHTS = listOf(
-    Light(0.18f, 0.14f, 0.62f, 0.30f, 0.16f, 14f, 0xFF0A60E8, 0.55f),
-    Light(0.90f, 0.28f, 0.56f, -0.36f, 0.20f, 17f, 0xFF35C8F5, 0.50f),
-    Light(0.46f, 0.62f, 0.52f, 0.28f, -0.22f, 19f, 0xFF16307A, 0.34f),
-    Light(0.78f, 0.66f, 0.46f, -0.30f, -0.16f, 13f, 0xFF9CC7FF, 0.60f),
+    Light(0.14f, 0.10f, 0.86f, 0.30f, 0.16f, 14f, 0xFF8DBBFF, 0.62f),
+    Light(0.92f, 0.22f, 0.80f, -0.36f, 0.20f, 17f, 0xFFA9E4FB, 0.66f),
+    Light(0.40f, 0.62f, 0.74f, 0.28f, -0.22f, 19f, 0xFF5F97F2, 0.36f),
+    Light(0.82f, 0.70f, 0.70f, -0.30f, -0.16f, 13f, 0xFFCFE3FF, 0.80f),
 )
 
 /**

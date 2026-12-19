@@ -127,6 +127,7 @@ struct ProfileCard<Actions: View>: View {
             Text(value).font(.pt(19, .heavy)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
             Text(label).font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.72)).lineLimit(1).minimumScaleFactor(0.8)
         }
+        .padding(.horizontal, 6)
         .frame(maxWidth: .infinity)
     }
 
@@ -145,9 +146,11 @@ struct ProfileCardKey: View {
     var body: some View {
         HStack(spacing: 9) {
             Image(systemName: symbol).font(.mark(17, .semibold))
-            if let title { Text(title).font(.pt(16, .semibold)).lineLimit(1) }
+            if let title { Text(title).font(.pt(16, .semibold)).lineLimit(1).minimumScaleFactor(0.8) }
         }
         .foregroundStyle(.white)
+        // Text und Zeichen haben links und rechts immer Luft zum Rand der Taste (Stefan, 19.12.2026).
+        .padding(.horizontal, title == nil ? 0 : 14)
         .frame(maxWidth: title == nil ? nil : .infinity, minHeight: 52)
         .frame(minWidth: 52)
         .background(.ultraThinMaterial.opacity(0.9), in: Capsule())

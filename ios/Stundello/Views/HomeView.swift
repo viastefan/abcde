@@ -533,8 +533,11 @@ struct ShiftCard: View {
     /// Die Farbe des Objekts ist nur noch ein Schein in der Ecke; läuft die Schicht, trägt der Rand die Farbe.
     private func calm(_ c: Color, live: Bool, paused: Bool = false) -> some View {
         let shape = RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+        // Die Farbe des Objekts bleibt erkennbar (Stefan, 19.12.2026, 20:49 Uhr): ein zarter Verlauf über die ganze Karte
+        // plus der Schein in der Ecke, dezent genug, dass dunkle Schrift überall gut lesbar bleibt.
         return shape.fill(inset ? Palette.lift : Palette.surface)
-            .overlay(RadialGradient(colors: [c.opacity(live ? 0.24 : 0.15), .clear], center: .topTrailing, startRadius: 0, endRadius: 320).clipShape(shape))
+            .overlay(LinearGradient(colors: [c.opacity(live ? 0.13 : 0.10), c.opacity(0.02)], startPoint: .topTrailing, endPoint: .bottomLeading).clipShape(shape))
+            .overlay(RadialGradient(colors: [c.opacity(live ? 0.30 : 0.22), .clear], center: .topTrailing, startRadius: 0, endRadius: 320).clipShape(shape))
             .overlay(shape.strokeBorder(c.opacity(live ? (paused ? 0.3 : 0.72) : 0), lineWidth: 2))
     }
 
@@ -579,11 +582,13 @@ struct ShiftCard: View {
                         Text(T("Nächste Schicht")).font(.pt(13, .heavy)).textCase(.uppercase).tracking(0.4).foregroundStyle(accent).lineLimit(1)
                     }
                     Text(targetName ?? T("Keine Schicht geplant"))
-                        .font(.pt(24, .heavy)).tracking(-0.5)
+                        .font(.pt(24, .heavy).leading(.tight)).tracking(-0.5)
                         .foregroundStyle(quiet ? Palette.ink : .white).lineLimit(2).minimumScaleFactor(0.8)
                     Text(upcoming.map { nextChip($0) } ?? (targetName == nil ? T("Starte trotzdem, du wählst das Objekt.") : fresh != nil ? T("Neu angelegt") : T("Bereit")))
-                        .font(.pt(quiet ? 16 : 14, .semibold)).foregroundStyle(quiet ? Palette.soft : .white.opacity(0.78))
-                        .lineLimit(1).minimumScaleFactor(0.8)
+                        // Die Uhrzeit der nächsten Schicht steht kräftig da, alles andere bleibt leise.
+                        .font(upcoming != nil ? .pt(19, .heavy) : .pt(16, .semibold)).monospacedDigit()
+                        .foregroundStyle(upcoming != nil ? Palette.ink : Palette.soft)
+                        .lineLimit(1).minimumScaleFactor(0.8).padding(.top, upcoming != nil ? 2 : 0)
                 }
                 Spacer(minLength: 0)
             }
@@ -647,7 +652,7 @@ struct ShiftCard: View {
                 if !site.isEmpty { SitePhotoBadge(name: site, size: 66, onColor: false, mark: true) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(site.isEmpty ? T("Schicht") : site)
-                        .font(.pt(24, .heavy)).tracking(-0.5)
+                        .font(.pt(24, .heavy).leading(.tight)).tracking(-0.5)
                         .foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.8)
                     Text(T("seit %@ Uhr", Fmt.time(iso: shift.startAt)))
                         .font(.pt(14, .semibold)).foregroundStyle(Palette.soft)

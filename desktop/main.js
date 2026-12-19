@@ -39,7 +39,7 @@ function createWindow() {
     minWidth: 380,
     minHeight: 600,
     title: "Stundello",
-    backgroundColor: "#ffffff", // Start immer weiß (19.12.2026)
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#03060f" : "#ffffff",
     titleBarStyle: "hiddenInset",
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });

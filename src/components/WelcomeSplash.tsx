@@ -58,7 +58,7 @@ export default function WelcomeSplash() {
       className={`welcome-splash fixed inset-0 z-[100] items-center justify-center transition-opacity duration-[400ms] ${
         phase === "leave" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
-      style={{ background: "#ffffff" }}
+      style={{ background: "var(--color-paper)" }}
     >
       <div className={`relative flex items-center ${phase === "leave" ? "splash-out" : "splash-in"}`}>
         <LogoLoader size={96} once className="is-still" />
