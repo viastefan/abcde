@@ -74,7 +74,7 @@ const sections: Section[] = [
     list: [
       ["Vertrag", "Konto, Zeiterfassung, Planung, Chat, Marktplatz und Bezahlung (Art. 6 Abs. 1 b DSGVO)."],
       ["Gesetz", "Aufbewahrung von Arbeitszeiten, Löhnen und Rechnungen (Art. 6 Abs. 1 c DSGVO)."],
-      ["Einwilligung", "Sprachmodell für Aven, Live-Standort, Push und Website-Statistik (Art. 6 Abs. 1 a DSGVO). Du kannst sie jederzeit widerrufen."],
+      ["Einwilligung", "Sprachmodell für Aven, Live-Standort, Push, Newsletter und Website-Statistik (Art. 6 Abs. 1 a DSGVO). Du kannst sie jederzeit widerrufen."],
       ["Berechtigtes Interesse", "Sicherheit, Schutz vor Missbrauch und Fehlersuche (Art. 6 Abs. 1 f DSGVO)."],
     ],
   },
@@ -91,6 +91,13 @@ const sections: Section[] = [
       ["Google", "Karten und Ortssuche, und die Anmeldung, wenn du „Mit Google“ wählst. Beim Laden einer Karte erfährt Google deine IP-Adresse."],
       ["OpenStreetMap und Photon", "Kartenbilder und Adress-Suche."],
       ["Apple und Browser-Anbieter", "Zustellung von Push-Mitteilungen. Dafür speichern wir eine Kennung deines Geräts."],
+    ],
+  },
+  {
+    title: "Newsletter",
+    paragraphs: [
+      "Den Newsletter bekommst du nur, wenn du dich anmeldest und die Anmeldung in einer Mail bestätigst. Dafür speichern wir deine E-Mail-Adresse, den Zeitpunkt der Anmeldung und der Bestätigung und die Seite, auf der du dich angemeldet hast. Den Versand übernimmt Resend.",
+      "In jeder Mail steht ein Link, mit dem du dich mit einem Klick abmeldest. Danach schreiben wir dir nicht mehr. Wir merken uns die Adresse nur als abgemeldet, damit sie nicht versehentlich wieder eingetragen wird.",
     ],
   },
   {

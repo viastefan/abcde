@@ -75,6 +75,8 @@ export function mailLayout(opts: {
   securityNote?: string;
   ctaLabel?: string;
   ctaHref?: string;
+  /** Kleingedrucktes am Fuß als fertiges HTML (z. B. Abmelde-Link im Newsletter); der Aufrufer escaped selbst. */
+  footerHtml?: string;
 }): string {
   const cta =
     opts.ctaLabel && opts.ctaHref
@@ -109,6 +111,7 @@ export function mailLayout(opts: {
         ${greeting}${leadHtml}
         ${opts.extra || ""}${more}
         ${cta}${signoff}${securityNote}
+        ${opts.footerHtml ? `<p class="m-s" style="font-family:${FONT};font-size:12.5px;line-height:1.5;color:#999999;margin:28px 0 0;">${opts.footerHtml}</p>` : ""}
         <p class="m-s" style="font-family:${FONT};font-size:12.5px;color:#999999;margin:36px 0 0;">${esc(BRAND.name)} — ${esc(BRAND.tagline)}</p>
       </td></tr>
     </table>
