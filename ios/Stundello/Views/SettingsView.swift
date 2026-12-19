@@ -202,6 +202,11 @@ struct SettingsView: View {
                             Text(accountLine)
                                 .font(Typo.rowSmall)
                                 .foregroundStyle(Palette.soft)
+                            if state.lens != .client, !state.isFree, !state.needsWay {
+                                Text(T("So sehen dich Team und Marktplatz"))
+                                    .font(Typo.rowSmall.weight(.semibold))
+                                    .foregroundStyle(Palette.link)
+                            }
                             if state.isDemo {
                                 Text(T("Demo mit Beispiel-Daten"))
                                     .font(Typo.rowSmall.weight(.semibold))
@@ -254,23 +259,7 @@ struct SettingsView: View {
             .buttonStyle(PressStyle())
         }
         if state.lens != .client, !state.isFree, !state.needsWay {
-            // Die persönliche Karte: so sehen dich Team und Marktplatz (Stefan, 17.12.2026, 16:09 Uhr).
-            NavigationLink {
-                MarketView(opensCard: true)
-            } label: {
-                HStack(spacing: 14) {
-                    Image("i3d-team").resizable().scaledToFit().frame(width: 30, height: 30)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(T("Meine Karte")).font(Typo.rowStrong).foregroundStyle(Palette.ink)
-                        Text(T("So sehen dich Team und Marktplatz")).font(Typo.rowSmall).foregroundStyle(Palette.soft)
-                    }
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
-                }
-                .padding(.horizontal, 18).frame(minHeight: 68)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-            }
-            .buttonStyle(PressStyle())
+            // „Meine Karte“ ist keine eigene Zeile mehr (Stefan, 19.12.2026): sie steckt im Profil, das sich über die Karte ganz oben öffnet.
             NavigationLink {
                 MarketView()
             } label: {
