@@ -327,7 +327,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
     : step === "from" && how === "guide" && from && from !== "neu" ? "Übernehmen"
     : "Weiter";
 
-  const Opt = ({ on, onPick, title, text, round }: { on: boolean; onPick: () => void; title: string; text?: string; round?: boolean }) => (
+  const Opt = ({ on, onPick, title, text, round, icon }: { on: boolean; onPick: () => void; title: string; text?: string; round?: boolean; icon?: string }) => (
     <button type="button" role={round ? "radio" : "checkbox"} aria-checked={on} onClick={onPick} className="fs-opt">
       <span className={`fs-box ${round ? "is-round" : ""}`} aria-hidden>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
@@ -338,6 +338,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
         <span className="fs-opt-t">{title}</span>
         {text && <span className="fs-opt-d">{text}</span>}
       </span>
+      {icon && <img src={`/icons3d/${icon}.png`} alt="" aria-hidden width={44} height={44} draggable={false} className="fs-opt-i" />}
     </button>
   );
 
@@ -367,9 +368,9 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
             <>
               <LeadHeading strong={first ? `Willkommen, ${first}. Wie nutzt du Stundello?` : "Willkommen. Wie nutzt du Stundello?"} soft="Du kannst das später jederzeit ändern." />
               <div className="fs-opts" role="radiogroup">
-                <Opt round on={role === "company"} onPick={() => setRole("company")} title="Als Unternehmen" text="Ich leite einen Betrieb und plane mein Team." />
-                <Opt round on={role === "worker"} onPick={() => setRole("worker")} title="Als Mitarbeiter" text="Ich habe einen Einladungs-Code von meinem Admin." />
-                <Opt round on={role === "free"} onPick={() => setRole("free")} title="Auf eigene Rechnung" text="Ich bin selbstständig und suche Aufträge in meiner Nähe." />
+                <Opt round on={role === "company"} onPick={() => setRole("company")} icon="rolle-betrieb" title="Als Unternehmen" text="Ich leite einen Betrieb und plane mein Team." />
+                <Opt round on={role === "worker"} onPick={() => setRole("worker")} icon="rolle-team" title="Als Mitarbeiter" text="Ich habe einen Einladungs-Code von meinem Admin." />
+                <Opt round on={role === "free"} onPick={() => setRole("free")} icon="rolle-frei" title="Auf eigene Rechnung" text="Ich bin selbstständig und suche Aufträge in meiner Nähe." />
               </div>
             </>
           )}

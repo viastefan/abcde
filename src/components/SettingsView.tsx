@@ -245,7 +245,6 @@ function GroupRow({
 }) {
   const inner = (
     <>
-      {!first && <span aria-hidden className="absolute left-[40px] right-0 top-0 h-px bg-ink/10" />}
       <SettingsIcon name={icon} />
       <span className={`min-w-0 flex-1 text-[16px] font-semibold tracking-tight ${danger ? "text-danger" : ""}`}>
         {title}
@@ -1002,7 +1001,7 @@ export default function SettingsView({
             {tarifStand.memberCount ? ` · ${tarifStand.memberCount} ${tarifStand.memberCount === 1 ? t("settings.member") : t("settings.members")}` : ""}
           </p>
         )}
-        <div className="mt-4 border-t border-ink/10 pt-3.5">
+        <div className="mt-4 pt-1">
           <button
             type="button"
             onClick={() => setPanel("tarif")}
