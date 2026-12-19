@@ -44,7 +44,15 @@ struct WelcomeView: View {
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.bottom, 6)
         }
-        .background(Verlauf(veil: 0.4))
+        // Oben ein ruhiger Film aus Licht in den Markenfarben, der nach unten in den Grund verblasst (Stefan, 19.12.2026).
+        .background(alignment: .top) {
+            WelcomeFilm()
+                .frame(height: UIScreen.main.bounds.height * 0.68)
+                .opacity(stage > 0 ? 1 : 0)
+                .animation(.easeOut(duration: 1.4), value: stage > 0)
+                .ignoresSafeArea()
+        }
+        .background(Palette.paper.ignoresSafeArea())
         .task { await perform() }
         .sheet(isPresented: $showLogin) {
             LoginView()
@@ -106,5 +114,54 @@ struct WelcomeView: View {
             }
             demoLoading = false
         }
+    }
+}
+
+/// Der Film hinter dem S: vier weiche Lichter in Navy, Markenblau, Cyan und Eisblau, die langsam
+/// hin und her wandern, wie ein ruhiger Atem. Kein Video (nichts zu laden, läuft sofort und endlos),
+/// nach unten blasst er in den Grund aus, damit die Überschrift frei steht. Wer Bewegung reduziert
+/// hat, sieht ein Standbild.
+private struct WelcomeFilm: View {
+    @Environment(\.accessibilityReduceMotion) private var calm
+    @Environment(\.colorScheme) private var scheme
+
+    private struct Light { let x, y, r, dx, dy: CGFloat; let period: Double; let color: UInt32; let alpha: Double }
+    private static let lights: [Light] = [
+        Light(x: 0.18, y: 0.14, r: 0.62, dx: 0.30, dy: 0.16, period: 14, color: 0x0A60E8, alpha: 0.55),
+        Light(x: 0.90, y: 0.28, r: 0.56, dx: -0.36, dy: 0.20, period: 17, color: 0x35C8F5, alpha: 0.50),
+        Light(x: 0.46, y: 0.62, r: 0.52, dx: 0.28, dy: -0.22, period: 19, color: 0x16307A, alpha: 0.34),
+        Light(x: 0.78, y: 0.66, r: 0.46, dx: -0.30, dy: -0.16, period: 13, color: 0x9CC7FF, alpha: 0.60),
+    ]
+
+    var body: some View {
+        let dim = scheme == .dark ? 0.7 : 1.0
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: calm)) { time in
+            let t = calm ? 0 : time.date.timeIntervalSinceReferenceDate
+            Canvas { context, size in
+                for l in Self.lights {
+                    // 0 … 1 … 0 ohne Sprung: jedes Licht wandert in seinem eigenen Tempo hin und zurück.
+                    let k = CGFloat(0.5 - 0.5 * cos(t * .pi / l.period))
+                    let c = CGPoint(x: (l.x + l.dx * k) * size.width, y: (l.y + l.dy * k) * size.height)
+                    let r = l.r * size.width
+                    let tone = Color(hex: l.color)
+                    let a = l.alpha * dim
+                    let glow = Gradient(stops: [
+                        .init(color: tone.opacity(a), location: 0),
+                        .init(color: tone.opacity(a * 0.55), location: 0.45),
+                        .init(color: tone.opacity(0), location: 1),
+                    ])
+                    context.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
+                                 with: .radialGradient(glow, center: c, startRadius: 0, endRadius: r))
+                }
+            }
+        }
+        .mask(LinearGradient(stops: [
+            .init(color: .black, location: 0),
+            .init(color: .black, location: 0.38),
+            .init(color: .black.opacity(0.55), location: 0.68),
+            .init(color: .clear, location: 1),
+        ], startPoint: .top, endPoint: .bottom))
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

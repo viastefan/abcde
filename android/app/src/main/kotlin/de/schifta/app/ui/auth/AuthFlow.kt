@@ -114,6 +114,8 @@ private fun WelcomeScreen(vm: MainViewModel, onLogin: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().verlauf(dark = c.paper.luminance() < 0.5f, veil = 0.4f).clipToBounds().windowInsetsPadding(WindowInsets.safeDrawing)) {
         val wide = maxWidth > maxHeight
         val mark = if (wide) maxHeight * 0.6f else minOf(maxWidth * 0.66f, (maxHeight - 345.dp) * 0.72f).coerceAtLeast(96.dp)
+        // Hinter dem S ein ruhiger Film aus Licht, der nach unten verblasst (Stefan, 19.12.2026), wie auf dem iPhone.
+        if (!wide) WelcomeFilm(Modifier.align(Alignment.TopCenter).fillMaxWidth().fillMaxHeight(0.68f), calm = calm, dark = c.paper.luminance() < 0.5f)
         // Das S malt sich groß in einem Zug, mittig über dem Satz.
         Box(
             Modifier
