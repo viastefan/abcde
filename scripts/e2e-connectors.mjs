@@ -212,6 +212,18 @@ step("Schicht stoppen", stopRes.status === 200 && stopData.shift?.status === "do
 /* 9) MCP: Zeiten + Kunden-Bericht */
 const timesCall = await toolCall(TOKEN, "schifta_times_list", { month });
 step("MCP Zeiten abrufen", !timesCall.isError && Array.isArray(timesCall.data?.rows));
+/* 9b) MCP: Objekte, Live-Stand, Abwesenheiten (19.12.2026) */
+const sitesCall = await toolCall(TOKEN, "schifta_sites_list", {});
+step("MCP Objekte lesen", !sitesCall.isError && Array.isArray(sitesCall.data?.sites));
+const liveCall = await toolCall(TOKEN, "schifta_live", {});
+step("MCP Live-Stand lesen", !liveCall.isError && Array.isArray(liveCall.data?.working), `${liveCall.data?.working?.length} im Einsatz`);
+const far = new Date(Date.now() + 60 * 86400_000).toISOString().slice(0, 10);
+const absCall = await toolCall(TOKEN, "schifta_absence_request", { kind: "urlaub", from: far, note: "E2E" });
+step("MCP Urlaub beantragen", !absCall.isError && absCall.data?.status === "beantragt", absCall.data?.id || JSON.stringify(absCall.data || {}).slice(0, 160));
+const absBad = await toolCall(TOKEN, "schifta_absence_request", { kind: "krank", from: far });
+step("MCP lehnt Krankmeldung ab (nur in der App)", Boolean(absBad.isError));
+const absList = await toolCall(TOKEN, "schifta_absences_list", {});
+step("MCP Abwesenheiten lesen: Antrag ist da", !absList.isError && (absList.data?.absences || []).some((x) => x.id === absCall.data?.id));
 const reportCall = await toolCall(TOKEN, "schifta_report_create", { month, label: "Fitnessstudio" });
 step(
   "MCP Kunden-Bericht erzeugen (mit Prüf-ID)",

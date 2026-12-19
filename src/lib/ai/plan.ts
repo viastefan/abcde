@@ -21,10 +21,13 @@ export const READ_TOOLS = [
   "schifta_tasks_list",
   "schifta_times_list",
   "schifta_updates",
+  "schifta_sites_list",
+  "schifta_live",
+  "schifta_absences_list",
 ] as const;
 /** Geht in jedem Tarif: von Hand ist es das auch. */
 // Einladen gehört zum Grundumfang: ohne Team geht nichts (17.12.2026, vorher stand es in keiner Stufe und lief nie).
-const BASE_TOOLS = ["schifta_site_create", "schifta_team_invite"] as const;
+const BASE_TOOLS = ["schifta_site_create", "schifta_team_invite", "schifta_absence_request"] as const;
 const TEAM_TOOLS = [
   "schifta_schedule_create",
   "schifta_task_create",

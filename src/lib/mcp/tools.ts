@@ -21,6 +21,7 @@ import { documentPath, storeDocument } from "../documents";
 import { listNotifications, notifyUser } from "../notify";
 import { conflictWarnings, getAvailability, listAbsences, listEntries, schedulePath } from "../planning";
 import { recordProtocol, shortChecksum } from "../protocol";
+import { createAbsence } from "../shift-request";
 import { shiftsPdf } from "../pdf";
 import { getJson, listJson, putJson } from "../store";
 import { suggestTaskIcon, TASK_ICON_KEYS } from "../taskicons";
@@ -506,6 +507,82 @@ export const MCP_TOOLS: ToolDef[] = [
         data: { message: { id: message.id, toEmail: person.email, body: text } },
         summary: `Nachricht an ${person.name} geschickt: „${text.slice(0, 80)}${text.length > 80 ? "…" : ""}"`,
         targetEmail: person.email,
+      };
+    },
+  },
+  {
+    name: "schifta_sites_list",
+    description: "Objekte (Einsatzorte) der Firma lesen: Name, Adresse und Hinweis. Nützlich, bevor ein Einsatz oder eine Aufgabe für ein Objekt angelegt wird.",
+    inputSchema: { type: "object", properties: {} },
+    async run(ctx) {
+      const sites = (ctx.company.sites || []).map((x) => ({ name: x.name, address: x.address || "", note: (x as { note?: string }).note || "" }));
+      return { ok: true, data: { sites }, summary: `Objekte gelesen (${sites.length})` };
+    },
+  },
+  {
+    name: "schifta_live",
+    description: "Wer arbeitet gerade? Laufende und pausierte Schichten mit Objekt und Beginn. Admins sehen das ganze Team, Arbeitskräfte nur sich selbst. Zeiten werden nur gelesen: Stempeln geht bewusst nur in der App, am Objekt.",
+    inputSchema: { type: "object", properties: {} },
+    async run(ctx) {
+      const people = ctx.isAdmin ? await team(ctx) : (await team(ctx)).filter((x) => x.email === ctx.user.email.toLowerCase());
+      const rows = await Promise.all(
+        people.map(async (person) => {
+          const active = (await shiftsAt(ctx.company.id, person.email)).find((x) => x.status === "running" || x.status === "paused");
+          return active ? { name: person.name, email: person.email, status: active.status === "paused" ? "Pause" : "arbeitet", site: active.label || "", since: active.startAt } : null;
+        }),
+      );
+      const working = rows.filter((x): x is NonNullable<typeof x> => Boolean(x));
+      return { ok: true, data: { now: new Date().toISOString(), working, idle: people.length - working.length }, summary: `Live-Stand gelesen (${working.length} im Einsatz)` };
+    },
+  },
+  {
+    name: "schifta_absences_list",
+    description: "Abwesenheiten lesen (Urlaub, krank, Sonstiges) mit Zeitraum und Stand (beantragt, genehmigt, abgelehnt). Admins sehen alle, Arbeitskräfte ihre eigenen.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        from: { type: "string", description: "Nur Abwesenheiten, die an oder nach diesem Tag enden, YYYY-MM-DD (Standard: heute)" },
+        ...personProp,
+      },
+    },
+    async run(ctx, args) {
+      const from = typeof args.from === "string" && /^\d{4}-\d{2}-\d{2}$/.test(args.from) ? args.from : berlinDate(new Date().toISOString());
+      const me = ctx.user.email.toLowerCase();
+      const wanted = typeof args.forEmail === "string" && args.forEmail.trim() ? args.forEmail.trim().toLowerCase() : "";
+      const list = (await listAbsences(ctx.company.id))
+        .filter((a) => a.to >= from)
+        .filter((a) => (ctx.isAdmin ? !wanted || a.userEmail.toLowerCase() === wanted : a.userEmail.toLowerCase() === me))
+        .map((a) => ({ id: a.id, name: a.userName, email: a.userEmail, kind: a.kind, from: a.from, to: a.to, status: a.status }));
+      return { ok: true, data: { absences: list }, summary: `Abwesenheiten gelesen (${list.length})` };
+    },
+  },
+  {
+    name: "schifta_absence_request",
+    description: "Urlaub oder eine andere Abwesenheit für die handelnde Person beantragen. Die Leitung entscheidet in der App. Krankmeldungen gehen nur in der App (dort mit Nachweis).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        kind: { type: "string", enum: ["urlaub", "sonstiges"], description: "Art der Abwesenheit" },
+        from: { type: "string", description: "Erster Tag YYYY-MM-DD" },
+        to: { type: "string", description: "Letzter Tag YYYY-MM-DD (Standard: derselbe Tag)" },
+        note: { type: "string", description: "Kurze Notiz für die Leitung (optional)" },
+      },
+      required: ["kind", "from"],
+    },
+    async run(ctx, args) {
+      const day = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "");
+      const kind = args.kind === "urlaub" || args.kind === "sonstiges" ? args.kind : null;
+      const from = day(args.from);
+      const to = day(args.to) || from;
+      if (!kind || !from || to < from) {
+        const error = "Art (urlaub oder sonstiges) und Zeitraum (von ≤ bis, YYYY-MM-DD) werden gebraucht.";
+        return { ok: false, data: { error }, summary: error };
+      }
+      const absence = await createAbsence({ me: ctx.user, company: ctx.company, kind, from, to, note: typeof args.note === "string" ? args.note.trim().slice(0, 300) : undefined });
+      return {
+        ok: true,
+        data: { id: absence.id, kind: absence.kind, from: absence.from, to: absence.to, status: absence.status },
+        summary: `${kind === "urlaub" ? "Urlaub" : "Abwesenheit"} beantragt: ${from}${to !== from ? ` bis ${to}` : ""}${ctx.viaLabel}`,
       };
     },
   },

@@ -121,4 +121,4 @@ export async function listActivity(companyId: string, limit = 60): Promise<AiAct
     .slice(0, limit);
 }
 
-export const READ_ONLY_TOOLS = new Set(["schifta_team_list", "schifta_schedule_list", "schifta_tasks_list", "schifta_times_list", "schifta_updates"]);
+export const READ_ONLY_TOOLS = new Set(["schifta_team_list", "schifta_schedule_list", "schifta_tasks_list", "schifta_times_list", "schifta_updates", "schifta_sites_list", "schifta_live", "schifta_absences_list"]);
