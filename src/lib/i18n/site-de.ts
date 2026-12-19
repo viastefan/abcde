@@ -64,6 +64,7 @@ export const SITE_DE: Dict = {
   "site.hero.pill": "Kostenlos starten, Plus ab {p} € je Mitarbeiter und Monat.",
   "site.hero.more": "Mehr erfahren",
   "site.rev.t": "Bewertungen auf",
+  "site.rev.google": "Google Bewertungen",
   "site.hero.try": "Neu testen",
   "site.stores.title": "Stundello gibt es jetzt als iOS-App.",
   "site.stores.apple.s": "Laden im",

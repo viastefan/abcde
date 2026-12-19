@@ -38,8 +38,8 @@ export default function Bewertungen({ className = "", insta = false }: { classNa
   return (
     <div className={`rev ${className}`}>
       <span className="rev-l">{t("site.rev.t")}</span>
-      <a className="rev-c" href="https://www.trustpilot.com/review/stundello.de" target="_blank" rel="noopener noreferrer nofollow"><TrustpilotMark /><span>Trustpilot</span></a>
-      <a className="rev-c" href="https://www.google.com/search?q=Stundello+Bewertungen" target="_blank" rel="noopener noreferrer nofollow"><BrandLogo id="google" size={20} label="Google" /><span>Google</span></a>
+      <a className="rev-c" href="https://www.trustpilot.com/review/stundello.de" target="_blank" rel="noopener noreferrer nofollow"><TrustpilotMark size={16} /><span>Trustpilot</span></a>
+      <a className="rev-c" href="https://www.google.com/search?q=Stundello+Bewertungen" target="_blank" rel="noopener noreferrer nofollow"><BrandLogo id="google" size={16} label="Google" /><span>{t("site.rev.google")}</span></a>
       {insta && <a className="rev-c" href="https://www.instagram.com/stundello" target="_blank" rel="noopener noreferrer"><InstagramMark /><span>@stundello</span></a>}
     </div>
   );

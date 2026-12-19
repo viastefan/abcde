@@ -6405,3 +6405,7 @@ html:not(#_):not(#__) .site-scope main .mp-side a { display: inline-flex; align-
 html:not(#_):not(#__) .site-scope main .mp-side a::after { content: "→"; font-size: 18px; line-height: 1; transform: translateY(-.5px); transition: transform .2s; }
 html:not(#_):not(#__) .site-scope main .mp-side a:hover::after { transform: translate(3px, -.5px); }
 @media (min-width: 640px) { html:not(#_):not(#__) .site-scope main .mp-side a { align-self: flex-start; } }
+
+/* Bewertungs-Links kleiner (Stefan, 19.12.2026) */
+html:not(#_):not(#__) .site-scope .rev-c { height: 26px; gap: 6px; font-size: 13px; font-weight: 620; }
+html:not(#_):not(#__) .site-scope .rev-c svg { width: 16px; height: 16px; }

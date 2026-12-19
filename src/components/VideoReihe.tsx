@@ -81,9 +81,8 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
       const st = stage.current;
       // Hero: Rand und Eckenradius wachsen beim Scrollen von Rand auf volle Breite (--hg 0 bis 1), beim Hochscrollen kommt der Rand zurueck.
       if (hero) {
-        const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const hg = ruhig ? 0 : Math.min(1, Math.max(0, window.scrollY / (vh * 0.4)));
-        el.style.setProperty("--hg", hg.toFixed(3));
+        // Stefan, 19.12.2026: Video ohne Scrolleffekt, es waechst nicht mehr auf volle Breite.
+        el.style.setProperty("--hg", "0");
       }
       if (hero && st) {
         const h = st.offsetHeight || vh * 0.8;
