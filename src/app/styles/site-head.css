@@ -6593,3 +6593,8 @@ html:not(#_):not(#__) .site-scope .site-foot-grid { grid-template-columns: minma
 @media (min-width: 1024px) { html:not(#_):not(#__) .site-scope .site-foot-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); } }
 html:not(#_):not(#__) .site-scope .site-foot-brand { min-width: 0; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .nl .nl-ja a { font-size: inherit !important; }
+
+/* 19.12. 20:31 Stefan: H2 am Handy noch etwas kleiner, damit „Zeiten, die stimmen“ samt Schild nicht bis an den Rand läuft. */
+@media (max-width: 860px) {
+  html:is(html, .dark):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main :is(.welt-h, .bz-h, .av-h, .sg-h, .uzb-h, .finale-h) { font-size: clamp(26px, 7.5vw, 30px) !important; line-height: 1.1 !important; }
+}
