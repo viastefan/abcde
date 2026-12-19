@@ -89,7 +89,7 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
 
   useEffect(() => {
     void loadOverview();
-    const t = setInterval(() => void loadOverview(), 15_000);
+    const t = setInterval(() => void loadOverview(), 30_000);
     return () => clearInterval(t);
   }, [loadOverview]);
 
@@ -103,7 +103,7 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "read", with: openEmail }),
     }).then(() => void loadOverview());
-    const t = setInterval(() => void loadThread(openEmail), 5_000);
+    const t = setInterval(() => void loadThread(openEmail), 15_000);
     return () => clearInterval(t);
   }, [openEmail, loadThread, loadOverview]);
 

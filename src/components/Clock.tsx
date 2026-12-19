@@ -983,7 +983,7 @@ export default function Clock({
       }
     };
     void poll();
-    const iv = setInterval(() => void poll(), 20000);
+    const iv = setInterval(() => void poll(), 30000);
     return () => {
       alive = false;
       clearInterval(iv);
@@ -1006,7 +1006,7 @@ export default function Clock({
       if (alive && d) setCrewData({ projects: d.projects || [], team: d.team || [] });
     };
     void load();
-    const iv = setInterval(() => void load(), 30000);
+    const iv = setInterval(() => void load(), 60000);
     return () => {
       alive = false;
       clearInterval(iv);

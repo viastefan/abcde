@@ -210,7 +210,7 @@ export default function MarketView({ home = false }: { home?: boolean }) {
   }, [take]);
   useEffect(() => {
     void load();
-    const i = window.setInterval(() => void load(), 12_000);
+    const i = window.setInterval(() => void load(), 30_000);
     const on = () => void load();
     document.addEventListener("visibilitychange", on);
     return () => { window.clearInterval(i); document.removeEventListener("visibilitychange", on); };
