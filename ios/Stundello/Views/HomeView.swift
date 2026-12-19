@@ -1147,21 +1147,26 @@ struct SitePickSheet: View {
                 }
                 Spacer(minLength: 0)
                 if let m = h.meters {
-                    Text(far(m)).font(Typo.small.weight(.bold)).padding(.horizontal, 11).padding(.vertical, 5).background(.white.opacity(0.2), in: Capsule())
+                    Text(far(m)).font(Typo.small.weight(.bold)).padding(.horizontal, 11).padding(.vertical, 5).background(Palette.ink.opacity(0.07), in: Capsule())
                 }
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(Palette.ink)
             Button { Haptics.firm(); pick(h.site.name) } label: {
                 HStack(spacing: 9) {
                     Image(systemName: changing ? "checkmark" : "play.fill").font(.mark(16, .heavy))
                     Text(changing ? T("Dieses Objekt nehmen") : T("Schicht hier starten")).font(.pt(18, .bold))
                 }
-                .foregroundStyle(Color(hex: 0x171613)).frame(maxWidth: .infinity, minHeight: 58).background(.white, in: Capsule())
+                .foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
             }
             .buttonStyle(PressStyle())
         }
         .padding(20)
-        .background(CardWave(color: SiteIconStore.shared.color(for: h.site.name)), in: RoundedRectangle(cornerRadius: 36, style: .continuous))
+        // Ruhige Karte (19.12.2026): helle Fläche mit Tinte, die Objektfarbe nur als Schein in der Ecke.
+        .background {
+            let shape = RoundedRectangle(cornerRadius: 36, style: .continuous)
+            shape.fill(Palette.surface)
+                .overlay(RadialGradient(colors: [SiteIconStore.shared.color(for: h.site.name).opacity(0.18), .clear], center: .topTrailing, startRadius: 0, endRadius: 320).clipShape(shape))
+        }
         .transition(.scale(scale: 0.95).combined(with: .opacity))
     }
 
