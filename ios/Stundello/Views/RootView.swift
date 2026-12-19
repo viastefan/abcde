@@ -19,7 +19,7 @@ struct RootView: View {
         Group {
             switch state.phase {
             case .launching:
-                Palette.paper.ignoresSafeArea()
+                Color.white.ignoresSafeArea()
             case .signedOut:
                 WelcomeView()
             case .signedIn:
@@ -76,8 +76,8 @@ struct LaunchView: View {
             .allowsHitTesting(false)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
-                // Der Grund der App: hell im Hellen, dunkel im Dunkeln, genau wie das Standbild des Systems.
-                Palette.paper.ignoresSafeArea().opacity(leaveAt == nil ? 1 : 0)
+                // Der Start ist immer weiß mit dem blauen S, egal ob hell oder dunkel (Stefan, 19.12.2026: „immer für eins entscheiden“).
+                Color.white.ignoresSafeArea().opacity(leaveAt == nil ? 1 : 0)
             }
             .ignoresSafeArea()
             .overlay(alignment: .bottom) {
@@ -85,8 +85,7 @@ struct LaunchView: View {
                 Text("STUNDELLO")
                     .font(.system(size: 10, weight: .bold))
                     .tracking(3.2)
-                    // Fast im Grund: helles Grau auf Weiß, dunkles Blau auf Schwarzblau.
-                    .foregroundStyle(Color(light: 0xC9CED9, dark: 0x27325A))
+                    .foregroundStyle(Color(hex: 0xC9CED9))
                     .padding(.bottom, 54)
                     .opacity(leaveAt == nil ? 1 : 0)
                     .allowsHitTesting(false)

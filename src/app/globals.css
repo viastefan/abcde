@@ -364,6 +364,8 @@ h4,
 .welcome-splash { display: none; }
 .welcome-name { color: #c9ced9; } .dark .welcome-name { color: #27325a; }
 html.is-welcome .welcome-splash { display: flex; }
+/* Start immer weiß mit dem blauen S, auch im Dunkeln (Stefan, 19.12.2026). */
+.welcome-splash .ll-weiss { display: none !important; } .welcome-splash .ll-farbe { display: block !important; } .welcome-splash .welcome-name { color: #c9ced9 !important; }
 .splash-out { transition: transform .42s cubic-bezier(.5,0,.9,.4); transform: scale(1.12); }
 .splash-in { animation: splash-in .2s cubic-bezier(.22, 1, .36, 1) both; }
 @media (prefers-reduced-motion: reduce) {

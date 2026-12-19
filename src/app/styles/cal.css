@@ -1035,3 +1035,4 @@ html { background: var(--color-paper); }
 .oc2-facts { margin-top: auto; padding-top: 16px; }
 .oc2-warn { margin-top: 10px; }
 @media (min-width: 900px) { .oc2-cover { height: 148px; } }
+.fs-opt-i { flex: none; align-self: center; width: 44px; height: 44px; object-fit: contain; }

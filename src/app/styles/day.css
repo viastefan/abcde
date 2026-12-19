@@ -623,3 +623,5 @@ html.dark { --color-danger: #ff8378; }
 @media (prefers-reduced-motion: reduce) { .pk2 { animation: none; } }
 .pm .pk2 { margin-top: 2px; }
 .pf .pk2 { margin-bottom: 18px; }
+/* Farbsystem (19.12.2026): PDF-Blätter alle in Tinte, nicht mehr blau, grün, gelb, violett. */
+.pdf-sheet { --tone: var(--color-ink) !important; }

@@ -80,7 +80,7 @@ struct OnboardingView: View {
                     Spacer(minLength: 0)
                 }
                 .padding(14).frame(height: 190)
-                .background(dark ? Color(hex: 0x03060F) : Color(hex: 0xF4F6FB), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .background(dark ? Color(hex: 0x03060F) : Color(hex: 0xF5F6F8), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 Text(theme.label).font(Typo.strong).foregroundStyle(Palette.ink)
             }
             .padding(10)

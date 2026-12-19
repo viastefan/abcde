@@ -321,3 +321,5 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
      - **Gewählte App-Farbe** (Einstellung in „Mehr“): Haupttaste und „läuft“, sonst nichts.
   4. **Höchstens eine farbige Sache je Bildschirm-Abschnitt.** Kacheln, Chips und Menüs sind grau; getönte Karten gibt es nicht mehr.
   5. Website (`.site-scope`, `public/icons3d/bunt`, `public/icons3d/site`) bleibt davon unberührt.
+
+- Start und Ladebild (Stefan, 19.12.2026, 16:19 Uhr, ersetzt „hell weiß, dunkel Schwarzblau“): **immer weiß mit dem blauen S**, auch im Dunkeln, auf allen Plattformen (iPhone `LaunchBackground`/`LaunchLogo`/`LaunchView`, Android `windowSplashScreenBackground`, Web `WelcomeSplash`, Desktop Fenstergrund). Nie mal hell, mal dunkel.

@@ -282,7 +282,7 @@
 .ab-left{display:flex;flex-direction:column;gap:6px;font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.2;color:var(--color-soft)}
 .ab-left b{font-size:76px;font-weight:800;letter-spacing:-.055em;line-height:.9;color:var(--color-ink);font-variant-numeric:tabular-nums}
 .ab-dots{margin-top:22px;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px}
-.ab-dots i{aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--color-live) 17%,var(--color-fill));animation:ab-dot .5s cubic-bezier(.3,1.6,.5,1) calc(var(--i)*16ms) backwards}
+.ab-dots i{aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--color-ink) 13%,var(--color-fill));animation:ab-dot .5s cubic-bezier(.3,1.6,.5,1) calc(var(--i)*16ms) backwards}
 @keyframes ab-dot{from{transform:scale(0);opacity:0}}
 .ab-dots .is-used,.ab-leg .is-used::before{background:var(--color-ink)}
 .ab-dots .is-plan,.ab-leg .is-plan::before{background:var(--color-live)}

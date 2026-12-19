@@ -158,6 +158,20 @@ export type Article = { slug: string; title: string; text: string; img: string; 
 
 export const ARTICLES: Article[] = [
   {
+    slug: "schicht-starten-mit-nachfrage", title: "Schicht starten: Stundello fragt jetzt kurz nach", text: "Ein Klick zu viel, und die Zeit läuft. Vor jedem Start erscheint jetzt ein kleines Pop-up mit dem Namen des Objekts.", img: "/screens/heute.png", tag: "Neu in Stundello", date: "19. Dezember 2026", iso: "2026-12-19",
+    body: [
+      { p: "Das Handy kommt aus der Jackentasche, der Daumen landet auf der großen Taste, und die Zeit läuft. Das passiert im Treppenhaus genauso wie in der Straßenbahn. Stundello fragt deshalb jetzt vor jedem Start einmal kurz nach." },
+      { h: "Was sich geändert hat", p: "Ein Klick auf „Schicht starten“ öffnet ein kleines Pop-up in der Mitte des Bildschirms. Oben steht „Schicht starten?“, darunter der Name des Objekts und der Satz „Deine Zeit läuft ab jetzt.“ Erst der Klick auf „Starten“ beginnt die Schicht. „Abbrechen“ schließt das Pop-up, und es ist nichts passiert." },
+      { h: "Wo die Nachfrage erscheint", list: ["In der iPhone-App: auf der Startseite und in der Schicht im Detail", "In der Android-App: auf der Heute-Seite", "Im Browser, am Handy und am Desktop: an jeder Stelle, an der eine Schicht startet", "In den Apps auch auf Englisch, Polnisch und Russisch"] },
+      { p: "Das Pop-up sieht so aus, wie man es vom eigenen Gerät kennt. Auf dem iPhone ist es der gewohnte Hinweis des Systems, auf Android der dort übliche Dialog. Niemand muss etwas Neues lernen. Der Start dauert dadurch einen Klick länger, mehr nicht." },
+      { h: "Warum das für die Leitung zählt", p: "Ein Start aus Versehen ist kein Drama. Er macht aber Arbeit: Die Zeit stimmt nicht, jemand fragt nach, jemand korrigiert. Dazu kommt der Ort. Stundello hält Zeit und Standort im Moment des Starts fest. Wer unterwegs versehentlich startet, hinterlässt einen Ort, der nicht zum Objekt passt. Die Nachfrage fängt beides ab, bevor es im Stundenzettel steht. Beim Beenden fragt Stundello schon länger nach. Jetzt gilt für Anfang und Ende dasselbe." },
+      { h: "Was gleich bleibt", list: ["Der Standort wird nur im Moment des Starts erfasst, nicht dauerhaft.", "„Woanders starten“ bleibt für den Fall, dass heute ein anderes Objekt dran ist.", "Wer den Start vergessen hat, trägt die Zeit nach. Passt sie zum Plan, steht sie im Stundenzettel. Weicht sie ab, entscheidet die Leitung."] },
+      { h: "Was du deinem Team sagen kannst", list: ["Erst am Objekt ankommen, dann starten.", "Den Namen im Pop-up lesen. Er zeigt, für welches Objekt die Zeit läuft.", "Stimmt das Objekt nicht: abbrechen und „Woanders starten“ wählen."] },
+      { p: "In Stundello starten und beenden die Putzfeen ihre Schicht mit einem Klick am Einsatzort. Pausen stehen als eigene Zeile im Stundenzettel, und du siehst am selben Tag, wer wann in welchem Objekt war." },
+      { link: { label: "Start und Zeiten: alle Funktionen im Überblick", url: "https://www.stundello.de/funktionen" } },
+    ],
+  },
+  {
     slug: "arbeitszeitnachweis-gebaeudereinigung", title: "Arbeitszeitnachweis in der Gebäudereinigung: was aufgezeichnet werden muss", text: "Beginn, Ende und Dauer, innerhalb von sieben Tagen, zwei Jahre aufbewahren. So bleibt der Nachweis bei einer Prüfung vollständig.", img: "/photos/reinigung-einsatz.jpg", tag: "Recht", date: "19. Dezember 2026", iso: "2026-12-19", countries: ["DE"],
     body: [
       { p: "Die Gebäudereinigung gehört zu den Branchen, für die das Mindestlohngesetz eine eigene Aufzeichnungspflicht vorsieht. Sie gilt für alle Beschäftigten im Betrieb, nicht nur für Minijobs. Geprüft wird sie von der Finanzkontrolle Schwarzarbeit beim Zoll." },

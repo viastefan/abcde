@@ -75,7 +75,7 @@ struct MarketMapCard: View {
     /// Schlüssel für die volle Karte, falls im Server hinterlegt. Ohne ihn zeigt die Seite die freie Einbettung.
     @State private var key: String?
 
-    static let sky = RadialGradient(colors: [Color(hex: 0x3F2315), Color(hex: 0x1B1411), Color(hex: 0x100D0C)], center: UnitPoint(x: 0.5, y: 0.34), startRadius: 0, endRadius: 380)
+    static let sky = RadialGradient(colors: [Color(hex: 0x1D3F9E), Color(hex: 0x0D1742), Color(hex: 0x080E2A)], center: UnitPoint(x: 0.5, y: 0.34), startRadius: 0, endRadius: 380)
 
     private struct Config: Decodable { var available: Bool?; var key: String? }
     private struct Pin: Encodable { var id: String; var lat: Double; var lng: Double; var label: String; var title: String; var color: String; var top: Bool; var fresh: Bool }

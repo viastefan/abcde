@@ -237,7 +237,10 @@ const fileRaw: RawAdapter = {
 
 async function fetchText(url: string): Promise<string | null> {
   return patiently(async () => {
-    const res = await fetch(url, { cache: "no-store" });
+    // Mit Zeitlimit (19.12.2026): eine hängende Verbindung zum Speicher hielt sonst die ganze
+    // Anfrage fest, bis Vercel sie nach 60 bzw. 300 Sekunden abbrach (/api/tasks, /api/greeting).
+    // Nach 12 Sekunden bricht der Lesezugriff ab, `patiently` versucht es noch zweimal.
+    const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(12_000) });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`Speicher antwortet mit ${res.status}.`);
     return res.text();
