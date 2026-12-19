@@ -1,4 +1,4 @@
-# Sicherheit in Schifta — Stand 13.12.2026
+# Sicherheit in Stundello — Stand 13.12.2026
 
 Dieses Dokument hält fest, was im Code nachweisbar gilt, wie es geprüft
 wird und was noch offen ist. Die Seite `/sicherheit` behauptet nur, was

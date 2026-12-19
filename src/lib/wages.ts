@@ -11,7 +11,7 @@
  * Verwendungszweck) → die Person sieht Betrag, Stand und Beweis.
  *
  * Ehrliche Grenze: Beträge sind BRUTTO aus Zeiten × Stundenlohn plus
- * Zuschlägen. Steuern und Sozialabgaben rechnet das Lohnbüro; Schifta
+ * Zuschlägen. Steuern und Sozialabgaben rechnet das Lohnbüro; Stundello
  * bewegt kein Geld, sondern dokumentiert, wer wann was freigab und
  * auszahlte. Alles hier ist deterministisch, nie von der KI.
  */
@@ -19,8 +19,9 @@ import { viewAs } from "./employers";
 import { findUser, saveUser } from "./auth";
 import { payrollMonth, type PayrollRow } from "./payroll";
 import { recordDigest } from "./protocol";
-import { getJson, listJson, putJson } from "./store";
+import { getJson, listJson, putJson, updateJson } from "./store";
 import type { Company, StoredUser } from "./types";
+import { berlinDay, OWN_CASE_TEXT, ownCase, rateOn, withRate } from "./wage-terms";
 
 const enc = (email: string) => encodeURIComponent(email.toLowerCase());
 
@@ -45,7 +46,19 @@ export type Employment = {
   signedName?: string;
   signedAt?: string;
   termsDigest: string;
+  /** Vereinbarte Änderung, die erst ab einem Tag gilt (lib/amendments.ts). */
+  next?: { from: string; hourlyRate: number; kind: string; hoursPerWeek?: number };
+  /** Seit wann die heutigen Bedingungen gelten, wenn sie geändert wurden. */
+  changedFrom?: string;
 };
+
+/** Ist der Tag einer vereinbarten Änderung gekommen, gelten die neuen Bedingungen. */
+export function settled(e: Employment | null, today = berlinDay()): Employment | null {
+  if (!e?.next || e.next.from > today) return e;
+  const { next, ...rest } = e;
+  const now = { ...rest, hourlyRate: next.hourlyRate, kind: next.kind, hoursPerWeek: next.hoursPerWeek, changedFrom: next.from };
+  return { ...now, termsDigest: recordDigest(employmentTerms(now)) };
+}
 
 const employmentPath = (cid: string, email: string) => `tmax/employment/${cid}/${enc(email)}.json`;
 
@@ -61,11 +74,15 @@ export function employmentTerms(e: Pick<Employment, "hourlyRate" | "kind" | "hou
 }
 
 export async function getEmployment(cid: string, email: string): Promise<Employment | null> {
-  return getJson<Employment>(employmentPath(cid, email));
+  return settled(await getJson<Employment>(employmentPath(cid, email)));
 }
 
 export async function listEmployments(cid: string): Promise<Employment[]> {
-  return listJson<Employment>(`tmax/employment/${cid}/`);
+  return (await listJson<Employment>(`tmax/employment/${cid}/`)).map((e) => settled(e)!);
+}
+
+export async function putEmployment(e: Employment): Promise<void> {
+  await putJson(employmentPath(e.companyId, e.email), e);
 }
 
 /** Gültig für den Lohn ist ein Vertrag erst, wenn er unterschrieben oder von Hand eingetragen ist. */
@@ -77,7 +94,10 @@ async function applyToPayroll(e: Employment) {
   const account = await findUser(e.email);
   const u = account && (viewAs(account, e.companyId) || account);
   if (!u) return;
-  const next: StoredUser = { ...u, payroll: { ...(u.payroll || {}), hourlyRate: e.hourlyRate, employmentKind: e.kind } };
+  // Galt schon ein Satz, zählt der neue ab heute, ein niedrigerer erst ab morgen; frühere Arbeit behält ihren.
+  const had = rateOn(u.payroll);
+  const payroll = had && had !== e.hourlyRate ? withRate(u.payroll, berlinDay(new Date(Date.now() + (e.hourlyRate < had ? 86_400_000 : 0))), e.hourlyRate) : u.payroll?.rates ? u.payroll : { ...(u.payroll || {}), hourlyRate: e.hourlyRate };
+  const next: StoredUser = { ...u, payroll: { ...payroll, employmentKind: e.kind } };
   await saveUser(next);
 }
 
@@ -86,6 +106,15 @@ export async function saveEmployment(
   actor: StoredUser,
   input: { email: string; hourlyRate: number; kind: string; hoursPerWeek?: number; startDate?: string; note?: string; mode: "angebot" | "manuell" },
 ): Promise<Employment> {
+  // Ein gültiger Vertrag wird nie überschrieben (Stefan, 16.12.2026): Wer Lohn,
+  // Art oder Stunden ändern will, schlägt eine Vertragsänderung vor.
+  const cur = await getEmployment(company.id, input.email);
+  if (employmentActive(cur)) throw new Error("Es gibt schon einen gültigen Vertrag. Ändern geht nur mit einer Vertragsänderung, der die Person zustimmt.");
+  if (input.mode === "manuell") {
+    const acc = await findUser(input.email);
+    const had = rateOn((acc && (viewAs(acc, company.id) || acc))?.payroll);
+    if (had && Math.abs(had - input.hourlyRate) > 0.001) throw new Error(`Bisher gilt ein Stundenlohn von ${had.toLocaleString("de-DE", { style: "currency", currency: "EUR" })}. Einen anderen Betrag muss die Person in der App bestätigen: Schick ihr den Vertrag zum Unterschreiben.`);
+  }
   const base = {
     email: input.email.toLowerCase(),
     companyId: company.id,
@@ -152,6 +181,8 @@ export type WageRecord = {
   paidByName?: string;
   method?: PayMethod;
   reference?: string;
+  /** Bestätigung der Person: Geld da oder fehlt. „Ausgezahlt" allein sagt nur die Leitung. */
+  receipt?: { ok: boolean; text?: string; at: string };
 };
 
 export type WageStatus = "ohne-vertrag" | "offen" | "freigegeben" | "ausgezahlt";
@@ -167,6 +198,8 @@ export type WageLine = {
   shifts: number;
   shiftsOpen: number;
   hourlyRate?: number;
+  /** Galten im Monat mehrere Sätze. */
+  rates?: { rate: number; minutes: number }[];
   /** Seit der Freigabe kamen Zeiten dazu oder änderten sich. */
   changedSinceApproval?: boolean;
   record?: WageRecord;
@@ -210,6 +243,7 @@ export async function wageLines(company: Company, owner: StoredUser, month: stri
       shifts: rec ? rec.shifts : r.shiftsApproved,
       shiftsOpen: r.shiftsOpen,
       hourlyRate: rec ? rec.hourlyRate : r.hourlyRate,
+      ...(!rec && r.rates ? { rates: r.rates } : {}),
       changedSinceApproval: rec ? rec.proofDigest !== rowProof(r) : undefined,
       record: rec,
       employment: emp,
@@ -224,6 +258,7 @@ export async function approveWage(company: Company, owner: StoredUser, actor: St
   if (!r) throw new Error("Diese Person gehört nicht zur Firma.");
   if (!(typeof r.hourlyRate === "number" && r.hourlyRate > 0)) throw new Error("Ohne Stundenlohn gibt es keinen Betrag. Lege zuerst einen Vertrag an.");
   if (r.shiftsApproved === 0) throw new Error("In diesem Monat gibt es noch keine freigegebenen Zeiten.");
+  if (ownCase(company, actor.email, email)) throw new Error(OWN_CASE_TEXT);
   const existing = await getJson<WageRecord>(wagePath(company.id, month, email));
   if (existing?.paidAt) throw new Error("Dieser Lohn ist schon ausgezahlt.");
   const rec: WageRecord = {
@@ -254,6 +289,7 @@ export async function markPaid(
   input: { method: PayMethod; reference?: string; paidOn?: string },
 ): Promise<WageRecord> {
   const cur = await getJson<WageRecord>(wagePath(company.id, month, email));
+  if (ownCase(company, actor.email, email)) throw new Error(OWN_CASE_TEXT);
   if (!cur) throw new Error("Erst freigeben, dann auszahlen.");
   if (cur.paidAt) throw new Error("Schon als ausgezahlt vermerkt.");
   const day = input.paidOn && /^\d{4}-\d{2}-\d{2}$/.test(input.paidOn) ? `${input.paidOn}T12:00:00.000Z` : new Date().toISOString();
@@ -266,6 +302,17 @@ export async function markPaid(
     reference: input.reference?.trim().slice(0, 140) || undefined,
   };
   await putJson(wagePath(company.id, month, email), next);
+  return next;
+}
+
+/** Die Person sagt selbst, ob das Geld da ist. Ein „ist da" bleibt stehen, ein „fehlt" kann sich klären. */
+export async function confirmPaid(companyId: string, month: string, email: string, ok: boolean, text?: string): Promise<WageRecord> {
+  const at = new Date().toISOString();
+  const next = await updateJson<WageRecord>(wagePath(companyId, month, email), (cur) =>
+    !cur?.paidAt || cur.receipt?.ok ? undefined : { ...cur, receipt: { ok, at, ...(text?.trim() ? { text: text.trim().slice(0, 300) } : {}) } },
+  );
+  if (!next?.paidAt) throw new Error("Für diesen Monat ist noch keine Auszahlung vermerkt.");
+  if (next.receipt?.at !== at) throw new Error("Das hast du schon bestätigt.");
   return next;
 }
 

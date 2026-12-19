@@ -20,11 +20,11 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 async function load() {
   const session = await currentUser();
-  if (!session) return { error: NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 }) };
+  if (!session) return { error: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) };
   const me = await findUser(session.email);
-  if (!me) return { error: NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 }) };
+  if (!me) return { error: NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 }) };
   const company = await companyFor(me);
-  if (!company) return { error: NextResponse.json({ error: "Keine Firma gefunden." }, { status: 400 }) };
+  if (!company) return { error: NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 }) };
   const isAdmin = me.role === "lead" && company.ownerEmail === me.email.toLowerCase();
   const isClient = !isAdmin && (me.memberRole || "worker") === "client";
   return { me, company, isAdmin, isClient };
@@ -132,5 +132,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ ...result, release: rel });
   }
 
-  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 }

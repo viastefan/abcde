@@ -18,37 +18,49 @@ import Sheet from "./Sheet";
 
 export type HubKind = "task" | "plan" | "site" | "invite" | "absence" | "material" | "message" | "note" | "nachtrag";
 
-const META: Record<HubKind, { icon: string; key: string; tone: string }> = {
-  task: { icon: "aufgaben", key: "hub.task", tone: "#4f8a6b" },
-  plan: { icon: "kalender", key: "hub.plan", tone: "#4c74a8" },
-  site: { icon: "home", key: "hub.site", tone: "#3f8c8c" },
-  invite: { icon: "team", key: "hub.invite", tone: "#7a64a8" },
-  absence: { icon: "sanduhr", key: "hub.absence", tone: "#b08a3c" },
-  material: { icon: "putzmittel", key: "hub.material", tone: "#8a7360" },
-  message: { icon: "chat", key: "hub.message", tone: "#c2581f" },
-  note: { icon: "dokumente", key: "hub.note", tone: "#8a7360" },
-  nachtrag: { icon: "uhr", key: "hub.nachtrag", tone: "#4c74a8" },
+const META: Record<HubKind, { icon: string; key: string }> = {
+  task: { icon: "aufgaben", key: "hub.task" },
+  plan: { icon: "kalender", key: "hub.plan" },
+  site: { icon: "home", key: "hub.site" },
+  invite: { icon: "team", key: "hub.invite" },
+  absence: { icon: "sanduhr", key: "hub.absence" },
+  material: { icon: "putzmittel", key: "hub.material" },
+  message: { icon: "chat", key: "hub.message" },
+  note: { icon: "dokumente", key: "hub.note" },
+  nachtrag: { icon: "uhr", key: "hub.nachtrag" },
 };
 
-/** Reihenfolge je Seite; was die Person nicht darf, fällt weg. */
+/**
+ * Nur, was zur Seite gehört (Stefan, 16.12.2026): Im Team keine Aufgabe und kein
+ * Objekt, das gibt es auf ihren Seiten. Gleiche Logik wie PlusPlace in HeaderPlus.swift.
+ */
 export function hubOrder(place: string, isAdmin: boolean): HubKind[] {
-  const all: HubKind[] = isAdmin
-    ? ["task", "plan", "site", "invite", "absence", "material", "message", "note"]
-    : ["task", "absence", "material", "message", "nachtrag", "note"];
-  const first: Record<string, HubKind[]> = {
-    objects: ["site", "task", "plan"],
-    admin: ["invite", "plan", "task"],
-    assign: ["plan", "invite", "task"],
-    schedule: isAdmin ? ["plan", "task", "absence"] : ["absence", "nachtrag", "task"],
+  const lead: Record<string, HubKind[]> = {
+    objects: ["site", "task"],
+    admin: ["invite", "absence", "message"],
+    chat: ["message", "invite"],
+    inbox: ["message", "note"],
+    assign: ["plan", "absence"],
+    schedule: ["plan", "absence"],
     timesheet: ["nachtrag", "absence"],
-    chat: ["message", "note"],
-    inbox: ["message", "task"],
-    materials: ["material", "message"],
-    absences: ["absence", "nachtrag"],
-    documents: ["note", "message"],
+    tasks: ["task", "material"],
+    materials: ["material"],
+    absences: ["absence"],
+    documents: ["note"],
   };
-  const lead = first[place] || [];
-  return [...lead, ...all.filter((k) => !lead.includes(k))].slice(0, 8);
+  const worker: Record<string, HubKind[]> = {
+    admin: ["message"],
+    chat: ["message"],
+    inbox: ["message", "note"],
+    schedule: ["absence", "nachtrag"],
+    timesheet: ["nachtrag", "absence"],
+    tasks: ["task", "material"],
+    materials: ["material"],
+    absences: ["absence"],
+    documents: ["note"],
+    objects: ["task", "note"],
+  };
+  return isAdmin ? lead[place] || ["task", "plan", "site", "invite"] : worker[place] || ["task", "absence", "material", "message"];
 }
 
 function useWide() {
@@ -110,14 +122,15 @@ export default function PlusHub({
     };
   }, [open, wide, onClose]);
 
-  const order = hubOrder(place, isAdmin);
+  // Hat die Seite schon ihre eigene Taste „Neues Objekt", steht das nicht zweimal da.
+  const order = hubOrder(place, isAdmin).filter((k) => !(pageAction && place === "objects" && k === "site"));
   // Seiten-Aktion breit oben; sonst bekommt bei ungerader Zahl die erste Kachel die Breite.
-  const lead = pageAction ? null : order.length % 2 ? order[0] : null;
-  const rest = lead ? order.slice(1) : pageAction && order.length % 2 ? order.slice(0, -1) : order;
+  const lead = order.length % 2 ? order[0] : null;
+  const rest = lead ? order.slice(1) : order;
 
   const send = () => onAsk(text.trim());
   const tile = (k: HubKind, wideTile = false) => (
-    <button key={k} type="button" className={`ph-tile ${wideTile ? "is-wide" : ""}`} style={{ ["--tone" as string]: META[k].tone }} onClick={() => onPick(k)}>
+    <button key={k} type="button" className={`ph-tile ${wideTile ? "is-wide" : ""}`} onClick={() => onPick(k)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={`/icons3d/${META[k].icon}.png`} alt="" aria-hidden />
       <span>{t(META[k].key)}</span>

@@ -4,6 +4,7 @@ import { rememberJoin } from "@/lib/joinCode";
 
 import { useT } from "@/lib/i18n/client";
 import { useEffect, useRef, useState } from "react";
+import { detectStandalone } from "@/lib/install";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
@@ -11,6 +12,7 @@ import { captureSourceWithCta, sourceQueryString } from "@/lib/source";
 
 import InstallButton from "./InstallButton";
 import BrandLogo from "./BrandLogo";
+import Logo, { LogoLoader } from "./Logo";
 import LoginMotion from "./LoginMotion";
 
 export type OAuthFlags = { google: boolean; apple: boolean };
@@ -144,6 +146,14 @@ export default function AuthForm({
   const [lastMethod, setLastMethod] = useState<"google" | "apple" | "email" | null>(null);
   // Handy: Sheet zu = Start-Schirm (Marke + Tasten). Desktop: Karte immer da.
   const [formOpen, setFormOpen] = useState(Boolean(oauthNotice || inviteToken || initialIdentifier));
+  // Handy im Browser (nicht als App installiert): schlichte Login-Seite wie bei anderen Web-Diensten,
+  // ohne App-Startschirm und Sheet (Stefan, 18.12.2026). Die installierte App behält den App-Ablauf.
+  const [webLogin, setWebLogin] = useState(false);
+  useEffect(() => {
+    const ist = window.innerWidth < 1024 && !detectStandalone();
+    setWebLogin(ist);
+    if (ist) setFormOpen(true);
+  }, []);
   // Doku-Pop-up oben rechts (nur Desktop).
   const [docsOpen, setDocsOpen] = useState(false);
   useEffect(() => {
@@ -528,27 +538,38 @@ export default function AuthForm({
           ? [t("auth.tCreateAccount"), t("auth.tNoPassword"), t("auth.tCodeOnly")]
           : [t("auth.tWelcomeBack"), t("auth.tNoPassword"), t("auth.tCodeOnly")];
   const hasOauth = oauth.google || oauth.apple;
+  // Die Weiche „zuerst zur App“ steht vor dem Login (MobileGate, Server), hier nicht noch einmal.
 
   return (
-    <main ref={rootRef} className={`auth-stage au-root ${formOpen ? "is-open" : ""}`}>
+    <main ref={rootRef} data-keep-dark className={`auth-stage au-root ${formOpen ? "is-open" : ""}${webLogin ? " au-web" : ""}`}>
       {/* Handy: Video edge-to-edge hinter der Statusleiste (Glas). */}
       <div className="au-bg" aria-hidden>
-        <LoginVideo />
-        <div className="au-bg-dim" />
+        <div className="au-iris"><LogoLoader size={150} once /></div>
       </div>
       <div className="au-statusglass" aria-hidden />
 
       {/* Marken-Moment oben (Handy) — unter der Uhr, nie darüber. */}
       <div className="au-brand">
-        <span>{BRAND.name}</span>
+        <span className="inline-flex items-center gap-[8px]"><Logo size={24} /></span>
       </div>
 
       {/* Desktop (Stefan, 13.12.2026, 19:02 Uhr): Wortmarke oben links
           auf der Seite (nicht mehr in der Karte), oben rechts die Doku
           mit kleinem Pop-up, ganz unten mittig die Datenschutz-Zeile. */}
       <div className="au-desk-top">
-        <Link href="/" className="au-desk-logo" aria-label={BRAND.name}>
-          <span>{BRAND.name}</span>
+        <Link
+          href="/"
+          className="au-desk-logo"
+          aria-label={t("auth.back")}
+          onClick={(e) => {
+            // Als eigenes Fenster geoeffnet (Kostenlos starten): Zurueck schliesst es.
+            if (typeof window !== "undefined" && window.opener) { e.preventDefault(); window.close(); }
+          }}
+        >
+          <span className="au-desk-back" aria-hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+          </span>
+          <span className="inline-flex items-center gap-[9px]"><Logo size={26} /></span>
         </Link>
         <div className="au-docs">
           <button
@@ -559,11 +580,7 @@ export default function AuthForm({
             aria-controls="au-docs-pop"
             onClick={() => setDocsOpen((v) => !v)}
           >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15z" />
-              <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20" transform="translate(0 -2)" />
-              <path d="M8.5 7.5h7M8.5 11h5" />
-            </svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9.200 9a2.900 2.900 0 1 1 4.300 2.600c-.9.500-1.500 1.100-1.500 2.100M12 17.300v.1" /></svg>
           </button>
           {docsOpen && (
             <div id="au-docs-pop" className="au-docs-pop" role="dialog" aria-label={t("auth.docs")}>
@@ -601,22 +618,24 @@ export default function AuthForm({
               <span className="au-title-dim">{t("auth.startSub")}</span>
             </h2>
             <div className="au-start-btns">
-              <button type="button" className="au-primary" onClick={() => setFormOpen(true)} tabIndex={formOpen ? -1 : 0}>
-                {mode === "register" ? t("auth.createAccount") : t("auth.signIn")}
-              </button>
-              <Link href={switchHref} className="au-secondary" tabIndex={formOpen ? -1 : 0}>
-                {mode === "register" ? t("auth.signIn") : t("auth.createAccount")}
-              </Link>
+                <button type="button" className="au-primary" onClick={() => setFormOpen(true)} tabIndex={formOpen ? -1 : 0}>
+                  {mode === "register" ? t("auth.createAccount") : t("auth.signIn")}
+                </button>
+                <Link href={switchHref} className="au-secondary" tabIndex={formOpen ? -1 : 0}>
+                  {mode === "register" ? t("auth.signIn") : t("auth.createAccount")}
+                </Link>
             </div>
-            <button
-              type="button"
-              className="au-demo-link"
-              onClick={() => void startDemo()}
-              disabled={demoBusy}
-              tabIndex={formOpen ? -1 : 0}
-            >
-              {demoBusy ? t("auth.demoLoading") : t("auth.demoNoAccount")}
-            </button>
+            <div className="au-start-minor">
+              <button
+                type="button"
+                className="au-demo-link"
+                onClick={() => void startDemo()}
+                disabled={demoBusy}
+                tabIndex={formOpen ? -1 : 0}
+              >
+                {demoBusy ? t("auth.demoLoading") : t("auth.demoNoAccount")}
+              </button>
+            </div>
             <p className="au-start-legal">
               <Link href="/datenschutz" tabIndex={formOpen ? -1 : 0}>{t("auth.privacy")}</Link>
               <Link href="/impressum" tabIndex={formOpen ? -1 : 0}>{t("auth.imprint")}</Link>
@@ -645,7 +664,7 @@ export default function AuthForm({
               <span className="au-grip" aria-hidden />
               <button
                 type="button"
-                className="au-back"
+                className={`au-back${step === "code" ? " au-back--code" : ""}`}
                 onClick={() => {
                   if (step === "code") {
                     setStep("email");
@@ -669,9 +688,16 @@ export default function AuthForm({
                   <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
               </button>
-              <h1 id="au-title" className="au-title" aria-label={title}>
-                <span>{titleParts[0]}</span> <span className="au-title-dim">{titleParts[1]} <span className={step === "code" ? "break-all" : undefined}>{titleParts[2]}</span></span>
-              </h1>
+              {step === "code" ? (
+                <>
+                  <h1 id="au-title" className="au-title" aria-label={title}>{titleParts[0]}</h1>
+                  <p className="au-code-sub">{t("auth.codeSub")} <b>{email}</b></p>
+                </>
+              ) : (
+                <h1 id="au-title" className="au-title" aria-label={title}>
+                  <span>{titleParts[0]}</span> <span className="au-title-dim">{titleParts[1]} <span>{titleParts[2]}</span></span>
+                </h1>
+              )}
             </div>
 
             <form onSubmit={submit} noValidate className="au-form" autoComplete="on">

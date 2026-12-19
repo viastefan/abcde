@@ -5,7 +5,7 @@ import { useT } from "@/lib/i18n/client";
 
 /**
  * Portrait-Kugel der Website (Muster: die Community-Kugel von
- * forma-si.de — für Schifta adaptiert: eigene Porträts, Farbwelt
+ * forma-si.de — für Stundello adaptiert: eigene Porträts, Farbwelt
  * Weiß/Blau/Violett, kein Orange). 24 echte Portrait-Fotos
  * (Unsplash, Nachweis in public/kugel/CREDITS.md — Symbolbilder,
  * keine Kunden) ordnen sich als überlappendes Cluster (Fibonacci-
@@ -43,7 +43,7 @@ type Kreis = {
   bild: number;
 };
 
-const kreise: Kreis[] = (() => {
+function baue(luecke: boolean, loch = 0.17): Kreis[] {
   const rnd = mulberry32(20261211);
   const bilder = Array.from({ length: N }, (_, i) => i + 1);
   for (let i = bilder.length - 1; i > 0; i--) {
@@ -51,7 +51,9 @@ const kreise: Kreis[] = (() => {
     [bilder[i], bilder[j]] = [bilder[j], bilder[i]];
   }
   return Array.from({ length: N }, (_, i) => {
-    const r = Math.sqrt((i + 0.5) / N);
+    const r0 = Math.sqrt((i + 0.5) / N);
+    // Mit Lücke: kleine freie Mitte für Aven, dicht überlappende Sonnenblumen-Anordnung wie bei forma.si.
+    const r = luecke ? loch + (1 - loch) * r0 : r0;
     const winkel = i * GOLDEN;
     const z = 1 - r * r;
     return {
@@ -59,17 +61,24 @@ const kreise: Kreis[] = (() => {
       ty: 50 + 40 * r * Math.sin(winkel),
       scx: Math.round((rnd() - 0.5) * 340),
       scy: Math.round((rnd() - 0.5) * 260),
-      d: Math.round(46 + 50 * z),
+      d: Math.round((46 + 50 * z) * (luecke ? 1 : 1)),
       to: Math.round((0.6 + 0.4 * z) * 100) / 100,
       so: Math.round((0.25 + rnd() * 0.4) * 100) / 100,
-      dly: Math.round(r * 0.18 * 1000) / 1000,
+      dly: luecke ? Math.round((r * 0.7 + rnd() * 0.12) * 1000) / 1000 : Math.round(r * 0.18 * 1000) / 1000,
       zi: Math.round(z * 10),
       bild: bilder[i],
     };
   });
-})();
+}
+const kreiseNormal = baue(false);
+const kreiseLuecke = baue(true);
+const kreiseLueckeMobil = baue(true, 0.3);
 
-export default function TeamKugel({ bilder, ziehen = false }: { bilder?: readonly string[]; ziehen?: boolean } = {}) {
+
+export default function TeamKugel({ bilder, ziehen = false, luecke = false, mitte: mitteKnoten }: { bilder?: readonly string[]; ziehen?: boolean; luecke?: boolean; mitte?: React.ReactNode } = {}) {
+  const [mobil, setMobil] = useState(false);
+  useEffect(() => { const m = window.matchMedia("(max-width: 639px)"); const f = () => setMobil(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
+  const kreise = luecke ? (mobil ? kreiseLueckeMobil : kreiseLuecke) : kreiseNormal;
   const ref = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
   const [armed, setArmed] = useState(false);
@@ -199,36 +208,18 @@ export default function TeamKugel({ bilder, ziehen = false }: { bilder?: readonl
     const dx = e.clientX - zug.sx;
     const dy = e.clientY - zug.sy;
     if (Math.abs(dx) + Math.abs(dy) > 4) zog.current = true;
-    setOff((o) => ({ ...o, [zug.i]: { x: zug.bx + dx, y: zug.by + dy } }));
+    // Nur ein Hauch: der Kreis folgt dem Finger höchstens ~18 px, mit wachsendem Widerstand.
+    const d = Math.hypot(dx, dy) || 1;
+    const lim = 18;
+    const w = lim * Math.tanh(d / (lim * 3));
+    setOff((o) => ({ ...o, [zug.i]: { x: zug.bx + (dx / d) * w, y: zug.by + (dy / d) * w } }));
   };
+  // Loslassen: der Kreis schwebt von selbst ruhig zurück an seinen Platz.
   const loslassen = () => {
     if (!zug) return;
-    const box = ref.current?.querySelector(".kugel__disc")?.getBoundingClientRect();
     const i = zug.i;
     setZug(null);
-    if (!box || !zog.current) return;
-    const a = mitte(i, box.width, box.height);
-    let best = -1;
-    let bestD = Infinity;
-    kreise.forEach((c, j) => {
-      if (j === i) return;
-      const b = mitte(j, box.width, box.height);
-      const d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (d < (kreise[i].d + c.d) / 2 && d < bestD) { best = j; bestD = d; }
-    });
-    if (best < 0) return;
-    const b = mitte(best, box.width, box.height);
-    const len = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
-    // halb dahinter: der gezogene Kreis rutscht zur Hälfte hinter den anderen
-    const abst = (kreise[i].d + kreise[best].d) / 4;
-    const nx = b.x + ((a.x - b.x) / len) * abst;
-    const ny = b.y + ((a.y - b.y) / len) * abst;
-    setOff((o) => ({ ...o, [i]: { x: nx - (kreise[i].tx / 100) * box.width, y: ny - (kreise[i].ty / 100) * box.height } }));
-    setFus((f) => ({ ...f, [i]: true, [best]: true }));
-    stufe.current += 2;
-    setEbene((e) => ({ ...e, [i]: stufe.current, [best]: stufe.current + 1 }));
-    setBlitz([i, best]);
-    window.setTimeout(() => setBlitz([]), 800);
+    setOff((o) => ({ ...o, [i]: { x: 0, y: 0 } }));
   };
 
   const onPop = (i: number) => {
@@ -246,6 +237,7 @@ export default function TeamKugel({ bilder, ziehen = false }: { bilder?: readonl
       aria-label={t("site.menschen.kugel")}
     >
       <div className="kugel__disc">
+        {mitteKnoten}
         {kreise.map((c, i) => (
           <span
             key={i}
@@ -254,14 +246,16 @@ export default function TeamKugel({ bilder, ziehen = false }: { bilder?: readonl
               {
                 left: `${c.tx}%`,
                 top: `${c.ty}%`,
-                width: c.d,
-                height: c.d,
+                width: `calc(${c.d}px * var(--kd, 1))`,
+                height: `calc(${c.d}px * var(--kd, 1))`,
                 opacity: c.to,
                 zIndex: zug?.i === i ? 999 : ebene[i] ?? c.zi,
                 "--z": zug?.i === i ? 999 : ebene[i] ?? c.zi,
                 translate: !ziehen && off[i] ? `${off[i].x}px ${off[i].y}px` : undefined,
-                transitionDelay: entered && !ziehen ? `${c.dly}s` : "0s",
+                transitionDelay: entered && (!ziehen || luecke) ? `${c.dly}s` : "0s",
                 "--scx": `${c.scx}px`,
+                "--dx": Math.round((50 - c.tx) * 10) / 10,
+                "--dy": Math.round((50 - c.ty) * 10) / 10,
                 "--scy": `${c.scy}px`,
                 "--so": c.so,
                 "--to": c.to,
@@ -272,7 +266,7 @@ export default function TeamKugel({ bilder, ziehen = false }: { bilder?: readonl
             onPointerDown={(e) => greifen(i, e)}
             onPointerMove={bewegen}
             onPointerUp={loslassen}
-            onPointerCancel={() => setZug(null)}
+            onPointerCancel={loslassen}
           >
             <span className="kugel__img">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -282,7 +276,7 @@ export default function TeamKugel({ bilder, ziehen = false }: { bilder?: readonl
                 alt=""
                 width={192}
                 height={192}
-                loading="lazy"
+                loading="eager"
                 decoding="async"
               />
             </span>

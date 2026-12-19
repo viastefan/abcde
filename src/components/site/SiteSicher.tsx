@@ -2,7 +2,7 @@ import { serifLast } from "@/lib/splitLead";
 import { getServerT } from "@/lib/i18n/server";
 
 /**
- * „Sicher mit Schifta" (Stefan, 13.12.2026, 23:22 Uhr, Vorlage: Claude-
+ * „Sicher mit Stundello" (Stefan, 13.12.2026, 23:22 Uhr, Vorlage: Claude-
  * Seite „Wie du sicher browst"): vier Karten mit kleiner Oberfläche als
  * Bild, darunter Überschrift und zwei Zeilen. Nur, was gebaut ist:
  * Bestätigung vor jeder Änderung durch die KI (lib/ai/plan.ts),

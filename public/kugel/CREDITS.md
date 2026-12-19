@@ -3,7 +3,7 @@
 Die 24 Porträts in diesem Ordner (p01–p24.webp) sind Symbolbilder von
 Unsplash (Unsplash License: frei verwendbar, keine Namensnennung
 erforderlich — sie erfolgt hier freiwillig). Sie zeigen keine Kunden
-und keine Mitarbeiter von Schifta; auf der Website sind sie als
+und keine Mitarbeiter von Stundello; auf der Website sind sie als
 Symbolbilder gekennzeichnet.
 
 | Datei | Unsplash-Foto-ID |

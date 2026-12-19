@@ -17,7 +17,7 @@ import InfoChip, { ChipIcon } from "./InfoChip";
  * welchem Objekt, seit wann, mit welchem Start-Standort. Karte
  * (helle LightMap im Apple-Stil, CARTO/OSM) + Liste mit Entfernung
  * und Bereich je Person. Gezeigt werden Start-Punkte — Standort
- * gibt es in Schifta nur im Moment des Schichtstarts, nie als Verlauf.
+ * gibt es in Stundello nur im Moment des Schichtstarts, nie als Verlauf.
  * Daten: /api/admin/live, Aktualisierung alle 30 Sekunden.
  */
 
@@ -175,7 +175,7 @@ export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolea
       </div>
 
       {live.length === 0 ? (
-        <EmptyState title="Gleich geht's los." sub="Sobald jemand die Schicht startet, siehst du es hier live." />
+        <EmptyState icon="uhr" title="Gleich geht's los." sub="Sobald jemand die Schicht startet, siehst du es hier live." />
       ) : (
         <>
           {mapMarkers.length > 0 && (
@@ -230,7 +230,7 @@ export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolea
                           href={osmPointUrl(e.startGeo.lat, e.startGeo.lng)}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
+                          className="font-semibold text-link underline decoration-current/30 underline-offset-2 transition "
                         >
                           Karte
                         </a>
@@ -249,7 +249,7 @@ export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolea
                         href={osmPointUrl(e.livePos.lat, e.livePos.lng)}
                         target="_blank"
                         rel="noreferrer"
-                        className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
+                        className="font-semibold text-link underline decoration-current/30 underline-offset-2 transition "
                       >
                         Karte
                       </a>

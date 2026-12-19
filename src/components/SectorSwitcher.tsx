@@ -10,7 +10,7 @@ const SECTORS = [
     title: "Putzpläne, die sich von selbst füllen.",
     text: "Objekte, Bereiche, Rundgänge mit Foto — dein Team weiß ohne Rückfrage, was wo zu tun ist.",
     img: "/photos/team-einsatz-fenster.jpg",
-    alt: "Reinigungskraft bei der Fensterreinigung",
+    alt: "Putzfee bei der Fensterreinigung",
   },
   {
     id: "praxis",

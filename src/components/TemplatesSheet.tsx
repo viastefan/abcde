@@ -10,6 +10,7 @@ import {
   type SavedDoc,
 } from "@/lib/templates";
 import type { JobSite } from "@/lib/types";
+import { sendForSigning } from "./Agreements";
 import Sheet from "./Sheet";
 import { DateInput } from "./TimeField";
 
@@ -337,8 +338,16 @@ export default function TemplatesSheet({
           <button
             type="button"
             disabled={busy !== "" || !text.trim()}
-            onClick={() => void pdf()}
+            onClick={() => { onClose(); window.setTimeout(() => sendForSigning({ title, text, templateId: t.id }), 280); }}
             className="flex h-[52px] items-center justify-center rounded-full bg-ink text-[16px] font-bold text-paper transition active:opacity-80 disabled:opacity-50"
+          >
+            Zum Unterschreiben schicken
+          </button>
+          <button
+            type="button"
+            disabled={busy !== "" || !text.trim()}
+            onClick={() => void pdf()}
+            className="flex h-12 items-center justify-center rounded-full bg-fill text-[15.5px] font-bold text-ink transition active:opacity-80 disabled:opacity-50"
           >
             {busy === "pdf" ? "PDF wird erstellt …" : "Als PDF laden"}
           </button>

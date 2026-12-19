@@ -9,6 +9,7 @@ import { coordsText, osmPointUrl, siteMatchFor } from "@/lib/geo";
 import { getActiveSite, getAutoSwitch, setActiveSite as setActiveSiteContext } from "@/lib/site-context";
 import { naechsteMotivation } from "@/lib/motivation";
 import { naechsterSchlussSatz } from "@/lib/schichtende";
+import { useFreshSites } from "./FreshSite";
 import GoogleMap from "./GoogleMap";
 import Avatar from "./Avatar";
 import ObjectIcon from "./ObjectIcon";
@@ -16,6 +17,7 @@ import ObjectHead from "./ObjectHead";
 import ShiftGlyph, { shiftPart, shiftTitle } from "./ShiftGlyph";
 import ShiftSheet from "./ShiftSheet";
 import StartPlace from "./StartPlace";
+import NativeConfirm from "./NativeConfirm";
 import DayCard, { type DayCrew } from "./DayCard";
 import { breakMsTotal, CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type ScheduleEntry, type Shift } from "@/lib/types";
 import { serverNow } from "@/lib/servertime";
@@ -445,14 +447,22 @@ export default function Clock({
   /* Objekte der Firma — Grundlage der Objekt-/Entfernungs-Anzeige an
      den Starten (Bündel 11). Ohne Firma bleibt die Liste leer. */
   const [sites, setSites] = useState<JobSite[]>([]);
+  const [sitesLoaded, setSitesLoaded] = useState(false);
   useEffect(() => {
     let alive = true;
-    void (async () => {
+    const read = async () => {
       const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
-      if (alive && res?.ok) setSites((await res.json()).company?.sites || []);
-    })();
+      if (alive && res?.ok) {
+        const company = (await res.json()).company;
+        setSites(company?.sites || []);
+        setSitesLoaded(Boolean(company));
+      }
+    };
+    void read();
+    window.addEventListener("schifta:sites-changed", read);
     return () => {
       alive = false;
+      window.removeEventListener("schifta:sites-changed", read);
     };
   }, []);
 
@@ -601,6 +611,9 @@ export default function Clock({
   }, [allShifts]);
   const [, bumpIdle] = useState(0);
   const [pickedEntry, setPickedEntry] = useState("");
+  /** Im Fenster gewähltes Objekt: steht groß da, startet aber erst mit der Taste. */
+  const [chosen, setChosen] = useState("");
+  const freshData = useFreshSites(Boolean(isAdminUser));
   const showRecent = !active && todayMs > 0 && lastEndMs > 0 && Date.now() - lastEndMs < 60 * 60 * 1000;
   useEffect(() => {
     if (!showRecent) return;
@@ -661,12 +674,18 @@ export default function Clock({
       try { await onChanged(); } catch { /* dann entscheidet der Server */ }
       window.setTimeout(() => {
         if (activeRef.current) setHint(tr("wo.running"));
-        else void act("start", name);
+        else askToStart(name);
       }, 60);
     })();
     // Nur einmal beim Öffnen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startNow]);
+
+  /** Schicht starten fragt immer kurz nach (Stefan, 18.12.2026): ein Tipp zu viel startet sonst die Zeit. */
+  const [askStart, setAskStart] = useState<{ label?: string } | null>(null);
+  function askToStart(startLabel?: string) {
+    setAskStart({ label: startLabel });
+  }
 
   async function act(kind: "start" | "pause" | "resume" | "stop", startLabel?: string) {
     const useLabel = startLabel !== undefined ? startLabel : label;
@@ -1102,7 +1121,7 @@ export default function Clock({
           },
         ]
       : []),
-    ...(activeSite
+    ...(activeSite && (activeSite.lat || activeSite.lng)
       ? [
           {
             id: "site",
@@ -1110,7 +1129,7 @@ export default function Clock({
             lng: activeSite.lng,
             label: activeSite.name,
             sub: activeSite.address || "Objekt",
-            color: atSite ? "#c2581f" : "#1a1916",
+            color: atSite ? "#0a60e8" : "#0d1742",
             href: osmPointUrl(activeSite.lat, activeSite.lng),
           },
         ]
@@ -1146,7 +1165,9 @@ export default function Clock({
   const nextOpen = todayEntries.find((e) => isOpenEntry(e) && (!e.endTime || e.endTime < e.startTime || e.endTime > hmNow)) || todayEntries.find(isOpenEntry) || null;
   const currentEntry: ScheduleEntry | null = active
     ? todayEntries.find((e) => entryName(e).toLowerCase() === (activeObjectName || "").trim().toLowerCase()) || null
-    : todayEntries.find((e) => e.id === pickedEntry && isOpenEntry(e)) || (label.trim() && !doneToday.has(label.trim().toLowerCase()) && !todayEntries.some((e) => entryName(e).toLowerCase() === label.trim().toLowerCase()) ? null : nextOpen);
+    : todayEntries.find((e) => e.id === pickedEntry && isOpenEntry(e)) || (label.trim() && (chosen === label || !doneToday.has(label.trim().toLowerCase())) && !todayEntries.some((e) => entryName(e).toLowerCase() === label.trim().toLowerCase()) ? null : nextOpen);
+
+  const freshSpot = freshData.sites[0]?.lat ? freshData.sites[0] : null;
 
   /* Vor dem Start: Zeigt das Eingabe-Label auf ein bekanntes Objekt,
      steht dessen Karte schon oben (Orientierung vor dem Start). */
@@ -1157,7 +1178,7 @@ export default function Clock({
   const mapMarkers =
     clockMarkers.length > 0
       ? clockMarkers
-      : preSite
+      : preSite && (preSite.lat || preSite.lng)
         ? [
             {
               id: "site",
@@ -1165,7 +1186,7 @@ export default function Clock({
               lng: preSite.lng,
               label: preSite.name,
               sub: preSite.address || "Objekt",
-              color: "#1a1916",
+              color: "#0d1742",
               href: osmPointUrl(preSite.lat, preSite.lng),
             },
           ]
@@ -1245,12 +1266,16 @@ export default function Clock({
         )}
         {/* Heute (Stefan, 15.12.2026): gleiche Karte wie in der App, siehe DayCard. */}
         <DayCard
+          firstSite={isAdminUser && sitesLoaded && sites.length === 0}
           shift={active || null}
           entries={todayEntries}
           doneIds={doneIds}
           ended={endedToday}
           current={currentEntry}
-          objectName={active ? activeObjectName || "" : currentEntry ? entryName(currentEntry) : doneToday.has(label.trim().toLowerCase()) ? "" : label.trim()}
+          objectName={active ? activeObjectName || "" : currentEntry ? entryName(currentEntry) : chosen !== label && doneToday.has(label.trim().toLowerCase()) ? "" : label.trim()}
+          fresh={freshData}
+          freshMap={freshSpot ? <GoogleMap markers={[{ id: "neu", lat: freshSpot.lat, lng: freshSpot.lng, label: freshSpot.name }]} height={190} plain /> : null}
+          onStartSite={(name) => askToStart(name)}
           clock={timerText(active ? Math.max(0, grossActive - breakMsTotal(active, nowMs)) : 0)}
           pauseClock={openBreak ? timerText(serverNow() - new Date(openBreak.startAt).getTime()) : ""}
           breakText={active && breakMsTotal(active, nowMs) >= 60_000 ? formatDuration(breakMsTotal(active, nowMs)) : ""}
@@ -1267,7 +1292,7 @@ export default function Clock({
           onStartEntry={(e) => {
             setPickedEntry(e.id);
             setLabel(entryName(e));
-            void act("start", entryName(e));
+            askToStart(entryName(e));
           }}
           onOpen={(e) =>
             e
@@ -1277,7 +1302,7 @@ export default function Clock({
                 : window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "timesheet" } }))
           }
           onCalendar={() => window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "schedule" } }))}
-          onStart={() => (currentEntry ? void act("start", entryName(currentEntry)) : label.trim() ? void act("start") : sites.length ? setWhere("start") : void act("start"))}
+          onStart={() => (currentEntry ? askToStart(entryName(currentEntry)) : label.trim() ? askToStart() : sites.length ? setWhere("start") : askToStart())}
           onPlace={sites.length ? () => setWhere(active ? "change" : "start") : undefined}
           isAdmin={isAdminUser}
           onPause={() => void act("pause")}
@@ -1300,11 +1325,28 @@ export default function Clock({
         sites={sites}
         current={active?.label}
         onClose={() => setWhere(null)}
-        onPick={(name) => {
+        onPick={(name, go) => {
           const change = where === "change";
           setWhere(null);
+          const entry = name ? todayEntries.find((e) => isOpenEntry(e) && entryName(e).toLowerCase() === name.toLowerCase()) : undefined;
           if (change) void moveShift(name || "");
-          else void act("start", name || "");
+          // Auswählen startet nichts: erst „Schicht starten" auf der Karte.
+          else if (name && !go) { setPickedEntry(entry?.id || ""); setLabel(name); setChosen(name); }
+          else askToStart(name || "");
+        }}
+      />
+      <NativeConfirm
+        open={askStart !== null}
+        title="Schicht starten?"
+        message={(askStart?.label || label).trim() ? `${(askStart?.label || label).trim()}. Deine Zeit läuft ab jetzt.` : "Deine Zeit läuft ab jetzt."}
+        confirmLabel="Starten"
+        cancelLabel="Abbrechen"
+        busy={busy}
+        onCancel={() => setAskStart(null)}
+        onConfirm={() => {
+          const a = askStart;
+          setAskStart(null);
+          void act("start", a?.label);
         }}
       />
       <ShiftSheet
@@ -1315,7 +1357,7 @@ export default function Clock({
         busy={busy}
         onStart={(l) => {
           setSheetShiftId(null);
-          void act("start", l || "");
+          askToStart(l || "");
         }}
         onStop={() => {
           setSheetShiftId(null);

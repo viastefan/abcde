@@ -17,22 +17,24 @@ val keystoreProps = Properties().apply {
 
 android {
     namespace = "de.schifta.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "de.schifta.app"
+        // Steht nach dem ersten Hochladen für immer fest.
+        applicationId = "de.stundello.app"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 1
+        // Pflicht bei Google Play seit 31.08.2026.
+        targetSdk = 36
+        versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
         versionName = "1.0.0"
 
         // Server der Web-App. Überschreiben: ./gradlew assembleDebug -PschiftaBaseUrl=https://…
-        val baseUrl = (project.findProperty("schiftaBaseUrl") as String?) ?: "https://cleum.vercel.app"
+        val baseUrl = (project.findProperty("schiftaBaseUrl") as String?) ?: "https://www.stundello.de"
         buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
         buildConfigField("String", "SUPPORT_EMAIL", "\"stefandirnberger@viawen.com\"")
 
-        // Nur die Sprachen ausliefern, die die App wirklich hat.
-        resourceConfigurations += listOf("de", "en", "pl", "ru")
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
     }
 
     signingConfigs {
@@ -53,6 +55,13 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release")
         }
+        // Die verkleinerte Store-Fassung zum Ausprobieren im Emulator, mit dem üblichen Debug-Schlüssel. Geht nie in den Store.
+        create("smoke") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".smoke"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
@@ -63,19 +72,24 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
     buildFeatures {
         compose = true
         buildConfig = true
     }
     androidResources {
+        // Nur die Sprachen ausliefern, die die App wirklich hat.
+        localeFilters += listOf("de", "en", "pl", "ru")
         // Sprach-Auswahl pro App (Android 13+): locales_config liegt von Hand in res/xml.
         generateLocaleConfig = false
     }
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 
@@ -99,4 +113,8 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.play.services.location)
+
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.junit)
+    androidTestImplementation(libs.androidx.test.uiautomator)
 }

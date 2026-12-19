@@ -1,0 +1,682 @@
+import Foundation
+
+/// Datenmodelle: Spiegel von `src/lib/types.ts` und der Antworten der
+/// API-Routen. Bewusst nachsichtig: fast alles ist optional, Listen
+/// überspringen einzelne unlesbare Einträge, statt die ganze Antwort zu verwerfen.
+
+// MARK: - Nachsichtige Liste
+
+private struct SkippedElement: Decodable {
+    init(from decoder: Decoder) throws {}
+}
+
+/// Liste, die unlesbare Elemente überspringt.
+struct LossyList<Element: Decodable>: Decodable {
+    var items: [Element]
+
+    init(items: [Element] = []) { self.items = items }
+
+    init(from decoder: Decoder) throws {
+        var container = try decoder.unkeyedContainer()
+        var out: [Element] = []
+        while !container.isAtEnd {
+            if let value = try? container.decode(Element.self) {
+                out.append(value)
+            } else {
+                _ = try? container.decode(SkippedElement.self)
+            }
+        }
+        items = out
+    }
+}
+
+// MARK: - Zeit
+
+enum ISODate {
+    private static let withFraction: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+    private static let plain: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime]
+        return f
+    }()
+
+    static func string(_ date: Date) -> String { withFraction.string(from: date) }
+
+    static func parse(_ s: String?) -> Date? {
+        guard let s, !s.isEmpty else { return nil }
+        return withFraction.date(from: s) ?? plain.date(from: s)
+    }
+}
+
+/// Anzeige von Zeit und Datum: immer 24 Stunden, Sprache der App.
+enum Fmt {
+    private static func formatter(_ format: String) -> DateFormatter {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: L10n.shared.localeIdentifier)
+        f.dateFormat = format
+        return f
+    }
+
+    /// „08:05“
+    static func time(_ date: Date) -> String { formatter("HH:mm").string(from: date) }
+    static func time(iso: String?) -> String {
+        guard let d = ISODate.parse(iso) else { return "" }
+        return time(d)
+    }
+
+    /// „Mo., 15. Dez.“
+    /// „Mo", „Di" in der Sprache der App.
+    static func weekdayShort(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: L10n.shared.localeIdentifier)
+        f.setLocalizedDateFormatFromTemplate("EEE")
+        return String(f.string(from: date).prefix(while: { $0 != "." }))
+    }
+
+    static func dayShort(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: L10n.shared.localeIdentifier)
+        f.setLocalizedDateFormatFromTemplate("EEEdMMM")
+        return f.string(from: date)
+    }
+
+    /// „Montag, 15. Dezember“
+    static func dayLong(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: L10n.shared.localeIdentifier)
+        f.setLocalizedDateFormatFromTemplate("EEEEdMMMM")
+        return f.string(from: date)
+    }
+
+    /// „15. Dez.“
+    static func dayMonth(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: L10n.shared.localeIdentifier)
+        f.setLocalizedDateFormatFromTemplate("dMMM")
+        return f.string(from: date)
+    }
+
+    /// „Dezember 2026“
+    static func month(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: L10n.shared.localeIdentifier)
+        f.setLocalizedDateFormatFromTemplate("MMMMyyyy")
+        return f.string(from: date)
+    }
+
+    /// „15.12.2026“
+    static func date(_ date: Date) -> String { formatter("dd.MM.yyyy").string(from: date) }
+
+    /// „Heute, 14:05“ / „Mo., 15. Dez., 14:05“
+    static func stamp(iso: String?) -> String {
+        guard let d = ISODate.parse(iso) else { return "" }
+        if Calendar.current.isDateInToday(d) { return T("Heute, %@", time(d)) }
+        if Calendar.current.isDateInYesterday(d) { return T("Gestern, %@", time(d)) }
+        return dayShort(d) + ", " + time(d)
+    }
+
+    /// „YYYY-MM-DD“ des Geräte-Tags (Schlüssel wie in der API).
+    static func dayKey(_ date: Date) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    static func date(fromDayKey key: String?) -> Date? {
+        guard let key else { return nil }
+        let parts = key.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        var c = DateComponents()
+        c.year = parts[0]
+        c.month = parts[1]
+        c.day = parts[2]
+        c.hour = 12
+        return Calendar.current.date(from: c)
+    }
+
+    /// „7 h 23 min“ / „42 min“, wie `formatDuration` im Web.
+    static func duration(ms: Double) -> String {
+        let minutes = Int((max(0, ms) / 60_000).rounded())
+        let h = minutes / 60
+        let m = minutes % 60
+        if h <= 0 { return "\(m) min" }
+        return "\(h) h \(String(format: "%02d", m)) min"
+    }
+
+    /// „07:23:05“ für den laufenden Timer.
+    static func clock(ms: Double) -> String {
+        let total = Int(max(0, ms) / 1000)
+        return String(format: "%02d:%02d:%02d", total / 3600, (total % 3600) / 60, total % 60)
+    }
+
+    /// „1.234,56 €“
+    static func euro(_ value: Double) -> String {
+        let f = NumberFormatter()
+        f.numberStyle = .decimal
+        f.locale = Locale(identifier: "de_DE")
+        f.minimumFractionDigits = 2
+        f.maximumFractionDigits = 2
+        return (f.string(from: NSNumber(value: value)) ?? String(format: "%.2f", value)) + " €"
+    }
+}
+
+// MARK: - Konto
+
+struct MeResponse: Decodable {
+    var user: MeUser?
+}
+
+struct MeUser: Decodable, Equatable {
+    var name: String?
+    var email: String
+    var avatarUrl: String?
+    /// "lead" (führt eine Firma) oder "solo".
+    var role: String?
+}
+
+struct OKResponse: Decodable {
+    var ok: Bool?
+    var message: String?
+    var created: Bool?
+    var pending: Bool?
+    var dueBy: String?
+}
+
+// MARK: - Standort
+
+struct GeoPoint: Decodable, Equatable {
+    var lat: Double
+    var lng: Double
+    /// Gemessene Genauigkeit in Metern.
+    var accuracy: Double?
+    var at: String?
+}
+
+// MARK: - Schicht
+
+struct Period: Decodable, Identifiable, Equatable {
+    var id: String
+    var startAt: String
+    var endAt: String?
+}
+
+struct ShiftApproval: Decodable, Equatable {
+    /// "freigegeben" oder "zurueck"
+    var status: String?
+    var comment: String?
+}
+
+struct Shift: Decodable, Identifiable, Equatable {
+    var id: String
+    /// "running" | "paused" | "done"
+    var status: String?
+    var startAt: String
+    var endAt: String?
+    var breaks: LossyList<Period>?
+    var drives: LossyList<Period>?
+    var label: String?
+    var note: String?
+    var breakMinutesFixed: Double?
+    var approval: ShiftApproval?
+    var lateEntry: Bool?
+    var offline: Bool?
+
+    static func == (lhs: Shift, rhs: Shift) -> Bool {
+        lhs.id == rhs.id && lhs.status == rhs.status && lhs.startAt == rhs.startAt && lhs.endAt == rhs.endAt
+            && (lhs.breaks?.items ?? []) == (rhs.breaks?.items ?? []) && lhs.label == rhs.label
+    }
+
+    var isRunning: Bool { status == "running" }
+    var isPaused: Bool { status == "paused" }
+    var isActive: Bool { isRunning || isPaused }
+    var isDone: Bool { status == "done" }
+    var startDate: Date? { ISODate.parse(startAt) }
+    var endDate: Date? { ISODate.parse(endAt) }
+
+    private func periodsMs(_ periods: [Period], now: Date) -> Double {
+        var sum: Double = 0
+        for p in periods {
+            guard let start = ISODate.parse(p.startAt) else { continue }
+            let end = ISODate.parse(p.endAt) ?? now
+            sum += max(0, end.timeIntervalSince(start) * 1000)
+        }
+        return sum
+    }
+
+    /// Pausen in Millisekunden (laufende Pause zählt bis jetzt), wie `breakMsTotal`.
+    func breakMs(now: Date = Date()) -> Double {
+        let fixed = (breakMinutesFixed ?? 0) > 0 ? (breakMinutesFixed ?? 0) * 60_000 : 0
+        return periodsMs(breaks?.items ?? [], now: now) + fixed
+    }
+
+    /// Netto-Arbeitszeit: Brutto minus Pausen minus Fahrzeit, wie `netMs` im Web.
+    func netMs(now: Date = Date()) -> Double {
+        guard let start = startDate else { return 0 }
+        let end = endDate ?? now
+        let gross = end.timeIntervalSince(start) * 1000
+        return max(0, gross - breakMs(now: now) - periodsMs(drives?.items ?? [], now: now))
+    }
+
+    /// Beginn der laufenden Pause.
+    var openBreakStart: Date? {
+        guard let open = breaks?.items.first(where: { $0.endAt == nil }) else { return nil }
+        return ISODate.parse(open.startAt)
+    }
+}
+
+struct ShiftsResponse: Decodable {
+    var shifts: LossyList<Shift>?
+}
+
+/// Nachweis zum Schichtende: laufende Nummer und kurze Prüfsumme aus dem Protokoll.
+struct ProtocolSeal: Decodable, Equatable { var no: Int; var checksum: String }
+
+struct ShiftResponse: Decodable {
+    var shift: Shift?
+    var seal: ProtocolSeal?
+}
+
+// MARK: - Aufgaben
+
+extension LossyList: Equatable where Element: Equatable {
+    static func == (l: LossyList, r: LossyList) -> Bool { l.items == r.items }
+}
+
+/// Foto an einem Bereich (`kind`: soll = Soll-Zustand der Leitung, kontrolle, nachweis, schaden).
+struct AreaPhoto: Decodable, Identifiable, Equatable {
+    var id: String
+    var url: String
+    var kind: String?
+    var by: String?
+    var at: String?
+    var note: String?
+}
+
+struct TaskArea: Decodable, Identifiable, Equatable {
+    var id: String
+    var label: String?
+    var icon: String?
+    var done: Bool?
+    var note: String?
+    var doneBy: String?
+    /// "hoch" = zuerst erledigen (Leitung setzt es).
+    var priority: String?
+    /// Anweisung der Leitung zu diesem Bereich.
+    var hint: String?
+    var photos: LossyList<AreaPhoto>?
+
+    var isHigh: Bool { priority == "hoch" }
+    var photoList: [AreaPhoto] { photos?.items ?? [] }
+
+    var isDone: Bool { done ?? false }
+}
+
+struct SchiftaTask: Decodable, Identifiable, Equatable {
+    var id: String
+    var title: String?
+    var forEmail: String?
+    var siteName: String?
+    /// YYYY-MM-DD
+    var date: String?
+    /// "HH:MM"
+    var dueTime: String?
+    var note: String?
+    var priority: String?
+    var areas: LossyList<TaskArea>?
+    var completedAt: String?
+    /// Ausdrücklich abgeschlossen und an die Leitung weitergegeben.
+    var finishedAt: String?
+    var finishedBy: String?
+
+    static func == (lhs: SchiftaTask, rhs: SchiftaTask) -> Bool {
+        lhs.id == rhs.id && lhs.title == rhs.title && lhs.date == rhs.date && lhs.dueTime == rhs.dueTime
+            && lhs.completedAt == rhs.completedAt && lhs.finishedAt == rhs.finishedAt && lhs.areaList == rhs.areaList && lhs.priority == rhs.priority
+    }
+
+    var isHigh: Bool { priority == "hoch" }
+    /// Alle Fotos der Bereiche, Soll-Bilder der Leitung zuerst.
+    var allPhotos: [AreaPhoto] {
+        let all = areaList.flatMap { $0.photoList }
+        return all.filter { $0.kind == "soll" } + all.filter { $0.kind != "soll" }
+    }
+
+    var areaList: [TaskArea] { areas?.items ?? [] }
+    var doneCount: Int { areaList.filter { $0.isDone }.count }
+    var totalCount: Int { areaList.count }
+    var isComplete: Bool { totalCount > 0 && doneCount == totalCount }
+}
+
+struct TasksResponse: Decodable {
+    var tasks: LossyList<SchiftaTask>?
+}
+
+struct TaskResponse: Decodable {
+    var task: SchiftaTask?
+    /// Wie viele Leitungen Bescheid bekommen haben (nur beim Abschließen).
+    var told: Int?
+}
+
+// MARK: - Plan
+
+struct ScheduleEntry: Decodable, Identifiable, Equatable {
+    var id: String
+    /// YYYY-MM-DD
+    var date: String?
+    /// "HH:MM"
+    var startTime: String?
+    var endTime: String?
+    var title: String?
+    var label: String?
+    var note: String?
+    var coverFrom: String?
+    /// Von Aven als Ersatz eingeteilt: damit kann die Person „Geht nicht" sagen.
+    struct Autopilot: Decodable, Equatable { var event: String; var move: String }
+    var autopilot: Autopilot?
+    /// Person dieses Einsatzes (Leitung sieht auch fremde).
+    var userEmail: String?
+    /// Nur bei mehreren Arbeitgebern gesetzt.
+    var employerName: String?
+    var request: ShiftRequestInfo?
+    /// Wer den Einsatz eingeteilt hat und wann: daran hängt „Neu" auf Heute.
+    var assignedBy: String?
+    var createdAt: String?
+
+    var timeRange: String {
+        let start = startTime ?? ""
+        if let end = endTime, !end.isEmpty { return "\(start) – \(end)" }
+        return start
+    }
+}
+
+/// Anfrage der Person zu ihrem Einsatz: absagen oder verschieben.
+struct ShiftRequestInfo: Decodable, Equatable {
+    var kind: String
+    var status: String
+    var note: String?
+    var date: String?
+    var startTime: String?
+    var endTime: String?
+    var answer: String?
+}
+
+struct ScheduleResponse: Decodable {
+    var entries: LossyList<ScheduleEntry>?
+}
+
+// MARK: - Firma
+
+struct JobSite: Decodable, Identifiable, Equatable {
+    var name: String
+    var address: String?
+    var street: String?
+    var zip: String?
+    var city: String?
+    var lat: Double?
+    var lng: Double?
+    var radiusM: Double?
+    /// Wann angelegt: frische Objekte stehen bei „Heute", auch ohne Schicht.
+    var addedAt: String?
+
+    var id: String { name.lowercased() }
+
+    var addressLine: String? {
+        if let address, !address.isEmpty { return address }
+        let line2 = [zip, city].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
+        let full = [street, line2].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
+        return full.isEmpty ? nil : full
+    }
+}
+
+/// So heißt, wer im Einsatz arbeitet: in der Reinigung „Putzfee“, sonst „Teammitglied“ (wie `lib/rolebadge.ts`).
+func workerWord(_ industry: String?) -> String {
+    (industry ?? "").trimmingCharacters(in: .whitespaces).lowercased() == "reinigung" ? T("Putzfee") : T("Teammitglied")
+}
+
+struct CompanyInfo: Decodable, Equatable {
+    var id: String?
+    var name: String?
+    var ownerEmail: String?
+    var sites: LossyList<JobSite>?
+    /// "free" | "team" (Plus) | "ultra"
+    var tarif: String?
+    /// Was für mich gilt: der Tarif der Firma oder mein eigener, der bessere von beiden.
+    var meinTarif: String?
+    /// "firma" | "selbst" | nil (Free)
+    var tarifVon: String?
+    var mine: String? { meinTarif ?? tarif }
+    /// Branche der Firma, zum Beispiel „Reinigung“.
+    var industry: String?
+
+    static func == (lhs: CompanyInfo, rhs: CompanyInfo) -> Bool {
+        lhs.id == rhs.id && lhs.name == rhs.name && lhs.industry == rhs.industry && lhs.tarif == rhs.tarif && lhs.meinTarif == rhs.meinTarif && lhs.tarifVon == rhs.tarifVon && (lhs.sites?.items ?? []) == (rhs.sites?.items ?? [])
+    }
+}
+
+struct Member: Decodable, Identifiable, Equatable {
+    var name: String?
+    var email: String
+    var role: String?
+    /// "admin" | "worker" | "client"
+    var memberRole: String?
+    var avatarUrl: String?
+    /// "aktiv" | "ausstehend" (nur für die Leitung)
+    var accessState: String?
+
+    var id: String { email.lowercased() }
+    var displayName: String { (name?.isEmpty == false ? name : nil) ?? email }
+}
+
+/// Laufende Schicht einer Person (`/api/live?who=1`, nur für die Leitung).
+struct WorkingNow: Decodable, Equatable {
+    var email: String
+    var site: String?
+    var since: String?
+    var paused: Bool?
+}
+
+struct CompanyResponse: Decodable {
+    var company: CompanyInfo?
+    var members: LossyList<Member>?
+    var isOwner: Bool?
+    var myMemberRole: String?
+    /// Arbeitet auf eigene Rechnung, ohne Firma: „Heute" ist der Marktplatz.
+    var freelance: Bool?
+}
+
+/// Objekt-Datensatz aus `/api/sites` (Adresse, Hinweis).
+struct SiteRecord: Decodable, Equatable, Identifiable {
+    var id: String { name.lowercased() }
+    var name: String
+    var address: String?
+    var note: String?
+    var imageUrl: String?
+    /// Bewusst ohne Bild: überall steht das Zeichen.
+    var imageOff: Bool?
+    var icon: String?
+    var color: String?
+}
+
+struct SitesResponse: Decodable {
+    var sites: LossyList<SiteRecord>?
+}
+
+// MARK: - Chat
+
+struct ChatMate: Decodable, Equatable, Hashable { var name: String?; var email: String }
+
+struct ChatPerson: Decodable, Identifiable, Equatable, Hashable {
+    var name: String?
+    var email: String
+    var role: String?
+    /// Gruppe: Objektname und wer mitliest. `email` ist dann „room:…".
+    var site: String? = nil
+    var members: [ChatMate]? = nil
+
+    var isRoom: Bool { role == "room" }
+
+    var id: String { email.lowercased() }
+    var displayName: String { (name?.isEmpty == false ? name : nil) ?? email }
+}
+
+struct ChatLastMessage: Decodable, Equatable {
+    var body: String?
+    var createdAt: String?
+    var fromEmail: String?
+    var fromName: String?
+}
+
+struct ChatConversation: Decodable, Identifiable, Equatable {
+    var person: ChatPerson
+    var lastMessage: ChatLastMessage?
+    var unread: Int?
+
+    var id: String { person.id }
+}
+
+struct ChatOverview: Decodable {
+    var conversations: LossyList<ChatConversation>?
+    var totalUnread: Int?
+}
+
+struct ChatMessage: Decodable, Identifiable, Equatable {
+    var id: String
+    var fromEmail: String?
+    var fromName: String?
+    var toEmail: String?
+    var body: String?
+    var createdAt: String?
+    var readAt: String?
+    var files: LossyList<ChatFileInfo>?
+    var place: ChatPlace?
+    /// Nach einer Meldung von der Leitung entfernt.
+    var removedAt: String?
+
+    static func == (a: ChatMessage, b: ChatMessage) -> Bool {
+        a.id == b.id && a.body == b.body && a.readAt == b.readAt && a.removedAt == b.removedAt && (a.files?.items ?? []) == (b.files?.items ?? [])
+    }
+}
+
+struct ChatThreadResponse: Decodable {
+    var messages: LossyList<ChatMessage>?
+}
+
+struct ChatSendResponse: Decodable {
+    var message: ChatMessage?
+}
+
+// MARK: - Eingang
+
+struct AppNotification: Decodable, Identifiable, Equatable {
+    var id: String
+    var kind: String?
+    var title: String?
+    var body: String?
+    var createdAt: String?
+    var readAt: String?
+    /// Verweis auf einen Einsatz: der Tipp öffnet ihn.
+    var ref: NotificationRef?
+
+    var isUnread: Bool { readAt == nil }
+}
+
+struct NotificationRef: Decodable, Equatable { var type: String?; var id: String?; var email: String?; var mine: Bool? }
+
+struct NotificationsResponse: Decodable {
+    var notifications: LossyList<AppNotification>?
+    var unread: Int?
+}
+
+// MARK: - Leitung: Übersicht
+
+struct OverviewSiteMatch: Decodable, Equatable {
+    var name: String?
+    var address: String?
+}
+
+struct OverviewActive: Decodable, Equatable {
+    /// "running" | "paused"
+    var status: String?
+    var startAt: String?
+    var label: String?
+    var breakMinutes: Double?
+    var breakStartedAt: String?
+    var site: OverviewSiteMatch?
+}
+
+struct OverviewPlan: Decodable, Equatable {
+    var startTime: String?
+    var endTime: String?
+    var title: String?
+    var label: String?
+}
+
+struct OverviewOpenTask: Decodable, Equatable {
+    var id: String?
+    var title: String?
+}
+
+struct OverviewMember: Decodable, Identifiable, Equatable {
+    var name: String?
+    var email: String
+    var memberRole: String?
+    var active: OverviewActive?
+    var todayPlan: LossyList<OverviewPlan>?
+    var openTasks: LossyList<OverviewOpenTask>?
+
+    static func == (lhs: OverviewMember, rhs: OverviewMember) -> Bool {
+        lhs.email == rhs.email && lhs.name == rhs.name && lhs.active == rhs.active
+            && (lhs.todayPlan?.items ?? []) == (rhs.todayPlan?.items ?? [])
+            && (lhs.openTasks?.items ?? []) == (rhs.openTasks?.items ?? [])
+    }
+
+    var id: String { email.lowercased() }
+    var displayName: String { (name?.isEmpty == false ? name : nil) ?? email }
+}
+
+struct OverviewSummary: Decodable, Equatable {
+    var total: Int?
+    var present: Int?
+    var plannedToday: Int?
+    var openTasks: Int?
+}
+
+struct AdminOverview: Decodable {
+    var members: LossyList<OverviewMember>?
+    var summary: OverviewSummary?
+}
+
+// MARK: - Lohn
+
+struct WageLine: Decodable, Identifiable, Equatable {
+    /// "YYYY-MM"
+    var month: String
+    /// "ohne-vertrag" | "offen" | "freigegeben" | "ausgezahlt"
+    var status: String?
+    var amount: Double?
+    var minutes: Double?
+    var shifts: Int?
+
+    var id: String { month }
+}
+
+struct WagesResponse: Decodable {
+    var lines: LossyList<WageLine>?
+}
+
+// MARK: - Datenschutz
+
+struct PrivacyCounts: Decodable, Equatable {
+    var shifts: Int?
+    var tasks: Int?
+    var notifications: Int?
+}
+
+struct PrivacyOverview: Decodable {
+    var aiConsentAt: String?
+    var deletionDueBy: String?
+    var counts: PrivacyCounts?
+    var isCompanyOwner: Bool?
+}

@@ -27,6 +27,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,24 +54,23 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import de.schifta.app.BuildConfig
 import de.schifta.app.R
 import de.schifta.app.core.ChatMessage
 import de.schifta.app.core.Conversation
 import de.schifta.app.core.Fmt
-import de.schifta.app.ui.Intents
 import de.schifta.app.ui.MainViewModel
-import de.schifta.app.ui.UiText
 import de.schifta.app.ui.components.Avatar
 import de.schifta.app.ui.components.EmptyState
 import de.schifta.app.ui.components.LoadingBox
 import de.schifta.app.ui.components.NavRow
 import de.schifta.app.ui.components.Page
 import de.schifta.app.ui.components.ResourceList
+import de.schifta.app.ui.components.RoundKey
 import de.schifta.app.ui.components.RowGroup
 import de.schifta.app.ui.components.SchiftaField
 import de.schifta.app.ui.components.SchiftaSheet
 import de.schifta.app.ui.components.ScreenPadding
+import de.schifta.app.ui.components.SectionTitle
 import de.schifta.app.ui.components.SoftCard
 import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.home.appLocale
@@ -85,14 +86,25 @@ private fun whenText(iso: String?, locale: Locale): String {
 
 /** Chat: alle Personen der Firma mit letzter Nachricht (GET /api/chat). */
 @Composable
-fun ChatListScreen(vm: MainViewModel, onChat: (String) -> Unit) {
+fun ChatListScreen(vm: MainViewModel, isLead: Boolean, onChat: (String) -> Unit) {
     val locale = appLocale()
-    ResourceList(vm.chats, title = stringResource(R.string.tab_chat)) { overview ->
+    val safety by vm.safety.data.collectAsStateWithLifecycle()
+    val reports = if (isLead) safety?.reports.orEmpty().filter { it.status == "offen" } else emptyList()
+    val reload = {
+        vm.chats.refresh()
+        if (isLead) vm.safety.refresh()
+    }
+    ResourceList(vm.chats, title = stringResource(R.string.tab_chat), onRefresh = reload) { overview ->
+        if (reports.isNotEmpty()) {
+            item(key = "reports") { SectionTitle(stringResource(R.string.reports_title), Modifier.padding(bottom = 2.dp)) }
+            items(reports.size, key = { "r-" + reports[it].id }) { i -> ReportCard(reports[i]) { remove -> vm.decideReport(reports[i].id, remove) } }
+        }
         if (overview.company == null || overview.conversations.isEmpty()) {
             item(key = "empty") {
                 EmptyState(
                     stringResource(R.string.chat_empty_title),
                     text = stringResource(if (overview.company == null) R.string.chat_no_company else R.string.chat_empty_text),
+                    icon = R.drawable.i3d_chat,
                 )
             }
         }
@@ -108,7 +120,7 @@ private fun ConversationRow(convo: Conversation, locale: Locale, onClick: () -> 
     val unread = convo.unread > 0
     SoftCard(onClick = onClick, padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Avatar(convo.person.name.ifBlank { convo.person.email })
+            Avatar(convo.person.name.ifBlank { convo.person.email }, photo = convo.person.avatarUrl)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -133,10 +145,10 @@ private fun ConversationRow(convo: Conversation, locale: Locale, onClick: () -> 
                 if (time.isNotEmpty()) Text(time, style = MaterialTheme.typography.bodySmall, color = c.soft)
                 if (unread) {
                     Box(
-                        Modifier.padding(top = 4.dp).clip(CircleShape).background(c.yellow).padding(horizontal = 9.dp, vertical = 2.dp),
+                        Modifier.padding(top = 4.dp).clip(CircleShape).background(c.accent).padding(horizontal = 9.dp, vertical = 2.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(convo.unread.toString(), style = MaterialTheme.typography.labelMedium, color = androidx.compose.ui.graphics.Color(0xFF171410))
+                        Text(convo.unread.toString(), style = MaterialTheme.typography.labelMedium, color = c.paper)
                     }
                 }
             }
@@ -146,7 +158,7 @@ private fun ConversationRow(convo: Conversation, locale: Locale, onClick: () -> 
 
 /**
  * Verlauf mit einer Person. Senden: POST /api/chat { toEmail, body }.
- * Langes Drücken auf eine Nachricht: „Nachricht melden" (Mail an den Support) oder Text kopieren.
+ * Langes Drücken auf eine Nachricht: melden, Person blockieren oder Text kopieren.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -162,6 +174,9 @@ fun ChatThreadPage(vm: MainViewModel, email: String, myEmail: String, onClose: (
     var draft by rememberSaveable { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<ChatMessage?>(null) }
+    var reporting by remember { mutableStateOf<ChatMessage?>(null) }
+    var attach by rememberSaveable { mutableStateOf(false) }
+    val room = email.startsWith("room:")
     val listState = rememberLazyListState()
 
     remember(email) { vm.openThread(email); email }
@@ -193,10 +208,10 @@ fun ChatThreadPage(vm: MainViewModel, email: String, myEmail: String, onClose: (
     val send: () -> Unit = {
         val text = draft.trim()
         if (text.isNotEmpty() && !sending) {
-            sending = true
+            // Das Feld ist sofort frei; klappt es nicht, steht der Text wieder da.
+            draft = ""
             scope.launch {
-                if (vm.sendMessage(email, text)) draft = ""
-                sending = false
+                if (!vm.sendMessage(email, text) && draft.isEmpty()) draft = text
             }
         }
     }
@@ -206,7 +221,7 @@ fun ChatThreadPage(vm: MainViewModel, email: String, myEmail: String, onClose: (
             when {
                 current == null && failed -> EmptyState(stringResource(R.string.error_generic))
                 current == null -> LoadingBox()
-                messages.isEmpty() -> EmptyState(stringResource(R.string.chat_start_title), text = stringResource(R.string.chat_start_text))
+                messages.isEmpty() -> EmptyState(stringResource(R.string.chat_start_title), text = if (room) null else stringResource(R.string.chat_start_text), icon = R.drawable.i3d_chat)
                 else -> LazyColumn(
                     state = listState,
                     reverseLayout = true,
@@ -219,19 +234,31 @@ fun ChatThreadPage(vm: MainViewModel, email: String, myEmail: String, onClose: (
                         val m = newestFirst[i]
                         val mine = m.fromEmail.equals(myEmail, ignoreCase = true)
                         Column(Modifier.fillMaxWidth(), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
-                            Box(
+                            val removed = m.removedAt != null
+                            if (room && !mine && !m.fromName.isNullOrBlank()) {
+                                Text(m.fromName, style = MaterialTheme.typography.labelMedium, color = c.soft, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                            }
+                            if (!removed && (m.files.isNotEmpty() || m.place != null)) {
+                                MessageFiles(vm, m.files, m.place) { selected = m }
+                                VSpace(4.dp)
+                            }
+                            if (removed || m.body.isNotBlank()) Box(
                                 modifier = Modifier
                                     .widthIn(max = 320.dp)
                                     .clip(RoundedCornerShape(22.dp))
                                     .background(if (mine) c.accentSoft else c.card)
                                     .combinedClickable(
                                         onClick = { },
-                                        onLongClick = { selected = m },
+                                        onLongClick = { if (!removed) selected = m },
                                         onLongClickLabel = stringResource(R.string.message_options),
                                     )
                                     .padding(horizontal = 16.dp, vertical = 11.dp),
                             ) {
-                                Text(m.body, style = MaterialTheme.typography.bodyLarge, color = c.ink)
+                                Text(
+                                    if (removed) stringResource(R.string.message_removed) else m.body,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = if (removed) c.soft else c.ink,
+                                )
                             }
                             Text(
                                 whenText(m.createdAt, locale).let { if (Fmt.localDate(m.createdAt) == Fmt.today()) it else it + ", " + Fmt.time(m.createdAt) },
@@ -244,73 +271,91 @@ fun ChatThreadPage(vm: MainViewModel, email: String, myEmail: String, onClose: (
                 }
             }
         }
-        Row(
-            verticalAlignment = Alignment.Bottom,
-            modifier = Modifier.fillMaxWidth().padding(start = ScreenPadding, end = ScreenPadding, top = 8.dp, bottom = 12.dp),
-        ) {
-            SchiftaField(
-                value = draft,
-                onValueChange = { draft = it.take(2000) },
-                label = stringResource(R.string.chat_placeholder),
-                modifier = Modifier.weight(1f),
-                singleLine = false,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-            )
-            // Senden erscheint erst, wenn etwas dasteht.
-            if (draft.isNotBlank()) {
+        // Regeln und Sperre stehen anstelle des Eingabefelds.
+        val below = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 8.dp, bottom = 12.dp)
+        if (current?.blocked == true) {
+            ChatBlockedBar(vm, partnerName, email, below)
+        } else if (chats?.rules == false) {
+            ChatRulesCard(vm, below)
+        } else {
+            Row(
+                verticalAlignment = Alignment.Bottom,
+                modifier = Modifier.fillMaxWidth().padding(start = ScreenPadding, end = ScreenPadding, top = 8.dp, bottom = 12.dp),
+            ) {
+                val attachLabel = stringResource(R.string.attach)
+                RoundKey(Icons.Filled.Add, attachLabel, { if (!sending) attach = true }, Modifier.padding(bottom = 4.dp))
                 Spacer(Modifier.width(10.dp))
-                val sendLabel = stringResource(R.string.send)
-                Box(
-                    modifier = Modifier
-                        .padding(bottom = 4.dp)
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(c.buttonBg)
-                        .clickable(enabled = !sending, role = Role.Button, onClickLabel = sendLabel, onClick = send),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = sendLabel, tint = c.buttonFg, modifier = Modifier.size(22.dp))
+                SchiftaField(
+                    value = draft,
+                    onValueChange = { draft = it.take(2000) },
+                    label = stringResource(R.string.chat_placeholder),
+                    modifier = Modifier.weight(1f),
+                    singleLine = false,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                )
+                // Senden erscheint erst, wenn etwas dasteht.
+                if (sending) {
+                    Spacer(Modifier.width(10.dp))
+                    CircularProgressIndicator(color = c.faint, strokeWidth = 2.5.dp, modifier = Modifier.padding(bottom = 16.dp).size(24.dp))
+                } else if (draft.isNotBlank()) {
+                    Spacer(Modifier.width(10.dp))
+                    val sendLabel = stringResource(R.string.send)
+                    Box(
+                        modifier = Modifier
+                            .padding(bottom = 4.dp)
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .background(c.buttonBg)
+                            .clickable(enabled = !sending, role = Role.Button, onClickLabel = sendLabel, onClick = send),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = sendLabel, tint = c.buttonFg, modifier = Modifier.size(22.dp))
+                    }
                 }
             }
         }
     }
 
+    if (attach) AttachSheet(vm, email, onBusy = { sending = it }, onDismiss = { attach = false })
+    reporting?.let { m -> ReportSheet(vm, m, with = email, name = m.fromName?.takeIf { it.isNotBlank() } ?: partnerName) { reporting = null } }
+
     selected?.let { m ->
         SchiftaSheet(onDismiss = { selected = null }, title = stringResource(R.string.message_options)) {
-            Text(m.body, style = MaterialTheme.typography.bodyLarge, color = c.soft, maxLines = 6, overflow = TextOverflow.Ellipsis)
-            VSpace(16.dp)
+            if (m.body.isNotBlank()) {
+                Text(m.body, style = MaterialTheme.typography.bodyLarge, color = c.soft, maxLines = 6, overflow = TextOverflow.Ellipsis)
+                VSpace(16.dp)
+            }
             RowGroup {
-                NavRow(
-                    stringResource(R.string.report_message),
-                    onClick = {
-                        val subject = context.getString(R.string.report_subject)
-                        val body = context.getString(
-                            R.string.report_body,
-                            m.fromName ?: partnerName,
-                            Fmt.localDate(m.createdAt)?.let { Fmt.dateMedium(it, locale) + ", " + Fmt.time(m.createdAt) } ?: m.createdAt,
-                            m.id,
-                            m.body,
-                        )
-                        if (!Intents.mailSupport(context, subject, body)) {
-                            vm.say(UiText.Plain(context.getString(R.string.report_no_mail, BuildConfig.SUPPORT_EMAIL)))
-                        }
-                        selected = null
-                    },
-                    titleColor = c.danger,
-                    showArrow = false,
-                )
-                NavRow(
+                // Eigene Nachrichten kann man weder melden noch sich selbst blockieren.
+                if (!m.fromEmail.equals(myEmail, ignoreCase = true)) {
+                    NavRow(
+                        stringResource(R.string.report_message),
+                        onClick = {
+                            selected = null
+                            reporting = m
+                        },
+                        titleColor = c.danger,
+                        showArrow = false,
+                    )
+                    NavRow(
+                        stringResource(R.string.block_person, m.fromName?.takeIf { it.isNotBlank() } ?: partnerName),
+                        onClick = {
+                            selected = null
+                            scope.launch { vm.setBlocked(m.fromEmail, true) }
+                        },
+                        showArrow = false,
+                    )
+                }
+                if (m.body.isNotBlank()) NavRow(
                     stringResource(R.string.copy_text),
                     onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                        clipboard?.setPrimaryClip(ClipData.newPlainText("Schifta", m.body))
+                        clipboard?.setPrimaryClip(ClipData.newPlainText("Stundello", m.body))
                         selected = null
                     },
                     showArrow = false,
                 )
             }
-            VSpace(8.dp)
-            Text(stringResource(R.string.report_hint), style = MaterialTheme.typography.bodySmall, color = c.soft)
         }
     }
 }

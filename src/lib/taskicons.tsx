@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * ZENTRALE ICON-BIBLIOTHEK von Schifta (Ausbau Stefan, 11.12.2026):
+ * ZENTRALE ICON-BIBLIOTHEK von Stundello (Ausbau Stefan, 11.12.2026):
  * Alle Bereichs-, Kategorie- und Objekt-Icons der App leben hier —
  * ein Strich-Stil (24er-Raster, runde Enden), je Icon eine gedeckte
  * Eigenfarbe + Tönung. Jedes Bereichs-Label bekommt automatisch ein
@@ -151,7 +151,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "garten",
     label: "Garten",
-    color: "#c2581f",
+    color: "#3a4a5c",
     node: (
       <>
         <path d="M5.5 18.5C5.5 10.5 11.5 4.8 19.5 4.8c0 7.8-5.3 13.7-14 13.7z" />

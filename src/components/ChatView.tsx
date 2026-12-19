@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/lib/i18n/client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useRef, useEffect, useState } from "react";
 import type { ChatMessage } from "@/lib/types";
 import { EmptyState } from "./UiStates";
 import { setChatTarget } from "@/lib/chat-context";
@@ -9,6 +9,7 @@ import { useDetailLevel } from "@/lib/detail-nav";
 
 import { WordLoader } from "./Logo";
 import ChatThread, { ChatFace } from "./ChatThread";
+import { BlockedList, OpenReports, useSafety } from "./ChatSafety";
 /**
  * Team-Chat (Bündel 3): Konversationsliste mit Ungelesen-Markierung,
  * Verlauf je Person. Geschrieben wird über das EINE globale
@@ -19,7 +20,7 @@ import ChatThread, { ChatFace } from "./ChatThread";
  */
 
 type Person = { name: string; email: string; role: string; avatarUrl?: string; site?: string; members?: { name: string; email: string; avatarUrl?: string }[] };
-type Convo = { person: Person; lastMessage?: { body: string; createdAt: string; fromEmail: string; fromName?: string }; unread: number };
+type Convo = { person: Person; blocked?: boolean; lastMessage?: { body: string; createdAt: string; fromEmail: string; fromName?: string }; unread: number };
 function timeLabel(iso: string, locale: string): string {
   const d = new Date(iso);
   const today = new Date();
@@ -28,6 +29,9 @@ function timeLabel(iso: string, locale: string): string {
     : d.toLocaleDateString(locale, { day: "numeric", month: "short" });
 }
 
+/** Das Gespräch mit der neuesten Nachricht. */
+const newest = (list: Convo[]) => [...list].sort((a, b) => (b.lastMessage?.createdAt || "").localeCompare(a.lastMessage?.createdAt || "")).find((c) => !c.blocked)?.person.email || null;
+
 export default function ChatView({ embedded = false }: { myName?: string; /** Im Team-Bereich der Leitung: Überschrift steht schon darüber. */ embedded?: boolean }) {
   const { t: tr, locale } = useT();
   const [hasCompany, setHasCompany] = useState<boolean | null>(null);
@@ -35,6 +39,7 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
   const [myEmail, setMyEmail] = useState("");
   const [openEmail, setOpenEmail] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const safety = useSafety();
   const [wide, setWide] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
@@ -46,8 +51,8 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
   // Am Desktop ist immer ein Gespräch offen: zuerst das mit der neuesten Nachricht.
   useEffect(() => {
     if (!wide || openEmail || !conversations.length) return;
-    const best = [...conversations].sort((a, b) => (b.lastMessage?.createdAt || "").localeCompare(a.lastMessage?.createdAt || ""))[0];
-    setOpenEmail(best.person.email);
+    const best = newest(conversations);
+    if (best) setOpenEmail(best);
   }, [wide, openEmail, conversations]);
 
   // Offener Verlauf = Detail-Ebene im App-Verlauf (kein Zurück-Knopf
@@ -87,16 +92,39 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
     if (res?.ok) setMessages((await res.json()).messages || []);
   }, []);
 
+  // Erster Aufruf: Liste, Gespräch und Verlauf kommen zusammen. Vorher stand kurz ein
+  // geteilter, halb leerer Kasten da („Wähle links ein Gespräch", Stefan, 17.12.2026).
+  const ready = useRef<string | null>(null);
+  const loadFirst = useCallback(async () => {
+    const d = await fetch("/api/chat", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!d) return;
+    const list: Convo[] = d.conversations || [];
+    const best = window.matchMedia("(min-width: 1024px)").matches ? newest(list) : null;
+    const first = best ? await fetch(`/api/chat?with=${encodeURIComponent(best)}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null;
+    if (d.me?.email) setMyEmail(d.me.email);
+    setConversations(list);
+    setOpenEmail((now) => {
+      if (now || !best) return now;
+      ready.current = best;
+      return best;
+    });
+    if (best && first) setMessages((now) => (now.length ? now : first.messages || []));
+    setHasCompany(Boolean(d.company));
+  }, []);
+
   useEffect(() => {
-    void loadOverview();
+    void loadFirst();
     const t = setInterval(() => void loadOverview(), 30_000);
     return () => clearInterval(t);
-  }, [loadOverview]);
+  }, [loadFirst, loadOverview]);
 
   useEffect(() => {
     if (!openEmail) return;
-    setMessages([]);
-    void loadThread(openEmail);
+    if (ready.current !== openEmail) {
+      setMessages([]);
+      void loadThread(openEmail);
+    }
+    ready.current = null;
     // Öffnen = gelesen markieren.
     void fetch("/api/chat", {
       method: "PATCH",
@@ -121,16 +149,20 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
   // Composer hat eine Nachricht geschickt → Verlauf sofort neu laden.
   useEffect(() => {
     const onSent = () => {
-      if (openEmail) {
-        void loadThread(openEmail);
-        void loadOverview();
-      }
+      if (openEmail) void loadThread(openEmail);
+      void loadOverview();
     };
     window.addEventListener("schifta:chat-sent", onSent);
     return () => window.removeEventListener("schifta:chat-sent", onSent);
   }, [openEmail, loadThread, loadOverview]);
 
-  if (hasCompany === null) return <WordLoader className="py-10" />;
+  if (hasCompany === null)
+    return (
+      <section>
+        {!embedded && <h2 className="page-title">{tr("hub.team.chat")}</h2>}
+        <WordLoader className="py-10" />
+      </section>
+    );
   if (!hasCompany) {
     return (
       <section>
@@ -148,6 +180,8 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
       myEmail={myEmail}
       messages={messages}
       pane={wide}
+      rules={safety ? safety.rules : true}
+      blocked={Boolean(safety?.blocked.some((b) => b.email === partner.email))}
       onSent={async () => {
         await loadThread(partner.email);
         void loadOverview();
@@ -160,7 +194,7 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
   const q = query.trim().toLowerCase();
   const shown = conversations.filter((c) => !q || c.person.name.toLowerCase().includes(q) || c.person.members?.some((m) => m.name.toLowerCase().includes(q)));
   const groups = shown.filter((c) => c.person.role === "room");
-  const direct = shown.filter((c) => c.person.role !== "room");
+  const direct = shown.filter((c) => c.person.role !== "room" && !c.blocked);
   const row = (c: Convo) => {
     const mine = c.lastMessage?.fromEmail === myEmail;
     const who = mine ? tr("chat.youPrefix") : c.person.role === "room" && c.lastMessage?.fromName ? `${c.lastMessage.fromName.split(" ")[0]}: ` : "";
@@ -182,16 +216,18 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
 
   return (
     <section>
-      {!embedded && <h2 className="page-title">{tr("tab.chat")}</h2>}
+      {!embedded && <h2 className="page-title">{tr("hub.team.chat")}</h2>}
       <div className="tc">
         <div className="tc-side">
           <label className="tc-find">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("chat.search")} aria-label={tr("chat.search")} />
           </label>
-          {conversations.length === 0 && <EmptyState title={tr("chat.noMembers")} />}
+          {conversations.length === 0 && <EmptyState title={tr("chat.noMembers")} icon="chat" />}
+          <OpenReports s={safety} />
           {groups.length > 0 && <><h3>{tr("chat.groups")}</h3><ul>{groups.map(row)}</ul></>}
           {direct.length > 0 && <><h3>{tr("chat.direct")}</h3><ul>{direct.map(row)}</ul></>}
+          <BlockedList s={safety} />
         </div>
         {wide && <div className="tc-main">{thread || <p className="tc-pick">{tr("chat.pick")}</p>}</div>}
       </div>

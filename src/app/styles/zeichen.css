@@ -1,0 +1,27 @@
+/* Erzeugt von scripts/zeichen/verteilen.py: im Dunkeln die hellere Fassung desselben Zeichens. */
+html.dark img[src^="/icons3d/aufgaben.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/aufgaben.png"); }
+html.dark img[src^="/icons3d/chat.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/chat.png"); }
+html.dark img[src^="/icons3d/dokumente.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/dokumente.png"); }
+html.dark img[src^="/icons3d/einstellungen.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/einstellungen.png"); }
+html.dark img[src^="/icons3d/freigabe.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/freigabe.png"); }
+html.dark img[src^="/icons3d/geld.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/geld.png"); }
+html.dark img[src^="/icons3d/geraet.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/geraet.png"); }
+html.dark img[src^="/icons3d/glocke.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/glocke.png"); }
+html.dark img[src^="/icons3d/home.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/home.png"); }
+html.dark img[src^="/icons3d/kalender.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/kalender.png"); }
+html.dark img[src^="/icons3d/kontrolle.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/kontrolle.png"); }
+html.dark img[src^="/icons3d/krank.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/krank.png"); }
+html.dark img[src^="/icons3d/objekte.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/objekte.png"); }
+html.dark img[src^="/icons3d/pokal.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/pokal.png"); }
+html.dark img[src^="/icons3d/preise.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/preise.png"); }
+html.dark img[src^="/icons3d/putzmittel.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/putzmittel.png"); }
+html.dark img[src^="/icons3d/rechnung.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/rechnung.png"); }
+html.dark img[src^="/icons3d/rundgang.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/rundgang.png"); }
+html.dark img[src^="/icons3d/sanduhr.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/sanduhr.png"); }
+html.dark img[src^="/icons3d/schluessel.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/schluessel.png"); }
+html.dark img[src^="/icons3d/team.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/team.png"); }
+html.dark img[src^="/icons3d/uhr.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/uhr.png"); }
+html.dark img[src^="/icons3d/vertrag.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/vertrag.png"); }
+html.dark img[src^="/icons3d/wischmop.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/wischmop.png"); }
+html.dark img[src^="/icons3d/wunsch.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/wunsch.png"); }
+html.dark img[src^="/icons3d/zauber.png"]:not(.site-scope *) { content: url("/icons3d/dunkel/zauber.png"); }

@@ -1,4 +1,4 @@
-# Schifta — R8-Regeln (Release).
+# Stundello — R8-Regeln (Release).
 
 # kotlinx.serialization: Serializer der eigenen Modelle behalten.
 -keepattributes *Annotation*, InnerClasses, Signature, RuntimeVisibleAnnotations, AnnotationDefault

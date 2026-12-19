@@ -1,0 +1,141 @@
+import SwiftUI
+
+// MARK: - Ruhige Fenster zum Anlegen (Stefan, 16.12.2026, 1:08 Uhr)
+// Ein großes Feld, darunter wenige Zeilen mit Vorauswahl. Eine Zeile geht erst beim
+// Antippen auf, immer nur eine. Die Haupttaste steht fest am unteren Rand.
+
+struct FormSheet<Content: View>: View {
+    let title: String
+    let button: String
+    let ready: Bool
+    let busy: Bool
+    var error: String? = nil
+    /// Während Aven zuhört oder getippt wird, gehört der Platz unten dem Feld.
+    var quiet = false
+    let go: () -> Void
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                Text(title).font(Typo.largeTitle).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+                content
+                if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24).padding(.top, 20).padding(.bottom, 24)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !quiet {
+            BigButton(title: button, busy: busy, go: go).disabled(!ready)
+                .padding(.horizontal, 24).padding(.top, 14).padding(.bottom, 12)
+                .background {
+                    LinearGradient(stops: [.init(color: Palette.paper.opacity(0), location: 0), .init(color: Palette.paper, location: 0.28)], startPoint: .top, endPoint: .bottom)
+                        .ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.schifta, value: quiet)
+        .pageBackground()
+    }
+}
+
+/// Großes Feld ohne Kasten: hier wird geschrieben.
+struct FormHero: View {
+    let hint: String
+    @Binding var text: String
+    var body: some View {
+        TextField(hint, text: $text, prompt: Text(hint).foregroundStyle(Palette.faint), axis: .vertical)
+            .font(.pt(24, .bold)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1...8)
+            .padding(.horizontal, 22).padding(.vertical, 22)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+    }
+}
+
+struct FormCard<Content: View>: View {
+    @ViewBuilder let content: Content
+    var body: some View {
+        VStack(spacing: 0) { content }
+            .padding(.vertical, 8)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+    }
+}
+
+/// Zeichen, Name, gewählter Wert.
+struct FormRowLabel: View {
+    let symbol: String
+    let title: String
+    let value: String
+    var missing = false
+    var open: Bool? = nil
+    var body: some View {
+        HStack(spacing: 12) {
+            // „i3d-…" sind die 3D-Zeichen der App, alles andere Apple-Symbole.
+            if symbol.hasPrefix("i3d-") {
+                Image(symbol).resizable().scaledToFit().frame(width: 36, height: 36).padding(.leading, -4)
+            } else {
+                Image(systemName: symbol).font(.mark(18, .semibold)).foregroundStyle(Palette.ink).frame(width: 28)
+            }
+            Text(title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).layoutPriority(1)
+            Spacer(minLength: 4)
+            Text(value).minimumScaleFactor(0.8).font(Typo.body).foregroundStyle(missing ? Palette.link : Palette.soft).lineLimit(1)
+            Image(systemName: "chevron.down").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
+                .rotationEffect(.degrees(open == nil ? -90 : open == true ? 180 : 0))
+        }
+        .padding(.horizontal, 22).frame(minHeight: 62).contentShape(Rectangle())
+    }
+}
+
+struct FormRow<Extra: View>: View {
+    let id: String
+    let symbol: String
+    let title: String
+    let value: String
+    var missing = false
+    @Binding var open: String
+    @ViewBuilder let extra: Extra
+
+    var body: some View {
+        let on = open == id
+        VStack(alignment: .leading, spacing: 0) {
+            Button { Haptics.select(); withAnimation(.schifta) { open = on ? "" : id } } label: {
+                FormRowLabel(symbol: symbol, title: title, value: value, missing: missing, open: on)
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(on ? .isSelected : [])
+            if on {
+                extra
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 22).padding(.top, 4).padding(.bottom, 18)
+                    .transition(.opacity)
+            }
+        }
+    }
+}
+
+/// Auswahl-Kapsel: gewählt ist sie gefüllt, die Schrift immer in der Gegenfarbe.
+struct PickChip<Lead: View>: View {
+    let title: String
+    let on: Bool
+    let go: () -> Void
+    @ViewBuilder let lead: Lead
+    var body: some View {
+        Button { Haptics.select(); withAnimation(.schifta) { go() } } label: {
+            HStack(spacing: 9) {
+                lead
+                Text(title).font(.pt(16, .bold)).lineLimit(1)
+            }
+            .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+            .padding(.horizontal, 17).frame(minHeight: 46)
+            .background(on ? Palette.action : Palette.fill, in: Capsule())
+        }
+        .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+extension PickChip where Lead == EmptyView {
+    init(_ title: String, on: Bool, go: @escaping () -> Void) { self.init(title: title, on: on, go: go) { EmptyView() } }
+}

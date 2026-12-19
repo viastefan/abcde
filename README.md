@@ -1,4 +1,4 @@
-# Schifta
+# Stundello
 
 **Zeiterfassung ohne Zettelwirtschaft.** Ein Tipp genügt: Arbeitszeit und Standort sind erfasst — Pausen inklusive, für jeden Beruf und jeden Einsatzort. Innen komplex, bedienbar wie eine Apple-App: einfach weiß, Fast-Schwarz, keine Farbflächen.
 
@@ -16,7 +16,7 @@
 
 ## Daten & Verbindungen
 
-Ein JSON-Datensatz pro Datensatz über einen Adapter (`src/lib/store.ts`): `memory` (Server-Speicher, flüchtig) oder `blob` (Vercel Blob, dauerhaft). Umschalten per `SCHIFTA_DATA_BACKEND` — ohne Angabe gilt: Blob, sobald ein `BLOB_READ_WRITE_TOKEN` gesetzt ist. Mails laufen über Resend (Absender `noreply@festag.app`, Anzeigename „Schifta"); ohne `RESEND_API_KEY` zeigen die betroffenen Aktionen ehrlich „ausstehend" statt zu simulieren. Der Admin-Bereich zeigt unter „System" den echten Status jeder Verbindung.
+Ein JSON-Datensatz pro Datensatz über einen Adapter (`src/lib/store.ts`): `memory` (Server-Speicher, flüchtig) oder `blob` (Vercel Blob, dauerhaft). Umschalten per `SCHIFTA_DATA_BACKEND` — ohne Angabe gilt: Blob, sobald ein `BLOB_READ_WRITE_TOKEN` gesetzt ist. Mails laufen über Resend (Absender `noreply@festag.app`, Anzeigename „Stundello"); ohne `RESEND_API_KEY` zeigen die betroffenen Aktionen ehrlich „ausstehend" statt zu simulieren. Der Admin-Bereich zeigt unter „System" den echten Status jeder Verbindung.
 
 ## Entwicklung
 

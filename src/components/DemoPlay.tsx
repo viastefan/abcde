@@ -12,9 +12,9 @@ export default function DemoPlay() {
     <section id="demo" className="dp scroll-mt-28 py-20 sm:py-28">
       <div className="dp-head">
         <h2>{splitLead(t("site.demo.h2"))}</h2>
-        <Link href="/probieren" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition">{t("site.demo.start")}</Link>
+        <Link href="/demo-start" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition">{t("site.demo.start")}</Link>
       </div>
-      <Link href="/probieren" className="dp-stage flaeche site-keep" aria-label={t("site.demo.start")}>
+      <Link href="/demo-start" className="dp-stage flaeche site-keep" aria-label={t("site.demo.start")}>
         <MockMac className="dp-mac" src="/media/mockups/plan-mac.webp" alt={t("site.demo.imgAlt")} />
         <MockPhone className="dp-phone" src="/media/mockups/zettel.webp" />
       </Link>

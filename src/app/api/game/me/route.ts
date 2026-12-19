@@ -28,9 +28,9 @@ import { currentUser } from "@/lib/session";
  */
 export async function GET() {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
   const settings = await gameSettings(company?.id || "-");
   const rules = EVENT_KINDS.filter((k) => settings.points[k] > 0).map((k) => ({ kind: k, label: KIND_LABEL[k], points: settings.points[k] }));

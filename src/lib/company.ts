@@ -45,7 +45,7 @@ export async function companyByInviteCode(code: string): Promise<Company | null>
   return all.find((c) => c.inviteCode === clean) || null;
 }
 
-export async function createCompany(owner: StoredUser, name: string): Promise<Company> {
+export async function createCompany(owner: StoredUser, name: string, extra: Partial<Company> = {}): Promise<Company> {
   const existing = await companyOfOwner(owner.email);
   if (existing) return existing;
   let code = makeInviteCode();
@@ -57,6 +57,7 @@ export async function createCompany(owner: StoredUser, name: string): Promise<Co
     ownerEmail: owner.email.toLowerCase(),
     inviteCode: code,
     createdAt: new Date().toISOString(),
+    ...extra,
   };
   await putJson(companyPath(company.id), company);
   return company;
@@ -147,6 +148,15 @@ export async function saveCompanyWorkdays(company: Company, workdays: number[]):
     current ? { ...current, workdays: clean } : { ...company, workdays: clean },
   );
   return updated || { ...company, workdays: clean };
+}
+
+/** Ab dem wievielten Krankheitstag ein Krankenschein verlangt wird (0 = nie). */
+export async function saveCompanySickNote(company: Company, fromDay: number): Promise<Company> {
+  const n = Number.isInteger(fromDay) && fromDay >= 1 && fromDay <= 14 ? fromDay : 0;
+  const updated = await updateJson<Company>(companyPath(company.id), (current) =>
+    current ? { ...current, sickNoteFromDay: n } : { ...company, sickNoteFromDay: n },
+  );
+  return updated || { ...company, sickNoteFromDay: n };
 }
 
 /** Tarif der Firma speichern (Free ↔ Team, nur Inhaber). */
@@ -262,7 +272,9 @@ export async function mergeCompany(before: Company, after: Company): Promise<Com
   const changed: Partial<Company> = {};
   const keys = new Set([...Object.keys(before), ...Object.keys(after)]) as Set<keyof Company>;
   for (const k of keys) {
-    if (JSON.stringify(before[k]) !== JSON.stringify(after[k])) {
+    // Neue Referenz zählt auch dann als Änderung, wenn die Aufrufer ein Objekt innerhalb der Liste verändert haben
+    // (z. B. site.clientEmail = …): dann stimmen `before` und `after` inhaltlich schon überein.
+    if (before[k] !== after[k] || JSON.stringify(before[k]) !== JSON.stringify(after[k])) {
       (changed as Record<string, unknown>)[k] = after[k];
     }
   }

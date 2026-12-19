@@ -16,6 +16,7 @@
  */
 import * as webpush from "web-push";
 import { createHash } from "crypto";
+import { apnsConfigured, routeOf, sendApns, type IosDevice } from "./apns";
 import { deleteJson, getJson, listJson, putJson } from "./store";
 import type { NotificationKind } from "./types";
 
@@ -114,6 +115,25 @@ function ensureVapid(): boolean {
   return true;
 }
 
+export async function listIosDevices(email: string): Promise<IosDevice[]> {
+  return (await listJson<IosDevice>(pushPrefix(email))).filter((d) => d && d.ios === true && typeof d.token === "string");
+}
+
+/** iPhones: nur Geräte, deren Anmeldung noch gilt. Die Schicht-Erinnerung plant die App selbst. */
+async function pushToIos(email: string, m: { kind: string; title: string; body: string }): Promise<number> {
+  if (!apnsConfigured() || m.kind === "shift.reminder") return 0;
+  const devices = await listIosDevices(email);
+  if (!devices.length) return 0;
+  const [{ findUser }, { countBoxes, listNotifications }, { removeIosDevice }] = await Promise.all([import("./auth"), import("./notify"), import("./apns")]);
+  const user = await findUser(email);
+  const sids = new Set((await listJson<{ sid: string }>(`tmax/sessions/${encodeURIComponent(email)}/`)).map((x) => x.sid));
+  const good = user ? devices.filter((d) => d.epoch === (user.sessionEpoch || 0) && (!d.sid || sids.has(d.sid))) : [];
+  for (const d of devices) if (!good.includes(d)) await removeIosDevice(email, d.token);
+  if (!good.length) return 0;
+  const badge = countBoxes(await listNotifications(email)).unread;
+  return sendApns(email, good, { ...m, route: routeOf(m.kind), badge });
+}
+
 /**
  * Push an alle Geräte eines Nutzers. Gibt die Zahl zugestellter
  * Pushes zurück; 0 auch bei „nicht eingerichtet/aus/Ruhezeit" —
@@ -126,21 +146,23 @@ export async function pushToUser(opts: {
   body: string;
   url?: string;
 }): Promise<number> {
-  if (!ensureVapid()) return 0;
+  const web = ensureVapid();
+  if (!web && !apnsConfigured()) return 0;
   const email = opts.userEmail.toLowerCase();
   const prefs = await getPushPrefs(email);
   if (!prefs.enabled) return 0;
   if (prefs.kinds[opts.kind] === false) return 0;
   if (inQuietHours(prefs)) return 0;
-  const subs = await listSubscriptions(email);
-  if (!subs.length) return 0;
+  const ios = await pushToIos(email, opts);
+  const subs = web ? await listSubscriptions(email) : [];
+  if (!subs.length) return ios;
   const payload = JSON.stringify({
     title: opts.title.slice(0, 90),
     body: opts.body.slice(0, 180),
     url: opts.url || "/app",
     kind: opts.kind,
   });
-  let sent = 0;
+  let sent = ios;
   for (const sub of subs) {
     try {
       await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, payload, {
@@ -160,15 +182,15 @@ export async function pushToUser(opts: {
 /** Test-Push aus den Einstellungen — umgeht Ruhezeiten + Typ-Schalter
  *  bewusst NICHT den Master-Schalter/die Subscription selbst. */
 export async function sendTestPush(email: string): Promise<number> {
-  if (!ensureVapid()) return 0;
-  const subs = await listSubscriptions(email.toLowerCase());
-  let sent = 0;
+  const web = ensureVapid();
+  const subs = web ? await listSubscriptions(email.toLowerCase()) : [];
+  let sent = await pushToIos(email.toLowerCase(), { kind: "test", title: "Push läuft", body: "So kommen deine Benachrichtigungen ab jetzt an." });
   for (const sub of subs) {
     try {
       await webpush.sendNotification(
         { endpoint: sub.endpoint, keys: sub.keys },
         JSON.stringify({
-          title: "Schifta Push läuft ✓",
+          title: "Stundello Push läuft ✓",
           body: "So kommen deine Benachrichtigungen ab jetzt an.",
           url: "/app",
           kind: "test",

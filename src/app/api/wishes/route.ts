@@ -10,8 +10,8 @@ import { listJson, putJson } from "@/lib/store";
 import { tarifIdOf } from "@/lib/tarif";
 
 /**
- * Live-Anpassung (Stefan, 13.12.2026): Wer etwas in Schifta vermisst,
- * schreibt es in ein Feld. Der Wunsch landet beim Schifta-Team (Mail an
+ * Live-Anpassung (Stefan, 13.12.2026): Wer etwas in Stundello vermisst,
+ * schreibt es in ein Feld. Der Wunsch landet beim Stundello-Team (Mail an
  * SCHIFTA_LEADS_TO), die KI formt daraus einen klaren Auftrag, und die
  * Person sieht hier jederzeit, wo ihr Wunsch steht.
  */
@@ -42,7 +42,7 @@ async function ctx() {
 
 export async function GET() {
   const c = await ctx();
-  if (!c) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!c) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const all = await listJson<AppWish>(prefix(c.company.id));
   const mine = all
     .filter((w) => w.email === c.me.email.toLowerCase())
@@ -53,15 +53,15 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const c = await ctx();
-  if (!c) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!c) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => null);
   const text = String(body?.text || "").trim();
-  if (text.length < 6) return NextResponse.json({ error: "Schreib kurz, was Schifta noch können soll." }, { status: 400 });
+  if (text.length < 6) return NextResponse.json({ error: "Schreib kurz, was Stundello noch können soll." }, { status: 400 });
   if (text.length > 1500) return NextResponse.json({ error: "Bitte etwas kürzer." }, { status: 400 });
   if (!(await rateLimitOk(`wish:${c.me.email.toLowerCase()}`, 10, 24 * 3600_000))) {
     return NextResponse.json({ error: "Heute sind schon viele Wünsche da. Morgen wieder." }, { status: 429 });
   }
-  const shape = await shapeWish(c.company.id, text);
+  const shape = c.me.aiConsentAt ? await shapeWish(c.company.id, text) : null;
   const wish: AppWish = {
     id: randomUUID(),
     companyId: c.company.id,

@@ -27,11 +27,12 @@ export async function POST(req: Request) {
   if (email.length > 254 || !EMAIL_RE.test(email) || !/^\d{6}$/.test(code)) {
     return NextResponse.json({ error: "Bitte gib alle 6 Ziffern des Codes ein.", reason: "format" }, { status: 400 });
   }
-  const check = await verifyLoginCode(email, code);
+  const existing = await findUser(email);
+  const check = await verifyLoginCode(email, code, { keep: !existing && !name });
   if (!check.ok) {
     const message =
       check.reason === "expired"
-        ? "Dieser Code ist abgelaufen — fordere einfach einen neuen an."
+        ? "Der Code ist nach 5 Minuten abgelaufen. Fordere einfach einen neuen an."
         : check.reason === "locked"
           ? "Zu viele Versuche — bitte warte etwa 10 Minuten und fordere dann einen neuen Code an."
           : check.reason === "none"
@@ -40,7 +41,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: message, reason: check.reason }, { status: 401 });
   }
 
-  const existing = await findUser(email);
   let user: StoredUser;
   let created = false;
   if (!existing) {

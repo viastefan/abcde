@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import AppSzene from "./AppSzene";
 import PreisText from "./PreisText";
+import BuehneApp from "./BuehneApp";
 
 /**
  * Drei Themen im Scroll-Bereich (Stefan, 15.12.2026, 21:36): links die große
@@ -26,12 +27,19 @@ const AUFTRAGNEHMER: Thema[] = [
   { id: "melden", doc: "" },
 ];
 
+export function SiteBuehnen() {
+  return (
+    <div id="funktionen" className="scroll-mt-28">
+      <BuehneApp admin={ADMIN.map((x) => x.id)} worker={AUFTRAGNEHMER.map((x) => x.id)} />
+    </div>
+  );
+}
+
 export default function SiteSzenen() {
   return (
-    <div id="funktionen" className="scroll-mt-28 sz-wrap">
+    <div className="sz-wrap">
       <PreisText />
-      <Block themen={ADMIN} k="admin" />
-      <Block themen={AUFTRAGNEHMER} k="worker" />
+
     </div>
   );
 }

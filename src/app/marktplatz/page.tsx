@@ -34,6 +34,19 @@ export default async function MarktplatzPage() {
             ))}
           </section>
 
+          <section className="un mp-ablauf">
+            <h2>{t("site.mp.ab.h")} <span>{t("site.mp.ab.hs")}</span></h2>
+            <div className="un-grid4">
+              {[1, 2, 3, 4].map((n) => (
+                <article key={n} className="un-schritt">
+                  <span className="un-zahl" aria-hidden>{n}</span>
+                  <h3>{t(`site.mp.ab.s${n}`)}</h3>
+                  <p>{t(`site.mp.ab.s${n}p`)}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+
           <section className="mp-team site-keep">
             <div className="mp-faces" aria-hidden><i /><i /><i /><i /></div>
             <h2>{t("site.mp.team.h")} <span>{t("site.mp.team.p")}</span></h2>

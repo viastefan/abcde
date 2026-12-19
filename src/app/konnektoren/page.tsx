@@ -6,14 +6,14 @@ import BrandLogo, { BRAND_NAME } from "@/components/BrandLogo";
 import SiteChat from "@/components/SiteChat";
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_APP_URL || "https://cleum.vercel.app"
+  process.env.NEXT_PUBLIC_APP_URL || "https://www.stundello.de"
 ).replace(/\/$/, "");
 const MCP_URL = `${SITE_URL}/api/mcp`;
 
 export const metadata: Metadata = {
-  title: `Konnektoren & MCP — deine KI mit Schifta verbinden — ${BRAND.name}`,
+  title: `Konnektoren & MCP — deine KI mit Stundello verbinden — ${BRAND.name}`,
   description:
-    "Verbinde Claude, ChatGPT oder Muse per MCP mit deinen Schifta-Daten: Token in den Einstellungen erstellen, Adresse + Token einfügen, verbunden. Acht Werkzeuge, deine Rechte, jederzeit widerrufbar.",
+    "Verbinde Claude, ChatGPT, Gemini oder Muse mit Stundello: Adresse eintragen, bei Stundello anmelden, erlauben. Deine Rechte, jederzeit trennbar.",
   alternates: { canonical: "/konnektoren" },
   openGraph: {
     type: "website",
@@ -21,26 +21,26 @@ export const metadata: Metadata = {
     locale: "de_DE",
     siteName: BRAND.name,
     title: `Konnektoren & MCP — ${BRAND.name}`,
-    description: "Deine eigene KI steuert Schifta — per MCP, mit deinen Rechten, jederzeit widerrufbar.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
+    description: "Deine eigene KI steuert Stundello — per MCP, mit deinen Rechten, jederzeit widerrufbar.",
+    images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
 const steps = [
   {
     nr: "1",
-    title: "Token erstellen",
-    text: "In der Schifta-App: Einstellungen → Verbinde deine KI → Token erstellen. Der Token gilt nur für deine Firma und deine Rechte — und wird nur einmal angezeigt.",
+    title: "Adresse kopieren",
+    text: "Die Adresse steht hier unten und in der App unter „KI verbinden“.",
   },
   {
     nr: "2",
-    title: "Adresse + Token einfügen",
-    text: "In deiner KI (z. B. Claude oder Muse) die MCP-Server-Adresse von Schifta eintragen und den Token als Bearer-Zugang hinterlegen — unten steht die fertige Konfiguration zum Kopieren.",
+    title: "In deiner KI eintragen",
+    text: "Als eigenen Konnektor in Claude oder ChatGPT. In Gemini unter Connected Apps, Custom apps: Google schaltet das gerade nach und nach frei, offiziell bisher nur in den USA.",
   },
   {
     nr: "3",
-    title: "Verbunden — loslegen",
-    text: "Deine KI sieht jetzt acht Schifta-Werkzeuge und arbeitet direkt in deiner Firma: Einsätze planen, Aufgaben anlegen, Berichte erstellen. Jede Aktion läuft mit deinen Rechten und steht im Protokoll.",
+    title: "Anmelden und erlauben",
+    text: "Stundello öffnet sich, du meldest dich an und klickst auf Erlauben. Deine KI arbeitet direkt in deiner Firma: Einsätze planen, Aufgaben anlegen, Berichte erstellen. Jede Aktion läuft mit deinen Rechten und steht im Protokoll.",
   },
 ];
 
@@ -50,7 +50,7 @@ const tools = [
   { name: "schifta_schedule_create", text: "Einsätze anlegen: Person, Objekt, Datum und Zeit — direkt im Plan." },
   { name: "schifta_tasks_list", text: "Aufgaben lesen: Was ist offen, was ist erledigt." },
   { name: "schifta_task_create", text: "Aufgaben anlegen: Titel, Objekt, Termin — zugewiesen ans Team." },
-  { name: "schifta_chat_send", text: "Nachrichten senden: Ansagen ans Team über den Schifta-Chat." },
+  { name: "schifta_chat_send", text: "Nachrichten senden: Ansagen ans Team über den Stundello-Chat." },
   { name: "schifta_times_list", text: "Zeiten lesen: Erfasste Arbeitszeiten je Person und Zeitraum." },
   { name: "schifta_report_create", text: "Berichte erstellen: Kunden-Bericht aus dem Protokoll erzeugen." },
 ];
@@ -73,7 +73,7 @@ export default function KonnektorenPage() {
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
         <PageHero
           title="Deine KI. Deine Firma. Verbunden."
-          text="Schifta spricht MCP — den offenen Standard, mit dem Claude, ChatGPT und Muse sicher mit deinen Firmendaten arbeiten. Du verbindest einmal, danach steuerst du Schifta aus deiner KI."
+          text="Stundello spricht MCP — den offenen Standard, mit dem Claude, ChatGPT, Gemini und Muse sicher mit deinen Firmendaten arbeiten. Du verbindest einmal, danach steuerst du Stundello aus deiner KI."
         />
 
         <ul className="site-keep mt-10 flex flex-wrap items-center gap-x-10 gap-y-6">
@@ -108,8 +108,8 @@ export default function KonnektorenPage() {
               {configSnippet}
             </pre>
             <p className="border-t border-white/10 px-6 py-4 text-[15px] font-semibold text-paperfix/70">
-              Token durch deinen eigenen ersetzen — er steht nur einmal in den Einstellungen.
-              Funktioniert mit jedem MCP-fähigen Client (Claude, Muse, ChatGPT u. a.).
+              Für Programme ohne Anmeldung, zum Beispiel Cursor oder Muse: Token in der App unter
+              „KI verbinden“ erzeugen und hier einsetzen.
             </p>
           </div>
         </section>
@@ -144,7 +144,7 @@ export default function KonnektorenPage() {
           <article className="rounded-card bg-fill p-8">
             <h2 className="text-section font-bold tracking-tight">Sicher per Design</h2>
             <p className="mt-2 text-[15px] leading-[1.55] text-soft">
-              Token = deine Rechte, nicht mehr. Widerruf mit einem Tipp in den Einstellungen —
+              Deine KI darf, was du darfst, nicht mehr. Widerruf mit einem Klick in den Einstellungen —
               ab dann ist die Verbindung tot. Jede Werkzeug-Aktion wird protokolliert
               (fälschungssicher verkettet).
             </p>

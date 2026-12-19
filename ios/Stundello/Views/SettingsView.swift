@@ -1,0 +1,717 @@
+import SwiftUI
+import UIKit
+import PhotosUI
+
+/// Mehr: Konto, weitere Bereiche, Sprache, Darstellung, Standort,
+/// Rechtliches, eigene Daten, Konto löschen, Abmelden, Version.
+struct ProfileResponse: Decodable {
+    struct Me: Decodable { var name: String?; var avatarUrl: String? }
+    var me: Me?
+}
+
+struct SettingsView: View {
+    @EnvironmentObject private var state: AppState
+    @EnvironmentObject private var language: L10n
+    @Environment(\.openURL) private var openURL
+
+    @AppStorage(Haptics.key) private var haptics = true
+    @State private var avatarPick: PhotosPickerItem?
+    @State private var showAvatarPicker = false
+    @State private var showEditAccount = false
+    @State private var avatarBusy = false
+    @State private var editing: EditableImage?
+    @State private var privacy: PrivacyOverview?
+    @State private var exporting = false
+    @State private var showAccent = false
+    @State private var sharedFile: SharedFile?
+    @State private var showDelete = false
+    @State private var showImport = false
+    @State private var confirmSignOut = false
+    @State private var signingOut = false
+    @State private var cancelling = false
+
+    private var roleLabel: String {
+        switch state.lens {
+        case .admin: return T("Leitung")
+        case .client: return T("Auftraggeber")
+        case .worker: return workerWord(state.company?.company?.industry)
+        }
+    }
+
+    private var accountLine: String {
+        // Nur die Rolle, ohne Firmennamen (Stefan, 17.12.2026, 13:41 Uhr).
+        roleLabel
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Metrics.headingGap) {
+                    accountCard
+                    if state.lens == .worker, state.company?.company?.id != nil { MyPlanCard() }
+                    areasCard
+
+                    SectionTitle(text: T("Darstellung")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
+                    appearanceCard
+
+                    PushSettingsRow()
+
+                    SectionTitle(text: T("Standort")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
+                    LocationSettingCard(location: state.location)
+
+                    SectionTitle(text: T("Rechtliches und Hilfe")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
+                    legalCard
+
+                    SectionTitle(text: T("Deine Daten")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
+                    if state.lens == .admin {
+                        Card(padding: 8) {
+                            Button { showImport = true } label: {
+                                RowLabel(symbol: "doc.text.fill", title: T("Aus anderer App übernehmen"), showsChevron: true)
+                                    .padding(.horizontal, 12)
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                    }
+                    dataCard
+
+                    Card(padding: 8) {
+                        Button {
+                            confirmSignOut = true
+                        } label: {
+                            RowLabel(symbol: "rectangle.portrait.and.arrow.right", title: T("Abmelden"))
+                                .padding(.horizontal, 12)
+                        }
+                        .buttonStyle(PressStyle())
+                        .disabled(signingOut)
+                    }
+
+                    Text("\(AppConfig.brandName) \(AppConfig.versionLabel)")
+                        .font(Typo.rowSmall)
+                        .foregroundStyle(Palette.faint)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 4)
+                }
+                .padding(.horizontal, Metrics.pagePadding)
+                .padding(.top, 8)
+                .padding(.bottom, 32)
+            }
+            .avenPullAtEnd(state.lens != .client)
+            .pageBackground()
+            .pageTitle(T("Mehr"))
+            .toolbar { MenuToolbar(); PlusToolbar(place: .more) }
+            .task { await loadPrivacy() }
+            .photosPicker(isPresented: $showAvatarPicker, selection: $avatarPick, matching: .images)
+            .sheet(isPresented: $showEditAccount) { EditAccountSheet().presentationDetents([.medium, .large]).schiftaSheet() }
+            .onChange(of: state.pickAvatarRequest) { _, on in if on { showAvatarPicker = true; state.pickAvatarRequest = false } }
+            .onChange(of: state.editAccountRequest) { _, on in if on { showEditAccount = true; state.editAccountRequest = false } }
+            .onAppear {
+                if state.pickAvatarRequest { showAvatarPicker = true; state.pickAvatarRequest = false }
+                if state.editAccountRequest { showEditAccount = true; state.editAccountRequest = false }
+            }
+            .onChange(of: avatarPick) { _, item in
+                guard let item else { return }
+                // Erst bearbeiten (Ausschnitt, Filter, Drehen), dann hochladen.
+                Task {
+                    if let data = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: data) {
+                        editing = EditableImage(image: img.thumb(1800))
+                    } else { state.notice = T("Das Foto konnte nicht gelesen werden.") }
+                    avatarPick = nil
+                }
+            }
+            .sheet(item: $editing) { e in
+                AvatarEditorSheet(image: e.image) { out in Task { await uploadEdited(out) } }
+                    .presentationDetents(Metrics.tall).schiftaSheet()
+            }
+        }
+        .sheet(isPresented: $showImport) {
+            ImportFlow().presentationDetents(Metrics.tall).schiftaSheet()
+        }
+        .sheet(item: $sharedFile) { file in
+            ShareSheet(items: [file.url])
+        }
+        .sheet(isPresented: $showDelete, onDismiss: { Task { await loadPrivacy() } }) {
+            DeleteAccountSheet(isCompanyOwner: privacy?.isCompanyOwner ?? (state.company?.isOwner ?? false))
+                .schiftaSheet()
+        }
+        .confirmationDialog(T("Abmelden?"), isPresented: $confirmSignOut, titleVisibility: .visible) {
+            Button(T("Abmelden")) {
+                signingOut = true
+                Task {
+                    await state.signOut()
+                    signingOut = false
+                }
+            }
+            Button(T("Abbrechen"), role: .cancel) {}
+        }
+    }
+
+    // MARK: Profilfoto
+
+    private func uploadEdited(_ img: UIImage) async {
+        avatarBusy = true
+        defer { avatarBusy = false }
+        guard let data = img.jpegData(compressionQuality: 0.85),
+              let url = PhotoEncoder.dataURL(from: data, maxSide: 640, quality: 0.82) else { return }
+        do {
+            let res: ProfileResponse = try await state.api.request("PATCH", "api/profile", body: ["avatar": url])
+            if var me = state.me { me.avatarUrl = res.me?.avatarUrl; state.me = me }
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            await state.refreshCompany()
+        } catch { state.notice = state.handle(error) }
+    }
+
+    private func uploadAvatar(_ item: PhotosPickerItem) async {
+        avatarBusy = true
+        defer { avatarBusy = false; avatarPick = nil }
+        guard let data = try? await item.loadTransferable(type: Data.self),
+              let url = PhotoEncoder.dataURL(from: data, maxSide: 640, quality: 0.8) else {
+            state.notice = T("Das Foto konnte nicht gelesen werden.")
+            return
+        }
+        do {
+            let res: ProfileResponse = try await state.api.request("PATCH", "api/profile", body: ["avatar": url])
+            if var me = state.me {
+                me.avatarUrl = res.me?.avatarUrl
+                state.me = me
+            }
+            await state.refreshCompany()
+        } catch {
+            state.notice = state.handle(error)
+        }
+    }
+
+    // MARK: Karten
+
+    private var accountCard: some View {
+        let mail = state.me?.email
+        let who = state.me?.name ?? mail ?? ""
+        return Card(padding: 20) {
+            HStack(spacing: 16) {
+                // Nur die Anfangsbuchstaben, kein Foto (Stefan, 16.12.2026).
+                Avatar(name: who, size: 64, email: mail, ring: false, showPhoto: false)
+                Button { state.profileOpen = true } label: {
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(spacing: 9) {
+                                Text(state.me?.name ?? "").font(Typo.title).foregroundStyle(Palette.ink)
+                                if state.lens != .client, let t = state.company?.company?.mine { TarifTag(tarif: t) }
+                            }
+                            Text(state.me?.email ?? "")
+                                .font(Typo.rowSmall)
+                                .foregroundStyle(Palette.soft)
+                            Text(accountLine)
+                                .font(Typo.rowSmall)
+                                .foregroundStyle(Palette.soft)
+                            if state.isDemo {
+                                Text(T("Demo mit Beispiel-Daten"))
+                                    .font(Typo.rowSmall.weight(.semibold))
+                                    .foregroundStyle(Palette.primary)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.up").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityHint(T("Öffnet deine Daten"))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var areasCard: some View {
+        if state.lens == .admin {
+            NavigationLink {
+                ConnectorsNativeView()
+            } label: {
+                Card(padding: 18) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        HStack {
+                            BrandCircles()
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
+                        }
+                        Text(T("KI verbinden")).font(Typo.title).foregroundStyle(Palette.ink)
+                    }
+                    .multilineTextAlignment(.leading)
+                }
+            }
+            .buttonStyle(PressStyle())
+            NavigationLink {
+                AdminHubView()
+            } label: {
+                Card(padding: 18) {
+                    HStack(spacing: 14) {
+                        Image("i3d-einstellungen").resizable().scaledToFit().frame(width: 42, height: 42)
+                        Text(T("Verwaltung")).font(Typo.section).foregroundStyle(Palette.ink)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
+                    }
+                }
+            }
+            .buttonStyle(PressStyle())
+        }
+        if state.lens != .client, !state.isFree, !state.needsWay {
+            // Die persönliche Karte: so sehen dich Team und Marktplatz (Stefan, 17.12.2026, 16:09 Uhr).
+            NavigationLink {
+                MarketView(opensCard: true)
+            } label: {
+                HStack(spacing: 14) {
+                    Image("i3d-team").resizable().scaledToFit().frame(width: 30, height: 30)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(T("Meine Karte")).font(Typo.rowStrong).foregroundStyle(Palette.ink)
+                        Text(T("So sehen dich Team und Marktplatz")).font(Typo.rowSmall).foregroundStyle(Palette.soft)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
+                }
+                .padding(.horizontal, 18).frame(minHeight: 68)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            }
+            .buttonStyle(PressStyle())
+            NavigationLink {
+                MarketView()
+            } label: {
+                HStack(spacing: 14) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(T("Marktplatz")).font(Typo.title).foregroundStyle(.white)
+                        Text(state.lens == .admin ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen.")).font(Typo.row).foregroundStyle(.white.opacity(0.74))
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "dot.radiowaves.left.and.right").font(.mark(24, .heavy)).foregroundStyle(Color(hex: Accent.now.dark))
+                }
+                .multilineTextAlignment(.leading).padding(22).frame(maxWidth: .infinity, alignment: .leading)
+                .background(MarketMapCard.sky, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            }
+            .buttonStyle(PressStyle())
+            Card(padding: 8) {
+                VStack(spacing: 0) {
+                    NavigationLink {
+                        InboxView()
+                    } label: {
+                        RowLabel(symbol: "tray.fill", title: T("Nachrichten"), showsChevron: true, badge: state.inboxUnread)
+                            .padding(.horizontal, 12)
+                    }
+                    NavigationLink {
+                        TimesheetView()
+                    } label: {
+                        RowLabel(symbol: "clock.fill", title: T("Stundenzettel"), showsChevron: true)
+                            .padding(.horizontal, 12)
+                    }
+                    NavigationLink {
+                        RewardsView()
+                    } label: {
+                        RowLabel(symbol: "star.circle.fill", title: T("Punkte und Belohnungen"), showsChevron: true)
+                            .padding(.horizontal, 12)
+                    }
+                    NavigationLink {
+                        EarningsView()
+                    } label: {
+                        RowLabel(symbol: "eurosign.circle", title: T("Verdienst"), showsChevron: true)
+                            .padding(.horizontal, 12)
+                    }
+                    NavigationLink {
+                        KeysView()
+                    } label: {
+                        RowLabel(symbol: "key", title: T("Schlüssel"), showsChevron: true)
+                            .padding(.horizontal, 12)
+                    }
+                    NavigationLink {
+                        AbsencesView()
+                    } label: {
+                        RowLabel(symbol: "airplane", title: T("Abwesenheiten"), showsChevron: true)
+                            .padding(.horizontal, 12)
+                    }
+                    if state.lens == .admin {
+                        NavigationLink {
+                            PayrollAdminView()
+                        } label: {
+                            RowLabel(symbol: "banknote", title: T("Löhne"), showsChevron: true)
+                                .padding(.horizontal, 12)
+                        }
+                        NavigationLink {
+                            LiveView(embedded: true)
+                        } label: {
+                            RowLabel(symbol: "dot.radiowaves.left.and.right", title: T("Team live"), showsChevron: true)
+                                .padding(.horizontal, 12)
+                        }
+                    } else {
+                        NavigationLink {
+                            SitesView(embedded: true)
+                        } label: {
+                            RowLabel(symbol: "building.2.fill", title: T("Objekte"), showsChevron: true)
+                                .padding(.horizontal, 12)
+                        }
+                    }
+                }
+                .buttonStyle(PressStyle())
+            }
+        }
+    }
+
+    private var appearanceCard: some View {
+        Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 14) {
+                Picker(T("Darstellung"), selection: Binding(get: { state.theme }, set: { state.setTheme($0) })) {
+                    ForEach(AppTheme.allCases, id: \.self) { theme in
+                        Text(theme.label).tag(theme)
+                    }
+                }
+                .pickerStyle(.segmented)
+
+                Button { Haptics.tap(); showAccent = true } label: {
+                    HStack(spacing: 14) {
+                        Circle().fill(Palette.live).frame(width: 30, height: 30)
+                        Text(T("Farbe")).font(Typo.row).foregroundStyle(Palette.ink)
+                        Spacer(minLength: 8)
+                        Text(Accent.choices.first { $0.hex == Accent.hex }?.name ?? T("Eigene Farbe")).font(Typo.row).foregroundStyle(Palette.soft).lineLimit(1)
+                        Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
+                    }
+                    .padding(.horizontal, 4).frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+                .sheet(isPresented: $showAccent) { AccentSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+
+                HStack(spacing: 14) {
+                    Image(RowLabel.image3D["globe"] ?? "").resizable().scaledToFit().frame(width: 30, height: 30)
+                    Text(T("Sprache"))
+                        .font(Typo.row)
+                        .foregroundStyle(Palette.ink)
+                    Spacer(minLength: 8)
+                    Picker(T("Sprache"), selection: Binding(get: { language.code }, set: { language.set($0) })) {
+                        ForEach(L10n.supported, id: \.code) { item in
+                            Text(item.name).tag(item.code)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .tint(Palette.primary)
+                }
+                .padding(.horizontal, 4)
+
+                HStack(spacing: 14) {
+                    Image(RowLabel.image3D["hand.tap.fill"] ?? "").resizable().scaledToFit().frame(width: 30, height: 30)
+                    Toggle(isOn: $haptics) { Text(T("Haptik")).font(Typo.row).foregroundStyle(Palette.ink) }
+                        .tint(Palette.switchOn)
+                }
+                .padding(.horizontal, 4)
+            }
+        }
+    }
+
+    private var legalCard: some View {
+        Card(padding: 8) {
+            VStack(spacing: 0) {
+                Link(destination: AppConfig.privacyURL) {
+                    RowLabel(symbol: "hand.raised.fill", title: T("Datenschutz"), showsChevron: true)
+                        .padding(.horizontal, 12)
+                }
+                Link(destination: AppConfig.imprintURL) {
+                    RowLabel(symbol: "doc.text.fill", title: T("Impressum"), showsChevron: true)
+                        .padding(.horizontal, 12)
+                }
+                NavigationLink {
+                    IdeasView(kind: .idea)
+                } label: {
+                    RowLabel(symbol: "lightbulb.fill", title: T("Ideen und Anregungen"), showsChevron: true)
+                        .padding(.horizontal, 12)
+                }
+                NavigationLink {
+                    IdeasView(kind: .support)
+                } label: {
+                    RowLabel(symbol: "lifepreserver.fill", title: T("Hilfe und Kontakt"), value: AppConfig.supportEmail)
+                        .padding(.horizontal, 12)
+                }
+            }
+            .buttonStyle(PressStyle())
+        }
+    }
+
+    private var dataCard: some View {
+        Card(padding: 8) {
+            VStack(alignment: .leading, spacing: 0) {
+                AvenConsentToggle()
+                AllPdfButton(row: true)
+                Button {
+                    exportData()
+                } label: {
+                    HStack {
+                        RowLabel(symbol: "square.and.arrow.up", title: T("Meine Daten exportieren"))
+                        if exporting { ProgressView().tint(Palette.ink) }
+                    }
+                    .padding(.horizontal, 12)
+                }
+                .disabled(exporting)
+
+                if let dueBy = privacy?.deletionDueBy, let date = ISODate.parse(dueBy) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(T("Die Löschung von Konto und Firma ist beantragt und wird bis zum %@ erledigt.", Fmt.date(date)))
+                            .font(Typo.row)
+                            .foregroundStyle(Palette.soft)
+                        Button {
+                            cancelDeletion()
+                        } label: {
+                            HStack(spacing: 8) {
+                                if cancelling { ProgressView().tint(Palette.primary) }
+                                Text(T("Antrag zurücknehmen"))
+                                    .font(Typo.rowStrong)
+                                    .foregroundStyle(Palette.primary)
+                            }
+                        }
+                        .disabled(cancelling)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 12)
+                } else {
+                    Button {
+                        showDelete = true
+                    } label: {
+                        RowLabel(symbol: "trash.fill", title: T("Konto löschen"), tint: Palette.danger)
+                            .padding(.horizontal, 12)
+                    }
+                }
+            }
+            .buttonStyle(PressStyle())
+        }
+    }
+
+    // MARK: Aktionen
+
+    /// `GET /api/privacy`: Stand eines Lösch-Antrags, und ob ich eine Firma führe.
+    private func loadPrivacy() async {
+        guard !state.isDemo else { return }
+        if let res: PrivacyOverview = try? await state.api.get("api/privacy") {
+            privacy = res
+        }
+    }
+
+    /// `POST /api/privacy` mit `action: "export"`: alle eigenen Daten als Datei.
+    private func exportData() {
+        guard !exporting else { return }
+        exporting = true
+        Task {
+            do {
+                let url = try await state.api.download("POST", "api/privacy", body: ["action": "export"], fallbackName: "stundello-meine-daten.json")
+                sharedFile = SharedFile(url: url)
+            } catch {
+                state.notice = state.handle(error)
+            }
+            exporting = false
+        }
+    }
+
+    /// `POST /api/privacy` mit `action: "cancelDeletion"`.
+    private func cancelDeletion() {
+        guard !cancelling else { return }
+        cancelling = true
+        Task {
+            do {
+                let _: OKResponse = try await state.api.request("POST", "api/privacy", body: ["action": "cancelDeletion"])
+                await loadPrivacy()
+                state.notice = T("Der Antrag ist zurückgenommen.")
+            } catch {
+                state.notice = state.handle(error)
+            }
+            cancelling = false
+        }
+    }
+
+    private func openSupportMail() {
+        var components = URLComponents()
+        components.scheme = "mailto"
+        components.path = AppConfig.supportEmail
+        components.queryItems = [URLQueryItem(name: "subject", value: "Stundello iOS \(AppConfig.versionLabel)")]
+        guard let url = components.url else { return }
+        openURL(url) { accepted in
+            if !accepted {
+                UIPasteboard.general.string = AppConfig.supportEmail
+                state.notice = T("Die Adresse ist kopiert: %@", AppConfig.supportEmail)
+            }
+        }
+    }
+}
+
+/// Standort: zeigt den Stand und führt zur passenden Stelle.
+/// Noch nicht gefragt: erst die Erklärung, dann die System-Frage.
+/// Schon entschieden: die Einstellungen des Geräts.
+struct LocationSettingCard: View {
+    @ObservedObject var location: LocationManager
+    @Environment(\.openURL) private var openURL
+    @State private var showIntro = false
+
+    private var value: String {
+        if location.isAllowed { return T("Erlaubt") }
+        if location.isUndecided { return T("Noch nicht gefragt") }
+        return T("Aus")
+    }
+
+    var body: some View {
+        Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 10) {
+                Button {
+                    if location.isUndecided {
+                        showIntro = true
+                    } else if let url = URL(string: UIApplication.openSettingsURLString) {
+                        openURL(url)
+                    }
+                } label: {
+                    RowLabel(symbol: "location.fill", title: T("Beim Start und Ende einer Schicht"), value: value, showsChevron: true)
+                }
+                .buttonStyle(PressStyle())
+                Text(T("Nur in diesem Moment, nie im Hintergrund. Ohne Standort arbeitet die App genauso."))
+                    .font(Typo.rowSmall)
+                    .foregroundStyle(Palette.soft)
+                    .padding(.horizontal, 4)
+            }
+        }
+        .sheet(isPresented: $showIntro) {
+            LocationIntroSheet {
+                showIntro = false
+                Task { await location.requestAuthorization() }
+            }
+        }
+    }
+}
+
+/// Konto löschen, in der App: Erklärung, Bestätigung mit der eigenen
+/// E-Mail, dann `POST /api/privacy` mit `action: "deleteAccount"`, `confirm`.
+/// Wer eine Firma führt, stellt einen Antrag (30 Tage, zurücknehmbar),
+/// alle anderen werden sofort gelöscht und abgemeldet.
+struct DeleteAccountSheet: View {
+    @EnvironmentObject private var state: AppState
+    @Environment(\.dismiss) private var dismiss
+    let isCompanyOwner: Bool
+
+    @State private var confirmText = ""
+    @State private var working = false
+    @State private var error: String?
+    @State private var pendingUntil: String?
+    @State private var askFinal = false
+
+    private var email: String { state.me?.email.lowercased() ?? "" }
+    private var matches: Bool {
+        !email.isEmpty && confirmText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == email
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    if let pendingUntil {
+                        Text(T("Die Löschung ist beantragt"))
+                            .font(Typo.largeTitle)
+                            .foregroundStyle(Palette.ink)
+                        Text(T("Wir löschen dein Konto und deine Firma bis zum %@. Bis dahin kannst du den Antrag unter „Deine Daten“ zurücknehmen.", pendingUntil))
+                            .font(Typo.row)
+                            .foregroundStyle(Palette.soft)
+                        PrimaryButton(title: T("Fertig")) { dismiss() }
+                            .padding(.top, 8)
+                    } else {
+                        Text(T("Konto löschen"))
+                            .font(Typo.largeTitle)
+                            .foregroundStyle(Palette.ink)
+                        Text(explanation)
+                            .font(Typo.row)
+                            .foregroundStyle(Palette.soft)
+                        if !state.isDemo {
+                            Text(T("Gib zur Bestätigung deine E-Mail ein: %@", email))
+                                .font(Typo.row)
+                                .foregroundStyle(Palette.ink)
+                            TextField(T("Deine E-Mail"), text: $confirmText)
+                                .keyboardType(.emailAddress)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .fieldStyle()
+                        }
+                        if let error {
+                            Text(error)
+                                .font(Typo.rowSmall.weight(.semibold))
+                                .foregroundStyle(Palette.danger)
+                        }
+                        Button {
+                            askFinal = true
+                        } label: {
+                            HStack(spacing: 10) {
+                                if working { ProgressView().tint(.white) }
+                                Text(state.isDemo ? T("Demo beenden") : T("Konto endgültig löschen"))
+                                    .font(Typo.rowStrong)
+                            }
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 24)
+                            .padding(.vertical, 16)
+                            .frame(maxWidth: .infinity, minHeight: 54)
+                            .background(Color(light: 0xC62020, dark: 0xB3261E).opacity(state.isDemo || matches ? 1 : 0.35), in: Capsule())
+                        }
+                        .buttonStyle(PressStyle())
+                        .disabled(working || !(state.isDemo || matches))
+                        .padding(.top, 4)
+                    }
+                }
+                .padding(.horizontal, Metrics.pagePadding)
+                .padding(.top, 12)
+                .padding(.bottom, 32)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .pageBackground()
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        HeadIcon("xmark")
+                    }
+                    .accessibilityLabel(T("Schließen"))
+                }
+            }
+        }
+        .confirmationDialog(
+            state.isDemo ? T("Demo beenden?") : T("Wirklich löschen?"),
+            isPresented: $askFinal,
+            titleVisibility: .visible
+        ) {
+            Button(state.isDemo ? T("Demo beenden") : T("Konto endgültig löschen"), role: .destructive) { run() }
+            Button(T("Abbrechen"), role: .cancel) {}
+        }
+    }
+
+    private var explanation: String {
+        if state.isDemo {
+            return T("Du siehst gerade die Demo. Das Demo-Konto teilen sich alle, darum wird hier nichts gelöscht. In einem eigenen Konto löschst du an dieser Stelle dein Konto: Du bestätigst mit deiner E-Mail, danach ist es entfernt und du bist abgemeldet.")
+        }
+        if isCompanyOwner {
+            return T("Du führst eine Firma. Wir löschen dein Konto und deine Firma innerhalb von 30 Tagen, weil für die Arbeitszeiten deines Teams Aufbewahrungsfristen gelten. Bis dahin kannst du den Antrag zurücknehmen.")
+        }
+        return T("Dein Konto, deine Hinweise und deine Anmeldung werden sofort gelöscht. Das lässt sich nicht rückgängig machen. Arbeitszeiten, die du für eine Firma erfasst hast, bleiben bei der Firma, weil sie gesetzlich aufbewahrt werden müssen.")
+    }
+
+    private func run() {
+        guard !working else { return }
+        if state.isDemo {
+            working = true
+            Task {
+                await state.signOut()
+                working = false
+            }
+            return
+        }
+        guard matches else { return }
+        working = true
+        error = nil
+        Task {
+            do {
+                let res: OKResponse = try await state.api.request("POST", "api/privacy", body: ["action": "deleteAccount", "confirm": email])
+                if res.pending == true {
+                    let date = ISODate.parse(res.dueBy) ?? Date().addingTimeInterval(30 * 86_400)
+                    pendingUntil = Fmt.date(date)
+                } else {
+                    state.leaveAfterDeletion()
+                    state.notice = T("Dein Konto ist gelöscht.")
+                }
+            } catch {
+                self.error = state.handle(error)
+            }
+            working = false
+        }
+    }
+}

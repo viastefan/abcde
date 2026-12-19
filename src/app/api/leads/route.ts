@@ -71,7 +71,7 @@ export async function POST(req: Request) {
   if (lead.contactKind === "email") {
     await sendMail({
       to: lead.contact,
-      subject: `Deine Anfrage bei Schifta: ${lead.topicLabel}`,
+      subject: `Deine Anfrage bei Stundello: ${lead.topicLabel}`,
       html: mailLayout({
         headline: "Danke — wir melden uns.",
         // Bewusst ohne den eingegebenen Namen: Die Bestätigung geht an eine
@@ -80,7 +80,7 @@ export async function POST(req: Request) {
           ? `Dein Wunschtermin: ${slotText}, 20 Minuten per Video oder Telefon. Wir bestätigen ihn dir persönlich, meist am selben Werktag. Passt er nicht, schlagen wir dir einen anderen vor.`
           : `Wir haben deine Anfrage „${lead.topicLabel}" bekommen. Stefan oder Ramon melden sich persönlich bei dir, meist am selben Werktag.`,
         ctaLabel: "Schon mal kostenlos starten",
-        ctaHref: `${(process.env.NEXT_PUBLIC_APP_URL || "https://cleum.vercel.app").replace(/\/$/, "")}/register?von=bestaetigung`,
+        ctaHref: `${(process.env.NEXT_PUBLIC_APP_URL || "https://www.stundello.de").replace(/\/$/, "")}/register?von=bestaetigung`,
       }),
     }).catch(() => false);
   }
@@ -88,13 +88,13 @@ export async function POST(req: Request) {
 }
 
 /**
- * Leads ansehen (nur Schifta-Team): erlaubt sind genau die Adressen aus
+ * Leads ansehen (nur Stundello-Team): erlaubt sind genau die Adressen aus
  * SCHIFTA_LEADS_TO (Komma-Liste). Ohne Variable sieht niemand die Leads
  * über die API — Prüfung serverseitig, nie aus dem Client.
  */
 export async function GET() {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const team = (process.env.SCHIFTA_LEADS_TO || "")
     .split(",")
     .map((m) => m.trim().toLowerCase())

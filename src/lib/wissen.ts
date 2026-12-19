@@ -15,18 +15,18 @@ export const RULE_CARDS: Record<Country, RuleCard[]> = {
   DE: [
     { id: "lohn", icon: "geld", title: "Mindestlohn in der Reinigung", value: "15,00 € bis Jahresende", text: "Lohngruppe 1 mindestens 15,00 €, Glas und Fassade 18,40 €. Beides läuft am 31. Dezember 2026 aus. Einen neuen Tarifvertrag gibt es noch nicht. Ab Januar gilt ohne eigenen Tarifanspruch der gesetzliche Mindestlohn von 14,60 €.", source: "IG BAU", url: "https://igbau.de/Gebaeudereiniger-Handwerk-Dann-muss-die-Arbeit-eben-stillstehen..html" },
     { id: "pause", icon: "sanduhr", title: "Pause", value: "30 Minuten ab 6 Stunden", text: "Wer mehr als 6 Stunden arbeitet, macht 30 Minuten Pause, bei mehr als 9 Stunden 45 Minuten. Teilen geht, jeder Teil dauert mindestens 15 Minuten.", source: "§ 4 ArbZG", url: "https://www.gesetze-im-internet.de/arbzg/__4.html" },
-    { id: "ruhe", icon: "uhr", title: "Ruhe zwischen zwei Schichten", value: "11 Stunden", text: "Nach Feierabend liegen 11 Stunden bis zum nächsten Beginn. Schifta warnt, wenn der Plan das verletzt.", source: "§ 5 ArbZG", url: "https://www.gesetze-im-internet.de/arbzg/__5.html" },
+    { id: "ruhe", icon: "uhr", title: "Ruhe zwischen zwei Schichten", value: "11 Stunden", text: "Nach Feierabend liegen 11 Stunden bis zum nächsten Beginn. Stundello warnt, wenn der Plan das verletzt.", source: "§ 5 ArbZG", url: "https://www.gesetze-im-internet.de/arbzg/__5.html" },
     { id: "max", icon: "kalender", title: "Längster Arbeitstag", value: "8, höchstens 10 Stunden", text: "Bis zu 10 Stunden sind erlaubt, wenn der Schnitt über sechs Monate bei 8 Stunden am Werktag bleibt.", source: "§ 3 ArbZG", url: "https://www.gesetze-im-internet.de/arbzg/__3.html" },
-    { id: "urlaub", icon: "home", title: "Urlaub", value: "mindestens 4 Wochen", text: "Bei fünf Arbeitstagen sind das 20 Tage. Der Rahmentarif der Gebäudereinigung gibt mehr. Feiertage zählen nie als Urlaubstag, Schifta zieht sie ab.", source: "§ 3 BUrlG", url: "https://www.gesetze-im-internet.de/burlg/__3.html" },
-    { id: "zeit", icon: "aufgaben", title: "Zeiten aufschreiben", value: "spätestens nach 7 Tagen", text: "Beginn, Ende und Dauer müssen festgehalten und zwei Jahre aufbewahrt werden. Das macht Schifta bei jedem Start und Ende.", source: "§ 17 MiLoG", url: "https://www.gesetze-im-internet.de/milog/__17.html" },
+    { id: "urlaub", icon: "home", title: "Urlaub", value: "mindestens 4 Wochen", text: "Bei fünf Arbeitstagen sind das 20 Tage. Der Rahmentarif der Gebäudereinigung gibt mehr. Feiertage zählen nie als Urlaubstag, Stundello zieht sie ab.", source: "§ 3 BUrlG", url: "https://www.gesetze-im-internet.de/burlg/__3.html" },
+    { id: "zeit", icon: "aufgaben", title: "Zeiten aufschreiben", value: "spätestens nach 7 Tagen", text: "Beginn, Ende und Dauer müssen festgehalten und zwei Jahre aufbewahrt werden. Das macht Stundello bei jedem Start und Ende.", source: "§ 17 MiLoG", url: "https://www.gesetze-im-internet.de/milog/__17.html" },
     { id: "ausweis", icon: "vertrag", title: "Ausweis dabeihaben", value: "bei jedem Einsatz", text: "In der Gebäudereinigung muss jede Person Ausweis oder Pass mitführen und dem Zoll zeigen können.", source: "§ 2a SchwarzArbG", url: "https://www.gesetze-im-internet.de/schwarzarbg_2004/__2a.html" },
   ],
   AT: [
     { id: "lohn", icon: "geld", title: "Lohn laut Kollektivvertrag", value: "ab 12,37 € im Jahr 2026", text: "Der Kollektivvertrag gilt für alle Betriebe der Denkmal-, Fassaden- und Gebäudereinigung. Ab 1. Jänner 2027 steigen die Löhne im Schnitt um 3,6 Prozent. Die genaue Lohngruppe steht in der Lohnordnung.", source: "WKO", url: "https://www.wko.at/gewerbe-handwerk/chemische-gewerbe/denkmal-fassade-gebaeude/kollektivvertrag" },
     { id: "pause", icon: "sanduhr", title: "Pause", value: "30 Minuten ab 6 Stunden", text: "Wer mehr als 6 Stunden arbeitet, macht mindestens eine halbe Stunde Pause.", source: "USP, § 11 AZG", url: "https://www.usp.gv.at/mitarbeiter-und-gesundheit/urlaub-und-arbeitszeit/ruhezeiten.html" },
-    { id: "ruhe", icon: "uhr", title: "Ruhe zwischen zwei Schichten", value: "11 Stunden", text: "Die tägliche Ruhezeit beträgt mindestens 11 Stunden. Schifta warnt, wenn der Plan das verletzt.", source: "WKO, § 12 AZG", url: "https://www.wko.at/arbeitszeit/uebersicht" },
+    { id: "ruhe", icon: "uhr", title: "Ruhe zwischen zwei Schichten", value: "11 Stunden", text: "Die tägliche Ruhezeit beträgt mindestens 11 Stunden. Stundello warnt, wenn der Plan das verletzt.", source: "WKO, § 12 AZG", url: "https://www.wko.at/arbeitszeit/uebersicht" },
     { id: "max", icon: "kalender", title: "Längster Arbeitstag", value: "höchstens 12 Stunden", text: "Üblich sind 8 Stunden am Tag und 40 in der Woche. Mit Überstunden sind 12 und 60 die Grenze, im Schnitt nicht mehr als 48 Stunden in der Woche.", source: "WKO, § 9 AZG", url: "https://www.wko.at/oe/arbeitszeit/uebersicht" },
-    { id: "urlaub", icon: "home", title: "Urlaub", value: "5 Wochen", text: "Das sind 25 Arbeitstage bei einer Fünf-Tage-Woche. Feiertage zählen nicht als Urlaubstag, Schifta zieht sie ab.", source: "§ 2 UrlG", url: "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008376" },
+    { id: "urlaub", icon: "home", title: "Urlaub", value: "5 Wochen", text: "Das sind 25 Arbeitstage bei einer Fünf-Tage-Woche. Feiertage zählen nicht als Urlaubstag, Stundello zieht sie ab.", source: "§ 2 UrlG", url: "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008376" },
     { id: "zeit", icon: "aufgaben", title: "Zeiten aufschreiben", value: "Beginn, Ende, Pausen", text: "Der Betrieb führt Aufzeichnungen über die geleisteten Stunden und zeigt sie dem Arbeitsinspektorat auf Verlangen.", source: "§ 26 AZG", url: "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008238" },
     { id: "ausweis", icon: "vertrag", title: "Anmelden vor dem ersten Einsatz", value: "bei der ÖGK", text: "Neue Mitarbeiter müssen vor Arbeitsbeginn bei der Österreichischen Gesundheitskasse angemeldet sein.", source: "ÖGK", url: "https://www.gesundheitskasse.at" },
   ],
@@ -35,7 +35,7 @@ export const RULE_CARDS: Record<Country, RuleCard[]> = {
     { id: "pause", icon: "sanduhr", title: "Pause", value: "15, 30 oder 60 Minuten", text: "Über 5½ Stunden Arbeit 15 Minuten, über 7 Stunden 30 Minuten, über 9 Stunden eine Stunde.", source: "SECO, Art. 15 ArG", url: "https://www.seco.admin.ch/arbeits-ruhezeiten" },
     { id: "ruhe", icon: "uhr", title: "Ruhe zwischen zwei Schichten", value: "11 Stunden", text: "Einmal in der Woche dürfen es 8 Stunden sein, wenn der Schnitt über zwei Wochen stimmt.", source: "Kanton Zürich, Art. 15a ArG", url: "https://www.zh.ch/de/wirtschaft-arbeit/arbeitsbedingungen/arbeitsssicherheit-gesundheitsschutz/arbeits-ruhezeiten.html" },
     { id: "max", icon: "kalender", title: "Höchstarbeitszeit", value: "50 Stunden pro Woche", text: "Für Büros und Industrie sind es 45 Stunden, für die Reinigung in der Regel 50. Der GAV setzt die normale Woche tiefer an.", source: "SECO, Art. 9 ArG", url: "https://www.seco.admin.ch/de/entsendung-arbeitszeitregelung" },
-    { id: "urlaub", icon: "home", title: "Ferien", value: "mindestens 4 Wochen", text: "Bis zum 20. Geburtstag sind es 5 Wochen. Feiertage zählen nicht als Ferientag, Schifta zieht sie ab.", source: "Art. 329a OR", url: "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_329_a" },
+    { id: "urlaub", icon: "home", title: "Ferien", value: "mindestens 4 Wochen", text: "Bis zum 20. Geburtstag sind es 5 Wochen. Feiertage zählen nicht als Ferientag, Stundello zieht sie ab.", source: "Art. 329a OR", url: "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_329_a" },
     { id: "nacht", icon: "glocke", title: "Nacht und Sonntag", value: "nur mit Bewilligung", text: "Nachtarbeit braucht eine Bewilligung. Für die Arbeit an Sonntagen und gleichgestellten Feiertagen gilt das ebenso.", source: "SECO", url: "https://www.seco.admin.ch/arbeits-ruhezeiten" },
   ],
 };
@@ -69,9 +69,9 @@ export type Course = { id: string; title: string; text: string; icon: string; to
 
 export const COURSES: Course[] = [
   {
-    id: "grundlagen", title: "Sauber von Anfang an", text: "Die Reihenfolge, die jede Reinigung leichter macht.", icon: "aufgaben", tone: "#c2581f",
+    id: "grundlagen", title: "Sauber von Anfang an", text: "Die Reihenfolge, die jede Reinigung leichter macht.", icon: "aufgaben", tone: "#3a4a5c",
     lessons: [
-      { title: "Erst schauen, dann putzen", points: ["Geh einmal durch den Raum, bevor du anfängst.", "Lüften, Licht an, Schäden merken und in Schifta melden.", "Persönliche Dinge auf Schreibtischen bleiben liegen, wo sie sind."], tip: "Ein Foto vorher erspart dir später Diskussionen." },
+      { title: "Erst schauen, dann putzen", points: ["Geh einmal durch den Raum, bevor du anfängst.", "Lüften, Licht an, Schäden merken und in Stundello melden.", "Persönliche Dinge auf Schreibtischen bleiben liegen, wo sie sind."], tip: "Ein Foto vorher erspart dir später Diskussionen." },
       { title: "Die drei Richtungen", points: ["Von oben nach unten, damit Staub nicht auf Sauberes fällt.", "Von sauber nach schmutzig, damit du nichts verteilst.", "Von hinten zur Tür, damit du nicht über den nassen Boden gehst."] },
       { title: "Vier Farben, vier Bereiche", points: ["Rot: Toilette und Urinal.", "Gelb: Waschbecken, Fliesen und Armaturen.", "Blau: Tische, Türen und andere Oberflächen.", "Grün: Küche, in Praxen oft auch der Patientenbereich."], tip: "Manche Häuser haben eigene Farben. Dann gilt der Plan vor Ort." },
       { title: "Das Tuch richtig falten", points: ["Zweimal falten ergibt acht saubere Flächen.", "Für jede neue Stelle eine frische Seite nehmen.", "Ein benutztes Tuch kommt nie zurück in den sauberen Eimer."] },
@@ -126,7 +126,7 @@ export const COURSES: Course[] = [
   {
     id: "maschinen", title: "Böden und Maschinen", text: "Sauger, Einscheibe und Scheuersaugmaschine sicher bedienen.", icon: "geraet", tone: "#7a5af0",
     lessons: [
-      { title: "Vor dem Start", points: ["Kabel und Stecker ansehen: was beschädigt ist, bleibt aus.", "Warnschild aufstellen, bevor der Boden nass wird.", "Kleine Dinge vom Boden nehmen, große umfahren."], tip: "Ist etwas kaputt, melde es in Schifta unter Geräte. Mit Foto geht die Reparatur schneller." },
+      { title: "Vor dem Start", points: ["Kabel und Stecker ansehen: was beschädigt ist, bleibt aus.", "Warnschild aufstellen, bevor der Boden nass wird.", "Kleine Dinge vom Boden nehmen, große umfahren."], tip: "Ist etwas kaputt, melde es in Stundello unter Geräte. Mit Foto geht die Reparatur schneller." },
       { title: "Feucht wischen", points: ["In Achten rückwärts zur Tür arbeiten.", "Bezug wechseln, sobald er Schmutz verteilt.", "Holz und Laminat nur nebelfeucht."] },
       { title: "Scheuersaugmaschine", points: ["Frischwasser füllen, Mittel mit wenig Schaum dosieren.", "Bürste und Saugfuß absenken, dann langsam geradeaus.", "Bahnen eine Handbreit überlappen, in Kurven auf Wasserreste achten.", "Nach der Arbeit Schmutzwasser leeren, Tank offen trocknen lassen, Akku laden."] },
       { title: "Der richtige Boden", points: ["PVC und Linoleum: neutral, Linoleum nie stark alkalisch.", "Feinsteinzeug: viel Wasser, gut absaugen.", "Teppich: bürstsaugen, Flecken tupfen, nicht reiben."] },
@@ -137,7 +137,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    id: "firma", title: "Dein eigener Betrieb", text: "Vom ersten Auftrag bis zum Team.", icon: "vertrag", tone: "#b0792b",
+    id: "firma", title: "Dein eigener Betrieb", text: "Vom ersten Auftrag bis zum Team.", icon: "vertrag", tone: "#2b5eb0",
     lessons: [
       { title: "Anmelden", points: ["Deutschland: Gewerbe anmelden und in das Verzeichnis der Handwerkskammer eintragen. Ein Meisterbrief ist nicht nötig. Dazu die Berufsgenossenschaft BG BAU.", "Österreich: Denkmal-, Fassaden- und Gebäudereinigung ist ein reglementiertes Gewerbe mit Befähigungsnachweis. Was ohne geht, sagt dir die Wirtschaftskammer.", "Schweiz: als selbstständig bei der Ausgleichskasse anmelden, ab 100 000 CHF Umsatz ins Handelsregister."] },
       { title: "Deinen Stundensatz finden", points: ["Lohn plus Nebenkosten plus Urlaub, Krankheit und Feiertage ergibt die echten Kosten pro Stunde.", "Dazu Material, Fahrt, Versicherung und Verwaltung.", "Erst dann kommt der Gewinn. Wer ihn vergisst, arbeitet umsonst."], tip: "Zähl nach: von 260 Arbeitstagen bleiben nach Urlaub, Feiertagen und Krankheit oft rund 210." },
@@ -163,7 +163,7 @@ export const ARTICLES: Article[] = [
       { p: "Am 8. Dezember 2026 endete die vierte Tarifrunde zwischen der IG BAU und dem Bundesinnungsverband ohne Einigung. Der Mindestlohn-Tarifvertrag mit 15,00 € in Lohngruppe 1 und 18,40 € in Lohngruppe 6 läuft am 31. Dezember aus." },
       { h: "Was ab Januar gilt", p: "Wer keinen eigenen Anspruch aus einem Tarifvertrag hat, bekommt ab dem 1. Januar 2027 mindestens den gesetzlichen Mindestlohn von 14,60 €. Bestehende Arbeitsverträge, in denen ein höherer Lohn steht, gelten weiter. In tarifgebundenen Betrieben wirken die Löhne von 2026 für bestehende Arbeitsverhältnisse nach." },
       { h: "Was du jetzt tun kannst", list: ["Verträge durchsehen: Steht dort ein fester Betrag oder nur „Tariflohn“?", "Mit dem Team offen reden. Wer den Lohn hält, hält auch die Leute.", "Angebote für 2027 mit Luft rechnen. Zuletzt standen 15,47 € ab Mai im Raum.", "Warnstreiks sind möglich. Plane für wichtige Objekte eine Vertretung ein."] },
-      { p: "Schifta rechnet mit dem Stundenlohn, den du je Person einträgst. Ändert sich der Tarif, passt du ihn an einer Stelle an." },
+      { p: "Stundello rechnet mit dem Stundenlohn aus dem Vertrag. Ändert sich der Tarif, schickst du eine Vertragsänderung. Sie gilt ab dem gewählten Tag, sobald die Person zustimmt." },
       { link: { label: "Mitteilung der IG BAU", url: "https://igbau.de/Gebaeudereiniger-Handwerk-Dann-muss-die-Arbeit-eben-stillstehen..html" } },
     ],
   },
@@ -174,7 +174,7 @@ export const ARTICLES: Article[] = [
       { h: "Deutschland", list: ["Mehr als 6 Stunden: 30 Minuten", "Mehr als 9 Stunden: 45 Minuten", "Höchstens 10 Stunden am Tag, im Schnitt 8"] },
       { h: "Österreich", list: ["Mehr als 6 Stunden: 30 Minuten", "Höchstens 12 Stunden am Tag und 60 in der Woche, im Schnitt 48"] },
       { h: "Schweiz", list: ["Mehr als 5½ Stunden: 15 Minuten", "Mehr als 7 Stunden: 30 Minuten", "Mehr als 9 Stunden: 60 Minuten", "Höchstens 50 Stunden in der Woche, in Büros und Industrie 45"] },
-      { h: "Typische Falle", p: "Abends bis 22 Uhr in der Schule, morgens um 6 Uhr in der Praxis: Das sind nur acht Stunden Ruhe. Schifta kennt die Regeln deines Landes und warnt vor dem Speichern." },
+      { h: "Typische Falle", p: "Abends bis 22 Uhr in der Schule, morgens um 6 Uhr in der Praxis: Das sind nur acht Stunden Ruhe. Stundello kennt die Regeln deines Landes und warnt vor dem Speichern." },
     ],
   },
   {
@@ -193,7 +193,7 @@ export const ARTICLES: Article[] = [
     body: [
       { p: "Wer mit demselben Tuch erst das WC und dann die Teeküche wischt, verteilt Keime. Farben verhindern das ohne viele Worte und in jeder Sprache." },
       { h: "So ist es üblich", list: ["Rot: Toilette und Urinal", "Gelb: Waschbecken, Fliesen, Armaturen", "Blau: Tische, Regale, Türen", "Grün: Küche, in Praxen oft der Patientenbereich"] },
-      { h: "So klappt es im Team", list: ["Eimer und Tücher in derselben Farbe", "Ein Aushang im Putzraum und der Hinweis im Objekt in Schifta", "Benutzte Tücher sofort in den Wäschesack"] },
+      { h: "So klappt es im Team", list: ["Eimer und Tücher in derselben Farbe", "Ein Aushang im Putzraum und der Hinweis im Objekt in Stundello", "Benutzte Tücher sofort in den Wäschesack"] },
     ],
   },
   {

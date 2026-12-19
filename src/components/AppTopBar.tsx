@@ -29,26 +29,30 @@ import type { ObjectRow } from "./objects/shared";
 import { useT } from "@/lib/i18n/client";
 
 const KIND_DOT: Record<string, string> = {
+  "chat.report": "#0d1742",
   "chat.message": "#8a8f98",
-  "material.request": "#6b6560",
-  "material.status": "#6b6560",
+  "material.request": "#56607d",
+  "material.status": "#56607d",
+  "incident.new": "#0d1742",
+  "incident.status": "#56607d",
   "cover.assigned": "#8a8f98",
   assignment: "#8a8f98",
-  "absence.request": "#6b6560",
-  "absence.decision": "#6b6560",
+  "absence.request": "#56607d",
+  "absence.decision": "#56607d",
   "swap.request": "#8a8f98",
   "swap.decision": "#8a8f98",
-  "task.done": "#2f9a5c",
-  "wage.paid": "#2f9a5c",
-  "time.decision": "#6b6560",
-  "correction.request": "#6b6560",
-  "correction.decision": "#6b6560",
+  "task.done": "#0a60e8",
+  "wage.paid": "#0a60e8",
+  "wage.change": "#0d1742",
+  "time.decision": "#56607d",
+  "correction.request": "#56607d",
+  "correction.decision": "#56607d",
   inspection: "#4e4337",
   report: "#8a8f98",
-  invite: "#1a1916",
+  invite: "#0d1742",
   "geo.flag": "#b84a72",
   "shift.reminder": "#8a8f98",
-  "game.reward": "#6b6560",
+  "game.reward": "#56607d",
 };
 
 type GroupPerson = {
@@ -386,7 +390,7 @@ export default function AppTopBar({
             <button type="button" aria-label="Schließen" className="fixed inset-0 z-[60] cursor-default" onClick={() => setAcctMenu(false)} />
             <div
               role="menu"
-              className="absolute left-4 z-[61] w-56 overflow-hidden rounded-[20px] bg-white p-1.5 text-[16px] font-semibold shadow-[0_18px_50px_-12px_rgba(0,0,0,.35)] dark:bg-[#2a2722]"
+              className="absolute left-4 z-[61] w-56 overflow-hidden rounded-[20px] bg-white p-1.5 text-[16px] font-semibold shadow-[0_18px_50px_-12px_rgba(0,0,0,.35)] dark:bg-[#141e36]"
               style={{ top: "calc(100% + 4px)" }}
             >
               {onSettings && (
@@ -455,8 +459,8 @@ export default function AppTopBar({
                 {/* Aven-Iris halb hinter dem Profilbild (Stefan,
                     13.12.2026: „hat schon so gepasst, halb versteckt");
                     arbeitet die KI, übernimmt das Dock. */}
-                <AiSignDock size={44} here={<Iris size={44} tone="grau" mini state="thinking" />}>
-                  <Iris size={44} tone="grau" mini />
+                <AiSignDock size={44} here={<Iris size={44} tone="grau" mini still />}>
+                  <Iris size={44} tone="grau" mini still />
                 </AiSignDock>
               </span>
             </span>
@@ -508,7 +512,7 @@ export default function AppTopBar({
         {/* Aven (Stefan, 15.12.2026, 22:21 Uhr): nur die Iris, ohne Fläche, links neben dem Plus. Sichtbar ab Plus am Desktop (AvenDock). */}
         <span className="top-aven">
           <button type="button" onClick={() => window.dispatchEvent(new Event("schifta:aven-dock"))} aria-label={t("avd.open")} title={`${t("avd.ask")} ⌘J`}>
-            <Iris size={48} tone="blau" state="idle" />
+            <Iris size={48} tone="blau" state="idle" still />
           </button>
         </span>
         <button

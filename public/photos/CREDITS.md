@@ -1,7 +1,7 @@
 # Fotos (Berufe & Objekte) — Bildnachweise
 
 Symbolbilder von Unsplash (Unsplash License: frei verwendbar,
-Namensnennung freiwillig). Sie zeigen keine Kunden von Schifta.
+Namensnennung freiwillig). Sie zeigen keine Kunden von Stundello.
 
 | Datei | Unsplash-Foto-ID | Motiv |
 |---|---|---|

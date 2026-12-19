@@ -1,6 +1,8 @@
 package de.schifta.app.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,10 +18,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -44,6 +48,9 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,7 +58,9 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -61,6 +70,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.schifta.app.R
+import de.schifta.app.core.ChatImages
 import de.schifta.app.core.Fmt
 import de.schifta.app.ui.theme.Schifta
 
@@ -81,7 +91,7 @@ fun PrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled && !loading,
-        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 60.dp),
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = if (danger) c.danger else c.buttonBg,
@@ -163,10 +173,19 @@ fun RoundKey(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Mo
     }
 }
 
-/** Rundes Namens-Zeichen mit Anfangsbuchstaben. */
+/** Lädt Profilbilder (Root.kt setzt die Ablage der App ein). */
+val LocalPhotos = staticCompositionLocalOf<ChatImages?> { null }
+
+/** Rundes Profilbild, sonst Namens-Zeichen mit Anfangsbuchstaben. */
 @Composable
-fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 48.dp) {
+fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 48.dp, photo: String? = null) {
     val c = Schifta.colors
+    val photos = LocalPhotos.current
+    val picture by produceState(photo?.let { photos?.now(it) }, photo) { if (value == null && photo != null) value = photos?.load(photo) }
+    picture?.let {
+        Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier.size(size).clip(CircleShape))
+        return
+    }
     Box(
         modifier = modifier.size(size).clip(CircleShape).background(c.accentSoft),
         contentAlignment = Alignment.Center,
@@ -291,16 +310,18 @@ fun RowGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
 }
 
 @Composable
-fun EmptyState(title: String, modifier: Modifier = Modifier, text: String? = null) {
+fun EmptyState(title: String, modifier: Modifier = Modifier, text: String? = null, @DrawableRes icon: Int = R.drawable.i3d_glocke) {
     val c = Schifta.colors
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 40.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 72.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(title, style = MaterialTheme.typography.titleLarge, color = c.ink, textAlign = TextAlign.Center)
+        DotIcon(icon)
+        VSpace(10.dp)
+        Text(title, style = MaterialTheme.typography.headlineMedium, color = c.ink, textAlign = TextAlign.Center)
         if (text != null) {
-            Text(text, style = MaterialTheme.typography.bodyMedium, color = c.soft, textAlign = TextAlign.Center)
+            Text(text, style = MaterialTheme.typography.bodyLarge, color = c.soft, textAlign = TextAlign.Center)
         }
     }
 }
@@ -308,7 +329,7 @@ fun EmptyState(title: String, modifier: Modifier = Modifier, text: String? = nul
 @Composable
 fun LoadingBox(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(color = Schifta.colors.faint, strokeWidth = 3.dp, modifier = Modifier.size(28.dp))
+        LogoLoader(64.dp)
     }
 }
 
@@ -385,6 +406,8 @@ fun SchiftaSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                // Tastatur offen: die Taste unten bleibt erreichbar.
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .padding(start = ScreenPadding, end = ScreenPadding, bottom = 24.dp),
@@ -408,21 +431,24 @@ fun SchiftaSheet(
 @Composable
 fun Page(
     title: String,
-    onClose: () -> Unit,
+    /** null = ein Reiter der unteren Leiste, dort gibt es nichts zu schließen. */
+    onClose: (() -> Unit)?,
     modifier: Modifier = Modifier,
     scroll: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = Schifta.colors
     Surface(color = c.paper, contentColor = c.ink, modifier = modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(if (onClose == null) WindowInsets.statusBars else WindowInsets.safeDrawing)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(start = ScreenPadding, end = ScreenPadding, top = 16.dp, bottom = 12.dp),
             ) {
                 ScreenTitle(title, Modifier.weight(1f))
-                Spacer(Modifier.width(12.dp))
-                RoundKey(Icons.Filled.Close, stringResource(R.string.close), onClose)
+                if (onClose != null) {
+                    Spacer(Modifier.width(12.dp))
+                    RoundKey(Icons.Filled.Close, stringResource(R.string.close), onClose)
+                }
             }
             val inner = Modifier.fillMaxWidth().weight(1f)
             Column(

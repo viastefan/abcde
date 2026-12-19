@@ -11,6 +11,7 @@ const KI: { id: BrandId; name: string }[] = [
   { id: "openai", name: "ChatGPT" },
   { id: "meta", name: "Muse" },
   { id: "cursor", name: "Cursor" },
+  { id: "gemini", name: "Gemini" },
 ];
 
 export default async function ConnectorsBand() {

@@ -70,6 +70,16 @@ export function switchEmployer(u: StoredUser, activeId: string | null, activeOwn
   };
 }
 
+/**
+ * Vom Mitarbeiter zum Inhaber (Stefan, 16.12.2026). `keep`: die bisherige Stelle
+ * bleibt als weiterer Arbeitgeber, nichts geht verloren. Sonst endet sie hier.
+ * Alte Zeiten bleiben in beiden Fällen bei der alten Firma (homeCompanyId).
+ */
+export function becomeOwner(u: StoredUser, activeId: string | null, keep: boolean): StoredUser {
+  const base = activeId ? (keep ? stashActive(u, activeId, false) : { ...u, homeCompanyId: u.homeCompanyId || activeId, memberships: (u.memberships || []).filter((m) => m.companyId !== activeId) }) : u;
+  return { ...applyFields(base, null), role: "lead", companyId: undefined, freelance: undefined, workplaceSince: new Date().toISOString() };
+}
+
 /** Konto aus Sicht einer Firma: gewählt oder als weitere Mitgliedschaft. null = gehört nicht dazu. */
 export function viewAs(u: StoredUser, companyId: string): StoredUser | null {
   if (u.companyId === companyId) return u;

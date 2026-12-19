@@ -33,6 +33,8 @@ const KIND_GROUPS: { title: string; icon: string; kinds: Row[] }[] = [
       { kind: "shift.reminder", label: "Erinnerung vor der Schicht", me: true },
       { kind: "geo.flag", label: "Start nicht am Einsatzort", lead: true },
       { kind: "wage.paid", label: "Lohn ist da", me: true },
+      { kind: "agreement", label: "Vertrag zum Unterschreiben" },
+      { kind: "wage.change", label: "Änderung am Vertrag" },
       { kind: "time.decision", label: "Zeiten freigegeben", me: true },
     ],
   },
@@ -71,6 +73,8 @@ const KIND_GROUPS: { title: string; icon: string; kinds: Row[] }[] = [
       { kind: "handover.note", label: "Übergabe am Objekt" },
       { kind: "material.request", label: "Material bestellt", lead: true },
       { kind: "material.status", label: "Bestellung unterwegs", me: true },
+      { kind: "incident.new", label: "Unfall gemeldet", lead: true },
+      { kind: "incident.status", label: "Stand deiner Unfallmeldung", me: true },
       { kind: "form.submitted", label: "Formular eingereicht", lead: true },
       { kind: "room.done", label: "Wichtiger Raum erledigt", lead: true },
       { kind: "service.due", label: "Fenster oder Grundreinigung fällig", lead: true },
@@ -93,6 +97,7 @@ const KIND_GROUPS: { title: string; icon: string; kinds: Row[] }[] = [
     icon: "chat",
     kinds: [
       { kind: "chat.message", label: "Chat" },
+      { kind: "chat.report", label: "Gemeldete Nachrichten" },
       { kind: "invite", label: "Einladungen und neue Leute" },
       { kind: "game.reward", label: "Punkte und Prämien", me: true },
     ],
@@ -108,7 +113,7 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return out;
 }
 
-function Toggle({ on, label, disabled, onClick }: { on: boolean; label: string; disabled?: boolean; onClick: () => void }) {
+export function Toggle({ on, label, disabled, onClick }: { on: boolean; label: string; disabled?: boolean; onClick: () => void }) {
   return <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={onClick} className={`pu-tog ${on ? "is-on" : ""}`}><i /></button>;
 }
 
@@ -232,7 +237,7 @@ export default function PushPanel({ isAdmin = false }: { isAdmin?: boolean }) {
       : permission === "unsupported"
         ? "Dieser Browser kann kein Push. Am iPhone geht es in der App oder über „Zum Home-Bildschirm“."
         : permission === "denied"
-          ? "Im Browser gesperrt. Erlaube Schifta dort Mitteilungen, dann geht es hier weiter."
+          ? "Im Browser gesperrt. Erlaube Stundello dort Mitteilungen, dann geht es hier weiter."
           : active
             ? devices > 1 ? `An auf diesem und ${devices - 1} weiteren ${devices === 2 ? "Gerät" : "Geräten"}.` : "An. Du bekommst alles, was unten eingeschaltet ist."
             : "Noch aus. Schalte es ein, dann kommt alles sofort aufs Gerät.";

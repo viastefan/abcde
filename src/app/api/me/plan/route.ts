@@ -3,6 +3,8 @@ import { appBaseUrl } from "@/lib/appurl";
 import { findUser, saveUser } from "@/lib/auth";
 import { billingOn, bookOwnPlan, cancelOwnPlan } from "@/lib/billing";
 import { companyOfUser } from "@/lib/company";
+import { notifyUser } from "@/lib/notify";
+import { rateLimitOk } from "@/lib/ratelimit";
 import { currentUser } from "@/lib/session";
 import { proKopf, tarifFuer, tarifIdOf } from "@/lib/tarif";
 
@@ -21,7 +23,7 @@ async function who() {
 
 export async function GET() {
   const w = await who();
-  if (!w) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!w) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   return NextResponse.json({
     firma: tarifIdOf(w.company), gilt: tarifFuer(w.me, w.company), eigen: w.me.eigenerTarif || null,
     endet: w.me.eigenesAbo?.endsAt || null, preis: proKopf("team"),
@@ -31,9 +33,19 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const w = await who();
-  if (!w) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!w) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   if (w.owner) return NextResponse.json({ error: "Als Inhaber buchst du für die ganze Firma." }, { status: 400 });
-  const on = (await req.json().catch(() => ({}))).on !== false;
+  const body = await req.json().catch(() => ({}));
+  if (body.ask === true) {
+    // Die Leitung freundlich fragen: höchstens einmal am Tag, gilt dann fürs ganze Team.
+    if (!w.company) return NextResponse.json({ error: "Dafür brauchst du zuerst eine Firma." }, { status: 400 });
+    if (tarifIdOf(w.company) !== "free") return NextResponse.json({ error: "Deine Firma hat schon Plus, das gilt auch für dich." }, { status: 409 });
+    if (await rateLimitOk(`tarif-wunsch:${w.me.email.toLowerCase()}`, 1, 24 * 60 * 60_000)) {
+      await notifyUser({ userEmail: w.company.ownerEmail, companyId: w.company.id, kind: "plan.wish", title: `${w.me.name || w.me.email} wünscht sich Plus`, body: "Buchst du Plus für die Firma, ist das ganze Team automatisch dabei." });
+    }
+    return NextResponse.json({ ok: true, asked: true });
+  }
+  const on = body.on !== false;
   if (on && tarifIdOf(w.company) !== "free") return NextResponse.json({ error: "Deine Firma hat schon Plus, das gilt auch für dich." }, { status: 409 });
   if (w.session.demo) {
     await saveUser({ ...w.me, eigenerTarif: on ? "team" : undefined });

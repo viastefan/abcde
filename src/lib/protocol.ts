@@ -51,6 +51,8 @@ export type ProtocolKind =
   | "note.delete"
   | "note.hide"
   | "note.resolve"
+  | "incident.create"
+  | "incident.status"
   // Löhne (14.12.2026)
   | "wage.approve"
   | "wage.paid"
@@ -58,6 +60,19 @@ export type ProtocolKind =
   | "employment.offer"
   | "employment.manual"
   | "employment.sign"
+  // Vertragsänderungen und Prüfung (16.12.2026)
+  | "employment.change"
+  | "employment.change.accept"
+  | "employment.change.decline"
+  | "employment.change.withdraw"
+  | "agreement.send"
+  | "agreement.sign"
+  | "agreement.change"
+  | "agreement.close"
+  | "shift.check"
+  | "shift.explain"
+  | "time.answer"
+  | "wage.receipt"
   // Alles, was Wege über lib/logged.ts melden; refType = Bereich.
   | "log";
 
@@ -84,7 +99,7 @@ export const GARANTIE_LINE =
 
 /** Prüfvermerk für Exporte (Lohn/Steuer/Berichte). */
 export const PRUEF_NOTICE =
-  "Alle Zeiten sind in Schifta mit genauer Uhrzeit, Start-Ort und Änderungshistorie in einer Prüfsummen-Kette protokolliert; nachträgliche Änderungen bleiben nachweisbar.";
+  "Alle Zeiten sind in Stundello mit genauer Uhrzeit, Start-Ort und Änderungshistorie in einer Prüfsummen-Kette protokolliert; nachträgliche Änderungen bleiben nachweisbar.";
 
 const enc = (value: string) => encodeURIComponent(value);
 const entryPath = (scopeId: string, seq: number) =>

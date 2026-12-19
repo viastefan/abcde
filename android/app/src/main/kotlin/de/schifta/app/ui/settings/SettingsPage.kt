@@ -1,10 +1,20 @@
 package de.schifta.app.ui.settings
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
+import de.schifta.app.ui.components.SectionTitle
+import de.schifta.app.ui.web.Area
+import de.schifta.app.ui.web.AreaRow
+import de.schifta.app.ui.web.IconRow
 import android.Manifest
 import android.app.Activity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -35,11 +45,14 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import de.schifta.app.BuildConfig
 import de.schifta.app.R
+import de.schifta.app.ui.components.ProfileCard
+import de.schifta.app.ui.components.ProfileEdit
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.ui.Intents
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.UiText
 import de.schifta.app.ui.components.Avatar
+import de.schifta.app.ui.components.AvenIris
 import de.schifta.app.ui.components.NavRow
 import de.schifta.app.ui.components.Page
 import de.schifta.app.ui.components.PrimaryButton
@@ -64,10 +77,12 @@ fun SettingsPage(
     vm: MainViewModel,
     profile: ProfileResponse,
     demo: Boolean,
-    onClose: () -> Unit,
+    onClose: (() -> Unit)?,
     onTimes: () -> Unit,
-    onTeam: () -> Unit,
-    onSites: () -> Unit,
+    onInbox: () -> Unit,
+    onArea: (Area) -> Unit,
+    onAven: () -> Unit = {},
+    onConnect: () -> Unit = {},
 ) {
     val c = Schifta.colors
     val context = LocalContext.current
@@ -93,17 +108,22 @@ fun SettingsPage(
     var theme by remember { mutableStateOf(vm.settings.theme) }
 
     Page(stringResource(R.string.settings_title), onClose = onClose) {
+        ProfileCard(vm, null, me.name.ifBlank { me.email }, photo = me.avatarUrl)
+        VSpace(12.dp)
+        ProfileEdit(vm, me.name, me.about)
+        VSpace(12.dp)
         SoftCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Avatar(me.name.ifBlank { me.email }, size = 56.dp)
-                Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(me.name.ifBlank { me.email }, style = MaterialTheme.typography.titleLarge, color = c.ink)
-                    Text(me.email, style = MaterialTheme.typography.bodyMedium, color = c.soft)
-                    profile.company?.name?.takeIf { it.isNotBlank() }?.let {
-                        Text(it, style = MaterialTheme.typography.bodyMedium, color = c.soft)
-                    }
-                }
+            Text(me.email, style = MaterialTheme.typography.bodyMedium, color = c.soft)
+            val firm by vm.company.data.collectAsStateWithLifecycle()
+            val plan = when (firm?.company?.meinTarif) { "ultra" -> "Ultra"; "team" -> "Plus"; else -> null }
+            if (plan != null && !me.isClient) {
+                VSpace(12.dp)
+                Text(
+                    if (firm?.company?.tarifVon == "firma") stringResource(R.string.plan_via_company, plan) else plan,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = c.accent,
+                    modifier = Modifier.clip(CircleShape).background(c.accentSoft).padding(horizontal = 13.dp, vertical = 7.dp),
+                )
             }
             if (demo) {
                 VSpace(12.dp)
@@ -112,13 +132,24 @@ fun SettingsPage(
         }
         VSpace(14.dp)
         RowGroup {
-            NavRow(stringResource(R.string.timesheet_title), onTimes)
-            if (me.isLead) {
-                NavRow(stringResource(R.string.team_title), onTeam)
-                NavRow(stringResource(R.string.sites_title), onSites)
+            IconRow(R.drawable.i3d_glocke, R.string.tab_inbox, onInbox)
+            if (!me.isClient) IconRow(R.drawable.i3d_uhr, R.string.timesheet_title, onTimes)
+        }
+        if (!me.isClient) {
+            SectionTitle(stringResource(R.string.group_ai), Modifier.padding(top = 28.dp, bottom = 12.dp))
+            RowGroup {
+                // Aven erkennt man überall an der Iris, nie an einem anderen Zeichen.
+                IconRow(R.string.aven_ask, onAven) { AvenIris(38.dp, assemble = false) }
+                if (me.isLead) IconRow(R.string.connect_title, onConnect) { BrandDots() }
+                AvenPermission(vm)
             }
         }
-        VSpace(14.dp)
+        // Alle Bereiche, nach Gruppen. Jede Person sieht nur, was es für sie gibt.
+        if (!me.isClient) Area.groups.forEach { (title, areas) ->
+            SectionTitle(stringResource(title), Modifier.padding(top = 28.dp, bottom = 12.dp))
+            RowGroup { areas.filter { it.query(me.isLead) != null }.forEach { area -> AreaRow(area) { onArea(area) } } }
+        }
+        SectionTitle(stringResource(R.string.app_section), Modifier.padding(top = 28.dp, bottom = 12.dp))
         RowGroup {
             NavRow(stringResource(R.string.language), { languageSheet = true }, value = languageName)
             NavRow(
@@ -163,6 +194,13 @@ fun SettingsPage(
         )
         VSpace(14.dp)
         RowGroup {
+            NavRow(
+                stringResource(R.string.help),
+                {
+                    val ok = Intents.mailSupport(context, "Stundello ${BuildConfig.VERSION_NAME}, Android ${android.os.Build.VERSION.RELEASE}, ${android.os.Build.MODEL}", "")
+                    if (!ok) vm.say(UiText.Plain(BuildConfig.SUPPORT_EMAIL))
+                },
+            )
             NavRow(stringResource(R.string.privacy), { Intents.openUrl(context, Intents.PRIVACY_URL) })
             NavRow(stringResource(R.string.imprint), { Intents.openUrl(context, Intents.IMPRINT_URL) })
             NavRow(
@@ -308,5 +346,48 @@ private fun DeleteAccountSheet(vm: MainViewModel, email: String, demo: Boolean, 
         }
         VSpace(4.dp)
         TextKey(stringResource(R.string.delete_on_web), { Intents.openUrl(context, Intents.DELETE_URL) }, Modifier.fillMaxWidth(), color = c.soft)
+    }
+}
+
+/** Die Erlaubnis für das Sprachmodell lässt sich hier jederzeit zurücknehmen. */
+@Composable
+private fun AvenPermission(vm: MainViewModel) {
+    val status by vm.aiStatus.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { vm.openAven() }
+    val s = status ?: return
+    // Weder Modell noch Frage: Aven antwortet hier mit festen Regeln, es gibt nichts zu erlauben.
+    if (!s.model && !s.askConsent) return
+    NavRow(
+        stringResource(R.string.aven_permission),
+        {
+            if (!busy) {
+                busy = true
+                scope.launch {
+                    vm.allowAven(!s.model)
+                    busy = false
+                }
+            }
+        },
+        value = stringResource(if (s.model) R.string.on else R.string.off),
+        showArrow = false,
+    )
+}
+
+/** Claude, ChatGPT und Gemini als ein Zeichen, so groß wie die anderen in der Liste. */
+@Composable
+private fun BrandDots() = androidx.compose.foundation.layout.Box(Modifier.size(38.dp)) {
+    listOf(
+        R.drawable.brand_claude to androidx.compose.ui.Alignment.TopCenter,
+        R.drawable.brand_openai to androidx.compose.ui.Alignment.BottomStart,
+        R.drawable.brand_gemini to androidx.compose.ui.Alignment.BottomEnd,
+    ).forEach { (mark, place) ->
+        androidx.compose.foundation.Image(
+            androidx.compose.ui.res.painterResource(mark),
+            contentDescription = null,
+            modifier = Modifier.align(place).size(17.dp),
+            colorFilter = if (mark == R.drawable.brand_openai) androidx.compose.ui.graphics.ColorFilter.tint(Schifta.colors.ink) else null,
+        )
     }
 }

@@ -46,6 +46,7 @@ export type AuditEntry = {
     | "absence.create"
     | "absence.decide"
     | "absence.vacationDays"
+    | "absence.sickNote"
     | "schedule.reassign"
     | "swap.decide"
     | "swap.request"
@@ -83,9 +84,11 @@ export type AuditEntry = {
     | "device.update"
     | "device.delete"
     | "document.upload"
+    | "document.visibility"
     | "document.delete"
     | "profile.update"
     | "account.delete"
+    | "account.ai-consent"
     | "mcp.call"
     | "connector.token.create"
     | "connector.token.revoke"
@@ -119,7 +122,9 @@ export type AuditEntry = {
     | "note.edit"
     | "note.delete"
     | "note.hide"
-    | "note.resolve";
+    | "note.resolve"
+    | "incident.create"
+    | "incident.status";
   summary: string;
   /** Firma des Vorgangs (Mandanten-Trennung, Sicherheits-Runde 13.12.2026). */
   companyId?: string;

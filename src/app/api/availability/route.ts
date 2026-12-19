@@ -30,7 +30,7 @@ function cleanWindows(value: unknown): AvailabilityWindow[] | "off" | undefined 
 async function targetEmail(req: Request, meEmail: string, role: string) {
   const emailParam = new URL(req.url).searchParams.get("email")?.trim().toLowerCase();
   if (!emailParam || emailParam === meEmail.toLowerCase()) return { email: meEmail, company: await companyOfUser((await findUser(meEmail))!) };
-  if (role !== "lead") return { error: "Nur für Admins.", status: 403 as const };
+  if (role !== "lead") return { error: "Das darf nur die Leitung.", status: 403 as const };
   const me = await findUser(meEmail);
   const company = me ? await companyOfUser(me) : null;
   const members = company ? await companyMembers(company.id) : [];
@@ -47,9 +47,9 @@ async function targetEmail(req: Request, meEmail: string, role: string) {
  */
 export async function GET(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const target = await targetEmail(req, me.email, me.role);
   if ("error" in target) return NextResponse.json({ error: target.error }, { status: target.status });
   if (!target.company) {
@@ -67,11 +67,11 @@ export async function GET(req: Request) {
 /** Eigene Wochen-Verfügbarkeit speichern (Mehrfenster + Wünsche). */
 export async function PUT(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
-  if (!company) return NextResponse.json({ error: "Keine Firma." }, { status: 400 });
+  if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   const body = await req.json().catch(() => ({}));
   const raw = body.weekly && typeof body.weekly === "object" ? (body.weekly as Record<string, unknown>) : {};
   const weekly: AvailabilityV2["weekly"] = {};
@@ -99,11 +99,11 @@ export async function PUT(req: Request) {
 /** Ausnahme anlegen (POST) oder löschen (DELETE ?id=). */
 export async function POST(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
-  if (!company) return NextResponse.json({ error: "Keine Firma." }, { status: 400 });
+  if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   const body = await req.json().catch(() => ({}));
   const date = String(body.date || "");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -125,11 +125,11 @@ export async function POST(req: Request) {
 
 export async function DELETE(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
-  if (!company) return NextResponse.json({ error: "Keine Firma." }, { status: 400 });
+  if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   const id = new URL(req.url).searchParams.get("id");
   if (!id) return NextResponse.json({ error: "ID fehlt." }, { status: 400 });
   const mine = await listExceptions(company.id, me.email);

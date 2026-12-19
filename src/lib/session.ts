@@ -15,7 +15,8 @@ export async function currentUser(): Promise<SessionUser | null> {
   if (!session) return null;
   const stored = await findUser(session.email);
   if (!stored) return null;
-  if ((stored.sessionEpoch || 0) !== (session.epoch || 0)) return null;
+  // Beispiel-Konten teilen sich mehrere Besucher: meldet sich einer ab, bleiben die anderen drin.
+  if (!session.demo && (stored.sessionEpoch || 0) !== (session.epoch || 0)) return null;
   // Geräte-Sitzung: Trägt das Token eine sid, muss der Datensatz
   // existieren — gelöscht (Gerät abgemeldet) heißt ausgeloggt.
   // Demo-Sitzungen und Alt-Tokens ohne sid bleiben davon unberührt.

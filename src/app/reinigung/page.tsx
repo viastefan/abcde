@@ -3,15 +3,13 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PhoneShot, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
+import { SITE_URL } from "@/lib/siteurl";
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
-).replace(/\/$/, "");
 
 export const metadata: Metadata = {
   title: `Für Reinigungsbetriebe — ${BRAND.name}`,
   description:
-    "Schifta für Reinigungsbetriebe: Putzpläne je Objekt, Rundgänge mit Foto-Bericht, Kontrollen durch Auftraggeber, Stundenzettel ohne Zettelwirtschaft. Kostenlos starten.",
+    "Stundello für Reinigungsbetriebe: Putzpläne je Objekt, Rundgänge mit Foto-Bericht, Kontrollen durch Auftraggeber, Stundenzettel ohne Zettelwirtschaft. Kostenlos starten.",
   alternates: { canonical: "/reinigung" },
   openGraph: {
     type: "website",
@@ -21,26 +19,30 @@ export const metadata: Metadata = {
     title: `Für Reinigungsbetriebe — ${BRAND.name}`,
     description:
       "Putzpläne, Rundgänge, Zeiten — eine App für deinen ganzen Reinigungsbetrieb.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
 const blocks = [
   {
+    ic: "kalender",
     title: "Putzpläne je Objekt",
     text: "Einmal anlegen, was wann wo geputzt wird — die Einsätze und Aufgaben entstehen von selbst, Woche für Woche.",
   },
   {
+    ic: "rundgang",
     title: "Rundgang mit Foto-Bericht",
     text: "Objekt ablaufen, Bereiche abhaken, Fotos dazu — der fertige Bericht geht an dich und auf Wunsch an den Kunden.",
   },
   {
+    ic: "kontrolle",
     title: "Auftraggeber kontrollieren mit",
     text: "Deine Kunden sehen ihre Objekte und dokumentieren eigene Kontrollen — Qualität wird sichtbar, statt behauptet.",
   },
   {
-    title: "Fast ohne Text für die Kräfte",
-    text: "Ein Tipp zum Schichtstart, ein Knopf zum Starten. Kein Handbuch, keine Schulung, keine Zettel.",
+    ic: "wischmop",
+    title: "Fast ohne Text für die Putzfeen",
+    text: "Ein Hinweis zum Schichtstart, ein Klick zum Starten. Kein Handbuch, keine Schulung, keine Zettel.",
   },
 ];
 
@@ -105,13 +107,13 @@ export default function ReinigungPage() {
           <div className="mx-auto grid max-w-3xl items-end gap-6 sm:grid-cols-2">
             <PhoneShot
               src="/screens/kalender.png"
-              alt="Schifta Monats-Kalender mit Putzplänen je Objekt"
+              alt="Stundello Monats-Kalender mit Putzplänen je Objekt"
               eager
               className="translate-y-8"
             />
             <PhoneShot
               src="/screens/heute.png"
-              alt="Schifta Heute-Ansicht einer Reinigungskraft"
+              alt="Stundello Heute-Ansicht einer Putzfee"
               eager
               className="hidden translate-y-16 sm:block"
             />
@@ -123,7 +125,7 @@ export default function ReinigungPage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/photos/reinigung-treppenhaus.jpg"
-            alt="Reinigungskraft bei der Arbeit in einem Treppenhaus"
+            alt="Putzfee bei der Arbeit in einem Treppenhaus"
             width={1600}
             height={900}
             className="aspect-[16/10] w-full object-cover sm:aspect-[21/9]"
@@ -133,28 +135,26 @@ export default function ReinigungPage() {
       </section>
 
       {/* Die vier Stücke für Reinigung */}
-      <section className="border-t border-divider py-16 sm:py-24">
-        <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
+      <section className="un py-16 sm:py-24">
+        <h2>
           Gebaut für den Reinigungs-Alltag.
         </h2>
-        <div className="mt-14 grid gap-4 sm:grid-cols-2">
+        <div className="rg-grid">
           {blocks.map((b) => (
-            <article key={b.title} className="rounded-card bg-fill p-8">
-              <h3 className="text-headline font-bold tracking-tight">{b.title}</h3>
-              <p className="mt-2 text-[15px] leading-[1.55] text-soft">{b.text}</p>
+            <article key={b.title} className="un-karte">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/icons3d/bunt/${b.ic}.png`} alt="" width={48} height={48} loading="lazy" className="rg-ic" />
+              <h3>{b.title}</h3>
+              <p>{b.text}</p>
             </article>
           ))}
+          <article className="un-karte rg-lohn">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icons3d/bunt/geld.png" alt="" width={48} height={48} loading="lazy" className="rg-ic" />
+            <h3>Stundenzettel &amp; Lohn-Export</h3>
+            <p>Zeiten stehen automatisch im Stundenzettel. Der Lohn-Export mit Zuschlägen bereitet alles fürs Lohnbüro vor, aufgeschlüsselt und versandfertig.</p>
+          </article>
         </div>
-
-        <article className="mt-4 rounded-card bg-primary-faint p-8">
-          <h3 className="text-headline font-bold tracking-tight">
-            Stundenzettel & Lohn-Export
-          </h3>
-          <p className="mt-2 max-w-2xl text-[15px] leading-[1.55] text-soft">
-            Zeiten stehen automatisch im Stundenzettel. Der Lohn-Export mit Zuschlägen bereitet
-            alles fürs Lohnbüro vor — aufgeschlüsselt und versandfertig.
-          </p>
-        </article>
       </section>
 
       {/* Wechsel-Band — seit 12.12.2026 (17:10 Uhr) ohne eigene
@@ -164,7 +164,7 @@ export default function ReinigungPage() {
           Bisher ein anderes Tool im Einsatz?
         </h2>
         <p className="mt-5 max-w-2xl text-soft">
-          Schick uns deinen heutigen Plan. Im Wechsel-Check zeigen wir dir, wie er in Schifta aussieht,
+          Schick uns deinen heutigen Plan. Im Wechsel-Check zeigen wir dir, wie er in Stundello aussieht,
           und richten die ersten Objekte mit dir ein. Kostenlos.
         </p>
         <Link href="/wechsel" className="site-link mt-7 inline-block text-[18px] font-bold">

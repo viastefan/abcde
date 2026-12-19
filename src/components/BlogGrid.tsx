@@ -16,7 +16,7 @@ export const GUIDES = [
     href: "/konnektoren",
     img: "/screens/chat.png",
     tag: "KI & Konnektoren",
-    title: "Schifta per MCP in drei Schritten mit deiner KI verbinden",
+    title: "Stundello per MCP in drei Schritten mit deiner KI verbinden",
     date: "Dezember 2026",
   },
   {
@@ -36,7 +36,7 @@ export const GUIDES = [
 export default function BlogGrid({ limit }: { limit?: number }) {
   const items = limit ? GUIDES.slice(0, limit) : GUIDES;
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div className={`blog-grid grid gap-5 sm:grid-cols-2 ${limit ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
       {items.map((g) => (
         <Link
           key={g.href}

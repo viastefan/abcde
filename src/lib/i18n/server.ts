@@ -10,14 +10,16 @@ export async function getServerLang(): Promise<Lang> {
   return pickLang((await headers()).get("accept-language"));
 }
 
+/** Zusammengeführte Wörterbücher: einmal je Server-Instanz gebaut, nicht bei jedem Aufruf (das waren je Seite mehrere tausend Einträge mal vier Sprachen). */
+const ALL = {
+  de: { ...SITE_DICT.de, ...APP_DICT.de },
+  en: { ...SITE_DICT.en, ...APP_DICT.en },
+  pl: { ...SITE_DICT.pl, ...APP_DICT.pl },
+  ru: { ...SITE_DICT.ru, ...APP_DICT.ru },
+};
+
 /** t() für Server-Komponenten. */
 export async function getServerT() {
   const lang = await getServerLang();
-  const all = {
-    de: { ...SITE_DICT.de, ...APP_DICT.de },
-    en: { ...SITE_DICT.en, ...APP_DICT.en },
-    pl: { ...SITE_DICT.pl, ...APP_DICT.pl },
-    ru: { ...SITE_DICT.ru, ...APP_DICT.ru },
-  };
-  return { lang, locale: LANG_LOCALE[lang], t: (key: string, vars?: Record<string, string | number>) => translate(all, lang, key, vars) };
+  return { lang, locale: LANG_LOCALE[lang], t: (key: string, vars?: Record<string, string | number>) => translate(ALL, lang, key, vars) };
 }

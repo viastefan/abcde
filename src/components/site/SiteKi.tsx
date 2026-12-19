@@ -6,7 +6,7 @@ import { useT } from "@/lib/i18n/client";
 import Iris from "../Iris";
 
 /**
- * Schifta KI auf der Website (Stefan, 13.12.2026, 19:05 Uhr): Mittig
+ * Stundello KI auf der Website (Stefan, 13.12.2026, 19:05 Uhr): Mittig
  * vorgestellt, drei Szenen wechseln beim Scrollen — Sagen, Prüfen,
  * Bestätigen. Die Bühne bleibt am Desktop stehen, Farbe und Tiefe
  * wandern mit; am Handy stehen die drei Szenen untereinander.
@@ -67,7 +67,7 @@ export default function SiteKi({ more = true }: { more?: boolean }) {
             <Iris state={shown ? "generating" : "idle"} tone="farben" size={44} />
           </span>
           <h2 id="ki-h" className="kx-h">
-            Schifta <span className="serif-i">KI.</span>{" "}
+            Stundello <span className="serif-i">KI.</span>{" "}
             <span className="kx-soft">{t("site.ki.lead")}</span>
           </h2>
         </div>

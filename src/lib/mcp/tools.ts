@@ -174,6 +174,47 @@ export const MCP_TOOLS: ToolDef[] = [
     },
   },
   {
+    name: "schifta_team_invite",
+    description: "Mitarbeiter einladen: Stundello schickt der Person einen Einladungs-Link per E-Mail, darüber tritt sie der Firma bei. Nur Admins. Lädt immer als Mitarbeiter ein (Admin-Zugang vergibt der Inhaber in der App). Für mehrere Personen mehrfach aufrufen.",
+    inputSchema: {
+      type: "object",
+      required: ["email"],
+      properties: {
+        email: { type: "string", description: "E-Mail der Person" },
+        name: { type: "string", description: "Vorname für die Anrede in der Mail (optional)" },
+        site: { type: "string", description: "Objekt, für das die Person eingeplant wird (optional)" },
+      },
+    },
+    async run(ctx, args) {
+      const fail = (error: string) => ({ ok: false, data: { error }, summary: error });
+      if (!ctx.isAdmin) return fail("Einladen darf die Leitung.");
+      const to = typeof args.email === "string" ? args.email.trim().toLowerCase() : "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to) || to.length > 254) return fail("Bitte eine gültige E-Mail angeben.");
+      if (to === ctx.user.email.toLowerCase()) return fail("Das ist die eigene Adresse.");
+      const { findMember } = await import("../company");
+      if (await findMember(to, ctx.company.id)) return fail(`${to} gehört schon zum Team.`);
+      const { createInvite, markInviteSent } = await import("../invites");
+      const { sendInviteLinkMail } = await import("../mail");
+      const { appBaseUrl } = await import("../appurl");
+      const invite = await createInvite(ctx.company, "worker", { email: ctx.user.email, name: ctx.user.name }, to, cleanText(args.site, 80));
+      const sent = await sendInviteLinkMail({
+        to,
+        companyName: ctx.company.name,
+        inviterName: ctx.user.name,
+        url: `${appBaseUrl()}/einladung/${invite.token}`,
+        greetName: cleanText(args.name, 40),
+        role: "worker",
+      }).catch(() => false);
+      await markInviteSent(invite.token, sent);
+      return {
+        ok: true,
+        data: { email: to, mailSent: sent, expiresAt: invite.expiresAt },
+        summary: sent ? `Einladung an ${to} verschickt` : `Einladung für ${to} angelegt, die Mail ging gerade nicht raus (in der App erneut senden)`,
+        targetEmail: to,
+      };
+    },
+  },
+  {
     name: "schifta_schedule_list",
     description: "Dienstplan-Einsätze einer Person in einem Zeitraum lesen (Standard: ab heute, 14 Tage).",
     inputSchema: {
@@ -310,6 +351,7 @@ export const MCP_TOOLS: ToolDef[] = [
         title: { type: "string", description: "Titel der Aufgabe" },
         date: { type: "string", description: "Tag YYYY-MM-DD (Standard: heute)" },
         dueTime: { type: "string", description: "Fälligkeits-Uhrzeit HH:MM (optional)" },
+        siteName: { type: "string", description: "Objekt der Firma (Name), an dem die Aufgabe anfällt (optional)" },
         note: { type: "string", description: "Kurze Notiz (optional)" },
         priority: { type: "string", enum: ["hoch", "normal"], description: "Priorität der ganzen Aufgabe (nur Admins)" },
         areas: {
@@ -364,6 +406,8 @@ export const MCP_TOOLS: ToolDef[] = [
         ...(s.priority ? { priority: s.priority } : {}),
         ...(s.hint ? { hint: s.hint } : {}),
       }));
+      const wanted = (cleanText(args.siteName, 120) || "").toLowerCase();
+      const site = wanted ? (ctx.company.sites || []).find((x) => x.name.toLowerCase() === wanted) : undefined;
       const task: Task = {
         id: randomUUID(),
         companyId: ctx.company.id,
@@ -373,6 +417,7 @@ export const MCP_TOOLS: ToolDef[] = [
         date: cleanDate(args.date) || todayStr(),
         dueTime: cleanTime(args.dueTime),
         note: cleanText(args.note, 300),
+        ...(site ? { siteName: site.name } : {}),
         ...(ctx.isAdmin && args.priority === "hoch" ? { priority: "hoch" as const } : {}),
         areas,
         createdAt: new Date().toISOString(),
@@ -384,6 +429,30 @@ export const MCP_TOOLS: ToolDef[] = [
         summary: `Aufgabe erstellt: „${title}" für ${target.person.name} · ${areas.length} ${areas.length === 1 ? "Bereich" : "Bereiche"} (${areas.map((a) => a.label).join(", ")})`,
         targetEmail: target.person.email,
       };
+    },
+  },
+  {
+    name: "schifta_site_create",
+    description: "Objekt (Einsatzort) anlegen: Name, Adresse, Hinweis fürs Team. Nur Admins. Für mehrere Objekte mehrfach aufrufen.",
+    inputSchema: {
+      type: "object",
+      required: ["name"],
+      properties: {
+        name: { type: "string", description: "Name des Objekts, z. B. „Praxis Dr. Sommer\"" },
+        address: { type: "string", description: "Straße und Nummer, PLZ Ort (optional)" },
+        note: { type: "string", description: "Hinweis fürs Team, z. B. Schlüssel (optional)" },
+      },
+    },
+    async run(ctx, args) {
+      const fail = (error: string) => ({ ok: false, data: { error }, summary: error });
+      if (!ctx.isAdmin) return fail("Objekte legt die Leitung an.");
+      const name = cleanText(args.name, 80);
+      if (!name) return fail("Das Objekt braucht einen Namen.");
+      const { listSites, NEW_SITE_COLOR, upsertSite } = await import("../sites");
+      if ((await listSites(ctx.company.id)).some((s) => s.name.toLowerCase() === name.toLowerCase())) return fail(`„${name}" gibt es schon.`);
+      const site = await upsertSite(ctx.company.id, { name, color: NEW_SITE_COLOR, address: cleanText(args.address, 200), note: cleanText(args.note, 400) });
+      await (await import("../sitelink")).linkSite(ctx.company.id, { name, address: cleanText(args.address, 160) });
+      return { ok: true, data: { site: { name: site.name, address: site.address } }, summary: `Objekt angelegt: ${site.name}${site.address ? `, ${site.address}` : ""}` };
     },
   },
   {
@@ -411,6 +480,9 @@ export const MCP_TOOLS: ToolDef[] = [
         return { ok: false, data: { error }, summary: error };
       }
       const myEmail = ctx.user.email.toLowerCase();
+      const { talkStop } = await import("../chat-safety");
+      const stop = await talkStop(ctx.company.id, myEmail, person.email, person.name);
+      if (stop) return { ok: false, data: { error: stop }, summary: stop };
       const message = {
         id: randomUUID(),
         companyId: ctx.company.id,
@@ -577,27 +649,30 @@ export const MCP_TOOLS: ToolDef[] = [
   {
     name: "schifta_note_create",
     description:
-      "Eine Notiz mit Bezug anlegen (Hinweis, Schaden, Übergabe oder Frage) — z. B. „Notiz an Praxis Sommer: Fenster im Wartezimmer hat einen Sprung“. Ein Schaden öffnet einen Punkt am Objekt und benachrichtigt den Admin; eine Übergabe sieht die nächste Schicht am Objekt.",
+      "Eine Notiz mit Bezug anlegen (Hinweis, Schaden, Übergabe, Frage oder Besonderes) — z. B. „Notiz an Praxis Sommer: Fenster im Wartezimmer hat einen Sprung“. Ein Schaden öffnet einen Punkt am Objekt und benachrichtigt den Admin; eine Übergabe sieht die nächste Schicht am Objekt. „Besonderes“ ist für alles Auffällige während der Schicht (Dreck, Kot auf dem Boden, Gefahr, Fund): es hängt automatisch an der laufenden Schicht, der Admin wird sofort benachrichtigt. Melde dort jedes Detail, das die Person nennt.",
     inputSchema: {
       type: "object",
       required: ["text"],
       properties: {
         text: { type: "string", description: "Inhalt der Notiz" },
-        kind: { type: "string", enum: ["hinweis", "schaden", "uebergabe", "frage"], description: "Art (Standard: hinweis)" },
+        kind: { type: "string", enum: ["hinweis", "schaden", "uebergabe", "frage", "besonderheit"], description: "Art (Standard: hinweis; Besonderes für Auffälliges in der Schicht)" },
+        topic: { type: "string", enum: ["verschmutzung", "schaden", "gefahr", "fund", "sonstiges"], description: "Nur bei Besonderes: Worum geht es" },
         siteName: { type: "string", description: "Objekt der Firma (Name), falls die Notiz dazu gehört" },
       },
     },
     async run(ctx, args) {
       const { afterNoteCreate, cleanInput, saveNewNote } = await import("../notes");
       const siteName = cleanText(args.siteName, 120);
+      const { runningShiftOf } = await import("../notes");
+      const run = args.kind === "besonderheit" ? await runningShiftOf(ctx.user.email) : null;
       const result = cleanInput(
-        { text: args.text, kind: args.kind, ref: siteName ? { type: "objekt", siteName } : { type: "allgemein" } },
+        { text: args.text, kind: args.kind, topic: args.topic, ref: run ? { type: "schicht", id: run.id, label: run.label, siteName: siteName || run.label } : siteName ? { type: "objekt", siteName } : { type: "allgemein" } },
         (ctx.company.sites || []).map((s) => ({ id: s.id, name: s.name })),
       );
       if ("error" in result) return { ok: false, data: { error: result.error }, summary: result.error };
       const note = await saveNewNote(ctx.company.id, { email: ctx.user.email, name: ctx.user.name }, result.value, true);
       await afterNoteCreate(ctx.company, { email: ctx.user.email, name: ctx.user.name }, note);
-      const kind = { hinweis: "Notiz", schaden: "Schaden", uebergabe: "Übergabe", frage: "Frage" }[note.kind];
+      const kind = { hinweis: "Notiz", schaden: "Schaden", uebergabe: "Übergabe", frage: "Frage", besonderheit: "Besonderes" }[note.kind];
       return {
         ok: true,
         data: { noteId: note.id, kind: note.kind, site: note.ref.siteName || null },
@@ -691,7 +766,7 @@ MCP_TOOLS.push(IMPORT_TOOL);
 MCP_TOOLS.push({
   name: "schifta_report",
   description:
-    "Bericht im Schifta-Dashboard festhalten: was du umgesetzt hast oder gerade tust. Erst mit status \"laeuft\" anlegen, dann mit derselben reportId fortschreiben und am Ende status \"abgeschlossen\" setzen. Kurz, sachlich, auf Deutsch, ohne Geheimnisse.",
+    "Bericht im Stundello-Dashboard festhalten: was du umgesetzt hast oder gerade tust. Erst mit status \"laeuft\" anlegen, dann mit derselben reportId fortschreiben und am Ende status \"abgeschlossen\" setzen. Kurz, sachlich, auf Deutsch, ohne Geheimnisse.",
   inputSchema: {
     type: "object",
     required: ["title"],

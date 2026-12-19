@@ -63,9 +63,9 @@ function icsFile(slotIso: string, title: string, text: string): string {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Schifta//Gespraech//DE",
+    "PRODID:-//Stundello//Gespraech//DE",
     "BEGIN:VEVENT",
-    `UID:${f(s)}-schifta@cleum.vercel.app`,
+    `UID:${f(s)}-stundello@stundello.de`,
     `DTSTAMP:${f(new Date())}`,
     `DTSTART:${f(s)}`,
     `DTEND:${f(e)}`,
@@ -312,7 +312,7 @@ export default function BookingFlow({ open, onClose }: { open: boolean; onClose:
               {t("site.bk.done")} <span className="lead-soft">{t("site.bk.doneSoft", { when: slotLabel })}</span>
             </h2>
             <div className="mt-8 flex flex-wrap gap-2">
-              <a href={ics} download="schifta-gespraech.ics" className="bk-next">
+              <a href={ics} download="stundello-gespraech.ics" className="bk-next">
                 {t("site.bk.ics")}
               </a>
               <button type="button" onClick={onClose} className="bk-ghost">

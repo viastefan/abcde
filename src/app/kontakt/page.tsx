@@ -4,10 +4,10 @@ import { BRAND } from "@/lib/brand";
 import SiteNav from "@/components/SiteNav";
 import SiteChat from "@/components/SiteChat";
 import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
-import { KontaktAnliegen, KontaktHeroButtons } from "@/components/KontaktActions";
+import { KontaktWege } from "@/components/KontaktActions";
 import { getServerT } from "@/lib/i18n/server";
+import { SITE_URL } from "@/lib/siteurl";
 
-const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app").replace(/\/$/, "");
 
 const OG_LOCALE = { de: "de_DE", en: "en_GB", pl: "pl_PL", ru: "ru_RU" } as const;
 
@@ -24,14 +24,15 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: BRAND.name,
       title: `${t("site.kontakt.metaTitle")} — ${BRAND.name}`,
       description: t("site.kontakt.ogDesc"),
-      images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
+      images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
     },
   };
 }
 
 const FACES = [
   { name: "Stefan", src: "/images/stefan-480w.webp", pos: "50% 25%" },
-  { name: "Ramon", src: "/images/team-hardware-480w.webp", pos: "50% 30%" },
+  { name: "Ramon", src: "/images/ramon-960w.webp", pos: "50% 30%" },
+  { name: "Kerstin", src: "/images/kerstin-800w.webp", pos: "50% 22%" },
 ] as const;
 
 const FAKTEN: { k: string; href?: string }[] = [
@@ -40,11 +41,6 @@ const FAKTEN: { k: string; href?: string }[] = [
   { k: "site.kontakt.f3", href: "/sicherheit" },
 ];
 
-const SCHRITTE = [
-  { n: "1", k: "site.kontakt.s1" },
-  { n: "2", k: "site.kontakt.s2" },
-  { n: "3", k: "site.kontakt.s3" },
-];
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -68,7 +64,7 @@ export default async function KontaktPage() {
     <div className={siteScopeClass}>
       <main className="w-full">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <SiteNav />
+        <SiteNav infoBar />
 
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
           <section className="pb-16 pt-32 sm:pb-24 sm:pt-40">
@@ -90,42 +86,13 @@ export default async function KontaktPage() {
             <p className="mt-5 max-w-xl text-[18px] leading-[1.5] text-soft">
               {t("site.kontakt.text")}
             </p>
-            <KontaktHeroButtons />
+            <KontaktWege />
           </section>
 
-          <section className="py-16 sm:py-24">
-            <h2 className="max-w-3xl">{t("site.kontakt.anliegenH2")}</h2>
-            <KontaktAnliegen />
-          </section>
-
-          <section className="py-16 sm:py-24">
-            <h2 className="max-w-3xl">{t("site.kontakt.chatH2")}</h2>
-            <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-              {SCHRITTE.map((s) => (
-                <div key={s.n}>
-                  <div aria-hidden className="font-bold leading-none tracking-tight tabular-nums" style={{ fontSize: 56, opacity: 0.22 }}>{s.n}</div>
-                  <h3 className="mt-4">{t(`${s.k}.title`)}</h3>
-                  <p className="mt-2 text-soft">{t(`${s.k}.text`)}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="py-16 sm:py-24">
-            <h2 className="max-w-3xl">{t("site.kontakt.faktenH2")}</h2>
-            <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-              {FAKTEN.map((f) => (
-                <div key={f.k}>
-                  <h3>{t(`${f.k}.title`)}</h3>
-                  <p className="mt-2 text-soft">{t(`${f.k}.text`)}</p>
-                  {f.href && (
-                    <Link href={f.href} className="mt-3 inline-flex text-[15px] font-bold transition hover:opacity-70">
-                      {t("site.kontakt.f3.link")}
-                    </Link>
-                  )}
-                </div>
-              ))}
-            </div>
+          <section className="kw-fakten">
+            {FAKTEN.map((f) => (
+              <p key={f.k}><b>{t(`${f.k}.title`)}</b> {t(`${f.k}.text`)}</p>
+            ))}
           </section>
 
           <section className="py-20 text-center sm:py-32">

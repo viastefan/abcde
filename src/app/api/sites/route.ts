@@ -3,8 +3,9 @@ import { after, NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfOwner, companyOfUser , adminCompanyOf } from "@/lib/company";
 import { storePhoto } from "@/lib/photos";
-import { fillStreetImages, listSites, upsertSite } from "@/lib/sites";
+import { autoImageNow, fillStreetImages, listSites, shownImage, siteSlug, STOCK_IMAGES, stockFor, upsertSite } from "@/lib/sites";
 import { currentUser } from "@/lib/session";
+import { linkSite } from "@/lib/sitelink";
 
 /**
  * Objekte (Sites): Firmenmitglieder lesen die Objekt-Daten (Bild +
@@ -13,37 +14,61 @@ import { currentUser } from "@/lib/session";
  */
 export async function GET() {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ sites: [] });
-  const sites = (await listSites(company.id)).map((s) => ({ ...s, imageUrl: s.imageUrl || (s.imageUrl === "" ? undefined : s.autoImageUrl) }));
+  const sites = (await listSites(company.id)).map((s) => ({ ...s, imageUrl: shownImage(s), imageOff: s.imageUrl === "" || undefined }));
+  // Objekte ohne eigenen Datensatz (Firma angelegt, Import, Demo) zeigen trotzdem ein passendes Bild.
+  const have = new Set(sites.map((s) => s.slug));
+  for (const k of company.sites || []) {
+    const slug = siteSlug(k.name || "");
+    const address = k.address || [k.street, [k.zip, k.city].filter(Boolean).join(" ")].filter(Boolean).join(", ") || undefined;
+    if (slug && !have.has(slug)) sites.push({ name: k.name, slug, address, imageUrl: address ? stockFor(k.name) : undefined, imageOff: undefined, updatedAt: "" });
+  }
   // Ohne Karten-Schlüssel gar nicht erst fragen, sonst gälte die Adresse als geprüft.
   if (process.env.GOOGLE_MAPS_API_KEY || process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY) after(() => fillStreetImages(company.id, company.sites || []).catch(() => undefined));
   return NextResponse.json({ sites });
 }
 
+/** Nur Punkte im DACH-Raum, sonst wird die Adresse selbst nachgeschlagen. */
+function readSpot(v?: { lat?: unknown; lng?: unknown; street?: unknown; zip?: unknown; city?: unknown }) {
+  const lat = Number(v?.lat), lng = Number(v?.lng);
+  if (!v || !(lat > 45.5 && lat < 55.5 && lng > 5.5 && lng < 17.5)) return undefined;
+  const t = (x: unknown, n: number) => (typeof x === "string" && x.trim() ? x.trim().slice(0, n) : undefined);
+  return { lat, lng, street: t(v.street, 120), zip: t(v.zip, 10), city: t(v.city, 80) };
+}
+
 async function runPost(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me || me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+  if (!me || me.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
   const company = await adminCompanyOf(me);
-  if (!company) return NextResponse.json({ error: "Keine Firma." }, { status: 404 });
+  if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 404 });
   const body = (await req.json().catch(() => null)) as {
     name?: string;
     address?: string;
     note?: string;
+    /** Gewählter Treffer der Adresssuche. */
+    spot?: { lat?: unknown; lng?: unknown; street?: unknown; zip?: unknown; city?: unknown };
     icon?: string;
     color?: string;
     imageDataUrl?: string;
+    /** "auto" (Bild vom Ort), "none" (nur das Zeichen) oder "stock:<name>" (Avens Zuordnung). */
+    image?: string;
   } | null;
   const name = String(body?.name || "").trim();
   if (!name) return NextResponse.json({ error: "Objekt-Name fehlt." }, { status: 400 });
-  let imageUrl: string | undefined;
+  let imageUrl: string | null | undefined;
+  const stock = /^stock:([a-z0-9-]+)$/.exec(String(body?.image || ""))?.[1];
+  if (body?.image === "auto") imageUrl = null;
+  else if (body?.image === "none") imageUrl = "";
+  else if (stock && STOCK_IMAGES.has(stock)) imageUrl = `/photos/${stock}.jpg`;
   if (body?.imageDataUrl) {
     imageUrl = await storePhoto(`tmax/sites/${company.id}`, body.imageDataUrl);
+    if (!imageUrl) return NextResponse.json({ error: "Dieses Bild geht nicht. Nimm ein anderes Foto." }, { status: 400 });
   }
   const site = await upsertSite(company.id, {
     name,
@@ -51,9 +76,13 @@ async function runPost(req: Request) {
     note: body?.note,
     icon: body?.icon,
     color: body?.color,
-    ...(imageUrl ? { imageUrl } : {}),
+    ...(imageUrl !== undefined ? { imageUrl } : {}),
   });
-  return NextResponse.json({ site });
+  await linkSite(company.id, { name, address: body?.address, spot: readSpot(body?.spot) });
+  // Adresse erkannt oder importiert: Aven holt das Außenbild gleich (Google), sonst passt es nach Branche.
+  if (!site.imageUrl && site.imageUrl !== "") await autoImageNow(company.id, name, site.address);
+  const fresh = (await listSites(company.id)).find((x) => x.slug === site.slug) || site;
+  return NextResponse.json({ site: { ...fresh, imageUrl: shownImage(fresh), imageOff: fresh.imageUrl === "" || undefined } });
 }
 
 export const POST = logged("objekt", runPost, (b) => `Objekt gespeichert${von(b.name, (b.site as Record<string, unknown>)?.name)}`);

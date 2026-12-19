@@ -1,3 +1,5 @@
+import { logShiftCheck } from "@/lib/protection";
+import { healSites } from "@/lib/sitelink";
 import { randomUUID } from "crypto";
 import { NextResponse, after } from "next/server";
 import { after as runAfter } from "next/server";
@@ -13,6 +15,7 @@ import { currentUser } from "@/lib/session";
 import { employerOf } from "@/lib/shift-request";
 import { storePhoto } from "@/lib/photos";
 import { deleteJson, listJson, putJson } from "@/lib/store";
+import { scopeTo } from "@/lib/employers";
 import { isMonthLocked } from "@/lib/terms";
 import { normalizeShift } from "@/lib/normalize";
 import { formatDuration, netMs } from "@/lib/types";
@@ -88,7 +91,7 @@ function cleanGeo(input: unknown): GeoPoint | undefined {
     typeof g.accuracy === "number" && Number.isFinite(g.accuracy) && g.accuracy >= 0 && g.accuracy <= 100000
       ? g.accuracy
       : undefined;
-  return { lat: g.lat, lng: g.lng, accuracy, at: new Date().toISOString() };
+  return { lat: g.lat, lng: g.lng, accuracy, ...((input as { simulated?: unknown }).simulated === true ? { simulated: true } : {}), at: new Date().toISOString() };
 }
 
 /**
@@ -128,8 +131,14 @@ async function storeStoryPhoto(email: string, shiftId: string, dataUrl: unknown)
 
 export async function GET() {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
-  const shifts = (await listJson<Shift>(shiftPrefix(user.email))).map(normalizeShift);
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
+  const all = (await listJson<Shift>(shiftPrefix(user.email))).map(normalizeShift);
+  // Mehrere Arbeitgeber: der Stundenzettel zeigt nur die Schichten des gewählten Betriebs (17.12.2026, vorher alle gemischt).
+  // Eine noch laufende Schicht bleibt immer sichtbar, sonst ließe sie sich nach dem Wechsel nicht beenden.
+  const me = await findUser(user.email);
+  const company = me ? await companyOfUser(me) : null;
+  const mine = me && company ? scopeTo(company.id, me, all) : all;
+  const shifts = all.filter((s) => !s.endAt || mine.includes(s));
   shifts.sort((a, b) => b.startAt.localeCompare(a.startAt));
   return NextResponse.json({ shifts });
 }
@@ -159,6 +168,9 @@ async function gameFeedbackForStop(user: SessionUser, shift: Shift): Promise<Awa
       const plan = ph * 60 + pm;
       onTime = actual <= plan + 5 && actual >= plan - 45;
     }
+    // Punkte nur für echte Arbeit: an einem Objekt und mindestens 15 Minuten (Stefan, 16.12.2026).
+    const ms = new Date(shift.endAt || Date.now()).getTime() - new Date(shift.startAt).getTime();
+    if (!shift.label?.trim() || ms < 15 * 60_000) return null;
     const done = await awardShiftDone({
       companyId: company.id,
       userEmail: user.email,
@@ -197,7 +209,7 @@ async function gameFeedbackForStop(user: SessionUser, shift: Shift): Promise<Awa
 
 export async function POST(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const existing = await listJson<Shift>(shiftPrefix(user.email));
   if (existing.some((s) => s.status === "running" || s.status === "paused")) {
@@ -237,6 +249,18 @@ export async function POST(req: Request) {
     ? (await listEntries(user.email).catch(() => [])).find((e) => e.date === berlinDateStr(new Date(shift.startAt)) && (e.label || e.title || "").trim().toLowerCase() === place)
     : undefined;
   const company = me ? (plan?.companyId ? await employerOf(me, plan) : null) || (await companyOfUser(me)) : null;
+  // Erst das Objekt, dann die Schicht (Stefan, 16.12.2026). Offline Erfasstes
+  // geht nie verloren: das wird trotzdem angenommen.
+  if (company && !shift.offline && !(company.sites || []).length && !(await healSites(company)).sites?.length) {
+    const lead = company.ownerEmail === user.email.toLowerCase() || me?.memberRole === "admin";
+    return NextResponse.json({ error: lead ? "Leg zuerst ein Objekt an, dann kannst du die Schicht starten." : "Es gibt noch kein Objekt. Deine Leitung legt zuerst eins an.", reason: "no-site" }, { status: 409 });
+  }
+  // Gibt es Objekte, gehört jede Schicht zu einem (Stefan, 16.12.2026). Eins allein nimmt der Server von selbst.
+  if (company && !shift.label) {
+    const names = (company.sites || []).map((s) => s.name).filter(Boolean);
+    if (names.length === 1) shift.label = names[0];
+    else if (names.length && !shift.offline) return NextResponse.json({ error: "Wähle zuerst das Objekt, an dem du arbeitest.", reason: "pick-site" }, { status: 409 });
+  }
   if (company) shift.companyId = company.id;
   const flag = evaluateGeoFlag({ sites: company?.sites, label: shift.label, geo: shift.startGeo, at: "start" });
   if (flag) shift.geoFlag = flag;
@@ -285,7 +309,7 @@ export async function POST(req: Request) {
 /** pause | resume | stop | edit | delete | addStory | driveStart | driveStop | addDrive | sign */
 export async function PATCH(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const id = String(body.id || "");
   const action = String(body.action || "");
@@ -540,6 +564,7 @@ export async function PATCH(req: Request) {
         `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Start-Ort erfasst" : ""} · Orts-Hinweis: ${flag.distanceM} m von ${flag.siteName} entfernt (Radius ${flag.radiusM} m)`,
       );
       await flagAdmin({ me: user, company, flag });
+      after(() => logShiftCheck(user, shift));
       const game = await gameFeedbackForStop(user, shift);
       return NextResponse.json({ shift, ...sealOf(entry), ...(game ? { game } : {}) });
     }
@@ -568,6 +593,7 @@ export async function PATCH(req: Request) {
     // eigene Handy und an den Admin — je nach Push-Einstellungen. Die
     // Person selbst bekommt nur den Push, der Admin zusätzlich den
     // Eintrag in seinen Hinweisen. Fehler blockieren den Stopp nie.
+    after(() => logShiftCheck(user, shift));
     after(async () => {
       const dur = formatDuration(netMs(shift));
       const where = shift.label ? ` · ${shift.label}` : "";

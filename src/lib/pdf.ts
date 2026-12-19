@@ -543,7 +543,7 @@ export async function clientReportPdf(input: {
 /* ── Allgemeiner Listen-Bericht (Downloads im Konto, 13.12.2026) ─────── */
 
 /** Helvetica (WinAnsi) kennt nur Latin-1 + wenige Zeichen — Rest ersetzen. */
-function pdfSafe(text: string): string {
+export function pdfSafe(text: string): string {
   return text
     .replace(/[→⇒➜]/g, "->")
     .replace(/[←]/g, "<-")

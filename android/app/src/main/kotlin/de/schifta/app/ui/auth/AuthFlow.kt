@@ -1,6 +1,26 @@
 package de.schifta.app.ui.auth
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.LaunchedEffect
+import de.schifta.app.core.GoogleLogin
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import de.schifta.app.ui.components.LogoLoader
+import de.schifta.app.ui.components.isCalm
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -30,11 +50,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.schifta.app.R
 import de.schifta.app.ui.Intents
@@ -49,6 +67,8 @@ import de.schifta.app.ui.components.ScreenPadding
 import de.schifta.app.ui.components.TextKey
 import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.theme.Schifta
+import de.schifta.app.ui.theme.verlauf
+import androidx.compose.ui.graphics.luminance
 import kotlinx.coroutines.launch
 
 @Composable
@@ -69,6 +89,7 @@ fun AuthFlow(vm: MainViewModel) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WelcomeScreen(vm: MainViewModel, onLogin: () -> Unit) {
     val c = Schifta.colors
@@ -78,40 +99,62 @@ private fun WelcomeScreen(vm: MainViewModel, onLogin: () -> Unit) {
     var demoBusy by rememberSaveable { mutableStateOf(false) }
     var demoError by rememberSaveable { mutableStateOf<String?>(null) }
 
-    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+    // Wie auf dem iPhone: das S malt sich, dann kommt der Satz Wort für Wort, dann die Tasten.
+    val calm = isCalm()
+    var stage by rememberSaveable { mutableIntStateOf(if (calm) 3 else 0) }
+    LaunchedEffect(Unit) {
+        while (stage < 3) {
+            delay(if (stage == 0) 1_150 else 650)
+            stage++
+        }
+    }
+    val words = stringResource(R.string.welcome_claim)
+    val title = with(LocalDensity.current) { if (fontScale > 1.3f) 34.dp.toSp() * fontScale.coerceAtMost(1.6f) else 46.dp.toSp() }
+
+    BoxWithConstraints(Modifier.fillMaxSize().verlauf(dark = c.paper.luminance() < 0.5f, veil = 0.4f).clipToBounds().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        val wide = maxWidth > maxHeight
+        val mark = if (wide) maxHeight * 0.6f else minOf(maxWidth * 0.66f, (maxHeight - 345.dp) * 0.72f).coerceAtLeast(96.dp)
+        // Das S malt sich groß in einem Zug, mittig über dem Satz.
+        Box(
+            Modifier
+                .align(if (wide) Alignment.CenterEnd else Alignment.TopCenter)
+                .then(if (wide) Modifier.fillMaxWidth(0.4f).fillMaxHeight() else Modifier.fillMaxWidth().height((maxHeight - 345.dp).coerceAtLeast(120.dp))),
+            contentAlignment = Alignment.Center,
+        ) { LogoLoader(mark, once = true) }
         Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .align(Alignment.BottomStart)
+                .fillMaxWidth(if (wide) 0.6f else 1f)
+                .heightIn(max = maxHeight)
                 .verticalScroll(rememberScrollState())
-                .heightIn(min = maxHeight)
-                .padding(horizontal = ScreenPadding, vertical = 24.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
+                .padding(horizontal = ScreenPadding)
+                .padding(top = 24.dp, bottom = 6.dp),
         ) {
-            Column(Modifier.padding(top = 72.dp)) {
-                Text(
-                    stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.displayMedium,
-                    color = c.accent,
-                    modifier = Modifier.semantics { heading() },
-                )
-                VSpace(12.dp)
-                Text(stringResource(R.string.welcome_title), style = MaterialTheme.typography.headlineMedium, color = c.ink)
-                VSpace(12.dp)
-                Text(stringResource(R.string.welcome_text), style = MaterialTheme.typography.bodyLarge, color = c.soft)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(11.dp),
+                modifier = Modifier.clearAndSetSemantics { contentDescription = words; heading() },
+            ) {
+                words.split(' ').forEachIndexed { i, word ->
+                    val shown by animateFloatAsState(if (stage >= 1) 1f else 0f, spring(0.8f, 110f, 0.001f), label = "wort")
+                    val k = ((shown * 1.9f) - i * 0.22f).coerceIn(0f, 1f)
+                    Text(
+                        word,
+                        style = MaterialTheme.typography.displayMedium.copy(fontSize = title, lineHeight = title * 1.04f),
+                        color = c.ink,
+                        maxLines = 1,
+                        modifier = Modifier.graphicsLayer { alpha = k; translationY = (1 - k) * 34.dp.toPx() },
+                    )
+                }
             }
-            Column(Modifier.padding(top = 32.dp)) {
-                PrimaryButton(stringResource(R.string.login_with_email), onLogin)
-                VSpace(4.dp)
-                TextKey(stringResource(R.string.demo_view), { demoError = null; demoSheet = true }, Modifier.fillMaxWidth())
-                VSpace(8.dp)
-                Text(
-                    stringResource(R.string.welcome_privacy_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = c.soft,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            val keys by animateFloatAsState(if (stage >= 3) 1f else 0f, spring(0.86f, 120f, 0.001f), label = "tasten")
+            Column(
+                Modifier.padding(top = 26.dp).graphicsLayer { alpha = keys; translationY = (1 - keys) * 44.dp.toPx() },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                PrimaryButton(stringResource(R.string.login_title), onLogin)
+                VSpace(12.dp)
+                QuietButton(stringResource(R.string.demo_view), { demoError = null; demoSheet = true }, Modifier.fillMaxWidth().heightIn(min = 60.dp))
+                Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     TextKey(stringResource(R.string.privacy), { Intents.openUrl(context, Intents.PRIVACY_URL) }, color = c.soft)
                     TextKey(stringResource(R.string.imprint), { Intents.openUrl(context, Intents.IMPRINT_URL) }, color = c.soft)
                 }
@@ -172,6 +215,10 @@ private fun LoginPage(vm: MainViewModel, onClose: () -> Unit) {
         is UiText.Plain -> t.text
         is UiText.Res -> context.getString(t.id)
     }
+
+    var google by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { google = vm.googleAvailable() }
+    val googleError by vm.googleError.collectAsState()
 
     val cleanEmail = email.trim().lowercase()
     val emailOk = cleanEmail.length in 5..254 && cleanEmail.contains("@") && cleanEmail.substringAfterLast("@").contains(".")
@@ -241,12 +288,16 @@ private fun LoginPage(vm: MainViewModel, onClose: () -> Unit) {
                     enabled = !busy,
                 )
             }
-            error?.let {
+            (error ?: googleError?.let { text(it) })?.let {
                 VSpace(12.dp)
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = c.danger)
             }
             VSpace(20.dp)
             PrimaryButton(stringResource(R.string.send_code), sendCode, enabled = emailOk && (!needName || name.isNotBlank()), loading = busy)
+            if (google) {
+                VSpace(12.dp)
+                QuietButton(stringResource(R.string.google_button), { GoogleLogin.start(context) }, Modifier.fillMaxWidth().heightIn(min = 60.dp), enabled = !busy)
+            }
         } else {
             Text(info ?: stringResource(R.string.code_sent, cleanEmail), style = MaterialTheme.typography.bodyLarge, color = c.soft)
             VSpace(20.dp)

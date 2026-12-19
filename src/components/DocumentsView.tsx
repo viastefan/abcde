@@ -7,6 +7,7 @@
  * nur ihre Dokumente. Die Vertrags-Stammdaten (Sätze, Laufzeiten)
  * bleiben der eigene Bereich „Verträge" daneben.
  */
+import Agreements from "./Agreements";
 import { useCallback, useEffect, useRef, useState } from "react";
 import PageAction from "./PageAction";
 import {
@@ -115,11 +116,12 @@ export default function DocumentsView() {
   }
 
   if (!hasCompany && documents !== null) {
-    return <EmptyState title="Noch keine Firma. Dokumente gehören zu deiner Firma." />;
+    return <EmptyState icon="dokumente" title="Noch keine Firma. Dokumente gehören zu deiner Firma." />;
   }
 
   return (
     <div>
+      <Agreements quiet={isAdmin} />
       {isAdmin && !showForm && (
         <PageAction onClick={() => setShowForm(true)} icon="upload">
           Hochladen
@@ -186,7 +188,7 @@ export default function DocumentsView() {
       <div className="mt-6 flex flex-col gap-3">
         {documents === null && <SkeletonRows rows={3} />}
         {documents?.length === 0 && (
-          <EmptyState title={isAdmin ? "Keine Dokumente. Lade das erste Dokument hoch." : "Keine Dokumente. Für dich ist noch nichts freigegeben."} />
+          <EmptyState icon="dokumente" title={isAdmin ? "Keine Dokumente. Lade das erste Dokument hoch." : "Keine Dokumente. Für dich ist noch nichts freigegeben."} />
         )}
         {documents?.map((d) => (
           <article key={d.id} className="rounded-card bg-white px-5 py-4 ring-1 ring-line">

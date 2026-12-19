@@ -1,4 +1,4 @@
-# Schifta für iOS: App Store Connect und App Review
+# Stundello für iOS: App Store Connect und App Review
 
 Stand: 13. Dezember 2026. Dieses Dokument sagt, was in App Store Connect
 einzutragen ist, welche Richtlinie durch welche Datei erfüllt wird und was
@@ -9,21 +9,74 @@ kompiliert**; siehe den letzten Abschnitt.
 
 | Feld | Eintrag |
 |---|---|
-| Name | Schifta |
-| Bundle-ID | `de.schifta.app` |
+| Name | Stundello |
+| Bundle-ID | `de.stundello.app` |
 | Primäre Sprache | Deutsch |
 | Weitere Sprachen der App | Englisch, Polnisch, Russisch |
 | Kategorie | Wirtschaft (zweite Kategorie: Produktivität) |
 | Geräte | nur iPhone, Hochformat |
 | Preis | kostenlos, keine In-App-Käufe |
-| Datenschutz-URL | https://cleum.vercel.app/datenschutz |
-| Support-URL | https://cleum.vercel.app/impressum (Kontakt: stefandirnberger@viawen.com) |
-| Marketing-URL | https://cleum.vercel.app (freiwillig) |
+| Datenschutz-URL | https://stundello.de/datenschutz |
+| Support-URL | https://stundello.de/impressum (Kontakt: stefandirnberger@viawen.com) |
+| Marketing-URL | https://stundello.de (freiwillig) |
 | Urheberrecht | Name des Anbieters laut Impressum |
 
 Vor der Einreichung prüfen: Beide Adressen müssen ohne Anmeldung erreichbar
 sein. Zieht die Web-App auf eine eigene Domain um, die drei Adressen in
-`Schifta/AppConfig.swift` und hier anpassen.
+`Stundello/AppConfig.swift` und hier anpassen.
+
+### Beschreibung
+
+Der Hinweis auf das Sprachmodell steht dezent am Schluss. In der App fragt Aven weiterhin
+einmal um Erlaubnis und nennt Anthropic beim Namen: das verlangt Apple (Richtlinie 5.1.2).
+
+**Deutsch**
+
+> Stundello ist für Reinigungsfirmen und ihre Teams. Ein Tipp startet die Schicht, ein Tipp beendet sie.
+>
+> Für dein Team
+> • Arbeitszeit mit Pause, auch ohne Standort
+> • Dein Plan mit Adresse und Hinweisen
+> • Aufgaben abhaken, Raum für Raum
+> • Chat mit Fotos, Dateien und Gruppen je Objekt
+> • Urlaub und Krankheit melden, Verdienst ansehen
+>
+> Für die Leitung
+> • Sehen, wer gerade arbeitet
+> • Zeiten prüfen und freigeben
+> • Objekte, Schlüssel, Geräte und Material an einem Ort
+> • Kontrollen, Formulare, Verträge und Rechnungen
+>
+> Dein Standort
+> Stundello fragt nur beim Start und Ende einer Schicht, und nur wenn du zustimmst. Nie im Hintergrund.
+>
+> Deutsch, Englisch, Polnisch und Russisch. Ohne Werbung. Zum Ausprobieren gibt es eine Demo ohne Konto.
+>
+> Aven, dein Assistent, nutzt nur mit deiner Erlaubnis ein Sprachmodell von Anthropic in den USA. Mehr dazu: stundello.de/datenschutz
+
+**Englisch**
+
+> Stundello is for cleaning companies and their teams. One tap starts the shift, one tap ends it.
+>
+> For your team
+> • Working time with breaks, also without location
+> • Your rota with address and notes
+> • Tick off tasks, room by room
+> • Chat with photos, files and a group per site
+> • Report holiday and sickness, see your earnings
+>
+> For managers
+> • See who is working right now
+> • Check and approve times
+> • Sites, keys, devices and supplies in one place
+> • Inspections, forms, contracts and invoices
+>
+> Your location
+> Stundello only asks at the start and end of a shift, and only if you agree. Never in the background.
+>
+> German, English, Polish and Russian. No ads. Try the demo without an account.
+>
+> Aven, your assistant, uses a language model from Anthropic in the USA, only with your permission. More: stundello.de/datenschutz
 
 ### Export-Compliance
 
@@ -48,8 +101,9 @@ Fragebogen für Chat-Funktionen keine höhere Stufe verlangt.
 
 ### Datenschutz-Angaben („App Privacy“)
 
-Grundlage sind die wirklichen Datenflüsse der App (alles geht nur an die
-eigene API, kein Drittanbieter-SDK, keine Werbung, keine Analyse):
+Stand 16.12.2026. Die App spricht mit der eigenen API; Aven gibt Fragen nur mit
+Erlaubnis an ein Sprachmodell weiter (Vercel, Anthropic). Karten kommen von
+Apple und Google. Kein Werbe- oder Analyse-SDK:
 
 Tracking: **Nein**. Daten werden erhoben: **Ja**, und zwar:
 
@@ -57,13 +111,20 @@ Tracking: **Nein**. Daten werden erhoben: **Ja**, und zwar:
 |---|---|---|---|---|
 | Kontaktinformationen: E-Mail-Adresse | Anmeldung per Code | Ja | Nein | App-Funktionalität |
 | Kontaktinformationen: Name | Name im Konto, sichtbar im Team | Ja | Nein | App-Funktionalität |
+| Kontaktinformationen: Physische Adresse | Anschrift, nur zum Freischalten im Marktplatz | Ja | Nein | App-Funktionalität |
 | Standort: Genauer Standort | nur im Moment von Start und Ende einer Schicht, nur mit Erlaubnis | Ja | Nein | App-Funktionalität |
 | Nutzerinhalte: Andere Nutzerinhalte | Chat-Nachrichten, abgehakte Aufgaben, Arbeitszeiten | Ja | Nein | App-Funktionalität |
+| Standort: Ungefährer Standort | Marktplatz schätzt die Stadt aus der IP-Adresse | Ja | Nein | App-Funktionalität |
+| Nutzerinhalte: Fotos oder Videos | Profilbild, Rundgang, Chat, Belege, Geräte | Ja | Nein | App-Funktionalität |
+| Nutzerinhalte: E-Mails oder Textnachrichten | Chat im Team und zu Aufträgen | Ja | Nein | App-Funktionalität |
+| Nutzerinhalte: Audiodaten | Gespräch mit Aven, Apple wandelt es in Text um, keine Speicherung | Ja | Nein | App-Funktionalität |
+| Finanzdaten: Andere Finanzdaten | Stundenlohn, Verdienst, Wunschlohn; im Marktplatz Steuernummer und Steuer-ID, nur zum Freischalten | Ja | Nein | App-Funktionalität |
+| Kennungen: Geräte-ID | Push-Kennung von Apple, sobald Push eingeschaltet ist | Ja | Nein | App-Funktionalität |
 | Kennungen: Nutzer-ID | Konto und Sitzung (Cookie) | Ja | Nein | App-Funktionalität |
 
-Nicht erhoben: Fotos, Kontakte, Gesundheit, Finanzdaten, Suchverlauf,
-Nutzungsdaten für Analyse, Diagnosedaten, Geräte-ID. Dasselbe steht in
-`Schifta/PrivacyInfo.xcprivacy`; beide müssen übereinstimmen.
+Nicht erhoben: Kontakte, Suchverlauf, Nutzungsdaten für Analyse, Diagnosedaten.
+Krankmeldungen enthalten nur den Zeitraum, keine Gesundheitsdaten. Dasselbe steht in
+`Stundello/PrivacyInfo.xcprivacy`; beide müssen übereinstimmen.
 
 Ehrlicher Hinweis: Wer in den Chat-Nachrichten eine eigene Zeile
 „Nutzerinhalte: E-Mails oder Textnachrichten“ ankreuzen möchte, kann das
@@ -74,7 +135,7 @@ tun; dann denselben Typ im Privacy-Manifest ergänzen.
 Anmeldung erforderlich: Ja. Kein Passwort nötig. Text für das Feld
 „Notes“ (auf Englisch einreichen):
 
-> Schifta is a time tracking and shift planning app for cleaning
+> Stundello is a time tracking and shift planning app for cleaning
 > companies. Accounts sign in with a one-time code sent by email; there is
 > no password and no third-party sign-in.
 >
@@ -112,31 +173,29 @@ so schnell bearbeitet werden. Sonst den Satz anpassen.
 
 | Richtlinie | Anforderung | Erfüllt durch |
 |---|---|---|
-| 5.1.1(v) | Konto in der App löschen | `Schifta/Views/SettingsView.swift` (`DeleteAccountSheet`): Mehr, Deine Daten, „Konto löschen“, Bestätigung mit der eigenen E-Mail, `POST /api/privacy` mit `action: "deleteAccount"`, danach Abmeldung (`AppState.leaveAfterDeletion`). Wer eine Firma führt, stellt einen Antrag mit 30 Tagen Frist; Stand und „Antrag zurücknehmen“ stehen in derselben Ansicht |
+| 5.1.1(v) | Konto in der App löschen | `Stundello/Views/SettingsView.swift` (`DeleteAccountSheet`): Mehr, Deine Daten, „Konto löschen“, Bestätigung mit der eigenen E-Mail, `POST /api/privacy` mit `action: "deleteAccount"`, danach Abmeldung (`AppState.leaveAfterDeletion`). Wer eine Firma führt, stellt einen Antrag mit 30 Tagen Frist; Stand und „Antrag zurücknehmen“ stehen in derselben Ansicht |
 | 5.1.1(i) | Datenschutzerklärung in der App und vor der Anmeldung | `WelcomeView.swift` (Links Datenschutz und Impressum auf dem ersten Bildschirm), `LoginView.swift` („Datenschutz lesen“), `SettingsView.swift` (Rechtliches und Hilfe) |
-| 5.1.1(ii), 5.1.2 | Nur erklärte Berechtigungen, Funktion auch ohne | `project.yml`: einzig `NSLocationWhenInUseUsageDescription`, übersetzt in `*.lproj/InfoPlist.strings`. Erklärung vor der System-Frage: `LocationIntroSheet` in `HomeView.swift`. Ohne Erlaubnis startet die Schicht ohne Standort (`AppState.startShift`). Keine Kamera, keine Fotos, keine Kontakte, kein Mikrofon |
+| 5.1.1(ii), 5.1.2 | Nur erklärte Berechtigungen, Funktion auch ohne | `project.yml`: einzig `NSLocationWhenInUseUsageDescription`, übersetzt in `*.lproj/InfoPlist.strings`. Erklärung vor der System-Frage: `LocationIntroSheet` in `HomeView.swift`. Einwilligung vor dem Sprachmodell: `AvenConsent.swift`. Ohne Erlaubnis startet die Schicht ohne Standort (`AppState.startShift`). Kamera, Mikrofon und Spracherkennung fragt das System erst beim ersten Benutzen. Keine Kontakte |
 | 5.1.1 Datenexport | Auskunft über eigene Daten | `SettingsView.swift`: „Meine Daten exportieren“, `POST /api/privacy` mit `action: "export"`, Datei zum Teilen |
-| Privacy-Manifest | Datentypen und Gründe für geschützte APIs | `Schifta/PrivacyInfo.xcprivacy`: Tracking aus, fünf Datentypen wie oben, `NSPrivacyAccessedAPICategoryUserDefaults` mit Grund `CA92.1` (Sprache, Darstellung, Demo-Merker, ausgeblendete Personen) |
+| Privacy-Manifest | Datentypen und Gründe für geschützte APIs | `Stundello/PrivacyInfo.xcprivacy`: Tracking aus, dieselben Datentypen wie oben, `NSPrivacyAccessedAPICategoryUserDefaults` mit Grund `CA92.1` (Sprache, Darstellung, Demo-Merker, ausgeblendete Personen) |
 | Export | Keine eigene Verschlüsselung | `project.yml`: `ITSAppUsesNonExemptEncryption: false` |
 | 3.1.1, 3.1.3 | Keine Käufe am System vorbei | Die App zeigt keine Preise, keinen Tarif, keine Upgrade-Taste und keinen Link zu Preisen oder Käufen. Die Tarif-Felder aus `/api/company` werden nicht gelesen (`Core/Models.swift`, `CompanyInfo`). Externe Links führen nur zu Datenschutz, Impressum, Apple Karten und Mail |
-| 4.2 | Echte native App | Alle Ansichten sind SwiftUI (`Schifta/Views/`), kein WebView. Datenschutz und Impressum öffnen sich im Browser des Systems |
+| 4.2 | Echte native App | Alle Ansichten sind SwiftUI (`Stundello/Views/`), kein WebView. Datenschutz und Impressum öffnen sich im Browser des Systems |
 | 4.8 | Anmeldung mit Drittanbietern | Es gibt nur die Anmeldung per E-Mail-Code (`LoginView.swift`), keinen Drittanbieter; „Mit Apple anmelden“ ist darum nicht nötig |
 | 1.2 | Nutzergenerierte Inhalte | `ChatView.swift`: langes Drücken auf eine fremde Nachricht, „Nachricht melden“ (vorbereitete Mail an die Adresse aus dem Impressum, weil die API keine Melde-Route hat), „Person ausblenden“ in der Liste und im Verlauf, Kontakt unter Mehr, Hilfe und Kontakt. Der Chat ist nicht öffentlich, nur Menschen derselben Firma |
-| 2.5.4 | Hintergrund-Dienste | Keine `UIBackgroundModes` in `project.yml`, leere Entitlements (`Schifta.entitlements`), Standort nur „Beim Verwenden“ |
+| 2.5.4 | Hintergrund-Dienste | Keine `UIBackgroundModes` in `project.yml`, leere Entitlements (`Stundello.entitlements`), Standort nur „Beim Verwenden“ |
 | 2.1 | Vollständigkeit, Demo-Zugang | „Demo ansehen“ auf dem ersten Bildschirm (`WelcomeView.swift`, `POST /api/auth/demo`), keine Platzhalter-Ansichten |
-| 2.3.3, 2.3.7 | Bildschirmfotos und Name | Name „Schifta“; Bildschirmfotos müssen aus der gebauten App stammen (noch offen) |
+| 2.3.3, 2.3.7 | Bildschirmfotos und Name | Name „Stundello“; Bildschirmfotos müssen aus der gebauten App stammen (noch offen) |
 | 5.1.1(iv) | Zugang ohne Zwang zur Erlaubnis | Ablehnen des Standorts ändert nichts an der Funktion |
 
 ## 3. Offene Punkte vor der Einreichung
 
-1. **Melde-Weg im Chat:** Apple erwartet bei nutzergenerierten Inhalten
-   einen Weg zu melden, einen Weg zu blockieren und eine zeitnahe Reaktion.
-   Melden läuft per Mail, Ausblenden nur auf dem Gerät. Für einen
-   firmeninternen Chat ist das vertretbar, eine Melde-Route in der API
-   (mit Eingang bei der Leitung) wäre belastbarer.
-2. **Konto löschen in der Demo:** Der Server schützt `deleteAccount` nicht
-   gegen Demo-Sitzungen. Die App ruft die Route in der Demo deshalb nicht
-   auf und sagt das offen. Besser wäre ein Schutz auf dem Server.
+1. **Chat (Richtlinie 1.2), seit 16.12.2026 gebaut:** Regeln vor der ersten
+   Nachricht, Melden mit Grund an die Leitung (über die einzige Leitung an
+   das Stundello-Team), Entfernen für alle, Blockieren auf dem Server.
+   Noch am Gerät prüfen. Meldungen an support@schifta.de müssen innerhalb
+   von 24 Stunden beantwortet werden, dafür braucht es ein gelesenes Postfach.
+2. **Konto löschen in der Demo:** erledigt, der Server lehnt es ab.
 3. **Neues Konto ohne Firma:** Wer sich in der App zum ersten Mal anmeldet
    und keiner Firma angehört, sieht „Heute“ mit eigener Schicht. Firma
    gründen, Team einladen und Einladungen annehmen gibt es in der App noch
@@ -159,7 +218,7 @@ ist belegt:
   Swift-Compiler. Keine Datei wurde kompiliert, kein Typfehler ist
   ausgeschlossen. Geprüft wurde nur: jede Swift-Datei lässt sich von einem
   Syntax-Parser (tree-sitter) ohne Fehler lesen, `project.yml` ist
-  gültiges YAML, `PrivacyInfo.xcprivacy` und `Schifta.entitlements` sind
+  gültiges YAML, `PrivacyInfo.xcprivacy` und `Stundello.entitlements` sind
   gültige Property-Lists, jeder Text aus dem Code hat einen Eintrag in
   allen vier `Localizable.strings` mit denselben Platzhaltern.
 - **Kein Lauf.** Die App wurde nie gestartet, weder im Simulator noch auf

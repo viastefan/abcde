@@ -12,6 +12,7 @@
  *   ?kind=all                                  alles von mir: Profil, Plan, Zeiten, Abwesenheiten, Löhne
  *   ?kind=security                             Konto, Geräte, Sicherheits-Vorgänge
  */
+import { readableSummary } from "@/lib/readable";
 import { shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { listAudit } from "@/lib/audit";
@@ -25,8 +26,12 @@ import { listPdf, shiftsPdf, type ListPdfGroup } from "@/lib/pdf";
 import { GARANTIE_LINE, PRUEF_NOTICE, listProtocol, protocolScopeForUser, shortChecksum, verifyProtocol } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { listDeviceSessions } from "@/lib/sessions";
+import { withOriginals } from "@/lib/allpdf";
+import { expenseCategoryLabel, listExpenses } from "@/lib/expenses";
 import { listJson } from "@/lib/store";
-import { ABSENCE_LABELS, formatDuration, formatEuro, netMs, taskProgress, type Shift } from "@/lib/types";
+import { ABSENCE_LABELS, formatDuration, formatEuro, netMs, taskProgress, type Contract, type Invoice, type Shift } from "@/lib/types";
+
+export const maxDuration = 60;
 
 const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
 const cleanDate = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
@@ -47,9 +52,9 @@ function pdfResponse(bytes: Buffer, name: string) {
 
 export async function GET(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const params = new URL(req.url).searchParams;
   const kind = params.get("kind") || "times";
   const email = me.email.toLowerCase();
@@ -265,11 +270,16 @@ export async function GET(req: Request) {
         if (l?.record) pay.push({ left: de(`${m}-15T12:00:00Z`, { month: "long", year: "numeric" }), right: `${formatEuro(l.record.amount)} brutto`, sub: l.record.paidAt ? `Ausgezahlt am ${dateDe(l.record.paidAt)}` : "Freigegeben" });
       }
     const address = [me.street, [me.zip, me.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    // Belege: als Leitung alle der Firma, sonst nur die selbst erfassten.
+    const lead = Boolean(company) && (await adminCompanyOf(me))?.id === company?.id;
+    const invoices = (await listJson<Invoice>(`tmax/invoices/${encodeURIComponent(email)}/`)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const expenses = company ? (await listExpenses(company.id)).filter((x) => lead || x.createdBy.toLowerCase() === email) : [];
+    const contracts = (await listJson<Contract>(`tmax/contracts/${encodeURIComponent(email)}/`)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     return pdfResponse(
-      await listPdf({
+      await withOriginals(await listPdf({
         title: "Alles von mir",
         account,
-        intro: "Deine Daten in Schifta auf einen Blick: Profil, kommende Einsätze, alle Zeiten, Abwesenheiten und freigegebene Löhne.",
+        intro: "Deine Daten in Stundello auf einen Blick: Profil, kommende Einsätze, alle Zeiten, Abwesenheiten, Löhne, Verträge, Rechnungen und Belege. Originale stehen am Ende.",
         groups: [
           { heading: "Profil", rows: [["Name", me.name], ["E-Mail", me.email], ["Telefon", me.phone], ["Anschrift", address], ["Dabei seit", me.startDate ? dateDe(`${me.startDate}T12:00:00Z`) : ""]].filter(([, v]) => v).map(([left, right]) => ({ left: String(left), right: String(right) })) },
           ...(await planGroups()).map((g) => ({ ...g, heading: `Geplant, ${g.heading}` })),
@@ -279,9 +289,12 @@ export async function GET(req: Request) {
           })),
           { heading: "Abwesenheiten", rows: absences.map((a) => ({ left: ABSENCE_LABELS[a.kind] || a.kind, right: a.from === a.to ? dateDe(`${a.from}T12:00:00Z`) : `${dateDe(`${a.from}T12:00:00Z`)} bis ${dateDe(`${a.to}T12:00:00Z`)}`, sub: a.status })) },
           { heading: "Löhne", rows: pay },
+          { heading: "Verträge", rows: contracts.map((c) => ({ left: c.client, right: c.hourlyRate ? `${formatEuro(c.hourlyRate)} pro Stunde` : undefined, sub: [c.site, c.startDate ? `ab ${dateDe(`${c.startDate}T12:00:00Z`)}` : "", c.note].filter(Boolean).join(", ") || undefined })) },
+          { heading: "Rechnungen", rows: invoices.map((i) => ({ left: `${i.number}, ${i.client}`, right: formatEuro(i.totalGross), sub: `${dateDe(`${i.periodFrom}T12:00:00Z`)} bis ${dateDe(`${i.periodTo}T12:00:00Z`)}, Original weiter hinten` })) },
+          { heading: "Ausgaben und Belege", rows: expenses.map((x) => ({ left: `${dateDe(`${x.date}T12:00:00Z`)}  ${x.merchant || expenseCategoryLabel(x.category)}`, right: formatEuro(x.amount), sub: [x.siteName, x.note, x.receiptUrl ? "Beleg weiter hinten" : "ohne Beleg"].filter(Boolean).join(", ") })) },
         ].filter((g) => g.rows.length),
         notice: PRUEF_NOTICE,
-      }),
+      }), me.name, invoices, expenses),
       `alles-von-mir-${berlinToday}.pdf`,
     );
   }
@@ -292,8 +305,3 @@ export async function GET(req: Request) {
 const same = (a?: string, b?: string) => (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
 
 /** Rohe ISO-Zeitstempel im Protokolltext als deutsche Uhrzeit lesbar machen. */
-function readableSummary(text: string): string {
-  return text.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/g, (iso) =>
-    new Date(iso).toLocaleString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + " Uhr",
-  );
-}

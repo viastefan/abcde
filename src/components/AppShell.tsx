@@ -63,6 +63,8 @@ import TasksManageView from "./TasksManageView";
 import AbsencesView from "./AbsencesView";
 import MaterialsView from "./MaterialsView";
 import FormsView from "./FormsView";
+import IncidentsView from "./IncidentsView";
+import SpecialView from "./SpecialView";
 import DevicesView from "./DevicesView";
 import DocumentsView from "./DocumentsView";
 import SettingsView from "./SettingsView";
@@ -80,7 +82,7 @@ import { useReorder } from "@/lib/useReorder";
 import { useT } from "@/lib/i18n/client";
 
 export type Tab = "home" | "inbox" | "schedule" | "timesheet" | "chat" | "admin";
-type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects" | "earnings" | "learn" | "keys" | "market" | "protokoll";
+type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects" | "earnings" | "learn" | "keys" | "market" | "protokoll" | "incidents" | "special";
 
 const ICONS: Record<string, ReactNode> = {
   home: <path d="M4 11.5L12 4l8 7.5M6 10v9.5h12V10" />,
@@ -206,11 +208,12 @@ const ICON3D: Record<string, string> = {
   objects: "/icons3d/objekte.png",
   absences: "/icons3d/sanduhr.png",
   materials: "/icons3d/putzmittel.png",
-  forms: "/icons3d/freigabe.png",
+  forms: "/icons3d/formular.png",
+  incidents: "/icons3d/krank.png",
   earnings: "/icons3d/geld.png",
   keys: "/icons3d/schluessel.png",
   protokoll: "/icons3d/kontrolle.png",
-  learn: "/icons3d/zauber.png",
+  learn: "/icons3d/dokumente.png",
   market: "/icons3d/geld.png",
 };
 
@@ -237,7 +240,7 @@ const TAB_WORDS: Partial<Record<Tab, string>> = {
 const SETTINGS_TARGETS: { key: string; label: string; kind: "settings"; icon: string; words?: string }[] = [
   { key: "profil", label: "Profil", kind: "settings", icon: "/icons3d/einstellungen.png", words: "name foto bild passwort konto" },
   { key: "verfuegbarkeit", label: "Verfügbarkeit & Pensum", kind: "settings", icon: "/icons3d/kalender.png", words: "stunden zeiten wann" },
-  { key: "konnektoren", label: "Konnektoren", kind: "settings", icon: "/icons3d/zauber.png", words: "ki claude chatgpt mcp verbinden" },
+  { key: "konnektoren", label: "Konnektoren", kind: "settings", icon: "/icons/logo-mark.svg", words: "ki claude chatgpt mcp verbinden" },
   { key: "geraete", label: "Geräte & Sitzungen", kind: "settings", icon: "/icons3d/geraet.png", words: "abmelden handy login" },
   { key: "datenschutz", label: "Datenschutz", kind: "settings", icon: "/icons3d/kontrolle.png", words: "daten export löschen dsgvo" },
   { key: "standort", label: "Standort-Freigabe", kind: "settings", icon: "/icons3d/rundgang.png", words: "gps ort live" },
@@ -266,11 +269,13 @@ const SECTION_TITLES: Record<Section, string> = {
   absences: "Abwesenheit",
   materials: "Materialbestellung",
   forms: "Formulare",
+  incidents: "Unfall melden",
   contracts: "Verträge",
   invoices: "Rechnungen",
   walk: "Rundgang",
   inspections: "Kontrolle",
   devices: "Geräte",
+  special: "Besonderes melden",
   documents: "Dokumente",
   settings: "Einstellungen",
   fortschritt: "Fortschritt",
@@ -754,6 +759,8 @@ function AccountSheet({
   /** Aktueller Tarif der Firma — wird im Pop-up groß gezeigt. */
   tarif?: TarifId;
   tarifSeit?: string;
+  /** Kommt der Tarif von der Firma? */
+  tarifFirma?: boolean;
   onSettings: () => void;
   onAdmin?: () => void;
   onLogout: () => void;
@@ -797,7 +804,7 @@ function AccountSheet({
 
 /**
  * Sidebar-Kopf (Desktop, wie mobil — Stefan 11.12.2026): In EINER
- * Reihe die Schifta-Wortmarke, daneben das runde Profilbild, daneben
+ * Reihe die Stundello-Wortmarke, daneben das runde Profilbild, daneben
  * der Name mit dem Rollen-Badge (dieselbe Badge-Logik wie mobil).
  * Darunter leise der Firmenname.
  */
@@ -912,7 +919,7 @@ function SidebarHead({
     <div className="pl-2">
       {/* Kopf der Desktop-Leiste (Stefan, 13.12.2026, 18:41 Uhr): Das
           Profilbild stand zweimal da (oben und unten). Oben steht jetzt
-          die Schifta-Wortmarke, darunter Rollen-Abzeichen und Tarif; die
+          die Stundello-Wortmarke, darunter Rollen-Abzeichen und Tarif; die
           Person mit Bild und Betrieb steht nur noch unten. */}
       <div className="flex items-center gap-2.5">
         {buttonsOutside ? null : marks}
@@ -974,6 +981,7 @@ function SidebarAccount({
   collapsed = false,
   tarif = "free",
   tarifSeit,
+  tarifFirma,
   companyName,
   onSettings,
   onAdmin,
@@ -989,6 +997,8 @@ function SidebarAccount({
   /** Aktueller Tarif der Firma — wird im Pop-up groß gezeigt. */
   tarif?: TarifId;
   tarifSeit?: string;
+  /** Kommt der Tarif von der Firma? */
+  tarifFirma?: boolean;
   /** Betrieb — steht im Fuß unter dem Namen der Person. */
   companyName?: string | null;
   onSettings: () => void;
@@ -1065,7 +1075,7 @@ function SidebarAccount({
                 <p className="mt-0.5 truncate text-[14px] text-faint">{userEmail}</p>
               </div>
             </button>
-              <PlanCard tarif={tarif} seit={tarifSeit} onClick={close(() => setPreiseOpen(true))} />
+              <PlanCard tarif={tarif} seit={tarifSeit} firma={tarifFirma} onClick={close(() => setPreiseOpen(true))} />
             <div className="my-1" />
             <button ref={firstRef} type="button" role="menuitem" className={rowCls} onClick={close(onSettings)}>
               <TabIcon icon={icon3d("settings", 24)} size={20} />
@@ -1108,7 +1118,7 @@ function SidebarAccount({
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[14px] font-semibold leading-tight tracking-tight">{userName}</span>
             <span className="mt-0.5 block truncate text-[14px] font-medium leading-tight text-soft">
-              {companyName || `Schifta ${TARIFE[tarif].name}`}
+              {companyName || `Stundello ${TARIFE[tarif].name}`}
             </span>
           </span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-soft">
@@ -1133,7 +1143,7 @@ function SidebarAccount({
               <p className="mt-0.5 truncate text-[14px] text-faint">{userEmail}</p>
             </div>
           </button>
-            <PlanCard tarif={tarif} seit={tarifSeit} onClick={close(() => setPreiseOpen(true))} />
+            <PlanCard tarif={tarif} seit={tarifSeit} firma={tarifFirma} onClick={close(() => setPreiseOpen(true))} />
           <div className="my-1" />
           <button ref={firstRef} type="button" role="menuitem" className={rowCls} onClick={close(onSettings)}>
             <TabIcon icon={icon3d("settings", 24)} size={20} />
@@ -1336,7 +1346,10 @@ export default function AppShell({
   userAvatarUrl,
   memberRole = "worker",
   demo = false,
+  start,
 }: {
+  /** Nur eingebettet in der iPhone-App: womit die Seite beginnt. */
+  start?: { section?: string; tab?: string; view?: string; device?: string };
   userName: string;
   userEmail: string;
   userRole: UserRole;
@@ -1376,16 +1389,16 @@ export default function AppShell({
       window.removeEventListener("focus", refresh);
     };
   }, []);
-  const [tab, setTab] = useState<Tab>("home");
-  const [section, setSection] = useState<Section | null>(null);
+  const [tab, setTab] = useState<Tab>(start?.tab === "admin" && userRole === "lead" ? "admin" : "home");
+  const [section, setSection] = useState<Section | null>(start?.section && (start.section !== "objects" || userRole !== "lead") && start.section in SECTION_TITLES ? (start.section as Section) : null);
   // Objekte (13.12.2026): gewähltes Objekt (Akte rechts), Deep-Link ?objekt=<id>.
   const [objectId, setObjectId] = useState<string | null>(null);
   // Client-Shell (Bündel 10): Kontrolle oder freigegebene Dokumente.
-  const [clientView, setClientView] = useState<"inspections" | "documents">("inspections");
+  const [clientView, setClientView] = useState<"inspections" | "documents">(start?.section === "documents" ? "documents" : "inspections");
   const [shifts, setShifts] = useState<Shift[]>([]);
   /** Arbeitet selbstständig, ohne Firma: nur Marktplatz, Zeiten und Büro. */
   const [free, setFree] = useState(false);
-  const [companyInfo, setCompanyInfo] = useState<{ name: string; logoUrl?: string; industry?: string; tarif?: string; tarifSeit?: string } | null>(null);
+  const [companyInfo, setCompanyInfo] = useState<{ name: string; logoUrl?: string; industry?: string; tarif?: string; tarifSeit?: string; tarifFirma?: boolean } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Globale Suche (Stefan, 12.12.2026, 12:00 Uhr) — öffnet über
   // die Such-Pille in der Sidebar.
@@ -1475,7 +1488,7 @@ export default function AppShell({
     });
   }, []);
   const sbReorder = useReorder("schifta-sb-order");
-  const [teamView, setTeamView] = useState<TeamViewId>("team");
+  const [teamView, setTeamView] = useState<TeamViewId>((["team", "zeiten", "plan", "firma"] as const).find((v) => v === start?.view) || "team");
   useEffect(() => {
     const on = (e: Event) => setTeamView((e as CustomEvent<TeamViewId>).detail);
     window.addEventListener("schifta:team-view-now", on);
@@ -1540,7 +1553,15 @@ export default function AppShell({
   const [accountOpen, setAccountOpen] = useState(false);
   // In der iPhone- und Android-App eingebettet: keine Einführung, keine
   // Willkommens-Fenster, keine zweite Überschrift (Stefan, 15.12.2026).
-  const [embed, setEmbed] = useState(false);
+  const [embed, setEmbed] = useState(Boolean(start));
+  useState(() => {
+    // Vor dem ersten Bild: Geräte und Firma lesen ihr Ziel hier heraus.
+    if (typeof window === "undefined" || !start) return;
+    try {
+      if (start.device) sessionStorage.setItem("schifta:device", start.device);
+      if (start.view) sessionStorage.setItem("schifta:team-view", start.view);
+    } catch { /* ohne Speicher öffnet die Übersicht */ }
+  });
   useLayoutEffect(() => {
     if (new URLSearchParams(window.location.search).get("embed") !== "1" && !document.documentElement.classList.contains("embed")) return;
     document.documentElement.classList.add("embed");
@@ -1556,7 +1577,7 @@ export default function AppShell({
       setAdminEmail(data.company?.ownerEmail);
       if (data.company?.region) setActiveRegion(data.company.region);
       setFree(!data.company && data.freelance === true);
-      setCompanyInfo(data.company ? { name: data.company.name, logoUrl: data.company.logoUrl, industry: data.company.industry, tarif: data.company.meinTarif || data.company.tarif, tarifSeit: data.company.tarifSeit } : null);
+      setCompanyInfo(data.company ? { name: data.company.name, logoUrl: data.company.logoUrl, industry: data.company.industry, tarif: data.company.meinTarif || data.company.tarif, tarifSeit: data.company.tarifSeit, tarifFirma: data.company.tarifVon === "firma" } : null);
     }
   }, []);
 
@@ -1945,6 +1966,7 @@ export default function AppShell({
       "absences",
       "materials",
       "forms",
+      "incidents",
       "walk",
       ...(isAdmin ? (["inspections", "assign", "protokoll"] as Section[]) : []),
       "earnings",
@@ -1986,7 +2008,7 @@ export default function AppShell({
         { key: "schedule", label: tabLabel("schedule"), icon: icon3d("schedule", 28), places: ["schedule", "s:assign", "t:plan", "s:absences"] },
         { key: "timesheet", label: t("hub.times"), icon: icon3d("timesheet", 28), places: ["timesheet", "t:zeiten", "s:earnings"] },
         { key: "objects", label: sectionTitle("objects"), icon: icon3d("objects", 28), places: ["s:objects", "s:walk", "s:inspections", "s:keys", "s:devices"] },
-        { key: "tasks", label: sectionTitle("tasks"), icon: icon3d("tasks", 28), places: ["s:tasks", "s:materials", "s:forms"] },
+        { key: "tasks", label: sectionTitle("tasks"), icon: icon3d("tasks", 28), places: ["s:tasks", "s:materials", "s:forms", "s:incidents"] },
         { key: "admin", label: tabLabel("admin"), icon: icon3d("admin", 28), badge: unread.chat, places: ["t:team", "t:chat", "t:firma"] },
         { key: "contracts", label: t("hub.office"), icon: icon3d("contracts", 28), places: ["s:contracts", "s:invoices", "s:documents", "s:protokoll"] },
         { key: "learn", label: sectionTitle("learn"), icon: icon3d("learn", 28), places: ["s:learn", "s:fortschritt"] },
@@ -1997,7 +2019,7 @@ export default function AppShell({
         { key: "schedule", label: tabLabel("schedule"), icon: icon3d("schedule", 28), places: ["schedule", "s:absences"] },
         { key: "timesheet", label: t("hub.times"), icon: icon3d("timesheet", 28), places: ["timesheet", "s:earnings", "s:documents"] },
         { key: "objects", label: sectionTitle("objects"), icon: icon3d("objects", 28), places: ["s:objects", "s:keys", "s:devices"] },
-        { key: "tasks", label: sectionTitle("tasks"), icon: icon3d("tasks", 28), places: ["s:tasks", "s:materials", "s:forms"] },
+        { key: "tasks", label: sectionTitle("tasks"), icon: icon3d("tasks", 28), places: ["s:tasks", "s:materials", "s:forms", "s:incidents"] },
         { key: "learn", label: sectionTitle("learn"), icon: icon3d("learn", 28), places: ["s:learn", "s:fortschritt"] },
       ]) as Hub[];
   const here: Place = section ? `s:${section}` : tab === "admin" ? `t:${teamView}` : tab;
@@ -2138,6 +2160,7 @@ export default function AppShell({
             userAvatarUrl={liveAvatarUrl}
             tarif={(companyInfo?.tarif as TarifId) || "free"}
             tarifSeit={companyInfo?.tarifSeit}
+            tarifFirma={companyInfo?.tarifFirma}
             badgeLabel={roleBadgeLabel({ isOwner: false, memberRole: "client" })}
             isAdmin={false}
             settingsLabel={sectionTitle("documents")}
@@ -2255,7 +2278,8 @@ export default function AppShell({
         targets={[
           ...visibleTabs.map((id) => ({ key: id as string, label: tabLabel(id), kind: "tab" as const, icon: ICON3D[id], words: TAB_WORDS[id] })),
           ...sectionItems.map((item) => ({ key: item.id as string, label: item.label, kind: "section" as const, icon: ICON3D[item.id === "inspections" ? "inspection" : item.id] })),
-          { key: "forms", label: sectionTitle("forms"), kind: "section" as const, icon: "/icons3d/dokumente.png", words: "formular checkliste vorlage" },
+          { key: "forms", label: sectionTitle("forms"), kind: "section" as const, icon: "/icons3d/formular.png", words: "formular checkliste vorlage" },
+          { key: "incidents", label: sectionTitle("incidents"), kind: "section" as const, icon: "/icons3d/krank.png", words: "unfall verletzt arbeitsunfall versicherung verletzung beinahe" },
           { key: "materials", label: t("nav.material"), kind: "section" as const, icon: "/icons3d/putzmittel.png", words: "materialbestellung bestellen putzmittel" },
           { key: "absences", label: t("nav.absences"), kind: "section" as const, icon: "/icons3d/kalender.png", words: "urlaub krank abwesenheit frei" },
           ...SETTINGS_TARGETS.map((s) => ({ ...s, label: t(`settings.${s.key}`) === `settings.${s.key}` ? s.label : t(`settings.${s.key}`) })),
@@ -2375,6 +2399,7 @@ export default function AppShell({
           userAvatarUrl={liveAvatarUrl}
           tarif={(companyInfo?.tarif as TarifId) || "free"}
           tarifSeit={companyInfo?.tarifSeit}
+          tarifFirma={companyInfo?.tarifFirma}
           badgeLabel={roleBadgeLabel({ isOwner: isAdmin, memberRole, industry: companyInfo?.industry })}
           isAdmin={isAdmin}
           collapsed={sbCollapsed}
@@ -2422,8 +2447,16 @@ export default function AppShell({
 
         <div
           key={section ? `section-${section}` : `tab-${tab}`}
-          className={`view-in flex-1 pb-[136px] page-w lg:pb-36 ${section ? "pt-3 lg:pt-6" : "pt-6 lg:pt-10"}`}
+          className={`view-in flex-1 pb-[136px] page-w lg:pb-36 ${section ? "pt-3 lg:pt-6" : "pt-6 lg:pt-10"}${!embed && hubPages.length > 1 ? " hub-on" : ""}`}
         >
+          {embed && navDepth > 0 && (
+            <button type="button" className="embed-back" onClick={goBack}>
+              <svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 2 2 9l7 7" /></svg>
+              {t("nav.back")}
+            </button>
+          )}
+          {/* Eingebettet führt sonst nichts zu den anderen Seiten der Leitung. */}
+          {embed && tab === "admin" && !section && <HubTabs pages={(["firma", "team", "zeiten", "plan"] as const).map((v) => ({ key: v, label: placeLabel(`t:${v}`), active: teamView === v, go: () => { setTeamView(v); window.dispatchEvent(new CustomEvent("schifta:team-view", { detail: v })); } }))} label={t("tab.admin")} />}
           {!embed && !(section === "objects" && objectId) && <HubTabs pages={hubPages} label={hub?.label || ""} />}
           {section === "objects" && isAdmin ? (
             <div key={objectId || "alle"} className="obj-swap">
@@ -2435,7 +2468,7 @@ export default function AppShell({
             <section>
               {/* Kein Zurück (Stefan, 13.12.2026): gesteuert wird über die
                   Seitenleiste — am Handy per Profilbild oder Wisch vom Rand. */}
-              <div className="flex min-h-10 items-center justify-between gap-3">
+              <div className="page-head flex min-h-10 items-center justify-between gap-3">
                 <h2 className="page-title min-w-0">{section === "earnings" && isAdmin ? t("section.payroll") : sectionTitle(section)}</h2>
                 <div id="page-action-slot" className="flex shrink-0 items-center gap-2" />
               </div>
@@ -2444,6 +2477,7 @@ export default function AppShell({
                 {section === "absences" && <AbsencesView />}
                 {section === "materials" && <MaterialsView />}
                 {section === "forms" && <FormsView />}
+                {section === "incidents" && <IncidentsView />}
                 {section === "contracts" && <ContractsView />}
                 {section === "invoices" && <InvoicesView />}
                 {section === "earnings" && <><WagesPanel /><PdfTiles only={isAdmin ? ["times", "history", "all"] : ["pay", "times", "history", "all"]} /></>}
@@ -2455,6 +2489,7 @@ export default function AppShell({
                 {section === "fortschritt" && <GameView isAdmin={isAdmin} />}
                 {section === "assign" && <AssignView />}
                 {section === "devices" && <DevicesView />}
+                {section === "special" && <SpecialView />}
                 {section === "learn" && <WissenView />}
                 {section === "documents" && <><DocumentsView /><PdfTiles /></>}
                 {section === "settings" && (
@@ -2515,7 +2550,7 @@ export default function AppShell({
                 />
               )}
               {tab === "chat" && <ChatView myName={userName} />}
-              {tab === "admin" && isAdmin && <AdminView />}
+              {tab === "admin" && isAdmin && <AdminView start={teamView} />}
             </>
           )}
         </div>

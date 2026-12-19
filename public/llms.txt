@@ -1,8 +1,8 @@
-# Schifta
+# Stundello
 
-> Schifta ist eine Web-App zur Zeiterfassung für alle Berufe: Schichtstart mit einem Tipp am Einsatzort — Zeit und Standort werden erfasst, Pausen inklusive. Dazu kommen Schicht- und Einsatzplanung im Kalender, Aufgaben, Rundgang-Dokumentation mit Fotos, Berichte, Verträge und Rechnungen aus den erfassten Zeiten.
+> Stundello ist eine Web-App zur Zeiterfassung für alle Berufe: Schichtstart mit einem Tipp am Einsatzort — Zeit und Standort werden erfasst, Pausen inklusive. Dazu kommen Schicht- und Einsatzplanung im Kalender, Aufgaben, Rundgang-Dokumentation mit Fotos, Berichte, Verträge und Rechnungen aus den erfassten Zeiten.
 
-Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer — und lässt sich wie eine App auf den Startbildschirm legen. Die Versionen für App Store und Google Play folgen; aktuell ist die Web-App der Weg zu Schifta. Besonders stark ist Schifta auf Reinigung zugeschnitten — mit Putzplänen je Objekt, Rundgang-Dokumentation und Kontrollen je Objekt.
+Stundello läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer — und lässt sich wie eine App auf den Startbildschirm legen. Die Versionen für App Store und Google Play folgen; aktuell ist die Web-App der Weg zu Stundello. Besonders stark ist Stundello auf Reinigung zugeschnitten — mit Putzplänen je Objekt, Rundgang-Dokumentation und Kontrollen je Objekt.
 
 ## Zielgruppen
 
@@ -22,14 +22,14 @@ Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Table
 - Start mit Standort: Beginn und Ende der Arbeit werden mit Zeit und Standort direkt am Einsatzort erfasst.
 - Pausen: Pausen werden in der laufenden Session gestoppt und automatisch von der Arbeitszeit abgezogen.
 - Session-Story: Momente der Schicht (Foto, Notiz, Standort, Zeit) bleiben als Verlauf gespeichert und landen im Bericht.
-- Rundgang mit Foto-Bericht: Objekt ablaufen, Fotos und Notizen sammeln — Schifta fasst den Rundgang zu einem Bericht zusammen und meldet ihn an die andere Seite.
+- Rundgang mit Foto-Bericht: Objekt ablaufen, Fotos und Notizen sammeln — Stundello fasst den Rundgang zu einem Bericht zusammen und meldet ihn an die andere Seite.
 - Putzpläne (Reinigung): Wiederkehrende Reinigungspläne je Objekt erzeugen automatisch die Einsätze und Aufgaben für das Team.
 - Kontrollen durch Auftraggeber: Auftraggeber werden je Objekt eingeladen und dokumentieren eigene Kontrollen und Abnahmen; sie sehen nur ihre eigenen Objekte und deren Kontrollen — keine Zeiten und keine Team-Daten.
 - Aufgaben mit Bereichen: Aufgaben zerfallen in Bereiche mit eigenem Icon; abhaken, Foto dazu, Fortschritt sehen.
 - Firmenbereich & Rollen: Firma anlegen, Team per Code oder E-Mail einladen; Admins planen und weisen zu, Mitarbeitende starten ihre Schicht und erledigen.
 - Kalender: Alle Einsätze und Schichten in einem Kalender — vom Admin gesetzt, für das ganze Team sichtbar.
 - Verträge & Rechnungen: Verträge liegen in der App bereit, und aus den erfassten Zeiten entsteht per Tipp die Rechnung.
-- KI-Eingabefeld: Einfach hinschreiben, was passieren soll — Schifta macht daraus Einsätze und Aufgaben und legt sie zur Bestätigung vor.
+- KI-Eingabefeld: Einfach hinschreiben, was passieren soll — Stundello macht daraus Einsätze und Aufgaben und legt sie zur Bestätigung vor.
 - Anmeldung: E-Mail/Passwort sowie Social Login mit Google und Apple.
 - Lohn-Export mit Zuschlägen fürs Lohnbüro, Arbeitsschein mit Kunden-Unterschrift im PDF, automatischer Plan-Ist-Abgleich, Vertretungs-Vorschläge bei Ausfall.
 - Prüfsicherheit: Jeder Protokoll-Eintrag trägt eine Prüfsumme, die die des Vorgängers enthält (Hash-Kette) — nachträgliche Änderungen bleiben sichtbar; jeder Kunden-Bericht trägt eine Prüf-ID.
@@ -38,28 +38,96 @@ Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Table
 
 ## Links
 
-- Website und Web-App: https://abcde-festag.vercel.app/
-- Funktionen im Überblick: https://abcde-festag.vercel.app/funktionen
-- KI, Konnektoren & MCP: https://abcde-festag.vercel.app/ki
-- Für Reinigungsbetriebe: https://abcde-festag.vercel.app/reinigung
-- Preise (kostenlos starten): https://abcde-festag.vercel.app/preise
-- Sicherheit & Prüfsicherheit: https://abcde-festag.vercel.app/sicherheit
-- Fragen & Antworten: https://abcde-festag.vercel.app/faq
-- Kontakt: https://abcde-festag.vercel.app/kontakt
-- Impressum: https://abcde-festag.vercel.app/impressum
-- Datenschutz: https://abcde-festag.vercel.app/datenschutz
-- Anmelden: https://abcde-festag.vercel.app/login
-- Registrieren: https://abcde-festag.vercel.app/register
-- Sitemap: https://abcde-festag.vercel.app/sitemap.xml
+- Website und Web-App: https://stundello.de/
+- Funktionen im Überblick: https://stundello.de/funktionen
+- KI, Konnektoren & MCP: https://stundello.de/ki
+- Für Reinigungsbetriebe: https://stundello.de/reinigung
+- Preise (kostenlos starten): https://stundello.de/preise
+- Sicherheit & Prüfsicherheit: https://stundello.de/sicherheit
+- Fragen & Antworten: https://stundello.de/faq
+- Kontakt: https://stundello.de/kontakt
+- Impressum: https://stundello.de/impressum
+- Datenschutz: https://stundello.de/datenschutz
+- Anmelden: https://stundello.de/login
+- Registrieren: https://stundello.de/register
+- Sitemap: https://stundello.de/sitemap.xml
+
+## Städte
+
+Für jede Stadt gibt es eine eigene Seite mit Besonderheiten, Feiertagen 2027 und Tipps zur Planung. Stundello ist Software und keine Reinigungsfirma vor Ort.
+
+- Reinigungs-App für Berlin: https://stundello.de/blog/reinigungs-app-berlin
+- Reinigungs-App für Hamburg: https://stundello.de/blog/reinigungs-app-hamburg
+- Reinigungs-App für München: https://stundello.de/blog/reinigungs-app-muenchen
+- Reinigungs-App für Köln: https://stundello.de/blog/reinigungs-app-koeln
+- Reinigungs-App für Frankfurt am Main: https://stundello.de/blog/reinigungs-app-frankfurt-am-main
+- Reinigungs-App für Stuttgart: https://stundello.de/blog/reinigungs-app-stuttgart
+- Reinigungs-App für Düsseldorf: https://stundello.de/blog/reinigungs-app-duesseldorf
+- Reinigungs-App für Leipzig: https://stundello.de/blog/reinigungs-app-leipzig
+- Reinigungs-App für Dortmund: https://stundello.de/blog/reinigungs-app-dortmund
+- Reinigungs-App für Essen: https://stundello.de/blog/reinigungs-app-essen
+- Reinigungs-App für Bremen: https://stundello.de/blog/reinigungs-app-bremen
+- Reinigungs-App für Dresden: https://stundello.de/blog/reinigungs-app-dresden
+- Reinigungs-App für Hannover: https://stundello.de/blog/reinigungs-app-hannover
+- Reinigungs-App für Nürnberg: https://stundello.de/blog/reinigungs-app-nuernberg
+- Reinigungs-App für Duisburg: https://stundello.de/blog/reinigungs-app-duisburg
+- Reinigungs-App für Bochum: https://stundello.de/blog/reinigungs-app-bochum
+- Reinigungs-App für Wuppertal: https://stundello.de/blog/reinigungs-app-wuppertal
+- Reinigungs-App für Bielefeld: https://stundello.de/blog/reinigungs-app-bielefeld
+- Reinigungs-App für Bonn: https://stundello.de/blog/reinigungs-app-bonn
+- Reinigungs-App für Münster: https://stundello.de/blog/reinigungs-app-muenster
+- Reinigungs-App für Mannheim: https://stundello.de/blog/reinigungs-app-mannheim
+- Reinigungs-App für Karlsruhe: https://stundello.de/blog/reinigungs-app-karlsruhe
+- Reinigungs-App für Augsburg: https://stundello.de/blog/reinigungs-app-augsburg
+- Reinigungs-App für Wiesbaden: https://stundello.de/blog/reinigungs-app-wiesbaden
+- Reinigungs-App für Mönchengladbach: https://stundello.de/blog/reinigungs-app-moenchengladbach
+- Reinigungs-App für Gelsenkirchen: https://stundello.de/blog/reinigungs-app-gelsenkirchen
+- Reinigungs-App für Aachen: https://stundello.de/blog/reinigungs-app-aachen
+- Reinigungs-App für Braunschweig: https://stundello.de/blog/reinigungs-app-braunschweig
+- Reinigungs-App für Chemnitz: https://stundello.de/blog/reinigungs-app-chemnitz
+- Reinigungs-App für Kiel: https://stundello.de/blog/reinigungs-app-kiel
+- Reinigungs-App für Magdeburg: https://stundello.de/blog/reinigungs-app-magdeburg
+- Reinigungs-App für Halle (Saale): https://stundello.de/blog/reinigungs-app-halle-saale
+- Reinigungs-App für Freiburg im Breisgau: https://stundello.de/blog/reinigungs-app-freiburg
+- Reinigungs-App für Krefeld: https://stundello.de/blog/reinigungs-app-krefeld
+- Reinigungs-App für Mainz: https://stundello.de/blog/reinigungs-app-mainz
+- Reinigungs-App für Lübeck: https://stundello.de/blog/reinigungs-app-luebeck
+- Reinigungs-App für Erfurt: https://stundello.de/blog/reinigungs-app-erfurt
+- Reinigungs-App für Rostock: https://stundello.de/blog/reinigungs-app-rostock
+- Reinigungs-App für Kassel: https://stundello.de/blog/reinigungs-app-kassel
+- Reinigungs-App für Saarbrücken: https://stundello.de/blog/reinigungs-app-saarbruecken
+- Reinigungs-App für Potsdam: https://stundello.de/blog/reinigungs-app-potsdam
+- Reinigungs-App für Oldenburg: https://stundello.de/blog/reinigungs-app-oldenburg
+- Reinigungs-App für Osnabrück: https://stundello.de/blog/reinigungs-app-osnabrueck
+- Reinigungs-App für Heidelberg: https://stundello.de/blog/reinigungs-app-heidelberg
+- Reinigungs-App für Darmstadt: https://stundello.de/blog/reinigungs-app-darmstadt
+- Reinigungs-App für Regensburg: https://stundello.de/blog/reinigungs-app-regensburg
+- Reinigungs-App für Ingolstadt: https://stundello.de/blog/reinigungs-app-ingolstadt
+- Reinigungs-App für Würzburg: https://stundello.de/blog/reinigungs-app-wuerzburg
+- Reinigungs-App für Ulm: https://stundello.de/blog/reinigungs-app-ulm
+- Reinigungs-App für Landshut: https://stundello.de/blog/reinigungs-app-landshut
+- Reinigungs-App für Passau: https://stundello.de/blog/reinigungs-app-passau
+- Reinigungs-App für Wien: https://stundello.de/blog/reinigungs-app-wien
+- Reinigungs-App für Graz: https://stundello.de/blog/reinigungs-app-graz
+- Reinigungs-App für Linz: https://stundello.de/blog/reinigungs-app-linz
+- Reinigungs-App für Salzburg: https://stundello.de/blog/reinigungs-app-salzburg
+- Reinigungs-App für Innsbruck: https://stundello.de/blog/reinigungs-app-innsbruck
+- Reinigungs-App für Klagenfurt: https://stundello.de/blog/reinigungs-app-klagenfurt
+- Reinigungs-App für Zürich: https://stundello.de/blog/reinigungs-app-zuerich
+- Reinigungs-App für Basel: https://stundello.de/blog/reinigungs-app-basel
+- Reinigungs-App für Bern: https://stundello.de/blog/reinigungs-app-bern
+- Reinigungs-App für Winterthur: https://stundello.de/blog/reinigungs-app-winterthur
+- Reinigungs-App für Luzern: https://stundello.de/blog/reinigungs-app-luzern
+- Reinigungs-App für St. Gallen: https://stundello.de/blog/reinigungs-app-st-gallen
 
 ## Kontakt
 
 - Anbieter: Stefan Dirnberger (forma.si)
-- Kontaktaufnahme läuft über den Chat auf der Website (https://abcde-festag.vercel.app/kontakt): Stefan und Ramon antworten persönlich. Registrierung ist kostenlos, ohne Kreditkarte. Eine öffentliche Kontakt-E-Mail ist auf der Website derzeit nicht hinterlegt.
+- Kontaktaufnahme läuft über den Chat auf der Website (https://stundello.de/kontakt): Stefan und Ramon antworten persönlich. Registrierung ist kostenlos, ohne Kreditkarte. Eine öffentliche Kontakt-E-Mail ist auf der Website derzeit nicht hinterlegt.
 
 ## Fakten
 
-- Produktname: Schifta (Arbeitsname „T-Max" wurde verworfen)
+- Produktname: Stundello (Arbeitsname „T-Max" wurde verworfen)
 - Kategorie: Zeiterfassung / Business-Software (SoftwareApplication, BusinessApplication)
 - Plattform: Web (Browser, installierbar als PWA)
 - Sprache der Website: Deutsch (de)

@@ -1,5 +1,6 @@
 "use client";
 
+import GruessEmoji from "./GruessEmoji";
 import EarningsCard from "./EarningsCard";
 import SiteBriefing from "./SiteBriefing";
 import { KeyIcon, KEYS_EVENT } from "./KeysPanel";
@@ -49,7 +50,7 @@ import ObjectHead from "./ObjectHead";
 import { myObjects, nextLabel, hm } from "./MyObjects";
 import { runShiftAction, type ShiftActionKind } from "@/lib/shiftaction";
 import { loadQueue, OFFLINE_QUEUE_EVENT } from "@/lib/offlinequeue";
-import { matchSite, osmPointUrl } from "@/lib/geo";
+import { mapsDest, matchSite } from "@/lib/geo";
 import { EmptyState } from "./UiStates";
 import { useT } from "@/lib/i18n/client";
 
@@ -60,6 +61,7 @@ export type HomeSection =
   | "absences"
   | "materials"
   | "forms"
+  | "incidents"
   | "documents"
   | "devices"
   | "contracts"
@@ -101,7 +103,7 @@ function timeLabel(iso: string): string {
 function greeting(tr: TFn): string {
   const h = new Date().getHours();
   if (h < 11) return tr("home.goodMorning");
-  if (h < 18) return tr("home.goodDay");
+  if (h < 17) return tr("home.goodDay");
   return tr("home.goodEvening");
 }
 /** „14:07 h" — Stunden:Minuten wie auf dem Stundenzettel. */
@@ -131,7 +133,7 @@ function dayLabelFor(date: string, tr: TFn, locale: string): string {
 /** Google-Maps-Navigation zum Objekt (Stefan, 12.12.2026, 14:15 Uhr):
     Deep-Link mit den exakten Koordinaten — ein Tipp und die Route steht. */
 function mapsRouteUrl(site: JobSite): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${site.lat},${site.lng}`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${mapsDest(site)}`;
 }
 
 /** Großer Fortschritts-Ring der Stundenzettel-Karte (Primärfarbe). */
@@ -251,20 +253,21 @@ export default function HomeView({
   const greetOpenAt = useRef(0);
   const loadGreeting = useCallback(async (force = false) => {
     const KEY = "schifta:greeting:v2";
-    let stored: { text: string; group: string; n: number } | null = null;
+    let stored: { text: string; group: string; n: number; at?: number } | null = null;
     try {
       stored = JSON.parse(window.localStorage.getItem(KEY) || "null");
     } catch { /* ignore */ }
-    if (stored?.text) setGreetingText(stored.text);
+    // Ein Satz vom Mittag blitzt am Abend nicht mehr auf.
+    if (stored?.text && Date.now() - (stored.at || 0) < 90 * 60_000) setGreetingText(stored.text);
     const qs = stored?.text ? `?last=${encodeURIComponent(stored.text)}` : "";
     const res = await fetch(`/api/greeting${qs}`, { cache: "no-store" }).catch(() => null);
     if (!res?.ok) return;
     const d = await res.json().catch(() => null);
     if (!d?.text) return;
-    const group = String(d.group || "");
+    const group = `${d.group || ""}|${d.salutation || ""}`;
     const n = (stored?.n ?? 0) + 1;
     const keep = !force && stored?.text && stored.group === group && n < 3;
-    const next = keep ? { ...stored!, n } : { text: d.text as string, group, n: 0 };
+    const next = keep ? { ...stored!, n, at: Date.now() } : { text: d.text as string, group, n: 0, at: Date.now() };
     setGreetingText(next.text);
     try {
       window.localStorage.setItem(KEY, JSON.stringify(next));
@@ -865,7 +868,8 @@ export default function HomeView({
     { id: "absences", icon: "kalender", title: tr("section.absences"), count: counts.absences },
     { id: "materials", icon: "putzmittel", title: tr("section.materials"), count: counts.materials },
     { id: "tasks", icon: "aufgaben", title: tr("section.tasks"), count: todaysTasks.filter((t) => !taskProgress(t).complete).length },
-    { id: "forms", icon: "freigabe", title: tr("section.forms"), count: counts.forms },
+    { id: "forms", icon: "formular", title: tr("section.forms"), count: counts.forms },
+    { id: "incidents", icon: "krank", title: tr("section.incidents") },
     { id: "fortschritt", icon: "pokal", title: tr("home.qPoints") },
     { id: "documents", icon: "dokumente", title: tr("section.documents") },
     ...(isLead
@@ -983,7 +987,7 @@ export default function HomeView({
             Begrüßung vollständig — die 2-Zeilen-Grenze halten die
             kurzen Pool-Sätze. */}
         <TwoLineHeading className="h1-w font-bold leading-[1.08] tracking-[-0.035em]" max={30} maxLg={38}>
-          <span aria-hidden className="mr-2 inline-block align-[-0.06em] text-[0.92em]">👋</span>
+          <GruessEmoji />
           {(() => {
             const text = (lang === "de" && greetingText) || greeting(tr);
             const cut = text.indexOf(",");
@@ -1483,7 +1487,7 @@ export default function HomeView({
                   <span className="text-right text-[15px] font-bold">
                     {site.address || tr("home.addressSaved")}
                     {" "}
-                    <a href={osmPointUrl(site.lat, site.lng)} target="_blank" rel="noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">
+                    <a href={`https://www.google.com/maps/search/?api=1&query=${mapsDest(site)}`} target="_blank" rel="noreferrer" className="font-semibold text-link underline-offset-2 hover:underline">
                       {tr("home.map")}
                     </a>
                   </span>

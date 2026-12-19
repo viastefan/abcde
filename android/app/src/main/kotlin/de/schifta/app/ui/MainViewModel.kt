@@ -1,6 +1,16 @@
 package de.schifta.app.ui
 
+import de.schifta.app.core.Connectors
+import de.schifta.app.core.GoogleLogin
+import de.schifta.app.core.AvenLine
+import de.schifta.app.core.AiTokenMade
+import de.schifta.app.core.AiStatus
+import de.schifta.app.core.AiReply
+import de.schifta.app.core.AiActivity
 import android.app.Application
+import android.net.Uri
+import android.webkit.CookieManager
+import android.webkit.WebStorage
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -9,17 +19,20 @@ import de.schifta.app.SchiftaApp
 import de.schifta.app.core.AdminOverview
 import de.schifta.app.core.ApiException
 import de.schifta.app.core.AppNotification
+import de.schifta.app.core.Attachments
 import de.schifta.app.core.Cache
 import de.schifta.app.core.ChatMessage
 import de.schifta.app.core.ChatOverview
+import de.schifta.app.core.ChatSafety
 import de.schifta.app.core.ChatThread
 import de.schifta.app.core.CompanyResponse
 import de.schifta.app.core.Fmt
-import de.schifta.app.core.JobSite
 import de.schifta.app.core.NotificationsResponse
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.core.ScheduleEntry
+import de.schifta.app.core.ServerClock
 import de.schifta.app.core.Shift
+import de.schifta.app.core.SiteRecord
 import de.schifta.app.core.Task
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +43,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
@@ -79,12 +93,23 @@ class Resource<T>(
     val error: StateFlow<UiText?> = _error.asStateFlow()
     private var job: Job? = null
 
+    /** Zählt jede Änderung. Eine Antwort, die vor einem Tipp losging, darf ihn nicht wieder rückgängig machen. */
+    private var version = 0
+
     fun refresh() {
         if (job?.isActive == true) return
         job = scope.launch {
             _loading.value = true
             try {
-                set(fetch())
+                var tries = 0
+                while (true) {
+                    val before = version
+                    val fresh = fetch()
+                    if (version == before || ++tries >= 3) {
+                        set(fresh)
+                        break
+                    }
+                }
                 _error.value = null
             } catch (e: ApiException) {
                 _error.value = e.toUiText()
@@ -95,6 +120,7 @@ class Resource<T>(
     }
 
     fun set(value: T) {
+        version++
         _data.value = value
         scope.launch(Dispatchers.IO) { cache.write(key, serializer, value) }
     }
@@ -109,6 +135,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val container = app as SchiftaApp
     private val api = container.api
     private val cache = container.cache
+
+    // Steht vor allem anderen: schon der erste Blick auf die Anmeldung räumt ein altes Gespräch weg.
+    /** Gespräch mit Aven, bleibt auf dem Gerät und verschwindet beim Abmelden. */
+    private val _aven = MutableStateFlow<List<AvenLine>?>(null)
+    val aven: StateFlow<List<AvenLine>?> = _aven.asStateFlow()
+    private val _avenPlan = MutableStateFlow<AiReply?>(null)
+    val avenPlan: StateFlow<AiReply?> = _avenPlan.asStateFlow()
+    private val _avenBusy = MutableStateFlow(false)
+    val avenBusy: StateFlow<Boolean> = _avenBusy.asStateFlow()
+    private val _aiStatus = MutableStateFlow<AiStatus?>(null)
+    val aiStatus: StateFlow<AiStatus?> = _aiStatus.asStateFlow()
+    /** Ein Feld des eigenen Profils speichern; true, wenn es geklappt hat. Danach steht der neue Stand überall. */
+    suspend fun saveProfile(field: String, value: String): Boolean =
+        runCatching { api.saveProfile(field, value) }.isSuccess && loadProfile(showUnreachable = false)
+
+    /** Profilkarte laden; ohne Netz bleibt die Karte bei Name und Foto. */
+    suspend fun profileCard(email: String?) = runCatching { api.profileCard(email) }.getOrNull()
     val settings = container.settings
     val location = container.location
 
@@ -126,32 +169,38 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     // Daten-Stände — entstehen neu bei jeder Anmeldung.
     lateinit var shifts: Resource<List<Shift>> private set
     lateinit var company: Resource<CompanyResponse> private set
+    lateinit var looks: Resource<List<SiteRecord>> private set
     lateinit var schedule: Resource<List<ScheduleEntry>> private set
     lateinit var tasks: Resource<List<Task>> private set
     lateinit var chats: Resource<ChatOverview> private set
     lateinit var inbox: Resource<NotificationsResponse> private set
     lateinit var overview: Resource<AdminOverview> private set
-    lateinit var sites: Resource<List<JobSite>> private set
+    lateinit var safety: Resource<ChatSafety> private set
+
+    /** Fotos aus dem Chat. */
+    val images get() = container.images
 
     private val _thread = MutableStateFlow<ChatThread?>(null)
     val thread: StateFlow<ChatThread?> = _thread.asStateFlow()
     private var threadEmail: String? = null
+    private var threadVersion = 0
 
     init {
         createResources()
-        api.onSessionLost = { viewModelScope.launch { dropSession(R.string.session_expired) } }
+        api.onSessionLost = { viewModelScope.launch { confirmLost() } }
         start()
     }
 
     private fun createResources() {
         shifts = Resource(viewModelScope, cache, "shifts", ListSerializer(Shift.serializer())) { api.shifts() }
         company = Resource(viewModelScope, cache, "company", CompanyResponse.serializer()) { api.company() }
+        looks = Resource(viewModelScope, cache, "looks", ListSerializer(SiteRecord.serializer())) { api.sites() }
         schedule = Resource(viewModelScope, cache, "schedule", ListSerializer(ScheduleEntry.serializer())) { api.schedule() }
         tasks = Resource(viewModelScope, cache, "tasks", ListSerializer(Task.serializer())) { api.tasks() }
         chats = Resource(viewModelScope, cache, "chats", ChatOverview.serializer()) { api.conversations() }
         inbox = Resource(viewModelScope, cache, "inbox", NotificationsResponse.serializer()) { api.notifications() }
         overview = Resource(viewModelScope, cache, "overview", AdminOverview.serializer()) { api.overview() }
-        sites = Resource(viewModelScope, cache, "sites", ListSerializer(JobSite.serializer())) { api.sites() }
+        safety = Resource(viewModelScope, cache, "safety", ChatSafety.serializer()) { api.chatSafety() }
     }
 
     // ── Sitzung ─────────────────────────────────────────────────────────
@@ -159,6 +208,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun start() {
         if (!container.session.hasSession) {
             _session.value = SessionState.SignedOut
+            forgetAven()
             return
         }
         val cached = cache.read("profile", ProfileResponse.serializer())
@@ -188,20 +238,83 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { loadProfile(showUnreachable = true) }
     }
 
+    private var confirming = false
+
+    /** Eine einzelne Absage des Servers meldet niemanden ab: erst wenn eine zweite Nachfrage sie bestätigt. */
+    private suspend fun confirmLost() {
+        if (confirming || _session.value is SessionState.SignedOut) return
+        confirming = true
+        try {
+            delay(1_200)
+            val gone = try {
+                api.profile().me == null
+            } catch (e: ApiException) {
+                e.isUnauthorized
+            }
+            if (gone) dropSession(R.string.session_expired)
+        } finally {
+            confirming = false
+        }
+    }
+
     private fun dropSession(@StringRes message: Int?) {
         if (_session.value is SessionState.SignedOut) return
         container.session.clear()
         cache.clear()
+        container.images.clear()
+        clearWeb()
         settings.clearAccount()
         _thread.value = null
         threadEmail = null
         createResources()
         _session.value = SessionState.SignedOut
+        forgetAven()
         if (message != null) _messages.trySend(UiText.Res(message))
+    }
+
+    /** Eingebettete Bereiche: nichts von diesem Konto bleibt auf dem Gerät. */
+    private fun clearWeb() {
+        // Ohne System-WebView gibt es auch nichts zu löschen.
+        runCatching {
+            CookieManager.getInstance().removeAllCookies(null)
+            WebStorage.getInstance().deleteAllData()
+        }
+    }
+
+    fun sessionCookie(): String? = container.session.cookiePair()
+
+    /** Die Web-Ansicht hat die Anmeldung verloren: gilt sie noch? Wenn nicht, räumt `onSessionLost` auf. */
+    fun checkSession() {
+        viewModelScope.launch { loadProfile(showUnreachable = false) }
     }
 
     /** „Demo ansehen": Beispieldaten, als Mitarbeiter oder als Leitung. */
     suspend fun demoLogin(asWorker: Boolean): UiText? = signIn(demo = true) { api.demoLogin(asWorker) }
+
+    /** Ist „Mit Google anmelden" eingerichtet? Nur dann zeigt die App die Taste. */
+    suspend fun googleAvailable(): Boolean = runCatching { api.providers().google }.getOrDefault(false)
+
+    private val _googleError = MutableStateFlow<UiText?>(null)
+    val googleError: StateFlow<UiText?> = _googleError
+    private var googleListening = false
+
+    /** Nimmt den Rückweg aus dem Browser entgegen und meldet an. Einmal beim Start der Activity aufrufen. */
+    fun listenGoogle() {
+        if (googleListening) return
+        googleListening = true
+        viewModelScope.launch {
+            GoogleLogin.result.collect { r ->
+                if (r == null) return@collect
+                _googleError.value = null
+                val failure = when (r) {
+                    is GoogleLogin.Result.Code -> signIn(demo = false) { api.nativeLogin(r.code, r.verifier) }
+                    GoogleLogin.Result.Failed -> UiText.Res(R.string.google_failed)
+                }
+                GoogleLogin.consume()
+                _googleError.value = failure
+            }
+        }
+    }
 
     suspend fun requestCode(email: String): UiText? = try {
         api.requestCode(email)
@@ -259,12 +372,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         e.toUiText()
     }
 
+    private val _greeting = MutableStateFlow<String?>(null)
+    val greeting: StateFlow<String?> = _greeting.asStateFlow()
+
+    /** Der Satz oben kommt vom Server, nie zweimal derselbe. Die Sätze gibt es nur auf Deutsch. */
+    fun loadGreeting(german: Boolean) {
+        if (!german) {
+            _greeting.value = null
+            return
+        }
+        viewModelScope.launch {
+            runCatching { api.greeting(_greeting.value) }.getOrNull()?.takeIf { it.isNotBlank() }?.let { _greeting.value = it }
+        }
+    }
+
     // ── Laden ───────────────────────────────────────────────────────────
 
     fun refreshHome(isLead: Boolean) {
         shifts.refresh()
         company.refresh()
+        looks.refresh()
         schedule.refresh()
+        tasks.refresh()
         inbox.refresh()
         chats.refresh()
         if (isLead) overview.refresh()
@@ -285,9 +414,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 replaceShift(block())
             } catch (e: ApiException) {
-                _messages.trySend(e.toUiText())
-                // z. B. „Es läuft schon eine Schicht." — den echten Stand holen.
-                shifts.refresh()
+                // Läuft schon eine Schicht (doppelt getippt, anderes Gerät): einfach zeigen, nicht meckern.
+                val fresh = runCatching { api.shifts() }.getOrNull()
+                if (fresh != null) shifts.set(fresh)
+                val settled = fresh != null && (e.status == 409 && fresh.any { it.isActive } || e.status == 400 && e.serverMessage?.startsWith("Aktion passt nicht") == true)
+                if (!settled) _messages.trySend(e.toUiText())
             } finally {
                 _shiftBusy.value = false
             }
@@ -344,8 +475,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Verlauf laden und als gelesen markieren. Liefert false bei einem Fehler. */
     suspend fun loadThread(email: String, silent: Boolean): Boolean = try {
+        val before = threadVersion
         val fresh = api.thread(email)
-        if (threadEmail == email) {
+        // Wurde inzwischen etwas geschrieben, ist diese Antwort veraltet; die nächste kommt gleich.
+        if (threadEmail == email && before == threadVersion) {
             _thread.value = fresh
             withContext(Dispatchers.IO) { cache.write(threadKey(email), ChatThread.serializer(), fresh) }
         }
@@ -353,6 +486,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             runCatching { api.markThreadRead(email) }
             chats.refresh()
         }
+        if (chats.data.value == null) chats.refresh()
         true
     } catch (e: ApiException) {
         if (!silent) _messages.trySend(e.toUiText())
@@ -360,16 +494,226 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Nachricht senden (POST /api/chat { toEmail, body }). */
-    suspend fun sendMessage(email: String, text: String): Boolean = try {
-        val sent: ChatMessage = api.sendMessage(email, text)
-        if (threadEmail == email) {
-            _thread.update { t -> (t ?: ChatThread()).let { it.copy(messages = it.messages + sent) } }
+    suspend fun sendMessage(email: String, text: String, files: List<String> = emptyList()): Boolean {
+        // Sofort zeigen, dann durch die echte Nachricht ersetzen.
+        val mine = (session.value as? SessionState.SignedIn)?.profile?.me?.email.orEmpty()
+        val draft = ChatMessage(id = "neu-" + System.nanoTime(), fromEmail = mine, toEmail = email, body = text, createdAt = java.time.Instant.ofEpochMilli(ServerClock.now()).toString())
+        fun change(block: (List<ChatMessage>) -> List<ChatMessage>) {
+            threadVersion++
+            if (threadEmail == email) _thread.update { t -> (t ?: ChatThread()).let { it.copy(messages = block(it.messages)) } }
         }
-        chats.refresh()
+        if (text.isNotEmpty()) change { it + draft }
+        return try {
+            val sent: ChatMessage = api.sendMessage(email, text, files)
+            change { list -> list.filterNot { it.id == draft.id || it.id == sent.id } + sent }
+            chats.refresh()
+            true
+        } catch (e: ApiException) {
+            change { list -> list.filterNot { it.id == draft.id } }
+            _messages.trySend(e.toUiText())
+            false
+        }
+    }
+
+    /** Fotos und Dateien schicken. Fotos werden vorher auf handliche 2000 Punkte gebracht. */
+    suspend fun sendFiles(email: String, uris: List<Uri>): Boolean {
+        val ids = mutableListOf<String>()
+        try {
+            for (uri in uris.take(10)) {
+                val file = withContext(Dispatchers.IO) { Attachments.read(getApplication(), uri) }
+                if (file == null) {
+                    _messages.trySend(UiText.Res(R.string.file_too_big))
+                    continue
+                }
+                ids += api.uploadChatFile(email, file.name, file.type, file.data).id
+            }
+        } catch (e: ApiException) {
+            _messages.trySend(e.toUiText())
+            return false
+        }
+        return ids.isNotEmpty() && sendMessage(email, "", ids)
+    }
+
+    /** Läuft weiter, auch wenn man den Verlauf inzwischen verlässt. */
+    fun sendFilesInBackground(email: String, uris: List<Uri>, onDone: () -> Unit) {
+        viewModelScope.launch {
+            sendFiles(email, uris)
+            onDone()
+        }
+    }
+
+    /** Leere Datei, in die die Kamera-App das Foto schreibt. */
+    fun cameraFile(): File = File(sharedDir(), "kamera.jpg").apply { delete() }
+
+    /** Foto eines Objekts ändern. [uri]: Galerie oder Kamera, sonst [image] = "auto", "none", "stock:<name>". */
+    suspend fun setSitePhoto(name: String, uri: Uri? = null, image: String? = null): Boolean {
+        val jpeg = uri?.let { u ->
+            withContext(Dispatchers.IO) { runCatching { getApplication<Application>().contentResolver.openInputStream(u)?.use { it.readBytes() }?.let(Attachments::cover) }.getOrNull() }
+        }
+        if (uri != null && jpeg == null) {
+            say(UiText.Res(R.string.file_failed))
+            return false
+        }
+        return safetyCall {
+            val done = api.setSitePhoto(name, jpeg, image)
+            looks.set(looks.data.value.orEmpty().filterNot { it.name.equals(done.name, ignoreCase = true) } + done)
+        }
+    }
+
+    // ── Aven ────────────────────────────────────────────────────────────
+
+    private val avenStore = ListSerializer(AvenLine.serializer())
+
+    fun openAven() {
+        if (_aven.value == null) _aven.value = container.cache.read("aven", avenStore).orEmpty()
+        viewModelScope.launch { runCatching { api.aiStatus() }.onSuccess { _aiStatus.value = it } }
+    }
+
+    private fun avenSay(lines: List<AvenLine>) {
+        val next = lines.takeLast(60)
+        _aven.value = next
+        viewModelScope.launch(Dispatchers.IO) { container.cache.write("aven", avenStore, next) }
+    }
+
+    /** Nächstes Konto auf diesem Gerät: kein Wort aus dem alten Gespräch. */
+    private fun forgetAven() {
+        _aven.value = null
+        _avenPlan.value = null
+        _aiStatus.value = null
+    }
+
+    fun clearAven() {
+        _avenPlan.value = null
+        avenSay(emptyList())
+    }
+
+    fun askAven(text: String, uris: List<Uri> = emptyList()) {
+        if (_avenBusy.value) return
+        _avenBusy.value = true
+        _avenPlan.value = null
+        val before = _aven.value.orEmpty().filter { it.retry == null }
+        avenSay(before + AvenLine(mine = true, text = text, files = uris.size))
+        viewModelScope.launch {
+            try {
+                val files = withContext(Dispatchers.IO) { uris.take(3).mapNotNull { Attachments.read(getApplication(), it) } }
+                // Eine Anfrage darf höchstens 4,5 MB haben.
+                if (files.size < uris.take(3).size || files.sumOf { it.data.size } > 3_000_000) {
+                    say(UiText.Res(R.string.aven_file_big))
+                    avenSay(before)
+                    return@launch
+                }
+                avenTake(api.aiAsk(text, before, files))
+            } catch (e: ApiException) {
+                val why = e.serverMessage?.takeIf { it.isNotBlank() } ?: getApplication<Application>().getString(if (e.status == 0) R.string.error_network else R.string.error_generic)
+                avenSay(_aven.value.orEmpty() + AvenLine(mine = false, text = why, retry = text))
+            } finally {
+                _avenBusy.value = false
+            }
+            runCatching { api.aiStatus() }.onSuccess { _aiStatus.value = it }
+        }
+    }
+
+    private fun avenTake(r: AiReply) {
+        r.reply?.takeIf { it.isNotBlank() }?.let { avenSay(_aven.value.orEmpty() + AvenLine(mine = false, text = it)) }
+        _avenPlan.value = r.takeIf { it.pendingId != null && it.pending.isNotEmpty() }
+    }
+
+    /** Vorschlag ausführen oder verwerfen. */
+    fun decideAven(yes: Boolean) {
+        val id = _avenPlan.value?.pendingId ?: return
+        if (_avenBusy.value) return
+        if (!yes) {
+            _avenPlan.value = null
+            viewModelScope.launch { runCatching { api.aiCancel(id) } }
+            return
+        }
+        _avenBusy.value = true
+        viewModelScope.launch {
+            try {
+                val done = api.aiConfirm(id)
+                _avenPlan.value = null
+                avenTake(done)
+                // Was Aven angelegt hat, soll sofort überall stehen.
+                schedule.refresh()
+                tasks.refresh()
+                company.refresh()
+                looks.refresh()
+            } catch (e: ApiException) {
+                _messages.trySend(e.toUiText())
+            } finally {
+                _avenBusy.value = false
+            }
+        }
+    }
+
+    suspend fun allowAven(yes: Boolean): Boolean = safetyCall {
+        api.aiConsent(yes)
+        _aiStatus.value = runCatching { api.aiStatus() }.getOrNull() ?: _aiStatus.value?.copy(askConsent = !yes)
+    }
+
+    /** Antwort melden: geht an uns, ohne die App zu verlassen. */
+    fun reportAven(index: Int) {
+        val lines = _aven.value.orEmpty()
+        val answer = lines.getOrNull(index) ?: return
+        val question = lines.take(index).lastOrNull { it.mine }?.text.orEmpty()
+        viewModelScope.launch {
+            val ok = safetyCall { api.aiReport(question, answer.text) }
+            if (ok) {
+                avenSay(_aven.value.orEmpty().map { if (it == answer) it.copy(reported = true) else it })
+                say(UiText.Res(R.string.aven_reported))
+            }
+        }
+    }
+
+    suspend fun loadConnectors(): Connectors? = try {
+        api.connectors()
+    } catch (e: ApiException) {
+        _messages.trySend(e.toUiText())
+        null
+    }
+
+    suspend fun aiActivity(): List<AiActivity> = runCatching { api.aiActivity() }.getOrDefault(emptyList())
+
+    /** null = hat nicht geklappt (steht dann schon unten). */
+    suspend fun connectorAction(action: String, field: String? = null, value: String? = null): AiTokenMade? = try {
+        api.connectorAction(action, field, value)
+    } catch (e: ApiException) {
+        _messages.trySend(e.toUiText())
+        null
+    }
+
+    // ── Sicher im Chat ──────────────────────────────────────────────────
+
+    private suspend fun safetyCall(block: suspend () -> Unit): Boolean = try {
+        block()
         true
     } catch (e: ApiException) {
         _messages.trySend(e.toUiText())
         false
+    }
+
+    suspend fun acceptChatRules(): Boolean = safetyCall {
+        api.acceptChatRules()
+        chats.update { it.copy(rules = true) }
+        chats.refresh()
+    }
+
+    suspend fun setBlocked(email: String, on: Boolean): Boolean = safetyCall {
+        api.setBlocked(email, on)
+        // In einer Gruppe verschwinden die Nachrichten der Person, im Direktchat das Eingabefeld.
+        threadEmail?.let { loadThread(it, silent = true) }
+        chats.refresh()
+    }
+
+    suspend fun reportMessage(with: String, messageId: String, reason: String, note: String): Boolean = safetyCall {
+        val done = api.reportMessage(with, messageId, reason, note)
+        _messages.trySend(UiText.Res(if (done.support) R.string.reported_support else R.string.reported_lead))
+    }
+
+    fun decideReport(id: String, remove: Boolean) {
+        viewModelScope.launch {
+            if (safetyCall { api.decideReport(id, remove) }) safety.refresh()
+        }
     }
 
     // ── Eingang ─────────────────────────────────────────────────────────
@@ -414,6 +758,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     // ── Dateien ─────────────────────────────────────────────────────────
 
     private fun sharedDir(): File = File(getApplication<Application>().cacheDir, "shared").apply { mkdirs() }
+
+    /** Platz für eine Datei, die gleich geöffnet oder geteilt wird. Der Name wird entschärft. */
+    fun newSharedFile(name: String): File {
+        val clean = name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "-").trim().trim('.').takeLast(100).ifBlank { "datei" }
+        return File(sharedDir(), clean)
+    }
+
+    /** Datei aus Stundello laden (PDF, Foto, Tabelle). */
+    suspend fun downloadFile(address: String): Result<File> = try {
+        Result.success(api.download(address) { newSharedFile(it) })
+    } catch (e: ApiException) {
+        Result.failure(e)
+    }
 
     /** Stundenzettel als PDF holen (GET /api/export/pdf?kind=times). */
     suspend fun timesheetPdf(from: LocalDate, to: LocalDate): Result<File> = try {

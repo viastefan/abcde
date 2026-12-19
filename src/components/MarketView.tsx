@@ -1,21 +1,23 @@
 "use client";
 
 /**
- * Marktplatz (Stefan, 15.12.2026): Wer selbstständig arbeitet, sieht auf dem
- * Radar, was in der eigenen Region gerade frei ist, und nimmt mit einem Tipp an,
+ * Marktplatz (Stefan, 15.12.2026): Wer selbstständig arbeitet, sieht auf der
+ * Google-Karte, was in der eigenen Region gerade frei ist, und nimmt mit einem Tipp an,
  * allein oder als Team. Betriebe stellen hier ein und sehen, wer kommt. Alles
  * aktualisiert sich von selbst. Regeln: lib/market.ts. `home`: steht anstelle
  * von „Heute", wenn jemand ohne Firma arbeitet.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
-import { gigMinutes, gigPay, GIG_COLOR, GIG_KINDS, RADII, TEAM_MAX, type BookingView, type GigKind, type GigView, type MarketData } from "@/lib/market-data";
+import { ALERT_MIN, gigMinutes, gigPay, GIG_COLOR, GIG_KINDS, RADII, TEAM_MAX, type BookingView, type GigKind, type GigView, type MarketData, type Match, type PersonPublic, type Skills } from "@/lib/market-data";
 import Avatar from "./Avatar";
+import MarketMap from "./MarketMap";
+import MarketPass from "./MarketPass";
 import MarketPost from "./MarketPost";
 import MarketProfile from "./MarketProfile";
 import Sheet from "./Sheet";
 
-type View = "suchen" | "meine" | "vergeben";
+type View = "suchen" | "meine" | "vergeben" | "leute";
 export type MarketCall = (body: Record<string, unknown>) => Promise<MarketData | null>;
 
 export const Star = ({ on = true, size = 16 }: { on?: boolean; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={on ? "mk-star" : "mk-star is-off"}><path fill="currentColor" d="M12 2.6l2.8 5.9 6.5.8-4.8 4.5 1.3 6.4L12 17l-5.8 3.2 1.3-6.4L2.7 9.3l6.5-.8z" /></svg>;
@@ -30,45 +32,28 @@ function useGigText() {
   return { t, locale, eur, day, kind, long };
 }
 
-/* ── Radar ────────────────────────────────────────────────────────────── */
-function Radar({ data, gigs, fresh, onPick, children }: { data: MarketData; gigs: GigView[]; fresh: Set<string>; onPick: (g: GigView) => void; children: React.ReactNode }) {
-  const { eur, kind, day } = useGigText();
-  const { here } = data;
-  const max = here.radiusKm;
-  // Lage aus Himmelsrichtung und Entfernung; wer zu nah aneinander liegt, rückt ab.
-  const dots = useMemo(() => {
-    const out = gigs.slice(0, 24).map((g) => {
-      const dx = (g.lng - here.lng) * Math.cos((here.lat * Math.PI) / 180), dy = g.lat - here.lat;
-      const a = Math.atan2(dy, dx), r = 17 + 29 * Math.sqrt(Math.min(1, (g.km || 1) / max));
-      return { g, x: 50 + Math.cos(a) * r, y: 50 - Math.sin(a) * r };
-    });
-    for (let n = 0; n < 40; n++) for (const p of out) {
-      const cx = p.x - 50, cy = p.y - 50, c = Math.hypot(cx, cy) || 1;
-      if (c < 17) { p.x = 50 + (cx / c) * 17; p.y = 50 + (cy / c) * 17; }
-      for (const q of out) {
-        if (p === q) continue;
-        const dx = p.x - q.x || 0.1, dy = (p.y - q.y || 0.1) * 1.7;
-        const d = Math.hypot(dx, dy);
-        if (d < 17) { p.x += (dx / d) * 0.7; p.y += (dy / d) * 0.45; }
-      }
-      p.x = Math.max(10, Math.min(90, p.x));
-      p.y = Math.max(6, Math.min(94, p.y));
-    }
-    return out;
-  }, [gigs, here, max]);
+/* ── Match-Score ──────────────────────────────────────────────────────── */
+export const Ring = ({ n, size = 64 }: { n: number; size?: number }) => {
+  const r = size / 2 - 4, c = 2 * Math.PI * r;
+  return <span className={`mk-ring ${n >= 75 ? "is-good" : n >= 50 ? "is-ok" : ""}`} style={{ width: size, height: size }}><svg width={size} height={size} aria-hidden><circle cx={size / 2} cy={size / 2} r={r} /><circle cx={size / 2} cy={size / 2} r={r} strokeDasharray={`${(c * n) / 100} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} /></svg><b style={{ fontSize: size * 0.32 }}>{n}</b></span>;
+};
+const Fit = ({ n }: { n: number }) => { const { t } = useT(); return <em className={`mk-fit ${n >= 75 ? "is-good" : n >= 50 ? "is-ok" : ""}`}>{t("mk.fit", { n })}</em>; };
+/** Der Score mit seinen Gründen, jeder in einer kurzen Zeile. */
+function Why({ m }: { m: Match }) {
+  const { t, locale } = useT();
   return (
-    <div className="mk-radar">
-      <div className="mk-sky">
-        {[1, 0.66, 0.33].map((s) => <i key={s} style={{ inset: `${(1 - s) * 46 + 4}%` }} />)}
-        <span className="mk-sweep" aria-hidden />
-        <span className="mk-me"><Avatar name={data.myName} email={data.myEmail} avatarUrl={data.me?.avatarUrl} size={56} noMenu /></span>
-        {dots.map(({ g, x, y }, i) => (
-          <button key={g.id} type="button" className={fresh.has(g.id) ? "is-new" : ""} style={{ left: `${x}%`, top: `${y}%`, ["--c" as string]: GIG_COLOR[g.kind], animationDelay: `${i * 60}ms` }} onClick={() => onPick(g)} aria-label={`${kind(g)}, ${g.city}, ${day(g.date)}, ${eur(gigPay(g))}`}>{eur(Math.round(gigPay(g)))}</button>
-        ))}
-      </div>
-      {children}
-    </div>
+    <section className="mk-why">
+      <Ring n={m.score} size={84} />
+      <div><h3>{t("mk.fitT")}</h3><ul>{m.parts.map((p) => { const q = p.got / p.max; return <li key={p.key} className={q >= 0.75 ? "is-good" : q >= 0.4 ? "is-ok" : "is-low"}>{t(`mk.mt.${p.note}`, { n: p.n === undefined ? "" : p.n.toLocaleString(locale) })}</li>; })}</ul></div>
+    </section>
   );
+}
+/** Profil-Angaben als kurze Kapseln, wie der Betrieb sie sieht. */
+export function SkillTags({ p }: { p: Skills }) {
+  const { t, locale } = useT();
+  const names = new Intl.DisplayNames([locale], { type: "language" });
+  const list = [p.years !== undefined ? t(p.years === 1 ? "mk.pf.year1" : "mk.pf.years", { n: p.years }) : "", ...(p.gear || []).map((g) => t(`mk.g.${g}`)), ...(p.langs || []).map((l) => names.of(l) || l), p.insured ? t("mk.pf.insuredSelf") : ""].filter(Boolean);
+  return list.length ? <p className="mk-tags">{list.map((x) => <span key={x}>{x}</span>)}</p> : null;
 }
 
 /* ── Karte in der Liste ───────────────────────────────────────────────── */
@@ -78,7 +63,7 @@ function Card({ g, fresh, on, onPick }: { g: GigView; fresh?: boolean; on?: bool
   return (
     <li>
       <button type="button" className={`mk-card ${fresh ? "is-new" : ""} ${on ? "is-on" : ""}`} style={{ ["--c" as string]: GIG_COLOR[g.kind] }} onClick={onPick}>
-        <span className="mk-k">{kind(g)}{fresh && <em>{t("mk.new")}</em>}{b && b.status !== "zurueck" && <em className={`is-${b.status}`}>{t(g.state === "abgesagt" ? "mk.st.cancelled" : g.state === "vorbei" && b.status === "bestaetigt" ? (b.forLead ? "mk.st.done" : "mk.st.rate") : `mk.st.${b.status}`)}</em>}</span>
+        <span className="mk-k">{kind(g)}{g.match && !b?.status.match(/angefragt|bestaetigt/) && <Fit n={g.match.score} />}{g.asked && !b ? <em className="is-bestaetigt">{t("mk.askedYou")}</em> : fresh && <em>{t("mk.new")}</em>}{b && b.status !== "zurueck" && <em className={`is-${b.status}`}>{t(g.state === "abgesagt" ? "mk.st.cancelled" : g.state === "vorbei" && b.status === "bestaetigt" ? (b.forLead ? "mk.st.done" : "mk.st.rate") : `mk.st.${b.status}`)}</em>}</span>
         <span className="mk-pay"><b>{eur(gigPay(g))}</b>{g.pay.type === "stunde" ? t("ctr.perH", { n: eur(g.pay.amount) }) : t("mk.fixed")}</span>
         <span className="mk-when"><b>{day(g.date)}, {g.start} {t("absence.until")} {g.end}</b>{g.city}{g.km ? `, ${t("mk.km", { n: g.km })}` : ""}, {long(gigMinutes(g))}</span>
         <span className="mk-who">{g.company.name}{g.company.stars ? <> <Star size={15} />{g.company.stars.toLocaleString()}</> : null}<Spots g={g} /></span>
@@ -117,10 +102,11 @@ function Talk({ g, b, lead, me, call }: { g: GigView; b: BookingView; lead: bool
 }
 
 /* ── Ein Auftrag im Ganzen ────────────────────────────────────────────── */
-function Detail({ g, data, call, busy, err, won, onProfile }: { g: GigView; data: MarketData; call: MarketCall; busy: boolean; err: string; won: boolean; onProfile: () => void }) {
+function Detail({ g, data, call, busy, err, won, onProfile, onPass }: { g: GigView; data: MarketData; call: MarketCall; busy: boolean; err: string; won: boolean; onProfile: () => void; onPass: () => void }) {
   const { t, eur, day, kind, long } = useGigText();
   const [asTeam, setAsTeam] = useState(false);
   const [sure, setSure] = useState(false);
+  const [confirm, setConfirm] = useState(false);
   const lead = Boolean(g.bookings), b = g.mine, team = data.team;
   const ownTeam = team && team.owner === data.myEmail && team.people.length > 1 && g.spots - g.taken >= team.people.length;
   const live = g.state === "offen" || g.state === "voll";
@@ -139,6 +125,7 @@ function Detail({ g, data, call, busy, err, won, onProfile }: { g: GigView; data
         <div><dt>{t("mk.tools")}</dt><dd>{t(g.material ? "mk.toolsYes" : "mk.toolsNo")}</dd></div>
         {!lead && <div><dt>{t("mk.from")}</dt><dd>{g.company.name}{g.company.stars ? <> <Star size={15} />{g.company.stars.toLocaleString()} ({g.company.ratings})</> : null}</dd></div>}
       </dl>
+      {g.match && g.state === "offen" && !b?.status.match(/angefragt|bestaetigt/) && <Why m={g.match} />}
       {g.note && <p className="mk-note">{g.note}</p>}
       {!lead && !b?.status.match(/angefragt|bestaetigt/) && !g.address && <p className="mk-hint">{t("mk.addressLater")}</p>}
       {err && <p className="sd-err" role="alert">{err}</p>}
@@ -146,14 +133,21 @@ function Detail({ g, data, call, busy, err, won, onProfile }: { g: GigView; data
       {!lead && g.state === "offen" && !b?.status.match(/angefragt|bestaetigt/) && (data.me ? (
         <div className="mk-take">
           {ownTeam && <div className="tsb-seg" role="tablist">{[false, true].map((v) => <button key={String(v)} type="button" role="tab" aria-selected={asTeam === v} onClick={() => setAsTeam(v)}>{v ? `${team.name} (${team.people.length})` : t("mk.alone")}</button>)}</div>}
-          <button type="button" className="mk-go" disabled={busy} onClick={() => void call({ action: "take", id: g.id, asTeam: asTeam && ownTeam })}>{t(g.mode === "sofort" ? "mk.take" : "mk.ask")}</button>
-          <p>{t(g.mode === "sofort" ? "mk.takeSub" : "mk.askSub", { name: g.company.name })}</p>
+          {!data.pass.ok ? <><button type="button" className="mk-go" onClick={onPass}>{t("mk.ps.need")}</button><p>{t("mk.ps.needSub")}</p></> : confirm ? (
+            <div className="mk-confirm" ref={(el) => el?.scrollIntoView({ block: "end", behavior: "smooth" })}>
+              <h3>{t("mk.dl.title")}</h3>
+              <ul className="mk-ticks"><li>{t("mk.dl.p1")}</li><li>{t("mk.dl.p2")}</li></ul>
+              <button type="button" className="mk-go" disabled={busy} onClick={() => void call({ action: "take", id: g.id, asTeam: asTeam && ownTeam, agree: true })}>{t(g.mode === "sofort" ? "mk.dl.go" : "mk.dl.goAsk")}</button>
+              <button type="button" className="mk-out" onClick={() => setConfirm(false)}>{t("mk.dl.back")}</button>
+            </div>
+          ) : <><button type="button" className="mk-go" disabled={busy} onClick={() => setConfirm(true)}>{t(g.mode === "sofort" ? "mk.take" : "mk.ask")}</button><p>{t(g.mode === "sofort" ? "mk.takeSub" : "mk.askSub", { name: g.company.name })}</p></>}
         </div>
       ) : <div className="mk-take"><button type="button" className="mk-go" onClick={onProfile}>{t("mk.profileFirst")}</button><p>{t("mk.profileFirstSub")}</p></div>)}
 
       {b && (b.status === "angefragt" || b.status === "bestaetigt") && (
         <>
           {b.status === "angefragt" && <p className="mk-hint">{t("mk.waiting", { name: g.company.name })}</p>}
+          {b.deal && <a className="mk-pdf" href={`/api/market?deal=${g.id}`} download>{t("mk.dl.pdf")}</a>}
           <Talk g={g} b={b} lead={false} me={data.myEmail} call={call} />
           {live && b.person.email === data.myEmail && <button type="button" className="mk-out" disabled={busy} onClick={() => (sure ? void call({ action: "leave", id: g.id }) : setSure(true))}>{t(sure ? "mk.leaveSure" : "mk.leave")}</button>}
         </>
@@ -162,7 +156,7 @@ function Detail({ g, data, call, busy, err, won, onProfile }: { g: GigView; data
       {lead && (
         <div className="mk-app">
           {g.bookings!.length === 0 && live && <p className="mk-hint">{t("mk.nobody")}</p>}
-          {[...g.bookings!].sort((a, z) => Number(z.status === "angefragt") - Number(a.status === "angefragt")).map((x) => (
+          {[...g.bookings!].sort((a, z) => Number(z.status === "angefragt") - Number(a.status === "angefragt") || (z.match?.score || 0) - (a.match?.score || 0)).map((x) => (
             <article key={x.person.email + x.at} className={`is-${x.status}`}>
               <div className="mk-p">
                 <Avatar name={x.person.name} email={x.person.email} avatarUrl={x.person.avatarUrl} size={56} noMenu />
@@ -170,6 +164,10 @@ function Detail({ g, data, call, busy, err, won, onProfile }: { g: GigView; data
                 {x.status !== "angefragt" && <em className={`is-${x.status}`}>{t(`mk.stl.${x.status}`)}</em>}
               </div>
               {x.team && <p className="mk-hint">{x.team.people.map((p) => p.name).join(", ")}</p>}
+              {x.status === "angefragt" && x.match && <Why m={x.match} />}
+              {x.person.checked && <p className="mk-checked">{t("mk.ps.badge")}</p>}
+              {x.deal && <a className="mk-pdf" href={`/api/market?deal=${g.id}&email=${encodeURIComponent(x.person.email)}`} download>{t("mk.dl.pdf")}</a>}
+              <SkillTags p={x.person} />
               {x.person.about && <p className="mk-about">{x.person.about}</p>}
               {x.status === "angefragt" && live && <div className="mk-yn"><button type="button" className="is-main" disabled={busy} onClick={() => void call({ action: "decide", id: g.id, email: x.person.email, yes: true })}>{t("mk.yes")}</button><button type="button" disabled={busy} onClick={() => void call({ action: "decide", id: g.id, email: x.person.email, yes: false })}>{t("mk.no")}</button></div>}
               {x.status !== "abgelehnt" && <Talk g={g} b={x} lead me={data.myEmail} call={call} />}
@@ -183,16 +181,28 @@ function Detail({ g, data, call, busy, err, won, onProfile }: { g: GigView; data
 }
 
 export default function MarketView({ home = false }: { home?: boolean }) {
-  const { t } = useT();
+  const { t, eur, day, kind: kindName } = useGigText();
   const [data, setData] = useState<MarketData | null>(null);
   const [view, setView] = useState<View | null>(null);
   const [kind, setKind] = useState<GigKind | "">("");
   const [openId, setOpenId] = useState<string | null>(null);
   const [won, setWon] = useState("");
-  const [panel, setPanel] = useState<"" | "profile" | "post">("");
+  const [panel, setPanel] = useState<"" | "profile" | "post" | "pass" | "which">("")
+  // „Meine Karte" in den Einstellungen führt direkt hierher in das Profil.
+  useEffect(() => {
+    const open = () => { try { if (sessionStorage.getItem("schifta:market-card")) { sessionStorage.removeItem("schifta:market-card"); setPanel("profile"); } } catch { /* ignorieren */ } };
+    open();
+    window.addEventListener("schifta:market-card", open);
+    return () => window.removeEventListener("schifta:market-card", open);
+  }, []);
+  const [askFor, setAskFor] = useState<PersonPublic | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [fresh, setFresh] = useState<Set<string>>(new Set());
+  const [km, setKm] = useState(50);
+  /** Auftrag, für den gerade Profil oder Freischaltung ausgefüllt wird: danach geht es dort weiter. */
+  const [back, setBack] = useState("");
+  const goOn = (d: MarketData) => { if (!d.pass.ok && d.me && back) { setPanel("pass"); return; } setPanel(""); if (back) { setOpenId(back); setBack(""); } };
   const seen = useRef<Set<string> | null>(null);
 
   const take = useCallback((d: MarketData) => {
@@ -201,13 +211,13 @@ export default function MarketView({ home = false }: { home?: boolean }) {
     if (seen.current) { const neu = ids.filter((i) => !seen.current!.has(i)); if (neu.length) setFresh((f) => new Set([...f, ...neu])); }
     seen.current = new Set([...(seen.current || []), ...ids]);
     setData(d);
-    setView((v) => v || (d.posted && !d.me ? "vergeben" : "suchen"));
+    setView((v) => v || (d.posted ? "vergeben" : "suchen"));
   }, []);
   const load = useCallback(async () => {
     if (document.hidden) return;
-    const r = await fetch("/api/market", { cache: "no-store" }).catch(() => null);
+    const r = await fetch(`/api/market?km=${km}`, { cache: "no-store" }).catch(() => null);
     if (r?.ok) take(await r.json());
-  }, [take]);
+  }, [take, km]);
   useEffect(() => {
     void load();
     const i = window.setInterval(() => void load(), 30_000);
@@ -237,7 +247,8 @@ export default function MarketView({ home = false }: { home?: boolean }) {
   const kinds = GIG_KINDS.filter((k) => data.gigs.some((g) => g.kind === k));
   const asks = (data.posted || []).reduce((a, g) => a + (g.state === "offen" ? g.bookings!.filter((b) => b.status === "angefragt").length : 0), 0);
   const pick = (g: GigView) => { setErr(""); setWon(""); setOpenId(g.id); };
-  const views: View[] = [...(data.posted ? (["vergeben"] as View[]) : []), "suchen", "meine"];
+  // Zwei Seiten: Betriebe vergeben und finden Leute, Selbstständige finden Aufträge.
+  const views: View[] = data.posted ? ["vergeben", "leute", ...(data.mine.length ? (["meine"] as View[]) : [])] : ["suchen", "meine"];
   const upcoming = data.mine.filter((g) => g.state !== "vorbei" && g.state !== "abgesagt").reverse(), past = data.mine.filter((g) => g.state === "vorbei" || g.state === "abgesagt");
   const earned = past.filter((g) => g.state === "vorbei" && g.mine?.status === "bestaetigt").reduce((a, g) => a + gigPay(g), 0);
 
@@ -248,20 +259,22 @@ export default function MarketView({ home = false }: { home?: boolean }) {
         <div className="tsb-seg" role="tablist">
           {views.map((v) => <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}>{t(`mk.v.${v}`)}{v === "vergeben" && asks > 0 ? <b>{asks}</b> : v === "meine" && upcoming.length ? <b>{upcoming.length}</b> : null}</button>)}
         </div>
-        <button type="button" className="mk-prof" onClick={() => setPanel("profile")}>{data.me ? <><Avatar name={data.me.name} email={data.me.email} avatarUrl={data.me.avatarUrl} size={36} noMenu />{data.me.ratings ? <><Star />{data.me.stars!.toLocaleString()}</> : <span>{t("mk.profile")}</span>}</> : t("mk.profile")}</button>
+        {!data.posted && <button type="button" className="mk-prof" onClick={() => setPanel("profile")}>{data.me ? <><Avatar name={data.me.name} email={data.me.email} avatarUrl={data.me.avatarUrl} size={36} noMenu />{data.me.ratings ? <><Star />{data.me.stars!.toLocaleString()}</> : <span>{t("mk.profile")}</span>}</> : t("mk.profile")}</button>}
       </header>
 
       {view === "suchen" && (
         <div className="mk-find">
-          <Radar data={data} gigs={gigs} fresh={fresh} onPick={pick}>
-            <div className="mk-count">
-              <b key={gigs.length}>{gigs.length}</b>
-              <p>{t(gigs.length === 1 ? "mk.count1" : "mk.countN")}<span>{t("mk.around", { km: data.here.radiusKm, city: data.here.city })}</span></p>
+          <div className="mk-mapcard">
+            <MarketMap lat={data.here.lat} lng={data.here.lng} km={data.here.radiusKm} avatar={data.me?.avatarUrl} initials={data.myName.split(" ").map((x) => x[0]).slice(0, 2).join("")} onPick={(id) => { const g = data.gigs.find((x) => x.id === id); if (g) pick(g); }}
+              pins={gigs.slice(0, 40).map((g) => ({ id: g.id, lat: g.lat, lng: g.lng, label: eur(Math.round(gigPay(g))), title: `${kindName(g)}, ${g.city}, ${day(g.date)}`, color: GIG_COLOR[g.kind], top: (g.match?.score || 0) >= 75, fresh: fresh.has(g.id) }))} />
+            <div className="mk-mapfoot">
+              <p><b key={gigs.length}>{gigs.length}</b>{t(gigs.length === 1 ? "mk.count1" : "mk.countN")}<span>{t("mk.around", { km: data.here.radiusKm, city: data.here.city })}</span>{data.me && gigs.filter((g) => (g.match?.score || 0) >= Math.max(60, ALERT_MIN[data.me!.alert || "gut"])).length > 0 && <em className="mk-foryou">{t("mk.foryou", { n: gigs.filter((g) => (g.match?.score || 0) >= Math.max(60, ALERT_MIN[data.me!.alert || "gut"])).length })}</em>}</p>
+              <div className="mk-km" role="radiogroup" aria-label={t("mk.radius")}>{RADII.map((r) => <button key={r} type="button" role="radio" aria-checked={data.here.radiusKm === r} onClick={() => (data.me ? void call({ action: "profile", radiusKm: r }) : setKm(r))}>{r} km</button>)}</div>
             </div>
-            <div className="mk-km" role="radiogroup" aria-label={t("mk.radius")}>{RADII.map((r) => <button key={r} type="button" role="radio" aria-checked={data.here.radiusKm === r} onClick={() => (data.me ? void call({ action: "profile", radiusKm: r }) : setPanel("profile"))}>{r} km</button>)}</div>
-          </Radar>
+          </div>
           <div className="mk-list">
             {kinds.length > 1 && <div className="mk-chips"><button type="button" aria-pressed={!kind} onClick={() => setKind("")}>{t("mk.all")}</button>{kinds.map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(kind === k ? "" : k)} style={{ ["--c" as string]: GIG_COLOR[k] }}><i />{t(`ctr.s.${k}`)}</button>)}</div>}
+            {!data.me && gigs.length > 0 && <button type="button" className="mk-teaser" onClick={() => setPanel("profile")}><Ring n={92} size={46} /><span>{t("mk.fitNone")}</span></button>}
             {gigs.length ? <ul>{gigs.map((g) => <Card key={g.id} g={g} fresh={fresh.has(g.id)} on={openId === g.id} onPick={() => pick(g)} />)}</ul> : (
               <div className="mk-none"><h3>{t("mk.none")}</h3><p>{t(data.me ? "mk.noneSub" : "mk.noneSubNew")}</p>{!data.me && <button type="button" onClick={() => setPanel("profile")}>{t("mk.profileMake")}</button>}</div>
             )}
@@ -277,9 +290,17 @@ export default function MarketView({ home = false }: { home?: boolean }) {
         </>
       ) : <div className="mk-none is-big"><h3>{t("mk.noMine")}</h3><p>{t("mk.noMineSub")}</p><button type="button" onClick={() => setView("suchen")}>{t("mk.v.suchen")}</button></div>)}
 
+      {view === "leute" && data.people && (
+        <>
+          <div className="mk-pphead"><h3>{t("mk.pp.title")}</h3><p>{t("mk.pp.sub")}</p></div>
+          {data.people.length ? <ul className="mk-people">{data.people.map((p) => <PersonRow key={p.key} p={p} asked={(data.posted || []).some((g) => g.state === "offen" && g.askedKeys?.includes(p.key))} onAsk={() => { setErr(""); setAskFor(p); if ((data.posted || []).some((g) => g.state === "offen")) setPanel("which"); else setPanel("post"); }} />)}</ul>
+            : <div className="mk-none is-big"><h3>{t("mk.pp.none")}</h3><p>{t("mk.pp.noneSub")}</p><button type="button" onClick={() => { setAskFor(null); setPanel("post"); }}>{t("mk.post")}</button></div>}
+        </>
+      )}
+
       {view === "vergeben" && data.posted && (
         <>
-          <section className="mk-hero"><div><h3>{t("mk.heroT")}</h3><p>{t("mk.heroP")}</p></div><button type="button" onClick={() => setPanel("post")}>{t("mk.post")}</button></section>
+          <section className="mk-hero"><div><h3>{t("mk.heroT")}</h3><p>{t("mk.heroP")}</p></div><button type="button" onClick={() => { setAskFor(null); setPanel("post"); }}>{t("mk.post")}</button></section>
           {data.posted.length > 0 && <ul className="mk-grid">{data.posted.map((g) => {
             const n = g.bookings!.filter((b) => b.status === "angefragt").length;
             return <PostedCard key={g.id} g={g} asks={n} onPick={() => pick(g)} />;
@@ -287,10 +308,32 @@ export default function MarketView({ home = false }: { home?: boolean }) {
         </>
       )}
 
-      <Sheet open={Boolean(open)} onClose={() => setOpenId(null)} label={open ? t(`ctr.s.${open.kind}`) : t("section.market")}>{open && <Detail key={open.id} g={open} data={data} call={call} busy={busy} err={err} won={won === open.id} onProfile={() => { setOpenId(null); setPanel("profile"); }} />}</Sheet>
-      <Sheet open={panel === "profile"} onClose={() => { setErr(""); setPanel(""); }} label={t("mk.profile")}>{panel === "profile" && <MarketProfile data={data} call={call} busy={busy} err={err} teamMax={TEAM_MAX} onDone={() => setPanel("")} />}</Sheet>
-      <Sheet open={panel === "post"} onClose={() => { setErr(""); setPanel(""); }} label={t("mk.post")}>{panel === "post" && <MarketPost call={call} busy={busy} err={err} onDone={() => { setPanel(""); setView("vergeben"); }} />}</Sheet>
+      <Sheet open={Boolean(open)} onClose={() => setOpenId(null)} label={open ? t(`ctr.s.${open.kind}`) : t("section.market")}>{open && <Detail key={open.id} g={open} data={data} call={call} busy={busy} err={err} won={won === open.id} onProfile={() => { setBack(open.id); setOpenId(null); setPanel("profile"); }} onPass={() => { setBack(open.id); setOpenId(null); setPanel("pass"); }} />}</Sheet>
+      <Sheet open={panel === "profile"} onClose={() => { setErr(""); setPanel(""); }} label={t("mk.profile")}>{panel === "profile" && <MarketProfile data={data} call={call} busy={busy} err={err} teamMax={TEAM_MAX} onPass={() => setPanel("pass")} onSaved={goOn} />}</Sheet>
+      <Sheet open={panel === "pass"} onClose={() => { setErr(""); setPanel(""); setBack(""); }} label={t("mk.ps.title")}>{panel === "pass" && <MarketPass data={data} call={call} busy={busy} err={err} onDone={goOn} />}</Sheet>
+      <Sheet open={panel === "post"} onClose={() => { setErr(""); setPanel(""); }} label={t("mk.post")}>{panel === "post" && <MarketPost ask={askFor ? [askFor] : []} call={call} busy={busy} err={err} onDone={() => { setPanel(""); setView("vergeben"); }} />}</Sheet>
+      <Sheet open={panel === "which"} onClose={() => setPanel("")} label={t("mk.pp.which")}>{panel === "which" && askFor && (
+        <div className="mk-form"><h2>{t("mk.pp.which")}</h2>
+          <div className="mk-which">
+            {(data.posted || []).filter((g) => g.state === "offen").map((g) => <button key={g.id} type="button" disabled={busy || g.askedKeys?.includes(askFor.key)} onClick={async () => { if (await call({ action: "ask", id: g.id, people: [askFor.key] })) { setPanel(""); } }}><b>{g.site || g.city}</b><span>{day(g.date)}, {g.start} {t("absence.until")} {g.end}</span>{g.askedKeys?.includes(askFor.key) && <em>{t("mk.pp.asked")}</em>}</button>)}
+            <button type="button" className="is-new" onClick={() => setPanel("post")}><b>{t("mk.pp.new")}</b></button>
+          </div>
+          {err && <p className="sd-err" role="alert">{err}</p>}
+        </div>)}</Sheet>
     </div>
+  );
+}
+
+/** Eine Person, wie ein Betrieb sie vor der Anfrage sieht: kein Nachname, kein Foto. */
+export function PersonRow({ p, asked, onAsk, small = false }: { p: PersonPublic; asked?: boolean; onAsk?: () => void; small?: boolean }) {
+  const { t } = useT();
+  return (
+    <li className={small ? "is-small" : ""}>
+      <Ring n={p.score} size={small ? 44 : 56} />
+      <span className="mk-pn"><b>{p.name}</b>{p.ratings ? <><Star size={15} /> {p.stars!.toLocaleString()}, </> : null}{p.city}, {t("mk.km", { n: p.km })}{!small && p.about ? <i>{p.about}</i> : null}</span>
+      {!small && <SkillTags p={p} />}
+      {onAsk && <button type="button" className={asked ? "is-asked" : ""} onClick={onAsk}>{t(asked ? "mk.pp.asked" : "mk.pp.ask")}</button>}
+    </li>
   );
 }
 

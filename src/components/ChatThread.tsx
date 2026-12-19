@@ -3,9 +3,11 @@
 import { useT } from "@/lib/i18n/client";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ChatMessage } from "@/lib/types";
+import TeamSwarm from "./TeamSwarm";
 import Avatar from "./Avatar";
 import { DraftTray, MAX_FILE, MessageFiles, prepare, uploadFile } from "./ChatFiles";
 import ObjectIcon from "./ObjectIcon";
+import { ChatRules, ReportSheet, safetyPost } from "./ChatSafety";
 
 /**
  * Verlauf mit einer Person (13.12.2026, Stefan: „Wo kann ich schreiben?
@@ -43,7 +45,12 @@ export default function ChatThread({
   messages,
   onSent,
   pane = false,
+  rules = true,
+  blocked = false,
 }: {
+  /** Chat-Regeln bestätigt; vorher steht statt des Felds die Karte. */
+  rules?: boolean;
+  blocked?: boolean;
   /** Desktop: eigene Spalte, der Verlauf rollt in sich, das Feld steht fest darunter. */
   pane?: boolean;
   partner: Person;
@@ -53,6 +60,9 @@ export default function ChatThread({
 }) {
   const { t, locale } = useT();
   const [text, setText] = useState("");
+  const [report, setReport] = useState<{ with: string; messageId: string; email: string; name: string; text: string } | null>(null);
+  const [menu, setMenu] = useState("");
+  const [askBlock, setAskBlock] = useState(false);
   const [pending, setPending] = useState<Pending[]>([]);
   const [kb, setKb] = useState(0);
   // iOS blendet über der Tastatur die Leiste „^ v ✓" ein, die in der
@@ -204,8 +214,8 @@ export default function ChatThread({
 
   const items = useMemo(() => {
     const all = [
-      ...messages.map((m) => ({ key: m.id, body: m.body, files: m.files, place: m.place, at: m.createdAt, mine: m.fromEmail === myEmail, from: m.fromEmail, fromName: m.fromName, readAt: m.readAt, state: "ok" as const })),
-      ...pending.map((p) => ({ key: p.tempId, body: p.body, files: undefined, place: undefined, at: p.createdAt, mine: true, from: myEmail, fromName: "", readAt: undefined, state: p.failed ? ("failed" as const) : ("sending" as const) })),
+      ...messages.map((m) => ({ key: m.id, body: m.body, files: m.files, place: m.place, at: m.createdAt, mine: m.fromEmail === myEmail, from: m.fromEmail, fromName: m.fromName, readAt: m.readAt, removed: Boolean(m.removedAt), state: "ok" as const })),
+      ...pending.map((p) => ({ key: p.tempId, body: p.body, files: undefined, place: undefined, at: p.createdAt, mine: true, from: myEmail, fromName: "", readAt: undefined, removed: false, state: p.failed ? ("failed" as const) : ("sending" as const) })),
     ].sort((a, b) => a.at.localeCompare(b.at));
     return all;
   }, [messages, pending, myEmail]);
@@ -217,14 +227,28 @@ export default function ChatThread({
     <section ref={sectionRef} className={`ct flex flex-col ${pane ? "is-pane" : "min-h-[60dvh]"}`}>
       <div className="ct-head flex items-center gap-3">
         <ChatFace p={partner} size={48} />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h2 className="truncate text-[22px] font-extrabold tracking-[-0.035em]">{partner.name}</h2>
           <p className="truncate text-[14px] font-semibold text-soft">{room ? (partner.members || []).map((m) => (m.email === myEmail ? t("home.you") : m.name.split(" ")[0])).join(", ") : partner.role === "lead" ? t("chat.lead") : t("chat.team")}</p>
         </div>
+        {!room && !blocked && (
+          <button type="button" onClick={() => setAskBlock(!askBlock)} aria-expanded={askBlock} aria-label={t("cs.more")} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-fill">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden><circle cx="5" cy="12" r="2.2" /><circle cx="12" cy="12" r="2.2" /><circle cx="19" cy="12" r="2.2" /></svg>
+          </button>
+        )}
       </div>
 
+      {askBlock && !blocked && (
+        <div className="mt-3 rounded-[24px] bg-fill p-4">
+          <p className="text-[15px] font-medium">{t("cs.blockAsk", { name: first })}</p>
+          <div className="mt-3 flex gap-2">
+            <button type="button" onClick={() => { setAskBlock(false); void safetyPost({ action: "block", email: partner.email }); }} className="rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-paper">{t("cs.blockYes")}</button>
+            <button type="button" onClick={() => setAskBlock(false)} className="rounded-full bg-paper px-4 py-2.5 text-[15px] font-semibold">{t("zf.cancel")}</button>
+          </div>
+        </div>
+      )}
       <div ref={listRef} className="ct-list mt-5 flex flex-1 flex-col">
-        {items.length === 0 ? (
+        {items.length === 0 && (blocked || !rules) ? <div className="flex-1" /> : items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-4 py-10 text-center">
             <ChatFace p={partner} size={84} />
             <p className="mt-5 text-[22px] font-extrabold tracking-[-0.035em]">{room ? partner.name : t("chat.firstMessage", { name: first })}</p>
@@ -270,6 +294,7 @@ export default function ChatThread({
                     >
                       {m.files?.length ? <MessageFiles files={m.files} /> : null}
                       {m.place && <a className="cf-card" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${m.place.lat},${m.place.lng}`}><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.4" /></svg></i><span><b>{t("chat.place")}</b>{t("chat.openMap")}</span></a>}
+                      {m.removed && <p className="text-[16px] font-medium leading-[1.4] opacity-60">{t("cs.removed")}</p>}
                       {m.body && <p className="whitespace-pre-wrap break-words text-[16px] font-medium leading-[1.4]">{m.body}</p>}
                       {!joinNext && (
                         <p className={`mt-0.5 text-right text-[14px] font-medium tabular-nums ${m.mine ? "text-paper/60" : "text-faint"}`}>
@@ -277,7 +302,17 @@ export default function ChatThread({
                         </p>
                       )}
                     </div>
+                    {!m.mine && !m.removed && (
+                      <span className="relative shrink-0">
+                        <button type="button" aria-label={t("cs.more")} aria-expanded={menu === m.key} onClick={() => setMenu(menu === m.key ? "" : m.key)} className="grid h-9 w-9 place-items-center rounded-full text-faint">
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden><circle cx="5" cy="12" r="2.2" /><circle cx="12" cy="12" r="2.2" /><circle cx="19" cy="12" r="2.2" /></svg>
+                        </button>
+                      </span>
+                    )}
                   </div>
+                  {menu === m.key && (
+                    <button type="button" onClick={() => { setMenu(""); setReport({ with: partner.email, messageId: m.key, email: m.from, name: faceOf(m.from)?.name || m.fromName, text: m.body || m.files?.map((f) => f.name).join(", ") || t("chat.place") }); }} className={`mt-1.5 rounded-full bg-fill px-4 py-2 text-[15px] font-semibold ${room ? "ml-10" : ""}`}>{t("cs.report")}</button>
+                  )}
                   {m.state === "failed" && (
                     <div className="flex justify-end pt-1">
                       <button
@@ -327,6 +362,12 @@ export default function ChatThread({
           paddingBottom: kb > 0 ? 8 : undefined,
         }}
       >
+        {blocked ? (
+          <div className="flex items-center justify-between gap-3 rounded-[26px] bg-fill px-5 py-4 text-[15px] font-semibold">
+            {t("cs.isBlocked", { name: first })}
+            <button type="button" onClick={() => void safetyPost({ action: "unblock", email: partner.email })} className="shrink-0 rounded-full bg-paper px-4 py-2">{t("cs.unblock")}</button>
+          </div>
+        ) : !rules ? <ChatRules onDone={() => taRef.current?.focus()} /> : <>
         {upErr && <p className="cf-err" role="alert">{upErr}</p>}
         {files.length > 0 && <DraftTray files={files} label={t("chat.remove")} onRemove={(i) => setFiles((l) => l.filter((_, k) => k !== i))} />}
         <div className="ct-field flex items-end gap-2 rounded-[26px] p-1.5">
@@ -363,7 +404,9 @@ export default function ChatThread({
             </svg>}
           </button>
         </div>
+        </>}
       </form>
+      <ReportSheet target={report} onClose={() => setReport(null)} />
     </section>
   );
 }
@@ -372,11 +415,5 @@ export default function ChatThread({
 export function ChatFace({ p, size }: { p: Person; size: number }) {
   if (p.role !== "room") return <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={size} />;
   if (p.site) return <ObjectIcon name={p.site} size={size} />;
-  const faces = (p.members || []).slice(0, 3);
-  const s = Math.round(size * 0.58);
-  return (
-    <span className="tc-trio" style={{ width: size, height: size }}>
-      {faces.map((m) => <Avatar key={m.email} name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={s} noMenu />)}
-    </span>
-  );
+  return <TeamSwarm people={p.members || []} size={size} />;
 }

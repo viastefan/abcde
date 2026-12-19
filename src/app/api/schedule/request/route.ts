@@ -20,7 +20,7 @@ const fail = (error: string, status = 400) => NextResponse.json({ error }, { sta
 /** Die Person zu ihrem Einsatz: { id, kind: krank | absage | verschieben | frage | zurueckziehen, … } */
 export async function POST(req: Request) {
   const session = await currentUser();
-  if (!session) return fail("Nicht eingeloggt.", 401);
+  if (!session) return fail("Bitte melde dich neu an.", 401);
   const body = await req.json().catch(() => ({}));
   const found = await readEntry(session.email, String(body.id || ""));
   if (!found) return fail("Diesen Einsatz gibt es nicht mehr.", 404);
@@ -77,7 +77,7 @@ export async function POST(req: Request) {
       await save(moved);
       return NextResponse.json({ ok: true, entry: moved, message: "Verschoben." });
     }
-  } else return fail("Unbekannte Aktion.");
+  } else return fail("Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal.");
 
   if (!company) return fail("Zu diesem Einsatz gibt es keine Firma.");
   const request: ShiftRequest = {
@@ -109,7 +109,7 @@ export async function POST(req: Request) {
 /** Leitung entscheidet: { id, email, decision: genehmigt | abgelehnt, answer? } */
 export async function PATCH(req: Request) {
   const session = await currentUser();
-  if (!session) return fail("Nicht eingeloggt.", 401);
+  if (!session) return fail("Bitte melde dich neu an.", 401);
   const me = await findUser(session.email);
   const company = me ? await adminCompanyOf(me) : null;
   if (!me || !company) return fail("Nur für die Leitung.", 403);

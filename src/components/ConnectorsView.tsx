@@ -1,17 +1,11 @@
 "use client";
 
 /**
- * „Verbinde deine KI" (Bündel 13): Karten für Claude, ChatGPT und
- * Muse mit echten Markenzeichen — frei stehend OHNE Kachel
- * und groß (Stefan, 15:59 Uhr): Claude-Glyphe = verifiziertes
- * Simple-Icons-Pfade (BrandLogo): Claude, OpenAI, Meta (Muse). Dazu die Schritt-
- * Anleitung (Token erzeugen → MCP-Adresse eintragen → Master-Prompt
- * einfügen), Token-Verwaltung (Klartext nur einmal), eigener
- * Anthropic-Schlüssel (BYOK, maskiert) und der Prüfsicherheits-
- * Abschnitt mit der Firmen-Garantie. Alles echt verkabelt über
- * /api/connectors.
+ * „Verbinde deine KI": Adresse kopieren, in Claude, ChatGPT oder Gemini
+ * eintragen, bei Stundello erlauben (lib/mcp/oauth). Dazu Verbindungen und
+ * Tokens, Master-Prompt, eigener Anthropic-Schlüssel und die Firmen-Garantie.
  */
-import BrandLogo from "./BrandLogo";
+import BrandLogo, { type BrandId } from "./BrandLogo";
 import { useCallback, useEffect, useState } from "react";
 import { ErrorNote } from "./UiStates";
 
@@ -59,16 +53,17 @@ function CopyButton({ text, label = "Kopieren" }: { text: string; label?: string
   );
 }
 
-function Steps() {
-  return (
-    <ol className="mt-3 flex flex-col gap-1.5 text-[14.5px] font-medium leading-[1.5] text-soft">
-      <li>1. Unten ein Zugriffs-Token erzeugen und kopieren.</li>
-      <li>2. In deiner KI die MCP-Adresse eintragen und das Token als Bearer-Token hinterlegen.</li>
-      <li>3. Den Master-Prompt (unten) einmal in ein neues Gespräch einfügen — fertig.</li>
-      <li>Claude, Codex, Muse, ChatGPT und Cursor werden erkannt. Was sie umsetzen, steht live als Bericht auf deiner Startseite.</li>
-    </ol>
-  );
-}
+type Ki = { id: BrandId; name: string; where: string; link?: string; hint?: string; token?: boolean };
+/** Wo man die Adresse einträgt. `token`: meldet sich nicht selbst an, braucht ein Zugriffs-Token. */
+const KIS: Ki[] = [
+  { id: "claude", name: "Claude", where: "Einstellungen, Connectors, eigenen Connector hinzufügen", link: "https://claude.ai/settings/connectors" },
+  { id: "openai", name: "ChatGPT", where: "Einstellungen, Apps & Connectors, dort im Entwicklermodus eine eigene App anlegen", link: "https://chatgpt.com/#settings/Connectors" },
+  {
+    id: "gemini", name: "Gemini", where: "gemini.google.com am Computer, Settings, Connected Apps, Custom apps", link: "https://gemini.google.com/",
+    hint: "Google schaltet eigene Apps nach und nach frei, offiziell bisher nur für private Konten in den USA und auf Englisch. Fehlt der Punkt bei dir, geht es noch nicht.",
+  },
+  { id: "meta", name: "Muse", where: "Settings, MCP, Server hinzufügen", token: true },
+];
 
 export default function ConnectorsView() {
   const [data, setData] = useState<ConnectorsData | null>(null);
@@ -138,51 +133,42 @@ export default function ConnectorsView() {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-[15px] leading-[1.5] text-soft">
-        Deine eigene KI steuert Schifta live: Pläne und Aufgaben lesen und anlegen, Team-Nachrichten
+        Deine eigene KI steuert Stundello live: Pläne und Aufgaben lesen und anlegen, Team-Nachrichten
         schicken, Zeiten abrufen, Kunden-Berichte erzeugen. Es gelten deine Rechte — jede Aktion der
         KI steht im Protokoll.
       </p>
       {error && <ErrorNote>{error}</ErrorNote>}
       {savedNote && <p className="text-sm font-semibold text-primary">{savedNote}</p>}
 
-      {/* Karten der drei KIs — Logos OHNE Hintergrund-Kachel und
-          größer (Stefan, 11.12.2026, 15:59 Uhr): Claude = verifizierte
-          Glyphe (Original-Asset), ChatGPT = OpenAI-Zeichen,
-          Muse = Meta-Zeichen (Muse ist Metas KI), jeweils frei stehend. */}
+      {/* Seit 16.12.2026 meldet sich die KI selbst an: Adresse eintragen, erlauben, fertig. */}
       <section className="rounded-card bg-white p-5 card-soft">
-        <div className="flex items-center gap-3.5">
-          <BrandLogo id="claude" size={40} label="Claude" />
-          <h4 className="text-[17px] font-bold tracking-tight">Claude</h4>
-        </div>
-        <p className="mt-2.5 text-[14.5px] font-medium leading-[1.5] text-soft">In Claude: Einstellungen → Connectors → eigenen Connector mit der MCP-Adresse anlegen.</p>
-        <Steps />
-      </section>
-
-      <section className="rounded-card bg-white p-5 card-soft">
-        <div className="flex items-center gap-3.5">
-          <BrandLogo id="openai" size={40} label="ChatGPT" className="text-ink" />
-          <h4 className="text-[17px] font-bold tracking-tight">ChatGPT</h4>
-        </div>
-        <p className="mt-2.5 text-[14.5px] font-medium leading-[1.5] text-soft">In ChatGPT: Einstellungen → Apps &amp; Connectors → MCP-Server mit der Adresse unten verbinden.</p>
-        <Steps />
-      </section>
-
-      <section className="rounded-card bg-white p-5 card-soft">
-        <div className="flex items-center gap-3.5">
-          <BrandLogo id="meta" size={40} label="Muse von Meta" />
-          <h4 className="text-[17px] font-bold tracking-tight">Muse</h4>
-        </div>
-        <p className="mt-2.5 text-[14.5px] font-medium leading-[1.5] text-soft">In Muse: Settings → MCP → Server hinzufügen, Adresse und Token eintragen.</p>
-        <Steps />
-      </section>
-
-      {/* MCP-Adresse + Token */}
-      <section className="rounded-card bg-white p-5 card-soft">
-        <h4 className="text-[15px] font-bold tracking-tight">Deine MCP-Adresse</h4>
-        <div className="mt-2 flex items-center gap-2">
+        <ol className="flex flex-col gap-2 text-[16px] font-semibold leading-[1.45]">
+          <li>1. Adresse kopieren.</li>
+          <li>2. In deiner KI als eigenen Konnektor eintragen.</li>
+          <li>3. Bei Stundello anmelden und „Erlauben“ tippen.</li>
+        </ol>
+        <div className="mt-4 flex items-center gap-2">
           <code className="min-w-0 flex-1 truncate rounded-xl bg-fill px-3 py-2.5 text-[14px]">{data.mcpUrl}</code>
           <CopyButton text={data.mcpUrl} />
         </div>
+      </section>
+
+      {KIS.map((k) => (
+        <section key={k.id} className="rounded-card bg-white p-5 card-soft">
+          <div className="flex items-center gap-3.5">
+            <BrandLogo id={k.id} size={40} label={k.name} className="text-ink" />
+            <h4 className="min-w-0 flex-1 text-[17px] font-bold tracking-tight">{k.name}</h4>
+            {k.link && <a href={k.link} target="_blank" rel="noreferrer" className={smallBtn}>Öffnen</a>}
+          </div>
+          <p className="mt-2.5 text-[15px] font-medium leading-[1.5] text-soft">{k.where}{k.token ? ". Muse braucht dazu ein Zugriffs-Token von unten." : "."}</p>
+          {k.hint && <p className="mt-2 text-[15px] font-medium leading-[1.5] text-soft">{k.hint}</p>}
+        </section>
+      ))}
+
+      {/* MCP-Adresse + Token */}
+      <section className="rounded-card bg-white p-5 card-soft">
+        <h4 className="text-[15px] font-bold tracking-tight">Verbindungen und Tokens</h4>
+        <p className="mt-1 text-[14px] leading-[1.5] text-soft">Ein Token brauchst du nur für Muse, Cursor und andere Programme, die sich nicht selbst anmelden.</p>
         {!data.company && (
           <p className="mt-3 text-sm text-soft">Tokens brauchen eine Firma — lege zuerst deine Firma an oder tritt einer bei.</p>
         )}

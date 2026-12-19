@@ -2,9 +2,12 @@ import Link from "next/link";
 import { Manrope } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import Logo from "@/components/Logo";
+import Bewertungen from "@/components/site/Bewertungen";
+import StoreBadges from "@/components/StoreBadges";
 import SiteNav from "@/components/SiteNav";
 import { ConsentOpenButton } from "@/components/CookieBanner";
 import FinaleBand from "@/components/FinaleBand";
+import Anfrage from "@/components/site/Anfrage";
 import SiteLangSwitch from "@/components/SiteLangSwitch";
 import SiteThemeSwitch from "@/components/SiteThemeSwitch";
 import { getServerT } from "@/lib/i18n/server";
@@ -45,8 +48,8 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
     title: "site.footer.produkt",
     links: [
       { href: "/funktionen", label: "site.nav.funktionen" },
+      { href: "/ki", label: "site.nav.ki" },
       { href: "/marktplatz", label: "site.nav.marktplatz" },
-      { href: "/probieren", label: "site.nav.probieren" },
       { href: "/ablauf", label: "site.footer.ablauf" },
       { href: "/konnektoren", label: "site.footer.konnektoren" },
       { href: "/preise", label: "site.nav.preise" },
@@ -66,7 +69,9 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
     title: "site.footer.hilfe",
     links: [
       { href: "/faq", label: "site.footer.faq" },
+      { href: "/docs", label: "site.nav.docs" },
       { href: "/kontakt", label: "site.nav.kontakt" },
+      { href: "/unternehmen", label: "site.footer.unternehmen" },
       { href: "/login", label: "site.nav.login" },
       { href: "/register", label: "site.footer.register" },
     ],
@@ -86,7 +91,7 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
  * Startseite — die ruft SiteNav direkt mit infoBar auf.
  */
 export function SiteHeader() {
-  return <SiteNav />;
+  return <SiteNav infoBar />;
 }
 
 /**
@@ -94,26 +99,31 @@ export function SiteHeader() {
  * gleiche Struktur und Vollständigkeit — oben Marke + Beschreibung
  * und der persönliche Kontakt-Block, darunter die Link-Spalten,
  * unten die Abschluss-Zeile mit Frage, Ehrlichkeits-Hinweis und ©.
- * Dunkle Bühne wie bei Praxio, Inhalte und Links von Schifta.
- * (Kein Newsletter-Formular: Schifta hat keinen — statt Fake-Formular
+ * Dunkle Bühne wie bei Praxio, Inhalte und Links von Stundello.
+ * (Kein Newsletter-Formular: Stundello hat keinen — statt Fake-Formular
  * stehen die echten Wege: Demo, Chat, Kontakt.)
  */
 export async function SiteFooter() {
   const { t } = await getServerT();
   return (
-    <footer className="site-foot mx-auto w-full max-w-6xl px-5 py-14 text-soft sm:px-8 sm:py-20 lg:px-10">
-      <div className="flex flex-col gap-12">
-        <div>
-          <Logo size={34} />
-          <p className="mt-5 max-w-[380px] leading-[1.5]">
+    <>
+    <Anfrage />
+    <footer className="site-foot mx-auto w-full max-w-[1320px] px-3 pb-6 pt-10 text-soft sm:px-5 sm:pb-8 sm:pt-16">
+     <div className="site-foot-card">
+      <div className="site-foot-grid grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)] lg:gap-20">
+        <div className="site-foot-brand">
+          <span className="site-foot-mark inline-flex items-center gap-2.5"><Logo size={30} /></span>
+          <p className="mt-6 max-w-[400px] text-[17px] leading-[1.5]">
             {t("site.footer.text")}
           </p>
+          <StoreBadges className="site-foot-stores" />
+          <Bewertungen className="foot-rev" insta />
         </div>
-        <div className="grid grid-cols-2 gap-10 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4">
           {SITE_FOOTER_COLS.map((col) => (
             <nav key={col.title} aria-label={t(col.title)}>
               <p className="font-bold text-ink">{t(col.title)}</p>
-              <ul className="mt-4 flex flex-col gap-2.5">
+              <ul className="mt-5 flex flex-col gap-3">
                 {col.links.map((l) => (
                   <li key={l.href}>
                     <Link href={l.href} className="transition hover:text-ink">
@@ -126,16 +136,22 @@ export async function SiteFooter() {
           ))}
         </div>
       </div>
-      <SiteLangSwitch className="mt-14" />
-      <SiteThemeSwitch className="mt-4" />
-      {/* Kleine Rechtszeile wie bei forma-si.de (Stefan, 13.12.2026). */}
-      <div className="site-foot-legal mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 pt-6 text-[14px] font-medium text-faint">
-        <span>© {new Date().getFullYear()} {BRAND.name}</span>
-        <Link href="/impressum" className="transition-colors hover:text-ink">{t("site.footer.imprint")}</Link>
-        <Link href="/datenschutz" className="transition-colors hover:text-ink">{t("site.footer.privacy")}</Link>
-        <ConsentOpenButton className="transition-colors hover:text-ink" />
+      <div className="site-foot-bottom mt-16 flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <SiteLangSwitch />
+          <SiteThemeSwitch />
+        </div>
+        <div className="site-foot-legal flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] font-medium text-faint">
+          <span>© {new Date().getFullYear()} {BRAND.name}</span>
+          <Link href="/impressum" className="transition-colors hover:text-ink">{t("site.footer.imprint")}</Link>
+          <Link href="/datenschutz" className="transition-colors hover:text-ink">{t("site.footer.privacy")}</Link>
+          <ConsentOpenButton className="transition-colors hover:text-ink" />
+        </div>
       </div>
+      <p className="site-foot-fine">{t("site.footer.fine")}</p>
+     </div>
     </footer>
+    </>
   );
 }
 

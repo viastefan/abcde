@@ -4,15 +4,13 @@ import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
 import { GarantieParagraphen, Marker } from "@/components/Garantie";
+import { SITE_URL } from "@/lib/siteurl";
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
-).replace(/\/$/, "");
 
 export const metadata: Metadata = {
   title: `Sicherheit & Prüfsicherheit — ${BRAND.name}`,
   description:
-    "Schiftas Arbeitsprotokoll ist fälschungssicher: Hash-Kette, Prüf-ID auf jedem Lohn- und Steuer-Export, Änderungen für immer sichtbar. Dazu gesperrte Freigaben, Zugriff nach Rollen und Standort nur beim Schichtstart.",
+    "Das Stundello-Arbeitsprotokoll ist fälschungssicher: Hash-Kette, Prüf-ID auf jedem Lohn- und Steuer-Export, Änderungen für immer sichtbar. Dazu gesperrte Freigaben, Zugriff nach Rollen und Standort nur bei Start und Ende.",
   alternates: { canonical: "/sicherheit" },
   openGraph: {
     type: "website",
@@ -21,8 +19,8 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `Sicherheit & Prüfsicherheit — ${BRAND.name}`,
     description:
-      "Jede nachträgliche Änderung bleibt für immer sichtbar. So schützt Schifta deinen Nachweis.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
+      "Jede nachträgliche Änderung bleibt für immer sichtbar. So schützt Stundello deinen Nachweis.",
+    images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
@@ -54,8 +52,8 @@ const points = [
     text: "Wer was wann geändert hat, steht im Protokoll — für Admins einsehbar, nicht löschbar.",
   },
   {
-    title: "Standort nur beim Schichtstart",
-    text: "Der Ort wird im Moment des Schichtstarts erfasst, als Nachweis. Live-Standort gibt es nur, wenn eine Kraft ihn für ihre Schicht selbst freigibt — und nur, solange ihre Schicht läuft.",
+    title: "Standort nur bei Start und Ende",
+    text: "Der Ort wird beim Anfangen und Beenden erfasst, als Nachweis. Live-Standort gibt es nur, wenn eine Kraft ihn für ihre Schicht selbst freigibt — und nur, solange ihre Schicht läuft.",
   },
   {
     title: "Freigaben sind gesperrt",
@@ -98,7 +96,7 @@ export default function SicherheitPage() {
             Nachweis, der hält. <span className="text-faint">Auch später noch.</span>
           </>
         }
-        text="Ein Stundenzettel lässt sich nachträglich ändern — Schiftas Protokoll nicht unbemerkt. Jeder Eintrag ist in eine Prüfkette eingehängt, die jede Veränderung verrät."
+        text="Ein Stundenzettel lässt sich nachträglich ändern — das Stundello-Protokoll nicht unbemerkt. Jeder Eintrag ist in eine Prüfkette eingehängt, die jede Veränderung verrät."
       />
 
       {/* Hash-Kette in drei Schritten */}

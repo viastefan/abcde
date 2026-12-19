@@ -67,6 +67,11 @@ export function siteMatchFor(
 
 /** OpenStreetMap-Punkt-Link (ohne Schlüssel): zeigt genau einen
     Start-Punkt auf der Karte. */
+/** Ziel für Google Maps: genauer Punkt, sonst die Adresse. */
+export function mapsDest(site: { lat?: number; lng?: number; address?: string; name?: string }): string {
+  return site.lat || site.lng ? `${site.lat},${site.lng}` : encodeURIComponent(site.address || site.name || "");
+}
+
 export function osmPointUrl(lat: number, lng: number): string {
   return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
 }
@@ -112,7 +117,7 @@ export function evaluateGeoFlag(opts: {
 }): GeoFlag | null {
   if (!opts.geo) return null;
   const site = matchSite(opts.sites, opts.label);
-  if (!site) return null;
+  if (!site || (!site.lat && !site.lng)) return null;
   const distance = distanceMeters(opts.geo, site);
   if (distance <= site.radiusM) return null;
   return {
@@ -128,7 +133,7 @@ export function evaluateGeoFlag(opts: {
 export function nearestSite(sites: JobSite[], here: { lat: number; lng: number }): JobSite | null {
   let best: { s: JobSite; d: number } | null = null;
   for (const s of sites) {
-    if (typeof s.lat !== "number" || typeof s.lng !== "number") continue;
+    if (typeof s.lat !== "number" || typeof s.lng !== "number" || (!s.lat && !s.lng)) continue;
     const d = distanceMeters(here, { lat: s.lat, lng: s.lng });
     if (!best || d < best.d) best = { s, d };
   }

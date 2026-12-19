@@ -5,15 +5,13 @@ import { CtaBand, SiteFooter, SiteHeader, siteScopeClass } from "@/components/Si
 import FunktionenShow from "@/components/site/FunktionenShow";
 import ZoomShot from "@/components/ZoomShot";
 import SiteChat from "@/components/SiteChat";
+import { SITE_URL } from "@/lib/siteurl";
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
-).replace(/\/$/, "");
 
 export const metadata: Metadata = {
   title: `Funktionen — ${BRAND.name}`,
   description:
-    "Alle Funktionen von Schifta in zehn Gruppen: Start & Zeiten, Pläne & Putzpläne, Protokoll & Prüfsicherheit, Berichte, Team & Chat, Formulare & Material, Abwesenheiten, Lohn & Steuer, Ausgaben & Belegscan, KI-Steuerung.",
+    "Alle Funktionen von Stundello in zehn Gruppen: Start & Zeiten, Pläne & Putzpläne, Protokoll & Prüfsicherheit, Berichte, Team & Chat, Formulare & Material, Abwesenheiten, Lohn & Steuer, Ausgaben & Belegscan, KI-Steuerung.",
   alternates: { canonical: "/funktionen" },
   openGraph: {
     type: "website",
@@ -23,7 +21,7 @@ export const metadata: Metadata = {
     title: `Funktionen — ${BRAND.name}`,
     description:
       "Starten, planen, dokumentieren, abrechnen — alles in einer App. Zehn Gruppen, je Funktion ein Satz.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
@@ -39,12 +37,12 @@ type Group = {
 const groups: Group[] = [
   {
     title: "Start & Zeiten",
-    intro: "Ein Tipp am Einsatzort — Zeit und Standort sind erfasst, der Rest läuft von selbst.",
+    intro: "Ein Klick am Einsatzort — Zeit und Standort sind erfasst, der Rest läuft von selbst.",
     screen: {
       img: "/screens/pause.png",
-      alt: "Schifta Arbeitsuhr mit laufender Pause",
+      alt: "Stundello Arbeitsuhr mit laufender Pause",
       title: "Arbeitsuhr mit Pausen",
-      text: "Ein Tipp startet, ein Tipp pausiert — die Pause steht als eigene Zeile im Stundenzettel.",
+      text: "Ein Klick startet, ein Klick pausiert — die Pause steht als eigene Zeile im Stundenzettel.",
     },
     features: [
       {
@@ -70,7 +68,7 @@ const groups: Group[] = [
     intro: "Einmal anlegen, was wann wo zu tun ist — die Einsätze entstehen von selbst.",
     screen: {
       img: "/screens/kalender.png",
-      alt: "Schifta Monats-Kalender mit Team-Planung",
+      alt: "Stundello Monats-Kalender mit Team-Planung",
       title: "Putzpläne & Monats-Kalender",
       text: "Wiederkehrende Pläne je Objekt erzeugen die Einsätze von selbst — der Monat auf einen Blick.",
     },
@@ -89,7 +87,7 @@ const groups: Group[] = [
       },
       {
         title: "Vertretung auf Knopfdruck",
-        text: "Jemand fällt aus? Schifta schlägt die Vertretung vor, der Admin bestätigt mit einem Tipp.",
+        text: "Jemand fällt aus? Stundello schlägt die Vertretung vor, der Admin bestätigt mit einem Klick.",
       },
     ],
   },
@@ -103,7 +101,7 @@ const groups: Group[] = [
       },
       {
         title: "Rundgang mit Foto-Bericht",
-        text: "Objekt ablaufen, Fotos sammeln — Schifta fasst alles zu einem Bericht zusammen.",
+        text: "Objekt ablaufen, Fotos sammeln — Stundello fasst alles zu einem Bericht zusammen.",
       },
       {
         title: "Fälschungssicheres Protokoll",
@@ -130,7 +128,7 @@ const groups: Group[] = [
       },
       {
         title: "Verträge & Rechnungen",
-        text: "Verträge liegen bereit, und aus freigegebenen Zeiten entsteht per Tipp die Rechnung.",
+        text: "Verträge liegen bereit, und aus freigegebenen Zeiten entsteht mit einem Klick die Rechnung.",
       },
       {
         title: "Versand-Protokoll",
@@ -143,7 +141,7 @@ const groups: Group[] = [
     intro: "Firma anlegen, Team einladen, kurze Wege — alles in derselben App.",
     screen: {
       img: "/screens/chat.png",
-      alt: "Schifta Team-Chat",
+      alt: "Stundello Team-Chat",
       title: "Team-Chat",
       text: "Kurze Wege im Team — Nachrichten dort, wo auch die Einsätze stehen.",
     },
@@ -200,7 +198,7 @@ const groups: Group[] = [
   },
   {
     title: "Lohn- & Steuer-Vorbereitung",
-    intro: "Schifta bereitet alles für Lohnbüro und Steuerberater vor — ehrlich benannt, nicht zertifiziert versprochen.",
+    intro: "Stundello bereitet alles für Lohnbüro und Steuerberater vor — ehrlich benannt, nicht zertifiziert versprochen.",
     features: [
       {
         title: "Lohn-Export mit Zuschlägen",
@@ -240,11 +238,11 @@ const groups: Group[] = [
     features: [
       {
         title: "KI-Eingabefeld",
-        text: "Ein Satz genügt: Schifta macht daraus Einsätze, Aufgaben und Pläne — du bestätigst nur noch.",
+        text: "Ein Satz genügt: Stundello macht daraus Einsätze, Aufgaben und Pläne — du bestätigst nur noch.",
       },
       {
         title: "Eigene KI verbinden",
-        text: "Claude, ChatGPT oder Muse per MCP an deine Firmendaten — mit Token, jederzeit widerrufbar.",
+        text: "Claude, ChatGPT oder Gemini mit Stundello verbinden: anmelden, erlauben, jederzeit trennbar.",
       },
     ],
     link: { href: "/konnektoren", label: "Mehr zu Konnektoren & MCP" },
@@ -299,7 +297,7 @@ export default function FunktionenPage() {
         </p>
         <div className="mt-12 grid items-start gap-10 md:grid-cols-2">
           <div className="mx-auto w-full max-w-[300px]">
-            <ZoomShot src="/screens/fortschritt.png" alt="Schifta Fortschritt: Level, Coins, Pokale und Prämien" />
+            <ZoomShot src="/screens/fortschritt.png" alt="Stundello Fortschritt: Level, Coins, Pokale und Prämien" />
           </div>
           <div className="flex flex-col gap-4">
             {[

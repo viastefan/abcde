@@ -32,7 +32,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const me = await who();
-  if (!me) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!me) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const b = await req.json().catch(() => ({}));
   const id = String(b.event || "");
   if (b.action === "cannot") {
@@ -49,6 +49,6 @@ export async function POST(req: Request) {
     b.action === "confirm" ? await confirmMoves(company, id, me, b.move ? String(b.move) : undefined, b.email ? String(b.email) : undefined)
     : b.action === "undo" ? await undoEvent(company, id, me)
     : undefined;
-  if (event === undefined) return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  if (event === undefined) return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
   return event ? NextResponse.json({ event }) : NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
 }

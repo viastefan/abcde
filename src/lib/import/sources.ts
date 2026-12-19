@@ -4,12 +4,12 @@
  * way:
  *   "datei"  — Export der Quelle als CSV/XLSX hochladen (Preset ordnet zu)
  *   "feed"   — offizielle iCal-Adresse bzw. .ics-Datei der Quelle
- *   "schifta"— Schiftas eigene Wege (MCP-Werkzeug, signierter Webhook)
+ *   "schifta"— Stundellos eigene Wege (MCP-Werkzeug, signierter Webhook)
  * status:
- *   "bereit"       — funktioniert in Schifta, getestet
+ *   "bereit"       — funktioniert in Stundello, getestet
  *   "braucht-zugang" — offizielle Schnittstelle existiert laut Anbieter,
  *                     die direkte Anbindung braucht einen Zugang, den
- *                     Schifta noch nicht hat (steht in `missing`).
+ *                     Stundello noch nicht hat (steht in `missing`).
  *                     Bis dahin läuft die Übernahme über die Datei.
  * Nirgends wird eine Verbindung behauptet, die nicht läuft.
  */

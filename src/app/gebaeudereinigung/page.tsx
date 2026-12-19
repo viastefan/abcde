@@ -7,8 +7,8 @@ import LiveReveal from "@/components/site/LiveReveal";
 import LiveChecklist from "@/components/site/LiveChecklist";
 import LiveShift from "@/components/site/LiveShift";
 import { getServerT } from "@/lib/i18n/server";
+import { SITE_URL } from "@/lib/siteurl";
 
-const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app").replace(/\/$/, "");
 const OG_LOCALE = { de: "de_DE", en: "en_GB", pl: "pl_PL", ru: "ru_RU" } as const;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: BRAND.name,
       title: `${t("site.gr.metaTitle")} — ${BRAND.name}`,
       description: t("site.gr.metaDesc"),
-      images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
+      images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
     },
   };
 }

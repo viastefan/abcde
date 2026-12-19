@@ -57,12 +57,11 @@
 .ph-field button:active { transform: scale(.92); }
 .ph-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 .ph-tile {
-  --tone: #8a7360;
   display: flex; align-items: center; gap: 13px; min-width: 0; min-height: 76px; padding: 0 15px; border-radius: 24px; text-align: left;
-  background: color-mix(in srgb, var(--tone) 14%, var(--color-paper)); color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-ink) 4%, var(--color-paper)); color: var(--color-ink);
   transition: transform .25s cubic-bezier(.32,.72,0,1), background .2s;
 }
-.ph-tile:hover { background: color-mix(in srgb, var(--tone) 21%, var(--color-paper)); }
+.ph-tile:hover { background: color-mix(in srgb, var(--color-ink) 8%, var(--color-paper)); }
 .ph-tile:active { transform: scale(.97); }
 .ph-tile img { flex: none; width: 44px; height: 44px; object-fit: contain; }
 .ph-tile span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 740; letter-spacing: -.02em; }
@@ -80,7 +79,6 @@
   .ph-tile.is-page { min-height: 54px; }
 }
 /* Aven im Feld: kräftigere Punkte, damit man die Bewegung sieht. */
-.ph-iris canvas { filter: contrast(1.9) saturate(1.5); }
 @media (max-width: 639px) {
   .ph-tile { gap: 9px; padding: 0 12px; min-height: 72px; }
   .ph-tile img { width: 38px; height: 38px; }
@@ -112,14 +110,14 @@
 .site-scope .hs-tone { position: absolute; inset: 0; opacity: 0; transition: opacity .9s cubic-bezier(.32,.72,0,1); }
 .site-scope .hs-tone.is-on { opacity: 1; }
 .site-scope .hs-wrap[data-out] .hs-tone { opacity: 0; }
-.site-scope .hs-tone-1 { background: color-mix(in srgb, #f1ece3 20%, var(--color-paper)); }
+.site-scope .hs-tone-1 { background: color-mix(in srgb, #e9f1ff 20%, var(--color-paper)); }
 .site-scope .hs-tone-2 { background: color-mix(in srgb, #F2C94C 18%, var(--color-paper)); }
-.site-scope .hs-tone-3 { background: color-mix(in srgb, #c2581f 13%, var(--color-paper)); }
-.site-scope .hs-tone-4 { background: color-mix(in srgb, #171717 14%, var(--color-paper)); }
-.dark .site-scope .hs-tone-1 { background: color-mix(in srgb, #f1ece3 15%, var(--color-paper)); }
+.site-scope .hs-tone-3 { background: color-mix(in srgb, var(--color-live) 13%, var(--color-paper)); }
+.site-scope .hs-tone-4 { background: color-mix(in srgb, #0d1742 14%, var(--color-paper)); }
+.dark .site-scope .hs-tone-1 { background: color-mix(in srgb, #eef0f6 15%, var(--color-paper)); }
 .dark .site-scope .hs-tone-2 { background: color-mix(in srgb, #F2C94C 10%, var(--color-paper)); }
-.dark .site-scope .hs-tone-3 { background: color-mix(in srgb, #f08a4b 13%, var(--color-paper)); }
-.dark .site-scope .hs-tone-4 { background: color-mix(in srgb, #171717 26%, var(--color-paper)); }
+.dark .site-scope .hs-tone-3 { background: color-mix(in srgb, var(--color-live-hi) 13%, var(--color-paper)); }
+.dark .site-scope .hs-tone-4 { background: color-mix(in srgb, #080c1d 26%, var(--color-paper)); }
 @media (prefers-reduced-motion: reduce) { .site-scope .hs-tone { transition: none; } }
 
 /* ── Anmelden am Desktop (Stefan, 13.12.2026, 19:02 Uhr): Wortmarke oben

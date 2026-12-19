@@ -4,6 +4,8 @@ export type GeoPoint = {
   lng: number;
   /** gemessene Genauigkeit in Metern (wird mitgespeichert, nichts vorgetäuscht) */
   accuracy?: number;
+  /** Das Gerät meldet einen künstlich gesetzten Standort (iPhone). */
+  simulated?: boolean;
   at: string; // ISO
 };
 
@@ -133,6 +135,8 @@ export type StoredUser = {
   mustSetPassword?: boolean;
   /** Letzte erfolgreiche Anmeldung (Code-Login) — Zugangs-Stand. */
   lastLoginAt?: string;
+  /** Hat die Person erlaubt, dass Aven ihre Fragen an das Sprachmodell schickt? Zeitpunkt der Zustimmung. */
+  aiConsentAt?: string;
   /** Wann die Einladungs-Mail zuletzt rausging (Admin-Anlage). */
   invitedAt?: string;
   /** Daten-Übernahme: Telefon, Eintritt, Vertragsstunden (Stammdaten). */
@@ -145,6 +149,8 @@ export type StoredUser = {
   city?: string;
   emergencyName?: string;
   emergencyPhone?: string;
+  /** Ein Satz über sich, steht auf der Profilkarte (alle in der Firma sehen ihn). */
+  about?: string;
   /** Aus einer Daten-Übernahme angelegt (Charge) — „importiert, noch nicht eingeladen", bis invitedAt gesetzt ist. */
   importBatchId?: string;
   createdAt: string;
@@ -157,6 +163,8 @@ export type JobSite = {
   id: string;
   /** Name des Orts — wird gegen das Schicht-Label (Ort/Kunde) abgeglichen. */
   name: string;
+  /** Wann angelegt: frische Objekte stehen bei „Heute", auch ohne Schicht. */
+  addedAt?: string;
   /** Adresse des Objekts (Bündel 11) — wird an Starten und in der
       Live-Übersicht mit angezeigt. Fehlt = nur Koordinaten. Wird aus
       den strukturierten Teilen (street/zip/city) zusammengesetzt,
@@ -201,6 +209,8 @@ export type Company = {
    * Fehlt das Feld, gelten Mo–Fr als Arbeitstage.
    */
   workdays?: number[];
+  /** Krankenschein verlangt ab dem N-ten Krankheitstag (1 = immer, 0 oder fehlt = nie). Setzt die Leitung. */
+  sickNoteFromDay?: number;
   /** Einsatzorte mit Start-Radius (Standort-Alarm), vom Admin gepflegt. */
   sites?: JobSite[];
   /** Planungs-Einstellungen (Integrationsplan): Ruhezeit, Wochen-Cap, Fehlzeiten-Modus, Rundung. */
@@ -320,6 +330,8 @@ export type InviteRole = "worker" | "client" | "admin";
  */
 export type PayrollProfile = {
   hourlyRate?: number;
+  /** Frühere und künftige Sätze mit Datum (lib/wage-terms.ts). Fehlt = immer hourlyRate. */
+  rates?: { from: string; rate: number }[];
   employmentKind?: string;
   note?: string;
 };
@@ -388,6 +400,8 @@ export type CompanyInvite = {
   /** Adresse, an die die Einladung ging (nur bei Einladung per E-Mail).
    *  Damit findet die App offene Einladungen eines Kontos von selbst. */
   invitedEmail?: string;
+  /** Objekt, in dem die Einladung verschickt wurde. */
+  site?: string;
   /** Letzter Versuch, die Einladung per Mail zu schicken (Team-Paket). */
   lastSentAt?: string;
   /** Ging die letzte Einladungs-Mail wirklich raus? */
@@ -649,6 +663,8 @@ export type Shift = {
    * PDF-Bericht; der Admin sieht den Status „unterschrieben".
    */
   employeeSignature?: ReportSignature;
+  /** Erklärung der Person zu einem Hinweis der Prüfung (lib/shift-check.ts). */
+  checkNote?: { text: string; at: string };
   /** Zeit-Freigabe des Admins (9.4) — fehlt = offen. */
   approval?: ShiftApproval;
   /** Kulanz: bezahlte Minuten zusätzlich zur Arbeitszeit, von der Leitung (lib/timesheet.ts). */
@@ -685,6 +701,8 @@ export type Shift = {
   correctionReason?: string;
   /** Wer die Korrektur angelegt hat (E-Mail). */
   correctedBy?: string;
+  /** Antwort der Person auf eine Korrektur der Leitung (lib/protection.ts). */
+  fixAnswer?: { ok: boolean; text?: string; at: string };
   /** Herkunft aus einer Daten-Übernahme (Import-Charge) — Archiv-Zeit. */
   importBatchId?: string;
   createdAt: string;
@@ -799,6 +817,8 @@ export type DeviceDefect = {
   id: string;
   text: string;
   photoUrl?: string;
+  /** Kurzes Video vom Defekt (Stefan, 17.12.2026): Abspielen über /api/devices/video?id=. */
+  video?: { id: string; name: string; type: string; size: number };
   byEmail: string;
   byName: string;
   at: string;
@@ -856,10 +876,11 @@ export function deviceDueState(device: { maintenanceDate?: string }, todayStr: s
 
 /* ── Bündel 10: Dokumente ─────────────────────────────────────────────── */
 
-/** Wer ein Dokument sehen darf: nur Team, nur Auftraggeber oder alle. */
-export type DocumentVisibility = "team" | "clients" | "all";
+/** Wer ein Dokument sehen darf: nur die Leitung, nur Team, nur Auftraggeber oder alle. */
+export type DocumentVisibility = "lead" | "team" | "clients" | "all";
 
 export const DOCUMENT_VISIBILITY_LABELS: Record<DocumentVisibility, string> = {
+  lead: "Nur Leitung",
   team: "Team",
   clients: "Auftraggeber",
   all: "Alle",
@@ -880,6 +901,8 @@ export type CompanyDocument = {
   fileName: string;
   /** Blob-/Datei-URL (produktiv) oder Data-URL (Vorschau-Modus). */
   fileUrl: string;
+  /** In Stücken hochgeladen (bis 25 MB, jede Art): Ablage in lib/chat-files, Ausgabe über /api/documents/file. */
+  fileId?: string;
   contentType: string;
   sizeBytes: number;
   siteId?: string;
@@ -1426,10 +1449,13 @@ export type NotificationKind =
   | "report" // neuer Bericht (Rundgang fertig / Session-Bericht gesendet)
   | "invite" // Einladung erhalten / neues Mitglied beigetreten
   | "task.done" // Aufgabe abgeschlossen (an die Leitung)
+  | "agreement" // Vertrag zum Unterschreiben, Änderung, fertig unterschrieben
+  | "wage.change" // Vertragsänderung: Vorschlag, Zustimmung, Ablehnung
   | "wage.paid" // Lohn ist ausgezahlt (an den Mitarbeiter)
   | "time.decision" // Zeiten freigegeben / zurückgeschickt (an den Mitarbeiter)
   | "inspection" // neue Kontrolle/Rundgang zu einem Objekt
   | "geo.flag" // Start außerhalb des Orts-Radius (an den Admin)
+  | "chat.report" // Nachricht gemeldet (an die Leitung) oder geprüft (an die Person)
   | "chat.message" // neue Chat-Nachricht (an den Empfänger)
   | "material.request" // neue Materialbestellung (an den Admin)
   | "material.status" // Status einer Materialbestellung geändert (an den Besteller)
@@ -1445,6 +1471,7 @@ export type NotificationKind =
   | "shift.reminder" // Schicht-Erinnerung (an den Mitarbeiter)
   | "game.reward" // Coins/Prämien-Ereignis (an den Mitarbeiter)
   | "contract.deadline" // Kündigungsfrist am Objekt naht (Objekt-Akte, an den Admin)
+  | "plan.wish" // Mitarbeiter wünscht sich Plus für die Firma (an die Leitung)
   | "plan.release" // Plan für einen Zeitraum verteilt (an die Mitarbeitenden)
   | "plan.response" // Zusage/Änderungswunsch zum Plan (an den Admin)
   | "shift.start" // Schicht gestartet (an den Admin, 14.12.2026)
@@ -1456,7 +1483,9 @@ export type NotificationKind =
   | "market.booked" // Jemand nimmt an, fragt an oder springt ab (an den Betrieb, im Team an alle)
   | "market.decision" // Zusage, Absage, Auftrag abgesagt (an Selbstständige)
   | "market.message" // Nachricht zu einem Auftrag
-  | "note.damage"; // Schaden/Mangel gemeldet (an den Admin) bzw. behoben (an den Melder)
+  | "note.damage" // Schaden/Mangel gemeldet (an den Admin) bzw. behoben (an den Melder)
+  | "incident.new" // Unfall/Verletzung gemeldet (an die Leitung, 17.12.2026)
+  | "incident.status"; // Leitung hat die Unfallmeldung bearbeitet (an die Person)
 
 export type AppNotification = {
   id: string;
@@ -1479,7 +1508,9 @@ export type AppNotification = {
     /** Wiederkehrende Reinigung ist fällig. */
     | { type: "service"; id: string; email: string }
     /** Raum mit Priorität erledigt. */
-    | { type: "rooms"; id: string; email: string };
+    | { type: "rooms"; id: string; email: string }
+    /** Vertrag zum Lesen und Unterschreiben. */
+    | { type: "agreement"; id: string; email: string };
   /** Archiviert (Stefan, 13.12.2026): aus dem Eingang genommen, bleibt
    *  gespeichert und jederzeit unter „Archiv" abrufbar. */
   archivedAt?: string;
@@ -1545,6 +1576,8 @@ export type ChatMessage = {
   createdAt: string;
   /** Gesetzt, sobald der Empfänger die Konversation geöffnet hat. */
   readAt?: string;
+  /** Nach einer Meldung von der Leitung entfernt (lib/chat-safety.ts). */
+  removedAt?: string;
 };
 
 /** Materialbestellung: Positionen als Freitext (Artikel + Menge). */
@@ -1582,7 +1615,69 @@ export type MaterialOrder = {
   category?: MaterialCategory;
   items: MaterialItem[];
   note?: string;
+  /** Für welches Objekt der Bedarf gemeldet wurde (Name aus company.sites). */
+  siteName?: string;
+  /** Dringend: wird heute noch gebraucht. */
+  urgent?: boolean;
   status: MaterialStatus;
+  statusBy?: string;
+  statusAt?: string;
+  createdAt: string;
+};
+
+/**
+ * Unfallmeldung (Stefan, 17.12.2026: „Arbeitsunfall … wegen der Versicherung … riesiges Thema für den Admin, mit Foto").
+ * Die App dokumentiert nur — ob und wie ein Fall bei BG/Versicherung gemeldet wird, entscheidet die Leitung mit dem Versicherer.
+ */
+export const INCIDENT_KINDS = ["unfall", "wegeunfall", "beinahe"] as const;
+export type IncidentKind = (typeof INCIDENT_KINDS)[number];
+export const INCIDENT_KIND_LABELS: Record<IncidentKind, string> = {
+  unfall: "Arbeitsunfall",
+  wegeunfall: "Wegeunfall",
+  beinahe: "Beinahe-Unfall",
+};
+export const INCIDENT_SEVERITIES = ["leicht", "mittel", "schwer"] as const;
+export type IncidentSeverity = (typeof INCIDENT_SEVERITIES)[number];
+export const INCIDENT_CARE = ["keine", "erstehilfe", "arzt", "krankenhaus"] as const;
+export type IncidentCare = (typeof INCIDENT_CARE)[number];
+export const INCIDENT_STATUS = ["neu", "pruefung", "versicherung", "abgeschlossen"] as const;
+export type IncidentStatus = (typeof INCIDENT_STATUS)[number];
+export const INCIDENT_STATUS_LABELS: Record<IncidentStatus, string> = {
+  neu: "Neu",
+  pruefung: "In Prüfung",
+  versicherung: "Bei Versicherung gemeldet",
+  abgeschlossen: "Abgeschlossen",
+};
+
+export type Incident = {
+  id: string;
+  companyId: string;
+  userEmail: string;
+  userName: string;
+  kind: IncidentKind;
+  /** Wann es passiert ist (ISO). */
+  occurredAt: string;
+  siteName?: string;
+  /** Ort genauer (Raum, Treppe, Straße …). */
+  place?: string;
+  /** Was ist passiert? */
+  description: string;
+  /** Welche Verletzung (Körperteil, Art). */
+  injury?: string;
+  severity: IncidentSeverity;
+  care: IncidentCare;
+  /** Arzt-/Klinikname, falls behandelt. */
+  careName?: string;
+  /** Arbeitsunfähig seit dem Vorfall. */
+  unfit?: boolean;
+  witnesses?: string;
+  /** Krankenkasse / Berufsgenossenschaft, falls bekannt. */
+  insurance?: string;
+  /** Fotos als data:image/… (höchstens 4). */
+  photos?: string[];
+  status: IncidentStatus;
+  /** Notiz der Leitung (z. B. Aktenzeichen der Versicherung). */
+  adminNote?: string;
   statusBy?: string;
   statusAt?: string;
   createdAt: string;

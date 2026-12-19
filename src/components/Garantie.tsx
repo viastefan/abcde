@@ -23,7 +23,7 @@ export function GarantieSiegel({ tone = "light", className = "" }: { tone?: "lig
       <circle cx="100" cy="100" r="88" strokeWidth="0.75" />
       <circle cx="100" cy="100" r="56" strokeWidth="1" />
       <text fontSize="12.5" fontWeight="700" letterSpacing="2.5" fill={color} stroke="none">
-        <textPath href="#siegel-kreis">SCHIFTA · FÄLSCHUNGSSICHER PROTOKOLLIERT · GARANTIE ·</textPath>
+        <textPath href="#siegel-kreis">STUNDELLO · FÄLSCHUNGSSICHER PROTOKOLLIERT · GARANTIE ·</textPath>
       </text>
       <path d="M82 101.5l12 12 24-26" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
@@ -33,7 +33,7 @@ export function GarantieSiegel({ tone = "light", className = "" }: { tone?: "lig
 /** Textmarker auf dem Kernsatz — wie von Hand angestrichen. */
 export function Marker({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-[3px] bg-amber-300 px-1.5 py-0.5 font-bold !text-[#15130f] [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">
+    <span className="st-marker rounded-[3px] px-1.5 py-0.5 font-bold [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">
       {children}
     </span>
   );
@@ -58,7 +58,7 @@ export const GARANTIE_PARAGRAPHEN = [
   {
     nr: "§ 4",
     title: "Grenzen — ehrlich gesagt",
-    text: "Die Kette beweist die Unversehrtheit deiner Einträge ab dem Moment ihrer Erstellung in Schifta. Sie ist ein technischer Nachweis, keine behördliche Zertifizierung, und ersetzt keine steuerliche Prüfung. Zeiten und Standorte beruhen auf den Angaben des jeweiligen Geräts im Moment der Erfassung.",
+    text: "Die Kette beweist die Unversehrtheit deiner Einträge ab dem Moment ihrer Erstellung in Stundello. Sie ist ein technischer Nachweis, keine behördliche Zertifizierung, und ersetzt keine steuerliche Prüfung. Zeiten und Standorte beruhen auf den Angaben des jeweiligen Geräts im Moment der Erfassung.",
   },
 ];
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Grund des iOS-Icons (weiß, der Name in Orange; scripts/gen_wordmark_icons.py). -->
+<!-- Grund hinter dem Glas-S: reines Weiß, wie beim iOS-Icon (scripts/gen-icons.py). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#FFFFFF" />
 </shape>

@@ -18,28 +18,32 @@ function timeLabel(iso: string): string {
 }
 
 const KIND_COLOR: Partial<Record<NotificationKind, string>> = {
-  "chat.message": "#1a1916",
-  "material.request": "#6b6560",
-  "material.status": "#6b6560",
-  "cover.assigned": "#1a1916",
-  "form.submitted": "#1a1916",
-  assignment: "#1a1916",
-  "task.done": "#2f9a5c",
-  "wage.paid": "#2f9a5c",
-  "time.decision": "#6b6560",
+  "chat.report": "#0d1742",
+  "chat.message": "#0d1742",
+  "material.request": "#56607d",
+  "material.status": "#56607d",
+  "incident.new": "#0d1742",
+  "incident.status": "#56607d",
+  "cover.assigned": "#0d1742",
+  "form.submitted": "#0d1742",
+  assignment: "#0d1742",
+  "task.done": "#0a60e8",
+  "wage.paid": "#0a60e8",
+  "wage.change": "#0d1742",
+  "time.decision": "#56607d",
   inspection: "#4e4337",
-  "absence.request": "#6b6560",
-  "absence.decision": "#6b6560",
-  "swap.request": "#1a1916",
-  "swap.decision": "#1a1916",
-  report: "#1a1916",
-  invite: "#1a1916",
-  "geo.flag": "#6b6560",
-  "correction.request": "#6b6560",
-  "correction.decision": "#6b6560",
+  "absence.request": "#56607d",
+  "absence.decision": "#56607d",
+  "swap.request": "#0d1742",
+  "swap.decision": "#0d1742",
+  report: "#0d1742",
+  invite: "#0d1742",
+  "geo.flag": "#56607d",
+  "correction.request": "#56607d",
+  "correction.decision": "#56607d",
   "room.done": "#4f8a6b",
-  "service.due": "#c2581f",
-  "device.due": "#6b6560",
+  "service.due": "#0a60e8",
+  "device.due": "#56607d",
 };
 
 /**
@@ -175,7 +179,7 @@ export default function NotificationsBell({
           <div className="flex items-center justify-between px-3 pb-1 pt-2">
             <p className="text-[15px] font-semibold tracking-tight">Hinweise</p>
             {unread > 0 && (
-              <button type="button" onClick={markAllRead} className="text-[14px] font-medium text-accent hover:underline">
+              <button type="button" onClick={markAllRead} className="text-[14px] font-medium text-link hover:underline">
                 Alle gelesen
               </button>
             )}
@@ -183,7 +187,7 @@ export default function NotificationsBell({
           {!loaded ? (
             <WordLoader size={26} />
           ) : items.length === 0 ? (
-            <EmptyState compact title="Alles ruhig." sub="Neue Hinweise erscheinen hier — du bist auf dem neuesten Stand." />
+            <EmptyState icon="glocke" compact title="Alles ruhig." sub="Neue Hinweise erscheinen hier — du bist auf dem neuesten Stand." />
           ) : (
             <ul className="max-h-[55vh] overflow-y-auto">
               {items.map((n) => (
@@ -195,7 +199,7 @@ export default function NotificationsBell({
                   >
                     <span
                       className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: KIND_COLOR[n.kind] || "#6b6560" }}
+                      style={{ backgroundColor: KIND_COLOR[n.kind] || "#56607d" }}
                       aria-hidden
                     />
                     <span className="min-w-0 flex-1">

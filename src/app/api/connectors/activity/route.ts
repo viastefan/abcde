@@ -14,12 +14,12 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
   if (!company || me.role !== "lead" || company.ownerEmail !== me.email.toLowerCase()) {
-    return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
   }
   const since = new URL(req.url).searchParams.get("since") || "";
   const [items, tokens] = await Promise.all([listActivity(company.id, 60), listApiTokens(company.id)]);

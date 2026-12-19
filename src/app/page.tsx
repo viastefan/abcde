@@ -1,27 +1,20 @@
 import HeroWelt from "@/components/HeroWelt";
+import VideoReihe from "@/components/VideoReihe";
+import AvenIntro from "@/components/site/AvenIntro";
+import SiteKompakt from "@/components/site/SiteKompakt";
 import ScrollFx from "@/components/ScrollFx";
 import { BRAND } from "@/lib/brand";
 import HeroStory, { HeroGrow } from "@/components/HeroStory";
 import SiteNav from "@/components/SiteNav";
-import DemoPlay from "@/components/DemoPlay";
-import SiteSzenen from "@/components/SiteSzenen";
-import ConnectorsBand from "@/components/ConnectorsBand";
+import SiteSzenen, { SiteBuehnen } from "@/components/SiteSzenen";
 import FinaleBand from "@/components/FinaleBand";
-import SiteUmzug from "@/components/SiteUmzug";
-import SiteMarkt from "@/components/site/SiteMarkt";
-import SiteKi from "@/components/site/SiteKi";
-import IrisCharacter from "@/components/site/IrisCharacter";
-import SiteSicher from "@/components/site/SiteSicher";
 import { TARIFE, monatspreis } from "@/lib/tarif";
-import PriceBand from "@/components/PriceBand";
 import SiteChat from "@/components/SiteChat";
 import AppStoreBar from "@/components/AppStoreBar";
 import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
+import { SITE_URL } from "@/lib/siteurl";
 
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
-).replace(/\/$/, "");
 
 /**
  * Sichtbarkeits-Prinzip (Bündel 4): Organization + WebSite +
@@ -58,7 +51,7 @@ const jsonLd = {
       applicationCategory: "BusinessApplication",
       offers: (["free", "team", "ultra"] as const).map((id) => ({
         "@type": "Offer",
-        name: `Schifta ${TARIFE[id].name}`,
+        name: `Stundello ${TARIFE[id].name}`,
         price: monatspreis(id, 1),
         priceCurrency: "EUR",
       })),
@@ -85,22 +78,19 @@ export default function Home() {
         <HeroGrow>
           <HeroStory />
         </HeroGrow>
+        <VideoReihe hero />
+
 
         <HeroWelt />
+        <SiteBuehnen />
+        <SiteSzenen />
+        <AvenIntro />
+        <SiteKompakt />
 
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
-          <SiteSzenen />
-          <DemoPlay />
-          <IrisCharacter />
-          <SiteKi />
-          <SiteMarkt />
-          <ConnectorsBand />
-          <SiteSicher />
-          <SiteUmzug />
-          <PriceBand />
           <FinaleBand />
-          <SiteFooter />
         </div>
+        <SiteFooter />
       </main>
       <SiteChat />
       <AppStoreBar />

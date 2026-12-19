@@ -10,7 +10,7 @@ import { useT } from "@/lib/i18n/client";
 
 export type PdfTile = "times" | "plan" | "history" | "pay" | "all";
 const TILES: { id: PdfTile; href: () => string; tone: string }[] = [
-  { id: "times", href: () => "/api/export/pdf?kind=times", tone: "#c2581f" },
+  { id: "times", href: () => "/api/export/pdf?kind=times", tone: "#0a60e8" },
   { id: "plan", href: () => "/api/export/pdf?kind=plan", tone: "#4c74a8" },
   { id: "history", href: () => "/api/export/pdf?kind=history", tone: "#4f8a6b" },
   { id: "pay", href: () => "/api/wages/pdf", tone: "#b08a3c" },
@@ -23,7 +23,7 @@ export async function savePdf(href: string): Promise<boolean> {
   const url = URL.createObjectURL(await res.blob());
   const a = document.createElement("a");
   a.href = url;
-  a.download = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") || "")?.[1] || "schifta.pdf";
+  a.download = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") || "")?.[1] || "stundello.pdf";
   document.body.appendChild(a);
   a.click();
   a.remove();

@@ -5,7 +5,7 @@ import SiteChat from "@/components/SiteChat";
 
 export const metadata: Metadata = {
   title: `Impressum — ${BRAND.name}`,
-  description: "Impressum und Anbieterangaben zu Schifta.",
+  description: "Impressum und Anbieterangaben zu Stundello.",
   alternates: { canonical: "/impressum" },
   robots: { index: true, follow: true },
 };
@@ -23,7 +23,7 @@ const PROVIDER = {
   street: "Lindenstraße 15",
   zipCity: "84036 Kumhausen",
   email: "stefandirnberger@viawen.com",
-  phone: "0163 70448775",
+  phone: "0163 7044875",
 } as const;
 
 const incomplete = !PROVIDER.street || !PROVIDER.email;

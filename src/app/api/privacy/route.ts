@@ -1,9 +1,14 @@
+import { getPass, passPaths } from "@/lib/market-pass";
 import { NextResponse } from "next/server";
+import { removeIosDevice } from "@/lib/apns";
 import { recordAudit } from "@/lib/audit";
 import { clearCookieHeader, findUser } from "@/lib/auth";
 import { companyOfOwner } from "@/lib/company";
 import { currentUser } from "@/lib/session";
-import { deleteJson, getJson, listJson, putJson } from "@/lib/store";
+import { deleteJson, getJson, listJson, listPaths, putJson } from "@/lib/store";
+import { saveUser, patchUser } from "@/lib/auth";
+import { listIosDevices, listSubscriptions } from "@/lib/push";
+import type { Person } from "@/lib/market";
 import { esc, sendMail } from "@/lib/mail";
 import type {
   Absence,
@@ -31,6 +36,7 @@ const DELETION_DAYS = 30;
 const deletionPath = (email: string) => `tmax/deletion-requests/${enc(email)}.json`;
 
 const enc = (email: string) => encodeURIComponent(email.toLowerCase());
+const marketPath = (email: string) => `tmax/market/people/${enc(email)}.json`;
 const userPath = (email: string) => `tmax/users/${enc(email)}.json`;
 
 async function ownData(email: string) {
@@ -47,9 +53,9 @@ async function ownData(email: string) {
 /** Übersicht: Was ist über mich gespeichert? (nur Zähler + Konto). */
 export async function GET() {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
-  const { user, shifts, tasks, notifications } = await ownData(session.email);
-  if (!user) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
+  const [{ user, shifts, tasks, notifications }, ios, web, market] = await Promise.all([ownData(session.email), listIosDevices(session.email), listSubscriptions(session.email), getJson<Person>(marketPath(session.email))]);
+  if (!user) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfOwner(session.email);
   const deletion = company ? await getJson<DeletionRequest>(deletionPath(session.email)).catch(() => null) : null;
   return NextResponse.json({
@@ -59,19 +65,22 @@ export async function GET() {
       shifts: shifts.length,
       tasks: tasks.length,
       notifications: notifications.length,
+      pushDevices: ios.length + web.length,
     },
+    marketProfile: Boolean(market),
+    aiConsentAt: user.aiConsentAt || null,
     isCompanyOwner: Boolean(company),
     storage:
-      "Standort wird nur im Moment des Schichtstarts erfasst. Fotos liegen nur in Rundgängen und der Session-Story.",
+      "Dein Standort wird beim Start und Ende einer Schicht erfasst, oder wenn du ihn selbst teilst. Fotos liegen dort, wo du sie hinzufügst: Rundgänge, Chat, Belege und Objekte.",
   });
 }
 
 /** Aktionen: export (JSON-Download) · deleteAccount (mit E-Mail-Bestätigung). */
 export async function POST(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const body = await req.json().catch(() => ({}));
   const action = String(body.action || "");
   const lower = me.email.toLowerCase();
@@ -79,6 +88,11 @@ export async function POST(req: Request) {
   if (action === "export") {
     const { user, shifts, tasks, notifications } = await ownData(me.email);
     const companyId = user?.companyId;
+    const [schedule, market, devices] = await Promise.all([
+      listJson(`tmax/schedule/${enc(me.email)}/`),
+      getJson<Person>(marketPath(me.email)),
+      listIosDevices(me.email),
+    ]);
     const [absences, orders, submissions, chats] = await Promise.all([
       companyId
         ? listJson<Absence>(`tmax/absences/${companyId}/`).catch(() => [] as Absence[])
@@ -104,13 +118,26 @@ export async function POST(req: Request) {
       formSubmissions: submissions.filter((s) => s.byEmail.toLowerCase() === lower),
       chatMessages: chats.filter((m) => m.fromEmail.toLowerCase() === lower),
       notifications,
+      schedule,
+      marketProfile: market,
+      marketPass: await getPass(me.email),
+      pushDevices: devices.map((d) => ({ type: "iPhone", createdAt: d.createdAt })),
     };
     return new NextResponse(JSON.stringify(payload, null, 2), {
       headers: {
         "Content-Type": "application/json",
-        "Content-Disposition": `attachment; filename="schifta-meine-daten.json"`,
+        "Content-Disposition": `attachment; filename="stundello-meine-daten.json"`,
       },
     });
+  }
+
+  // Einwilligung für Aven erteilen oder widerrufen, gilt sofort.
+  if (action === "aiConsent") {
+    const aiConsentAt = body.yes === true ? new Date().toISOString() : undefined;
+    // Nur dieses Feld: ein gleichzeitiges Speichern des Kontos darf die Erlaubnis nicht wieder löschen.
+    await patchUser(me.email, ({ aiConsentAt: _was, ...rest }) => (aiConsentAt ? { ...rest, aiConsentAt } : rest));
+    await recordAudit({ actorEmail: me.email, actorName: me.name, targetEmail: me.email, action: "account.ai-consent", summary: aiConsentAt ? "Aven darf Fragen an das Sprachmodell schicken." : "Einwilligung für Aven widerrufen." });
+    return NextResponse.json({ ok: true, aiConsentAt: aiConsentAt || null });
   }
 
   if (action === "cancelDeletion") {
@@ -118,6 +145,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true });
   }
 
+  // Die Demo gehört allen: ihr Konto löscht niemand.
+  if (action === "deleteAccount" && session.demo) {
+    return NextResponse.json({ error: "Das ist die Demo. Dein echtes Konto löschst du hier, wenn du damit angemeldet bist." }, { status: 403 });
+  }
   if (action === "deleteAccount") {
     if (String(body.confirm || "").trim().toLowerCase() !== lower) {
       return NextResponse.json(
@@ -167,6 +198,11 @@ export async function POST(req: Request) {
     if (!keepShifts) for (const s of shifts) await deleteJson(`tmax/shifts/${enc(me.email)}/${s.id}.json`);
     for (const n of notifications) await deleteJson(`tmax/notifications/${enc(me.email)}/${n.id}.json`);
     for (const c of contracts) await deleteJson(`tmax/contracts/${enc(me.email)}/${c.id}.json`);
+    // Alles, was nur an dieser Person hängt: Push-Geräte, Marktplatz-Profil,
+    // eigener KI-Schlüssel, Verfügbarkeit und Sitzungen.
+    for (const d of await listIosDevices(me.email)) await removeIosDevice(me.email, d.token);
+    for (const prefix of [`tmax/push/${enc(me.email)}/`, `tmax/sessions/${enc(me.email)}/`]) for (const path of await listPaths(prefix)) await deleteJson(path).catch(() => undefined);
+    for (const path of [marketPath(me.email), ...passPaths(me.email), `tmax/byok/${enc(me.email)}.json`, `tmax/availability/${enc(me.email)}.json`]) await deleteJson(path).catch(() => undefined);
     await deleteJson(userPath(me.email));
     await recordAudit({
       actorEmail: me.email,
@@ -181,5 +217,5 @@ export async function POST(req: Request) {
     );
   }
 
-  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 }

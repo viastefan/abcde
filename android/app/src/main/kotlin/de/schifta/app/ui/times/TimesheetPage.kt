@@ -126,7 +126,7 @@ fun TimesheetPage(vm: MainViewModel, onClose: () -> Unit) {
         VSpace(12.dp)
         when {
             shifts == null -> LoadingBox()
-            inMonth.isEmpty() -> EmptyState(stringResource(R.string.timesheet_empty))
+            inMonth.isEmpty() -> EmptyState(stringResource(R.string.timesheet_empty), icon = R.drawable.i3d_uhr)
             else -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 inMonth.forEach { s ->
                     ShiftCard(s, showDay = Fmt.localDate(s.startAt)?.let { Fmt.dayShort(it, locale) })

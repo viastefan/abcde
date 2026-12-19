@@ -16,14 +16,14 @@ const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.t
  * Admin-Live-Übersicht (Bündel 11): Wer ist GERADE im Einsatz — an
  * welchem Objekt, seit wann, mit welchem Start-Standort (Entfernung
  * zum Objekt + Bereichs-Status). Gezeigt werden Start-Punkte
- * (Start/Pause), kein Bewegungsverlauf — Standort gibt es in Schifta
+ * (Start/Pause), kein Bewegungsverlauf — Standort gibt es in Stundello
  * nur im Moment des Schichtstarts.
  */
 export async function GET() {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   if (user.role !== "lead") {
-    return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
   }
   const me = await findUser(user.email);
   const company = me ? await companyOfUser(me) : null;

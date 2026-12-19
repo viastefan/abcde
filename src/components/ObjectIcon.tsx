@@ -1,6 +1,6 @@
 "use client";
 import { createElement, useEffect, useState } from "react";
-import { useSiteLook } from "@/lib/site-look";
+import { KIND_WORD, useSiteLook } from "@/lib/site-look";
 
 /**
  * Objekt-Zeichen, gleich wie in der App (Stefan, 15.12.2026): Hat das Objekt
@@ -53,7 +53,12 @@ export default function ObjectIcon({
   onColor,
   plain,
   mark,
+  kind,
+  color,
 }: {
+  /** Vorschau beim Bearbeiten: dieses Zeichen und diese Farbe statt der gespeicherten. */
+  kind?: string;
+  color?: string;
   /** Bei einem Foto steht das Zeichen klein daneben (wie bei den Objekten). */
   mark?: boolean;
   /** Motiv füllt die ganze Größe (für Listen, die selbst skalieren). */
@@ -66,7 +71,10 @@ export default function ObjectIcon({
   className?: string;
   imageUrl?: string;
 }) {
-  const key = name.trim().toLowerCase();
+  const look = useSiteLook(name || undefined);
+  // Ein gewähltes Zeichen gilt überall, auch im Web. Vorher zählte hier nur der Name.
+  const chosen = kind || look.icon;
+  const key = (chosen && chosen !== "sonst" && KIND_WORD[chosen]) || name.trim().toLowerCase();
   const [nodes, setNodes] = useState<Node>(() => cache.get(key) || BUILDING);
   useEffect(() => {
     let live = true;
@@ -78,13 +86,12 @@ export default function ObjectIcon({
       live = false;
     };
   }, [key]);
-  const look = useSiteLook(name || undefined);
   const photo = plain ? undefined : imageUrl || look.imageUrl;
   const radius = Math.round(size * 0.32);
   if (photo && !bare) {
     const picture = (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={photo} alt="" aria-hidden className={`shrink-0 object-cover ${className}`} style={{ width: size, height: size, borderRadius: radius, boxShadow: onColor ? "0 0 0 2px rgb(255 255 255 / .85)" : undefined }} />
+      <img src={photo} alt="" aria-hidden className={`oi-in shrink-0 object-cover ${className}`} style={{ width: size, height: size, borderRadius: radius, boxShadow: onColor ? "0 0 0 2px rgb(255 255 255 / .85)" : undefined }} />
     );
     if (!mark) return picture;
     const s = Math.round(size * 0.46);
@@ -103,6 +110,7 @@ export default function ObjectIcon({
       })}
     </svg>
   );
+  const tint = color || look.color;
   if (bare) return draw(size, `shrink-0 text-primary ${className}`);
   return (
     <span
@@ -112,11 +120,16 @@ export default function ObjectIcon({
         width: size,
         height: size,
         borderRadius: radius,
-        color: onColor ? look.color : "#fff",
-        background: onColor ? "#fff" : `linear-gradient(135deg, color-mix(in srgb, ${look.color} 80%, #fff), ${look.color})`,
+        color: onColor ? tint : "#fff",
+        background: onColor ? "#fff" : `linear-gradient(135deg, color-mix(in srgb, ${tint} 80%, #fff), ${tint})`,
       }}
     >
       {draw(Math.round(size * 0.56))}
     </span>
   );
+}
+
+/** Nur das Motiv zu einer Kennung, in der Schriftfarbe (Auswahl im Objekt-Fenster). */
+export function KindIcon({ kind, size = 26 }: { kind: string; size?: number }) {
+  return <ObjectIcon name="" kind={kind} size={size} bare plain />;
 }

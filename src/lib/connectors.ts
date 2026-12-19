@@ -1,5 +1,5 @@
 /**
- * Konnektoren (Bündel 13): Schifta lässt sich von außen mit der eigenen
+ * Konnektoren (Bündel 13): Stundello lässt sich von außen mit der eigenen
  * KI des Nutzers steuern (Claude, ChatGPT, Muse) — über zwei
  * Bausteine, die beide vollständig in der Hand des Nutzers liegen:
  *
@@ -24,7 +24,7 @@ import {
   timingSafeEqual,
 } from "crypto";
 import { platformKey } from "./ai/config";
-import { deleteJson, getJson, listJson, putJson } from "./store";
+import { deleteJson, getJson, listJson, putJson, updateJson } from "./store";
 import type { StoredUser, UserRole } from "./types";
 
 /* ── Persönliche Zugriffs-Tokens (MCP) ───────────────────────────────── */
@@ -44,6 +44,9 @@ export type ApiToken = {
   revokedAt?: string;
   /** Zuletzt erkannter KI-Client (MCP clientInfo / User-Agent), z. B. „Claude Code“. */
   client?: string;
+  /** Nur bei Anmeldung über Stundello (lib/mcp/oauth): Zugang läuft ab und erneuert sich. */
+  expiresAt?: string;
+  oauth?: { clientId: string; refreshHash: string; refreshExpiresAt: number; previousHash?: string; previousUntil?: number };
 };
 
 const tokenPath = (id: string) => `tmax/apitokens/${id}.json`;
@@ -56,6 +59,7 @@ export async function createApiToken(
   user: StoredUser,
   companyId: string,
   label: string,
+  extra: Pick<ApiToken, "expiresAt" | "oauth"> = {},
 ): Promise<{ token: string; record: ApiToken }> {
   const id = randomBytes(8).toString("hex");
   const secret = randomBytes(32).toString("hex");
@@ -68,23 +72,40 @@ export async function createApiToken(
     label: (label || "").trim().slice(0, 60) || "KI-Verbindung",
     hash: sha256(secret),
     createdAt: new Date().toISOString(),
+    ...extra,
   };
   await putJson(tokenPath(id), record);
   return { token: `schifta_${id}_${secret}`, record };
+}
+
+/** Zugang erneuern: neues Geheimnis am selben Datensatz, das alte gilt sofort nicht mehr. */
+export async function rotateOauthToken(id: string, next: (t: ApiToken) => Pick<ApiToken, "expiresAt" | "oauth"> | null): Promise<string | null> {
+  const secret = randomBytes(32).toString("hex");
+  let ok = false;
+  await updateJson<ApiToken>(tokenPath(id), (t) => {
+    ok = false;
+    if (!t || t.revokedAt) return undefined;
+    const change = next(t);
+    if (!change) return undefined;
+    ok = true;
+    return { ...t, ...change, hash: sha256(secret) };
+  });
+  return ok ? `schifta_${id}_${secret}` : null;
 }
 
 /** Token aus dem Authorization-Header auflösen (zeitkonstanter Vergleich). */
 export async function resolveApiToken(full: unknown): Promise<ApiToken | null> {
   if (typeof full !== "string") return null;
   const parts = full.split("_");
-  if (parts.length !== 3 || parts[0] !== "schifta") return null;
+  if (parts.length !== 3 || parts[0] !== "schifta" || !/^[0-9a-f]{16}$/.test(parts[1])) return null;
   const record = await getJson<ApiToken>(tokenPath(parts[1]));
-  if (!record || record.revokedAt) return null;
+  if (!record || record.revokedAt || (record.expiresAt && Date.parse(record.expiresAt) < Date.now())) return null;
   const given = Buffer.from(sha256(parts[2]), "hex");
   const expected = Buffer.from(record.hash, "hex");
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
-  record.lastUsedAt = new Date().toISOString();
-  void putJson(tokenPath(record.id), record).catch(() => undefined);
+  // Nur den Zeitpunkt, auf frischem Stand: sonst könnte ein gerade erneuerter Zugang überschrieben werden.
+  const usedAt = new Date().toISOString();
+  void updateJson<ApiToken>(tokenPath(record.id), (t) => (t ? { ...t, lastUsedAt: usedAt } : undefined)).catch(() => undefined);
   return record;
 }
 
@@ -97,11 +118,13 @@ export async function listApiTokens(companyId: string): Promise<ApiToken[]> {
 }
 
 export async function revokeApiToken(companyId: string, id: string): Promise<boolean> {
-  const record = await getJson<ApiToken>(tokenPath(id));
-  if (!record || record.companyId !== companyId || record.revokedAt) return false;
-  record.revokedAt = new Date().toISOString();
-  await putJson(tokenPath(id), record);
-  return true;
+  if (!/^[0-9a-f]{16}$/.test(id)) return false;
+  let done = false;
+  await updateJson<ApiToken>(tokenPath(id), (t) => {
+    done = Boolean(t && t.companyId === companyId && !t.revokedAt);
+    return done && t ? { ...t, revokedAt: new Date().toISOString() } : undefined;
+  });
+  return done;
 }
 
 /* ── Eigener Anthropic-Schlüssel (BYOK), AES-256-GCM-verschlüsselt ───── */
@@ -165,6 +188,18 @@ export async function deleteByokKey(email: string): Promise<void> {
   await deleteJson(byokPath(email));
 }
 
+/** Hat die Person der Verarbeitung durch das Sprachmodell zugestimmt? */
+export async function aiAllowed(email: string): Promise<boolean> {
+  const { findUser } = await import("./auth");
+  return Boolean((await findUser(email))?.aiConsentAt);
+}
+
+/** Warum es gerade kein Sprachmodell gibt: fehlt nur die Erlaubnis, sagen wir das. Sonst gilt der Text der Stelle. */
+export async function noAiText(email: string, otherwise: string): Promise<string> {
+  if (!(await aiAllowed(email)) && (await platformKey())) return "Erlaube Aven zuerst das Sprachmodell. Öffne Aven und tippe auf „Erlauben“.";
+  return otherwise;
+}
+
 /**
  * Welcher Schlüssel gilt für diese Person? Eigener (BYOK) vor
  * Projekt-Schlüssel. null = kein Schlüssel → regelbasierter Modus.
@@ -174,7 +209,9 @@ export async function resolveAiKey(
 ): Promise<{ key: string; source: "eigen" | "projekt" } | null> {
   const own = await getByokKey(email);
   if (own) return { key: own, source: "eigen" };
-  // Projekt-Schlüssel unter jedem üblichen Namen (lib/ai/config.ts).
+  // Projekt-Zugang (lib/ai/config.ts) nur mit Einwilligung der Person (16.12.2026):
+  // Dann gehen Name, Frage und Plandaten an einen Anbieter außerhalb von Stundello.
+  if (!(await aiAllowed(email))) return null;
   const env = await platformKey();
   if (env) return { key: env, source: "projekt" };
   return null;
@@ -184,8 +221,5 @@ export async function resolveAiKey(
 export async function noteTokenClient(id: string, client: string): Promise<void> {
   const name = client.replace(/\s+/g, " ").trim().slice(0, 80);
   if (!name) return;
-  const record = await getJson<ApiToken>(tokenPath(id));
-  if (!record || record.client === name) return;
-  record.client = name;
-  await putJson(tokenPath(id), record);
+  await updateJson<ApiToken>(tokenPath(id), (t) => (t && t.client !== name ? { ...t, client: name } : undefined));
 }

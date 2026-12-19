@@ -33,7 +33,7 @@ type View =
 
 const RED = "#e5484d";
 const RED_TINT = "rgba(229,72,77,.14)";
-const LIVE_TINT = "rgba(194, 88, 31,.14)";
+const LIVE_TINT = "rgba(10, 96, 232,.14)";
 
 const NOTE_KINDS: { key: AreaNoteKind; label: string; tone: string }[] = [
   { key: "hinweis", label: "Hinweis", tone: "teal" },
@@ -388,7 +388,7 @@ export default function AreaSheet({
             {photo ? (
               <button type="button" onClick={() => setPhoto(undefined)} className="press relative" aria-label={tr("area.removePhoto")}>
                 <Shot src={photo} icon={area.icon} className="h-16 w-16 rounded-[16px]" />
-                <span className="absolute -right-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full bg-[#17181c] text-white">
+                <span className="absolute -right-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full bg-[#0d1742] text-white">
                   <Ico size={11} sw={3}>
                     <path d="M6 6l12 12M18 6L6 18" />
                   </Ico>
@@ -526,7 +526,7 @@ export default function AreaSheet({
               >
                 <Shot src={p.url} icon={area.icon} className="aspect-square w-full rounded-[18px]" />
                 {p.kind !== "kontrolle" && (
-                  <span className="absolute bottom-1.5 left-1.5 grid h-6 w-6 place-items-center rounded-full text-white" style={{ backgroundColor: p.kind === "schaden" ? RED : p.kind === "nachweis" ? "var(--color-live)" : "#17181c" }} aria-hidden>
+                  <span className="absolute bottom-1.5 left-1.5 grid h-6 w-6 place-items-center rounded-full text-white" style={{ backgroundColor: p.kind === "schaden" ? RED : p.kind === "nachweis" ? "var(--color-live)" : "#0d1742" }} aria-hidden>
                     {p.kind === "nachweis" ? (
                       <Ico size={12} sw={3.2}>
                         <path d="M4 12.5l5 5L20 6.5" />

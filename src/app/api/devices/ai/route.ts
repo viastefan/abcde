@@ -3,7 +3,7 @@ import { findUser } from "@/lib/auth";
 import { adminCompanyOf, companyOfUser } from "@/lib/company";
 import { devicePath } from "@/lib/devices";
 import { callAnthropic } from "@/lib/ai/config";
-import { resolveAiKey } from "@/lib/connectors";
+import { noAiText, resolveAiKey } from "@/lib/connectors";
 import { aiPlanOf } from "@/lib/ai/plan";
 import { takeAiCall } from "@/lib/ai/usage";
 import { regionOf } from "@/lib/region-server";
@@ -35,16 +35,16 @@ function lastJson(text: string): Record<string, unknown> | null {
 
 export async function POST(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
   const company = me ? await companyOfUser(me) : null;
-  if (!me || !company) return NextResponse.json({ error: "Keine Firma gefunden." }, { status: 400 });
+  if (!me || !company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   if ((await adminCompanyOf(me))?.id !== company.id) return NextResponse.json({ error: "Das macht die Leitung." }, { status: 403 });
   const plan = aiPlanOf(company);
   if (plan.tarif === "free") return NextResponse.json({ error: "Aven liest Geräte und Preise ab Plus.", upgrade: "team" }, { status: 402 });
   const body = await req.json().catch(() => ({}));
   const key = await resolveAiKey(me.email);
-  if (!key) return NextResponse.json({ error: "Dafür braucht Aven das Sprachmodell. Es ist hier noch nicht verbunden." }, { status: 503 });
+  if (!key) return NextResponse.json({ error: await noAiText(me.email, "Dafür braucht Aven das Sprachmodell. Es ist hier noch nicht verbunden.") }, { status: 503 });
 
   const image = (v: unknown) => {
     const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(typeof v === "string" ? v : "");
@@ -148,5 +148,5 @@ export async function POST(req: Request) {
     const saved = await updateJson<Device>(devicePath(company.id, device.id), (d) => (d ? { ...d, defects: (d.defects || []).map((x) => (x.id === defect.id ? { ...x, estimate } : x)) } : undefined));
     return NextResponse.json({ estimate, device: saved });
   }
-  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 }

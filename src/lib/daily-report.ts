@@ -31,7 +31,7 @@ function dayPart(): string {
     new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", hour12: false }).format(new Date()),
   );
   if (h < 11) return "Guten Morgen";
-  if (h < 18) return "Guten Tag";
+  if (h < 17) return "Guten Tag";
   return "Guten Abend";
 }
 

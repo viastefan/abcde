@@ -1,3 +1,4 @@
+import { rateOn } from "@/lib/wage-terms";
 import { entriesAt, shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
@@ -19,7 +20,7 @@ import {
 import { listAbsences, listEntries } from "@/lib/planning";
 import { companyTasks, listPlans, todayStr } from "@/lib/plans";
 import { listReports } from "@/lib/reports";
-import { listSites } from "@/lib/sites";
+import { listSites, shownImage, stockFor } from "@/lib/sites";
 import { currentUser } from "@/lib/session";
 import { listJson } from "@/lib/store";
 import {
@@ -52,10 +53,10 @@ type Ctx = { me: StoredUser; company: Company };
 
 async function adminCtx(): Promise<Ctx | NextResponse> {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
-  if (me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
+  if (me.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
   const company = await adminCompanyOf(me);
   if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
   return { me, company };
@@ -156,7 +157,9 @@ async function loadShared(company: Company, me: StoredUser): Promise<Shared> {
   ]);
   const owner = norm(company.ownerEmail) === norm(me.email) ? me : (await findUser(company.ownerEmail)) || me;
   const people = [owner, ...members.filter((m) => norm(m.email) !== norm(owner.email))];
-  const images = new Map(siteRecords.map((r) => [norm(r.name), r.imageUrl] as const));
+  // Dasselbe Bild wie überall: eigenes Foto, Straßenbild, sonst passend zur Branche.
+  const images = new Map<string, string | undefined>((company.sites || []).map((x) => [norm(x.name), x.address || x.street ? stockFor(x.name) : undefined]));
+  for (const r of siteRecords) images.set(norm(r.name), shownImage(r));
   return { plans, tasks, inspections, absences, people, images };
 }
 
@@ -352,7 +355,7 @@ export async function GET(req: Request) {
     cur.shifts += 1;
     perPerson.set(key, cur);
   }
-  const rateOf = (email: string) => shared.people.find((p) => norm(p.email) === email)?.payroll?.hourlyRate ?? null;
+  const rateOf = (email: string, day?: string) => rateOn(shared.people.find((p) => norm(p.email) === email)?.payroll, day) ?? null;
   let labor = 0;
   let laborKnown = true;
   for (const [email, v] of perPerson) {
@@ -400,8 +403,9 @@ export async function GET(req: Request) {
       email: norm(p.email),
       name: p.name,
       avatarUrl: p.avatarUrl,
-      hourlyRate: p.payroll?.hourlyRate ?? null,
+      hourlyRate: rateOn(p.payroll) ?? null,
       assigned: slice.assignees.includes(norm(p.email)),
+      ...(norm(p.email) === norm(company.ownerEmail) ? { owner: true } : {}),
     }));
 
   const absentNames = [...new Set(slice.absences.map((a) => a.userName))];
@@ -463,9 +467,9 @@ function fmtDate(d: string): string {
  *  Arbeitgeber, Adresse, die eigenen nächsten Einsätze. Nichts von anderen. */
 async function workerObject(siteName: string) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ mine: null });
   const site = (company.sites || []).find((s) => norm(s.name) === norm(siteName));
@@ -478,7 +482,7 @@ async function workerObject(siteName: string) {
   const monthStart = today.slice(0, 8) + "01";
   const ms = shifts.reduce((t, s) => t + netMs(s), 0);
   const msMonth = shifts.filter((s) => s.startAt.slice(0, 10) >= monthStart).reduce((t, s) => t + netMs(s), 0);
-  const rate = me.payroll?.hourlyRate ?? null;
+  const rate = rateOn(me.payroll) ?? null;
   const entries = (await listEntries(email).catch(() => []))
     .filter((e) => e.date >= today && norm(e.label || e.title || "") === norm(site.name))
     .sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`))
@@ -505,9 +509,9 @@ async function workerObject(siteName: string) {
 /** Hinweise vor Ort für Kräfte — nur wenn sie dem Objekt zugeordnet sind. */
 async function workerHints(siteName: string) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   if ((me.memberRole || "worker") === "client") return NextResponse.json({ hints: null });
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ hints: null });
@@ -582,7 +586,13 @@ export async function POST(req: Request) {
     const raw = body.hourlyRate;
     const rate = raw === null || raw === "" ? undefined : Number(String(raw).replace(",", "."));
     if (rate !== undefined && (!Number.isFinite(rate) || rate < 0 || rate > 10000)) {
-      return NextResponse.json({ error: "Stundenlohn ungültig." }, { status: 400 });
+      return NextResponse.json({ error: "Bitte gib einen gültigen Stundenlohn ein." }, { status: 400 });
+    }
+    // Der Lohn anderer steht im Vertrag (Stefan, 16.12.2026): ändern nur mit
+    // einer Vertragsänderung, der die Person zustimmt (lib/amendments.ts).
+    // Frei eintragen kann nur die Inhaberin ihren eigenen Rechenwert.
+    if (email !== norm(company.ownerEmail) || norm(me.email) !== email) {
+      return NextResponse.json({ error: "Der Lohn steht im Vertrag. Er ändert sich nur mit einer Vertragsänderung, der die Person zustimmt.", reason: "contract" }, { status: 409 });
     }
     const members = await companyMembers(company.id);
     const person = norm(me.email) === email ? me : members.find((m) => norm(m.email) === email);
@@ -591,7 +601,7 @@ export async function POST(req: Request) {
     }
     await saveUser({
       ...person,
-      payroll: { ...(person.payroll || {}), hourlyRate: rate === undefined ? undefined : Math.round(rate * 100) / 100 },
+      payroll: { ...(person.payroll || {}), rates: undefined, hourlyRate: rate === undefined ? undefined : Math.round(rate * 100) / 100 },
     });
     await recordAudit({
       actorEmail: me.email,
@@ -603,5 +613,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ email, hourlyRate: rate ?? null });
   }
 
-  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 }

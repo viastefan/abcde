@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Iris, { type IrisState, type IrisTone } from "./Iris";
 
 /**
- * KiFigur — das Gesicht der Schifta-KI ist jetzt IRIS, die originale
+ * KiFigur — das Gesicht der Stundello-KI ist jetzt IRIS, die originale
  * Netz-Kugel aus Festag (AvenOrb.swift), 1:1 nach TS/Canvas portiert
  * (siehe Iris.tsx). Der alte Blob + der Punkte-Cluster sind ersetzt;
  * diese Komponente bleibt als dünne Hülle mit der bisherigen API
@@ -12,7 +12,7 @@ import Iris, { type IrisState, type IrisTone } from "./Iris";
  *
  * Zustände: ruhig → idle, sprechen → speaking, denken → thinking,
  * hoeren → listening (Scheibe). Variante „weiss" = helle Punkte für
- * dunkle Flächen; „blau"/„tinte" = Schifta-Blau/Violett.
+ * dunkle Flächen; „blau"/„tinte" = Stundello-Blau/Violett.
  */
 
 export type KiFigurVariante = "tinte" | "weiss" | "blau";
@@ -86,7 +86,7 @@ export default function KiFigur({
     <span
       ref={ref}
       role="img"
-      aria-label="Iris, die Schifta-KI"
+      aria-label="Iris, die Stundello-KI"
       className={`inline-flex items-center justify-center ${className}`}
       style={style}
     >

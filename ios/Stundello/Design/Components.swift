@@ -1,0 +1,935 @@
+import SwiftUI
+import UIKit
+
+// MARK: - Druck-Rückmeldung
+
+/// Kaum merkliches Einsinken beim Tippen.
+struct PressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { PressBody(configuration: configuration) }
+
+    private struct PressBody: View {
+        @Environment(\.isEnabled) private var isEnabled
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        let configuration: ButtonStyleConfiguration
+        /// Bleibt kurz stehen: Ein schneller Tipp in einer Liste dauert sonst nur ein Bild lang
+        /// und man sieht nicht, dass die Taste reagiert hat (Stefan, 15.12.2026).
+        @State private var down = false
+        @State private var since = Date.distantPast
+        @State private var over = false
+
+        var body: some View {
+            configuration.label
+                .brightness(over && !down ? 0.04 : 0)
+                .scaleEffect(reduceMotion ? 1 : (down ? 0.94 : (over ? 1.015 : 1)))
+                .opacity(down ? 0.72 : 1)
+                .onHover { inside in withAnimation(.easeOut(duration: 0.18)) { over = inside && isEnabled } }
+                .onChange(of: configuration.isPressed) { _, pressed in
+                    if pressed {
+                        since = Date()
+                        Haptics.press()
+                        withAnimation(.easeOut(duration: 0.07)) { down = true }
+                    } else {
+                        let rest = max(0, 0.14 - Date().timeIntervalSince(since))
+                        DispatchQueue.main.asyncAfter(deadline: .now() + rest) {
+                            withAnimation(.spring(response: 0.32, dampingFraction: 0.58)) { down = false }
+                        }
+                    }
+                }
+        }
+    }
+}
+
+// MARK: - Flächen
+
+/// Karte: eine ruhige Fläche, kein Rahmen, keine Linie.
+/// Liegt die Ansicht auf einer grauen Karte? Dann sind ruhige Kreise weiß statt grau.
+private struct OnCardKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    var onCard: Bool { get { self[OnCardKey.self] } set { self[OnCardKey.self] = newValue } }
+}
+
+struct Card<Content: View>: View {
+    private let padding: CGFloat
+    private let content: Content
+
+    private let tint: Color?
+
+    init(padding: CGFloat = 20, tint: Color? = nil, @ViewBuilder content: () -> Content) {
+        self.padding = padding
+        self.tint = tint
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(tint ?? Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            .environment(\.onCard, true)
+            // Weiß auf hellem Grund: nur ein weicher Schatten, keine Linie.
+    }
+}
+
+extension View {
+    /// Papier-Grund bis unter Statusleiste und Home-Anzeige.
+    func pageBackground() -> some View {
+        background(Palette.paper.ignoresSafeArea())
+            .modifier(SoftScrollEdges())
+    }
+}
+
+// MARK: - Tasten
+
+/// Die eine Hauptaktion einer Seite. Ab iOS 26 echtes Liquid Glass
+/// (`.glassProminent`, getönt in Tinte), davor Tinte auf Papier.
+struct PrimaryButton: View {
+    let title: String
+    var isLoading: Bool = false
+    var isEnabled: Bool = true
+    let action: () -> Void
+
+    private var label: some View {
+        HStack(spacing: 10) {
+            if isLoading {
+                ProgressView().tint(Palette.startGlyph)
+            }
+            Text(title)
+                .font(Typo.strong)
+                .multilineTextAlignment(.center)
+        }
+        .foregroundStyle(Palette.startGlyph)
+        .frame(maxWidth: .infinity, minHeight: 30)
+    }
+
+    var body: some View {
+        Group {
+            if !isEnabled, !isLoading {
+                // Noch nicht bereit: ruhige graue Fläche mit lesbarer Schrift. Das Glas des Systems
+                // wurde gesperrt fast weiß, Taste und Text waren nicht zu erkennen (Stefan, 16.12.2026).
+                Text(title).font(Typo.strong).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
+                    .padding(.horizontal, 24).frame(maxWidth: .infinity, minHeight: 60)
+                    .background(Palette.fill, in: Capsule())
+                    .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton).accessibilityHint(T("Noch nicht ausgefüllt"))
+            } else if #available(iOS 26.0, *) {
+                Button(action: action) { label }
+                    .buttonStyle(.glassProminent)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.extraLarge)
+                    .tint(Palette.ink)
+            } else {
+                Button(action: action) {
+                    label
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 12)
+                        .frame(minHeight: 54)
+                        .background(Palette.ink, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+            }
+        }
+        // Beim Laden bleibt die Taste dunkel, sie nimmt nur keine Tipps mehr an.
+        .allowsHitTesting(isEnabled && !isLoading)
+        .animation(.schifta, value: isEnabled)
+    }
+}
+
+/// Nebentaste: ab iOS 26 klares Liquid Glass (`.glass`), davor ruhige Fläche.
+struct QuietButton: View {
+    let title: String
+    var systemImage: String? = nil
+    var isLoading: Bool = false
+    let action: () -> Void
+
+    private var label: some View {
+        HStack(spacing: 8) {
+            if isLoading {
+                ProgressView().tint(Palette.ink)
+            } else if let systemImage {
+                Image(systemName: systemImage).font(Typo.strong)
+            }
+            Text(title)
+                .font(Typo.strong)
+                .multilineTextAlignment(.center)
+        }
+        .foregroundStyle(Palette.ink)
+        .frame(maxWidth: .infinity, minHeight: 30)
+    }
+
+    var body: some View {
+        Group {
+            if #available(iOS 26.0, *) {
+                Button(action: action) { label }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.extraLarge)
+            } else {
+                Button(action: action) {
+                    label
+                        .padding(.horizontal, 22)
+                        .padding(.vertical, 12)
+                        .frame(minHeight: 54)
+                        .background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+            }
+        }
+        .disabled(isLoading)
+    }
+}
+
+/// Zeichen für jede Taste oben rechts in der Leiste. Ab iOS 26 legt das System selbst den
+/// Liquid-Glass-Kreis an (44 pt, wie beim Zurück-Pfeil), davor ein gleich großer Material-Kreis.
+/// Deshalb nie einen eigenen Kreis dahinter und nie Text statt Zeichen (Stefan, 15.12.2026).
+struct HeadIcon: View {
+    let name: String
+    init(_ name: String) { self.name = name }
+    var body: some View {
+        let icon = Image(systemName: name).font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.ink)
+        if #available(iOS 26.0, *) { icon.frame(width: 28, height: 28).contentShape(Circle()) }
+        else { icon.frame(width: 44, height: 44).background(.ultraThinMaterial, in: Circle()).contentShape(Circle()) }
+    }
+}
+
+/// Dieselbe Taste außerhalb der Systemleiste (eigene Köpfe von Blättern).
+struct HeadDisc: View {
+    let name: String
+    init(_ name: String) { self.name = name }
+    var body: some View {
+        let icon = Image(systemName: name).font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).contentShape(Circle())
+        if #available(iOS 26.0, *) { icon.glassEffect(.regular.interactive(), in: .circle) }
+        else { icon.background(.ultraThinMaterial, in: Circle()) }
+    }
+}
+
+/// Runde Glas-Taste mit Zeichen (z. B. Glocke, Plus) — wie die
+/// Systemtasten in iOS 26.
+struct GlassIconButton: View {
+    let systemImage: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        if #available(iOS 26.0, *) {
+            Button(action: action) {
+                Image(systemName: systemImage)
+                    .font(.mark(17, .semibold))
+                    .foregroundStyle(Palette.ink)
+                    .frame(width: 30, height: 30)
+            }
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .accessibilityLabel(label)
+        } else {
+            Button(action: action) {
+                Image(systemName: systemImage)
+                    .font(.mark(17, .semibold))
+                    .foregroundStyle(Palette.ink)
+                    .frame(width: 44, height: 44)
+                    .background(.ultraThinMaterial, in: Circle())
+            }
+            .buttonStyle(PressStyle())
+            .accessibilityLabel(label)
+        }
+    }
+}
+
+// MARK: - Kleine Bausteine
+
+struct StatusDot: View {
+    var color: Color = Palette.link
+    var size: CGFloat = 10
+
+    var body: some View {
+        Circle().fill(color).frame(width: size, height: size)
+    }
+}
+
+/// Gesicht: Profilbild, wenn die Person eins hat (Web-Regel), sonst Anfangsbuchstaben.
+struct Avatar: View {
+    @Environment(\.onCard) private var onCard
+    @EnvironmentObject private var state: AppState
+    let name: String
+    var size: CGFloat = 44
+    /// E-Mail der Person: damit sucht der Avatar das Profilbild in Team und Profil.
+    var email: String? = nil
+    /// Bild-Adresse direkt (z. B. aus Objekt-Crew), sonst Suche über die E-Mail.
+    var url: String? = nil
+    /// Plus/Ultra: farbiger, ruhig drehender Ring ums Bild (wie im Web).
+    var ring: Bool = false
+    /// Grüner „arbeitet gerade“-Punkt: nur im Team (Heute, Team-Liste), nie am eigenen Profilbild im Header.
+    var live: Bool = true
+    /// Aus: nie das Foto, immer die Anfangsbuchstaben (Profilkarte in „Mehr").
+    var showPhoto: Bool = true
+
+    private var isPaid: Bool { (state.company?.company?.mine ?? "free") != "free" }
+
+    private var isLive: Bool {
+        guard live else { return false }
+        guard let mail = email?.lowercased(), !mail.isEmpty else { return false }
+        if mail == state.me?.email.lowercased() { return state.activeShift != nil }
+        return state.working[mail] != nil
+    }
+
+    private var initials: String {
+        let parts = name.split(separator: " ").prefix(2)
+        let letters = parts.compactMap { $0.first }.map { String($0) }.joined()
+        return letters.isEmpty ? "?" : letters.uppercased()
+    }
+
+    private var photoURL: URL? {
+        if !showPhoto { return nil }
+        if let url, !url.isEmpty { return absoluteURL(url) }
+        guard let email = email?.lowercased(), !email.isEmpty else { return nil }
+        var raw: String?
+        if state.me?.email.lowercased() == email { raw = state.me?.avatarUrl }
+        if raw == nil { raw = state.company?.members?.items.first { $0.email.lowercased() == email }?.avatarUrl }
+        guard let raw, !raw.isEmpty else { return nil }
+        if raw.hasPrefix("http") { return URL(string: raw) }
+        return URL(string: raw, relativeTo: AppConfig.baseURL)?.absoluteURL
+    }
+
+    private var fallback: some View {
+        // Kleine Kreise zeigen einen Buchstaben, zwei liefen über den Rand.
+        Text(size < 34 ? String(initials.prefix(1)) : initials)
+            .font(.system(size: size < 34 ? size * 0.46 : max(14, size * 0.36), weight: .bold))
+            // Initialen in der gewählten Farbe der App. Ohne eigene Farbe ruhig: auf Weiß grau, auf grauen Karten weiß (Stefan, 16.12.2026).
+            .foregroundStyle(Palette.isPlain ? Palette.ink : Palette.startGlyph)
+            .frame(width: size, height: size)
+            .background(Palette.isPlain ? (onCard ? Palette.lift : Palette.fill) : Palette.live, in: Circle())
+    }
+
+    var body: some View {
+        Group {
+            if let url = photoURL {
+                AsyncImage(url: url) { phase in
+                    if let image = phase.image {
+                        image.resizable().scaledToFill()
+                    } else {
+                        fallback
+                    }
+                }
+                .frame(width: size, height: size)
+                .clipShape(Circle())
+            } else {
+                fallback
+            }
+        }
+        // Arbeitet gerade: kleiner grüner Punkt links unten, genau auf der Kreislinie.
+        .overlay(alignment: .bottomLeading) {
+            if isLive {
+                let d = max(8, size * 0.22)
+                let rim = max(1.5, size * 0.045)
+                Circle().fill(Color(light: 0x22A75D, dark: 0x3BD67F)).frame(width: d, height: d)
+                    .padding(rim).background(onCard ? Palette.surface : Palette.paper, in: Circle())
+                    .offset(x: size * 0.1464 - d / 2 - rim, y: -(size * 0.1464 - d / 2 - rim))
+                    .transition(.scale.combined(with: .opacity))
+            }
+        }
+        .animation(.schifta, value: isLive)
+        .background { if ring && isPaid { ProRing(size: size, ultra: state.company?.company?.mine == "ultra", url: photoURL) } }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Sanfter Schein HINTER dem Profilbild (Plus/Ultra): ein weicher Verlauf
+/// in Kupfer und Sand, kein Ring, keine kreisende Linie. Free: gar nichts.
+/// Ultra atmet nur ganz leicht (Helligkeit), es dreht sich nichts.
+struct ProRing: View {
+    let size: CGFloat
+    var ultra: Bool = false
+    var url: URL? = nil
+    @State private var tones: [Color] = []
+
+    var body: some View {
+        Circle()
+            .fill(LinearGradient(colors: tones.isEmpty ? [Palette.faint.opacity(0.5)] : tones, startPoint: .topLeading, endPoint: .bottomTrailing))
+            .frame(width: size * 1.3, height: size * 1.3)
+            .blur(radius: size * 0.2)
+            .opacity(tones.isEmpty ? 0 : (ultra ? 0.42 : 0.26))
+            .frame(width: size, height: size)
+            .allowsHitTesting(false)
+            .task(id: url) {
+                guard let url else { return }
+                let cols = await AvatarTones.shared.tones(url)
+                withAnimation(.easeOut(duration: 0.6)) { tones = cols }
+            }
+    }
+}
+
+/// Farben aus dem Profilbild (oben/unten gemittelt), damit der Schein zum Bild passt.
+actor AvatarTones {
+    static let shared = AvatarTones()
+    private var cache: [URL: [Color]] = [:]
+
+    func tones(_ url: URL) async -> [Color] {
+        if let hit = cache[url] { return hit }
+        guard let (data, _) = try? await URLSession.shared.data(from: url), let img = UIImage(data: data)?.cgImage else { return [] }
+        var px = [UInt8](repeating: 0, count: 2 * 2 * 4)
+        let ok: Bool = px.withUnsafeMutableBytes { buf in
+            guard let ctx = CGContext(data: buf.baseAddress, width: 2, height: 2, bitsPerComponent: 8, bytesPerRow: 8, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            ctx.interpolationQuality = .medium
+            ctx.draw(img, in: CGRect(x: 0, y: 0, width: 2, height: 2))
+            return true
+        }
+        guard ok else { return [] }
+        func c(_ i: Int) -> Color {
+            // Etwas sättigen, damit graue Bilder nicht matt wirken.
+            let u = UIColor(red: CGFloat(px[i]) / 255, green: CGFloat(px[i + 1]) / 255, blue: CGFloat(px[i + 2]) / 255, alpha: 1)
+            var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            u.getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+            return Color(hue: Double(h), saturation: Double(min(1, s * 1.35 + 0.08)), brightness: Double(max(0.55, b)))
+        }
+        let out = [c(0), c(12)]
+        cache[url] = out
+        return out
+    }
+}
+
+/// Zeile mit Zeichen (ohne Fläche dahinter), Titel und optionalem Wert.
+struct RowLabel: View {
+    /// System-Symbol → 3D-Zeichen aus dem Web (Assets „i3d-…").
+    static let image3D: [String: String] = [
+        "tray.fill": "i3d-glocke",
+        "clock.fill": "i3d-uhr",
+        "checklist": "i3d-aufgaben",
+        "calendar": "i3d-kalender",
+        "building.2.fill": "i3d-objekte",
+        "doc.text.fill": "i3d-dokumente",
+        "hand.raised.fill": "i3d-kontrolle",
+        "envelope.fill": "i3d-chat",
+        // Alle Zeilen in „Mehr" als 3D-Zeichen, gleiche Familie wie am Desktop (15.12.2026).
+        "star.circle.fill": "i3d-pokal",
+        "eurosign.circle": "i3d-geld",
+        "eurosign.circle.fill": "i3d-geld",
+        "banknote": "i3d-rechnung",
+        "key": "i3d-schluessel",
+        "key.fill": "i3d-schluessel",
+        "airplane": "i3d-sanduhr",
+        "dot.radiowaves.left.and.right": "i3d-team",
+        "person.2.fill": "i3d-team",
+        "lightbulb.fill": "i3d-wunsch",
+        "lifepreserver.fill": "i3d-chat",
+        "square.and.arrow.up": "i3d-dokumente",
+        "location.fill": "i3d-rundgang",
+        "gearshape.fill": "i3d-einstellungen",
+        "iphone": "i3d-geraet",
+        "house.fill": "i3d-home",
+        "doc.plaintext.fill": "i3d-rechnung",
+        "signature": "i3d-vertrag",
+        "chart.bar": "i3d-preise",
+        "globe": "i3d-chat",
+        "hand.tap.fill": "i3d-geraet",
+        "bell.fill": "i3d-glocke",
+        "link.badge.plus": "BrandMark",
+        "square.grid.2x2.fill": "i3d-einstellungen",
+    ]
+    let symbol: String
+    let title: String
+    var value: String? = nil
+    var tint: Color = Palette.ink
+    var showsChevron: Bool = false
+    var badge: Int = 0
+
+    var body: some View {
+        HStack(spacing: 14) {
+            // 3D-Zeichen wie im Web, wo es eines gibt (14.12.2026);
+            // sonst das System-Symbol.
+            if let image = RowLabel.image3D[symbol] {
+                Image(image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 30, height: 30)
+            } else {
+                Image(systemName: symbol)
+                    .font(.system(.title3, design: .default, weight: .semibold))
+                    .foregroundStyle(tint)
+                    .frame(width: 30)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+            Text(title)
+                .font(Typo.row)
+                .foregroundStyle(tint)
+                .multilineTextAlignment(.leading)
+                // Lange Wörter („Push-Benachrichtigungen") schrumpfen leicht, statt ein einzelnes „n" in die nächste Zeile zu schieben.
+                .lineLimit(2)
+                .minimumScaleFactor(0.82)
+            // Der Wert steht unter dem Namen: daneben wurde er vor dem Pfeil zu „…" (Stefan, 16.12.2026).
+            if let value {
+                Text(value).font(Typo.rowSmall).foregroundStyle(Palette.soft).multilineTextAlignment(.leading)
+            }
+            }
+            .layoutPriority(1)
+            Spacer(minLength: 8)
+            if badge > 0 {
+                Text("\(badge)")
+                    .font(Typo.rowSmall.weight(.bold))
+                    .foregroundStyle(Palette.ink)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 3)
+                    .background(Palette.sun.opacity(0.22), in: Capsule())
+            }
+            if showsChevron {
+                Image(systemName: "chevron.right")
+                    .font(Typo.rowSmall.weight(.bold))
+                    .foregroundStyle(Palette.faint)
+            }
+        }
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Leerer Ort: ein Zeichen, ein Satz, höchstens eine Erklärung.
+struct EmptyState: View {
+    /// Jede leere Stelle zeigt ihr Zeichen aus dem Satz.
+    static let images: [String: String] = [
+        "calendar": "i3d-kalender", "calendar.badge.clock": "i3d-kalender", "checklist": "i3d-aufgaben", "bubble.left.and.bubble.right": "i3d-chat", "bubble.left": "i3d-chat", "tray": "i3d-glocke", "wrench.and.screwdriver": "i3d-wischmop", "building.2": "i3d-objekte",
+        "checkmark.circle": "i3d-freigabe", "checkmark.shield": "i3d-kontrolle", "person.2": "i3d-team", "clock": "i3d-uhr", "key": "i3d-schluessel",
+    ]
+    static let forms: [String: [DotForm]] = [
+        "calendar": [.calendar], "calendar.badge.clock": [.calendar], "checklist": [.tasks], "key": [.key], "tray": [.chat],
+        "bubble.left.and.bubble.right": [.chat], "bubble.left": [.chat], "building.2": [.tower, .home, .shop, .school],
+    ]
+    let symbol: String
+    let title: String
+    var text: String? = nil
+
+    var body: some View {
+        VStack(spacing: 12) {
+            if let form = EmptyState.forms[symbol] {
+                // Avens Punkte bauen das Zeichen, leise im Grund.
+                DotHouse(size: 84, forms: form).padding(.bottom, 12)
+            } else if let image = EmptyState.images[symbol] ?? RowLabel.image3D[symbol] {
+                Zeichen(name: image, size: 92).padding(.bottom, 8)
+            } else {
+                Image(systemName: symbol).font(.mark(40, .semibold)).foregroundStyle(Palette.faint)
+            }
+            Text(title)
+                .font(Typo.section)
+                .foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.center)
+            if let text {
+                Text(text)
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.soft)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 48)
+        .padding(.horizontal, 24)
+    }
+}
+
+/// Überschrift eines Abschnitts.
+struct SectionTitle: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(Typo.section)
+            .foregroundStyle(Palette.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Eingabefeld: Fläche statt Rahmen.
+struct FieldBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .font(Typo.body)
+            .foregroundStyle(Palette.ink)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 16)
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: Metrics.fieldRadius, style: .continuous))
+    }
+}
+
+extension View {
+    func fieldStyle() -> some View { modifier(FieldBackground()) }
+}
+
+// MARK: - Meldung
+
+/// Kurze Meldung oben, verschwindet von selbst.
+struct NoticeModifier: ViewModifier {
+    @Binding var message: String?
+
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .top) {
+            if let message, !message.isEmpty {
+                Text(message)
+                    .font(Typo.small.weight(.semibold))
+                    .foregroundStyle(Palette.paper)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 12)
+                    .background(Palette.ink, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .onTapGesture { self.message = nil }
+                    .task(id: message) {
+                        try? await Task.sleep(nanoseconds: 5_000_000_000)
+                        if !Task.isCancelled { self.message = nil }
+                    }
+                    .accessibilityAddTraits(.isStaticText)
+            }
+        }
+        .animation(.schifta, value: message)
+    }
+}
+
+extension View {
+    func notice(_ message: Binding<String?>) -> some View {
+        modifier(NoticeModifier(message: message))
+    }
+}
+
+// MARK: - Teilen
+
+/// System-Teilen für eine Datei (PDF, Daten-Export).
+struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+
+/// Datei mit Kennung, damit `sheet(item:)` sie zeigen kann.
+struct SharedFile: Identifiable {
+    let url: URL
+    var id: String { url.absoluteString }
+}
+
+
+// MARK: - Projekt-Menü
+
+/// Natives Projekt-Menü (Stefan, 14.12.2026): echtes SwiftUI-`Menu`,
+/// ab iOS 26 vom System in Liquid Glass gezeichnet. Gemeinsamer Filter
+/// für „Heute" (Leitung und Team) über `schifta.activeSite`.
+struct ProjectMenu: View {
+    @EnvironmentObject private var state: AppState
+    @AppStorage("schifta.activeSite") private var activeSite: String = ""
+
+    var body: some View {
+        Menu {
+            Picker(T("Projekt"), selection: $activeSite) {
+                Label(T("Alle Projekte"), systemImage: "square.grid.2x2").tag("")
+                ForEach(state.sites) { site in
+                    Text(site.name).tag(site.name)
+                }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(state.company?.company?.name ?? "Stundello")
+                        .font(.pt(16, .heavy))
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                    Text(activeSite.isEmpty ? T("Alle Projekte") : activeSite)
+                        .font(.pt(14, .semibold))
+                        .foregroundStyle(Palette.soft)
+                        .lineLimit(1)
+                }
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.mark(12, .bold))
+                    .foregroundStyle(Palette.soft)
+            }
+            .fixedSize()
+        }
+        .menuOrder(.fixed)
+        .accessibilityLabel(T("Projekt wählen"))
+    }
+}
+
+
+/// Inhalt läuft oben unter Statusleiste/Kopf und unten unter die Leiste durch;
+/// die Ränder blenden weich aus (Liquid Glass ab iOS 26).
+struct SoftScrollEdges: ViewModifier {
+    /// Ganz oben liegt NIE etwas über der Überschrift, erst beim Scrollen.
+    @State private var scrolled = false
+
+    func body(content: Content) -> some View {
+        edges(content)
+            .onScrollGeometryChange(for: Bool.self) { g in
+                g.contentOffset.y + g.contentInsets.top > 4
+            } action: { _, now in scrolled = now }
+            .overlay(alignment: .top) { GlassTopEdge(on: scrolled) }
+    }
+
+    @ViewBuilder
+    private func edges(_ content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content
+                .scrollEdgeEffectStyle(.soft, for: .bottom)
+                .scrollEdgeEffectHidden(true, for: .top)
+                .toolbarBackground(.hidden, for: .navigationBar)
+        } else {
+            content
+        }
+    }
+}
+
+
+/// Seitentitel im Kopf, immer an derselben Stelle (Stefan, 15.12.2026): auf den
+/// Hauptseiten links oben, auf Unterseiten klein rechts neben dem Pfeil. Nie darunter.
+struct PageTitleModifier: ViewModifier {
+    let title: String
+    @Environment(\.isPresented) private var pushed
+    func body(content: Content) -> some View {
+        content
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if #available(iOS 26.0, *) {
+                    ToolbarItem(placement: .topBarLeading) { PageTitleText(text: title, small: pushed) }
+                        .sharedBackgroundVisibility(.hidden)
+                } else {
+                    ToolbarItem(placement: .topBarLeading) { PageTitleText(text: title, small: pushed) }
+                }
+            }
+    }
+}
+
+/// Fester Untergrund hinter dem Titel in Sheets: der Inhalt läuft beim Scrollen nicht mehr durch die Überschrift.
+struct TitleBacking: ViewModifier {
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .top) {
+            GeometryReader { geo in
+                LinearGradient(stops: [
+                    .init(color: Palette.paper, location: 0),
+                    .init(color: Palette.paper, location: 0.82),
+                    .init(color: Palette.paper.opacity(0), location: 1),
+                ], startPoint: .top, endPoint: .bottom)
+                .frame(height: geo.safeAreaInsets.top + 12)
+                .ignoresSafeArea(edges: .top)
+            }
+            .allowsHitTesting(false)
+        }
+    }
+}
+
+extension View {
+    func titleBacking() -> some View { modifier(TitleBacking()) }
+}
+
+struct PageTitleText: View {
+    let text: String
+    var small = false
+    var body: some View {
+        Text(text)
+            // Überall groß, auch im Fenster und neben dem Zurück-Pfeil; nur sehr lange Titel kleiner (Stefan, 16.12.2026).
+            .font(.system(size: text.count <= 15 ? (small ? 30 : 28) : (text.count <= 20 ? 25 : 21), weight: .heavy))
+            .tracking(-0.8)
+            .foregroundStyle(Palette.ink)
+            .lineLimit(1)
+            .fixedSize()
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Welcher Tarif gerade läuft: klein und farbig, im Profil und in den Einstellungen.
+struct TarifTag: View {
+    let tarif: String?
+    var body: some View {
+        let ultra = tarif == "ultra", plus = tarif == "team"
+        let tone = ultra ? Color(light: 0x1769E0, dark: 0x6FB0FF) : plus ? Color(light: 0x3566B8, dark: 0xA9C6FF) : Palette.soft
+        Text(ultra ? "Ultra" : plus ? "Plus" : "Free")
+            .font(.pt(14, .heavy)).foregroundStyle(tone)
+            .padding(.horizontal, 11).padding(.vertical, 5)
+            .background(tone.opacity(0.15), in: Capsule())
+            .accessibilityLabel(T("Tarif") + " " + (ultra ? "Ultra" : plus ? "Plus" : "Free"))
+    }
+}
+
+/// Schreibt einen Satz Wort für Wort: jedes Wort taucht wie hinter Glas auf,
+/// erst unscharf und groß, dann klar (Stefan, 15.12.2026). Bei „Bewegung reduzieren" sofort da.
+struct GlassWords: View {
+    let text: String
+    var color: Color = Palette.ink
+    /// Wörter davor im selben Satz, damit es durchläuft.
+    var offset = 0
+    @Environment(\.accessibilityReduceMotion) private var calm
+    @State private var on = false
+    var body: some View {
+        let words = text.split(separator: " ").map(String.init)
+        HStack(spacing: 0) {
+            ForEach(Array(words.enumerated()), id: \.offset) { i, w in
+                Text(i == words.count - 1 ? w : w + " ")
+                    .foregroundStyle(color)
+                    .blur(radius: on || calm ? 0 : 14)
+                    .opacity(on || calm ? 1 : 0)
+                    .scaleEffect(on || calm ? 1 : 1.28, anchor: .bottomLeading)
+                    .offset(y: on || calm ? 0 : 12)
+                    .animation(.spring(response: 0.62, dampingFraction: 0.8).delay(Double(i + offset) * 0.11), value: on)
+            }
+        }
+        .onAppear { on = true }
+        .accessibilityElement(children: .ignore).accessibilityLabel(text)
+    }
+}
+
+extension View {
+    func pageTitle(_ title: String) -> some View { modifier(PageTitleModifier(title: title)) }
+}
+
+
+/// Oberer Rand als Glas (Stefan, 15.12.2026): leichte Unschärfe, kein
+/// `Material` (das färbt immer mit), sonst wirkt der Inhalt halb verblasst.
+/// Endet genau an der Unterkante des Kopfes. Pop-ups (kleiner Kopf): nichts.
+struct GlassTopEdge: View {
+    var on = true
+
+    var body: some View {
+        GeometryReader { geo in
+            let top = geo.safeAreaInsets.top
+            VStack(spacing: 0) {
+                if top > 40 {
+                    ZStack {
+                        ClearBlur(on: on)
+                        // Nur ganz oben hinter Uhr und Akku löst sich der Inhalt auf; ab der Mitte
+                        // des Kopfes liegt keine Farbe mehr (Stefan, 15.12.2026, 21:52 Uhr).
+                        LinearGradient(stops: [
+                            .init(color: Palette.paper.opacity(0.94), location: 0),
+                            .init(color: Palette.paper.opacity(0.72), location: 0.22),
+                            .init(color: Palette.paper.opacity(0.28), location: 0.44),
+                            .init(color: Palette.paper.opacity(0), location: 0.66),
+                        ], startPoint: .top, endPoint: .bottom)
+                        .opacity(on ? 1 : 0)
+                        .animation(.easeOut(duration: 0.2), value: on)
+                    }
+                    .frame(height: top)
+                }
+                Spacer(minLength: 0)
+            }
+            .ignoresSafeArea(edges: .top)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Farblose Unschärfe, unten weich auslaufend. Die Maske sitzt an der Glas-Ansicht selbst,
+/// weil Maske oder Deckkraft an einer Ansicht darüber die Unschärfe abschaltet.
+private struct ClearBlur: UIViewRepresentable {
+    let on: Bool
+    func makeUIView(context: Context) -> ClearBlurView { ClearBlurView() }
+    func updateUIView(_ view: ClearBlurView, context: Context) {
+        view.isHidden = !on
+        view.setNeedsLayout()
+    }
+}
+
+private final class ClearBlurView: UIVisualEffectView {
+    private final class Fade: UIView {
+        override class var layerClass: AnyClass { CAGradientLayer.self }
+    }
+    private let fade = Fade()
+    private static let radius: CGFloat = 5
+
+    init() {
+        super.init(effect: UIBlurEffect(style: .regular))
+        isUserInteractionEnabled = false
+        if let g = fade.layer as? CAGradientLayer {
+            // Langer, weicher Auslauf: unten ist keine Kante zu sehen.
+            g.colors = [1, 1, 0.72, 0.3, 0.08, 0].map { UIColor.black.withAlphaComponent($0).cgColor }
+            g.locations = [0, 0.3, 0.52, 0.74, 0.9, 1]
+        }
+        mask = fade
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ClearBlurView, _: UITraitCollection) in
+            DispatchQueue.main.async { view.clearTint() }
+        }
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // In Pop-ups meldet das System oben mehr Rand, als der Kopf hoch ist: nie unter die echte Leiste.
+        var box = bounds
+        if let bar = headBar, bar.window != nil { box.size.height = min(box.height, max(0, bar.convert(bar.bounds, to: self).maxY)) }
+        fade.frame = box
+        clearTint()
+    }
+
+    private var headBar: UINavigationBar? {
+        var r: UIResponder? = self
+        while let n = r?.next {
+            if let vc = n as? UIViewController, let nav = vc.navigationController, !nav.isNavigationBarHidden { return nav.navigationBar }
+            r = n
+        }
+        return nil
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        clearTint()
+    }
+
+    /// Das System legt Tönung und Farbfilter über die Unschärfe. Beides weg, der Weichzeichner bleibt.
+    private func clearTint() {
+        for (i, sub) in subviews.enumerated() where sub !== contentView {
+            if i == 0 {
+                let blur = (sub.layer.filters ?? []).filter { "\($0)".lowercased().contains("blur") }
+                guard !blur.isEmpty else { continue }
+                // Nur leicht glasig: man erkennt noch, was darunter durchläuft.
+                sub.layer.filters = blur.map { f in
+                    guard f is NSCopying, let own = (f as AnyObject).copy() as? NSObject else { return f }
+                    own.setValue(Self.radius, forKey: "inputRadius")
+                    return own
+                }
+            } else {
+                sub.isHidden = true
+            }
+        }
+    }
+}
+
+// MARK: - Fenster von unten
+
+/// Griff aus feinem Glas: bricht das Licht von dem, was darunter vorbeizieht (Stefan, 16.12.2026).
+struct SheetGrip: View {
+    var body: some View {
+        let shape = Capsule()
+        Group {
+            if #available(iOS 26.0, *) {
+                shape.fill(Palette.ink.opacity(0.14)).frame(width: 44, height: 6).glassEffect(.clear, in: shape)
+            } else {
+                shape.fill(.ultraThinMaterial).frame(width: 44, height: 6).overlay(shape.fill(Palette.ink.opacity(0.18)))
+            }
+        }
+        .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0.06)], startPoint: .top, endPoint: .bottom), lineWidth: 0.7))
+        .padding(.top, 11)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Dieselbe Meldung auch über einem offenen Fenster. Die der Hauptseite liegt darunter und wäre nicht zu sehen.
+private struct SheetNotice: ViewModifier {
+    @EnvironmentObject private var state: AppState
+    func body(content: Content) -> some View { content.notice($state.notice) }
+}
+
+extension View {
+    /// Ein Aussehen für jedes Fenster von unten: Glas-Griff und runde Ecken.
+    func schiftaSheet() -> some View {
+        // Der Griff hat seinen eigenen Streifen: genug Luft darunter, nichts scrollt durch ihn hindurch.
+        padding(.top, Metrics.gripSpace)
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [Palette.paper, Palette.paper.opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 18).padding(.top, Metrics.gripSpace).allowsHitTesting(false)
+            }
+            .overlay(alignment: .top) { SheetGrip() }
+            .modifier(SheetNotice())
+            .background(Palette.paper.ignoresSafeArea())
+            .presentationDragIndicator(.hidden)
+            .presentationCornerRadius(Metrics.sheetRadius)
+    }
+}

@@ -47,6 +47,38 @@ export async function takePart(o: { companyId: string; owner: string; toEmail: s
   return file;
 }
 
+/** Datei samt Ablage löschen (Anhänge am Objekt). */
+export async function dropFile(companyId: string, id: string): Promise<void> {
+  const m = await fileMeta(companyId, id);
+  if (!m) return;
+  if (!m.data) await deleteJson(m.path).catch(() => undefined);
+  await deleteJson(metaPath(companyId, id));
+}
+
+const INLINE = /^(image\/(jpeg|png|gif|webp|heic|heif)|video\/|audio\/|application\/pdf$|text\/plain$)/;
+
+/** Datei ausliefern, als Strom: sonst begrenzt Vercel die Antwort auf 4,5 MB. */
+export function fileResponse(m: { name: string; type: string }, data: Buffer, save: boolean): Response {
+  const inline = INLINE.test(m.type) && !save;
+  let at = 0;
+  const body = new ReadableStream<Uint8Array>({
+    pull(c) {
+      if (at >= data.length) return c.close();
+      c.enqueue(new Uint8Array(data.subarray(at, at + 262_144)));
+      at += 262_144;
+    },
+  });
+  return new Response(body, {
+    headers: {
+      "Content-Type": inline ? m.type : "application/octet-stream",
+      "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${m.name.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(m.name)}`,
+      "Cache-Control": "private, max-age=86400",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "sandbox",
+    },
+  });
+}
+
 export const fileMeta = (companyId: string, id: string) => getJson<Meta>(metaPath(companyId, id));
 
 export async function fileData(m: Meta): Promise<Buffer | null> {
@@ -64,7 +96,8 @@ export async function ownFiles(companyId: string, owner: string, toEmail: string
 }
 
 /** Kurztext für Liste und Mitteilung, wenn die Nachricht keinen Text hat. */
-export function previewOf(m: { body?: string; files?: ChatFile[]; place?: unknown }): string {
+export function previewOf(m: { body?: string; files?: ChatFile[]; place?: unknown; removedAt?: string }): string {
+  if (m.removedAt) return "Nachricht entfernt";
   if (m.body) return m.body;
   if (m.place) return "📍 Standort";
   const f = m.files || [];

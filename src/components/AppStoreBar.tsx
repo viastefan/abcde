@@ -7,7 +7,7 @@ import { useT } from "@/lib/i18n/client";
 import StoreBadges from "./StoreBadges";
 
 /**
- * Fester Hinweis unten auf der Startseite (Stefan, 16.12.2026): Schifta
+ * Fester Hinweis unten auf der Startseite (Stefan, 16.12.2026): Stundello
  * gibt es jetzt als iOS-App, dazu App Store und Google Play. Lässt sich
  * schließen (merkt sich das nur für diesen Besuch), fehlt in der
  * installierten App.
@@ -31,6 +31,10 @@ export default function AppStoreBar() {
   if (standalone || gone) return null;
   return (
     <aside className={`storebar${shown ? " is-on" : ""}`} aria-label={t("site.stores.title")}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="storebar-i ic-h" src="/icons/apple-touch-icon.png?v=83" alt="" width={44} height={44} draggable={false} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="storebar-i ic-d" src="/icons/apple-touch-icon-dark.png?v=83" alt="" width={44} height={44} draggable={false} />
       <p className="storebar-t">{t("site.stores.title")}</p>
       <StoreBadges />
       <button

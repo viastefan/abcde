@@ -16,10 +16,11 @@
  * Objekt-Akte (ref objekt, siteId), Checkliste (ref aufgabe/bereich),
  * KI-Feld (Werkzeug schifta_note_create) — alle über /api/notes.
  */
+import { VIDEO_MAX, VIDEO_TOO_BIG, uploadVideo } from "@/lib/video-upload";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ObjectIcon from "./ObjectIcon";
 
-export type NoteKind = "hinweis" | "schaden" | "uebergabe" | "frage";
+export type NoteKind = "hinweis" | "schaden" | "uebergabe" | "frage" | "besonderheit";
 export type NoteRefInput = {
   type: "schicht" | "objekt" | "aufgabe" | "bereich" | "allgemein";
   id?: string;
@@ -36,6 +37,8 @@ type Note = {
   kind: NoteKind;
   ref: NoteRefInput;
   photoUrl?: string;
+  video?: { id: string };
+  topic?: string;
   createdAt: string;
   writtenAt?: string;
   editedAt?: string;
@@ -54,6 +57,14 @@ const KINDS: { id: NoteKind; label: string; tint: string }[] = [
   { id: "schaden", label: "Schaden", tint: "bg-danger/12" },
   { id: "uebergabe", label: "Übergabe", tint: "bg-primary-faint" },
   { id: "frage", label: "Frage", tint: "bg-secondary-soft/60" },
+  { id: "besonderheit", label: "Besonderes", tint: "bg-secondary-soft/60" },
+];
+const TOPICS: { id: string; label: string }[] = [
+  { id: "verschmutzung", label: "Verschmutzung" },
+  { id: "schaden", label: "Schaden" },
+  { id: "gefahr", label: "Gefahr" },
+  { id: "fund", label: "Fund" },
+  { id: "sonstiges", label: "Sonstiges" },
 ];
 const kindOf = (k: NoteKind) => KINDS.find((x) => x.id === k) || KINDS[0];
 
@@ -120,19 +131,26 @@ export async function flushNoteQueue(): Promise<number> {
 
 export function NoteComposer({
   preset,
+  startKind,
   sites: sitesProp,
   onSaved,
 }: {
   /** Bezug aus dem Einstieg (Schicht, Objekt, Aufgabe …) — änderbar. */
   preset?: NoteRefInput;
+  /** Mit welcher Art das Fenster startet (z. B. „besonderheit“ aus der laufenden Schicht). */
+  startKind?: NoteKind;
   sites?: { id: string; name: string }[];
   onSaved?: () => void;
 }) {
   const [text, setText] = useState("");
-  const [kind, setKind] = useState<NoteKind>("hinweis");
+  const [kind, setKind] = useState<NoteKind>(startKind || "hinweis");
   const [sites, setSites] = useState(sitesProp || []);
   const [ref, setRef] = useState<NoteRefInput>(preset || { type: "allgemein" });
   const [photo, setPhoto] = useState<string | null>(null);
+  const [topic, setTopic] = useState("verschmutzung");
+  const [video, setVideo] = useState<File | null>(null);
+  const [pct, setPct] = useState(0);
+  const videoRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -171,7 +189,14 @@ export function NoteComposer({
     }
     setBusy(true);
     setMsg("");
-    const body = { text, kind, ref, photo: photo || undefined };
+    let videoId: string | undefined;
+    if (video) {
+      if (!navigator.onLine) { setBusy(false); setMsg("Ohne Netz kann das Video nicht gesendet werden. Schreibe es als Text oder versuche es gleich noch einmal."); return; }
+      const up = await uploadVideo(video, "note", setPct);
+      if (!up.id) { setBusy(false); setMsg(up.error || "Das Video ist nicht angekommen."); return; }
+      videoId = up.id;
+    }
+    const body = { text, kind, ref, photo: photo || undefined, topic: kind === "besonderheit" ? topic : undefined, videoId };
     const writtenAt = new Date().toISOString();
     const res = await fetch("/api/notes", {
       method: "POST",
@@ -194,7 +219,8 @@ export function NoteComposer({
     }
     setText("");
     setPhoto(null);
-    setMsg(kind === "schaden" ? "Schaden gemeldet — der Admin ist informiert." : kind === "uebergabe" ? "Übergabe steht für den nächsten Einsatz bereit." : "Notiz gespeichert.");
+    setVideo(null);
+    setMsg(kind === "besonderheit" ? "Gemeldet — die Leitung ist informiert und es steht in deiner Schicht." : kind === "schaden" ? "Schaden gemeldet — der Admin ist informiert." : kind === "uebergabe" ? "Übergabe steht für den nächsten Einsatz bereit." : "Notiz gespeichert.");
     window.dispatchEvent(new Event(NOTES_EVENT));
     onSaved?.();
   }
@@ -207,7 +233,7 @@ export function NoteComposer({
         onChange={(e) => setText(e.target.value)}
         rows={4}
         maxLength={2000}
-        placeholder={kind === "schaden" ? "Was ist kaputt?" : kind === "uebergabe" ? "Was muss die nächste Schicht wissen?" : "Was willst du festhalten?"}
+        placeholder={kind === "besonderheit" ? "Was ist dir aufgefallen? Zum Beispiel: Kot auf dem Boden im Flur" : kind === "schaden" ? "Was ist kaputt?" : kind === "uebergabe" ? "Was muss die nächste Schicht wissen?" : "Was willst du festhalten?"}
         aria-label="Notiz"
         className="sheet-tile w-full resize-none rounded-[18px] px-4 py-3 text-base font-medium outline-none placeholder:text-faint"
       />
@@ -225,6 +251,13 @@ export function NoteComposer({
           </button>
         ))}
       </div>
+      {kind === "besonderheit" && (
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Worum geht es">
+          {TOPICS.map((t) => (
+            <button key={t.id} type="button" role="radio" aria-checked={topic === t.id} onClick={() => setTopic(t.id)} className={`h-9 rounded-full px-3.5 text-[14px] font-semibold transition active:scale-[.97] ${topic === t.id ? "bg-ink text-paper" : "bg-fill text-ink"}`}>{t.label}</button>
+          ))}
+        </div>
+      )}
       <div className="flex items-center gap-2">
         <select
           value={current.key}
@@ -257,6 +290,15 @@ export function NoteComposer({
             </svg>
           )}
         </button>
+        <button
+          type="button"
+          onClick={() => videoRef.current?.click()}
+          aria-label={video ? "Video ersetzen" : "Video aufnehmen"}
+          className={`sheet-tile grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full ${video ? "ring-2 ring-ink" : ""}`}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="3" y="6.5" width="12.5" height="11" rx="2.5" /><path d="m15.5 10.5 5-2.5v8l-5-2.5" /></svg>
+        </button>
+        <input ref={videoRef} type="file" accept="video/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f && f.size > VIDEO_MAX) setMsg(VIDEO_TOO_BIG); else if (f) { setMsg(""); setVideo(f); } e.target.value = ""; }} />
         <input
           ref={fileRef}
           type="file"
@@ -276,8 +318,9 @@ export function NoteComposer({
         disabled={busy || !text.trim()}
         className="h-11 self-start rounded-full bg-ink px-6 text-[15px] font-bold text-paper transition hover:opacity-90 active:scale-[.97] disabled:opacity-40"
       >
-        {busy ? "Speichert …" : kind === "schaden" ? "Schaden melden" : "Speichern"}
+        {busy ? (video && pct < 1 ? `Video wird gesendet ${Math.round(pct * 100)} %` : "Speichert …") : kind === "besonderheit" ? "Melden" : kind === "schaden" ? "Schaden melden" : "Speichern"}
       </button>
+      {video && <p className="text-[14px] font-semibold text-soft">Video bereit: {video.name || "Video"} ({Math.max(1, Math.round(video.size / 1024 / 1024))} MB) · <button type="button" className="underline" onClick={() => setVideo(null)}>entfernen</button></p>}
       {msg && <p className="text-[14.5px] font-semibold leading-snug">{msg}</p>}
     </div>
   );
@@ -379,6 +422,7 @@ export function NotesList({ siteId, shiftId, taskId, limit = 30 }: { siteId?: st
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={n.photoUrl} alt="Foto zur Notiz" className="mt-2 max-h-48 rounded-xl object-cover" />
                   )}
+                  {n.video && <video controls playsInline preload="metadata" src={`/api/devices/video?id=${encodeURIComponent(n.video.id)}`} aria-label="Video zur Notiz" className="mt-2 max-h-72 w-full rounded-xl bg-black object-contain" />}
                   {n.damage?.status === "behoben" && n.damage.resolveNote && (
                     <p className="mt-1.5 text-[14.5px] font-semibold leading-snug">Behoben: {n.damage.resolveNote}</p>
                   )}

@@ -14,8 +14,9 @@
  * - Positiv motivierend (Produkt-Prinzip), korrekte Großschreibung.
  * - Kurz: Anrede + Satz ≈ max. 48 Zeichen — die Headline läuft auf
  *   höchstens ZWEI Zeilen (Regel Stefan, 12.12.2026, 14:14 Uhr).
+ *   Nach der Anrede höchstens 23 Zeichen, sonst fällt der Satz raus.
  * - Das Wort „Stempel/stempeln" und das Wort „Macher" kommen in
- *   Schifta-Texten NIRGENDS vor (Wort-Verbote).
+ *   Stundello-Texten NIRGENDS vor (Wort-Verbote).
  * - Keine erfundenen Fakten (kein Wetter, keine Orte ohne Daten).
  *
  * Platzhalter (werden von der Route mit echten Daten gefüllt; Sätze
@@ -618,6 +619,51 @@ export const GREETING_POOL_SIZE = Object.values(GREETING_POOL).reduce(
   0,
 );
 
+/**
+ * Zwei Zeilen, immer (Stefan, 16.12.2026): oben „Guten Tag Stefan,", darunter ein
+ * Gedanke, der auf dem iPhone in EINE Zeile passt. Länger als 23 Zeichen, nur ein
+ * Wort oder Telegramm-Stil („Pause: Tag wartet.") kommt nicht in die Auswahl.
+ */
+function fitsTwoLines(text: string): boolean {
+  const i = text.indexOf(",");
+  if (i < 0) return false;
+  const rest = text.slice(i + 1).trim();
+  return rest.length >= 8 && rest.length <= 23 && !/\p{L}: /u.test(rest) && !/(bereit|Kurs gut|auf Kurs|, Einsatz|nah, gut)\.$/u.test(rest);
+}
+
+/** Ab 17 Uhr ist Abend (Stefan, 16.12.2026: 16:07 Uhr „Guten Tag, Feierabend, dein Abend" passte nicht zusammen). */
+export const EVENING = 17;
+export type GreetingMoment = {
+  /** Stunde in Berlin, 0 bis 23. */
+  hour: number;
+  /** 0 So … 6 Sa */
+  weekday: number;
+  /** Heute ist noch etwas offen: kein „alles erledigt". */
+  open?: boolean;
+  /** Heute gearbeitet. Ohne Schicht kein Lob für eine Schicht. */
+  worked?: boolean;
+};
+
+/** Passt der Satz zu Uhrzeit, Wochentag und offenen Aufgaben? Gilt für alle Gruppen. */
+export function fitsMoment(text: string, { hour, weekday, open, worked }: GreetingMoment): boolean {
+  const t = text.slice(text.indexOf(",") + 1);
+  const evening = hour >= EVENING || hour < 5;
+  // Abend und Tagesende erst am Abend.
+  if (!evening && /Abend|Feierabend|Füße hoch|Ausklang|ausklingen|Tag (ist|war|endet)|zu Ende|starkes Ende|zum Ende|Tag ohne|warst|jetzt Ruhe|für heute/u.test(t)) return false;
+  // Tagesanfang nicht mehr am Nachmittag oder Abend.
+  if (hour >= 11 && /Tag startet|Tag an\b|Anfang|Vormittag|Tag ab /u.test(t)) return false;
+  if (hour >= 14 && /Nachmittag kommt|die Hälfte/u.test(t)) return false;
+  if (evening && /Nachmittag|Rest des Tages|geht noch was|heute geht was|Tag läuft|Tag auf Kurs/u.test(t)) return false;
+  if (hour >= 5 && /bald grüßt|der Morgen kommt/u.test(t)) return false;
+  // Freitag ist das Wochenende nah, Samstag und Sonntag ist es da.
+  const weekend = weekday === 0 || weekday === 6;
+  if (weekend && /in Sicht|fast geschafft|Wochenende nah|gleich Wochenende|bald: Woche|letzte Meter|Endspurt|Wochenende ruft|fast frei/u.test(t)) return false;
+  if (!weekend && /andere ruhen|am Wochenende|Wochenend-Tag|Wochenende, Einsatz/u.test(t)) return false;
+  if (worked === false && /gemacht|warst|geschafft|geliefert|gerockt|war deiner|gelohnt|gute Arbeit|stolz|gegeben|bewegt|verdient|lief es|voll im Fluss/u.test(t)) return false;
+  if (open && /alles (erledigt|getan|im Kasten|geschafft|abgehakt)|nichts offen/u.test(t)) return false;
+  return true;
+}
+
 const PLACEHOLDER_KEYS = ["anrede", "zeit", "ort", "name", "x", "y"] as const;
 
 /** Setzt die Platzhalter eines Satzes ein; null, wenn ein Wert fehlt. */
@@ -655,12 +701,16 @@ export function pickGreeting(
   fills: GreetingFills,
   avoidText: string | null,
   seed: string,
+  moment?: GreetingMoment,
 ): { text: string; index: number } {
   const pool = GREETING_POOL[group];
   const rendered = pool
     .map((template, index) => ({ index, text: renderGreeting(template, fills) }))
-    .filter((c): c is { index: number; text: string } => c.text !== null);
-  const usable = rendered.length > 0 ? rendered : [{ index: 0, text: pool[0] }];
+    // „1 von 4 sind" ist kein Deutsch.
+    .filter((c) => !(fills.x === 1 && /\bsind\b|arbeiten|tragen/.test(c.text || "")))
+    .filter((c): c is { index: number; text: string } => c.text !== null && (!moment || fitsMoment(c.text, moment)));
+  const short = rendered.filter((c) => fitsTwoLines(c.text));
+  const usable = short.length > 0 ? short : rendered.length > 0 ? rendered : [{ index: 0, text: `${fills.anrede}, schön, dass du da bist.` }];
   const fresh = usable.filter((c) => c.text !== avoidText);
   const list = fresh.length > 0 ? fresh : usable;
   const pick = list[hashSeed(`${seed}|${group}|${avoidText ?? ""}`) % list.length];

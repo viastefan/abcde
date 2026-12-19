@@ -1,5 +1,6 @@
 "use client";
 
+import { mapsDest } from "@/lib/geo";
 import { useRef, useState, type ReactNode } from "react";
 import GoogleMap from "./GoogleMap";
 import ObjectIcon from "./ObjectIcon";
@@ -27,7 +28,7 @@ import { taskProgress, type JobSite, type ScheduleEntry, type Shift, type Task }
 
 const PIN_TINT = "rgba(229,72,77,.14)";
 const PIN_COLOR = "#e5484d";
-const LIVE_TINT = "rgba(194, 88, 31,.14)";
+const LIVE_TINT = "rgba(10, 96, 232,.14)";
 
 type Tone = "green" | "blue" | "violet" | "red" | "teal" | "grey";
 function Chip({ tone, label, children }: { tone: Tone; label: string; children: ReactNode }) {
@@ -91,7 +92,7 @@ export default function TaskDetail({
   const { t, locale } = useT();
   const progress = taskProgress(task);
   const objectName = task.siteName || task.title;
-  const mapsUrl = site ? `https://www.google.com/maps/dir/?api=1&destination=${site.lat},${site.lng}` : null;
+  const mapsUrl = site ? `https://www.google.com/maps/dir/?api=1&destination=${mapsDest(site)}` : null;
   const timeLabel = entry
     ? t("time.clock", { time: `${entry.startTime}${entry.endTime ? `–${entry.endTime}` : ""}` })
     : task.dueTime

@@ -1,3 +1,5 @@
+import MobileGate from "@/components/MobileGate";
+import { mobileGate } from "@/lib/mobile-gate";
 import AuthForm from "@/components/AuthForm";
 import { isInviteToken } from "@/lib/invites";
 import { oauthEnabled, oauthNoticeFor } from "@/lib/oauth";
@@ -8,6 +10,9 @@ export default async function LoginPage({
   searchParams: Promise<{ oauth?: string; invite?: string; id?: string; fehler?: string }>;
 }) {
   const { oauth, invite, id, fehler } = await searchParams;
+  // Eingeladene kommen immer durch, sonst zuerst zur App.
+  const gate = invite || oauth || fehler ? null : await mobileGate({});
+  if (gate) return <MobileGate {...gate} />;
   return (
     <AuthForm
       mode="login"

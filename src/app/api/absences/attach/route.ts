@@ -18,11 +18,11 @@ const d = (v: string) => v.split("-").reverse().join(".");
  */
 export async function POST(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
-  if (!company) return NextResponse.json({ error: "Keine Firma gefunden." }, { status: 400 });
+  if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   const body = (await req.json().catch(() => ({}))) as { id?: string; dataUrl?: string; name?: string };
   const absence = body.id ? await getJson<Absence>(absencePath(company.id, String(body.id))) : null;
   if (!absence) return NextResponse.json({ error: "Eintrag nicht gefunden." }, { status: 404 });

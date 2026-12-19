@@ -10,13 +10,15 @@ import { randomUUID } from "crypto";
 import { approvalSnapshot, shiftTimeDigest } from "./approval";
 import { correctionPath, correctionRange } from "./corrections";
 import { getJson, putJson, updateJson } from "./store";
+import { companyById } from "./company";
 import { isMonthLocked } from "./terms";
 import type { Shift, TimeCorrection } from "./types";
+import { OWN_CASE_TEXT, ownCase } from "./wage-terms";
 
 const shiftPath = (email: string, id: string) =>
   `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/${id}.json`;
 
-export const KI_ACTOR = { email: "ki@schifta", name: "Schifta KI" } as const;
+export const KI_ACTOR = { email: "ki@schifta", name: "Stundello KI" } as const;
 
 export type DecideResult =
   | { ok: true; correction: TimeCorrection; shiftId?: string }
@@ -32,6 +34,10 @@ export async function decideCorrection(opts: {
   const { companyId, id, decision, note, actor } = opts;
   const correction = await getJson<TimeCorrection>(correctionPath(companyId, id));
   if (!correction) return { ok: false, status: 404, error: "Nachtrag nicht gefunden." };
+  if (decision === "freigegeben" && actor.email.toLowerCase() === correction.userEmail.toLowerCase()) {
+    const c = await companyById(companyId);
+    if (c && ownCase(c, actor.email, correction.userEmail)) return { ok: false, status: 403, error: OWN_CASE_TEXT };
+  }
   if (correction.status !== "ausstehend") return { ok: false, status: 409, error: "Dieser Nachtrag ist schon entschieden." };
   if (decision === "freigegeben" && (await isMonthLocked(companyId, correction.date.slice(0, 7)))) {
     return { ok: false, status: 409, error: "Der Monat ist abgerechnet und gesperrt." };

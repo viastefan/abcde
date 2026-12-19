@@ -23,8 +23,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 async function gate() {
   const user = await currentUser();
-  if (!user) return { error: NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 }) };
-  if (user.role !== "lead") return { error: NextResponse.json({ error: "Nur für Admins." }, { status: 403 }) };
+  if (!user) return { error: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) };
+  if (user.role !== "lead") return { error: NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 }) };
   const me = await findUser(user.email);
   const company = me ? await adminCompanyOf(me) : null;
   if (!company) return { error: NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 }) };
@@ -48,7 +48,7 @@ export async function POST(req: Request) {
         error:
           (await findMember(email, company.id))
             ? "Diese Person ist schon Mitglied deiner Firma — nutze „Neu senden“. "
-            : "Diese Person hat schon ein Schifta-Konto. Lade sie per Link ein, dann kommt deine Firma als weiterer Arbeitgeber dazu.",
+            : "Diese Person hat schon ein Stundello-Konto. Lade sie per Link ein, dann kommt deine Firma als weiterer Arbeitgeber dazu.",
       },
       { status: 409 },
     );
@@ -91,7 +91,7 @@ export async function PATCH(req: Request) {
   const { user, company } = ctx;
   const body = await req.json().catch(() => ({}));
   if (String(body.action || "") !== "resetAccess") {
-    return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+    return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
   }
   const email = String(body.email || "").trim().toLowerCase();
   const member = email ? await findMember(email, company.id) : null;

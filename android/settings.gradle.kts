@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Schifta"
+rootProject.name = "Stundello"
 include(":app")

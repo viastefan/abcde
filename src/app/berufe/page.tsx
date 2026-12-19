@@ -5,15 +5,13 @@ import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SectorSwitcher from "@/components/SectorSwitcher";
 import SiteChat from "@/components/SiteChat";
+import { SITE_URL } from "@/lib/siteurl";
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
-).replace(/\/$/, "");
 
 export const metadata: Metadata = {
   title: `Berufe — ${BRAND.name}`,
   description:
-    "Schifta ist für jeden Beruf gemacht, der draußen arbeitet — mit Schwerpunkt Reinigung: Putzpläne je Objekt, Rundgänge mit Foto-Bericht, Zeiten ohne Zettel.",
+    "Stundello ist für jeden Beruf gemacht, der draußen arbeitet — mit Schwerpunkt Reinigung: Putzpläne je Objekt, Rundgänge mit Foto-Bericht, Zeiten ohne Zettel.",
   alternates: { canonical: "/berufe" },
   openGraph: {
     type: "website",
@@ -22,7 +20,7 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `Berufe — ${BRAND.name}`,
     description: "Für jeden Beruf gemacht — Schwerpunkt Reinigung.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
@@ -73,7 +71,7 @@ export default function BerufePage() {
       <figure className="mt-14 overflow-hidden rounded-card sm:mt-16">
         <Image
           src="/photos/reinigung-einsatz.jpg"
-          alt="Reinigungskraft bei der Glasreinigung in einem hellen Gebäude"
+          alt="Putzfee bei der Glasreinigung in einem hellen Gebäude"
           width={1600}
           height={900}
           className="aspect-[16/10] w-full object-cover sm:aspect-[21/9]"
@@ -89,7 +87,7 @@ export default function BerufePage() {
           <span className="flex items-center gap-5">
             <Image
               src="/photos/team-einsatz-fenster.jpg"
-              alt="Reinigungskraft bei der Fensterreinigung"
+              alt="Putzfee bei der Fensterreinigung"
               width={160}
               height={160}
               className="hidden h-24 w-24 shrink-0 rounded-2xl object-cover sm:block"
@@ -104,7 +102,7 @@ export default function BerufePage() {
             </span>
           </span>
           <span className="shrink-0 text-[15px] font-semibold text-primary">
-            Schifta für Reinigung →
+            Stundello für Reinigung →
           </span>
         </Link>
         <div className="mt-12">

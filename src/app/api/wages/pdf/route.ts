@@ -10,6 +10,7 @@
  * Rechte nur hier auf dem Server: wer nicht zur Leitung gehört, bekommt
  * immer nur das eigene Dokument, egal was in der Adresse steht.
  */
+import { getAmendment } from "@/lib/amendments";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { adminCompanyOf, companyMembers, companyOfUser } from "@/lib/company";
@@ -64,7 +65,8 @@ function payslip(company: Company, line: WageLine, row: PayrollRow | undefined) 
     if (breakdown.sundayMinutes > 0) rows.push({ left: "davon Sonntag", right: hours(breakdown.sundayMinutes) });
     if (breakdown.holidayMinutes > 0) rows.push({ left: "davon Feiertag", right: hours(breakdown.holidayMinutes) });
   }
-  if (line.hourlyRate) rows.push({ left: "Stundenlohn", right: euro(line.hourlyRate) });
+  if (line.rates) for (const r of line.rates) rows.push({ left: "Stundenlohn", right: `${euro(r.rate)} für ${hours(r.minutes)}` });
+  else if (line.hourlyRate) rows.push({ left: "Stundenlohn", right: euro(line.hourlyRate) });
   if (breakdown?.totalAmount !== undefined) {
     rows.push({ left: "Grundlohn", right: euro(breakdown.baseAmount || 0) });
     if (breakdown.nightAmount) rows.push({ left: "Zuschlag Nacht", right: euro(breakdown.nightAmount) });
@@ -74,6 +76,7 @@ function payslip(company: Company, line: WageLine, row: PayrollRow | undefined) 
   rows.push({ left: "Brutto", right: line.amount === null ? "Kein Stundenlohn hinterlegt" : euro(line.amount), strong: true });
   if (line.record) rows.push({ left: "Freigegeben", right: `${dayDe(line.record.approvedAt)}, ${line.record.approvedByName}` });
   if (line.record?.paidAt) rows.push({ left: "Ausgezahlt", right: `${dayDe(line.record.paidAt)}, ${PAY_METHOD_LABEL[line.record.method || "ueberweisung"]}` });
+  if (line.record?.receipt) rows.push({ left: "Eingang", right: line.record.receipt.ok ? `Bestätigt am ${dayDe(line.record.receipt.at)}` : `Als fehlend gemeldet am ${dayDe(line.record.receipt.at)}` });
   if (line.record?.reference) rows.push({ left: "Verwendungszweck", right: line.record.reference });
   if (line.record) rows.push({ left: "Prüfsumme", right: line.record.proofDigest.slice(0, 16) });
   const notes: string[] = [];
@@ -91,9 +94,9 @@ function payslip(company: Company, line: WageLine, row: PayrollRow | undefined) 
 
 export async function GET(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   const admin = await adminCompanyOf(me);
@@ -108,6 +111,34 @@ export async function GET(req: Request) {
     email = asked;
   }
   const scopeCompany: Company = admin && email !== myEmail ? admin : company;
+
+  if (url.searchParams.get("kind") === "change") {
+    const a = await getAmendment(scopeCompany.id, url.searchParams.get("id") || "", email);
+    if (!a) return NextResponse.json({ error: "Diese Vertragsänderung gibt es nicht." }, { status: 404 });
+    const turn = (x: string, y: string) => (x === y ? `${x}, bleibt` : `${x}, künftig ${y}`);
+    const week = (n?: number) => (n ? String(n) : "nicht festgelegt");
+    const state = { offen: "Wartet auf Zustimmung", angenommen: `Zugestimmt am ${dayDe(a.decidedAt)}`, abgelehnt: `Abgelehnt am ${dayDe(a.decidedAt)}`, zurueckgezogen: `Zurückgezogen am ${dayDe(a.decidedAt)}` }[a.status];
+    const pdf = await textDocPdf({
+      issuer: scopeCompany.name,
+      title: "Vertragsänderung",
+      subtitle: `${a.name}, ${a.email}`,
+      rows: [
+        { left: "Gilt ab", right: dayDe(`${a.from}T12:00:00`), strong: true },
+        { left: "Stundenlohn", right: turn(euro(a.before.hourlyRate), euro(a.after.hourlyRate)) },
+        { left: "Art", right: turn(a.before.kind, a.after.kind) },
+        { left: "Stunden je Woche", right: turn(week(a.before.hoursPerWeek), week(a.after.hoursPerWeek)) },
+        { left: "Grund", right: a.reason },
+        { left: "Vorgeschlagen", right: `${dayDe(a.at)}, ${a.byName}` },
+        { left: "Stand", right: state },
+        ...(a.signedName ? [{ left: "Zugestimmt von", right: a.signedName }] : []),
+        ...(a.comment ? [{ left: "Antwort", right: a.comment }] : []),
+        { left: "Prüfsumme", right: a.termsDigest.slice(0, 16) },
+      ],
+      text: a.status === "angenommen" ? "Alles andere aus dem bisherigen Vertrag gilt unverändert weiter." : "Solange keine Zustimmung vorliegt, gilt der bisherige Vertrag unverändert weiter.",
+      footnote: "In Stundello vorgeschlagen und beantwortet. Name, Zeitpunkt und Prüfsumme stehen im Protokoll der Firma.",
+    });
+    return pdfResponse(pdf, `vertragsaenderung-${slug(a.name)}-${a.from}.pdf`);
+  }
 
   if (url.searchParams.get("kind") === "employment") {
     const e = await getEmployment(scopeCompany.id, email);

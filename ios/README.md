@@ -1,10 +1,10 @@
-# Schifta für iOS — Bauanleitung (Mac)
+# Stundello für iOS — Bauanleitung (Mac)
 
-Die **native** Schifta-App: SwiftUI, Projekt per XcodeGen aus `project.yml`
+Die **native** Stundello-App: SwiftUI, Projekt per XcodeGen aus `project.yml`
 (gleiches Muster wie bei Festag und Myulo). Sie spricht **dieselbe API wie
 die Web-App** (`src/app/api/`) — ein Backend, zwei Oberflächen. Kein
 WebView-Umschlag: alle Screens sind echte native SwiftUI-Screens im
-Schifta-Design (Weiß, Fast-Schwarz, schwarze Primär-Knöpfe) mit
+Stundello-Design (Weiß, Fast-Schwarz, schwarze Primär-Knöpfe) mit
 Liquid-Glass-Flächen, wo iOS 26 sie hergibt.
 
 > **Wichtig:** Bauen, Signieren und Hochladen geht **nur auf deinem Mac** —
@@ -26,8 +26,8 @@ Liquid-Glass-Flächen, wo iOS 26 sie hergibt.
 
 ### 1. Aktuellen Stand auf den Mac holen
 
-Der `ios/`-Ordner liegt im Schifta-Repo (`viastefan/abcde`), sobald der
-große Schifta-Push durch ist:
+Der `ios/`-Ordner liegt im Stundello-Repo (`viastefan/abcde`), sobald der
+große Stundello-Push durch ist:
 
 ```bash
 git clone git@github.com:viastefan/abcde.git
@@ -40,22 +40,22 @@ cd abcde/ios
 
 ```bash
 xcodegen generate
-open Schifta.xcodeproj
+open Stundello.xcodeproj
 ```
 
-Es entsteht `Schifta.xcodeproj` (wird nicht eingecheckt, jederzeit neu
+Es entsteht `Stundello.xcodeproj` (wird nicht eingecheckt, jederzeit neu
 erzeugbar).
 
 ### 3. Team & Signierung einstellen
 
-1. Links das Projekt **Schifta** anklicken → Target **Schifta** → Tab
+1. Links das Projekt **Stundello** anklicken → Target **Stundello** → Tab
    **Signing & Capabilities**.
 2. **Automatically manage signing** anhaken.
 3. Bei **Team** dein Apple-Developer-Team auswählen.
-4. Die Bundle-ID ist `de.schifta.app`. Falls Xcode meldet, dass sie belegt
+4. Die Bundle-ID ist `de.stundello.app`. Falls Xcode meldet, dass sie belegt
    ist: in `project.yml` ändern, erneut `xcodegen generate` ausführen und
    hier vermerken, welche ID aktiv ist.
-   **Aktive Bundle-ID: `de.schifta.app`**
+   **Aktive Bundle-ID: `de.stundello.app`**
 
 ### 4. App aufs eigene iPhone bringen
 
@@ -79,14 +79,14 @@ Geräteverwaltung → deinem Developer-Konto vertrauen.
 2. Menü **Product → Archive**.
 3. Im Organizer: **Distribute App → App Store Connect → Upload**.
 4. In [App Store Connect](https://appstoreconnect.apple.com) die App
-   anlegen (Bundle-ID `de.schifta.app`), Build erscheint nach kurzer
+   anlegen (Bundle-ID `de.stundello.app`), Build erscheint nach kurzer
    Verarbeitung unter TestFlight.
 
 ## Was die App kann (Screens)
 
 | Screen | Inhalt |
 |---|---|
-| **Welcome** | Minimal: Punktring-Logo + „Schifta", zentriert, ~1,6 s (Referenz-Regel), dann Sitzungs-Check |
+| **Welcome** | Minimal: Punktring-Logo + „Stundello", zentriert, ~1,6 s (Referenz-Regel), dann Sitzungs-Check |
 | **Anmelden** | Gleiches Konto wie die Web-App (Sitzungs-Cookie), darunter ehrlicher Vorschau-Einstieg ohne Konto |
 | **Heute** | Dashboard „Was heute ansteht" — **modular je Rolle**: Arbeitskraft (laufende Schicht, Aufgaben, erledigte Zeiten + Abschluss-Status), Admin (Team-Stand: anwesend/geplant/offene Aufgaben, Team-Liste, letzte Kontrollen), Client (eigene Objekte, letzte Kontrollen, Kontrolle eintragen) |
 | **Session** | Großer runder Timer (Netto-Zeit, Pausen/Fahrzeit getrennt wie im Web), Start/Pause/Weiter, Standort beim Schichtstart (Markierung statt Blockade, wie im Web), **Session-Story**: Momente mit Foto/Notiz/Zeit/Standort |
@@ -106,16 +106,16 @@ Geräteverwaltung → deinem Developer-Konto vertrauen.
 - **Vorschau-Modus** (auf dem Anmelde-Screen und ohne Server): klar
   gekennzeichnete Beispiel-Daten (`Core/DemoData.swift`) mit sichtbarem
   Banner. Nichts davon geht an den Server.
-- Server-Basis steht in `Schifta/AppConfig.swift`
+- Server-Basis steht in `Stundello/AppConfig.swift`
   (`https://abcde-festag.vercel.app`) — nach dem Domain-Kauf dort auf
-  schifta.de umstellen.
+  stundello.de umstellen.
 
 ## Liquid Glass — ehrliche API-Lage
 
 - Echtes Liquid Glass braucht **iOS 26**: `glassEffect`,
   `GlassEffectContainer`, `.buttonStyle(.glass/.glassProminent)` und die
   automatisch gläserne Tab-Bar. Diese APIs stecken in
-  `Schifta/Design/Glass.swift` hinter `#available(iOS 26.0, *)`.
+  `Stundello/Design/Glass.swift` hinter `#available(iOS 26.0, *)`.
 - Deployment-Target ist **iOS 18**: Auf iOS 18–25 fallen Glas-Flächen auf
   `.ultraThinMaterial` + Haarlinie + weichen Schatten zurück — gleiche
   Form, gleiche Radien (Karte 28, Composer 26).

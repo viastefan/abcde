@@ -19,11 +19,11 @@ const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.t
 
 async function adminCompany() {
   const user = await currentUser();
-  if (!user) return { error: NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 }) };
-  if (user.role !== "lead") return { error: NextResponse.json({ error: "Nur für Admins." }, { status: 403 }) };
+  if (!user) return { error: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) };
+  if (user.role !== "lead") return { error: NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 }) };
   const me = await findUser(user.email);
   const company = me ? await companyOfUser(me) : null;
-  if (!company) return { error: NextResponse.json({ error: "Keine Firma gefunden." }, { status: 404 }) };
+  if (!company) return { error: NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 404 }) };
   return { user, me, company };
 }
 
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
   const now = new Date();
   const from = cleanDate(body.from) || `${berlinDateStr(now).slice(0, 7)}-01`;
   const to = cleanDate(body.to) || berlinDateStr(now);
-  if (to < from) return NextResponse.json({ error: "Zeitraum ungültig." }, { status: 400 });
+  if (to < from) return NextResponse.json({ error: "Bitte wähle einen gültigen Zeitraum." }, { status: 400 });
 
   // Zeiten: Schichten aller Mitglieder, deren Start-Label das Objekt ist.
   const memberUsers = await companyMembers(company.id);
@@ -143,7 +143,7 @@ export async function POST(req: Request) {
     : await enqueueMail({
     to: clientEmail,
     subject: `Bericht ${site.name}, ${dateLabel(from)} bis ${dateLabel(to)}`,
-    // Kunden-Bericht im Schifta-Layout wie alle anderen Mails (vorher
+    // Kunden-Bericht im Stundello-Layout wie alle anderen Mails (vorher
     // nacktes HTML ohne Marken-Rahmen). Alle Werte laufen durch esc()
     // im Layout — keine ungesicherten Firmen-/Objektnamen im HTML.
     html: mailLayout({

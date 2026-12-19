@@ -167,7 +167,7 @@ export default function InstallGuide({
     <Sheet open={open} onClose={onClose} label={`${BRAND.name} als App installieren`}>
       <div className="flex items-center gap-3.5">
         <Image
-          src="/icons/apple-touch-icon.png?v=65"
+          src="/icons/apple-touch-icon.png?v=83"
           alt=""
           width={52}
           height={52}

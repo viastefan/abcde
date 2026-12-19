@@ -10,11 +10,11 @@ import type { StaffingDemand } from "@/lib/types";
 
 async function adminCompany() {
   const session = await currentUser();
-  if (!session) return { error: "Nicht eingeloggt.", status: 401 } as const;
+  if (!session) return { error: "Bitte melde dich neu an.", status: 401 } as const;
   const me = await findUser(session.email);
-  if (!me || me.role !== "lead") return { error: "Nur für Admins.", status: 403 } as const;
+  if (!me || me.role !== "lead") return { error: "Das darf nur die Leitung.", status: 403 } as const;
   const company = await adminCompanyOf(me);
-  if (!company) return { error: "Keine Firma.", status: 404 } as const;
+  if (!company) return { error: "Du bist noch in keiner Firma.", status: 404 } as const;
   return { me, company } as const;
 }
 

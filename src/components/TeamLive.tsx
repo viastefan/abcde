@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useT } from "@/lib/i18n/client";
 import Avatar from "./Avatar";
+import ObjectIcon from "./ObjectIcon";
 import GoogleMap from "./GoogleMap";
 import InfoChip, { ChipIcon } from "./InfoChip";
 import Sheet from "./Sheet";
@@ -254,6 +256,8 @@ export default function TeamLive({
   }
 
   return (
+    <>
+    {isAdmin && <TeamNow people={people} onPick={setDetail} />}
     <section className="team-live tp-card mt-6" aria-label="Team">
       <div className="tp-head">
         <h3 className="tp-title">Team</h3>
@@ -295,6 +299,34 @@ export default function TeamLive({
         ))}
       </ul>
       {sheet}
+    </section>
+    </>
+  );
+}
+
+/** „Jetzt vor Ort": je Gebäude eine Karte mit allen, die dort gerade arbeiten. Arbeitet niemand, fehlt der Abschnitt. */
+function TeamNow({ people, onPick }: { people: TeamPerson[]; onPick: (p: TeamPerson) => void }) {
+  const { t } = useT();
+  const places = new Map<string, TeamPerson[]>();
+  for (const p of people) if (p.live) places.set((p.site || "").trim(), [...(places.get((p.site || "").trim()) || []), p]);
+  if (!places.size) return null;
+  return (
+    <section className="tn" aria-label={t("tn.title")}>
+      <h3 className="tp-title">{t("tn.title")}</h3>
+      <div className="tn-grid">
+        {[...places].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([site, list]) => (
+          <article key={site || "-"}>
+            <header><ObjectIcon name={site || "Schicht"} size={56} /><b>{site || t("tn.noSite")}</b></header>
+            {list.map((p) => (
+              <button key={p.email} type="button" onClick={() => onPick(p)}>
+                <span className="tn-face"><Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={42} noMenu /></span>
+                <b>{p.name}</b>
+                <em>{p.paused ? t("tn.break") : p.since ? t("tn.since", { t: clock(p.since) }) : ""}</em>
+              </button>
+            ))}
+          </article>
+        ))}
+      </div>
     </section>
   );
 }

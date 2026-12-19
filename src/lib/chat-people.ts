@@ -10,9 +10,9 @@ export type Person = { name: string; email: string; role: string; avatarUrl?: st
 
 export async function chatContext() {
   const session = await currentUser();
-  if (!session) return { error: NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 }) };
+  if (!session) return { error: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) };
   const me = await findUser(session.email);
-  if (!me) return { error: NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 }) };
+  if (!me) return { error: NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 }) };
   const company = await companyOfUser(me);
   if (!company) return { company: null as null, me, people: [] as Person[] };
   // Team-Chat = interne Mitglieder (ohne Auftraggeber-Clients).

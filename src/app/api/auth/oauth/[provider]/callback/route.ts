@@ -87,7 +87,7 @@ async function signIn(origin: string, profile: OAuthProfile, from = "login") {
     } satisfies StoredUser;
     await saveUser(user);
   } else {
-    // Profil-Übernahme: Daten aus dem Anbieter-Konto ins Schifta-Profil
+    // Profil-Übernahme: Daten aus dem Anbieter-Konto ins Stundello-Profil
     // füllen — Bild übernehmen/aktualisieren (gleicher Anbieter), Name
     // nur, solange er noch der E-Mail-Platzhalter ist.
     let changed = false;

@@ -47,9 +47,9 @@ function localToday(): string {
 
 async function context() {
   const session = await currentUser();
-  if (!session) return { error: NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 }) };
+  if (!session) return { error: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) };
   const me = await findUser(session.email);
-  if (!me) return { error: NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 }) };
+  if (!me) return { error: NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 }) };
   const company = await companyOfUser(me);
   return { session, me, company };
 }
@@ -190,7 +190,7 @@ export async function POST(req: Request) {
     today: berlinToday(),
   });
   const ai =
-    autoEnabled && rules.pass
+    autoEnabled && rules.pass && me.aiConsentAt
       ? await judgeCorrectionReason({ companyId: company.id, reason, label: correction.label, date, startTime, endTime }).catch(() => null)
       : null;
   const check = toCheck(rules, ai, autoEnabled);

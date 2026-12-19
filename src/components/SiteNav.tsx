@@ -1,5 +1,4 @@
 "use client";
-import Iris from "./Iris";
 
 import SiteCodeJoin from "./site/SiteCodeJoin";
 import { useEffect, useState } from "react";
@@ -7,11 +6,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "@/components/Logo";
 import SiteAccountButton from "@/components/SiteAccountButton";
-import InstallButton from "@/components/InstallButton";
-import { SITE_NAV } from "@/lib/sitenav";
+import { AppleMark } from "@/components/StoreBadges";
+
+/** Google-Play-Zeichen einfarbig in Schriftfarbe. */
+const PlayMono = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden style={{ display: "block", flex: "none" }}>
+    <path d="M3.6 2.4c-.3.3-.5.8-.5 1.4v16.4c0 .6.2 1.1.5 1.4l9.3-9.3v-.2L3.6 2.4Zm12.4 12.9-3.1-3.1v-.2l3.1-3.1 3.8 2.2c1 .6 1 1.6 0 2.2l-3.8 2Zm.1-.1-3.2-3.2-9.3 9.3c.3.4.9.4 1.5.1l11-6.2Zm0-6.4L5.1 2.6c-.6-.3-1.2-.3-1.5.1l9.3 9.3 3.2-3.2Z" />
+  </svg>
+);
+import { FUNKTIONEN_SUB, SITE_NAV } from "@/lib/sitenav";
 import { useT } from "@/lib/i18n/client";
 import { navKey } from "@/lib/i18n/site";
 import SiteLangSwitch from "@/components/SiteLangSwitch";
+import { WHATSAPP_NUMMER } from "@/components/KontaktActions";
 
 /**
  * Website-Kopf EXAKT nach dem forma.si-Muster (Stefan, 11.12.2026,
@@ -29,7 +36,7 @@ import SiteLangSwitch from "@/components/SiteLangSwitch";
 /** Such-Index des Menüs: Hauptnavigation + die wichtigsten Ziele. */
 const MENU_SEARCH: { href: string }[] = [
   ...SITE_NAV,
-  { href: "/probieren" },
+  { href: "/funktionen" },
   { href: "/konnektoren" },
   { href: "/blog" },
   { href: "/sicherheit" },
@@ -48,11 +55,32 @@ const MENU_SEARCH: { href: string }[] = [
 export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {}) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [barZu, setBarZu] = useState(false);
+  const [barWeg, setBarWeg] = useState(false);
+  const schliesseBar = () => { setBarWeg(true); try { sessionStorage.setItem("schifta-infobar", "x"); } catch { /* egal */ } window.setTimeout(() => setBarZu(true), 380); };
+  useEffect(() => { try { if (sessionStorage.getItem("schifta-infobar") === "x") setBarZu(true); } catch { /* egal */ } }, []);
   const pathname = usePathname();
   const { t } = useT();
 
+  const [ddOffen, setDdOffen] = useState(false);
   useEffect(() => {
     setOpen(false);
+    setDdOffen(false);
+  }, [pathname]);
+
+  // Ganz oben auf der Startseite strahlt der Verlauf voll, danach wird er etwas tiefer (verlauf.css).
+  useEffect(() => {
+    const root = document.documentElement;
+    // is-ab: sobald gescrollt wird, bekommt der Kopf sofort seine Fläche (am Handy schien sonst die Überschrift durch).
+    const on = () => { root.style.setProperty("--sbw", `${Math.max(0, window.innerWidth - (document.querySelector(".site-scope")?.clientWidth ?? root.clientWidth))}px`); root.classList.toggle("vl-oben", pathname === "/" && window.scrollY < window.innerHeight * 0.35); root.classList.toggle("is-ab", window.scrollY > 6); };
+    root.classList.toggle("is-sub", pathname !== "/");
+    // Breite der Scrollleiste: damit Footer auf Unterseiten genauso volle Breite bekommt wie auf der Startseite.
+    root.style.setProperty("--sbw", `${Math.max(0, window.innerWidth - root.clientWidth)}px`);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    const ro = new ResizeObserver(() => on());
+    ro.observe(document.body);
+    return () => { ro.disconnect(); window.removeEventListener("scroll", on); root.classList.remove("vl-oben"); root.classList.remove("is-ab"); };
   }, [pathname]);
 
   useEffect(() => {
@@ -76,37 +104,60 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
 
   return (
     <>
-      {infoBar && (
-        <div className="site-bar">
+      {infoBar && !barZu && (
+        <div className={`site-bar${barWeg ? " is-zu" : ""}`}>
           <p>
-            {t("site.bar.text")}{" "}
-            <Link href="/preise" className="site-bar-link">{t("site.bar.link")} <span aria-hidden>›</span></Link>
+            <span className="site-bar-t">{t("site.bar.text")}</span>
+            <span className="site-bar-w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2l0 -7" /><path d="M6 10v-4a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v4" /><path d="M15 7h.01" /><path d="M18 9h.01" /><path d="M18 5h.01" /><path d="M21 3h.01" /><path d="M21 7h.01" /><path d="M21 11h.01" /><path d="M10 7h1" /></svg>{t("site.bar.w1")}</span>
+            <span className="site-bar-w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 7a8 4 0 1 0 16 0a8 4 0 1 0 -16 0" /><path d="M4 7c0 .664 .088 1.324 .263 1.965l2.737 10.035c.5 1.5 2.239 2 5 2s4.5 -.5 5 -2c.333 -1 1.246 -4.345 2.737 -10.035a7.45 7.45 0 0 0 .263 -1.965" /></svg>{t("site.bar.w2")}</span>
+            <span className="site-bar-w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 21v-4a4 4 0 1 1 4 4h-4" /><path d="M21 3a16 16 0 0 0 -12.8 10.2" /><path d="M21 3a16 16 0 0 1 -10.2 12.8" /><path d="M10.6 9a9 9 0 0 1 4.4 4.4" /></svg>{t("site.bar.w3")}</span>
+            <a href={`https://wa.me/${WHATSAPP_NUMMER}`} target="_blank" rel="noopener noreferrer" className="site-bar-link">{t("site.bar.link")} <span aria-hidden>›</span></a>
           </p>
+          <button type="button" className="site-bar-x" aria-label={t("site.stores.close")} onClick={schliesseBar}>
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M2 2l8 8M10 2l-8 8" /></svg>
+          </button>
         </div>
       )}
       <header className="site-head sticky top-0 z-50 w-full text-ink">
         <div className="site-nav-in relative flex h-[56px] w-full items-center justify-between pl-3 pr-2.5 sm:pl-3.5 sm:pr-3 lg:pl-4">
           <Link href="/" aria-label={t("site.nav.home")} className="shrink-0 min-[1180px]:mr-6">
-            <span className="site-brand relative top-[3px] inline-flex items-center gap-[6px]"><Iris size={20} tone="farben" /><Logo size={20} /></span>
+            <span className="site-brand relative top-[3px] inline-flex items-center gap-[6px]"><Logo size={20} /></span>
           </Link>
           <nav
             className="hidden items-center gap-4 text-[12.5px] leading-none font-[580] tracking-[-0.01em] text-ink/75 min-[1180px]:flex"
             aria-label={t("site.nav.main")}
           >
-            {SITE_NAV.map((n) => (
-              <Link
-                key={n.href}
-                href={n.href}
-                className="transition-colors duration-200 hover:text-ink"
-              >
-                {t(navKey(n.href))}
-              </Link>
-            ))}
+            {SITE_NAV.map((n) =>
+              (n.href as string) === "/funktionen" ? (
+                <div key={n.href} className={`nav-dd${ddOffen ? " is-auf" : ""}`} onMouseEnter={() => setDdOffen(true)} onMouseLeave={() => setDdOffen(false)}>
+                  <button type="button" className="nav-dd-k transition-colors duration-200 hover:text-ink" aria-expanded={ddOffen} aria-haspopup="true" onClick={() => setDdOffen((v) => !v)}>
+                    {t(navKey(n.href))}
+                    <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  </button>
+                  <div className="nav-dd-p" role="menu">
+                    {FUNKTIONEN_SUB.map((u) => (
+                      <Link key={u.href} href={u.href} prefetch role="menuitem" onClick={() => setDdOffen(false)} className={pathname === u.href ? "is-hier" : ""}>
+                        {t(u.key)}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  prefetch
+                  className={`transition-colors duration-200 hover:text-ink${pathname === n.href ? " is-hier" : ""}`}
+                >
+                  {t(navKey(n.href))}
+                </Link>
+              )
+            )}
           </nav>
           <div className="ml-auto flex items-center gap-2.5 min-[1180px]:gap-3.5">
             <SiteCodeJoin />
-            <Link href="/login" className="hidden text-[14px] font-[580] text-ink/80 transition-colors hover:text-ink min-[1180px]:inline-flex">
-              {t("site.cta.login")}
+            <Link href="/docs" className="hidden text-[14px] font-[580] text-ink/80 transition-colors hover:text-ink min-[1180px]:inline-flex">
+              {t("site.cta.docs")}
             </Link>
             <span className="hidden sm:contents"><SiteAccountButton /></span>
             <button
@@ -114,7 +165,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-label={open ? t("site.nav.menuClose") : t("site.nav.menuOpen")}
-              className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-fill transition hover:bg-line min-[1180px]:hidden"
+              className="site-burger grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full transition min-[1180px]:hidden"
             >
               <span aria-hidden className="relative block h-[10px] w-[16px]">
                 <span className={`absolute left-0 h-[1.8px] w-full rounded bg-current transition-all duration-300 ${open ? "top-1/2 -translate-y-1/2 rotate-45" : "top-0"}`} />
@@ -127,9 +178,10 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
             smoothes Auf-/Zu-Verhalten, SUCHE im Menü, ruhige
             Typografie, KEINE Linien. Bleibt montiert, damit das
             Schließen weich ausblenden kann. */}
+        {open && <button type="button" tabIndex={-1} aria-hidden className="sm-shade" onClick={() => setOpen(false)} />}
         <div
-          className={`absolute inset-x-0 top-full max-h-[calc(100dvh-40px)] overflow-y-auto bg-paper px-4 pb-7 pt-3 shadow-2xl transition-all duration-300 ease-out sm:px-6 lg:px-10 ${
-            open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
+          className={`site-menu absolute inset-x-0 top-full max-h-[calc(100dvh-40px)] overflow-y-auto bg-paper px-4 pb-7 pt-3 shadow-2xl transition-all duration-300 ease-out sm:px-6 lg:px-10 ${
+            open ? "is-open visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
           }`}
         >
           {/* Suche im Menü */}
@@ -168,8 +220,8 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
               ))}
             </nav>
           ) : (
-            <nav className="mt-2 flex flex-col" aria-label={t("site.nav.menu")}>
-              {SITE_NAV.map((n) => (
+            <nav className="sm-nav mt-2 flex flex-col" aria-label={t("site.nav.menu")}>
+              {SITE_NAV.filter((n) => (n.href as string) !== "/funktionen").map((n) => (
                 <Link
                   key={n.href}
                   href={n.href}
@@ -178,28 +230,36 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                   {t(navKey(n.href))}
                 </Link>
               ))}
+              <Link
+                href="/docs"
+                className="rounded-2xl px-2 py-3 text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] transition hover:bg-fill"
+              >
+                {t("site.cta.docs")}
+              </Link>
+              <Link
+                href="/kontakt"
+                className="rounded-2xl px-2 py-3 text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] transition hover:bg-fill"
+              >
+                {t("site.nav.kontakt")}
+              </Link>
             </nav>
           )}
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <div className="sm-acts mt-5 flex flex-wrap items-center gap-2.5">
             <Link
               href="/register?von=menue"
               className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition"
             >
               {t("site.cta.start")}
             </Link>
-            <Link href="/login" className="px-4 py-3 text-[16px] font-bold text-ink transition hover:text-soft">
-              {t("site.cta.login")}
-            </Link>
           </div>
-          <InstallButton variant="website" className="mt-5 sm:hidden" />
-          <SiteLangSwitch className="mt-6 px-2" />
+          <SiteLangSwitch className="sm-lang mt-6 px-2" />
         </div>
       </header>
       {/* Verdunkelung hinter dem Menü — bewusst AUSSERHALB des
           Headers (sein backdrop-blur würde fixed sonst verbiegen). */}
       <div
         aria-hidden={!open}
-        className={`fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] transition-opacity duration-300 ${
+        className={`fixed inset-0 z-40 bg-transparent transition-opacity duration-300 ${
           open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={() => setOpen(false)}

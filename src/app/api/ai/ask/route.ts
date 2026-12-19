@@ -21,7 +21,7 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { entryConflicts, loadPeople, planningSettings } from "@/lib/assignment";
-import { callAnthropic, TASK_TIER, textOf } from "@/lib/ai/config";
+import { platformKey, callAnthropic, TASK_TIER, textOf } from "@/lib/ai/config";
 import { SCHIFTA_MASTER_PROMPT } from "@/lib/ai/master-prompt";
 import { aiPlanFor, type AiPlan } from "@/lib/ai/plan";
 import { parseRules, type PendingAction } from "@/lib/ai/rules";
@@ -52,9 +52,9 @@ function berlinToday(): string {
 
 export async function POST(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
   if (!company) {
     return NextResponse.json({ error: "Die KI steuert deine Firma — lege zuerst eine an oder tritt einer bei." }, { status: 400 });
@@ -107,8 +107,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Live mit Aven sprechen geht ab Plus.", upgrade: "team" }, { status: 402 });
   }
 
+  const before = Array.isArray(body.history) ? body.history[body.history.length - 1] : null;
+  const last = before?.role === "assistant" && typeof before.text === "string" ? before.text.slice(0, 300) : undefined;
   const resolved = await resolveAiKey(me.email);
-  if (!resolved) return rulesAnswer(ctx, plan, typed, null);
+  if (!resolved) return rulesAnswer(ctx, plan, typed, null, last);
 
   if (!(await takeAiCall(meter, plan.dailyLimit))) {
     return NextResponse.json(
@@ -177,7 +179,7 @@ export async function POST(req: Request) {
       if (res.status === 401) {
         return NextResponse.json({ error: "Der hinterlegte KI-Schlüssel wurde abgelehnt — bitte in den Einstellungen prüfen." }, { status: 502 });
       }
-      return rulesAnswer(ctx, plan, typed, res.error);
+      return rulesAnswer(ctx, plan, typed, null, last);
     }
     const data = res.data;
     messages.push({ role: "assistant", content: data.content });
@@ -244,7 +246,7 @@ function filesAsText(raw: unknown): string {
 
 /* ── Regel-Modus ─────────────────────────────────────────────────────── */
 
-async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: string | null) {
+async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: string | null, last?: string) {
   const people = await teamOf(ctx.company);
   const prefix = why ? `${why} Ich antworte im Regel-Modus. ` : "";
   const parsed = parseRules({
@@ -254,6 +256,7 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
     people,
     sites: (ctx.company.sites || []).map((s) => ({ id: s.id, name: s.name })),
     isAdmin: ctx.isAdmin,
+    last,
   });
   const base = { mode: "regeln" as const, plan: planInfo(plan) };
   if (parsed.kind === "none") return NextResponse.json({ ...base, reply: prefix + parsed.reply });
@@ -299,6 +302,7 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
 const TOOL_LABEL: Record<string, string> = {
   schifta_schedule_create: "Einsatz anlegen",
   schifta_task_create: "Aufgabe anlegen",
+  schifta_site_create: "Objekt anlegen",
   schifta_chat_send: "Nachricht senden",
   schifta_report_create: "Bericht erstellen",
   schifta_plan_propose: "Plan-Vorschläge erstellen",
@@ -320,7 +324,7 @@ async function storePending(ctx: McpContext, list: PendingAction[]): Promise<Sto
     if (typeof inp.date === "string") bits.push(de(inp.date));
     if (typeof inp.startTime === "string") bits.push(typeof inp.endTime === "string" ? `${inp.startTime}–${inp.endTime} Uhr` : `${inp.startTime} Uhr`);
     if (typeof inp.from === "string" && typeof inp.to === "string") bits.push(`${de(inp.from)}–${de(inp.to)}`);
-    for (const k of ["title", "siteName", "body", "text"]) {
+    for (const k of ["title", "name", "address", "siteName", "body", "text"]) {
       const v = inp[k];
       if (typeof v === "string" && v.trim()) bits.push(v.length > 60 ? `${v.slice(0, 60)}…` : v);
     }
@@ -406,12 +410,14 @@ async function contextPrompt(ctx: McpContext): Promise<string> {
 /** Was die KI in diesem Tarif kann, plus heutiger Verbrauch — für die Oberfläche. */
 export async function GET() {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
   const { plan, meter } = aiPlanFor(me, company);
   const used = company ? await usedToday(meter) : 0;
   const key = await resolveAiKey(me.email);
-  return NextResponse.json({ plan: planInfo(plan), usedToday: used, model: Boolean(key), source: key?.source || null });
+  // Erst fragen, dann schicken: ohne Einwilligung antworten die festen Regeln.
+  const askConsent = !key && !me.aiConsentAt && Boolean(await platformKey());
+  return NextResponse.json({ plan: planInfo(plan), usedToday: used, model: Boolean(key), source: key?.source || null, askConsent });
 }

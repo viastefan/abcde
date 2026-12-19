@@ -1,4 +1,0 @@
-"CFBundleDisplayName" = "Schifta";
-"NSLocationWhenInUseUsageDescription" = "Schifta zapisuje twoją lokalizację tylko w chwili, gdy zaczynasz lub kończysz zmianę, aby miejsce pracy było zapisane przy czasie pracy. Nie ma lokalizowania w tle.";
-"NSMicrophoneUsageDescription" = "Schifta słucha tylko wtedy, gdy rozmawiasz z Aven. Nagrania nie są zapisywane.";
-"NSSpeechRecognitionUsageDescription" = "Aby Aven cię rozumiała, Apple zamienia twoje słowa na tekst.";

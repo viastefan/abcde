@@ -5,7 +5,7 @@ import { sendLoginCodeMail } from "./mail";
 /**
  * Passwortloser Zugang (Stefan, 11.12.2026): Anmeldung nur per
  * E-Mail + Einmal-Code. Sicherheits-Regeln (Ende-zu-Ende):
- * - Code: 6 Ziffern, 10 Minuten gültig, nur EINMAL verwendbar.
+ * - Code: 6 Ziffern, 5 Minuten gültig, nur EINMAL verwendbar.
  * - Gespeichert wird nur der Hash (SHA-256 über Code + Datensatz-Salz) —
  *   nie der Code selbst.
  * - Max. 5 Versuche je Code; danach ist der Code tot (neuer nötig).
@@ -26,6 +26,8 @@ export type OtpRecord = {
   sentLog: string[]; // ISO-Zeitpunkte der Versände (letzte Stunde zählt)
   lockedUntil?: string;
   createdAt: string;
+  /** Code war richtig, es fehlt nur noch der Name. */
+  held?: boolean;
   // Vorgänger-Code (falls kurz hintereinander zwei Codes angefordert
   // wurden): Mails können in falscher Reihenfolge ankommen — wer den
   // ersten (noch gültigen) Code eintippt, darf nicht scheitern. Der
@@ -34,7 +36,7 @@ export type OtpRecord = {
 };
 
 const path = (email: string) => `tmax/otp/${encodeURIComponent(email.toLowerCase())}.json`;
-export const OTP_TTL_MS = 10 * 60 * 1000;
+export const OTP_TTL_MS = 5 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
 const MAX_SENDS_PER_HOUR = 5;
 const LOCK_MS = 30 * 60 * 1000;
@@ -122,9 +124,16 @@ export type VerifyResult =
   | { ok: true }
   | { ok: false; reason: "none" | "expired" | "wrong" | "locked"; attemptsLeft?: number };
 
-export async function verifyLoginCode(email: string, code: string): Promise<VerifyResult> {
+export async function verifyLoginCode(email: string, code: string, opts: { keep?: boolean } = {}): Promise<VerifyResult> {
   const clean = email.trim().toLowerCase();
-  const record = await getJson<OtpRecord>(path(clean));
+  let record = await getJson<OtpRecord>(path(clean));
+  // Frisch angeforderter Code: Der Speicher (Blob) zeigt einen eben geschriebenen Datensatz auf einem
+  // anderen Server-Knoten manchmal erst nach einem Moment. Statt gleich „kein gültiger Code" zu melden,
+  // kurz nachsehen (Stefan, 16.12.2026: der erste Versuch scheiterte immer, obwohl unter 5 Minuten).
+  for (let i = 0; !record && i < 3; i++) {
+    await new Promise((r) => setTimeout(r, 450));
+    record = await getJson<OtpRecord>(path(clean));
+  }
   if (!record) return { ok: false, reason: "none" };
   const now = Date.now();
   // Aktive Sperre: NICHT anfassen — früher verlängerte jeder weitere
@@ -155,6 +164,14 @@ export async function verifyLoginCode(email: string, code: string): Promise<Veri
     }
     await putJson(path(clean), { ...record, attempts });
     return { ok: false, reason: "wrong", attemptsLeft: MAX_ATTEMPTS - attempts };
+  }
+  // Neues Konto, der Name fehlt noch: Code stimmt, bleibt aber für den nächsten
+  // Schritt gültig. Früher war er hier schon verbraucht, und die Registrierung
+  // scheiterte nach dem Namen immer (Stefan, 16.12.2026). Einmal frische 5 Minuten.
+  if (opts.keep) {
+    const until = new Date(now + OTP_TTL_MS).toISOString();
+    if (!record.held) await putJson(path(clean), { ...record, held: true, expiresAt: until, ...(record.prev ? { prev: { ...record.prev, expiresAt: until } } : {}) });
+    return { ok: true };
   }
   // Einmalig: Datensatz sofort löschen — derselbe Code geht nie wieder.
   await deleteJson(path(clean));

@@ -264,7 +264,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
       if (!out.some((d) => d.color === c)) out.push({ color: c, own });
       if (out.length >= 3) break;
     }
-    if (out.length < 3 && absenceDays.has(date)) out.push({ color: "#6b6560", own: true, kind: "abs" });
+    if (out.length < 3 && absenceDays.has(date)) out.push({ color: "#56607d", own: true, kind: "abs" });
     if (out.length < 3 && inspections.some((i) => i.at.slice(0, 10) === date)) out.push({ color: "currentColor", own: true, kind: "insp" });
     return out;
   }
@@ -596,8 +596,8 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
               <span className="cal2-cap cal3-cap-abs" aria-hidden />
               <span className="min-w-0 flex-1">
                 <h4 className="truncate text-[17px] font-bold tracking-tight">
-                  {isTeam ? `${a.userName.split(" ")[0]}, ` : ""}
-                  {tr(`absence.kind.${a.kind}`)}
+                  {/* Bei einem selbst steht nie der eigene Name. */}
+                  {a.userEmail.toLowerCase() === data.me?.toLowerCase() || !isTeam ? (a.kind === "krank" ? tr("absence.meSick") : a.kind === "urlaub" ? tr("absence.meOff") : tr(`absence.kind.${a.kind}`)) : `${a.userName.split(" ")[0]}, ${tr(`absence.kind.${a.kind}`)}`}
                 </h4>
                 {(() => {
                   // Wo fehlt die Person? Die Objekte, an denen sie an dem Tag eingeplant war.
@@ -756,7 +756,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
           </h3>
           {weekCells.every((d) => itemsFor(d).length === 0) ? (
             <div className="mt-3">
-              <EmptyState
+              <EmptyState icon="kalender"
                 title={tr("cal.weekEmpty")}
                 compact
                 {...(isTeam ? { actionLabel: tr("cal.assignShift"), onAction: () => setSheet({ kind: "day", date: selectedDay }) } : {})}
@@ -784,7 +784,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
           )}
           {itemsFor(selectedDay).length === 0 ? (
             <div className="mt-3">
-              <EmptyState
+              <EmptyState icon="kalender"
                 title={tr("cal.nothingPlanned")}
                 compact
                 {...(isTeam ? { actionLabel: tr("cal.assignShift"), onAction: () => setSheet({ kind: "day", date: selectedDay }) } : {})}
@@ -1522,7 +1522,7 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
           <TimeInput className={field}  value={end} onChange={(e) => { touched.current = true; setEnd(e.target.value); }} aria-label={tr("cal.end")} />
         </div>
         {clashNow && (
-          <div className="rounded-2xl bg-[#fbe9e3] px-4 py-3 text-[14.5px] font-semibold text-[#9a2f17] dark:bg-[#3a2621] dark:text-[#f19a7f]" role="alert">
+          <div className="rounded-2xl bg-[#fbe9e3] px-4 py-3 text-[14.5px] font-semibold text-[#9a2f17] dark:bg-[#3a2621] dark:text-[#7fabf1]" role="alert">
             Überschneidung: {first || "Die Person"} ist {clashNow.startTime}{clashNow.endTime ? `–${clashNow.endTime}` : ""} bei {clashNow.label || clashNow.title}.
             <button
               type="button"

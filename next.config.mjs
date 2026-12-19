@@ -32,7 +32,16 @@ const BUILD_ID = process.env.SCHIFTA_BUILD_ID;
 
 const nextConfig = {
   devIndicators: false,
+  // Unterseiten sofort: bereits geladene Seiten bleiben im Browser, nichts wird beim Wechseln neu geholt.
+  experimental: { staleTimes: { dynamic: 300, static: 600 } },
   env: { NEXT_PUBLIC_BUILD_ID: BUILD_ID },
+  // /probieren ist entfernt (Stefan, 18.12.2026): alte Links landen direkt in der Demo.
+  async redirects() {
+    return [
+      { source: "/probieren", has: [{ type: "query", key: "als", value: "frei" }], destination: "/demo-start?as=free", permanent: false },
+      { source: "/probieren", destination: "/demo-start", permanent: false },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

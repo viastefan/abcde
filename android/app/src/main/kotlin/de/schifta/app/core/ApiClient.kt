@@ -1,5 +1,7 @@
 package de.schifta.app.core
 
+import android.util.Base64
+import android.webkit.MimeTypeMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.DeserializationStrategy
@@ -10,7 +12,9 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -20,6 +24,8 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.IOException
+import java.net.URLDecoder
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 /**
@@ -33,7 +39,7 @@ class ApiException(val status: Int, val serverMessage: String?, val needName: Bo
 }
 
 /**
- * Client gegen die bestehenden Schifta-Routen (`src/app/api/`). Anmeldung wie
+ * Client gegen die bestehenden Stundello-Routen (`src/app/api/`). Anmeldung wie
  * im Web über das Sitzungs-Cookie; [SessionStore] hält es verschlüsselt.
  */
 class ApiClient(baseUrl: String, private val session: SessionStore) {
@@ -78,6 +84,8 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         return ApiException(status, message, needName)
     }
 
+    private val slow by lazy { http.newBuilder().readTimeout(100, TimeUnit.SECONDS).build() }
+
     private suspend fun raw(
         method: String,
         path: String,
@@ -85,7 +93,9 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         query: Map<String, String> = emptyMap(),
     ): String = withContext(Dispatchers.IO) {
         try {
-            http.newCall(request(method, path, body, query)).execute().use { res ->
+            // Aven denkt manchmal länger nach als eine normale Anfrage dauert.
+            (if (path.startsWith("api/ai/")) slow else http).newCall(request(method, path, body, query)).execute().use { res ->
+                ServerClock.note(res.headers.getDate("Date")?.time, res.sentRequestAtMillis, res.receivedResponseAtMillis)
                 val text = res.body?.string().orEmpty()
                 if (!res.isSuccessful) throw fail(res.code, text, path.startsWith("api/auth/"))
                 text
@@ -116,6 +126,7 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
             put("lat", geo.lat)
             put("lng", geo.lng)
             geo.accuracy?.let { put("accuracy", it) }
+            if (geo.simulated == true) put("simulated", true)
         }
     }
 
@@ -140,6 +151,13 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     suspend fun demoLogin(asWorker: Boolean): OkResponse =
         call(OkResponse.serializer(), "POST", "api/auth/demo", buildJsonObject { put("as", if (asWorker) "worker" else "admin") })
 
+    /** GET /api/auth/providers — ist die Anmeldung mit Google eingerichtet? */
+    suspend fun providers(): ProvidersResponse = call(ProvidersResponse.serializer(), "GET", "api/auth/providers")
+
+    /** POST /api/auth/native { code, verifier } — Einmal-Code aus der Google-Anmeldung gegen eine Sitzung. */
+    suspend fun nativeLogin(code: String, verifier: String): OkResponse =
+        call(OkResponse.serializer(), "POST", "api/auth/native", buildJsonObject { put("code", code); put("verifier", verifier) })
+
     /** POST /api/auth/logout — beendet die Sitzung auch serverseitig. */
     suspend fun logout() {
         runCatching { raw("POST", "api/auth/logout") }
@@ -147,6 +165,15 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
 
     /** GET /api/profile — wer bin ich, in welcher Firma. */
     suspend fun profile(): ProfileResponse = call(ProfileResponse.serializer(), "GET", "api/profile")
+
+    /** Eigene Angaben ändern: Name, Satz über sich, Telefon. Die Antwort wird nicht gebraucht, das Profil lädt danach neu. */
+    suspend fun saveProfile(field: String, value: String) {
+        raw("PATCH", "api/profile", buildJsonObject { put(field, value) }, emptyMap())
+    }
+
+    /** Profilkarte einer Person der eigenen Firma; ohne E-Mail die eigene. */
+    suspend fun profileCard(email: String?): ProfileCardData? =
+        call(ProfileCardResponse.serializer(), "GET", "api/profile/card", query = if (email.isNullOrBlank()) emptyMap() else mapOf("email" to email)).card
 
     // ── Schichten (/api/shifts) ─────────────────────────────────────────
 
@@ -209,9 +236,105 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
 
     suspend fun schedule(): List<ScheduleEntry> = call(ScheduleResponse.serializer(), "GET", "api/schedule").entries
 
-    suspend fun company(): CompanyResponse = call(CompanyResponse.serializer(), "GET", "api/company")
+    /** Der Satz oben auf „Heute", nur auf Deutsch. */
+    suspend fun greeting(last: String?): String? =
+        call(GreetingResponse.serializer(), "GET", "api/greeting", query = if (last.isNullOrBlank()) emptyMap() else mapOf("last" to last)).text
 
-    suspend fun sites(): List<JobSite> = call(SitesResponse.serializer(), "GET", "api/sites").sites
+    // ── Aven und Konnektoren ────────────────────────────────────────────
+
+    suspend fun aiStatus(): AiStatus = call(AiStatus.serializer(), "GET", "api/ai/ask")
+
+    /** Frage an Aven. Änderungen kommen als Vorschlag zurück und laufen erst nach [aiConfirm]. */
+    suspend fun aiAsk(text: String, history: List<AvenLine>, files: List<Attachment>): AiReply {
+        val encoded = withContext(Dispatchers.Default) { files.map { it to Base64.encodeToString(it.data, Base64.NO_WRAP) } }
+        return call(
+            AiReply.serializer(), "POST", "api/ai/ask",
+            buildJsonObject {
+                put("text", text)
+                putJsonArray("history") {
+                    history.takeLast(12).forEach { l ->
+                        add(buildJsonObject {
+                            put("role", if (l.mine) "user" else "assistant")
+                            put("text", l.text)
+                        })
+                    }
+                }
+                putJsonArray("images") {
+                    encoded.filter { (f, _) -> f.seen }.forEach { (f, data) ->
+                        add(buildJsonObject {
+                            put("mediaType", f.type)
+                            put("data", data)
+                        })
+                    }
+                }
+                putJsonArray("files") {
+                    encoded.filterNot { (f, _) -> f.seen }.forEach { (f, data) ->
+                        add(buildJsonObject {
+                            put("name", f.name)
+                            put("data", data)
+                        })
+                    }
+                }
+            },
+        )
+    }
+
+    /** Bild oder PDF: das liest das Modell selbst. Tabellen und Texte liest der Server vor. */
+    private val Attachment.seen get() = type.startsWith("image/") || type == "application/pdf"
+
+    suspend fun aiConfirm(id: String): AiReply = call(AiReply.serializer(), "POST", "api/ai/ask", buildJsonObject {
+        put("confirm", true)
+        put("pendingId", id)
+    })
+
+    suspend fun aiCancel(id: String) {
+        raw("POST", "api/ai/ask", buildJsonObject {
+            put("cancel", true)
+            put("pendingId", id)
+        })
+    }
+
+    suspend fun aiReport(question: String, answer: String) {
+        raw("POST", "api/ai/report", buildJsonObject {
+            put("question", question)
+            put("answer", answer)
+        })
+    }
+
+    suspend fun aiConsent(yes: Boolean) {
+        raw("POST", "api/privacy", buildJsonObject {
+            put("action", "aiConsent")
+            put("yes", yes)
+        })
+    }
+
+    suspend fun connectors(): Connectors = call(Connectors.serializer(), "GET", "api/connectors")
+
+    suspend fun aiActivity(): List<AiActivity> = call(AiActivities.serializer(), "GET", "api/connectors/activity").items
+
+    /** token.create (label), token.revoke (id), byok.set (key), byok.delete. */
+    suspend fun connectorAction(action: String, field: String? = null, value: String? = null): AiTokenMade =
+        call(AiTokenMade.serializer(), "POST", "api/connectors", buildJsonObject {
+            put("action", action)
+            if (field != null && value != null) put(field, value)
+        })
+
+    /** Bild eines Objekts: eigenes Foto als JPEG oder [image] = "auto", "none", "stock:<name>". */
+    suspend fun setSitePhoto(name: String, jpeg: ByteArray?, image: String?): SiteRecord {
+        val data = jpeg?.let { withContext(Dispatchers.Default) { "data:image/jpeg;base64," + Base64.encodeToString(it, Base64.NO_WRAP) } }
+        return call(
+            SiteResponse.serializer(), "POST", "api/sites",
+            buildJsonObject {
+                put("name", name)
+                if (data != null) put("imageDataUrl", data)
+                if (image != null) put("image", image)
+            },
+        ).site
+    }
+
+    suspend fun sites(): List<SiteRecord> = call(SitesResponse.serializer(), "GET", "api/sites").sites
+
+    suspend fun company(): CompanyResponse = call(CompanyResponse.serializer(), "GET", "api/company")
 
     /** GET /api/admin/overview — nur Leitung. */
     suspend fun overview(): AdminOverview = call(AdminOverview.serializer(), "GET", "api/admin/overview")
@@ -224,12 +347,13 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         call(ChatThread.serializer(), "GET", "api/chat", query = mapOf("with" to withEmail))
 
     /** POST /api/chat { toEmail, body } */
-    suspend fun sendMessage(toEmail: String, text: String): ChatMessage =
+    suspend fun sendMessage(toEmail: String, text: String, files: List<String> = emptyList()): ChatMessage =
         call(
             ChatSendResponse.serializer(), "POST", "api/chat",
             buildJsonObject {
                 put("toEmail", toEmail)
                 put("body", text)
+                if (files.isNotEmpty()) putJsonArray("files") { files.forEach { add(it) } }
             },
         ).message ?: throw ApiException(-1, null)
 
@@ -238,6 +362,65 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         raw("PATCH", "api/chat", buildJsonObject {
             put("action", "read")
             put("with", withEmail)
+        })
+    }
+
+    /** Anhang hochladen (POST /api/chat/file): in Stücken, weil der Server höchstens 4,5 MB je Anfrage nimmt. */
+    suspend fun uploadChatFile(toEmail: String, name: String, type: String, data: ByteArray): ChatFile {
+        val upload = UUID.randomUUID().toString()
+        val total = maxOf(1, (data.size + CHUNK - 1) / CHUNK)
+        var file: ChatFile? = null
+        for (index in 0 until total) {
+            val from = index * CHUNK
+            val part = withContext(Dispatchers.Default) { Base64.encodeToString(data, from, minOf(CHUNK, data.size - from), Base64.NO_WRAP) }
+            file = call(
+                ChatFileResponse.serializer(), "POST", "api/chat/file",
+                buildJsonObject {
+                    put("toEmail", toEmail)
+                    put("upload", upload)
+                    put("index", index)
+                    put("total", total)
+                    put("name", name)
+                    put("type", type)
+                    put("data", part)
+                },
+            ).file
+        }
+        return file ?: throw ApiException(-1, null)
+    }
+
+    // ── Sicher im Chat (/api/chat/safety) ───────────────────────────────
+
+    suspend fun chatSafety(): ChatSafety = call(ChatSafety.serializer(), "GET", "api/chat/safety")
+
+    suspend fun acceptChatRules() {
+        raw("POST", "api/chat/safety", buildJsonObject { put("action", "rules") })
+    }
+
+    suspend fun setBlocked(email: String, on: Boolean) {
+        raw("POST", "api/chat/safety", buildJsonObject {
+            put("action", if (on) "block" else "unblock")
+            put("email", email)
+        })
+    }
+
+    suspend fun reportMessage(with: String, messageId: String, reason: String, note: String): ReportDone =
+        call(
+            ReportDone.serializer(), "POST", "api/chat/safety",
+            buildJsonObject {
+                put("action", "report")
+                put("with", with)
+                put("messageId", messageId)
+                put("reason", reason)
+                put("note", note)
+            },
+        )
+
+    suspend fun decideReport(id: String, remove: Boolean) {
+        raw("POST", "api/chat/safety", buildJsonObject {
+            put("action", "decide")
+            put("id", id)
+            put("remove", remove)
         })
     }
 
@@ -275,6 +458,51 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         }
     }
 
+    /** Datei von Stundello holen. `address` ist die volle Adresse oder ein Pfad; der Name kommt vom Server. */
+    suspend fun download(address: String, target: (String) -> File): File = withContext(Dispatchers.IO) {
+        val from = base.resolve(address)?.takeIf { it.host == base.host && it.isHttps } ?: throw ApiException(-1, null)
+        try {
+            http.newCall(Request.Builder().url(from).header("User-Agent", USER_AGENT).build()).execute().use { res ->
+                val body = res.body
+                if (!res.isSuccessful || body == null) throw fail(res.code, body?.string().orEmpty(), false)
+                val file = target(fileName(res.header("Content-Disposition"), from, res.header("Content-Type")))
+                file.parentFile?.mkdirs()
+                file.outputStream().use { out -> body.byteStream().copyTo(out) }
+                file
+            }
+        } catch (e: IOException) {
+            throw ApiException(0, null)
+        }
+    }
+
+    private val plain by lazy { OkHttpClient() }
+
+    /** Profilbild aus der öffentlichen Ablage: eigener Weg, damit die Anmeldung nie an einen fremden Ort geht. */
+    private suspend fun picture(url: HttpUrl, target: File) = withContext(Dispatchers.IO) {
+        plain.newCall(Request.Builder().url(url).build()).execute().use { res ->
+            val body = res.body
+            if (!res.isSuccessful || body == null) throw ApiException(res.code, null)
+            target.parentFile?.mkdirs()
+            target.outputStream().use { out -> body.byteStream().copyTo(out) }
+        }
+    }
+
+    suspend fun image(address: String, target: File) {
+        val url = base.resolve(address) ?: throw ApiException(-1, null)
+        if (url.isHttps && url.host.endsWith(".blob.vercel-storage.com")) picture(url, target) else download(address) { target }
+    }
+
+    private fun fileName(disposition: String?, url: HttpUrl, type: String?): String {
+        val head = disposition.orEmpty()
+        val star = Regex("filename\\*=UTF-8''([^;]+)", RegexOption.IGNORE_CASE).find(head)?.groupValues?.get(1)
+            ?.let { runCatching { URLDecoder.decode(it.replace("+", "%2B"), "UTF-8") }.getOrNull() }
+        val plain = Regex("filename=\"?([^\";]+)", RegexOption.IGNORE_CASE).find(head)?.groupValues?.get(1)
+        val name = star ?: plain ?: url.pathSegments.lastOrNull { it.isNotBlank() } ?: "datei"
+        if (name.contains('.')) return name
+        val mime = type?.substringBefore(';')?.trim()
+        return MimeTypeMap.getSingleton().getExtensionFromMimeType(mime)?.let { "$name.$it" } ?: name
+    }
+
     // ── Datenschutz (/api/privacy) ──────────────────────────────────────
 
     /** POST /api/privacy { action: "export" } — alle eigenen Daten als JSON-Text. */
@@ -296,6 +524,7 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
             explicitNulls = false
         }
         private val JSON_TYPE = "application/json; charset=utf-8".toMediaType()
+        private const val CHUNK = 3 * 1024 * 1024
         private const val USER_AGENT = "Schifta-Android"
     }
 }

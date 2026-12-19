@@ -1,9 +1,9 @@
 {
-  "name": "schifta-desktop",
-  "productName": "Schifta",
+  "name": "stundello-desktop",
+  "productName": "Stundello",
   "version": "1.0.0",
-  "description": "Schifta für den Mac",
-  "author": "Schifta",
+  "description": "Stundello für den Mac",
+  "author": "Stundello",
   "private": true,
   "main": "main.js",
   "scripts": {
@@ -15,8 +15,8 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "de.schifta.desktop",
-    "productName": "Schifta",
+    "appId": "de.stundello.desktop",
+    "productName": "Stundello",
     "files": ["main.js", "offline.html"],
     "mac": {
       "category": "public.app-category.business",
@@ -27,9 +27,9 @@
       "entitlementsInherit": "build/entitlements.mac.plist",
       "notarize": true,
       "extendInfo": {
-        "NSLocationUsageDescription": "Schifta erfasst deinen Standort nur beim Start und Ende einer Schicht."
+        "NSLocationUsageDescription": "Stundello erfasst deinen Standort nur beim Start und Ende einer Schicht."
       }
     },
-    "dmg": { "title": "Schifta" }
+    "dmg": { "title": "Stundello" }
   }
 }

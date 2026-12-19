@@ -4,7 +4,7 @@ import { useT } from "@/lib/i18n/client";
 import ChatView from "./ChatView";
 import { useEffect, useState } from "react";
 import { taskProgress, type Source, type Task, type TimeCorrection } from "@/lib/types";
-import { coordsText, osmPointUrl } from "@/lib/geo";
+import TimeApprovals, { type OpenTime } from "./TimeApprovals";
 import { sourceLabel } from "@/lib/source";
 import AdminPlanning from "./AdminPlanning";
 import ComplianceHints from "./ComplianceHints";
@@ -87,7 +87,7 @@ type TimeRowInfo = {
   /** Arbeitsschein (Bündel 8): Zeitstempel der Unterschriften, falls vorhanden. */
   signedEmployee?: string;
   signedCustomer?: string;
-};
+} & Pick<OpenTime, "check" | "note" | "own">;
 
 type AutomationInfo = { shiftReminder: boolean; weeklyReport: boolean; invoiceReminder: boolean; correctionAutoCheck: boolean };
 
@@ -124,8 +124,9 @@ const HASH_VIEW: Record<string, TeamViewId> = {
   "#start-plaene": "plan",
 };
 
-export default function AdminView() {
-  const [view, setView] = useState<TeamViewId>("team");
+/** `start`: mit welcher Seite es losgeht. Aus dem Speicher allein ging das nie, der erste Durchlauf überschrieb ihn mit „team". */
+export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
+  const [view, setView] = useState<TeamViewId>(start);
   // Umgeschaltet wird über die Leiste oben (HubTabs); hier kommt nur an, was gilt.
   const { t: tr } = useT();
   useEffect(() => {
@@ -217,18 +218,19 @@ export default function AdminView() {
       if (!memberEmail && data.members?.length) setMemberEmail(data.members[0].email);
       setTaskDraft((d) => (d.forEmail ? d : { ...d, forEmail: data.members?.[0]?.email || "" }));
     }
-    const taskRes = await fetch("/api/tasks", { cache: "no-store" }).catch(() => null);
-    if (taskRes?.ok) setTasks((await taskRes.json()).tasks || []);
-    const timesRes = await fetch("/api/admin/times", { cache: "no-store" }).catch(() => null);
-    if (timesRes?.ok) setTimes((await timesRes.json()).times || []);
-    const corrRes = await fetch("/api/admin/corrections", { cache: "no-store" }).catch(() => null);
-    if (corrRes?.ok) setCorrections((await corrRes.json()).corrections || []);
-    const autoRes = await fetch("/api/automations", { cache: "no-store" }).catch(() => null);
-    if (autoRes?.ok) setAutomations((await autoRes.json()).automations || null);
-    const auditRes = await fetch("/api/admin/audit", { cache: "no-store" }).catch(() => null);
-    if (auditRes?.ok) setAudit((await auditRes.json()).entries || []);
-    const sysRes = await fetch("/api/admin/system", { cache: "no-store" }).catch(() => null);
-    if (sysRes?.ok) setSystem(await sysRes.json());
+    // Alles zugleich statt nacheinander: sonst blieb die Seite mehrere Sekunden halb leer.
+    const get = async (url: string) => {
+      const r = await fetch(url, { cache: "no-store" }).catch(() => null);
+      return r?.ok ? r.json() : null;
+    };
+    await Promise.all([
+      get("/api/tasks").then((d) => d && setTasks(d.tasks || [])),
+      get("/api/admin/times").then((d) => d && setTimes(d.times || [])),
+      get("/api/admin/corrections").then((d) => d && setCorrections(d.corrections || [])),
+      get("/api/automations").then((d) => d && setAutomations(d.automations || null)),
+      get("/api/admin/audit").then((d) => d && setAudit(d.entries || [])),
+      get("/api/admin/system").then((d) => d && setSystem(d)),
+    ]);
   }
   useEffect(() => {
     void load();
@@ -797,7 +799,7 @@ export default function AdminView() {
                         </span>
                       )}
                       <span className="block text-[14px] text-faint">
-                        {s.lat.toFixed(5)}, {s.lng.toFixed(5)} · Radius {s.radiusM} m
+                        Start im Umkreis von {s.radiusM} m
                       </span>
                     </span>
                     <span className="flex shrink-0 items-center gap-1.5">
@@ -855,6 +857,7 @@ export default function AdminView() {
 
       </>)}
 
+      {view === "plan" && !companyLoaded && <WordLoader size={26} />}
       {view === "plan" && (<>
       {/* ── Putzpläne (Betreiber-Modus) ───────────────────────────── */}
       {company && (
@@ -1191,161 +1194,10 @@ export default function AdminView() {
       {(() => {
         const open = times.filter((t) => !t.approval);
         const decided = times.filter((t) => t.approval).slice(0, 6);
-        const groups = new Map<string, { name: string; rows: TimeRowInfo[] }>();
-        for (const row of open) {
-          const g = groups.get(row.userEmail) || { name: row.userName, rows: [] };
-          g.rows.push(row);
-          groups.set(row.userEmail, g);
-        }
         const fmtMin = (m: number) => `${Math.floor(m / 60)} Std. ${String(m % 60).padStart(2, "0")} Min.`;
         return (
           <>
-            {open.length === 0 ? (
-              <p className="mt-3 text-[15px] text-faint">Keine offenen Zeiten.</p>
-            ) : (
-              <div className="mt-3 flex flex-col gap-4">
-                {[...groups.entries()].map(([email, group]) => {
-                  const total = group.rows.reduce((s, r) => s + r.netMinutes, 0);
-                  const totalBreak = group.rows.reduce((s, r) => s + (r.breakMinutes || 0), 0);
-                  const comment = (backComments[email] || "").trim();
-                  return (
-                    <div key={email} className="rounded-card p-5 ring-1 ring-line">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <p className="text-base font-semibold tracking-tight">{group.name}</p>
-                        <p className="text-sm text-soft">
-                          {group.rows.length} offen · Arbeit {fmtMin(total)}
-                          {totalBreak > 0 && (
-                            <>
-                              {" · "}
-                              <span className="font-bold text-pause">Pause {fmtMin(totalBreak)}</span>
-                            </>
-                          )}
-                        </p>
-                      </div>
-                      <ul className="mt-2 flex flex-col">
-                        {group.rows.slice(0, 10).map((row) => (
-                          <li
-                            key={row.id}
-                            className="flex flex-wrap items-center justify-between gap-2 py-2.5 last:border-0"
-                          >
-                            <span className="text-[15px] leading-[1.4]">
-                              {new Date(`${row.startAt.slice(0, 10)}T12:00:00`).toLocaleDateString("de-DE", {
-                                weekday: "short",
-                                day: "numeric",
-                                month: "short",
-                              })}{" "}
-                              · {row.label || "Schicht"} · {timeLabel(row.startAt)}–
-                              {row.endAt ? timeLabel(row.endAt) : "…"} Uhr · Arbeit {fmtMin(row.netMinutes)}
-                              {(row.breakMinutes || 0) > 0 && (
-                                <span className="font-bold text-pause"> · Pause {fmtMin(row.breakMinutes)}</span>
-                              )}
-                              {row.offline && <span className="text-faint"> · offline</span>}
-                              {row.lateEntry && (
-                                <span className="font-semibold text-secondary"> · Nachtrag</span>
-                              )}
-                              {row.signedEmployee && (
-                                <span className="font-semibold text-live"> · unterschrieben</span>
-                              )}
-                              {row.signedCustomer && <span className="text-soft"> · Kunde ✓</span>}
-                              {(row.breaks || []).length > 0 && (
-                                <span className="block text-[14px] font-medium text-pause">
-                                  {(row.breaks || [])
-                                    .map(
-                                      (b) =>
-                                        `❚❚ Pause ${timeLabel(b.startAt)}–${b.endAt ? timeLabel(b.endAt) : "…"} Uhr${b.startGeo ? " · Standort ✓" : ""}`,
-                                    )
-                                    .join("  ·  ")}
-                                </span>
-                              )}
-                              {(row.startGeo || row.endGeo) && (
-                                <span className="block text-[14px] text-faint">
-                                  {row.startGeo && (
-                                    <>
-                                      Start: {coordsText(row.startGeo)}{" "}
-                                      <a
-                                        href={osmPointUrl(row.startGeo.lat, row.startGeo.lng)}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
-                                      >
-                                        Karte
-                                      </a>
-                                    </>
-                                  )}
-                                  {row.startGeo && row.endGeo ? " · " : ""}
-                                  {row.endGeo && (
-                                    <>
-                                      Stopp: {coordsText(row.endGeo)}{" "}
-                                      <a
-                                        href={osmPointUrl(row.endGeo.lat, row.endGeo.lng)}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
-                                      >
-                                        Karte
-                                      </a>
-                                    </>
-                                  )}
-                                </span>
-                              )}
-                            </span>
-                            <span className="flex gap-1.5">
-                              <button
-                                onClick={() => void decideTimes([row.id], "freigegeben")}
-                                disabled={busy}
-                                className="rounded-full bg-primary px-3.5 py-1.5 text-[14px] font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
-                              >
-                                Freigeben
-                              </button>
-                              <button
-                                onClick={() =>
-                                  comment
-                                    ? void decideTimes([row.id], "zurueck", comment)
-                                    : setTimesNote("Kommentar fehlt.")
-                                }
-                                disabled={busy}
-                                className="rounded-full bg-white px-3.5 py-1.5 text-[14px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
-                              >
-                                Zurückschicken
-                              </button>
-                            </span>
-                          </li>
-                        ))}
-                        {group.rows.length > 10 && (
-                          <li className="py-2 text-sm text-faint">… und {group.rows.length - 10} weitere</li>
-                        )}
-                      </ul>
-                      <input
-                        value={backComments[email] || ""}
-                        onChange={(e) => setBackComments((prev) => ({ ...prev, [email]: e.target.value }))}
-                        placeholder="Kommentar (Pflicht)"
-                        className="mt-3 w-full rounded-2xl bg-fill px-4 py-2.5 text-sm outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70"
-                      />
-                      <div className="mt-3 flex gap-2">
-                        <button
-                          onClick={() => void decideTimes(group.rows.map((r) => r.id), "freigegeben")}
-                          disabled={busy}
-                          className="flex-1 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition hover:opacity-90 disabled:opacity-50"
-                        >
-                          Alle freigeben
-                        </button>
-                        <button
-                          onClick={() =>
-                            comment
-                              ? void decideTimes(group.rows.map((r) => r.id), "zurueck", comment)
-                              : setTimesNote("Kommentar fehlt.")
-                          }
-                          disabled={busy}
-                          className="flex-1 rounded-full bg-white px-5 py-2.5 text-sm font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
-                        >
-                          Alle zurückschicken
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+            <TimeApprovals times={open} busy={busy} decide={(ids, how, comment) => void decideTimes(ids, how, comment)} />
             {timesNote && <p className="mt-3 text-[14px] text-soft">{timesNote}</p>}
             {decided.length > 0 && (
               <ul className="mt-4 flex flex-col">
@@ -1456,7 +1308,7 @@ export default function AdminView() {
       {/* Verlauf (Audit-Log) */}
       <h3 className="mt-12 text-section font-bold tracking-tight">Verlauf</h3>
       {audit.length === 0 ? (
-        <EmptyState title="Noch keine Einträge." />
+        <EmptyState icon="uhr" title="Noch keine Einträge." />
       ) : (
         <ul className="mt-2 flex flex-col">
           {audit.map((e) => (

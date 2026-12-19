@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { LOGO_MARK_D } from "@/lib/logomark";
 
 /**
- * Das KI-Zeichen (13.12.2026, Stefan: „Das Schifta-Logo oben im Header
+ * Das KI-Zeichen (13.12.2026, Stefan: „Das Stundello-Logo oben im Header
  * kommt nur dann und wird animiert, groß, und geht da hin; einzelne Punkte
  * setzen sich rund zusammen — wenn man Plus oder Ultra hat und die KI
  * greift. Das ist das Zeichen dann.")
@@ -18,6 +18,7 @@ import { LOGO_MARK_D } from "@/lib/logomark";
  *  - Dort bleibt es klein, solange die KI arbeitet, und zerfällt danach
  *    wieder in Punkte. Ohne bezahlten Tarif erscheint nichts.
  */
+const STILL_LOGO = Boolean(1);
 const START = "schifta:ai-start";
 const END = "schifta:ai-end";
 const DOCK = "schifta:ai-dock";
@@ -119,7 +120,7 @@ function DotsLogo({ size, mode, color }: { size: number; mode: "assemble" | "idl
           y = ly + (dy / len) * r * 0.9 * k * (0.6 + s.j);
           a = 1 - k;
         } else {
-          a = 0.78 + 0.22 * Math.sin(t * 3 + s.d * 9);
+          a = 1;
         }
         ctx.globalAlpha = a;
         ctx.beginPath();
@@ -127,7 +128,7 @@ function DotsLogo({ size, mode, color }: { size: number; mode: "assemble" | "idl
         ctx.fill();
       }
       ctx.globalAlpha = 1;
-      if (!(mode === "scatter" && t > 0.9)) raf = requestAnimationFrame(draw);
+      // immer Standbild (kein Weiterzeichnen)
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
@@ -207,7 +208,8 @@ export function AiSignHost({ paid }: { paid: boolean }) {
     };
   }, []);
 
-  if (stage === "off" || typeof document === "undefined") return null;
+  // Stefan, 18.12.2026: Das Logo wird nie animiert, es bleibt ruhig an seinem Platz.
+  if (STILL_LOGO || stage === "off" || typeof document === "undefined") return null;
   return createPortal(
     <div className={`ais-stage ${stage === "fly" ? "is-fly" : ""}`} aria-hidden>
       <div
@@ -256,7 +258,7 @@ export function AiSignDock({ size = 32, children, collapse, rest, here }: { size
           ? here
           : here
             ? children
-            : <DotsLogo size={size} mode={state === "leave" && !rest ? "scatter" : "idle"} />}
+            : <DotsLogo size={size} mode="idle" />}
     </span>
   );
 }

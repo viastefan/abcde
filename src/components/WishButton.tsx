@@ -18,7 +18,7 @@ type Wish = {
   createdAt: string;
 };
 
-const KINDS = [["1", "zauber"], ["2", "wischmop"], ["3", "sanduhr"]] as const;
+const KINDS = [["1", "wunsch"], ["2", "wischmop"], ["3", "sanduhr"]] as const;
 
 export default function WishButton() {
   const { t: tr } = useT();
@@ -70,7 +70,7 @@ export default function WishButton() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Wunsch an Schifta"
+        aria-label="Wunsch an Stundello"
         title={tr("wsh.title")}
         className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink/[.06] text-soft transition hover:text-ink active:scale-90"
       >

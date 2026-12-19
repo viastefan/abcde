@@ -17,7 +17,7 @@ import { CONSENT_OPEN_EVENT, readConsent, writeConsent } from "@/lib/consent";
  * Der Banner erscheint nur auf der öffentlichen Website — in der App,
  * im Login und in der eingebetteten Demo hat er nichts verloren.
  */
-const HIDDEN_PREFIXES = ["/app", "/login", "/register", "/demo-start", "/einladung", "/passwort-setzen"];
+const HIDDEN_PREFIXES = ["/verbinden", "/app", "/login", "/register", "/demo-start", "/einladung", "/passwort-setzen"];
 
 export default function CookieBanner() {
   const { t } = useT();
@@ -67,7 +67,7 @@ export default function CookieBanner() {
       <strong className="text-[15px] font-bold tracking-tight text-ink">{t("site.ck.title")}</strong>
       <p className="mt-[3px] text-[14px] leading-[1.4] text-soft">
         {t("site.ck.text")}{" "}
-        <a href="/datenschutz" className="font-semibold text-primary underline-offset-2 hover:underline">
+        <a href="/datenschutz" className="font-semibold text-link underline-offset-2 hover:underline">
           {t("site.ck.privacy")}
         </a>
       </p>

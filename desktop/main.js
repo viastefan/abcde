@@ -1,10 +1,24 @@
-// Schifta für den Mac: ein eigenes Fenster auf die Schifta-App, mit
+// Stundello für den Mac: ein eigenes Fenster auf die Stundello-App, mit
 // eigener Sitzung, Dock-Symbol und Mitteilungen. Fremde Links öffnen
-// im Browser, das Fenster bleibt bei Schifta.
-const { app, BrowserWindow, shell, Menu, session } = require("electron");
+// im Browser, das Fenster bleibt bei Stundello.
+const { app, BrowserWindow, shell, Menu, nativeTheme, session } = require("electron");
 const path = require("path");
 
-const ORIGIN = process.env.SCHIFTA_URL || "https://cleum.vercel.app";
+const ORIGIN = process.env.SCHIFTA_URL || "https://www.stundello.de";
+// Hier lief die App früher. Die Sitzung zieht einmal mit um.
+const OLDS = ["https://www.schifta.de", "https://cleum.vercel.app"];
+async function moveSession() {
+  const jar = session.defaultSession.cookies;
+  if ((await jar.get({ url: ORIGIN, name: "tmax_session" })).length) return;
+  let c, from;
+  for (from of OLDS) {
+    [c] = await jar.get({ url: from, name: "tmax_session" });
+    if (c) break;
+  }
+  if (!c) return;
+  await jar.set({ url: ORIGIN, name: c.name, value: c.value, path: "/", secure: true, httpOnly: true, sameSite: "lax", expirationDate: c.expirationDate });
+  await jar.remove(from, c.name);
+}
 const START = ORIGIN + "/app";
 let win = null;
 
@@ -24,8 +38,8 @@ function createWindow() {
     height: 820,
     minWidth: 380,
     minHeight: 600,
-    title: "Schifta",
-    backgroundColor: "#f4f3ee",
+    title: "Stundello",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#0b0b0a" : "#ffffff",
     titleBarStyle: "hiddenInset",
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
@@ -48,7 +62,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
-  // Nur was Schifta braucht: Standort, Mitteilungen, Kamera für Fotos.
+  // Nur was Stundello braucht: Standort, Mitteilungen, Kamera für Fotos.
   session.defaultSession.setPermissionRequestHandler((wc, permission, cb) => {
     const ok = sameSite(wc.getURL()) && ["geolocation", "notifications", "media", "clipboard-sanitized-write"].includes(permission);
     cb(ok);
@@ -70,7 +84,7 @@ app.whenReady().then(() => {
       { role: "windowMenu" },
     ]),
   );
-  createWindow();
+  moveSession().catch(() => undefined).finally(createWindow);
   app.on("activate", () => (win ? win.show() : createWindow()));
 });
 app.on("second-instance", () => {

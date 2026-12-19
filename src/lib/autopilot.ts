@@ -26,7 +26,10 @@ export type Move = {
   id: string;
   entry: ScheduleEntry;
   fromName: string;
-  state: "vorschlag" | "offen" | "gebucht" | "zurueck";
+  /** markt = jemand aus dem Marktplatz übernimmt (toName, ohne toEmail: kein Teammitglied). */
+  state: "vorschlag" | "offen" | "gebucht" | "zurueck" | "markt";
+  /** Auftrag im Marktplatz für diesen Einsatz. */
+  gigId?: string;
   toEmail?: string;
   toName?: string;
   reasons?: string[];
@@ -140,6 +143,7 @@ export async function handleSick(company: Company, absence: Absence): Promise<Au
   await putJson(path(company.id, event.id), event);
 
   const open = event.moves.filter((m) => m.state === "offen").length;
+  const none = open === event.moves.length;
   const n = event.moves.length;
   const what = n === 1 ? "1 Einsatz" : `${n} Einsätze`;
   for (const email of await leadsOf(company)) {
@@ -148,8 +152,8 @@ export async function handleSick(company: Company, absence: Absence): Promise<Au
       userEmail: email,
       companyId: company.id,
       kind: "assignment",
-      title: mode === "auto" ? `${first(absence.userName)} fällt aus, Aven hat umgeplant` : `${first(absence.userName)} fällt aus, Ersatz steht bereit`,
-      body: `${what}${open ? `, ${open} noch offen` : mode === "auto" ? ", alle besetzt" : ", ein Tipp genügt"}. ${event.moves.slice(0, 4).map(line).join(". ")}`,
+      title: none ? `${first(absence.userName)} fällt aus, im Team ist niemand frei` : mode === "auto" ? `${first(absence.userName)} fällt aus, Aven hat umgeplant` : `${first(absence.userName)} fällt aus, Ersatz steht bereit`,
+      body: none ? `${what} offen. Im Marktplatz siehst du, wer in der Nähe einspringen kann.` : `${what}${open ? `, ${open} noch offen` : mode === "auto" ? ", alle besetzt" : ", ein Tipp genügt"}. ${event.moves.slice(0, 4).map(line).join(". ")}`,
       ref: { type: "autopilot", id: event.id, email },
     }).catch(() => undefined);
   }
@@ -196,6 +200,23 @@ export async function declineMove(company: Company, me: { email: string; name: s
     if (email !== low(me.email))
       await notifyUser({ userEmail: email, companyId: company.id, kind: "assignment", title: next && event.mode === "auto" ? `${first(next.name)} übernimmt für ${first(me.name)}` : `${place(m.entry)} ist wieder offen`, body: `${first(me.name)} kann am ${dayDe(m.entry.date)} nicht einspringen.${next && event.mode !== "auto" ? ` ${first(next.name)} könnte.` : ""}`, ref: { type: "autopilot", id: event.id, email } }).catch(() => undefined);
   return { next: next && event.mode === "auto" ? next.name : undefined };
+}
+
+/** Auftrag im Marktplatz und Einsatz im Plan bleiben im Gleichschritt: gesucht, übernommen, wieder offen. */
+export async function coverState(g: { id: string; companyId: string; cancelled?: boolean; cover?: { event: string; move: string }; bookings: { name: string; status: string }[] }): Promise<void> {
+  if (!g.cover || !/^[\w-]{8,64}$/.test(g.cover.event)) return;
+  const { event, move } = g.cover;
+  const who = g.bookings.find((b) => b.status === "bestaetigt");
+  await updateJson<AutopilotEvent>(path(g.companyId, event), (e) => {
+    const m = e?.moves.find((x) => x.id === move);
+    // Hat inzwischen jemand aus dem Team übernommen, bleibt das so.
+    if (!e || !m || m.state === "gebucht" || m.state === "zurueck" || (m.gigId && m.gigId !== g.id && m.state === "markt")) return undefined;
+    const { toEmail, toName, gigId: _g, ...rest } = m;
+    void _g;
+    const keep = m.state === "vorschlag" ? { toEmail, toName } : {};
+    const next: Move = g.cancelled ? { ...rest, ...keep, state: m.state === "markt" ? "offen" : m.state } : who ? { ...rest, state: "markt", toName: who.name, gigId: g.id } : { ...rest, ...keep, state: m.state === "markt" ? "offen" : m.state, gigId: g.id };
+    return { ...e, moves: e.moves.map((x) => (x.id === move ? next : x)) };
+  });
 }
 
 /** Zurück auf den Stand davor, ab einem Tag (Standard: ab heute). */

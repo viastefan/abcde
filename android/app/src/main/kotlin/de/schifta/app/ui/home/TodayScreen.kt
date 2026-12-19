@@ -1,5 +1,19 @@
 package de.schifta.app.ui.home
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import de.schifta.app.ui.components.LoadingBox
+import de.schifta.app.ui.components.RoundKey
+import de.schifta.app.ui.components.TextKey
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -20,17 +34,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -41,7 +53,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,14 +68,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.schifta.app.R
 import de.schifta.app.core.Fmt
 import de.schifta.app.core.ProfileResponse
-import de.schifta.app.core.ScheduleEntry
+import de.schifta.app.core.ServerClock
 import de.schifta.app.core.Shift
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.components.Avatar
-import de.schifta.app.ui.components.PauseGlyph
 import de.schifta.app.ui.components.Pill
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.QuietButton
+import de.schifta.app.ui.components.RowGroup
 import de.schifta.app.ui.components.SchiftaField
 import de.schifta.app.ui.components.SchiftaSheet
 import de.schifta.app.ui.components.ScreenPadding
@@ -67,7 +83,9 @@ import de.schifta.app.ui.components.SectionTitle
 import de.schifta.app.ui.components.SoftCard
 import de.schifta.app.ui.components.StatusDot
 import de.schifta.app.ui.components.VSpace
+import de.schifta.app.ui.aven.AvenBar
 import de.schifta.app.ui.theme.Schifta
+import de.schifta.app.ui.web.Area
 import kotlinx.coroutines.delay
 import java.util.Locale
 
@@ -75,38 +93,143 @@ import java.util.Locale
 fun appLocale(): Locale =
     ConfigurationCompat.getLocales(LocalConfiguration.current).get(0) ?: Locale.GERMANY
 
-/** Kopf einer Start-Ansicht: Begrüßung, Datum, rundes Profil-Zeichen (öffnet „Mehr"). */
+/** Kopf wie auf dem iPhone: Profilbild links (öffnet „Mehr"), Firma, Glocke rechts, darunter der Satz des Tages. */
 @Composable
-fun HomeHeader(name: String, onSettings: () -> Unit) {
+fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Unit, onInbox: () -> Unit, onAven: (() -> Unit)? = null) {
     val c = Schifta.colors
     val locale = appLocale()
+    val name = profile.me?.name.orEmpty()
     val first = name.trim().substringBefore(' ').ifBlank { name }
     val settingsLabel = stringResource(R.string.settings_title)
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.weight(1f)) {
+    val inbox by vm.inbox.data.collectAsStateWithLifecycle()
+    val tasks by vm.tasks.data.collectAsStateWithLifecycle()
+    val greeting by vm.greeting.collectAsStateWithLifecycle()
+    LaunchedEffect(locale.language) { vm.loadGreeting(locale.language == "de") }
+
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClickLabel = settingsLabel, onClick = onSettings)
+                    // Für TalkBack: die Taste heißt „Mehr", nicht nach den Anfangsbuchstaben.
+                    .clearAndSetSemantics {
+                        contentDescription = settingsLabel
+                        role = Role.Button
+                        onClick(settingsLabel) {
+                            onSettings()
+                            true
+                        }
+                    },
+            ) { Avatar(name, photo = profile.me?.avatarUrl) }
+            Spacer(Modifier.width(12.dp))
             Text(
-                stringResource(R.string.hello_name, first),
-                style = MaterialTheme.typography.headlineLarge,
+                profile.company?.name.orEmpty().ifBlank { Fmt.dayLong(Fmt.today(), locale) },
+                style = MaterialTheme.typography.titleMedium,
                 color = c.ink,
-                modifier = Modifier.semantics { heading() },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
             )
-            Text(Fmt.dayLong(Fmt.today(), locale), style = MaterialTheme.typography.bodyLarge, color = c.soft)
+            Box {
+                RoundKey(Icons.Filled.Notifications, stringResource(R.string.tab_inbox), onInbox)
+                if ((inbox?.unread ?: 0) > 0) StatusDot(c.accent, Modifier.align(Alignment.TopEnd).padding(2.dp), size = 11.dp)
+            }
         }
-        Spacer(Modifier.width(12.dp))
-        Box(
-            Modifier
-                .clip(CircleShape)
-                .clickable(role = Role.Button, onClickLabel = settingsLabel, onClick = onSettings),
-        ) {
-            Avatar(name)
+        VSpace(22.dp)
+        // Ein Satz, vorn kräftig, hinten grau: „Guten Abend Petra, volles Haus, guter Tag."
+        val today = Fmt.dayKey(Fmt.today())
+        val open = tasks.orEmpty().count { it.date <= today && it.completedAt == null && !it.isComplete }
+        val line = greeting
+        val strong = line?.substringBefore(',')?.plus(if (line.contains(',')) "," else "") ?: (stringResource(R.string.hello_name, first) + ".")
+        val soft = if (line != null) line.substringAfter(',', "").trim() else if (profile.me?.isClient == true || tasks == null) "" else if (open > 0) stringResource(R.string.open_count, open) else stringResource(R.string.all_done)
+        Text(
+            buildAnnotatedString {
+                append(strong)
+                if (soft.isNotEmpty()) withStyle(SpanStyle(color = c.soft)) { append(" $soft") }
+            },
+            style = MaterialTheme.typography.headlineLarge,
+            color = c.ink,
+            modifier = Modifier.semantics { heading() },
+        )
+        if (onAven != null) AvenBar(onAven, Modifier.padding(top = 18.dp))
+    }
+}
+
+/** Zeichen mit Namen darunter, vier in einer Reihe, wie der Schnellzugriff auf iPhone und Web. */
+@Composable
+fun QuickAccess(areas: List<Area>, onArea: (Area) -> Unit) {
+    val c = Schifta.colors
+    SectionTitle(stringResource(R.string.quick_access))
+    VSpace(14.dp)
+    val columns = if (LocalDensity.current.fontScale > 1.3f) 3 else 4
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        areas.chunked(columns).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                row.forEach { area ->
+                    Column(
+                        Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).clickable(role = Role.Button) { onArea(area) }.padding(vertical = 10.dp, horizontal = 2.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Image(painterResource(area.icon), contentDescription = null, modifier = Modifier.size(50.dp))
+                        Text(
+                            stringResource(area.title),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = c.ink,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
+                }
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+            }
         }
     }
 }
 
-/** „Heute" für Mitarbeitende: Schicht-Karte, heutige Schichten, heutiger Plan. */
+/** Die nächsten drei Aufgaben. Ein Tipp öffnet die Liste. */
+@Composable
+fun TasksPeek(vm: MainViewModel, isLead: Boolean, onTasks: () -> Unit) {
+    val c = Schifta.colors
+    val tasks by vm.tasks.data.collectAsStateWithLifecycle()
+    val company by vm.company.data.collectAsStateWithLifecycle()
+    val names = company?.members.orEmpty().associate { it.email.lowercase() to it.name.substringBefore(' ') }
+    val today = Fmt.dayKey(Fmt.today())
+    val open = tasks.orEmpty().filter { it.date <= today && it.completedAt == null && !it.isComplete }.sortedWith(compareBy({ it.date }, { it.dueTime ?: "99" }))
+    if (open.isEmpty()) return
+    SectionTitle(stringResource(R.string.tab_tasks))
+    VSpace(6.dp)
+    open.take(3).forEach { t ->
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(role = Role.Button, onClick = onTasks).padding(vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(26.dp).border(2.5.dp, c.faint, CircleShape))
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(t.title, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                val meta = listOfNotNull(t.siteName?.takeIf { it.isNotBlank() }, if (isLead) names[t.forEmail.lowercase()] else null)
+                if (meta.isNotEmpty()) Text(meta.joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = c.soft)
+            }
+            if (t.areas.isNotEmpty()) {
+                Text(
+                    "${t.doneCount}/${t.areas.size}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = c.soft,
+                    modifier = Modifier.padding(start = 10.dp).clip(CircleShape).background(c.card).padding(horizontal = 12.dp, vertical = 6.dp),
+                )
+            }
+        }
+    }
+    if (open.size > 3) TextKey(stringResource(R.string.all_tasks), onTasks, color = c.soft)
+}
+
+/** „Heute" für Mitarbeitende, Reihenfolge wie auf dem iPhone: Schicht, Aufgaben, Schnellzugriff. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Unit) {
+fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Unit, onInbox: () -> Unit, onTasks: () -> Unit, onArea: (Area) -> Unit, onAven: () -> Unit) {
     val loading by vm.shifts.loading.collectAsStateWithLifecycle()
     var pulled by remember { mutableStateOf(false) }
     if (!loading) pulled = false
@@ -129,22 +252,26 @@ fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> U
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = ScreenPadding)
-                .padding(top = 16.dp, bottom = 32.dp),
+                .padding(top = 12.dp, bottom = 32.dp),
         ) {
-            HomeHeader(profile.me?.name.orEmpty(), onSettings)
-            VSpace(20.dp)
-            ShiftSection(vm)
+            HomeHeader(vm, profile, onSettings, onInbox, onAven)
+            VSpace(22.dp)
+            ShiftSection(vm, onSpecial = { onArea(Area.SPECIAL) })
+            VSpace(34.dp)
+            TasksPeek(vm, isLead = false, onTasks)
+            VSpace(34.dp)
+            QuickAccess(listOf(Area.OBJECTS, Area.EARNINGS, Area.ABSENCES, Area.MATERIALS, Area.INCIDENTS, Area.DOCUMENTS, Area.FORMS, Area.KEYS, Area.PROGRESS), onArea)
         }
     }
 }
 
 /**
- * Die Schicht: runde Start-Taste, laufende Uhr, Pause/Weiter, Beenden —
+ * Die Schicht: erst das Objekt, dann die Start-Taste, laufende Uhr, Pause/Weiter, Beenden —
  * darunter die Schichten und der Plan von heute. Wird auch von der Leitung
  * genutzt („Meine Schicht").
  */
 @Composable
-fun ShiftSection(vm: MainViewModel) {
+fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: (() -> Unit)? = null) {
     val c = Schifta.colors
     val shifts by vm.shifts.data.collectAsStateWithLifecycle()
     val company by vm.company.data.collectAsStateWithLifecycle()
@@ -157,6 +284,18 @@ fun ShiftSection(vm: MainViewModel) {
         vm.shifts.refresh()
         vm.company.refresh()
         vm.schedule.refresh()
+        // Gerade erst angemeldet oder beigetreten: die Firma kann ein paar Sekunden nachkommen.
+        // Solange noch kein Objekt da ist und keine Schicht läuft, weiter nachladen — bis etwa
+        // drei Minuten: frisch angelegte Daten sind nicht sofort überall lesbar, die Objektliste
+        // kann also eine Weile leer zurückkommen und füllt sich dann von selbst.
+        var waitedMs = 0L
+        while (waitedMs < 180_000L) {
+            delay(5_000)
+            waitedMs += 5_000
+            val sitesEmpty = vm.company.data.value?.company?.sites.isNullOrEmpty()
+            val shiftRunning = vm.shifts.data.value?.any { it.isActive } == true
+            if (sitesEmpty && !shiftRunning) vm.company.refresh() else return@LaunchedEffect
+        }
     }
 
     val active = shifts?.firstOrNull { it.isActive }
@@ -174,35 +313,62 @@ fun ShiftSection(vm: MainViewModel) {
     val openToday = planToday.filter { it.id !in doneIds }
     val siteNames = company?.company?.sites.orEmpty().map { it.name }.filter { it.isNotBlank() }.distinct()
 
-    var label by rememberSaveable { mutableStateOf(vm.settings.lastLabel) }
-    val chosen = label?.takeIf { it in siteNames }
+    // Was als Nächstes dran ist: selbst gewählt, sonst der Plan von heute, sonst das letzte Objekt.
+    var picked by rememberSaveable { mutableStateOf<String?>(null) }
+    val clock = Fmt.time(java.time.Instant.ofEpochMilli(ServerClock.now()).toString())
+    val next = (openToday.firstOrNull { it.endTime.isNullOrBlank() || it.endTime < it.startTime || it.endTime > clock } ?: openToday.firstOrNull()).takeIf { picked == null || picked !in siteNames }
+    val chosen = picked?.takeIf { it in siteNames } ?: next?.place ?: vm.settings.lastLabel?.takeIf { it in siteNames } ?: siteNames.singleOrNull()
+    var pick by rememberSaveable { mutableStateOf(false) }
+    // Schicht starten fragt immer kurz nach (Stefan, 18.12.2026): Pop-up mittig, wie auf iPhone und Desktop.
+    var askStart by rememberSaveable { mutableStateOf<String?>(null) }
+    val start: (String) -> Unit = { site -> askStart = site }
     var stopSheet by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(active?.id) { if (active != null) picked = null }
 
-    when {
-        shifts == null && error != null -> SoftCard {
+    if (shifts == null && error != null) {
+        SoftCard {
             Text(error?.asText().orEmpty(), style = MaterialTheme.typography.bodyLarge, color = c.ink)
             VSpace(16.dp)
             QuietButton(stringResource(R.string.retry), { vm.shifts.refresh() })
         }
-        shifts == null -> SoftCard {
-            Box(Modifier.fillMaxWidth().padding(vertical = 56.dp), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = c.faint, strokeWidth = 3.dp, modifier = Modifier.size(28.dp))
+    } else if (shifts == null || (active == null && company == null)) {
+        SoftCard { LoadingBox() }
+    } else {
+        SoftCard(padding = PaddingValues(10.dp)) {
+            Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 14.dp)) {
+                Text(stringResource(R.string.tab_today), style = MaterialTheme.typography.headlineMedium, color = c.ink)
+                Text(Fmt.dayLong(today, appLocale()), style = MaterialTheme.typography.bodyMedium, color = c.soft)
+            }
+            when {
+                active != null -> ActiveCard(
+                    shift = active,
+                    busy = busy,
+                    onPause = { vm.pauseShift(active.id) },
+                    onResume = { vm.resumeShift(active.id) },
+                    onStop = { stopSheet = true },
+                    onSpecial = { onSpecial?.invoke() },
+                )
+                siteNames.isEmpty() -> NoSiteCard(onAddSite)
+                chosen != null -> NextShiftCard(
+                    name = chosen,
+                    entry = next,
+                    site = company?.company?.sites.orEmpty().firstOrNull { it.name.equals(chosen, ignoreCase = true) },
+                    busy = busy,
+                    onStart = { start(chosen) },
+                )
+                else -> PrimaryButton(stringResource(R.string.choose_site), { pick = true })
+            }
+            val rest = openToday.filter { it.id != next?.id || active != null }.filterNot { active != null && it.place.equals(active.label.orEmpty().trim(), ignoreCase = true) }
+            rest.forEach { e ->
+                VSpace(10.dp)
+                PlanCard(e, onStart = if (active == null && !busy) ({ start(e.place) }) else null)
+            }
+            if (active == null && siteNames.size > 1 && chosen != null) {
+                Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.Center) {
+                    TextKey(stringResource(R.string.start_elsewhere), { pick = true }, color = c.soft)
+                }
             }
         }
-        active == null -> IdleCard(
-            siteNames = siteNames,
-            chosen = chosen,
-            onChoose = { label = if (label == it) null else it },
-            busy = busy,
-            onStart = { gate.run { withLocation -> vm.startShift(chosen, withLocation) } },
-        )
-        else -> ActiveCard(
-            shift = active,
-            busy = busy,
-            onPause = { vm.pauseShift(active.id) },
-            onResume = { vm.resumeShift(active.id) },
-            onStop = { stopSheet = true },
-        )
     }
 
     if (doneToday.isNotEmpty()) {
@@ -214,15 +380,44 @@ fun ShiftSection(vm: MainViewModel) {
         }
     }
 
-    if (openToday.isNotEmpty()) {
-        VSpace(28.dp)
-        SectionTitle(stringResource(R.string.today_plan))
-        VSpace(12.dp)
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            openToday.forEach { e ->
-                PlanCard(e, onStart = if (active == null && !busy) ({ gate.run { withLocation -> vm.startShift(e.place, withLocation) } }) else null)
+    if (pick) {
+        SchiftaSheet(onDismiss = { pick = false }, title = stringResource(R.string.where_today)) {
+            RowGroup {
+                siteNames.forEach { name ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.RadioButton) {
+                                picked = name
+                                pick = false
+                            }
+                            .heightIn(min = 64.dp)
+                            .padding(horizontal = 18.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SiteThumb(name, size = 48.dp)
+                        Spacer(Modifier.width(14.dp))
+                        Text(name, style = MaterialTheme.typography.titleMedium, color = c.ink, modifier = Modifier.weight(1f))
+                        if (name == chosen) StatusDot(c.accent, size = 12.dp)
+                    }
+                }
             }
         }
+    }
+
+    askStart?.let { site ->
+        AlertDialog(
+            onDismissRequest = { askStart = null },
+            title = { Text(stringResource(R.string.start_confirm_title)) },
+            text = { Text(stringResource(R.string.start_confirm_message, site)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    askStart = null
+                    gate.run { withLocation -> vm.startShift(site, withLocation) }
+                }) { Text(stringResource(R.string.start_confirm_go)) }
+            },
+            dismissButton = { TextButton(onClick = { askStart = null }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 
     if (stopSheet && active != null) {
@@ -243,117 +438,16 @@ private fun de.schifta.app.ui.UiText.asText(): String = when (this) {
     is de.schifta.app.ui.UiText.Res -> stringResource(id)
 }
 
+/** Noch kein Objekt: dann gibt es nichts zu starten. */
 @Composable
-private fun IdleCard(
-    siteNames: List<String>,
-    chosen: String?,
-    onChoose: (String) -> Unit,
-    busy: Boolean,
-    onStart: () -> Unit,
-) {
+private fun NoSiteCard(onAddSite: (() -> Unit)?) {
     val c = Schifta.colors
-    val startLabel = stringResource(R.string.start_shift)
-    SoftCard(padding = androidx.compose.foundation.layout.PaddingValues(vertical = 24.dp)) {
-        if (siteNames.isNotEmpty()) {
-            Text(
-                stringResource(R.string.where_today),
-                style = MaterialTheme.typography.titleLarge,
-                color = c.ink,
-                modifier = Modifier.padding(horizontal = 20.dp),
-            )
-            VSpace(12.dp)
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                siteNames.forEach { name -> Pill(name, selected = name == chosen, onClick = { onChoose(name) }) }
-            }
-            VSpace(28.dp)
-        }
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            // Start-Taste: Orange wie in der iPhone-App.
-            Box(
-                modifier = Modifier
-                    .size(136.dp)
-                    .clip(CircleShape)
-                    .background(c.startBg)
-                    .clickable(enabled = !busy, role = Role.Button, onClickLabel = startLabel, onClick = onStart),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (busy) {
-                    CircularProgressIndicator(color = c.startFg, strokeWidth = 3.dp, modifier = Modifier.size(36.dp))
-                } else {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = startLabel, tint = c.startFg, modifier = Modifier.size(68.dp))
-                }
-            }
-            VSpace(16.dp)
-            Text(startLabel, style = MaterialTheme.typography.titleLarge, color = c.ink, textAlign = TextAlign.Center)
-            Text(
-                if (chosen != null) chosen else stringResource(R.string.start_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = c.soft,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 20.dp).padding(top = 2.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun ActiveCard(shift: Shift, busy: Boolean, onPause: () -> Unit, onResume: () -> Unit, onStop: () -> Unit) {
-    val c = Schifta.colors
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(shift.id, shift.status) {
-        while (true) {
-            now = System.currentTimeMillis()
-            delay(1000)
-        }
-    }
-    val paused = shift.isPaused
-    SoftCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            StatusDot(if (paused) c.pause else c.live, size = 12.dp)
-            Spacer(Modifier.width(10.dp))
-            Text(
-                if (paused) {
-                    stringResource(R.string.paused_since, Fmt.time(shift.openBreakStart))
-                } else {
-                    stringResource(R.string.running_since, Fmt.time(shift.startAt))
-                },
-                style = MaterialTheme.typography.titleMedium,
-                color = c.ink,
-            )
-        }
-        VSpace(8.dp)
-        Text(
-            Fmt.clock(shift.netMs(now)),
-            style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
-            color = c.ink,
-            maxLines = 1,
-        )
-        val detail = listOfNotNull(
-            shift.label?.takeIf { it.isNotBlank() },
-            shift.breakMs(now).takeIf { it >= 60_000 }?.let { stringResource(R.string.break_total, Fmt.duration(it)) },
-        )
-        if (detail.isNotEmpty()) {
-            Text(detail.joinToString(", "), style = MaterialTheme.typography.bodyLarge, color = c.soft)
-        }
-        VSpace(20.dp)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            QuietButton(
-                text = stringResource(if (paused) R.string.resume else R.string.pause),
-                onClick = if (paused) onResume else onPause,
-                modifier = Modifier.weight(1f),
-                enabled = !busy,
-                leading = {
-                    if (paused) {
-                        Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(22.dp))
-                    } else {
-                        PauseGlyph(if (busy) c.faint else c.ink)
-                    }
-                },
-            )
-            PrimaryButton(stringResource(R.string.end_shift), onStop, Modifier.weight(1f), enabled = !busy)
+    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Text(stringResource(R.string.no_site_yet), style = MaterialTheme.typography.titleLarge, color = c.ink)
+        Text(stringResource(R.string.no_site_text), style = MaterialTheme.typography.bodyMedium, color = c.soft, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
+        if (onAddSite != null) {
+            VSpace(8.dp)
+            PrimaryButton(stringResource(R.string.add_site), onAddSite)
         }
     }
 }
@@ -386,59 +480,5 @@ private fun StopSheet(shift: Shift, onDismiss: () -> Unit, onConfirm: (String?, 
         SchiftaField(note, { note = it.take(300) }, stringResource(R.string.note_optional), singleLine = false)
         VSpace(24.dp)
         PrimaryButton(stringResource(R.string.end_now), { onConfirm(condition, note.trim().ifBlank { null }) })
-    }
-}
-
-@Composable
-fun ShiftCard(shift: Shift, showDay: String? = null) {
-    val c = Schifta.colors
-    SoftCard(padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                if (showDay != null) {
-                    Text(showDay, style = MaterialTheme.typography.bodyMedium, color = c.soft)
-                }
-                Text(
-                    stringResource(R.string.time_range, Fmt.time(shift.startAt), Fmt.time(shift.endAt)),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = c.ink,
-                )
-                shift.label?.takeIf { it.isNotBlank() }?.let {
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-            }
-            Spacer(Modifier.width(12.dp))
-            Text(Fmt.duration(shift.netMs()), style = MaterialTheme.typography.titleMedium, color = c.ink)
-        }
-    }
-}
-
-/** [onStart]: startet genau diesen Einsatz, ohne erst ein Objekt zu wählen. */
-@Composable
-fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null) {
-    val c = Schifta.colors
-    SoftCard(padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 16.dp)) {
-        Text(
-            if (entry.endTime.isNullOrBlank()) {
-                stringResource(R.string.time_from, entry.startTime)
-            } else {
-                stringResource(R.string.time_range, entry.startTime, entry.endTime)
-            },
-            style = MaterialTheme.typography.titleMedium,
-            color = c.ink,
-        )
-        Text(entry.title, style = MaterialTheme.typography.bodyLarge, color = c.ink)
-        val extra = listOfNotNull(entry.label?.takeIf { it.isNotBlank() && it != entry.title }, entry.note?.takeIf { it.isNotBlank() })
-        if (extra.isNotEmpty()) {
-            Text(extra.joinToString("\n"), style = MaterialTheme.typography.bodyMedium, color = c.soft)
-        }
-        if (onStart != null) {
-            VSpace(12.dp)
-            QuietButton(
-                text = stringResource(R.string.start_shift),
-                onClick = onStart,
-                leading = { Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(22.dp)) },
-            )
-        }
     }
 }

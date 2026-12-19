@@ -54,7 +54,7 @@ async function priceFor(tarif: Paid, interval: Interval): Promise<string> {
   if (found.data[0]) return found.data[0].id;
   const id = `schifta_${tarif}`;
   const product = await stripe().products.retrieve(id).catch(() => null);
-  if (!product) await stripe().products.create({ id, name: `Schifta ${TARIFE[tarif].name}`, unit_label: "Mitarbeiter", metadata: { app: "schifta" } });
+  if (!product) await stripe().products.create({ id, name: `Stundello ${TARIFE[tarif].name}`, unit_label: "Mitarbeiter", metadata: { app: "schifta" } });
   const price = await stripe().prices.create(
     { product: id, currency: "eur", billing_scheme: "tiered", tiers_mode: "graduated", tiers, recurring: { interval, usage_type: "licensed" }, tax_behavior: "exclusive", lookup_key: key },
     { idempotencyKey: key },
@@ -108,7 +108,7 @@ export async function bookPlan(company: Company, tarif: Paid, interval: Interval
     customer,
     customer_update: { name: "auto", address: "auto" },
     // Einrichtung nur beim ersten Abo dieser Firma.
-    line_items: [{ price, quantity }, ...(company.billing?.subscriptionId ? [] : [{ quantity: 1, price_data: { currency: "eur", unit_amount: cents(EINRICHTUNG_EUR[tarif]), tax_behavior: "exclusive" as const, product_data: { name: `Schifta ${TARIFE[tarif].name}: Einrichtung, einmalig` } } }])],
+    line_items: [{ price, quantity }, ...(company.billing?.subscriptionId ? [] : [{ quantity: 1, price_data: { currency: "eur", unit_amount: cents(EINRICHTUNG_EUR[tarif]), tax_behavior: "exclusive" as const, product_data: { name: `Stundello ${TARIFE[tarif].name}: Einrichtung, einmalig` } } }])],
     ...(rabatt ? { discounts: [{ coupon: await couponFor(rabatt) }] } : {}),
     billing_address_collection: "required",
     tax_id_collection: { enabled: true },
@@ -149,7 +149,7 @@ export async function bookOwnPlan(user: StoredUser, origin: string): Promise<str
   const session = await stripe().checkout.sessions.create({
     mode: "subscription",
     ...(user.eigenesAbo?.customerId ? { customer: user.eigenesAbo.customerId, customer_update: { name: "auto" as const, address: "auto" as const } } : { customer_email: user.email }),
-    line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: cents(proKopf("team") ?? 0), recurring: { interval: "month" }, tax_behavior: "exclusive", product_data: { name: "Schifta Plus, nur für dich" } } }],
+    line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: cents(proKopf("team") ?? 0), recurring: { interval: "month" }, tax_behavior: "exclusive", product_data: { name: "Stundello Plus, nur für dich" } } }],
     billing_address_collection: "required",
     ...(auto ? { automatic_tax: { enabled: true } } : {}),
     subscription_data: { metadata: { person: user.email.toLowerCase() }, ...(!auto && rate ? { default_tax_rates: [rate] } : {}) },

@@ -18,6 +18,7 @@
  * Der Server prüft JEDEN Abschnitt selbst neu (checkRows) — der Client
  * liefert nur Rohzeilen und Entscheidungen.
  */
+import { readSpoken } from "@/lib/import/spoken";
 import { randomUUID } from "crypto";
 import { lookup } from "dns/promises";
 import { isIP } from "net";
@@ -58,7 +59,7 @@ import { currentUser } from "@/lib/session";
 import { putJson } from "@/lib/store";
 import { aiPlanOf } from "@/lib/ai/plan";
 import { takeAiCall, usedToday } from "@/lib/ai/usage";
-import { resolveAiKey } from "@/lib/connectors";
+import { noAiText, resolveAiKey } from "@/lib/connectors";
 import { cleanParts, MAX_TEXT, readTables } from "@/lib/import/vision";
 
 /** Ein volles Foto zu lesen dauert länger als eine normale Anfrage. */
@@ -68,8 +69,8 @@ const MAX_BYTES = 10 * 1024 * 1024;
 
 async function gate() {
   const session = await currentUser();
-  if (!session) return { error: NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 }) };
-  if (session.role !== "lead") return { error: NextResponse.json({ error: "Nur für Admins." }, { status: 403 }) };
+  if (!session) return { error: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) };
+  if (session.role !== "lead") return { error: NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 }) };
   const me = await findUser(session.email);
   const company = me ? await adminCompanyOf(me) : null;
   if (!me || !company) return { error: NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 }) };
@@ -135,7 +136,7 @@ export async function GET(req: Request) {
   if (template) {
     if (!isKind(template)) return NextResponse.json({ error: "Unbekannte Art." }, { status: 400 });
     const rows = templateRows(template);
-    const name = `schifta-vorlage-${KIND_LABEL[template].toLowerCase().replace(/[^a-z]+/g, "-")}`;
+    const name = `stundello-vorlage-${KIND_LABEL[template].toLowerCase().replace(/[^a-z]+/g, "-")}`;
     if (params.get("format") === "xlsx") {
       return new NextResponse(new Uint8Array(buildXlsx(rows, KIND_LABEL[template])), {
         headers: {
@@ -273,9 +274,13 @@ export async function POST(req: Request) {
     if (!parts.length && !text) return NextResponse.json({ error: "Schick mir ein Bild, ein PDF oder Text." }, { status: 400 });
     if (text.length > MAX_TEXT) return NextResponse.json({ error: "Der Text ist sehr lang — bitte in zwei Teilen einfügen." }, { status: 400 });
     const resolved = await resolveAiKey(me.email);
+    // Erzähltes lesen für Team und Objekte auch feste Regeln, wenn es kein Sprachmodell gibt.
+    const spoken = text && !parts.length ? readSpoken(text) : [];
     if (!resolved) {
+      if (spoken.length) return NextResponse.json({ tables: spoken, complete: true });
+      if (text && !parts.length) return NextResponse.json({ error: await noAiText(me.email, "Daraus werde ich noch nicht schlau. Sag zum Beispiel: Im Team sind Anna und Ben. Wir putzen die Praxis Sommer in der Hauptstraße 5 in Landshut."), reason: "no-key" }, { status: 409 });
       return NextResponse.json(
-        { error: "Bilder lesen geht erst mit einem KI-Schlüssel. Excel, CSV und Kalender gehen sofort.", reason: "no-key" },
+        { error: await noAiText(me.email, "Bilder lesen geht erst mit einem KI-Schlüssel. Excel, CSV und Kalender gehen sofort."), reason: "no-key" },
         { status: 409 },
       );
     }
@@ -292,6 +297,7 @@ export async function POST(req: Request) {
       source: typeof body.source === "string" ? body.source.slice(0, 40) : undefined,
       today,
     });
+    if (!read.ok && spoken.length) return NextResponse.json({ tables: spoken, complete: true });
     if (!read.ok) return NextResponse.json({ error: read.error }, { status: read.status });
     return NextResponse.json({ tables: read.tables, complete: read.complete });
   }
@@ -398,5 +404,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, removed, kept });
   }
 
-  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 }

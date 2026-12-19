@@ -3,7 +3,7 @@
 /** Auftrag einstellen: Ort, Arbeit, Zeit, Leute, Geld. Unten steht immer, was es kostet. */
 import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n/client";
-import { GIG_COLOR, GIG_KINDS, gigMinutes, gigPay, type GigKind } from "@/lib/market-data";
+import { GIG_COLOR, GIG_KINDS, gigMinutes, gigPay, type GigKind, type PersonPublic } from "@/lib/market-data";
 import type { JobSite } from "@/lib/types";
 import MarketPlace, { type PlacePick } from "./MarketPlace";
 import type { MarketCall } from "./MarketView";
@@ -12,15 +12,18 @@ import { DateInput, TimeInput } from "./TimeField";
 
 const iso = (n: number) => new Date(Date.now() + n * 864e5).toLocaleDateString("en-CA");
 
-export default function MarketPost({ call, busy, err, onDone }: { call: MarketCall; busy: boolean; err: string; onDone: () => void }) {
+/** Vorgabe beim Ausfall: Objekt und Zeit stehen schon fest. */
+export type CoverNeed = { site: string; date: string; start: string; end: string; event: string; move: string };
+
+export default function MarketPost({ call, busy, err, onDone, ask = [], cover }: { ask?: PersonPublic[]; cover?: CoverNeed; call: MarketCall; busy: boolean; err: string; onDone: () => void }) {
   const { t, locale } = useT();
   const [sites, setSites] = useState<JobSite[]>([]);
   const [siteId, setSiteId] = useState("");
   const [place, setPlace] = useState<PlacePick | null>(null);
   const [kind, setKind] = useState<GigKind>("unterhalt");
-  const [date, setDate] = useState(iso(1));
-  const [start, setStart] = useState("17:00");
-  const [end, setEnd] = useState("20:00");
+  const [date, setDate] = useState(cover?.date || iso(1));
+  const [start, setStart] = useState(cover?.start || "17:00");
+  const [end, setEnd] = useState(cover?.end || "20:00");
   const [spots, setSpots] = useState(1);
   const [type, setType] = useState<"stunde" | "fest">("stunde");
   const [amount, setAmount] = useState("22");
@@ -28,7 +31,8 @@ export default function MarketPost({ call, busy, err, onDone }: { call: MarketCa
   const [material, setMaterial] = useState(true);
   const [note, setNote] = useState("");
   useEffect(() => {
-    void fetch("/api/company", { cache: "no-store" }).then((r) => r.json()).then((d) => { const l = (d.company?.sites || []) as JobSite[]; setSites(l); setSiteId((s) => s || l[0]?.id || ""); }).catch(() => undefined);
+    void fetch("/api/company", { cache: "no-store" }).then((r) => r.json()).then((d) => { const l = (d.company?.sites || []) as JobSite[]; setSites(l); setSiteId((s) => s || (cover && l.find((x) => x.name.trim().toLowerCase() === cover.site.trim().toLowerCase())?.id) || l[0]?.id || ""); }).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const n = Number(amount.replace(",", ".")) || 0;
   const g = { start, end, pay: { type, amount: n } };
@@ -37,6 +41,7 @@ export default function MarketPost({ call, busy, err, onDone }: { call: MarketCa
   return (
     <div className="mk-form">
       <h2>{t("mk.post")}</h2>
+      {ask.length > 0 && <p className="mk-lead">{t("mk.pp.for", { names: ask.map((p) => p.name).join(", ") })}</p>}
       <h3>{t("mk.where")}</h3>
       <div className="mk-sites">
         {sites.map((s) => <button key={s.id} type="button" aria-pressed={siteId === s.id} onClick={() => { setSiteId(s.id); setPlace(null); }}><ObjectIcon name={s.name} size={38} /><b>{s.name}</b></button>)}
@@ -69,7 +74,8 @@ export default function MarketPost({ call, busy, err, onDone }: { call: MarketCa
 
       {(err || low) && <p className="sd-err" role="alert">{err || t("mk.po.low")}</p>}
       <div className="mk-cost"><span>{t(spots === 1 ? "mk.po.sum1" : "mk.po.sumN", { n: spots, each: eur(each) })}</span><b>{eur(each * spots)}</b></div>
-      <button type="button" className="mk-go" disabled={busy || low || !n || (!siteId && !place)} onClick={async () => { if (await call({ action: "post", siteId: siteId || undefined, place, kind, date, start, end, spots, pay: { type, amount: n }, mode, material, note })) onDone(); }}>{t("mk.po.go")}</button>
+      <p className="mk-legal">{t("mk.dl.lead")}</p>
+      <button type="button" className="mk-go" disabled={busy || low || !n || (!siteId && !place)} onClick={async () => { if (await call({ action: "post", siteId: siteId || undefined, place, kind, date, start, end, spots, pay: { type, amount: n }, mode, material, note, agree: true, ...(ask.length ? { ask: ask.map((p) => p.key) } : {}), ...(cover ? { cover: { event: cover.event, move: cover.move } } : {}) })) onDone(); }}>{t("mk.po.go")}</button>
     </div>
   );
 }

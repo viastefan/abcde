@@ -1,3 +1,4 @@
+import { rateOn } from "@/lib/wage-terms";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
@@ -32,6 +33,7 @@ const OWN = [
   ["city", "Ort", 80],
   ["emergencyName", "Notfall-Kontakt", 80],
   ["emergencyPhone", "Notfall-Telefon", 30],
+  ["about", "Satz über dich", 140],
 ] as const;
 
 function profileOf(me: StoredUser) {
@@ -45,19 +47,20 @@ function profileOf(me: StoredUser) {
     city: me.city || "",
     emergencyName: me.emergencyName || "",
     emergencyPhone: me.emergencyPhone || "",
+    about: me.about || "",
     startDate: me.startDate || null,
     weeklyHours: me.weeklyHours ?? null,
     vacationDays: me.vacationDays ?? null,
     qualifications: me.qualifications || [],
-    hourlyRate: me.payroll?.hourlyRate ?? null,
+    hourlyRate: rateOn(me.payroll) ?? null,
   };
 }
 
 export async function GET() {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
   return NextResponse.json({
     me: {
@@ -74,9 +77,9 @@ export async function GET() {
 /** { name?, avatar? (Data-URL), phone?, street?, … } — fehlende Werte ändern nichts. */
 export async function PATCH(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const body = await req.json().catch(() => ({}));
   const changed: string[] = [];
 

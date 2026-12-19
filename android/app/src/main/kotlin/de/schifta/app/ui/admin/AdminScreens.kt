@@ -1,18 +1,30 @@
 package de.schifta.app.ui.admin
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.painterResource
+import de.schifta.app.ui.components.PrimaryButton
+import de.schifta.app.ui.components.QuietButton
+import de.schifta.app.ui.home.QuickAccess
+import de.schifta.app.ui.home.ShiftSection
+import de.schifta.app.ui.home.TasksPeek
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import de.schifta.app.ui.components.PersonSheet
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,22 +34,18 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.schifta.app.R
 import de.schifta.app.core.Fmt
-import de.schifta.app.core.JobSite
-import de.schifta.app.core.Member
 import de.schifta.app.core.OverviewMember
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.components.Avatar
 import de.schifta.app.ui.components.EmptyState
-import de.schifta.app.ui.components.NavRow
-import de.schifta.app.ui.components.Page
 import de.schifta.app.ui.components.ResourceList
-import de.schifta.app.ui.components.RowGroup
 import de.schifta.app.ui.components.SectionTitle
 import de.schifta.app.ui.components.SoftCard
 import de.schifta.app.ui.components.StatusDot
 import de.schifta.app.ui.home.HomeHeader
 import de.schifta.app.ui.theme.Schifta
+import de.schifta.app.ui.web.Area
 
 /** Start der Leitung: wer arbeitet gerade (GET /api/admin/overview). */
 @Composable
@@ -45,58 +53,46 @@ fun OverviewScreen(
     vm: MainViewModel,
     profile: ProfileResponse,
     onSettings: () -> Unit,
-    onOwnShift: () -> Unit,
-    onTeam: () -> Unit,
-    onSites: () -> Unit,
+    onInbox: () -> Unit,
+    onTasks: () -> Unit,
+    onArea: (Area) -> Unit,
     onChat: (String) -> Unit,
+    onAven: () -> Unit,
 ) {
     val c = Schifta.colors
     val myEmail = profile.me?.email.orEmpty()
+    var person by remember { mutableStateOf<Triple<String, String, String?>?>(null) }
+    person?.let { (mail, who, photo) -> PersonSheet(vm, mail, who, photo, onChat = { onChat(mail) }) { person = null } }
     ResourceList(vm.overview, title = null, onRefresh = { vm.refreshHome(isLead = true) }) { overview ->
         item(key = "head") {
-            Column(Modifier.padding(top = 16.dp, bottom = 10.dp)) {
-                HomeHeader(profile.me?.name.orEmpty(), onSettings)
+            Column(Modifier.padding(top = 12.dp, bottom = 12.dp)) { HomeHeader(vm, profile, onSettings, onInbox, onAven) }
+        }
+        // Reihenfolge wie auf dem iPhone: Heute, Aufgaben, Schnellzugriff, wer gerade arbeitet.
+        item(key = "shift") { Column { ShiftSection(vm, onAddSite = { onArea(Area.OBJECTS) }, onSpecial = { onArea(Area.SPECIAL) }) } }
+        item(key = "tasks") { Column(Modifier.padding(top = 22.dp)) { TasksPeek(vm, isLead = true, onTasks) } }
+        item(key = "quick") {
+            Column(Modifier.padding(top = 22.dp)) {
+                QuickAccess(listOf(Area.WALK, Area.ABSENCES, Area.MATERIALS, Area.INCIDENTS, Area.FORMS, Area.PLANNING, Area.APPROVALS, Area.CONTRACTS, Area.INVOICES, Area.DOCUMENTS, Area.EARNINGS, Area.INSPECTIONS, Area.KEYS), onArea)
             }
         }
-        val members = overview.members
-        val present = overview.summary?.present ?: members.count { it.active != null }
-        val total = overview.summary?.total ?: members.size
-        item(key = "summary") {
-            SoftCard(color = c.accentSoft) {
-                Text(
-                    stringResource(R.string.overview_present, present, total),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = c.ink,
-                )
-                Text(stringResource(R.string.overview_hint), style = MaterialTheme.typography.bodyLarge, color = c.soft)
-            }
-        }
-        if (members.isEmpty()) {
-            item(key = "empty") { EmptyState(stringResource(R.string.team_empty_title), text = stringResource(R.string.team_empty_text)) }
-        }
-        // Wer arbeitet, steht oben; dann Pause; dann der Rest nach Namen.
-        val sorted = members.sortedWith(compareBy({ if (it.active == null) 2 else if (it.active.status == "paused") 1 else 0 }, { it.name.lowercase() }))
-        items(sorted.size, key = { "m-" + sorted[it].email }) { i ->
-            val m = sorted[i]
-            OverviewRow(m, onClick = if (m.email.equals(myEmail, ignoreCase = true)) null else ({ onChat(m.email) }))
-        }
-        item(key = "links") {
-            RowGroup(Modifier.padding(top = 14.dp)) {
-                NavRow(stringResource(R.string.my_shift), onOwnShift, icon = Icons.Filled.PlayArrow)
-                NavRow(stringResource(R.string.team_title), onTeam, icon = Icons.Filled.Person)
-                NavRow(stringResource(R.string.sites_title), onSites, icon = Icons.Filled.Place)
+        val working = overview.members.filter { it.active != null }.sortedWith(compareBy({ if (it.active?.status == "paused") 1 else 0 }, { it.name.lowercase() }))
+        if (working.isNotEmpty()) {
+            item(key = "working") { SectionTitle(stringResource(R.string.working_now), Modifier.padding(top = 24.dp, bottom = 4.dp)) }
+            items(working.size, key = { "m-" + working[it].email }) { i ->
+                val m = working[i]
+                OverviewRow(m, onClick = if (m.email.equals(myEmail, ignoreCase = true)) null else ({ person = Triple(m.email, m.name, m.avatarUrl) }))
             }
         }
     }
 }
 
 @Composable
-private fun OverviewRow(m: OverviewMember, onClick: (() -> Unit)?) {
+private fun OverviewRow(m: OverviewMember, news: Boolean = false, onClick: (() -> Unit)?) {
     val c = Schifta.colors
     val active = m.active
     SoftCard(onClick = onClick, padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Avatar(m.name.ifBlank { m.email })
+            Avatar(m.name.ifBlank { m.email }, photo = m.avatarUrl)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(m.name.ifBlank { m.email }, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -135,81 +131,75 @@ private fun OverviewRow(m: OverviewMember, onClick: (() -> Unit)?) {
                     )
                 }
             }
+            if (news) StatusDot(c.accent, size = 12.dp)
         }
     }
 }
 
+/** Team: wer arbeitet, steht oben. Antippen öffnet den Chat. */
 @Composable
-private fun roleLabel(m: Member): String = stringResource(
-    when {
-        m.memberRole == "admin" || m.role == "lead" -> R.string.role_lead
-        m.memberRole == "client" -> R.string.role_client
-        else -> R.string.role_worker
-    },
-)
-
-/** Team: alle Personen der Firma (GET /api/company). Antippen öffnet den Chat. */
-@Composable
-fun TeamPage(vm: MainViewModel, myEmail: String, onClose: () -> Unit, onChat: (String) -> Unit) {
+fun TeamScreen(vm: MainViewModel, myEmail: String, onChat: (String) -> Unit) {
     val c = Schifta.colors
-    Page(stringResource(R.string.team_title), onClose = onClose, scroll = false) {
-        ResourceList(vm.company, title = null, statusBarInset = false) { company ->
-            if (company.members.isEmpty()) {
-                item(key = "empty") { EmptyState(stringResource(R.string.team_empty_title), text = stringResource(R.string.team_empty_text)) }
-            }
-            items(company.members.size, key = { "tm-" + company.members[it].email }) { i ->
-                val m = company.members[i]
-                val self = m.email.equals(myEmail, ignoreCase = true)
-                SoftCard(onClick = if (self) null else ({ onChat(m.email) }), padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
+    val chats by vm.chats.data.collectAsStateWithLifecycle()
+    val unread = chats?.conversations.orEmpty().associate { it.person.email.lowercase() to it.unread }
+    val room = chats?.conversations.orEmpty().firstOrNull { it.person.email.startsWith("room:") }
+    var person by remember { mutableStateOf<Triple<String, String, String?>?>(null) }
+    person?.let { (mail, who, photo) -> PersonSheet(vm, mail, who, photo, onChat = { onChat(mail) }) { person = null } }
+    ResourceList(
+        vm.overview,
+        title = stringResource(R.string.team_title),
+        onRefresh = {
+            vm.overview.refresh()
+            vm.chats.refresh()
+        },
+    ) { overview ->
+        room?.let { r ->
+            item(key = "room") {
+                SoftCard(onClick = { onChat(r.person.email) }, padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Avatar(m.name.ifBlank { m.email })
+                        Image(painterResource(R.drawable.i3d_chat), contentDescription = null, modifier = Modifier.size(48.dp))
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(m.name.ifBlank { m.email }, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(roleLabel(m), style = MaterialTheme.typography.bodyMedium, color = c.soft)
-                            Text(m.email, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(r.person.name, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(r.lastMessage?.body ?: stringResource(R.string.chat_no_messages), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
+                        if (r.unread > 0) StatusDot(c.accent, size = 12.dp)
                     }
                 }
             }
+        }
+        val people = overview.members.sortedWith(compareBy({ if (it.active == null) 2 else if (it.active.status == "paused") 1 else 0 }, { it.name.lowercase() }))
+        if (people.isEmpty()) {
+            item(key = "empty") { EmptyState(stringResource(R.string.team_empty_title), text = stringResource(R.string.team_empty_text), icon = R.drawable.i3d_team) }
+        }
+        items(people.size, key = { "tm-" + people[it].email }) { i ->
+            val m = people[i]
+            OverviewRow(m, news = (unread[m.email.lowercase()] ?: 0) > 0, onClick = if (m.email.equals(myEmail, ignoreCase = true)) null else ({ person = Triple(m.email, m.name, m.avatarUrl) }))
         }
     }
 }
 
-/** Objekte: Einsatzorte der Firma (GET /api/company, ergänzt um GET /api/sites). */
+/** Objekte: sofort da, auch ohne Netz. Ein Tipp öffnet das Objekt. */
 @Composable
-fun SitesPage(vm: MainViewModel, onClose: () -> Unit) {
-    val c = Schifta.colors
-    val extra by vm.sites.data.collectAsStateWithLifecycle()
-    Page(stringResource(R.string.sites_title), onClose = onClose, scroll = false) {
-        ResourceList(vm.company, title = null, statusBarInset = false, onRefresh = { vm.company.refresh(); vm.sites.refresh() }) { company ->
-            // Zwei Quellen, ein Objekt: Radius und Adresse aus der Firma, Notiz aus der Objekt-Akte.
-            val byName = LinkedHashMap<String, JobSite>()
-            company.company?.sites.orEmpty().forEach { byName[it.name.trim().lowercase()] = it }
-            extra.orEmpty().forEach { s ->
-                val key = s.name.trim().lowercase()
-                val known = byName[key]
-                byName[key] = if (known == null) s else known.copy(address = known.address ?: s.address, note = known.note ?: s.note)
-            }
-            val sites = byName.values.filter { it.name.isNotBlank() }.sortedBy { it.name.lowercase() }
-            if (sites.isEmpty()) {
-                item(key = "empty") { EmptyState(stringResource(R.string.sites_empty_title), text = stringResource(R.string.sites_empty_text)) }
-            }
-            items(sites.size, key = { "s-" + sites[it].name }) { i ->
-                val s = sites[i]
-                SoftCard(padding = PaddingValues(horizontal = 20.dp, vertical = 16.dp)) {
-                    Text(s.name, style = MaterialTheme.typography.titleMedium, color = c.ink)
-                    s.address?.takeIf { it.isNotBlank() }?.let {
-                        Text(it, style = MaterialTheme.typography.bodyMedium, color = c.soft)
-                    }
-                    s.radiusM?.takeIf { it > 0 }?.let {
-                        Text(stringResource(R.string.site_radius, Math.round(it).toInt()), style = MaterialTheme.typography.bodyMedium, color = c.soft)
-                    }
-                    s.note?.takeIf { it.isNotBlank() }?.let {
-                        Text(it, style = MaterialTheme.typography.bodyMedium, color = c.soft)
-                    }
-                }
+fun SitesScreen(vm: MainViewModel, onSite: (String) -> Unit, onAll: () -> Unit) {
+    val team by vm.overview.data.collectAsStateWithLifecycle()
+    var photoOf by rememberSaveable { mutableStateOf<String?>(null) }
+    photoOf?.let { SitePhotoSheet(vm, it) { photoOf = null } }
+    LaunchedEffect(Unit) { vm.looks.refresh() }
+    ResourceList(vm.company, title = stringResource(R.string.sites_title)) { data ->
+        val sites = data.company?.sites.orEmpty().filter { it.name.isNotBlank() }.sortedBy { it.name.lowercase() }
+        if (sites.isEmpty()) {
+            item(key = "empty") {
+                EmptyState(stringResource(R.string.no_site_yet), icon = R.drawable.i3d_objekte)
+                PrimaryButton(stringResource(R.string.add_site), onAll)
             }
         }
+        items(sites.size, key = { "s-" + (sites[it].id ?: sites[it].name) }) { i ->
+            val site = sites[i]
+            val here = team?.members.orEmpty().filter { m -> m.active != null && (m.active.site?.name ?: m.active.label).orEmpty().trim().equals(site.name.trim(), ignoreCase = true) }
+            SiteCard(site, here, onOpen = { site.id?.let(onSite) ?: onAll() }, onPhoto = { photoOf = site.name })
+            Spacer(Modifier.height(6.dp))
+        }
+        if (sites.isNotEmpty()) item(key = "add") { QuietButton(stringResource(R.string.add_site), onAll, Modifier.fillMaxWidth().padding(top = 8.dp)) }
     }
 }

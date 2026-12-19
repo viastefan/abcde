@@ -25,7 +25,7 @@ function dateDe(iso: string): string {
 /** Session-Bericht als PDF ansehen/herunterladen (?id=…). */
 export async function GET(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const id = new URL(req.url).searchParams.get("id") || "";
   const shift = await ownShift(user.email, id);
   if (!shift) return NextResponse.json({ error: "Schicht nicht gefunden." }, { status: 404 });
@@ -49,7 +49,7 @@ export async function GET(req: Request) {
  */
 export async function POST(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const id = String(body.id || "");
   const to = String(body.to || "").trim();
@@ -80,7 +80,7 @@ export async function POST(req: Request) {
   });
   if (!sent) {
     return NextResponse.json(
-      { error: "Versand ausstehend — der Mail-Schlüssel ist im Projekt noch nicht hinterlegt.", pending: true },
+      { error: "Die Mail ist noch nicht raus. Sie wird gesendet, sobald der Versand wieder geht.", pending: true },
       { status: 503 },
     );
   }

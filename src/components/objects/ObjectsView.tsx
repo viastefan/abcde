@@ -193,26 +193,36 @@ export function ObjectCard({ row, onOpen }: { row: ObjectRow; onOpen: () => void
         <span className="oc2-name">{row.name}</span>
         <span className="oc2-sub">{[row.city, row.customer].filter(Boolean).join(", ") || "Adresse ergänzen"}</span>
 
-        {live.length > 0 ? (
-          <span className="oc2-people">
-            {live.slice(0, 3).map((p) => (
-              <span key={p.email} className="oc2-person">
-                <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={34} noMenu />
-                <span className="oc2-pname">{p.name.split(" ")[0]}</span>
-                <span className="oc2-since">{p.paused ? "Pause" : `seit ${hm(p.startAt)}`}</span>
-              </span>
+        {warn.length > 0 && (
+          <span className="obj-tags oc2-warn">
+            {warn.map((w) => (
+              <Tag key={w} tone="warn">
+                {w}
+              </Tag>
             ))}
-            {live.length > 3 && <span className="oc2-since">+{live.length - 3} weitere</span>}
           </span>
-        ) : null}
-        {(row.crew || []).some((p) => !live.some((l) => l.email === p.email)) ? (
-          <span className="oc2-stack">
-            {(row.crew || []).filter((p) => !live.some((l) => l.email === p.email)).slice(0, 4).map((p) => (
-              <Avatar key={p.email} name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={30} noMenu />
-            ))}
-            {row.team > 4 && <span className="oc2-more">+{row.team - 4}</span>}
-          </span>
-        ) : null}
+        )}
+
+        <span className="oc2-crew">
+          {(() => {
+            const rest = (row.crew || []).filter((p) => !live.some((l) => l.email === p.email));
+            const all = [...live.map((p) => ({ ...p, on: true })), ...rest.map((p) => ({ ...p, on: false }))];
+            if (all.length === 0) return <span className="oc2-none">Noch niemand eingeteilt</span>;
+            return (
+              <>
+                <span className="oc2-stack">
+                  {all.slice(0, 5).map((p) => (
+                    <span key={p.email} className={p.on ? "oc2-on" : undefined}>
+                      <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={32} noMenu />
+                    </span>
+                  ))}
+                  {all.length > 5 && <span className="oc2-more">+{all.length - 5}</span>}
+                </span>
+                {live.length > 0 && <span className="oc2-since">{live.length === 1 ? `${live[0].name.split(" ")[0]} seit ${hm(live[0].startAt)}` : `${live.length} vor Ort`}</span>}
+              </>
+            );
+          })()}
+        </span>
 
         <span className="oc2-facts">
           <span>
@@ -229,15 +239,6 @@ export function ObjectCard({ row, onOpen }: { row: ObjectRow; onOpen: () => void
           </span>
         </span>
 
-        {warn.length > 0 && (
-          <span className="obj-tags oc2-warn">
-            {warn.map((w) => (
-              <Tag key={w} tone="warn">
-                {w}
-              </Tag>
-            ))}
-          </span>
-        )}
       </span>
     </button>
   );

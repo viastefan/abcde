@@ -1,6 +1,6 @@
 /**
  * KI-Meldungen (13.12.2026): Was eine verbundene KI (Claude, Codex,
- * Muse, ChatGPT, Cursor …) über den MCP-Konnektor in Schifta tut, steht
+ * Muse, ChatGPT, Cursor …) über den MCP-Konnektor in Stundello tut, steht
  * als Meldung im Dashboard. Zwei Arten:
  *   - „aktion“: jede verändernde Werkzeug-Aktion, automatisch erfasst.
  *   - „bericht“: die KI hält selbst fest, was umgesetzt wurde, und kann

@@ -2,7 +2,7 @@ import { regionOf } from "@/lib/region-server";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser, saveUser } from "@/lib/auth";
-import { companyMembers, companyOfUser, findMember } from "@/lib/company";
+import { companyMembers, companyOfUser, findMember, saveCompanySickNote } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { absencePath, listAbsences } from "@/lib/planning";
 import { createAbsence } from "@/lib/shift-request";
@@ -46,9 +46,9 @@ async function accountOf(all: Absence[], user: StoredUser, company: Company): Pr
 
 async function context() {
   const session = await currentUser();
-  if (!session) return { error: NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 }) };
+  if (!session) return { error: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) };
   const me = await findUser(session.email);
-  if (!me) return { error: NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 }) };
+  if (!me) return { error: NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 }) };
   const company = await companyOfUser(me);
   return { session, me, company };
 }
@@ -101,6 +101,7 @@ export async function GET(req: Request) {
   }
   return NextResponse.json({
     company: { id: company.id, name: company.name },
+    sickNoteFromDay: company.sickNoteFromDay || 0,
     me: { email: me.email, name: me.name, role: me.role },
     absences,
     vacation: await accountOf(all, me, company),
@@ -132,12 +133,27 @@ export async function PATCH(req: Request) {
   const ctx = await context();
   if ("error" in ctx) return ctx.error;
   const { me, company } = ctx;
-  if (!company) return NextResponse.json({ error: "Keine Firma gefunden." }, { status: 400 });
+  if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   const body = await req.json().catch(() => ({}));
   const action = String(body.action || "");
 
+  if (action === "sickNote") {
+    if (me.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
+    const day = Number(body.fromDay);
+    if (!Number.isInteger(day) || day < 0 || day > 14) return NextResponse.json({ error: "Wähle Aus oder einen Tag von 1 bis 14." }, { status: 400 });
+    const saved = await saveCompanySickNote(company, day);
+    await recordAudit({
+      actorEmail: me.email,
+      actorName: me.name,
+      targetEmail: me.email,
+      action: "absence.sickNote",
+      summary: day ? `Krankenschein wird verlangt ab dem ${day}. Krankheitstag` : "Krankenschein wird nicht mehr verlangt",
+    });
+    return NextResponse.json({ ok: true, sickNoteFromDay: saved.sickNoteFromDay || 0 });
+  }
+
   if (action === "vacationDays") {
-    if (me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    if (me.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
     const email = String(body.email || "").trim().toLowerCase();
     const days = typeof body.days === "number" ? body.days : Number(body.days);
     if (!email || !Number.isFinite(days) || days < 0 || days > 366) {
@@ -186,7 +202,7 @@ export async function PATCH(req: Request) {
   }
 
   if (action === "decide") {
-    if (me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    if (me.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
     const decision = body.decision === "genehmigt" || body.decision === "abgelehnt" ? body.decision : undefined;
     if (!decision) return NextResponse.json({ error: "Entscheidung fehlt." }, { status: 400 });
     if (absence.status !== "beantragt") {
@@ -226,5 +242,5 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ absence: updated });
   }
 
-  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 }

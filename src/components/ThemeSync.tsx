@@ -50,14 +50,26 @@ export default function ThemeSync() {
       const size = l.getAttribute("sizes")?.split("x")[0];
       const next = app
         ? l.type === "image/svg+xml"
-          ? "/favicon-app.svg?v=65"
-          : `/icons/fav-app-${size === "48" ? 48 : size === "16" ? 16 : 32}.png?v=65`
+          ? "/favicon-app.svg?v=83"
+          : `/icons/fav-app-blue-${size === "48" ? 48 : size === "16" ? 16 : 32}.png?v=83`
         : l.dataset.siteHref;
       if (l.getAttribute("href") !== next) l.setAttribute("href", next);
     }
   }, [pathname]);
 
   useEffect(() => {
+    // Website (Stefan, 16.12.2026): KEINE Farbe fuer Statusleiste/Browserleiste
+    // (iOS Safari, Android). Ohne theme-color nimmt der Browser den Seiteninhalt
+    // durchscheinend; sonst blieb unten ein dunkler Balken bei hellem System-Modus.
+    if (isSitePath(pathname)) {
+      // Nicht entfernen, nur unwirksam machen: React verwaltet das Meta-Tag selbst und stolperte beim
+      // Seitenwechsel über das fehlende Element („removeChild of null", 17.12.2026).
+      const strip = () => document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("name", "theme-color-aus"));
+      strip();
+      const mo0 = new MutationObserver(strip);
+      mo0.observe(document.head, { childList: true });
+      return () => mo0.disconnect();
+    }
     // Next legt das theme-color-Meta beim Rendern gelegentlich NEU an
     // (Metadata aus layout.tsx). Darum hier nie ein Element merken,
     // sondern jedes Mal alle passenden Metas setzen — sonst schreibt die
@@ -144,7 +156,7 @@ export default function ThemeSync() {
       const paper = getComputedStyle(document.documentElement).getPropertyValue("--color-paper").trim();
       meta!.setAttribute(
         "content",
-        paper || (document.documentElement.classList.contains("dark") ? "#161513" : "#ffffff"),
+        paper || (document.documentElement.classList.contains("dark") ? "#03060f" : "#ffffff"),
       );
     };
     const schedule = () => {

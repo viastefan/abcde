@@ -1,6 +1,6 @@
-# Schifta für den Mac (.dmg)
+# Stundello für den Mac (.dmg)
 
-Ein eigenes Fenster auf die Schifta-App (Electron), als signierte und von
+Ein eigenes Fenster auf die Stundello-App (Electron), als signierte und von
 Apple beglaubigte `.dmg`. Ohne Signatur und Beglaubigung blockiert macOS
 die App beim Öffnen, deshalb wird die Datei nur so veröffentlicht.
 
@@ -21,7 +21,7 @@ export CSC_KEY_PASSWORD='…'
 export APPLE_ID='deine@apple-id'
 export APPLE_APP_SPECIFIC_PASSWORD='…'
 export APPLE_TEAM_ID='XXXXXXXXXX'
-npm run dist          # ergibt dist/Schifta-1.0.0-universal.dmg
+npm run dist          # ergibt dist/Stundello-1.0.0-universal.dmg
 ```
 
 `npm start` öffnet die App ohne Bauen zum Ausprobieren.
@@ -37,5 +37,5 @@ sie an ein Release.
 
 Die Adresse der fertigen `.dmg` in Vercel als
 `NEXT_PUBLIC_DESKTOP_DMG_URL` eintragen. Dann zeigt `/download` die Taste
-„Für Mac laden (.dmg)“. Bis dahin installiert die Seite Schifta aus dem
+„Für Mac laden (.dmg)“. Bis dahin installiert die Seite Stundello aus dem
 Browser als App im Dock.

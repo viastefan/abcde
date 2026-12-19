@@ -18,6 +18,8 @@ data class GeoPoint(
     val lng: Double = 0.0,
     val accuracy: Double? = null,
     val at: String? = null,
+    /** Künstlicher Standort (Fake-GPS) erkannt. */
+    val simulated: Boolean? = null,
 )
 
 @Serializable
@@ -70,10 +72,10 @@ data class Shift(
         return sum
     }
 
-    fun breakMs(nowMs: Long = System.currentTimeMillis()): Long = periodsMs(breaks, nowMs)
+    fun breakMs(nowMs: Long = ServerClock.now()): Long = periodsMs(breaks, nowMs)
 
     /** Netto-Arbeitszeit: Brutto minus Pausen minus Fahrzeit — dieselbe Rechnung wie `netMs` im Web. */
-    fun netMs(nowMs: Long = System.currentTimeMillis()): Long {
+    fun netMs(nowMs: Long = ServerClock.now()): Long {
         val start = Fmt.millis(startAt) ?: return 0L
         val end = Fmt.millis(endAt) ?: nowMs
         return (end - start - periodsMs(breaks, nowMs) - periodsMs(drives, nowMs)).coerceAtLeast(0L)
@@ -153,11 +155,19 @@ data class JobSite(
     val radiusM: Double? = null,
 )
 
+/** Aussehen eines Objekts (GET /api/sites): Farbe, Zeichen, Bild. */
+@Serializable data class SiteRecord(val name: String = "", val icon: String? = null, val color: String? = null, val imageUrl: String? = null)
+@Serializable data class SiteResponse(val site: SiteRecord = SiteRecord())
+@Serializable data class SitesResponse(val sites: List<SiteRecord> = emptyList())
+
 @Serializable
 data class CompanyInfo(
     val id: String = "",
     val name: String = "",
     val ownerEmail: String? = null,
+    val meinTarif: String? = null,
+    /** "firma" = der Tarif kommt von der Firma, man zahlt nichts. */
+    val tarifVon: String? = null,
     val sites: List<JobSite>? = null,
 )
 
@@ -169,6 +179,7 @@ data class Member(
     val role: String? = null,
     /** "worker" | "client" | "admin" */
     val memberRole: String? = null,
+    val avatarUrl: String? = null,
 )
 
 @Serializable
@@ -179,39 +190,61 @@ data class CompanyResponse(
     val members: List<Member> = emptyList(),
 )
 
-@Serializable data class SitesResponse(val sites: List<JobSite> = emptyList())
-
 @Serializable
 data class Me(
     val name: String = "",
     val email: String = "",
     val role: String? = null,
     val memberRole: String? = null,
+    val avatarUrl: String? = null,
+    /** Ein Satz über sich, steht auf der Profilkarte. */
+    val about: String = "",
+    val phone: String = "",
 ) {
     /** Leitung = Rolle „lead" (wie `user.role === "lead"` in den Routen). */
     val isLead: Boolean get() = role == "lead"
+
+    /** Auftraggeber: sieht nur seine Objekte. */
+    val isClient: Boolean get() = !isLead && memberRole == "client"
 }
 
+@Serializable data class GreetingResponse(val text: String? = null)
 @Serializable data class CompanyRef(val id: String = "", val name: String = "")
+@Serializable
+data class ProfileCardData(
+    val email: String = "", val name: String = "", val avatarUrl: String? = null, val role: String = "worker", val company: String = "",
+    val since: String? = null, val monthMinutes: Int = 0, val shifts: Int = 0, val working: Boolean = false, val phone: String? = null,
+    val about: String? = null, val stars: Double? = null,
+)
+@Serializable data class ProfileCardResponse(val card: ProfileCardData? = null)
 @Serializable data class ProfileResponse(val me: Me? = null, val company: CompanyRef? = null)
 
 // ── Chat (/api/chat) ────────────────────────────────────────────────────
 
 @Serializable
-data class Person(val name: String = "", val email: String = "", val role: String? = null)
+data class Person(val name: String = "", val email: String = "", val role: String? = null, val avatarUrl: String? = null)
 
 @Serializable
 data class LastMessage(val body: String = "", val createdAt: String? = null, val fromEmail: String? = null)
 
 @Serializable
-data class Conversation(val person: Person = Person(), val lastMessage: LastMessage? = null, val unread: Int = 0)
+data class Conversation(val person: Person = Person(), val lastMessage: LastMessage? = null, val unread: Int = 0, val blocked: Boolean = false)
 
 @Serializable
 data class ChatOverview(
     val company: CompanyRef? = null,
     val conversations: List<Conversation> = emptyList(),
     val totalUnread: Int = 0,
+    /** Chat-Regeln bestätigt. Ohne Antwort des Servers gilt ja, damit nichts aufblitzt. */
+    val rules: Boolean = true,
 )
+
+@Serializable
+data class ChatFile(val id: String = "", val name: String = "", val type: String = "", val size: Long = 0) {
+    val isImage: Boolean get() = type.startsWith("image/")
+}
+
+@Serializable data class ChatFileResponse(val file: ChatFile? = null)
 
 @Serializable
 data class ChatMessage(
@@ -222,6 +255,10 @@ data class ChatMessage(
     val body: String = "",
     val createdAt: String = "",
     val readAt: String? = null,
+    val files: List<ChatFile> = emptyList(),
+    val place: GeoPoint? = null,
+    /** Nach einer Meldung von der Leitung entfernt. */
+    val removedAt: String? = null,
 )
 
 @Serializable
@@ -229,7 +266,25 @@ data class ChatThread(
     val me: Person? = null,
     val partner: Person? = null,
     val messages: List<ChatMessage> = emptyList(),
+    val blocked: Boolean = false,
 )
+
+/** Gemeldete Nachricht (GET /api/chat/safety, nur Leitung). */
+@Serializable
+data class ChatReport(
+    val id: String = "",
+    val fromName: String = "",
+    val text: String = "",
+    val reason: String = "",
+    val note: String? = null,
+    val byName: String = "",
+    val status: String = "",
+)
+
+@Serializable
+data class ChatSafety(val rules: Boolean = true, val reports: List<ChatReport> = emptyList())
+
+@Serializable data class ReportDone(val support: Boolean = false)
 
 @Serializable data class ChatSendResponse(val message: ChatMessage? = null)
 
@@ -276,6 +331,7 @@ data class OverviewMember(
     val name: String = "",
     val email: String = "",
     val memberRole: String? = null,
+    val avatarUrl: String? = null,
     val active: OverviewActive? = null,
     val todayShifts: List<OverviewShift> = emptyList(),
     val todayPlan: List<OverviewPlan> = emptyList(),
@@ -293,4 +349,24 @@ data class AdminOverview(
 
 // ── Hüllen ──────────────────────────────────────────────────────────────
 
+@Serializable data class ProvidersResponse(val google: Boolean = false)
 @Serializable data class OkResponse(val ok: Boolean? = null, val created: Boolean? = null, val message: String? = null)
+
+// ── Aven (/api/ai/ask) ──────────────────────────────────────────────
+
+@Serializable data class AiPlanInfo(val tarif: String? = null, val name: String? = null, val dailyLimit: Int? = null)
+@Serializable data class AiStatus(val plan: AiPlanInfo? = null, val usedToday: Int? = null, val model: Boolean = false, val askConsent: Boolean = false)
+@Serializable data class AiStep(val label: String = "", val warnings: List<String> = emptyList())
+@Serializable data class AiReply(val reply: String? = null, val pendingId: String? = null, val pending: List<AiStep> = emptyList())
+
+/** Eine Zeile im Gespräch mit Aven. [retry]: Frage, die nicht durchging. */
+@Serializable data class AvenLine(val mine: Boolean, val text: String, val files: Int = 0, val retry: String? = null, val reported: Boolean = false)
+
+// ── KI verbinden (/api/connectors) ──────────────────────────────────
+
+@Serializable data class AiToken(val id: String, val label: String = "", val lastUsedAt: String? = null, val active: Boolean = true)
+@Serializable data class AiKeyInfo(val set: Boolean = false, val hint: String? = null)
+@Serializable data class Connectors(val mcpUrl: String? = null, val tokens: List<AiToken> = emptyList(), val byok: AiKeyInfo? = null, val masterPrompt: String? = null)
+@Serializable data class AiTokenMade(val token: String? = null)
+@Serializable data class AiActivity(val id: String, val client: String? = null, val title: String = "", val text: String? = null, val status: String? = null, val updatedAt: String? = null)
+@Serializable data class AiActivities(val items: List<AiActivity> = emptyList())

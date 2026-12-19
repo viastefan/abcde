@@ -25,9 +25,9 @@ import type { StoredUser } from "@/lib/types";
 
 async function base() {
   const session = await currentUser();
-  if (!session) return { error: NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 }) };
+  if (!session) return { error: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) };
   const me = await findUser(session.email);
-  if (!me) return { error: NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 }) };
+  if (!me) return { error: NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 }) };
   const company = await companyOfUser(me);
   return { me, company, isAdmin: session.role === "lead" };
 }
@@ -130,7 +130,7 @@ export async function POST(req: Request) {
   }
 
   if (action === "decide" || action === "revoke") {
-    if (!isAdmin) return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    if (!isAdmin) return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
     const targetEmail = typeof body.email === "string" ? body.email.toLowerCase() : "";
     const target = members.find((m) => m.email.toLowerCase() === targetEmail);
     if (!target) return NextResponse.json({ error: "Mitglied nicht gefunden." }, { status: 404 });
@@ -162,5 +162,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, consent });
   }
 
-  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
 }

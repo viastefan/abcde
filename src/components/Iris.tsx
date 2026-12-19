@@ -12,7 +12,7 @@ import { useEffect, useRef } from "react";
  * beim Sprechen, Bézier-Flug der Punkte beim Schreiben eines Wortes
  * inkl. LCG-verstreuter Zuordnung und Overshoot-Easing).
  * Einzige Abweichungen: die Sprache (Swift → TS), die Farben —
- * Schiftas neues Blau #1a1916 (vorne) und Violett #6b6560 (hinten)
+ * Stundellos neues Blau #1a1916 (vorne) und Violett #6b6560 (hinten)
  * statt der Festag-Tinte — und eine Sichtbarkeits-Anhebung der
  * Punkte (Stefan, 11.12.2026, 15:54 Uhr: „deutlich sichtbarer";
  * verschärft 15:58 Uhr: an der Begrüßung praktisch unsichtbar):
@@ -67,6 +67,8 @@ class IrisSim {
   level = 0;
   prevState: IrisState = "idle";
   burstAt = -100;
+  blastAt = -100;
+  blastSeen = 0;
 
   smooth(raw: number, now: number): number {
     const dt = this.last === 0 ? 0.016 : Math.min(0.1, now - this.last);
@@ -320,6 +322,12 @@ const SHAPES: Record<string, { stroke?: string; fill?: string }> = {
   camera: { stroke: "M3 8h4l2-2.5h6L17 8h4v11H3zM12 10.5a3 3 0 1 0 0 6a3 3 0 0 0 0-6z" },
   bolt: { fill: "M13 2L4 14h7l-1 8 9-12h-7z" },
   calendar: { stroke: "M4 5.5h16v14.5H4zM4 10h16M8.5 3v4M15.5 3v4" },
+  // Putzzeug für das Website-Logo (Stefan, 16.12.2026): Wischmopp, Lappen, Besen, Sprühflasche.
+  mop: { stroke: "M12 2.5v11M6 14h12l1.6 7.5H4.4zM9 14.5v6.5M12 14.5v6.5M15 14.5v6.5" },
+  cloth: { stroke: "M3.5 7c3-2.2 5 2.2 8.5 0s5.5 2.2 8.5 0v11c-3 2.2-5-2.2-8.5 0s-5.5-2.2-8.5 0zM8 11.2h8M8 14.6h5.5" },
+  broom: { stroke: "M18 2.5l-6.5 10.5M6.5 14l9-3.2 2.8 7-9.6 3.4zM9.4 19.2l-1.2 2.6M12.6 18l-.9 2.9M15.6 17l-.5 2.4" },
+  hand: { stroke: "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" },
+  spray: { stroke: "M8.5 10h7v11h-7zM10 6.5h4V10M14 7l5-1.6M19.5 9.2h1.4M19.5 12h1.4" },
 };
 
 function shapeTargets(name: string, count: number, size: number): Goal[] {
@@ -369,35 +377,33 @@ function shapeTargets(name: string, count: number, size: number): Goal[] {
 }
 
 export type IrisTone = "blau" | "violett" | "weiss" | "grau" | "farben";
-/** [vorne, hinten] als RGB — Schifta-Blau/Violett statt Festag-Tinte. */
+/** [vorne, hinten] als RGB — Stundello-Blau/Violett statt Festag-Tinte. */
 const TONES: Record<Exclude<IrisTone, "grau" | "farben">, [[number, number, number], [number, number, number]]> = {
   blau: [
-    [26, 25, 22],
-    [226, 214, 196],
+    [0, 40, 140],
+    [112, 160, 226],
   ],
   violett: [
-    [107, 101, 96],
-    [226, 214, 196],
+    [0, 40, 140],
+    [112, 160, 226],
   ],
   weiss: [
     [255, 255, 255],
-    [236, 228, 214],
+    [222, 228, 242],
   ],
 };
 
 /**
- * GRAU-Regel (Stefan, 23:45 Uhr): Die Iris-Animation läuft NIE in
- * Blau — immer in dezentem Grau, im Lightmode hell und zurückhaltend,
- * im Darkmode entsprechend angepasst. [vorne, hinten] je Modus.
+ * Ruheton (17.12.2026): Navy vorne, Eisblau hinten, im Dunkeln umgekehrt. [vorne, hinten] je Modus.
  */
 const GRAU: Record<"hell" | "dunkel", [[number, number, number], [number, number, number]]> = {
   hell: [
-    [146, 150, 158],
-    [198, 202, 208],
+    [0, 40, 140],
+    [112, 160, 226],
   ],
   dunkel: [
-    [172, 176, 184],
-    [104, 109, 118],
+    [232, 243, 255],
+    [84, 138, 220],
   ],
 };
 
@@ -413,10 +419,10 @@ const GRAU: Record<"hell" | "dunkel", [[number, number, number], [number, number
  * Erfolgs-Momente bleiben grau wie bisher.
  */
 const FARBEN: [number, number, number][] = [
-  [226, 214, 196], // Mint #f1ece3
-  [26, 25, 22], // Primär-Grün #1a1916
-  [107, 101, 96], // Petrol #1c1a18
-  [194, 88, 31], // Salbei (ruhig) — kein Blau, kein Lila (13.12.2026)
+  [0, 87, 214], // Markenblau
+  [0, 20, 92], // Navy
+  [0, 160, 220], // Cyan
+  [31, 139, 255], // Hellblau
 ];
 
 /**
@@ -437,7 +443,8 @@ let farbenPaletteId = 0;
 
 /** Persönliche Palette setzen (null = zurück auf die App-Palette). */
 export function setFarbenPalette(palette: [number, number, number][] | null) {
-  farbenPalette = palette && palette.length >= 2 ? palette : FARBEN;
+  void palette; // Seit 17.12.2026 trägt Aven überall dieselben Markentöne, nie die Farben eines Fotos.
+  farbenPalette = FARBEN;
   farbenPaletteId += 1;
 }
 
@@ -516,6 +523,14 @@ export function buildPersonFarbenPalette(baseHex: string, secondHex: string): [n
   ];
 }
 
+/** Frische Farben für Putzzeug-Formen aus Punkten (Logo oben links). */
+const FORM_FARBEN: [number, number, number][] = [
+  [31, 107, 255],
+  [0, 168, 150],
+  [92, 150, 255],
+  [236, 84, 100],
+  [132, 92, 235],
+];
 const colorCache = new Map<string, string>();
 function dotColor(tone: IrisTone, front: number, alpha: number, dark = false, seed = 0): string {
   const fq = Math.round(front * 24);
@@ -526,29 +541,33 @@ function dotColor(tone: IrisTone, front: number, alpha: number, dark = false, se
     const hitF = colorCache.get(key);
     if (hitF) return hitF;
     const base = farbenPalette[idx];
-    const nb: [number, number, number] = dark ? [64, 66, 74] : [233, 231, 221];
+    const nb: [number, number, number] = dark ? [74, 88, 124] : [206, 212, 224];
     const mix = (c: [number, number, number], t: [number, number, number], k: number): [number, number, number] => [
       Math.round(c[0] + (t[0] - c[0]) * k),
       Math.round(c[1] + (t[1] - c[1]) * k),
       Math.round(c[2] + (t[2] - c[2]) * k),
     ];
-    const b = mix(base, nb, dark ? 0.45 : 0.62);
-    const f = dark ? mix(base, [255, 255, 255], 0.16) : base;
+    const b = mix(base, nb, dark ? 0.4 : 0.45);
+    const f = dark ? mix(base, [255, 255, 255], 0.45) : base;
     const t = fq / 24;
     const s = `rgba(${Math.round(b[0] + (f[0] - b[0]) * t)},${Math.round(b[1] + (f[1] - b[1]) * t)},${Math.round(b[2] + (f[2] - b[2]) * t)},${(aq / 24).toFixed(3)})`;
     colorCache.set(key, s);
     return s;
   }
-  const key = `${tone}|${dark ? "d" : "l"}|${fq}|${aq}`;
+  // Company-Theme (17.12.2026): vorn tiefes Indigo, hinten Kupfer — wie das Produktfoto.
+  const co = (tone === "grau" || tone === "blau") && typeof document !== "undefined" && document.documentElement.classList.contains("company");
+  const key = `${tone}|${co ? "c" : dark ? "d" : "l"}|${fq}|${aq}`;
   const hit = colorCache.get(key);
   if (hit) return hit;
   // Blau im Dunkeln (13.12.2026): Kornblume statt Königsblau, sonst
   // versinken die Punkte im warmen Dunkel.
   const [f, b] =
-    tone === "grau"
+    co
+      ? ([[43, 53, 133], [222, 142, 100]] as [[number, number, number], [number, number, number]])
+      : tone === "grau"
       ? GRAU[dark ? "dunkel" : "hell"]
       : tone === "blau" && dark
-        ? ([[226, 214, 196], [150, 140, 128]] as [[number, number, number], [number, number, number]])
+        ? ([[232, 243, 255], [84, 138, 220]] as [[number, number, number], [number, number, number]])
         : TONES[tone];
   const t = fq / 24;
   const r = Math.round(b[0] + (f[0] - b[0]) * t);
@@ -564,9 +583,14 @@ export default function Iris({
   size = 34,
   level = 0,
   spell = null,
+  calm = false,
   tone = "grau",
   className = "",
   mini = false,
+  mono = false,
+  flow = false,
+  blast,
+  still = false,
 }: {
   state?: IrisState;
   size?: number;
@@ -574,30 +598,41 @@ export default function Iris({
   level?: number;
   /** Wort, das die Punkte schreiben (z. B. „Los"); null holt sie zurück. */
   spell?: string | null;
+  calm?: boolean;
   tone?: IrisTone;
   className?: string;
   /** Kopf-Iris neben dem Profilbild (Stefan, 13.12.2026, „wie bei Muse"):
    *  klein, feine Punkte, organisch verformt statt runder Kugel. */
   mini?: boolean;
+  /** Formen aus Punkten nicht bunt färben, sondern im gewählten Ton lassen. */
+  mono?: boolean;
+  /** Laden: stärker verformt, fließt weich und dreht langsam (wie das Startbild am iPhone). */
+  flow?: boolean;
+  /** Zähler: bei jeder Erhöhung platzt die Kugel auseinander und setzt sich wieder zusammen (kräftiger als „complete"). */
+  blast?: number;
+  /** Immer ruhig: ein Standbild ohne jede Bewegung (Stefan, 18.12.2026: Logo im Header nie animieren). */
+  still?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLSpanElement>(null);
   const simRef = useRef<IrisSim | null>(null);
   if (!simRef.current) simRef.current = new IrisSim();
-  const propsRef = useRef({ state, level, spell, tone, size, mini });
-  propsRef.current = { state, level, spell, tone, size, mini };
+  const propsRef = useRef({ state, level, spell, tone, size, mini, flow, calm, mono, blast });
+  propsRef.current = { state, level, spell, tone, size, mini, flow, calm, mono, blast };
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const wrap = wrapRef.current;
+    const onSite = Boolean(wrap?.closest(".site-scope"));
     if (!canvas || !wrap) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const sim = simRef.current!;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = still || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const cw = size * 3.4;
-    const ch = size * 1.5;
+    // Mit Zähler „blast" braucht die Fläche Platz nach allen Seiten, damit die Punkte nicht abgeschnitten werden.
+    const ch = propsRef.current.blast !== undefined ? size * 3.4 : size * 1.5;
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
 
@@ -649,7 +684,7 @@ export default function Iris({
       const { state: st, level: lv0, spell: sp, tone: tn0 } = propsRef.current;
       // Wörter und Formen aus Punkten sind immer farbig (13.12.2026):
       // die persönliche Palette aus dem Profilbild statt Grau.
-      const tn: IrisTone = sp && tn0 === "grau" && !propsRef.current.mini ? "farben" : tn0;
+      const tn: IrisTone = sp && tn0 === "grau" && !propsRef.current.mini && !propsRef.current.mono ? "farben" : tn0;
       let target: IrisParams = { ...TARGETS[st] };
       const voiced = st === "speaking" || st === "listening";
       const lv = sim.smooth(voiced ? lv0 : 0, now);
@@ -665,6 +700,11 @@ export default function Iris({
       if (st !== sim.prevState) {
         if (st === "complete") sim.burstAt = now;
         sim.prevState = st;
+      }
+      const bl = propsRef.current.blast ?? 0;
+      if (bl !== sim.blastSeen) {
+        if (bl > sim.blastSeen) sim.blastAt = now;
+        sim.blastSeen = bl;
       }
       if (sp !== sim.word) {
         if (sp) {
@@ -689,8 +729,13 @@ export default function Iris({
       dark: boolean,
     ) => {
       const sz = propsRef.current.size;
-      const count = propsRef.current.mini ? Math.trunc(Math.min(600, Math.max(140, sz * sz * 0.05))) : Math.trunc(Math.min(900, Math.max(150, sz * sz * 0.085 + 130)));
-      const pts = lattice(count);
+      const count = propsRef.current.mini ? Math.trunc(Math.min(380, Math.max(96, sz * sz * 0.034))) : Math.trunc(Math.min(560, Math.max(104, sz * sz * 0.055 + 84)));
+      // Aven = Logo: die weich verformte Iris, schwarz und grau, nie orange (Stefan, 16.12.2026).
+      // Zahl und Stärke der Punkte wie in scripts/gen-aven.py und AvenIris am iPhone.
+      const logo = tn !== "weiss";
+      const [amount, thick, cut] = sz < 24 ? [110, 3.3, 0.46] : sz < 34 ? [170, 2.7, 0.44] : sz < 60 ? [230, 2.15, 0.4] : sz < 120 ? [340, 1.7, 0] : [460, 1.4, 0];
+      // Wörter brauchen mehr Punkte als die Kugel.
+      const pts = lattice(logo ? (sim.shown && !propsRef.current.calm && (sim.word || t - sim.spellEnd < 1) ? Math.max(amount, count) : amount) : count);
       // Präsentation (Stefan, 11.12.2026, 16:08 Uhr): Netz etwas
       // kompakter als im Original (Faktor 0.9), Punkte dafür dicker
       // (s. Sichtbarkeits-Anhebung unten) — Kugel wirkt dichter.
@@ -706,8 +751,8 @@ export default function Iris({
       hov += ((hover && !drag ? 1 : 0) - hov) * (1 - Math.exp(-dtI * 8));
       tiltX += ((hover ? Math.max(-0.5, Math.min(0.5, (mx - ccx) / sz)) : 0) - tiltX) * (1 - Math.exp(-dtI * 6));
       tiltY += ((hover ? Math.max(-0.5, Math.min(0.5, (my - ccy) / sz)) : 0) - tiltY) * (1 - Math.exp(-dtI * 6));
-      const yaw = sim.phase * 1.5 + spinYaw + tiltX * 0.5;
-      const pitch = 0.32 + 0.62 * sim.flat + spinPitch + tiltY * 0.4;
+      const yaw = sim.phase * 1.5 + spinYaw + tiltX * 0.9;
+      const pitch = 0.32 + 0.62 * sim.flat + spinPitch + tiltY * 0.7;
       const cyaw = Math.cos(yaw);
       const syaw = Math.sin(yaw);
       const cp = Math.cos(pitch);
@@ -717,7 +762,7 @@ export default function Iris({
       const focal = radius * 5.6;
       const near = radius * 0.75;
       const unit = Math.max(0.62, radius / 44);
-      const goals: Goal[] = sim.shown ? targets(sim.shown, count, sz) : [];
+      const goals: Goal[] = sim.shown ? targets(sim.shown, pts.length, sz) : [];
       const forming = sim.word !== null;
       // Verformung: beim Schreiben eines Worts ruht sie, sonst Formenfolge;
       // „complete“ zerstäubt einmal kurz und setzt sich wieder zusammen.
@@ -748,7 +793,16 @@ export default function Iris({
           ? (propsRef.current.mini ? 1 : 0.95 + 0.35 * sim.twist) * (0.2 * Math.sin(p[0] * 1.7 + t * 0.34) * Math.cos(p[1] * 1.4 - t * 0.27) +
             0.13 * Math.sin(p[2] * 2.3 + p[1] * 0.8 + t * 0.41 + 1.1))
           : 0;
-        const r = radius * (1 + (wave + ripple) * swell * (propsRef.current.mini ? 1.6 : 1) + lobe + breath + voice) * (1 + 0.14 * sim.flat);
+        const fl = propsRef.current.flow;
+        const ft = 13.2 + t * 2.6;
+        const melt = fl
+          ? 1.6 * (0.22 * Math.sin(p[0] * 1.7 + ft * 0.42) * Math.cos(p[1] * 1.4 - ft * 0.33) + 0.15 * Math.sin(p[2] * 2.3 + p[1] * 0.8 + ft * 0.5 + 1.1) + 0.09 * Math.sin(p[0] * 2.3 + ft * 0.55) * Math.sin(p[1] * 2.9 - ft * 0.45))
+          : 0;
+        // Zeiger-Verformung (Stefan, 16.12.2026): ruhig, aber die Kugel dehnt sich zur Zeigerseite
+        // (links/rechts/oben/unten) und wird auf der Gegenseite kleiner; dazu ein langsames Atmen.
+        const hvx = Math.max(-1, Math.min(1, tiltX * 2)), hvy = Math.max(-1, Math.min(1, tiltY * 2));
+        const hv = 1 + hov * (0.42 * (hvx * p[0] + hvy * p[1]) + 0.07 * Math.sin(t * 1.1 + p[2] * 1.6) + 0.08);
+        const r = fl ? radius * hv * (1 + melt) : radius * hv * (1 + ((wave + ripple) * swell * (propsRef.current.mini ? 1.6 : 1) + lobe) + breath + voice) * (1 + 0.14 * sim.flat);
         // Formziel je Punkt, versetzt gestartet (fließt statt umzuschalten).
         let q0 = p[0], q1 = p[1], q2 = p[2], dust = 0;
         if (morph.w > 0.001) {
@@ -761,6 +815,20 @@ export default function Iris({
             q2 += (g[2] - q2) * wi;
             if (morph.shape === "dust") dust = wi;
           }
+        }
+        // Knall: jeder Punkt fliegt mit eigener Wucht radial nach außen (bis ~3,6 × Radius) und kehrt dann
+        // mit Verzögerung zurück; die Kugel ordnet sich neu.
+        let boom = 0;
+        const bu = t - sim.blastAt;
+        if (bu >= 0 && bu < 1.0) {
+          const hb = frac(Math.sin(i * 53.31 + 2.1) * 9137.7);
+          // Kurz raus (0,22 s), sofort zurück (fertig nach ~0,9 s), nicht so weit: die Kugel setzt sich gleich wieder zusammen (Stefan, 17.12. 19:25).
+          const up = Math.min(1, bu / 0.22);
+          const eo = 1 - (1 - up) * (1 - up) * (1 - up);
+          const back = bu < 0.26 ? 0 : smooth01((bu - 0.26) / (0.62 - hb * 0.18));
+          boom = eo * (1 - back);
+          const k = 1 + (0.7 + 1.3 * hb) * boom;
+          q0 *= k; q1 *= k; q2 *= k;
         }
         const tw = sim.twist * q1 * 1.1 * Math.sin(t * 0.7);
         const px0 = q0 * Math.cos(tw) - q2 * Math.sin(tw);
@@ -778,7 +846,7 @@ export default function Iris({
         // Tiefenunschärfe-Anteil schmaler.
         const d = unit * (0.55 + 0.38 * front) * scale + blur * blur * unit * 0.5;
         const alpha =
-          ((0.14 + 0.86 * front * front) * (1 - blur * 0.3)) / (1 + blur * blur * 0.9) *
+          ((0.34 + 0.66 * front * front) * (1 - blur * 0.3)) / (1 + blur * blur * 0.9) *
           sim.p.bright;
         let px = cx + x * scale;
         let py = cy + y * scale;
@@ -791,8 +859,9 @@ export default function Iris({
           }
         }
         // Staub: feinere, leicht flimmernde Punkte.
-        let dia = d * (1 - 0.32 * dust);
-        let al = alpha * (1 - 0.22 * dust * (0.6 + 0.4 * Math.sin(t * 3 + i)));
+        let dia = d * (1 - 0.32 * dust) * (1 + 0.5 * boom);
+        let al = alpha * (1 - 0.22 * dust * (0.6 + 0.4 * Math.sin(t * 3 + i))) * (1 - 0.45 * boom);
+        let spelled = 0;
         if (i < goals.length) {
           const goal = goals[i];
           const rnd = ((i * 2654435761) % 1000) / 1000;
@@ -820,6 +889,7 @@ export default function Iris({
             const p2x = tx + (rnd - 0.5) * radius * 0.7;
             const p2y = ty - radius * (0.4 + 0.6 * rnd);
             const v = Math.min(1, u);
+            spelled = v;
             const wgt = 1 - v;
             px =
               wgt * wgt * wgt * px +
@@ -839,6 +909,32 @@ export default function Iris({
             al = al + (1 - al) * v;
           }
         }
+        if (logo) {
+          if (front < cut && spelled < 0.02) continue;
+          const dot = (radius / 46) * (0.8 + 0.75 * front) * scale * thick;
+          const see = Math.min(1, 0.2 + 0.76 * front * front + (cut ? 0.2 : 0));
+          const out = dot + (dia * 1.3 + 0.3 - dot) * spelled;
+          const k = front + (1 - front) * spelled;
+          // Auf der Website bleibt die Iris, wie sie dort gestaltet ist (grau); in der App trägt Aven die Markentöne.
+          const [near, far] = onSite ? (dark ? [[243, 242, 241], [102, 101, 100]] : [[28, 27, 26], [177, 176, 175]]) : GRAU[dark ? "dunkel" : "hell"];
+          const [g, gg, gb] = [0, 1, 2].map((n) => Math.round(far[n] + (near[n] - far[n]) * k));
+          const aLogo = see + (1 - see) * spelled;
+          const bunt = spelled > 0.02 && !!sim.shown && sim.shown.startsWith("icon:") && !propsRef.current.calm;
+          gc.fillStyle = `rgba(${g},${gg},${gb},${(bunt ? aLogo * (1 - spelled) : aLogo).toFixed(3)})`;
+          gc.beginPath();
+          gc.arc(px, py, out / 2, 0, Math.PI * 2);
+          gc.fill();
+          if (bunt) {
+            // Formen aus Putzzeug: jeder Punkt in einer eigenen frischen Farbe.
+            const cs = Math.abs(Math.sin(p[0] * 12.9898 + p[1] * 78.233 + p[2] * 37.719) * 43758.5453) * 997;
+            const c = FORM_FARBEN[Math.abs(Math.trunc(cs)) % FORM_FARBEN.length];
+            gc.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${Math.min(1, aLogo * spelled).toFixed(3)})`;
+            gc.beginPath();
+            gc.arc(px, py, out / 2, 0, Math.PI * 2);
+            gc.fill();
+          }
+          continue;
+        }
         // Sichtbarkeits-Anhebung (s. Kopf): erst NACH der Original-Rechnung.
         // Zweite Stufe (Stefan, 11.12.2026, 15:58 Uhr): Die Kugel war an
         // der Begrüßung praktisch unsichtbar — Punkte jetzt deutlich
@@ -846,28 +942,12 @@ export default function Iris({
         // auf hellem Grund satt Blau/Violett trägt.
         // GRAU-Ausnahme (23:45 Uhr): dezentes Grau bleibt dezent —
         // nur eine leichte Anhebung statt der satten Farb-Stufe.
-        if (propsRef.current.mini) {
-          // Feine Punkte, leise Rückseite — minimal statt kräftig.
-          al = Math.min(1, dark ? al * 1.75 + 0.22 : al * 1.5 + 0.12);
-          dia = Math.max(0.8, dia * 1.05);
-        } else if (tn === "grau") {
-          al = Math.min(1, al * 1.15 + 0.05);
-          dia = dia * 1.3 + 0.3;
-        } else if (tn === "farben") {
-          // Lade-Farben: mittlere Stufe — satt genug für Creme-Grund,
-          // aber ruhiger als die volle Farb-Stufe unten.
-          al = Math.min(1, al * 1.32 + 0.1);
-          dia = dia * 1.4 + 0.35;
-        } else {
-          al = Math.min(1, al * 1.55 + 0.16);
-          dia = dia * 1.5 + 0.4;
-        }
+        al = Math.min(1, al * 1.55 + 0.16);
+        dia = dia * 1.5 + 0.4;
         // Stabiler Farb-Seed je Punkt aus seiner Gitter-Position:
         // beim Ton „farben" behält jeder Lade-Punkt seine eigene Farbe.
         const seed = Math.abs(Math.sin(p[0] * 12.9898 + p[1] * 78.233 + p[2] * 37.719) * 43758.5453) * 997;
-        gc.fillStyle = propsRef.current.mini && !dark
-          ? `rgba(${Math.round(168 - 92 * front)},${Math.round(164 - 90 * front)},${Math.round(156 - 88 * front)},${Math.min(1, al).toFixed(3)})`
-          : dotColor(tn, front, al, dark, seed);
+        gc.fillStyle = dotColor(tn, front, al, dark, seed);
         gc.beginPath();
         gc.arc(px, py, dia / 2, 0, Math.PI * 2);
         gc.fill();
@@ -881,7 +961,8 @@ export default function Iris({
     }
 
     const loop = () => {
-      if (visible && pageVisible) draw(performance.now() / 1000);
+      // Mit Knall (Aven-Gruß) immer zeichnen, solange die Seite sichtbar ist: sonst konnte das Bild im zerstreuten Zustand stehen bleiben.
+      if ((visible || propsRef.current.blast !== undefined) && pageVisible) draw(performance.now() / 1000);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -907,7 +988,7 @@ export default function Iris({
       wrap.removeEventListener("pointerleave", onLeave);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [size]);
+  }, [size, still]);
 
   return (
     <span
@@ -918,9 +999,10 @@ export default function Iris({
     >
       <canvas
         ref={canvasRef}
+        className="iris-cv"
         style={{
           width: size * 3.4,
-          height: size * 1.5,
+          height: blast !== undefined ? size * 3.4 : size * 1.5,
           position: "absolute",
           left: "50%",
           top: "50%",

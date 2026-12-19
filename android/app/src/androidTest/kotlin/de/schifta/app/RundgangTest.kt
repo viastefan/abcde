@@ -1,0 +1,399 @@
+package de.schifta.app
+
+import android.app.LocaleManager
+import android.content.Intent
+import android.content.res.Configuration
+import android.os.Build
+import android.os.LocaleList
+import androidx.annotation.StringRes
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import de.schifta.app.ui.web.Area
+import org.junit.After
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.util.Locale
+import java.util.regex.Pattern
+
+/**
+ * Geht die App einmal ganz durch, mit dem Demo-Konto gegen den echten Server:
+ * Schicht starten, pausieren, beenden, alle Reiter, alle Bereiche, drehen.
+ * Läuft auf GitHub auf mehreren Android-Versionen (.github/workflows/android.yml).
+ */
+@RunWith(AndroidJUnit4::class)
+class RundgangTest {
+    private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val problems = mutableListOf<String>()
+    private var shot = 0
+
+    /** Ab Android 13 auf Deutsch, davon kommen die Bilder für den Play Store. */
+    private val german = Build.VERSION.SDK_INT >= 33
+    private val words by lazy {
+        if (!german) context else context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(Locale.GERMANY) })
+    }
+
+    private fun s(@StringRes id: Int): String = words.getString(id)
+
+    /** Ab Android 14 merkt sich das Testwerkzeug alte Bildschirme. Vor jedem Suchen vergessen. */
+    private fun fresh() {
+        if (Build.VERSION.SDK_INT >= 34) InstrumentationRegistry.getInstrumentation().uiAutomation.clearCache()
+    }
+
+    private fun look(text: String): UiObject2? {
+        fresh()
+        return device.findObject(By.text(text)) ?: device.findObject(By.desc(text))
+    }
+
+    private fun find(text: String, wait: Long = 20_000): UiObject2? {
+        val end = System.currentTimeMillis() + wait
+        while (true) {
+            look(text)?.let { return it }
+            if (System.currentTimeMillis() > end) return null
+            Thread.sleep(300)
+        }
+    }
+
+    /** Der Emulator selbst hängt manchmal („System UI reagiert nicht"): warten, nicht schließen. */
+    private fun calm() {
+        device.findObject(By.res("android:id/aerr_wait"))?.let {
+            it.click()
+            Thread.sleep(3_000)
+        }
+    }
+
+    private fun need(text: String, wait: Long = 20_000): UiObject2 {
+        find(text, wait)?.let { return it }
+        calm()
+        find(text, 10_000)?.let { return it }
+        photo("fehlt")
+        val seen = device.findObjects(By.text(Pattern.compile("(?s).*\\S.*"))).mapNotNull { runCatching { it.text }.getOrNull() }
+        fail("Nicht gefunden: $text. Zu sehen: $seen (${device.currentPackageName})")
+        throw IllegalStateException()
+    }
+
+    private fun photo(name: String) {
+        val dir = File(context.filesDir, "bilder").apply { mkdirs() }
+        // Android 14 liefert die Bilder für den Play Store in voller Größe.
+        device.takeScreenshot(File(dir, "%02d-%s.png".format(shot++, name)), if (Build.VERSION.SDK_INT == 34) 1f else 0.5f, 90)
+    }
+
+    /** Nach unten suchen. Was unter der Leiste liegt, zählt noch nicht. */
+    private fun reach(text: String, above: Double = 0.9): UiObject2? {
+        find(text, 4_000)
+        repeat(12) {
+            fresh()
+            (device.findObjects(By.text(text)) + device.findObjects(By.desc(text))).firstOrNull { o ->
+                runCatching { o.visibleCenter.y }.getOrDefault(Int.MAX_VALUE) < device.displayHeight * above
+            }?.let { return it }
+            // Einfache Wischgeste: klappt in Listen, Seiten und Fenstern gleich.
+            val x = device.displayWidth / 2
+            device.swipe(x, device.displayHeight * 7 / 10, x, device.displayHeight * 4 / 10, 25)
+            Thread.sleep(700)
+        }
+        return look(text)
+    }
+
+    /** Antippen, bis es wirkt: ein Tipp mitten im Drehen oder Neuzeichnen geht auch beim Menschen ins Leere. */
+    private fun tapUntil(tap: String, then: String) {
+        repeat(3) {
+            runCatching { (device.findObject(By.desc(tap)) ?: need(tap)).click() }
+            if (find(then, 12_000) != null) return
+        }
+        need(then)
+    }
+
+    @Before
+    fun start() {
+        if (Build.VERSION.SDK_INT >= 33) context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags("de-DE")
+        Thread.sleep(1_500)
+        val home = device.launcherPackageName
+        device.pressHome()
+        if (home != null) device.wait(Until.hasObject(By.pkg(home).depth(0)), 10_000)
+        val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        assertTrue("App startet", device.wait(Until.hasObject(By.pkg(context.packageName).depth(0)), 30_000))
+    }
+
+    @After
+    fun rest() {
+        runCatching { device.setOrientationNatural() }
+        runCatching { device.unfreezeRotation() }
+    }
+
+    private fun demo(@StringRes role: Int) {
+        // Ein früherer Lauf kann noch angemeldet sein.
+        if (find(s(R.string.demo_view), 15_000) == null) {
+            signOut()
+        }
+        photo("start")
+        need(s(R.string.demo_view)).click()
+        need(s(role)).click()
+        need(s(R.string.tab_plan), 60_000)
+        device.waitForIdle(3_000)
+    }
+
+    private fun signOut() {
+        need(s(R.string.settings_title)).click()
+        reach(s(R.string.sign_out))?.click()
+        find(s(R.string.demo_view), 20_000)
+    }
+
+    private fun tabs(prefix: String, isLead: Boolean) {
+        val list = if (isLead) listOf(R.string.team_title, R.string.sites_title, R.string.tab_plan) else listOf(R.string.tab_tasks, R.string.tab_plan, R.string.tab_chat)
+        (list + listOf(R.string.settings_title, R.string.tab_today)).forEach { id ->
+            bar(id)
+            Thread.sleep(1_500)
+            photo("$prefix-" + context.resources.getResourceEntryName(id))
+            if (device.hasObject(By.text(s(R.string.error_generic)))) problems += "$prefix: Fehler in ${s(id)}"
+        }
+    }
+
+    private fun areas(prefix: String, isLead: Boolean) {
+        bar(R.string.settings_title)
+        reach(s(R.string.timesheet_title), 0.78) ?: need(s(R.string.timesheet_title))
+        Area.entries.filter { it != Area.SPECIAL && it.query(isLead) != null }.forEach { area ->
+            // Über der Leiste suchen: dort heißt ein Reiter genauso.
+            val row = reach(s(area.title), 0.78)
+            if (row == null) {
+                problems += "$prefix: ${area.key} nicht in der Liste"
+                return@forEach
+            }
+            row.click()
+            Thread.sleep(1_000)
+            // Die Seite zählt erst als da, wenn echter Inhalt steht.
+            var texts = 0
+            for (i in 0 until 25) {
+                if (device.hasObject(By.text(s(R.string.web_missing))) || device.hasObject(By.text(s(R.string.error_network)))) break
+                fresh()
+                texts = device.findObject(By.clazz("android.webkit.WebView"))?.findObjects(By.text(Pattern.compile("(?s).*\\S.*")))?.size ?: 0
+                if (texts >= 3) break
+                // Der eigene Hinweis zum Standort kommt vor jeder Frage des Systems.
+                if (look(s(R.string.location_title)) != null) reach(s(R.string.location_decline), 0.97)?.click()
+                Thread.sleep(1_000)
+            }
+            Thread.sleep(1_500)
+            photo("$prefix-${area.key}")
+            val old = device.hasObject(By.text(s(R.string.web_missing)))
+            // Nur alte Android-Abbilder ohne Play Store haben eine veraltete WebView.
+            if (old && Build.VERSION.SDK_INT >= 34) problems += "$prefix: ${area.key} meldet alte WebView"
+            if (!old && texts < 1) problems += "$prefix: ${area.key} bleibt leer"
+            if (device.currentPackageName != context.packageName) {
+                problems += "$prefix: ${area.key} hat die App verlassen (${device.currentPackageName})"
+                device.pressBack()
+                Thread.sleep(1_500)
+            }
+            // Der Hinweis zum Standort kann spät kommen, dann gilt das erste Zurück ihm.
+            look(s(R.string.location_decline))?.let { it.click(); Thread.sleep(1_200) }
+            device.pressBack()
+            if (find(s(R.string.tab_plan), 6_000) == null) device.pressBack()
+            if (find(s(R.string.tab_plan), 8_000) == null) problems += "$prefix: zurück aus ${area.key} geht nicht"
+        }
+    }
+
+    /** Ein Reiter der unteren Leiste: derselbe Name kann auch weiter oben stehen. */
+    /** Ganz nach oben: der Einstieg zu Aven steht über der Schicht. */
+    private fun top() = repeat(8) {
+        val x = device.displayWidth / 2
+        device.swipe(x, device.displayHeight * 3 / 10, x, device.displayHeight * 8 / 10, 12)
+        Thread.sleep(350)
+    }
+
+    private fun bar(@StringRes id: Int) {
+        // Liegt noch ein Blatt über der Leiste (zum Beispiel das Objektbild), erst schließen.
+        if (find(s(id), 2_500) == null) { device.pressBack(); Thread.sleep(700) }
+        need(s(id))
+        fresh()
+        device.findObjects(By.text(s(id))).maxByOrNull { runCatching { it.visibleCenter.y }.getOrDefault(0) }?.click()
+        Thread.sleep(1_200)
+    }
+
+    private fun finish(shot: String? = null) {
+        tapUntil(s(R.string.end_shift), s(R.string.end_shift_title))
+        // Das Fenster fährt noch hoch: ein Tipp jetzt träfe das Notizfeld.
+        Thread.sleep(1_500)
+        if (shot != null) photo(shot)
+        if (device.executeShellCommand("dumpsys input_method").contains("mInputShown=true")) device.pressBack()
+        (reach(s(R.string.end_now)) ?: need(s(R.string.end_now))).click()
+        if (find(s(R.string.location_title), 2_500) != null) reach(s(R.string.location_decline))?.click()
+    }
+
+    @Test
+    fun mitarbeiter() {
+        demo(R.string.demo_as_worker)
+        Thread.sleep(3_000)
+        photo("ma-heute")
+        // Schicht: starten ohne Standort, Pause, weiter, beenden.
+        // Im geteilten Demo-Raum kann noch eine Schicht laufen: erst beenden.
+        if (find(s(R.string.start_shift), 6_000) == null && reach(s(R.string.end_shift), 0.8) != null) finish()
+        // Das Suchen nach „Beenden“ hat gescrollt, die Taste steht ganz oben.
+        top()
+        // Ein frisch vergebener Demo-Raum kann kurz ohne Objekte zurückkommen („Es gibt noch
+        // kein Objekt“). Das ist ein Wartezustand, kein Fehler: bis etwa 90 Sekunden immer
+        // wieder über den Plan-Reiter auf „Heute“ wechseln (das lädt die Firma neu) und erneut
+        // nach „Schicht starten“ oder „Objekt wählen“ suchen, statt gleich zu scheitern.
+        if (look(s(R.string.no_site_yet)) != null) photo("ma-noch-kein-objekt")
+        val siteWaitEnd = System.currentTimeMillis() + 90_000
+        while (System.currentTimeMillis() < siteWaitEnd &&
+            find(s(R.string.start_shift), 2_000) == null &&
+            find(s(R.string.choose_site), 2_000) == null &&
+            find(s(R.string.end_shift), 2_000) == null
+        ) {
+            bar(R.string.tab_plan)
+            bar(R.string.tab_today)
+            top()
+            Thread.sleep(2_000)
+        }
+        // Ohne Plan und ohne letztes Objekt fragt die App zuerst, wo gearbeitet wird.
+        if (find(s(R.string.start_shift), 8_000) == null && reach(s(R.string.start_shift), 0.8) == null) {
+            top()
+            (reach(s(R.string.choose_site), 0.8) ?: need(s(R.string.choose_site))).click()
+            Thread.sleep(1_200)
+            photo("ma-objekt")
+            need("Büro am Stadtpark").click()
+        }
+        (reach(s(R.string.start_shift), 0.8) ?: need(s(R.string.start_shift))).click()
+        // Neu: Bestätigungs-Pop-up „Schicht starten?"
+        need(s(R.string.start_confirm_go), 8_000).click()
+        if (find(s(R.string.location_title), 8_000) != null) {
+            photo("ma-standort")
+            reach(s(R.string.location_decline))?.click()
+        }
+        find(s(R.string.pause), 15_000)
+        // Auf kleinen Bildschirmen steht die Taste unter der Leiste.
+        reach(s(R.string.pause), 0.8) ?: need(s(R.string.pause), 15_000)
+        Thread.sleep(1_500)
+        photo("ma-laeuft")
+        tapUntil(s(R.string.pause), s(R.string.resume))
+        photo("ma-pause")
+        tapUntil(s(R.string.resume), s(R.string.pause))
+        // Drehen darf nichts verlieren.
+        device.setOrientationLeft()
+        Thread.sleep(2_000)
+        photo("ma-quer")
+        device.setOrientationNatural()
+        Thread.sleep(1_500)
+        finish("ma-ende")
+        need(s(R.string.start_shift), 30_000)
+        photo("ma-fertig")
+        tabs("ma", isLead = false)
+        chat("ma")
+        aven("ma")
+        areas("ma", isLead = false)
+        signOut()
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    @Test
+    fun leitung() {
+        demo(R.string.demo_as_lead)
+        Thread.sleep(6_000)
+        photo("le-heute")
+        tabs("le", isLead = true)
+        sitePhoto()
+        aven("le")
+        connect()
+        areas("le", isLead = true)
+        signOut()
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    /** Aven fragen: Vorschlag antippen, Antwort abwarten. */
+    private fun aven(prefix: String) {
+        bar(R.string.tab_today)
+        top()
+        val entry = reach(s(R.string.aven_ask), 0.8)
+        if (entry == null) {
+            problems += "$prefix: Aven fehlt"
+            return
+        }
+        entry.click()
+        Thread.sleep(3_500)
+        photo("$prefix-aven")
+        val idea = reach(s(if (prefix == "le") R.string.aven_idea_who else R.string.aven_idea_todo), 0.8)
+        if (idea == null) problems += "$prefix: Aven ohne Vorschläge" else idea.click()
+        if (find(s(R.string.aven_report), 45_000) == null && reach(s(R.string.aven_report)) == null) problems += "$prefix: Aven antwortet nicht"
+        Thread.sleep(1_500)
+        photo("$prefix-aven-antwort")
+        device.pressBack()
+        need(s(R.string.tab_plan))
+    }
+
+    /** KI verbinden: Adresse, KIs und Zugänge sind da. */
+    private fun connect() {
+        bar(R.string.settings_title)
+        val row = reach(s(R.string.connect_title), 0.78)
+        if (row == null) {
+            problems += "le: KI verbinden fehlt"
+            return
+        }
+        row.click()
+        if (find(s(R.string.connect_copy), 15_000) == null) problems += "le: Konnektor-Adresse fehlt"
+        photo("le-verbinden")
+        device.pressBack()
+        need(s(R.string.tab_plan))
+    }
+
+    /** Bild eines Objekts aus den Vorschlägen wählen: danach zeigt die Karte es an. */
+    private fun sitePhoto() {
+        bar(R.string.sites_title)
+        Thread.sleep(2_500)
+        val pen = find(s(R.string.site_photo), 10_000)
+        if (pen == null) {
+            problems += "le: Bild lässt sich nicht ändern"
+            return
+        }
+        pen.click()
+        need(s(R.string.photo_take))
+        Thread.sleep(4_000)
+        photo("le-bild")
+        reach("Bild glas-reinigung-2", 0.95)?.click() ?: run { problems += "le: keine Vorschläge" }
+        Thread.sleep(5_000)
+        photo("le-bild-neu")
+        if (device.hasObject(By.text(s(R.string.error_generic)))) problems += "le: Bild speichern"
+        look(s(R.string.close))?.click() ?: device.pressBack()
+        Thread.sleep(1_500)
+        photo("le-objekte-bild")
+    }
+
+    /** Erstes Gespräch öffnen, Regeln bestätigen, schreiben. */
+    private fun chat(prefix: String) {
+        bar(R.string.tab_chat)
+        Thread.sleep(2_000)
+        fresh()
+        val row = device.findObjects(By.clickable(true)).firstOrNull { o ->
+            val box = runCatching { o.visibleBounds }.getOrNull()
+            box != null && box.top > device.displayHeight / 10 && box.width() > device.displayWidth / 2
+        }
+        if (row == null) {
+            problems += "$prefix: kein Gespräch"
+            return
+        }
+        row.click()
+        Thread.sleep(2_500)
+        photo("$prefix-gespraech")
+        find(s(R.string.rules_ok), 5_000)?.click()
+        val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 15_000)
+        if (field == null) {
+            problems += "$prefix: kein Eingabefeld"
+        } else {
+            field.click()
+            field.text = "Danke euch, bis morgen"
+            val send = device.wait(Until.findObject(By.desc(s(R.string.send))), 5_000)
+            if (send == null) problems += "$prefix: Senden fehlt" else send.click()
+            Thread.sleep(3_000)
+            photo("$prefix-geschrieben")
+            if (!device.hasObject(By.text("Danke euch, bis morgen"))) problems += "$prefix: Nachricht nicht zu sehen"
+        }
+        device.findObject(By.desc(s(R.string.close)))?.click()
+        find(s(R.string.tab_today), 8_000)
+    }
+}

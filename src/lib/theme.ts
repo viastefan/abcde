@@ -5,15 +5,18 @@
  * Das Inline-Skript in layout.tsx setzt die Klasse vor dem ersten
  * Paint (kein Blitzen), ThemeSync hält System-Wechsel live nach.
  */
+import { applyAccent } from "./accent";
+
 export type ThemeMode = "hell" | "dunkel" | "system";
 
 export const THEME_KEY = "schifta-theme";
 export const THEME_EVENT = "schifta:theme-change";
 
 export function getThemeMode(): ThemeMode {
-  if (typeof window === "undefined") return "system";
+  // Hell ist der Standard (Stefan, 17.12.2026, 13:41 Uhr), System und Dunkel nur nach eigener Wahl.
+  if (typeof window === "undefined") return "hell";
   const v = window.localStorage.getItem(THEME_KEY);
-  return v === "hell" || v === "dunkel" ? v : "system";
+  return v === "system" || v === "dunkel" ? v : "hell";
 }
 
 export function isDarkActive(mode: ThemeMode): boolean {
@@ -31,43 +34,64 @@ export function isDarkActive(mode: ThemeMode): boolean {
 export const SITE_THEME_KEY = "schifta-site-theme";
 const APP_PATHS = /^\/(app|login|register|einladung|demo-start|passwort-setzen)(\/|$)/;
 
-/** Anmelden und Beitreten sind immer hell (.auth-stage): die Seiten haben nur
- *  helle Flächen. Mit .dark wurden Links und Tasten dort creme auf weiß. */
+/** Anmelden trägt dasselbe Dunkel wie die App (Stefan, 16.12.2026): eine Wahl auf
+ *  der Website gilt, sonst die der App bzw. des Geräts. Gleiche Regel in layout.tsx. */
 const AUTH_PATHS = /^\/(login|register)(\/|$)/;
 
 export function isSitePath(pathname: string): boolean {
   return !APP_PATHS.test(pathname);
 }
 
-export function isSiteDark(): boolean {
+/** Website-Themes: Hell (Standard), Dunkel (Midnight) und Company (Stefan, 17.12.2026:
+ *  Studio-Grau, mattweiß, tiefes Indigo mit Kupfer — Farbwelt wie ein Produktfoto). */
+export type SiteTheme = "hell" | "dunkel" | "company";
+
+export function getSiteTheme(): SiteTheme {
   try {
-    return window.localStorage.getItem(SITE_THEME_KEY) === "dunkel";
+    const v = window.localStorage.getItem(SITE_THEME_KEY);
+    return v === "dunkel" || v === "company" ? v : "hell";
   } catch {
-    return false;
+    return "hell";
   }
 }
 
-export function setSiteDark(dark: boolean): void {
+export function isSiteDark(): boolean {
+  return getSiteTheme() === "dunkel";
+}
+
+function isAuthDark(mode: ThemeMode): boolean {
+  let site: string | null = null;
+  try { site = window.localStorage.getItem(SITE_THEME_KEY); } catch { /* ohne Speicher gilt das Gerät */ }
+  return site ? site === "dunkel" : isDarkActive(mode);
+}
+
+export function setSiteTheme(theme: SiteTheme): void {
   try {
-    window.localStorage.setItem(SITE_THEME_KEY, dark ? "dunkel" : "hell");
+    window.localStorage.setItem(SITE_THEME_KEY, theme);
   } catch {
     /* ohne Speicher gilt die Wahl nur für diese Seite */
   }
-  setSchemeNow(dark);
-  window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: dark ? "dunkel" : "hell" }));
+  setSchemeNow(theme === "dunkel", theme === "company");
+  window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: theme }));
+}
+
+export function setSiteDark(dark: boolean): void {
+  setSiteTheme(dark ? "dunkel" : "hell");
 }
 
 export function applyTheme(mode: ThemeMode): void {
   const path = window.location.pathname;
-  const dark = AUTH_PATHS.test(path) ? false : isSitePath(path) ? isSiteDark() : isDarkActive(mode);
-  setSchemeNow(dark);
+  const dark = AUTH_PATHS.test(path) ? isAuthDark(mode) : isSitePath(path) ? isSiteDark() : isDarkActive(mode);
+  setSchemeNow(dark, isSitePath(path) && getSiteTheme() === "company");
+  applyAccent(!isSitePath(path) && !AUTH_PATHS.test(path));
 }
 
 /** Klasse, color-scheme und Meta-Tag zusammen setzen: Android/Samsung dunkelt
  *  sonst eine helle Seite selbst ab („Weiß wird schwarz"). */
-function setSchemeNow(dark: boolean): void {
+function setSchemeNow(dark: boolean, company = false): void {
   const h = document.documentElement;
   h.classList.toggle("dark", dark);
+  h.classList.toggle("company", company);
   h.style.colorScheme = dark ? "dark" : "light";
   let cs = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
   if (!cs) {

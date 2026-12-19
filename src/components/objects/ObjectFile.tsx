@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Avatar from "../Avatar";
 import ObjectIcon from "../ObjectIcon";
 import { WordLoader } from "../Logo";
+import { uploadSiteFile } from "@/lib/site-files";
 import { SITES_CHANGED_EVENT } from "../ProjectCreateSheet";
 import { INVITE_EVENT } from "../InviteSheet";
 import KeysPanel, { KeyIcon } from "../KeysPanel";
@@ -140,22 +141,14 @@ export default function ObjectFileView({ id, onGone }: { id: string; onGone: () 
 
   async function upload(f: File) {
     setUploading(true);
-    const dataUrl = await new Promise<string>((ok, bad) => {
-      const r = new FileReader();
-      r.onload = () => ok(String(r.result));
-      r.onerror = () => bad(r.error);
-      r.readAsDataURL(f);
-    }).catch(() => "");
-    const res = dataUrl
-      ? await fetch("/api/documents", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ file: dataUrl, fileName: f.name, title: f.name.replace(/\.[^.]+$/, ""), siteId: site.id, visibility: "team" }),
-        }).catch(() => null)
-      : null;
+    setError("");
+    try {
+      await uploadSiteFile(f, site.name, "lead");
+      void load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Die Datei ließ sich nicht ablegen.");
+    }
     setUploading(false);
-    if (res?.ok) void load();
-    else setError("Die Datei ließ sich nicht ablegen (PDF, Bild oder Office, bis 4 MB).");
   }
 
   const tags = [
@@ -221,7 +214,7 @@ export default function ObjectFileView({ id, onGone }: { id: string; onGone: () 
           </svg>
         </a>
         <a href={`/api/export/pdf?kind=object&name=${encodeURIComponent(site.name)}`} download className="task-card obj-card obj-addr press flex items-center gap-3 rounded-[20px] px-4 py-3">
-          <span className="pdf-sheet is-mini" style={{ ["--tone" as string]: "#c2581f" }} aria-hidden />
+          <span className="pdf-sheet is-mini" style={{ ["--tone" as string]: "#0a60e8" }} aria-hidden />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[15.5px] font-extrabold">Objekt als PDF</span>
             <span className="block text-[14px] font-bold text-soft">Kunde, Vertrag, Stunden und Aufgaben</span>

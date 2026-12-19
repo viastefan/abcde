@@ -3,16 +3,15 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
+import FaqListe from "@/components/site/FaqListe";
 import { EINRICHTUNG_EUR, STAFFEL_AB, einstieg, euro, monatspreis, proKopf } from "@/lib/tarif";
+import { SITE_URL } from "@/lib/siteurl";
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
-).replace(/\/$/, "");
 
 export const metadata: Metadata = {
   title: `Fragen & Antworten — ${BRAND.name}`,
   description:
-    "Echte Fragen zu Schifta, kurz beantwortet: Installation, Preise, KI inklusive, Prüfsicherheit, Lohnbüro, Wechsel von einem anderen Tool, Standort und Offline-Betrieb.",
+    "Echte Fragen zu Stundello, kurz beantwortet: Installation, Preise, KI inklusive, Prüfsicherheit, Lohnbüro, Wechsel von einem anderen Tool, Standort und Offline-Betrieb.",
   alternates: { canonical: "/faq" },
   openGraph: {
     type: "website",
@@ -20,8 +19,8 @@ export const metadata: Metadata = {
     locale: "de_DE",
     siteName: BRAND.name,
     title: `Fragen & Antworten — ${BRAND.name}`,
-    description: "Alles Wichtige zu Schifta — ohne Kleingedrucktes.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
+    description: "Alles Wichtige zu Stundello — ohne Kleingedrucktes.",
+    images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
@@ -32,19 +31,19 @@ const groups: FaqGroup[] = [
     title: "Start & Installation",
     items: [
       {
-        q: "Was ist Schifta?",
-        a: "Schifta ist Schichtplanung für Reinigungsfirmen und alle, die an wechselnden Einsatzorten arbeiten: Einsätze planen, Schicht mit einem Tipp am Objekt starten, Zeit und Pausen werden festgehalten. Dazu kommen Kalender und Schichtplanung, Aufgaben, Rundgang-Dokumentation mit Foto und KI-Bericht, Verträge und Rechnungen. Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer.",
+        q: "Was ist Stundello?",
+        a: "Stundello ist Schichtplanung für Reinigungsfirmen und alle, die an wechselnden Einsatzorten arbeiten: Einsätze planen, Schicht mit einem Klick am Objekt starten, Zeit und Pausen werden festgehalten. Dazu kommen Kalender und Schichtplanung, Aufgaben, Rundgang-Dokumentation mit Foto und KI-Bericht, Verträge und Rechnungen. Stundello läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer.",
       },
       {
         q: "Wie installiere ich die App?",
-        a: "Gar nicht aus einem Store: Du öffnest Schifta im Browser und legst sie auf den Startbildschirm — dann startet sie wie eine eigene App. Die Versionen für App Store und Google Play sind in Vorbereitung; bis dahin ist die Web-App der schnellste Weg.",
+        a: "Gar nicht aus einem Store: Du öffnest Stundello im Browser und legst sie auf den Startbildschirm — dann startet sie wie eine eigene App. Die Versionen für App Store und Google Play sind in Vorbereitung; bis dahin ist die Web-App der schnellste Weg.",
       },
       {
-        q: "Für wen ist Schifta?",
-        a: "Für alle, die unterwegs oder an wechselnden Einsatzorten arbeiten — zum Beispiel Reinigung, Handwerk, Pflege, Bau und Gastronomie. Besonders stark ist Schifta auf Reinigung zugeschnitten: mit Putzplänen je Objekt, Rundgang-Dokumentation mit Fotos und Kontrollen, die auch Auftraggeber je Objekt einsehen können.",
+        q: "Für wen ist Stundello?",
+        a: "Für alle, die unterwegs oder an wechselnden Einsatzorten arbeiten — zum Beispiel Reinigung, Handwerk, Pflege, Bau und Gastronomie. Besonders stark ist Stundello auf Reinigung zugeschnitten: mit Putzplänen je Objekt, Rundgang-Dokumentation mit Fotos und Kontrollen, die auch Auftraggeber je Objekt einsehen können.",
       },
       {
-        q: "Funktioniert Schifta auch ohne Internet?",
+        q: "Funktioniert Stundello auch ohne Internet?",
         a: "Ja. Start ohne Verbindung werden auf deinem Gerät gespeichert, offen als „offline erfasst“ markiert und automatisch synchronisiert, sobald du wieder Netz hast.",
       },
     ],
@@ -53,12 +52,12 @@ const groups: FaqGroup[] = [
     title: "Kosten",
     items: [
       {
-        q: "Was kostet Schifta?",
+        q: "Was kostet Stundello?",
         a: `Der Start ist kostenlos. Plus kostet ${euro(proKopf("team") ?? 0)} je Mitarbeiter im Monat, Ultra ${euro(proKopf("ultra") ?? 0)}. Der Mindestpreis liegt bei ${euro(einstieg("team"))} bzw. ${euro(einstieg("ultra"))}, ab dem ${STAFFEL_AB}. Mitarbeiter wird es günstiger. Dazu kommt einmalig die Einrichtung: ${euro(EINRICHTUNG_EUR.team)} bzw. ${euro(EINRICHTUNG_EUR.ultra)}. Bei 15 Mitarbeitern sind das ${euro(monatspreis("team", 15))} oder ${euro(monatspreis("ultra", 15))} im Monat. Zahlst du jährlich, sind zwei Monate gratis. Alle Preise netto.`,
       },
       {
         q: "Wer zählt als Mitarbeiter?",
-        a: "Nur wer im Einsatz arbeitet. Inhaber, Disposition und eingeladene Kunden zählen nie mit — Schifta zählt das selbst, du musst nichts melden.",
+        a: "Nur wer im Einsatz arbeitet. Inhaber, Disposition und eingeladene Kunden zählen nie mit — Stundello zählt das selbst, du musst nichts melden.",
       },
       {
         q: "Kostet die KI extra?",
@@ -100,15 +99,15 @@ const groups: FaqGroup[] = [
     items: [
       {
         q: "Wie werden Pausen gezählt?",
-        a: "Du stoppst die Pause in der laufenden Session per Tipp. Pausenzeiten werden automatisch von der Arbeitszeit abgezogen und im Bericht getrennt ausgewiesen — genauso wie Fahrzeiten.",
+        a: "Du stoppst die Pause in der laufenden Session mit einem Klick. Pausenzeiten werden automatisch von der Arbeitszeit abgezogen und im Bericht getrennt ausgewiesen — genauso wie Fahrzeiten.",
       },
       {
         q: "Kann ich meine Zeiten exportieren?",
-        a: "Ja. Deine Zeiten lassen sich als PDF oder CSV exportieren — inklusive der Session-Story mit Fotos und Notizen. Aus freigegebenen Zeiten entsteht per Tipp die Rechnung.",
+        a: "Ja. Deine Zeiten lassen sich als PDF oder CSV exportieren — inklusive der Session-Story mit Fotos und Notizen. Aus freigegebenen Zeiten entsteht mit einem Klick die Rechnung.",
       },
       {
-        q: "Ersetzt Schifta mein Lohnbüro?",
-        a: "Nein — Schifta bereitet die Lohnabrechnung vor: Der Lohn-Export schlüsselt Nacht-, Sonntags- und Feiertags-Zuschläge auf und geht ans Lohnbüro. Er ist bewusst nicht als zertifizierte Abrechnung ausgezeichnet. Für den Steuerberater gibt es einen eigenen Export mit Zeiten und Ausgaben.",
+        q: "Ersetzt Stundello mein Lohnbüro?",
+        a: "Nein — Stundello bereitet die Lohnabrechnung vor: Der Lohn-Export schlüsselt Nacht-, Sonntags- und Feiertags-Zuschläge auf und geht ans Lohnbüro. Er ist bewusst nicht als zertifizierte Abrechnung ausgezeichnet. Für den Steuerberater gibt es einen eigenen Export mit Zeiten und Ausgaben.",
       },
     ],
   },
@@ -117,11 +116,11 @@ const groups: FaqGroup[] = [
     items: [
       {
         q: "Ich nutze schon ein anderes Tool — wie wechsle ich?",
-        a: "Eine automatische Übernahme aus anderen Tools gibt es noch nicht. Darum der Wechsel-Check: Du schickst uns deinen heutigen Plan als Liste, Tabelle oder Foto, wir zeigen dir, wie er in Schifta aussieht, und richten die ersten Objekte mit dir ein — kostenlos. Starten kannst du parallel, ohne Verkaufsgespräch.",
+        a: "Eine automatische Übernahme aus anderen Tools gibt es noch nicht. Darum der Wechsel-Check: Du schickst uns deinen heutigen Plan als Liste, Tabelle oder Foto, wir zeigen dir, wie er in Stundello aussieht, und richten die ersten Objekte mit dir ein — kostenlos. Starten kannst du parallel, ohne Verkaufsgespräch.",
       },
       {
-        q: "Brauche ich eine eigene KI für Schifta?",
-        a: "Nein. Der Assistent ist eingebaut: Du tippst oder sprichst ins Eingabefeld, Schifta legt Einsätze, Aufgaben und Berichte zur Bestätigung vor. Wer schon eine eigene KI nutzt — Claude, ChatGPT oder Muse — kann sie zusätzlich per MCP mit den Firmendaten verbinden.",
+        q: "Brauche ich eine eigene KI für Stundello?",
+        a: "Nein. Der Assistent ist eingebaut: Du tippst oder sprichst ins Eingabefeld, Stundello legt Einsätze, Aufgaben und Berichte zur Bestätigung vor. Wer schon eine eigene KI nutzt — Claude, ChatGPT, Gemini oder Muse — kann sie zusätzlich per MCP mit den Firmendaten verbinden.",
       },
     ],
   },
@@ -157,27 +156,15 @@ export default function FaqPage() {
         text="Echte Fragen aus dem Produkt — Installation, Kosten, Prüfsicherheit, Lohnbüro und der Wechsel von einem anderen Tool."
       />
 
-      {groups.map((g) => (
-        <section key={g.title} className="mt-20 sm:mt-28">
-          <h2>{g.title}</h2>
-          <div className="mt-10 grid gap-x-10 md:grid-cols-2">
-            {g.items.map((f) => (
-              <article key={f.q} className="py-6">
-                <h3>{f.q}</h3>
-                <p className="mt-2 text-soft">{f.a}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-      ))}
+      <FaqListe groups={groups} />
 
-      <section className="mt-20 sm:mt-28">
+      <section className="mt-16 sm:mt-20">
         <p className="max-w-xl text-soft">
           Deine Frage fehlt?{" "}
           <Link href="/kontakt" className="font-bold text-ink transition hover:opacity-70">
             Schreib uns
           </Link>
-          , Stefan und Ramon antworten persönlich.
+          , Stefan, Ramon und Kerstin antworten persönlich.
         </p>
       </section>
 

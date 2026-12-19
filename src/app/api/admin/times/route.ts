@@ -1,4 +1,6 @@
-import { shiftsAt } from "@/lib/workdata";
+import { OWN_CASE_TEXT, ownCase } from "@/lib/wage-terms";
+import { checkShift, type ShiftCheck } from "@/lib/shift-check";
+import { entriesAt, shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
@@ -20,9 +22,9 @@ async function ownCompany(): Promise<
   | { error: NextResponse }
 > {
   const user = await currentUser();
-  if (!user) return { error: NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 }) };
+  if (!user) return { error: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) };
   if (user.role !== "lead") {
-    return { error: NextResponse.json({ error: "Nur für Admins." }, { status: 403 }) };
+    return { error: NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 }) };
   }
   const me = await findUser(user.email);
   const company = me ? await companyOfUser(me) : null;
@@ -52,6 +54,12 @@ export type TimeRow = {
   /** Nachtrag-Markierung (Bündel 10): Schicht aus freigegebenem Zeit-Nachtrag. */
   lateEntry?: boolean;
   approval?: Shift["approval"];
+  /** Prüfung von Ort und Zeit (lib/shift-check.ts), nur bei offenen Zeiten. */
+  check?: ShiftCheck;
+  /** Erklärung der Person dazu. */
+  note?: string;
+  /** Eigene Zeit einer eingeladenen Leitung: entscheidet jemand anderes. */
+  own?: boolean;
   /** Prüfung der Freigabe gegen ihren Schnappschuss (lib/approval). */
   approvalCheck?: ReturnType<typeof verifyApproval>;
   /** Korrektur-Vorgang: ersetzt die freigegebene Schicht mit dieser ID. */
@@ -102,6 +110,7 @@ export async function GET(req: Request) {
   const rows: TimeRow[] = [];
   for (const group of groups) {
     if (emailFilter && group.email.toLowerCase() !== emailFilter) continue;
+    const plan = group.shifts.some((s) => !s.approval) ? await entriesAt(gate.company.id, group.email) : [];
     for (const s of group.shifts) {
       const day = berlinDateStr(s.startAt);
       if (from && day < from) continue;
@@ -121,6 +130,8 @@ export async function GET(req: Request) {
         offline: s.offline || undefined,
         lateEntry: s.lateEntry || undefined,
         approval: s.approval,
+        ...(s.approval ? {} : { check: checkShift(s, { sites: gate.company.sites, plan, others: group.shifts }), ...(ownCase(gate.company, gate.user.email, group.email) ? { own: true } : {}) }),
+        ...(s.checkNote ? { note: s.checkNote.text } : {}),
         approvalCheck: verifyApproval(s),
         correctsShiftId: s.correctsShiftId,
         correctionReason: s.correctionReason,
@@ -165,10 +176,15 @@ export async function PATCH(req: Request) {
   const now = new Date().toISOString();
   let decided = 0;
   let locked = 0;
+  let own = 0;
   const perPerson = new Map<string, { name: string; count: number }>();
   for (const group of groups) {
     for (const shift of group.shifts) {
       if (!wanted.has(shift.id)) continue;
+      if (decision === "freigegeben" && ownCase(company, user.email, group.email)) {
+        own += 1;
+        continue;
+      }
       // Gesperrt (Sicherheits-Runde): Eine freigegebene Schicht wird nie
       // neu entschieden — weder zurückgeschickt noch erneut freigegeben.
       // Änderungen laufen ausschließlich über den Korrektur-Vorgang.
@@ -201,6 +217,7 @@ export async function PATCH(req: Request) {
       perPerson.set(group.email, agg);
     }
   }
+  if (!decided && own) return NextResponse.json({ error: OWN_CASE_TEXT, own }, { status: 403 });
   if (!decided && locked) {
     return NextResponse.json(
       { error: "Schon freigegeben und gesperrt. Änderungen bitte als Korrektur anlegen.", locked },
@@ -233,7 +250,7 @@ export async function PATCH(req: Request) {
       });
     }
   }
-  return NextResponse.json({ ok: true, decided, locked });
+  return NextResponse.json({ ok: true, decided, locked, ...(own ? { own } : {}) });
 }
 
 /**
@@ -288,6 +305,7 @@ export async function POST(req: Request) {
   if (!owner || !original) {
     return NextResponse.json({ error: "Schicht in deiner Firma nicht gefunden." }, { status: 404 });
   }
+  if (ownCase(company, user.email, owner.email)) return NextResponse.json({ error: OWN_CASE_TEXT }, { status: 403 });
   if (original.approval?.status !== "freigegeben") {
     return NextResponse.json(
       { error: "Diese Schicht ist noch nicht freigegeben — eine Korrektur braucht es erst nach der Freigabe." },
@@ -347,7 +365,7 @@ export async function POST(req: Request) {
       companyId: company.id,
       kind: "time.decision",
       title: "Zeit korrigiert",
-      body: `${user.name} hat deine Schicht vom ${berlinDateStr(original.startAt)} korrigiert: „${reason}".`,
+      body: `${user.name} hat deine Schicht vom ${berlinDateStr(original.startAt)} korrigiert: „${reason}". Stimmt das nicht, widersprich unter Verdienst.`,
     });
   }
   return NextResponse.json({ ok: true, correction: fix }, { status: 201 });

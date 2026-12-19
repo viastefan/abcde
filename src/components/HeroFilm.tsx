@@ -30,7 +30,10 @@ export default function HeroFilm() {
 
   return (
     <div className="hero-film" aria-hidden>
-      <video ref={v} src="/media/hero/laptop.mp4" poster="/media/hero/laptop-poster.jpg" autoPlay muted loop playsInline preload="auto" />
+      <video ref={v} poster="/media/serie/desktop/konnektoren-poster.jpg?v=8" autoPlay muted loop playsInline preload="auto">
+        <source src="/media/serie/desktop/konnektoren.mp4?v=7" type="video/mp4" />
+        <source src="/media/serie/desktop/konnektoren.webm?v=7" type="video/webm" />
+      </video>
     </div>
   );
 }

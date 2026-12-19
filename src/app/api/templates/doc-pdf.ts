@@ -86,6 +86,8 @@ export async function textDocPdf(input: {
   rows?: DocRow[];
   text?: string;
   footnote?: string;
+  /** Unterschriften nebeneinander: Bild, Name, Zeit. Ohne Bild bleibt die Linie leer. */
+  signatures?: { label: string; name?: string; at?: string; image?: string }[];
 }): Promise<Buffer> {
   const doc = await PDFDocument.create();
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -122,6 +124,28 @@ export async function textDocPdf(input: {
         draw(ctx, l, 10.5, regular, INK);
       }
     }
+  }
+
+  if (input.signatures?.length) {
+    ensure(ctx, 150);
+    ctx.y -= 96;
+    const gap = 28;
+    const w = (WIDTH - gap * (input.signatures.length - 1)) / input.signatures.length;
+    for (const [i, s] of input.signatures.entries()) {
+      const x = MARGIN + i * (w + gap);
+      if (s.image) {
+        const img = await doc.embedPng(Buffer.from(s.image.split(",")[1], "base64")).catch(() => null);
+        if (img) {
+          const k = Math.min((w - 8) / img.width, 66 / img.height);
+          ctx.page.drawImage(img, { x: x + 4, y: ctx.y + 4, width: img.width * k, height: img.height * k });
+        }
+      }
+      ctx.page.drawLine({ start: { x, y: ctx.y }, end: { x: x + w, y: ctx.y }, thickness: 0.8, color: GREY });
+      const when = s.at ? new Date(s.at).toLocaleString("de-DE", { timeZone: "Europe/Berlin", dateStyle: "long", timeStyle: "short" }) : "";
+      wrap(pdfSafe(s.name && s.name !== s.label ? `${s.name}, ${s.label}` : s.label), bold, 10, w).slice(0, 2).forEach((l, n) => ctx.page.drawText(l, { x, y: ctx.y - 14 - n * 13, size: 10, font: bold, color: INK }));
+      if (when) ctx.page.drawText(pdfSafe(when), { x, y: ctx.y - 42, size: 9, font: regular, color: GREY });
+    }
+    ctx.y -= 48;
   }
 
   if (input.footnote) {

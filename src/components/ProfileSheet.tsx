@@ -7,20 +7,22 @@
  * Öffnen: Event „schifta:profile". In den Einstellungen liegt derselbe
  * Inhalt (ProfileContent) direkt auf der Seite.
  */
+import OwnCompany from "./OwnCompany";
+import ProfilKarte, { CameraIcon, useCard } from "./ProfilKarte";
+import PhoneInput from "./PhoneInput";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
-import Avatar from "./Avatar";
 import ImageEditor from "./ImageEditor";
 import Sheet from "./Sheet";
 import { DateInput } from "./TimeField";
 
 type Profile = {
   name: string; email: string; avatarUrl?: string; phone: string; street: string; zip: string; city: string;
-  emergencyName: string; emergencyPhone: string; startDate: string | null; weeklyHours: number | null;
+  emergencyName: string; emergencyPhone: string; about?: string; startDate: string | null; weeklyHours: number | null;
   vacationDays: number | null; qualifications: string[]; hourlyRate: number | null; role?: string;
 };
 type Employer = { id: string; name: string; logoUrl?: string; role: "owner" | "admin" | "worker" | "client"; active: boolean; contactName?: string };
-type Key = "name" | "phone" | "street" | "zip" | "city" | "emergencyName" | "emergencyPhone" | "weeklyHours";
+type Key = "about" | "name" | "phone" | "street" | "zip" | "city" | "emergencyName" | "emergencyPhone" | "weeklyHours";
 
 export const PROFILE_EVENT = "schifta:profile";
 export const openProfile = () => window.dispatchEvent(new Event(PROFILE_EVENT));
@@ -43,7 +45,7 @@ export default function ProfileHost() {
 export function ProfileContent() {
   const { t, locale } = useT();
   const [me, setMe] = useState<Profile | null>(null);
-  const [draft, setDraft] = useState<Record<Key, string>>({ name: "", phone: "", street: "", zip: "", city: "", emergencyName: "", emergencyPhone: "", weeklyHours: "" });
+  const [draft, setDraft] = useState<Record<Key, string>>({ about: "", name: "", phone: "", street: "", zip: "", city: "", emergencyName: "", emergencyPhone: "", weeklyHours: "" });
   const [note, setNote] = useState<{ key: string; text?: string } | null>(null);
   const [employers, setEmployers] = useState<Employer[]>([]);
   const [switching, setSwitching] = useState("");
@@ -54,7 +56,7 @@ export function ProfileContent() {
 
   const take = useCallback((p: Profile) => {
     setMe((old) => ({ ...(old || {}), ...p }));
-    setDraft({ name: p.name, phone: p.phone, street: p.street, zip: p.zip, city: p.city, emergencyName: p.emergencyName, emergencyPhone: p.emergencyPhone, weeklyHours: p.weeklyHours === null ? "" : String(p.weeklyHours).replace(".", ",") });
+    setDraft({ about: p.about || "", name: p.name, phone: p.phone, street: p.street, zip: p.zip, city: p.city, emergencyName: p.emergencyName, emergencyPhone: p.emergencyPhone, weeklyHours: p.weeklyHours === null ? "" : String(p.weeklyHours).replace(".", ",") });
   }, []);
 
   useEffect(() => {
@@ -76,9 +78,9 @@ export function ProfileContent() {
     return true;
   }
 
-  function leave(key: Key) {
+  function leave(key: Key, now = draft[key]) {
     if (!me) return;
-    const value = draft[key].trim();
+    const value = now.trim();
     if (key === "weeklyHours") {
       const n = value ? Number(value.replace(",", ".")) : null;
       if (n !== null && !Number.isFinite(n)) return setNote({ key, text: t("pf.badNumber") });
@@ -113,6 +115,17 @@ export function ProfileContent() {
     setNote({ key: "join", text: d?.error || t("sd.failed") });
   }
 
+  const phone = (key: "phone" | "emergencyPhone") => (
+    <div className="pf-field">
+      <span>
+        {t("pf.phone")}
+        {note?.key === key && !note.text && <em role="status">{t("sd.saved")}</em>}
+      </span>
+      <PhoneInput value={draft[key]} label={t("pf.phone")} placeholder="163 1234567" disabled={!me} autoComplete={key === "phone" ? "tel" : "off"} onChange={(v) => setDraft((d) => ({ ...d, [key]: v }))} onDone={(v) => leave(key, v)} />
+      {note?.key === key && note.text && <i role="alert">{note.text}</i>}
+    </div>
+  );
+
   const field = (key: Key, label: string, placeholder: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <label className="pf-field">
       <span>
@@ -126,32 +139,30 @@ export function ProfileContent() {
   const fixed = (label: string, value: string) => (
     <p className="pf-fixed"><span>{label}</span><b>{value}</b></p>
   );
-  const active = employers.find((e) => e.active);
+  const card = useCard("", (me?.avatarUrl || "").length + (me?.name || "").length + (me?.about || "").length * 7);
   const lead = me?.role === "lead";
   const skills = (me?.qualifications || []).join(", ");
   const work = lead || me?.startDate || me?.weeklyHours != null || me?.vacationDays != null || me?.hourlyRate != null || skills;
 
   return (
     <div className={`pf ${me ? "" : "is-loading"}`}>
-      <div className="pf-id">
-        <button type="button" onClick={() => picker.current?.click()} disabled={photoBusy} aria-label={t("pf.photo")} className={photoBusy ? "is-busy" : ""}>
-          <Avatar name={me?.name || ""} email={me?.email} avatarUrl={me?.avatarUrl} size={84} />
-          <span aria-hidden>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M9 4.5 7.6 6.5H5A2.5 2.5 0 0 0 2.5 9v8.5A2.5 2.5 0 0 0 5 20h14a2.5 2.5 0 0 0 2.5-2.5V9A2.5 2.5 0 0 0 19 6.5h-2.6L15 4.5H9Zm3 4.7a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" /></svg>
-          </span>
-        </button>
-        <input ref={picker} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.currentTarget.value = ""; if (f?.type.startsWith("image/")) setFile(f); }} />
-        <div className="min-w-0 flex-1">
-          <input className="pf-name" aria-label={t("pf.name")} placeholder={t("pf.name")} value={draft.name} disabled={!me} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} onBlur={() => leave("name")} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
-          <p>{[active ? t(`pf.role.${active.role}`) : "", active?.name].filter(Boolean).join(", ")}</p>
-          {(note?.key === "avatar" || note?.key === "name") && <i role={note.text ? "alert" : "status"} className={note.text ? "" : "is-ok"}>{note.text || t("sd.saved")}</i>}
-        </div>
-      </div>
+      <ProfilKarte card={card} name={me?.name} avatarUrl={me?.avatarUrl}>
+        <button type="button" onClick={() => picker.current?.click()} disabled={photoBusy}><CameraIcon />{t("pk.photo")}</button>
+        <button type="button" onClick={() => { try { sessionStorage.setItem("schifta:market-card", "1"); } catch { /* ignorieren */ } window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); window.dispatchEvent(new Event("schifta:market-card")); }}>{t("section.market")}</button>
+      </ProfilKarte>
+      <input ref={picker} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.currentTarget.value = ""; if (f?.type.startsWith("image/")) setFile(f); }} />
+      <section>
+        <h3>{t("pk.mine")}</h3>
+        {field("name", t("pf.name"), t("pf.name"), { autoComplete: "name" })}
+        {field("about", t("pk.about"), t("pk.aboutPh"), { maxLength: 140 })}
+        <p className="pf-hint">{t("pk.preview")}</p>
+        {note?.key === "avatar" && <i className={note.text ? "pf-err" : "pf-hint"} role={note.text ? "alert" : "status"}>{note.text || t("sd.saved")}</i>}
+      </section>
       <ImageEditor open={file !== null} file={file} title={t("st.cropAvatar")} onClose={() => setFile(null)} onDone={(u) => { setFile(null); void upload(u); }} />
 
       <section>
         <h3>{t("pf.contact")}</h3>
-        {field("phone", t("pf.phone"), t("pf.phonePh"), { type: "tel", autoComplete: "tel" })}
+        {phone("phone")}
         {fixed(t("pf.mail"), me?.email || "")}
       </section>
       <section>
@@ -165,7 +176,7 @@ export function ProfileContent() {
       <section>
         <h3>{t("pf.emergency")}</h3>
         {field("emergencyName", t("pf.emergencyWho"), t("pf.emergencyPh"))}
-        {field("emergencyPhone", t("pf.phone"), t("pf.phonePh"), { type: "tel" })}
+        {phone("emergencyPhone")}
       </section>
 
       {work && (
@@ -215,6 +226,7 @@ export function ProfileContent() {
             <button type="submit" disabled={!code.trim() || switching === "join"}>{t("pf.join")}</button>
           </form>
         )}
+        {employers.length > 0 && !employers.some((e) => e.role === "owner") && <OwnCompany />}
         {note?.key === "join" && <i className="pf-err" role="alert">{note.text}</i>}
         <p className="pf-hint">{t("pf.employersHint")}</p>
       </section>

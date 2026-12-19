@@ -1,7 +1,7 @@
-# Schifta — Regeln für jede KI, die hier baut
+# Stundello — Regeln für jede KI, die hier baut
 
-Schifta ist Zeiterfassung und Dienstplanung für Reinigungsfirmen (DACH).
-Die App heißt **Schifta**; in Demodaten steht „Shifta". Sprache der Oberfläche:
+Stundello ist Zeiterfassung und Dienstplanung für Reinigungsfirmen (DACH).
+Die App heißt **Stundello**; bis 17.12.2026 hieß sie „Schifta" (technische Kennungen, Domain und Bundle-ID bleiben vorerst so). Sprache der Oberfläche:
 Deutsch, dazu Englisch, Polnisch, Russisch (siehe unten). Wer hier Code
 schreibt — Claude, Muse, ein Agent —, hält sich an diese Seite. Sie fasst
 zusammen, was Stefan über viele Runden festgelegt hat.
@@ -56,7 +56,7 @@ Kleintext.
   Leiste eines Bereichs (`HubTabs`), nie als eigener Eintrag in die
   Seitenleiste. Die Suche findet weiter jede Seite.
 - **Marktplatz** (`lib/market.ts`, `MarketView`): genaue Adresse erst nach der
-  Zusage, Angestellte sehen Aufträge des eigenen Betriebs nicht, Schifta nimmt
+  Zusage, Angestellte sehen Aufträge des eigenen Betriebs nicht, Stundello nimmt
   kein Geld an, mindestens 15 € je Stunde. Einstieg in den Einstellungen; ohne
   Firma ist er die Startseite (`user.freelance`).
 - **Farben, weiter:**
@@ -140,7 +140,7 @@ Kleintext.
   Verändernde Schritte laufen nie direkt: erst Vorschlag, dann „Ausführen".
 - **Gemessen wird jeder Aufruf** (KI-Nutzung); ohne Schlüssel antwortet die
   KI ruhig mit einfachen Regeln, nie mit einem Fehler.
-- Externe KIs (Claude, ChatGPT, Muse) verbinden sich per MCP;
+- Externe KIs (Claude, ChatGPT, Gemini, Muse) verbinden sich per MCP. Claude, ChatGPT und Gemini melden die Person über Stundello an (OAuth 2.1 mit PKCE: `lib/mcp/oauth.ts`, `/verbinden`, `/api/oauth/*`, `/.well-known/*`); Muse und Cursor nehmen ein Zugriffs-Token;
   Master-Prompt in `docs/master-prompt.md` und
   `src/lib/ai/external-master-prompt.ts` — nur gemeinsam ändern.
 
@@ -179,10 +179,10 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - Tasten oben rechts: überall dasselbe Glas in derselben Größe. iOS `HeadIcon` (Leiste) und `HeadDisc` (eigene Köpfe), nie Text, nie ein eigener Kreis. Web: `.top-plus`.
 - Verlauf einer Schicht ist ein Band (`ShiftEvents.tsx`, `ShiftEventsList`), keine Liste mit Punkten.
 - Aufrunden gibt es nicht mehr, nur das Zurücknehmen alter Fälle.
-- App-Icon: weiße Iris auf Orange (`public/icons/icon-any.svg`, iOS `AppIcon`).
+- Marke (Stefan, 17.12.2026, Branding-Plan Fassung 2, gilt vor allem Älteren): App-Icon = blaues S auf reinem Weiß (13:41 Uhr, endgültig), Favicon dasselbe S ohne Grund. Logo = S und „stundello“ klein (`Logo.tsx`): blaues S auf hell, flach weiß auf dunkel und auf dem Verlauf. Der Verlauf ist DER Hintergrund der Website, des Starts und der Anmeldung (`styles/verlauf.css`, `Verlauf.swift`, `Verlauf.kt`, gleiche Werte); kein Abschnitt bringt eine eigene Grundfarbe mit. Bilder aus `scripts/logo` mit `scripts/gen-icons.py`. Die Iris ist nur noch Aven, nie das Logo und nie das Laden (Laden = das S, `LogoLoader`). Die Adresse ist nur noch www.stundello.de, schifta.de bleibt aus. Blau und Türkis sind erlaubt, die alte Regel „Logo nie blau“ ist aufgehoben.
 
 - **Pop-ups am Desktop (15.12.2026):** Pfeil links, X rechts, beide oben in den Ecken; die Überschrift des Inhalts steht auf derselben Linie und ist 30 px groß (`Sheet.tsx` setzt `.sheet-title-up`). Pause/Weiter warten höchstens 0,4 s auf den Standort. Ein Tipp auf einen Kalendertag öffnet ihn für alle Konten (Leitung: einteilen, Mitarbeiter: eigener Tag mit Urlaub/Krank).
-- Marke (15.12.2026): nur der Schriftzug „Schifta" (`Logo.tsx`), kein Zeichen. Laden = `WordLoader`. Die Iris steht nur für Aven. Icons: `scripts/gen_wordmark_icons.py`.
+- Marke (16.12.2026): das Logo ist Aven, die weich verformte Iris aus Festag, schwarz und grau, NIE eine glatte runde Kugel und nie orange. Startbild, Laden (`WordLoader`) und Aven zeigen überall genau sie (`Iris.tsx`, iOS `AvenIris`, Bilder aus `scripts/gen-aven.py`, gleiche Formel an drei Stellen). Der Zauberstab (`zauber`) steht nirgends mehr. Icons: `scripts/gen-icons.py`.
 - Preise: 48 € / 69 € je Mitarbeiter, Mindestpreis 148 / 699, Einrichtung 899 / 1.499 einmalig; alles in `lib/tarif.ts`.
 
 ## Logos im Fließtext (Stefan, 15.12.2026)
@@ -190,3 +190,124 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 
 ## Zweige (Stefan, 15.12.2026, 21:54 Uhr)
 - ALLES kommt auf `main`: Web, iPhone (`ios/`), Android, Desktop. Kein eigener iOS-Zweig mehr.
+
+## Kein KI-Zeichen (Stefan, 16.12.2026)
+- Nie Funkeln, Zauberstab oder ein anderes KI-Symbol, auch nicht bei „Mit Aven": dort steht nur Text. „Mit Aven" und „Importieren" im Objekt-Formular haben kein Zeichen.
+- „Importieren" statt „Übernehmen", wenn Daten von woanders kommen.
+- Zeilen im Objekt-Formular tragen 3D-Zeichen (`FormRowLabel` nimmt `i3d-…`): Reinigungsart = Putzmittel, Anhänge = Dokumente, Hinweis = Schlüssel.
+- Kacheln in Menüs (Plus, Aktionen an der Schicht) sind alle gleich hellgrau. Farbe bringt nur das 3D-Zeichen mit.
+- Mehrzeilige Felder am iPhone: `lineLimit(1...n)`, nie mit höherer Untergrenze, sonst steht der Cursor über dem Beispieltext.
+- Neue Objekte sind graphit (`NEW_SITE_COLOR`, iOS `SiteIconStore.palette[0]`).
+
+## Weg vom Orange (Stefan, 16.12.2026, 13:46 Uhr)
+- Kein Zeichen, keine Fläche und kein Logo in Orange. `live` ist in der App Tinte. Kupfer gibt es nur noch an Links und winzigen Punkten: iOS `Palette.link`, Web `--color-link` / `.text-link`.
+- 3D-Zeichen ohne Orange: `scripts/icons3d-ohne-orange.py`, Web und iPhone zeigen dieselben Bilder. Neue Zeichen vorher durch das Skript schicken.
+- Startbild und Aven: dieselbe verformte Iris. Start am iPhone: klein (84 Punkt), stark verformt, fließt ruhig und löst sich am Ende auf, kein Auseinanderspringen (`LaunchView`, im Web `Iris flow`).
+
+## Mit Aven sprechen statt tippen (Stefan, 16.12.2026, 14:23 Uhr)
+- Wo Aven neben einem Feld steht, startet ein Tipp auf sie das Diktieren: `AvenTalkBox` (iOS `AvenDictation.swift`). Aven schwingt mit der Stimme, die Worte erscheinen live, „abschicken" am Satzende schickt ab.
+- Neue Objekte und Import nutzen dasselbe Feld. Import erklärt Aven mit `AvenImportArt`. Ohne Sprachmodell lesen feste Regeln Team und Objekte (`lib/import/spoken.ts`).
+- Objekt ohne Bild im Formular: hellgrauer Grund, darauf das Hochhaus aus Avens Punkten (`DotHouse`), keine farbige Fläche.
+
+## Durchgang Verwaltung (Stefan, 16.12.2026, 14:42 Uhr)
+- **Vorschau-Zeilen tragen nur den Namen**, keinen zweiten erklärenden Satz. Eine zweite Zeile gibt es nur für echte Daten (Uhrzeit, Betrag, Person, Status).
+- **Nie einen Fehler schlucken.** Ein Tipp, der scheitert, sagt es: `state.notice = state.handle(error)`; im Fenster zeigt `schiftaSheet()` dieselbe Meldung. Wer eine Seite verlässt, bekommt keine Fehlermeldung (`CancellationError`).
+- **Nie „Noch keine …" zeigen, wenn das Laden scheiterte**: `AreaShell(failed:)` / `LoadFailed` mit „Noch einmal".
+- **Nichts Wichtiges beim ersten Tipp**: Löschen, Widerrufen, Schlüssel umbuchen fragen vorher.
+- In der iPhone-App gibt es keine eingebetteten Web-Seiten mehr (16.12.2026): Geräte `DevicesNative.swift`, Formulare `FormsNative.swift`, Wissen `LearnNative.swift`, Firma `CompanyNative.swift`. `WebSectionView` ist gelöscht, neue Bereiche werden nativ gebaut. `JobSite.id` ist in der App nur der Name: wer dem Server eine `siteId` schickt, liest die Objekte als `SiteRef` aus der Antwort. Systemdiagnose gibt es nur im Web.
+- Weiß auf `Palette.ink`/`live`/`action` gibt es nicht, im Dunkeln wäre es unsichtbar: `Palette.startGlyph`.
+- API: Antworten an Mitarbeitende enthalten nie `clientEmail` der Objekte.
+- Gruppenbild im Chat: `TeamSwarm` (iOS und Web), allein groß, ab fünf strömt es aus der Mitte.
+
+## Adresse und Städte (16.12.2026)
+- Öffentliche Adresse ist **stundello.de** (`lib/siteurl.ts`): Sitemap, robots, Canonical. `NEXT_PUBLIC_APP_URL` ist nur für Anmeldung, Mails und Konnektor.
+- Stadtseiten: `lib/staedte.ts`, Aufruf `/blog/reinigungs-app-<stadt>`. Jede Stadt braucht eigenen, geprüften Text. Keine erfundenen Kunden, kein Büro vor Ort behaupten. Neue Stadt auch in `public/llms.txt`.
+
+## Native Menüs, Plan, Website-Bausteine (Stefan, 16.12.2026, 15:06 Uhr)
+- Das Plus oben rechts öffnet auf JEDER Seite das Menü des Systems (`PlusMenu`), nie ein Blatt mit Griff. Vor Aven steht dort ihre echte Iris (`AvenMenu`, aus `gen-aven.py`), kein Symbol und kein leerer Platz.
+- Zum Plan führt immer `state.openPlan()` (eigener Reiter), nie eine Plan-Seite innerhalb von „Heute".
+- Personen-Auswahl: Gesicht oder Initialen mit weißem Rand, keine farbigen Ringe.
+- Website, Abschnitt „Für Admins" und „Für unsere Putzfeen": nur einzelne Elemente der App (`BuehneApp.tsx`), nie ganze Bildschirme, nie rote Flächen.
+
+## Objekt-Fenster im Web (16.12.2026)
+- Bild, Zeichen, Farbe und Anhänge: immer `SiteLookFields` + `saveSiteLook` (Anlegen, Bearbeiten, Akte). Kennungen und Farben in `lib/site-look.ts` gleich halten wie `SiteIcons.swift`.
+- Ein gewähltes Zeichen (`icon`) gilt vor dem Namen, `ObjectIcon` macht das selbst. Beim Umbenennen nimmt `renameSite` Bild und Zeichen mit.
+- `npm audit` bleibt bei 0: feste Versionen in `overrides` (package.json), kein "latest".
+
+## 16.12.2026, Nachmittag
+- **Kein Orange**, nirgends. Links überall `--color-link` / `Palette.link` (#0A60E8, dunkel #6CA8FF). Einzige Ausnahme: das Claude-Logo.
+- **Heute ist modular**: ein Abschnitt steht nur da, wenn er etwas zu zeigen hat (Aufgaben, Heute gearbeitet, Team nur wenn jemand live ist). Ohne Objekt kein Lob, keine Punkte, keine Belohnung.
+- **Begrüßung**: Abend ab 17 Uhr, `fitsMoment` in `lib/greetings.ts` prüft Uhrzeit, Wochentag, offene Aufgaben und ob gearbeitet wurde.
+- **Plus-Menü** je Seite nur mit dem, was dazugehört (`PlusPlace` in iOS, `hubOrder` im Web, beide gleich halten).
+- **Umschalter** mit `SoftSwitch` (weiches Überblenden, nichts rutscht), nie Ansichten austauschen.
+- `DotHouse(forms:)`: vier Gebäude im Wechsel, `.calendar` für leere Pläne.
+- Initialen: gewählte Farbe der App, sonst grau, auf grauen Karten weiß (`\.onCard`). Haupttasten `Palette.action`.
+- Website-Bilder neu aufnehmen: aus der echten App, nie umfärben.
+
+## Marktplatz: Freischaltung (16.12.2026)
+- Anschauen darf jeder, annehmen nur mit Freischaltung (`lib/market-pass.ts`, `MarketPass.tsx`, `MarketPassSheet.swift`). Der Server prüft, nicht nur die Oberfläche, auch jede Person im Team und beim Zusagen.
+- Reinigung ist ein **Gewerbe**, kein freier Beruf: nie „Freiberufler" schreiben.
+- Steuer- und Gewerbedaten nur verschlüsselt (`lib/secretbox.ts`), zur Person nur die letzten Stellen. `AUTH_SECRET` nie wechseln, sonst sind sie unlesbar.
+- Erklärungen: deutscher Wortlaut in `PASS_POINTS`/`DEAL_POINTS` gilt. Text geändert → `PASS_VERSION` hochzählen.
+- Beleg je Zusage (`recordDeal`) wird einmal geschrieben, PDF über `/api/market?deal=`. Texte sind noch nicht anwaltlich geprüft.
+- **App-Dunkel = Website-Dunkel** (16.12.2026): Grund `#0b0b0a`, Karten `#151413`/`#161514`, nächste Stufe `#1e1c1a`, Linien `#262421`. Kein warmes Braungrau (`#161513`, `#262420`) mehr als Fläche. Hell = `styles/light.css` (Weiß, `#f5f5f7`).
+- iOS zieht mit: `Palette.paper` dunkel `0x0B0B0A`, `surface` `0x161514`, `fill` `0x22201E`, `lift` `0x2B2926`.
+- `UIUserInterfaceStyle` steht auf Automatic, sonst bleibt „System" immer hell. Startbild bleibt weiß, weil die App ab Werk hell ist.
+- **Adresssuche**: iOS `Core/AddressFinder.swift` (Apple Karten + `/api/places`), Server `findAddresses` in `lib/geocode.ts` (Google mit Schlüssel, sonst Photon; Ort wird aus der Eingabe getrennt). Gewählter Punkt geht als `spot` an `POST /api/sites`. Keine heruntergeladene Adress-Datenbank.
+- **Neues Objekt**: `JobSite.addedAt` (nur frisch angelegte). „Heute" zeigt es der Leitung bis zu 14 Tage auch ohne Schicht (`TodayContainer.fresh`, `SiteSetupRows`), danach oder mit der ersten Schicht die normale Karte. Einladungen aus dem Objekt tragen `site`.
+- **Grüner Punkt am Profilbild** heißt: laufende Schicht (`state.working`, `GET /api/live?who=1`, nur Leitung; man selbst über `activeShift`). Keine Anzeige, wer die App offen hat.
+- Objekt-Bilder auf iOS immer über `SitePicture`/`PictureStore`; das Zeichen nur, wenn es kein Bild gibt.
+- **Marktplatz, zwei Seiten** (16.12.2026): Betriebe (`own`) sehen „Vergeben" und „Leute", nie fremde Aufträge, und können nichts annehmen. Selbstständige sehen „Finden" und „Meine". Leute erscheinen nur mit `findable`, Freischaltung und ohne E-Mail, Nachname, Foto (`lib/market-people.ts`).
+- **Ausfall → Marktplatz**: Einsatz ohne Ersatz im Team (`offen`) zeigt sofort passende Leute (`GET /api/market?cover=1`), sonst per Taste. Auftrag und Einsatz hängen über `Gig.cover` zusammen (`coverState`, Zustand `markt`).
+- Objekt im Fenster „Wo bist du gerade?" wählen startet keine Zeit. Nur „Schicht starten" startet.
+- **Frische Objekte** kommen für Web und iOS aus `GET /api/sites/fresh` (nur der Server kennt den Plan aller). Web: `FreshSite.tsx`, `DayCard`, `TeamNow` in `TeamLive.tsx`.
+- **Lohn ist festgeschrieben** (16.12.2026): Niemand überschreibt `payroll.hourlyRate` oder einen gültigen `Employment`, nicht per Objekt, Einstellung, Import oder API. Änderung nur über `lib/amendments.ts` (Vorschlag der Leitung, Zustimmung der Person mit Namen). Neue Wege zum Lohn müssen dort durch. Satz je Tag immer mit `rateOn()` aus `lib/wage-terms.ts` lesen, nie `hourlyRate` direkt. Weniger Lohn nie rückwirkend.
+- **Niemand entscheidet über sich selbst** (`ownCase`): eingeladene Admins geben weder eigene Zeiten noch eigenen Lohn frei, nur die Inhaberin.
+- **Prüfung von Ort und Zeit** (`lib/shift-check.ts`): feste Regeln, nur Hinweise (Art. 22 DSGVO), keine Kürzung, keine Sperre. Person und Leitung sehen denselben Wortlaut. Nie Koordinaten ausgeben, nur die Entfernung. Kein Standort zwischen Anfang und Ende.
+- Ansicht: Web `Protection.tsx` (unter Löhne/Verdienst), iOS `ProtectionView.swift`, beide aus `GET /api/protection`.
+- **Beide Seiten bestätigen** (16.12.2026): Korrigiert die Leitung eine freigegebene Zeit, antwortet die Person (`Shift.fixAnswer`); „ausgezahlt" bestätigt sie selbst (`WageRecord.receipt`). Widerspruch ändert nichts still, er steht daneben, im Protokoll und bei der Leitung.
+- **Freigaben**: Web `TimeApprovals.tsx`, iOS `ApprovalsView.swift`. Hinweise werden nie mit „Alle freigeben" durchgewunken. Keine Koordinaten oder Kartenlinks anzeigen.
+- **Zeichen im Kopf des Objekts** (iOS): Tippen öffnet `SiteLookSheet`. Die Wahl gilt sofort, gespeichert wird beim Schließen, bei Fehler zurück auf den alten Stand.
+- **Chat sicher** (16.12.2026, `lib/chat-safety.ts`, `ChatSafety.tsx`, `ChatSafety.swift`): Regeln, Melden, Blockieren, Entfernen. Jeder neue Weg, eine Direktnachricht zu schicken, ruft vorher `talkStop`. Wer gemeldet wurde, sieht die Meldung nie.
+- **Adresse der Apps ist `https://www.stundello.de`** (mit www, die Adresse ohne leitet weiter und verliert Sitzung und POST). iOS und Desktop nehmen die alte Anmeldung von cleum.vercel.app einmal mit.
+
+## Je Plattform richtig (Stefan, 16.12.2026)
+Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
+- **Prüfstand:** `.github/workflows/ios.yml` baut die iPhone-App mit Xcode 26, `android.yml` baut Android, prüft mit Lint und lässt `RundgangTest.kt` die App auf Android 8, 11, 14 und 16 wirklich bedienen. Bilder davon: Zweig `pruefstand`. Nichts gilt als fertig, bevor beide grün sind.
+- **iPhone:** alles nativ, kein Web-Fenster. **Android:** tägliche Dinge nativ, der Rest eingebettet über `ui/web/WebArea.kt` (`/app?embed=1&thema=…`). Ein neuer Bereich kommt in `Areas.kt` und `SECTION_TITLES`. **Mac/Windows:** die Web-App im Fenster (`desktop/`).
+- **Android:** Zurück geht erst in der Seite zurück, dann schließt es sie. Keine Kamera-, Medien- oder Hintergrund-Rechte. Ziel-API 36 ist Pflicht. Handys ohne Google-Dienste bekommen den Standort vom Gerät selbst.
+- **Standort:** Fake-GPS geht auf beiden Handys gekennzeichnet mit (`simulated`).
+- **Abmelden:** eine einzelne 401 meldet niemanden ab, erst eine zweite Nachfrage bestätigt es (iOS `confirmSignedOut`, Android `confirmLost`).
+- **Speicher (`lib/store.ts`):** „gibt es nicht" (null) und „gerade nicht lesbar" (Fehler nach drei Versuchen) sind zweierlei. Nie einen Lesefehler zu null machen, sonst überschreibt die nächste Änderung echte Daten.
+- Tarife und Preise zeigt keine Handy-App, beide Stores verlangen das.
+
+## Verträge, Objekte, Stundenzettel (16.12.2026)
+
+- Verträge zum Unterschreiben: `lib/agreements.ts`, `/api/agreements`, Web `Agreements.tsx`, iOS `AgreementsNative.swift`. Jede Textänderung ist eine neue Fassung, Unterschriften hängen an der Prüfsumme der Fassung. Solange Lücken (`____`) im Text sind, wird nicht unterschrieben. Befristung, Kündigung und Aufhebung brauchen Papier: den Hinweis aus `paperNote` nie weglassen.
+- Keine Schicht und keine Bestellung ohne Objekt, sobald es Objekte gibt. Ausnahme: offline Erfasstes wird immer angenommen, die Leitung darf Material für alle Objekte bestellen.
+- Stundenzettel filtern nur über `/api/export` (Tage, Uhrzeit, Objekte, Personen). `count=1` liefert dieselbe Auswahl als Zahl.
+- Dunkel ist überall Schwarzblau (`#03060f` Grund). Gelb gibt es nur als Licht in Fenstern der Punkthäuser.
+- Zeichen und Farben (Stefan, 17.12.2026, 14:16 Uhr, gilt vor allem Älteren): EIN Zeichen-Satz für Web, iPhone, Android und Desktop, Quelle `scripts/zeichen/zeichen.mjs` (Form im Markenblau, davor Milchglas, Detail weiß; nur Navy, Blau, Cyan, Eisblau, Weiß, nie Gelb, Grün, Violett). Neues Zeichen dort anlegen, dann `gen.mjs` und `verteilen.py`. `scripts/icons3d-ohne-orange.py` ist erledigt. Punkte-Zeichen (DotIcon, DotHouse, DotSeal …) gibt es nicht mehr: leere Seiten, Köpfe und Einführung zeigen `Zeichen`, Erfolg ist überall dasselbe Siegel (`SuccessSeal` / `SealCheck`), Laden und Marke ist das S. Die Iris steht NUR, wo Aven spricht, denkt oder etwas vorschlägt, in Navy und Eisblau. Grundfarben hell überall gleich: Schrift und Haupttaste `#0d1742`, Nebentext `#56607d`, Karte `#f4f6fb`, Fläche `#e6ebf5`, läuft/erledigt `#0a60e8`; keine warmen Grautöne. Objekte behalten ihre eigene Farbe.
+- Profile (Stefan, 17.12.2026, 14:52 Uhr): jedes Profil, Mitarbeit wie Leitung, ist die große Fotokarte: Foto füllt die Karte, unten darauf Name (Leitung mit blauem Haken), Rolle und Firma, drei Kennzahlen des Monats (Stunden, Schichten, dabei seit), darunter Tasten auf Glas (Nachricht, Anruf; im eigenen Profil „Foto ändern“). Ohne Foto Markenverlauf mit Anfangsbuchstaben. Web `ProfilKarte.tsx`, iPhone `ProfileCard`, Android `ProfileCard`, Daten `/api/profile/card` (nie Anschrift, Notfall-Kontakt oder Lohn). Kein kleines rundes Bild mit Textzeilen mehr als Profilkopf.
+- Start der App (Stefan, 17.12.2026, 16:02 Uhr): Grund ist der Grund der App (hell weiß, dunkel Schwarzblau), kein Verlauf. (Ersetzt, siehe 17:36 und 19:37 Uhr: das S malt sich nicht mehr, es steht ruhig.) Unten „STUNDELLO" in 10 pt, fast im Grund (hell `#c9ced9`, dunkel `#27325a`). Im Web setzt das Skript in `layout.tsx` dafür `is-welcome`; fehlt das, erscheint der Start nie.
+- Website (Stefan, 16:08 Uhr): gestaltet er selbst, sie ist fertig. Änderungen am App-Design dürfen `.site-scope`, `public/icons3d/bunt` und `public/icons3d/site` nicht anfassen; die Iris bleibt dort grau.
+- Meine Karte (Stefan, 16:09 Uhr): die Profilkarte ist die persönliche Karte. Angelegt und gepflegt wird sie im Marktplatz-Profil, erreichbar über „Meine Karte" in den Einstellungen. Satz und Bewertung von dort stehen auf der Karte, die alle in der Firma sehen, wenn sie auf das Profil tippen.
+- Farben der Objekte (Stefan, 17.12.2026, 16:32 Uhr): kein Rot als Objektfarbe. Praxis ist Markenblau `#0A60E8`, Klinik Navy `#16307A` (Web `site-look.ts`, iPhone `SiteIcons.swift`, Android `SiteLook.kt`). Rot bleibt allein Dringendem und Löschen. Kein Nikolaus: vor der Begrüßung steht die blaue winkende Hand. Hinweise oben auf „Heute" sind ruhige Zeilen mit getöntem Feld in Markentönen, ohne Rahmen.
+- Profil (16:33 Uhr): „Meine Karte" liegt im Profil selbst. Oben die Karte als Vorschau, darunter Name und ein Satz über sich (`about` am Konto, `/api/profile`), die Karte lädt nach jedem Speichern neu. Das ausführliche Marktplatz-Profil erreicht man über die Taste „Marktplatz" auf der Karte.
+- Avens Punkte kommen leise zurück (Stefan, 17.12.2026, 16:47 Uhr, ersetzt „Punkte-Zeichen gibt es nicht mehr"): leere Seiten, Seitenköpfe und Objekte ohne Bild bauen ihr Zeichen wieder aus Punkten (iPhone `DotHouse`, Web `DotShape`/`DotsIcon mono`, Android `DotIcon`), aber mit weniger Punkten, gedecktem Blau und Weiß je nach Modus, 80 % Deckung, ohne Gelb. Eher im Grund als davor. Einführung, Zeilen und Navigation zeigen weiter die festen Zeichen.
+- Die winkende Hand vor der Begrüßung ist gelb und das einzige Gelb der App (Stefan, 17.12.2026, 17:00 Uhr); alle Zeichen bleiben blau.
+- Start (Stefan, 17.12.2026, 17:36 Uhr, ersetzt die gemalte Linie): das S steht beim Start ruhig, ohne Bewegung. iPhone: das Standbild des Systems zeigt es schon (`UILaunchScreen` mit `LaunchLogo`, 85×112 pt), `LaunchView` zeigt dasselbe Bild an derselben Stelle und blendet in 0,38 s weich in die App. Web und Android ebenso still. `LogoLoader` zeigt das S beim Laden innerhalb der App ebenfalls ruhig, ohne Malen und ohne Licht (Stefan, 17.12.2026, 19:37 Uhr: „nicht gezeichnet“); Web, iPhone und Android gleich.
+- Android hat das eigene Profil nativ: Karte, Name und Satz über sich in den Einstellungen (`ProfileEdit`), gespeichert über `/api/profile`.
+- `scripts/e2e-core-flow.mjs` braucht `SCHIFTA_RATELIMIT_MULTIPLIER=1000` und ein frisches Datenverzeichnis; Stand 17.12.2026: alle 356 Schritte grün (inkl. Unfallmeldung).
+- `scripts/personas.mjs` (17.12.2026, 19:37 Uhr): 20 Verhaltensprofile (Hektiker, Vergesslicher, Pausenkönig, Dichter, Foto-Chaot, Standort-Lügner, Offline-Mensch, Doppelt-Anmelder, Schreibfehler, Firmen-Gründer, Beitritt, Wechsler, Neugieriger, Ausgeloggter, Zahlenmensch, Planer, Marktplatz-Stöberer, Unfall-Melder, Dauerklicker, Aussteiger) gegen die echte API, gleiche Server-Umgebung wie der E2E-Test; Stand: 23/23 grün. Neue Routen bekommen hier ein Profil dazu.
+- Android „Zurück" im Web-Bereich (17.12.2026, Marktplatz-Meldung): `BACK_JS` in `WebArea.kt` schließt zuerst das oberste offene Blatt (Auftrag, Profil, Gewerbe), danach `.embed-back`, erst dann den Bereich. Alle Marktplatz-Ansichten sind Blätter.
+- iPhone Heute (17.12.2026, 21:41 Uhr): höchstens vier Nachrichten-Zeilen (Chat-Zeile plus Streifen); gibt es mehr, bleiben die ersten und die vierte Zeile heißt „Alle anzeigen“ und öffnet den Eingang (`HomeExtras.swift`).
+- Haken (Stefan, 17.12.2026, 21:44 Uhr, „ultra wichtig"): Erfolgs-Haken (`SealCheck` iPhone, `SuccessSeal` Web) ist nur der Haken im Markenverlauf, nie in einem Kreis und ohne Wellen; er zeichnet sich in einem weichen Zug. Der Name „Stundello“ wird nirgends gezeichnet oder animiert, nur das S-Zeichen. Code-Eingabe: kurze Überschrift, Adresse klein darunter, Felder in zwei Dreiergruppen.
+- Marktplatz-Matching (Stefan, 17.12.2026, 19:37 Uhr: „damit die die Jobs nicht selber suchen müssen“): Wer ein aktives Profil hat, bekommt passende Aufträge von selbst. `announce` (lib/market.ts) bewertet jede Person mit `matchFor` (Arbeit, Nähe, Tage/Zeiten, Mindestlohn, Ausrüstung), stört nie Belegte und hält die gewählte Stufe ein (`alert`: alle / gut ab 60 % / top ab 80 %, Standard gut, Profilzeile „Hinweise“). Titel „Passt zu 87 %: Auftrag in …“. Beim Anlegen/Einschalten des Profils oder bei mehr Hinweisen kommt einmal eine Sammel-Nachricht (`suggestNow`). Im Feed steht „Für dich: n“. Web, iPhone (MarketSheets) und Android (Web-Bereich) gleich; Schritte 21 bis 25 in `scripts/personas.mjs`.
+- Unfall melden (Stefan, 17.12.2026, 18:29 Uhr): Verletzung, Wegeunfall oder Beinahe-Unfall mit bis zu 4 Fotos, Versorgung, Zeugen und Krankenkasse/BG. `/api/incidents` (Meldung, Stand, Notiz), `/api/incidents/report?id=` ist der druckbare Bericht für die Versicherung (nur Web/Android). Die ganze Leitung bekommt sofort `incident.new` (bei Arzt, Krankenhaus, Arbeitsunfähigkeit oder nicht leicht mit „Wichtig:"), die Person bekommt `incident.status`. Stand: neu → in Prüfung → bei Versicherung gemeldet → abgeschlossen; Meldungen werden nie gelöscht. Web `IncidentsView.tsx`, iPhone `IncidentsNative.swift`, Android über die Web-Bereiche (`Area.INCIDENTS`). Die App dokumentiert nur: keine Rechtsauskunft, keine Behauptung, was gemeldet werden muss.
+- Kein grüner Live-Punkt am eigenen Profilbild im Kopf (Stefan, 17.12.2026): `Avatar(live: false)`; der Punkt „arbeitet gerade" bleibt nur im Team („Heute").
+
+## Defekt mit Video melden (17.12.2026, Stefans Wunsch)
+- Wer vor Ort ein kaputtes Gerät hat (Staubsauger wackelt), filmt es (höchstens 30 s) und schickt es mit einem Satz direkt an die Leitung: Geräte → Gerät → „Defekt melden" oder „Anderes Gerät melden" (Gerät steht noch nicht in der Liste, legt es als „Sonstiges" an).
+- Backend: `POST /api/devices/video` (Upload in Stücken über `chat-files.ts`, Marke `device`, nur Team), `GET /api/devices/video?id=` (nur Team der Firma, mit Range, sonst spielt Safari/iPhone es nicht ab); Defekt trägt `video`, Leitung bekommt `note.damage` „… ist defekt (mit Video)".
+- Web `DevicesView.tsx` (ReportForm), iOS `DevicesNative.swift` (`DeviceDefectSheet`, `DefectVideoPick`, `DefectVideoCard`); Android über die Web-Ansicht. E2E: Schritte „Defekt-Video: …".

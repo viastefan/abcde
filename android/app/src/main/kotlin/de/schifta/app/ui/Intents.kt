@@ -28,7 +28,12 @@ object Intents {
     fun openUrl(context: Context, url: String): Boolean =
         start(context, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
 
-    private fun uriFor(context: Context, file: File): Uri =
+    /** Ziel in der Karten-App zeigen, ohne Karten-App im Browser. */
+    fun route(context: Context, goal: String): Boolean =
+        start(context, Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(goal)))) ||
+            openUrl(context, "https://www.google.com/maps/dir/?api=1&destination=" + Uri.encode(goal))
+
+    fun uriFor(context: Context, file: File): Uri =
         FileProvider.getUriForFile(context, context.packageName + ".files", file)
 
     /** Datei in einer passenden App öffnen (z. B. PDF-Anzeige). */

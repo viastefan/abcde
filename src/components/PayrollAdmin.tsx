@@ -178,32 +178,11 @@ export default function PayrollAdmin({ month }: { month: string }) {
             {profiles.map((p) => (
               <li key={p.email} className="rounded-2xl bg-paper p-3.5">
                 <p className="text-[14px] font-semibold">{p.name}</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <label className="flex flex-col gap-1 text-[14px] font-medium text-soft">
-                    € / Std.
-                    <input
-                      type="number"
-                      min={0}
-                      step="0.5"
-                      value={p.payroll.hourlyRate ?? ""}
-                      onChange={(e) =>
-                        setProfile(p.email, {
-                          hourlyRate: e.target.value === "" ? undefined : Number(e.target.value),
-                        })
-                      }
-                      className={`${smallInputCls} w-24`}
-                    />
-                  </label>
-                  <label className="flex flex-1 flex-col gap-1 text-[14px] font-medium text-soft">
-                    Anstellung
-                    <input
-                      value={p.payroll.employmentKind || ""}
-                      onChange={(e) => setProfile(p.email, { employmentKind: e.target.value })}
-                      placeholder="z. B. geringfügig"
-                      className={smallInputCls}
-                    />
-                  </label>
-                </div>
+                {/* Lohn und Anstellung stehen im Vertrag: ändern unter Löhne, mit Zustimmung. */}
+                <p className="mt-1 text-[14px] font-medium text-soft">
+                  {p.payroll.hourlyRate ? `${p.payroll.hourlyRate.toLocaleString("de-DE", { style: "currency", currency: "EUR" })} je Stunde` : "Noch kein Vertrag"}
+                  {p.payroll.employmentKind ? `, ${p.payroll.employmentKind}` : ""}. Ändern unter Löhne.
+                </p>
                 <label className="mt-2 flex flex-col gap-1 text-[14px] font-medium text-soft">
                   Qualifikationen (für Vertretungen)
                   <input

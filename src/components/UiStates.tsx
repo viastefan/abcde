@@ -1,27 +1,14 @@
 "use client";
 
-import Iris, { type IrisState } from "./Iris";
+import DotShape from "./DotShape";
+import DotsIcon from "./DotsIcon";
 import { WordLoader } from "./Logo";
 
 /**
  * Gemeinsame Zustände der ganzen App (Bündel 5 · UI-Ausbau):
  * Leerzustand, Lade-Gerüst und Fehler-Hinweis in einer Sprache —
- * IRIS als Leitmotiv, ein Satz, eine Aktion.
+ * ein Zeichen, ein Satz, eine Aktion. Die Iris gehört nur Aven.
  */
-
-/**
- * Leerzustände sind nicht mehr tot (Stefan, 11.12.2026): IRIS, die
- * Netz-Kugel der App-KI, schwebt ruhig über dem Hinweis — dieselbe
- * Figur wie überall in der App (Iris.tsx, 1:1-Port aus Festag).
- * Reduced Motion = Standbild (in der Komponente selbst geregelt).
- */
-const EMPTY_STATES: IrisState[] = ["thinking", "generating", "analyzing"];
-function DotMotif({ compact = false, seed = "" }: { compact?: boolean; seed?: string }) {
-  // Klein, aber lebendig (Stefan, 13.12.2026); die Bewegung wechselt je Ort.
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-  return <Iris state={EMPTY_STATES[h % EMPTY_STATES.length]} tone="grau" size={compact ? 38 : 50} />;
-}
 
 export function EmptyState({
   title,
@@ -29,7 +16,10 @@ export function EmptyState({
   compact = false,
   actionLabel,
   onAction,
+  icon = "aufgaben",
 }: {
+  /** Zeichen des Satzes („chat", „schluessel" …). */
+  icon?: string;
   /** Kurzer, positiver Satz — was hier stehen wird / dass alles gut ist. */
   title: string;
   /** Optionaler zweiter, leiser Satz. */
@@ -43,7 +33,7 @@ export function EmptyState({
       className={`flex flex-col items-center text-center ${compact ? "px-4 py-5" : "px-6 py-10"}`}
       role="status"
     >
-      <DotMotif compact={compact} seed={title} />
+      {icon === "chat" || icon === "schluessel" ? <DotShape shape={icon} size={compact ? 68 : 108} /> : <DotsIcon src={`/icons3d/${icon}.png`} size={compact ? 58 : 92} grid={compact ? 20 : 26} mono />}
       <p className={`font-bold tracking-tight ${compact ? "mt-2 text-[15px]" : "mt-3 text-[17px]"}`}>
         {title}
       </p>

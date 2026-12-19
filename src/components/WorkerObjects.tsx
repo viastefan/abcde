@@ -6,6 +6,7 @@
  * und den eigenen Stunden. Ein Tipp öffnet alles dazu: Weg, kommende Einsätze,
  * PDF mit den eigenen Zeiten dort.
  */
+import { mapsDest } from "@/lib/geo";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import { useSiteLook } from "@/lib/site-look";
@@ -121,7 +122,7 @@ export default function WorkerObjects({ userEmail }: { userEmail?: string }) {
                 <div className="sd-map"><GoogleMap markers={[{ id: open.site.id, lat: open.site.lat, lng: open.site.lng, label: open.site.name, sub: addressOf(open.site) }]} height={180} plain /></div>
                 <div className="sd-addr">
                   <p className="min-w-0 flex-1">{addressOf(open.site)}</p>
-                  <a href={`https://www.google.com/maps/dir/?api=1&destination=${open.site.lat},${open.site.lng}`} target="_blank" rel="noreferrer">{t("home.route")}</a>
+                  <a href={`https://www.google.com/maps/dir/?api=1&destination=${mapsDest(open.site)}`} target="_blank" rel="noreferrer">{t("home.route")}</a>
                 </div>
               </section>
             ) : null}

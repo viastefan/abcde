@@ -86,7 +86,7 @@ export default function ServiceSection() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/stefan-480w.webp"
-                  alt="Stefan Dirnberger, Gründer von Schifta"
+                  alt="Stefan Dirnberger, Gründer von Stundello"
                   width={96}
                   height={96}
                   loading="lazy"
@@ -96,7 +96,7 @@ export default function ServiceSection() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/team-hardware-480w.webp"
-                  alt="Ramon, Support und Betreuung bei Schifta"
+                  alt="Ramon, Support und Betreuung bei Stundello"
                   width={96}
                   height={96}
                   loading="lazy"
@@ -107,7 +107,7 @@ export default function ServiceSection() {
               <div>
                 <h3 className="text-[19px] font-bold leading-tight tracking-tight">Echte Menschen. Kein Callcenter.</h3>
                 <p className="mt-0.5 text-[13.5px] font-medium text-soft">
-                  Stefan (Gründer) &amp; Ramon (Support) — die Leute, die Schifta bauen und betreuen.
+                  Stefan (Gründer) &amp; Ramon (Support) — die Leute, die Stundello bauen und betreuen.
                 </p>
               </div>
             </div>

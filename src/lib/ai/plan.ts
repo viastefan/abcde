@@ -22,6 +22,9 @@ export const READ_TOOLS = [
   "schifta_times_list",
   "schifta_updates",
 ] as const;
+/** Geht in jedem Tarif: von Hand ist es das auch. */
+// Einladen gehört zum Grundumfang: ohne Team geht nichts (17.12.2026, vorher stand es in keiner Stufe und lief nie).
+const BASE_TOOLS = ["schifta_site_create", "schifta_team_invite"] as const;
 const TEAM_TOOLS = [
   "schifta_schedule_create",
   "schifta_task_create",
@@ -62,7 +65,7 @@ export function aiPlanOf(company: { tarif?: string } | null | undefined): AiPlan
   if (tarif === "ultra") {
     return {
       tarif,
-      tools: [...READ_TOOLS, ...TEAM_TOOLS, ...ULTRA_TOOLS],
+      tools: [...READ_TOOLS, ...BASE_TOOLS, ...TEAM_TOOLS, ...ULTRA_TOOLS],
       dailyLimit: 1000,
       abilities: [...ABILITIES.free, ...ABILITIES.team, ...ABILITIES.ultra],
     };
@@ -70,7 +73,7 @@ export function aiPlanOf(company: { tarif?: string } | null | undefined): AiPlan
   if (tarif === "team") {
     return {
       tarif,
-      tools: [...READ_TOOLS, ...TEAM_TOOLS],
+      tools: [...READ_TOOLS, ...BASE_TOOLS, ...TEAM_TOOLS],
       dailyLimit: 300,
       abilities: [...ABILITIES.free, ...ABILITIES.team],
       next: { tarif: "ultra", abilities: ABILITIES.ultra },
@@ -78,7 +81,7 @@ export function aiPlanOf(company: { tarif?: string } | null | undefined): AiPlan
   }
   return {
     tarif,
-    tools: [...READ_TOOLS],
+    tools: [...READ_TOOLS, ...BASE_TOOLS],
     dailyLimit: 30,
     abilities: ABILITIES.free,
     next: { tarif: "team", abilities: ABILITIES.team },

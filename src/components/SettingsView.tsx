@@ -35,7 +35,10 @@ import { ProfileContent } from "./ProfileSheet";
 import ConnectorsView from "./ConnectorsView";
 import LocationConsentPanel from "./LocationConsentPanel";
 import LocationVisibilityPanel from "./LocationVisibilityPanel";
-import PushPanel from "./PushPanel";
+import PushPanel, { Toggle } from "./PushPanel";
+import { saveAiConsent } from "./AiConsent";
+import { savePdf } from "./PdfTiles";
+import AccentPicker from "./AccentPicker";
 import AvailabilityView from "./AvailabilityView";
 // SettingsAiInput ist geparkt (Stefan, 12.12.2026): Das KI-Feld
 // unten in den Einstellungen wird nicht mehr angezeigt.
@@ -51,7 +54,8 @@ const labelCls = "mb-1.5 block text-[14px] font-semibold text-soft";
 
 type PrivacyInfo = {
   account: { name: string; email: string; createdAt: string };
-  counts: { shifts: number; tasks: number; notifications: number };
+  counts: { shifts: number; tasks: number; notifications: number; pushDevices?: number };
+  aiConsentAt?: string | null;
   isCompanyOwner: boolean;
   deletionDueBy?: string;
   storage: string;
@@ -176,7 +180,7 @@ const SETTINGS_ICONS: Record<string, React.ReactNode> = {
 const SETTINGS_3D: Record<string, string> = {
   profil: "/icons3d/team.png",
   calendar: "/icons3d/kalender.png",
-  plug: "/icons3d/zauber.png",
+  plug: "/icons/logo-mark.svg",
   geraete: "/icons3d/geraet.png",
   downloads: "/icons3d/dokumente.png",
   shield: "/icons3d/kontrolle.png",
@@ -578,7 +582,7 @@ export default function SettingsView({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "schifta-meine-daten.json";
+    a.download = "stundello-meine-daten.json";
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -669,9 +673,35 @@ export default function SettingsView({
               <div className="flex justify-between"><dt className="text-soft">{t("st.shifts")}</dt><dd className="font-semibold">{privacy.counts.shifts}</dd></div>
               <div className="flex justify-between"><dt className="text-soft">{t("section.tasks")}</dt><dd className="font-semibold">{privacy.counts.tasks}</dd></div>
               <div className="flex justify-between"><dt className="text-soft">{t("st.notifications")}</dt><dd className="font-semibold">{privacy.counts.notifications}</dd></div>
+              <div className="flex justify-between"><dt className="text-soft">{t("st.pushDevices")}</dt><dd className="font-semibold">{privacy.counts.pushDevices ?? 0}</dd></div>
             </dl>
           </section>
         )}
+        {privacy && (
+          <section className="mt-6 rounded-card bg-white p-5 card-soft">
+            <div className="flex items-center justify-between gap-4">
+              <h4 className="text-[15px] font-bold tracking-tight">{t("ai.ok.row")}</h4>
+              <Toggle
+                on={Boolean(privacy.aiConsentAt)}
+                label={t("ai.ok.row")}
+                onClick={() => {
+                  const yes = !privacy.aiConsentAt;
+                  void saveAiConsent(yes).then((ok) => ok && setPrivacy((p) => (p ? { ...p, aiConsentAt: yes ? new Date().toISOString() : null } : p)));
+                }}
+              />
+            </div>
+            <p className="mt-2 text-[15px] leading-[1.5] text-soft">{t("ai.ok.text")}</p>
+          </section>
+        )}
+        <a href="/datenschutz" target="_blank" rel="noreferrer" className="mt-6 flex h-12 items-center justify-center rounded-full bg-fill text-base font-semibold transition hover:bg-line">
+          {t("st.readPolicy")}
+        </a>
+        <button
+          onClick={() => void savePdf("/api/export/pdf?kind=all").then((ok) => { if (!ok) setError(t("pdf.failed")); })}
+          className="mt-3 w-full rounded-full bg-ink py-3.5 text-base font-semibold text-paper transition active:scale-[0.99]"
+        >
+          {t("st.allPdf")}
+        </button>
         <button
           onClick={() => void exportData()}
           className="mt-6 w-full rounded-full bg-fill py-3.5 text-base font-semibold transition hover:bg-line"
@@ -772,6 +802,7 @@ export default function SettingsView({
           ))}
         </ul>
         <p className="mt-4 text-[14px] text-faint">{t("st.frameworkNote")}</p>
+        <p className="mt-2 text-[14px] text-faint">{t("st.aiNote")} <a href="/datenschutz" target="_blank" rel="noreferrer" className="underline underline-offset-4">{t("ai.ok.more")}</a></p>
       </div>
     );
   }
@@ -809,6 +840,7 @@ export default function SettingsView({
         <p key={themeMode} className="mt-5 animate-rise text-center text-[15px] font-medium text-soft">
           {options.find((o) => o.id === themeMode)?.hint}
         </p>
+        <AccentPicker />
         <p className="mt-6 text-sm font-medium text-soft">
           {t("settings.themeNote")}
         </p>
@@ -955,7 +987,7 @@ export default function SettingsView({
           Status und dem Verwalten-Link in Primär). */}
       <section className={`${page ? "st-plan" : "mt-6"} rounded-card bg-white p-5 card-soft`}>
         <h3 className="text-[21px] font-bold leading-tight tracking-tight">
-          {tarif ? `Schifta ${tarif.name}` : t("settings.yourPlan")}
+          {tarif ? `Stundello ${tarif.name}` : t("settings.yourPlan")}
         </h3>
         <p className="mt-1.5 text-[15px] font-medium leading-snug text-soft">
           {!tarifStand
@@ -989,6 +1021,7 @@ export default function SettingsView({
           {tarifStand?.companyName && (
             <GroupRow icon="loehne" title={tarifStand.isOwner ? t("settings.wages") : t("settings.earnings")} onClick={() => setPanel("loehne")} />
           )}
+          <GroupRow icon="profil" title={t("pk.mine")} onClick={() => { try { sessionStorage.setItem("schifta:market-card", "1"); } catch { /* ohne Speicher öffnet sich nur der Marktplatz */ } window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); window.dispatchEvent(new Event("schifta:market-card")); }} />
           <GroupRow icon="loehne" title={t("section.market")} onClick={() => { window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); }} />
           <GroupRow icon="plug" title={t("settings.konnektoren")} onClick={() => setPanel("konnektoren")} control={<span className="st-ki" aria-hidden>{(["claude", "openai", "meta", "cursor"] as const).map((b) => <i key={b}><BrandLogo id={b} size={17} /></i>)}<i className="is-plus">+</i></span>} />
           {tarifStand?.isOwner && (
@@ -1020,7 +1053,7 @@ export default function SettingsView({
           )}
           <GroupRow icon="globe" title={t("settings.sprache")} onClick={() => setPanel("sprache")} control={<span className="flex shrink-0 items-center gap-1.5 text-[14px] font-semibold text-soft">{LANG_NAMES[lang]}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="text-faint"><path d="M9 5l7 7-7 7" /></svg></span>} />
           <GroupRow icon="file" title={t("settings.licenses")} onClick={() => setPanel("lizenzen")} />
-          {/* Docs-Zugang: die Schifta-Docs auf der Website. */}
+          {/* Docs-Zugang: die Stundello-Docs auf der Website. */}
           <GroupRow icon="book" title={t("settings.docs")} href="/docs" />
           <GroupRow
             icon="play"

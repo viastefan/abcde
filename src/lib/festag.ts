@@ -1,6 +1,6 @@
 /**
  * Festag-Anbindung (Integrations-Stufe, 9. Dez. 2026):
- * Schifta ZEIGT offene Entscheidungen aus Festag im Tagesbild und verlinkt
+ * Stundello ZEIGT offene Entscheidungen aus Festag im Tagesbild und verlinkt
  * dorthin — entschieden wird in Festag (dort ist das System of Record).
  *
  * Stand: Festag hat noch keine öffentliche Entscheidungs-Schnittstelle.

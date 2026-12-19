@@ -92,9 +92,9 @@ png("public/icons/icon-192.png", square, 192)
 png("public/icons/icon-512.png", square, 512)
 png("public/icons/apple-touch-icon.png", square, 180)
 png("public/icons/icon-maskable-512.png", mask, 512)
-png("ios/Schifta/Assets.xcassets/AppIcon.appiconset/icon-1024.png", square, 1024)
+png("ios/Stundello/Assets.xcassets/AppIcon.appiconset/icon-1024.png", square, 1024)
 print("Icons geschrieben.")
 # iOS verlangt ein App-Icon ohne Alphakanal.
 from PIL import Image
-_p = os.path.join(ROOT, "ios/Schifta/Assets.xcassets/AppIcon.appiconset/icon-1024.png")
+_p = os.path.join(ROOT, "ios/Stundello/Assets.xcassets/AppIcon.appiconset/icon-1024.png")
 Image.open(_p).convert("RGB").save(_p)

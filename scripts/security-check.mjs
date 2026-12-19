@@ -2,7 +2,7 @@
 /**
  * Sicherheits-Selbsttest (Sicherheits-Runde, 13.12.2026).
  *
- * Fährt gegen einen laufenden Schifta-Server (lokal mit
+ * Fährt gegen einen laufenden Stundello-Server (lokal mit
  * SCHIFTA_OTP_DEV_ECHO=1, z. B. `node scripts/security-check.mjs
  * http://localhost:3106`) die Negativ-Tests: Wer NICHT darf, MUSS
  * scheitern — das Scheitern ist der Nachweis.

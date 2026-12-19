@@ -1,18 +1,24 @@
 "use client";
 
+import PhoneInput from "@/components/PhoneInput";
 import { useEffect, useState, type ReactNode } from "react";
 import Avatar from "../Avatar";
+import { savedSiteLook } from "@/lib/site-look";
+import SiteLookFields, { currentSiteLook, saveSiteLook, type SiteLookValue } from "../SiteLookFields";
+import { SkeletonRows } from "../UiStates";
 import Sheet from "../Sheet";
+import { AmendForm } from "../Protection";
 import { SITES_CHANGED_EVENT } from "../ProjectCreateSheet";
 import { WEEKDAY_SHORT, type CleaningPlan } from "@/lib/types";
 import type { ObjectBilling, ObjectContract, ObjectCustomer, ObjectHints } from "@/lib/objectfile";
 import { BackButton, Chevron, Icon3d, Tag, fmtDate, fmtDay, type ObjectDetail } from "./shared";
 import { DateInput, TimeInput } from "../TimeField";
 
-export type EditPanel = "root" | "name" | "team" | "areas" | "task" | "rates" | "contract" | "hints" | "absence";
+export type EditPanel = "root" | "look" | "name" | "team" | "areas" | "task" | "rates" | "contract" | "hints" | "absence";
 
 const TITLES: Record<EditPanel, string> = {
   root: "Objekt bearbeiten",
+  look: "Bild, Zeichen, Anhänge",
   name: "Name & Adresse",
   team: "Wer arbeitet wann",
   areas: "Bereiche",
@@ -74,6 +80,7 @@ export default function ObjectEditSheet({
         )}
         <div key={shown} className="obj-panel-in">
           {shown === "root" && <Root data={data} go={onPanel} />}
+          {shown === "look" && <LookPanel data={data} onDone={() => { done(); window.dispatchEvent(new Event(SITES_CHANGED_EVENT)); back(); }} />}
           {shown === "name" && <NamePanel data={data} onDone={() => { done(); window.dispatchEvent(new Event(SITES_CHANGED_EVENT)); back(); }} />}
           {shown === "team" && <TeamPanel data={data} onDone={done} />}
           {shown === "areas" && <AreasPanel data={data} onDone={done} />}
@@ -102,6 +109,7 @@ function Root({ data, go }: { data: ObjectDetail; go: (p: EditPanel) => void }) 
           warn: true,
         }]
       : []),
+    { key: "look", icon: "wunsch", label: "Bild, Zeichen, Anhänge", value: "" },
     { key: "name", icon: "home", label: "Name & Adresse", value: data.site.address || "Adresse ergänzen" },
     {
       key: "team",
@@ -232,6 +240,38 @@ function PersonPick({ data, value, onChange }: { data: ObjectDetail; value: stri
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/* ── Bild, Zeichen und Anhänge (gleich wie am iPhone) ─────────────── */
+
+function LookPanel({ data, onDone }: { data: ObjectDetail; onDone: () => void }) {
+  const name = data.site.name;
+  const [v, setV] = useState<SiteLookValue | null>(null);
+  const [image, setImage] = useState<string | undefined>();
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  useEffect(() => {
+    void savedSiteLook(name).then((raw) => { setImage(raw?.imageUrl); setV(currentSiteLook(name, raw)); });
+  }, [name]);
+  if (!v) return <SkeletonRows rows={2} />;
+  async function save() {
+    if (!v || busy) return;
+    setBusy(true);
+    setNote("");
+    try {
+      await saveSiteLook(name, v, undefined, (id) => setV((x) => x && { ...x, files: x.files.filter((f) => f.id !== id) }));
+      onDone();
+    } catch (e) {
+      setNote(e instanceof Error ? e.message : "Speichern hat nicht geklappt.");
+    }
+    setBusy(false);
+  }
+  return (
+    <div>
+      <SiteLookFields name={name} value={v} savedImage={image} onChange={setV} />
+      <Save busy={busy} onClick={() => void save()} note={note} />
     </div>
   );
 }
@@ -597,16 +637,17 @@ function RatesPanel({ data, onDone }: { data: ObjectDetail; onDone: () => void }
       <div>
         <p className="mb-3 text-[17px] font-extrabold">Stundenlohn je Person</p>
         <ul className="flex flex-col gap-2">
-          {people.map((p) => (
-            <RateRow key={p.email} person={p} onDone={onDone} />
-          ))}
+          {people.map((p) =>
+            p.owner ? <OwnRateRow key={p.email} person={p} onDone={onDone} /> : <RateRow key={p.email} person={p} onDone={onDone} />,
+          )}
         </ul>
       </div>
     </div>
   );
 }
 
-function RateRow({ person, onDone }: { person: ObjectDetail["people"][number]; onDone: () => void }) {
+/** Nur für die Inhaberin selbst: ihr eigener Rechenwert, kein Arbeitsvertrag. */
+function OwnRateRow({ person, onDone }: { person: ObjectDetail["people"][number]; onDone: () => void }) {
   const [v, setV] = useState(person.hourlyRate !== null ? String(person.hourlyRate).replace(".", ",") : "");
   const [state, setState] = useState<"" | "busy" | "ok" | "err">("");
   const initial = person.hourlyRate !== null ? String(person.hourlyRate).replace(".", ",") : "";
@@ -633,6 +674,24 @@ function RateRow({ person, onDone }: { person: ObjectDetail["people"][number]; o
         className="!h-10 !w-[92px] text-right"
       />
       <span className="w-14 shrink-0 text-[15px] font-bold">{state === "ok" ? "✓ €/h" : state === "err" ? "Fehler" : "€/h"}</span>
+    </li>
+  );
+}
+
+/** Der Lohn steht im Vertrag: hier nur sehen und eine Vertragsänderung vorschlagen. */
+function RateRow({ person, onDone }: { person: ObjectDetail["people"][number]; onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <li className="obj-calm flex items-center gap-3 rounded-[18px] px-3 py-2.5">
+      <Avatar name={person.name} email={person.email} avatarUrl={person.avatarUrl} size={36} />
+      <span className="min-w-0 flex-1 truncate text-[15.5px] font-extrabold">{person.name}</span>
+      <span className="shrink-0 text-[15px] font-bold tabular-nums">{person.hourlyRate !== null ? `${person.hourlyRate.toLocaleString("de-DE", { minimumFractionDigits: 2 })} €` : "Kein Vertrag"}</span>
+      {person.hourlyRate !== null && (
+        <button type="button" onClick={() => setOpen(true)} className="shrink-0 rounded-full bg-paper px-3.5 py-1.5 text-[14.5px] font-bold">Ändern</button>
+      )}
+      <Sheet open={open} onClose={() => setOpen(false)} label={`Vertrag ändern: ${person.name}`}>
+        {open && person.hourlyRate !== null && <AmendForm email={person.email} name={person.name} rate={person.hourlyRate} onDone={() => { setOpen(false); onDone(); }} />}
+      </Sheet>
     </li>
   );
 }
@@ -664,7 +723,7 @@ function ContractPanel({ data, onDone }: { data: ObjectDetail; onDone: () => voi
       <Field label="Firma"><Input value={cu.company || ""} onChange={(e) => setCu({ ...cu, company: e.target.value })} /></Field>
       <Field label="Ansprechpartner"><Input value={cu.contactName || ""} onChange={(e) => setCu({ ...cu, contactName: e.target.value })} /></Field>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Telefon"><Input type="tel" value={cu.phone || ""} onChange={(e) => setCu({ ...cu, phone: e.target.value })} /></Field>
+        <div><span className="text-[15px] font-bold">Telefon</span><PhoneInput label="Telefon" value={cu.phone || ""} onChange={(v) => setCu({ ...cu, phone: v })} /></div>
         <Field label="E-Mail"><Input type="email" value={cu.email || ""} onChange={(e) => setCu({ ...cu, email: e.target.value })} /></Field>
       </div>
       <Field label="Rechnungs-Anschrift, falls abweichend">

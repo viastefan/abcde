@@ -2,7 +2,7 @@ import { entriesAt, shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfOwner, companyOfUser, adminCompanyOf } from "@/lib/company";
-import { GREETING_POOL_SIZE, pickGreeting, type GreetingFills, type GreetingGroup } from "@/lib/greetings";
+import { EVENING, GREETING_POOL_SIZE, pickGreeting, type GreetingFills, type GreetingGroup } from "@/lib/greetings";
 import { berlinDateStr } from "@/lib/planist";
 import { absencePrefix } from "@/lib/planning";
 import { currentUser } from "@/lib/session";
@@ -59,9 +59,9 @@ type Lage = { group: GreetingGroup; fills: Partial<GreetingFills>; kind: "proble
 
 export async function GET(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(user.email);
-  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
 
   const avoid = new URL(req.url).searchParams.get("last");
 
@@ -71,9 +71,9 @@ export async function GET(req: Request) {
   const anrede =
     hour >= 5 && hour < 11
       ? "Guten Morgen"
-      : hour >= 11 && hour < 18
+      : hour >= 11 && hour < EVENING
         ? "Guten Tag"
-        : hour >= 18 && hour < 23
+        : hour >= EVENING && hour < 23
           ? "Guten Abend"
           : "Hallo";
   const company = await companyOfUser(me);
@@ -88,7 +88,8 @@ export async function GET(req: Request) {
   ]);
   const myActive = myShifts.find((s) => s.status === "running" || s.status === "paused") || null;
   const myDoneToday = myShifts.some(
-    (s) => s.status === "done" && berlinDateStr(new Date(s.startAt)) === today,
+    // Ein Probelauf (ohne Objekt oder unter 15 Minuten) ist noch kein Arbeitstag.
+    (s) => s.status === "done" && Boolean(s.label?.trim()) && berlinDateStr(new Date(s.startAt)) === today && new Date(s.endAt || s.startAt).getTime() - new Date(s.startAt).getTime() >= 15 * 60_000,
   );
   const allTasks = allTasksRaw.map(normalizeTask);
   const myTasks = allTasks.filter(
@@ -212,9 +213,9 @@ export async function GET(req: Request) {
     lage = { group: "pause", kind: "positiv", fills: {} };
   } else if (!lage && myActive?.status === "running") {
     const group: GreetingGroup =
-      hour >= 23 || hour < 5 ? "nacht" : hour < 11 ? "morgen-laeuft" : hour < 18 ? "tag-laeuft" : "abend-laeuft";
+      hour >= 23 || hour < 5 ? "nacht" : hour < 11 ? "morgen-laeuft" : hour < EVENING ? "tag-laeuft" : "abend-laeuft";
     lage = { group, kind: "positiv", fills: { zeit: timeLabel(myActive.startAt) } };
-  } else if (!lage && myDoneToday) {
+  } else if (!lage && myDoneToday && !myUpcoming) {
     lage = { group: "feierabend", kind: "positiv", fills: {} };
   } else if (!lage && myAllDone) {
     lage = { group: "erledigt", kind: "positiv", fills: {} };
@@ -243,7 +244,7 @@ export async function GET(req: Request) {
       lage = { group: "nacht", kind: "tageszeit", fills: {} };
     } else if (hour < 11) {
       lage = { group: "morgen", kind: "tageszeit", fills: {} };
-    } else if (hour < 18) {
+    } else if (hour < EVENING) {
       lage = { group: "tag", kind: "tageszeit", fills: {} };
     } else {
       lage = { group: "abend", kind: "tageszeit", fills: {} };
@@ -251,10 +252,19 @@ export async function GET(req: Request) {
   }
 
   const fills: GreetingFills = { anrede, ...lage.fills };
-  const picked = pickGreeting(lage.group, fills, avoid, me.email.toLowerCase());
+  const picked = pickGreeting(lage.group, fills, avoid ? avoid.replace(new RegExp(`^(Guten \\S+|Hallo) ${firstName(me.name).replace(/[^\p{L}\p{N}-]/gu, ".")}(?=[,.!])`, "u"), "$1") : avoid, me.email.toLowerCase(), { hour, weekday, open: myTodayTasks.length > 0 && !myAllDone, ...(lage.kind === "tageszeit" ? { worked: myDoneToday || Boolean(myActive) } : {}) });
+
+  // Oben steht immer der Name (Stefan, 16.12.2026): „Guten Morgen Stefan, …".
+  const vorname = firstName(me.name);
+  const start = /^(Guten Morgen|Guten Tag|Guten Abend|Hallo)(?=[,.!])/;
+  const text = !vorname || picked.text.includes(vorname)
+    ? picked.text
+    : start.test(picked.text)
+      ? picked.text.replace(start, `$1 ${vorname}`)
+      : `${anrede} ${vorname}, ${picked.text}`;
 
   return NextResponse.json({
-    text: picked.text,
+    text,
     kind: lage.kind,
     group: lage.group,
     template: picked.index,

@@ -149,7 +149,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
 }
 
 function Count({ n, word, tone }: { n: number; word: string; tone: "ok" | "warn" | "bad" | "plain" }) {
-  const color = tone === "ok" ? "text-live" : tone === "bad" ? "text-danger" : tone === "warn" ? "text-[#b7791f]" : "text-ink";
+  const color = tone === "ok" ? "text-live" : tone === "bad" ? "text-danger" : tone === "warn" ? "text-[#1f59b7]" : "text-ink";
   return (
     <div className={`${tile} flex-1 px-4 py-3.5`}>
       <div className={`text-[26px] font-bold leading-none tracking-tight ${color}`}>{n}</div>
@@ -799,7 +799,7 @@ export default function ImportWizard({ open, onClose, startKind, source = "", fi
             <LeadHeading
               as="h2"
               className="text-center"
-              strong="Schifta liest."
+              strong="Stundello liest."
               soft={reading.of > 1 ? `${reading.at} von ${reading.of}` : "Das dauert ein paar Sekunden."}
             />
           </div>
@@ -1098,7 +1098,7 @@ export default function ImportWizard({ open, onClose, startKind, source = "", fi
                 className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-ink)]"
               />
               <span className="text-[15px] font-semibold leading-snug">
-                Ich darf diese Daten an Schifta übertragen. Personen werden erst eingeladen, wenn ich es auslöse.
+                Ich darf diese Daten an Stundello übertragen. Personen werden erst eingeladen, wenn ich es auslöse.
               </span>
             </label>
             <div className="mt-6 flex justify-end">

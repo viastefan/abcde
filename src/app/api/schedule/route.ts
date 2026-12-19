@@ -28,7 +28,7 @@ function cleanTime(value: unknown): string | undefined {
 
 export async function GET() {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const entries = await listJson<ScheduleEntry>(entryPrefix(user.email));
   entries.sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`));
   // Bei mehreren Arbeitgebern steht am Einsatz, für wen er ist.
@@ -43,7 +43,7 @@ export async function GET() {
 /** Einsatz planen. */
 export async function POST(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const date = cleanDate(body.date);
   const startTime = cleanTime(body.startTime);
@@ -71,7 +71,7 @@ export async function POST(req: Request) {
 /** delete */
 export async function PATCH(req: Request) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const id = String(body.id || "");
   if (String(body.action || "") === "move" && id) {
@@ -88,7 +88,7 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ entry: moved });
   }
   if (String(body.action || "") !== "delete" || !id) {
-    return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+    return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
   }
   const entries = await listJson<ScheduleEntry>(entryPrefix(user.email));
   const target = entries.find((e) => e.id === id);

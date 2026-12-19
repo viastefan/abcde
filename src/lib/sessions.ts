@@ -28,6 +28,9 @@ const path = (email: string, sid: string) => `${prefix(email)}${sid}.json`;
 /** Geräte-Bezeichnung aus dem User-Agent — kurz und menschlich. */
 export function deviceLabel(ua: string | null | undefined): string {
   const s = String(ua || "");
+  // Die eigenen Apps nennen sich selbst.
+  if (/Schifta-Android/.test(s) && !/Chrome\//.test(s)) return "Android · App";
+  if (/CFNetwork/.test(s) && /Darwin/.test(s)) return "iPhone · App";
   const os = /iPhone/.test(s)
     ? "iPhone"
     : /iPad/.test(s)

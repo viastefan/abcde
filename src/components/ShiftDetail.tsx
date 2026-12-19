@@ -41,7 +41,7 @@ type Detail = {
 type Act = "krank" | "absage" | "verschieben" | "frage";
 
 const ACTS: { id: Act; icon: string; tone: string }[] = [
-  { id: "krank", icon: "krank", tone: "#c2581f" },
+  { id: "krank", icon: "krank", tone: "#0a60e8" },
   { id: "absage", icon: "sanduhr", tone: "#b08a3c" },
   { id: "verschieben", icon: "kalender", tone: "#4c74a8" },
   { id: "frage", icon: "chat", tone: "#4f8a6b" },
@@ -258,7 +258,7 @@ function ShiftDetailSheet({ target, open, onClose }: { target: Ref | null; open:
           {mine && e && !past && !d.absence && (
             <div className="sd-acts">
               {ACTS.filter((a) => (a.id === "krank" ? Boolean(d.employer) && !d.employer?.own && d.shift?.status !== "done" : a.id === "frage" ? Boolean(d.employer) && !d.employer?.own : !d.shift && req?.status !== "offen")).map((a) => (
-                <button key={a.id} type="button" style={{ ["--tone" as string]: a.tone }} onClick={() => start(a.id)}>
+                <button key={a.id} type="button" onClick={() => start(a.id)}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/icons3d/${a.icon}.png`} alt="" aria-hidden />
                   {t(a.id === "absage" && !d.planned ? "common.delete" : `sd.${a.id}`)}

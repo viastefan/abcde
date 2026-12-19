@@ -12,6 +12,7 @@ import { useHomeCard } from "@/lib/homeCards";
  * /api/admin/import) — keine neue Berechtigung.
  */
 import { useEffect, useState } from "react";
+import AddressSearch from "./AddressSearch";
 
 type Props = { sites: number; workers: number };
 
@@ -131,14 +132,11 @@ export default function FirstSteps({ sites, workers }: Props) {
                 }}
               >
                 <input className={input} value={a} onChange={(e) => setA(e.target.value)} placeholder={s.key === "site" ? "Name, z. B. Praxis Dr. Sommer" : "Name"} aria-label="Name" autoFocus />
-                <input
-                  className={input}
-                  value={b}
-                  onChange={(e) => setB(e.target.value)}
-                  placeholder={s.key === "site" ? "Adresse (optional)" : "E-Mail"}
-                  aria-label={s.key === "site" ? "Adresse" : "E-Mail"}
-                  type={s.key === "person" ? "email" : "text"}
-                />
+                {s.key === "site" ? (
+                  <AddressSearch value={b} onChange={setB} wrapCls="relative" className={input} placeholder="Adresse (optional)" ariaLabel="Adresse" autoComplete="street-address" showPlaces={false} onPickAddress={(x) => setB(x.label)} />
+                ) : (
+                  <input className={input} value={b} onChange={(e) => setB(e.target.value)} placeholder="E-Mail" aria-label="E-Mail" type="email" />
+                )}
                 {error && <p role="alert" className="text-[15px] font-semibold text-danger">{error}</p>}
                 <div className="flex justify-end gap-2">
                   <button type="button" className="h-10 rounded-full bg-fill px-4 text-[14.5px] font-semibold" onClick={() => setOpenStep(null)}>

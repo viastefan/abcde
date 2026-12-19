@@ -12,7 +12,7 @@ import { pdfResponse, textDocPdf } from "../doc-pdf";
 
 export async function POST(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const title = typeof body.title === "string" ? body.title.trim().slice(0, 140) : "";
   const text = typeof body.text === "string" ? body.text.slice(0, 40_000) : "";

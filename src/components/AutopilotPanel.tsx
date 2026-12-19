@@ -13,6 +13,7 @@ import { useT } from "@/lib/i18n/client";
 import type { SickMode } from "@/lib/types";
 import Avatar from "./Avatar";
 import Iris from "./Iris";
+import MarketCover from "./MarketCover";
 import ObjectIcon from "./ObjectIcon";
 
 type Person = { name: string; email: string; avatarUrl?: string };
@@ -89,17 +90,20 @@ export default function AutopilotPanel({ today = false }: { today?: boolean }) {
           {m.toName && m.state !== "zurueck" ? (
             <>
               <Avatar name={m.toName} email={m.toEmail} avatarUrl={who?.avatarUrl} size={44} />
-              <p className="min-w-0"><b>{first(m.toName)}</b>{(m.reasons || []).slice(0, 2).join(", ")}</p>
+              <p className="min-w-0"><b>{first(m.toName)}</b>{m.state === "markt" ? t("ap.marketDone") : (m.reasons || []).slice(0, 2).join(", ")}</p>
             </>
           ) : (
-            <p className="min-w-0"><b>{m.state === "zurueck" ? first(m.fromName) : t("ap.nobody")}</b>{m.state === "zurueck" ? t("ap.back") : t("ap.pick")}</p>
+            <p className="min-w-0"><b>{m.state === "zurueck" ? first(m.fromName) : t("ap.nobody")}</b>{m.state === "zurueck" ? t("ap.back") : m.gigId ? t("ap.marketWait") : t("ap.pick")}</p>
           )}
         </div>
-        {!gone && !e.undoneAt && m.state !== "zurueck" && (
+        {!gone && !e.undoneAt && m.state !== "zurueck" && m.state !== "markt" && (
           <div className="ap-do">
             {m.state === "vorschlag" && <button type="button" className="is-main" disabled={Boolean(busy)} onClick={() => void act({ action: "confirm", event: e.id, move: m.id }, key)}>{t("ap.take")}</button>}
             <button type="button" disabled={Boolean(busy)} aria-expanded={swap === key} onClick={() => setSwap(swap === key ? "" : key)}>{m.state === "offen" ? t("ap.choose") : t("ap.other")}</button>
           </div>
+        )}
+        {!gone && !e.undoneAt && !m.gigId && m.entry.endTime && (m.state === "offen" || swap === key) && (
+          <MarketCover need={{ site, date: m.entry.date, start: m.entry.startTime, end: m.entry.endTime, event: e.id, move: m.id }} auto={m.state === "offen"} onDone={() => void load()} />
         )}
         {swap === key && (
           <div className="ap-pick">

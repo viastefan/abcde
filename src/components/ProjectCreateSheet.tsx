@@ -19,14 +19,16 @@
  * ihn im Dashboard inkl. Navigation). Die Ortssuche füllt PLZ/Ort +
  * Koordinaten, die Straße wird von Hand ergänzt.
  */
-import { useEffect, useRef, useState } from "react";
-import { downscale } from "@/lib/photo";
+import { useEffect, useState } from "react";
+import { savedSiteLook } from "@/lib/site-look";
+import SiteLookFields, { currentSiteLook, newSiteLook, saveSiteLook, type SiteLookValue } from "./SiteLookFields";
 import type { JobSite } from "@/lib/types";
 import { ServicePicker } from "./OnSite";
 import type { Service } from "@/lib/onsite-data";
+import { useT } from "@/lib/i18n/client";
+import ObjectIcon from "./ObjectIcon";
 import Sheet from "./Sheet";
 import AddressSearch, { type Addr } from "./AddressSearch";
-import { InviteMosaic } from "./InviteSheet";
 
 export const CREATE_PROJECT_EVENT = "schifta:create-project";
 export const SITES_CHANGED_EVENT = "schifta:sites-changed";
@@ -57,6 +59,7 @@ export default function ProjectCreateSheet({
 }) {
   const editing = Boolean(site);
   const [name, setName] = useState("");
+  const { t } = useT();
   const [search, setSearch] = useState("");
   const [street, setStreet] = useState("");
   const [zip, setZip] = useState("");
@@ -69,7 +72,9 @@ export default function ProjectCreateSheet({
   const [busy, setBusy] = useState(false);
   // Runde 1 „Projekt als Master" (Stefan, 14.12.2026): Titelbild (Foto oder
   // automatisch Straßenansicht) und Einladungen direkt beim Anlegen.
-  const [photo, setPhoto] = useState<string | null>(null);
+  const [look, setLook] = useState<SiteLookValue>(newSiteLook);
+  const [savedImage, setSavedImage] = useState<string | undefined>();
+  const [made, setMade] = useState(false);
   type Role = "worker" | "admin" | "client";
   type Person = { email: string; role: Role };
   type Result = { email: string; role: Role; ok: boolean; sent: boolean; path?: string; error?: string };
@@ -77,13 +82,11 @@ export default function ProjectCreateSheet({
   const [mailIn, setMailIn] = useState("");
   const [role, setRole] = useState<Role>("worker");
   const [hint, setHint] = useState<{ bad: string; fix: string } | null>(null);
-  const [members, setMembers] = useState<{ name: string; email: string; avatarUrl?: string }[]>([]);
   const [isOwner, setIsOwner] = useState(false);
   const [results, setResults] = useState<Result[] | null>(null);
   const [demo, setDemo] = useState(false);
   const [copied, setCopied] = useState("");
   const [bias, setBias] = useState<{ lat: number; lng: number } | null>(null);
-  const fileRef = useRef<HTMLInputElement | null>(null);
 
   // Beim Öffnen vorbefüllen (Bearbeiten) bzw. leeren (Anlegen).
   useEffect(() => {
@@ -110,7 +113,10 @@ export default function ProjectCreateSheet({
       setLng("");
       setRadius("200");
     }
-    setPhoto(null);
+    setMade(false);
+    setSavedImage(undefined);
+    setLook(newSiteLook());
+    if (site) void savedSiteLook(site.name).then((raw) => { setLook(currentSiteLook(site.name, raw)); setSavedImage(raw?.imageUrl); });
     setPeople([]);
     setMailIn("");
     setRole("worker");
@@ -120,7 +126,7 @@ export default function ProjectCreateSheet({
     setNote("");
   }, [open, site]);
 
-  // Team für das Mosaik und Rolle des Admins (nur der Inhaber vergibt Admin-Zugang).
+  // Rolle des Admins (nur der Inhaber vergibt Admin-Zugang).
   useEffect(() => {
     if (!open) return;
     let alive = true;
@@ -128,7 +134,6 @@ export default function ProjectCreateSheet({
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!alive || !d) return;
-        setMembers(Array.isArray(d.members) ? d.members : []);
         setIsOwner(Boolean(d.isOwner));
       })
       .catch(() => undefined);
@@ -173,7 +178,8 @@ export default function ProjectCreateSheet({
     if (!complete) return;
     setBusy(true);
     setNote("");
-    const res = await fetch("/api/company", {
+    // Zweiter Versuch nach einem Fehler bei Bild oder Anhang: das Objekt gibt es schon.
+    const res = made ? new Response("{}") : await fetch("/api/company", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -189,23 +195,28 @@ export default function ProjectCreateSheet({
       }),
     }).catch(() => null);
     const data = res ? await res.json().catch(() => ({})) : {};
-    setBusy(false);
+    if (!res?.ok) setBusy(false);
     if (res?.ok) {
+      // Bild, Zeichen, Farbe und Anhänge. Geht davon etwas schief, bleibt das Fenster offen und sagt, was.
+      try {
+        await saveSiteLook(name.trim(), look, `${street.trim()}, ${zip.trim()} ${city.trim()}`, (id) => setLook((v) => ({ ...v, files: v.files.filter((x) => x.id !== id) })));
+      } catch (e) {
+        window.dispatchEvent(new Event(SITES_CHANGED_EVENT));
+        onCreated?.();
+        setBusy(false);
+        setMade(true);
+        setNote(`Das Objekt ist gespeichert. ${e instanceof Error ? e.message : ""}`);
+        return;
+      }
+      setBusy(false);
       if (!editing) {
         await fetch("/api/onsite", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site: name.trim(), services }) }).catch(() => null);
-        const addr = `${street.trim()}, ${zip.trim()} ${city.trim()}`;
-        // Titelbild: eigenes Foto, sonst automatisch Straßenansicht zur Adresse.
-        await fetch("/api/sites/image", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(photo ? { name: name.trim(), mode: "upload", dataUrl: photo } : { name: name.trim(), mode: "street", address: addr }),
-        }).catch(() => null);
         const out: Result[] = [];
         for (const p of people) {
           const r = await fetch("/api/company", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "invite", email: p.email, role: p.role }),
+            body: JSON.stringify({ action: "invite", email: p.email, role: p.role, site: name.trim() }),
           }).catch(() => null);
           const d = r ? await r.json().catch(() => ({})) : {};
           if (r?.ok) {
@@ -215,7 +226,7 @@ export default function ProjectCreateSheet({
             out.push({ email: p.email, role: p.role, ok: false, sent: false, error: (d as { error?: string }).error || "Einladung fehlgeschlagen." });
           }
         }
-        if (out.length) {
+        {
           window.dispatchEvent(new Event(SITES_CHANGED_EVENT));
           onCreated?.();
           setResults(out);
@@ -276,19 +287,9 @@ export default function ProjectCreateSheet({
   async function shareLink(path: string) {
     const url = `${window.location.origin}${path}`;
     try {
-      if (navigator.share) await navigator.share({ title: "Einladung zu Schifta", url });
+      if (navigator.share) await navigator.share({ title: "Einladung zu Stundello", url });
       else { await navigator.clipboard.writeText(url); setCopied(path); }
     } catch { /* abgebrochen */ }
-  }
-  async function pickPhoto(f: File | undefined) {
-    if (!f) return;
-    if (!f.type.startsWith("image/")) {
-      setNote("Bitte ein Foto wählen (JPG, PNG oder HEIC).");
-      return;
-    }
-    const d = await downscale(f, 1600, 0.84).catch(() => null);
-    if (!d) setNote("Dieses Foto ließ sich nicht lesen.");
-    else setPhoto(d);
   }
 
   return (
@@ -296,18 +297,18 @@ export default function ProjectCreateSheet({
       <div className="pcs">
         {results ? (
           <div className="pcs-done">
-            <div className="pcs-hero">{open && <InviteMosaic members={members} height={150} />}</div>
+            <div className="pcs-added" aria-hidden><ObjectIcon name={name.trim()} size={116} /><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5.5 12.6 4.3 4.3 8.700-9.400" /></svg></i></div>
             <h3 className="pcs-h">
-              Projekt gespeichert.{" "}
+              {t("fs.added", { name: name.trim() })}{" "}
               <span className="pcs-h2">
-                {results.every((r) => r.ok && r.sent)
+                {!results.length ? t("fs.sub") : results.every((r) => r.ok && r.sent)
                   ? "Alle Einladungen sind per Mail raus."
                   : demo
                     ? "Im Demo-Konto gehen keine echten Mails raus."
                     : "Bei manchen ging die Mail nicht raus, teile den Link direkt."}
               </span>
             </h3>
-            <ul className="pcs-res">
+            {results.length > 0 && <ul className="pcs-res">
               {results.map((r) => (
                 <li key={r.email} className={r.ok ? (r.sent ? "is-ok" : "is-link") : "is-err"}>
                   <span className="pcs-av" aria-hidden>{r.email.slice(0, 1).toUpperCase()}</span>
@@ -328,16 +329,17 @@ export default function ProjectCreateSheet({
                   )}
                 </li>
               ))}
-            </ul>
-            <button type="button" className="pcs-save" onClick={onClose}>Fertig</button>
+            </ul>}
+            <button type="button" className="pcs-save" onClick={() => { onClose(); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "home" } })); }}>{t("fs.today")}</button>
+            <button type="button" className="pcs-next" onClick={() => { onClose(); window.setTimeout(() => window.dispatchEvent(new CustomEvent("schifta:create", { detail: "shift" })), 320); }}>{t("fs.plan")}</button>
           </div>
         ) : (
         <>
-        <div className="pcs-hero">{open && <InviteMosaic members={members} height={150} />}</div>
         <h3 className="pcs-h">
-          {editing ? "Projekt bearbeiten." : "Projekt anlegen."}{" "}
-          <span className="pcs-h2">{editing ? "Adresse und Standort pflegen." : "Name eintippen, der Rest füllt sich selbst."}</span>
+          {editing ? "Projekt bearbeiten" : "Projekt anlegen"}
         </h3>
+
+        <SiteLookFields name={name} value={look} savedImage={savedImage} onChange={setLook} />
 
         <AddressSearch
           value={name}
@@ -417,28 +419,6 @@ export default function ProjectCreateSheet({
 
         {!editing && (
           <>
-            <div className="pcs-photo">
-              <button type="button" className="pcs-photo-btn" onClick={() => fileRef.current?.click()}>
-                {photo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photo} alt="" className="pcs-photo-img" />
-                ) : (
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <rect x="3" y="5" width="18" height="14" rx="3" />
-                    <circle cx="9" cy="11" r="1.8" />
-                    <path d="m21 16-5-5-8 8" />
-                  </svg>
-                )}
-              </button>
-              <div className="pcs-photo-t">
-                <strong>{photo ? "Eigenes Foto" : "Bild automatisch"}</strong>
-                <button type="button" onClick={() => (photo ? setPhoto(null) : fileRef.current?.click())}>
-                  {photo ? "Entfernen" : "Eigenes Foto wählen"}
-                </button>
-              </div>
-              <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { void pickPhoto(e.target.files?.[0]); e.target.value = ""; }} />
-            </div>
-
             <h4 className="pcs-sub">Mitwirkende</h4>
             <div className="pcs-who">
               <div className="pcs-whoin">
@@ -459,7 +439,7 @@ export default function ProjectCreateSheet({
                   aria-label="E-Mail-Adresse der Person"
                   autoComplete="off"
                 />
-                <button type="button" className="pcs-add" disabled={!mailIn.trim()} onClick={() => addPeople()}>Add</button>
+                <button type="button" className="pcs-add" disabled={!mailIn.trim()} onClick={() => addPeople()}>Hinzufügen</button>
               </div>
               {hint && (
                 <div className="pcs-hint">

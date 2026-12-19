@@ -1,21 +1,22 @@
-# Schifta für Android: Google Play
+# Stundello für Android: Google Play
 
-Stand: 13.12.2026. Dieses Dokument beschreibt, was die App wirklich tut, und was davon in die
+Stand: 17.12.2026. Dieses Dokument beschreibt, was die App wirklich tut, und was davon in die
 Play Console gehört. Am Ende steht ehrlich, was nicht geprüft werden konnte.
 
 ## 1. Eckdaten
 
 | | |
 |---|---|
-| App-Name | Schifta |
-| Paketname (applicationId) | `de.schifta.app` (Debug: `de.schifta.app.debug`) |
-| minSdk / targetSdk / compileSdk | 26 / 35 / 35 |
+| App-Name | Stundello |
+| Paketname (applicationId) | `de.stundello.app` (Debug: `de.stundello.app.debug`) |
+| minSdk / targetSdk / compileSdk | 26 / 36 / 36 (36 ist seit 31.08.2026 Pflicht für neue Apps) |
 | Version | 1.0.0 (versionCode 1) |
 | Kategorie | Büro / Produktivität (Vorschlag: „Business“) |
 | Sprachen | Deutsch (Standard), Englisch, Polnisch, Russisch |
-| Datenschutzerklärung | https://cleum.vercel.app/datenschutz |
-| Konto löschen (Web) | https://cleum.vercel.app/konto-loeschen |
+| Datenschutzerklärung | https://www.stundello.de/datenschutz |
+| Konto löschen (Web) | https://www.stundello.de/konto-loeschen |
 | Support-Adresse | stefandirnberger@viawen.com (aus dem Impressum der Web-App) |
+| Store-Texte und Bilder | `android/store/` |
 | Werbung | keine |
 | In-App-Käufe | keine |
 
@@ -23,13 +24,12 @@ Play Console gehört. Am Ende steht ehrlich, was nicht geprüft werden konnte.
 
 | Berechtigung | Wozu | Wann |
 |---|---|---|
-| `INTERNET` | Verbindung zum Schifta-Server | immer |
-| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | ein einzelner Standort beim Start und beim Ende einer Schicht | nur im Vordergrund, nur nach eigener Erklär-Seite und Zustimmung |
+| `INTERNET` | Verbindung zum Stundello-Server | immer |
+| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | ein einzelner Standort beim Start und beim Ende einer Schicht, dazu beim Rundgang und im Marktplatz, wenn man ihn dort nutzt | nur im Vordergrund, nur nach eigener Erklär-Seite und Zustimmung |
 
-Nicht angefordert: Hintergrund-Standort, Kamera, Medien/Speicher, Kontakte, Benachrichtigungen,
-exakte Alarme, `QUERY_ALL_PACKAGES`. Die App lädt keine Fotos hoch und braucht darum auch keinen
-Foto-Zugriff; kommt das später dazu, dann über den System-Foto-Picker (`PickVisualMedia`), nie über
-`READ_MEDIA_IMAGES`.
+Nicht angefordert: Hintergrund-Standort, Kamera, Mikrofon, Medien/Speicher, Kontakte, Benachrichtigungen,
+exakte Alarme, `QUERY_ALL_PACKAGES`. Fotos kommen über die Foto-Auswahl von Android (`PickVisualMedia`) oder
+die Kamera-App des Handys (`ACTION_IMAGE_CAPTURE`), beides ohne eigene Rechte.
 
 ## 3. Datensicherheit (Formular „Data safety“)
 
@@ -37,7 +37,8 @@ Grundlage sind die echten Datenflüsse der App (`core/ApiClient.kt`) und der API
 
 **Werden Daten erhoben oder geteilt?** Ja, erhoben. **Geteilt** im Sinne von Google (Weitergabe an Dritte
 zu deren eigenen Zwecken): nein. Die App enthält keine Werbe-, Analyse- oder Absturz-SDKs. Der Server
-läuft bei einem Hoster und verschickt Anmelde-Codes per E-Mail; das sind Auftragsverarbeiter
+läuft bei einem Hoster und verschickt Anmelde-Codes per E-Mail. Für freie Antworten von Aven geht die Frage mit
+den nötigen Firmendaten an Anthropic (USA), nur nach eigener Zustimmung in der App; das sind Auftragsverarbeiter
 („service providers“), die nach Googles Definition nicht als „Teilen“ zählen. Bitte gegen die
 Datenschutzerklärung prüfen (siehe Abschnitt 11).
 
@@ -48,20 +49,25 @@ Datenschutzerklärung prüfen (siehe Abschnitt 11).
 |---|---|---|---|---|
 | Persönliche Daten → E-Mail-Adresse | Anmeldung per Code | ja | Pflicht | App-Funktion, Kontoverwaltung |
 | Persönliche Daten → Name | Anzeigename im Team | ja | Pflicht | App-Funktion |
-| Standort → Genauer Standort | ein Punkt bei Schichtstart und Schichtende (Breite, Länge, Genauigkeit) | ja | freiwillig | App-Funktion (Nachweis des Einsatzorts für die Firma) |
+| Standort → Genauer Standort | ein Punkt bei Schichtstart, Schichtende und auf Wunsch beim Rundgang (Breite, Länge, Genauigkeit) | ja | freiwillig | App-Funktion (Nachweis des Einsatzorts für die Firma) |
 | Standort → Ungefährer Standort | wie oben, wenn nur „ungefähr“ erlaubt wird | ja | freiwillig | App-Funktion |
 | Nachrichten → Andere In-App-Nachrichten | Chat-Nachrichten im Team | ja | freiwillig | App-Funktion |
+| Fotos und Videos → Fotos, Videos | Anhänge im Chat, Fotos zu Objekt, Gerät, Kontrolle, Schaden, Profilbild | ja | freiwillig | App-Funktion |
+| Dateien und Dokumente | Anhänge im Chat, Dokumente und Krankmeldungen, die jemand selbst hochlädt | ja | freiwillig | App-Funktion |
+| Finanzdaten → Andere Finanzdaten | Stundenlohn, Verdienst, Vertrag und Rechnungen der Firma | ja | Pflicht, wenn die Firma es nutzt | App-Funktion |
+| Gesundheit → Gesundheitsdaten | nur dass jemand krank ist und von wann bis wann; Foto der Krankmeldung, wenn selbst hochgeladen | ja | freiwillig | App-Funktion |
+| Nachrichten → Andere In-App-Nachrichten | Fragen an Aven, dazu Anhänge; mit Zustimmung an ein Sprachmodell von Anthropic | ja | freiwillig | App-Funktion |
 | App-Aktivität → Andere von Nutzern erstellte Inhalte | Arbeitszeiten (Start, Pausen, Ende), Notiz und Zustand am Schichtende, abgehakte Aufgaben | ja | Pflicht für die Kernfunktion | App-Funktion |
 
-Nicht erhoben: Finanzdaten, Gesundheitsdaten, Kontakte, Fotos/Videos, Audio, Dateien, Kalender,
-Web-Verlauf, Geräte-IDs oder Werbe-ID, Diagnose- und Absturzdaten.
+Nicht erhoben: Zahlungsdaten, Kontakte, Audio, Kalender des Handys, Web-Verlauf, Geräte-IDs oder Werbe-ID,
+Diagnose- und Absturzdaten.
 
 Alle Daten sind mit dem Konto verknüpft („linked to the user“). Nichts davon dient Werbung oder Tracking.
 
 **Auf dem Gerät gespeichert:** das Sitzungs-Cookie (AES-GCM mit einem Schlüssel aus dem Android Keystore),
 ein Zwischenspeicher der zuletzt geladenen Listen (`files/state/*.json`, privat), Einstellungen
 (Darstellung, Standort-Wahl). Geräte-Backup ist aus (`allowBackup=false`, dazu Ausschluss-Regeln).
-Abmelden und Konto löschen leeren Cookie und Zwischenspeicher.
+Abmelden und Konto löschen leeren Cookie, Zwischenspeicher, Chat-Fotos und die Daten der eingebetteten Bereiche.
 
 ## 4. Standort: Offenlegung („Prominent disclosure“)
 
@@ -75,7 +81,7 @@ Abmelden und Konto löschen leeren Cookie und Zwischenspeicher.
 - Kein Hintergrund-Standort, darum ist das Formular „Standortberechtigungen im Hintergrund“ nicht nötig.
 
 Text für die Play Console (Feld zur Standort-Nutzung, falls gefragt):
-„Schifta erfasst den Standort nur in dem Moment, in dem eine Schicht gestartet oder beendet wird, und nur,
+„Stundello erfasst den Standort nur in dem Moment, in dem eine Schicht gestartet oder beendet wird, und nur,
 während die App geöffnet ist. Der Standort wird mit der Schicht gespeichert, damit die Firma sieht, dass
 Start und Ende am Einsatzort waren. Die Freigabe ist freiwillig.“
 
@@ -84,7 +90,7 @@ Start und Ende am Einsatzort waren. Die Freigabe ist freiwillig.“
 - **In der App:** Mehr → Konto löschen. Die Seite sagt, was gelöscht wird und was bei der Firma bleibt
   (Arbeitszeiten, gesetzliche Aufbewahrung), verlangt die eigene E-Mail-Adresse zur Bestätigung, ruft
   `POST /api/privacy {action:"deleteAccount"}` auf und meldet danach ab.
-- **Im Web (ohne App):** https://cleum.vercel.app/konto-loeschen (dieser Link gehört in das Feld
+- **Im Web (ohne App):** https://www.stundello.de/konto-loeschen (dieser Link gehört in das Feld
   „URL zum Löschen des Kontos“ der Play Console; er steht auch in der App).
 - Wer eine Firma besitzt, kann das Konto nicht löschen, solange die Firma besteht (der Server antwortet
   mit einer Erklärung, die App zeigt sie). Für die Play Console: als „Daten, die aufbewahrt werden“
@@ -95,10 +101,25 @@ Start und Ende am Einsatzort waren. Die Freigabe ist freiwillig.“
 ## 6. Inhalte von Nutzern (Chat)
 
 Der Chat läuft nur innerhalb einer Firma, zwischen Menschen, die dort eingeladen wurden (kein offener
-Bereich, keine Fremden). Langes Drücken auf eine Nachricht öffnet „Nachricht melden“: eine vorbereitete
-E-Mail an die Support-Adresse mit Absender, Zeit, Kennung und Text der Nachricht. Eine Melde-API gibt es
-auf dem Server nicht. **Nicht vorhanden:** Nutzer blockieren, Nutzungsbedingungen mit Zustimmung vor dem
-ersten Chat. Bei der Einstufung der Inhalte „Nutzer können miteinander kommunizieren: ja“ angeben.
+Bereich, keine Fremden). Alles, was Google für Inhalte von Nutzern verlangt, ist in der App:
+
+- **Regeln vor der ersten Nachricht:** ohne „Einverstanden“ gibt es kein Eingabefeld.
+- **Melden:** lange auf eine Nachricht drücken, Grund wählen. Die Leitung entscheidet in der App, geht es um
+  die einzige Leitung, bekommt es der Stundello-Support (`POST /api/chat/safety`).
+- **Blockieren:** lange auf eine Nachricht drücken. Wirkt in beide Richtungen, in Gruppen verschwindet die Person.
+- **Entfernen:** die Leitung löscht gemeldete Nachrichten für alle.
+
+Bei der Einstufung „Nutzer können miteinander kommunizieren: ja“ angeben.
+
+## 6a. Antworten der KI (Aven)
+
+Google verlangt bei KI-Inhalten einen Weg zum Melden in der App:
+
+- **Zustimmung vorab:** eigene Karte, nennt Anthropic als Empfänger. „Nicht jetzt“ lässt Aven mit festen Regeln antworten. Unter Mehr → Aven und KI jederzeit änderbar.
+- **Antwort melden:** unter jeder Antwort (`POST /api/ai/report`), landet beim Support.
+- **Nichts ohne Ja:** Aven schlägt Änderungen nur vor, ausgeführt wird erst nach dem Antippen.
+
+Im Formular „KI-generierte Inhalte“ angeben: ja, Text, mit Meldeweg.
 
 ## 7. Einstufung, Zielgruppe, Erklärungen
 
@@ -130,19 +151,12 @@ Die Anleitung auf Englisch einreichen (die Prüfer lesen Englisch):
 
 ## 9. Signieren und Hochladen
 
-1. **Upload-Schlüssel anlegen** (einmal, sicher aufbewahren, nie ins Repository):
-   ```bash
-   keytool -genkeypair -v -keystore schifta-upload.jks -alias schifta -keyalg RSA -keysize 4096 -validity 10000
-   ```
-2. `android/keystore.properties` anlegen (steht in `.gitignore`):
-   ```properties
-   storeFile=schifta-upload.jks
-   storePassword=…
-   keyAlias=schifta
-   keyPassword=…
-   ```
-3. **Bundle bauen:** `./gradlew bundleRelease` → `app/build/outputs/bundle/release/app-release.aab`
-   (R8 und Ressourcen-Verkleinerung sind an; Regeln in `app/proguard-rules.pro`).
+1. Android Studio öffnen, **Open**, den Ordner `android/` wählen und warten, bis unten nichts mehr lädt.
+2. **Build → Generate Signed App Bundle or APK → Android App Bundle → Create new…** Speicherort: Dokumente,
+   Name `stundello-upload.jks`, Alias `stundello`, Passwort frei wählen. **Datei und Passwort sichern** (Passwort-Manager).
+   Nie ins Repository.
+3. **Next → release → Create.** Das Ergebnis liegt in `android/app/release/app-release.aab`.
+   Für jede weitere Fassung vorher `versionCode` in `app/build.gradle.kts` um 1 erhöhen.
 4. **Play Console:** App anlegen, **Play App Signing** annehmen (Google hält den App-Schlüssel, der eigene
    Schlüssel ist nur der Upload-Schlüssel), das AAB in einen Test-Track laden.
 5. Vor dem ersten Upload: Release-Build auf einem echten Gerät durchspielen (Anmeldung, Schicht mit und ohne
@@ -150,15 +164,15 @@ Die Anleitung auf Englisch einreichen (die Prüfer lesen Englisch):
 6. **Neue private Entwicklerkonten** (nach dem 13.11.2023 angelegt): vor der Freigabe für die Produktion
    verlangt Google einen **geschlossenen Test mit mindestens 12 Testern, die 14 Tage am Stück** angemeldet
    sind. Erst danach lässt sich der Produktionszugang beantragen. Für Organisationskonten gilt das nicht.
-7. Für die Store-Seite nötig: Icon 512 × 512, Feature-Grafik 1024 × 500, mindestens zwei Telefon-Screenshots,
-   kurze und lange Beschreibung. In Texten und Bildern kein Grün, kein Orange, die verbotenen Wörter aus
+7. Für die Store-Seite nötig: Icon (`store/icon-512.png`), Feature-Grafik (`store/feature-1024x500.png`), Bilder (`store/bilder/`),
+   Texte (`store/texte.md`). In Texten und Bildern kein Grün, kein Orange, die verbotenen Wörter aus
    `AGENTS.md` meiden.
 
 ## 10. Richtlinie → Datei
 
 | Anforderung | Umsetzung |
 |---|---|
-| Ziel-API 35 | `app/build.gradle.kts` (`targetSdk = 35`) |
+| Ziel-API 36 | `app/build.gradle.kts` (`targetSdk = 36`) |
 | Nur genutzte Berechtigungen | `app/src/main/AndroidManifest.xml` |
 | Kein Hintergrund-Standort, keine exakten Alarme, kein `QUERY_ALL_PACKAGES` | `AndroidManifest.xml` (`<queries>` nur für https, PDF, mailto) |
 | Standort-Offenlegung vor dem System-Dialog, App ohne Standort voll nutzbar | `ui/home/LocationGate.kt`, `core/LocationProvider.kt`, Texte `location_*` |
@@ -167,7 +181,8 @@ Die Anleitung auf Englisch einreichen (die Prüfer lesen Englisch):
 | Datenschutz vor der Anmeldung und in den Einstellungen | `ui/auth/AuthFlow.kt` (Startseite), `ui/settings/SettingsPage.kt` |
 | Daten-Export | `ui/settings/SettingsPage.kt`, `ApiClient.exportMyData`, FileProvider |
 | Keine Preise, keine Kauf-Links | `SettingsPage.kt` (nur Text `plan_managed`) |
-| Chat-Inhalte melden | `ui/chat/ChatScreens.kt`, `ui/Intents.kt` (`mailSupport`) |
+| Chat: Regeln, Melden, Blockieren, Entfernen | `ui/chat/ChatParts.kt`, `ui/chat/ChatScreens.kt`, `lib/chat-safety.ts` |
+| Eingebettete Bereiche nur von der eigenen Adresse, fremde Links im Browser | `ui/web/WebArea.kt` |
 | Kein Geräte-Backup der Sitzung | `AndroidManifest.xml` (`allowBackup=false`), `res/xml/data_extraction_rules.xml`, `backup_rules.xml` |
 | Kein Klartext-Verkehr | `res/xml/network_security_config.xml`, `usesCleartextTraffic=false` |
 | Sitzung verschlüsselt gespeichert | `core/SessionStore.kt` |
@@ -177,28 +192,22 @@ Die Anleitung auf Englisch einreichen (die Prüfer lesen Englisch):
 | Edge-to-edge (Pflicht ab API 35) | `MainActivity.kt` (`enableEdgeToEdge`), Insets in `ui/components/Components.kt` und `ui/Root.kt` |
 | Barrierefreiheit: Schriftgröße des Geräts, Beschreibungen für Zeichen-Tasten | `ui/theme/Theme.kt` (sp), `contentDescription` in den Ansichten |
 
-## 11. Nicht geprüft (ehrlich)
+## 11. Geprüft und nicht geprüft
 
-- **Nicht mit dem Android SDK gebaut.** In der Schreib-Umgebung war kein SDK vorhanden und `dl.google.com`
-  nicht erreichbar; `./gradlew assembleDebug` scheiterte schon beim Laden des Android-Gradle-Plugins.
-  Ersatzprüfung: der gesamte Kotlin-Code wurde mit Kotlin 2.0.21 (samt Compose- und Serialisierungs-Plugin)
-  gegen Compose Multiplatform 1.7.3 und die Android-15-Plattformklassen übersetzt; AndroidX-Teile, die es
-  dort nicht gibt (Activity, AppCompat, Navigation, Lifecycle, Play-Dienste Standort), waren von Hand
-  nachgebildet. Ergebnis: fehlerfrei. Das beweist Syntax und Typen, nicht den echten Build.
-- Ressourcen (aapt2), Manifest-Zusammenführung, Lint und R8 liefen nie. Die XML-Dateien sind nur auf
-  Wohlgeformtheit und auf aufgelöste Verweise geprüft.
-- **Kein Lauf auf Gerät oder Emulator.** Abstände, Insets, Tastatur, Dunkelmodus, große Schrift und
-  TalkBack sind ungeprüft.
-- **Nicht gegen den Live-Server getestet** (der Host war aus der Schreib-Umgebung gesperrt). Alle Anfragen
-  sind aus dem Code der API-Routen abgeleitet, nicht aus echten Antworten.
-- Die Web-Seiten `/datenschutz`, `/impressum`, `/konto-loeschen` wurden nicht im Browser geöffnet;
-  `/konto-loeschen` existiert als Route im Repository. Ob die Datenschutzerklärung die Android-App, den
-  Standort und die Auftragsverarbeiter (Hoster, Mail-Versand) nennt, muss ein Mensch prüfen.
+**Geprüft bei jeder Änderung** (GitHub, `.github/workflows/android.yml`):
+
+- Debug- und Release-Build mit R8, Lint ohne Fehler.
+- Die verkleinerte Fassung (R8, wie im Store) startet im Emulator und meldet sich in der Demo an (`.github/smoke.py`).
+- `RundgangTest.kt` bedient die App im Emulator auf Android 8, 11, 14 und 16 mit dem Demo-Konto gegen den
+  echten Server: Schicht starten, Pause, weiter, beenden, drehen, alle Reiter, Chat mit Regeln, alle Bereiche,
+  abmelden. Bilder davon liegen auf dem Zweig `pruefstand`.
+
+**Noch nicht geprüft:**
+
+- Ein echtes Handy, besonders Samsung, Xiaomi und Huawei. Vor dem Einreichen einmal den Release-Build auf
+  mindestens zwei Geräten durchgehen (Standort, Kamera, PDF öffnen).
+- TalkBack und sehr große Schrift von Hand.
 - Polnische und russische Texte sind nicht von Muttersprachlern gelesen.
-- Das Icon stammt aus dem iOS-Icon (weißes Zeichen auf Blau `#2563EB`), nur in einer Dichte (xxxhdpi,
-  Android skaliert). Das Play-Icon 512 × 512 und die Store-Grafiken fehlen noch.
-- Die Schrift ist die System-Schrift; die Hausschrift der Web-App liegt nicht als Datei im Repository.
-- Chat: kein Blockieren von Personen, keine Melde-API (nur E-Mail). Für einen geschlossenen Firmen-Chat
-  vermutlich ausreichend, eine Rückfrage der Prüfung ist möglich.
-- Die Angabe zu 12 Testern und 14 Tagen entspricht Googles Regel für neue private Konten nach meinem
-  Wissensstand; vor dem Einreichen in der Play Console gegenlesen.
+- Push gibt es auf Android noch nicht (braucht ein Firebase-Projekt von Stefan).
+- Die Datenschutzerklärung muss ein Mensch gegen Abschnitt 3 lesen.
+- 12 Tester und 14 Tage für neue private Konten: vor dem Einreichen in der Play Console gegenlesen.

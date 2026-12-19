@@ -23,11 +23,11 @@ const ERR: Record<string, string> = {
 
 export async function POST(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me || me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+  if (!me || me.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
   const company = await adminCompanyOf(me);
-  if (!company) return NextResponse.json({ error: "Keine Firma." }, { status: 404 });
+  if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 404 });
   const body = (await req.json().catch(() => null)) as
     | { name?: string; mode?: string; dataUrl?: string; url?: string; address?: string }
     | null;
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
       break;
     }
     default:
-      return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+      return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
   }
   const url = dataUrl ? await storePhoto(dir, dataUrl) : undefined;
   if (!url) return NextResponse.json({ error: "Das Bild ließ sich nicht speichern (JPG, PNG oder WebP bis 2 MB)." }, { status: 422 });

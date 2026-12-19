@@ -11,7 +11,7 @@ import { aiPlanOf } from "@/lib/ai/plan";
 import { takeAiCall } from "@/lib/ai/usage";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
-import { resolveAiKey } from "@/lib/connectors";
+import { noAiText, resolveAiKey } from "@/lib/connectors";
 import { currentUser } from "@/lib/session";
 import { templateById } from "@/lib/templates";
 
@@ -27,9 +27,9 @@ Regeln:
 
 export async function POST(req: Request) {
   const session = await currentUser();
-  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
-  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ error: "Die KI arbeitet für deine Firma. Lege zuerst eine an oder tritt einer bei." }, { status: 400 });
   if ((me.memberRole || "worker") === "client" && company.ownerEmail !== me.email.toLowerCase()) {
@@ -38,14 +38,15 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const text = typeof body.text === "string" ? body.text.slice(0, 30_000) : "";
   const instruction = typeof body.instruction === "string" ? body.instruction.trim().slice(0, 1_000) : "";
-  if (!text.trim()) return NextResponse.json({ error: "Der Text ist leer." }, { status: 400 });
+  const fresh = body.fresh === true;
+  if (!text.trim() && !fresh) return NextResponse.json({ error: "Der Text ist leer." }, { status: 400 });
   if (!instruction) return NextResponse.json({ error: "Schreib kurz, was sich ändern soll." }, { status: 400 });
   const template = typeof body.templateId === "string" ? templateById(body.templateId) : undefined;
 
   const resolved = await resolveAiKey(me.email);
   if (!resolved) {
     return NextResponse.json(
-      { error: "Die KI ist noch nicht eingerichtet. Der Text bleibt unverändert, du kannst ihn direkt im Feld bearbeiten.", text },
+      { error: await noAiText(me.email, "Die KI ist noch nicht eingerichtet. Der Text bleibt unverändert, du kannst ihn direkt im Feld bearbeiten."), text },
       { status: 503 },
     );
   }
@@ -64,7 +65,7 @@ export async function POST(req: Request) {
       messages: [
         {
           role: "user",
-          content: `${template ? `Dokument: ${template.title}\n\n` : ""}Anweisung:\n${instruction}\n\nText:\n<<<\n${text}\n>>>`,
+          content: fresh ? `Schreibe ein neues, vollständiges Dokument. Verwende „________" für alles, was du nicht weißt, und lass die Unterschriftszeilen weg.\n\nWas es regeln soll:\n${instruction}` : `${template ? `Dokument: ${template.title}\n\n` : ""}Anweisung:\n${instruction}\n\nText:\n<<<\n${text}\n>>>`,
         },
       ],
     },

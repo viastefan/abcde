@@ -8,7 +8,7 @@ import { useT } from "@/lib/i18n/client";
 
 /**
  * Hero-Bühne (Stefan, 15.12.2026, 20:50 Uhr): zwei kleine Container
- * nebeneinander. Links das Erklärvideo („so läuft Schifta"), rechts das
+ * nebeneinander. Links das Erklärvideo („so läuft Stundello"), rechts das
  * Dashboard. Ein Klick öffnet den Container groß in einem animierten Pop-up.
  */
 export default function HeroCards({ lead }: { lead?: ReactNode }) {
@@ -60,7 +60,7 @@ export default function HeroCards({ lead }: { lead?: ReactNode }) {
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/media/probieren/lead-mac.jpg" alt="" width={1600} height={1000} />
-                  <Link href="/probieren" className="hero-ap-btn is-dark hero-pop-go">{t("site.hero.try")} <span aria-hidden>›</span></Link>
+                  <Link href="/demo-start" className="hero-ap-btn is-dark hero-pop-go">{t("site.hero.try")}</Link>
                 </>
               )}
               <button type="button" onClick={close} aria-label={t("site.nav.menuClose")} className="hero-pop-x">

@@ -1,0 +1,81 @@
+package de.schifta.app.ui.web
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import de.schifta.app.R
+
+/**
+ * Bereiche, die aus der Web-App kommen (`/app?embed=1&…`, siehe AppShell.tsx).
+ * Was man jeden Tag braucht (Schicht, Aufgaben, Plan, Chat, Eingang), ist nativ;
+ * hier steht alles Weitere, immer auf demselben Stand wie Web und iPhone.
+ */
+enum class Area(
+    val key: String,
+    @StringRes val title: Int,
+    @DrawableRes val icon: Int,
+    /** Ziel für die Leitung, null = gibt es dort nicht. */
+    val lead: String?,
+    /** Ziel für Mitarbeitende, null = gibt es dort nicht. */
+    val worker: String?,
+) {
+    OBJECTS("objects", R.string.sites_title, R.drawable.i3d_objekte, "ansicht=objekte", "section=objects"),
+    WALK("walk", R.string.area_walk, R.drawable.i3d_rundgang, "section=walk", null),
+    INSPECTIONS("inspections", R.string.area_inspections, R.drawable.i3d_kontrolle, "section=inspections", null),
+    KEYS("keys", R.string.area_keys, R.drawable.i3d_schluessel, "section=keys", "section=keys"),
+    DEVICES("devices", R.string.area_devices, R.drawable.i3d_wischmop, "section=devices", "section=devices"),
+    MATERIALS("materials", R.string.area_materials, R.drawable.i3d_putzmittel, "section=materials", "section=materials"),
+    FORMS("forms", R.string.area_forms, R.drawable.i3d_formular, "section=forms", "section=forms"),
+    INCIDENTS("incidents", R.string.area_incidents, R.drawable.i3d_krank, "section=incidents", "section=incidents"),
+    /** Besonderes melden: Dreck, Schaden, Gefahr, Fund, mit Foto oder Video, an die laufende Schicht (nur über die Schichtkarte, nicht in der Übersicht). */
+    SPECIAL("special", R.string.area_special, R.drawable.i3d_glocke, "section=special", "section=special"),
+
+    APPROVALS("approvals", R.string.area_approvals, R.drawable.i3d_uhr, "tab=admin&view=zeiten", null),
+    PLANNING("planning", R.string.area_planning, R.drawable.i3d_kalender, "tab=admin&view=plan", null),
+    ABSENCES("absences", R.string.area_absences, R.drawable.i3d_krank, "section=absences", "section=absences"),
+    EARNINGS("earnings", R.string.area_earnings, R.drawable.i3d_preise, "section=earnings", "section=earnings"),
+    LEARN("learn", R.string.area_learn, R.drawable.i3d_wunsch, "section=learn", "section=learn"),
+    PROGRESS("progress", R.string.area_progress, R.drawable.i3d_pokal, "section=fortschritt", "section=fortschritt"),
+
+    MARKET("market", R.string.area_market, R.drawable.i3d_geld, "section=market", "section=market"),
+    CONTRACTS("contracts", R.string.area_contracts, R.drawable.i3d_vertrag, "section=contracts", null),
+    INVOICES("invoices", R.string.area_invoices, R.drawable.i3d_rechnung, "section=invoices", null),
+    DOCUMENTS("documents", R.string.area_documents, R.drawable.i3d_dokumente, "section=documents", "section=documents"),
+    PROTOCOL("protocol", R.string.area_protocol, R.drawable.i3d_glocke, "section=protokoll", null),
+    COMPANY("company", R.string.area_company, R.drawable.i3d_einstellungen, "tab=admin&view=firma", null),
+    ;
+
+    fun query(isLead: Boolean): String? = if (isLead) lead else worker
+
+    companion object {
+        /** Gruppen der Übersicht: Überschrift und Bereiche. */
+        val groups: List<Pair<Int, List<Area>>> = listOf(
+            R.string.group_work to listOf(OBJECTS, WALK, INSPECTIONS, KEYS, DEVICES, MATERIALS, FORMS, INCIDENTS),
+            R.string.group_team to listOf(APPROVALS, PLANNING, ABSENCES, EARNINGS, LEARN, PROGRESS),
+            R.string.group_office to listOf(MARKET, CONTRACTS, INVOICES, DOCUMENTS, PROTOCOL, COMPANY),
+        )
+
+        fun byKey(key: String?): Area? = entries.firstOrNull { it.key == key }
+
+        /** Wohin ein Hinweis aus dem Eingang führt (wie NoteRouting.swift). */
+        fun forNotification(kind: String?, isLead: Boolean): Area? {
+            val k = kind.orEmpty()
+            val area = when {
+                k == "wage.change" || k.startsWith("wage") -> EARNINGS
+                k.startsWith("absence") || k.startsWith("vacation") || k.startsWith("sick") -> ABSENCES
+                k.startsWith("correction") -> APPROVALS
+                k.startsWith("material") -> MATERIALS
+                k == "contract.deadline" -> CONTRACTS
+                k == "inspection" -> INSPECTIONS
+                k == "form.submitted" -> FORMS
+                k.startsWith("incident") -> INCIDENTS
+                k == "report" || k == "agreement" -> DOCUMENTS
+                k == "device.due" || k == "note.damage" -> DEVICES
+                k.startsWith("invoice") -> INVOICES
+                k.startsWith("market") -> MARKET
+                k == "room.done" || k == "service.due" || k == "handover.note" -> OBJECTS
+                else -> null
+            }
+            return area?.takeIf { it.query(isLead) != null }
+        }
+    }
+}
