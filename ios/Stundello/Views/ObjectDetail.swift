@@ -223,6 +223,8 @@ struct ObjectDetailView: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
+    /// Karte am Objekt: flach, lange halten fährt sie aus.
+    @State private var mapBig = false
     let row: ObjectRow
     @State private var detail: ObjectDetailResponse?
     @State private var mine: MineObject?
@@ -265,6 +267,8 @@ struct ObjectDetailView: View {
                     }
                     .buttonStyle(PressStyle())
                 }
+                // Der Standort steht gleich unter dem Kopf (Stefan, 19.12.2026, 21:07 Uhr), flach; lange halten fährt die Karte aus.
+                mapCard
                 if isAdmin { actionRow }
                 if isAdmin { stats } else { mineCards }
                 if isAdmin, let e = detail?.economics { economics(e) }
@@ -276,7 +280,6 @@ struct ObjectDetailView: View {
                 RoomsSection(site: row.name)
                 OnSiteSection(site: row.name)
                 hintsCard
-                mapCard
                 if let docs = detail?.documents, !docs.isEmpty { docsSection(docs) }
             }
             .padding(.horizontal, Metrics.pagePadding)
@@ -773,27 +776,35 @@ struct ObjectDetailView: View {
     private var mapCard: some View {
         VStack(spacing: 10) {
             if let c = coordinate {
-                Map(initialPosition: .region(MKCoordinateRegion(center: c, latitudinalMeters: 500, longitudinalMeters: 500))) {
+                // Ein Tipp öffnet Google Maps, lange halten fährt die Karte größer aus, mit zwei Fingern lässt sie sich zoomen.
+                Map(initialPosition: .region(MKCoordinateRegion(center: c, latitudinalMeters: 500, longitudinalMeters: 500)), interactionModes: [.zoom]) {
                     Marker(row.name, coordinate: c).tint(Color(hex: SiteIconStore.shared.kind(for: row.name).color))
                 }
-                .frame(height: 180).allowsHitTesting(false)
+                .frame(height: mapBig ? 340 : 132)
                 .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
                 .overlay(alignment: .bottomTrailing) {
-                    Text(T("Route")).font(.pt(14, .heavy)).foregroundStyle(.white)
-                        .padding(.horizontal, 14).padding(.vertical, 8).background(Palette.ink.opacity(0.85), in: Capsule()).padding(12)
+                    Text(T("Google Maps")).font(.pt(13, .heavy)).foregroundStyle(.white)
+                        .padding(.horizontal, 12).padding(.vertical, 7).background(Palette.ink.opacity(0.85), in: Capsule()).padding(10)
+                        .allowsHitTesting(false)
                 }
-                .contentShape(Rectangle())
-                .onTapGesture { openRoute() }
+                .contentShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
+                .simultaneousGesture(TapGesture().onEnded { openRoute() })
+                .simultaneousGesture(LongPressGesture(minimumDuration: 0.4).onEnded { _ in
+                    Haptics.firm()
+                    withAnimation(.schifta) { mapBig.toggle() }
+                })
+                .accessibilityLabel(T("Karte"))
+                .accessibilityHint(T("Öffnet Google Maps"))
             }
             if let address {
                 Button { openRoute() } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "location.fill").foregroundStyle(Palette.live)
-                        Text(address).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+                        Text(address).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2)
                         Spacer(minLength: 0)
                         Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                     }
-                    .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+                    .padding(.horizontal, 16).padding(.vertical, 13).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous)).environment(\.onCard, true)
                 }.buttonStyle(PressStyle())
             }
         }
