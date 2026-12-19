@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import BlogGrid from "@/components/BlogGrid";
+import BlogListe from "@/components/site/BlogListe";
 import { StadtListe } from "@/components/site/StadtSeite";
 import { PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 
@@ -14,10 +14,10 @@ export default function BlogPage() {
     <div className={siteScopeClass}>
       <SiteHeader />
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
-        <PageHero title="Wissen & Anleitungen." text="Kurz, ehrlich, ohne Verkaufsdruck: So holst du das Meiste aus Stundello heraus." />
+        <PageHero title="Wissen & Anleitungen." text="Was Inhaber und Disponenten in der Gebäudereinigung wissen sollten: Lohn, Recht, Planung und Qualität. Jeden Tag ein neuer Beitrag, mit Quelle." />
         <section className="pb-14 sm:pb-20">
           <div className="mt-12">
-            <BlogGrid />
+            <BlogListe />
           </div>
           <StadtListe />
         </section>
