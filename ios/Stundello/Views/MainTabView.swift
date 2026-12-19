@@ -149,18 +149,21 @@ struct FloatingTabBar: View {
                     Haptics.tap()
                     withAnimation(.schifta) { state.selectedTab = item.id }
                 } label: {
-                    VStack(spacing: 3) {
+                    // Leichter (Stefan, 19.12.2026): flacher, Schrift eine Stufe kleiner, nur der gewählte Reiter kräftig.
+                    // Die Texte bleiben: ein Wort versteht jeder sofort, Zeichen allein muss man erst lernen.
+                    VStack(spacing: 2) {
                         Image(systemName: on ? item.symbol + ".fill" : item.symbol)
-                            .font(.mark(20, .semibold))
+                            .font(.mark(19, on ? .semibold : .medium))
                             .overlay(alignment: .topTrailing) {
                                 if item.badge > 0 { StatusDot(color: Palette.link, size: 9).offset(x: 6, y: -3) }
                             }
                         Text(item.title)
-                            .font(.pt(14, .semibold))
+                            .font(.mark(13, on ? .bold : .medium))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                     .foregroundStyle(on ? Palette.ink : Palette.faint)
-                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .frame(maxWidth: .infinity, minHeight: 46)
                     .background(on ? Palette.fill : Color.clear, in: Capsule())
                     .contentShape(Capsule())
                 }
@@ -168,7 +171,7 @@ struct FloatingTabBar: View {
                 .accessibilityLabel(item.title)
             }
         }
-        .padding(6)
+        .padding(5)
         .background(.ultraThinMaterial, in: Capsule())
         .background(Palette.surface.opacity(0.7), in: Capsule())
         .shadow(color: .black.opacity(0.14), radius: 20, y: 8)
