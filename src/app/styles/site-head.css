@@ -6062,8 +6062,8 @@ html.dark:not(#_) .site-scope .ps-zyklus em { background: rgba(70,210,140,.16); 
   html:not(#_):not(#__):not(#___) .site-scope main .afm p.afm-cap { margin-top: 22px !important; }
 }
 /* Dunkelmodus: dasselbe Tagesfoto wie im Hellmodus, links leicht abgedunkelt, damit die weiße Schrift lesbar bleibt. */
-html.dark:not(#_):not(#__) .site-scope main .pt::before { background-image: linear-gradient(90deg, rgba(5,0,52,.66) 0%, rgba(5,0,52,.38) 55%, rgba(5,0,52,.12) 100%), url(/preis/gym-tag.webp) !important; filter: none !important; }
-@media (max-width: 860px) { html.dark:not(#_):not(#__) .site-scope main .pt::before { background-image: linear-gradient(180deg, rgba(5,0,52,.6) 0%, rgba(5,0,52,.3) 60%, rgba(5,0,52,.5) 100%), url(/preis/gym-tag-hoch.webp) !important; } }
+html.dark:not(#_):not(#__) .site-scope main .pt::before { background-image: linear-gradient(90deg, rgba(5,0,52,.66) 0%, rgba(5,0,52,.38) 55%, rgba(5,0,52,.12) 100%), url(/preis/gym-dunkel.webp) !important; filter: none !important; }
+@media (max-width: 860px) { html.dark:not(#_):not(#__) .site-scope main .pt::before { background-image: linear-gradient(180deg, rgba(5,0,52,.6) 0%, rgba(5,0,52,.3) 60%, rgba(5,0,52,.5) 100%), url(/preis/gym-dunkel-hoch.webp) !important; } }
 /* Mehr über den KI-Einsatz + Einzugsgebiet: klarer Abstand zwischen Link und Knopf. */
 html:not(#_):not(#__) .site-scope .welt-acts { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 22px !important; }
 html:not(#_):not(#__) .site-scope .welt-acts > * { margin: 0 !important; }
