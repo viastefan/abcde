@@ -6631,3 +6631,11 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kx-wort
    Box wächst per padding-bottom um die Unterlänge, negatives margin-bottom gleicht exakt aus —
    keine Positions- oder Layoutänderung. ===== */
 .finale .lg-wd { padding-bottom: .16em; margin-bottom: -.16em; }
+
+/* ===== 20.12.2026 Unternehmen Abschluss-CTA (Stefan): „Lern uns kennen. Oder fang
+   einfach an." wie überall mittig statt linksbündig. Nur diese Sektion: Headline
+   zentriert (Box per margin-inline auf die Seitenachse), Button + Textlink mittig.
+   Keine Text-, Farb- oder Abstandsänderung sonst. ===== */
+.site-scope .un-ende { text-align: center; }
+.site-scope .un-ende > h2 { margin-inline: auto; }
+.site-scope .un-ende .un-acts { justify-content: center; }
