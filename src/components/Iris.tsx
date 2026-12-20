@@ -24,6 +24,7 @@ import { useEffect, useRef } from "react";
 
 export type IrisState =
   | "idle"
+  | "calm"
   | "thinking"
   | "analyzing"
   | "reasoning"
@@ -44,6 +45,9 @@ interface IrisParams {
 /** IrisState.target — Originalwerte aus AvenOrb.swift. */
 const TARGETS: Record<IrisState, IrisParams> = {
   idle: { spread: 0.12, speed: 0.16, bright: 0.78, scale: 0.94, sharp: 0.3, pulse: 0.0 },
+  // Kopf der KI-Seite (Stefan, 20.12.2026): noch ruhiger als idle — sehr langsame Drehung,
+  // sanfter Atem; dazu wellt in drawDots eine gestaffelte Puls-Welle über die Punkte.
+  calm: { spread: 0.1, speed: 0.1, bright: 0.85, scale: 0.97, sharp: 0.35, pulse: 0.05 },
   thinking: { spread: 0.2, speed: 0.34, bright: 0.92, scale: 1.0, sharp: 0.3, pulse: 0.04 },
   analyzing: { spread: 0.19, speed: 0.8, bright: 0.82, scale: 0.94, sharp: 0.55, pulse: 0.03 },
   reasoning: { spread: 0.27, speed: 1.1, bright: 1.0, scale: 0.98, sharp: 0.9, pulse: 0.09 },
@@ -802,7 +806,10 @@ export default function Iris({
         // (links/rechts/oben/unten) und wird auf der Gegenseite kleiner; dazu ein langsames Atmen.
         const hvx = Math.max(-1, Math.min(1, tiltX * 2)), hvy = Math.max(-1, Math.min(1, tiltY * 2));
         const hv = 1 + hov * (0.42 * (hvx * p[0] + hvy * p[1]) + 0.07 * Math.sin(t * 1.1 + p[2] * 1.6) + 0.08);
-        const r = fl ? radius * hv * (1 + melt) : radius * hv * (1 + ((wave + ripple) * swell * (propsRef.current.mini ? 1.6 : 1) + lobe) + breath + voice) * (1 + 0.14 * sim.flat);
+        // Ruhige Puls-Welle nur im Zustand „calm" (KI-Seiten-Kopf, 20.12.2026): eine langsame
+        // Welle läuft über die Wolke, jeder Punkt pulsiert phasenversetzt in Größe und Sichtbarkeit.
+        const calmS = stNow === "calm" ? Math.sin(t * 0.8 + p[0] * 2.2 + p[1] * 2.7 + p[2] * 1.6) : 0;
+        const r = (fl ? radius * hv * (1 + melt) : radius * hv * (1 + ((wave + ripple) * swell * (propsRef.current.mini ? 1.6 : 1) + lobe) + breath + voice) * (1 + 0.14 * sim.flat)) * (1 + 0.05 * calmS);
         // Formziel je Punkt, versetzt gestartet (fließt statt umzuschalten).
         let q0 = p[0], q1 = p[1], q2 = p[2], dust = 0;
         if (morph.w > 0.001) {
@@ -913,12 +920,12 @@ export default function Iris({
           if (front < cut && spelled < 0.02) continue;
           const dot = (radius / 46) * (0.8 + 0.75 * front) * scale * thick;
           const see = Math.min(1, 0.2 + 0.76 * front * front + (cut ? 0.2 : 0));
-          const out = dot + (dia * 1.3 + 0.3 - dot) * spelled;
+          const out = (dot + (dia * 1.3 + 0.3 - dot) * spelled) * (1 + 0.04 * calmS);
           const k = front + (1 - front) * spelled;
           // Auf der Website bleibt die Iris, wie sie dort gestaltet ist (grau); in der App trägt Aven die Markentöne.
           const [near, far] = onSite ? (dark ? [[243, 242, 241], [102, 101, 100]] : [[28, 27, 26], [177, 176, 175]]) : GRAU[dark ? "dunkel" : "hell"];
           const [g, gg, gb] = [0, 1, 2].map((n) => Math.round(far[n] + (near[n] - far[n]) * k));
-          const aLogo = see + (1 - see) * spelled;
+          const aLogo = Math.min(1, (see + (1 - see) * spelled) * (1 + 0.09 * calmS));
           const bunt = spelled > 0.02 && !!sim.shown && sim.shown.startsWith("icon:") && !propsRef.current.calm;
           gc.fillStyle = `rgba(${g},${gg},${gb},${(bunt ? aLogo * (1 - spelled) : aLogo).toFixed(3)})`;
           gc.beginPath();
@@ -944,6 +951,7 @@ export default function Iris({
         // nur eine leichte Anhebung statt der satten Farb-Stufe.
         al = Math.min(1, al * 1.55 + 0.16);
         dia = dia * 1.5 + 0.4;
+        if (calmS) { al = Math.min(1, al * (1 + 0.09 * calmS)); dia *= 1 + 0.04 * calmS; }
         // Stabiler Farb-Seed je Punkt aus seiner Gitter-Position:
         // beim Ton „farben" behält jeder Lade-Punkt seine eigene Farbe.
         const seed = Math.abs(Math.sin(p[0] * 12.9898 + p[1] * 78.233 + p[2] * 37.719) * 43758.5453) * 997;

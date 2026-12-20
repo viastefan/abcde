@@ -6598,3 +6598,20 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .nl .nl-ja a 
 @media (max-width: 860px) {
   html:is(html, .dark):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main :is(.welt-h, .bz-h, .av-h, .sg-h, .uzb-h, .finale-h) { font-size: clamp(26px, 7.5vw, 30px) !important; line-height: 1.1 !important; }
 }
+
+/* ===== 20.12.2026 KI-Kopf (Stefan): Kicker-Zeile „Aven · die KI in Stundello" und die Glas-Pille
+   unter der H1 sind weg — die H1 selbst wechselt ruhig durch vier Sätze (Liquid Clear: Worte
+   blenden weich und leicht unscharf ein, der Satz blendet mit Blur aus). Feste Mindesthöhe
+   (drei Zeilen), damit der Bereich nie springt. Das Aven-Zeichen sitzt höher im Hero.
+   Höhen-Ausgleich (Stefans Regel: nur diese Stelle ändert sich): Das flüssig
+   mitlaufende padding-bottom gleicht entfernte Kicker/Pille, höhere Wolke und die
+   H1-Reserve aus — Hero-Gesamthöhe und alles darunter bleiben positionsgleich zum
+   Stand davor (per Browser-Messung gegen den Alt-Stand verifiziert: 1440 und 390 px
+   exakt, Zwischenbreiten auf wenige Pixel). ===== */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main section.kx-kopf-neu { padding-top: clamp(72px, 8vw, 100px) !important; padding-bottom: calc(clamp(20px, 3vw, 36px) + 87.6px - clamp(74.2px, 10.388vw, 148.4px) + clamp(104px, 9vw, 136px) - clamp(72px, 8vw, 100px) + clamp(26px, 3vw, 38px)) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kx-hallo { display: flex; align-items: flex-start; justify-content: center; min-height: 3.05em; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kx-hallo-w { display: block; transition: opacity .48s ease, filter .48s ease, transform .48s ease; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kx-hallo-w.is-weg { opacity: 0; filter: blur(10px); transform: translateY(-6px); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kx-wort { display: inline-block; animation: kx-wort-in .55s cubic-bezier(.32,.72,0,1) both; }
+@keyframes kx-wort-in { from { opacity: 0; filter: blur(8px); transform: translateY(8px); } to { opacity: 1; filter: blur(0); transform: none; } }
+@media (prefers-reduced-motion: reduce) { html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kx-wort { animation: none; } html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kx-hallo-w { transition: none; } }
