@@ -62,6 +62,21 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   const cur = LISTE[Math.min(sel, LISTE.length - 1)];
   const dur = cur.dur;
   const echt = !!cur.real;
+  // Wechsel ohne Farbfläche (Stefan, 20.12.2026): Das vorige Video bleibt als Standbild liegen,
+  // bis das neue wirklich abspielen kann. Vorher sprang beim Umschalten (Desktop/App und von Karte
+  // zu Karte) kurz die nackte Bühnenfläche durch — im App-Modus rosa (#ad7e83) —, weil das neue
+  // Video noch lud und die Einblendung bei Opacity 0 startet.
+  const [alt, setAlt] = useState<Vid | null>(null);
+  const [bereit, setBereit] = useState(-1);
+  const altRef = useRef<Vid>(cur);
+  useEffect(() => {
+    if (altRef.current.id !== cur.id) {
+      setAlt(altRef.current);
+      altRef.current = cur;
+      if (!cur.real) setBereit(cur.id);
+    }
+  }, [cur]);
+  const altBreit = !!alt?.real && (alt.real.startsWith(D) || alt.real.includes("-169-"));
 
   useEffect(() => {
     const el = box.current;
@@ -157,9 +172,15 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
               </button>
             </div>
           )}
+          {alt && bereit !== cur.id && (
+            <div className="vr-media vr-media--alt" aria-hidden style={{ background: alt.m === "app" && !altBreit ? "#ad7e83" : undefined }}>
+              <img src={alt.poster ?? alt.shot} alt="" draggable={false} style={{ objectFit: altBreit ? "cover" : "contain" }} />
+            </div>
+          )}
           <div className="vr-media" key={cur.id}>
             {cur.real ? (
               <video ref={vid} poster={cur.poster} muted playsInline preload="auto"
+                onCanPlay={() => setBereit(cur.id)} onPlaying={() => setBereit(cur.id)}
                 onTimeUpdate={(e) => setZeit(e.currentTarget.currentTime)} onEnded={weiter}>
                 {klein === null ? null
                   : klein && cur.real.startsWith(D)
