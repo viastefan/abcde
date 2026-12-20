@@ -6203,7 +6203,7 @@ html:not(#_):not(#__) .site-scope main .un-kreise img:first-child { margin-left:
 html:not(#_):not(#__) .site-scope main .un-koepfe-tx { display: grid; font-size: 14px; line-height: 1.35; color: rgba(13,23,66,.62); text-align: left; }
 html:not(#_):not(#__) .site-scope main .un-koepfe-tx b { font-weight: 640; color: #0d1742; }
 html:not(#_):not(#__) .site-scope main .un-acts { margin-top: 26px; }
-html:not(#_):not(#__) .site-scope main .un-team3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
+html:not(#_):not(#__) .site-scope main .un-team3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
 html:not(#_):not(#__) .site-scope main .un-mensch { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 26px 18px 24px; border-radius: 6px; background: #fff; box-shadow: 0 1px 1px rgba(13,23,66,.03), 0 6px 18px -14px rgba(13,23,66,.09), inset 0 0 0 1px rgba(13,23,66,.06); }
 html:not(#_):not(#__) .site-scope main .un-mensch img { width: 104px !important; height: 104px !important; border-radius: 99px !important; object-fit: cover; margin: 0 0 16px !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .un-mensch h3 { margin: 0; font-size: 18px !important; color: #0d1742; }
