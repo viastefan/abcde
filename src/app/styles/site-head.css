@@ -6631,3 +6631,16 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kx-wort
    Box wächst per padding-bottom um die Unterlänge, negatives margin-bottom gleicht exakt aus —
    keine Positions- oder Layoutänderung. ===== */
 .finale .lg-wd { padding-bottom: .16em; margin-bottom: -.16em; }
+
+/* ===== 20.12. Unternehmen, Grundsatz-Karten (nur diese Sektion, wie die Reinigungs-Karten):
+   Karten hoeher, Icon groesser und mit der Textkante buendig, Textblock unten links verankert ===== */
+.site-scope .un-grund .un-karte { display: flex; flex-direction: column; min-height: 390px; }
+.site-scope .un-grund .un-kopfzeile { margin-bottom: 18px; }
+.site-scope .un-grund .un-kopfzeile img { width: 52px; height: 52px; margin-left: -12px; }
+.site-scope .un-grund .un-karte:nth-child(1) .un-kopfzeile img { margin-left: -13px; }
+.site-scope .un-grund .un-karte:nth-child(3) .un-kopfzeile img { margin-left: -11px; }
+.site-scope .un-grund .un-karte:nth-child(4) .un-kopfzeile img { margin-left: -20px; }
+.site-scope .un-grund .un-karte h3 { margin-top: auto; }
+.site-scope .un-grund .un-karte p { margin-top: 14px; }
+@media (max-width: 900px) { .site-scope .un-grund .un-karte { min-height: 292px; } }
+@media (max-width: 520px) { .site-scope .un-grund .un-karte { min-height: 265px; } }

@@ -111,7 +111,7 @@ export default function UnternehmenPage() {
             {BAND.map(([a, b]) => (<li key={a}><b>{a}</b><span>{b}</span></li>))}
           </ul>
 
-          <section className="un-sek un-rein">
+          <section className="un-sek un-rein un-grund">
             <h2>Wie wir arbeiten. <span>Vier Grundsätze.</span></h2>
             <div className="un-grid4">
               {GRUND.map((g) => (
