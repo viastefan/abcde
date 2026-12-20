@@ -6626,3 +6626,8 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kx-hall
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kx-wort { display: inline-block; animation: kx-wort-in .55s cubic-bezier(.32,.72,0,1) both; }
 @keyframes kx-wort-in { from { opacity: 0; filter: blur(8px); transform: translateY(8px); } to { opacity: 1; filter: blur(0); transform: none; } }
 @media (prefers-reduced-motion: reduce) { html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kx-wort { animation: none; } html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kx-hallo-w { transition: none; } }
+
+/* ===== 20.12.2026 Finale-Headline (Stefan): Unterlänge des „g" wurde an der Wort-Box abgeschnitten.
+   Box wächst per padding-bottom um die Unterlänge, negatives margin-bottom gleicht exakt aus —
+   keine Positions- oder Layoutänderung. ===== */
+.finale .lg-wd { padding-bottom: .16em; margin-bottom: -.16em; }
