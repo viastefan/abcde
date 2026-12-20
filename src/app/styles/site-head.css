@@ -5567,6 +5567,10 @@ html.dark .site-scope .un-bild { box-shadow: 0 34px 70px -34px rgba(0, 0, 0, .7)
 .site-scope .un-schritt { position: relative; background: none; box-shadow: none; padding: 26px 22px 0 0; border-top: 2px solid color-mix(in srgb, var(--color-ink) 12%, transparent); border-radius: 0; }
 html.dark .site-scope .un-schritt { background: none; box-shadow: none; }
 .site-scope .un-schritt::before { content: ""; position: absolute; left: 0; top: -2px; width: 44px; height: 2px; background: var(--site-link, #2f6bff); }
+.site-scope .mp-ablauf .un-schritt:nth-child(1)::before { width: 25%; }
+.site-scope .mp-ablauf .un-schritt:nth-child(2)::before { width: 50%; }
+.site-scope .mp-ablauf .un-schritt:nth-child(3)::before { width: 75%; }
+.site-scope .mp-ablauf .un-schritt:nth-child(4)::before { width: 100%; }
 .site-scope .un-zahl { font-size: 15px; font-weight: 740; letter-spacing: 0; color: var(--site-link, #2f6bff); }
 .site-scope .un-zahl::before { content: "Schritt "; font-weight: 640; color: var(--site-gray); }
 .site-scope .un-person img { transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
