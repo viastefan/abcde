@@ -6631,3 +6631,12 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kx-wort
    Box wächst per padding-bottom um die Unterlänge, negatives margin-bottom gleicht exakt aus —
    keine Positions- oder Layoutänderung. ===== */
 .finale .lg-wd { padding-bottom: .16em; margin-bottom: -.16em; }
+
+/* ===== 20.12.2026 „Ein Tag mit Stundello" (Stefan): Der Absatz in den beiden Umschalt-Karten
+   (Für Admins / Für Putzfeen, .fsl p.bz-big) steht ab jetzt exakt im Fließtext-Stil der
+   Referenz „Lohn festgelegt" (.sg-tx p): gleiche Tokens --ty-t2 und --color-soft, Stärke 620,
+   Zeilenhöhe 1.45, Laufweite -.012em — statt T1-Größe, 700 und Tinte. Nur dieser Absatz in
+   diesen zwei Karten; Überschriften, Karten, Umschalter und alles andere bleiben gleich.
+   Die ID-Spezifität übernimmt das Muster der 700er-Regel vom 19.12., damit sie überstimmt wird. ===== */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .fsl p.bz-big { font-size: var(--ty-t2) !important; font-weight: 620 !important; font-variation-settings: "wght" 620 !important; line-height: 1.45 !important; letter-spacing: -.012em !important; color: var(--color-soft) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .fsl p.bz-big * { font-weight: 620 !important; font-variation-settings: "wght" 620 !important; color: inherit !important; }
