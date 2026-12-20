@@ -6197,8 +6197,8 @@ html:not(#_):not(#__):not(#___) .site-scope main .kt-linie i { transition: trans
 /* 4) Unternehmen: keine großen Fotos im Kopf, nur kleine runde Profilbilder; Team gleich groß nebeneinander. */
 html:not(#_):not(#__) .site-scope main section.un-kopf { display: block !important; }
 html:not(#_):not(#__) .site-scope main .un-koepfe { display: inline-flex; align-items: center; gap: 14px; margin-top: 24px; outline: none !important; }
-html:not(#_):not(#__) .site-scope main .un-kreise { display: inline-flex; }
-html:not(#_):not(#__) .site-scope main .un-kreise img { width: 46px !important; height: 46px !important; border-radius: 99px !important; object-fit: cover; box-shadow: 0 0 0 3px #fff; margin: 0 0 0 -10px !important; transform: none !important; position: static !important; }
+html:not(#_):not(#__) .site-scope main .un-kreise { display: inline-flex; flex: none; }
+html:not(#_):not(#__) .site-scope main .un-kreise img { width: 46px !important; height: 46px !important; aspect-ratio: 1 / 1; flex: none; border-radius: 50% !important; object-fit: cover; box-shadow: 0 0 0 3px #fff; margin: 0 0 0 -10px !important; transform: none !important; position: static !important; }
 html:not(#_):not(#__) .site-scope main .un-kreise img:first-child { margin-left: 0 !important; }
 html:not(#_):not(#__) .site-scope main .un-koepfe-tx { display: grid; font-size: 14px; line-height: 1.35; color: rgba(13,23,66,.62); text-align: left; }
 html:not(#_):not(#__) .site-scope main .un-koepfe-tx b { font-weight: 640; color: #0d1742; }

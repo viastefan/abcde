@@ -98,7 +98,7 @@ export default function UnternehmenPage() {
                     <img key={p.name} src={p.src} alt="" width={96} height={96} style={{ objectPosition: p.pos }} />
                   ))}
                 </span>
-                <span className="un-koepfe-tx"><b>Stefan, Ramon und Kerstin</b>Entwicklung, Betreuung und Kundenservice</span>
+                <span className="un-koepfe-tx"><b>Stefan, Ramon und Kerstin</b>Persönlich für dich da, rund um die Uhr erreichbar.</span>
               </a>
               <div className="un-acts">
                 <Link href="/kontakt" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[15px] font-bold">Mit uns sprechen</Link>
