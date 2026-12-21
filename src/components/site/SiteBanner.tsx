@@ -1,0 +1,39 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect } from "react";
+import { useT } from "@/lib/i18n/client";
+
+/**
+ * Abschluss der Startseite (Stefan, 21.12.2026): echtes Foto, links der Satz und zwei Tasten.
+ * Dazu einmal für die ganze Seite: Abschnitte blenden beim Scrollen gestaffelt ein.
+ */
+const RV = ".hbn-stage, .av2-kopf, .av2-gross, .av2-sp, .bt-kopf, .bt-box, .nz-h, .nz-tabs, .nz-in, .bn";
+
+export default function SiteBanner() {
+  const { t } = useT();
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const els = Array.from(document.querySelectorAll<HTMLElement>(RV));
+    const io = new IntersectionObserver((es) => {
+      const neu = es.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+      neu.forEach((el, n) => { el.style.transitionDelay = `${n * 80}ms`; el.classList.add("rv-in"); io.unobserve(el); });
+    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    els.forEach((el) => { el.classList.add("rv"); io.observe(el); });
+    return () => io.disconnect();
+  }, []);
+  return (
+    <section className="bn" aria-label={t("site.bn.h")}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/photos/team-einsatz-1.jpg" alt="" loading="lazy" draggable={false} />
+      <div className="bn-tx">
+        <h2>{t("site.bn.h")}</h2>
+        <p>{t("site.bn.p")}</p>
+        <div className="bn-act">
+          <Link href="/register" className="bn-a">{t("site.bn.a")}</Link>
+          <Link href="/konnektoren" className="bn-b">{t("site.finale.agent")}</Link>
+        </div>
+      </div>
+    </section>
+  );
+}

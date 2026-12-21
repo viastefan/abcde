@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import MapArt from "./MapArt";
-import Iris from "@/components/Iris";
 import { useT } from "@/lib/i18n/client";
 import { useInView } from "./useInView";
 import { TARIFE, TEAM_PREIS_EUR_PRO_PERSON, ULTRA_PREIS_EUR_PRO_PERSON, euro } from "@/lib/tarif";
@@ -41,20 +40,6 @@ export default function SiteBento() {
         <h2 className="bt-h">{t("site.bt.h2a")} <span>{t("site.bt.h2b")}</span></h2>
       </div>
       <div className="bt-grid">
-        {/* Aven */}
-        <article className="bt-box bt-a">
-          <div className="bt-vis bt-chat" aria-hidden>
-            <p className="bt-b bt-b-ich">{t("site.bt.a.q")}</p>
-            <p className="bt-b bt-b-aven"><span className="bt-av"><Iris size={22} tone="grau" /></span><span>{t("site.bt.a.a")}</span></p>
-            <p className="bt-denkt"><span className="bt-av"><i /><i /><i /></span>{t("site.bt.a.think")}</p>
-          </div>
-          <div className="bt-tx">
-            <h3>{t("site.bt.a.t")}</h3>
-            <p>{t("site.bt.a.p")}</p>
-            <Link href="/ki" className="bt-link">{t("site.bt.a.link")}<Pfeil /></Link>
-          </div>
-        </article>
-
         {/* Schicht starten: echtes Foto mit Mitteilung */}
         <article className="bt-box bt-foto">
           <div className="bt-vis bt-bild" aria-hidden>

@@ -6749,3 +6749,144 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope 
   .site-scope .nz-bild ul { gap: 10px; } .site-scope .nz-bild li { padding: 13px 16px; font-size: 15px; gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .site-scope .nz-tx, .site-scope .nz-bild li { animation: none; } }
+
+/* 21.12. Stefan, 23:21: Maße der Startseite neu, nach einer Vorlage vermessen (H1 56/64, H2 40/44, Kartentitel 16/22, Kartentext 14/20,
+   Text 16/22, klein 12/16; Überschriften fast schwarz, Text grau; Karten 12 px, innen 10 px). Dazu Aven-Abschnitt, Abschluss mit Foto, Fuß, Bewegung. */
+.site-scope { --sx-ink: #0c0e11; --sx-mut: #4f5869; --sx-soft: #969fb0; --sx-line: #e6e8ee; --sx-box: #f7f8fa; --sx-card: #fff; }
+html.dark .site-scope { --sx-ink: #fff; --sx-mut: rgba(255,255,255,.7); --sx-soft: rgba(255,255,255,.5); --sx-line: rgba(255,255,255,.12); --sx-box: rgba(255,255,255,.05); --sx-card: rgba(255,255,255,.08); }
+.site-scope :is(.hbn, .bt, .nz, .av2, .bn) { width: min(1232px, 92vw); }
+.site-scope .bt { --bt-ink: var(--sx-ink); --bt-mut: var(--sx-mut); --bt-box: var(--sx-box); --bt-card: var(--sx-card); --bt-line: var(--sx-line); }
+.site-scope .nz { --nz-ink: var(--sx-ink); --nz-mut: var(--sx-mut); --nz-line: var(--sx-line); }
+@media (min-width: 861px) {
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main h1.hero-h1 { font-size: 56px !important; line-height: 64px !important; font-weight: 550 !important; letter-spacing: -.02em !important; }
+}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main :is(.bt-h, .nz-h, .av2-h) { font-size: 40px !important; line-height: 44px !important; font-weight: 550 !important; letter-spacing: -.02em !important; color: var(--sx-ink) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .bt-h span { color: var(--sx-soft) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main :is(.bt-tx, .av2-gt, .av2-sp) h3 { font-size: 16px !important; line-height: 22px !important; font-weight: 600 !important; letter-spacing: 0 !important; color: var(--sx-ink) !important; margin: 0 0 6px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main :is(.bt-tx, .av2-gt, .av2-sp) p { font-size: 14px !important; line-height: 20px !important; font-weight: 400 !important; color: var(--sx-mut) !important; margin: 0 !important; max-width: 44em; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .nz-tx h3 { font-size: 28px !important; line-height: 34px !important; font-weight: 550 !important; letter-spacing: -.015em !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .nz-tx p, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .av2-sub { font-size: 16px !important; line-height: 22px !important; font-weight: 500 !important; color: var(--sx-mut) !important; }
+.site-scope .bt-link, .site-scope .av2-mehr a { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sx-ink); }
+.site-scope .hbn-tabs button { font-size: 14px; line-height: 20px; font-weight: 600; color: #768298; padding: 22px 18px 21px; border-left: 1px solid var(--sx-line); }
+.site-scope .hbn-tabs button:last-child { border-right: 1px solid var(--sx-line); }
+.site-scope .hbn-tabs { border-top: 1px solid var(--sx-line); border-bottom-color: var(--sx-line); }
+.site-scope .hbn-tabs button.is-on { color: var(--sx-ink); background: var(--sx-box); border-bottom-color: var(--sx-ink); }
+.site-scope .hbn-stage { border-radius: 12px; margin-top: 28px; } .site-scope .hbn-win { border-radius: 10px; }
+.site-scope .bt-box { border-radius: 12px; background: linear-gradient(180deg, var(--sx-card) 0%, var(--sx-box) 100%); border-color: var(--sx-line); transition: opacity .7s ease, transform .7s cubic-bezier(.16,1,.3,1), box-shadow .3s ease, border-color .3s ease; opacity: 1; transform: none; }
+.site-scope .bt-box:hover { box-shadow: 0 18px 44px rgba(12,14,17,.07); }
+.site-scope :is(.bt-bild, .bt-map, .bt-um .bt-vis, .bt-vertrag, .bt-log li, .bt-tarif, .bt-datei, .bt-push, .bt-ort, .nz-bild) { border-radius: 10px; }
+.site-scope .nz-bild { border-radius: 12px; } .site-scope .bt-log-k em, .site-scope .bt-vertrag em { border-radius: 8px; }
+.site-scope .bt-foto { grid-column: span 5; } .site-scope .bt-prot { grid-column: span 7; } .site-scope .bt-karte, .site-scope .bt-lohn, .site-scope .bt-um { grid-column: span 4; } .site-scope .bt-preis { grid-column: span 12; flex-direction: row; align-items: center; }
+.site-scope .bt-preis .bt-tarife { flex-direction: row; gap: 10px; align-items: stretch; min-height: 0; flex: 1 1 60%; } .site-scope .bt-preis .bt-tarif { flex: 1; flex-direction: column; align-items: flex-start; gap: 18px; padding: 18px; } .site-scope .bt-preis .bt-tarif span { align-items: flex-start; }
+.site-scope .bt-preis .bt-tx { flex: 1 1 40%; padding: 32px; }
+.site-scope .bt-tarif b { font-size: 14px; font-weight: 600; } .site-scope .bt-tarif strong { font-size: 28px; font-weight: 550; }
+.site-scope .bt-raster { display: none; }
+.site-scope .bt { padding-top: 112px; } .site-scope .nz { padding-top: 112px; }
+.site-scope .nz-bild li { font-size: 15px; font-weight: 500; color: #4f5869; padding: 15px 22px; }
+.site-scope .nz-tabs button { font-size: 14px; border-radius: 999px; }
+
+/* Aven */
+.site-scope .av2 { margin: 0 auto; padding: 120px 0 0; color: var(--sx-ink); }
+.site-scope .av2-kopf { position: relative; text-align: center; padding: 0 0 56px; }
+.site-scope .av2-h { margin: 0 0 14px !important; }
+.site-scope .av2-sub { margin: 0 auto !important; max-width: 36em; }
+.site-scope .av2-iris { position: absolute; right: 6%; bottom: -34px; z-index: 2; filter: drop-shadow(0 10px 24px rgba(31,107,255,.18)); animation: av2-schweb 5s ease-in-out infinite; }
+@keyframes av2-schweb { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+.site-scope .av2-gross { position: relative; border: 1px solid var(--sx-line); border-bottom: 0; border-radius: 12px 12px 0 0; overflow: hidden; background: linear-gradient(180deg, var(--sx-box) 0%, var(--sx-card) 38%, #e9ecf2 100%); }
+html.dark .site-scope .av2-gross { background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.09)); }
+.site-scope .av2-gt { padding: 40px 40px 0; }
+.site-scope .av2-buehne { position: relative; padding: 56px 24px 0; display: flex; flex-direction: column; align-items: center; }
+.site-scope .av2-kis { display: flex; gap: 120px; margin-bottom: 44px; }
+.site-scope .av2-ki { position: relative; width: 60px; height: 60px; border-radius: 14px; background: #fff; border: 1px solid #e6e8ee; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 8px 22px rgba(12,14,17,.06); }
+.site-scope .av2-ki img { width: 28px; height: 28px; object-fit: contain; }
+.site-scope .av2-kis .av2-ki { animation: av2-schweb 4.6s ease-in-out infinite; animation-delay: calc(var(--n) * -1.4s); }
+.site-scope .av2-kis .av2-ki::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 46px; background: linear-gradient(#cfd4de, transparent); }
+.site-scope .av2-kis .av2-ki:nth-child(2) { margin-top: -30px; } .site-scope .av2-kis .av2-ki:nth-child(2)::after { height: 76px; }
+.site-scope .av2-fenster { display: flex; align-items: flex-end; justify-content: center; width: 100%; max-width: 980px; }
+.site-scope .av2-f { background: #fff; color: #0c0e11; border: 1px solid #e6e8ee; border-bottom: 0; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+.site-scope .av2-plan { flex: 1 1 0; height: 300px; border-radius: 14px 0 0 0; border-right: 0; }
+.site-scope .av2-plan > b, .site-scope .av2-ck b { font-size: 15px; font-weight: 600; }
+.site-scope .av2-zeile { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 10px; background: #f7f8fa; }
+.site-scope .av2-zeile time { font-size: 13px; font-weight: 600; color: #768298; font-variant-numeric: tabular-nums; }
+.site-scope .av2-zeile span { display: flex; flex-direction: column; min-width: 0; } .site-scope .av2-zeile strong { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .site-scope .av2-zeile small { font-size: 12px; color: #768298; }
+.site-scope .av2-chat { flex: 1.25 1 0; height: 372px; border-radius: 14px 14px 0 0; position: relative; z-index: 1; box-shadow: 0 -10px 50px rgba(12,14,17,.1); }
+.site-scope .av2-ck { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid #eef0f4; }
+.site-scope .av2-b { margin: 0; max-width: 86%; padding: 11px 14px; border-radius: 12px 12px 12px 4px; background: #f2f4f7; font-size: 14px; line-height: 20px; font-weight: 500; }
+.site-scope .av2-ich { align-self: flex-end; background: #0d1742; color: #fff; border-radius: 12px 12px 4px 12px; }
+.site-scope .av2-ok { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #1a8a4a; } .site-scope .av2-ok i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.site-scope .av2-denkt { margin: auto 0 0; display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; color: #969fb0; }
+.site-scope .av2-denkt i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: bt-p 1.2s ease-in-out infinite; } .site-scope .av2-denkt i:nth-child(2) { animation-delay: .15s; } .site-scope .av2-denkt i:nth-child(3) { animation-delay: .3s; margin-right: 8px; }
+.site-scope .av2-zettel { flex: 1 1 0; height: 300px; border-radius: 0 14px 0 0; border: 0; color: #fff; background: #0c0e11 url(/media/mal/nacht.jpg) center / cover; justify-content: center; align-items: center; text-align: center; gap: 6px; }
+.site-scope .av2-zettel small { font-size: 14px; opacity: .75; font-weight: 500; } .site-scope .av2-zettel b { font-size: 34px; line-height: 40px; font-weight: 550; letter-spacing: -.02em; } .site-scope .av2-zettel span { font-size: 13px; opacity: .8; max-width: 14em; }
+.site-scope .av2-drei { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--sx-line); border-radius: 0 0 12px 12px; overflow: hidden; }
+.site-scope .av2-sp { padding: 40px 40px 0; display: flex; flex-direction: column; min-height: 400px; background: linear-gradient(180deg, var(--sx-card) 35%, var(--sx-box) 100%); }
+.site-scope .av2-sp + .av2-sp { border-left: 1px dashed var(--sx-line); }
+.site-scope .av2-g { margin-top: auto; padding: 36px 0 40px; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; min-height: 200px; }
+.site-scope .av2-feld { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px; background: #fff; color: #0c0e11; border: 1px solid #cfe0ff; box-shadow: 0 0 0 4px rgba(31,107,255,.08), 0 10px 26px rgba(12,14,17,.06); font-size: 14px; font-weight: 500; max-width: 100%; }
+.site-scope .av2-feld em { font-style: normal; white-space: nowrap; overflow: hidden; max-width: 0; animation: av2-tipp 6s steps(34) infinite; }
+.site-scope .av2-feld u { width: 2px; height: 18px; background: #1f6bff; text-decoration: none; animation: av2-blink 1s steps(1) infinite; }
+@keyframes av2-tipp { 0% { max-width: 0; } 45%, 90% { max-width: 20em; } 100% { max-width: 0; } }
+@keyframes av2-blink { 50% { opacity: 0; } }
+.site-scope .av2-ki-s { background: #0d1742; border-color: #0d1742; } .site-scope .av2-ki-s i { width: 24px; height: 24px; background: url(/brand/stundello-s-weiss.svg) center / contain no-repeat; }
+.site-scope .av2-g2 .av2-ki { transition: transform .3s cubic-bezier(.16,1,.3,1); } .site-scope .av2-sp:hover .av2-g2 .av2-ki:nth-child(odd) { transform: translateY(-6px); } .site-scope .av2-sp:hover .av2-g2 .av2-ki:nth-child(even) { transform: translateY(6px); }
+.site-scope .av2-frage { width: 100%; max-width: 300px; padding: 18px; border-radius: 12px; background: #fff; color: #0c0e11; border: 1px solid #e6e8ee; box-shadow: 0 12px 30px rgba(12,14,17,.07); display: flex; flex-direction: column; gap: 4px; }
+.site-scope .av2-frage b { font-size: 14px; font-weight: 600; } .site-scope .av2-frage small { font-size: 13px; color: #768298; }
+.site-scope .av2-frage span { display: flex; gap: 8px; margin-top: 12px; } .site-scope .av2-frage em { flex: 1; text-align: center; font-style: normal; font-size: 13px; font-weight: 600; padding: 9px 10px; border-radius: 10px; background: #f2f4f7; } .site-scope .av2-frage em.is-ja { background: #0d1742; color: #fff; }
+.site-scope .av2-mehr { margin: 22px 0 0; text-align: center; } .site-scope .av2-mehr a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; outline: none; }
+
+/* Abschluss mit Foto */
+.site-scope .bn { position: relative; margin: 112px auto 56px; border-radius: 12px; overflow: hidden; min-height: 440px; display: flex; align-items: center; background: #0c0e11; }
+.site-scope .bn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 40%; transition: transform 1.6s cubic-bezier(.16,1,.3,1); transform: scale(1.06); }
+.site-scope .bn.rv-in img { transform: none; }
+.site-scope .bn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,12,34,.92) 0%, rgba(8,12,34,.72) 38%, rgba(8,12,34,.12) 72%); }
+.site-scope .bn-tx { position: relative; z-index: 1; padding: 48px; max-width: 620px; color: #fff; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .bn h2 { font-size: 40px !important; line-height: 46px !important; font-weight: 550 !important; letter-spacing: -.02em !important; color: #fff !important; margin: 0 0 16px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .bn p { font-size: 16px !important; line-height: 22px !important; font-weight: 500 !important; color: rgba(255,255,255,.86) !important; margin: 0 0 28px !important; }
+.site-scope .bn-act { display: flex; gap: 10px; flex-wrap: wrap; }
+.site-scope .bn-act a { display: inline-flex; align-items: center; height: 48px; padding: 0 20px; border-radius: 12px; font-size: 15px; font-weight: 600; text-decoration: none; outline: none; transition: transform .2s, background .2s; }
+.site-scope .bn-act a:hover { transform: translateY(-1px); }
+.site-scope .bn-a { background: #1f6bff; color: #fff; } .site-scope .bn-b { background: #fff; color: #0c0e11; }
+
+/* Fuß: ruhige Farben und Größen */
+.site-scope .site-foot nav > p { font-size: 14px !important; line-height: 20px !important; font-weight: 600 !important; color: var(--sx-ink) !important; }
+.site-scope .site-foot nav a { font-size: 13px !important; line-height: 17px !important; font-weight: 500 !important; color: var(--sx-mut) !important; }
+.site-scope .site-foot nav a:hover { color: var(--sx-ink) !important; }
+.site-scope .site-foot nav ul { gap: 14px; }
+.site-scope .site-foot .site-foot-brand > p { font-size: 14px !important; line-height: 20px !important; color: var(--sx-mut) !important; }
+.site-scope .site-foot { border-top: 1px solid var(--sx-line); max-width: none; } .site-scope .site-foot-card { max-width: 1232px; margin: 0 auto; }
+
+/* Bewegung: Abschnitte kommen gestaffelt, weich und mit etwas Unschärfe */
+.site-scope .rv { opacity: 0; transform: translateY(26px) scale(.985); filter: blur(6px); transition: opacity .8s cubic-bezier(.16,1,.3,1), transform .9s cubic-bezier(.16,1,.3,1), filter .8s ease, box-shadow .3s ease; will-change: transform, opacity; }
+.site-scope .rv.rv-in { opacity: 1; transform: none; filter: none; }
+.site-scope .hbn-win > * { transition: opacity .5s ease, transform .7s cubic-bezier(.16,1,.3,1); transform: scale(1.015); } .site-scope .hbn-win > .is-on { transform: none; }
+.site-scope .av2-gross.rv-in .av2-f { animation: av2-hoch .9s cubic-bezier(.16,1,.3,1) both; } .site-scope .av2-gross.rv-in .av2-chat { animation-delay: .12s; } .site-scope .av2-gross.rv-in .av2-zettel { animation-delay: .22s; }
+@keyframes av2-hoch { from { transform: translateY(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (max-width: 1023px) {
+  .site-scope .bt-foto, .site-scope .bt-prot, .site-scope .bt-karte, .site-scope .bt-lohn, .site-scope .bt-um { grid-column: span 6; } .site-scope .bt-um { grid-column: span 12; }
+  .site-scope .av2-drei { grid-template-columns: minmax(0, 1fr); } .site-scope .av2-sp { min-height: 0; } .site-scope .av2-sp + .av2-sp { border-left: 0; border-top: 1px dashed var(--sx-line); }
+}
+@media (max-width: 860px) {
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main :is(.bt-h, .nz-h, .av2-h), html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .bn h2 { font-size: 30px !important; line-height: 34px !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .nz-tx h3 { font-size: 22px !important; line-height: 28px !important; }
+  .site-scope .hbn-tabs button { padding: 15px 14px 14px; flex: 1 1 0; } .site-scope .hbn-tabs button:first-child { border-left: 0; } .site-scope .hbn-tabs button:last-child { border-right: 0; }
+  .site-scope .hbn-stage { margin-top: 14px; }
+  .site-scope .bt, .site-scope .nz { padding-top: 72px; } .site-scope .av2 { padding-top: 80px; }
+  .site-scope .bt-foto, .site-scope .bt-prot, .site-scope .bt-karte, .site-scope .bt-lohn, .site-scope .bt-um, .site-scope .bt-preis { grid-column: span 12; }
+  .site-scope .bt-preis { flex-direction: column; align-items: stretch; } .site-scope .bt-preis .bt-tarife { flex-direction: column; } .site-scope .bt-preis .bt-tarif { flex-direction: row; align-items: center; justify-content: space-between; padding: 14px 16px; } .site-scope .bt-preis .bt-tarif span { align-items: flex-end; } .site-scope .bt-preis .bt-tx { padding: 0 22px 24px; }
+  .site-scope .av2-kopf { text-align: left; padding-bottom: 64px; } .site-scope .av2-sub { margin: 0 !important; } .site-scope .av2-iris { right: 4px; bottom: -30px; transform-origin: bottom right; scale: .72; }
+  .site-scope .av2-gt { padding: 24px 22px 0; } .site-scope .av2-buehne { padding: 36px 0 0; }
+  .site-scope .av2-kis { gap: 44px; margin-bottom: 36px; } .site-scope .av2-ki { width: 52px; height: 52px; }
+  .site-scope .av2-plan, .site-scope .av2-zettel { display: none; } .site-scope .av2-chat { height: auto; min-height: 300px; margin: 0 14px; }
+  .site-scope .av2-sp { padding: 28px 22px 0; } .site-scope .av2-g { padding: 24px 0 28px; min-height: 0; }
+  .site-scope .bn { margin: 72px auto 40px; min-height: 420px; align-items: flex-end; } .site-scope .bn::after { background: linear-gradient(0deg, rgba(8,12,34,.94) 0%, rgba(8,12,34,.7) 52%, rgba(8,12,34,.1) 100%); } .site-scope .bn-tx { padding: 24px 22px 26px; } .site-scope .bn img { object-position: 78% 30%; }
+  .site-scope .bn-act a { flex: 1 1 auto; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .site-scope .av2-iris, .site-scope .av2-kis .av2-ki, .site-scope .av2-feld em, .site-scope .av2-feld u, .site-scope .av2-gross.rv-in .av2-f { animation: none; } .site-scope .av2-feld em { max-width: none; } }
+/* Nachzug 23:40: Raster der Kästen, ChatGPT-Zeichen sichtbar, „Menschen“-Überschrift im selben Maß. */
+@media (min-width: 1024px) { .site-scope .bt-foto { grid-column: span 7; } .site-scope .bt-karte { grid-column: span 5; } .site-scope .bt-prot, .site-scope .bt-lohn, .site-scope .bt-um { grid-column: span 4; } }
+.site-scope .av2-ki img[src*="chatgpt"] { filter: brightness(0); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .welt-h { font-size: 40px !important; line-height: 44px !important; font-weight: 550 !important; letter-spacing: -.02em !important; }
+@media (max-width: 860px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .welt-h { font-size: 30px !important; line-height: 34px !important; } }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .av2-h { text-align: center !important; max-width: none !important; width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
+@media (max-width: 860px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .av2-h { text-align: left !important; } }
