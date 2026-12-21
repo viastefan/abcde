@@ -6642,3 +6642,11 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kx-wort
    Die ID-Spezifität übernimmt das Muster der 700er-Regel vom 19.12., damit sie überstimmt wird. ===== */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .fsl p.bz-big { font-size: var(--ty-t2) !important; font-weight: 620 !important; font-variation-settings: "wght" 620 !important; line-height: 1.45 !important; letter-spacing: -.012em !important; color: var(--color-soft) !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .fsl p.bz-big * { font-weight: 620 !important; font-variation-settings: "wght" 620 !important; color: inherit !important; }
+
+/* ===== 20.12.2026 Unternehmen Abschluss-CTA (Stefan): „Lern uns kennen. Oder fang
+   einfach an." wie überall mittig statt linksbündig. Nur diese Sektion: Headline
+   zentriert (Box per margin-inline auf die Seitenachse), Button + Textlink mittig.
+   Keine Text-, Farb- oder Abstandsänderung sonst. ===== */
+.site-scope .un-ende { text-align: center; }
+.site-scope .un-ende > h2 { margin-inline: auto; }
+.site-scope .un-ende .un-acts { justify-content: center; }
