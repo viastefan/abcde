@@ -6671,3 +6671,24 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope 
 .site-scope .un-grund .un-karte p { margin-top: 14px; }
 @media (max-width: 900px) { .site-scope .un-grund .un-karte { min-height: 292px; } }
 @media (max-width: 520px) { .site-scope .un-grund .un-karte { min-height: 265px; } }
+
+/* ===== 20.12.2026 Reinigung-Karten (Stefan): ruhigere Innenaufteilung der Karten
+   in .rg-grid (nur Reinigungs-Seite; .rg-grid/.rg-ic kommen nur dort vor).
+   Karten etwas höher (Mindesthöhe), Karte als Flex-Spalte: Zeichen bleibt oben
+   links, der Block aus Headline + Text sitzt per margin-top:auto immer unten
+   links. Zeichen größer (48 → 56 px) und per negativem margin-left exakt auf
+   die Textkante gezogen — die PNGs haben je Zeichen einen transparenten
+   Linksrand (Anteil der Bildbreite: kalender 25,5 %, rundgang 24,0 %,
+   kontrolle 20,3 %, wischmop 17,7 %, geld 20,8 %; bei 56 px sind das
+   14/13/11/10/12 px), so startet die sichtbare Glyphe exakt an der Innenkante
+   wie Headline und Text. Mehr Abstand Headline → Text (8 → 14 px). ===== */
+.site-scope .rg-grid .un-karte { display: flex; flex-direction: column; min-height: 300px; }
+.site-scope .rg-grid .rg-ic { width: 56px; height: 56px; flex: none; align-self: flex-start; margin-bottom: 20px; }
+.site-scope .rg-grid .rg-ic[src*="kalender"] { margin-left: -14px; }
+.site-scope .rg-grid .rg-ic[src*="rundgang"] { margin-left: -13px; }
+.site-scope .rg-grid .rg-ic[src*="kontrolle"] { margin-left: -11px; }
+.site-scope .rg-grid .rg-ic[src*="wischmop"] { margin-left: -10px; }
+.site-scope .rg-grid .rg-ic[src*="geld"] { margin-left: -12px; }
+.site-scope .rg-grid .un-karte h3 { margin-top: auto; }
+.site-scope .rg-grid .un-karte p { margin-top: 14px; }
+@media (max-width: 520px) { .site-scope .rg-grid .un-karte { min-height: 272px; } }
