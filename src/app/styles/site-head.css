@@ -5763,6 +5763,10 @@ html:not(#_) .site-scope .fq-ask:focus-within { box-shadow: 0 1px 1px rgba(13,23
 html:not(#_) .site-scope .fq-iris { display: grid; place-items: center; flex: none; width: 34px; height: 34px; }
 html:not(#_) .site-scope .fq-ask input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; font-size: 16px; color: #0d1742; outline: none !important; box-shadow: none !important; }
 html:not(#_) .site-scope .fq-ask input::placeholder { color: rgba(13,23,66,.42); }
+/* Platzhalter je Breite (Befund 21.12.2026): Das Kurz-Feld ist Standard
+   versteckt, die Media-Query unten zeigt es mobil statt des Lang-Felds.
+   Reine CSS-Entscheidung im ersten Paint — kein JS-Tausch nach Hydration. */
+html:not(#_) .site-scope .fq-ask input.fq-in-kurz { display: none; }
 html:not(#_) .site-scope .fq-ask button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 6px; background: #0d1742; color: #fff; transition: opacity .2s, transform .2s; outline: none !important; }
 html:not(#_) .site-scope .fq-ask button:disabled { opacity: .25; }
 html:not(#_) .site-scope .fq-ask button:not(:disabled):active { transform: scale(.95); }
@@ -5799,6 +5803,9 @@ html:not(#_) .site-scope .fq-item.is-auf .fq-body p { opacity: .78; transition-d
      weitere Themen waren kommentarlos abgeschnitten. Jetzt umbrechen statt
      seitlich wegzuschieben — alle Themen sind ohne Wischen sichtbar. */
   html:not(#_) .site-scope .fq-tabs { flex-wrap: wrap; overflow-x: visible; padding-bottom: 0; }
+  /* Platzhalter mobil: Kurz-Feld statt Lang-Feld (siehe Regel oben). */
+  html:not(#_) .site-scope .fq-ask input.fq-in-lang { display: none; }
+  html:not(#_) .site-scope .fq-ask input.fq-in-kurz { display: block; }
 }
 /* Befund 21.12.2026: Der runde Aufklapp-Knopf der ersten Frage sass mobil halb
    ausserhalb des rechten Viewport-Rands (Grid-Spalte wuchs ueber ihren Inhalt).
