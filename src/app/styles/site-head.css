@@ -6213,7 +6213,7 @@ html:not(#_):not(#__) .site-scope main .un-kreise img:first-child { margin-left:
 html:not(#_):not(#__) .site-scope main .un-koepfe-tx { display: grid; font-size: 14px; line-height: 1.35; color: rgba(13,23,66,.62); text-align: left; }
 html:not(#_):not(#__) .site-scope main .un-koepfe-tx b { font-weight: 640; color: #0d1742; }
 html:not(#_):not(#__) .site-scope main .un-acts { margin-top: 26px; }
-html:not(#_):not(#__) .site-scope main .un-team3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 26px; }
+html:not(#_):not(#__) .site-scope main .un-team3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 26px; }
 html:not(#_):not(#__) .site-scope main .un-mensch { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
 html:not(#_):not(#__) .site-scope main .un-mensch img { width: 100% !important; height: auto !important; aspect-ratio: 4 / 5 !important; border-radius: 20px !important; object-fit: cover; margin: 0 0 14px !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .un-mensch h3 { margin: 0; font-size: 18px !important; color: #0d1742; }

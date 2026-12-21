@@ -782,7 +782,7 @@ export const SITE_DE: Dict = {
   // Kontakt-Seite
   "site.kontakt.metaTitle": "Kontakt",
   "site.kontakt.metaDesc":
-    "Schreib uns im Chat: Stefan, Ramon und Kerstin antworten persönlich — zu App, Team und Firma. Oder starte direkt kostenlos und teste Stundello selbst.",
+    "Schreib uns im Chat: Stefan und Ramon antworten persönlich — zu App, Team und Firma. Oder starte direkt kostenlos und teste Stundello selbst.",
   "site.kontakt.ogDesc": "Persönlich statt Warteschleife: der Chat mit Stefan & Ramon.",
   "site.kontakt.h1": "Sprich direkt mit uns.",
   "site.kf.h2": "Deine Anfrage.",
@@ -797,7 +797,7 @@ export const SITE_DE: Dict = {
   "site.kf.danke": "Danke, deine Anfrage ist da.",
   "site.kf.dankeText": "Wir melden uns persönlich bei dir, meist am selben Werktag.",
   "site.kf.fehltName": "Bitte gib deinen Namen an.",
-  "site.kontakt.text": "Stundello wird von Stefan, Ramon und Kerstin entwickelt und betreut. Deine Anfrage landet direkt bei uns, meist antworten wir am selben Werktag.",
+  "site.kontakt.text": "Stundello wird von Stefan und Ramon entwickelt und betreut. Deine Anfrage landet direkt bei uns, meist antworten wir am selben Werktag.",
   "site.kontakt.chatBtn": "Im Chat schreiben",
   "site.kontakt.mailBtn": "E-Mail schreiben",
   "site.kontakt.anliegenH2": "Worum geht es?",
