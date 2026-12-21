@@ -6657,6 +6657,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .vr-seek:hover .vr-seek-track, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .vr-seek:focus-visible .vr-seek-track { height: 5px; }
 @media (max-width: 860px) {
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .vr-stage.ctl-aus .vr-seek { opacity: 0; pointer-events: none; }
+}
 /* ===== 20.12.2026 „Ein Tag mit Stundello" (Stefan): Der Absatz in den beiden Umschalt-Karten
    (Für Admins / Für Putzfeen, .fsl p.bz-big) steht ab jetzt exakt im Fließtext-Stil der
    Referenz „Lohn festgelegt" (.sg-tx p): gleiche Tokens --ty-t2 und --color-soft, Stärke 620,
