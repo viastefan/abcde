@@ -23,7 +23,7 @@ function Woerter({ text }: { text: string }) {
   return <>{a}<span className="lead-soft">{wort(m[2])}</span></>;
 }
 
-export default function FinaleHead() {
+export default function FinaleHead(props: { introKey?: string; ctaKey?: string; ctaHref?: string }) {
   const { t } = useT();
   const [i, setI] = useState(0);
   const [kopiert, setKopiert] = useState(false);
@@ -60,14 +60,15 @@ export default function FinaleHead() {
 
   return (
     <div ref={box}>
+      {props.introKey ? <p className="finale-intro">{t(props.introKey)}</p> : null}
       <div className="lg-wrap">
         <div className="lg-in">
           <h2 className="finale-h mx-auto lg-h" key={i} aria-live="polite"><Woerter text={t(KEYS[i])} /></h2>
         </div>
       </div>
       <div className="finale-acts">
-        <Link href="/register?von=finale" className="site-btn inline-flex h-12 items-center rounded-full px-7 text-[16px] font-bold transition">
-          {t("site.cta.start")}
+        <Link href={props.ctaHref ?? "/register?von=finale"} className="site-btn inline-flex h-12 items-center rounded-full px-7 text-[16px] font-bold transition">
+          {props.ctaKey ? t(props.ctaKey) : t("site.cta.start")}
         </Link>
         <button type="button" className="fa-pill" onClick={kopieren}>
           <span className="fa-ico" aria-hidden>

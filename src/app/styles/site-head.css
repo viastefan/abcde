@@ -6725,3 +6725,12 @@ html.is-sub:not(#_):not(#__):not(#___):not(#____) .site-scope main.legal-main h2
   html.is-sub:not(#_):not(#__):not(#___):not(#____) .site-scope main.legal-main h1:not(.hero-h1) { font-size: 32px !important; line-height: 1.15 !important; }
   html.is-sub:not(#_):not(#__):not(#___):not(#____) .site-scope main.legal-main > section:first-of-type { padding-top: 28px !important; }
 }
+/* ===== 21.12.2026 Finale nur /gebaeudereinigung (Stefan): normales Sektions-Maß
+   (wie py-20/sm:py-32 der übrigen Abschnitte) statt der großen Finale-Bühne,
+   dazu die Einstiegszeile über der wechselnden Headline. Alle anderen Seiten
+   mit Finale bleiben unverändert. ===== */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main section.finale.finale-reinigung { padding-top: 80px !important; padding-bottom: 80px !important; }
+@media (min-width: 640px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main section.finale.finale-reinigung { padding-top: 128px !important; padding-bottom: 128px !important; } }
+.finale .finale-intro { margin: 0 auto 22px; max-width: 26ch; text-wrap: balance; }
+html .site-scope.site-scope.site-scope.site-scope main section.finale .finale-intro { font-size: clamp(26px, 3.2vw, 42px) !important; font-weight: 740 !important; line-height: 1.1 !important; letter-spacing: -.035em !important; color: var(--color-ink) !important; }
+@media (max-width: 699px) { html .site-scope.site-scope.site-scope.site-scope main section.finale .finale-intro { font-size: 24px !important; margin-bottom: 16px; } }

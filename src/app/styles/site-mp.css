@@ -81,5 +81,14 @@
 .gr-law li{display:flex;flex-direction:column;padding:28px 26px 24px;border-radius:36px;background:var(--color-fill)}.gr-law li b{font-size:clamp(32px,2.5vw,36px);white-space:nowrap;font-weight:780;letter-spacing:-.055em;line-height:1}.site-scope.site-scope .gr-law h3{margin-top:8px;font-size:19px;font-weight:730;letter-spacing:-.03em;line-height:1.2}
 .gr-law li p{margin:16px 0 20px;font-size:16.5px;font-weight:560;line-height:1.45;color:var(--site-soft,var(--color-soft))}.gr-law li a{margin-top:auto;font-size:15px;font-weight:700;color:#0a60e8}.gr-law li a:hover{text-decoration:underline;text-underline-offset:3px}.dark .gr-law li a{color:#6ea1f3}
 .gr-note{margin-top:18px;font-size:15px;font-weight:560;color:var(--site-soft,var(--color-soft))}.gr-faq.gr-faq{max-width:none;padding-bottom:clamp(80px,10vw,130px)}
+/* ===== 21.12.2026 Blöcke-Abschnitt Reinigung (Stefan): ruhiger und hochwertiger,
+   Karten-Text auf T1. Nur /gebaeudereinigung (Sektion .gr-blocks),
+   die gleichen Karten auf /wechsel bleiben unverändert.
+   Icon-Größen und Karten-Hintergründe macht ein eigener Lauf (Stefan, 21.12. 15:39)
+   und sind hier bewusst NICHT angefasst. ===== */
+.gr-blocks .wx-cards{gap:16px}
+.gr-blocks .wx-card{padding:30px}
+.gr-blocks .wx-card p{font-size:var(--ty-t2);font-weight:620;line-height:1.45;letter-spacing:-.012em}
+@media (max-width:760px){.gr-blocks .wx-card{padding:26px}}
 @media (max-width:760px){.gr-stage{aspect-ratio:auto;height:430px;border-radius:40px}.gr-mac{width:57%;right:-6%;bottom:-11%;border-radius:24px}.gr-day li{grid-template-columns:52px minmax(0,1fr);gap:4px 14px}.gr-day li>img{width:48px;height:48px}.gr-day time{grid-column:2;padding:0}.gr-day li>img{grid-row:1/3}.gr-day li>div{grid-column:2}.site-scope.site-scope .gr-day h3{padding-top:0}.gr-day li:not(:last-child)::before{left:24px;top:58px}.gr-arts li{min-height:340px;border-radius:34px}.gr-proof picture{aspect-ratio:640/860;max-width:320px;margin-inline:auto;border-radius:34px 34px 0 0}}
 @media (prefers-reduced-motion:reduce){.gr-mac{animation:none}.gr-arts li>img{transition:none}}

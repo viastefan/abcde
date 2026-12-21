@@ -1053,4 +1053,5 @@ export const SITE_EN: Dict = {
   "site.gr.switch.h2": "Planning with another tool today?",
   "site.gr.switch.text": "In the free switch check we import your employees, sites and plans into a test company, live. 20 minutes, no obligation.",
   "site.gr.switch.btn": "How switching works",
+  "site.gr.finale.intro": "Still using another tool?",
 };
