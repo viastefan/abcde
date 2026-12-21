@@ -12,9 +12,9 @@ import { CITIES, DOTS, VB_H, VB_W } from "./standorte-data";
  * Bewegung nur über CSS, prefers-reduced-motion zeigt alles ruhig und vollständig.
  */
 const SEITE: Record<string, "l" | "r"> = {
-  Kiel: "r", Hamburg: "l", Bremen: "l", Hannover: "r", Berlin: "l",
+  Kiel: "r", Hamburg: "l", Bremen: "l", Hannover: "l", Berlin: "l",
   Dortmund: "r", "Köln": "r", Leipzig: "r", Dresden: "l",
-  "Frankfurt am Main": "l", "Nürnberg": "r", Stuttgart: "l", "München": "r", Freiburg: "l",
+  "Frankfurt am Main": "r", "Nürnberg": "r", Stuttgart: "l", "München": "r", Freiburg: "l",
 };
 /** Auf dem Handy nur die großen Namen zeigen, die Punkte bleiben. */
 const NEBEN = new Set(["Kiel", "Bremen", "Dortmund", "Freiburg"]);
