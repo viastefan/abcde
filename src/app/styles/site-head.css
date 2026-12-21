@@ -4335,9 +4335,8 @@ html.dark .mapart { --m-bg: #0a101d; --m-road: #131c30; --m-park: #0c2622; --m-w
   .kp-map .kp-job { gap: 8px; }
 }
 
-/* 21:40 Bewertungs-Logos (Trustpilot, Google) ohne Zahlen. */
+/* 21:40 Profil-Link (Instagram) im Fuß, ohne Container. Trustpilot/Google auf Stefans Anweisung entfernt (21.12.2026). */
 .rev { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; margin-top: 18px; }
-.rev-l { font-size: 14px; font-weight: 600; color: var(--site-gray); margin-right: 2px; }
 .rev-c { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--color-fill); color: var(--color-ink); font-size: 14.5px; font-weight: 680; letter-spacing: -.01em; text-decoration: none; transition: background-color .2s ease; }
 .rev-c:hover { background: color-mix(in srgb, var(--color-ink) 10%, var(--color-fill)); }
 .rev-c svg { display: block; flex: none; }
@@ -4357,8 +4356,6 @@ html.dark .mapart { --m-bg: #0a101d; --m-road: #131c30; --m-park: #0c2622; --m-w
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main h1.hero-h1 { font-size: clamp(52px, 7.2vw, 72px) !important; max-width: 17ch; margin-inline: auto; text-wrap: balance; }
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main h1.hero-h1 .hl { font-size: inherit !important; display: inline !important; white-space: normal !important; }
 }
-.foot-rev .rev-l { flex-basis: 100%; margin: 0 0 -2px; }
-
 /* 21:32 Video-Liste: kein schwarzer Rand um die gewählte Vorschau, nur die Färbung (volle Deckkraft statt gedimmt). */
 html .site-scope.site-scope.site-scope main .vr-card.is-on .vr-thumb, html.dark .site-scope.site-scope.site-scope main .vr-card.is-on .vr-thumb, html .site-scope.site-scope.site-scope main .vr-card .vr-thumb { box-shadow: none !important; border: 0 !important; outline: 0 !important; }
 
@@ -4530,7 +4527,7 @@ html .site-scope.site-scope.site-scope main .afm .fb-sc .sc-p { font-size: 15.5p
 @media (max-width: 699px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main h1.hero-h1 { font-size: clamp(40px, 11.6vw, 52px) !important; line-height: 1.04 !important; } }
 @media (max-width: 899px) { .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .hero-ap-h1 .hbd { display: inline-flex !important; } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main h1.hero-h1 .hbd { display: inline-flex !important; height: .84em; margin: 0 .04em 0 .1em; } }
 
-/* Bewertungen: ohne Container, nur Logo und Name */
+/* Profil-Link: ohne Container, nur Logo und Name */
 .rev-c, .rev-c:hover { background: none !important; padding: 0 6px 0 0; height: 32px; }
 .rev-c:hover { opacity: .72; }
 
@@ -5466,8 +5463,6 @@ html:not(#_) .site-scope main .afm .afm-stage { overflow-x: clip !important; ove
 html:not(#_) .site-scope .site-bar { max-height: 120px; }
 html:not(#_) .site-scope .site-bar p { padding-top: 11px !important; padding-bottom: 11px !important; }
 html:not(#_) .site-scope .site-bar.is-zu { max-height: 0; }
-/* „Bewertungen auf" entfällt, die Zeichen reichen (Hero und Fuß). */
-html:not(#_) .site-scope .rev-l { display: none !important; }
 /* Kopf am Handy: Logo und „Code" kleiner und aufeinander abgestimmt, minimal eingerückt. */
 @media (max-width: 699px) {
   html:not(#_) .site-scope header.site-head .site-nav-in { padding-left: 18px !important; padding-right: 14px !important; }
@@ -5958,9 +5953,8 @@ html.dark:not(#_) .site-scope .ps-zyklus button.is-on { background: #fff; color:
 html.dark:not(#_) .site-scope .ps-garantie { box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); }
 html:not(#_) .site-scope .ps-zyklus button, html:not(#_) .site-scope .ps-zyklus em { white-space: nowrap; }
 @media (max-width: 420px) { html:not(#_) .site-scope .ps-zyklus button { padding: 0 12px; } }
-/* 17.12.2026 18:40 — Kopf: Logo klebt nicht mehr an der Infobar (etwas mehr Luft oben); Hero: Trustpilot/Google mittig unter den Tasten */
+/* 17.12.2026 18:40 — Kopf: Logo klebt nicht mehr an der Infobar (etwas mehr Luft oben) */
 html:not(#_) header.site-head .site-nav-in { height: 64px; padding-top: 6px; box-sizing: border-box; }
-html:not(#_) .site-scope .hero-lead .hero-rev { align-self: center; justify-content: center; width: 100%; }
 /* Aven-Gruß: Satz liegt immer über den Punkten. */
 html:not(#_) .site-scope main .av .av-h { position: relative; z-index: 4; }
 
@@ -6427,7 +6421,7 @@ html:not(#_):not(#__) .site-scope main .mp-side a::after { content: "→"; font-
 html:not(#_):not(#__) .site-scope main .mp-side a:hover::after { transform: translate(3px, -.5px); }
 @media (min-width: 640px) { html:not(#_):not(#__) .site-scope main .mp-side a { align-self: flex-start; } }
 
-/* Bewertungs-Links kleiner (Stefan, 19.12.2026) */
+/* Profil-Link kleiner (Stefan, 19.12.2026) */
 html:not(#_):not(#__) .site-scope .rev-c { height: 26px; gap: 6px; font-size: 13px; font-weight: 620; }
 html:not(#_):not(#__) .site-scope .rev-c svg { width: 16px; height: 16px; }
 

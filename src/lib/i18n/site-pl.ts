@@ -52,8 +52,6 @@ export const SITE_PL: Dict = {
   "site.bar.kurz": "Pytania? Napisz do nas.",
   "site.hero.pill": "Zacznij za darmo, Plus od {p} € za pracownika miesięcznie.",
   "site.hero.more": "Dowiedz się więcej",
-  "site.rev.t": "Opinie na",
-  "site.rev.google": "Opinie Google",
   "site.hero.try": "Przetestuj",
   "site.stores.title": "Stundello jest już dostępna jako aplikacja na iOS.",
   "site.stores.apple.s": "Pobierz z",
