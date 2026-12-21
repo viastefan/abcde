@@ -1,12 +1,10 @@
 import HeroWelt from "@/components/HeroWelt";
-import VideoReihe from "@/components/VideoReihe";
-import AvenIntro from "@/components/site/AvenIntro";
-import SiteKompakt from "@/components/site/SiteKompakt";
+import HeroBuehne from "@/components/site/HeroBuehne";
+import SiteBento from "@/components/site/SiteBento";
 import ScrollFx from "@/components/ScrollFx";
 import { BRAND } from "@/lib/brand";
 import HeroStory, { HeroGrow } from "@/components/HeroStory";
 import SiteNav from "@/components/SiteNav";
-import SiteSzenen, { SiteBuehnen } from "@/components/SiteSzenen";
 import FinaleBand from "@/components/FinaleBand";
 import { TARIFE, monatspreis } from "@/lib/tarif";
 import SiteChat from "@/components/SiteChat";
@@ -78,14 +76,11 @@ export default function Home() {
         <HeroGrow>
           <HeroStory />
         </HeroGrow>
-        <VideoReihe hero />
+        <HeroBuehne />
 
 
         <HeroWelt />
-        <SiteBuehnen />
-        <SiteSzenen />
-        <AvenIntro />
-        <SiteKompakt />
+        <SiteBento />
 
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
           <FinaleBand />
