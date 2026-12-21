@@ -7189,3 +7189,4 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope 
   html:not(#_) .site-scope main .un h3 { font-size: 20px; }
   html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .un-mensch h3 { font-size: 20px !important; }
 }
+@media (max-width: 860px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main :is(h1, h2) { -webkit-hyphens: auto; hyphens: auto; overflow-wrap: break-word; } }

@@ -1,3 +1,4 @@
+import FinaleBand from "@/components/FinaleBand";
 import SiteBanner from "@/components/site/SiteBanner";
 import NewsletterForm from "@/components/site/NewsletterForm";
 import Link from "next/link";
