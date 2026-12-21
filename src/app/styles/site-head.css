@@ -6716,3 +6716,34 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope 
   .site-scope .un-weg li::after { content: ""; position: absolute; left: 5px; top: 9px; bottom: -61px; width: 2px; background: color-mix(in srgb, var(--color-ink) 12%, transparent); }
   .site-scope .un-weg li:last-child::after { content: none; }
 }
+
+/* ===== 21.12.2026 Karten-Verfeinerung (Stefan, 15:39 Uhr, mit Screenshots): Grundsatz-Karten
+   auf /unternehmen und Feature-Karten auf /reinigung. Zahlen deutlich groesser und dezent grau
+   als Hintergrund-Ziffer oben rechts (nicht mehr klein und blau), 3D-Zeichen deutlich groesser,
+   Karten etwas hoeher mit mehr Luft. Icon-Container bekommen NIEMALS einen eingefaerbten
+   Hintergrund — die Zeichen stehen frei auf dem Karten-Grund (background: transparent).
+   Nur diese zwei Karten-Gruppen; keine Texte, keine sonstigen Farben. ===== */
+.site-scope .un-grund .un-karte { position: relative; overflow: hidden; min-height: 440px; padding: 28px 24px 30px; }
+.site-scope .un-grund .un-nr { position: absolute; top: 14px; right: 22px; z-index: 0; font-size: 124px; font-weight: 800; line-height: .78; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--color-ink) 8%, transparent); pointer-events: none; user-select: none; }
+.site-scope .un-grund .un-karte > :not(.un-nr) { position: relative; z-index: 1; }
+.site-scope .un-grund .un-kopfzeile { justify-content: flex-start; }
+.site-scope .un-grund .un-kopfzeile img { width: 76px; height: 76px; margin-left: -18px; background: transparent; }
+.site-scope .un-grund .un-karte:nth-child(1) .un-kopfzeile img { margin-left: -19px; }
+.site-scope .un-grund .un-karte:nth-child(3) .un-kopfzeile img { margin-left: -16px; }
+.site-scope .un-grund .un-karte:nth-child(4) .un-kopfzeile img { margin-left: -29px; }
+@media (max-width: 900px) {
+  .site-scope .un-grund .un-karte { min-height: 330px; }
+  .site-scope .un-grund .un-nr { font-size: 104px; }
+}
+@media (max-width: 520px) {
+  .site-scope .un-grund .un-karte { min-height: 300px; }
+  .site-scope .un-grund .un-nr { font-size: 96px; top: 12px; right: 18px; }
+}
+.site-scope .rg-grid .un-karte { min-height: 344px; }
+.site-scope .rg-grid .rg-ic { width: 76px; height: 76px; background: transparent; }
+.site-scope .rg-grid .rg-ic[src*="kalender"] { margin-left: -19px; }
+.site-scope .rg-grid .rg-ic[src*="rundgang"] { margin-left: -18px; }
+.site-scope .rg-grid .rg-ic[src*="kontrolle"] { margin-left: -15px; }
+.site-scope .rg-grid .rg-ic[src*="wischmop"] { margin-left: -14px; }
+.site-scope .rg-grid .rg-ic[src*="geld"] { margin-left: -16px; }
+@media (max-width: 520px) { .site-scope .rg-grid .un-karte { min-height: 300px; } }
