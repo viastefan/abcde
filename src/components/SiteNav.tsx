@@ -134,12 +134,27 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                     {t(navKey(n.href))}
                     <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
                   </button>
-                  <div className="nav-dd-p" role="menu">
-                    {FUNKTIONEN_SUB.map((u) => (
-                      <Link key={u.href} href={u.href} prefetch role="menuitem" onClick={() => setDdOffen(false)} className={pathname === u.href ? "is-hier" : ""}>
-                        <b>{t(u.key)}</b><small>{t(u.d)}</small>
-                      </Link>
+                  <div className="nav-dd-p nav-mg" role="menu">
+                    {[1, 2].map((g) => (
+                      <div key={g} className="nav-mg-sp">
+                        <p className="nav-mg-l">{t(`site.dd.g${g}`)}</p>
+                        {FUNKTIONEN_SUB.filter((u) => u.g === g).map((u) => (
+                          <Link key={u.href} href={u.href} prefetch role="menuitem" onClick={() => setDdOffen(false)} className={pathname === u.href ? "is-hier" : ""}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <i><img src={`/icons3d/${u.ico}.png`} alt="" width={22} height={22} draggable={false} /></i>
+                            <span><b>{t(u.key)}</b><small>{t(u.d)}</small></span>
+                          </Link>
+                        ))}
+                      </div>
                     ))}
+                    <Link href="/funktionen" prefetch role="menuitem" onClick={() => setDdOffen(false)} className="nav-mg-karte">
+                      <p className="nav-mg-l">{t("site.dd.g3")}</p>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/media/buero/buero-desktop-poster.jpg" alt="" width={320} height={180} draggable={false} />
+                      <b>{t("site.dd.k.t")}</b>
+                      <small>{t("site.dd.k.p")}</small>
+                      <em>{t("site.dd.k.l")} →</em>
+                    </Link>
                   </div>
                 </div>
               ) : (

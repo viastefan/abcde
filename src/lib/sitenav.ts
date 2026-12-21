@@ -13,10 +13,10 @@ export const SITE_NAV = [
 
 /** Unterseiten unter „Funktionen" (Stefan, 17.12.2026): als Dropdown im Kopf. */
 export const FUNKTIONEN_SUB = [
-  { href: "/funktionen", key: "site.nav.alle", d: "site.dd.alle" },
-  { href: "/konnektoren", key: "site.nav.konnektoren", d: "site.dd.konnektoren" },
-  { href: "/sicherheit", key: "site.nav.sicherheit", d: "site.dd.sicherheit" },
-  { href: "/wechsel", key: "site.nav.wechsel", d: "site.dd.wechsel" },
-  { href: "/gebaeudereinigung", key: "site.nav.gebaeudereinigung", d: "site.dd.gebaeude" },
-  { href: "/ablauf", key: "site.dd.ablauf.t", d: "site.dd.ablauf" },
+  { href: "/funktionen", key: "site.nav.alle", d: "site.dd.alle", ico: "aufgaben", g: 1 },
+  { href: "/konnektoren", key: "site.nav.konnektoren", d: "site.dd.konnektoren", ico: "zauber", g: 1 },
+  { href: "/sicherheit", key: "site.nav.sicherheit", d: "site.dd.sicherheit", ico: "kontrolle", g: 2 },
+  { href: "/wechsel", key: "site.nav.wechsel", d: "site.dd.wechsel", ico: "freigabe", g: 2 },
+  { href: "/gebaeudereinigung", key: "site.nav.gebaeudereinigung", d: "site.dd.gebaeude", ico: "objekte", g: 2 },
+  { href: "/ablauf", key: "site.dd.ablauf.t", d: "site.dd.ablauf", ico: "uhr", g: 1 },
 ] as const;

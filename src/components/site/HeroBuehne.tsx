@@ -45,6 +45,7 @@ export default function HeroBuehne() {
         {TABS.map((x, n) => (
           <button key={x.k} type="button" role="tab" aria-selected={n === i} className={n === i ? "is-on" : ""} onClick={() => { setHand(true); setI(n); }}>
             {t(`site.hb.${x.k}`)}
+            {n === i && !hand && visible && <i key={i} className="hbn-lauf" style={{ animationDuration: n === 0 ? "10.7s" : "5s" }} aria-hidden />}
           </button>
         ))}
       </div>

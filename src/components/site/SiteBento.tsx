@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import MapArt from "./MapArt";
 import { useT } from "@/lib/i18n/client";
 import { useInView } from "./useInView";
@@ -20,7 +21,28 @@ const Pfeil = () => (
   <svg width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden><path d="M1 1l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
 
+/** Echte Google-Karte (dieselbe wie in der App), erst nach Klick geladen: vorher verbindet sich nichts mit Google. */
+type KW = Window & { SchiftaMap?: (el: HTMLElement, onPick: (id: string) => void) => { update: (d: unknown) => void; destroy: () => void } };
+function EchteKarte() {
+  const el = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let aus = false; let h: { destroy: () => void } | null = null;
+    const start = () => {
+      const w = window as unknown as KW;
+      if (aus || !el.current || !w.SchiftaMap) return;
+      const k = w.SchiftaMap(el.current, () => {});
+      k.update({ lat: 48.5372, lng: 12.152, km: 0.4, dark: document.documentElement.classList.contains("dark"), key: "", initials: "", pins: [] });
+      h = k;
+    };
+    if ((window as unknown as KW).SchiftaMap) start();
+    else { const sk = document.createElement("script"); sk.src = "/market-map.js?v=2"; sk.onload = start; document.head.appendChild(sk); }
+    return () => { aus = true; h?.destroy(); };
+  }, []);
+  return <div ref={el} className="bt-echt" />;
+}
+
 export default function SiteBento() {
+  const [echt, setEcht] = useState(false);
   const { t } = useT();
   const { ref, seen } = useInView<HTMLElement>(0.05);
   const log: [string, string, string][] = [
@@ -58,8 +80,9 @@ export default function SiteBento() {
 
         {/* Standort */}
         <article className="bt-box bt-karte">
-          <div className="bt-vis bt-map" aria-hidden>
-            <MapArt mode="geo" />
+          <div className="bt-vis bt-map">
+            {echt ? <EchteKarte /> : <MapArt mode="geo" />}
+            {!echt && <button type="button" className="bt-laden" onClick={() => setEcht(true)}>{t("site.mp.karte")}</button>}
             <div className="bt-ort">
               <span className="bt-ok"><Haken /></span>
               <span><b>Büro am Stadtpark</b><small>{t("site.schutz.g.ok")} · 12 m</small></span>
@@ -117,6 +140,22 @@ export default function SiteBento() {
             <h3>{t("site.bt.f.t")}</h3>
             <p>{t("site.uz.band")}</p>
             <Link href="/wechsel" className="bt-link">{t("site.uz.btn")}<Pfeil /></Link>
+          </div>
+        </article>
+
+        {/* Die App auf dem Handy: echte Ansichten in einem gezeichneten Gehäuse */}
+        <article className="bt-box bt-handy">
+          <div className="bt-tx">
+            <h3>{t("site.bt.h.t")}</h3>
+            <p>{t("site.bt.h.p")}</p>
+            <Link href="/download" className="bt-link">{t("site.bt.h.link")}<Pfeil /></Link>
+          </div>
+          <div className="bt-vis bt-phones" aria-hidden>
+            <i className="mu mu-himmel" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <span className="bt-phone bt-phone-a"><img src="/media/handy/heute.jpg" alt="" loading="lazy" draggable={false} /></span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <span className="bt-phone bt-phone-b"><img src="/media/handy/aufgaben.jpg" alt="" loading="lazy" draggable={false} /></span>
           </div>
         </article>
 
