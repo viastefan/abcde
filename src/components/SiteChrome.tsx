@@ -74,6 +74,7 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
     links: [
       { href: "/impressum", label: "site.footer.impressum" },
       { href: "/datenschutz", label: "site.footer.datenschutz" },
+      { href: "/agb", label: "site.footer.agb" },
     ],
   },
 ];

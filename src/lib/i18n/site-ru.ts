@@ -713,6 +713,7 @@ export const SITE_RU: Dict = {
   "site.footer.register": "Регистрация",
   "site.footer.impressum": "Выходные данные (DE)",
   "site.footer.datenschutz": "Конфиденциальность (DE)",
+  "site.footer.agb": "Условия (DE)",
     "site.ck.title": "Мы ценим вашу приватность",
     "site.ck.text": "Никаких рекламных трекеров. Только с вашего согласия мы анонимно измеряем, как используется сайт.",
     "site.ck.privacy": "Конфиденциальность",
