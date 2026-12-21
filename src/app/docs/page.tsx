@@ -21,8 +21,8 @@ const ICO: Record<string, string> = {
 
 /**
  * Docs-Start wie ein Hilfe-Center (Stefan, 17.12.2026, Umbau 21.12.2026 nach OpenAI-Vorbild):
- * große Such-Pille, darunter „Alle Kollektionen" als ruhige Karten (dunkle Icon-Kachel links,
- * Titel und Teaser rechts), Artikel erst auf der Kollektions-Seite als ruhige Zeilen.
+ * große Such-Pille, darunter „Alle Kollektionen" als ruhige Karten (Icon-Kachel links —
+ * hell: heller Systemton, dunkel: Navy —, Titel und Teaser rechts), Artikel erst auf der Kollektions-Seite als ruhige Zeilen.
  */
 export default function DocsPage() {
   const index = ALL_DOC_PAGES.map((x) => ({ slug: x.slug, title: x.title, group: x.group.title, intro: x.intro, text: pageSearchText(x) }));

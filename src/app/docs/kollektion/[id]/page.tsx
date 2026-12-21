@@ -33,7 +33,8 @@ export async function generateMetadata({
 }
 
 /**
- * Kollektions-Seite wie im Hilfe-Center (Stefan, 21.12.2026): große dunkle Icon-Kachel,
+ * Kollektions-Seite wie im Hilfe-Center (Stefan, 21.12.2026): große Icon-Kachel
+ * (hell: heller Systemton, dunkel: Navy),
  * daneben Titel und ein Satz Beschreibung, darunter die Artikel als ruhige Zeilen
  * (fetter Titel, grauer Teaser, Chevron) — Abstände statt Linien, keine grauen Flächen.
  */

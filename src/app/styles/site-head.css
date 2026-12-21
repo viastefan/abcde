@@ -5141,7 +5141,8 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx
 /* 03:00 Docs-Start im neuen Stil */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-home { --dn-fill: var(--color-fill); --dn-inner: var(--color-paper, #fff); width: 100%; max-width: 1180px; margin: 0 auto; padding: clamp(120px, 14vw, 190px) 20px clamp(80px, 9vw, 130px); box-sizing: border-box; text-align: center; }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-home { --dn-fill: rgba(255,255,255,.085); --dn-inner: rgba(255,255,255,.075); }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-h1 { margin: 0 auto; max-width: 12ch; font-size: clamp(46px, 7.4vw, 96px) !important; line-height: 1.03 !important; font-weight: 800 !important; letter-spacing: -.045em !important; color: var(--color-ink); text-wrap: balance; }
+/* 17:48 Korrektur (Stefan, 21.12.2026): Docs-Hauptüberschrift linksbündig statt mittig (Artikel-Zeile .dn-n bleibt mittig); Icon-Kacheln im Lightmode hell (System-Fläche --dn-fill), die dunkle Navy-Kachel bleibt nur im Darkmode. */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-h1 { margin: 0; max-width: 12ch; text-align: left; font-size: clamp(46px, 7.4vw, 96px) !important; line-height: 1.03 !important; font-weight: 800 !important; letter-spacing: -.045em !important; color: var(--color-ink); text-wrap: balance; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-h1 span { color: var(--site-gray); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-search { max-width: 620px; width: 100%; height: 60px; margin: 16px auto 0; padding: 0 16px 0 24px; border: 0; border-radius: 999px; background: var(--dn-fill); font-size: 18px; font-weight: 560; color: var(--site-gray); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-n { margin: clamp(26px, 3vw, 40px) 0 0; font-size: 16px; font-weight: 560; color: var(--site-gray); text-align: center; }
@@ -5149,7 +5150,8 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-cols { margin-top: 22px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; text-align: left; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-col { display: flex; align-items: center; gap: 16px; padding: 20px; border-radius: 22px; background: var(--dn-inner); box-shadow: 0 1px 2px rgba(13, 23, 66, .04), 0 14px 36px -20px rgba(13, 23, 66, .16), inset 0 0 0 1px rgba(13, 23, 66, .05); color: var(--color-ink); text-decoration: none; }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-col { box-shadow: none; }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-col-ic { flex: none; width: 64px; height: 64px; border-radius: 18px; background: #0D1742; display: flex; align-items: center; justify-content: center; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-col-ic { flex: none; width: 64px; height: 64px; border-radius: 18px; background: var(--dn-fill); display: flex; align-items: center; justify-content: center; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-col-ic { background: #0D1742; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-col-ic img { width: 42px; height: 42px; object-fit: contain; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-col-tx { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-col-t { font-size: 19px; line-height: 1.15; font-weight: 740; letter-spacing: -.02em; color: var(--color-ink); }
@@ -5157,7 +5159,8 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-koll { --dn-fill: var(--color-fill); --dn-inner: var(--color-paper, #fff); width: 100%; max-width: 880px; margin: 0 auto; padding: clamp(110px, 12vw, 160px) 20px clamp(80px, 9vw, 130px); box-sizing: border-box; }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-koll { --dn-fill: rgba(255,255,255,.085); --dn-inner: rgba(255,255,255,.075); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-koll-head { display: flex; align-items: center; gap: 22px; margin-top: 30px; }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-koll-ic { flex: none; width: 92px; height: 92px; border-radius: 26px; background: #0D1742; display: flex; align-items: center; justify-content: center; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-koll-ic { flex: none; width: 92px; height: 92px; border-radius: 26px; background: var(--dn-fill); display: flex; align-items: center; justify-content: center; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-koll-ic { background: #0D1742; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-koll-ic img { width: 58px; height: 58px; object-fit: contain; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-koll-h1 { margin: 0; font-size: clamp(32px, 4.4vw, 48px); line-height: 1.05; font-weight: 800; letter-spacing: -.04em; color: var(--color-ink); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-koll-sub { margin: 8px 0 0; font-size: var(--ty-t2); line-height: 1.45; font-weight: 620; letter-spacing: -.012em; color: var(--color-soft, var(--site-gray)); max-width: 52ch; }
