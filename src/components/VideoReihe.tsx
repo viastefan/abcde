@@ -121,6 +121,7 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   // Springen über den Balken an der Unterkante (Stefan, 21.12.2026): Klicken und Ziehen setzen die
   // Abspielposition direkt; bei Platzhaltern ohne echtes Video läuft dieselbe Position über den Timer.
   const seekRef = useRef<HTMLDivElement>(null);
+  const seekGuard = useRef(0);
   const seekZu = (clientX: number) => {
     const el = seekRef.current;
     if (!el) return;
@@ -134,9 +135,10 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   };
   const seekDown = (e: React.PointerEvent) => {
     e.stopPropagation();
+    seekGuard.current = Date.now();
     seekZu(e.clientX);
-    const move = (ev: PointerEvent) => seekZu(ev.clientX);
-    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+    const move = (ev: PointerEvent) => { seekGuard.current = Date.now(); seekZu(ev.clientX); };
+    const up = () => { seekGuard.current = Date.now(); window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
   };
@@ -193,6 +195,8 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
           if ((e.target as HTMLElement).closest(".vr-ctl, .vr-seek")) { if (mobil) zeigen(); return; }
           if (mobil && !ctl) { zeigen(); return; }
           if (mobil) zeigen();
+          // Nach einem Ziehen auf dem Seek-Balken endet der Klick evtl. über dem Video — nicht als Play/Pause werten.
+          if (Date.now() - seekGuard.current < 300) return;
           setPlay((x) => !x);
         }}>
           {hero && (
