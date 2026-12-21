@@ -5540,7 +5540,6 @@ html:not(#_) .site-scope main .hero-aven { display: inline-flex; vertical-align:
 .site-scope .un-sek > h2, .site-scope .un-zwei h2 { max-width: 16em; }
 .site-scope .un-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: clamp(28px, 4vw, 48px); }
 .site-scope .un-karte, .site-scope .un-schritt { padding: 24px 22px 26px; border-radius: 6px; background: #fff; box-shadow: 0 1px 2px rgba(13, 23, 66, .04), 0 14px 36px -20px rgba(13, 23, 66, .16), inset 0 0 0 1px rgba(13, 23, 66, .05); }
-.site-scope .un-nr { display: inline-block; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; color: var(--site-link, #2f6bff); }
 .site-scope .un-zahl { display: block; font-size: 44px; font-weight: 760; line-height: 1; letter-spacing: -.04em; color: color-mix(in srgb, var(--color-ink) 20%, transparent); }
 .site-scope .un h3 { margin-top: 14px; font-size: 20px; letter-spacing: -.02em; }
 .site-scope .un-karte p, .site-scope .un-schritt p, .site-scope .un-weg p, .site-scope .un-person p { margin-top: 8px; font-size: var(--ty-t2); font-weight: 620; line-height: 1.45; letter-spacing: -.012em; color: var(--site-soft, var(--color-soft)); }
@@ -6810,3 +6809,39 @@ html .site-scope.site-scope.site-scope.site-scope main section.finale .finale-in
 /* ===== 21.12.2026 Docs-Start (Stefan): „Nichts Passendes dabei" ohne graue Fläche —
    der Bereich steht direkt auf dem Seitengrund, kein Karten-Hintergrund, kein Schatten. ===== */
 html:not(#_):not(#__):not(#___) .site-scope.site-scope.site-scope main:is(.dn-home, .dn-koll) .docs-ask { background: transparent !important; box-shadow: none !important; }
+
+/* ===== 21.12.2026 Karten-Verfeinerung (Stefan, 15:39 Uhr) mit Korrekturen 18:36 und
+   19:19 Uhr: Grundsatz-Karten auf /unternehmen und Feature-Karten auf /reinigung. Die
+   Hintergrund-Ziffern sind wieder komplett raus (Element + Regeln entfernt, Karten ruhig
+   und minimal, keine Ersatz-Dekoration), 3D-Zeichen noch groesser (96 px) und weiterhin
+   frei ohne Icon-Container-Flaeche (background: transparent), Karten-Hoehen wie zuletzt
+   (440/344 px). Stapel-Layout (Stefan, 19:19 Uhr): strikte vertikale Stapelung in jeder
+   Karte — Icon-Zone ganz oben in der Karte angeheftet (feste 96 px, Zeichen oben
+   ausgerichtet, keine Kopfzeile mit Elementen daneben), darunter die Ueberschrift,
+   darunter der Fliesstext. Die Ueberschriften-Zone ist in JEDER Karte exakt zwei Zeilen
+   hoch (height = 2lh statt min-height) — kurze Ueberschriften bleiben einzeiliger Text
+   in der zwei Zeilen hohen Zone, der Fliesstext startet dadurch in allen Karten einer
+   Reihe auf exakt gleicher Hoehe (das alte margin-top: auto an der h3 ist aufgehoben).
+   Nur diese zwei Karten-Gruppen; keine Texte, keine sonstigen Farben oder Abstaende. ===== */
+.site-scope .un-grund .un-karte { display: flex; flex-direction: column; min-height: 440px; padding: 28px 24px 30px; }
+.site-scope .un-grund .un-kopfzeile { display: flex; align-items: flex-start; justify-content: flex-start; height: 96px; flex: none; }
+.site-scope .un-grund .un-kopfzeile img { width: 96px; height: 96px; margin-left: -23px; background: transparent; }
+.site-scope .un-grund .un-karte:nth-child(1) .un-kopfzeile img { margin-left: -24px; }
+.site-scope .un-grund .un-karte:nth-child(3) .un-kopfzeile img { margin-left: -20px; }
+.site-scope .un-grund .un-karte:nth-child(4) .un-kopfzeile img { margin-left: -37px; }
+.site-scope .un-grund .un-karte h3 { margin-top: 14px; height: 54px; height: 2lh; flex: none; }
+@media (max-width: 900px) {
+  .site-scope .un-grund .un-karte { min-height: 330px; }
+}
+@media (max-width: 520px) {
+  .site-scope .un-grund .un-karte { min-height: 300px; }
+}
+.site-scope .rg-grid .un-karte { display: flex; flex-direction: column; min-height: 344px; }
+.site-scope .rg-grid .rg-ic { width: 96px; height: 96px; flex: none; align-self: flex-start; background: transparent; }
+.site-scope .rg-grid .rg-ic[src*="kalender"] { margin-left: -24px; }
+.site-scope .rg-grid .rg-ic[src*="rundgang"] { margin-left: -23px; }
+.site-scope .rg-grid .rg-ic[src*="kontrolle"] { margin-left: -19px; }
+.site-scope .rg-grid .rg-ic[src*="wischmop"] { margin-left: -17px; }
+.site-scope .rg-grid .rg-ic[src*="geld"] { margin-left: -20px; }
+.site-scope .rg-grid .un-karte h3 { margin-top: 14px; height: 54px; height: 2lh; flex: none; }
+@media (max-width: 520px) { .site-scope .rg-grid .un-karte { min-height: 300px; } }
