@@ -1052,4 +1052,5 @@ export const SITE_PL: Dict = {
   "site.gr.switch.h2": "Planujesz dziś w innym narzędziu?",
   "site.gr.switch.text": "W bezpłatnym sprawdzeniu na żywo przenosimy twoich pracowników, obiekty i plany do firmy testowej. 20 minut, bez zobowiązań.",
   "site.gr.switch.btn": "Jak wygląda przejście",
+  "site.gr.finale.intro": "Korzystasz dotąd z innego narzędzia?",
 };
