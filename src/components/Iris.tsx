@@ -965,7 +965,10 @@ export default function Iris({
     if (reduced) {
       // Original: TimelineView pausiert, now = 0 — ein Standbild.
       draw(0);
-      return;
+      // Standbild folgt dem Modus (Stefan, 21.12.2026: im Dunkeln stand noch das dunkle Bild von vorher).
+      const mo = new MutationObserver(() => draw(0));
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+      return () => mo.disconnect();
     }
 
     const loop = () => {

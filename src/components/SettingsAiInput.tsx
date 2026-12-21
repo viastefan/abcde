@@ -196,7 +196,7 @@ export default function SettingsAiInput() {
         </div>
       )}
       {speech.listening && (
-        <p className="mt-2.5 text-[14px] font-semibold text-danger">Ich höre zu — sprich jetzt, tippe zum Stoppen noch einmal aufs Mikrofon.</p>
+        <p className="mt-2.5 text-[14px] font-semibold text-danger is-plain">Ich höre zu — sprich jetzt, tippe zum Stoppen noch einmal aufs Mikrofon.</p>
       )}
       {speech.error && <p className="mt-2.5 text-[14px] font-semibold text-warn">{speech.error}</p>}
       {note && <p className="mt-2.5 text-[14px] font-semibold text-warn">{note}</p>}

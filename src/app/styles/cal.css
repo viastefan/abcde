@@ -1036,3 +1036,12 @@ html { background: var(--color-paper); }
 .oc2-warn { margin-top: 10px; }
 @media (min-width: 900px) { .oc2-cover { height: 148px; } }
 .fs-opt-i { flex: none; align-self: center; width: 44px; height: 44px; object-fit: contain; }
+
+/* Neue Aufgabe (Stefan, 21.12.2026): Kopf normal zweizeilig, Felder im Dunkeln klar abgesetzt, gesperrte Taste ruhig */
+.qt.qt .pcs-h { font-size: 26px; line-height: 1.15; }
+.pcs-h .pcs-h2 { display: block; margin-top: 6px; font-size: 16px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em; color: var(--color-soft); }
+.sheet-dbody .sheet-title-up:has(> .pcs-h2) { display: block; min-height: 0; font-size: 28px !important; }
+.sheet-dbody .sheet-title-up > .pcs-h2 { font-size: 16px !important; line-height: 1.35 !important; }
+.sheet-dbody .qt.qt .qt-title { margin-top: 4px; }
+.dark .qt.qt { --color-fill: rgb(255 255 255 / .065); --color-line: rgb(255 255 255 / .07); }
+.qt.qt .qt-go:disabled { opacity: 1; background: var(--color-fill); color: var(--color-faint); }

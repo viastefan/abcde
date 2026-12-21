@@ -1056,7 +1056,7 @@ export default function ImportWizard({ open, onClose, startKind, source = "", fi
                     return (
                       <li key={c.row} className={`${tile} px-4 py-3.5`}>
                         <p className="text-[15.5px] font-bold">{rowTitle(c)}</p>
-                        <p className="mt-0.5 text-[14.5px] font-semibold text-danger">{c.errors.filter((e) => !e.startsWith("Mitarbeiter „")).join(", ")}</p>
+                        <p className="mt-0.5 text-[14.5px] font-semibold text-danger is-plain">{c.errors.filter((e) => !e.startsWith("Mitarbeiter „")).join(", ")}</p>
                         <div className="mt-2.5 flex flex-wrap gap-2">
                           {fixFields(c).map((f) => (
                             <input

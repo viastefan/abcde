@@ -1,5 +1,6 @@
 "use client";
 
+import SubFilter from "./SubFilter";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AppNotification, NotificationBox } from "@/lib/types";
 import { EmptyState, SkeletonRows } from "./UiStates";
@@ -454,7 +455,11 @@ export default function InboxView() {
       </div>
 
       {/* Ablagen: Eingang · Archiv · Gelöscht — die aktive trägt die gleitende Pille. */}
-      <FolderTabs box={box} onChange={switchBox} counts={counts} label={tr("inbox.folders")} name={(b) => tr(`inbox.box.${b}`)} />
+      <div className="fold-row mt-4">
+        <FolderTabs box={box} onChange={switchBox} counts={counts} label={tr("inbox.folders")} name={(b) => tr(`inbox.box.${b}`)} />
+        {/* Art der Nachricht: eine Kapsel neben den Ablagen statt einer zweiten Reiter-Reihe (SubFilter). */}
+        {loaded && items.length > 0 && kinds.length > 1 && <SubFilter inline bare label={tr("in.kind")} value={only} base="all" options={[{ id: "all", label: tr("in.all") }, ...kinds.map((k) => ({ id: k.id, label: tr(KIND_LABEL[k.id]), n: k.n }))]} onPick={(id) => setOnly(id as ModuleId | "all")} />}
+      </div>
 
       {!loaded ? (
         <div className="mt-8">
@@ -465,12 +470,6 @@ export default function InboxView() {
       ) : (
         <div className="nb">
           <div className="nb-side">
-            {kinds.length > 1 && (
-              <div className="nb-chips" role="group">
-                <button type="button" aria-pressed={only === "all"} onClick={() => setOnly("all")}>{tr("in.all")}</button>
-                {kinds.map((k) => <button key={k.id} type="button" aria-pressed={only === k.id} onClick={() => setOnly(only === k.id ? "all" : k.id)}>{tr(KIND_LABEL[k.id])}</button>)}
-              </div>
-            )}
             {days.map((d) => (
               <section key={d.title}>
                 <h3>{d.title}</h3>

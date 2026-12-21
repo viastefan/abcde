@@ -7,6 +7,7 @@
  * Rechts steht immer, was man angetippt hat, mit Verlauf und Aufrunden.
  * Am Handy bleibt die bisherige Ansicht (`phone`).
  */
+import SubFilter from "./SubFilter";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useT } from "@/lib/i18n/client";
 import { useSiteColors } from "@/lib/site-look";
@@ -94,9 +95,18 @@ function Board({ lead }: { lead: boolean }) {
       <header className="tsb-top">
         <h2 className="page-title">{t("pdf.times")}</h2>
         {lead && (
-          <div className="tsb-seg" role="tablist">
+          <SubFilter
+            label={t("pdf.times")}
+            value={view}
+            base="__"
+            options={(["team", "mine"] as const).map((v) => ({ id: v, label: t(`tsb.${v}`) }))}
+            onPick={(id) => { setRows(null); setView(id as "team" | "mine"); setPick({ day: pick.day }); }}
+            fallback={
+              <div className="tsb-seg" role="tablist">
             {(["team", "mine"] as const).map((v) => <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => { setRows(null); setView(v); setPick({ day: pick.day }); }}>{t(`tsb.${v}`)}</button>)}
           </div>
+            }
+          />
         )}
         <div className="tsb-nav">
           <button type="button" onClick={() => setWeek(week - 1)} aria-label={t("tsb.prev")}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 5l-7 7 7 7" /></svg></button>

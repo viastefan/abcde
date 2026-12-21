@@ -5510,3 +5510,25 @@ html.has-accent.dark .bg-live.text-white, html.has-accent.dark .bg-live .text-wh
   html.dark body main.au-root.au-web .au-field input, html.dark body main.au-root.au-web .au-social { background: rgba(255,255,255,.06) !important; border-color: rgba(255,255,255,.16) !important; color: #fff !important; }
   html.dark body main.au-root.au-web .au-primary { background: #fff !important; color: #0d1742 !important; }
 }
+
+/* ── Die eine Ladeanzeige (Loader.tsx, Stefan 21.12.2026): Kreis und Wort, überall gleich ── */
+.ld { display: flex; align-items: center; justify-content: center; gap: 11px; color: var(--color-soft); animation: ld-da .35s ease .22s both; }
+.ld.is-inline { display: inline-flex; gap: 0; padding: 0; color: inherit; animation-delay: 0s; }
+.ld-ring { flex: none; color: var(--color-ink); animation: ld-dreh .8s linear infinite; }
+.ld.is-inline .ld-ring { color: currentColor; }
+.ld-word { display: inline-flex; align-items: baseline; font-size: 15.5px; font-weight: 650; letter-spacing: -.01em; background: linear-gradient(100deg, var(--color-soft) 35%, var(--color-ink) 50%, var(--color-soft) 65%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: ld-licht 1.9s linear infinite; }
+.ld-word i { display: inline-flex; gap: 3px; margin-left: 4px; }
+.ld-word i b { width: 3.5px; height: 3.5px; border-radius: 50%; background: var(--color-soft); animation: ld-punkt 1.2s ease-in-out infinite; }
+.ld-word i b:nth-child(2) { animation-delay: .16s; } .ld-word i b:nth-child(3) { animation-delay: .32s; }
+@keyframes ld-da { from { opacity: 0; } }
+@keyframes ld-dreh { to { transform: rotate(360deg); } }
+@keyframes ld-licht { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+@keyframes ld-punkt { 0%, 60%, 100% { opacity: .25; transform: none; } 30% { opacity: 1; transform: translateY(-2.5px); } }
+@media (prefers-reduced-motion: reduce) { .ld-ring { animation-duration: 2.4s; } .ld-word, .ld-word i b { animation: none; } .ld-word { color: var(--color-soft); background: none; } }
+
+/* ── Fehlermeldungen (Stefan, 21.12.2026): ruhiger Kasten in 10 % Rot mit Zeichen, überall gleich ── */
+p.text-danger:not(.is-plain), .err-box { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: 18px; background: color-mix(in srgb, var(--color-danger) 10%, transparent); color: var(--color-danger); font-size: 15px; font-weight: 620; line-height: 1.4; letter-spacing: -.005em; text-align: left; animation: err-da .4s cubic-bezier(.32,.72,0,1) both; }
+p.text-danger:not(.is-plain)::before, .err-box::before { content: ""; flex: none; width: 19px; height: 19px; margin-top: 1px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7.5v5.5M12 16.6v.1'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7.5v5.5M12 16.6v.1'/%3E%3C/svg%3E") center / contain no-repeat; }
+.dark p.text-danger:not(.is-plain), .dark .err-box { color: #ff8f85; background: rgb(255 96 84 / .12); }
+@keyframes err-da { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { p.text-danger:not(.is-plain), .err-box { animation: none; } }

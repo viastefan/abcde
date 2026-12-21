@@ -1,3 +1,4 @@
+import Loader from "./Loader";
 import { useId } from "react";
 import { BRAND } from "@/lib/brand";
 import { S_H, S_PARTS, S_PATH, S_SPINE, S_W, WORT_H, WORT_PATH, WORT_W } from "@/lib/brand-s";
@@ -49,12 +50,7 @@ export function LogoLoader({ size = 48, once = false, className = "" }: { size?:
   );
 }
 
-/** Ladeanzeige in einer Fläche; `text` hört nur die Sprachausgabe. */
+/** Ladeanzeige in einer Fläche: überall derselbe Kreis mit Wort (Loader.tsx). Das Logo lädt nie. */
 export function WordLoader({ text, size = 20, inline = false, className = "" }: { text?: string; size?: number; inline?: boolean; className?: string }) {
-  return (
-    <div className={`flex items-center justify-center ${inline ? "py-2" : "py-6"} ${className}`} role="status" aria-live="polite">
-      <LogoLoader size={Math.round(size * 2.2)} />
-      <span className="sr-only">{text || BRAND.name}</span>
-    </div>
-  );
+  return <Loader text={text} size={Math.max(18, Math.min(26, Math.round(size * 1.1)))} inline={inline} className={`${inline ? "" : "py-6"} ${className}`} />;
 }
