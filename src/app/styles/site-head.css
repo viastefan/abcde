@@ -6716,36 +6716,38 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope 
   .site-scope .un-weg li:last-child::after { content: none; }
 }
 
-/* ===== 21.12.2026 Karten-Verfeinerung (Stefan, 15:39 Uhr) mit Korrektur 18:36 Uhr:
-   Grundsatz-Karten auf /unternehmen und Feature-Karten auf /reinigung. Die Hintergrund-
-   Ziffern sind wieder komplett raus (Element + Regeln entfernt, Karten ruhig und minimal,
-   keine Ersatz-Dekoration), 3D-Zeichen noch groesser (96 px) und weiterhin frei ohne
-   Icon-Container-Flaeche (background: transparent), Karten-Hoehen wie zuletzt (440/344 px).
-   Gleiche Text-Hoehe je Reihe (Stefan, 18:36 Uhr): feste Icon-Zone (96 px hoch) und feste
-   Ueberschriften-Zone (min-height = 2 Zeilen) mit festem Abstand — damit starten
-   Ueberschrift und Fliesstext in allen Karten einer Reihe exakt auf gleicher Hoehe,
-   auch wenn ein Zeichen oder eine Ueberschrift mehr Raum einnimmt (das alte
-   margin-top: auto an der h3 wird dafuer aufgehoben). Nur diese zwei Karten-Gruppen;
-   keine Texte, keine sonstigen Farben oder Abstaende. ===== */
-.site-scope .un-grund .un-karte { min-height: 440px; padding: 28px 24px 30px; }
-.site-scope .un-grund .un-kopfzeile { justify-content: flex-start; height: 96px; }
+/* ===== 21.12.2026 Karten-Verfeinerung (Stefan, 15:39 Uhr) mit Korrekturen 18:36 und
+   19:19 Uhr: Grundsatz-Karten auf /unternehmen und Feature-Karten auf /reinigung. Die
+   Hintergrund-Ziffern sind wieder komplett raus (Element + Regeln entfernt, Karten ruhig
+   und minimal, keine Ersatz-Dekoration), 3D-Zeichen noch groesser (96 px) und weiterhin
+   frei ohne Icon-Container-Flaeche (background: transparent), Karten-Hoehen wie zuletzt
+   (440/344 px). Stapel-Layout (Stefan, 19:19 Uhr): strikte vertikale Stapelung in jeder
+   Karte — Icon-Zone ganz oben in der Karte angeheftet (feste 96 px, Zeichen oben
+   ausgerichtet, keine Kopfzeile mit Elementen daneben), darunter die Ueberschrift,
+   darunter der Fliesstext. Die Ueberschriften-Zone ist in JEDER Karte exakt zwei Zeilen
+   hoch (height = 2lh statt min-height) — kurze Ueberschriften bleiben einzeiliger Text
+   in der zwei Zeilen hohen Zone, der Fliesstext startet dadurch in allen Karten einer
+   Reihe auf exakt gleicher Hoehe (das alte margin-top: auto an der h3 ist aufgehoben).
+   Nur diese zwei Karten-Gruppen; keine Texte, keine sonstigen Farben oder Abstaende. ===== */
+.site-scope .un-grund .un-karte { display: flex; flex-direction: column; min-height: 440px; padding: 28px 24px 30px; }
+.site-scope .un-grund .un-kopfzeile { display: flex; align-items: flex-start; justify-content: flex-start; height: 96px; flex: none; }
 .site-scope .un-grund .un-kopfzeile img { width: 96px; height: 96px; margin-left: -23px; background: transparent; }
 .site-scope .un-grund .un-karte:nth-child(1) .un-kopfzeile img { margin-left: -24px; }
 .site-scope .un-grund .un-karte:nth-child(3) .un-kopfzeile img { margin-left: -20px; }
 .site-scope .un-grund .un-karte:nth-child(4) .un-kopfzeile img { margin-left: -37px; }
-.site-scope .un-grund .un-karte h3 { margin-top: 14px; min-height: 54px; min-height: 2lh; }
+.site-scope .un-grund .un-karte h3 { margin-top: 14px; height: 54px; height: 2lh; flex: none; }
 @media (max-width: 900px) {
   .site-scope .un-grund .un-karte { min-height: 330px; }
 }
 @media (max-width: 520px) {
   .site-scope .un-grund .un-karte { min-height: 300px; }
 }
-.site-scope .rg-grid .un-karte { min-height: 344px; }
-.site-scope .rg-grid .rg-ic { width: 96px; height: 96px; background: transparent; }
+.site-scope .rg-grid .un-karte { display: flex; flex-direction: column; min-height: 344px; }
+.site-scope .rg-grid .rg-ic { width: 96px; height: 96px; flex: none; align-self: flex-start; background: transparent; }
 .site-scope .rg-grid .rg-ic[src*="kalender"] { margin-left: -24px; }
 .site-scope .rg-grid .rg-ic[src*="rundgang"] { margin-left: -23px; }
 .site-scope .rg-grid .rg-ic[src*="kontrolle"] { margin-left: -19px; }
 .site-scope .rg-grid .rg-ic[src*="wischmop"] { margin-left: -17px; }
 .site-scope .rg-grid .rg-ic[src*="geld"] { margin-left: -20px; }
-.site-scope .rg-grid .un-karte h3 { margin-top: 14px; min-height: 54px; min-height: 2lh; }
+.site-scope .rg-grid .un-karte h3 { margin-top: 14px; height: 54px; height: 2lh; flex: none; }
 @media (max-width: 520px) { .site-scope .rg-grid .un-karte { min-height: 300px; } }
