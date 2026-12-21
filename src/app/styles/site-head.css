@@ -5520,7 +5520,6 @@ html:not(#_) .site-scope main .hero-aven { display: inline-flex; vertical-align:
 .site-scope .un-sek > h2, .site-scope .un-zwei h2 { max-width: 16em; }
 .site-scope .un-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: clamp(28px, 4vw, 48px); }
 .site-scope .un-karte, .site-scope .un-schritt { padding: 24px 22px 26px; border-radius: 6px; background: #fff; box-shadow: 0 1px 2px rgba(13, 23, 66, .04), 0 14px 36px -20px rgba(13, 23, 66, .16), inset 0 0 0 1px rgba(13, 23, 66, .05); }
-.site-scope .un-nr { display: inline-block; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; color: var(--site-link, #2f6bff); }
 .site-scope .un-zahl { display: block; font-size: 44px; font-weight: 760; line-height: 1; letter-spacing: -.04em; color: color-mix(in srgb, var(--color-ink) 20%, transparent); }
 .site-scope .un h3 { margin-top: 14px; font-size: 20px; letter-spacing: -.02em; }
 .site-scope .un-karte p, .site-scope .un-schritt p, .site-scope .un-weg p, .site-scope .un-person p { margin-top: 8px; font-size: 15.5px; line-height: 1.5; color: var(--site-soft, var(--color-soft)); }
@@ -6717,33 +6716,36 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope 
   .site-scope .un-weg li:last-child::after { content: none; }
 }
 
-/* ===== 21.12.2026 Karten-Verfeinerung (Stefan, 15:39 Uhr, mit Screenshots): Grundsatz-Karten
-   auf /unternehmen und Feature-Karten auf /reinigung. Zahlen deutlich groesser und dezent grau
-   als Hintergrund-Ziffer oben rechts (nicht mehr klein und blau), 3D-Zeichen deutlich groesser,
-   Karten etwas hoeher mit mehr Luft. Icon-Container bekommen NIEMALS einen eingefaerbten
-   Hintergrund — die Zeichen stehen frei auf dem Karten-Grund (background: transparent).
-   Nur diese zwei Karten-Gruppen; keine Texte, keine sonstigen Farben. ===== */
-.site-scope .un-grund .un-karte { position: relative; overflow: hidden; min-height: 440px; padding: 28px 24px 30px; }
-.site-scope .un-grund .un-nr { position: absolute; top: 14px; right: 22px; z-index: 0; font-size: 124px; font-weight: 800; line-height: .78; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--color-ink) 8%, transparent); pointer-events: none; user-select: none; }
-.site-scope .un-grund .un-karte > :not(.un-nr) { position: relative; z-index: 1; }
-.site-scope .un-grund .un-kopfzeile { justify-content: flex-start; }
-.site-scope .un-grund .un-kopfzeile img { width: 76px; height: 76px; margin-left: -18px; background: transparent; }
-.site-scope .un-grund .un-karte:nth-child(1) .un-kopfzeile img { margin-left: -19px; }
-.site-scope .un-grund .un-karte:nth-child(3) .un-kopfzeile img { margin-left: -16px; }
-.site-scope .un-grund .un-karte:nth-child(4) .un-kopfzeile img { margin-left: -29px; }
+/* ===== 21.12.2026 Karten-Verfeinerung (Stefan, 15:39 Uhr) mit Korrektur 18:36 Uhr:
+   Grundsatz-Karten auf /unternehmen und Feature-Karten auf /reinigung. Die Hintergrund-
+   Ziffern sind wieder komplett raus (Element + Regeln entfernt, Karten ruhig und minimal,
+   keine Ersatz-Dekoration), 3D-Zeichen noch groesser (96 px) und weiterhin frei ohne
+   Icon-Container-Flaeche (background: transparent), Karten-Hoehen wie zuletzt (440/344 px).
+   Gleiche Text-Hoehe je Reihe (Stefan, 18:36 Uhr): feste Icon-Zone (96 px hoch) und feste
+   Ueberschriften-Zone (min-height = 2 Zeilen) mit festem Abstand — damit starten
+   Ueberschrift und Fliesstext in allen Karten einer Reihe exakt auf gleicher Hoehe,
+   auch wenn ein Zeichen oder eine Ueberschrift mehr Raum einnimmt (das alte
+   margin-top: auto an der h3 wird dafuer aufgehoben). Nur diese zwei Karten-Gruppen;
+   keine Texte, keine sonstigen Farben oder Abstaende. ===== */
+.site-scope .un-grund .un-karte { min-height: 440px; padding: 28px 24px 30px; }
+.site-scope .un-grund .un-kopfzeile { justify-content: flex-start; height: 96px; }
+.site-scope .un-grund .un-kopfzeile img { width: 96px; height: 96px; margin-left: -23px; background: transparent; }
+.site-scope .un-grund .un-karte:nth-child(1) .un-kopfzeile img { margin-left: -24px; }
+.site-scope .un-grund .un-karte:nth-child(3) .un-kopfzeile img { margin-left: -20px; }
+.site-scope .un-grund .un-karte:nth-child(4) .un-kopfzeile img { margin-left: -37px; }
+.site-scope .un-grund .un-karte h3 { margin-top: 14px; min-height: 54px; min-height: 2lh; }
 @media (max-width: 900px) {
   .site-scope .un-grund .un-karte { min-height: 330px; }
-  .site-scope .un-grund .un-nr { font-size: 104px; }
 }
 @media (max-width: 520px) {
   .site-scope .un-grund .un-karte { min-height: 300px; }
-  .site-scope .un-grund .un-nr { font-size: 96px; top: 12px; right: 18px; }
 }
 .site-scope .rg-grid .un-karte { min-height: 344px; }
-.site-scope .rg-grid .rg-ic { width: 76px; height: 76px; background: transparent; }
-.site-scope .rg-grid .rg-ic[src*="kalender"] { margin-left: -19px; }
-.site-scope .rg-grid .rg-ic[src*="rundgang"] { margin-left: -18px; }
-.site-scope .rg-grid .rg-ic[src*="kontrolle"] { margin-left: -15px; }
-.site-scope .rg-grid .rg-ic[src*="wischmop"] { margin-left: -14px; }
-.site-scope .rg-grid .rg-ic[src*="geld"] { margin-left: -16px; }
+.site-scope .rg-grid .rg-ic { width: 96px; height: 96px; background: transparent; }
+.site-scope .rg-grid .rg-ic[src*="kalender"] { margin-left: -24px; }
+.site-scope .rg-grid .rg-ic[src*="rundgang"] { margin-left: -23px; }
+.site-scope .rg-grid .rg-ic[src*="kontrolle"] { margin-left: -19px; }
+.site-scope .rg-grid .rg-ic[src*="wischmop"] { margin-left: -17px; }
+.site-scope .rg-grid .rg-ic[src*="geld"] { margin-left: -20px; }
+.site-scope .rg-grid .un-karte h3 { margin-top: 14px; min-height: 54px; min-height: 2lh; }
 @media (max-width: 520px) { .site-scope .rg-grid .un-karte { min-height: 300px; } }

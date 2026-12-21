@@ -115,7 +115,6 @@ export default function UnternehmenPage() {
             <div className="un-grid4">
               {GRUND.map((g) => (
                 <article key={g.n} className="un-karte">
-                  <span className="un-nr" aria-hidden>{g.n}</span>
                   <span className="un-kopfzeile">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`/icons3d/bunt/${g.ic}.png`} alt="" width={44} height={44} loading="lazy" /></span>
                   <h3>{g.t}</h3>
                   <p>{g.p}</p>
