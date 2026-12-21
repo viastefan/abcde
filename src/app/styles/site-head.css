@@ -6650,3 +6650,12 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope 
 .site-scope .un-ende { text-align: center; }
 .site-scope .un-ende > h2 { margin-inline: auto; }
 .site-scope .un-ende .un-acts { justify-content: center; }
+
+/* ===== 20.12.2026 Unternehmen, Ablauf-Sektion „So läuft es ab“ (Stefan): Die Schritte waren durch die
+   Listen-Neufassung (26px 22px 0 0, Border oben, Strich bei top:-2px) als Karten kaputt — Text klebte links
+   an der Kante, der Fortschritts-Strich saß versetzt auf der Oberkante. Nur diese Sektion (eigene Klasse
+   .un-ablauf) bekommt die normale Karte der Seite zurück; Ablauf-Seite und Marktplatz-Schritte bleiben
+   unverändert. Karten-Fließtext in T1 wie der Absatz unter „Lohn festgelegt“. ===== */
+.site-scope section.un-ablauf .un-schritt { padding: 24px 22px 26px; border-radius: 6px; background: #fff; box-shadow: 0 1px 2px rgba(13, 23, 66, .04), 0 14px 36px -20px rgba(13, 23, 66, .16), inset 0 0 0 1px rgba(13, 23, 66, .05); border-top: 0; }
+.site-scope section.un-ablauf .un-schritt::before { top: 0; left: 22px; width: 44px; height: 3px; border-radius: 0 0 3px 3px; }
+.site-scope section.un-ablauf .un-schritt p { font-size: var(--ty-t2); font-weight: 620; line-height: 1.45; letter-spacing: -.012em; color: var(--color-soft); }

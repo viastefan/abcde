@@ -150,7 +150,7 @@ export default function UnternehmenPage() {
             </dl>
           </section>
 
-          <section className="un-sek un-rein">
+          <section className="un-sek un-rein un-ablauf">
             <h2>So läuft es ab. <span>Vom Start bis zum Alltag.</span></h2>
             <div className="un-grid4">
               {ABLAUF.map((a) => (
