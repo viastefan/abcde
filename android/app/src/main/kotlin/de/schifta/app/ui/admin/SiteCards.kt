@@ -192,8 +192,10 @@ fun SitePhotoSheet(vm: MainViewModel, name: String, onDismiss: () -> Unit) {
                 enabled = !busy,
             )
         }
-        Text(stringResource(R.string.photo_ideas), style = MaterialTheme.typography.titleLarge, color = c.ink, modifier = Modifier.padding(top = 24.dp, bottom = 12.dp))
-        stockPhotos(looks.kind(name)).take(6).chunked(3).forEach { row ->
+        // Ohne Beispielbilder (vorerst aus) steht auch keine Überschrift dafür da.
+        val ideas = stockPhotos(looks.kind(name)).take(6)
+        if (ideas.isNotEmpty()) Text(stringResource(R.string.photo_ideas), style = MaterialTheme.typography.titleLarge, color = c.ink, modifier = Modifier.padding(top = 24.dp, bottom = 12.dp))
+        ideas.chunked(3).forEach { row ->
             Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { key ->
                     val address = "/photos/$key.jpg"

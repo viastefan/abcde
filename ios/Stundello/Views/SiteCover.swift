@@ -47,6 +47,7 @@ enum SiteCoverFinder {
         default: return []
         }
     }
+    static let stockOn = false
     static let anyStock = ["glas-reinigung-2", "fenster-reinigung-1", "boden-saugen-1"]
 
     static func stockURL(_ name: String) -> URL? { absoluteURL("/photos/\(name).jpg") }
@@ -62,8 +63,11 @@ enum SiteCoverFinder {
                 out.append(.place(img))
             }
         }
-        let fitting = stock(kind)
-        out += (fitting.isEmpty && asked ? anyStock : fitting).map { .stock($0) }
+        // Beispielbilder sind vorerst aus (Stefan, 22.12.2026), wie `STOCK_ON` in lib/sites.ts.
+        if SiteCoverFinder.stockOn {
+            let fitting = stock(kind)
+            out += (fitting.isEmpty && asked ? anyStock : fitting).map { .stock($0) }
+        }
         return out
     }
 }

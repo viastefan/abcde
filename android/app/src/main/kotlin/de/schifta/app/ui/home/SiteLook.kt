@@ -114,7 +114,9 @@ private val STOCK = mapOf(
 )
 
 /** Passende zuerst, dann der Rest zum Auswählen. */
-fun stockPhotos(kind: String): List<String> = (STOCK[kind].orEmpty() + STOCK.values.flatten() + "boden-saugen-1").distinct()
+/** Beispielbilder sind vorerst aus (Stefan, 22.12.2026), wie `STOCK_ON` in lib/sites.ts. */
+private const val STOCK_ON = false
+fun stockPhotos(kind: String): List<String> = if (!STOCK_ON) emptyList() else (STOCK[kind].orEmpty() + STOCK.values.flatten() + "boden-saugen-1").distinct()
 
 /** Zeichen der Branche: weiß auf der Objektfarbe, auf der farbigen Karte umgekehrt. */
 @Composable

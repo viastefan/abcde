@@ -60,7 +60,7 @@ Kleintext.
   kein Geld an, mindestens 15 € je Stunde. Einstieg in den Einstellungen; ohne
   Firma ist er die Startseite (`user.freelance`).
 - **Farben, weiter:**
-  3D-Icons stehen in **einer Blau-Familie** (seit 19.12.2026, siehe „Farbsystem“ unten) und
+  Die Zeichen sind **Linien-Icons** (seit 22.12.2026, siehe „Farbsystem“ unten) und
   dieselben wie in der iPhone-App (`i3d-*`): klein in `public/icons3d/`, groß in
   `public/icons3d/bunt/`; ändert sich eins, alle Orte tauschen. **Objekte haben eine eigene Farbe** (seit 15.12.2026):
   gewählt oder aus dem Namen, überall gleich über `src/lib/site-look.ts`
@@ -313,7 +313,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Web `DevicesView.tsx` (ReportForm), iOS `DevicesNative.swift` (`DeviceDefectSheet`, `DefectVideoPick`, `DefectVideoCard`); Android über die Web-Ansicht. E2E: Schritte „Defekt-Video: …".
 - **Farbsystem (Stefan, 19.12.2026, 15:45 Uhr, gilt vor allem Älteren; Web, iPhone, Android und Desktop immer gleichzeitig):** „Zu viel Blau“ ist vorbei. Vorbild: ruhige Apps mit weißem Grund und dezent grauen Boxen.
   1. **Grund und Boxen (hell):** Grund weiß, Karte `#f5f6f8`, Fläche/Feld `#eaedf2` (Web `--color-fill #f3f4f7`), neutral statt bläulich. **Keine Linien:** keine Rahmen um Karten, keine Trennstriche zwischen Zeilen; Abstand und Flächenstufe trennen. Dunkel bleibt, wie es ist.
-  2. **Zeichen in einer Blau-Familie** (20:13 Uhr, ersetzt „in Tinte“, das wirkte zu schwarz): alle 3D-Zeichen Navy bis Himmelblau mit weißen Details, nie grün, violett oder rot. Das macht `scripts/zeichen/verteilen.py` (`tinte`) von selbst; nie von Hand einfärben.
+  2. **Linien-Zeichen** (22.12.2026, ersetzt die Glas-Zeichen in der Blau-Familie, die wirkten zu verspielt): ruhige Strich-Icons wie in seriösen Dashboards, hell in Tinte `#0d1742`, dunkel weiß, ohne Verlauf, Glas oder Fläche. Quelle `scripts/zeichen/linie/linie.mjs` (Formen: Lucide, ISC), erzeugt mit `gen.mjs` und verteilt mit `verteilen.py` auf Web (`public/icons3d/`, dunkel per `zeichen.css`), iPhone (`i3d-*`) und Android (`i3d_*`) zugleich. Nie von Hand umfärben, nie nur eine Plattform ändern. Die Namen `i3d`/`icons3d` bleiben aus technischen Gründen.
   3. **Farbe nur mit Bedeutung, vier feste Familien, sonst nichts:**
      - **Rolle:** Betrieb blau, angestellt violett, eigene Rechnung grün. Farbige Zeichen `rolle-betrieb`, `rolle-team`, `rolle-frei` (Web `/icons3d/rolle-*.png`, iPhone `i3d-rolle-*`, Android `i3d_rolle_*`). Nur dort, wo es um die Rolle geht (Wahl am Anfang, Rollen-Abzeichen).
      - **Status:** läuft/erledigt/ungelesen blau `#0a60e8`, Fehler/Löschen rot. Kein Orange, kein Gelb.
@@ -339,3 +339,10 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Fehlermeldungen stehen in einem ruhigen Kasten in 10 % Rot mit Zeichen: `<p className="… text-danger">` oder `ErrorNote` reicht, der Kasten kommt aus `globals.css`. Rote Schrift, die kein Fehler ist, bekommt `is-plain`.
 - Blätter am Desktop: Kopf zweizeilig (Titel, darunter der Satz in `pcs-h2`), nie Titel und Satz in einer Zeile.
 - Aven am Desktop: fest rechts unten (`.top-aven`), nicht im Kopf. In den Apps bleibt es beim starken Hochwischen.
+
+## Standort beim Schichtstart (Stefan, 22.12.2026)
+
+- Die Firma verlangt den Standort beim Schichtstart von Angestellten: `Company.locationRequired` (fehlt der Wert, gilt die Pflicht). `/api/company` liefert `locationRequired` (Regel der Firma) und `mustLocate` (gilt für mich: nicht für die Leitung, nicht in der Beispiel-Firma).
+- Durchgesetzt wird im Gerät, auf allen Plattformen gleich: Web `Clock.tsx` (`mustLocateForStart`), iPhone `AppState.startShift` + `locationBlockAlert`, Android `LocationGate.runForStart`. Ohne erlaubten Standort kein Start, stattdessen ein Hinweis mit Weg in die Einstellungen. Ist er erlaubt und kommt nur kein Punkt (Keller), startet die Schicht trotzdem.
+- Die Leitung schaltet die Pflicht in den Einstellungen ab (Web: Standort, „Standort beim Schichtstart verlangen"). Der Server sperrt bewusst nicht, sonst stehen ältere App-Stände ohne GPS-Punkt vor verschlossener Tür.
+- Beispielbilder für Objekte sind aus (`STOCK_ON` in `lib/sites.ts`, `SiteCover.swift`, `SiteLook.kt`): eigenes Foto, sonst Bild der Adresse, sonst Zeichen.

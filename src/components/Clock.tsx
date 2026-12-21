@@ -102,6 +102,31 @@ export async function getGeoForStart(): Promise<Geo | undefined> {
   });
 }
 
+/**
+ * Standort-Pflicht (Stefan, 22.12.2026: „Standort muss an sein, wenn der Mitarbeiter die Schicht startet"):
+ * Die Firma verlangt den Standort beim Start von Angestellten (Einstellung der Leitung, Vorgabe: an).
+ * `/api/company` sagt mit `mustLocate`, ob das für mich gilt; wer die Firma führt, bleibt frei.
+ */
+let mustLocateCache: { at: number; value: boolean } | null = null;
+export async function mustLocateForStart(): Promise<boolean> {
+  if (mustLocateCache && Date.now() - mustLocateCache.at < 60_000) return mustLocateCache.value;
+  const d = (await fetch("/api/company", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)) as { company?: { mustLocate?: boolean } | null } | null;
+  // Nicht erreichbar: lieber starten lassen als jemanden wegen des Netzes aussperren.
+  if (!d) return false;
+  const value = Boolean(d.company?.mustLocate);
+  mustLocateCache = { at: Date.now(), value };
+  return value;
+}
+async function geoAllowed(): Promise<boolean> {
+  if (!("geolocation" in navigator)) return false;
+  try {
+    const s = (await navigator.permissions?.query({ name: "geolocation" as PermissionName }))?.state;
+    return s === "granted";
+  } catch {
+    return false;
+  }
+}
+
 function clockTime(iso: string): string {
   return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 }
@@ -683,6 +708,8 @@ export default function Clock({
 
   /** Schicht starten fragt immer kurz nach (Stefan, 18.12.2026): ein Tipp zu viel startet sonst die Zeit. */
   const [askStart, setAskStart] = useState<{ label?: string } | null>(null);
+  /** Standort-Pflicht nicht erfüllt: Hinweis statt Start. */
+  const [locBlock, setLocBlock] = useState(false);
   function askToStart(startLabel?: string) {
     setAskStart({ label: startLabel });
   }
@@ -691,6 +718,7 @@ export default function Clock({
     const useLabel = startLabel !== undefined ? startLabel : label;
     setBusy(true);
     setHint("");
+    setLocBlock(false);
     // Bug-Fix (Stefan, 22:12 Uhr: „Schicht beenden geht nicht"): Die
     // Funktion lief OHNE try/finally — schlug der Refetch nach dem
     // Stopp (oder ein Zwischenschritt) fehl, blieb `busy` für immer
@@ -702,6 +730,12 @@ export default function Clock({
       // Start wartet die Standort-Freigabe ab (23:55 Uhr), alle
       // anderen Aktionen bleiben schnell (nie blockieren, 22:12 Uhr).
       const geo = kind === "start" ? await getGeoForStart() : kind === "stop" ? await getGeoFast() : await getGeoQuick();
+      // Pflicht der Firma: ohne erlaubten Standort startet ein Angestellter keine Schicht.
+      // Ist er erlaubt und kommt nur kein Punkt (Keller, Tiefgarage), startet die Schicht trotzdem.
+      if (kind === "start" && !geo && (await mustLocateForStart()) && !(await geoAllowed())) {
+        setLocBlock(true);
+        return;
+      }
       if (!geo && kind !== "pause" && kind !== "resume") setHint("Ohne Standort erfasst.");
       // KEINE Geräte-Zeit mitschicken (Timer-Logik, 12.12.2026,
       // 19:26 Uhr): Online-Start/Pause/Stopp bekommen ihren Zeit-
@@ -1312,6 +1346,14 @@ export default function Clock({
         {cheer && (
           <p className="mt-3 rounded-2xl bg-primary-faint px-4 py-3 text-[14px] font-semibold text-primary">
             {cheer}
+          </p>
+        )}
+        {locBlock && (
+          <p role="alert" className="mt-3 text-[15px] font-semibold text-danger">
+            <span>
+              Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start, erfasst wird nur dieser eine Punkt.
+              Erlaube den Standort für Stundello im Browser oder in den Einstellungen deines Geräts und starte noch einmal.
+            </span>
           </p>
         )}
         {hint && <p className="mt-3 text-[14px] text-soft">{hint}</p>}

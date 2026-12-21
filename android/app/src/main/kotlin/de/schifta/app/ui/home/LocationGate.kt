@@ -53,7 +53,8 @@ import de.schifta.app.ui.theme.Schifta
  *
  * Reihenfolge (Google Play „Prominent Disclosure"): erst die eigene
  * Erklär-Seite der App, dann — nur nach Zustimmung — der System-Dialog.
- * Wer ablehnt, arbeitet ohne Standort weiter; nichts wird blockiert.
+ * Wer ablehnt, arbeitet ohne Standort weiter. Ausnahme: Die Firma verlangt den Standort beim
+ * Schichtstart (`runForStart`), dann startet ohne Freigabe keine Schicht.
  */
 class LocationGate internal constructor(
     private val vm: MainViewModel,
@@ -65,6 +66,19 @@ class LocationGate internal constructor(
             vm.location.hasPermission() -> action(true)
             vm.settings.locationChoice == "unset" -> ask(action)
             else -> action(false)
+        }
+    }
+
+    /**
+     * Schichtstart mit Standort-Pflicht der Firma (Stefan, 22.12.2026): ohne erlaubten Standort
+     * startet ein Angestellter keine Schicht. `blocked` zeigt dann den Hinweis mit dem Weg zur Freigabe.
+     * Ohne Pflicht gilt `run`: wer ablehnt, arbeitet ohne Standort weiter.
+     */
+    fun runForStart(required: Boolean, blocked: () -> Unit, action: (Boolean) -> Unit) {
+        if (!required) return run(action)
+        when {
+            vm.location.hasPermission() -> action(true)
+            else -> ask { granted -> if (granted) action(true) else blocked() }
         }
     }
 

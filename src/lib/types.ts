@@ -219,6 +219,8 @@ export type Company = {
   region?: import("./region").Region;
   /** Branche aus dem Anlege-Ablauf (Typeform-Sheet, 11.12.2026) — optional. */
   demo?: boolean;
+  /** Standort beim Schichtstart für Angestellte verlangen. Fehlt der Wert, gilt die Pflicht (Stefan, 22.12.2026). */
+  locationRequired?: boolean;
   industry?: string;
   /** Teamgröße aus dem Anlege-Ablauf — optional. */
   teamSize?: string;

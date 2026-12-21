@@ -214,6 +214,9 @@
     <string name="location_why">Po co: Lokalizacja jest zapisywana razem ze zmianą. Kierownictwo twojej firmy widzi, że początek i koniec były na miejscu pracy. Widzisz ją ty i kierownictwo twojej firmy.</string>
     <string name="location_never">Nigdy w tle, nigdy przy zamkniętej aplikacji, bez historii przemieszczania. Bez reklam, bez sprzedaży osobom trzecim.</string>
     <string name="location_optional">Możesz odmówić. Wtedy zmiana zostanie zapisana bez lokalizacji, a wszystko inne działa jak zwykle. Możesz to zmienić w każdej chwili w Więcej, Lokalizacja.</string>
+    <string name="location_required_title">Włącz lokalizację</string>
+    <string name="location_required_text">Bez lokalizacji zmiana się nie rozpocznie. Twoja firma wymaga jej przy starcie. Zapisywany jest tylko jeden punkt na początku i jeden na końcu.</string>
+    <string name="location_required_open">Otwórz ustawienia</string>
     <string name="location_allow">Zezwól na lokalizację</string>
     <string name="location_decline">Kontynuuj bez lokalizacji</string>
     <string name="location_setting">Lokalizacja</string>

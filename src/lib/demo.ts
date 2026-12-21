@@ -43,7 +43,8 @@ async function ensureUser(email: string, name: string, role: StoredUser["role"],
   const avatarUrl = face ? `/kugel/${face}.webp` : undefined; // Symbolbilder, Nachweis in public/kugel/CREDITS.md
   const existing = await findUser(email);
   if (existing) {
-    if (avatarUrl && !existing.avatarUrl) await saveUser(Object.assign(existing, { avatarUrl }));
+    // Auch ein altes Beispielbild wird getauscht (22.12.2026: ruhigere Porträts), ein selbst gewähltes Foto bleibt.
+    if (avatarUrl && (!existing.avatarUrl || (existing.avatarUrl.startsWith("/kugel/") && existing.avatarUrl !== avatarUrl))) await saveUser(Object.assign(existing, { avatarUrl }));
     // Passwortloser Zugang (11.12.2026): Demo-Konten brauchen kein
     // Passwort mehr — der Einstieg läuft über den Demo-Button
     // (eigene Demo-Sitzung). Ein vorhandener Alt-Hash bleibt ungenutzt.
@@ -165,9 +166,9 @@ export async function ensureDemoData(room = ""): Promise<{ admin: StoredUser; wo
     ],
   });
   const [kerstin, marco, lena] = await Promise.all([
-    ensureUser(DEMO_WORKER_EMAIL, "Kerstin Beispiel", "solo", "p20", company.id),
-    ensureUser(DEMO_MARCO_EMAIL, "Marco Beispiel", "solo", "p14", company.id),
-    ensureUser(DEMO_LENA_EMAIL, "Lena Beispiel", "solo", "p13", company.id),
+    ensureUser(DEMO_WORKER_EMAIL, "Kerstin Beispiel", "solo", "p02", company.id),
+    ensureUser(DEMO_MARCO_EMAIL, "Marco Beispiel", "solo", "p12", company.id),
+    ensureUser(DEMO_LENA_EMAIL, "Lena Beispiel", "solo", "p06", company.id),
   ]);
 
   if (!company.demo || !(company.sites || []).length || !company.industry) {
@@ -452,7 +453,7 @@ export async function ensureDemoData(room = ""): Promise<{ admin: StoredUser; wo
 
 /** Beispiel-Konto für den Marktplatz: selbstständig, ohne Firma. */
 export async function ensureDemoFree(room = ""): Promise<StoredUser> {
-  const user = await ensureUser(demoAccounts(room).free, "Alex Beispiel", "solo", "p22");
+  const user = await ensureUser(demoAccounts(room).free, "Alex Beispiel", "solo", "p01");
   if (user.freelance) return user;
   const next = { ...user, freelance: true };
   await saveUser(next);

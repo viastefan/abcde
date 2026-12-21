@@ -99,6 +99,10 @@ export async function GET() {
       ownerEmail: company.ownerEmail,
       sites: leads ? company.sites || [] : (company.sites || []).map(({ clientEmail: _c, ...rest }) => rest),
       industry: company.industry,
+      // Standort beim Schichtstart (Stefan, 22.12.2026): Regel der Firma und ob sie für mich gilt.
+      // Pflicht nur für Angestellte; wer die Firma führt und Beispiel-Firmen bleiben frei.
+      locationRequired: company.locationRequired !== false,
+      mustLocate: company.locationRequired !== false && !company.demo && !leads,
       tarif: tarifIdOf(company),
       // Was für mich selbst gilt (eigenes Plus zählt nur für mich).
       meinTarif: tarifFuer(me, company),
@@ -216,7 +220,8 @@ export async function POST(req: Request) {
     }
     const own = await companyOfUser(me);
     if (!own) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 404 });
-    const patch: { name?: string; industry?: string; teamSize?: string; logoUrl?: string } = {};
+    const patch: { name?: string; industry?: string; teamSize?: string; logoUrl?: string; locationRequired?: boolean } = {};
+    if (typeof body.locationRequired === "boolean") patch.locationRequired = body.locationRequired;
     const name = cleanText(body.name, 80);
     if (name) patch.name = name;
     const industry = cleanText(body.industry, 40);
@@ -230,7 +235,7 @@ export async function POST(req: Request) {
       patch.logoUrl = body.logoUrl;
     }
     const company = await saveCompanyProfile(own, patch);
-    return NextResponse.json({ company: { id: company.id, name: company.name, industry: company.industry, teamSize: company.teamSize, logoUrl: company.logoUrl } });
+    return NextResponse.json({ company: { id: company.id, name: company.name, industry: company.industry, teamSize: company.teamSize, logoUrl: company.logoUrl, locationRequired: company.locationRequired !== false } });
   }
 
   // ── Recht & Lebenszyklus (Stefan, 23:24 Uhr) ─────────────────────

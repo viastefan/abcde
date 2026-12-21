@@ -47,7 +47,10 @@ const STOCK_BY_WORD: [RegExp, string][] = [
   [/buero|büro|office|kanzlei|agentur/i, "team-buero"],
   [/fenster|glas|fassade/i, "fenster-reinigung-1"],
 ];
+/** Beispielbilder sind vorerst aus (Stefan, 22.12.2026: „alle Beispielbilder erstmal raus"): ein Objekt zeigt sein eigenes Foto oder das Bild seiner Adresse, sonst sein Zeichen. */
+export const STOCK_ON = false;
 export function stockFor(name: string): string | undefined {
+  if (!STOCK_ON) return undefined;
   const hit = STOCK_BY_WORD.find(([re]) => re.test(name));
   return hit ? `/photos/${hit[1]}.jpg` : undefined;
 }
