@@ -153,15 +153,12 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
       <div className="vr-pin">
         {!hero && <h2 className="vr-h">{t("site.vid.h2a")}<span>{t("site.vid.h2b")}</span></h2>}
 
-        <div ref={stage} className={`vr-stage${ctl ? "" : " ctl-aus"}`} data-modus={modus} data-breit={cur.real && (cur.real.startsWith(D) || cur.real.includes("-169-")) ? "1" : undefined} onClick={(e) => {
-          const mobil = typeof window !== "undefined" && window.matchMedia("(max-width: 860px)").matches;
-          if ((e.target as HTMLElement).closest(".vr-ctl")) { if (mobil) zeigen(); return; }
-          if (mobil && !ctl) { zeigen(); return; }
-          if (mobil) zeigen();
-          setPlay((x) => !x);
-        }}>
-          {hero && (
-            <div className="vr-modus" role="tablist" aria-label="Ansicht" onClick={(e) => e.stopPropagation()}>
+        {/* Befund 21.12.2026: Der Desktop/App-Umschalter lag als Overlay auf dem
+            Video und verdeckte den oberen Teil des App-Bilds. Er steht jetzt mit
+            Abstand UEBER der Buehne statt darauf. */}
+        {hero && (
+          <div className="vr-modus-row">
+            <div className="vr-modus" role="tablist" aria-label="Ansicht">
               <button type="button" role="tab" aria-selected={modus === "desktop"} className={modus === "desktop" ? "is-on" : ""} onClick={() => umschalten("desktop")}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
                 Desktop
@@ -171,7 +168,15 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
                 App
               </button>
             </div>
-          )}
+          </div>
+        )}
+        <div ref={stage} className={`vr-stage${ctl ? "" : " ctl-aus"}`} data-modus={modus} data-breit={cur.real && (cur.real.startsWith(D) || cur.real.includes("-169-")) ? "1" : undefined} onClick={(e) => {
+          const mobil = typeof window !== "undefined" && window.matchMedia("(max-width: 860px)").matches;
+          if ((e.target as HTMLElement).closest(".vr-ctl")) { if (mobil) zeigen(); return; }
+          if (mobil && !ctl) { zeigen(); return; }
+          if (mobil) zeigen();
+          setPlay((x) => !x);
+        }}>
           {alt && bereit !== cur.id && (
             <div className="vr-media vr-media--alt" aria-hidden style={{ background: alt.m === "app" && !altBreit ? "#ad7e83" : undefined }}>
               <img src={alt.poster ?? alt.shot} alt="" draggable={false} style={{ objectFit: altBreit ? "cover" : "contain" }} />

@@ -2113,7 +2113,9 @@ html.site-authed .site-login-link { display: none !important; }
 .site-scope main .vr--hero .vr-stage { clip-path: inset(var(--cut, 0px) 0 0 0 round 6px); }
 
 /* Ansicht-Umschalter im Hero-Video: Desktop | App (pro Thema spaeter je ein eigenes Video) */
-.site-scope main .vr-modus { position: absolute; z-index: 6; top: 14px; left: 50%; transform: translateX(-50%); display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: 0 6px 22px -10px rgba(0,0,0,.4); }
+.site-scope main .vr-modus-row { display: flex; justify-content: center; margin: 0 12px 12px; }
+.site-scope main .vr-modus { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: 0 6px 22px -10px rgba(0,0,0,.4), inset 0 0 0 1px rgba(13,23,66,.08); }
+@media (max-width: 860px) { .site-scope main .vr-modus-row { margin: 0 8px 10px; } }
 .site-scope main .vr-modus button { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: #1a1916; font: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: -.02em; cursor: pointer; transition: background .25s ease, color .25s ease; outline: none !important; }
 .site-scope main .vr-modus button.is-on { background: #161513; color: #fff; }
 .dark .site-scope main .vr-modus { background: rgba(10, 15, 35,.62); }
@@ -5301,9 +5303,9 @@ html.dark:not(.company):has(.site-scope)::before {
 }
 html.dark:not(.company) .site-scope { position: relative; }
 html.dark:not(.company) .site-scope::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: min(1240px, 140vh); z-index: -1; pointer-events: none;
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: min(820px, 100vh); z-index: -1; pointer-events: none;
   background: var(--st-dark);
-  -webkit-mask: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%); mask: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%);
+  -webkit-mask: linear-gradient(180deg, #000 0%, #000 48%, transparent 82%); mask: linear-gradient(180deg, #000 0%, #000 48%, transparent 82%);
 }
 html.dark:not(.company) .site-scope footer { position: relative; }
 html.dark:not(.company) .site-scope footer::before {
@@ -5314,14 +5316,19 @@ html.dark:not(.company) .site-scope footer::before {
 
 /* Hell: derselbe Aufbau in Weiß. Kräftigerer Pastell-Schimmer im Seitenkopf und am Fuß, dazwischen fast weiß. */
 html:not(.dark):not(.company) .site-scope { position: relative; }
+/* Befund 21.12.2026: Die Pastell-Bogen-Deko stieg zu weit in den Inhalt — ihre
+   Kante lief sichtbar durch FAQ-Reiter, erste Fragen und Hero-Knoepfe, und auf
+   der getoenten Flaeche waren Einleitungen/Adressen (grau auf Grau-Blau) kaum
+   lesbar. Jetzt: kuerzer (nur noch Kopfzone), deutlich heller, frueher
+   ausblendend — die Deko bleibt strikt Hintergrund und endet vor dem Inhalt. */
 html:not(.dark):not(.company) .site-scope::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: min(1240px, 140vh); z-index: -1; pointer-events: none;
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: min(760px, 92vh); z-index: -1; pointer-events: none;
   background:
-    radial-gradient(46% 40% at 0% 8%, rgba(160, 190, 246, .85) 0%, rgba(160, 190, 246, 0) 70%),
-    radial-gradient(38% 36% at 2% 62%, rgba(140, 214, 220, .7) 0%, rgba(140, 214, 220, 0) 70%),
+    radial-gradient(46% 40% at 0% 8%, rgba(160, 190, 246, .45) 0%, rgba(160, 190, 246, 0) 70%),
+    radial-gradient(38% 36% at 2% 62%, rgba(140, 214, 220, .36) 0%, rgba(140, 214, 220, 0) 70%),
     radial-gradient(46% 42% at 100% 78%, rgba(255, 182, 150, 0.048) 0%, rgba(255, 182, 150, 0) 70%),
-    radial-gradient(40% 30% at 92% 4%, rgba(196, 190, 250, .55) 0%, rgba(196, 190, 250, 0) 70%);
-  -webkit-mask: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%); mask: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%);
+    radial-gradient(40% 30% at 92% 4%, rgba(196, 190, 250, .3) 0%, rgba(196, 190, 250, 0) 70%);
+  -webkit-mask: linear-gradient(180deg, #000 0%, #000 45%, transparent 78%); mask: linear-gradient(180deg, #000 0%, #000 45%, transparent 78%);
 }
 html:not(.dark):not(.company) .site-scope footer { position: relative; }
 html:not(.dark):not(.company) .site-scope footer::before {
@@ -5784,11 +5791,21 @@ html:not(#_) .site-scope .fq-body > div { overflow: hidden; }
 html:not(#_) .site-scope .fq-body p { margin: 0; padding: 0 44px 20px 0; font-size: 15.5px; line-height: 1.6; color: #0d1742; opacity: 0; transition: opacity .25s; }
 html:not(#_) .site-scope .fq-item.is-auf .fq-body p { opacity: .78; transition-delay: .08s; }
 @media (max-width: 760px) {
-  html:not(#_) .site-scope .fq-gruppe { grid-template-columns: 1fr; gap: 14px; }
+  html:not(#_) .site-scope .fq-gruppe { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   html:not(#_) .site-scope .fq-ask { height: 56px; }
   html:not(#_) .site-scope .fq-item > button { font-size: 16px; padding: 16px 0; }
   html:not(#_) .site-scope .fq-body p { padding-right: 8px; }
+  /* Befund 21.12.2026: Kategorie-Zeile lief mobil ueber den rechten Rand hinaus,
+     weitere Themen waren kommentarlos abgeschnitten. Jetzt umbrechen statt
+     seitlich wegzuschieben — alle Themen sind ohne Wischen sichtbar. */
+  html:not(#_) .site-scope .fq-tabs { flex-wrap: wrap; overflow-x: visible; padding-bottom: 0; }
 }
+/* Befund 21.12.2026: Der runde Aufklapp-Knopf der ersten Frage sass mobil halb
+   ausserhalb des rechten Viewport-Rands (Grid-Spalte wuchs ueber ihren Inhalt).
+   min-width: 0 auf der ganzen Kette haelt die Spalte im Container. */
+html:not(#_) .site-scope .fq-liste, html:not(#_) .site-scope .fq-gruppe, html:not(#_) .site-scope .fq-items, html:not(#_) .site-scope .fq-item { min-width: 0; }
+html:not(#_) .site-scope .fq-item > button { max-width: 100%; }
+html:not(#_) .site-scope .fq-item > button span { min-width: 0; }
 @media (prefers-reduced-motion: reduce) { html:not(#_) .site-scope .fq-body, html:not(#_) .site-scope .fq-item > button i, html:not(#_) .site-scope .fq-antwort { transition: none; animation: none; } }
 html.dark:not(#_) .site-scope .fq-ask { background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
 html.dark:not(#_) .site-scope .fq-ask input { color: #fff; }
