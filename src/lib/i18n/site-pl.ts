@@ -820,6 +820,8 @@ export const SITE_PL: Dict = {
   "site.kontakt.f3.link": "Jak to zabezpieczamy →",
   "site.kontakt.testH2": "Albo najpierw przetestuj sam.",
   "site.kontakt.testText": "Stundello startuje za darmo w przeglądarce. Często to odpowiada już na większość pytań.",
+  "site.kontakt.orte.h2": "Dla zespołów w całych Niemczech.",
+  "site.kontakt.orte.text": "Od Hamburga po Monachium: grafiki, czasy i potwierdzenia działają wszędzie tak samo. Hosting w Niemczech, osobista opieka Stefana i Ramona.",
 
   "site.tarif.free.claim": "Na start — za darmo, na zawsze.",
   "site.tarif.free.f0": "Start zmiany z lokalizacją na obiekcie",

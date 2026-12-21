@@ -820,6 +820,8 @@ export const SITE_EN: Dict = {
   "site.kontakt.f3.link": "How we secure it →",
   "site.kontakt.testH2": "Or try it yourself first.",
   "site.kontakt.testText": "Stundello starts free in your browser. That often answers most questions already.",
+  "site.kontakt.orte.h2": "For teams all across Germany.",
+  "site.kontakt.orte.text": "From Hamburg to Munich: schedules, times and records work the same everywhere. Hosted in Germany, looked after personally by Stefan and Ramon.",
 
   "site.tarif.free.claim": "To get started — free, forever.",
   "site.tarif.free.f0": "Shift start with location check on site",
