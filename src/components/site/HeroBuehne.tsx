@@ -50,7 +50,7 @@ export default function HeroBuehne() {
       </div>
       <div className="hbn-stage">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="hbn-bg" src={`${B}hintergrund.jpg`} alt="" draggable={false} />
+        <img className="hbn-bg" src="/media/mal/himmel.jpg" alt="" draggable={false} />
         <div className="hbn-win">
           <video
             ref={vid}

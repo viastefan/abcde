@@ -6709,3 +6709,43 @@ html.dark .site-scope .bt-ort { background: #141c33; }
 .site-scope .bt-raster i { position: absolute; bottom: -6px; width: 11px; height: 11px; opacity: .45; background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat, linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat; }
 .site-scope .bt-raster i:first-child { left: -5px; } .site-scope .bt-raster i:last-child { right: -5px; }
 @media (max-width: 700px) { .site-scope .bt-raster { height: 28px; margin-bottom: 28px; } }
+
+/* 21.12. Stefan: gemalte Flächen (eigene Bilder) hinter Bühne und einzelnen Kästen; Abschnitt mit vier Punkten auf gemalter Fläche. */
+.site-scope .hbn-bg { filter: none; }
+html.dark .site-scope .hbn-bg { filter: brightness(.72) saturate(.9); }
+.site-scope .bt-a .bt-vis { margin: 16px 16px 26px; border-radius: 6px; background: url(/media/mal/wiese.jpg) center / cover; }
+.site-scope .bt-um .bt-vis { margin: 16px 16px 26px; border-radius: 6px; background: url(/media/mal/sand.jpg) center / cover; }
+.site-scope .bt-a .bt-b, .site-scope .bt-um .bt-datei { background: rgba(255,255,255,.94); color: #0d1742; border-color: transparent; }
+.site-scope .bt-a .bt-b-ich { background: #0d1742; color: #fff; }
+.site-scope .bt-a .bt-denkt { color: rgba(13,23,66,.7); }
+.site-scope .bt-vertrag { background: url(/media/mal/nacht.jpg) center / cover; }
+html.dark .site-scope .bt-a .bt-vis, html.dark .site-scope .bt-um .bt-vis { filter: brightness(.88); }
+
+.site-scope .nz { --nz-ink: #0d1742; --nz-mut: rgba(13,23,66,.62); --nz-line: rgba(13,23,66,.1); width: min(1200px, 92vw); margin: 0 auto; padding: 72px 0 40px; color: var(--nz-ink); }
+html.dark .site-scope .nz { --nz-ink: #fff; --nz-mut: rgba(255,255,255,.66); --nz-line: rgba(255,255,255,.14); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .nz-h { font-size: clamp(30px, 4vw, 48px) !important; line-height: 1.06 !important; letter-spacing: -.035em !important; font-weight: 700 !important; color: var(--nz-ink) !important; margin: 0 0 28px !important; }
+.site-scope .nz-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 24px; border-bottom: 1px solid var(--nz-line); }
+.site-scope .nz-tabs button { font: inherit; font-size: 16px; font-weight: 600; padding: 10px 20px; border-radius: 999px; border: 1px solid var(--nz-line); background: transparent; color: var(--nz-ink); cursor: pointer; outline: none; transition: background .2s, color .2s, border-color .2s; }
+.site-scope .nz-tabs button.is-on { background: #0d1742; color: #fff; border-color: #0d1742; }
+html.dark .site-scope .nz-tabs button.is-on { background: #fff; color: #0d1742; border-color: #fff; }
+.site-scope .nz-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; padding-top: 32px; }
+.site-scope .nz-tx { animation: nz-in .45s ease both; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .nz-tx h3 { font-size: clamp(24px, 2.6vw, 34px) !important; line-height: 1.12 !important; letter-spacing: -.03em !important; font-weight: 700 !important; color: var(--nz-ink) !important; margin: 0 0 14px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .nz-tx p { font-size: 18px !important; line-height: 1.5 !important; font-weight: 500 !important; color: var(--nz-mut) !important; margin: 0 !important; max-width: 26em; }
+.site-scope .nz-bild { position: relative; border-radius: 6px; overflow: hidden; min-height: 520px; display: flex; align-items: center; justify-content: center; padding: 48px 7%; background: #e6ebf3; }
+.site-scope .nz-bild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s ease; }
+.site-scope .nz-bild img.is-on { opacity: 1; }
+.site-scope .nz-bild ul { position: relative; list-style: none; margin: 0; padding: 0; width: 100%; max-width: 560px; display: grid; gap: 14px; }
+.site-scope .nz-bild li { display: flex; align-items: center; gap: 14px; padding: 16px 24px; border-radius: 999px; background: rgba(255,255,255,.95); color: #0d1742; font-size: 17px; font-weight: 600; letter-spacing: -.01em; box-shadow: 0 10px 30px rgba(13,23,66,.12); animation: nz-in .5s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--n) * 70ms); }
+.site-scope .nz-bild li svg { flex: none; color: #1f6bff; }
+@keyframes nz-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (max-width: 860px) {
+  .site-scope .nz { padding: 48px 0 24px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .nz-h { font-size: clamp(26px, 7.5vw, 30px) !important; margin-bottom: 20px !important; }
+  .site-scope .nz-tabs { padding-bottom: 18px; } .site-scope .nz-tabs button { font-size: 15px; padding: 9px 16px; }
+  .site-scope .nz-in { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-top: 22px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .nz-tx p { font-size: 16px !important; }
+  .site-scope .nz-bild { min-height: 0; padding: 36px 14px; }
+  .site-scope .nz-bild ul { gap: 10px; } .site-scope .nz-bild li { padding: 13px 16px; font-size: 15px; gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .site-scope .nz-tx, .site-scope .nz-bild li { animation: none; } }
