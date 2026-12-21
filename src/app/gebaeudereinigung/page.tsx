@@ -108,8 +108,9 @@ export default async function GebaeudereinigungPage() {
           </div>
           <div className="gr-stage">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="gr-photo" src="/photos/team-einsatz-1.jpg" alt="" fetchPriority="high" />
+            <img className="gr-photo" src="/photos/team-ruecken-1.jpg" alt="" fetchPriority="high" />
             <picture className="gr-mac">
+              <source media="(max-width: 760px)" srcSet="/media/funktionen/plan-h.jpg" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/media/funktionen/plan.jpg" alt={t("site.fs.plan.p")} />
             </picture>
