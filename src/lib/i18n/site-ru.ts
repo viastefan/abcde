@@ -1121,4 +1121,11 @@ export const SITE_RU: Dict = {
   "site.bn.h": "Ваша компания в одном приложении. Начните бесплатно.",
   "site.bn.p": "Free остаётся бесплатным. Plus и Ultra, когда команда растёт.",
   "site.bn.a": "Начать бесплатно",
+  "site.dd.alle": "Всё, что умеет Stundello, в десяти группах.",
+  "site.dd.konnektoren": "Подключите Claude, ChatGPT или Gemini.",
+  "site.dd.sicherheit": "Журнал, защита данных и гарантия.",
+  "site.dd.wechsel": "Перенесите данные из старого приложения.",
+  "site.dd.gebaeude": "Для компаний с большим числом объектов.",
+  "site.dd.ablauf.t": "Как это работает",
+  "site.dd.ablauf": "От первого клика до табеля.",
 };

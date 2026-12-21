@@ -6890,3 +6890,23 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 @media (max-width: 860px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .welt-h { font-size: 30px !important; line-height: 34px !important; } }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .av2-h { text-align: center !important; max-width: none !important; width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
 @media (max-width: 860px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .av2-h { text-align: left !important; } }
+
+/* 21.12. 23:36 Stefan: Maßsystem auf allen Seiten, Aufklapp-Menü als breites Feld, Abschluss mit Foto auch auf Unterseiten, Hero-Feinschliff. */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main h1 { font-size: clamp(36px, 4.4vw, 56px) !important; line-height: 1.14 !important; font-weight: 550 !important; letter-spacing: -.02em !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main h2:not(.sr-only) { font-size: clamp(30px, 3.2vw, 40px) !important; line-height: 1.1 !important; font-weight: 550 !important; letter-spacing: -.02em !important; }
+html:not(.dark):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main :is(h1, h2, h3) { color: #0c0e11; }
+html:not(.dark) .site-scope { --color-soft: #4f5869; }
+.site-scope :is(main, footer) .rounded-card { border-radius: 12px !important; }
+.site-scope main[class*="max-w"] .bn { width: 100%; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .bn h2 { color: #fff !important; }
+/* Hero: Unterzeile ruhiger, Tasten im neuen Maß */
+html:not(.dark) .site-scope .hero-stage p { color: #4f5869; }
+/* Aufklapp-Menü */
+html:not(#_):not(#__) .site-scope .nav-dd-p { left: -18px; top: calc(100% + 16px); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; width: 560px; padding: 10px; border-radius: 12px; background: #fff; box-shadow: 0 24px 60px -20px rgba(12,14,17,.25), 0 0 0 1px #e6e8ee; }
+html:not(#_):not(#__) .site-scope .nav-dd-p a { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; height: auto; padding: 12px 14px; border-radius: 10px; }
+html:not(#_):not(#__) .site-scope .nav-dd-p a b { font-size: 14px; line-height: 20px; font-weight: 600; color: #0c0e11; }
+html:not(#_):not(#__) .site-scope .nav-dd-p a small { font-size: 13px; line-height: 17px; font-weight: 500; color: #4f5869; }
+html:not(#_):not(#__) .site-scope .nav-dd-p a:hover, html:not(#_):not(#__) .site-scope .nav-dd-p a.is-hier { background: #f7f8fa; }
+html.dark:not(#_):not(#__) .site-scope .nav-dd-p { background: #101736; box-shadow: 0 24px 60px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.12); }
+html.dark:not(#_):not(#__) .site-scope .nav-dd-p a b { color: #fff; } html.dark:not(#_):not(#__) .site-scope .nav-dd-p a small { color: rgba(255,255,255,.66); }
+html.dark:not(#_):not(#__) .site-scope .nav-dd-p a:hover, html.dark:not(#_):not(#__) .site-scope .nav-dd-p a.is-hier { background: rgba(255,255,255,.07); }

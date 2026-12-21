@@ -1,3 +1,4 @@
+import SiteBanner from "@/components/site/SiteBanner";
 import NewsletterForm from "@/components/site/NewsletterForm";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
@@ -6,7 +7,6 @@ import Bewertungen from "@/components/site/Bewertungen";
 import StoreBadges from "@/components/StoreBadges";
 import SiteNav from "@/components/SiteNav";
 import { ConsentOpenButton } from "@/components/CookieBanner";
-import FinaleBand from "@/components/FinaleBand";
 import Anfrage from "@/components/site/Anfrage";
 import SiteLangSwitch from "@/components/SiteLangSwitch";
 import SiteThemeSwitch from "@/components/SiteThemeSwitch";
@@ -188,7 +188,7 @@ export { PhoneShot } from "@/components/PhoneShot";
 export function CtaBand(_props: { title?: string; text?: string }) {
   void _props;
   return (
-    <FinaleBand />
+    <SiteBanner />
   );
 }
 

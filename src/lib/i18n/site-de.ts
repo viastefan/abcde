@@ -1110,4 +1110,11 @@ export const SITE_DE: Dict = {
   "site.bn.h": "Dein Betrieb in einer App. Kostenlos starten.",
   "site.bn.p": "Free bleibt kostenlos. Plus und Ultra, wenn dein Team wächst.",
   "site.bn.a": "Kostenlos starten",
+  "site.dd.alle": "Alles, was Stundello kann, in zehn Gruppen.",
+  "site.dd.konnektoren": "Claude, ChatGPT oder Gemini verbinden.",
+  "site.dd.sicherheit": "Protokoll, Datenschutz und Garantie.",
+  "site.dd.wechsel": "Daten aus der alten App mitnehmen.",
+  "site.dd.gebaeude": "Für Betriebe mit vielen Objekten.",
+  "site.dd.ablauf.t": "So funktioniert es",
+  "site.dd.ablauf": "Vom ersten Klick bis zum Stundenzettel.",
 };

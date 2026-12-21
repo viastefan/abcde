@@ -1121,4 +1121,11 @@ export const SITE_EN: Dict = {
   "site.bn.h": "Your business in one app. Start for free.",
   "site.bn.p": "Free stays free. Plus and Ultra when your team grows.",
   "site.bn.a": "Start for free",
+  "site.dd.alle": "Everything Stundello can do, in ten groups.",
+  "site.dd.konnektoren": "Connect Claude, ChatGPT or Gemini.",
+  "site.dd.sicherheit": "Log, privacy and guarantee.",
+  "site.dd.wechsel": "Bring your data from the old app.",
+  "site.dd.gebaeude": "For companies with many sites.",
+  "site.dd.ablauf.t": "How it works",
+  "site.dd.ablauf": "From the first click to the timesheet.",
 };

@@ -36,7 +36,6 @@ import { WHATSAPP_NUMMER } from "@/components/KontaktActions";
 /** Such-Index des Menüs: Hauptnavigation + die wichtigsten Ziele. */
 const MENU_SEARCH: { href: string }[] = [
   ...SITE_NAV,
-  { href: "/funktionen" },
   { href: "/konnektoren" },
   { href: "/blog" },
   { href: "/sicherheit" },
@@ -138,7 +137,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                   <div className="nav-dd-p" role="menu">
                     {FUNKTIONEN_SUB.map((u) => (
                       <Link key={u.href} href={u.href} prefetch role="menuitem" onClick={() => setDdOffen(false)} className={pathname === u.href ? "is-hier" : ""}>
-                        {t(u.key)}
+                        <b>{t(u.key)}</b><small>{t(u.d)}</small>
                       </Link>
                     ))}
                   </div>

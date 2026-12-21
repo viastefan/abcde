@@ -1121,4 +1121,11 @@ export const SITE_PL: Dict = {
   "site.bn.h": "Twoja firma w jednej aplikacji. Zacznij za darmo.",
   "site.bn.p": "Free pozostaje darmowy. Plus i Ultra, gdy zespół rośnie.",
   "site.bn.a": "Zacznij za darmo",
+  "site.dd.alle": "Wszystko, co potrafi Stundello, w dziesięciu grupach.",
+  "site.dd.konnektoren": "Połącz Claude, ChatGPT lub Gemini.",
+  "site.dd.sicherheit": "Protokół, ochrona danych i gwarancja.",
+  "site.dd.wechsel": "Zabierz dane ze starej aplikacji.",
+  "site.dd.gebaeude": "Dla firm z wieloma obiektami.",
+  "site.dd.ablauf.t": "Jak to działa",
+  "site.dd.ablauf": "Od pierwszego kliknięcia do karty czasu.",
 };
