@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { BRAND } from "@/lib/brand";
-import { S_H, S_PARTS, S_PATH, S_SPINE, S_W } from "@/lib/brand-s";
+import { S_H, S_PARTS, S_PATH, S_SPINE, S_W, WORT_H, WORT_PATH, WORT_W } from "@/lib/brand-s";
 
 /**
  * Marke (Stefan, 17.12.2026): das blaue S und daneben „stundello" klein geschrieben, beides aus seinem
@@ -11,7 +11,12 @@ export default function Logo({ size = 32, tone = "dark", className = "" }: { siz
     <span role="img" aria-label={BRAND.name} className={`wordmark ${className}`} style={{ fontSize: Math.round(size * 0.74), color: tone === "light" ? "#fff" : undefined }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/brand/stundello-s.png" alt="" width={219} height={288} draggable={false} />
-      <i aria-hidden />
+      {/* Wortmarke als Inline-SVG (currentColor): die fruehere CSS-Maske auf dem
+          <i> fiel in manchen Browsern aus — dann blieb ein solides schwarzes
+          Rechteck in Wortmarken-Groesse stehen (Befund 21.12.2026). */}
+      <svg className="wort" viewBox={`0 0 ${WORT_W} ${WORT_H}`} aria-hidden focusable="false">
+        <path d={WORT_PATH} fill="currentColor" />
+      </svg>
     </span>
   );
 }
