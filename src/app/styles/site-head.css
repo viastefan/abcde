@@ -5145,20 +5145,35 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-h1 span { color: var(--site-gray); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-search { max-width: 620px; width: 100%; height: 60px; margin: 16px auto 0; padding: 0 16px 0 24px; border: 0; border-radius: 999px; background: var(--dn-fill); font-size: 18px; font-weight: 560; color: var(--site-gray); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-n { margin: clamp(26px, 3vw, 40px) 0 0; font-size: 16px; font-weight: 560; color: var(--site-gray); text-align: center; }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-grid { margin-top: clamp(48px, 6vw, 80px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; text-align: left; }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-tile { display: flex; flex-direction: column; padding: clamp(24px, 2.6vw, 32px); border-radius: clamp(22px, 2.6vw, 30px); background: var(--dn-fill); scroll-margin-top: 110px; }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-tile img { width: 72px; height: 72px; object-fit: contain; }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-t { margin: 26px 0 0; font-size: clamp(25px, 2.3vw, 30px) !important; line-height: 1.1 !important; font-weight: 800 !important; letter-spacing: -.034em !important; color: var(--color-ink); text-wrap: balance; overflow-wrap: anywhere; }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-t a { color: inherit; text-decoration: none; }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-b { margin: 10px 0 0; font-size: var(--ty-t2) !important; line-height: 1.42 !important; font-weight: 620 !important; letter-spacing: -.012em !important; color: var(--site-gray); }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-tile ul { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-tile li a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 14px; background: var(--dn-inner); font-size: 16px; font-weight: 650; letter-spacing: -.012em; color: var(--color-ink); text-decoration: none; }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-tile li a:hover { color: var(--site-link); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-sec { margin: clamp(52px, 6vw, 76px) 0 0; text-align: left; font-size: clamp(24px, 2.6vw, 32px); line-height: 1.12; font-weight: 800; letter-spacing: -.03em; color: var(--color-ink); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-cols { margin-top: 22px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; text-align: left; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-col { display: flex; align-items: center; gap: 16px; padding: 20px; border-radius: 22px; background: var(--dn-inner); box-shadow: 0 1px 2px rgba(13, 23, 66, .04), 0 14px 36px -20px rgba(13, 23, 66, .16), inset 0 0 0 1px rgba(13, 23, 66, .05); color: var(--color-ink); text-decoration: none; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-col { box-shadow: none; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-col-ic { flex: none; width: 64px; height: 64px; border-radius: 18px; background: #0D1742; display: flex; align-items: center; justify-content: center; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-col-ic img { width: 42px; height: 42px; object-fit: contain; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-col-tx { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-col-t { font-size: 19px; line-height: 1.15; font-weight: 740; letter-spacing: -.02em; color: var(--color-ink); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-col-b { font-size: var(--ty-t2); line-height: 1.42; font-weight: 620; letter-spacing: -.012em; color: var(--color-soft, var(--site-gray)); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-koll { --dn-fill: var(--color-fill); --dn-inner: var(--color-paper, #fff); width: 100%; max-width: 880px; margin: 0 auto; padding: clamp(110px, 12vw, 160px) 20px clamp(80px, 9vw, 130px); box-sizing: border-box; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-koll { --dn-fill: rgba(255,255,255,.085); --dn-inner: rgba(255,255,255,.075); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-koll-head { display: flex; align-items: center; gap: 22px; margin-top: 30px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-koll-ic { flex: none; width: 92px; height: 92px; border-radius: 26px; background: #0D1742; display: flex; align-items: center; justify-content: center; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-koll-ic img { width: 58px; height: 58px; object-fit: contain; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-koll-h1 { margin: 0; font-size: clamp(32px, 4.4vw, 48px); line-height: 1.05; font-weight: 800; letter-spacing: -.04em; color: var(--color-ink); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-koll-sub { margin: 8px 0 0; font-size: var(--ty-t2); line-height: 1.45; font-weight: 620; letter-spacing: -.012em; color: var(--color-soft, var(--site-gray)); max-width: 52ch; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-rows { margin-top: clamp(36px, 5vw, 56px); display: flex; flex-direction: column; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-row { display: flex; align-items: center; gap: 16px; padding: 18px 14px; margin: 0 -14px; border-radius: 18px; color: var(--color-ink); text-decoration: none; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-row:hover { background: var(--dn-fill); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-row-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-row-t { font-size: 18px; line-height: 1.2; font-weight: 740; letter-spacing: -.015em; color: var(--color-ink); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-row-b { font-size: var(--ty-t2); line-height: 1.42; font-weight: 620; letter-spacing: -.012em; color: var(--color-soft, var(--site-gray)); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-row-ch { flex: none; color: var(--site-gray); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-koll .docs-ask { margin-top: clamp(56px, 7vw, 88px); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-home .docs-ask { margin-top: clamp(72px, 9vw, 120px); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-home .docs-ask-h { margin: 0 auto; max-width: 20ch; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.1; font-weight: 800; letter-spacing: -.034em; color: var(--color-ink); text-wrap: balance; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-home .docs-ask .lead-soft { color: var(--site-gray); }
-@media (max-width: 980px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 620px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-grid { grid-template-columns: minmax(0, 1fr); } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-h1 { font-size: 44px !important; } }
+@media (max-width: 980px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-cols { grid-template-columns: minmax(0, 1fr); } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-h1 { font-size: 44px !important; } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-koll-head { gap: 16px; } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-koll-ic { width: 72px; height: 72px; border-radius: 22px; } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-koll-ic img { width: 46px; height: 46px; } }
 
 /* 11:10 Aven: mehr Abstand nach oben zum Bild, Knall kleiner; graue Satzteile gleich groß wie die schwarzen */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main section.av { padding-top: clamp(150px, 24svh, 260px) !important; }
@@ -6634,4 +6649,4 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kx-wort
 
 /* ===== 21.12.2026 Docs-Start (Stefan): „Nichts Passendes dabei" ohne graue Fläche —
    der Bereich steht direkt auf dem Seitengrund, kein Karten-Hintergrund, kein Schatten. ===== */
-html:not(#_):not(#__):not(#___) .site-scope.site-scope.site-scope main.dn-home .docs-ask { background: transparent !important; box-shadow: none !important; }
+html:not(#_):not(#__):not(#___) .site-scope.site-scope.site-scope main:is(.dn-home, .dn-koll) .docs-ask { background: transparent !important; box-shadow: none !important; }
