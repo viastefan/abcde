@@ -1,20 +1,10 @@
 "use client";
 
-import BrandLogo from "@/components/BrandLogo";
-import { useT } from "@/lib/i18n/client";
-
 /**
- * Bewertungs-Plattformen mit Logo, ohne Zahlen: es stehen nur Links zu den Profilen da,
- * Sterne oder Durchschnitte kommen erst, wenn es echte Bewertungen gibt.
+ * Nur noch der Instagram-Profil-Link: Trustpilot und Google Bewertungen sind
+ * auf Stefans Anweisung (21.12.2026) vorerst von der Website genommen, die
+ * Profile tauchen nirgends auf, bis er sie wieder freigibt.
  */
-export function TrustpilotMark({ size = 22 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      <rect width="24" height="24" rx="4" fill="#00b67a" />
-      <path fill="#fff" d="M12 4.2l2.1 5.3h5.6l-4.5 3.4 1.7 5.5L12 15l-4.9 3.4 1.7-5.5-4.5-3.4h5.6z" />
-    </svg>
-  );
-}
 
 /** Echtes Instagram-Logo: Glyphe von Simple Icons, gefüllt mit dem offiziellen Instagram-Verlauf. */
 export function InstagramMark({ size = 20 }: { size?: number }) {
@@ -35,13 +25,10 @@ export function InstagramMark({ size = 20 }: { size?: number }) {
 }
 
 export default function Bewertungen({ className = "", insta = false }: { className?: string; insta?: boolean }) {
-  const { t } = useT();
+  if (!insta) return null;
   return (
     <div className={`rev ${className}`}>
-      <span className="rev-l">{t("site.rev.t")}</span>
-      <a className="rev-c" href="https://www.trustpilot.com/review/stundello.de" target="_blank" rel="noopener noreferrer nofollow"><TrustpilotMark size={16} /><span>Trustpilot</span></a>
-      <a className="rev-c" href="https://www.google.com/search?q=Stundello+Bewertungen" target="_blank" rel="noopener noreferrer nofollow"><BrandLogo id="google" size={16} label="Google" /><span>{t("site.rev.google")}</span></a>
-      {insta && <a className="rev-c" href="https://www.instagram.com/stundello" target="_blank" rel="noopener noreferrer"><InstagramMark /><span>@stundello</span></a>}
+      <a className="rev-c" href="https://www.instagram.com/stundello" target="_blank" rel="noopener noreferrer"><InstagramMark /><span>@stundello</span></a>
     </div>
   );
 }

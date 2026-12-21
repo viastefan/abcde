@@ -30,7 +30,7 @@ html.dark .site-scope.site-scope.site-scope header.site-head { background: rgb(1
 html.vl-oben:not(.company) .site-scope.site-scope.site-scope header.site-head:not(:has(.site-menu.is-open)) { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.dark .site-scope .site-menu { background: #0b0840 !important; }
 /* Schrift auf dem Verlauf ist weiß oder fast weiß, auch Links und Nebentexte. */
-html.dark .site-scope main .hero-more.hero-more, html.dark .site-scope .site-bar-link.site-bar-link, html.dark .site-scope main .hero-rev .rev-l { color: #fff !important; }
+html.dark .site-scope main .hero-more.hero-more, html.dark .site-scope .site-bar-link.site-bar-link { color: #fff !important; }
 html.dark .site-scope path[fill="#0467DF"] { fill: #6fb1ff; }
 
 /* Anmelden und Einladung: derselbe Verlauf, dunkel mit Schleier für die Schrift. */

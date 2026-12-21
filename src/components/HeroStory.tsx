@@ -1,6 +1,5 @@
 "use client";
 
-import Bewertungen from "@/components/site/Bewertungen";
 import HeroDownload from "./HeroDownload";
 import HeroCards from "./HeroCards";
 import { useEffect, type ReactNode } from "react";
@@ -121,7 +120,6 @@ export default function HeroStory() {
               <HeroDownload className="hero-ap-btn" />
             </div>
             <Link href="/funktionen" prefetch className="site-arrow-link hero-more">{t("site.hero.more")} <span aria-hidden>→</span></Link>
-            <Bewertungen className="hero-rev" />
           </>
         }
       />
