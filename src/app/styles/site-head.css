@@ -5143,16 +5143,16 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-home { --dn-fill: rgba(255,255,255,.085); --dn-inner: rgba(255,255,255,.075); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-h1 { margin: 0 auto; max-width: 12ch; font-size: clamp(46px, 7.4vw, 96px) !important; line-height: 1.03 !important; font-weight: 800 !important; letter-spacing: -.045em !important; color: var(--color-ink); text-wrap: balance; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-h1 span { color: var(--site-gray); }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-search { max-width: 620px; width: 100%; height: 60px; margin: clamp(26px, 3vw, 40px) auto 0; padding: 0 16px 0 24px; border: 0; border-radius: 999px; background: var(--dn-fill); font-size: 18px; font-weight: 650; color: var(--site-gray); }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-n { margin: 16px 0 0; font-size: 16px; font-weight: 650; color: var(--site-gray); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-search { max-width: 620px; width: 100%; height: 60px; margin: 16px auto 0; padding: 0 16px 0 24px; border: 0; border-radius: 999px; background: var(--dn-fill); font-size: 18px; font-weight: 560; color: var(--site-gray); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-n { margin: clamp(26px, 3vw, 40px) 0 0; font-size: 16px; font-weight: 560; color: var(--site-gray); text-align: center; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-grid { margin-top: clamp(48px, 6vw, 80px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; text-align: left; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-tile { display: flex; flex-direction: column; padding: clamp(24px, 2.6vw, 32px); border-radius: clamp(22px, 2.6vw, 30px); background: var(--dn-fill); scroll-margin-top: 110px; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-tile img { width: 72px; height: 72px; object-fit: contain; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-t { margin: 26px 0 0; font-size: clamp(25px, 2.3vw, 30px) !important; line-height: 1.1 !important; font-weight: 800 !important; letter-spacing: -.034em !important; color: var(--color-ink); text-wrap: balance; overflow-wrap: anywhere; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-t a { color: inherit; text-decoration: none; }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-b { margin: 10px 0 0; font-size: var(--ty-t2) !important; line-height: 1.42 !important; font-weight: 640 !important; letter-spacing: -.012em !important; color: var(--site-gray); }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-b { margin: 10px 0 0; font-size: var(--ty-t2) !important; line-height: 1.42 !important; font-weight: 620 !important; letter-spacing: -.012em !important; color: var(--site-gray); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-tile ul { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-tile li a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 14px; background: var(--dn-inner); font-size: 16px; font-weight: 720; letter-spacing: -.012em; color: var(--color-ink); text-decoration: none; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-tile li a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 14px; background: var(--dn-inner); font-size: 16px; font-weight: 650; letter-spacing: -.012em; color: var(--color-ink); text-decoration: none; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-tile li a:hover { color: var(--site-link); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-home .docs-ask { margin-top: clamp(72px, 9vw, 120px); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-home .docs-ask-h { margin: 0 auto; max-width: 20ch; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.1; font-weight: 800; letter-spacing: -.034em; color: var(--color-ink); text-wrap: balance; }
@@ -6631,3 +6631,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kx-wort
    Box wächst per padding-bottom um die Unterlänge, negatives margin-bottom gleicht exakt aus —
    keine Positions- oder Layoutänderung. ===== */
 .finale .lg-wd { padding-bottom: .16em; margin-bottom: -.16em; }
+
+/* ===== 21.12.2026 Docs-Start (Stefan): „Nichts Passendes dabei" ohne graue Fläche —
+   der Bereich steht direkt auf dem Seitengrund, kein Karten-Hintergrund, kein Schatten. ===== */
+html:not(#_):not(#__):not(#___) .site-scope.site-scope.site-scope main.dn-home .docs-ask { background: transparent !important; box-shadow: none !important; }

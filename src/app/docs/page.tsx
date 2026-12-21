@@ -5,7 +5,7 @@ import { SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome"
 import SiteChat from "@/components/SiteChat";
 import { ALL_DOC_PAGES, DOC_GROUPS, pageSearchText } from "@/lib/docs";
 import DocsAsk from "@/components/site/DocsAsk";
-import DocsSearch, { DocsSearchButton } from "@/components/site/DocsSearch";
+import DocsSearch, { DocsSearchField } from "@/components/site/DocsSearch";
 
 export const metadata: Metadata = {
   title: `Docs — ${BRAND.name}`,
@@ -32,8 +32,8 @@ export default function DocsPage() {
         <h1 className="dn-h1">
           Wie können wir <span>helfen?</span>
         </h1>
-        <DocsSearchButton className="dn-search" label="Docs durchsuchen" />
         <p className="dn-n">{ALL_DOC_PAGES.length} Artikel in {DOC_GROUPS.length} Kollektionen</p>
+        <DocsSearchField className="dn-search" label="Docs durchsuchen" />
 
         <div className="dn-grid">
           {DOC_GROUPS.map((g) => (
