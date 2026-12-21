@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Iris from "@/components/Iris";
 import { useT } from "@/lib/i18n/client";
 
@@ -37,12 +37,16 @@ export default function FaqListe({ groups }: { groups: FaqGruppe[] }) {
   const [denkt, setDenkt] = useState(false);
   const [antwort, setAntwort] = useState<{ q: string; a: string } | "keine" | null>(null);
   const listeRef = useRef<HTMLDivElement>(null);
-  // Platzhalter je Breite: zwei Felder (lang/kurz), die CSS-Media-Query in
-  // site-head.css zeigt das passende. Der fruehere JS-Tausch per matchMedia
-  // griff erst nach der Hydration — erster Paint und Screenshots zeigten die
-  // lange, am Senden-Knopf abgeschnittene Fassung (Befund 21.12.2026).
-  // Die lange Fassung bleibt in beiden Faellen das aria-label.
-  const tippen = (e: React.ChangeEvent<HTMLInputElement>) => { setFrage(e.target.value); if (antwort) setAntwort(null); };
+  // Schmale Bildschirme: kurzer Platzhalter, der lange wurde am Senden-Knopf
+  // abgeschnitten (Befund 21.12.2026). Die lange Fassung bleibt das aria-label.
+  const [schmal, setSchmal] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 760px)");
+    const sync = () => setSchmal(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const alle = useMemo(() => groups.flatMap((g, gi) => g.items.map((it) => ({ ...it, gi, w: worte(it.q + " " + it.q + " " + it.a) }))), [groups]);
 
@@ -80,18 +84,9 @@ export default function FaqListe({ groups }: { groups: FaqGruppe[] }) {
       <form className={`fq-ask${denkt ? " is-denkt" : ""}`} onSubmit={fragen}>
         <span className="fq-iris" aria-hidden><Iris state={denkt ? "reasoning" : "idle"} size={30} tone="blau" /></span>
         <input
-          className="fq-in-lang"
           value={frage}
-          onChange={tippen}
-          placeholder={tx("ph")}
-          aria-label={tx("ph")}
-          enterKeyHint="send"
-        />
-        <input
-          className="fq-in-kurz"
-          value={frage}
-          onChange={tippen}
-          placeholder={tx("phk")}
+          onChange={(e) => { setFrage(e.target.value); if (antwort) setAntwort(null); }}
+          placeholder={schmal ? tx("phk") : tx("ph")}
           aria-label={tx("ph")}
           enterKeyHint="send"
         />
