@@ -11,6 +11,8 @@ const gueltig = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || v.repl
 /**
  * Kontaktformular (Stefan, 19.12.2026): ruhig und modern wie bei Forma SI. Geht an dieselbe
  * Stelle wie der Chat (/api/leads), Bestätigung ohne Kreis um den Haken.
+ * Felder seit 21.12.2026: Beschriftung steht im Feld und wandert beim Tippen klein nach oben
+ * (Stefan: nie mehr Label über dem Feld), Felder breit und hoch, Fokus in Stundello-Blau.
  */
 export default function KontaktFormular() {
   const { t } = useT();
@@ -56,15 +58,15 @@ export default function KontaktFormular() {
         <div>{THEMEN.map((id) => <button key={id} type="button" aria-pressed={thema === id} onClick={() => setThema(id)}>{t(`site.chat.topic.${id}`)}</button>)}</div>
       </fieldset>
       <div className="kf-zwei">
-        <label><span>{t("site.kf.name")}</span><input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} /></label>
-        <label><span>{t("site.kf.firma")}</span><input value={firma} onChange={(e) => setFirma(e.target.value)} autoComplete="organization" maxLength={80} /></label>
+        <label className="kf-feld"><input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} placeholder=" " aria-label={t("site.kf.name")} /><span className="kf-label">{t("site.kf.name")}</span></label>
+        <label className="kf-feld"><input value={firma} onChange={(e) => setFirma(e.target.value)} autoComplete="organization" maxLength={80} placeholder=" " aria-label={t("site.kf.firma")} /><span className="kf-label">{t("site.kf.firma")}</span></label>
       </div>
-      <label><span>{t("site.kf.kontakt")}</span><input value={kontakt} onChange={(e) => setKontakt(e.target.value)} autoComplete="email" inputMode="email" maxLength={120} /></label>
+      <label className="kf-feld"><input value={kontakt} onChange={(e) => setKontakt(e.target.value)} autoComplete="email" inputMode="email" maxLength={120} placeholder=" " aria-label={t("site.kf.kontakt")} /><span className="kf-label">{t("site.kf.kontakt")}</span></label>
       <fieldset className="kf-wahl">
         <legend>{t("site.kf.team")}</legend>
         <div>{TEAM.map((id) => <button key={id} type="button" aria-pressed={team === id} onClick={() => setTeam(team === id ? "" : id)}>{id}</button>)}</div>
       </fieldset>
-      <label><span>{t("site.kf.text")}</span><textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={1200} /></label>
+      <label className="kf-feld kf-feld--text"><textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={1200} placeholder=" " aria-label={t("site.kf.text")} /><span className="kf-label">{t("site.kf.text")}</span></label>
       {(hinweis || stand === "fehler") && <p className="kf-hinweis" role="alert">{hinweis || t("site.chat.failed")}</p>}
       <div className="kf-fuss">
         <button type="submit" className="kf-senden" disabled={stand === "sendet"}>{stand === "sendet" ? t("site.kf.sendet") : t("site.kf.senden")}</button>

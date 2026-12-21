@@ -828,6 +828,8 @@ export const SITE_DE: Dict = {
   "site.kontakt.f3.link": "So sichern wir das →",
   "site.kontakt.testH2": "Oder erst selbst testen.",
   "site.kontakt.testText": "Stundello startet kostenlos im Browser. Oft beantwortet das die meisten Fragen schon.",
+  "site.kontakt.orte.h2": "Für Teams in ganz Deutschland.",
+  "site.kontakt.orte.text": "Von Hamburg bis München: Pläne, Zeiten und Nachweise laufen überall gleich. Gehostet in Deutschland, betreut von Stefan und Ramon persönlich.",
 
   ...TARIF_DE,
 

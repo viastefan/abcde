@@ -6,6 +6,7 @@ import SiteChat from "@/components/SiteChat";
 import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
 import { KontaktWege } from "@/components/KontaktActions";
 import KontaktFormular from "@/components/site/KontaktFormular";
+import StandorteKarte from "@/components/site/StandorteKarte";
 import { getServerT } from "@/lib/i18n/server";
 import { SITE_URL } from "@/lib/siteurl";
 
@@ -91,6 +92,8 @@ export default async function KontaktPage() {
               <KontaktWege />
             </div>
           </section>
+
+          <StandorteKarte />
 
           <section className="kw-fakten">
             {FAKTEN.map((f) => (
