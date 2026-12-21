@@ -1821,9 +1821,11 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 .dark .site-scope main .vr-card.is-on { background: rgba(255,255,255,.08); }
 .site-scope main .vr-thumb { position: relative; flex: 0 0 84px; aspect-ratio: 16 / 10; border-radius: 4px; overflow: hidden; background: #ececf0; }
 .site-scope main .vr-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
-.site-scope main .vr-tbar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.4); }
-.site-scope main .vr-tbar b { background: #0a60e8; }
-.dark .site-scope main .vr-tbar b { background: #6ca8ff; }
+/* Ladebalken an der Unterkante jedes Vorschaubilds (Stefan, 20.12.2026): 4 px, Markenverlauf Blau → Türkis,
+   folgt über overflow:hidden der Thumb-Rundung; der Füllstand gleitet zwischen den timeupdate-Schritten. */
+.site-scope main .vr-tbar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.4); }
+.site-scope main .vr-tbar b { background: linear-gradient(90deg, #0a60e8, #26cfd4); transition: transform .3s linear; }
+.dark .site-scope main .vr-tbar b { background: linear-gradient(90deg, #6ca8ff, #26cfd4); }
 .site-scope main .vr-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .site-scope main .vr-tx strong { font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; }
 .site-scope main .vr-t { font-size: 12.5px; line-height: 1.3; opacity: .62; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

@@ -214,7 +214,10 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
               <button key={v.id} type="button" role="tab" aria-selected={i === sel} className={`vr-card${i === sel ? " is-on" : ""}`} onClick={() => wahl(i)}>
                 <span className="vr-thumb">
                   <img src={v.poster ?? v.shot} alt="" loading="lazy" draggable={false} />
-                  {i === sel && <span className="vr-tbar"><b style={{ transform: `scaleX(${p})` }} /></span>}
+                  {/* Ladebalken an jedem Vorschaubild (Stefan, 20.12.2026, Story-Muster): schon gelaufene voll,
+                      das aktive füllt sich mit der echten Abspielzeit (zeit aus onTimeUpdate), kommende leer.
+                      Am Ende wechselt onEnded weiter, der nächste Balken startet bei null. */}
+                  <span className="vr-tbar" aria-hidden><b style={{ transform: `scaleX(${i < sel ? 1 : i === sel ? p : 0})` }} /></span>
                 </span>
                 <span className="vr-tx">
                   <strong>{t(`site.vid.${v.tx ?? v.id}.h`)}</strong>
