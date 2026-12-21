@@ -5,7 +5,7 @@ import { SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome"
 import SiteChat from "@/components/SiteChat";
 import { ALL_DOC_PAGES, DOC_GROUPS, pageSearchText } from "@/lib/docs";
 import DocsAsk from "@/components/site/DocsAsk";
-import DocsSearch, { DocsSearchButton } from "@/components/site/DocsSearch";
+import DocsSearch, { DocsSearchField } from "@/components/site/DocsSearch";
 
 export const metadata: Metadata = {
   title: `Docs — ${BRAND.name}`,
@@ -20,8 +20,9 @@ const ICO: Record<string, string> = {
 };
 
 /**
- * Docs-Start im neuen Stil (Stefan, 17.12.2026): zweifarbige Überschrift, große Suche,
- * Kollektionen als ruhige Flächen mit 3D-Icon, Artikel als Liste, keine Linien.
+ * Docs-Start wie ein Hilfe-Center (Stefan, 17.12.2026, Umbau 21.12.2026 nach OpenAI-Vorbild):
+ * große Such-Pille, darunter „Alle Kollektionen" als ruhige Karten (Icon-Kachel links —
+ * hell: heller Systemton, dunkel: Navy —, Titel und Teaser rechts), Artikel erst auf der Kollektions-Seite als ruhige Zeilen.
  */
 export default function DocsPage() {
   const index = ALL_DOC_PAGES.map((x) => ({ slug: x.slug, title: x.title, group: x.group.title, intro: x.intro, text: pageSearchText(x) }));
@@ -32,24 +33,22 @@ export default function DocsPage() {
         <h1 className="dn-h1">
           Wie können wir <span>helfen?</span>
         </h1>
-        <DocsSearchButton className="dn-search" label="Docs durchsuchen" />
         <p className="dn-n">{ALL_DOC_PAGES.length} Artikel in {DOC_GROUPS.length} Kollektionen</p>
+        <DocsSearchField className="dn-search" label="Nach Artikeln suchen" />
 
-        <div className="dn-grid">
+        <h2 className="dn-sec">Alle Kollektionen</h2>
+        <div className="dn-cols">
           {DOC_GROUPS.map((g) => (
-            <section key={g.id} id={g.id} className="dn-tile">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="dn-ic-h" src={`/icons3d/${ICO[g.id] ?? "home"}.png`} alt="" width={72} height={72} draggable={false} />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="dn-ic-d" src={`/icons3d/dunkel/${ICO[g.id] ?? "home"}.png`} alt="" width={72} height={72} draggable={false} loading="lazy" />
-              <h2 className="dn-t"><Link href={`/docs/${g.pages[0].slug}`}>{g.title}</Link></h2>
-              <p className="dn-b">{g.blurb}</p>
-              <ul>
-                {g.pages.map((p) => (
-                  <li key={p.slug}><Link href={`/docs/${p.slug}`}>{p.title}</Link></li>
-                ))}
-              </ul>
-            </section>
+            <Link key={g.id} href={`/docs/kollektion/${g.id}`} className="dn-col">
+              <span className="dn-col-ic">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/icons3d/dunkel/${ICO[g.id] ?? "home"}.png`} alt="" width={44} height={44} draggable={false} />
+              </span>
+              <span className="dn-col-tx">
+                <span className="dn-col-t">{g.title}</span>
+                <span className="dn-col-b">{g.blurb}</span>
+              </span>
+            </Link>
           ))}
         </div>
 
