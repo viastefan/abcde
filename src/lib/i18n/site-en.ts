@@ -713,6 +713,7 @@ export const SITE_EN: Dict = {
   "site.footer.register": "Sign up",
   "site.footer.impressum": "Legal notice (German)",
   "site.footer.datenschutz": "Privacy policy (German)",
+  "site.footer.agb": "Terms (German)",
     "site.ck.title": "We value your privacy",
     "site.ck.text": "No ad trackers. Only with your consent do we measure anonymously how the website is used.",
     "site.ck.privacy": "Privacy",

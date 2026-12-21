@@ -139,14 +139,14 @@ export default function DatenschutzPage() {
   return (
     <div className={siteScopeClass}>
       <SiteHeader />
-    <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
+    <main className="legal-main mx-auto w-full max-w-3xl px-4 sm:px-6">
 
       <PageHero
-        title="Datenschutz."
+        title="Datenschutz"
         text="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 16. Dezember 2026."
       />
 
-      <section className="mt-14 max-w-3xl sm:mt-16">
+      <section className="mt-10 w-full sm:mt-14">
         {sections.map((s) => (
           <article key={s.title} className="border-t border-divider py-9 first:border-t-0 first:pt-0">
             <h2 className="text-2xl font-bold tracking-tight">{s.title}</h2>

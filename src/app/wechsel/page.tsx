@@ -66,7 +66,7 @@ export default async function WechselPage() {
         <SiteUmzug cta={false} />
 
         {/* Der Wechsel-Check, live: links der Ablauf, rechts der Import mit Beispieldaten. */}
-        <section className="py-20 sm:py-28">
+        <section className="wx-sek">
           <LiveReveal className="wx-split">
             <div className="lv-copy">
               <h2>{t("site.wx.check.h2")}</h2>
@@ -79,7 +79,7 @@ export default async function WechselPage() {
           </LiveReveal>
         </section>
 
-        <section className="py-16 sm:py-24">
+        <section className="wx-sek">
           <h2 className="max-w-3xl">{t("site.wx.moves.h2")}</h2>
           <p className="mt-5 max-w-2xl text-soft">{t("site.wx.moves.text")}</p>
           <div className="wx-cards is-3 mt-12">
@@ -99,7 +99,7 @@ export default async function WechselPage() {
           <img src="/photos/team-buero.jpg" alt={t("site.wx.photoAlt")} loading="lazy" />
         </figure>
 
-        <section className="py-20 sm:py-28">
+        <section className="wx-sek">
           <h2 className="max-w-3xl">{t("site.wx.steps.h2")}</h2>
           <ol className="wx-steps mt-12">
             {[1, 2, 3].map((n) => (
@@ -112,7 +112,7 @@ export default async function WechselPage() {
           </ol>
         </section>
 
-        <section className="pb-16 sm:pb-24">
+        <section className="wx-sek-ende">
           <h2 className="max-w-3xl">{t("site.wx.honest.h2")}</h2>
           <div className="wx-cards is-3 mt-12">
             {[1, 2, 3].map((n) => (

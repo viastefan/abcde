@@ -718,6 +718,7 @@ export const SITE_DE: Dict = {
   "site.footer.register": "Registrieren",
   "site.footer.impressum": "Impressum",
   "site.footer.datenschutz": "Datenschutz",
+  "site.footer.agb": "AGB",
     "site.ck.title": "Wir schätzen deine Privatsphäre",
     "site.ck.text": "Keine Werbe-Tracker. Nur mit deiner Zustimmung messen wir anonym, wie die Website genutzt wird.",
     "site.ck.privacy": "Datenschutz",

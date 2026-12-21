@@ -196,7 +196,10 @@
 .wx-step { border-radius: 28px; padding: 26px; background: var(--color-fill); }
 .wx-n { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: var(--color-ink); color: var(--color-paper); font-size: 16px; font-weight: 800; }
 .wx-step h3, .wx-card h3 { margin-top: 18px; font-size: 22px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; }
-.wx-step p, .wx-card p { margin-top: 8px; font-size: 16px; line-height: 1.55; font-weight: 600; color: var(--color-soft); }
+.wx-step p, .wx-card p { margin-top: 8px; font-size: var(--ty-t2); line-height: 1.45; letter-spacing: -.012em; font-weight: 620; color: var(--color-soft); }
+/* Wechsel: Sektions-Rhythmus wie Startseite (Angleichung 21.12.) */
+.wx-sek { padding: var(--sec) 0; }
+.wx-sek-ende { padding-bottom: var(--sec); }
 .wx-cards { display: grid; gap: 14px; }
 @media (min-width: 640px) { .wx-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .wx-cards.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
