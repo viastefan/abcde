@@ -21,13 +21,13 @@ export const metadata: Metadata = {
     url: "/unternehmen",
     siteName: BRAND.name,
     title: `Unternehmen — ${BRAND.name}`,
-    description: "Wer hinter Stundello steht: ein kleines Team aus Bayern, das Schichtplanung für Reinigungsfirmen baut und selbst betreut.",
+    description: "Wer hinter Stundello steht: ein inhabergeführtes Team aus Bayern, das Schichtplanung für Reinigungsfirmen entwickelt und betreut.",
     images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
 const GRUND = [
-  { n: "01", ic: "team", t: "Persönliche Betreuung", p: "Stefan entwickelt Stundello, Ramon betreut die Betriebe. Du erreichst uns direkt, ohne Callcenter." },
+  { n: "01", ic: "team", t: "Persönliche Betreuung", p: "Entwicklung und Betreuung verantworten Stefan Dirnberger und Ramon Dehner persönlich. Anfragen landen nicht im Callcenter, sondern direkt bei den Verantwortlichen." },
   { n: "02", ic: "freigabe", t: "Nichts ohne dein Ja", p: "Aven schlägt vor, prüft Konflikte und wartet. Erst deine Freigabe macht einen Plan gültig." },
   { n: "03", ic: "schluessel", t: "Daten in Deutschland", p: "Gehostet in Frankfurt, verarbeitet nach DSGVO. Löschen geht jederzeit." },
   { n: "04", ic: "zauber", t: "Kostenlos anfangen", p: "Der Einstieg ist kostenlos und ohne Demo-Termin möglich. Berechnet wird nur, wer im Einsatz arbeitet." },
@@ -60,12 +60,12 @@ const BAND: [string, string][] = [
   ["Bayern", "Sitz und Team"],
   ["Seit 2018", "Web und Software"],
   ["Frankfurt", "Daten in Deutschland"],
-  ["2 Personen", "Entwicklung und Betreuung"],
+  ["Inhabergeführt", "Entwicklung und Betreuung"],
 ];
 
 const TEAM = [
-  { name: "Stefan Dirnberger", rolle: "Gründer, Konzeption und Entwicklung", src: "/images/stefan-480w.webp", pos: "50% 22%" },
-  { name: "Ramon Dehner", rolle: "Betreuung der Firmen und technischer Support", src: "/images/ramon-960w.webp", pos: "50% 30%" },
+  { name: "Stefan Dirnberger", rolle: "Gründer und Inhaber — Konzeption und Produktentwicklung", src: "/images/stefan-480w.webp", pos: "50% 22%" },
+  { name: "Ramon Dehner", rolle: "Leitung Kundenbetreuung und technischer Support", src: "/images/ramon-960w.webp", pos: "50% 30%" },
 ];
 
 const jsonLd = {
@@ -97,7 +97,7 @@ export default function UnternehmenPage() {
                     <img key={p.name} src={p.src} alt="" width={96} height={96} style={{ objectPosition: p.pos }} />
                   ))}
                 </span>
-                <span className="un-koepfe-tx"><b>Stefan und Ramon</b>Persönlich für dich da, rund um die Uhr erreichbar.</span>
+                <span className="un-koepfe-tx"><b>Stefan und Ramon</b>Gründer und Leitung von Stundello — persönlich ansprechbar für deinen Betrieb.</span>
               </a>
               <div className="un-acts">
                 <Link href="/kontakt" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[15px] font-bold">Mit uns sprechen</Link>
@@ -163,7 +163,7 @@ export default function UnternehmenPage() {
           </section>
 
           <section className="un-sek un-rein" id="team">
-            <h2>Das Team. <span>Menschen entscheiden, Aven unterstützt.</span></h2>
+            <h2>Das Team.</h2>
             <div className="un-team3">
               {TEAM.map((p) => (
                 <article key={p.name} className="un-mensch">
