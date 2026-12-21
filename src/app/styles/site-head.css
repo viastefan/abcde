@@ -6861,3 +6861,20 @@ html:not(#_):not(#__):not(#___) .site-scope.site-scope.site-scope main:is(.dn-ho
 .site-scope .rg-grid .rg-ic[src*="geld"] { margin-left: -20px; }
 .site-scope .rg-grid .un-karte h3 { margin-top: 14px; height: 54px; height: 2lh; flex: none; }
 @media (max-width: 520px) { .site-scope .rg-grid .un-karte { min-height: 300px; } }
+
+/* ===== 21.12.2026 (Stefan): Unternehmen — Schrift penibel ans Startseiten-System angeglichen.
+   Befund per Computed-Style-Messung (1440, hell): Familie ist seitenweit Manrope (System-Schrift,
+   154/154 Textelemente). Startseite: H1 61.92px/620/ls −0.035em/lh 1.04; H2 66.24px/620/−0.034em/1.09;
+   kleine H3 24px/620/−0.03em/1.18. Unternehmen wich ab: H1 nur 47.52px (eigene clamp-Regel),
+   Karten-H3 20.88px/−0.024em/1.28, Team-Namen-H3 18px (mobil 14.5px). Die Unternehmen-H2
+   sprang je nach CSS-Ladereihenfolge zwischen 40px und dem Systemwert 66.24px und ist
+   hier fest auf var(--ty-h2) fixiert. ===== */
+html:not(#_) .site-scope main .un h1 { font-size: clamp(40px, 4.3vw, 62px) !important; letter-spacing: -.035em; line-height: 1.04; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .un h2 { font-size: var(--ty-h2) !important; letter-spacing: -.034em !important; line-height: 1.09 !important; font-weight: 620; }
+html:not(#_) .site-scope main .un h3 { font-size: 24px; letter-spacing: -.03em !important; line-height: 1.18; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .un-mensch h3 { font-size: 24px !important; letter-spacing: -.03em !important; line-height: 1.18; }
+@media (max-width: 699px) {
+  html:not(#_) .site-scope main .un h1 { font-size: clamp(40px, 11.6vw, 52px) !important; line-height: 1.04; }
+  html:not(#_) .site-scope main .un h3 { font-size: 20px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .un-mensch h3 { font-size: 20px !important; }
+}
