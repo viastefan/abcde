@@ -5498,6 +5498,9 @@ html:not(#_) .site-scope main .hero-aven { display: inline-flex; vertical-align:
 .site-scope .un h1 span, .site-scope .un h2 span { color: var(--site-gray); }
 .site-scope .un-lead { margin-top: 20px; max-width: 30em; font-size: 19px; line-height: 1.5; font-weight: 580; color: var(--site-soft, var(--color-soft)); }
 .site-scope .un-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 30px; }
+/* 21.12.2026 (Stefan): „Das Team"-Link im Unternehmen-Hero ohne den Szenen-Abstand von oben
+   (margin-top: 18px aus der Basisregel in ki.css), damit er auf der Linie des Buttons sitzt. */
+.site-scope .un-acts .site-arrow-link { margin-top: 0; }
 .site-scope .un-bilder { position: relative; height: clamp(300px, 34vw, 460px); }
 .site-scope .un-bild { position: absolute; width: 58%; height: 86%; object-fit: cover; border-radius: 6px; box-shadow: 0 30px 60px -30px rgba(13, 23, 66, .45); }
 .site-scope .un-b0 { left: 0; top: 0; z-index: 2; }
