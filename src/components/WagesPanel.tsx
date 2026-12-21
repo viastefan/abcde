@@ -1,5 +1,6 @@
 "use client";
 
+import SubFilter from "./SubFilter";
 import { useCallback, useEffect, useState } from "react";
 import Sheet from "./Sheet";
 import Protection, { AmendForm } from "./Protection";
@@ -162,7 +163,14 @@ function LeadWages({
 
   return (
     <div className={className}>
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <SubFilter
+        label={f.t("cal.month")}
+        value={month}
+        base="__"
+        options={data.months.map((m) => ({ id: m, label: f.monthName(m) }))}
+        onPick={onMonth}
+        fallback={
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {data.months.map((m) => (
           <button
             key={m}
@@ -174,6 +182,8 @@ function LeadWages({
           </button>
         ))}
       </div>
+        }
+      />
 
       <div className="mt-6">
         <p className="text-[15px] font-semibold text-soft">{f.t("wages.gross", { month: f.monthName(month) })}</p>

@@ -74,6 +74,7 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
     links: [
       { href: "/impressum", label: "site.footer.impressum" },
       { href: "/datenschutz", label: "site.footer.datenschutz" },
+      { href: "/agb", label: "site.footer.agb" },
     ],
   },
 ];
@@ -185,8 +186,19 @@ export { PhoneShot } from "@/components/PhoneShot";
  * IRIS-Bühne (FinaleBand). Die früheren Titel-/Text-Props werden
  * nicht mehr verwendet.
  */
-export function CtaBand(_props: { title?: string; text?: string }) {
-  void _props;
+export function CtaBand(_props: { title?: string; text?: string; variant?: "reinigung" }) {
+  void _props.title;
+  void _props.text;
+  if (_props.variant === "reinigung") {
+    return (
+      <FinaleBand
+        reinigung
+        introKey="site.gr.finale.intro"
+        ctaKey="site.gr.switch.btn"
+        ctaHref="/wechsel"
+      />
+    );
+  }
   return (
     <SiteBanner />
   );

@@ -10,7 +10,5 @@
         <item name="colorPrimary">@color/schifta_blue</item>
         <item name="colorAccent">@color/schifta_blue</item>
         <item name="android:colorBackground">@color/paper</item>
-        <!-- Startbild immer weiß mit dem blauen S, auch im Dunkeln (Stefan, 19.12.2026). -->
-        <item name="android:windowSplashScreenBackground" tools:targetApi="31">#FFFFFF</item>
     </style>
 </resources>

@@ -1,5 +1,6 @@
 "use client";
 
+import { WordLoader } from "./Logo";
 import { useCallback, useEffect, useState } from "react";
 import { INVITE_EVENT, INVITES_CHANGED_EVENT } from "./InviteSheet";
 
@@ -72,7 +73,7 @@ function InviteDetail({ email, version }: { email: string; version: string }) {
     return () => { off = true; };
   }, [email, version]);
   if (failed) return <p className="tp-facts-wait">Einzelheiten gerade nicht verfügbar.</p>;
-  if (!d) return <p className="tp-facts-wait">Lädt …</p>;
+  if (!d) return <WordLoader />;
   const facts: [string, string][] = [
     ["E-Mail", email],
     ["Worüber", d.via === "konto" ? "E-Mail, Anmeldung mit Code" : "E-Mail mit Einladungslink"],

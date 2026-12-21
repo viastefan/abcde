@@ -88,7 +88,7 @@ export default function MoneyOverview() {
           <p className="mt-1.5 text-[14px] text-faint">Offen · {t.openCount}</p>
         </div>
         <div className="rounded-card bg-white p-3.5 ring-1 ring-line">
-          <p className={`text-[20px] font-bold leading-none tabular-nums tracking-tight ${t.overdueCount ? "text-danger" : ""}`}>
+          <p className={`text-[20px] font-bold leading-none tabular-nums tracking-tight ${t.overdueCount ? "is-plain text-danger" : ""}`}>
             {formatEuro(t.overdueSum)}
           </p>
           <p className="mt-1.5 text-[14px] text-faint">Überfällig · {t.overdueCount}</p>

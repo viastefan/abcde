@@ -273,6 +273,8 @@ export const APP_RU: Dict = {
   "jo.hello": "Поздороваться",
   "jo.later": "Позже",
   "in.all": "Все",
+  "in.kind": "Тип",
+  "common.loading": "Загрузка",
   "in.requests": "Заявки",
   "in.shifts": "Смены",
   "in.team": "Команда",

@@ -355,7 +355,7 @@ h4,
 
 .wordmark { display: inline-flex !important; align-items: center; gap: .34em; line-height: 1; color: var(--color-ink); user-select: none; white-space: nowrap; }
 .wordmark > img { width: auto; height: 1.62em; max-width: none; flex: none; }
-.wordmark > i { display: block; height: .84em; aspect-ratio: 1000 / 163.7; background: currentColor; -webkit-mask: url(/brand/stundello-wort.svg) center / 100% 100% no-repeat; mask: url(/brand/stundello-wort.svg) center / 100% 100% no-repeat; }
+.wordmark > svg.wort { display: block; height: .84em; width: auto; max-width: none; flex: none; }
 .word-load i { display: inline-block; font-style: normal; animation: word-hop 1.9s ease-in-out infinite; }
 @keyframes word-hop { 0%, 48%, 100% { transform: none; } 24% { transform: translateY(-.1em); } }
 @keyframes splash-in { from { opacity: 1; } to { opacity: 1; } }
@@ -364,8 +364,6 @@ h4,
 .welcome-splash { display: none; }
 .welcome-name { color: #c9ced9; } .dark .welcome-name { color: #27325a; }
 html.is-welcome .welcome-splash { display: flex; }
-/* Start immer weiß mit dem blauen S, auch im Dunkeln (Stefan, 19.12.2026). */
-.welcome-splash .ll-weiss { display: none !important; } .welcome-splash .ll-farbe { display: block !important; } .welcome-splash .welcome-name { color: #c9ced9 !important; }
 .splash-out { transition: transform .42s cubic-bezier(.5,0,.9,.4); transform: scale(1.12); }
 .splash-in { animation: splash-in .2s cubic-bezier(.22, 1, .36, 1) both; }
 @media (prefers-reduced-motion: reduce) {
@@ -661,10 +659,93 @@ html.is-welcome .welcome-splash { display: flex; }
   color: #060916;
 }
 .dark .site-scope {
-  --color-paper: #01030a;
-  --color-fill: #070c1a;
-  --color-line: #131c32;
-  --color-divider: #050911;
+  --color-paper: #070d38;
+  --color-fill: #16215f;
+  --color-line: #2a3484;
+  --color-divider: #0a0f3d;
+  --color-primary-soft: #1a2470;
+  --color-primary-faint: #111a52;
+  --color-secondary-soft: #1c2672;
+}
+
+/* DARK-BLAU-TEST (20.12.2026, nur Vorschau): Der Dark Mode der Website
+   baut auf dem Blau der Arbeitsvertrag-Karte auf — tiefes Indigo
+   #252482 über Navy #0D1448, Türkis #1A6C92 / #154A76 nur als sanfter
+   Schimmer. Ersetzt NUR an der Website-Farbwelt: die fixe Hintergrund-
+   Ebene (::before statt des Marken-Verlaufs --st-dark), der Schleier
+   darüber, der HTML-Grund, das Kopf-Glas und die zentralen dunklen
+   Kartenflächen. AUSSCHLIESSLICH Farbwerte — Abstände, Größen,
+   Typografie, Layout und der Light Mode bleiben unverändert. */
+/* Ruhige Grundebene der ganzen Seite: gleiche Bauform wie bisher,
+   Farbtöne auf das Karten-Blau umgesetzt (Violett → Indigo #252482,
+   Mittelblau → #154A76, Türkis → #1A6C92, Grund → #060A33). */
+html.dark:not(.company):has(.site-scope)::before {
+  background:
+    radial-gradient(55% 42% at 88% 12%, rgba(37, 36, 130, .45) 0%, rgba(37, 36, 130, 0) 70%),
+    radial-gradient(50% 44% at 4% 58%, rgba(21, 74, 118, .38) 0%, rgba(21, 74, 118, 0) 70%),
+    radial-gradient(60% 40% at 62% 108%, rgba(26, 108, 146, .32) 0%, rgba(26, 108, 146, 0) 70%),
+    radial-gradient(40% 30% at 8% 6%, rgba(37, 36, 130, .35) 0%, rgba(37, 36, 130, 0) 70%),
+    #060a33;
+}
+/* Kopf- und Fuß-Ebene (bisher der Marken-Verlauf --st-dark): jetzt der
+   Verlauf der Arbeitsvertrag-Karte — Indigo oben, Navy in der Mitte,
+   Türkis-Schimmer unten rechts. */
+html.dark:not(.company) .site-scope::before {
+  background:
+    radial-gradient(52% 40% at 88% 100%, rgb(26 108 146 / .6) 0%, rgb(26 108 146 / .3) 45%, rgb(26 108 146 / 0) 78%),
+    radial-gradient(46% 38% at 6% 92%, rgb(21 74 118 / .5) 0%, rgb(21 74 118 / 0) 75%),
+    radial-gradient(58% 48% at 76% 0%, rgb(37 36 130 / .6) 0%, rgb(37 36 130 / 0) 72%),
+    linear-gradient(180deg, rgb(16 20 84) 0%, rgb(13 18 74) 45%, rgb(10 15 62) 100%);
+}
+html.dark:not(.company) .site-scope footer::before {
+  background:
+    radial-gradient(52% 40% at 88% 0%, rgb(26 108 146 / .6) 0%, rgb(26 108 146 / .3) 45%, rgb(26 108 146 / 0) 78%),
+    radial-gradient(46% 38% at 6% 8%, rgb(21 74 118 / .5) 0%, rgb(21 74 118 / 0) 75%),
+    radial-gradient(58% 48% at 76% 100%, rgb(37 36 130 / .6) 0%, rgb(37 36 130 / 0) 72%),
+    linear-gradient(0deg, rgb(16 20 84) 0%, rgb(13 18 74) 45%, rgb(10 15 62) 100%);
+}
+html.dark:has(.site-scope)::after { background: rgb(5 8 40 / .5); }
+html.dark:has(.site-scope) { background-color: #060a33 !important; }
+html.dark .site-scope.site-scope.site-scope header.site-head { background: rgb(15 19 80 / .5) !important; }
+html.dark .site-scope .site-menu { background: #101654 !important; }
+/* Website-Flächen, die bisher den alten Marken-Verlauf trugen, im
+   Dark Mode auf demselben Karten-Blau (Light Mode unberührt). */
+html.dark .site-scope .un-platte,
+html.dark .site-scope .af-box,
+html.dark:not(#_) .site-scope .ps-garantie,
+html.dark:not(#_) .site-scope .ab-los,
+html.dark:not(#_) .site-scope main .mk-radar {
+  background:
+    radial-gradient(52% 40% at 88% 100%, rgb(26 108 146 / .6) 0%, rgb(26 108 146 / .3) 45%, rgb(26 108 146 / 0) 78%),
+    radial-gradient(46% 38% at 6% 92%, rgb(21 74 118 / .5) 0%, rgb(21 74 118 / 0) 75%),
+    radial-gradient(58% 48% at 76% 0%, rgb(37 36 130 / .6) 0%, rgb(37 36 130 / 0) 72%),
+    linear-gradient(180deg, rgb(16 20 84) 0%, rgb(13 18 74) 45%, rgb(10 15 62) 100%);
+}
+/* Zentrale dunkle Karten- und Geräteflächen der Startseite. */
+.dark .site-scope .hero-ap-mac, .dark .site-scope .hero-ap-phone { background: #1a2470; }
+.dark .site-scope .hero-ap-film { background: linear-gradient(160deg, #1a2470, #0a103f); }
+.dark .site-scope .hero-ap-pill { background: rgba(26, 33, 102, .78); }
+.dark .site-scope .hero-card { background: #16215f; }
+.dark .site-scope .hero-card.is-video { background: #1a2470; }
+.dark .site-scope .mac-desk { background: linear-gradient(135deg, #232b7e, #0d1448); }
+.dark .site-scope .mac-aven { background: color-mix(in srgb, #0d1448 86%, transparent); }
+.dark .site-scope .ap { background: #121c5c; }
+.dark .site-scope .ap-lade { background: linear-gradient(100deg, #121c5c 30%, #1a2470 50%, #121c5c 70%) 0 0 / 220% 100%; }
+.dark .site-scope.site-scope .pt .pt-card { background: rgba(22, 33, 95, .97) !important; }
+.dark .site-scope.site-scope main .pt::after { background: rgba(7, 13, 56, .34); }
+@media (max-width: 860px) {
+  .dark .site-scope.site-scope main .pt::after { background: rgba(7, 13, 56, .3); }
+}
+.dark .site-scope.site-scope main .vr-modus { background: rgba(18, 25, 84, .62); }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope main .fsl-card,
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage { background: #0a1145 !important; }
+.dark .site-scope.site-scope main .fsl .bz-stage.bz-stage-admin { background: #101a56 !important; }
+.dark .site-scope.site-scope main .bz-stage { background: #0b1242; }
+.dark .site-scope.site-scope main .bz-win { background: #080d33; }
+.dark .site-scope main .bu-win, .site-scope.dark main .bu-win { background: #101947; }
+.dark .site-scope main .bu-bar, .site-scope.dark main .bu-bar { background: linear-gradient(#1a2470, #131b54); }
+@media (min-width: 861px) {
+  .dark .site-scope.site-scope .sz.sz .sz-right::before, .dark .site-scope.site-scope .sz.sz[data-thema] .sz-right::before { --c1: rgba(26, 108, 146, .2); --c2: rgba(37, 36, 130, .3); --c3: rgba(255, 255, 255, .03); background: radial-gradient(50% 48% at 14% 8%, var(--c1), transparent 72%), radial-gradient(48% 52% at 92% 14%, var(--c2), transparent 72%), #070d38 !important; }
 }
 
 .site-scope h1,
@@ -5429,3 +5510,25 @@ html.has-accent.dark .bg-live.text-white, html.has-accent.dark .bg-live .text-wh
   html.dark body main.au-root.au-web .au-field input, html.dark body main.au-root.au-web .au-social { background: rgba(255,255,255,.06) !important; border-color: rgba(255,255,255,.16) !important; color: #fff !important; }
   html.dark body main.au-root.au-web .au-primary { background: #fff !important; color: #0d1742 !important; }
 }
+
+/* ── Die eine Ladeanzeige (Loader.tsx, Stefan 21.12.2026): Kreis und Wort, überall gleich ── */
+.ld { display: flex; align-items: center; justify-content: center; gap: 11px; color: var(--color-soft); animation: ld-da .35s ease .22s both; }
+.ld.is-inline { display: inline-flex; gap: 0; padding: 0; color: inherit; animation-delay: 0s; }
+.ld-ring { flex: none; color: var(--color-ink); animation: ld-dreh .8s linear infinite; }
+.ld.is-inline .ld-ring { color: currentColor; }
+.ld-word { display: inline-flex; align-items: baseline; font-size: 15.5px; font-weight: 650; letter-spacing: -.01em; background: linear-gradient(100deg, var(--color-soft) 35%, var(--color-ink) 50%, var(--color-soft) 65%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: ld-licht 1.9s linear infinite; }
+.ld-word i { display: inline-flex; gap: 3px; margin-left: 4px; }
+.ld-word i b { width: 3.5px; height: 3.5px; border-radius: 50%; background: var(--color-soft); animation: ld-punkt 1.2s ease-in-out infinite; }
+.ld-word i b:nth-child(2) { animation-delay: .16s; } .ld-word i b:nth-child(3) { animation-delay: .32s; }
+@keyframes ld-da { from { opacity: 0; } }
+@keyframes ld-dreh { to { transform: rotate(360deg); } }
+@keyframes ld-licht { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+@keyframes ld-punkt { 0%, 60%, 100% { opacity: .25; transform: none; } 30% { opacity: 1; transform: translateY(-2.5px); } }
+@media (prefers-reduced-motion: reduce) { .ld-ring { animation-duration: 2.4s; } .ld-word, .ld-word i b { animation: none; } .ld-word { color: var(--color-soft); background: none; } }
+
+/* ── Fehlermeldungen (Stefan, 21.12.2026): ruhiger Kasten in 10 % Rot mit Zeichen, überall gleich ── */
+p.text-danger:not(.is-plain), .err-box { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: 18px; background: color-mix(in srgb, var(--color-danger) 10%, transparent); color: var(--color-danger); font-size: 15px; font-weight: 620; line-height: 1.4; letter-spacing: -.005em; text-align: left; animation: err-da .4s cubic-bezier(.32,.72,0,1) both; }
+p.text-danger:not(.is-plain)::before, .err-box::before { content: ""; flex: none; width: 19px; height: 19px; margin-top: 1px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7.5v5.5M12 16.6v.1'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7.5v5.5M12 16.6v.1'/%3E%3C/svg%3E") center / contain no-repeat; }
+.dark p.text-danger:not(.is-plain), .dark .err-box { color: #ff8f85; background: rgb(255 96 84 / .12); }
+@keyframes err-da { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { p.text-danger:not(.is-plain), .err-box { animation: none; } }

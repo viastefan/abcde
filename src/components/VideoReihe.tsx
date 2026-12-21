@@ -62,6 +62,21 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   const cur = LISTE[Math.min(sel, LISTE.length - 1)];
   const dur = cur.dur;
   const echt = !!cur.real;
+  // Wechsel ohne Farbfläche (Stefan, 20.12.2026): Das vorige Video bleibt als Standbild liegen,
+  // bis das neue wirklich abspielen kann. Vorher sprang beim Umschalten (Desktop/App und von Karte
+  // zu Karte) kurz die nackte Bühnenfläche durch — im App-Modus rosa (#ad7e83) —, weil das neue
+  // Video noch lud und die Einblendung bei Opacity 0 startet.
+  const [alt, setAlt] = useState<Vid | null>(null);
+  const [bereit, setBereit] = useState(-1);
+  const altRef = useRef<Vid>(cur);
+  useEffect(() => {
+    if (altRef.current.id !== cur.id) {
+      setAlt(altRef.current);
+      altRef.current = cur;
+      if (!cur.real) setBereit(cur.id);
+    }
+  }, [cur]);
+  const altBreit = !!alt?.real && (alt.real.startsWith(D) || alt.real.includes("-169-"));
 
   useEffect(() => {
     const el = box.current;
@@ -103,6 +118,43 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   }, [hero]);
 
   const weiter = () => { setSel((i) => (i + 1) % LISTE.length); setZeit(0); };
+  // Springen über den Balken an der Unterkante (Stefan, 21.12.2026): Klicken und Ziehen setzen die
+  // Abspielposition direkt; bei Platzhaltern ohne echtes Video läuft dieselbe Position über den Timer.
+  const seekRef = useRef<HTMLDivElement>(null);
+  const seekGuard = useRef(0);
+  const seekZu = (clientX: number) => {
+    const el = seekRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const anteil = Math.max(0, Math.min(1, (clientX - r.left) / Math.max(1, r.width)));
+    const v = vid.current;
+    const d = v && Number.isFinite(v.duration) && v.duration > 0 ? v.duration : dur;
+    const ziel = anteil * d;
+    if (v) { try { v.currentTime = ziel; } catch { /* Video noch nicht bereit */ } }
+    setZeit(ziel);
+  };
+  const seekDown = (e: React.PointerEvent) => {
+    e.stopPropagation();
+    seekGuard.current = Date.now();
+    seekZu(e.clientX);
+    const move = (ev: PointerEvent) => { seekGuard.current = Date.now(); seekZu(ev.clientX); };
+    const up = () => { seekGuard.current = Date.now(); window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+  const seekKeys = (e: React.KeyboardEvent) => {
+    const v = vid.current;
+    const d = v && Number.isFinite(v.duration) && v.duration > 0 ? v.duration : dur;
+    let ziel: number | null = null;
+    if (e.key === "ArrowRight") ziel = Math.min(d, zeit + 5);
+    else if (e.key === "ArrowLeft") ziel = Math.max(0, zeit - 5);
+    else if (e.key === "Home") ziel = 0;
+    else if (e.key === "End") ziel = d;
+    if (ziel === null) return;
+    e.preventDefault();
+    if (v) { try { v.currentTime = ziel; } catch { /* Video noch nicht bereit */ } }
+    setZeit(ziel);
+  };
   const umschalten = (m: "desktop" | "app") => { if (m === modus) return; setModus(m); setSel(0); setZeit(0); setPlay(true); };
   const wahl = (i: number) => { setSel(i); setZeit(0); setPlay(true); };
 
@@ -138,15 +190,12 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
       <div className="vr-pin">
         {!hero && <h2 className="vr-h">{t("site.vid.h2a")}<span>{t("site.vid.h2b")}</span></h2>}
 
-        <div ref={stage} className={`vr-stage${ctl ? "" : " ctl-aus"}`} data-modus={modus} data-breit={cur.real && (cur.real.startsWith(D) || cur.real.includes("-169-")) ? "1" : undefined} onClick={(e) => {
-          const mobil = typeof window !== "undefined" && window.matchMedia("(max-width: 860px)").matches;
-          if ((e.target as HTMLElement).closest(".vr-ctl")) { if (mobil) zeigen(); return; }
-          if (mobil && !ctl) { zeigen(); return; }
-          if (mobil) zeigen();
-          setPlay((x) => !x);
-        }}>
-          {hero && (
-            <div className="vr-modus" role="tablist" aria-label="Ansicht" onClick={(e) => e.stopPropagation()}>
+        {/* Befund 21.12.2026: Der Desktop/App-Umschalter lag als Overlay auf dem
+            Video und verdeckte den oberen Teil des App-Bilds. Er steht jetzt mit
+            Abstand UEBER der Buehne statt darauf. */}
+        {hero && (
+          <div className="vr-modus-row">
+            <div className="vr-modus" role="tablist" aria-label="Ansicht">
               <button type="button" role="tab" aria-selected={modus === "desktop"} className={modus === "desktop" ? "is-on" : ""} onClick={() => umschalten("desktop")}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
                 Desktop
@@ -156,10 +205,26 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
                 App
               </button>
             </div>
+          </div>
+        )}
+        <div ref={stage} className={`vr-stage${ctl ? "" : " ctl-aus"}`} data-modus={modus} data-breit={cur.real && (cur.real.startsWith(D) || cur.real.includes("-169-")) ? "1" : undefined} onClick={(e) => {
+          const mobil = typeof window !== "undefined" && window.matchMedia("(max-width: 860px)").matches;
+          if ((e.target as HTMLElement).closest(".vr-ctl, .vr-seek")) { if (mobil) zeigen(); return; }
+          if (mobil && !ctl) { zeigen(); return; }
+          if (mobil) zeigen();
+          // Nach einem Ziehen auf dem Seek-Balken endet der Klick evtl. über dem Video — nicht als Play/Pause werten.
+          if (Date.now() - seekGuard.current < 300) return;
+          setPlay((x) => !x);
+        }}>
+          {alt && bereit !== cur.id && (
+            <div className="vr-media vr-media--alt" aria-hidden style={{ background: alt.m === "app" && !altBreit ? "#ad7e83" : undefined }}>
+              <img src={alt.poster ?? alt.shot} alt="" draggable={false} style={{ objectFit: altBreit ? "cover" : "contain" }} />
+            </div>
           )}
           <div className="vr-media" key={cur.id}>
             {cur.real ? (
               <video ref={vid} poster={cur.poster} muted playsInline preload="auto"
+                onCanPlay={() => setBereit(cur.id)} onPlaying={() => setBereit(cur.id)}
                 onTimeUpdate={(e) => setZeit(e.currentTarget.currentTime)} onEnded={weiter}>
                 {klein === null ? null
                   : klein && cur.real.startsWith(D)
@@ -182,8 +247,12 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
                 ? <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="6" y="5" width="4.2" height="14" rx="1.2" /><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" /></svg>
                 : <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>}
             </button>
-            <span className="vr-time">{fmt(zeit)} <i>/ {fmt(dur)}</i></span>
-            <span className="vr-prog" aria-hidden><b style={{ transform: `scaleX(${p})` }} /></span>
+            <span className="vr-time">{fmt(zeit)}</span>
+          </div>
+          <div ref={seekRef} className="vr-seek" role="slider" tabIndex={0} aria-label="Position im Video"
+            aria-valuemin={0} aria-valuemax={Math.round(dur)} aria-valuenow={Math.round(zeit)}
+            onPointerDown={seekDown} onKeyDown={seekKeys}>
+            <span className="vr-seek-track" aria-hidden><b style={{ transform: `scaleX(${p})` }} /></span>
           </div>
         </div>
 
@@ -193,7 +262,10 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
               <button key={v.id} type="button" role="tab" aria-selected={i === sel} className={`vr-card${i === sel ? " is-on" : ""}`} onClick={() => wahl(i)}>
                 <span className="vr-thumb">
                   <img src={v.poster ?? v.shot} alt="" loading="lazy" draggable={false} />
-                  {i === sel && <span className="vr-tbar"><b style={{ transform: `scaleX(${p})` }} /></span>}
+                  {/* Ladebalken an jedem Vorschaubild (Stefan, 20.12.2026, Story-Muster): schon gelaufene voll,
+                      das aktive füllt sich mit der echten Abspielzeit (zeit aus onTimeUpdate), kommende leer.
+                      Am Ende wechselt onEnded weiter, der nächste Balken startet bei null. */}
+                  <span className="vr-tbar" aria-hidden><b style={{ transform: `scaleX(${i < sel ? 1 : i === sel ? p : 0})` }} /></span>
                 </span>
                 <span className="vr-tx">
                   <strong>{t(`site.vid.${v.tx ?? v.id}.h`)}</strong>

@@ -6,6 +6,7 @@ import SiteChat from "@/components/SiteChat";
 import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
 import { KontaktWege } from "@/components/KontaktActions";
 import KontaktFormular from "@/components/site/KontaktFormular";
+import StandorteKarte from "@/components/site/StandorteKarte";
 import { getServerT } from "@/lib/i18n/server";
 import { SITE_URL } from "@/lib/siteurl";
 
@@ -33,7 +34,6 @@ export async function generateMetadata(): Promise<Metadata> {
 const FACES = [
   { name: "Stefan", src: "/images/stefan-480w.webp", pos: "50% 25%" },
   { name: "Ramon", src: "/images/ramon-960w.webp", pos: "50% 30%" },
-  { name: "Kerstin", src: "/images/kerstin-800w.webp", pos: "50% 22%" },
 ] as const;
 
 const FAKTEN: { k: string; href?: string }[] = [
@@ -92,6 +92,8 @@ export default async function KontaktPage() {
               <KontaktWege />
             </div>
           </section>
+
+          <StandorteKarte />
 
           <section className="kw-fakten">
             {FAKTEN.map((f) => (

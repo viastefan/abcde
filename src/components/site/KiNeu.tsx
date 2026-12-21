@@ -15,7 +15,7 @@ import { useInView } from "./useInView";
  */
 
 
-/** Was Aven kann, als wechselnde Zeile im Kopf (Stefan, 18.12.2026): Aven spricht selbst. */
+/** Was Aven kann — die Sätze der animierten Kopf-Überschrift (Stefan, 18.12.2026, Umbau 20.12.2026): Aven spricht selbst. */
 const KANN: Record<string, string[]> = {
   de: ["Ich bin die KI in Stundello: Du sagst es in einem Satz, ich bereite es vor.", "Ich plane deine Woche aus einem Satz.", "Ich achte auf Konflikte, Pausen und Urlaub.", "Ich finde Ersatz, wenn jemand ausfällt.", "Ich bereite Stundenzettel und Lohn-Export vor.", "Ich warte immer auf dein Ja."],
   en: ["I am the AI in Stundello: say it in one sentence, I prepare it.", "I plan your week from one sentence.", "I watch for conflicts, breaks and leave.", "I find cover when someone drops out.", "I prepare timesheets and payroll export.", "I always wait for your yes."],
@@ -25,21 +25,37 @@ const KANN: Record<string, string[]> = {
 
 export function KiKopf() {
   const { t, lang } = useT();
-  const saetze = KANN[lang] ?? KANN.de;
+  const kann = KANN[lang] ?? KANN.de;
+  /* Kopf neu (Stefan, 20.12.2026): keine Kicker-Zeile, keine Glas-Pille mehr — die H1 selbst
+     wechselt ruhig durch vier echte Sätze der Seite (Begrüßung, Stundenzettel/Lohn-Export,
+     Konflikte/Pausen/Urlaub, Warten aufs Ja). Worte blenden weich mit leichtem Blur ein,
+     der Satz blendet mit Blur aus (Liquid Clear). Feste Mindesthöhe per CSS, kein Springen.
+     Bei „Bewegung reduzieren" steht statisch der erste Satz. */
+  const saetze = [t("site.aven.h1"), kann[4], kann[2], kann[5]];
   const [i, setI] = useState(0);
+  const [weg, setWeg] = useState(false);
+  const [ruhig, setRuhig] = useState(false);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => setI((x) => (x + 1) % saetze.length), 2200);
-    return () => window.clearInterval(id);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setRuhig(true); return; }
+    let t2 = 0;
+    const id = window.setInterval(() => {
+      setWeg(true);
+      t2 = window.setTimeout(() => { setI((x) => (x + 1) % saetze.length); setWeg(false); }, 480);
+    }, 3400);
+    return () => { window.clearInterval(id); window.clearTimeout(t2); };
   }, [saetze.length]);
+  const satz = ruhig ? saetze[0] : saetze[i];
+  const worte = satz.split(" ");
   return (
     <section className="kx kx-kopf kx-kopf-neu">
-      <span className="kx-kugel" aria-hidden><Iris state="reasoning" size={132} tone="blau" /></span>
-      <p className="kx-marke">{(TAG[lang] ?? TAG.de).marke}</p>
-      <h1 className="kx-hallo">{t("site.aven.h1")}</h1>
-      <div className="kx-kann" aria-live="polite">
-        <span className="kx-kann-tx" key={i}>{saetze[i]}</span>
-      </div>
+      <span className="kx-kugel" aria-hidden><Iris state="calm" size={132} tone="blau" /></span>
+      <h1 className="kx-hallo">
+        <span className={`kx-hallo-w${weg ? " is-weg" : ""}`} key={i} aria-live="polite">
+          {worte.map((w, wi) => (
+            <span className="kx-wort" key={wi} style={{ animationDelay: `${wi * 70}ms` }}>{w}{wi < worte.length - 1 ? " " : ""}</span>
+          ))}
+        </span>
+      </h1>
     </section>
   );
 }

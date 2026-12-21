@@ -6,6 +6,7 @@
  * Das Team liest die Anleitung und meldet Defekte mit Foto; zu jedem Defekt
  * schätzt Aven Reparatur und Neupreis mit Quellen aus dem Netz.
  */
+import SubFilter from "./SubFilter";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DateInput } from "./TimeField";
 import DeviceArt from "./DeviceArt";
@@ -89,12 +90,7 @@ export default function DevicesView() {
             {(broken > 0 || due > 0) && (
               <p className="dv-sum">{[broken ? `${broken} ${broken === 1 ? "Gerät ist" : "Geräte sind"} defekt` : "", due ? `${due} ${due === 1 ? "Wartung ist" : "Wartungen sind"} fällig` : ""].filter(Boolean).join(", ")}.</p>
             )}
-            {names.length > 1 && (
-              <div className="nb-chips mb-4" role="group" aria-label="Objekt">
-                <button type="button" aria-pressed={!site} onClick={() => setSite("")}>Alle</button>
-                {names.map((n) => <button key={n} type="button" aria-pressed={site === n} onClick={() => setSite(n)}>{n}</button>)}
-              </div>
-            )}
+            <SubFilter label="Objekt" value={site} options={[{ id: "", label: "Alle" }, ...names.map((n) => ({ id: n, label: n }))]} onPick={setSite} />
             <ul className="dv-grid">
               {list.map((d) => {
                 const bad = open(d).length > 0;

@@ -50,7 +50,7 @@ const DAY = [
 ];
 
 const ARTS = [
-  { k: 1, img: "boden-saugen-1", pos: "46% 50%" },
+  { k: 1, img: "boden-reinigung-1", pos: "32% 50%" },
   { k: 2, img: "fenster-reinigung-1", pos: "78% 40%" },
   { k: 3, img: "praxis-raum-1", pos: "45% 50%" },
   { k: 4, img: "schule-raum-1", pos: "50% 62%" },
@@ -108,8 +108,9 @@ export default async function GebaeudereinigungPage() {
           </div>
           <div className="gr-stage">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="gr-photo" src="/photos/team-einsatz-1.jpg" alt="" fetchPriority="high" />
+            <img className="gr-photo" src="/photos/team-ruecken-1.jpg" alt="" fetchPriority="high" />
             <picture className="gr-mac">
+              <source media="(max-width: 760px)" srcSet="/media/funktionen/plan-h.jpg" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/media/funktionen/plan.jpg" alt={t("site.fs.plan.p")} />
             </picture>
@@ -150,7 +151,7 @@ export default async function GebaeudereinigungPage() {
           </ol>
         </section>
 
-        <section className="py-20 sm:py-32">
+        <section className="gr-blocks py-20 sm:py-32">
           <h2 className="max-w-3xl">{t("site.gr.blocks.h2")}</h2>
           <div className="wx-cards is-3 mt-12">
             {BLOCKS.map((b) => (
@@ -230,7 +231,7 @@ export default async function GebaeudereinigungPage() {
           </Link>
         </section>
 
-        <CtaBand />
+        <CtaBand variant="reinigung" />
         <SiteFooter />
       </main>
       <SiteChat />

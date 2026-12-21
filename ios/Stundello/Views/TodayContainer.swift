@@ -244,6 +244,7 @@ struct TodayContainer: View {
                 .buttonStyle(PressStyle()).frame(maxWidth: .infinity)
             }
         }
+        .environment(\.shiftCardInset, true)
         .padding(10)
         .background {
             Palette.surface

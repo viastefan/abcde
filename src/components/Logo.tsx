@@ -1,6 +1,7 @@
+import Loader from "./Loader";
 import { useId } from "react";
 import { BRAND } from "@/lib/brand";
-import { S_H, S_PARTS, S_PATH, S_SPINE, S_W } from "@/lib/brand-s";
+import { S_H, S_PARTS, S_PATH, S_SPINE, S_W, WORT_H, WORT_PATH, WORT_W } from "@/lib/brand-s";
 
 /**
  * Marke (Stefan, 17.12.2026): das blaue S und daneben „stundello" klein geschrieben, beides aus seinem
@@ -11,7 +12,12 @@ export default function Logo({ size = 32, tone = "dark", className = "" }: { siz
     <span role="img" aria-label={BRAND.name} className={`wordmark ${className}`} style={{ fontSize: Math.round(size * 0.74), color: tone === "light" ? "#fff" : undefined }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/brand/stundello-s.png" alt="" width={219} height={288} draggable={false} />
-      <i aria-hidden />
+      {/* Wortmarke als Inline-SVG (currentColor): die fruehere CSS-Maske auf dem
+          <i> fiel in manchen Browsern aus — dann blieb ein solides schwarzes
+          Rechteck in Wortmarken-Groesse stehen (Befund 21.12.2026). */}
+      <svg className="wort" viewBox={`0 0 ${WORT_W} ${WORT_H}`} aria-hidden focusable="false">
+        <path d={WORT_PATH} fill="currentColor" />
+      </svg>
     </span>
   );
 }
@@ -44,12 +50,7 @@ export function LogoLoader({ size = 48, once = false, className = "" }: { size?:
   );
 }
 
-/** Ladeanzeige in einer Fläche; `text` hört nur die Sprachausgabe. */
+/** Ladeanzeige in einer Fläche: überall derselbe Kreis mit Wort (Loader.tsx). Das Logo lädt nie. */
 export function WordLoader({ text, size = 20, inline = false, className = "" }: { text?: string; size?: number; inline?: boolean; className?: string }) {
-  return (
-    <div className={`flex items-center justify-center ${inline ? "py-2" : "py-6"} ${className}`} role="status" aria-live="polite">
-      <LogoLoader size={Math.round(size * 2.2)} />
-      <span className="sr-only">{text || BRAND.name}</span>
-    </div>
-  );
+  return <Loader text={text} size={Math.max(18, Math.min(26, Math.round(size * 1.1)))} inline={inline} className={`${inline ? "" : "py-6"} ${className}`} />;
 }

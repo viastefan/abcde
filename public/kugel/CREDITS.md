@@ -32,3 +32,13 @@ Symbolbilder gekennzeichnet.
 | p22 | photo-1507003211169-0a1dd7228f2d |
 | p23 | photo-1472099645785-5658abf4ff4e |
 | p24 | photo-1519085360753-af0119f7cbe7 |
+
+## Marktplatz-Teamreihe (mp-team-1 bis mp-team-4.webp)
+
+Die vier Porträts der Team-Reihe auf /marktplatz (`.mp-faces`) sind
+KI-generierte Symbolbilder im LinkedIn-Stil (normale Arbeitsmenschen
+aus Deutschland, Arbeitgeber-/Team-Mix), von Stefan am 21.12.2026
+freigegeben. Sie zeigen keine echten Personen, keine Kunden und keine
+Mitarbeiter von Stundello. Quelle: generiert am 21.12.2026,
+192×192 WebP aus den freigegebenen 1024×1024-Vorlagen
+(person-04, person-01, person-06, person-03 in dieser Reihenfolge).

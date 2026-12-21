@@ -1,5 +1,6 @@
 "use client";
 
+import { WordLoader } from "./Logo";
 import { useCallback, useEffect, useState } from "react";
 import type {
   AssignmentRun,
@@ -377,7 +378,7 @@ export default function AssignView() {
                     {new Date(`${d.date}T12:00:00`).getDate()}
                   </div>
                 ))}
-                {!strip && <p className="col-span-full text-[14px] font-medium text-soft">Lädt …</p>}
+                {!strip && <WordLoader inline className="col-span-full" />}
               </div>
             </div>
           );

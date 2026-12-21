@@ -19,7 +19,7 @@ struct RootView: View {
         Group {
             switch state.phase {
             case .launching:
-                Color.white.ignoresSafeArea()
+                Color(hex: LaunchView.systemDark ? 0x03060F : 0xFFFFFF).ignoresSafeArea()
             case .signedOut:
                 WelcomeView()
             case .signedIn:
@@ -68,16 +68,21 @@ struct LaunchView: View {
     @State private var leaveAt: Double?
     @State private var shown = false
     @State private var began = Date.timeIntervalSinceReferenceDate
+    /// Das Standbild von iOS richtet sich immer nach dem Gerät (hell oder dunkel), nicht nach der Wahl in der App:
+    /// das lässt Apple nicht anders zu. Damit nie erst dunkel und dann hell kommt (Stefan, 19.12.2026, 20:49 Uhr),
+    /// zeigt dieser Übergang genau dasselbe Bild wie das Standbild und blendet erst danach in die App über.
+    static let systemDark = UIScreen.main.traitCollection.userInterfaceStyle == .dark
 
     var body: some View {
         // Das S steht ruhig, genau dort, wo es das Standbild des Systems zeigt (Stefan, 17.12.2026, 17:36 Uhr): kein Sprung, keine Bewegung.
         Image("LaunchLogo")
+            .environment(\.colorScheme, Self.systemDark ? .dark : .light)
             .opacity(leaveAt == nil ? 1 : 0)
             .allowsHitTesting(false)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
-                // Der Start ist immer weiß mit dem blauen S, egal ob hell oder dunkel (Stefan, 19.12.2026: „immer für eins entscheiden“).
-                Color.white.ignoresSafeArea().opacity(leaveAt == nil ? 1 : 0)
+                // Genau das Bild des Standbilds: hell weiß mit blauem S, dunkel Schwarzblau mit weißem S.
+                Color(hex: Self.systemDark ? 0x03060F : 0xFFFFFF).ignoresSafeArea().opacity(leaveAt == nil ? 1 : 0)
             }
             .ignoresSafeArea()
             .overlay(alignment: .bottom) {
@@ -85,7 +90,7 @@ struct LaunchView: View {
                 Text("STUNDELLO")
                     .font(.system(size: 10, weight: .bold))
                     .tracking(3.2)
-                    .foregroundStyle(Color(hex: 0xC9CED9))
+                    .foregroundStyle(Color(hex: Self.systemDark ? 0x27325A : 0xC9CED9))
                     .padding(.bottom, 54)
                     .opacity(leaveAt == nil ? 1 : 0)
                     .allowsHitTesting(false)

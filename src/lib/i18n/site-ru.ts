@@ -52,8 +52,6 @@ export const SITE_RU: Dict = {
   "site.bar.kurz": "Вопросы? Напишите нам.",
   "site.hero.pill": "Начните бесплатно, Plus от {p} € за сотрудника в месяц.",
   "site.hero.more": "Узнать больше",
-  "site.rev.t": "Отзывы на",
-  "site.rev.google": "Отзывы Google",
   "site.hero.try": "Протестировать",
   "site.stores.title": "Stundello теперь доступна как приложение для iOS.",
   "site.stores.apple.s": "Загрузите в",
@@ -713,6 +711,7 @@ export const SITE_RU: Dict = {
   "site.footer.register": "Регистрация",
   "site.footer.impressum": "Выходные данные (DE)",
   "site.footer.datenschutz": "Конфиденциальность (DE)",
+  "site.footer.agb": "Условия (DE)",
     "site.ck.title": "Мы ценим вашу приватность",
     "site.ck.text": "Никаких рекламных трекеров. Только с вашего согласия мы анонимно измеряем, как используется сайт.",
     "site.ck.privacy": "Конфиденциальность",
@@ -773,7 +772,7 @@ export const SITE_RU: Dict = {
 
   "site.kontakt.metaTitle": "Контакты",
   "site.kontakt.metaDesc":
-    "Напишите нам в чат: Стефан, Рамон и Керстин отвечают лично — о приложении, команде и компании. Или начните бесплатно и попробуйте Stundello сами.",
+    "Напишите нам в чат: Стефан и Рамон отвечают лично — о приложении, команде и компании. Или начните бесплатно и попробуйте Stundello сами.",
   "site.kontakt.ogDesc": "Лично, а не в очереди ожидания: чат со Стефаном и Рамоном.",
   "site.kontakt.h1": "Напишите нам. Отвечаем сами.",
   "site.kf.h2": "Ваш запрос.",
@@ -788,7 +787,7 @@ export const SITE_RU: Dict = {
   "site.kf.danke": "Спасибо, запрос получен.",
   "site.kf.dankeText": "Мы ответим лично, обычно в тот же рабочий день.",
   "site.kf.fehltName": "Укажите, пожалуйста, имя.",
-  "site.kontakt.text": "За Stundello стоят Стефан, Рамон и Керстин. Ни горячей линии, ни тикетов. Вы пишете — мы отвечаем.",
+  "site.kontakt.text": "За Stundello стоят Стефан и Рамон. Ни горячей линии, ни тикетов. Вы пишете — мы отвечаем.",
   "site.kontakt.chatBtn": "Написать в чат",
   "site.kontakt.mailBtn": "Написать e-mail",
   "site.kontakt.anliegenH2": "О чём речь?",
@@ -820,6 +819,8 @@ export const SITE_RU: Dict = {
   "site.kontakt.f3.link": "Как мы это обеспечиваем →",
   "site.kontakt.testH2": "Или сначала попробуйте сами.",
   "site.kontakt.testText": "Stundello бесплатно запускается в браузере. Часто это уже отвечает на большинство вопросов.",
+  "site.kontakt.orte.h2": "Для команд по всей Германии.",
+  "site.kontakt.orte.text": "От Гамбурга до Мюнхена: планы, время и подтверждения работают везде одинаково. Хостинг в Германии, личная поддержка от Стефана и Рамона.",
 
   "site.tarif.free.claim": "Для старта — бесплатно и навсегда.",
   "site.tarif.free.f0": "Старт смены с проверкой местоположения на объекте",
@@ -1128,4 +1129,5 @@ export const SITE_RU: Dict = {
   "site.dd.gebaeude": "Для компаний с большим числом объектов.",
   "site.dd.ablauf.t": "Как это работает",
   "site.dd.ablauf": "От первого клика до табеля.",
+  "site.gr.finale.intro": "До сих пор пользуетесь другим инструментом?",
 };

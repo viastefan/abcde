@@ -108,7 +108,7 @@ export default function ProtocolAdmin({ month }: { month: string }) {
                 Kette geprüft ✓ — lückenlos{chain.since ? ` seit ${new Date(chain.since).toLocaleDateString("de-DE")}` : ""} · {chain.count} Einträge
               </p>
             ) : (
-              <p className="mt-1 text-[14px] font-semibold text-danger">
+              <p className="mt-1 text-[14px] font-semibold text-danger is-plain">
                 Kette gebrochen bei Eintrag Nr. {chain.brokenSeq}
                 {chain.reason ? ` — ${chain.reason}` : ""}. Eine nachträgliche Änderung ist damit nachweisbar.
               </p>

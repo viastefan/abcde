@@ -52,8 +52,6 @@ export const SITE_PL: Dict = {
   "site.bar.kurz": "Pytania? Napisz do nas.",
   "site.hero.pill": "Zacznij za darmo, Plus od {p} € za pracownika miesięcznie.",
   "site.hero.more": "Dowiedz się więcej",
-  "site.rev.t": "Opinie na",
-  "site.rev.google": "Opinie Google",
   "site.hero.try": "Przetestuj",
   "site.stores.title": "Stundello jest już dostępna jako aplikacja na iOS.",
   "site.stores.apple.s": "Pobierz z",
@@ -713,6 +711,7 @@ export const SITE_PL: Dict = {
   "site.footer.register": "Rejestracja",
   "site.footer.impressum": "Nota prawna (DE)",
   "site.footer.datenschutz": "Ochrona danych (DE)",
+  "site.footer.agb": "Regulamin (DE)",
     "site.ck.title": "Szanujemy Twoją prywatność",
     "site.ck.text": "Żadnych trackerów reklamowych. Tylko za Twoją zgodą anonimowo mierzymy, jak używana jest strona.",
     "site.ck.privacy": "Prywatność",
@@ -773,7 +772,7 @@ export const SITE_PL: Dict = {
 
   "site.kontakt.metaTitle": "Kontakt",
   "site.kontakt.metaDesc":
-    "Napisz do nas na czacie: Stefan, Ramon i Kerstin odpowiadają osobiście — o aplikacji, zespole i firmie. Albo zacznij od razu za darmo i przetestuj Stundello sam.",
+    "Napisz do nas na czacie: Stefan i Ramon odpowiadają osobiście — o aplikacji, zespole i firmie. Albo zacznij od razu za darmo i przetestuj Stundello sam.",
   "site.kontakt.ogDesc": "Osobiście zamiast infolinii: czat ze Stefanem i Ramonem.",
   "site.kontakt.h1": "Napisz do nas. Odpowiadamy osobiście.",
   "site.kf.h2": "Twoje zapytanie.",
@@ -788,7 +787,7 @@ export const SITE_PL: Dict = {
   "site.kf.danke": "Dziękujemy, zapytanie dotarło.",
   "site.kf.dankeText": "Odezwiemy się osobiście, zwykle tego samego dnia roboczego.",
   "site.kf.fehltName": "Podaj swoje imię i nazwisko.",
-  "site.kontakt.text": "Za Stundello stoją Stefan, Ramon i Kerstin. Bez infolinii, bez zgłoszeń. Ty piszesz, my odpowiadamy.",
+  "site.kontakt.text": "Za Stundello stoją Stefan i Ramon. Bez infolinii, bez zgłoszeń. Ty piszesz, my odpowiadamy.",
   "site.kontakt.chatBtn": "Napisz na czacie",
   "site.kontakt.mailBtn": "Napisz e-mail",
   "site.kontakt.anliegenH2": "W jakiej sprawie?",
@@ -820,6 +819,8 @@ export const SITE_PL: Dict = {
   "site.kontakt.f3.link": "Jak to zabezpieczamy →",
   "site.kontakt.testH2": "Albo najpierw przetestuj sam.",
   "site.kontakt.testText": "Stundello startuje za darmo w przeglądarce. Często to odpowiada już na większość pytań.",
+  "site.kontakt.orte.h2": "Dla zespołów w całych Niemczech.",
+  "site.kontakt.orte.text": "Od Hamburga po Monachium: grafiki, czasy i potwierdzenia działają wszędzie tak samo. Hosting w Niemczech, osobista opieka Stefana i Ramona.",
 
   "site.tarif.free.claim": "Na start — za darmo, na zawsze.",
   "site.tarif.free.f0": "Start zmiany z lokalizacją na obiekcie",
@@ -1128,4 +1129,5 @@ export const SITE_PL: Dict = {
   "site.dd.gebaeude": "Dla firm z wieloma obiektami.",
   "site.dd.ablauf.t": "Jak to działa",
   "site.dd.ablauf": "Od pierwszego kliknięcia do karty czasu.",
+  "site.gr.finale.intro": "Korzystasz dotąd z innego narzędzia?",
 };

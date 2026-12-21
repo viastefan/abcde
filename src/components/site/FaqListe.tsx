@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Iris from "@/components/Iris";
 import { useT } from "@/lib/i18n/client";
 
@@ -15,10 +15,11 @@ type Lang = "de" | "en" | "pl" | "ru";
 
 const TX: Record<string, Record<Lang, string>> = {
   ph: { de: "Frag Aven, zum Beispiel: Was kostet die KI?", en: "Ask Aven, for example: does the AI cost extra?", pl: "Zapytaj Aven, np.: czy AI kosztuje dodatkowo?", ru: "Спроси Aven, например: ИИ стоит дополнительно?" },
+  phk: { de: "Frag Aven, z. B. Preise?", en: "Ask Aven, e.g. pricing?", pl: "Zapytaj Aven, np. ceny?", ru: "Спроси Aven, напр. цены?" },
   send: { de: "Fragen", en: "Ask", pl: "Zapytaj", ru: "Спросить" },
   alle: { de: "Alle", en: "All", pl: "Wszystkie", ru: "Все" },
   treffer: { de: "Das passt am besten zu deiner Frage:", en: "This fits your question best:", pl: "To najlepiej pasuje do pytania:", ru: "Лучше всего подходит:" },
-  nichts: { de: "Dazu steht hier noch nichts. Stefan, Ramon und Kerstin antworten dir persönlich.", en: "Nothing here yet. Stefan, Ramon and Kerstin will answer you personally.", pl: "Brak odpowiedzi. Stefan, Ramon i Kerstin odpowiedzą osobiście.", ru: "Пока нет ответа. Стефан, Рамон и Керстин ответят лично." },
+  nichts: { de: "Dazu steht hier noch nichts. Stefan und Ramon antworten dir persönlich.", en: "Nothing here yet. Stefan and Ramon will answer you personally.", pl: "Brak odpowiedzi. Stefan i Ramon odpowiedzą osobiście.", ru: "Пока нет ответа. Стефан и Рамон ответят лично." },
   stellen: { de: "Frage stellen", en: "Send question", pl: "Wyślij pytanie", ru: "Задать вопрос" },
   weiter: { de: "Antwort öffnen", en: "Open answer", pl: "Otwórz odpowiedź", ru: "Открыть ответ" },
 };
@@ -36,6 +37,16 @@ export default function FaqListe({ groups }: { groups: FaqGruppe[] }) {
   const [denkt, setDenkt] = useState(false);
   const [antwort, setAntwort] = useState<{ q: string; a: string } | "keine" | null>(null);
   const listeRef = useRef<HTMLDivElement>(null);
+  // Schmale Bildschirme: kurzer Platzhalter, der lange wurde am Senden-Knopf
+  // abgeschnitten (Befund 21.12.2026). Die lange Fassung bleibt das aria-label.
+  const [schmal, setSchmal] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 760px)");
+    const sync = () => setSchmal(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const alle = useMemo(() => groups.flatMap((g, gi) => g.items.map((it) => ({ ...it, gi, w: worte(it.q + " " + it.q + " " + it.a) }))), [groups]);
 
@@ -75,7 +86,7 @@ export default function FaqListe({ groups }: { groups: FaqGruppe[] }) {
         <input
           value={frage}
           onChange={(e) => { setFrage(e.target.value); if (antwort) setAntwort(null); }}
-          placeholder={tx("ph")}
+          placeholder={schmal ? tx("phk") : tx("ph")}
           aria-label={tx("ph")}
           enterKeyHint="send"
         />

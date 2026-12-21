@@ -133,7 +133,7 @@ export default function AvailabilityView() {
   return (
     <div className="av">
       <h2 className="pcs-h">
-        Verfügbarkeit. <span className="pcs-h2">Wann du kannst.</span>
+        Verfügbarkeit<span className="pcs-h2">Wann du kannst.</span>
       </h2>
 
       <section className="av-card av-pensum" aria-label="Pensum">

@@ -273,6 +273,8 @@ export const APP_DE: Dict = {
   "jo.hello": "Hallo sagen",
   "jo.later": "Später",
   "in.all": "Alle",
+  "in.kind": "Art",
+  "common.loading": "Lädt",
   "in.requests": "Anträge",
   "in.shifts": "Schichten",
   "in.team": "Team",

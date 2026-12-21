@@ -52,8 +52,6 @@ export const SITE_EN: Dict = {
   "site.bar.kurz": "Questions? Message us.",
   "site.hero.pill": "Start for free, Plus from €{p} per employee per month.",
   "site.hero.more": "Learn more",
-  "site.rev.t": "Reviews on",
-  "site.rev.google": "Google reviews",
   "site.hero.try": "Test it now",
   "site.stores.title": "Stundello is now available as an iOS app.",
   "site.stores.apple.s": "Download on the",
@@ -713,6 +711,7 @@ export const SITE_EN: Dict = {
   "site.footer.register": "Sign up",
   "site.footer.impressum": "Legal notice (German)",
   "site.footer.datenschutz": "Privacy policy (German)",
+  "site.footer.agb": "Terms (German)",
     "site.ck.title": "We value your privacy",
     "site.ck.text": "No ad trackers. Only with your consent do we measure anonymously how the website is used.",
     "site.ck.privacy": "Privacy",
@@ -773,7 +772,7 @@ export const SITE_EN: Dict = {
 
   "site.kontakt.metaTitle": "Contact",
   "site.kontakt.metaDesc":
-    "Message us in the chat: Stefan, Ramon and Kerstin reply personally — about the app, your team and your company. Or start for free and try Stundello yourself.",
+    "Message us in the chat: Stefan and Ramon reply personally — about the app, your team and your company. Or start for free and try Stundello yourself.",
   "site.kontakt.ogDesc": "A real person instead of a queue: chat with Stefan & Ramon.",
   "site.kontakt.h1": "Talk to us directly.",
   "site.kf.h2": "Your request.",
@@ -788,7 +787,7 @@ export const SITE_EN: Dict = {
   "site.kf.danke": "Thanks, your request has arrived.",
   "site.kf.dankeText": "We will get back to you personally, usually on the same working day.",
   "site.kf.fehltName": "Please enter your name.",
-  "site.kontakt.text": "Stundello is developed and supported by Stefan, Ramon and Kerstin. Your request reaches us directly, and we usually reply on the same working day.",
+  "site.kontakt.text": "Stundello is developed and supported by Stefan and Ramon. Your request reaches us directly, and we usually reply on the same working day.",
   "site.kontakt.chatBtn": "Write in the chat",
   "site.kontakt.mailBtn": "Send an email",
   "site.kontakt.anliegenH2": "What's it about?",
@@ -820,6 +819,8 @@ export const SITE_EN: Dict = {
   "site.kontakt.f3.link": "How we secure it →",
   "site.kontakt.testH2": "Or try it yourself first.",
   "site.kontakt.testText": "Stundello starts free in your browser. That often answers most questions already.",
+  "site.kontakt.orte.h2": "For teams all across Germany.",
+  "site.kontakt.orte.text": "From Hamburg to Munich: schedules, times and records work the same everywhere. Hosted in Germany, looked after personally by Stefan and Ramon.",
 
   "site.tarif.free.claim": "To get started — free, forever.",
   "site.tarif.free.f0": "Shift start with location check on site",
@@ -1128,4 +1129,5 @@ export const SITE_EN: Dict = {
   "site.dd.gebaeude": "For companies with many sites.",
   "site.dd.ablauf.t": "How it works",
   "site.dd.ablauf": "From the first click to the timesheet.",
+  "site.gr.finale.intro": "Still using another tool?",
 };

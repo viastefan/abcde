@@ -1,5 +1,6 @@
 "use client";
 
+import SubFilter from "./SubFilter";
 import { useEffect, useMemo, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import { useSiteColors } from "@/lib/site-look";
@@ -266,9 +267,18 @@ export default function ContractsView() {
               {[...contracts].filter((c) => contractStatus(c) === "aktiv" && monthlyValue(c) > 0).sort((x, y) => monthlyValue(y) - monthlyValue(x)).map((c, i) => <i key={c.id} style={{ flexGrow: monthlyValue(c), background: color(c.site || c.client), animationDelay: `${i * 70}ms` }} />)}
             </div>
           )}
-          <div className="ctr-seg" role="tablist" aria-label={t("section.contracts")}>
+          <SubFilter
+            label={t("section.contracts")}
+            value={filter}
+            base="__"
+            options={(["aktiv", "gekuendigt", "alle"] as Filter[]).map((id) => ({ id, label: t(`ctr.f.${id}`) }))}
+            onPick={(id) => setFilter(id as Filter)}
+            fallback={
+              <div className="ctr-seg" role="tablist" aria-label={t("section.contracts")}>
             {(["aktiv", "gekuendigt", "alle"] as Filter[]).map((id) => <button key={id} type="button" role="tab" aria-selected={filter === id} onClick={() => setFilter(id)}>{t(`ctr.f.${id}`)}</button>)}
           </div>
+            }
+          />
           <div className={`ctr-body ${open && wide ? "has-side" : ""}`}>
             <ul className="ctr-list">
               {shown.map((c) => {

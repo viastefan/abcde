@@ -59,7 +59,7 @@ export default async function DocSlugPage({
           <nav aria-label="Brotkrumen" className="dh-crumb">
             <Link href="/docs">Alle Kollektionen</Link>
             <span aria-hidden>›</span>
-            <span>{page.group.title}</span>
+            <Link href={`/docs/kollektion/${page.group.id}`}>{page.group.title}</Link>
             <span aria-hidden>›</span>
             <span aria-current="page">{page.title}</span>
           </nav>

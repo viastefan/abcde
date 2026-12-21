@@ -223,6 +223,8 @@ struct ObjectDetailView: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
+    /// Karte am Objekt: flach, lange halten fährt sie aus.
+    @State private var mapBig = false
     let row: ObjectRow
     @State private var detail: ObjectDetailResponse?
     @State private var mine: MineObject?
@@ -265,6 +267,8 @@ struct ObjectDetailView: View {
                     }
                     .buttonStyle(PressStyle())
                 }
+                // Der Standort steht gleich unter dem Kopf (Stefan, 19.12.2026, 21:07 Uhr), flach; lange halten fährt die Karte aus.
+                mapCard
                 if isAdmin { actionRow }
                 if isAdmin { stats } else { mineCards }
                 if isAdmin, let e = detail?.economics { economics(e) }
@@ -276,7 +280,6 @@ struct ObjectDetailView: View {
                 RoomsSection(site: row.name)
                 OnSiteSection(site: row.name)
                 hintsCard
-                mapCard
                 if let docs = detail?.documents, !docs.isEmpty { docsSection(docs) }
             }
             .padding(.horizontal, Metrics.pagePadding)
@@ -376,7 +379,16 @@ struct ObjectDetailView: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.name).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.8)
-                    if let a = address { Text(a).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.85)).lineLimit(1) }
+                    if let a = address {
+                        Button { openRoute() } label: {
+                            HStack(spacing: 5) {
+                                Text(a).font(.pt(14, .semibold)).lineLimit(1)
+                                Image(systemName: "arrow.up.right").font(.mark(11, .bold))
+                            }
+                            .foregroundStyle(.white.opacity(0.9)).frame(minHeight: 30).contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressStyle()).accessibilityHint(T("Öffnet Google Maps"))
+                    }
                 }
             }
             .padding(18)
@@ -489,7 +501,7 @@ struct ObjectDetailView: View {
             Text(v).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
             Text(l).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
         }
-        .padding(.horizontal, 16).padding(.vertical, 13).frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16).padding(.vertical, 13).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Palette.lift, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
@@ -578,14 +590,17 @@ struct ObjectDetailView: View {
         let adminEntries = detail?.entries ?? []
         let mineNext = mine?.next ?? []
         if isAdmin ? !adminEntries.isEmpty : !mineNext.isEmpty {
-            section(isAdmin ? T("Nächste Einsätze") : T("Meine nächsten Einsätze"), trailing: isAdmin ? (T("Planen"), { sheet = .plan }) : nil) {
+            section(isAdmin ? T("Nächste Einsätze") : T("Meine nächsten Einsätze"), trailing: isAdmin ? (T("Planen"), { sheet = .plan }) : nil, all: isAdmin ? nil : { Haptics.tap(); dismiss(); state.selectedTab = 2 }) {
                 VStack(spacing: 0) {
                     if isAdmin {
                         ForEach(Array(adminEntries.prefix(8).enumerated()), id: \.element.key) { i, e in
                             entryRow(date: e.date, from: e.startTime, to: e.endTime, who: person(e.userEmail))
                         }
                     } else {
-                        ForEach(Array(mineNext.enumerated()), id: \.offset) { i, e in
+                        // Nur ein Ausblick auf die nächsten sieben Tage; alles Weitere steht im Plan („Alle“).
+                        let until = Fmt.dayKey(Calendar.current.date(byAdding: .day, value: 7, to: Date()) ?? Date())
+                        let week = mineNext.filter { $0.date <= until }
+                        ForEach(Array((week.isEmpty ? Array(mineNext.prefix(1)) : week).enumerated()), id: \.offset) { i, e in
                             entryRow(date: e.date, from: e.startTime, to: e.endTime, who: nil)
                         }
                     }
@@ -702,28 +717,47 @@ struct ObjectDetailView: View {
     @ViewBuilder private var mineCards: some View {
         if let m = mine {
             VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("Hier verdient")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.75))
-                    Text(m.earned.map { Money.eur($0) } ?? String(format: "%.1f h", m.hours ?? 0)).font(.pt(34, .heavy)).monospacedDigit().foregroundStyle(.white)
-                    HStack(spacing: 8) {
-                        econFact(String(format: "%.1f h", m.hours ?? 0), T("Stunden gesamt"))
+                // Ruhig statt blauem Verlauf (Stefan, 19.12.2026): eine große Zahl, darunter zwei gleich hohe Kacheln, Zeiten als Stunden und Minuten.
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(T("Hier verdient")).font(.pt(13, .heavy)).textCase(.uppercase).tracking(0.4).foregroundStyle(Palette.soft)
+                        Text(m.earned.map { Money.eur($0) } ?? Fmt.duration(ms: (m.hours ?? 0) * 3_600_000))
+                            .font(.pt(38, .heavy)).tracking(-1).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
+                    }
+                    HStack(alignment: .top, spacing: 10) {
+                        econFact(Fmt.duration(ms: (m.hours ?? 0) * 3_600_000), T("Stunden gesamt"))
                         econFact("\(m.shifts ?? 0)", T("Einsätze"))
                     }
-                    if let em = m.earnedMonth { Text(T("Diesen Monat %@ · %@ h", Money.eur(em), String(format: "%.1f", m.hoursMonth ?? 0))).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.85)).padding(.top, 4) }
+                    .fixedSize(horizontal: false, vertical: true)
+                    if let em = m.earnedMonth {
+                        Text(T("Diesen Monat %@ · %@", Money.eur(em), Fmt.duration(ms: (m.hoursMonth ?? 0) * 3_600_000)))
+                            .font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
+                    }
                 }
                 .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.hero, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
 
                 if let e = m.employer {
                     Card(padding: 16) {
                         HStack(spacing: 12) {
-                            Avatar(name: e.name ?? e.company ?? "?", size: 46, email: e.email, url: e.avatarUrl)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(T("Arbeitgeber")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
-                                Text(e.company ?? "").font(Typo.strong).foregroundStyle(Palette.ink)
-                                if let n = e.name { Text(n).font(Typo.small).foregroundStyle(Palette.soft) }
+                            // Ein Tipp öffnet die Profilkarte der Leitung (Stefan, 19.12.2026): jede Person hat ihre Karte.
+                            NavigationLink {
+                                if let mail = e.email {
+                                    PersonProfileView(member: Member(name: e.name ?? e.company, email: mail, role: "lead", memberRole: "admin", avatarUrl: e.avatarUrl, accessState: nil))
+                                }
+                            } label: {
+                                HStack(spacing: 12) {
+                                    Avatar(name: e.name ?? e.company ?? "?", size: 46, email: e.email, url: e.avatarUrl)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(T("Arbeitgeber")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                                        Text(e.company ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                                        if let n = e.name { Text(n).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                                    }
+                                    Spacer(minLength: 0)
+                                }
+                                .contentShape(Rectangle())
                             }
-                            Spacer(minLength: 0)
+                            .buttonStyle(PressStyle()).disabled(e.email == nil)
                             if let p = e.phone, let u = URL(string: "tel:" + p.filter { !$0.isWhitespace }) {
                                 Button { openURL(u) } label: { Image(systemName: "phone.fill").font(.mark(15, .bold)).foregroundStyle(Palette.ink).frame(width: 40, height: 40).background(Palette.fill, in: Circle()) }
                             }
@@ -742,27 +776,35 @@ struct ObjectDetailView: View {
     private var mapCard: some View {
         VStack(spacing: 10) {
             if let c = coordinate {
-                Map(initialPosition: .region(MKCoordinateRegion(center: c, latitudinalMeters: 500, longitudinalMeters: 500))) {
+                // Ein Tipp öffnet Google Maps, lange halten fährt die Karte größer aus, mit zwei Fingern lässt sie sich zoomen.
+                Map(initialPosition: .region(MKCoordinateRegion(center: c, latitudinalMeters: 500, longitudinalMeters: 500)), interactionModes: [.zoom]) {
                     Marker(row.name, coordinate: c).tint(Color(hex: SiteIconStore.shared.kind(for: row.name).color))
                 }
-                .frame(height: 180).allowsHitTesting(false)
+                .frame(height: mapBig ? 340 : 132)
                 .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
                 .overlay(alignment: .bottomTrailing) {
-                    Text(T("Route")).font(.pt(14, .heavy)).foregroundStyle(.white)
-                        .padding(.horizontal, 14).padding(.vertical, 8).background(Palette.ink.opacity(0.85), in: Capsule()).padding(12)
+                    Text(T("Google Maps")).font(.pt(13, .heavy)).foregroundStyle(.white)
+                        .padding(.horizontal, 12).padding(.vertical, 7).background(Palette.ink.opacity(0.85), in: Capsule()).padding(10)
+                        .allowsHitTesting(false)
                 }
-                .contentShape(Rectangle())
-                .onTapGesture { openRoute() }
+                .contentShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
+                .simultaneousGesture(TapGesture().onEnded { openRoute() })
+                .simultaneousGesture(LongPressGesture(minimumDuration: 0.4).onEnded { _ in
+                    Haptics.firm()
+                    withAnimation(.schifta) { mapBig.toggle() }
+                })
+                .accessibilityLabel(T("Karte"))
+                .accessibilityHint(T("Öffnet Google Maps"))
             }
             if let address {
                 Button { openRoute() } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "location.fill").foregroundStyle(Palette.live)
-                        Text(address).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+                        Text(address).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2)
                         Spacer(minLength: 0)
                         Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                     }
-                    .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+                    .padding(.horizontal, 16).padding(.vertical, 13).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous)).environment(\.onCard, true)
                 }.buttonStyle(PressStyle())
             }
         }
@@ -793,7 +835,7 @@ struct ObjectDetailView: View {
         }
     }
 
-    private func section<C: View>(_ title: String, trailing: (String, () -> Void)? = nil, @ViewBuilder content: () -> C) -> some View {
+    private func section<C: View>(_ title: String, trailing: (String, () -> Void)? = nil, all: (() -> Void)? = nil, @ViewBuilder content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(title).font(.pt(21, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
@@ -801,19 +843,25 @@ struct ObjectDetailView: View {
                 if let t = trailing {
                     Button(action: t.1) { Label(t.0, systemImage: "plus").font(.pt(14, .bold)).foregroundStyle(Palette.link) }
                 }
+                if let all {
+                    Button(action: all) {
+                        HStack(spacing: 4) { Text(T("Alle")); Image(systemName: "chevron.right").font(.mark(11, .heavy)) }
+                            .font(.pt(15, .bold)).foregroundStyle(Palette.link).frame(minHeight: 36).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle())
+                }
             }
             content()
         }
     }
 
+    /// Adresse antippen: Google Maps (Stefan, 19.12.2026). Der Link öffnet die Google-Maps-App, wenn sie installiert ist, sonst den Browser.
     private func openRoute() {
-        var comps = URLComponents(string: "https://maps.apple.com/")
-        if let c = coordinate {
-            comps?.queryItems = [URLQueryItem(name: "daddr", value: "\(c.latitude),\(c.longitude)"), URLQueryItem(name: "q", value: row.name)]
-        } else if let a = address {
-            comps?.queryItems = [URLQueryItem(name: "daddr", value: a)]
-        }
-        if let url = comps?.url { openURL(url) }
+        var comps = URLComponents(string: "https://www.google.com/maps/search/")
+        let query = address ?? coordinate.map { "\($0.latitude),\($0.longitude)" }
+        guard let query else { return }
+        comps?.queryItems = [URLQueryItem(name: "api", value: "1"), URLQueryItem(name: "query", value: query)]
+        if let url = comps?.url { Haptics.tap(); openURL(url) }
     }
 
     private func load() async {

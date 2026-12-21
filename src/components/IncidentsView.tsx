@@ -1,5 +1,6 @@
 "use client";
 
+import { WordLoader } from "./Logo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   INCIDENT_KINDS,
@@ -252,7 +253,7 @@ export default function IncidentsView() {
                 </button>
                 {open === r.id && (
                   <div className="mt-3 border-t pt-3 text-[16px]">
-                    {!detail ? <p className="text-soft">Lädt …</p> : (
+                    {!detail ? <WordLoader /> : (
                       <>
                         <p className="whitespace-pre-line font-semibold">{detail.description}</p>
                         <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[15px]">

@@ -322,7 +322,20 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
   4. **Höchstens eine farbige Sache je Bildschirm-Abschnitt.** Kacheln, Chips und Menüs sind grau; getönte Karten gibt es nicht mehr.
   5. Website (`.site-scope`, `public/icons3d/bunt`, `public/icons3d/site`) bleibt davon unberührt.
 
-- Start und Ladebild (Stefan, 19.12.2026, 16:19 Uhr, ersetzt „hell weiß, dunkel Schwarzblau“): **immer weiß mit dem blauen S**, auch im Dunkeln, auf allen Plattformen (iPhone `LaunchBackground`/`LaunchLogo`/`LaunchView`, Android `windowSplashScreenBackground`, Web `WelcomeSplash`, Desktop Fenstergrund). Nie mal hell, mal dunkel.
+- Start und Ladebild (Stefan, 19.12.2026, 20:49 Uhr, ersetzt „immer weiß“ von 16:19 Uhr): hell = weiß mit blauem S, dunkel = Schwarzblau mit weißem S. **Nie zwei verschiedene Bilder nacheinander.** iPhone: das Standbild von iOS folgt immer dem Gerät, deshalb zeigt `LaunchView` genau dasselbe (`LaunchView.systemDark`) und blendet erst danach in die Darstellung der App. Web folgt der gespeicherten Wahl, Android und Desktop dem System.
 - Ruhige Objektkarte (Stefan, 19.12.2026, 16:27 Uhr, ersetzt „die Karte nimmt die Objektfarbe an“): Karten von Schicht und Objekt werden **nie ganz in der Objektfarbe gefüllt** (wirkt kindisch). Fläche hell/grau mit Tinte, Haupttaste in Tinte. Die Objektfarbe ist nur Signal: weicher Schein oben rechts (15 %, laufend 24 %), das Zeichen des Objekts und bei laufender Schicht ein 2-Punkt-Rand in der Farbe (Pause blasser). Web `.dc-card` (Ende von `day.css`), iPhone `ShiftCard.calm` in `HomeView.swift`, Android `ColorCard` in `ShiftCards.kt`. Neue Karten genauso bauen.
 - Stille Wache (Stefan, 19.12.2026): `src/lib/silent-watch.ts`, läuft alle 15 Minuten mit den Hintergrund-Aufgaben. Meldet je einmal: Einsatz nicht angetreten (20 bis 90 Minuten nach Beginn, an die Leitung) und Ausstempeln vergessen (30 Minuten nach geplantem Ende, an die Person). Beendet nie selbst eine Schicht: gestempelt wird nur von Menschen, auch nicht per KI oder MCP. Beispiel-Firmen bleiben still. Prüfung: `npx tsx scripts/test-silent-watch.ts`.
 
+
+## Eine Reiter-Reihe (Stefan, 21.12.2026)
+
+- Nie zwei Reiter- oder Kapsel-Reihen untereinander. Oben steht die Leiste der Seite (`HubTabs`), jede weitere Auswahl der Seite (Objekt, Ansicht, Monat, Status) läuft über `SubFilter` (`src/components/SubFilter.tsx`): Sie sitzt im gewählten Reiter („Geräte · Praxis Dr. Sommer ⌄") und fächert sich beim Antippen darunter auf.
+- Ohne Leiste darüber zeigt `SubFilter` eine einzelne Kapsel in derselben Zeile (`.fold-row`) oder den bisherigen Umschalter (`fallback`). Pro Seite höchstens ein `SubFilter`.
+- Unter der Leiste beginnt der Inhalt nach 28 px. Ein leerer Seitenkopf fällt am Desktop weg.
+
+## Laden und Fehler (Stefan, 21.12.2026)
+
+- Geladen wird überall gleich: `WordLoader` (Kreis und Wort, `Loader.tsx`). Kein „Lädt …" als blanker Text, kein Logo als Ladebild; das Logo steht nur beim Start. Die Anzeige erscheint erst nach einem Augenblick, schnelle Seiten zeigen nichts.
+- Fehlermeldungen stehen in einem ruhigen Kasten in 10 % Rot mit Zeichen: `<p className="… text-danger">` oder `ErrorNote` reicht, der Kasten kommt aus `globals.css`. Rote Schrift, die kein Fehler ist, bekommt `is-plain`.
+- Blätter am Desktop: Kopf zweizeilig (Titel, darunter der Satz in `pcs-h2`), nie Titel und Satz in einer Zeile.
+- Aven am Desktop: fest rechts unten (`.top-aven`), nicht im Kopf. In den Apps bleibt es beim starken Hochwischen.

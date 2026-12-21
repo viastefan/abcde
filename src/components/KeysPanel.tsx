@@ -1,5 +1,6 @@
 "use client";
 
+import { WordLoader } from "./Logo";
 import PageHero from "./PageHero";
 import { EmptyState } from "./UiStates";
 import { useCallback, useEffect, useState } from "react";
@@ -64,7 +65,7 @@ export default function KeysPanel({ site }: { site?: string }) {
     return true;
   }
 
-  if (!data) return <p className="text-[15px] text-soft">Lädt …</p>;
+  if (!data) return <WordLoader />;
   const keys = site ? data.keys.filter((k) => k.siteName === site) : data.keys;
 
   if (data.role === "member") {

@@ -1079,3 +1079,56 @@ html.embed.os-android :where(*):not(code):not(pre){font-family:"InterApp",Roboto
 .dv-vid button{align-self:center;padding:8px 14px;border-radius:999px;background:var(--color-fill);font-size:14px;font-weight:600}
 .dv-quick{display:block;margin:22px auto 0;padding:12px 20px;border-radius:999px;background:var(--color-fill);font-size:15px;font-weight:600}
 .dv-name{width:100%;padding:14px 16px;border-radius:18px;background:var(--color-fill);font-size:16px}
+
+/* ── Eine Reiter-Reihe (Stefan, 21.12.2026): die Unterauswahl sitzt im gewählten Reiter und fächert sich darunter auf (SubFilter, HubTabs) ── */
+.hub-rail .has-sub { display: inline-flex; align-items: center; gap: 7px; padding-right: 14px; }
+.hub-rail .has-sub em { font-style: normal; font-weight: 600; opacity: .74; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.hub-rail .has-sub em::before { content: "·"; margin-right: 7px; }
+.sub-chev { flex: none; opacity: .8; transition: transform .42s cubic-bezier(.32,.72,0,1); }
+.sub-chev.is-open { transform: rotate(180deg); }
+.sub-tray { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .46s cubic-bezier(.32,.72,0,1); }
+.sub-tray.is-open { grid-template-rows: 1fr; }
+.sub-tray > div { min-height: 0; overflow: hidden; }
+.sub-tray-in { position: relative; display: flex; flex-wrap: wrap; gap: 4px; width: max-content; max-width: 100%; margin-top: 14px; padding: 6px; border-radius: 26px; background: var(--color-fill); opacity: 0; transform: translateY(-8px) scale(.985); transform-origin: var(--cx, 40px) 0; transition: opacity .28s, transform .46s cubic-bezier(.32,.72,0,1); }
+.sub-tray.is-open .sub-tray-in { opacity: 1; transform: none; }
+.sub-tray-in.has-stem::before { content: ""; position: absolute; left: calc(var(--cx) - 7px); top: -5px; width: 14px; height: 14px; border-radius: 4px 0 0 0; background: var(--color-fill); transform: rotate(45deg); }
+.sub-tray-in button { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border-radius: 99px; font-size: 15.5px; font-weight: 660; letter-spacing: -.01em; color: var(--color-soft); white-space: nowrap; transition: color .2s, background .2s, transform .2s; }
+.sub-tray-in button:hover { color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
+.sub-tray-in button:active { transform: scale(.96); }
+.sub-tray-in button[aria-pressed="true"] { color: var(--color-paper); background: var(--color-ink); }
+.sub-tray-in button b { font-size: 13.5px; font-weight: 700; opacity: .6; }
+.sub-tray.is-open .sub-tray-in button { animation: sub-in .5s cubic-bezier(.32,.72,0,1) both; animation-delay: calc(var(--i) * 26ms + 60ms); }
+@keyframes sub-in { from { opacity: 0; transform: translateY(-6px); } }
+.dark .sub-tray-in, .dark .sub-tray-in.has-stem::before { background: #0f172c; }
+.hub .sub-tray-in { margin-left: 16px; max-width: calc(100% - 32px); }
+@media (min-width: 1024px) { .hub .sub-tray-in { margin-left: 0; max-width: 100%; } }
+/* Ohne Leiste: eine Kapsel in der Zeile, die Fläche darunter über die ganze Breite */
+.fold-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fold-row > .sub-tray { flex: 0 0 100%; margin-top: -8px; }
+.fold-row > .sub-tray .sub-tray-in { margin-top: 10px; margin-bottom: 2px; }
+.fold-row > .inbox-tabs { margin-top: 0; }
+.fold-head { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border-radius: 99px; font-size: 15px; font-weight: 660; color: var(--color-soft); background: var(--color-fill); transition: color .2s, background .2s, transform .2s; }
+.fold-head:hover { color: var(--color-ink); }
+.fold-head:active { transform: scale(.97); }
+.fold-head.is-set { color: var(--color-paper); background: var(--color-ink); }
+.fold-head span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 520px) { .fold-head:not(.is-set) span { display: none; } .fold-head:not(.is-set) { padding: 0 14px; } }
+/* Am Handy neben den Ablagen: nur das Zeichen, damit alles in einer Zeile bleibt */
+@media (max-width: 520px) { .fold-row > .inbox-tabs .inbox-tab { padding: 0 14px; } .fold-row > .inbox-tabs ~ .fold-head { width: 48px; padding: 0; justify-content: center; } .fold-row > .inbox-tabs ~ .fold-head :is(span, .sub-chev) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sub-tray, .sub-tray-in, .sub-chev { transition: none; } .sub-tray.is-open .sub-tray-in button { animation: none; } }
+
+/* Desktop: Ist der Seitenkopf unter der Leiste leer, fällt seine Zeile weg (sonst steht der Inhalt zu tief). */
+@media (min-width: 1024px) {
+  .hub { margin-bottom: 28px; }
+  .hub-on .page-head:has(> #page-action-slot:empty) { display: none; }
+  .hub-on .page-head:has(> #page-action-slot:empty) + .page-body { margin-top: 0; }
+}
+
+/* Aven am Desktop (Stefan, 21.12.2026): nicht mehr oben neben dem Plus, sondern fest rechts unten; im Dunkeln hell genug. Nur Desktop. */
+@media (min-width: 1024px) {
+  .has-aven .top-aven { position: fixed; right: 28px; bottom: 28px; top: auto; z-index: 45; transform: none; }
+  .top-aven button { width: 64px; height: 64px; background: var(--color-paper); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent), 0 18px 44px -16px rgb(10 20 60 / .35); }
+  .top-aven button:hover { transform: scale(1.08); }
+  .dark .top-aven button { background: radial-gradient(120% 120% at 30% 18%, #263a78, #111a36 70%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16), 0 18px 44px -14px rgb(0 0 0 / .7); }
+  .dark .top-aven canvas { filter: brightness(2.1) saturate(1.15); }
+}

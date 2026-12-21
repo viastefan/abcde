@@ -23,10 +23,10 @@ export default function KontoLoeschenPage() {
   return (
     <div className={siteScopeClass}>
       <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
-        <PageHero title="Konto löschen." text={`Du kannst dein ${BRAND.name}-Konto jederzeit selbst löschen.`} />
+      <main className="legal-main mx-auto w-full max-w-3xl px-4 sm:px-6">
+        <PageHero title="Konto löschen" text={`Du kannst dein ${BRAND.name}-Konto jederzeit selbst löschen.`} />
 
-        <section className="mt-14 max-w-2xl sm:mt-16">
+        <section className="mt-10 w-full sm:mt-14">
           <h2 className="text-2xl font-bold tracking-tight">In der App</h2>
           <p className={p}>
             Öffne die Einstellungen, dann Datenschutz, dann „Konto löschen“. Gib zur Bestätigung deine

@@ -1,5 +1,6 @@
 "use client";
 
+import SubFilter from "./SubFilter";
 import { useT } from "@/lib/i18n/client";
 import { useCallback, useLayoutEffect, useEffect, useMemo, useRef, useState } from "react";
 import type { Absence } from "@/lib/types";
@@ -658,6 +659,13 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
         </div>
       </div>
 
+      <SubFilter
+        label={tr("cal.viewAria")}
+        value={view}
+        base="__"
+        options={(["tag", "woche", "monat"] as ViewMode[]).map((v) => ({ id: v, label: v === "tag" ? tr("cal.day") : v === "woche" ? tr("cal.week") : tr("cal.month") }))}
+        onPick={(id) => setView(id as ViewMode)}
+        fallback={
       <div className="cal2-seg mt-5" role="tablist" aria-label={tr("cal.viewAria")}>
         {(["tag", "woche", "monat"] as ViewMode[]).map((v) => (
           <button
@@ -672,6 +680,8 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
           </button>
         ))}
       </div>
+        }
+      />
 
       <div
         className="cal2-card mt-3 touch-pan-y overflow-hidden"
@@ -1045,7 +1055,7 @@ function AiBar({
               {ai.busy && !ai.reply ? (
                 <p className="cai-shimmer mt-1 text-[16px] font-semibold">{tr("cal.irisPlans")}</p>
               ) : (
-                <p className={`mt-1 whitespace-pre-line text-[16px] font-semibold leading-snug ${ai.error ? "text-danger" : ""}`}>{ai.reply}</p>
+                <p className={`mt-1 whitespace-pre-line text-[16px] font-semibold leading-snug ${ai.error ? "is-plain text-danger" : ""}`}>{ai.reply}</p>
               )}
             </div>
             {!ai.busy && (
@@ -1280,7 +1290,7 @@ function MyDay({
             onClick={() => void send(k)}
             className="flex min-h-[64px] items-center justify-center rounded-full bg-fill px-4 text-[16px] font-bold text-ink transition active:scale-[0.97] disabled:opacity-50"
           >
-            {busy === k ? <WordLoader size={20} /> : k === "urlaub" ? "Urlaub eintragen" : "Krank melden"}
+            {busy === k ? <WordLoader size={20} inline /> : k === "urlaub" ? "Urlaub eintragen" : "Krank melden"}
           </button>
         ))}
       </div>

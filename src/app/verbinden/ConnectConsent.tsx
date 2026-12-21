@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import BrandLogo, { type BrandId } from "@/components/BrandLogo";
-import { LogoLoader } from "@/components/Logo";
+import { LogoLoader, WordLoader } from "@/components/Logo";
 
 const LOGO: Record<string, BrandId> = { Claude: "claude", ChatGPT: "openai", Gemini: "gemini" };
 
@@ -12,7 +12,7 @@ export function GoLogin() {
     document.cookie = `schifta_next=${encodeURIComponent(location.pathname + location.search)}; path=/; max-age=900; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
     location.replace("/login");
   }, []);
-  return <main className="vb"><LogoLoader size={72} /></main>;
+  return <main className="vb"><WordLoader /></main>;
 }
 
 /** Angemeldet, aber noch ohne Firma: Firma direkt hier anlegen, danach geht es mit dem Erlauben weiter. */

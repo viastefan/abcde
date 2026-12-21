@@ -5,6 +5,7 @@
  * eintragen, bei Stundello erlauben (lib/mcp/oauth). Dazu Verbindungen und
  * Tokens, Master-Prompt, eigener Anthropic-Schlüssel und die Firmen-Garantie.
  */
+import { WordLoader } from "./Logo";
 import BrandLogo, { type BrandId } from "./BrandLogo";
 import { useCallback, useEffect, useState } from "react";
 import { ErrorNote } from "./UiStates";
@@ -128,7 +129,7 @@ export default function ConnectorsView() {
     await load();
   }
 
-  if (!data) return <p className="text-sm text-faint">Lädt …</p>;
+  if (!data) return <WordLoader />;
 
   return (
     <div className="flex flex-col gap-4">
