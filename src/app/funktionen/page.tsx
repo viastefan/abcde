@@ -272,6 +272,31 @@ export default function FunktionenPage() {
 
       <FunktionenShow />
 
+      {/* 21.12.2026: Film „Im Büro am Rechner" — echte Aufnahme, davor die echte App als eigenes Fenster. */}
+      <section className="mt-20 sm:mt-24" aria-label="Stundello im Büro am Rechner">
+        <h2 className="max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
+          Im Büro am Rechner.
+        </h2>
+        <p className="mt-4 max-w-xl text-[17px] leading-[1.5] text-soft">
+          Heute, Plan, Team und Objekte in einem Fenster. Am Rechner genauso wie auf dem Handy.
+        </p>
+        <figure className="mt-10 overflow-hidden rounded-card sm:mt-12">
+          <video
+            className="block aspect-video w-full object-cover"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster="/media/buero/buero-desktop-poster.jpg"
+            aria-label="Stundello am Rechner im Büro: Heute, Plan, Team und Objekte"
+          >
+            <source src="/media/buero/buero-desktop-m.mp4" type="video/mp4" media="(max-width: 860px)" />
+            <source src="/media/buero/buero-desktop.mp4" type="video/mp4" />
+          </video>
+        </figure>
+      </section>
+
       {/* Alles Weitere zum Aufklappen: vollständig, ohne dass man daran vorbeiscrollen muss. */}
       <section className="fs-all site-keep" id="ki-steuerung">
         <h2>Weitere Funktionen.</h2>
