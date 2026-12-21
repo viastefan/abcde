@@ -49,8 +49,7 @@ export default function HeroBuehne() {
         ))}
       </div>
       <div className="hbn-stage">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="hbn-bg" src="/media/mal/himmel.jpg" alt="" draggable={false} />
+        <i className="hbn-bg mu mu-himmel is-on" aria-hidden />
         <div className="hbn-win">
           <video
             ref={vid}

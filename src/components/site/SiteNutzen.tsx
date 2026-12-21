@@ -6,7 +6,7 @@ import { useInView } from "./useInView";
 
 /**
  * Vier Bereiche zum Umschalten (Stefan, 21.12.2026): links kurz, worum es geht, rechts eine gemalte
- * Fläche mit vier Punkten. Die Flächen sind eigene Bilder (public/media/mal), kein fremdes Material.
+ * Fläche mit vier Punkten. Die Flächen sind eigene Muster aus CSS (Verlauf, feines Raster, Korn).
  * Alle Punkte stehen so auch auf der Seite „Funktionen“.
  */
 const TABS = [
@@ -44,8 +44,7 @@ export default function SiteNutzen() {
         </div>
         <div className="nz-bild">
           {TABS.map((y, n) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={y.k} className={n === i ? "is-on" : ""} src={`/media/mal/${y.bild}.jpg`} alt="" loading="lazy" draggable={false} />
+            <i key={y.k} className={`mu mu-${y.bild}${n === i ? " is-on" : ""}`} aria-hidden />
           ))}
           <ul key={x.k}>
             {["a", "b", "c", "d"].map((p, n) => (
