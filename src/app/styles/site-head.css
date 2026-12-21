@@ -1821,9 +1821,11 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 .dark .site-scope main .vr-card.is-on { background: rgba(255,255,255,.08); }
 .site-scope main .vr-thumb { position: relative; flex: 0 0 84px; aspect-ratio: 16 / 10; border-radius: 4px; overflow: hidden; background: #ececf0; }
 .site-scope main .vr-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
-.site-scope main .vr-tbar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.4); }
-.site-scope main .vr-tbar b { background: #0a60e8; }
-.dark .site-scope main .vr-tbar b { background: #6ca8ff; }
+/* Ladebalken an der Unterkante jedes Vorschaubilds (Stefan, 20.12.2026): 4 px, Markenverlauf Blau → Türkis,
+   folgt über overflow:hidden der Thumb-Rundung; der Füllstand gleitet zwischen den timeupdate-Schritten. */
+.site-scope main .vr-tbar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.4); }
+.site-scope main .vr-tbar b { background: linear-gradient(90deg, #0a60e8, #26cfd4); transition: transform .3s linear; }
+.dark .site-scope main .vr-tbar b { background: linear-gradient(90deg, #6ca8ff, #26cfd4); }
 .site-scope main .vr-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .site-scope main .vr-tx strong { font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; }
 .site-scope main .vr-t { font-size: 12.5px; line-height: 1.3; opacity: .62; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -2971,7 +2973,7 @@ html:not(.dark) .site-scope.site-scope main .pt .pt-tok, html:not(.dark) .site-s
 .dark .site-scope.site-scope main .sz-wrap { background: #0a0f23; }
 .site-scope.site-scope main .sz-wrap .pt { margin: 0; border-radius: 18px; padding-top: clamp(56px, 7vw, 100px); padding-bottom: clamp(56px, 7vw, 100px); }
 .site-scope.site-scope main .pt::after, .dark .site-scope.site-scope main .pt::after { background: linear-gradient(rgba(31,107,255,.10), rgba(31,107,255,.10)), rgba(3, 6, 15,.3); }
-.site-scope.site-scope main .pt .pt-in { box-sizing: border-box; padding: clamp(26px, 3.2vw, 44px) !important; border-radius: 26px; background: rgba(50, 105, 235, .13); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.12), 0 34px 64px -34px rgba(0,0,0,.55); width: min(100% - 32px, 700px) !important; }
+.site-scope.site-scope main .pt .pt-in { box-sizing: border-box; padding: clamp(26px, 3.2vw, 44px) !important; border-radius: 26px; background: rgba(50, 105, 235, .13); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.05), 0 34px 64px -34px rgba(0,0,0,.55); width: min(100% - 32px, 700px) !important; }
 html:not(.dark) .site-scope.site-scope main .pt .pt-h, .site-scope.site-scope main .pt .pt-h { color: #eaf2ff !important; }
 html:not(.dark) .site-scope.site-scope.site-scope main .pt .pt-p, .site-scope.site-scope.site-scope main .pt .pt-p { color: #b9d2ff !important; font-size: clamp(18px, 1.7vw, 23px) !important; line-height: 1.38 !important; font-weight: 620 !important; }
 html:not(.dark) .site-scope.site-scope.site-scope main .pt .pt-tok, html:not(.dark) .site-scope.site-scope.site-scope main .pt .pt-tok:hover, html:not(.dark) .site-scope.site-scope.site-scope main .pt .pt-tok.is-on,
@@ -3636,7 +3638,7 @@ html:not(.dark) .site-scope.site-scope.site-scope.site-scope.site-scope main .pt
 .site-scope.site-scope.site-scope main .bz-obj-glas { display: grid; justify-items: center; gap: 6px; min-width: 62%; padding: 26px 30px 22px; border-radius: 30px; text-align: center; color: var(--color-ink);
   background: linear-gradient(160deg, rgba(255,255,255,.62), rgba(255,255,255,.34)); -webkit-backdrop-filter: blur(26px) saturate(1.7); backdrop-filter: blur(26px) saturate(1.7);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 0 0 0 1px rgba(255,255,255,.4), 0 34px 60px -30px rgba(0,0,0,.45); animation: bzGlasIn .7s cubic-bezier(.32,.72,0,1) both; }
-.dark .site-scope.site-scope.site-scope main .bz-obj-glas { background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 0 0 1px rgba(255,255,255,.1), 0 34px 60px -30px rgba(0,0,0,.7); }
+.dark .site-scope.site-scope.site-scope main .bz-obj-glas { background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); box-shadow: inset 0 1px 0 rgba(255,255,255,.1), inset 0 0 0 1px rgba(255,255,255,.04), 0 34px 60px -30px rgba(0,0,0,.7); }
 @keyframes bzGlasIn { from { opacity: 0; transform: translateY(14px) scale(.94); } }
 .site-scope.site-scope.site-scope main .bz-obj-glas-bild { display: grid; place-items: center; width: 118px; height: 118px; }
 .site-scope.site-scope.site-scope main .bz-obj-glas b { font-size: 19px; font-weight: 800; letter-spacing: -.035em; color: var(--color-ink); }
@@ -5272,7 +5274,16 @@ html:not(.company) .site-scope.site-scope.site-scope .vr-pin { background: trans
 
 /* Dunkel auf dem Verlauf: Text weiß in Stufen, Karten als Milchglas mit feinem Ring */
 html.dark .site-scope, html.dark:has(.site-scope), html.dark .site-scope.site-scope.site-scope.site-scope.site-scope { --color-soft: rgba(255, 255, 255, .82); --site-soft: rgba(255, 255, 255, .82); --color-faint: rgba(255, 255, 255, .6); --site-gray: rgba(255, 255, 255, .62); --color-ink: #fff; --site-link: #a9ccff; --site-link-h: #d0e2ff; }
-html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(.fsl-card, .afm .afm-stage, .sg-card, .kp-c, .uzb-in, .vr-stage[data-modus="app"], .kx-tile, .kx-tfc, .kx-wk, .dn-tile, .pt-card, .bzl-card, .kx-ab) { backdrop-filter: blur(22px) saturate(1.25); -webkit-backdrop-filter: blur(22px) saturate(1.25); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15) !important; }
+/* Container-Linien dunkel fast unsichtbar (Stefan, 20.12.2026): Die
+   Karten-Ringe im Dark Mode waren mit .10–.16 viel zu hart. Sie stehen
+   jetzt überall bei .04–.06 — die Fläche grenzt die Karte ab, die Linie
+   ist nur noch ein Hauch. Gilt für diese Sammelregel und alle dunklen
+   Schwester-Regeln (.s2-log/.s2-ort, .uz-in, .uz-app, .un-Karten, .af-*,
+   .kw-k, .pt-chips, .fq-ask, .s2-log-Sonderregel, .ps-*, .dl-karte,
+   .kx-kann, .kt-b, .ab-los, .un-mensch, .kf, .bz-obj-glas, .pt-in).
+   Ausgenommen: Eingabefelder, Auswahl-Tasten, Kopf-Taste und der
+   modus-unabhängige Lohn-Kasten (.s2-lohn, auch hell gleich). */
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(.fsl-card, .afm .afm-stage, .sg-card, .kp-c, .uzb-in, .vr-stage[data-modus="app"], .kx-tile, .kx-tfc, .kx-wk, .dn-tile, .pt-card, .bzl-card, .kx-ab) { backdrop-filter: blur(22px) saturate(1.25); -webkit-backdrop-filter: blur(22px) saturate(1.25); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05) !important; }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-tfc.is-top { background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .1)) !important; }
 
 /* Logo je Grund: auf dem dunklen Verlauf das weiße flache S, sonst das Glas-S. */
@@ -5407,7 +5418,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .s2-zahl small { font-size: 15px; color: rgba(255, 255, 255, .72); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .s2-hint { display: flex; align-items: center; gap: 9px; margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .16); font-size: 13.5px; font-weight: 600; color: rgba(255, 255, 255, .86); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .s2-hint svg { flex: none; }
-html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .s2-log, html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .s2-ort { background: rgba(255, 255, 255, .09); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .s2-log, html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .s2-ort { background: rgba(255, 255, 255, .09); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05); }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .s2-ot small { color: #5fe39a; }
 @media (prefers-reduced-motion: reduce) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .s2-live u { animation: none; } }
 
@@ -5437,7 +5448,7 @@ html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-
 html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .mp-side :is(h2, h3, p, b, span) { color: inherit; }
 html:not(.dark):not(.company) [class~="bg-primary"] { background-color: #0d1742 !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(.mp-side, .uz-in, .uz-app, .wx-card, .wx-step, .pc-card, .docs-ask, .bz-duo) { border-radius: 6px !important; }
-html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uz-in { background: radial-gradient(70% 90% at 0% 0%, rgba(70, 70, 210, .45) 0%, rgba(70, 70, 210, 0) 62%), radial-gradient(60% 90% at 100% 100%, rgba(40, 170, 190, .32) 0%, rgba(40, 170, 190, 0) 62%), rgba(255, 255, 255, .07) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14) !important; }
+html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uz-in { background: radial-gradient(70% 90% at 0% 0%, rgba(70, 70, 210, .45) 0%, rgba(70, 70, 210, 0) 62%), radial-gradient(60% 90% at 100% 100%, rgba(40, 170, 190, .32) 0%, rgba(40, 170, 190, 0) 62%), rgba(255, 255, 255, .07) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05) !important; }
 @media (max-width: 699px) { html:not(.dark):not(.company):has(.site-scope)::before { opacity: .5; } html:not(.dark):not(.company) .site-scope::before { opacity: .55; } }
 @media (min-width: 861px) { html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt::before { background-image: url(/preis/gym-dunkel.webp) !important; background-size: cover !important; background-position: 50% 100% !important; opacity: 1 !important; filter: none !important; } }
 @media (max-width: 860px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main :is(.pt, .uzb-in) { width: auto !important; max-width: 95vw !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-glas { max-width: 100% !important; } }
@@ -5445,7 +5456,7 @@ html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.sit
 html:not(#_):not(.dark):not(.company) .site-scope :is(.site-btn, .store-badge), html:not(#_):not(.dark):not(.company) .storebar .store-badge, html:not(#_):not(.dark):not(.company) .site-scope main .vr-modus button.is-on { background: #0d1742 !important; background-image: none !important; color: #fff !important; }
 html:not(#_):not(.dark):not(.company) .site-scope main .pc-card.pc-team { color: #fff !important; background: radial-gradient(120% 90% at 100% 100%, rgba(40, 190, 200, .4) 0%, rgba(40, 190, 200, 0) 60%), radial-gradient(90% 80% at 0% 0%, rgba(70, 60, 190, .55) 0%, rgba(70, 60, 190, 0) 65%), linear-gradient(160deg, #0b0f55 0%, #0d1742 55%, #123a78 100%) !important; box-shadow: 0 30px 70px -36px rgba(13, 23, 66, .7) !important; }
 html:not(#_):not(.dark):not(.company) .site-scope main .pc-card.pc-team .pc-tick { background: #fff !important; color: #0d1742 !important; }
-html:not(#_).dark .site-scope main .uz-app { background: rgba(255, 255, 255, .08) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14) !important; }
+html:not(#_).dark .site-scope main .uz-app { background: rgba(255, 255, 255, .08) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05) !important; }
 
 /* ===== 17.12. 14:29 ===== */
 /* Aven-Bühne: nichts wird mehr oben abgeschnitten. Am Desktop höher, dekorative Teile dürfen leicht überstehen. */
@@ -5498,6 +5509,9 @@ html:not(#_) .site-scope main .hero-aven { display: inline-flex; vertical-align:
 .site-scope .un h1 span, .site-scope .un h2 span { color: var(--site-gray); }
 .site-scope .un-lead { margin-top: 20px; max-width: 30em; font-size: 19px; line-height: 1.5; font-weight: 580; color: var(--site-soft, var(--color-soft)); }
 .site-scope .un-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 30px; }
+/* 21.12.2026 (Stefan): „Das Team"-Link im Unternehmen-Hero ohne den Szenen-Abstand von oben
+   (margin-top: 18px aus der Basisregel in ki.css), damit er auf der Linie des Buttons sitzt. */
+.site-scope .un-acts .site-arrow-link { margin-top: 0; }
 .site-scope .un-bilder { position: relative; height: clamp(300px, 34vw, 460px); }
 .site-scope .un-bild { position: absolute; width: 58%; height: 86%; object-fit: cover; border-radius: 6px; box-shadow: 0 30px 60px -30px rgba(13, 23, 66, .45); }
 .site-scope .un-b0 { left: 0; top: 0; z-index: 2; }
@@ -5531,7 +5545,7 @@ html:not(#_) .site-scope main .hero-aven { display: inline-flex; vertical-align:
 .site-scope .un-netz h3, .site-scope .un-netz p { color: #fff !important; }
 .site-scope .un-netz p { opacity: .82; }
 .site-scope .un-ende { text-align: left; }
-html.dark .site-scope :is(.un-karte, .un-schritt, .un-fakten, .un-person:not(.un-netz)) { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+html.dark .site-scope :is(.un-karte, .un-schritt, .un-fakten, .un-person:not(.un-netz)) { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05); }
 @media (max-width: 900px) {
   .site-scope .un-kopf, .site-scope .un-zwei { grid-template-columns: 1fr; }
   .site-scope .un-kopf { padding-top: 104px; }
@@ -5650,7 +5664,7 @@ html:not(#_) .site-scope main .uzb .uzb-p { font-size: var(--ty-t2, 17px) !impor
 @keyframes af-in { from { opacity: 0; } }
 .af-box { position: relative; width: min(620px, 100%); max-height: min(720px, calc(100dvh - 40px)); overflow: auto; border-radius: 6px; padding: 18px 26px 30px; color: #0d1742; background: radial-gradient(70% 60% at 0% 0%, rgba(160, 190, 246, .55) 0%, rgba(160, 190, 246, 0) 62%), radial-gradient(60% 60% at 100% 100%, rgba(255, 182, 150, 0.044) 0%, rgba(255, 182, 150, 0) 62%), #fff; box-shadow: 0 40px 90px -30px rgba(8, 10, 44, .55), inset 0 0 0 1px rgba(13, 23, 66, .06); animation: af-box .4s cubic-bezier(.2, .9, .25, 1) both; font-family: var(--font-display, inherit); }
 @keyframes af-box { from { opacity: 0; transform: translateY(18px) scale(.985); } }
-html.dark .af-box { color: #fff; background: var(--st-dark, #0b0840); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .12); }
+html.dark .af-box { color: #fff; background: var(--st-dark, #0b0840); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .05); }
 .af-kopf { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .af-bar { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: rgba(13, 23, 66, .08); overflow: hidden; }
 html.dark .af-bar { background: rgba(255, 255, 255, .14); }
@@ -5665,7 +5679,7 @@ html.dark .af-ico { background: rgba(255, 255, 255, .12); }
 .af-hint { margin: 10px 0 0; font-size: 14px; font-weight: 600; opacity: .6; }
 .af-ks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; }
 .af-k { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 12px 16px; border: 0; border-radius: 6px; text-align: left; font: inherit; font-size: 16px; font-weight: 650; letter-spacing: -.01em; color: inherit; background: rgba(255, 255, 255, .8); box-shadow: inset 0 0 0 1px rgba(13, 23, 66, .1); cursor: pointer; transition: transform .2s, box-shadow .2s, background .2s; }
-html.dark .af-k { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+html.dark .af-k { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05); }
 .af-k:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1px rgba(13, 23, 66, .22), 0 8px 20px -14px rgba(13, 23, 66, .4); }
 .af-k.is-on { box-shadow: inset 0 0 0 2px #2f3cae; background: #fff; }
 html.dark .af-k.is-on { box-shadow: inset 0 0 0 2px #8fb1ff; background: rgba(255, 255, 255, .16); }
@@ -5701,7 +5715,7 @@ html.dark .af-zweit { color: #a9ccff; }
 /* Kontaktseite: Wege als Karten, Einstiegsfrage als Markenband, Fakten als eine ruhige Zeile. */
 .site-scope .kw { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 34px; max-width: 760px; }
 .site-scope .kw-k { display: flex; flex-direction: column; gap: 6px; padding: 20px 22px; border: 0; border-radius: 6px; text-align: left; font: inherit; color: var(--color-ink); background: #fff; box-shadow: 0 1px 2px rgba(13, 23, 66, .04), 0 14px 36px -20px rgba(13, 23, 66, .16), inset 0 0 0 1px rgba(13, 23, 66, .05); cursor: pointer; transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s; }
-html.dark .site-scope .kw-k { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+html.dark .site-scope .kw-k { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05); }
 @media (hover: hover) { .site-scope .kw-k:hover { transform: translateY(-3px); } }
 .site-scope .kw-t { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 18px; font-weight: 720; letter-spacing: -.02em; }
 .site-scope .kw-p { font-size: 15px; line-height: 1.45; font-weight: 580; color: var(--site-soft, var(--color-soft)); }
@@ -5725,7 +5739,7 @@ html:not(#_):not(.dark):not(.company) .site-scope main :is(.fsl-card, .bz-duo, .
 @media (hover: hover) { html:not(#_):not(.dark):not(.company) .site-scope main .un-karte:not(.rg-lohn):hover { box-shadow: 0 1px 1px rgba(13, 23, 66, .03), 0 12px 28px -18px rgba(13, 23, 66, .16), inset 0 0 0 1px rgba(13, 23, 66, .07) !important; } }
 html:not(#_) .site-scope main .pt .pt-chips { display: inline-flex !important; width: auto !important; max-width: max-content; padding: 8px 14px !important; border-radius: 999px; background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 6px 18px -12px rgba(13, 23, 66, .3); }
 html:not(#_) .site-scope main .pt .pt-chip, html:not(#_) .site-scope main .pt .pt-chip.is-link { color: #0d1742 !important; text-shadow: none !important; font-weight: 640 !important; font-size: 12.5px !important; }
-html:not(#_).dark .site-scope main .pt .pt-chips { background: rgba(10, 8, 70, .62); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+html:not(#_).dark .site-scope main .pt .pt-chips { background: rgba(10, 8, 70, .62); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
 html:not(#_).dark .site-scope main .pt .pt-chip, html:not(#_).dark .site-scope main .pt .pt-chip.is-link { color: #fff !important; }
 @media (max-width: 860px) { html:not(#_) .site-scope main .pt .pt-chips { align-self: flex-start; margin-left: 0 !important; } }
 
@@ -5755,12 +5769,9 @@ html:not(#_) .site-scope .fq-tabs { display: flex; gap: 6px; margin-top: clamp(4
 html:not(#_) .site-scope .fq-tabs::-webkit-scrollbar { display: none; }
 html:not(#_) .site-scope .fq-tabs button { flex: none; height: 36px; padding: 0 14px; border-radius: 99px; font-size: 14px; font-weight: 600; color: rgba(13,23,66,.6); background: rgba(13,23,66,.04); transition: background .2s, color .2s; outline: none !important; }
 html:not(#_) .site-scope .fq-tabs button.is-on { background: #0d1742; color: #fff; }
-html:not(#_) .site-scope .fq-gruppe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px 48px; padding: clamp(32px, 4vw, 48px) 0; border-bottom: 1px solid rgba(13,23,66,.07); }
-html:not(#_) .site-scope .fq-gruppe:last-child { border-bottom: 0; }
+html:not(#_) .site-scope .fq-gruppe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px 48px; padding: clamp(40px, 5vw, 60px) 0; }
 html:not(#_) .site-scope .fq-gruppe h2 { margin: 0; font-size: clamp(20px, 1.8vw, 24px) !important; line-height: 1.2; font-weight: 680; letter-spacing: -.01em; }
 html:not(#_) .site-scope .fq-items { display: grid; }
-html:not(#_) .site-scope .fq-item { border-top: 1px solid rgba(13,23,66,.08); }
-html:not(#_) .site-scope .fq-item:last-child { border-bottom: 1px solid rgba(13,23,66,.08); }
 html:not(#_) .site-scope .fq-item > button { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; padding: 18px 0; text-align: left; font-size: 16.5px; font-weight: 620; color: #0d1742; outline: none !important; }
 html:not(#_) .site-scope .fq-item > button i { position: relative; flex: none; width: 28px; height: 28px; border-radius: 99px; background: rgba(13,23,66,.05); transition: background .25s, transform .35s cubic-bezier(.32,.72,0,1); }
 html:not(#_) .site-scope .fq-item > button i::before, html:not(#_) .site-scope .fq-item > button i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 1.8px; margin: -.9px 0 0 -5.5px; border-radius: 2px; background: currentColor; transition: transform .35s cubic-bezier(.32,.72,0,1); }
@@ -5779,13 +5790,12 @@ html:not(#_) .site-scope .fq-item.is-auf .fq-body p { opacity: .78; transition-d
   html:not(#_) .site-scope .fq-body p { padding-right: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { html:not(#_) .site-scope .fq-body, html:not(#_) .site-scope .fq-item > button i, html:not(#_) .site-scope .fq-antwort { transition: none; animation: none; } }
-html.dark:not(#_) .site-scope .fq-ask { background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+html.dark:not(#_) .site-scope .fq-ask { background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
 html.dark:not(#_) .site-scope .fq-ask input { color: #fff; }
 html.dark:not(#_) .site-scope .fq-ask input::placeholder { color: rgba(255,255,255,.45); }
 html.dark:not(#_) .site-scope .fq-ask button, html.dark:not(#_) .site-scope .fq-tabs button.is-on, html.dark:not(#_) .site-scope .fq-item.is-auf > button i { background: #fff; color: #0d1742; }
 html.dark:not(#_) .site-scope .fq-tabs button { background: rgba(255,255,255,.07); color: rgba(255,255,255,.7); }
 html.dark:not(#_) .site-scope .fq-item > button, html.dark:not(#_) .site-scope .fq-body p, html.dark:not(#_) .site-scope .fq-antwort b, html.dark:not(#_) .site-scope .fq-antwort p { color: #fff; }
-html.dark:not(#_) .site-scope .fq-item, html.dark:not(#_) .site-scope .fq-item:last-child, html.dark:not(#_) .site-scope .fq-gruppe { border-color: rgba(255,255,255,.1); }
 html.dark:not(#_) .site-scope .fq-item > button i { background: rgba(255,255,255,.08); }
 html.dark:not(#_) .site-scope .fq-antwort { background: rgba(47,118,232,.12); box-shadow: inset 0 0 0 1px rgba(120,170,255,.2); }
 html.dark:not(#_) .site-scope .fq-klein, html.dark:not(#_) .site-scope .fq-link { color: #8fb6ff; }
@@ -5857,7 +5867,7 @@ html:not(#_):not(#__) .site-scope main .s2-log .s2-rt small { display: block; ma
 html:not(#_):not(#__) .site-scope main .s2-log .s2-fuss { display: flex; align-items: center; gap: 7px; margin-top: 6px; padding-top: 12px; border-top: 1px solid rgba(13,23,66,.07); font-size: 12.5px; font-weight: 620; color: #0d1742; }
 html:not(#_):not(#__) .site-scope main .s2-log .s2-ok { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 99px; background: #18a058; color: #fff; }
 html:not(#_):not(#__) .site-scope main .s2-log .s2-fuss code { margin-left: auto; font: 500 11.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: rgba(13,23,66,.42); letter-spacing: .02em; }
-html.dark:not(#_):not(#__) .site-scope main .s2-log { background: rgba(255,255,255,.05) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1) !important; }
+html.dark:not(#_):not(#__) .site-scope main .s2-log { background: rgba(255,255,255,.05) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.04) !important; }
 html.dark:not(#_):not(#__) .site-scope main .s2-log :is(.s2-kopf, .s2-fuss) { border-color: rgba(255,255,255,.1); }
 html.dark:not(#_):not(#__) .site-scope main .s2-log .s2-kopf > span, html.dark:not(#_):not(#__) .site-scope main .s2-log time, html.dark:not(#_):not(#__) .site-scope main .s2-log .s2-rt small, html.dark:not(#_):not(#__) .site-scope main .s2-log .s2-fuss code { color: rgba(255,255,255,.55); }
 html.dark:not(#_):not(#__) .site-scope main .s2-log :is(.s2-rt b, .s2-fuss, .s2-kopf em) { color: #fff; }
@@ -5930,7 +5940,7 @@ html:not(#_) .site-scope .ps-r3 p { margin: 8px 0 0; font-size: 14.5px; line-hei
   html:not(#_) .site-scope .ps-karten, html:not(#_) .site-scope .ps-r3 { grid-template-columns: 1fr; }
   html:not(#_) .site-scope .ps-claim { min-height: 0; }
 }
-html.dark:not(#_) .site-scope :is(.ps-steuer, .ps-karte:not(.is-top), .ps-r3 article) { background: rgba(255,255,255,.05); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+html.dark:not(#_) .site-scope :is(.ps-steuer, .ps-karte:not(.is-top), .ps-r3 article) { background: rgba(255,255,255,.05); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); }
 html.dark:not(#_) .site-scope :is(.ps-frage, .ps-zahl, .ps-r3 h3) { color: #fff; }
 html.dark:not(#_) .site-scope .ps-r3 p, html.dark:not(#_) .site-scope .ps-netto { color: rgba(255,255,255,.6); }
 html.dark:not(#_) .site-scope .ps-karte.is-top { background: #fff; color: #0d1742; }
@@ -5945,7 +5955,7 @@ html.dark:not(#_) .site-scope .ps-regler input { background: linear-gradient(90d
 html.dark:not(#_) .site-scope .ps-zyklus { background: rgba(255,255,255,.08); }
 html.dark:not(#_) .site-scope .ps-zyklus button { color: rgba(255,255,255,.65); }
 html.dark:not(#_) .site-scope .ps-zyklus button.is-on { background: #fff; color: #0d1742; }
-html.dark:not(#_) .site-scope .ps-garantie { box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+html.dark:not(#_) .site-scope .ps-garantie { box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); }
 html:not(#_) .site-scope .ps-zyklus button, html:not(#_) .site-scope .ps-zyklus em { white-space: nowrap; }
 @media (max-width: 420px) { html:not(#_) .site-scope .ps-zyklus button { padding: 0 12px; } }
 /* 17.12.2026 18:40 — Kopf: Logo klebt nicht mehr an der Infobar (etwas mehr Luft oben); Hero: Trustpilot/Google mittig unter den Tasten */
@@ -6023,7 +6033,7 @@ html:not(#_) .site-scope .dl-h { margin: 0; font-size: clamp(22px, 2vw, 26px) !i
 html:not(#_) .site-scope .dl-karte p { flex: 1; }
 html:not(#_) .site-scope .dl-fuss { display: flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 14px; color: rgba(13,23,66,.55); }
 @media (max-width: 760px) { html:not(#_) .site-scope .dl-grid { grid-template-columns: 1fr; } html:not(#_) .site-scope .dl-fuss { align-items: flex-start; } html:not(#_) .site-scope .dl-fuss svg { margin-top: 3px; flex: none; } }
-html.dark:not(#_) .site-scope .dl-karte { background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+html.dark:not(#_) .site-scope .dl-karte { background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); }
 html.dark:not(#_) .site-scope .dl-ic { background: rgba(255,255,255,.08); color: #fff; }
 html.dark:not(#_) .site-scope .dl-h { color: #fff; }
 html.dark:not(#_) .site-scope .dl-fuss { color: rgba(255,255,255,.55); }
@@ -6079,7 +6089,7 @@ html:not(#_):not(#__):not(#___) .site-scope main .kx-kann-tx { font-size: clamp(
 @media (prefers-reduced-motion: reduce) { html:not(#_):not(#__):not(#___) .site-scope main .kx-kann-tx { animation: none; } }
 @media (max-width: 640px) { html:not(#_):not(#__):not(#___) .site-scope main .kx-kann { border-radius: 22px; padding: 10px 16px 10px 10px; } }
 html.dark:not(#_):not(#__):not(#___) .site-scope main .kx-hallo, html.dark:not(#_):not(#__):not(#___) .site-scope main .kx-kann-tx { color: #fff; }
-html.dark:not(#_):not(#__):not(#___) .site-scope main .kx-kann { background: rgba(255,255,255,.07); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.1), 0 14px 40px -22px rgba(0,0,0,.6); }
+html.dark:not(#_):not(#__):not(#___) .site-scope main .kx-kann { background: rgba(255,255,255,.07); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 0 0 1px rgba(255,255,255,.04), 0 14px 40px -22px rgba(0,0,0,.6); }
 /* Einrichtung/Garantie an den unteren Bildrand statt direkt unter den Text (Stefan 01:39). */
 @media (min-width: 861px) {
   html:not(#_):not(#__):not(#___) .site-scope main .pt .pt-in { position: static !important; }
@@ -6138,7 +6148,7 @@ html.dark:not(#_):not(#__) .site-scope main :is(.kt-label, .kx-marke) { color: #
 html.dark:not(#_):not(#__) .site-scope main .kt-linie { background: rgba(255,255,255,.1); }
 html.dark:not(#_):not(#__) .site-scope main .kt-linie i { background: linear-gradient(#8fb6ff, #fff); }
 html.dark:not(#_):not(#__) .site-scope main .kt-zeit { background: rgba(143,182,255,.14); color: #a9c6ff; }
-html.dark:not(#_):not(#__) .site-scope main .kt-b { background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+html.dark:not(#_):not(#__) .site-scope main .kt-b { background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); }
 html.dark:not(#_):not(#__) .site-scope main .kt-b-aven { background: rgba(47,118,232,.14); box-shadow: inset 0 0 0 1px rgba(143,182,255,.22); }
 html.dark:not(#_):not(#__) .site-scope main .kt-m::before { background: #0b0850; box-shadow: 0 0 0 2px rgba(255,255,255,.2); }
 html.dark:not(#_):not(#__) .site-scope main .kt-frei { color: #7fe0ad; }
@@ -6163,7 +6173,7 @@ html:not(#_) .site-scope .ab-los-btns { display: flex; flex-wrap: wrap; gap: 10p
 html:not(#_) .site-scope .ab-btn { display: inline-flex; align-items: center; height: 46px; padding: 0 22px; border-radius: 99px; background: #fff; color: #0d1742; font-size: 15px; font-weight: 650; outline: none !important; }
 html:not(#_) .site-scope .ab-btn-zwei { background: rgba(255,255,255,.14); color: #fff; }
 @media (max-width: 760px) { html:not(#_) .site-scope .ab-grid { grid-template-columns: 1fr; } }
-html.dark:not(#_) .site-scope .ab-los { box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+html.dark:not(#_) .site-scope .ab-los { box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); }
 
 /* Kontakt: Abschnittsüberschrift war mit 66px größer als die H1. */
 html.is-sub:not(#_):not(#__):not(#___):not(#____) .site-scope main h2.mx-auto { font-size: clamp(30px, 2.8vw, 40px) !important; line-height: 1.08 !important; }
@@ -6197,26 +6207,25 @@ html:not(#_):not(#__):not(#___) .site-scope main .kt-linie i { transition: trans
 /* 4) Unternehmen: keine großen Fotos im Kopf, nur kleine runde Profilbilder; Team gleich groß nebeneinander. */
 html:not(#_):not(#__) .site-scope main section.un-kopf { display: block !important; }
 html:not(#_):not(#__) .site-scope main .un-koepfe { display: inline-flex; align-items: center; gap: 14px; margin-top: 24px; outline: none !important; }
-html:not(#_):not(#__) .site-scope main .un-kreise { display: inline-flex; }
-html:not(#_):not(#__) .site-scope main .un-kreise img { width: 46px !important; height: 46px !important; border-radius: 99px !important; object-fit: cover; box-shadow: 0 0 0 3px #fff; margin: 0 0 0 -10px !important; transform: none !important; position: static !important; }
+html:not(#_):not(#__) .site-scope main .un-kreise { display: inline-flex; flex: none; }
+html:not(#_):not(#__) .site-scope main .un-kreise img { width: 46px !important; height: 46px !important; aspect-ratio: 1 / 1; flex: none; border-radius: 50% !important; object-fit: cover; box-shadow: 0 0 0 3px #fff; margin: 0 0 0 -10px !important; transform: none !important; position: static !important; }
 html:not(#_):not(#__) .site-scope main .un-kreise img:first-child { margin-left: 0 !important; }
 html:not(#_):not(#__) .site-scope main .un-koepfe-tx { display: grid; font-size: 14px; line-height: 1.35; color: rgba(13,23,66,.62); text-align: left; }
 html:not(#_):not(#__) .site-scope main .un-koepfe-tx b { font-weight: 640; color: #0d1742; }
 html:not(#_):not(#__) .site-scope main .un-acts { margin-top: 26px; }
-html:not(#_):not(#__) .site-scope main .un-team3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
-html:not(#_):not(#__) .site-scope main .un-mensch { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 26px 18px 24px; border-radius: 6px; background: #fff; box-shadow: 0 1px 1px rgba(13,23,66,.03), 0 6px 18px -14px rgba(13,23,66,.09), inset 0 0 0 1px rgba(13,23,66,.06); }
-html:not(#_):not(#__) .site-scope main .un-mensch img { width: 104px !important; height: 104px !important; border-radius: 99px !important; object-fit: cover; margin: 0 0 16px !important; }
+html:not(#_):not(#__) .site-scope main .un-team3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 26px; }
+html:not(#_):not(#__) .site-scope main .un-mensch { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+html:not(#_):not(#__) .site-scope main .un-mensch img { width: 100% !important; height: auto !important; aspect-ratio: 4 / 5 !important; border-radius: 20px !important; object-fit: cover; margin: 0 0 14px !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .un-mensch h3 { margin: 0; font-size: 18px !important; color: #0d1742; }
 html:not(#_):not(#__) .site-scope main .un-mensch p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.45; color: rgba(13,23,66,.62); }
 html:not(#_):not(#__) .site-scope main .un-netzzeile { margin: 16px 0 0; font-size: 14.5px; color: rgba(13,23,66,.55); }
 @media (max-width: 640px) {
-  html:not(#_):not(#__) .site-scope main .un-team3 { gap: 8px; }
-  html:not(#_):not(#__) .site-scope main .un-mensch { padding: 16px 8px 14px; }
-  html:not(#_):not(#__) .site-scope main .un-mensch img { width: 72px !important; height: 72px !important; margin-bottom: 10px !important; }
+  html:not(#_):not(#__) .site-scope main .un-team3 { gap: 10px; }
+  html:not(#_):not(#__) .site-scope main .un-mensch img { border-radius: 14px !important; margin-bottom: 10px !important; }
   html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .un-mensch h3 { font-size: 14.5px !important; }
   html:not(#_):not(#__) .site-scope main .un-mensch p { font-size: 12.5px; }
 }
-html.dark:not(#_):not(#__) .site-scope main .un-mensch { background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+html.dark:not(#_):not(#__) .site-scope main .un-mensch { background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); }
 html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .un-mensch h3, html.dark:not(#_):not(#__) .site-scope main .un-koepfe-tx b { color: #fff; }
 html.dark:not(#_):not(#__) .site-scope main :is(.un-mensch p, .un-koepfe-tx, .un-netzzeile) { color: rgba(255,255,255,.62); }
 html.dark:not(#_):not(#__) .site-scope main .un-kreise img { box-shadow: 0 0 0 3px #0b0850; }
@@ -6320,7 +6329,8 @@ html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .pt
 /* ————————————————————————————————————————————————————————————————
    19.12.2026 · Handy: Info-Streifen ohne Überlappung, Menü-Button und Menüliste aufgewertet.
    Der Text im Streifen kürzt sich bei Bedarf mit „…“, der Link und das Schließen-Kreuz behalten ihren Platz.
-   Button: 40 px Glas-Kreis (Trefferfläche 46 px), Striche morphen zum X; offen = Marken-Navy mit weissen Strichen
+   Button: 34 px Glas-Kreis (Trefferfläche 38 px), Striche morphen zum X; offen = Marken-Navy mit weissen Strichen.
+   (20.12.2026: auf Stefans Wunsch maßvoll verkleinert, vorher 40 px / 46 px; Header-Höhe bleibt unverändert.)
    (Dunkelmodus: weiss mit Navy-Strichen). Liste: ruhigeres Gewicht wie die Überschriften, Pfeil rechts, aktuelle Seite markiert.
    ———————————————————————————————————————————————————————————————— */
 @media (max-width: 760px) {
@@ -6331,15 +6341,15 @@ html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .pt
 }
 
 @media (max-width: 1179.98px) {
-  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger { position: relative; width: 40px !important; height: 40px !important; border-radius: 50% !important; display: grid; place-items: center; color: var(--color-ink); -webkit-tap-highlight-color: transparent; transition: background-color .32s ease, box-shadow .32s ease, color .32s ease, transform .22s cubic-bezier(.3, 1.5, .5, 1) !important; }
-  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger::before { content: ""; position: absolute; inset: -3px; border-radius: 50%; }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger { position: relative; width: 34px !important; height: 34px !important; border-radius: 50% !important; display: grid; place-items: center; color: var(--color-ink); -webkit-tap-highlight-color: transparent; transition: background-color .32s ease, box-shadow .32s ease, color .32s ease, transform .22s cubic-bezier(.3, 1.5, .5, 1) !important; }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger::before { content: ""; position: absolute; inset: -2px; border-radius: 50%; }
   html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger:active { transform: scale(.9); }
-  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger .sb { position: relative; display: block; width: 18px; height: 10px; }
-  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger .sb-l { position: absolute; left: 0; width: 18px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .5s cubic-bezier(.3, 1.25, .4, 1), top .3s cubic-bezier(.3, 1, .4, 1); }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger .sb { position: relative; display: block; width: 15px; height: 8.5px; }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger .sb-l { position: absolute; left: 0; width: 15px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .5s cubic-bezier(.3, 1.25, .4, 1), top .3s cubic-bezier(.3, 1, .4, 1); }
   html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger .sb-1 { top: 0; }
-  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger .sb-2 { top: 8px; }
-  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger[aria-expanded="true"] .sb-1 { top: 4px; transform: rotate(45deg); }
-  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger[aria-expanded="true"] .sb-2 { top: 4px; transform: rotate(-45deg); }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger .sb-2 { top: 6.5px; }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger[aria-expanded="true"] .sb-1 { top: 3.25px; transform: rotate(45deg); }
+  html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger[aria-expanded="true"] .sb-2 { top: 3.25px; transform: rotate(-45deg); }
   html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger[aria-expanded="true"] { background: #0d1742 !important; color: #fff; box-shadow: 0 6px 16px -6px rgba(13, 23, 66, .55) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
   html.dark:not(#_):not(#__):not(#___) .site-scope header.site-head .site-burger[aria-expanded="true"] { background: #fff !important; color: #0d1742; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .5) !important; }
 
@@ -6482,7 +6492,7 @@ html:not(#_):not(#__) .site-chat__panel .sc-haken { color: #6ee7a8; background: 
 .site-scope .kf-reihe .kw { grid-template-columns: minmax(0, 1fr); margin-top: 0; max-width: none; }
 @media (max-width: 900px) { .site-scope .kf-reihe { grid-template-columns: minmax(0, 1fr); } }
 .site-scope .kf { display: flex; flex-direction: column; gap: 18px; padding: clamp(22px, 3.4vw, 36px); border-radius: 6px; background: #f5f6f8; color: var(--color-ink); min-width: 0; }
-html.dark .site-scope .kf { background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+html.dark .site-scope .kf { background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05); }
 html:not(#_):not(#__) .site-scope main .kf h2 { margin: 0 0 2px; font-size: clamp(24px, 3vw, 30px) !important; line-height: 1.1 !important; letter-spacing: -.03em !important; }
 .site-scope .kf label, .site-scope .kf fieldset { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .site-scope .kf label > span, .site-scope .kf legend { padding: 0; font-size: 14px; font-weight: 640; letter-spacing: -.005em; color: var(--color-soft); }
@@ -6647,4 +6657,77 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .vr-seek:hover .vr-seek-track, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .vr-seek:focus-visible .vr-seek-track { height: 5px; }
 @media (max-width: 860px) {
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .vr-stage.ctl-aus .vr-seek { opacity: 0; pointer-events: none; }
+/* ===== 20.12.2026 „Ein Tag mit Stundello" (Stefan): Der Absatz in den beiden Umschalt-Karten
+   (Für Admins / Für Putzfeen, .fsl p.bz-big) steht ab jetzt exakt im Fließtext-Stil der
+   Referenz „Lohn festgelegt" (.sg-tx p): gleiche Tokens --ty-t2 und --color-soft, Stärke 620,
+   Zeilenhöhe 1.45, Laufweite -.012em — statt T1-Größe, 700 und Tinte. Nur dieser Absatz in
+   diesen zwei Karten; Überschriften, Karten, Umschalter und alles andere bleiben gleich.
+   Die ID-Spezifität übernimmt das Muster der 700er-Regel vom 19.12., damit sie überstimmt wird. ===== */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .fsl p.bz-big { font-size: var(--ty-t2) !important; font-weight: 620 !important; font-variation-settings: "wght" 620 !important; line-height: 1.45 !important; letter-spacing: -.012em !important; color: var(--color-soft) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .fsl p.bz-big * { font-weight: 620 !important; font-variation-settings: "wght" 620 !important; color: inherit !important; }
+
+/* ===== 20.12.2026 Unternehmen Abschluss-CTA (Stefan): „Lern uns kennen. Oder fang
+   einfach an." wie überall mittig statt linksbündig. Nur diese Sektion: Headline
+   zentriert (Box per margin-inline auf die Seitenachse), Button + Textlink mittig.
+   Keine Text-, Farb- oder Abstandsänderung sonst. ===== */
+.site-scope .un-ende { text-align: center; }
+.site-scope .un-ende > h2 { margin-inline: auto; }
+.site-scope .un-ende .un-acts { justify-content: center; }
+
+/* ===== 20.12.2026 Unternehmen, Ablauf-Sektion „So läuft es ab“ (Stefan): Die Schritte waren durch die
+   Listen-Neufassung (26px 22px 0 0, Border oben, Strich bei top:-2px) als Karten kaputt — Text klebte links
+   an der Kante, der Fortschritts-Strich saß versetzt auf der Oberkante. Nur diese Sektion (eigene Klasse
+   .un-ablauf) bekommt die normale Karte der Seite zurück; Ablauf-Seite und Marktplatz-Schritte bleiben
+   unverändert. Karten-Fließtext in T1 wie der Absatz unter „Lohn festgelegt“. ===== */
+.site-scope section.un-ablauf .un-schritt { padding: 24px 22px 26px; border-radius: 6px; background: #fff; box-shadow: 0 1px 2px rgba(13, 23, 66, .04), 0 14px 36px -20px rgba(13, 23, 66, .16), inset 0 0 0 1px rgba(13, 23, 66, .05); border-top: 0; }
+.site-scope section.un-ablauf .un-schritt::before { top: 0; left: 22px; width: 44px; height: 3px; border-radius: 0 0 3px 3px; }
+.site-scope section.un-ablauf .un-schritt p { font-size: var(--ty-t2); font-weight: 620; line-height: 1.45; letter-spacing: -.012em; color: var(--color-soft); }
+
+/* ===== 20.12. Unternehmen, Grundsatz-Karten (nur diese Sektion, wie die Reinigungs-Karten):
+   Karten hoeher, Icon groesser und mit der Textkante buendig, Textblock unten links verankert ===== */
+.site-scope .un-grund .un-karte { display: flex; flex-direction: column; min-height: 390px; }
+.site-scope .un-grund .un-kopfzeile { margin-bottom: 18px; }
+.site-scope .un-grund .un-kopfzeile img { width: 52px; height: 52px; margin-left: -12px; }
+.site-scope .un-grund .un-karte:nth-child(1) .un-kopfzeile img { margin-left: -13px; }
+.site-scope .un-grund .un-karte:nth-child(3) .un-kopfzeile img { margin-left: -11px; }
+.site-scope .un-grund .un-karte:nth-child(4) .un-kopfzeile img { margin-left: -20px; }
+.site-scope .un-grund .un-karte h3 { margin-top: auto; }
+.site-scope .un-grund .un-karte p { margin-top: 14px; }
+@media (max-width: 900px) { .site-scope .un-grund .un-karte { min-height: 292px; } }
+@media (max-width: 520px) { .site-scope .un-grund .un-karte { min-height: 265px; } }
+
+/* ===== 20.12.2026 Reinigung-Karten (Stefan): ruhigere Innenaufteilung der Karten
+   in .rg-grid (nur Reinigungs-Seite; .rg-grid/.rg-ic kommen nur dort vor).
+   Karten etwas höher (Mindesthöhe), Karte als Flex-Spalte: Zeichen bleibt oben
+   links, der Block aus Headline + Text sitzt per margin-top:auto immer unten
+   links. Zeichen größer (48 → 56 px) und per negativem margin-left exakt auf
+   die Textkante gezogen — die PNGs haben je Zeichen einen transparenten
+   Linksrand (Anteil der Bildbreite: kalender 25,5 %, rundgang 24,0 %,
+   kontrolle 20,3 %, wischmop 17,7 %, geld 20,8 %; bei 56 px sind das
+   14/13/11/10/12 px), so startet die sichtbare Glyphe exakt an der Innenkante
+   wie Headline und Text. Mehr Abstand Headline → Text (8 → 14 px). ===== */
+.site-scope .rg-grid .un-karte { display: flex; flex-direction: column; min-height: 300px; }
+.site-scope .rg-grid .rg-ic { width: 56px; height: 56px; flex: none; align-self: flex-start; margin-bottom: 20px; }
+.site-scope .rg-grid .rg-ic[src*="kalender"] { margin-left: -14px; }
+.site-scope .rg-grid .rg-ic[src*="rundgang"] { margin-left: -13px; }
+.site-scope .rg-grid .rg-ic[src*="kontrolle"] { margin-left: -11px; }
+.site-scope .rg-grid .rg-ic[src*="wischmop"] { margin-left: -10px; }
+.site-scope .rg-grid .rg-ic[src*="geld"] { margin-left: -12px; }
+.site-scope .rg-grid .un-karte h3 { margin-top: auto; }
+.site-scope .rg-grid .un-karte p { margin-top: 14px; }
+@media (max-width: 520px) { .site-scope .rg-grid .un-karte { min-height: 272px; } }
+
+/* ===== 20.12.2026 Unternehmen (Stefan): Der Weg wird am Handy ein senkrechter Zeitstrahl —
+   durchgehende Linie links, Punkt je Eintrag auf Höhe der Jahreszahl, Inhalt rechts daneben.
+   Nur bis 900 px (dort bricht der Weg schon heute in eine Spalte um); die Desktop-Fassung
+   mit drei Spalten und Querlinie bleibt unverändert. Liniensegmente hängen an den Einträgen
+   (::after), damit die Linie exakt am ersten Punkt beginnt und am letzten endet.
+   Punkt: 12 px, Mitte bei (6, 9) — Linie 2 px breit ab left: 5px, Segment ab top: 9px
+   bis zur Punktmitte des nächsten Eintrags (Eintragshöhe + 52 px Abstand + 9 px). ===== */
+@media (max-width: 900px) {
+  .site-scope .un-weg { gap: 52px; }
+  .site-scope .un-weg li { border-top: 0; padding: 0 0 0 38px; }
+  .site-scope .un-weg li::before { top: 3px; }
+  .site-scope .un-weg li::after { content: ""; position: absolute; left: 5px; top: 9px; bottom: -61px; width: 2px; background: color-mix(in srgb, var(--color-ink) 12%, transparent); }
+  .site-scope .un-weg li:last-child::after { content: none; }
 }

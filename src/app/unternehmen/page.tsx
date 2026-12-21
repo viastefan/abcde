@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 const GRUND = [
-  { n: "01", ic: "team", t: "Persönliche Betreuung", p: "Stefan entwickelt Stundello, Ramon betreut die Betriebe, Kerstin übernimmt den Kundenservice. Du erreichst uns direkt, ohne Callcenter." },
+  { n: "01", ic: "team", t: "Persönliche Betreuung", p: "Stefan entwickelt Stundello, Ramon betreut die Betriebe. Du erreichst uns direkt, ohne Callcenter." },
   { n: "02", ic: "freigabe", t: "Nichts ohne dein Ja", p: "Aven schlägt vor, prüft Konflikte und wartet. Erst deine Freigabe macht einen Plan gültig." },
   { n: "03", ic: "schluessel", t: "Daten in Deutschland", p: "Gehostet in Frankfurt, verarbeitet nach DSGVO. Löschen geht jederzeit." },
   { n: "04", ic: "zauber", t: "Kostenlos anfangen", p: "Der Einstieg ist kostenlos und ohne Demo-Termin möglich. Berechnet wird nur, wer im Einsatz arbeitet." },
@@ -60,13 +60,12 @@ const BAND: [string, string][] = [
   ["Bayern", "Sitz und Team"],
   ["Seit 2018", "Web und Software"],
   ["Frankfurt", "Daten in Deutschland"],
-  ["3 Personen", "Entwicklung und Betreuung"],
+  ["2 Personen", "Entwicklung und Betreuung"],
 ];
 
 const TEAM = [
   { name: "Stefan Dirnberger", rolle: "Gründer, Konzeption und Entwicklung", src: "/images/stefan-480w.webp", pos: "50% 22%" },
-  { name: "Ramon", rolle: "Betreuung der Firmen und technischer Support", src: "/images/ramon-960w.webp", pos: "50% 30%" },
-  { name: "Kerstin Gollnow", rolle: "Kundenservice", src: "/images/kerstin-800w.webp", pos: "50% 25%" },
+  { name: "Ramon Dehner", rolle: "Betreuung der Firmen und technischer Support", src: "/images/ramon-960w.webp", pos: "50% 30%" },
 ];
 
 const jsonLd = {
@@ -98,7 +97,7 @@ export default function UnternehmenPage() {
                     <img key={p.name} src={p.src} alt="" width={96} height={96} style={{ objectPosition: p.pos }} />
                   ))}
                 </span>
-                <span className="un-koepfe-tx"><b>Stefan, Ramon und Kerstin</b>Entwicklung, Betreuung und Kundenservice</span>
+                <span className="un-koepfe-tx"><b>Stefan und Ramon</b>Persönlich für dich da, rund um die Uhr erreichbar.</span>
               </a>
               <div className="un-acts">
                 <Link href="/kontakt" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[15px] font-bold">Mit uns sprechen</Link>
@@ -111,7 +110,7 @@ export default function UnternehmenPage() {
             {BAND.map(([a, b]) => (<li key={a}><b>{a}</b><span>{b}</span></li>))}
           </ul>
 
-          <section className="un-sek un-rein">
+          <section className="un-sek un-rein un-grund">
             <h2>Wie wir arbeiten. <span>Vier Grundsätze.</span></h2>
             <div className="un-grid4">
               {GRUND.map((g) => (
@@ -150,7 +149,7 @@ export default function UnternehmenPage() {
             </dl>
           </section>
 
-          <section className="un-sek un-rein">
+          <section className="un-sek un-rein un-ablauf">
             <h2>So läuft es ab. <span>Vom Start bis zum Alltag.</span></h2>
             <div className="un-grid4">
               {ABLAUF.map((a) => (

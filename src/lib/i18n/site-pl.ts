@@ -773,7 +773,7 @@ export const SITE_PL: Dict = {
 
   "site.kontakt.metaTitle": "Kontakt",
   "site.kontakt.metaDesc":
-    "Napisz do nas na czacie: Stefan, Ramon i Kerstin odpowiadają osobiście — o aplikacji, zespole i firmie. Albo zacznij od razu za darmo i przetestuj Stundello sam.",
+    "Napisz do nas na czacie: Stefan i Ramon odpowiadają osobiście — o aplikacji, zespole i firmie. Albo zacznij od razu za darmo i przetestuj Stundello sam.",
   "site.kontakt.ogDesc": "Osobiście zamiast infolinii: czat ze Stefanem i Ramonem.",
   "site.kontakt.h1": "Napisz do nas. Odpowiadamy osobiście.",
   "site.kf.h2": "Twoje zapytanie.",
@@ -788,7 +788,7 @@ export const SITE_PL: Dict = {
   "site.kf.danke": "Dziękujemy, zapytanie dotarło.",
   "site.kf.dankeText": "Odezwiemy się osobiście, zwykle tego samego dnia roboczego.",
   "site.kf.fehltName": "Podaj swoje imię i nazwisko.",
-  "site.kontakt.text": "Za Stundello stoją Stefan, Ramon i Kerstin. Bez infolinii, bez zgłoszeń. Ty piszesz, my odpowiadamy.",
+  "site.kontakt.text": "Za Stundello stoją Stefan i Ramon. Bez infolinii, bez zgłoszeń. Ty piszesz, my odpowiadamy.",
   "site.kontakt.chatBtn": "Napisz na czacie",
   "site.kontakt.mailBtn": "Napisz e-mail",
   "site.kontakt.anliegenH2": "W jakiej sprawie?",
