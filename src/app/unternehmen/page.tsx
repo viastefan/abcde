@@ -65,7 +65,7 @@ const BAND: [string, string][] = [
 
 const TEAM = [
   { name: "Stefan Dirnberger", rolle: "Gründer, Konzeption und Entwicklung", src: "/images/stefan-480w.webp", pos: "50% 22%" },
-  { name: "Ramon", rolle: "Betreuung der Firmen und technischer Support", src: "/images/ramon-960w.webp", pos: "50% 30%" },
+  { name: "Ramon Dehner", rolle: "Betreuung der Firmen und technischer Support", src: "/images/ramon-960w.webp", pos: "50% 30%" },
   { name: "Kerstin Gollnow", rolle: "Kundenservice", src: "/images/kerstin-800w.webp", pos: "50% 25%" },
 ];
 
