@@ -6698,3 +6698,18 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope 
 .site-scope .rg-grid .un-karte h3 { margin-top: auto; }
 .site-scope .rg-grid .un-karte p { margin-top: 14px; }
 @media (max-width: 520px) { .site-scope .rg-grid .un-karte { min-height: 272px; } }
+
+/* ===== 20.12.2026 Unternehmen (Stefan): Der Weg wird am Handy ein senkrechter Zeitstrahl —
+   durchgehende Linie links, Punkt je Eintrag auf Höhe der Jahreszahl, Inhalt rechts daneben.
+   Nur bis 900 px (dort bricht der Weg schon heute in eine Spalte um); die Desktop-Fassung
+   mit drei Spalten und Querlinie bleibt unverändert. Liniensegmente hängen an den Einträgen
+   (::after), damit die Linie exakt am ersten Punkt beginnt und am letzten endet.
+   Punkt: 12 px, Mitte bei (6, 9) — Linie 2 px breit ab left: 5px, Segment ab top: 9px
+   bis zur Punktmitte des nächsten Eintrags (Eintragshöhe + 52 px Abstand + 9 px). ===== */
+@media (max-width: 900px) {
+  .site-scope .un-weg { gap: 52px; }
+  .site-scope .un-weg li { border-top: 0; padding: 0 0 0 38px; }
+  .site-scope .un-weg li::before { top: 3px; }
+  .site-scope .un-weg li::after { content: ""; position: absolute; left: 5px; top: 9px; bottom: -61px; width: 2px; background: color-mix(in srgb, var(--color-ink) 12%, transparent); }
+  .site-scope .un-weg li:last-child::after { content: none; }
+}
