@@ -118,6 +118,41 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   }, [hero]);
 
   const weiter = () => { setSel((i) => (i + 1) % LISTE.length); setZeit(0); };
+  // Springen über den Balken an der Unterkante (Stefan, 21.12.2026): Klicken und Ziehen setzen die
+  // Abspielposition direkt; bei Platzhaltern ohne echtes Video läuft dieselbe Position über den Timer.
+  const seekRef = useRef<HTMLDivElement>(null);
+  const seekZu = (clientX: number) => {
+    const el = seekRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const anteil = Math.max(0, Math.min(1, (clientX - r.left) / Math.max(1, r.width)));
+    const v = vid.current;
+    const d = v && Number.isFinite(v.duration) && v.duration > 0 ? v.duration : dur;
+    const ziel = anteil * d;
+    if (v) { try { v.currentTime = ziel; } catch { /* Video noch nicht bereit */ } }
+    setZeit(ziel);
+  };
+  const seekDown = (e: React.PointerEvent) => {
+    e.stopPropagation();
+    seekZu(e.clientX);
+    const move = (ev: PointerEvent) => seekZu(ev.clientX);
+    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+  const seekKeys = (e: React.KeyboardEvent) => {
+    const v = vid.current;
+    const d = v && Number.isFinite(v.duration) && v.duration > 0 ? v.duration : dur;
+    let ziel: number | null = null;
+    if (e.key === "ArrowRight") ziel = Math.min(d, zeit + 5);
+    else if (e.key === "ArrowLeft") ziel = Math.max(0, zeit - 5);
+    else if (e.key === "Home") ziel = 0;
+    else if (e.key === "End") ziel = d;
+    if (ziel === null) return;
+    e.preventDefault();
+    if (v) { try { v.currentTime = ziel; } catch { /* Video noch nicht bereit */ } }
+    setZeit(ziel);
+  };
   const umschalten = (m: "desktop" | "app") => { if (m === modus) return; setModus(m); setSel(0); setZeit(0); setPlay(true); };
   const wahl = (i: number) => { setSel(i); setZeit(0); setPlay(true); };
 
@@ -155,7 +190,7 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
 
         <div ref={stage} className={`vr-stage${ctl ? "" : " ctl-aus"}`} data-modus={modus} data-breit={cur.real && (cur.real.startsWith(D) || cur.real.includes("-169-")) ? "1" : undefined} onClick={(e) => {
           const mobil = typeof window !== "undefined" && window.matchMedia("(max-width: 860px)").matches;
-          if ((e.target as HTMLElement).closest(".vr-ctl")) { if (mobil) zeigen(); return; }
+          if ((e.target as HTMLElement).closest(".vr-ctl, .vr-seek")) { if (mobil) zeigen(); return; }
           if (mobil && !ctl) { zeigen(); return; }
           if (mobil) zeigen();
           setPlay((x) => !x);
@@ -203,8 +238,12 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
                 ? <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="6" y="5" width="4.2" height="14" rx="1.2" /><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" /></svg>
                 : <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>}
             </button>
-            <span className="vr-time">{fmt(zeit)} <i>/ {fmt(dur)}</i></span>
-            <span className="vr-prog" aria-hidden><b style={{ transform: `scaleX(${p})` }} /></span>
+            <span className="vr-time">{fmt(zeit)}</span>
+          </div>
+          <div ref={seekRef} className="vr-seek" role="slider" tabIndex={0} aria-label="Position im Video"
+            aria-valuemin={0} aria-valuemax={Math.round(dur)} aria-valuenow={Math.round(zeit)}
+            onPointerDown={seekDown} onKeyDown={seekKeys}>
+            <span className="vr-seek-track" aria-hidden><b style={{ transform: `scaleX(${p})` }} /></span>
           </div>
         </div>
 
