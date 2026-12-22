@@ -145,6 +145,37 @@ struct TodayContainer: View {
 
     private var doneCount: Int { entries.filter { status($0) == .done }.count }
 
+    /// Steht gerade eine Ruhe-Karte mit „Schicht starten" da? Sie trägt „Woanders starten" selbst.
+    private var idleCardShown: Bool {
+        guard state.activeShift == nil, !state.needsFirstSite else { return false }
+        if elsewhere != nil { return true }
+        if entries.isEmpty { return fresh.isEmpty && !(endedToday && !again) }
+        return entries.contains { current?.id == $0.id && status($0) != .done }
+    }
+
+    /// Der nächste Einsatz nach heute (eigene Einsätze), für die Zeile „Danach".
+    private var after: ScheduleEntry? {
+        let today = Fmt.dayKey(Date())
+        return state.nextShiftEntries.first { ($0.date ?? "") > today }
+    }
+
+    private func afterRow(_ e: ScheduleEntry) -> some View {
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
+        let day = e.date == tomorrow ? T("morgen") : (e.date.flatMap { Fmt.date(fromDayKey: $0) }.map { Fmt.dayShort($0) } ?? "")
+        return Button { Haptics.tap(); onOpen(.entry(e)) } label: {
+            HStack(spacing: 9) {
+                Text(T("Danach")).font(.pt(14, .bold)).foregroundStyle(Palette.soft).fixedSize()
+                Text(name(e)).font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text([day, e.startTime ?? ""].filter { !$0.isEmpty }.joined(separator: " ")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.soft)
+            }
+            .padding(.leading, 14).padding(.trailing, 12).frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     @ObservedObject private var siteColors = SiteIconStore.shared
     @State private var now = Date()
     /// Nach Feierabend ohne Plan: erst ein Tipp öffnet wieder die große Karte.
@@ -172,7 +203,7 @@ struct TodayContainer: View {
             }
             if let own = elsewhere {
                 ShiftCard(shift: nil, overview: isLead ? overview : [], chosen: own, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
-                          onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd)
+                          onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd, onPlace: onPlace)
                     .transition(.asymmetric(insertion: .scale(scale: 0.96).combined(with: .opacity), removal: .opacity))
             }
             // Ohne ein einziges Objekt gibt es hier nichts zu starten.
@@ -187,7 +218,8 @@ struct TodayContainer: View {
                         sites: state.sites,
                         selectedSite: $selectedSite,
                         busy: state.busyShift,
-                        onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd
+                        onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd,
+                        onPlace: state.activeShift == nil ? onPlace : nil
                     )
                     .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                     .onTapGesture {
@@ -217,7 +249,7 @@ struct TodayContainer: View {
                 .buttonStyle(PressStyle())
             } else if entries.isEmpty {
                 ShiftCard(shift: state.activeShift, next: nil, more: 0, overview: isLead ? overview : [], sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
-                          onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd)
+                          onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd, onPlace: state.activeShift == nil ? onPlace : nil)
                     .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                     .onTapGesture { onOpen(state.activeShift != nil ? .active : .idle) }
             }
@@ -235,7 +267,8 @@ struct TodayContainer: View {
             }
             // Immer da, sobald es Objekte gibt (Stefan, 22.12.2026): bei mehreren Standorten braucht man die Wahl
             // auch an Tagen ohne geplante Schicht. Vorher verschwand der Knopf dann, und es wirkte wie gestrichen.
-            if let onPlace, !state.sites.isEmpty {
+            // Zeigt eine Ruhe-Karte die Taste schon unter ihrem Start, steht sie hier nicht doppelt.
+            if let onPlace, !state.sites.isEmpty, !idleCardShown {
                 Button { Haptics.tap(); onPlace() } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "mappin.and.ellipse").font(.mark(15, .bold))
@@ -245,6 +278,8 @@ struct TodayContainer: View {
                 }
                 .buttonStyle(PressStyle()).frame(maxWidth: .infinity)
             }
+            // Was nach heute kommt, in einer leisen Zeile am Fuß.
+            if let e = after { afterRow(e) }
         }
         .environment(\.shiftCardInset, true)
         .padding(10)

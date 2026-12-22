@@ -646,6 +646,63 @@ struct EveningWalk: View {
 }
 
 /// Klein über den Aufgaben: womit heute angefangen wird. Verschwindet, wenn alles fertig ist.
+/// In der Schicht-Karte auf „Heute" (Stefan, 22.12.2026): die wichtigsten Räume genau dieses Objekts als kleine
+/// Marken mit Prioritäts-Buchstaben. Ein Tipp öffnet alle Räume. Ohne Räume steht hier nichts.
+struct RoomChips: View {
+    private struct R: Decodable { struct Site: Decodable { var site: String; var total: Int?; var rooms: [Item] }; var sites: [Site]? }
+    private struct Item: Decodable, Identifiable { var id: String; var name: String; var index: Int; var done: Bool }
+    let site: String
+    @EnvironmentObject private var state: AppState
+    @State private var list: [Item] = []
+    @State private var total = 0
+    @State private var open = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            if !list.isEmpty {
+                Button { Haptics.tap(); open = true } label: {
+                    HStack(spacing: 3) {
+                        Text(T("Zuerst dran")).font(.pt(14, .bold)).foregroundStyle(Palette.soft).lineLimit(1)
+                        Spacer(minLength: 8)
+                        Text(T("Alle %@ Räume", "\(total)")).font(.pt(14, .bold)).foregroundStyle(Palette.soft).lineLimit(1)
+                        Image(systemName: "chevron.right").font(.mark(11, .heavy)).foregroundStyle(Palette.soft)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(list) { r in
+                            Button { Haptics.tap(); open = true } label: {
+                                HStack(spacing: 8) {
+                                    PrioTag(index: r.index, size: 26)
+                                    Text(r.name).font(.pt(14, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
+                                }
+                                .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
+                                .background(Palette.surface, in: Capsule())
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                    }
+                }
+            }
+        }
+        .task(id: "\(site)|\(state.livePulse)") { await load() }
+        .sheet(isPresented: $open, onDismiss: { Task { await load() } }) {
+            ScrollView { RoomsSection(site: site).padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32) }
+                .background(Palette.paper).presentationDetents(Metrics.tall).schiftaSheet()
+        }
+    }
+
+    private func load() async {
+        guard let r: R = try? await state.api.get("api/rooms", query: ["today": "1", "only": site]), let s = r.sites?.first else {
+            return
+        }
+        let next = Array(s.rooms.filter { !$0.done }.prefix(3))
+        withAnimation(.schifta) { list = next; total = s.total ?? s.rooms.count }
+    }
+}
+
 struct RoomsTodayStrip: View {
     private struct R: Decodable { struct Site: Decodable { var site: String; var rooms: [Item] }; var sites: [Site]? }
     private struct Item: Decodable { var id: String; var name: String; var index: Int; var done: Bool }
@@ -656,6 +713,8 @@ struct RoomsTodayStrip: View {
     @Binding var count: Int
     /// Das Objekt, das „Heute" gerade zeigt: ohne Einsatz heute stehen dessen Räume da.
     var at: String? = nil
+    /// Dieses Objekt zeigt schon die Schicht-Karte darüber (RoomChips): hier nicht doppelt.
+    var hide: String? = nil
     @State private var list: [Pick] = []
     @State private var open: Place?
 
@@ -685,7 +744,7 @@ struct RoomsTodayStrip: View {
             }
         }
         .padding(.bottom, list.isEmpty ? -Metrics.headingGap : 0)
-        .task(id: "\(at ?? "")|\(state.activeShift?.id ?? "")") { await load() }
+        .task(id: "\(at ?? "")|\(hide ?? "")|\(state.activeShift?.id ?? "")") { await load() }
         .sheet(item: $open, onDismiss: { Task { await load() } }) { p in
             ScrollView { RoomsSection(site: p.id).padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32) }
                 .background(Palette.paper).presentationDetents(Metrics.tall).schiftaSheet()
@@ -694,7 +753,7 @@ struct RoomsTodayStrip: View {
 
     private func load() async {
         guard let r: R = try? await state.api.get("api/rooms", query: at.map { ["today": "1", "at": $0] } ?? ["today": "1"]) else { return }
-        let next = (r.sites ?? []).flatMap { s in s.rooms.filter { !$0.done }.prefix(2).map { Pick(id: $0.id, name: $0.name, site: s.site, index: $0.index) } }
+        let next = (r.sites ?? []).filter { $0.site.lowercased() != (hide ?? "").lowercased() }.flatMap { s in s.rooms.filter { !$0.done }.prefix(2).map { Pick(id: $0.id, name: $0.name, site: s.site, index: $0.index) } }
         withAnimation(.schifta) { list = Array(next.prefix(4)); count = list.count }
     }
 }

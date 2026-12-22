@@ -198,6 +198,14 @@ final class AppState: ObservableObject {
     func signInDemo(asWorker: Bool) async throws {
         let _: OKResponse = try await api.request("POST", "api/auth/demo", body: ["as": asWorker ? "worker" : "admin"])
         try await enter(demo: true)
+        // Sicherheitsnetz (22.12.2026): Liefert die Ablage kurz noch den alten Stand, steht die Demo-Firma nicht da und
+        // die App zeigte „Wie arbeitest du?". Dann ein paar Mal nachfragen und alles neu laden, statt so stehen zu bleiben.
+        guard company?.company == nil else { return }
+        for _ in 0..<6 where company?.company == nil {
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            await refreshCompany()
+        }
+        if company?.company != nil { await refreshAll() }
     }
 
     /// Code anfordern: `POST /api/auth/code/request`.

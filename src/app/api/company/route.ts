@@ -19,6 +19,7 @@ import { mailConfigured } from "@/lib/mailqueue";
 import { sendInviteLinkMail } from "@/lib/mail";
 import { notifyUser } from "@/lib/notify";
 import { clientIp, rateLimitOk } from "@/lib/ratelimit";
+import { healDemoMember } from "@/lib/demo";
 import { currentUser } from "@/lib/session";
 import { listJson, putJson } from "@/lib/store";
 import { inviteStatus, DEFAULT_SITE_RADIUS_M, type Company, type JobSite } from "@/lib/types";
@@ -59,9 +60,14 @@ function composeAddress(parts: { street?: string; zip?: string; city?: string })
 export async function GET() {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
-  const me = await findUser(user.email);
+  let me = await findUser(user.email);
   if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
-  const found = await companyOfUser(me);
+  let found = await companyOfUser(me);
+  // Demo: ein Beispiel-Mitarbeiter ohne Firma gehört zurück in die Firma seines Raums (lib/demo, healDemoMember).
+  if (!found && user.demo && me.role !== "lead") {
+    me = await healDemoMember(me).catch(() => me!);
+    found = await companyOfUser(me);
+  }
   // Früher angelegte Objekte nachtragen, die nur als Datensatz da sind.
   const company = found && !found.sites?.length ? await healSites(found).catch(() => found) : found;
   if (!company) {

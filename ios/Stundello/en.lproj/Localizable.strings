@@ -2120,3 +2120,11 @@
 "Bestätigt: %@" = "Confirmed: %@";
 "%d von %d haben gelesen" = "%d of %d have read it";
 "Alle haben gelesen" = "Everyone has read it";
+"Alle %@ Räume" = "All %@ rooms";
+"Beginnt in %@" = "Starts in %@";
+"Beginnt jetzt" = "Starts now";
+"%@ Std. %@ Min." = "%@ h %@ min";
+"%@ Std." = "%@ h";
+"%@ Min." = "%@ min";
+"Danach" = "After that";
+"morgen" = "tomorrow";

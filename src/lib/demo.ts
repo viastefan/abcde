@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { findUser, hashPassword, saveUser, verifyPassword } from "./auth";
-import { DEMO_ROOMS, demoAccounts } from "./demo-room";
+import { DEMO_ROOMS, demoAccounts, demoRoomOf } from "./demo-room";
 import { DEMO_SITE_KITA, seedDemoWeek } from "./demo-week";
 import { companyById, createCompany } from "./company";
 import {
@@ -540,4 +540,24 @@ async function wipeRoom(room: string): Promise<void> {
   await Promise.all([...mine].map((p) => deleteJson(p).catch(() => undefined)));
   justWiped.add(room);
   justWipedFree.add(room);
+}
+
+/**
+ * Demo-Mitarbeiter ohne Firma wieder an die Firma ihres Raums hängen (22.12.2026).
+ * So kam es dazu: Die Ablage liefert kurz nach einem Schreiben noch den alten Stand. Speichert in diesem Moment
+ * etwas anderes das Konto (Einstellungen der Einführung), schreibt es den alten Stand zurück, ohne Firma und
+ * ohne Bild. Die Demo zeigte dann dauerhaft „Wie arbeitest du?" statt der Beispiel-Firma (iPhone, 22.12.2026).
+ * Gilt nur für die drei Beispiel-Mitarbeiter eines Raums und nur für die Firma, auf die der Raum zeigt.
+ */
+export async function healDemoMember(me: StoredUser): Promise<StoredUser> {
+  const acc = demoAccounts(demoRoomOf(me.email));
+  const faces: Record<string, string> = { [acc.worker]: "p19", [acc.marco]: "p14", [acc.lena]: "p11" };
+  const face = faces[me.email.toLowerCase()];
+  if (!face) return me;
+  const pointer = await getJson<{ companyId: string }>(acc.pointer);
+  const firm = pointer?.companyId ? await companyById(pointer.companyId) : null;
+  if (!firm?.demo || (me.companyId === firm.id && me.avatarUrl)) return me;
+  const healed = { ...me, companyId: firm.id, memberRole: "worker" as const, avatarUrl: me.avatarUrl || `/kugel/${face}.webp` };
+  await saveUser(healed);
+  return healed;
 }
