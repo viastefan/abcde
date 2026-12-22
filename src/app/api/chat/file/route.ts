@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   if (total > MAX_PARTS) return NextResponse.json({ error: "Die Datei ist zu groß, höchstens 25 MB." }, { status: 413 });
   if (!(await mayTalk(ctx, toEmail))) return NextResponse.json({ error: "Person nicht im Team gefunden." }, { status: 404 });
   try {
-    const file = await takePart({ companyId: ctx.company.id, owner: ctx.me.email.toLowerCase(), toEmail, upload: b.upload, index, total, name: b.name, type: b.type, data: b.data });
+    const file = await takePart({ companyId: ctx.company.id, owner: ctx.me.email.toLowerCase(), toEmail, upload: b.upload, index, total, name: b.name, type: b.type, secs: b.secs, data: b.data });
     return NextResponse.json({ ok: true, file });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Das Hochladen hat nicht geklappt." }, { status: 400 });

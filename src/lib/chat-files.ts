@@ -24,7 +24,7 @@ export const cleanName = (v: unknown) =>
 const cleanType = (v: unknown) => (typeof v === "string" && /^[\w.+-]+\/[\w.+-]+$/.test(v) ? v.toLowerCase().slice(0, 120) : "application/octet-stream");
 
 /** Ein Stück ablegen; beim letzten entsteht die Datei. `null` = es fehlen noch Stücke. */
-export async function takePart(o: { companyId: string; owner: string; toEmail: string; upload: string; index: number; total: number; name: unknown; type: unknown; data: string }): Promise<ChatFile | null> {
+export async function takePart(o: { companyId: string; owner: string; toEmail: string; upload: string; index: number; total: number; name: unknown; type: unknown; secs?: unknown; data: string }): Promise<ChatFile | null> {
   if (o.total > 1) await putJson(partPath(o.owner, o.upload, o.index), { d: o.data });
   if (o.index !== o.total - 1) return null;
   const parts: Buffer[] = [];
@@ -39,7 +39,10 @@ export async function takePart(o: { companyId: string; owner: string; toEmail: s
   if (!buf.length) throw new Error("Die Datei ist leer.");
   if (buf.length > MAX_FILE) throw new Error("Die Datei ist zu groß, höchstens 25 MB.");
   const id = randomUUID();
-  const file: ChatFile = { id, name: cleanName(o.name), type: cleanType(o.type), size: buf.length };
+  const type = cleanType(o.type);
+  const secs = Number(o.secs);
+  // Dauer nur bei Audio und nur in vernünftigen Grenzen (bis 10 Minuten); sie dient allein der Anzeige.
+  const file: ChatFile = { id, name: cleanName(o.name), type, size: buf.length, ...(type.startsWith("audio/") && Number.isFinite(secs) && secs > 0 && secs <= 600 ? { secs: Math.round(secs) } : {}) };
   // Neutraler Speichername und -typ: direkt aufgerufen wird nichts ausgeführt.
   const path = `tmax/chat-files/${o.companyId}/${id}.bin`;
   const url = await putFile(path, buf, "application/octet-stream");
@@ -92,7 +95,7 @@ export async function fileData(m: Meta): Promise<Buffer | null> {
 export async function ownFiles(companyId: string, owner: string, toEmail: string, ids: unknown): Promise<ChatFile[]> {
   if (!Array.isArray(ids)) return [];
   const all = await Promise.all(ids.filter(isId).slice(0, MAX_FILES).map((id) => fileMeta(companyId, id)));
-  return all.filter((m): m is Meta => Boolean(m && m.owner === owner && m.toEmail === toEmail)).map(({ id, name, type, size }) => ({ id, name, type, size }));
+  return all.filter((m): m is Meta => Boolean(m && m.owner === owner && m.toEmail === toEmail)).map(({ id, name, type, size, secs }) => ({ id, name, type, size, ...(secs ? { secs } : {}) }));
 }
 
 /** Kurztext für Liste und Mitteilung, wenn die Nachricht keinen Text hat. */
@@ -100,6 +103,7 @@ export function previewOf(m: { body?: string; files?: ChatFile[]; place?: unknow
   if (m.removedAt) return "Nachricht entfernt";
   if (m.body) return m.body;
   if (m.place) return "📍 Standort";
+  if (m.files?.length === 1 && m.files[0].type.startsWith("audio/")) return "🎤 Sprachnachricht";
   const f = m.files || [];
   if (!f.length) return "";
   const is = (t: string) => f.every((x) => x.type.startsWith(t));

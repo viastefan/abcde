@@ -12,7 +12,7 @@ zusammen, was Stefan über viele Runden festgelegt hat.
   `NODE_OPTIONS=--max-old-space-size=3072 npm run build` grün, Screenshots
   (hell und dunkel, Handy 390 px und Desktop), kurzer deutscher Bericht.
 - Service-Worker-Version in `public/sw.js` (`schifta-vNNN`) je Auslieferung +1.
-- Push auf `main` geht live (cleum.vercel.app). Vorher
+- Push auf `main` geht live (www.stundello.de; das Vercel-Projekt heißt seit 22.12.2026 `stundello`, vorher `cleum`). Vorher
   `git fetch origin main && git merge origin/main` — es arbeiten mehrere KIs.
 - Neue Dateien mit `git add -A` aufnehmen, sonst bricht der Deploy.
 - Nichts erfinden: keine Zahlen, Kunden, Logos, Bewertungen.
@@ -268,6 +268,11 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - **Beide Seiten bestätigen** (16.12.2026): Korrigiert die Leitung eine freigegebene Zeit, antwortet die Person (`Shift.fixAnswer`); „ausgezahlt" bestätigt sie selbst (`WageRecord.receipt`). Widerspruch ändert nichts still, er steht daneben, im Protokoll und bei der Leitung.
 - **Freigaben**: Web `TimeApprovals.tsx`, iOS `ApprovalsView.swift`. Hinweise werden nie mit „Alle freigeben" durchgewunken. Keine Koordinaten oder Kartenlinks anzeigen.
 - **Zeichen im Kopf des Objekts** (iOS): Tippen öffnet `SiteLookSheet`. Die Wahl gilt sofort, gespeichert wird beim Schließen, bei Fehler zurück auf den alten Stand.
+- **Chat-Ausbau** (22.12.2026, Web und Server; Apps offen, siehe UEBERGABE.md): Antworten auf einzelne Nachrichten
+  (Zitat wird beim Senden festgehalten, nur aus demselben Gespräch), Sprachnachrichten (antippen, senden oder verwerfen;
+  höchstens 5 Minuten; Dauer `secs` an der Datei), Ansagen der Leitung mit Lesebestätigung (`lib/announcements.ts`:
+  jede Bestätigung ein eigener Eintrag mit Zeitpunkt im Dateinamen, nichts wird überschrieben). Ansagen stehen als
+  erste Zeile der Chat-Liste, kein zweiter Reiter. Der Erfolgs-Haken steht frei, nie im Kreis.
 - **Chat sicher** (16.12.2026, `lib/chat-safety.ts`, `ChatSafety.tsx`, `ChatSafety.swift`): Regeln, Melden, Blockieren, Entfernen. Jeder neue Weg, eine Direktnachricht zu schicken, ruft vorher `talkStop`. Wer gemeldet wurde, sieht die Meldung nie.
 - **Adresse der Apps ist `https://www.stundello.de`** (mit www, die Adresse ohne leitet weiter und verliert Sitzung und POST). iOS und Desktop nehmen die alte Anmeldung von cleum.vercel.app einmal mit.
 

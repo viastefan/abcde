@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useT } from "@/lib/i18n/client";
 import type { ChatFile } from "@/lib/types";
 
 /** Anhänge im Chat (App: ChatAttachments.swift). Große Dateien gehen in Stücken hoch. */
@@ -33,12 +34,12 @@ export async function prepare(f: File): Promise<File> {
   }
 }
 
-export async function uploadFile(f: File, toEmail: string): Promise<ChatFile> {
+export async function uploadFile(f: File, toEmail: string, secs?: number): Promise<ChatFile> {
   const total = Math.max(1, Math.ceil(f.size / CHUNK));
   const upload = crypto.randomUUID();
   for (let index = 0; index < total; index++) {
     const data = await base64(f.slice(index * CHUNK, (index + 1) * CHUNK));
-    const res = await fetch("/api/chat/file", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ toEmail, upload, index, total, name: f.name, type: f.type || "application/octet-stream", data }) });
+    const res = await fetch("/api/chat/file", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ toEmail, upload, index, total, secs, name: f.name, type: f.type || "application/octet-stream", data }) });
     const d = (await res.json().catch(() => null)) as { file?: ChatFile; error?: string } | null;
     if (!res.ok) throw new Error(d?.error || "");
     if (d?.file) return d.file;
@@ -56,12 +57,86 @@ export function FileGlyph({ type }: { type: string }) {
   );
 }
 
+export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+/**
+ * Sprachnachricht (22.12.2026): Abspielen, Fortschritt, Dauer. Die Datei wird beim ersten Tipp
+ * ganz geladen und aus dem Speicher gespielt: Safari spielt Ton sonst nur mit Teil-Abrufen,
+ * die unsere Datei-Route nicht anbietet. Es läuft immer nur eine Nachricht.
+ */
+export function VoiceNote({ file }: { file: ChatFile }) {
+  const { t } = useT();
+  const ref = useRef<HTMLAudioElement | null>(null);
+  const [src, setSrc] = useState("");
+  const [on, setOn] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [bad, setBad] = useState(false);
+  const [at, setAt] = useState(0);
+  const [len, setLen] = useState(file.secs || 0);
+  useEffect(() => () => { if (src) URL.revokeObjectURL(src); }, [src]);
+  async function toggle() {
+    const a = ref.current;
+    if (!a || busy) return;
+    if (on) return a.pause();
+    if (!src) {
+      setBusy(true);
+      const b = await fetch(url(file.id)).then((r) => (r.ok ? r.blob() : null)).catch(() => null);
+      setBusy(false);
+      if (!b) return setBad(true);
+      const u = URL.createObjectURL(new Blob([b], { type: file.type }));
+      setSrc(u);
+      a.src = u;
+    }
+    document.querySelectorAll<HTMLAudioElement>("audio.cf-au").forEach((o) => { if (o !== a) o.pause(); });
+    a.play().catch(() => setBad(true));
+  }
+  const pct = len > 0 ? Math.min(100, (at / len) * 100) : 0;
+  return (
+    <div className={`cf-voice ${bad ? "is-bad" : ""}`}>
+      <button type="button" onClick={() => void toggle()} aria-label={on ? t("chat.voicePause") : t("chat.voicePlay")}>
+        {busy ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden /> : on ? (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="6" y="5" width="4.4" height="14" rx="1.4" /><rect x="13.6" y="5" width="4.4" height="14" rx="1.4" /></svg>
+        ) : (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2z" /></svg>
+        )}
+      </button>
+      <span className="cf-vmid">
+        <b>{bad ? t("chat.voiceBad") : t("chat.voiceMsg")}</b>
+        <span
+          className="cf-vbar"
+          onClick={(e) => {
+            const a = ref.current;
+            if (!a || !src || !Number.isFinite(a.duration)) return;
+            const r = e.currentTarget.getBoundingClientRect();
+            a.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * a.duration;
+          }}
+        >
+          <i style={{ width: `${pct}%` }} />
+        </span>
+      </span>
+      <time>{mmss(on || at > 0 ? at : len)}</time>
+      <audio
+        ref={ref}
+        className="cf-au"
+        preload="none"
+        onPlay={() => setOn(true)}
+        onPause={() => setOn(false)}
+        onEnded={() => { setOn(false); setAt(0); }}
+        onTimeUpdate={(e) => setAt(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => { const d = e.currentTarget.duration; if (Number.isFinite(d) && d > 0) setLen(d); }}
+      />
+    </div>
+  );
+}
+
 /** Gesendete Anhänge: Bilder groß, Videos zum Abspielen, der Rest als Karte zum Öffnen. */
 export function MessageFiles({ files }: { files: ChatFile[] }) {
   return (
     <div className="cf-list">
       {files.map((f) =>
-        f.type.startsWith("image/") ? (
+        f.type.startsWith("audio/") ? (
+          <VoiceNote key={f.id} file={f} />
+        ) : f.type.startsWith("image/") ? (
           <a key={f.id} href={url(f.id)} target="_blank" rel="noreferrer" className="cf-pic">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={url(f.id)} alt={f.name} loading="lazy" />

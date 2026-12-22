@@ -1561,7 +1561,8 @@ export type UserNote = {
 };
 
 /** Anhang; geladen über /api/chat/file?id=… */
-export type ChatFile = { id: string; name: string; type: string; size: number };
+/** `secs`: Dauer einer Sprachnachricht in Sekunden (nur bei Audio, vom Gerät gemeldet). */
+export type ChatFile = { id: string; name: string; type: string; size: number; secs?: number };
 
 export type ChatMessage = {
   id: string;
@@ -1580,7 +1581,12 @@ export type ChatMessage = {
   readAt?: string;
   /** Nach einer Meldung von der Leitung entfernt (lib/chat-safety.ts). */
   removedAt?: string;
+  /** Antwort auf eine Nachricht desselben Gesprächs: festgehaltener Ausschnitt, damit das Zitat auch später stimmt. */
+  replyTo?: { id: string; fromName: string; text: string };
 };
+
+/** Ansage der Leitung an das ganze Team, mit Lesebestätigung je Person (lib/announcements.ts). */
+export type Announcement = { id: string; companyId: string; fromEmail: string; fromName: string; body: string; createdAt: string; to: string[] };
 
 /** Materialbestellung: Positionen als Freitext (Artikel + Menge). */
 export type MaterialItem = {

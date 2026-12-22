@@ -10,6 +10,10 @@ import { useDetailLevel } from "@/lib/detail-nav";
 import { WordLoader } from "./Logo";
 import ChatThread, { ChatFace } from "./ChatThread";
 import { BlockedList, OpenReports, useSafety } from "./ChatSafety";
+import Announcements, { AnnGlyph, annUnread, type AnnData } from "./Announcements";
+
+/** Kennung der Ansagen in der Gesprächsliste (kein Gespräch, eigener Bereich). */
+const ANN = "~ansagen";
 /**
  * Team-Chat (Bündel 3): Konversationsliste mit Ungelesen-Markierung,
  * Verlauf je Person. Geschrieben wird über das EINE globale
@@ -87,6 +91,17 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
     if (data.me?.email) setMyEmail(data.me.email);
   }, []);
 
+  const [ann, setAnn] = useState<AnnData | null>(null);
+  const loadAnn = useCallback(async () => {
+    const d = await fetch("/api/chat/ansagen", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (d) setAnn(d);
+  }, []);
+  useEffect(() => {
+    void loadAnn();
+    const t = setInterval(() => void loadAnn(), 60_000);
+    return () => clearInterval(t);
+  }, [loadAnn]);
+
   const loadThread = useCallback(async (email: string) => {
     const res = await fetch(`/api/chat?with=${encodeURIComponent(email)}`, { cache: "no-store" }).catch(() => null);
     if (res?.ok) setMessages((await res.json()).messages || []);
@@ -120,6 +135,10 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
 
   useEffect(() => {
     if (!openEmail) return;
+    if (openEmail === ANN) {
+      void loadAnn();
+      return;
+    }
     if (ready.current !== openEmail) {
       setMessages([]);
       void loadThread(openEmail);
@@ -133,7 +152,7 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
     }).then(() => void loadOverview());
     const t = setInterval(() => void loadThread(openEmail), 15_000);
     return () => clearInterval(t);
-  }, [openEmail, loadThread, loadOverview]);
+  }, [openEmail, loadThread, loadOverview, loadAnn]);
 
 
   // Das EINE Eingabefeld unten bekommt den Chat-Kontext (Stefan,
@@ -149,12 +168,13 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
   // Composer hat eine Nachricht geschickt → Verlauf sofort neu laden.
   useEffect(() => {
     const onSent = () => {
-      if (openEmail) void loadThread(openEmail);
+      if (openEmail && openEmail !== ANN) void loadThread(openEmail);
       void loadOverview();
+      void loadAnn();
     };
     window.addEventListener("schifta:chat-sent", onSent);
     return () => window.removeEventListener("schifta:chat-sent", onSent);
-  }, [openEmail, loadThread, loadOverview]);
+  }, [openEmail, loadThread, loadOverview, loadAnn]);
 
   if (hasCompany === null)
     return (
@@ -173,7 +193,7 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
   }
 
   const partner = conversations.find((c) => c.person.email === openEmail)?.person;
-  const thread = partner && (
+  const thread = openEmail === ANN ? <Announcements data={ann} pane={wide} onChanged={loadAnn} /> : partner && (
     <ChatThread
       key={partner.email}
       partner={partner}
@@ -225,6 +245,20 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
           </label>
           {conversations.length === 0 && <EmptyState title={tr("chat.noMembers")} icon="chat" />}
           <OpenReports s={safety} />
+          {ann && (ann.lead || ann.items.length > 0) && !q && (
+            <ul>
+              <li>
+                <button type="button" onClick={() => setOpenEmail(ANN)} className={`tc-row ${wide && openEmail === ANN ? "is-on" : ""} ${annUnread(ann) ? "is-new" : ""}`}>
+                  <span className="an-face is-row"><AnnGlyph size={24} /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="tc-top"><b>{tr("ann.title")}</b>{ann.items[0] && <time>{timeLabel(ann.items[0].createdAt, locale)}</time>}</span>
+                    <span className="tc-last">{ann.items[0] ? ann.items[0].body : tr("ann.sub")}</span>
+                  </span>
+                  {annUnread(ann) > 0 && <span className="tc-n">{annUnread(ann)}</span>}
+                </button>
+              </li>
+            </ul>
+          )}
           {groups.length > 0 && <><h3>{tr("chat.groups")}</h3><ul>{groups.map(row)}</ul></>}
           {direct.length > 0 && <><h3>{tr("chat.direct")}</h3><ul>{direct.map(row)}</ul></>}
           <BlockedList s={safety} />
