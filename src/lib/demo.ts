@@ -39,9 +39,17 @@ export const DEMO_PASSWORD = "Demo2026";
 const SITE_PRAXIS = { name: "Praxis Dr. Sommer", address: "Altstadt 12, 84028 Landshut", lat: 48.5442, lng: 12.1467 };
 const SITE_BUERO = { name: "Büro am Stadtpark", address: "Am Stadtpark 3, 84028 Landshut", lat: 48.5398, lng: 12.1521 };
 
-async function ensureUser(email: string, name: string, role: StoredUser["role"], face = "", companyId = ""): Promise<StoredUser> {
+/**
+ * Räume, die in dieser Anfrage gerade geleert wurden. Die Ablage liefert gelöschte Dateien noch für Sekunden
+ * aus; wer direkt danach „gibt es das Konto schon?" fragt, bekommt das gelöschte zurück und legt nichts an.
+ * So standen Demo-Räume live ohne Team da (22.12.2026). Für diese Räume wird deshalb ohne Nachsehen neu angelegt.
+ */
+const justWiped = new Set<string>();
+const justWipedFree = new Set<string>();
+
+async function ensureUser(email: string, name: string, role: StoredUser["role"], face = "", companyId = "", fresh = false): Promise<StoredUser> {
   const avatarUrl = face ? `/kugel/${face}.webp` : undefined; // Symbolbilder, Nachweis in public/kugel/CREDITS.md
-  const existing = await findUser(email);
+  const existing = fresh ? null : await findUser(email);
   if (existing) {
     // Auch ein altes Beispielbild wird getauscht (22.12.2026: Porträts vor hellem, ruhigem Hintergrund), ein selbst gewähltes Foto bleibt.
     if (avatarUrl && (!existing.avatarUrl || (existing.avatarUrl.startsWith("/kugel/") && existing.avatarUrl !== avatarUrl))) await saveUser(Object.assign(existing, { avatarUrl }));
@@ -131,12 +139,16 @@ export async function ensureDemoData(room = ""): Promise<{ admin: StoredUser; wo
   // Lesezugriffe (Zeiger, Firma, zwei Nutzer). Der Seed selbst ist
   // tagesaktuell angelegt (Schichten relativ zu „jetzt"), innerhalb
   // des TTL-Fensters bleiben die Zeiten plausibel.
-  const [adminProbe, kerstinProbe, pointer] = await Promise.all([
-    findUser(DEMO_ADMIN_EMAIL),
-    findUser(DEMO_WORKER_EMAIL),
-    getJson<{ companyId: string; seededAt: string }>(DEMO_POINTER_PATH),
-  ]);
-  if (adminProbe && kerstinProbe && pointer?.companyId && pointer.seededAt) {
+  const fresh = Boolean(room) && justWiped.delete(room);
+  const [adminProbe, kerstinProbe, pointer] = fresh
+    ? [null, null, null]
+    : await Promise.all([
+        findUser(DEMO_ADMIN_EMAIL),
+        findUser(DEMO_WORKER_EMAIL),
+        getJson<{ companyId: string; seededAt: string }>(DEMO_POINTER_PATH),
+      ]);
+  // Schnellpfad nur, wenn die Mitarbeiterin wirklich zu dieser Firma gehört. Sonst repariert der volle Weg unten die Zuordnung.
+  if (adminProbe && kerstinProbe && pointer?.companyId && pointer.seededAt && kerstinProbe.companyId === pointer.companyId) {
     const fresh = Date.now() - new Date(pointer.seededAt).getTime() < DEMO_SEED_TTL_MS;
     if (fresh) {
       const seededCompany = await companyById(pointer.companyId);
@@ -154,7 +166,7 @@ export async function ensureDemoData(room = ""): Promise<{ admin: StoredUser; wo
   // Alles gleich beim ersten Schreiben vollständig (16.12.2026): wird eine Datei kurz
   // nach dem Anlegen überschrieben, liefert die Ablage für Sekunden noch die alte,
   // und die Demo stand ohne Firma und ohne Objekte da.
-  const admin = await ensureUser(DEMO_ADMIN_EMAIL, room ? "Petra Beispiel" : "Demo Inhaber", "lead", "p03");
+  const admin = await ensureUser(DEMO_ADMIN_EMAIL, room ? "Petra Beispiel" : "Demo Inhaber", "lead", "p03", "", fresh);
   let company = await createCompany(admin, "Demo Reinigung GmbH", {
     demo: true,
     industry: "Reinigung",
@@ -164,11 +176,11 @@ export async function ensureDemoData(room = ""): Promise<{ admin: StoredUser; wo
       { id: randomUUID(), ...SITE_BUERO, radiusM: 200 },
       { id: randomUUID(), ...DEMO_SITE_KITA, radiusM: 200 },
     ],
-  });
+  }, fresh);
   const [kerstin, marco, lena] = await Promise.all([
-    ensureUser(DEMO_WORKER_EMAIL, "Kerstin Beispiel", "solo", "p19", company.id),
-    ensureUser(DEMO_MARCO_EMAIL, "Marco Beispiel", "solo", "p14", company.id),
-    ensureUser(DEMO_LENA_EMAIL, "Lena Beispiel", "solo", "p11", company.id),
+    ensureUser(DEMO_WORKER_EMAIL, "Kerstin Beispiel", "solo", "p19", company.id, fresh),
+    ensureUser(DEMO_MARCO_EMAIL, "Marco Beispiel", "solo", "p14", company.id, fresh),
+    ensureUser(DEMO_LENA_EMAIL, "Lena Beispiel", "solo", "p11", company.id, fresh),
   ]);
 
   if (!company.demo || !(company.sites || []).length || !company.industry) {
@@ -453,7 +465,7 @@ export async function ensureDemoData(room = ""): Promise<{ admin: StoredUser; wo
 
 /** Beispiel-Konto für den Marktplatz: selbstständig, ohne Firma. */
 export async function ensureDemoFree(room = ""): Promise<StoredUser> {
-  const user = await ensureUser(demoAccounts(room).free, "Alex Beispiel", "solo", "p22");
+  const user = await ensureUser(demoAccounts(room).free, "Alex Beispiel", "solo", "p22", "", Boolean(room) && justWipedFree.delete(room));
   if (user.freelance) return user;
   const next = { ...user, freelance: true };
   await saveUser(next);
@@ -497,7 +509,7 @@ export async function claimDemoRoom(): Promise<string> {
 }
 
 /** Nach der Vergabe: einen freien Raum vorbereiten, damit der Nächste nicht wartet. */
-export async function prepareDemoRoom(more = 2): Promise<void> {
+export async function prepareDemoRoom(more = 1): Promise<void> {
   const all = await rooms();
   if (all.filter((r) => r.ready).length >= 3) return;
   const free = (r: Room) => !r.ready && Date.now() - r.usedAt > ROOM_MS && (!r.busy || Date.now() - r.busy > 120_000);
@@ -526,4 +538,6 @@ async function wipeRoom(room: string): Promise<void> {
   for (const t of await listJson<Task>("tmax/tasks/")) if (id && t.companyId === id) mine.add(`tmax/tasks/${t.id}.json`);
   for (const g of await listJson<{ id: string; demo?: boolean | string }>("tmax/market/gigs/")) if (g.demo === `demo-${room}`) { mine.add(`tmax/market/gigs/${g.id}.json`); for (const p of paths) if (p.startsWith(`tmax/market/deals/${g.id}-`)) mine.add(p); }
   await Promise.all([...mine].map((p) => deleteJson(p).catch(() => undefined)));
+  justWiped.add(room);
+  justWipedFree.add(room);
 }

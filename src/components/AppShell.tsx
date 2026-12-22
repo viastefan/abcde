@@ -923,7 +923,7 @@ function SidebarHead({
           Person mit Bild und Betrieb steht nur noch unten. */}
       <div className="flex items-center gap-2.5">
         {buttonsOutside ? null : marks}
-        <div className="min-w-0 flex-1">
+        <div className="sb-headbox min-w-0 flex-1">
           {buttonsOutside ? (
             <>
               {/* Stefan, 13.12.2026, 19:30 Uhr: kein Iris-Zeichen mehr —
@@ -932,8 +932,9 @@ function SidebarHead({
               <span className="sb-headrow flex min-w-0 items-center gap-2">
                 <span className="sb-word min-w-0 flex-1 truncate">{BRAND.name}</span>
                 <button type="button" className={`sb-tarif is-${tarif} shrink-0`} aria-label={t("settings.managePlan")} onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-settings", { detail: "tarif" }))}>{TARIFE[tarif].name}</button>
-                <WishButton />
-                {backBtn}
+                {/* Wird die Leiste schmal gezogen, weichen erst die Lampe, dann der Zurück-Knopf (pages.css, .sb-headbox). */}
+                <span className="sb-h-wish contents"><WishButton /></span>
+                <span className="sb-h-back contents">{backBtn}</span>
                 {toggleBtn}
               </span>
             </>

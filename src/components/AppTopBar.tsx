@@ -512,7 +512,7 @@ export default function AppTopBar({
         {/* Aven (Stefan, 15.12.2026, 22:21 Uhr): nur die Iris, ohne Fläche, links neben dem Plus. Sichtbar ab Plus am Desktop (AvenDock). */}
         <span className="top-aven">
           <button type="button" onClick={() => window.dispatchEvent(new Event("schifta:aven-dock"))} aria-label={t("avd.open")} title={`${t("avd.ask")} ⌘J`}>
-            <Iris size={48} tone="blau" state="idle" still />
+            <Iris size={44} tone="blau" state="idle" still />
           </button>
         </span>
         <button
