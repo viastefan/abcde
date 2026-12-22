@@ -204,7 +204,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         inbox = Resource(viewModelScope, cache, "inbox", NotificationsResponse.serializer()) { api.notifications() }
         overview = Resource(viewModelScope, cache, "overview", AdminOverview.serializer()) { api.overview() }
         safety = Resource(viewModelScope, cache, "safety", ChatSafety.serializer()) { api.chatSafety() }
-        announcements = Resource(viewModelScope, cache, "ansagen", Announcements.serializer()) { api.announcements() }
+        announcements = Resource(viewModelScope, cache, "ansagen", Announcements.serializer()) {
+            // Kein Zutritt (Auftraggeber sehen keine Team-Ansagen): kein Fehler, es gibt für sie nur keine.
+            try {
+                api.announcements()
+            } catch (e: ApiException) {
+                if (e.status == 403) Announcements() else throw e
+            }
+        }
     }
 
     // ── Sitzung ─────────────────────────────────────────────────────────

@@ -17,7 +17,7 @@ import { onSiteNameKey } from "@/lib/onsite";
 import { getSite } from "@/lib/sites";
 import { tarifIdOf } from "@/lib/tarif";
 import type { Company, StoredUser } from "@/lib/types";
-import { entriesAt } from "@/lib/workdata";
+import { entriesAt, shiftsAt } from "@/lib/workdata";
 
 /**
  * Räume und Prioritäten (Stefan, 15.12.2026).
@@ -63,7 +63,17 @@ export async function GET(req: Request) {
     const out: { site: string; rooms: { id: string; name: string; focus?: string; letter: string; index: number; photo?: string; done: boolean }[] }[] = [];
     for (const company of await companiesOf(me)) {
       if (tarifIdOf(company) === "free") continue;
-      const names = new Map((await entriesAt(company.id, me.email)).filter((e) => e.date === today).map((e) => [low(e.label || e.title), e.label || e.title]));
+      const mine = await entriesAt(company.id, me.email);
+      const names = new Map(mine.filter((e) => e.date === today).map((e) => [low(e.label || e.title), e.label || e.title]));
+      // Auch ohne Einsatz heute steht da, was zuerst dran ist (Stefan, 22.12.2026: „wo ist die Priorität mit dem Raum?"):
+      // die laufende Schicht, das Objekt, das die App gerade zeigt (?at=), sonst der nächste geplante Einsatz.
+      if (!names.size) {
+        const running = (await shiftsAt(company.id, me.email)).find((s) => !s.endAt)?.label;
+        const next = mine.filter((e) => e.date > today).sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime))[0];
+        for (const name of [running, q.get("at"), next && (next.label || next.title)]) {
+          if (name && name.trim() && !names.size) names.set(low(name), name.trim());
+        }
+      }
       for (const name of names.values()) {
         const site = await siteIn(company, name);
         const sheet = site ? await getRooms(company, site) : null;

@@ -90,7 +90,15 @@ struct ChatListView: View {
         }
         if ann == nil { ann = state.api.cached(AnnData.self, key: "chat-ansagen") }
         // Die Zeile „Ansagen" kommt dazu, sobald sie da ist; die Liste wartet nicht auf sie.
-        Task { if let fresh: AnnData = try? await state.api.get("api/chat/ansagen", cacheKey: "chat-ansagen") { ann = fresh } }
+        Task {
+            do {
+                let fresh: AnnData = try await state.api.get("api/chat/ansagen", cacheKey: "chat-ansagen")
+                ann = fresh
+            } catch {
+                // Kein Zutritt (Auftraggeber): die Zeile fällt weg, auch eine gemerkte. Sonst bleibt der letzte Stand.
+                if (error as? APIError)?.httpStatus == 403 { ann = nil }
+            }
+        }
         do {
             let res: ChatOverview = try await state.api.get("api/chat", cacheKey: "chat")
             let fresh = res.conversations?.items ?? []

@@ -41,13 +41,13 @@ enum SiteCoverFinder {
         case "gastro": return ["restaurant-reinigung-1", "restaurant-reinigung-2", "gastro-kueche"]
         case "treppenhaus": return ["reinigung-treppenhaus"]
         case "wohnen": return ["boden-reinigung-1", "boden-reinigung-2", "objekt-bad"]
-        case "buero", "bank": return ["glas-reinigung-2", "team-buero"]
+        case "buero", "bank": return ["buero-raum-1", "glas-reinigung-2", "team-buero"]
         case "laden": return ["fenster-reinigung-1"]
         case "lager": return ["reinigungswagen-1"]
         default: return []
         }
     }
-    static let noPeople: Set<String> = ["praxis-raum-1", "schule-raum-1", "gastro-kueche", "objekt-bad"]
+    static let noPeople: Set<String> = ["praxis-raum-1", "schule-raum-1", "gastro-kueche", "objekt-bad", "buero-raum-1"]
     static let anyStock = ["glas-reinigung-2", "fenster-reinigung-1", "boden-saugen-1"]
 
     static func stockURL(_ name: String) -> URL? { absoluteURL("/photos/\(name).jpg") }

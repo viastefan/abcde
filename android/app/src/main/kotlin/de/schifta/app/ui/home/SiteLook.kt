@@ -109,13 +109,13 @@ private val STOCK = mapOf(
     "praxis" to listOf("praxis-raum-1"), "klinik" to listOf("praxis-raum-1"), "schule" to listOf("schule-raum-1"), "kita" to listOf("schule-raum-1"),
     "fitness" to listOf("gym-schifta", "studio-putzfee", "handy-arbeit"), "hotel" to listOf("hotel-reinigung-1", "hotel-reinigung-2"),
     "gastro" to listOf("restaurant-reinigung-1", "restaurant-reinigung-2", "gastro-kueche"), "treppenhaus" to listOf("reinigung-treppenhaus"),
-    "wohnen" to listOf("boden-reinigung-1", "boden-reinigung-2", "objekt-bad"), "buero" to listOf("team-buero", "glas-reinigung-2"), "bank" to listOf("team-buero", "glas-reinigung-2"),
+    "wohnen" to listOf("boden-reinigung-1", "boden-reinigung-2", "objekt-bad"), "buero" to listOf("buero-raum-1", "team-buero", "glas-reinigung-2"), "bank" to listOf("team-buero", "glas-reinigung-2"),
     "laden" to listOf("fenster-reinigung-1"), "lager" to listOf("reinigungswagen-1"),
 )
 
 /** Passende zuerst, dann der Rest zum Auswählen. */
 /** Nur echte Räume ohne Menschen (Stefan, 22.12.2026), wie `STOCK_NO_PEOPLE` in lib/sites.ts. */
-private val NO_PEOPLE = setOf("praxis-raum-1", "schule-raum-1", "gastro-kueche", "objekt-bad")
+private val NO_PEOPLE = setOf("praxis-raum-1", "schule-raum-1", "gastro-kueche", "objekt-bad", "buero-raum-1")
 fun stockPhotos(kind: String): List<String> = (STOCK[kind].orEmpty() + STOCK.values.flatten()).distinct().filter { it in NO_PEOPLE }
 
 /** Zeichen der Branche: weiß auf der Objektfarbe, auf der farbigen Karte umgekehrt. */

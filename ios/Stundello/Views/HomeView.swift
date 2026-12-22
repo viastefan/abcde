@@ -122,7 +122,7 @@ struct HomeView: View {
 
                         // Reihenfolge (Stefan, 15.12.2026): Heute, Aufgaben, Schnellzugriff, Team.
                         // Bringt seinen Abstand selbst mit: ohne Aufgaben bleibt hier keine Lücke.
-                        TasksCard(due: dueTasks, open: openTasks, isLead: isLead)
+                        TasksCard(due: dueTasks, open: openTasks, isLead: isLead, site: selectedSite ?? state.sites.first?.name)
                     }
 
                     if state.lens != .client {
@@ -386,6 +386,8 @@ struct TasksCard: View {
     let due: [SchiftaTask]
     let open: [SchiftaTask]
     let isLead: Bool
+    /// Das auf „Heute" gewählte Objekt, für „Zuerst dran".
+    var site: String? = nil
     @State private var rooms = 0
     /// Jeder Abschnitt auf „Heute" steht nur da, wenn er etwas zu zeigen hat (Stefan, 16.12.2026).
     private var visible: Bool { !due.isEmpty || rooms > 0 }
@@ -404,7 +406,7 @@ struct TasksCard: View {
                     }
                 }
             }
-            RoomsTodayStrip(count: $rooms)
+            RoomsTodayStrip(count: $rooms, at: site)
             ForEach(open.prefix(5)) { task in
                 TaskRowView(task: task)
                     .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .bottom).combined(with: .opacity)))

@@ -654,6 +654,8 @@ struct RoomsTodayStrip: View {
     @EnvironmentObject private var state: AppState
     /// Wie viele gerade dastehen, für den Abschnitt darum.
     @Binding var count: Int
+    /// Das Objekt, das „Heute" gerade zeigt: ohne Einsatz heute stehen dessen Räume da.
+    var at: String? = nil
     @State private var list: [Pick] = []
     @State private var open: Place?
 
@@ -683,7 +685,7 @@ struct RoomsTodayStrip: View {
             }
         }
         .padding(.bottom, list.isEmpty ? -Metrics.headingGap : 0)
-        .task { await load() }
+        .task(id: "\(at ?? "")|\(state.activeShift?.id ?? "")") { await load() }
         .sheet(item: $open, onDismiss: { Task { await load() } }) { p in
             ScrollView { RoomsSection(site: p.id).padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32) }
                 .background(Palette.paper).presentationDetents(Metrics.tall).schiftaSheet()
@@ -691,7 +693,7 @@ struct RoomsTodayStrip: View {
     }
 
     private func load() async {
-        guard let r: R = try? await state.api.get("api/rooms", query: ["today": "1"]) else { return }
+        guard let r: R = try? await state.api.get("api/rooms", query: at.map { ["today": "1", "at": $0] } ?? ["today": "1"]) else { return }
         let next = (r.sites ?? []).flatMap { s in s.rooms.filter { !$0.done }.prefix(2).map { Pick(id: $0.id, name: $0.name, site: s.site, index: $0.index) } }
         withAnimation(.schifta) { list = Array(next.prefix(4)); count = list.count }
     }

@@ -200,6 +200,12 @@ struct AnnouncementsView: View {
             data = fresh
             failed = false
         } catch {
+            // Kein Zutritt (Auftraggeber sehen keine Team-Ansagen): das ist kein Fehler, hier gibt es nur nichts.
+            if (error as? APIError)?.httpStatus == 403 {
+                data = AnnData(lead: false, items: nil)
+                failed = false
+                return
+            }
             // Mit einem gemerkten Stand bleibt die Liste stehen und sagt nur, dass es gerade nicht ging.
             if data == nil { failed = true; state.handle(error) } else { state.notice = state.handle(error) }
         }

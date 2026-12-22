@@ -25,6 +25,16 @@ enum APIError: LocalizedError {
         return nil
     }
 
+    /// HTTP-Status, wenn der Server geantwortet hat (403 = kein Zutritt, zum Beispiel als Auftraggeber).
+    var httpStatus: Int? {
+        switch self {
+        case .server(_, _, let status): return status
+        case .http(let status): return status
+        case .unauthorized: return 401
+        case .transport, .unreadable: return nil
+        }
+    }
+
     var isUnauthorized: Bool {
         if case .unauthorized = self { return true }
         return false
