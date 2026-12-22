@@ -87,6 +87,25 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
     setDdOffen(false);
   }, [pathname]);
 
+  // Handy-Menü: welche Gruppe aufgeklappt ist. Schließt das Menü, klappt sie wieder zu.
+  const [mAuf, setMAuf] = useState<"f" | "r" | null>(null);
+  useEffect(() => { if (!open) setMAuf(null); }, [open]);
+  const menueGruppe = (id: "f" | "r", titel: string, punkte: { href: string; k: string }[]) => (
+    <div key={id} className={`smx-g${mAuf === id ? " is-auf" : ""}`}>
+      <button type="button" className="smx-z" aria-expanded={mAuf === id} onClick={() => setMAuf((v) => (v === id ? null : id))}>
+        <span>{titel}</span>
+        <svg className="smx-pf" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+      <div className="smx-sub">
+        <div>
+          {punkte.map((u) => (
+            <Link key={u.href} href={u.href} tabIndex={mAuf === id ? 0 : -1} className={pathname === u.href ? "is-hier" : ""}>{t(u.k)}</Link>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
   // Ganz oben auf der Startseite strahlt der Verlauf voll, danach wird er etwas tiefer (verlauf.css).
   useEffect(() => {
     const root = document.documentElement;
@@ -254,9 +273,10 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
             open ? "is-open visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
           }`}
         >
-          {/* Suche im Menü */}
-          <div className="flex items-center gap-2.5 rounded-full bg-fill px-4 py-3">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden className="shrink-0 text-faint">
+          {/* Handy-Menü (Stefan, 22.12.2026, 19:27 Uhr): ruhige Zeilen in normaler Schriftgröße, Gruppen klappen auf,
+              unten zwei Knöpfe nebeneinander. Weiter ohne Linien. Stil am Ende von site-head.css (`smx`). */}
+          <div className="smx-suche">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden className="shrink-0 text-faint">
               <circle cx="11" cy="11" r="7" />
               <path d="M20 20l-3.8-3.8" />
             </svg>
@@ -265,65 +285,47 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("site.nav.search")}
               aria-label={t("site.nav.searchLabel")}
-              className="min-w-0 flex-1 bg-transparent text-[16px] font-medium text-ink outline-none placeholder:text-faint"
+              className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-faint"
             />
             {query && (
-              <button type="button" onClick={() => setQuery("")} aria-label={t("site.nav.searchClear")} className="shrink-0 text-[15px] font-bold text-soft transition hover:text-ink">
+              <button type="button" onClick={() => setQuery("")} aria-label={t("site.nav.searchClear")} className="shrink-0 text-[14px] font-semibold text-soft transition hover:text-ink">
                 ✕
               </button>
             )}
           </div>
 
           {results ? (
-            <nav className="mt-3 flex flex-col" aria-label={t("site.nav.results")}>
+            <nav className="smx" aria-label={t("site.nav.results")}>
               {results.length === 0 && (
-                <p className="px-2 py-4 text-[16px] font-medium text-soft">{t("site.nav.notFound", { q: query })}</p>
+                <p className="smx-leer">{t("site.nav.notFound", { q: query })}</p>
               )}
               {results.map((n) => (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  className="rounded-2xl px-2 py-3 text-[19px] font-bold tracking-tight transition hover:bg-fill hover:bg-fill"
-                >
+                <Link key={n.href} href={n.href} className="smx-z">
                   {t(navKey(n.href))}
                 </Link>
               ))}
             </nav>
           ) : (
-            <nav className="sm-nav mt-2 flex flex-col" aria-label={t("site.nav.menu")}>
-              {SITE_NAV.filter((n) => (n.href as string) !== "/funktionen").map((n) => (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  className={`rounded-2xl px-2 py-3 text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] transition hover:bg-fill${pathname === n.href ? " is-hier" : ""}`}
-                  aria-current={pathname === n.href ? "page" : undefined}
-                >
-                  {t(navKey(n.href))}
-                </Link>
-              ))}
-              <Link
-                href="/docs"
-                className={`rounded-2xl px-2 py-3 text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] transition hover:bg-fill${pathname === "/docs" ? " is-hier" : ""}`}
-              >
-                {t("site.cta.docs")}
-              </Link>
-              <Link
-                href="/kontakt"
-                className={`rounded-2xl px-2 py-3 text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] transition hover:bg-fill${pathname === "/kontakt" ? " is-hier" : ""}`}
-              >
+            <nav className="smx" aria-label={t("site.nav.menu")}>
+              {SITE_NAV.map((n) =>
+                (n.href as string) === "/funktionen" ? menueGruppe("f", t(navKey(n.href)), [...FUNKTIONEN_SUB].sort((x, y) => x.g - y.g).map((u) => ({ href: u.href, k: u.key })))
+                : (n.href as string) === "/faq" ? menueGruppe("r", t("site.rs.t"), [...RES_LINK, ...RES_BILD, ...RES_ICON.filter((u) => u.href !== "/kontakt")].map((u) => ({ href: u.href, k: u.k })))
+                : (
+                  <Link key={n.href} href={n.href} className={`smx-z${pathname === n.href ? " is-hier" : ""}`} aria-current={pathname === n.href ? "page" : undefined}>
+                    {t(navKey(n.href))}
+                  </Link>
+                ),
+              )}
+              <Link href="/kontakt" className={`smx-z${pathname === "/kontakt" ? " is-hier" : ""}`}>
                 {t("site.nav.kontakt")}
               </Link>
             </nav>
           )}
-          <div className="sm-acts mt-5 flex flex-wrap items-center gap-2.5">
-            <Link
-              href="/register?von=menue"
-              className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition"
-            >
-              {t("site.cta.start")}
-            </Link>
+          <div className="smx-acts">
+            <Link href="/login" className="smx-b2">{t("site.cta.login")}</Link>
+            <Link href="/register?von=menue" className="site-btn smx-b1">{t("site.cta.start")}</Link>
           </div>
-          <SiteLangSwitch className="sm-lang mt-6 px-2" />
+          <SiteLangSwitch className="sm-lang smx-lang" />
         </div>
       </header>
       {/* Verdunkelung hinter dem Menü — bewusst AUSSERHALB des

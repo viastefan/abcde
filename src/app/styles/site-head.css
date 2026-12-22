@@ -8479,3 +8479,50 @@ html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-fo
   html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .vg .vg-z > p.vg-b { background: rgba(31,107,255,.16); }
   html:not(#_):not(#__):not(#___) .site-scope .vg .vg-z > p i { margin-top: 5px; }
 }
+
+/* ===== 22.12. 19:09 Stefan ===== */
+/* Infoleiste ohne Linie unten */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-bar { border-bottom: 0 !important; box-shadow: none !important; }
+/* Team-Band: die Gruppen hängen über Plus-Zeichen zusammen, Überschrift und Gruppe treten im Wechsel gemeinsam hervor */
+.site-scope .tb-gruppen { gap: 0; }
+.site-scope .tb-plus { position: relative; z-index: 2; flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin: 0 -5px; border-radius: 50%; background: #0d1742; color: #fff; box-shadow: 0 0 0 3px var(--sx-card, #fff); }
+html.dark .site-scope .tb-plus { background: #fff; color: #0d1742; box-shadow: 0 0 0 3px #10162b; }
+.site-scope .tb-gruppe { animation: tbAn 9s cubic-bezier(.4,0,.2,1) infinite; animation-delay: calc(var(--g) * 3s - 9s); }
+.site-scope .tb-wort { animation: tbWort 9s cubic-bezier(.4,0,.2,1) infinite; animation-delay: calc(var(--g) * 3s - 9s); }
+@keyframes tbAn { 0%, 30% { scale: 1.08; filter: none; box-shadow: 0 1px 2px rgba(13,23,66,.08), 0 16px 34px rgba(31,107,255,.2); } 37%, 93% { scale: 1; filter: saturate(.25) opacity(.62); box-shadow: 0 1px 2px rgba(13,23,66,.06), 0 12px 28px rgba(13,23,66,.06); } 100% { scale: 1.08; filter: none; box-shadow: 0 1px 2px rgba(13,23,66,.08), 0 16px 34px rgba(31,107,255,.2); } }
+@keyframes tbWort { 0%, 30% { color: var(--sx-ink); } 37%, 93% { color: var(--sx-soft); } 100% { color: var(--sx-ink); } }
+@media (prefers-reduced-motion: reduce) { .site-scope .tb-gruppe, .site-scope .tb-wort { animation: none; } }
+@media (max-width: 860px) {
+  /* Bühne am Handy: beide Ansichten gleich hoch (so hoch wie die Handy-Ansicht), das Fenster füllt die Höhe; Umschalter und Ton mit Abstand zum Rand */
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .hbn-stage:not(.is-tel) { height: 470px; display: flex; flex-direction: column; padding: 58px 14px 0 !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .hbn-stage:not(.is-tel) .hbn-win { flex: 1 1 auto; aspect-ratio: auto; width: 100%; min-height: 0; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .hbn-stage:not(.is-tel) .hbn-win > * { object-fit: cover; object-position: 50% 0; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .hbn-stage:not(.is-tel) .hbn-win > :is(img, picture) { object-position: 0 0; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .hbn-ger { top: 75px; right: 12px; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .hbn-ton { top: 14px; left: 12px; }
+  .site-scope .tb-plus { width: 18px; height: 18px; margin: 0 -4px; } .site-scope .tb-plus svg { width: 8px; height: 8px; }
+}
+
+/* ===== 22.12. 19:27 Stefan: Handy-Menü neu. Ruhige Zeilen, aufklappbare Gruppen, zwei Knöpfe nebeneinander, unten rund, ohne Linien ===== */
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu { padding: 8px 12px calc(16px + env(safe-area-inset-bottom, 0px)) !important; border-radius: 0 0 22px 22px; box-shadow: 0 34px 60px -28px rgba(13,23,66,.34) !important; max-height: calc(100dvh - 72px); }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu > .smx-suche { display: flex; align-items: center; gap: 10px; height: 44px !important; margin: 4px 0 6px; padding: 0 14px !important; border-radius: 12px; background: var(--color-fill, #f1f3f8); }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu > .smx-suche input { font-size: 16px; line-height: 22px; font-weight: 400; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx { display: flex; flex-direction: column; margin: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx .smx-z { display: flex !important; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; margin: 0; padding: 0 12px !important; border: 0; background: none; border-radius: 12px !important; font: inherit; font-size: 17px !important; line-height: 24px !important; font-weight: 500 !important; font-variation-settings: normal !important; -webkit-text-stroke: 0 !important; letter-spacing: -.01em !important; color: var(--color-ink, #0d1742) !important; text-align: left; text-decoration: none; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; transition: background-color .2s ease; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx a::after { content: none !important; display: none !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx .smx-z:active, html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-sub a:active { background: var(--color-fill, #f1f3f8); }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx a.smx-z.is-hier, html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-sub a.is-hier { color: #1f6bff !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-pf { flex: none; color: #9aa3b5; transition: rotate .4s cubic-bezier(.16,1,.3,1), color .2s ease; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-g.is-auf .smx-pf { rotate: 180deg; color: var(--color-ink, #0d1742); }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.16,1,.3,1); }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-g.is-auf .smx-sub { grid-template-rows: 1fr; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-sub > div { min-height: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 4px; margin: 0 0 0 0; border-radius: 12px; background: var(--color-fill, #f1f3f8); padding: 0 6px; transition: padding .45s cubic-bezier(.16,1,.3,1), margin .45s cubic-bezier(.16,1,.3,1); }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-g.is-auf .smx-sub > div { padding: 6px; margin: 2px 0 6px; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-sub a { display: flex !important; align-items: center; min-height: 40px; padding: 4px 10px !important; border-radius: 8px !important; font-size: 15px !important; line-height: 20px !important; font-weight: 400 !important; font-variation-settings: normal !important; -webkit-text-stroke: 0 !important; letter-spacing: 0 !important; color: #4a5468 !important; text-decoration: none; opacity: 1 !important; transform: none !important; -webkit-tap-highlight-color: transparent; }
+html.dark:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-sub a { color: rgba(255,255,255,.78) !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-leer { margin: 0; padding: 14px 12px; font-size: 15px; line-height: 22px; color: #6b7588; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-acts a { display: flex !important; align-items: center; justify-content: center; height: 48px !important; padding: 0 12px !important; border-radius: 12px !important; font-size: 15px !important; line-height: 20px !important; font-weight: 600 !important; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; outline: none; -webkit-tap-highlight-color: transparent; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-acts .smx-b2 { background: var(--color-fill, #f1f3f8); color: var(--color-ink, #0d1742); }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-lang { margin-top: 14px !important; padding: 0 12px; font-size: 14px !important; font-weight: 500 !important; }
+@media (prefers-reduced-motion: reduce) { html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-sub, html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-sub > div, html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-pf { transition: none; } }
