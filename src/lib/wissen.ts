@@ -158,6 +158,20 @@ export type Article = { slug: string; title: string; text: string; img: string; 
 
 export const ARTICLES: Article[] = [
   {
+    slug: "standort-pflicht-beim-schichtstart", title: "Standort beim Schichtstart: Die Firma legt jetzt fest, ob er Pflicht ist", text: "Ohne erlaubten Standort startet keine Schicht mehr, wenn die Firma das so will. Erfasst wird weiter nur ein Punkt beim Start und einer beim Ende.", img: "/screens/admin-heute.png", tag: "Neu in Stundello", date: "22. Dezember 2026", iso: "2026-12-22",
+    body: [
+      { p: "Der Standort beim Start zeigt, dass eine Schicht am Objekt begonnen hat. Bisher konnte jede Person ihn am Handy ablehnen. Die Schicht lief dann trotzdem, im Protokoll stand „Ohne Standort erfasst“. Jetzt entscheidet die Firma, ob das so bleiben soll." },
+      { h: "Was sich geändert hat", p: "In den Einstellungen gibt es einen neuen Schalter: „Standort beim Schichtstart verlangen“. Ist er an, starten Angestellte eine Schicht nur, wenn sie den Standort auf ihrem Gerät erlaubt haben. Fehlt die Erlaubnis, startet die Schicht nicht. Stattdessen erscheint ein Hinweis mit dem Satz „Ohne Standort startet keine Schicht“ und dem Weg in die Einstellungen des Geräts." },
+      { h: "Für wen die Pflicht gilt", list: ["Für Angestellte der Firma, auf dem iPhone, auf Android und im Browser gleich", "Nicht für die Leitung", "Nicht in der Beispiel-Firma zum Ausprobieren", "Der Schalter ist von Anfang an eingeschaltet. Wer die Pflicht nicht möchte, schaltet sie aus."] },
+      { h: "Wo du den Schalter findest", p: "Im Browser steht er in den Einstellungen unter „Standort“. In der iPhone-App und in der Android-App sieht ihn die Leitung ebenfalls in den Einstellungen beim Standort. Ein Klick genügt, die Regel gilt danach für die ganze Firma." },
+      { h: "Was im Keller passiert", p: "Verlangt wird die Erlaubnis, nicht ein perfekter Empfang. Hat jemand den Standort erlaubt, und das Gerät findet in der Tiefgarage oder im Keller gerade keinen Punkt, startet die Schicht trotzdem. Niemand steht vor einem Objekt und kann nicht anfangen, nur weil das Signal fehlt." },
+      { h: "Was gleich bleibt", list: ["Erfasst wird ein Punkt beim Start und einer beim Ende, kein Verlauf.", "Dazwischen, in Pausen und nach Feierabend zählt der Standort nicht.", "Die Prüfung nennt nur die Entfernung zum Objekt.", "Vor dem Start fragt Stundello weiter kurz nach, für welches Objekt die Zeit läuft."] },
+      { h: "Was du deinem Team sagen kannst", list: ["Stundello braucht den Standort nur in dem Moment, in dem die Schicht startet oder endet.", "Wer ihn abgelehnt hat, erlaubt ihn einmal in den Einstellungen des Handys.", "Wer unsicher ist, liest den Hinweis in der App. Dort steht, was erfasst wird und was nicht."] },
+      { p: "In Stundello starten und beenden die Putzfeen ihre Schicht mit einem Klick am Einsatzort. Zeit und Standort stehen danach im Protokoll und im Stundenzettel, und du siehst am selben Tag, wer wann in welchem Objekt war." },
+      { link: { label: "Start, Standort und Zeiten: alle Funktionen im Überblick", url: "https://www.stundello.de/funktionen" } },
+    ],
+  },
+  {
     slug: "schicht-starten-mit-nachfrage", title: "Schicht starten: Stundello fragt jetzt kurz nach", text: "Ein Klick zu viel, und die Zeit läuft. Vor jedem Start erscheint jetzt ein kleines Pop-up mit dem Namen des Objekts.", img: "/screens/heute.png", tag: "Neu in Stundello", date: "19. Dezember 2026", iso: "2026-12-19",
     body: [
       { p: "Das Handy kommt aus der Jackentasche, der Daumen landet auf der großen Taste, und die Zeit läuft. Das passiert im Treppenhaus genauso wie in der Straßenbahn. Stundello fragt deshalb jetzt vor jedem Start einmal kurz nach." },
