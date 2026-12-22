@@ -11,14 +11,14 @@
 import { useCallback, useEffect, useState } from "react";
 import ChurnAsk, { type ChurnValue } from "./ChurnAsk";
 import { useT } from "@/lib/i18n/client";
-import { EINRICHTUNG_EUR, TARIFE, euro, jahresProMonat, proKopf, tarifIdOf, ultraRabattFuer, type TarifId } from "@/lib/tarif";
+import { EINRICHTUNG_EUR, NEUSTART, TARIFE, euro, jahresProMonat, neustartFuer, proKopf, tarifIdOf, ultraRabattFuer, type TarifId } from "@/lib/tarif";
 
 type Stand = { tarif: TarifId; isOwner: boolean; ultraJemals?: boolean; ultraRabattProzent?: number };
 
 const STUFE: Record<TarifId, number> = { free: 0, team: 1, ultra: 2 };
 
 export default function TarifCards({ active = true }: { active?: boolean }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const [stand, setStand] = useState<Stand | null>(null);
   const [busy, setBusy] = useState<TarifId | null>(null);
   const [note, setNote] = useState("");
@@ -136,7 +136,10 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
           const aktiv = aktuell === id;
           const upgrade = STUFE[id] > STUFE[aktuell];
           const voll = id === "free" ? null : year && bill.on && aktuell === "free" ? jahresProMonat(proKopf(id) ?? 0) : proKopf(id);
-          const rabatt = id === "ultra" && aktuell !== "ultra" ? ultraRabattFuer(stand) : id === "ultra" ? stand?.ultraRabattProzent || 0 : 0;
+          const fest = id === "ultra" && aktuell !== "ultra" ? ultraRabattFuer(stand) : 0;
+          // Neustarter: wird an der Kasse mit dem Code eingelöst, hier schon eingerechnet gezeigt.
+          const neustart = id === "ultra" && aktuell !== "ultra" && !fest ? neustartFuer(stand) : 0;
+          const rabatt = id === "ultra" && aktuell !== "ultra" ? fest || neustart : id === "ultra" ? stand?.ultraRabattProzent || 0 : 0;
           const preis = voll === null ? 0 : rabatt ? Math.round(voll * (100 - rabatt)) / 100 : voll;
           return (
             <section key={id} className={`tc2 tc-${id} ${aktiv ? "is-active" : ""}`} style={{ ["--i" as string]: STUFE[id] }}>
@@ -165,6 +168,12 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
               {rabatt > 0 && voll !== null && aktuell !== "ultra" && (
                 <p className="tc-was relative">
                   {t("tarif.insteadOf")} <s>{euro(voll)}</s>, {t("tarif.youSave", { n: rabatt })}
+                </p>
+              )}
+              {neustart > 0 && (
+                <p className="tc-neu relative">
+                  <b>{NEUSTART.code}</b>
+                  <span>{t("tarif.neustart", { date: new Date(`${NEUSTART.bis}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "long" }) })}</span>
                 </p>
               )}
               {id !== "free" && aktuell === "free" && <p className="tc2-satz relative">{t("tarif.setup", { p: euro(EINRICHTUNG_EUR[id]) })}</p>}

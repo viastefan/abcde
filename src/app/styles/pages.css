@@ -1227,3 +1227,76 @@ html.dark:not(.icons-3d) .dv-art { filter: grayscale(1) sepia(.3) hue-rotate(178
 @media (min-width: 1024px) {
   .has-aven .tc-main .ct-bar.is-pane { padding-right: 62px; }
 }
+
+/* ── Desktop-Feinschliff (Stefan, 22.12.2026, 03:24 Uhr) ───────────────────────────── */
+/* Seitenleisten-Kopf: beim Schmalziehen weichen erst die Lampe, dann der Zurück-Knopf. Nichts ragt mehr über den Rand. */
+.sb-headbox { container-type: inline-size; }
+@container (max-width: 238px) { .sb-h-wish { display: none; } }
+@container (max-width: 202px) { .sb-h-back { display: none; } }
+@media (min-width: 1024px) {
+  /* Aven unten rechts: nur die Kugel, ohne Fläche, etwas kleiner. */
+  .has-aven .top-aven { right: 30px; bottom: 28px; }
+  .top-aven.top-aven button, .dark .top-aven.top-aven button { width: 54px; height: 54px; background: none; box-shadow: none; }
+  .has-aven .tc-main .ct-bar.is-pane.is-pane { padding-right: 44px; }
+  /* Reiter und Inhalt rücken hoch, auf eine Linie mit dem Plus; mehr Rand links und rechts, Inhalt nicht zu breit. */
+  .sb-page .view-in.page-w.page-w.page-w { max-width: 80rem; padding-top: 3rem; padding-inline: 3.5rem; }
+  .sb-page .page-w-bar.page-w-bar { max-width: 80rem; padding-inline: 3.5rem; }
+  .sb-page .top-plus.top-plus { right: 3.5rem; top: 30px; }
+}
+/* Start der Leitung: vier einzelne Kästen mit Abstand, der Haken steht frei. */
+.ost { margin-top: 28px; }
+.ost-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ost-top h3 { font-size: 20px; font-weight: 750; letter-spacing: -.025em; }
+.ost-top span { font-size: 14px; font-weight: 650; color: var(--color-soft); font-variant-numeric: tabular-nums; }
+.ost-bar { height: 4px; margin-top: 12px; border-radius: 4px; background: color-mix(in srgb, var(--color-ink) 9%, transparent); overflow: hidden; }
+.ost-bar i { display: block; height: 100%; border-radius: 4px; background: var(--color-live); transition: width .5s cubic-bezier(.32,.72,0,1); }
+.ost-grid { display: grid; gap: 12px; margin-top: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) { .ost-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ost-grid li { min-width: 0; }
+.ost-grid button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; height: 100%; min-height: 168px; padding: 18px; border-radius: 22px; background: var(--color-fill); text-align: left; transition: transform .2s, background .2s; }
+.ost-grid button:not(:disabled):hover { background: color-mix(in srgb, var(--color-ink) 8%, transparent); }
+.ost-grid button:not(:disabled):active { transform: scale(.985); }
+.ost-grid button:disabled { cursor: default; }
+.ost-ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
+.ost-grid b { margin-top: 14px; font-size: 16.5px; font-weight: 720; letter-spacing: -.02em; line-height: 1.2; }
+.ost-grid small { margin-top: 3px; font-size: 14px; font-weight: 550; line-height: 1.35; color: var(--color-soft); }
+.ost-state { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 14px; font-size: 14px; font-weight: 700; color: var(--color-soft); }
+.ost-grid .is-done .ost-state { color: var(--color-live); }
+.ost-grid .is-done b { color: var(--color-soft); }
+.ost-grid .is-next button { color: #fff; background: radial-gradient(120% 130% at 100% 0%, #57b0ff 0%, rgb(87 176 255 / 0) 58%), linear-gradient(150deg, #1a70f2 0%, #0a49c2 100%); }
+.ost-grid .is-next button:not(:disabled):hover { background: radial-gradient(120% 130% at 100% 0%, #6bbaff 0%, rgb(87 176 255 / 0) 58%), linear-gradient(150deg, #2a7cf6 0%, #0f52cf 100%); }
+.ost-grid .is-next .ost-ic { color: #fff; background: rgb(255 255 255 / .16); }
+.ost-grid .is-next small, .ost-grid .is-next .ost-state { color: rgb(255 255 255 / .82); }
+.ost-grid .is-next .ost-state { color: #fff; }
+/* Tarife in den Farben der Website: Plus ruhig blau, Ultra im Marken-Verlauf. */
+.tc2.tc2.tc-team, .dark .tc2.tc2.tc-team { background: #1a66e8; color: #fff; }
+.tc2.tc2.tc-team .tc-chip, .dark .tc2.tc2.tc-team .tc-chip { background: rgb(255 255 255 / .16); color: #fff; }
+.tc2.tc2.tc-team .tc-badge, .dark .tc2.tc2.tc-team .tc-badge, .tc2.tc2.tc-team .tc-btn, .dark .tc2.tc2.tc-team .tc-btn { background: #fff; color: #1553c4; }
+.tc2.tc2.tc-team .tc2-list svg, .dark .tc2.tc2.tc-team .tc2-list svg { color: #fff; }
+.tc2.tc2.tc-team :is(.tc2-satz, .tc2-cur span, .tc-was), .dark .tc2.tc2.tc-team :is(.tc2-satz, .tc2-cur span, .tc-was) { color: rgb(255 255 255 / .82); }
+.tc2.tc2.tc-ultra, .dark .tc2.tc2.tc-ultra { background: linear-gradient(rgb(6 3 48 / .34), rgb(6 3 48 / .34)), var(--st-dark, linear-gradient(150deg, #050034 0%, #1d1676 55%, #1246ac 100%)); background-size: cover; color: #fff; box-shadow: 0 24px 54px -26px rgb(10 30 140 / .6); }
+.tc2.tc2.tc-ultra .tc-badge, .tc2.tc2.tc-ultra .tc-btn { background: #fff; color: #0d1742; }
+.tc2.tc2.tc-ultra .tc2-list svg { color: #8ff0dc; }
+.tc2.tc2.tc-ultra :is(.tc2-satz, .tc2-cur span, .tc-was) { color: rgb(255 255 255 / .8); }
+.tc2.tc2.tc-ultra .tc-glow { display: none; }
+.tc-neu { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 14px; font-weight: 600; line-height: 1.35; color: rgb(255 255 255 / .86); }
+.tc-neu b { flex: none; padding: 5px 10px; border-radius: 8px; font-size: 13px; font-weight: 800; letter-spacing: .06em; color: #0d1742; background: #8ff0dc; }
+.aik-plan-ultra.aik-plan-ultra { background: linear-gradient(135deg, #0a49c2 0%, #1a70f2 55%, #57b0ff 100%); color: #fff; }
+.aik-plan-team.aik-plan-team, .dark .aik-plan-team.aik-plan-team { background: #1a66e8; color: #fff; }
+/* Aven-Fenster am Desktop: einzeilige Kacheln mittig, keine einzelne halbe Kachel, eine Fläche für alles. */
+@media (min-width: 1024px) {
+  .avd .aik-tile > .aik-tl:last-child { grid-row: 1 / span 2; align-self: center; }
+  .avd .aik-grid > .aik-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .avd .aik-move { margin-top: 8px; padding: 12px 16px 12px 13px; border-radius: 22px; background: var(--color-fill); }
+  .avd .aik-move img { width: 32px; height: 32px; }
+  .avd .aik-move b { font-size: 15.5px; }
+  .avd .aik-move span { font-size: 14px; }
+}
+@media (min-width: 1024px) {
+  /* Die Reiter enden vor dem Plus, statt darunter zu laufen (schmales Fenster, Aven offen). */
+  .sb-page .hub.hub { margin-right: 64px; }
+  /* Aven-Kacheln: eine Fläche, eine Schriftfarbe, hell wie dunkel. */
+  .avd .aik-tile.aik-tile { background: var(--color-fill); color: var(--color-ink); }
+  .avd .aik-tile.aik-tile .aik-tl { color: inherit; }
+}
+@media (min-width: 1024px) { .dark .avd .aik-tile.aik-tile, .dark .avd .aik-move { background: rgb(255 255 255 / .07); } }

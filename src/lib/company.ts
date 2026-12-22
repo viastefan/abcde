@@ -45,8 +45,9 @@ export async function companyByInviteCode(code: string): Promise<Company | null>
   return all.find((c) => c.inviteCode === clean) || null;
 }
 
-export async function createCompany(owner: StoredUser, name: string, extra: Partial<Company> = {}): Promise<Company> {
-  const existing = await companyOfOwner(owner.email);
+export async function createCompany(owner: StoredUser, name: string, extra: Partial<Company> = {}, fresh = false): Promise<Company> {
+  // `fresh`: der Aufrufer hat gerade alles gelöscht (Demo-Raum); die Ablage zeigt Gelöschtes noch kurz an, deshalb nicht nachsehen.
+  const existing = fresh ? null : await companyOfOwner(owner.email);
   if (existing) return existing;
   let code = makeInviteCode();
   // Kollision praktisch ausgeschlossen, trotzdem eindeutig halten.

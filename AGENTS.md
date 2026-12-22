@@ -268,6 +268,15 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - **Beide Seiten bestätigen** (16.12.2026): Korrigiert die Leitung eine freigegebene Zeit, antwortet die Person (`Shift.fixAnswer`); „ausgezahlt" bestätigt sie selbst (`WageRecord.receipt`). Widerspruch ändert nichts still, er steht daneben, im Protokoll und bei der Leitung.
 - **Freigaben**: Web `TimeApprovals.tsx`, iOS `ApprovalsView.swift`. Hinweise werden nie mit „Alle freigeben" durchgewunken. Keine Koordinaten oder Kartenlinks anzeigen.
 - **Zeichen im Kopf des Objekts** (iOS): Tippen öffnet `SiteLookSheet`. Die Wahl gilt sofort, gespeichert wird beim Schließen, bei Fehler zurück auf den alten Stand.
+- **Desktop-Maße** (22.12.2026): Inhalt höchstens 80rem breit, 3,5rem Rand links und rechts, Reiter und Inhalt
+  beginnen bei 3rem auf einer Linie mit dem Plus (`pages.css`, Abschnitt „Desktop-Feinschliff"). Der Aven-Knopf unten
+  rechts ist nur die Kugel, ohne Fläche. Der Kopf der Seitenleiste passt sich der Breite an (`.sb-headbox`,
+  Container-Abfrage): erst weicht die Lampe, dann der Zurück-Knopf.
+- **Tarif-Farben** (22.12.2026): Plus ruhig blau (`#1a66e8`), Ultra im Marken-Verlauf (`--st-dark`), wie auf der
+  Website. Neustarter-Rabatt: `NEUSTART` in `lib/tarif.ts` (15 %, bis 31.01.2027, Code an der Stripe-Kasse).
+  Die Kasse gibt es nur mit `STRIPE_SECRET_KEY`; ohne ihn wird der Tarif nur gemerkt, nichts abgerechnet.
+- **Demo-Räume** (22.12.2026): Nach `wipeRoom` wird ohne Nachsehen neu angelegt (`justWiped`), weil die Ablage
+  Gelöschtes noch Sekunden ausliefert. Der Schnellpfad gilt nur, wenn die Mitarbeiterin zur Firma des Raums gehört.
 - **Chat-Ausbau** (22.12.2026, Web und Server; Apps offen, siehe UEBERGABE.md): Antworten auf einzelne Nachrichten
   (Zitat wird beim Senden festgehalten, nur aus demselben Gespräch), Sprachnachrichten (antippen, senden oder verwerfen;
   höchstens 5 Minuten; Dauer `secs` an der Datei), Ansagen der Leitung mit Lesebestätigung (`lib/announcements.ts`:

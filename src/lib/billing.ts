@@ -16,7 +16,7 @@ import { companyById, companyMembers } from "./company";
 import { updateJson } from "./store";
 import {
   abrechenbareMitarbeiter, EINRICHTUNG_EUR, einstieg, inklusive, JAHR_BEZAHLTE_MONATE, monatspreis, proKopf, STAFFEL_AB, TARIFE, TEAM_STAFFEL_EUR,
-  ULTRA_STAFFEL_EUR, ultraRabattFuer, type TarifId,
+  ULTRA_STAFFEL_EUR, NEUSTART, neustartFuer, ultraRabattFuer, type TarifId,
 } from "./tarif";
 import type { Company, StoredUser } from "./types";
 import { findUser, saveUser } from "./auth";
@@ -69,6 +69,27 @@ async function couponFor(percent: number): Promise<string> {
   return id;
 }
 
+/**
+ * Neustarter-Code für die Kasse: ein Gutschein nur für das Ultra-Produkt (die Einrichtung bleibt voll),
+ * einlösbar bis zum Stichtag. Wird beim ersten Ultra-Checkout einmal angelegt; scheitert das, läuft die
+ * Kasse ohne Code-Feld weiter, statt den Kauf zu blockieren.
+ */
+async function ensureNeustart(): Promise<boolean> {
+  try {
+    const have = await stripe().promotionCodes.list({ code: NEUSTART.code, limit: 1 });
+    if (have.data[0]) return have.data[0].active;
+    const bis = Math.floor(new Date(`${NEUSTART.bis}T23:59:59+01:00`).getTime() / 1000);
+    const id = `schifta-neustart-${NEUSTART.prozent}`;
+    const coupon = await stripe().coupons.retrieve(id).catch(() => null);
+    if (!coupon) await stripe().coupons.create({ id, percent_off: NEUSTART.prozent, duration: "forever", name: `Neustarter-Rabatt −${NEUSTART.prozent} %`, applies_to: { products: ["schifta_ultra"] }, redeem_by: bis });
+    await stripe().promotionCodes.create({ promotion: { type: "coupon", coupon: id }, code: NEUSTART.code, expires_at: bis }, { idempotencyKey: `promo-${id}` });
+    return true;
+  } catch (e) {
+    console.error("Neustarter-Code ließ sich nicht anlegen", e);
+    return false;
+  }
+}
+
 export async function seatsOf(company: Company): Promise<number> {
   return Math.max(1, abrechenbareMitarbeiter(await companyMembers(company.id), company.id));
 }
@@ -101,6 +122,8 @@ export async function bookPlan(company: Company, tarif: Paid, interval: Interval
     await keep(company.id, { billing: { ...(company.billing || {}), customerId: customer } });
   }
   const rabatt = tarif === "ultra" && interval === "month" ? ultraRabattFuer(company) : 0;
+  // Ohne festen Rabatt: bis zum Stichtag das Code-Feld zeigen (ein fester Rabatt und ein Code schließen sich bei Stripe aus).
+  const code = !rabatt && tarif === "ultra" && neustartFuer(company) > 0 ? await ensureNeustart() : false;
   const auto = process.env.STRIPE_TAX === "auto";
   const rate = process.env.STRIPE_TAX_RATE?.trim();
   const session = await stripe().checkout.sessions.create({
@@ -109,7 +132,7 @@ export async function bookPlan(company: Company, tarif: Paid, interval: Interval
     customer_update: { name: "auto", address: "auto" },
     // Einrichtung nur beim ersten Abo dieser Firma.
     line_items: [{ price, quantity }, ...(company.billing?.subscriptionId ? [] : [{ quantity: 1, price_data: { currency: "eur", unit_amount: cents(EINRICHTUNG_EUR[tarif]), tax_behavior: "exclusive" as const, product_data: { name: `Stundello ${TARIFE[tarif].name}: Einrichtung, einmalig` } } }])],
-    ...(rabatt ? { discounts: [{ coupon: await couponFor(rabatt) }] } : {}),
+    ...(rabatt ? { discounts: [{ coupon: await couponFor(rabatt) }] } : code ? { allow_promotion_codes: true } : {}),
     billing_address_collection: "required",
     tax_id_collection: { enabled: true },
     ...(auto ? { automatic_tax: { enabled: true } } : {}),
@@ -180,6 +203,19 @@ async function applyOwn(email: string, sub: Stripe.Subscription): Promise<void> 
 }
 
 /** Stand eines Abos an der Firma festhalten: die eine Stelle, die freischaltet. */
+/** Prozent-Rabatt, der auf dem Abo liegt (an der Kasse eingelöster Code). 0, wenn keiner oder nicht lesbar. */
+async function percentOff(sub: Stripe.Subscription): Promise<number> {
+  try {
+    const full = await stripe().subscriptions.retrieve(sub.id, { expand: ["discounts.source.coupon"] });
+    for (const d of full.discounts || []) {
+      const c = typeof d === "string" ? null : (d as unknown as { source?: { coupon?: { percent_off?: number | null } | string | null }; coupon?: { percent_off?: number | null } | null });
+      const coupon = c?.source?.coupon && typeof c.source.coupon !== "string" ? c.source.coupon : c?.coupon;
+      if (coupon?.percent_off) return coupon.percent_off;
+    }
+  } catch { /* dann ohne */ }
+  return 0;
+}
+
 export async function applySubscription(sub: Stripe.Subscription): Promise<void> {
   if (sub.metadata?.person) return applyOwn(sub.metadata.person, sub);
   const companyId = sub.metadata?.companyId;
@@ -190,10 +226,11 @@ export async function applySubscription(sub: Stripe.Subscription): Promise<void>
   if (!on && company.billing?.subscriptionId && company.billing.subscriptionId !== sub.id) return;
   const tarif: TarifId = on ? (sub.metadata?.tarif === "ultra" ? "ultra" : "team") : "free";
   const ends = sub.cancel_at_period_end ? sub.items.data[0]?.current_period_end : null;
+  const eingeloest = tarif === "ultra" && !company.ultraRabattProzent ? await percentOff(sub) : 0;
   await keep(company.id, {
     tarif,
     ...(company.tarif !== tarif ? { tarifSeit: new Date().toISOString() } : {}),
-    ...(tarif === "ultra" ? { ultraJemals: true, ...(company.ultraRabattProzent || company.ultraJemals ? {} : { ultraRabattProzent: ultraRabattFuer(company) || undefined }) } : {}),
+    ...(tarif === "ultra" ? { ultraJemals: true, ...(eingeloest ? { ultraRabattProzent: eingeloest } : company.ultraRabattProzent || company.ultraJemals ? {} : { ultraRabattProzent: ultraRabattFuer(company) || undefined }) } : {}),
     billing: {
       customerId: typeof sub.customer === "string" ? sub.customer : sub.customer.id,
       subscriptionId: sub.id,

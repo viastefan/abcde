@@ -68,6 +68,19 @@ export function ultraRabattFuer(
   return ULTRA_NEUKUNDEN_RABATT_PROZENT || 0;
 }
 
+/**
+ * Neustarter-Rabatt (Stefan, 22.12.2026): 15 % auf Ultra. Angezeigt in der Tarifkarte, eingelöst an der
+ * Kasse mit dem Code, bis einschließlich 31.01.2027. Wer Ultra schon hat oder hatte, bekommt ihn nicht angezeigt.
+ */
+export const NEUSTART = { code: "NEUSTART", prozent: 15, bis: "2027-01-31" } as const;
+export const neustartOffen = (now: Date = new Date()): boolean => now.getTime() <= new Date(`${NEUSTART.bis}T23:59:59+01:00`).getTime();
+export function neustartFuer(
+  company: { tarif?: string; ultraJemals?: boolean; ultraRabattProzent?: number } | null | undefined,
+  now: Date = new Date(),
+): number {
+  if (!neustartOffen(now) || company?.tarif === "ultra" || company?.ultraJemals || company?.ultraRabattProzent) return 0;
+  return NEUSTART.prozent;
+}
 export type TarifId = "free" | "team" | "ultra";
 
 export interface TarifDef {
