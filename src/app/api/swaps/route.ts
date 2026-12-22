@@ -1,4 +1,5 @@
 import { belongsTo } from "@/lib/workdata";
+import { clientStop } from "@/lib/client-gate";
 import { entriesAt } from "@/lib/workdata";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
@@ -58,6 +59,9 @@ export async function POST(req: Request) {
   const ctx = await context();
   if ("error" in ctx) return ctx.error;
   const { me, company } = ctx;
+  // Auftraggeber gehören nicht zum Team (lib/client-gate).
+  const stop = clientStop(me, company);
+  if (stop) return stop;
   const body = await req.json().catch(() => ({}));
   const action = String(body.action || "");
   const myEmail = me.email.toLowerCase();

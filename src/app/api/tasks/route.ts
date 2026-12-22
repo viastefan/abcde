@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import { clientStop } from "@/lib/client-gate";
 import { after, NextResponse } from "next/server";
 import { tasksFor } from "@/lib/task-index";
 import { touchPulse } from "@/lib/pulse";
@@ -151,6 +152,9 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
+  // Auftraggeber gehören nicht zum Team (lib/client-gate).
+  const stop = clientStop(me, company);
+  if (stop) return stop;
   const body = await req.json().catch(() => ({}));
   const forEmail =
     user.role === "lead"

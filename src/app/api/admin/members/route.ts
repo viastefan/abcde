@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser, saveUser } from "@/lib/auth";
-import { adminCompanyOf, findMember } from "@/lib/company";
+import { adminCompanyOf, findMember, markRemoved, wasRemoved } from "@/lib/company";
 import { sendMemberInviteMail } from "@/lib/mail";
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
@@ -64,6 +64,8 @@ export async function POST(req: Request) {
     createdAt: new Date().toISOString(),
   };
   await saveUser(member);
+  // Die Leitung holt die Adresse ausdrücklich zurück: eine frühere Sperre nach dem Entfernen entfällt.
+  if (wasRemoved(company, email)) await markRemoved(company, email, false);
   const mailSent = await sendMemberInviteMail({
     to: email,
     name,

@@ -117,6 +117,15 @@ export async function listApiTokens(companyId: string): Promise<ApiToken[]> {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
+/** Alle KI-Zugänge einer Person beenden (Austritt, Entfernen, Konto gelöscht); mit `companyId` nur die für diese Firma. */
+export async function revokeTokensOf(email: string, companyId?: string): Promise<number> {
+  const mail = email.trim().toLowerCase();
+  const mine = (await listJson<ApiToken>(tokenPrefix)).filter((t) => t.userEmail === mail && !t.revokedAt && (!companyId || t.companyId === companyId));
+  const at = new Date().toISOString();
+  for (const t of mine) await updateJson<ApiToken>(tokenPath(t.id), (cur) => (cur && !cur.revokedAt ? { ...cur, revokedAt: at } : undefined));
+  return mine.length;
+}
+
 export async function revokeApiToken(companyId: string, id: string): Promise<boolean> {
   if (!/^[0-9a-f]{16}$/.test(id)) return false;
   let done = false;

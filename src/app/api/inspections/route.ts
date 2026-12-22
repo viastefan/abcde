@@ -3,7 +3,7 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
-import { companyMembers, companyOfUser } from "@/lib/company";
+import { companyMembers, companyOfUser, leadsCompany } from "@/lib/company";
 import { awardSafe, gameSettings } from "@/lib/game";
 import { berlinDateStr } from "@/lib/planist";
 import { getRooms } from "@/lib/rooms";
@@ -54,7 +54,8 @@ async function gate(): Promise<Gate> {
   if (!company) {
     return { user, me, company: null, isOwner: false, isClient: false, sites: [] };
   }
-  const isOwner = company.ownerEmail === user.email.toLowerCase();
+  // Inhaberin oder eingeladener Admin: beide tragen Rundgänge ein und sehen alle Kontrollen.
+  const isOwner = leadsCompany(me, company);
   const isClient = !isOwner && me.memberRole === "client" && me.companyId === company.id;
   const allSites = company.sites || [];
   const sites = isOwner

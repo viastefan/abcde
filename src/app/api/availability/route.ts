@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientStop } from "@/lib/client-gate";
 import { findUser } from "@/lib/auth";
 import {
   addException,
@@ -72,6 +73,9 @@ export async function PUT(req: Request) {
   if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
+  // Auftraggeber gehören nicht zum Team (lib/client-gate).
+  const stop = clientStop(me, company);
+  if (stop) return stop;
   const body = await req.json().catch(() => ({}));
   const raw = body.weekly && typeof body.weekly === "object" ? (body.weekly as Record<string, unknown>) : {};
   const weekly: AvailabilityV2["weekly"] = {};

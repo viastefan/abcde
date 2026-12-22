@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { fileMeta, isId } from "@/lib/chat-files";
-import { companyOfUser } from "@/lib/company";
+import { companyOfUser, leadsCompany } from "@/lib/company";
 import { storeDocument } from "@/lib/documents";
 import {
   afterNoteCreate,
@@ -44,7 +44,7 @@ async function ctx() {
   const me = await findUser(session.email);
   if (!me) return { error: NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 }) };
   const company = await companyOfUser(me);
-  const isAdmin = Boolean(company && me.role === "lead" && company.ownerEmail === me.email.toLowerCase());
+  const isAdmin = Boolean(company && leadsCompany(me, company));
   const isClient = !isAdmin && (me.memberRole || "worker") === "client";
   return { me, company, isAdmin, isClient };
 }

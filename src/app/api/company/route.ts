@@ -5,14 +5,16 @@ import { regionOf } from "@/lib/region-server";
 import { tarifFuer, tarifIdOf, tarifVon } from "@/lib/tarif";
 import { readChurn, recordChurn, churnLabel } from "@/lib/churn";
 import { becomeOwner } from "@/lib/employers";
+import { isClientOf, ownSites } from "@/lib/client-gate";
 import { randomUUID } from "crypto";
 import { billingOn, cancelPlan } from "@/lib/billing";
 import { NextResponse } from "next/server";
 import { appBaseUrl } from "@/lib/appurl";
 import { recordAudit } from "@/lib/audit";
 import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
-import { companyByInviteCode, companyMembers, findMember, companyOfOwner, companyOfUser, createCompany, joinCompany, saveCompanyProfile, adminCompanyOf, mergeCompany } from "@/lib/company";
-import { createInvite, inviteByToken, listCompanyInvites, markInviteSent, renewInvite, revokeInvite, pendingInvitesFor } from "@/lib/invites";
+import { companyByInviteCode, companyMembers, findMember, companyOfOwner, companyOfUser, createCompany, joinCompany, saveCompanyProfile, adminCompanyOf, mergeCompany, markRemoved, wasRemoved } from "@/lib/company";
+import { revokeTokensOf } from "@/lib/connectors";
+import { createInvite, inviteByToken, listCompanyInvites, markInviteSent, renewInvite, revokeInvite, pendingInvitesFor, revokeOpenInvitesTo } from "@/lib/invites";
 import { mailConfigured } from "@/lib/mailqueue";
 import { sendInviteLinkMail } from "@/lib/mail";
 import { notifyUser } from "@/lib/notify";
@@ -91,13 +93,16 @@ export async function GET() {
   // Datensparsam (13.12.2026): Einladungscode und Kunden-Adressen sieht
   // nur, wer die Firma führt — nie ein Mitarbeiter oder Kunde.
   const leads = isOwner || (await adminCompanyOf(me))?.id === company.id;
+  // Auftraggeber sehen nur die eigenen Objekte und als Kontakt die Inhaberin, nie das Team oder Objekte anderer Kunden.
+  const client = isClientOf(me, company);
+  const mine = me.email.toLowerCase();
   return NextResponse.json({
     company: {
       id: company.id,
       name: company.name,
       inviteCode: leads ? company.inviteCode : "",
       ownerEmail: company.ownerEmail,
-      sites: leads ? company.sites || [] : (company.sites || []).map(({ clientEmail: _c, ...rest }) => rest),
+      sites: leads ? company.sites || [] : (client ? ownSites(me, company.sites) : company.sites || []).map(({ clientEmail: _c, ...rest }) => rest),
       industry: company.industry,
       // Standort beim Schichtstart (Stefan, 22.12.2026): Regel der Firma und ob sie für mich gilt.
       // Pflicht nur für Angestellte; wer die Firma führt und Beispiel-Firmen bleiben frei.
@@ -125,15 +130,16 @@ export async function GET() {
     clientEmails: leads ? company.clientEmails || [] : [],
     members: [
       ...(owner
-        ? [{ name: owner.name, email: owner.email, role: owner.role, memberRole: "admin" as const, avatarUrl: owner.avatarUrl, source: owner.source }]
+        ? [{ name: owner.name, email: owner.email, role: owner.role, memberRole: "admin" as const, avatarUrl: owner.avatarUrl, ...(leads ? { source: owner.source } : {}) }]
         : []),
-      ...members.map((m) => ({
+      ...members.filter((m) => !client || m.email.toLowerCase() === mine).map((m) => ({
         name: m.name,
         email: m.email,
         role: m.role,
         memberRole: m.memberRole || "worker",
         avatarUrl: m.avatarUrl,
-        source: m.source,
+        // Woher jemand kam (Verweis, Kampagne), geht nur die Leitung etwas an.
+        ...(leads ? { source: m.source } : {}),
         // Zugangs-Stand sieht nur der Inhaber: „ausstehend", bis sich
         // die Person zum ersten Mal per E-Mail-Code angemeldet hat.
         ...(isOwner
@@ -218,7 +224,7 @@ export async function POST(req: Request) {
     if (user.role !== "lead") {
       return NextResponse.json({ error: "Nur Admins ändern die Firma." }, { status: 403 });
     }
-    const own = await companyOfUser(me);
+    const own = await adminCompanyOf(me);
     if (!own) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 404 });
     const patch: { name?: string; industry?: string; teamSize?: string; logoUrl?: string; locationRequired?: boolean } = {};
     if (typeof body.locationRequired === "boolean") patch.locationRequired = body.locationRequired;
@@ -270,7 +276,9 @@ export async function POST(req: Request) {
       title: "Mitglied ausgetreten",
       body: `${user.name} hat „${company.name}" verlassen. Alle Zeiten der Person bleiben im Protokoll erhalten.`,
     });
-    const token = createSessionToken({ id: me.id, email: me.email, name: me.name, role: me.role, epoch: me.sessionEpoch });
+    // Keine verwaisten Rechte: KI-Zugänge (MCP) dieser Person für diese Firma enden mit.
+    await revokeTokensOf(me.email, company.id).catch(() => 0);
+    const token = createSessionToken({ id: me.id, email: me.email, name: me.name, role: me.role, epoch: me.sessionEpoch, demo: user.demo, sid: user.sid });
     const res = NextResponse.json({ left: true, company: company.name });
     res.headers.set("Set-Cookie", sessionCookieHeader(token));
     return res;
@@ -304,6 +312,12 @@ export async function POST(req: Request) {
     target.memberRole = undefined;
     target.sessionEpoch = (target.sessionEpoch || 0) + 1;
     await saveUser(target);
+    // Entfernt heißt entfernt (Konten-Prüfung, 22.12.2026): Der Firmen-Code und offene Links lassen die Person
+    // nicht wieder herein, offene Einladungen an ihre Adresse gelten nicht mehr, KI-Zugänge enden.
+    // Zurück kommt sie nur mit einer neuen Einladung an genau diese Adresse.
+    await markRemoved(company, email, true);
+    await revokeOpenInvitesTo(company.id, email).catch(() => 0);
+    await revokeTokensOf(email, company.id).catch(() => 0);
     await recordAudit({
       actorEmail: user.email,
       actorName: user.name,
@@ -369,8 +383,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Zu viele Versuche. Bitte kurz warten." }, { status: 429 });
     }
     const code = String(body.code || "");
-    if (!(await companyByInviteCode(code))) {
+    const wanted = await companyByInviteCode(code);
+    if (!wanted) {
       return NextResponse.json({ error: "Dieser Code gehört zu keiner Firma." }, { status: 404 });
+    }
+    // Von der Leitung entfernt: der alte Code öffnet die Tür nicht wieder (Konten-Prüfung, 22.12.2026).
+    if (wasRemoved(wanted, me.email) && wanted.ownerEmail !== me.email.toLowerCase()) {
+      return NextResponse.json({ error: "Dein Zugang zu dieser Firma wurde beendet. Bitte deine Leitung um eine neue Einladung an deine E-Mail-Adresse." }, { status: 403 });
     }
     const company = await joinCompany(me, code, body.source);
     if (!company) return NextResponse.json({ error: "Beitritt hat nicht geklappt." }, { status: 400 });
@@ -395,7 +414,8 @@ export async function POST(req: Request) {
     // Session mit der frischen Rolle neu ausstellen, damit sie sofort gilt.
     const fresh = await findUser(user.email);
     if (fresh && fresh.role !== user.role) {
-      const token = createSessionToken({ id: fresh.id, email: fresh.email, name: fresh.name, role: fresh.role, epoch: fresh.sessionEpoch || 0 });
+      // Die Geräte-Sitzung bleibt dieselbe, sonst ließe sich dieses Gerät nicht mehr einzeln abmelden.
+      const token = createSessionToken({ id: fresh.id, email: fresh.email, name: fresh.name, role: fresh.role, epoch: fresh.sessionEpoch || 0, demo: user.demo, sid: user.sid });
       res.headers.set("Set-Cookie", sessionCookieHeader(token));
     }
     return res;
@@ -426,6 +446,14 @@ export async function POST(req: Request) {
       }
     }
     const asClient = inviteRole === "client";
+    // Admins stuft niemand über den Umweg „als Auftraggeber einladen“ um (Konten-Prüfung, 22.12.2026): Vorher wurde
+    // ein Admin so zum Kunden, behielt aber die Leitungs-Rolle am Konto, und das konnte auch ein anderer Admin auslösen.
+    const already = await findMember(to, company.id);
+    if (already?.memberRole === "admin" && inviteRole !== "admin") {
+      return NextResponse.json({ error: "Diese Person ist Admin. Admin-Zugänge entfernst du ganz, eine Umstufung gibt es nicht." }, { status: 400 });
+    }
+    // Eine Adresse, eine gültige Einladung: ältere offene Links an dieselbe Adresse gelten ab jetzt nicht mehr.
+    await revokeOpenInvitesTo(company.id, to);
     if (asClient) {
       // Client-Einladung merken: Beim Beitritt gilt die Client-Rolle.
       const clientEmails = [...new Set([...(company.clientEmails || []), to])];
@@ -464,8 +492,8 @@ export async function POST(req: Request) {
     const invited = await findUser(to);
     if (invited && invited.email.toLowerCase() !== user.email.toLowerCase()) {
       // Ist sie schon Mitglied und wird jetzt Client, gilt die Rolle sofort.
-      const here = asClient ? await findMember(to, company.id) : null;
-      if (here && here.memberRole !== "client") await saveUser({ ...here, memberRole: "client" });
+      const here = asClient ? already : null;
+      if (here && here.memberRole !== "client" && here.memberRole !== "admin") await saveUser({ ...here, memberRole: "client" });
       await notifyUser({
         userEmail: invited.email,
         companyId: company.id,
@@ -515,6 +543,10 @@ export async function POST(req: Request) {
     }
     if (invite.revokedAt) {
       return NextResponse.json({ error: "Diese Einladung ist zurückgezogen. Lade die Person neu ein." }, { status: 410 });
+    }
+    // Admin-Zugang vergibt nur die Inhaberin: also verlängert auch nur sie eine (abgelaufene) Admin-Einladung.
+    if (invite.role === "admin" && company.ownerEmail.toLowerCase() !== me.email.toLowerCase()) {
+      return NextResponse.json({ error: "Admin-Zugang vergibt nur der Inhaber der Firma." }, { status: 403 });
     }
     if (invite.usedBy.some((u) => u.email === invite.invitedEmail)) {
       return NextResponse.json({ error: "Die Einladung ist schon angenommen." }, { status: 409 });

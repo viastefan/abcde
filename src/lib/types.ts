@@ -236,6 +236,11 @@ export type Company = {
    */
   clientEmails?: string[];
   /**
+   * Adressen, deren Zugang die Leitung beendet hat (Konten-Prüfung, 22.12.2026): Mit dem Firmen-Code
+   * oder einem offenen Link kommen sie nicht zurück, erst mit einer neuen Einladung an genau ihre Adresse.
+   */
+  removedEmails?: string[];
+  /**
    * Rangliste der Gamification sichtbar? Firmen-Einstellung (Admin),
    * Standard AUS — Fortschritt ist persönlich, kein Zwangs-Ranking
    * (positiver Ton, Stefan 11.12.2026).

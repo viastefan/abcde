@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
+import { isClientOf, ownSites } from "@/lib/client-gate";
 import { companyOfUser } from "@/lib/company";
 import { dropFile, isId, MAX_PARTS, takePart } from "@/lib/chat-files";
 import { documentPath, listDocuments, storeDocument, visibleDocuments } from "@/lib/documents";
@@ -43,7 +44,7 @@ export async function GET() {
   if (!company) return NextResponse.json({ company: null, documents: [] });
   const documents = visibleDocuments(me, company, await listDocuments(company.id));
   return NextResponse.json({
-    company: { id: company.id, name: company.name, sites: me.role === "lead" ? company.sites || [] : (company.sites || []).map(({ clientEmail: _c, ...rest }) => rest) },
+    company: { id: company.id, name: company.name, sites: me.role === "lead" ? company.sites || [] : (isClientOf(me, company) ? ownSites(me, company.sites) : company.sites || []).map(({ clientEmail: _c, ...rest }) => rest) },
     me: { email: me.email, name: me.name, role: me.role, memberRole: me.memberRole || "worker" },
     documents,
   });
