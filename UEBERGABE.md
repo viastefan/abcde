@@ -103,3 +103,8 @@ Die iPhone- und Android-Änderungen vom 21./22.12. sind gebaut, aber nie auf ein
 - Alles auf `main`, danach ist es live (Vercel). Eine zweite Sitzung pusht ebenfalls auf `main`: vorher immer `git pull`.
 - `node_modules` gehört nicht ins Repo (war einmal als Verweis eingecheckt und hat lokale Ordner zerstört).
 - Antworten an Stefan: kurz, Deutsch, Ergebnis zuerst, ehrlich, was nicht geprüft ist.
+
+## Stand 22.12.2026 abends
+
+- Erledigt: „Woanders starten" immer sichtbar (iPhone), „Zuerst dran" auch ohne Einsatz heute (Server, Web, iPhone), Schnellzugriff im Mehr-Reiter (iPhone), eigenes Büro-Bild, Formular-Zeichen neu, Standort im Einsatz für die Leitung (Web) samt Hinweis „Nicht am Objekt".
+- Offen: Beanstandungen (neu, noch nicht gebaut: Leitung oder Team meldet, Objekt/Raum, Foto, zuständig, Stand offen/in Arbeit/erledigt). Schicht-Container auf „Heute" nach dem gezeigten Vorschlag, sobald Stefan ihn freigibt. „Standort im Einsatz" in iPhone- und Android-App. Räume und Prioritäten fehlen in der Android-App ganz. Profilkarte sitzt im Profil (iPhone), auf Sichtbarkeit prüfen.

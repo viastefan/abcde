@@ -376,3 +376,9 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Eine Adresse, eine gültige Einladung (`revokeOpenInvitesTo`). Admin-Einladungen erstellt und verlängert nur die Inhaberin.
 - Neu ausgestellte Sitzungs-Cookies behalten `sid` und `demo` der alten Sitzung.
 - Prüfung: Abschnitt 75 in `scripts/e2e-core-flow.mjs`. Eine neue Route mit Firmendaten bekommt dort einen Abruf in `fremdGets` (fremde Firma) und, wenn sie der Leitung gehört, in `leadGets`.
+
+## Nichts streichen, Standort im Einsatz (22.12.2026)
+
+- **Nie Inhalt streichen, nur verbessern** (Stefan, ausdrücklich). Was auf einem Bildschirm steht, bleibt erreichbar; ein Bauteil darf nicht in einem Zustand ganz verschwinden. „Woanders starten" steht auf „Heute" immer da, sobald es Objekte gibt. „Zuerst dran" (Räume nach Priorität) kommt auch ohne Einsatz heute: laufende Schicht, gezeigtes Objekt (`/api/rooms?today=1&at=`), sonst der nächste Einsatz. Schnellzugriff steht auf „Heute" und im Mehr-Reiter.
+- **Objektbilder:** Büro hat ein eigenes Bild ohne Menschen (`buero-raum-1`). `shownImage(record, hasAddress)`: die Adresse steht oft nur beim Objekt der Firma, nicht im Datensatz.
+- **Standort im Einsatz:** `LiveWhere` auf der Team-Seite der Leitung zeigt je laufender Schicht „Am Objekt", „Nicht am Objekt" (10 % Rot) oder warum es keinen Live-Standort gibt, mit „Live-Standort freigeben". `/api/shifts/livepos` rechnet den Abstand zum Objekt aus; nach 5 Minuten durchgehend außerhalb (Radius + 100 m, nicht in der Pause) geht EIN Hinweis „Nicht am Objekt" an die Leitung. Live gibt es weiter nur mit Freigabe der Leitung UND Zustimmung der Person, und nur während der Schicht.
