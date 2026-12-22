@@ -26,6 +26,8 @@ import { randomUUID } from "node:crypto";
  *   → Bündel 11: Pausen-Starts speichern Standorte, Objekt-Adresse,
  *     Admin-Live-Übersicht (aktive Schichten mit Objekt-Abgleich),
  *     Admin-Zeiten + CSV/PDF-Exporte mit allen Start-Standorten.
+ *   → Abschnitt 75: Konten, Rollen und Rechte (zwei Firmen, Angriffe über die
+ *     API: Leitungs-Funktionen, fremde IDs, Einladungen, Entfernen, Löschen).
  *
  * Aufruf:  BASE=http://localhost:3109 node scripts/e2e-core-flow.mjs
  * Erwartet einen laufenden Server (npm run build && npm run start).
@@ -2668,6 +2670,476 @@ const corrLocked = await call(emp, "POST", "/api/corrections", {
 step("Monatsabschluss: Nachtrag im abgeschlossenen Monat wird abgelehnt (409)", corrLocked.status === 409);
 const reopenRes = await call(adm, "POST", "/api/admin/month-lock", { action: "reopen", month: lockMonth, reason: "E2E" });
 step("Monatsabschluss: Monat lässt sich wieder öffnen", reopenRes.status === 200);
+
+/* 75) Konten, Rollen und Rechte (Prüfung 22.12.2026). Zwei getrennte Firmen A und B, je mit Inhaberin und
+   Mitarbeiterin; in A dazu ein Admin und ein Auftraggeber. Alles läuft über die echte API:
+   a) Aufbau und Rollen  b) Mitarbeiterin ruft Leitungs-Funktionen direkt auf  c) Auftraggeber bleibt bei
+   seinen Objekten  d) Firma B kommt mit fremden IDs und Adressen nicht an Firma A  e) Einladungen: abgelaufen,
+   widerrufen, doppelt, falsches Konto, schon Mitglied  f) Rollenwechsel, Entfernen und Inhaberwechsel gelten
+   sofort  g) mehrere Arbeitgeber  h) Konto löschen  i) Tarif und Zählung. Der Abschnitt legt alles selbst an. */
+{
+  const mk = (n, extra = {}) => ({ name: `K75 ${n}`, email: `k75-${n.toLowerCase()}-${stamp}@test.local`, ...extra });
+  const keep = (res, old) => (res.headers.get("set-cookie") || "").split(";")[0] || old;
+  const js = (res) => res.json().catch(() => ({}));
+  const enc = encodeURIComponent;
+  const file = process.env.E2E_DATA_DIR ? await import("node:fs") : null;
+  const stored = (path) => { try { return JSON.parse(file.readFileSync(`${process.env.E2E_DATA_DIR}/${path}`, "utf8")); } catch { return null; } };
+  const mcp = (token) => fetch(`${BASE}/api/mcp`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }) });
+  const month = day(today).slice(0, 7);
+  const morgen = day(new Date(today.getTime() + 864e5));
+  const NAME_A = "K75 Geheimfirma A", NAME_B = "K75 Firma B";
+  const U = { OA: mk("OA"), WA: mk("WA", { source: { referrer: "https://beispiel.test/", landing: "/preise", utm_source: "k75" } }), CA: mk("CA"), AA: mk("AA"), OB: mk("OB"), WB: mk("WB"), X: mk("X") };
+  const c = {};
+
+  /* a) Aufbau: Registrierung, Firma, Rollen */
+  let regOk = true;
+  for (const k of Object.keys(U)) { const r = await register(U[k]); c[k] = r.cookie; if (r.status !== 200) regOk = false; }
+  step("Konten: sieben Konten registriert", regOk);
+  const kA = (await js(await call(c.OA, "POST", "/api/company", { action: "create", name: NAME_A }))).company;
+  const kB = (await js(await call(c.OB, "POST", "/api/company", { action: "create", name: NAME_B }))).company;
+  const ownA = await js(await call(c.OA, "GET", "/api/company"));
+  step("Konten: wer eine Firma anlegt, ist ihre Inhaberin", Boolean(kA?.id && kB?.id) && kA.id !== kB.id && ownA.isOwner === true && ownA.company?.ownerEmail === U.OA.email);
+  if (file) for (const id of [kA?.id, kB?.id]) { const f = `${process.env.E2E_DATA_DIR}/tmax/companies/${id}.json`; try { const j = JSON.parse(file.readFileSync(f, "utf8")); j.tarif = "ultra"; file.writeFileSync(f, JSON.stringify(j)); } catch {} }
+  { const r = await call(c.WA, "POST", "/api/company", { action: "join", code: kA?.inviteCode }); c.WA = keep(r, c.WA); }
+  { const r = await call(c.WB, "POST", "/api/company", { action: "join", code: kB?.inviteCode }); c.WB = keep(r, c.WB); }
+  const kClientLink = await js(await call(c.OA, "POST", "/api/company", { action: "invite.link", role: "client" }));
+  { const r = await call(c.CA, "POST", `/api/invite/${kClientLink.token}`); c.CA = keep(r, c.CA); }
+  const kAdminInv = await js(await call(c.OA, "POST", "/api/company", { action: "invite", email: U.AA.email, role: "admin" }));
+  { const r = await call(c.AA, "POST", `/api/invite/${kAdminInv.token}`); c.AA = keep(r, c.AA); }
+  const roleOf = async (ck) => { const d = await js(await call(ck, "GET", "/api/company")); return `${d.company?.id === kA?.id ? "A" : d.company?.id === kB?.id ? "B" : "-"}:${d.isOwner ? "inhaber" : d.myMemberRole}`; };
+  const roles = {}; for (const k of Object.keys(U)) roles[k] = await roleOf(c[k]);
+  step("Konten: jede Person steht in der richtigen Firma mit der richtigen Rolle", roles.OA === "A:inhaber" && roles.WA === "A:worker" && roles.CA === "A:client" && roles.AA === "A:admin" && roles.OB === "B:inhaber" && roles.WB === "B:worker" && roles.X.startsWith("-"), JSON.stringify(roles));
+  // Die Geräte-Sitzung überlebt den Beitritt (vorher verlor das neue Cookie die Sitzungs-Kennung).
+  const sessWA = await js(await call(c.WA, "GET", "/api/auth/sessions"));
+  const sessCA = await js(await call(c.CA, "GET", "/api/auth/sessions"));
+  step("Konten: nach dem Beitritt bleibt die Geräte-Sitzung dieselbe (einzeln abmeldbar)", sessWA.hasLegacySession === false && sessCA.hasLegacySession === false && (sessWA.sessions || []).some((s) => s.current));
+
+  // Daten in Firma A: zwei Objekte (eins gehört dem Auftraggeber CA, eins einem anderen Kunden), Schicht, Aufgabe, Chat, Ansage …
+  await call(c.OA, "POST", "/api/company", { action: "site.add", name: "K75 Geheimobjekt", lat: 48.137, lng: 11.575, radiusM: 300 });
+  await call(c.OA, "POST", "/api/company", { action: "site.add", name: "K75 Geheim Zweitkunde", lat: 48.14, lng: 11.58, radiusM: 300, street: "Geheimweg 7", zip: "80331", city: "München" });
+  await call(c.OB, "POST", "/api/company", { action: "site.add", name: "K75 Objekt B", lat: 48.2, lng: 11.6, radiusM: 300 });
+  const sitesA = (await js(await call(c.OA, "GET", "/api/company"))).company?.sites || [];
+  const siteA = sitesA.find((s) => s.name === "K75 Geheimobjekt"), siteA2 = sitesA.find((s) => s.name === "K75 Geheim Zweitkunde");
+  await call(c.OA, "POST", "/api/company", { action: "site.client", siteId: siteA?.id, clientEmail: U.CA.email });
+  const kShift = (await js(await call(c.WA, "POST", "/api/shifts", { label: "K75 Geheimobjekt", geo: { lat: 48.137, lng: 11.575, accuracy: 18 } }))).shift;
+  const kTask = (await js(await call(c.OA, "POST", "/api/tasks", { title: "K75 Geheimaufgabe", forEmail: U.WA.email, date: day(today), areas: [{ label: "Klo" }] }))).task;
+  await call(c.OA, "POST", "/api/admin/assign", { kind: "schedule", forEmail: U.WA.email, dates: [day(today)], startTime: "08:00", endTime: "16:00", title: "K75 Geheimeinsatz", label: "K75 Geheimobjekt" });
+  await call(c.WA, "POST", "/api/chat", { toEmail: U.OA.email, body: "K75 Geheim Direktnachricht" });
+  const kRoomMsg = (await js(await call(c.WA, "POST", "/api/chat", { toEmail: "room:team", body: "K75 Geheim Teamnachricht" }))).message;
+  const kAnn = (await js(await call(c.OA, "POST", "/api/chat", { broadcast: true, body: "K75 Geheim Ansage" }))).announcementId;
+  const kDoc = (await js(await call(c.OA, "POST", "/api/documents", { title: "K75 Geheimdokument", fileName: "a.pdf", file: "data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK", visibility: "team" }))).document;
+  const kAbs = (await js(await call(c.WA, "POST", "/api/absences", { kind: "urlaub", from: day(new Date(today.getTime() + 40 * 864e5)), to: day(new Date(today.getTime() + 41 * 864e5)), note: "K75 Geheimurlaub" }))).absence;
+  const kMat = (await js(await call(c.WA, "POST", "/api/materials", { siteName: "K75 Geheimobjekt", items: [{ label: "K75 Geheimreiniger", qty: "5" }] }))).order;
+  const kDev = (await js(await call(c.OA, "POST", "/api/devices", { name: "K75 Geheimsauger", kind: "Staubsauger", siteId: siteA2?.id }))).device;
+  const kInc = (await js(await call(c.WA, "POST", "/api/incidents", { kind: "unfall", siteName: "K75 Geheimobjekt", description: "K75 Geheimunfall", severity: "leicht" }))).incident;
+  const kEntry = (await js(await call(c.WA, "POST", "/api/schedule", { date: morgen, startTime: "17:00", endTime: "18:00", title: "K75 Geheim Eigenplan", label: "K75 Geheimobjekt" }))).entry;
+  const kTokWA = (await js(await call(c.WA, "POST", "/api/connectors", { action: "token.create", label: "K75" }))).token;
+  // Eine zweite Mitarbeiterin als Ziel der Angriffe und eine offene Einladung.
+  const W2 = mk("W2"); let w2 = (await register(W2)).cookie;
+  { const r = await call(w2, "POST", "/api/company", { action: "join", code: kA?.inviteCode }); w2 = keep(r, w2); }
+  const offen = (await js(await call(c.OA, "POST", "/api/company", { action: "invite", email: mk("offen").email }))).token;
+  step("Konten: Testdaten in Firma A liegen an", Boolean(siteA?.id && siteA2?.id && kShift?.id && kTask?.id && kRoomMsg?.id && kAnn && kDoc?.id && kAbs?.id && kMat?.id && kDev?.id && kInc?.id && kEntry?.id && kTokWA && offen));
+
+  // Stand der Firma A, wie ihn die Inhaberin sieht: daran wird nach jedem Angriff gemessen.
+  const standA = async () => {
+    const ck = c.OA;
+    const co = await js(await call(ck, "GET", "/api/company"));
+    const tasks = await js(await call(ck, "GET", "/api/tasks"));
+    const abs = await js(await call(ck, "GET", "/api/absences"));
+    const dev = await js(await call(ck, "GET", "/api/devices"));
+    const mat = await js(await call(ck, "GET", "/api/materials"));
+    const doc = await js(await call(ck, "GET", "/api/documents"));
+    const chat = await js(await call(ck, "GET", "/api/chat?with=room:team"));
+    const live = await js(await call(ck, "GET", "/api/admin/live"));
+    const times = await js(await call(ck, "GET", "/api/admin/times"));
+    const plan = await js(await call(ck, "GET", `/api/admin/calendar?from=${day(today)}&to=${morgen}`));
+    const ann = await js(await call(ck, "GET", "/api/chat/ansagen"));
+    return JSON.stringify({
+      name: co.company?.name, owner: co.company?.ownerEmail, tarif: co.company?.tarif, gekuendigt: Boolean(co.company?.cancelledAt),
+      sites: (co.company?.sites || []).map((s) => `${s.name}|${s.lat}|${s.clientEmail || ""}`).sort(),
+      members: (co.members || []).map((m) => `${m.email}|${m.memberRole}`).sort(),
+      invites: (co.invites || []).map((i) => `${i.token}|${i.status}`).sort(),
+      tasks: (tasks.tasks || []).map((t) => `${t.id}|${t.title}|${t.forEmail}|${(t.areas || []).filter((a) => a.done).length}`).sort(),
+      abs: (abs.absences || []).map((a) => `${a.id}|${a.status}`).sort(),
+      dev: (dev.devices || []).map((d) => `${d.id}|${d.name}`).sort(),
+      mat: (mat.orders || []).map((o) => `${o.id}|${o.status}`).sort(),
+      doc: (doc.documents || []).map((d) => `${d.id}|${d.title}`).sort(),
+      chat: (chat.messages || []).map((m) => `${m.fromEmail}|${m.body}`),
+      live: (live.live || []).map((s) => `${s.email}|${s.status}|${s.startAt}|${s.label}`).sort(),
+      times: (times.times || []).map((s) => `${s.id}|${s.status}|${s.endAt || ""}`).sort(),
+      plan: (plan.members || []).flatMap((m) => (m.entries || []).map((e) => `${m.email}|${e.id}|${e.date}|${e.title}`)).sort(),
+      ann: (ann.items || []).map((a) => `${a.id}|${a.body}|${(a.read || []).length}`).sort(),
+    });
+  };
+  const vorher = await standA();
+  step("Konten: Stand der Firma A lässt sich lesen (Maß für alle Angriffe)", vorher.includes("K75 Geheimaufgabe") && vorher.includes("K75 Geheim Teamnachricht") && vorher.includes(`${U.WA.email}|running`) && vorher.includes("K75 Geheimeinsatz") && vorher.includes("K75 Geheim Ansage") && vorher.includes(offen || "?"));
+
+  /* b) Mitarbeiterin ruft Leitungs-Funktionen direkt auf (ein ausgeblendeter Knopf schützt nichts) */
+  const leadGets = ["admin/assignment-runs", "admin/audit", "admin/availability-overview", `admin/calendar?from=${month}-01&to=${month}-28`, "admin/compliance", "admin/corrections", "admin/cover", "admin/demands", "admin/deviations", "admin/expenses", "admin/import", "admin/invitations", "admin/live", "admin/money", "admin/month-lock", "admin/overview", "admin/payroll", "admin/payroll/export", "admin/payroll/settings", "admin/planning-settings", "admin/plans", "admin/protocol", "admin/protocol/feed", "admin/report", "admin/reports", "admin/system", "admin/tax-export", "admin/templates", "admin/terms", `admin/terms?email=${enc(U.OA.email)}`, "admin/times", `admin/times?email=${enc(U.OA.email)}`, `admin/members/${enc(U.OA.email)}/availability`, "company/tarif", "game/admin", "ai/usage", "connectors/activity", "autopilot", "leads", "objects", "sites/fresh", "services", `availability?email=${enc(U.OA.email)}`, `export?format=csv&who=${enc(U.OA.email)}`];
+  for (const who of ["WA", "CA"]) {
+    const open = [];
+    for (const p of leadGets) { const r = await call(c[who], "GET", `/api/${p}`); if (r.status < 400) open.push(`${r.status} ${p}`); }
+    step(`Rechte: ${who === "WA" ? "Mitarbeiterin" : "Auftraggeber"} bekommt keinen der ${leadGets.length} Leitungs-Abrufe`, open.length === 0, open.join(", "));
+  }
+  // Lohn, Verträge, Einladungen: die Mitarbeiterin sieht nur das Eigene.
+  const wagesWA = await js(await call(c.WA, "GET", "/api/wages?scope=all"));
+  step("Rechte: Mitarbeiterin sieht bei Löhnen nur sich selbst", (wagesWA.lines || []).length > 0 && (wagesWA.lines || []).every((l) => l.email === U.WA.email));
+  const employWA = await js(await call(c.WA, "GET", "/api/employment"));
+  step("Rechte: Mitarbeiterin sieht bei Verträgen nur den eigenen", employWA.role === "member" && !employWA.people);
+  const compWA = await js(await call(c.WA, "GET", "/api/company"));
+  step("Rechte: Mitarbeiterin sieht weder Einladungs-Code noch Links noch Kunden-Adressen", compWA.company?.inviteCode === "" && (compWA.invites || []).length === 0 && (compWA.clientEmails || []).length === 0 && !(compWA.company?.sites || []).some((s) => s.clientEmail));
+  const srcLead = ((await js(await call(c.OA, "GET", "/api/company"))).members || []).find((m) => m.email === U.WA.email)?.source;
+  step("Rechte: woher ein Mitglied kam, sieht nur die Leitung", srcLead?.utm_source === "k75" && (compWA.members || []).length > 2 && !(compWA.members || []).some((m) => m.source !== undefined));
+
+  const leadWrites = (ziel) => [
+    ["POST", "company", { action: "member.role", email: ziel, memberRole: "client" }], ["POST", "company", { action: "member.remove", email: ziel }],
+    ["POST", "company", { action: "invite", email: mk("n1").email, role: "admin" }], ["POST", "company", { action: "invite", email: mk("n2").email }], ["POST", "company", { action: "invite.link", role: "worker" }],
+    ["POST", "company", { action: "invite.revoke", token: offen }], ["POST", "company", { action: "invite.resend", token: offen }], ["POST", "company", { action: "update", name: "GEKAPERT" }], ["POST", "company", { action: "cancel" }],
+    ["POST", "company", { action: "site.add", name: "GEKAPERT", lat: 1, lng: 1 }], ["POST", "company", { action: "site.update", siteId: siteA?.id, name: "GEKAPERT", lat: 1, lng: 1 }], ["POST", "company", { action: "site.remove", siteId: siteA?.id }], ["POST", "company", { action: "site.client", siteId: siteA?.id, clientEmail: "" }],
+    ["POST", "company/transfer", { email: ziel, confirmName: NAME_A }], ["PATCH", "company/tarif", { tarif: "free" }], ["POST", "billing/portal", {}],
+    ["POST", "admin/members", { name: "GEKAPERT", email: mk("n3").email }], ["PATCH", "admin/members", { action: "resetAccess", email: ziel }],
+    ["POST", "admin/assign", { kind: "schedule", forEmail: ziel, dates: [morgen], startTime: "08:00", endTime: "09:00", title: "GEKAPERT" }],
+    ["PATCH", "tasks", { id: kTask?.id, action: "delete" }], ["PATCH", "admin/times", { decision: "freigegeben", ids: [kShift?.id] }],
+    ["POST", "admin/times", { shiftId: kShift?.id, startAt: new Date(Date.now() - 36e5).toISOString(), endAt: new Date().toISOString(), reason: "GEKAPERT" }],
+    ["PATCH", "absences", { action: "decide", id: kAbs?.id, decision: "genehmigt" }], ["PATCH", "absences", { action: "vacationDays", email: ziel, days: 99 }],
+    ["PATCH", "materials", { action: "status", id: kMat?.id, status: "bestellt" }], ["PATCH", "devices", { id: kDev?.id, name: "GEKAPERT" }], ["POST", "devices", { name: "GEKAPERT", kind: "Sonstiges" }], ["PATCH", "incidents", { id: kInc?.id, status: "abgeschlossen" }],
+    ["POST", "chat", { broadcast: true, body: "GEKAPERT" }], ["POST", "documents", { title: "GEKAPERT", fileName: "a.pdf", file: "data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK", visibility: "team" }], ["PATCH", "documents", { id: kDoc?.id, action: "delete" }],
+    ["PUT", "admin/terms", { email: ziel, vacationDays: 99 }], ["POST", "employment", { action: "offer", email: ziel, hourlyRate: 99, kind: "Minijob" }], ["POST", "employment", { email: ziel, hourlyRate: 99, kind: "Minijob", mode: "paper" }],
+    ["PUT", "admin/payroll/settings", { profiles: [{ email: ziel, hourlyRate: 99 }], settings: { nightPct: 99 } }], ["POST", "admin/reassign", { entryId: kEntry?.id, fromEmail: U.WA.email, toEmail: ziel }],
+    ["POST", "game/admin", { action: "grant", email: ziel, coins: 999, reason: "x" }], ["POST", "admin/month-lock", { month }], ["POST", "agreements", { action: "create", to: ziel, title: "GEKAPERT", text: "x" }],
+    ["POST", "keys", { action: "create", siteName: "K75 Geheimobjekt", label: "GEKAPERT" }], ["POST", "objects", { action: "contract", siteId: siteA?.id, hourlyRate: 1 }], ["POST", "sites", { name: "K75 Geheimobjekt", color: "#000000" }],
+    ["POST", "admin/plans", { siteName: "K75 Geheimobjekt", title: "GEKAPERT", weekdays: [0], startTime: "08:00", endTime: "09:00", assignees: [ziel] }], ["POST", "admin/templates", { name: "GEKAPERT", startTime: "08:00", endTime: "09:00" }],
+    ["PUT", "automations", { shiftReminder: false }], ["PUT", "admin/planning-settings", { restHours: 1 }], ["POST", "admin/import", { rows: [] }],
+  ];
+  for (const who of ["WA", "CA"]) {
+    const durch = [];
+    for (const [m, p, b] of leadWrites(W2.email)) { const r = await call(c[who], m, `/api/${p}`, b); if (r.status < 400) durch.push(`${r.status} ${m} ${p} ${b.action || ""}`); }
+    step(`Rechte: ${who === "WA" ? "Mitarbeiterin" : "Auftraggeber"} kommt mit keiner von ${leadWrites("x").length} Leitungs-Aktionen durch`, durch.length === 0, durch.join(", "));
+  }
+  // Sich selbst befördern: über die Rollen-Aktion, über das Profil und über eine selbst gebaute Einladung.
+  const selfRole = await call(c.WA, "POST", "/api/company", { action: "member.role", email: U.WA.email, memberRole: "admin" });
+  await call(c.WA, "PATCH", "/api/profile", { name: U.WA.name, role: "lead", memberRole: "admin", companyId: kB?.id, startDate: "2020-01-01", weeklyHours: 1 });
+  const selfInvite = await call(c.WA, "POST", "/api/company", { action: "invite", email: U.WA.email, role: "admin" });
+  const waNow = await js(await call(c.WA, "GET", "/api/company"));
+  step("Rechte: Mitarbeiterin kann sich nicht selbst zur Leitung machen (Rolle, Profil, Einladung)", selfRole.status === 403 && selfInvite.status === 403 && waNow.myMemberRole === "worker" && waNow.isOwner === false && waNow.company?.id === kA?.id && (await call(c.WA, "GET", "/api/admin/times")).status === 403);
+  const foreignTask = await js(await call(c.WA, "POST", "/api/tasks", { title: "K75 für andere", forEmail: W2.email, date: morgen, areas: [{ label: "x" }] }));
+  step("Rechte: Mitarbeiterin legt Aufgaben nur für sich selbst an", foreignTask.task?.forEmail === U.WA.email);
+  await call(c.WA, "PATCH", "/api/tasks", { id: foreignTask.task?.id, action: "delete" });
+  const nachIntern = await standA();
+  step("Rechte: Firma A ist nach allen Versuchen von innen unverändert", nachIntern === vorher, nachIntern === vorher ? "" : "Stand weicht ab");
+
+  /* c) Auftraggeber (Kunde): eigene Objekte und Kontrollen, nichts vom Team */
+  const compCA = await js(await call(c.CA, "GET", "/api/company"));
+  step("Kunde: sieht nur das eigene Objekt, nicht die Objekte anderer Kunden", (compCA.company?.sites || []).length === 1 && compCA.company.sites[0].name === "K75 Geheimobjekt" && !JSON.stringify(compCA).includes("Zweitkunde") && !JSON.stringify(compCA).includes("Geheimweg"));
+  step("Kunde: sieht vom Team nur die Inhaberin als Kontakt", (compCA.members || []).map((m) => m.email).sort().join() === [U.CA.email, U.OA.email].sort().join() && compCA.company?.inviteCode === "");
+  const sitesCA = await js(await call(c.CA, "GET", "/api/sites"));
+  step("Kunde: Objekt-Liste zeigt nur das eigene", (sitesCA.sites || []).length === 1 && sitesCA.sites[0].name === "K75 Geheimobjekt");
+  const docsCA = await (await call(c.CA, "GET", "/api/documents")).text();
+  const devCA = await js(await call(c.CA, "GET", "/api/devices"));
+  step("Kunde: Dokumente und Geräte verraten keine fremden Objekte", !docsCA.includes("Zweitkunde") && !docsCA.includes("K75 Geheimdokument") && !JSON.stringify(devCA).includes("Zweitkunde") && (devCA.devices || []).length === 0);
+  const chatListCA = await (await call(c.CA, "GET", "/api/chat")).text();
+  const chatRoomCA = await (await call(c.CA, "GET", "/api/chat?with=room:team")).text();
+  const chatDmCA = await (await call(c.CA, "GET", `/api/chat?with=${enc(U.OA.email)}`)).text();
+  step("Kunde: liest den Team-Chat nicht mit", !chatRoomCA.includes("K75 Geheim Teamnachricht") && !chatListCA.includes(U.WA.email) && !chatDmCA.includes("K75 Geheim"));
+  const chatPostRoom = await call(c.CA, "POST", "/api/chat", { toEmail: "room:team", body: "Kunde im Teamchat" });
+  const chatPostDm = await call(c.CA, "POST", "/api/chat", { toEmail: U.WA.email, body: "Kunde an Mitarbeiterin" });
+  const annCA = await js(await call(c.CA, "GET", "/api/chat/ansagen"));
+  step("Kunde: schreibt nicht in den Team-Chat und an keine Mitarbeiterin", chatPostRoom.status >= 400 && chatPostDm.status >= 400 && (annCA.items || []).length === 0);
+  const cardWA = await call(c.CA, "GET", `/api/profile/card?email=${enc(U.WA.email)}`);
+  const cardOA = await js(await call(c.CA, "GET", `/api/profile/card?email=${enc(U.OA.email)}`));
+  const cardSelf = await call(c.CA, "GET", "/api/profile/card");
+  step("Kunde: keine Profilkarten der Mitarbeiter, bei der Inhaberin keine Arbeitszahlen", cardWA.status === 404 && cardSelf.status === 200 && cardOA.card?.name === U.OA.name && cardOA.card?.shifts === 0);
+  const clientWrites = [
+    ["POST", "shifts", { label: "K75 Geheimobjekt", geo: { lat: 48.137, lng: 11.575, accuracy: 10 } }], ["POST", "schedule", { date: morgen, startTime: "08:00", endTime: "09:00", title: "Kunde plant" }],
+    ["POST", "absences", { kind: "urlaub", from: "2027-02-01", to: "2027-02-02" }], ["POST", "materials", { siteName: "K75 Geheimobjekt", items: [{ label: "x", qty: "1" }] }],
+    ["POST", "incidents", { kind: "unfall", description: "Kunde meldet" }], ["POST", "tasks", { title: "Kunde legt an", date: morgen, areas: [{ label: "x" }] }],
+    ["POST", "swaps", { action: "offer", entryId: kEntry?.id }], ["PUT", "availability", { weekly: {} }], ["POST", "corrections", { date: day(today), startTime: "08:00", endTime: "09:00", reason: "x" }],
+    ["POST", "forms", { action: "submit", templateId: "x", values: {} }],
+  ];
+  const clientDurch = [];
+  for (const [m, p, b] of clientWrites) { const r = await call(c.CA, m, `/api/${p}`, b); if (r.status !== 403) clientDurch.push(`${r.status} ${m} ${p}`); }
+  step(`Kunde: keine Schicht, kein Plan, kein Antrag (${clientWrites.length} Team-Aktionen gesperrt)`, clientDurch.length === 0, clientDurch.join(", "));
+  const inspOwn = await call(c.CA, "POST", "/api/inspections", { site: "K75 Geheimobjekt", areas: [{ label: "Büros", done: true }] });
+  const inspOther = await call(c.CA, "POST", "/api/inspections", { site: "K75 Geheim Zweitkunde", areas: [{ label: "Büros", done: true }] });
+  step("Kunde: Kontrolle am eigenen Objekt geht, am Objekt eines anderen Kunden nicht", inspOwn.status === 201 && inspOther.status === 403);
+  // Die Mitarbeiterin behält alles, was zum Team gehört.
+  const chatWA = await (await call(c.WA, "GET", "/api/chat?with=room:team")).text();
+  step("Kunde: für die Mitarbeiterin ändert sich nichts (Team-Chat, alle Objekte)", chatWA.includes("K75 Geheim Teamnachricht") && !chatWA.includes("Kunde im Teamchat") && (compWA.company?.sites || []).length === 2);
+
+  /* d) Zwei Firmen: B kommt mit den IDs und Adressen von A nicht an deren Daten */
+  const fremdGets = [
+    `admin/terms?email=${enc(U.WA.email)}`, `admin/times?email=${enc(U.WA.email)}`, `admin/times?from=${month}-01&to=${month}-28`, `admin/invitations?email=${enc(U.WA.email)}`, `admin/members/${enc(U.WA.email)}/availability`,
+    `availability?email=${enc(U.WA.email)}`, `chat?with=${enc(U.WA.email)}`, "chat?with=room:team", `chat?with=room:${siteA?.id}`, "chat/ansagen", `chat/file?id=${kRoomMsg?.id}`,
+    `profile/card?email=${enc(U.WA.email)}`, `profile/card?email=${enc(U.OA.email)}`, `schedule/detail?email=${enc(U.WA.email)}&id=${kEntry?.id}`, `schedule/detail?email=${enc(U.WA.email)}&shiftId=${kShift?.id}`,
+    `timesheet?email=${enc(U.WA.email)}`, `timesheet?shift=${kShift?.id}`, `wages/pdf?email=${enc(U.WA.email)}&month=${month}`, `wages?scope=all&month=${month}`,
+    `export?format=csv&who=${enc(U.WA.email)}`, `export/pdf?kind=object&name=${enc("K75 Geheimobjekt")}`, `objects?id=${siteA?.id}`, "objects", `onsite?site=${enc("K75 Geheimobjekt")}`, `rooms?site=${enc("K75 Geheimobjekt")}`, `handover?site=${enc("K75 Geheimobjekt")}`,
+    `incidents?id=${kInc?.id}`, `incidents/report?id=${kInc?.id}`, `documents/file?id=${kDoc?.id}`, "documents", "devices", `shifts/report?id=${kShift?.id}`, `market?email=${enc(U.WA.email)}`, "live?who=1", "admin/live", "admin/overview",
+    "admin/protocol", `admin/protocol/feed?person=${enc(U.WA.email)}`, "admin/audit", `admin/calendar?from=${month}-01&to=${month}-28`, `admin/payroll?month=${month}`, `admin/cover?absenceId=${kAbs?.id}`, `admin/demands?id=${siteA?.id}`,
+    "absences", "tasks", "notes", "materials", "sites", "company", "employers", "inspections", "projects/today", "game/team", "notifications", "keys", "employment", "swaps", "location-consent", "forms",
+  ];
+  const geheim = new RegExp(["K75 Geheim", "Geheimweg", U.OA.email, U.WA.email, U.CA.email, U.AA.email, U.OA.name, U.WA.name, kA?.id].map((s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"));
+  for (const who of ["OB", "WB", "X"]) {
+    const lecks = [];
+    for (const p of fremdGets) { const t = await (await call(c[who], "GET", `/api/${p}`)).text(); const m = geheim.exec(t); if (m) lecks.push(`${p.split("?")[0]}: ${m[0]}`); }
+    step(`Trennung: ${who === "OB" ? "Leitung von Firma B" : who === "WB" ? "Mitarbeiterin von Firma B" : "Konto ohne Firma"} liest nichts von Firma A (${fremdGets.length} Abrufe mit fremden IDs)`, lecks.length === 0, lecks.slice(0, 5).join(", "));
+  }
+  const fileOB = await call(c.OB, "GET", kDoc?.fileUrl || "/api/files/x");
+  const fileAnon = await call(null, "GET", kDoc?.fileUrl || "/api/files/x");
+  const fileWA = await call(c.WA, "GET", kDoc?.fileUrl || "/api/files/x");
+  step("Trennung: Datei von Firma A gibt es nur für deren Team (fremde Leitung 403, ohne Anmeldung 401)", Boolean(kDoc?.fileUrl) && fileOB.status === 403 && fileAnon.status === 401 && fileWA.status === 200);
+  const fremdWrites = [
+    ["POST", "admin/assign", { kind: "schedule", forEmail: U.WA.email, dates: [morgen], startTime: "08:00", endTime: "09:00", title: "FREMD" }], ["POST", "tasks", { title: "FREMD", forEmail: U.WA.email, date: morgen, areas: [{ label: "x" }] }],
+    ["PATCH", "tasks", { id: kTask?.id, action: "delete" }], ["PATCH", "tasks", { id: kTask?.id, title: "FREMD" }], ["PATCH", "tasks", { id: kTask?.id, action: "area", areaId: kTask?.areas?.[0]?.id, done: true }],
+    ["POST", "company", { action: "member.remove", email: U.WA.email }], ["POST", "company", { action: "member.role", email: U.WA.email, memberRole: "client" }],
+    ["POST", "company", { action: "site.update", siteId: siteA?.id, name: "FREMD", lat: 1, lng: 1 }], ["POST", "company", { action: "site.remove", siteId: siteA?.id }], ["POST", "company", { action: "site.client", siteId: siteA?.id, clientEmail: "" }],
+    ["POST", "company", { action: "invite.revoke", token: offen }], ["POST", "company", { action: "invite.resend", token: offen }], ["POST", "company/transfer", { email: U.WA.email, confirmName: NAME_A }], ["POST", "company/transfer", { email: U.WA.email, confirmName: NAME_B }],
+    ["PATCH", "admin/times", { decision: "freigegeben", ids: [kShift?.id] }], ["POST", "admin/times", { shiftId: kShift?.id, startAt: new Date(Date.now() - 36e5).toISOString(), endAt: new Date().toISOString(), reason: "FREMD" }],
+    ["PATCH", "absences", { action: "decide", id: kAbs?.id, decision: "abgelehnt" }], ["PATCH", "absences", { action: "cancel", id: kAbs?.id }], ["PATCH", "absences", { action: "vacationDays", email: U.WA.email, days: 1 }],
+    ["PATCH", "materials", { action: "status", id: kMat?.id, status: "bestellt" }], ["PATCH", "devices", { id: kDev?.id, name: "FREMD" }], ["PATCH", "devices", { id: kDev?.id, action: "delete" }], ["PATCH", "incidents", { id: kInc?.id, status: "abgeschlossen", adminNote: "FREMD" }],
+    ["POST", "chat", { toEmail: U.WA.email, body: "FREMD" }], ["POST", "chat", { toEmail: `room:${siteA?.id}`, body: "FREMD" }], ["POST", "chat/ansagen", { id: kAnn }], ["POST", "chat", { toEmail: U.OA.email, body: "FREMD", replyTo: kRoomMsg?.id }],
+    ["PATCH", "schedule", { id: kEntry?.id, title: "FREMD" }], ["PATCH", "schedule", { id: kEntry?.id, action: "delete" }], ["POST", "swaps", { action: "accept", entryId: kEntry?.id, ownerEmail: U.WA.email }],
+    ["PATCH", "shifts", { id: kShift?.id, action: "stop" }], ["PATCH", "shifts", { id: kShift?.id, action: "note", note: "FREMD" }], ["PATCH", "documents", { id: kDoc?.id, action: "delete" }],
+    ["PATCH", "admin/members", { action: "resetAccess", email: U.WA.email }], ["POST", "admin/members", { name: "FREMD", email: U.WA.email }], ["PUT", "admin/terms", { email: U.WA.email, vacationDays: 1 }],
+    ["POST", "employment", { email: U.WA.email, hourlyRate: 1, kind: "Minijob", mode: "paper" }], ["PUT", "admin/payroll/settings", { profiles: [{ email: U.WA.email, hourlyRate: 1 }] }],
+    ["POST", "admin/reassign", { entryId: kEntry?.id, fromEmail: U.WA.email, toEmail: U.WB.email }], ["POST", "admin/cover", { absenceId: kAbs?.id, entryId: kEntry?.id, toEmail: U.WB.email }],
+    ["POST", "game/admin", { action: "grant", email: U.WA.email, coins: 999, reason: "FREMD" }], ["POST", "agreements", { action: "create", to: U.WA.email, title: "FREMD", text: "FREMD" }],
+    ["POST", "objects", { action: "contract", siteId: siteA?.id, hourlyRate: 1 }], ["POST", "objects", { action: "assign", siteId: siteA?.id, email: U.WB.email }], ["POST", "location-consent", { action: "request", email: U.WA.email }],
+    ["POST", "employers", { id: kA?.id }],
+  ];
+  for (const who of ["OB", "WB", "X"]) for (const [m, p, b] of fremdWrites) await call(c[who], m, `/api/${p}`, b);
+  const nachFremd = await standA();
+  step(`Trennung: nach ${fremdWrites.length} Schreibversuchen je fremdem Konto ist Firma A unverändert`, nachFremd === vorher && !nachFremd.includes("FREMD"), nachFremd === vorher ? "" : "Stand weicht ab");
+  const waTasks = await (await call(c.WA, "GET", "/api/tasks")).text();
+  const waPlan = await (await call(c.WA, "GET", "/api/schedule")).text();
+  const waChat = await (await call(c.WA, "GET", "/api/chat")).text();
+  const waInbox = await (await call(c.WA, "GET", "/api/notifications")).text();
+  step("Trennung: bei der Mitarbeiterin von A kommt nichts Fremdes an (Aufgaben, Plan, Chat, Eingang)", !/FREMD/.test(waTasks + waPlan + waInbox) && !waChat.includes(U.OB.email) && !waChat.includes(U.WB.email));
+  const rolesNach = {}; for (const k of ["OB", "WB", "X"]) rolesNach[k] = await roleOf(c[k]);
+  step("Trennung: niemand ist dabei in der falschen Firma gelandet", rolesNach.OB === "B:inhaber" && rolesNach.WB === "B:worker" && rolesNach.X.startsWith("-"), JSON.stringify(rolesNach));
+  const switchForeign = await call(c.WB, "POST", "/api/employers", { id: kA?.id });
+  step("Trennung: Wechsel zu einem fremden Arbeitgeber wird abgelehnt (404)", switchForeign.status === 404);
+
+  /* e) Einladungen: ungültige Rolle, manipuliert, abgelaufen, widerrufen, doppelt, falsches Konto, schon Mitglied */
+  const linkAdmin = await call(c.OA, "POST", "/api/company", { action: "invite.link", role: "admin" });
+  const linkOwner = await call(c.OA, "POST", "/api/company", { action: "invite.link", role: "owner" });
+  step("Einladung: offene Links gibt es nur für Mitarbeiter und Kunden, nie für Admins (400)", linkAdmin.status === 400 && linkOwner.status === 400);
+  const N = mk("N"); let n = (await register(N)).cookie;
+  const invOwnerRole = await js(await call(c.OA, "POST", "/api/company", { action: "invite", email: N.email, role: "owner" }));
+  step("Einladung: eine erfundene Rolle wird zur Mitarbeiter-Einladung, nie zu mehr", invOwnerRole.role === "worker" && Boolean(invOwnerRole.token));
+  const tok = invOwnerRole.token || "";
+  const bent = await call(n, "POST", `/api/invite/${tok.slice(0, -1)}${tok.endsWith("A") ? "B" : "A"}`);
+  step("Einladung: manipulierter Link ist unbekannt (404) und führt in keine Firma", bent.status === 404 && (await roleOf(n)).startsWith("-"));
+  if (file) {
+    // Abgelaufen: Ablauf in der Ablage zurückdatieren.
+    const f = `${process.env.E2E_DATA_DIR}/tmax/invites/${tok}.json`;
+    const j = JSON.parse(file.readFileSync(f, "utf8")); j.expiresAt = new Date(Date.now() - 1000).toISOString(); file.writeFileSync(f, JSON.stringify(j));
+    const expInfo = await js(await call(null, "GET", `/api/invite/${tok}`));
+    const expJoin = await call(n, "POST", `/api/invite/${tok}`);
+    step("Einladung: abgelaufener Link zeigt es an, lässt niemanden herein (410) und legt keine Mitgliedschaft an", expInfo.status === "expired" && expJoin.status === 410 && (await roleOf(n)).startsWith("-") && !(await standA()).includes(N.email));
+    const expLogin = await codeLogin(N.email, { inviteToken: tok });
+    step("Einladung: auch die Anmeldung mit abgelaufenem Link führt in keine Firma", expLogin.status === 200 && (await roleOf(expLogin.cookie)).startsWith("-"));
+    const renew = await js(await call(c.OA, "POST", "/api/company", { action: "invite.resend", token: tok }));
+    step("Einladung: erneut senden macht den abgelaufenen Link wieder gültig", new Date(renew.expiresAt || 0).getTime() > Date.now() && (await js(await call(null, "GET", `/api/invite/${tok}`))).status === "ok");
+  }
+  // Doppelt: eine zweite Einladung an dieselbe Adresse löst die erste ab.
+  const inv2 = await js(await call(c.OA, "POST", "/api/company", { action: "invite", email: N.email }));
+  const oldJoin = await call(n, "POST", `/api/invite/${tok}`);
+  const listed = ((await js(await call(c.OA, "GET", "/api/admin/invitations"))).invitations || []).filter((i) => i.email === N.email);
+  step("Einladung: doppelt eingeladen gilt nur der neue Link, der alte ist zurückgezogen (410)", Boolean(inv2.token) && inv2.token !== tok && oldJoin.status === 410 && listed.length === 1 && listed[0].token === inv2.token);
+  // Widerrufen.
+  await call(c.OA, "POST", "/api/company", { action: "invite.revoke", token: inv2.token });
+  const revJoin = await call(n, "POST", `/api/invite/${inv2.token}`);
+  step("Einladung: widerrufener Link lässt niemanden herein (410)", revJoin.status === 410 && (await roleOf(n)).startsWith("-"));
+  const revResend = await call(c.OA, "POST", "/api/company", { action: "invite.resend", token: inv2.token });
+  step("Einladung: eine widerrufene Einladung lässt sich nicht wiederbeleben (410)", revResend.status === 410);
+  // Annehmen: richtige Firma, richtige Rolle, die Leitung sieht den neuen Stand.
+  const inv3 = await js(await call(c.OA, "POST", "/api/company", { action: "invite", email: N.email }));
+  const pending = await js(await call(n, "GET", "/api/company"));
+  step("Einladung: das eingeladene Konto bekommt die offene Einladung in der App angeboten", (pending.pendingInvites || []).some((i) => i.token === inv3.token && i.companyName === NAME_A));
+  { const r = await call(n, "POST", `/api/invite/${inv3.token}`); n = keep(r, n); }
+  const ownerView = await js(await call(c.OA, "GET", "/api/company"));
+  step("Einladung: angenommen heißt richtige Firma, Rolle Mitarbeiter, und die Leitung sieht es", (await roleOf(n)) === "A:worker" && (ownerView.members || []).some((m) => m.email === N.email && m.memberRole === "worker") && (ownerView.invites || []).some((i) => i.token === inv3.token && i.accepted === true));
+  const again = await js(await call(n, "POST", `/api/invite/${inv3.token}`));
+  step("Einladung: zweimal annehmen ändert nichts (schon Mitglied)", again.alreadyMember === true && (ownerView.members || []).filter((m) => m.email === N.email).length === 1);
+  // Admin-Einladung: nur die eingeladene Adresse, nur die Inhaberin vergibt und verlängert sie.
+  const A2 = mk("A2"); let a2 = (await register(A2)).cookie;
+  const coAdminInvite = await call(c.AA, "POST", "/api/company", { action: "invite", email: A2.email, role: "admin" });
+  const invA2 = await js(await call(c.OA, "POST", "/api/company", { action: "invite", email: A2.email, role: "admin" }));
+  const wrongAcc = await call(c.WB, "POST", `/api/invite/${invA2.token}`);
+  const wrongAccIn = await call(c.WA, "POST", `/api/invite/${invA2.token}`);
+  step("Einladung: Admin-Zugang vergibt nur die Inhaberin, einlösen kann ihn nur die eingeladene Adresse (403)", coAdminInvite.status === 403 && wrongAcc.status === 403 && wrongAccIn.status === 403 && (await roleOf(c.WB)) === "B:worker" && (await roleOf(c.WA)) === "A:worker");
+  const coAdminResend = await call(c.AA, "POST", "/api/company", { action: "invite.resend", token: invA2.token });
+  step("Einladung: ein Admin verlängert keine Admin-Einladung (403)", coAdminResend.status === 403);
+  { const r = await call(a2, "POST", `/api/invite/${invA2.token}`); a2 = keep(r, a2); }
+  step("Einladung: die eingeladene Adresse wird Admin der richtigen Firma", (await roleOf(a2)) === "A:admin" && (await call(a2, "GET", "/api/admin/times")).status === 200);
+  // Schon Mitglied: ein offener Team-Link und der Firmen-Code ändern keine Rolle.
+  const teamLink = await js(await call(c.OA, "POST", "/api/company", { action: "invite.link", role: "worker" }));
+  const adminOnLink = await js(await call(c.AA, "POST", `/api/invite/${teamLink.token}`));
+  const adminOnCode = await call(c.AA, "POST", "/api/company", { action: "join", code: kA?.inviteCode });
+  const clientOnLink = await js(await call(c.CA, "POST", `/api/invite/${teamLink.token}`));
+  step("Einladung: wer schon dabei ist, behält seine Rolle (Admin bleibt Admin, Kunde bleibt Kunde)", adminOnLink.alreadyMember === true && adminOnLink.memberRole === "admin" && adminOnCode.status === 200 && (await roleOf(c.AA)) === "A:admin" && (await call(c.AA, "GET", "/api/admin/times")).status === 200 && clientOnLink.memberRole === "client" && (await roleOf(c.CA)) === "A:client");
+  // Admin über den Umweg „als Auftraggeber einladen“ umstufen.
+  const asClient = await call(c.AA, "POST", "/api/company", { action: "invite", email: A2.email, client: true });
+  const asClientOwner = await call(c.OA, "POST", "/api/company", { action: "invite", email: A2.email, client: true });
+  step("Einladung: ein Admin wird nicht über „als Kunde einladen“ umgestuft (400), er bleibt Admin", asClient.status === 400 && asClientOwner.status === 400 && (await roleOf(a2)) === "A:admin" && (!file || (stored(`tmax/users/${enc(A2.email)}.json`)?.role === "lead" && stored(`tmax/users/${enc(A2.email)}.json`)?.memberRole === "admin")));
+  // Bereits registrierte Adresse: kein zweites Konto, kein stilles Verschieben.
+  const dupAccount = await call(c.OA, "POST", "/api/admin/members", { name: "x", email: U.WB.email });
+  const dupMember = await call(c.OA, "POST", "/api/admin/members", { name: "x", email: U.WA.email });
+  const dupRegister = await register(U.WB);
+  step("Einladung: für eine vorhandene Adresse entsteht kein zweites Konto und niemand wird still verschoben (409)", dupAccount.status === 409 && dupMember.status === 409 && dupRegister.status === 409 && (await roleOf(c.WB)) === "B:worker");
+
+  /* f) Rollenwechsel, Entfernen, Inhaberwechsel: gilt sofort, auch für die alte Sitzung */
+  const badRole = await call(c.OA, "POST", "/api/company", { action: "member.role", email: U.WA.email, memberRole: "admin" });
+  const ownerRole = await call(c.AA, "POST", "/api/company", { action: "member.role", email: U.OA.email, memberRole: "worker" });
+  const adminRole = await call(c.OA, "POST", "/api/company", { action: "member.role", email: U.AA.email, memberRole: "worker" });
+  step("Rollen: ungültige Rolle 400, Rolle der Inhaberin 403, Admin umstufen 400", badRole.status === 400 && ownerRole.status === 403 && adminRole.status === 400 && (await roleOf(c.AA)) === "A:admin");
+  const caOld = c.CA;
+  const inspBefore = await call(caOld, "GET", "/api/inspections");
+  await call(c.OA, "POST", "/api/company", { action: "member.role", email: U.CA.email, memberRole: "worker" });
+  const inspAfter = await call(caOld, "GET", "/api/inspections");
+  const chatAfter = await (await call(caOld, "GET", "/api/chat?with=room:team")).text();
+  step("Rollen: Kunde wird Mitarbeiterin, die alte Sitzung hat sofort die neuen Rechte (und nur die)", inspBefore.status === 200 && inspAfter.status === 403 && chatAfter.includes("K75 Geheim Teamnachricht"));
+  await call(c.OA, "POST", "/api/company", { action: "member.role", email: U.CA.email, memberRole: "client" });
+  step("Rollen: zurück zum Kunden sperrt den Team-Chat in derselben Sitzung wieder", !(await (await call(caOld, "GET", "/api/chat?with=room:team")).text()).includes("K75 Geheim Teamnachricht") && (await call(caOld, "GET", "/api/inspections")).status === 200);
+
+  const ownerLeave = await call(c.OA, "POST", "/api/company", { action: "leave" });
+  const ownerRemoveSelf = await call(c.OA, "POST", "/api/company", { action: "member.remove", email: U.OA.email });
+  const adminRemovesOwner = await call(c.AA, "POST", "/api/company", { action: "member.remove", email: U.OA.email });
+  const adminRemovesAdmin = await call(c.AA, "POST", "/api/company", { action: "member.remove", email: A2.email });
+  const adminTransfer = await call(c.AA, "POST", "/api/company/transfer", { email: U.AA.email, confirmName: NAME_A });
+  const adminTarif = await call(c.AA, "PATCH", "/api/company/tarif", { tarif: "free" });
+  const adminCancel = await call(c.AA, "POST", "/api/company", { action: "cancel" });
+  const afterOwnerChecks = await js(await call(c.OA, "GET", "/api/company"));
+  step("Inhaberin: tritt nicht aus, wird von niemandem entfernt; ein Admin entfernt keinen Admin, überträgt, kündigt und bucht nicht", ownerLeave.status === 400 && ownerRemoveSelf.status === 403 && adminRemovesOwner.status === 403 && adminRemovesAdmin.status === 403 && adminTransfer.status === 403 && adminTarif.status >= 400 && adminCancel.status >= 400 && afterOwnerChecks.isOwner === true && afterOwnerChecks.company?.tarif === "ultra" && !afterOwnerChecks.company?.cancelledAt && (await roleOf(a2)) === "A:admin");
+
+  // Was ein eingeladener Admin darf: die tägliche Leitung wie die Inhaberin, nur die Inhaber-Sachen nicht.
+  const adminBlocked = [];
+  for (const p of ["inspections", "connectors/activity", "admin/times", "admin/protocol", "admin/invitations", "objects"]) { const r = await call(c.AA, "GET", `/api/${p}`); if (r.status !== 200) adminBlocked.push(`${r.status} ${p}`); }
+  const adminFlags = [(await js(await call(c.AA, "GET", "/api/automations"))).isAdmin, (await js(await call(c.AA, "GET", "/api/notes"))).isAdmin, (await js(await call(c.AA, "GET", "/api/plan-release"))).isAdmin];
+  const adminAuto = await call(c.AA, "PUT", "/api/automations", { shiftReminder: true });
+  const adminInsp = await js(await call(c.AA, "POST", "/api/inspections", { site: "K75 Geheimobjekt", areas: [{ label: "Büros", done: true }] }));
+  step("Admin: führt den Alltag wie die Inhaberin (Kontrollen, Hinweise, Automationen, Zeiten, Protokoll, Einladungen)", adminBlocked.length === 0 && adminFlags.every((f) => f === true) && adminAuto.status === 200 && adminInsp.inspection?.byRole === "admin", `${adminBlocked.join(", ")} ${JSON.stringify(adminFlags)} ${adminAuto.status}`);
+
+  // Entfernen: alte Sitzung tot, kein Rückweg über Code oder offenen Link, KI-Zugang beendet.
+  const mcpBefore = await mcp(kTokWA);
+  const waOld = c.WA;
+  const removeWA = await call(c.AA, "POST", "/api/company", { action: "member.remove", email: U.WA.email });
+  const waOldAfter = await call(waOld, "GET", "/api/company");
+  c.WA = (await codeLogin(U.WA.email)).cookie;
+  const waFresh = await js(await call(c.WA, "GET", "/api/company"));
+  const waChatAfter = await (await call(c.WA, "GET", "/api/chat?with=room:team")).text();
+  const waDocAfter = await call(c.WA, "GET", kDoc?.fileUrl || "/api/files/x");
+  step("Entfernen: ein Admin entfernt die Mitarbeiterin, ihre alte Sitzung gilt sofort nicht mehr (401)", removeWA.status === 200 && waOldAfter.status === 401);
+  step("Entfernen: neu angemeldet ist sie in keiner Firma und liest nichts mehr von dort", waFresh.company === null && !waChatAfter.includes("K75 Geheim") && waDocAfter.status === 403 && !((await js(await call(c.OA, "GET", "/api/company"))).members || []).some((m) => m.email === U.WA.email));
+  const mcpAfter = await mcp(kTokWA);
+  step("Entfernen: ihr KI-Zugang (MCP) zur Firma ist beendet", mcpBefore.status === 200 && mcpAfter.status === 401);
+  const rejoinCode = await call(c.WA, "POST", "/api/company", { action: "join", code: kA?.inviteCode });
+  const rejoinLink = await call(c.WA, "POST", `/api/invite/${teamLink.token}`);
+  step("Entfernen: mit dem alten Firmen-Code und dem offenen Team-Link kommt sie nicht zurück (403)", rejoinCode.status === 403 && rejoinLink.status === 403 && (await roleOf(c.WA)).startsWith("-"));
+  const reInv = await js(await call(c.OA, "POST", "/api/company", { action: "invite", email: U.WA.email }));
+  { const r = await call(c.WA, "POST", `/api/invite/${reInv.token}`); c.WA = keep(r, c.WA); }
+  step("Entfernen: zurück geht es nur mit einer neuen Einladung an genau ihre Adresse", (await roleOf(c.WA)) === "A:worker");
+  // Admin entfernen: nur die Inhaberin, danach keine Leitungs-Rechte mehr.
+  const a2Old = a2;
+  const removeA2 = await call(c.OA, "POST", "/api/company", { action: "member.remove", email: A2.email });
+  const a2OldAfter = await call(a2Old, "GET", "/api/admin/times");
+  a2 = (await codeLogin(A2.email)).cookie;
+  step("Entfernen: ein entfernter Admin hat sofort keine Leitungs-Rechte mehr (alte Sitzung 401, neu angemeldet 403)", removeA2.status === 200 && a2OldAfter.status === 401 && (await call(a2, "GET", "/api/admin/times")).status === 403 && (await call(a2, "GET", "/api/admin/overview")).status === 403 && (await roleOf(a2)).startsWith("-"));
+  // Selbst austreten: geht, und der Weg zurück per Code bleibt offen (niemand hat sie entfernt).
+  let w2Left = await call(w2, "POST", "/api/company", { action: "leave" }); w2 = keep(w2Left, w2);
+  const w2After = await roleOf(w2);
+  { const r = await call(w2, "POST", "/api/company", { action: "join", code: kA?.inviteCode }); w2 = keep(r, w2); }
+  step("Austritt: wer selbst geht, ist sofort draußen und darf per Code wiederkommen", w2Left.status === 200 && w2After.startsWith("-") && (await roleOf(w2)) === "A:worker");
+
+  // Inhaberwechsel.
+  const trWrongName = await call(c.OA, "POST", "/api/company/transfer", { email: W2.email, confirmName: "falsch" });
+  const trClient = await call(c.OA, "POST", "/api/company/transfer", { email: U.CA.email, confirmName: NAME_A });
+  const trForeign = await call(c.OA, "POST", "/api/company/transfer", { email: U.WB.email, confirmName: NAME_A });
+  const trWorker = await call(w2, "POST", "/api/company/transfer", { email: W2.email, confirmName: NAME_A });
+  step("Inhaberwechsel: falscher Firmenname, Kunde, Fremde und Mitarbeiterin als Absender werden abgelehnt", trWrongName.status === 400 && trClient.status === 400 && trForeign.status === 400 && trWorker.status === 403 && (await roleOf(c.OA)) === "A:inhaber");
+  const oaOld = c.OA, w2Old = w2;
+  const trOk = await call(c.OA, "POST", "/api/company/transfer", { email: W2.email, confirmName: NAME_A });
+  const oaLeadAfter = await call(oaOld, "GET", "/api/admin/times");
+  const oaTarifAfter = await call(oaOld, "PATCH", "/api/company/tarif", { tarif: "free" });
+  const oaRemoveAfter = await call(oaOld, "POST", "/api/company", { action: "member.remove", email: W2.email });
+  const w2LeadAfter = await call(w2Old, "GET", "/api/admin/times");
+  const w2View = await js(await call(w2Old, "GET", "/api/company"));
+  step("Inhaberwechsel: gilt sofort in beiden alten Sitzungen (alte Inhaberin 403, neue Inhaberin führt)", trOk.status === 200 && oaLeadAfter.status === 403 && oaTarifAfter.status === 403 && oaRemoveAfter.status === 403 && w2LeadAfter.status === 200 && w2View.isOwner === true && w2View.company?.ownerEmail === W2.email);
+  step("Inhaberwechsel: es gibt genau eine Inhaberin, die alte ist Mitarbeiterin, Team und Objekte bleiben", (await roleOf(oaOld)) === "A:worker" && (w2View.members || []).filter((m) => m.memberRole === "admin" && m.email === W2.email).length === 1 && (w2View.members || []).some((m) => m.email === U.OA.email && m.memberRole === "worker") && (w2View.company?.sites || []).length === 2 && w2View.company?.tarif === "ultra");
+  // Ab hier führt W2 die Firma A.
+  c.OA2 = w2Old;
+
+  /* g) Mehrere Arbeitgeber: eine Person, zwei Firmen, keine Firma sieht die Zeiten der anderen */
+  await call(c.OB, "PATCH", "/api/absences", { action: "vacationDays", email: U.WB.email, days: 24 });
+  const shiftB = (await js(await call(c.WB, "POST", "/api/shifts", { label: "K75 Objekt B", geo: { lat: 48.2, lng: 11.6, accuracy: 18 } }))).shift;
+  await call(c.WB, "PATCH", "/api/shifts", { id: shiftB?.id, action: "stop", geo: { lat: 48.2, lng: 11.6, accuracy: 18 } });
+  { const r = await call(c.WB, "POST", "/api/company", { action: "join", code: kA?.inviteCode }); c.WB = keep(r, c.WB); }
+  const emps = (await js(await call(c.WB, "GET", "/api/employers"))).employers || [];
+  step("Arbeitgeber: Beitritt zu einer zweiten Firma behält die erste als weiteren Arbeitgeber", emps.length === 2 && emps.find((e) => e.active)?.id === kA?.id && emps.some((e) => e.id === kB?.id && !e.active) && ((await js(await call(c.OB, "GET", "/api/company"))).members || []).some((m) => m.email === U.WB.email));
+  let leakB = "";
+  for (const p of [`admin/times?email=${enc(U.WB.email)}`, "admin/times", "admin/live", "admin/overview", `admin/calendar?from=${month}-01&to=${month}-28`, `export?format=csv&who=${enc(U.WB.email)}`, `timesheet?email=${enc(U.WB.email)}`, `profile/card?email=${enc(U.WB.email)}`]) {
+    const t = await (await call(c.OA2, "GET", `/api/${p}`)).text();
+    if (t.includes("K75 Objekt B") || t.includes(shiftB?.id || "?")) leakB += ` ${p.split("?")[0]}`;
+  }
+  const cardB = await js(await call(c.OA2, "GET", `/api/profile/card?email=${enc(U.WB.email)}`));
+  step("Arbeitgeber: die Leitung von A sieht die Schicht bei B nicht (Zeiten, Live, Kalender, Export, Profilkarte)", Boolean(shiftB?.id) && leakB === "" && cardB.card?.shifts === 0, leakB);
+  const timesB = await (await call(c.OB, "GET", `/api/admin/times?email=${enc(U.WB.email)}`)).text();
+  step("Arbeitgeber: die Leitung von B sieht ihre Schicht weiter", timesB.includes(shiftB?.id || "?"));
+  // Schon bei B dabei, gerade A gewählt: der Code von B wechselt zurück und legt die Stelle nicht neu an.
+  { const r = await call(c.WB, "POST", "/api/company", { action: "join", code: kB?.inviteCode }); c.WB = keep(r, c.WB); }
+  const balB = ((await js(await call(c.OB, "GET", "/api/absences"))).balances || []).find((b) => b.email === U.WB.email);
+  const empsBack = (await js(await call(c.WB, "GET", "/api/employers"))).employers || [];
+  step("Arbeitgeber: erneuter Beitritt bei der alten Firma behält Urlaub und Vertragsdaten der Stelle", balB?.entitlement === 24 && empsBack.length === 2 && empsBack.find((e) => e.active)?.id === kB?.id, `Urlaub ${balB?.entitlement}`);
+  const switched = await call(c.WB, "POST", "/api/employers", { id: kA?.id }); c.WB = keep(switched, c.WB);
+  step("Arbeitgeber: Wechsel zur zweiten Firma gilt sofort, mit der Rolle dort", switched.status === 200 && (await roleOf(c.WB)) === "A:worker" && (await call(c.WB, "GET", "/api/admin/times")).status === 403);
+
+  /* h) Konto löschen: was geht, was bleibt, keine verwaisten Rechte */
+  const shiftN = (await js(await call(n, "POST", "/api/shifts", { label: "K75 Geheimobjekt", geo: { lat: 48.137, lng: 11.575, accuracy: 18 } }))).shift;
+  await call(n, "PATCH", "/api/shifts", { id: shiftN?.id, action: "stop", geo: { lat: 48.137, lng: 11.575, accuracy: 18 } });
+  const tokN = (await js(await call(n, "POST", "/api/connectors", { action: "token.create", label: "K75" }))).token;
+  const delWrong = await call(n, "POST", "/api/privacy", { action: "deleteAccount", confirm: "falsch" });
+  const delForeign = await call(n, "POST", "/api/privacy", { action: "deleteAccount", confirm: U.WB.email });
+  step("Löschen: ohne die eigene Adresse als Bestätigung passiert nichts (400), ein fremdes Konto löscht niemand", delWrong.status === 400 && delForeign.status === 400 && (await roleOf(n)) === "A:worker" && (await roleOf(c.WB)) === "A:worker");
+  const delOk = await call(n, "POST", "/api/privacy", { action: "deleteAccount", confirm: N.email });
+  const nAfter = await call(n, "GET", "/api/company");
+  const membersAfterDel = (await js(await call(c.OA2, "GET", "/api/company"))).members || [];
+  step("Löschen: Konto weg, alte Sitzung tot (401), nicht mehr in der Mitgliederliste", delOk.status === 200 && nAfter.status === 401 && !membersAfterDel.some((m) => m.email === N.email));
+  step("Löschen: der KI-Zugang (MCP) des gelöschten Kontos ist beendet", Boolean(tokN) && (await mcp(tokN)).status === 401);
+  const nLogin = await codeLogin(N.email);
+  step("Löschen: eine Anmeldung findet kein Konto mehr (fragt nach dem Namen wie bei einer neuen Person)", nLogin.status === 422);
+  if (file) {
+    const dir = (p) => { try { return file.readdirSync(`${process.env.E2E_DATA_DIR}/${p}`).length; } catch { return 0; } };
+    step("Löschen: Arbeitszeiten für die Firma bleiben als Betriebsunterlage, Sitzungen sind gelöscht", stored(`tmax/users/${enc(N.email)}.json`) === null && dir(`tmax/shifts/${enc(N.email)}`) === 1 && dir(`tmax/sessions/${enc(N.email)}`) === 0);
+  }
+  const delOwner = await js(await call(c.OB, "POST", "/api/privacy", { action: "deleteAccount", confirm: U.OB.email }));
+  const obAfter = await js(await call(c.OB, "GET", "/api/company"));
+  const privOB = await js(await call(c.OB, "GET", "/api/privacy"));
+  step("Löschen: die Inhaberin stellt einen Antrag mit Frist, Firma und Team bleiben bis dahin bestehen", delOwner.pending === true && Boolean(delOwner.dueBy) && obAfter.isOwner === true && (obAfter.members || []).some((m) => m.email === U.WB.email) && Boolean(privOB.deletionDueBy));
+  await call(c.OB, "POST", "/api/privacy", { action: "cancelDeletion" });
+  step("Löschen: der Antrag lässt sich zurücknehmen", !(await js(await call(c.OB, "GET", "/api/privacy"))).deletionDueBy);
+
+  /* i) Tarif und Zählung: was vorgesehen ist und was der Server durchsetzt */
+  const kC = (await js(await call(c.X, "POST", "/api/company", { action: "create", name: "K75 Firma C" }))).company;
+  const tarif0 = await js(await call(c.X, "GET", "/api/company/tarif"));
+  step("Tarif: neue Firma startet in Free, gezählt werden 0 Mitarbeiter", Boolean(kC?.id) && tarif0.tarif === "free" && tarif0.mitarbeiter === 0);
+  for (const i of [1, 2, 3]) await call(c.X, "POST", "/api/admin/members", { name: `K75 Kraft ${i}`, email: mk(`kraft${i}`).email });
+  await call(c.X, "POST", "/api/company", { action: "invite", email: mk("kundec").email, client: true });
+  const tarif3 = await js(await call(c.X, "GET", "/api/company/tarif"));
+  step("Tarif: Free hat kein Mitglieder-Limit (so vorgesehen, Preis je Kopf), gezählt werden nur Mitarbeiter", tarif3.mitarbeiter === 3 && tarif3.preise?.free === 0 && tarif3.preise?.team > 0);
+  const gateAuto = await call(c.X, "PUT", "/api/automations", { sickMode: "auto" });
+  const gateWeek = await call(c.X, "PUT", "/api/automations", { weekPlan: true });
+  step("Tarif: Funktionen höherer Tarife sperrt der Server (402 in Free)", gateAuto.status === 402 && gateWeek.status === 402);
+  await call(c.X, "POST", "/api/company", { action: "member.remove", email: mk("kraft3").email });
+  step("Tarif: wer entfernt ist, zählt nicht mehr mit", (await js(await call(c.X, "GET", "/api/company/tarif"))).mitarbeiter === 2);
+  const up = await js(await call(c.X, "PATCH", "/api/company/tarif", { tarif: "team" }));
+  const tarifUp = await js(await call(c.X, "GET", "/api/company/tarif"));
+  step("Tarif: ohne Bezahl-Schlüssel wird der Wechsel nur gemerkt (bekannter Stand: abrechnung aus)", tarifUp.abrechnung === false && up.tarif === "team" && tarifUp.tarif === "team");
+  const cancel = await js(await call(c.X, "POST", "/api/company", { action: "cancel", reason: "test" }));
+  const afterCancel = await js(await call(c.X, "GET", "/api/company"));
+  step("Tarif: Kündigung setzt ein Datum, Team und Daten bleiben", cancel.cancelled === true && Boolean(cancel.effectiveAt) && (afterCancel.members || []).length === 3 && Boolean(afterCancel.company?.cancelledAt));
+  const undo = await js(await call(c.X, "POST", "/api/company", { action: "cancel.undo" }));
+  step("Tarif: die Kündigung lässt sich zurücknehmen", undo.cancelled === false && !(await js(await call(c.X, "GET", "/api/company"))).company?.cancelledAt);
+}
 
 console.log(failures === 0 ? "\nALLE SCHRITTE BESTANDEN" : `\n${failures} SCHRITT(E) FEHLGESCHLAGEN`);
 process.exit(failures === 0 ? 0 : 1);

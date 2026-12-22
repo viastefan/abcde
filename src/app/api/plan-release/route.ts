@@ -9,6 +9,7 @@
  */
 import { NextResponse } from "next/server";
 import { companyFor } from "@/lib/assignment";
+import { leadsCompany } from "@/lib/company";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { createRelease, decide, getRelease, listReleases, releaseForPerson, respond, suggest } from "@/lib/plan-release";
@@ -25,7 +26,7 @@ async function load() {
   if (!me) return { error: NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 }) };
   const company = await companyFor(me);
   if (!company) return { error: NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 }) };
-  const isAdmin = me.role === "lead" && company.ownerEmail === me.email.toLowerCase();
+  const isAdmin = leadsCompany(me, company);
   const isClient = !isAdmin && (me.memberRole || "worker") === "client";
   return { me, company, isAdmin, isClient };
 }

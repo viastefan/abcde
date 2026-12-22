@@ -1,6 +1,7 @@
 import { logged, von } from "@/lib/logged";
 import { after, NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
+import { isClientOf, ownSites } from "@/lib/client-gate";
 import { companyOfOwner, companyOfUser , adminCompanyOf } from "@/lib/company";
 import { storePhoto } from "@/lib/photos";
 import { autoImageNow, fillStreetImages, listSites, shownImage, siteSlug, STOCK_IMAGES, stockFor, upsertSite } from "@/lib/sites";
@@ -19,10 +20,14 @@ export async function GET() {
   if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ sites: [] });
-  const sites = (await listSites(company.id)).map((s) => ({ ...s, imageUrl: shownImage(s), imageOff: s.imageUrl === "" || undefined }));
+  // Auftraggeber: nur die eigenen Objekte, nie die anderer Kunden der Firma.
+  const client = isClientOf(me, company);
+  const known = client ? ownSites(me, company.sites) : company.sites || [];
+  const allowed = new Set(known.map((k) => siteSlug(k.name || "")));
+  const sites = (await listSites(company.id)).filter((s) => !client || allowed.has(s.slug)).map((s) => ({ ...s, imageUrl: shownImage(s), imageOff: s.imageUrl === "" || undefined }));
   // Objekte ohne eigenen Datensatz (Firma angelegt, Import, Demo) zeigen trotzdem ein passendes Bild.
   const have = new Set(sites.map((s) => s.slug));
-  for (const k of company.sites || []) {
+  for (const k of known) {
     const slug = siteSlug(k.name || "");
     const address = k.address || [k.street, [k.zip, k.city].filter(Boolean).join(" ")].filter(Boolean).join(", ") || undefined;
     if (slug && !have.has(slug)) sites.push({ name: k.name, slug, address, imageUrl: address ? stockFor(k.name) : undefined, imageOff: undefined, updatedAt: "" });

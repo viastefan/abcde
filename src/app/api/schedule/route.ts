@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import { clientStop } from "@/lib/client-gate";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfUser, employersOf } from "@/lib/company";
@@ -53,6 +54,9 @@ export async function POST(req: Request) {
   }
   const me = await findUser(user.email);
   const company = me ? await companyOfUser(me) : null;
+  // Auftraggeber gehören nicht zum Team (lib/client-gate).
+  const stop = clientStop(me, company);
+  if (stop) return stop;
   const entry: ScheduleEntry = {
     id: randomUUID(),
     userEmail: user.email,

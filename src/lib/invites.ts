@@ -14,7 +14,8 @@
 import { announceJoin } from "./join-news";
 import { randomBytes, randomUUID } from "crypto";
 import { findUser, saveUser } from "./auth";
-import { companyById, mergeCompany, prepareJoin } from "./company";
+import { companyById, markRemoved, mergeCompany, prepareJoin, wasRemoved } from "./company";
+import { viewAs } from "./employers";
 import { sanitizeSource } from "./source";
 import { getJson, listJson, putJson } from "./store";
 import { inviteStatus, type Company, type CompanyInvite, type InviteRole, type Source, type StoredUser } from "./types";
@@ -112,7 +113,8 @@ export async function listCompanyInvites(companyId: string): Promise<CompanyInvi
 export async function renewInvite(invite: CompanyInvite): Promise<CompanyInvite> {
   const updated: CompanyInvite = {
     ...invite,
-    expiresAt: new Date(Date.now() + INVITE_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString(),
+    // Admin-Einladungen behalten ihr kürzeres Fenster.
+    expiresAt: new Date(Date.now() + (invite.role === "admin" ? ADMIN_INVITE_TTL_DAYS : INVITE_TTL_DAYS) * 24 * 60 * 60 * 1000).toISOString(),
   };
   await putJson(invitePath(invite.token), updated);
   return updated;
@@ -132,9 +134,25 @@ export async function revokeInvite(invite: CompanyInvite): Promise<CompanyInvite
   return updated;
 }
 
+/**
+ * Eine Adresse, eine gültige Einladung (Konten-Prüfung, 22.12.2026): offene, noch nicht angenommene Links an
+ * dieselbe Adresse gelten nicht mehr, sobald die Leitung neu einlädt oder die Person entfernt. Vorher blieb
+ * der ältere Link gültig, auch wenn die Leitung „die Einladung“ zurückzog.
+ */
+export async function revokeOpenInvitesTo(companyId: string, email: string): Promise<number> {
+  const mail = email.trim().toLowerCase();
+  let n = 0;
+  for (const i of await listCompanyInvites(companyId)) {
+    if (i.invitedEmail !== mail || inviteStatus(i) !== "ok" || i.usedBy.some((u) => u.email === mail)) continue;
+    await revokeInvite(i);
+    n++;
+  }
+  return n;
+}
+
 export type AcceptInviteResult =
-  | { ok: true; company: Company; invite: CompanyInvite; alreadyMember: boolean }
-  | { ok: false; reason: "notfound" | "expired" | "revoked" | "own-company" | "wrong-account" | "used" | "owns-other" };
+  | { ok: true; company: Company; invite: CompanyInvite; alreadyMember: boolean; memberRole: InviteRole }
+  | { ok: false; reason: "notfound" | "expired" | "revoked" | "own-company" | "wrong-account" | "used" | "owns-other" | "removed" };
 
 /**
  * Einladung anwenden: Nutzer wird Mitglied der Firma des Links, die
@@ -163,21 +181,34 @@ export async function acceptInvite(user: StoredUser, token: string, rawSource?: 
     if (!invite.invitedEmail || invite.invitedEmail.toLowerCase() !== mail) return { ok: false, reason: "wrong-account" };
     if (invite.usedBy.some((u) => u.email !== mail)) return { ok: false, reason: "used" };
   }
-  const alreadyMember = fresh.companyId === company.id && (fresh.memberRole || "worker") === invite.role;
+  // Ging die Einladung an genau diese Adresse? Nur dann hat die Leitung die Person (und ihre Rolle) gemeint.
+  const personal = Boolean(invite.invitedEmail) && invite.invitedEmail!.toLowerCase() === mail;
+  // Von der Leitung entfernt: offene Links öffnen die Tür nicht wieder, nur eine neue Einladung an die Adresse.
+  if (wasRemoved(company, mail) && !personal) return { ok: false, reason: "removed" };
+  // Schon Mitglied, gewählt oder als weiterer Arbeitgeber?
+  const before = viewAs(fresh, company.id);
+  const keepRole = Boolean(before) && !personal;
+  const alreadyMember = Boolean(before) && (keepRole || (before!.memberRole || "worker") === invite.role);
   fresh = await prepareJoin(fresh, company.id);
-  fresh.memberRole = invite.role;
-  // Rollen-Modell wie beim Code-Beitritt: Mitglied einer fremden Firma
-  // ohne eigene Firma wird auf „solo" zurückgestuft (die Rolle in der
-  // Firma trägt memberRole). Admin-Mitwirkende bekommen „lead": Das
-  // Konto verwaltet dann dieselbe Firma wie der Inhaber (adminCompanyOf).
-  if (invite.role === "admin") fresh.role = "lead";
-  else fresh.role = "solo";
+  if (!keepRole) {
+    fresh.memberRole = invite.role;
+    // Rollen-Modell wie beim Code-Beitritt: Mitglied einer fremden Firma
+    // ohne eigene Firma wird auf „solo" zurückgestuft (die Rolle in der
+    // Firma trägt memberRole). Admin-Mitwirkende bekommen „lead": Das
+    // Konto verwaltet dann dieselbe Firma wie der Inhaber (adminCompanyOf).
+    if (invite.role === "admin") fresh.role = "lead";
+    else fresh.role = "solo";
+  }
+  // Wer schon dabei ist, behält bei einem offenen Link seine Rolle: ein Team-Link stuft keine Admins zurück
+  // und macht aus keinem Auftraggeber eine Mitarbeiterin.
+  const memberRole: InviteRole = keepRole ? before!.memberRole || "worker" : invite.role;
   if (source && !fresh.source) fresh.source = source;
   await saveUser(fresh);
+  if (personal && wasRemoved(company, mail)) await markRemoved(company, mail, false);
 
   // Client-Links zusätzlich in der Client-Liste der Firma spiegeln,
   // damit die bestehende Code-/Mail-Logik dieselbe Rolle vergibt.
-  if (invite.role === "client" && !(company.clientEmails || []).includes(fresh.email.toLowerCase())) {
+  if (memberRole === "client" && !(company.clientEmails || []).includes(fresh.email.toLowerCase())) {
     const clientEmails = [...new Set([...(company.clientEmails || []), fresh.email.toLowerCase()])];
     await mergeCompany(company, { ...company, clientEmails });
   }
@@ -195,5 +226,5 @@ export async function acceptInvite(user: StoredUser, token: string, rawSource?: 
     await putJson(invitePath(invite.token), invite);
   }
   if (!alreadyMember) await announceJoin(company, fresh);
-  return { ok: true, company, invite, alreadyMember };
+  return { ok: true, company, invite, alreadyMember, memberRole };
 }

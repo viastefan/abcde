@@ -6,7 +6,7 @@
 import { NextResponse } from "next/server";
 import { listActivity } from "@/lib/ai-activity";
 import { findUser } from "@/lib/auth";
-import { companyOfUser } from "@/lib/company";
+import { companyOfUser, leadsCompany } from "@/lib/company";
 import { listApiTokens } from "@/lib/connectors";
 import { currentUser } from "@/lib/session";
 
@@ -18,7 +18,7 @@ export async function GET(req: Request) {
   const me = await findUser(session.email);
   if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
-  if (!company || me.role !== "lead" || company.ownerEmail !== me.email.toLowerCase()) {
+  if (!company || !leadsCompany(me, company)) {
     return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
   }
   const since = new URL(req.url).searchParams.get("since") || "";

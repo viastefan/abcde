@@ -23,8 +23,8 @@ Die iPhone- und Android-Änderungen vom 21./22.12. sind gebaut, aber nie auf ein
    Schlüssel und Umgebungsvariablen trägt nur Stefan ein.
 2. Ratenbegrenzung: behoben und live nachgemessen (12 Abfragen gehen durch, die 13. gibt 429). Einzeln live
    nachmessen: Login, Code-Anforderung, Code-Prüfung (`otp-verify`, bisher nur lokal geprüft).
-3. Noch nicht geprüft: Kontolöschung von Anfang bis Ende, Mandantentrennung über alle API-Methoden,
-   Datensicherung (es gibt keinen Sicherungslauf), Verträge mit den US-Anbietern. Der Bericht dazu:
+3. Geprüft am 22.12.2026 (lokal, E2E-Abschnitt 75): Trennung der Firmen über fremde IDs und Adressen, Kontolöschung.
+   Noch nicht geprüft: Datensicherung (es gibt keinen Sicherungslauf), Verträge mit den US-Anbietern. Der Bericht dazu:
    https://claude.ai/artifact/2Fd6FUVkUGK5E9eW3ZuBu7
 
 ## Abrechnung: Stand 22.12.2026, 04:00 Uhr (wichtig vor dem ersten zahlenden Kunden)
@@ -64,9 +64,13 @@ Die iPhone- und Android-Änderungen vom 21./22.12. sind gebaut, aber nie auf ein
 3. **Auf Geräten durchklicken**, was nur gebaut ist: Zeichen-Stil Linie/3D (iPhone: Mehr → Darstellung, der Schalter
    läuft über eine eigene `Image(_:)`-Erweiterung in `IconStyle.swift`, ob sie greift, ist ungeprüft), Standort-Pflicht
    und ihr Schalter, Aven-Eintritt mit Doppelschlag und Zweiklang, Linien-Icons in allen Größen, hell und dunkel.
-4. **Konten- und Rechte-Prüfung** (Stefans Prompt vom 22.12., 12 Phasen: Rollen-Matrix, Einladungen, Trennung der
-   Firmen, Limits je Tarif) und die **Design-Durchsicht aller Seiten** (Login, Registrierung, Einstellungen,
-   Schriftgrößen) sind nicht angefangen.
+4. **Konten- und Rechte-Prüfung** ist gemacht (22.12.2026, Regeln in AGENTS.md „Konten, Rollen, Rechte", Test: E2E-Abschnitt 75).
+   Offen sind Entscheidungen von Stefan: Firmen-Code läuft nie ab (entfernte Person kommt mit zweiter Adresse zurück),
+   Einladungen per Mail sind außer bei Admins nicht an die Adresse gebunden, „Mitarbeiter anlegen" ordnet ohne Zustimmung zu,
+   Löschantrag der Inhaberin meldet sich bei niemandem, Plus-Funktionen (Kunden-Rolle, Verfügbarkeiten) sind in Free offen,
+   nach einer Kündigung ohne Stripe stuft nichts zurück. In den Apps ungeprüft: Kunden-Zugang bekommt für Team-Aktionen jetzt 403
+   und sieht nur noch die eigenen Objekte.
+   Die **Design-Durchsicht aller Seiten** (Login, Registrierung, Einstellungen, Schriftgrößen) ist nicht angefangen.
 5. Reste: englische Oberfläche zeigt auf der Geräte-Seite deutsche Wörter; „Suchen"-Pille überlappt Überschriften (iPhone);
    seitliches Verrutschen auf „Heute" (iPhone, Ursache unbekannt); Objekt-Foto für Büros ohne Menschen fehlt
    (Stefan liefert Fotos, oder Bild der Adresse bleibt).

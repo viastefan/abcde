@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { findUser } from "./auth";
 import { ROOM, roomsFor } from "./chat";
+import { isClientOf } from "./client-gate";
 import { companyMembers, companyOfUser } from "./company";
 import { currentUser } from "./session";
 import type { Company, StoredUser } from "./types";
@@ -14,8 +15,9 @@ export async function chatContext() {
   const me = await findUser(session.email);
   if (!me) return { error: NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 }) };
   const company = await companyOfUser(me);
-  if (!company) return { company: null as null, me, people: [] as Person[] };
-  // Team-Chat = interne Mitglieder (ohne Auftraggeber-Clients).
+  // Team-Chat = interne Mitglieder. Auftraggeber stehen nicht darin und kommen auch selbst nicht hinein:
+  // vorher las und schrieb ein Kunde im Team-Raum mit (Konten-Prüfung, 22.12.2026).
+  if (!company || isClientOf(me, company)) return { company: null as null, me, people: [] as Person[] };
   const owner = await findUser(company.ownerEmail);
   const members = await companyMembers(company.id);
   const people: Person[] = [

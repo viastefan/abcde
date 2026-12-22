@@ -1,4 +1,5 @@
 import { logShiftCheck } from "@/lib/protection";
+import { clientStop } from "@/lib/client-gate";
 import { healSites } from "@/lib/sitelink";
 import { randomUUID } from "crypto";
 import { NextResponse, after } from "next/server";
@@ -249,6 +250,9 @@ export async function POST(req: Request) {
     ? (await listEntries(user.email).catch(() => [])).find((e) => e.date === berlinDateStr(new Date(shift.startAt)) && (e.label || e.title || "").trim().toLowerCase() === place)
     : undefined;
   const company = me ? (plan?.companyId ? await employerOf(me, plan) : null) || (await companyOfUser(me)) : null;
+  // Auftraggeber starten keine Schichten: sie arbeiten nicht für die Firma (lib/client-gate).
+  const stop = clientStop(me, me ? await companyOfUser(me) : null);
+  if (stop) return stop;
   // Erst das Objekt, dann die Schicht (Stefan, 16.12.2026). Offline Erfasstes
   // geht nie verloren: das wird trotzdem angenommen.
   if (company && !shift.offline && !(company.sites || []).length && !(await healSites(company)).sites?.length) {

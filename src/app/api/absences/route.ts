@@ -1,4 +1,5 @@
 import { regionOf } from "@/lib/region-server";
+import { clientStop } from "@/lib/client-gate";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser, saveUser } from "@/lib/auth";
@@ -117,6 +118,9 @@ export async function POST(req: Request) {
   if (!company) {
     return NextResponse.json({ error: "Abwesenheiten laufen über deine Firma — tritt zuerst einer bei oder lege eine an." }, { status: 400 });
   }
+  // Auftraggeber gehören nicht zum Team (lib/client-gate).
+  const stop = clientStop(me, company);
+  if (stop) return stop;
   const body = await req.json().catch(() => ({}));
   const kind = cleanKind(body.kind);
   const from = cleanDate(body.from);

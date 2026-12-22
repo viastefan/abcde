@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
+import { isClientOf, ownSites } from "@/lib/client-gate";
 import { companyOfUser } from "@/lib/company";
 import { fileMeta, isId } from "@/lib/chat-files";
 
@@ -67,7 +68,11 @@ export async function GET() {
     all = await listDevices(company.id);
   }
   let devices = all;
-  if (me.role !== "lead") {
+  if (isClientOf(me, company)) {
+    // Auftraggeber: nur Geräte an den eigenen Objekten, nicht der Bestand der Firma.
+    const own = new Set(ownSites(me, company.sites).map((s) => s.id));
+    devices = all.filter((d) => d.siteId && own.has(d.siteId));
+  } else if (me.role !== "lead") {
     // „Ihre Objekte": Einsatzorte, an denen die Kraft per Putzplan
     // eingesetzt ist — plus Geräte ohne Objekt-Zuordnung.
     const { listPlans } = await import("@/lib/plans");
@@ -82,7 +87,7 @@ export async function GET() {
     devices = all.filter((d) => !d.siteId || mySites.has(d.siteId) || names.has((d.siteName || "").toLowerCase()) || (d.loan && (d.loan.byEmail === me.email || names.has(d.loan.siteName.toLowerCase()))));
   }
   return NextResponse.json({
-    company: { id: company.id, name: company.name, sites: me.role === "lead" ? company.sites || [] : (company.sites || []).map(({ clientEmail: _c, ...rest }) => rest) },
+    company: { id: company.id, name: company.name, sites: me.role === "lead" ? company.sites || [] : (isClientOf(me, company) ? ownSites(me, company.sites) : company.sites || []).map(({ clientEmail: _c, ...rest }) => rest) },
     me: { email: me.email, name: me.name, role: me.role },
     devices: devices.map(withDue),
     kinds: DEVICE_KINDS,

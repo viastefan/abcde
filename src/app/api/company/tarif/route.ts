@@ -4,7 +4,8 @@ import { appBaseUrl } from "@/lib/appurl";
 import { recordAudit } from "@/lib/audit";
 import { billingOn, bookPlan, cancelPlan } from "@/lib/billing";
 import { findUser } from "@/lib/auth";
-import { companyMembers, companyOfOwner, saveCompanyTarif } from "@/lib/company";
+import { adminCompanyOf, companyMembers, companyOfOwner, saveCompanyTarif } from "@/lib/company";
+import type { StoredUser } from "@/lib/types";
 import { currentUser } from "@/lib/session";
 import { abrechenbareMitarbeiter, monatspreis, TARIFE, tarifIdOf, type TarifId } from "@/lib/tarif";
 
@@ -22,13 +23,19 @@ import { abrechenbareMitarbeiter, monatspreis, TARIFE, tarifIdOf, type TarifId }
  * (aktive Kräfte — Admin und Kunden zählen nicht) und der Monatspreis
  * je Tarif für genau diese Anzahl. Serverseitig gezählt, nie aus dem Client.
  */
+/** Eingeladene Admins führen den Alltag, Tarif und Abrechnung bleiben bei der Inhaberin: das sagt die Antwort auch so. */
+async function notOwner(me: StoredUser | null) {
+  if (me && (await adminCompanyOf(me))) return NextResponse.json({ error: "Tarif und Abrechnung führt nur der Inhaber der Firma." }, { status: 403 });
+  return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+}
+
 export async function GET() {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   if (user.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
   const me = await findUser(user.email);
   const company = me ? await companyOfOwner(me.email) : null;
-  if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+  if (!company) return notOwner(me);
   const mitarbeiter = abrechenbareMitarbeiter(await companyMembers(company.id), company.id);
   return NextResponse.json({
     tarif: tarifIdOf(company),
@@ -48,7 +55,7 @@ export async function PATCH(req: Request) {
   if (user.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
   const me = await findUser(user.email);
   const company = me ? await companyOfOwner(me.email) : null;
-  if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+  if (!company) return notOwner(me);
 
   const body = await req.json().catch(() => ({}));
   const ziel = String(body.tarif || "") as TarifId;
