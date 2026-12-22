@@ -1,4 +1,3 @@
-import HeroWelt from "@/components/HeroWelt";
 import HeroBuehne from "@/components/site/HeroBuehne";
 import SiteBento from "@/components/site/SiteBento";
 import SiteNutzen from "@/components/site/SiteNutzen";
@@ -84,7 +83,6 @@ export default function Home() {
         <HeroBuehne />
 
 
-        <HeroWelt />
         <SiteAven />
         <SiteBento />
         <SiteVergleich />

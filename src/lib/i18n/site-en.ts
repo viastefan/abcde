@@ -1208,4 +1208,10 @@ export const SITE_EN: Dict = {
   "site.rs.news.d": "Twice a month at most.",
   "site.stores.sub": "For iPhone and Android. Start a shift with one click.",
   "site.agk.t": "Connect an agent",
+  "site.km.h2": "Plan, get it done, subscribe.",
+  "site.km.t1": "Plan the week",
+  "site.km.t2": "Done for you",
+  "site.km.t3": "Plans",
+  "site.km.2h": "What Aven does for you.",
+  "site.km.2p": "Aven prepares, you only approve.",
 };

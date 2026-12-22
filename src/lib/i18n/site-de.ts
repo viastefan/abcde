@@ -1197,4 +1197,10 @@ export const SITE_DE: Dict = {
   "site.rs.news.d": "Höchstens zweimal im Monat.",
   "site.stores.sub": "Für iPhone und Android. Schicht starten mit einem Klick.",
   "site.agk.t": "Agent verbinden",
+  "site.km.h2": "Planen, erledigen, buchen.",
+  "site.km.t1": "Woche planen",
+  "site.km.t2": "Für dich erledigt",
+  "site.km.t3": "Tarife",
+  "site.km.2h": "Was Aven für dich erledigt.",
+  "site.km.2p": "Aven bereitet vor, du gibst nur frei.",
 };

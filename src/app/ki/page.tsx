@@ -8,7 +8,9 @@ import { SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome"
 import SiteChat from "@/components/SiteChat";
 import AvenIntro from "@/components/site/AvenIntro";
 import FinaleBand from "@/components/FinaleBand";
-import { KiFaehig, KiKopf, KiSicher, KiTag, KiTarife, KiWoche } from "@/components/site/KiNeu";
+import { KiKopf, KiTag } from "@/components/site/KiNeu";
+import KiMehr from "@/components/site/KiMehr";
+import SiteBanner from "@/components/site/SiteBanner";
 import { getServerT } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,13 +34,8 @@ export default function KiPage() {
         <KiRollen />
         <KiKarten />
         <AvenIntro titel="site.kx.film" />
-        <KiWoche tarif={TARIFE.ultra.name} />
-        <KiFaehig />
-        <KiSicher />
-        <KiTarife preise={{ free: TARIFE.free.name, team: TARIFE.team.name, ultra: TARIFE.ultra.name, teamP: euro(proKopf("team") ?? 0), ultraP: euro(proKopf("ultra") ?? 0) }} />
-        <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
-          <FinaleBand />
-        </div>
+        <KiMehr tarif={TARIFE.ultra.name} preise={{ free: TARIFE.free.name, team: TARIFE.team.name, ultra: TARIFE.ultra.name, teamP: euro(proKopf("team") ?? 0), ultraP: euro(proKopf("ultra") ?? 0) }} />
+        <SiteBanner />
         <SiteFooter />
       </main>
       <SiteChat />

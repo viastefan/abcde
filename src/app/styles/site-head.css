@@ -7884,3 +7884,42 @@ html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(.site-keep, deta
 html:not(#_):not(#__):not(#___) .site-scope main :is(.gr-facts li, .gr-blocks p, .gr-law p) { font-size: 15px !important; line-height: 22px !important; }
 html:not(#_):not(#__):not(#___) .site-scope .hbd { margin: 0 .04em !important; gap: .06em; }
 html:not(#_):not(#__):not(#___) .site-scope .hbd :is(.hbd-uhr, .hbd-mop) { width: .9em !important; height: .9em !important; }
+
+/* 22.12. 03:45 Stefan: iPhone mit seinem Mockup-Rahmen, KI-Seite unten in einem Abschnitt, Reiter überall als Kapseln. */
+html:not(#_) .iph18 { aspect-ratio: 619 / 1293; padding: 0; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 26px 40px rgba(12,14,17,.2)); }
+html:not(#_) .iph18 .iph18-glas { position: absolute; left: 3.23%; right: 3.23%; top: 1.47%; bottom: 1.93%; width: auto; height: auto; border-radius: 11% / 5.1%; overflow: hidden; background: #fff; }
+html:not(#_) .iph18 .iph18-glas img { position: static !important; display: block; width: 100% !important; height: auto !important; margin-top: 9% !important; transform: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+html:not(#_) .iph18 .iph18-rahmen { position: absolute !important; inset: 0 !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; margin: 0 !important; transform: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; pointer-events: none; }
+html:not(#_):not(#__) .storebar .storebar-bild .iph18 { box-shadow: none; filter: drop-shadow(0 14px 24px rgba(12,14,17,.22)); }
+
+.site-scope .kmh { width: min(1232px, 92vw); margin: 0 auto; padding: 96px 0 96px; color: var(--sx-ink); }
+.site-scope .kmh-h { margin: 0 0 24px !important; }
+.site-scope :is(.kmh-tabs, .nz-tabs) { display: flex; gap: 4px; width: max-content; max-width: 100%; padding: 4px !important; margin: 0 0 20px; border: 0 !important; border-radius: 14px; background: rgba(13,23,66,.06); overflow-x: auto; scrollbar-width: none; }
+html:not(#_):not(#__) .site-scope :is(.kmh-tabs, .nz-tabs) button { flex: none; height: 40px; padding: 0 18px !important; border: 0 !important; border-radius: 10px !important; background: none !important; font: inherit; font-size: 14px !important; line-height: 20px; font-weight: 600 !important; color: #768298 !important; cursor: pointer; outline: none; transition: color .2s, background .25s, box-shadow .25s; }
+html:not(#_):not(#__) .site-scope :is(.kmh-tabs, .nz-tabs) button.is-on { background: #fff !important; color: #0c0e11 !important; box-shadow: 0 1px 2px rgba(12,14,17,.08), 0 4px 12px rgba(12,14,17,.06); }
+html.dark .site-scope :is(.kmh-tabs, .nz-tabs) { background: rgba(255,255,255,.08); }
+html.dark:not(#_):not(#__) .site-scope :is(.kmh-tabs, .nz-tabs) button.is-on { background: rgba(255,255,255,.16) !important; color: #fff !important; }
+.site-scope .kmh-box { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0; align-items: stretch; border: 1px solid var(--sx-line); border-radius: 12px; overflow: hidden; background: var(--sx-card); animation: kmh-ein .45s cubic-bezier(.16,1,.3,1) both; }
+@keyframes kmh-ein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.site-scope .kmh-tx { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 48px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .kmh-tx h3 { margin: 0 !important; font-size: 28px !important; line-height: 34px !important; font-weight: 550 !important; letter-spacing: -.02em !important; max-width: 16em; }
+.site-scope .kmh-tx p { margin: 0 !important; max-width: 28em; font-size: 16px !important; line-height: 24px !important; color: var(--sx-mut) !important; }
+.site-scope .kmh-tx small { font-size: 13px; line-height: 17px; color: var(--sx-soft); }
+.site-scope .kmh-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--sx-ink); text-decoration: none; outline: none; }
+.site-scope .kmh-bild { position: relative; min-height: 380px; margin: 12px; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 28px; }
+.site-scope .kmh-bild > :not(.mu) { position: relative; z-index: 1; }
+.site-scope .kmh-woche { display: grid; grid-template-columns: repeat(5, 56px); gap: 12px; padding: 18px; border-radius: 12px; background: #fff; box-shadow: 0 18px 40px rgba(12,14,17,.1); }
+.site-scope .kmh-woche div { display: grid; gap: 6px; align-content: start; } .site-scope .kmh-woche span { text-align: center; font-size: 12px; line-height: 16px; font-weight: 600; color: #768298; margin-bottom: 4px; }
+.site-scope .kmh-woche i { height: 28px; border-radius: 8px; background: #0d1742; animation: kmh-ein .5s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--i) * 70ms + 120ms); } .site-scope .kmh-woche i.is-b { background: #1f6bff; }
+.site-scope .kmh-auto { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 10px; background: #0d1742; color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 10px 24px rgba(13,23,66,.25); }
+.site-scope :is(.kmh-liste, .kmh-tarife) { list-style: none; margin: 0; padding: 24px; display: grid; gap: 10px; align-content: center; background: var(--sx-box); border-left: 1px solid var(--sx-line); }
+.site-scope .kmh-liste li { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--sx-line); border-radius: 12px; background: var(--sx-card); }
+.site-scope .kmh-liste i { flex: none; width: 44px; height: 44px; border-radius: 10px; background: var(--sx-box); display: grid; place-items: center; } .site-scope .kmh-liste i img { width: 28px !important; height: 28px !important; }
+.site-scope .kmh-liste span { display: grid; gap: 2px; } .site-scope :is(.kmh-liste, .kmh-tarife) b { font-size: 15px; line-height: 20px; font-weight: 600; color: var(--sx-ink); } .site-scope :is(.kmh-liste, .kmh-tarife) em { font-style: normal; font-size: 14px; line-height: 20px; color: var(--sx-mut); }
+.site-scope .kmh-tarife li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; padding: 16px 18px; border: 1px solid var(--sx-line); border-radius: 12px; background: var(--sx-card); }
+.site-scope .kmh-tarife li.is-top { border-color: color-mix(in srgb, #1f6bff 45%, var(--sx-line)); box-shadow: 0 10px 28px rgba(31,107,255,.1); }
+.site-scope .kmh-tn { display: flex; align-items: center; gap: 10px; } .site-scope .kmh-tn i { font-style: normal; padding: 3px 8px; border-radius: 999px; background: var(--sx-box); border: 1px solid var(--sx-line); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--sx-mut); }
+.site-scope .kmh-tp { display: flex; align-items: baseline; gap: 6px; justify-self: end; } .site-scope .kmh-tp strong { font-size: 20px; line-height: 24px; font-weight: 600; color: var(--sx-ink); font-variant-numeric: tabular-nums; } .site-scope .kmh-tp small { font-size: 12px; color: var(--sx-soft); }
+.site-scope .kmh-tarife em { grid-column: 1 / -1; }
+@media (max-width: 860px) { .site-scope .kmh { padding: 64px 0; } .site-scope .kmh-box { grid-template-columns: minmax(0, 1fr); } .site-scope .kmh-tx { padding: 24px 20px 16px; } html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .kmh-tx h3 { font-size: 22px !important; line-height: 28px !important; } .site-scope .kmh-bild { min-height: 300px; } .site-scope .kmh-woche { grid-template-columns: repeat(5, 44px); gap: 8px; padding: 14px; } .site-scope :is(.kmh-liste, .kmh-tarife) { padding: 14px; border-left: 0; border-top: 1px solid var(--sx-line); } .site-scope .kmh-tp small { display: none; } }
+@media (prefers-reduced-motion: reduce) { .site-scope .kmh-box, .site-scope .kmh-woche i { animation: none; } }

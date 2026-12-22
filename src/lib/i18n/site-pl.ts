@@ -1208,4 +1208,10 @@ export const SITE_PL: Dict = {
   "site.rs.news.d": "Najwyżej dwa razy w miesiącu.",
   "site.stores.sub": "Na iPhone i Androida. Zmiana startuje jednym kliknięciem.",
   "site.agk.t": "Połącz agenta",
+  "site.km.h2": "Planuj, załatwiaj, wybierz plan.",
+  "site.km.t1": "Plan tygodnia",
+  "site.km.t2": "Zrobione za Ciebie",
+  "site.km.t3": "Taryfy",
+  "site.km.2h": "Co Aven robi za Ciebie.",
+  "site.km.2p": "Aven przygotowuje, Ty tylko zatwierdzasz.",
 };
