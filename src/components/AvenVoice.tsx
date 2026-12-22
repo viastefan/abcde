@@ -85,6 +85,29 @@ function Talk({ onClose }: { onClose: () => void }) {
     pendingRef.current = p;
     setPending(p);
   };
+  /**
+   * Avens Stimme über ElevenLabs (/api/aven/speak), wenn sie eingerichtet ist; sonst die Stimme des Geräts.
+   * `seq` zählt jede Ansage: eine verspätete Antwort für eine alte Ansage wird nicht mehr abgespielt.
+   */
+  const cloud = useRef(false);
+  const seq = useRef(0);
+  const player = useRef<HTMLAudioElement | null>(null);
+  const pulse = useRef<number | undefined>(undefined);
+  const stopCloud = useCallback(() => {
+    seq.current += 1;
+    window.clearInterval(pulse.current);
+    const a = player.current;
+    player.current = null;
+    if (a) {
+      a.onended = a.onerror = null;
+      a.pause();
+      if (a.src.startsWith("blob:")) URL.revokeObjectURL(a.src);
+    }
+  }, []);
+  useEffect(() => {
+    fetch("/api/aven/speak", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => { cloud.current = Boolean(d?.on); }).catch(() => undefined);
+  }, []);
+
   const hush = useCallback(() => {
     window.clearTimeout(quiet.current);
     const r = rec.current;
@@ -94,7 +117,8 @@ function Talk({ onClose }: { onClose: () => void }) {
       try { r.abort(); } catch { /* schon beendet */ }
     }
     window.speechSynthesis?.cancel();
-  }, []);
+    stopCloud();
+  }, [stopCloud]);
 
   const listen = useCallback(() => {
     if (!alive.current) return;
@@ -158,26 +182,57 @@ function Talk({ onClose }: { onClose: () => void }) {
     setSaid(text);
     go("speak");
     log.current.push({ role: "assistant", text });
-    const u = new SpeechSynthesisUtterance(speakable(text));
-    u.lang = locale;
-    const v = bestVoice(locale);
-    if (v) u.voice = v;
-    u.rate = 1.04;
-    u.onboundary = () => setLevel(0.5 + Math.random() * 0.5);
     let over = false;
+    let safety = 0;
     const next = () => {
       if (over) return;
       over = true;
       window.clearTimeout(safety);
+      window.clearInterval(pulse.current);
       if (phaseRef.current === "speak") listen();
     };
-    u.onend = next;
-    u.onerror = next;
-    // Manche Browser melden das Ende nie: nach geschätzter Dauer trotzdem weiter.
-    const safety = window.setTimeout(next, 4000 + text.length * 95);
+    // Stimme des Geräts: der bisherige Weg und der Rückfall, wenn ElevenLabs nicht antwortet.
+    const local = () => {
+      if (over) return;
+      const u = new SpeechSynthesisUtterance(speakable(text));
+      u.lang = locale;
+      const v = bestVoice(locale);
+      if (v) u.voice = v;
+      u.rate = 1.04;
+      u.onboundary = () => setLevel(0.5 + Math.random() * 0.5);
+      u.onend = next;
+      u.onerror = next;
+      // Manche Browser melden das Ende nie: nach geschätzter Dauer trotzdem weiter.
+      window.clearTimeout(safety);
+      safety = window.setTimeout(next, 4000 + text.length * 95);
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    };
     window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-  }, [go, listen, locale]);
+    stopCloud();
+    if (!cloud.current) return local();
+    const mine = seq.current;
+    safety = window.setTimeout(next, 12_000 + text.length * 120);
+    fetch("/api/aven/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: speakable(text) }) })
+      .then(async (res) => {
+        if (res.status === 503) cloud.current = false;
+        if (!res.ok) throw new Error(String(res.status));
+        const blob = await res.blob();
+        if (mine !== seq.current || !alive.current || phaseRef.current !== "speak") return;
+        const a = new Audio(URL.createObjectURL(blob));
+        player.current = a;
+        a.onended = () => { if (mine === seq.current) { stopCloud(); next(); } };
+        a.onerror = () => { if (mine === seq.current) { stopCloud(); local(); } };
+        pulse.current = window.setInterval(() => setLevel(0.5 + Math.random() * 0.5), 140);
+        await a.play();
+      })
+      .catch(() => {
+        // Nicht eingerichtet, zu viele Aufrufe, Netz weg oder der Browser lässt den Ton nicht starten: Gerätestimme.
+        if (mine !== seq.current) return;
+        stopCloud();
+        local();
+      });
+  }, [go, listen, locale, stopCloud]);
 
   const post = async (body: Record<string, unknown>) => {
     const res = await fetch("/api/ai/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
