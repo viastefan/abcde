@@ -51,6 +51,25 @@ const MENU_SEARCH: { href: string }[] = [
  * Seiten, Code, Anmelden. Die graue Info-Leiste darunter (infoBar) gibt es
  * nur auf der Startseite und scrollt mit weg; der Kopf bleibt stehen.
  */
+/** Ressourcen-Menü (Stefan, 22.12.2026): Bildzeilen, Linkliste, Icon-Liste. */
+const RES_BILD = [
+  { href: "/blog", img: "/media/buehne/team.jpg", k: "site.rs.blog", d: "site.rs.blog.d" },
+  { href: "/docs", img: "/media/buehne/plan.jpg", k: "site.rs.docs", d: "site.rs.docs.d" },
+  { href: "/ablauf", img: "/media/buehne/objekte.jpg", k: "site.dd.ablauf.t", d: "site.dd.ablauf" },
+] as const;
+const RES_LINK = [
+  { href: "/faq", k: "site.rs.faq" },
+  { href: "/vergleich", k: "site.nav.vergleich" },
+  { href: "/daten", k: "site.nav.daten" },
+  { href: "/wechsel", k: "site.nav.wechsel" },
+  { href: "/berufe", k: "site.rs.berufe" },
+] as const;
+const RES_ICON = [
+  { href: "/download", ico: "geraet", k: "site.rs.app", d: "site.rs.app.d" },
+  { href: "/kontakt", ico: "chat", k: "site.rs.kontakt", d: "site.rs.kontakt.d" },
+  { href: "/newsletter", ico: "glocke", k: "site.rs.news", d: "site.rs.news.d" },
+] as const;
+
 export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {}) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -62,6 +81,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
   const { t } = useT();
 
   const [ddOffen, setDdOffen] = useState(false);
+  const [resOffen, setResOffen] = useState(false);
   useEffect(() => {
     setOpen(false);
     setDdOffen(false);
@@ -155,6 +175,41 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                       <small>{t("site.dd.k.p")}</small>
                       <em>{t("site.dd.k.l")} →</em>
                     </Link>
+                  </div>
+                </div>
+              ) : (n.href as string) === "/faq" ? (
+                <div key={n.href} className={`nav-dd${resOffen ? " is-auf" : ""}`} onMouseEnter={() => setResOffen(true)} onMouseLeave={() => setResOffen(false)}>
+                  <button type="button" className="nav-dd-k transition-colors duration-200 hover:text-ink" aria-expanded={resOffen} aria-haspopup="true" onClick={() => setResOffen((v) => !v)}>
+                    {t("site.rs.t")}
+                    <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  </button>
+                  <div className="nav-dd-p nav-mg nav-rs" role="menu">
+                    <div className="nav-mg-sp">
+                      <p className="nav-mg-l">{t("site.rs.g1")}</p>
+                      {RES_BILD.map((u) => (
+                        <Link key={u.href} href={u.href} prefetch role="menuitem" onClick={() => setResOffen(false)} className={`nav-rs-b${pathname === u.href ? " is-hier" : ""}`}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={u.img} alt="" width={96} height={64} draggable={false} />
+                          <span><b>{t(u.k)}</b><small>{t(u.d)}</small></span>
+                        </Link>
+                      ))}
+                    </div>
+                    <div className="nav-mg-sp">
+                      <p className="nav-mg-l">{t("site.rs.g2")}</p>
+                      {RES_LINK.map((u) => (
+                        <Link key={u.href} href={u.href} prefetch role="menuitem" onClick={() => setResOffen(false)} className={`nav-rs-l${pathname === u.href ? " is-hier" : ""}`}>{t(u.k)}</Link>
+                      ))}
+                    </div>
+                    <div className="nav-mg-sp">
+                      <p className="nav-mg-l">{t("site.rs.g3")}</p>
+                      {RES_ICON.map((u) => (
+                        <Link key={u.href} href={u.href} prefetch role="menuitem" onClick={() => setResOffen(false)} className={pathname === u.href ? "is-hier" : ""}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <i><img src={`/icons3d/${u.ico}.png`} alt="" width={22} height={22} draggable={false} /></i>
+                          <span><b>{t(u.k)}</b><small>{t(u.d)}</small></span>
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 </div>
               ) : (

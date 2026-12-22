@@ -7557,3 +7557,9 @@ html.dark .site-scope .ps-g3 i { background: rgba(255,255,255,.85); } html.dark 
 html:not(#_):not(#__) .site-scope .uz.is-box .uz-in { border: 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; }
 html:not(#_):not(#__) .site-scope .uz.is-box .uz-h, html:not(#_):not(#__) .site-scope .uz.is-box .uz-h span { background: none !important; }
 .site-scope .bt-innen .bt::before, .site-scope .bt-innen .bt::after, .site-scope .bt-innen .bt-raster { display: none !important; }
+
+/* 22.12. 01:35 Ressourcen-Menü: Bildzeilen, Linkliste, Icon-Liste. */
+html:not(#_):not(#__):not(#___) .site-scope .nav-rs { width: 900px; left: auto; right: -240px; }
+.site-scope .nav-rs .nav-rs-b { display: grid !important; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; }
+.site-scope .nav-rs .nav-rs-b img { width: 96px; height: 64px; object-fit: cover; object-position: left top; border-radius: 8px; border: 1px solid var(--sx-line); display: block; }
+.site-scope .nav-rs .nav-rs-l { display: block !important; padding: 10px 12px !important; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sx-ink); white-space: normal; }
