@@ -12,9 +12,9 @@ import { useInView } from "./useInView";
 const B = "/media/buehne/";
 const TABS = [
   { k: "schicht", video: true },
-  { k: "plan", img: `${B}plan.jpg` },
-  { k: "team", img: `${B}team.jpg` },
-  { k: "objekte", img: `${B}objekte.jpg` },
+  { k: "plan", img: `${B}plan.webp` },
+  { k: "team", img: `${B}team.webp` },
+  { k: "objekte", img: `${B}objekte.webp` },
 ] as const;
 
 export default function HeroBuehne() {
@@ -58,7 +58,7 @@ export default function HeroBuehne() {
             muted
             playsInline
             preload="metadata"
-            poster={`${B}schicht-poster.jpg`}
+            poster={`${B}schicht-poster.webp`}
             onEnded={() => { if (!hand) setI(1); else vid.current?.play().catch(() => {}); }}
             aria-label={t("site.hb.schicht")}
           >

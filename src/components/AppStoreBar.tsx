@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useInstall } from "@/lib/install";
 import { CONSENT_CHANGED_EVENT, readConsent } from "@/lib/consent";
 import { useT } from "@/lib/i18n/client";
+import Iphone from "./site/Iphone";
 import StoreBadges from "./StoreBadges";
 
 /**
@@ -32,7 +33,7 @@ export default function AppStoreBar() {
   return (
     <aside className={`storebar${shown ? " is-on" : ""}`} aria-label={t("site.stores.title")}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <span className="storebar-bild" aria-hidden><img src="/media/handy/heute.jpg" alt="" width={300} height={650} loading="lazy" draggable={false} /></span>
+      <span className="storebar-bild" aria-hidden><Iphone src="/media/handy/heute.webp" /></span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="storebar-i ic-h" src="/icons/apple-touch-icon.png?v=83" alt="" width={44} height={44} draggable={false} />
       {/* eslint-disable-next-line @next/next/no-img-element */}

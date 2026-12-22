@@ -1207,4 +1207,5 @@ export const SITE_PL: Dict = {
   "site.rs.news": "Newsletter",
   "site.rs.news.d": "Najwyżej dwa razy w miesiącu.",
   "site.stores.sub": "Na iPhone i Androida. Zmiana startuje jednym kliknięciem.",
+  "site.agk.t": "Połącz agenta",
 };

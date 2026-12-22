@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
+import { CtaBand, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
+import Iphone from "@/components/site/Iphone";
+import { SbnFragen, SbnKopf, faqLd } from "@/components/site/SeitenTeile";
 import SiteChat from "@/components/SiteChat";
 import { SITE_URL } from "@/lib/siteurl";
 
@@ -53,49 +55,66 @@ const jsonLd = {
   about: { "@id": `${SITE_URL}/#app` },
 };
 
+const FRAGEN: [string, string][] = [
+  ["Wie startet eine Schicht in Stundello?", "Mit einem Klick am Einsatzort. Zeit und Standort sind damit erfasst."],
+  ["Was läuft während der Schicht mit?", "Pausen, Momente und Aufgaben laufen in derselben Schicht mit."],
+  ["Was passiert am Ende der Schicht?", "Die Schicht ist dokumentiert und versandbereit. Aus den Stunden wird die Rechnung."],
+  ["Brauche ich einen Demo-Termin?", "Nein. Stundello startet kostenlos im Browser, ohne Verkaufsgespräch und ohne Wartezeit."],
+];
+
 export default function AblaufPage() {
   return (
     <div className={siteScopeClass}>
       <SiteHeader />
-    <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, faqLd(FRAGEN)]) }} />
+        <div className="sbn">
+          <SbnKopf h1={<>So funktioniert es.</>} text="Drei Schritte: vom ersten Klick am Einsatzort bis zur Rechnung aus den Stunden.">
+            <Link href="/register?von=ablauf" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
+            <Link href="/demo-start" className="sbn-link">Demo ansehen</Link>
+          </SbnKopf>
 
-      <PageHero
-        title="So funktioniert es."
-        text="Drei Schritte: vom ersten Klick am Einsatzort bis zur Rechnung aus den Stunden."
-      />
+          <div className="abl">
+            {steps.map((st, i) => (
+              <article key={st.nr} className={`abl-k abl-${st.nr}`}>
+                <div className="abl-tx">
+                  <span className="abl-nr">0{st.nr}</span>
+                  <h2>{st.title}</h2>
+                  <p>{st.text}</p>
+                </div>
+                <div className="abl-bild" aria-hidden>
+                  <i className={`mu mu-${["himmel", "wiese", "sand"][i]}`} />
+                  {i === 0 && <Iphone src="/media/handy/heute.webp" />}
+                  {i === 1 && <Iphone src="/media/handy/aufgaben.webp" />}
+                  {i === 2 && (
+                    <div className="abl-doc">
+                      <b>Stundenzettel</b>
+                      {[["Mo", "06:02–10:04"], ["Di", "06:00–09:58"], ["Mi", "06:01–10:02"]].map(([d, z]) => (<span key={d}><em>{d}</em>{z}</span>))}
+                      <i className="abl-doc-pdf">PDF</i>
+                    </div>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
 
-      <section className="un ab-schritte">
-        <div className="ab-grid">
-          {steps.map((s) => (
-            <article key={s.nr} className="un-schritt">
-              <span className="un-zahl" aria-hidden>{s.nr}</span>
-              <h2 className="ab-h">{s.title}</h2>
-              <p>{s.text}</p>
-            </article>
-          ))}
+          <section className="sbn-sek sbn-los">
+            <div>
+              <h2>Loslegen statt Demo buchen.</h2>
+              <p>Kein Verkaufsgespräch, keine Wartezeit: Stundello startet kostenlos im Browser.</p>
+            </div>
+            <div className="sbn-acts">
+              <Link href="/register" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
+              <Link href="/demo-start" className="sbn-link">Demo ansehen</Link>
+            </div>
+          </section>
+
+          <SbnFragen titel="Häufige Fragen zum Ablauf." fragen={FRAGEN} />
         </div>
-      </section>
-
-      {/* Loslegen — bis 12.12.2026 Sektion der Startseite (Nr. 117). */}
-      <section className="ab-los">
-        <div>
-          <h2 className="ab-los-h">Loslegen statt Demo buchen.</h2>
-          <p>Kein Verkaufsgespräch, keine Wartezeit: Stundello startet kostenlos im Browser.</p>
-        </div>
-        <div className="ab-los-btns">
-          <Link href="/register" className="ab-btn">Kostenlos starten</Link>
-          <Link href="/demo-start" className="ab-btn ab-btn-zwei">Demo ansehen</Link>
-        </div>
-      </section>
-
-      <CtaBand />
-      <SiteFooter />
-    </main>
-    <SiteChat />
+        <CtaBand />
+        <SiteFooter />
+      </main>
+      <SiteChat />
     </div>
   );
 }

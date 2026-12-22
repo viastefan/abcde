@@ -288,7 +288,7 @@ export default function FunktionenPage() {
             loop
             playsInline
             preload="metadata"
-            poster="/media/buero/buero-desktop-poster.jpg"
+            poster="/media/buero/buero-desktop-poster.webp"
             aria-label="Stundello am Rechner im Büro: Heute, Plan, Team und Objekte"
           >
             <source src="/media/buero/buero-desktop-m.mp4" type="video/mp4" media="(max-width: 860px)" />

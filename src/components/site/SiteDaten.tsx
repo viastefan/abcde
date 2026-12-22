@@ -15,7 +15,13 @@ export default function SiteDaten() {
           <Link href="/daten" className="sdt-l">{t("site.sdt.l")}<svg width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden><path d="M1 1l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></Link>
         </div>
         <ul className="sdt-li">
-          {[1, 2, 3].map((n) => (<li key={n}><b>{t(`site.sdt.${n}t`)}</b><span>{t(`site.sdt.${n}p`)}</span></li>))}
+          {[1, 2, 3].map((n) => (
+            <li key={n}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <i><img src={`/icons3d/${["objekte", "dokumente", "zauber"][n - 1]}.png`} alt="" width={28} height={28} loading="lazy" /></i>
+              <span><b>{t(`site.sdt.${n}t`)}</b><em>{t(`site.sdt.${n}p`)}</em></span>
+            </li>
+          ))}
         </ul>
       </div>
     </section>

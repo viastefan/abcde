@@ -1,5 +1,6 @@
 "use client";
 
+import AgentKopieren from "./AgentKopieren";
 import Link from "next/link";
 import Iris from "@/components/Iris";
 import { useT } from "@/lib/i18n/client";
@@ -98,7 +99,7 @@ export default function SiteAven() {
           </div>
         </article>
       </div>
-      <p className="av2-mehr"><Link href="/ki">{t("site.bt.a.link")}<svg width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden><path d="M1 1l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></Link></p>
+      <p className="av2-mehr"><AgentKopieren /><Link href="/ki">{t("site.bt.a.link")}<svg width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden><path d="M1 1l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></Link></p>
     </section>
   );
 }
