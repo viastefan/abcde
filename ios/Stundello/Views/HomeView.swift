@@ -122,7 +122,7 @@ struct HomeView: View {
 
                         // Reihenfolge (Stefan, 15.12.2026): Heute, Aufgaben, Schnellzugriff, Team.
                         // Bringt seinen Abstand selbst mit: ohne Aufgaben bleibt hier keine Lücke.
-                        TasksCard(due: dueTasks, open: openTasks, isLead: isLead, site: selectedSite ?? state.sites.first?.name)
+                        TasksCard(due: dueTasks, open: openTasks, isLead: isLead, site: selectedSite ?? state.sites.first?.name, shown: selectedSite)
                     }
 
                     if state.lens != .client {
@@ -388,6 +388,8 @@ struct TasksCard: View {
     let isLead: Bool
     /// Das auf „Heute" gewählte Objekt, für „Zuerst dran".
     var site: String? = nil
+    /// Das Objekt, das die Schicht-Karte gerade zeigt (dort stehen seine Räume schon).
+    var shown: String? = nil
     @State private var rooms = 0
     /// Jeder Abschnitt auf „Heute" steht nur da, wenn er etwas zu zeigen hat (Stefan, 16.12.2026).
     private var visible: Bool { !due.isEmpty || rooms > 0 }
@@ -406,7 +408,8 @@ struct TasksCard: View {
                     }
                 }
             }
-            RoomsTodayStrip(count: $rooms, at: site)
+            // Vor dem Start stehen die Räume des gezeigten Objekts in der Schicht-Karte; hier dann nur die der anderen.
+            RoomsTodayStrip(count: $rooms, at: state.activeShift == nil && shown != nil ? nil : site, hide: state.activeShift == nil ? shown : nil)
             ForEach(open.prefix(5)) { task in
                 TaskRowView(task: task)
                     .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .bottom).combined(with: .opacity)))
@@ -519,6 +522,8 @@ struct ShiftCard: View {
     let onPause: () -> Void
     let onResume: () -> Void
     let onEnd: () -> Void
+    /// „Woanders starten": sitzt in der Karte direkt unter dem Start (Stefan, 22.12.2026).
+    var onPlace: (() -> Void)? = nil
 
     @ScaledMetric(relativeTo: .largeTitle) private var timerSize: CGFloat = 54
     @ObservedObject private var siteColors = SiteIconStore.shared
@@ -595,13 +600,14 @@ struct ShiftCard: View {
                 Spacer(minLength: 0)
             }
 
+            if let e = upcoming { startsSoon(e) }
+
             if let here = targetName {
                 OnSiteCrew(site: here, overview: overview, own: nil)
             }
 
-            if site != nil {
-                ShiftMapPreview(site: site)
-            }
+            // Was zuerst dran ist, steht direkt bei der Schicht: Räume dieses Objekts nach Priorität.
+            if let here = targetName, fresh == nil, !state.isFree { RoomChips(site: here) }
 
             if let fresh { SiteSetupRows(site: fresh, invitations: invitations) }
 
@@ -620,7 +626,79 @@ struct ShiftCard: View {
             .buttonStyle(PressStyle())
             .disabled(busy)
             .accessibilityLabel(T("Schicht starten"))
+
+            // Unter dem Start: anderes Objekt wählen und der Weg dorthin, nebeneinander und gleich hoch.
+            let canRoute = site.map { ($0.lat ?? 0) != 0 || $0.addressLine != nil } ?? false
+            if onPlace != nil || canRoute {
+                HStack(spacing: 8) {
+                    if let onPlace {
+                        Button { Haptics.tap(); onPlace() } label: { quietKey("mappin.and.ellipse", T("Woanders starten")) }
+                            .buttonStyle(PressStyle())
+                    }
+                    if canRoute {
+                        Button { Haptics.tap(); routeTo(site) } label: { quietKey("location.north.fill", T("Route")) }
+                            .buttonStyle(PressStyle())
+                            .frame(maxWidth: onPlace == nil ? .infinity : 120)
+                    }
+                }
+                .padding(.top, -8)
+            }
+
+            if site != nil {
+                ShiftMapPreview(site: site)
+            }
         }
+    }
+
+    private func quietKey(_ symbol: String, _ title: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol).font(.mark(14, .bold))
+            Text(title).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.85)
+        }
+        .foregroundStyle(Palette.ink)
+        .frame(maxWidth: .infinity, minHeight: 46)
+        .background(Palette.fill, in: Capsule())
+    }
+
+    /// „Beginnt in 1 Std. 20 Min." mit der Dauer daneben: nur heute und nur, solange der Beginn noch bevorsteht.
+    @ViewBuilder private func startsSoon(_ e: ScheduleEntry) -> some View {
+        if e.date == Fmt.dayKey(Date()), let start = ShiftCard.minutes(e.startTime), ShiftCard.soon(start, Date()) {
+            TimelineView(.periodic(from: .now, by: 30)) { ctx in
+                let left = ShiftCard.left(start, ctx.date)
+                if ShiftCard.soon(start, ctx.date) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "clock").font(.mark(14, .bold))
+                        Text(left <= 0 ? T("Beginnt jetzt") : T("Beginnt in %@", ShiftCard.span(left))).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.8)
+                        Spacer(minLength: 6)
+                        if let end = ShiftCard.minutes(e.endTime), end > start {
+                            Text(ShiftCard.span(end - start)).font(.pt(15, .semibold)).lineLimit(1).fixedSize()
+                        }
+                    }
+                    .foregroundStyle(Palette.link)
+                    .padding(.horizontal, 14).frame(minHeight: 42)
+                    .background(Palette.link.opacity(0.10), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
+            }
+        }
+    }
+
+    static func left(_ start: Int, _ now: Date) -> Int {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: now)
+        return start - ((c.hour ?? 0) * 60 + (c.minute ?? 0))
+    }
+    static func soon(_ start: Int, _ now: Date) -> Bool { (-5...(12 * 60)).contains(left(start, now)) }
+
+    /// "HH:MM" → Minuten seit Mitternacht.
+    static func minutes(_ hm: String?) -> Int? {
+        let p = (hm ?? "").split(separator: ":").compactMap { Int($0) }
+        return p.count == 2 ? p[0] * 60 + p[1] : nil
+    }
+
+    /// 80 → „1 Std. 20 Min.", 120 → „2 Std.", 45 → „45 Min."
+    static func span(_ m: Int) -> String {
+        let h = m / 60, r = m % 60
+        if h > 0 && r > 0 { return T("%@ Std. %@ Min.", "\(h)", "\(r)") }
+        return h > 0 ? T("%@ Std.", "\(h)") : T("%@ Min.", "\(r)")
     }
 
     private func nextChip(_ e: ScheduleEntry) -> String {

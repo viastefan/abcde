@@ -2120,3 +2120,11 @@
 "Bestätigt: %@" = "Bestätigt: %@";
 "%d von %d haben gelesen" = "%d von %d haben gelesen";
 "Alle haben gelesen" = "Alle haben gelesen";
+"Alle %@ Räume" = "Alle %@ Räume";
+"Beginnt in %@" = "Beginnt in %@";
+"Beginnt jetzt" = "Beginnt jetzt";
+"%@ Std. %@ Min." = "%@ Std. %@ Min.";
+"%@ Std." = "%@ Std.";
+"%@ Min." = "%@ Min.";
+"Danach" = "Danach";
+"morgen" = "morgen";

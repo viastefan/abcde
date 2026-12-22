@@ -60,11 +60,13 @@ export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
   const today = berlinDateStr(new Date());
   if (q.get("today")) {
-    const out: { site: string; rooms: { id: string; name: string; focus?: string; letter: string; index: number; photo?: string; done: boolean }[] }[] = [];
+    const out: { site: string; total: number; rooms: { id: string; name: string; focus?: string; letter: string; index: number; photo?: string; done: boolean }[] }[] = [];
     for (const company of await companiesOf(me)) {
       if (tarifIdOf(company) === "free") continue;
       const mine = await entriesAt(company.id, me.email);
-      const names = new Map(mine.filter((e) => e.date === today).map((e) => [low(e.label || e.title), e.label || e.title]));
+      const only = (q.get("only") || "").trim();
+      // ?only=<Objekt>: die Schicht-Karte fragt nach genau ihrem Objekt, egal ob heute dort ein Einsatz steht.
+      const names = new Map(only ? [[low(only), only]] : mine.filter((e) => e.date === today).map((e) => [low(e.label || e.title), e.label || e.title]));
       // Auch ohne Einsatz heute steht da, was zuerst dran ist (Stefan, 22.12.2026: „wo ist die Priorität mit dem Raum?"):
       // die laufende Schicht, das Objekt, das die App gerade zeigt (?at=), sonst der nächste geplante Einsatz.
       if (!names.size) {
@@ -77,7 +79,7 @@ export async function GET(req: Request) {
       for (const name of names.values()) {
         const site = await siteIn(company, name);
         const sheet = site ? await getRooms(company, site) : null;
-        if (sheet?.rooms.length) out.push({ site: sheet.siteName, rooms: sheet.rooms.slice(0, 4).map((r, index) => ({ id: r.id, name: r.name, focus: r.focus, letter: letterOf(index), index, photo: r.photos.at(-1)?.url, done: Boolean(r.done[today]) })) });
+        if (sheet?.rooms.length) out.push({ site: sheet.siteName, total: sheet.rooms.length, rooms: sheet.rooms.slice(0, 4).map((r, index) => ({ id: r.id, name: r.name, focus: r.focus, letter: letterOf(index), index, photo: r.photos.at(-1)?.url, done: Boolean(r.done[today]) })) });
       }
     }
     return NextResponse.json({ today, sites: out });

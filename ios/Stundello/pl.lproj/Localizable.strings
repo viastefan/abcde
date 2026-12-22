@@ -1920,3 +1920,11 @@
 "Bestätigt: %@" = "Potwierdzono: %@";
 "%d von %d haben gelesen" = "Przeczytało %d z %d";
 "Alle haben gelesen" = "Wszyscy przeczytali";
+"Alle %@ Räume" = "Wszystkie pomieszczenia: %@";
+"Beginnt in %@" = "Początek za %@";
+"Beginnt jetzt" = "Zaczyna się teraz";
+"%@ Std. %@ Min." = "%@ godz. %@ min";
+"%@ Std." = "%@ godz.";
+"%@ Min." = "%@ min";
+"Danach" = "Potem";
+"morgen" = "jutro";
