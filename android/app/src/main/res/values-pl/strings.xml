@@ -217,6 +217,9 @@
     <string name="location_required_title">Włącz lokalizację</string>
     <string name="location_required_text">Bez lokalizacji zmiana się nie rozpocznie. Twoja firma wymaga jej przy starcie. Zapisywany jest tylko jeden punkt na początku i jeden na końcu.</string>
     <string name="location_required_open">Otwórz ustawienia</string>
+    <string name="location_required_setting">Wymagaj lokalizacji przy starcie zmiany</string>
+    <string name="setting_on">Wł.</string>
+    <string name="setting_off">Wył.</string>
     <string name="icons_setting">Ikony</string>
     <string name="icons_line">Linia</string>
     <string name="icons_3d">3D</string>

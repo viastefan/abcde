@@ -2095,3 +2095,6 @@
 "Zeichen" = "Zeichen";
 "Linie" = "Linie";
 "3D" = "3D";
+"Standort beim Schichtstart verlangen" = "Standort beim Schichtstart verlangen";
+"Angestellte starten eine Schicht nur mit erlaubtem Standort. Erfasst wird ein Punkt beim Start und einer beim Ende." = "Angestellte starten eine Schicht nur mit erlaubtem Standort. Erfasst wird ein Punkt beim Start und einer beim Ende.";
+"Nur in diesem Moment, nie im Hintergrund. Deine Firma verlangt den Standort beim Schichtstart." = "Nur in diesem Moment, nie im Hintergrund. Deine Firma verlangt den Standort beim Schichtstart.";

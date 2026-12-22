@@ -217,6 +217,9 @@
     <string name="location_required_title">Turn on location</string>
     <string name="location_required_text">A shift cannot start without location. Your company requires it at the start. Only one point at the start and one at the end are recorded.</string>
     <string name="location_required_open">Open settings</string>
+    <string name="location_required_setting">Require location at shift start</string>
+    <string name="setting_on">On</string>
+    <string name="setting_off">Off</string>
     <string name="icons_setting">Icons</string>
     <string name="icons_line">Line</string>
     <string name="icons_3d">3D</string>

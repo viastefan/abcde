@@ -2095,3 +2095,6 @@
 "Zeichen" = "Icons";
 "Linie" = "Line";
 "3D" = "3D";
+"Standort beim Schichtstart verlangen" = "Require location at shift start";
+"Angestellte starten eine Schicht nur mit erlaubtem Standort. Erfasst wird ein Punkt beim Start und einer beim Ende." = "Employees can only start a shift with location allowed. One point is recorded at the start and one at the end.";
+"Nur in diesem Moment, nie im Hintergrund. Deine Firma verlangt den Standort beim Schichtstart." = "Only at that moment, never in the background. Your company requires location at shift start.";

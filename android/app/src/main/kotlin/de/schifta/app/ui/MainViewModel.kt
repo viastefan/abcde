@@ -790,6 +790,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         Result.failure(e)
     }
 
+    /** Leitung schaltet die Standort-Pflicht um; danach lädt die Firma neu. */
+    fun setLocationRequired(on: Boolean) {
+        viewModelScope.launch {
+            runCatching { api.setLocationRequired(on) }.onFailure { _messages.trySend(UiText.Res(R.string.error_generic)) }
+            company.refresh()
+        }
+    }
+
     fun say(text: UiText) {
         _messages.trySend(text)
     }

@@ -54,6 +54,10 @@ function memoryCount(key: string, windowMs: number, increment: boolean): number 
 export async function rateLimitOk(key: string, max: number, windowMs: number): Promise<boolean> {
   const limit = Math.max(1, Math.round(max * multiplier()));
   const now = Date.now();
+  // Zweite Bremse im Speicher der Instanz (22.12.2026): Live griff der Zähler aus der Ablage nicht
+  // (44 Abfragen in Folge, nie 429), lokal mit Datei-Ablage schon. Der Zähler hier gilt zusätzlich und
+  // kann nur strenger machen: Ist er über dem Limit, ist Schluss, egal was die Ablage meldet.
+  if (memoryCount(key, windowMs, true) > limit) return false;
   try {
     let allowed = true;
     await updateJson<Counter>(counterPath(key), (current) => {
@@ -64,7 +68,7 @@ export async function rateLimitOk(key: string, max: number, windowMs: number): P
     });
     return allowed;
   } catch {
-    return memoryCount(key, windowMs, true) <= limit;
+    return memoryCount(key, windowMs, false) <= limit;
   }
 }
 
@@ -72,6 +76,7 @@ export async function rateLimitOk(key: string, max: number, windowMs: number): P
 export async function rateLimitCheck(key: string, max: number, windowMs: number): Promise<boolean> {
   const limit = Math.max(1, Math.round(max * multiplier()));
   const now = Date.now();
+  if (memoryCount(key, windowMs, false) >= limit) return false; // zweite Bremse, siehe rateLimitOk
   try {
     const current = await getJson<Counter>(counterPath(key));
     const counter = freshCounter(current, now, windowMs);
@@ -84,6 +89,7 @@ export async function rateLimitCheck(key: string, max: number, windowMs: number)
 /** Einen Fehlschlag zählen (z. B. falsches Passwort). */
 export async function rateLimitHit(key: string, windowMs: number): Promise<void> {
   const now = Date.now();
+  memoryCount(key, windowMs, true); // zweite Bremse zählt immer mit
   try {
     await updateJson<Counter>(counterPath(key), (current) => {
       const counter = freshCounter(current, now, windowMs);
@@ -91,7 +97,7 @@ export async function rateLimitHit(key: string, windowMs: number): Promise<void>
       return counter;
     });
   } catch {
-    memoryCount(key, windowMs, true);
+    /* der Zähler im Speicher steht schon */
   }
 }
 

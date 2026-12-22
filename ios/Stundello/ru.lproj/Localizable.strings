@@ -1895,3 +1895,6 @@
 "Zeichen" = "Значки";
 "Linie" = "Линии";
 "3D" = "3D";
+"Standort beim Schichtstart verlangen" = "Требовать геолокацию при старте смены";
+"Angestellte starten eine Schicht nur mit erlaubtem Standort. Erfasst wird ein Punkt beim Start und einer beim Ende." = "Сотрудники начинают смену только с разрешённой геолокацией. Сохраняется одна точка в начале и одна в конце.";
+"Nur in diesem Moment, nie im Hintergrund. Deine Firma verlangt den Standort beim Schichtstart." = "Только в этот момент, никогда в фоне. Ваша компания требует геолокацию при старте смены.";

@@ -166,6 +166,11 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     /** GET /api/profile — wer bin ich, in welcher Firma. */
     suspend fun profile(): ProfileResponse = call(ProfileResponse.serializer(), "GET", "api/profile")
 
+    /** Leitung: Standort beim Schichtstart für Angestellte verlangen oder nicht (POST /api/company, action update). */
+    suspend fun setLocationRequired(on: Boolean) {
+        raw("POST", "api/company", buildJsonObject { put("action", "update"); put("locationRequired", on) }, emptyMap())
+    }
+
     /** Eigene Angaben ändern: Name, Satz über sich, Telefon. Die Antwort wird nicht gebraucht, das Profil lädt danach neu. */
     suspend fun saveProfile(field: String, value: String) {
         raw("PATCH", "api/profile", buildJsonObject { put(field, value) }, emptyMap())

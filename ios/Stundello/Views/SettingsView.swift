@@ -541,6 +541,13 @@ struct LocationSettingCard: View {
     @ObservedObject var location: LocationManager
     @Environment(\.openURL) private var openURL
     @State private var showIntro = false
+    @EnvironmentObject private var state: AppState
+    @State private var required = true
+
+    private func save(_ on: Bool) async {
+        _ = try? await state.api.raw("POST", "api/company", body: ["action": "update", "locationRequired": on])
+        await state.refreshCompany()
+    }
 
     private var value: String {
         if location.isAllowed { return T("Erlaubt") }
@@ -561,12 +568,27 @@ struct LocationSettingCard: View {
                     RowLabel(symbol: "location.fill", title: T("Beim Start und Ende einer Schicht"), value: value, showsChevron: true)
                 }
                 .buttonStyle(PressStyle())
-                Text(T("Nur in diesem Moment, nie im Hintergrund. Ohne Standort arbeitet die App genauso."))
+                Text(state.mustLocate
+                     ? T("Nur in diesem Moment, nie im Hintergrund. Deine Firma verlangt den Standort beim Schichtstart.")
+                     : T("Nur in diesem Moment, nie im Hintergrund. Ohne Standort arbeitet die App genauso."))
                     .font(Typo.rowSmall)
                     .foregroundStyle(Palette.soft)
                     .padding(.horizontal, 4)
+                // Leitung: Standort beim Schichtstart von Angestellten verlangen (Vorgabe an).
+                if state.lens == .admin, state.company?.company != nil {
+                    Toggle(isOn: Binding(get: { required }, set: { on in required = on; Task { await save(on) } })) {
+                        Text(T("Standort beim Schichtstart verlangen")).font(Typo.row).foregroundStyle(Palette.ink)
+                    }
+                    .tint(Palette.live)
+                    .padding(.horizontal, 4).padding(.top, 6)
+                    Text(T("Angestellte starten eine Schicht nur mit erlaubtem Standort. Erfasst wird ein Punkt beim Start und einer beim Ende."))
+                        .font(Typo.rowSmall)
+                        .foregroundStyle(Palette.soft)
+                        .padding(.horizontal, 4)
+                }
             }
         }
+        .task { required = state.company?.company?.locationRequired ?? true }
         .sheet(isPresented: $showIntro) {
             LocationIntroSheet {
                 showIntro = false
