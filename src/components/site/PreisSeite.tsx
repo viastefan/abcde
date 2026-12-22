@@ -153,8 +153,15 @@ export default function PreisSeite() {
       <p className="ps-netto">{tx("netto")}</p>
 
       <section className="ps-garantie">
-        <h2>{tx("gH", { g: euro(GARANTIE_EUR), m: GARANTIE_MONATE })}</h2>
-        <p>{tx("gT")}</p>
+        <div className="ps-gar-tx">
+          <h2>{tx("gH", { g: euro(GARANTIE_EUR), m: GARANTIE_MONATE })}</h2>
+          <p>{tx("gT")}</p>
+        </div>
+        <ul className="ps-gar-li">
+          {[1, 2, 3].map((n) => (
+            <li key={n}><svg viewBox="0 0 12 12" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg>{t(`site.garantie.${n}t`)}</li>
+          ))}
+        </ul>
       </section>
 
       <section className="ps-regeln">

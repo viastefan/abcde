@@ -123,14 +123,27 @@ export default function UnternehmenPage() {
             </div>
           </section>
 
-          <section className="un-sek un-rein">
-            <h2>Seit 2018. <span>Entdecken, gründen, Stundello.</span></h2>
-            <ol className="un-weg">
+          <section className="un-sek un-story un-rein">
+            <div className="un-story-bild">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/stefan-480w.webp" alt="Stefan Dirnberger, Gründer von Stundello" width={480} height={480} loading="lazy" />
+              <span><b>Stefan Dirnberger</b>Gründer und Inhaber</span>
+            </div>
+            <div className="un-story-tx">
+              <h2>Hallo, wir sind Stundello.</h2>
+              <p>Wir kommen aus der Auftragsarbeit für Betriebe und haben gesehen, wie viel Zeit Reinigungsfirmen mit Zetteln, Listen und Rückfragen verlieren. Daraus ist Stundello entstanden.</p>
+              <p>Heute ist Stundello ein Produkt von Forma SI. Entwicklung und Betreuung verantworten Stefan Dirnberger und Ramon Dehner persönlich. Wer anruft oder schreibt, landet direkt bei uns.</p>
+              <p>Die Daten liegen in Frankfurt. Der Einstieg ist kostenlos und ohne Demo-Termin möglich.</p>
+            </div>
+          </section>
+
+          <section className="un-sek un-reise un-rein">
+            <h2>Unsere Reise bisher.</h2>
+            <ol className="un-zeit">
               {WEG.map((w) => (
                 <li key={w.j}>
                   <span className="un-jahr">{w.j}</span>
-                  <h3>{w.t}</h3>
-                  <p>{w.p}</p>
+                  <div><h3>{w.t}</h3><p>{w.p}</p></div>
                 </li>
               ))}
             </ol>

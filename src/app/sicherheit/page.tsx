@@ -4,6 +4,7 @@ import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
 import { GarantieParagraphen, Marker } from "@/components/Garantie";
+import SicherKette from "@/components/site/SicherKette";
 import { SITE_URL } from "@/lib/siteurl";
 
 
@@ -99,19 +100,7 @@ export default function SicherheitPage() {
         text="Ein Stundenzettel lässt sich nachträglich ändern — das Stundello-Protokoll nicht unbemerkt. Jeder Eintrag ist in eine Prüfkette eingehängt, die jede Veränderung verrät."
       />
 
-      {/* Hash-Kette in drei Schritten */}
-      <section className="mt-20 border-t border-divider pt-14 sm:mt-24">
-        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">So funktioniert die Kette.</h2>
-        <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-          {chain.map((s) => (
-            <div key={s.nr} className="border-t-2 border-inkfix pt-6">
-              <p className="text-[15px] font-bold tabular-nums text-faint">{s.nr}</p>
-              <h3 className="mt-3 text-headline font-bold tracking-tight">{s.title}</h3>
-              <p className="mt-2 text-[15px] leading-[1.55] text-soft">{s.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <SicherKette schritte={chain} />
 
       {/* Garantie — seit 12.12.2026 (17:10 Uhr) ohne eigene Fläche:
           Abschnitt folgt dem Theme-Grund. */}
@@ -142,9 +131,9 @@ export default function SicherheitPage() {
       {/* Die Punkte */}
       <section className="mt-20 border-t border-divider pt-14 sm:mt-24">
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Weitere Schutzmaßnahmen.</h2>
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="skt-punkte mt-12 grid sm:grid-cols-2 lg:grid-cols-3">
           {points.map((p) => (
-            <article key={p.title} className="rounded-card bg-fill p-7">
+            <article key={p.title} className="skt-punkt">
               <h3 className="text-section font-bold tracking-tight">{p.title}</h3>
               <p className="mt-2 text-[15px] leading-[1.55] text-soft">{p.text}</p>
             </article>

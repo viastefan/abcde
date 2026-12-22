@@ -4,6 +4,7 @@ import SiteBento from "@/components/site/SiteBento";
 import SiteNutzen from "@/components/site/SiteNutzen";
 import SiteAven from "@/components/site/SiteAven";
 import SiteBanner from "@/components/site/SiteBanner";
+import SiteVergleich from "@/components/site/SiteVergleich";
 import ScrollFx from "@/components/ScrollFx";
 import { BRAND } from "@/lib/brand";
 import HeroStory, { HeroGrow } from "@/components/HeroStory";
@@ -84,6 +85,7 @@ export default function Home() {
         <HeroWelt />
         <SiteAven />
         <SiteBento />
+        <SiteVergleich />
         <SiteNutzen />
         <SiteBanner />
 

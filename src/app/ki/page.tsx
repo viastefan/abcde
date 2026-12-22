@@ -1,3 +1,4 @@
+import KiRollen from "@/components/site/KiRollen";
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { TARIFE, euro, proKopf } from "@/lib/tarif";
@@ -25,6 +26,7 @@ export default function KiPage() {
       <main className="w-full">
         <KiKopf />
         <KiTag />
+        <KiRollen />
         <AvenIntro titel="site.kx.film" />
         <KiWoche tarif={TARIFE.ultra.name} />
         <KiFaehig />
