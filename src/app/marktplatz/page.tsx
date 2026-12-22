@@ -3,7 +3,9 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
-import SiteRadar from "@/components/site/SiteRadar";
+import MarktBuehne from "@/components/site/MarktBuehne";
+import TeamBand from "@/components/site/TeamBand";
+import Unikat from "@/components/site/Unikat";
 import { SbnFragen, SbnKopf, SbnMehr, faqLd } from "@/components/site/SeitenTeile";
 import { getServerT } from "@/lib/i18n/server";
 
@@ -30,13 +32,12 @@ export default async function MarktplatzPage() {
             <Link href="/demo-start?as=free" className="sbn-link">{t("site.mp.try")}</Link>
           </SbnKopf>
 
-          <div className="mpn-buehne mp is-page site-keep" id="marktplatz"><SiteRadar /></div>
+          <div id="marktplatz"><MarktBuehne /></div>
 
           <section className="sbn-sek mpn-zwei">
             {(["frei", "firma"] as const).map((k) => (
               <article key={k} className="sbn-karte mpn-seite">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/icons3d/bunt/${k === "frei" ? "pokal" : "objekte"}.png`} alt="" width={48} height={48} loading="lazy" />
+                <Unikat name={k === "frei" ? "sonne" : "fenster"} size={44} />
                 <h2>{t(`site.mp.${k}.h`)}</h2>
                 <ol>{[1, 2, 3].map((n) => <li key={n}><i aria-hidden>{n}</i><span><b>{t(`site.mp.${k}.${n}`)}</b>{t(`site.mp.${k}.${n}p`)}</span></li>)}</ol>
                 <Link href={k === "frei" ? "/register?von=marktplatz" : "/register?von=marktplatz-betrieb"} className="mpn-cta">{t(`site.mp.${k}.cta`)}<svg width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden><path d="M1 1l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></Link>
@@ -57,15 +58,7 @@ export default async function MarktplatzPage() {
             </div>
           </section>
 
-          <section className="sbn-sek sbn-los mpn-team">
-            <div>
-              <h2>{t("site.mp.team.h")}</h2>
-              <p>{t("site.mp.team.p")}</p>
-            </div>
-            <div className="sbn-acts">
-              <Link href="/register?von=marktplatz" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">{t("site.mp.join")}</Link>
-            </div>
-          </section>
+          <TeamBand />
 
           <SbnFragen titel={t("site.mp.faq")} fragen={fragen} />
           <SbnMehr links={[["/berufe", t("site.mpn.l1")], ["/preise", t("site.mpn.l2")], ["/ablauf", t("site.hero.more")]]} />

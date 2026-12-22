@@ -75,6 +75,19 @@ Die iPhone- und Android-Änderungen vom 21./22.12. sind gebaut, aber nie auf ein
    seitliches Verrutschen auf „Heute" (iPhone, Ursache unbekannt); Objekt-Foto für Büros ohne Menschen fehlt
    (Stefan liefert Fotos, oder Bild der Adresse bleibt).
 
+## Website: Runde vom 22.12.2026, nachmittags
+
+Gebaut und lokal geprüft (Rechner und Handy, hell; dunkel in Stichproben), **nicht auf einem echten iPhone**:
+- Startseite: Auftakt im Hero (Aven sagt Hallo, dann kommt die Überschrift; die Überschrift ist weiter oben mit
+  `!important` festgenagelt, der Auftakt läuft deshalb über `--hr`/`--hy`), Abschnitt „Gemacht für Menschen" mit Überschrift
+  über dem Kasten, „Aven anhören" als Kugel mit Abspiel-Zeichen (`AvenHoeren.tsx`), Team-Hinweis (`TeamBand.tsx`).
+- Marktplatz: `MarktBuehne.tsx` statt Radar (zwei Ansichten, Beispiele mit Symbolbildern), `TeamBand`.
+- Abschlussbild (`SiteBanner`): drei Fotos im Wechsel; am Handy Foto oben, Text darunter, damit kein Kopf angeschnitten wird.
+- Fuß über die ganze Breite getönt, Newsletter klein. Funktionen: Bühne höher, „Weitere Funktionen" zweispaltig.
+Offen: Docs-Seite, Bilder der Funktionen-Bühne zeigen die ältere App-Ansicht, Texte der Berufe-Karten gegenlesen,
+Aufräumen der Stil-Dateien (ein Versuch, tote Regeln zu streichen, hat `/ki` verändert und wurde zurückgenommen).
+Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie anschneiden.
+
 ## Entschieden (nicht wieder aufmachen)
 
 - Schrift in der App bleibt kräftig. Karten ohne Linien, rund. Farben wie die Website (Navy `#0d1742`, Blau `#0a60e8`).

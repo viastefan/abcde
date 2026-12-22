@@ -14,7 +14,7 @@ export default function SiteBanner() {
   const { t } = useT();
   // Ab und zu das Bild am Laptop statt des Teams (Stefan, 22.12.2026): etwa jeder dritte Aufruf.
   const [bild, setBild] = useState("/photos/team-buero-neu.webp");
-  useEffect(() => { if (Math.random() < 0.34) setBild("/photos/laptop-terrasse.webp"); }, []);
+  useEffect(() => { const z = Math.random(); if (z < 0.3) setBild("/photos/laptop-terrasse.webp"); else if (z < 0.55) setBild("/photos/team-handy.webp"); }, []);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
     const els = Array.from(document.querySelectorAll<HTMLElement>(RV));

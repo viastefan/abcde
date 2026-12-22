@@ -32,7 +32,6 @@ export default function SiteAven() {
         <h2 className="av2-h">{t("site.aven.h1")}</h2>
         <p className="av2-sub">{t("site.av2.sub")}</p>
         <AvenHoeren />
-        <span className="av2-iris" aria-hidden><Iris state={visible ? "generating" : "idle"} size={112} tone="blau" /></span>
       </div>
 
       <div className="av2-gross">
