@@ -27,6 +27,24 @@ Die iPhone- und Android-Änderungen vom 21./22.12. sind gebaut, aber nie auf ein
    Datensicherung (es gibt keinen Sicherungslauf), Verträge mit den US-Anbietern. Der Bericht dazu:
    https://claude.ai/artifact/2Fd6FUVkUGK5E9eW3ZuBu7
 
+## Abrechnung: Stand 22.12.2026, 04:00 Uhr (wichtig vor dem ersten zahlenden Kunden)
+
+- **Live ist die Abrechnung aus.** `GET /api/company/tarif` meldet `abrechnung: false`, der Webhook antwortet 503.
+  Folge laut Code (`api/company/tarif`): Jede Leitung kann ihre Firma ohne Bezahlung auf Plus oder Ultra stellen.
+- Im verbundenen Stripe-Konto (live) gibt es weder die Produkte `schifta_team`/`schifta_ultra` noch einen Webhook noch Abos.
+  Ein Testmodus-Zugang fehlt, deshalb ist **kein einziger Bezahlvorgang geprüft**, auch nicht mit Testkarte.
+- Zum Einschalten (macht Stefan): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_TAX=auto` oder `STRIPE_TAX_RATE`
+  in Vercel; in Stripe einen Webhook auf `https://www.stundello.de/api/billing/webhook` mit den Ereignissen
+  `checkout.session.completed`, `customer.subscription.created|updated|deleted`, `invoice.payment_failed`.
+  Zuerst mit Test-Schlüsseln auf einer Vorschau, dann live.
+- Code-Durchsicht ohne Befund: Schlüssel nur auf dem Server, Webhook nur mit gültiger Unterschrift, der Abo-Stand
+  wird je Meldung frisch geholt (doppelte Zustellung schadet nicht), Preise kommen allein aus `lib/tarif.ts`,
+  buchen darf nur die Leitung der eigenen Firma, Demo-Sitzungen buchen nie.
+- **Neustarter-Rabatt** (`NEUSTART` in `lib/tarif.ts`): 15 % auf Ultra, Code `NEUSTART`, bis 31.01.2027. Gutschein und Code
+  legt `ensureNeustart()` beim ersten Ultra-Checkout an: gilt nur für das Ultra-Produkt (Einrichtung bleibt voll),
+  Dauer „für immer" wie der bisherige Neukunden-Gutschein. **Gegen Stripe ungeprüft** (Aufrufform der
+  Promotion-Codes, Auslesen des eingelösten Rabatts in `percentOff`). Soll er nur 12 Monate gelten: `duration` ändern.
+
 ## Dann: zu bauen
 
 1. **Chat-Ausbau in die Apps bringen.** Im Web und auf dem Server fertig (22.12.2026, geprüft: E2E-Abschnitt 66a,
@@ -46,7 +64,10 @@ Die iPhone- und Android-Änderungen vom 21./22.12. sind gebaut, aber nie auf ein
 3. **Auf Geräten durchklicken**, was nur gebaut ist: Zeichen-Stil Linie/3D (iPhone: Mehr → Darstellung, der Schalter
    läuft über eine eigene `Image(_:)`-Erweiterung in `IconStyle.swift`, ob sie greift, ist ungeprüft), Standort-Pflicht
    und ihr Schalter, Aven-Eintritt mit Doppelschlag und Zweiklang, Linien-Icons in allen Größen, hell und dunkel.
-4. Reste: englische Oberfläche zeigt auf der Geräte-Seite deutsche Wörter; „Suchen"-Pille überlappt Überschriften (iPhone);
+4. **Konten- und Rechte-Prüfung** (Stefans Prompt vom 22.12., 12 Phasen: Rollen-Matrix, Einladungen, Trennung der
+   Firmen, Limits je Tarif) und die **Design-Durchsicht aller Seiten** (Login, Registrierung, Einstellungen,
+   Schriftgrößen) sind nicht angefangen.
+5. Reste: englische Oberfläche zeigt auf der Geräte-Seite deutsche Wörter; „Suchen"-Pille überlappt Überschriften (iPhone);
    seitliches Verrutschen auf „Heute" (iPhone, Ursache unbekannt); Objekt-Foto für Büros ohne Menschen fehlt
    (Stefan liefert Fotos, oder Bild der Adresse bleibt).
 
