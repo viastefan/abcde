@@ -3,6 +3,7 @@ import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import { rateLimitOk } from "@/lib/ratelimit";
 import { currentUser } from "@/lib/session";
+import { BRAND_VOICE } from "@/lib/voice";
 
 /**
  * Avens Stimme über ElevenLabs (Stefan, 22.12.2026). Nur an, wenn `ELEVENLABS_API_KEY` gesetzt ist;
@@ -20,15 +21,10 @@ export const maxDuration = 30;
 
 const key = () => process.env.ELEVENLABS_API_KEY?.trim() || "";
 const API = "https://api.elevenlabs.io/v1";
-/**
- * Avens Stimme: „Leon – Friendly German Creator" aus der ElevenLabs-Bibliothek, von Stefan am 22.12.2026
- * nach einer Hörprobe gewählt (Modell eleven_v4, ohne eigene Einstellungen, genau wie in der Probe).
- * Andere Stimme: ELEVENLABS_VOICE_ID setzen. Anderes Modell: ELEVENLABS_MODEL.
- */
-const DEFAULT_VOICE = "KJGvwDt0zADAAvDmMQEN";
-const voiceId = () => process.env.ELEVENLABS_VOICE_ID?.trim() || DEFAULT_VOICE;
-/** Nimmt die Schnittstelle das neue Modell nicht an, spricht das bewährte. Was zuletzt ging, wird zuerst versucht. */
-const MODELS = ["eleven_v4", "eleven_multilingual_v2"];
+/** Avens Stimme ist die Markenstimme (lib/voice.ts). Abweichen nur über ELEVENLABS_VOICE_ID / ELEVENLABS_MODEL. */
+const voiceId = () => process.env.ELEVENLABS_VOICE_ID?.trim() || BRAND_VOICE.voiceId;
+const MODELS: string[] = [...BRAND_VOICE.models];
+/** Was zuletzt ging, wird zuerst versucht. */
 let goodModel = "";
 
 /** Ob die Stimme eingerichtet ist. So fragt die Seite einmal, statt bei jedem Satz zu scheitern. */
