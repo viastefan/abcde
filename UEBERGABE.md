@@ -108,3 +108,11 @@ Die iPhone- und Android-Änderungen vom 21./22.12. sind gebaut, aber nie auf ein
 
 - Erledigt: „Woanders starten" immer sichtbar (iPhone), „Zuerst dran" auch ohne Einsatz heute (Server, Web, iPhone), Schnellzugriff im Mehr-Reiter (iPhone), eigenes Büro-Bild, Formular-Zeichen neu, Standort im Einsatz für die Leitung (Web) samt Hinweis „Nicht am Objekt".
 - Offen: Beanstandungen (neu, noch nicht gebaut: Leitung oder Team meldet, Objekt/Raum, Foto, zuständig, Stand offen/in Arbeit/erledigt). Schicht-Container auf „Heute" nach dem gezeigten Vorschlag, sobald Stefan ihn freigibt. „Standort im Einsatz" in iPhone- und Android-App. Räume und Prioritäten fehlen in der Android-App ganz. Profilkarte sitzt im Profil (iPhone), auf Sichtbarkeit prüfen.
+
+### Chat in den Apps (Bericht des App-Durchgangs, 22.12.2026)
+
+- Gebaut und kompiliert auf iPhone und Android: Antworten mit Zitat, Sprachnachrichten (AAC/.m4a, höchstens 300 s), Ansagen mit Lesebestätigung. Auf keinem echten Gerät gesehen; vom iPhone gibt es keine Bilder, von Android nur helle Emulator-Bilder.
+- Offen: Geräte-Durchgang hell und dunkel mit Leitung und Mitarbeiter. WebM-Aufnahmen aus dem Browser spielt das iPhone nicht (nur Hinweis „Im Browser anhören"). Unbestätigte Ansagen zählen nicht in den Punkt an der Tab-Leiste. Android: Balken der Sprachnachricht ohne Springen. „Antwort an Du" müsste in Web und Apps zu „dich" werden.
+- Play Store: `RECORD_AUDIO` ist neu. Vor der nächsten Einreichung „Audio: Sprachaufnahmen" im Formular Datensicherheit eintragen und Sprachnachrichten in der Datenschutzerklärung nennen (steht in `android/STORE.md`).
+- Android-Emulatoren (Stand 6a48e4f8): „bauen" grün; 26 rot (alt: „Choose a site"), 30 rot (Demo-Anmeldung als Mitarbeiter endet mit „Bitte melde dich neu an.", Ursache offen, passt zu den wackeligen Demo-Räumen), 34 rot (Leitungs-Rundgang bricht in den eingebetteten Web-Bereichen ab). Keiner der drei scheitert im Chat.
+- Der iPhone-Workflow scheitert zeitweise ohne Build, weil kein macOS-Runner zugeteilt wird; neu starten hilft.
