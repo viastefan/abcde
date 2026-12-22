@@ -7824,3 +7824,63 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 /* 22.12. Ladezeit: Abschnitte unter dem ersten Bildschirm erst berechnen, wenn sie in die Nähe kommen. */
 .site-scope main > :is(.av2, .bt, .vg, .uz, .sdt, .nz, .welt), .site-scope :is(.kr, .kq4, .abl-k, .sbn-sek) { content-visibility: auto; contain-intrinsic-size: auto 800px; }
 .site-scope .site-foot { content-visibility: auto; contain-intrinsic-size: auto 760px; }
+
+/* ===== 22.12. 03:18 Stefan: ein Schriftsystem für alle Seiten (Maße wie superchat.de), ruhigere Gewichte, breitere Inhalte, kleinere Bilder ===== */
+.site-scope { --site-t: 16px; --ty-t1: 18px; --ty-t2: 15px; --t-lead: 18px; --t-text: 16px; --t-klein: 15px; }
+/* Fließtext: normal statt halbfett */
+.site-scope main :where(p, li, dd, figcaption, blockquote, summary):not(.site-keep *):not(.site-keep) { font-weight: 400; line-height: 1.5; }
+/* Einleitung unter der H1 */
+html.is-sub:not(#_):not(#__):not(#___):not(#____) .site-scope main h1 + p, html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(.un-lead, .sbn-kopf > p) { font-size: 18px !important; line-height: 26px !important; font-weight: 500 !important; letter-spacing: 0 !important; color: var(--sx-mut) !important; }
+/* Hero-Text der Startseite */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main :is(.hero-sub, .hero-with, .hero-aven-line, p:has(> .hero-aven)), html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .hero-stage .hero-sub { font-size: 18px !important; line-height: 26px !important; font-weight: 500 !important; letter-spacing: 0 !important; color: var(--sx-mut) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .hero-stage .hero-sub :is(.hero-sub-b, .hero-with-l, .hero-with-i, span) { font-size: 18px !important; line-height: 26px !important; font-weight: 500 !important; color: var(--sx-ink) !important; }
+/* Kästen: Titel 18/24, Text 15/22 */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main :is(article:not(:has(h1)), li, details, .bt-box, .av2-sp, .un-karte, .un-schritt, .un-mensch, .wx-card, .rounded-card, [class*="karte"], [class*="-card"], [class*="tile"]) :is(h3, h4) { font-size: 18px !important; line-height: 24px !important; font-weight: 600 !important; letter-spacing: -.01em !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(article:not(:has(h1)), .bt-box, .av2-sp, .un-karte, .un-schritt, .un-person, .un-weg, .un-mensch, .wx-card, .rounded-card, .sbn-karte, .skt-punkt, [class*="karte"], [class*="-card"], [class*="tile"]) :is(p, dd) { font-size: 15px !important; line-height: 22px !important; font-weight: 400 !important; letter-spacing: 0 !important; color: var(--sx-mut) !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(.un-text, .un-netzzeile, .welt-big, .welt-text p, .nz-tx p, .sdt-tx p, .vg-z p, .kr-p, .abl-tx p, .sbn-lead, .sbn-los p, .hxg p) { font-size: 16px !important; line-height: 24px !important; font-weight: 400 !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(.welt-big, .welt-text p) { color: var(--sx-mut) !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .un-fakten :is(dd, dt) { font-size: 15px !important; line-height: 22px !important; font-weight: 500 !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .un-fakten dt { font-weight: 400 !important; color: var(--sx-soft) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .nz-tx h3 { font-size: 24px !important; line-height: 30px !important; }
+
+/* Zeichen im Hero: Uhr und Besen gleich groß, mittig zwischen den Wörtern */
+html:not(#_):not(#__):not(#___) .site-scope .hbd { display: inline-flex !important; align-items: center; gap: .1em; margin: 0 .2em !important; vertical-align: -.1em !important; width: auto !important; height: auto !important; position: relative; }
+html:not(#_):not(#__):not(#___) .site-scope .hbd :is(.hbd-uhr, .hbd-mop) { position: static !important; display: block; width: .86em !important; height: .86em !important; margin: 0 !important; transform: none !important; inset: auto !important; flex: none; }
+
+/* Inhalte so breit wie Startseite und Fuß: 1232 px */
+html:not(#_):not(#__) .site-scope main[class*="max-w-6xl"], html:not(#_):not(#__) .site-scope main > div[class*="max-w-6xl"] { max-width: 1312px !important; }
+
+/* Kopf der Unterseiten (PageHero) */
+.site-scope .sbn-kopf-ph { padding-bottom: clamp(28px, 4vw, 48px); }
+.site-scope .sbn-kopf-ph > :not(h1):not(p) { margin-top: 10px; }
+
+/* Menü: Bild rechts füllt die Höhe */
+html:not(#_):not(#__):not(#___) .site-scope .nav-mg-karte { align-self: stretch; height: 100%; }
+html:not(#_):not(#__) .site-scope .nav-mg-karte img { aspect-ratio: auto !important; flex: 1 1 auto; min-height: 200px; height: 0; object-position: center !important; }
+
+/* Unternehmen: Karte im Kopf, Bilder nie riesig */
+@media (min-width: 961px) { html:not(#_):not(#__):not(#___) .site-scope main section.un-kopf { display: grid !important; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 48px; align-items: center; } }
+.site-scope .un-dach { max-width: 460px; width: 100%; justify-self: center; margin: 0; }
+@media (max-width: 960px) { .site-scope .un-dach { max-width: 320px; margin: 28px auto 0; } }
+html:not(#_):not(#__):not(#___) .site-scope main .un-team3 { grid-template-columns: repeat(auto-fill, minmax(0, 260px)) !important; gap: 16px !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .un-mensch { border: 1px solid var(--sx-line); border-radius: 12px; padding: 10px 10px 16px; background: var(--sx-card); }
+html:not(#_):not(#__):not(#___) .site-scope main .un-mensch img { border-radius: 8px !important; aspect-ratio: 1 / 1 !important; margin-bottom: 12px !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .un-mensch :is(h3, p) { padding: 0 6px; }
+html:not(#_):not(#__) .site-scope .un-story { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }
+html:not(#_):not(#__) .site-scope .un-story-bild { aspect-ratio: 1 / 1; }
+html:not(#_):not(#__) .site-scope main :is(.un-karte, .un-schritt) { border-radius: 12px !important; }
+@media (max-width: 760px) { html:not(#_):not(#__) .site-scope .un-story { grid-template-columns: minmax(0, 1fr); } html:not(#_):not(#__) .site-scope .un-story-bild { max-width: 300px; } html:not(#_):not(#__):not(#___) .site-scope main .un-team3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+
+/* Schriftsystem, zweiter Teil: Maße an der Quelle setzen und Fließtext überall auf normales Gewicht. */
+html:not(#_) .site-scope.site-scope { --site-t: 16px; --ty-t1: 18px; --ty-t2: 15px; --site-h3: 18px; }
+.site-scope main :where(p, li, dd, summary, figcaption, blockquote):where(:not(.site-keep *)) { font-weight: 400 !important; }
+html:not(#_):not(#__) .site-scope main details > summary { font-size: 16px !important; line-height: 22px !important; font-weight: 600 !important; }
+html:not(#_):not(#__) .site-scope main details > :is(p, div) { font-size: 15px !important; line-height: 22px !important; color: var(--sx-mut) !important; }
+html:not(#_):not(#__) .site-scope .ps-gar-li li, html:not(#_):not(#__) .site-scope .uz-steps b { font-weight: 600 !important; }
+html:not(#_):not(#__):not(#___) .site-scope main :is(.lv-copy p, .fs-text) { font-size: 18px !important; line-height: 26px !important; font-weight: 500 !important; color: var(--sx-mut) !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .mk-count p { font-weight: 600 !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(.site-keep, details, [class*="faq"], .fq) :is(p, li, dd):not([class*="finale"]):not(.docs-ask-h) { font-weight: 400 !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(.site-keep, details) summary { font-weight: 600 !important; }
+html:not(#_):not(#__):not(#___) .site-scope main :is(.gr-facts li, .gr-blocks p, .gr-law p) { font-size: 15px !important; line-height: 22px !important; }
+html:not(#_):not(#__):not(#___) .site-scope .hbd { margin: 0 .04em !important; gap: .06em; }
+html:not(#_):not(#__):not(#___) .site-scope .hbd :is(.hbd-uhr, .hbd-mop) { width: .9em !important; height: .9em !important; }

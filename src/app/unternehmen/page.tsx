@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import SiteNav from "@/components/SiteNav";
+import DachMap from "@/components/DachMap";
 import SiteChat from "@/components/SiteChat";
 import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
 import { SITE_URL } from "@/lib/siteurl";
@@ -104,6 +105,7 @@ export default function UnternehmenPage() {
                 <a href="#team" className="site-arrow-link">Das Team <span aria-hidden>→</span></a>
               </div>
             </div>
+            <DachMap className="un-dach" />
           </section>
 
           <ul className="un-band" aria-label="Auf einen Blick">

@@ -169,12 +169,12 @@ export function PageHero({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="pt-16 sm:pt-24">
+    <section className="sbn-kopf sbn-kopf-ph">
       {media}
-      <h1 className="max-w-4xl">
+      <h1>
         {title}
       </h1>
-      <p className="mt-6 max-w-2xl text-soft">{text}</p>
+      <p>{text}</p>
       {children}
     </section>
   );
