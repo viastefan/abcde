@@ -55,8 +55,8 @@ final class VoiceRecorder: ObservableObject {
                     try? await Task.sleep(nanoseconds: 250_000_000)
                     guard let self, self.on, let r = self.recorder else { return }
                     let now = Int(r.currentTime.rounded(.down))
-                    if now != self.secs { self.secs = min(now, Self.most) }
-                    if now >= Self.most { self.full = true; return }
+                    if now != self.secs { self.secs = min(now, VoiceRecorder.most) }
+                    if now >= VoiceRecorder.most { self.full = true; return }
                 }
             }
             return nil
@@ -76,7 +76,7 @@ final class VoiceRecorder: ObservableObject {
         // Unter einer Sekunde war es ein Versehen.
         guard keep, length >= 0.7, let data = try? Data(contentsOf: url), !data.isEmpty else { return nil }
         let file = ChatDraftFile(name: "Sprachnachricht.m4a", type: "audio/mp4", data: data, thumb: nil)
-        return (file, min(Self.most, max(1, Int(length.rounded()))))
+        return (file, min(VoiceRecorder.most, max(1, Int(length.rounded()))))
     }
 
     private func release() {
