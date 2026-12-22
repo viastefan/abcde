@@ -159,7 +159,7 @@ async function loadShared(company: Company, me: StoredUser): Promise<Shared> {
   const people = [owner, ...members.filter((m) => norm(m.email) !== norm(owner.email))];
   // Dasselbe Bild wie überall: eigenes Foto, Straßenbild, sonst passend zur Branche.
   const images = new Map<string, string | undefined>((company.sites || []).map((x) => [norm(x.name), x.address || x.street ? stockFor(x.name) : undefined]));
-  for (const r of siteRecords) images.set(norm(r.name), shownImage(r));
+  for (const r of siteRecords) images.set(norm(r.name), shownImage(r, Boolean(images.get(norm(r.name)))));
   return { plans, tasks, inspections, absences, people, images };
 }
 
