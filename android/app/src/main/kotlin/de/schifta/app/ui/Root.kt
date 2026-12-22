@@ -76,6 +76,7 @@ import de.schifta.app.ui.admin.OverviewScreen
 import de.schifta.app.ui.auth.AuthFlow
 import de.schifta.app.ui.aven.AvenScreen
 import de.schifta.app.ui.aven.ConnectScreen
+import de.schifta.app.ui.chat.AnnouncementsPage
 import de.schifta.app.ui.chat.ChatListScreen
 import de.schifta.app.ui.chat.ChatThreadPage
 import de.schifta.app.ui.components.LoadingBox
@@ -185,6 +186,7 @@ private object Routes {
     fun area(area: Area) = "area/" + area.key
     const val CHAT = "chat/{email}"
     fun chat(email: String) = "chat/" + android.net.Uri.encode(email)
+    const val ANNOUNCEMENTS = "ansagen"
 }
 
 @Composable
@@ -236,6 +238,7 @@ private fun Pages(vm: MainViewModel, profile: ProfileResponse, demo: Boolean, na
             val email = entry.arguments?.getString("email").orEmpty()
             ChatThreadPage(vm, email = email, myEmail = me.email, onClose = close)
         }
+        composable(Routes.ANNOUNCEMENTS) { AnnouncementsPage(vm, onClose = close) }
     }
 }
 
@@ -313,10 +316,10 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
                         TodayScreen(vm, profile, onSettings = { show(Tab.MORE) }, onInbox = onInbox, onTasks = { show(Tab.TASKS) }, onArea = onArea, onAven = { go(Routes.AVEN) })
                     }
                     Tab.TASKS -> TasksScreen(vm, isLead = me.isLead)
-                    Tab.TEAM -> TeamScreen(vm, myEmail = me.email, onChat = onChat)
+                    Tab.TEAM -> TeamScreen(vm, myEmail = me.email, onChat = onChat, onAnnouncements = { go(Routes.ANNOUNCEMENTS) })
                     Tab.SITES -> SitesScreen(vm, onSite = { id -> go(Routes.site(id)) }, onAll = { onArea(Area.OBJECTS) })
                     Tab.PLAN -> PlanScreen(vm)
-                    Tab.CHAT -> ChatListScreen(vm, isLead = me.isLead, onChat = onChat)
+                    Tab.CHAT -> ChatListScreen(vm, isLead = me.isLead, onChat = onChat, onAnnouncements = { go(Routes.ANNOUNCEMENTS) })
                     Tab.MORE -> SettingsPage(vm, profile, demo, onClose = null, onTimes = { go(Routes.TIMES) }, onInbox = onInbox, onArea = onArea, onAven = { go(Routes.AVEN) }, onConnect = { go(Routes.CONNECT) })
                 }
             }

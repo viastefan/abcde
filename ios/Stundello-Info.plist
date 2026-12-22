@@ -29,7 +29,7 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Stundello erfasst deinen Standort nur beim Start und Ende einer Schicht und bei Momenten, denen du ihn ausdrücklich hinzufügst — so steht der Einsatzort mit auf dem Bericht.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Stundello hört nur zu, wenn du mit Aven sprichst. Es wird keine Aufnahme gespeichert.</string>
+	<string>Stundello nutzt das Mikrofon nur, wenn du mit Aven sprichst oder im Chat eine Sprachnachricht aufnimmst.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Damit Aven versteht, was du sagst, wandelt Apple deine Worte in Text um.</string>
 	<key>UIApplicationSceneManifest</key>

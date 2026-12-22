@@ -272,6 +272,11 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
   beginnen bei 3rem auf einer Linie mit dem Plus (`pages.css`, Abschnitt „Desktop-Feinschliff"). Der Aven-Knopf unten
   rechts ist nur die Kugel, ohne Fläche. Der Kopf der Seitenleiste passt sich der Breite an (`.sb-headbox`,
   Container-Abfrage): erst weicht die Lampe, dann der Zurück-Knopf.
+- **Markenstimme** (Stefan, 22.12.2026: „Stimme muss sich durchziehen, von Website über Instagram-Werbung bis App"):
+  überall „Leon – Friendly German Creator" von ElevenLabs, Stimm-ID `KJGvwDt0zADAAvDmMQEN`, Modell `eleven_v4`,
+  ohne eigene Stimm-Einstellungen. Eine Quelle: `src/lib/voice.ts`. Gilt für Aven in der App (`api/aven/speak`,
+  nur mit `ELEVENLABS_API_KEY`), für Erklärvideos auf der Website und für Werbeclips. Keine andere Stimme,
+  auch nicht Stefans geklonte, ohne dass er es sagt.
 - **Tarif-Farben** (22.12.2026): Plus ruhig blau (`#1a66e8`), Ultra im Marken-Verlauf (`--st-dark`), wie auf der
   Website. Neustarter-Rabatt: `NEUSTART` in `lib/tarif.ts` (15 %, bis 31.01.2027, Code an der Stripe-Kasse).
   Die Kasse gibt es nur mit `STRIPE_SECRET_KEY`; ohne ihn wird der Tarif nur gemerkt, nichts abgerechnet.

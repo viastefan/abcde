@@ -3,7 +3,8 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
-import SiteMarkt from "@/components/site/SiteMarkt";
+import SiteRadar from "@/components/site/SiteRadar";
+import { SbnFragen, SbnKopf, SbnMehr, faqLd } from "@/components/site/SeitenTeile";
 import { getServerT } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -11,35 +12,44 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t("site.mp.metaTitle")} | ${BRAND.name}`, description: t("site.mp.metaDesc"), alternates: { canonical: "/marktplatz" } };
 }
 
-/** Marktplatz (Stefan, 15.12.2026): Aufträge für Selbstständige, Hilfe für Betriebe. */
+/**
+ * Marktplatz (Stefan, 22.12.2026): neu im System der Unterseiten gebaut. Kopf, Radar als Bühne,
+ * zwei Seiten als einzelne Kästen, Ablauf in vier Kästen, Team, Fragen. Texte unverändert aus site.mp.*.
+ */
 export default async function MarktplatzPage() {
   const { t } = await getServerT();
-  const faq = [1, 2, 3, 4, 5].map((n) => ({ q: t(`site.mp.q${n}`), a: t(`site.mp.a${n}`) }));
-  const ld = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) };
+  const fragen = [1, 2, 3, 4, 5].map((n) => [t(`site.mp.q${n}`), t(`site.mp.a${n}`)] as [string, string]);
   return (
     <div className={siteScopeClass}>
       <SiteHeader />
-      <main className="w-full">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-        <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
-          <SiteMarkt page />
+      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd(fragen)) }} />
+        <div className="sbn mpn">
+          <SbnKopf h1={<>{t("site.mp.h")} <span className="mpn-soft">{t("site.mp.hp")}</span></>} text={t("site.mp.p")}>
+            <Link href="/register?von=marktplatz" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">{t("site.mp.join")}</Link>
+            <Link href="/demo-start?as=free" className="sbn-link">{t("site.mp.try")}</Link>
+          </SbnKopf>
 
-          <section className="mp-two site-keep">
+          <div className="mpn-buehne mp is-page site-keep" id="marktplatz"><SiteRadar /></div>
+
+          <section className="sbn-sek mpn-zwei">
             {(["frei", "firma"] as const).map((k) => (
-              <div key={k} className={`mp-side is-${k}`}>
+              <article key={k} className="sbn-karte mpn-seite">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/icons3d/bunt/${k === "frei" ? "pokal" : "objekte"}.png`} alt="" width={48} height={48} loading="lazy" />
                 <h2>{t(`site.mp.${k}.h`)}</h2>
-                <ol>{[1, 2, 3].map((n) => <li key={n}><b>{t(`site.mp.${k}.${n}`)}</b>{t(`site.mp.${k}.${n}p`)}</li>)}</ol>
-                <Link href={k === "frei" ? "/register?von=marktplatz" : "/register?von=marktplatz-betrieb"}>{t(`site.mp.${k}.cta`)}</Link>
-              </div>
+                <ol>{[1, 2, 3].map((n) => <li key={n}><i aria-hidden>{n}</i><span><b>{t(`site.mp.${k}.${n}`)}</b>{t(`site.mp.${k}.${n}p`)}</span></li>)}</ol>
+                <Link href={k === "frei" ? "/register?von=marktplatz" : "/register?von=marktplatz-betrieb"} className="mpn-cta">{t(`site.mp.${k}.cta`)}<svg width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden><path d="M1 1l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></Link>
+              </article>
             ))}
           </section>
 
-          <section className="un mp-ablauf">
-            <h2>{t("site.mp.ab.h")} <span>{t("site.mp.ab.hs")}</span></h2>
-            <div className="un-grid4">
+          <section className="sbn-sek">
+            <h2>{t("site.mp.ab.h")} <span className="mpn-soft">{t("site.mp.ab.hs")}</span></h2>
+            <div className="sbn-k3 mpn-vier">
               {[1, 2, 3, 4].map((n) => (
-                <article key={n} className="un-schritt">
-                  <span className="un-zahl" aria-hidden>{n}</span>
+                <article key={n} className="sbn-karte">
+                  <span className="mpn-zahl" aria-hidden>{n}</span>
                   <h3>{t(`site.mp.ab.s${n}`)}</h3>
                   <p>{t(`site.mp.ab.s${n}p`)}</p>
                 </article>
@@ -47,19 +57,21 @@ export default async function MarktplatzPage() {
             </div>
           </section>
 
-          <section className="mp-team site-keep">
-            <div className="mp-faces" aria-hidden><i /><i /><i /><i /></div>
-            <h2>{t("site.mp.team.h")} <span>{t("site.mp.team.p")}</span></h2>
+          <section className="sbn-sek sbn-los mpn-team">
+            <div>
+              <h2>{t("site.mp.team.h")}</h2>
+              <p>{t("site.mp.team.p")}</p>
+            </div>
+            <div className="sbn-acts">
+              <Link href="/register?von=marktplatz" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">{t("site.mp.join")}</Link>
+            </div>
           </section>
 
-          <section className="mp-faq site-keep">
-            <h2>{t("site.mp.faq")}</h2>
-            {faq.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
-          </section>
-
-          <CtaBand />
-          <SiteFooter />
+          <SbnFragen titel={t("site.mp.faq")} fragen={fragen} />
+          <SbnMehr links={[["/berufe", t("site.mpn.l1")], ["/preise", t("site.mpn.l2")], ["/ablauf", t("site.hero.more")]]} />
         </div>
+        <CtaBand />
+        <SiteFooter />
       </main>
       <SiteChat />
     </div>

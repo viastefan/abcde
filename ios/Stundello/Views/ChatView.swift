@@ -10,6 +10,8 @@ struct ChatListView: View {
     @State private var loaded = false
     @ObservedObject private var safety = ChatSafety.shared
     @State private var askBlock: ChatPerson?
+    /// Ansagen der Leitung: erste Zeile der Liste, kein eigener Reiter.
+    @State private var ann: AnnData?
 
     private var visible: [ChatConversation] { conversations.filter { !safety.isBlocked($0.person.email) } }
 
@@ -33,6 +35,10 @@ struct ChatListView: View {
                     }
                     // Beim Laden nie eine leere Seite: ruhige Platzhalter statt schwarzer Fläche.
                     if !loaded && conversations.isEmpty { SkeletonCards(count: 5, height: 84) }
+                    if let ann, ann.shown {
+                        NavigationLink { AnnouncementsView() } label: { AnnouncementsRow(data: ann) }
+                            .buttonStyle(PressStyle())
+                    }
                     ChatReportsSection()
                     if visible.contains(where: \.person.isRoom) { SectionTitle(text: T("Gruppen")) }
                     ForEach(visible.sorted { $0.person.isRoom && !$1.person.isRoom }) { convo in
@@ -82,6 +88,9 @@ struct ChatListView: View {
         if !loaded, let cached = state.api.cached(ChatOverview.self, key: "chat") {
             conversations = cached.conversations?.items ?? []
         }
+        if ann == nil { ann = state.api.cached(AnnData.self, key: "chat-ansagen") }
+        // Die Zeile „Ansagen" kommt dazu, sobald sie da ist; die Liste wartet nicht auf sie.
+        Task { if let fresh: AnnData = try? await state.api.get("api/chat/ansagen", cacheKey: "chat-ansagen") { ann = fresh } }
         do {
             let res: ChatOverview = try await state.api.get("api/chat", cacheKey: "chat")
             let fresh = res.conversations?.items ?? []
@@ -160,6 +169,13 @@ struct ChatThreadView: View {
     @State private var askBlock: ChatPerson?
     /// Letzte Gruppen-Nachricht, die schon als gelesen gemeldet ist.
     @State private var readUpTo: String?
+    /// Nachricht, auf die gerade geantwortet wird.
+    @State private var reply: ChatMessage?
+    /// Kurz hervorgehoben, nachdem ein Zitat dorthin gesprungen ist.
+    @State private var flash: String?
+    @StateObject private var voice = VoiceRecorder()
+    /// Dauer je aufgenommener Sprachnachricht, solange sie noch nicht gesendet ist.
+    @State private var voiceSecs: [UUID: Int] = [:]
     @FocusState private var composerFocused: Bool
 
     private var myEmail: String { state.me?.email.lowercased() ?? "" }
@@ -175,7 +191,7 @@ struct ChatThreadView: View {
                         intro
                     }
                     ForEach(messages) { message in
-                        bubble(message)
+                        bubble(message) { id in jump(id, proxy) }
                             .id(message.id)
                     }
                 }
@@ -193,7 +209,14 @@ struct ChatThreadView: View {
         .navigationTitle(person.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { state.hideSearch = true }
-        .onDisappear { state.hideSearch = false }
+        .onDisappear {
+            state.hideSearch = false
+            // Wer geht, nimmt nichts mehr auf und hört nichts mehr.
+            _ = voice.stop(keep: false)
+            VoicePlayer.shared.stop()
+        }
+        // Fünf Minuten sind voll: die Aufnahme geht von selbst raus.
+        .onChange(of: voice.full) { _, full in if full { sendVoice() } }
         .toolbar {
             if !person.isRoom, !blocked {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -235,6 +258,9 @@ struct ChatThreadView: View {
 
     /// Kopieren und Melden, an Text, Bildern und Standort gleich.
     @ViewBuilder private func menu(_ message: ChatMessage, mine: Bool) -> some View {
+        if message.removedAt == nil, !blocked, safety.rules {
+            Button { startReply(message) } label: { Label(T("Antworten"), systemImage: "arrowshape.turn.up.left") }
+        }
         if let t = message.body, !t.isEmpty {
             Button { UIPasteboard.general.string = t } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") }
         }
@@ -243,7 +269,7 @@ struct ChatThreadView: View {
         }
     }
 
-    private func bubble(_ message: ChatMessage) -> some View {
+    private func bubble(_ message: ChatMessage, jump: @escaping (String) -> Void) -> some View {
         let mine = message.fromEmail?.lowercased() == myEmail
         return VStack(alignment: mine ? .trailing : .leading, spacing: 4) {
             if person.isRoom, !mine {
@@ -252,6 +278,7 @@ struct ChatThreadView: View {
                     Text(message.fromName?.split(separator: " ").first.map(String.init) ?? "").font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
                 }
             }
+            if let quote = message.replyTo, message.removedAt == nil { ChatQuote(quote: quote, mine: mine) { jump(quote.id) } }
             if let list = message.files?.items, !list.isEmpty { ChatFileList(files: list, mine: mine).contextMenu { menu(message, mine: mine) } }
             if let place = message.place { ChatPlaceCard(place: place, name: message.fromName ?? T("Standort")).contextMenu { menu(message, mine: mine) } }
             if message.removedAt != nil { Text(T("Nachricht entfernt")).font(Typo.body).foregroundStyle(Palette.faint).padding(.horizontal, 16).padding(.vertical, 11).background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous)) }
@@ -269,6 +296,39 @@ struct ChatThreadView: View {
         }
         .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
         .padding(mine ? .leading : .trailing, 44)
+        .padding(.vertical, 4)
+        .background(Palette.fill.opacity(flash == message.id ? 1 : 0), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .padding(.vertical, -4)
+    }
+
+    /// Vom Zitat zum Original, wenn es im geladenen Verlauf steht.
+    private func jump(_ id: String, _ proxy: ScrollViewProxy) {
+        guard messages.contains(where: { $0.id == id }) else { return }
+        withAnimation(.schifta) { proxy.scrollTo(id, anchor: .center) }
+        withAnimation(.soft) { flash = id }
+        Task {
+            try? await Task.sleep(nanoseconds: 1_400_000_000)
+            if flash == id { withAnimation(.soft) { flash = nil } }
+        }
+    }
+
+    private func startReply(_ message: ChatMessage) {
+        Haptics.tap()
+        withAnimation(.schifta) { reply = message }
+        composerFocused = true
+    }
+
+    private func replyName(_ m: ChatMessage) -> String {
+        if m.fromEmail?.lowercased() == myEmail { return T("Du") }
+        return m.fromName?.split(separator: " ").first.map(String.init) ?? person.displayName
+    }
+
+    /// Kurztext für das Zitat: Text, sonst was angehängt ist.
+    private func quoteText(_ m: ChatMessage) -> String {
+        if let t = m.body, !t.isEmpty { return t }
+        if m.place != nil { return T("Standort") }
+        guard let f = m.files?.items.first else { return "" }
+        return f.isAudio ? T("Sprachnachricht") : f.name
     }
 
     /// Leerer Verlauf: Person mit Foto und ein paar Sätze zum Antippen.
@@ -299,21 +359,46 @@ struct ChatThreadView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// Plus links im Feld (Apple-Menü), Text, Senden rechts. Anhänge liegen darüber.
+    /// Plus links im Feld (Apple-Menü), Text, rechts Senden oder das Mikrofon. Antwort und Anhänge liegen darüber.
     private var composer: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if let reply {
+                ChatReplyBar(name: replyName(reply), text: quoteText(reply)) { withAnimation(.schifta) { self.reply = nil } }
+            }
             if !files.isEmpty { ChatDraftTray(files: $files) }
             HStack(alignment: .bottom, spacing: 6) {
-                ChatPlusMenu(files: $files) { c in post(text: "", files: [], place: ["lat": c.latitude, "lng": c.longitude]) }
-                TextField(T("Nachricht"), text: $draft, axis: .vertical)
-                    .lineLimit(1...5)
-                    .focused($composerFocused)
-                    .font(Typo.body)
-                    .foregroundStyle(Palette.ink)
+                if voice.on {
+                    // Aufnahme läuft: links verwerfen, in der Mitte die Dauer, rechts senden.
+                    Button {
+                        Haptics.tap()
+                        _ = voice.stop(keep: false)
+                    } label: {
+                        Image(systemName: "trash").font(.mark(16, .bold)).foregroundStyle(Palette.ink)
+                            .frame(width: 40, height: 40).background(Palette.lift, in: Circle()).contentShape(Circle())
+                    }
+                    .buttonStyle(PressStyle())
+                    .accessibilityLabel(T("Aufnahme verwerfen"))
+                    HStack(spacing: 10) {
+                        VoiceRecDot()
+                        Text(voiceClock(Double(voice.secs))).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
+                        Text(T("Aufnahme läuft")).font(Typo.body).foregroundStyle(Palette.soft).lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
                     .padding(.horizontal, 6)
-                    .padding(.vertical, 9)
-                if canSend {
-                    Button { send() } label: {
+                    .frame(height: 40)
+                    .accessibilityElement(children: .combine)
+                } else {
+                    ChatPlusMenu(files: $files) { c in post(text: "", files: [], place: ["lat": c.latitude, "lng": c.longitude]) }
+                    TextField(T("Nachricht"), text: $draft, axis: .vertical)
+                        .lineLimit(1...5)
+                        .focused($composerFocused)
+                        .font(Typo.body)
+                        .foregroundStyle(Palette.ink)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 9)
+                }
+                if canSend || voice.on || sending {
+                    Button { if voice.on { sendVoice() } else { send() } } label: {
                         Group {
                             if sending { ProgressView(value: files.isEmpty ? nil : progress).progressViewStyle(.circular).tint(Palette.startGlyph) }
                             else { Image(systemName: "arrow.up").font(.mark(17, .heavy)).foregroundStyle(Palette.startGlyph) }
@@ -324,6 +409,15 @@ struct ChatThreadView: View {
                     .disabled(sending)
                     .accessibilityLabel(T("Senden"))
                     .transition(.scale(scale: 0.5).combined(with: .opacity))
+                } else {
+                    // Nichts im Feld: statt Senden steht das Mikrofon da.
+                    Button { record() } label: {
+                        Image(systemName: "mic").font(.mark(17, .bold)).foregroundStyle(Palette.ink)
+                            .frame(width: 40, height: 40).background(Palette.lift, in: Circle()).contentShape(Circle())
+                    }
+                    .buttonStyle(PressStyle())
+                    .accessibilityLabel(T("Sprachnachricht aufnehmen"))
+                    .transition(.scale(scale: 0.5).combined(with: .opacity))
                 }
             }
             .padding(6)
@@ -333,6 +427,19 @@ struct ChatThreadView: View {
         .padding(.vertical, 10)
         .background(Palette.paper)
         .animation(.schifta, value: canSend)
+        .animation(.schifta, value: voice.on)
+        .animation(.schifta, value: sending)
+    }
+
+    private func record() {
+        Task { if let problem = await voice.start() { state.notice = problem } }
+    }
+
+    /// Aufnahme beenden und als Nachricht schicken.
+    private func sendVoice() {
+        guard let take = voice.stop(keep: true) else { return }
+        voiceSecs[take.file.id] = take.secs
+        post(text: "", files: [take.file], place: nil, voice: true)
     }
 
     private func load() async {
@@ -366,30 +473,44 @@ struct ChatThreadView: View {
     }
 
     /// Erst die Dateien hochladen, dann die Nachricht. Geht etwas schief, bleibt alles im Feld stehen.
-    private func post(text: String, files list: [ChatDraftFile], place: [String: Any]?) {
-        guard !sending else { return }
+    private func post(text: String, files list: [ChatDraftFile], place: [String: Any]?, voice spoken: Bool = false) {
+        guard !sending else {
+            // Gerade geht etwas raus: die Aufnahme wartet als Anhang im Feld, nichts geht verloren.
+            if spoken { files.append(contentsOf: list) }
+            return
+        }
         sending = true
         progress = 0
         Task {
             do {
                 var ids: [String] = []
                 for (i, f) in list.enumerated() {
-                    let info = try await ChatFiles.upload(f, to: person.email, api: state.api) { p in progress = (Double(i) + p) / Double(list.count) }
+                    let extra: [String: Any] = voiceSecs[f.id].map { ["secs": $0] } ?? [:]
+                    let info = try await ChatFiles.upload(f, to: person.email, extra: extra, api: state.api) { p in progress = (Double(i) + p) / Double(list.count) }
                     ids.append(info.id)
                 }
                 var body: [String: Any] = ["toEmail": person.email, "body": text]
                 if !ids.isEmpty { body["files"] = ids }
                 if let place { body["place"] = place }
+                // Die Antwort hängt an Text, Dateien und Sprachnachrichten, nicht am Standort.
+                let quoted = place == nil ? reply?.id : nil
+                if let quoted { body["replyTo"] = quoted }
                 let res: ChatSendResponse = try await state.api.request("POST", "api/chat", body: body)
                 if let message = res.message, !messages.contains(where: { $0.id == message.id }) {
                     messages.append(message)
                 }
                 Haptics.tap()
-                if place == nil {
+                if quoted != nil, reply?.id == quoted { withAnimation(.schifta) { reply = nil } }
+                list.forEach { voiceSecs[$0.id] = nil }
+                if spoken {
+                    // Nur die Aufnahme ist raus; was sonst im Feld steht, bleibt.
+                } else if place == nil {
                     draft = ""
                     files = []
                 }
             } catch {
+                // Eine Aufnahme geht nicht verloren: sie wartet als Anhang und lässt sich noch einmal senden.
+                if spoken { list.forEach { f in if !files.contains(f) { files.append(f) } } }
                 state.notice = state.handle(error)
             }
             sending = false
@@ -427,5 +548,48 @@ struct ChatFace: View {
         } else {
             TeamSwarm(people: person.members ?? [], size: size)
         }
+    }
+}
+
+/// Erste Zeile der Chat-Liste: Ansagen der Leitung, mit der Zahl der noch nicht bestätigten.
+struct AnnouncementsRow: View {
+    let data: AnnData
+
+    var body: some View {
+        Card(padding: 18) {
+            HStack(spacing: 14) {
+                Image(systemName: "megaphone").font(.mark(22, .bold)).foregroundStyle(Palette.ink)
+                    .frame(width: 60, height: 60).background(Palette.lift, in: Circle())
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(T("Ansagen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                    // Zweite Zeile nur für echte Daten: die neueste Ansage, sonst der Stand.
+                    Text(data.list.first?.body ?? T("Noch keine Ansage"))
+                        .font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 8)
+                if data.unread > 0 {
+                    Text("\(data.unread)").font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(.white)
+                        .padding(.horizontal, 8).frame(minWidth: 26, minHeight: 26)
+                        .background(Color(hex: 0x2F7DE1), in: Capsule())
+                        .accessibilityLabel(T("%d ungelesen", data.unread))
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Roter Punkt, solange aufgenommen wird; blinkt ruhig, steht bei „Bewegung reduzieren" still.
+struct VoiceRecDot: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var dim = false
+    var body: some View {
+        StatusDot(color: Palette.danger, size: 10)
+            .opacity(dim ? 0.25 : 1)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) { dim = true }
+            }
+            .accessibilityHidden(true)
     }
 }

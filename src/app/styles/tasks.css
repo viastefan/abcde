@@ -12,8 +12,8 @@
 .tcr-box.is-on{background:var(--color-primary);box-shadow:none;animation:qt-pop .42s cubic-bezier(.32,1.4,.5,1) both}
 .dark .tcr-box.is-on{background:var(--color-live-hi);color:#03060f}
 .tcr-body{display:flex;min-width:0;flex:1;align-items:center;gap:10px;padding:11px 10px 11px 2px;text-align:left}
-.tcr-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:760;letter-spacing:-.01em;transition:color .3s}
-.tcr-meta{display:block;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:560;color:var(--color-soft)}
+.tcr-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight: var(--w-760);letter-spacing:-.01em;transition:color .3s}
+.tcr-meta{display:block;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight: var(--w-560);color:var(--color-soft)}
 .tcr-meta.is-note{color:var(--color-primary)}
 .tcr.is-done .tcr-title{color:var(--color-soft)}
 .tcr.is-done .tcr-meta{opacity:.75}
@@ -35,14 +35,14 @@
 
 /* Grund beim Gehen (ChurnAsk, 14.12.2026). */
 .churn{text-align:left}
-.churn-q{font-size:17px;font-weight:760;letter-spacing:-.01em;color:var(--color-ink)}
-.churn-sub{margin-top:2px;font-size:14px;font-weight:560;color:var(--color-soft)}
+.churn-q{font-size:17px;font-weight: var(--w-760);letter-spacing:-.01em;color:var(--color-ink)}
+.churn-sub{margin-top:2px;font-size:14px;font-weight: var(--w-560);color:var(--color-soft)}
 .churn-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.churn-chip{min-height:40px;padding:0 15px;border-radius:999px;background:var(--color-fill);font-size:14.5px;font-weight:650;color:var(--color-ink);transition:background .2s,color .2s,transform .15s}
+.churn-chip{min-height:40px;padding:0 15px;border-radius:999px;background:var(--color-fill);font-size:14.5px;font-weight: var(--w-650);color:var(--color-ink);transition:background .2s,color .2s,transform .15s}
 .churn-chip:active{transform:scale(.96)}
 .churn-chip.is-on{background:var(--color-primary);color:#fff}
 .dark .churn-chip.is-on{background:var(--color-live-hi);color:#03060f}
-.churn-note{display:block;width:100%;margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--color-fill);font-size:16px;font-weight:530;line-height:1.4;resize:none;outline:none;color:var(--color-ink);animation:qt-pop .3s cubic-bezier(.32,.72,0,1) both}
+.churn-note{display:block;width:100%;margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--color-fill);font-size:16px;font-weight: var(--w-530);line-height:1.4;resize:none;outline:none;color:var(--color-ink);animation:qt-pop .3s cubic-bezier(.32,.72,0,1) both}
 .churn-note::placeholder{color:var(--color-soft)}
 
 /* Orts-Feld der Schicht-Karte (LabelPicker, 14.12.2026): Ort-Zeichen im
@@ -51,8 +51,8 @@
 .lp-pin{position:absolute;left:16px;top:0;height:50px;display:grid;place-items:center;color:var(--color-soft);pointer-events:none;transition:color .25s}
 .lp.is-open .lp-pin{color:var(--color-primary)}
 .dark .lp.is-open .lp-pin{color:var(--color-live-hi)}
-.lp-input{height:50px;padding:0 44px 0 44px;font-weight:600;transition:box-shadow .3s cubic-bezier(.32,.72,0,1),background .3s}
-.lp-input::placeholder{color:var(--color-soft);font-weight:560}
+.lp-input{height:50px;padding:0 44px 0 44px;font-weight: var(--w-600);transition:box-shadow .3s cubic-bezier(.32,.72,0,1),background .3s}
+.lp-input::placeholder{color:var(--color-soft);font-weight: var(--w-560)}
 .lp-input:focus{box-shadow:0 0 0 2px color-mix(in srgb,var(--color-primary) 45%,transparent),0 8px 24px -12px color-mix(in srgb,var(--color-primary) 40%,transparent)}
 .dark .lp-input:focus{box-shadow:0 0 0 2px color-mix(in srgb, var(--color-live-hi) 45%, transparent)}
 .lp-clear{position:absolute;right:9px;top:9px;width:32px;height:32px;display:grid;place-items:center;border-radius:999px;color:var(--color-soft);animation:qt-pop .28s cubic-bezier(.32,1.4,.5,1) both}
@@ -89,15 +89,15 @@
    Titel groß und ohne harten Ring, darunter eine Zeilen-Gruppe
    (Frage links, Antwort rechts), Bereiche als Kapseln mit Luft,
    Hinweis erst auf Wunsch. */
-.qt .qt-title{margin-top:16px;padding:18px 20px;border-radius:22px;font-size:21px;font-weight:740;transition:background .2s}
+.qt .qt-title{margin-top:16px;padding:18px 20px;border-radius:22px;font-size:21px;font-weight: var(--w-740);transition:background .2s}
 .qt .qt-title:focus{box-shadow:none;background:color-mix(in srgb,var(--color-ink) 9%,var(--color-fill))}
 .qt-rows{margin-top:12px;border-radius:22px}
 .qt-rows .ntr-row{min-height:56px;padding:0 20px}
-.qt-rows .ntr-k{color:var(--color-soft);font-weight:560}
+.qt-rows .ntr-k{color:var(--color-soft);font-weight: var(--w-560)}
 .qt-val{display:inline-flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.qt-label{margin:22px 4px 0;font-size:15px;font-weight:650;color:var(--color-soft)}
+.qt-label{margin:22px 4px 0;font-size:15px;font-weight: var(--w-650);color:var(--color-soft)}
 .qt .qt-areas{margin-top:10px;gap:8px}
 .qt .qt-areas .qt-chip,.qt .qt-areas .qt-add{height:40px}
-.qt-notebtn{margin-top:14px;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 14px;border-radius:999px;background:var(--color-fill);font-size:15px;font-weight:600;color:var(--color-soft)}
+.qt-notebtn{margin-top:14px;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 14px;border-radius:999px;background:var(--color-fill);font-size:15px;font-weight: var(--w-600);color:var(--color-soft)}
 .qt .qt-note{margin-top:14px;border-radius:22px;padding:14px 20px;font-size:16px}
 .qt .qt-go{margin-top:20px;height:52px}

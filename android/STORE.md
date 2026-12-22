@@ -26,8 +26,12 @@ Play Console gehört. Am Ende steht ehrlich, was nicht geprüft werden konnte.
 |---|---|---|
 | `INTERNET` | Verbindung zum Stundello-Server | immer |
 | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | ein einzelner Standort beim Start und beim Ende einer Schicht, dazu beim Rundgang und im Marktplatz, wenn man ihn dort nutzt | nur im Vordergrund, nur nach eigener Erklär-Seite und Zustimmung |
+| `RECORD_AUDIO` | Sprachnachricht im Chat aufnehmen (seit 22.12.2026) | nur im Vordergrund, gefragt beim ersten Antippen des Mikrofons; ohne Erlaubnis geht alles andere weiter |
 
-Nicht angefordert: Hintergrund-Standort, Kamera, Mikrofon, Medien/Speicher, Kontakte, Benachrichtigungen,
+Offen vor der nächsten Einreichung: Im Formular „Datensicherheit" kommt „Audio: Sprachaufnahmen" dazu (erhoben, mit dem
+Konto verknüpft, Zweck App-Funktion), und die Datenschutzerklärung nennt die Sprachnachrichten.
+
+Nicht angefordert: Hintergrund-Standort, Kamera, Medien/Speicher, Kontakte, Benachrichtigungen,
 exakte Alarme, `QUERY_ALL_PACKAGES`. Fotos kommen über die Foto-Auswahl von Android (`PickVisualMedia`) oder
 die Kamera-App des Handys (`ACTION_IMAGE_CAPTURE`), beides ohne eigene Rechte.
 

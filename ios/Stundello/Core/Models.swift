@@ -557,10 +557,52 @@ struct ChatMessage: Decodable, Identifiable, Equatable {
     var place: ChatPlace?
     /// Nach einer Meldung von der Leitung entfernt.
     var removedAt: String?
+    /// Antwort auf eine Nachricht desselben Gesprächs: der Ausschnitt wurde beim Senden festgehalten.
+    var replyTo: ChatReply?
 
     static func == (a: ChatMessage, b: ChatMessage) -> Bool {
-        a.id == b.id && a.body == b.body && a.readAt == b.readAt && a.removedAt == b.removedAt && (a.files?.items ?? []) == (b.files?.items ?? [])
+        a.id == b.id && a.body == b.body && a.readAt == b.readAt && a.removedAt == b.removedAt && (a.files?.items ?? []) == (b.files?.items ?? []) && a.replyTo == b.replyTo
     }
+}
+
+/// Zitat in einer Antwort (`ChatMessage.replyTo`).
+struct ChatReply: Decodable, Equatable {
+    var id: String
+    var fromName: String?
+    var text: String?
+}
+
+/// Ansage der Leitung an das ganze Team, mit Lesebestätigung (`GET /api/chat/ansagen`).
+struct AnnReader: Decodable, Equatable, Hashable {
+    var name: String?
+    var at: String?
+}
+
+struct AnnItem: Decodable, Identifiable, Equatable {
+    var id: String
+    var body: String?
+    var fromName: String?
+    var createdAt: String?
+    var mine: Bool?
+    var readAt: String?
+    var needsMe: Bool?
+    /// Nur für die Leitung: wie viele sie bekommen haben, wer bestätigt hat, wer noch fehlt.
+    var total: Int?
+    var read: [AnnReader]?
+    var open: [AnnReader]?
+
+    /// Wartet auf meine Bestätigung.
+    var isNew: Bool { needsMe == true && readAt == nil }
+}
+
+struct AnnData: Decodable {
+    var lead: Bool?
+    var items: LossyList<AnnItem>?
+
+    var list: [AnnItem] { items?.items ?? [] }
+    var unread: Int { list.filter(\.isNew).count }
+    /// Die Leitung sieht die Zeile immer, alle anderen erst, wenn es eine Ansage gibt.
+    var shown: Bool { lead == true || !list.isEmpty }
 }
 
 struct ChatThreadResponse: Decodable {
