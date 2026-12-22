@@ -244,9 +244,21 @@ data class ChatOverview(
 )
 
 @Serializable
-data class ChatFile(val id: String = "", val name: String = "", val type: String = "", val size: Long = 0) {
+data class ChatFile(
+    val id: String = "",
+    val name: String = "",
+    val type: String = "",
+    val size: Long = 0,
+    /** Dauer einer Sprachnachricht in Sekunden. */
+    val secs: Int? = null,
+) {
     val isImage: Boolean get() = type.startsWith("image/")
+    val isAudio: Boolean get() = type.startsWith("audio/")
 }
+
+/** Zitat in einer Antwort: der Ausschnitt wurde beim Senden festgehalten. */
+@Serializable
+data class ChatReply(val id: String = "", val fromName: String = "", val text: String = "")
 
 @Serializable data class ChatFileResponse(val file: ChatFile? = null)
 
@@ -263,7 +275,39 @@ data class ChatMessage(
     val place: GeoPoint? = null,
     /** Nach einer Meldung von der Leitung entfernt. */
     val removedAt: String? = null,
+    /** Antwort auf eine Nachricht desselben Gesprächs. */
+    val replyTo: ChatReply? = null,
 )
+
+/** Ansage der Leitung an das ganze Team, mit Lesebestätigung (GET /api/chat/ansagen). */
+@Serializable
+data class AnnReader(val name: String = "", val at: String? = null)
+
+@Serializable
+data class AnnItem(
+    val id: String = "",
+    val body: String = "",
+    val fromName: String = "",
+    val createdAt: String = "",
+    val mine: Boolean = false,
+    val readAt: String? = null,
+    val needsMe: Boolean = false,
+    /** Nur für die Leitung: wie viele sie bekommen haben, wer bestätigt hat, wer noch fehlt. */
+    val total: Int? = null,
+    val read: List<AnnReader> = emptyList(),
+    val open: List<AnnReader> = emptyList(),
+) {
+    /** Wartet auf meine Bestätigung. */
+    val isNew: Boolean get() = needsMe && readAt == null
+}
+
+@Serializable
+data class Announcements(val lead: Boolean = false, val items: List<AnnItem> = emptyList()) {
+    val unread: Int get() = items.count { it.isNew }
+
+    /** Die Leitung sieht die Zeile immer, alle anderen erst, wenn es eine Ansage gibt. */
+    val shown: Boolean get() = lead || items.isNotEmpty()
+}
 
 @Serializable
 data class ChatThread(
