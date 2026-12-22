@@ -107,6 +107,8 @@ fun SettingsPage(
     val languageName = LANGUAGES.firstOrNull { it.first == languageTag }?.second ?: stringResource(R.string.language_system)
     var theme by remember { mutableStateOf(vm.settings.theme) }
     var icons3d by remember { mutableStateOf(vm.settings.icons3d) }
+    val companyInfo = vm.company.data.collectAsStateWithLifecycle().value?.company
+    var locationRequired by remember(companyInfo?.locationRequired) { mutableStateOf(companyInfo?.locationRequired ?: true) }
 
     Page(stringResource(R.string.settings_title), onClose = onClose) {
         ProfileCard(vm, null, me.name.ifBlank { me.email }, photo = me.avatarUrl)
@@ -164,6 +166,14 @@ fun SettingsPage(
                     },
                 ),
             )
+            // Leitung: Standort beim Schichtstart von Angestellten verlangen (Vorgabe an).
+            if (me.isLead && companyInfo != null) {
+                NavRow(
+                    stringResource(R.string.location_required_setting),
+                    { locationRequired = !locationRequired; vm.setLocationRequired(locationRequired) },
+                    value = stringResource(if (locationRequired) R.string.setting_on else R.string.setting_off),
+                )
+            }
             NavRow(
                 stringResource(R.string.icons_setting),
                 { icons3d = !icons3d; vm.settings.icons3d = icons3d },

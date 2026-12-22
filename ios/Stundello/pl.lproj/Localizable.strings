@@ -1895,3 +1895,6 @@
 "Zeichen" = "Ikony";
 "Linie" = "Linia";
 "3D" = "3D";
+"Standort beim Schichtstart verlangen" = "Wymagaj lokalizacji przy starcie zmiany";
+"Angestellte starten eine Schicht nur mit erlaubtem Standort. Erfasst wird ein Punkt beim Start und einer beim Ende." = "Pracownicy rozpoczynają zmianę tylko z włączoną lokalizacją. Zapisywany jest jeden punkt na początku i jeden na końcu.";
+"Nur in diesem Moment, nie im Hintergrund. Deine Firma verlangt den Standort beim Schichtstart." = "Tylko w tym momencie, nigdy w tle. Twoja firma wymaga lokalizacji przy starcie zmiany.";

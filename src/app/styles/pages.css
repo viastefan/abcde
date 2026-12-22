@@ -1151,3 +1151,13 @@ html.embed.os-android :where(*):not(code):not(pre){font-family:"InterApp",Roboto
   .avd .aik-lock { position: static; grid-column: 2; justify-self: start; margin-top: 5px; font-size: 12.5px; padding: 2px 8px; background: color-mix(in srgb, var(--color-ink) 8%, transparent); color: var(--color-soft); }
   .avd .aik-tile { --t-bg: var(--color-fill); --t-fg: var(--color-ink); }
 }
+
+/* Ruhiger statt verspielt (Stefan, 22.12.2026): Vorlagen-Blatt flach und gerade, ohne Goldklammer und Schlagschatten.
+   Geräte-Zeichnungen einfarbig in Blaugrau. Wer unter Erscheinungsbild „3D" wählt, sieht beides wie bisher. */
+html:not(.icons-3d) .fo-sheet { transform: none; border-radius: 10px; background: var(--color-paper); box-shadow: inset 0 0 0 1.75px var(--color-ink); padding: 18px 12px 0; }
+html:not(.icons-3d) .fo:hover .fo-sheet { transform: translateY(-2px); }
+html:not(.icons-3d) .fo-sheet::before { left: 22px; right: 22px; top: -4px; height: 9px; border-radius: 4px; background: var(--color-ink); box-shadow: none; }
+html:not(.icons-3d) .fo-sheet i { height: 4px; background: color-mix(in srgb, var(--color-ink) 28%, transparent); }
+html:not(.icons-3d) .fo-sheet em { right: -9px; bottom: -8px; width: 28px; height: 28px; background: var(--color-ink); color: var(--color-paper); font-size: 18px; box-shadow: 0 0 0 3px var(--pg-card, var(--color-fill)); }
+html:not(.icons-3d) .dv-art { filter: grayscale(1) sepia(.35) hue-rotate(178deg) saturate(1.5) contrast(.94); }
+html.dark:not(.icons-3d) .dv-art { filter: grayscale(1) sepia(.3) hue-rotate(178deg) saturate(1.4) brightness(1.15); }

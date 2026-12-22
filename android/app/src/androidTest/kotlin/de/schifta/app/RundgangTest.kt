@@ -252,6 +252,13 @@ class RundgangTest {
             top()
             Thread.sleep(2_000)
         }
+        // Kommt die Firma erst während des Wartens an und läuft dort noch eine Schicht (gemeinsamer Beispiel-Raum,
+        // andere Geräte testen zugleich), steht „Beenden" da und weder „Schicht starten" noch „Objekt wählen".
+        // Dann erst beenden, sonst sucht der Test unten eine Taste, die es in diesem Zustand nicht gibt (22.12.2026).
+        if (find(s(R.string.start_shift), 2_000) == null && reach(s(R.string.end_shift), 0.8) != null) {
+            finish()
+            top()
+        }
         // Ohne Plan und ohne letztes Objekt fragt die App zuerst, wo gearbeitet wird.
         if (find(s(R.string.start_shift), 8_000) == null && reach(s(R.string.start_shift), 0.8) == null) {
             top()
