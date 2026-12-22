@@ -8423,3 +8423,16 @@ html:not(#_):not(#__):not(#___) .site-scope .bn img[src*="team-buero-neu"] { obj
   html:not(#_):not(#__):not(#___) .site-scope .bn::after { display: none; }
   html:not(#_):not(#__):not(#___) .site-scope .bn-tx { padding: 24px 20px 24px; }
 }
+
+/* ===== 22.12. 17:02 Stefan, Handy: Vergleich mit runder, hellblauer Fläche und sauberem Innenrand; Aven-Kugel rechts, zu einem Fünftel hinter dem Kasten ===== */
+@media (max-width: 860px) {
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .vg .vg-z { padding: 8px !important; gap: 4px !important; border-radius: 12px !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .vg .vg-z > p { padding: 12px 14px !important; gap: 12px !important; border-radius: 10px !important; font-size: 15px !important; line-height: 22px !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .vg .vg-z > p.vg-b { background: rgba(31,107,255,.07) !important; }
+  html.dark:not(#_):not(#__):not(#___):not(#____) .site-scope .vg .vg-z > p.vg-b { background: rgba(31,107,255,.16) !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .vg .vg-z > p i { width: 14px; justify-content: center; margin-top: 5px; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .av2-kopf { position: relative; margin-bottom: 40px !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .av2-kopf .ah { position: absolute; right: 12px; bottom: -57px; margin: 0; min-height: 0; flex-direction: row-reverse; justify-content: flex-start; gap: 12px; z-index: 0; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .av2-kopf .ah .ah-z { text-align: right; max-width: 15em; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .av2-gross { position: relative; z-index: 1; }
+}
