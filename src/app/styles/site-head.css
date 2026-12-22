@@ -7670,3 +7670,17 @@ html:not(#_) .storebar .store-badges { display: grid; grid-template-columns: 1fr
 html:not(#_) .storebar .store-badge { border-radius: 10px; height: 40px; justify-content: center; padding: 0 8px; font-size: 13px; }
 html:not(#_) .storebar .storebar-x { position: absolute; right: 10px; top: 10px; z-index: 3; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.9); color: #0c0e11; display: grid; place-items: center; outline: none; }
 @media (prefers-reduced-motion: reduce) { html:not(#_) .storebar { transition: opacity .2s; transform: none; } }
+
+/* App-Hinweis: alte Regeln mit !important überschreiben. */
+html:not(#_):not(#__) .storebar { display: block !important; width: 300px !important; padding: 0 0 16px !important; gap: 0 !important; border-radius: 12px !important; background: #fff !important; color: #0c0e11 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 24px 60px rgba(12,14,17,.16), 0 0 0 1px #e6e8ee !important; border: 0 !important; transform: translateY(16px) scale(.98) !important; }
+html:not(#_):not(#__) .storebar.is-on { transform: none !important; }
+html.dark:not(#_):not(#__) .storebar { background: #0f1638 !important; color: #fff !important; box-shadow: 0 24px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.12) !important; }
+html:not(#_):not(#__) .storebar .storebar-bild img { position: absolute !important; left: 50% !important; top: 22px !important; width: 150px !important; height: auto !important; max-width: none !important; display: block !important; }
+html:not(#_):not(#__) .storebar .storebar-i { position: absolute !important; left: 16px !important; top: 122px !important; margin: 0 !important; }
+html:not(#_):not(#__) .storebar .storebar-t { margin: 28px 16px 2px !important; padding: 0 !important; white-space: normal !important; font-size: 16px !important; line-height: 22px !important; font-weight: 600 !important; }
+html:not(#_):not(#__) .storebar .storebar-s { margin: 0 16px 14px !important; padding: 0 !important; font-size: 13px !important; line-height: 17px !important; }
+html:not(#_):not(#__) .storebar .store-badges { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; margin: 0 16px !important; width: auto !important; }
+html:not(#_):not(#__) .storebar .store-badge { width: auto !important; min-width: 0 !important; height: 40px !important; padding: 0 6px !important; gap: 6px !important; border-radius: 10px !important; justify-content: center !important; }
+html:not(#_):not(#__) .storebar .store-badge b { font-size: 13px !important; white-space: nowrap; }
+html:not(#_):not(#__) .storebar .storebar-x { top: 10px !important; right: 10px !important; margin: 0 !important; width: 28px !important; height: 28px !important; background: rgba(255,255,255,.92) !important; color: #0c0e11 !important; }
+html:not(#_):not(#__) .site-scope main :is(.kx-grid, .kx-sgrid) img:is(.ic-h, .ic-d) { width: 48px !important; height: 48px !important; }
