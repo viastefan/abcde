@@ -1,3 +1,4 @@
+import { SbnKopf, SbnMehr } from "@/components/site/SeitenTeile";
 import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -73,92 +74,89 @@ export default function KonnektorenPage() {
       <SiteHeader />
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
         <SeitenLd pfad="/konnektoren" name="Konnektoren" />
-        <PageHero
-          title="Deine KI. Deine Firma. Verbunden."
-          text="Stundello spricht MCP — den offenen Standard, mit dem Claude, ChatGPT, Gemini und Muse sicher mit deinen Firmendaten arbeiten. Du verbindest einmal, danach steuerst du Stundello aus deiner KI."
-        />
+        <div className="sbn kon">
+          <SbnKopf h1={<>Deine KI. Deine Firma. <span className="mpn-soft">Verbunden.</span></>} text="Stundello spricht MCP, den offenen Standard, mit dem Claude, ChatGPT, Gemini und Muse sicher mit deinen Firmendaten arbeiten. Du verbindest einmal, danach steuerst du Stundello aus deiner KI.">
+            <Link href="/register?von=konnektoren" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
+            <Link href="/ki" className="sbn-link">Mehr zu Aven</Link>
+          </SbnKopf>
 
-        <ul className="site-keep mt-10 flex flex-wrap items-center gap-x-10 gap-y-6">
-          {(["claude", "openai", "meta", "cursor"] as const).map((id) => (
-            <li key={id} className="flex items-center gap-3 text-ink">
-              <BrandLogo id={id} size={36} label={BRAND_NAME[id]} />
-              <span className="text-[19px] font-bold">{BRAND_NAME[id]}</span>
-            </li>
-          ))}
-        </ul>
-
-        {/* Einrichtung in 3 Schritten */}
-        <section className="mt-14 sm:mt-20">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Einrichten in drei Schritten.</h2>
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
-            {steps.map((s) => (
-              <article key={s.nr} className="rounded-card bg-fill p-7">
-                <p className="text-[15px] font-bold tabular-nums text-primary">{s.nr}</p>
-                <h3 className="mt-3 text-section font-bold tracking-tight">{s.title}</h3>
-                <p className="mt-2 text-[15px] leading-[1.55] text-soft">{s.text}</p>
-              </article>
-            ))}
-          </div>
-
-          {/* Fertige Konfiguration zum Kopieren */}
-          <div className="mt-6 overflow-hidden rounded-card bg-inkfix text-paperfix">
-            <div className="flex flex-wrap items-center justify-between gap-2 px-6 pt-5">
-              <h3 className="text-section font-bold tracking-tight">Deine MCP-Konfiguration</h3>
-              <span className="rounded-full bg-paper/10 px-3 py-1 text-[14px] font-bold">Server: {MCP_URL}</span>
+          {/* Bühne: die KI-Programme laufen in Stundello zusammen */}
+          <div className="kon-buehne site-keep" aria-hidden>
+            <i className="kon-raster" />
+            <div className="kon-logos">
+              {(["claude", "openai", "meta", "cursor"] as const).map((id) => (
+                <span key={id} className="kon-logo"><BrandLogo id={id} size={30} label={BRAND_NAME[id]} /><b>{BRAND_NAME[id]}</b></span>
+              ))}
             </div>
-            <pre className="overflow-x-auto px-6 pb-6 pt-4 font-mono text-[13px] leading-[1.6] text-paperfix/85">
-              {configSnippet}
-            </pre>
-            <p className="border-t border-white/10 px-6 py-4 text-[15px] font-semibold text-paperfix/70">
-              Für Programme ohne Anmeldung, zum Beispiel Cursor oder Muse: Token in der App unter
-              „KI verbinden“ erzeugen und hier einsetzen.
-            </p>
+            <span className="kon-linie" />
+            <span className="kon-mitte">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/favicon-site.svg?v=83" alt="" width={36} height={36} />
+              <b>Stundello</b><small>{MCP_URL}</small>
+            </span>
           </div>
-        </section>
 
-        {/* Werkzeuge */}
-        <section className="mt-16 sm:mt-24">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Acht Werkzeuge für deine KI.</h2>
-          <p className="mt-3 max-w-2xl text-[16px] leading-[1.55] text-soft">
-            Kein Vollzugriff, keine Hintertür: Deine KI bekommt genau diese Werkzeuge — jede
-            Aktion mit deinen Rechten, im Audit-Log und in der Protokoll-Kette festgehalten.
-          </p>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2">
-            {tools.map((t) => (
-              <article key={t.name} className="rounded-card bg-fill p-6">
-                <h3 className="font-mono text-[14.5px] font-bold tracking-tight text-primary">{t.name}</h3>
-                <p className="mt-1.5 text-[15px] leading-[1.55] text-soft">{t.text}</p>
+          <section className="sbn-sek">
+            <h2>Einrichten in drei Schritten.</h2>
+            <div className="sbn-k3">
+              {steps.map((s) => (
+                <article key={s.nr} className="sbn-karte">
+                  <span className="mpn-zahl" aria-hidden>{s.nr}</span>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </article>
+              ))}
+            </div>
+            <div className="kon-code site-keep">
+              <div className="kon-code-kopf">
+                <b>Deine MCP-Konfiguration</b>
+                <span>Server: {MCP_URL}</span>
+              </div>
+              <pre>{configSnippet}</pre>
+              <p>Für Programme ohne Anmeldung, zum Beispiel Cursor oder Muse: Token in der App unter „KI verbinden“ erzeugen und hier einsetzen.</p>
+            </div>
+          </section>
+
+          <section className="sbn-sek">
+            <h2>Acht Werkzeuge für deine KI.</h2>
+            <p className="kon-p">Kein Vollzugriff, keine Hintertür: Deine KI bekommt genau diese Werkzeuge. Jede Aktion läuft mit deinen Rechten und steht im Protokoll.</p>
+            <div className="sbn-k3 kon-k2">
+              {tools.map((t) => {
+                const [kurz, ...rest] = t.text.split(": ");
+                return (
+                  <article key={t.name} className="sbn-karte">
+                    <code>{t.name}</code>
+                    <h3>{kurz}</h3>
+                    <p>{rest.join(": ")}</p>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="sbn-sek">
+            <h2>Deine Regeln. <span className="mpn-soft">Deine Schlüssel.</span></h2>
+            <div className="sbn-k3 kon-zwei">
+              <article className="sbn-karte">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/icons3d/bunt/schluessel.png" alt="" width={48} height={48} loading="lazy" />
+                <h3>Eigener KI-Schlüssel (BYOK)</h3>
+                <p>Für den eingebauten Assistenten kannst du in den Einstellungen deinen eigenen Anthropic-Schlüssel hinterlegen. Dann läuft die App-KI über dein Konto. Der Schlüssel wird serverseitig verwahrt und nie im Klartext angezeigt.</p>
               </article>
-            ))}
-          </div>
-        </section>
-
-        {/* BYOK + Sicherheit */}
-        <section className="mt-16 grid gap-4 sm:mt-24 md:grid-cols-2">
-          <article className="rounded-card bg-primary-faint p-8">
-            <h2 className="text-section font-bold tracking-tight">Eigener KI-Schlüssel (BYOK)</h2>
-            <p className="mt-2 text-[15px] leading-[1.55] text-soft">
-              Für den eingebauten Assistenten kannst du in den Einstellungen deinen eigenen
-              Anthropic-Schlüssel hinterlegen — dann läuft die App-KI über dein Konto. Der
-              Schlüssel wird serverseitig verwahrt und nie im Klartext angezeigt.
-            </p>
-          </article>
-          <article className="rounded-card bg-fill p-8">
-            <h2 className="text-section font-bold tracking-tight">Sicher per Design</h2>
-            <p className="mt-2 text-[15px] leading-[1.55] text-soft">
-              Deine KI darf, was du darfst, nicht mehr. Widerruf mit einem Klick in den Einstellungen —
-              ab dann ist die Verbindung tot. Jede Werkzeug-Aktion wird protokolliert
-              (fälschungssicher verkettet).
-            </p>
-            <Link href="/sicherheit" className="mt-4 inline-block text-[15px] font-semibold text-primary">
-              Mehr zur Sicherheit →
-            </Link>
-          </article>
-        </section>
+              <article className="sbn-karte">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/icons3d/bunt/kontrolle.png" alt="" width={48} height={48} loading="lazy" />
+                <h3>Sicher per Design</h3>
+                <p>Deine KI darf, was du darfst, nicht mehr. Widerruf mit einem Klick in den Einstellungen, ab dann ist die Verbindung getrennt. Jede Werkzeug-Aktion wird protokolliert und ist fälschungssicher verkettet.</p>
+              </article>
+            </div>
+          </section>
+          <SbnMehr links={[["/sicherheit", "Sicherheit und Garantie"], ["/ki", "Aven"], ["/daten", "Wo deine Daten liegen"]]} />
+        </div>
 
         <CtaBand
           title="Einmal verbinden. Ab dann per Satz steuern."
-          text="Kostenlos starten, Token erstellen, KI verbinden — in wenigen Minuten erledigt."
+          text="Kostenlos starten, Token erstellen, KI verbinden. In wenigen Minuten erledigt."
         />
         <SiteFooter />
       </main>

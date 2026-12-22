@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
-import { companyOfUser, saveCompanyAutomations } from "@/lib/company";
+import { companyOfUser, saveCompanyAutomations, leadsCompany } from "@/lib/company";
 import { currentUser } from "@/lib/session";
 import { tarifIdOf } from "@/lib/tarif";
 import { companyAutomations, type AutomationSettings } from "@/lib/types";
@@ -27,7 +27,7 @@ export async function GET() {
   if (!company) return NextResponse.json({ error: "Du gehörst noch zu keiner Firma." }, { status: 400 });
   return NextResponse.json({
     automations: companyAutomations(company),
-    isAdmin: user.role === "lead" && company.ownerEmail === user.email.toLowerCase(),
+    isAdmin: Boolean(me && leadsCompany(me, company)),
   });
 }
 
@@ -39,7 +39,7 @@ export async function PUT(req: Request) {
   }
   const me = await findUser(user.email);
   const company = me ? await companyOfUser(me) : null;
-  if (!company || company.ownerEmail !== user.email.toLowerCase()) {
+  if (!company || !me || !leadsCompany(me, company)) {
     return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
   }
   const body = await req.json().catch(() => ({}));

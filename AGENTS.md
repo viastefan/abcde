@@ -272,6 +272,11 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
   beginnen bei 3rem auf einer Linie mit dem Plus (`pages.css`, Abschnitt „Desktop-Feinschliff"). Der Aven-Knopf unten
   rechts ist nur die Kugel, ohne Fläche. Der Kopf der Seitenleiste passt sich der Breite an (`.sb-headbox`,
   Container-Abfrage): erst weicht die Lampe, dann der Zurück-Knopf.
+- **Markenstimme** (Stefan, 22.12.2026: „Stimme muss sich durchziehen, von Website über Instagram-Werbung bis App"):
+  überall „Leon – Friendly German Creator" von ElevenLabs, Stimm-ID `KJGvwDt0zADAAvDmMQEN`, Modell `eleven_v4`,
+  ohne eigene Stimm-Einstellungen. Eine Quelle: `src/lib/voice.ts`. Gilt für Aven in der App (`api/aven/speak`,
+  nur mit `ELEVENLABS_API_KEY`), für Erklärvideos auf der Website und für Werbeclips. Keine andere Stimme,
+  auch nicht Stefans geklonte, ohne dass er es sagt.
 - **Tarif-Farben** (22.12.2026): Plus ruhig blau (`#1a66e8`), Ultra im Marken-Verlauf (`--st-dark`), wie auf der
   Website. Neustarter-Rabatt: `NEUSTART` in `lib/tarif.ts` (15 %, bis 31.01.2027, Code an der Stripe-Kasse).
   Die Kasse gibt es nur mit `STRIPE_SECRET_KEY`; ohne ihn wird der Tarif nur gemerkt, nichts abgerechnet.
@@ -361,3 +366,13 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Die Leitung schaltet die Pflicht in den Einstellungen ab (Web: Standort, „Standort beim Schichtstart verlangen"). Der Server sperrt bewusst nicht, sonst stehen ältere App-Stände ohne GPS-Punkt vor verschlossener Tür.
 - Beispielbilder für Objekte zeigen nur echte Räume ohne Menschen (`STOCK_NO_PEOPLE` in `lib/sites.ts`, `SiteCover.swift`, `SiteLook.kt`). Passt keins: eigenes Foto, sonst Bild der Adresse, sonst Zeichen. Demo-Porträts stehen vor hellem, ruhigem Hintergrund.
 - Zeichen-Stil: Linie ist Standard, 3D wählbar unter Erscheinungsbild/Darstellung (Web `lib/icon-style.ts` + `zeichen-glas.css`, iPhone `IconStyle.swift`, Android `IconStyle.kt`). Neue Zeichen immer in beiden Sätzen anlegen (`i3d` und `g3d`).
+
+## Konten, Rollen, Rechte (Prüfung 22.12.2026)
+
+- Rollen: Inhaberin (`Company.ownerEmail`), eingeladener Admin (`role: "lead"` mit `memberRole: "admin"`), Mitarbeiterin (`worker`), Auftraggeber (`client`). Ob jemand die Firma führt, entscheiden `adminCompanyOf` bzw. `leadsCompany` (lib/company.ts), nie nur `role === "lead"` und nie nur `ownerEmail`. Inhaber-Sachen (Tarif, Kündigung, Übergabe, Admin einladen oder entfernen, Löschantrag) bleiben bei `companyOfOwner`.
+- Auftraggeber sehen nur ihre Objekte, Kontrollen und für Kunden freigegebene Dokumente. Das sperrt der Server (`lib/client-gate.ts`): neue Team-Routen rufen `clientStop`, Antworten mit Objekten filtern mit `ownSites`, Chat läuft über `chatContext`.
+- Entfernt heißt entfernt: `member.remove` setzt `Company.removedEmails`, zieht offene Einladungen an die Adresse zurück und beendet ihre KI-Zugänge. Firmen-Code und offene Links gelten für sie nicht mehr, erst eine neue Einladung an genau diese Adresse. Wer selbst austritt, darf per Code wiederkommen.
+- Ein Beitritt ändert an bestehenden Mitgliedern nichts: Code und offene Links lassen Rolle, Lohn und Urlaub der Stelle, wie sie sind (`prepareJoin`, `acceptInvite`). Nur eine Einladung an genau die Adresse setzt die Rolle. Admins stuft niemand um, man entfernt sie.
+- Eine Adresse, eine gültige Einladung (`revokeOpenInvitesTo`). Admin-Einladungen erstellt und verlängert nur die Inhaberin.
+- Neu ausgestellte Sitzungs-Cookies behalten `sid` und `demo` der alten Sitzung.
+- Prüfung: Abschnitt 75 in `scripts/e2e-core-flow.mjs`. Eine neue Route mit Firmendaten bekommt dort einen Abruf in `fremdGets` (fremde Firma) und, wenn sie der Leitung gehört, in `leadGets`.

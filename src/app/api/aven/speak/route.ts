@@ -3,6 +3,7 @@ import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import { rateLimitOk } from "@/lib/ratelimit";
 import { currentUser } from "@/lib/session";
+import { BRAND_VOICE } from "@/lib/voice";
 
 /**
  * Avens Stimme über ElevenLabs (Stefan, 22.12.2026). Nur an, wenn `ELEVENLABS_API_KEY` gesetzt ist;
@@ -20,15 +21,11 @@ export const maxDuration = 30;
 
 const key = () => process.env.ELEVENLABS_API_KEY?.trim() || "";
 const API = "https://api.elevenlabs.io/v1";
-/**
- * Avens Stimme: Stefans eigene, in seinem ElevenLabs-Konto geklonte Stimme (sein Wunsch, 22.12.2026, 13:01 Uhr),
- * „ein wenig dunkler bzw. ruhiger". Ruhiger geht über die Einstellungen: gleichmäßiger (stability hoch),
- * ohne Überzeichnung (style 0), etwas langsamer. Die Tonhöhe selbst lässt sich hier nicht senken; dafür
- * müsste die Stimme in ElevenLabs neu abgemischt werden. Andere Stimme: ELEVENLABS_VOICE_ID setzen.
- */
-const DEFAULT_VOICE = "cy3jl6TMo4cqe9UqssSa";
-const voiceId = () => process.env.ELEVENLABS_VOICE_ID?.trim() || DEFAULT_VOICE;
-const CALM = { stability: 0.72, similarity_boost: 0.8, style: 0, use_speaker_boost: true, speed: 0.93 };
+/** Avens Stimme ist die Markenstimme (lib/voice.ts). Abweichen nur über ELEVENLABS_VOICE_ID / ELEVENLABS_MODEL. */
+const voiceId = () => process.env.ELEVENLABS_VOICE_ID?.trim() || BRAND_VOICE.voiceId;
+const MODELS: string[] = [...BRAND_VOICE.models];
+/** Was zuletzt ging, wird zuerst versucht. */
+let goodModel = "";
 
 /** Ob die Stimme eingerichtet ist. So fragt die Seite einmal, statt bei jedem Satz zu scheitern. */
 export async function GET() {
@@ -53,16 +50,19 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Gerade zu viele Ansagen. Bitte kurz warten." }, { status: 429 });
   }
   const voice = voiceId();
-  const model_id = process.env.ELEVENLABS_MODEL?.trim() || "eleven_multilingual_v2";
-  const say = (extra: Record<string, unknown>) =>
-    fetch(`${API}/text-to-speech/${encodeURIComponent(voice)}/stream?output_format=mp3_44100_128`, {
+  const fixed = process.env.ELEVENLABS_MODEL?.trim();
+  const order = fixed ? [fixed] : goodModel ? [goodModel, ...MODELS.filter((m) => m !== goodModel)] : MODELS;
+  let res: Response | null = null;
+  for (const model_id of order) {
+    res = await fetch(`${API}/text-to-speech/${encodeURIComponent(voice)}/stream?output_format=mp3_44100_128`, {
       method: "POST",
       headers: { "xi-api-key": k, "Content-Type": "application/json" },
-      body: JSON.stringify({ text, model_id, ...extra }),
+      body: JSON.stringify({ text, model_id }),
     }).catch(() => null);
-  let res = await say({ voice_settings: CALM });
-  // Nimmt die Schnittstelle eine Einstellung nicht an, lieber ohne Feinschliff sprechen als gar nicht.
-  if (res && (res.status === 400 || res.status === 422)) res = await say({});
+    if (res?.ok) { goodModel = model_id; break; }
+    // Nur bei „Anfrage so nicht gültig" das nächste Modell versuchen; bei allem anderen (Guthaben, Netz) nicht.
+    if (!res || (res.status !== 400 && res.status !== 404 && res.status !== 422)) break;
+  }
   if (!res?.ok || !res.body) {
     console.error("[speak] ElevenLabs", res?.status, res ? (await res.text().catch(() => "")).slice(0, 200) : "keine Antwort");
     return NextResponse.json({ error: "Die Stimme ist gerade nicht erreichbar." }, { status: 502 });

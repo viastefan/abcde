@@ -83,7 +83,27 @@ export async function companyOfUser(user: StoredUser): Promise<Company | null> {
 export async function prepareJoin(user: StoredUser, companyId: string): Promise<StoredUser> {
   const now = await companyOfUser(user);
   if (now?.id === companyId) return { ...user };
-  return enterWorkplace(stashActive(user, now?.id || null, now?.ownerEmail === user.email.toLowerCase()), companyId);
+  const own = now?.ownerEmail === user.email.toLowerCase();
+  // Schon dabei, nur gerade bei einem anderen Arbeitgeber gewählt: dorthin wechseln. Vorher legte ein erneuter
+  // Beitritt die Stelle neu an und Lohn, Urlaub und Eintritt dort waren weg (Konten-Prüfung, 22.12.2026).
+  const back = switchEmployer(user, now?.id || null, own, companyId);
+  if (back) return back;
+  return enterWorkplace(stashActive(user, now?.id || null, own), companyId);
+}
+
+/** Hat die Leitung dieser Adresse den Zugang beendet? Dann hilft weder der alte Code noch ein offener Link. */
+export function wasRemoved(company: Pick<Company, "removedEmails">, email: string): boolean {
+  return (company.removedEmails || []).includes(email.trim().toLowerCase());
+}
+
+/** Sperre setzen (Entfernen) oder aufheben (neue Einladung an genau diese Adresse wurde angenommen). */
+export async function markRemoved(company: Company, email: string, removed: boolean): Promise<void> {
+  const mail = email.trim().toLowerCase();
+  await updateJson<Company>(companyPath(company.id), (cur) => {
+    if (!cur) return undefined;
+    const rest = (cur.removedEmails || []).filter((e) => e !== mail);
+    return { ...cur, removedEmails: removed ? [...rest, mail] : rest };
+  });
 }
 
 /** Mitglied einer Firma, auch wenn gerade ein anderer Arbeitgeber gewählt ist. */
@@ -228,20 +248,38 @@ export async function joinCompany(user: StoredUser, code: string, rawSource?: un
   const company = await companyByInviteCode(code);
   if (!company) return null;
   if (company.ownerEmail === user.email.toLowerCase()) return company; // eigene Firma
-  const fresh = await prepareJoin((await findUser(user.email)) || user, company.id);
-  // Als Client eingeladen? Dann gilt ab dem Beitritt die Client-Rolle,
-  // sonst die Mitarbeiter-Rolle — automatisch, ohne Auswahl.
-  fresh.memberRole = (company.clientEmails || []).includes(user.email.toLowerCase()) ? "client" : "worker";
-  // Rollen-Modell: Wer einer fremden Firma beitritt und keine eigene
-  // besitzt, ist Mitglied — das Konto wird von „lead" (Direkt-
-  // Registrierung = Inhaber) auf „solo" zurückgestuft.
-  // Wer selbst eine Firma hat, behält sie als zweiten Arbeitsplatz (lib/employers).
-  fresh.role = "solo";
+  // Von der Leitung entfernt: der alte Code öffnet die Tür nicht wieder.
+  if (wasRemoved(company, user.email)) return null;
+  const stored = (await findUser(user.email)) || user;
+  // Schon Mitglied (gewählt oder als weiterer Arbeitgeber)? Dann ändert der Code nichts an der Rolle:
+  // vorher stufte er Admins still zur Mitarbeiterin zurück.
+  const before = viewAs(stored, company.id);
+  const fresh = await prepareJoin(stored, company.id);
+  if (!before) {
+    // Als Client eingeladen? Dann gilt ab dem Beitritt die Client-Rolle,
+    // sonst die Mitarbeiter-Rolle — automatisch, ohne Auswahl.
+    fresh.memberRole = (company.clientEmails || []).includes(user.email.toLowerCase()) ? "client" : "worker";
+    // Rollen-Modell: Wer einer fremden Firma beitritt und keine eigene
+    // besitzt, ist Mitglied — das Konto wird von „lead" (Direkt-
+    // Registrierung = Inhaber) auf „solo" zurückgestuft.
+    // Wer selbst eine Firma hat, behält sie als zweiten Arbeitsplatz (lib/employers).
+    fresh.role = "solo";
+  }
   const source = sanitizeSource(rawSource);
   if (source && !fresh.source) fresh.source = source;
   await saveUser(fresh);
-  if (user.companyId !== company.id) await (await import("./join-news")).announceJoin(company, fresh);
+  if (!before) await (await import("./join-news")).announceJoin(company, fresh);
   return company;
+}
+
+/**
+ * Führt dieses Konto diese Firma: als Inhaberin oder als eingeladener Admin am gewählten Arbeitsplatz?
+ * Für Routen, die die Firma schon kennen. Vorher fragten einige nur nach der Inhaberin, und eingeladene
+ * Admins blieben außen vor (Kontrollen, Hinweise, Automationen; Konten-Prüfung, 22.12.2026).
+ */
+export function leadsCompany(user: Pick<StoredUser, "email" | "role" | "memberRole" | "companyId">, company: Pick<Company, "id" | "ownerEmail">): boolean {
+  if (user.role !== "lead") return false;
+  return company.ownerEmail === user.email.toLowerCase() || (user.memberRole === "admin" && user.companyId === company.id);
 }
 
 /**

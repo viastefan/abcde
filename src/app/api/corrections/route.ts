@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import { clientStop } from "@/lib/client-gate";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
@@ -93,6 +94,9 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
+  // Auftraggeber gehören nicht zum Team (lib/client-gate).
+  const stop = clientStop(me, company);
+  if (stop) return stop;
   const body = await req.json().catch(() => ({}));
   const date = cleanDate(body.date);
   // Monats-Lock (Integrationsplan Phase 5): In einem abgeschlossenen

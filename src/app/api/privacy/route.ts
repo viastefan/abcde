@@ -4,6 +4,7 @@ import { removeIosDevice } from "@/lib/apns";
 import { recordAudit } from "@/lib/audit";
 import { clearCookieHeader, findUser } from "@/lib/auth";
 import { companyOfOwner } from "@/lib/company";
+import { revokeTokensOf } from "@/lib/connectors";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, listJson, listPaths, putJson } from "@/lib/store";
 import { saveUser, patchUser } from "@/lib/auth";
@@ -203,6 +204,8 @@ export async function POST(req: Request) {
     for (const d of await listIosDevices(me.email)) await removeIosDevice(me.email, d.token);
     for (const prefix of [`tmax/push/${enc(me.email)}/`, `tmax/sessions/${enc(me.email)}/`]) for (const path of await listPaths(prefix)) await deleteJson(path).catch(() => undefined);
     for (const path of [marketPath(me.email), ...passPaths(me.email), `tmax/byok/${enc(me.email)}.json`, `tmax/availability/${enc(me.email)}.json`]) await deleteJson(path).catch(() => undefined);
+    // Keine verwaisten Rechte: KI-Zugänge (MCP) enden mit dem Konto.
+    await revokeTokensOf(me.email).catch(() => 0);
     await deleteJson(userPath(me.email));
     await recordAudit({
       actorEmail: me.email,

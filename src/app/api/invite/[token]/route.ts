@@ -80,12 +80,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ token: string 
       "wrong-account": "Diese Einladung gilt für eine andere E-Mail-Adresse. Melde dich mit der Adresse an, an die sie ging.",
       used: "Diese Admin-Einladung wurde schon eingelöst.",
       "owns-other": "Du führst schon eine eigene Firma und kannst nicht zusätzlich Admin einer anderen werden.",
+      removed: "Dein Zugang zu dieser Firma wurde beendet. Bitte deine Leitung um eine neue Einladung an deine E-Mail-Adresse.",
     } as const;
-    const code = result.reason === "own-company" || result.reason === "owns-other" ? 400 : result.reason === "wrong-account" ? 403 : 410;
+    const code = result.reason === "own-company" || result.reason === "owns-other" ? 400 : result.reason === "wrong-account" || result.reason === "removed" ? 403 : result.reason === "notfound" ? 404 : 410;
     return NextResponse.json({ error: messages[result.reason] }, { status: code });
   }
 
-  const { company, invite, alreadyMember } = result;
+  const { company, invite, alreadyMember, memberRole } = result;
   if (!alreadyMember) {
     await recordAudit({
       actorEmail: session.email,
@@ -104,14 +105,15 @@ export async function POST(req: Request, ctx: { params: Promise<{ token: string 
   }
   const res = NextResponse.json({
     company: { id: company.id, name: company.name },
-    memberRole: invite.role,
+    memberRole,
     alreadyMember,
   });
   // Beitritt kann die Rolle geändert haben (Inhaber → Mitglied):
   // Session mit der frischen Rolle neu ausstellen.
   const fresh = await findUser(session.email);
   if (fresh && fresh.role !== session.role) {
-    const token = createSessionToken({ id: fresh.id, email: fresh.email, name: fresh.name, role: fresh.role, epoch: fresh.sessionEpoch || 0 });
+    // Die Geräte-Sitzung bleibt dieselbe, sonst ließe sich dieses Gerät nicht mehr einzeln abmelden.
+    const token = createSessionToken({ id: fresh.id, email: fresh.email, name: fresh.name, role: fresh.role, epoch: fresh.sessionEpoch || 0, demo: session.demo, sid: session.sid });
     res.headers.set("Set-Cookie", sessionCookieHeader(token));
   }
   return res;

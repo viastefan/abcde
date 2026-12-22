@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isClientOf } from "@/lib/client-gate";
 import { companyOfUser, findMember } from "@/lib/company";
 import { findUser } from "@/lib/auth";
 import { marketSide } from "@/lib/demo-room";
@@ -22,6 +23,9 @@ export async function GET(req: Request) {
   if (!me || !company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 404 });
   const email = (new URL(req.url).searchParams.get("email") || me.email).toLowerCase();
   const self = email === me.email.toLowerCase();
+  // Auftraggeber: die eigene Karte und die der Inhaberin (Kontakt), nie Kolleginnen und keine Arbeitszahlen.
+  const client = isClientOf(me, company);
+  if (client && !self && email !== company.ownerEmail.toLowerCase()) return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
   // Die Inhaberin steht nicht in der Mitgliederliste, gehört aber dazu.
   const person = self ? me : email === company.ownerEmail.toLowerCase() ? await findUser(email) : await findMember(email, company.id);
   if (!person) return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
@@ -30,7 +34,7 @@ export async function GET(req: Request) {
   const role = roleOf(person);
   const viewerLeads = roleOf(me) !== "worker";
   const month = berlinDateStr(new Date()).slice(0, 7);
-  const shifts = (await shiftsAt(company.id, person.email)).filter((s) => berlinDateStr(s.startAt).startsWith(month));
+  const shifts = client && !self ? [] : (await shiftsAt(company.id, person.email)).filter((s) => berlinDateStr(s.startAt).startsWith(month));
   const done = shifts.filter((s) => s.endAt);
   // Die persönliche Karte vom Marktplatz: Satz über sich, Ort und Bewertungen. Alle in der Firma sehen sie.
   const own = await getPerson(person.email.toLowerCase()).catch(() => null);

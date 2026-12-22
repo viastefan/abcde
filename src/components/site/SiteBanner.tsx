@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 
 /**
@@ -12,6 +12,9 @@ const RV = ".hbn-stage, .sdt-in, .kq4-k, .hxg, .vg-tab, .kr-box, .av2-kopf, .av2
 
 export default function SiteBanner() {
   const { t } = useT();
+  // Ab und zu das Bild am Laptop statt des Teams (Stefan, 22.12.2026): etwa jeder dritte Aufruf.
+  const [bild, setBild] = useState("/photos/team-buero-neu.webp");
+  useEffect(() => { if (Math.random() < 0.34) setBild("/photos/laptop-terrasse.webp"); }, []);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
     const els = Array.from(document.querySelectorAll<HTMLElement>(RV));
@@ -25,7 +28,7 @@ export default function SiteBanner() {
   return (
     <section className="bn" aria-label={t("site.bn.h")}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/photos/team-einsatz-1.jpg" alt="" loading="lazy" draggable={false} />
+      <img src={bild} alt="" loading="lazy" draggable={false} />
       <div className="bn-tx">
         <h2>{t("site.bn.h")}</h2>
         <p>{t("site.bn.p")}</p>

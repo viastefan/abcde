@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import { clientStop } from "@/lib/client-gate";
 import { awardSafe } from "@/lib/game";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
@@ -75,6 +76,9 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
+  // Auftraggeber gehören nicht zum Team (lib/client-gate).
+  const stop = clientStop(me, company);
+  if (stop) return stop;
   const body = await req.json().catch(() => ({}));
   const lead = me.role === "lead";
   const category: MaterialCategory = (MATERIAL_CATEGORIES as string[]).includes(body.category)

@@ -1,5 +1,6 @@
 "use client";
 
+import AvenHoeren from "./AvenHoeren";
 import AgentKopieren from "./AgentKopieren";
 import Link from "next/link";
 import Iris from "@/components/Iris";
@@ -30,6 +31,7 @@ export default function SiteAven() {
       <div className="av2-kopf">
         <h2 className="av2-h">{t("site.aven.h1")}</h2>
         <p className="av2-sub">{t("site.av2.sub")}</p>
+        <AvenHoeren />
         <span className="av2-iris" aria-hidden><Iris state={visible ? "generating" : "idle"} size={112} tone="blau" /></span>
       </div>
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import SiteNav from "@/components/SiteNav";
 import DachMap from "@/components/DachMap";
+import Unikat, { type UnikatName } from "@/components/site/Unikat";
 import SiteChat from "@/components/SiteChat";
 import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
 import { SITE_URL } from "@/lib/siteurl";
@@ -66,7 +67,7 @@ const BAND: [string, string][] = [
 
 const TEAM = [
   { name: "Stefan Dirnberger", rolle: "Gründer und Inhaber — Konzeption und Produktentwicklung", src: "/images/stefan-480w.webp", pos: "50% 22%" },
-  { name: "Ramon Dehner", rolle: "Leitung Kundenbetreuung und technischer Support", src: "/images/ramon-960w.webp", pos: "50% 30%" },
+  { name: "Ramon Dehner", rolle: "Leitung Kundenbetreuung und technischer Support", src: "/images/ramon-960w.webp", pos: "50% 6%" },
 ];
 
 const jsonLd = {
@@ -112,26 +113,51 @@ export default function UnternehmenPage() {
             {BAND.map(([a, b]) => (<li key={a}><b>{a}</b><span>{b}</span></li>))}
           </ul>
 
-          <section className="un-sek un-rein un-grund">
+          <section className="un-sek un-rein unx">
             <h2>Wie wir arbeiten. <span>Vier Grundsätze.</span></h2>
-            <div className="un-grid4">
-              {GRUND.map((g) => (
-                <article key={g.n} className="un-karte">
-                  <span className="un-kopfzeile">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`/icons3d/bunt/${g.ic}.png`} alt="" width={44} height={44} loading="lazy" /></span>
-                  <h3>{g.t}</h3>
-                  <p>{g.p}</p>
-                </article>
-              ))}
+            <div className="unx-grid">
+              <article className="unx-box">
+                <div className="unx-g unx-g1" aria-hidden>
+                  <span className="unx-zeile is-l"><i style={{ backgroundImage: "url(/images/ramon-960w.webp)", backgroundPosition: "50% 12%" }} /><em>Ich schau mir das gleich an.</em></span>
+                  <span className="unx-zeile is-r"><em>Danke, das ging schnell.</em></span>
+                  <span className="unx-zeile is-l"><i style={{ backgroundImage: "url(/images/stefan-480w.webp)", backgroundPosition: "50% 22%" }} /><em>Ist in der App. Schau mal rein.</em></span>
+                </div>
+                <h3>{GRUND[0].t}</h3><p>{GRUND[0].p}</p>
+              </article>
+              <article className="unx-box">
+                <div className="unx-g unx-g2" aria-hidden>
+                  <span className="unx-ja"><b>Schicht für Anna anlegen?</b><small>Büro am Stadtpark · 06:00–10:00</small><span><i>Ja, speichern</i><u>Ändern</u></span></span>
+                </div>
+                <h3>{GRUND[1].t}</h3><p>{GRUND[1].p}</p>
+              </article>
+              <article className="unx-box">
+                <div className="unx-g unx-g3" aria-hidden>
+                  <span className="unx-ort"><i /><b>Frankfurt am Main</b><small>Dort liegen Daten und Dateien.</small></span>
+                  <span className="unx-raster" />
+                </div>
+                <h3>{GRUND[2].t}</h3><p>{GRUND[2].p}</p>
+              </article>
+              <article className="unx-box">
+                <div className="unx-g unx-g4" aria-hidden>
+                  <span className="unx-los"><b>Kostenlos starten</b></span>
+                  <span className="unx-ohne"><i /> ohne Demo-Termin</span>
+                </div>
+                <h3>{GRUND[3].t}</h3><p>{GRUND[3].p}</p>
+              </article>
             </div>
           </section>
 
-          <section className="un-sek un-story un-rein">
-            <div className="un-story-bild">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/stefan-480w.webp" alt="Stefan Dirnberger, Gründer von Stundello" width={480} height={480} loading="lazy" />
-              <span><b>Stefan Dirnberger</b>Gründer und Inhaber</span>
+          <section className="un-sek un-rein unx-story" id="team">
+            <div className="unx-koepfe">
+              {TEAM.map((p) => (
+                <figure key={p.name}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.src} alt={`${p.name}, ${p.rolle}`} width={120} height={120} loading="lazy" style={{ objectPosition: p.pos }} />
+                  <figcaption><b>{p.name}</b>{p.rolle}</figcaption>
+                </figure>
+              ))}
             </div>
-            <div className="un-story-tx">
+            <div className="unx-story-tx">
               <h2>Hallo, wir sind Stundello.</h2>
               <p>Wir kommen aus der Auftragsarbeit für Betriebe und haben gesehen, wie viel Zeit Reinigungsfirmen mit Zetteln, Listen und Rückfragen verlieren. Daraus ist Stundello entstanden.</p>
               <p>Heute ist Stundello ein Produkt von Forma SI. Entwicklung und Betreuung verantworten Stefan Dirnberger und Ramon Dehner persönlich. Wer anruft oder schreibt, landet direkt bei uns.</p>
@@ -139,13 +165,17 @@ export default function UnternehmenPage() {
             </div>
           </section>
 
-          <section className="un-sek un-reise un-rein">
+          <section className="un-sek un-rein unx-reise">
             <h2>Unsere Reise bisher.</h2>
-            <ol className="un-zeit">
+            <p className="unx-reise-p">Vom ersten Kundenprojekt bis zur eigenen Software für Reinigungsfirmen.</p>
+            <div className="unx-achse" aria-hidden>{Array.from({ length: 49 }, (_, i) => <i key={i} className={i % 24 === 0 ? "is-gross" : ""} />)}</div>
+            <ol className="unx-zeit">
               {WEG.map((w) => (
                 <li key={w.j}>
-                  <span className="un-jahr">{w.j}</span>
-                  <div><h3>{w.t}</h3><p>{w.p}</p></div>
+                  <span className="unx-jahr">{w.j}</span>
+                  <Unikat name={(["kugel", "bogen", "sonne"] as UnikatName[])[WEG.indexOf(w)]} size={40} />
+                  <h3>{w.t}</h3>
+                  <p>{w.p}</p>
                 </li>
               ))}
             </ol>
@@ -164,32 +194,17 @@ export default function UnternehmenPage() {
             </dl>
           </section>
 
-          <section className="un-sek un-rein un-ablauf">
+          <section className="un-sek un-rein unx-ablauf">
             <h2>So läuft es ab. <span>Vom Start bis zum Alltag.</span></h2>
-            <div className="un-grid4">
+            <div className="unx-vier">
               {ABLAUF.map((a) => (
-                <article key={a.n} className="un-schritt">
-                  <span className="un-zahl" aria-hidden>{a.n}</span>
+                <article key={a.n} className="unx-schritt">
+                  <Unikat name={(["tropfen", "scheiben", "ringe", "stufen"] as UnikatName[])[ABLAUF.indexOf(a)]} size={40} />
                   <h3>{a.t}</h3>
                   <p>{a.p}</p>
                 </article>
               ))}
             </div>
-          </section>
-
-          <section className="un-sek un-rein" id="team">
-            <h2>Das Team.</h2>
-            <div className="un-team3">
-              {TEAM.map((p) => (
-                <article key={p.name} className="un-mensch">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.src} alt={`${p.name}, ${p.rolle}`} width={240} height={240} loading="lazy" style={{ objectPosition: p.pos }} />
-                  <h3>{p.name}</h3>
-                  <p>{p.rolle}</p>
-                </article>
-              ))}
-            </div>
-            <p className="un-netzzeile">Design sowie Texte, Foto und Video kommen aus unserem Netzwerk, wenn ein Thema es braucht.</p>
           </section>
 
           <section className="un-sek un-ende un-rein">

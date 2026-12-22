@@ -35,13 +35,12 @@ const BUENDEL = ["/photos/m/fenster-reinigung-1.webp", "/photos/m/reinigungswage
 /** Kleine 3D-Uhr: Zeiterfassung auf einen Blick (reines SVG, grau, glaenzend). */
 function Uhr3D() {
   return (
-    <svg className="hbd-uhr" viewBox="0 0 64 64" aria-hidden>
+    <svg className="hbd-uhr" viewBox="3 2 58 58" aria-hidden>
       <defs>
         <radialGradient id="hbR" cx=".34" cy=".26" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset=".55" stopColor="#dbe6ff" /><stop offset="1" stopColor="#8fb0ff" /></radialGradient>
         <linearGradient id="hbB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8fb6ff" /><stop offset=".5" stopColor="#1f6bff" /><stop offset="1" stopColor="#0d1742" /></linearGradient>
         <radialGradient id="hbD" cx=".4" cy=".3" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#eaf0ff" /></radialGradient>
       </defs>
-      <ellipse cx="32" cy="59" rx="17" ry="3.2" fill="rgba(13,23,66,.22)" />
       <circle cx="32" cy="31" r="28" fill="url(#hbB)" />
       <circle cx="32" cy="31" r="24" fill="url(#hbR)" />
       <circle cx="32" cy="31" r="21" fill="url(#hbD)" />
@@ -53,6 +52,8 @@ function Uhr3D() {
     </svg>
   );
 }
+
+const MIT_ZEICHEN: boolean = false;
 
 function Buendel() {
   return (
@@ -73,7 +74,8 @@ function Buendel() {
 function ZeileMitBuendel({ l, de }: { l: string; de: boolean }) {
   const i = l.indexOf(" ");
   if (!de || i < 0) return <>{l}</>;
-  return <>{l.slice(0, i)} <Buendel /> {l.slice(i + 1)}</>;
+  // Uhr und Mopp stehen seit 22.12.2026 nicht mehr in der Zeile (Stefan: „raus, aber merken“). Zum Zurückholen: MIT_ZEICHEN = true.
+  return MIT_ZEICHEN ? <>{l.slice(0, i)} <Buendel /> {l.slice(i + 1)}</> : <>{l.slice(0, i)} {l.slice(i + 1)}</>;
 }
 
 export default function HeroStory() {
