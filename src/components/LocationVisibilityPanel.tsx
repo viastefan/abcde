@@ -203,6 +203,9 @@ export default function LocationVisibilityPanel() {
         </section>
       )}
 
+      {/* Admin: Standort beim Schichtstart verlangen (Stefan, 22.12.2026). */}
+      {stand.isAdmin && <StartRule />}
+
       {/* Admin: Voreinstellung + Info, was jede Person gewählt hat. */}
       {stand.isAdmin && (
         <section className="rounded-card bg-white p-5 card-soft" aria-label="Voreinstellung für neue Mitglieder">
@@ -246,5 +249,50 @@ export default function LocationVisibilityPanel() {
 
       {error && <p className="text-[15px] font-semibold text-danger">{error}</p>}
     </div>
+  );
+}
+
+/** Regel der Firma: Angestellte starten nur mit erlaubtem Standort. Vorgabe an, die Leitung kann sie abschalten. */
+function StartRule() {
+  const [on, setOn] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    void fetch("/api/company", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { company?: { locationRequired?: boolean } | null } | null) => setOn(d?.company ? d.company.locationRequired !== false : null))
+      .catch(() => setOn(null));
+  }, []);
+  if (on === null) return null;
+  const set = async (v: boolean) => {
+    setBusy(true);
+    setFailed(false);
+    setOn(v);
+    const r = await fetch("/api/company", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "update", locationRequired: v }) }).catch(() => null);
+    if (!r?.ok) { setOn(!v); setFailed(true); }
+    setBusy(false);
+  };
+  return (
+    <section className="rounded-card bg-white p-5 card-soft" aria-label="Standort beim Schichtstart">
+      <div className="flex items-center gap-4">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[17px] font-bold tracking-tight">Standort beim Schichtstart verlangen</span>
+          <span className="mt-1 block text-[15px] font-semibold leading-snug text-soft">
+            Angestellte starten eine Schicht nur mit erlaubtem Standort. Erfasst wird ein Punkt beim Start und einer beim Ende, kein Verlauf.
+          </span>
+        </span>
+        <button
+          role="switch"
+          aria-checked={on}
+          aria-label="Standort beim Schichtstart verlangen"
+          onClick={() => void set(!on)}
+          disabled={busy}
+          className={`relative h-[34px] w-[58px] shrink-0 rounded-full transition-colors duration-200 disabled:opacity-60 ${on ? "bg-live" : "bg-[#c9c9ce] dark:bg-[#1b2742]"}`}
+        >
+          <span className={`absolute top-[3px] h-7 w-7 rounded-full bg-white shadow-[0_2px_6px_rgb(0_0_0/.28)] transition-all duration-200 ${on ? "left-[27px]" : "left-[3px]"}`} />
+        </button>
+      </div>
+      {failed && <p className="mt-3 text-[15px] font-semibold text-danger">Speichern hat nicht geklappt. Bitte noch einmal.</p>}
+    </section>
   );
 }

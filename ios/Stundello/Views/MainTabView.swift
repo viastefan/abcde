@@ -109,6 +109,7 @@ struct MainTabView: View {
         .overlay(alignment: .bottom) { if state.lens != .client, !state.isFree, !state.needsWay, !state.hideSearch { MiniSearch() } }
         .overlay { if state.lens != .client, !state.isFree, !state.needsWay { AvenPullHost() } }
         .overlay { ProfilePanel() }
+        .locationBlockAlert(state)
         .onChange(of: state.selectedTab) { _, _ in Haptics.select() }
     }
 

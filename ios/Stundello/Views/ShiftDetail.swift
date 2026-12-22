@@ -133,6 +133,7 @@ struct ShiftDetailSheet: View {
                 }
             }
             .task(id: detailEntry?.id) { if let e = detailEntry { await info.load(e) } }
+            .locationBlockAlert(state)
             .alert(T("Schicht starten?"), isPresented: $confirmStart) {
                 Button(T("Abbrechen"), role: .cancel) {}
                 Button(T("Starten")) {

@@ -24,6 +24,8 @@ struct AvenAskSheet: View {
     @State private var askNew = false
     /// Kurz nach einer Antwort „spricht" die Iris.
     @State private var talking = false
+    /// Eintritt: die große Iris federt beim Ankommen einmal auf.
+    @State private var peak = false
     @State private var talkOpen = false
     @FocusState private var focused: Bool
 
@@ -175,7 +177,9 @@ struct AvenAskSheet: View {
     /// Haptik steigt mit an, dann gleitet sie an ihren Platz und das Gespräch kommt hoch.
     private var entrance: some View {
         EntranceIris(size: 230)
-            .scaleEffect(stage < 2 ? 1 : (messages.isEmpty ? 0.6 : 0.16))
+            .scaleEffect(stage < 2 ? (peak ? 1.16 : (stage == 1 ? 1 : 0.82)) : (messages.isEmpty ? 0.6 : 0.16))
+            .animation(.spring(response: 0.26, dampingFraction: 0.48), value: peak)
+            .animation(.easeOut(duration: 0.5), value: stage == 1)
             .offset(x: stage < 2 || messages.isEmpty ? 0 : -130, y: stage < 2 ? 0 : (messages.isEmpty ? -190 : 190))
             .opacity(stage < 2 ? 1 : 0)
             .allowsHitTesting(false)
@@ -183,14 +187,18 @@ struct AvenAskSheet: View {
 
     private func enter() async {
         guard stage == 0 else { return }
-        if calm { stage = 3; return }
+        // Ohne Bewegung: gleich da, aber Schlag und Ton sagen trotzdem „du bist bei Aven“.
+        if calm { Haptics.enter(); AvenChime.play(); stage = 3; return }
         stage = 1
         for i in 0..<8 {
-            Haptics.tick(0.28 + 0.09 * CGFloat(i))
-            try? await Task.sleep(nanoseconds: 72_000_000)
+            Haptics.tick(0.4 + 0.085 * CGFloat(i))
+            try? await Task.sleep(nanoseconds: 68_000_000)
         }
-        Haptics.firm()
-        try? await Task.sleep(nanoseconds: 130_000_000)
+        // Der Moment des Ankommens (Stefan, 22.12.2026): kräftiger Doppelschlag, Zweiklang, die Iris federt einmal auf.
+        Haptics.enter()
+        AvenChime.play()
+        peak = true
+        try? await Task.sleep(nanoseconds: 190_000_000)
         withAnimation(.spring(response: 0.55, dampingFraction: 0.84)) { stage = 2 }
         // Danach verschwindet die große Iris ganz, sonst rechnet sie unsichtbar weiter.
         try? await Task.sleep(nanoseconds: 700_000_000)

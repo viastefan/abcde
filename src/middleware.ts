@@ -19,6 +19,10 @@ import { createTokenEdge, parseTokenEdge, SESSION_TTL_SECONDS } from "@/lib/toke
  * Konten bleibt strikt DENY — geprüft wird das signierte Token am Edge,
  * kein URL-Parameter.
  */
+/** Dieselbe Richtlinie wie in next.config.mjs (dort für Pfade ohne Middleware). Ändert sich eine, ändert sich die andere. */
+const DEV = process.env.NODE_ENV === "development";
+const BASE_CSP = `default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'${DEV ? " 'unsafe-eval'" : ""} https://maps.googleapis.com https://maps.gstatic.com; connect-src 'self' https:${DEV ? " ws:" : ""}; font-src 'self' data:; frame-src 'self' https://www.openstreetmap.org https://www.google.com https://maps.google.com; base-uri 'self'; form-action 'self'`;
+
 const ROTATE_AFTER_SECONDS = 24 * 60 * 60;
 const COOKIE = "tmax_session";
 
@@ -34,7 +38,10 @@ export async function middleware(req: NextRequest) {
   const isApp = path === "/app" || path.startsWith("/app/");
   const frameable = isDemoEntry || (isApp && Boolean(data?.user?.demo));
   res.headers.set("X-Frame-Options", frameable ? "SAMEORIGIN" : "DENY");
-  res.headers.set("Content-Security-Policy", `frame-ancestors ${frameable ? "'self'" : "'none'"}`);
+  // Sicherheits-Fix (22.12.2026): Bisher stand hier NUR frame-ancestors und überschrieb damit die ganze
+  // Richtlinie aus next.config.mjs. Live kam deshalb kein script-src, kein default-src an.
+  // Jetzt: die volle Richtlinie plus die Einbettungs-Regel.
+  res.headers.set("Content-Security-Policy", `${BASE_CSP}; frame-ancestors ${frameable ? "'self'" : "'none'"}`);
 
   // Nach dem Login zurück zu „KI verbinden" (Ziel merkt sich app/verbinden). Nur dieses eine Ziel.
   const back = req.cookies.get("schifta_next")?.value;

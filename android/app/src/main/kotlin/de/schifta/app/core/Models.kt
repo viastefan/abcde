@@ -169,6 +169,8 @@ data class CompanyInfo(
     /** "firma" = der Tarif kommt von der Firma, man zahlt nichts. */
     val tarifVon: String? = null,
     val sites: List<JobSite>? = null,
+    /** Die Firma verlangt den Standort beim Schichtstart, und das gilt für mich (nicht für die Leitung, nicht in der Beispiel-Firma). */
+    val mustLocate: Boolean = false,
 )
 
 @Serializable

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { avenChime } from "@/lib/chime";
 import AiControl from "./AiControl";
 import { useT } from "@/lib/i18n/client";
 
@@ -15,12 +16,15 @@ export default function AvenDock({ isAdmin }: { isAdmin: boolean }) {
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
 
+  const toggleRef = useRef<() => void>(() => {});
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") { e.preventDefault(); setUsed(true); setOpen((v) => !v); }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") { e.preventDefault(); toggleRef.current(); }
       else if (e.key === "Escape" && !document.querySelector("[role=dialog][aria-modal=true]")) setOpen(false);
     };
-    const toggle = () => { setUsed(true); setOpen((v) => !v); };
+    // Beim Öffnen: kurzer Zweiklang, damit man hört, dass man bei Aven ist (lib/chime.ts).
+    const toggle = () => { setUsed(true); setOpen((v) => { if (!v) avenChime(); return !v; }); };
+    toggleRef.current = toggle;
     window.addEventListener("keydown", key);
     window.addEventListener("schifta:aven-dock", toggle);
     // Blendet die Iris neben dem Plus ein (AppTopBar).

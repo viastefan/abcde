@@ -36,20 +36,20 @@ export const STOCK_IMAGES = new Set([
  * Aven ordnet ein passendes Beispielbild nach Branche zu, wenn die Adresse da ist, aber Google
  * kein Straßenbild hat (oder noch keins geholt wurde). Nur Namen-Stichworte, nichts erfunden.
  */
-const STOCK_BY_WORD: [RegExp, string][] = [
+/**
+ * Beispielbilder nur noch von echten Räumen ohne Menschen (Stefan, 22.12.2026). Passt keins, zeigt das Objekt
+ * das Bild seiner Adresse oder sein Zeichen. Dieselbe Liste in SiteCover.swift und SiteLook.kt.
+ */
+export const STOCK_NO_PEOPLE = new Set(["praxis-raum-1", "schule-raum-1", "gastro-kueche", "objekt-bad"]);
+const STOCK_CALM: [RegExp, string][] = [
   [/praxis|arzt|zahn|klinik|therap|apotheke/i, "praxis-raum-1"],
   [/schule|kita|kindergarten|uni|hort/i, "schule-raum-1"],
-  [/fitness|gym|sport|studio/i, "gym-schifta"],
-  [/hotel|pension|hostel/i, "hotel-reinigung-1"],
-  [/restaurant|gasth|cafe|café|bistro|bar\b/i, "restaurant-reinigung-1"],
-  [/kueche|küche|kantine/i, "gastro-kueche"],
-  [/haus|treppe|wohn|hausverwaltung|mfh/i, "reinigung-treppenhaus"],
-  [/buero|büro|office|kanzlei|agentur/i, "team-buero"],
-  [/fenster|glas|fassade/i, "fenster-reinigung-1"],
+  [/restaurant|gasth|cafe|café|bistro|kueche|küche|kantine/i, "gastro-kueche"],
+  [/hotel|pension|hostel|wohn|bad\b|sanit/i, "objekt-bad"],
 ];
 export function stockFor(name: string): string | undefined {
-  const hit = STOCK_BY_WORD.find(([re]) => re.test(name));
-  return hit ? `/photos/${hit[1]}.jpg` : undefined;
+  const calm = STOCK_CALM.find(([re]) => re.test(name));
+  return calm ? `/photos/${calm[1]}.jpg` : undefined;
 }
 /** Das Bild, das ein Objekt zeigt: eigenes Foto, sonst Straßenbild, sonst Avens Zuordnung (nur mit Adresse). */
 export function shownImage(s: SiteRecord): string | undefined {

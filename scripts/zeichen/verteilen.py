@@ -2,6 +2,7 @@
 import glob, json, os
 from PIL import Image
 import numpy as np
+R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # Wurzel des Repos
 # Farbsystem (Stefan, 19.12.2026, 20:13 Uhr): Zeichen stehen in EINER Blau-Familie (Navy bis Himmelblau, Details weiß).
 # Reine Tinte wirkte zu schwarz, bunt (grün, violett, rot) zu unruhig. Der Farbton jedes Bildpunkts wird auf Blau
 # gedreht, Helligkeit und Glas bleiben. Farbig bleiben nur die drei Rollen: Betrieb blau, angestellt violett, eigene Rechnung grün.
@@ -16,7 +17,8 @@ def tinte(im, mode):
     rgb = [np.choose(i, c) for c in ([v, q, p, p, t, v], [t, v, v, q, p, p], [p, p, t, v, v, q])]
     return Image.fromarray((np.dstack([*rgb, a[..., 3]]) * 255).round().astype("uint8"), "RGBA")
 names = sorted({os.path.basename(f).rsplit("-", 1)[0] for f in glob.glob("/tmp/zeichen/*.png")})
-jobs = [(n, n, True) for n in names] + [(n, r, False) for n, r in ROLLEN.items() if n in names]
+# Seit 22.12.2026 (Linien-Zeichen): Farbe kommt fertig aus gen.mjs, hier wird nichts mehr umgefärbt; die Rollen sind eigene Bilder.
+jobs = [(n, n, False) for n in names]
 css = ["/* Erzeugt von scripts/zeichen/verteilen.py: im Dunkeln die hellere Fassung desselben Zeichens. */"]
 def put(im, size, path, **k):
     os.makedirs(os.path.dirname(path), exist_ok=True); im.resize((size, size), Image.LANCZOS).save(path, **k)

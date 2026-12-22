@@ -276,6 +276,22 @@ step("Beitritt per Code", joinRes.status === 200 && joinData.company?.name === "
 // Der Beitritt setzt die Mitarbeiter-Rolle — die Antwort trägt die
 // frische Session (Rolle „solo"), die der Test ab hier nutzt.
 emp = (joinRes.headers.get("set-cookie") || "").split(";")[0] || emp;
+
+/* 9a) Standort-Pflicht beim Schichtstart (22.12.2026): Vorgabe an, gilt für Angestellte, nicht für die Leitung; die Leitung schaltet sie ab. */
+{
+  const co = async (c) => (await (await call(c, "GET", "/api/company")).json().catch(() => ({}))).company || {};
+  const w1 = await co(emp);
+  const a1 = await co(adm);
+  step("Standort-Pflicht: Vorgabe an, gilt für die Angestellte", w1.locationRequired === true && w1.mustLocate === true);
+  step("Standort-Pflicht: gilt nicht für die Leitung", a1.locationRequired === true && a1.mustLocate === false);
+  const deny = await call(emp, "POST", "/api/company", { action: "update", locationRequired: false });
+  step("Standort-Pflicht: Angestellte kann sie nicht abschalten", deny.status === 403 && (await co(emp)).mustLocate === true);
+  const off = await call(adm, "POST", "/api/company", { action: "update", locationRequired: false });
+  const w2 = await co(emp);
+  step("Standort-Pflicht: Leitung schaltet ab", off.status === 200 && w2.locationRequired === false && w2.mustLocate === false);
+  const on = await call(adm, "POST", "/api/company", { action: "update", locationRequired: true });
+  step("Standort-Pflicht: Leitung schaltet wieder an", on.status === 200 && (await co(emp)).mustLocate === true);
+}
 const postJoinTasks = await (await call(emp, "GET", "/api/tasks")).json().catch(() => ({}));
 step(
   "Beitritt per Einladung macht die Arbeitskraft (Scope „own“)",

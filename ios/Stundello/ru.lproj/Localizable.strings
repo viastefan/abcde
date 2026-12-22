@@ -1889,3 +1889,9 @@
 "Öffnet Google Maps" = "Открывает Google Карты";
 "Diesen Monat %@ · %@" = "В этом месяце %@ · %@";
 "Karte" = "Карта";
+"Standort einschalten" = "Включите геолокацию";
+"Einstellungen öffnen" = "Открыть настройки";
+"Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start. Erfasst wird nur ein Punkt beim Start und einer beim Ende." = "Без геолокации смена не начнётся. Ваша компания требует её при старте. Сохраняется только одна точка в начале и одна в конце.";
+"Zeichen" = "Значки";
+"Linie" = "Линии";
+"3D" = "3D";

@@ -29,6 +29,7 @@ import { setLang, useT } from "@/lib/i18n/client";
 import { LICENSES } from "@/lib/licenses-data";
 import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
 import { getThemeMode, setThemeMode, type ThemeMode } from "@/lib/theme";
+import { getIconStyle, setIconStyle, type IconStyle } from "@/lib/icon-style";
 import { setDetailBack } from "@/lib/detail-nav";
 import Avatar from "./Avatar";
 import { ProfileContent } from "./ProfileSheet";
@@ -414,6 +415,11 @@ export default function SettingsView({
   useEffect(() => {
     setThemeModeState(getThemeMode());
   }, []);
+  // Zeichen-Stil (Linie oder 3D), pro Gerät (lib/icon-style.ts).
+  const [iconStyle, setIconStyleState] = useState<IconStyle>("linie");
+  useEffect(() => { setIconStyleState(getIconStyle()); }, []);
+  // Für die Vorschau: liegt die Kachel auf dunklem Grund? (gewählte Kachel ist im Hellen dunkel, im Dunklen hell)
+  const isDarkNow = typeof document !== "undefined" && document.documentElement.classList.contains("dark");
   const [profile, setProfile] = useState<{ name: string; avatarUrl?: string } | null>(null);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -840,6 +846,30 @@ export default function SettingsView({
           {options.find((o) => o.id === themeMode)?.hint}
         </p>
         <AccentPicker />
+        {/* Zeichen-Stil: Linie (Standard) oder die 3D-Zeichen, pro Gerät. */}
+        <section className="mt-8" aria-label={t("settings.icons")}>
+          <h3 className="text-[17px] font-bold tracking-tight">{t("settings.icons")}</h3>
+          <div className="mt-3 grid grid-cols-2 gap-2.5">
+            {(["linie", "3d"] as IconStyle[]).map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={iconStyle === v}
+                onClick={() => { setIconStyle(v); setIconStyleState(v); }}
+                className={`flex flex-col items-center gap-2.5 rounded-[22px] px-4 py-5 text-[15.5px] font-bold transition ${iconStyle === v ? "bg-ink text-paper" : "bg-fill text-ink"}`}
+              >
+                <span className="flex items-center gap-3" aria-hidden>
+                  {["home", "kalender", "team"].map((n) => (
+                    // „./" im Pfad: so greift der Hell/Dunkel- und Stil-Tausch aus zeichen.css hier nicht, die Vorschau zeigt genau ihren Stil.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={n} className="keep-icon" src={`/icons3d/${v === "3d" ? "glas/" : "./"}${(iconStyle === v) !== isDarkNow ? "dunkel/" : ""}${n}.png`} alt="" width={30} height={30} />
+                  ))}
+                </span>
+                {t(v === "3d" ? "settings.icons3d" : "settings.iconsLine")}
+              </button>
+            ))}
+          </div>
+        </section>
         <p className="mt-6 text-sm font-medium text-soft">
           {t("settings.themeNote")}
         </p>

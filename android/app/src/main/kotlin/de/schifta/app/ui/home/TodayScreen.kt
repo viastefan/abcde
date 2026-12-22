@@ -1,5 +1,6 @@
 package de.schifta.app.ui.home
 
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.PaddingValues
@@ -7,7 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
+import de.schifta.app.ui.theme.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -321,6 +322,7 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     var pick by rememberSaveable { mutableStateOf(false) }
     // Schicht starten fragt immer kurz nach (Stefan, 18.12.2026): Pop-up mittig, wie auf iPhone und Desktop.
     var askStart by rememberSaveable { mutableStateOf<String?>(null) }
+    var locationBlocked by remember { mutableStateOf(false) }
     val start: (String) -> Unit = { site -> askStart = site }
     var stopSheet by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(active?.id) { if (active != null) picked = null }
@@ -405,6 +407,23 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
         }
     }
 
+    // Standort-Pflicht der Firma nicht erfüllt: Hinweis mit Weg in die Einstellungen der App.
+    if (locationBlocked) {
+        val context = LocalContext.current
+        AlertDialog(
+            onDismissRequest = { locationBlocked = false },
+            title = { Text(stringResource(R.string.location_required_title)) },
+            text = { Text(stringResource(R.string.location_required_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    locationBlocked = false
+                    de.schifta.app.ui.Intents.openAppSettings(context)
+                }) { Text(stringResource(R.string.location_required_open)) }
+            },
+            dismissButton = { TextButton(onClick = { locationBlocked = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+
     askStart?.let { site ->
         AlertDialog(
             onDismissRequest = { askStart = null },
@@ -413,7 +432,10 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
             confirmButton = {
                 TextButton(onClick = {
                     askStart = null
-                    gate.run { withLocation -> vm.startShift(site, withLocation) }
+                    gate.runForStart(
+                        required = company?.company?.mustLocate == true,
+                        blocked = { locationBlocked = true },
+                    ) { withLocation -> vm.startShift(site, withLocation) }
                 }) { Text(stringResource(R.string.start_confirm_go)) }
             },
             dismissButton = { TextButton(onClick = { askStart = null }) { Text(stringResource(R.string.cancel)) } },

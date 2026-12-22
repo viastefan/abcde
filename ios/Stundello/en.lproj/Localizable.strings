@@ -2089,3 +2089,9 @@
 "%@. Deine Zeit läuft ab jetzt." = "%@. Your time starts now.";
 "Öffnet Google Maps" = "Opens Google Maps";
 "Diesen Monat %@ · %@" = "This month %@ · %@";
+"Standort einschalten" = "Turn on location";
+"Einstellungen öffnen" = "Open Settings";
+"Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start. Erfasst wird nur ein Punkt beim Start und einer beim Ende." = "A shift cannot start without location. Your company requires it at the start. Only one point at the start and one at the end are recorded.";
+"Zeichen" = "Icons";
+"Linie" = "Line";
+"3D" = "3D";

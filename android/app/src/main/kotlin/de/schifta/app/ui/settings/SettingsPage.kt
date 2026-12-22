@@ -106,6 +106,7 @@ fun SettingsPage(
     val languageTag = if (appLocales.isEmpty) "" else appLocales[0]?.language.orEmpty()
     val languageName = LANGUAGES.firstOrNull { it.first == languageTag }?.second ?: stringResource(R.string.language_system)
     var theme by remember { mutableStateOf(vm.settings.theme) }
+    var icons3d by remember { mutableStateOf(vm.settings.icons3d) }
 
     Page(stringResource(R.string.settings_title), onClose = onClose) {
         ProfileCard(vm, null, me.name.ifBlank { me.email }, photo = me.avatarUrl)
@@ -162,6 +163,11 @@ fun SettingsPage(
                         else -> R.string.theme_system
                     },
                 ),
+            )
+            NavRow(
+                stringResource(R.string.icons_setting),
+                { icons3d = !icons3d; vm.settings.icons3d = icons3d },
+                value = stringResource(if (icons3d) R.string.icons_3d else R.string.icons_line),
             )
             NavRow(
                 stringResource(R.string.location_setting),

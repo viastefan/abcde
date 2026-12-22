@@ -1,5 +1,6 @@
 import CoreLocation
 import Foundation
+import SwiftUI
 
 /// Einmal-Standort für Schichtstart und Schichtende. Nur „Beim Verwenden
 /// der App“, nie im Hintergrund, kein Verlauf. Lehnt die Person ab oder kommt
@@ -93,5 +94,20 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         Task { @MainActor in self.finishFix(lat: nil, lng: nil, accuracy: nil) }
+    }
+}
+
+
+extension View {
+    /// Hinweis, wenn die Firma den Standort beim Schichtstart verlangt und er nicht erlaubt ist.
+    func locationBlockAlert(_ state: AppState) -> some View {
+        alert(T("Standort einschalten"), isPresented: Binding(get: { state.locationBlocked }, set: { state.locationBlocked = $0 })) {
+            Button(T("Einstellungen öffnen")) {
+                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            }
+            Button(T("Abbrechen"), role: .cancel) {}
+        } message: {
+            Text(T("Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start. Erfasst wird nur ein Punkt beim Start und einer beim Ende."))
+        }
     }
 }

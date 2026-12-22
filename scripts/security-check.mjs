@@ -211,6 +211,12 @@ async function freshAdmin(tag) {
   const head = await fetch(`${BASE}/login`);
   const h = (k) => head.headers.get(k) || "";
   check("Header: CSP gesetzt", h("content-security-policy").length > 0);
+  // 22.12.2026: Die Middleware hatte die Richtlinie auf „frame-ancestors" verkürzt. Geprüft wird jetzt die App-Seite selbst.
+  const appHead = await fetch(`${BASE}/app`, { method: "HEAD", redirect: "manual" });
+  const appCsp = appHead.headers.get("content-security-policy") || "";
+  check("Header: volle CSP auf /app (default-src, script-src, frame-ancestors)", /default-src 'self'/.test(appCsp) && /script-src/.test(appCsp) && /frame-ancestors/.test(appCsp), appCsp.slice(0, 60));
+  const apiHead = await fetch(`${BASE}/api/health`);
+  check("Header: volle CSP auch auf /api", /default-src 'self'/.test(apiHead.headers.get("content-security-policy") || ""));
   check("Header: HSTS gesetzt", h("strict-transport-security").includes("max-age"));
   check("Header: nosniff", h("x-content-type-options") === "nosniff");
   check("Header: Referrer-Policy", h("referrer-policy").length > 0);

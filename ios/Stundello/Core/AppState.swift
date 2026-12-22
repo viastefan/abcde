@@ -72,6 +72,10 @@ final class AppState: ObservableObject {
     @Published var busyShift: Bool = false
     /// Kurze Meldung für die Person (Fehler der API im Wortlaut).
     @Published var notice: String?
+    /// Standort-Pflicht der Firma nicht erfüllt: Hinweis mit Weg in die Einstellungen (`locationBlockAlert`).
+    @Published var locationBlocked = false
+    /// Gilt die Standort-Pflicht für mich? Die Firma verlangt ihn beim Start von Angestellten (Stefan, 22.12.2026).
+    var mustLocate: Bool { !isDemo && (company?.company?.mustLocate ?? false) }
 
     let api = APIClient.shared
     let location: LocationManager
@@ -392,6 +396,16 @@ final class AppState: ObservableObject {
         if needsFirstSite {
             if lens == .admin { noteTarget = .site } else { notice = T("Deine Leitung legt zuerst ein Objekt an.") }
             return
+        }
+        // Pflicht der Firma: ohne erlaubten Standort startet ein Angestellter keine Schicht.
+        // Ist er erlaubt und kommt nur kein Punkt (Keller, Tiefgarage), startet die Schicht trotzdem.
+        if mustLocate {
+            if location.isUndecided { await location.requestAuthorization() }
+            if !location.isAllowed {
+                Haptics.notify(.warning)
+                locationBlocked = true
+                return
+            }
         }
         busyShift = true
         defer { busyShift = false }

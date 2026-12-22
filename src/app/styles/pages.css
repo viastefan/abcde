@@ -1132,3 +1132,22 @@ html.embed.os-android :where(*):not(code):not(pre){font-family:"InterApp",Roboto
   .dark .top-aven button { background: radial-gradient(120% 120% at 30% 18%, #263a78, #111a36 70%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16), 0 18px 44px -14px rgb(0 0 0 / .7); }
   .dark .top-aven canvas { filter: brightness(2.1) saturate(1.15); }
 }
+
+/* Aven am Desktop: die Taste federt beim Antippen, das Fenster kommt mit etwas Schwung (Stefan, 22.12.2026). */
+@media (min-width: 1024px) {
+  .top-aven button:active { transform: scale(.88); }
+  .avd.is-open { animation: aven-auf .62s cubic-bezier(.3,1.25,.4,1) both; }
+}
+@keyframes aven-auf { from { opacity: 0; transform: translateX(46px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .avd.is-open { animation: none; } }
+
+/* Aven-Fenster am Desktop (22.12.2026): die Tarif-Marke lag über dem Text. Jetzt steht sie rechts in der Zeile, der Text bricht davor um.
+   Kacheln neutral wie die übrigen Boxen (kein Beige), Zeichen in Tinte. */
+@media (min-width: 1024px) {
+  .avd .aik-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .avd .aik-tile { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 11px; align-items: center; min-width: 0; }
+  .avd .aik-ic { grid-row: 1 / span 2; }
+  .avd .aik-tl { grid-column: 2; min-width: 0; hyphens: auto; }
+  .avd .aik-lock { position: static; grid-column: 2; justify-self: start; margin-top: 5px; font-size: 12.5px; padding: 2px 8px; background: color-mix(in srgb, var(--color-ink) 8%, transparent); color: var(--color-soft); }
+  .avd .aik-tile { --t-bg: var(--color-fill); --t-fg: var(--color-ink); }
+}

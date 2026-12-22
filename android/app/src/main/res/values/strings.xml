@@ -215,6 +215,12 @@
     <string name="location_why">Wozu: Der Standort wird mit der Schicht gespeichert. So sieht die Leitung deiner Firma, dass Start und Ende am Einsatzort waren. Sichtbar ist er für dich und für die Leitung deiner Firma.</string>
     <string name="location_never">Nie im Hintergrund, nie bei geschlossener App, kein Bewegungsverlauf. Keine Werbung, kein Verkauf an Dritte.</string>
     <string name="location_optional">Du kannst ablehnen. Dann wird deine Schicht ohne Standort erfasst, alles andere funktioniert wie gewohnt. Ändern kannst du das jederzeit unter Mehr, Standort.</string>
+    <string name="location_required_title">Standort einschalten</string>
+    <string name="location_required_text">Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start. Erfasst wird nur ein Punkt beim Start und einer beim Ende.</string>
+    <string name="location_required_open">Einstellungen öffnen</string>
+    <string name="icons_setting">Zeichen</string>
+    <string name="icons_line">Linie</string>
+    <string name="icons_3d">3D</string>
     <string name="location_allow">Standort erlauben</string>
     <string name="location_decline">Ohne Standort fortfahren</string>
     <string name="location_setting">Standort</string>
