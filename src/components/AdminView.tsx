@@ -11,6 +11,7 @@ import ComplianceHints from "./ComplianceHints";
 import CleaningPlans from "./CleaningPlans";
 import LiveOverview from "./LiveOverview";
 import ClientReports from "./ClientReports";
+import LiveWhere from "./LiveWhere";
 import TeamLive from "./TeamLive";
 import TeamInvites from "./TeamInvites";
 import OperatorStart from "./OperatorStart";
@@ -668,6 +669,9 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
       {/* ── Live-Tafel (Team-Paket, 13.12.2026): derselbe Stil wie der
           Team-Container im Dashboard, hier offen und mit Karte. ── */}
       <TeamLive variant="page" />
+
+      {/* ── Standort im Einsatz: wer ist am Objekt, wer nicht (nur während laufender Schichten) ── */}
+      <LiveWhere />
 
       {/* ── Einladen + Einladungen (ein Ort statt drei Kästen) ── */}
       <TeamInvites />

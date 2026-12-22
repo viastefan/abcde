@@ -94,12 +94,16 @@ export async function GET() {
     // Live-Position nur bei Opt-in + Admin-Freigabe + frischer Übertragung (≤ 5 Min).
     const storedUser = person.email === me?.email ? me : memberUsers.find((m) => m.email === person.email);
     let livePos = undefined;
+    // Warum es keinen Live-Standort gibt: so sieht die Leitung, was fehlt, statt einer leeren Zeile.
+    let liveWhy: "consent" | "optin" | "hidden" | "stale" | undefined;
     // Stufe „Niemand": der Admin sieht nur den Start-Standort (Team-Paket).
     const visibility = effectiveVisibility(storedUser?.locationVisibility, company.defaultLocationVisibility);
-    if (storedUser?.liveLocationOptIn && visibility !== "none" && (await locationApproved(company.id, person.email))) {
+    const approved = await locationApproved(company.id, person.email);
+    if (storedUser?.liveLocationOptIn && visibility !== "none" && approved) {
       const pos = await getJson<LivePosition>(`tmax/livepos/${encodeURIComponent(person.email.toLowerCase())}.json`);
       if (pos && now.getTime() - new Date(pos.at).getTime() <= 5 * 60 * 1000) livePos = pos;
-    }
+      else liveWhy = "stale";
+    } else liveWhy = !approved ? "consent" : visibility === "none" ? "hidden" : "optin";
     const match = siteMatchFor(company.sites, active.label, active.startGeo);
     const openBreak = active.breaks?.find((b) => !b.endAt);
     live.push({
@@ -125,6 +129,7 @@ export async function GET() {
       breakGeo: openBreak?.startGeo,
       breakMinutes: Math.round(breakMsTotal(active) / 60000),
       livePos,
+      liveWhy: person.email === me?.email ? undefined : liveWhy,
     });
   }
   live.sort((a, b) => a.startAt.localeCompare(b.startAt));

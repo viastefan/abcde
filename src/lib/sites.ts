@@ -54,9 +54,11 @@ export function stockFor(name: string): string | undefined {
   return calm ? `/photos/${calm[1]}.jpg` : undefined;
 }
 /** Das Bild, das ein Objekt zeigt: eigenes Foto, sonst Straßenbild, sonst Avens Zuordnung (nur mit Adresse). */
-export function shownImage(s: SiteRecord): string | undefined {
+export function shownImage(s: SiteRecord, hasAddress = false): string | undefined {
   if (s.imageUrl === "") return undefined;
-  return s.imageUrl || s.autoImageUrl || (s.address ? stockFor(s.name) : undefined);
+  // hasAddress: die Adresse steht oft nur beim Objekt der Firma, nicht in diesem Datensatz (Farbe oder Zeichen
+  // gewählt legt ihn an). Ohne das verlor so ein Objekt sein Bild (Demo „Büro am Stadtpark", 22.12.2026).
+  return s.imageUrl || s.autoImageUrl || (s.address || hasAddress ? stockFor(s.name) : undefined);
 }
 
 /** Holt das Außenbild sofort (statt erst beim nächsten Laden der Liste), höchstens `ms` lang. */

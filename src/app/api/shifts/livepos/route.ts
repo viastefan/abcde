@@ -1,12 +1,18 @@
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
+import { siteMatchFor } from "@/lib/geo";
+import { notifyUser } from "@/lib/notify";
+import { leadsOf } from "@/lib/shift-request";
 import { locationApproved } from "@/lib/location-consent";
 import { effectiveVisibility } from "@/lib/location-visibility";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, listJson, putJson } from "@/lib/store";
 import type { LivePosition, Shift } from "@/lib/types";
 
+/** Erst ab so vielen Minuten außerhalb gibt es den Hinweis; so viel Luft über dem Radius (GPS springt). */
+const AWAY_MIN = Number(process.env.SCHIFTA_AWAY_MIN) >= 0 && process.env.SCHIFTA_AWAY_MIN ? Number(process.env.SCHIFTA_AWAY_MIN) : 5;
+const AWAY_SLACK_M = 100;
 const posPath = (email: string) => `tmax/livepos/${encodeURIComponent(email.toLowerCase())}.json`;
 const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
 
@@ -71,6 +77,34 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Position ungültig." }, { status: 400 });
   }
   const position: LivePosition = { lat, lng, at: new Date().toISOString(), label: active.label };
+  // Wo ist die Person gemessen am Objekt? (Stefan, 22.12.2026: wer daheim startet oder das Objekt verlässt,
+  // soll bei der Leitung auffallen.) Erst nach AWAY_MIN Minuten durchgehend außerhalb gibt es EINEN Hinweis;
+  // wer zurück ist, steht wieder ruhig da. Pausen zählen nicht: in der Pause darf man weggehen.
+  const match = company ? siteMatchFor(company.sites, active.label, { lat, lng, at: position.at }) : null;
+  if (match && company) {
+    position.distanceM = match.distanceM;
+    position.within = match.distanceM <= match.site.radiusM + AWAY_SLACK_M;
+    if (!position.within && active.status === "running") {
+      const before = await getJson<LivePosition>(posPath(user.email)).catch(() => null);
+      const same = before && before.label === active.label && before.awaySince;
+      position.awaySince = same ? before.awaySince : position.at;
+      position.awayNotified = Boolean(same && before.awayNotified);
+      if (!position.awayNotified && Date.now() - new Date(position.awaySince!).getTime() >= AWAY_MIN * 60_000) {
+        position.awayNotified = true;
+        const km = match.distanceM >= 1000 ? `${(match.distanceM / 1000).toFixed(1).replace(".", ",")} km` : `${match.distanceM} m`;
+        const mine = user.email.toLowerCase();
+        for (const lead of (await leadsOf(company)).filter((e) => e !== mine)) {
+          await notifyUser({
+            userEmail: lead,
+            companyId: company.id,
+            kind: "geo.flag",
+            title: "Nicht am Objekt",
+            body: `${me.name} ist seit ${AWAY_MIN} Minuten ${km} von „${match.site.name}" entfernt. Die Schicht läuft weiter.`,
+          }).catch(() => undefined);
+        }
+      }
+    }
+  }
   await putJson(posPath(user.email), position);
   return NextResponse.json({ ok: true, position });
 }

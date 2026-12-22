@@ -1301,3 +1301,25 @@ html.dark:not(.icons-3d) .dv-art { filter: grayscale(1) sepia(.3) hue-rotate(178
   .avd .aik-tile.aik-tile .aik-tl { color: inherit; }
 }
 @media (min-width: 1024px) { .dark .avd .aik-tile.aik-tile, .dark .avd .aik-move { background: rgb(255 255 255 / .07); } }
+
+/* Live-Übersicht (22.12.2026): nicht am Objekt = leichter Kasten mit 10 % Rot, wie alle Fehlermeldungen. */
+.lv-away { margin-top: 8px; padding: 9px 14px; border-radius: 14px; background: rgb(214 48 49 / .10); color: #b3261e; font-size: 14px; font-weight: var(--w-600); }
+.dark .lv-away { color: #ff9c94; }
+.dark .lv-ask { background: rgb(255 255 255 / .10); }
+.lv-ask { height: 32px; padding: 0 14px; border-radius: 99px; background: var(--fill, rgb(13 23 66 / .08)); color: inherit; font-size: 13.5px; font-weight: var(--w-700); outline: none; }
+.lv-ask:disabled { opacity: .55; }
+.lw { margin-top: 28px; }
+.lw-list { display: grid; gap: 10px; margin-top: 12px; list-style: none; padding: 0; }
+.lw-row { padding: 14px 16px; border-radius: 22px; background: var(--surface, #f4f6fb); }
+.dark .lw-row { background: rgb(255 255 255 / .05); }
+.lw-head { display: flex; align-items: center; gap: 12px; }
+.lw-who { display: grid; min-width: 0; flex: 1; }
+.lw-who b { font-size: 15.5px; font-weight: var(--w-700); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lw-who span { font-size: 14px; opacity: .66; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lw-ok { flex: none; padding: 5px 12px; border-radius: 99px; background: rgb(10 96 232 / .10); color: #0a55cc; font-size: 13.5px; font-weight: var(--w-700); white-space: nowrap; }
+.dark .lw-ok { background: rgb(74 140 255 / .18); color: #8fb6ff; }
+.lw-why { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; font-size: 14px; }
+.lw-why > span { opacity: .66; }
+.lw .lv-away { display: grid; gap: 1px; margin-top: 12px; }
+.lw .lv-away b { font-weight: var(--w-700); }
+.lw .lv-away span { font-weight: var(--w-500); opacity: .9; }

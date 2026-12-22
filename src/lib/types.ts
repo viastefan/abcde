@@ -1742,7 +1742,13 @@ export type FormSubmission = {
 };
 
 /** Live-Position eines im Einsatzen Mitarbeiters (nur mit Opt-in). */
-export type LivePosition = { lat: number; lng: number; at: string; label?: string };
+export type LivePosition = {
+  lat: number; lng: number; at: string; label?: string;
+  /** Abstand zum Objekt der laufenden Schicht und ob das im Bereich liegt (22.12.2026). */
+  distanceM?: number; within?: boolean;
+  /** Seit wann außerhalb des Bereichs; ob die Leitung dazu schon einen Hinweis bekam. */
+  awaySince?: string; awayNotified?: boolean;
+};
 
 /* ── Integrationsplan 11.12.2026: Verfügbarkeit v2, Bedarf,
       Auto-Einteilung, Vertrags-Soll, Monats-Lock ─────────────────── */

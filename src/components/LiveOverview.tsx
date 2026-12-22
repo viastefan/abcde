@@ -34,7 +34,8 @@ type LiveEntry = {
   site?: { name: string; address?: string; distanceM: number; radiusM: number; within: boolean };
   breakStartedAt?: string;
   breakMinutes?: number;
-  livePos?: { lat: number; lng: number; at: string; label?: string };
+  livePos?: { lat: number; lng: number; at: string; label?: string; distanceM?: number; within?: boolean; awaySince?: string };
+  liveWhy?: "consent" | "optin" | "hidden" | "stale";
 };
 type LiveSite = { id: string; name: string; address?: string; lat: number; lng: number; radiusM: number };
 type HourSum = {
@@ -76,6 +77,14 @@ function distanceText(m: number): string {
 
 export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolean } = {}) {
   const [data, setData] = useState<LiveData | null>(null);
+  // Vereinbarung zum Live-Standort: die Leitung gibt frei, die Person stimmt in ihrer App einmal zu. Erst beides zusammen zeigt den Standort.
+  const [asked, setAsked] = useState<string[]>([]);
+  const ask = (email: string) => {
+    setAsked((a) => [...a, email]);
+    void fetch("/api/location-consent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "decide", approve: true, email }) })
+      .then((r) => { if (!r.ok) setAsked((a) => a.filter((x) => x !== email)); })
+      .catch(() => setAsked((a) => a.filter((x) => x !== email)));
+  };
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -239,11 +248,31 @@ export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolea
                       <span className="text-faint">Start ohne Standort</span>
                     )}
                   </p>
+                  {e.livePos && e.livePos.within === false && e.status === "running" && (
+                    <p className="lv-away">
+                      Nicht am Objekt: {distanceText(e.livePos.distanceM || 0)} entfernt{e.livePos.awaySince ? `, seit ${timeLabel(e.livePos.awaySince)} Uhr` : ""}
+                    </p>
+                  )}
+                  {!e.livePos && e.liveWhy && (
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[14px] text-faint">
+                      <span>
+                        {e.liveWhy === "consent" ? "Kein Live-Standort: von dir noch nicht freigegeben."
+                          : e.liveWhy === "optin" ? "Kein Live-Standort: Die Person hat in ihrer App noch nicht zugestimmt."
+                          : e.liveWhy === "hidden" ? "Kein Live-Standort: Sichtbarkeit steht auf „Niemand“."
+                          : "Live-Standort: seit über 5 Minuten kein Signal."}
+                      </span>
+                      {e.liveWhy === "consent" && (
+                        <button type="button" className="lv-ask" disabled={asked.includes(e.email)} onClick={() => ask(e.email)}>
+                          {asked.includes(e.email) ? "Freigegeben" : "Live-Standort freigeben"}
+                        </button>
+                      )}
+                    </p>
+                  )}
                   {e.livePos && (
                     <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[14px]">
                       <span className="inline-flex items-center gap-1.5 font-semibold text-live">
                         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live" />
-                        Live-Standort {coordsText(e.livePos)} · {timeLabel(e.livePos.at)} Uhr
+                        {e.livePos.within ? `Am Objekt · ${timeLabel(e.livePos.at)} Uhr` : `Live-Standort ${coordsText(e.livePos)} · ${timeLabel(e.livePos.at)} Uhr`}
                       </span>
                       <a
                         href={osmPointUrl(e.livePos.lat, e.livePos.lng)}

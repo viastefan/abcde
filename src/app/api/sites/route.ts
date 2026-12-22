@@ -24,7 +24,8 @@ export async function GET() {
   const client = isClientOf(me, company);
   const known = client ? ownSites(me, company.sites) : company.sites || [];
   const allowed = new Set(known.map((k) => siteSlug(k.name || "")));
-  const sites = (await listSites(company.id)).filter((s) => !client || allowed.has(s.slug)).map((s) => ({ ...s, imageUrl: shownImage(s), imageOff: s.imageUrl === "" || undefined }));
+  const withAddress = new Set(known.filter((k) => k.address || k.street || k.city).map((k) => siteSlug(k.name || "")));
+  const sites = (await listSites(company.id)).filter((s) => !client || allowed.has(s.slug)).map((s) => ({ ...s, imageUrl: shownImage(s, withAddress.has(s.slug)), imageOff: s.imageUrl === "" || undefined }));
   // Objekte ohne eigenen Datensatz (Firma angelegt, Import, Demo) zeigen trotzdem ein passendes Bild.
   const have = new Set(sites.map((s) => s.slug));
   for (const k of known) {
@@ -87,7 +88,7 @@ async function runPost(req: Request) {
   // Adresse erkannt oder importiert: Aven holt das Außenbild gleich (Google), sonst passt es nach Branche.
   if (!site.imageUrl && site.imageUrl !== "") await autoImageNow(company.id, name, site.address);
   const fresh = (await listSites(company.id)).find((x) => x.slug === site.slug) || site;
-  return NextResponse.json({ site: { ...fresh, imageUrl: shownImage(fresh), imageOff: fresh.imageUrl === "" || undefined } });
+  return NextResponse.json({ site: { ...fresh, imageUrl: shownImage(fresh, Boolean((company.sites || []).find((k) => siteSlug(k.name || "") === fresh.slug && (k.address || k.street || k.city)))), imageOff: fresh.imageUrl === "" || undefined } });
 }
 
 export const POST = logged("objekt", runPost, (b) => `Objekt gespeichert${von(b.name, (b.site as Record<string, unknown>)?.name)}`);
