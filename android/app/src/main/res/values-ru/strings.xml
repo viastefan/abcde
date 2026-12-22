@@ -262,7 +262,6 @@
     <string name="voice_unsent">Не отправлено</string>
     <string name="voice_resend">Отправить ещё раз</string>
     <string name="ann_title">Объявления</string>
-    <string name="ann_sub">Всей команде, с подтверждением прочтения</string>
     <string name="ann_empty_title">Объявлений пока нет</string>
     <string name="ann_empty_lead">Напиши ниже то, что должны знать все. Потом ты увидишь, кто прочитал.</string>
     <string name="ann_empty">От руководства пока нет объявлений</string>

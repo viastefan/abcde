@@ -433,12 +433,6 @@ S = {
     "voice_unsent": ["Nicht gesendet", "Not sent", "Nie wysłano", "Не отправлено"],
     "voice_resend": ["Noch einmal senden", "Send again", "Wyślij ponownie", "Отправить ещё раз"],
     "ann_title": ["Ansagen", "Announcements", "Ogłoszenia", "Объявления"],
-    "ann_sub": [
-        "An das ganze Team, mit Lesebestätigung",
-        "To the whole team, with read confirmation",
-        "Do całego zespołu, z potwierdzeniem przeczytania",
-        "Всей команде, с подтверждением прочтения",
-    ],
     "ann_empty_title": ["Noch keine Ansage", "No announcement yet", "Brak ogłoszeń", "Объявлений пока нет"],
     "ann_empty_lead": [
         "Schreib unten, was alle wissen müssen. Du siehst danach, wer es gelesen hat.",

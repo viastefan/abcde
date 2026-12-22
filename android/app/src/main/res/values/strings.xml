@@ -263,7 +263,6 @@
     <string name="voice_unsent">Nicht gesendet</string>
     <string name="voice_resend">Noch einmal senden</string>
     <string name="ann_title">Ansagen</string>
-    <string name="ann_sub">An das ganze Team, mit Lesebestätigung</string>
     <string name="ann_empty_title">Noch keine Ansage</string>
     <string name="ann_empty_lead">Schreib unten, was alle wissen müssen. Du siehst danach, wer es gelesen hat.</string>
     <string name="ann_empty">Noch keine Ansage von der Leitung</string>

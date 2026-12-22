@@ -570,7 +570,8 @@ fun AnnouncementsRow(ann: Announcements, locale: Locale, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.ann_title), style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    newest?.body ?: stringResource(R.string.ann_sub),
+                    // Zweite Zeile nur für echte Daten: die neueste Ansage, sonst der Stand.
+                    newest?.body ?: stringResource(R.string.ann_empty_title),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (unread > 0) FontWeight.Bold else FontWeight.Medium,
                     color = if (unread > 0) c.ink else c.soft,

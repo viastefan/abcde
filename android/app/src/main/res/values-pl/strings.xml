@@ -262,7 +262,6 @@
     <string name="voice_unsent">Nie wysłano</string>
     <string name="voice_resend">Wyślij ponownie</string>
     <string name="ann_title">Ogłoszenia</string>
-    <string name="ann_sub">Do całego zespołu, z potwierdzeniem przeczytania</string>
     <string name="ann_empty_title">Brak ogłoszeń</string>
     <string name="ann_empty_lead">Napisz poniżej, co wszyscy muszą wiedzieć. Potem zobaczysz, kto to przeczytał.</string>
     <string name="ann_empty">Brak ogłoszeń od kierownictwa</string>

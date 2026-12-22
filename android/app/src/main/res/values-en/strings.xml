@@ -262,7 +262,6 @@
     <string name="voice_unsent">Not sent</string>
     <string name="voice_resend">Send again</string>
     <string name="ann_title">Announcements</string>
-    <string name="ann_sub">To the whole team, with read confirmation</string>
     <string name="ann_empty_title">No announcement yet</string>
     <string name="ann_empty_lead">Write below what everyone needs to know. You will then see who has read it.</string>
     <string name="ann_empty">No announcement from management yet</string>
