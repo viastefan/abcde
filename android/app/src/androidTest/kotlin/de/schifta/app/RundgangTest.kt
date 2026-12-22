@@ -376,9 +376,12 @@ class RundgangTest {
         bar(R.string.tab_chat)
         Thread.sleep(2_000)
         fresh()
+        // Die erste Zeile kann „Ansagen" sein: die ist kein Gespräch und hat für Mitarbeitende kein Eingabefeld.
+        val ann = s(R.string.ann_title)
         val row = device.findObjects(By.clickable(true)).firstOrNull { o ->
             val box = runCatching { o.visibleBounds }.getOrNull()
-            box != null && box.top > device.displayHeight / 10 && box.width() > device.displayWidth / 2
+            val isAnn = runCatching { o.text.orEmpty().startsWith(ann) || o.hasObject(By.text(ann)) }.getOrDefault(false)
+            box != null && box.top > device.displayHeight / 10 && box.width() > device.displayWidth / 2 && !isAnn
         }
         if (row == null) {
             problems += "$prefix: kein Gespräch"

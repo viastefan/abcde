@@ -351,16 +351,34 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     suspend fun thread(withEmail: String): ChatThread =
         call(ChatThread.serializer(), "GET", "api/chat", query = mapOf("with" to withEmail))
 
-    /** POST /api/chat { toEmail, body } */
-    suspend fun sendMessage(toEmail: String, text: String, files: List<String> = emptyList()): ChatMessage =
+    /** POST /api/chat { toEmail, body, files, replyTo } */
+    suspend fun sendMessage(toEmail: String, text: String, files: List<String> = emptyList(), replyTo: String? = null): ChatMessage =
         call(
             ChatSendResponse.serializer(), "POST", "api/chat",
             buildJsonObject {
                 put("toEmail", toEmail)
                 put("body", text)
                 if (files.isNotEmpty()) putJsonArray("files") { files.forEach { add(it) } }
+                if (!replyTo.isNullOrEmpty()) put("replyTo", replyTo)
             },
         ).message ?: throw ApiException(-1, null)
+
+    // ── Ansagen (/api/chat/ansagen) ─────────────────────────────────────
+
+    suspend fun announcements(): Announcements = call(Announcements.serializer(), "GET", "api/chat/ansagen")
+
+    /** POST /api/chat/ansagen { id }: ich habe diese Ansage gelesen. */
+    suspend fun confirmAnnouncement(id: String) {
+        raw("POST", "api/chat/ansagen", buildJsonObject { put("id", id) })
+    }
+
+    /** POST /api/chat { broadcast: true, body }: Ansage der Leitung an alle. */
+    suspend fun sendAnnouncement(text: String) {
+        raw("POST", "api/chat", buildJsonObject {
+            put("broadcast", true)
+            put("body", text)
+        })
+    }
 
     /** PATCH /api/chat { action: "read", with } */
     suspend fun markThreadRead(withEmail: String) {
@@ -371,7 +389,7 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     }
 
     /** Anhang hochladen (POST /api/chat/file): in Stücken, weil der Server höchstens 4,5 MB je Anfrage nimmt. */
-    suspend fun uploadChatFile(toEmail: String, name: String, type: String, data: ByteArray): ChatFile {
+    suspend fun uploadChatFile(toEmail: String, name: String, type: String, data: ByteArray, secs: Int? = null): ChatFile {
         val upload = UUID.randomUUID().toString()
         val total = maxOf(1, (data.size + CHUNK - 1) / CHUNK)
         var file: ChatFile? = null
@@ -387,6 +405,8 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
                     put("total", total)
                     put("name", name)
                     put("type", type)
+                    // Dauer einer Sprachnachricht; der Server merkt sie nur bei Ton.
+                    if (secs != null) put("secs", secs)
                     put("data", part)
                 },
             ).file

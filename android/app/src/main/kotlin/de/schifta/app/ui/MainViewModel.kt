@@ -17,12 +17,14 @@ import androidx.lifecycle.viewModelScope
 import de.schifta.app.R
 import de.schifta.app.SchiftaApp
 import de.schifta.app.core.AdminOverview
+import de.schifta.app.core.Announcements
 import de.schifta.app.core.ApiException
 import de.schifta.app.core.AppNotification
 import de.schifta.app.core.Attachments
 import de.schifta.app.core.Cache
 import de.schifta.app.core.ChatMessage
 import de.schifta.app.core.ChatOverview
+import de.schifta.app.core.ChatReply
 import de.schifta.app.core.ChatSafety
 import de.schifta.app.core.ChatThread
 import de.schifta.app.core.CompanyResponse
@@ -176,6 +178,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     lateinit var inbox: Resource<NotificationsResponse> private set
     lateinit var overview: Resource<AdminOverview> private set
     lateinit var safety: Resource<ChatSafety> private set
+    lateinit var announcements: Resource<Announcements> private set
 
     /** Fotos aus dem Chat. */
     val images get() = container.images
@@ -201,6 +204,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         inbox = Resource(viewModelScope, cache, "inbox", NotificationsResponse.serializer()) { api.notifications() }
         overview = Resource(viewModelScope, cache, "overview", AdminOverview.serializer()) { api.overview() }
         safety = Resource(viewModelScope, cache, "safety", ChatSafety.serializer()) { api.chatSafety() }
+        announcements = Resource(viewModelScope, cache, "ansagen", Announcements.serializer()) { api.announcements() }
     }
 
     // ── Sitzung ─────────────────────────────────────────────────────────
@@ -493,18 +497,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         false
     }
 
-    /** Nachricht senden (POST /api/chat { toEmail, body }). */
-    suspend fun sendMessage(email: String, text: String, files: List<String> = emptyList()): Boolean {
+    /** Nachricht senden (POST /api/chat { toEmail, body, files, replyTo }). `quote` ist die Nachricht, auf die geantwortet wird. */
+    suspend fun sendMessage(email: String, text: String, files: List<String> = emptyList(), quote: ChatReply? = null): Boolean {
         // Sofort zeigen, dann durch die echte Nachricht ersetzen.
         val mine = (session.value as? SessionState.SignedIn)?.profile?.me?.email.orEmpty()
-        val draft = ChatMessage(id = "neu-" + System.nanoTime(), fromEmail = mine, toEmail = email, body = text, createdAt = java.time.Instant.ofEpochMilli(ServerClock.now()).toString())
+        val draft = ChatMessage(id = "neu-" + System.nanoTime(), fromEmail = mine, toEmail = email, body = text, createdAt = java.time.Instant.ofEpochMilli(ServerClock.now()).toString(), replyTo = quote)
         fun change(block: (List<ChatMessage>) -> List<ChatMessage>) {
             threadVersion++
             if (threadEmail == email) _thread.update { t -> (t ?: ChatThread()).let { it.copy(messages = block(it.messages)) } }
         }
         if (text.isNotEmpty()) change { it + draft }
         return try {
-            val sent: ChatMessage = api.sendMessage(email, text, files)
+            val sent: ChatMessage = api.sendMessage(email, text, files, quote?.id)
             change { list -> list.filterNot { it.id == draft.id || it.id == sent.id } + sent }
             chats.refresh()
             true
@@ -516,7 +520,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Fotos und Dateien schicken. Fotos werden vorher auf handliche 2000 Punkte gebracht. */
-    suspend fun sendFiles(email: String, uris: List<Uri>): Boolean {
+    suspend fun sendFiles(email: String, uris: List<Uri>, quote: ChatReply? = null): Boolean {
         val ids = mutableListOf<String>()
         try {
             for (uri in uris.take(10)) {
@@ -531,15 +535,82 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _messages.trySend(e.toUiText())
             return false
         }
-        return ids.isNotEmpty() && sendMessage(email, "", ids)
+        return ids.isNotEmpty() && sendMessage(email, "", ids, quote)
     }
 
     /** Läuft weiter, auch wenn man den Verlauf inzwischen verlässt. */
-    fun sendFilesInBackground(email: String, uris: List<Uri>, onDone: () -> Unit) {
+    fun sendFilesInBackground(email: String, uris: List<Uri>, quote: ChatReply? = null, onDone: (Boolean) -> Unit) {
         viewModelScope.launch {
-            sendFiles(email, uris)
-            onDone()
+            onDone(sendFiles(email, uris, quote))
         }
+    }
+
+    // ── Sprachnachrichten ───────────────────────────────────────────────
+
+    /** Ablage für Aufnahmen und geladene Sprachnachrichten; wird beim Abmelden mit den Chat-Fotos geleert. */
+    private fun voiceDir(): File = File(getApplication<Application>().cacheDir, "chat").apply { mkdirs() }
+
+    /** Leere Datei für eine neue Aufnahme. Liegen gebliebene Aufnahmen von früher räumt sie weg. */
+    fun newVoiceFile(keep: File? = null): File {
+        val dir = voiceDir()
+        runCatching { dir.listFiles()?.filter { it.name.startsWith("aufnahme-") && it != keep }?.forEach { it.delete() } }
+        return File(dir, "aufnahme-" + System.nanoTime() + ".m4a")
+    }
+
+    /**
+     * Sprachnachricht schicken: mit Dauer hochladen (POST /api/chat/file, Feld `secs`), dann als Nachricht.
+     * Läuft weiter, auch wenn man den Verlauf verlässt. Klappt es nicht, bleibt die Datei liegen und
+     * `onDone(false)` lässt die Ansicht „Noch einmal" anbieten.
+     */
+    fun sendVoiceInBackground(email: String, file: File, secs: Int, quote: ChatReply?, onDone: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            val ok = try {
+                val data = withContext(Dispatchers.IO) { file.readBytes() }
+                val id = api.uploadChatFile(email, "Sprachnachricht.m4a", "audio/mp4", data, secs).id
+                sendMessage(email, "", listOf(id), quote)
+            } catch (e: ApiException) {
+                _messages.trySend(e.toUiText())
+                false
+            } catch (e: java.io.IOException) {
+                _messages.trySend(UiText.Res(R.string.error_generic))
+                false
+            }
+            if (ok) withContext(Dispatchers.IO) { file.delete() }
+            onDone(ok)
+        }
+    }
+
+    /** Sprachnachricht zum Abspielen holen: einmal laden, danach vom Gerät. null = nicht erreichbar. */
+    suspend fun voiceFile(id: String): File? = withContext(Dispatchers.IO) {
+        val name = "ton-" + id.filter { it.isLetterOrDigit() || it == '-' }
+        val file = File(voiceDir(), name)
+        if (file.length() > 0L) return@withContext file
+        try {
+            // Erst ganz laden, dann umbenennen: ein Abbruch lässt keine halbe Datei zurück.
+            val part = File(voiceDir(), "$name.teil")
+            api.download("/api/chat/file?id=$id") { part }
+            if (part.renameTo(file)) file else null
+        } catch (e: ApiException) {
+            null
+        } catch (e: java.io.IOException) {
+            null
+        }
+    }
+
+    // ── Ansagen ─────────────────────────────────────────────────────────
+
+    /** „Gelesen" bestätigen (POST /api/chat/ansagen { id }). Die Zeile zeigt es sofort, der Server liefert die Zeit nach. */
+    suspend fun confirmAnnouncement(id: String): Boolean = safetyCall {
+        api.confirmAnnouncement(id)
+        val now = java.time.Instant.ofEpochMilli(ServerClock.now()).toString()
+        announcements.update { all -> all.copy(items = all.items.map { if (it.id == id && it.readAt == null) it.copy(readAt = now) else it }) }
+        announcements.refresh()
+    }
+
+    /** Ansage an alle (POST /api/chat { broadcast: true, body }), nur Leitung. */
+    suspend fun sendAnnouncement(text: String): Boolean = safetyCall {
+        api.sendAnnouncement(text)
+        announcements.refresh()
     }
 
     /** Leere Datei, in die die Kamera-App das Foto schreibt. */

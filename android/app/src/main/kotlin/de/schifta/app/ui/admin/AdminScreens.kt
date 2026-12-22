@@ -37,6 +37,7 @@ import de.schifta.app.core.Fmt
 import de.schifta.app.core.OverviewMember
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.ui.MainViewModel
+import de.schifta.app.ui.chat.AnnouncementsRow
 import de.schifta.app.ui.components.Avatar
 import de.schifta.app.ui.components.EmptyState
 import de.schifta.app.ui.components.ResourceList
@@ -44,6 +45,7 @@ import de.schifta.app.ui.components.SectionTitle
 import de.schifta.app.ui.components.SoftCard
 import de.schifta.app.ui.components.StatusDot
 import de.schifta.app.ui.home.HomeHeader
+import de.schifta.app.ui.home.appLocale
 import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.web.Area
 
@@ -138,9 +140,11 @@ private fun OverviewRow(m: OverviewMember, news: Boolean = false, onClick: (() -
 
 /** Team: wer arbeitet, steht oben. Antippen öffnet den Chat. */
 @Composable
-fun TeamScreen(vm: MainViewModel, myEmail: String, onChat: (String) -> Unit) {
+fun TeamScreen(vm: MainViewModel, myEmail: String, onChat: (String) -> Unit, onAnnouncements: () -> Unit) {
     val c = Schifta.colors
+    val locale = appLocale()
     val chats by vm.chats.data.collectAsStateWithLifecycle()
+    val ann by vm.announcements.data.collectAsStateWithLifecycle()
     val unread = chats?.conversations.orEmpty().associate { it.person.email.lowercase() to it.unread }
     val room = chats?.conversations.orEmpty().firstOrNull { it.person.email.startsWith("room:") }
     var person by remember { mutableStateOf<Triple<String, String, String?>?>(null) }
@@ -151,8 +155,13 @@ fun TeamScreen(vm: MainViewModel, myEmail: String, onChat: (String) -> Unit) {
         onRefresh = {
             vm.overview.refresh()
             vm.chats.refresh()
+            vm.announcements.refresh()
         },
     ) { overview ->
+        // Ansagen an alle, mit Lesebestätigung: steht über dem Team-Chat.
+        ann?.takeIf { it.shown }?.let { a ->
+            item(key = "ansagen") { AnnouncementsRow(a, locale, onAnnouncements) }
+        }
         room?.let { r ->
             item(key = "room") {
                 SoftCard(onClick = { onChat(r.person.email) }, padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
