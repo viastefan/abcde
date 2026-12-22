@@ -40,12 +40,14 @@ export const STOCK_IMAGES = new Set([
  * Beispielbilder nur noch von echten Räumen ohne Menschen (Stefan, 22.12.2026). Passt keins, zeigt das Objekt
  * das Bild seiner Adresse oder sein Zeichen. Dieselbe Liste in SiteCover.swift und SiteLook.kt.
  */
-export const STOCK_NO_PEOPLE = new Set(["praxis-raum-1", "schule-raum-1", "gastro-kueche", "objekt-bad"]);
+export const STOCK_NO_PEOPLE = new Set(["praxis-raum-1", "schule-raum-1", "gastro-kueche", "objekt-bad", "buero-raum-1"]);
 const STOCK_CALM: [RegExp, string][] = [
   [/praxis|arzt|zahn|klinik|therap|apotheke/i, "praxis-raum-1"],
   [/schule|kita|kindergarten|uni|hort/i, "schule-raum-1"],
   [/restaurant|gasth|cafe|café|bistro|kueche|küche|kantine/i, "gastro-kueche"],
   [/hotel|pension|hostel|wohn|bad\b|sanit/i, "objekt-bad"],
+  // Büro ohne Menschen (Ausschnitt aus team-buero-neu, 22.12.2026): so hat jedes der drei Demo-Objekte ein eigenes Bild.
+  [/b[üu]ro|buero|office|kanzlei|agentur|verwaltung|bank\b/i, "buero-raum-1"],
 ];
 export function stockFor(name: string): string | undefined {
   const calm = STOCK_CALM.find(([re]) => re.test(name));

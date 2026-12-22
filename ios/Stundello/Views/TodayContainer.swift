@@ -233,7 +233,9 @@ struct TodayContainer: View {
                 }
                 .buttonStyle(PressStyle()).frame(maxWidth: .infinity)
             }
-            if let onPlace, !state.sites.isEmpty, state.activeShift != nil || !entries.isEmpty || elsewhere != nil {
+            // Immer da, sobald es Objekte gibt (Stefan, 22.12.2026): bei mehreren Standorten braucht man die Wahl
+            // auch an Tagen ohne geplante Schicht. Vorher verschwand der Knopf dann, und es wirkte wie gestrichen.
+            if let onPlace, !state.sites.isEmpty {
                 Button { Haptics.tap(); onPlace() } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "mappin.and.ellipse").font(.mark(15, .bold))

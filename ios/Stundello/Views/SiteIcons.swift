@@ -183,6 +183,8 @@ struct SitePhotoBadge: View {
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
+        // Eigener Zustand je Objekt: zeigt die Karte ein anderes Objekt, bleibt kein Bild des vorigen stehen.
+        .id(name.lowercased())
         .task(id: "\(name)|\(photo?.absoluteString ?? "")|\(coordinate?.latitude ?? 0)|\(coordinate?.longitude ?? 0)|\(store.bare.contains(name.lowercased()))") {
             guard !store.bare.contains(name.lowercased()) else { auto = nil; return }
             guard photo == nil, let c = coordinate else { return }

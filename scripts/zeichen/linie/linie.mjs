@@ -6,7 +6,7 @@ export const LINIE = {
   chat: '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />', // message-circle
   dokumente: '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />', // folder-open
   einstellungen: '<path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" />', // sliders-horizontal
-  formular: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" />', // clipboard-list
+  formular: '<path d="M13 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v3.5" /> <path d="M14 3v5h5" /> <path d="M9 12h4" /> <path d="M9 16h2" /> <path d="m15.5 21 .7-2.9 4.2-4.2a1.55 1.55 0 0 1 2.2 2.2l-4.2 4.2z" />', // Blatt mit Stift: klar anders als die Aufgaben-Liste (Stefan, 22.12.2026)
   freigabe: '<path d="M21.95 13a10 10 0 1 0-8.685 8.92" /> <path d="M12 6v6l4 2" /> <path d="m16 19 2 2 4-4" />', // clock-check
   geld: '<path d="M15 9.4a4 4 0 1 0 0 5.2" /> <path d="M7 12h5" /> <circle cx="12" cy="12" r="10" />', // circle-euro
   geraet: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" />', // wrench

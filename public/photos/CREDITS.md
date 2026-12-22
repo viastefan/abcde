@@ -14,3 +14,4 @@ Namensnennung freiwillig). Sie zeigen keine Kunden von Stundello.
 
 * Die Fenster-Datei wurde aus der Pexels-Bündel-9-Serie übernommen;
   der Nachweis der übrigen Website-Fotos steht in BUENDEL-9-WEBSITE.md.
+- `buero-raum-1.jpg`: Ausschnitt (linker Teil, ohne Personen) aus `team-buero-neu.jpg`, gleiche Herkunft und Lizenz wie dort.
