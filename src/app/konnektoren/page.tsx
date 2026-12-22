@@ -1,3 +1,4 @@
+import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
@@ -71,6 +72,7 @@ export default function KonnektorenPage() {
     <div className={siteScopeClass}>
       <SiteHeader />
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
+        <SeitenLd pfad="/konnektoren" name="Konnektoren" />
         <PageHero
           title="Deine KI. Deine Firma. Verbunden."
           text="Stundello spricht MCP — den offenen Standard, mit dem Claude, ChatGPT, Gemini und Muse sicher mit deinen Firmendaten arbeiten. Du verbindest einmal, danach steuerst du Stundello aus deiner KI."

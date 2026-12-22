@@ -1,3 +1,4 @@
+import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import { COUNTRIES } from "@/lib/region";
@@ -16,6 +17,7 @@ export default function FeiertagePage() {
     <div className={siteScopeClass}>
       <SiteHeader />
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
+        <SeitenLd pfad="/feiertage" name="Feiertage" />
         <div className="bl">
           <h1>Feiertage {YEAR}. <span>Nach Bundesland und Kanton, so wie Stundello sie im Dienstplan führt.</span></h1>
           <div className="ft">

@@ -1,3 +1,4 @@
+import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
@@ -14,6 +15,7 @@ export default function StundenzettelPage() {
     <div className={siteScopeClass}>
       <SiteHeader />
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
+        <SeitenLd pfad="/stundenzettel" name="Stundenzettel" />
         <div className="bl">
           <h1>Stundenzettel Vorlage. <span>Kostenlos, ohne Anmeldung, für jeden Monat.</span></h1>
           <p>Name und Objekt eintragen, Monat wählen, ausdrucken oder als PDF speichern. Für Excel gibt es die gleiche Tabelle als Datei. Wochenenden sind grau markiert, unten stehen zwei Felder für die Unterschrift.</p>

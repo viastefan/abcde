@@ -1,3 +1,4 @@
+import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
@@ -30,6 +31,7 @@ export default function DocsPage() {
     <div className={siteScopeClass}>
       <SiteHeader />
       <main className="dn-home">
+        <SeitenLd pfad="/docs" name="Docs & Hilfe" />
         <h1 className="dn-h1">
           Wie können wir <span>helfen?</span>
         </h1>

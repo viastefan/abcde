@@ -1,3 +1,4 @@
+import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
@@ -140,6 +141,7 @@ export default function DatenschutzPage() {
     <div className={siteScopeClass}>
       <SiteHeader />
     <main className="legal-main mx-auto w-full max-w-3xl px-4 sm:px-6">
+        <SeitenLd pfad="/datenschutz" name="Datenschutz" />
 
       <PageHero
         title="Datenschutz"

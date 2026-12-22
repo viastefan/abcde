@@ -1,3 +1,4 @@
+import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
@@ -24,6 +25,7 @@ export default function KontoLoeschenPage() {
     <div className={siteScopeClass}>
       <SiteHeader />
       <main className="legal-main mx-auto w-full max-w-3xl px-4 sm:px-6">
+        <SeitenLd pfad="/konto-loeschen" name="Konto löschen" />
         <PageHero title="Konto löschen" text={`Du kannst dein ${BRAND.name}-Konto jederzeit selbst löschen.`} />
 
         <section className="mt-10 w-full sm:mt-14">
