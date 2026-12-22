@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import FunktionenShow from "@/components/site/FunktionenShow";
-import ZoomShot from "@/components/ZoomShot";
+import Iphone from "@/components/site/Iphone";
 import SiteChat from "@/components/SiteChat";
 import { SITE_URL } from "@/lib/siteurl";
 
@@ -272,30 +272,18 @@ export default function FunktionenPage() {
 
       <FunktionenShow />
 
-      {/* 21.12.2026: Film „Im Büro am Rechner" — echte Aufnahme, davor die echte App als eigenes Fenster. */}
-      <section className="mt-20 sm:mt-24" aria-label="Stundello im Büro am Rechner">
-        <h2 className="max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
-          Im Büro am Rechner.
-        </h2>
-        <p className="mt-4 max-w-xl text-[17px] leading-[1.5] text-soft">
-          Heute, Plan, Team und Objekte in einem Fenster. Am Rechner genauso wie auf dem Handy.
-        </p>
-        <figure className="mt-10 overflow-hidden rounded-card sm:mt-12">
-          <video
-            className="block aspect-video w-full object-cover"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            poster="/media/buero/buero-desktop-poster.webp"
-            aria-label="Stundello am Rechner im Büro: Heute, Plan, Team und Objekte"
-          >
+      <div className="sbn fnx">
+      <section className="sbn-sek" aria-label="Stundello im Büro am Rechner">
+        <h2>Im Büro am Rechner.</h2>
+        <p className="kon-p">Heute, Plan, Team und Objekte in einem Fenster. Am Rechner genauso wie auf dem Handy.</p>
+        <figure className="fnx-film">
+          <video autoPlay muted loop playsInline preload="metadata" poster="/media/buero/buero-desktop-poster.webp" aria-label="Stundello am Rechner im Büro: Heute, Plan, Team und Objekte">
             <source src="/media/buero/buero-desktop-m.mp4" type="video/mp4" media="(max-width: 860px)" />
             <source src="/media/buero/buero-desktop.mp4" type="video/mp4" />
           </video>
         </figure>
       </section>
+      </div>
 
       {/* Alles Weitere zum Aufklappen: vollständig, ohne dass man daran vorbeiscrollen muss. */}
       <section className="fs-all site-keep" id="ki-steuerung">
@@ -313,32 +301,33 @@ export default function FunktionenPage() {
       {/* Spiel-System (Gamification) — von der Startseite hierher
           gezogen (Nr. 117, 12.12.2026); die Info-Leiste der Startseite
           verlinkt auf diese Sektion. */}
-      <section id="spiel" className="mt-20 scroll-mt-28 sm:mt-24">
-        <h2 className="max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
-          Motivation, die man sieht.
-        </h2>
-        <p className="mt-4 max-w-xl text-[17px] leading-[1.5] text-soft">
-          Coins für gute Arbeit — dazu Pokale, Level und echte Prämien.
-        </p>
-        <div className="mt-12 grid items-start gap-10 md:grid-cols-2">
-          <div className="mx-auto w-full max-w-[300px]">
-            <ZoomShot src="/screens/fortschritt.png" alt="Stundello Fortschritt: Level, Coins, Pokale und Prämien" />
+      <div className="sbn fnx">
+      <section id="spiel" className="sbn-sek scroll-mt-28">
+        <h2>Motivation, die man sieht.</h2>
+        <p className="kon-p">Coins für gute Arbeit, dazu Pokale, Level und echte Prämien.</p>
+        <div className="fnx-spiel">
+          <div className="fnx-spiel-bild">
+            <i className="mu mu-sand" aria-hidden />
+            <Iphone src="/screens/fortschritt.png" alt="Stundello Fortschritt: Level, Coins, Pokale und Prämien" />
           </div>
-          <div className="flex flex-col gap-4">
+          <div className="sbn-k3 fnx-k2">
             {[
-              { t: "Coins für echte Leistung", d: "Für jede Schicht, automatisch gezählt." },
-              { t: "Pokale & Level", d: "Meilensteine, die man sieht." },
-              { t: "Prämien von der Firma", d: "Gutschein, Extra-Pause oder Bonus." },
-              { t: "Rangliste nur auf Wunsch", d: "Standardmäßig aus." },
+              { ic: "geld", t: "Coins für echte Leistung", d: "Für jede Schicht, automatisch gezählt." },
+              { ic: "pokal", t: "Pokale & Level", d: "Meilensteine, die man sieht." },
+              { ic: "wunsch", t: "Prämien von der Firma", d: "Gutschein, Extra-Pause oder Bonus." },
+              { ic: "team", t: "Rangliste nur auf Wunsch", d: "Standardmäßig aus." },
             ].map((c) => (
-              <article key={c.t} className="rounded-card bg-fill p-6">
-                <h3 className="text-section font-bold tracking-tight">{c.t}</h3>
-                <p className="mt-1.5 text-[17px] leading-[1.5] text-soft">{c.d}</p>
+              <article key={c.t} className="sbn-karte">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/icons3d/bunt/${c.ic}.png`} alt="" width={48} height={48} loading="lazy" />
+                <h3>{c.t}</h3>
+                <p>{c.d}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
+      </div>
 
       <CtaBand />
       <SiteFooter />

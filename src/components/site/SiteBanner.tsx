@@ -25,7 +25,7 @@ export default function SiteBanner() {
   return (
     <section className="bn" aria-label={t("site.bn.h")}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/photos/team-einsatz-1.jpg" alt="" loading="lazy" draggable={false} />
+      <img src="/photos/team-buero-neu.webp" alt="" loading="lazy" draggable={false} />
       <div className="bn-tx">
         <h2>{t("site.bn.h")}</h2>
         <p>{t("site.bn.p")}</p>

@@ -5533,3 +5533,18 @@ p.text-danger:not(.is-plain)::before, .err-box::before { content: ""; flex: none
 .dark p.text-danger:not(.is-plain), .dark .err-box { color: #ff8f85; background: rgb(255 96 84 / .12); }
 @keyframes err-da { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { p.text-danger:not(.is-plain), .err-box { animation: none; } }
+
+/* Anmeldung am Rechner (Stefan, 22.12.2026): Schriftgewicht wie auf der Website, gefüllte Felder bleiben klar sichtbar, Taste bleibt dunkelblau. */
+@media (min-width: 900px) {
+  html:not(#_) .au-root .au-title { font-weight: 560; letter-spacing: -.03em; }
+  html:not(#_) .au-root .au-field input { font-weight: 500; background: #eef1f8 !important; color: #0d1742 !important; opacity: 1 !important; }
+  html:not(#_) .au-root .au-field input::placeholder { font-weight: 500; }
+  html:not(#_) .au-root .au-field input:-webkit-autofill, html:not(#_) .au-root .au-field input:-webkit-autofill:hover, html:not(#_) .au-root .au-field input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 1000px #eef1f8 inset !important; -webkit-text-fill-color: #0d1742 !important; }
+  html:not(#_) .au-root .au-field input:focus { background: #fff !important; }
+  html.dark:not(#_) .au-root .au-field input { background: rgba(255,255,255,.08) !important; color: #fff !important; }
+  html:not(#_) .au-root .au-primary { font-weight: 600; }
+  html:not(#_):not(.dark) .au-root .au-primary:not(:disabled), html:not(#_):not(.dark) .au-root .au-primary:not(:disabled):hover { background: #0d1742 !important; color: #fff !important; }
+  html:not(#_):not(.dark) .au-root .au-primary:not(:disabled):hover { background: #18246a !important; }
+  html:not(#_) .au-root :is(.au-secondary, .au-demo-link, .au-text-btn) { font-weight: 500; }
+}
+@media (min-width: 900px) { html:not(#_):not(#__) .au-root .au-title, html:not(#_):not(#__) .au-root .au-title * { font-weight: 560 !important; letter-spacing: -.03em !important; } html:not(#_):not(#__) .au-root .au-primary { font-weight: 600 !important; } html:not(#_):not(#__) .au-root .au-field input { font-weight: 500 !important; } }

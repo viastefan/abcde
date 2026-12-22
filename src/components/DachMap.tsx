@@ -29,9 +29,6 @@ export default function DachMap({ className = "" }: { className?: string }) {
             <circle r="4.2" className="dach-dot" />
           </g>
         ))}
-        <text x="157" y="214" textAnchor="middle" className="dach-name">{t("site.dach.de")}</text>
-        <text x="300" y="410" textAnchor="middle" className="dach-name dach-name-sm">{t("site.dach.at")}</text>
-        <text x="78" y="452" textAnchor="middle" className="dach-name dach-name-sm">{t("site.dach.ch")}</text>
       </svg>
       <figcaption className="dach-cap">
         <svg className="dach-arrow" viewBox="0 0 120 80" aria-hidden>

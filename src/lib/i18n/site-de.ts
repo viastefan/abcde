@@ -1211,4 +1211,10 @@ export const SITE_DE: Dict = {
   "site.hb.handy": "Handy-Ansicht",
   "site.mpn.l1": "Alle Berufe",
   "site.mpn.l2": "Preise",
+  "site.hb.tonAn": "Ton an",
+  "site.hb.tonAus": "Ton aus",
+  "site.hb.ut1": "Hallo, liebe Putzfeen und Auftraggeber.",
+  "site.hb.ut2": "So startet eine Schicht in Stundello.",
+  "site.hb.ut3": "Ein Klick am Objekt, und die Zeit läuft.",
+  "site.hb.ut4": "Objekte und Plan liegen im selben Fenster.",
 };

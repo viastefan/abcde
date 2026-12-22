@@ -53,6 +53,8 @@ function Uhr3D() {
   );
 }
 
+const MIT_ZEICHEN: boolean = false;
+
 function Buendel() {
   return (
     <span className="hbd" aria-hidden>
@@ -72,7 +74,8 @@ function Buendel() {
 function ZeileMitBuendel({ l, de }: { l: string; de: boolean }) {
   const i = l.indexOf(" ");
   if (!de || i < 0) return <>{l}</>;
-  return <>{l.slice(0, i)} <Buendel /> {l.slice(i + 1)}</>;
+  // Uhr und Mopp stehen seit 22.12.2026 nicht mehr in der Zeile (Stefan: „raus, aber merken“). Zum Zurückholen: MIT_ZEICHEN = true.
+  return MIT_ZEICHEN ? <>{l.slice(0, i)} <Buendel /> {l.slice(i + 1)}</> : <>{l.slice(0, i)} {l.slice(i + 1)}</>;
 }
 
 export default function HeroStory() {

@@ -1222,4 +1222,10 @@ export const SITE_PL: Dict = {
   "site.hb.handy": "Widok na telefonie",
   "site.mpn.l1": "Wszystkie zawody",
   "site.mpn.l2": "Cennik",
+  "site.hb.tonAn": "Włącz dźwięk",
+  "site.hb.tonAus": "Wyłącz dźwięk",
+  "site.hb.ut1": "Witajcie, drogie ekipy sprzątające i zleceniodawcy.",
+  "site.hb.ut2": "Tak zaczyna się zmiana w Stundello.",
+  "site.hb.ut3": "Jedno kliknięcie na obiekcie i czas biegnie.",
+  "site.hb.ut4": "Obiekty i plan są w jednym oknie.",
 };

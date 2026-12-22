@@ -1222,4 +1222,10 @@ export const SITE_EN: Dict = {
   "site.hb.handy": "Phone view",
   "site.mpn.l1": "All trades",
   "site.mpn.l2": "Pricing",
+  "site.hb.tonAn": "Sound on",
+  "site.hb.tonAus": "Sound off",
+  "site.hb.ut1": "Hello, dear cleaners and clients.",
+  "site.hb.ut2": "This is how a shift starts in Stundello.",
+  "site.hb.ut3": "One click at the site and the time is running.",
+  "site.hb.ut4": "Sites and schedule sit in the same window.",
 };
