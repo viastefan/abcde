@@ -1,5 +1,6 @@
 "use client";
 
+import { CONSENT_CHANGED_EVENT, readConsent } from "@/lib/consent";
 import Iphone from "./Iphone";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -44,6 +45,13 @@ function EchteKarte() {
 
 export default function SiteBento() {
   const [echt, setEcht] = useState(false);
+  // Mit Cookie-Zustimmung („Alle akzeptieren“) lädt die echte Karte von selbst (Stefan, 22.12.2026), sonst erst nach Klick.
+  useEffect(() => {
+    const pruefe = () => { if (readConsent()?.statistics) setEcht(true); };
+    pruefe();
+    window.addEventListener(CONSENT_CHANGED_EVENT, pruefe);
+    return () => window.removeEventListener(CONSENT_CHANGED_EVENT, pruefe);
+  }, []);
   const { t } = useT();
   const { ref, seen } = useInView<HTMLElement>(0.05);
   const log: [string, string, string][] = [

@@ -7923,3 +7923,47 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 .site-scope .kmh-tarife em { grid-column: 1 / -1; }
 @media (max-width: 860px) { .site-scope .kmh { padding: 64px 0; } .site-scope .kmh-box { grid-template-columns: minmax(0, 1fr); } .site-scope .kmh-tx { padding: 24px 20px 16px; } html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .kmh-tx h3 { font-size: 22px !important; line-height: 28px !important; } .site-scope .kmh-bild { min-height: 300px; } .site-scope .kmh-woche { grid-template-columns: repeat(5, 44px); gap: 8px; padding: 14px; } .site-scope :is(.kmh-liste, .kmh-tarife) { padding: 14px; border-left: 0; border-top: 1px solid var(--sx-line); } .site-scope .kmh-tp small { display: none; } }
 @media (prefers-reduced-motion: reduce) { .site-scope .kmh-box, .site-scope .kmh-woche i { animation: none; } }
+
+/* ===== 22.12. 12:22 Stefan: Infozeile mittig, Hero-Zeichen, blaue Pfeil-Links, Umzug-Karten, Fuß vollflächig getönt ===== */
+html:not(#_):not(#__):not(#___) .site-scope .site-bar { position: relative; display: flex !important; align-items: center; justify-content: center; }
+html:not(#_):not(#__):not(#___) .site-scope .site-bar p { width: 100%; max-width: none !important; margin: 0 auto !important; padding: 10px 52px !important; justify-content: center !important; text-align: center; }
+html:not(#_):not(#__):not(#___) .site-scope .site-bar .site-bar-w svg { width: 14px !important; height: 14px !important; flex: none; color: #fff !important; stroke: #fff !important; opacity: 1 !important; }
+html:not(#_):not(#__):not(#___) .site-scope .site-bar .site-bar-x { position: absolute !important; top: 50% !important; right: 14px !important; margin: 0 !important; transform: translateY(-50%) !important; width: 28px !important; height: 28px !important; display: grid !important; place-items: center; }
+@media (max-width: 860px) { html:not(#_):not(#__):not(#___) .site-scope .site-bar p { padding: 9px 44px !important; } }
+
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .hbd { gap: 0 !important; margin: 0 -.02em 0 .02em !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .hbd .hbd-uhr { width: .9em !important; height: .9em !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .hbd .hbd-mop { width: 1.08em !important; height: 1.08em !important; margin: 0 -.2em 0 -.2em !important; filter: none !important; position: relative; z-index: 1; }
+
+html:not(#_):not(#__) .site-scope main :is(.bt-link, .av2-mehr a, .vg-mehr a, .sdt-l, .sbn-mehr a, .kmh-link, .hxg a, .welt-link, .nav-mg-karte a), html:not(#_):not(#__) .site-scope .uz.is-box .uz-cta .site-arrow-link { color: #1f6bff !important; }
+html.dark:not(#_):not(#__) .site-scope main :is(.bt-link, .av2-mehr a, .vg-mehr a, .sdt-l, .sbn-mehr a, .kmh-link, .hxg a, .welt-link), html.dark:not(#_):not(#__) .site-scope .uz.is-box .uz-cta .site-arrow-link { color: #7aa5ff !important; }
+
+/* Fuß: ganze Fläche getönt, kein Kasten */
+html:not(#_):not(#__):not(#___):not(#____) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-foot { background: linear-gradient(180deg, #f3f6fd 0%, #e9effb 100%) !important; padding: 72px 0 32px !important; margin-top: 96px !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-foot { background: rgba(255,255,255,.04) !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-foot .site-foot-card { background: none !important; border-radius: 0 !important; padding: 0 !important; }
+@media (max-width: 860px) { html:not(#_):not(#__):not(#___):not(#____) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-foot { padding: 48px 0 24px !important; margin-top: 64px !important; } html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-foot .site-foot-card { padding: 0 !important; } }
+
+/* Umzug-Kasten links: gerade, aufgeräumte Quell-Karten statt schiefer, blasser Zettel (Stefan, 22.12.) */
+html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-cards { display: grid !important; grid-template-columns: 168px 196px; grid-template-rows: auto auto auto; gap: 12px; align-content: center; justify-content: center; height: 100% !important; width: auto !important; }
+html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-card { position: relative !important; inset: auto !important; left: auto !important; right: auto !important; top: auto !important; bottom: auto !important; width: auto !important; height: auto !important; transform: none !important; --at: none; padding: 14px !important; border-radius: 12px !important; border: 1px solid var(--sx-line) !important; background: #fff !important; box-shadow: 0 1px 2px rgba(13,23,66,.04), 0 10px 24px rgba(13,23,66,.06) !important; font-family: inherit !important; font-style: normal !important; font-size: 14px !important; line-height: 20px !important; font-weight: 400 !important; color: var(--sx-ink) !important; animation: uzGerade .6s cubic-bezier(.32,.72,0,1) both !important; animation-delay: var(--d) !important; }
+@keyframes uzGerade { from { opacity: 0; transform: translateY(14px); } }
+html.dark:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-card { background: #141a2c !important; color: #fff !important; }
+html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-card.is-app { grid-row: 1 / span 2; }
+html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-card.is-chat { grid-column: 1 / -1; }
+html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-card .uz-c { font: inherit !important; font-style: normal !important; height: auto; }
+html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-card b { display: block; margin: 0 0 10px !important; font-size: 12px !important; line-height: 16px !important; font-weight: 600 !important; letter-spacing: 0 !important; color: var(--sx-mut) !important; }
+html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-bar { height: 38px; gap: 8px; }
+html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-bar i { width: 22px; height: 22px; background: #e8edf7; }
+html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-bar em { height: 18px; border-radius: 6px; background: #e8edf7; }
+html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-bar:nth-of-type(2n) em { background: #c9dafc; }
+html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-cell { padding: 5px 8px; border-radius: 6px; font-size: 13px; line-height: 18px; font-weight: 400; }
+html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-cell:nth-child(odd) { background: none; } html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-cell:nth-child(even) { background: #f3f6fd; }
+html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-cell em:last-child { color: var(--sx-mut); }
+html.dark:not(#_):not(#__):not(#___) .site-scope .uz.is-box :is(.uz-bar i, .uz-bar em) { background: rgba(255,255,255,.12); } html.dark:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-cell:nth-child(even) { background: rgba(255,255,255,.06); }
+html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-card.is-note { background: #fff8e6 !important; border-color: #f1e3b8 !important; }
+html.dark:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-card.is-note { background: #2a2515 !important; border-color: #4a4020 !important; }
+html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-stage:is([data-phase="2"], [data-phase="3"]) .uz-card { opacity: .62 !important; filter: none !important; }
+@media (max-width: 860px) { html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-cards { grid-template-columns: 132px 168px; gap: 8px; width: auto !important; height: auto !important; } html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-card { padding: 10px !important; font-size: 13px !important; line-height: 18px !important; } html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-bar { height: 30px; } }
+html:not(#_):not(#__):not(#___) .site-scope main :is(a.site-arrow-link, .bt-link, a.vg-mehr, a.sbn-mehr, .sbn-mehr a, .kmh-link, .kx-tf-link, .kp-more, .bx-mehr, .bl-more, .av2-mehr a, .vg-mehr a):not(.site-btn) { color: #1f6bff !important; }
+html.dark:not(#_):not(#__):not(#___) .site-scope main :is(a.site-arrow-link, .bt-link, a.vg-mehr, a.sbn-mehr, .sbn-mehr a, .kmh-link, .kx-tf-link, .kp-more, .bx-mehr, .bl-more, .av2-mehr a, .vg-mehr a):not(.site-btn) { color: #7aa5ff !important; }

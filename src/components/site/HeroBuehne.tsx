@@ -12,9 +12,9 @@ import { useInView } from "./useInView";
 const B = "/media/buehne/";
 const TABS = [
   { k: "schicht", video: true },
-  { k: "plan", img: `${B}plan.webp` },
-  { k: "team", img: `${B}team.webp` },
-  { k: "objekte", img: `${B}objekte.webp` },
+  { k: "plan", img: `${B}plan.webp?v=3` },
+  { k: "team", img: `${B}team.webp?v=3` },
+  { k: "objekte", img: `${B}objekte.webp?v=3` },
 ] as const;
 
 export default function HeroBuehne() {
@@ -58,12 +58,12 @@ export default function HeroBuehne() {
             muted
             playsInline
             preload="metadata"
-            poster={`${B}schicht-poster.webp`}
+            poster={`${B}schicht-poster.webp?v=3`}
             onEnded={() => { if (!hand) setI(1); else vid.current?.play().catch(() => {}); }}
             aria-label={t("site.hb.schicht")}
           >
-            <source src={`${B}schicht-m.mp4`} type="video/mp4" media="(max-width: 860px)" />
-            <source src={`${B}schicht.mp4`} type="video/mp4" />
+            <source src={`${B}schicht-m.mp4?v=3`} type="video/mp4" media="(max-width: 860px)" />
+            <source src={`${B}schicht.mp4?v=3`} type="video/mp4" />
           </video>
           {TABS.map((x, n) => ("img" in x ? (
             // eslint-disable-next-line @next/next/no-img-element

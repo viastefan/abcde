@@ -1214,4 +1214,7 @@ export const SITE_PL: Dict = {
   "site.km.t3": "Taryfy",
   "site.km.2h": "Co Aven robi za Ciebie.",
   "site.km.2p": "Aven przygotowuje, Ty tylko zatwierdzasz.",
+  "site.uz.src.sheet": "Arkusz",
+  "site.uz.src.note": "Notatka",
+  "site.uz.src.chat": "Czat",
 };

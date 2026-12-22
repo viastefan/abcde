@@ -233,6 +233,7 @@ export default function SiteUmzug({ cta = true, box = false }: { cta?: boolean; 
             </div>
             <div className="uz-card is-sheet">
               <div className="uz-c">
+                <b className="uz-lab">{t("site.uz.src.sheet")}</b>
                 {["A. Kovač", "J. Weber", "M. Nowak", "I. Berisha", "L. Brandt"].map((n, i) => (
                   <span key={n} className="uz-cell">
                     <em>{n}</em>
@@ -243,6 +244,7 @@ export default function SiteUmzug({ cta = true, box = false }: { cta?: boolean; 
             </div>
             <div className="uz-card is-note">
               <div className="uz-c serif-i">
+                <b className="uz-lab">{t("site.uz.src.note")}</b>
                 Ana Mo–Fr
                 <br />
                 6 – 9:30
@@ -251,7 +253,7 @@ export default function SiteUmzug({ cta = true, box = false }: { cta?: boolean; 
               </div>
             </div>
             <div className="uz-card is-chat">
-              <div className="uz-c">{t("site.uz.card.chat")}</div>
+              <div className="uz-c"><b className="uz-lab">{t("site.uz.src.chat")}</b>{t("site.uz.card.chat")}</div>
             </div>
           </div>
 
