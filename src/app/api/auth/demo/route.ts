@@ -1,5 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { createSessionToken, findUser, sessionCookieHeader } from "@/lib/auth";
+import { companyOfUser } from "@/lib/company";
 import { claimDemoRoom, ensureDemoData, ensureDemoFree, prepareDemoRoom } from "@/lib/demo";
 import { demoRoomOf } from "@/lib/demo-room";
 import { clientIp, rateLimitOk } from "@/lib/ratelimit";
@@ -33,7 +34,16 @@ export async function POST(req: Request) {
   const { r: room, admin, worker } = got;
   const user = body?.as === "worker" ? worker : body?.as === "free" ? await ensureDemoFree(room) : admin;
   // Gerade erst angelegte Konten sind in der Ablage erst nach einem Moment überall lesbar.
-  for (let i = 0; i < 12 && !(await findUser(user.email)); i++) await new Promise((r) => setTimeout(r, 400));
+  // Und sie müssen schon zur Firma des Raums gehören (22.12.2026): nach dem Neu-Füllen eines abgelaufenen Raums
+  // lieferte die Ablage für Sekunden noch das alte Konto mit der alten, gelöschten Firma. Die App fragte dann
+  // einmal nach der Firma, bekam keine und zeigte „Wie arbeitest du?" statt der Demo (iPhone, Web und Android).
+  const want = body?.as === "free" ? "" : user.companyId || (await companyOfUser(user).catch(() => null))?.id || "";
+  for (let i = 0; i < 20; i++) {
+    const seen = await findUser(user.email).catch(() => null);
+    const firm = seen && want ? await companyOfUser(seen).catch(() => null) : null;
+    if (seen && (!want || firm?.id === want)) break;
+    await new Promise((r) => setTimeout(r, 400));
+  }
   if (!have) after(() => prepareDemoRoom().catch(() => undefined));
   const token = createSessionToken({ id: user.id, email: user.email, name: user.name, role: user.role, epoch: user.sessionEpoch || 0, demo: true });
   return NextResponse.json({ ok: true, demo: true, role: user.role }, { headers: { "Set-Cookie": sessionCookieHeader(token) } });
