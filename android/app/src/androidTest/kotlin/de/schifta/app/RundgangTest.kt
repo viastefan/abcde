@@ -355,7 +355,7 @@ class RundgangTest {
         need(s(R.string.photo_take))
         Thread.sleep(4_000)
         photo("le-bild")
-        reach("Bild glas-reinigung-2", 0.95)?.click() ?: run { problems += "le: keine Vorschläge" }
+        reach("Bild praxis-raum-1", 0.95)?.click() ?: run { problems += "le: keine Vorschläge" } // seit 22.12.2026 nur Räume ohne Menschen
         Thread.sleep(5_000)
         photo("le-bild-neu")
         if (device.hasObject(By.text(s(R.string.error_generic)))) problems += "le: Bild speichern"
