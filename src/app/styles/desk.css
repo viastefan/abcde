@@ -50,7 +50,7 @@
 @keyframes ph-fade { from { opacity: 0; } to { opacity: 1; } }
 .ph-field { display: flex; align-items: center; gap: 10px; height: 64px; padding: 0 9px 0 12px; border-radius: 24px; background: var(--color-fill); }
 .ph-iris { flex: none; width: 40px; height: 40px; display: grid; place-items: center; }
-.ph-field input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: none; box-shadow: none; font-size: 18px; font-weight: 650; letter-spacing: -.01em; color: var(--color-ink); }
+.ph-field input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: none; box-shadow: none; font-size: 18px; font-weight: var(--w-650); letter-spacing: -.01em; color: var(--color-ink); }
 .ph-field input::placeholder { color: var(--color-soft); opacity: 1; }
 .ph-field button { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: var(--color-soft); transition: background .22s, color .22s, transform .22s; }
 .ph-field.has-text button { background: var(--color-ink); color: var(--color-paper); }
@@ -64,7 +64,7 @@
 .ph-tile:hover { background: color-mix(in srgb, var(--color-ink) 8%, var(--color-paper)); }
 .ph-tile:active { transform: scale(.97); }
 .ph-tile img { flex: none; width: 44px; height: 44px; object-fit: contain; }
-.ph-tile span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 740; letter-spacing: -.02em; }
+.ph-tile span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: var(--w-740); letter-spacing: -.02em; }
 .ph-tile.is-wide { grid-column: 1 / -1; }
 .ph-tile.is-page { background: var(--color-ink); color: var(--color-paper); min-height: 64px; }
 .ph-tile.is-page svg { flex: none; margin-left: 6px; }
@@ -95,12 +95,12 @@
 @keyframes tick-in { from { transform: translateY(62%); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .tick-d { animation: none; } }
 /* Website-Ausschnitt „Schicht läuft": Zeit groß und kräftig. */
-.site-scope .lv-timer.lv-timer { font-size: clamp(52px, 5vw, 68px) !important; font-weight: 800 !important; letter-spacing: -0.05em; line-height: 1 !important; color: var(--color-ink); }
+.site-scope .lv-timer.lv-timer { font-size: clamp(52px, 5vw, 68px) !important; font-weight: var(--w-800) !important; letter-spacing: -0.05em; line-height: 1 !important; color: var(--color-ink); }
 
 /* ── Website, Live-Ausschnitte: Überschrift und zwei Textabschnitte in
    gleicher Größe und Stärke; Umbruch ausgewogen. ── */
 .site-scope .lv-copy h3,
-.site-scope .lv-copy p { font-size: clamp(21px, 1.9vw, 28px) !important; line-height: 1.28 !important; font-weight: 650 !important; letter-spacing: -0.022em; max-width: 21em; text-wrap: pretty; }
+.site-scope .lv-copy p { font-size: clamp(21px, 1.9vw, 28px) !important; line-height: 1.28 !important; font-weight: var(--w-650) !important; letter-spacing: -0.022em; max-width: 21em; text-wrap: pretty; }
 .site-scope .lv-copy h3 { color: var(--color-ink); text-wrap: balance; }
 .site-scope .lv-copy p { margin-top: .75em !important; }
 
@@ -126,17 +126,17 @@
 .au-desk-top, .au-legal-bottom { display: none; }
 @media (min-width: 1024px) {
   .au-root .au-desk-top { display: flex; align-items: center; justify-content: space-between; position: absolute; top: 0; left: 0; right: 0; z-index: 5; padding: 26px clamp(32px, 4vw, 64px) 0; }
-  .au-root .au-desk-logo { display: inline-flex; align-items: center; font-size: 24px; font-weight: 800; letter-spacing: -0.045em; color: var(--au-ink, var(--color-ink)); text-decoration: none; }
+  .au-root .au-desk-logo { display: inline-flex; align-items: center; font-size: 24px; font-weight: var(--w-800); letter-spacing: -0.045em; color: var(--au-ink, var(--color-ink)); text-decoration: none; }
   .au-root .au-sheet .au-mark { display: none; }
   .au-docs { position: relative; }
   .au-docs-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: var(--au-card, var(--color-fill)); color: var(--au-ink, var(--color-ink)); transition: transform .2s cubic-bezier(.32,.72,0,1), opacity .2s; }
   .au-docs-btn:hover { opacity: .8; }
   .au-docs-btn:active { transform: scale(.94); }
   .au-docs-pop { position: absolute; right: 0; top: calc(100% + 10px); width: 280px; padding: 18px; border-radius: 22px; background: var(--au-card, var(--color-fill)); box-shadow: 0 24px 60px -28px rgba(0,0,0,.45); animation: au-docs-in .32s cubic-bezier(.32,.72,0,1) both; transform-origin: top right; }
-  .au-docs-h { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: var(--au-ink, var(--color-ink)); }
-  .au-docs-p { margin-top: 4px; font-size: 15px; font-weight: 560; line-height: 1.4; color: var(--au-soft, var(--color-soft)); }
-  .au-docs-go { margin-top: 14px; display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 999px; background: var(--au-ink, var(--color-ink)); color: var(--au-ground, var(--color-paper)); font-size: 15px; font-weight: 700; text-decoration: none; }
-  .au-root .au-legal-bottom { display: flex; justify-content: center; gap: 16px; position: absolute; left: 0; right: 0; bottom: 20px; font-size: 14px; font-weight: 560; color: var(--au-faint, var(--color-faint)); }
+  .au-docs-h { font-size: 17px; font-weight: var(--w-800); letter-spacing: -0.02em; color: var(--au-ink, var(--color-ink)); }
+  .au-docs-p { margin-top: 4px; font-size: 15px; font-weight: var(--w-560); line-height: 1.4; color: var(--au-soft, var(--color-soft)); }
+  .au-docs-go { margin-top: 14px; display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 999px; background: var(--au-ink, var(--color-ink)); color: var(--au-ground, var(--color-paper)); font-size: 15px; font-weight: var(--w-700); text-decoration: none; }
+  .au-root .au-legal-bottom { display: flex; justify-content: center; gap: 16px; position: absolute; left: 0; right: 0; bottom: 20px; font-size: 14px; font-weight: var(--w-560); color: var(--au-faint, var(--color-faint)); }
   .au-root .au-legal-bottom a { color: var(--au-soft, var(--color-soft)); text-decoration: none; }
   .au-root .au-legal-bottom a:hover { color: var(--au-ink, var(--color-ink)); }
 }

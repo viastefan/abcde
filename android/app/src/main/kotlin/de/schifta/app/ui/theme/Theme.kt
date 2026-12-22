@@ -137,9 +137,17 @@ private fun scheme(c: SchiftaColors) = if (c.isDark) {
 @OptIn(ExperimentalTextApi::class)
 private val Inter = FontFamily(
     listOf(FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.ExtraBold).map { w ->
-        Font(R.font.inter, weight = w, variationSettings = FontVariation.Settings(FontVariation.weight(w.weight)))
+        // Stefan, 22.12.2026: „minimalst dünner, seriöser". Die kräftigen Stufen zeichnen einen Hauch leichter.
+        Font(R.font.inter, weight = w, variationSettings = FontVariation.Settings(FontVariation.weight(calm(w))))
     },
 )
+
+private fun calm(w: FontWeight): Int = when (w) {
+    FontWeight.ExtraBold -> 750
+    FontWeight.Bold -> 665
+    FontWeight.SemiBold -> 580
+    else -> w.weight
+}
 
 /** Schrift: nie unter 14 sp, nie dünn (kleinstes Gewicht Medium), Überschriften eng. sp folgt der Schriftgröße des Geräts. */
 private fun style(size: Int, line: Int, weight: FontWeight, tight: Double = -0.011) = TextStyle(

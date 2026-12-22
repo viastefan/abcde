@@ -21,12 +21,14 @@ export const maxDuration = 30;
 const key = () => process.env.ELEVENLABS_API_KEY?.trim() || "";
 const API = "https://api.elevenlabs.io/v1";
 /**
- * Avens Standardstimme: „Frank – AI Agent" aus der ElevenLabs-Bibliothek (ruhig, sachlich, Deutsch).
- * Bewusst fest gewählt und nicht „die erste Stimme des Kontos": dort liegt Stefans eigene geklonte Stimme,
- * mit der Aven nicht ungefragt zu Kunden sprechen soll. Andere Stimme: ELEVENLABS_VOICE_ID setzen.
+ * Avens Stimme: Stefans eigene, in seinem ElevenLabs-Konto geklonte Stimme (sein Wunsch, 22.12.2026, 13:01 Uhr),
+ * „ein wenig dunkler bzw. ruhiger". Ruhiger geht über die Einstellungen: gleichmäßiger (stability hoch),
+ * ohne Überzeichnung (style 0), etwas langsamer. Die Tonhöhe selbst lässt sich hier nicht senken; dafür
+ * müsste die Stimme in ElevenLabs neu abgemischt werden. Andere Stimme: ELEVENLABS_VOICE_ID setzen.
  */
-const DEFAULT_VOICE = "PMCdl4n0sKDh7h0FF4XN";
+const DEFAULT_VOICE = "cy3jl6TMo4cqe9UqssSa";
 const voiceId = () => process.env.ELEVENLABS_VOICE_ID?.trim() || DEFAULT_VOICE;
+const CALM = { stability: 0.72, similarity_boost: 0.8, style: 0, use_speaker_boost: true, speed: 0.93 };
 
 /** Ob die Stimme eingerichtet ist. So fragt die Seite einmal, statt bei jedem Satz zu scheitern. */
 export async function GET() {
@@ -42,6 +44,8 @@ export async function POST(req: Request) {
   if (!k || user.demo) return NextResponse.json({ error: "Die Stimme ist nicht eingerichtet." }, { status: 503 });
   const me = await findUser(user.email);
   if (!me || !(await companyOfUser(me))) return NextResponse.json({ error: "Das geht erst mit einer Firma." }, { status: 403 });
+  // Kunden-Zugänge gehören nicht zum Team und sprechen nicht mit Aven: keine bezahlte Stimme für sie.
+  if (me.memberRole === "client") return NextResponse.json({ error: "Das ist für diesen Zugang nicht vorgesehen." }, { status: 403 });
   const body = (await req.json().catch(() => ({}))) as { text?: unknown };
   const text = typeof body.text === "string" ? body.text.replace(/\s+/g, " ").trim().slice(0, 700) : "";
   if (!text) return NextResponse.json({ error: "Kein Text." }, { status: 400 });
@@ -49,11 +53,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Gerade zu viele Ansagen. Bitte kurz warten." }, { status: 429 });
   }
   const voice = voiceId();
-  const res = await fetch(`${API}/text-to-speech/${encodeURIComponent(voice)}/stream?output_format=mp3_44100_128`, {
-    method: "POST",
-    headers: { "xi-api-key": k, "Content-Type": "application/json" },
-    body: JSON.stringify({ text, model_id: process.env.ELEVENLABS_MODEL?.trim() || "eleven_multilingual_v2" }),
-  }).catch(() => null);
+  const model_id = process.env.ELEVENLABS_MODEL?.trim() || "eleven_multilingual_v2";
+  const say = (extra: Record<string, unknown>) =>
+    fetch(`${API}/text-to-speech/${encodeURIComponent(voice)}/stream?output_format=mp3_44100_128`, {
+      method: "POST",
+      headers: { "xi-api-key": k, "Content-Type": "application/json" },
+      body: JSON.stringify({ text, model_id, ...extra }),
+    }).catch(() => null);
+  let res = await say({ voice_settings: CALM });
+  // Nimmt die Schnittstelle eine Einstellung nicht an, lieber ohne Feinschliff sprechen als gar nicht.
+  if (res && (res.status === 400 || res.status === 422)) res = await say({});
   if (!res?.ok || !res.body) {
     console.error("[speak] ElevenLabs", res?.status, res ? (await res.text().catch(() => "")).slice(0, 200) : "keine Antwort");
     return NextResponse.json({ error: "Die Stimme ist gerade nicht erreichbar." }, { status: 502 });
