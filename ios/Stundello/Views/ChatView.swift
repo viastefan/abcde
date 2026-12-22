@@ -562,7 +562,8 @@ struct AnnouncementsRow: View {
                     .frame(width: 60, height: 60).background(Palette.lift, in: Circle())
                 VStack(alignment: .leading, spacing: 3) {
                     Text(T("Ansagen")).font(Typo.strong).foregroundStyle(Palette.ink)
-                    Text(data.list.first?.body ?? T("An das ganze Team, mit Lesebestätigung"))
+                    // Zweite Zeile nur für echte Daten: die neueste Ansage, sonst der Stand.
+                    Text(data.list.first?.body ?? T("Noch keine Ansage"))
                         .font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 8)
