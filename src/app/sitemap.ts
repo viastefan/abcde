@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/gebaeudereinigung`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/wechsel`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/preise`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/daten`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/sicherheit`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/faq`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/kontakt`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },

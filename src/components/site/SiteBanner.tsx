@@ -8,7 +8,7 @@ import { useT } from "@/lib/i18n/client";
  * Abschluss der Startseite (Stefan, 21.12.2026): echtes Foto, links der Satz und zwei Tasten.
  * Dazu einmal für die ganze Seite: Abschnitte blenden beim Scrollen gestaffelt ein.
  */
-const RV = ".hbn-stage, .vg-tab, .kr-box, .av2-kopf, .av2-gross, .av2-sp, .bt-kopf, .bt-box, .nz-h, .nz-tabs, .nz-in, .bn";
+const RV = ".hbn-stage, .sdt-in, .kq4-k, .hxg, .vg-tab, .kr-box, .av2-kopf, .av2-gross, .av2-sp, .bt-kopf, .bt-box, .nz-h, .nz-tabs, .nz-in, .bn";
 
 export default function SiteBanner() {
   const { t } = useT();

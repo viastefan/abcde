@@ -120,6 +120,13 @@ Für jede Stadt gibt es eine eigene Seite mit Besonderheiten, Feiertagen 2027 un
 - Reinigungs-App für Luzern: https://stundello.de/blog/reinigungs-app-luzern
 - Reinigungs-App für St. Gallen: https://stundello.de/blog/reinigungs-app-st-gallen
 
+## Daten und Vergleich
+
+- Wo die Daten liegen: https://stundello.de/daten — Daten und Dateien liegen in Frankfurt am Main. Dienstleister: Vercel (Hosting, Speicher), Anthropic (Sprachmodell, nur mit Erlaubnis), Resend (E-Mail), Stripe (Bezahlung), Google (Karten, Anmeldung), OpenStreetMap und Photon (Karten), Apple und Browser-Anbieter (Push).
+- Downloads: Stundenzettel, Lohnzettel, Arbeitsvertrag, Lohn-Export, Steuer-Export und Protokolle gibt es jederzeit als PDF.
+- Vergleich mit Zettel, Excel und Chatgruppe: https://stundello.de/vergleich
+- Sicherheit und Garantie: https://stundello.de/sicherheit
+
 ## Kontakt
 
 - Anbieter: Stefan Dirnberger (forma.si)
