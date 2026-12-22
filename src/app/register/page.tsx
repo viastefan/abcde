@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import MobileGate from "@/components/MobileGate";
 import { mobileGate } from "@/lib/mobile-gate";
 import AuthForm from "@/components/AuthForm";
 import { isInviteToken } from "@/lib/invites";
 import { oauthEnabled, oauthNoticeFor } from "@/lib/oauth";
+
+export const metadata: Metadata = {
+  title: "Kostenlos starten — Stundello",
+  description: "Lege dein Stundello-Konto an und starte kostenlos, ohne Demo-Termin und ohne Kreditkarte.",
+  alternates: { canonical: "/register" },
+  robots: { index: false, follow: true },
+};
 
 export default async function RegisterPage({
   searchParams,

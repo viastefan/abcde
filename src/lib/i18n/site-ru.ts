@@ -1207,4 +1207,5 @@ export const SITE_RU: Dict = {
   "site.rs.news": "Рассылка",
   "site.rs.news.d": "Не чаще двух раз в месяц.",
   "site.stores.sub": "Для iPhone и Android. Смена начинается одним нажатием.",
+  "site.agk.t": "Подключить агента",
 };

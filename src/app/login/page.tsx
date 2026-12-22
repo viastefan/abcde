@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import MobileGate from "@/components/MobileGate";
 import { mobileGate } from "@/lib/mobile-gate";
 import AuthForm from "@/components/AuthForm";
 import { isInviteToken } from "@/lib/invites";
 import { oauthEnabled, oauthNoticeFor } from "@/lib/oauth";
+
+export const metadata: Metadata = {
+  title: "Anmelden — Stundello",
+  description: "Melde dich bei Stundello an: mit E-Mail-Code, Google oder Apple.",
+  alternates: { canonical: "/login" },
+  robots: { index: false, follow: true },
+};
 
 export default async function LoginPage({
   searchParams,

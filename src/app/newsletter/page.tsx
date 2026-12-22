@@ -1,3 +1,4 @@
+import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
@@ -20,6 +21,7 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
   return (
     <div className={siteScopeClass}>
       <main className="w-full">
+        <SeitenLd pfad="/newsletter" name="Newsletter" />
         <SiteNav />
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
           <section className="nl-seite pb-16 pt-32 sm:pb-24 sm:pt-40">

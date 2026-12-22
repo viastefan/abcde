@@ -37,18 +37,18 @@ function Uhr3D() {
   return (
     <svg className="hbd-uhr" viewBox="0 0 64 64" aria-hidden>
       <defs>
-        <radialGradient id="hbR" cx=".34" cy=".26" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset=".55" stopColor="#dcdde0" /><stop offset="1" stopColor="#9a9ca2" /></radialGradient>
-        <linearGradient id="hbB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f6f6f7" /><stop offset=".5" stopColor="#b9bbc0" /><stop offset="1" stopColor="#5d5f66" /></linearGradient>
-        <radialGradient id="hbD" cx=".4" cy=".3" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#e4e5e8" /></radialGradient>
+        <radialGradient id="hbR" cx=".34" cy=".26" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset=".55" stopColor="#dbe6ff" /><stop offset="1" stopColor="#8fb0ff" /></radialGradient>
+        <linearGradient id="hbB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8fb6ff" /><stop offset=".5" stopColor="#1f6bff" /><stop offset="1" stopColor="#0d1742" /></linearGradient>
+        <radialGradient id="hbD" cx=".4" cy=".3" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#eaf0ff" /></radialGradient>
       </defs>
-      <ellipse cx="32" cy="59" rx="17" ry="3.2" fill="rgba(0,0,0,.28)" />
+      <ellipse cx="32" cy="59" rx="17" ry="3.2" fill="rgba(13,23,66,.22)" />
       <circle cx="32" cy="31" r="28" fill="url(#hbB)" />
       <circle cx="32" cy="31" r="24" fill="url(#hbR)" />
       <circle cx="32" cy="31" r="21" fill="url(#hbD)" />
-      {[0, 90, 180, 270].map((a) => <rect key={a} x="31" y="12" width="2" height="4.5" rx="1" fill="#6b6d74" transform={`rotate(${a} 32 31)`} />)}
-      <path d="M32 31V18" stroke="#2a2b30" strokeWidth="2.8" strokeLinecap="round" />
-      <path d="M32 31l8.5 5" stroke="#2a2b30" strokeWidth="2.8" strokeLinecap="round" />
-      <circle cx="32" cy="31" r="2.6" fill="#2a2b30" />
+      {[0, 90, 180, 270].map((a) => <rect key={a} x="31" y="12" width="2" height="4.5" rx="1" fill="#5b7bd6" transform={`rotate(${a} 32 31)`} />)}
+      <path d="M32 31V18" stroke="#0d1742" strokeWidth="2.8" strokeLinecap="round" />
+      <path d="M32 31l8.5 5" stroke="#0d1742" strokeWidth="2.8" strokeLinecap="round" />
+      <circle cx="32" cy="31" r="2.6" fill="#0d1742" />
       <path d="M13 22a21 21 0 0 1 14-10" stroke="rgba(255,255,255,.85)" strokeWidth="2.4" strokeLinecap="round" fill="none" />
     </svg>
   );
@@ -65,7 +65,7 @@ function Buendel() {
       </span>
       <Uhr3D />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="hbd-mop" src="/icons3d/wischmop.png" alt="" draggable={false} />
+      <img className="hbd-mop" src="/icons3d/bunt/wischmop.png" alt="" draggable={false} />
     </span>
   );
 }

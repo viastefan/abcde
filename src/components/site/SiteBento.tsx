@@ -1,5 +1,6 @@
 "use client";
 
+import Iphone from "./Iphone";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import MapArt from "./MapArt";
@@ -150,12 +151,10 @@ export default function SiteBento() {
             <p>{t("site.bt.h.p")}</p>
             <Link href="/download" className="bt-link">{t("site.bt.h.link")}<Pfeil /></Link>
           </div>
-          <div className="bt-vis bt-phones" aria-hidden>
+          <div className="bt-vis bt-ein" aria-hidden>
             <i className="mu mu-himmel" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <span className="bt-phone bt-phone-a"><img src="/media/handy/heute.jpg" alt="" loading="lazy" draggable={false} /></span>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <span className="bt-phone bt-phone-b"><img src="/media/handy/aufgaben.jpg" alt="" loading="lazy" draggable={false} /></span>
+            <Iphone src="/media/handy/heute.webp" />
+            <span className="bt-push bt-ein-push"><i className="bt-push-logo" /><span><b>Stundello</b><small>{t("site.schutz.g.start")} · Praxis Dr. Sommer · 10:00</small></span></span>
           </div>
         </article>
 

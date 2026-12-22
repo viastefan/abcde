@@ -1,3 +1,4 @@
+import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
@@ -33,6 +34,7 @@ export default function ImpressumPage() {
     <div className={siteScopeClass}>
       <SiteHeader />
     <main className="legal-main mx-auto w-full max-w-3xl px-4 sm:px-6">
+        <SeitenLd pfad="/impressum" name="Impressum" />
 
       <PageHero title="Impressum" text="Angaben gemäß § 5 DDG." />
 

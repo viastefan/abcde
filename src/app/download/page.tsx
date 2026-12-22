@@ -1,3 +1,4 @@
+import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
@@ -27,6 +28,7 @@ export default function DownloadPage() {
     <div className={siteScopeClass}>
       <SiteHeader />
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
+        <SeitenLd pfad="/download" name="App laden" />
         <PageHero title={`${BRAND.name} laden.`} text="Eine App, überall derselbe Stand: am Rechner und in der Hosentasche." />
 
         <section className="dl-grid">
