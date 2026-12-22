@@ -34,7 +34,7 @@ const ROWS: Row[] = [
 
 type Dot = { x0: number; y0: number; x1: number; y1: number; bend: number; born: number; life: number; r: number; warm: boolean };
 
-export default function SiteUmzug({ cta = true }: { cta?: boolean }) {
+export default function SiteUmzug({ cta = true, box = false }: { cta?: boolean; box?: boolean }) {
   const { t } = useT();
   const { ref, visible } = useInView<HTMLElement>(0.3);
   const stage = useRef<HTMLDivElement>(null);
@@ -212,7 +212,7 @@ export default function SiteUmzug({ cta = true }: { cta?: boolean }) {
   const full = mail.length >= 17;
 
   return (
-    <section ref={ref} id="wechsel" className="uz site-keep scroll-mt-28" aria-labelledby="uz-h">
+    <section ref={ref} id="wechsel" className={`uz site-keep scroll-mt-28${box ? " is-box" : ""}`} aria-labelledby="uz-h">
       <div className="uz-in">
         <h2 id="uz-h" className="uz-h">
           {t("site.uz.h2a")} <span className="uz-soft">{t("site.uz.h2b")}</span>
@@ -293,6 +293,7 @@ export default function SiteUmzug({ cta = true }: { cta?: boolean }) {
               <span>{t("site.uz.undo")}</span>
             </p>
           </div>
+          <i className="uz-raster" />
           <canvas ref={canvas} className="uz-dots" />
         </div>
 

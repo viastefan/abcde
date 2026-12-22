@@ -167,9 +167,9 @@ export default function PreisSeite() {
       <section className="ps-regeln">
         <h2>{tx("rH")}</h2>
         <div className="ps-r3">
-          <article><h3>{tx("r1h")}</h3><p>{tx("r1")}</p></article>
-          <article><h3>{tx("r2h", { n: STAFFEL_AB })}</h3><p>{tx("r2", { n: STAFFEL_AB, a: euro(TEAM_STAFFEL_EUR), b: euro(ULTRA_STAFFEL_EUR) })}</p></article>
-          <article><h3>{tx("r3h")}</h3><p>{tx("r3", { a: euro(einstieg("team")), b: euro(einstieg("ultra")), m: JAHR_BEZAHLTE_MONATE })}</p></article>
+          <article><div className="ps-g ps-g1" aria-hidden>{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} className={i > 3 ? "is-aus" : ""} />)}</div><h3>{tx("r1h")}</h3><p>{tx("r1")}</p></article>
+          <article><div className="ps-g ps-g2" aria-hidden>{[100, 100, 100, 75, 75, 75].map((h, i) => <i key={i} style={{ height: `${h}%` }} className={h < 100 ? "is-ab" : ""} />)}</div><h3>{tx("r2h", { n: STAFFEL_AB })}</h3><p>{tx("r2", { n: STAFFEL_AB, a: euro(TEAM_STAFFEL_EUR), b: euro(ULTRA_STAFFEL_EUR) })}</p></article>
+          <article><div className="ps-g ps-g3" aria-hidden>{Array.from({ length: 12 }, (_, i) => <i key={i} className={i >= JAHR_BEZAHLTE_MONATE ? "is-frei" : ""} />)}</div><h3>{tx("r3h")}</h3><p>{tx("r3", { a: euro(einstieg("team")), b: euro(einstieg("ultra")), m: JAHR_BEZAHLTE_MONATE })}</p></article>
         </div>
       </section>
     </div>

@@ -51,7 +51,7 @@ export const SITE_RU: Dict = {
   "site.bar.link": "Открыть WhatsApp",
   "site.bar.kurz": "Вопросы? Напишите нам.",
   "site.hero.pill": "Начните бесплатно, Plus от {p} € за сотрудника в месяц.",
-  "site.hero.more": "Узнать больше",
+  "site.hero.more": "Как это работает",
   "site.hero.try": "Протестировать",
   "site.stores.title": "Stundello теперь доступна как приложение для iOS.",
   "site.stores.apple.s": "Загрузите в",

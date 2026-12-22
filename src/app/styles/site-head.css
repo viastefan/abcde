@@ -7523,3 +7523,37 @@ html.dark .site-scope .mu-wiese, html.dark .site-scope .kq4-2 .kq4-f { backgroun
 html.dark .site-scope .kq4-4 .kq4-f { background: radial-gradient(60% 80% at 92% 92%, rgba(140,110,255,.38), transparent 60%), radial-gradient(55% 70% at 8% 8%, rgba(47,92,255,.3), transparent 60%), #100f30 !important; }
 html.dark .site-scope .kq4-f { filter: none; }
 html.dark .site-scope :is(.mu-himmel, .mu-sand, .mu-wiese)::before { opacity: .35; filter: invert(1); }
+
+/* 22.12. 01:21 Stefan: Umzug-Film im Kasten auf der Startseite, Grafiken bei „So rechnen wir“, Bento auf Reinigung. */
+html:not(#_) .site-scope main section.uz.is-box { width: min(1232px, 92vw); margin: 0 auto !important; padding: 112px 0 0 !important; }
+.site-scope .uz.is-box .uz-in { width: 100%; max-width: none; padding: 0; }
+.site-scope .uz.is-box .uz-h { margin: 0 0 36px !important; max-width: 16em; text-align: left; }
+.site-scope .uz.is-box .uz-stage { border: 1px solid var(--sx-line); border-radius: 12px; background: linear-gradient(180deg, var(--sx-card), var(--sx-box)); overflow: hidden; }
+.site-scope .uz-raster { display: none; }
+.site-scope .uz.is-box .uz-raster { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 0; background: radial-gradient(rgba(13,23,66,.16) 1px, transparent 1.5px) 0 0 / 18px 18px; -webkit-mask: radial-gradient(70% 80% at 50% 50%, #000 30%, transparent 100%); mask: radial-gradient(70% 80% at 50% 50%, #000 30%, transparent 100%); animation: uz-drift 14s linear infinite; }
+html.dark .site-scope .uz.is-box .uz-raster { background-image: radial-gradient(rgba(255,255,255,.18) 1px, transparent 1.5px); }
+@keyframes uz-drift { to { background-position: 18px 36px; } }
+.site-scope .uz.is-box .uz-stage > :not(.uz-raster) { z-index: 1; }
+.site-scope .uz.is-box .uz-steps { margin-top: 0; border: 1px solid var(--sx-line); border-top: 0; border-radius: 0 0 12px 12px; overflow: hidden; background: var(--sx-card); }
+.site-scope .uz.is-box .uz-stage { border-radius: 12px 12px 0 0; }
+.site-scope .uz.is-box .uz-steps li + li { border-left: 1px solid var(--sx-line); }
+.site-scope .uz.is-box .uz-steps button { padding: 18px 20px 20px; outline: none; }
+.site-scope .uz.is-box .uz-steps b { font-size: 14px; line-height: 20px; font-weight: 600; } .site-scope .uz.is-box .uz-steps span { font-size: 13px; line-height: 17px; color: #6b7588; }
+html.dark .site-scope .uz.is-box .uz-steps span { color: rgba(255,255,255,.62); }
+.site-scope .uz.is-box .uz-cta { margin-top: 24px; justify-content: flex-start; } .site-scope .uz.is-box .uz-cta .site-btn { border-radius: 12px !important; }
+.site-scope .uz.is-box .uz-note { text-align: left; margin-top: 14px; font-size: 12px; line-height: 16px; color: var(--sx-soft); }
+@media (max-width: 860px) { html:not(#_) .site-scope main section.uz.is-box { padding-top: 72px !important; } .site-scope .uz.is-box .uz-steps li + li { border-left: 0; border-top: 1px solid var(--sx-line); } }
+@media (prefers-reduced-motion: reduce) { .site-scope .uz.is-box .uz-raster { animation: none; } }
+
+.site-scope .ps-g { height: 120px; border-radius: 10px; margin-bottom: 18px; padding: 18px; display: flex; align-items: center; justify-content: center; gap: 8px; background: radial-gradient(80% 110% at 0% 0%, #d6e3ff, transparent 60%), #eef2fb; }
+html.dark .site-scope .ps-g { background: radial-gradient(60% 80% at 12% 8%, rgba(47,92,255,.5), transparent 62%), #0b1233; }
+.site-scope .ps-g1 i { width: 30px; height: 30px; border-radius: 50%; background: #0d1742; box-shadow: 0 0 0 3px #fff; margin-left: -6px; } .site-scope .ps-g1 i.is-aus { background: transparent; box-shadow: inset 0 0 0 1.5px #9aa6c4; margin-left: 6px; }
+html.dark .site-scope .ps-g1 i { background: #fff; box-shadow: 0 0 0 3px #0b1233; } html.dark .site-scope .ps-g1 i.is-aus { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.5); }
+.site-scope .ps-g2 { align-items: flex-end; gap: 6px; } .site-scope .ps-g2 i { width: 22px; border-radius: 5px 5px 0 0; background: #0d1742; } .site-scope .ps-g2 i.is-ab { background: #1f6bff; }
+html.dark .site-scope .ps-g2 i { background: rgba(255,255,255,.85); } html.dark .site-scope .ps-g2 i.is-ab { background: #5b8cff; }
+.site-scope .ps-g3 { display: grid; grid-template-columns: repeat(6, 22px); gap: 8px; align-content: center; } .site-scope .ps-g3 i { width: 22px; height: 22px; border-radius: 6px; background: #0d1742; } .site-scope .ps-g3 i.is-frei { background: transparent; box-shadow: inset 0 0 0 1.5px #1a8a4a; }
+html.dark .site-scope .ps-g3 i { background: rgba(255,255,255,.85); } html.dark .site-scope .ps-g3 i.is-frei { background: transparent; box-shadow: inset 0 0 0 1.5px #4fd08a; }
+.site-scope .bt-innen { margin-top: clamp(48px, 7vw, 96px); } .site-scope .bt-innen .bt { width: 100% !important; padding-top: 0 !important; }
+html:not(#_):not(#__) .site-scope .uz.is-box .uz-in { border: 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; }
+html:not(#_):not(#__) .site-scope .uz.is-box .uz-h, html:not(#_):not(#__) .site-scope .uz.is-box .uz-h span { background: none !important; }
+.site-scope .bt-innen .bt::before, .site-scope .bt-innen .bt::after, .site-scope .bt-innen .bt-raster { display: none !important; }

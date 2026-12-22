@@ -62,7 +62,7 @@ export const SITE_DE: Dict = {
   "site.bar.link": "Zu WhatsApp",
   "site.bar.kurz": "Fragen? Schreib uns direkt.",
   "site.hero.pill": "Kostenlos starten, Plus ab {p} € je Mitarbeiter und Monat.",
-  "site.hero.more": "Mehr erfahren",
+  "site.hero.more": "So funktioniert es",
   "site.hero.try": "Neu testen",
   "site.stores.title": "Stundello gibt es jetzt als iOS-App.",
   "site.stores.apple.s": "Laden im",

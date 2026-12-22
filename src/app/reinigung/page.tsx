@@ -1,3 +1,4 @@
+import SiteBento from "@/components/site/SiteBento";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
@@ -147,6 +148,8 @@ export default function ReinigungPage() {
           </article>
         </div>
       </section>
+
+      <div className="bt-innen"><SiteBento /></div>
 
       {/* Wechsel-Band — seit 12.12.2026 (17:10 Uhr) ohne eigene
           Fläche: Abschnitt folgt dem Theme-Grund. */}
