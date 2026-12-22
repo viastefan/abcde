@@ -5,6 +5,7 @@ import { companyById } from "@/lib/company";
 import { acceptInvite } from "@/lib/invites";
 import { announceJoin, announceWelcome } from "@/lib/join-news";
 import { verifyLoginCode } from "@/lib/otp";
+import { clientIp, rateLimitCheck, rateLimitHit } from "@/lib/ratelimit";
 import { createDeviceSession } from "@/lib/sessions";
 import { sendWelcomeMail } from "@/lib/mail";
 import { sanitizeSource } from "@/lib/source";
@@ -27,9 +28,16 @@ export async function POST(req: Request) {
   if (email.length > 254 || !EMAIL_RE.test(email) || !/^\d{6}$/.test(code)) {
     return NextResponse.json({ error: "Bitte gib alle 6 Ziffern des Codes ein.", reason: "format" }, { status: 400 });
   }
+  // Bremse gegen das Durchprobieren von Codes (22.12.2026): Die Prüfung hatte keine eigene Grenze und verließ sich
+  // allein auf den Versuchszähler im Code-Datensatz. Jetzt: 8 Fehlversuche je Adresse des Kontos und 30 je Absender in 10 Minuten.
+  const ip = clientIp(req);
+  if (!(await rateLimitCheck(`otp-verify:${email}`, 8, 10 * 60_000)) || !(await rateLimitCheck(`otp-verify-ip:${ip}`, 30, 10 * 60_000))) {
+    return NextResponse.json({ error: "Zu viele Versuche. Bitte warte ein paar Minuten und fordere dann einen neuen Code an.", reason: "locked" }, { status: 429 });
+  }
   const existing = await findUser(email);
   const check = await verifyLoginCode(email, code, { keep: !existing && !name });
   if (!check.ok) {
+    if (check.reason === "wrong") await Promise.all([rateLimitHit(`otp-verify:${email}`, 10 * 60_000), rateLimitHit(`otp-verify-ip:${ip}`, 10 * 60_000)]);
     const message =
       check.reason === "expired"
         ? "Der Code ist nach 5 Minuten abgelaufen. Fordere einfach einen neuen an."

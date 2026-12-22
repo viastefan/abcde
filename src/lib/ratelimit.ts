@@ -19,11 +19,18 @@
  *     FEHLschlag zählen (Login: erfolgreiche Logins verbrauchen kein
  *     Kontingent mehr, nur Passwort-Raten wird gebremst).
  *
+ * Seit 22.12.2026 ohne Zähler-Datei: Live (Blob-Ablage, viele Instanzen) griff der gemeinsame
+ * Zähler nicht. 40 Abfragen in Folge kamen durch, lokal sperrte derselbe Code beim 13. Versuch.
+ * Lesen, erhöhen, schreiben verliert dort Schritte. Jetzt ist jeder Versuch ein eigener kleiner
+ * Eintrag (tmax/ratelimit/<hash>/<zeit>-<zufall>.json), gezählt wird über die Liste der Einträge
+ * im Zeitfenster. Dabei wird nichts überschrieben, also kann auch nichts verloren gehen.
+ * Zusätzlich zählt jede Instanz im eigenen Speicher mit; das kann nur strenger machen.
+ *
  * SCHIFTA_RATELIMIT_MULTIPLIER (Standard 1) skaliert alle Limits —
  * gedacht für lokale Test-Server, nicht für den Produktivbetrieb.
  */
-import { createHash } from "crypto";
-import { getJson, updateJson } from "./store";
+import { createHash, randomBytes } from "crypto";
+import { deleteJson, listPaths, putJson } from "./store";
 
 type Counter = { windowStart: number; count: number };
 
@@ -34,8 +41,7 @@ function multiplier(): number {
   return Number.isFinite(n) && n >= 1 ? n : 1;
 }
 
-const counterPath = (key: string) =>
-  `tmax/ratelimit/${createHash("sha256").update(key).digest("hex").slice(0, 32)}.json`;
+const eventDir = (key: string) => `tmax/ratelimit/${createHash("sha256").update(key).digest("hex").slice(0, 32)}/`;
 
 function freshCounter(counter: Counter | null, now: number, windowMs: number): Counter {
   if (!counter || now - counter.windowStart >= windowMs) return { windowStart: now, count: 0 };
@@ -50,23 +56,34 @@ function memoryCount(key: string, windowMs: number, increment: boolean): number 
   return current.count;
 }
 
+/** Zeitpunkt eines Eintrags aus seinem Namen (…/<zeit>-<zufall>.json). */
+function stampOf(path: string): number {
+  const n = Number((path.split("/").pop() || "").split("-")[0]);
+  return Number.isFinite(n) ? n : 0;
+}
+
+/** Einträge im Zeitfenster zählen; alte räumt der Aufruf nebenbei weg (höchstens 25 je Aufruf). */
+async function recentEvents(key: string, windowMs: number, now: number): Promise<number> {
+  const paths = await listPaths(eventDir(key));
+  const old = paths.filter((p) => stampOf(p) <= now - windowMs).slice(0, 25);
+  if (old.length) void Promise.all(old.map((p) => deleteJson(p).catch(() => undefined)));
+  return paths.length - paths.filter((p) => stampOf(p) <= now - windowMs).length;
+}
+
+async function addEvent(key: string, now: number): Promise<void> {
+  await putJson(`${eventDir(key)}${now}-${randomBytes(4).toString("hex")}.json`, { t: now });
+}
+
 /** Versuch zählen und prüfen, ob das Limit (noch) nicht erreicht ist. */
 export async function rateLimitOk(key: string, max: number, windowMs: number): Promise<boolean> {
   const limit = Math.max(1, Math.round(max * multiplier()));
   const now = Date.now();
-  // Zweite Bremse im Speicher der Instanz (22.12.2026): Live griff der Zähler aus der Ablage nicht
-  // (44 Abfragen in Folge, nie 429), lokal mit Datei-Ablage schon. Der Zähler hier gilt zusätzlich und
-  // kann nur strenger machen: Ist er über dem Limit, ist Schluss, egal was die Ablage meldet.
   if (memoryCount(key, windowMs, true) > limit) return false;
   try {
-    let allowed = true;
-    await updateJson<Counter>(counterPath(key), (current) => {
-      const counter = freshCounter(current, now, windowMs);
-      counter.count += 1;
-      allowed = counter.count <= limit;
-      return counter;
-    });
-    return allowed;
+    // Erst zählen, dann eintragen: über dem Limit entsteht kein weiterer Eintrag (keine Ablage voller Versuche).
+    if ((await recentEvents(key, windowMs, now)) >= limit) return false;
+    await addEvent(key, now);
+    return true;
   } catch {
     return memoryCount(key, windowMs, false) <= limit;
   }
@@ -76,11 +93,9 @@ export async function rateLimitOk(key: string, max: number, windowMs: number): P
 export async function rateLimitCheck(key: string, max: number, windowMs: number): Promise<boolean> {
   const limit = Math.max(1, Math.round(max * multiplier()));
   const now = Date.now();
-  if (memoryCount(key, windowMs, false) >= limit) return false; // zweite Bremse, siehe rateLimitOk
+  if (memoryCount(key, windowMs, false) >= limit) return false;
   try {
-    const current = await getJson<Counter>(counterPath(key));
-    const counter = freshCounter(current, now, windowMs);
-    return counter.count < limit;
+    return (await recentEvents(key, windowMs, now)) < limit;
   } catch {
     return memoryCount(key, windowMs, false) < limit;
   }
@@ -88,14 +103,9 @@ export async function rateLimitCheck(key: string, max: number, windowMs: number)
 
 /** Einen Fehlschlag zählen (z. B. falsches Passwort). */
 export async function rateLimitHit(key: string, windowMs: number): Promise<void> {
-  const now = Date.now();
-  memoryCount(key, windowMs, true); // zweite Bremse zählt immer mit
+  memoryCount(key, windowMs, true);
   try {
-    await updateJson<Counter>(counterPath(key), (current) => {
-      const counter = freshCounter(current, now, windowMs);
-      counter.count += 1;
-      return counter;
-    });
+    await addEvent(key, Date.now());
   } catch {
     /* der Zähler im Speicher steht schon */
   }
