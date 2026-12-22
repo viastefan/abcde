@@ -20,7 +20,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.res.painterResource
+import de.schifta.app.ui.theme.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.schifta.app.R
@@ -114,9 +114,9 @@ private val STOCK = mapOf(
 )
 
 /** Passende zuerst, dann der Rest zum Auswählen. */
-/** Beispielbilder sind vorerst aus (Stefan, 22.12.2026), wie `STOCK_ON` in lib/sites.ts. */
-private const val STOCK_ON = false
-fun stockPhotos(kind: String): List<String> = if (!STOCK_ON) emptyList() else (STOCK[kind].orEmpty() + STOCK.values.flatten() + "boden-saugen-1").distinct()
+/** Nur echte Räume ohne Menschen (Stefan, 22.12.2026), wie `STOCK_NO_PEOPLE` in lib/sites.ts. */
+private val NO_PEOPLE = setOf("praxis-raum-1", "schule-raum-1", "gastro-kueche", "objekt-bad")
+fun stockPhotos(kind: String): List<String> = (STOCK[kind].orEmpty() + STOCK.values.flatten()).distinct().filter { it in NO_PEOPLE }
 
 /** Zeichen der Branche: weiß auf der Objektfarbe, auf der farbigen Karte umgekehrt. */
 @Composable

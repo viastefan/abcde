@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
-import androidx.compose.ui.res.painterResource
+import de.schifta.app.ui.theme.painterResource
 import de.schifta.app.ui.admin.SitesScreen
 import de.schifta.app.ui.admin.TeamScreen
 import de.schifta.app.ui.components.LocalPhotos

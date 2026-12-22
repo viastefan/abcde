@@ -1892,3 +1892,6 @@
 "Standort einschalten" = "Włącz lokalizację";
 "Einstellungen öffnen" = "Otwórz ustawienia";
 "Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start. Erfasst wird nur ein Punkt beim Start und einer beim Ende." = "Bez lokalizacji zmiana się nie rozpocznie. Twoja firma wymaga jej przy starcie. Zapisywany jest tylko jeden punkt na początku i jeden na końcu.";
+"Zeichen" = "Ikony";
+"Linie" = "Linia";
+"3D" = "3D";

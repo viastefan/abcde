@@ -217,6 +217,9 @@
     <string name="location_required_title">Включите геолокацию</string>
     <string name="location_required_text">Без геолокации смена не начнётся. Ваша компания требует её при старте. Сохраняется только одна точка в начале и одна в конце.</string>
     <string name="location_required_open">Открыть настройки</string>
+    <string name="icons_setting">Значки</string>
+    <string name="icons_line">Линии</string>
+    <string name="icons_3d">3D</string>
     <string name="location_allow">Разрешить местоположение</string>
     <string name="location_decline">Продолжить без местоположения</string>
     <string name="location_setting">Местоположение</string>

@@ -11,6 +11,16 @@ import androidx.appcompat.app.AppCompatDelegate
 class Settings(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
+    /** Zeichen-Stil: Linie (Standard) oder 3D. Gilt sofort (`IconStyle`). */
+    var icons3d: Boolean
+        get() = prefs.getBoolean("icons3d", false)
+        set(v) {
+            prefs.edit().putBoolean("icons3d", v).apply()
+            de.schifta.app.ui.theme.IconStyle.is3d = v
+        }
+
+    init { de.schifta.app.ui.theme.IconStyle.is3d = prefs.getBoolean("icons3d", false) }
+
     /** "system" | "light" | "dark". Hell ist der Standard (Stefan, 17.12.2026). */
     var theme: String
         get() = prefs.getString("theme", "light") ?: "light"

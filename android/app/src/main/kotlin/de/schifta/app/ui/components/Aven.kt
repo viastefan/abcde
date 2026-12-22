@@ -6,7 +6,7 @@ import androidx.core.content.ContextCompat
 import androidx.compose.runtime.produceState
 import android.graphics.Canvas as BitmapCanvas
 import android.graphics.Bitmap
-import androidx.compose.ui.res.painterResource
+import de.schifta.app.ui.theme.painterResource
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Image
 import androidx.compose.animation.core.spring

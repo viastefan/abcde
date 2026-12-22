@@ -15,6 +15,7 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
 
     @AppStorage(Haptics.key) private var haptics = true
+    @AppStorage(IconStyle.key) private var icons3D = false
     @State private var avatarPick: PhotosPickerItem?
     @State private var showAvatarPicker = false
     @State private var showEditAccount = false
@@ -349,6 +350,18 @@ struct SettingsView: View {
                     }
                 }
                 .pickerStyle(.segmented)
+
+                // Zeichen-Stil: Linie (Standard) oder die 3D-Zeichen.
+                HStack(spacing: 14) {
+                    Text(T("Zeichen")).font(Typo.row).foregroundStyle(Palette.ink)
+                    Spacer(minLength: 8)
+                    Picker(T("Zeichen"), selection: $icons3D) {
+                        Text(T("Linie")).tag(false)
+                        Text(T("3D")).tag(true)
+                    }
+                    .pickerStyle(.segmented).frame(width: 170)
+                }
+                .padding(.horizontal, 4).frame(minHeight: 44)
 
                 Button { Haptics.tap(); showAccent = true } label: {
                     HStack(spacing: 14) {
