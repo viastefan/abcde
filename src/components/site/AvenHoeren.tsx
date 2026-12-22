@@ -38,7 +38,7 @@ export default function AvenHoeren({ gross = false }: { gross?: boolean }) {
 
   const Kugel = (
     <button type="button" className={`ah-kugel ${an ? "is-an" : ""}`} aria-pressed={an} aria-label={t(an ? "site.ah.aus" : "site.ah.an")} onClick={klick}>
-      <Iris state={an ? "generating" : "idle"} size={gross ? 148 : 84} tone="blau" />
+      <span className="ah-iris"><Iris state={an ? "generating" : "idle"} size={gross ? 148 : 112} tone="blau" /></span>
       <span className="ah-zeichen" aria-hidden>
         {an
           ? <svg width="16" height="16" viewBox="0 0 14 14" fill="currentColor"><rect x="2.5" y="2" width="3.2" height="10" rx="1" /><rect x="8.3" y="2" width="3.2" height="10" rx="1" /></svg>

@@ -193,6 +193,7 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 
 ## Kein KI-Zeichen (Stefan, 16.12.2026)
 - Nie Funkeln, Zauberstab oder ein anderes KI-Symbol, auch nicht bei „Mit Aven": dort steht nur Text. „Mit Aven" und „Importieren" im Objekt-Formular haben kein Zeichen.
+- Aussprache (Stefan, 22.12.2026): „Aven" wird deutsch mit langem a gesprochen („Ahwen"), nie englisch „Äiwen". Für Sprachausgaben (ElevenLabs) deshalb im Sprechtext „Ahwen" schreiben; angezeigt wird immer „Aven". „Stundello" wird „Stun-dello" gesprochen, ruhig.
 - „Importieren" statt „Übernehmen", wenn Daten von woanders kommen.
 - Zeilen im Objekt-Formular tragen 3D-Zeichen (`FormRowLabel` nimmt `i3d-…`): Reinigungsart = Putzmittel, Anhänge = Dokumente, Hinweis = Schlüssel.
 - Kacheln in Menüs (Plus, Aktionen an der Schicht) sind alle gleich hellgrau. Farbe bringt nur das 3D-Zeichen mit.

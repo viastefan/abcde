@@ -8436,3 +8436,46 @@ html:not(#_):not(#__):not(#___) .site-scope .bn img[src*="team-buero-neu"] { obj
   html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .av2-kopf .ah .ah-z { text-align: right; max-width: 15em; }
   html:not(#_):not(#__):not(#___):not(#____) .site-scope .av2-gross { position: relative; z-index: 1; }
 }
+
+/* ===== 22.12. 19:04 Stefan: „Hallo, ich bin Aven“ linksbündig, Aven-Kugel wieder rechts und zu einem Fünftel hinter dem Kasten (auf jeder Breite), Fuß ohne Linien ===== */
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .av2-kopf { position: relative; text-align: left !important; padding-bottom: 0 !important; margin-bottom: 48px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .av2-kopf .av2-h { text-align: left !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .av2-kopf .av2-sub { margin-left: 0 !important; margin-right: 0 !important; text-align: left !important; max-width: 34em; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .av2-kopf .ah { position: absolute; right: 48px; bottom: -78px; margin: 0; min-height: 0; flex-direction: row-reverse; justify-content: flex-start; gap: 14px; z-index: 0; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .av2-kopf .ah .ah-z { text-align: right; max-width: 18em; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .av2-gross { position: relative; z-index: 1; }
+html:not(#_):not(#__):not(#___) .site-scope .ah-kugel { width: 112px; height: 112px; }
+html:not(#_):not(#__):not(#___) .site-scope .ah-gross .ah-kugel { width: 148px; height: 148px; }
+html:not(#_):not(#__):not(#___) .site-scope .ah-iris { position: absolute; left: 50%; top: 50%; display: block; translate: -50% -50%; line-height: 0; }
+@media (max-width: 860px) {
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .av2-kopf { margin-bottom: 64px !important; }
+  html:not(#_):not(#__):not(#___):not(#____) .site-scope .av2-kopf .ah { right: 12px; bottom: -81px; gap: 12px; }
+  html:not(#_):not(#__):not(#___) .site-scope .av2-kopf .ah-kugel { width: 84px; height: 84px; }
+  html:not(#_):not(#__):not(#___) .site-scope .av2-kopf .ah-iris { scale: .75; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .av2-kopf .ah .ah-z { max-width: 15em; }
+}
+/* Fuß: Store-Knöpfe und Newsletter-Feld als ruhige Flächen ohne Rand, Instagram in Dunkelblau wie der Text */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-foot .store-badge { border: 0 !important; background: rgba(255,255,255,.78) !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-foot .store-badge { border: 0 !important; background: rgba(255,255,255,.09) !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-foot .nl-zeile { border: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-foot .foot-rev .rev-c { color: #0d1742 !important; font-weight: 600 !important; font-size: 14px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-foot .foot-rev .rev-c span { color: #0d1742 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-foot .foot-rev .rev-c svg { width: 18px; height: 18px; filter: none !important; opacity: 1 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-foot .foot-rev .rev-c .ig-p { fill: #0d1742 !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-foot .foot-rev .rev-c, html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-foot .foot-rev .rev-c span { color: #fff !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .site-foot .foot-rev .rev-c .ig-p { fill: #fff !important; }
+
+/* Logos im Menschen-Abschnitt bleiben zusammen in einer Zeile */
+.site-scope .welt-logos { white-space: nowrap; }
+/* Vergleich am Rechner wie am Handy: keine Trennlinien, die Stundello-Seite als runde hellblaue Flächen */
+@media (min-width: 861px) {
+  html:not(#_):not(#__):not(#___) .site-scope .vg .vg-tab { padding: 8px; background: var(--sx-card); }
+  html:not(#_):not(#__):not(#___) .site-scope .vg .vg-kopf span { padding: 12px 24px 14px; background: none; border: 0; }
+  html:not(#_):not(#__):not(#___) .site-scope .vg .vg-kopf, html:not(#_):not(#__):not(#___) .site-scope .vg .vg-z { column-gap: 8px; }
+  html:not(#_):not(#__):not(#___) .site-scope .vg .vg-z { border: 0; margin-top: 4px; }
+  html:not(#_):not(#__):not(#___) .site-scope .vg .vg-kopf + .vg-z { margin-top: 0; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .vg .vg-z > p { padding: 20px 24px; border: 0; border-radius: 10px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .vg .vg-z > p.vg-b { background: rgba(31,107,255,.07); }
+  html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .vg .vg-z > p.vg-b { background: rgba(31,107,255,.16); }
+  html:not(#_):not(#__):not(#___) .site-scope .vg .vg-z > p i { margin-top: 5px; }
+}

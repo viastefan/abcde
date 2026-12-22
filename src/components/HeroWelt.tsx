@@ -63,11 +63,13 @@ export default function HeroWelt() {
           <div className="welt-text">
             <p className="welt-big">
               {t("site.welt.l1")}{" "}
+              <span className="welt-logos">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/favicon-site.svg?v=83" alt="Stundello" className="welt-logo-schifta" width={28} height={28} />{" "}
               {[["/connectors/claude-glyph.png", "Claude", true], ["/connectors/chatgpt.svg", "ChatGPT", false], ["/connectors/meta.svg", "Muse", false], ["/connectors/gemini.svg", "Gemini", false]].map(([src, alt, cl]) => (
                 <span key={alt as string} className={`welt-logo ${cl ? "is-claude" : alt === "ChatGPT" ? "is-gpt" : alt === "Gemini" ? "is-gemini" : "is-meta"}`} role="img" aria-label={alt as string} style={{ WebkitMaskImage: `url(${src})`, maskImage: `url(${src})` }} />
-              ))}{" "}
+              ))}
+              </span>{" "}
               {(() => {
                 const sätze = t("site.welt.l2").split(/(?<=[.!?])\s+/);
                 return (<>{sätze.slice(0, 2).join(" ")}{sätze.length > 2 && <span className="welt-grau"> {sätze.slice(2).join(" ")}</span>}</>);
