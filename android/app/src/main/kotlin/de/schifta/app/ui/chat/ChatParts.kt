@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import de.schifta.app.R
 import de.schifta.app.core.ChatFile
 import de.schifta.app.core.ChatMessage
+import de.schifta.app.core.ChatReply
 import de.schifta.app.core.ChatReport
 import de.schifta.app.core.GeoPoint
 import de.schifta.app.ui.Intents
@@ -67,7 +68,7 @@ import java.util.Locale
 
 /** Anhänge einer Nachricht: Fotos groß, der Rest als Zeile. Antippen öffnet die Datei. */
 @Composable
-fun MessageFiles(vm: MainViewModel, files: List<ChatFile>, place: GeoPoint?, onLong: () -> Unit) {
+fun MessageFiles(vm: MainViewModel, files: List<ChatFile>, place: GeoPoint?, mine: Boolean, onLong: () -> Unit) {
     val c = Schifta.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -84,7 +85,10 @@ fun MessageFiles(vm: MainViewModel, files: List<ChatFile>, place: GeoPoint?, onL
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         files.forEach { f ->
-            if (f.isImage) {
+            if (f.isAudio) {
+                // Sprachnachrichten spielen in der Nachricht, alles andere öffnet die Datei.
+                VoiceNote(vm, f, mine, onLong)
+            } else if (f.isImage) {
                 ChatPhoto(vm, f, onLong) { open(f) }
             } else {
                 FileRow(f.name.ifBlank { stringResource(R.string.file) }, onLong) { open(f) }
@@ -139,12 +143,15 @@ private fun ChatPhoto(vm: MainViewModel, file: ChatFile, onLong: () -> Unit, onC
 
 /** Foto oder Datei auswählen und gleich schicken. Braucht keine Rechte: die Auswahl macht Android selbst. */
 @Composable
-fun AttachSheet(vm: MainViewModel, email: String, onBusy: (Boolean) -> Unit, onDismiss: () -> Unit) {
+fun AttachSheet(vm: MainViewModel, email: String, quote: ChatReply? = null, onBusy: (Boolean) -> Unit, onSent: () -> Unit = {}, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     fun send(uris: List<android.net.Uri>) {
         if (uris.isEmpty()) return
         onBusy(true)
-        vm.sendFilesInBackground(email, uris) { onBusy(false) }
+        vm.sendFilesInBackground(email, uris, quote) { ok ->
+            onBusy(false)
+            if (ok) onSent()
+        }
         onDismiss()
     }
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { send(it) }
