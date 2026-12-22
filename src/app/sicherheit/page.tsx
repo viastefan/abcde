@@ -11,7 +11,7 @@ import { SITE_URL } from "@/lib/siteurl";
 export const metadata: Metadata = {
   title: `Sicherheit & Prüfsicherheit — ${BRAND.name}`,
   description:
-    "Das Stundello-Arbeitsprotokoll ist fälschungssicher: Hash-Kette, Prüf-ID auf jedem Lohn- und Steuer-Export, Änderungen für immer sichtbar. Dazu gesperrte Freigaben, Zugriff nach Rollen und Standort nur bei Start und Ende.",
+    "Das Stundello-Arbeitsprotokoll ist fälschungssicher: Prüfkette, Prüf-ID auf jedem Export, Änderungen für immer sichtbar. Dazu Zugriff nach Rollen.",
   alternates: { canonical: "/sicherheit" },
   openGraph: {
     type: "website",

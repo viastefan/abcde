@@ -5,7 +5,7 @@ import SiteChat from "@/components/SiteChat";
 
 export const metadata: Metadata = {
   title: `Impressum — ${BRAND.name}`,
-  description: "Impressum und Anbieterangaben zu Stundello.",
+  description: "Impressum von Stundello: Anbieter, Anschrift und Kontakt der Software für Schichtplanung und Zeiterfassung in der Gebäudereinigung.",
   alternates: { canonical: "/impressum" },
   robots: { index: true, follow: true },
 };

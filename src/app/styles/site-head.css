@@ -7576,3 +7576,10 @@ html:not(#_):not(#__) .site-scope main .kx-sgrid { border-top: 1px solid var(--s
 html:not(#_):not(#__) .site-scope main .kx-tfc { border-radius: 12px !important; border: 1px solid var(--sx-line); }
 html:not(#_):not(#__) .site-scope main .kx-tfc.is-top { border-color: transparent; }
 html:not(#_):not(#__) .site-scope main .kx-sec > h2, html:not(#_):not(#__) .site-scope main .kx-h { text-align: left !important; margin-left: 0 !important; margin-right: 0 !important; }
+
+/* 22.12. Audit: Tippziele auf dem Handy mindestens 44 px hoch, Kleingedrucktes im Fuß 12 px. */
+@media (max-width: 860px) {
+  .site-scope :is(.site-arrow-link, .welt-link, .bt-link, .av2-mehr a, .vg-mehr a, .sdt-l, .site-bar-link, .rev-c) { display: inline-flex; align-items: center; min-height: 44px; }
+  .site-scope .site-foot :is(a, button):not(.site-btn) { min-height: 32px; display: inline-flex; align-items: center; }
+}
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-foot .site-foot-fine { font-size: 12px !important; }

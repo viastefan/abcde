@@ -11,7 +11,7 @@ import { SITE_URL } from "@/lib/siteurl";
 export const metadata: Metadata = {
   title: `Funktionen — ${BRAND.name}`,
   description:
-    "Alle Funktionen von Stundello in zehn Gruppen: Start & Zeiten, Pläne & Putzpläne, Protokoll & Prüfsicherheit, Berichte, Team & Chat, Formulare & Material, Abwesenheiten, Lohn & Steuer, Ausgaben & Belegscan, KI-Steuerung.",
+    "Alle Funktionen von Stundello in zehn Gruppen: Zeiten, Pläne und Putzpläne, Protokoll, Berichte, Team und Chat, Abwesenheiten, Lohn und Steuer, KI-Steuerung.",
   alternates: { canonical: "/funktionen" },
   openGraph: {
     type: "website",

@@ -7,7 +7,7 @@ import SiteChat from "@/components/SiteChat";
 export const metadata: Metadata = {
   title: `Datenschutz — ${BRAND.name}`,
   description:
-    "Wie Stundello mit deinen Daten umgeht: was gespeichert wird, wo es liegt (Frankfurt, EU), wofür es genutzt wird, und wie du alles einsehen, herunterladen oder löschen kannst.",
+    "Wie Stundello mit deinen Daten umgeht: was gespeichert wird, wo es liegt (Frankfurt, EU), wofür es genutzt wird und wie du alles einsiehst, herunterlädst oder löschst.",
   alternates: { canonical: "/datenschutz" },
   robots: { index: true, follow: true },
 };

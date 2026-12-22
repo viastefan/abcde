@@ -11,8 +11,8 @@ import { SITE_URL } from "@/lib/siteurl";
  * und eine reine Zeiterfassung. Keine Aussagen über einzelne Anbieter, nur über Arbeitsweisen.
  * Alle Stundello-Aussagen stehen so auch auf /sicherheit, /datenschutz und der Startseite.
  */
-const TITEL = `Stundello im Vergleich: besser als Zettel, Excel und Chatgruppe — ${BRAND.name}`;
-const BESCHR = "Warum Reinigungsfirmen mit Stundello besser planen als mit Stundenzetteln, Excel und Chatgruppen: Zeiten vom Objekt, fälschungssicheres Protokoll, Lohn-Export und Aven als KI für die Leitung.";
+const TITEL = `Vergleich: besser als Zettel, Excel und Chatgruppe — ${BRAND.name}`;
+const BESCHR = "Warum Reinigungsfirmen mit Stundello besser planen als mit Stundenzetteln, Excel und Chatgruppen: Zeiten vom Objekt, sicheres Protokoll, Lohn-Export.";
 
 export const metadata: Metadata = {
   title: TITEL,

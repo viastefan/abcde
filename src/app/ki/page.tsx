@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/siteurl";
 import KiKarten from "@/components/site/KiKarten";
 import KiRollen from "@/components/site/KiRollen";
 import type { Metadata } from "next";
@@ -25,6 +26,7 @@ export default function KiPage() {
     <div className={siteScopeClass}>
       <SiteHeader />
       <main className="w-full">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebPage", "@id": `${SITE_URL}/ki`, url: `${SITE_URL}/ki`, name: `Stundello KI — ${BRAND.name}`, inLanguage: "de", isPartOf: { "@id": `${SITE_URL}/#website` }, about: { "@id": `${SITE_URL}/#app` } }) }} />
         <KiKopf />
         <KiTag />
         <KiRollen />

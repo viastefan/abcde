@@ -13,7 +13,7 @@ import { SITE_URL } from "@/lib/siteurl";
  * Nichts ergänzen, was dort nicht steht.
  */
 const TITEL = `Wo deine Daten liegen — ${BRAND.name}`;
-const BESCHR = "Stundello legt offen, wo Daten gespeichert sind, welche Dienstleister sie verarbeiten, was die KI erhält und wie du Stundenzettel, Lohnzettel und Protokolle jederzeit als PDF herunterlädst.";
+const BESCHR = "Stundello legt offen, wo Daten liegen, wer sie verarbeitet, was die KI erhält und wie du Stundenzettel und Lohnzettel als PDF herunterlädst.";
 
 export const metadata: Metadata = {
   title: TITEL,

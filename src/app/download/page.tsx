@@ -7,7 +7,7 @@ import { PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/S
 
 export const metadata: Metadata = {
   title: `${BRAND.name} laden — Mac, Windows, iPhone, Android`,
-  description: `${BRAND.name} als App für den Rechner und das Handy.`,
+  description: `${BRAND.name} laden: die App für iPhone, Android und den Rechner. Schichtplanung und Zeiterfassung für Reinigungsfirmen, kostenlos starten.`,
   alternates: { canonical: "/download" },
 };
 
