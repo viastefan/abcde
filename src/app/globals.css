@@ -5560,3 +5560,5 @@ p.text-danger:not(.is-plain)::before, .err-box::before { content: ""; flex: none
     --w-500: 500; --w-520: 500; --w-530: 500; --w-540: 505; --w-550: 515; --w-560: 525; --w-570: 535; --w-580: 545; --w-600: 555; --w-620: 575; --w-640: 595; --w-650: 605; --w-660: 615; --w-670: 625; --w-680: 635; --w-690: 645; --w-700: 650; --w-720: 670; --w-730: 680; --w-740: 690; --w-750: 700; --w-760: 710; --w-770: 720; --w-780: 730; --w-790: 740; --w-800: 750; --w-820: 770; --w-850: 800;
   }
 }
+/* Anmeldung am Rechner im Maßsystem der Website: 12er-Ecken statt Pillen */
+@media (min-width: 900px) { html:not(#_):not(#__) .au-root .au-field input { border-radius: 12px !important; } html:not(#_):not(#__) .au-root .au-primary, html:not(#_):not(#__) .au-root .au-social { border-radius: 12px !important; } }

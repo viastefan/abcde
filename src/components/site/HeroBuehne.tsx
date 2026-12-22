@@ -19,7 +19,7 @@ const TABS = [
 ]as const;
 // Handy-Ansicht je Reiter (Stefan, 22.12.2026): am iPhone zeigt die Bühne die App am Handy, per Umschalter beides.
 // Sprecher zum ersten Film (Stefan, 22.12.2026): Ton auf Wunsch, dazu kleine Untertitel ohne Kasten.
-const UT: [number, number, string][] = [[0, 2.6, "site.hb.ut1"], [2.7, 5.1, "site.hb.ut2"], [5.2, 7.8, "site.hb.ut3"], [7.9, 10.7, "site.hb.ut4"]];
+const UT: [number, number, string][] = [[0, 2.6, "site.hb.ut1"], [2.7, 4.95, "site.hb.ut2"], [5, 7.55, "site.hb.ut3"], [7.6, 10.6, "site.hb.ut4"]];
 const H = "/media/handy/";
 const HANDY = [`${H}heute.webp?v=3`, `${H}plan.webp?v=3`, `${H}team.webp?v=3`, `${H}objekte.webp?v=3`];
 
@@ -103,7 +103,7 @@ export default function HeroBuehne() {
             <source src={`${B}schicht.mp4?v=3`} type="video/mp4" />
           </video>
           {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-          <audio ref={aud} src={`${B}schicht-ton.mp3`} preload="none" />
+          <audio ref={aud} src={`${B}schicht-ton.mp3?v=2`} preload="none" />
           {TABS.map((x, n) => ("img" in x ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img key={x.k} className={n === i ? "is-on" : ""} src={x.img} alt={t(`site.hb.${x.k}`)} loading="lazy" draggable={false} />

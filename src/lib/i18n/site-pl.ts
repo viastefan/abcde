@@ -1228,4 +1228,12 @@ export const SITE_PL: Dict = {
   "site.hb.ut2": "Tak zaczyna się zmiana w Stundello.",
   "site.hb.ut3": "Jedno kliknięcie na obiekcie i czas biegnie.",
   "site.hb.ut4": "Obiekty i plan są w jednym oknie.",
+  "site.ah.an": "Posłuchaj Avena",
+  "site.ah.aus": "Pauza",
+  "site.ah.z1": "Cześć, jestem Aven!",
+  "site.ah.z2": "Znam twój plan, zespół i obiekty.",
+  "site.ah.z3": "Powiedz jednym zdaniem, co ma się stać.",
+  "site.ah.z4": "Wszystko przygotuję,",
+  "site.ah.z5": "a zapis następuje dopiero po twoim „tak”.",
+  "site.ah.hinweis": "W nagraniu Aven mówi po niemiecku.",
 };

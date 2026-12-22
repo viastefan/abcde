@@ -1228,4 +1228,12 @@ export const SITE_EN: Dict = {
   "site.hb.ut2": "This is how a shift starts in Stundello.",
   "site.hb.ut3": "One click at the site and the time is running.",
   "site.hb.ut4": "Sites and schedule sit in the same window.",
+  "site.ah.an": "Listen to Aven",
+  "site.ah.aus": "Pause",
+  "site.ah.z1": "Hello, I am Aven!",
+  "site.ah.z2": "I know your schedule, your team and your sites.",
+  "site.ah.z3": "Tell me in one sentence what should happen.",
+  "site.ah.z4": "I prepare everything,",
+  "site.ah.z5": "and nothing is saved until you say yes.",
+  "site.ah.hinweis": "Aven speaks German in this clip.",
 };

@@ -1217,4 +1217,12 @@ export const SITE_DE: Dict = {
   "site.hb.ut2": "So startet eine Schicht in Stundello.",
   "site.hb.ut3": "Ein Klick am Objekt, und die Zeit läuft.",
   "site.hb.ut4": "Objekte und Plan liegen im selben Fenster.",
+  "site.ah.an": "Aven anhören",
+  "site.ah.aus": "Pause",
+  "site.ah.z1": "Hallo, ich bin Aven!",
+  "site.ah.z2": "Ich kenne deinen Plan, dein Team und deine Objekte.",
+  "site.ah.z3": "Sag mir in einem Satz, was passieren soll.",
+  "site.ah.z4": "Ich bereite alles vor,",
+  "site.ah.z5": "und gespeichert wird erst mit deinem Ja.",
+  "site.ah.hinweis": "Avens Stimme, auf Deutsch gesprochen.",
 };

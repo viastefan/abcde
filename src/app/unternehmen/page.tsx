@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import SiteNav from "@/components/SiteNav";
 import DachMap from "@/components/DachMap";
+import Unikat, { type UnikatName } from "@/components/site/Unikat";
 import SiteChat from "@/components/SiteChat";
 import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
 import { SITE_URL } from "@/lib/siteurl";
@@ -172,7 +173,7 @@ export default function UnternehmenPage() {
               {WEG.map((w) => (
                 <li key={w.j}>
                   <span className="unx-jahr">{w.j}</span>
-                  <i aria-hidden />
+                  <Unikat name={(["kugel", "bogen", "sonne"] as UnikatName[])[WEG.indexOf(w)]} size={40} />
                   <h3>{w.t}</h3>
                   <p>{w.p}</p>
                 </li>
@@ -198,7 +199,7 @@ export default function UnternehmenPage() {
             <div className="unx-vier">
               {ABLAUF.map((a) => (
                 <article key={a.n} className="unx-schritt">
-                  <span aria-hidden>{a.n}</span>
+                  <Unikat name={(["tropfen", "scheiben", "ringe", "stufen"] as UnikatName[])[ABLAUF.indexOf(a)]} size={40} />
                   <h3>{a.t}</h3>
                   <p>{a.p}</p>
                 </article>

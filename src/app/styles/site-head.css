@@ -8191,3 +8191,55 @@ html.dark:not(#_):not(#__):not(#___):not(#____) .site-scope main .hbn-ut { color
   html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .welt-kasten { margin-top: 72px; }
   html:not(#_):not(#__):not(#___):not(#____) .site-scope main .av2-kopf .av2-sub { margin-top: 10px !important; }
 }
+
+/* ===== 22.12. 13:43 Stefan: ruhige, elegante Designsprache ===== */
+/* Infozeile dezent grau statt dunkelblau */
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar { background: #f1f3f8 !important; color: #0d1742 !important; border-bottom: 1px solid rgba(13,23,66,.06) !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar :is(.site-bar-t, .site-bar-k) { color: #3d465c !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-w { background: #fff !important; color: #0d1742 !important; box-shadow: inset 0 0 0 1px rgba(13,23,66,.08); }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-w svg { color: #1f6bff !important; stroke: #1f6bff !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-link { background: #0d1742 !important; color: #fff !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-x { color: #5d667a !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar { background: rgba(255,255,255,.06) !important; color: #fff !important; border-bottom-color: rgba(255,255,255,.08) !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar :is(.site-bar-t, .site-bar-k) { color: rgba(255,255,255,.78) !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-w { background: rgba(255,255,255,.1) !important; color: #fff !important; box-shadow: none; }
+html.dark:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-w svg { color: #9db8ff !important; stroke: #9db8ff !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-link { background: #fff !important; color: #0d1742 !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____) .site-scope .site-bar .site-bar-x { color: rgba(255,255,255,.7) !important; }
+/* DACH-Karte ohne Pfeil */
+html:not(#_) .site-scope .dach-arrow { display: none !important; }
+/* Unikat-Zeichen */
+.site-scope .unikat { display: block; flex: none; }
+.site-scope .sbn-karte > .unikat { margin-bottom: 18px; }
+.site-scope .unx-zeit li > .unikat { margin: 0 0 14px; } .site-scope .unx-zeit li:nth-child(2) > .unikat { margin-left: auto; margin-right: auto; } .site-scope .unx-zeit li:nth-child(3) > .unikat { margin-left: auto; }
+.site-scope .unx-schritt > .unikat { margin-bottom: 16px; }
+/* Unternehmen: Band ruhig und hell statt dunklem Verlauf */
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .un .un-band { background: var(--sx-box) !important; border: 1px solid var(--sx-line) !important; border-radius: 12px !important; box-shadow: none !important; color: var(--sx-ink) !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .un .un-band li { border-color: var(--sx-line) !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .un .un-band b { color: var(--sx-ink) !important; font-weight: 550 !important; } html:not(#_):not(#__):not(#___):not(#____) .site-scope .un .un-band span { color: var(--sx-mut) !important; }
+/* Berufe */
+.site-scope .brf-rein-tx { display: flex; gap: 20px; align-items: flex-start; }
+.site-scope .brf-wechsel { margin-top: 28px; }
+@media (max-width: 860px) { .site-scope .unx-zeit li > .unikat, .site-scope .unx-zeit li:nth-child(2) > .unikat, .site-scope .unx-zeit li:nth-child(3) > .unikat { margin: 0 0 10px; } .site-scope .brf-rein-tx { flex-direction: column; gap: 12px; } }
+
+/* Aven anhören */
+.site-scope .ah { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 18px; min-height: 76px; }
+.site-scope .ah-taste { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 6px; border: 1px solid var(--sx-line); border-radius: 999px; background: var(--sx-card); color: var(--sx-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; transition: box-shadow .25s, border-color .25s; }
+.site-scope .ah-taste:hover { box-shadow: 0 8px 22px rgba(13,23,66,.08); }
+.site-scope .ah-ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #0d1742; color: #fff; }
+.site-scope .ah-ic svg { display: block; }
+html.dark .site-scope .ah-ic { background: #fff; color: #0d1742; }
+.site-scope .ah-welle { display: inline-flex; align-items: center; gap: 3px; height: 16px; }
+.site-scope .ah-welle i { width: 2px; height: 5px; border-radius: 2px; background: #1f6bff; opacity: .45; }
+.site-scope .ah-taste.is-an .ah-welle i { opacity: 1; animation: ahWelle .7s ease-in-out infinite alternate; }
+@keyframes ahWelle { from { height: 4px; } to { height: 16px; } }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .ah-z { margin: 0 !important; font-size: 15px !important; line-height: 22px !important; font-weight: 500 !important; color: var(--sx-ink) !important; text-align: center; animation: hbnUtRuhe .35s ease both; }
+@keyframes hbnUtRuhe { from { opacity: 0; transform: translateY(4px); } }
+.site-scope .ah-gross { position: relative; width: min(1232px, 92vw); margin: 72px auto 0; padding: 56px 24px 44px; border: 1px solid var(--sx-line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; background: linear-gradient(180deg, var(--sx-card), var(--sx-box)); }
+.site-scope .ah-raster { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(rgba(13,23,66,.13) 1px, transparent 1.5px) 0 0 / 18px 18px; -webkit-mask: radial-gradient(60% 70% at 50% 40%, #000, transparent); mask: radial-gradient(60% 70% at 50% 40%, #000, transparent); }
+html.dark .site-scope .ah-raster { background-image: radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.5px); }
+.site-scope .ah-iris { position: relative; display: block; transition: transform .6s cubic-bezier(.16,1,.3,1); } .site-scope .ah-gross.is-an .ah-iris { transform: scale(1.08); }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .ah-satz { position: relative; margin: 0 !important; max-width: 18em; min-height: 2.3em; font-size: clamp(26px, 3.4vw, 40px) !important; line-height: 1.12 !important; font-weight: 550 !important; letter-spacing: -.03em !important; color: var(--sx-ink) !important; text-wrap: balance; animation: hbnUtRuhe .4s ease both; }
+.site-scope .ah-gross .ah-taste { position: relative; }
+.site-scope .ah-gross small { position: relative; font-size: 12px; line-height: 16px; color: var(--sx-soft); }
+@media (max-width: 860px) { .site-scope .ah-gross { margin-top: 48px; padding: 40px 18px 32px; } .site-scope .ah { margin-top: 14px; } }
