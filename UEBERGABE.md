@@ -1,0 +1,75 @@
+# Übergabe: Stand und offene Aufgaben
+
+Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die lokal im Ordner auf Stefans Mac arbeitet
+(Claude Code im Terminal). Regeln stehen in [AGENTS.md](./AGENTS.md), dieser Text sagt nur, wo wir stehen.
+Wer hier etwas erledigt, streicht es und trägt Neues nach.
+
+## Warum lokal
+
+In der Cloud-Sitzung ging dreierlei nicht: Xcode ließ sich nur anklicken (kein `xcodebuild`, kein Simulator),
+die Shell erreichte stundello.de nicht, und der lokale Ordner musste nach jedem Push nachgezogen werden.
+Lokal gilt deshalb ab jetzt: **jede Änderung an der iPhone-App im Simulator ansehen, hell und dunkel, bevor sie zu Stefan geht.**
+Die iPhone- und Android-Änderungen vom 21./22.12. sind gebaut, aber nie auf einem Gerät durchgeklickt.
+
+## Zuerst: Sicherheit (kritisch)
+
+1. **Die Blob-Ablage ist öffentlich.** Live belegt am Beispiel-Konto: `tmax/users/<mail>.json` war ohne Anmeldung lesbar
+   (Name, E-Mail, Passwort-Hash). Die Store-Adresse steht in jeder Bild-Adresse.
+   Ablauf: Stefan legt in Vercel einen privaten Blob-Store an → `scripts/blob-auf-privat.mjs` kopiert alles
+   (erst mit `PROBE=1`, löscht nichts, **gegen echte Stores noch nie gelaufen**) → Stefan setzt
+   `BLOB_READ_WRITE_TOKEN` auf den neuen Store und `SCHIFTA_BLOB_ACCESS=private` → ausrollen →
+   Bilder in Web, iPhone und Android prüfen (sie kommen dann über `/api/files/…` und brauchen die Anmeldung;
+   ob die Apps dabei die Anmeldung mitschicken, ist ungeprüft) → erst dann den alten Store löschen.
+   Schlüssel und Umgebungsvariablen trägt nur Stefan ein.
+2. Ratenbegrenzung: behoben und live nachgemessen (12 Abfragen gehen durch, die 13. gibt 429). Einzeln live
+   nachmessen: Login, Code-Anforderung, Code-Prüfung (`otp-verify`, bisher nur lokal geprüft).
+3. Noch nicht geprüft: Kontolöschung von Anfang bis Ende, Mandantentrennung über alle API-Methoden,
+   Datensicherung (es gibt keinen Sicherungslauf), Verträge mit den US-Anbietern. Der Bericht dazu:
+   https://claude.ai/artifact/2Fd6FUVkUGK5E9eW3ZuBu7
+
+## Dann: zu bauen
+
+1. **Chat ausbauen** (Stefan, 22.12.: „das hier einbauen"), in dieser Reihenfolge, auf Web, iPhone und Android zugleich:
+   - Sprachnachrichten (Reinigungskräfte tippen unterwegs selten). Aufnahme halten und loslassen, Wiedergabe mit Dauer.
+   - Antworten auf einzelne Nachrichten (zitierte Nachricht über der Antwort).
+   - Lesebestätigung für Ansagen der Leitung (wer hat gelesen, wer nicht).
+   Vorher lesen: `src/app/api/chat/`, `src/lib/chat*.ts`, `src/components/ChatView.tsx`, iPhone `Views/Chat*.swift`.
+2. **Android-Bedientest auf Android 8 (API 26)** schlägt fehl: `RundgangTest` findet 90 Sekunden lang weder
+   „Schicht starten" noch „Objekt wählen" noch „Beenden". Die Vermutung „Schicht läuft noch" war falsch.
+   Nächster Schritt: das Bild `fehlt` aus dem CI-Lauf ansehen (Artefakt), dann den Zustand der Heute-Karte
+   (`TodayScreen.kt`, `ShiftSection`: Ladebox, Fehlerkarte oder „kein Objekt") auf API 26 nachstellen.
+3. **Auf Geräten durchklicken**, was nur gebaut ist: Zeichen-Stil Linie/3D (iPhone: Mehr → Darstellung, der Schalter
+   läuft über eine eigene `Image(_:)`-Erweiterung in `IconStyle.swift`, ob sie greift, ist ungeprüft), Standort-Pflicht
+   und ihr Schalter, Aven-Eintritt mit Doppelschlag und Zweiklang, Linien-Icons in allen Größen, hell und dunkel.
+4. Reste: englische Oberfläche zeigt auf der Geräte-Seite deutsche Wörter; „Suchen"-Pille überlappt Überschriften (iPhone);
+   seitliches Verrutschen auf „Heute" (iPhone, Ursache unbekannt); Objekt-Foto für Büros ohne Menschen fehlt
+   (Stefan liefert Fotos, oder Bild der Adresse bleibt).
+
+## Entschieden (nicht wieder aufmachen)
+
+- Schrift in der App bleibt kräftig. Karten ohne Linien, rund. Farben wie die Website (Navy `#0d1742`, Blau `#0a60e8`).
+- Icons: Linie ist Standard, 3D wählbar. Beide Sätze immer zusammen pflegen (`scripts/zeichen/`).
+- Standort beim Schichtstart: Pflicht für Angestellte, abschaltbar durch die Leitung, durchgesetzt im Gerät.
+- Objektbilder nur von echten Räumen ohne Menschen.
+- Nie zwei Reiter-Reihen, eine Ladeanzeige, Fehler im roten Kasten, Aven am Desktop rechts unten.
+
+## So prüfen (lokal)
+
+- Web: `npm run build && npm run start`, dann im Browser `http://localhost:3000/demo-start?as=lead` bzw. `as=worker`.
+- Kerntest und Sicherheits-Skript (eigener Server mit Datei-Ablage, sonst sperrt die Ratenbegrenzung den Test):
+  ```
+  SCHIFTA_RATELIMIT_MULTIPLIER=1000 SCHIFTA_OTP_DEV_ECHO=1 SCHIFTA_DATA_BACKEND=file SCHIFTA_DATA_DIR=/tmp/e2edata \
+  CRON_SECRET=test AUTH_SECRET=abcdefghijklmnopqrstuvwxyz0123456789 npx next start -p 3109 &
+  BASE=http://localhost:3109 E2E_DATA_DIR=/tmp/e2edata node scripts/e2e-core-flow.mjs   # frisches /tmp/e2edata je Lauf
+  node scripts/security-check.mjs http://localhost:3109
+  ```
+  Achtung: Nach Code-Änderungen neu bauen und den alten Server wirklich beenden, sonst testet man den alten Stand.
+- iPhone: in Xcode oder per `xcodebuild` bauen, im Simulator ansehen. Texte: `scripts/ios_l10n.py`.
+- Android: Texte nur über `android/tools/strings.py`; gebaut und bedient wird in der CI (Workflow „Android").
+- Live: `https://www.stundello.de/api/health`, als Leitung in der Demo `/api/admin/system`.
+
+## Arbeitsweise
+
+- Alles auf `main`, danach ist es live (Vercel). Eine zweite Sitzung pusht ebenfalls auf `main`: vorher immer `git pull`.
+- `node_modules` gehört nicht ins Repo (war einmal als Verweis eingecheckt und hat lokale Ordner zerstört).
+- Antworten an Stefan: kurz, Deutsch, Ergebnis zuerst, ehrlich, was nicht geprüft ist.
