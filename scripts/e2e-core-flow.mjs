@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { randomUUID } from "node:crypto";
 /**
  * Stundello Kernfluss-Test (E2E über die echte API, kein Mock):
  *   Registrieren → Login → Schicht starten → Story-Moment (Foto + Notiz)
@@ -2444,6 +2445,50 @@ step("KI-Aktion: Team-Nachricht (Mitarbeiter) verboten (403)", broadcastWorker.s
 const dmRes = await call(emp, "POST", "/api/chat", { toEmail: ADM.email, body: "E2E-Direktnachricht" });
 step("KI-Aktion: Direktnachricht (Mitarbeiter) gesendet", dmRes.status === 201);
 const matRes = await call(emp, "POST", "/api/materials", { siteName: "E2E Grundobjekt", items: [{ label: "Besen", qty: "2" }], category: "material" });
+/* 66a) Chat-Ausbau (22.12.2026): Ansage mit Lesebestätigung, Antwort auf eine Nachricht, Sprachnachricht. */
+const annId = (await broadcast.clone().json().catch(() => ({}))).announcementId;
+step("Ansage: Rundnachricht bleibt als Ansage stehen", typeof annId === "string" && annId.length === 36);
+const annEmp1 = await (await call(emp, "GET", "/api/chat/ansagen")).json().catch(() => ({}));
+const annMine = (annEmp1.items || []).find((a) => a.id === annId);
+step("Ansage: Mitarbeiter sieht sie, noch unbestätigt, ohne Leser-Liste", Boolean(annMine) && annMine.needsMe === true && annMine.readAt === null && annMine.read === undefined && annEmp1.lead === false);
+const annAdm1 = ((await (await call(adm, "GET", "/api/chat/ansagen")).json().catch(() => ({}))).items || []).find((a) => a.id === annId);
+step("Ansage: Leitung sieht, wer noch fehlt", Boolean(annAdm1) && annAdm1.total >= 1 && annAdm1.read.length === 0 && annAdm1.open.some((p) => p.name.startsWith(EMP.name)));
+const annOk = await call(emp, "POST", "/api/chat/ansagen", { id: annId });
+const annOkBody = await annOk.json().catch(() => ({}));
+step("Ansage: Mitarbeiter bestätigt Gelesen", annOk.status === 200 && typeof annOkBody.readAt === "string");
+const annAgain = await (await call(emp, "POST", "/api/chat/ansagen", { id: annId })).json().catch(() => ({}));
+step("Ansage: zweimal bestätigen ändert den Zeitpunkt nicht", annAgain.readAt === annOkBody.readAt);
+const annAdm2 = ((await (await call(adm, "GET", "/api/chat/ansagen")).json().catch(() => ({}))).items || []).find((a) => a.id === annId);
+step("Ansage: Leitung sieht die Bestätigung mit Zeitpunkt", annAdm2?.read?.some((p) => p.name.startsWith(EMP.name) && p.at === annOkBody.readAt) && !annAdm2.open.some((p) => p.name.startsWith(EMP.name)));
+const annSelf = await call(adm, "POST", "/api/chat/ansagen", { id: annId });
+step("Ansage: wer nicht Empfänger ist, kann nicht bestätigen (404)", annSelf.status === 404);
+const annOut = await call(null, "GET", "/api/chat/ansagen");
+step("Ansage: ohne Anmeldung kein Zugriff", annOut.status === 401 || annOut.status === 403);
+const annEmptyRes = await call(adm, "POST", "/api/chat", { broadcast: true, body: "   " });
+step("Ansage: leere Ansage wird abgelehnt (400)", annEmptyRes.status === 400);
+
+const dmMsg = (await dmRes.clone().json().catch(() => ({}))).message;
+const replyRes = await call(adm, "POST", "/api/chat", { toEmail: EMP.email, body: "Antwort darauf", replyTo: dmMsg?.id });
+const replyMsg = (await replyRes.json().catch(() => ({}))).message;
+step("Chat: Antwort trägt das Zitat der Nachricht", replyRes.status === 201 && replyMsg?.replyTo?.id === dmMsg?.id && replyMsg.replyTo.text === "E2E-Direktnachricht" && replyMsg.replyTo.fromName.startsWith(EMP.name));
+const replyThread = await (await call(emp, "GET", `/api/chat?with=${encodeURIComponent(ADM.email)}`)).json().catch(() => ({}));
+step("Chat: Zitat steht im Verlauf des Empfängers", (replyThread.messages || []).some((m) => m.id === replyMsg?.id && m.replyTo?.id === dmMsg?.id));
+const replyBogus = (await (await call(adm, "POST", "/api/chat", { toEmail: EMP.email, body: "Ohne Zitat", replyTo: "00000000-0000-4000-8000-000000000000" })).json().catch(() => ({}))).message;
+step("Chat: Antwort auf eine fremde/unbekannte Nachricht bekommt kein Zitat", Boolean(replyBogus) && replyBogus.replyTo === undefined);
+
+const voiceUp = await call(emp, "POST", "/api/chat/file", { toEmail: ADM.email, upload: randomUUID(), index: 0, total: 1, name: "Sprachnachricht.webm", type: "audio/webm", secs: 7, data: Buffer.from("E2E-Ton-Daten").toString("base64") });
+const voiceFile = (await voiceUp.json().catch(() => ({}))).file;
+step("Sprachnachricht: Upload behält die Dauer", voiceUp.status === 200 && voiceFile?.type === "audio/webm" && voiceFile.secs === 7);
+const voiceSend = await call(emp, "POST", "/api/chat", { toEmail: ADM.email, body: "", files: [voiceFile?.id] });
+const voiceMsg = (await voiceSend.json().catch(() => ({}))).message;
+step("Sprachnachricht: als Nachricht gesendet, Dauer dabei", voiceSend.status === 201 && voiceMsg?.files?.[0]?.secs === 7);
+const voiceGet = await call(adm, "GET", `/api/chat/file?id=${voiceFile?.id}`);
+step("Sprachnachricht: Empfänger kann sie abrufen (Ton, inline)", voiceGet.status === 200 && (voiceGet.headers.get("content-type") || "").startsWith("audio/webm") && (await voiceGet.text()) === "E2E-Ton-Daten");
+const voiceList = await (await call(adm, "GET", "/api/chat")).json().catch(() => ({}));
+step("Sprachnachricht: Liste zeigt Sprachnachricht statt Dateiname", (voiceList.conversations || []).some((c) => c.person.email === EMP.email.toLowerCase() && String(c.lastMessage?.body || "").includes("Sprachnachricht") && !String(c.lastMessage?.body).includes(".webm")));
+const secsOnDoc = (await (await call(emp, "POST", "/api/chat/file", { toEmail: ADM.email, upload: randomUUID(), index: 0, total: 1, name: "a.txt", type: "text/plain", secs: 7, data: Buffer.from("x").toString("base64") })).json().catch(() => ({}))).file;
+step("Sprachnachricht: Dauer nur bei Ton", Boolean(secsOnDoc) && secsOnDoc.secs === undefined);
+
 step("KI-Aktion: Materialbestellung angelegt", matRes.status === 201);
 
 /* 67) Kalender-API (Defekt 11.12.2026): Admin-Kalender liefert 200

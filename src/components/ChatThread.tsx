@@ -5,7 +5,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ChatMessage } from "@/lib/types";
 import TeamSwarm from "./TeamSwarm";
 import Avatar from "./Avatar";
-import { DraftTray, MAX_FILE, MessageFiles, prepare, uploadFile } from "./ChatFiles";
+import { DraftTray, MAX_FILE, MessageFiles, mmss, prepare, uploadFile } from "./ChatFiles";
+import { canRecord, useVoice } from "./VoiceRecorder";
 import ObjectIcon from "./ObjectIcon";
 import { ChatRules, ReportSheet, safetyPost } from "./ChatSafety";
 
@@ -33,6 +34,19 @@ function dayLabel(iso: string, t: TFn, locale: string): string {
   if (d.toDateString() === now.toDateString()) return t("common.today");
   if (d.toDateString() === y.toDateString()) return t("common.yesterday");
   return d.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
+}
+
+/** Kurztext für das Zitat: Text, sonst was angehängt ist. */
+function quoteText(m: { body: string; files?: { name: string; type: string }[]; place?: unknown }, t: TFn): string {
+  if (m.body) return m.body.length > 140 ? `${m.body.slice(0, 140)}…` : m.body;
+  if (m.place) return t("chat.place");
+  const f = m.files?.[0];
+  if (!f) return "";
+  return f.type.startsWith("audio/") ? t("chat.voiceMsg") : f.name;
+}
+
+function ReplyGlyph() {
+  return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9.5 6 4 11.5 9.5 17" /><path d="M4 11.5h9.5a6.5 6.5 0 0 1 6.5 6.5v1" /></svg>;
 }
 
 function clock(iso: string, locale: string): string {
@@ -147,6 +161,11 @@ export default function ChatThread({
   const [files, setFiles] = useState<File[]>([]);
   const [upBusy, setUpBusy] = useState(false);
   const [upErr, setUpErr] = useState("");
+  /** Antwort auf eine einzelne Nachricht: steht als Zitat über dem Feld, bis gesendet oder verworfen. */
+  const [reply, setReply] = useState<{ id: string; name: string; text: string } | null>(null);
+  const [flash, setFlash] = useState("");
+  const [micOk, setMicOk] = useState(false);
+  useEffect(() => setMicOk(canRecord()), []);
 
   function take(list: FileList | File[] | null) {
     const all = Array.from(list || []);
@@ -163,15 +182,43 @@ export default function ChatThread({
     try {
       const ids: string[] = [];
       for (const f of files) ids.push((await uploadFile(await prepare(f), partner.email)).id);
-      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ toEmail: partner.email, body: text.trim().slice(0, 2000), files: ids }) });
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ toEmail: partner.email, replyTo: reply?.id, body: text.trim().slice(0, 2000), files: ids }) });
       if (!res.ok) throw new Error((await res.json().catch(() => null))?.error || "");
       setFiles([]);
       setText("");
+      setReply(null);
       await onSent();
     } catch (e) {
       setUpErr((e instanceof Error && e.message) || t("chat.upFail"));
     }
     setUpBusy(false);
+  }
+
+  /** Sprachnachricht: hochladen und als eigene Nachricht senden. Scheitert es, sagt es die Zeile über dem Feld. */
+  async function sendVoice(file: File, secs: number) {
+    setUpBusy(true);
+    setUpErr("");
+    try {
+      const up = await uploadFile(file, partner.email, secs);
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ toEmail: partner.email, replyTo: reply?.id, body: "", files: [up.id] }) });
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error || "");
+      setReply(null);
+      await onSent();
+    } catch (e) {
+      setUpErr((e instanceof Error && e.message) || t("chat.upFail"));
+    }
+    setUpBusy(false);
+  }
+  const voice = useVoice((file, secs) => void sendVoice(file, secs));
+  const voiceErr = voice.error === "denied" ? t("chat.voiceDenied") : voice.error === "none" ? t("chat.voiceNone") : "";
+
+  /** Zum zitierten Original springen und es kurz hervorheben. */
+  function jumpTo(id: string) {
+    const el = document.getElementById(`cm-${id}`);
+    if (!el) return;
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+    setFlash(id);
+    window.setTimeout(() => setFlash(""), 1400);
   }
 
   const [sick, setSick] = useState<{ from: string; to: string } | null>(null);
@@ -187,10 +234,12 @@ export default function ChatThread({
         : [...list, { tempId, body: clean, createdAt: new Date().toISOString() }],
     );
     if (!retryOf) setText("");
+    const replyTo = retryOf ? undefined : reply?.id;
+    if (!retryOf) setReply(null);
     const res = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ toEmail: partner.email, body: clean }),
+      body: JSON.stringify({ toEmail: partner.email, body: clean, replyTo }),
     }).catch(() => null);
     if (!res?.ok) {
       setPending((list) => list.map((p) => (p.tempId === tempId ? { ...p, failed: true } : p)));
@@ -214,8 +263,8 @@ export default function ChatThread({
 
   const items = useMemo(() => {
     const all = [
-      ...messages.map((m) => ({ key: m.id, body: m.body, files: m.files, place: m.place, at: m.createdAt, mine: m.fromEmail === myEmail, from: m.fromEmail, fromName: m.fromName, readAt: m.readAt, removed: Boolean(m.removedAt), state: "ok" as const })),
-      ...pending.map((p) => ({ key: p.tempId, body: p.body, files: undefined, place: undefined, at: p.createdAt, mine: true, from: myEmail, fromName: "", readAt: undefined, removed: false, state: p.failed ? ("failed" as const) : ("sending" as const) })),
+      ...messages.map((m) => ({ key: m.id, quote: m.replyTo, body: m.body, files: m.files, place: m.place, at: m.createdAt, mine: m.fromEmail === myEmail, from: m.fromEmail, fromName: m.fromName, readAt: m.readAt, removed: Boolean(m.removedAt), state: "ok" as const })),
+      ...pending.map((p) => ({ key: p.tempId, quote: undefined as ChatMessage["replyTo"], body: p.body, files: undefined, place: undefined, at: p.createdAt, mine: true, from: myEmail, fromName: "", readAt: undefined, removed: false, state: p.failed ? ("failed" as const) : ("sending" as const) })),
     ].sort((a, b) => a.at.localeCompare(b.at));
     return all;
   }, [messages, pending, myEmail]);
@@ -282,16 +331,27 @@ export default function ChatThread({
                 ? `rounded-[22px] ${joinPrev ? "rounded-tr-[8px]" : ""} ${joinNext ? "rounded-br-[8px]" : ""}`
                 : `rounded-[22px] ${joinPrev ? "rounded-tl-[8px]" : ""} ${joinNext ? "rounded-bl-[8px]" : ""}`;
               return (
-                <li key={m.key} className={newDay ? "pt-4 first:pt-0" : joinPrev ? "pt-[3px]" : "pt-2.5"}>
+                <li key={m.key} id={`cm-${m.key}`} className={`${newDay ? "pt-4 first:pt-0" : joinPrev ? "pt-[3px]" : "pt-2.5"} ${flash === m.key ? "ct-flash" : ""}`}>
                   {newDay && <p className="pb-3 text-center text-[14px] font-semibold text-faint">{dayLabel(m.at, t, locale)}</p>}
                   {room && !m.mine && !joinPrev && <p className="ct-who">{(faceOf(m.from)?.name || m.fromName).split(" ")[0]}</p>}
                   <div className={`ct-msg flex items-end gap-2 ${m.mine ? "justify-end" : "justify-start"}`}>
+                    {m.mine && !m.removed && m.state === "ok" && (
+                      <button type="button" className="ct-re" aria-label={t("chat.reply")} title={t("chat.reply")} onClick={() => { setReply({ id: m.key, name: t("home.you"), text: quoteText(m, t) }); taRef.current?.focus(); }}>
+                        <ReplyGlyph />
+                      </button>
+                    )}
                     {room && !m.mine && (joinNext ? <span className="w-8 shrink-0" /> : <Avatar name={faceOf(m.from)?.name || m.fromName} email={m.from} avatarUrl={faceOf(m.from)?.avatarUrl} size={32} />)}
                     <div
                       className={`max-w-[80%] px-4 py-2.5 ${r} ${
                         m.mine ? "bg-ink text-paper" : "bg-fill text-ink"
                       } ${m.state === "sending" ? "opacity-70" : ""}`}
                     >
+                      {m.quote && !m.removed && (
+                        <button type="button" className="ct-quote" onClick={() => jumpTo(m.quote!.id)}>
+                          <b>{m.quote.fromName.split(" ")[0]}</b>
+                          <span>{m.quote.text}</span>
+                        </button>
+                      )}
                       {m.files?.length ? <MessageFiles files={m.files} /> : null}
                       {m.place && <a className="cf-card" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${m.place.lat},${m.place.lng}`}><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.4" /></svg></i><span><b>{t("chat.place")}</b>{t("chat.openMap")}</span></a>}
                       {m.removed && <p className="text-[16px] font-medium leading-[1.4] opacity-60">{t("cs.removed")}</p>}
@@ -311,7 +371,12 @@ export default function ChatThread({
                     )}
                   </div>
                   {menu === m.key && (
-                    <button type="button" onClick={() => { setMenu(""); setReport({ with: partner.email, messageId: m.key, email: m.from, name: faceOf(m.from)?.name || m.fromName, text: m.body || m.files?.map((f) => f.name).join(", ") || t("chat.place") }); }} className={`mt-1.5 rounded-full bg-fill px-4 py-2 text-[15px] font-semibold ${room ? "ml-10" : ""}`}>{t("cs.report")}</button>
+                    <div className={`ct-menu ${room ? "ml-10" : ""}`}>
+                      <button type="button" onClick={() => { setMenu(""); setReply({ id: m.key, name: (faceOf(m.from)?.name || m.fromName).split(" ")[0], text: quoteText(m, t) }); taRef.current?.focus(); }}>
+                        <ReplyGlyph />{t("chat.reply")}
+                      </button>
+                      <button type="button" onClick={() => { setMenu(""); setReport({ with: partner.email, messageId: m.key, email: m.from, name: faceOf(m.from)?.name || m.fromName, text: m.body || m.files?.map((f) => f.name).join(", ") || t("chat.place") }); }} >{t("cs.report")}</button>
+                    </div>
                   )}
                   {m.state === "failed" && (
                     <div className="flex justify-end pt-1">
@@ -350,6 +415,7 @@ export default function ChatThread({
         ref={barRef}
         onSubmit={(e) => {
           e.preventDefault();
+          if (voice.on) return voice.stop(true);
           void (files.length ? sendFiles() : send(text));
         }}
         onDragOver={(e) => e.preventDefault()}
@@ -368,15 +434,37 @@ export default function ChatThread({
             <button type="button" onClick={() => void safetyPost({ action: "unblock", email: partner.email })} className="shrink-0 rounded-full bg-paper px-4 py-2">{t("cs.unblock")}</button>
           </div>
         ) : !rules ? <ChatRules onDone={() => taRef.current?.focus()} /> : <>
-        {upErr && <p className="cf-err" role="alert">{upErr}</p>}
+        {(upErr || voiceErr) && <p className="cf-err" role="alert">{upErr || voiceErr}</p>}
+        {reply && (
+          <div className="ct-reply">
+            <span><b>{t("chat.replyTo", { name: reply.name })}</b>{reply.text}</span>
+            <button type="button" aria-label={t("chat.replyCancel")} onClick={() => setReply(null)}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+        )}
         {files.length > 0 && <DraftTray files={files} label={t("chat.remove")} onRemove={(i) => setFiles((l) => l.filter((_, k) => k !== i))} />}
         <div className="ct-field flex items-end gap-2 rounded-[26px] p-1.5">
           {/* Am iPhone öffnet genau dieses Feld das Apple-Menü: Mediathek, Kamera, Dateien. */}
           <input ref={pickRef} type="file" multiple className="hidden" onChange={(e) => { take(e.target.files); e.target.value = ""; }} />
+          {voice.on ? (
+            <button type="button" className="cf-plus" onClick={() => voice.stop(false)} aria-label={t("chat.voiceCancel")} title={t("chat.voiceCancel")}>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg>
+            </button>
+          ) : (
           <button type="button" className="cf-plus" onClick={() => pickRef.current?.click()} aria-label={t("chat.attach")} title={t("chat.attach")}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>
           </button>
+          )}
+          {voice.on && (
+            <p className="ct-rec" role="status" aria-live="off">
+              <i aria-hidden />
+              <b>{mmss(voice.secs)}</b>
+              <span>{t("chat.voiceOn")}</span>
+            </p>
+          )}
           <textarea
+            hidden={voice.on}
             ref={taRef}
             rows={1}
             value={text}
@@ -393,9 +481,14 @@ export default function ChatThread({
             enterKeyHint="send"
             className="max-h-[140px] min-h-[40px] flex-1 resize-none bg-transparent py-[9px] text-[16px] font-medium leading-[1.4] outline-none placeholder:text-faint"
           />
+          {micOk && !voice.on && !upBusy && !text.trim() && !files.length ? (
+            <button type="button" onClick={() => void voice.start()} aria-label={t("chat.voice")} title={t("chat.voice")} className="ct-mic grid h-10 w-10 shrink-0 place-items-center rounded-full transition active:scale-90">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></svg>
+            </button>
+          ) : (
           <button
             type="submit"
-            disabled={upBusy || (!text.trim() && !files.length)}
+            disabled={upBusy || (!voice.on && !text.trim() && !files.length)}
             aria-label={t("chat.send")}
             className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-paper transition active:scale-90 disabled:opacity-30"
           >
@@ -403,6 +496,7 @@ export default function ChatThread({
               <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
             </svg>}
           </button>
+          )}
         </div>
         </>}
       </form>

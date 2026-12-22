@@ -29,11 +29,16 @@ Die iPhone- und Android-Änderungen vom 21./22.12. sind gebaut, aber nie auf ein
 
 ## Dann: zu bauen
 
-1. **Chat ausbauen** (Stefan, 22.12.: „das hier einbauen"), in dieser Reihenfolge, auf Web, iPhone und Android zugleich:
-   - Sprachnachrichten (Reinigungskräfte tippen unterwegs selten). Aufnahme halten und loslassen, Wiedergabe mit Dauer.
-   - Antworten auf einzelne Nachrichten (zitierte Nachricht über der Antwort).
-   - Lesebestätigung für Ansagen der Leitung (wer hat gelesen, wer nicht).
-   Vorher lesen: `src/app/api/chat/`, `src/lib/chat*.ts`, `src/components/ChatView.tsx`, iPhone `Views/Chat*.swift`.
+1. **Chat-Ausbau in die Apps bringen.** Im Web und auf dem Server fertig (22.12.2026, geprüft: E2E-Abschnitt 66a,
+   Browser hell/dunkel, Handy und Desktop). iPhone und Android zeigen das noch nicht an:
+   - Antworten: `ChatMessage.replyTo { id, fromName, text }`; senden mit `replyTo: <Nachricht-Id>` an `POST /api/chat`.
+   - Sprachnachrichten: Datei mit `audio/*` über `/api/chat/file`, Feld `secs` (Dauer) beim Hochladen; die Datei trägt
+     dann `secs`. Web nimmt AAC in MP4 auf, sonst Opus in WebM. Die Apps brauchen Aufnahme (AAC/m4a) und einen Player;
+     WebM/Opus aus dem Browser spielt `AVPlayer` nicht, dafür fehlt noch eine Lösung (Hinweis „im Browser anhören"
+     oder Umwandlung auf dem Server).
+   - Ansagen: `GET /api/chat/ansagen` (Leitung bekommt `total/read/open`), `POST { id }` = gelesen. Die Rundnachricht
+     (`broadcast: true`) legt die Ansage an. In den Apps fehlt die Ansicht samt „Gelesen"-Knopf.
+   Im Web: `Announcements.tsx`, `VoiceRecorder.ts`, `ChatFiles.tsx` (`VoiceNote`), `ChatThread.tsx`, `lib/announcements.ts`.
 2. **Android-Bedientest auf Android 8 (API 26)** schlägt fehl: `RundgangTest` findet 90 Sekunden lang weder
    „Schicht starten" noch „Objekt wählen" noch „Beenden". Die Vermutung „Schicht läuft noch" war falsch.
    Nächster Schritt: das Bild `fehlt` aus dem CI-Lauf ansehen (Artefakt), dann den Zustand der Heute-Karte

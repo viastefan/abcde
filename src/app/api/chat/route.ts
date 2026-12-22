@@ -5,9 +5,10 @@ import { NextResponse } from "next/server";
 import { chatPath, convoKey, listCompanyMessages, listConversation, markRoomRead, ROOM, roomKey, roomReads } from "@/lib/chat";
 import { chatContext, partner, roomList } from "@/lib/chat-people";
 import { ownFiles, previewOf } from "@/lib/chat-files";
+import { createAnnouncement } from "@/lib/announcements";
 import { chatSettings, talkStop } from "@/lib/chat-safety";
 import { notifyUser } from "@/lib/notify";
-import { putJson } from "@/lib/store";
+import { getJson, putJson } from "@/lib/store";
 import type { ChatMessage } from "@/lib/types";
 
 /**
@@ -115,6 +116,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Rundnachrichten schreiben nur Admins." }, { status: 403 });
     }
     const targets = ctx.people.filter((p) => p.email !== me.email.toLowerCase());
+    if (!text) return NextResponse.json({ error: "Nachricht ist leer." }, { status: 400 });
+    // Die Ansage bleibt stehen, mit Lesebestätigung je Person (lib/announcements.ts).
+    const announcement = await createAnnouncement({ companyId: company.id, fromEmail: me.email.toLowerCase(), fromName: me.name, body: text, to: targets.map((p) => p.email) });
     for (const p of targets) {
       await notifyUser({
         userEmail: p.email,
@@ -124,7 +128,7 @@ export async function POST(req: Request) {
         body: text.length > 140 ? `${text.slice(0, 140)}…` : text,
       });
     }
-    return NextResponse.json({ ok: true, recipients: targets.length }, { status: 201 });
+    return NextResponse.json({ ok: true, recipients: targets.length, announcementId: announcement.id }, { status: 201 });
   }
   const target = String(body.toEmail || "");
   if (target.startsWith(ROOM)) {
@@ -142,6 +146,8 @@ export async function POST(req: Request) {
       ...extra,
       createdAt: new Date().toISOString(),
     };
+    const quote = await quoteOf(company.id, message.convoKey, body.replyTo);
+    if (quote) message.replyTo = quote;
     await putJson(chatPath(company.id, message.convoKey, message.id), message);
     await markRoomRead(company.id, from, target);
     // Wer mich blockiert hat, bekommt auch aus der Gruppe nichts von mir.
@@ -170,6 +176,8 @@ export async function POST(req: Request) {
     ...extra,
     createdAt: new Date().toISOString(),
   };
+  const quote = await quoteOf(company.id, message.convoKey, body.replyTo);
+  if (quote) message.replyTo = quote;
   await putJson(chatPath(company.id, message.convoKey, message.id), message);
   await notifyUser({
     userEmail: person.email,
@@ -179,6 +187,16 @@ export async function POST(req: Request) {
     body: short.length > 140 ? `${short.slice(0, 140)}…` : short,
   });
   return NextResponse.json({ message, sick: await sickHint(company, myEmail, text) }, { status: 201 });
+}
+
+/** Antwort auf eine Nachricht: nur aus demselben Gespräch, als festgehaltener Ausschnitt. */
+async function quoteOf(companyId: string, key: string, id: unknown): Promise<ChatMessage["replyTo"] | undefined> {
+  // Kennungen sind UUIDs, in der Demo auch kurze Namen: nur Buchstaben, Ziffern, Bindestrich.
+  if (typeof id !== "string" || !/^[\w-]{1,64}$/.test(id)) return undefined;
+  const m = await getJson<ChatMessage>(chatPath(companyId, key, id)).catch(() => null);
+  if (!m || m.removedAt) return undefined;
+  const text = previewOf(m);
+  return { id: m.id, fromName: m.fromName, text: text.length > 140 ? `${text.slice(0, 140)}…` : text };
 }
 
 /** Konversation als gelesen markieren (alle Nachrichten an mich von dieser Person). */
