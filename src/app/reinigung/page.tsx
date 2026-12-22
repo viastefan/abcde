@@ -115,7 +115,7 @@ export default function ReinigungPage() {
 
           <figure className="rgn-foto">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/photos/boden-reinigung-1.jpg" alt="Zwei Putzfeen reinigen den Boden eines Wohnraums" width={1600} height={1067} loading="lazy" decoding="async" />
+            <img src="/photos/team-eingang.webp" alt="Zwei Putzfeen kommen gut gelaunt am Objekt an, eine mit dem Handy in der Hand" width={1344} height={756} loading="lazy" decoding="async" />
           </figure>
 
           <section className="sbn-sek sbn-los">

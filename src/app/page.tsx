@@ -1,3 +1,4 @@
+import TeamBand from "@/components/site/TeamBand";
 import HeroWelt from "@/components/HeroWelt";
 import HeroBuehne from "@/components/site/HeroBuehne";
 import SiteBento from "@/components/site/SiteBento";
@@ -89,6 +90,7 @@ export default function Home() {
         <SiteVergleich />
         <SiteDaten />
         <SiteNutzen />
+        <div className="tb-start"><TeamBand href="/marktplatz" knopf="site.tb.zum" /></div>
         <SiteBanner />
 
         <SiteFooter />

@@ -153,7 +153,7 @@ export default function UnternehmenPage() {
                 <figure key={p.name}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.src} alt={`${p.name}, ${p.rolle}`} width={120} height={120} loading="lazy" style={{ objectPosition: p.pos }} />
-                  <figcaption><b>{p.name}</b>{p.rolle}</figcaption>
+                  <figcaption><b>{p.name}</b>{p.rolle.split(" — ").map((x) => <span key={x}>{x}</span>)}</figcaption>
                 </figure>
               ))}
             </div>
