@@ -7967,3 +7967,79 @@ html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-stage:is([data-phase=
 @media (max-width: 860px) { html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-cards { grid-template-columns: 132px 168px; gap: 8px; width: auto !important; height: auto !important; } html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-card { padding: 10px !important; font-size: 13px !important; line-height: 18px !important; } html:not(#_):not(#__):not(#___) .site-scope .uz.is-box .uz-bar { height: 30px; } }
 html:not(#_):not(#__):not(#___) .site-scope main :is(a.site-arrow-link, .bt-link, a.vg-mehr, a.sbn-mehr, .sbn-mehr a, .kmh-link, .kx-tf-link, .kp-more, .bx-mehr, .bl-more, .av2-mehr a, .vg-mehr a):not(.site-btn) { color: #1f6bff !important; }
 html.dark:not(#_):not(#__):not(#___) .site-scope main :is(a.site-arrow-link, .bt-link, a.vg-mehr, a.sbn-mehr, .sbn-mehr a, .kmh-link, .kx-tf-link, .kp-more, .bx-mehr, .bl-more, .av2-mehr a, .vg-mehr a):not(.site-btn) { color: #7aa5ff !important; }
+
+/* ===== 22.12. 12:41 Stefan: Bühne mit Handy-Ansicht + Umschalter, Kopfzeile breit wie auf /unternehmen, Startseite mobil aufgeräumt ===== */
+html:not(#_):not(#__) .site-scope .hbn { position: relative; }
+html:not(#_):not(#__) .site-scope .hbn-ger { position: absolute; right: 0; top: 0; display: flex; gap: 2px; padding: 4px; border-radius: 14px; background: rgba(13,23,66,.06); }
+html:not(#_):not(#__) .site-scope .hbn-ger button { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: #768298; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; transition: background .2s, color .2s; }
+html:not(#_):not(#__) .site-scope .hbn-ger button.is-on { background: #fff; color: #0c0e11; box-shadow: 0 1px 2px rgba(12,14,17,.08), 0 4px 12px rgba(12,14,17,.06); }
+html.dark:not(#_):not(#__) .site-scope .hbn-ger { background: rgba(255,255,255,.08); } html.dark:not(#_):not(#__) .site-scope .hbn-ger button { color: rgba(255,255,255,.6); } html.dark:not(#_):not(#__) .site-scope .hbn-ger button.is-on { background: rgba(255,255,255,.16); color: #fff; box-shadow: none; }
+html:not(#_):not(#__) .site-scope .hbn-stage.is-tel { padding: 0 !important; height: 620px; }
+html:not(#_):not(#__) .site-scope .hbn-stage.is-tel .hbn-win { display: none; }
+html:not(#_):not(#__) .site-scope .hbn-tel { position: absolute; inset: 0; }
+html:not(#_):not(#__) .site-scope .hbn-tel .iph18 { position: absolute; left: 50%; top: 56px; width: 330px; transform: translateX(-50%) scale(1.015); opacity: 0; transition: opacity .45s ease, transform .7s cubic-bezier(.16,1,.3,1); }
+html:not(#_):not(#__) .site-scope .hbn-tel .iph18.is-on { opacity: 1; transform: translateX(-50%); }
+@media (min-width: 861px) { html:not(#_):not(#__):not(#___) .site-scope header.site-head { padding-left: 0 !important; padding-right: 0 !important; } }
+html:not(#_) .site-scope, html:not(#_) .site-scope * { -webkit-tap-highlight-color: transparent; }
+@media (hover: none) { html:not(#_):not(#__) .site-scope .bt-box:hover, html:not(#_):not(#__) .site-scope :is(.av2-sp, .vg-z, .nz-box, .sdt-k):hover { box-shadow: none !important; } }
+html:not(#_):not(#__):not(#___) .site-scope main :is(.av2, .bt, .nz, .sdt) h3 { font-size: 18px !important; line-height: 24px !important; font-weight: 600 !important; letter-spacing: -.01em !important; }
+
+@media (max-width: 860px) {
+  html:not(#_):not(#__) .site-scope .hbn-tabs { margin: 0 0 16px !important; max-width: calc(100% - 100px); }
+  html:not(#_):not(#__) .site-scope .hbn-tabs button { padding: 0 12px !important; }
+  html:not(#_):not(#__) .site-scope .hbn-stage.is-tel { height: 470px; }
+  html:not(#_):not(#__) .site-scope .hbn-tel .iph18 { width: 250px; top: 36px; }
+  /* gleicher Abstand zwischen allen Abschnitten */
+  html:not(#_):not(#__):not(#___) .site-scope main > :is(section.av2, section.bt, section.vg, section.sdt, section.nz) { padding-top: 96px !important; padding-bottom: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; }
+  html:not(#_):not(#__):not(#___) .site-scope main > .bn { margin-top: 96px !important; margin-bottom: 0 !important; }
+  html:not(#_):not(#__):not(#___) .site-scope main > .hbn { margin-top: 24px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope main :is(.av2-h, .bt-kopf h2, .vg-h, .nz-kopf h2, .nz > h2) { margin-bottom: 0 !important; }
+  html:not(#_):not(#__):not(#___) .site-scope main :is(.av2-kopf, .bt-kopf, .nz-kopf) { margin-bottom: 28px !important; } html:not(#_):not(#__):not(#___) .site-scope main .vg-h { margin-bottom: 28px !important; }
+  /* Aven: einzelne Kästen mit Abstand statt einer zusammenhängenden Fläche */
+  html:not(#_):not(#__):not(#___) .site-scope .av2 .av2-gross { border: 1px solid var(--sx-line) !important; border-radius: 12px !important; overflow: hidden; }
+  html:not(#_):not(#__):not(#___) .site-scope .av2 .av2-drei { display: grid !important; grid-template-columns: 1fr !important; gap: 12px !important; margin-top: 12px !important; border: 0 !important; border-radius: 0 !important; background: none !important; }
+  html:not(#_):not(#__):not(#___) .site-scope .av2 .av2-drei .av2-sp { border: 1px solid var(--sx-line) !important; border-radius: 12px !important; background: var(--sx-card) !important; padding: 24px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope .av2 .av2-gt { padding: 24px 24px 0 !important; }
+  html:not(#_):not(#__):not(#___) .site-scope .av2 .av2-mehr { margin-top: 20px !important; }
+  /* Vergleich: je Zeile ein eigener Kasten */
+  html:not(#_):not(#__):not(#___) .site-scope .vg .vg-tab { border: 0 !important; border-radius: 0 !important; background: none !important; display: grid !important; gap: 12px !important; box-shadow: none !important; }
+  html:not(#_):not(#__):not(#___) .site-scope .vg .vg-z { border: 1px solid var(--sx-line) !important; border-radius: 12px !important; background: var(--sx-card) !important; padding: 18px 18px !important; display: grid !important; gap: 12px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope .vg .vg-z > p { margin: 0 !important; padding: 0 !important; border: 0 !important; font-size: 15px !important; line-height: 22px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope .vg .vg-mehr { margin-top: 20px !important; }
+  /* Preise im Raster */
+  html:not(#_):not(#__):not(#___) .site-scope .bt-preis .bt-tarife { height: auto !important; min-height: 0 !important; flex: none !important; padding: 16px 16px 0 !important; gap: 8px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope .bt-preis .bt-tx { flex: none !important; padding: 20px 24px 24px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope .bt-preis { min-height: 0 !important; height: auto !important; }
+}
+@media (max-width: 860px) {
+  html:not(#_):not(#__) .site-scope .hbn-tabs { margin: 0 auto 16px !important; max-width: 100%; }
+  html:not(#_):not(#__) .site-scope .hbn-tabs button { padding: 0 16px !important; }
+  html:not(#_):not(#__) .site-scope .hbn-ger { top: 68px; right: 10px; z-index: 3; background: rgba(255,255,255,.7); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); padding: 3px; border-radius: 12px; }
+  html:not(#_):not(#__) .site-scope .hbn-ger button { width: 34px; height: 34px; border-radius: 9px; }
+  html.dark:not(#_):not(#__) .site-scope .hbn-ger { background: rgba(13,23,66,.6); }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main section.vg > .vg-h { margin: 0 0 28px !important; }
+}
+
+/* Preise: Plus-Karte war dunkel auf dunkel (Stefan, 22.12.) */
+html:not(#_):not(#__):not(#___) .site-scope .tc2:is(.tc-team, .tc-ultra) :is(.tc2-name, .tc2-price, .tc2-cur, .tc-was, .tc-neu, .tc-neu *, .tc-was *) { color: #fff !important; opacity: 1 !important; }
+html:not(#_):not(#__):not(#___) .site-scope .tc2:is(.tc-team, .tc-ultra) .tc2-satz, html:not(#_):not(#__):not(#___) .site-scope .tc2:is(.tc-team, .tc-ultra) .tc2-satz * { color: rgba(255,255,255,.74) !important; opacity: 1 !important; }
+
+/* ===== Marktplatz neu (mpn) ===== */
+.site-scope .mpn-soft { color: var(--sx-soft); }
+.site-scope .mpn-buehne { margin-top: 48px; padding: 0 !important; border-radius: 12px; overflow: hidden; display: block !important; }
+.site-scope .mpn-buehne > * { width: 100% !important; max-width: none !important; margin: 0 !important; }
+.site-scope .mpn-zwei { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.site-scope .mpn-seite { padding: 32px !important; display: flex; flex-direction: column; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .mpn-seite h2 { margin: 0 0 20px !important; font-size: 24px !important; line-height: 30px !important; font-weight: 550 !important; letter-spacing: -.02em !important; color: var(--sx-ink) !important; }
+.site-scope .mpn-seite ol { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 16px; }
+.site-scope .mpn-seite li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start; }
+.site-scope .mpn-seite li i, .site-scope .mpn-zahl { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: color-mix(in srgb, #1f6bff 10%, transparent); color: #1f6bff; font-style: normal; font-size: 13px; font-weight: 600; }
+.site-scope .mpn-zahl { margin-bottom: 16px; }
+.site-scope .mpn-seite li span { font-size: 15px; line-height: 22px; font-weight: 400; color: var(--sx-mut); }
+.site-scope .mpn-seite li b { display: block; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--sx-ink); }
+.site-scope .mpn-cta { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #1f6bff !important; }
+html.dark .site-scope .mpn-cta { color: #7aa5ff !important; }
+html:not(#_):not(#__):not(#___) .site-scope .mpn-vier { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 980px) { html:not(#_):not(#__):not(#___) .site-scope .mpn-vier { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .site-scope .mpn-zwei { grid-template-columns: minmax(0, 1fr); gap: 12px; } .site-scope .mpn-seite { padding: 24px !important; } html:not(#_):not(#__):not(#___) .site-scope .mpn-vier { grid-template-columns: minmax(0, 1fr); gap: 12px; } .site-scope .mpn-buehne { margin-top: 32px; } }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .ps-karte:is(.is-team, .is-ultra) :is(p, p b, p span, p small) { color: #fff !important; }

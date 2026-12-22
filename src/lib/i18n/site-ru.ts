@@ -1217,4 +1217,9 @@ export const SITE_RU: Dict = {
   "site.uz.src.sheet": "Таблица",
   "site.uz.src.note": "Заметка",
   "site.uz.src.chat": "Чат",
+  "site.hb.geraet": "Выбрать вид",
+  "site.hb.desktop": "Вид на компьютере",
+  "site.hb.handy": "Вид на телефоне",
+  "site.mpn.l1": "Все профессии",
+  "site.mpn.l2": "Цены",
 };

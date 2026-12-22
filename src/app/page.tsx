@@ -4,7 +4,6 @@ import SiteNutzen from "@/components/site/SiteNutzen";
 import SiteAven from "@/components/site/SiteAven";
 import SiteBanner from "@/components/site/SiteBanner";
 import SiteDaten from "@/components/site/SiteDaten";
-import SiteUmzug from "@/components/SiteUmzug";
 import SiteVergleich from "@/components/site/SiteVergleich";
 import ScrollFx from "@/components/ScrollFx";
 import { BRAND } from "@/lib/brand";
@@ -86,7 +85,6 @@ export default function Home() {
         <SiteAven />
         <SiteBento />
         <SiteVergleich />
-        <SiteUmzug box />
         <SiteDaten />
         <SiteNutzen />
         <SiteBanner />

@@ -1206,4 +1206,9 @@ export const SITE_DE: Dict = {
   "site.uz.src.sheet": "Tabelle",
   "site.uz.src.note": "Notiz",
   "site.uz.src.chat": "Chat",
+  "site.hb.geraet": "Ansicht wählen",
+  "site.hb.desktop": "Desktop-Ansicht",
+  "site.hb.handy": "Handy-Ansicht",
+  "site.mpn.l1": "Alle Berufe",
+  "site.mpn.l2": "Preise",
 };
