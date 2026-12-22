@@ -1206,4 +1206,5 @@ export const SITE_EN: Dict = {
   "site.rs.kontakt.d": "Stefan and Ramon answer personally.",
   "site.rs.news": "Newsletter",
   "site.rs.news.d": "Twice a month at most.",
+  "site.stores.sub": "For iPhone and Android. Start a shift with one click.",
 };

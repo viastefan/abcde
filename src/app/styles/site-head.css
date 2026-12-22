@@ -7583,3 +7583,90 @@ html:not(#_):not(#__) .site-scope main .kx-sec > h2, html:not(#_):not(#__) .site
   .site-scope .site-foot :is(a, button):not(.site-btn) { min-height: 32px; display: inline-flex; align-items: center; }
 }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-foot .site-foot-fine { font-size: 12px !important; }
+
+/* 22.12. 02:03 Stefan: Website zeigt die 3D-Glas-Zeichen (hell und dunkel), unabhängig vom Zeichen-Stil der App. */
+.site-scope img[src^="/icons3d/aufgaben.png"]:not(.hbd-mop) { content: url("/icons3d/glas/aufgaben.png"); }
+html.dark .site-scope img[src^="/icons3d/aufgaben.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/aufgaben.png"] { content: url("/icons3d/glas/dunkel/aufgaben.png"); }
+.site-scope img[src^="/icons3d/chat.png"]:not(.hbd-mop) { content: url("/icons3d/glas/chat.png"); }
+html.dark .site-scope img[src^="/icons3d/chat.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/chat.png"] { content: url("/icons3d/glas/dunkel/chat.png"); }
+.site-scope img[src^="/icons3d/dokumente.png"]:not(.hbd-mop) { content: url("/icons3d/glas/dokumente.png"); }
+html.dark .site-scope img[src^="/icons3d/dokumente.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/dokumente.png"] { content: url("/icons3d/glas/dunkel/dokumente.png"); }
+.site-scope img[src^="/icons3d/einstellungen.png"]:not(.hbd-mop) { content: url("/icons3d/glas/einstellungen.png"); }
+html.dark .site-scope img[src^="/icons3d/einstellungen.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/einstellungen.png"] { content: url("/icons3d/glas/dunkel/einstellungen.png"); }
+.site-scope img[src^="/icons3d/formular.png"]:not(.hbd-mop) { content: url("/icons3d/glas/formular.png"); }
+html.dark .site-scope img[src^="/icons3d/formular.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/formular.png"] { content: url("/icons3d/glas/dunkel/formular.png"); }
+.site-scope img[src^="/icons3d/freigabe.png"]:not(.hbd-mop) { content: url("/icons3d/glas/freigabe.png"); }
+html.dark .site-scope img[src^="/icons3d/freigabe.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/freigabe.png"] { content: url("/icons3d/glas/dunkel/freigabe.png"); }
+.site-scope img[src^="/icons3d/geld.png"]:not(.hbd-mop) { content: url("/icons3d/glas/geld.png"); }
+html.dark .site-scope img[src^="/icons3d/geld.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/geld.png"] { content: url("/icons3d/glas/dunkel/geld.png"); }
+.site-scope img[src^="/icons3d/geraet.png"]:not(.hbd-mop) { content: url("/icons3d/glas/geraet.png"); }
+html.dark .site-scope img[src^="/icons3d/geraet.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/geraet.png"] { content: url("/icons3d/glas/dunkel/geraet.png"); }
+.site-scope img[src^="/icons3d/glocke.png"]:not(.hbd-mop) { content: url("/icons3d/glas/glocke.png"); }
+html.dark .site-scope img[src^="/icons3d/glocke.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/glocke.png"] { content: url("/icons3d/glas/dunkel/glocke.png"); }
+.site-scope img[src^="/icons3d/home.png"]:not(.hbd-mop) { content: url("/icons3d/glas/home.png"); }
+html.dark .site-scope img[src^="/icons3d/home.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/home.png"] { content: url("/icons3d/glas/dunkel/home.png"); }
+.site-scope img[src^="/icons3d/kalender.png"]:not(.hbd-mop) { content: url("/icons3d/glas/kalender.png"); }
+html.dark .site-scope img[src^="/icons3d/kalender.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/kalender.png"] { content: url("/icons3d/glas/dunkel/kalender.png"); }
+.site-scope img[src^="/icons3d/kontrolle.png"]:not(.hbd-mop) { content: url("/icons3d/glas/kontrolle.png"); }
+html.dark .site-scope img[src^="/icons3d/kontrolle.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/kontrolle.png"] { content: url("/icons3d/glas/dunkel/kontrolle.png"); }
+.site-scope img[src^="/icons3d/krank.png"]:not(.hbd-mop) { content: url("/icons3d/glas/krank.png"); }
+html.dark .site-scope img[src^="/icons3d/krank.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/krank.png"] { content: url("/icons3d/glas/dunkel/krank.png"); }
+.site-scope img[src^="/icons3d/objekte.png"]:not(.hbd-mop) { content: url("/icons3d/glas/objekte.png"); }
+html.dark .site-scope img[src^="/icons3d/objekte.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/objekte.png"] { content: url("/icons3d/glas/dunkel/objekte.png"); }
+.site-scope img[src^="/icons3d/pokal.png"]:not(.hbd-mop) { content: url("/icons3d/glas/pokal.png"); }
+html.dark .site-scope img[src^="/icons3d/pokal.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/pokal.png"] { content: url("/icons3d/glas/dunkel/pokal.png"); }
+.site-scope img[src^="/icons3d/preise.png"]:not(.hbd-mop) { content: url("/icons3d/glas/preise.png"); }
+html.dark .site-scope img[src^="/icons3d/preise.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/preise.png"] { content: url("/icons3d/glas/dunkel/preise.png"); }
+.site-scope img[src^="/icons3d/putzmittel.png"]:not(.hbd-mop) { content: url("/icons3d/glas/putzmittel.png"); }
+html.dark .site-scope img[src^="/icons3d/putzmittel.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/putzmittel.png"] { content: url("/icons3d/glas/dunkel/putzmittel.png"); }
+.site-scope img[src^="/icons3d/rechnung.png"]:not(.hbd-mop) { content: url("/icons3d/glas/rechnung.png"); }
+html.dark .site-scope img[src^="/icons3d/rechnung.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/rechnung.png"] { content: url("/icons3d/glas/dunkel/rechnung.png"); }
+.site-scope img[src^="/icons3d/rolle-betrieb.png"]:not(.hbd-mop) { content: url("/icons3d/glas/rolle-betrieb.png"); }
+html.dark .site-scope img[src^="/icons3d/rolle-betrieb.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/rolle-betrieb.png"] { content: url("/icons3d/glas/dunkel/rolle-betrieb.png"); }
+.site-scope img[src^="/icons3d/rolle-frei.png"]:not(.hbd-mop) { content: url("/icons3d/glas/rolle-frei.png"); }
+html.dark .site-scope img[src^="/icons3d/rolle-frei.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/rolle-frei.png"] { content: url("/icons3d/glas/dunkel/rolle-frei.png"); }
+.site-scope img[src^="/icons3d/rolle-team.png"]:not(.hbd-mop) { content: url("/icons3d/glas/rolle-team.png"); }
+html.dark .site-scope img[src^="/icons3d/rolle-team.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/rolle-team.png"] { content: url("/icons3d/glas/dunkel/rolle-team.png"); }
+.site-scope img[src^="/icons3d/rundgang.png"]:not(.hbd-mop) { content: url("/icons3d/glas/rundgang.png"); }
+html.dark .site-scope img[src^="/icons3d/rundgang.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/rundgang.png"] { content: url("/icons3d/glas/dunkel/rundgang.png"); }
+.site-scope img[src^="/icons3d/sanduhr.png"]:not(.hbd-mop) { content: url("/icons3d/glas/sanduhr.png"); }
+html.dark .site-scope img[src^="/icons3d/sanduhr.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/sanduhr.png"] { content: url("/icons3d/glas/dunkel/sanduhr.png"); }
+.site-scope img[src^="/icons3d/schluessel.png"]:not(.hbd-mop) { content: url("/icons3d/glas/schluessel.png"); }
+html.dark .site-scope img[src^="/icons3d/schluessel.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/schluessel.png"] { content: url("/icons3d/glas/dunkel/schluessel.png"); }
+.site-scope img[src^="/icons3d/team.png"]:not(.hbd-mop) { content: url("/icons3d/glas/team.png"); }
+html.dark .site-scope img[src^="/icons3d/team.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/team.png"] { content: url("/icons3d/glas/dunkel/team.png"); }
+.site-scope img[src^="/icons3d/uhr.png"]:not(.hbd-mop) { content: url("/icons3d/glas/uhr.png"); }
+html.dark .site-scope img[src^="/icons3d/uhr.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/uhr.png"] { content: url("/icons3d/glas/dunkel/uhr.png"); }
+.site-scope img[src^="/icons3d/vertrag.png"]:not(.hbd-mop) { content: url("/icons3d/glas/vertrag.png"); }
+html.dark .site-scope img[src^="/icons3d/vertrag.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/vertrag.png"] { content: url("/icons3d/glas/dunkel/vertrag.png"); }
+.site-scope img[src^="/icons3d/wischmop.png"]:not(.hbd-mop) { content: url("/icons3d/glas/wischmop.png"); }
+html.dark .site-scope img[src^="/icons3d/wischmop.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/wischmop.png"] { content: url("/icons3d/glas/dunkel/wischmop.png"); }
+.site-scope img[src^="/icons3d/wunsch.png"]:not(.hbd-mop) { content: url("/icons3d/glas/wunsch.png"); }
+html.dark .site-scope img[src^="/icons3d/wunsch.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/wunsch.png"] { content: url("/icons3d/glas/dunkel/wunsch.png"); }
+.site-scope img[src^="/icons3d/zauber.png"]:not(.hbd-mop) { content: url("/icons3d/glas/zauber.png"); }
+html.dark .site-scope img[src^="/icons3d/zauber.png"]:not(.hbd-mop), .site-scope img[src^="/icons3d/dunkel/zauber.png"] { content: url("/icons3d/glas/dunkel/zauber.png"); }
+
+/* Bento-Raster nie zusammengesetzt: einzelne Kästen mit Abstand und 12-px-Ecken. */
+html:not(#_):not(#__):not(#___) .site-scope main .kx-grid { gap: 16px !important; border: 0 !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .kx-grid > * { border: 1px solid var(--sx-line) !important; border-radius: 12px !important; background: var(--sx-card) !important; }
+html:not(#_):not(#__) .site-scope :is(.sbn-k3, .skt-punkte) { gap: 16px; border: 0; }
+html:not(#_):not(#__) .site-scope :is(.sbn-karte, .skt-punkt) { border: 1px solid var(--sx-line); border-radius: 12px; background: var(--sx-card); }
+html:not(#_):not(#__) .site-scope .ps-r3 { gap: 16px; } html:not(#_):not(#__) .site-scope .ps-r3 > article { border-radius: 12px; }
+.site-scope .sbn-karte img, .site-scope .kx-grid img, .site-scope .kx-sgrid img { width: 48px !important; height: 48px !important; }
+
+/* App-Hinweis unten rechts: Karte mit Handy-Ausschnitt, 12-px-Ecken, weiche Einblendung. */
+html:not(#_) .storebar { width: 300px; padding: 0 0 16px; border-radius: 12px; border: 1px solid var(--sx-line, #e6e8ee); background: #fff; box-shadow: 0 24px 60px rgba(12,14,17,.16), 0 2px 6px rgba(12,14,17,.06); overflow: hidden; transform: translateY(16px) scale(.98); opacity: 0; transition: transform .6s cubic-bezier(.16,1,.3,1), opacity .4s ease; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:not(#_) .storebar.is-on { transform: none; opacity: 1; }
+html.dark:not(#_) .storebar { background: #0f1638; border-color: rgba(255,255,255,.12); }
+.storebar-bild { position: relative; display: block; height: 150px; overflow: hidden; background: radial-gradient(80% 110% at 0% 0%, #d6e3ff, transparent 60%), radial-gradient(70% 100% at 100% 100%, #c5d4ff, transparent 60%), #eef2fb; }
+html.dark .storebar-bild { background: radial-gradient(60% 80% at 12% 8%, rgba(47,92,255,.5), transparent 62%), #0b1233; }
+.storebar-bild::before { content: ""; position: absolute; inset: 0; background: radial-gradient(rgba(13,23,66,.2) 1px, transparent 1.5px) 0 0 / 16px 16px; -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent); }
+.storebar-bild img { position: absolute; left: 50%; top: 22px; width: 150px; height: auto; transform: translateX(-50%); border-radius: 22px 22px 0 0; border: 5px solid #0c0e11; border-bottom: 0; box-shadow: 0 18px 40px rgba(12,14,17,.25); }
+html:not(#_) .storebar .storebar-i { position: absolute; left: 16px; top: 122px; width: 44px; height: 44px; border-radius: 11px; z-index: 2; box-shadow: 0 6px 16px rgba(12,14,17,.18); }
+html:not(#_) .storebar .storebar-t { margin: 28px 16px 2px; font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -.01em; color: #0c0e11; }
+.storebar-s { margin: 0 16px 14px; font-size: 13px; line-height: 17px; color: #6b7588; }
+html.dark:not(#_) .storebar .storebar-t { color: #fff; } html.dark .storebar-s { color: rgba(255,255,255,.62); }
+html:not(#_) .storebar .store-badges { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 16px; }
+html:not(#_) .storebar .store-badge { border-radius: 10px; height: 40px; justify-content: center; padding: 0 8px; font-size: 13px; }
+html:not(#_) .storebar .storebar-x { position: absolute; right: 10px; top: 10px; z-index: 3; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.9); color: #0c0e11; display: grid; place-items: center; outline: none; }
+@media (prefers-reduced-motion: reduce) { html:not(#_) .storebar { transition: opacity .2s; transform: none; } }

@@ -1206,4 +1206,5 @@ export const SITE_PL: Dict = {
   "site.rs.kontakt.d": "Stefan i Ramon odpowiadają osobiście.",
   "site.rs.news": "Newsletter",
   "site.rs.news.d": "Najwyżej dwa razy w miesiącu.",
+  "site.stores.sub": "Na iPhone i Androida. Zmiana startuje jednym kliknięciem.",
 };
