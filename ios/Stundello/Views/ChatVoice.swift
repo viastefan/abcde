@@ -68,7 +68,7 @@ final class VoiceRecorder: ObservableObject {
 
     /// Beendet die Aufnahme. Mit `keep` kommt die Datei samt Dauer zurück, sonst wird sie verworfen.
     func stop(keep: Bool) -> (file: ChatDraftFile, secs: Int)? {
-        guard on, let r = recorder else { release(); return nil }
+        guard on, let r = recorder else { return nil }
         let length = r.currentTime
         r.stop()
         release()
@@ -132,7 +132,8 @@ final class VoicePlayer: ObservableObject {
     func stop() {
         ticker?.cancel()
         ticker = nil
-        player?.stop()
+        guard let p = player else { return }
+        p.stop()
         player = nil
         current = nil
         on = false
