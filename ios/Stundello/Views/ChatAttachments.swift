@@ -110,7 +110,10 @@ struct ChatFileInfo: Decodable, Equatable, Hashable, Identifiable {
     var name: String
     var type: String
     var size: Int?
+    /// Dauer einer Sprachnachricht in Sekunden.
+    var secs: Int?
     var isImage: Bool { type.hasPrefix("image/") }
+    var isAudio: Bool { type.hasPrefix("audio/") }
     var isVideo: Bool { type.hasPrefix("video/") }
     var symbol: String {
         if isVideo { return "play.fill" }
@@ -333,11 +336,14 @@ struct ChatFileList: View {
     var body: some View {
         VStack(alignment: mine ? .trailing : .leading, spacing: 5) {
             ForEach(files) { f in
-                Button { open(f) } label: {
-                    if f.isImage { ChatPicture(file: f, busy: loading == f.id) } else { card(f) }
+                // Sprachnachrichten spielen in der Nachricht, alles andere öffnet die Vorschau.
+                if f.isAudio { ChatVoiceNote(file: f, mine: mine) } else {
+                    Button { open(f) } label: {
+                        if f.isImage { ChatPicture(file: f, busy: loading == f.id) } else { card(f) }
+                    }
+                    .buttonStyle(PressStyle())
+                    .accessibilityLabel(f.name)
                 }
-                .buttonStyle(PressStyle())
-                .accessibilityLabel(f.name)
             }
         }
         .quickLookPreview($look)
