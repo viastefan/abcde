@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 const GRUND = [
   { n: "01", ic: "team", t: "Persönliche Betreuung", p: "Entwicklung und Betreuung verantworten Stefan Dirnberger und Ramon Dehner persönlich. Anfragen landen nicht im Callcenter, sondern direkt bei den Verantwortlichen." },
   { n: "02", ic: "freigabe", t: "Nichts ohne dein Ja", p: "Aven schlägt vor, prüft Konflikte und wartet. Erst deine Freigabe macht einen Plan gültig." },
-  { n: "03", ic: "schluessel", t: "Daten in Deutschland", p: "Gehostet in Frankfurt, verarbeitet nach DSGVO. Löschen geht jederzeit." },
+  { n: "03", ic: "schluessel", t: "Daten in Deutschland", p: "Gehostet in Frankfurt oder Nürnberg, verarbeitet nach DSGVO. Löschen geht jederzeit." },
   { n: "04", ic: "zauber", t: "Kostenlos anfangen", p: "Der Einstieg ist kostenlos und ohne Demo-Termin möglich. Berechnet wird nur, wer im Einsatz arbeitet." },
 ];
 
@@ -55,13 +55,13 @@ const FAKTEN: [string, string][] = [
   ["Erfahrung", "seit 2018 in Web und Software"],
   ["Sitz", "Bayern"],
   ["Für wen", "Reinigungsfirmen und Betriebe mit wechselnden Einsatzorten"],
-  ["Hosting", "Frankfurt, Deutschland"],
+  ["Hosting", "Frankfurt oder Nürnberg, Deutschland"],
 ];
 
 const BAND: [string, string][] = [
   ["Bayern", "Sitz und Team"],
   ["Seit 2018", "Web und Software"],
-  ["Frankfurt", "Daten in Deutschland"],
+  ["Frankfurt, Nürnberg", "Daten in Deutschland"],
   ["Inhabergeführt", "Entwicklung und Betreuung"],
 ];
 
@@ -132,7 +132,7 @@ export default function UnternehmenPage() {
               </article>
               <article className="unx-box">
                 <div className="unx-g unx-g3" aria-hidden>
-                  <span className="unx-ort"><i /><b>Frankfurt am Main</b><small>Dort liegen Daten und Dateien.</small></span>
+                  <span className="unx-ort"><i /><b>Frankfurt oder Nürnberg</b><small>Dort liegen Daten und Dateien.</small></span>
                   <span className="unx-raster" />
                 </div>
                 <h3>{GRUND[2].t}</h3><p>{GRUND[2].p}</p>
@@ -161,7 +161,7 @@ export default function UnternehmenPage() {
               <h2>Hallo, wir sind Stundello.</h2>
               <p>Wir kommen aus der Auftragsarbeit für Betriebe und haben gesehen, wie viel Zeit Reinigungsfirmen mit Zetteln, Listen und Rückfragen verlieren. Daraus ist Stundello entstanden.</p>
               <p>Heute ist Stundello ein Produkt von Forma SI. Entwicklung und Betreuung verantworten Stefan Dirnberger und Ramon Dehner persönlich. Wer anruft oder schreibt, landet direkt bei uns.</p>
-              <p>Die Daten liegen in Frankfurt. Der Einstieg ist kostenlos und ohne Demo-Termin möglich.</p>
+              <p>Die Daten liegen in Frankfurt oder Nürnberg. Der Einstieg ist kostenlos und ohne Demo-Termin möglich.</p>
             </div>
           </section>
 

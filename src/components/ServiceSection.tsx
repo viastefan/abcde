@@ -145,7 +145,7 @@ export default function ServiceSection() {
         <article className="rounded-card bg-fill p-7">
           <h3 className="text-section font-bold tracking-tight">Hosting in Deutschland</h3>
           <p className="mt-2 text-[15px] leading-[1.55] text-soft">
-            Deine Daten: Hosting in Deutschland (Frankfurt).
+            Deine Daten: Hosting in Deutschland (Frankfurt oder Nürnberg).
           </p>
         </article>
         <article className="rounded-card bg-fill p-7">
