@@ -88,6 +88,14 @@ Offen: Docs-Seite, Bilder der Funktionen-Bühne zeigen die ältere App-Ansicht, 
 Aufräumen der Stil-Dateien (ein Versuch, tote Regeln zu streichen, hat `/ki` verändert und wurde zurückgenommen).
 Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie anschneiden.
 
+## Website: Runde vom 23.12.2026, vormittags
+
+- /preise und /kontakt auf helle, ruhige Karten umgestellt; Stadt-Seiten (`StadtSeite.tsx`) im Artikel-Aufbau `bga`; /docs-Kopf mittig.
+- Handy-Menü: Untermenüs mit Abschnitts-Titel, Zeichen (`SiteIcon`, dieselben wie am Rechner), Titel und Beschreibung (`menueGruppe` in `SiteNav.tsx`, Klassen `smx-teil`, `smx-l`, `smx-u`).
+- Startseite: der Auftakt „Hallo, ich bin Aven" vor der Überschrift ist raus, die Überschrift steht sofort da (Stefan, 23.12.). Nicht wieder einbauen.
+- Text im Menschen-Abschnitt (`.welt-big`) dünner: Gewicht 500, das alte feste `font-variation-settings` (700) ist aufgehoben.
+- Noch im alten Stil: /feiertage, /stundenzettel, /newsletter, Trennlinien auf /sicherheit, /daten, /vergleich, unterer Teil von /ki.
+
 ## Entschieden (nicht wieder aufmachen)
 
 - Schrift in der App bleibt kräftig. Karten ohne Linien, rund. Farben wie die Website (Navy `#0d1742`, Blau `#0a60e8`).
