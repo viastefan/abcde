@@ -289,7 +289,8 @@ class RundgangTest {
         device.setOrientationNatural()
         Thread.sleep(1_500)
         finish("ma-ende")
-        need(s(R.string.start_shift), 30_000)
+        // Ist damit alles für heute erledigt, steht die Tages-Zusammenfassung da und der Start heißt „Woanders starten".
+        find(s(R.string.start_shift), 12_000) ?: need(s(R.string.start_elsewhere), 20_000)
         photo("ma-fertig")
         tabs("ma", isLead = false)
         chat("ma")

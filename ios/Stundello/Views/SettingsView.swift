@@ -191,45 +191,52 @@ struct SettingsView: View {
     private var accountCard: some View {
         let mail = state.me?.email
         let who = state.me?.name ?? mail ?? ""
+        let tarif = state.lens != .client ? state.company?.company?.mine : nil
+        let seen = state.lens != .client && !state.isFree && !state.needsWay
+        // Ruhiger (Stefan, 23.12.2026: „zu viele Infos da oben"): oben nur Name, Rolle und Adresse, je eine Zeile.
+        // Tarif und Demo stehen darunter als kleine Marken, der Hinweis zur Karte als eigene Zeile. Nichts fällt weg.
         return Card(padding: 20) {
-            HStack(spacing: 16) {
-                // Nur die Anfangsbuchstaben, kein Foto (Stefan, 16.12.2026).
-                Avatar(name: who, size: 64, email: mail, ring: false, showPhoto: false)
-                Button { state.profileOpen = true } label: {
-                    HStack(spacing: 10) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            HStack(spacing: 9) {
-                                Text(state.me?.name ?? "").font(Typo.title).foregroundStyle(Palette.ink)
-                                if state.lens != .client, let t = state.company?.company?.mine { TarifTag(tarif: t) }
-                            }
-                            // Die Adresse bleibt in einer Zeile (23.12.2026: „demo-" und der Rest standen untereinander).
-                            Text(state.me?.email ?? "")
-                                .font(Typo.rowSmall)
-                                .foregroundStyle(Palette.soft)
+            Button { state.profileOpen = true } label: {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(spacing: 14) {
+                        // Nur die Anfangsbuchstaben, kein Foto (Stefan, 16.12.2026).
+                        Avatar(name: who, size: 56, email: mail, ring: false, showPhoto: false)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(state.me?.name ?? "").font(Typo.title).foregroundStyle(Palette.ink)
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                            Text(accountLine).font(Typo.rowSmall).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                            Text(mail ?? "").font(Typo.rowSmall).foregroundStyle(Palette.faint)
                                 .lineLimit(1).truncationMode(.middle).minimumScaleFactor(0.85)
-                            Text(accountLine)
-                                .font(Typo.rowSmall)
-                                .foregroundStyle(Palette.soft)
-                            if state.lens != .client, !state.isFree, !state.needsWay {
-                                Text(T("So sehen dich Team und Marktplatz"))
-                                    .font(Typo.rowSmall.weight(.semibold))
-                                    .foregroundStyle(Palette.link)
-                            }
-                            if state.isDemo {
-                                Text(T("Demo mit Beispiel-Daten"))
-                                    .font(Typo.rowSmall.weight(.semibold))
-                                    .foregroundStyle(Palette.primary)
-                            }
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.up").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
                     }
-                    .multilineTextAlignment(.leading)
-                    .contentShape(Rectangle())
+                    if tarif != nil || state.isDemo {
+                        HStack(spacing: 8) {
+                            if let tarif { TarifTag(tarif: tarif) }
+                            if state.isDemo {
+                                Text(T("Demo mit Beispiel-Daten"))
+                                    .font(.pt(13, .bold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                                    .padding(.horizontal, 12).frame(minHeight: 28)
+                                    .background(Palette.ink.opacity(0.06), in: Capsule())
+                            }
+                            Spacer(minLength: 0)
+                        }
+                    }
+                    if seen {
+                        HStack(spacing: 8) {
+                            Text(T("So sehen dich Team und Marktplatz"))
+                                .font(Typo.rowSmall.weight(.semibold)).foregroundStyle(Palette.link)
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                            Spacer(minLength: 0)
+                        }
+                    }
                 }
-                .buttonStyle(PressStyle())
-                .accessibilityHint(T("Öffnet deine Daten"))
+                .multilineTextAlignment(.leading)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(PressStyle())
+            .accessibilityHint(T("Öffnet deine Daten"))
         }
     }
 
