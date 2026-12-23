@@ -1,5 +1,5 @@
 "CFBundleDisplayName" = "Stundello";
-"NSLocationWhenInUseUsageDescription" = "Stundello używa twojej lokalizacji, gdy zaczynasz lub kończysz zmianę albo sam ją udostępniasz, aby miejsce pracy było zapisane przy czasie pracy. Nie ma lokalizowania w tle.";
+"NSLocationWhenInUseUsageDescription" = "Stundello używa twojej lokalizacji, gdy zaczynasz lub kończysz zmianę albo sam ją udostępniasz, i pokazuje ci w „Dziś” odległość do obiektu, aby miejsce pracy było zapisane przy czasie pracy. Nie ma lokalizowania w tle.";
 "NSCameraUsageDescription" = "Do zdjęć, które robisz sam: obchody, urządzenia, środki czystości i rachunki.";
 "NSMicrophoneUsageDescription" = "Stundello używa mikrofonu tylko wtedy, gdy rozmawiasz z Aven lub nagrywasz wiadomość głosową na czacie.";
 "NSSpeechRecognitionUsageDescription" = "Aby Aven cię rozumiała, Apple zamienia twoje słowa na tekst.";

@@ -1,5 +1,6 @@
 import SwiftUI
 import MapKit
+import CoreLocation
 
 // MARK: - Modelle (`GET /api/objects`, `GET /api/objects?id=`)
 
@@ -264,8 +265,26 @@ struct ObjectCardView: View {
 /// darunter die Adresse. Ohne Objekt-Koordinaten zeigt sie nur den eigenen Standort.
 struct ShiftMapPreview: View {
     let site: JobSite?
+    /// Entfernung zum Objekt unter der Karte („850 m entfernt" oder „Am Objekt", Stefan 23.12.2026).
+    /// Gerechnet nur auf dem Gerät, nichts davon geht an den Server. Ohne Standort-Erlaubnis fehlt die Angabe.
+    var showsDistance = false
+    @EnvironmentObject private var state: AppState
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var here: CLLocation?
     @State private var fullscreen = false
     @State private var position: MapCameraPosition = .automatic
+
+    private var distance: (text: String, there: Bool)? {
+        guard showsDistance, let c = coordinate, let here else { return nil }
+        let m = here.distance(from: CLLocation(latitude: c.latitude, longitude: c.longitude))
+        if m <= (site?.radiusM ?? 150) + 50 { return (T("Am Objekt"), true) }
+        return (T("%@ entfernt", ShiftMapPreview.far(m)), false)
+    }
+
+    static func far(_ m: Double) -> String {
+        if m < 1000 { return "\(max(10, Int((m / 10).rounded()) * 10)) m" }
+        return String(format: m < 10_000 ? "%.1f km" : "%.0f km", locale: Locale.current, m / 1000)
+    }
 
     private var coordinate: CLLocationCoordinate2D? {
         guard let lat = site?.lat, let lng = site?.lng, !(lat == 0 && lng == 0) else { return nil }
@@ -303,10 +322,26 @@ struct ShiftMapPreview: View {
                     .padding(8)
                     .accessibilityLabel(T("Karte vergrößern"))
                 }
-            if let line = site?.addressLine {
-                Label(line, systemImage: "mappin.and.ellipse")
-                    .font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+            let dist = distance
+            if site?.addressLine != nil || dist != nil {
+                HStack(spacing: 10) {
+                    if let line = site?.addressLine {
+                        Label(line, systemImage: "mappin.and.ellipse")
+                            .font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    if let dist {
+                        Text(dist.text)
+                            .font(Typo.small.weight(.bold)).monospacedDigit()
+                            .foregroundStyle(dist.there ? Palette.link : Palette.ink)
+                            .lineLimit(1).fixedSize().layoutPriority(1)
+                    }
+                }
             }
+        }
+        .onReceive(state.location.$here) { here = $0 }
+        .task(id: "\(showsDistance)|\(scenePhase == .active)|\(site?.id ?? "")") {
+            if showsDistance, scenePhase == .active { await state.location.glance() }
         }
         .fullScreenCover(isPresented: $fullscreen) {
             NavigationStack {

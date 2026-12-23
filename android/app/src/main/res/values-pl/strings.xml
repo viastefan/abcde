@@ -247,7 +247,7 @@
     <string name="location_allow">Zezwól na lokalizację</string>
     <string name="location_decline">Kontynuuj bez lokalizacji</string>
     <string name="location_setting">Lokalizacja</string>
-    <string name="location_setting_hint">Lokalizacja jest zapisywana tylko na początku i na końcu zmiany, nigdy w tle.</string>
+    <string name="location_setting_hint">Lokalizacja jest zapisywana tylko na początku i na końcu zmiany, nigdy w tle. Odległość do obiektu w „Dziś” widzisz tylko ty.</string>
     <string name="tasks_empty_title">Brak zadań</string>
     <string name="tasks_empty_text">Gdy kierownik coś ci przydzieli, pojawi się tutaj.</string>
     <string name="tasks_earlier">Zaległe</string>

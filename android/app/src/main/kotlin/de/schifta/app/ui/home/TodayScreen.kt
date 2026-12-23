@@ -89,6 +89,7 @@ import de.schifta.app.ui.web.Area
 import kotlinx.coroutines.delay
 import java.util.Locale
 import androidx.compose.runtime.produceState
+import androidx.lifecycle.repeatOnLifecycle
 
 @Composable
 fun appLocale(): Locale =
@@ -314,6 +315,24 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     val startsIn = next?.takeIf { it.place.equals(chosen, ignoreCase = true) }?.let { minutesBetween(clock, it.startTime) ?: minutesBetween(it.startTime, clock)?.let { late -> -late } ?: 0 }?.takeIf { it in -5..720 }
     // Räume des gezeigten Objekts nach Priorität, für „Zuerst dran" in der Karte.
     val roomsOf by produceState<de.schifta.app.core.RoomsTodaySite?>(null, chosen) { value = chosen?.let { vm.roomsToday(it) } }
+    // Entfernung zum gewählten Objekt: ein Blick je Öffnen der App, nur mit erteilter Erlaubnis (es wird nie gefragt),
+    // gerechnet auf dem Gerät. Nichts davon geht an den Server.
+    val chosenSite = company?.company?.sites.orEmpty().firstOrNull { it.name.equals(chosen, ignoreCase = true) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    val distanceM by produceState<Double?>(null, chosenSite?.name, chosenSite?.lat, chosenSite?.lng) {
+        value = null
+        val lat = chosenSite?.lat
+        val lng = chosenSite?.lng
+        if (lat == null || lng == null || (lat == 0.0 && lng == 0.0)) return@produceState
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+            val p = if (vm.location.hasPermission()) vm.location.current(4000) else null
+            value = p?.takeIf { (it.accuracy ?: 0.0) <= 150 }?.let {
+                val out = FloatArray(1)
+                android.location.Location.distanceBetween(it.lat, it.lng, lat, lng, out)
+                out[0].toDouble()
+            }
+        }
+    }
     // Schicht starten fragt immer kurz nach (Stefan, 18.12.2026): Pop-up mittig, wie auf iPhone und Desktop.
     var askStart by rememberSaveable { mutableStateOf<String?>(null) }
     var locationBlocked by remember { mutableStateOf(false) }
@@ -359,6 +378,7 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
                     rooms = roomsOf?.takeIf { it.site.equals(chosen, ignoreCase = true) },
                     onRooms = onRooms,
                     startsIn = startsIn,
+                    distanceM = distanceM,
                     onStart = { start(chosen) },
                 )
                 else -> PrimaryButton(stringResource(R.string.choose_site), { pick = true })

@@ -14,6 +14,24 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
 
     @Published private(set) var status: CLAuthorizationStatus = .notDetermined
 
+    /// Letzter Blick für die Entfernung auf „Heute" („850 m entfernt"). Bleibt auf dem Gerät, wird nie gesendet.
+    @Published private(set) var here: CLLocation?
+
+    /// Ein Punkt für die Anzeige der Entfernung. Fragt nie nach der Erlaubnis: ohne sie bleibt die Zeile weg.
+    func glance() {
+        guard isAllowed else { here = nil; return }
+        if let last = manager.location, abs(last.timestamp.timeIntervalSinceNow) < 60, last.horizontalAccuracy >= 0, last.horizontalAccuracy <= 150 {
+            here = last
+            return
+        }
+        manager.requestLocation()
+    }
+
+    private func noteGlance(lat: Double, lng: Double, accuracy: Double) {
+        guard accuracy >= 0, accuracy <= 150 else { return }
+        here = CLLocation(coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lng), altitude: 0, horizontalAccuracy: accuracy, verticalAccuracy: -1, timestamp: Date())
+    }
+
     override init() {
         super.init()
         status = manager.authorizationStatus
@@ -72,6 +90,7 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
 
     private func authorizationChanged(_ current: CLAuthorizationStatus) {
         status = current
+        if !isAllowed { here = nil }
         if current != .notDetermined, let cont = authContinuation {
             authContinuation = nil
             cont.resume()
@@ -89,7 +108,10 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         let lng = location.coordinate.longitude
         let accuracy = location.horizontalAccuracy
         let simulated = location.sourceInformation?.isSimulatedBySoftware == true
-        Task { @MainActor in self.finishFix(lat: lat, lng: lng, accuracy: accuracy, simulated: simulated) }
+        Task { @MainActor in
+            self.noteGlance(lat: lat, lng: lng, accuracy: accuracy)
+            self.finishFix(lat: lat, lng: lng, accuracy: accuracy, simulated: simulated)
+        }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {

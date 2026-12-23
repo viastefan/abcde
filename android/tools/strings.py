@@ -372,10 +372,10 @@ S = {
     "location_decline": ["Ohne Standort fortfahren", "Continue without location", "Kontynuuj bez lokalizacji", "Продолжить без местоположения"],
     "location_setting": ["Standort", "Location", "Lokalizacja", "Местоположение"],
     "location_setting_hint": [
-        "Der Standort wird nur beim Start und beim Ende einer Schicht erfasst, nie im Hintergrund.",
-        "Location is only recorded when a shift starts and ends, never in the background.",
-        "Lokalizacja jest zapisywana tylko na początku i na końcu zmiany, nigdy w tle.",
-        "Местоположение записывается только в начале и в конце смены, никогда в фоне.",
+        "Der Standort wird nur beim Start und beim Ende einer Schicht erfasst, nie im Hintergrund. Die Entfernung zum Objekt auf „Heute“ siehst nur du.",
+        "Location is only recorded when a shift starts and ends, never in the background. Only you see the distance to the site on “Today”.",
+        "Lokalizacja jest zapisywana tylko na początku i na końcu zmiany, nigdy w tle. Odległość do obiektu w „Dziś” widzisz tylko ty.",
+        "Местоположение записывается только в начале и в конце смены, никогда в фоне. Расстояние до объекта в разделе «Сегодня» видишь только ты.",
     ],
 
     # ── Aufgaben ────────────────────────────────────────────────────────

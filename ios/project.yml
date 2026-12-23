@@ -31,7 +31,7 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         NSCameraUsageDescription: "Stundello braucht die Kamera nur, wenn du einen Moment oder eine Kontrolle mit Foto festhalten möchtest."
         NSPhotoLibraryUsageDescription: "Stundello braucht Zugriff auf deine Fotos nur, wenn du ein Bild zu einem Moment oder einer Kontrolle hinzufügen möchtest."
-        NSLocationWhenInUseUsageDescription: "Stundello erfasst deinen Standort nur beim Start und Ende einer Schicht und bei Momenten, denen du ihn ausdrücklich hinzufügst — so steht der Einsatzort mit auf dem Bericht."
+        NSLocationWhenInUseUsageDescription: "Stundello nutzt deinen Standort, wenn du eine Schicht startest oder beendest oder ihn selbst teilst, und zeigt dir bei „Heute“ die Entfernung zum Objekt. So steht der Einsatzort bei deiner Arbeitszeit. Es gibt keine Ortung im Hintergrund."
         NSMicrophoneUsageDescription: "Stundello nutzt das Mikrofon nur, wenn du mit Aven sprichst oder im Chat eine Sprachnachricht aufnimmst."
         NSSpeechRecognitionUsageDescription: "Damit Aven versteht, was du sagst, wandelt Apple deine Worte in Text um."
         UISupportedInterfaceOrientations:
