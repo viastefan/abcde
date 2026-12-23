@@ -150,3 +150,10 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - „Zuerst dran" in der Schicht-Karte funktioniert (im Simulator gesehen); gestern fehlte es nur im kaputten Demo-Raum.
 - Android: „Zuerst dran" in der Karte „Nächste Schicht" (`RoomChips`, `/api/rooms?today=1&only=`), „Woanders starten" als graue Taste, Schnellzugriff als Kapseln. Bau grün, auf keinem Gerät gesehen.
 - Offen: Android „alles erledigt", Beginn-Zeile, Route und „Standort im Einsatz"; Entfernung zum Objekt in der Schicht-Karte; erster App-Bildschirm; eigener Abschnitt für Beanstandungen im Kern-Test.
+
+## Stand 23.12.2026 nachmittags
+
+- Android nachgezogen: „Zuerst dran" in der Schicht-Karte, Zeile „Beginnt in …", Zustand „Alles erledigt" (`DayDoneCard`), „Woanders starten" als Taste, Schnellzugriff als Kapseln, „Standort im Einsatz" unter den laufenden Personen der Leitung (`LiveWhereNote`). Bau grün, auf keinem Gerät gesehen.
+- Kern-Test: Abschnitt 66b für Beanstandungen (9 Schritte), alles grün.
+- Bewusst nicht gebaut: Entfernung zum Objekt in der Schicht-Karte. Die App verspricht (Hinweis zur Standort-Freigabe), den Standort nur bei Start und Ende einer Schicht zu erfassen; eine Entfernung auf „Heute" bräuchte ihn laufend. Erst mit Stefans Entscheidung.
+- Offen: erster App-Bildschirm; eigener Hinweis-Typ für Beanstandungen; Geräte-Durchgang iPhone und Android (hell und dunkel); Emulator-Tests 26/30/34.
