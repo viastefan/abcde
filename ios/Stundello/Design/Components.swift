@@ -429,12 +429,14 @@ struct RowLabel: View {
     var tint: Color = Palette.ink
     var showsChevron: Bool = false
     var badge: Int = 0
+    /// Zeichen aus dem Satz direkt („i3d-…"), wenn es kein System-Symbol dafür gibt (Schnellzugriff als Liste).
+    var image: String? = nil
 
     var body: some View {
         HStack(spacing: 14) {
             // 3D-Zeichen wie im Web, wo es eines gibt (14.12.2026);
             // sonst das System-Symbol.
-            if let image = RowLabel.image3D[symbol] {
+            if let image = image ?? RowLabel.image3D[symbol] {
                 Image(image)
                     .resizable()
                     .scaledToFit()
