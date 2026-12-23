@@ -101,7 +101,6 @@ export default function HeroStory() {
   return (
     <div className="hero-stage">
     <section className="hero-ap hero-top hero-center relative mx-auto w-full max-w-[1220px] px-6 pb-10 pt-14 sm:px-10 lg:px-16">
-      <div className="hero-auftakt" aria-hidden><Iris size={96} tone="blau" state="generating" /><span>{t("site.ah.z1")}</span></div>
       <h1 className="hero-h1 hero-ap-h1 hero-one text-ink">
         {lines.map((l, i) => (
           <span key={i} className="hl">{i === 1 ? <ZeileMitBuendel l={l} de={lang === "de"} /> : <>{l}{" "}</>}</span>

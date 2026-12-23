@@ -8738,3 +8738,85 @@ html:not(#_):not(#__):not(#___):not(#____) .site-scope main .gr-day li > .si { a
 /* Zeichen im Funktionen- und Ressourcen-Menü: Kachel 32 px, ohne den alten Rahmen */
 html:not(#_):not(#__):not(#___):not(#____) .site-scope header .dd-si { display: grid !important; place-items: center; width: 32px !important; height: 32px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; flex: none; }
 html:not(#_):not(#__):not(#___):not(#____) .site-scope header .dd-si .si { width: 32px !important; height: 32px !important; }
+
+/* ===== 23.12. 11:27 Stefan: Preise und Kontakt in der ruhigen Linie. Helle Karten, kein gefülltes Dunkelblau, Ecken 12 px ===== */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-karte { border-radius: 12px !important; border: 1px solid var(--sx-line) !important; background: var(--sx-card) !important; background-image: none !important; color: var(--sx-ink) !important; box-shadow: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-karte::before, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-karte::after { display: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-karte :is(h3, p, b, span, small, li) { color: var(--sx-ink) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-karte :is(.ps-claim, .ps-preis span, .ps-summe span, .ps-summe small, .ps-liste li) { color: var(--sx-mut) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-karte .ps-summe { border-color: var(--sx-line) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-karte .ps-liste svg, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-karte .ps-liste svg * { stroke: #1f6bff !important; color: #1f6bff !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-karte .ps-chip { background: rgba(31,107,255,.09) !important; color: #1f6bff !important; box-shadow: none !important; border-radius: 8px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-karte .ps-cta { background: #eef1f6 !important; color: #0d1742 !important; border-radius: 12px !important; box-shadow: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-karte.is-top { border-color: #1f6bff !important; box-shadow: 0 0 0 1px #1f6bff, 0 26px 50px -32px rgba(31,107,255,.5) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-karte.is-top .ps-cta { background: #0d1742 !important; color: #fff !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-karte .ps-cta { background: rgba(255,255,255,.1) !important; color: #fff !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-karte.is-top .ps-cta { background: #fff !important; color: #0d1742 !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-karte .ps-chip { background: rgba(96,140,255,.2) !important; color: #9db9ff !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-garantie { border: 1px solid var(--sx-line); border-radius: 12px !important; color: var(--sx-ink) !important; background: linear-gradient(135deg, #edf1fb 0%, #f7f9fd 55%, #e9eefa 100%) !important; box-shadow: none !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-garantie { background: linear-gradient(135deg, #141b36, #0e1430) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-garantie h2 { color: var(--sx-ink) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-garantie p { color: var(--sx-mut) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-garantie li { color: var(--sx-ink) !important; border-color: var(--sx-line) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-garantie li :is(b, span) { color: var(--sx-ink) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-garantie svg, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .ps-garantie svg * { stroke: #1f6bff !important; color: #1f6bff !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(.ps-steuer, .ps-r3 > article) { border-radius: 12px !important; }
+/* Kontakt */
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .kf { border-radius: 12px !important; border: 1px solid var(--sx-line); background: var(--sx-box) !important; box-shadow: none !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .kf-wahl button { height: 40px; padding: 0 14px; border-radius: 10px !important; font-size: 15px; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .kf-feld :is(input, textarea) { border-radius: 10px !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .kf-senden { border-radius: 12px !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .kw-k { border-radius: 12px !important; border: 1px solid var(--sx-line) !important; background: var(--sx-card) !important; color: var(--sx-ink) !important; box-shadow: none !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .kw-k .kw-t { color: var(--sx-ink) !important; } html:not(#_):not(#__):not(#___):not(#____) .site-scope main .kw-k .kw-p { color: var(--sx-mut) !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .kw-k.kw-haupt { border-color: #1f6bff !important; box-shadow: 0 0 0 1px #1f6bff !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .kw-k.kw-haupt svg { color: #1f6bff; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .kw-passt { border: 1px solid var(--sx-line); border-radius: 12px !important; color: var(--sx-ink) !important; background: linear-gradient(135deg, #edf1fb 0%, #f7f9fd 55%, #e9eefa 100%) !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____) .site-scope main .kw-passt { background: linear-gradient(135deg, #141b36, #0e1430) !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .kw-passt h3 { color: var(--sx-ink) !important; } html:not(#_):not(#__):not(#___):not(#____) .site-scope main .kw-passt p { color: var(--sx-mut) !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .kw-go { border-radius: 12px !important; background: #0d1742 !important; color: #fff !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____) .site-scope main .kw-go { background: #fff !important; color: #0d1742 !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .kw-fakten > * { border-radius: 12px !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .orte-karte { border-radius: 12px !important; box-shadow: none !important; border: 1px solid var(--sx-line); }
+
+/* Stadt-Seiten im Bild der Wissen-Beiträge */
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-bildzeile { max-width: 960px; margin: 8px auto 0 !important; font-size: 13px !important; line-height: 18px !important; color: var(--sx-soft) !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-text .bga-tipp { margin-top: 16px !important; padding: 14px 16px; border-radius: 12px; background: rgba(31,107,255,.07); }
+html.dark:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-text .bga-tipp { background: rgba(96,140,255,.16); }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-text .bga-tipp b { font-weight: 600 !important; color: var(--sx-ink) !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-text ul.bga-tage { gap: 2px; margin-top: 14px !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-text ul.bga-tage li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 8px 12px !important; border-radius: 8px; font-size: 16px !important; line-height: 24px !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-text ul.bga-tage li::before { content: none; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-text ul.bga-tage li:nth-child(odd) { background: var(--sx-box); }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-text ul.bga-tage li b { font-weight: 500 !important; color: var(--sx-ink) !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-text ul.bga-tage li span { flex: none; font-size: 15px; color: var(--sx-mut); white-space: nowrap; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-los-acts { display: flex; flex-wrap: wrap; gap: 8px; flex: none; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-zweit { display: inline-flex; align-items: center; height: 48px; padding: 0 20px; border-radius: 12px; background: var(--sx-card); border: 1px solid var(--sx-line); color: var(--sx-ink) !important; font-size: 15px; line-height: 20px; font-weight: 600; text-decoration: none; outline: none; white-space: nowrap; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-mehr .st-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-mehr .st-chips a { display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border: 0; border-radius: 10px !important; background: rgba(13,23,66,.05); color: var(--sx-ink) !important; font-size: 15px !important; font-weight: 500 !important; text-decoration: none; }
+html.dark:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-mehr .st-chips a { background: rgba(255,255,255,.08); }
+@media (max-width: 760px) { html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-los-acts > * { flex: 1 1 auto; justify-content: center; } }
+/* Docs: Kopf mittig wie die Suche, Zeichen ohne doppelte Kachel, Ecken 12 px */
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .dn-col :is(i, .dn-col-ic):has(> .si) { background: none !important; box-shadow: none !important; padding: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(.dn-col, .dn-tile, .dh-search) { border-radius: 12px !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main.dn-home .dn-h1 { text-align: center !important; margin-left: auto !important; margin-right: auto !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main.dn-home .dn-col-ic { background: none !important; box-shadow: none !important; padding: 0 !important; border: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main.dn-home .dn-col { border-radius: 12px !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main.dn-home .dn-n { text-align: center !important; margin-left: auto !important; margin-right: auto !important; }
+
+/* ===== 23.12. 11:44 Stefan: Untermenüs am Handy wie im Vorbild. Abschnitts-Titel, Zeichen, Titel und Beschreibung ===== */
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-sub > div { display: block; grid-template-columns: none; background: none; border-radius: 0; padding: 0 0 0 4px; margin: 0; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-g.is-auf .smx-sub > div { padding: 0 0 10px 4px; margin: 0; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-l { margin: 14px 0 6px 8px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: #8b94a6; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-teil:first-child .smx-l { margin-top: 4px; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-sub a.smx-u { display: grid !important; grid-template-columns: 44px minmax(0, 1fr); align-items: center; column-gap: 14px; min-height: 60px; padding: 8px !important; border-radius: 12px !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-u > span:last-child { display: block; min-width: 0; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-u b { display: block; font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -.01em; color: var(--color-ink, #0d1742); }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-u small { display: block; margin-top: 1px; font-size: 14px; line-height: 20px; font-weight: 400; color: #6b7588; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.dark:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-u small { color: rgba(255,255,255,.62); }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-menu .smx-sub a.smx-u.is-hier b { color: #1f6bff; }
+/* Text im Menschen-Abschnitt dünner: das alte feste Gewicht (700) ist weg, jetzt 500 wie eine ruhige Lesezeile */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .welt-kasten .welt-big, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .welt-kasten .welt-big :is(span, b) { font-variation-settings: normal !important; font-weight: 500 !important; -webkit-text-stroke: 0 !important; }
+
+/* ===== 23.12. 11:45 Stefan: kein "Hallo, ich bin Aven" mehr vor der Überschrift. Die Überschrift steht sofort da ===== */
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .hero-stage .hero-auftakt { display: none !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .hero-stage :is(.hero-ap-h1, .hero-sub, .hero-ap-links, .hero-more) { animation: none !important; }

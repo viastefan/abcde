@@ -91,7 +91,10 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
   // Handy-Menü: welche Gruppe aufgeklappt ist. Schließt das Menü, klappt sie wieder zu.
   const [mAuf, setMAuf] = useState<"f" | "r" | null>(null);
   useEffect(() => { if (!open) setMAuf(null); }, [open]);
-  const menueGruppe = (id: "f" | "r", titel: string, punkte: { href: string; k: string }[]) => (
+  // Untermenü am Handy (Stefan, 23.12.2026, Vorbild Superchat): Abschnitts-Titel in Versalien, darunter Zeilen mit
+  // demselben Zeichen wie am Rechner, Titel und einer Zeile Beschreibung.
+  type MPunkt = { href: string; k: string; d?: string; ico: string };
+  const menueGruppe = (id: "f" | "r", titel: string, teile: { l: string; p: MPunkt[] }[]) => (
     <div key={id} className={`smx-g${mAuf === id ? " is-auf" : ""}`}>
       <button type="button" className="smx-z" aria-expanded={mAuf === id} onClick={() => setMAuf((v) => (v === id ? null : id))}>
         <span>{titel}</span>
@@ -99,13 +102,22 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
       </button>
       <div className="smx-sub">
         <div>
-          {punkte.map((u) => (
-            <Link key={u.href} href={u.href} tabIndex={mAuf === id ? 0 : -1} className={pathname === u.href ? "is-hier" : ""}>{t(u.k)}</Link>
+          {teile.map((te) => (
+            <div key={te.l} className="smx-teil">
+              <p className="smx-l">{t(te.l)}</p>
+              {te.p.map((u) => (
+                <Link key={u.href} href={u.href} tabIndex={mAuf === id ? 0 : -1} className={`smx-u${pathname === u.href ? " is-hier" : ""}`}>
+                  <SiteIcon name={u.ico} size={44} />
+                  <span><b>{t(u.k)}</b>{u.d && <small>{t(u.d)}</small>}</span>
+                </Link>
+              ))}
+            </div>
           ))}
         </div>
       </div>
     </div>
   );
+  const RES_ZEICHEN: Record<string, string> = { "/blog": "dokumente", "/docs": "vertrag", "/ablauf": "uhr", "/faq": "wunsch", "/vergleich": "preise", "/daten": "schluessel", "/wechsel": "freigabe", "/berufe": "team" };
 
   // Ganz oben auf der Startseite strahlt der Verlauf voll, danach wird er etwas tiefer (verlauf.css).
   useEffect(() => {
@@ -307,8 +319,12 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
           ) : (
             <nav className="smx" aria-label={t("site.nav.menu")}>
               {SITE_NAV.map((n) =>
-                (n.href as string) === "/funktionen" ? menueGruppe("f", t(navKey(n.href)), [...FUNKTIONEN_SUB].sort((x, y) => x.g - y.g).map((u) => ({ href: u.href, k: u.key })))
-                : (n.href as string) === "/faq" ? menueGruppe("r", t("site.rs.t"), [...RES_LINK, ...RES_BILD, ...RES_ICON.filter((u) => u.href !== "/kontakt")].map((u) => ({ href: u.href, k: u.k })))
+                (n.href as string) === "/funktionen" ? menueGruppe("f", t(navKey(n.href)), [1, 2].map((g) => ({ l: `site.dd.g${g}`, p: FUNKTIONEN_SUB.filter((u) => u.g === g).map((u) => ({ href: u.href, k: u.key, d: u.d, ico: u.ico })) })))
+                : (n.href as string) === "/faq" ? menueGruppe("r", t("site.rs.t"), [
+                    { l: "site.rs.g1", p: RES_BILD.map((u) => ({ href: u.href, k: u.k, d: u.d, ico: RES_ZEICHEN[u.href] ?? "dokumente" })) },
+                    { l: "site.rs.g2", p: RES_LINK.map((u) => ({ href: u.href, k: u.k, ico: RES_ZEICHEN[u.href] ?? "dokumente" })) },
+                    { l: "site.rs.g3", p: RES_ICON.filter((u) => u.href !== "/kontakt").map((u) => ({ href: u.href, k: u.k, d: u.d, ico: u.ico })) },
+                  ])
                 : (
                   <Link key={n.href} href={n.href} className={`smx-z${pathname === n.href ? " is-hier" : ""}`} aria-current={pathname === n.href ? "page" : undefined}>
                     {t(navKey(n.href))}
