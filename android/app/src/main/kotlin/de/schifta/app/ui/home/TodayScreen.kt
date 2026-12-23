@@ -89,7 +89,6 @@ import de.schifta.app.ui.web.Area
 import kotlinx.coroutines.delay
 import java.util.Locale
 import androidx.compose.runtime.produceState
-import androidx.compose.ui.res.painterResource
 
 @Composable
 fun appLocale(): Locale =
