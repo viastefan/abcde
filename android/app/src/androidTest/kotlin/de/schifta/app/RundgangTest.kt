@@ -411,7 +411,14 @@ class RundgangTest {
         row.click()
         Thread.sleep(2_500)
         photo("$prefix-gespraech")
-        find(s(R.string.rules_ok), 5_000)?.click()
+        // „Einverstanden" antippen, bis die Regeln wirklich weg sind: ein Tipp mitten im Aufbau geht ins Leere,
+        // dann liegt die Karte über dem Eingabefeld und „Senden" fehlt (Android 11, 23.12.2026).
+        if (find(s(R.string.rules_ok), 5_000) != null) {
+            repeat(4) {
+                look(s(R.string.rules_ok))?.let { runCatching { it.click() } } ?: return@repeat
+                Thread.sleep(1_500)
+            }
+        }
         val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 15_000)
         if (field == null) {
             problems += "$prefix: kein Eingabefeld"
