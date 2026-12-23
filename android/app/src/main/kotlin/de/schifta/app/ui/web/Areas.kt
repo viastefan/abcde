@@ -51,7 +51,7 @@ enum class Area(
     companion object {
         /** Gruppen der Übersicht: Überschrift und Bereiche. */
         val groups: List<Pair<Int, List<Area>>> = listOf(
-            R.string.group_work to listOf(OBJECTS, WALK, INSPECTIONS, COMPLAINTS, KEYS, DEVICES, MATERIALS, FORMS, INCIDENTS),
+            R.string.group_work to listOf(OBJECTS, WALK, INSPECTIONS, KEYS, DEVICES, MATERIALS, FORMS, INCIDENTS, COMPLAINTS),
             R.string.group_team to listOf(APPROVALS, PLANNING, ABSENCES, EARNINGS, LEARN, PROGRESS),
             R.string.group_office to listOf(MARKET, CONTRACTS, INVOICES, DOCUMENTS, PROTOCOL, COMPANY),
         )
