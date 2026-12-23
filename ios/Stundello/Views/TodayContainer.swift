@@ -451,11 +451,13 @@ struct TodayContainer: View {
                 } else {
                     Text(T("Heute")).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
                 }
-                Text(Fmt.dayLong(Date())).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
+                // Das Datum bricht nie um (23.12.2026: „Mittwoch, 23." und „Dezember" standen untereinander, weil der Zähler daneben Platz nahm).
+                Text(Fmt.dayLong(Date())).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
             }
-            Spacer()
+            .layoutPriority(1)
+            Spacer(minLength: 8)
             if entries.count > 1, !allDone {
-                Text(T("%d von %d erledigt", doneCount, entries.count)).font(Typo.strong).foregroundStyle(Palette.soft)
+                Text(T("%d von %d erledigt", doneCount, entries.count)).font(Typo.small.weight(.bold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
             }
             Button { Haptics.tap(); state.openPlan() } label: {
                 Image(systemName: "calendar").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
