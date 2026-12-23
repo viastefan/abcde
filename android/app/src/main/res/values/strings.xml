@@ -97,6 +97,16 @@
     <string name="area_incidents">Unfall melden</string>
     <string name="area_complaints">Beanstandungen</string>
     <string name="first_up">Zuerst dran</string>
+    <string name="lw_away">Nicht am Objekt</string>
+    <string name="lw_start_away">Start nicht am Objekt</string>
+    <string name="lw_far">%1$s entfernt</string>
+    <string name="lw_since">seit %1$s Uhr</string>
+    <string name="lw_here">Am Objekt</string>
+    <string name="lw_why_consent">Live-Standort ist nicht freigegeben.</string>
+    <string name="lw_why_optin">Freigegeben. Zustimmung in der App fehlt noch.</string>
+    <string name="lw_why_hidden">Die Person zeigt ihren Standort niemandem.</string>
+    <string name="lw_why_stale">Seit über 5 Minuten kein Signal.</string>
+    <string name="lw_allow">Live-Standort freigeben</string>
     <string name="day_done">Alles erledigt</string>
     <string name="day_reported">an die Leitung gemeldet</string>
     <string name="starts_in">Beginnt in %1$s</string>
