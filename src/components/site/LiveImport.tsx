@@ -1,5 +1,6 @@
 "use client";
 
+import SiteIcon from "@/components/site/SiteIcon";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import { prefersReducedMotion, useInView } from "./useInView";
@@ -80,8 +81,7 @@ export default function LiveImport() {
             }}
             className={`li-kind ${kind === x.k ? "is-on" : ""}`}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/icons3d/${x.icon}.png`} alt="" aria-hidden />
+            <SiteIcon name={x.icon} size={30} />
             <span>{t(`site.wx.import.${x.k}`)}</span>
           </button>
         ))}

@@ -1,3 +1,4 @@
+import SiteIcon from "@/components/site/SiteIcon";
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
@@ -85,8 +86,7 @@ export default async function WechselPage() {
           <div className="wx-cards is-3 mt-12">
             {MOVES.map((m) => (
               <article key={m.k} className="wx-card">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/icons3d/${m.icon}.png`} alt="" aria-hidden />
+                <SiteIcon name={m.icon} size={44} />
                 <h3>{t(`site.wx.moves.${m.k}.h`)}</h3>
                 <p>{t(`site.wx.moves.${m.k}.p`)}</p>
               </article>

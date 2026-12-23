@@ -1,3 +1,4 @@
+import SiteIcon from "@/components/site/SiteIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
@@ -318,8 +319,7 @@ export default function FunktionenPage() {
               { ic: "team", t: "Rangliste nur auf Wunsch", d: "Standardmäßig aus." },
             ].map((c) => (
               <article key={c.t} className="sbn-karte">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/icons3d/bunt/${c.ic}.png`} alt="" width={48} height={48} loading="lazy" />
+                <SiteIcon name={c.ic} size={44} />
                 <h3>{c.t}</h3>
                 <p>{c.d}</p>
               </article>

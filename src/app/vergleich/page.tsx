@@ -1,3 +1,4 @@
+import SiteIcon from "@/components/site/SiteIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
@@ -79,8 +80,7 @@ export default function VergleichPage() {
             <div className="sbn-k3">
               {GRUENDE.map(([ic, t, p]) => (
                 <article key={t} className="sbn-karte">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/icons3d/${ic}.png`} alt="" width={40} height={40} loading="lazy" />
+                  <SiteIcon name={ic} size={44} />
                   <h3>{t}</h3><p>{p}</p>
                 </article>
               ))}

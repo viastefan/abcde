@@ -1,3 +1,4 @@
+import SiteIcon from "@/components/site/SiteIcon";
 import SiteBento from "@/components/site/SiteBento";
 import { SbnKopf, SbnMehr } from "@/components/site/SeitenTeile";
 import type { Metadata } from "next";
@@ -96,15 +97,13 @@ export default function ReinigungPage() {
             <div className="sbn-k3 rgn-k">
               {blocks.map((b) => (
                 <article key={b.title} className="sbn-karte">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/icons3d/${b.ic}.png`} alt="" width={48} height={48} loading="lazy" />
+                  <SiteIcon name={b.ic} size={44} />
                   <h3>{b.title}</h3>
                   <p>{b.text}</p>
                 </article>
               ))}
               <article className="sbn-karte rgn-breit">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/icons3d/geld.png" alt="" width={48} height={48} loading="lazy" />
+                <SiteIcon name="geld" size={44} />
                 <h3>Stundenzettel &amp; Lohn-Export</h3>
                 <p>Zeiten stehen automatisch im Stundenzettel. Der Lohn-Export mit Zuschlägen bereitet alles fürs Lohnbüro vor, aufgeschlüsselt und versandfertig.</p>
               </article>

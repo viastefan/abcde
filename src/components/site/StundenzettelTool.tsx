@@ -64,6 +64,7 @@ export default function StundenzettelTool() {
         <button className="sz-btn alt" onClick={csv}>Für Excel laden</button>
       </div>
       <div className="sz-head">Stundenzettel {MONTHS[month]} {year}{name && ` · ${name}`}{site && ` · ${site}`}</div>
+      <div className="sz-tab">
       <table>
         <thead><tr><th>Datum</th><th>Tag</th><th>Beginn</th><th>Ende</th><th>Pause</th><th>Stunden</th><th>Bemerkung</th></tr></thead>
         <tbody>
@@ -71,6 +72,7 @@ export default function StundenzettelTool() {
           <tr><th colSpan={5}>Summe</th><td /><td /></tr>
         </tbody>
       </table>
+      </div>
       <div className="sz-sign"><span>Unterschrift Mitarbeiter</span><span>Unterschrift Leitung</span></div>
     </div>
   );

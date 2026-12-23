@@ -1,5 +1,6 @@
 "use client";
 
+import SiteIcon from "@/components/site/SiteIcon";
 import SiteCodeJoin from "./site/SiteCodeJoin";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -179,8 +180,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                         <p className="nav-mg-l">{t(`site.dd.g${g}`)}</p>
                         {FUNKTIONEN_SUB.filter((u) => u.g === g).map((u) => (
                           <Link key={u.href} href={u.href} prefetch role="menuitem" onClick={() => setDdOffen(false)} className={pathname === u.href ? "is-hier" : ""}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <i><img src={`/icons3d/${u.ico}.png`} alt="" width={22} height={22} draggable={false} /></i>
+                            <i className="dd-si"><SiteIcon name={u.ico} size={32} /></i>
                             <span><b>{t(u.key)}</b><small>{t(u.d)}</small></span>
                           </Link>
                         ))}
@@ -223,8 +223,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                       <p className="nav-mg-l">{t("site.rs.g3")}</p>
                       {RES_ICON.map((u) => (
                         <Link key={u.href} href={u.href} prefetch role="menuitem" onClick={() => setResOffen(false)} className={pathname === u.href ? "is-hier" : ""}>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <i><img src={`/icons3d/${u.ico}.png`} alt="" width={22} height={22} draggable={false} /></i>
+                          <i className="dd-si"><SiteIcon name={u.ico} size={32} /></i>
                           <span><b>{t(u.k)}</b><small>{t(u.d)}</small></span>
                         </Link>
                       ))}

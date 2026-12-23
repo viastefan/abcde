@@ -5562,3 +5562,6 @@ p.text-danger:not(.is-plain)::before, .err-box::before { content: ""; flex: none
 }
 /* Anmeldung am Rechner im Maßsystem der Website: 12er-Ecken statt Pillen */
 @media (min-width: 900px) { html:not(#_):not(#__) .au-root .au-field input { border-radius: 12px !important; } html:not(#_):not(#__) .au-root .au-primary, html:not(#_):not(#__) .au-root .au-social { border-radius: 12px !important; } }
+
+/* Anmelden und Registrieren: Überschrift auch am Handy im ruhigen Gewicht (Stefan, 23.12.2026) */
+html:not(#_):not(#__):not(#___) .au-root .au-title, html:not(#_):not(#__):not(#___) .au-root .au-title * { font-weight: 560 !important; letter-spacing: -.03em !important; }

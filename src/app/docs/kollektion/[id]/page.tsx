@@ -1,3 +1,4 @@
+import SiteIcon from "@/components/site/SiteIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -61,8 +62,7 @@ export default async function DocsKollektionPage({
 
         <div className="dn-koll-head">
           <span className="dn-koll-ic">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/icons3d/dunkel/${ICO[group.id] ?? "home"}.png`} alt="" width={58} height={58} draggable={false} />
+            <SiteIcon name={ICO[group.id] ?? "home"} size={52} />
           </span>
           <div className="dn-koll-tx">
             <h1 className="dn-koll-h1">{group.title}</h1>

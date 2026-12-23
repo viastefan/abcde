@@ -1,3 +1,4 @@
+import SiteIcon from "@/components/site/SiteIcon";
 import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -43,8 +44,7 @@ export default function DocsPage() {
           {DOC_GROUPS.map((g) => (
             <Link key={g.id} href={`/docs/kollektion/${g.id}`} className="dn-col">
               <span className="dn-col-ic">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/icons3d/dunkel/${ICO[g.id] ?? "home"}.png`} alt="" width={44} height={44} draggable={false} />
+                <SiteIcon name={ICO[g.id] ?? "home"} size={44} />
               </span>
               <span className="dn-col-tx">
                 <span className="dn-col-t">{g.title}</span>

@@ -1,3 +1,4 @@
+import SiteIcon from "@/components/site/SiteIcon";
 import { SbnKopf, SbnMehr } from "@/components/site/SeitenTeile";
 import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
@@ -138,14 +139,12 @@ export default function KonnektorenPage() {
             <h2>Deine Regeln. <span className="mpn-soft">Deine Schlüssel.</span></h2>
             <div className="sbn-k3 kon-zwei">
               <article className="sbn-karte">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/icons3d/bunt/schluessel.png" alt="" width={48} height={48} loading="lazy" />
+                <SiteIcon name="schluessel" size={44} />
                 <h3>Eigener KI-Schlüssel (BYOK)</h3>
                 <p>Für den eingebauten Assistenten kannst du in den Einstellungen deinen eigenen Anthropic-Schlüssel hinterlegen. Dann läuft die App-KI über dein Konto. Der Schlüssel wird serverseitig verwahrt und nie im Klartext angezeigt.</p>
               </article>
               <article className="sbn-karte">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/icons3d/bunt/kontrolle.png" alt="" width={48} height={48} loading="lazy" />
+                <SiteIcon name="kontrolle" size={44} />
                 <h3>Sicher per Design</h3>
                 <p>Deine KI darf, was du darfst, nicht mehr. Widerruf mit einem Klick in den Einstellungen, ab dann ist die Verbindung getrennt. Jede Werkzeug-Aktion wird protokolliert und ist fälschungssicher verkettet.</p>
               </article>

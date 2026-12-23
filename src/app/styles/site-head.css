@@ -8641,3 +8641,100 @@ html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bgl-erst em { margi
   html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bgl-themen { gap: 6px; margin-bottom: 18px; }
 }
 html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga h1, html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-text h2, html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bgk b, html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bgl-erst b { -webkit-hyphens: manual !important; hyphens: manual !important; overflow-wrap: break-word; }
+
+/* ===== 23.12. 10:04 Stefan: Fehlerliste und neue Zeichen ===== */
+/* Zeichen der Website: Linie in zart getönter Kachel, sechs leise Töne */
+.site-scope .si { display: inline-grid; place-items: center; flex: none; background: var(--si-b); color: var(--si-f); line-height: 0; }
+.site-scope .si svg { display: block; }
+.site-scope .si.t-blau { --si-b: #e9f0ff; --si-f: #1f5fe0; } .site-scope .si.t-gruen { --si-b: #e5f4ee; --si-f: #12805c; } .site-scope .si.t-violett { --si-b: #eeeafe; --si-f: #6a47d6; }
+.site-scope .si.t-bernstein { --si-b: #faf0dc; --si-f: #a2660a; } .site-scope .si.t-rose { --si-b: #fceaed; --si-f: #c03752; } .site-scope .si.t-stahl { --si-b: #eceff5; --si-f: #3d4a63; }
+html.dark .site-scope .si.t-blau { --si-b: rgba(72,128,255,.2); --si-f: #9dbcff; } html.dark .site-scope .si.t-gruen { --si-b: rgba(38,180,130,.18); --si-f: #7fdcb9; } html.dark .site-scope .si.t-violett { --si-b: rgba(134,104,255,.22); --si-f: #c0b1ff; }
+html.dark .site-scope .si.t-bernstein { --si-b: rgba(226,160,50,.18); --si-f: #f0c377; } html.dark .site-scope .si.t-rose { --si-b: rgba(232,90,120,.18); --si-f: #f4a3b4; } html.dark .site-scope .si.t-stahl { --si-b: rgba(255,255,255,.1); --si-f: #c9d2e3; }
+/* Überschriften der Website nie automatisch trennen */
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(h1, h2, h3) { -webkit-hyphens: manual !important; hyphens: manual !important; overflow-wrap: break-word; }
+
+/* Stundenzettel: die Tabelle bleibt im Bild und lässt sich am Handy seitlich schieben */
+.site-scope .sz-tab { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; }
+@media print { .site-scope .sz-tab { overflow: visible; } }
+/* Konnektoren: Hinweis im Code-Kasten mit Innenrand */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kon-code > p { padding: 14px 24px 18px !important; margin: 0 !important; }
+/* Zeichen in Karten: Abstand zur Überschrift */
+.site-scope :is(.sbn-karte, .wx-card) > .si { margin-bottom: 14px; }
+
+/* Ein Schriftsystem: nichts im Fließbild der Website ist fetter als 600 (Stefan: „nicht so dick“). Liste aus der Messung vom 23.12.2026 über alle Seiten. */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .st-days b,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main a.site-btn,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .uz-cell em,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main span.dn-col-t,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kt-b b,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sz-tab th,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main span.orte-name,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .bt-vis b,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .gr-day time,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .uz-row b,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .bt-push b,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main time.kt-zeit,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main span.kt-frei,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main span.kw-t,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .gr-law b,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .gr-law a,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .ps-preis b,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main a.ps-cta,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kw-fakten b,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main b.uz-lab,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .li-kind span,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .gr-facts b,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main a.hero-ap-btn,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .bt-ort b,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .bt-vertrag b,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .ps-summe b,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main a.site-arrow-link,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .store-badge b,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main button.sz-btn,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .st-acts a,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main a.site-bar-link,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main a.welt-link,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main button.ez-btn,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main p.afm-cap,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main span.ps-zahl,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main button.kf-senden,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main button.kw-go,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .dh-searchbtn kbd,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main button.bk-next,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .uz-c b,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .uz-done b,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .uz-done span,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main span.st-marker,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main a.is-main,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .gr-cta a,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main span.fa-t,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main div.sz-head,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .st-tip b,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nl-zeile button,
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main [class*="font-bold"],
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main [class*="font-extrabold"],
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main [class*="font-black"],
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main [class*="font-semibold"] { font-weight: 600 !important; font-variation-settings: normal !important; -webkit-text-stroke: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main p.finale-intro { font-weight: 550 !important; font-variation-settings: normal !important; letter-spacing: -.03em !important; }
+
+/* ===== Wechsel und Gebäudereinigung in die ruhige Linie: Ecken 12 px, kein gefülltes Blau, Fotos nicht riesig ===== */
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .wx-photo { max-width: 960px; margin-left: auto; margin-right: auto; border-radius: 12px !important; overflow: hidden; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .wx-photo img { display: block; width: 100%; height: clamp(220px, 30vw, 380px); object-fit: cover; object-position: 50% 28%; border-radius: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .wx-card { border-radius: 12px !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .li-kind .si, html:not(#_):not(#__):not(#___):not(#____) .site-scope main .uz-sum .si, html:not(#_):not(#__):not(#___):not(#____) .site-scope main .uz-row .si { flex: none; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(.gr-stage, .gr-photo, .lv-photo, .lv-photo img, .gr-arts li, .gr-law li, .gr-law article, .gr-facts > *) { border-radius: 12px !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .gr-mac { border-radius: 10px !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .gr-arts li h3 { color: #fff !important; font-weight: 600 !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .gr-arts li p { color: rgba(255,255,255,.88) !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .gr-proof { border-radius: 12px !important; border: 1px solid var(--sx-line); color: var(--sx-ink) !important; background: linear-gradient(135deg, #edf1fb 0%, #f7f9fd 55%, #e9eefa 100%) !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .gr-proof h2 { color: var(--sx-ink) !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .gr-proof p { color: var(--sx-mut) !important; font-weight: 400 !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .gr-proof picture { border-radius: 12px 12px 0 0 !important; box-shadow: 0 0 0 1px rgba(13,23,66,.06), 0 -14px 50px -18px rgba(13,23,66,.22) !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____) .site-scope main .gr-proof { background: linear-gradient(135deg, #141b36, #0e1430) !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(.gr-hero-t > p, .gr-day header p, .gr-law header p) { font-weight: 400 !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .gr-day li > .si { align-self: start; }
+@media (max-width: 760px) { html:not(#_):not(#__):not(#___):not(#____) .site-scope main .gr-hero-t h1 { max-width: none !important; font-size: 32px !important; } }
+
+/* Zeichen im Funktionen- und Ressourcen-Menü: Kachel 32 px, ohne den alten Rahmen */
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header .dd-si { display: grid !important; place-items: center; width: 32px !important; height: 32px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; flex: none; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope header .dd-si .si { width: 32px !important; height: 32px !important; }

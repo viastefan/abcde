@@ -1,5 +1,6 @@
 "use client";
 
+import SiteIcon from "@/components/site/SiteIcon";
 import Link from "next/link";
 import { useT } from "@/lib/i18n/client";
 
@@ -17,8 +18,7 @@ export default function SiteDaten() {
         <ul className="sdt-li">
           {[1, 2, 3].map((n) => (
             <li key={n}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <i><img src={`/icons3d/${["objekte", "dokumente", "zauber"][n - 1]}.png`} alt="" width={28} height={28} loading="lazy" /></i>
+              <SiteIcon name={["objekte", "dokumente", "schloss"][n - 1]} size={40} />
               <span><b>{t(`site.sdt.${n}t`)}</b><em>{t(`site.sdt.${n}p`)}</em></span>
             </li>
           ))}

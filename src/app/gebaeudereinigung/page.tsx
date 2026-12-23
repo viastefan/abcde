@@ -1,3 +1,4 @@
+import SiteIcon from "@/components/site/SiteIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
@@ -143,8 +144,7 @@ export default async function GebaeudereinigungPage() {
             {DAY.map((d) => (
               <li key={d.k}>
                 <time>{d.at}</time>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/icons3d/${d.icon}.png`} alt="" aria-hidden loading="lazy" />
+                <SiteIcon name={d.icon} size={40} />
                 <div><h3>{t(`site.gr.d${d.k}.h`)}</h3><p>{t(`site.gr.d${d.k}.p`)}</p></div>
               </li>
             ))}
@@ -156,8 +156,7 @@ export default async function GebaeudereinigungPage() {
           <div className="wx-cards is-3 mt-12">
             {BLOCKS.map((b) => (
               <article key={b.k} className="wx-card">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/icons3d/${b.icon}.png`} alt="" aria-hidden />
+                <SiteIcon name={b.icon} size={44} />
                 <h3>{t(`site.gr.b${b.k}.h`)}</h3>
                 <p>{t(`site.gr.b${b.k}.p`)}</p>
               </article>

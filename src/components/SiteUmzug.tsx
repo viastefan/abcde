@@ -1,5 +1,6 @@
 "use client";
 
+import SiteIcon from "@/components/site/SiteIcon";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useT } from "@/lib/i18n/client";
@@ -267,8 +268,7 @@ export default function SiteUmzug({ cta = true, box = false }: { cta?: boolean; 
             <div className="uz-sum">
               {ICONS.map((ic, i) => (
                 <span key={ic}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/icons3d/${ic}.png`} alt="" />
+                  <SiteIcon name={ic} size={26} />
                   <b>{count[i]}</b>
                 </span>
               ))}
@@ -276,8 +276,7 @@ export default function SiteUmzug({ cta = true, box = false }: { cta?: boolean; 
             <ul key={round}>
               {ROWS.map((r, i) => (
                 <li key={r.a} className={`uz-row ${r.gap ? (full ? "is-filled" : "is-gap") : ""}`} style={{ "--i": i } as CSSProperties}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/icons3d/${r.icon}.png`} alt="" />
+                  <SiteIcon name={r.icon} size={32} />
                   <span>
                     <b>{r.a}</b>
                     <em>{r.gap && !full ? mail || t("site.uz.gap") : r.b}</em>
