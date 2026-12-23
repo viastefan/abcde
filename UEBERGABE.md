@@ -143,3 +143,10 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Neu: Beanstandungen (Server, Web, iPhone nativ, Android als Web-Bereich). „Standort im Einsatz" auf dem iPhone. „Antwort an dich" statt „Antwort an Du" auf allen drei Oberflächen. Demo heilt sich selbst (Mitarbeiter ohne Firma).
 - Geprüft: Schnittstelle der Beanstandungen lokal durchgespielt (Rechte, Zuteilen, Stand, Hinweise), Web hell und dunkel angesehen, Kern-Test und Sicherheits-Test grün. iPhone und Android nur über den Bau auf GitHub, nicht auf einem Gerät.
 - Offen: Beanstandungen haben noch keinen Abschnitt im Kern-Test und keinen eigenen Hinweis-Typ (laufen als „Bericht"). „Zuerst dran" in der Schicht-Karte erschien im Simulator nicht (Raum a der Demo), Ursache ungeklärt. Entfernung zum Objekt in der Schicht-Karte. Erster App-Bildschirm. Android: Räume und Prioritäten, neuer Schicht-Container, „Standort im Einsatz". Emulator-Tests 26/30/34 rot (nicht im Chat).
+
+## Stand 23.12.2026 mittags
+
+- iPhone: „Heute" im Zustand „alles erledigt" neu (kleines Datum, Arbeitszeit des Tages als große Zahl, Zeile „Alles erledigt · an die Leitung gemeldet", Objekte des Tages in einer Karte). Schnellzugriff im Mehr-Reiter als graue Liste, auf „Heute" als ruhige Kapseln. Einsatz-Zeilen zeigen den Namen ganz. Im Simulator gesehen: normaler Zustand, Schnellzugriff an beiden Stellen; der Erledigt-Zustand nur auf Stefans iPhone (dort installiert).
+- „Zuerst dran" in der Schicht-Karte funktioniert (im Simulator gesehen); gestern fehlte es nur im kaputten Demo-Raum.
+- Android: „Zuerst dran" in der Karte „Nächste Schicht" (`RoomChips`, `/api/rooms?today=1&only=`), „Woanders starten" als graue Taste, Schnellzugriff als Kapseln. Bau grün, auf keinem Gerät gesehen.
+- Offen: Android „alles erledigt", Beginn-Zeile, Route und „Standort im Einsatz"; Entfernung zum Objekt in der Schicht-Karte; erster App-Bildschirm; eigener Abschnitt für Beanstandungen im Kern-Test.
