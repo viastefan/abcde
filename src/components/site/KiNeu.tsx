@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import AvenHoeren from "./AvenHoeren";
 import Iris from "@/components/Iris";
 import { useT } from "@/lib/i18n/client";
 import { splitLead } from "@/lib/splitLead";
@@ -44,18 +45,24 @@ export function KiKopf() {
     }, 3400);
     return () => { window.clearInterval(id); window.clearTimeout(t2); };
   }, [saetze.length]);
-  const satz = ruhig ? saetze[0] : saetze[i];
+  // Aven anhören sitzt jetzt hier im Kopf (Stefan, 23.12.2026): die Kugel ist die Taste, die gesprochene Zeile
+  // läuft als Überschrift mit. Der eigene Abschnitt weiter unten ist weg, so steht Aven nur einmal da.
+  const [hoer, setHoer] = useState<{ z: string; an: boolean }>({ z: "", an: false });
+  const lauf = useCallback((z: string, an: boolean) => setHoer({ z, an }), []);
+  const spricht = hoer.an && !!hoer.z;
+  const satz = spricht ? t(hoer.z) : ruhig ? saetze[0] : saetze[i];
   const worte = satz.split(" ");
   return (
     <section className="kx kx-kopf kx-kopf-neu">
-      <span className="kx-kugel" aria-hidden><Iris state="calm" size={132} tone="blau" /></span>
+      <AvenHoeren kopf onLauf={lauf} />
       <h1 className="kx-hallo">
-        <span className={`kx-hallo-w${weg ? " is-weg" : ""}`} key={i} aria-live="polite">
+        <span className={`kx-hallo-w${weg && !spricht ? " is-weg" : ""}`} key={spricht ? hoer.z : i} aria-live="polite">
           {worte.map((w, wi) => (
             <span className="kx-wort" key={wi} style={{ animationDelay: `${wi * 70}ms` }}>{w}{wi < worte.length - 1 ? " " : ""}</span>
           ))}
         </span>
       </h1>
+      <p className="kx-hoer">{t(hoer.an ? "site.ah.hinweis" : "site.ah.an")}</p>
     </section>
   );
 }

@@ -7,7 +7,6 @@ import { TARIFE, euro, proKopf } from "@/lib/tarif";
 import { SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
 import AvenIntro from "@/components/site/AvenIntro";
-import AvenHoeren from "@/components/site/AvenHoeren";
 import FinaleBand from "@/components/FinaleBand";
 import { KiKopf, KiTag } from "@/components/site/KiNeu";
 import KiMehr from "@/components/site/KiMehr";
@@ -34,7 +33,6 @@ export default function KiPage() {
         <KiTag />
         <KiRollen />
         <KiKarten />
-        <AvenHoeren gross />
         <AvenIntro titel="site.kx.film" />
         <KiMehr tarif={TARIFE.ultra.name} preise={{ free: TARIFE.free.name, team: TARIFE.team.name, ultra: TARIFE.ultra.name, teamP: euro(proKopf("team") ?? 0), ultraP: euro(proKopf("ultra") ?? 0) }} />
         <SiteBanner />

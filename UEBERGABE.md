@@ -97,6 +97,10 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Mittags: /feiertage (`fg`), /stundenzettel (`szt`, `szs`, druckt auf eine A4-Seite) und /newsletter (`nls`) neu gebaut; /sicherheit, /daten, /vergleich und /ki ohne Trennlinien und Eck-Kreuze (Karten, Tabellen und Fragen als ruhige Flächen, gilt für alle `sbn`-Seiten).
 - Kein Wackler beim Seitenwechsel: die geschlossene Info-Leiste merkt sich `bar-zu` am Wurzelelement (Skript in `layout.tsx`), die Klassen `is-sub`/`vl-oben` und die Handy-Ansicht der Bühne werden vor dem ersten Bild gesetzt (`useVorBild`), eingeblendet wird beim Scrollen nur, was noch unter dem Bild liegt (`SiteBanner`). Die Leiste fährt beim Schließen weich ein. Ab dem ersten Seitenwechsel blendet der Inhalt kurz ein (`hat-nav`, nur Deckkraft). Nicht zurückbauen.
 - „Aven anhören" steht auf der Startseite links unter dem Text, die Kugel bleibt rechts.
+- Nachmittags: Speicherort heißt überall „Frankfurt am Main oder Nürnberg" (Stefan). Offen: Anbieter für Nürnberg fehlt in der Dienstleister-Tabelle und der Datenschutzerklärung.
+- KI-Seite: nur noch ein Aven. Die Kugel im Kopf ist die Taste zum Anhören (`AvenHoeren kopf` in `KiKopf`), der eigene Abschnitt `AvenHoeren gross` ist von der Seite genommen. Nicht wieder einbauen (Stefan: „keine zwei Aven").
+- Bento der Startseite: jedes Motiv sitzt in einer eigenen Box (16 px Abstand zum Kartenrand, am Handy 12 px, Ecken 10 px), auch Protokoll, Lohn und Preise.
+- Offen: Avens Stimme soll Stefans eigene sein (ElevenLabs-Stimme „Stefan Dirnberger"), gesprochen „Ahwen". Zwei Aufnahmen liegen bereit (Flow c5q6AC5VKfNfnAimdLqs, Knoten biWC32NTL9SV5ywnlUuC), konnten aber noch nicht geladen werden. Live läuft noch die alte Aufnahme.
 
 ## Entschieden (nicht wieder aufmachen)
 

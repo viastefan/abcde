@@ -9092,3 +9092,36 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .rv.rv-in, ht
 }
 /* Tippen am Handy: kein grauer Blitz, keine Wartezeit durch Doppeltipp-Zoom */
 .site-scope :is(a, button, summary, label, [role="tab"], [role="button"]) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+/* ===== 23.12. 15:45 Stefan: KI-Seite mit nur einem Aven. Die Kugel im Kopf ist die Taste zum Anhören ===== */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kx-kugel.ah-kopf { position: relative; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kx-kugel.ah-kopf .ah-kugel { width: 150px; height: 150px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kx-kugel.ah-kopf .ah-zeichen { width: 44px; height: 44px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kx-hoer { margin: 18px auto 0 !important; font-size: 15px !important; line-height: 22px !important; font-weight: 400 !important; color: var(--sx-soft) !important; text-align: center !important; }
+@media (max-width: 640px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kx-kugel.ah-kopf .ah-kugel { width: 120px; height: 120px; } html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kx-kugel.ah-kopf .ah-iris { scale: .82; } }
+
+/* ===== 23.12. 15:45 Stefan: Bento. Jedes Motiv sitzt in einer eigenen Box: gleicher Abstand zum Kartenrand, gleiche Ecken, ruhige Fläche ===== */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-box > .bt-vis { margin: 16px 16px 0 !important; border-radius: 10px !important; overflow: hidden; box-sizing: border-box; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-handy > .bt-vis { margin: 16px 16px 16px 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-log, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-geld, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-tarife { padding: 20px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-log { background: radial-gradient(70% 80% at 92% 0%, #e2eaff 0, rgba(226,234,255,0) 62%), linear-gradient(180deg, #f4f6fb, #eef1f7) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-geld { display: grid !important; place-items: center; background: radial-gradient(60% 70% at 8% 10%, #dde8ff 0, rgba(221,232,255,0) 62%), radial-gradient(55% 65% at 96% 96%, #e9e5ff 0, rgba(233,229,255,0) 60%), #f2f5fb !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-geld > * { width: 100%; max-width: 340px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-tarife { background: radial-gradient(45% 120% at 0% 0%, #e0f3ea 0, rgba(224,243,234,0) 60%), radial-gradient(40% 120% at 100% 100%, #e3ebff 0, rgba(227,235,255,0) 60%), #f3f6f9 !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-log, html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-geld, html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-tarife { background: radial-gradient(70% 80% at 92% 0%, rgba(96,140,255,.16) 0, rgba(96,140,255,0) 62%), rgba(255,255,255,.04) !important; }
+@media (min-width: 900px) {
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-prot > .bt-vis, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-lohn > .bt-vis, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-um > .bt-vis { height: 328px !important; min-height: 0 !important; flex: none !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-log { justify-content: center; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-preis > .bt-vis { margin: 16px 0 16px 16px !important; }
+}
+@media (max-width: 899px) {
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-box > .bt-vis, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-handy > .bt-vis, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-preis > .bt-vis { margin: 12px 12px 0 !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-log, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-geld, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-tarife { padding: 14px !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-geld { padding: 24px 14px !important; }
+}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-box > .bt-vis + .bt-tx { padding-top: 24px !important; }
+@media (max-width: 899px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .bt-box > .bt-vis + .bt-tx { padding-top: 20px !important; } }
+@media (max-width: 899px) {
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .bt-box > .bt-vis { margin: 12px 12px 0 !important; width: auto !important; max-width: none !important; align-self: stretch !important; border-radius: 10px !important; }
+}
+@media (min-width: 900px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .bt-preis > .bt-vis + .bt-tx { padding-top: 0 !important; } }
