@@ -2,6 +2,7 @@ import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
+import { PROVIDER } from "@/lib/anbieter";
 import { PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
 
@@ -14,17 +15,22 @@ export const metadata: Metadata = {
 };
 
 /**
- * Stand 16.12.2026, aus dem Code abgeleitet. Kommt ein Dienst oder eine Datenart
+ * Stand 23.12.2026, aus dem Code abgeleitet. Kommt ein Dienst oder eine Datenart
  * dazu, hier UND in ios/Stundello/PrivacyInfo.xcprivacy und ios/STORE.md nachziehen.
  * Rechtlich geprüft ist der Text noch nicht.
+ *
+ * Ergänzt am 23.12.2026 (Stefan: „alles rein, was ich brauche"): Verantwortlicher mit Anschrift, Website und
+ * Kontakt (Chat, Formular, WhatsApp, Herkunft des Besuchs), Anmeldung mit Google und Apple, Avens Stimme
+ * (ElevenLabs), Bezahlung im Einzelnen, Länder der Dienstleister, Sicherheit, Widerruf und Widerspruch,
+ * Änderungen. Offen: der Anbieter für den Speicher in Nürnberg (Stefan nennt ihn noch).
  */
 type Section = { title: string; paragraphs: string[]; list?: [string, string][] };
 const sections: Section[] = [
   {
     title: "Wer verantwortlich ist",
     paragraphs: [
-      "Für Website, App, Konto und Marktplatz ist der Anbieter verantwortlich. Name, Anschrift und E-Mail stehen im Impressum. Dorthin kannst du jede Frage zum Datenschutz schicken.",
-      "Arbeitest du mit Stundello für eine Firma, entscheidet die Firma über deine Arbeitsdaten: Zeiten, Pläne, Aufgaben, Berichte. Wir verarbeiten sie dann in ihrem Auftrag. Wende dich für diese Daten zuerst an deine Firma.",
+      `Verantwortlich für Website, App, Konto und Marktplatz ist ${PROVIDER.name}, ${PROVIDER.brand}, ${PROVIDER.street}, ${PROVIDER.zipCity}. E-Mail: ${PROVIDER.email}. Dorthin kannst du jede Frage zum Datenschutz schicken. Die vollständigen Angaben stehen im Impressum.`,
+      "Arbeitest du mit Stundello für eine Firma, entscheidet die Firma über deine Arbeitsdaten: Zeiten, Pläne, Aufgaben, Berichte. Wir verarbeiten sie dann in ihrem Auftrag. Wende dich für diese Daten zuerst an deine Firma. Den Vertrag zur Auftragsverarbeitung bekommt deine Firma von uns auf Anfrage.",
     ],
   },
   {
@@ -32,6 +38,7 @@ const sections: Section[] = [
     paragraphs: ["Nur das, was du oder dein Team eingebt, und was für den Betrieb nötig ist."],
     list: [
       ["Konto", "Name, E-Mail-Adresse, Profilbild, Rolle, Sprache und angemeldete Geräte."],
+      ["Anmeldung", "Per Code an deine E-Mail-Adresse oder mit Google oder Apple. Von Google und Apple bekommen wir dabei deine E-Mail-Adresse und, wenn du ihn freigibst, deinen Namen. Dein Passwort dort sehen wir nie."],
       ["Chat", "Nachrichten und Anhänge, wen du blockiert hast und Meldungen mit Wortlaut, Grund und deinem Namen. Eine Meldung sieht deine Leitung. Betrifft sie die einzige Leitung, sieht sie das Stundello-Team."],
       ["Arbeit", "Zeiten, Pausen, Fahrten, Pläne, Aufgaben, Abwesenheiten und Verfügbarkeit. Je nach Firma auch Stundenlohn, Löhne, Verträge und Vertragsänderungen mit deiner Antwort."],
       ["Abwesenheit", "Bei einer Krankmeldung nur, dass und wie lange du fehlst. Trag bitte keine Diagnose ein."],
@@ -40,6 +47,16 @@ const sections: Section[] = [
       ["Nachrichten", "Chat im Team, Nachrichten zu Aufträgen und Hinweise der App."],
       ["Firma", "Objekte, Kunden, Ansprechpartner, Geräte, Material, Angebote, Rechnungen und Schlüssel."],
       ["Technik", "IP-Adresse und Zeitpunkt deiner Zugriffe beim Hosting, zum Schutz vor Missbrauch und zur Fehlersuche."],
+    ],
+  },
+  {
+    title: "Website und Kontakt",
+    paragraphs: [
+      "Die Website liest du ohne Konto. Dabei fallen beim Hosting nur IP-Adresse und Zeitpunkt des Zugriffs an.",
+      "Schreibst du uns über den Chat auf der Website oder das Kontaktformular, speichern wir, was du einträgst: Anliegen, Name, Firma, E-Mail-Adresse oder Telefonnummer, deine Nachricht und die Seite, von der du schreibst. Die Anfrage geht per E-Mail an uns. Wir nutzen sie nur, um dir zu antworten.",
+      "Der Knopf „Zu WhatsApp“ öffnet WhatsApp. Erst wenn du dort schreibst, bekommen wir deine Nummer und deine Nachricht. Für WhatsApp selbst gilt die Datenschutzerklärung von WhatsApp.",
+      "Beim ersten Laden merkt sich die Seite, von welcher Adresse du kommst, welche Seite du zuerst geöffnet hast und welche Kampagnen-Angaben im Link stehen. Das liegt nur im Arbeitsspeicher deines Browsers, ohne Cookie. Gespeichert wird es erst, wenn du dich registrierst, einer Einladung folgst oder uns schreibst.",
+      "Die Stundenzettel-Vorlage läuft nur in deinem Browser. Was du dort einträgst, wird nicht an uns übertragen.",
     ],
   },
   {
@@ -54,9 +71,10 @@ const sections: Section[] = [
   {
     title: "Aven und künstliche Intelligenz",
     paragraphs: [
-      "Aven fragt dich, bevor er ein Sprachmodell nutzt. Erlaubst du es, gehen deine Frage, deine Anhänge und die nötigen Firmendaten über Vercel an Anthropic in den USA. Dazu gehören Namen und E-Mail-Adressen im Team, Objekte, Pläne, Aufgaben und Zeiten. Dasselbe gilt, wenn Aven Belege, Fotos oder Listen für dich liest.",
+      "Aven fragt dich, bevor ein Sprachmodell genutzt wird. Erlaubst du es, gehen deine Frage, deine Anhänge und die nötigen Firmendaten über Vercel an Anthropic in den USA. Dazu gehören Namen und E-Mail-Adressen im Team, Objekte, Pläne, Aufgaben und Zeiten. Dasselbe gilt, wenn Aven Belege, Fotos oder Listen für dich liest.",
       "Ohne Erlaubnis antwortet Aven nach festen Regeln auf unserem Server. Du kannst sie in den Einstellungen unter Datenschutz jederzeit zurücknehmen. Aven ändert nichts ohne deine Bestätigung und entscheidet nicht über Menschen.",
       "Sprichst du mit Aven, wandelt am iPhone Apple und im Browser dessen Anbieter deine Worte in Text um. Stundello speichert keine Aufnahme.",
+      "Lässt du dir Avens Antworten vorlesen und ist Avens eigene Stimme eingerichtet, geht der vorgelesene Text an ElevenLabs in den USA und kommt als Ton zurück. Das sind höchstens 700 Zeichen je Antwort. Sonst spricht die Stimme deines Geräts, und nichts verlässt es.",
       "Verbindest du eine eigene KI, zum Beispiel Claude, ChatGPT oder Gemini, sieht sie mit deinen Rechten die Daten deiner Firma. Du kannst die Verbindung jederzeit trennen.",
     ],
   },
@@ -73,10 +91,10 @@ const sections: Section[] = [
     title: "Wofür und auf welcher Grundlage",
     paragraphs: ["Wir nutzen deine Daten nicht für Werbung und verkaufen sie nicht."],
     list: [
-      ["Vertrag", "Konto, Zeiterfassung, Planung, Chat, Marktplatz und Bezahlung (Art. 6 Abs. 1 b DSGVO)."],
+      ["Vertrag", "Konto, Anmeldung, Zeiterfassung, Planung, Chat, Marktplatz, Bezahlung und Antworten auf deine Anfragen (Art. 6 Abs. 1 b DSGVO)."],
       ["Gesetz", "Aufbewahrung von Arbeitszeiten, Löhnen und Rechnungen (Art. 6 Abs. 1 c DSGVO)."],
       ["Einwilligung", "Sprachmodell für Aven, Live-Standort, Push, Website-Statistik und Newsletter (Art. 6 Abs. 1 a DSGVO). Du kannst sie jederzeit widerrufen."],
-      ["Berechtigtes Interesse", "Sicherheit, Schutz vor Missbrauch und Fehlersuche (Art. 6 Abs. 1 f DSGVO)."],
+      ["Berechtigtes Interesse", "Sicherheit, Schutz vor Missbrauch, Fehlersuche und die Frage, über welchen Weg Anmeldungen und Anfragen zu uns kommen (Art. 6 Abs. 1 f DSGVO). Dem kannst du widersprechen."],
     ],
   },
   {
@@ -85,20 +103,22 @@ const sections: Section[] = [
       "Daten und Dateien liegen in Deutschland: in Frankfurt am Main oder Nürnberg. Einige Dienste sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU.",
     ],
     list: [
-      ["Vercel", "Hosting, Speicher, Weiterleitung an das Sprachmodell und, mit deiner Zustimmung, Website-Statistik."],
-      ["Anthropic", "Sprachmodell für Aven, nur mit deiner Erlaubnis."],
-      ["Resend", "Versand von Anmelde-Codes, Einladungen und Berichten per E-Mail und, mit deiner Einwilligung, des Newsletters."],
-      ["Stripe", "Bezahlung der Tarife. Kartendaten gehen direkt an Stripe, wir sehen sie nicht."],
-      ["Google", "Karten und Ortssuche, und die Anmeldung, wenn du „Mit Google“ wählst. Beim Laden einer Karte erfährt Google deine IP-Adresse."],
+      ["Vercel (USA)", "Hosting, Speicher, Weiterleitung an das Sprachmodell und, mit deiner Zustimmung, Website-Statistik."],
+      ["Anthropic (USA)", "Sprachmodell für Aven, nur mit deiner Erlaubnis."],
+      ["ElevenLabs (USA)", "Avens Stimme beim Vorlesen, wenn sie eingerichtet ist. Übertragen wird nur der Text, der vorgelesen wird."],
+      ["Resend (USA)", "Versand von Anmelde-Codes, Einladungen, Berichten und deinen Anfragen an uns per E-Mail und, mit deiner Einwilligung, des Newsletters."],
+      ["Stripe (Irland, USA)", "Bezahlung der Tarife. Stripe bekommt Firmenname, E-Mail-Adresse, Tarif und die Rechnungsanschrift, die du dort einträgst. Kartendaten gehen direkt an Stripe, wir sehen sie nicht."],
+      ["Google (Irland, USA)", "Karten und Ortssuche, und die Anmeldung, wenn du „Mit Google“ wählst. Beim Laden einer Karte erfährt Google deine IP-Adresse. Auf der Website lädt die echte Karte erst, wenn du auf „Echte Karte laden“ klickst."],
       ["OpenStreetMap und Photon", "Kartenbilder und Adress-Suche."],
-      ["Apple und Browser-Anbieter", "Zustellung von Push-Mitteilungen. Dafür speichern wir eine Kennung deines Geräts."],
+      ["Apple (Irland, USA)", "Die Anmeldung, wenn du „Mit Apple“ wählst, die Spracheingabe am iPhone und die Zustellung von Push-Mitteilungen."],
+      ["Browser-Anbieter", "Zustellung von Push-Mitteilungen im Browser. Dafür speichern wir eine Kennung deines Geräts."],
     ],
   },
   {
     title: "Newsletter",
     paragraphs: [
       "Den Newsletter bekommst du nur, wenn du dich selbst einträgst und deine Adresse über den Link in der Bestätigungs-Mail bestätigst. Wir speichern dafür deine E-Mail-Adresse, den Zeitpunkt von Anmeldung und Bestätigung und die Seite, auf der du dich eingetragen hast. Ohne Bestätigung bekommst du keine weiteren Mails.",
-      "Abmelden kannst du dich jederzeit über den Link in jeder Mail. Der Versand läuft über Resend.",
+      "Abmelden kannst du dich jederzeit über den Link in jeder Mail. Danach merken wir uns nur deine Adresse und den Zeitpunkt der Abmeldung, damit du keine weiteren Mails bekommst. Auf Wunsch löschen wir auch das. Der Versand läuft über Resend.",
     ],
   },
   {
@@ -118,20 +138,36 @@ const sections: Section[] = [
     paragraphs: [
       "Wir speichern deine Daten, solange dein Konto besteht. Löschst du es, sind Konto, Profilbild, Hinweise, Marktplatz-Profil und Push-Kennungen sofort weg. Was du im Team-Chat geschrieben hast, bleibt für die anderen sichtbar.",
       "Arbeitszeiten für eine Firma bleiben bei der Firma, solange das Gesetz es verlangt: nach dem Mindestlohngesetz zwei Jahre, für Steuer und Lohn länger. Löscht ein Inhaber seine Firma, erledigen wir das innerhalb von 30 Tagen. Bis dahin lässt es sich zurücknehmen.",
+      "Anfragen über Chat, Formular oder WhatsApp behalten wir, solange wir sie für die Antwort und das weitere Gespräch brauchen. Du kannst jederzeit verlangen, dass wir sie löschen.",
     ],
   },
   {
     title: "Cookies und Statistik",
     paragraphs: [
-      "Für deine Anmeldung setzt Stundello ein notwendiges Cookie. Einstellungen und Einträge ohne Netz liegen auf deinem Gerät. Werbe-Tracker gibt es nicht.",
+      "Für deine Anmeldung setzt Stundello ein notwendiges Cookie. Ein zweites merkt sich deine Sprache, ein drittes gilt nur kurz, während du dich mit Google oder Apple anmeldest. Einstellungen wie helles oder dunkles Design, deine Antwort im Cookie-Banner und Einträge ohne Netz liegen auf deinem Gerät. Werbe-Tracker gibt es nicht.",
       "Nur wenn du im Banner zustimmst, zählen wir anonym und ohne Cookies, wie die Website genutzt wird (Vercel Web Analytics). Du änderst das in der Fußzeile unter Cookie-Einstellungen.",
+    ],
+  },
+  {
+    title: "Sicherheit",
+    paragraphs: [
+      "Die Verbindung zu Stundello ist immer verschlüsselt. Wer was sieht, regeln Rollen. Die Angaben für den Marktplatz liegen zusätzlich verschlüsselt bei uns. Das Arbeitsprotokoll ist gegen nachträgliche Änderungen gesichert, wie auf der Seite Sicherheit beschrieben.",
     ],
   },
   {
     title: "Deine Rechte",
     paragraphs: [
       "In den Einstellungen unter Datenschutz siehst du, was gespeichert ist, lädst deine Daten herunter und löschst dein Konto. Außerdem hast du das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Übertragbarkeit und Widerspruch.",
+      "Eine Einwilligung kannst du jederzeit widerrufen: das Sprachmodell und den Live-Standort in der App, Push am Gerät, die Website-Statistik unter Cookie-Einstellungen in der Fußzeile und den Newsletter über den Link in jeder Mail. Was bis dahin geschehen ist, bleibt rechtmäßig.",
+      "Wo wir uns auf ein berechtigtes Interesse stützen, kannst du widersprechen. Schreib uns dafür an die Adresse oben.",
+      "Ohne Name und E-Mail-Adresse kannst du kein Konto anlegen. Alles andere gibst du freiwillig an. Entscheidungen, die allein ein Programm trifft und die rechtlich für dich wirken, gibt es bei Stundello nicht: Hinweise und Prozentzahlen bereiten nur vor, es entscheidet immer ein Mensch.",
       "Bist du nicht einverstanden, kannst du dich bei einer Aufsichtsbehörde beschweren. Für Firmen in Bayern ist das das Bayerische Landesamt für Datenschutzaufsicht in Ansbach.",
+    ],
+  },
+  {
+    title: "Änderungen",
+    paragraphs: [
+      "Kommt ein Dienst oder eine Datenart dazu, passen wir diese Seite an. Oben steht immer, von wann der Stand ist.",
     ],
   },
 ];
@@ -150,7 +186,7 @@ export default function DatenschutzPage() {
 
       <section className="mt-10 w-full sm:mt-14">
         {sections.map((s) => (
-          <article key={s.title} className="border-t border-divider py-9 first:border-t-0 first:pt-0">
+          <article key={s.title} className="py-8 first:pt-0">
             <h2 className="text-2xl font-bold tracking-tight">{s.title}</h2>
             {s.paragraphs.map((p, i) => (
               <p key={i} className="mt-3 text-[16px] leading-[1.65] text-soft">

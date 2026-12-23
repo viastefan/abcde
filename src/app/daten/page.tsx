@@ -25,11 +25,12 @@ export const metadata: Metadata = {
 const DIENSTE: [string, string, string][] = [
   ["Vercel", "Hosting und Speicher", "Daten und Dateien liegen in Frankfurt am Main oder Nürnberg. Vercel leitet Anfragen an das Sprachmodell weiter und zählt mit deiner Zustimmung anonym die Website-Nutzung."],
   ["Anthropic", "Sprachmodell für Aven", "Nur mit deiner Erlaubnis. Sitz in den USA."],
-  ["Resend", "E-Mail-Versand", "Anmelde-Codes, Einladungen, Berichte und, mit Einwilligung, der Newsletter."],
+  ["ElevenLabs", "Avens Stimme", "Nur beim Vorlesen und nur, wenn Avens eigene Stimme eingerichtet ist. Übertragen wird der vorgelesene Text. Sitz in den USA."],
+  ["Resend", "E-Mail-Versand", "Anmelde-Codes, Einladungen, Berichte, deine Anfragen an uns und, mit Einwilligung, der Newsletter."],
   ["Stripe", "Bezahlung der Tarife", "Kartendaten gehen direkt an Stripe. Stundello sieht sie nicht."],
   ["Google", "Karten, Ortssuche, Anmeldung", "Beim Laden einer Karte erfährt Google deine IP-Adresse. Anmeldung nur, wenn du „Mit Google“ wählst."],
   ["OpenStreetMap und Photon", "Kartenbilder und Adress-Suche", "Für Karten ohne Google."],
-  ["Apple und Browser-Anbieter", "Push-Mitteilungen", "Nur wenn du Push einschaltest. Gespeichert wird eine Kennung deines Geräts."],
+  ["Apple und Browser-Anbieter", "Push, Anmeldung, Spracheingabe", "Push nur, wenn du ihn einschaltest: gespeichert wird eine Kennung deines Geräts. Anmeldung nur, wenn du „Mit Apple“ wählst. Am iPhone wandelt Apple gesprochene Worte in Text um."],
 ];
 
 const PDFS: [string, string][] = [

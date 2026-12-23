@@ -1,6 +1,7 @@
 import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
+import { PROVIDER } from "@/lib/anbieter";
 import { PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
 
@@ -10,22 +11,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/impressum" },
   robots: { index: true, follow: true },
 };
-
-/**
- * Anbieter-Daten — ENTWURF (12.12.2026): mit den Daten aus dem
- * forma.si-Impressum vorbefüllt (gleiche Person/gleicher Inhaber),
- * damit Stefan nur noch bestätigen muss. Bis zu seiner Bestätigung
- * gilt die Position als „wartet auf Bestätigung" — NICHT als
- * abgeschlossen. Werte hier an EINER Stelle pflegen.
- */
-const PROVIDER = {
-  name: "Stefan Dirnberger",
-  brand: "Forma SI",
-  street: "Lindenstraße 15",
-  zipCity: "84036 Kumhausen",
-  email: "stefandirnberger@viawen.com",
-  phone: "0163 7044875",
-} as const;
 
 const incomplete = !PROVIDER.street || !PROVIDER.email;
 
