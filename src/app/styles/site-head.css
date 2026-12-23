@@ -8640,4 +8640,4 @@ html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bgl-erst em { margi
   html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bgl-erst em { margin-top: 16px; }
   html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bgl-themen { gap: 6px; margin-bottom: 18px; }
 }
-html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga h1, html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-text h2, html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bgk b, html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bgl-erst b { -webkit-hyphens: manual; hyphens: manual; overflow-wrap: break-word; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga h1, html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bga-text h2, html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bgk b, html:not(#_):not(#__):not(#___):not(#____) .site-scope main .bgl-erst b { -webkit-hyphens: manual !important; hyphens: manual !important; overflow-wrap: break-word; }
