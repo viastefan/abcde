@@ -9071,3 +9071,24 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main p.afm-ca
   html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt :is(th, td) { height: 6.4mm; padding: 0 2mm !important; line-height: 5mm !important; }
   html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-sign { margin-top: 14mm; }
 }
+
+/* ===== 23.12. 12:36 Stefan: kein Wackler beim Seitenwechsel, Leiste fährt weich ein, „Aven anhören" links ===== */
+html.bar-zu:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope .site-bar { display: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope .site-bar { overflow: hidden; transition: height .5s cubic-bezier(.32,.72,0,1), min-height .5s cubic-bezier(.32,.72,0,1), padding-top .5s cubic-bezier(.32,.72,0,1), padding-bottom .5s cubic-bezier(.32,.72,0,1), opacity .3s ease; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope .site-bar.is-zu { height: 0 !important; min-height: 0 !important; max-height: none !important; padding-top: 0 !important; padding-bottom: 0 !important; opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope .site-bar { transition: none; } }
+/* Bühne: die Handys stehen immer im Baum, zu sehen sind sie nur in der Handy-Ansicht */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .hbn-stage:not(.is-tel) .hbn-tel { display: none; }
+/* „Aven anhören" steht links unter dem Text, die Kugel mit Play bleibt rechts */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .av2-kopf .ah { left: 0; justify-content: space-between; align-items: center; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .av2-kopf .ah .ah-z { text-align: left !important; max-width: 16em; }
+/* Einblenden beim Scrollen ruhig: nur Deckkraft und ein kleiner Weg, kein Weichzeichner, keine Skalierung (am Handy ruckelte das) */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .rv, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .fx { opacity: 0; transform: translateY(14px); filter: none; transition: opacity .6s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1), box-shadow .3s ease; will-change: opacity, transform; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .rv.rv-in, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .fx.fx-in { opacity: 1; transform: none; will-change: auto; }
+/* Seitenwechsel: Inhalt blendet kurz weich ein. Kopf und Fuß bleiben stehen. */
+@keyframes seiteRein { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  html.hat-nav .site-scope main > *:not(.site-bar):not(header):not(footer):not(.site-foot):not(script):not(style) { animation: seiteRein .24s ease-out backwards; }
+}
+/* Tippen am Handy: kein grauer Blitz, keine Wartezeit durch Doppeltipp-Zoom */
+.site-scope :is(a, button, summary, label, [role="tab"], [role="button"]) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }

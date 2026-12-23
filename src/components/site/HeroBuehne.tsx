@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+// Vor dem ersten Bild messen (im Browser), damit am Handy nicht erst die Rechner-Ansicht aufblitzt.
+const useVorBild = typeof window === "undefined" ? useEffect : useLayoutEffect;
+/** Läuft beim ersten Laden noch vor dem ersten Bild: am Handy gleich die Handy-Ansicht (Stefan, 23.12.2026, kein Wackler). */
+const TEL_SOFORT = `if(matchMedia("(max-width: 860px)").matches)document.currentScript.parentElement.classList.add("is-tel")`;
 import { useT } from "@/lib/i18n/client";
 import { useInView } from "./useInView";
 import Iphone from "./Iphone";
@@ -33,7 +38,7 @@ export default function HeroBuehne() {
   const [ton, setTon] = useState(false);
   const [ut, setUt] = useState("");
   const aud = useRef<HTMLAudioElement>(null);
-  useEffect(() => { if (window.matchMedia("(max-width: 860px)").matches) setTel(true); }, []);
+  useVorBild(() => { if (window.matchMedia("(max-width: 860px)").matches) setTel(true); }, []);
 
   // Film läuft nur, wenn sein Reiter aktiv und die Bühne zu sehen ist.
   useEffect(() => {
@@ -81,13 +86,13 @@ export default function HeroBuehne() {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></svg>
         </button>
       </div>
-      <div className={`hbn-stage ${tel ? "is-tel" : ""}`}>
+      <div className={`hbn-stage ${tel ? "is-tel" : ""}`} suppressHydrationWarning>
+        <script dangerouslySetInnerHTML={{ __html: TEL_SOFORT }} />
         <i className="hbn-bg mu mu-himmel is-on" aria-hidden />
-        {tel && (
-          <div className="hbn-tel">
-            {HANDY.map((src, n) => <Iphone key={src} src={src} className={n === i ? "is-on" : ""} />)}
-          </div>
-        )}
+        {/* Die Handys stehen immer im Baum (Bilder laden erst, wenn sie zu sehen sind): so passt schon das erste Bild. */}
+        <div className="hbn-tel">
+          {HANDY.map((src, n) => <Iphone key={src} src={src} className={n === i ? "is-on" : ""} />)}
+        </div>
         <div className="hbn-win">
           <video
             ref={vid}

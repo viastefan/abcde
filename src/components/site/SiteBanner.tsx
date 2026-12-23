@@ -22,7 +22,13 @@ export default function SiteBanner() {
       const neu = es.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
       neu.forEach((el, n) => { el.style.transitionDelay = `${n * 80}ms`; el.classList.add("rv-in"); io.unobserve(el); });
     }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-    els.forEach((el) => { el.classList.add("rv"); io.observe(el); });
+    // Was beim Laden schon im Bild steht, bleibt stehen (Stefan, 23.12.2026): sonst verschwindet es kurz und gleitet
+    // dann erst ein. Das war am Handy der Wackler auf der Startseite. Eingeblendet wird nur, was noch darunter liegt.
+    const vh = window.innerHeight;
+    els.forEach((el) => {
+      if (el.getBoundingClientRect().top < vh * 0.92) { el.classList.add("rv-in"); return; }
+      el.classList.add("rv"); io.observe(el);
+    });
     return () => io.disconnect();
   }, []);
   return (

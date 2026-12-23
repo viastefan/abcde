@@ -2,7 +2,10 @@
 
 import SiteIcon from "@/components/site/SiteIcon";
 import SiteCodeJoin from "./site/SiteCodeJoin";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+// Klassen am Wurzelelement vor dem ersten Bild setzen (im Browser): sonst steht die neue Seite kurz im Schriftbild der alten.
+const useVorBild = typeof window === "undefined" ? useEffect : useLayoutEffect;
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "@/components/Logo";
@@ -76,8 +79,17 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
   const [query, setQuery] = useState("");
   const [barZu, setBarZu] = useState(false);
   const [barWeg, setBarWeg] = useState(false);
-  const schliesseBar = () => { setBarWeg(true); try { sessionStorage.setItem("schifta-infobar", "x"); } catch { /* egal */ } window.setTimeout(() => setBarZu(true), 380); };
-  useEffect(() => { try { if (sessionStorage.getItem("schifta-infobar") === "x") setBarZu(true); } catch { /* egal */ } }, []);
+  const barRef = useRef<HTMLDivElement>(null);
+  // Leiste schließen (Stefan, 23.12.2026): sie fährt weich nach oben ein, von ihrer echten Höhe auf null. Danach merkt
+  // sich das Wurzelelement `bar-zu`: beim Seitenwechsel blitzt sie so nicht mehr kurz auf (das war der Wackler).
+  const schliesseBar = () => {
+    try { sessionStorage.setItem("schifta-infobar", "x"); } catch { /* egal */ }
+    const el = barRef.current;
+    if (el) { el.style.height = getComputedStyle(el).height; void el.offsetHeight; }
+    setBarWeg(true);
+    window.setTimeout(() => { document.documentElement.classList.add("bar-zu"); setBarZu(true); }, 520);
+  };
+  useVorBild(() => { try { if (document.documentElement.classList.contains("bar-zu") || sessionStorage.getItem("schifta-infobar") === "x") { document.documentElement.classList.add("bar-zu"); setBarZu(true); } } catch { /* egal */ } }, []);
   const pathname = usePathname();
   const { t } = useT();
 
@@ -119,8 +131,12 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
   );
   const RES_ZEICHEN: Record<string, string> = { "/blog": "dokumente", "/docs": "vertrag", "/ablauf": "uhr", "/faq": "wunsch", "/vergleich": "preise", "/daten": "schluessel", "/wechsel": "freigabe", "/berufe": "team" };
 
+  // Ab dem ersten Seitenwechsel blendet der Inhalt der neuen Seite kurz weich ein (nur Deckkraft, keine Bewegung).
+  // Beim allerersten Laden bleibt alles sofort sichtbar.
+  useVorBild(() => () => { document.documentElement.classList.add("hat-nav"); }, []);
+
   // Ganz oben auf der Startseite strahlt der Verlauf voll, danach wird er etwas tiefer (verlauf.css).
-  useEffect(() => {
+  useVorBild(() => {
     const root = document.documentElement;
     // is-ab: sobald gescrollt wird, bekommt der Kopf sofort seine Fläche (am Handy schien sonst die Überschrift durch).
     const on = () => { root.style.setProperty("--sbw", `${Math.max(0, window.innerWidth - (document.querySelector(".site-scope")?.clientWidth ?? root.clientWidth))}px`); root.classList.toggle("vl-oben", pathname === "/" && window.scrollY < window.innerHeight * 0.35); root.classList.toggle("is-ab", window.scrollY > 6); };
@@ -156,7 +172,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
   return (
     <>
       {infoBar && !barZu && (
-        <div className={`site-bar${barWeg ? " is-zu" : ""}`}>
+        <div ref={barRef} className={`site-bar${barWeg ? " is-zu" : ""}`}>
           <p>
             <span className="site-bar-t">{t("site.bar.text")}</span>
             <span className="site-bar-k">{t("site.bar.kurz")}</span>

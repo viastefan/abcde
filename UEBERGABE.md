@@ -94,7 +94,9 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Handy-Menü: Untermenüs mit Abschnitts-Titel, Zeichen (`SiteIcon`, dieselben wie am Rechner), Titel und Beschreibung (`menueGruppe` in `SiteNav.tsx`, Klassen `smx-teil`, `smx-l`, `smx-u`).
 - Startseite: der Auftakt „Hallo, ich bin Aven" vor der Überschrift ist raus, die Überschrift steht sofort da (Stefan, 23.12.). Nicht wieder einbauen.
 - Text im Menschen-Abschnitt (`.welt-big`) dünner: Gewicht 500, das alte feste `font-variation-settings` (700) ist aufgehoben.
-- Noch im alten Stil: /feiertage, /stundenzettel, /newsletter, Trennlinien auf /sicherheit, /daten, /vergleich, unterer Teil von /ki.
+- Mittags: /feiertage (`fg`), /stundenzettel (`szt`, `szs`, druckt auf eine A4-Seite) und /newsletter (`nls`) neu gebaut; /sicherheit, /daten, /vergleich und /ki ohne Trennlinien und Eck-Kreuze (Karten, Tabellen und Fragen als ruhige Flächen, gilt für alle `sbn`-Seiten).
+- Kein Wackler beim Seitenwechsel: die geschlossene Info-Leiste merkt sich `bar-zu` am Wurzelelement (Skript in `layout.tsx`), die Klassen `is-sub`/`vl-oben` und die Handy-Ansicht der Bühne werden vor dem ersten Bild gesetzt (`useVorBild`), eingeblendet wird beim Scrollen nur, was noch unter dem Bild liegt (`SiteBanner`). Die Leiste fährt beim Schließen weich ein. Ab dem ersten Seitenwechsel blendet der Inhalt kurz ein (`hat-nav`, nur Deckkraft). Nicht zurückbauen.
+- „Aven anhören" steht auf der Startseite links unter dem Text, die Kugel bleibt rechts.
 
 ## Entschieden (nicht wieder aufmachen)
 

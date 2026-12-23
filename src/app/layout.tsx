@@ -124,6 +124,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={lang} className={`${manrope.variable} ${serif.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+        {/* Info-Leiste der Website: einmal geschlossen, bleibt sie in dieser Sitzung zu, ohne beim Laden kurz aufzublitzen. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem("schifta-infobar")==="x")document.documentElement.classList.add("bar-zu")}catch(e){}` }} />
       </head>
       <body>
         <ThemeSync />
