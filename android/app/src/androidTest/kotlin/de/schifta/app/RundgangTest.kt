@@ -284,6 +284,8 @@ class RundgangTest {
             Thread.sleep(1_200)
             photo("ma-objekt")
             need("Büro am Stadtpark").click()
+            Thread.sleep(1_000)
+            top()
         }
         (reach(s(R.string.start_shift), 0.8) ?: need(s(R.string.start_shift))).click()
         // Neu: Bestätigungs-Pop-up „Schicht starten?"
