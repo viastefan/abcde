@@ -164,3 +164,10 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Kern-Test: Abschnitt 66b für Beanstandungen (9 Schritte), alles grün.
 - Entfernung zum Objekt auf „Heute" (Stefan: „bau trotzdem"): iPhone unter der Karte der Schicht-Karte („850 m entfernt" / „Am Objekt", `ShiftMapPreview(showsDistance:)`, `LocationManager.glance()`), Android an der Route-Taste auf dem Objektbild („Route · 850 m"). Gerechnet nur auf dem Gerät, nie gesendet, es wird nie nach der Erlaubnis gefragt. Standort-Hinweis (Info.plist, InfoPlist.strings, Android `location_setting_hint`) nennt das jetzt. Web hat es nicht. Beide Baue grün, auf keinem Gerät gesehen; Mac-Ordner und iPhone noch nicht nachgezogen (keine Verbindung zum Mac).
 - Offen: erster App-Bildschirm; eigener Hinweis-Typ für Beanstandungen; Geräte-Durchgang iPhone und Android (hell und dunkel); Emulator-Tests 26/30/34.
+
+## 23.12.2026 abends
+
+- Aven-Film auf /ki („So arbeitet Aven."): Abläufe um gut ein Drittel schneller, Kugel, Satz und Bühne rücken zusammen und nach oben; Bühnenhöhe folgt der Bildschirmhöhe (`--sh`), Objekt-Szene auf niedrigen Bildschirmen kompakter. Foto-Nachricht im Dunkeln lesbar.
+- „Aven anhören" spricht jetzt mit Stefans eigener Stimme: `public/media/aven/aven-hallo-2.mp3` (ElevenLabs, Aufnahme 2 von 2), Zeiten in `ZEILEN` aus den Sprechpausen gemessen. Die alte Datei mit Leon ist entfernt. Stefan hat die Aufnahme noch nicht abgenommen.
+- Offen: `src/lib/voice.ts` nutzt in der App weiter Leon als Aven-Stimme.
+- Kontaktadresse überall dirnbergerstefan8@gmail.com; Anbieter für Nürnberg: Enjyn Gruppe (Nytrix Hosting).
