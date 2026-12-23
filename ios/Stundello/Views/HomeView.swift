@@ -645,7 +645,7 @@ struct ShiftCard: View {
             }
 
             if site != nil {
-                ShiftMapPreview(site: site)
+                ShiftMapPreview(site: site, showsDistance: true)
             }
         }
     }
@@ -782,7 +782,7 @@ struct ShiftCard: View {
 
             OnSiteCrew(site: site, overview: overview, own: shift)
 
-            ShiftMapPreview(site: sites.first { $0.name.lowercased() == site.lowercased() })
+            ShiftMapPreview(site: sites.first { $0.name.lowercased() == site.lowercased() }, showsDistance: true)
 
             Button { Haptics.tap(); reportingSpecial = true } label: {
                 Label(T("Besonderes melden"), systemImage: "exclamationmark.bubble.fill")

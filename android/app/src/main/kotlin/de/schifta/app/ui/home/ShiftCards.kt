@@ -117,7 +117,13 @@ private fun CardKey(text: String, tint: Color, onClick: () -> Unit, modifier: Mo
 
 /** Bild vom Objekt, ein Tipp auf „Route" öffnet die Karten-App. Ohne Bild bleibt nur die Route. */
 @Composable
-private fun SitePlace(name: String, site: JobSite?) {
+private fun SitePlace(name: String, site: JobSite?, distanceM: Double? = null) {
+    // Entfernung zum Objekt („Route · 850 m" oder „Am Objekt"): nur auf dem Gerät gerechnet, nie gesendet.
+    val there = distanceM != null && distanceM <= (site?.radiusM ?: 150.0) + 50
+    val far = distanceM?.let { m ->
+        if (m < 1000) "${maxOf(10, (Math.round(m / 10) * 10).toInt())} m"
+        else String.format(java.util.Locale.getDefault(), if (m < 10_000) "%.1f km" else "%.0f km", m / 1000)
+    }
     val context = LocalContext.current
     val photos = LocalPhotos.current
     val address = LocalSites.current.photo(name)
@@ -141,7 +147,10 @@ private fun SitePlace(name: String, site: JobSite?) {
             ) {
                 Icon(Icons.Filled.LocationOn, contentDescription = null, tint = Color(0xFF0D1742), modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.route), style = MaterialTheme.typography.labelMedium, color = Color(0xFF0D1742))
+                Text(
+                    if (there) stringResource(R.string.lw_here) else if (far != null) stringResource(R.string.route) + " · " + far else stringResource(R.string.route),
+                    style = MaterialTheme.typography.labelMedium, color = Color(0xFF0D1742), maxLines = 1,
+                )
             }
         }
     }
@@ -162,13 +171,13 @@ private fun CardHead(name: String, sub: String) {
 
 /** Die nächste Schicht in der Farbe ihres Objekts. */
 @Composable
-fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, rooms: de.schifta.app.core.RoomsTodaySite? = null, onRooms: (() -> Unit)? = null, startsIn: Int? = null, onStart: () -> Unit) {
+fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, rooms: de.schifta.app.core.RoomsTodaySite? = null, onRooms: (() -> Unit)? = null, startsIn: Int? = null, distanceM: Double? = null, onStart: () -> Unit) {
     val color = LocalSites.current.color(name)
     ColorCard(color) {
         CardHead(name, if (entry != null) stringResource(R.string.up_next) + ", " + entry.span() else stringResource(R.string.ready))
         // „Beginnt in 1 Std. 20 Min." mit der Dauer daneben: nur heute und nur, solange der Beginn bevorsteht.
         if (startsIn != null && entry != null) StartsSoon(startsIn, minutesBetween(entry.startTime, entry.endTime))
-        SitePlace(name, site)
+        SitePlace(name, site, distanceM)
         // Was zuerst dran ist, steht direkt bei der Schicht (wie auf dem iPhone, 23.12.2026).
         rooms?.let { RoomChips(it, onRooms) }
         Spacer(Modifier.size(18.dp))

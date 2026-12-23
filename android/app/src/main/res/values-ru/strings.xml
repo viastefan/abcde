@@ -247,7 +247,7 @@
     <string name="location_allow">Разрешить местоположение</string>
     <string name="location_decline">Продолжить без местоположения</string>
     <string name="location_setting">Местоположение</string>
-    <string name="location_setting_hint">Местоположение записывается только в начале и в конце смены, никогда в фоне.</string>
+    <string name="location_setting_hint">Местоположение записывается только в начале и в конце смены, никогда в фоне. Расстояние до объекта в разделе «Сегодня» видишь только ты.</string>
     <string name="tasks_empty_title">Задач нет</string>
     <string name="tasks_empty_text">Когда руководитель что-то назначит, это появится здесь.</string>
     <string name="tasks_earlier">Осталось с прошлых дней</string>

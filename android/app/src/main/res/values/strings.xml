@@ -248,7 +248,7 @@
     <string name="location_allow">Standort erlauben</string>
     <string name="location_decline">Ohne Standort fortfahren</string>
     <string name="location_setting">Standort</string>
-    <string name="location_setting_hint">Der Standort wird nur beim Start und beim Ende einer Schicht erfasst, nie im Hintergrund.</string>
+    <string name="location_setting_hint">Der Standort wird nur beim Start und beim Ende einer Schicht erfasst, nie im Hintergrund. Die Entfernung zum Objekt auf „Heute“ siehst nur du.</string>
     <string name="tasks_empty_title">Keine Aufgaben</string>
     <string name="tasks_empty_text">Sobald dir die Leitung etwas zuteilt, steht es hier.</string>
     <string name="tasks_earlier">Offen von früher</string>

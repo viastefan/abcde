@@ -247,7 +247,7 @@
     <string name="location_allow">Allow location</string>
     <string name="location_decline">Continue without location</string>
     <string name="location_setting">Location</string>
-    <string name="location_setting_hint">Location is only recorded when a shift starts and ends, never in the background.</string>
+    <string name="location_setting_hint">Location is only recorded when a shift starts and ends, never in the background. Only you see the distance to the site on “Today”.</string>
     <string name="tasks_empty_title">No tasks</string>
     <string name="tasks_empty_text">As soon as your manager assigns something, it shows up here.</string>
     <string name="tasks_earlier">Still open</string>
