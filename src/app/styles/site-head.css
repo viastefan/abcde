@@ -9151,3 +9151,17 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .av .afm
 }
 /* Dunkel: die Foto-Nachricht hatte dunkle Schrift auf dunkler Blase. */
 html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .av .afm .fb-me.fb-foto, html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .av .afm .fb-me.fb-foto .fb-txt { color: #fff !important; }
+
+/* ===== 23.12. 19:15 Aven auf der Startseite (Stefan: „wieso sind die Bento-Boxen hier alle zusammen"): der große Kasten
+   und die drei Spalten sind jetzt einzelne Kästen mit Abstand, wie das Raster darunter. Keine Trennlinien mehr. ===== */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .av2 .av2-gross { border: 1px solid var(--sx-line) !important; border-radius: 12px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .av2 .av2-drei { margin-top: 16px; gap: 16px; border: 0 !important; border-radius: 0 !important; overflow: visible !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .av2 .av2-sp { border: 1px solid var(--sx-line) !important; border-radius: 12px !important; overflow: hidden; }
+@media (max-width: 860px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .av2 .av2-drei { margin-top: 12px; gap: 12px; } }
+
+/* Docs: „Nichts Passendes dabei?" in der Schrift aller Abschnitts-Überschriften (40/44, 550), nicht größer und nicht dünner. */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .docs-ask .docs-ask-h, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .docs-ask .docs-ask-h .lead-soft { font-size: 40px !important; line-height: 44px !important; font-weight: 550 !important; letter-spacing: -.02em !important; font-variation-settings: normal !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .docs-ask .docs-ask-h { max-width: 22ch !important; }
+@media (max-width: 860px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .docs-ask .docs-ask-h, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .docs-ask .docs-ask-h .lead-soft { font-size: 30px !important; line-height: 34px !important; } }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .docs-ask .docs-ask-h .lead-soft { display: block; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .docs-ask .docs-ask-h { max-width: 24ch !important; text-wrap: balance; }
