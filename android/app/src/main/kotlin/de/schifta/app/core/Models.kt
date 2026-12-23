@@ -418,3 +418,26 @@ data class AdminOverview(
 @Serializable data class AiTokenMade(val token: String? = null)
 @Serializable data class AiActivity(val id: String, val client: String? = null, val title: String = "", val text: String? = null, val status: String? = null, val updatedAt: String? = null)
 @Serializable data class AiActivities(val items: List<AiActivity> = emptyList())
+
+/** „Zuerst dran": die wichtigsten Räume eines Objekts für heute (GET /api/rooms?today=1&only=…), wie RoomChips auf dem iPhone. */
+@Serializable
+data class RoomToday(val id: String = "", val name: String = "", val index: Int = 0, val done: Boolean = false)
+
+@Serializable
+data class RoomsTodaySite(val site: String = "", val total: Int = 0, val rooms: List<RoomToday> = emptyList())
+
+@Serializable
+data class RoomsToday(val sites: List<RoomsTodaySite> = emptyList())
+
+/** Standort im Einsatz für die Leitung (GET /api/admin/live), wie LiveWhere auf Web und iPhone. */
+@Serializable
+data class LiveSite(val name: String = "", val distanceM: Double = 0.0, val within: Boolean = true)
+
+@Serializable
+data class LivePos(val at: String = "", val distanceM: Double? = null, val within: Boolean? = null, val awaySince: String? = null)
+
+@Serializable
+data class LiveRow(val email: String = "", val name: String = "", val status: String = "", val site: LiveSite? = null, val livePos: LivePos? = null, val liveWhy: String? = null)
+
+@Serializable
+data class AdminLive(val live: List<LiveRow> = emptyList())

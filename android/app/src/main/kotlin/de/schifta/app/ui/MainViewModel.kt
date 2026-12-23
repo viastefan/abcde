@@ -136,6 +136,15 @@ class Resource<T>(
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val container = app as SchiftaApp
     private val api = container.api
+
+    /** Standort im Einsatz für die Leitung; leer, wenn niemand läuft oder der Abruf scheitert. */
+    suspend fun adminLive(): List<de.schifta.app.core.LiveRow> = runCatching { api.adminLive().live }.getOrDefault(emptyList())
+
+    suspend fun allowLive(email: String): Boolean = runCatching { api.allowLive(email) }.isSuccess
+
+    /** Räume des Objekts nach Priorität; null, wenn es keine gibt oder der Abruf scheitert (dann steht einfach nichts da). */
+    suspend fun roomsToday(site: String): de.schifta.app.core.RoomsTodaySite? =
+        runCatching { api.roomsToday(site).sites.firstOrNull() }.getOrNull()
     private val cache = container.cache
 
     // Steht vor allem anderen: schon der erste Blick auf die Anmeldung räumt ein altes Gespräch weg.

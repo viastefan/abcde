@@ -61,6 +61,8 @@ import de.schifta.app.ui.components.LocalPhotos
 import de.schifta.app.ui.components.PauseGlyph
 import de.schifta.app.ui.theme.Schifta
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 
 private val CardCorner = RoundedCornerShape(30.dp)
 
@@ -160,11 +162,15 @@ private fun CardHead(name: String, sub: String) {
 
 /** Die nächste Schicht in der Farbe ihres Objekts. */
 @Composable
-fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, onStart: () -> Unit) {
+fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, rooms: de.schifta.app.core.RoomsTodaySite? = null, onRooms: (() -> Unit)? = null, startsIn: Int? = null, onStart: () -> Unit) {
     val color = LocalSites.current.color(name)
     ColorCard(color) {
         CardHead(name, if (entry != null) stringResource(R.string.up_next) + ", " + entry.span() else stringResource(R.string.ready))
+        // „Beginnt in 1 Std. 20 Min." mit der Dauer daneben: nur heute und nur, solange der Beginn bevorsteht.
+        if (startsIn != null && entry != null) StartsSoon(startsIn, minutesBetween(entry.startTime, entry.endTime))
         SitePlace(name, site)
+        // Was zuerst dran ist, steht direkt bei der Schicht (wie auf dem iPhone, 23.12.2026).
+        rooms?.let { RoomChips(it, onRooms) }
         Spacer(Modifier.size(18.dp))
         CardKey(stringResource(R.string.start_shift), lerp(color, Color.Black, 0.22f), onStart, Modifier.fillMaxWidth(), loading = busy) { Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = it, modifier = Modifier.size(26.dp)) }
     }
@@ -259,5 +265,122 @@ fun ShiftCard(shift: Shift, showDay: String? = null) {
             Text(listOfNotNull(showDay, stringResource(R.string.time_range, Fmt.time(shift.startAt), Fmt.time(shift.endAt))).joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = c.soft)
         }
         Text(Fmt.duration(shift.netMs()), style = MaterialTheme.typography.titleMedium, color = c.ink, modifier = Modifier.padding(start = 12.dp))
+    }
+}
+
+
+/** „Zuerst dran" in der Schicht-Karte: die wichtigsten offenen Räume des Objekts als kleine Marken mit Prioritäts-Buchstaben. */
+@Composable
+fun RoomChips(rooms: de.schifta.app.core.RoomsTodaySite, onAll: (() -> Unit)?) {
+    val c = Schifta.colors
+    val open = rooms.rooms.filter { !it.done }.take(3)
+    if (open.isEmpty()) return
+    val tones = listOf(0xFFD4462B, 0xFFD9527A, 0xFFE6AE36, 0xFF7FA653, 0xFF5590B5, 0xFF8F8A86)
+    Column(Modifier.padding(top = 16.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(enabled = onAll != null, role = Role.Button) { onAll?.invoke() },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.first_up), style = MaterialTheme.typography.labelLarge, color = c.soft, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.all_rooms, rooms.total), style = MaterialTheme.typography.labelLarge, color = c.soft, maxLines = 1)
+        }
+        Spacer(Modifier.size(9.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            open.forEach { r ->
+                val i = r.index.coerceIn(0, 5)
+                Row(
+                    Modifier.clip(CircleShape).background(c.card.copy(alpha = 0.72f)).padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(26.dp).clip(RoundedCornerShape(8.dp)).background(Color(tones[i])), contentAlignment = Alignment.Center) {
+                        Text("ABCDEF"[i].toString(), style = MaterialTheme.typography.labelLarge, color = Color.White)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Text(r.name, style = MaterialTheme.typography.labelLarge, color = c.ink, maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+
+/** "HH:mm" bis "HH:mm" in Minuten; null, wenn eine Zeit fehlt oder das Ende nicht nach dem Beginn liegt. */
+fun minutesBetween(start: String?, end: String?): Int? {
+    fun m(hm: String?): Int? = hm?.split(":")?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 2 }?.let { it[0] * 60 + it[1] }
+    val a = m(start) ?: return null
+    val b = m(end) ?: return null
+    return (b - a).takeIf { it > 0 }
+}
+
+/** 80 → „1 Std. 20 Min.", 120 → „2 Std.", 45 → „45 Min." */
+@Composable
+fun spanText(minutes: Int): String {
+    val h = minutes / 60
+    val r = minutes % 60
+    return when {
+        h > 0 && r > 0 -> stringResource(R.string.span_hm, h, r)
+        h > 0 -> stringResource(R.string.span_h, h)
+        else -> stringResource(R.string.span_m, r)
+    }
+}
+
+@Composable
+private fun StartsSoon(left: Int, total: Int?) {
+    val c = Schifta.colors
+    Row(
+        Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.accent.copy(alpha = 0.10f)).heightIn(min = 42.dp).padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            if (left <= 0) stringResource(R.string.starts_now) else stringResource(R.string.starts_in, spanText(left)),
+            style = MaterialTheme.typography.titleSmall, color = c.accent, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+        )
+        if (total != null) Text(spanText(total), style = MaterialTheme.typography.titleSmall, color = c.accent, maxLines = 1)
+    }
+}
+
+/**
+ * Alles erledigt (wie auf dem iPhone, 23.12.2026): die Arbeitszeit des Tages als große Zahl, eine kurze Zeile zum
+ * Stand, darunter die Objekte des Tages in einer ruhigen Karte. Kein Haken neben einer Überschrift, kein langer Satz.
+ */
+@Composable
+fun DayDoneCard(shifts: List<Shift>) {
+    val c = Schifta.colors
+    val now = ServerClock.now()
+    val total = ((shifts.sumOf { it.netMs(now) } + 30_000L) / 60_000L).toInt().coerceAtLeast(1)
+    Column {
+        Text(
+            if (shifts.isEmpty()) stringResource(R.string.day_done) else spanText(total),
+            style = MaterialTheme.typography.displaySmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 12.dp),
+        )
+        Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp)) {
+            if (shifts.isNotEmpty()) Text(stringResource(R.string.day_done) + " · ", style = MaterialTheme.typography.titleSmall, color = c.accent, maxLines = 1)
+            Text(stringResource(R.string.day_reported), style = MaterialTheme.typography.titleSmall, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (shifts.isNotEmpty()) {
+            Column(
+                Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(c.card).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                shifts.sortedBy { it.startAt }.forEach { s ->
+                    val name = s.label?.trim()?.takeIf { it.isNotBlank() } ?: stringResource(R.string.my_shift)
+                    val mins = ((s.netMs(now) + 30_000L) / 60_000L).toInt().coerceAtLeast(1)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SiteThumb(name, size = 44.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(name, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(Fmt.time(s.startAt) + " – " + Fmt.time(s.endAt), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1)
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            if (mins >= 60) String.format(java.util.Locale.ROOT, "%d:%02d", mins / 60, mins % 60) + " " + stringResource(R.string.hours_short) else stringResource(R.string.span_m, mins),
+                            style = MaterialTheme.typography.titleSmall, color = c.soft, maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
     }
 }

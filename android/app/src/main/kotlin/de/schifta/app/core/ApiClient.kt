@@ -339,6 +339,18 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
 
     suspend fun sites(): List<SiteRecord> = call(SitesResponse.serializer(), "GET", "api/sites").sites
 
+    /** GET /api/rooms?today=1&only=<Objekt>: die Räume dieses Objekts nach Priorität (für die Schicht-Karte). */
+    suspend fun roomsToday(site: String): RoomsToday =
+        call(RoomsToday.serializer(), "GET", "api/rooms?today=1&only=" + java.net.URLEncoder.encode(site, "UTF-8").replace("+", "%20"))
+
+    /** GET /api/admin/live: wer läuft gerade und wo, gemessen am Objekt (nur Leitung). */
+    suspend fun adminLive(): AdminLive = call(AdminLive.serializer(), "GET", "api/admin/live")
+
+    /** Die Leitung gibt den Live-Standort für eine Person frei; die Person stimmt in ihrer App selbst zu. */
+    suspend fun allowLive(email: String) {
+        raw("POST", "api/location-consent", buildJsonObject { put("action", "decide"); put("approve", true); put("email", email) })
+    }
+
     suspend fun company(): CompanyResponse = call(CompanyResponse.serializer(), "GET", "api/company")
 
     /** GET /api/admin/overview — nur Leitung. */

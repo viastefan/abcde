@@ -202,9 +202,11 @@ struct SettingsView: View {
                                 Text(state.me?.name ?? "").font(Typo.title).foregroundStyle(Palette.ink)
                                 if state.lens != .client, let t = state.company?.company?.mine { TarifTag(tarif: t) }
                             }
+                            // Die Adresse bleibt in einer Zeile (23.12.2026: „demo-" und der Rest standen untereinander).
                             Text(state.me?.email ?? "")
                                 .font(Typo.rowSmall)
                                 .foregroundStyle(Palette.soft)
+                                .lineLimit(1).truncationMode(.middle).minimumScaleFactor(0.85)
                             Text(accountLine)
                                 .font(Typo.rowSmall)
                                 .foregroundStyle(Palette.soft)

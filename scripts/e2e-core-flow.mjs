@@ -2447,6 +2447,28 @@ step("KI-Aktion: Team-Nachricht (Mitarbeiter) verboten (403)", broadcastWorker.s
 const dmRes = await call(emp, "POST", "/api/chat", { toEmail: ADM.email, body: "E2E-Direktnachricht" });
 step("KI-Aktion: Direktnachricht (Mitarbeiter) gesendet", dmRes.status === 201);
 const matRes = await call(emp, "POST", "/api/materials", { siteName: "E2E Grundobjekt", items: [{ label: "Besen", qty: "2" }], category: "material" });
+/* 66b) Beanstandungen (23.12.2026): Leitung legt an und teilt zu, Team meldet, Stand und Rechte. */
+const bstNew = await call(adm, "POST", "/api/complaints", { text: "Fugen in der Küche nicht sauber", room: "Küche", assigneeEmail: EMP.email });
+const bstId = (await bstNew.clone().json().catch(() => ({}))).complaint?.id;
+step("Beanstandung: Leitung legt an und teilt zu", bstNew.status === 201 && typeof bstId === "string");
+const bstEmpList = await (await call(emp, "GET", "/api/complaints")).json().catch(() => ({}));
+step("Beanstandung: Zuständige sieht sie, ohne Team-Liste", (bstEmpList.complaints || []).some((c) => c.id === bstId && c.status === "offen") && (bstEmpList.people || []).length === 0);
+const bstWork = await call(emp, "PATCH", "/api/complaints", { id: bstId, status: "erledigt", note: "Nachgereinigt" });
+step("Beanstandung: Zuständige meldet erledigt mit Rückmeldung", bstWork.status === 200 && (await bstWork.clone().json().catch(() => ({}))).complaint?.status === "erledigt");
+const bstReopen = await call(emp, "PATCH", "/api/complaints", { id: bstId, status: "offen" });
+step("Beanstandung: wieder öffnen darf nur die Leitung (403)", bstReopen.status === 403);
+const bstOwn = await call(emp, "POST", "/api/complaints", { text: "Spiegel verschmiert", assigneeEmail: EMP.email });
+const bstOwnBody = (await bstOwn.clone().json().catch(() => ({}))).complaint;
+step("Beanstandung: Team meldet an die Leitung und kann nicht selbst zuteilen", bstOwn.status === 201 && bstOwnBody?.fromLead === false && !bstOwnBody?.assigneeEmail);
+const bstOwnSet = await call(emp, "PATCH", "/api/complaints", { id: bstOwnBody?.id, status: "erledigt" });
+step("Beanstandung: die eigene Meldung selbst erledigen geht nicht (403)", bstOwnSet.status === 403);
+const bstAdm = await (await call(adm, "GET", "/api/complaints")).json().catch(() => ({}));
+step("Beanstandung: Leitung sieht beide und die Rückmeldung", (bstAdm.complaints || []).filter((c) => [bstId, bstOwnBody?.id].includes(c.id)).length === 2 && (bstAdm.complaints || []).find((c) => c.id === bstId)?.note === "Nachgereinigt");
+const bstEmpty = await call(adm, "POST", "/api/complaints", { text: "  " });
+step("Beanstandung: ohne Text abgelehnt (400)", bstEmpty.status === 400);
+const bstOut = await call(null, "GET", "/api/complaints");
+step("Beanstandung: ohne Anmeldung kein Zugriff", bstOut.status === 401 || bstOut.status === 403);
+
 /* 66a) Chat-Ausbau (22.12.2026): Ansage mit Lesebestätigung, Antwort auf eine Nachricht, Sprachnachricht. */
 const annId = (await broadcast.clone().json().catch(() => ({}))).announcementId;
 step("Ansage: Rundnachricht bleibt als Ansage stehen", typeof annId === "string" && annId.length === 36);

@@ -48,6 +48,16 @@ import de.schifta.app.ui.home.HomeHeader
 import de.schifta.app.ui.home.appLocale
 import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.web.Area
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 
 /** Start der Leitung: wer arbeitet gerade (GET /api/admin/overview). */
 @Composable
@@ -65,6 +75,16 @@ fun OverviewScreen(
     val myEmail = profile.me?.email.orEmpty()
     var person by remember { mutableStateOf<Triple<String, String, String?>?>(null) }
     person?.let { (mail, who, photo) -> PersonSheet(vm, mail, who, photo, onChat = { onChat(mail) }) { person = null } }
+    // Standort im Einsatz: steht unter jeder laufenden Person (am Objekt, nicht am Objekt, oder was für Live fehlt).
+    var liveRows by remember { mutableStateOf(emptyList<de.schifta.app.core.LiveRow>()) }
+    var allowed by remember { mutableStateOf(setOf<String>()) }
+    val liveScope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        while (true) {
+            liveRows = vm.adminLive()
+            delay(30_000)
+        }
+    }
     ResourceList(vm.overview, title = null, onRefresh = { vm.refreshHome(isLead = true) }) { overview ->
         item(key = "head") {
             Column(Modifier.padding(top = 12.dp, bottom = 12.dp)) { HomeHeader(vm, profile, onSettings, onInbox, onAven) }
@@ -83,6 +103,12 @@ fun OverviewScreen(
             items(working.size, key = { "m-" + working[it].email }) { i ->
                 val m = working[i]
                 OverviewRow(m, onClick = if (m.email.equals(myEmail, ignoreCase = true)) null else ({ person = Triple(m.email, m.name, m.avatarUrl) }))
+                liveRows.firstOrNull { it.email.equals(m.email, ignoreCase = true) }?.let { row ->
+                    LiveWhereNote(row, allowed = m.email in allowed) {
+                        allowed = allowed + m.email
+                        liveScope.launch { if (!vm.allowLive(m.email)) allowed = allowed - m.email }
+                    }
+                }
             }
         }
     }
@@ -210,5 +236,63 @@ fun SitesScreen(vm: MainViewModel, onSite: (String) -> Unit, onAll: () -> Unit) 
             Spacer(Modifier.height(6.dp))
         }
         if (sites.isNotEmpty()) item(key = "add") { QuietButton(stringResource(R.string.add_site), onAll, Modifier.fillMaxWidth().padding(top = 8.dp)) }
+    }
+}
+
+
+/**
+ * Standort im Einsatz (wie Web und iPhone, 23.12.2026): am Objekt, nicht am Objekt (10 % Rot) oder der Grund,
+ * warum es keinen Live-Standort gibt, mit „Live-Standort freigeben". Live gibt es nur, wenn die Leitung freigibt
+ * und die Person in ihrer App zustimmt.
+ */
+@Composable
+private fun LiveWhereNote(row: de.schifta.app.core.LiveRow, allowed: Boolean, onAllow: () -> Unit) {
+    val c = Schifta.colors
+    val p = row.livePos
+    fun far(m: Double): String = if (m >= 1000) String.format(java.util.Locale.getDefault(), "%.1f km", m / 1000) else "${m.toInt()} m"
+    val away = p != null && p.within == false && row.status == "running"
+    val startAway = p == null && row.site?.within == false
+    val here = p?.within == true
+    val why = if (p != null) null else if (allowed && row.liveWhy == "consent") "optin" else row.liveWhy
+    if (!away && !startAway && !here && why == null) return
+    Column(Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 4.dp)) {
+        when {
+            away -> RedNote(
+                stringResource(R.string.lw_away),
+                stringResource(R.string.lw_far, far(p?.distanceM ?: 0.0)) + (p?.awaySince?.let { ", " + stringResource(R.string.lw_since, Fmt.time(it)) } ?: ""),
+            )
+            startAway -> RedNote(stringResource(R.string.lw_start_away), stringResource(R.string.lw_far, far(row.site?.distanceM ?: 0.0)))
+            here -> Text(stringResource(R.string.lw_here), style = MaterialTheme.typography.labelLarge, color = c.accent, modifier = Modifier.padding(horizontal = 10.dp))
+        }
+        if (why != null) {
+            Text(
+                stringResource(
+                    when (why) {
+                        "consent" -> R.string.lw_why_consent
+                        "optin" -> R.string.lw_why_optin
+                        "hidden" -> R.string.lw_why_hidden
+                        else -> R.string.lw_why_stale
+                    },
+                ),
+                style = MaterialTheme.typography.bodyMedium, color = c.soft, modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 4.dp),
+            )
+            if (why == "consent") {
+                Row(
+                    Modifier.padding(start = 10.dp, top = 8.dp).clip(CircleShape).background(c.fill).clickable(role = Role.Button, onClick = onAllow).heightIn(min = 40.dp).padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.lw_allow), style = MaterialTheme.typography.labelLarge, color = c.ink)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RedNote(title: String, text: String) {
+    val c = Schifta.colors
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.danger.copy(alpha = 0.10f)).padding(horizontal = 14.dp, vertical = 9.dp)) {
+        Text(title, style = MaterialTheme.typography.labelLarge, color = c.danger)
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = c.danger)
     }
 }

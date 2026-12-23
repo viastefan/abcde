@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.ui.platform.LocalDensity
 import de.schifta.app.ui.theme.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -89,6 +88,7 @@ import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.web.Area
 import kotlinx.coroutines.delay
 import java.util.Locale
+import androidx.compose.runtime.produceState
 
 @Composable
 fun appLocale(): Locale =
@@ -157,34 +157,22 @@ fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Un
     }
 }
 
-/** Zeichen mit Namen darunter, vier in einer Reihe, wie der Schnellzugriff auf iPhone und Web. */
+/** Schnellzugriff als Reihe ruhiger Kapseln (kleines Zeichen, Wort daneben), seitlich zu schieben, wie auf dem iPhone. */
 @Composable
 fun QuickAccess(areas: List<Area>, onArea: (Area) -> Unit) {
     val c = Schifta.colors
     SectionTitle(stringResource(R.string.quick_access))
     VSpace(14.dp)
-    val columns = if (LocalDensity.current.fontScale > 1.3f) 3 else 4
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        areas.chunked(columns).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                row.forEach { area ->
-                    Column(
-                        Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).clickable(role = Role.Button) { onArea(area) }.padding(vertical = 10.dp, horizontal = 2.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Image(painterResource(area.icon), contentDescription = null, modifier = Modifier.size(50.dp))
-                        Text(
-                            stringResource(area.title),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = c.ink,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(top = 8.dp),
-                        )
-                    }
-                }
-                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+    // Ruhige Kapseln statt großer Zeichen (Stefan, 23.12.2026): kleines Zeichen, Wort daneben, grauer Grund.
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        areas.forEach { area ->
+            Row(
+                Modifier.clip(CircleShape).background(c.fill).clickable(role = Role.Button) { onArea(area) }.heightIn(min = 46.dp).padding(start = 14.dp, end = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Image(painterResource(area.icon), contentDescription = null, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(area.title), style = MaterialTheme.typography.labelLarge, color = c.ink, maxLines = 1)
             }
         }
     }
@@ -257,7 +245,7 @@ fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> U
         ) {
             HomeHeader(vm, profile, onSettings, onInbox, onAven)
             VSpace(22.dp)
-            ShiftSection(vm, onSpecial = { onArea(Area.SPECIAL) })
+            ShiftSection(vm, onSpecial = { onArea(Area.SPECIAL) }, onRooms = { onArea(Area.OBJECTS) })
             VSpace(34.dp)
             TasksPeek(vm, isLead = false, onTasks)
             VSpace(34.dp)
@@ -272,7 +260,7 @@ fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> U
  * genutzt („Meine Schicht").
  */
 @Composable
-fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: (() -> Unit)? = null) {
+fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: (() -> Unit)? = null, onRooms: (() -> Unit)? = null) {
     val c = Schifta.colors
     val shifts by vm.shifts.data.collectAsStateWithLifecycle()
     val company by vm.company.data.collectAsStateWithLifecycle()
@@ -320,6 +308,12 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     val next = (openToday.firstOrNull { it.endTime.isNullOrBlank() || it.endTime < it.startTime || it.endTime > clock } ?: openToday.firstOrNull()).takeIf { picked == null || picked !in siteNames }
     val chosen = picked?.takeIf { it in siteNames } ?: next?.place ?: vm.settings.lastLabel?.takeIf { it in siteNames } ?: siteNames.singleOrNull()
     var pick by rememberSaveable { mutableStateOf(false) }
+    // Alles für heute ist erledigt und nichts läuft mehr: dann steht die Zusammenfassung des Tages da.
+    val allDone = active == null && planToday.isNotEmpty() && openToday.isEmpty() && picked == null
+    // Minuten bis zum Beginn des nächsten Einsatzes, nur heute und nur von 5 Minuten danach bis 12 Stunden davor.
+    val startsIn = next?.takeIf { it.place.equals(chosen, ignoreCase = true) }?.let { minutesBetween(clock, it.startTime) ?: minutesBetween(it.startTime, clock)?.let { late -> -late } ?: 0 }?.takeIf { it in -5..720 }
+    // Räume des gezeigten Objekts nach Priorität, für „Zuerst dran" in der Karte.
+    val roomsOf by produceState<de.schifta.app.core.RoomsTodaySite?>(null, chosen) { value = chosen?.let { vm.roomsToday(it) } }
     // Schicht starten fragt immer kurz nach (Stefan, 18.12.2026): Pop-up mittig, wie auf iPhone und Desktop.
     var askStart by rememberSaveable { mutableStateOf<String?>(null) }
     var locationBlocked by remember { mutableStateOf(false) }
@@ -338,10 +332,16 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     } else {
         SoftCard(padding = PaddingValues(10.dp)) {
             Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 14.dp)) {
-                Text(stringResource(R.string.tab_today), style = MaterialTheme.typography.headlineMedium, color = c.ink)
-                Text(Fmt.dayLong(today, appLocale()), style = MaterialTheme.typography.bodyMedium, color = c.soft)
+                if (allDone) {
+                    // Nur das Datum, klein und ruhig: die große Zahl darunter ist die Überschrift (kein zweites „Heute").
+                    Text(Fmt.dayLong(today, appLocale()).uppercase(appLocale()), style = MaterialTheme.typography.labelLarge, color = c.soft, maxLines = 1)
+                } else {
+                    Text(stringResource(R.string.tab_today), style = MaterialTheme.typography.headlineMedium, color = c.ink)
+                    Text(Fmt.dayLong(today, appLocale()), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1)
+                }
             }
             when {
+                allDone -> DayDoneCard(doneToday)
                 active != null -> ActiveCard(
                     shift = active,
                     busy = busy,
@@ -356,6 +356,9 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
                     entry = next,
                     site = company?.company?.sites.orEmpty().firstOrNull { it.name.equals(chosen, ignoreCase = true) },
                     busy = busy,
+                    rooms = roomsOf?.takeIf { it.site.equals(chosen, ignoreCase = true) },
+                    onRooms = onRooms,
+                    startsIn = startsIn,
                     onStart = { start(chosen) },
                 )
                 else -> PrimaryButton(stringResource(R.string.choose_site), { pick = true })
@@ -366,14 +369,20 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
                 PlanCard(e, onStart = if (active == null && !busy) ({ start(e.place) }) else null)
             }
             if (active == null && siteNames.size > 1 && chosen != null) {
-                Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.Center) {
-                    TextKey(stringResource(R.string.start_elsewhere), { pick = true }, color = c.soft)
+                // Deutlich als graue Taste wie auf dem iPhone, nicht nur als leiser Text (23.12.2026).
+                Box(Modifier.fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.Center) {
+                    Row(
+                        Modifier.clip(CircleShape).background(c.fill).clickable(role = Role.Button) { pick = true }.heightIn(min = 46.dp).padding(horizontal = 22.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(stringResource(R.string.start_elsewhere), style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1)
+                    }
                 }
             }
         }
     }
 
-    if (doneToday.isNotEmpty()) {
+    if (doneToday.isNotEmpty() && !allDone) {
         VSpace(28.dp)
         SectionTitle(stringResource(R.string.today_shifts))
         VSpace(12.dp)
