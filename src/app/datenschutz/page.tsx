@@ -22,7 +22,8 @@ export const metadata: Metadata = {
  * Ergänzt am 23.12.2026 (Stefan: „alles rein, was ich brauche"): Verantwortlicher mit Anschrift, Website und
  * Kontakt (Chat, Formular, WhatsApp, Herkunft des Besuchs), Anmeldung mit Google und Apple, Avens Stimme
  * (ElevenLabs), Bezahlung im Einzelnen, Länder der Dienstleister, Sicherheit, Widerruf und Widerspruch,
- * Änderungen. Offen: der Anbieter für den Speicher in Nürnberg (Stefan nennt ihn noch).
+ * Änderungen. Der Anbieter für den Speicher in Nürnberg ist die Enjyn Gruppe mit ihrer Hosting-Marke Nytrix
+ * (Stefan, 23.12.2026; Firmenangaben laut enjyn.de: Inhaber Ramon Dehner, Bahnhofstraße 15, 84079 Bruckberg).
  */
 type Section = { title: string; paragraphs: string[]; list?: [string, string][] };
 const sections: Section[] = [
@@ -103,7 +104,8 @@ const sections: Section[] = [
       "Daten und Dateien liegen in Deutschland: in Frankfurt am Main oder Nürnberg. Einige Dienste sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU.",
     ],
     list: [
-      ["Vercel (USA)", "Hosting, Speicher, Weiterleitung an das Sprachmodell und, mit deiner Zustimmung, Website-Statistik."],
+      ["Vercel (USA)", "Hosting, Speicher in Frankfurt am Main, Weiterleitung an das Sprachmodell und, mit deiner Zustimmung, Website-Statistik."],
+      ["Enjyn Gruppe, Nytrix Hosting (Deutschland)", "Hosting und Speicher auf Servern in Nürnberg. Sitz in Bruckberg, Bayern."],
       ["Anthropic (USA)", "Sprachmodell für Aven, nur mit deiner Erlaubnis."],
       ["ElevenLabs (USA)", "Avens Stimme beim Vorlesen, wenn sie eingerichtet ist. Übertragen wird nur der Text, der vorgelesen wird."],
       ["Resend (USA)", "Versand von Anmelde-Codes, Einladungen, Berichten und deinen Anfragen an uns per E-Mail und, mit deiner Einwilligung, des Newsletters."],

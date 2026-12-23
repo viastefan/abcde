@@ -23,7 +23,7 @@ import KiFigur from "@/components/KiFigur";
  * Reinigungs-Site — vor dem Livegang von Stefan bestätigen lassen;
  * die Adresse steht NUR an dieser einen Stelle.
  */
-const SERVICE_MAIL = "stefandirnberger@viawen.com";
+const SERVICE_MAIL = "dirnbergerstefan8@gmail.com";
 
 function openChat() {
   window.dispatchEvent(new CustomEvent("schifta:open-chat"));

@@ -23,7 +23,8 @@ export const metadata: Metadata = {
 };
 
 const DIENSTE: [string, string, string][] = [
-  ["Vercel", "Hosting und Speicher", "Daten und Dateien liegen in Frankfurt am Main oder Nürnberg. Vercel leitet Anfragen an das Sprachmodell weiter und zählt mit deiner Zustimmung anonym die Website-Nutzung."],
+  ["Vercel", "Hosting und Speicher", "Daten und Dateien liegen bei Vercel in Frankfurt am Main. Vercel leitet Anfragen an das Sprachmodell weiter und zählt mit deiner Zustimmung anonym die Website-Nutzung."],
+  ["Enjyn Gruppe (Nytrix Hosting)", "Hosting und Speicher", "Server in Nürnberg. Deutscher Anbieter mit Sitz in Bruckberg, Bayern."],
   ["Anthropic", "Sprachmodell für Aven", "Nur mit deiner Erlaubnis. Sitz in den USA."],
   ["ElevenLabs", "Avens Stimme", "Nur beim Vorlesen und nur, wenn Avens eigene Stimme eingerichtet ist. Übertragen wird der vorgelesene Text. Sitz in den USA."],
   ["Resend", "E-Mail-Versand", "Anmelde-Codes, Einladungen, Berichte, deine Anfragen an uns und, mit Einwilligung, der Newsletter."],

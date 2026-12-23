@@ -8,7 +8,7 @@ import { useT } from "@/lib/i18n/client";
  */
 /** WhatsApp-Nummer (nur Ziffern, mit Landesvorwahl) für wa.me. */
 export const WHATSAPP_NUMMER = "491637044875";
-export const KONTAKT_MAIL = "stefandirnberger@viawen.com";
+export const KONTAKT_MAIL = "dirnbergerstefan8@gmail.com";
 
 export function openSiteChat(topic?: string) {
   window.dispatchEvent(new CustomEvent("schifta:open-chat", { detail: topic ? { topic } : {} }));

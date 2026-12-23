@@ -15,7 +15,7 @@ Play Console gehört. Am Ende steht ehrlich, was nicht geprüft werden konnte.
 | Sprachen | Deutsch (Standard), Englisch, Polnisch, Russisch |
 | Datenschutzerklärung | https://www.stundello.de/datenschutz |
 | Konto löschen (Web) | https://www.stundello.de/konto-loeschen |
-| Support-Adresse | stefandirnberger@viawen.com (aus dem Impressum der Web-App) |
+| Support-Adresse | dirnbergerstefan8@gmail.com (aus dem Impressum der Web-App) |
 | Store-Texte und Bilder | `android/store/` |
 | Werbung | keine |
 | In-App-Käufe | keine |

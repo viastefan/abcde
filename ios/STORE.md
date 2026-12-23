@@ -17,7 +17,7 @@ kompiliert**; siehe den letzten Abschnitt.
 | Geräte | nur iPhone, Hochformat |
 | Preis | kostenlos, keine In-App-Käufe |
 | Datenschutz-URL | https://stundello.de/datenschutz |
-| Support-URL | https://stundello.de/impressum (Kontakt: stefandirnberger@viawen.com) |
+| Support-URL | https://stundello.de/impressum (Kontakt: dirnbergerstefan8@gmail.com) |
 | Marketing-URL | https://stundello.de (freiwillig) |
 | Urheberrecht | Name des Anbieters laut Impressum |
 
@@ -166,7 +166,7 @@ required, see notes“. Kontaktdaten der Prüfung: Name, Telefon und E-Mail
 des Anbieters.
 
 Die Zusage „innerhalb von 24 Stunden“ in den Hinweisen ist eine Zusage an
-Apple: Meldungen an stefandirnberger@viawen.com müssen dann auch wirklich
+Apple: Meldungen an dirnbergerstefan8@gmail.com müssen dann auch wirklich
 so schnell bearbeitet werden. Sonst den Satz anpassen.
 
 ## 2. Richtlinien und die Datei, die sie erfüllt
