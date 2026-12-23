@@ -340,7 +340,7 @@ fun QuoteChip(quote: ChatReply, mine: Boolean, onClick: () -> Unit) {
 
 /** Über dem Eingabefeld: worauf gerade geantwortet wird, mit X zum Verwerfen. */
 @Composable
-fun ReplyBar(name: String, text: String, modifier: Modifier = Modifier, onCancel: () -> Unit) {
+fun ReplyBar(name: String, text: String, modifier: Modifier = Modifier, self: Boolean = false, onCancel: () -> Unit) {
     val c = Schifta.colors
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -354,7 +354,7 @@ fun ReplyBar(name: String, text: String, modifier: Modifier = Modifier, onCancel
         Box(Modifier.width(3.dp).fillMaxHeight().padding(vertical = 3.dp).clip(CircleShape).background(c.accent))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.reply_to, name), style = MaterialTheme.typography.labelMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (self) stringResource(R.string.reply_self) else stringResource(R.string.reply_to, name), style = MaterialTheme.typography.labelMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(text, style = MaterialTheme.typography.bodySmall, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         val label = stringResource(R.string.reply_cancel)

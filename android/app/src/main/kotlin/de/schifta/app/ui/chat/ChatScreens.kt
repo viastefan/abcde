@@ -428,7 +428,7 @@ fun ChatThreadPage(vm: MainViewModel, email: String, myEmail: String, onClose: (
             reply?.let { r ->
                 val mineToo = r.fromEmail.equals(myEmail, ignoreCase = true)
                 val name = if (mineToo) you else r.fromName?.substringBefore(' ')?.takeIf { it.isNotBlank() } ?: partnerName
-                ReplyBar(name, quoteOf(r).text, Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 8.dp)) { reply = null }
+                ReplyBar(name, quoteOf(r).text, Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 8.dp), self = mineToo) { reply = null }
             }
             unsent?.takeIf { !sending }?.let { take ->
                 VoiceUnsentBar(

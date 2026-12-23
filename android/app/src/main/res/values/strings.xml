@@ -95,6 +95,7 @@
     <string name="area_materials">Material</string>
     <string name="area_forms">Formulare</string>
     <string name="area_incidents">Unfall melden</string>
+    <string name="area_complaints">Beanstandungen</string>
     <string name="area_approvals">Zeiten freigeben</string>
     <string name="area_planning">Planung</string>
     <string name="area_absences">Abwesenheit</string>
@@ -249,6 +250,7 @@
     <string name="copy_text">Text kopieren</string>
     <string name="reply">Antworten</string>
     <string name="reply_to">Antwort an %1$s</string>
+    <string name="reply_self">Antwort an dich</string>
     <string name="reply_cancel">Antwort verwerfen</string>
     <string name="you">Du</string>
     <string name="voice_record">Sprachnachricht aufnehmen</string>

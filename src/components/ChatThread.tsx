@@ -336,7 +336,7 @@ export default function ChatThread({
                   {room && !m.mine && !joinPrev && <p className="ct-who">{(faceOf(m.from)?.name || m.fromName).split(" ")[0]}</p>}
                   <div className={`ct-msg flex items-end gap-2 ${m.mine ? "justify-end" : "justify-start"}`}>
                     {m.mine && !m.removed && m.state === "ok" && (
-                      <button type="button" className="ct-re" aria-label={t("chat.reply")} title={t("chat.reply")} onClick={() => { setReply({ id: m.key, name: t("home.you"), text: quoteText(m, t) }); taRef.current?.focus(); }}>
+                      <button type="button" className="ct-re" aria-label={t("chat.reply")} title={t("chat.reply")} onClick={() => { setReply({ id: m.key, name: "", text: quoteText(m, t) }); taRef.current?.focus(); }}>
                         <ReplyGlyph />
                       </button>
                     )}
@@ -437,7 +437,7 @@ export default function ChatThread({
         {(upErr || voiceErr) && <p className="cf-err" role="alert">{upErr || voiceErr}</p>}
         {reply && (
           <div className="ct-reply">
-            <span><b>{t("chat.replyTo", { name: reply.name })}</b>{reply.text}</span>
+            <span><b>{reply.name ? t("chat.replyTo", { name: reply.name }) : t("chat.replySelf")}</b>{reply.text}</span>
             <button type="button" aria-label={t("chat.replyCancel")} onClick={() => setReply(null)}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
             </button>

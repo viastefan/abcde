@@ -1896,3 +1896,32 @@ export type MonthLock = {
   reopenedAt?: string;
   reopenReason?: string;
 };
+
+/**
+ * Beanstandung (Stefan, 22.12.2026): etwas ist an einem Objekt nicht in Ordnung. Die Leitung meldet sie und
+ * gibt sie jemandem zum Nachbessern, oder jemand aus dem Team meldet sie der Leitung. Stand: offen → in Arbeit → erledigt.
+ */
+export const COMPLAINT_STATUS = ["offen", "in_arbeit", "erledigt"] as const;
+export type ComplaintStatus = (typeof COMPLAINT_STATUS)[number];
+export const COMPLAINT_STATUS_LABELS: Record<ComplaintStatus, string> = { offen: "Offen", in_arbeit: "In Arbeit", erledigt: "Erledigt" };
+export type Complaint = {
+  id: string;
+  companyId: string;
+  fromEmail: string;
+  fromName: string;
+  /** Von der Leitung gemeldet (sonst aus dem Team). */
+  fromLead: boolean;
+  siteName?: string;
+  room?: string;
+  text: string;
+  photos?: string[];
+  assigneeEmail?: string;
+  assigneeName?: string;
+  status: ComplaintStatus;
+  /** Rückmeldung zum Stand (z. B. „Fugen nachgereinigt"). */
+  note?: string;
+  statusBy?: string;
+  statusByName?: string;
+  statusAt?: string;
+  createdAt: string;
+};

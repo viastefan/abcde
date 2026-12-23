@@ -297,7 +297,7 @@ struct ChatReplyBar: View {
         HStack(spacing: 10) {
             Capsule().fill(Palette.link).frame(width: 3)
             VStack(alignment: .leading, spacing: 1) {
-                Text(T("Antwort an %@", name)).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(name == T("Du") ? T("Antwort an dich") : T("Antwort an %@", name)).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink).lineLimit(1)
                 Text(text).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
             }
             Spacer(minLength: 0)
