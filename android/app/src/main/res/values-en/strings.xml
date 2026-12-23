@@ -95,6 +95,8 @@
     <string name="area_forms">Forms</string>
     <string name="area_incidents">Report an accident</string>
     <string name="area_complaints">Complaints</string>
+    <string name="first_up">First up</string>
+    <string name="all_rooms">All %1$d rooms</string>
     <string name="area_approvals">Approve times</string>
     <string name="area_planning">Planning</string>
     <string name="area_absences">Absences</string>

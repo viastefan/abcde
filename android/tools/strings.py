@@ -108,6 +108,8 @@ S = {
     "area_forms": ["Formulare", "Forms", "Formularze", "Формы"],
     "area_incidents": ["Unfall melden", "Report an accident", "Zgłoś wypadek", "Сообщить о несчастном случае"],
     "area_complaints": ["Beanstandungen", "Complaints", "Reklamacje", "Замечания"],
+    "first_up": ["Zuerst dran", "First up", "Najpierw", "Сначала"],
+    "all_rooms": ["Alle %1$d Räume", "All %1$d rooms", "Wszystkie pomieszczenia: %1$d", "Все помещения: %1$d"],
     "area_approvals": ["Zeiten freigeben", "Approve times", "Zatwierdź czasy", "Подтвердить время"],
     "area_planning": ["Planung", "Planning", "Planowanie", "Планирование"],
     "area_absences": ["Abwesenheit", "Absences", "Nieobecności", "Отсутствие"],

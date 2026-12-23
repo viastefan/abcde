@@ -61,6 +61,8 @@ import de.schifta.app.ui.components.LocalPhotos
 import de.schifta.app.ui.components.PauseGlyph
 import de.schifta.app.ui.theme.Schifta
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 
 private val CardCorner = RoundedCornerShape(30.dp)
 
@@ -160,11 +162,13 @@ private fun CardHead(name: String, sub: String) {
 
 /** Die nächste Schicht in der Farbe ihres Objekts. */
 @Composable
-fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, onStart: () -> Unit) {
+fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, rooms: de.schifta.app.core.RoomsTodaySite? = null, onRooms: (() -> Unit)? = null, onStart: () -> Unit) {
     val color = LocalSites.current.color(name)
     ColorCard(color) {
         CardHead(name, if (entry != null) stringResource(R.string.up_next) + ", " + entry.span() else stringResource(R.string.ready))
         SitePlace(name, site)
+        // Was zuerst dran ist, steht direkt bei der Schicht (wie auf dem iPhone, 23.12.2026).
+        rooms?.let { RoomChips(it, onRooms) }
         Spacer(Modifier.size(18.dp))
         CardKey(stringResource(R.string.start_shift), lerp(color, Color.Black, 0.22f), onStart, Modifier.fillMaxWidth(), loading = busy) { Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = it, modifier = Modifier.size(26.dp)) }
     }
@@ -259,5 +263,40 @@ fun ShiftCard(shift: Shift, showDay: String? = null) {
             Text(listOfNotNull(showDay, stringResource(R.string.time_range, Fmt.time(shift.startAt), Fmt.time(shift.endAt))).joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = c.soft)
         }
         Text(Fmt.duration(shift.netMs()), style = MaterialTheme.typography.titleMedium, color = c.ink, modifier = Modifier.padding(start = 12.dp))
+    }
+}
+
+
+/** „Zuerst dran" in der Schicht-Karte: die wichtigsten offenen Räume des Objekts als kleine Marken mit Prioritäts-Buchstaben. */
+@Composable
+fun RoomChips(rooms: de.schifta.app.core.RoomsTodaySite, onAll: (() -> Unit)?) {
+    val c = Schifta.colors
+    val open = rooms.rooms.filter { !it.done }.take(3)
+    if (open.isEmpty()) return
+    val tones = listOf(0xFFD4462B, 0xFFD9527A, 0xFFE6AE36, 0xFF7FA653, 0xFF5590B5, 0xFF8F8A86)
+    Column(Modifier.padding(top = 16.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(enabled = onAll != null, role = Role.Button) { onAll?.invoke() },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.first_up), style = MaterialTheme.typography.labelLarge, color = c.soft, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.all_rooms, rooms.total), style = MaterialTheme.typography.labelLarge, color = c.soft, maxLines = 1)
+        }
+        Spacer(Modifier.size(9.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            open.forEach { r ->
+                val i = r.index.coerceIn(0, 5)
+                Row(
+                    Modifier.clip(CircleShape).background(c.card.copy(alpha = 0.72f)).padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(26.dp).clip(RoundedCornerShape(8.dp)).background(Color(tones[i])), contentAlignment = Alignment.Center) {
+                        Text("ABCDEF"[i].toString(), style = MaterialTheme.typography.labelLarge, color = Color.White)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Text(r.name, style = MaterialTheme.typography.labelLarge, color = c.ink, maxLines = 1)
+                }
+            }
+        }
     }
 }

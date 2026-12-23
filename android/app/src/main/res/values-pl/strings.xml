@@ -95,6 +95,8 @@
     <string name="area_forms">Formularze</string>
     <string name="area_incidents">Zgłoś wypadek</string>
     <string name="area_complaints">Reklamacje</string>
+    <string name="first_up">Najpierw</string>
+    <string name="all_rooms">Wszystkie pomieszczenia: %1$d</string>
     <string name="area_approvals">Zatwierdź czasy</string>
     <string name="area_planning">Planowanie</string>
     <string name="area_absences">Nieobecności</string>
