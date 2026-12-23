@@ -8,7 +8,7 @@ import SiteChat from "@/components/SiteChat";
 export const metadata: Metadata = {
   title: `Datenschutz — ${BRAND.name}`,
   description:
-    "Wie Stundello mit deinen Daten umgeht: was gespeichert wird, wo es liegt (Frankfurt, EU), wofür es genutzt wird und wie du alles einsiehst, herunterlädst oder löschst.",
+    "Wie Stundello mit deinen Daten umgeht: was gespeichert wird, wo es liegt (Frankfurt oder Nürnberg, EU), wofür es genutzt wird und wie du alles einsiehst, herunterlädst oder löschst.",
   alternates: { canonical: "/datenschutz" },
   robots: { index: true, follow: true },
 };
@@ -82,7 +82,7 @@ const sections: Section[] = [
   {
     title: "Wer Daten für uns verarbeitet",
     paragraphs: [
-      "Daten und Dateien liegen in Frankfurt am Main. Einige Dienste sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU.",
+      "Daten und Dateien liegen in Deutschland: in Frankfurt am Main oder Nürnberg. Einige Dienste sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU.",
     ],
     list: [
       ["Vercel", "Hosting, Speicher, Weiterleitung an das Sprachmodell und, mit deiner Zustimmung, Website-Statistik."],
@@ -145,7 +145,7 @@ export default function DatenschutzPage() {
 
       <PageHero
         title="Datenschutz"
-        text="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 16. Dezember 2026."
+        text="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 23. Dezember 2026."
       />
 
       <section className="mt-10 w-full sm:mt-14">

@@ -90,7 +90,7 @@ const groups: FaqGroup[] = [
       },
       {
         q: "Wo liegen meine Daten?",
-        a: "Dateien und Exporte werden in Frankfurt am Main gespeichert — in der EU, unter DSGVO. In den Einstellungen siehst du jederzeit, was über dich gespeichert ist, lädst deine Daten herunter oder löschst dein Konto.",
+        a: "Dateien und Exporte werden in Frankfurt am Main oder Nürnberg gespeichert — in der EU, unter DSGVO. In den Einstellungen siehst du jederzeit, was über dich gespeichert ist, lädst deine Daten herunter oder löschst dein Konto.",
       },
     ],
   },
