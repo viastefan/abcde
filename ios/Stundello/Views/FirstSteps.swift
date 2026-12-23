@@ -5,6 +5,10 @@ import SwiftUI
 /// Leiste mit 3D-Zeichen: Nachtragen, Abwesenheit, Material, Aufgaben, Formulare …
 struct QuickAccessStrip: View {
     let isLead: Bool
+    /// Als graue Liste wie die Zeilen darunter (Mehr-Reiter), statt als Leiste (Stefan, 23.12.2026).
+    var asList = false
+    /// In der Liste weglassen, was dort ohnehin als eigene Zeile steht.
+    var skip: Set<String> = []
     @EnvironmentObject private var state: AppState
 
     /// Ziel per Zustand statt NavigationLink im Scroll-Streifen: tippt zuverlässig (Stefan, 15.12.2026).
@@ -28,23 +32,41 @@ struct QuickAccessStrip: View {
     }
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                ForEach(entries, id: \.0) { e in
-                    Button { Haptics.tap(); if e.0 == "nachtrag" { correcting = true } else { target = e.0 } } label: {
-                        VStack(spacing: 6) {
-                            Image(e.1).resizable().scaledToFit().frame(width: 46, height: 46)
-                            Text(e.2).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+        Group {
+            if asList {
+                Card(padding: 8) {
+                    VStack(spacing: 0) {
+                        ForEach(entries.filter { !skip.contains($0.0) }, id: \.0) { e in
+                            Button { Haptics.tap(); if e.0 == "nachtrag" { correcting = true } else { target = e.0 } } label: {
+                                RowLabel(symbol: "", title: e.2, showsChevron: true, image: e.1).padding(.horizontal, 12)
+                            }
+                            .buttonStyle(PressStyle())
                         }
-                        // Jedes Wort in derselben Größe, lange Wörter bekommen einfach mehr Platz.
-                        .frame(minWidth: 72).padding(.horizontal, 3).contentShape(Rectangle())
                     }
-                    .buttonStyle(PressStyle())
                 }
+            } else {
+                // Ruhige Kapseln statt großer Zeichen (Stefan, 23.12.2026: „die Icons sind zu groß"): kleines Zeichen,
+                // Wort daneben, grauer Grund wie „Woanders starten".
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(entries, id: \.0) { e in
+                            Button { Haptics.tap(); if e.0 == "nachtrag" { correcting = true } else { target = e.0 } } label: {
+                                HStack(spacing: 8) {
+                                    Image(e.1).resizable().scaledToFit().frame(width: 22, height: 22)
+                                    Text(e.2).font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                                }
+                                .padding(.leading, 14).padding(.trailing, 16).frame(height: 46)
+                                .background(Palette.surface, in: Capsule())
+                                .contentShape(Capsule())
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                    }
+                    .padding(.horizontal, Metrics.pagePadding)
+                }
+                .padding(.horizontal, -Metrics.pagePadding)
             }
-            .padding(.horizontal, Metrics.pagePadding - 8)
         }
-        .padding(.horizontal, -Metrics.pagePadding)
         .navigationDestination(item: $target) { key in destination(key) }
         .sheet(isPresented: $correcting) { CorrectionSheet().presentationDetents(Metrics.tall).schiftaSheet() }
     }

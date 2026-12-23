@@ -145,6 +145,59 @@ struct TodayContainer: View {
 
     private var doneCount: Int { entries.filter { status($0) == .done }.count }
 
+    /// Alles für heute ist erledigt und es läuft nichts mehr.
+    private var allDone: Bool { !entries.isEmpty && doneCount == entries.count && state.activeShift == nil }
+
+    /// Die heute beendeten Schichten, früheste zuerst.
+    private var todayDone: [Shift] {
+        state.shifts
+            .filter { $0.isDone && ($0.endDate.map { Calendar.current.isDateInToday($0) } ?? false) }
+            .sorted { ($0.startDate ?? .distantPast) < ($1.startDate ?? .distantPast) }
+    }
+
+    /// Was heute gelaufen ist: je Schicht Objekt, Zeit und Dauer, darunter die Summe. Ein Tipp öffnet den Stundenzettel.
+    private var doneCard: some View {
+        let list = todayDone
+        let total = Int((list.reduce(0) { $0 + $1.netMs() } / 60_000).rounded())
+        return VStack(alignment: .leading, spacing: 10) {
+            if !list.isEmpty {
+                Button { Haptics.tap(); state.homeRoute = .hours } label: {
+                    VStack(alignment: .leading, spacing: 14) {
+                        ForEach(list) { s in
+                            let n = (s.label ?? "").isEmpty ? T("Schicht") : (s.label ?? "")
+                            HStack(spacing: 12) {
+                                SitePhotoBadge(name: n, size: 42)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                                    Text(span(s)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                                }
+                                Spacer(minLength: 8)
+                                Text(ShiftCard.span(max(1, Int((s.netMs() / 60_000).rounded())))).font(.pt(15, .bold)).monospacedDigit()
+                                    .foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                            }
+                        }
+                        if list.count > 1 {
+                            HStack {
+                                Text(T("Gesamt")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
+                                Spacer(minLength: 8)
+                                Text(ShiftCard.span(total)).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
+                            }
+                            .padding(.top, 2)
+                        }
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.lift, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                }
+                .buttonStyle(PressStyle())
+            }
+            Text(T("Alle Zeiten sind eingetragen und an die Leitung gemeldet.")).font(Typo.small).foregroundStyle(Palette.soft)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 12)
+        }
+    }
+
     /// Steht gerade eine Ruhe-Karte mit „Schicht starten" da? Sie trägt „Woanders starten" selbst.
     private var idleCardShown: Bool {
         guard state.activeShift == nil, !state.needsFirstSite else { return false }
@@ -185,16 +238,10 @@ struct TodayContainer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
-            // Alles erledigt: oben, ruhig und ohne eigenes Zeichen (die erledigten Zeilen darunter tragen die Haken).
-            if !entries.isEmpty && doneCount == entries.count {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("Heute ist alles erledigt")).font(Typo.strong).foregroundStyle(Palette.ink)
-                    Text(T("Alle Zeiten sind eingetragen und an die Leitung gemeldet.")).font(Typo.small).foregroundStyle(Palette.soft)
-                }
-                .padding(.horizontal, 12).padding(.bottom, 4)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            ForEach(ended) { s in endedRow(s) }
+            // Alles erledigt (Stefan, 23.12.2026): der Kopf sagt es schon, hier steht, was heute gelaufen ist.
+            if allDone { doneCard }
+            // Im Erledigt-Zustand stehen die Schichten schon in der Karte darüber.
+            ForEach(allDone ? [] : ended) { s in endedRow(s) }
             if looseShift && !entries.isEmpty {
                 ShiftCard(shift: state.activeShift, next: nil, more: 0, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
                           onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd)
@@ -395,11 +442,19 @@ struct TodayContainer: View {
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(T("Heute")).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+                // Ist alles erledigt, sagt es der Kopf selbst: kein zweites „Heute" darunter (Stefan, 23.12.2026).
+                if allDone {
+                    HStack(alignment: .firstTextBaseline, spacing: 9) {
+                        Image(systemName: "checkmark").font(.mark(20, .heavy)).foregroundStyle(Palette.link)
+                        Text(T("Alles erledigt")).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                } else {
+                    Text(T("Heute")).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+                }
                 Text(Fmt.dayLong(Date())).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
             }
             Spacer()
-            if entries.count > 1 {
+            if entries.count > 1, !allDone {
                 Text(T("%d von %d erledigt", doneCount, entries.count)).font(Typo.strong).foregroundStyle(Palette.soft)
             }
             Button { Haptics.tap(); state.openPlan() } label: {
