@@ -155,34 +155,38 @@ struct TodayContainer: View {
             .sorted { ($0.startDate ?? .distantPast) < ($1.startDate ?? .distantPast) }
     }
 
-    /// Was heute gelaufen ist: je Schicht Objekt, Zeit und Dauer, darunter die Summe. Ein Tipp öffnet den Stundenzettel.
+    /// Alles erledigt (Stefan, 23.12.2026, zweiter Anlauf: „wie Apple, nicht überfordern"): eine große Zahl sagt,
+    /// was heute gearbeitet wurde, eine kurze Zeile den Stand, darunter die Objekte des Tages in einer ruhigen Karte.
+    /// Kein Haken neben einer Überschrift, kein langer Satz. Ein Tipp öffnet den Stundenzettel.
     private var doneCard: some View {
         let list = todayDone
         let total = Int((list.reduce(0) { $0 + $1.netMs() } / 60_000).rounded())
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(list.isEmpty ? T("Alles erledigt") : ShiftCard.span(max(1, total)))
+                    .font(.pt(34, .heavy)).tracking(-0.9).monospacedDigit().foregroundStyle(Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                (Text(list.isEmpty ? "" : T("Alles erledigt") + " · ").foregroundColor(Palette.link)
+                    + Text(T("an die Leitung gemeldet")).foregroundColor(Palette.soft))
+                    .font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.85)
+            }
+            .padding(.horizontal, 12)
             if !list.isEmpty {
                 Button { Haptics.tap(); state.homeRoute = .hours } label: {
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 16) {
                         ForEach(list) { s in
                             let n = (s.label ?? "").isEmpty ? T("Schicht") : (s.label ?? "")
                             HStack(spacing: 12) {
-                                SitePhotoBadge(name: n, size: 42)
+                                SitePhotoBadge(name: n, size: 44)
                                 VStack(alignment: .leading, spacing: 1) {
-                                    Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                                    Text(span(s)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                                    Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                                    Text(clock(s)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
                                 }
+                                .layoutPriority(1)
                                 Spacer(minLength: 8)
-                                Text(ShiftCard.span(max(1, Int((s.netMs() / 60_000).rounded())))).font(.pt(15, .bold)).monospacedDigit()
-                                    .foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                                Text(short(Int((s.netMs() / 60_000).rounded()))).font(.pt(15, .bold)).monospacedDigit()
+                                    .foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
                             }
-                        }
-                        if list.count > 1 {
-                            HStack {
-                                Text(T("Gesamt")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
-                                Spacer(minLength: 8)
-                                Text(ShiftCard.span(total)).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
-                            }
-                            .padding(.top, 2)
                         }
                     }
                     .padding(16)
@@ -192,10 +196,20 @@ struct TodayContainer: View {
                 }
                 .buttonStyle(PressStyle())
             }
-            Text(T("Alle Zeiten sind eingetragen und an die Leitung gemeldet.")).font(Typo.small).foregroundStyle(Palette.soft)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 12)
         }
+        .padding(.top, 2)
+    }
+
+    /// „04:47 – 08:17"
+    private func clock(_ s: Shift) -> String {
+        guard let a = s.startDate, let b = s.endDate else { return "" }
+        return Fmt.time(a) + " – " + Fmt.time(b)
+    }
+
+    /// Kurz für die rechte Spalte: „3:30 Std." oder „12 Min."
+    private func short(_ m: Int) -> String {
+        let h = m / 60, r = m % 60
+        return h > 0 ? String(format: "%d:%02d", h, r) + " " + T("Std.") : T("%@ Min.", "\(max(1, r))")
     }
 
     /// Steht gerade eine Ruhe-Karte mit „Schicht starten" da? Sie trägt „Woanders starten" selbst.
@@ -447,19 +461,17 @@ struct TodayContainer: View {
     }
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(alignment: allDone ? .center : .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 // Ist alles erledigt, sagt es der Kopf selbst: kein zweites „Heute" darunter (Stefan, 23.12.2026).
                 if allDone {
-                    HStack(alignment: .firstTextBaseline, spacing: 9) {
-                        Image(systemName: "checkmark").font(.mark(20, .heavy)).foregroundStyle(Palette.link)
-                        Text(T("Alles erledigt")).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
-                    }
+                    // Nur das Datum, klein und ruhig wie „Nächste Schicht": die große Zahl darunter ist die Überschrift.
+                    Text(Fmt.dayLong(Date()).uppercased()).font(.pt(13, .bold)).tracking(0.6).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
                 } else {
                     Text(T("Heute")).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+                    // Das Datum bricht nie um (23.12.2026: „Mittwoch, 23." und „Dezember" standen untereinander, weil der Zähler daneben Platz nahm).
+                    Text(Fmt.dayLong(Date())).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
                 }
-                // Das Datum bricht nie um (23.12.2026: „Mittwoch, 23." und „Dezember" standen untereinander, weil der Zähler daneben Platz nahm).
-                Text(Fmt.dayLong(Date())).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
             }
             .layoutPriority(1)
             Spacer(minLength: 8)
