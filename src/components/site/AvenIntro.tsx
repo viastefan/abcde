@@ -50,13 +50,14 @@ function useTyper(text: string, on: boolean, ruhig: boolean, ms = 30) {
 /** Zeitplan je Szene: Wartezeit (ms) vor dem nächsten Schritt; die letzte Zeit ist das Halten vor der nächsten Szene. */
 const PLAN: number[][] = [
   // 0 Zuhören: 1 tippt im Eingabefeld, 2 gesendet, 3 Aven denkt, 4 Antwort
-  [300, 1700, 500, 800, 2600],
+  // Schneller (Stefan, 23.12.2026): alle Wartezeiten um gut ein Drittel gekürzt, Tippen zügiger.
+  [200, 1150, 300, 500, 1900],
   // 1 Objekte: 1 Fotos und Text im Feld, 2 gesendet, 3 prüft, 4 angelegt, 5 Haken
-  [300, 1500, 500, 900, 900, 2400],
-  [300, 900, 1200, 2400],
+  [200, 850, 300, 600, 600, 1800],
+  [200, 600, 800, 1800],
   // 3 Konnektoren: läuft als Dauerschleife (Umlauf, Kamerafahrt)
-  [250, 8000],
-  [250, 600, 600, 600, 2600],
+  [200, 5600],
+  [200, 400, 400, 400, 2000],
 ];
 
 
@@ -174,9 +175,9 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
   // Eingabefeld unten: Der Text wird dort getippt, beim Absenden erscheint er oben als Nachricht.
   const tippt = !ruhig && szene === 0 && step === 1;
   const tipptFoto = !ruhig && szene === 1 && step === 1;
-  const frage = useTyper(t("site.aven.s.q"), tippt, ruhig, 28);
-  const fotoText = useTyper(t("site.aven.s.foto"), tipptFoto, ruhig, 36);
-  const antwort = useTyper(t("site.aven.s.r"), szene === 0 && zeige(4), ruhig, 13);
+  const frage = useTyper(t("site.aven.s.q"), tippt, ruhig, 17);
+  const fotoText = useTyper(t("site.aven.s.foto"), tipptFoto, ruhig, 22);
+  const antwort = useTyper(t("site.aven.s.r"), szene === 0 && zeige(4), ruhig, 9);
   const feld = szene === 0 ? (tippt ? frage : "") : szene === 1 ? (tipptFoto ? fotoText : "") : "";
   const mitFotos = szene === 1 && !ruhig && step === 1;
   const [dir, setDir] = useState(0);
