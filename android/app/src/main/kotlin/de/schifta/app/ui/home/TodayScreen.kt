@@ -388,7 +388,9 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
                 VSpace(10.dp)
                 PlanCard(e, onStart = if (active == null && !busy) ({ start(e.place) }) else null)
             }
-            if (active == null && siteNames.size > 1 && chosen != null) {
+            // Auch wenn alles erledigt ist, muss man noch eine Schicht starten können: ohne zuletzt gewähltes Objekt
+            // oder mit nur einem Objekt fehlte die Taste dann ganz (Prüfstand 23.12.2026).
+            if (active == null && ((siteNames.size > 1 && chosen != null) || (allDone && siteNames.isNotEmpty()))) {
                 // Deutlich als graue Taste wie auf dem iPhone, nicht nur als leiser Text (23.12.2026).
                 Box(Modifier.fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.Center) {
                     Row(
