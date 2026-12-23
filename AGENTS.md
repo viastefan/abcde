@@ -383,3 +383,12 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Nie Inhalt streichen, nur verbessern** (Stefan, ausdrücklich). Was auf einem Bildschirm steht, bleibt erreichbar; ein Bauteil darf nicht in einem Zustand ganz verschwinden. „Woanders starten" steht auf „Heute" immer da, sobald es Objekte gibt. „Zuerst dran" (Räume nach Priorität) kommt auch ohne Einsatz heute: laufende Schicht, gezeigtes Objekt (`/api/rooms?today=1&at=`), sonst der nächste Einsatz. Schnellzugriff steht auf „Heute" und im Mehr-Reiter.
 - **Objektbilder:** Büro hat ein eigenes Bild ohne Menschen (`buero-raum-1`). `shownImage(record, hasAddress)`: die Adresse steht oft nur beim Objekt der Firma, nicht im Datensatz.
 - **Standort im Einsatz:** `LiveWhere` auf der Team-Seite der Leitung zeigt je laufender Schicht „Am Objekt", „Nicht am Objekt" (10 % Rot) oder warum es keinen Live-Standort gibt, mit „Live-Standort freigeben". `/api/shifts/livepos` rechnet den Abstand zum Objekt aus; nach 5 Minuten durchgehend außerhalb (Radius + 100 m, nicht in der Pause) geht EIN Hinweis „Nicht am Objekt" an die Leitung. Live gibt es weiter nur mit Freigabe der Leitung UND Zustimmung der Person, und nur während der Schicht.
+
+## Beanstandungen (23.12.2026)
+
+- Was: etwas ist an einem Objekt nicht in Ordnung. Die Leitung legt es an und gibt es jemandem zum Nachbessern, oder das Team meldet es der Leitung. Stand: offen → in Arbeit → erledigt, mit Rückmeldung und bis zu 3 Fotos.
+- Server: `lib/complaints.ts`, `app/api/complaints` (GET Liste und `?id=` mit Fotos, POST, PATCH). Sehen: Leitung alles, sonst selbst Gemeldetes und Zugeteiltes. Stand setzen: Leitung immer, Zuständige auf „In Arbeit"/„Erledigt"; wieder öffnen und zuteilen nur die Leitung. Auftraggeber nie (`clientStop`). Hinweise laufen über die Art `report`.
+- Web: `ComplaintsView.tsx`, Bereich Objekte (`s:complaints`). iPhone: `ComplaintsNative.swift`, im Schnellzugriff und in der Leitungs-Übersicht. Android: Bereich `COMPLAINTS` (eingebettete Web-Ansicht), im Schnellzugriff.
+- Eigenes Zeichen `beanstandung` (Sprechblase mit Ausrufezeichen), nie das von „Kontrolle".
+- „Standort im Einsatz" gibt es jetzt auch auf dem iPhone (`LiveWhere.swift` in „Team live").
+- Demo: `healDemoMember` hängt einen Beispiel-Mitarbeiter ohne Firma beim Abruf von `/api/company` wieder an die Firma seines Raums.

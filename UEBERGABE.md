@@ -129,3 +129,9 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Play Store: `RECORD_AUDIO` ist neu. Vor der nächsten Einreichung „Audio: Sprachaufnahmen" im Formular Datensicherheit eintragen und Sprachnachrichten in der Datenschutzerklärung nennen (steht in `android/STORE.md`).
 - Android-Emulatoren (Stand 6a48e4f8): „bauen" grün; 26 rot (alt: „Choose a site"), 30 rot (Demo-Anmeldung als Mitarbeiter endet mit „Bitte melde dich neu an.", Ursache offen, passt zu den wackeligen Demo-Räumen), 34 rot (Leitungs-Rundgang bricht in den eingebetteten Web-Bereichen ab). Keiner der drei scheitert im Chat.
 - Der iPhone-Workflow scheitert zeitweise ohne Build, weil kein macOS-Runner zugeteilt wird; neu starten hilft.
+
+## Stand 23.12.2026 vormittags
+
+- Neu: Beanstandungen (Server, Web, iPhone nativ, Android als Web-Bereich). „Standort im Einsatz" auf dem iPhone. „Antwort an dich" statt „Antwort an Du" auf allen drei Oberflächen. Demo heilt sich selbst (Mitarbeiter ohne Firma).
+- Geprüft: Schnittstelle der Beanstandungen lokal durchgespielt (Rechte, Zuteilen, Stand, Hinweise), Web hell und dunkel angesehen, Kern-Test und Sicherheits-Test grün. iPhone und Android nur über den Bau auf GitHub, nicht auf einem Gerät.
+- Offen: Beanstandungen haben noch keinen Abschnitt im Kern-Test und keinen eigenen Hinweis-Typ (laufen als „Bericht"). „Zuerst dran" in der Schicht-Karte erschien im Simulator nicht (Raum a der Demo), Ursache ungeklärt. Entfernung zum Objekt in der Schicht-Karte. Erster App-Bildschirm. Android: Räume und Prioritäten, neuer Schicht-Container, „Standort im Einsatz". Emulator-Tests 26/30/34 rot (nicht im Chat).

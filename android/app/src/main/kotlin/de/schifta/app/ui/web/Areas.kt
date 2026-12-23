@@ -26,6 +26,8 @@ enum class Area(
     MATERIALS("materials", R.string.area_materials, R.drawable.i3d_putzmittel, "section=materials", "section=materials"),
     FORMS("forms", R.string.area_forms, R.drawable.i3d_formular, "section=forms", "section=forms"),
     INCIDENTS("incidents", R.string.area_incidents, R.drawable.i3d_krank, "section=incidents", "section=incidents"),
+    /** Beanstandungen: etwas ist am Objekt nicht in Ordnung; Leitung gibt es zum Nachbessern, Team meldet es der Leitung (23.12.2026). */
+    COMPLAINTS("complaints", R.string.area_complaints, R.drawable.i3d_beanstandung, "section=complaints", "section=complaints"),
     /** Besonderes melden: Dreck, Schaden, Gefahr, Fund, mit Foto oder Video, an die laufende Schicht (nur über die Schichtkarte, nicht in der Übersicht). */
     SPECIAL("special", R.string.area_special, R.drawable.i3d_glocke, "section=special", "section=special"),
 
@@ -49,7 +51,7 @@ enum class Area(
     companion object {
         /** Gruppen der Übersicht: Überschrift und Bereiche. */
         val groups: List<Pair<Int, List<Area>>> = listOf(
-            R.string.group_work to listOf(OBJECTS, WALK, INSPECTIONS, KEYS, DEVICES, MATERIALS, FORMS, INCIDENTS),
+            R.string.group_work to listOf(OBJECTS, WALK, INSPECTIONS, COMPLAINTS, KEYS, DEVICES, MATERIALS, FORMS, INCIDENTS),
             R.string.group_team to listOf(APPROVALS, PLANNING, ABSENCES, EARNINGS, LEARN, PROGRESS),
             R.string.group_office to listOf(MARKET, CONTRACTS, INVOICES, DOCUMENTS, PROTOCOL, COMPANY),
         )

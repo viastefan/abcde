@@ -107,6 +107,7 @@ S = {
     "area_materials": ["Material", "Supplies", "Materiały", "Материалы"],
     "area_forms": ["Formulare", "Forms", "Formularze", "Формы"],
     "area_incidents": ["Unfall melden", "Report an accident", "Zgłoś wypadek", "Сообщить о несчастном случае"],
+    "area_complaints": ["Beanstandungen", "Complaints", "Reklamacje", "Замечания"],
     "area_approvals": ["Zeiten freigeben", "Approve times", "Zatwierdź czasy", "Подтвердить время"],
     "area_planning": ["Planung", "Planning", "Planowanie", "Планирование"],
     "area_absences": ["Abwesenheit", "Absences", "Nieobecności", "Отсутствие"],
@@ -409,6 +410,7 @@ S = {
     # Antworten, Sprachnachrichten, Ansagen (wie im Web: chat.reply*, chat.voice*, ann.*)
     "reply": ["Antworten", "Reply", "Odpowiedz", "Ответить"],
     "reply_to": ["Antwort an %1$s", "Replying to %1$s", "Odpowiedź do: %1$s", "Ответ для: %1$s"],
+    "reply_self": ["Antwort an dich", "Replying to yourself", "Odpowiedź sobie", "Ответ себе"],
     "reply_cancel": ["Antwort verwerfen", "Cancel reply", "Anuluj odpowiedź", "Отменить ответ"],
     "you": ["Du", "You", "Ty", "Ты"],
     "voice_record": ["Sprachnachricht aufnehmen", "Record a voice message", "Nagraj wiadomość głosową", "Записать голосовое сообщение"],

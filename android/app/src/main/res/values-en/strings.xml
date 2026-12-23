@@ -94,6 +94,7 @@
     <string name="area_materials">Supplies</string>
     <string name="area_forms">Forms</string>
     <string name="area_incidents">Report an accident</string>
+    <string name="area_complaints">Complaints</string>
     <string name="area_approvals">Approve times</string>
     <string name="area_planning">Planning</string>
     <string name="area_absences">Absences</string>
@@ -248,6 +249,7 @@
     <string name="copy_text">Copy text</string>
     <string name="reply">Reply</string>
     <string name="reply_to">Replying to %1$s</string>
+    <string name="reply_self">Replying to yourself</string>
     <string name="reply_cancel">Cancel reply</string>
     <string name="you">You</string>
     <string name="voice_record">Record a voice message</string>

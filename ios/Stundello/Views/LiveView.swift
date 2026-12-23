@@ -52,6 +52,8 @@ struct LiveView: View {
             VStack(alignment: .leading, spacing: 26) {
                 LiveHero(members: working, total: sorted.count, headline: headline)
                 if !onMap.isEmpty { LiveMap(people: onMap, geos: geos) { mapPerson = $0 } }
+                // Wer ist am Objekt, wer nicht, und was fehlt für den Live-Standort (nur während laufender Schichten).
+                LiveWhereSection(gap: 26)
                 if loaded && members.isEmpty {
                     EmptyState(symbol: "person.2", title: T("Noch niemand im Team"), text: T("Sobald Menschen deiner Firma beitreten, siehst du hier, wer gerade arbeitet."))
                 }

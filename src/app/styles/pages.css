@@ -1323,3 +1323,14 @@ html.dark:not(.icons-3d) .dv-art { filter: grayscale(1) sepia(.3) hue-rotate(178
 .lw .lv-away { display: grid; gap: 1px; margin-top: 12px; }
 .lw .lv-away b { font-weight: var(--w-700); }
 .lw .lv-away span { font-weight: var(--w-500); opacity: .9; }
+
+/* Beanstandungen (22.12.2026) */
+.bst-line { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bst-tag { flex: none; padding: 5px 11px; border-radius: 99px; font-size: 13px; font-weight: var(--w-700); white-space: nowrap; background: rgb(13 23 66 / .08); }
+.bst-tag.is-offen { background: rgb(214 48 49 / .10); color: #b3261e; }
+.bst-tag.is-in_arbeit { background: rgb(10 96 232 / .10); color: #0a55cc; }
+.dark .bst-tag { background: rgb(255 255 255 / .10); }
+.dark .bst-tag.is-offen { background: rgb(255 120 110 / .16); color: #ff9c94; }
+.dark .bst-tag.is-in_arbeit { background: rgb(74 140 255 / .18); color: #8fb6ff; }
+.bst-fail { margin-top: 12px; padding: 10px 14px; border-radius: 14px; background: rgb(214 48 49 / .10); color: #b3261e; font-size: 15px; font-weight: var(--w-600); }
+.dark .bst-fail { color: #ff9c94; }
