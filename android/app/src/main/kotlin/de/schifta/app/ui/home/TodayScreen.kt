@@ -308,6 +308,10 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     val next = (openToday.firstOrNull { it.endTime.isNullOrBlank() || it.endTime < it.startTime || it.endTime > clock } ?: openToday.firstOrNull()).takeIf { picked == null || picked !in siteNames }
     val chosen = picked?.takeIf { it in siteNames } ?: next?.place ?: vm.settings.lastLabel?.takeIf { it in siteNames } ?: siteNames.singleOrNull()
     var pick by rememberSaveable { mutableStateOf(false) }
+    // Alles für heute ist erledigt und nichts läuft mehr: dann steht die Zusammenfassung des Tages da.
+    val allDone = active == null && planToday.isNotEmpty() && openToday.isEmpty() && picked == null
+    // Minuten bis zum Beginn des nächsten Einsatzes, nur heute und nur von 5 Minuten danach bis 12 Stunden davor.
+    val startsIn = next?.takeIf { it.place.equals(chosen, ignoreCase = true) }?.let { minutesBetween(clock, it.startTime) ?: minutesBetween(it.startTime, clock)?.let { late -> -late } ?: 0 }?.takeIf { it in -5..720 }
     // Räume des gezeigten Objekts nach Priorität, für „Zuerst dran" in der Karte.
     val roomsOf by produceState<de.schifta.app.core.RoomsTodaySite?>(null, chosen) { value = chosen?.let { vm.roomsToday(it) } }
     // Schicht starten fragt immer kurz nach (Stefan, 18.12.2026): Pop-up mittig, wie auf iPhone und Desktop.
@@ -328,10 +332,16 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     } else {
         SoftCard(padding = PaddingValues(10.dp)) {
             Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 14.dp)) {
-                Text(stringResource(R.string.tab_today), style = MaterialTheme.typography.headlineMedium, color = c.ink)
-                Text(Fmt.dayLong(today, appLocale()), style = MaterialTheme.typography.bodyMedium, color = c.soft)
+                if (allDone) {
+                    // Nur das Datum, klein und ruhig: die große Zahl darunter ist die Überschrift (kein zweites „Heute").
+                    Text(Fmt.dayLong(today, appLocale()).uppercase(appLocale()), style = MaterialTheme.typography.labelLarge, color = c.soft, maxLines = 1)
+                } else {
+                    Text(stringResource(R.string.tab_today), style = MaterialTheme.typography.headlineMedium, color = c.ink)
+                    Text(Fmt.dayLong(today, appLocale()), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1)
+                }
             }
             when {
+                allDone -> DayDoneCard(doneToday)
                 active != null -> ActiveCard(
                     shift = active,
                     busy = busy,
@@ -348,6 +358,7 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
                     busy = busy,
                     rooms = roomsOf?.takeIf { it.site.equals(chosen, ignoreCase = true) },
                     onRooms = onRooms,
+                    startsIn = startsIn,
                     onStart = { start(chosen) },
                 )
                 else -> PrimaryButton(stringResource(R.string.choose_site), { pick = true })
@@ -371,7 +382,7 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
         }
     }
 
-    if (doneToday.isNotEmpty()) {
+    if (doneToday.isNotEmpty() && !allDone) {
         VSpace(28.dp)
         SectionTitle(stringResource(R.string.today_shifts))
         VSpace(12.dp)

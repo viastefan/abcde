@@ -96,6 +96,14 @@
     <string name="area_incidents">Zgłoś wypadek</string>
     <string name="area_complaints">Reklamacje</string>
     <string name="first_up">Najpierw</string>
+    <string name="day_done">Wszystko zrobione</string>
+    <string name="day_reported">zgłoszono kierownictwu</string>
+    <string name="starts_in">Początek za %1$s</string>
+    <string name="starts_now">Zaczyna się teraz</string>
+    <string name="span_hm">%1$d godz. %2$d min</string>
+    <string name="span_h">%1$d godz.</string>
+    <string name="span_m">%1$d min</string>
+    <string name="hours_short">godz.</string>
     <string name="all_rooms">Wszystkie pomieszczenia: %1$d</string>
     <string name="area_approvals">Zatwierdź czasy</string>
     <string name="area_planning">Planowanie</string>

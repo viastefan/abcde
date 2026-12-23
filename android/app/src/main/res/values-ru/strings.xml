@@ -96,6 +96,14 @@
     <string name="area_incidents">Сообщить о несчастном случае</string>
     <string name="area_complaints">Замечания</string>
     <string name="first_up">Сначала</string>
+    <string name="day_done">Всё готово</string>
+    <string name="day_reported">отправлено руководству</string>
+    <string name="starts_in">Начало через %1$s</string>
+    <string name="starts_now">Начинается сейчас</string>
+    <string name="span_hm">%1$d ч %2$d мин</string>
+    <string name="span_h">%1$d ч</string>
+    <string name="span_m">%1$d мин</string>
+    <string name="hours_short">ч</string>
     <string name="all_rooms">Все помещения: %1$d</string>
     <string name="area_approvals">Подтвердить время</string>
     <string name="area_planning">Планирование</string>

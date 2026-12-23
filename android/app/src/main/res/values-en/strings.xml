@@ -96,6 +96,14 @@
     <string name="area_incidents">Report an accident</string>
     <string name="area_complaints">Complaints</string>
     <string name="first_up">First up</string>
+    <string name="day_done">All done</string>
+    <string name="day_reported">reported to management</string>
+    <string name="starts_in">Starts in %1$s</string>
+    <string name="starts_now">Starts now</string>
+    <string name="span_hm">%1$d h %2$d min</string>
+    <string name="span_h">%1$d h</string>
+    <string name="span_m">%1$d min</string>
+    <string name="hours_short">h</string>
     <string name="all_rooms">All %1$d rooms</string>
     <string name="area_approvals">Approve times</string>
     <string name="area_planning">Planning</string>
