@@ -8820,3 +8820,254 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 /* ===== 23.12. 11:45 Stefan: kein "Hallo, ich bin Aven" mehr vor der Überschrift. Die Überschrift steht sofort da ===== */
 html:not(#_):not(#__):not(#___):not(#____) .site-scope .hero-stage .hero-auftakt { display: none !important; }
 html:not(#_):not(#__):not(#___):not(#____) .site-scope .hero-stage :is(.hero-ap-h1, .hero-sub, .hero-ap-links, .hero-more) { animation: none !important; }
+
+/* ===== 23.12. 12:01 Stefan: restliche Seiten im ruhigen Stil. Feiertage (`fg`), Stundenzettel (`szt`, `szs`), Newsletter (`nls`) ===== */
+/* --- Feiertage --- */
+@media (min-width: 1024px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg .bga-raster { grid-template-columns: 220px minmax(0, 720px); } }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg :is(.bga-kopf, .bga-los) { max-width: 996px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-spalte { display: grid; gap: 56px; min-width: 0; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-land { scroll-margin-top: 112px; min-width: 0; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .fg-land h2 { margin: 0 0 12px !important; font-size: 28px !important; line-height: 34px !important; font-weight: 550 !important; letter-spacing: -.025em !important; color: var(--sx-ink) !important; text-align: left !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-zahl { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px !important; max-width: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-zahl > span { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 10px; background: var(--sx-box); font-size: 14px !important; line-height: 20px !important; font-weight: 400 !important; color: var(--sx-mut) !important; white-space: nowrap; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-zahl b { font-weight: 600 !important; color: var(--sx-ink) !important; font-variant-numeric: tabular-nums; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-liste { list-style: none; margin: 0 !important; padding: 8px !important; display: grid; gap: 2px; border-radius: 12px; background: var(--sx-box); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-liste > li { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 16px; align-items: center; margin: 0 !important; padding: 10px 12px 10px 10px !important; border-radius: 10px; transition: background-color .2s ease; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-liste > li::before { content: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-liste > li:hover { background: var(--sx-card); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-tag { display: grid; align-content: center; justify-items: center; width: 52px; height: 52px; border-radius: 10px; background: var(--sx-card); box-shadow: 0 1px 2px rgba(13,23,66,.05); }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-tag { box-shadow: none; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-tag b { font-size: 19px !important; line-height: 22px !important; font-weight: 600 !important; letter-spacing: -.02em; color: var(--sx-ink) !important; font-variant-numeric: tabular-nums; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-tag span { font-size: 11px !important; line-height: 14px !important; font-weight: 500 !important; letter-spacing: .02em; color: #1f6bff !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-tag span { color: #9db9ff !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-tx { display: grid; min-width: 0; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-tx > b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 16px !important; line-height: 22px !important; font-weight: 600 !important; letter-spacing: -.01em; color: var(--sx-ink) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-tx > span { font-size: 14px !important; line-height: 20px !important; font-weight: 400 !important; color: var(--sx-mut) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-tx > small { display: block; margin-top: 4px; font-size: 13px !important; line-height: 19px !important; font-weight: 400 !important; color: var(--sx-soft) !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-tx > small { color: rgba(255,255,255,.56) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-we { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; background: rgba(13,23,66,.06); font-style: normal; font-size: 11px !important; line-height: 14px !important; font-weight: 500 !important; letter-spacing: 0; color: var(--sx-mut) !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-we { background: rgba(255,255,255,.1); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-note { margin: 0 !important; max-width: none !important; padding: 14px 16px; border-radius: 12px; background: var(--sx-box); font-size: 14px !important; line-height: 22px !important; font-weight: 400 !important; color: var(--sx-mut) !important; scroll-margin-top: 112px; }
+/* --- Stundenzettel: Leiste, Blatt auf ruhiger Bühne, drei Schritte --- */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szs .bga-kopf, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szs-so, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szs-note { max-width: 960px; margin-left: auto !important; margin-right: auto !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt { margin-top: 40px; display: grid; gap: 12px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-bar { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) 150px 110px; gap: 12px; padding: 16px; border-radius: 12px; background: var(--sx-box); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-f { display: grid; gap: 6px; min-width: 0; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-f > span { font-size: 13px !important; line-height: 18px !important; font-weight: 500 !important; color: var(--sx-mut) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-f :is(input, select) { width: 100%; height: 48px; padding: 0 14px; border: 0 !important; border-radius: 10px !important; background: var(--sx-card) !important; box-shadow: inset 0 0 0 1px var(--sx-line) !important; color: var(--sx-ink) !important; font: inherit; font-size: 16px !important; line-height: 22px !important; font-weight: 400 !important; outline: 0 !important; transition: box-shadow .2s ease; -webkit-appearance: none; appearance: none; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-f select { padding-right: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' stroke='%238b94a6' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 14px center !important; cursor: pointer; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-f :is(input, select):focus { box-shadow: inset 0 0 0 1.5px var(--sx-ink) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-f input::placeholder { color: var(--sx-soft); font-weight: 400; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: #0d1742; color: #fff; font: inherit; font-size: 15px !important; line-height: 20px !important; font-weight: 600 !important; cursor: pointer; outline: 0 !important; transition: opacity .2s ease, background-color .2s ease; white-space: nowrap; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-btn svg { flex: none; display: block; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-btn:hover { opacity: .9; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-btn.alt { background: var(--sx-card); color: var(--sx-ink); box-shadow: inset 0 0 0 1px var(--sx-line); }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-btn { background: #fff; color: #0d1742; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-btn.alt { background: rgba(255,255,255,.08); color: #fff; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-buehne { padding: 40px 24px; border-radius: 12px; background: #eef1f6; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-buehne { background: rgba(255,255,255,.05); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt { max-width: 720px; margin: 0 auto; padding: 36px 40px 40px; border-radius: 4px; background: #fff; color: #0d1742; box-shadow: 0 1px 2px rgba(13,23,66,.06), 0 18px 40px -22px rgba(13,23,66,.28); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-kopf { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-kopf > div:first-child { display: grid; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-kopf b { font-size: 22px !important; line-height: 28px !important; font-weight: 600 !important; letter-spacing: -.02em; color: #0d1742 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-kopf > div:first-child span { font-size: 14px !important; line-height: 20px !important; font-weight: 400 !important; color: #5b6478 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-kopf dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; margin: 0; width: min(380px, 56%); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-kopf dl > div { display: grid; min-width: 0; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-kopf dt { font-size: 11px !important; line-height: 14px !important; font-weight: 500 !important; color: #8a92a5 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-kopf dd { margin: 0; padding: 2px 0 4px; border-bottom: 1px solid #c9cfdc; font-size: 14px !important; line-height: 20px !important; font-weight: 500 !important; color: #0d1742 !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0; font-size: 13px; line-height: 18px; color: #0d1742; background: none; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt col.c-d { width: 13%; } html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt col.c-t { width: 8%; } html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt col.c-b { width: 24%; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt :is(th, td) { height: 26px; padding: 3px 8px; border: 1px solid #dfe3ec; text-align: left; font-size: 13px !important; line-height: 18px !important; background: none; color: #0d1742 !important; overflow: hidden; white-space: nowrap; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt th { font-weight: 600 !important; background: #f4f6fa; color: #3d465a !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt td { font-weight: 400 !important; font-variant-numeric: tabular-nums; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt tr.we td { background: #f6f7fa; color: #9199ab !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-sign { display: flex; gap: 40px; margin-top: 44px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-sign span { flex: 1; padding-top: 6px; border-top: 1px solid #0d1742; font-size: 12px !important; line-height: 16px !important; font-weight: 400 !important; color: #5b6478 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szs-so { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px !important; padding: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szs-so > li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; margin: 0 !important; padding: 20px !important; border-radius: 12px; background: var(--sx-box); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szs-so > li::before { content: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szs-so > li > span { display: grid; min-width: 0; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szs-so small { font-size: 12px !important; line-height: 16px !important; font-weight: 500 !important; color: var(--sx-soft) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szs-so b { margin-top: 2px; font-size: 16px !important; line-height: 22px !important; font-weight: 600 !important; letter-spacing: -.01em; color: var(--sx-ink) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szs-so span span { margin-top: 4px; font-size: 14px !important; line-height: 21px !important; font-weight: 400 !important; color: var(--sx-mut) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szs-note { max-width: 960px !important; margin: 12px auto 0 !important; }
+@media (max-width: 760px) {
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-spalte { gap: 40px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .fg-land h2 { font-size: 24px !important; line-height: 30px !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-liste { padding: 6px !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fg-liste > li { column-gap: 12px; padding: 8px 10px 8px 8px !important; align-items: start; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt { margin-top: 28px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-bar { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); padding: 12px; gap: 10px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-bar > .szt-f:not(.szt-kurz) { grid-column: 1 / -1; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-acts > * { flex: 1 1 100%; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-buehne { padding: 16px 12px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt { padding: 18px 14px 20px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-kopf { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 14px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-kopf dl { width: 100%; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-kopf b { font-size: 19px !important; line-height: 24px !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt :is(th, td) { height: 22px; padding: 2px 4px; font-size: 10.5px !important; line-height: 16px !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt col.c-d { width: 14%; } html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt col.c-t { width: 9%; } html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt col.c-b { width: 22%; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-sign { gap: 16px; margin-top: 32px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-sign span { font-size: 10.5px !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szs-so { grid-template-columns: 1fr; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szs-so > li { padding: 16px !important; }
+}
+@media print {
+  html, body { background: #fff !important; }
+  body * { visibility: hidden !important; }
+  .szt-blatt, .szt-blatt * { visibility: visible !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt { position: absolute !important; left: 0; top: 0; width: 100%; max-width: none; margin: 0; padding: 12mm 14mm; border-radius: 0; box-shadow: none; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt :is(th, td) { height: 7.2mm; padding: 1mm 2mm; border-color: #8f97a8; font-size: 10pt !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt tr.we td { background: #f1f2f6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-sign { margin-top: 16mm; }
+}
+/* --- Newsletter: Anmeldung links, Themen rechts, Ablauf darunter --- */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 64px; align-items: center; padding: 148px 0 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls.ist-fertig { grid-template-columns: minmax(0, 640px); padding-bottom: 72px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-kopf { min-width: 0; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .nls-kopf h1 { margin: 0 !important; max-width: 14em !important; font-size: clamp(36px, 4.4vw, 56px) !important; line-height: 1.08 !important; font-weight: 550 !important; letter-spacing: -.035em !important; color: var(--sx-ink) !important; text-align: left !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-lead { margin: 20px 0 0 !important; max-width: 30em !important; font-size: 18px !important; line-height: 28px !important; font-weight: 400 !important; color: var(--sx-mut) !important; text-align: left !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls .nl { margin-top: 32px; max-width: 480px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls .nl-zeile { height: 56px; padding: 0 !important; gap: 0; border-radius: 12px !important; background: var(--sx-card) !important; box-shadow: inset 0 0 0 1px var(--sx-line) !important; overflow: hidden; align-items: center; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls .nl-zeile:focus-within { box-shadow: inset 0 0 0 1.5px var(--sx-ink) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls .nl-zeile input { height: 56px !important; padding: 0 16px !important; font-size: 16px !important; font-weight: 400 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls .nl-zeile button { height: 44px !important; margin: 0 6px 0 0 !important; padding: 0 20px !important; border-radius: 10px !important; font-size: 15px !important; font-weight: 600 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls .nl-ja { margin-top: 14px !important; align-items: flex-start; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls .nl-ja, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls .nl-ja span { font-size: 14px !important; line-height: 21px !important; font-weight: 400 !important; color: var(--sx-mut) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls .nl-ja input { width: 18px !important; height: 18px !important; margin-top: 1px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls .nl-fertig { padding: 16px 18px; border-radius: 12px; background: var(--sx-box); font-size: 16px !important; line-height: 24px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls .nl-hinweis { margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: rgba(214,48,49,.1); font-size: 14px !important; line-height: 20px !important; font-weight: 500 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-heim { margin-top: 32px; border-radius: 12px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-drin { padding: 28px; border-radius: 12px; background: var(--sx-box); min-width: 0; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-drin > b { display: block; margin-bottom: 18px; font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; color: var(--sx-soft) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-drin ul { list-style: none; margin: 0 !important; padding: 0 !important; display: grid; gap: 10px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-drin li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: center; margin: 0 !important; padding: 14px !important; border-radius: 10px; background: var(--sx-card); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-drin li::before { content: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-drin li > span { display: grid; min-width: 0; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-drin li b { font-size: 16px !important; line-height: 22px !important; font-weight: 600 !important; letter-spacing: -.01em; color: var(--sx-ink) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-drin li span span { margin-top: 2px; font-size: 14px !important; line-height: 20px !important; font-weight: 400 !important; color: var(--sx-mut) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-ablauf { padding: 96px 0 80px !important; margin: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .nls-ablauf h2 { margin: 0 0 24px !important; font-size: 28px !important; line-height: 34px !important; font-weight: 550 !important; letter-spacing: -.025em !important; color: var(--sx-ink) !important; text-align: left !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-ablauf ol { list-style: none; margin: 0 !important; padding: 0 !important; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-ablauf li { display: grid; align-content: start; margin: 0 !important; padding: 24px !important; border-radius: 12px; background: var(--sx-box); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-ablauf li::before { content: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-ablauf li i { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 18px; border-radius: 10px; background: rgba(31,107,255,.1); color: #1f6bff; font-style: normal; font-size: 14px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-ablauf li i { background: rgba(96,140,255,.18); color: #9db9ff; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-ablauf li b { font-size: 17px !important; line-height: 24px !important; font-weight: 600 !important; letter-spacing: -.01em; color: var(--sx-ink) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-ablauf li span { margin-top: 6px; font-size: 15px !important; line-height: 22px !important; font-weight: 400 !important; color: var(--sx-mut) !important; }
+@media (max-width: 900px) {
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 96px !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .nls-kopf h1 { font-size: 34px !important; line-height: 40px !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-lead { margin-top: 14px !important; font-size: 17px !important; line-height: 26px !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls .nl { margin-top: 24px; max-width: none; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-drin { padding: 16px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-ablauf { padding: 56px 0 48px !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .nls-ablauf h2 { font-size: 24px !important; line-height: 30px !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-ablauf ol { grid-template-columns: 1fr; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-ablauf li { grid-template-columns: 32px minmax(0, 1fr); column-gap: 14px; padding: 16px !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-ablauf li i { grid-row: 1 / span 2; margin: 0; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .nls-ablauf li span { grid-column: 2; margin-top: 2px; }
+}
+
+/* ===== 23.12. 12:01 Stefan: /sicherheit, /daten, /vergleich ohne Trennlinien und Eck-Kreuze. Karten, Tabellen und Fragen als ruhige Flächen (gilt für alle `sbn`-Seiten) ===== */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main :is(.skt-eck, .sbn-eck) { display: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main :is(.skt-rahmen, .sbn-rahmen) { border: 0 !important; border-radius: 12px; background: var(--sx-box); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .skt-lauf { display: none; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main :is(.sbn-karte, .skt-punkt) { border: 0 !important; box-shadow: none !important; border-radius: 12px !important; background: var(--sx-box) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-link { border: 0 !important; background: var(--sx-box); }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-link { background: rgba(255,255,255,.08); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-mehr { gap: 8px !important; margin-top: 20px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-mehr a { height: 44px; min-height: 0; padding: 0 16px; border-radius: 10px; background: var(--sx-box); font-size: 15px !important; font-weight: 500 !important; transition: background-color .2s ease; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-mehr a { background: rgba(255,255,255,.08); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-mehr a svg { color: var(--sx-soft); }
+/* Tabelle der Dienstleister: Zeilen als weiche Flächen statt Linien */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-tab { border: 0 !important; border-radius: 12px; padding: 8px; background: var(--sx-box); display: grid; gap: 2px; overflow: visible; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-tr { border: 0 !important; border-radius: 10px; padding: 16px 18px; align-items: start; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-tr.sbn-th { background: none !important; padding: 10px 18px 8px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-tr:not(.sbn-th):nth-child(even) { background: var(--sx-card); }
+/* Vergleich: keine Linien, die Stundello-Spalte als zart blaue Fläche */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .vgs-tab { display: grid; gap: 4px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .vgs-tr { border: 0 !important; padding: 0 !important; gap: 12px; align-items: stretch; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .vgs-tr > * { padding: 16px 18px; border-radius: 10px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .vgs-tr:not(.vgs-th) > b { display: flex; align-items: center; padding-left: 8px; font-size: 16px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .vgs-tr:not(.vgs-th) > span:nth-child(2) { background: var(--sx-card); color: var(--sx-mut) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .vgs-tr:not(.vgs-th) > span:nth-child(3) { background: rgba(31,107,255,.08); color: var(--sx-ink) !important; font-weight: 500; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .vgs-tr:not(.vgs-th) > span:nth-child(3) { background: rgba(96,140,255,.18); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .vgs-th > * { padding: 4px 18px 8px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .vgs-th > span:first-child { padding-left: 8px; }
+/* Daten: Weg der Daten ohne Rahmenlinien */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .dtn-st:not(.is-kern) { border: 0 !important; background: var(--sx-card); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .dtn-ki { border-top: 0 !important; margin-top: 16px; padding: 18px 20px; border-radius: 12px; background: var(--sx-card); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .dtn-pdf { border: 0 !important; background: var(--sx-card); }
+/* Fragen: jede Frage eine ruhige Fläche */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-fragen { border-top: 0 !important; display: grid; gap: 8px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-fragen details { border: 0 !important; border-radius: 12px; background: var(--sx-box); transition: background-color .2s ease; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-fragen summary { padding: 18px 20px; outline: 0 !important; border-radius: 12px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-fragen details p { padding: 0 56px 20px 20px; }
+/* Sicherheit: Garantie als Karte, Klauseln mit kleiner Marke */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .skh { padding-bottom: 0; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .skh-garantie { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: clamp(40px, 6vw, 72px); padding: 36px; border-radius: 12px; background: var(--sx-box); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .skh-satz { margin: 0 !important; max-width: 24em !important; font-size: clamp(22px, 2.6vw, 32px) !important; line-height: 1.25 !important; font-weight: 550 !important; letter-spacing: -.025em !important; color: var(--sx-ink) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .skh-satz .st-marker { font-weight: inherit !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .skh-sub { margin: 16px 0 0 !important; max-width: 40em !important; font-size: 16px !important; line-height: 24px !important; font-weight: 400 !important; color: var(--sx-mut) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .gp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .gp-nr { display: inline-flex; align-items: center; height: 26px; margin-bottom: 14px; padding: 0 10px; border-radius: 8px; background: rgba(31,107,255,.09); color: #1f6bff; font-size: 13px; line-height: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .gp-nr { background: rgba(96,140,255,.18); color: #9db9ff; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .gp-karte h3 { margin: 0 0 6px !important; font-size: 17px !important; line-height: 24px !important; font-weight: 600 !important; letter-spacing: -.01em !important; color: var(--sx-ink) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .gp-karte p { font-size: 15px !important; line-height: 23px !important; }
+@media (max-width: 860px) {
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-tr.sbn-th, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .vgs-tr.vgs-th { display: none !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-tr { padding: 14px 14px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .vgs-tab { gap: 12px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .vgs-tr { gap: 4px; padding: 8px !important; border-radius: 12px; background: var(--sx-box); }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .vgs-tr > * { padding: 12px 14px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .vgs-tr:not(.vgs-th) > b { padding: 8px 8px 6px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main :is(.skt-rahmen, .sbn-rahmen):has(.vgs-tab) { padding: 0 !important; background: none; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-fragen summary { padding: 16px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-fragen details p { padding: 0 16px 18px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .skh-garantie { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .gp { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-mehr a { flex: 1 1 100%; justify-content: space-between; }
+}
+
+/* ===== 23.12. 12:01 Stefan: Feinschliff. Kette ohne Zeilenlinien, Mehr-Links ruhig; /ki ohne Rahmenlinien, Überschriften im selben Schriftbild ===== */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .skt-z { border-bottom: 0 !important; padding: 16px 16px !important; border-radius: 10px; transition: background-color .25s ease, color .2s ease; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .skt-z.is-on { background: var(--sx-card); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .skt-liste { gap: 4px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .sbn-mehr a { color: var(--sx-ink) !important; }
+/* /ki */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main :is(.kr-box, .hxg, .ah-gross, .kmh-box) { border: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kq4-grid > * { border: 0 !important; background: var(--sx-box) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kmh-box { background: var(--sx-box); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .ah-gross { background-color: var(--sx-box); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kr-l { border-bottom: 0 !important; padding-bottom: 0 !important; margin-bottom: 18px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kr-nav { gap: 4px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kr-nav a { border-bottom: 0 !important; background: none !important; padding: 12px 14px !important; border-radius: 10px; transition: background-color .25s ease, color .2s ease; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kr-nav a.is-on { background: var(--sx-box) !important; color: var(--sx-ink); }
+html:not(.dark):not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kt-m { box-shadow: none !important; background: var(--sx-box) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kt-zeit { box-shadow: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .av .av-h { color: var(--sx-ink) !important; font-weight: 550 !important; letter-spacing: -.03em !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main p.afm-cap { color: var(--sx-ink) !important; font-weight: 550 !important; }
+@media (max-width: 860px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kr-nav a { padding: 8px 12px !important; } }
+@media (max-width: 760px) {
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .bga-los-acts { display: grid; gap: 8px; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .bga-los-acts > * { width: 100%; justify-content: center; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt th { padding: 2px 3px; font-size: 9.5px !important; letter-spacing: -.01em; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt col.c-d { width: 15%; } html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt col.c-t { width: 8%; } html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt col.c-b { width: 20%; }
+}
+/* Stundenzettel drucken: nur das Blatt, auf eine Seite. Alles andere nimmt keinen Platz ein (sonst kommen leere Seiten mit). */
+@media print {
+  @page { size: A4; margin: 0; }
+  html:has(.szt-blatt), html:has(.szt-blatt) body { height: auto !important; min-height: 0 !important; overflow: visible !important; }
+  html:has(.szt-blatt):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope :is(header, footer, .site-foot, .site-bar, .fixed, .bga-kopf, .szt-bar, .szs-so, .szs-note, .bga-los, [class*="storebar"], [class*="cookie"], [class*="consent"]) { display: none !important; }
+  html:has(.szt-blatt) body > *:not(:has(.szt-blatt)) { display: none !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .bga.szs, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-buehne { margin: 0 !important; padding: 0 !important; background: none !important; max-width: none !important; display: block !important; }
+  html:has(.szt-blatt):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope { overflow: hidden !important; height: auto !important; }
+  html:has(.szt-blatt):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope::before, html:has(.szt-blatt):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope::after, html:has(.szt-blatt):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main::before, html:has(.szt-blatt):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main::after { display: none !important; }
+  html:has(.szt-blatt) .site-scope, html:has(.szt-blatt) .site-scope main { min-height: 0 !important; padding: 0 !important; margin: 0 !important; max-width: none !important; background: none !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt { position: static !important; padding: 10mm 14mm !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-blatt :is(th, td) { height: 6.4mm; padding: 0 2mm !important; line-height: 5mm !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-sign { margin-top: 14mm; }
+}

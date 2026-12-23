@@ -32,48 +32,48 @@ export default function StundenzettelTool() {
     URL.revokeObjectURL(a.href);
   }
 
+  const monat2 = String(month + 1).padStart(2, "0");
+  // Vorlage (Stefan, 23.12.2026): oben eine ruhige Leiste mit beschrifteten Feldern, darunter das Blatt so, wie es
+  // aus dem Drucker kommt: Kopf mit Monat, Name und Objekt, Tabelle, zwei Felder für die Unterschrift.
+  // Stil und Druck: `szt` am Ende von site-head.css. (Die alte Klasse `sz` gehörte schon der Startseite.)
   return (
-    <div className="sz">
-      <style>{`
-        .sz{margin:24px 0}
-        .sz-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
-        .sz-bar input,.sz-bar select{padding:12px 14px;border:1px solid #d6dae6;border-radius:12px;font:inherit;background:#fff;color:#0d1742;outline:none}
-        .sz-btn{padding:12px 18px;border-radius:12px;border:0;background:#0d1742;color:#fff;font-weight:700;cursor:pointer}
-        .sz-btn.alt{background:#eef0f7;color:#0d1742}
-        .sz table{width:100%;border-collapse:collapse;font-size:14px}
-        .sz th,.sz td{border:1px solid #cfd4e3;padding:7px 8px;text-align:left}
-        .sz th{background:#f3f4fa}
-        .sz tr.we td{background:#f7f7fb;color:#8a90a8}
-        .sz-head{display:none;margin-bottom:10px;font-weight:700}
-        .sz-sign{display:none;margin-top:36px;gap:40px}
-        .sz-sign span{flex:1;border-top:1px solid #0d1742;padding-top:6px;font-size:13px}
-        @media print{
-          body *{visibility:hidden}
-          .sz,.sz *{visibility:visible}
-          .sz{position:absolute;inset:0;margin:0;padding:16mm}
-          .sz-bar{display:none}.sz-head{display:block}.sz-sign{display:flex}
-          .sz td{height:7.4mm}
-        }
-      `}</style>
-      <div className="sz-bar">
-        <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} aria-label="Name" />
-        <input placeholder="Objekt" value={site} onChange={(e) => setSite(e.target.value)} aria-label="Objekt" />
-        <select value={month} onChange={(e) => setMonth(Number(e.target.value))} aria-label="Monat">{MONTHS.map((m, i) => <option key={m} value={i}>{m}</option>)}</select>
-        <select value={year} onChange={(e) => setYear(Number(e.target.value))} aria-label="Jahr">{[year - 1, year, year + 1].filter((v, i, a) => a.indexOf(v) === i).map((y) => <option key={y}>{y}</option>)}</select>
-        <button className="sz-btn" onClick={() => window.print()}>Drucken / als PDF</button>
-        <button className="sz-btn alt" onClick={csv}>Für Excel laden</button>
+    <div className="szt">
+      <div className="szt-bar">
+        <label className="szt-f"><span>Name</span><input placeholder="Vor- und Nachname" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
+        <label className="szt-f"><span>Objekt</span><input placeholder="Wo gearbeitet wird" value={site} onChange={(e) => setSite(e.target.value)} /></label>
+        <label className="szt-f szt-kurz"><span>Monat</span><select value={month} onChange={(e) => setMonth(Number(e.target.value))}>{MONTHS.map((m, i) => <option key={m} value={i}>{m}</option>)}</select></label>
+        <label className="szt-f szt-kurz"><span>Jahr</span><select value={year} onChange={(e) => setYear(Number(e.target.value))}>{[year - 1, year, year + 1].filter((v, i, a) => a.indexOf(v) === i).map((y) => <option key={y}>{y}</option>)}</select></label>
+        <div className="szt-acts">
+          <button type="button" className="szt-btn" onClick={() => window.print()}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2" /><path d="M17 9V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4" /><path d="M7 15a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z" /></svg>
+            Drucken oder als PDF
+          </button>
+          <button type="button" className="szt-btn alt" onClick={csv}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /><path d="M7 11l5 5l5-5" /><path d="M12 4v12" /></svg>
+            Für Excel laden
+          </button>
+        </div>
       </div>
-      <div className="sz-head">Stundenzettel {MONTHS[month]} {year}{name && ` · ${name}`}{site && ` · ${site}`}</div>
-      <div className="sz-tab">
-      <table>
-        <thead><tr><th>Datum</th><th>Tag</th><th>Beginn</th><th>Ende</th><th>Pause</th><th>Stunden</th><th>Bemerkung</th></tr></thead>
-        <tbody>
-          {days.map((d) => <tr key={d.n} className={d.weekend ? "we" : ""}><td>{String(d.n).padStart(2, "0")}.{String(month + 1).padStart(2, "0")}.</td><td>{d.wd}</td><td /><td /><td /><td /><td /></tr>)}
-          <tr><th colSpan={5}>Summe</th><td /><td /></tr>
-        </tbody>
-      </table>
+      <div className="szt-buehne">
+        <div className="szt-blatt">
+          <div className="szt-kopf">
+            <div><b>Stundenzettel</b><span>{MONTHS[month]} {year}</span></div>
+            <dl>
+              <div><dt>Name</dt><dd>{name || "\u00a0"}</dd></div>
+              <div><dt>Objekt</dt><dd>{site || "\u00a0"}</dd></div>
+            </dl>
+          </div>
+          <table>
+            <colgroup><col className="c-d" /><col className="c-t" /><col /><col /><col /><col /><col className="c-b" /></colgroup>
+            <thead><tr><th>Datum</th><th>Tag</th><th>Beginn</th><th>Ende</th><th>Pause</th><th>Stunden</th><th>Bemerkung</th></tr></thead>
+            <tbody>
+              {days.map((d) => <tr key={d.n} className={d.weekend ? "we" : ""}><td>{String(d.n).padStart(2, "0")}.{monat2}.</td><td>{d.wd}</td><td /><td /><td /><td /><td /></tr>)}
+              <tr className="sum"><th colSpan={5}>Summe</th><td /><td /></tr>
+            </tbody>
+          </table>
+          <div className="szt-sign"><span>Unterschrift Mitarbeiter</span><span>Unterschrift Leitung</span></div>
+        </div>
       </div>
-      <div className="sz-sign"><span>Unterschrift Mitarbeiter</span><span>Unterschrift Leitung</span></div>
     </div>
   );
 }

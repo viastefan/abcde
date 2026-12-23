@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
 import { GarantieParagraphen, Marker } from "@/components/Garantie";
 import SicherKette from "@/components/site/SicherKette";
+import SiteIcon from "@/components/site/SiteIcon";
+import { SbnMehr } from "@/components/site/SeitenTeile";
 import { SITE_URL } from "@/lib/siteurl";
 
 
@@ -42,6 +43,9 @@ const chain = [
     text: "Die Prüfung läuft in der App: „Kette geprüft — lückenlos“ oder exakt die Stelle, an der sie reißt.",
   },
 ];
+
+/** Zeichen zu den Schutzmaßnahmen, in der Reihenfolge von `points`. */
+const PUNKT_ZEICHEN = ["vertrag", "uhr", "standort", "schloss", "daten", "team"];
 
 const points = [
   {
@@ -102,58 +106,45 @@ export default function SicherheitPage() {
 
       <SicherKette schritte={chain} />
 
-      {/* Garantie — seit 12.12.2026 (17:10 Uhr) ohne eigene Fläche:
-          Abschnitt folgt dem Theme-Grund. */}
-      <section className="relative mt-16 sm:mt-20">
-        <div className="relative">
-          <p className="max-w-3xl text-2xl font-bold leading-[1.25] tracking-tight sm:text-4xl">
-            Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher —{" "}
-            <Marker>jede nachträgliche Änderung bleibt für immer sichtbar.</Marker>
-          </p>
-          <p className="mt-5 max-w-2xl text-[15px] leading-[1.55] text-soft">
-            Das Schild „Fälschungssicher protokolliert“ steht im Protokoll deiner App und auf jedem
-            Bericht, den deine Kunden bekommen.
-          </p>
-        </div>
-      </section>
+      {/* Sicherheit (Stefan, 23.12.2026): ohne Trennlinien. Die Garantie steht in einer ruhigen Karte mit Zeichen,
+          Klauseln und Schutzmaßnahmen sind Karten wie auf /vergleich und /daten (`sbn`). */}
+      <div className="sbn skh">
+        <section className="skh-garantie">
+          <SiteIcon name="kontrolle" size={52} />
+          <div>
+            <p className="skh-satz">
+              Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher —{" "}
+              <Marker>jede nachträgliche Änderung bleibt für immer sichtbar.</Marker>
+            </p>
+            <p className="skh-sub">
+              Das Schild „Fälschungssicher protokolliert“ steht im Protokoll deiner App und auf jedem
+              Bericht, den deine Kunden bekommen.
+            </p>
+          </div>
+        </section>
 
-      {/* Garantie im Wortlaut — die Paragraphen (§ 1–§ 4) */}
-      <section className="mt-20 border-t border-divider pt-14 sm:mt-24">
-        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Die Garantie im Wortlaut.</h2>
-        <p className="mt-3 max-w-xl text-[15.5px] font-medium leading-[1.6] text-soft">
-          Vier kurze Klauseln — und nur das, was die Technik wirklich leistet.
-        </p>
-        <div className="mt-10">
+        {/* Garantie im Wortlaut — die Paragraphen (§ 1–§ 4) */}
+        <section className="sbn-sek">
+          <h2>Die Garantie im Wortlaut.</h2>
+          <p className="sbn-lead">Vier kurze Klauseln — und nur das, was die Technik wirklich leistet.</p>
           <GarantieParagraphen />
-        </div>
-      </section>
+        </section>
 
-      {/* Die Punkte */}
-      <section className="mt-20 border-t border-divider pt-14 sm:mt-24">
-        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Weitere Schutzmaßnahmen.</h2>
-        <div className="skt-punkte mt-12 grid sm:grid-cols-2 lg:grid-cols-3">
-          {points.map((p) => (
-            <article key={p.title} className="skt-punkt">
-              <h3 className="text-section font-bold tracking-tight">{p.title}</h3>
-              <p className="mt-2 text-[15px] leading-[1.55] text-soft">{p.text}</p>
-            </article>
-          ))}
-        </div>
-        <p className="mt-10 flex flex-wrap gap-x-8 gap-y-3">
-          <Link
-            href="/datenschutz"
-            className="text-[15px] font-semibold text-primary transition hover:text-primary/75"
-          >
-            Datenschutz im Detail →
-          </Link>
-          <Link
-            href="/funktionen"
-            className="text-[15px] font-semibold text-primary transition hover:text-primary/75"
-          >
-            Protokoll & Berichte in den Funktionen →
-          </Link>
-        </p>
-      </section>
+        {/* Die Punkte */}
+        <section className="sbn-sek">
+          <h2>Weitere Schutzmaßnahmen.</h2>
+          <div className="sbn-k3">
+            {points.map((p, i) => (
+              <article key={p.title} className="sbn-karte">
+                <SiteIcon name={PUNKT_ZEICHEN[i] ?? "kontrolle"} size={44} />
+                <h3>{p.title}</h3>
+                <p>{p.text}</p>
+              </article>
+            ))}
+          </div>
+          <SbnMehr links={[["/datenschutz", "Datenschutz im Detail"], ["/funktionen", "Protokoll & Berichte in den Funktionen"]]} />
+        </section>
+      </div>
 
       <CtaBand
         title="Dein Nachweis. Unverrückbar."
