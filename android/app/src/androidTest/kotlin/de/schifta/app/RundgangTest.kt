@@ -255,17 +255,37 @@ class RundgangTest {
         // Kommt die Firma erst während des Wartens an und läuft dort noch eine Schicht (gemeinsamer Beispiel-Raum,
         // andere Geräte testen zugleich), steht „Beenden" da und weder „Schicht starten" noch „Objekt wählen".
         // Dann erst beenden, sonst sucht der Test unten eine Taste, die es in diesem Zustand nicht gibt (22.12.2026).
-        if (find(s(R.string.start_shift), 2_000) == null && reach(s(R.string.end_shift), 0.8) != null) {
-            finish()
+        // Auf langsamen Geräten (Android 8, Nexus 5) lädt die Firma länger: so lange steht nur der Platzhalter der
+        // Karte da und keine Taste. Geduldig warten, bis eine der Tasten da ist, auch knapp unter der Falz (23.12.2026).
+        run {
+            val keys = listOf(R.string.start_shift, R.string.end_shift, R.string.choose_site, R.string.start_elsewhere).map { s(it) }
+            val until = System.currentTimeMillis() + 75_000
+            while (System.currentTimeMillis() < until) {
+                if (keys.any { look(it) != null }) break
+                val x = device.displayWidth / 2
+                device.swipe(x, device.displayHeight * 7 / 10, x, device.displayHeight * 4 / 10, 25)
+                Thread.sleep(700)
+                val seen = keys.any { look(it) != null }
+                top()
+                if (seen) break
+                Thread.sleep(3_000)
+            }
+        }
+        // Die Suche nach „Beenden" wischt bis ans Seitenende. Auf kleinen Geräten liegt „Schicht starten" unter der
+        // Falz: danach also immer wieder nach oben, sonst sucht der Test die Taste nur noch unterhalb (23.12.2026).
+        if (find(s(R.string.start_shift), 2_000) == null) {
+            if (reach(s(R.string.end_shift), 0.8) != null) finish()
             top()
         }
         // Ohne Plan und ohne letztes Objekt fragt die App zuerst, wo gearbeitet wird.
         if (find(s(R.string.start_shift), 8_000) == null && reach(s(R.string.start_shift), 0.8) == null) {
             top()
-            (reach(s(R.string.choose_site), 0.8) ?: need(s(R.string.choose_site))).click()
+            (reach(s(R.string.choose_site), 0.8) ?: run { top(); reach(s(R.string.start_elsewhere), 0.8) } ?: need(s(R.string.choose_site))).click()
             Thread.sleep(1_200)
             photo("ma-objekt")
             need("Büro am Stadtpark").click()
+            Thread.sleep(1_000)
+            top()
         }
         (reach(s(R.string.start_shift), 0.8) ?: need(s(R.string.start_shift))).click()
         // Neu: Bestätigungs-Pop-up „Schicht starten?"

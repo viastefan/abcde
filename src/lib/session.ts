@@ -13,7 +13,13 @@ export async function currentUser(): Promise<SessionUser | null> {
   const jar = await cookies();
   const session = readSessionToken(jar.get(SESSION_COOKIE)?.value);
   if (!session) return null;
-  const stored = await findUser(session.email);
+  let stored = await findUser(session.email);
+  // Beispiel-Konten werden beim Neu-Füllen eines Raums neu geschrieben; die Ablage liefert sie dann für
+  // Sekunden nicht. Ohne Nachfassen flog die Demo mit „Bitte melde dich neu an." raus (Android-Prüfstand 23.12.2026).
+  for (let i = 0; !stored && session.demo && i < 5; i++) {
+    await new Promise((r) => setTimeout(r, 500));
+    stored = await findUser(session.email).catch(() => null);
+  }
   if (!stored) return null;
   // Beispiel-Konten teilen sich mehrere Besucher: meldet sich einer ab, bleiben die anderen drin.
   if (!session.demo && (stored.sessionEpoch || 0) !== (session.epoch || 0)) return null;
