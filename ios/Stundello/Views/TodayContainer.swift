@@ -407,13 +407,20 @@ struct TodayContainer: View {
                     }
                     if st == .done {
                         Text(T("Abgeschlossen · an die Leitung gemeldet")).font(.pt(14, .semibold)).foregroundStyle(Palette.live).lineLimit(1)
-                    } else if let line = state.site(forEntry: e)?.addressLine {
-                        Text(line).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                    } else {
+                        // Zeit zuerst, dann die Adresse: so hat der Name die ganze Zeile und wird nicht zu „Praxis Dr…." (23.12.2026).
+                        let line = state.site(forEntry: e)?.addressLine ?? ""
+                        (Text(e.timeRange).font(Typo.small.weight(.bold)).monospacedDigit().foregroundColor(Palette.ink)
+                            + Text(line.isEmpty ? "" : " · " + line).font(Typo.small).foregroundColor(Palette.soft))
+                            .lineLimit(1)
                     }
                 }
+                .layoutPriority(1)
                 Spacer(minLength: 8)
-                Text(e.timeRange).font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(st == .done ? Palette.faint : Palette.ink)
-                    .lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                if st == .done {
+                    Text(e.timeRange).font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(Palette.faint)
+                        .lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                }
             }
             .contentShape(Rectangle())
         }
