@@ -9165,3 +9165,99 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 @media (max-width: 860px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .docs-ask .docs-ask-h, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .docs-ask .docs-ask-h .lead-soft { font-size: 30px !important; line-height: 34px !important; } }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .docs-ask .docs-ask-h .lead-soft { display: block; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .docs-ask .docs-ask-h { max-width: 24ch !important; text-wrap: balance; }
+
+/* ===== 24.12. Menü (Stefan: „Farben links taugen mir nicht, keine unterschiedlichen Farben, dezenter, Untermenü kleiner"):
+   alle Zeichen im Menü in einem ruhigen Ton, am Handy und am Desktop gleich. Untermenü am Handy feiner. ===== */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope header.site-head .si { --si-b: #f0f2f7 !important; --si-f: #2b3a5c !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope header.site-head .si { --si-b: rgba(255,255,255,.08) !important; --si-f: #d5dcec !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope header.site-head .site-menu .smx-sub a.smx-u { grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; min-height: 52px; padding: 6px 8px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope header.site-head .site-menu .smx-u .si { width: 36px !important; height: 36px !important; border-radius: 10px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope header.site-head .site-menu .smx-u .si svg { width: 18px; height: 18px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope header.site-head .site-menu .smx-u b { font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: -.005em; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope header.site-head .site-menu .smx-u small { margin-top: 0; font-size: 13px; line-height: 18px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope header.site-head .site-menu .smx-l { margin: 12px 0 4px 8px; font-size: 11px; line-height: 16px; letter-spacing: .08em; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope header.site-head .site-menu .smx-teil:first-child .smx-l { margin-top: 2px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope header.site-head .site-menu .smx-g.is-auf .smx-sub > div { padding-bottom: 8px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope header.site-head .site-menu .smx-sub a.smx-u.is-hier b { color: var(--color-ink, #0d1742); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope header.site-head .site-menu .smx-sub a.smx-u.is-hier { background: var(--color-fill, #f1f3f8); }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope header.site-head .site-menu .smx-sub a.smx-u.is-hier { background: rgba(255,255,255,.06); }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope header.site-head .site-menu .smx-sub a.smx-u.is-hier b { color: #fff; }
+
+/* ===== 24.12. nachmittags, fünf Punkte von Stefan (iPhone) ===== */
+
+/* 1) Funktionen-Seite, Reiter am Handy: ruhige Kapseln, gewählt = dunkel, weiche Ränder; darunter Fortschritts-Striche. */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fs .fs-seg { display: flex; justify-content: center; gap: 5px; margin: 14px auto 0; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fs .fs-seg i { position: relative; display: block; width: 18px; height: 3px; border-radius: 3px; background: rgba(13,23,66,.12); overflow: hidden; cursor: pointer; transition: width .45s cubic-bezier(.16,1,.3,1), background-color .3s ease; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fs .fs-seg i.is-war { background: rgba(13,23,66,.3); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fs .fs-seg i.is-on { width: 34px; background: rgba(13,23,66,.16); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fs .fs-seg i.is-on::after { content: ""; position: absolute; inset: 0; border-radius: 3px; background: #0d1742; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fs .fs-seg i.is-on.is-auto::after { transform-origin: 0 50%; animation: fs-run 5.2s linear; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fs .fs-seg i { background: rgba(255,255,255,.16); } html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fs .fs-seg i.is-war { background: rgba(255,255,255,.4); } html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fs .fs-seg i.is-on::after { background: #fff; }
+@media (max-width: 760px) {
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .fs .fs-bar { margin: 22px -4vw 14px !important; padding: 2px 4vw !important; gap: 6px !important; scroll-snap-type: x proximity; scroll-padding-inline: 4vw; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 5vw, #000 calc(100% - 9vw), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 5vw, #000 calc(100% - 9vw), transparent 100%); }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .fs .fs-bar button { height: 38px !important; padding: 0 15px !important; border-radius: 99px !important; font-size: 14px !important; font-weight: 500 !important; color: #5d6880 !important; background: rgba(13,23,66,.05) !important; box-shadow: none !important; scroll-snap-align: center; transition: background-color .3s ease, color .3s ease !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .fs .fs-bar button[aria-selected="true"] { background: #0d1742 !important; color: #fff !important; box-shadow: 0 6px 16px -8px rgba(13,23,66,.55) !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .fs .fs-bar .is-auto::after { display: none !important; }
+  html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .fs .fs-bar button { background: rgba(255,255,255,.08) !important; color: rgba(255,255,255,.7) !important; }
+  html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .fs .fs-bar button[aria-selected="true"] { background: #fff !important; color: #0d1742 !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fs .fs-text { margin-top: 14px !important; }
+}
+@media (prefers-reduced-motion: reduce) { html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fs .fs-seg i.is-on.is-auto::after { animation: none; } }
+
+/* 2) KI-Seite „Ein Tag mit Aven": der Zeitstreifen links ist wieder da (läuft beim Scrollen mit), am Handy und am Desktop.
+      Text in den dunklen Sprechblasen weiß. */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kt-liste { padding-left: 30px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kt-linie { display: block !important; left: 6px; top: 6px; bottom: 6px; width: 2px; background: rgba(13,23,66,.09); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kt-linie i { background: linear-gradient(#2f76e8, #0d1742); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kt-m::before { display: block !important; left: -29px; top: clamp(27px, 3vw, 46px); width: 12px; height: 12px; background: #fff; box-shadow: 0 0 0 2px rgba(13,23,66,.16); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kt-m.is-da::before { background: #2f76e8; box-shadow: 0 0 0 4px rgba(47,118,232,.18); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kt-m { overflow: visible !important; }
+@media (max-width: 760px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kt-liste { padding-left: 22px; } html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kt-linie { left: 4px; } html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kt-m::before { left: -23px; top: 26px; width: 10px; height: 10px; } }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kt-linie { background: rgba(255,255,255,.12); } html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kt-linie i { background: linear-gradient(#8fb6ff, #fff); }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kt-m::before { background: #0b0850; box-shadow: 0 0 0 2px rgba(255,255,255,.24); } html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kt-m.is-da::before { background: #8fb6ff; box-shadow: 0 0 0 4px rgba(143,182,255,.2); }
+html:not(.dark):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .kt-b:not(.kt-b-aven), html:not(.dark):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .kt-b:not(.kt-b-aven) p { color: #fff !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .kt-b:not(.kt-b-aven) p { color: #0d1742 !important; }
+
+/* 3) KI-Seite „Aven für Admins und für dein Team": am Handy läuft die Leiste unter dem Menü mit und zeigt, wo man ist. */
+@media (max-width: 900px) {
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kr-nav { position: sticky !important; top: 60px; z-index: 5; display: flex !important; gap: 4px; margin: 0 -4px; padding: 4px; border-radius: 14px; background: color-mix(in srgb, var(--sx-box, #f5f6f8) 88%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); overflow-x: auto; scrollbar-width: none; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kr-nav::-webkit-scrollbar { display: none; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kr-nav a { flex: 1 0 auto; justify-content: center; align-items: baseline; gap: 6px; padding: 9px 12px !important; border-radius: 10px; font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; color: #6b7588; transition: background-color .3s ease, color .25s ease, box-shadow .3s ease; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kr-nav a span { font-size: 11px; opacity: .7; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kr-nav a.is-on { background: #fff !important; color: var(--sx-ink, #0d1742); box-shadow: 0 1px 2px rgba(12,14,17,.08), 0 6px 14px -8px rgba(12,14,17,.2); }
+  html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kr-nav { background: rgba(20,26,66,.82); }
+  html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kr-nav a { color: rgba(255,255,255,.66); }
+  html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kr-nav a.is-on { background: rgba(255,255,255,.16) !important; color: #fff; box-shadow: none; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kr-box { scroll-margin-top: 132px; }
+}
+
+/* 4) Preise: Ultra ist wieder eingefärbt (dunkles Blau, weiße Schrift), an Handy und Desktop. */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .ps-karte.is-ultra { border-color: transparent !important; background: radial-gradient(120% 90% at 100% 0%, rgba(64,120,255,.55) 0%, rgba(64,120,255,0) 60%), linear-gradient(160deg, #14215c 0%, #0b1238 100%) !important; color: #fff !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .ps-karte.is-ultra :is(h3, p, b, span, small, li) { color: #fff !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .ps-karte.is-ultra :is(.ps-claim, .ps-preis span, .ps-summe span, .ps-summe small) { color: rgba(255,255,255,.74) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .ps-karte.is-ultra .ps-liste li { color: rgba(255,255,255,.9) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .ps-karte.is-ultra .ps-summe { border-color: rgba(255,255,255,.18) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .ps-karte.is-ultra .ps-chip { background: rgba(255,255,255,.14) !important; color: #fff !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .ps-karte.is-ultra .ps-cta { background: #fff !important; color: #0d1742 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .ps-karte.is-ultra .ps-liste svg, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .ps-karte.is-ultra .ps-liste svg * { stroke: #9dbcff !important; color: #9dbcff !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .ps-karte.is-ultra { border-color: rgba(143,182,255,.3) !important; background: radial-gradient(120% 90% at 100% 0%, rgba(84,136,255,.5) 0%, rgba(84,136,255,0) 60%), linear-gradient(160deg, #1b2c78 0%, #111a4c 100%) !important; }
+
+/* 5) Fußzeile (Stefan: „alles muss gleich sein", Kleingedrucktes kleiner): ein Schriftsystem für die ganze Fußzeile.
+      Titel 13/600, Links und Text 14/20, Zeile unten 13, Kleingedrucktes 12/18. Gilt an Handy und Desktop. */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot .site-foot-brand > p { margin-top: 16px !important; max-width: 340px !important; font-size: 14px !important; line-height: 20px !important; font-weight: 400 !important; letter-spacing: 0 !important; color: var(--sx-mut, #6b7588) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot nav > p { margin: 0 !important; font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; letter-spacing: 0 !important; color: var(--sx-ink, #0d1742) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot nav ul { margin-top: 12px !important; gap: 10px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot nav li a { font-size: 14px !important; line-height: 20px !important; font-weight: 400 !important; letter-spacing: 0 !important; color: var(--sx-mut, #6b7588) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot nav li a:hover { color: var(--sx-ink, #0d1742) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot .site-foot-grid > div:last-child { row-gap: 28px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot .site-foot-bottom { margin-top: 32px !important; padding-top: 16px !important; row-gap: 10px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot .site-foot-bottom :is(a, span, button, summary, label) { font-size: 13px !important; line-height: 18px !important; font-weight: 500 !important; letter-spacing: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot .site-foot-bottom svg { width: 15px !important; height: 15px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot .site-foot-legal { column-gap: 16px !important; row-gap: 6px !important; color: var(--sx-mut, #6b7588) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot .site-foot-legal :is(a, span, button) { font-weight: 400 !important; color: var(--sx-mut, #6b7588) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot .site-foot-fine { margin-top: 14px !important; max-width: 760px !important; font-size: 12px !important; line-height: 18px !important; font-weight: 400 !important; letter-spacing: 0 !important; color: #8a93a6 !important; overflow-wrap: anywhere; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot .site-foot-fine { color: rgba(255,255,255,.5) !important; }
+@media (max-width: 860px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot .site-foot-grid { gap: 32px !important; } html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot .site-foot-grid > div:last-child { column-gap: 20px !important; } }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot .nl-h { font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; letter-spacing: 0 !important; margin-bottom: 4px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot .nl-p { font-size: 14px !important; line-height: 20px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot .foot-rev .rev-c, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope .site-foot .foot-rev .rev-c span { font-size: 14px !important; line-height: 20px !important; font-weight: 500 !important; }

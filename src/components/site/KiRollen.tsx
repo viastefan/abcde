@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Iris from "@/components/Iris";
 import MapArt from "./MapArt";
 import { useT } from "@/lib/i18n/client";
@@ -22,17 +22,34 @@ export default function KiRollen() {
     const els = IDS.map((id) => document.getElementById(`kr-${id}`)).filter(Boolean) as HTMLElement[];
     const io = new IntersectionObserver((es) => {
       es.forEach((e) => { if (e.isIntersecting) setAn(els.indexOf(e.target as HTMLElement)); });
-    }, { rootMargin: "-40% 0px -50% 0px" });
+    }, { rootMargin: "-34% 0px -56% 0px" });
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
   }, []);
+  // Klick: weich zum Kasten fahren (unter Menüleiste und mitlaufender Leiste), der Reiter ist sofort gewählt.
+  const nav = useRef<HTMLElement>(null);
+  const zu = (e: React.MouseEvent, n: number) => {
+    const el = document.getElementById(`kr-${IDS[n]}`);
+    if (!el) return;
+    e.preventDefault();
+    setAn(n);
+    const leiste = nav.current && getComputedStyle(nav.current).position === "sticky" && window.innerWidth <= 900 ? nav.current.offsetHeight + 12 : 0;
+    const kopf = (document.querySelector("header.site-head") as HTMLElement | null)?.offsetHeight ?? 64;
+    const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - kopf - leiste - 12, behavior: ruhig ? "auto" : "smooth" });
+  };
+  // Den gewählten Reiter in der Leiste sichtbar halten (Handy, falls die Leiste breiter ist als der Bildschirm).
+  useEffect(() => {
+    const row = nav.current, b = row?.children[an] as HTMLElement | undefined;
+    if (row && b && row.scrollWidth > row.clientWidth) row.scrollTo({ left: b.offsetLeft - row.clientWidth / 2 + b.clientWidth / 2, behavior: "smooth" });
+  }, [an]);
   return (
     <section className="kr" aria-label={t("site.kr.h2")}>
       <h2 className="kr-h">{t("site.kr.h2")}</h2>
       <div className="kr-in">
-        <nav className="kr-nav" aria-label={t("site.kr.h2")}>
+        <nav ref={nav} className="kr-nav" aria-label={t("site.kr.h2")}>
           {IDS.map((id, n) => (
-            <a key={id} href={`#kr-${id}`} className={n === an ? "is-on" : ""}><span>0{n + 1}</span>{t(`site.kr.n${n + 1}`)}</a>
+            <a key={id} href={`#kr-${id}`} className={n === an ? "is-on" : ""} aria-current={n === an ? "true" : undefined} onClick={(e) => zu(e, n)}><span>0{n + 1}</span>{t(`site.kr.n${n + 1}`)}</a>
           ))}
         </nav>
         <div className="kr-liste">
