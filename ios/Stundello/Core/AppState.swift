@@ -419,6 +419,7 @@ final class AppState: ObservableObject {
         defer { busyShift = false }
         // Sofort laufen lassen, der Server bestätigt gleich danach.
         let temp = Shift(id: "pending-start", status: "running", startAt: ISODate.string(Date()), label: label)
+        Haptics.start()
         upsert(temp)
         let geo = await location.currentPoint()
         var body: [String: Any] = [:]
