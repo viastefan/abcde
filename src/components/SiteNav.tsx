@@ -74,6 +74,9 @@ const RES_ICON = [
   { href: "/newsletter", ico: "glocke", k: "site.rs.news", d: "site.rs.news.d" },
 ] as const;
 
+/** Info-Leiste über dem Menü. Stefan, 25.12.2026: „mach mal die Infobar ausblenden oben aktuell". Zum Wiedereinschalten auf true. */
+const INFOBAR_AN = false;
+
 export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {}) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -171,7 +174,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
 
   return (
     <>
-      {infoBar && !barZu && (
+      {INFOBAR_AN && infoBar && !barZu && (
         <div ref={barRef} className={`site-bar${barWeg ? " is-zu" : ""}`}>
           <p>
             <span className="site-bar-t">{t("site.bar.text")}</span>

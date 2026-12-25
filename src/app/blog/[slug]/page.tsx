@@ -29,6 +29,19 @@ export default async function ArticlePage({ params }: P) {
   // Inhaltsverzeichnis: jede Zwischenüberschrift bekommt einen Anker. Erst ab drei Abschnitten lohnt es sich.
   const kapitel = a.body.map((b, i) => (b.h ? { id: `abschnitt-${i}`, h: b.h } : null)).filter((x): x is { id: string; h: string } => !!x);
   const mitInhalt = kapitel.length >= 3;
+  // Teilen (Stefan, 25.12.2026, Vorbild Superchat): vier ruhige Knöpfe, nur Links, kein Skript eines Netzwerks.
+  const adresse = encodeURIComponent(`https://www.stundello.de/blog/${a.slug}`);
+  const titel = encodeURIComponent(a.title);
+  const teilen = (
+    <div className="bga-teilen" aria-label="Beitrag teilen">
+      <a href={`https://wa.me/?text=${titel}%20${adresse}`} target="_blank" rel="noopener noreferrer" aria-label="Über WhatsApp teilen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" /><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" /></svg></a>
+      <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${adresse}`} target="_blank" rel="noopener noreferrer" aria-label="Auf LinkedIn teilen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 11v5M8 8v.01M12 16v-5M16 16v-3a2 2 0 0 0-4 0" /></svg></a>
+      <a href={`https://www.facebook.com/sharer/sharer.php?u=${adresse}`} target="_blank" rel="noopener noreferrer" aria-label="Auf Facebook teilen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M7 10v4h3v7h4v-7h3l1-4h-4V8a1 1 0 0 1 1-1h3V3h-3a5 5 0 0 0-5 5v2H7" /></svg></a>
+      <a href={`https://twitter.com/intent/tweet?url=${adresse}&text=${titel}`} target="_blank" rel="noopener noreferrer" aria-label="Auf X teilen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 4l11.7 16H20L8.3 4zM4 20l6.8-6.8M13.2 10.8 20 4" /></svg></a>
+    </div>
+  );
+  // Kasten mitten im Text (wie bei Superchat): nach dem zweiten Abschnitt, wenn der Beitrag lang genug ist.
+  const kastenNach = a.body.length >= 4 ? 1 : -1;
   return (
     <div className={siteScopeClass}>
       <SiteHeader />
@@ -51,6 +64,7 @@ export default async function ArticlePage({ params }: P) {
               <nav className="bga-inhalt" aria-label="In diesem Beitrag">
                 <b>In diesem Beitrag</b>
                 <ol>{kapitel.map((k) => <li key={k.id}><a href={`#${k.id}`}>{k.h}</a></li>)}</ol>
+                {teilen}
               </nav>
             )}
             <div className="bga-text">
@@ -60,9 +74,25 @@ export default async function ArticlePage({ params }: P) {
                   {b.p && <p>{b.p}</p>}
                   {b.list && <ul>{b.list.map((l) => <li key={l}>{l}</li>)}</ul>}
                   {b.link && <p><a href={b.link.url} target="_blank" rel="noreferrer">{b.link.label}</a></p>}
+                  {i === kastenNach && (
+                    <aside className="bga-kasten">
+                      <div className="bga-kasten-tx">
+                        <p className="bga-kasten-l">Kostenlos starten</p>
+                        <h3>Schichten, Zeiten und Team in einer App</h3>
+                        <p>Stundello hält Beginn, Ende und Pausen am Objekt fest und bereitet den Stundenzettel vor.</p>
+                        <Link href="/register?von=blog-kasten" className="site-btn inline-flex h-11 items-center px-5 text-[15px] font-semibold">Jetzt ausprobieren</Link>
+                      </div>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <div className="bga-kasten-b" aria-hidden><img src="/media/handy/heute.webp?v=3" alt="" loading="lazy" /></div>
+                    </aside>
+                  )}
                 </section>
               ))}
-              <p className="bga-note">Stand {a.date}. Das ist eine Orientierung und ersetzt keine Rechtsberatung.</p>
+              <aside className="bga-hinweis">
+                <p className="bga-kasten-l">Hinweis</p>
+                <p>Stand {a.date}. Das ist eine Orientierung und ersetzt keine Rechtsberatung.</p>
+              </aside>
+              {!mitInhalt && teilen}
             </div>
           </div>
           <section className="bga-los">
