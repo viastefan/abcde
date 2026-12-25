@@ -68,7 +68,7 @@ struct Card<Content: View>: View {
             // Weiß auf fast weißem Grund: eine Haarlinie hält die Karte zusammen, kein Schatten (25.12.2026).
             .overlay {
                 RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                    .strokeBorder(Color(light: 0x1B1D1C, dark: 0xFFFFFF).opacity(0.07), lineWidth: 1)
+                    .strokeBorder(Color(light: 0x1B1D1C, dark: 0xFFFFFF).opacity(0.06), lineWidth: 1)
                     .allowsHitTesting(false)
             }
             .environment(\.onCard, true)

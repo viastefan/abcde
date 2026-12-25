@@ -178,7 +178,8 @@ struct FlatTabBar: View {
 
     var body: some View {
         let compact = state.barCompact
-        HStack(spacing: 0) {
+        // Schmaler und mittig, wie bei Claude (Stefan, 25.12.2026, 17:49): die Zeichen stehen enger beieinander und sind einen Hauch kleiner.
+        HStack(spacing: 4) {
             ForEach(items) { item in
                 let on = state.selectedTab == item.id
                 Button {
@@ -188,15 +189,14 @@ struct FlatTabBar: View {
                     // Genau wie die Leiste in Claude (Stefan, 25.12.2026, Bildschirmfoto): nur Zeichen, kein Text,
                     // der gewählte Reiter gefüllt in einer breiten, leisen Kapsel. Der Name bleibt für VoiceOver.
                     Image(systemName: on ? item.onSymbol : item.symbol)
-                        .font(.mark(compact ? 21 : 23, on ? .semibold : .regular))
-                        .frame(height: 26)
+                        .font(.mark(compact ? 20 : 21, on ? .semibold : .regular))
+                        .frame(height: 24)
                         .overlay(alignment: .topTrailing) {
                             if item.badge > 0 { StatusDot(color: Palette.link, size: 9).offset(x: 7, y: -2) }
                         }
                         .foregroundStyle(on ? Palette.ink : Palette.soft)
-                        .frame(width: compact ? 60 : 68, height: compact ? 40 : 48)
+                        .frame(width: compact ? 52 : 58, height: compact ? 38 : 44)
                         .background(on ? Palette.ink.opacity(0.08) : Color.clear, in: Capsule())
-                    .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle())
@@ -204,6 +204,7 @@ struct FlatTabBar: View {
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
+        .frame(maxWidth: .infinity)
         .padding(.horizontal, 10)
         .padding(.top, compact ? 4 : 8)
         .padding(.bottom, 2)

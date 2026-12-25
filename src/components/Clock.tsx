@@ -553,6 +553,8 @@ export default function Clock({
   }, []);
 
   /** Server-Schichten + offline erfasste Start zu einer Anzeige verschmelzen. */
+  /** Hier erfolgreich beendete Schichten (id → Zeitpunkt), bis der Server-Stand nachzieht. */
+  const [stopped, setStopped] = useState<Record<string, string>>({});
   const allShifts = useMemo(() => {
     const byId = new Map<string, Shift>();
     for (const s of shifts) byId.set(s.id, { ...s, breaks: (s.breaks || []).map((b) => ({ ...b })) });
@@ -589,8 +591,20 @@ export default function Clock({
         if (open) open.endAt = q.at;
       }
     }
+    // Gerade beendet, aber die Ablage liefert für Sekunden noch den alten Stand (Stefan, 25.12.2026:
+    // „Schicht beenden geht nicht"): Die Karte zeigte weiter „läuft" und „Wird beendet …", obwohl der
+    // Server das Ende gespeichert hatte. Was hier erfolgreich beendet wurde, gilt sofort als beendet.
+    for (const [id, at] of Object.entries(stopped)) {
+      const target = byId.get(id);
+      if (target && target.status !== "done") {
+        target.status = "done";
+        target.endAt = at;
+        const open = target.breaks.find((b) => !b.endAt);
+        if (open) open.endAt = at;
+      }
+    }
     return [...byId.values()].sort((a, b) => b.startAt.localeCompare(a.startAt));
-  }, [shifts, queue]);
+  }, [shifts, queue, stopped]);
 
   const active = useMemo(
     () => allShifts.find((s) => s.status === "running" || s.status === "paused"),
@@ -781,6 +795,8 @@ export default function Clock({
         if (useLabel) window.dispatchEvent(new CustomEvent("schifta:shift-started", { detail: { label: useLabel } }));
       }
       if (kind === "stop" && active) {
+        const stoppedId = active.id;
+        setStopped((m) => ({ ...m, [stoppedId]: new Date().toISOString() }));
         manualStopAt.current = Date.now();
         // Feierabend-Pop-up (Stefan, 12.12.2026, 11:17/11:20 Uhr):
         // „Endlich geschafft!" + immer anderer Abschluss-Satz + Iris
@@ -810,7 +826,12 @@ export default function Clock({
       }
         // Refetch einzeln abgesichert: Ein Fehler hier darf weder den
         // Erfolg der Aktion rückgängig machen noch den Button sperren.
-        try { await onChanged(); } catch { /* Refetch-Fehler ignorieren */ }
+        // Nicht auf das Neuladen warten: Hängt es, blieb die Taste gesperrt. Höchstens 3 s, danach läuft es im Hintergrund weiter.
+        const again = () => { void Promise.resolve().then(onChanged).catch(() => undefined); };
+        try {
+          await Promise.race([onChanged(), new Promise((r) => window.setTimeout(r, 3000))]);
+        } catch { /* Refetch-Fehler ignorieren */ }
+        if (kind === "stop") { window.setTimeout(again, 2500); window.setTimeout(again, 7000); }
       }
     } finally {
       setBusy(false);
