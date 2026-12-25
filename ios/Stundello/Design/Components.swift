@@ -92,15 +92,12 @@ extension View {
 /// einem flachen Schatten. Im Dunkeln dieselbe Form in der hellen Kartenfarbe.
 struct KeyFace: View {
     var body: some View {
-        // 25.12.2026, 17:56 (Stefan: „bau so die Buttons um", wie das Neustart-Schild): die Haupttaste im hellen Mint
-        // mit dunkler Schrift, weiter leicht gewölbt mit Lichtkante und flachem Schatten. In hell und dunkel gleich.
+        // 25.12.2026, 18:31 (Stefan: „Mach Buttons weiß, weniger Schatten"): weiße Kapsel mit feiner Linie und einem
+        // kaum sichtbaren Schatten. Im Dunkeln dieselbe Form in heller Kartenfarbe.
         Capsule()
-            .fill(
-                LinearGradient(colors: [Color(hex: 0x97E8CE), Color(hex: 0x7ADCBA)], startPoint: .top, endPoint: .bottom)
-                    .shadow(.inner(color: Color(hex: 0x1F7F63).opacity(0.22), radius: 2.5, x: 0, y: -2))
-                    .shadow(.inner(color: Color.white.opacity(0.55), radius: 1, x: 0, y: 1.5))
-            )
-            .shadow(color: Color(hex: 0x1F7F63).opacity(0.18), radius: 7, x: 0, y: 3)
+            .fill(Color(light: 0xFFFFFF, dark: 0x2C302F))
+            .overlay { Capsule().strokeBorder(Color(light: 0x1B1D1C, dark: 0xFFFFFF).opacity(0.12), lineWidth: 1) }
+            .shadow(color: Color.black.opacity(0.05), radius: 3, x: 0, y: 1)
     }
 }
 
@@ -113,13 +110,13 @@ struct PrimaryButton: View {
     private var label: some View {
         HStack(spacing: 10) {
             if isLoading {
-                ProgressView().tint(Palette.limeInk)
+                ProgressView().tint(Palette.ink)
             }
             Text(title)
                 .font(Typo.strong)
                 .multilineTextAlignment(.center)
         }
-        .foregroundStyle(Palette.limeInk)
+        .foregroundStyle(Palette.ink)
         .frame(maxWidth: .infinity, minHeight: 30)
     }
 

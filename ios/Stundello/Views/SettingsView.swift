@@ -256,14 +256,20 @@ struct SettingsView: View {
             NavigationLink {
                 ConnectorsNativeView()
             } label: {
+                // Erst sagen, was es ist, dann die Zeichen (Stefan, 25.12.2026, 18:33: „KI verbinden sieht komisch aus"):
+                // Titel und ein Satz links, Pfeil rechts, darunter die Logos kleiner in einer Reihe.
                 Card(padding: 18) {
-                    VStack(alignment: .leading, spacing: 16) {
-                        HStack {
-                            BrandCircles()
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack(alignment: .center, spacing: 12) {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(T("KI verbinden")).font(Typo.section).foregroundStyle(Palette.ink)
+                                Text(T("Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Stundello."))
+                                    .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                            }
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
                         }
-                        Text(T("KI verbinden")).font(Typo.title).foregroundStyle(Palette.ink)
+                        BrandCircles(size: 40)
                     }
                     .multilineTextAlignment(.leading)
                 }
