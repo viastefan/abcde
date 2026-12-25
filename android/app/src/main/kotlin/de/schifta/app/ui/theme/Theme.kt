@@ -50,46 +50,47 @@ data class SchiftaColors(
     val isDark: Boolean,
 )
 
-private val LinkBlue = Color(0xFF0A60E8)
-private val LinkBlueLight = Color(0xFF6CA8FF)
+// Thema „Frisches Mint" (Stefan, 25.12.2026, überall gleich, auch Website): Akzent 12B886, Schrift und dunkle
+// Tasten 0D4A3A, Dunkelmodus 08251D, helle Fläche DCF5EC, Karten weiß. Die Namen „LinkBlue" bleiben nur als Namen.
+private val LinkBlue = Color(0xFF0B8A64)
+private val LinkBlueLight = Color(0xFF3DD6A5)
 
 val LightSchifta = SchiftaColors(
-    // Hell neutral wie in Claude (Stefan, 25.12.2026): reine Grautöne ohne Blaustich, fast schwarze Schrift.
-    paper = Color(0xFFFAFAFA),
-    card = Color(0xFFEDEDED),
-    fill = Color(0xFFE2E2E2),
-    ink = Color(0xFF1A1A1A),
-    soft = Color(0xFF5C5C5C),
-    faint = Color(0xFF6A6A6A),
+    paper = Color(0xFFF4FAF7),
+    card = Color(0xFFFFFFFF),
+    fill = Color(0xFFDCF5EC),
+    ink = Color(0xFF0D4A3A),
+    soft = Color(0xFF3F6B5E),
+    faint = Color(0xFF58796F),
     accent = LinkBlue,
-    accentSoft = Color(0xFFE2E2E2),
-    live = Color(0xFF0A60E8),
-    pause = Color(0xFF8A8A8A),
+    accentSoft = Color(0xFFDCF5EC),
+    live = Color(0xFF12B886),
+    pause = Color(0xFF86A69B),
     danger = Color(0xFFC93A22),
-    buttonBg = Color(0xFF1A1A1A),
+    buttonBg = Color(0xFF0D4A3A),
     buttonFg = Color(0xFFFFFFFF),
-    startBg = LinkBlue,
+    startBg = Color(0xFF0D4A3A),
     startFg = Color(0xFFFFFFFF),
     isDark = false,
 )
 
-/** Dunkel ist Schwarzblau, dieselben Werte wie iOS (Theme.swift) und Web (globals.css). */
+/** Dunkel ist tiefes Grün (08251D), dieselben Werte wie iOS (Theme.swift). */
 val DarkSchifta = SchiftaColors(
-    paper = Color(0xFF03060F),
-    card = Color(0xFF0A0F1D),
-    fill = Color(0xFF131B2E),
-    ink = Color(0xFFEEF0F6),
-    soft = Color(0xFFAAB2C4),
-    faint = Color(0xFF8A93A8),
+    paper = Color(0xFF08251D),
+    card = Color(0xFF0D3229),
+    fill = Color(0xFF143D31),
+    ink = Color(0xFFE9F5F0),
+    soft = Color(0xFFA9C6BC),
+    faint = Color(0xFF86A69B),
     accent = LinkBlueLight,
-    accentSoft = Color(0xFF111B33),
-    live = Color(0xFF6CA8FF),
-    pause = Color(0xFF8A93A8),
+    accentSoft = Color(0xFF113529),
+    live = Color(0xFF3DD6A5),
+    pause = Color(0xFF86A69B),
     danger = Color(0xFFF28B82),
-    buttonBg = Color(0xFFEEF0F6),
-    buttonFg = Color(0xFF03060F),
-    startBg = LinkBlue,
-    startFg = Color(0xFFFFFFFF),
+    buttonBg = Color(0xFFE9F5F0),
+    buttonFg = Color(0xFF08251D),
+    startBg = Color(0xFF12B886),
+    startFg = Color(0xFF08251D),
     isDark = true,
 )
 
