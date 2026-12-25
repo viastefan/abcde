@@ -448,19 +448,21 @@ struct RowLabel: View {
     var image: String? = nil
 
     var body: some View {
-        HStack(spacing: 14) {
+        // Zeichen und Text passen zusammen (Stefan, 25.12.2026: „Relation passt nicht, Abstand zu groß, zu dünn"):
+        // das Zeichen so hoch wie die Schrift, näher am Text, der Strich kräftiger.
+        HStack(spacing: 10) {
             // 3D-Zeichen wie im Web, wo es eines gibt (14.12.2026);
             // sonst das System-Symbol.
             if let image = image ?? RowLabel.image3D[symbol] {
                 Image(image)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 30, height: 30)
+                    .frame(width: 27, height: 27)
             } else {
                 Image(systemName: symbol)
-                    .font(.system(.title3, design: .default, weight: .semibold))
+                    .font(.mark(19, .semibold))
                     .foregroundStyle(tint)
-                    .frame(width: 30)
+                    .frame(width: 27)
             }
             VStack(alignment: .leading, spacing: 1) {
             Text(title)
