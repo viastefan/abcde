@@ -171,3 +171,11 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - „Aven anhören" spricht jetzt mit Stefans eigener Stimme: `public/media/aven/aven-hallo-2.mp3` (ElevenLabs, Aufnahme 2 von 2), Zeiten in `ZEILEN` aus den Sprechpausen gemessen. Die alte Datei mit Leon ist entfernt. Stefan hat die Aufnahme noch nicht abgenommen.
 - Offen: `src/lib/voice.ts` nutzt in der App weiter Leon als Aven-Stimme.
 - Kontaktadresse überall dirnbergerstefan8@gmail.com; Anbieter für Nürnberg: Enjyn Gruppe (Nytrix Hosting).
+
+## 25.12.2026: Stundello ist grün („Frisches Mint")
+
+- Stefan hat entschieden: Design von Blau auf modernes Grün, auch im Logo. Gewählt aus vier Richtungen: Frisches Mint (Akzent um #12b886, dunkle Töne = sehr dunkles Grün, kein Blau mehr).
+- Umgesetzt für die **Website** (alle Seiten mit `.site-scope`) und das **Logo samt allen Icons**: `site-head.css`, `site-motion.css`, `site-mp.css` komplett umgerechnet, in `globals.css` und den übrigen CSS-Dateien nur Regeln mit Website-Selektor. Gemeinsame Marken-Token (`--color-ink` usw.) werden für Website-Seiten am Ende von `site-head.css` überschrieben (`html:has(.site-scope)`).
+- Logo: `scripts/logo/stundello-s.png` und `marke-blau.jpg` sind jetzt grün, `python3 scripts/gen-icons.py` hat Favicons, PWA-Icons, Teilen-Bild und die App-Icons für iPhone, Android und Mac neu erzeugt. Glas-Icons unter `public/icons3d` ebenfalls grün.
+- Die Umrechnung (ein Farbton 164°, Schrift auf Hell dunkler für Lesbarkeit) steht als Rezept im Kommentar am Ende von `site-head.css`. Neue Farben bitte in dieser Familie wählen, kein Blau mehr auf der Website.
+- **Noch blau:** die Web-App nach dem Login (eigene Token in `globals.css`/`light.css`), die nativen Apps (nur die Icons sind neu, brauchen neue Builds) und die App-Aufnahmen, die die Website als Bilder zeigt (`public/media`, `public/screens`). Logos anderer Firmen (Meta, Google, Gemini) bleiben in ihren Farben.

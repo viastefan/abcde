@@ -40,7 +40,7 @@ const WEEK: Shift[][] = [
 const FACE: Record<string, [string, string]> = {
   Ana: ["#1a1916", "#fff"],
   Jonas: ["#f1ece3", "#1c1b19"],
-  Marta: ["#0a60e8", "#fff"],
+  Marta: ["#07a57b", "#fff"],
   Ilir: ["#1c1b19", "#fafafa"],
 };
 

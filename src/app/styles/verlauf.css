@@ -21,17 +21,17 @@
 }
 /* Ab dem zweiten Bildschirm und auf Unterseiten etwas tiefer, damit weiße Schrift überall gut lesbar ist (SiteNav setzt vl-oben). */
 html:has(.site-scope)::before { inset: 0 auto auto 0; width: 100vw; height: 100vh; height: 100lvh; }
-html.dark:has(.site-scope)::after { content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; background: rgb(6 3 48 / .5); transition: opacity .6s ease; }
+html.dark:has(.site-scope)::after { content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; background: rgb(2 34 26 / .5); transition: opacity .6s ease; }
 html.dark.vl-oben:has(.site-scope)::after { opacity: 0; }
-html:not(.dark):not(.company) .site-scope.site-scope { --color-ink: #0d1742; --color-soft: #4c5577; }
+html:not(.dark):not(.company) .site-scope.site-scope { --color-ink: #0a3227; --color-soft: #446a60; }
 /* Kopf: ganz oben ohne eigene Fläche, sonst tiefes Glas. */
 html:not(.company) .site-scope.site-scope.site-scope .site-bar { background: transparent !important; }
-html.dark .site-scope.site-scope.site-scope header.site-head { background: rgb(10 6 70 / .5) !important; }
+html.dark .site-scope.site-scope.site-scope header.site-head { background: rgb(4 51 38 / .5) !important; }
 html.vl-oben:not(.company) .site-scope.site-scope.site-scope header.site-head:not(:has(.site-menu.is-open)) { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-html.dark .site-scope .site-menu { background: #0b0840 !important; }
+html.dark .site-scope .site-menu { background: #062f24 !important; }
 /* Schrift auf dem Verlauf ist weiß oder fast weiß, auch Links und Nebentexte. */
 html.dark .site-scope main .hero-more.hero-more, html.dark .site-scope .site-bar-link.site-bar-link { color: #fff !important; }
-html.dark .site-scope path[fill="#0467DF"] { fill: #6fb1ff; }
+html.dark .site-scope path[fill="#0467DF"] { fill: #5cd4b4; }
 
 /* Anmelden und Einladung: derselbe Verlauf, dunkel mit Schleier für die Schrift. */
 html:not(.dark) .auth-stage.au-root.au-root { --au-ink: #0d1742; --au-primary: #0d1742; background: var(--st-light) !important; }

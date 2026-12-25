@@ -193,7 +193,7 @@ export default function SiteUmzug({ cta = true, box = false }: { cta?: boolean; 
         const x = d.x0 + dx * e - (dy / len) * off;
         const y = d.y0 + dy * e + (dx / len) * off;
         g.globalAlpha = Math.min(1, k * 7) * Math.min(1, (1 - k) * 5) * 0.9;
-        g.fillStyle = d.warm ? (dark ? "#6ca8ff" : "#0a60e8") : dark ? "#eef0f6" : "#1a1916";
+        g.fillStyle = d.warm ? (dark ? "#59d3b2" : "#07a57b") : dark ? "#eef3f5" : "#1a1916";
         g.beginPath();
         g.arc(x, y, d.r, 0, 6.2832);
         g.fill();
