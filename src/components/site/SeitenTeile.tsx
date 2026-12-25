@@ -4,9 +4,10 @@ import Link from "next/link";
  * Bausteine für Unterseiten im neuen System (Stefan, 22.12.2026): zentrierter Kopf, Rahmen mit Eck-Kreuzen,
  * Tabelle mit feinen Linien, Fragenliste. Reine Server-Bausteine, ohne Skript.
  */
-export function SbnKopf({ h1, text, children }: { h1: React.ReactNode; text: string; children?: React.ReactNode }) {
+export function SbnKopf({ h1, text, children, marke }: { h1: React.ReactNode; text: string; children?: React.ReactNode; marke?: string }) {
   return (
     <header className="sbn-kopf">
+      {marke ? <span className="sbn-marke"><i aria-hidden />{marke}</span> : null}
       <h1>{h1}</h1>
       <p>{text}</p>
       {children ? <div className="sbn-acts">{children}</div> : null}

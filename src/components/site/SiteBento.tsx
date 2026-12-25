@@ -106,16 +106,26 @@ export default function SiteBento() {
         {/* Protokoll */}
         <article className="bt-box bt-prot">
           <div className="bt-vis bt-log" aria-hidden>
-            <div className="bt-log-k"><span>{t("site.schutz.g.aven")}</span><em><Schloss />{t("site.schutz.g.lock")}</em></div>
-            <ol>
-              {log.map(([z, k, o], n) => (
-                <li key={z} style={{ ["--n" as string]: n }}>
-                  <time>{z}</time>
-                  <i className={`is-${k}`} />
-                  <span><b>{t(`site.schutz.g.${k}`)}</b><small>{o}</small></span>
-                </li>
-              ))}
-            </ol>
+            <div className="pk">
+              <div className="pk-kopf"><span>{t("site.schutz.g.aven")}</span><em><Schloss />{t("site.schutz.g.lock")}</em></div>
+              <div className="pk-tag">
+                <div className="pk-spur"><i className="pk-a" /><i className="pk-p" /><i className="pk-b" /></div>
+                <div className="pk-skala"><span>06:02</span><span>09:30</span><span>14:02</span></div>
+              </div>
+              <ol className="pk-liste">
+                {log.map(([z, k, o], n) => (
+                  <li key={z} className={`pk-r pk-r${n} is-${k}`}>
+                    <span className="pk-ic"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">{k === "start" ? <path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z" /> : k === "pause" ? <><rect x="6.5" y="5" width="4" height="14" rx="1.4" /><rect x="13.5" y="5" width="4" height="14" rx="1.4" /></> : <rect x="6" y="6" width="12" height="12" rx="2.6" />}</svg></span>
+                    <span className="pk-rt"><b>{t(`site.schutz.g.${k}`)}</b><small>{o}</small></span>
+                    <time>{z}</time>
+                  </li>
+                ))}
+              </ol>
+              <div className="pk-fuss">
+                <span className="pk-sum"><small>{t("site.schutz.g.zeit")}</small><b>7 h 30 min</b></span>
+                <span className="pk-kette"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 8.5 6.5 11.5 12.5 5" /></svg>{t("site.schutz.g.kette")}<code>a3f9 · 7c21 · e04b</code></span>
+              </div>
+            </div>
           </div>
           <div className="bt-tx">
             <h3>{t("site.schutz.s2t")}</h3>

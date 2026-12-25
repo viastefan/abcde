@@ -144,6 +144,52 @@ async function resolveTarget(
   return { person };
 }
 
+/* ── Belegte Zeiten aus dem eigenen Kalender (25.12.2026) ─────────────
+   Gespeichert wird eine Datums-Ausnahme der Verfügbarkeit. Die Notiz trägt nur
+   die Zeitfenster, nie den Inhalt eines Termins. */
+const BUSY_MARK = "Kalender: ";
+type Block = { from: string; to: string };
+function parseBusy(note?: string): Block[] {
+  if (!note || !note.startsWith(BUSY_MARK)) return [];
+  const rest = note.slice(BUSY_MARK.length);
+  if (rest.startsWith("ganzer Tag")) return [{ from: "00:00", to: "24:00" }];
+  return rest.split(",").map((x) => x.trim().match(/^(\d{2}:\d{2})-(\d{2}:\d{2})$/)).filter((m): m is RegExpMatchArray => !!m).map((m) => ({ from: m[1], to: m[2] }));
+}
+function mergeBlocks(blocks: Block[]): Block[] {
+  const sorted = [...blocks].sort((a, b) => a.from.localeCompare(b.from));
+  const out: Block[] = [];
+  for (const b of sorted) {
+    const last = out[out.length - 1];
+    if (last && b.from <= last.to) last.to = b.to > last.to ? b.to : last.to;
+    else out.push({ ...b });
+  }
+  return out;
+}
+/** Verfügbare Fenster minus belegte Zeiten. Reste unter 30 Minuten fallen weg. */
+function subtractBlocks(windows: Block[], busy: Block[]): Block[] {
+  const min = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  let rest = windows.map((w) => ({ ...w }));
+  for (const b of busy) {
+    rest = rest.flatMap((w) => {
+      if (b.to <= w.from || b.from >= w.to) return [w];
+      const parts: Block[] = [];
+      if (b.from > w.from) parts.push({ from: w.from, to: b.from });
+      if (b.to < w.to) parts.push({ from: b.to, to: w.to });
+      return parts;
+    });
+  }
+  return rest.filter((w) => min(w.to) - min(w.from) >= 30);
+}
+/** Einsatz der Firma über seine ID finden (Admin). */
+async function findEntry(ctx: McpContext, id: unknown): Promise<{ entry: ScheduleEntry; person: Person } | null> {
+  if (typeof id !== "string" || !id.trim()) return null;
+  for (const person of await team(ctx)) {
+    const entry = (await listEntries(person.email)).find((e) => e.id === id.trim() && (!e.companyId || e.companyId === ctx.company.id));
+    if (entry) return { entry, person };
+  }
+  return null;
+}
+
 /* ── Werkzeug-Definitionen (JSON-Schema) ─────────────────────────────── */
 
 export type ToolDef = {
@@ -583,6 +629,197 @@ export const MCP_TOOLS: ToolDef[] = [
         ok: true,
         data: { id: absence.id, kind: absence.kind, from: absence.from, to: absence.to, status: absence.status },
         summary: `${kind === "urlaub" ? "Urlaub" : "Abwesenheit"} beantragt: ${from}${to !== from ? ` bis ${to}` : ""}${ctx.viaLabel}`,
+      };
+    },
+  },
+  {
+    name: "schifta_busy_set",
+    description: "Eigene Termine aus dem persönlichen Kalender als belegte Zeit eintragen, damit die Planung sie kennt. Gespeichert wird nur das Zeitfenster, nie Titel, Ort oder Inhalt des Termins. Ohne Uhrzeiten gilt der ganze Tag als belegt. Gilt nur für die handelnde Person selbst.",
+    inputSchema: {
+      type: "object",
+      required: ["blocks"],
+      properties: {
+        blocks: {
+          type: "array",
+          description: "Belegte Zeiten, höchstens 60 je Aufruf",
+          items: {
+            type: "object",
+            required: ["date"],
+            properties: {
+              date: { type: "string", description: "Datum YYYY-MM-DD" },
+              startTime: { type: "string", description: "Beginn HH:MM (leer = ganzer Tag)" },
+              endTime: { type: "string", description: "Ende HH:MM (leer = ganzer Tag)" },
+            },
+          },
+        },
+      },
+    },
+    async run(ctx, args) {
+      const raw = Array.isArray(args.blocks) ? (args.blocks as Record<string, unknown>[]).slice(0, 60) : [];
+      const byDate = new Map<string, { from: string; to: string }[]>();
+      for (const b of raw) {
+        const date = cleanDate(b?.date);
+        if (!date || date < todayStr()) continue;
+        const from = cleanTime(b?.startTime), to = cleanTime(b?.endTime);
+        const block = from && to && from < to ? { from, to } : { from: "00:00", to: "24:00" };
+        byDate.set(date, [...(byDate.get(date) || []), block]);
+      }
+      if (!byDate.size) {
+        const error = "Mindestens ein Termin mit Datum (heute oder später) wird gebraucht.";
+        return { ok: false, data: { error }, summary: error };
+      }
+      const { addException, getAvailabilityV2, listExceptions, removeException } = await import("../availability2");
+      const { weekdayOf } = await import("../types");
+      const email = ctx.user.email.toLowerCase();
+      const v2 = await getAvailabilityV2(ctx.company.id, email);
+      const exceptions = await listExceptions(ctx.company.id, email);
+      const saved: { date: string; belegt: string }[] = [];
+      const skipped: { date: string; grund: string }[] = [];
+      for (const [date, blocks] of byDate) {
+        const prev = exceptions.find((e) => e.date === date);
+        if (prev && !(prev.note || "").startsWith(BUSY_MARK)) {
+          skipped.push({ date, grund: "Für den Tag ist in Stundello schon eine eigene Ausnahme eingetragen." });
+          continue;
+        }
+        const busy = mergeBlocks([...parseBusy(prev?.note), ...blocks]);
+        const whole = busy.some((b) => b.from === "00:00" && b.to === "24:00");
+        const base = v2?.weekly[weekdayOf(date)];
+        if (base === "off") {
+          skipped.push({ date, grund: "An dem Wochentag bist du ohnehin nicht verfügbar." });
+          continue;
+        }
+        if (!whole && base === undefined) {
+          skipped.push({ date, grund: "Für den Wochentag ist noch keine Verfügbarkeit hinterlegt. Bitte erst die Wochen-Verfügbarkeit in Stundello eintragen, dann kann ein Teil des Tages belegt werden." });
+          continue;
+        }
+        const rest = whole ? [] : subtractBlocks(base || [], busy);
+        if (prev) await removeException(ctx.company.id, prev.id);
+        const note = `${BUSY_MARK}${whole ? "ganzer Tag" : busy.map((b) => `${b.from}-${b.to}`).join(", ")}`.slice(0, 140);
+        await addException(ctx.company.id, email, rest.length ? { date, kind: "window", windows: rest, note } : { date, kind: "off", note });
+        saved.push({ date, belegt: whole || !rest.length ? "ganzer Tag" : busy.map((b) => `${b.from} bis ${b.to}`).join(", ") });
+      }
+      return {
+        ok: saved.length > 0,
+        data: { gespeichert: saved, uebersprungen: skipped, hinweis: "Die Leitung sieht nur, dass die Zeit belegt ist, nicht warum." },
+        summary: `Belegte Zeiten aus dem eigenen Kalender eingetragen: ${saved.length} Tag(e)${skipped.length ? `, ${skipped.length} übersprungen` : ""}${ctx.viaLabel}`,
+      };
+    },
+  },
+  {
+    name: "schifta_busy_clear",
+    description: "Belegte Zeiten wieder entfernen, die über schifta_busy_set aus dem eigenen Kalender kamen. Mit Datum nur diesen Tag, sonst alle ab heute. Gilt nur für die handelnde Person selbst.",
+    inputSchema: { type: "object", properties: { date: { type: "string", description: "Datum YYYY-MM-DD (leer = alle ab heute)" } } },
+    async run(ctx, args) {
+      const { listExceptions, removeException } = await import("../availability2");
+      const date = cleanDate(args.date);
+      const mine = (await listExceptions(ctx.company.id, ctx.user.email)).filter((e) => (e.note || "").startsWith(BUSY_MARK) && (date ? e.date === date : e.date >= todayStr()));
+      for (const e of mine) await removeException(ctx.company.id, e.id);
+      return { ok: true, data: { entfernt: mine.length }, summary: `Belegte Zeiten aus dem Kalender entfernt (${mine.length})${ctx.viaLabel}` };
+    },
+  },
+  {
+    name: "schifta_schedule_move",
+    description: "Einen bestehenden Einsatz verschieben oder umbesetzen (nur Admin): neues Datum, neue Uhrzeit oder eine andere Person. Die Einsatz-ID kommt aus schifta_schedule_list. Konflikt-Warnungen werden zurückgegeben, die Betroffenen bekommen eine Meldung in der App.",
+    inputSchema: {
+      type: "object",
+      required: ["entryId"],
+      properties: {
+        entryId: { type: "string", description: "ID des Einsatzes" },
+        date: { type: "string", description: "Neues Datum YYYY-MM-DD (optional)" },
+        startTime: { type: "string", description: "Neuer Beginn HH:MM (optional)" },
+        endTime: { type: "string", description: "Neues Ende HH:MM (optional)" },
+        toEmail: { type: "string", description: "E-Mail der Person, die den Einsatz übernimmt (optional)" },
+      },
+    },
+    async run(ctx, args) {
+      if (!ctx.isAdmin) {
+        const error = "Einsätze verschieben darf nur ein Admin.";
+        return { ok: false, data: { error }, summary: error };
+      }
+      const found = await findEntry(ctx, args.entryId);
+      if (!found) {
+        const error = "Der Einsatz wurde nicht gefunden.";
+        return { ok: false, data: { error }, summary: error };
+      }
+      const people = await team(ctx);
+      const toEmail = typeof args.toEmail === "string" && args.toEmail.trim() ? args.toEmail.trim().toLowerCase() : found.entry.userEmail.toLowerCase();
+      const target = people.find((p) => p.email === toEmail);
+      if (!target) {
+        const error = "Die Person gehört nicht zu dieser Firma.";
+        return { ok: false, data: { error }, summary: error };
+      }
+      const date = cleanDate(args.date) || found.entry.date;
+      const startTime = cleanTime(args.startTime) || found.entry.startTime;
+      const endTime = cleanTime(args.endTime) || found.entry.endTime;
+      if (endTime && endTime <= startTime) {
+        const error = "Das Ende muss nach dem Beginn liegen.";
+        return { ok: false, data: { error }, summary: error };
+      }
+      if (date === found.entry.date && startTime === found.entry.startTime && endTime === found.entry.endTime && toEmail === found.entry.userEmail.toLowerCase()) {
+        const error = "Es wurde nichts geändert: Datum, Zeit und Person sind gleich.";
+        return { ok: false, data: { error }, summary: error };
+      }
+      const { moveEntry } = await import("../planning");
+      const changed: ScheduleEntry = { ...found.entry, date, startTime, endTime, assignedBy: ctx.user.email.toLowerCase() };
+      let entry = changed;
+      if (toEmail !== found.entry.userEmail.toLowerCase()) entry = await moveEntry(changed, toEmail, found.person.name);
+      else await putJson(schedulePath(toEmail, changed.id), changed);
+      const warnings = conflictWarnings({
+        absences: await listAbsences(ctx.company.id),
+        availability: await getAvailability(toEmail),
+        email: toEmail,
+        name: target.name,
+        date,
+        startTime,
+        endTime,
+      });
+      const was = `${found.entry.date} ${found.entry.startTime} Uhr`;
+      const neu = `${date} ${startTime} Uhr`;
+      for (const who of new Set([found.entry.userEmail.toLowerCase(), toEmail])) {
+        if (who === ctx.user.email.toLowerCase()) continue;
+        await notifyUser({
+          userEmail: who,
+          companyId: ctx.company.id,
+          kind: "assignment",
+          title: who === toEmail ? "Einsatz für dich geändert" : "Einsatz abgegeben",
+          body: who === toEmail ? `„${entry.title}": ${neu}${toEmail !== found.entry.userEmail.toLowerCase() ? ` (vorher ${found.person.name}, ${was})` : ` (vorher ${was})`}` : `„${entry.title}" am ${was} übernimmt ${target.name}.`,
+        }).catch(() => undefined);
+      }
+      return {
+        ok: true,
+        data: { entry, vorher: { date: found.entry.date, startTime: found.entry.startTime, endTime: found.entry.endTime, person: found.person.name }, warnings },
+        summary: `Einsatz verschoben: „${entry.title}" · ${found.person.name}, ${was} → ${target.name}, ${neu}${warnings.length ? ` (Warnung: ${warnings.join(" ")})` : ""}${ctx.viaLabel}`,
+        targetEmail: toEmail,
+      };
+    },
+  },
+  {
+    name: "schifta_replacement_find",
+    description: "Für einen Einsatz die passenden Vertretungen aus dem Team finden (nur Admin): wer an dem Tag frei ist, die Ruhezeit einhält, nicht abwesend ist und keine belegte Zeit hat. Es wird nichts geändert. Umbesetzen geht danach mit schifta_schedule_move.",
+    inputSchema: {
+      type: "object",
+      required: ["entryId"],
+      properties: { entryId: { type: "string", description: "ID des Einsatzes aus schifta_schedule_list" } },
+    },
+    async run(ctx, args) {
+      if (!ctx.isAdmin) {
+        const error = "Vertretungen suchen darf nur ein Admin.";
+        return { ok: false, data: { error }, summary: error };
+      }
+      const found = await findEntry(ctx, args.entryId);
+      if (!found) {
+        const error = "Der Einsatz wurde nicht gefunden.";
+        return { ok: false, data: { error }, summary: error };
+      }
+      const { loadPeople, planningSettings, scoreCandidates } = await import("../assignment");
+      const people = (await loadPeople(ctx.company)).filter((p) => p.user.email.toLowerCase() !== found.entry.userEmail.toLowerCase());
+      const slot = { date: found.entry.date, startTime: found.entry.startTime, endTime: found.entry.endTime, siteName: found.entry.label || found.entry.title };
+      const ranked = scoreCandidates(slot as Parameters<typeof scoreCandidates>[0], people, planningSettings(ctx.company), new Map(), { allowUnknown: true, lastResort: ctx.company.ownerEmail, knows: true, limit: 5 });
+      const kandidaten = ranked.slice(0, 5).map((c) => ({ name: c.name, email: c.email, gruende: c.reasons }));
+      return {
+        ok: true,
+        data: { einsatz: { id: found.entry.id, person: found.person.name, date: found.entry.date, startTime: found.entry.startTime, endTime: found.entry.endTime, title: found.entry.title }, kandidaten, hinweis: kandidaten.length ? "Reihenfolge = Eignung. Es wurde nichts geändert." : "Niemand im Team ist an dem Termin frei." },
+        summary: `Vertretung gesucht für „${found.entry.title}" am ${found.entry.date}: ${kandidaten.length} passende Person(en)`,
       };
     },
   },

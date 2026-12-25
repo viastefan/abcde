@@ -194,3 +194,9 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - **Zweite Akzentfarbe „Limette" `--akz2: #c9f26b`** mit dunkelgrüner Schrift `--akz2-tx`. Nur sparsam: Schilder (Beliebt, Blog-Tag), eine herausgehobene Taste je Fläche (Ultra wählen, Banner „Kostenlos starten"), aktiver Punkt im Zeitstreifen, Textauswahl.
 - Konnektoren-Bühne: jede Kachel hat eine eigene Linie in den Stundello-Kasten (`KonLinien.tsx`). „Nello anhören" steht nicht mehr als Text da, die mitlaufende Zeile ist kleiner.
 - Hero: H1 größer (bis 72 px, Handy rund 41 px), Unterzeile heller. Blog-Kopf: Schild, darunter Datum · Lesezeit. Unternehmen: oben keine Profilbilder, dafür „Ein Projekt von Forma SI"; Team unten als kleine Kärtchen.
+
+## 25.12.2026, 12:30 Uhr — nur lokal, noch nicht auf main
+
+- **Umplanen über die KI**: neue MCP-Werkzeuge `schifta_busy_set`, `schifta_busy_clear` (jede Person, eigene Kalendertermine als belegte Zeit, nur Zeitfenster, gespeichert als Datums-Ausnahme mit Notiz „Kalender: …"), `schifta_schedule_move`, `schifta_replacement_find` (nur Admin, ab Plus). Master-Prompt in der App v1.3.0 (Kapitel 9.7), Master-Prompt für verbundene KIs v1.5.0, `docs/master-prompt.md` gleich. Test in `scripts/e2e-connectors.mjs` Schritt 6b (Server mit `SCHIFTA_OTP_DEV_ECHO=1` starten), alles bestanden.
+- Website: Kopf-Stapel (H2 + Text) je Abschnitt eingerückt (`--kopf-ein`), Kästen unverändert. Protokoll-Grafik im Bento neu (`.pk`). Preise: Text „selbst einrichten, ohne Demo", Grafiken „So rechnen wir" bewegt. Hero-Buttons der Startseite wie auf den Unterseiten. Marktplatz als Beta gekennzeichnet (Seitenkopf, Menü, Fußzeile).
+- Offen: Website nennt die neuen KI-Werkzeuge noch nicht (Konnektoren-Seite zählt weiter „Acht Werkzeuge").

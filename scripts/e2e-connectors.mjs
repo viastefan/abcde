@@ -182,6 +182,26 @@ step(
   !schedList.isError && (schedList.data?.entries || []).some((e) => e.title === "Fitnessstudio putzen"),
 );
 
+/* 6b) MCP: Vertretung finden, Einsatz verschieben, belegte Zeiten (25.12.2026) */
+const entryId = schedCall.data?.entry?.id;
+const repl = await toolCall(TOKEN, "schifta_replacement_find", { entryId });
+step("MCP Vertretung suchen", !repl.isError && Array.isArray(repl.data?.kandidaten), `${(repl.data?.kandidaten || []).length} Kandidat(en)`);
+const moved = await toolCall(TOKEN, "schifta_schedule_move", { entryId, startTime: "09:00", endTime: "13:00" });
+step("MCP Einsatz verschieben (Uhrzeit)", !moved.isError && moved.data?.entry?.startTime === "09:00" && moved.data?.vorher?.startTime === "08:00");
+const movedTo = await toolCall(TOKEN, "schifta_schedule_move", { entryId, toEmail: ADM.email });
+const admList = await toolCall(TOKEN, "schifta_schedule_list", { forEmail: ADM.email });
+step("MCP Einsatz umbesetzen", !movedTo.isError && (admList.data?.entries || []).some((e) => e.id === entryId));
+await toolCall(TOKEN, "schifta_schedule_move", { entryId, toEmail: EMP.email, startTime: "08:00", endTime: "12:00" });
+const same = await toolCall(TOKEN, "schifta_schedule_move", { entryId });
+step("MCP Verschieben ohne Änderung wird abgelehnt", same.isError === true);
+const farDay = new Date(Date.now() + 9 * 86400000).toISOString().slice(0, 10);
+const busy = await toolCall(TOKEN, "schifta_busy_set", { blocks: [{ date: farDay }] });
+step("MCP belegte Zeit eintragen (ganzer Tag)", !busy.isError && busy.data?.gespeichert?.[0]?.belegt === "ganzer Tag", JSON.stringify(busy.data).slice(0, 160));
+const busyPart = await toolCall(TOKEN, "schifta_busy_set", { blocks: [{ date: farDay, startTime: "10:00", endTime: "11:00" }] });
+step("MCP belegte Zeit bleibt ganzer Tag beim Zusammenführen", !busyPart.isError && busyPart.data?.gespeichert?.[0]?.belegt === "ganzer Tag");
+const cleared = await toolCall(TOKEN, "schifta_busy_clear", { date: farDay });
+step("MCP belegte Zeit entfernen", !cleared.isError && cleared.data?.entfernt === 1);
+
 /* 7) MCP: Team-Nachricht → für die Mitarbeiterin sichtbar */
 const chatCall = await toolCall(TOKEN, "schifta_chat_send", {
   toEmail: EMP.email,
