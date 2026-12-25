@@ -50,10 +50,10 @@ data class SchiftaColors(
     val isDark: Boolean,
 )
 
-// Thema „Frisches Mint" (Stefan, 25.12.2026, überall gleich, auch Website): Akzent 12B886, Schrift und dunkle
+// Thema „Frisches Mint" (Stefan, 25.12.2026, überall gleich, auch Website): Akzent 0E9F6E, Schrift und dunkle
 // Tasten 1B1D1C, Dunkelmodus 0E100F, helle Fläche F0F1F0, Karten weiß. Die Namen „LinkBlue" bleiben nur als Namen.
-private val LinkBlue = Color(0xFF0B8A64)
-private val LinkBlueLight = Color(0xFF3DD6A5)
+private val LinkBlue = Color(0xFF06885D)
+private val LinkBlueLight = Color(0xFF51C09B)
 
 val LightSchifta = SchiftaColors(
     paper = Color(0xFFFAFAF9),
@@ -64,7 +64,7 @@ val LightSchifta = SchiftaColors(
     faint = Color(0xFF868C89),
     accent = LinkBlue,
     accentSoft = Color(0xFFF0F1F0),
-    live = Color(0xFF12B886),
+    live = Color(0xFF0E9F6E),
     pause = Color(0xFF8B918E),
     danger = Color(0xFFC93A22),
     buttonBg = Color(0xFF1B1D1C),
@@ -84,12 +84,12 @@ val DarkSchifta = SchiftaColors(
     faint = Color(0xFF8B918E),
     accent = LinkBlueLight,
     accentSoft = Color(0xFF1C201F),
-    live = Color(0xFF3DD6A5),
+    live = Color(0xFF51C09B),
     pause = Color(0xFF8B918E),
     danger = Color(0xFFF28B82),
     buttonBg = Color(0xFFF1F3F2),
     buttonFg = Color(0xFF0E100F),
-    startBg = Color(0xFF12B886),
+    startBg = Color(0xFF0E9F6E),
     startFg = Color(0xFF0E100F),
     isDark = true,
 )

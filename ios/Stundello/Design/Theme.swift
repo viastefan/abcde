@@ -27,7 +27,7 @@ extension Color {
 }
 
 /// Die eine Farbquelle der App, hell und dunkel.
-/// Thema „Frisches Mint" (Stefan, 25.12.2026, überall gleich, auch Website): Akzent 12B886, Schrift und dunkle Tasten 1B1D1C,
+/// Thema „Frisches Mint" (Stefan, 25.12.2026, überall gleich, auch Website): Akzent 0E9F6E, Schrift und dunkle Tasten 1B1D1C,
 /// Dunkelmodus 0E100F, helle Fläche EEF0EF, Karten weiß. Der Grund ist ein Hauch Mint, damit weiße Karten darauf stehen.
 /// Dunkel warme Kohle. Knöpfe schwarz, Blau nur für Links.
 enum Palette {
@@ -36,6 +36,10 @@ enum Palette {
     /// Schrift, Flächen und Dunkelmodus sind neutral, Grün bleibt nur Akzent (Links, läuft, erledigt, Schalter, Logo).
     // Dunkel: ganz tiefes Schwarzblau, dieselben Werte wie im Web (`.dark` in globals.css) und auf Android (Stefan, 16.12.2026).
     static let paper = Color(light: 0xFAFAF9, dark: 0x0E100F)
+    /// Limette, die zweite Akzentfarbe der Website (`--akz2`, Stefan 25.12.2026). Sparsam: Schilder wie „Ultra", sonst nirgends.
+    static let lime = Color(hex: 0xC9F26B)
+    /// Schrift auf Limette.
+    static let limeInk = Color(hex: 0x0F2E1C)
     /// Karten und Blasen.
     static let surface = Color(light: 0xFFFFFF, dark: 0x181B1A)
     /// Liegt auf einer Karte: gewählte Schiene, Kachel in der Karte.
@@ -56,9 +60,9 @@ enum Palette {
     /// Die Farbe der App, wählbar in „Mehr" (Accent.swift): läuft, im Einsatz, erledigt.
     static var live: Color { Accent.now.live }
     /// Links und winzige Punkte: Blau, überall gleich; Orange gibt es nicht mehr (Stefan, 16.12.2026), nie an Zeichen oder Flächen.
-    static var link: Color { Accent.hex == Accent.linkBlue ? Color(light: 0x0B8A64, dark: 0x3DD6A5) : live }
+    static var link: Color { Accent.hex == Accent.linkBlue ? Color(light: 0x06885D, dark: 0x51C09B) : live }
     /// Eingeschaltete Schalter: im Dunkeln etwas grauer, sonst verschwindet der weiße Knopf.
-    static var switchOn: Color { plain ? Color(light: 0x12B886, dark: 0x12B886) : live }
+    static var switchOn: Color { plain ? Color(light: 0x0E9F6E, dark: 0x0E9F6E) : live }
     /// Tasten sind schwarz, nie orange (Stefan, 16.12.2026). Wer selbst eine Farbe wählt, bekommt sie auch auf den Tasten.
     static var action: Color { plain ? ink : live }
     /// Keine eigene Farbe gewählt: Tasten und Kreise bleiben neutral.

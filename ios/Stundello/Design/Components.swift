@@ -777,11 +777,12 @@ struct TarifTag: View {
     let tarif: String?
     var body: some View {
         let ultra = tarif == "ultra", plus = tarif == "team"
-        let tone = ultra ? Color(light: 0x0B8A64, dark: 0x3DD6A5) : plus ? Color(light: 0x2F7D68, dark: 0x9AD9C4) : Palette.soft
+        let tone = ultra ? Color(light: 0x06885D, dark: 0x51C09B) : plus ? Color(light: 0x2F7D68, dark: 0x9AD9C4) : Palette.soft
+        // „Ultra" trägt die Limette der Website: die eine helle Stelle, sonst bleibt die App ruhig (25.12.2026).
         Text(ultra ? "Ultra" : plus ? "Plus" : "Free")
-            .font(.pt(14, .heavy)).foregroundStyle(tone)
+            .font(.pt(14, .heavy)).foregroundStyle(ultra ? Palette.limeInk : tone)
             .padding(.horizontal, 11).padding(.vertical, 5)
-            .background(tone.opacity(0.15), in: Capsule())
+            .background(ultra ? Palette.lime : tone.opacity(0.15), in: Capsule())
             .accessibilityLabel(T("Tarif") + " " + (ultra ? "Ultra" : plus ? "Plus" : "Free"))
     }
 }

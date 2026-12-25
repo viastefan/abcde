@@ -44,7 +44,7 @@ enum Accent {
     static func tones(_ c: UInt32) -> Tones {
         if c == linkBlue {
             // Standard (Stefan, 16.12.2026: „weg vom Orange"): Tasten in Navy, Markenblau für alles, was läuft (17.12.2026).
-            return Tones(light: 0x12B886, dark: 0x3DD6A5, top: 0x12B886, bottom: 0x0B8A64, tintLight: 0xFFFFFF, tintDark: 0x181B1A, bubbleLight: 0xEEF0EF, bubbleDark: 0x262A29)
+            return Tones(light: 0x0E9F6E, dark: 0x51C09B, top: 0x0E9F6E, bottom: 0x06885D, tintLight: 0xFFFFFF, tintDark: 0x181B1A, bubbleLight: 0xEEF0EF, bubbleDark: 0x262A29)
         }
         let p = rgb(c)
         if (p.max() ?? 0) - (p.min() ?? 0) < 0.09 {
