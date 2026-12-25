@@ -9475,3 +9475,26 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .bt-log .pk-ic { width: 32px; height: 32px; }
   html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .bt-log .pk-sum b { font-size: 17px; line-height: 21px; }
 }
+
+/* ── 25.12.2026, 13 Uhr ─────────────────────────────────────────────────────────────── */
+/* Ablauf: Text in jeder Box als Block mittig in seiner Hälfte, beide Hälften gleich breit */
+@media (min-width: 861px) {
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .abl-k { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .abl-tx { align-items: center !important; padding: 48px 32px !important; }
+  html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .abl-tx > * { width: min(100%, 360px) !important; max-width: none !important; box-sizing: border-box; }
+}
+/* Zeichen-Kacheln: ein Ton statt sechs */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .si[class*="t-"] { --si-b: #e5f4ee !important; --si-f: #0f6d4e !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .si[class*="t-"] { --si-b: rgba(38, 180, 130, .18) !important; --si-f: #7fdcb9 !important; }
+/* Funktionen-H1: App-Symbol in der Zeile vor dem Wort */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main h1 .fs-appwort { display: inline !important; white-space: nowrap; color: inherit !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main h1 .fs-appicon { display: inline-block; width: .84em; height: .84em; margin: 0 .16em 0 0; border-radius: 22.5%; vertical-align: -.07em; box-shadow: 0 .04em .12em rgba(0, 0, 0, .18); }
+/* Startseite: Foto mit Aufgabenliste */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .lv-start { padding-top: clamp(40px, 6vw, 88px); padding-bottom: clamp(40px, 6vw, 88px); }
+/* Dunkel: Fußzeile ohne eigenen Kasten, keine schwarzen Buttons */
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope footer.site-foot, html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope footer.site-foot .site-foot-card { background: transparent !important; background-image: none !important; box-shadow: none !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope :is(.scj-btn, .smx-b2) { background: rgba(255, 255, 255, .1) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08) !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope :is(.scj-btn, .smx-b2):hover { background: rgba(255, 255, 255, .16) !important; }
+/* H1 enger gesetzt, auf allen Seiten gleich */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main h1 { letter-spacing: -0.038em !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope footer.site-foot::before, html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope footer.site-foot::after { display: none !important; }

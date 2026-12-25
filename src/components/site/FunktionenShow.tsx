@@ -49,7 +49,7 @@ export default function FunktionenShow() {
 
   return (
     <section className="fs site-keep">
-      <h1>{t("site.fs.h")} <span>{t("site.fs.p")}</span></h1>
+      <h1>{(() => { const h = t("site.fs.h"); const i = h.lastIndexOf(" "); return i < 0 ? h : <>{h.slice(0, i)} <span className="fs-appwort">{/* eslint-disable-next-line @next/next/no-img-element */}<img className="fs-appicon" src="/icons/fav-app-192.png" alt="" draggable={false} />{h.slice(i + 1)}</span></>; })()} <span>{t("site.fs.p")}</span></h1>
       <div ref={bar} className="fs-bar" role="tablist" aria-label={t("site.nav.funktionen")}>
         {ITEMS.map((x, i) => <button key={x.id} type="button" role="tab" aria-selected={i === at} className={i === at && auto ? "is-auto" : ""} onClick={() => { setAuto(false); setAt(i); }}>{t(`site.fs.${x.id}`)}</button>)}
       </div>

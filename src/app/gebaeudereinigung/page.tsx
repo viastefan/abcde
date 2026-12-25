@@ -222,15 +222,7 @@ export default async function GebaeudereinigungPage() {
           ))}
         </section>
 
-        <section className="pb-16 sm:pb-24">
-          <h2 className="max-w-3xl">{t("site.gr.switch.h2")}</h2>
-          <p className="mt-5 max-w-2xl text-soft">{t("site.gr.switch.text")}</p>
-          <Link href="/wechsel" className="mt-8 inline-flex h-12 items-center rounded-full bg-ink px-6 text-[16px] font-bold text-paper transition active:scale-95">
-            {t("site.gr.switch.btn")}
-          </Link>
-        </section>
-
-        <CtaBand variant="reinigung" />
+        <CtaBand />
         <SiteFooter />
       </main>
       <SiteChat />

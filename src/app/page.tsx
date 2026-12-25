@@ -2,6 +2,7 @@ import TeamBand from "@/components/site/TeamBand";
 import HeroWelt from "@/components/HeroWelt";
 import HeroBuehne from "@/components/site/HeroBuehne";
 import SiteBento from "@/components/site/SiteBento";
+import SiteLive from "@/components/site/SiteLive";
 import SiteNutzen from "@/components/site/SiteNutzen";
 import SiteAven from "@/components/site/SiteAven";
 import SiteBanner from "@/components/site/SiteBanner";
@@ -87,6 +88,7 @@ export default function Home() {
 
         <SiteAven />
         <SiteBento />
+        <SiteLive />
         <SiteVergleich />
         <SiteDaten />
         <SiteNutzen />
