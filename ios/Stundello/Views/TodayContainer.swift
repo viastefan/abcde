@@ -179,41 +179,55 @@ struct TodayContainer: View {
     private var doneCard: some View {
         let list = todayDone
         let total = Int((list.reduce(0) { $0 + $1.netMs() } / 60_000).rounded())
-        // Eine Ebene, keine Karte in der Karte (Stefan, 25.12.2026: „sieht Kacke aus", zu viel übereinander):
-        // Titel links, die Stunden des Tages rechts daneben, darunter die Schichten als schlichte Zeilen.
-        return VStack(alignment: .leading, spacing: 18) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(T("Alles erledigt")).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
-                        .lineLimit(1).minimumScaleFactor(0.8)
-                    Spacer(minLength: 8)
-                    if !list.isEmpty {
+        let groups = doneGroups(list)
+        let shown = max(1, min(total, counted ?? total))
+        // Die Zahl im Mittelpunkt (Stefan, 25.12.2026, Variante B): nach Feierabend zählt, wie viel es war.
+        // Groß die Stunden, darunter ein Balken je Objekt, dann die Objekte, der Ausblick und zwei kleine Kacheln.
+        return VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(T("Heute gearbeitet")).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
+                if !list.isEmpty {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
                         // Die Zahl zählt beim Erscheinen einmal hoch (24.12.2026); mit „Bewegung reduzieren" steht sie sofort da.
-                        Text(short(max(1, min(total, counted ?? total))))
-                            .font(.pt(20, .bold)).monospacedDigit().foregroundStyle(Palette.link)
-                            .contentTransition(.numericText(value: Double(counted ?? total)))
+                        Text(shown >= 60 ? String(format: "%d:%02d", shown / 60, shown % 60) : "\(shown)")
+                            .font(.pt(46, .heavy)).tracking(-1.2).monospacedDigit().foregroundStyle(Palette.ink)
+                            .contentTransition(.numericText(value: Double(shown)))
                             .lineLimit(1).fixedSize()
                             .task(id: total) { await countUp(to: total) }
+                        Text(shown >= 60 ? T("Std.") : T("Min.")).font(.pt(18, .semibold)).foregroundStyle(Palette.soft)
+                        Spacer(minLength: 0)
                     }
+                    // Wo die Zeit hinging: ein Stück je Objekt, in der Farbe des Objekts.
+                    GeometryReader { g in
+                        let gap: CGFloat = 4
+                        let free = max(0, g.size.width - gap * CGFloat(max(0, groups.count - 1)))
+                        let sum = CGFloat(max(1, groups.reduce(0) { $0 + $1.minutes }))
+                        HStack(spacing: gap) {
+                            ForEach(groups) { grp in
+                                Capsule().fill(grp.color)
+                                    .frame(width: max(8, free * CGFloat(grp.minutes) / sum))
+                            }
+                            Spacer(minLength: 0)
+                        }
+                    }
+                    .frame(height: 8)
+                    .clipShape(Capsule())
+                    .accessibilityHidden(true)
                 }
-                Text(T("an die Leitung gemeldet").prefix(1).uppercased() + T("an die Leitung gemeldet").dropFirst())
-                    .font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                Text(T("Alles erledigt") + ", " + T("an die Leitung gemeldet"))
+                    .font(.pt(14, .semibold)).foregroundStyle(Palette.link).lineLimit(1).minimumScaleFactor(0.8)
+                    .padding(.top, 2)
             }
             if !list.isEmpty {
                 Button { Haptics.tap(); state.homeRoute = .hours } label: {
-                    VStack(alignment: .leading, spacing: 14) {
-                        // Je Objekt eine Zeile (25.12.2026): drei Zeilen für dasselbe Büro lasen sich wie ein Fehler.
-                        // Die einzelnen Schichten stehen einen Tipp weiter im Stundenzettel.
-                        ForEach(doneGroups(list)) { g in
-                            HStack(spacing: 12) {
-                                SitePhotoBadge(name: g.name, size: 40)
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text(g.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
-                                    Text(g.sub).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
-                                }
-                                .layoutPriority(1)
-                                Spacer(minLength: 8)
-                                Text(short(g.minutes)).font(.pt(15, .semibold)).monospacedDigit()
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(groups) { grp in
+                            HStack(spacing: 10) {
+                                Circle().fill(grp.color).frame(width: 8, height: 8)
+                                Text(grp.name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                                Text(grp.sub).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                                Spacer(minLength: 6)
+                                Text(short(grp.minutes)).font(.pt(14, .semibold)).monospacedDigit()
                                     .foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
                             }
                         }
@@ -223,42 +237,80 @@ struct TodayContainer: View {
                 }
                 .buttonStyle(PressStyle())
             }
-            // Was jetzt zählt (Stefan, 25.12.2026: „neue, wirklich wichtige Dinge dort"): nächster Einsatz, Offenes, Neues von der Leitung.
-            let next = nextItems
-            if !next.isEmpty {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text(T("Als Nächstes").uppercased()).font(.pt(12, .bold)).tracking(0.8).foregroundStyle(Palette.soft)
-                    ForEach(next) { n in
-                        Button { Haptics.tap(); n.run() } label: {
-                            HStack(spacing: 12) {
-                                if let site = n.site {
-                                    SitePhotoBadge(name: site, size: 40)
-                                } else {
-                                    Image(systemName: n.symbol).font(.mark(17, .semibold)).foregroundStyle(Palette.ink)
-                                        .frame(width: 40, height: 40)
-                                        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                }
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text(n.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
-                                    if !n.sub.isEmpty {
-                                        Text(n.sub).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
-                                    }
-                                }
-                                .layoutPriority(1)
-                                Spacer(minLength: 8)
-                                Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
+            if let e = after { nextTile(e) }
+            let counts = countTiles
+            if !counts.isEmpty {
+                HStack(spacing: 10) {
+                    ForEach(counts) { c in
+                        Button { Haptics.tap(); c.run() } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(c.title).font(.pt(22, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
+                                Text(c.sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 14).padding(.vertical, 12)
+                            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(PressStyle())
                     }
                 }
-                .padding(.top, 6)
             }
         }
         .padding(.horizontal, 12)
         .padding(.top, 2)
+    }
+
+    /// Der nächste Einsatz als ruhige Kachel.
+    private func nextTile(_ e: ScheduleEntry) -> some View {
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
+        let day = e.date == tomorrow ? T("Morgen") : (e.date.flatMap { Fmt.date(fromDayKey: $0) }.map { Fmt.dayShort($0) } ?? "")
+        let time = [e.startTime ?? "", e.endTime ?? ""].filter { !$0.isEmpty }.joined(separator: " – ")
+        let n = name(e)
+        return Button { Haptics.tap(); onOpen(.entry(e)) } label: {
+            HStack(spacing: 12) {
+                if !n.isEmpty { SitePhotoBadge(name: n, size: 44) }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(T("Als Nächstes")).font(.pt(13, .semibold)).foregroundStyle(Palette.soft)
+                    Text([day, time].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                    if !n.isEmpty { Text(n).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                }
+                .layoutPriority(1)
+                Spacer(minLength: 6)
+                Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    /// Kleine Zahl-Kachel unter dem Ausblick.
+    private struct CountTile: Identifiable {
+        let id: String
+        let title: String
+        let sub: String
+        let run: () -> Void
+    }
+
+    private var countTiles: [CountTile] {
+        var out: [CountTile] = []
+        let open = state.tasks.filter { !$0.isComplete }.count
+        if open > 0 {
+            out.append(CountTile(id: "aufgaben", title: "\(open)", sub: open == 1 ? T("offene Aufgabe") : T("offene Aufgaben"), run: { state.homeRoute = .tasks }))
+        }
+        if state.chatUnread > 0 {
+            out.append(CountTile(id: "chat", title: "\(state.chatUnread)", sub: state.chatUnread == 1 ? T("neue Nachricht") : T("neue Nachrichten"),
+                                 run: { state.selectedTab = state.lens == .admin ? 1 : 3 }))
+        }
+        if state.inboxUnread > 0 {
+            let latest = (state.inboxLatest?.title ?? "").trimmingCharacters(in: .whitespaces)
+            out.append(CountTile(id: "neues", title: "\(state.inboxUnread)", sub: latest.isEmpty ? T("Neues von der Leitung") : latest, run: { state.homeRoute = .inbox }))
+        }
+        return out
     }
 
     /// Erledigte Schichten eines Objekts als eine Zeile.
@@ -267,6 +319,7 @@ struct TodayContainer: View {
         let name: String
         let sub: String
         let minutes: Int
+        let color: Color
     }
 
     private func doneGroups(_ list: [Shift]) -> [DoneGroup] {
@@ -284,7 +337,7 @@ struct TodayContainer: View {
             var sub = ""
             if let a = starts.min(), let b = ends.max() { sub = Fmt.time(a) + " – " + Fmt.time(b) }
             if all.count > 1 { sub += (sub.isEmpty ? "" : " · ") + T("%@ Schichten", "\(all.count)") }
-            return DoneGroup(id: n, name: n, sub: sub, minutes: minutes)
+            return DoneGroup(id: n, name: n, sub: sub, minutes: minutes, color: siteColors.color(for: n))
         }
     }
 
