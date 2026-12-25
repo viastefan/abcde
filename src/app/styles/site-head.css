@@ -9499,3 +9499,7 @@ html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#__
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main h1 { letter-spacing: -0.038em !important; }
 html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope footer.site-foot::before, html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope footer.site-foot::after { display: none !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .bt-foto img[src*="schicht-start-polo"] { object-position: 58% 22% !important; }
+
+/* ── Fragen & Antworten: Eingabefeld mittig, Sende-Button rund ── */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .fq-ask { margin-left: auto !important; margin-right: auto !important; border-radius: 999px !important; padding-left: 18px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .fq-ask button { border-radius: 50% !important; }
