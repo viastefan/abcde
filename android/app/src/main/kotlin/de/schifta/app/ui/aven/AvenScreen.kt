@@ -145,7 +145,7 @@ fun AvenScreen(vm: MainViewModel, isLead: Boolean, onClose: () -> Unit) {
     Surface(color = c.paper, contentColor = c.ink, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).imePadding()) {
             Row(Modifier.fillMaxWidth().padding(start = ScreenPadding, end = ScreenPadding, top = 14.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Aven", style = MaterialTheme.typography.headlineMedium, color = c.ink, modifier = Modifier.weight(1f))
+                Text("Nello", style = MaterialTheme.typography.headlineMedium, color = c.ink, modifier = Modifier.weight(1f))
                 if (shown.isNotEmpty()) {
                     RoundKey(Icons.Filled.Refresh, stringResource(R.string.aven_new), { fresh = true })
                     Spacer(Modifier.width(10.dp))

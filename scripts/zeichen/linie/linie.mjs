@@ -39,5 +39,5 @@ export function linie(name, size, dark) {
   const rolle = ROLLEN[name];
   const body = LINIE[rolle ? rolle[0] : name];
   const farbe = rolle ? rolle[dark ? 2 : 1] : TINTE[dark ? 1 : 0];
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="-2.4 -2.4 28.8 28.8" fill="none" stroke="${farbe}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="-3.5 -3.5 31 31" fill="none" stroke="${farbe}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 }

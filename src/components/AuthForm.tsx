@@ -1,5 +1,6 @@
 "use client";
 
+import Iris from "./Iris";
 import { rememberJoin } from "@/lib/joinCode";
 
 import { useT } from "@/lib/i18n/client";
@@ -633,7 +634,7 @@ export default function AuthForm({
                 disabled={demoBusy}
                 tabIndex={formOpen ? -1 : 0}
               >
-                {demoBusy ? t("auth.demoLoading") : t("auth.demoNoAccount")}
+                {demoBusy ? <span role="status" aria-label={t("auth.demoNoAccount")} className="inline-grid place-items-center align-middle"><Iris size={30} tone="blau" state="thinking" /></span> : t("auth.demoNoAccount")}
               </button>
             </div>
             <p className="au-start-legal">
@@ -871,7 +872,7 @@ export default function AuthForm({
           {/* Desktop: Demo + Rechtliches ruhig unter der Karte */}
           <div className="au-desk-extra">
             <button type="button" className="au-text-btn" onClick={() => void startDemo()} disabled={demoBusy}>
-              {demoBusy ? t("auth.demoLoading") : t("auth.demoNoAccount")}
+              {demoBusy ? <span role="status" aria-label={t("auth.demoNoAccount")} className="inline-grid place-items-center align-middle"><Iris size={30} tone="blau" state="thinking" /></span> : t("auth.demoNoAccount")}
             </button>
             {demoError && <p className="au-error" role="alert">{demoError}</p>}
           </div>

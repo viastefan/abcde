@@ -197,42 +197,49 @@ struct SettingsView: View {
         // Tarif und Demo stehen darunter als kleine Marken, der Hinweis zur Karte als eigene Zeile. Nichts fällt weg.
         return Card(padding: 20) {
             Button { state.profileOpen = true } label: {
+                // Moderner (Stefan, 25.12.2026): Bild mit feinem Mint-Ring, Name groß, Tarif als kleine Marke oben rechts.
+                // Der Weg zur eigenen Karte ist eine ruhige Zeile mit Pfeil am Fuß. Alles von vorher steht weiter da.
                 VStack(alignment: .leading, spacing: 16) {
-                    HStack(spacing: 14) {
+                    HStack(alignment: .top, spacing: 14) {
                         // Nur die Anfangsbuchstaben, kein Foto (Stefan, 16.12.2026).
-                        Avatar(name: who, size: 56, email: mail, ring: false, showPhoto: false)
-                        VStack(alignment: .leading, spacing: 2) {
-                            // Der Tarif steht klein neben dem Namen, nicht als eigene Zeile darunter (Stefan, 25.12.2026).
-                            HStack(spacing: 8) {
-                                Text(state.me?.name ?? "").font(Typo.title).foregroundStyle(Palette.ink)
-                                    .lineLimit(1).minimumScaleFactor(0.7)
-                                if let tarif { TarifTag(tarif: tarif).fixedSize() }
+                        Avatar(name: who, size: 60, email: mail, ring: false, showPhoto: false)
+                            .padding(3)
+                            .overlay {
+                                Circle().strokeBorder(
+                                    LinearGradient(colors: [Color(light: 0x12B886, dark: 0x3DD6A5), Color(light: 0xDCF5EC, dark: 0x174A3C)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                                    lineWidth: 2)
                             }
-                            Text(accountLine).font(Typo.rowSmall).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
-                            Text(mail ?? "").font(Typo.rowSmall).foregroundStyle(Palette.faint)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(state.me?.name ?? "").font(Typo.title).foregroundStyle(Palette.ink)
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                            Text(accountLine).font(Typo.rowSmall.weight(.medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                            Text(mail ?? "").font(Typo.small).foregroundStyle(Palette.faint)
                                 .lineLimit(1).truncationMode(.middle).minimumScaleFactor(0.85)
                         }
+                        .padding(.top, 4)
+                        .layoutPriority(1)
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.up").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
+                        if let tarif { TarifTag(tarif: tarif).fixedSize().padding(.top, 4) }
                     }
                     if state.isDemo {
-                        HStack(spacing: 8) {
-                            if state.isDemo {
-                                Text(T("Demo mit Beispiel-Daten"))
-                                    .font(.pt(13, .bold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
-                                    .padding(.horizontal, 12).frame(minHeight: 28)
-                                    .background(Palette.ink.opacity(0.06), in: Capsule())
-                            }
+                        HStack(spacing: 7) {
+                            Circle().fill(Palette.link).frame(width: 6, height: 6)
+                            Text(T("Demo mit Beispiel-Daten"))
+                                .font(.pt(13, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                             Spacer(minLength: 0)
                         }
                     }
                     if seen {
-                        HStack(spacing: 8) {
+                        HStack(spacing: 10) {
+                            Image(systemName: "person.text.rectangle").font(.mark(17, .medium)).foregroundStyle(Palette.ink)
                             Text(T("So sehen dich Team und Marktplatz"))
-                                .font(Typo.rowSmall.weight(.semibold)).foregroundStyle(Palette.link)
+                                .font(Typo.rowSmall.weight(.semibold)).foregroundStyle(Palette.ink)
                                 .lineLimit(1).minimumScaleFactor(0.8)
-                            Spacer(minLength: 0)
+                            Spacer(minLength: 4)
+                            Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
                         }
+                        .padding(.horizontal, 14).frame(minHeight: 48)
+                        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
                 }
                 .multilineTextAlignment(.leading)

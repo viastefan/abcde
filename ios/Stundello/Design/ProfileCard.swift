@@ -63,7 +63,7 @@ struct ProfileCard<Actions: View>: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            LinearGradient(colors: [Color(hex: 0x00145C), Color(hex: 0x0057D6), Color(hex: 0x00BDE8)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            LinearGradient(colors: [Color(hex: 0x063A2C), Color(hex: 0x0B8A64), Color(hex: 0x3DD6A5)], startPoint: .topLeading, endPoint: .bottomTrailing)
             if let photo {
                 GeometryReader { g in
                     AsyncImage(url: photo, transaction: Transaction(animation: .schifta)) { phase in
@@ -82,7 +82,7 @@ struct ProfileCard<Actions: View>: View {
             VStack(alignment: .leading, spacing: 0) {
                 if card?.working == true {
                     HStack(spacing: 7) {
-                        Circle().fill(Color(hex: 0x5FD0FF)).frame(width: 8, height: 8)
+                        Circle().fill(Color(hex: 0x7CF2C8)).frame(width: 8, height: 8)
                         Text(T("Im Einsatz")).font(.pt(14, .semibold))
                     }
                     .padding(.horizontal, 11).frame(height: 28).background(.ultraThinMaterial, in: Capsule()).padding(.bottom, 10)

@@ -107,7 +107,7 @@ final class VoiceTalk: NSObject, ObservableObject {
             let req = SFSpeechAudioBufferRecognitionRequest()
             req.shouldReportPartialResults = true
             // Namen aus Team und Objekten helfen der Erkennung.
-            req.contextualStrings = (state?.sites.map(\.name) ?? []) + (state?.company?.members?.items.map(\.displayName) ?? []) + ["Aven", "Stundello"]
+            req.contextualStrings = (state?.sites.map(\.name) ?? []) + (state?.company?.members?.items.map(\.displayName) ?? []) + ["Nello", "Stundello"]
             request = req
             let input = engine.inputNode
             let format = input.outputFormat(forBus: 0)

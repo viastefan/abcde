@@ -27,7 +27,7 @@ struct TasksView: View {
                     EmptyState(symbol: "checklist", title: T("Keine Aufgaben"), text: T("Sobald dir jemand eine Aufgabe gibt, steht sie hier."))
                 }
                 group(T("Heute"), today, tone: .today)
-                group(T("Noch offen"), overdue, tone: .overdue)
+                group(T("Liegen geblieben"), overdue, tone: .overdue)
                 group(T("Demnächst"), upcoming, tone: .upcoming)
             }
             .padding(.horizontal, Metrics.pagePadding)

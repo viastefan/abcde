@@ -38,8 +38,9 @@ struct PlusMenu: View {
         } else if state.lens != .client {
             // Das Menü des Systems statt eines Blatts von unten (Stefan, 16.12.2026, 15:07 Uhr).
             Menu {
-                Button { state.avenDraft = nil; aven = true } label: { avenLabel(T("Mit Aven besprechen")) }
-                Section { ForEach(order) { entry($0) } }
+                Button { state.avenDraft = nil; aven = true } label: { avenLabel(T("Mit Nello besprechen")) }
+                // Ohne Trennstrich (Stefan, 25.12.2026).
+                ForEach(order) { entry($0) }
             } label: {
                 HeadIcon("plus")
             }
@@ -78,7 +79,7 @@ struct PlusMenu: View {
             case .absence: Label(T("Abwesenheit"), systemImage: "airplane")
             case .material: Label(T("Material"), systemImage: "shippingbox")
             case .message: Label(T("Nachricht"), systemImage: "bubble.left")
-            case .ai: avenLabel(T("Aven"))
+            case .ai: avenLabel(T("Nello"))
             }
         }
     }
@@ -87,16 +88,14 @@ struct PlusMenu: View {
     private var siteMenu: some View {
         Menu {
             Button { state.noteTarget = .site } label: { Label(T("Neues Objekt"), systemImage: "building.2") }
-            Button { state.noteTarget = .siteAven } label: { avenLabel(T("Mit Aven anlegen")) }
+            Button { state.noteTarget = .siteAven } label: { avenLabel(T("Mit Nello anlegen")) }
             Section(T("Importieren")) {
                 Button { state.noteTarget = .importSites } label: { Label(T("Aus anderer App oder Excel"), systemImage: "square.and.arrow.down") }
                 Button { state.noteTarget = .connectors } label: { Label(T("Über Claude oder ChatGPT"), systemImage: "link") }
             }
             if !state.sites.isEmpty {
-                Section {
-                    Button { state.noteTarget = .task } label: { Label(T("Aufgabe am Objekt"), systemImage: "checklist") }
-                    Button { state.noteTarget = .inspections } label: { Label(T("Kontrollen"), systemImage: "checkmark.seal") }
-                }
+                Button { state.noteTarget = .task } label: { Label(T("Aufgabe am Objekt"), systemImage: "checklist") }
+                Button { state.noteTarget = .inspections } label: { Label(T("Kontrollen"), systemImage: "checkmark.seal") }
             }
         } label: {
             HeadIcon("plus")
@@ -375,16 +374,30 @@ struct AvatarToolbar: ToolbarContent {
 struct AvatarButton: View {
     @EnvironmentObject private var state: AppState
     private var moreTab: Int { state.lens == .client ? 2 : 4 }
+    private var withNello: Bool { state.lens != .client && state.company?.company?.mine == "ultra" }
 
     var body: some View {
-        Button { Haptics.tap(); state.profileOpen = true } label: {
-            Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 44, email: state.me?.email, ring: true, live: false)
-                // Genau so groß wie das Plus gegenüber (44 pt).
-                .frame(width: 44, height: 44)
-                .fixedSize()
-                .contentShape(Circle())
+        HStack(spacing: -8) {
+            Button { Haptics.tap(); state.profileOpen = true } label: {
+                Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 44, email: state.me?.email, ring: true, live: false)
+                    // Genau so groß wie das Plus gegenüber (44 pt).
+                    .frame(width: 44, height: 44)
+                    .fixedSize()
+                    .contentShape(Circle())
+            }
+            .buttonStyle(PressStyle())
+            .zIndex(1)
+            // Mit Ultra schwebt Nello rechts hinter dem Bild, wie in der mobilen Web-App. Ein Tipp öffnet das Gespräch (Stefan, 25.12.2026).
+            if withNello {
+                Button { Haptics.tap(); AvenGate.shared.open = true } label: {
+                    AvenIris(size: 30, count: 240, mood: .idle, morphs: false)
+                        .frame(width: 40, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityLabel(T("Nello fragen"))
+            }
         }
-        .buttonStyle(PressStyle())
         .contextMenu {
             Button { state.selectedTab = moreTab; state.pickAvatarRequest = true } label: {
                 Label(T("Profilbild ändern"), systemImage: "camera")

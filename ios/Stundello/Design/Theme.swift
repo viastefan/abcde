@@ -114,8 +114,18 @@ extension Font {
     static func pt(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
         Font(UIFont.systemFont(ofSize: grown(size, size >= 26 ? 1.3 : 1.6), weight: calm(weight)))
     }
+    /// Zeichen (Stefan, 25.12.2026: „ein wenig kleiner, wie bei Claude, aber minimal dicker, überall"):
+    /// rund 7 % kleiner, die dünnen Stufen einen Hauch kräftiger. Kräftige Stufen bleiben, wie sie sind.
     static func mark(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        Font(UIFont.systemFont(ofSize: grown(size, 1.25), weight: calm(weight)))
+        Font(UIFont.systemFont(ofSize: grown(size * 0.93, 1.25), weight: sturdy(weight)))
+    }
+    private static func sturdy(_ weight: Font.Weight) -> UIFont.Weight {
+        switch weight {
+        case .ultraLight, .thin, .light: return .regular
+        case .regular: return UIFont.Weight(rawValue: 0.14)
+        case .medium: return UIFont.Weight(rawValue: 0.27)
+        default: return calm(weight)
+        }
     }
     /// Stefan, 22.12.2026: „minimalst dünner, seriöser". Die kräftigen Stufen stehen einen Hauch leichter,
     /// zwischen den festen Stufen des Systems (heavy 0,56 · bold 0,40 · semibold 0,30). Medium und leichter bleiben.

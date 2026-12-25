@@ -57,50 +57,68 @@ struct MainTabView: View {
             switch state.lens {
             case .worker where state.isFree:
                 NavigationStack { MarketView().toolbar { MenuToolbar() } }
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Aufträge"), systemImage: "dot.radiowaves.left.and.right") }.tag(0)
                 NavigationStack { InboxView().toolbar { MenuToolbar() } }
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Eingang"), systemImage: "tray.fill") }
                     .badge(state.inboxUnread).tag(1)
                 SettingsView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }.tag(2)
             case .worker where state.needsWay:
                 FirstWayView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Heute"), systemImage: "sun.max.fill") }.tag(0)
                 SettingsView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }.tag(2)
             case .worker:
                 HomeView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Heute"), systemImage: "sun.max.fill") }.tag(0)
                 TasksView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Aufgaben"), systemImage: "checklist") }.tag(1)
                 PlanView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Plan"), systemImage: "calendar") }.tag(2)
                 ChatListView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Chat"), systemImage: "bubble.left.and.bubble.right.fill") }
                     .badge(state.chatUnread).tag(3)
                 SettingsView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }
                     .badge(state.inboxUnread).tag(4)
             case .admin:
                 HomeView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Heute"), systemImage: "sun.max.fill") }.tag(0)
                 TeamView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Team"), systemImage: "person.2.fill") }
                     .badge(state.chatUnread).tag(1)
                 SitesView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Objekte"), systemImage: "building.2.fill") }.tag(2)
                 PlanView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Plan"), systemImage: "calendar") }.tag(3)
                 SettingsView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }
                     .badge(state.inboxUnread).tag(4)
             case .client:
                 SitesView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Objekte"), systemImage: "building.2.fill") }.tag(0)
                 NavigationStack { InboxView().toolbar { MenuToolbar() } }
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Eingang"), systemImage: "tray.fill") }
                     .badge(state.inboxUnread).tag(1)
                 SettingsView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }.tag(2)
             }
         }
@@ -167,24 +185,17 @@ struct FlatTabBar: View {
                     state.barCompact = false
                     state.selectedTab = item.id
                 } label: {
-                    VStack(spacing: 2) {
-                        Image(systemName: on ? item.onSymbol : item.symbol)
-                            .font(.mark(21, on ? .semibold : .regular))
-                            .frame(height: 26)
-                            .overlay(alignment: .topTrailing) {
-                                if item.badge > 0 { StatusDot(color: Palette.link, size: 9).offset(x: 7, y: -2) }
-                            }
-                        if !compact {
-                            Text(item.title)
-                                .font(.mark(11, on ? .bold : .medium))
-                                .lineLimit(1).minimumScaleFactor(0.8)
-                                .transition(.opacity)
+                    // Genau wie die Leiste in Claude (Stefan, 25.12.2026, Bildschirmfoto): nur Zeichen, kein Text,
+                    // der gewählte Reiter gefüllt in einer breiten, leisen Kapsel. Der Name bleibt für VoiceOver.
+                    Image(systemName: on ? item.onSymbol : item.symbol)
+                        .font(.mark(compact ? 21 : 23, on ? .semibold : .regular))
+                        .frame(height: 26)
+                        .overlay(alignment: .topTrailing) {
+                            if item.badge > 0 { StatusDot(color: Palette.link, size: 9).offset(x: 7, y: -2) }
                         }
-                    }
-                    .foregroundStyle(on ? Palette.ink : Palette.faint)
-                    .padding(.horizontal, 14)
-                    .frame(minWidth: 64, minHeight: compact ? 40 : 50)
-                    .background(on ? Palette.fill : Color.clear, in: Capsule())
+                        .foregroundStyle(on ? Palette.ink : Palette.soft)
+                        .frame(width: compact ? 60 : 68, height: compact ? 40 : 48)
+                        .background(on ? Palette.ink.opacity(0.08) : Color.clear, in: Capsule())
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
                 }
@@ -197,12 +208,22 @@ struct FlatTabBar: View {
         .padding(.top, compact ? 4 : 8)
         .padding(.bottom, 2)
         .background {
-            // Weicher Übergang statt Kante: der Inhalt läuft unter der Leiste aus.
-            LinearGradient(stops: [.init(color: Palette.paper.opacity(0), location: 0), .init(color: Palette.paper, location: 0.42)],
-                           startPoint: .top, endPoint: .bottom)
-                .padding(.top, -22)
-                .ignoresSafeArea(edges: .bottom)
-                .allowsHitTesting(false)
+            // Kein Behälter, keine runden Ecken (Stefan, 25.12.2026: „wirklich nach oben verblassen, Liquid Glass wie bei Claude"):
+            // Glas über die ganze Breite, das nach oben stufenlos ausläuft. Der Inhalt scheint unscharf durch und verschwindet weich.
+            ZStack {
+                Rectangle().fill(.ultraThinMaterial)
+                Palette.paper.opacity(0.5)
+            }
+            .mask {
+                LinearGradient(stops: [.init(color: .black.opacity(0), location: 0),
+                                       .init(color: .black.opacity(0.35), location: 0.22),
+                                       .init(color: .black.opacity(0.85), location: 0.5),
+                                       .init(color: .black, location: 0.72)],
+                               startPoint: .top, endPoint: .bottom)
+            }
+            .padding(.top, -56)
+            .ignoresSafeArea(edges: [.bottom, .horizontal])
+            .allowsHitTesting(false)
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.86), value: compact)
         .animation(.spring(response: 0.28, dampingFraction: 0.8), value: state.selectedTab)

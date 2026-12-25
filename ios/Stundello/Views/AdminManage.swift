@@ -107,7 +107,7 @@ struct SiteEditorSheet: View {
             if existing == nil, !addressFocus {
                 if telling { avenBox } else {
                     HStack(spacing: 10) {
-                        quick(T("Mit Aven")) { telling = true; tellFocus = true }
+                        quick(T("Mit Nello")) { telling = true; tellFocus = true }
                         quick(T("Importieren")) { importing = true }
                     }
                 }
@@ -684,7 +684,7 @@ struct PayrollAdminView: View {
         let (t, c): (String, Color) = {
             switch s {
             case "ausgezahlt": return (T("Ausgezahlt"), Palette.live)
-            case "freigegeben": return (T("Freigegeben"), Color(hex: 0x2F7DE1))
+            case "freigegeben": return (T("Freigegeben"), Palette.link)
             case "ohne-vertrag": return (T("Ohne Stundensatz"), Palette.danger)
             default: return (T("Offen"), Palette.faint)
             }

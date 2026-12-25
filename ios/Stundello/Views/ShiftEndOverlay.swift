@@ -294,7 +294,7 @@ struct SealCheck: View {
     @State private var glow = false
 
     private var gradient: LinearGradient {
-        LinearGradient(colors: [Color(hex: 0x00145C), Color(hex: 0x0057D6), Color(hex: 0x00BDE8)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        LinearGradient(colors: [Color(hex: 0x063A2C), Color(hex: 0x0B8A64), Color(hex: 0x3DD6A5)], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
     var body: some View {

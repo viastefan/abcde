@@ -397,7 +397,7 @@ struct DeviceDetailView: View {
                 if lead, x.doneAt == nil {
                     HStack(spacing: 8) {
                         actPill(T("Ist repariert"), filled: true) { Task { await patch(["action": "defectDone", "defectId": x.id]) } }
-                        actPill(estimating == x.id ? T("Aven sucht Preise") : x.estimate == nil ? T("Kosten schätzen") : T("Neu schätzen")) { price(x) }.disabled(estimating != nil)
+                        actPill(estimating == x.id ? T("Nello sucht Preise") : x.estimate == nil ? T("Kosten schätzen") : T("Neu schätzen")) { price(x) }.disabled(estimating != nil)
                     }
                 }
             }
@@ -410,7 +410,7 @@ struct DeviceDetailView: View {
             HStack(alignment: .firstTextBaseline) { Text(T("Reparieren")).font(Typo.body).foregroundStyle(Palette.soft); Spacer(); Text(span(e.repairFrom, e.repairTo, e.currency)).font(Typo.strong).foregroundStyle(Palette.ink) }
             HStack(alignment: .firstTextBaseline) { Text(T("Neu kaufen")).font(Typo.body).foregroundStyle(Palette.soft); Spacer(); Text(span(e.newFrom, e.newTo, e.currency)).font(Typo.strong).foregroundStyle(Palette.ink) }
             if let w = e.why { Text(w).font(Typo.body).foregroundStyle(Palette.ink) }
-            Text(T("Schätzung von Aven, %@.", Loan.day(e.at))).font(Typo.small).foregroundStyle(Palette.soft)
+            Text(T("Schätzung von Nello, %@.", Loan.day(e.at))).font(Typo.small).foregroundStyle(Palette.soft)
             ForEach(e.sources ?? [], id: \.url) { s in if let u = URL(string: s.url) { Link(s.title, destination: u).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.link) } }
         }
         .padding(16).background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -743,7 +743,7 @@ struct DeviceFormSheet: View {
     var body: some View {
         FormSheet(title: existing == nil ? T("Neues Gerät") : T("Gerät ändern"), button: T("Speichern"), ready: !name.trimmingCharacters(in: .whitespaces).isEmpty && !reading, busy: busy, error: error, go: save) {
             PhotoPickCard(image: $photo, label: existing?.photoUrl == nil ? T("Foto aufnehmen") : T("Neues Foto"))
-            if reading { Text(T("Aven schaut sich das Gerät an")).font(Typo.body).foregroundStyle(Palette.soft) }
+            if reading { Text(T("Nello schaut sich das Gerät an")).font(Typo.body).foregroundStyle(Palette.soft) }
             FormHero(hint: T("Name, zum Beispiel Sauger im Keller"), text: $name)
             FormCard {
                 FormRow(id: "kind", symbol: "i3d-wischmop", title: T("Art"), value: kind, open: $open) {

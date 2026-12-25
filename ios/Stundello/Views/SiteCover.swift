@@ -102,13 +102,11 @@ struct SiteCover: View {
     var body: some View {
         Menu {
             Button { Task { await search(next: fromAven) } } label: {
-                Text(fromAven ? T("Anderes Bild von Aven") : T("Aven sucht ein Bild"))
+                Text(fromAven ? T("Anderes Bild von Nello") : T("Nello sucht ein Bild"))
             }
-            Divider()
             Button { camera = true } label: { Label(T("Foto aufnehmen"), systemImage: "camera") }
             Button { choosing = true } label: { Label(T("Aus Fotos wählen"), systemImage: "photo.on.rectangle") }
             if canCrop { Button { openCrop() } label: { Label(T("Zuschneiden"), systemImage: "crop") } }
-            Divider()
             Button { look() } label: { Label(T("Zeichen und Farbe"), systemImage: "paintpalette") }
             if pick.hasImage {
                 Button(role: .destructive) { Haptics.tap(); withAnimation(.schifta) { pick = .off } } label: { Label(T("Bild entfernen"), systemImage: "trash") }

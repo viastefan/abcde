@@ -29,9 +29,9 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Stundello nutzt deinen Standort, wenn du eine Schicht startest oder beendest oder ihn selbst teilst, und zeigt dir bei „Heute“ die Entfernung zum Objekt. So steht der Einsatzort bei deiner Arbeitszeit. Es gibt keine Ortung im Hintergrund.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Stundello nutzt das Mikrofon nur, wenn du mit Aven sprichst oder im Chat eine Sprachnachricht aufnimmst.</string>
+	<string>Stundello nutzt das Mikrofon nur, wenn du mit Nello sprichst oder im Chat eine Sprachnachricht aufnimmst.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Damit Aven versteht, was du sagst, wandelt Apple deine Worte in Text um.</string>
+	<string>Damit Nello versteht, was du sagst, wandelt Apple deine Worte in Text um.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

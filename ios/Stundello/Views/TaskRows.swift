@@ -171,26 +171,28 @@ struct TaskGroupHeader: View {
     private var color: Color {
         switch tone {
         case .today: return Palette.ink
-        case .overdue: return Palette.live
+        case .overdue: return Color(light: 0xB7791F, dark: 0xE8B45A)
         case .upcoming: return Palette.soft
         }
     }
 
     var body: some View {
-        HStack(spacing: 12) {
-            ZStack {
-                Circle().fill(color.opacity(0.16))
-                Circle().fill(color).frame(width: 10, height: 10)
+        // Klarer (Stefan, 25.12.2026: „was macht das für einen Sinn"): kein Kreis mehr davor, der wie ein Haken-Feld aussah.
+        // Unter „Liegen geblieben" steht, was das ist: Aufgaben früherer Tage, die noch nicht abgehakt sind.
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(title)
+                    .font(.pt(24, .bold))
+                    .tracking(-0.4)
+                    .foregroundStyle(color)
+                Text("\(count)")
+                    .font(.pt(20, .semibold))
+                    .foregroundStyle(Palette.faint)
+                Spacer(minLength: 0)
             }
-            .frame(width: 34, height: 34)
-            Text(title)
-                .font(.pt(24, .bold))
-                .tracking(-0.4)
-                .foregroundStyle(color)
-            Text("\(count)")
-                .font(.pt(20, .semibold))
-                .foregroundStyle(Palette.faint)
-            Spacer(minLength: 0)
+            if tone == .overdue {
+                Text(T("Von früheren Tagen, noch nicht abgehakt")).font(Typo.small).foregroundStyle(Palette.soft)
+            }
         }
         .accessibilityAddTraits(.isHeader)
     }

@@ -1124,12 +1124,8 @@ html.embed.os-android :where(*):not(code):not(pre){font-family:"InterApp",Roboto
   .hub-on .page-head:has(> #page-action-slot:empty) + .page-body { margin-top: 0; }
 }
 
-/* Nello am Desktop (Stefan, 21.12.2026): nicht mehr oben neben dem Plus, sondern fest rechts unten; im Dunkeln hell genug. Nur Desktop. */
+/* Nello am Desktop (Stefan, 25.12.2026): nicht mehr fest rechts unten, wieder oben neben dem Plus. */
 @media (min-width: 1024px) {
-  .has-aven .top-aven { position: fixed; right: 28px; bottom: 28px; top: auto; z-index: 45; transform: none; }
-  .top-aven button { width: 64px; height: 64px; background: var(--color-paper); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent), 0 18px 44px -16px rgb(6 38 28 / .35); }
-  .top-aven button:hover { transform: scale(1.08); }
-  .dark .top-aven button { background: radial-gradient(120% 120% at 30% 18%, #1b5441, #0c261e 70%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16), 0 18px 44px -14px rgb(0 0 0 / .7); }
   .dark .top-aven canvas { filter: brightness(2.1) saturate(1.15); }
 }
 
@@ -1334,3 +1330,9 @@ html.dark:not(.icons-3d) .dv-art { filter: grayscale(1) sepia(.3) hue-rotate(178
 .dark .bst-tag.is-in_arbeit { background: rgb(51 177 135 / .18); color: #74ceb0; }
 .bst-fail { margin-top: 12px; padding: 10px 14px; border-radius: 14px; background: rgb(214 48 49 / .10); color: #b3261e; font-size: 15px; font-weight: var(--w-600); }
 .dark .bst-fail { color: #ff9c94; }
+
+/* Schlichtes Zeichen in leeren Zuständen und Seitenköpfen (statt der Punkt-Figuren, Stefan 25.12.2026). */
+.plain-sign { display: inline-grid; place-items: center; border-radius: 18px; background: var(--color-fill, rgb(0 0 0 / .05)); }
+.plain-sign img { width: 56%; height: 56%; object-fit: contain; }
+.plain-sign-dunkel, .dark .plain-sign-hell { display: none; }
+.dark .plain-sign-dunkel { display: block; }

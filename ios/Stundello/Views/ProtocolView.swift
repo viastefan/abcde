@@ -43,7 +43,7 @@ struct ProtocolView: View {
     private struct Area { var id: String; var name: String; var symbol: String; var color: Color }
     private var areas: [Area] {
         [
-            Area(id: "zeiten", name: T("Zeiten"), symbol: "clock.fill", color: Color(hex: 0x2F7DE1)),
+            Area(id: "zeiten", name: T("Zeiten"), symbol: "clock.fill", color: Palette.link),
             Area(id: "plan", name: T("Plan"), symbol: "calendar", color: Color(hex: 0x7A5AE0)),
             Area(id: "geld", name: T("Geld"), symbol: "eurosign", color: Color(hex: 0x2F9A5C)),
             Area(id: "team", name: T("Team"), symbol: "person.2.fill", color: Color(hex: 0xD9577E)),

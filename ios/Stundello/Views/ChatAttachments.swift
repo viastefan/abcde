@@ -162,7 +162,6 @@ struct AttachMenu<Face: View>: View {
             Button { cam = .photo } label: { Label(T("Foto aufnehmen"), systemImage: "camera") }
             Button { cam = .video } label: { Label(T("Video aufnehmen"), systemImage: "video") }
             Button { choosingPhotos = true } label: { Label(T("Fotos und Videos"), systemImage: "photo.on.rectangle") }
-            Divider()
             if VNDocumentCameraViewController.isSupported {
                 Button { scanning = true } label: { Label(T("Dokument scannen"), systemImage: "doc.viewfinder") }
             }

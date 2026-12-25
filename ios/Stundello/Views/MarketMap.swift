@@ -142,7 +142,7 @@ struct MatchRing: View {
     var size: CGFloat = 76
     @State private var shown: CGFloat = 0
 
-    static func tint(_ s: Int) -> Color { s >= 75 ? Color(hex: 0x2F9A5C) : s >= 50 ? Color(hex: 0x2F7DE1) : Palette.faint }
+    static func tint(_ s: Int) -> Color { s >= 75 ? Color(hex: 0x2F9A5C) : s >= 50 ? Palette.link : Palette.faint }
 
     var body: some View {
         let c = Self.tint(score)
@@ -190,7 +190,7 @@ struct MatchWhy: View {
     }
     private func tint(_ p: MarketMatch.Part) -> Color {
         let q = p.got / max(1, p.max)
-        return q >= 0.75 ? Color(hex: 0x2F9A5C) : q >= 0.4 ? Color(hex: 0x2F7DE1) : Palette.danger
+        return q >= 0.75 ? Color(hex: 0x2F9A5C) : q >= 0.4 ? Palette.link : Palette.danger
     }
 
     var body: some View {
