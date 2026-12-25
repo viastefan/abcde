@@ -48,8 +48,8 @@ html.dark { --start-grund: var(--st-dark); }
 
 /* Anmelden und Firma anlegen (25.12.2026): Limette im Grund, Haupt-Button in Limette, Felder ruhiger, nie ein blauer Rahmen. */
 html:not(.dark) .auth-stage.au-root.au-root { background: radial-gradient(60% 34% at 100% 0%, rgb(201 242 107 / .42), rgb(201 242 107 / 0) 70%), radial-gradient(70% 40% at 0% 100%, rgb(14 159 110 / .14), rgb(14 159 110 / 0) 70%), var(--st-light) !important; }
-html .au-root.au-root .au-primary { background: #c9f26b !important; color: #0f2e1c !important; box-shadow: 0 10px 24px -14px rgb(90 130 20 / .55) !important; }
+html .au-root.au-root .au-primary { background: #86e2c3 !important; color: #092b20 !important; box-shadow: 0 10px 24px -14px rgb(90 130 20 / .55) !important; }
 html .au-root.au-root .au-primary:hover { background: #bfe95f !important; }
 html .au-root.au-root .au-field input { border-radius: 14px !important; height: 52px !important; }
 html .au-root.au-root .au-field input:focus { outline: none !important; box-shadow: 0 0 0 2px #0e9f6e !important; }
-html.dark .au-root.au-root .au-field input:focus { box-shadow: 0 0 0 2px #c9f26b !important; }
+html.dark .au-root.au-root .au-field input:focus { box-shadow: 0 0 0 2px #86e2c3 !important; }

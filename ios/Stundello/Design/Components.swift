@@ -92,18 +92,15 @@ extension View {
 /// einem flachen Schatten. Im Dunkeln dieselbe Form in der hellen Kartenfarbe.
 struct KeyFace: View {
     var body: some View {
+        // 25.12.2026, 17:56 (Stefan: „bau so die Buttons um", wie das Neustart-Schild): die Haupttaste im hellen Mint
+        // mit dunkler Schrift, weiter leicht gewölbt mit Lichtkante und flachem Schatten. In hell und dunkel gleich.
         Capsule()
             .fill(
-                LinearGradient(colors: [Color(light: 0xFFFFFF, dark: 0x2C302F), Color(light: 0xF1F2F1, dark: 0x1E2221)], startPoint: .top, endPoint: .bottom)
-                    .shadow(.inner(color: Color(light: 0x1B1D1C, dark: 0x000000).opacity(0.10), radius: 2.5, x: 0, y: -2))
-                    .shadow(.inner(color: Color.white.opacity(0.9), radius: 1, x: 0, y: 1.5))
+                LinearGradient(colors: [Color(hex: 0x97E8CE), Color(hex: 0x7ADCBA)], startPoint: .top, endPoint: .bottom)
+                    .shadow(.inner(color: Color(hex: 0x1F7F63).opacity(0.22), radius: 2.5, x: 0, y: -2))
+                    .shadow(.inner(color: Color.white.opacity(0.55), radius: 1, x: 0, y: 1.5))
             )
-            .overlay {
-                Capsule().strokeBorder(
-                    LinearGradient(colors: [Color(light: 0xFFFFFF, dark: 0x4A4F4D), Color(light: 0x1B1D1C, dark: 0x0E100F).opacity(0.14)], startPoint: .top, endPoint: .bottom),
-                    lineWidth: 1)
-            }
-            .shadow(color: Color(light: 0x1B1D1C, dark: 0x000000).opacity(0.10), radius: 7, x: 0, y: 3)
+            .shadow(color: Color(hex: 0x1F7F63).opacity(0.18), radius: 7, x: 0, y: 3)
     }
 }
 
@@ -116,13 +113,13 @@ struct PrimaryButton: View {
     private var label: some View {
         HStack(spacing: 10) {
             if isLoading {
-                ProgressView().tint(Palette.ink)
+                ProgressView().tint(Palette.limeInk)
             }
             Text(title)
                 .font(Typo.strong)
                 .multilineTextAlignment(.center)
         }
-        .foregroundStyle(Palette.ink)
+        .foregroundStyle(Palette.limeInk)
         .frame(maxWidth: .infinity, minHeight: 30)
     }
 
