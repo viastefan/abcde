@@ -7,6 +7,12 @@
 /** Mit www: stundello.de leitet dorthin weiter, und eine Weiterleitung verliert Sitzung und POST-Daten. */
 export const LIVE_APP_URL = "https://www.stundello.de";
 
+/**
+ * Eine vercel.app-Adresse (z. B. cleum.vercel.app) darf nie nach außen: sie gilt wie „nicht gesetzt",
+ * dann zählt stundello.de (Stefan, 25.12.2026: „es ist nur stundello.de").
+ */
 export function appBaseUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL || LIVE_APP_URL).replace(/\/+$/, "");
+  const env = (process.env.NEXT_PUBLIC_APP_URL || "").trim();
+  const ok = env && !/\.vercel\.app\b/i.test(env);
+  return (ok ? env : LIVE_APP_URL).replace(/\/+$/, "");
 }

@@ -1,3 +1,4 @@
+import { appBaseUrl } from "@/lib/appurl";
 import { NextResponse } from "next/server";
 import { classifyContact, isWebsiteChatTopic, listWebsiteLeads, saveWebsiteLead } from "@/lib/leads";
 import { currentUser } from "@/lib/session";
@@ -81,7 +82,7 @@ export async function POST(req: Request) {
           ? `Dein Wunschtermin: ${slotText}, 20 Minuten per Video oder Telefon. Wir bestätigen ihn dir persönlich, meist am selben Werktag. Passt er nicht, schlagen wir dir einen anderen vor.`
           : `Wir haben deine Anfrage „${lead.topicLabel}" bekommen. Stefan oder Ramon melden sich persönlich bei dir, meist am selben Werktag.`,
         ctaLabel: "Schon mal kostenlos starten",
-        ctaHref: `${(process.env.NEXT_PUBLIC_APP_URL || "https://www.stundello.de").replace(/\/$/, "")}/register?von=bestaetigung`,
+        ctaHref: `${appBaseUrl()}/register?von=bestaetigung`,
       }),
     }).catch(() => false);
   }

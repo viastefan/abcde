@@ -1,3 +1,4 @@
+import { appBaseUrl } from "@/lib/appurl";
 import { NextResponse } from "next/server";
 import { findUser, saveUser } from "@/lib/auth";
 import { consumeMagicLink } from "@/lib/magic";
@@ -12,7 +13,7 @@ import { createDeviceSession } from "@/lib/sessions";
  */
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const base = process.env.NEXT_PUBLIC_APP_URL || url.origin;
+  const base = appBaseUrl();
   const token = url.searchParams.get("token") || "";
   const email = await consumeMagicLink(token).catch(() => null);
   if (!email) {

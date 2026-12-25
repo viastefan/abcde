@@ -8,10 +8,9 @@ import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import BrandLogo, { BRAND_NAME } from "@/components/BrandLogo";
 import SiteChat from "@/components/SiteChat";
+import { appBaseUrl } from "@/lib/appurl";
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_APP_URL || "https://www.stundello.de"
-).replace(/\/$/, "");
+const SITE_URL = appBaseUrl();
 const MCP_URL = `${SITE_URL}/api/mcp`;
 
 export const metadata: Metadata = {

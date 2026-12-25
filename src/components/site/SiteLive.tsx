@@ -12,6 +12,10 @@ export default function SiteLive() {
   const { t } = useT();
   return (
     <section className="lv lv-start mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10" aria-label={t("site.gr.live2.h")}>
+      <div className="lv-kopf">
+        <h2>{t("site.gr.live2.h")}</h2>
+        <p>{t("site.gr.live2.p")}</p>
+      </div>
       <LiveReveal side="right">
         <div className="lv-stage">
           <figure className="lv-photo">
@@ -19,10 +23,6 @@ export default function SiteLive() {
             <img src="/photos/glas-reinigung-1.jpg" alt={t("site.gr.photo2")} loading="lazy" />
           </figure>
           <div className="lv-ui"><LiveChecklist /></div>
-        </div>
-        <div className="lv-copy">
-          <h2>{t("site.gr.live2.h")}</h2>
-          <p className="mt-3 text-soft">{t("site.gr.live2.p")}</p>
         </div>
       </LiveReveal>
     </section>

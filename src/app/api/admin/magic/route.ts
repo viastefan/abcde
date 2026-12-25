@@ -1,3 +1,4 @@
+import { appBaseUrl } from "@/lib/appurl";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { createMagicLink } from "@/lib/magic";
@@ -27,6 +28,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Kein Konto mit dieser E-Mail." }, { status: 404 });
   }
   const { token, expiresAt } = await createMagicLink(email);
-  const base = process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin;
+  const base = appBaseUrl();
   return NextResponse.json({ ok: true, url: `${base}/api/auth/magic?token=${token}`, expiresAt });
 }

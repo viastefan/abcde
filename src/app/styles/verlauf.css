@@ -2,9 +2,10 @@
    hell fast weiß mit zarten Rändern. In Code nachgebaut aus seinen Zielbildern, kein Bild.
    Dieselben Werte stehen in ios/Stundello/Design/Verlauf.swift und android/.../ui/theme/Verlauf.kt. */
 :root {
+  /* 25.12.2026: Limette als zweiter Ton im Verlauf (nur Web; die nativen Dateien haben noch die alten Werte). */
   --st-dark:
     radial-gradient(42% 34% at -13% 96%, rgb(38 207 212 / 0.924) 0%, rgb(38 207 212 / 0.832) 20%, rgb(38 207 212 / 0.573) 40%, rgb(38 207 212 / 0.296) 60%, rgb(38 207 212 / 0.092) 80%, rgb(38 207 212 / 0) 100%),
-    radial-gradient(23% 32% at 102% 85%, rgb(61 182 208 / 0.536) 0%, rgb(61 182 208 / 0.483) 20%, rgb(61 182 208 / 0.332) 40%, rgb(61 182 208 / 0.172) 60%, rgb(61 182 208 / 0.054) 80%, rgb(61 182 208 / 0) 100%),
+    radial-gradient(23% 32% at 102% 85%, rgb(201 242 107 / 0.225) 0%, rgb(201 242 107 / 0.203) 20%, rgb(201 242 107 / 0.139) 40%, rgb(201 242 107 / 0.072) 60%, rgb(201 242 107 / 0.023) 80%, rgb(201 242 107 / 0.000) 100%),
     radial-gradient(110% 64% at 86% 27%, rgb(0 107 71 / 0.507) 0%, rgb(0 107 71 / 0.456) 20%, rgb(0 107 71 / 0.314) 40%, rgb(0 107 71 / 0.162) 60%, rgb(0 107 71 / 0.051) 80%, rgb(0 107 71 / 0) 100%),
     radial-gradient(27% 40% at 36% 62%, rgb(81 158 196 / 0.674) 0%, rgb(81 158 196 / 0.606) 20%, rgb(81 158 196 / 0.418) 40%, rgb(81 158 196 / 0.216) 60%, rgb(81 158 196 / 0.067) 80%, rgb(81 158 196 / 0) 100%),
     radial-gradient(41% 42% at 55% 76%, rgb(0 205 211 / 0.692) 0%, rgb(0 205 211 / 0.623) 20%, rgb(0 205 211 / 0.429) 40%, rgb(0 205 211 / 0.221) 60%, rgb(0 205 211 / 0.069) 80%, rgb(0 205 211 / 0) 100%),
@@ -12,11 +13,11 @@
     radial-gradient(47% 51% at 92% 55%, rgb(128 235 199 / 0.781) 0%, rgb(128 235 199 / 0.703) 20%, rgb(128 235 199 / 0.484) 40%, rgb(128 235 199 / 0.25) 60%, rgb(128 235 199 / 0.078) 80%, rgb(128 235 199 / 0) 100%),
     linear-gradient(180deg, rgb(0 29 20) 0%, rgb(1 24 16) 20%, rgb(0 39 26) 40%, rgb(15 77 56) 60%, rgb(14 95 68) 80%, rgb(11 106 74) 100%);
   --st-light:
-    radial-gradient(19% 22% at 92% 99%, rgb(254 93 25 / 0.018) 0%, rgb(254 93 25 / 0.016) 20%, rgb(254 93 25 / 0.011) 40%, rgb(254 93 25 / 0.006) 60%, rgb(254 93 25 / 0.002) 80%, rgb(254 93 25 / 0) 100%),
+    radial-gradient(19% 22% at 92% 99%, rgb(201 242 107 / 0.252) 0%, rgb(201 242 107 / 0.224) 20%, rgb(201 242 107 / 0.154) 40%, rgb(201 242 107 / 0.084) 60%, rgb(201 242 107 / 0.028) 80%, rgb(201 242 107 / 0.000) 100%),
     radial-gradient(48% 53% at -15% 6%, rgb(0 128 85 / 0.192) 0%, rgb(0 128 85 / 0.173) 20%, rgb(0 128 85 / 0.119) 40%, rgb(0 128 85 / 0.061) 60%, rgb(0 128 85 / 0.019) 80%, rgb(0 128 85 / 0) 100%),
-    radial-gradient(25% 30% at 35% 105%, rgb(32 127 166 / 0.098) 0%, rgb(32 127 166 / 0.088) 20%, rgb(32 127 166 / 0.061) 40%, rgb(32 127 166 / 0.031) 60%, rgb(32 127 166 / 0.01) 80%, rgb(32 127 166 / 0) 100%),
-    radial-gradient(23% 38% at -2% 41%, rgb(138 195 204 / 0.618) 0%, rgb(138 195 204 / 0.556) 20%, rgb(138 195 204 / 0.383) 40%, rgb(138 195 204 / 0.198) 60%, rgb(138 195 204 / 0.062) 80%, rgb(138 195 204 / 0) 100%),
-    radial-gradient(71% 73% at 115% 115%, rgb(255 167 120 / 0.056) 0%, rgb(255 167 120 / 0.051) 20%, rgb(255 167 120 / 0.035) 40%, rgb(255 167 120 / 0.018) 60%, rgb(255 167 120 / 0.006) 80%, rgb(255 167 120 / 0) 100%),
+    radial-gradient(25% 30% at 35% 105%, rgb(14 159 110 / 0.118) 0%, rgb(14 159 110 / 0.106) 20%, rgb(14 159 110 / 0.073) 40%, rgb(14 159 110 / 0.037) 60%, rgb(14 159 110 / 0.012) 80%, rgb(14 159 110 / 0.000) 100%),
+    radial-gradient(23% 38% at -2% 41%, rgb(158 222 190 / 0.494) 0%, rgb(158 222 190 / 0.445) 20%, rgb(158 222 190 / 0.306) 40%, rgb(158 222 190 / 0.158) 60%, rgb(158 222 190 / 0.050) 80%, rgb(158 222 190 / 0.000) 100%),
+    radial-gradient(71% 73% at 115% 115%, rgb(201 242 107 / 0.280) 0%, rgb(201 242 107 / 0.255) 20%, rgb(201 242 107 / 0.175) 40%, rgb(201 242 107 / 0.090) 60%, rgb(201 242 107 / 0.030) 80%, rgb(201 242 107 / 0.000) 100%),
     linear-gradient(180deg, rgb(254 254 254) 0%, rgb(254 254 254) 50%, rgb(253 253 253) 100%);
 }
 /* Ab dem zweiten Bildschirm und auf Unterseiten etwas tiefer, damit weiße Schrift überall gut lesbar ist (SiteNav setzt vl-oben). */
@@ -44,3 +45,11 @@ html.dark .auth-stage.auth-stage .lm-stage { background: rgb(255 255 255 / .08);
 /* Grund beim Start der App */
 html { --start-grund: var(--st-light); }
 html.dark { --start-grund: var(--st-dark); }
+
+/* Anmelden und Firma anlegen (25.12.2026): Limette im Grund, Haupt-Button in Limette, Felder ruhiger, nie ein blauer Rahmen. */
+html:not(.dark) .auth-stage.au-root.au-root { background: radial-gradient(60% 34% at 100% 0%, rgb(201 242 107 / .42), rgb(201 242 107 / 0) 70%), radial-gradient(70% 40% at 0% 100%, rgb(14 159 110 / .14), rgb(14 159 110 / 0) 70%), var(--st-light) !important; }
+html .au-root.au-root .au-primary { background: #c9f26b !important; color: #0f2e1c !important; box-shadow: 0 10px 24px -14px rgb(90 130 20 / .55) !important; }
+html .au-root.au-root .au-primary:hover { background: #bfe95f !important; }
+html .au-root.au-root .au-field input { border-radius: 14px !important; height: 52px !important; }
+html .au-root.au-root .au-field input:focus { outline: none !important; box-shadow: 0 0 0 2px #0e9f6e !important; }
+html.dark .au-root.au-root .au-field input:focus { box-shadow: 0 0 0 2px #c9f26b !important; }

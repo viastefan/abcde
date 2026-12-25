@@ -1,5 +1,6 @@
 "use client";
 
+import { APPSTORE_URL } from "@/lib/stores";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 // Vor dem ersten Bild messen (im Browser), damit am Handy nicht erst die Rechner-Ansicht aufblitzt.
@@ -78,6 +79,12 @@ export default function HeroBuehne() {
           </button>
         ))}
       </div>
+      <a className="hbn-app" href={APPSTORE_URL} aria-label={t("site.stores.apple.b")} title={t("site.stores.apple.b")}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="is-hell" src="/icons/fav-app-192.png" alt="" width={36} height={36} draggable={false} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="is-dunkel" src="/icons/apple-touch-icon.png" alt="" width={36} height={36} draggable={false} />
+      </a>
       <div className="hbn-ger" role="group" aria-label={t("site.hb.geraet")}>
         <button type="button" className={tel ? "" : "is-on"} aria-pressed={!tel} aria-label={t("site.hb.desktop")} title={t("site.hb.desktop")} onClick={() => setTel(false)}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>

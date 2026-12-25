@@ -9503,3 +9503,37 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 /* ── Fragen & Antworten: Eingabefeld mittig, Sende-Button rund ── */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .fq-ask { margin-left: auto !important; margin-right: auto !important; border-radius: 999px !important; padding-left: 18px !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .fq-ask button { border-radius: 50% !important; }
+
+/* ── 25.12.2026, 16 Uhr ─────────────────────────────────────────────────────────────── */
+/* Startseite: Abschnittsabstände überall gleich */
+html:has(.site-scope) { --abschnitt: clamp(72px, 8.4vw, 112px); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main > :is(.av2, .bt, .lv-start, .vg, .sdt, .nz) { padding-top: var(--abschnitt) !important; padding-bottom: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main > :is(.welt-kasten, .bn) { margin-top: var(--abschnitt) !important; }
+/* Foto mit Aufgabenliste: Kopf über dem Bild, kein Hinweistext */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .lv-start .lv-hint { display: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .lv-start .lv-kopf { padding-left: var(--kopf-ein); margin: 0 0 clamp(24px, 3vw, 40px); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .lv-start .lv-kopf p { margin: 12px 0 0; max-width: 34em; font-size: 18px; line-height: 26px; font-weight: 450; color: #66756f; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .lv-start .lv-kopf p { color: rgba(255, 255, 255, .66); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .lv-start .lv-row { display: block !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .lv-start .lv-stage { width: min(100%, 860px); margin: 0 auto; }
+/* Haupt-Buttons im Hero: Limette statt dunkel */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main :is(.hero-ap-links .hero-ap-btn.is-dark, .sbn-acts > .site-btn:first-child, .gr-cta > .is-main, .un-acts > .site-btn) { background: var(--akz2, #c9f26b) !important; background-image: none !important; color: var(--akz2-tx, #0f2e1c) !important; box-shadow: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main :is(.hero-ap-links .hero-ap-btn.is-dark, .sbn-acts > .site-btn:first-child, .gr-cta > .is-main, .un-acts > .site-btn):hover { background: #bfe95f !important; }
+/* Getönte Flächen: Limette als zweiter Schein */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main :is(.bt-prot, .bt-lohn, .bt-um) > .bt-vis, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .ps-g { background-image: radial-gradient(70% 60% at 100% 0%, rgba(201, 242, 107, .34), rgba(201, 242, 107, 0) 70%), radial-gradient(90% 80% at 0% 0%, rgba(14, 159, 110, .16), rgba(14, 159, 110, 0) 70%) !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main :is(.bt-prot, .bt-lohn, .bt-um) > .bt-vis, html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .ps-g { background-image: radial-gradient(70% 60% at 100% 0%, rgba(201, 242, 107, .13), rgba(201, 242, 107, 0) 70%), radial-gradient(90% 80% at 0% 0%, rgba(38, 180, 130, .2), rgba(38, 180, 130, 0) 70%) !important; }
+
+/* App-Symbol in der Hero-Bühne (führt zum App Store), je nach Hell/Dunkel */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope .hbn { position: relative; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope .hbn-app { position: absolute; z-index: 6; left: 12px; display: block; width: 36px; height: 36px; border-radius: 9px; overflow: hidden; box-shadow: 0 6px 16px -8px rgba(9, 43, 32, .45); transition: transform .25s cubic-bezier(.32, .72, 0, 1); outline: none; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope .hbn-app:hover { transform: scale(1.06); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope .hbn-app img { display: block; width: 100%; height: 100%; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope .hbn-app .is-dunkel { display: none; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope .hbn-app .is-hell { display: none; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope .hbn-app .is-dunkel { display: block; }
+/* Text-Stapel unter den Reitern wie die Überschrift eingerückt */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .nz-tx { padding-left: var(--kopf-ein) !important; box-sizing: border-box !important; }
+/* Eigene Frage in der dunklen Sprechblase: immer weiß */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .av2-b.av2-ich { color: #fff !important; opacity: 1 !important; -webkit-text-fill-color: #fff !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope .hbn-app { top: 0; left: 0; }
+@media (max-width: 960px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope .hbn-app { top: 73px; left: 12px; } }

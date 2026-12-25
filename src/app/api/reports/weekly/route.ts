@@ -1,3 +1,4 @@
+import { appBaseUrl } from "@/lib/appurl";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { BRAND } from "@/lib/brand";
@@ -49,7 +50,7 @@ export async function POST() {
       greetName: (user.name || "").split(" ")[0] || undefined,
       lead: `Vom ${fmt(monday)} bis ${fmt(lastDay)} hast du an ${days} ${days === 1 ? "Tag" : "Tagen"} gearbeitet, ${shifts.length} ${shifts.length === 1 ? "Schicht" : "Schichten"} insgesamt.`,
       ctaLabel: `${BRAND.name} öffnen`,
-      ctaHref: process.env.NEXT_PUBLIC_APP_URL ? `${process.env.NEXT_PUBLIC_APP_URL}/app` : undefined,
+      ctaHref: `${appBaseUrl()}/app`,
     }),
   });
   if (!sent) {

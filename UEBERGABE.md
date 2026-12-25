@@ -205,3 +205,9 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 
 - Startseite: Foto mit Aufgabenliste zum Anklicken (`SiteLive`, nach dem Bento). Gebäudereinigung: Abschnitt „Du planst heute mit einem anderen Tool?" auf Stefans Wunsch entfernt, letzter Abschnitt ist jetzt das normale Banner.
 - Dunkel: Fußzeile ohne eigenen Kasten, „Code"-Button nicht mehr schwarz. Ablauf: Text in jeder Box mittig, beide Hälften gleich. Zeichen-Kacheln überall ein Grünton. Funktionen-H1 mit App-Symbol vor „App". H1 auf allen Seiten enger (−0,038em).
+
+## 25.12.2026, 16:30 Uhr — v437 ist live; danach nur lokal
+
+- Live seit v437: alles bis einschließlich DACH-Punktkarte, Fragen-Eingabefeld mittig, neues Bento-Foto.
+- Lokal: Startseite Abschnittsabstände gleich (`--abschnitt`), Foto-Abschnitt mit Kopf über dem Bild und ohne Hinweistext; Haupt-Buttons im Hero in Limette; Limette im Marken-Verlauf (`verlauf.css`, nur Web) und in getönten Flächen; Anmelden/Registrieren mit Limette; App-Symbol in der Hero-Bühne (führt zu `APPSTORE_URL`, solange keine echte Adresse gesetzt ist auf /download); `.nz-tx` eingerückt; eigene Sprechblase immer weiß.
+- `appBaseUrl()` behandelt eine vercel.app-Adresse wie „nicht gesetzt" → überall stundello.de (Konnektoren-Seite, MCP-Adresse, Mail-Links). Sauberer: in Vercel `NEXT_PUBLIC_APP_URL` auf https://www.stundello.de setzen. `src/lib/oauth.ts` (Google/Apple-Rückadresse) bewusst nicht angefasst.

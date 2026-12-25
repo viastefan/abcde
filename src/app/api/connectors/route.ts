@@ -6,6 +6,7 @@
  * fremde KI ausliefern. Jede Änderung steht im Audit-Log und in der
  * Protokoll-Kette — Schlüsselwerte selbst werden NIE protokolliert.
  */
+import { appBaseUrl } from "@/lib/appurl";
 import { NextResponse } from "next/server";
 import { SCHIFTA_EXTERNAL_MASTER_PROMPT, EXTERNAL_MASTER_PROMPT_VERSION } from "@/lib/ai/external-master-prompt";
 import { recordAudit } from "@/lib/audit";
@@ -39,7 +40,7 @@ export async function GET(req: Request) {
   const tokens = company ? await listApiTokens(company.id) : [];
   const byok = await byokStatus(me.email);
   const aiKey = await resolveAiKey(me.email);
-  const origin = process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin;
+  const origin = appBaseUrl();
   return NextResponse.json({
     company: company ? { id: company.id, name: company.name } : null,
     mcpUrl: `${origin.replace(/\/$/, "")}/api/mcp`,
