@@ -53,3 +53,16 @@ html .au-root.au-root .au-primary:hover { background: #bfe95f !important; }
 html .au-root.au-root .au-field input { border-radius: 14px !important; height: 52px !important; }
 html .au-root.au-root .au-field input:focus { outline: none !important; box-shadow: 0 0 0 2px #0e9f6e !important; }
 html.dark .au-root.au-root .au-field input:focus { box-shadow: 0 0 0 2px #c9f26b !important; }
+
+/* Anmelden, Code-Schritt und Bühne (25.12.2026, 18 Uhr): alles im neuen Grün */
+html .au-root.au-root .au-otp-box { border-radius: 14px !important; }
+html .au-root.au-root .au-otp-box.is-caret { box-shadow: 0 0 0 2px #0e9f6e !important; background: #fff !important; }
+html.dark .au-root.au-root .au-otp-box.is-caret { box-shadow: 0 0 0 2px #c9f26b !important; background: rgb(255 255 255 / .08) !important; }
+html .au-root.au-root .au-otp-box.is-filled { box-shadow: inset 0 0 0 2px rgb(14 159 110 / .35) !important; }
+html .au-root.au-root .au-steps i.is-on { background: #0e9f6e !important; }
+html.dark .au-root.au-root .au-steps i.is-on { background: #c9f26b !important; }
+html .au-root.au-root .lm-btn { background: #c9f26b !important; color: #0f2e1c !important; }
+html .au-root.au-root .lm-btn.is-done { background: #0e9f6e !important; color: #fff !important; }
+html .au-root.au-root .au-secondary { border-radius: 12px !important; }
+html .au-root.au-root .au-primary { border-radius: 12px !important; }
+html.dark .au-root.au-root.au-root .au-primary, html.dark .auth-stage.au-root .au-primary { background: #c9f26b !important; color: #0f2e1c !important; }

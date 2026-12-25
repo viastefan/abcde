@@ -9577,3 +9577,7 @@ html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#__
 html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope header.site-head .site-menu > .smx-suche input { background: transparent !important; color: #fff !important; }
 /* Docs: oben mobil nicht so viel Luft */
 @media (max-width: 700px) { html:not(#_):not(#__) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main:is(.dn-koll, .dn-home, .dn-art) { padding-top: 84px !important; } }
+
+/* Nello-Kugel im Kopf des Nello-Abschnitts: steht frei über dem Kasten, nie davor */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .av2-kopf { margin-bottom: clamp(96px, 9vw, 128px) !important; }
+@media (max-width: 860px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .av2-kopf { margin-bottom: 104px !important; } }
