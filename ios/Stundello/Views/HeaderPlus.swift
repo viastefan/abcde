@@ -374,7 +374,8 @@ struct AvatarToolbar: ToolbarContent {
 struct AvatarButton: View {
     @EnvironmentObject private var state: AppState
     private var moreTab: Int { state.lens == .client ? 2 : 4 }
-    private var withNello: Bool { state.lens != .client && state.company?.company?.mine == "ultra" }
+    /// Nello steht nicht mehr am Profilbild (Stefan, 25.12.2026, 18:06: „Aven rausmachen beim Profilbild"). Erreichbar bleibt Nello über das Plus und das Hochziehen.
+    private var withNello: Bool { false }
 
     var body: some View {
         HStack(spacing: -8) {

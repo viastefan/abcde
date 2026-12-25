@@ -141,11 +141,11 @@ extension Font {
     /// heavy steht jetzt etwa bei bold, bold bei semibold, semibold knapp über medium, medium zwischen regular und medium.
     private static func calm(_ weight: Font.Weight) -> UIFont.Weight {
         switch weight {
-        case .black: return UIFont.Weight(rawValue: 0.46)
-        case .heavy: return UIFont.Weight(rawValue: 0.40)
-        case .bold: return UIFont.Weight(rawValue: 0.31)
-        case .semibold: return UIFont.Weight(rawValue: 0.25)
-        case .medium: return UIFont.Weight(rawValue: 0.17)
+        case .black: return UIFont.Weight(rawValue: 0.42)
+        case .heavy: return UIFont.Weight(rawValue: 0.36)
+        case .bold: return UIFont.Weight(rawValue: 0.28)
+        case .semibold: return UIFont.Weight(rawValue: 0.22)
+        case .medium: return UIFont.Weight(rawValue: 0.14)
         case .light: return .light
         case .thin: return .thin
         case .ultraLight: return .ultraLight

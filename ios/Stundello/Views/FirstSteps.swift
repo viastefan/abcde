@@ -7,6 +7,7 @@ struct QuickAccessStrip: View {
     let isLead: Bool
     /// Als graue Liste wie die Zeilen darunter (Mehr-Reiter), statt als Leiste (Stefan, 23.12.2026).
     var asList = false
+    @State private var showAll = false
     /// In der Liste weglassen, was dort ohnehin als eigene Zeile steht.
     var skip: Set<String> = []
     @EnvironmentObject private var state: AppState
@@ -34,11 +35,25 @@ struct QuickAccessStrip: View {
     var body: some View {
         Group {
             if asList {
+                // Nicht mehr alle auf einmal (Stefan, 25.12.2026, 18:06: „Schnellzugriffe sind zu viel"): die ersten fünf,
+                // der Rest klappt mit „Alle anzeigen" auf. Nichts ist weg.
+                let rows = entries.filter { !skip.contains($0.0) }
                 Card(padding: 8) {
                     VStack(spacing: 0) {
-                        ForEach(entries.filter { !skip.contains($0.0) }, id: \.0) { e in
+                        ForEach(showAll || rows.count <= 6 ? rows : Array(rows.prefix(5)), id: \.0) { e in
                             Button { Haptics.tap(); if e.0 == "nachtrag" { correcting = true } else { target = e.0 } } label: {
                                 RowLabel(symbol: "", title: e.2, showsChevron: true, image: e.1).padding(.horizontal, 12)
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                        if rows.count > 6 {
+                            Button { Haptics.tap(); withAnimation(.schifta) { showAll.toggle() } } label: {
+                                HStack(spacing: 6) {
+                                    Text(showAll ? T("Weniger anzeigen") : T("Alle anzeigen")).font(Typo.rowSmall.weight(.semibold)).foregroundStyle(Palette.link)
+                                    Image(systemName: showAll ? "chevron.up" : "chevron.down").font(.mark(12, .heavy)).foregroundStyle(Palette.link)
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(.horizontal, 12).frame(minHeight: 48).contentShape(Rectangle())
                             }
                             .buttonStyle(PressStyle())
                         }

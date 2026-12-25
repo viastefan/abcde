@@ -542,10 +542,10 @@ struct ShiftCard: View {
         let shape = RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
         // Die Farbe des Objekts bleibt erkennbar (Stefan, 19.12.2026, 20:49 Uhr): ein zarter Verlauf über die ganze Karte
         // plus der Schein in der Ecke, dezent genug, dass dunkle Schrift überall gut lesbar bleibt.
+        // 25.12.2026, 18:06 (Stefan: „der erste Container gefällt mir gar nicht mit den Farben"): keine Tönung mehr.
+        // Ruhige neutrale Fläche; läuft die Schicht, trägt nur der Rand das Grün. Die Objektfarbe bleibt am Bild.
         return shape.fill(inset ? Palette.lift : Palette.surface)
-            .overlay(LinearGradient(colors: [c.opacity(live ? 0.13 : 0.10), c.opacity(0.02)], startPoint: .topTrailing, endPoint: .bottomLeading).clipShape(shape))
-            .overlay(RadialGradient(colors: [c.opacity(live ? 0.30 : 0.22), .clear], center: .topTrailing, startRadius: 0, endRadius: 320).clipShape(shape))
-            .overlay(shape.strokeBorder(c.opacity(live ? (paused ? 0.3 : 0.72) : 0), lineWidth: 2))
+            .overlay(shape.strokeBorder(Palette.link.opacity(live ? (paused ? 0.3 : 0.7) : 0), lineWidth: 2))
     }
 
     var body: some View {
@@ -586,7 +586,7 @@ struct ShiftCard: View {
                 if let n = targetName { SitePhotoBadge(name: n, size: 66, onColor: false, mark: true) }
                 VStack(alignment: .leading, spacing: 2) {
                     if upcoming != nil {
-                        Text(T("Nächste Schicht")).font(.pt(13, .heavy)).textCase(.uppercase).tracking(0.4).foregroundStyle(accent).lineLimit(1)
+                        Text(T("Nächste Schicht")).font(.pt(13, .heavy)).textCase(.uppercase).tracking(0.4).foregroundStyle(Palette.soft).lineLimit(1)
                     }
                     Text(targetName ?? T("Keine Schicht geplant"))
                         .font(.pt(24, .heavy).leading(.tight)).tracking(-0.5)

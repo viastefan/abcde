@@ -183,11 +183,24 @@ struct RoomsSection: View {
                 HStack(spacing: 8) {
                     TextField(T("Raum hinzufügen"), text: $adding).font(Typo.body).foregroundStyle(Palette.ink).submitLabel(.done).onSubmit(add)
                         .padding(.horizontal, 18).frame(height: 52).background(Palette.surface, in: Capsule())
-                    Button { if adding.isEmpty { walk = true } else { add() } } label: {
-                        Text(adding.isEmpty ? T("Abend-Rundgang") : T("Hinzufügen")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 18).frame(height: 52).background(Palette.action, in: Capsule())
+                    // Die Taste hieß bei leerem Feld „Abend-Rundgang" und startete ihn (Stefan, 25.12.2026: „warum steht da Abend-Rundgang").
+                    // Jetzt fügt sie nur noch hinzu; der Rundgang hat darunter seine eigene Zeile.
+                    Button { add() } label: {
+                        Text(T("Hinzufügen")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 18).frame(height: 52).background(Palette.action, in: Capsule())
                     }
-                    .buttonStyle(PressStyle()).disabled(model.busy)
+                    .buttonStyle(PressStyle()).disabled(model.busy || adding.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .opacity(adding.trimmingCharacters(in: .whitespaces).isEmpty ? 0.45 : 1)
                 }
+                Button { Haptics.tap(); walk = true } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "camera.viewfinder").font(.mark(16, .semibold))
+                        Text(T("Räume per Abend-Rundgang erfassen")).font(Typo.small.weight(.semibold))
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
+                    }
+                    .foregroundStyle(Palette.link).padding(.horizontal, 6).frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle()).disabled(model.busy)
             }
         }
     }
