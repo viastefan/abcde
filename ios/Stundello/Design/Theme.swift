@@ -121,6 +121,13 @@ extension Font {
     static func pt(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
         Font(UIFont.systemFont(ofSize: grown(size, size >= 26 ? 1.3 : 1.6), weight: calm(weight)))
     }
+    /// Feste Größe ohne Mitwachsen, aber mit denselben Stärken wie `.pt` (Stefan, 25.12.2026, 18:12: „dieses Font weight
+    /// auf alle Titel in der App"): für Stellen, die vorher die nackte Systemschrift nahmen (Uhr, Kürzel im Bild, kleine Marken).
+    static func fixed(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        Font(UIFont.systemFont(ofSize: size, weight: calm(weight)))
+    }
+    /// Stärke eines Titels als UIKit-Wert, für die Titel der Navigationsleiste.
+    static func titleWeight(_ weight: Font.Weight) -> UIFont.Weight { calm(weight) }
     /// Zeichen (Stefan, 25.12.2026: „ein wenig kleiner, wie bei Claude, aber minimal dicker, überall"):
     /// rund 7 % kleiner, die dünnen Stufen einen Hauch kräftiger. Kräftige Stufen bleiben, wie sie sind.
     static func mark(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {

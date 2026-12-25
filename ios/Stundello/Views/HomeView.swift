@@ -748,7 +748,7 @@ struct ShiftCard: View {
                     .foregroundStyle(Palette.soft)
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     Text(Fmt.clock(ms: shift.netMs(now: context.date)))
-                        .font(.system(size: timerSize, weight: .heavy))
+                        .font(.fixed(timerSize, .heavy))
                         .monospacedDigit()
                         .foregroundStyle(Palette.ink.opacity(paused ? 0.42 : 1))
                         .minimumScaleFactor(0.6)
@@ -1056,7 +1056,7 @@ struct PlanCard: View {
                         Label {
                             Text(label).font(Typo.body).foregroundStyle(Palette.soft)
                         } icon: {
-                            Image(systemName: "mappin.and.ellipse").font(.system(size: 12, weight: .semibold)).foregroundStyle(tint)
+                            Image(systemName: "mappin.and.ellipse").font(.fixed(12, .semibold)).foregroundStyle(tint)
                         }
                     }
                     if let note = entry.note, !note.isEmpty {

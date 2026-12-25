@@ -132,7 +132,7 @@ struct ShiftEventsList: View {
                 ForEach(Array(marks.enumerated()), id: \.offset) { _, m in
                     if let t = when(m.at) {
                         let x: CGFloat = min(geo.size.width - 13, max(13, geo.size.width * CGFloat(t.timeIntervalSince(start ?? t) / total)))
-                        Image(systemName: symbol(m.kind)).font(.system(size: 11, weight: .heavy)).foregroundStyle(m.tone)
+                        Image(systemName: symbol(m.kind)).font(.fixed(11, .heavy)).foregroundStyle(m.tone)
                             .frame(width: 26, height: 26).background(.white, in: Circle()).shadow(color: .black.opacity(0.2), radius: 4, y: 2)
                             .position(x: x, y: 0).opacity(grown ? 1 : 0)
                     }
@@ -160,10 +160,10 @@ struct ShiftEventsList: View {
             if p.pause { shape.fill(tint.opacity(0.2)) }
             else { shape.fill(LinearGradient(colors: [tint.opacity(0.82), tint], startPoint: .topLeading, endPoint: .bottomTrailing)) }
             if width > 52 {
-                Text(short(p.minutes)).font(.system(size: 15, weight: .heavy)).monospacedDigit()
+                Text(short(p.minutes)).font(.fixed(15, .heavy)).monospacedDigit()
                     .foregroundStyle(p.pause ? tint : .white).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 6)
             } else if p.pause && width > 20 {
-                Image(systemName: "cup.and.saucer.fill").font(.system(size: 11, weight: .bold)).foregroundStyle(tint)
+                Image(systemName: "cup.and.saucer.fill").font(.fixed(11, .bold)).foregroundStyle(tint)
             }
         }
         .frame(height: 52)
@@ -175,7 +175,7 @@ struct ShiftEventsList: View {
                 AsyncImage(url: p) { $0.image?.resizable().scaledToFill() }
                     .frame(width: 48, height: 48).background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
             } else {
-                Image(systemName: symbol(e.kind)).font(.system(size: 17, weight: .bold)).foregroundStyle(e.tone)
+                Image(systemName: symbol(e.kind)).font(.fixed(17, .bold)).foregroundStyle(e.tone)
                     .frame(width: 48, height: 48).background(e.tone.opacity(0.14), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
             }
             VStack(alignment: .leading, spacing: 1) {

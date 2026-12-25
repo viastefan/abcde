@@ -193,7 +193,7 @@ struct PassTick: View {
     let on: Bool
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: "checkmark").font(.system(size: 12, weight: .heavy)).foregroundStyle(on ? Palette.startGlyph : .clear)
+            Image(systemName: "checkmark").font(.fixed(12, .heavy)).foregroundStyle(on ? Palette.startGlyph : .clear)
                 .frame(width: 26, height: 26).background(on ? Palette.action : Palette.lift, in: Circle())
             Text(text).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
             Spacer(minLength: 0)

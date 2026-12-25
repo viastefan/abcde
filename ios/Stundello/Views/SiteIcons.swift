@@ -132,7 +132,7 @@ struct SiteBadge: View {
         let k = store.kind(for: name)
         let c = store.color(for: name)
         Image(systemName: k.symbol)
-            .font(.system(size: size * 0.46, weight: .bold))
+            .font(.fixed(size * 0.46, .bold))
             .foregroundStyle(onColor ? c : .white)
             .frame(width: size, height: size)
             .background(

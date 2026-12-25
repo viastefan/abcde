@@ -8,6 +8,13 @@ struct StundelloApp: App {
 
     @AppStorage(IconStyle.key) private var icons3D = false
 
+    init() {
+        // Titel der Navigationsleiste in derselben Stärke wie alle Titel der App (Stefan, 25.12.2026, 18:12).
+        let bar = UINavigationBar.appearance()
+        bar.titleTextAttributes = [.font: UIFont.systemFont(ofSize: 17, weight: Font.titleWeight(.semibold))]
+        bar.largeTitleTextAttributes = [.font: UIFont.systemFont(ofSize: 34, weight: Font.titleWeight(.heavy))]
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()

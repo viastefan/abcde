@@ -254,7 +254,7 @@ struct BigSiteIcon: View {
         ZStack {
             Color(hex: color)
             LinearGradient(colors: [.white.opacity(0.2), .clear], startPoint: .topLeading, endPoint: .bottomTrailing)
-            Image(systemName: symbol).font(.system(size: size, weight: .bold)).foregroundStyle(.white)
+            Image(systemName: symbol).font(.fixed(size, .bold)).foregroundStyle(.white)
         }
     }
 }

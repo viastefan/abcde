@@ -201,7 +201,7 @@ struct HeadIcon: View {
     let name: String
     init(_ name: String) { self.name = name }
     var body: some View {
-        let icon = Image(systemName: name).font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.ink)
+        let icon = Image(systemName: name).font(.fixed(17, .bold)).foregroundStyle(Palette.ink)
         if #available(iOS 26.0, *) { icon.frame(width: 28, height: 28).contentShape(Circle()) }
         else { icon.frame(width: 44, height: 44).background(.ultraThinMaterial, in: Circle()).contentShape(Circle()) }
     }
@@ -212,7 +212,7 @@ struct HeadDisc: View {
     let name: String
     init(_ name: String) { self.name = name }
     var body: some View {
-        let icon = Image(systemName: name).font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).contentShape(Circle())
+        let icon = Image(systemName: name).font(.fixed(17, .bold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).contentShape(Circle())
         if #available(iOS 26.0, *) { icon.glassEffect(.regular.interactive(), in: .circle) }
         else { icon.background(.ultraThinMaterial, in: Circle()) }
     }
@@ -308,7 +308,7 @@ struct Avatar: View {
     private var fallback: some View {
         // Kleine Kreise zeigen einen Buchstaben, zwei liefen über den Rand.
         Text(size < 34 ? String(initials.prefix(1)) : initials)
-            .font(.system(size: size < 34 ? size * 0.46 : max(14, size * 0.36), weight: .bold))
+            .font(.fixed(size < 34 ? size * 0.46 : max(14, size * 0.36), .bold))
             // Initialen in der gewählten Farbe der App. Ohne eigene Farbe ruhig: auf Weiß grau, auf grauen Karten weiß (Stefan, 16.12.2026).
             .foregroundStyle(Palette.isPlain ? Palette.ink : Palette.startGlyph)
             .frame(width: size, height: size)

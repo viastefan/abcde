@@ -149,7 +149,7 @@ struct MatchRing: View {
         ZStack {
             Circle().stroke(c.opacity(0.18), lineWidth: size * 0.08)
             Circle().trim(from: 0, to: shown).stroke(c, style: StrokeStyle(lineWidth: size * 0.08, lineCap: .round)).rotationEffect(.degrees(-90))
-            Text("\(score)").font(.system(size: size * 0.32, weight: .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
+            Text("\(score)").font(.fixed(size * 0.32, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
         }
         .padding(size * 0.04).frame(width: size, height: size)
         .onAppear { withAnimation(.easeOut(duration: 0.7)) { shown = CGFloat(score) / 100 } }

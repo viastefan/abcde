@@ -35,7 +35,7 @@ struct PrioTag: View {
     let index: Int
     var size: CGFloat = 40
     var body: some View {
-        Text(RoomPriority.letter(index)).font(.system(size: size * 0.5, weight: .heavy)).foregroundStyle(.white)
+        Text(RoomPriority.letter(index)).font(.fixed(size * 0.5, .heavy)).foregroundStyle(.white)
             .frame(width: size, height: size)
             .background(RoomPriority.color(index).gradient, in: RoundedRectangle(cornerRadius: size * 0.32, style: .continuous))
             .accessibilityLabel(T("Priorität %@", RoomPriority.letter(index)))
