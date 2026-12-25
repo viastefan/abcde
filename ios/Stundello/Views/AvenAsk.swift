@@ -296,7 +296,7 @@ struct AvenAskSheet: View {
     private var presence: some View {
         HStack(spacing: 14) {
             AvenIris(size: 38, count: 260, mood: mood, morphs: false)
-            if thinking { ShimmerText(text: T("Aven denkt …")).transition(.opacity) }
+            if thinking { ShimmerText(text: T("Nello denkt …")).transition(.opacity) }
         }
         .frame(height: 44)
         .animation(.schifta, value: thinking)
@@ -376,7 +376,7 @@ struct AvenAskSheet: View {
                     }
                     .disabled(images.count >= Self.most || thinking)
                     .accessibilityLabel(T("Foto oder Datei anhängen"))
-                    TextField(T("Frag Aven …"), text: $input, axis: .vertical).lineLimit(1...5).focused($focused)
+                    TextField(T("Frag Nello …"), text: $input, axis: .vertical).lineLimit(1...5).focused($focused)
                         .font(.pt(18, .medium)).frame(minHeight: 42)
                     Button { if thinking { stop() } else if canSend { send(input) } else { focused = false; talkOpen = true } } label: {
                         Image(systemName: thinking ? "stop.fill" : canSend ? "arrow.up" : "waveform")
@@ -386,7 +386,7 @@ struct AvenAskSheet: View {
                             .background(Palette.action, in: Circle())
                     }
                     .buttonStyle(PressStyle())
-                    .accessibilityLabel(thinking ? T("Anhalten") : canSend ? T("Senden") : T("Mit Aven sprechen"))
+                    .accessibilityLabel(thinking ? T("Anhalten") : canSend ? T("Senden") : T("Mit Nello sprechen"))
                 }
             }
             .padding(8)

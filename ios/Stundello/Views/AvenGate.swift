@@ -53,7 +53,7 @@ struct AvenPullHost: View {
                     AvenIris(size: 130, mood: gate.armed ? .speaking : .idle, morphs: false, progress: p)
                         .scaleEffect(0.6 + 0.4 * p + (gate.armed ? 0.08 : 0))
                         .animation(.spring(response: 0.3, dampingFraction: 0.5), value: gate.armed)
-                    Text(gate.armed ? T("Loslassen für Aven") : T("Weiter hochziehen"))
+                    Text(gate.armed ? T("Loslassen für Nello") : T("Weiter hochziehen"))
                         .font(.pt(20, .heavy)).tracking(-0.4)
                         .foregroundStyle(gate.armed ? Palette.ink : Palette.soft)
                         .contentTransition(.opacity)

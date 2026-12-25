@@ -38,7 +38,7 @@ struct PlusMenu: View {
         } else if state.lens != .client {
             // Das Menü des Systems statt eines Blatts von unten (Stefan, 16.12.2026, 15:07 Uhr).
             Menu {
-                Button { state.avenDraft = nil; aven = true } label: { avenLabel(T("Mit Aven besprechen")) }
+                Button { state.avenDraft = nil; aven = true } label: { avenLabel(T("Mit Nello besprechen")) }
                 Section { ForEach(order) { entry($0) } }
             } label: {
                 HeadIcon("plus")
@@ -78,7 +78,7 @@ struct PlusMenu: View {
             case .absence: Label(T("Abwesenheit"), systemImage: "airplane")
             case .material: Label(T("Material"), systemImage: "shippingbox")
             case .message: Label(T("Nachricht"), systemImage: "bubble.left")
-            case .ai: avenLabel(T("Aven"))
+            case .ai: avenLabel(T("Nello"))
             }
         }
     }
@@ -87,7 +87,7 @@ struct PlusMenu: View {
     private var siteMenu: some View {
         Menu {
             Button { state.noteTarget = .site } label: { Label(T("Neues Objekt"), systemImage: "building.2") }
-            Button { state.noteTarget = .siteAven } label: { avenLabel(T("Mit Aven anlegen")) }
+            Button { state.noteTarget = .siteAven } label: { avenLabel(T("Mit Nello anlegen")) }
             Section(T("Importieren")) {
                 Button { state.noteTarget = .importSites } label: { Label(T("Aus anderer App oder Excel"), systemImage: "square.and.arrow.down") }
                 Button { state.noteTarget = .connectors } label: { Label(T("Über Claude oder ChatGPT"), systemImage: "link") }

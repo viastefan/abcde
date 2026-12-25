@@ -86,7 +86,7 @@ final class AvenDictation: ObservableObject {
             req.shouldReportPartialResults = true
             req.addsPunctuation = true
             req.taskHint = .dictation
-            req.contextualStrings = hints + ["Aven", "Stundello", "abschicken"]
+            req.contextualStrings = hints + ["Nello", "Stundello", "abschicken"]
             request = req
             let input = engine.inputNode
             let format = input.outputFormat(forBus: 0)
@@ -227,7 +227,7 @@ struct AvenTalkBox<Lead: View>: View {
             Button { speak() } label: {
                 AvenIris(size: 40, mood: busy ? .thinking : .idle).allowsHitTesting(false).frame(width: 44, height: 44).contentShape(Circle())
             }
-            .buttonStyle(PressStyle()).disabled(busy).accessibilityLabel(T("Mit Aven sprechen"))
+            .buttonStyle(PressStyle()).disabled(busy).accessibilityLabel(T("Mit Nello sprechen"))
             // Eigener Beispieltext hinter dem Feld: mit dem von Apple steht der Cursor bei
             // mehrzeiligen Feldern über der Schrift. Deshalb auch nie mehr als eine Zeile Mindesthöhe.
             ZStack(alignment: .topLeading) {

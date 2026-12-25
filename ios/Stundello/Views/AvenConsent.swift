@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Was Aven verschickt, in einem Satz. Steht in der Karte und in „Mehr" gleich.
 private var consentText: String {
-    T("Für freie Antworten nutzt Aven ein Sprachmodell von Anthropic. Es bekommt deine Frage, deine Anhänge und die nötigen Daten deiner Firma. Ohne Erlaubnis antwortet Aven mit festen Regeln.")
+    T("Für freie Antworten nutzt Nello ein Sprachmodell von Anthropic. Es bekommt deine Frage, deine Anhänge und die nötigen Daten deiner Firma. Ohne Erlaubnis antwortet Nello mit festen Regeln.")
 }
 
 /// Erst fragen, dann schicken (16.12.2026): einmal erlauben, bevor das Sprachmodell etwas bekommt.
@@ -14,7 +14,7 @@ struct AvenConsentCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(T("Darf Aven mitdenken?")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+            Text(T("Darf Nello mitdenken?")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
             Text(consentText).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             Link(T("Datenschutz lesen"), destination: AppConfig.privacyURL).font(Typo.strong).foregroundStyle(Palette.link)
                 .frame(minHeight: 44)
@@ -62,7 +62,7 @@ struct AvenConsentToggle: View {
             Toggle(isOn: Binding(get: { on }, set: { set($0) })) {
                 HStack(spacing: 14) {
                     Image("i3d-kontrolle").resizable().scaledToFit().frame(width: 30, height: 30)
-                    Text(T("Aven darf das Sprachmodell nutzen")).font(Typo.row).foregroundStyle(Palette.ink)
+                    Text(T("Nello darf das Sprachmodell nutzen")).font(Typo.row).foregroundStyle(Palette.ink)
                 }
             }
             .tint(Palette.switchOn).disabled(!loaded)

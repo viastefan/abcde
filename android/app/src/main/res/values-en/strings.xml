@@ -14,9 +14,9 @@
     <string name="copied">Copied</string>
     <string name="open">Open</string>
     <string name="remove">Remove</string>
-    <string name="group_ai">Aven and AI</string>
-    <string name="aven_ask">Ask Aven</string>
-    <string name="aven_placeholder">Ask Aven</string>
+    <string name="group_ai">Nello and AI</string>
+    <string name="aven_ask">Ask Nello</string>
+    <string name="aven_placeholder">Ask Nello</string>
     <string name="aven_hello">What is on?</string>
     <string name="aven_hello_2">Just ask.</string>
     <string name="aven_idea_who">Who is working where today?</string>
@@ -26,7 +26,7 @@
     <string name="aven_idea_todo">What do I have to do today?</string>
     <string name="aven_idea_hours">How many hours do I have this month?</string>
     <string name="aven_new">New conversation</string>
-    <string name="aven_new_text">The conversation with Aven disappears from this device.</string>
+    <string name="aven_new_text">The conversation with Nello disappears from this device.</string>
     <string name="aven_new_yes">Start again</string>
     <string name="aven_attached">%1$d attached</string>
     <string name="aven_read_this">Have a look at this.</string>
@@ -37,8 +37,8 @@
     <string name="aven_reported_short">Reported</string>
     <string name="aven_reported">Thank you. We will look at the answer.</string>
     <string name="aven_do">Carry out</string>
-    <string name="aven_consent_title">May Aven think along?</string>
-    <string name="aven_consent_text">For free answers Aven uses a language model from Anthropic. It receives your question, your attachments and the company data it needs. Without permission Aven answers with fixed rules.</string>
+    <string name="aven_consent_title">May Nello think along?</string>
+    <string name="aven_consent_text">For free answers Nello uses a language model from Anthropic. It receives your question, your attachments and the company data it needs. Without permission Nello answers with fixed rules.</string>
     <string name="aven_privacy">Read privacy policy</string>
     <string name="aven_allow">Allow</string>
     <string name="aven_later">Not now</string>

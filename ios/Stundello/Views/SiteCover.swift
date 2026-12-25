@@ -102,7 +102,7 @@ struct SiteCover: View {
     var body: some View {
         Menu {
             Button { Task { await search(next: fromAven) } } label: {
-                Text(fromAven ? T("Anderes Bild von Aven") : T("Aven sucht ein Bild"))
+                Text(fromAven ? T("Anderes Bild von Nello") : T("Nello sucht ein Bild"))
             }
             Divider()
             Button { camera = true } label: { Label(T("Foto aufnehmen"), systemImage: "camera") }

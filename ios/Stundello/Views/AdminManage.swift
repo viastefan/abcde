@@ -107,7 +107,7 @@ struct SiteEditorSheet: View {
             if existing == nil, !addressFocus {
                 if telling { avenBox } else {
                     HStack(spacing: 10) {
-                        quick(T("Mit Aven")) { telling = true; tellFocus = true }
+                        quick(T("Mit Nello")) { telling = true; tellFocus = true }
                         quick(T("Importieren")) { importing = true }
                     }
                 }

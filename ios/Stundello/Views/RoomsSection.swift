@@ -538,7 +538,7 @@ struct EveningWalk: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                (Text(ideas == nil ? T("Einmal durchgehen.") : T("Das schlägt Aven vor.")).foregroundStyle(Palette.ink) + Text(" ") + Text(ideas == nil ? T("Aven sagt, was morgen zuerst dran ist.") : T("Du kannst es danach noch verschieben.")).foregroundStyle(Palette.soft))
+                (Text(ideas == nil ? T("Einmal durchgehen.") : T("Das schlägt Nello vor.")).foregroundStyle(Palette.ink) + Text(" ") + Text(ideas == nil ? T("Nello sagt, was morgen zuerst dran ist.") : T("Du kannst es danach noch verschieben.")).foregroundStyle(Palette.soft))
                     .font(.pt(28, .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
                 if let ideas { proposal(ideas) } else { capture }
                 if let e = model.error { Text(e).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
@@ -597,7 +597,7 @@ struct EveningWalk: View {
                             }
                     }
                 }
-                PrimaryButton(title: model.busy ? T("Aven schaut sich um") : T("Auswerten"), isLoading: model.busy) {
+                PrimaryButton(title: model.busy ? T("Nello schaut sich um") : T("Auswerten"), isLoading: model.busy) {
                     Task { let list = shots.compactMap { PhotoEncoder.dataURL(from: $0, maxSide: 900, quality: 0.7) }; let r = await model.scan(list); withAnimation(.schifta) { ideas = r } }
                 }
             }
