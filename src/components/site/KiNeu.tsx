@@ -134,7 +134,7 @@ export function KiTag() {
   const n = d.momente.length;
   return (
     <section className="kx kx-sec kt">
-      <span className="kt-kugel" aria-hidden><Iris state="idle" size={44} tone="blau" /></span>
+      <span className="kt-kugel" aria-hidden><Iris state="idle" size={44} tone="blau" auftakt /></span>
       <p className="kt-label">{d.label}</p>
       <h2 className="kt-h">{d.h}</h2>
       <div ref={ref} className="kt-liste" style={{ ["--p" as string]: p }}>

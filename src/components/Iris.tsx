@@ -314,6 +314,8 @@ function fitGoals(list: Goal[], size: number): Goal[] {
  * Pfade im 24er-Raster, gefüllt und gestrichen, dann wie ein Wort abgetastet.
  */
 const SHAPES: Record<string, { stroke?: string; fill?: string }> = {
+  /* Das S von Stundello (aus dem Logo nachgezeichnet, 25.12.2026) für den Auftakt. */
+  s: { fill: "M16.65 2.49L15.19 2.00L14.08 2.00L11.65 2.62L10.12 3.25L7.07 4.92L6.03 5.68L5.06 6.86L4.50 8.25L4.43 9.64L4.71 10.68L5.40 11.86L6.51 12.83L7.62 13.32L8.81 13.53L10.96 13.46L9.29 14.08L6.79 14.78L5.89 15.33L4.92 16.44L4.43 17.83L4.57 19.22L5.26 20.54L6.24 21.38L7.56 21.86L9.15 21.93L10.68 21.65L12.35 21.10L14.15 20.33L16.51 19.08L18.11 17.90L19.01 16.72L19.43 15.54L19.50 14.08L19.29 13.18L18.94 12.49L18.25 11.65L17.14 10.89L15.54 10.19L13.94 9.85L12.00 9.78L12.14 9.64L15.61 8.94L16.44 8.67L17.28 8.18L18.04 7.35L18.32 6.79L18.53 5.89L18.39 4.64L17.83 3.53L17.42 3.04Z" },
   pin: { fill: "M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 4a3 3 0 1 1 0 6a3 3 0 0 1 0-6z" },
   check: { stroke: "M4 12.5l5 5L20 6.5" },
   clock: { stroke: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3.5 2" },
@@ -595,6 +597,7 @@ export default function Iris({
   flow = false,
   blast,
   still = false,
+  auftakt = false,
 }: {
   state?: IrisState;
   size?: number;
@@ -616,13 +619,16 @@ export default function Iris({
   blast?: number;
   /** Immer ruhig: ein Standbild ohne jede Bewegung (Stefan, 18.12.2026: Logo im Header nie animieren). */
   still?: boolean;
+  /** Auftakt (Stefan, 25.12.2026): die Punkte bilden zuerst das S von Stundello und schweben dann in die Kugel. */
+  auftakt?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLSpanElement>(null);
   const simRef = useRef<IrisSim | null>(null);
   if (!simRef.current) simRef.current = new IrisSim();
-  const propsRef = useRef({ state, level, spell, tone, size, mini, flow, calm, mono, blast });
-  propsRef.current = { state, level, spell, tone, size, mini, flow, calm, mono, blast };
+  const propsRef = useRef({ state, level, spell, tone, size, mini, flow, calm, mono, blast, auftakt });
+  propsRef.current = { state, level, spell, tone, size, mini, flow, calm, mono, blast, auftakt };
+  const auftaktAb = useRef(0);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -685,7 +691,15 @@ export default function Iris({
     }
 
     const draw = (now: number) => {
-      const { state: st, level: lv0, spell: sp, tone: tn0 } = propsRef.current;
+      const { state: st, level: lv0, spell: sp0, tone: tn0 } = propsRef.current;
+      let sp = sp0;
+      if (!sp && propsRef.current.auftakt) {
+        if (!auftaktAb.current) {
+          const r = canvas.getBoundingClientRect();
+          if (r.bottom > 0 && r.top < window.innerHeight) auftaktAb.current = performance.now();
+        }
+        if (!auftaktAb.current || performance.now() - auftaktAb.current < 1700) sp = "icon:s";
+      }
       // Wörter und Formen aus Punkten sind immer farbig (13.12.2026):
       // die persönliche Palette aus dem Profilbild statt Grau.
       const tn: IrisTone = sp && tn0 === "grau" && !propsRef.current.mini && !propsRef.current.mono ? "farben" : tn0;

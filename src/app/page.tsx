@@ -86,8 +86,8 @@ export default function Home() {
         <div className="welt-kasten"><HeroWelt /></div>
 
 
-        <SiteAven />
         <SiteBento />
+        <SiteAven />
         <SiteLive />
         <SiteVergleich />
         <SiteDaten />

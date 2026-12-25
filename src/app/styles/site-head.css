@@ -9537,3 +9537,43 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .av2-b.av2-ich { color: #fff !important; opacity: 1 !important; -webkit-text-fill-color: #fff !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope .hbn-app { top: 0; left: 0; }
 @media (max-width: 960px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope .hbn-app { top: 73px; left: 12px; } }
+
+/* ── 25.12.2026, 18 Uhr ── Kopf-Stapel: rechts derselbe Rand wie links (mobil läuft Text nicht mehr bis an die Kante) */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main :is(.welt-h, .av2-kopf, .bt-kopf, .vg-h, .nz-h, .nz-tx, .kt-h, .kr-h, .kq4-h, .kmh-h, .skt-h, .sg-in, .sz-h, .lv-kopf,
+  .sbn-sek > h2, .sbn-sek > h2 + p, .fs-all > h2, .ps-regeln > h2, .un-sek:not(.un-ende) > h2, .un-sek:not(.un-ende) > h2 + p,
+  .wx-sek > h2, .wx-sek > h2 + p, .wx-sek-ende > h2, .st-list > h2) { padding-right: var(--kopf-ein) !important; }
+@media (max-width: 700px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main :is(.welt-h, .nz-h, .vg-h, .kt-h, .kr-h, .kq4-h, .kmh-h, .skt-h, .sz-h) { max-width: 100% !important; } }
+
+/* „Passt Stundello?": Blatt und Empfehlung moderner */
+html:not(#_):not(#__):not(#___) .af-box { border-radius: 22px !important; padding: 22px 26px 28px !important; background: radial-gradient(60% 46% at 100% 0%, rgba(201, 242, 107, .5), rgba(201, 242, 107, 0) 70%), radial-gradient(70% 60% at 0% 0%, rgba(14, 159, 110, .16), rgba(14, 159, 110, 0) 70%), #fff !important; }
+html.dark:not(#_):not(#__):not(#___) .af-box { background: radial-gradient(60% 46% at 100% 0%, rgba(201, 242, 107, .16), rgba(201, 242, 107, 0) 70%), #0b2a20 !important; }
+html:not(#_):not(#__):not(#___) .af-bar { left: 26px !important; right: 26px !important; top: 10px !important; height: 4px !important; border-radius: 999px; }
+html:not(#_):not(#__):not(#___) .af-bar i { background: #c9f26b !important; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(15, 46, 28, .12); }
+html:not(#_):not(#__):not(#___) .af-kopf { padding-top: 12px; }
+html:not(#_):not(#__):not(#___) .af-ico { border-radius: 50% !important; }
+html:not(#_):not(#__):not(#___) .af-erg.is-empf { margin-top: 14px; padding: 22px; border-radius: 16px; background: rgba(255, 255, 255, .72); box-shadow: inset 0 0 0 1px rgba(9, 43, 32, .07); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html.dark:not(#_):not(#__):not(#___) .af-erg.is-empf { background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+html:not(#_):not(#__):not(#___) .af-chip { display: inline-flex; align-items: center; height: 26px; margin: 0 0 12px; padding: 0 11px; border-radius: 999px; background: #c9f26b; color: #0f2e1c; font-size: 12.5px; font-weight: 680; opacity: 1; }
+html:not(#_):not(#__):not(#___) .af-erg.is-empf h2 { margin: 0; font-size: clamp(26px, 6.4vw, 34px); line-height: 1.08; letter-spacing: -.035em; }
+html:not(#_):not(#__):not(#___) .af-erg.is-empf .af-text { margin-top: 10px; font-size: 16px; line-height: 24px; font-weight: 480; opacity: .78; }
+html:not(#_):not(#__):not(#___) .af-erg.is-empf .af-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+html:not(#_):not(#__):not(#___) .af-erg.is-empf :is(.af-go, .af-zweit) { display: flex; align-items: center; justify-content: center; height: 48px; padding: 0 14px; border-radius: 12px; font-size: 15px; font-weight: 650; text-align: center; }
+html:not(#_):not(#__):not(#___) .af-erg.is-empf .af-go { background: #c9f26b !important; color: #0f2e1c !important; }
+html:not(#_):not(#__):not(#___) .af-erg.is-empf .af-zweit { background: rgba(9, 43, 32, .06); color: #092b20; }
+html.dark:not(#_):not(#__):not(#___) .af-erg.is-empf .af-zweit { background: rgba(255, 255, 255, .1); color: #fff; }
+@media (max-width: 640px) {
+  html:not(#_):not(#__):not(#___) .af-box { border-radius: 22px 22px 0 0 !important; padding: 20px 18px calc(22px + env(safe-area-inset-bottom, 0px)) !important; }
+  html:not(#_):not(#__):not(#___) .af-bar { left: 18px !important; right: 18px !important; }
+  html:not(#_):not(#__):not(#___) .af-erg.is-empf .af-acts { grid-template-columns: 1fr; }
+}
+
+/* ── Limette in allen Haupt-Buttons (Stefan, 25.12.2026: „das Giftgrün in alle Buttons") ── */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope :is(a.site-btn, button.site-btn, .af-go, a.bg-ink[class*="rounded-full"]:not([class*="h-6"]), button.bg-ink[class*="rounded-full"], .hero-ap-btn.is-dark, .ps-cta, .gr-cta > .is-main) { background: #c9f26b !important; background-image: none !important; color: #0f2e1c !important; box-shadow: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope :is(a.site-btn, button.site-btn, .af-go, a.bg-ink[class*="rounded-full"]:not([class*="h-6"]), button.bg-ink[class*="rounded-full"], .hero-ap-btn.is-dark, .ps-cta, .gr-cta > .is-main):hover { background: #bfe95f !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope :is(a.site-btn, button.site-btn, .af-go, a.bg-ink[class*="rounded-full"]:not([class*="h-6"]), button.bg-ink[class*="rounded-full"], .hero-ap-btn.is-dark, .ps-cta, .gr-cta > .is-main) svg { color: #0f2e1c; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope header.site-head :is(.smx-zu, [aria-expanded="true"].smx-knopf) { background: #c9f26b !important; color: #0f2e1c !important; }
+/* Suche im Menü: dunkel nie schwarz, sondern leicht getönt */
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope header.site-head .site-menu > .smx-suche { background: rgba(255, 255, 255, .08) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07) !important; }
+html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope header.site-head .site-menu > .smx-suche input { background: transparent !important; color: #fff !important; }
+/* Docs: oben mobil nicht so viel Luft */
+@media (max-width: 700px) { html:not(#_):not(#__) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main:is(.dn-koll, .dn-home, .dn-art) { padding-top: 84px !important; } }

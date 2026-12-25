@@ -205,7 +205,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
       <div className="av-in">
         <div className={`av-logo av-p${hand}${knall ? " is-knall" : ""}`} style={{ ["--lg" as string]: `${irisGr}px` }} aria-hidden>
           <span className="av-glow" />
-          <span className="av-core"><Iris state={hand >= 5 ? "idle" : hand >= 4 ? "reasoning" : "generating"} size={irisGr} tone="blau" blast={knall} /></span>
+          <span className="av-core"><Iris state={hand >= 5 ? "idle" : hand >= 4 ? "reasoning" : "generating"} size={irisGr} tone="blau" blast={knall} auftakt /></span>
         </div>
         <h2 className="av-h">
           <span className={`av-hallo${hand >= 4 ? " is-da" : ""}`}>{titel ? t(titel) : t("site.aven.h1")}</span>

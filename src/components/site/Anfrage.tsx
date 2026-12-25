@@ -164,8 +164,8 @@ export default function Anfrage() {
     else if (schritt === 1) inhalt = (<><h2>{L("q2")}</h2><div className="af-ks">{PLAN.map((x) => <Kachel key={x} on={plan === x} onClick={() => { setPlan(x); if (x === "app" && !needs.includes("wechsel")) setNeeds([...needs, "wechsel"]); setTimeout(weiter, 180); }}>{L(x)}</Kachel>)}</div></>);
     else if (schritt === 2) inhalt = (<><h2>{L("q3")}</h2><p className="af-hint">{L("mehr")}</p><div className="af-ks">{NEEDS.map((x) => <Kachel key={x} on={needs.includes(x)} onClick={() => setNeeds(needs.includes(x) ? needs.filter((n) => n !== x) : [...needs, x])}>{L(x)}</Kachel>)}</div><div className="af-acts"><button type="button" className="af-go" disabled={!needs.length} onClick={weiter}>{L("weiter")}</button></div></>);
     else inhalt = (
-      <div className="af-erg">
-        <p className="af-hint">{L("empf")}</p>
+      <div className="af-erg is-empf">
+        <p className="af-hint af-chip">{L("empf")}</p>
         <h2>{L(empfehlung)}</h2>
         <p className="af-text">{empfehlung === "free" ? L("freeP") : empfehlung === "plus" ? L("plusP", { p: TEAM_PREIS_EUR_PRO_PERSON ?? "" }) : L("ultraP", { p: ULTRA_PREIS_EUR_PRO_PERSON ?? "" })}</p>
         <div className="af-acts"><Link href={`/register?von=passt-${empfehlung}`} className="af-go" onClick={() => setOffen(false)}>{L("start")}</Link><button type="button" className="af-zweit" onClick={zuKontakt}>{L("sprechen")}</button></div>
