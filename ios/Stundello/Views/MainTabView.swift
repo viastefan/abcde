@@ -197,12 +197,22 @@ struct FlatTabBar: View {
         .padding(.top, compact ? 4 : 8)
         .padding(.bottom, 2)
         .background {
-            // Weicher Übergang statt Kante: der Inhalt läuft unter der Leiste aus.
-            LinearGradient(stops: [.init(color: Palette.paper.opacity(0), location: 0), .init(color: Palette.paper, location: 0.42)],
-                           startPoint: .top, endPoint: .bottom)
-                .padding(.top, -22)
-                .ignoresSafeArea(edges: .bottom)
-                .allowsHitTesting(false)
+            // Kein Behälter, keine runden Ecken (Stefan, 25.12.2026: „wirklich nach oben verblassen, Liquid Glass wie bei Claude"):
+            // Glas über die ganze Breite, das nach oben stufenlos ausläuft. Der Inhalt scheint unscharf durch und verschwindet weich.
+            ZStack {
+                Rectangle().fill(.ultraThinMaterial)
+                Palette.paper.opacity(0.5)
+            }
+            .mask {
+                LinearGradient(stops: [.init(color: .black.opacity(0), location: 0),
+                                       .init(color: .black.opacity(0.35), location: 0.22),
+                                       .init(color: .black.opacity(0.85), location: 0.5),
+                                       .init(color: .black, location: 0.72)],
+                               startPoint: .top, endPoint: .bottom)
+            }
+            .padding(.top, -56)
+            .ignoresSafeArea(edges: [.bottom, .horizontal])
+            .allowsHitTesting(false)
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.86), value: compact)
         .animation(.spring(response: 0.28, dampingFraction: 0.8), value: state.selectedTab)

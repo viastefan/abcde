@@ -681,7 +681,9 @@ struct SoftScrollEdges: ViewModifier {
     private func edges(_ content: Content) -> some View {
         if #available(iOS 26.0, *) {
             content
-                .scrollEdgeEffectStyle(.soft, for: .bottom)
+                // Unten zeichnet die Leiste ihr Auslaufen selbst (FlatTabBar). Der Systemrand legte dort eine
+                // eigene Fläche mit runden Ecken dahinter, das wirkte wie ein Behälter (Stefan, 25.12.2026).
+                .scrollEdgeEffectHidden(true, for: .bottom)
                 .scrollEdgeEffectHidden(true, for: .top)
                 .toolbarBackground(.hidden, for: .navigationBar)
         } else {
