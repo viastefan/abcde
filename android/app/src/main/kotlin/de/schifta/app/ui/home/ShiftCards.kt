@@ -145,11 +145,11 @@ private fun SitePlace(name: String, site: JobSite?, distanceM: Double? = null) {
                     .padding(start = 12.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Filled.LocationOn, contentDescription = null, tint = Color(0xFF0D4A3A), modifier = Modifier.size(20.dp))
+                Icon(Icons.Filled.LocationOn, contentDescription = null, tint = Color(0xFF1B1D1C), modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(
                     if (there) stringResource(R.string.lw_here) else if (far != null) stringResource(R.string.route) + " · " + far else stringResource(R.string.route),
-                    style = MaterialTheme.typography.labelMedium, color = Color(0xFF0D4A3A), maxLines = 1,
+                    style = MaterialTheme.typography.labelMedium, color = Color(0xFF1B1D1C), maxLines = 1,
                 )
             }
         }
