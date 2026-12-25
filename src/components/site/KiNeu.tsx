@@ -55,14 +55,15 @@ export function KiKopf() {
   return (
     <section className="kx kx-kopf kx-kopf-neu">
       <AvenHoeren kopf onLauf={lauf} />
-      <h1 className="kx-hallo">
+      <h1 className={`kx-hallo${spricht ? " is-spricht" : ""}`}>
         <span className={`kx-hallo-w${weg && !spricht ? " is-weg" : ""}`} key={spricht ? hoer.z : i} aria-live="polite">
           {worte.map((w, wi) => (
             <span className="kx-wort" key={wi} style={{ animationDelay: `${wi * 70}ms` }}>{w}{wi < worte.length - 1 ? " " : ""}</span>
           ))}
         </span>
       </h1>
-      <p className="kx-hoer">{t(hoer.an ? "site.ah.hinweis" : "site.ah.an")}</p>
+      {/* Stefan, 25.12.2026: der Text „anhören" ist weg, die Kugel mit dem Abspielzeichen reicht. Nur beim Sprechen steht der Hinweis da. */}
+      {hoer.an && <p className="kx-hoer">{t("site.ah.hinweis")}</p>}
     </section>
   );
 }

@@ -18,7 +18,7 @@ const ASKS: Ask[] = [
 const CREW = [
   { n: "Ana", c: "#1a1916", ink: "#fff" },
   { n: "Jonas", c: "#f1ece3", ink: "#1c1b19" },
-  { n: "Marta", c: "#07a57b", ink: "#fff" },
+  { n: "Marta", c: "#06885d", ink: "#fff" },
   { n: "Ilir", c: "#1c1b19", ink: "#fafafa" },
 ];
 

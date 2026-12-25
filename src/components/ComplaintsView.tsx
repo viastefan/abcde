@@ -130,7 +130,7 @@ export default function ComplaintsView() {
 
   return (
     <section>
-      <PageHero icon="beanstandung" tone="#07a57b" title={t("section.complaints")} text={openCount > 0 ? t(openCount === 1 ? "bst.openOne" : "bst.openMany", { n: openCount }) : t(lead ? "bst.introLead" : "bst.intro")} />
+      <PageHero icon="beanstandung" tone="#06885d" title={t("section.complaints")} text={openCount > 0 ? t(openCount === 1 ? "bst.openOne" : "bst.openMany", { n: openCount }) : t(lead ? "bst.introLead" : "bst.intro")} />
       <div className="mt2">
         <div className="mt2-cart">
           <h3>{t("bst.what")}</h3>

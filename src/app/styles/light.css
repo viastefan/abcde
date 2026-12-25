@@ -5,18 +5,18 @@
 html:not(.dark):root {
   --color-paper: #ffffff;
   --color-paperfix: #ffffff;
-  --color-ink: #0a3227;
-  --color-inkfix: #0a3227;
-  --color-soft: #4e7168;
-  --color-faint: #69847d;
+  --color-ink: #092b20;
+  --color-inkfix: #092b20;
+  --color-soft: #4b6c61;
+  --color-faint: #668078;
   --color-line: #e2eeeb;
   --color-divider: #e9f3f1;
   --color-fill: #f4f8fa;
-  --color-accent: #0a3227;
-  --color-primary: #0a3227;
+  --color-accent: #092b20;
+  --color-primary: #092b20;
   --color-primary-soft: #e9f3f1;
   --color-primary-faint: #f4f8fa;
-  --color-secondary: #4e7168;
+  --color-secondary: #4b6c61;
   --color-secondary-soft: #e9f3f1;
   --color-field: #f4f8fa;
   --pg-card: #f4f8fa;
@@ -65,7 +65,7 @@ html:not(.dark):root .sel-on { background-color: #e2eeeb; }
 
 /* PDF-Kacheln und Anmeldung: gleiche Flächen wie überall. */
 html:not(.dark):root .pdf button, html:not(.dark):root .pdf button:hover { background: #f4f8fa; box-shadow: none; }
-html:not(.dark) .auth-stage.au-root { --au-ground: #ffffff; --au-fill: #f4f8fa; --au-fill-2: #e2eeeb; --au-soft: #4e7168; --au-faint: #86898a; --au-ink: #0a3227; }
+html:not(.dark) .auth-stage.au-root { --au-ground: #ffffff; --au-fill: #f4f8fa; --au-fill-2: #e2eeeb; --au-soft: #4b6c61; --au-faint: #86898a; --au-ink: #092b20; }
 html:not(.dark) .auth-stage .lm-stage { background: #f4f8fa; }
 html:not(.dark):root :is(.ko-areas li:not(.is-add), .ko-note textarea, .ko-note button, .ko-follow) { background: #ffffff; }
 html:not(.dark):root .ko-areas .is-add { box-shadow: inset 0 0 0 2px #e2eeeb; }

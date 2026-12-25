@@ -304,7 +304,7 @@ struct SealCheck: View {
                 .trim(from: 0, to: draw)
                 .stroke(gradient, style: StrokeStyle(lineWidth: size * 0.075, lineCap: .round, lineJoin: .round))
                 .frame(width: w, height: h)
-                .shadow(color: Color(hex: 0x12B886).opacity(glow ? 0.34 : 0), radius: size * 0.09, y: size * 0.035)
+                .shadow(color: Color(hex: 0x0E9F6E).opacity(glow ? 0.34 : 0), radius: size * 0.09, y: size * 0.035)
                 .scaleEffect(rise ? 1 : 0.86)
                 .opacity(rise ? 1 : 0)
         }

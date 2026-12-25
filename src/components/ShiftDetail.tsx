@@ -41,7 +41,7 @@ type Detail = {
 type Act = "krank" | "absage" | "verschieben" | "frage";
 
 const ACTS: { id: Act; icon: string; tone: string }[] = [
-  { id: "krank", icon: "krank", tone: "#07a57b" },
+  { id: "krank", icon: "krank", tone: "#06885d" },
   { id: "absage", icon: "sanduhr", tone: "#b08a3c" },
   { id: "verschieben", icon: "kalender", tone: "#4c74a8" },
   { id: "frage", icon: "chat", tone: "#4f8a6b" },

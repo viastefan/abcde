@@ -14,7 +14,7 @@ const FARBE: Record<UnikatName, [string, string, string]> = {
   kugel: ["#f1c3a0", "#8fa6ee", "#2f49b8"],
   sonne: ["#f0cf9a", "#e8a58e", "#7f8fe0"],
   stufen: ["#c7a0d8", "#6f86e6", "#2a3a8f"],
-  tropfen: ["#a8d0c8", "#6f9bea", "#3d56c4"],
+  tropfen: ["#a4cabe", "#6f9bea", "#3d56c4"],
   fenster: ["#e9d3a8", "#9fb0ee", "#5b6fd6"],
 };
 

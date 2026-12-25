@@ -113,11 +113,11 @@
 .site-scope .hs-tone-1 { background: color-mix(in srgb, #e8f8f4 20%, var(--color-paper)); }
 .site-scope .hs-tone-2 { background: color-mix(in srgb, #F2C94C 18%, var(--color-paper)); }
 .site-scope .hs-tone-3 { background: color-mix(in srgb, var(--color-live) 13%, var(--color-paper)); }
-.site-scope .hs-tone-4 { background: color-mix(in srgb, #0a3227 14%, var(--color-paper)); }
+.site-scope .hs-tone-4 { background: color-mix(in srgb, #092b20 14%, var(--color-paper)); }
 .dark .site-scope .hs-tone-1 { background: color-mix(in srgb, #eef3f5 15%, var(--color-paper)); }
 .dark .site-scope .hs-tone-2 { background: color-mix(in srgb, #F2C94C 10%, var(--color-paper)); }
 .dark .site-scope .hs-tone-3 { background: color-mix(in srgb, var(--color-live-hi) 13%, var(--color-paper)); }
-.dark .site-scope .hs-tone-4 { background: color-mix(in srgb, #061712 26%, var(--color-paper)); }
+.dark .site-scope .hs-tone-4 { background: color-mix(in srgb, #05140f 26%, var(--color-paper)); }
 @media (prefers-reduced-motion: reduce) { .site-scope .hs-tone { transition: none; } }
 
 /* ── Anmelden am Desktop (Stefan, 13.12.2026, 19:02 Uhr): Wortmarke oben

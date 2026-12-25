@@ -62,7 +62,7 @@ export default function AvenHoeren({ gross = false, kopf = false, onLauf }: { gr
       <div className={`ah ${an ? "is-an" : ""}`}>
         {Ton}
         {Kugel}
-        <p key={an ? z || "an" : "ruhe"} className="ah-z" aria-live="polite">{an && z ? t(z) : t("site.ah.an")}</p>
+        <p key={an ? z || "an" : "ruhe"} className="ah-z" aria-live="polite">{an && z ? t(z) : ""}</p>
       </div>
     );
   return (

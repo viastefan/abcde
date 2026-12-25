@@ -79,7 +79,7 @@ export const viewport: Viewport = {
   // ThemeSync setzt danach den exakten Seitengrund der gewählten Ansicht.
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#020b09" },
+    { media: "(prefers-color-scheme: dark)", color: "#020907" },
   ],
   width: "device-width",
   initialScale: 1,

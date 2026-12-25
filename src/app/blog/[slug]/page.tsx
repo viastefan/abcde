@@ -54,7 +54,8 @@ export default async function ArticlePage({ params }: P) {
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden><path d="M8.5 3 4.5 7l4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
               Wissen
             </Link>
-            <p className="bga-meta"><span className="bga-tag">{a.tag}</span><span>{leseMinuten(a)} Min. Lesezeit</span><time dateTime={a.iso}>{a.date}</time></p>
+            <p className="bga-meta"><span className="bga-tag">{a.tag}</span></p>
+            <p className="bga-meta bga-meta-z"><time dateTime={a.iso}>{a.date}</time><i aria-hidden>·</i><span>{leseMinuten(a)} Min. Lesezeit</span></p>
             <h1>{a.title}</h1>
             <p className="bga-lead">{a.text}</p>
           </header>

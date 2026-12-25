@@ -11,8 +11,8 @@ import type { ReactNode } from "react";
 /* ---------- Erscheinungsbild: Mini-Bildschirme ---------- */
 
 type Pal = { bg: string; card: string; ink: string; soft: string; dot: string };
-const LIGHT: Pal = { bg: "#fafafa", card: "#FFFFFF", ink: "#0a3227", soft: "#DDDDDD", dot: "#0a3227" };
-const DARK: Pal = { bg: "#020b09", card: "#102620", ink: "#eef3f5", soft: "#33574d", dot: "#eef3f5" };
+const LIGHT: Pal = { bg: "#fafafa", card: "#FFFFFF", ink: "#092b20", soft: "#DDDDDD", dot: "#092b20" };
+const DARK: Pal = { bg: "#020907", card: "#0f231c", ink: "#eef3f5", soft: "#305246", dot: "#eef3f5" };
 
 function Screen({ pal }: { pal: Pal }) {
   return (

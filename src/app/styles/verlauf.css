@@ -5,15 +5,15 @@
   --st-dark:
     radial-gradient(42% 34% at -13% 96%, rgb(38 207 212 / 0.924) 0%, rgb(38 207 212 / 0.832) 20%, rgb(38 207 212 / 0.573) 40%, rgb(38 207 212 / 0.296) 60%, rgb(38 207 212 / 0.092) 80%, rgb(38 207 212 / 0) 100%),
     radial-gradient(23% 32% at 102% 85%, rgb(61 182 208 / 0.536) 0%, rgb(61 182 208 / 0.483) 20%, rgb(61 182 208 / 0.332) 40%, rgb(61 182 208 / 0.172) 60%, rgb(61 182 208 / 0.054) 80%, rgb(61 182 208 / 0) 100%),
-    radial-gradient(110% 64% at 86% 27%, rgb(0 131 96 / 0.507) 0%, rgb(0 131 96 / 0.456) 20%, rgb(0 131 96 / 0.314) 40%, rgb(0 131 96 / 0.162) 60%, rgb(0 131 96 / 0.051) 80%, rgb(0 131 96 / 0) 100%),
+    radial-gradient(110% 64% at 86% 27%, rgb(0 107 71 / 0.507) 0%, rgb(0 107 71 / 0.456) 20%, rgb(0 107 71 / 0.314) 40%, rgb(0 107 71 / 0.162) 60%, rgb(0 107 71 / 0.051) 80%, rgb(0 107 71 / 0) 100%),
     radial-gradient(27% 40% at 36% 62%, rgb(81 158 196 / 0.674) 0%, rgb(81 158 196 / 0.606) 20%, rgb(81 158 196 / 0.418) 40%, rgb(81 158 196 / 0.216) 60%, rgb(81 158 196 / 0.067) 80%, rgb(81 158 196 / 0) 100%),
     radial-gradient(41% 42% at 55% 76%, rgb(0 205 211 / 0.692) 0%, rgb(0 205 211 / 0.623) 20%, rgb(0 205 211 / 0.429) 40%, rgb(0 205 211 / 0.221) 60%, rgb(0 205 211 / 0.069) 80%, rgb(0 205 211 / 0) 100%),
-    radial-gradient(35% 29% at 3% 75%, rgb(0 123 90 / 0.701) 0%, rgb(0 123 90 / 0.631) 20%, rgb(0 123 90 / 0.435) 40%, rgb(0 123 90 / 0.224) 60%, rgb(0 123 90 / 0.07) 80%, rgb(0 123 90 / 0) 100%),
-    radial-gradient(47% 51% at 92% 55%, rgb(137 252 219 / 0.781) 0%, rgb(137 252 219 / 0.703) 20%, rgb(137 252 219 / 0.484) 40%, rgb(137 252 219 / 0.25) 60%, rgb(137 252 219 / 0.078) 80%, rgb(137 252 219 / 0) 100%),
-    linear-gradient(180deg, rgb(0 36 27) 0%, rgb(1 29 21) 20%, rgb(0 48 35) 40%, rgb(17 89 70) 60%, rgb(16 112 86) 80%, rgb(13 126 96) 100%);
+    radial-gradient(35% 29% at 3% 75%, rgb(0 100 67 / 0.701) 0%, rgb(0 100 67 / 0.631) 20%, rgb(0 100 67 / 0.435) 40%, rgb(0 100 67 / 0.224) 60%, rgb(0 100 67 / 0.07) 80%, rgb(0 100 67 / 0) 100%),
+    radial-gradient(47% 51% at 92% 55%, rgb(128 235 199 / 0.781) 0%, rgb(128 235 199 / 0.703) 20%, rgb(128 235 199 / 0.484) 40%, rgb(128 235 199 / 0.25) 60%, rgb(128 235 199 / 0.078) 80%, rgb(128 235 199 / 0) 100%),
+    linear-gradient(180deg, rgb(0 29 20) 0%, rgb(1 24 16) 20%, rgb(0 39 26) 40%, rgb(15 77 56) 60%, rgb(14 95 68) 80%, rgb(11 106 74) 100%);
   --st-light:
     radial-gradient(19% 22% at 92% 99%, rgb(254 93 25 / 0.018) 0%, rgb(254 93 25 / 0.016) 20%, rgb(254 93 25 / 0.011) 40%, rgb(254 93 25 / 0.006) 60%, rgb(254 93 25 / 0.002) 80%, rgb(254 93 25 / 0) 100%),
-    radial-gradient(48% 53% at -15% 6%, rgb(0 157 116 / 0.192) 0%, rgb(0 157 116 / 0.173) 20%, rgb(0 157 116 / 0.119) 40%, rgb(0 157 116 / 0.061) 60%, rgb(0 157 116 / 0.019) 80%, rgb(0 157 116 / 0) 100%),
+    radial-gradient(48% 53% at -15% 6%, rgb(0 128 85 / 0.192) 0%, rgb(0 128 85 / 0.173) 20%, rgb(0 128 85 / 0.119) 40%, rgb(0 128 85 / 0.061) 60%, rgb(0 128 85 / 0.019) 80%, rgb(0 128 85 / 0) 100%),
     radial-gradient(25% 30% at 35% 105%, rgb(32 127 166 / 0.098) 0%, rgb(32 127 166 / 0.088) 20%, rgb(32 127 166 / 0.061) 40%, rgb(32 127 166 / 0.031) 60%, rgb(32 127 166 / 0.01) 80%, rgb(32 127 166 / 0) 100%),
     radial-gradient(23% 38% at -2% 41%, rgb(138 195 204 / 0.618) 0%, rgb(138 195 204 / 0.556) 20%, rgb(138 195 204 / 0.383) 40%, rgb(138 195 204 / 0.198) 60%, rgb(138 195 204 / 0.062) 80%, rgb(138 195 204 / 0) 100%),
     radial-gradient(71% 73% at 115% 115%, rgb(255 167 120 / 0.056) 0%, rgb(255 167 120 / 0.051) 20%, rgb(255 167 120 / 0.035) 40%, rgb(255 167 120 / 0.018) 60%, rgb(255 167 120 / 0.006) 80%, rgb(255 167 120 / 0) 100%),
@@ -21,21 +21,21 @@
 }
 /* Ab dem zweiten Bildschirm und auf Unterseiten etwas tiefer, damit weiße Schrift überall gut lesbar ist (SiteNav setzt vl-oben). */
 html:has(.site-scope)::before { inset: 0 auto auto 0; width: 100vw; height: 100vh; height: 100lvh; }
-html.dark:has(.site-scope)::after { content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; background: rgb(2 34 26 / .5); transition: opacity .6s ease; }
+html.dark:has(.site-scope)::after { content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; background: rgb(2 28 19 / .5); transition: opacity .6s ease; }
 html.dark.vl-oben:has(.site-scope)::after { opacity: 0; }
-html:not(.dark):not(.company) .site-scope.site-scope { --color-ink: #0a3227; --color-soft: #446a60; }
+html:not(.dark):not(.company) .site-scope.site-scope { --color-ink: #092b20; --color-soft: #406458; }
 /* Kopf: ganz oben ohne eigene Fläche, sonst tiefes Glas. */
 html:not(.company) .site-scope.site-scope.site-scope .site-bar { background: transparent !important; }
-html.dark .site-scope.site-scope.site-scope header.site-head { background: rgb(4 51 38 / .5) !important; }
+html.dark .site-scope.site-scope.site-scope header.site-head { background: rgb(3 43 29 / .5) !important; }
 html.vl-oben:not(.company) .site-scope.site-scope.site-scope header.site-head:not(:has(.site-menu.is-open)) { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-html.dark .site-scope .site-menu { background: #062f24 !important; }
+html.dark .site-scope .site-menu { background: #05281c !important; }
 /* Schrift auf dem Verlauf ist weiß oder fast weiß, auch Links und Nebentexte. */
 html.dark .site-scope main .hero-more.hero-more, html.dark .site-scope .site-bar-link.site-bar-link { color: #fff !important; }
-html.dark .site-scope path[fill="#0467DF"] { fill: #5cd4b4; }
+html.dark .site-scope path[fill="#0467DF"] { fill: #54c19d; }
 
 /* Anmelden und Einladung: derselbe Verlauf, dunkel mit Schleier für die Schrift. */
-html:not(.dark) .auth-stage.au-root.au-root { --au-ink: #0a3227; --au-primary: #0a3227; background: var(--st-light) !important; }
-html.dark .auth-stage.au-root.au-root { --au-ground: #012b20; --au-card: #073327; --au-fill: rgb(255 255 255 / .12); --au-fill-2: rgb(255 255 255 / .2); --au-stage: rgb(255 255 255 / .1); --au-soft: #d2e9e3; --au-faint: #b9d8d0; background: linear-gradient(rgb(2 34 26 / .42), rgb(2 34 26 / .42)), var(--st-dark) !important; }
+html:not(.dark) .auth-stage.au-root.au-root { --au-ink: #092b20; --au-primary: #092b20; background: var(--st-light) !important; }
+html.dark .auth-stage.au-root.au-root { --au-ground: #012318; --au-card: #062b1f; --au-fill: rgb(255 255 255 / .12); --au-fill-2: rgb(255 255 255 / .2); --au-stage: rgb(255 255 255 / .1); --au-soft: #cfe6de; --au-faint: #b5d4ca; background: linear-gradient(rgb(2 28 19 / .42), rgb(2 28 19 / .42)), var(--st-dark) !important; }
 .au-root .wordmark { color: var(--au-ink); }
 html.dark .au-root .au-brand { color: #fff; }
 html .au-root.au-root.au-root .au-bg { background: none; }

@@ -1,4 +1,5 @@
 import SiteIcon from "@/components/site/SiteIcon";
+import KonLinien from "@/components/site/KonLinien";
 import { SbnKopf, SbnMehr } from "@/components/site/SeitenTeile";
 import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
@@ -90,6 +91,7 @@ export default function KonnektorenPage() {
               ))}
             </div>
             <span className="kon-linie" />
+            <KonLinien />
             <span className="kon-mitte">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/favicon-site.svg?v=83" alt="" width={36} height={36} />

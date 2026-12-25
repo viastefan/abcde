@@ -50,33 +50,33 @@ data class SchiftaColors(
     val isDark: Boolean,
 )
 
-// Thema „Frisches Mint" (Stefan, 25.12.2026, überall gleich, auch Website): Akzent 12B886, Schrift und dunkle
-// Tasten 0D4A3A, Dunkelmodus 08251D, helle Fläche DCF5EC, Karten weiß. Die Namen „LinkBlue" bleiben nur als Namen.
+// Thema „Smaragd" (erst Frisches Mint, am 25.12.2026 mittags auf Smaragd geändert) (Stefan, 25.12.2026, überall gleich, auch Website): Akzent 0E9F6E, Schrift und dunkle
+// Tasten 0B3A2B, Dunkelmodus 062019, helle Fläche DFF1E8, Karten weiß. Die Namen „LinkBlue" bleiben nur als Namen.
 private val LinkBlue = Color(0xFF0B8A64)
 private val LinkBlueLight = Color(0xFF3DD6A5)
 
 val LightSchifta = SchiftaColors(
     paper = Color(0xFFF4FAF7),
     card = Color(0xFFFFFFFF),
-    fill = Color(0xFFDCF5EC),
-    ink = Color(0xFF0D4A3A),
+    fill = Color(0xFFDFF1E8),
+    ink = Color(0xFF0B3A2B),
     soft = Color(0xFF3F6B5E),
     faint = Color(0xFF58796F),
     accent = LinkBlue,
-    accentSoft = Color(0xFFDCF5EC),
-    live = Color(0xFF12B886),
+    accentSoft = Color(0xFFDFF1E8),
+    live = Color(0xFF0E9F6E),
     pause = Color(0xFF86A69B),
     danger = Color(0xFFC93A22),
-    buttonBg = Color(0xFF0D4A3A),
+    buttonBg = Color(0xFF0B3A2B),
     buttonFg = Color(0xFFFFFFFF),
-    startBg = Color(0xFF0D4A3A),
+    startBg = Color(0xFF0B3A2B),
     startFg = Color(0xFFFFFFFF),
     isDark = false,
 )
 
-/** Dunkel ist tiefes Grün (08251D), dieselben Werte wie iOS (Theme.swift). */
+/** Dunkel ist tiefes Grün (062019), dieselben Werte wie iOS (Theme.swift). */
 val DarkSchifta = SchiftaColors(
-    paper = Color(0xFF08251D),
+    paper = Color(0xFF062019),
     card = Color(0xFF0D3229),
     fill = Color(0xFF143D31),
     ink = Color(0xFFE9F5F0),
@@ -88,9 +88,9 @@ val DarkSchifta = SchiftaColors(
     pause = Color(0xFF86A69B),
     danger = Color(0xFFF28B82),
     buttonBg = Color(0xFFE9F5F0),
-    buttonFg = Color(0xFF08251D),
-    startBg = Color(0xFF12B886),
-    startFg = Color(0xFF08251D),
+    buttonFg = Color(0xFF062019),
+    startBg = Color(0xFF0E9F6E),
+    startFg = Color(0xFF062019),
     isDark = true,
 )
 

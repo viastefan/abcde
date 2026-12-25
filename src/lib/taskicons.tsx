@@ -204,7 +204,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "wartezimmer",
     label: "Wartezimmer",
-    color: "#7c968e",
+    color: "#79928a",
     node: (
       <>
         <path d="M6 11V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4" />

@@ -187,3 +187,10 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - **Die Web-App ist jetzt auch grün**: alle CSS-Dateien umgerechnet (nur Marken-Blau, Farbton 200–250; Violett, Türkis und Inhaltsfarben wie Tuchfarben, Prioritäten und Objektfarben bleiben). In TSX nur die festen Markenwerte.
 - Infobar über dem Menü ist aus (`INFOBAR_AN` in `SiteNav.tsx`). Kasten-Schrift: Titel 17/23 bei 620, Text 450 in dunklerem Grau. Blog-Beitrag mit größerer Lesetypo, Kästen und Teilen-Knöpfen.
 - Offen: Hero-Film und Standbilder der Bühne neu in doppelter Auflösung aufnehmen (jetzt mit grüner App und „Nello").
+
+## 25.12.2026, 12 Uhr: Smaragd statt Mint, zweite Akzentfarbe Limette
+
+- Stefan hat umentschieden: **Smaragd** (Akzent #0E9F6E-Familie, Schrift und dunkle Tasten #092b20, Farbton 160°) statt Frisches Mint. Alle grünen Werte in `src` sind ein zweites Mal umgerechnet, Logo und Icons neu aus den blauen Originalen erzeugt. In den nativen Apps sind die vier Themenwerte ersetzt (0E9F6E, 0B3A2B, 062019, DFF1E8); `ios/Stundello/Views/HomeExtras.swift` ist als lokale Datei ausgenommen und enthält noch zwei Mint-Werte.
+- **Zweite Akzentfarbe „Limette" `--akz2: #c9f26b`** mit dunkelgrüner Schrift `--akz2-tx`. Nur sparsam: Schilder (Beliebt, Blog-Tag), eine herausgehobene Taste je Fläche (Ultra wählen, Banner „Kostenlos starten"), aktiver Punkt im Zeitstreifen, Textauswahl.
+- Konnektoren-Bühne: jede Kachel hat eine eigene Linie in den Stundello-Kasten (`KonLinien.tsx`). „Nello anhören" steht nicht mehr als Text da, die mitlaufende Zeile ist kleiner.
+- Hero: H1 größer (bis 72 px, Handy rund 41 px), Unterzeile heller. Blog-Kopf: Schild, darunter Datum · Lesezeit. Unternehmen: oben keine Profilbilder, dafür „Ein Projekt von Forma SI"; Team unten als kleine Kärtchen.

@@ -93,13 +93,8 @@ export default function UnternehmenPage() {
               <h1>Das Unternehmen hinter Stundello. <span>Aus Bayern.</span></h1>
               <p className="un-lead">Stundello ist die Software für Schichtplanung, Zeiterfassung und Kontrolle in der Gebäudereinigung. Entwickelt und betreut von einem festen Team in Bayern, mit einem persönlichen Ansprechpartner für deinen Betrieb.</p>
               <a href="#team" className="un-koepfe" aria-label="Das Team">
-                <span className="un-kreise">
-                  {TEAM.map((p) => (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img key={p.name} src={p.src} alt="" width={96} height={96} style={{ objectPosition: p.pos }} />
-                  ))}
-                </span>
-                <span className="un-koepfe-tx"><b>Stefan und Ramon</b>Gründer und Leitung von Stundello — persönlich ansprechbar für deinen Betrieb.</span>
+                {/* Stefan, 25.12.2026: oben keine Profilbilder mehr, dafür „Ein Projekt von Forma SI". Die Gesichter stehen weiter unten im Team. */}
+                <span className="un-koepfe-tx"><b>Ein Projekt von Forma SI</b>Stefan und Ramon leiten Stundello und sind persönlich ansprechbar für deinen Betrieb.</span>
               </a>
               <div className="un-acts">
                 <Link href="/kontakt" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[15px] font-bold">Mit uns sprechen</Link>
