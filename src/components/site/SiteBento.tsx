@@ -75,7 +75,7 @@ export default function SiteBento() {
         <article className="bt-box bt-foto">
           <div className="bt-vis bt-bild" aria-hidden>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/photos/schicht-start-mann.webp" alt="" loading="lazy" draggable={false} />
+            <img src="/photos/schicht-start-polo.webp" alt="" loading="lazy" draggable={false} />
             <div className="bt-push">
               <i className="bt-push-logo" />
               <span><b>Stundello</b><small>{t("site.schutz.g.start")} · Praxis Dr. Sommer · 06:02</small></span>
