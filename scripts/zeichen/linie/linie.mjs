@@ -33,7 +33,7 @@ export const LINIE = {
 };
 // Farbig bleiben nur die drei Rollen (AGENTS.md, Farbsystem): Betrieb blau, angestellt violett, eigene Rechnung grün.
 export const ROLLEN = { "rolle-betrieb": ["objekte", "#0a60e8", "#5b9bff"], "rolle-team": ["team", "#6d4aff", "#a590ff"], "rolle-frei": ["geld", "#0e9f6e", "#3fd6a0"] };
-export const TINTE = ["#0d4a3a", "#ffffff"]; // hell, dunkel
+export const TINTE = ["#1b1d1c", "#ffffff"]; // hell, dunkel
 /** Ein Zeichen als SVG: 24er-Raster, Strich 1,9, runde Enden, mit etwas Luft zum Rand. */
 export function linie(name, size, dark) {
   const rolle = ROLLEN[name];

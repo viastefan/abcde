@@ -140,7 +140,7 @@ struct NewsStrip: View {
         case .money, .plan: return Color(light: 0x12B886, dark: 0x3DD6A5)
         case .team: return Color(light: 0x0B8A64, dark: 0x3DD6A5)
         case .reward: return Color(light: 0x12B886, dark: 0x7CF2C8)
-        case .general: return Color(light: 0x0D4A3A, dark: 0xA9C6BC)
+        case .general: return Color(light: 0x1B1D1C, dark: 0xB4BAB7)
         }
     }
 
@@ -188,7 +188,7 @@ struct NewsStrip: View {
             ForEach(visible.filter { tone($0) != .urgent }) { item in strip(item) }
             if overflow {
                 Button { showAll = true } label: {
-                    row(symbol: "tray.full.fill", tint: Color(light: 0x0D4A3A, dark: 0xA9C6BC),
+                    row(symbol: "tray.full.fill", tint: Color(light: 0x1B1D1C, dark: 0xB4BAB7),
                         title: T("Alle anzeigen"), text: nil, urgent: false, dismiss: nil)
                 }
                 .buttonStyle(PressStyle())

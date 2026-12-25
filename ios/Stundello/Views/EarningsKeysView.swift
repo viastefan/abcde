@@ -130,7 +130,7 @@ struct EarningsView: View {
     /// Woraus sich der Betrag zusammensetzt: Balken + Zeilen.
     private func breakdown(_ r: WageRow) -> some View {
         var parts: [(String, Double, UInt32)] = []
-        parts.append((T("Grundlohn"), r.baseAmount ?? 0, 0x0D4A3A))
+        parts.append((T("Grundlohn"), r.baseAmount ?? 0, 0x1B1D1C))
         parts.append((T("Nacht"), r.nightAmount ?? 0, 0x5B5BD6))
         parts.append((T("Sonntag"), r.sundayAmount ?? 0, 0x12B886))
         parts.append((T("Feiertag"), r.holidayAmount ?? 0, 0x18A3A3))

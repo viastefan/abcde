@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="paper">#FAFBFA</color>
+    <color name="paper">#FAFAF9</color>
     <color name="schifta_blue">#12B886</color>
     <color name="icon_top">#FFFFFF</color>
     <color name="icon_bottom">#FFFFFF</color>
