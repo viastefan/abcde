@@ -542,10 +542,10 @@ struct ShiftCard: View {
         let shape = RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
         // Die Farbe des Objekts bleibt erkennbar (Stefan, 19.12.2026, 20:49 Uhr): ein zarter Verlauf über die ganze Karte
         // plus der Schein in der Ecke, dezent genug, dass dunkle Schrift überall gut lesbar bleibt.
+        // 25.12.2026, 18:06 (Stefan: „der erste Container gefällt mir gar nicht mit den Farben"): keine Tönung mehr.
+        // Ruhige neutrale Fläche; läuft die Schicht, trägt nur der Rand das Grün. Die Objektfarbe bleibt am Bild.
         return shape.fill(inset ? Palette.lift : Palette.surface)
-            .overlay(LinearGradient(colors: [c.opacity(live ? 0.13 : 0.10), c.opacity(0.02)], startPoint: .topTrailing, endPoint: .bottomLeading).clipShape(shape))
-            .overlay(RadialGradient(colors: [c.opacity(live ? 0.30 : 0.22), .clear], center: .topTrailing, startRadius: 0, endRadius: 320).clipShape(shape))
-            .overlay(shape.strokeBorder(c.opacity(live ? (paused ? 0.3 : 0.72) : 0), lineWidth: 2))
+            .overlay(shape.strokeBorder(Palette.link.opacity(live ? (paused ? 0.3 : 0.7) : 0), lineWidth: 2))
     }
 
     var body: some View {
@@ -586,7 +586,7 @@ struct ShiftCard: View {
                 if let n = targetName { SitePhotoBadge(name: n, size: 66, onColor: false, mark: true) }
                 VStack(alignment: .leading, spacing: 2) {
                     if upcoming != nil {
-                        Text(T("Nächste Schicht")).font(.pt(13, .heavy)).textCase(.uppercase).tracking(0.4).foregroundStyle(accent).lineLimit(1)
+                        Text(T("Nächste Schicht")).font(.pt(13, .heavy)).textCase(.uppercase).tracking(0.4).foregroundStyle(Palette.soft).lineLimit(1)
                     }
                     Text(targetName ?? T("Keine Schicht geplant"))
                         .font(.pt(24, .heavy).leading(.tight)).tracking(-0.5)
@@ -726,7 +726,8 @@ struct ShiftCard: View {
     private func running(_ shift: Shift) -> some View {
         let site = shift.label ?? ""
         let paused = shift.isPaused
-        let accent = tint(shift.label)
+        // Auch das „Läuft"-Schild und die Akzente der laufenden Karte sind grün statt in der Objektfarbe (25.12.2026, 18:06).
+        let accent = Palette.link
         return VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .center, spacing: 12) {
                 if !site.isEmpty { SitePhotoBadge(name: site, size: 66, onColor: false, mark: true) }
@@ -747,7 +748,7 @@ struct ShiftCard: View {
                     .foregroundStyle(Palette.soft)
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     Text(Fmt.clock(ms: shift.netMs(now: context.date)))
-                        .font(.system(size: timerSize, weight: .heavy))
+                        .font(.fixed(timerSize, .heavy))
                         .monospacedDigit()
                         .foregroundStyle(Palette.ink.opacity(paused ? 0.42 : 1))
                         .minimumScaleFactor(0.6)
@@ -1055,7 +1056,7 @@ struct PlanCard: View {
                         Label {
                             Text(label).font(Typo.body).foregroundStyle(Palette.soft)
                         } icon: {
-                            Image(systemName: "mappin.and.ellipse").font(.system(size: 12, weight: .semibold)).foregroundStyle(tint)
+                            Image(systemName: "mappin.and.ellipse").font(.fixed(12, .semibold)).foregroundStyle(tint)
                         }
                     }
                     if let note = entry.note, !note.isEmpty {

@@ -262,7 +262,7 @@ private struct LetterRise: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(Array(text.enumerated()), id: \.offset) { i, c in
-                Text(String(c)).font(.system(size: size, weight: .heavy)).foregroundStyle(Palette.ink)
+                Text(String(c)).font(.fixed(size, .heavy)).foregroundStyle(Palette.ink)
                     .opacity(on ? 1 : 0).blur(radius: on || reduceMotion ? 0 : 7).offset(y: on || reduceMotion ? 0 : 18)
                     .animation(.spring(response: 0.46, dampingFraction: 0.78).delay(Double(i) * 0.026), value: on)
             }

@@ -19,8 +19,9 @@ const RAND = 2;
 /** Seitenverhältnis der Vorlage: der Shader passt sie ein und füllt ihre Höhe mit dem S. */
 const FORMAT = 483 / 560;
 /** Von kalt nach heiß. Hell bleibt das S grün (nie weiß auf Weiß), dunkel darf die Spitze weiß glühen. */
-const HELL = ["#0b6e52", "#0f9d74", "#19c995", "#5fe0b7", "#c9f7e6"];
-const DUNKEL = ["#0a6b4f", "#12b886", "#5fe0b7", "#c9f7e6", "#ffffff"];
+// 25.12.2026, 18:08 (Stefan: „Lade-Logo auch im neuen Farbton"): das helle Mint des Neustart-Schilds (#86e2c3) statt Smaragd.
+const HELL = ["#3fbf99", "#62cfa9", "#86e2c3", "#aef0d9", "#e3faf1"];
+const DUNKEL = ["#3fbf99", "#86e2c3", "#aef0d9", "#e3faf1", "#ffffff"];
 
 export default function ShaderLogo({ size = 96, className = "" }: { size?: number; className?: string }) {
   const [bild, setBild] = useState<HTMLImageElement | null>(null);

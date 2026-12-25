@@ -348,14 +348,14 @@ struct PlanningView: View {
             Task { await m.set(["sickMode": id], id); if !m.note.isEmpty { withAnimation(.schifta) { m.mode = before } } }
         } label: {
             HStack(spacing: 14) {
-                Image(systemName: symbol).font(.system(size: 18, weight: .bold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                Image(systemName: symbol).font(.fixed(18, .bold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                     .frame(width: 46, height: 46).background(on ? Palette.startGlyph.opacity(0.16) : Palette.fill, in: Circle())
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 8) { Text(name).font(Typo.strong); if locked, let needs { TarifTag(tarif: needs) } }
                     Text(sub).font(Typo.small).opacity(0.7).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
-                if on { Image(systemName: "checkmark").font(.system(size: 17, weight: .heavy)) }
+                if on { Image(systemName: "checkmark").font(.fixed(17, .heavy)) }
             }
             .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
             .padding(.leading, 12).padding(.trailing, 20).padding(.vertical, 12)
@@ -403,7 +403,7 @@ struct PlanningView: View {
         }
     }
     private func arrow(_ s: String, _ label: String, _ go: @escaping () -> Void) -> some View {
-        Button(action: go) { Image(systemName: s).font(.system(size: 16, weight: .bold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).background(Palette.fill, in: Circle()) }
+        Button(action: go) { Image(systemName: s).font(.fixed(16, .bold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).background(Palette.fill, in: Circle()) }
             .buttonStyle(PressStyle()).accessibilityLabel(label)
     }
 
@@ -422,7 +422,7 @@ struct PlanningView: View {
                             Button { Haptics.tap(); sheet = .proposal(row.run, p) } label: {
                                 HStack(spacing: 6) {
                                     if let best { Avatar(name: best.name, size: 24, email: best.email); Text(firstName(best.name)) } else { Text(T("Niemand frei")) }
-                                    Image(systemName: "chevron.down").font(.system(size: 10, weight: .heavy))
+                                    Image(systemName: "chevron.down").font(.fixed(10, .heavy))
                                 }
                                 .font(Typo.small.weight(.bold)).foregroundStyle(best == nil ? Palette.danger : Palette.ink).padding(.top, 5)
                             }
@@ -431,7 +431,7 @@ struct PlanningView: View {
                         Spacer(minLength: 0)
                         if let best {
                             Button { Haptics.firm(); Task { await m.decide(row.run, p, "bestaetigt", email: best.email) } } label: {
-                                Group { if m.busy == p.id { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "checkmark").font(.system(size: 18, weight: .heavy)) } }
+                                Group { if m.busy == p.id { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "checkmark").font(.fixed(18, .heavy)) } }
                                     .foregroundStyle(Palette.startGlyph).frame(width: 50, height: 50).background(Palette.action, in: Circle())
                             }
                             .buttonStyle(PressStyle()).disabled(!m.busy.isEmpty).accessibilityLabel(T("%@ einteilen", firstName(best.name)))
@@ -469,7 +469,7 @@ struct PlanningView: View {
                             Spacer(minLength: 0)
                             VStack(alignment: .trailing, spacing: 2) {
                                 Text(d.startTime + "–" + d.endTime).font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(Palette.ink)
-                                HStack(spacing: 4) { Image(systemName: "person.fill").font(.system(size: 11, weight: .bold)); Text("\(d.headcount)") }.font(Typo.small).foregroundStyle(Palette.soft).accessibilityLabel(T("%d Personen", d.headcount))
+                                HStack(spacing: 4) { Image(systemName: "person.fill").font(.fixed(11, .bold)); Text("\(d.headcount)") }.font(Typo.small).foregroundStyle(Palette.soft).accessibilityLabel(T("%d Personen", d.headcount))
                             }
                             .fixedSize()
                         }

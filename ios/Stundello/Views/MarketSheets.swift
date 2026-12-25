@@ -49,7 +49,7 @@ struct GigSheet: View {
     private var head: some View {
         VStack(alignment: .leading, spacing: 2) {
             if won {
-                Image(systemName: "checkmark").font(.system(size: 38, weight: .heavy)).foregroundStyle(.white)
+                Image(systemName: "checkmark").font(.fixed(38, .heavy)).foregroundStyle(.white)
                     .frame(width: 84, height: 84).background(Color(hex: 0x2F9A5C), in: Circle()).padding(.bottom, 12)
                     .transition(.scale(scale: 0.2).combined(with: .opacity))
                 Text(T("Du hast den Auftrag")).font(.pt(30, .heavy)).tracking(-1).foregroundStyle(Palette.ink)

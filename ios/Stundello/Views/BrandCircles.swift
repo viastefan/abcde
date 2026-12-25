@@ -22,7 +22,7 @@ struct BrandCircles: View {
             }
             circle(Self.brands.count) {
                 Circle().fill(.white)
-                    .overlay { Image(systemName: "plus").font(.system(size: size * 0.24, weight: .heavy)).foregroundStyle(Color(hex: 0x1D1D1F)) }
+                    .overlay { Image(systemName: "plus").font(.fixed(size * 0.24, .heavy)).foregroundStyle(Color(hex: 0x1D1D1F)) }
             }
         }
         .onAppear { shown = true }

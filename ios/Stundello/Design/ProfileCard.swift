@@ -73,7 +73,7 @@ struct ProfileCard<Actions: View>: View {
                     .clipped()
                 }
             } else {
-                Text(initials).font(.system(size: 104, weight: .heavy)).tracking(-4).foregroundStyle(.white.opacity(0.9))
+                Text(initials).font(.fixed(104, .heavy)).tracking(-4).foregroundStyle(.white.opacity(0.9))
                     .frame(maxWidth: .infinity, maxHeight: .infinity).padding(.bottom, 150)
             }
             LinearGradient(stops: [.init(color: .clear, location: 0.3), .init(color: Color(hex: 0x040A26).opacity(0.74), location: 0.72), .init(color: Color(hex: 0x040A26).opacity(0.92), location: 1)],

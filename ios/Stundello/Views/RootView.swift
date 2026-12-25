@@ -88,7 +88,7 @@ struct LaunchView: View {
             .overlay(alignment: .bottom) {
                 // Ganz unten klein in Grau: der Name in Großbuchstaben (13:32 Uhr).
                 Text("STUNDELLO")
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.fixed(10, .bold))
                     .tracking(3.2)
                     .foregroundStyle(Color(hex: Self.systemDark ? 0x27325A : 0xC9CED9))
                     .padding(.bottom, 54)
