@@ -98,8 +98,19 @@ out = '''/* ERZEUGT von scripts/desk-hell.py, nicht von Hand ändern. Stefan, 25
    „Mach Buttons weiß, weniger Schatten, besser einfach alles". Nur Rechner (ab 1024 px), nur hell, nur App-Hülle. */
 @media (min-width: 1024px) {
   /* Flächen: weiße Karten auf hellem, neutralem Grund, feine Linie statt Schatten. */
-  %(P)s { --pg-card: #ffffff; --pg-shadow: 0 0 0 1px rgb(0 0 0 / .07); --color-fill: #f1f1ef; --color-line: #e7e7e4; --color-divider: #eeeeeb; }
-  %(P)s body { background: #f6f6f4 !important; }
+  %(P)s { --pg-card: #ffffff; --pg-shadow: 0 0 0 1px rgb(0 0 0 / .07); --color-fill: #f1f1ef; --color-line: #e7e7e4; --color-divider: #eeeeeb;
+    --color-primary-faint: #ffffff; --color-primary-soft: #f1f1ef; --color-secondary-soft: #f1f1ef; --color-field: #f1f1ef; }
+  %(P)s body, %(P)s .sb-page { background: #f6f6f4 !important; }
+  /* Weniger Schatten: eine feine Linie statt weicher Wolken. */
+  %(P)s .shadow-pop, %(P)s .shadow-sm, %(P)s .shadow-md, %(P)s .shadow-lg { box-shadow: 0 0 0 1px rgb(0 0 0 / .07) !important; }
+  %(P)s .dc { box-shadow: 0 0 0 1px rgb(0 0 0 / .06); }
+  /* Schichtkarte: keine Tönung in Objektfarbe, ruhige Fläche; Schilder im hellen Mint. */
+  %(P)s .dc-card { background-image: none !important; background-color: #f6f6f4 !important; }
+  %(P)s .dc-pill { background: #dff5ec !important; color: #092b20 !important; }
+  /* Vertrag schicken: Vorlagen und Nebentasten weiß mit Linie, der KI-Kasten neutral, seine Taste im hellen Mint. */
+  %(P)s .agr-tpl button, %(P)s .agr-do button:not(.is-main):not(.is-red) { height: 40px; padding: 0 15px; font-size: 15px; font-weight: 500; background: #fff !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .13) !important; }
+  %(P)s .agr-ask { background: #f6f6f4 !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
+  %(P)s .agr-ask button { background: #86e2c3 !important; color: #092b20 !important; }
   /* Tasten: weiß mit feiner Linie, dunkle Schrift, kaum Schatten. */
 %(btn)s  %(P)s :is(button, a, [role="button"], label).bg-ink.text-paper,
   %(P)s :is(button, a, [role="button"], label).bg-primary.text-white,

@@ -256,12 +256,15 @@ export default function Agreements({ quiet = false }: { quiet?: boolean }) {
       <Sheet open={Boolean(draft)} onClose={() => setDraft(null)} label={t("agr.new")} size="lg">
         {draft && (
           <div className="agr-d">
-            <h2>{t(data.lead ? "agr.newTitle" : "agr.newBoss")}</h2>
+            {/* Klar gegliedert (Stefan, 25.12.2026): Titel sagt, was das Fenster tut, jede Gruppe hat eine kleine Beschriftung. */}
+            <h2>{t(data.lead ? "agr.new" : "agr.newBoss")}</h2>
+            {data.lead && <p className="agr-lab">{t("agr.newTitle")}</p>}
             {data.lead && (data.people.length ? (
               <div className="nb-chips" role="group" aria-label={t("agr.to")}>
                 {data.people.map((p) => <button key={p.email} type="button" aria-pressed={draft.to === p.email} onClick={() => setDraft({ ...draft, to: p.email })}>{p.name}</button>)}
               </div>
             ) : <p className="agr-sub">{t("agr.noPeople")}</p>)}
+            {data.lead && !draft.text && <p className="agr-lab">{t("agr.tplLabel")}</p>}
             {data.lead && !draft.text && (
               <div className="agr-tpl">
                 {TEMPLATES.map((x) => (
@@ -273,9 +276,13 @@ export default function Agreements({ quiet = false }: { quiet?: boolean }) {
                 ))}
               </div>
             )}
-            <input className="agr-in" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} placeholder={t("agr.name")} aria-label={t("agr.name")} maxLength={140} />
+            <label className="agr-f"><span>{t("agr.name")}</span>
+              <input className="agr-in" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} maxLength={140} />
+            </label>
             {askRow(draft.text, draft.templateId, (text) => setDraft((d) => (d ? { ...d, text } : d)))}
-            <textarea className="agr-text" rows={14} value={draft.text} onChange={(e) => setDraft({ ...draft, text: e.target.value })} placeholder={t("agr.text")} aria-label={t("agr.text")} />
+            <label className="agr-f"><span>{t("agr.text")}</span>
+              <textarea className="agr-text" rows={14} value={draft.text} onChange={(e) => setDraft({ ...draft, text: e.target.value })} />
+            </label>
             {/_{4,}/.test(draft.text.replace(/\n\s*_{12,}\s*\n\s*Ort, Datum[\s\S]*$/, "")) && <p className="agr-paper">{t("agr.gaps")}</p>}
             {error && <p className="sd-err" role="alert">{error}</p>}
             <div className="agr-do">

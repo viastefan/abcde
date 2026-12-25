@@ -207,3 +207,8 @@ html .site-scope.site-scope main .dh-card p { margin: 8px 0 0; font-size: 16px; 
   .dh-sx { padding-top: 8vh; }
   .dh-copy-b { padding: 0 14px; }
 }
+
+/* Vertrag schicken (Stefan, 25.12.2026): kleine Beschriftung über jeder Gruppe und jedem Feld. */
+.agr-lab, .agr-f > span { font-size: 14px; line-height: 1.3; font-weight: var(--w-600); color: var(--color-soft); }
+.agr-lab { margin-bottom: -8px; }
+.agr-f { display: flex; flex-direction: column; gap: 7px; }
