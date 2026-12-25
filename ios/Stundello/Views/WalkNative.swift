@@ -104,7 +104,7 @@ struct WalkNativeView: View {
                     }
                     .padding(.horizontal, -22)
                 }
-                PrimaryButton(title: T("Losgehen"), isLoading: busy) { begin() }.opacity(site.isEmpty ? 0.4 : 1).disabled(site.isEmpty)
+                PrimaryButton(title: T("Losgehen"), isLoading: busy, isEnabled: !site.isEmpty) { begin() }
             }
         }
         .padding(22)

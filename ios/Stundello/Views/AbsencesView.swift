@@ -561,11 +561,13 @@ struct NewAbsenceSheet: View {
                 HStack(spacing: 8) {
                     ForEach(AbsenceKindPick.allCases) { k in
                         Button { Haptics.select(); withAnimation(.schifta) { kind = k } } label: {
-                            HStack(spacing: 7) {
-                                Image(k.image).resizable().scaledToFit().frame(width: 24, height: 24)
-                                Text(k.title).font(Typo.small.weight(.bold)).lineLimit(1).minimumScaleFactor(0.75)
+                            // Zeichen als Schablone: im gewählten, dunklen Feld war es sonst dunkel auf dunkel und unsichtbar.
+                            HStack(spacing: 6) {
+                                Image(k.image).renderingMode(.template).resizable().scaledToFit().frame(width: 20, height: 20)
+                                Text(k.title).font(Typo.small.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
                             }
                             .foregroundStyle(kind == k ? Palette.startGlyph : Palette.ink)
+                            .padding(.horizontal, 8)
                             .frame(maxWidth: .infinity, minHeight: 50)
                             .background(kind == k ? Palette.ink : Palette.surface, in: Capsule())
                         }
@@ -586,8 +588,7 @@ struct NewAbsenceSheet: View {
                     .font(Typo.body).foregroundStyle(Palette.ink).padding(18)
                     .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous)).environment(\.onCard, true)
                 if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
-                PrimaryButton(title: kind == .urlaub ? T("Urlaub anfragen") : kind == .krank ? T("Krank melden") : T("Senden"), isLoading: busy) { send() }
-                    .opacity(from == nil || (needsNote && photoURL == nil) ? 0.4 : 1).disabled(from == nil || (needsNote && photoURL == nil))
+                PrimaryButton(title: kind == .urlaub ? T("Urlaub anfragen") : kind == .krank ? T("Krank melden") : T("Senden"), isLoading: busy, isEnabled: !(from == nil || (needsNote && photoURL == nil))) { send() }
                 if kind == .krank {
                     Text(needsNote ? T("Deine Leitung verlangt den Krankenschein. Er geht gleich an sie.") : T("Das Foto der Krankmeldung kannst du danach in der Liste hinzufügen."))
                         .font(Typo.small).foregroundStyle(Palette.soft)

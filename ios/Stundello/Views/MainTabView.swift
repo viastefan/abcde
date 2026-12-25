@@ -104,8 +104,12 @@ struct MainTabView: View {
                     .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }.tag(2)
             }
         }
-        .toolbar(AppConfig.useSidebar ? .hidden : .automatic, for: .tabBar)
-        .shrinkTabBarOnScroll()
+        // Eigene Leiste ohne Behälter (Stefan, 25.12.2026: „wie bei Claude"): die Zeichen stehen frei auf dem Grund,
+        // nur der gewählte Reiter hat eine leise Kapsel. Die Systemleiste ist dafür aus.
+        .toolbar(.hidden, for: .tabBar)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !AppConfig.useSidebar { FlatTabBar(items: tabItems) }
+        }
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .overlay(alignment: .bottom) { if state.lens != .client, !state.isFree, !state.needsWay, !state.hideSearch { MiniSearch() } }
         .overlay { if state.lens != .client, !state.isFree, !state.needsWay { AvenPullHost() } }
@@ -114,31 +118,94 @@ struct MainTabView: View {
         .onChange(of: state.selectedTab) { _, _ in Haptics.select() }
     }
 
-    private var tabItems: [FloatingTabBar.Item] {
+    private var tabItems: [FlatTabBar.Item] {
         switch state.lens {
+        case .worker where state.isFree:
+            return [.init(0, "dot.radiowaves.left.and.right", T("Aufträge")), .init(1, "tray", T("Eingang"), on: "tray.fill", badge: state.inboxUnread),
+                    .init(2, "ellipsis", T("Mehr"))]
+        case .worker where state.needsWay:
+            return [.init(0, "sun.max", T("Heute"), on: "sun.max.fill"), .init(2, "ellipsis", T("Mehr"))]
         case .worker:
-            return [.init(0, "sun.max", T("Heute")), .init(1, "checklist", T("Aufgaben")), .init(2, "calendar", T("Plan")),
-                    .init(3, "bubble.left.and.bubble.right", T("Chat"), badge: state.chatUnread), .init(4, "ellipsis", T("Mehr"), badge: state.inboxUnread)]
+            return [.init(0, "sun.max", T("Heute"), on: "sun.max.fill"), .init(1, "checklist", T("Aufgaben")), .init(2, "calendar", T("Plan")),
+                    .init(3, "bubble.left.and.bubble.right", T("Chat"), on: "bubble.left.and.bubble.right.fill", badge: state.chatUnread),
+                    .init(4, "ellipsis", T("Mehr"), badge: state.inboxUnread)]
         case .admin:
-            return [.init(0, "sun.max", T("Heute")), .init(1, "person.2", T("Team")), .init(2, "building.2", T("Objekte")),
-                    .init(3, "bubble.left.and.bubble.right", T("Chat"), badge: state.chatUnread), .init(4, "ellipsis", T("Mehr"), badge: state.inboxUnread)]
+            return [.init(0, "sun.max", T("Heute"), on: "sun.max.fill"), .init(1, "person.2", T("Team"), on: "person.2.fill", badge: state.chatUnread),
+                    .init(2, "building.2", T("Objekte"), on: "building.2.fill"), .init(3, "calendar", T("Plan")),
+                    .init(4, "ellipsis", T("Mehr"), badge: state.inboxUnread)]
         case .client:
-            return [.init(0, "building.2", T("Objekte")), .init(1, "tray", T("Eingang"), badge: state.inboxUnread), .init(2, "ellipsis", T("Mehr"))]
+            return [.init(0, "building.2", T("Objekte"), on: "building.2.fill"), .init(1, "tray", T("Eingang"), on: "tray.fill", badge: state.inboxUnread),
+                    .init(2, "ellipsis", T("Mehr"))]
         }
     }
 }
 
-private extension View {
-    /// Leiste unten zieht sich beim Runterscrollen etwas zusammen und fährt beim Hochscrollen wieder aus
-    /// (Stefan, 24.12.2026: „wie bei Instagram", mehr Übersicht). Das ist das Systemverhalten ab iOS 26;
-    /// davor bleibt die Leiste, wie sie ist.
-    @ViewBuilder
-    func shrinkTabBarOnScroll() -> some View {
-        if #available(iOS 26.0, *) {
-            self.tabBarMinimizeBehavior(.onScrollDown)
-        } else {
-            self
+/// Leiste unten ohne Behälter (Stefan, 25.12.2026: „wie bei Claude"): Zeichen frei auf dem Grund, der gewählte Reiter
+/// mit leiser Kapsel. Beim Runterscrollen fallen die Texte weg und die Leiste wird flacher, beim Hochscrollen kommt
+/// alles sofort zurück.
+struct FlatTabBar: View {
+    struct Item: Identifiable {
+        let id: Int
+        let symbol: String
+        let onSymbol: String
+        let title: String
+        var badge: Int = 0
+        init(_ id: Int, _ symbol: String, _ title: String, on: String? = nil, badge: Int = 0) {
+            self.id = id; self.symbol = symbol; self.onSymbol = on ?? symbol; self.title = title; self.badge = badge
         }
+    }
+
+    @EnvironmentObject private var state: AppState
+    let items: [Item]
+
+    var body: some View {
+        let compact = state.barCompact
+        HStack(spacing: 0) {
+            ForEach(items) { item in
+                let on = state.selectedTab == item.id
+                Button {
+                    state.barCompact = false
+                    state.selectedTab = item.id
+                } label: {
+                    VStack(spacing: 2) {
+                        Image(systemName: on ? item.onSymbol : item.symbol)
+                            .font(.mark(21, on ? .semibold : .regular))
+                            .frame(height: 26)
+                            .overlay(alignment: .topTrailing) {
+                                if item.badge > 0 { StatusDot(color: Palette.link, size: 9).offset(x: 7, y: -2) }
+                            }
+                        if !compact {
+                            Text(item.title)
+                                .font(.mark(11, on ? .bold : .medium))
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                                .transition(.opacity)
+                        }
+                    }
+                    .foregroundStyle(on ? Palette.ink : Palette.faint)
+                    .padding(.horizontal, 14)
+                    .frame(minWidth: 64, minHeight: compact ? 40 : 50)
+                    .background(on ? Palette.fill : Color.clear, in: Capsule())
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityLabel(item.title)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.top, compact ? 4 : 8)
+        .padding(.bottom, 2)
+        .background {
+            // Weicher Übergang statt Kante: der Inhalt läuft unter der Leiste aus.
+            LinearGradient(stops: [.init(color: Palette.paper.opacity(0), location: 0), .init(color: Palette.paper, location: 0.42)],
+                           startPoint: .top, endPoint: .bottom)
+                .padding(.top, -22)
+                .ignoresSafeArea(edges: .bottom)
+                .allowsHitTesting(false)
+        }
+        .animation(.spring(response: 0.3, dampingFraction: 0.86), value: compact)
+        .animation(.spring(response: 0.28, dampingFraction: 0.8), value: state.selectedTab)
     }
 }
 

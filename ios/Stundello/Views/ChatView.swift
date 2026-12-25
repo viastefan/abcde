@@ -14,6 +14,21 @@ struct ChatListView: View {
     @State private var ann: AnnData?
 
     private var visible: [ChatConversation] { conversations.filter { !safety.isBlocked($0.person.email) } }
+    private var ordered: [ChatConversation] {
+        let fresh = visible.filter { ($0.unread ?? 0) > 0 }
+        let rest = visible.filter { ($0.unread ?? 0) == 0 }
+        return fresh + rest.filter(\.person.isRoom) + rest.filter { !$0.person.isRoom }
+    }
+    /// Überschrift vor der ersten Zeile jedes Abschnitts.
+    private var heads: [String: String] {
+        var out: [String: String] = [:]
+        let fresh = visible.filter { ($0.unread ?? 0) > 0 }
+        let rest = visible.filter { ($0.unread ?? 0) == 0 }
+        if let f = fresh.first { out[f.id] = T("Neu") }
+        if let r = rest.first(where: \.person.isRoom) { out[r.id] = T("Gruppen") }
+        if let d = rest.first(where: { !$0.person.isRoom }), !fresh.isEmpty || rest.contains(where: \.person.isRoom) { out[d.id] = T("Direkt") }
+        return out
+    }
 
     var body: some View {
         if embedded { list } else {
@@ -40,10 +55,10 @@ struct ChatListView: View {
                             .buttonStyle(PressStyle())
                     }
                     ChatReportsSection()
-                    if visible.contains(where: \.person.isRoom) { SectionTitle(text: T("Gruppen")) }
-                    ForEach(visible.sorted { $0.person.isRoom && !$1.person.isRoom }) { convo in
-                        if !convo.person.isRoom, convo.id == visible.first(where: { !$0.person.isRoom })?.id, visible.contains(where: \.person.isRoom) {
-                            SectionTitle(text: T("Direkt")).padding(.top, 16)
+                    // Neues steht immer ganz oben, über den Gruppen (Stefan, 25.12.2026); danach Gruppen, dann Direkt.
+                    ForEach(ordered) { convo in
+                        if let head = heads[convo.id] {
+                            SectionTitle(text: head).padding(.top, convo.id == ordered.first?.id ? 0 : 16)
                         }
                         NavigationLink {
                             ChatThreadView(person: convo.person)
