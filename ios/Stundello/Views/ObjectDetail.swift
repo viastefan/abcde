@@ -295,11 +295,9 @@ struct ObjectDetailView: View {
                     Menu {
                         Button { sheet = .edit } label: { Label(T("Bearbeiten"), systemImage: "pencil") }
                         Button { sheet = .edit } label: { Label(T("Foto ändern"), systemImage: "camera") }
-                        Divider()
                         Button { sheet = .task } label: { Label(T("Aufgaben anlegen"), systemImage: "checklist") }
                         Button { sheet = .plan } label: { Label(T("Einsatz planen"), systemImage: "calendar.badge.plus") }
                         Button { sheet = .invite } label: { Label(T("Mitarbeiter einladen"), systemImage: "person.badge.plus") }
-                        Divider()
                         Button { openRoute() } label: { Label(T("Route"), systemImage: "arrow.triangle.turn.up.right.diamond") }
                     } label: {
                         HeadIcon("plus")
@@ -637,8 +635,8 @@ struct ObjectDetailView: View {
                     HStack(spacing: 12) {
                         ZStack {
                             Circle().stroke(Palette.fill, lineWidth: 3.5)
-                            Circle().trim(from: 0, to: Double(done) / Double(total)).stroke(done >= total ? Color(hex: 0x2F7DE1) : Palette.live, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
-                            if done >= total { Image(systemName: "checkmark").font(.mark(10, .heavy)).foregroundStyle(Color(hex: 0x2F7DE1)) }
+                            Circle().trim(from: 0, to: Double(done) / Double(total)).stroke(done >= total ? Palette.link : Palette.live, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
+                            if done >= total { Image(systemName: "checkmark").font(.mark(10, .heavy)).foregroundStyle(Palette.link) }
                         }.frame(width: 26, height: 26)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(t.title).font(Typo.strong).foregroundStyle(done >= total ? Palette.faint : Palette.ink).strikethrough(done >= total, color: Palette.faint).lineLimit(2)

@@ -183,7 +183,7 @@ enum MarketKind {
         case "treppenhaus": return Color(hex: 0x8459D8)
         case "bau": return Color(hex: 0xB9810F)
         case "sonder": return Color(hex: 0xE0703A)
-        default: return Color(hex: 0x2F7DE1)
+        default: return Palette.link
         }
     }
     static func eur(_ v: Double) -> String {

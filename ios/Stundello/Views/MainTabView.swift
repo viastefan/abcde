@@ -169,8 +169,8 @@ struct FlatTabBar: View {
                 } label: {
                     VStack(spacing: 2) {
                         Image(systemName: on ? item.onSymbol : item.symbol)
-                            .font(.mark(21, on ? .semibold : .regular))
-                            .frame(height: 26)
+                            .font(.mark(20, on ? .semibold : .regular))
+                            .frame(height: 24)
                             .overlay(alignment: .topTrailing) {
                                 if item.badge > 0 { StatusDot(color: Palette.link, size: 9).offset(x: 7, y: -2) }
                             }

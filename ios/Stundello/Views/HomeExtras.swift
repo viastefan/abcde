@@ -138,9 +138,9 @@ struct NewsStrip: View {
         case .urgent: return Color(hex: 0xD93A2B)
         // Nur Markentöne (17.12.2026): Blau, Navy, Cyan. Rot bleibt allein dem Dringenden.
         case .money, .plan: return Color(light: 0x12B886, dark: 0x3DD6A5)
-        case .team: return Color(light: 0x0057D6, dark: 0x7CC4FF)
-        case .reward: return Color(light: 0x00A0DC, dark: 0x5FD0FF)
-        case .general: return Color(light: 0x16307A, dark: 0xAAB8E8)
+        case .team: return Color(light: 0x0B8A64, dark: 0x3DD6A5)
+        case .reward: return Color(light: 0x12B886, dark: 0x7CF2C8)
+        case .general: return Color(light: 0x0D4A3A, dark: 0xA9C6BC)
         }
     }
 
@@ -188,7 +188,7 @@ struct NewsStrip: View {
             ForEach(visible.filter { tone($0) != .urgent }) { item in strip(item) }
             if overflow {
                 Button { showAll = true } label: {
-                    row(symbol: "tray.full.fill", tint: Color(light: 0x16307A, dark: 0xAAB8E8),
+                    row(symbol: "tray.full.fill", tint: Color(light: 0x0D4A3A, dark: 0xA9C6BC),
                         title: T("Alle anzeigen"), text: nil, urgent: false, dismiss: nil)
                 }
                 .buttonStyle(PressStyle())

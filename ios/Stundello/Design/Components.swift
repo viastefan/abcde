@@ -82,6 +82,26 @@ extension View {
 
 /// Die eine Hauptaktion einer Seite. Ab iOS 26 echtes Liquid Glass
 /// (`.glassProminent`, getönt in Tinte), davor Tinte auf Papier.
+/// Fläche der Haupttaste (Stefan, 25.12.2026: „nicht altmodisch grün, im Lightmode weiß, 3D, ohne viel Schatten,
+/// auch innerer Schatten, Liquid Glass"): helle gewölbte Kapsel mit Lichtkante oben, leiser Kante unten und
+/// einem flachen Schatten. Im Dunkeln dieselbe Form in der hellen Kartenfarbe.
+struct KeyFace: View {
+    var body: some View {
+        Capsule()
+            .fill(
+                LinearGradient(colors: [Color(light: 0xFFFFFF, dark: 0x1D5646), Color(light: 0xEEF8F4, dark: 0x123B30)], startPoint: .top, endPoint: .bottom)
+                    .shadow(.inner(color: Color(light: 0x0D4A3A, dark: 0x000000).opacity(0.10), radius: 2.5, x: 0, y: -2))
+                    .shadow(.inner(color: Color.white.opacity(0.9), radius: 1, x: 0, y: 1.5))
+            )
+            .overlay {
+                Capsule().strokeBorder(
+                    LinearGradient(colors: [Color(light: 0xFFFFFF, dark: 0x3A7A68), Color(light: 0x0D4A3A, dark: 0x08251D).opacity(0.14)], startPoint: .top, endPoint: .bottom),
+                    lineWidth: 1)
+            }
+            .shadow(color: Color(light: 0x0D4A3A, dark: 0x000000).opacity(0.10), radius: 7, x: 0, y: 3)
+    }
+}
+
 struct PrimaryButton: View {
     let title: String
     var isLoading: Bool = false
@@ -91,13 +111,13 @@ struct PrimaryButton: View {
     private var label: some View {
         HStack(spacing: 10) {
             if isLoading {
-                ProgressView().tint(Palette.startGlyph)
+                ProgressView().tint(Palette.ink)
             }
             Text(title)
                 .font(Typo.strong)
                 .multilineTextAlignment(.center)
         }
-        .foregroundStyle(Palette.startGlyph)
+        .foregroundStyle(Palette.ink)
         .frame(maxWidth: .infinity, minHeight: 30)
     }
 
@@ -110,24 +130,19 @@ struct PrimaryButton: View {
                     .padding(.horizontal, 24).frame(maxWidth: .infinity, minHeight: 60)
                     .background(Palette.fill, in: Capsule())
                     .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton).accessibilityHint(T("Noch nicht ausgefüllt"))
-            } else if #available(iOS 26.0, *) {
-                Button(action: action) { label }
-                    .buttonStyle(.glassProminent)
-                    .buttonBorderShape(.capsule)
-                    .controlSize(.extraLarge)
-                    .tint(Palette.ink)
             } else {
                 Button(action: action) {
                     label
                         .padding(.horizontal, 24)
                         .padding(.vertical, 12)
-                        .frame(minHeight: 54)
-                        .background(Palette.ink, in: Capsule())
+                        .frame(minHeight: 60)
+                        .background { KeyFace() }
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(PressStyle())
             }
         }
-        // Beim Laden bleibt die Taste dunkel, sie nimmt nur keine Tipps mehr an.
+        // Beim Laden bleibt die Taste, wie sie ist, sie nimmt nur keine Tipps mehr an.
         .allowsHitTesting(isEnabled && !isLoading)
         .animation(.schifta, value: isEnabled)
     }
@@ -755,7 +770,7 @@ struct TarifTag: View {
     let tarif: String?
     var body: some View {
         let ultra = tarif == "ultra", plus = tarif == "team"
-        let tone = ultra ? Color(light: 0x1769E0, dark: 0x6FB0FF) : plus ? Color(light: 0x3566B8, dark: 0xA9C6FF) : Palette.soft
+        let tone = ultra ? Color(light: 0x0B8A64, dark: 0x3DD6A5) : plus ? Color(light: 0x2F7D68, dark: 0x9AD9C4) : Palette.soft
         Text(ultra ? "Ultra" : plus ? "Plus" : "Free")
             .font(.pt(14, .heavy)).foregroundStyle(tone)
             .padding(.horizontal, 11).padding(.vertical, 5)

@@ -179,7 +179,7 @@ struct InvoicesNativeView: View {
                   icon: "i3d-rechnung", emptyTitle: T("Noch keine Rechnungen"), emptyText: T("Rechnungen entstehen aus den erfassten Zeiten und Verträgen."), onRefresh: load) {
             HStack(spacing: 10) {
                 stat(Money.eur(openSum), T("Offen"), Palette.live)
-                stat(Money.eur(paidSum), T("Bezahlt"), Color(hex: 0x2F7DE1))
+                stat(Money.eur(paidSum), T("Bezahlt"), Palette.link)
             }
             ForEach(items) { inv in
                 let overdue = inv.status == "open" && (inv.dueDate.map { $0 < Fmt.dayKey(Date()) } ?? false)
@@ -195,7 +195,7 @@ struct InvoicesNativeView: View {
                                 VStack(alignment: .trailing, spacing: 4) {
                                     Text(Money.eur(inv.totalGross)).font(.pt(18, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
                                     if overdue { pill(T("Überfällig"), Palette.danger) }
-                                    else if inv.status == "paid" { pill(T("Bezahlt"), Color(hex: 0x2F7DE1)) }
+                                    else if inv.status == "paid" { pill(T("Bezahlt"), Palette.link) }
                                     else if inv.status == "open" { pill(T("Offen"), Palette.live) }
                                     else { pill(T("Entwurf"), Palette.faint) }
                                 }
