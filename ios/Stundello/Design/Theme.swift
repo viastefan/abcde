@@ -31,15 +31,16 @@ extension Color {
 /// Dunkelmodus 08251D, helle Fläche DCF5EC, Karten weiß. Der Grund ist ein Hauch Mint, damit weiße Karten darauf stehen.
 /// Dunkel warme Kohle. Knöpfe schwarz, Blau nur für Links.
 enum Palette {
-    /// Grund jeder Seite.
+    /// Grund jeder Seite. Heller Modus noch heller und ruhiger (Stefan, 25.12.2026: „cleaner, heller, wie bei Claude"):
+    /// fast weißer Grund, weiße Karten mit Haarlinie, Flächen nur noch ein Hauch Mint. Mint bleibt Akzent.
     // Dunkel: ganz tiefes Schwarzblau, dieselben Werte wie im Web (`.dark` in globals.css) und auf Android (Stefan, 16.12.2026).
-    static let paper = Color(light: 0xF4FAF7, dark: 0x08251D)
+    static let paper = Color(light: 0xFAFBFA, dark: 0x08251D)
     /// Karten und Blasen.
     static let surface = Color(light: 0xFFFFFF, dark: 0x0D3229)
     /// Liegt auf einer Karte: gewählte Schiene, Kachel in der Karte.
-    static let lift = Color(light: 0xF4FAF7, dark: 0x174A3C)
+    static let lift = Color(light: 0xF5F8F7, dark: 0x174A3C)
     /// Ruhige Zweitfläche: Felder, Kapseln, Nebentasten.
-    static let fill = Color(light: 0xDCF5EC, dark: 0x143D31)
+    static let fill = Color(light: 0xEDF3F0, dark: 0x143D31)
     /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).
     static let ink = Color(light: 0x0D4A3A, dark: 0xE9F5F0)
     // Dezenteres, helleres Grau (Stefan, 15.12.2026).
@@ -48,7 +49,7 @@ enum Palette {
     /// Stundello-Blau; im Dunkeln die Kornblume, damit Text lesbar bleibt.
     static let primary = Color(light: 0x0D4A3A, dark: 0xE9F5F0)
     /// Kornblume als Fläche.
-    static let field = Color(light: 0xDCF5EC, dark: 0x113529)
+    static let field = Color(light: 0xEDF3F0, dark: 0x113529)
     /// Leise blaue Tönung (eigene Chat-Blase, gewählte Kapsel).
     static var fieldSoft: Color { Color(light: Accent.now.bubbleLight, dark: Accent.now.bubbleDark) }
     /// Die Farbe der App, wählbar in „Mehr" (Accent.swift): läuft, im Einsatz, erledigt.
