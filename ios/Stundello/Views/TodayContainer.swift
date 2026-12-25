@@ -179,45 +179,51 @@ struct TodayContainer: View {
     private var doneCard: some View {
         let list = todayDone
         let total = Int((list.reduce(0) { $0 + $1.netMs() } / 60_000).rounded())
-        return VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 3) {
-                // Die Zahl zählt beim Erscheinen einmal hoch (24.12.2026); mit „Bewegung reduzieren" steht sie sofort da.
-                Text(list.isEmpty ? T("Alles erledigt") : ShiftCard.span(max(1, min(total, counted ?? total))))
-                    .font(.pt(34, .heavy)).tracking(-0.9).monospacedDigit().foregroundStyle(Palette.ink)
-                    .contentTransition(.numericText(value: Double(counted ?? total)))
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                    .task(id: total) { await countUp(to: total) }
-                (Text(list.isEmpty ? "" : T("Alles erledigt") + " · ").foregroundColor(Palette.link)
-                    + Text(T("an die Leitung gemeldet")).foregroundColor(Palette.soft))
-                    .font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.85)
+        // Eine Ebene, keine Karte in der Karte (Stefan, 25.12.2026: „sieht Kacke aus", zu viel übereinander):
+        // Titel links, die Stunden des Tages rechts daneben, darunter die Schichten als schlichte Zeilen.
+        return VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(T("Alles erledigt")).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                    Spacer(minLength: 8)
+                    if !list.isEmpty {
+                        // Die Zahl zählt beim Erscheinen einmal hoch (24.12.2026); mit „Bewegung reduzieren" steht sie sofort da.
+                        Text(short(max(1, min(total, counted ?? total))))
+                            .font(.pt(20, .bold)).monospacedDigit().foregroundStyle(Palette.link)
+                            .contentTransition(.numericText(value: Double(counted ?? total)))
+                            .lineLimit(1).fixedSize()
+                            .task(id: total) { await countUp(to: total) }
+                    }
+                }
+                Text(T("an die Leitung gemeldet").prefix(1).uppercased() + T("an die Leitung gemeldet").dropFirst())
+                    .font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
             }
-            .padding(.horizontal, 12)
             if !list.isEmpty {
                 Button { Haptics.tap(); state.homeRoute = .hours } label: {
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 14) {
                         ForEach(list) { s in
                             let n = (s.label ?? "").isEmpty ? T("Schicht") : (s.label ?? "")
                             HStack(spacing: 12) {
-                                SitePhotoBadge(name: n, size: 44)
+                                SitePhotoBadge(name: n, size: 40)
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
                                     Text(clock(s)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
                                 }
                                 .layoutPriority(1)
                                 Spacer(minLength: 8)
-                                Text(short(Int((s.netMs() / 60_000).rounded()))).font(.pt(15, .bold)).monospacedDigit()
+                                Text(short(Int((s.netMs() / 60_000).rounded()))).font(.pt(15, .semibold)).monospacedDigit()
                                     .foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
                             }
                         }
                     }
-                    .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.lift, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-                    .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle())
             }
         }
+        .padding(.horizontal, 12)
         .padding(.top, 2)
     }
 
@@ -343,9 +349,10 @@ struct TodayContainer: View {
                         Image(systemName: "plus").font(.mark(15, .heavy))
                         Text(T("Objekt hinzufügen")).font(Typo.small.weight(.bold))
                     }
-                    .foregroundStyle(Palette.ink).padding(.horizontal, 18).frame(height: 44).background(Palette.fill, in: Capsule())
+                    .foregroundStyle(allDone ? Palette.link : Palette.ink).padding(.horizontal, allDone ? 12 : 18).frame(height: 44)
+                    .background(allDone ? Color.clear : Palette.fill, in: Capsule())
                 }
-                .buttonStyle(PressStyle()).frame(maxWidth: .infinity)
+                .buttonStyle(PressStyle()).frame(maxWidth: .infinity, alignment: allDone ? .leading : .center)
             }
             // Immer da, sobald es Objekte gibt (Stefan, 22.12.2026): bei mehreren Standorten braucht man die Wahl
             // auch an Tagen ohne geplante Schicht. Vorher verschwand der Knopf dann, und es wirkte wie gestrichen.
