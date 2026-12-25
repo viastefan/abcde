@@ -92,18 +92,19 @@ enum Palette {
 /// Schrift: Systemschrift, nie dünn, nie unter 14 Punkt, folgt der
 /// Textgröße des Geräts (Dynamic Type).
 enum Typo {
+    // Alle Stufen laufen über `.pt`, damit sie dieselben leichteren Stärken bekommen wie der Rest (25.12.2026).
     /// 34: Begrüßung.
-    static let largeTitle = Font.system(.largeTitle, design: .default, weight: .heavy)
+    static var largeTitle: Font { .pt(34, .heavy) }
     /// 22: Überschrift einer Seite oder Karte.
-    static let title = Font.system(.title2, design: .default, weight: .heavy)
+    static var title: Font { .pt(22, .heavy) }
     /// 20: Abschnitt.
-    static let section = Font.system(.title3, design: .default, weight: .bold)
+    static var section: Font { .pt(20, .bold) }
     /// 17: Text.
-    static let body = Font.system(.body, design: .default, weight: .medium)
+    static var body: Font { .pt(17, .medium) }
     /// 17: betonter Text, Tasten.
-    static let strong = Font.system(.body, design: .default, weight: .semibold)
+    static var strong: Font { .pt(17, .semibold) }
     /// 15: Nebenzeile (kleinste Stufe).
-    static let small = Font.system(.subheadline, design: .default, weight: .medium)
+    static var small: Font { .pt(15, .medium) }
     /// Einstellungen: überall ein Punkt größer (Stefan, 15.12.2026), 18 und 16.
     static var row: Font { .pt(18, .medium) }
     static var rowStrong: Font { .pt(18, .semibold) }
@@ -135,13 +136,16 @@ extension Font {
     }
     /// Stefan, 22.12.2026: „minimalst dünner, seriöser". Die kräftigen Stufen stehen einen Hauch leichter,
     /// zwischen den festen Stufen des Systems (heavy 0,56 · bold 0,40 · semibold 0,30). Medium und leichter bleiben.
+    /// 25.12.2026 (Stefan: „Font weight dünner, aber nicht zu dünn, an der Website orientieren, trotzdem nativ"):
+    /// eine weitere Stufe leichter, wie die Website (Überschriften 600 bis 650, Text 500). Weiter die Systemschrift.
+    /// heavy steht jetzt etwa bei bold, bold bei semibold, semibold knapp über medium, medium zwischen regular und medium.
     private static func calm(_ weight: Font.Weight) -> UIFont.Weight {
         switch weight {
-        case .black: return UIFont.Weight(rawValue: 0.56)
-        case .heavy: return UIFont.Weight(rawValue: 0.49)
-        case .bold: return UIFont.Weight(rawValue: 0.36)
-        case .semibold: return UIFont.Weight(rawValue: 0.28)
-        case .medium: return .medium
+        case .black: return UIFont.Weight(rawValue: 0.46)
+        case .heavy: return UIFont.Weight(rawValue: 0.40)
+        case .bold: return UIFont.Weight(rawValue: 0.31)
+        case .semibold: return UIFont.Weight(rawValue: 0.25)
+        case .medium: return UIFont.Weight(rawValue: 0.17)
         case .light: return .light
         case .thin: return .thin
         case .ultraLight: return .ultraLight
