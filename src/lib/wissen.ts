@@ -158,6 +158,19 @@ export type Article = { slug: string; title: string; text: string; img: string; 
 
 export const ARTICLES: Article[] = [
   {
+    slug: "minijob-grenze-2027", title: "Minijob 2027: Die Grenze steigt auf 633 Euro", text: "Ab dem 1. Januar 2027 steigt der gesetzliche Mindestlohn und mit ihm die Verdienstgrenze im Minijob. Was das für Stunden, Verträge und Vertretungen heißt.", img: "/photos/boden-reinigung-1.jpg", tag: "Lohn", date: "25. Dezember 2026", iso: "2026-12-25", countries: ["DE"],
+    body: [
+      { p: "In vielen Reinigungsfirmen arbeitet ein Teil des Teams im Minijob. Zum Jahreswechsel ändern sich dafür zwei Zahlen: Der gesetzliche Mindestlohn steigt am 1. Januar 2027 von 13,90 € auf 14,60 €. Die Verdienstgrenze im Minijob steigt von 603 € auf 633 € im Monat. Aufs Jahr gerechnet sind das 7.596 €." },
+      { h: "Warum die Grenze mitsteigt", p: "Die Grenze ist an den Mindestlohn gekoppelt. Sie soll zehn Stunden Arbeit in der Woche zum Mindestlohn möglich machen. Das Gesetz rechnet so: Mindestlohn mal 130, geteilt durch drei, aufgerundet auf volle Euro. Steigt der Mindestlohn, steigt die Grenze also von selbst." },
+      { h: "Wie viele Stunden noch passen", p: "Entscheidend ist der Stundenlohn im Vertrag. Die Rechnung ist einfach: Grenze geteilt durch Stundenlohn.", list: ["Bei 14,60 € sind es gut 43 Stunden im Monat.", "Bei 15,00 € sind es rund 42 Stunden.", "Bei 18,00 € sind es rund 35 Stunden."] },
+      { h: "Wenn es einmal mehr wird", p: "Jemand fällt aus, und die Kollegin im Minijob übernimmt zusätzliche Einsätze. Das ist erlaubt, aber nur in engen Grenzen. Die Mehrarbeit muss unvorhersehbar sein, etwa bei einer Krankheitsvertretung. Sie darf in höchstens zwei Kalendermonaten innerhalb eines Zeitjahres vorkommen. Und in diesen Monaten darf der Verdienst höchstens das Doppelte der Grenze erreichen, 2027 also 1.266 €. Eine Vertretung, die schon im Plan steht, ist nicht unvorhersehbar." },
+      { h: "Was du jetzt prüfen kannst", list: ["Verträge mit festen Stunden: Stunden mal neuer Stundenlohn muss im Jahresdurchschnitt unter 633 € bleiben.", "Verträge mit festem Monatsbetrag: Reicht der Betrag bei den vereinbarten Stunden noch für 14,60 € je Stunde?", "Mehrere Minijobs einer Person werden zusammengerechnet. Frag neue Leute nach weiteren Beschäftigungen.", "Über der Grenze beginnt der Midijob. Er reicht 2027 von 633,01 € bis 2.000 € im Monat. Sprich das früh mit dem Lohnbüro ab.", "Notiere bei jeder Vertretung kurz den Anlass. So lässt sich später zeigen, dass sie nicht geplant war."] },
+      { p: "In Stundello steht im Vertrag jeder Person die Art der Anstellung, zum Beispiel Minijob, und der Stundenlohn. Die Putzfeen starten und beenden ihre Schicht in der App. Im Stundenzettel siehst du, wie viele Stunden im Monat zusammengekommen sind, und gibst sie mit dem Lohn-Export ans Lohnbüro weiter." },
+      { link: { label: "Bundesregierung: Mindestlohn und Minijob-Grenze 2027", url: "https://www.bundesregierung.de/breg-de/aktuelles/mindestlohn-steigt-2391010" } },
+      { link: { label: "§ 8 SGB IV im Wortlaut", url: "https://www.gesetze-im-internet.de/sgb_4/__8.html" } },
+    ],
+  },
+  {
     slug: "beanstandungen-melden-und-nachbessern", title: "Beanstandungen: Melden, zuteilen, nachbessern", text: "Etwas ist am Objekt nicht in Ordnung? In Stundello gibt es dafür jetzt einen eigenen Bereich. Mit Foto, einer zuständigen Person und einem Stand von offen bis erledigt.", img: "/screens/aufgaben.png", tag: "Neu in Stundello", date: "24. Dezember 2026", iso: "2026-12-24",
     body: [
       { p: "Der Spiegel im zweiten Stock hat Streifen. Der Kunde ruft an, die Leitung schreibt eine Nachricht, und zwei Tage später weiß niemand mehr, ob es erledigt ist. Für solche Fälle gibt es in Stundello jetzt einen eigenen Bereich: „Beanstandungen“." },

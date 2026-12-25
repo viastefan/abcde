@@ -105,6 +105,7 @@ struct MainTabView: View {
             }
         }
         .toolbar(AppConfig.useSidebar ? .hidden : .automatic, for: .tabBar)
+        .shrinkTabBarOnScroll()
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .overlay(alignment: .bottom) { if state.lens != .client, !state.isFree, !state.needsWay, !state.hideSearch { MiniSearch() } }
         .overlay { if state.lens != .client, !state.isFree, !state.needsWay { AvenPullHost() } }
@@ -123,6 +124,20 @@ struct MainTabView: View {
                     .init(3, "bubble.left.and.bubble.right", T("Chat"), badge: state.chatUnread), .init(4, "ellipsis", T("Mehr"), badge: state.inboxUnread)]
         case .client:
             return [.init(0, "building.2", T("Objekte")), .init(1, "tray", T("Eingang"), badge: state.inboxUnread), .init(2, "ellipsis", T("Mehr"))]
+        }
+    }
+}
+
+private extension View {
+    /// Leiste unten zieht sich beim Runterscrollen etwas zusammen und fährt beim Hochscrollen wieder aus
+    /// (Stefan, 24.12.2026: „wie bei Instagram", mehr Übersicht). Das ist das Systemverhalten ab iOS 26;
+    /// davor bleibt die Leiste, wie sie ist.
+    @ViewBuilder
+    func shrinkTabBarOnScroll() -> some View {
+        if #available(iOS 26.0, *) {
+            self.tabBarMinimizeBehavior(.onScrollDown)
+        } else {
+            self
         }
     }
 }

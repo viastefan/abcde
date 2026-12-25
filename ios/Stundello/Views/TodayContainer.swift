@@ -21,6 +21,10 @@ struct TodayContainer: View {
     @State private var selectedId: String?
     @State private var invitations: [Invitation] = []
     @State private var freshNames: Set<String> = []
+    /// Hochzählen der Tages-Stunden im Erledigt-Zustand: Zwischenstand und für welche Summe schon gezählt wurde.
+    @State private var counted: Int? = 0
+    @State private var countedFor = -1
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Neu angelegt, noch nie geplant und noch nicht bearbeitet: steht trotzdem schon hier (nur Leitung).
     private var fresh: [JobSite] {
@@ -158,14 +162,31 @@ struct TodayContainer: View {
     /// Alles erledigt (Stefan, 23.12.2026, zweiter Anlauf: „wie Apple, nicht überfordern"): eine große Zahl sagt,
     /// was heute gearbeitet wurde, eine kurze Zeile den Stand, darunter die Objekte des Tages in einer ruhigen Karte.
     /// Kein Haken neben einer Überschrift, kein langer Satz. Ein Tipp öffnet den Stundenzettel.
+    private func countUp(to total: Int) async {
+        guard total > 1, !reduceMotion, countedFor != total else { counted = nil; countedFor = total; return }
+        countedFor = total
+        let steps = 14
+        for i in 0...steps {
+            let t = Double(i) / Double(steps)
+            let eased = 1 - pow(1 - t, 3)
+            withAnimation(.easeOut(duration: 0.08)) { counted = Int((Double(total) * eased).rounded()) }
+            try? await Task.sleep(nanoseconds: 45_000_000)
+        }
+        counted = nil
+        Haptics.tap()
+    }
+
     private var doneCard: some View {
         let list = todayDone
         let total = Int((list.reduce(0) { $0 + $1.netMs() } / 60_000).rounded())
         return VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(list.isEmpty ? T("Alles erledigt") : ShiftCard.span(max(1, total)))
+                // Die Zahl zählt beim Erscheinen einmal hoch (24.12.2026); mit „Bewegung reduzieren" steht sie sofort da.
+                Text(list.isEmpty ? T("Alles erledigt") : ShiftCard.span(max(1, min(total, counted ?? total))))
                     .font(.pt(34, .heavy)).tracking(-0.9).monospacedDigit().foregroundStyle(Palette.ink)
+                    .contentTransition(.numericText(value: Double(counted ?? total)))
                     .lineLimit(1).minimumScaleFactor(0.7)
+                    .task(id: total) { await countUp(to: total) }
                 (Text(list.isEmpty ? "" : T("Alles erledigt") + " · ").foregroundColor(Palette.link)
                     + Text(T("an die Leitung gemeldet")).foregroundColor(Palette.soft))
                     .font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.85)

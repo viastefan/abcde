@@ -477,6 +477,7 @@ struct ChatThreadView: View {
 
     private func send() {
         guard canSend else { return }
+        Haptics.sent()
         post(text: trimmedDraft, files: files, place: nil)
     }
 

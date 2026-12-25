@@ -30,6 +30,27 @@ enum Haptics {
             result.notificationOccurred(.success)
         }
     }
+    /// Schicht läuft: zwei ansteigende Schläge, dann der Erfolgston der Hand. Der wichtigste Moment der App
+    /// fühlt sich damit anders an als jede andere Taste (Stefan, 24.12.2026: jeder Klick soll sich gut anfühlen).
+    static func start() {
+        guard enabled else { return }
+        soft.impactOccurred(intensity: 0.7)
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 80_000_000)
+            rigid.impactOccurred(intensity: 1)
+            try? await Task.sleep(nanoseconds: 140_000_000)
+            result.notificationOccurred(.success)
+        }
+    }
+    /// Etwas geht raus (Nachricht, Meldung): kurzer, weicher Schub.
+    static func sent() {
+        guard enabled else { return }
+        light.impactOccurred(intensity: 0.6)
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 60_000_000)
+            soft.impactOccurred(intensity: 0.9)
+        }
+    }
     /// Ansteigend beim Ziehen, 0…1.
     static func tick(_ strength: CGFloat) { if enabled { soft.impactOccurred(intensity: max(0.25, min(1, strength))) } }
     static func select() { if enabled { selection.selectionChanged() } }
