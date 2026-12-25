@@ -128,7 +128,7 @@ struct HomeView: View {
                     if state.lens != .client {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(T("Schnellzugriff")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
-                            QuickAccessStrip(isLead: isLead).padding(.top, Metrics.headingGap)
+                            QuickAccessStrip(isLead: isLead, asList: true).padding(.top, Metrics.headingGap)
                             if isLead { DayWagesCard(home: true) }
                         }
                     }

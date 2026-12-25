@@ -656,9 +656,21 @@ struct ProjectMenu: View {
 struct SoftScrollEdges: ViewModifier {
     /// Ganz oben liegt NIE etwas über der Überschrift, erst beim Scrollen.
     @State private var scrolled = false
+    @EnvironmentObject private var state: AppState
+    /// Letzter Stand der Liste, um die Richtung zu erkennen (für die Leiste unten).
+    @State private var lastY: CGFloat = 0
 
     func body(content: Content) -> some View {
         edges(content)
+            .onScrollGeometryChange(for: CGFloat.self) { g in
+                (g.contentOffset.y + g.contentInsets.top).rounded()
+            } action: { _, y in
+                let delta = y - lastY
+                guard abs(delta) >= 8 || y < 12 else { return }
+                lastY = y
+                let compact = y >= 12 && delta > 0
+                if compact != state.barCompact { state.barCompact = compact }
+            }
             .onScrollGeometryChange(for: Bool.self) { g in
                 g.contentOffset.y + g.contentInsets.top > 4
             } action: { _, now in scrolled = now }

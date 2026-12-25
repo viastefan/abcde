@@ -202,8 +202,12 @@ struct SettingsView: View {
                         // Nur die Anfangsbuchstaben, kein Foto (Stefan, 16.12.2026).
                         Avatar(name: who, size: 56, email: mail, ring: false, showPhoto: false)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(state.me?.name ?? "").font(Typo.title).foregroundStyle(Palette.ink)
-                                .lineLimit(1).minimumScaleFactor(0.7)
+                            // Der Tarif steht klein neben dem Namen, nicht als eigene Zeile darunter (Stefan, 25.12.2026).
+                            HStack(spacing: 8) {
+                                Text(state.me?.name ?? "").font(Typo.title).foregroundStyle(Palette.ink)
+                                    .lineLimit(1).minimumScaleFactor(0.7)
+                                if let tarif { TarifTag(tarif: tarif).fixedSize() }
+                            }
                             Text(accountLine).font(Typo.rowSmall).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                             Text(mail ?? "").font(Typo.rowSmall).foregroundStyle(Palette.faint)
                                 .lineLimit(1).truncationMode(.middle).minimumScaleFactor(0.85)
@@ -211,9 +215,8 @@ struct SettingsView: View {
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.up").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
                     }
-                    if tarif != nil || state.isDemo {
+                    if state.isDemo {
                         HStack(spacing: 8) {
-                            if let tarif { TarifTag(tarif: tarif) }
                             if state.isDemo {
                                 Text(T("Demo mit Beispiel-Daten"))
                                     .font(.pt(13, .bold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
