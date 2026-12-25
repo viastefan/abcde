@@ -57,50 +57,68 @@ struct MainTabView: View {
             switch state.lens {
             case .worker where state.isFree:
                 NavigationStack { MarketView().toolbar { MenuToolbar() } }
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Aufträge"), systemImage: "dot.radiowaves.left.and.right") }.tag(0)
                 NavigationStack { InboxView().toolbar { MenuToolbar() } }
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Eingang"), systemImage: "tray.fill") }
                     .badge(state.inboxUnread).tag(1)
                 SettingsView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }.tag(2)
             case .worker where state.needsWay:
                 FirstWayView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Heute"), systemImage: "sun.max.fill") }.tag(0)
                 SettingsView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }.tag(2)
             case .worker:
                 HomeView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Heute"), systemImage: "sun.max.fill") }.tag(0)
                 TasksView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Aufgaben"), systemImage: "checklist") }.tag(1)
                 PlanView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Plan"), systemImage: "calendar") }.tag(2)
                 ChatListView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Chat"), systemImage: "bubble.left.and.bubble.right.fill") }
                     .badge(state.chatUnread).tag(3)
                 SettingsView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }
                     .badge(state.inboxUnread).tag(4)
             case .admin:
                 HomeView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Heute"), systemImage: "sun.max.fill") }.tag(0)
                 TeamView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Team"), systemImage: "person.2.fill") }
                     .badge(state.chatUnread).tag(1)
                 SitesView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Objekte"), systemImage: "building.2.fill") }.tag(2)
                 PlanView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Plan"), systemImage: "calendar") }.tag(3)
                 SettingsView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }
                     .badge(state.inboxUnread).tag(4)
             case .client:
                 SitesView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Objekte"), systemImage: "building.2.fill") }.tag(0)
                 NavigationStack { InboxView().toolbar { MenuToolbar() } }
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Eingang"), systemImage: "tray.fill") }
                     .badge(state.inboxUnread).tag(1)
                 SettingsView()
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }.tag(2)
             }
         }
