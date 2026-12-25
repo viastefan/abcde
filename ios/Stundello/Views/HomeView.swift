@@ -726,7 +726,8 @@ struct ShiftCard: View {
     private func running(_ shift: Shift) -> some View {
         let site = shift.label ?? ""
         let paused = shift.isPaused
-        let accent = tint(shift.label)
+        // Auch das „Läuft"-Schild und die Akzente der laufenden Karte sind grün statt in der Objektfarbe (25.12.2026, 18:06).
+        let accent = Palette.link
         return VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .center, spacing: 12) {
                 if !site.isEmpty { SitePhotoBadge(name: site, size: 66, onColor: false, mark: true) }
