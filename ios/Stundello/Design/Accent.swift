@@ -44,11 +44,11 @@ enum Accent {
     static func tones(_ c: UInt32) -> Tones {
         if c == linkBlue {
             // Standard (Stefan, 16.12.2026: „weg vom Orange"): Tasten in Navy, Markenblau für alles, was läuft (17.12.2026).
-            return Tones(light: 0x0A60E8, dark: 0x6CA8FF, top: 0x0A60E8, bottom: 0x0D1742, tintLight: 0xF5F6F8, tintDark: 0x0A0F1D, bubbleLight: 0xEAEDF2, bubbleDark: 0x1B2540)
+            return Tones(light: 0x0A60E8, dark: 0x6CA8FF, top: 0x0A60E8, bottom: 0x0D1742, tintLight: 0xEDEDED, tintDark: 0x0A0F1D, bubbleLight: 0xDAD6D6, bubbleDark: 0x1B2540)
         }
         let p = rgb(c)
         if (p.max() ?? 0) - (p.min() ?? 0) < 0.09 {
-            return Tones(light: 0x0D1742, dark: 0xEEF0F6, top: 0x16307A, bottom: 0x0D1742, tintLight: 0xF5F6F8, tintDark: 0x0A0F1D, bubbleLight: 0xEAEDF2, bubbleDark: 0x1B2540)
+            return Tones(light: 0x1A1A1A, dark: 0xEEF0F6, top: 0x16307A, bottom: 0x0D1742, tintLight: 0xEDEDED, tintDark: 0x0A0F1D, bubbleLight: 0xDAD6D6, bubbleDark: 0x1B2540)
         }
         let light = until(c, 0x000000) { contrast($0, 0xFFFFFF) >= 4.6 }
         let dark = until(c, 0xFFFFFF) { contrast($0, 0x03060F) >= 6.5 }
