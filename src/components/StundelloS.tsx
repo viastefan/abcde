@@ -4,7 +4,7 @@ import { S_H, S_PATH, S_W } from "@/lib/brand-s";
  * S-Zeichen von Stundello (Stefan, 17.12.2026): ersetzt die Iris als Marke.
  * Zwei Varianten im Wechsel: Farb-Version (Glas) auf hellem Grund, Weiß-Version (flach) auf
  * dem Verlauf und im Dunkeln. `tone="auto"` folgt dem Modus (html.dark), „weiss"/„farbe"/„tinte"
- * erzwingen eine Variante. Die Aven-Punktefigur bleibt als KI-Visual bestehen.
+ * erzwingen eine Variante. Die Nello-Punktefigur bleibt als KI-Visual bestehen.
  */
 export default function StundelloS({ height = 24, tone = "auto", className = "" }: { height?: number; tone?: "auto" | "weiss" | "farbe" | "tinte"; className?: string }) {
   const w = Math.round((height * S_W) / S_H);

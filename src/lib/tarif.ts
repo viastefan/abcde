@@ -110,7 +110,7 @@ export const TARIFE: Record<TarifId, TarifDef> = {
     features: [
       "Alles aus Free — ohne Begrenzung",
       "KI inklusive: Einsätze, Aufgaben und Nachrichten in einem Satz anlegen",
-      "Live mit Aven sprechen, freihändig in der App und im Browser",
+      "Live mit Nello sprechen, freihändig in der App und im Browser",
       "Live-Anpassung: Wunsch in die App schreiben, wir bauen ihn ein",
       "Verfügbarkeiten & Einsatz-Planung",
       "Konnektoren & MCP für deine KI",

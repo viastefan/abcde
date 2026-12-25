@@ -7,7 +7,7 @@ import { WordLoader } from "./Logo";
 /**
  * Gemeinsame Zustände der ganzen App (Bündel 5 · UI-Ausbau):
  * Leerzustand, Lade-Gerüst und Fehler-Hinweis in einer Sprache —
- * ein Zeichen, ein Satz, eine Aktion. Die Iris gehört nur Aven.
+ * ein Zeichen, ein Satz, eine Aktion. Die Iris gehört nur Nello.
  */
 
 export function EmptyState({

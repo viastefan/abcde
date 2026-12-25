@@ -78,7 +78,7 @@ export default function KonnektorenPage() {
         <div className="sbn kon">
           <SbnKopf h1={<>Deine KI. Deine Firma. <span className="mpn-soft">Verbunden.</span></>} text="Stundello spricht MCP, den offenen Standard, mit dem Claude, ChatGPT, Gemini und Muse sicher mit deinen Firmendaten arbeiten. Du verbindest einmal, danach steuerst du Stundello aus deiner KI.">
             <Link href="/register?von=konnektoren" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
-            <Link href="/ki" className="sbn-link">Mehr zu Aven</Link>
+            <Link href="/ki" className="sbn-link">Mehr zu Nello</Link>
           </SbnKopf>
 
           {/* Bühne: die KI-Programme laufen in Stundello zusammen */}
@@ -150,7 +150,7 @@ export default function KonnektorenPage() {
               </article>
             </div>
           </section>
-          <SbnMehr links={[["/sicherheit", "Sicherheit und Garantie"], ["/ki", "Aven"], ["/daten", "Wo deine Daten liegen"]]} />
+          <SbnMehr links={[["/sicherheit", "Sicherheit und Garantie"], ["/ki", "Nello"], ["/daten", "Wo deine Daten liegen"]]} />
         </div>
 
         <CtaBand

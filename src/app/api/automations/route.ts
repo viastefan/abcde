@@ -47,12 +47,12 @@ export async function PUT(req: Request) {
   const changed: string[] = [];
   const tarif = tarifIdOf(company);
   if (["aus", "vorschlag", "auto"].includes(body.sickMode) && body.sickMode !== next.sickMode) {
-    if (body.sickMode === "auto" && tarif !== "ultra") return NextResponse.json({ error: "Selbst umplanen kann Aven in Ultra.", upgrade: "ultra" }, { status: 402 });
-    if (body.sickMode === "vorschlag" && tarif === "free") return NextResponse.json({ error: "Ersatz schlägt Aven ab Plus vor.", upgrade: "team" }, { status: 402 });
+    if (body.sickMode === "auto" && tarif !== "ultra") return NextResponse.json({ error: "Selbst umplanen kann Nello in Ultra.", upgrade: "ultra" }, { status: 402 });
+    if (body.sickMode === "vorschlag" && tarif === "free") return NextResponse.json({ error: "Ersatz schlägt Nello ab Plus vor.", upgrade: "team" }, { status: 402 });
     next.sickMode = body.sickMode;
     changed.push(`Bei Krankheit: ${body.sickMode === "auto" ? "automatisch umplanen" : body.sickMode === "vorschlag" ? "Ersatz vorschlagen" : "nichts tun"}`);
   }
-  if (body.weekPlan === true && tarif !== "ultra") return NextResponse.json({ error: "Den Wochenplan schreibt Aven in Ultra.", upgrade: "ultra" }, { status: 402 });
+  if (body.weekPlan === true && tarif !== "ultra") return NextResponse.json({ error: "Den Wochenplan schreibt Nello in Ultra.", upgrade: "ultra" }, { status: 402 });
   (Object.keys(LABELS) as (keyof typeof LABELS)[]).forEach((key) => {
     if (typeof body[key] === "boolean" && body[key] !== next[key]) {
       next[key] = body[key];

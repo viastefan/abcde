@@ -1,6 +1,6 @@
 /**
  * Autopilot bei Ausfall (Stefan, 15.12.2026): Meldet sich jemand krank, sucht
- * Aven für jeden Einsatz die passende Person. Drei Stufen, von der Leitung
+ * Nello für jeden Einsatz die passende Person. Drei Stufen, von der Leitung
  * ausdrücklich gewählt: aus, vorschlagen (ab Plus), automatisch (Ultra).
  *
  * Sicher, weil: gebucht wird nur, wer an dem Tag frei ist, Ruhezeit und
@@ -152,12 +152,12 @@ export async function handleSick(company: Company, absence: Absence): Promise<Au
       userEmail: email,
       companyId: company.id,
       kind: "assignment",
-      title: none ? `${first(absence.userName)} fällt aus, im Team ist niemand frei` : mode === "auto" ? `${first(absence.userName)} fällt aus, Aven hat umgeplant` : `${first(absence.userName)} fällt aus, Ersatz steht bereit`,
+      title: none ? `${first(absence.userName)} fällt aus, im Team ist niemand frei` : mode === "auto" ? `${first(absence.userName)} fällt aus, Nello hat umgeplant` : `${first(absence.userName)} fällt aus, Ersatz steht bereit`,
       body: none ? `${what} offen. Im Marktplatz siehst du, wer in der Nähe einspringen kann.` : `${what}${open ? `, ${open} noch offen` : mode === "auto" ? ", alle besetzt" : ", ein Tipp genügt"}. ${event.moves.slice(0, 4).map(line).join(". ")}`,
       ref: { type: "autopilot", id: event.id, email },
     }).catch(() => undefined);
   }
-  await recordAudit({ actorEmail: mode === "auto" ? "autopilot" : sick, actorName: mode === "auto" ? "Aven" : absence.userName, targetEmail: sick, action: "autopilot.run", summary: `Ausfall ${absence.userName}: ${what}, ${event.moves.filter((m) => m.state === "gebucht").length} automatisch neu besetzt, ${open} offen` });
+  await recordAudit({ actorEmail: mode === "auto" ? "autopilot" : sick, actorName: mode === "auto" ? "Nello" : absence.userName, targetEmail: sick, action: "autopilot.run", summary: `Ausfall ${absence.userName}: ${what}, ${event.moves.filter((m) => m.state === "gebucht").length} automatisch neu besetzt, ${open} offen` });
   return event;
 }
 

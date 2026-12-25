@@ -132,12 +132,12 @@ export async function POST(req: Request) {
     });
   }
 
-  // Einwilligung für Aven erteilen oder widerrufen, gilt sofort.
+  // Einwilligung für Nello erteilen oder widerrufen, gilt sofort.
   if (action === "aiConsent") {
     const aiConsentAt = body.yes === true ? new Date().toISOString() : undefined;
     // Nur dieses Feld: ein gleichzeitiges Speichern des Kontos darf die Erlaubnis nicht wieder löschen.
     await patchUser(me.email, ({ aiConsentAt: _was, ...rest }) => (aiConsentAt ? { ...rest, aiConsentAt } : rest));
-    await recordAudit({ actorEmail: me.email, actorName: me.name, targetEmail: me.email, action: "account.ai-consent", summary: aiConsentAt ? "Aven darf Fragen an das Sprachmodell schicken." : "Einwilligung für Aven widerrufen." });
+    await recordAudit({ actorEmail: me.email, actorName: me.name, targetEmail: me.email, action: "account.ai-consent", summary: aiConsentAt ? "Nello darf Fragen an das Sprachmodell schicken." : "Einwilligung für Nello widerrufen." });
     return NextResponse.json({ ok: true, aiConsentAt: aiConsentAt || null });
   }
 

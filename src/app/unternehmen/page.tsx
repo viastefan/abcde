@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 
 const GRUND = [
   { n: "01", ic: "team", t: "Persönliche Betreuung", p: "Entwicklung und Betreuung verantworten Stefan Dirnberger und Ramon Dehner persönlich. Anfragen landen nicht im Callcenter, sondern direkt bei den Verantwortlichen." },
-  { n: "02", ic: "freigabe", t: "Nichts ohne dein Ja", p: "Aven schlägt vor, prüft Konflikte und wartet. Erst deine Freigabe macht einen Plan gültig." },
+  { n: "02", ic: "freigabe", t: "Nichts ohne dein Ja", p: "Nello schlägt vor, prüft Konflikte und wartet. Erst deine Freigabe macht einen Plan gültig." },
   { n: "03", ic: "schluessel", t: "Daten in Deutschland", p: "Gehostet in Frankfurt oder Nürnberg, verarbeitet nach DSGVO. Löschen geht jederzeit." },
   { n: "04", ic: "zauber", t: "Kostenlos anfangen", p: "Der Einstieg ist kostenlos und ohne Demo-Termin möglich. Berechnet wird nur, wer im Einsatz arbeitet." },
 ];
@@ -44,7 +44,7 @@ const WEG = [
 const ABLAUF = [
   { n: "1", t: "Starten", p: "Konto anlegen und das erste Objekt eintragen." },
   { n: "2", t: "Mitnehmen", p: "Team, Objekte und Pläne aus der alten App oder aus Excel einlesen lassen." },
-  { n: "3", t: "Planen", p: "Ein Satz an Aven genügt. Der Plan steht, sobald du freigibst." },
+  { n: "3", t: "Planen", p: "Ein Satz an Nello genügt. Der Plan steht, sobald du freigibst." },
   { n: "4", t: "Bleiben", p: "Wir entwickeln weiter. Updates sind in jedem Tarif enthalten." },
 ];
 

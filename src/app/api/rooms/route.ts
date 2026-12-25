@@ -26,7 +26,7 @@ import { entriesAt, shiftsAt } from "@/lib/workdata";
  *  PUT {site, rooms}          Reihenfolge, Namen, Hinweise (Leitung, ab Plus)
  *  POST action photo|unphoto  Foto, was wichtig ist (Leitung)
  *  POST action done|undone    Raum erledigt, gern mit Foto (Team)
- *  POST action scan           Aven liest Räume oder den Abend-Rundgang aus Fotos
+ *  POST action scan           Nello liest Räume oder den Abend-Rundgang aus Fotos
  */
 export const maxDuration = 60;
 const low = (s: string) => s.trim().toLowerCase();
@@ -142,7 +142,7 @@ export async function POST(req: Request) {
   } else if (b.action === "scan") {
     if (!lead) return bad("Das macht die Leitung.", 403);
     const key = await resolveAiKey(me.email);
-    if (!key) return bad(await noAiText(me.email, "Dafür braucht Aven das Sprachmodell. Es ist hier noch nicht verbunden. Räume kannst du von Hand anlegen."), 503);
+    if (!key) return bad(await noAiText(me.email, "Dafür braucht Nello das Sprachmodell. Es ist hier noch nicht verbunden. Räume kannst du von Hand anlegen."), 503);
     const photos = (Array.isArray(b.photos) ? b.photos : []).slice(0, 10).map((v: unknown) => /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(String(v))).filter((m: RegExpExecArray | null): m is RegExpExecArray => Boolean(m) && m![2].length < 1_500_000);
     if (!photos.length) return bad("Mach von jedem Raum ein Foto.", 400);
     const plan = aiPlanOf(company);

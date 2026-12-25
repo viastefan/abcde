@@ -18,32 +18,32 @@ function timeLabel(iso: string): string {
 }
 
 const KIND_COLOR: Partial<Record<NotificationKind, string>> = {
-  "chat.report": "#0d1742",
-  "chat.message": "#0d1742",
-  "material.request": "#56607d",
-  "material.status": "#56607d",
-  "incident.new": "#0d1742",
-  "incident.status": "#56607d",
-  "cover.assigned": "#0d1742",
-  "form.submitted": "#0d1742",
-  assignment: "#0d1742",
-  "task.done": "#0a60e8",
-  "wage.paid": "#0a60e8",
-  "wage.change": "#0d1742",
-  "time.decision": "#56607d",
+  "chat.report": "#0a3227",
+  "chat.message": "#0a3227",
+  "material.request": "#4e7168",
+  "material.status": "#4e7168",
+  "incident.new": "#0a3227",
+  "incident.status": "#4e7168",
+  "cover.assigned": "#0a3227",
+  "form.submitted": "#0a3227",
+  assignment: "#0a3227",
+  "task.done": "#07a57b",
+  "wage.paid": "#07a57b",
+  "wage.change": "#0a3227",
+  "time.decision": "#4e7168",
   inspection: "#4e4337",
-  "absence.request": "#56607d",
-  "absence.decision": "#56607d",
-  "swap.request": "#0d1742",
-  "swap.decision": "#0d1742",
-  report: "#0d1742",
-  invite: "#0d1742",
-  "geo.flag": "#56607d",
-  "correction.request": "#56607d",
-  "correction.decision": "#56607d",
+  "absence.request": "#4e7168",
+  "absence.decision": "#4e7168",
+  "swap.request": "#0a3227",
+  "swap.decision": "#0a3227",
+  report: "#0a3227",
+  invite: "#0a3227",
+  "geo.flag": "#4e7168",
+  "correction.request": "#4e7168",
+  "correction.decision": "#4e7168",
   "room.done": "#4f8a6b",
-  "service.due": "#0a60e8",
-  "device.due": "#56607d",
+  "service.due": "#07a57b",
+  "device.due": "#4e7168",
 };
 
 /**
@@ -199,7 +199,7 @@ export default function NotificationsBell({
                   >
                     <span
                       className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: KIND_COLOR[n.kind] || "#56607d" }}
+                      style={{ backgroundColor: KIND_COLOR[n.kind] || "#4e7168" }}
                       aria-hidden
                     />
                     <span className="min-w-0 flex-1">

@@ -12,7 +12,7 @@ import DocsSearch, { DocsSearchField } from "@/components/site/DocsSearch";
 export const metadata: Metadata = {
   title: `Docs — ${BRAND.name}`,
   description:
-    "Die Stundello-Dokumentation: Erste Schritte, Aven, Umzug, Planung, Marktplatz, Betrieb und Hilfe bei Problemen, kurz und ehrlich erklärt.",
+    "Die Stundello-Dokumentation: Erste Schritte, Nello, Umzug, Planung, Marktplatz, Betrieb und Hilfe bei Problemen, kurz und ehrlich erklärt.",
   alternates: { canonical: "/docs" },
 };
 

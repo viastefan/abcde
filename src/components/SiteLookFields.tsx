@@ -12,7 +12,7 @@ import ObjectIcon, { KindIcon } from "./ObjectIcon";
  * Bearbeiten benutzen beide diese Felder und speichern mit `saveSiteLook`.
  */
 export type SiteLookValue = {
-  /** saved = was schon da ist, auto = Aven sucht eins, none = nur das Zeichen, sonst eigenes Bild. */
+  /** saved = was schon da ist, auto = Nello sucht eins, none = nur das Zeichen, sonst eigenes Bild. */
   image: "saved" | "auto" | "none" | { dataUrl: string };
   icon: string;
   color: string;
@@ -59,10 +59,10 @@ export default function SiteLookFields({ name, value: v, savedImage, onChange }:
           // eslint-disable-next-line @next/next/no-img-element
           <img src={shown} alt="" />
         ) : (
-          <span className="slf-ph"><ObjectIcon name={name || "Objekt"} size={64} plain kind={kind} color={v.color} /><small>{v.image === "none" ? "Ohne Bild" : "Aven sucht ein Bild vom Ort"}</small></span>
+          <span className="slf-ph"><ObjectIcon name={name || "Objekt"} size={64} plain kind={kind} color={v.color} /><small>{v.image === "none" ? "Ohne Bild" : "Nello sucht ein Bild vom Ort"}</small></span>
         )}
         <div className="slf-acts">
-          <button type="button" aria-pressed={v.image === "auto"} onClick={() => set({ image: "auto" })}>Von Aven</button>
+          <button type="button" aria-pressed={v.image === "auto"} onClick={() => set({ image: "auto" })}>Von Nello</button>
           <button type="button" aria-pressed={typeof v.image === "object"} onClick={() => pic.current?.click()}>Eigenes Bild</button>
           <button type="button" aria-pressed={v.image === "none"} onClick={() => set({ image: "none" })}>Ohne Bild</button>
         </div>

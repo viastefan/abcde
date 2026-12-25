@@ -6,7 +6,7 @@ import MapArt from "./MapArt";
 import { useT } from "@/lib/i18n/client";
 
 /**
- * KI-Seite (Stefan, 22.12.2026): Aven getrennt nach Rolle. Links eine nummerierte Leiste, die mitläuft,
+ * KI-Seite (Stefan, 22.12.2026): Nello getrennt nach Rolle. Links eine nummerierte Leiste, die mitläuft,
  * rechts je Rolle ein großer Kasten mit zwei Flächen. Beispieldaten; die Aussagen stehen so auch sonst auf der Website.
  */
 const Haken = () => (

@@ -58,7 +58,7 @@ const ABILITIES: Record<TarifId, string[]> = {
     "Berichte erstellen",
     "Notizen und Schäden an Objekten festhalten",
     "Plan-Vorschläge aus den Verfügbarkeiten machen",
-    "Live mit Aven sprechen",
+    "Live mit Nello sprechen",
   ],
   ultra: ["Den Plan für einen Zeitraum automatisch einteilen"],
 };

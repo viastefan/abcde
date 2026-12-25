@@ -41,7 +41,7 @@ type Detail = {
 type Act = "krank" | "absage" | "verschieben" | "frage";
 
 const ACTS: { id: Act; icon: string; tone: string }[] = [
-  { id: "krank", icon: "krank", tone: "#0a60e8" },
+  { id: "krank", icon: "krank", tone: "#07a57b" },
   { id: "absage", icon: "sanduhr", tone: "#b08a3c" },
   { id: "verschieben", icon: "kalender", tone: "#4c74a8" },
   { id: "frage", icon: "chat", tone: "#4f8a6b" },
@@ -141,7 +141,7 @@ function ShiftDetailSheet({ target, open, onClose }: { target: Ref | null; open:
     else void load();
   }
 
-  // Aven hat mich als Ersatz eingeteilt, aber es passt nicht: der Nächste rückt nach.
+  // Nello hat mich als Ersatz eingeteilt, aber es passt nicht: der Nächste rückt nach.
   async function cannot() {
     if (!e?.autopilot || busy) return;
     setBusy(true);

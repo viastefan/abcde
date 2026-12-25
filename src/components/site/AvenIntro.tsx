@@ -7,7 +7,7 @@ import { useT } from "@/lib/i18n/client";
 import { splitLead } from "@/lib/splitLead";
 
 /**
- * Aven, die KI von Stundello (Stefan, 16.12.2026): ein kleiner Slider wie bei "Ein Tag mit Stundello".
+ * Nello, die KI von Stundello (Stefan, 16.12.2026): ein kleiner Slider wie bei "Ein Tag mit Stundello".
  * Drei Schritte mit je eigener Iris (Hört zu, Denkt nach, Fertig), dazu zwei Container:
  * Konnektoren mit den echten Logos und "Sicher mit Stundello". Text immer linksbündig, kein Kasten
  * hinter den Szenen. Alle Texte kommen aus vorhandenen Schlüsseln.
@@ -49,7 +49,7 @@ function useTyper(text: string, on: boolean, ruhig: boolean, ms = 30) {
 
 /** Zeitplan je Szene: Wartezeit (ms) vor dem nächsten Schritt; die letzte Zeit ist das Halten vor der nächsten Szene. */
 const PLAN: number[][] = [
-  // 0 Zuhören: 1 tippt im Eingabefeld, 2 gesendet, 3 Aven denkt, 4 Antwort
+  // 0 Zuhören: 1 tippt im Eingabefeld, 2 gesendet, 3 Nello denkt, 4 Antwort
   // Schneller (Stefan, 23.12.2026): alle Wartezeiten um gut ein Drittel gekürzt, Tippen zügiger.
   [200, 1150, 300, 500, 1900],
   // 1 Objekte: 1 Fotos und Text im Feld, 2 gesendet, 3 prüft, 4 angelegt, 5 Haken

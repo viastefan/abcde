@@ -5,7 +5,7 @@ import { S_H, S_PARTS, S_PATH, S_SPINE, S_W, WORT_H, WORT_PATH, WORT_W } from "@
 
 /**
  * Marke (Stefan, 17.12.2026): das blaue S und daneben „stundello" klein geschrieben, beides aus seinem
- * Entwurf (scripts/logo, scripts/gen-icons.py). Die Iris (Iris.tsx) gehört allein Aven. Auf dunklem Grund ist das S flach weiß.
+ * Entwurf (scripts/logo, scripts/gen-icons.py). Die Iris (Iris.tsx) gehört allein Nello. Auf dunklem Grund ist das S flach weiß.
  */
 export default function Logo({ size = 32, tone = "dark", className = "" }: { size?: number; tone?: "dark" | "light"; className?: string }) {
   return (
@@ -23,7 +23,7 @@ export default function Logo({ size = 32, tone = "dark", className = "" }: { siz
 }
 
 /**
- * Laden (Stefan, 17.12.2026, 19:37 Uhr, ersetzt das Malen): das S steht ruhig da, ohne Zeichnen und ohne Bewegung. Auf jedem Gerät gleich. Die Iris steht nur noch für Aven.
+ * Laden (Stefan, 17.12.2026, 19:37 Uhr, ersetzt das Malen): das S steht ruhig da, ohne Zeichnen und ohne Bewegung. Auf jedem Gerät gleich. Die Iris steht nur noch für Nello.
  */
 export function LogoLoader({ size = 48, once = false, className = "" }: { size?: number; once?: boolean; className?: string }) {
   const id = useId().replace(/:/g, "");

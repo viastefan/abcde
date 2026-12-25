@@ -78,7 +78,7 @@
   .ph-tile span { font-size: 16px; }
   .ph-tile.is-page { min-height: 54px; }
 }
-/* Aven im Feld: kräftigere Punkte, damit man die Bewegung sieht. */
+/* Nello im Feld: kräftigere Punkte, damit man die Bewegung sieht. */
 @media (max-width: 639px) {
   .ph-tile { gap: 9px; padding: 0 12px; min-height: 72px; }
   .ph-tile img { width: 38px; height: 38px; }
@@ -149,5 +149,5 @@
 
 .ph-field button.ph-voice { color: var(--color-ink); background: transparent; box-shadow: none; }
 
-/* Iris im Plus-Feld ist selbst die Taste zu Aven. */
+/* Iris im Plus-Feld ist selbst die Taste zu Nello. */
 .ph-field button.ph-iris, .ph-field.has-text button.ph-iris { width: 44px; height: 44px; background: transparent; }

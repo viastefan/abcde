@@ -2,7 +2,7 @@
 
 /**
  * Plus-Blatt wie in der App (Stefan, 15.12.2026): oben ein echtes Eingabefeld
- * für Aven, darunter große Kacheln mit 3D-Zeichen. Was zuerst kommt, hängt an
+ * für Nello, darunter große Kacheln mit 3D-Zeichen. Was zuerst kommt, hängt an
  * der Seite, auf der man gerade ist (gleiche Reihenfolge wie HeaderPlus.swift).
  * Meldet die Seite eine eigene Aktion an (Hochladen, Neues Objekt …), steht sie
  * breit ganz oben. Am Handy ein Blatt von unten, am Desktop klappt es direkt
@@ -90,7 +90,7 @@ export default function PlusHub({
   isAdmin: boolean;
   pageAction: PageActionDef | null;
   onPick: (k: HubKind) => void;
-  /** Leerer Text öffnet Aven ohne Frage. */
+  /** Leerer Text öffnet Nello ohne Frage. */
   onAsk: (text: string) => void;
 }) {
   const { t } = useT();

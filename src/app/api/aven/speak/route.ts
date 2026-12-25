@@ -6,7 +6,7 @@ import { currentUser } from "@/lib/session";
 import { BRAND_VOICE } from "@/lib/voice";
 
 /**
- * Avens Stimme über ElevenLabs (Stefan, 22.12.2026). Nur an, wenn `ELEVENLABS_API_KEY` gesetzt ist;
+ * Nellos Stimme über ElevenLabs (Stefan, 22.12.2026). Nur an, wenn `ELEVENLABS_API_KEY` gesetzt ist;
  * sonst spricht wie bisher die Stimme des Geräts (AvenVoice.tsx fällt von selbst zurück).
  *
  * Umgebung: ELEVENLABS_API_KEY (Pflicht), ELEVENLABS_VOICE_ID (sonst die Standardstimme unten),
@@ -21,7 +21,7 @@ export const maxDuration = 30;
 
 const key = () => process.env.ELEVENLABS_API_KEY?.trim() || "";
 const API = "https://api.elevenlabs.io/v1";
-/** Avens Stimme ist die Markenstimme (lib/voice.ts). Abweichen nur über ELEVENLABS_VOICE_ID / ELEVENLABS_MODEL. */
+/** Nellos Stimme ist die Markenstimme (lib/voice.ts). Abweichen nur über ELEVENLABS_VOICE_ID / ELEVENLABS_MODEL. */
 const voiceId = () => process.env.ELEVENLABS_VOICE_ID?.trim() || BRAND_VOICE.voiceId;
 const MODELS: string[] = [...BRAND_VOICE.models];
 /** Was zuletzt ging, wird zuerst versucht. */
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
   if (!k || user.demo) return NextResponse.json({ error: "Die Stimme ist nicht eingerichtet." }, { status: 503 });
   const me = await findUser(user.email);
   if (!me || !(await companyOfUser(me))) return NextResponse.json({ error: "Das geht erst mit einer Firma." }, { status: 403 });
-  // Kunden-Zugänge gehören nicht zum Team und sprechen nicht mit Aven: keine bezahlte Stimme für sie.
+  // Kunden-Zugänge gehören nicht zum Team und sprechen nicht mit Nello: keine bezahlte Stimme für sie.
   if (me.memberRole === "client") return NextResponse.json({ error: "Das ist für diesen Zugang nicht vorgesehen." }, { status: 403 });
   const body = (await req.json().catch(() => ({}))) as { text?: unknown };
   const text = typeof body.text === "string" ? body.text.replace(/\s+/g, " ").trim().slice(0, 700) : "";

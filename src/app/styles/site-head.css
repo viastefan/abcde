@@ -193,7 +193,7 @@
 .hero-card-cap { height: 30px; font-size: 13px; }
 .welt-h { font-size: clamp(28px, 3.6vw, 50px); font-weight: 770; letter-spacing: -0.035em; }
 
-/* Welt: größerer Text, Logos mittig, Mockup-Bühne mit Aven (15.12.2026, 21:05) */
+/* Welt: größerer Text, Logos mittig, Mockup-Bühne mit Nello (15.12.2026, 21:05) */
 .welt-text p { font-size: clamp(26px, 3.2vw, 44px); line-height: 1.3; }
 .welt-chip { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 1.5em; line-height: 1; padding: 0 .55em 0 .45em; margin: 0 .1em; vertical-align: middle; font-size: .72em; }
 .welt-chip img { width: .95em; height: .95em; flex: none; display: block; border-radius: 0; object-fit: contain; }
@@ -245,7 +245,7 @@
 .welt .ph-frame { box-shadow: 0 24px 50px -24px rgba(0,0,0,.35); }
 .dark .welt .welt-chip, .dark .welt .site-seg { background: rgba(255,255,255,.08); }
 
-/* 21:06: Aven schwebt in der Hero-Grafik */
+/* 21:06: Nello schwebt in der Hero-Grafik */
 .mac-scene { position: relative; }
 .mac-aven { position: absolute; z-index: 3; left: 0; bottom: 16%; display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 18px 0 8px; border-radius: 999px; font-size: 15px; font-weight: 720; color: var(--color-ink); background: color-mix(in srgb, #fff 86%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 22px 44px -20px rgba(30, 25, 15, .4); animation: macAven 5s ease-in-out infinite; }
 .dark .mac-aven { background: color-mix(in srgb, #081b16 86%, transparent); }
@@ -2138,7 +2138,7 @@ html.site-authed .site-login-link { display: none !important; }
 .site-scope .ez-leg .is-at { background: color-mix(in srgb, var(--color-ink) 55%, transparent); }
 .site-scope .kugel__c.is-fus .kugel__img { box-shadow: 0 0 0 2.5px var(--color-ink), 0 16px 34px -14px rgba(0, 0, 0, .35); }
 .site-scope .welt-link, .site-scope .welt-acts .welt-link { font-size: 15px !important; font-weight: 650 !important; }
-/* Aven mittig im Cluster (liegt jetzt im Kreis-Feld selbst) */
+/* Nello mittig im Cluster (liegt jetzt im Kreis-Feld selbst) */
 .site-scope .welt-kugel .kugel__disc > .welt-iris { left: 50%; top: 50%; }
 
 /* Hero-Buttons: enger Innenabstand, Breite nach Inhalt (Stefan, 16.12.2026) */
@@ -2160,7 +2160,7 @@ html.site-authed .site-login-link { display: none !important; }
 /* Mehr Luft zwischen Video-Reihe und Welt-Ueberschrift: +40px */
 .site-scope main section.welt { padding-top: calc(clamp(56px, 6vw, 84px) + 40px) !important; }
 
-/* Welt: Aven loest sich in die Fotos auf — Fotos steigen ring-weise (innen zuerst) aus Aven auf */
+/* Welt: Nello loest sich in die Fotos auf — Fotos steigen ring-weise (innen zuerst) aus Nello auf */
 @keyframes irisLoes { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); filter: blur(10px); } 35% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); filter: blur(0); } 100% { opacity: .95; transform: translate(-50%, -50%) scale(1); filter: blur(0); } }
 @keyframes irisPuls { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(.9); filter: blur(.4px); } }
 .welt.is-in .welt-iris-core { animation: irisLoes 1.6s cubic-bezier(.2, .8, .2, 1) .1s both, irisPuls 6s ease-in-out 1.8s infinite !important; }
@@ -2169,7 +2169,7 @@ html.site-authed .site-login-link { display: none !important; }
 .site-scope .welt-link, .dark .site-scope .welt-link, .site-scope .welt-acts .welt-link { color: var(--color-link) !important; }
 @media (prefers-reduced-motion: reduce) { .welt.is-in .welt-iris-core { animation: none !important; } }
 
-/* Aven im Welt-Abschnitt ohne Orange: Logo-Punkte in Grau */
+/* Nello im Welt-Abschnitt ohne Orange: Logo-Punkte in Grau */
 .site-scope .welt-iris-core canvas { filter: grayscale(1) contrast(1.15); }
 
 /* Video-Karten: Titel und Text minimal dicker */
@@ -2197,11 +2197,11 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .dark .site-scope main .bz-shot, .site-scope.dark main .bz-shot { box-shadow: 0 40px 90px -36px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.08); }
 @media (max-width: 860px) { .site-scope main .bz { grid-template-columns: 1fr; } .site-scope main .bz-text { padding-left: 0; } .site-scope main .bz-shot { width: min(86%, 340px); margin: 0 auto; } }
 
-/* Welt (Stefan, 16.12.2026): Aven mittig, VOR den Fotos und gut erkennbar; der runde Container dahinter ist nur noch dezentes Liquid Glass. */
+/* Welt (Stefan, 16.12.2026): Nello mittig, VOR den Fotos und gut erkennbar; der runde Container dahinter ist nur noch dezentes Liquid Glass. */
 .site-scope .welt-iris { z-index: 3000 !important; }
 .site-scope .welt-kugel .kugel__disc { z-index: 1; }
 .site-scope .welt-iris-core { position: relative; width: 96px !important; height: 96px !important; overflow: visible; }
-/* Kein Hintergrund und keine Linie um Aven (Stefan, 16.12.2026). */
+/* Kein Hintergrund und keine Linie um Nello (Stefan, 16.12.2026). */
 .site-scope .welt-iris-core::before, .site-scope .welt-iris-core::after { content: none !important; display: none !important; }
 .site-scope .welt-iris-core canvas { position: relative; z-index: 1; }
 @media (max-width: 639px) {
@@ -2226,7 +2226,7 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .site-scope .site-bar-link:hover, .site-scope .site-bar-link:active, .site-scope .site-bar-link:focus-visible { color: var(--color-ink) !important; }
 @media (max-width: 639px) { .site-scope .site-bar p { font-size: 11.5px !important; } .site-scope .site-bar-ic { display: none; } }
 
-/* Website (Stefan, 16.12.2026): kein Orange. Die verformte Aven-Iris ist auf der Website grau/weiss, der Schein dahinter neutral. */
+/* Website (Stefan, 16.12.2026): kein Orange. Die verformte Nello-Iris ist auf der Website grau/weiss, der Schein dahinter neutral. */
 .site-scope .iris-cv, .site-keep .iris-cv { filter: grayscale(1) contrast(1.15); }
 .site-scope .kih-bg, .kih-bg { background: radial-gradient(60% 50% at 50% 34%, color-mix(in srgb, #fff 9%, transparent), transparent 70%), radial-gradient(40% 40% at 20% 70%, rgba(28,26,24,.3), transparent 70%), radial-gradient(40% 40% at 82% 64%, rgba(26,25,22,.25), transparent 70%) !important; animation: none !important; }
 
@@ -2406,7 +2406,7 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .site-scope.site-scope.site-scope main .pt .pt-tok { color: #018763 !important; -webkit-text-stroke: .4px #07a57b; background: rgba(7, 165, 123, .13) !important; text-decoration: none !important; padding: 0 .22em; margin: 0 -.04em; border-radius: 7px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background .25s ease; }
 .site-scope.site-scope.site-scope main .pt .pt-tok:hover, .site-scope.site-scope.site-scope main .pt .pt-tok.is-on { background: rgba(7, 165, 123, .24) !important; }
 .dark .site-scope.site-scope.site-scope main .pt .pt-tok { color: #59d3b2 !important; -webkit-text-stroke-color: #59d3b2; background: rgba(89, 211, 178, .16) !important; }
-/* Aven im Cluster: kleiner, ein Stück nach links oben in die freie weiße Lücke */
+/* Nello im Cluster: kleiner, ein Stück nach links oben in die freie weiße Lücke */
 .site-scope.site-scope .welt-iris { translate: -28px -18px; }
 .site-scope.site-scope .welt-iris-core { width: 76px !important; height: 76px !important; }
 @media (max-width: 639px) { .site-scope.site-scope .welt-iris { translate: -11px -10px; } .site-scope.site-scope .welt-iris-core { width: 44px !important; height: 44px !important; } }
@@ -2476,7 +2476,7 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 /* Abschnitt 2 braucht mehr Luft zum Hero */
 .site-scope.site-scope main .welt { margin-top: clamp(44px, 6vw, 96px) !important; }
 
-/* Aven vorne, leichtes Liquid Glass darunter: die Profilbilder dahinter liegen leicht darunter */
+/* Nello vorne, leichtes Liquid Glass darunter: die Profilbilder dahinter liegen leicht darunter */
 .site-scope.site-scope .welt-iris { z-index: 4000 !important; }
 .site-scope.site-scope .welt-iris-disc { display: block !important; width: 124px !important; height: 124px !important; background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.55), rgba(255,255,255,.14) 62%) !important; -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 0 0 1px rgba(255,255,255,.35), 0 14px 34px -16px rgba(0,0,0,.28) !important; }
 .dark .site-scope.site-scope .welt-iris-disc { background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.2), rgba(255,255,255,.05) 62%) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.12), 0 14px 34px -16px rgba(0,0,0,.6) !important; }
@@ -2847,7 +2847,7 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
   .dark .site-scope.site-scope main .pt::after { background: rgba(2, 11, 9,.3); }
 }
 
-/* ===== Aven-Vorstellung (Stefan, 16.12.2026) ===== */
+/* ===== Nello-Vorstellung (Stefan, 16.12.2026) ===== */
 .site-scope.site-scope main .av { padding: var(--sec) 20px; }
 .site-scope.site-scope main .av-in { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .site-scope.site-scope main .av-ball { position: relative; display: grid; place-items: center; width: min(300px, 72vw); aspect-ratio: 1; margin-bottom: clamp(8px, 2vw, 20px); }
@@ -2942,7 +2942,7 @@ html:not(.dark) .site-scope.site-scope main .pt .pt-tok, html:not(.dark) .site-s
 .site-scope.site-scope main .hero-ap-h1 .hbd-mop { width: .96em; height: .96em; margin-left: -.22em; object-fit: contain; animation: hbdSchweb 5s ease-in-out -2.4s infinite; filter: drop-shadow(0 .05em .08em rgba(0,0,0,.22)); }
 .site-scope.site-scope main .hero-with-l { white-space: normal; }
 
-/* ===== v7 (Stefan, 16.12.2026): Icons vor dem Wort, Aven in 3 Boxen, Preis in grauer Box mit Glas, Slider ohne grauen Rahmen ===== */
+/* ===== v7 (Stefan, 16.12.2026): Icons vor dem Wort, Nello in 3 Boxen, Preis in grauer Box mit Glas, Slider ohne grauen Rahmen ===== */
 .site-scope.site-scope main .bz-nb { white-space: nowrap; }
 .site-scope.site-scope main .bz-big .bz-ic, .site-scope.site-scope main .fsl .bz-ic { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin: 0 .28em 0 0; vertical-align: -.27em; }
 .site-scope.site-scope main .bz-ic svg { width: .8em; height: .8em; }
@@ -2986,7 +2986,7 @@ html:not(.dark) .site-scope.site-scope.site-scope main .pt .pt-tok, html:not(.da
 .site-scope.site-scope main .pt .pt-chip { background: rgba(255,255,255,.12) !important; color: #daf4ed; }
 .site-scope.site-scope main .pt .pt-chip.is-link { color: #fff; }
 
-/* Aven in drei Boxen */
+/* Nello in drei Boxen */
 .site-scope.site-scope main .av { min-height: min(840px, 100svh); display: flex; align-items: center; padding: var(--sec) 20px; }
 .site-scope.site-scope main .av-in { max-width: 1120px; width: 100%; }
 .site-scope.site-scope main .av-h { max-width: none; font-size: clamp(34px, 4.6vw, 60px) !important; }
@@ -3090,7 +3090,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip.i
 html .site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip.is-link:hover { background: none !important; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) { html .site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-in { padding: 0 18px clamp(300px, 92vw, 560px) !important; } }
 
-/* Aven-Slider (Stefan, 16.12.2026, 16:55): kleiner Slider wie "Ein Tag mit Stundello", je Schritt eine eigene Iris, Konnektoren und Sicher als Container, alles linksbündig, kein Kasten hinter den Szenen. */
+/* Nello-Slider (Stefan, 16.12.2026, 16:55): kleiner Slider wie "Ein Tag mit Stundello", je Schritt eine eigene Iris, Konnektoren und Sicher als Container, alles linksbündig, kein Kasten hinter den Szenen. */
 .site-scope.site-scope main .avs-tabs { position: relative; display: flex; width: max-content; max-width: 100%; margin: 34px auto 16px; padding: 3px; border-radius: 999px; background: rgba(0,0,0,.05); overflow-x: auto; scrollbar-width: none; }
 .site-scope.site-scope main .avs-tabs::-webkit-scrollbar { display: none; }
 .dark .site-scope.site-scope main .avs-tabs { background: rgba(255,255,255,.08); }
@@ -3344,7 +3344,7 @@ html:not(.dark) .site-scope.site-scope.site-scope.site-scope.site-scope main .pt
   html .site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-p { font-size: 25px !important; line-height: 1.2 !important; font-weight: 800 !important; letter-spacing: -.026em !important; }
 }
 
-/* Aven-Slider v2 (Stefan, 16.12.2026, 17:50): keine Tabs mehr. Kleine Container nebeneinander wie bei "Ein Tag mit Stundello", gleicher Start links, gleiches Wischen; unten nur Punkte in einem runden Liquid-Container, Klick springt. */
+/* Nello-Slider v2 (Stefan, 16.12.2026, 17:50): keine Tabs mehr. Kleine Container nebeneinander wie bei "Ein Tag mit Stundello", gleicher Start links, gleiches Wischen; unten nur Punkte in einem runden Liquid-Container, Klick springt. */
 .site-scope.site-scope.site-scope main .av .avs-track { display: flex; gap: 16px; width: 100%; margin: 40px 0 0; padding: 0 20px 4px max(20px, calc((100vw - 1120px) / 2 + 20px)); scroll-padding-left: max(20px, calc((100vw - 1120px) / 2 + 20px)); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; box-sizing: border-box; transform: none !important; transition: none; will-change: auto; -webkit-overflow-scrolling: touch; }
 .site-scope.site-scope.site-scope main .av .avs-track::-webkit-scrollbar { display: none; }
 .site-scope.site-scope.site-scope main .av .avs-track::after { content: ""; flex: 0 0 1px; }
@@ -3374,7 +3374,7 @@ html .site-scope.site-scope.site-scope main .fsl .bz-obj .bz-obj-save { margin-t
 .bz-scene.is-on .bz-obj-feld.is-name { --dy: 70px; animation: bzAus .8s cubic-bezier(.32,.72,0,1) .06s both; }
 .bz-scene.is-on .bz-obj-bw { --dy: -110px; animation: bzAus .8s cubic-bezier(.32,.72,0,1) .12s both; }
 
-/* Scroll-Linie ganz raus (Stefan, 16.12.2026, 17:52) und Aven-Abschnitt als normaler Block, damit der Slider unter der Überschrift steht. */
+/* Scroll-Linie ganz raus (Stefan, 16.12.2026, 17:52) und Nello-Abschnitt als normaler Block, damit der Slider unter der Überschrift steht. */
 .fx-bar, .dark .fx-bar, .dark .site-scope .fx-bar { display: none !important; }
 .site-scope.site-scope.site-scope main .av { display: block; min-height: 0; padding-left: 0; padding-right: 0; overflow: hidden; }
 .site-scope.site-scope.site-scope main .av .av-in { padding: 0 20px; }
@@ -3434,11 +3434,11 @@ html.dark .site-scope.site-scope.site-scope.site-scope.site-scope main .pt::afte
 }
 .site-scope.site-scope.site-scope main .pt .pt-chips { margin-top: 22px; }
 
-/* ===== Aven-Chat, Zeiten die stimmen, Marktplatz und Umzug mit Zeichnungen (Stefan, 16.12.2026, 17:53) ===== */
+/* ===== Nello-Chat, Zeiten die stimmen, Marktplatz und Umzug mit Zeichnungen (Stefan, 16.12.2026, 17:53) ===== */
 .site-scope.site-scope.site-scope main :is(.avs-c, .sg-c, .kp-c) { background: #fff; border-radius: 18px; box-shadow: 0 14px 28px -22px rgba(0,0,0,.35); color: var(--color-ink); box-sizing: border-box; }
 .dark .site-scope.site-scope.site-scope main :is(.avs-c, .sg-c, .kp-c) { background: #0c2821; box-shadow: none; }
 
-/* Aven: kleinere Karten, Chat in einzelnen Containern */
+/* Nello: kleinere Karten, Chat in einzelnen Containern */
 .site-scope.site-scope.site-scope.site-scope main .av .avs-sl { flex-basis: min(470px, calc(100vw - 64px)); min-height: 440px; padding: 30px 28px 26px; }
 .site-scope.site-scope.site-scope main .avs-chat { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 .site-scope.site-scope.site-scope main .avs-me { align-self: flex-end; display: flex; align-items: center; gap: 10px; max-width: 94%; padding: 12px 16px; border-radius: 18px 18px 6px 18px; background: var(--color-ink) !important; color: var(--color-paper, #fff) !important; font-size: 15.5px; font-weight: 650; letter-spacing: -.01em; box-shadow: none !important; }
@@ -3739,7 +3739,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt
 .gar2-klein li { position: relative; padding-left: 16px; font-size: 13.5px; line-height: 1.42; font-weight: 550; opacity: .66; }
 .gar2-klein li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
 
-/* === 16.12.2026 18:25: Aven-Slider fest (nicht animiert), Farben je Theme richtig === */
+/* === 16.12.2026 18:25: Nello-Slider fest (nicht animiert), Farben je Theme richtig === */
 .site-scope.site-scope.site-scope.site-scope main .av .avs-c.avs-me { background: var(--color-ink) !important; color: var(--color-paper, #fff) !important; }
 .site-scope.site-scope.site-scope.site-scope main .av .avs-sl * { animation: none !important; transition: none !important; }
 .site-scope.site-scope.site-scope.site-scope main .av .avs-me, .site-scope.site-scope.site-scope.site-scope main .av .avs-ai, .site-scope.site-scope.site-scope.site-scope main .av .avs-rep, .site-scope.site-scope.site-scope.site-scope main .av .avs-s2 li, .site-scope.site-scope.site-scope.site-scope main .av .avs-logos li, .site-scope.site-scope.site-scope.site-scope main .av .avs-sec li { opacity: 1 !important; transform: none !important; }
@@ -3958,7 +3958,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main h1.hero-h1 { font-size: clamp(36px, 9.6vw, 42px) !important; }
 }
 
-/* Aven mobil (20:40): Überschrift linksbündig, Karten niedriger, Sicherheits-Liste kompakt in zwei Spalten. */
+/* Nello mobil (20:40): Überschrift linksbündig, Karten niedriger, Sicherheits-Liste kompakt in zwei Spalten. */
 @media (max-width: 860px) {
   .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-in { align-items: flex-start; text-align: left; }
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-h, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-p { text-align: left !important; margin-left: 0 !important; margin-right: auto !important; }
@@ -3971,7 +3971,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
   .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .avs-logos { gap: 8px; }
 }
 
-/* Aven-Karten (20:42): keine Bewegung mehr, alles steht im Endzustand; Grafiken als ruhige, saubere Oberflächen. */
+/* Nello-Karten (20:42): keine Bewegung mehr, alles steht im Endzustand; Grafiken als ruhige, saubere Oberflächen. */
 .avs-sl *, .avs-sl *::before, .avs-sl *::after { animation: none !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .avs-sl-k .avs-logos li, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .avs-sl-s .avs-sec li, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .avs-s2 li { opacity: 1 !important; transform: none !important; transition: none !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .avs-type b { clip-path: none !important; max-width: none !important; white-space: normal !important; }
@@ -4064,7 +4064,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .fsl .bz
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt { border-radius: calc(28px * (1 - var(--pt-g, 1))) !important; }
 }
 
-/* Aven-Kopf (20:58): "Hallo, ich bin Aven 👋" mit Aven-Logo, alles mittig; Karten mit mehr Tiefe. */
+/* Nello-Kopf (20:58): "Hallo, ich bin Nello 👋" mit Nello-Logo, alles mittig; Karten mit mehr Tiefe. */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-in { display: flex; flex-direction: column; align-items: center; text-align: center; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-hi { display: flex; flex-direction: column; align-items: center; gap: 18px; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-h, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-p { text-align: center !important; margin-left: auto !important; margin-right: auto !important; }
@@ -4090,7 +4090,7 @@ html.dark .storebar .ic-d { display: block !important; }
 html.dark .storebar .ic-h { display: none !important; }
 .storebar .ic-h { box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
 
-/* Aven als Film (21:02): Blasen erscheinen nacheinander, formen sich aus kleinen Kugeln, Text wird getippt. */
+/* Nello als Film (21:02): Blasen erscheinen nacheinander, formen sich aus kleinen Kugeln, Text wird getippt. */
 html .site-scope.site-scope.site-scope main .afm { max-width: 760px; margin: 34px auto 0; padding: 0 20px; display: flex; flex-direction: column; align-items: center; }
 html .site-scope.site-scope.site-scope main .afm .afm-cap { text-align: center; animation: afmCap .6s ease both; max-width: 520px; }
 html .site-scope.site-scope.site-scope main .afm .afm-cap h3 { margin: 0; font-size: clamp(24px, 3vw, 30px); font-weight: 800; letter-spacing: -.028em; color: var(--color-ink); }
@@ -4141,7 +4141,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main h1.hero-h1 { font-size: clamp(36px, 9.6vw, 42px) !important; line-height: 1.05 !important; }
 }
 
-/* 21:05 Aven-Logo größer, mehr Luft nach oben und zur Bühne. */
+/* 21:05 Nello-Logo größer, mehr Luft nach oben und zur Bühne. */
 .av-hi-logo { width: 116px !important; height: 116px !important; }
 .av-hi-logo .av-wink { right: -30px !important; top: -4px !important; font-size: 38px !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av { padding-top: clamp(72px, 10vw, 140px) !important; }
@@ -4162,7 +4162,7 @@ html .site-scope.site-scope.site-scope main .afm .afm-stage.from-l { animation: 
 @keyframes afmR { from { opacity: .4; transform: translateX(46px); } to { opacity: 1; transform: none; } }
 @keyframes afmL { from { opacity: .4; transform: translateX(-46px); } to { opacity: 1; transform: none; } }
 
-/* 21:08 Aven-Gruß: Icon in der Textzeile, Punkte formen eine Hand und werden zum Emoji. Keine Ringe, keine Linien. */
+/* 21:08 Nello-Gruß: Icon in der Textzeile, Punkte formen eine Hand und werden zum Emoji. Keine Ringe, keine Linien. */
 html .site-scope.site-scope.site-scope main .av .av-hi, html .site-scope.site-scope.site-scope main .av .av-hi-logo { display: none !important; }
 html .site-scope.site-scope.site-scope main .av .av-h { display: inline-flex; align-items: center; justify-content: center; gap: .18em; flex-wrap: wrap; }
 .av-ico { position: relative; display: inline-block; width: 112px; height: 112px; flex: none; vertical-align: middle; }
@@ -4185,7 +4185,7 @@ html .site-scope.site-scope.site-scope main .av .av-h { display: inline-flex; al
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl h3.fsl-kurz, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl h3.fsl-kurz .fsl-h1l { font-size: clamp(44px, 5vw, 74px) !important; line-height: 1.02 !important; font-weight: 800 !important; -webkit-text-stroke: 1.5px currentColor !important; letter-spacing: -.045em !important; }
 @media (max-width: 860px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl h3.fsl-kurz, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl h3.fsl-kurz .fsl-h1l { font-size: 36px !important; -webkit-text-stroke: 1.1px currentColor !important; letter-spacing: -.038em !important; } }
 
-/* 21:11 Aven-Film: höhere Bühne, Foto-Eingabe und echter Objekt-Container; Hand ruhiger; Dunkel unten nicht zu hell. */
+/* 21:11 Nello-Film: höhere Bühne, Foto-Eingabe und echter Objekt-Container; Hand ruhiger; Dunkel unten nicht zu hell. */
 html .site-scope.site-scope.site-scope main .afm .afm-stage { min-height: 460px; }
 @media (max-width: 640px) { html .site-scope.site-scope.site-scope main .afm .afm-stage { min-height: 460px; } }
 html .site-scope.site-scope.site-scope main .afm .fb-foto { padding: 8px 20px 8px 8px; border-radius: 24px; }
@@ -4230,7 +4230,7 @@ html.dark .site-scope.site-scope.site-scope.site-scope main .fsl-card, html.dark
 .afm .fb-chips em .fb-lbl { font-size: 11px; padding: 2px 7px; }
 @media (max-width: 719px) { html .site-scope.site-scope.site-scope main .afm .fb-obj img { width: 56px; height: 56px; border-radius: 13px; } }
 
-/* 21:20 Konnektoren: Logos kreisen, schweben zusammen, explodieren, Aven fängt sie ein und führt sie in der App zusammen. */
+/* 21:20 Konnektoren: Logos kreisen, schweben zusammen, explodieren, Nello fängt sie ein und führt sie in der App zusammen. */
 
 /* 21:20 Standort-Karte wie in der App: echtes Objektbild mit Zone, Pin, Live-Punkt und Entfernung. */
 .sg-vis:has(.sg-geo) { flex-direction: column; gap: 10px; align-items: stretch; justify-content: flex-end; }
@@ -4256,10 +4256,10 @@ html .site-scope.site-scope.site-scope main .afm .afm-stage.is-col .fb-obj .fb-o
 html .site-scope.site-scope.site-scope main .afm .afm-stage.is-col .fb-obj .fb-chips { margin-top: 10px; }
 @media (max-width: 719px) { html .site-scope.site-scope.site-scope main .afm .afm-stage.is-col .fb-obj img { width: 100%; height: 104px; } }
 
-/* 21:22 Konnektoren: kein weißer Kasten, Aven bleibt als Kugel; alles, was aus dem Container fliegt, wird abgeschnitten. */
+/* 21:22 Konnektoren: kein weißer Kasten, Nello bleibt als Kugel; alles, was aus dem Container fliegt, wird abgeschnitten. */
 html .site-scope.site-scope.site-scope main .afm .afm-stage { overflow: hidden; }
 
-/* 21:25 Aven-Film am Desktop größer, Schrift minimal größer. */
+/* 21:25 Nello-Film am Desktop größer, Schrift minimal größer. */
 @media (min-width: 900px) {
   html .site-scope.site-scope.site-scope main .afm { max-width: 1040px; }
   html .site-scope.site-scope.site-scope main .afm .afm-stage { min-height: 600px; padding: 44px 56px; border-radius: 32px; }
@@ -4279,7 +4279,7 @@ html .site-scope.site-scope.site-scope main .afm .afm-stage { overflow: hidden; 
   html .site-scope.site-scope.site-scope main .afm .afm-cap { max-width: 640px; }
 }
 
-/* 21:30 Aven-Film ohne grauen Kasten: die Grafik läuft direkt auf dem Hintergrund, der Text steht dünn darunter. */
+/* 21:30 Nello-Film ohne grauen Kasten: die Grafik läuft direkt auf dem Hintergrund, der Text steht dünn darunter. */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage, html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage { background: transparent !important; box-shadow: none; border-radius: 0; margin-top: 0; }
 html .site-scope.site-scope.site-scope main .afm .fb-ai, html .site-scope.site-scope.site-scope main .afm .fb-obj, html .site-scope.site-scope.site-scope main .afm .fb-logo, html .site-scope.site-scope.site-scope main .afm .fb-sec, html .site-scope.site-scope.site-scope main .afm .fb-ok { background: var(--color-fill); box-shadow: none; }
 html .site-scope.site-scope.site-scope main .afm p.afm-cap { margin: 8px auto 0; max-width: 560px; min-height: 3.4em; text-align: center; font-size: 19px; line-height: 1.5; font-weight: 500; letter-spacing: -.01em; color: var(--site-gray); text-wrap: balance; animation: afmCap .7s ease .3s both; }
@@ -4361,7 +4361,7 @@ html.dark .mapart { --m-bg: #081713; --m-road: #102721; --m-park: #0c2622; --m-w
 /* 21:32 Video-Liste: kein schwarzer Rand um die gewählte Vorschau, nur die Färbung (volle Deckkraft statt gedimmt). */
 html .site-scope.site-scope.site-scope main .vr-card.is-on .vr-thumb, html.dark .site-scope.site-scope.site-scope main .vr-card.is-on .vr-thumb, html .site-scope.site-scope.site-scope main .vr-card .vr-thumb { box-shadow: none !important; border: 0 !important; outline: 0 !important; }
 
-/* ===== 21:50 Umzug-Karte, Popup, Aven-Film mit Eingabefeld, Konnektoren-Kamerafahrt, Sicherheits-Karten, Wortmarke, App-Logo im Satz ===== */
+/* ===== 21:50 Umzug-Karte, Popup, Nello-Film mit Eingabefeld, Konnektoren-Kamerafahrt, Sicherheits-Karten, Wortmarke, App-Logo im Satz ===== */
 
 /* Karte "Alte App": Quellen darunter, zwei Wege */
 .site-scope.site-scope main .kp-card .kp-from { margin: -14px 0 0; max-width: 34ch; font-size: 16px; line-height: 1.4; font-weight: 600; letter-spacing: -.01em; color: var(--site-gray); }
@@ -4405,7 +4405,7 @@ html .site-scope.site-scope.site-scope main .pt .pt-app { display: inline; white
 html .site-scope.site-scope.site-scope main .pt .pt-app .pt-logo { display: inline-block; width: 1.36em; height: 1.36em; margin: 0 .1em 0 0; vertical-align: -.3em; background: currentColor; -webkit-mask: url(/icons/fav-site-dm-192.png?v=69) center / contain no-repeat; mask: url(/icons/fav-site-dm-192.png?v=69) center / contain no-repeat; transform: none; box-shadow: none; }
 html .site-scope.site-scope.site-scope main .pt .pt-app > span { display: inline; }
 
-/* Aven-Film: Chat mit Eingabefeld unten */
+/* Nello-Film: Chat mit Eingabefeld unten */
 .afm .fb-chat { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; width: 100%; flex: 1 1 auto; min-width: 0; align-self: stretch; }
 .afm .fb-msgs { display: flex; flex-direction: column; gap: 12px; }
 .afm .fb-comp { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 60px; padding: 8px 8px 8px 20px; border-radius: 999px; background: var(--color-fill); }
@@ -4523,7 +4523,7 @@ html .site-scope.site-scope.site-scope main .afm .fb-sc .sc-p { font-size: 15.5p
 .sg-av span { font-size: 14px; }
 
 
-/* 22:15 Feedback: Größen, Abstände, Aven-Gruß, Orbit, Karten-Icons, Abschluss */
+/* 22:15 Feedback: Größen, Abstände, Nello-Gruß, Orbit, Karten-Icons, Abschluss */
 /* H1: Desktop etwas kleiner, Handy größer, Bild-Bündel auch mobil */
 @media (min-width: 1101px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main h1.hero-h1 { font-size: clamp(46px, 5.4vw, 80px) !important; } }
 @media (max-width: 699px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main h1.hero-h1 { font-size: clamp(40px, 11.6vw, 52px) !important; line-height: 1.04 !important; } }
@@ -4536,7 +4536,7 @@ html .site-scope.site-scope.site-scope main .afm .fb-sc .sc-p { font-size: 15.5p
 /* Abstand über dem Schutz-Bereich +32px */
 .site-scope main .sg { margin-top: 32px; }
 
-/* Aven-Gruß: Wave animiert, danach Hallo; mobil zweite Zeile */
+/* Nello-Gruß: Wave animiert, danach Hallo; mobil zweite Zeile */
 html .site-scope.site-scope.site-scope main .av .av-h { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: .22em; flex-wrap: wrap; }
 .av-wave { display: inline-block; font-size: .95em; line-height: 1; opacity: 0; transform: scale(.4) rotate(-24deg); transform-origin: 70% 80%; font-weight: 400; -webkit-text-stroke: 0 !important; letter-spacing: 0 !important; }
 .av-wave.is-da { animation: avWaveIn .55s cubic-bezier(.2,1.5,.4,1) forwards, avWaveWink 1.1s ease-in-out .5s 2, avHandSway 4.5s ease-in-out 2.8s infinite; }
@@ -4547,7 +4547,7 @@ html .site-scope.site-scope.site-scope main .av .av-h { display: flex; flex-dire
 @media (max-width: 699px) { html .site-scope.site-scope.site-scope main .av .av-h { flex-direction: column; gap: .12em; } }
 @media (prefers-reduced-motion: reduce) { .av-wave, .av-hallo { opacity: 1; transform: none; filter: none; animation: none !important; } }
 
-/* Aven-Untertitel: Überschriften-Schrift (fett + grau im selben Satz) */
+/* Nello-Untertitel: Überschriften-Schrift (fett + grau im selben Satz) */
 html .site-scope.site-scope.site-scope main .afm p.afm-cap { font-size: clamp(22px, 2.4vw, 28px) !important; line-height: 1.2 !important; font-weight: 800 !important; letter-spacing: -.035em !important; max-width: 700px !important; color: var(--color-ink); text-wrap: balance; }
 html .site-scope.site-scope.site-scope main .afm p.afm-cap .lead-soft { color: var(--site-gray); font-weight: 800 !important; }
 @media (max-width: 699px) { html .site-scope.site-scope.site-scope main .afm p.afm-cap { font-size: 22px !important; } }
@@ -4557,7 +4557,7 @@ html .site-scope.site-scope.site-scope main .afm p.afm-cap .lead-soft { color: v
 .afm .sc-vis > img { display: block; width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,.14)); }
 @media (max-width: 719px) { html .site-scope.site-scope.site-scope main .afm .fb-sc .sc-vis { align-items: center; justify-content: center; align-self: center; } .afm .sc-vis > img { width: 52px; height: 52px; } }
 
-/* Orbit: Logos zerfallen zu Punkten, Aven fängt sie ein, dann setzen sie sich wieder zusammen */
+/* Orbit: Logos zerfallen zu Punkten, Nello fängt sie ein, dann setzen sie sich wieder zusammen */
 .afm .fb-orb .fb-orb-l { animation: orbFace 4.2s linear infinite, orbBruch 9s ease-in-out infinite !important; }
 @keyframes orbBruch {
   0%, 40% { opacity: 1; scale: 1; filter: none; }
@@ -4704,7 +4704,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 
 @media (max-width: 699px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main h1.hero-h1 { font-size: min(calc((100vw - 34px) / 8.4), 60px) !important; line-height: 1.04 !important; } }
 
-/* 22:56 Aven-Gruß: erst Aven als Punkte, dann wird daraus die winkende Hand (größer), in der Weihnachtszeit danach ein Weihnachtsemoji. Desktop und mobil. */
+/* 22:56 Nello-Gruß: erst Nello als Punkte, dann wird daraus die winkende Hand (größer), in der Weihnachtszeit danach ein Weihnachtsemoji. Desktop und mobil. */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-ico { position: relative; display: inline-block; width: 1.3em; height: 1.2em; flex: none; font-size: 1.15em; line-height: 1; -webkit-text-stroke: 0 !important; letter-spacing: 0 !important; font-weight: 400; pointer-events: none; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-ico > span { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; color: inherit !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-ico .av-ico-iris { transform: scale(.6); filter: blur(6px); transition: opacity .5s ease, transform .7s cubic-bezier(.2,1.2,.3,1), filter .5s ease; }
@@ -4769,7 +4769,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 @media (min-width: 1200px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-w { min-height: 1.06em; white-space: nowrap; } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-in { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } }
 @media (max-width: 860px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-in { gap: 28px; } }
 
-/* ===== 23:10 Aven-Hero: großes Logo, Knall, Satz, Eingabefeld; kein Emoji mehr ===== */
+/* ===== 23:10 Nello-Hero: großes Logo, Knall, Satz, Eingabefeld; kein Emoji mehr ===== */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-in { display: flex; flex-direction: column; align-items: center; text-align: center; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-logo { position: relative; z-index: 3; width: var(--lg, 220px); height: var(--lg, 220px); margin: 0 auto -6px; display: grid; place-items: center; pointer-events: none; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-core { position: relative; z-index: 2; display: grid; place-items: center; opacity: 0; transform: scale(.4); filter: blur(18px); pointer-events: auto; }
@@ -4911,7 +4911,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt::before { background-size: cover !important; background-position: 86% 100% !important; }
 }
 
-/* 23:46 Aven-Abschnitt: vom Satz bis zu den Weiter-Punkten immer auf einen Bildschirm */
+/* 23:46 Nello-Abschnitt: vom Satz bis zu den Weiter-Punkten immer auf einen Bildschirm */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av { padding-top: clamp(20px, 4svh, 48px) !important; padding-bottom: clamp(20px, 4svh, 44px) !important; min-height: 0 !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-h { margin: 6px auto clamp(12px, 2.4svh, 22px) !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-prompt { min-height: clamp(54px, 7svh, 66px); }
@@ -4922,7 +4922,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-dots { margin-top: clamp(10px, 1.8svh, 16px) !important; }
 @media (max-width: 640px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage { min-height: clamp(210px, 32svh, 300px) !important; } }
 
-/* 23:50 Aven-Film: Bühne füllt genau den Rest des Bildschirms (H2 bis Weiter-Punkte) */
+/* 23:50 Nello-Film: Bühne füllt genau den Rest des Bildschirms (H2 bis Weiter-Punkte) */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm { --sh: clamp(300px, calc(100svh - 450px), 520px); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage { min-height: var(--sh) !important; height: var(--sh) !important; max-height: var(--sh) !important; padding: 20px clamp(16px, 4vw, 44px) !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage .fb-ph, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage .fb-ph img { max-height: calc(var(--sh) - 44px) !important; height: auto; width: auto; max-width: 100%; object-fit: contain; }
@@ -4934,7 +4934,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage { background: rgba(255,255,255,.085) !important; }
 
-/* 00:10 Umzug-Band: schmaler, volle Höhe, Grafik mit sich auflösenden Punkten (alte Dateien -> Aven -> Stundello, eingeladen) */
+/* 00:10 Umzug-Band: schmaler, volle Höhe, Grafik mit sich auflösenden Punkten (alte Dateien -> Nello -> Stundello, eingeladen) */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb { max-width: 1120px; margin-left: auto; margin-right: auto; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-in { align-items: stretch !important; padding: clamp(32px, 4vw, 56px) clamp(24px, 4vw, 56px) !important; background: var(--color-fill) !important; }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .uzb-in { background: rgba(255,255,255,.085) !important; }
@@ -5023,7 +5023,7 @@ html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.sit
 }
 @media (max-width: 699px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-lohn { column-gap: 12px; } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-lohn-k b { overflow-wrap: anywhere; } }
 
-/* 00:45 Aven-Abschnitt: mehr Luft zum Bild darüber, Punkte oben nicht abschneiden */
+/* 00:45 Nello-Abschnitt: mehr Luft zum Bild darüber, Punkte oben nicht abschneiden */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main section.av { overflow-x: clip !important; overflow-y: visible !important; padding-top: clamp(64px, 9svh, 110px) !important; }
 
 /* 01:50 KI-Seite im neuen Stil: ruhige Flächen, sehr kräftige Schrift, Midnight im Dunkelmodus */
@@ -5179,7 +5179,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main.dn-
 @media (max-width: 980px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-cols { grid-template-columns: minmax(0, 1fr); } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-h1 { font-size: 44px !important; } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-koll-head { gap: 16px; } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-koll-ic { width: 72px; height: 72px; border-radius: 22px; } html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .dn-koll-ic img { width: 46px; height: 46px; } }
 
-/* 11:10 Aven: mehr Abstand nach oben zum Bild, Knall kleiner; graue Satzteile gleich groß wie die schwarzen */
+/* 11:10 Nello: mehr Abstand nach oben zum Bild, Knall kleiner; graue Satzteile gleich groß wie die schwarzen */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main section.av { padding-top: clamp(150px, 24svh, 260px) !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .welt .welt-text p.welt-big .welt-grau { font-size: inherit !important; line-height: inherit !important; font-weight: inherit !important; letter-spacing: inherit !important; }
 
@@ -5195,7 +5195,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-he
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-menu.is-open nav a:nth-child(6) { transition-delay: .15s; }
 @media (prefers-reduced-motion: reduce) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-menu, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope .site-head .site-menu a { transition: none !important; transform: none !important; } }
 
-/* 11:20 Aven-Film mobil: Bühne hoch genug, damit die Sprechblasen oben nicht abgeschnitten werden */
+/* 11:20 Nello-Film mobil: Bühne hoch genug, damit die Sprechblasen oben nicht abgeschnitten werden */
 @media (max-width: 640px) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm-stage { min-height: 580px; justify-content: flex-start; } }
 
 /* 11:40 KI: H1 neu, Tarife als Preiskarten (Free ohne KI, Plus mit KI, Ultra plant selbst) */
@@ -5226,7 +5226,7 @@ html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope mai
 
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .kx-more { display: inline-flex; align-items: center; height: 48px; }
 
-/* 11:50 Aven-Film mobil: feste Bühnenhöhe hoch genug für alle Szenen */
+/* 11:50 Nello-Film mobil: feste Bühnenhöhe hoch genug für alle Szenen */
 @media (max-width: 640px) {
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .afm { --sh: 668px; }
 }
@@ -5444,7 +5444,7 @@ html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.sit
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .s2-ot small { color: #5fe39a; }
 @media (prefers-reduced-motion: reduce) { html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .s2-live u { animation: none; } }
 
-/* ===== 17.12. 14:11 Kopf: Menü-Knopf als dezentes Glas, Kopf beim Scrollen sofort mit Fläche, Hero-Text farbig, Aven kompakter, Umzug je Theme, Video-Aufziehen dezenter. ===== */
+/* ===== 17.12. 14:11 Kopf: Menü-Knopf als dezentes Glas, Kopf beim Scrollen sofort mit Fläche, Hero-Text farbig, Nello kompakter, Umzug je Theme, Video-Aufziehen dezenter. ===== */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope header.site-head .site-burger { background: rgba(255, 255, 255, .34) !important; -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6), inset 0 1px 0 rgba(255, 255, 255, .8), 0 1px 6px rgba(10, 50, 39, .07); }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope header.site-head .site-burger { background: rgba(255, 255, 255, .1) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 1px 0 rgba(255, 255, 255, .2); }
 @media (max-width: 1179px) {
@@ -5481,7 +5481,7 @@ html:not(#_):not(.dark):not(.company) .site-scope main .pc-card.pc-team .pc-tick
 html:not(#_).dark .site-scope main .uz-app { background: rgba(255, 255, 255, .08) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05) !important; }
 
 /* ===== 17.12. 14:29 ===== */
-/* Aven-Bühne: nichts wird mehr oben abgeschnitten. Am Desktop höher, dekorative Teile dürfen leicht überstehen. */
+/* Nello-Bühne: nichts wird mehr oben abgeschnitten. Am Desktop höher, dekorative Teile dürfen leicht überstehen. */
 @media (min-width: 641px) { html:not(#_) .site-scope main .afm { --sh: clamp(580px, calc(100svh - 230px), 640px); } }
 html:not(#_) .site-scope main .afm .afm-stage { overflow-x: clip !important; overflow-y: visible !important; }
 /* Info-Leiste etwas höher. */
@@ -5510,7 +5510,7 @@ html:not(#_) .site-scope header.site-head .site-nav-in { position: relative; z-i
 @keyframes sm-dim { from { opacity: 0; } }
 html:not(#_):not(.dark):not(.company) .site-scope header.site-head .site-menu .sm-install, html:not(#_):not(.dark):not(.company) .site-scope header.site-head .site-menu .sm-install :is(a, button) { background: #eef3f5 !important; color: #0a3227 !important; box-shadow: inset 0 0 0 1px rgba(10, 50, 39, .06) !important; }
 html:not(#_).dark .site-scope header.site-head .site-menu .sm-install, html:not(#_).dark .site-scope header.site-head .site-menu .sm-install :is(a, button) { background: rgba(255, 255, 255, .12) !important; color: #fff !important; }
-/* Aven-Gruß: beginnt mittig (Kugel, Knall, Satz), fährt dann nach oben; erst dann erscheint der Film darunter. */
+/* Nello-Gruß: beginnt mittig (Kugel, Knall, Satz), fährt dann nach oben; erst dann erscheint der Film darunter. */
 html:not(#_) .site-scope main .av .av-in { transition: transform .9s cubic-bezier(.2, .85, .2, 1); will-change: transform; }
 html:not(#_) .site-scope main .av .afm { transition: opacity .7s ease .25s, transform .9s cubic-bezier(.2, .85, .2, 1) .15s; }
 html:not(#_) .site-scope main .av:not(.is-oben) .av-in { transform: translateY(clamp(70px, 20svh, 210px)); }
@@ -5632,7 +5632,7 @@ html:not(#_):not(.company) .site-scope header.site-head:has(.site-menu.is-open) 
 html:not(#_).dark:not(.company) .site-scope header.site-head:has(.site-menu.is-open) { background: #042d22 !important; }
 @media (max-width: 699px) { html:not(#_) .site-scope header.site-head .site-nav-in { padding-left: 13px !important; padding-right: 11px !important; } }
 
-/* ===== 17.12. 16:44 Aven-Gruß zügiger: Aufbau .5s, Knall .5s, Satz kommt schnell, dann fährt alles nach oben. ===== */
+/* ===== 17.12. 16:44 Nello-Gruß zügiger: Aufbau .5s, Knall .5s, Satz kommt schnell, dann fährt alles nach oben. ===== */
 html:not(#_) .site-scope main .av .av-logo:is(.av-p1, .av-p2, .av-p3, .av-p4, .av-p5) .av-core { transition: opacity .4s ease, transform .5s cubic-bezier(.2, 1.1, .3, 1), filter .4s ease !important; }
 html:not(#_) .site-scope main .av .av-logo.av-p2 .av-core { transition: transform .26s cubic-bezier(.5, 0, .85, .4) !important; }
 html:not(#_) .site-scope main .av .av-logo.av-p3 .av-core { animation-duration: .5s !important; }
@@ -5769,7 +5769,7 @@ html:not(#_) .site-scope main .mk-card, html:not(#_) .site-scope main .sr-card {
 html:not(#_) .site-scope main .mp-ablauf { padding: clamp(40px, 6vw, 80px) 0 0; }
 html:not(#_) .site-scope main .mp-ablauf h2 span { color: var(--site-gray); }
 
-/* ===== 17.12. 17:20 Fragen: Aven-Eingabe, Themen-Reiter, Dropdowns (immer nur eins offen). ===== */
+/* ===== 17.12. 17:20 Fragen: Nello-Eingabe, Themen-Reiter, Dropdowns (immer nur eins offen). ===== */
 html:not(#_) .site-scope .fq { margin-top: clamp(28px, 4vw, 44px); }
 html:not(#_) .site-scope .fq-ask { position: relative; display: flex; align-items: center; gap: 10px; max-width: 720px; height: 62px; padding: 0 8px 0 14px; border-radius: 6px; background: #fff; box-shadow: 0 1px 1px rgba(10,50,39,.03), 0 10px 30px -18px rgba(10,50,39,.18), inset 0 0 0 1px rgba(10,50,39,.08); transition: box-shadow .25s; }
 html:not(#_) .site-scope .fq-ask:focus-within { box-shadow: 0 1px 1px rgba(10,50,39,.03), 0 14px 36px -18px rgba(10,50,39,.26), inset 0 0 0 1px rgba(10,50,39,.18); }
@@ -5915,7 +5915,7 @@ html:not(#_) .site-scope main .max-w-6xl > footer.site-foot, html:not(#_) .site-
   margin-left: calc(50% - (100vw - var(--sbw, 0px)) / 2) !important; margin-right: 0 !important;
 }
 html:not(#_) .site-scope main [class*="max-w-"] > footer.site-foot { margin-left: 0 !important; position: relative; left: 50%; transform: translateX(-50%); }
-/* Startseite Aven: mehr Luft zwischen Karte und Satz darunter, und zum nächsten Abschnitt (Stefan 19:06). */
+/* Startseite Nello: mehr Luft zwischen Karte und Satz darunter, und zum nächsten Abschnitt (Stefan 19:06). */
 html:not(#_):not(#__) .site-scope main .afm p.afm-cap { margin-top: clamp(28px, 3.2vw, 44px) !important; }
 
 /* ===== 17.12. 19:20 Preisseite neu (Stefan: „sieht komplett scheiße aus, mach die neu"). ===== */
@@ -5990,7 +5990,7 @@ html:not(#_) .site-scope .ps-zyklus button, html:not(#_) .site-scope .ps-zyklus 
 @media (max-width: 420px) { html:not(#_) .site-scope .ps-zyklus button { padding: 0 12px; } }
 /* 17.12.2026 18:40 — Kopf: Logo klebt nicht mehr an der Infobar (etwas mehr Luft oben) */
 html:not(#_) header.site-head .site-nav-in { height: 64px; padding-top: 6px; box-sizing: border-box; }
-/* Aven-Gruß: Satz liegt immer über den Punkten. */
+/* Nello-Gruß: Satz liegt immer über den Punkten. */
 html:not(#_) .site-scope main .av .av-h { position: relative; z-index: 4; }
 
 /* ===== 17.12. 19:45 Safari: Kugel-Punkte blieben stehen. Safari zeichnet eine Canvas unter einem Filter oder einer
@@ -6089,7 +6089,7 @@ html:not(#_):not(#__):not(#___) .site-scope .pt .pt-chips .pt-chip svg * { strok
 html:not(#_):not(#__):not(#___) .site-scope .pt .pt-chips .pt-chip svg * { fill: none !important; }
 html.dark:not(#_) .site-scope .ps-zyklus em { background: rgba(70,210,140,.16); color: #7fe0ad; }
 
-/* ===== 18.12. 01:35 Aven am Handy (Stefan: „hier Abstand noch verbessern"): Bühne niedriger, Objekt-Karten kompakter,
+/* ===== 18.12. 01:35 Nello am Handy (Stefan: „hier Abstand noch verbessern"): Bühne niedriger, Objekt-Karten kompakter,
    Luft zwischen Kugel und Satz. ===== */
 @media (max-width: 640px) {
   html:not(#_):not(#__):not(#___) .site-scope main .afm { --sh: 468px; }
@@ -6107,8 +6107,8 @@ html.dark:not(#_):not(#__) .site-scope main .pt::before { background-image: line
 html:not(#_):not(#__) .site-scope .welt-acts { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 22px !important; }
 html:not(#_):not(#__) .site-scope .welt-acts > * { margin: 0 !important; }
 
-/* ===== 18.12. 01:40 KI-Seite Kopf neu (Stefan): mittig, groß, nur „Hallo, ich bin Aven.", darunter eine Glas-Zeile,
-   in der wechselt, was Aven kann. Kein Einleitungstext, keine Knöpfe. ===== */
+/* ===== 18.12. 01:40 KI-Seite Kopf neu (Stefan): mittig, groß, nur „Hallo, ich bin Nello.", darunter eine Glas-Zeile,
+   in der wechselt, was Nello kann. Kein Einleitungstext, keine Knöpfe. ===== */
 html:not(#_):not(#__):not(#___) .site-scope main .kx-kopf-neu { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(150px, 16vw, 210px) 20px clamp(40px, 6vw, 80px) !important; }
 html:not(#_):not(#__):not(#___) .site-scope main .kx-hallo { margin: 0; font-size: clamp(44px, 6.4vw, 92px) !important; font-weight: 800 !important; line-height: 1 !important; letter-spacing: -.045em !important; color: #0a3227; }
 html:not(#_):not(#__):not(#___) .site-scope main .kx-kann { display: inline-flex; align-items: center; gap: 12px; max-width: min(640px, 92vw); min-height: 58px; margin-top: clamp(26px, 3vw, 38px); padding: 10px 22px 10px 12px; border-radius: 99px; background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), inset 0 0 0 1px rgba(255,255,255,.55), 0 14px 40px -22px rgba(10,50,39,.35); }
@@ -6128,7 +6128,7 @@ html.dark:not(#_):not(#__):not(#___) .site-scope main .kx-kann { background: rgb
   html:not(#_):not(#__):not(#___) .site-scope main .pt .pt-chips { margin-top: auto !important; padding-top: 24px !important; }
 }
 
-/* ===== 18.12. 13:15 KI-Seite neu (Stefan): Aven mittig oben, darunter „Ein Tag mit Aven." als Zeitleiste,
+/* ===== 18.12. 13:15 KI-Seite neu (Stefan): Nello mittig oben, darunter „Ein Tag mit Nello." als Zeitleiste,
    die sich beim Scrollen füllt. ===== */
 html:not(#_):not(#__):not(#___) .site-scope main .kx-kopf-neu { padding: clamp(120px, 12vw, 170px) 20px clamp(36px, 5vw, 64px) !important; }
 html:not(#_):not(#__):not(#___) .site-scope main .kx-kugel { display: grid; place-items: center; width: 150px; height: 150px; margin-bottom: 18px; animation: kx-kugel-in .9s cubic-bezier(.32,.72,0,1) both; }
@@ -6223,7 +6223,7 @@ html.dark:not(#_):not(#__):not(#___):not(#____) .site-scope main .pt .pt-chips .
 /* 2) Überschriften sichtbar dünner: 650 war kaum zu erkennen, jetzt 600 / 580. */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope :is(main, footer) :is(h1, h2), html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main h1.hero-h1, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main :is(.kx-hallo, .kt-h) { font-weight: 600 !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope :is(main, footer) h3 { font-weight: 580 !important; }
-/* 3) KI-Seite: Bewegungen schneller, Einstieg kompakter, damit „Ein Tag mit Aven" gleich sichtbar ist. */
+/* 3) KI-Seite: Bewegungen schneller, Einstieg kompakter, damit „Ein Tag mit Nello" gleich sichtbar ist. */
 html:not(#_):not(#__):not(#___):not(#____) .site-scope main section.kx-kopf-neu { padding-top: clamp(104px, 9vw, 136px) !important; padding-bottom: clamp(20px, 3vw, 36px) !important; }
 html:not(#_):not(#__):not(#___) .site-scope main .kx-kugel { animation-duration: .45s !important; margin-bottom: 10px !important; }
 html:not(#_):not(#__):not(#___) .site-scope main .kx-kann-tx { animation-duration: .28s !important; }
@@ -6621,7 +6621,7 @@ html.dark .site-scope img.ic-d { display: inline-block !important; }
   html:not(#_):not(#__):not(#___) .site-scope main .vr--hero .vr-stage[data-modus="desktop"] .vr-media video { object-fit: cover !important; }
 }
 
-/* ===== 19.12. 19:58 Stefan: KI-Seite moderner. „Ein Tag mit Aven“ als ruhige graue Karten, links der Moment, rechts das Gespräch wie im Chat der App. Keine Zeitlinie mehr. ===== */
+/* ===== 19.12. 19:58 Stefan: KI-Seite moderner. „Ein Tag mit Nello“ als ruhige graue Karten, links der Moment, rechts das Gespräch wie im Chat der App. Keine Zeitlinie mehr. ===== */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kt { max-width: 1120px; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kt-linie, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kt-m::before { display: none !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .kt-liste { gap: 12px; }
@@ -6844,7 +6844,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope 
 @media (prefers-reduced-motion: reduce) { .site-scope .nz-tx, .site-scope .nz-bild li { animation: none; } }
 
 /* 21.12. Stefan, 23:21: Maße der Startseite neu, nach einer Vorlage vermessen (H1 56/64, H2 40/44, Kartentitel 16/22, Kartentext 14/20,
-   Text 16/22, klein 12/16; Überschriften fast schwarz, Text grau; Karten 12 px, innen 10 px). Dazu Aven-Abschnitt, Abschluss mit Foto, Fuß, Bewegung. */
+   Text 16/22, klein 12/16; Überschriften fast schwarz, Text grau; Karten 12 px, innen 10 px). Dazu Nello-Abschnitt, Abschluss mit Foto, Fuß, Bewegung. */
 .site-scope { --sx-ink: #0c100f; --sx-mut: #3c4a46; --sx-soft: #96a8a3; --sx-line: #e6ebed; --sx-box: #f7f8fa; --sx-card: #fff; }
 html.dark .site-scope { --sx-ink: #fff; --sx-mut: rgba(255,255,255,.7); --sx-soft: rgba(255,255,255,.5); --sx-line: rgba(255,255,255,.12); --sx-box: rgba(255,255,255,.05); --sx-card: rgba(255,255,255,.08); }
 .site-scope :is(.hbn, .bt, .nz, .av2, .bn) { width: min(1232px, 92vw); }
@@ -6878,7 +6878,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 .site-scope .nz-bild li { font-size: 15px; font-weight: 500; color: #4f615c; padding: 15px 22px; }
 .site-scope .nz-tabs button { font-size: 14px; border-radius: 999px; }
 
-/* Aven */
+/* Nello */
 .site-scope .av2 { margin: 0 auto; padding: 120px 0 0; color: var(--sx-ink); }
 .site-scope .av2-kopf { position: relative; text-align: center; padding: 0 0 56px; }
 .site-scope .av2-h { margin: 0 0 14px !important; }
@@ -7003,10 +7003,10 @@ html:not(#_):not(#__) .site-scope .nav-dd-p a:hover, html:not(#_):not(#__) .site
 html.dark:not(#_):not(#__) .site-scope .nav-dd-p { background: #0d2b23; box-shadow: 0 24px 60px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.12); }
 html.dark:not(#_):not(#__) .site-scope .nav-dd-p a b { color: #fff; } html.dark:not(#_):not(#__) .site-scope .nav-dd-p a small { color: rgba(255,255,255,.66); }
 html.dark:not(#_):not(#__) .site-scope .nav-dd-p a:hover, html.dark:not(#_):not(#__) .site-scope .nav-dd-p a.is-hier { background: rgba(255,255,255,.07); }
-/* ===== 20.12.2026 KI-Kopf (Stefan): Kicker-Zeile „Aven · die KI in Stundello" und die Glas-Pille
+/* ===== 20.12.2026 KI-Kopf (Stefan): Kicker-Zeile „Nello · die KI in Stundello" und die Glas-Pille
    unter der H1 sind weg — die H1 selbst wechselt ruhig durch vier Sätze (Liquid Clear: Worte
    blenden weich und leicht unscharf ein, der Satz blendet mit Blur aus). Feste Mindesthöhe
-   (drei Zeilen), damit der Bereich nie springt. Das Aven-Zeichen sitzt höher im Hero.
+   (drei Zeilen), damit der Bereich nie springt. Das Nello-Zeichen sitzt höher im Hero.
    Höhen-Ausgleich (Stefans Regel: nur diese Stelle ändert sich): Das flüssig
    mitlaufende padding-bottom gleicht entfernte Kicker/Pille, höhere Wolke und die
    H1-Reserve aus — Hero-Gesamthöhe und alles darunter bleiben positionsgleich zum
@@ -7995,7 +7995,7 @@ html:not(#_):not(#__):not(#___) .site-scope main :is(.av2, .bt, .nz, .sdt) h3 { 
   html:not(#_):not(#__):not(#___) .site-scope main > .hbn { margin-top: 24px !important; }
   html:not(#_):not(#__):not(#___) .site-scope main :is(.av2-h, .bt-kopf h2, .vg-h, .nz-kopf h2, .nz > h2) { margin-bottom: 0 !important; }
   html:not(#_):not(#__):not(#___) .site-scope main :is(.av2-kopf, .bt-kopf, .nz-kopf) { margin-bottom: 28px !important; } html:not(#_):not(#__):not(#___) .site-scope main .vg-h { margin-bottom: 28px !important; }
-  /* Aven: einzelne Kästen mit Abstand statt einer zusammenhängenden Fläche */
+  /* Nello: einzelne Kästen mit Abstand statt einer zusammenhängenden Fläche */
   html:not(#_):not(#__):not(#___) .site-scope .av2 .av2-gross { border: 1px solid var(--sx-line) !important; border-radius: 12px !important; overflow: hidden; }
   html:not(#_):not(#__):not(#___) .site-scope .av2 .av2-drei { display: grid !important; grid-template-columns: 1fr !important; gap: 12px !important; margin-top: 12px !important; border: 0 !important; border-radius: 0 !important; background: none !important; }
   html:not(#_):not(#__):not(#___) .site-scope .av2 .av2-drei .av2-sp { border: 1px solid var(--sx-line) !important; border-radius: 12px !important; background: var(--sx-card) !important; padding: 24px !important; }
@@ -8222,7 +8222,7 @@ html:not(#_):not(#__):not(#___):not(#____) .site-scope .un .un-band b { color: v
 .site-scope .brf-wechsel { margin-top: 28px; }
 @media (max-width: 860px) { .site-scope .unx-zeit li > .unikat, .site-scope .unx-zeit li:nth-child(2) > .unikat, .site-scope .unx-zeit li:nth-child(3) > .unikat { margin: 0 0 10px; } .site-scope .brf-rein-tx { flex-direction: column; gap: 12px; } }
 
-/* Aven anhören */
+/* Nello anhören */
 .site-scope .ah { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 18px; min-height: 76px; }
 .site-scope .ah-taste { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 6px; border: 1px solid var(--sx-line); border-radius: 999px; background: var(--sx-card); color: var(--sx-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; transition: box-shadow .25s, border-color .25s; }
 .site-scope .ah-taste:hover { box-shadow: 0 8px 22px rgba(10,50,39,.08); }
@@ -8245,7 +8245,7 @@ html:not(#_):not(#__):not(#___):not(#____) .site-scope main .ah-satz { position:
 @media (max-width: 860px) { .site-scope .ah-gross { margin-top: 48px; padding: 40px 18px 32px; } .site-scope .ah { margin-top: 14px; } }
 
 /* ===== 22.12. 14:42 + 17:00 Stefan ===== */
-/* Aven anhören: die Kugel ist die Taste, kein Kasten */
+/* Nello anhören: die Kugel ist die Taste, kein Kasten */
 html:not(#_):not(#__) .site-scope .ah { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 14px; margin-top: 22px; min-height: 84px; }
 html:not(#_):not(#__) .site-scope .ah-kugel { position: relative; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; border-radius: 50%; transition: transform .5s cubic-bezier(.16,1,.3,1); }
 html:not(#_):not(#__) .site-scope .ah-kugel:hover { transform: scale(1.04); } html:not(#_):not(#__) .site-scope .ah-kugel.is-an { transform: scale(1.08); }
@@ -8264,7 +8264,7 @@ html.dark:not(#_):not(#__):not(#___) .site-scope .hbn-ton { background: rgba(255
 html:not(#_):not(#__):not(#___) .site-scope .hbn-ger { padding: 3px; border-radius: 10px; background: rgba(10,50,39,.05); }
 html:not(#_):not(#__):not(#___) .site-scope .hbn-ger button { width: 30px; height: 30px; border-radius: 8px; } html:not(#_):not(#__):not(#___) .site-scope .hbn-ger button svg { width: 15px; height: 15px; }
 html:not(#_):not(#__):not(#___) .site-scope .hbn-ger button.is-on { box-shadow: 0 1px 2px rgba(12,16,15,.08); }
-/* Hero-Auftakt: Aven sagt Hallo, die Punkte ziehen nach oben, dann kommt die Überschrift */
+/* Hero-Auftakt: Nello sagt Hallo, die Punkte ziehen nach oben, dann kommt die Überschrift */
 html:not(#_):not(#__):not(#___) .site-scope .hero-stage .hero-auftakt { position: absolute; left: 50%; top: 96px; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 14px; transform: translateX(-50%); pointer-events: none; opacity: 0; animation: heroAuftakt 1.5s cubic-bezier(.2,.8,.2,1) both !important; }
 html:not(#_):not(#__):not(#___) .site-scope .hero-stage .hero-auftakt span { font-size: clamp(22px, 3vw, 34px); line-height: 1.1; font-weight: 550; letter-spacing: -.03em; color: var(--sx-ink, #0a3227); white-space: nowrap; }
 @keyframes heroAuftakt { 0% { opacity: 0; transform: translate(-50%, 14px) scale(.9); } 16% { opacity: 1; transform: translate(-50%, 0) scale(1); } 68% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -46px) scale(.55); } }
@@ -8424,7 +8424,7 @@ html:not(#_):not(#__):not(#___) .site-scope .bn img[src*="team-buero-neu"] { obj
   html:not(#_):not(#__):not(#___) .site-scope .bn-tx { padding: 24px 20px 24px; }
 }
 
-/* ===== 22.12. 17:02 Stefan, Handy: Vergleich mit runder, hellblauer Fläche und sauberem Innenrand; Aven-Kugel rechts, zu einem Fünftel hinter dem Kasten ===== */
+/* ===== 22.12. 17:02 Stefan, Handy: Vergleich mit runder, hellblauer Fläche und sauberem Innenrand; Nello-Kugel rechts, zu einem Fünftel hinter dem Kasten ===== */
 @media (max-width: 860px) {
   html:not(#_):not(#__):not(#___):not(#____) .site-scope .vg .vg-z { padding: 8px !important; gap: 4px !important; border-radius: 12px !important; }
   html:not(#_):not(#__):not(#___):not(#____) .site-scope .vg .vg-z > p { padding: 12px 14px !important; gap: 12px !important; border-radius: 10px !important; font-size: 15px !important; line-height: 22px !important; }
@@ -8437,7 +8437,7 @@ html:not(#_):not(#__):not(#___) .site-scope .bn img[src*="team-buero-neu"] { obj
   html:not(#_):not(#__):not(#___):not(#____) .site-scope .av2-gross { position: relative; z-index: 1; }
 }
 
-/* ===== 22.12. 19:04 Stefan: „Hallo, ich bin Aven“ linksbündig, Aven-Kugel wieder rechts und zu einem Fünftel hinter dem Kasten (auf jeder Breite), Fuß ohne Linien ===== */
+/* ===== 22.12. 19:04 Stefan: „Hallo, ich bin Nello“ linksbündig, Nello-Kugel wieder rechts und zu einem Fünftel hinter dem Kasten (auf jeder Breite), Fuß ohne Linien ===== */
 html:not(#_):not(#__):not(#___):not(#____) .site-scope .av2-kopf { position: relative; text-align: left !important; padding-bottom: 0 !important; margin-bottom: 48px !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope main .av2-kopf .av2-h { text-align: left !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .av2-kopf .av2-sub { margin-left: 0 !important; margin-right: 0 !important; text-align: left !important; max-width: 34em; }
@@ -8817,7 +8817,7 @@ html:not(#_):not(#__):not(#___):not(#____) .site-scope header.site-head .site-me
 /* Text im Menschen-Abschnitt dünner: das alte feste Gewicht (700) ist weg, jetzt 500 wie eine ruhige Lesezeile */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .welt-kasten .welt-big, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .welt-kasten .welt-big :is(span, b) { font-variation-settings: normal !important; font-weight: 500 !important; -webkit-text-stroke: 0 !important; }
 
-/* ===== 23.12. 11:45 Stefan: kein "Hallo, ich bin Aven" mehr vor der Überschrift. Die Überschrift steht sofort da ===== */
+/* ===== 23.12. 11:45 Stefan: kein "Hallo, ich bin Nello" mehr vor der Überschrift. Die Überschrift steht sofort da ===== */
 html:not(#_):not(#__):not(#___):not(#____) .site-scope .hero-stage .hero-auftakt { display: none !important; }
 html:not(#_):not(#__):not(#___):not(#____) .site-scope .hero-stage :is(.hero-ap-h1, .hero-sub, .hero-ap-links, .hero-more) { animation: none !important; }
 
@@ -9072,14 +9072,14 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main p.afm-ca
   html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .szt-sign { margin-top: 14mm; }
 }
 
-/* ===== 23.12. 12:36 Stefan: kein Wackler beim Seitenwechsel, Leiste fährt weich ein, „Aven anhören" links ===== */
+/* ===== 23.12. 12:36 Stefan: kein Wackler beim Seitenwechsel, Leiste fährt weich ein, „Nello anhören" links ===== */
 html.bar-zu:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope .site-bar { display: none !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope .site-bar { overflow: hidden; transition: height .5s cubic-bezier(.32,.72,0,1), min-height .5s cubic-bezier(.32,.72,0,1), padding-top .5s cubic-bezier(.32,.72,0,1), padding-bottom .5s cubic-bezier(.32,.72,0,1), opacity .3s ease; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope .site-bar.is-zu { height: 0 !important; min-height: 0 !important; max-height: none !important; padding-top: 0 !important; padding-bottom: 0 !important; opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) .site-scope .site-bar { transition: none; } }
 /* Bühne: die Handys stehen immer im Baum, zu sehen sind sie nur in der Handy-Ansicht */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .hbn-stage:not(.is-tel) .hbn-tel { display: none; }
-/* „Aven anhören" steht links unter dem Text, die Kugel mit Play bleibt rechts */
+/* „Nello anhören" steht links unter dem Text, die Kugel mit Play bleibt rechts */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .av2-kopf .ah { left: 0; justify-content: space-between; align-items: center; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .av2-kopf .ah .ah-z { text-align: left !important; max-width: 16em; }
 /* Einblenden beim Scrollen ruhig: nur Deckkraft und ein kleiner Weg, kein Weichzeichner, keine Skalierung (am Handy ruckelte das) */
@@ -9093,7 +9093,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .rv.rv-in, ht
 /* Tippen am Handy: kein grauer Blitz, keine Wartezeit durch Doppeltipp-Zoom */
 .site-scope :is(a, button, summary, label, [role="tab"], [role="button"]) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
-/* ===== 23.12. 15:45 Stefan: KI-Seite mit nur einem Aven. Die Kugel im Kopf ist die Taste zum Anhören ===== */
+/* ===== 23.12. 15:45 Stefan: KI-Seite mit nur einem Nello. Die Kugel im Kopf ist die Taste zum Anhören ===== */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kx-kugel.ah-kopf { position: relative; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kx-kugel.ah-kopf .ah-kugel { width: 150px; height: 150px; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kx-kugel.ah-kopf .ah-zeichen { width: 44px; height: 44px; }
@@ -9126,7 +9126,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope 
 }
 @media (min-width: 900px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) .site-scope main .bt-preis > .bt-vis + .bt-tx { padding-top: 0 !important; } }
 
-/* ===== 23.12. abends Aven-Film (Stefan: „schneller" und „ein wenig höher"): Kugel, Satz und Bühne rücken zusammen und
+/* ===== 23.12. abends Nello-Film (Stefan: „schneller" und „ein wenig höher"): Kugel, Satz und Bühne rücken zusammen und
    nach oben, die Bühne richtet sich nach der Bildschirmhöhe. So passt alles unter die Menüleiste, ohne dass die Kugel
    beim Weiterscrollen darunter rutscht. Übergänge kürzer. ===== */
 @media (min-width: 641px) {
@@ -9152,7 +9152,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .av .afm
 /* Dunkel: die Foto-Nachricht hatte dunkle Schrift auf dunkler Blase. */
 html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .av .afm .fb-me.fb-foto, html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .av .afm .fb-me.fb-foto .fb-txt { color: #fff !important; }
 
-/* ===== 23.12. 19:15 Aven auf der Startseite (Stefan: „wieso sind die Bento-Boxen hier alle zusammen"): der große Kasten
+/* ===== 23.12. 19:15 Nello auf der Startseite (Stefan: „wieso sind die Bento-Boxen hier alle zusammen"): der große Kasten
    und die drei Spalten sind jetzt einzelne Kästen mit Abstand, wie das Raster darunter. Keine Trennlinien mehr. ===== */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .av2 .av2-gross { border: 1px solid var(--sx-line) !important; border-radius: 12px !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .av2 .av2-drei { margin-top: 16px; gap: 16px; border: 0 !important; border-radius: 0 !important; overflow: visible !important; }
@@ -9204,7 +9204,7 @@ html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fs
 }
 @media (prefers-reduced-motion: reduce) { html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .fs .fs-seg i.is-on.is-auto::after { animation: none; } }
 
-/* 2) KI-Seite „Ein Tag mit Aven": der Zeitstreifen links ist wieder da (läuft beim Scrollen mit), am Handy und am Desktop.
+/* 2) KI-Seite „Ein Tag mit Nello": der Zeitstreifen links ist wieder da (läuft beim Scrollen mit), am Handy und am Desktop.
       Text in den dunklen Sprechblasen weiß. */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kt-liste { padding-left: 30px; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kt-linie { display: block !important; left: 6px; top: 6px; bottom: 6px; width: 2px; background: rgba(10,50,39,.09); }
@@ -9218,7 +9218,7 @@ html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-s
 html:not(.dark):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .kt-b:not(.kt-b-aven), html:not(.dark):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .kt-b:not(.kt-b-aven) p { color: #fff !important; }
 html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) .site-scope main .kt-b:not(.kt-b-aven) p { color: #0a3227 !important; }
 
-/* 3) KI-Seite „Aven für Admins und für dein Team": am Handy läuft die Leiste unter dem Menü mit und zeigt, wo man ist. */
+/* 3) KI-Seite „Nello für Admins und für dein Team": am Handy läuft die Leiste unter dem Menü mit und zeigt, wo man ist. */
 @media (max-width: 900px) {
   html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kr-nav { position: sticky !important; top: 60px; z-index: 5; display: flex !important; gap: 4px; margin: 0 -4px; padding: 4px; border-radius: 14px; background: color-mix(in srgb, var(--sx-box, #f5f6f8) 88%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); overflow-x: auto; scrollbar-width: none; }
   html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .kr-nav::-webkit-scrollbar { display: none; }

@@ -7,7 +7,7 @@ import { useInView } from "./useInView";
 import { useId } from "react";
 
 /**
- * Zeiten, die stimmen (Stefan, 16.12.2026): Aven prüft den Standort, protokolliert jede Schicht,
+ * Zeiten, die stimmen (Stefan, 16.12.2026): Nello prüft den Standort, protokolliert jede Schicht,
  * der Lohn steht im Vertrag und lässt sich nur durch eine Vertragsänderung ändern.
  * Drei Karten, in jeder einzelne Container wie in der App, ohne Kasten dahinter. Die Zeichnungen
  * laufen von selbst, solange der Abschnitt zu sehen ist. Beispieldaten.

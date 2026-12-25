@@ -10,7 +10,7 @@ import { SERVICES } from "@/lib/onsite-data";
 import { currentUser } from "@/lib/session";
 
 /**
- * Neues Objekt mit Aven (Stefan, 16.12.2026): Satz oder Foto (Vertrag,
+ * Neues Objekt mit Nello (Stefan, 16.12.2026): Satz oder Foto (Vertrag,
  * Visitenkarte, Klingelschild) → ausgefüllte Felder. Gespeichert wird hier
  * nichts, die Leitung prüft und speichert im Fenster. Ohne Sprachmodell lesen
  * feste Regeln den Satz; nur Fotos brauchen das Modell.
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
   }
   const out = draft?.name ? draft : rules;
   if (!out?.name) {
-    return NextResponse.json({ error: photo && !key ? await noAiText(me.email, "Fotos liest Aven erst mit dem Sprachmodell. Schreib es solange kurz auf.") : "Das konnte ich nicht lesen. Nenne Name und Adresse." }, { status: 422 });
+    return NextResponse.json({ error: photo && !key ? await noAiText(me.email, "Fotos liest Nello erst mit dem Sprachmodell. Schreib es solange kurz auf.") : "Das konnte ich nicht lesen. Nenne Name und Adresse." }, { status: 422 });
   }
   return NextResponse.json({ draft: out });
 }

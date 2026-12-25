@@ -5,17 +5,17 @@ import Iris from "@/components/Iris";
 import { useT } from "@/lib/i18n/client";
 
 /**
- * Fragen & Antworten (Stefan, 17.12.2026): Aven-Eingabe oben, darunter
+ * Fragen & Antworten (Stefan, 17.12.2026): Nello-Eingabe oben, darunter
  * Themen als Reiter und die Fragen als Dropdown — immer nur eine offen.
- * Aven beantwortet die Eingabe aus genau diesen Antworten; passt keine,
+ * Nello beantwortet die Eingabe aus genau diesen Antworten; passt keine,
  * geht die Frage per Anfrage-Dialog an Stefan und Ramon.
  */
 export type FaqGruppe = { title: string; items: { q: string; a: string }[] };
 type Lang = "de" | "en" | "pl" | "ru";
 
 const TX: Record<string, Record<Lang, string>> = {
-  ph: { de: "Frag Aven, zum Beispiel: Was kostet die KI?", en: "Ask Aven, for example: does the AI cost extra?", pl: "Zapytaj Aven, np.: czy AI kosztuje dodatkowo?", ru: "Спроси Aven, например: ИИ стоит дополнительно?" },
-  phk: { de: "Frag Aven, z. B. Preise?", en: "Ask Aven, e.g. pricing?", pl: "Zapytaj Aven, np. ceny?", ru: "Спроси Aven, напр. цены?" },
+  ph: { de: "Frag Nello, zum Beispiel: Was kostet die KI?", en: "Ask Nello, for example: does the AI cost extra?", pl: "Zapytaj Nello, np.: czy AI kosztuje dodatkowo?", ru: "Спроси Nello, например: ИИ стоит дополнительно?" },
+  phk: { de: "Frag Nello, z. B. Preise?", en: "Ask Nello, e.g. pricing?", pl: "Zapytaj Nello, np. ceny?", ru: "Спроси Nello, напр. цены?" },
   send: { de: "Fragen", en: "Ask", pl: "Zapytaj", ru: "Спросить" },
   alle: { de: "Alle", en: "All", pl: "Wszystkie", ru: "Все" },
   treffer: { de: "Das passt am besten zu deiner Frage:", en: "This fits your question best:", pl: "To najlepiej pasuje do pytania:", ru: "Лучше всего подходит:" },

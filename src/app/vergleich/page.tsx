@@ -25,8 +25,8 @@ export const metadata: Metadata = {
 const ZEILEN: [string, string, string][] = [
   ["Arbeitszeit", "Wird abends aus dem Kopf nachgetragen.", "Startet am Objekt, mit Standort bei Start und Ende."],
   ["Nachweis", "Ein Stundenzettel lässt sich nachträglich ändern.", "Jeder Eintrag hängt in einer Prüfkette. Jede Änderung bleibt sichtbar."],
-  ["Dienstplan", "Liegt in einer Tabelle. Änderungen laufen über Anrufe und Chatgruppen.", "Ein Satz an Aven, du gibst frei. Das Team sieht den Plan in der App."],
-  ["Ausfall", "Du telefonierst die Liste ab.", "Aven schlägt Ersatz vor und wartet auf dein Ja."],
+  ["Dienstplan", "Liegt in einer Tabelle. Änderungen laufen über Anrufe und Chatgruppen.", "Ein Satz an Nello, du gibst frei. Das Team sieht den Plan in der App."],
+  ["Ausfall", "Du telefonierst die Liste ab.", "Nello schlägt Ersatz vor und wartet auf dein Ja."],
   ["Monatsende", "Du suchst Stundenzettel zusammen und tippst sie ab.", "Stundenzettel und Lohn-Export sind vorbereitet, als PDF oder CSV."],
   ["Kontrolle", "Fotos und Mängel liegen im privaten Chat.", "Rundgänge, Fotos und Berichte stehen beim Objekt."],
   ["Daten", "Verteilt auf Handys, Ordner und Postfächer.", "An einem Ort, mit Zugriff nach Rollen und Download jederzeit."],
@@ -34,7 +34,7 @@ const ZEILEN: [string, string, string][] = [
 
 const GRUENDE: [string, string, string][] = [
   ["uhr", "Zeiten, die stimmen", "Die Zeit startet am Objekt. Freigegebene Zeiten lassen sich nicht still ändern, eine Korrektur ist ein eigener Vorgang mit Grund."],
-  ["zauber", "Planen in einem Satz", "Aven legt Schichten an, prüft Konflikte und wartet. Erst deine Freigabe macht einen Plan gültig."],
+  ["zauber", "Planen in einem Satz", "Nello legt Schichten an, prüft Konflikte und wartet. Erst deine Freigabe macht einen Plan gültig."],
   ["geld", "Lohn ohne Abtippen", "Der Lohn-Export entsteht aus freigegebenen Zeiten, mit Zuschlägen, als PDF oder CSV fürs Lohnbüro."],
   ["kontrolle", "Nachweis für Kunden", "Auftraggeber sehen nur ihre Objekte mit Kontrollen und Berichten."],
   ["team", "Ein Team, eine App", "Plan, Aufgaben und Chat an einem Ort. Mitarbeiter sehen ihre eigenen Zeiten und Aufgaben."],
@@ -43,8 +43,8 @@ const GRUENDE: [string, string, string][] = [
 
 const FRAGEN: [string, string][] = [
   ["Was macht Stundello besser als Stundenzettel auf Papier?", "Die Zeit startet am Objekt, mit Standort bei Start und Ende. Jeder Eintrag hängt in einer Prüfkette, sodass jede nachträgliche Änderung sichtbar bleibt. Am Monatsende sind Stundenzettel und Lohn-Export vorbereitet."],
-  ["Reicht nicht eine Excel-Tabelle für den Dienstplan?", "Eine Tabelle zeigt den Plan, verteilt ihn aber nicht. In Stundello sagst du Aven in einem Satz, was sich ändert, gibst frei, und das Team sieht den Plan in der App."],
-  ["Was unterscheidet Stundello von einer reinen Zeiterfassung?", "Stundello verbindet Zeiterfassung mit Dienstplan, Aufgaben, Rundgängen, Chat und Lohn-Export. Aven plant mit, ändert aber nichts ohne deine Bestätigung."],
+  ["Reicht nicht eine Excel-Tabelle für den Dienstplan?", "Eine Tabelle zeigt den Plan, verteilt ihn aber nicht. In Stundello sagst du Nello in einem Satz, was sich ändert, gibst frei, und das Team sieht den Plan in der App."],
+  ["Was unterscheidet Stundello von einer reinen Zeiterfassung?", "Stundello verbindet Zeiterfassung mit Dienstplan, Aufgaben, Rundgängen, Chat und Lohn-Export. Nello plant mit, ändert aber nichts ohne deine Bestätigung."],
   ["Kann ich meine Daten aus der alten App mitnehmen?", "Ja. Team, Objekte und Pläne lassen sich aus der alten App oder aus Excel einlesen."],
   ["Was kostet der Einstieg?", "Der Einstieg ist kostenlos und ohne Demo-Termin möglich. Berechnet wird nur, wer im Einsatz arbeitet."],
 ];

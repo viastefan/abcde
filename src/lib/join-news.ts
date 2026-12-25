@@ -45,7 +45,7 @@ export async function announceWelcome(user: StoredUser): Promise<void> {
     userEmail: user.email,
     kind: "invite",
     title: `Schön, dass du da bist, ${first(user)}`,
-    body: "Du bist angemeldet. So geht es los: Lege deine Firma und das erste Objekt an, hol dein Team dazu und teile die erste Schicht ein. Bei Fragen hilft dir Aven über das Plus oben.",
+    body: "Du bist angemeldet. So geht es los: Lege deine Firma und das erste Objekt an, hol dein Team dazu und teile die erste Schicht ein. Bei Fragen hilft dir Nello über das Plus oben.",
     ref: { type: "welcome", id: user.id, email: user.email.toLowerCase() },
   }).catch(() => undefined);
 }

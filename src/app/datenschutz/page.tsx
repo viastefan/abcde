@@ -20,7 +20,7 @@ export const metadata: Metadata = {
  * Rechtlich geprüft ist der Text noch nicht.
  *
  * Ergänzt am 23.12.2026 (Stefan: „alles rein, was ich brauche"): Verantwortlicher mit Anschrift, Website und
- * Kontakt (Chat, Formular, WhatsApp, Herkunft des Besuchs), Anmeldung mit Google und Apple, Avens Stimme
+ * Kontakt (Chat, Formular, WhatsApp, Herkunft des Besuchs), Anmeldung mit Google und Apple, Nellos Stimme
  * (ElevenLabs), Bezahlung im Einzelnen, Länder der Dienstleister, Sicherheit, Widerruf und Widerspruch,
  * Änderungen. Der Anbieter für den Speicher in Nürnberg ist die Enjyn Gruppe mit ihrer Hosting-Marke Nytrix
  * (Stefan, 23.12.2026; Firmenangaben laut enjyn.de: Inhaber Ramon Dehner, Bahnhofstraße 15, 84079 Bruckberg).
@@ -44,7 +44,7 @@ const sections: Section[] = [
       ["Arbeit", "Zeiten, Pausen, Fahrten, Pläne, Aufgaben, Abwesenheiten und Verfügbarkeit. Je nach Firma auch Stundenlohn, Löhne, Verträge und Vertragsänderungen mit deiner Antwort."],
       ["Abwesenheit", "Bei einer Krankmeldung nur, dass und wie lange du fehlst. Trag bitte keine Diagnose ein."],
       ["Standort", "Beim Start und Ende einer Schicht und wenn du ihn selbst teilst."],
-      ["Fotos und Dateien", "Aus Rundgängen, Chat, Belegen, Objekten und Formularen, und was du Aven schickst."],
+      ["Fotos und Dateien", "Aus Rundgängen, Chat, Belegen, Objekten und Formularen, und was du Nello schickst."],
       ["Nachrichten", "Chat im Team, Nachrichten zu Aufträgen und Hinweise der App."],
       ["Firma", "Objekte, Kunden, Ansprechpartner, Geräte, Material, Angebote, Rechnungen und Schlüssel."],
       ["Technik", "IP-Adresse und Zeitpunkt deiner Zugriffe beim Hosting, zum Schutz vor Missbrauch und zur Fehlersuche."],
@@ -70,12 +70,12 @@ const sections: Section[] = [
     ],
   },
   {
-    title: "Aven und künstliche Intelligenz",
+    title: "Nello und künstliche Intelligenz",
     paragraphs: [
-      "Aven fragt dich, bevor ein Sprachmodell genutzt wird. Erlaubst du es, gehen deine Frage, deine Anhänge und die nötigen Firmendaten über Vercel an Anthropic in den USA. Dazu gehören Namen und E-Mail-Adressen im Team, Objekte, Pläne, Aufgaben und Zeiten. Dasselbe gilt, wenn Aven Belege, Fotos oder Listen für dich liest.",
-      "Ohne Erlaubnis antwortet Aven nach festen Regeln auf unserem Server. Du kannst sie in den Einstellungen unter Datenschutz jederzeit zurücknehmen. Aven ändert nichts ohne deine Bestätigung und entscheidet nicht über Menschen.",
-      "Sprichst du mit Aven, wandelt am iPhone Apple und im Browser dessen Anbieter deine Worte in Text um. Stundello speichert keine Aufnahme.",
-      "Lässt du dir Avens Antworten vorlesen und ist Avens eigene Stimme eingerichtet, geht der vorgelesene Text an ElevenLabs in den USA und kommt als Ton zurück. Das sind höchstens 700 Zeichen je Antwort. Sonst spricht die Stimme deines Geräts, und nichts verlässt es.",
+      "Nello fragt dich, bevor ein Sprachmodell genutzt wird. Erlaubst du es, gehen deine Frage, deine Anhänge und die nötigen Firmendaten über Vercel an Anthropic in den USA. Dazu gehören Namen und E-Mail-Adressen im Team, Objekte, Pläne, Aufgaben und Zeiten. Dasselbe gilt, wenn Nello Belege, Fotos oder Listen für dich liest.",
+      "Ohne Erlaubnis antwortet Nello nach festen Regeln auf unserem Server. Du kannst sie in den Einstellungen unter Datenschutz jederzeit zurücknehmen. Nello ändert nichts ohne deine Bestätigung und entscheidet nicht über Menschen.",
+      "Sprichst du mit Nello, wandelt am iPhone Apple und im Browser dessen Anbieter deine Worte in Text um. Stundello speichert keine Aufnahme.",
+      "Lässt du dir Nellos Antworten vorlesen und ist Nellos eigene Stimme eingerichtet, geht der vorgelesene Text an ElevenLabs in den USA und kommt als Ton zurück. Das sind höchstens 700 Zeichen je Antwort. Sonst spricht die Stimme deines Geräts, und nichts verlässt es.",
       "Verbindest du eine eigene KI, zum Beispiel Claude, ChatGPT oder Gemini, sieht sie mit deinen Rechten die Daten deiner Firma. Du kannst die Verbindung jederzeit trennen.",
     ],
   },
@@ -94,7 +94,7 @@ const sections: Section[] = [
     list: [
       ["Vertrag", "Konto, Anmeldung, Zeiterfassung, Planung, Chat, Marktplatz, Bezahlung und Antworten auf deine Anfragen (Art. 6 Abs. 1 b DSGVO)."],
       ["Gesetz", "Aufbewahrung von Arbeitszeiten, Löhnen und Rechnungen (Art. 6 Abs. 1 c DSGVO)."],
-      ["Einwilligung", "Sprachmodell für Aven, Live-Standort, Push, Website-Statistik und Newsletter (Art. 6 Abs. 1 a DSGVO). Du kannst sie jederzeit widerrufen."],
+      ["Einwilligung", "Sprachmodell für Nello, Live-Standort, Push, Website-Statistik und Newsletter (Art. 6 Abs. 1 a DSGVO). Du kannst sie jederzeit widerrufen."],
       ["Berechtigtes Interesse", "Sicherheit, Schutz vor Missbrauch, Fehlersuche und die Frage, über welchen Weg Anmeldungen und Anfragen zu uns kommen (Art. 6 Abs. 1 f DSGVO). Dem kannst du widersprechen."],
     ],
   },
@@ -106,8 +106,8 @@ const sections: Section[] = [
     list: [
       ["Vercel (USA)", "Hosting, Speicher in Frankfurt am Main, Weiterleitung an das Sprachmodell und, mit deiner Zustimmung, Website-Statistik."],
       ["Enjyn Gruppe, Nytrix Hosting (Deutschland)", "Hosting und Speicher auf Servern in Nürnberg. Sitz in Bruckberg, Bayern."],
-      ["Anthropic (USA)", "Sprachmodell für Aven, nur mit deiner Erlaubnis."],
-      ["ElevenLabs (USA)", "Avens Stimme beim Vorlesen, wenn sie eingerichtet ist. Übertragen wird nur der Text, der vorgelesen wird."],
+      ["Anthropic (USA)", "Sprachmodell für Nello, nur mit deiner Erlaubnis."],
+      ["ElevenLabs (USA)", "Nellos Stimme beim Vorlesen, wenn sie eingerichtet ist. Übertragen wird nur der Text, der vorgelesen wird."],
       ["Resend (USA)", "Versand von Anmelde-Codes, Einladungen, Berichten und deinen Anfragen an uns per E-Mail und, mit deiner Einwilligung, des Newsletters."],
       ["Stripe (Irland, USA)", "Bezahlung der Tarife. Stripe bekommt Firmenname, E-Mail-Adresse, Tarif und die Rechnungsanschrift, die du dort einträgst. Kartendaten gehen direkt an Stripe, wir sehen sie nicht."],
       ["Google (Irland, USA)", "Karten und Ortssuche, und die Anmeldung, wenn du „Mit Google“ wählst. Beim Laden einer Karte erfährt Google deine IP-Adresse. Auf der Website lädt die echte Karte erst, wenn du auf „Echte Karte laden“ klickst."],

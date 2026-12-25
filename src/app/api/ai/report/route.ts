@@ -8,7 +8,7 @@ import { currentUser } from "@/lib/session";
 import { listPaths, putJson } from "@/lib/store";
 
 /**
- * Antwort von Aven melden, direkt in der App. Google Play und Apple verlangen das
+ * Antwort von Nello melden, direkt in der App. Google Play und Apple verlangen das
  * für KI-Antworten. Gespeichert wird nur, was die Person selbst meldet.
  */
 export async function POST(req: Request) {
@@ -29,8 +29,8 @@ export async function POST(req: Request) {
   if (!company?.demo) {
     await sendMail({
       to: process.env.SCHIFTA_LEADS_TO || SUPPORT,
-      subject: "Aven: Antwort gemeldet",
-      html: mailLayout({ headline: "Gemeldete Antwort", lead: "Jemand hat eine Antwort von Aven gemeldet.", more: [`Frage: ${question || "keine"}`, `Antwort: ${answer}`, `Von: ${me.email}`, `Kennung: ${id}`] }),
+      subject: "Nello: Antwort gemeldet",
+      html: mailLayout({ headline: "Gemeldete Antwort", lead: "Jemand hat eine Antwort von Nello gemeldet.", more: [`Frage: ${question || "keine"}`, `Antwort: ${answer}`, `Von: ${me.email}`, `Kennung: ${id}`] }),
     }).catch(() => undefined);
   }
   return NextResponse.json({ ok: true });

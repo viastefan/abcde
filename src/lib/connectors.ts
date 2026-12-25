@@ -205,7 +205,7 @@ export async function aiAllowed(email: string): Promise<boolean> {
 
 /** Warum es gerade kein Sprachmodell gibt: fehlt nur die Erlaubnis, sagen wir das. Sonst gilt der Text der Stelle. */
 export async function noAiText(email: string, otherwise: string): Promise<string> {
-  if (!(await aiAllowed(email)) && (await platformKey())) return "Erlaube Aven zuerst das Sprachmodell. Öffne Aven und tippe auf „Erlauben“.";
+  if (!(await aiAllowed(email)) && (await platformKey())) return "Erlaube Nello zuerst das Sprachmodell. Öffne Nello und tippe auf „Erlauben“.";
   return otherwise;
 }
 

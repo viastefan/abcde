@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Schlüssel und Sprechblase aus Avens Punkten (Stefan, 17.12.2026), dieselben Formen wie in der
+ * Schlüssel und Sprechblase aus Nellos Punkten (Stefan, 17.12.2026), dieselben Formen wie in der
  * iPhone-App (`DotHouse.swift`): Kugel sammelt sich, die Form entsteht von unten, die Lichter
  * gehen blau an, dann wird wieder die Kugel daraus.
  */

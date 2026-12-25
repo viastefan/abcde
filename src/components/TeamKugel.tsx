@@ -52,7 +52,7 @@ function baue(luecke: boolean, loch = 0.17): Kreis[] {
   }
   return Array.from({ length: N }, (_, i) => {
     const r0 = Math.sqrt((i + 0.5) / N);
-    // Mit Lücke: kleine freie Mitte für Aven, dicht überlappende Sonnenblumen-Anordnung wie bei forma.si.
+    // Mit Lücke: kleine freie Mitte für Nello, dicht überlappende Sonnenblumen-Anordnung wie bei forma.si.
     const r = luecke ? loch + (1 - loch) * r0 : r0;
     const winkel = i * GOLDEN;
     const z = 1 - r * r;

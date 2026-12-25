@@ -5,17 +5,17 @@ import Iris from "@/components/Iris";
 import { useT } from "@/lib/i18n/client";
 
 /**
- * Aven zum Anhören (Stefan, 22.12.2026): Die Aven-Kugel selbst ist die Taste, das Abspiel-Zeichen
+ * Nello zum Anhören (Stefan, 22.12.2026): Die Nello-Kugel selbst ist die Taste, das Abspiel-Zeichen
  * sitzt in ihrer Mitte, ohne Kasten drumherum. Der gesprochene Satz läuft als Text mit.
  * Klein auf der Startseite, groß (`gross`) auf der KI-Seite.
- * Ton: public/media/aven/aven-hallo-2.mp3, Stefans eigene Stimme über ElevenLabs (23.12.2026). Im Sprechtext steht
- * „Ahwen" für das lange a, angezeigt wird „Aven". Die Zeiten in ZEILEN stammen aus den gemessenen Sprechpausen.
+ * Ton: public/media/aven/nello-hallo.mp3, Stefans eigene Stimme über ElevenLabs (23.12.2026). Im Sprechtext steht
+ * „Nello" für das lange a, angezeigt wird „Nello". Die Zeiten in ZEILEN stammen aus den gemessenen Sprechpausen.
  */
-const ZEILEN: [number, number, string][] = [[0, 1.39, "site.ah.z1"], [1.39, 4.24, "site.ah.z2"], [4.24, 6.44, "site.ah.z3"], [6.44, 7.69, "site.ah.z4"], [7.69, 10.2, "site.ah.z5"]];
+const ZEILEN: [number, number, string][] = [[0, 1.7, "site.ah.z1"], [1.7, 4.99, "site.ah.z2"], [4.99, 7.45, "site.ah.z3"], [7.45, 9.04, "site.ah.z4"], [9.04, 11.8, "site.ah.z5"]];
 
 /**
  * `kopf`: nur die Kugel als Taste, für den Kopf der KI-Seite. Der Kopf zeigt die laufende Zeile selbst an und
- * bekommt sie über `onLauf` (Stefan, 23.12.2026: kein zweiter Aven-Abschnitt mehr auf der Seite).
+ * bekommt sie über `onLauf` (Stefan, 23.12.2026: kein zweiter Nello-Abschnitt mehr auf der Seite).
  */
 export default function AvenHoeren({ gross = false, kopf = false, onLauf }: { gross?: boolean; kopf?: boolean; onLauf?: (zeile: string, an: boolean) => void }) {
   const { t } = useT();
@@ -54,7 +54,7 @@ export default function AvenHoeren({ gross = false, kopf = false, onLauf }: { gr
     </button>
   );
   /* eslint-disable-next-line jsx-a11y/media-has-caption */
-  const Ton = <audio ref={a} src="/media/aven/aven-hallo-2.mp3" preload="none" />;
+  const Ton = <audio ref={a} src="/media/aven/nello-hallo.mp3" preload="none" />;
 
   if (kopf) return <span className={`kx-kugel ah-kopf ${an ? "is-an" : ""}`}>{Ton}{Kugel}</span>;
   if (!gross)

@@ -189,7 +189,7 @@ function SupplyForm({ start, have, error, onSave }: { start: Partial<Supply>; ha
     const r = await fetch("/api/devices/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "supply", photo }) }).catch(() => null);
     const j = await r?.json().catch(() => null);
     setBusy(false);
-    if (!r?.ok) return setHint(j?.error || "Aven konnte das Etikett nicht lesen.");
+    if (!r?.ok) return setHint(j?.error || "Nello konnte das Etikett nicht lesen.");
     const { how: h, ...rest } = j;
     set(rest);
     setHow((h || []).join("\n"));
@@ -206,7 +206,7 @@ function SupplyForm({ start, have, error, onSave }: { start: Partial<Supply>; ha
       <button type="button" className={`dv-cam ${shown ? "has-img" : ""}`} onClick={() => file.current?.click()}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {shown && <img src={shown} alt="" />}
-        <span>{busy ? "Aven liest das Etikett …" : shown ? "Anderes Foto" : "Etikett fotografieren"}</span>
+        <span>{busy ? "Nello liest das Etikett …" : shown ? "Anderes Foto" : "Etikett fotografieren"}</span>
       </button>
       <input ref={file} type="file" accept="image/*" className="sr-only" aria-label="Etikett fotografieren" onChange={(e) => { void read(e.target.files?.[0]); e.target.value = ""; }} />
       {hint && <p>{hint}</p>}

@@ -447,7 +447,7 @@ let farbenPaletteId = 0;
 
 /** Persönliche Palette setzen (null = zurück auf die App-Palette). */
 export function setFarbenPalette(palette: [number, number, number][] | null) {
-  void palette; // Seit 17.12.2026 trägt Aven überall dieselben Markentöne, nie die Farben eines Fotos.
+  void palette; // Seit 17.12.2026 trägt Nello überall dieselben Markentöne, nie die Farben eines Fotos.
   farbenPalette = FARBEN;
   farbenPaletteId += 1;
 }
@@ -734,7 +734,7 @@ export default function Iris({
     ) => {
       const sz = propsRef.current.size;
       const count = propsRef.current.mini ? Math.trunc(Math.min(380, Math.max(96, sz * sz * 0.034))) : Math.trunc(Math.min(560, Math.max(104, sz * sz * 0.055 + 84)));
-      // Aven = Logo: die weich verformte Iris, schwarz und grau, nie orange (Stefan, 16.12.2026).
+      // Nello = Logo: die weich verformte Iris, schwarz und grau, nie orange (Stefan, 16.12.2026).
       // Zahl und Stärke der Punkte wie in scripts/gen-aven.py und AvenIris am iPhone.
       const logo = tn !== "weiss";
       const [amount, thick, cut] = sz < 24 ? [110, 3.3, 0.46] : sz < 34 ? [170, 2.7, 0.44] : sz < 60 ? [230, 2.15, 0.4] : sz < 120 ? [340, 1.7, 0] : [460, 1.4, 0];
@@ -922,7 +922,7 @@ export default function Iris({
           const see = Math.min(1, 0.2 + 0.76 * front * front + (cut ? 0.2 : 0));
           const out = (dot + (dia * 1.3 + 0.3 - dot) * spelled) * (1 + 0.04 * calmS);
           const k = front + (1 - front) * spelled;
-          // Auf der Website bleibt die Iris, wie sie dort gestaltet ist (grau); in der App trägt Aven die Markentöne.
+          // Auf der Website bleibt die Iris, wie sie dort gestaltet ist (grau); in der App trägt Nello die Markentöne.
           const [near, far] = onSite ? (dark ? [[243, 242, 241], [102, 101, 100]] : [[28, 27, 26], [177, 176, 175]]) : GRAU[dark ? "dunkel" : "hell"];
           const [g, gg, gb] = [0, 1, 2].map((n) => Math.round(far[n] + (near[n] - far[n]) * k));
           const aLogo = Math.min(1, (see + (1 - see) * spelled) * (1 + 0.09 * calmS));
@@ -972,7 +972,7 @@ export default function Iris({
     }
 
     const loop = () => {
-      // Mit Knall (Aven-Gruß) immer zeichnen, solange die Seite sichtbar ist: sonst konnte das Bild im zerstreuten Zustand stehen bleiben.
+      // Mit Knall (Nello-Gruß) immer zeichnen, solange die Seite sichtbar ist: sonst konnte das Bild im zerstreuten Zustand stehen bleiben.
       if ((visible || propsRef.current.blast !== undefined) && pageVisible) draw(performance.now() / 1000);
       raf = requestAnimationFrame(loop);
     };

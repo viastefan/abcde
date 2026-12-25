@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Mit Aven sprechen (Stefan, 15.12.2026): freihändiges Gespräch in Plus und
- * Ultra. Zuhören, verstehen, antworten, weiter zuhören. Was Aven ändern will,
+ * Mit Nello sprechen (Stefan, 15.12.2026): freihändiges Gespräch in Plus und
+ * Ultra. Zuhören, verstehen, antworten, weiter zuhören. Was Nello ändern will,
  * liest sie vor; erst ein klares „Ja" (oder der Tipp auf Ausführen) macht es.
  * Erkennung und Stimme kommen vom Gerät, es wird keine Aufnahme gespeichert.
  * Öffnen überall per `window.dispatchEvent(new Event("schifta:voice"))`.
@@ -86,7 +86,7 @@ function Talk({ onClose }: { onClose: () => void }) {
     setPending(p);
   };
   /**
-   * Avens Stimme über ElevenLabs (/api/aven/speak), wenn sie eingerichtet ist; sonst die Stimme des Geräts.
+   * Nellos Stimme über ElevenLabs (/api/aven/speak), wenn sie eingerichtet ist; sonst die Stimme des Geräts.
    * `seq` zählt jede Ansage: eine verspätete Antwort für eine alte Ansage wird nicht mehr abgespielt.
    */
   const cloud = useRef(false);

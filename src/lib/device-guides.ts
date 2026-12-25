@@ -1,6 +1,6 @@
 /**
  * Fertige Anleitungen je Geräteart (Stefan, 15.12.2026). Grundlage, die die
- * Leitung am Gerät anpasst; Aven ergänzt sie aus dem Foto um das Modell.
+ * Leitung am Gerät anpasst; Nello ergänzt sie aus dem Foto um das Modell.
  */
 export type GuideTemplate = { kind: string; steps: string[]; care: string[]; safety: string };
 

@@ -1,4 +1,4 @@
-/** Ist Aven mit dem Sprachmodell verbunden? Nur ja/nein und der Weg; Ergebnis gilt fünf Minuten. */
+/** Ist Nello mit dem Sprachmodell verbunden? Nur ja/nein und der Weg; Ergebnis gilt fünf Minuten. */
 import { NextResponse } from "next/server";
 import { probePlatform } from "@/lib/ai/config";
 

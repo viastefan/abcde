@@ -3,7 +3,7 @@
 /**
  * Räume nach Priorität A bis F (Stefan, 15.12.2026). Lange drücken und schieben
  * ändert die Reihenfolge, die Buchstaben ziehen mit. Die Leitung legt Fotos und
- * einen Satz dazu, das Team hakt ab, gern mit Foto. Aven liest einen Rundgang aus
+ * einen Satz dazu, das Team hakt ab, gern mit Foto. Nello liest einen Rundgang aus
  * Fotos und schlägt die Reihenfolge für morgen vor, übernehmen tut die Leitung.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -229,8 +229,8 @@ export default function RoomsPanel({ site }: { site: string }) {
 
       <Sheet open={scan} onClose={() => { setScan(false); setIdea(null); setShots([]); setErr(""); }} label="Rundgang mit Fotos" size="lg">
         <div className="rm-scan">
-          <h2>{idea ? "Das schlägt Aven vor" : "Ein Foto pro Raum"}</h2>
-          {!idea && <p>Geh einmal durch. Aven erkennt die Räume und sagt, was morgen zuerst dran ist.</p>}
+          <h2>{idea ? "Das schlägt Nello vor" : "Ein Foto pro Raum"}</h2>
+          {!idea && <p>Geh einmal durch. Nello erkennt die Räume und sagt, was morgen zuerst dran ist.</p>}
           {idea ? (
             <ul className="rm-list">
               {idea.map((x, i) => <li key={i}><div><Prio i={i} size={40} /><span className="min-w-0 flex-1"><b>{x.name}</b>{x.focus}</span>
@@ -256,7 +256,7 @@ export default function RoomsPanel({ site }: { site: string }) {
               setScan(false); setIdea(null); setShots([]);
             }}>Für morgen übernehmen</button>
           ) : (
-            <button type="button" className="wk-go" disabled={busy || !shots.length} onClick={async () => { const j = await act({ action: "scan", photos: shots }); if (j?.proposal) setIdea(j.proposal); }}>{busy ? "Aven schaut sich um …" : "Auswerten"}</button>
+            <button type="button" className="wk-go" disabled={busy || !shots.length} onClick={async () => { const j = await act({ action: "scan", photos: shots }); if (j?.proposal) setIdea(j.proposal); }}>{busy ? "Nello schaut sich um …" : "Auswerten"}</button>
           )}
         </div>
       </Sheet>

@@ -158,7 +158,7 @@ function Count({ n, word, tone }: { n: number; word: string; tone: "ok" | "warn"
   );
 }
 
-export default function ImportWizard({ open, onClose, startKind, source = "", files }: { open: boolean; onClose: () => void; startKind?: Kind; source?: string; /** Schon gewählte Dateien (aus Aven): sofort lesen. */ files?: File[] }) {
+export default function ImportWizard({ open, onClose, startKind, source = "", files }: { open: boolean; onClose: () => void; startKind?: Kind; source?: string; /** Schon gewählte Dateien (aus Nello): sofort lesen. */ files?: File[] }) {
   const [ov, setOv] = useState<Overview | null>(null);
   const [view, setView] = useState<View>("start");
   const [kind, setKind] = useState<Kind>("employees");

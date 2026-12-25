@@ -13,7 +13,7 @@ import { getJson, updateJson } from "@/lib/store";
 import type { Device, DeviceEstimate } from "@/lib/types";
 
 /**
- * Aven hilft bei Geräten (Stefan, 15.12.2026), ab Plus:
+ * Nello hilft bei Geräten (Stefan, 15.12.2026), ab Plus:
  *  read     Foto vom Gerät → Name, Art, Marke, Modell und kurze Anleitung.
  *  estimate Defekt → sucht im Netz nach Gerät und Ersatzteil und schätzt, was
  *           Reparatur und Neukauf kosten. Immer mit Quellen, immer Schätzung.
@@ -41,10 +41,10 @@ export async function POST(req: Request) {
   if (!me || !company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   if ((await adminCompanyOf(me))?.id !== company.id) return NextResponse.json({ error: "Das macht die Leitung." }, { status: 403 });
   const plan = aiPlanOf(company);
-  if (plan.tarif === "free") return NextResponse.json({ error: "Aven liest Geräte und Preise ab Plus.", upgrade: "team" }, { status: 402 });
+  if (plan.tarif === "free") return NextResponse.json({ error: "Nello liest Geräte und Preise ab Plus.", upgrade: "team" }, { status: 402 });
   const body = await req.json().catch(() => ({}));
   const key = await resolveAiKey(me.email);
-  if (!key) return NextResponse.json({ error: await noAiText(me.email, "Dafür braucht Aven das Sprachmodell. Es ist hier noch nicht verbunden.") }, { status: 503 });
+  if (!key) return NextResponse.json({ error: await noAiText(me.email, "Dafür braucht Nello das Sprachmodell. Es ist hier noch nicht verbunden.") }, { status: 503 });
 
   const image = (v: unknown) => {
     const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(typeof v === "string" ? v : "");

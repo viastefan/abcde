@@ -69,11 +69,11 @@ export function projectKey(): string | null {
 }
 
 /* ── Vercel AI Gateway ───────────────────────────────────────────────────
- * Ohne eigenen Schlüssel geht Aven über das KI-Gateway von Vercel
+ * Ohne eigenen Schlüssel geht Nello über das KI-Gateway von Vercel
  * (15.12.2026): Die laufende App weist sich mit dem Token aus, das Vercel
  * jeder Anfrage mitgibt. Abgerechnet wird über das Gateway-Guthaben des
  * Vercel-Teams. Lehnt das Gateway ab (kein Guthaben, nicht erlaubt), gilt
- * Aven zehn Minuten als nicht verbunden und die festen Regeln antworten.
+ * Nello zehn Minuten als nicht verbunden und die festen Regeln antworten.
  */
 const GATEWAY = "gateway:";
 let gatewayOffUntil = 0;

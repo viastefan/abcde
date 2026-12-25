@@ -10,7 +10,7 @@ export async function saveAiConsent(yes: boolean): Promise<boolean> {
 }
 
 /**
- * Erst fragen, dann schicken (16.12.2026): Bevor Aven eine Frage an das
+ * Erst fragen, dann schicken (16.12.2026): Bevor Nello eine Frage an das
  * Sprachmodell gibt, sagt die Person einmal ja. Bei „Nicht jetzt" antworten
  * die festen Regeln; der Schalter steht in Einstellungen, Datenschutz.
  */

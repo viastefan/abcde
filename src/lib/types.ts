@@ -135,7 +135,7 @@ export type StoredUser = {
   mustSetPassword?: boolean;
   /** Letzte erfolgreiche Anmeldung (Code-Login) — Zugangs-Stand. */
   lastLoginAt?: string;
-  /** Hat die Person erlaubt, dass Aven ihre Fragen an das Sprachmodell schickt? Zeitpunkt der Zustimmung. */
+  /** Hat die Person erlaubt, dass Nello ihre Fragen an das Sprachmodell schickt? Zeitpunkt der Zustimmung. */
   aiConsentAt?: string;
   /** Wann die Einladungs-Mail zuletzt rausging (Admin-Anlage). */
   invitedAt?: string;
@@ -788,7 +788,7 @@ export type TimeCorrection = {
  * Wartungs-/Prüf-Termin). Kräfte sehen die Geräte ihrer Objekte.
  * Fällige Wartung erzeugt einen Hinweis an den Admin (Job + Heute).
  */
-/** Kosten-Schätzung von Aven zu einem Defekt, immer mit Quellen. */
+/** Kosten-Schätzung von Nello zu einem Defekt, immer mit Quellen. */
 export type DeviceEstimate = {
   cause: string;
   repairFrom?: number;
@@ -1203,7 +1203,7 @@ export type ScheduleEntry = {
   historic?: boolean;
   /** Eingesprungen für diese Person (Name) — per Vertretung oder Tausch. */
   coverFrom?: string;
-  /** Von Aven umgeplant: damit kann die Person „Geht nicht" sagen (lib/autopilot.ts). */
+  /** Von Nello umgeplant: damit kann die Person „Geht nicht" sagen (lib/autopilot.ts). */
   autopilot?: { event: string; move: string };
   createdAt: string;
 };

@@ -62,7 +62,7 @@ async function runPost(req: Request) {
     icon?: string;
     color?: string;
     imageDataUrl?: string;
-    /** "auto" (Bild vom Ort), "none" (nur das Zeichen) oder "stock:<name>" (Avens Zuordnung). */
+    /** "auto" (Bild vom Ort), "none" (nur das Zeichen) oder "stock:<name>" (Nellos Zuordnung). */
     image?: string;
   } | null;
   const name = String(body?.name || "").trim();
@@ -85,7 +85,7 @@ async function runPost(req: Request) {
     ...(imageUrl !== undefined ? { imageUrl } : {}),
   });
   await linkSite(company.id, { name, address: body?.address, spot: readSpot(body?.spot) });
-  // Adresse erkannt oder importiert: Aven holt das Außenbild gleich (Google), sonst passt es nach Branche.
+  // Adresse erkannt oder importiert: Nello holt das Außenbild gleich (Google), sonst passt es nach Branche.
   if (!site.imageUrl && site.imageUrl !== "") await autoImageNow(company.id, name, site.address);
   const fresh = (await listSites(company.id)).find((x) => x.slug === site.slug) || site;
   return NextResponse.json({ site: { ...fresh, imageUrl: shownImage(fresh, Boolean((company.sites || []).find((k) => siteSlug(k.name || "") === fresh.slug && (k.address || k.street || k.city)))), imageOff: fresh.imageUrl === "" || undefined } });

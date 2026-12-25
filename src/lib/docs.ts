@@ -118,25 +118,25 @@ export const DOC_GROUPS: DocGroup[] = [
   },
   {
     id: "aven",
-    title: "Aven",
-    blurb: "Die KI in Stundello: Aven hört zu, prüft mit, und du bestätigst.",
+    title: "Nello",
+    blurb: "Die KI in Stundello: Nello hört zu, prüft mit, und du bestätigst.",
     pages: [
       {
         slug: "was-ist-aven",
-        title: "Was ist Aven?",
-        intro: "Aven ist die KI in Stundello. Du sprichst oder schreibst, Aven prüft mit, und nichts passiert ohne dein Ja.",
+        title: "Was ist Nello?",
+        intro: "Nello ist die KI in Stundello. Du sprichst oder schreibst, Nello prüft mit, und nichts passiert ohne dein Ja.",
         blocks: [
           {
-            heading: "Was Aven macht",
+            heading: "Was Nello macht",
             list: [
               "Zuhören: Du sagst es so, wie du es einem Kollegen sagen würdest, zum Beispiel „Plane Lena am Freitag 17–19 Uhr ins Büro am Stadtpark.“",
-              "Mitdenken: Aven achtet auf Konflikte, Pausen und Urlaub, bevor etwas im Plan landet.",
+              "Mitdenken: Nello achtet auf Konflikte, Pausen und Urlaub, bevor etwas im Plan landet.",
               "Bestätigen: Du siehst den Vorschlag und sagst Ja. Erst dann ist er gespeichert, und alle im Team sehen den Plan.",
             ],
           },
           {
-            heading: "Was Aven nicht macht",
-            text: "Aven ändert nichts im Hintergrund. Pläne und Daten ändern sich erst, wenn du bestätigst, und jeder Schritt bleibt im Protokoll nachvollziehbar.",
+            heading: "Was Nello nicht macht",
+            text: "Nello ändert nichts im Hintergrund. Pläne und Daten ändern sich erst, wenn du bestätigst, und jeder Schritt bleibt im Protokoll nachvollziehbar.",
           },
           {
             heading: "Mit deiner eigenen KI",
@@ -146,14 +146,14 @@ export const DOC_GROUPS: DocGroup[] = [
       },
       {
         slug: "plaene-mit-aven",
-        title: "Pläne mit Aven erstellen",
+        title: "Pläne mit Nello erstellen",
         intro: "Einen Einsatz einteilen, indem du ihn einfach sagst.",
         blocks: [
           {
             heading: "So geht's",
             list: [
               "Schreib oder sprich, was du brauchst, zum Beispiel „Plane Lena am Freitag 17–19 Uhr ins Büro am Stadtpark.“",
-              "Aven prüft, ob alles passt: keine Konflikte, Pausen passen, Urlaub beachtet.",
+              "Nello prüft, ob alles passt: keine Konflikte, Pausen passen, Urlaub beachtet.",
               "Du siehst den Vorschlag, etwa „Fr 18.12. · Büro am Stadtpark, 17:00 Lena“, und klickst auf „Bestätigen“.",
               "Danach steht der Plan, und alle im Team sehen ihn.",
             ],
@@ -180,7 +180,7 @@ export const DOC_GROUPS: DocGroup[] = [
             heading: "So läuft der Umzug",
             list: [
               "Reinwerfen: Screenshots, Fotos, PDF, Excel oder ein kopierter Text.",
-              "Lesen: Aven liest Team, Objekte, Pläne und Zeiten ab.",
+              "Lesen: Nello liest Team, Objekte, Pläne und Zeiten ab.",
               "Prüfen: Was fehlt oder doppelt ist, fragt Stundello kurz nach, zum Beispiel eine fehlende E-Mail-Adresse.",
               "Fertig: Erst dein Ja speichert. Und alles lässt sich zurücknehmen.",
             ],

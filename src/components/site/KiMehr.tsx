@@ -6,7 +6,7 @@ import { useT } from "@/lib/i18n/client";
 
 /**
  * KI-Seite unten (Stefan, 22.12.2026): Woche, Fähigkeiten und Tarife in einem Abschnitt mit Reitern,
- * statt vier einzelner Abschnitte. Texte sind die bisherigen; die Sicherheit steht schon bei „Was Aven darf“.
+ * statt vier einzelner Abschnitte. Texte sind die bisherigen; die Sicherheit steht schon bei „Was Nello darf“.
  */
 type Preise = { free: string; team: string; ultra: string; teamP: string; ultraP: string };
 const FAEHIG = [

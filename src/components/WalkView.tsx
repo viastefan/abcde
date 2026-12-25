@@ -170,7 +170,7 @@ export default function WalkView() {
     setBusy(false);
   }
 
-  /** Aven schaut sich das Foto an und schreibt den Satz vor; geändert wird er von Hand. */
+  /** Nello schaut sich das Foto an und schreibt den Satz vor; geändert wird er von Hand. */
   async function readPhoto() {
     if (!photo || reading) return;
     setReading(true);
@@ -189,7 +189,7 @@ export default function WalkView() {
       const s = String(d.reply).split("\n")[0].trim();
       setNote(s);
       setCategory(suggestCategory(s));
-    } else setHint(d?.mode === "regeln" ? "Dafür braucht Aven das Sprachmodell. Schreib den Punkt bitte selbst." : d?.error || "Das Foto ließ sich nicht lesen.");
+    } else setHint(d?.mode === "regeln" ? "Dafür braucht Nello das Sprachmodell. Schreib den Punkt bitte selbst." : d?.error || "Das Foto ließ sich nicht lesen.");
   }
 
   async function patch(id: string, action: string) {
@@ -300,7 +300,7 @@ export default function WalkView() {
           {photo && (
             <button type="button" className="wk-read" onClick={() => void readPhoto()} disabled={reading}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icons/logo-mark.svg" alt="" aria-hidden />{reading ? "Aven schaut hin …" : "Aven beschreibt das Foto"}
+              <img src="/icons/logo-mark.svg" alt="" aria-hidden />{reading ? "Nello schaut hin …" : "Nello beschreibt das Foto"}
             </button>
           )}
           <div className="walk-seg">

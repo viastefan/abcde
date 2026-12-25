@@ -25,7 +25,7 @@ export type SiteRecord = {
   updatedAt: string;
 };
 
-/** Bilder, die Aven nach Branche zuordnet (public/photos, Beispielbilder). Dieselbe Liste in ios SiteCover.swift. */
+/** Bilder, die Nello nach Branche zuordnet (public/photos, Beispielbilder). Dieselbe Liste in ios SiteCover.swift. */
 export const STOCK_IMAGES = new Set([
   "praxis-raum-1", "schule-raum-1", "gym-schifta", "studio-putzfee", "handy-arbeit", "hotel-reinigung-1", "hotel-reinigung-2",
   "restaurant-reinigung-1", "restaurant-reinigung-2", "gastro-kueche", "reinigung-treppenhaus", "boden-reinigung-1", "boden-reinigung-2",
@@ -33,7 +33,7 @@ export const STOCK_IMAGES = new Set([
 ]);
 
 /**
- * Aven ordnet ein passendes Beispielbild nach Branche zu, wenn die Adresse da ist, aber Google
+ * Nello ordnet ein passendes Beispielbild nach Branche zu, wenn die Adresse da ist, aber Google
  * kein Straßenbild hat (oder noch keins geholt wurde). Nur Namen-Stichworte, nichts erfunden.
  */
 /**
@@ -53,7 +53,7 @@ export function stockFor(name: string): string | undefined {
   const calm = STOCK_CALM.find(([re]) => re.test(name));
   return calm ? `/photos/${calm[1]}.jpg` : undefined;
 }
-/** Das Bild, das ein Objekt zeigt: eigenes Foto, sonst Straßenbild, sonst Avens Zuordnung (nur mit Adresse). */
+/** Das Bild, das ein Objekt zeigt: eigenes Foto, sonst Straßenbild, sonst Nellos Zuordnung (nur mit Adresse). */
 export function shownImage(s: SiteRecord, hasAddress = false): string | undefined {
   if (s.imageUrl === "") return undefined;
   // hasAddress: die Adresse steht oft nur beim Objekt der Firma, nicht in diesem Datensatz (Farbe oder Zeichen

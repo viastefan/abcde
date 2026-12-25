@@ -9,7 +9,7 @@ import SiteSchutz from "./SiteSchutz";
 import { useInView } from "./useInView";
 
 /**
- * Nach dem Aven-Slider (Stefan, 16.12.2026): zuerst "Zeiten, die stimmen" (Standortprüfung, Protokoll,
+ * Nach dem Nello-Slider (Stefan, 16.12.2026): zuerst "Zeiten, die stimmen" (Standortprüfung, Protokoll,
  * Lohn im Vertrag), dann nebeneinander Marktplatz und Umzug aus der alten App, jeweils mit einer
  * lebendigen Zeichnung aus der App ohne Kasten dahinter. Beispieldaten.
  */
@@ -70,7 +70,7 @@ function Umzug() {
 }
 
 
-/** Umzug als Bild: alte Dateien lösen sich links in Punkte auf, Aven liest sie, rechts landen sie sortiert in der Stundello-App und die Person wird eingeladen. */
+/** Umzug als Bild: alte Dateien lösen sich links in Punkte auf, Nello liest sie, rechts landen sie sortiert in der Stundello-App und die Person wird eingeladen. */
 function UmzugBild() {
   const { t } = useT();
   const box = useRef<HTMLDivElement>(null);

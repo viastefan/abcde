@@ -8,7 +8,7 @@ import { resolveAiKey } from "@/lib/connectors";
 import { currentUser } from "@/lib/session";
 
 /**
- * Aufgabe mit Aven (Stefan, 16.12.2026): ein gesprochener oder getippter Satz →
+ * Aufgabe mit Nello (Stefan, 16.12.2026): ein gesprochener oder getippter Satz →
  * Aufgaben, Tag, Objekt, Personen. Gespeichert wird hier nichts, die App füllt
  * nur die Felder, angelegt wird mit der Taste. Ohne Sprachmodell lesen feste
  * Regeln den Satz (Tag, Objektname, Vorname kommen aus den Listen der App).

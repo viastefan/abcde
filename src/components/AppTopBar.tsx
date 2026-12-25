@@ -29,30 +29,30 @@ import type { ObjectRow } from "./objects/shared";
 import { useT } from "@/lib/i18n/client";
 
 const KIND_DOT: Record<string, string> = {
-  "chat.report": "#0d1742",
+  "chat.report": "#0a3227",
   "chat.message": "#8a8f98",
-  "material.request": "#56607d",
-  "material.status": "#56607d",
-  "incident.new": "#0d1742",
-  "incident.status": "#56607d",
+  "material.request": "#4e7168",
+  "material.status": "#4e7168",
+  "incident.new": "#0a3227",
+  "incident.status": "#4e7168",
   "cover.assigned": "#8a8f98",
   assignment: "#8a8f98",
-  "absence.request": "#56607d",
-  "absence.decision": "#56607d",
+  "absence.request": "#4e7168",
+  "absence.decision": "#4e7168",
   "swap.request": "#8a8f98",
   "swap.decision": "#8a8f98",
-  "task.done": "#0a60e8",
-  "wage.paid": "#0a60e8",
-  "wage.change": "#0d1742",
-  "time.decision": "#56607d",
-  "correction.request": "#56607d",
-  "correction.decision": "#56607d",
+  "task.done": "#07a57b",
+  "wage.paid": "#07a57b",
+  "wage.change": "#0a3227",
+  "time.decision": "#4e7168",
+  "correction.request": "#4e7168",
+  "correction.decision": "#4e7168",
   inspection: "#4e4337",
   report: "#8a8f98",
-  invite: "#0d1742",
+  invite: "#0a3227",
   "geo.flag": "#b84a72",
   "shift.reminder": "#8a8f98",
-  "game.reward": "#56607d",
+  "game.reward": "#4e7168",
 };
 
 type GroupPerson = {
@@ -456,7 +456,7 @@ export default function AppTopBar({
               <span className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
                 {/* Licht statt erkennbarer Iris (13.12.2026): hinter dem
                     Bild leuchtet es nur weich, ab Plus in Bewegung. */}
-                {/* Aven-Iris halb hinter dem Profilbild (Stefan,
+                {/* Nello-Iris halb hinter dem Profilbild (Stefan,
                     13.12.2026: „hat schon so gepasst, halb versteckt");
                     arbeitet die KI, übernimmt das Dock. */}
                 <AiSignDock size={44} here={<Iris size={44} tone="grau" mini still />}>
@@ -509,7 +509,7 @@ export default function AppTopBar({
             Inhaltsbereich, auf jeder Seite gleich; was es zeigt, hängt an
             der Seite (PlusHub). Handy: wie bisher rechts im Kopf. */}
         <span className="top-plus relative ml-2 shrink-0 lg:ml-auto">
-        {/* Aven (Stefan, 15.12.2026, 22:21 Uhr): nur die Iris, ohne Fläche, links neben dem Plus. Sichtbar ab Plus am Desktop (AvenDock). */}
+        {/* Nello (Stefan, 15.12.2026, 22:21 Uhr): nur die Iris, ohne Fläche, links neben dem Plus. Sichtbar ab Plus am Desktop (AvenDock). */}
         <span className="top-aven">
           <button type="button" onClick={() => window.dispatchEvent(new Event("schifta:aven-dock"))} aria-label={t("avd.open")} title={`${t("avd.ask")} ⌘J`}>
             <Iris size={44} tone="blau" state="idle" still />

@@ -1,7 +1,7 @@
 /**
  * Jedes Objekt gehört in die Firma (16.12.2026). Bild, Zeichen und Hinweis
  * liegen als eigener Datensatz (lib/sites), Plan, Standort und „Schicht starten"
- * lesen `company.sites`. Wer ein Objekt anlegt, egal ob am iPhone, mit Aven oder
+ * lesen `company.sites`. Wer ein Objekt anlegt, egal ob am iPhone, mit Nello oder
  * über Claude, trägt es hier in beides ein. Vorher fehlte es in der Firma, und
  * die App zeigte weiter „Noch kein Objekt".
  * Ohne genaue Adresse steht lat/lng auf 0: kein Ort bekannt, keine Orts-Prüfung.

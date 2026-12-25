@@ -31,7 +31,7 @@ const sections: Section[] = [
     title: "Leistungsbeschreibung",
     paragraphs: [
       "Stundello ist eine Software für Dienstplanung, Arbeitszeiten und Teamorganisation in Betrieben. Sie läuft als Web-Anwendung und als App. Dazu gehören je nach Tarif unter anderem Schichtpläne, Arbeitszeiten, Abwesenheiten, Aufgaben, Team-Chat und Berichte.",
-      "Der Assistent Aven ist Teil der Software und unterstützt bei Planung und Auswertung. Vorschläge von Aven werden erst wirksam, wenn ein Mensch sie bestätigt.",
+      "Der Assistent Nello ist Teil der Software und unterstützt bei Planung und Auswertung. Vorschläge von Nello werden erst wirksam, wenn ein Mensch sie bestätigt.",
       "Wir entwickeln Stundello laufend weiter. Funktionen können sich ändern, dazukommen oder entfallen, solange der vereinbarte Zweck für bestehende Kunden im Kern erhalten bleibt.",
     ],
   },
@@ -73,7 +73,7 @@ const sections: Section[] = [
     title: "Haftung",
     paragraphs: [
       "Wir haften nach den gesetzlichen Vorschriften. Bei einfacher Fahrlässigkeit haften wir nur für Schäden aus der Verletzung wesentlicher Vertragspflichten und begrenzt auf den vertragstypisch vorhersehbaren Schaden. Die Haftung für Vorsatz, grobe Fahrlässigkeit und für Schäden an Leben, Körper und Gesundheit bleibt unberührt.",
-      "Für Entscheidungen, die eine Firma auf Grundlage von Plänen, Zeiten oder Auswertungen in Stundello trifft, bleibt die Firma verantwortlich. Aven bereitet vor, ein Mensch entscheidet.",
+      "Für Entscheidungen, die eine Firma auf Grundlage von Plänen, Zeiten oder Auswertungen in Stundello trifft, bleibt die Firma verantwortlich. Nello bereitet vor, ein Mensch entscheidet.",
     ],
   },
   {

@@ -97,7 +97,7 @@ export function parseRules(opts: {
   people: RulePerson[];
   sites: RuleSite[];
   isAdmin: boolean;
-  /** Avens letzte Antwort: fragte sie nach Name oder Titel, ist der Text die Antwort darauf. */
+  /** Nellos letzte Antwort: fragte sie nach Name oder Titel, ist der Text die Antwort darauf. */
   last?: string;
 }): RuleResult {
   const { today, people, sites } = opts;
@@ -112,7 +112,7 @@ export function parseRules(opts: {
   if (/^(danke|dankeschön|vielen dank|merci|super|passt|perfekt|top|ok|okay|cool)\b.{0,20}$/i.test(t)) return { kind: "none", reply: "Gern. Sag einfach Bescheid, wenn noch etwas ist." };
   if (/wie geht('?s| es)/.test(t)) return { kind: "none", reply: `Mir geht's gut, danke. Was kann ich dir abnehmen, ${me}?` };
   if (/(was kannst du|wer bist du|^hilfe\b)/.test(t))
-    return { kind: "none", reply: opts.isAdmin ? "Ich bin Aven. Ich plane Einsätze, lege Aufgaben an, schreibe deinem Team, halte Notizen fest und sage dir, wer heute wo arbeitet. Geändert wird erst nach deinem OK." : "Ich bin Aven. Ich sage dir, wann du arbeitest und was offen ist, schreibe deinem Team und halte Notizen fest." };
+    return { kind: "none", reply: opts.isAdmin ? "Ich bin Nello. Ich plane Einsätze, lege Aufgaben an, schreibe deinem Team, halte Notizen fest und sage dir, wer heute wo arbeitet. Geändert wird erst nach deinem OK." : "Ich bin Nello. Ich sage dir, wann du arbeitest und was offen ist, schreibe deinem Team und halte Notizen fest." };
 
   // Fragen an den Plan
   if (/^wer\b.*\b(arbeitet|ist|hat).*(heute|morgen|übermorgen|\d{1,2}\.\d{1,2}\.)/.test(t) || /^wer arbeitet/.test(t)) {

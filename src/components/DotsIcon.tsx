@@ -69,7 +69,7 @@ function wordPoints(word: string, width: number, count: number): { x: number; y:
   return Array.from({ length: count }, (_, n) => all[(n * 7919) % all.length]);
 }
 
-export default function DotsIcon({ src, size = 96, grid = 30, intro, mono = false }: { src: string; size?: number; grid?: number; /** In Avens Farbe statt bunt: leere Seiten und Kopfkarten. */ mono?: boolean; /** Wort, das die Punkte zuerst schreiben. */ intro?: string }) {
+export default function DotsIcon({ src, size = 96, grid = 30, intro, mono = false }: { src: string; size?: number; grid?: number; /** In Nellos Farbe statt bunt: leere Seiten und Kopfkarten. */ mono?: boolean; /** Wort, das die Punkte zuerst schreiben. */ intro?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const width = intro ? Math.max(size, 260) : size;
   useEffect(() => {
@@ -85,7 +85,7 @@ export default function DotsIcon({ src, size = 96, grid = 30, intro, mono = fals
     const dark = document.documentElement.classList.contains("dark");
     const file = src;
     const ink = dark ? [238, 240, 246] : [23, 23, 23];
-    /** Hell und Dunkel des Bildes bleiben, die Farbe ist Avens Tinte (wie DotIcon in der iPhone-App). */
+    /** Hell und Dunkel des Bildes bleiben, die Farbe ist Nellos Tinte (wie DotIcon in der iPhone-App). */
     const tone = (p: { r: number; g: number; b: number }) => {
       const l = (0.3 * p.r + 0.59 * p.g + 0.11 * p.b) / 255;
       // Leise: gedecktes Blau im Hellen, Eisblau im Dunkeln.

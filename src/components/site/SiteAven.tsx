@@ -8,7 +8,7 @@ import { useT } from "@/lib/i18n/client";
 import { useInView } from "./useInView";
 
 /**
- * Aven auf der Startseite (Stefan, 21.12.2026): Überschrift mittig, Aven schaut rechts über den Rand des
+ * Nello auf der Startseite (Stefan, 21.12.2026): Überschrift mittig, Nello schaut rechts über den Rand des
  * großen Kastens. Im Kasten drei Fenster aus der App (Plan, Gespräch, Stundenzettel), darüber die KIs,
  * die sich verbinden lassen. Darunter drei Spalten. Beispieldaten.
  */
@@ -54,7 +54,7 @@ export default function SiteAven() {
               ))}
             </div>
             <div className="av2-f av2-chat">
-              <div className="av2-ck"><Iris size={26} tone="grau" /><b>Aven</b></div>
+              <div className="av2-ck"><Iris size={26} tone="grau" /><b>Nello</b></div>
               <p className="av2-b av2-ich">{t("site.bt.a.q")}</p>
               <p className="av2-b">{t("site.bt.a.a")}</p>
               <p className="av2-ok"><i />{t("site.av2.ok")}</p>

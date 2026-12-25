@@ -2,8 +2,8 @@
 
 /**
  * Plus im Kopf (Stefan, 15.12.2026, wie in der App): öffnet das Blatt
- * `PlusHub` — Aven fragen und die Aktionen der aktuellen Seite. Notiz,
- * Nachricht und Aven laufen hier im Sheet weiter, alles andere führt die
+ * `PlusHub` — Nello fragen und die Aktionen der aktuellen Seite. Notiz,
+ * Nachricht und Nello laufen hier im Sheet weiter, alles andere führt die
  * AppShell über „schifta:create" aus.
  * Öffnen per window-Event „schifta:create-menu".
  */
@@ -153,7 +153,7 @@ export default function CreateMenuSheet({ place = "home" }: { /** Bereich, in de
       open={open}
       onClose={() => setOpen(false)}
       label={tr("create.new")}
-      title={view === "ki" ? "Aven" : view === "note" ? tr("create.note") : tr("create.message")}
+      title={view === "ki" ? "Nello" : view === "note" ? tr("create.note") : tr("create.message")}
     >
       <div className="pb-1">
         {view === "ki" ? (

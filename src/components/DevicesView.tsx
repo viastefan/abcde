@@ -2,9 +2,9 @@
 
 /**
  * Geräte (neu Stefan, 15.12.2026): was steht wo, wie viele, wie bedient man es.
- * Die Leitung legt mit einem Foto an, Aven füllt Name, Marke und Anleitung aus.
+ * Die Leitung legt mit einem Foto an, Nello füllt Name, Marke und Anleitung aus.
  * Das Team liest die Anleitung und meldet Defekte mit Foto; zu jedem Defekt
- * schätzt Aven Reparatur und Neupreis mit Quellen aus dem Netz.
+ * schätzt Nello Reparatur und Neupreis mit Quellen aus dem Netz.
  */
 import SubFilter from "./SubFilter";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -283,13 +283,13 @@ function Defect({ d, x, lead, onChange }: { d: Row; x: DeviceDefect; lead: boole
             <span className={e.advice === "ersetzen" ? "is-best" : ""}><small>Neu kaufen</small><b>{span(e.newFrom, e.newTo, e.currency)}</b></span>
           </div>
           {e.why && <p>{e.why}</p>}
-          <p className="dv-src">Schätzung von Aven, {day(e.at)}. {e.sources.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noreferrer">{s.title}</a>)}</p>
+          <p className="dv-src">Schätzung von Nello, {day(e.at)}. {e.sources.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noreferrer">{s.title}</a>)}</p>
         </div>
       )}
       {lead && !x.doneAt && (
         <div className="dv-acts">
           <button type="button" disabled={busy} onClick={async () => { setBusy(true); setErr(""); const r = await send("/api/devices/ai", "POST", { action: "estimate", id: d.id, defectId: x.id }); setBusy(false); if (r.ok) onChange(); else setErr(r.error); }}>
-            {busy ? "Aven sucht Preise …" : e ? "Neu schätzen" : "Kosten schätzen"}
+            {busy ? "Nello sucht Preise …" : e ? "Neu schätzen" : "Kosten schätzen"}
           </button>
           <button type="button" onClick={async () => { await send("/api/devices", "PATCH", { action: "defectDone", id: d.id, defectId: x.id }); onChange(); }}>Ist repariert</button>
         </div>
@@ -402,7 +402,7 @@ function DeviceForm({ id, start, sites, hasPhoto, onSaved }: { id?: string; star
     <div className="dv-f">
       <h2>{id ? "Gerät ändern" : "Neues Gerät"}</h2>
       <PhotoPick src={f.photo} onPick={(p) => void read(p)} label={hasPhoto ? "Neues Foto" : "Foto aufnehmen"} />
-      {busy === "read" && <p>Aven schaut sich das Gerät an …</p>}
+      {busy === "read" && <p>Nello schaut sich das Gerät an …</p>}
       <input value={f.name} onChange={(e) => set({ name: e.target.value })} placeholder="Name, zum Beispiel Sauger im Keller" aria-label="Name" />
       <div className="dv-kinds" role="radiogroup" aria-label="Art">
         {[...new Set([...DEVICE_KINDS, f.kind])].map((k) => <button key={k} type="button" role="radio" aria-checked={f.kind === k} onClick={() => set({ kind: k })}>{k}</button>)}

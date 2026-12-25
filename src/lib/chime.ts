@@ -1,5 +1,5 @@
 /**
- * Kurzer Zweiklang, wenn Aven aufgeht (Stefan, 22.12.2026). Im Browser erzeugt, keine Datei, leise.
+ * Kurzer Zweiklang, wenn Nello aufgeht (Stefan, 22.12.2026). Im Browser erzeugt, keine Datei, leise.
  * Derselbe Klang wie in der iPhone-App (AvenChime.swift): E5, dann H5, schnell ausklingend.
  */
 let ctx: AudioContext | null = null;

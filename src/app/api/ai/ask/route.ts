@@ -104,7 +104,7 @@ export async function POST(req: Request) {
   // Live-Gespräch (Stefan, 15.12.2026): ab Plus.
   const voice = body.voice === true;
   if (voice && plan.tarif === "free") {
-    return NextResponse.json({ error: "Live mit Aven sprechen geht ab Plus.", upgrade: "team" }, { status: 402 });
+    return NextResponse.json({ error: "Live mit Nello sprechen geht ab Plus.", upgrade: "team" }, { status: 402 });
   }
 
   const before = Array.isArray(body.history) ? body.history[body.history.length - 1] : null;

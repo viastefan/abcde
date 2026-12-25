@@ -179,3 +179,11 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Logo: `scripts/logo/stundello-s.png` und `marke-blau.jpg` sind jetzt grün, `python3 scripts/gen-icons.py` hat Favicons, PWA-Icons, Teilen-Bild und die App-Icons für iPhone, Android und Mac neu erzeugt. Glas-Icons unter `public/icons3d` ebenfalls grün.
 - Die Umrechnung (ein Farbton 164°, Schrift auf Hell dunkler für Lesbarkeit) steht als Rezept im Kommentar am Ende von `site-head.css`. Neue Farben bitte in dieser Familie wählen, kein Blau mehr auf der Website.
 - **Noch blau:** die Web-App nach dem Login (eigene Token in `globals.css`/`light.css`), die nativen Apps (nur die Icons sind neu, brauchen neue Builds) und die App-Aufnahmen, die die Website als Bilder zeigt (`public/media`, `public/screens`). Logos anderer Firmen (Meta, Google, Gemini) bleiben in ihren Farben.
+
+## 25.12.2026 mittags
+
+- **Die KI heißt jetzt Nello, nicht mehr Aven** (Stefan). In `src` und `public` sind alle sichtbaren Texte in vier Sprachen umbenannt, auch die Anweisungen an das Sprachmodell. Datei- und Komponentennamen (`AvenIntro`, `AvenHoeren`, `/media/aven/`, `/api/aven/`) heißen weiter so, das ist nur Technik. Noch „Aven": die nativen Apps (`ios`, `android`, `desktop`) und alte App-Aufnahmen.
+- Begrüßung: `public/media/aven/nello-hallo.mp3`, Stefans Stimme, sagt „Hallo, ich bin Nello!". Zeiten in `ZEILEN` gemessen. Die alte Datei ist entfernt.
+- **Die Web-App ist jetzt auch grün**: alle CSS-Dateien umgerechnet (nur Marken-Blau, Farbton 200–250; Violett, Türkis und Inhaltsfarben wie Tuchfarben, Prioritäten und Objektfarben bleiben). In TSX nur die festen Markenwerte.
+- Infobar über dem Menü ist aus (`INFOBAR_AN` in `SiteNav.tsx`). Kasten-Schrift: Titel 17/23 bei 620, Text 450 in dunklerem Grau. Blog-Beitrag mit größerer Lesetypo, Kästen und Teilen-Knöpfen.
+- Offen: Hero-Film und Standbilder der Bühne neu in doppelter Auflösung aufnehmen (jetzt mit grüner App und „Nello").

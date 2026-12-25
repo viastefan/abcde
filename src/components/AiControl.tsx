@@ -235,7 +235,7 @@ export default function AiControl({ isAdmin, initial, dock = false }: { isAdmin:
         {plan && <span className={`aik-plan aik-plan-${tarif}`}>{plan.name}</span>}
       </div>
       <h2 className="aik-h2">
-        {busy ? t("av.think") : reply ? "Aven." : t("av.ask")}{" "}
+        {busy ? t("av.think") : reply ? "Nello." : t("av.ask")}{" "}
         <span className="aik-h2-dim">{model === false ? "Kurze, klare Befehle." : "Fragen, planen, schreiben."}</span>
       </h2>
 
