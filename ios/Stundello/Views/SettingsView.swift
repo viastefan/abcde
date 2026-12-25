@@ -157,7 +157,7 @@ struct SettingsView: View {
         avatarBusy = true
         defer { avatarBusy = false }
         guard let data = img.jpegData(compressionQuality: 0.85),
-              let url = PhotoEncoder.dataURL(from: data, maxSide: 640, quality: 0.82) else { return }
+              let url = PhotoEncoder.dataURL(from: data, maxSide: 1600, quality: 0.9) else { return }
         do {
             let res: ProfileResponse = try await state.api.request("PATCH", "api/profile", body: ["avatar": url])
             if var me = state.me { me.avatarUrl = res.me?.avatarUrl; state.me = me }
@@ -170,7 +170,7 @@ struct SettingsView: View {
         avatarBusy = true
         defer { avatarBusy = false; avatarPick = nil }
         guard let data = try? await item.loadTransferable(type: Data.self),
-              let url = PhotoEncoder.dataURL(from: data, maxSide: 640, quality: 0.8) else {
+              let url = PhotoEncoder.dataURL(from: data, maxSide: 1600, quality: 0.9) else {
             state.notice = T("Das Foto konnte nicht gelesen werden.")
             return
         }

@@ -528,7 +528,7 @@ private struct ProfileContent: View {
     private func upload(_ img: UIImage) async {
         photoBusy = true
         defer { photoBusy = false }
-        guard let data = img.jpegData(compressionQuality: 0.9), let url = PhotoEncoder.dataURL(from: data, maxSide: 640, quality: 0.82) else { return }
+        guard let data = img.jpegData(compressionQuality: 0.95), let url = PhotoEncoder.dataURL(from: data, maxSide: 1600, quality: 0.9) else { return }
         do {
             let r: Envelope = try await state.api.request("PATCH", "api/profile", body: ["avatar": url])
             if var me = state.me, let d = r.me { me.avatarUrl = d.avatarUrl; state.me = me }

@@ -115,13 +115,13 @@ struct AvatarEditorSheet: View {
         }.buttonStyle(PressStyle())
     }
 
-    /// Den sichtbaren Kreis als 800×800-Bild rendern.
+    /// Den sichtbaren Kreis als 1600×1600-Bild rendern (scharf auch auf der großen Karte, Stefan 25.12.2026).
     @MainActor private func render() -> UIImage {
         let content = ZStack { photo }
         .frame(width: side, height: side)
         .clipped()
         let r = ImageRenderer(content: content)
-        r.scale = 800 / side
+        r.scale = 1600 / side
         return r.uiImage ?? image
     }
 }

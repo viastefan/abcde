@@ -92,7 +92,7 @@ export default function ImageEditor({
     const img = imgRef.current;
     if (!img || !nat) return;
     setDone(true);
-    const OUT = 512;
+    const OUT = 1400; // scharf auch auf der großen Karte (Stefan, 25.12.2026); bleibt unter der 2-MB-Grenze
     const k = OUT / vs;
     const canvas = document.createElement("canvas");
     canvas.width = OUT;
@@ -108,7 +108,7 @@ export default function ImageEditor({
       dispW * k,
       dispH * k,
     );
-    onDone(canvas.toDataURL("image/jpeg", 0.88));
+    onDone(canvas.toDataURL("image/jpeg", 0.92));
   }
 
   return (
