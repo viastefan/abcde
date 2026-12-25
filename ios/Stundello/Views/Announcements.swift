@@ -61,7 +61,7 @@ struct AnnouncementsView: View {
         Card(padding: 18) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    if a.isNew { StatusDot(color: Color(hex: 0x2F7DE1), size: 10).accessibilityLabel(T("Noch offen")) }
+                    if a.isNew { StatusDot(color: Palette.link, size: 10).accessibilityLabel(T("Noch offen")) }
                     Text(a.mine == true ? T("Du") : (a.fromName ?? "")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink).lineLimit(1)
                     Spacer(minLength: 8)
                     Text(Fmt.stamp(iso: a.createdAt)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft)

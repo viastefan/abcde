@@ -143,7 +143,7 @@ struct ConversationCard: View {
     /// Ungelesen: blau, bei Objekt-Chats in der gewählten Objektfarbe.
     private var dotColor: Color {
         if let site = convo.person.site, !site.isEmpty { return SiteIconStore.shared.color(for: site) }
-        return Color(hex: 0x2F7DE1)
+        return Palette.link
     }
 
     var body: some View {
@@ -594,7 +594,7 @@ struct AnnouncementsRow: View {
                 if data.unread > 0 {
                     Text("\(data.unread)").font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(.white)
                         .padding(.horizontal, 8).frame(minWidth: 26, minHeight: 26)
-                        .background(Color(hex: 0x2F7DE1), in: Capsule())
+                        .background(Palette.link, in: Capsule())
                         .accessibilityLabel(T("%d ungelesen", data.unread))
                 }
             }
