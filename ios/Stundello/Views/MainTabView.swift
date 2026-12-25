@@ -167,24 +167,17 @@ struct FlatTabBar: View {
                     state.barCompact = false
                     state.selectedTab = item.id
                 } label: {
-                    VStack(spacing: 2) {
-                        Image(systemName: on ? item.onSymbol : item.symbol)
-                            .font(.mark(20, on ? .semibold : .regular))
-                            .frame(height: 24)
-                            .overlay(alignment: .topTrailing) {
-                                if item.badge > 0 { StatusDot(color: Palette.link, size: 9).offset(x: 7, y: -2) }
-                            }
-                        if !compact {
-                            Text(item.title)
-                                .font(.mark(11, on ? .bold : .medium))
-                                .lineLimit(1).minimumScaleFactor(0.8)
-                                .transition(.opacity)
+                    // Genau wie die Leiste in Claude (Stefan, 25.12.2026, Bildschirmfoto): nur Zeichen, kein Text,
+                    // der gewählte Reiter gefüllt in einer breiten, leisen Kapsel. Der Name bleibt für VoiceOver.
+                    Image(systemName: on ? item.onSymbol : item.symbol)
+                        .font(.mark(compact ? 21 : 23, on ? .semibold : .regular))
+                        .frame(height: 26)
+                        .overlay(alignment: .topTrailing) {
+                            if item.badge > 0 { StatusDot(color: Palette.link, size: 9).offset(x: 7, y: -2) }
                         }
-                    }
-                    .foregroundStyle(on ? Palette.ink : Palette.faint)
-                    .padding(.horizontal, 14)
-                    .frame(minWidth: 64, minHeight: compact ? 40 : 50)
-                    .background(on ? Palette.fill : Color.clear, in: Capsule())
+                        .foregroundStyle(on ? Palette.ink : Palette.soft)
+                        .frame(width: compact ? 60 : 68, height: compact ? 40 : 48)
+                        .background(on ? Palette.ink.opacity(0.08) : Color.clear, in: Capsule())
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
                 }
