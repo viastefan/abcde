@@ -1,7 +1,5 @@
 "use client";
 
-import DotShape from "./DotShape";
-import DotsIcon from "./DotsIcon";
 import { WordLoader } from "./Logo";
 
 /**
@@ -33,7 +31,8 @@ export function EmptyState({
       className={`flex flex-col items-center text-center ${compact ? "px-4 py-5" : "px-6 py-10"}`}
       role="status"
     >
-      {icon === "chat" || icon === "schluessel" ? <DotShape shape={icon} size={compact ? 68 : 108} /> : <DotsIcon src={`/icons3d/${icon}.png`} size={compact ? 58 : 92} grid={compact ? 20 : 26} mono />}
+      {/* Schlichtes Zeichen statt Punkt-Figur (Stefan, 25.12.2026: „diese Dinger überall wegmachen"). */}
+      <span className="plain-sign" style={{ width: compact ? 44 : 56, height: compact ? 44 : 56 }}><img src={`/icons3d/${icon}.png`} alt="" className="plain-sign-hell" /><img src={`/icons3d/dunkel/${icon}.png`} alt="" className="plain-sign-dunkel" /></span>
       <p className={`font-bold tracking-tight ${compact ? "mt-2 text-[15px]" : "mt-3 text-[17px]"}`}>
         {title}
       </p>

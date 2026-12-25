@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Logo, { WordLoader } from "@/components/Logo";
+import Logo from "@/components/Logo";
+import Iris from "@/components/Iris";
 
 /**
  * Demo-Einstieg für die Einbettung auf der Website (interaktive
@@ -66,7 +67,7 @@ export default function DemoStartPage() {
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-paper px-8 text-center">
-      {failed || ask ? <Logo size={42} /> : <WordLoader size={30} text="Demo wird geladen" />}
+      {failed || ask ? <Logo size={42} /> : /* Kein Text beim Laden, nur Nello in Bewegung (Stefan, 25.12.2026). */ <span role="status" aria-label="Lädt"><Iris size={84} tone="blau" state="thinking" /></span>}
       {ask && !go ? (
         <>
           <p className="max-w-[34ch] text-[17px] font-medium leading-[1.45] text-ink">Du bist als {ask} angemeldet. Zum Ausprobieren melden wir dich in diesem Browser ab.</p>
