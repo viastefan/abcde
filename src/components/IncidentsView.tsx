@@ -176,16 +176,17 @@ export default function IncidentsView() {
         title="Unfall melden"
         text={isLead && newCount > 0 ? `${newCount} ${newCount === 1 ? "neue Meldung wartet" : "neue Meldungen warten"} auf dich.` : "Verletzt oder fast passiert? Melde es mit Fotos. Die Leitung sieht es sofort."}
       />
-      <div className="mt2">
+      {/* Ruhiger und klarer (Stefan, 25.12.2026: „sieht scheiße aus"): jedes Feld mit eigener Beschriftung, leichte Auswahl-Kapseln, schlanke Felder. Stile: `.unf` in pages.css. */}
+      <div className="mt2 unf">
         <div className="mt2-cart">
           <p className="text-[15px] font-semibold text-soft">Bei einem Notfall zuerst die 112 rufen. Danach meldest du es hier.</p>
-          <h3 className="mt-3">Was ist passiert?</h3>
+          <h3>Art des Vorfalls</h3>
           <div className="nb-chips" role="radiogroup" aria-label="Art">
             {INCIDENT_KINDS.map((k) => (
               <button key={k} type="button" role="radio" aria-checked={kind === k} aria-pressed={kind === k} onClick={() => setKind(k)}>{INCIDENT_KIND_LABELS[k]}</button>
             ))}
           </div>
-          <label className="mt-3 block text-[14px] font-bold text-soft">Wann
+          <label className="unf-f"><span>Wann</span>
             <input type="datetime-local" value={when} max={localNow()} onChange={(e) => setWhen(e.target.value)} className="mat-row mt-1 w-full rounded-2xl px-4 py-3 text-[17px] font-semibold outline-none" />
           </label>
           {sites.length > 0 && (
@@ -193,29 +194,29 @@ export default function IncidentsView() {
               {sites.map((s) => <button key={s} type="button" aria-pressed={site === s} onClick={() => setSite(site === s ? "" : s)}>{s}</button>)}
             </div>
           )}
-          <input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Wo genau? (Treppe, Raum, Straße …)" className="mat-row mt-3 w-full rounded-2xl px-4 py-3.5 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint" />
-          <textarea value={what} onChange={(e) => setWhat(e.target.value)} rows={4} placeholder="Beschreibe kurz, was passiert ist" className="mat-row mt-3 w-full rounded-2xl px-4 py-3.5 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint" />
+          <label className="unf-f"><span>Wo genau</span><input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Treppe, Raum, Straße …" className="mat-row mt-3 w-full rounded-2xl px-4 py-3.5 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint" /></label>
+          <label className="unf-f"><span>Was ist passiert</span><textarea value={what} onChange={(e) => setWhat(e.target.value)} rows={4} placeholder="Kurz in deinen Worten" className="mat-row mt-3 w-full rounded-2xl px-4 py-3.5 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint" /></label>
           {kind !== "beinahe" && (
             <>
-              <input value={injury} onChange={(e) => setInjury(e.target.value)} placeholder="Verletzung (z. B. Handgelenk verstaucht)" className="mat-row mt-3 w-full rounded-2xl px-4 py-3.5 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint" />
-              <h3 className="mt-4">Wie schlimm?</h3>
+              <label className="unf-f"><span>Verletzung</span><input value={injury} onChange={(e) => setInjury(e.target.value)} placeholder="z. B. Handgelenk verstaucht" className="mat-row mt-3 w-full rounded-2xl px-4 py-3.5 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint" /></label>
+              <h3>Wie schlimm</h3>
               <div className="nb-chips" role="radiogroup" aria-label="Schwere">
                 {SEVERITY.map((s) => <button key={s.id} type="button" role="radio" aria-checked={severity === s.id} aria-pressed={severity === s.id} onClick={() => setSeverity(s.id)}>{s.label}</button>)}
               </div>
-              <h3 className="mt-4">Versorgung</h3>
+              <h3>Versorgung</h3>
               <div className="nb-chips" role="radiogroup" aria-label="Versorgung">
                 {CARE.map((c) => <button key={c.id} type="button" role="radio" aria-checked={care === c.id} aria-pressed={care === c.id} onClick={() => setCare(c.id)}>{c.label}</button>)}
               </div>
-              {needCare && <input value={careName} onChange={(e) => setCareName(e.target.value)} placeholder="Name von Arzt oder Klinik" className="mat-row mt-3 w-full rounded-2xl px-4 py-3.5 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint" />}
+              {needCare && <label className="unf-f"><span>Arzt oder Klinik</span><input value={careName} onChange={(e) => setCareName(e.target.value)} placeholder="Name" className="mat-row mt-3 w-full rounded-2xl px-4 py-3.5 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint" /></label>}
               <div className="nb-chips mt2-sites" role="group" aria-label="Arbeitsunfähig">
                 <button type="button" aria-pressed={unfit} onClick={() => setUnfit(!unfit)}>Ich bin deswegen arbeitsunfähig</button>
               </div>
-              <input value={insurance} onChange={(e) => setInsurance(e.target.value)} placeholder="Krankenkasse oder Berufsgenossenschaft (wenn bekannt)" className="mat-row mt-3 w-full rounded-2xl px-4 py-3.5 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint" />
+              <label className="unf-f"><span>Krankenkasse oder Berufsgenossenschaft</span><input value={insurance} onChange={(e) => setInsurance(e.target.value)} placeholder="Wenn bekannt" className="mat-row mt-3 w-full rounded-2xl px-4 py-3.5 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint" /></label>
             </>
           )}
-          <input value={witnesses} onChange={(e) => setWitnesses(e.target.value)} placeholder="Zeugen (Name, wenn jemand dabei war)" className="mat-row mt-3 w-full rounded-2xl px-4 py-3.5 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint" />
+          <label className="unf-f"><span>Zeugen</span><input value={witnesses} onChange={(e) => setWitnesses(e.target.value)} placeholder="Name, wenn jemand dabei war" className="mat-row mt-3 w-full rounded-2xl px-4 py-3.5 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint" /></label>
 
-          <h3 className="mt-4">Fotos</h3>
+          <h3>Fotos</h3>
           <div className="flex flex-wrap gap-2">
             {photos.map((p, i) => (
               <div key={i} className="relative">
@@ -231,7 +232,7 @@ export default function IncidentsView() {
           </div>
           <p className="mt-2 text-[14px] font-semibold text-soft">Verletzung, Unfallstelle, Gegenstand: bis zu 4 Fotos.</p>
 
-          <button onClick={() => void send()} disabled={busy || !what.trim()} className="mt-4 w-full rounded-full bg-ink px-5 py-3.5 text-[17px] font-extrabold text-paper transition active:scale-[.98] disabled:opacity-40">
+          <button onClick={() => void send()} disabled={busy || !what.trim()} className="unf-send mt-6 w-full rounded-full px-5 transition active:scale-[.98] disabled:opacity-40">
             {busy ? "Sende …" : "Melden"}
           </button>
           {hint && <p role="status" className="mt-3 text-[16px] font-bold text-ink">{hint}</p>}
