@@ -322,6 +322,10 @@ struct TodayContainer: View {
         let color: Color
     }
 
+    /// Farben des Balkens: das erste Objekt in Grün, die weiteren in ruhigen Grautönen. Objektfarben taugen hier nicht,
+    /// zwei Objekte derselben Art hätten dieselbe Farbe.
+    private static let barTones: [Color] = [Palette.link, Palette.ink.opacity(0.55), Palette.ink.opacity(0.32), Palette.ink.opacity(0.18)]
+
     private func doneGroups(_ list: [Shift]) -> [DoneGroup] {
         var order: [String] = []
         var by: [String: [Shift]] = [:]
@@ -336,8 +340,9 @@ struct TodayContainer: View {
             let starts = all.compactMap { $0.startDate }, ends = all.compactMap { $0.endDate }
             var sub = ""
             if let a = starts.min(), let b = ends.max() { sub = Fmt.time(a) + " – " + Fmt.time(b) }
-            if all.count > 1 { sub += (sub.isEmpty ? "" : " · ") + T("%@ Schichten", "\(all.count)") }
-            return DoneGroup(id: n, name: n, sub: sub, minutes: minutes, color: siteColors.color(for: n))
+            // Kurz, damit es neben den Zeiten in eine Zeile passt: „· 2×" statt „· 2 Schichten".
+            if all.count > 1 { sub += (sub.isEmpty ? "" : " · ") + "\(all.count)×" }
+            return DoneGroup(id: n, name: n, sub: sub, minutes: minutes, color: Self.barTones[min(order.firstIndex(of: n) ?? 0, Self.barTones.count - 1)])
         }
     }
 
