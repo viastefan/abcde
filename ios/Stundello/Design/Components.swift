@@ -65,8 +65,13 @@ struct Card<Content: View>: View {
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(tint ?? Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            // Weiß auf fast weißem Grund: eine Haarlinie hält die Karte zusammen, kein Schatten (25.12.2026).
+            .overlay {
+                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                    .strokeBorder(Color(light: 0x1B1D1C, dark: 0xFFFFFF).opacity(0.07), lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
             .environment(\.onCard, true)
-            // Weiß auf hellem Grund: nur ein weicher Schatten, keine Linie.
     }
 }
 
@@ -89,16 +94,16 @@ struct KeyFace: View {
     var body: some View {
         Capsule()
             .fill(
-                LinearGradient(colors: [Color(light: 0xFFFFFF, dark: 0x1D5646), Color(light: 0xEEF8F4, dark: 0x123B30)], startPoint: .top, endPoint: .bottom)
-                    .shadow(.inner(color: Color(light: 0x0D4A3A, dark: 0x000000).opacity(0.10), radius: 2.5, x: 0, y: -2))
+                LinearGradient(colors: [Color(light: 0xFFFFFF, dark: 0x2C302F), Color(light: 0xF1F2F1, dark: 0x1E2221)], startPoint: .top, endPoint: .bottom)
+                    .shadow(.inner(color: Color(light: 0x1B1D1C, dark: 0x000000).opacity(0.10), radius: 2.5, x: 0, y: -2))
                     .shadow(.inner(color: Color.white.opacity(0.9), radius: 1, x: 0, y: 1.5))
             )
             .overlay {
                 Capsule().strokeBorder(
-                    LinearGradient(colors: [Color(light: 0xFFFFFF, dark: 0x3A7A68), Color(light: 0x0D4A3A, dark: 0x08251D).opacity(0.14)], startPoint: .top, endPoint: .bottom),
+                    LinearGradient(colors: [Color(light: 0xFFFFFF, dark: 0x4A4F4D), Color(light: 0x1B1D1C, dark: 0x0E100F).opacity(0.14)], startPoint: .top, endPoint: .bottom),
                     lineWidth: 1)
             }
-            .shadow(color: Color(light: 0x0D4A3A, dark: 0x000000).opacity(0.10), radius: 7, x: 0, y: 3)
+            .shadow(color: Color(light: 0x1B1D1C, dark: 0x000000).opacity(0.10), radius: 7, x: 0, y: 3)
     }
 }
 

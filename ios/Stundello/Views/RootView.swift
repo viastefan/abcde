@@ -19,7 +19,7 @@ struct RootView: View {
         Group {
             switch state.phase {
             case .launching:
-                Color(hex: LaunchView.systemDark ? 0x062019 : 0xFFFFFF).ignoresSafeArea()
+                Color(hex: LaunchView.systemDark ? 0x0E100F : 0xFFFFFF).ignoresSafeArea()
             case .signedOut:
                 WelcomeView()
             case .signedIn:
@@ -82,7 +82,7 @@ struct LaunchView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
                 // Genau das Bild des Standbilds: hell weiß mit blauem S, dunkel Schwarzblau mit weißem S.
-                Color(hex: Self.systemDark ? 0x062019 : 0xFFFFFF).ignoresSafeArea().opacity(leaveAt == nil ? 1 : 0)
+                Color(hex: Self.systemDark ? 0x0E100F : 0xFFFFFF).ignoresSafeArea().opacity(leaveAt == nil ? 1 : 0)
             }
             .ignoresSafeArea()
             .overlay(alignment: .bottom) {
