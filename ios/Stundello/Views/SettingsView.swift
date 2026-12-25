@@ -206,7 +206,7 @@ struct SettingsView: View {
                             .padding(3)
                             .overlay {
                                 Circle().strokeBorder(
-                                    LinearGradient(colors: [Color(light: 0x12B886, dark: 0x3DD6A5), Color(light: 0xEEF0EF, dark: 0x262A29)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                                    LinearGradient(colors: [Color(light: 0x0E9F6E, dark: 0x51C09B), Color(light: 0xEEF0EF, dark: 0x262A29)], startPoint: .topLeading, endPoint: .bottomTrailing),
                                     lineWidth: 2)
                             }
                         VStack(alignment: .leading, spacing: 3) {

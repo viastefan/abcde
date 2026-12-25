@@ -63,7 +63,7 @@ struct ProfileCard<Actions: View>: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            LinearGradient(colors: [Color(hex: 0x063A2C), Color(hex: 0x0B8A64), Color(hex: 0x3DD6A5)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            LinearGradient(colors: [Color(hex: 0x063A2C), Color(hex: 0x06885D), Color(hex: 0x51C09B)], startPoint: .topLeading, endPoint: .bottomTrailing)
             if let photo {
                 GeometryReader { g in
                     AsyncImage(url: photo, transaction: Transaction(animation: .schifta)) { phase in
