@@ -214,9 +214,11 @@ struct TodayContainer: View {
                     .clipShape(Capsule())
                     .accessibilityHidden(true)
                 }
-                Text(T("Alles erledigt") + ", " + T("an die Leitung gemeldet"))
-                    .font(.pt(14, .semibold)).foregroundStyle(Palette.link).lineLimit(1).minimumScaleFactor(0.8)
+                // Weniger Text (Stefan, 25.12.2026, 17:49): ein Wort mit Haken statt eines Satzes. Dass es gemeldet ist, sagt VoiceOver weiter.
+                Label(T("Alles erledigt"), systemImage: "checkmark")
+                    .font(.pt(14, .semibold)).foregroundStyle(Palette.link).lineLimit(1)
                     .padding(.top, 2)
+                    .accessibilityLabel(T("Alles erledigt") + ", " + T("an die Leitung gemeldet"))
             }
             if !list.isEmpty {
                 Button { Haptics.tap(); state.homeRoute = .hours } label: {
@@ -224,8 +226,8 @@ struct TodayContainer: View {
                         ForEach(groups) { grp in
                             HStack(spacing: 10) {
                                 Circle().fill(grp.color).frame(width: 8, height: 8)
+                                // Nur Name und Dauer. Die Uhrzeiten stehen einen Tipp weiter im Stundenzettel.
                                 Text(grp.name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
-                                Text(grp.sub).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
                                 Spacer(minLength: 6)
                                 Text(short(grp.minutes)).font(.pt(14, .semibold)).monospacedDigit()
                                     .foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
@@ -265,7 +267,7 @@ struct TodayContainer: View {
     private func nextTile(_ e: ScheduleEntry) -> some View {
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
         let day = e.date == tomorrow ? T("Morgen") : (e.date.flatMap { Fmt.date(fromDayKey: $0) }.map { Fmt.dayShort($0) } ?? "")
-        let time = [e.startTime ?? "", e.endTime ?? ""].filter { !$0.isEmpty }.joined(separator: " – ")
+        let time = e.startTime ?? ""
         let n = name(e)
         return Button { Haptics.tap(); onOpen(.entry(e)) } label: {
             HStack(spacing: 12) {

@@ -5,7 +5,7 @@
   /* 25.12.2026: Limette als zweiter Ton im Verlauf (nur Web; die nativen Dateien haben noch die alten Werte). */
   --st-dark:
     radial-gradient(42% 34% at -13% 96%, rgb(38 207 212 / 0.924) 0%, rgb(38 207 212 / 0.832) 20%, rgb(38 207 212 / 0.573) 40%, rgb(38 207 212 / 0.296) 60%, rgb(38 207 212 / 0.092) 80%, rgb(38 207 212 / 0) 100%),
-    radial-gradient(23% 32% at 102% 85%, rgb(201 242 107 / 0.225) 0%, rgb(201 242 107 / 0.203) 20%, rgb(201 242 107 / 0.139) 40%, rgb(201 242 107 / 0.072) 60%, rgb(201 242 107 / 0.023) 80%, rgb(201 242 107 / 0.000) 100%),
+    radial-gradient(23% 32% at 102% 85%, rgb(134 226 195 / 0.225) 0%, rgb(134 226 195 / 0.203) 20%, rgb(134 226 195 / 0.139) 40%, rgb(134 226 195 / 0.072) 60%, rgb(134 226 195 / 0.023) 80%, rgb(134 226 195 / 0.000) 100%),
     radial-gradient(110% 64% at 86% 27%, rgb(0 107 71 / 0.507) 0%, rgb(0 107 71 / 0.456) 20%, rgb(0 107 71 / 0.314) 40%, rgb(0 107 71 / 0.162) 60%, rgb(0 107 71 / 0.051) 80%, rgb(0 107 71 / 0) 100%),
     radial-gradient(27% 40% at 36% 62%, rgb(81 158 196 / 0.674) 0%, rgb(81 158 196 / 0.606) 20%, rgb(81 158 196 / 0.418) 40%, rgb(81 158 196 / 0.216) 60%, rgb(81 158 196 / 0.067) 80%, rgb(81 158 196 / 0) 100%),
     radial-gradient(41% 42% at 55% 76%, rgb(0 205 211 / 0.692) 0%, rgb(0 205 211 / 0.623) 20%, rgb(0 205 211 / 0.429) 40%, rgb(0 205 211 / 0.221) 60%, rgb(0 205 211 / 0.069) 80%, rgb(0 205 211 / 0) 100%),
@@ -13,11 +13,11 @@
     radial-gradient(47% 51% at 92% 55%, rgb(128 235 199 / 0.781) 0%, rgb(128 235 199 / 0.703) 20%, rgb(128 235 199 / 0.484) 40%, rgb(128 235 199 / 0.25) 60%, rgb(128 235 199 / 0.078) 80%, rgb(128 235 199 / 0) 100%),
     linear-gradient(180deg, rgb(0 29 20) 0%, rgb(1 24 16) 20%, rgb(0 39 26) 40%, rgb(15 77 56) 60%, rgb(14 95 68) 80%, rgb(11 106 74) 100%);
   --st-light:
-    radial-gradient(19% 22% at 92% 99%, rgb(201 242 107 / 0.252) 0%, rgb(201 242 107 / 0.224) 20%, rgb(201 242 107 / 0.154) 40%, rgb(201 242 107 / 0.084) 60%, rgb(201 242 107 / 0.028) 80%, rgb(201 242 107 / 0.000) 100%),
+    radial-gradient(19% 22% at 92% 99%, rgb(134 226 195 / 0.252) 0%, rgb(134 226 195 / 0.224) 20%, rgb(134 226 195 / 0.154) 40%, rgb(134 226 195 / 0.084) 60%, rgb(134 226 195 / 0.028) 80%, rgb(134 226 195 / 0.000) 100%),
     radial-gradient(48% 53% at -15% 6%, rgb(0 128 85 / 0.192) 0%, rgb(0 128 85 / 0.173) 20%, rgb(0 128 85 / 0.119) 40%, rgb(0 128 85 / 0.061) 60%, rgb(0 128 85 / 0.019) 80%, rgb(0 128 85 / 0) 100%),
     radial-gradient(25% 30% at 35% 105%, rgb(14 159 110 / 0.118) 0%, rgb(14 159 110 / 0.106) 20%, rgb(14 159 110 / 0.073) 40%, rgb(14 159 110 / 0.037) 60%, rgb(14 159 110 / 0.012) 80%, rgb(14 159 110 / 0.000) 100%),
     radial-gradient(23% 38% at -2% 41%, rgb(158 222 190 / 0.494) 0%, rgb(158 222 190 / 0.445) 20%, rgb(158 222 190 / 0.306) 40%, rgb(158 222 190 / 0.158) 60%, rgb(158 222 190 / 0.050) 80%, rgb(158 222 190 / 0.000) 100%),
-    radial-gradient(71% 73% at 115% 115%, rgb(201 242 107 / 0.280) 0%, rgb(201 242 107 / 0.255) 20%, rgb(201 242 107 / 0.175) 40%, rgb(201 242 107 / 0.090) 60%, rgb(201 242 107 / 0.030) 80%, rgb(201 242 107 / 0.000) 100%),
+    radial-gradient(71% 73% at 115% 115%, rgb(134 226 195 / 0.280) 0%, rgb(134 226 195 / 0.255) 20%, rgb(134 226 195 / 0.175) 40%, rgb(134 226 195 / 0.090) 60%, rgb(134 226 195 / 0.030) 80%, rgb(134 226 195 / 0.000) 100%),
     linear-gradient(180deg, rgb(254 254 254) 0%, rgb(254 254 254) 50%, rgb(253 253 253) 100%);
 }
 /* Ab dem zweiten Bildschirm und auf Unterseiten etwas tiefer, damit weiße Schrift überall gut lesbar ist (SiteNav setzt vl-oben). */
@@ -47,22 +47,22 @@ html { --start-grund: var(--st-light); }
 html.dark { --start-grund: var(--st-dark); }
 
 /* Anmelden und Firma anlegen (25.12.2026): Limette im Grund, Haupt-Button in Limette, Felder ruhiger, nie ein blauer Rahmen. */
-html:not(.dark) .auth-stage.au-root.au-root { background: radial-gradient(60% 34% at 100% 0%, rgb(201 242 107 / .42), rgb(201 242 107 / 0) 70%), radial-gradient(70% 40% at 0% 100%, rgb(14 159 110 / .14), rgb(14 159 110 / 0) 70%), var(--st-light) !important; }
-html .au-root.au-root .au-primary { background: #c9f26b !important; color: #0f2e1c !important; box-shadow: 0 10px 24px -14px rgb(90 130 20 / .55) !important; }
-html .au-root.au-root .au-primary:hover { background: #bfe95f !important; }
+html:not(.dark) .auth-stage.au-root.au-root { background: radial-gradient(60% 34% at 100% 0%, rgb(134 226 195 / .42), rgb(134 226 195 / 0) 70%), radial-gradient(70% 40% at 0% 100%, rgb(14 159 110 / .14), rgb(14 159 110 / 0) 70%), var(--st-light) !important; }
+html .au-root.au-root .au-primary { background: #86e2c3 !important; color: #092b20 !important; box-shadow: 0 10px 24px -14px rgb(20 110 80 / .55) !important; }
+html .au-root.au-root .au-primary:hover { background: #74d6b4 !important; }
 html .au-root.au-root .au-field input { border-radius: 14px !important; height: 52px !important; }
 html .au-root.au-root .au-field input:focus { outline: none !important; box-shadow: 0 0 0 2px #0e9f6e !important; }
-html.dark .au-root.au-root .au-field input:focus { box-shadow: 0 0 0 2px #c9f26b !important; }
+html.dark .au-root.au-root .au-field input:focus { box-shadow: 0 0 0 2px #86e2c3 !important; }
 
 /* Anmelden, Code-Schritt und Bühne (25.12.2026, 18 Uhr): alles im neuen Grün */
 html .au-root.au-root .au-otp-box { border-radius: 14px !important; }
 html .au-root.au-root .au-otp-box.is-caret { box-shadow: 0 0 0 2px #0e9f6e !important; background: #fff !important; }
-html.dark .au-root.au-root .au-otp-box.is-caret { box-shadow: 0 0 0 2px #c9f26b !important; background: rgb(255 255 255 / .08) !important; }
+html.dark .au-root.au-root .au-otp-box.is-caret { box-shadow: 0 0 0 2px #86e2c3 !important; background: rgb(255 255 255 / .08) !important; }
 html .au-root.au-root .au-otp-box.is-filled { box-shadow: inset 0 0 0 2px rgb(14 159 110 / .35) !important; }
 html .au-root.au-root .au-steps i.is-on { background: #0e9f6e !important; }
-html.dark .au-root.au-root .au-steps i.is-on { background: #c9f26b !important; }
-html .au-root.au-root .lm-btn { background: #c9f26b !important; color: #0f2e1c !important; }
+html.dark .au-root.au-root .au-steps i.is-on { background: #86e2c3 !important; }
+html .au-root.au-root .lm-btn { background: #86e2c3 !important; color: #0f2e1c !important; }
 html .au-root.au-root .lm-btn.is-done { background: #0e9f6e !important; color: #fff !important; }
 html .au-root.au-root .au-secondary { border-radius: 12px !important; }
 html .au-root.au-root .au-primary { border-radius: 12px !important; }
-html.dark .au-root.au-root.au-root .au-primary, html.dark .auth-stage.au-root .au-primary { background: #c9f26b !important; color: #0f2e1c !important; }
+html.dark .au-root.au-root.au-root .au-primary, html.dark .auth-stage.au-root .au-primary { background: #86e2c3 !important; color: #0f2e1c !important; }

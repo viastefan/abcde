@@ -35,17 +35,17 @@ enum Palette {
     /// fast weißer Grund, weiße Karten mit Haarlinie. 13:52 Uhr: „eher weniger Grün, nur wo es nötig ist und gut aussieht":
     /// Schrift, Flächen und Dunkelmodus sind neutral, Grün bleibt nur Akzent (Links, läuft, erledigt, Schalter, Logo).
     // Dunkel: ganz tiefes Schwarzblau, dieselben Werte wie im Web (`.dark` in globals.css) und auf Android (Stefan, 16.12.2026).
-    static let paper = Color(light: 0xFAFAF9, dark: 0x0E100F)
-    /// Limette, die zweite Akzentfarbe der Website (`--akz2`, Stefan 25.12.2026). Sparsam: Schilder wie „Ultra", sonst nirgends.
-    static let lime = Color(hex: 0xC9F26B)
+    static let paper = Color(light: 0xF4F4F2, dark: 0x0E100F)
+    /// Helles Mint des Neustart-Schilds (erst Limette, die war zu giftig), die zweite Akzentfarbe der Website (`--akz2`, Stefan 25.12.2026). Sparsam: Schilder wie „Ultra", sonst nirgends.
+    static let lime = Color(hex: 0x86E2C3)
     /// Schrift auf Limette.
-    static let limeInk = Color(hex: 0x0F2E1C)
+    static let limeInk = Color(hex: 0x092B20)
     /// Karten und Blasen.
     static let surface = Color(light: 0xFFFFFF, dark: 0x181B1A)
     /// Liegt auf einer Karte: gewählte Schiene, Kachel in der Karte.
     static let lift = Color(light: 0xF6F7F6, dark: 0x262A29)
     /// Ruhige Zweitfläche: Felder, Kapseln, Nebentasten.
-    static let fill = Color(light: 0xF0F1F0, dark: 0x1F2322)
+    static let fill = Color(light: 0xEFEFED, dark: 0x1F2322)
     /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).
     static let ink = Color(light: 0x1B1D1C, dark: 0xF1F3F2)
     // Dezenteres, helleres Grau (Stefan, 15.12.2026).

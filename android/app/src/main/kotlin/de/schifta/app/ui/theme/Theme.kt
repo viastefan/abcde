@@ -56,7 +56,7 @@ private val LinkBlue = Color(0xFF06885D)
 private val LinkBlueLight = Color(0xFF51C09B)
 
 val LightSchifta = SchiftaColors(
-    paper = Color(0xFFFAFAF9),
+    paper = Color(0xFFF4F4F2),
     card = Color(0xFFFFFFFF),
     fill = Color(0xFFF0F1F0),
     ink = Color(0xFF1B1D1C),

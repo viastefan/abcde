@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Grund hinter dem weißen S: Limette wie auf der Website (Stefan, 25.12.2026, 15:48 Uhr), von hell oben nach tiefer unten. -->
+<!-- Grund hinter dem weißen S: helles Mint des Neustart-Schilds (#86e2c3, Stefan 25.12.2026, 17:56 Uhr: „besser als das giftige"), von hell oben nach tiefer unten. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="270" android:startColor="#D2F678" android:endColor="#B6E64E" />
+    <gradient android:angle="270" android:startColor="#97E8CE" android:endColor="#74D8B6" />
 </shape>
