@@ -1336,19 +1336,3 @@ html.dark:not(.icons-3d) .dv-art { filter: grayscale(1) sepia(.3) hue-rotate(178
 .plain-sign img { width: 56%; height: 56%; object-fit: contain; }
 .plain-sign-dunkel, .dark .plain-sign-hell { display: none; }
 .dark .plain-sign-dunkel { display: block; }
-
-/* Ganzseitiges Laden (Stefan, 25.12.2026): das S als flüssiges Metall, darunter bewegte Schrift. */
-.logo-shader { position: relative; display: inline-grid; place-items: center; }
-.logo-shader-still { position: absolute; inset: 0; margin: auto; }
-.logo-shader-live { position: absolute; inset: 0; opacity: 0; animation: logo-shader-in .5s .25s ease-out forwards; }
-@keyframes logo-shader-in { to { opacity: 1; } }
-.kinetic { display: block; height: 44px; overflow: hidden; }
-.kinetic-word { display: inline-flex; font-size: 30px; line-height: 44px; font-weight: 700; letter-spacing: -0.02em; color: var(--color-ink); }
-.kinetic-letter { display: inline-block; transform-origin: 50% 100%; animation: kinetic-letter var(--kin-ms, 1500ms) cubic-bezier(.2,.8,.2,1) both; }
-@keyframes kinetic-letter {
-  0% { transform: translateY(105%) scaleY(1.9) skewX(-14deg); opacity: 0; }
-  22% { transform: translateY(0) scaleY(1) skewX(0); opacity: 1; }
-  76% { transform: translateY(0) scaleY(1) skewX(0); opacity: 1; }
-  100% { transform: translateY(-105%) scaleY(.5) skewX(10deg); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) { .kinetic-letter { animation: none; } }
