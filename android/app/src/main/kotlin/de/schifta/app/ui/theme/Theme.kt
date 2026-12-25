@@ -51,19 +51,19 @@ data class SchiftaColors(
 )
 
 // Thema „Frisches Mint" (Stefan, 25.12.2026, überall gleich, auch Website): Akzent 12B886, Schrift und dunkle
-// Tasten 0D4A3A, Dunkelmodus 08251D, helle Fläche DCF5EC, Karten weiß. Die Namen „LinkBlue" bleiben nur als Namen.
+// Tasten 0D4A3A, Dunkelmodus 08251D, helle Fläche EDF3F0, Karten weiß. Die Namen „LinkBlue" bleiben nur als Namen.
 private val LinkBlue = Color(0xFF0B8A64)
 private val LinkBlueLight = Color(0xFF3DD6A5)
 
 val LightSchifta = SchiftaColors(
-    paper = Color(0xFFF4FAF7),
+    paper = Color(0xFFFAFBFA),
     card = Color(0xFFFFFFFF),
-    fill = Color(0xFFDCF5EC),
+    fill = Color(0xFFEDF3F0),
     ink = Color(0xFF0D4A3A),
     soft = Color(0xFF3F6B5E),
     faint = Color(0xFF58796F),
     accent = LinkBlue,
-    accentSoft = Color(0xFFDCF5EC),
+    accentSoft = Color(0xFFEDF3F0),
     live = Color(0xFF12B886),
     pause = Color(0xFF86A69B),
     danger = Color(0xFFC93A22),
