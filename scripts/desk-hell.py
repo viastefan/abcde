@@ -89,6 +89,22 @@ ind = [s for s in ind if s not in btn]
 sel_bg += marks
 field = [s for s in field if s != ".agr-ask textarea"]
 
+# Flächen aus light.css umdrehen: dort ist der Grund weiß und die Karten sind getönt (#f4f8fa).
+# Hier ist der Grund hellgrau, die Karten sind weiß mit feiner Linie, Flächen in einer Karte hellgrau.
+surf = ""
+for pre, body, ctx in rules(open(ROOT + "/src/app/styles/light.css").read()):
+    if ".site-scope.site-scope" in pre or ".auth-stage" in pre.split(":not(")[0] or not pre.startswith("html:not(.dark):root"): continue
+    b = " ".join(body.split())
+    sels = [PFX + s.strip()[len("html:not(.dark):root"):] for s in split(pre)]
+    head = ",\n".join("  " + s for s in sels)
+    if "--lift: #ffffff" in b and "> *" in pre:
+        surf += head + " { --color-fill: #f1f1ef; --lift: #f6f6f4; --page-field: #f6f6f4; --area-surface: #f6f6f4; }\n"
+    elif "--lift: #f4f8fa" in b and "dialog" in pre:
+        surf += head + " { --color-fill: #f1f1ef; --lift: #f6f6f4; --page-field: #f6f6f4; --area-surface: #f6f6f4; }\n"
+    elif b.startswith("background") and "#f4f8fa" in b:
+        if ".sheet-surface :is" in pre: surf += head + " { background-color: #f6f6f4 !important; }\n"
+        else: surf += head + " { background-color: #ffffff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / .06) !important; }\n"
+
 def block(sels, body):
     return ",\n".join("  " + scoped(s) for s in sels) + " {\n    " + body + "\n  }\n" if sels else ""
 
@@ -99,7 +115,9 @@ out = '''/* ERZEUGT von scripts/desk-hell.py, nicht von Hand ändern. Stefan, 25
 @media (min-width: 1024px) {
   /* Flächen: weiße Karten auf hellem, neutralem Grund, feine Linie statt Schatten. */
   %(P)s { --pg-card: #ffffff; --pg-shadow: 0 0 0 1px rgb(0 0 0 / .07); --color-fill: #f1f1ef; --color-line: #e7e7e4; --color-divider: #eeeeeb;
-    --color-primary-faint: #ffffff; --color-primary-soft: #f1f1ef; --color-secondary-soft: #f1f1ef; --color-field: #f1f1ef; }
+    --color-primary-faint: #ffffff; --color-primary-soft: #f1f1ef; --color-secondary-soft: #f1f1ef; --color-field: #f1f1ef;
+    --lift: #ffffff; --page-card: #ffffff; --page-field: #ffffff; --area-surface: #ffffff; }
+%(surf)s
   %(P)s body, %(P)s .sb-page { background: #f6f6f4 !important; }
   /* Weniger Schatten: eine feine Linie statt weicher Wolken. */
   %(P)s .shadow-pop, %(P)s .shadow-sm, %(P)s .shadow-md, %(P)s .shadow-lg { box-shadow: 0 0 0 1px rgb(0 0 0 / .07) !important; }
@@ -128,7 +146,7 @@ out = '''/* ERZEUGT von scripts/desk-hell.py, nicht von Hand ändern. Stefan, 25
   /* Fenster: ruhiger Titel. */
   %(P)s .sheet-title-up { font-size: 23px !important; line-height: 1.2 !important; letter-spacing: -.02em !important; }
 }
-''' % dict(P=PFX, W=W,
+''' % dict(P=PFX, W=W, surf=surf,
     btn=block(btn, W), sel=block(sel_bg, M), ind=block(ind, "background: #86e2c3 !important; background-image: none !important;"),
     fg=block(sel_fg, "color: #092b20 !important;"),
     field=block(field, "background: #fff !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14) !important;"),

@@ -3,7 +3,17 @@
 @media (min-width: 1024px) {
   /* Flächen: weiße Karten auf hellem, neutralem Grund, feine Linie statt Schatten. */
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) { --pg-card: #ffffff; --pg-shadow: 0 0 0 1px rgb(0 0 0 / .07); --color-fill: #f1f1ef; --color-line: #e7e7e4; --color-divider: #eeeeeb;
-    --color-primary-faint: #ffffff; --color-primary-soft: #f1f1ef; --color-secondary-soft: #f1f1ef; --color-field: #f1f1ef; }
+    --color-primary-faint: #ffffff; --color-primary-soft: #f1f1ef; --color-secondary-soft: #f1f1ef; --color-field: #f1f1ef;
+    --lift: #ffffff; --page-card: #ffffff; --page-field: #ffffff; --area-surface: #ffffff; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(.dc, .pf section, .wo-card, .task-group, .task-card, .shift-list, .hob-empty, .inbox-row.inbox-unread, .inbox-row.is-open, .obj-card, .tp-card, .cal2-card, .mom-card, .cai-bar, .contract-sum, .gm-tile):not(#_) { background-color: #ffffff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / .06) !important; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .card-soft:not(.site-scope *):not(.auth-stage *):not([class*="bg-"]):not([class*="tile-"]):not(#_) { background-color: #ffffff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / .06) !important; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(.dc, .pf section, .wo-card, .task-group, .task-card, .shift-list, .hob-empty, .inbox-row.inbox-unread, .obj-card, .tp-card, .cal2-card, .contract-sum, .gm-tile, .rounded-panel, .card-soft, .rounded-card, .tc.tc, .tv-card, .ws-hero, .ws-days ul, .pu-hero, .pu-group, .phero, .wk-stage, .wk-side, .mt2-shelf, .mt2-cart, .ab-acc, .ab-new, .ab-list, .fo, .dv, .wi-land, .wi-days, .wi-card, .ap-set, .ap-event, .ap-old, .mom-card, .dw:not(.is-home), .dw.is-home > ul, .tsb-card, .ko-stage, .ctr-side):not(.site-scope *) > * { --color-fill: #f1f1ef; --lift: #f6f6f4; --page-field: #f6f6f4; --area-surface: #f6f6f4; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) [class~="bg-fill"]:not(.site-scope *) > * { --color-fill: #f1f1ef; --lift: #f6f6f4; --page-field: #f6f6f4; --area-surface: #f6f6f4; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(.sheet-surface, .sheet-surface-paper, [role="dialog"], [role="menu"]):not(#_) { --color-fill: #f1f1ef; --lift: #f6f6f4; --page-field: #f6f6f4; --area-surface: #f6f6f4; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sheet-surface :is(.os-services li, .os-cloths li, .os-sup button):not(.rounded-card *):not(.card-soft *) { background-color: #f6f6f4 !important; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .pdf button,
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .pdf button:hover { background-color: #ffffff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / .06) !important; }
+
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) body, html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sb-page { background: #f6f6f4 !important; }
   /* Weniger Schatten: eine feine Linie statt weicher Wolken. */
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .shadow-pop, html:not(.dark):has(.sb-page):not(#d1):not(#d2) .shadow-sm, html:not(.dark):has(.sb-page):not(#d1):not(#d2) .shadow-md, html:not(.dark):has(.sb-page):not(#d1):not(#d2) .shadow-lg { box-shadow: 0 0 0 1px rgb(0 0 0 / .07) !important; }
