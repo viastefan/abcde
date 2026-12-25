@@ -202,17 +202,18 @@ struct TodayContainer: View {
             if !list.isEmpty {
                 Button { Haptics.tap(); state.homeRoute = .hours } label: {
                     VStack(alignment: .leading, spacing: 14) {
-                        ForEach(list) { s in
-                            let n = (s.label ?? "").isEmpty ? T("Schicht") : (s.label ?? "")
+                        // Je Objekt eine Zeile (25.12.2026): drei Zeilen für dasselbe Büro lasen sich wie ein Fehler.
+                        // Die einzelnen Schichten stehen einen Tipp weiter im Stundenzettel.
+                        ForEach(doneGroups(list)) { g in
                             HStack(spacing: 12) {
-                                SitePhotoBadge(name: n, size: 40)
+                                SitePhotoBadge(name: g.name, size: 40)
                                 VStack(alignment: .leading, spacing: 1) {
-                                    Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
-                                    Text(clock(s)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
+                                    Text(g.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                                    Text(g.sub).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                                 }
                                 .layoutPriority(1)
                                 Spacer(minLength: 8)
-                                Text(short(Int((s.netMs() / 60_000).rounded()))).font(.pt(15, .semibold)).monospacedDigit()
+                                Text(short(g.minutes)).font(.pt(15, .semibold)).monospacedDigit()
                                     .foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
                             }
                         }
@@ -222,9 +223,110 @@ struct TodayContainer: View {
                 }
                 .buttonStyle(PressStyle())
             }
+            // Was jetzt zählt (Stefan, 25.12.2026: „neue, wirklich wichtige Dinge dort"): nächster Einsatz, Offenes, Neues von der Leitung.
+            let next = nextItems
+            if !next.isEmpty {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(T("Als Nächstes").uppercased()).font(.pt(12, .bold)).tracking(0.8).foregroundStyle(Palette.soft)
+                    ForEach(next) { n in
+                        Button { Haptics.tap(); n.run() } label: {
+                            HStack(spacing: 12) {
+                                if let site = n.site {
+                                    SitePhotoBadge(name: site, size: 40)
+                                } else {
+                                    Image(systemName: n.symbol).font(.mark(17, .semibold)).foregroundStyle(Palette.ink)
+                                        .frame(width: 40, height: 40)
+                                        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                }
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(n.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                                    if !n.sub.isEmpty {
+                                        Text(n.sub).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
+                                    }
+                                }
+                                .layoutPriority(1)
+                                Spacer(minLength: 8)
+                                Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                }
+                .padding(.top, 6)
+            }
         }
         .padding(.horizontal, 12)
         .padding(.top, 2)
+    }
+
+    /// Erledigte Schichten eines Objekts als eine Zeile.
+    private struct DoneGroup: Identifiable {
+        let id: String
+        let name: String
+        let sub: String
+        let minutes: Int
+    }
+
+    private func doneGroups(_ list: [Shift]) -> [DoneGroup] {
+        var order: [String] = []
+        var by: [String: [Shift]] = [:]
+        for s in list {
+            let n = (s.label ?? "").isEmpty ? T("Schicht") : (s.label ?? "")
+            if by[n] == nil { order.append(n) }
+            by[n, default: []].append(s)
+        }
+        return order.map { n in
+            let all = by[n] ?? []
+            let minutes = Int((all.reduce(0) { $0 + $1.netMs() } / 60_000).rounded())
+            let starts = all.compactMap { $0.startDate }, ends = all.compactMap { $0.endDate }
+            var sub = ""
+            if let a = starts.min(), let b = ends.max() { sub = Fmt.time(a) + " – " + Fmt.time(b) }
+            if all.count > 1 { sub += (sub.isEmpty ? "" : " · ") + T("%@ Schichten", "\(all.count)") }
+            return DoneGroup(id: n, name: n, sub: sub, minutes: minutes)
+        }
+    }
+
+    /// Eine Zeile unter „Als Nächstes".
+    private struct NextItem: Identifiable {
+        let id: String
+        var site: String? = nil
+        var symbol: String = ""
+        let title: String
+        let sub: String
+        let run: () -> Void
+    }
+
+    private var nextItems: [NextItem] {
+        var out: [NextItem] = []
+        if let e = after {
+            let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
+            let day = e.date == tomorrow ? T("Morgen") : (e.date.flatMap { Fmt.date(fromDayKey: $0) }.map { Fmt.dayShort($0) } ?? "")
+            let time = [e.startTime ?? "", e.endTime ?? ""].filter { !$0.isEmpty }.joined(separator: " – ")
+            let n = name(e)
+            out.append(NextItem(id: "einsatz", site: n.isEmpty ? nil : n, symbol: "calendar", title: n.isEmpty ? T("Nächster Einsatz") : n,
+                                sub: [day, time].filter { !$0.isEmpty }.joined(separator: " · "), run: { onOpen(.entry(e)) }))
+        }
+        let open = state.tasks.filter { !$0.isComplete }
+        if !open.isEmpty {
+            let first = open.first(where: { $0.isHigh }) ?? open[0]
+            out.append(NextItem(id: "aufgaben", symbol: "checklist",
+                                title: open.count == 1 ? T("1 offene Aufgabe") : T("%@ offene Aufgaben", "\(open.count)"),
+                                sub: first.title ?? "", run: { state.homeRoute = .tasks }))
+        }
+        if state.chatUnread > 0 {
+            out.append(NextItem(id: "chat", symbol: "bubble.left.and.bubble.right",
+                                title: state.chatUnread == 1 ? T("1 neue Nachricht") : T("%@ neue Nachrichten", "\(state.chatUnread)"),
+                                sub: T("Im Chat"), run: { state.selectedTab = state.lens == .admin ? 1 : 3 }))
+        }
+        if let n = state.inboxLatest {
+            let more = state.inboxUnread > 1 ? T("und %@ weitere", "\(state.inboxUnread - 1)") : ""
+            let body = (n.body ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            out.append(NextItem(id: "neues", symbol: "megaphone", title: (n.title ?? "").isEmpty ? T("Neues von der Leitung") : (n.title ?? ""),
+                                sub: [body, more].filter { !$0.isEmpty }.joined(separator: " · "), run: { state.homeRoute = .inbox }))
+        }
+        return out
     }
 
     /// „04:47 – 08:17"
@@ -363,12 +465,13 @@ struct TodayContainer: View {
                         Image(systemName: "mappin.and.ellipse").font(.mark(15, .bold))
                         Text(state.activeShift == nil ? T("Woanders starten") : T("Objekt ändern")).font(Typo.small.weight(.bold))
                     }
-                    .foregroundStyle(Palette.ink).padding(.horizontal, 18).frame(height: 44).background(Palette.fill, in: Capsule())
+                    .foregroundStyle(allDone ? Palette.link : Palette.ink).padding(.horizontal, allDone ? 12 : 18).frame(height: 44)
+                    .background(allDone ? Color.clear : Palette.fill, in: Capsule())
                 }
-                .buttonStyle(PressStyle()).frame(maxWidth: .infinity)
+                .buttonStyle(PressStyle()).frame(maxWidth: .infinity, alignment: allDone ? .leading : .center)
             }
-            // Was nach heute kommt, in einer leisen Zeile am Fuß.
-            if let e = after { afterRow(e) }
+            // Was nach heute kommt, in einer leisen Zeile am Fuß. Im Erledigt-Zustand steht es schon in der Karte unter „Als Nächstes".
+            if !allDone, let e = after { afterRow(e) }
         }
         .environment(\.shiftCardInset, true)
         .padding(10)

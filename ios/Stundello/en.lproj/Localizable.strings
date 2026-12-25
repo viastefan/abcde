@@ -2164,3 +2164,12 @@
 "Std." = "h";
 "Stundello Mint" = "Stundello mint";
 "Ruhig, ohne Mint" = "Calm, without mint";
+"Als Nächstes" = "Up next";
+"%@ Schichten" = "%@ shifts";
+"Nächster Einsatz" = "Next shift";
+"1 offene Aufgabe" = "1 open task";
+"%@ offene Aufgaben" = "%@ open tasks";
+"%@ neue Nachrichten" = "%@ new messages";
+"Im Chat" = "In chat";
+"und %@ weitere" = "and %@ more";
+"Neues von der Leitung" = "News from management";

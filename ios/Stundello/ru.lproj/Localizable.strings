@@ -1965,3 +1965,12 @@
 "Std." = "ч";
 "Stundello Mint" = "Мятный Stundello";
 "Ruhig, ohne Mint" = "Спокойно, без мятного";
+"Als Nächstes" = "Дальше";
+"%@ Schichten" = "Смен: %@";
+"Nächster Einsatz" = "Следующая смена";
+"1 offene Aufgabe" = "1 открытая задача";
+"%@ offene Aufgaben" = "Открытых задач: %@";
+"%@ neue Nachrichten" = "Новых сообщений: %@";
+"Im Chat" = "В чате";
+"und %@ weitere" = "и ещё %@";
+"Neues von der Leitung" = "Новости от руководства";

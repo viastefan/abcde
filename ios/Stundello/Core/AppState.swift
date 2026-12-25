@@ -64,6 +64,8 @@ final class AppState: ObservableObject {
     @Published var tasks: [SchiftaTask] = []
     @Published var schedule: [ScheduleEntry] = []
     @Published var inboxUnread: Int = 0
+    /// Neueste ungelesene Mitteilung, für „Neues" auf Heute.
+    @Published var inboxLatest: AppNotification?
     @Published var chatUnread: Int = 0
     /// Seiten mit eigenem Eingabefeld unten (Chat-Gespräch): die Such-Kapsel bleibt weg, sonst liegt sie über dem Feld.
     @Published var hideSearch = false
@@ -371,6 +373,7 @@ final class AppState: ObservableObject {
     func refreshBadges() async {
         if let res: NotificationsResponse = try? await api.get("api/notifications", query: ["box": "inbox", "limit": "20"]) {
             inboxUnread = res.unread ?? 0
+            inboxLatest = res.notifications?.items.first(where: { $0.isUnread })
             let key = "schifta.beitritt.gesehen"
             let seen = UserDefaults.standard.stringArray(forKey: key) ?? []
             if joinNews == nil, let n = res.notifications?.items.first(where: { $0.ref?.type == "join" && $0.isUnread && !seen.contains($0.id) }) {
