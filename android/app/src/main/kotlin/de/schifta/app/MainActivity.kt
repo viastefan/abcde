@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import de.schifta.app.core.Countdown
 import de.schifta.app.core.GoogleLogin
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.SchiftaRoot
@@ -21,6 +22,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         vm.listenGoogle()
         GoogleLogin.handle(this, intent?.data)
+        // Beim Drehen kommt derselbe Aufruf noch einmal, dann nicht erneut fragen.
+        if (savedInstanceState == null) vm.wantStart(intent?.getStringExtra(Countdown.START))
         setContent {
             SchiftaTheme {
                 SchiftaRoot(vm)
@@ -33,5 +36,6 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         GoogleLogin.handle(this, intent.data)
+        vm.wantStart(intent.getStringExtra(Countdown.START))
     }
 }

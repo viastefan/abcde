@@ -158,7 +158,8 @@ struct NewsStrip: View {
     /// Dringendes zuerst, dann nach Zeit.
     private var sorted: [AppNotification] {
         // Belohnungen erst, wenn es ein Objekt und damit Arbeit gibt.
-        let list = items.filter { !hidden.contains($0.id) && !(state.sites.isEmpty && tone($0) == .reward) }
+        // Was die eigene KI eintragen möchte, steht schon als Karte darunter.
+        let list = items.filter { $0.kind != "ki.wartet" && !hidden.contains($0.id) && !(state.sites.isEmpty && tone($0) == .reward) }
         return list.enumerated().sorted { a, b in
             let ua = tone(a.element) == .urgent, ub = tone(b.element) == .urgent
             if ua != ub { return ua }
@@ -310,7 +311,7 @@ struct PlanNews: View {
         }
         .padding(10).padding(.trailing, 26)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .cardGround(24)
         .overlay(alignment: .topTrailing) { NewsClose(action: close) }
         .accessibilityElement(children: .combine)
     }
@@ -346,7 +347,7 @@ struct ChatNews: View {
         }
         .padding(12).padding(.trailing, 22)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .cardGround(24)
         .overlay(alignment: .topTrailing) { NewsClose(action: close) }
     }
 }
@@ -426,7 +427,7 @@ struct EmployerCard: View {
         if let name = state.company?.company?.name, !name.isEmpty {
             // Überschrift wie bei „Objekte", darunter eine flache Karte: Firma, dann wer erreichbar ist (Stefan, 26.12.2026, 08:30).
             VStack(alignment: .leading, spacing: Metrics.headingGap) {
-                Text(state.lens == .admin ? T("Leitung") : T("Arbeitgeber")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                Text(state.lens == .admin ? T("Leitung") : T("Arbeitgeber")).sectionHead()
                 VStack(alignment: .leading, spacing: 16) {
                     // Der Mensch zuerst: großes Bild, Name, darunter Rolle und Firma, dann zwei klare Tasten (Stefan, 26.12.2026, 08:37).
                     if let boss = leads.first {
@@ -467,7 +468,7 @@ struct EmployerCard: View {
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .cardGround(22)
                 .environment(\.onCard, true)
             }
         }

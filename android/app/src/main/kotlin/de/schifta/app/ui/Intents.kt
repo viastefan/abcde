@@ -13,6 +13,7 @@ import java.io.File
 /** Wege aus der App hinaus: Browser, PDF-Anzeige, Teilen, Mail, System-Einstellungen. */
 object Intents {
     val PRIVACY_URL = BuildConfig.BASE_URL + "/datenschutz"
+    val TERMS_URL = BuildConfig.BASE_URL + "/agb"
     val IMPRINT_URL = BuildConfig.BASE_URL + "/impressum"
     val DELETE_URL = BuildConfig.BASE_URL + "/konto-loeschen"
 
@@ -55,6 +56,10 @@ object Intents {
         send.clipData = ClipData.newRawUri(file.name, uri)
         return start(context, Intent.createChooser(send, title))
     }
+
+    /** Text oder Link über das Teilen-Menü des Geräts weitergeben. */
+    fun shareText(context: Context, text: String): Boolean =
+        start(context, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
 
     /** Vorbereitete Mail an den Support (z. B. „Nachricht melden"). */
     fun mailSupport(context: Context, subject: String, body: String): Boolean {

@@ -434,7 +434,7 @@ struct MarketView: View {
                     Text(T("Mit Profil siehst du, wie gut jeder Auftrag zu dir passt.")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
                 }
-                .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+                .padding(16).cardGround(26).environment(\.onCard, true)
             }
             .buttonStyle(PressStyle())
         }
@@ -445,14 +445,29 @@ struct MarketView: View {
     }
 
     @ViewBuilder private func helpers(_ d: MarketResponse) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(T("Wer kann einspringen?")).font(.pt(28, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
-            Text(T("Selbstständige in deiner Nähe. Frag direkt an, sie entscheiden selbst.")).font(Typo.body).foregroundStyle(Palette.soft)
-        }
-        .padding(.top, 8)
         let list = d.people?.items ?? []
         if list.isEmpty {
-            empty(T("Gerade ist niemand in der Nähe"), T("Stell den Auftrag trotzdem ein. Wer passt, bekommt sofort Bescheid."), T("Auftrag einstellen")) { helper = nil; panel = .post }
+            // Niemand in der Nähe ist kein leerer Kasten, sondern der Anfang (Stefan, 26.12.2026, 10:53): die blaue Karte mit dem
+            // Stand und darunter in drei Zeilen, wie es weitergeht.
+            Button { postNew() } label: {
+                MarketTeaser(lead: true, title: T("Wer kann einspringen?"), text: T("Sag Nello, was fehlt. Wer passt, bekommt sofort Bescheid."), key: T("Nello fragen"))
+            }
+            .buttonStyle(PressStyle())
+            // Der Weg als eine Linie mit drei Stationen (Stefan, 26.12.2026, 12:18): man sieht, dass eins auf das andere folgt.
+            Text(T("So läuft es ab")).sectionHead().padding(.top, 14)
+            VStack(alignment: .leading, spacing: 0) {
+                stepLine("i3d-chat", T("Du sagst, was fehlt"), T("Objekt, Tag und Uhrzeit, in einem Satz."), Spark.blue)
+                stepLine("i3d-glocke", T("Selbstständige melden sich"), T("Nur wer passt und in der Nähe ist."), Spark.amber)
+                stepLine("i3d-freigabe", T("Du suchst aus"), T("Erst dann sieht die Person die Adresse."), Spark.teal, last: true)
+            }
+            .padding(.horizontal, 18).padding(.top, 20).padding(.bottom, 18).frame(maxWidth: .infinity, alignment: .leading)
+            .cardGround(26)
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("Wer kann einspringen?")).sectionHead()
+                Text(T("Selbstständige in deiner Nähe. Frag direkt an, sie entscheiden selbst.")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+            }
+            .padding(.top, 8)
         }
         let open = (posted ?? []).filter { $0.state == "offen" }
         ForEach(list) { h in
@@ -477,27 +492,45 @@ struct MarketView: View {
             }
         }
         ForEach(d.mine.items.filter(\.isLive).reversed()) { g in GigCard(gig: g, fresh: false) { openId = g.id } }
-        if !past.isEmpty { Text(T("Geschafft")).font(Typo.title).foregroundStyle(Palette.ink).padding(.top, 14) }
+        if !past.isEmpty { Text(T("Geschafft")).sectionHead().padding(.top, 14) }
         ForEach(past) { g in GigCard(gig: g, fresh: false) { openId = g.id } }
     }
 
     @ViewBuilder private var postList: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T("Heute fehlt jemand?")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(.white)
-            Text(T("Stell den Auftrag ein. Selbstständige in der Nähe sehen ihn sofort.")).font(Typo.body).foregroundStyle(.white.opacity(0.74))
-            Button { model.error = nil; helper = nil; panel = .post } label: {
-                Text(T("Auftrag einstellen")).font(.pt(18, .heavy)).foregroundStyle(Color(hex: 0x0A132A)).frame(maxWidth: .infinity, minHeight: 48).background(.white, in: Capsule())
-            }
-            .buttonStyle(PressStyle()).padding(.top, 10)
+        Button { postNew() } label: {
+            MarketTeaser(lead: true, title: T("Heute fehlt jemand?"), text: T("Sag es Nello. Selbstständige in der Nähe sehen den Auftrag sofort."), key: T("Nello fragen"))
         }
-        .padding(22).frame(maxWidth: .infinity, alignment: .leading)
-        .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous)) }
+        .buttonStyle(PressStyle())
         ForEach(posted ?? []) { g in GigCard(gig: g, fresh: false) { openId = g.id } }
+    }
+
+    /// Aufträge entstehen im Gespräch mit Nello statt in einem langen Formular (Stefan, 26.12.2026, 10:53).
+    private func postNew() {
+        Haptics.tap(); model.error = nil; helper = nil
+        panel = .post
+    }
+
+    private func stepLine(_ icon: String, _ title: String, _ sub: String, _ tone: Color, last: Bool = false) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(icon).renderingMode(.template).resizable().scaledToFit().frame(width: 21, height: 21).foregroundStyle(tone)
+                .frame(width: 42, height: 42).background(tone.opacity(0.11), in: Circle())
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(Typo.strong).foregroundStyle(Palette.ink)
+                Text(sub).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.bottom, last ? 0 : 22)
+            Spacer(minLength: 0)
+        }
+        // Die Verbindung liegt hinter den Kreisen und reicht genau bis zur nächsten Station.
+        .background(alignment: .topLeading) {
+            if !last { Capsule().fill(LinearGradient(colors: [tone.opacity(0.35), tone.opacity(0.08)], startPoint: .top, endPoint: .bottom)).frame(width: 2).padding(.top, 46).padding(.bottom, 4).padding(.leading, 20) }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func empty(_ title: String, _ sub: String, _ button: String?, _ go: @escaping () -> Void) -> some View {
         VStack(spacing: 8) {
-            Text(title).font(.pt(26, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+            Text(title).font(Typo.section).tracking(-0.3).foregroundStyle(Palette.ink)
             Text(sub).font(Typo.body).foregroundStyle(Palette.soft)
             if let button {
                 Button(action: go) { Text(button).font(Typo.strong).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 24).frame(minHeight: 48).background(Palette.key, in: Capsule()) }
@@ -505,7 +538,7 @@ struct MarketView: View {
             }
         }
         .multilineTextAlignment(.center).padding(.horizontal, 22).padding(.vertical, 40).frame(maxWidth: .infinity)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .cardGround(26).environment(\.onCard, true)
     }
 }
 
@@ -689,7 +722,7 @@ struct GigCard: View {
             .multilineTextAlignment(.leading)
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .topLeading)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .cardGround(22)
             .opacity(gig.isLive ? 1 : 0.72)
             .contentShape(Rectangle())
         }

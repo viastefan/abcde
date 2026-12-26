@@ -20,6 +20,17 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>de.stundello.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>stundello</string>
+			</array>
+		</dict>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
@@ -28,6 +39,8 @@
 	<string>Für Fotos, die du selbst aufnimmst: Rundgang, Geräte, Putzmittel und Belege.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Stundello nutzt deinen Standort, wenn du eine Schicht startest oder beendest oder ihn selbst teilst, und zeigt dir bei „Heute“ die Entfernung zum Objekt. So steht der Einsatzort bei deiner Arbeitszeit. Es gibt keine Ortung im Hintergrund.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Stundello nutzt das Mikrofon nur, wenn du mit Nello sprichst oder im Chat eine Sprachnachricht aufnimmst.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

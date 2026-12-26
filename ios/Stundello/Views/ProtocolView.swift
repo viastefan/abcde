@@ -176,12 +176,12 @@ struct ProtocolView: View {
     }
     private func day(_ d: Day) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(dayName(d.id)).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+            Text(dayName(d.id)).sectionHead()
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(d.items.enumerated()), id: \.element.id) { i, e in row(e, last: i == d.items.count - 1) }
             }
             .padding(.vertical, 8).padding(.horizontal, 16)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+            .cardGround(26).environment(\.onCard, true)
         }
         .transition(.opacity)
     }

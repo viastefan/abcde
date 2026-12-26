@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Ansagen der Leitung mit Lesebestätigung (Stefan, 22.12.2026).
-/// Leitung: schreibt an alle und sieht je Ansage, wer gelesen hat und wer noch fehlt.
-/// Team: liest und bestätigt mit einem Tipp. Daten: `GET /api/chat/ansagen`,
-/// gelesen: `POST /api/chat/ansagen { id }`, neue Ansage: `POST /api/chat { broadcast: true, body }`.
+/// Ansagen der Leitung mit Lesebestätigung (Stefan, 22.12.2026; ausgebaut 26.12.2026, 11:00).
+/// Leitung: schreibt an alle, an bestimmte Objekte oder Personen, sofort oder geplant, auf Wunsch als Frage mit Antworten, sieht je
+/// Ansage, wer gelesen hat, und erinnert mit einem Tipp. Team: liest, antwortet und bestätigt.
+/// Daten: `GET api/chat/ansagen`, alles Weitere `POST api/chat/ansagen` (siehe Route).
 struct AnnouncementsView: View {
     @EnvironmentObject private var state: AppState
 
@@ -11,27 +11,33 @@ struct AnnouncementsView: View {
     @State private var failed = false
     /// Ansage, die gerade bestätigt wird.
     @State private var busy: String?
-    /// Ansage, deren Namen aufgeklappt sind.
-    @State private var open: String?
-    @State private var draft = ""
-    @State private var sending = false
-    @FocusState private var focused: Bool
+    @State private var writing = false
+    /// Einzelheiten für die Leitung.
+    @State private var detail: AnnItem?
 
     private var lead: Bool { data?.lead == true }
-    private var trimmed: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var planned: [AnnItem] { (data?.list ?? []).filter { $0.publishAt != nil }.sorted { ($0.publishAt ?? "") < ($1.publishAt ?? "") } }
+    private var live: [AnnItem] { (data?.list ?? []).filter { $0.publishAt == nil && $0.over != true } }
+    /// Wichtiges und noch nicht Bestätigtes steht oben.
+    private var top: [AnnItem] { live.filter { $0.isNew } + live.filter { !$0.isNew } }
+    private var over: [AnnItem] { (data?.list ?? []).filter { $0.over == true } }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if let data {
-                    if data.list.isEmpty {
-                        EmptyState(
-                            symbol: "megaphone",
-                            title: lead ? T("Noch keine Ansage") : T("Noch keine Ansage von der Leitung"),
-                            text: lead ? T("Schreib unten, was alle wissen müssen. Du siehst danach, wer es gelesen hat.") : nil
-                        )
+                    if lead { hero }
+                    else if data.list.isEmpty { EmptyState(symbol: "megaphone", title: T("Noch keine Ansage von der Leitung"), text: nil) }
+                    if !planned.isEmpty {
+                        head(T("Geplant"))
+                        ForEach(planned) { plannedCard($0) }
                     }
-                    ForEach(data.list) { card($0) }
+                    if !top.isEmpty, !planned.isEmpty || !over.isEmpty { head(T("Aktuell")) }
+                    ForEach(top) { a in card(a).transition(.opacity.combined(with: .scale(scale: 0.97))) }
+                    if !over.isEmpty {
+                        head(T("Vorbei"))
+                        ForEach(over) { card($0).opacity(0.7) }
+                    }
                 } else if failed {
                     LoadFailed { Task { await load() } }.padding(.top, 80)
                 } else {
@@ -39,165 +45,134 @@ struct AnnouncementsView: View {
                     SkeletonCards(count: 3, height: 120)
                 }
             }
-            .padding(.horizontal, Metrics.pagePadding)
-            .padding(.top, 12)
-            .padding(.bottom, 32)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 40)
         }
-        .scrollDismissesKeyboard(.interactively)
         .pageBackground()
-        .safeAreaInset(edge: .bottom) { if lead { composer } }
-        .navigationTitle(T("Ansagen"))
-        .headBack()
+        .pageTitle(T("Ansagen"))
         .onAppear { state.hideSearch = true }
         .onDisappear { state.hideSearch = false }
         .refreshable { await load() }
+        .onChange(of: state.livePulse) { _, _ in Task { await load() } }
         .task {
             if data == nil { data = state.api.cached(AnnData.self, key: "chat-ansagen") }
             await load()
         }
+        .sheet(isPresented: $writing) {
+            AnnounceSheet(sites: data?.sites ?? [], people: data?.people ?? []) { await load() }
+                .environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
+        }
+        .sheet(item: $detail) { a in
+            AnnounceDetail(item: a) { await load() }.environmentObject(state).presentationDetents([.medium, .large]).schiftaSheet()
+        }
+    }
+
+    private func head(_ t: String) -> some View { Text(t).sectionHead().padding(.top, 12) }
+
+    /// Oben für die Leitung: der eine Weg zu einer neuen Ansage, im Blau der App.
+    private var hero: some View {
+        Button { Haptics.tap(); writing = true } label: {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("Alle auf einmal erreichen")).font(.pt(22, .heavy)).tracking(-0.4).fixedSize(horizontal: false, vertical: true)
+                    Text(T("Du siehst, wer gelesen hat und was geantwortet wurde.")).font(.pt(15, .medium)).opacity(0.86).fixedSize(horizontal: false, vertical: true)
+                    Text(T("Ansage schreiben")).font(.pt(15, .semibold)).padding(.horizontal, 16).frame(height: 40).background(.white.opacity(0.2), in: Capsule()).padding(.top, 10)
+                }
+                .foregroundStyle(.white).multilineTextAlignment(.leading).layoutPriority(1)
+                Spacer(minLength: 0)
+                Image("figur-chat").resizable().scaledToFit().frame(width: 112).environment(\.colorScheme, .light)
+            }
+            .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+            .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    private func plannedCard(_ a: AnnItem) -> some View {
+        Button { Haptics.tap(); detail = a } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "clock").font(.mark(18, .semibold)).foregroundStyle(Palette.link).frame(width: 44, height: 44).background(Palette.action.opacity(0.14), in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(a.heading).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(Fmt.stamp(iso: a.publishAt)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft)
+                }
+                Spacer(minLength: 8)
+                RowArrow()
+            }
+            .padding(14).cardGround(24).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
     }
 
     private func card(_ a: AnnItem) -> some View {
-        Card(padding: 18) {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    if a.isNew { StatusDot(color: Palette.link, size: 10).accessibilityLabel(T("Noch offen")) }
-                    Text(a.mine == true ? T("Du") : (a.fromName ?? "")).font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
-                    Spacer(minLength: 8)
-                    Text(Fmt.stamp(iso: a.createdAt)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft)
-                }
-                Text(a.body ?? "")
-                    .font(Typo.body).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 6)
-                if a.needsMe == true {
-                    if let at = a.readAt {
-                        // Der Haken steht frei, nie in einem Kreis.
-                        HStack(spacing: 8) {
-                            Image(systemName: "checkmark").font(.mark(14, .heavy)).foregroundStyle(Palette.link)
-                            Text(T("Bestätigt: %@", Fmt.stamp(iso: at))).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
-                        }
-                        .padding(.top, 12)
-                        .accessibilityElement(children: .combine)
-                    } else {
-                        Button { confirm(a) } label: {
-                            HStack(alignment: .center, spacing: 8) {
-                                if busy == a.id { ProgressView().tint(Palette.smallKeyGlyph) }
-                                else { Image(systemName: "checkmark").font(.mark(14, .heavy)) }
-                                Text(T("Gelesen")).font(Typo.strong)
-                            }
-                            .foregroundStyle(Palette.smallKeyGlyph)
-                            .padding(.horizontal, 22).frame(minHeight: 46)
-                            .background(Palette.smallKey, in: Capsule())
-                        }
-                        .buttonStyle(PressStyle())
-                        .disabled(busy != nil)
-                        .padding(.top, 14)
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    if a.important == true {
+                        Label(T("Wichtig"), systemImage: "exclamationmark").labelStyle(.titleOnly).font(.pt(14, .semibold)).foregroundStyle(Palette.startGlyph)
+                            .padding(.horizontal, 10).frame(height: 26).background(Palette.action, in: Capsule())
                     }
+                    Text([a.mine == true ? T("Du") : (a.fromName ?? ""), Fmt.stamp(iso: a.createdAt)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
+                    Spacer(minLength: 0)
+                    if a.isNew { StatusDot(color: Palette.action, size: 10).accessibilityLabel(T("Noch offen")) }
                 }
-                if lead, let total = a.total { readers(a, total: total) }
+                if let t = a.title, !t.isEmpty { Text(t).font(Typo.section).tracking(-0.3).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) }
+                Text(a.body ?? "").font(.pt(17, .medium)).foregroundStyle(Palette.ink).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+                if let u = a.until, a.over != true, let d = Fmt.date(fromDayKey: u) { Text(T("Gültig bis %@", Fmt.dayShort(d))).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
             }
+            if let o = a.options, !o.isEmpty { AnnounceVotes(item: a, options: o, busy: busy == a.id, canVote: a.needsMe == true, lead: lead) { confirm(a, $0) } }
+            if a.needsMe == true, a.options == nil || a.readAt != nil {
+                if let at = a.readAt {
+                    // Der Haken steht frei, nie in einem Kreis.
+                    HStack(spacing: 7) {
+                        Image(systemName: "checkmark").font(.mark(13, .heavy)).foregroundStyle(Palette.link)
+                        Text(T("Bestätigt: %@", Fmt.stamp(iso: at))).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                    }
+                    .accessibilityElement(children: .combine)
+                } else {
+                    Button { confirm(a, nil) } label: {
+                        HStack(spacing: 8) {
+                            if busy == a.id { ProgressView().tint(Palette.keyGlyph) } else { Image(systemName: "checkmark").font(.mark(14, .heavy)) }
+                            Text(T("Gelesen")).font(.pt(17, .semibold))
+                        }
+                        .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle()).disabled(busy != nil)
+                }
+            }
+            if lead, let total = a.total { readers(a, total: total) }
         }
+        .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+        .cardGround(28)
     }
 
-    /// Nur Leitung: „x von y haben gelesen“ mit Balken; ein Tipp zeigt die Namen.
+    /// Nur Leitung: Ring mit Anteil, wer gelesen hat, und die Gesichter derer, die noch fehlen. Ein Tipp zeigt alles.
     private func readers(_ a: AnnItem, total: Int) -> some View {
         let n = a.read?.count ?? 0
-        let shown = open == a.id && total > 0
-        let line = total == 0 ? T("Noch niemand im Team") : n >= total ? T("Alle haben gelesen") : T("%d von %d haben gelesen", n, total)
-        return VStack(alignment: .leading, spacing: 0) {
-            Button {
-                guard total > 0 else { return }
-                Haptics.tap()
-                withAnimation(.schifta) { open = shown ? nil : a.id }
-            } label: {
-                HStack(spacing: 10) {
-                    Text(line).font(.pt(15, .bold)).foregroundStyle(Palette.ink)
-                    Spacer(minLength: 8)
-                    if total > 0 {
-                        Image(systemName: "chevron.down").font(.mark(13, .bold)).foregroundStyle(Palette.soft)
-                            .rotationEffect(.degrees(shown ? 180 : 0))
-                    }
-                }
-                .frame(minHeight: 32)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            if total > 0 {
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Palette.ink.opacity(0.1))
-                        Capsule().fill(Palette.link).frame(width: geo.size.width * min(1, Double(n) / Double(total)))
-                    }
-                }
-                .frame(height: 4)
-                .padding(.top, 4)
-                .accessibilityHidden(true)
-            }
-            if shown {
+        return Button { Haptics.tap(); detail = a } label: {
+            HStack(spacing: 12) {
+                AnnounceRing(part: total > 0 ? Double(n) / Double(total) : 0).frame(width: 34, height: 34)
                 VStack(alignment: .leading, spacing: 0) {
-                    if let waiting = a.open, !waiting.isEmpty {
-                        Text(T("Noch offen")).font(.pt(15, .bold)).foregroundStyle(Palette.soft).padding(.top, 14)
-                        ForEach(Array(waiting.enumerated()), id: \.offset) { _, p in
-                            Text(p.name ?? "").font(Typo.body).foregroundStyle(Palette.ink).padding(.top, 8)
-                        }
-                    }
-                    if let done = a.read, !done.isEmpty {
-                        Text(T("Gelesen")).font(.pt(15, .bold)).foregroundStyle(Palette.soft).padding(.top, 14)
-                        ForEach(Array(done.enumerated()), id: \.offset) { _, p in
-                            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                                Text(p.name ?? "").font(Typo.body).foregroundStyle(Palette.ink)
-                                Spacer(minLength: 8)
-                                Text(Fmt.stamp(iso: p.at)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft)
-                            }
-                            .padding(.top, 8)
-                        }
-                    }
+                    Text(total == 0 ? T("Noch niemand im Team") : n >= total ? T("Alle haben gelesen") : T("%d von %d haben gelesen", n, total)).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                    if let to = a.audience, !to.isEmpty { Text(T("An %@", to.joined(separator: ", "))).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
                 }
-                .transition(.opacity)
-            }
-        }
-        .padding(.top, 12)
-    }
-
-    /// Nur Leitung: „Ansage an alle“. Senden erscheint erst, wenn etwas dasteht.
-    private var composer: some View {
-        HStack(alignment: .bottom, spacing: 6) {
-            TextField(T("Ansage an alle"), text: $draft, axis: .vertical)
-                .lineLimit(1...5)
-                .focused($focused)
-                .font(Typo.body)
-                .foregroundStyle(Palette.ink)
-                .padding(.leading, 14)
-                .padding(.trailing, 6)
-                .padding(.vertical, 9)
-                .frame(minHeight: 40)
-            if !trimmed.isEmpty || sending {
-                Button { send() } label: {
-                    Group {
-                        if sending { ProgressView().tint(Palette.sendGlyph) }
-                        else { Image(systemName: "arrow.up").font(.mark(17, .heavy)).foregroundStyle(Palette.sendGlyph) }
-                    }
-                    .frame(width: 40, height: 40).background(Palette.send, in: Circle())
+                Spacer(minLength: 6)
+                HStack(spacing: -8) {
+                    ForEach((a.open ?? []).prefix(3), id: \.self) { p in Avatar(name: p.name ?? "", size: 26, email: p.email).overlay(Circle().strokeBorder(Palette.fill, lineWidth: 2)) }
                 }
-                .buttonStyle(PressStyle())
-                .disabled(sending)
-                .accessibilityLabel(T("Ansage senden"))
-                .transition(.scale(scale: 0.5).combined(with: .opacity))
+                .accessibilityHidden(true)
+                RowArrow()
             }
+            .padding(.leading, 10).padding(.trailing, 14).frame(minHeight: 54)
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous)).contentShape(Rectangle())
         }
-        .padding(6)
-        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
-        .padding(.horizontal, Metrics.pagePadding)
-        .padding(.vertical, 10)
-        .background(Palette.paper)
-        .animation(.schifta, value: trimmed.isEmpty)
+        .buttonStyle(PressStyle())
     }
 
     private func load() async {
         do {
             let fresh: AnnData = try await state.api.get("api/chat/ansagen", cacheKey: "chat-ansagen")
-            data = fresh
+            withAnimation(.schifta) { data = fresh }
             failed = false
         } catch {
             // Kein Zutritt (Auftraggeber sehen keine Team-Ansagen): das ist kein Fehler, hier gibt es nur nichts.
@@ -211,36 +186,286 @@ struct AnnouncementsView: View {
         }
     }
 
-    private func confirm(_ a: AnnItem) {
+    private func confirm(_ a: AnnItem, _ choice: Int?) {
         guard busy == nil else { return }
-        busy = a.id
+        busy = a.id; Haptics.firm()
         Task {
             do {
-                _ = try await state.api.raw("POST", "api/chat/ansagen", body: ["id": a.id])
+                var body: [String: Any] = ["id": a.id]
+                if let choice { body["choice"] = choice }
+                _ = try await state.api.raw("POST", "api/chat/ansagen", body: body)
                 Haptics.notify(.success)
                 await load()
-            } catch {
-                state.notice = state.handle(error)
-            }
+            } catch { state.notice = state.handle(error) }
             busy = nil
         }
     }
+}
+
+struct AnnounceRing: View {
+    let part: Double
+    var body: some View {
+        ZStack {
+            Circle().stroke(Palette.ink.opacity(0.1), lineWidth: 4)
+            Circle().trim(from: 0, to: min(1, max(0, part))).stroke(Palette.action, style: StrokeStyle(lineWidth: 4, lineCap: .round)).rotationEffect(.degrees(-90))
+            if part >= 1 { Image(systemName: "checkmark").font(.mark(12, .heavy)).foregroundStyle(Palette.link) }
+        }
+        .padding(2).animation(.spring(response: 0.7, dampingFraction: 0.85), value: part).accessibilityHidden(true)
+    }
+}
+
+/// Antworten auf eine Frage: antippen, danach füllt sich der Balken. Die Leitung sieht die Zahlen immer.
+struct AnnounceVotes: View {
+    let item: AnnItem
+    let options: [String]
+    let busy: Bool
+    let canVote: Bool
+    let lead: Bool
+    let pick: (Int) -> Void
+
+    var body: some View {
+        let votes = (item.read ?? []).compactMap(\.choice)
+        VStack(spacing: 6) {
+            ForEach(Array(options.enumerated()), id: \.offset) { i, o in
+                let mine = item.myChoice == i, n = votes.filter { $0 == i }.count
+                Button { pick(i) } label: {
+                    HStack(spacing: 10) {
+                        if canVote { Image(systemName: mine ? "checkmark.circle.fill" : "circle").font(.mark(20, .semibold)).foregroundStyle(mine ? Palette.action : Palette.faint) }
+                        Text(o).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                        Spacer(minLength: 8)
+                        if lead { Text("\(n)").font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.soft).contentTransition(.numericText()) }
+                    }
+                    .padding(.horizontal, 16).frame(minHeight: 48)
+                    .background(alignment: .leading) {
+                        GeometryReader { g in
+                            ZStack(alignment: .leading) {
+                                Palette.fill
+                                Palette.action.opacity(0.2).frame(width: lead && !votes.isEmpty ? g.size.width * CGFloat(n) / CGFloat(votes.count) : mine ? g.size.width : 0)
+                            }
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle()).disabled(!canVote || busy)
+                .accessibilityAddTraits(mine ? .isSelected : [])
+            }
+        }
+        .animation(.spring(response: 0.6, dampingFraction: 0.86), value: votes)
+    }
+}
+
+// MARK: - Einzelheiten (Leitung)
+
+struct AnnounceDetail: View {
+    @EnvironmentObject private var state: AppState
+    @Environment(\.dismiss) private var dismiss
+    let item: AnnItem
+    let changed: () async -> Void
+    @State private var busy = false
+    @State private var asking = false
+    @State private var note: String?
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(item.heading).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).lineLimit(3)
+                    Text(item.publishAt.map { T("Geht raus: %@", Fmt.stamp(iso: $0)) } ?? Fmt.stamp(iso: item.createdAt)).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                }
+                if item.publishAt != nil {
+                    Text(item.body ?? "").font(.pt(17, .medium)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                    key(T("Jetzt senden"), main: true) { act("jetzt") }
+                } else {
+                    if item.remind == true { key(T("Offene erinnern"), main: true) { act("erinnern") } }
+                    else if let r = item.remindedAt { Text(T("Erinnert: %@", Fmt.stamp(iso: r))).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
+                    if let note { Text(note).font(.pt(15, .semibold)).foregroundStyle(Palette.link).fixedSize(horizontal: false, vertical: true) }
+                    people(T("Noch offen"), item.open ?? [])
+                    people(T("Gelesen"), item.read ?? [])
+                }
+                Button(role: .destructive) { asking = true } label: { Text(T("Ansage zurückziehen")).font(.pt(17, .semibold)).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, minHeight: 46).contentShape(Rectangle()) }
+                    .buttonStyle(PressStyle()).disabled(busy)
+            }
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 32)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .pageBackground()
+        .confirmationDialog(T("Ansage zurückziehen?"), isPresented: $asking, titleVisibility: .visible) {
+            Button(T("Zurückziehen"), role: .destructive) { act("zurueckziehen") }
+            Button(T("Abbrechen"), role: .cancel) {}
+        } message: { Text(T("Sie verschwindet bei allen, auch die Bestätigungen.")) }
+    }
+
+    @ViewBuilder private func people(_ title: String, _ list: [AnnReader]) -> some View {
+        if !list.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 6) { Text(title).foregroundStyle(Palette.ink); Text("\(list.count)").foregroundStyle(Palette.faint) }.font(.pt(20, .heavy))
+                VStack(spacing: 0) {
+                    ForEach(list, id: \.self) { p in
+                        HStack(spacing: 12) {
+                            Avatar(name: p.name ?? "", size: 38, email: p.email)
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(p.name ?? "").font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                                if let at = p.at { Text(Fmt.stamp(iso: at)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft) }
+                            }
+                            Spacer(minLength: 8)
+                            if let c = p.choice, let o = item.options, o.indices.contains(c) { Text(o[c]).font(.pt(14, .semibold)).foregroundStyle(Palette.link).lineLimit(1).padding(.horizontal, 11).frame(height: 28).background(Palette.action.opacity(0.15), in: Capsule()) }
+                        }
+                        .padding(.horizontal, 14).padding(.vertical, 8)
+                    }
+                }
+                .padding(.vertical, 6).cardGround(24)
+            }
+        }
+    }
+
+    private func key(_ t: String, main: Bool, _ go: @escaping () -> Void) -> some View {
+        Button(action: go) {
+            Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(t).font(.pt(17, .semibold)) } }
+                .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
+        }
+        .buttonStyle(PressStyle()).disabled(busy)
+    }
+
+    private func act(_ a: String) {
+        guard !busy else { return }
+        busy = true; Haptics.firm()
+        Task {
+            defer { busy = false }
+            struct R: Decodable { var reminded: Int? }
+            do {
+                let r: R = try await state.api.request("POST", "api/chat/ansagen", body: ["action": a, "id": item.id])
+                Haptics.notify(.success)
+                await changed()
+                if a == "erinnern" { withAnimation(.schifta) { note = r.reminded == 1 ? T("1 Person erinnert.") : T("%d Personen erinnert.", r.reminded ?? 0) } } else { dismiss() }
+            } catch { withAnimation(.schifta) { note = state.handle(error) }; Haptics.notify(.error) }
+        }
+    }
+}
+
+// MARK: - Schreiben
+
+struct AnnounceSheet: View {
+    @EnvironmentObject private var state: AppState
+    @Environment(\.dismiss) private var dismiss
+    let sites: [AnnData.Site]
+    let people: [AnnData.Mate]
+    let sent: () async -> Void
+
+    private enum To: Int { case all, sites, people }
+    @State private var title = ""
+    @State private var text = ""
+    @State private var to: To = .all
+    @State private var pickedSites: Set<String> = []
+    @State private var pickedPeople: Set<String> = []
+    @State private var important = false
+    @State private var options: [String] = []
+    @State private var later = false
+    @State private var when = Calendar.current.date(bySettingHour: 7, minute: 0, second: 0, of: Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()) ?? Date()
+    @State private var limited = false
+    @State private var until = Calendar.current.date(byAdding: .day, value: 7, to: Date()) ?? Date()
+    @State private var open = ""
+    @State private var busy = false
+    @State private var error: String?
+
+    private func trim(_ s: String) -> String { s.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var answers: [String] { options.map(trim).filter { !$0.isEmpty } }
+    private var ready: Bool { !trim(text).isEmpty && (to != .sites || !pickedSites.isEmpty) && (to != .people || !pickedPeople.isEmpty) && (options.isEmpty || answers.count >= 2) }
+    private var toText: String {
+        switch to {
+        case .all: return T("Alle im Team")
+        case .sites: return pickedSites.isEmpty ? T("Auswählen") : pickedSites.sorted().joined(separator: ", ")
+        case .people: return pickedPeople.isEmpty ? T("Auswählen") : people.filter { pickedPeople.contains($0.email) }.map { $0.name.components(separatedBy: " ").first ?? $0.name }.joined(separator: ", ")
+        }
+    }
+
+    var body: some View {
+        FormSheet(title: T("Neue Ansage"), button: later ? T("Planen") : T("Senden"), ready: ready, busy: busy, error: error, go: send) {
+            VStack(alignment: .leading, spacing: 4) {
+                TextField(T("Überschrift (wenn du magst)"), text: $title).font(.pt(20, .heavy)).foregroundStyle(Palette.ink)
+                TextField(T("Was müssen alle wissen?"), text: $text, axis: .vertical).lineLimit(3...10).font(.pt(17, .medium)).foregroundStyle(Palette.ink)
+            }
+            .padding(18).background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            FormCard {
+                FormRow(id: "to", symbol: "person.2.fill", title: T("An"), value: toText, missing: to != .all && pickedSites.isEmpty && pickedPeople.isEmpty, open: $open) { audience }
+                FormRow(id: "ask", symbol: "checklist", title: T("Antworten"), value: answers.isEmpty ? T("Nur gelesen") : answers.joined(separator: " / "), open: $open) { asks }
+                FormRow(id: "when", symbol: "clock.fill", title: T("Wann"), value: later ? Fmt.dayShort(when) + ", " + Fmt.time(when) : T("Sofort"), open: $open) { timing }
+            }
+            Toggle(isOn: $important) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(T("Wichtig")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                    Text(T("Steht oben und erinnert nach einem Tag einmal von selbst.")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                }
+            }
+            .tint(Palette.switchOn)
+        }
+    }
+
+    private var audience: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            WrapRow(spacing: 8) {
+                PickChip(T("Alle"), on: to == .all) { to = .all }
+                if !sites.isEmpty { PickChip(T("Objekte"), on: to == .sites) { to = .sites } }
+                if !people.isEmpty { PickChip(T("Personen"), on: to == .people) { to = .people } }
+            }
+            if to == .sites {
+                WrapRow(spacing: 8) { ForEach(sites) { s in PickChip(s.name, on: pickedSites.contains(s.name)) { if pickedSites.remove(s.name) == nil { pickedSites.insert(s.name) } } } }
+            }
+            if to == .people {
+                WrapRow(spacing: 8) { ForEach(people) { p in PickChip(p.name, on: pickedPeople.contains(p.email)) { if pickedPeople.remove(p.email) == nil { pickedPeople.insert(p.email) } } } }
+            }
+        }
+    }
+
+    private var asks: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            WrapRow(spacing: 8) {
+                PickChip(T("Nur gelesen"), on: options.isEmpty) { options = [] }
+                preset([T("Ja"), T("Nein")])
+                preset([T("Ich kann"), T("Ich kann nicht")])
+                PickChip(T("Eigene"), on: !options.isEmpty && options != [T("Ja"), T("Nein")] && options != [T("Ich kann"), T("Ich kann nicht")]) { options = ["", ""] }
+            }
+            ForEach(options.indices, id: \.self) { i in
+                TextField(T("Antwort %d", i + 1), text: Binding(get: { options.indices.contains(i) ? options[i] : "" }, set: { if options.indices.contains(i) { options[i] = String($0.prefix(40)) } })).fieldStyle()
+            }
+            if !options.isEmpty, options.count < 4 {
+                Button { Haptics.tap(); withAnimation(.schifta) { options.append("") } } label: { Label(T("Weitere Antwort"), systemImage: "plus").font(.pt(15, .semibold)).foregroundStyle(Palette.link).frame(minHeight: 40) }.buttonStyle(PressStyle())
+            }
+        }
+    }
+    private func preset(_ o: [String]) -> some View { PickChip(o.joined(separator: " / "), on: options == o) { options = o } }
+
+    private var timing: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            WrapRow(spacing: 8) {
+                PickChip(T("Sofort"), on: !later) { later = false }
+                PickChip(T("Später"), on: later) { later = true }
+            }
+            if later { DatePicker(T("Senden am"), selection: $when, in: Date()...(Calendar.current.date(byAdding: .day, value: 60, to: Date()) ?? Date())).font(.pt(17, .medium)) }
+            Toggle(isOn: $limited) { Text(T("Gilt nur bis")).font(.pt(17, .medium)).foregroundStyle(Palette.ink) }.tint(Palette.switchOn)
+            if limited { DatePicker(T("Letzter Tag"), selection: $until, in: Date()..., displayedComponents: .date).font(.pt(17, .medium)) }
+        }
+        .environment(\.locale, Locale(identifier: L10n.shared.localeIdentifier))
+    }
 
     private func send() {
-        let text = String(trimmed.prefix(2000))
-        guard !text.isEmpty, !sending else { return }
-        sending = true
+        guard ready, !busy else { return }
+        busy = true; error = nil
+        var body: [String: Any] = ["action": "neu", "body": trim(text), "title": trim(title), "important": important]
+        if to == .sites { body["sites"] = Array(pickedSites) }
+        if to == .people { body["people"] = Array(pickedPeople) }
+        if !answers.isEmpty { body["options"] = answers }
+        if later { body["publishAt"] = ISO8601DateFormatter().string(from: when) }
+        if limited { body["until"] = Fmt.dayKey(until) }
+        let out = body
         Task {
+            defer { busy = false }
             do {
-                _ = try await state.api.raw("POST", "api/chat", body: ["broadcast": true, "body": text])
+                _ = try await state.api.raw("POST", "api/chat/ansagen", body: out)
                 Haptics.notify(.success)
-                draft = ""
-                await load()
-            } catch {
-                // Der Text bleibt im Feld stehen.
-                state.notice = state.handle(error)
-            }
-            sending = false
+                await sent()
+                dismiss()
+            } catch { self.error = state.handle(error); Haptics.notify(.error) }
         }
     }
 }

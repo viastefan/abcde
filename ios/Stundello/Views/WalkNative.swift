@@ -6,7 +6,7 @@ import SwiftUI
 // jeder Punkt ist eine Nadel daran. Foto, kurzer Satz, weiter. `GET/POST/PATCH /api/walkthroughs`.
 
 struct WalkItem: Decodable, Identifiable, Equatable {
-    struct Entry: Decodable, Identifiable, Equatable { var id: String; var note: String; var category: String; var photoUrl: String?; var at: String? }
+    struct Entry: Decodable, Identifiable, Equatable { var id: String; var note: String; var category: String; var photoUrl: String?; var at: String?; var room: String?; var prio: Int? }
     struct Report: Decodable, Equatable { struct Counts: Decodable, Equatable { var ok: Int?; var mangel: Int?; var dringend: Int? }; var summary: String?; var counts: Counts? }
     var id: String
     var title: String
@@ -39,6 +39,8 @@ struct WalkNativeView: View {
     @State private var report: WalkItem?
     @State private var askStop = false
     @State private var askEnd = false
+    /// Räume des gewählten Objekts nach Priorität: sie geben den Weg vor (Stefan, 26.12.2026, 11:57).
+    @StateObject private var plan = RoomsModel()
 
     private struct R: Decodable { var walks: LossyList<WalkItem>? }
     private struct One: Decodable { var walk: WalkItem }
@@ -134,11 +136,13 @@ struct WalkNativeView: View {
                     }
                     .padding(.horizontal, -22)
                 }
+                if !site.isEmpty, plan.site == site, !plan.rooms.isEmpty { WalkPath(rooms: plan.rooms, seen: [], now: nil).transition(.opacity) }
                 PrimaryButton(title: T("Losgehen"), isLoading: busy, isEnabled: !site.isEmpty) { begin() }
             }
         }
         .padding(22)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .cardGround(26).environment(\.onCard, true)
+        .task(id: running?.title ?? site) { let s = running?.title ?? site; if !s.isEmpty { plan.info = nil; plan.rooms = []; await plan.load(s) } }
     }
 
     private func side(_ title: String, danger: Bool, go: @escaping () -> Void) -> some View {
@@ -245,6 +249,11 @@ struct WalkLiveView: View {
     @State private var error: String?
     @FocusState private var typing: Bool
     private struct One: Decodable { var walk: WalkItem }
+    @StateObject private var plan = RoomsModel()
+    /// Der Raum, in dem man gerade steht. Ohne Räume am Objekt bleibt alles wie früher.
+    @State private var room: String?
+    private var seen: Set<String> { Set(walk.entries.compactMap { $0.room?.lowercased() }) }
+    private var missing: [RoomItem] { plan.rooms.filter { !seen.contains($0.name.lowercased()) } }
 
     private var canAdd: Bool { shot != nil || !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -275,6 +284,13 @@ struct WalkLiveView: View {
             Button(T("Später weitermachen")) { dismiss() }
             Button(T("Rundgang verwerfen"), role: .destructive) { drop() }
             Button(T("Weitergehen"), role: .cancel) {}
+        } message: {
+            // Wer etwas ausgelassen hat, erfährt es vor dem Bericht, das Wichtigste zuerst.
+            if !missing.isEmpty, !walk.entries.isEmpty { Text(T("Noch nicht angesehen: %@", missing.prefix(4).map(\.name).joined(separator: ", "))) }
+        }
+        .task {
+            await plan.load(walk.title)
+            withAnimation(.schifta) { room = missing.first?.name }
         }
         .interactiveDismissDisabled()
     }
@@ -303,6 +319,9 @@ struct WalkLiveView: View {
 
     private var composer: some View {
         VStack(spacing: 12) {
+            if !plan.rooms.isEmpty {
+                WalkPath(rooms: plan.rooms, seen: seen, now: room) { r in Haptics.select(); withAnimation(.schifta) { room = room == r.name ? nil : r.name } }
+            }
             HStack(spacing: 8) {
                 ForEach(WalkGrade.allCases) { g in
                     Button { Haptics.select(); withAnimation(.snappy(duration: 0.25)) { grade = g } } label: {
@@ -352,10 +371,14 @@ struct WalkLiveView: View {
             var body: [String: Any] = ["id": walk.id, "action": "addEntry", "note": text.isEmpty ? grade.title : text, "category": grade.rawValue]
             if let image, let u = PhotoEncoder.dataURL(from: image, maxSide: 1280) { body["photo"] = u }
             if let p = await state.location.currentPoint() { body["geo"] = p }
+            if let room, let i = plan.rooms.firstIndex(where: { $0.name == room }) { body["room"] = room; body["prio"] = min(i, 5) }
             do {
                 let r: One = try await state.api.request("PATCH", "api/walkthroughs", body: body)
                 Haptics.notify(.success)
+                // War hier alles in Ordnung, geht es von selbst zum nächsten offenen Raum. Bei einem Mangel bleibt man, oft folgt noch einer.
+                let onward = grade == .ok
                 withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { walk = r.walk; note = ""; shot = nil; grade = .ok }
+                if onward, room != nil, let next = missing.first { withAnimation(.schifta) { room = next.name } }
                 typing = false
             } catch { self.error = state.handle(error); Haptics.notify(.error) }
             busy = false
@@ -391,6 +414,39 @@ struct WalkLiveView: View {
     }
 }
 
+/// Der Weg durchs Objekt nach Priorität: A zuerst. Ein Haken heißt gesehen, der gefüllte Raum ist der jetzige.
+struct WalkPath: View {
+    let rooms: [RoomItem]
+    let seen: Set<String>
+    let now: String?
+    var pick: ((RoomItem) -> Void)? = nil
+    var body: some View {
+        ScrollViewReader { reader in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(Array(rooms.enumerated()), id: \.element.id) { i, r in
+                        let done = seen.contains(r.name.lowercased()), here = now == r.name
+                        Button { pick?(r) } label: {
+                            HStack(spacing: 7) {
+                                if done { Image(systemName: "checkmark").font(.mark(11, .heavy)).foregroundStyle(here ? Palette.startGlyph : Palette.link).frame(width: 24, height: 24) }
+                                else { PrioTag(index: i, size: 24) }
+                                Text(r.name).font(.pt(15, .medium)).foregroundStyle(here ? Palette.startGlyph : done ? Palette.soft : Palette.ink).lineLimit(1).fixedSize()
+                            }
+                            .padding(.leading, 7).padding(.trailing, 13).frame(height: 38)
+                            .background(here ? Palette.action : Palette.fill, in: Capsule()).contentShape(Capsule())
+                        }
+                        .buttonStyle(PressStyle()).disabled(pick == nil).id(r.name)
+                        .accessibilityLabel(r.name + ", " + T("Priorität %@", RoomPriority.letter(i)) + (done ? ", " + T("angesehen") : ""))
+                        .accessibilityAddTraits(here ? .isSelected : [])
+                    }
+                }
+            }
+            .scrollClipDisabled()
+            .onChange(of: now) { _, n in if let n { withAnimation(.schifta) { reader.scrollTo(n, anchor: .leading) } } }
+        }
+    }
+}
+
 struct WalkEntryCard: View {
     let entry: WalkItem.Entry
     var body: some View {
@@ -403,9 +459,10 @@ struct WalkEntryCard: View {
                 Image(systemName: g.symbol).font(.mark(14, .heavy)).foregroundStyle(.white).frame(width: 34, height: 34).background(Color(hex: g.hex), in: Circle()).accessibilityLabel(g.title)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.note).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                    Text(T("%@ Uhr", Fmt.time(iso: entry.at))).font(Typo.small).foregroundStyle(Palette.soft)
+                    Text([entry.room, T("%@ Uhr", Fmt.time(iso: entry.at))].compactMap { $0 }.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft)
                 }
                 Spacer(minLength: 0)
+                if let p = entry.prio { PrioTag(index: p, size: 28) }
             }
             .padding(16)
         }
@@ -472,7 +529,7 @@ struct WalkReportSheet: View {
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
         }
-        .background(Palette.paper)
+        .sheetGround()
         .scrollDismissesKeyboard(.interactively)
     }
 
@@ -602,6 +659,8 @@ struct HouseScene: UIViewRepresentable {
         let night = scheme == .dark
         let ink = UIColor(hex: 0x0A132A)
         let W = Self.W, H = Self.H, D = Self.D
+        // Ruhiges Steingrau mit einem Hauch der Objektfarbe, wie die übrigen Figuren (Stefan, 26.12.2026, 11:58).
+        let color = self.color.mixed(with: UIColor(hex: night ? 0x7D8FA8 : 0x98A5B3), 0.78)
         let wall = material(color.mixed(with: .white, 0.34)), trim = material(color.mixed(with: .white, 0.84))
         let dark = material(color.mixed(with: ink, 0.3)), base = material(color.mixed(with: ink, 0.14)), flat = material(color.mixed(with: ink, 0.12))
         let glass = material(color.mixed(with: .white, 0.72))
@@ -652,7 +711,7 @@ struct HouseScene: UIViewRepresentable {
         }
         box(0.86, 0.07, 0.42, 0.03, dark, 0, 0.82, front + 0.18, in: node)
         box(0.74, 0.07, 0.4, 0.03, trim, 0, 0.035, front + 0.2, in: node)
-        let leaf = material(night ? color.mixed(with: ink, 0.1) : color.mixed(with: UIColor(hex: 0xB9D4EF), 0.55))
+        let leaf = material(night ? color.mixed(with: ink, 0.1) : color.mixed(with: UIColor(hex: 0xD5DADE), 0.55))
         let bushes: [(Float, Float, Float)] = [(-1.1, 0.32, 0.2), (-0.8, 0.38, 0.14), (1.12, 0.32, 0.18), (0.84, 0.4, 0.13)]
         for (x, z, r) in bushes {
             let ball = SCNSphere(radius: CGFloat(r))
@@ -663,24 +722,32 @@ struct HouseScene: UIViewRepresentable {
             node.addChildNode(n)
         }
 
-        // Podest (Stefan, 26.12.2026, 08:44: „sichtbarer, 3D"): zwei runde Stufen mit weicher Kante, die untere kräftiger.
-        node.addChildNode(step(radius: 2.12, height: 0.16, top: 0, tone: night ? color.mixed(with: ink, 0.62) : color.mixed(with: .white, 0.72)))
-        node.addChildNode(step(radius: 2.45, height: 0.24, top: -0.16, tone: night ? color.mixed(with: ink, 0.76) : color.mixed(with: .white, 0.44)))
+        // Kein Podest mehr (Stefan, 26.12.2026, 12:18): ein weicher Schatten setzt das Haus direkt in die Seite.
+        let floor = SCNPlane(width: 5.0, height: 4.2), shade = SCNMaterial()
+        shade.lightingModel = .constant
+        shade.diffuse.contents = Self.shadow(night)
+        shade.writesToDepthBuffer = false
+        shade.isDoubleSided = true
+        floor.materials = [shade]
+        let ground = SCNNode(geometry: floor)
+        ground.eulerAngles.x = -Float.pi / 2
+        ground.position.y = -0.005
+        ground.castsShadow = false
+        node.addChildNode(ground)
         return node
     }
 
-    /// Eine runde Stufe mit abgerundeter Kante; `top` ist die Höhe ihrer Oberseite.
-    private func step(radius: CGFloat, height: CGFloat, top: Float, tone: UIColor) -> SCNNode {
-        let path = UIBezierPath(ovalIn: CGRect(x: -radius, y: -radius, width: radius * 2, height: radius * 2))
-        path.flatness = 0.004
-        let disc = SCNShape(path: path, extrusionDepth: height)
-        disc.chamferRadius = 0.05
-        let side = material(tone.mixed(with: .black, 0.1))
-        disc.materials = [material(tone), side, side, material(tone.mixed(with: .white, 0.25)), side]
-        let n = SCNNode(geometry: disc)
-        n.eulerAngles.x = -Float.pi / 2
-        n.position = SCNVector3(x: 0, y: top - Float(height) / 2, z: 0)
-        return n
+    private static func shadow(_ night: Bool) -> UIImage {
+        let side: CGFloat = 256, c = CGPoint(x: side / 2, y: side / 2)
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { ctx in
+            let steps = 10, strong: CGFloat = night ? 0.6 : 0.26
+            let colors = (0...steps).map { i -> CGColor in
+                UIColor(hex: night ? 0x000000 : 0x46505C).withAlphaComponent(strong * pow(1 - CGFloat(i) / CGFloat(steps), 1.5)).cgColor
+            }
+            let spots = (0...steps).map { CGFloat($0) / CGFloat(steps) }
+            guard let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray, locations: spots) else { return }
+            ctx.cgContext.drawRadialGradient(g, startCenter: c, startRadius: 0, endCenter: c, endRadius: side / 2, options: [])
+        }
     }
 
     private func pin(_ i: Int, _ g: WalkGrade) -> SCNNode {

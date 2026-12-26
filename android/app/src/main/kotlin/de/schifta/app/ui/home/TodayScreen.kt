@@ -1,6 +1,7 @@
 package de.schifta.app.ui.home
 
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
@@ -86,6 +87,10 @@ import de.schifta.app.ui.components.StatusDot
 import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.aven.AvenBar
 import de.schifta.app.ui.theme.Schifta
+import de.schifta.app.ui.theme.Spark
+import de.schifta.app.ui.components.Tile
+import androidx.compose.ui.platform.LocalDensity
+import de.schifta.app.ui.theme.cardGround
 import de.schifta.app.ui.web.Area
 import kotlinx.coroutines.delay
 import java.util.Locale
@@ -98,7 +103,7 @@ fun appLocale(): Locale =
 
 /** Kopf wie auf dem iPhone: Profilbild links (öffnet „Mehr"), Firma, Glocke rechts, darunter der Satz des Tages. */
 @Composable
-fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Unit, onInbox: () -> Unit, onAven: (() -> Unit)? = null) {
+fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Unit, onInbox: () -> Unit, onAven: (() -> Unit)? = null, plus: (@Composable () -> Unit)? = null) {
     val c = Schifta.colors
     val locale = appLocale()
     val name = profile.me?.name.orEmpty()
@@ -131,6 +136,7 @@ fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Un
                 val news = inbox?.unread ?: 0
                 if (news > 0) CountBadge(news, Modifier.align(Alignment.TopEnd))
             }
+            plus?.invoke()
         }
         VSpace(18.dp)
         // Ein Satz, vorn kräftig, hinten grau: „Guten Abend Petra, volles Haus, guter Tag."
@@ -144,7 +150,7 @@ fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Un
                 append("👋 $strong")
                 if (soft.isNotEmpty()) withStyle(SpanStyle(color = c.soft)) { append("\n$soft") }
             },
-            style = MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp, lineHeight = 36.sp),
+            style = MaterialTheme.typography.headlineLarge.copy(fontSize = 28.sp, lineHeight = 34.sp),
             color = c.ink,
             modifier = Modifier.semantics { heading() },
         )
@@ -152,26 +158,29 @@ fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Un
     }
 }
 
-/** Schnellzugriff wie auf dem iPhone (26.12.2026): je zwei weiße Kacheln nebeneinander, alle gleich groß. */
+/** Die Farbe eines Bereichs auf den Kacheln, wie im Schnellzugriff des iPhones. */
+private fun spark(area: Area): Spark = when (area) {
+    Area.WALK, Area.PLANNING, Area.ABSENCES -> Spark.BLUE
+    Area.MATERIALS, Area.INSPECTIONS, Area.DEVICES -> Spark.TEAL
+    Area.INCIDENTS, Area.SPECIAL -> Spark.ORANGE
+    Area.COMPLAINTS, Area.PROGRESS -> Spark.PINK
+    Area.FORMS, Area.CONTRACTS, Area.LEARN -> Spark.VIOLET
+    Area.OBJECTS, Area.KEYS, Area.EARNINGS, Area.INVOICES -> Spark.AMBER
+    else -> Spark.SLATE
+}
+
+/** Schnellzugriff wie auf dem iPhone (26.12.2026, 11:15): drei weiße Kacheln nebeneinander, oben ein farbiger Strich, darunter der Name. */
 @Composable
 fun QuickAccess(areas: List<Area>, onArea: (Area) -> Unit) {
-    val c = Schifta.colors
     SectionTitle(stringResource(R.string.quick_access))
     VSpace(12.dp)
+    // Bei großer Schrift nur zwei, damit kein Name abgeschnitten wird.
+    val across = if (LocalDensity.current.fontScale > 1.15f || LocalConfiguration.current.screenWidthDp < 350) 2 else 3
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        areas.chunked(2).forEach { pair ->
+        areas.chunked(across).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                pair.forEach { area ->
-                    Row(
-                        Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(c.card).clickable(role = Role.Button) { onArea(area) }.heightIn(min = 50.dp).padding(horizontal = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Image(painterResource(area.icon), contentDescription = null, modifier = Modifier.size(24.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(area.title), style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                row.forEach { area -> Tile(area.icon, stringResource(area.title), spark(area), { onArea(area) }, Modifier.weight(1f)) }
+                repeat(across - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -190,7 +199,7 @@ fun TasksPeek(vm: MainViewModel, isLead: Boolean, onTasks: () -> Unit) {
     SectionTitle(stringResource(R.string.tab_tasks))
     VSpace(12.dp)
     // Zeilen in einer weißen Karte: Bild des Objekts, Titel einzeilig, wie viel davon erledigt ist.
-    Column(Modifier.fillMaxWidth().clip(CardShape).background(c.card).padding(vertical = 6.dp)) {
+    Column(Modifier.fillMaxWidth().cardGround(CardShape).padding(vertical = 6.dp)) {
         open.take(3).forEach { t ->
             Row(
                 Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onTasks).heightIn(min = 54.dp).padding(horizontal = 14.dp, vertical = 8.dp),
@@ -213,7 +222,7 @@ fun TasksPeek(vm: MainViewModel, isLead: Boolean, onTasks: () -> Unit) {
 /** „Heute" für Mitarbeitende, Reihenfolge wie auf dem iPhone: Schicht, Aufgaben, Schnellzugriff. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Unit, onInbox: () -> Unit, onTasks: () -> Unit, onArea: (Area) -> Unit, onAven: () -> Unit) {
+fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Unit, onInbox: () -> Unit, onTasks: () -> Unit, onArea: (Area) -> Unit, onAven: () -> Unit, onPlan: () -> Unit, plus: @Composable () -> Unit) {
     val loading by vm.shifts.loading.collectAsStateWithLifecycle()
     var pulled by remember { mutableStateOf(false) }
     if (!loading) pulled = false
@@ -238,10 +247,10 @@ fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> U
                 .padding(horizontal = ScreenPadding)
                 .padding(top = 12.dp, bottom = 32.dp),
         ) {
-            HomeHeader(vm, profile, onSettings, onInbox)
+            HomeHeader(vm, profile, onSettings, onInbox, plus = plus)
             VSpace(18.dp)
             var dayDone by rememberSaveable { mutableStateOf(false) }
-            ShiftSection(vm, onSpecial = { onArea(Area.SPECIAL) }, onRooms = { onArea(Area.OBJECTS) }, onTasks = onTasks, onDayDone = { dayDone = it })
+            ShiftSection(vm, onSpecial = { onArea(Area.SPECIAL) }, onRooms = { onArea(Area.OBJECTS) }, onTasks = onTasks, onPlan = onPlan, onDayDone = { dayDone = it })
             AvenBar(onAven, Modifier.padding(top = 10.dp))
             VSpace(28.dp)
             // Ist alles erledigt, steht die Zahl der offenen Aufgaben schon in der Tageskarte.
@@ -260,7 +269,7 @@ fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> U
  * genutzt („Meine Schicht").
  */
 @Composable
-fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: (() -> Unit)? = null, onRooms: (() -> Unit)? = null, onTasks: () -> Unit = {}, onDayDone: (Boolean) -> Unit = {}) {
+fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: (() -> Unit)? = null, onRooms: (() -> Unit)? = null, onTasks: () -> Unit = {}, onPlan: (() -> Unit)? = null, onDayDone: (Boolean) -> Unit = {}) {
     val c = Schifta.colors
     val shifts by vm.shifts.data.collectAsStateWithLifecycle()
     val company by vm.company.data.collectAsStateWithLifecycle()
@@ -305,7 +314,9 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     // Was als Nächstes dran ist: selbst gewählt, sonst der Plan von heute, sonst das letzte Objekt.
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
     val clock = Fmt.time(java.time.Instant.ofEpochMilli(ServerClock.now()).toString())
-    val next = (openToday.firstOrNull { it.endTime.isNullOrBlank() || it.endTime < it.startTime || it.endTime > clock } ?: openToday.firstOrNull()).takeIf { picked == null || picked !in siteNames }
+    // Eine andere Schicht angetippt: sie rückt in die große Karte nach oben, der Rest darunter (wie auf dem iPhone, 26.12.2026, 10:14).
+    var opened by rememberSaveable { mutableStateOf<String?>(null) }
+    val next = (openToday.firstOrNull { it.id == opened } ?: openToday.firstOrNull { it.endTime.isNullOrBlank() || it.endTime < it.startTime || it.endTime > clock } ?: openToday.firstOrNull()).takeIf { picked == null || picked !in siteNames }
     val chosen = picked?.takeIf { it in siteNames } ?: next?.place ?: vm.settings.lastLabel?.takeIf { it in siteNames } ?: siteNames.singleOrNull()
     var pick by rememberSaveable { mutableStateOf(false) }
     // Alles für heute ist erledigt und nichts läuft mehr: dann steht die Zusammenfassung des Tages da.
@@ -340,8 +351,24 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     var askStart by rememberSaveable { mutableStateOf<String?>(null) }
     var locationBlocked by remember { mutableStateOf(false) }
     val start: (String) -> Unit = { site -> askStart = site }
+    // „Schicht starten" vom Sperrbildschirm: nur ein Objekt, das es wirklich gibt, der Name kommt von außen.
+    val wanted by vm.startWanted.collectAsStateWithLifecycle()
+    LaunchedEffect(wanted, ready) {
+        val name = wanted ?: return@LaunchedEffect
+        if (!ready) return@LaunchedEffect
+        vm.startAsked()
+        if (active == null) siteNames.firstOrNull { it.equals(name, ignoreCase = true) }?.let {
+            picked = it
+            start(it)
+        }
+    }
     var stopSheet by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(active?.id) { if (active != null) picked = null }
+    LaunchedEffect(active?.id) {
+        if (active != null) {
+            picked = null
+            opened = null
+        }
+    }
 
     if (shifts == null && error != null) {
         SoftCard {
@@ -352,13 +379,7 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     } else if (shifts == null || (active == null && company == null)) {
         SoftCard { LoadingBox() }
     } else {
-        SoftCard(padding = PaddingValues(9.dp)) {
-            if (!allDone) {
-                Column(Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 12.dp)) {
-                    Text(stringResource(R.string.tab_today), style = MaterialTheme.typography.headlineMedium, color = c.ink)
-                    Text(Fmt.dayLong(today, appLocale()), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1)
-                }
-            }
+        SoftCard(Modifier.animateContentSize(), padding = PaddingValues(if (allDone) 0.dp else 9.dp)) {
             when {
                 allDone -> DayDoneCard(doneToday, openTasks, onTasks, onPlace = if (siteNames.isNotEmpty()) ({ pick = true }) else null)
                 active != null -> ActiveCard(
@@ -368,6 +389,7 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
                     onResume = { vm.resumeShift(active.id) },
                     onStop = { stopSheet = true },
                     onSpecial = { onSpecial?.invoke() },
+                    onPlan = onPlan,
                 )
                 siteNames.isEmpty() -> NoSiteCard(onAddSite)
                 chosen != null -> NextShiftCard(
@@ -382,6 +404,8 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
                     // Gerade dran: Beginn erreicht, Ende noch nicht.
                     now = next != null && next.place.equals(chosen, ignoreCase = true) && next.startTime <= clock && (next.endTime.isNullOrBlank() || next.endTime < next.startTime || next.endTime > clock),
                     onPlace = if (siteNames.size > 1) ({ pick = true }) else null,
+                    onPlan = onPlan,
+                    onClose = if (opened != null && next?.id == opened) ({ opened = null }) else null,
                     onStart = { start(chosen) },
                 )
                 else -> PrimaryButton(stringResource(R.string.choose_site), { pick = true })
@@ -389,7 +413,15 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
             val rest = openToday.filter { it.id != next?.id || active != null }.filterNot { active != null && it.place.equals(active.label.orEmpty().trim(), ignoreCase = true) }
             rest.forEach { e ->
                 VSpace(10.dp)
-                PlanCard(e, onStart = if (active == null && !busy) ({ start(e.place) }) else null, plate = c.fill)
+                PlanCard(
+                    e,
+                    onStart = if (active == null && !busy) ({ start(e.place) }) else null,
+                    onOpen = if (active == null) ({
+                        picked = null
+                        opened = e.id
+                    }) else null,
+                    plate = c.fill,
+                )
             }
         }
     }

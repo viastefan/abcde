@@ -9,6 +9,10 @@
     <!-- Mikrofon nur für Sprachnachrichten im Chat: gefragt wird beim ersten Antippen, aufgenommen nur im Vordergrund. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
+    <!-- Countdown auf dem Sperrbildschirm: freiwillig, gefragt wird erst beim Einschalten in „Mehr". -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+
     <!-- Standort ist freiwillig: Geräte ohne GPS dürfen die App installieren. -->
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
@@ -75,6 +79,9 @@
                 <data android:scheme="schifta" android:host="auth" />
             </intent-filter>
         </activity>
+
+        <!-- Zeigt den Countdown zehn Minuten vor der Schicht. -->
+        <receiver android:name=".core.CountdownReceiver" android:exported="false" />
 
         <!-- PDF und Daten-Export teilen, ohne Speicher-Rechte. -->
         <provider

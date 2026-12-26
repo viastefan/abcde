@@ -22,7 +22,7 @@ import {
 } from "@/lib/types";
 import { holidaysOf } from "@/lib/holidays";
 import { berlinDateStr } from "@/lib/planist";
-import { termsFor } from "@/lib/terms";
+import { saveTerms, termsFor } from "@/lib/terms";
 import { ownWorkdays, vacationDates, vacationFor, type Vacation } from "@/lib/vacation";
 import { entriesAt } from "@/lib/workdata";
 
@@ -170,6 +170,11 @@ export async function PATCH(req: Request) {
     if (body.carry === true) target.vacationCarry = { year: Number(berlinDateStr(new Date()).slice(0, 4)), days: Math.round(days) };
     else target.vacationDays = Math.round(days);
     await saveUser(target);
+    // Steht im Vertragsstand der Person eine andere Zahl, zieht sie mit. Sonst bliebe die neue Angabe ohne Wirkung.
+    if (body.carry !== true) {
+      const terms = await termsFor(company.id, email, berlinDateStr(new Date())).catch(() => null);
+      if (terms && terms.vacationDays !== target.vacationDays) await saveTerms({ ...terms, vacationDays: Math.round(days) });
+    }
     await recordAudit({
       actorEmail: me.email,
       actorName: me.name,

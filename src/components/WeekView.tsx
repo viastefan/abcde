@@ -160,7 +160,7 @@ export default function WeekView({ shifts, top }: { shifts: Shift[]; top?: React
                       <span className="min-w-0 flex-1">
                         <b>{s.label || "Schicht"}</b>
                         <span>
-                          {timeLabel(s.startAt)} bis {s.endAt ? timeLabel(s.endAt) : "jetzt"}
+                          {s.endAt ? `${timeLabel(s.startAt)}–${timeLabel(s.endAt)}` : `Seit ${timeLabel(s.startAt)}`}
                           {s.lateEntry ? ", Nachtrag" : s.offline ? ", offline" : ""}
                           {isOverlong(s) ? ", läuft seit über 14 h" : ""}
                         </span>

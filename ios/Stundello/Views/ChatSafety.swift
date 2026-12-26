@@ -127,7 +127,7 @@ struct ChatReportSheet: View {
                 Text(text).font(Typo.body).foregroundStyle(Palette.soft).lineLimit(6)
             }
             .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            .cardGround()
             WrapRow(spacing: 8) {
                 ForEach(ChatSafety.reasons, id: \.self) { r in PickChip(ChatSafety.reason(r), on: reason == r) { reason = r } }
             }

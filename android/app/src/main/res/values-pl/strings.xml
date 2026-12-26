@@ -2,6 +2,9 @@
 <!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->
 <resources>
     <string name="welcome_claim">Zmiany, które po prostu działają.</string>
+    <string name="welcome_hello">Witaj w Stundello</string>
+    <string name="welcome_next">Dalej</string>
+    <string name="terms">Regulamin</string>
     <string name="site_photo">Zdjęcie obiektu</string>
     <string name="photo_take">Zrób zdjęcie</string>
     <string name="photo_pick">Z galerii</string>
@@ -108,7 +111,6 @@
     <string name="lw_allow">Zatwierdź lokalizację na żywo</string>
     <string name="day_done">Wszystko zrobione</string>
     <string name="day_reported">zgłoszono kierownictwu</string>
-    <string name="starts_in">Początek za %1$s</string>
     <string name="starts_now">Zaczyna się teraz</string>
     <string name="span_hm">%1$d godz. %2$d min</string>
     <string name="span_h">%1$d godz.</string>
@@ -388,4 +390,46 @@
     <string name="task_back">Zwróć</string>
     <string name="task_stars">%1$d z 5 gwiazdek</string>
     <string name="now_tag">Teraz</string>
+    <string name="plan_open">Otwórz kalendarz</string>
+    <string name="plan_view">Widok</string>
+    <string name="plan_list">Lista</string>
+    <string name="plan_week">Tydzień</string>
+    <string name="plan_month">Miesiąc</string>
+    <string name="plus_new">Nowe</string>
+    <string name="plus_nello">Porozmawiaj z Nello</string>
+    <string name="plus_nello_hint">Powiedz, co trzeba. Nello to wpisze.</string>
+    <string name="plus_nello_site">Dodaj z Nello</string>
+    <string name="plus_nello_site_hint">Wystarczy jedno zdanie lub zdjęcie.</string>
+    <string name="plus_site">Nowy obiekt</string>
+    <string name="plus_task">Zadanie</string>
+    <string name="plus_shift">Zaplanuj zmianę</string>
+    <string name="plus_invite">Zaproś</string>
+    <string name="plus_from">Przenieś z</string>
+    <string name="plus_import">Aplikacja, Excel</string>
+    <string name="plus_ai">Claude, ChatGPT</string>
+    <string name="invite_people">Zaproś pracowników</string>
+    <string name="invite_title">Twój zespół czeka</string>
+    <string name="invite_worker">Pracownik</string>
+    <string name="invite_admin">Admin</string>
+    <string name="invite_name">Imię i nazwisko</string>
+    <string name="invite_worker_text">Widzi swoje zmiany, zadania i czat.</string>
+    <string name="invite_admin_text">Zarządza z tobą obiektami, zespołem i czasem.</string>
+    <string name="invite_client_text">Widzi tylko swoje obiekty i kontrole.</string>
+    <string name="invite_send">Wyślij zaproszenie</string>
+    <string name="invite_without">Bez e-maila</string>
+    <string name="invite_share">Udostępnij link</string>
+    <string name="invite_share_hint">Na przykład przez WhatsApp lub SMS</string>
+    <string name="invite_sent">Zaproszenie wysłane</string>
+    <string name="invite_no_mail">E-mail nie został wysłany. Udostępnij link bezpośrednio.</string>
+    <string name="invite_mail_out">%1$s zaraz dostanie e-mail i dołączy po zalogowaniu.</string>
+    <string name="invite_done">Gotowe</string>
+    <string name="invite_more">Zaproś kolejną osobę</string>
+    <string name="team_two">%1$s i %2$s</string>
+    <string name="team_many">%1$s i jeszcze %2$d</string>
+    <string name="team_people">%1$d osób</string>
+    <string name="count_setting">Odliczanie na ekranie blokady</string>
+    <string name="count_soon">Zmiana zaraz się zacznie</string>
+    <string name="count_running">Zmiana trwa</string>
+    <string name="count_paused">Przerwa przy %1$s</string>
+    <string name="begins_in">Zaczyna się za</string>
 </resources>

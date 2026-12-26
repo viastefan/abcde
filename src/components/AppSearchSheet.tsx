@@ -175,7 +175,8 @@ export default function AppSearchSheet({
     };
     for (const t of targets) {
       const sc = score(words, `${t.label} ${t.words || ""}`, t.label);
-      if (!sc) continue;
+      // Manche Bereiche stehen bei den Zielen doppelt: jeder nur einmal.
+      if (!sc || out.some((h) => h.id === `${t.kind}-${t.key}`)) continue;
       out.push({
         id: `${t.kind}-${t.key}`,
         group: t.kind === "settings" ? "Einstellungen" : "Bereiche",

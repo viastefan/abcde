@@ -67,7 +67,7 @@ struct ImportSourceGrid: View {
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 14).frame(maxWidth: .infinity, minHeight: 58)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .cardGround(22)
                 }
                 .buttonStyle(PressStyle())
             }
@@ -788,7 +788,7 @@ struct ImportFlow: View {
             Image(systemName: "pencil").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .cardGround(22)
     }
 
     private func finish(_ d: ImportModel.Draft) -> some View {
@@ -831,7 +831,7 @@ struct ImportFlow: View {
                         .buttonStyle(PressStyle()).disabled(model.busy)
                     }
                 }
-                .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .padding(16).cardGround(26)
             }
             PrimaryButton(title: T("Fertig")) { dismiss() }
             Button { withAnimation(.schifta) { model.error = nil; model.consent = false; model.stage = .ways } } label: {

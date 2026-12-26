@@ -1,6 +1,6 @@
 # Stundello für Android: Google Play
 
-Stand: 17.12.2026. Dieses Dokument beschreibt, was die App wirklich tut, und was davon in die
+Stand: 26.12.2026. Dieses Dokument beschreibt, was die App wirklich tut, und was davon in die
 Play Console gehört. Am Ende steht ehrlich, was nicht geprüft werden konnte.
 
 ## 1. Eckdaten
@@ -28,8 +28,8 @@ Play Console gehört. Am Ende steht ehrlich, was nicht geprüft werden konnte.
 | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | ein einzelner Standort beim Start und beim Ende einer Schicht, dazu beim Rundgang und im Marktplatz, wenn man ihn dort nutzt | nur im Vordergrund, nur nach eigener Erklär-Seite und Zustimmung |
 | `RECORD_AUDIO` | Sprachnachricht im Chat aufnehmen (seit 22.12.2026) | nur im Vordergrund, gefragt beim ersten Antippen des Mikrofons; ohne Erlaubnis geht alles andere weiter |
 
-Offen vor der nächsten Einreichung: Im Formular „Datensicherheit" kommt „Audio: Sprachaufnahmen" dazu (erhoben, mit dem
-Konto verknüpft, Zweck App-Funktion), und die Datenschutzerklärung nennt die Sprachnachrichten.
+Im Formular „Datensicherheit" steht darum „Audio: Sprachaufnahmen" (Abschnitt 3), die Datenschutzerklärung nennt die
+Sprachnachrichten seit 26.12.2026.
 
 Nicht angefordert: Hintergrund-Standort, Kamera, Medien/Speicher, Kontakte, Benachrichtigungen,
 exakte Alarme, `QUERY_ALL_PACKAGES`. Fotos kommen über die Foto-Auswahl von Android (`PickVisualMedia`) oder
@@ -41,7 +41,7 @@ Grundlage sind die echten Datenflüsse der App (`core/ApiClient.kt`) und der API
 
 **Werden Daten erhoben oder geteilt?** Ja, erhoben. **Geteilt** im Sinne von Google (Weitergabe an Dritte
 zu deren eigenen Zwecken): nein. Die App enthält keine Werbe-, Analyse- oder Absturz-SDKs. Der Server
-läuft bei einem Hoster und verschickt Anmelde-Codes per E-Mail. Für freie Antworten von Aven geht die Frage mit
+läuft bei einem Hoster und verschickt Anmelde-Codes per E-Mail. Für freie Antworten von Nello geht die Frage mit
 den nötigen Firmendaten an Anthropic (USA), nur nach eigener Zustimmung in der App; das sind Auftragsverarbeiter
 („service providers“), die nach Googles Definition nicht als „Teilen“ zählen. Bitte gegen die
 Datenschutzerklärung prüfen (siehe Abschnitt 11).
@@ -59,11 +59,14 @@ Datenschutzerklärung prüfen (siehe Abschnitt 11).
 | Fotos und Videos → Fotos, Videos | Anhänge im Chat, Fotos zu Objekt, Gerät, Kontrolle, Schaden, Profilbild | ja | freiwillig | App-Funktion |
 | Dateien und Dokumente | Anhänge im Chat, Dokumente und Krankmeldungen, die jemand selbst hochlädt | ja | freiwillig | App-Funktion |
 | Finanzdaten → Andere Finanzdaten | Stundenlohn, Verdienst, Vertrag und Rechnungen der Firma | ja | Pflicht, wenn die Firma es nutzt | App-Funktion |
-| Gesundheit → Gesundheitsdaten | nur dass jemand krank ist und von wann bis wann; Foto der Krankmeldung, wenn selbst hochgeladen | ja | freiwillig | App-Funktion |
-| Nachrichten → Andere In-App-Nachrichten | Fragen an Aven, dazu Anhänge; mit Zustimmung an ein Sprachmodell von Anthropic | ja | freiwillig | App-Funktion |
+| Gesundheit → Gesundheitsdaten | dass jemand krank ist und von wann bis wann; Foto der Krankmeldung, wenn selbst hochgeladen; bei einer Unfallmeldung Verletzung und Versorgung. Geht nie an ein Sprachmodell: Nello liest Unfälle und Krankmeldungen mit festen Regeln auf unserem Server | ja | freiwillig | App-Funktion |
+| Audio → Sprachaufnahmen | Sprachnachrichten im Chat | ja | freiwillig | App-Funktion |
+| Persönliche Daten → Adresse, weitere Angaben | nur im Marktplatz und nur, wer dort Aufträge annimmt: Anschrift, Geburtsdatum, Gewerbe, Steuernummer, Versicherung | ja | freiwillig | App-Funktion (Auftrag und Rechnung zwischen Betrieb und Selbstständigen) |
+| App-Aktivität → Andere Aktionen | Abnahme von Aufgaben mit Sternen, Bewertungen im Marktplatz, Punkte | ja | freiwillig | App-Funktion |
+| Nachrichten → Andere In-App-Nachrichten | Fragen an Nello, dazu Anhänge; mit Zustimmung an ein Sprachmodell von Anthropic | ja | freiwillig | App-Funktion |
 | App-Aktivität → Andere von Nutzern erstellte Inhalte | Arbeitszeiten (Start, Pausen, Ende), Notiz und Zustand am Schichtende, abgehakte Aufgaben | ja | Pflicht für die Kernfunktion | App-Funktion |
 
-Nicht erhoben: Zahlungsdaten, Kontakte, Audio, Kalender des Handys, Web-Verlauf, Geräte-IDs oder Werbe-ID,
+Nicht erhoben: Zahlungsdaten, Kontakte, Kalender des Handys, Web-Verlauf, Geräte-IDs oder Werbe-ID,
 Diagnose- und Absturzdaten.
 
 Alle Daten sind mit dem Konto verknüpft („linked to the user“). Nichts davon dient Werbung oder Tracking.
@@ -113,15 +116,20 @@ Bereich, keine Fremden). Alles, was Google für Inhalte von Nutzern verlangt, is
 - **Blockieren:** lange auf eine Nachricht drücken. Wirkt in beide Richtungen, in Gruppen verschwindet die Person.
 - **Entfernen:** die Leitung löscht gemeldete Nachrichten für alle.
 
+**Marktplatz:** Hier treffen sich Menschen aus verschiedenen Betrieben. Darum gibt es auch dort beides: Jeder Auftrag und
+jede Person lässt sich melden (Meldung geht an das Stundello-Team, nicht an die gemeldete Seite) und blockieren (wirkt in beide
+Richtungen: Aufträge, Leute und Nachrichten verschwinden, Schreiben ist gesperrt). Code: `lib/market-safety.ts`,
+`api/market` (`report`, `block`), `components/MarketView.tsx`, in der App als eingebetteter Bereich.
+
 Bei der Einstufung „Nutzer können miteinander kommunizieren: ja“ angeben.
 
-## 6a. Antworten der KI (Aven)
+## 6a. Antworten der KI (Nello)
 
 Google verlangt bei KI-Inhalten einen Weg zum Melden in der App:
 
-- **Zustimmung vorab:** eigene Karte, nennt Anthropic als Empfänger. „Nicht jetzt“ lässt Aven mit festen Regeln antworten. Unter Mehr → Aven und KI jederzeit änderbar.
+- **Zustimmung vorab:** eigene Karte, nennt Anthropic als Empfänger. „Nicht jetzt“ lässt Nello mit festen Regeln antworten. Unter Mehr → Nello und KI jederzeit änderbar.
 - **Antwort melden:** unter jeder Antwort (`POST /api/ai/report`), landet beim Support.
-- **Nichts ohne Ja:** Aven schlägt Änderungen nur vor, ausgeführt wird erst nach dem Antippen.
+- **Nichts ohne Ja:** Nello schlägt Änderungen nur vor, ausgeführt wird erst nach dem Antippen.
 
 Im Formular „KI-generierte Inhalte“ angeben: ja, Text, mit Meldeweg.
 
@@ -165,7 +173,8 @@ Die Anleitung auf Englisch einreichen (die Prüfer lesen Englisch):
    Schlüssel ist nur der Upload-Schlüssel), das AAB in einen Test-Track laden.
 5. Vor dem ersten Upload: Release-Build auf einem echten Gerät durchspielen (Anmeldung, Schicht mit und ohne
    Standort, PDF, Sprache wechseln, Konto löschen), weil R8 Fehler erst dort zeigt.
-6. **Neue private Entwicklerkonten** (nach dem 13.11.2023 angelegt): vor der Freigabe für die Produktion
+6. **Unser Weg: Organisationskonto** (Entwicklername „Forma SI", D-U-N-S-Nummer vorhanden). Damit entfällt der geschlossene Test.
+   Nur zur Erinnerung: **Neue private Entwicklerkonten** (nach dem 13.11.2023 angelegt): vor der Freigabe für die Produktion
    verlangt Google einen **geschlossenen Test mit mindestens 12 Testern, die 14 Tage am Stück** angemeldet
    sind. Erst danach lässt sich der Produktionszugang beantragen. Für Organisationskonten gilt das nicht.
 7. Für die Store-Seite nötig: Icon (`store/icon-512.png`), Feature-Grafik (`store/feature-1024x500.png`), Bilder (`store/bilder/`),
@@ -214,4 +223,5 @@ Die Anleitung auf Englisch einreichen (die Prüfer lesen Englisch):
 - Polnische und russische Texte sind nicht von Muttersprachlern gelesen.
 - Push gibt es auf Android noch nicht (braucht ein Firebase-Projekt von Stefan).
 - Die Datenschutzerklärung muss ein Mensch gegen Abschnitt 3 lesen.
-- 12 Tester und 14 Tage für neue private Konten: vor dem Einreichen in der Play Console gegenlesen.
+- Die Angaben für den Marktplatz (Steuernummer, Geburtsdatum) einmal mit dem Formular „Datensicherheit" vergleichen, so wie es die
+  Play Console am Tag des Einreichens fragt.

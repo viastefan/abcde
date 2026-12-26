@@ -109,6 +109,19 @@ import de.schifta.app.ui.times.TimesheetPage
 import de.schifta.app.ui.web.Area
 import de.schifta.app.ui.web.AreaRow
 import de.schifta.app.ui.web.WebAreaPage
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import de.schifta.app.ui.admin.InviteSheet
+import de.schifta.app.ui.components.PlusMenu
+import de.schifta.app.ui.components.PlusTile
+import de.schifta.app.ui.theme.Spark
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
 fun SchiftaRoot(vm: MainViewModel) {
@@ -132,9 +145,9 @@ fun SchiftaRoot(vm: MainViewModel) {
             when (val s = session) {
                 SessionState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     // Start: das S steht ruhig, unten klein der Name, fast im Grund (wie auf dem iPhone).
-                    de.schifta.app.ui.components.LogoMark(112.dp)
+                    de.schifta.app.ui.components.SunkMark(112.dp)
                     androidx.compose.material3.Text(
-                        "STUNDELLO", color = if (c.isDark) androidx.compose.ui.graphics.Color(0xFF27325A) else androidx.compose.ui.graphics.Color(0xFFC9CED9),
+                        "STUNDELLO", color = if (c.isDark) androidx.compose.ui.graphics.Color(0xFF27325A) else androidx.compose.ui.graphics.Color(0xFFD2D2D2),
                         fontSize = 10.sp, letterSpacing = 3.2.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                         modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 40.dp),
                     )
@@ -199,7 +212,18 @@ private object Routes {
     fun area(area: Area) = "area/" + area.key
     const val CHAT = "chat/{email}"
     fun chat(email: String) = "chat/" + android.net.Uri.encode(email)
+    const val NEW = "neu/{kind}"
+    fun new(kind: New) = "neu/" + kind.name
     const val ANNOUNCEMENTS = "ansagen"
+}
+
+/** Was das Plus direkt anlegt: die Web-Seite öffnet dabei gleich ihr Formular (`neu=` in AppShell.tsx). */
+private enum class New(val title: Int, val query: String) {
+    SITE(R.string.plus_site, "ansicht=objekte&neu=project"),
+    TASK(R.string.plus_task, "section=tasks&neu=task"),
+    SHIFT(R.string.plus_shift, "tab=schedule&neu=shift"),
+    MATERIAL(R.string.area_materials, "section=materials"),
+    IMPORT(R.string.plus_import, "ansicht=objekte&neu=import"),
 }
 
 @Composable
@@ -250,6 +274,9 @@ private fun Pages(vm: MainViewModel, profile: ProfileResponse, demo: Boolean, na
         composable(Routes.CHAT, arguments = listOf(navArgument("email") { type = NavType.StringType })) { entry ->
             val email = entry.arguments?.getString("email").orEmpty()
             ChatThreadPage(vm, email = email, myEmail = me.email, onClose = close)
+        }
+        composable(Routes.NEW, arguments = listOf(navArgument("kind") { type = NavType.StringType })) { entry ->
+            New.entries.firstOrNull { it.name == entry.arguments?.getString("kind") }?.let { WebAreaPage(vm, stringResource(it.title), it.query, onClose = close) }
         }
         composable(Routes.ANNOUNCEMENTS) { AnnouncementsPage(vm, onClose = close) }
     }
@@ -314,6 +341,42 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
             else -> 0
         }
     }
+    // Das Plus oben rechts zeigt je Seite nur, was dort hingehört, dieselbe Auswahl wie auf dem iPhone.
+    var inviting by rememberSaveable { mutableStateOf(false) }
+    if (inviting) InviteSheet(vm) { inviting = false }
+    val company by vm.company.data.collectAsStateWithLifecycle()
+    val plus: @Composable (Tab) -> Unit = { place ->
+        val open: (New) -> Unit = { go(Routes.new(it)) }
+        val site = PlusTile(R.drawable.i3d_objekte, stringResource(R.string.plus_site), Spark.AMBER) { open(New.SITE) }
+        val task = PlusTile(R.drawable.i3d_aufgaben, stringResource(R.string.plus_task), Spark.PINK) { open(New.TASK) }
+        val shift = PlusTile(R.drawable.i3d_kalender, stringResource(R.string.plus_shift), Spark.BLUE) { open(New.SHIFT) }
+        val invite = PlusTile(R.drawable.ic_invite, stringResource(R.string.plus_invite), Spark.TEAL) { inviting = true }
+        val away = PlusTile(R.drawable.i3d_sanduhr, stringResource(R.string.area_absences), Spark.BLUE) { onArea(Area.ABSENCES) }
+        val material = PlusTile(R.drawable.i3d_putzmittel, stringResource(R.string.area_materials), Spark.TEAL) { onArea(Area.MATERIALS) }
+        val news = PlusTile(R.drawable.i3d_chat, stringResource(R.string.ann_title), Spark.VIOLET) { go(Routes.ANNOUNCEMENTS) }
+        val aven = { go(Routes.AVEN) }
+        val empty = company?.company?.sites.isNullOrEmpty()
+        if (place == Tab.SITES) {
+            PlusMenu(
+                stringResource(R.string.plus_nello_site), stringResource(R.string.plus_nello_site_hint), aven,
+                if (empty) listOf(site) else listOf(site, task, PlusTile(R.drawable.i3d_kontrolle, stringResource(R.string.area_inspections), Spark.TEAL) { onArea(Area.INSPECTIONS) }),
+                stringResource(R.string.plus_from),
+                listOf(
+                    PlusTile(R.drawable.ic_import, stringResource(R.string.plus_import), Spark.BLUE) { open(New.IMPORT) },
+                    PlusTile(R.drawable.ic_link, stringResource(R.string.plus_ai), Spark.VIOLET) { go(Routes.CONNECT) },
+                ),
+            )
+        } else {
+            val tiles = when {
+                !me.isLead -> if (place == Tab.PLAN) listOf(away) else listOf(away, material)
+                place == Tab.TEAM -> listOf(invite, away, news)
+                place == Tab.PLAN -> listOf(shift, away)
+                empty -> listOf(site, invite)
+                else -> listOf(task, shift, site, invite)
+            }
+            PlusMenu(stringResource(R.string.plus_nello), stringResource(R.string.plus_nello_hint), aven, tiles)
+        }
+    }
     // Jeder Reiter merkt sich, wie weit man gescrollt hat.
     val keep = rememberSaveableStateHolder()
 
@@ -335,14 +398,14 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
             keep.SaveableStateProvider(tab.name) {
                 when (tab) {
                     Tab.TODAY -> if (me.isLead) {
-                        OverviewScreen(vm, profile, onSettings = { show(Tab.MORE) }, onInbox = onInbox, onTasks = { go(Routes.TASKS) }, onArea = onArea, onChat = onChat, onAven = { go(Routes.AVEN) })
+                        OverviewScreen(vm, profile, onSettings = { show(Tab.MORE) }, onInbox = onInbox, onTasks = { go(Routes.TASKS) }, onArea = onArea, onChat = onChat, onAven = { go(Routes.AVEN) }, onPlan = { show(Tab.PLAN) }, plus = { plus(Tab.TODAY) })
                     } else {
-                        TodayScreen(vm, profile, onSettings = { show(Tab.MORE) }, onInbox = onInbox, onTasks = { show(Tab.TASKS) }, onArea = onArea, onAven = { go(Routes.AVEN) })
+                        TodayScreen(vm, profile, onSettings = { show(Tab.MORE) }, onInbox = onInbox, onTasks = { show(Tab.TASKS) }, onArea = onArea, onAven = { go(Routes.AVEN) }, onPlan = { show(Tab.PLAN) }, plus = { plus(Tab.TODAY) })
                     }
                     Tab.TASKS -> TasksScreen(vm, isLead = me.isLead)
-                    Tab.TEAM -> TeamScreen(vm, myEmail = me.email, onChat = onChat, onAnnouncements = { go(Routes.ANNOUNCEMENTS) })
-                    Tab.SITES -> SitesScreen(vm, onSite = { id -> go(Routes.site(id)) }, onAll = { onArea(Area.OBJECTS) })
-                    Tab.PLAN -> PlanScreen(vm)
+                    Tab.TEAM -> TeamScreen(vm, myEmail = me.email, onChat = onChat, onAnnouncements = { go(Routes.ANNOUNCEMENTS) }, onInvite = { inviting = true }, plus = { plus(Tab.TEAM) })
+                    Tab.SITES -> SitesScreen(vm, plus = { plus(Tab.SITES) }, onSite = { id -> go(Routes.site(id)) }, onAll = { onArea(Area.OBJECTS) }, onNew = { go(Routes.new(New.SITE)) })
+                    Tab.PLAN -> PlanScreen(vm, plus = { plus(Tab.PLAN) })
                     Tab.CHAT -> ChatListScreen(vm, isLead = me.isLead, onChat = onChat, onAnnouncements = { go(Routes.ANNOUNCEMENTS) })
                     Tab.MORE -> SettingsPage(vm, profile, demo, onClose = null, onTimes = { go(Routes.TIMES) }, onInbox = onInbox, onArea = onArea, onAven = { go(Routes.AVEN) }, onConnect = { go(Routes.CONNECT) })
                 }
@@ -353,14 +416,21 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
 }
 
 /**
- * Untere Leiste wie auf dem iPhone (26.12.2026): nur Zeichen, frei auf dem Grund, der gewählte Reiter mit leiser Kapsel.
- * Mit dem Finger über die Leiste wischen wechselt den Reiter. Den Namen liest TalkBack vor.
+ * Untere Leiste wie auf dem iPhone (26.12.2026, 12:07): nur Zeichen, frei auf dem Grund. Eine einzige helle Glas-Kapsel liegt
+ * hinter dem gewählten Reiter. Sie folgt dem Finger beim Wischen und rastet beim Loslassen ein, erst dann wechselt die Seite.
  */
 @Composable
 private fun ColumnScope.FlatBar(tabs: List<Tab>, tab: Tab, news: (Tab) -> Int, show: (Tab) -> Unit) {
     val c = Schifta.colors
     val haptic = LocalHapticFeedback.current
-    val now by rememberUpdatedState(tab)
+    val scope = rememberCoroutineScope()
+    val here = tabs.indexOf(tab).coerceAtLeast(0)
+    val spot = remember { Animatable(here.toFloat()) }
+    var held by remember { mutableStateOf<Int?>(null) }
+    val feel = spring<Float>(dampingRatio = 0.82f, stiffness = 420f)
+    val open by rememberUpdatedState(show)
+    LaunchedEffect(here) { if (held == null) spot.animateTo(here.toFloat(), feel) }
+    val lit = held ?: here
     Row(
         modifier = Modifier
             .align(Alignment.CenterHorizontally)
@@ -369,22 +439,46 @@ private fun ColumnScope.FlatBar(tabs: List<Tab>, tab: Tab, news: (Tab) -> Int, s
             .widthIn(max = 420.dp)
             .fillMaxWidth()
             .padding(horizontal = 14.dp)
+            .drawBehind {
+                val slot = size.width / tabs.size
+                val w = 60.dp.toPx().coerceAtMost(slot)
+                val h = 44.dp.toPx()
+                val at = Offset(slot * (spot.value + 0.5f) - w / 2, (size.height - h) / 2)
+                val r = CornerRadius(h / 2)
+                drawRoundRect(if (c.isDark) Color.White.copy(alpha = 0.09f) else Color.White, at, Size(w, h), r)
+                drawRoundRect(if (c.isDark) Color.White.copy(alpha = 0.12f) else c.edge, at, Size(w, h), r, style = Stroke(1.dp.toPx()))
+            }
             .pointerInput(tabs) {
-                detectHorizontalDragGestures { change, _ ->
-                    val i = (change.position.x / (size.width / tabs.size.toFloat())).toInt().coerceIn(0, tabs.lastIndex)
-                    if (tabs[i] != now) {
+                val last = tabs.lastIndex
+                fun at(x: Float) = (x / (size.width / tabs.size.toFloat()) - 0.5f).coerceIn(0f, last.toFloat())
+                val drop = {
+                    held?.let { i ->
+                        held = null
+                        open(tabs[i])
+                        scope.launch { spot.animateTo(i.toFloat(), feel) }
+                    }
+                    Unit
+                }
+                detectHorizontalDragGestures(
+                    onDragStart = { held = at(it.x).roundToInt() },
+                    onDragEnd = drop,
+                    onDragCancel = drop,
+                ) { change, _ ->
+                    val x = at(change.position.x)
+                    scope.launch { spot.animateTo(x, spring(dampingRatio = 1f, stiffness = 2_200f)) }
+                    val i = x.roundToInt()
+                    if (i != held) {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        show(tabs[i])
+                        held = i
                     }
                     change.consume()
                 }
             },
     ) {
-        tabs.forEach { item ->
-            val selected = tab == item
+        tabs.forEachIndexed { i, item ->
             val label = stringResource(item.label)
             val count = news(item)
-            val plate by animateColorAsState(if (selected) c.ink.copy(alpha = 0.08f) else c.ink.copy(alpha = 0f), label = "reiter")
+            val tint by animateColorAsState(if (i == lit) c.ink else c.soft, label = "reiter")
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -395,15 +489,14 @@ private fun ColumnScope.FlatBar(tabs: List<Tab>, tab: Tab, news: (Tab) -> Int, s
                         onClick = { show(item) },
                     )
                     .semantics {
-                        this.selected = selected
+                        this.selected = tab == item
                         contentDescription = label
                         if (count > 0) stateDescription = "$count"
                     }
                     .defaultMinSize(minHeight = 50.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Box(Modifier.size(width = 58.dp, height = 44.dp).clip(CircleShape).background(plate))
-                Icon(painterResource(item.icon), contentDescription = null, tint = if (selected) c.ink else c.soft, modifier = Modifier.size(24.dp))
+                Icon(painterResource(item.icon), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
                 if (count > 0) CountBadge(count, Modifier.offset(x = 13.dp, y = (-11).dp).clearAndSetSemantics { })
             }
         }

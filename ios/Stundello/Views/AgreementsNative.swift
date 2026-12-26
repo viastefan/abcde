@@ -122,7 +122,7 @@ struct AgreementSheet: View {
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) { if let a = item { bar(a, proxy) } }
         }
-        .background(Palette.paper)
+        .sheetGround()
         .interactiveDismissDisabled(signing || !busy.isEmpty)
         .quickLookPreview($file)
         .task { await load() }
@@ -132,7 +132,7 @@ struct AgreementSheet: View {
 
     @ViewBuilder private func read(_ a: AgreementItem, _ proxy: ScrollViewProxy) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(a.title).font(Typo.largeTitle).tracking(-0.7).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+            Text(a.title).sheetTitle()
             Text(T("%@ und %@", a.companyName, a.person.name) + (a.version > 1 ? ", " + T("Fassung %d", a.version) : "")).font(Typo.body).foregroundStyle(Palette.soft)
         }
         if a.status == "open" {
@@ -227,10 +227,10 @@ struct AgreementSheet: View {
     // MARK: Ändern
 
     @ViewBuilder private func edit(_ a: AgreementItem) -> some View {
-        Text(T("Was soll anders sein?")).font(Typo.largeTitle).tracking(-0.7).foregroundStyle(Palette.ink)
+        Text(T("Was soll anders sein?")).sheetTitle()
         AgreementAI(text: $draft, templateId: a.templateId)
         TextField(T("Text des Vertrags"), text: $draft, axis: .vertical).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(10...400)
-            .padding(20).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .padding(20).cardGround(26)
         TextField(T("Warum? Ein kurzer Satz dazu"), text: $why, axis: .vertical).fieldStyle()
     }
 
@@ -271,7 +271,7 @@ struct AgreementSheet: View {
         }
         .disabled(!busy.isEmpty)
         .padding(.horizontal, Metrics.pagePadding).padding(.top, 12).padding(.bottom, 8)
-        .background(Palette.paper)
+        .sheetGround()
     }
 
     private func quiet(_ t: String, red: Bool = false, _ go: @escaping () -> Void) -> some View {
@@ -392,7 +392,7 @@ struct AgreementNewSheet: View {
             TextField(T("Name des Vertrags"), text: $title).fieldStyle()
             AgreementAI(text: $text, templateId: templateId)
             TextField(T("Text des Vertrags"), text: $text, axis: .vertical).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(8...400)
-                .padding(20).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .padding(20).cardGround(26)
             if text.contains("____") { Text(T("Im Text sind noch Lücken. Füll sie aus, bevor du schickst.")).font(Typo.small).foregroundStyle(Palette.soft) }
         }
     }

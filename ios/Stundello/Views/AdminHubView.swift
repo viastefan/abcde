@@ -55,19 +55,23 @@ struct AdminHubView: View {
             VStack(alignment: .leading, spacing: 22) {
                 ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(group.0).font(Typo.section).foregroundStyle(Palette.ink)
-                        Card(padding: 8) {
+                        Text(group.0).sectionHead()
+                        // Zeichen, Schrift und Höhe wie die Zeilen in „Mehr" (Stefan, 26.12.2026, 10:52).
+                        Card(rows: true) {
                             VStack(spacing: 0) {
                                 ForEach(group.1) { row in
                                     NavigationLink { row.destination } label: {
-                                        HStack(spacing: 14) {
-                                            if row.icon == "brands" { BrandTrio() } else { Image(row.icon).resizable().scaledToFit().frame(width: 38, height: 38) }
-                                            Text(row.title).font(Typo.strong).foregroundStyle(Palette.ink)
-                                            Spacer(minLength: 0)
-                                            Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
+                                        if row.icon == "brands" {
+                                            HStack(spacing: 10) {
+                                                BrandTrio().scaleEffect(27 / 38).frame(width: 27, height: 27)
+                                                Text(row.title).font(Typo.row).foregroundStyle(Palette.ink)
+                                                Spacer(minLength: 8)
+                                                RowArrow()
+                                            }
+                                            .padding(.vertical, 12).padding(.horizontal, 12).contentShape(Rectangle())
+                                        } else {
+                                            RowLabel(symbol: "", title: row.title, showsChevron: true, image: row.icon).padding(.horizontal, 12)
                                         }
-                                        .padding(.horizontal, 12).frame(minHeight: 58)
-                                        .contentShape(Rectangle())
                                     }
                                     .buttonStyle(PressStyle())
                                 }

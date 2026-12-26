@@ -304,7 +304,7 @@ private struct ProfileContent: View {
                 Text(T("Die Karte oben ist die Vorschau: so sehen dich Team und Leitung, wenn sie auf dein Profil tippen.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, 2)
             }
             .padding(18)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .cardGround(26)
         }
         .padding(.bottom, 8)
     }
@@ -362,7 +362,7 @@ private struct ProfileContent: View {
             link("i3d-dokumente", T("Wissen"), .learn)
         }
         .padding(.vertical, 6)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
+        .cardGround().environment(\.onCard, true)
     }
 
     private func link(_ image: String, _ title: String, _ target: Place) -> some View {
@@ -380,12 +380,12 @@ private struct ProfileContent: View {
 
     private func section<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+            Text(title).sectionHead()
             content()
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
+        .cardGround().environment(\.onCard, true)
     }
 
     private func row(_ field: Field, _ label: String, _ hint: String, _ keys: UIKeyboardType, _ content: UITextContentType?) -> some View {

@@ -175,7 +175,7 @@ struct LoginView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollContentBackground(.hidden)
-            .background(Verlauf(veil: 0.55))
+            .background(Palette.page.ignoresSafeArea())
             .toolbar {
                 HeadItem(.topBarTrailing) {
                     Button {
@@ -264,22 +264,19 @@ private struct CodeBoxes: View {
     var body: some View {
         let digits = Array(code)
         HStack(spacing: 8) {
+            // Sechs gleich breite Felder ohne Rahmen; das nächste ist im Blau der App getönt (Stefan, 26.12.2026, 10:45).
             ForEach(0..<6, id: \.self) { i in
-                let next = active && i == min(digits.count, 5)
+                let next = active && !failed && i == min(digits.count, 5)
                 let filled = i < digits.count
+                // Zwei Dreiergruppen wie in der Mail: 123 456.
+                if i == 3 { Color.clear.frame(width: 2, height: 1) }
                 Text(filled ? String(digits[i]) : "")
                     .font(.pt(28, .heavy))
                     .monospacedDigit()
                     .foregroundStyle(failed ? Palette.danger : Palette.ink)
-                    .frame(maxWidth: .infinity, minHeight: 68)
-                    .background(failed ? Palette.danger.opacity(0.08) : (filled ? Palette.ink.opacity(0.07) : Palette.surface), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .strokeBorder(Palette.ink, lineWidth: next && !failed ? 2 : 0)
-                    }
-                    .scaleEffect(filled ? 1 : 0.97)
-                    // Zwei Dreiergruppen wie in der Mail: 123 456.
-                    .padding(.trailing, i == 2 ? 10 : 0)
+                    .frame(maxWidth: .infinity, minHeight: 62)
+                    .background(Palette.lift, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay { if failed || next { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(failed ? Palette.danger.opacity(0.10) : Palette.action.opacity(0.18)) } }
             }
         }
         .animation(.schifta, value: code)

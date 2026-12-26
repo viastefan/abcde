@@ -73,8 +73,8 @@ struct HomeObjectsSection: View {
 
     private func header(count: Int) -> some View {
         HStack {
-            Text(T("Objekte")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
-            Text("\(count)").font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.faint)
+            Text(T("Objekte")).sectionHead()
+            Text("\(count)").font(Typo.heading).monospacedDigit().foregroundStyle(Palette.faint)
             Spacer()
         }
     }
@@ -252,7 +252,7 @@ struct ObjectCardView: View {
             .padding(18)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
+        .cardGround().environment(\.onCard, true)
         .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
     }
 
@@ -285,9 +285,13 @@ struct ShiftMapPreview: View {
     var showsDistance = false
     /// Der Weg dorthin: kleine Taste neben der Adresse. Ohne Ziel fehlt sie.
     var onRoute: (() -> Void)? = nil
+    /// „Ort ändern" steht rechts neben der Adresse.
+    var onPlace: (() -> Void)? = nil
     @EnvironmentObject private var state: AppState
     @Environment(\.scenePhase) private var scenePhase
     @State private var here: CLLocation?
+    /// Straße und Ort aus den Koordinaten, wenn am Objekt keine Adresse steht.
+    @State private var found: String?
     @State private var fullscreen = false
     @State private var position: MapCameraPosition = .automatic
 
@@ -311,6 +315,25 @@ struct ShiftMapPreview: View {
     private var initial: MapCameraPosition {
         if let c = coordinate { return .region(MKCoordinateRegion(center: c, latitudinalMeters: 450, longitudinalMeters: 450)) }
         return .userLocation(fallback: .automatic)
+    }
+
+    private var line: String? {
+        if let p = site?.addressParts { return p.town.isEmpty ? p.street : p.street + ", " + p.town }
+        return found
+    }
+    private static var places: [String: String] = [:]
+    /// Nur wenn keine Adresse hinterlegt ist: Straße und Ort zu den Koordinaten, einmal je Objekt.
+    private func findPlace() async {
+        found = nil
+        guard site?.addressParts == nil, let c = coordinate else { return }
+        let key = String(format: "%.4f|%.4f", c.latitude, c.longitude)
+        if let known = Self.places[key] { found = known; return }
+        guard let p = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: c.latitude, longitude: c.longitude)).first else { return }
+        let street = [p.thoroughfare, p.subThoroughfare].compactMap { $0 }.joined(separator: " ")
+        let text = [street, p.locality ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+        guard !text.isEmpty, !Task.isCancelled else { return }
+        Self.places[key] = text
+        withAnimation(.schifta) { found = text }
     }
 
     private func map(full: Bool) -> some View {
@@ -364,22 +387,31 @@ struct ShiftMapPreview: View {
                             .transition(.opacity)
                     }
                 }
-            // Straße und Ort in zwei Zeilen, nie abgeschnitten (Stefan, 26.12.2026, 10:16: „Altstadt 12, 840…"), rechts die Route.
-            if let parts = site?.addressParts {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(parts.street).font(.pt(16, .bold)).foregroundStyle(Palette.ink)
-                        if !parts.town.isEmpty { Text(parts.town).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
+            // Die Adresse klein, daneben die Route, alles in einer Zeile unter der Karte (Stefan, 26.12.2026, 11:21).
+            if line != nil || onRoute != nil || onPlace != nil {
+                HStack(spacing: 10) {
+                    if let line {
+                        HStack(spacing: 6) {
+                            Image(systemName: "mappin.and.ellipse").font(.mark(13, .semibold))
+                            Text(line).font(.pt(14, .medium)).lineLimit(1).minimumScaleFactor(0.85)
+                        }
+                        .foregroundStyle(Palette.soft)
                     }
-                    .lineLimit(1).minimumScaleFactor(0.8)
                     Spacer(minLength: 0)
                     if let onRoute { routeKey(onRoute) }
+                    if let onPlace {
+                        Button { Haptics.tap(); onPlace() } label: {
+                            Text(T("Ort ändern")).font(.pt(14, .bold)).foregroundStyle(Palette.link).lineLimit(1).fixedSize()
+                                .padding(.vertical, 13).padding(.leading, 8).contentShape(Rectangle())
+                                .padding(.vertical, -13)
+                        }
+                        .buttonStyle(PressStyle())
+                    }
                 }
-                .padding(.top, 6)
-            } else if let onRoute {
-                HStack { Spacer(minLength: 0); routeKey(onRoute) }.padding(.top, 6)
+                .padding(.top, 4)
             }
         }
+        .task(id: site?.id ?? "") { await findPlace() }
         .onReceive(state.location.$here) { here = $0 }
         .task(id: "\(showsDistance)|\(scenePhase == .active)|\(site?.id ?? "")") {
             if showsDistance, scenePhase == .active { await state.location.glance() }

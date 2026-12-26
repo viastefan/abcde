@@ -33,10 +33,34 @@ final class ShiftInfoModel: ObservableObject {
 
     private struct Reply: Decodable { var message: String?; var deleted: Bool? }
 
+    /// Erst der gemerkte Stand, dann der frische: die Seite steht sofort da (Stefan, 26.12.2026, 10:58: „viel zu lange Ladezeit").
     func load(_ entry: ScheduleEntry) async {
-        var q = ["id": entry.id]
-        if let mail = entry.userEmail { q["email"] = mail }
-        do { info = try await api.get("api/schedule/detail", query: q) } catch { if info == nil { self.error = error.localizedDescription } }
+        let q = Self.query(entry), key = Self.cacheKey(entry)
+        if info == nil { info = api.cached(ShiftInfo.self, key: key) }
+        do { let fresh: ShiftInfo = try await api.get("api/schedule/detail", query: q, cacheKey: key); withAnimation(.schifta) { info = fresh } } catch { if info == nil { self.error = error.localizedDescription } }
+    }
+
+    private static func query(_ e: ScheduleEntry) -> [String: String] {
+        var q = ["id": e.id]
+        if let mail = e.userEmail { q["email"] = mail }
+        return q
+    }
+    private static func cacheKey(_ e: ScheduleEntry) -> String { "einsatz-" + e.id }
+    private static var warmed: Set<String> = []
+    /// Lädt die nächsten Einsätze still vor, damit ein Tipp auf „Heute" sofort alles zeigt.
+    static func warm(_ entries: [ScheduleEntry]) async {
+        #if DEBUG
+        if Szenen.aktiv != nil { return }
+        #endif
+        let api = APIClient.shared
+        for e in entries.prefix(3) where !warmed.contains(e.id) {
+            warmed.insert(e.id)
+            let _: ShiftInfo? = try? await api.get("api/schedule/detail", query: query(e), cacheKey: cacheKey(e))
+            let site = e.label ?? e.title ?? ""
+            guard !site.isEmpty else { continue }
+            let _: RoomSheetResponse? = try? await api.get("api/rooms", query: ["site": site], cacheKey: "raeume-" + site.lowercased())
+            let _: OnSiteResponse? = try? await api.get("api/onsite", query: ["site": site], cacheKey: "vorort-" + site.lowercased())
+        }
     }
 
     /// Aven hat mich als Ersatz eingeteilt, es passt aber nicht: der Nächste rückt nach.
@@ -152,7 +176,7 @@ struct ShiftActionsBlock: View {
             if let r = request, !model.gone { requestCard(r) }
             if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
             if !actions.isEmpty {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                     ForEach(actions) { a in
                         Button { Haptics.tap(); model.error = nil; form = a } label: {
                             // Alle vier gleich: ein Schriftgrad, ein Zeichenmaß, nichts gekürzt (Stefan, 26.12.2026, 09:57).
@@ -170,8 +194,8 @@ struct ShiftActionsBlock: View {
                                     .lineLimit(1).allowsTightening(true)
                                 Spacer(minLength: 0)
                             }
-                            .padding(.leading, 14).padding(.trailing, 8).frame(maxWidth: .infinity, minHeight: 50)
-                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+                            .padding(.leading, 16).padding(.trailing, 8).frame(maxWidth: .infinity, minHeight: 48)
+                            .background(Palette.surface, in: Capsule()).environment(\.onCard, true)
                         }
                         .buttonStyle(PressStyle())
                     }
@@ -382,7 +406,8 @@ struct ShiftPeopleBlock: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if let e = info.employer {
+            // Der eigene Betrieb braucht hier keine Karte; ein anderer Arbeitgeber schon.
+            if let e = info.employer, e.own != true {
                 block(T("Arbeitgeber")) {
                     HStack(spacing: 13) {
                         Text(String(e.name.prefix(1)).uppercased()).font(.pt(20, .heavy)).foregroundStyle(Palette.startGlyph)
@@ -424,11 +449,11 @@ struct ShiftPeopleBlock: View {
 
     private func block<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 13) {
-            Text(title).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+            Text(title).sectionHead()
             content()
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
+        .cardGround().environment(\.onCard, true)
     }
 }
 
@@ -451,7 +476,7 @@ struct EmployersSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(T("Arbeitgeber")).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+            Text(T("Arbeitgeber")).sectionHead()
             ForEach(list) { e in
                 Button { choose(e) } label: {
                     HStack(spacing: 13) {
@@ -506,7 +531,7 @@ struct EmployersSection: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
+        .cardGround().environment(\.onCard, true)
         .sheet(isPresented: $founding) { OwnCompanySheet().environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet() }
         .task { await load() }
     }

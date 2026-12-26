@@ -151,7 +151,7 @@ struct SiteAddedView: View {
                     .buttonStyle(PressStyle())
                 }
             }
-            .padding(.horizontal, 24).padding(.top, 10).padding(.bottom, 8).background(Palette.paper)
+            .padding(.horizontal, 24).padding(.top, 10).padding(.bottom, 8).sheetGround()
         }
         .pageBackground()
         .onAppear { withAnimation(calm ? nil : .spring(response: 0.5, dampingFraction: 0.72)) { shown = true } }

@@ -52,7 +52,7 @@ jobs:
           rm -f bilder/warm.png
           WARTEN=35 bild warm2 -bild heute
           rm -f bilder/warm2.png
-          for b in rundgang beanstandung live ki1 ki2 ki3 heute; do
+          for b in team objekte plan mehr aufgaben stunden inbox geraete wissen vertraege rechnungen markt fortschritt freigaben live ki1 ki2 ki3 rundgang beanstandung heute; do
             W=14; case "$b" in ki2|ki3) W=26;; objekte|heute) W=18;; esac
             WARTEN=$W bild "$b" -bild "$b"
           done

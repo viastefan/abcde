@@ -42,6 +42,6 @@ struct PageHead: View {
             if let form { DotHouse(size: 78, forms: [form]) } else { Zeichen(name: icon, size: 76).padding(.trailing, 8) }
         }
         .padding(.leading, 22).padding(.trailing, 14).padding(.vertical, 16)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        .cardGround()
     }
 }

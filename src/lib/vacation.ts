@@ -1,7 +1,8 @@
 /**
  * Urlaubskonto (Stefan, 15.12.2026: „Wie macht man das im Urlaub so?"). Gerechnet
  * wird je Kalenderjahr, wie es in DACH üblich ist:
- *  - Anspruch aus dem Vertrag, sonst der Standard des Landes
+ *  - Anspruch, den die Leitung für die Person festlegt, sonst der gesetzliche Mindesturlaub des Landes (Stefan, 26.12.2026, 11:55:
+ *    „wie kommt er auf 30, das weiß er ja gar nicht"): volle Wochen mal eigene Arbeitstage, in Deutschland also 20 bei fünf Tagen
  *  - Teilzeit: nur die eigenen Arbeitstage zählen, der Standard schrumpft mit
  *  - Eintritt im Jahr: ein Zwölftel je vollem Monat. Wer in der ersten Hälfte
  *    anfängt, hat mindestens die vollen gesetzlichen Wochen (§§ 4, 5 BUrlG)
@@ -12,10 +13,10 @@ import { holidaysOf } from "./holidays";
 import type { Country, Region } from "./region";
 import { eachDate, weekdayOf, type Absence, type EmployeeTerms, type StoredUser } from "./types";
 
-export const VACATION: Record<Country, { usual: number; weeks: number; carryUntil: (year: number) => string; law: string; carryText: string }> = {
-  DE: { usual: 30, weeks: 4, carryUntil: (y) => `${y}-03-31`, law: "Bundesurlaubsgesetz", carryText: "Was vom Vorjahr übrig ist, gilt bis 31. März, wenn die Leitung rechtzeitig daran erinnert hat." },
-  AT: { usual: 25, weeks: 5, carryUntil: (y) => `${y + 1}-12-31`, law: "Urlaubsgesetz", carryText: "Was übrig bleibt, verjährt zwei Jahre nach dem Ende des Urlaubsjahres." },
-  CH: { usual: 20, weeks: 4, carryUntil: (y) => `${y + 4}-12-31`, law: "Obligationenrecht", carryText: "Was übrig bleibt, verjährt nach fünf Jahren." },
+export const VACATION: Record<Country, { weeks: number; carryUntil: (year: number) => string; law: string; carryText: string }> = {
+  DE: { weeks: 4, carryUntil: (y) => `${y}-03-31`, law: "Bundesurlaubsgesetz", carryText: "Was vom Vorjahr übrig ist, gilt bis 31. März, wenn die Leitung rechtzeitig daran erinnert hat." },
+  AT: { weeks: 5, carryUntil: (y) => `${y + 1}-12-31`, law: "Urlaubsgesetz", carryText: "Was übrig bleibt, verjährt zwei Jahre nach dem Ende des Urlaubsjahres." },
+  CH: { weeks: 4, carryUntil: (y) => `${y + 4}-12-31`, law: "Obligationenrecht", carryText: "Was übrig bleibt, verjährt nach fünf Jahren." },
 };
 
 export type Vacation = {
@@ -33,6 +34,10 @@ export type Vacation = {
   pendingDays: number;
   remaining: number;
   weekDays: number;
+  /** Gesetzlicher Mindesturlaub für ein ganzes Jahr bei diesen Arbeitstagen. */
+  legal: number;
+  /** Hat die Leitung (oder der Vertrag) die Tage festgelegt? Sonst gilt das Gesetz, bis sie bestätigt sind. */
+  confirmed: boolean;
   /** Volle Monate im Eintrittsjahr, sonst fehlt der Wert. */
   months?: number;
   /** Rest des Vorjahres, den die Leitung noch übernehmen kann. */
@@ -59,7 +64,8 @@ export function vacationFor(opts: { absences: Absence[]; user: StoredUser; compa
   const workdays = ownWorkdays(opts.companyWorkdays, terms);
   const n = Math.min(6, Math.max(1, workdays.length));
   const set = terms?.vacationDays ?? user.vacationDays;
-  const full = typeof set === "number" && set >= 0 && set <= 366 ? Math.round(set) : Math.round((law.usual / 5) * Math.min(5, n));
+  const legal = law.weeks * n;
+  const full = typeof set === "number" && set >= 0 && set <= 366 ? Math.round(set) : legal;
   const start = user.startDate && /^\d{4}-\d{2}-\d{2}/.test(user.startDate) ? user.startDate.slice(0, 10) : "";
 
   let entitlement = full;
@@ -69,7 +75,7 @@ export function vacationFor(opts: { absences: Absence[]; user: StoredUser; compa
     months = 12 - m + (start.slice(8, 10) === "01" ? 1 : 0);
     // Ein halber Tag wird aufgerundet. Start bis Ende Juni: volle gesetzliche Wochen.
     entitlement = Math.round((full / 12) * months);
-    if (region.country === "DE" && m <= 6) entitlement = Math.max(entitlement, Math.min(full, law.weeks * Math.min(5, n)));
+    if (region.country === "DE" && m <= 6) entitlement = Math.max(entitlement, Math.min(full, legal));
   } else if (start && Number(start.slice(0, 4)) > year) entitlement = 0;
 
   const sick = new Set(mine.filter((a) => a.kind === "krank" && a.status === "genehmigt").flatMap((a) => eachDate(a.from, a.to)));
@@ -87,11 +93,11 @@ export function vacationFor(opts: { absences: Absence[]; user: StoredUser; compa
   const before = datesOf("genehmigt", year - 1).length;
   const lastYearLeft = !given && before > 0 && today.slice(0, 4) === String(year) && Number(today.slice(5, 7)) <= 3 ? Math.max(0, full - before) : undefined;
   const rules = [
-    set === undefined ? `${full} Tage im Jahr sind eingetragen, weil im Profil noch nichts anderes steht. Gültig ist, was im Vertrag steht.` : `${full} Tage im Jahr laut Vertrag.`,
+    set === undefined ? `${full} Tage sind der gesetzliche Mindesturlaub (${law.law}): ${law.weeks} Wochen mal ${n} ${n === 1 ? "Arbeitstag" : "Arbeitstage"}. Steht im Vertrag mehr, legt die Leitung es hier fest.` : `${full} Tage im Jahr, von der Leitung festgelegt.${full < legal ? ` Gesetzlich sind mindestens ${legal} Tage.` : ""}`,
     n < 5 ? `Gerechnet mit ${n} ${n === 1 ? "Arbeitstag" : "Arbeitstagen"} pro Woche. Freie Tage kosten nichts.` : "Nur Arbeitstage zählen, Wochenenden nicht.",
     "Feiertage kosten keinen Urlaubstag. Wer im Urlaub krank wird und es belegt, bekommt die Tage zurück.",
     months !== undefined ? `Im ersten Jahr gibt es für jeden vollen Monat ein Zwölftel, hier ${months} Monate.` : "Wer im Jahr neu anfängt, bekommt für jeden vollen Monat ein Zwölftel.",
     law.carryText,
   ];
-  return { year, entitlement, full, carry, ...(given ? { carryUntil: until } : {}), approvedDays: approved.length, taken, planned: approved.length - taken, pendingDays, remaining: entitlement + carry - approved.length, weekDays: n, ...(months !== undefined ? { months } : {}), ...(lastYearLeft ? { lastYearLeft } : {}), rules };
+  return { year, entitlement, full, carry, ...(given ? { carryUntil: until } : {}), approvedDays: approved.length, taken, planned: approved.length - taken, pendingDays, remaining: entitlement + carry - approved.length, weekDays: n, legal, confirmed: set !== undefined, ...(months !== undefined ? { months } : {}), ...(lastYearLeft ? { lastYearLeft } : {}), rules };
 }

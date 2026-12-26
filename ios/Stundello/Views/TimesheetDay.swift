@@ -268,9 +268,9 @@ struct DayWagesCard: View {
                 VStack(alignment: .leading, spacing: Metrics.headingGap) {
                     // Im Stundenzettel ohne eigene Überschrift, der Titel steht schon oben.
                     if home || (data?.total ?? 0) > 0 { HStack(alignment: .firstTextBaseline) {
-                        if home { Text(T("Heute gearbeitet")).font(.pt(26, .heavy)).foregroundStyle(Palette.ink) }
+                        if home { Text(T("Heute gearbeitet")).sectionHead() }
                         Spacer()
-                        if let t = data?.total, t > 0 { Text(Fmt.euro(t)).font(Typo.title).monospacedDigit().foregroundStyle(Palette.ink).contentTransition(.numericText(value: t)) }
+                        if let t = data?.total, t > 0 { Text(Fmt.euro(t)).font(.pt(17, .semibold)).monospacedDigit().foregroundStyle(Palette.ink).contentTransition(.numericText(value: t)) }
                     } }
                     if !home { dayRow }
                     Card(padding: 8) {

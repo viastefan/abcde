@@ -2,6 +2,9 @@
 <!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->
 <resources>
     <string name="welcome_claim">Shifts that simply run.</string>
+    <string name="welcome_hello">Welcome to Stundello</string>
+    <string name="welcome_next">Continue</string>
+    <string name="terms">Terms</string>
     <string name="site_photo">Picture of the site</string>
     <string name="photo_take">Take photo</string>
     <string name="photo_pick">From gallery</string>
@@ -108,7 +111,6 @@
     <string name="lw_allow">Approve live location</string>
     <string name="day_done">All done</string>
     <string name="day_reported">reported to management</string>
-    <string name="starts_in">Starts in %1$s</string>
     <string name="starts_now">Starts now</string>
     <string name="span_hm">%1$d h %2$d min</string>
     <string name="span_h">%1$d h</string>
@@ -384,4 +386,46 @@
     <string name="task_back">Send back</string>
     <string name="task_stars">%1$d of 5 stars</string>
     <string name="now_tag">Now</string>
+    <string name="plan_open">Open calendar</string>
+    <string name="plan_view">View</string>
+    <string name="plan_list">List</string>
+    <string name="plan_week">Week</string>
+    <string name="plan_month">Month</string>
+    <string name="plus_new">New</string>
+    <string name="plus_nello">Talk to Nello</string>
+    <string name="plus_nello_hint">Say what is up. Nello enters it.</string>
+    <string name="plus_nello_site">Create with Nello</string>
+    <string name="plus_nello_site_hint">One sentence or a photo is enough.</string>
+    <string name="plus_site">New site</string>
+    <string name="plus_task">Task</string>
+    <string name="plus_shift">Plan a shift</string>
+    <string name="plus_invite">Invite</string>
+    <string name="plus_from">Import from</string>
+    <string name="plus_import">App or Excel</string>
+    <string name="plus_ai">Claude, ChatGPT</string>
+    <string name="invite_people">Invite people</string>
+    <string name="invite_title">Your team is waiting</string>
+    <string name="invite_worker">Employee</string>
+    <string name="invite_admin">Admin</string>
+    <string name="invite_name">Name</string>
+    <string name="invite_worker_text">Sees their own shifts, tasks and the chat.</string>
+    <string name="invite_admin_text">Manages sites, team and hours with you.</string>
+    <string name="invite_client_text">Sees only their own sites and inspections.</string>
+    <string name="invite_send">Send invitation</string>
+    <string name="invite_without">Without email</string>
+    <string name="invite_share">Share link</string>
+    <string name="invite_share_hint">For example by WhatsApp or text</string>
+    <string name="invite_sent">Invitation sent</string>
+    <string name="invite_no_mail">The email did not go out. Share the link directly.</string>
+    <string name="invite_mail_out">%1$s will get an email shortly and joins after signing in.</string>
+    <string name="invite_done">Done</string>
+    <string name="invite_more">Invite someone else</string>
+    <string name="team_two">%1$s and %2$s</string>
+    <string name="team_many">%1$s and %2$d more</string>
+    <string name="team_people">%1$d people</string>
+    <string name="count_setting">Lock screen countdown</string>
+    <string name="count_soon">Shift starts soon</string>
+    <string name="count_running">Shift running</string>
+    <string name="count_paused">Paused at %1$s</string>
+    <string name="begins_in">Starts in</string>
 </resources>

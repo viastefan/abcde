@@ -42,7 +42,7 @@ struct PlacePickerSheet: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(Palette.paper)
+            .sheetGround()
             .navigationTitle(T("Ort wählen"))
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: T("Ort, PLZ oder Adresse"))

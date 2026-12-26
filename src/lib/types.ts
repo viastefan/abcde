@@ -204,6 +204,8 @@ export type Company = {
   ownerEmail: string;
   /** Einladungs-Code zum Teilen — Beitritt ordnet der Firma zu. */
   inviteCode: string;
+  /** Eigene Namen für Chat-Gruppen (room:… → Name), z. B. je Projekt. */
+  roomNames?: Record<string, string>;
   /**
    * Arbeitstage der Firma (0 = Montag … 6 = Sonntag), vom Admin gesetzt.
    * Fehlt das Feld, gelten Mo–Fr als Arbeitstage.
@@ -1247,8 +1249,8 @@ export const ABSENCE_LABELS: Record<AbsenceKind, string> = {
   sonstiges: "Sonstiges",
 };
 
-/** Standard-Urlaubsanspruch, solange der Admin nichts anderes gesetzt hat. */
-export const DEFAULT_VACATION_DAYS = 30;
+/** Gesetzlicher Mindesturlaub bei fünf Arbeitstagen, solange nichts anderes festgelegt ist. Genau gerechnet wird in lib/vacation. */
+export const DEFAULT_VACATION_DAYS = 20;
 
 export function vacationEntitlement(user: { vacationDays?: number } | null | undefined): number {
   const v = user?.vacationDays;
@@ -1462,6 +1464,9 @@ export type WalkEntry = {
   photoUrl?: string;
   geo?: GeoPoint;
   at: string;
+  /** Raum aus „Räume nach Priorität" und seine Stufe (0 = A … 5 = F), wenn der Punkt dort aufgenommen wurde. */
+  room?: string;
+  prio?: number;
 };
 
 export type WalkReport = {
@@ -1631,7 +1636,21 @@ export type ChatMessage = {
 };
 
 /** Ansage der Leitung an das ganze Team, mit Lesebestätigung je Person (lib/announcements.ts). */
-export type Announcement = { id: string; companyId: string; fromEmail: string; fromName: string; body: string; createdAt: string; to: string[] };
+export type Announcement = {
+  id: string; companyId: string; fromEmail: string; fromName: string; body: string; createdAt: string; to: string[];
+  title?: string;
+  /** Rot hervorgehoben gibt es nicht; „wichtig" steht oben und erinnert nach einem Tag einmal von selbst. */
+  important?: boolean;
+  /** Nur für diese Objekte (Namen) oder Personen (E-Mails). Beides leer: an alle. */
+  sites?: string[]; people?: string[];
+  /** Später senden: bis dahin sieht sie nur die Leitung. */
+  publishAt?: string; sentAt?: string;
+  /** Gültig bis einschließlich (JJJJ-MM-TT). */
+  until?: string;
+  /** Frage mit zwei bis vier Antworten zum Antippen. */
+  options?: string[];
+  remindedAt?: string; autoRemindedAt?: string;
+};
 
 /** Materialbestellung: Positionen als Freitext (Artikel + Menge). */
 export type MaterialItem = {

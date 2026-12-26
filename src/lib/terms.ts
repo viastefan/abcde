@@ -4,6 +4,7 @@ import { berlinDateStr } from "./planist";
 import { absencePrefix } from "./planning";
 import { getJson, listJson, putJson } from "./store";
 import {
+  DEFAULT_VACATION_DAYS,
   weekdayOf,
   type Absence,
   type EmployeeTerms,
@@ -54,7 +55,7 @@ export async function saveTerms(terms: EmployeeTerms): Promise<void> {
 }
 
 export function vacationDaysOf(user: StoredUser, terms: EmployeeTerms | null): number {
-  return terms?.vacationDays ?? user.vacationDays ?? 30;
+  return terms?.vacationDays ?? user.vacationDays ?? DEFAULT_VACATION_DAYS;
 }
 
 /* ── Pausen-Engine ──────────────────────────────────────────────── */

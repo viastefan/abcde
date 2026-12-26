@@ -61,6 +61,7 @@ import de.schifta.app.ui.components.TextKey
 import de.schifta.app.ui.home.SiteThumb
 import de.schifta.app.ui.home.appLocale
 import de.schifta.app.ui.theme.Schifta
+import de.schifta.app.ui.theme.cardGround
 
 /** Aufgaben: heute, offen von früher, kommende. Bereiche lassen sich direkt abhaken. */
 @Composable
@@ -124,7 +125,7 @@ private fun TaskCard(
     var open by rememberSaveable(task.id) { mutableStateOf(startOpen) }
     val total = task.areas.size
     val done = task.doneCount
-    Column(Modifier.fillMaxWidth().clip(CardShape).background(c.card)) {
+    Column(Modifier.fillMaxWidth().cardGround(CardShape)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

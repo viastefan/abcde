@@ -10,18 +10,22 @@ struct BrandCircles: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var shown = false
 
+    /// Gleich große Kreise, die sich wie Profilbilder überlappen, jeder mit einem Rand in der Farbe der Karte (Stefan, 26.12.2026, 11:08
+    /// „aneinander gereiht" und 12:13 „alle anreihen").
+    /// Der Grund bleibt auch im Dunkeln hell, sonst verschwinden die schwarzen Logos.
+    private static let plate = Color(light: 0xF0F0F0, dark: 0xE9EDF3)
     private static let brands = ["claude", "openai", "gemini", "meta", "cursor"]
 
     var body: some View {
         HStack(spacing: -size * 0.24) {
             ForEach(Array(Self.brands.enumerated()), id: \.offset) { i, id in
                 circle(i) {
-                    Circle().fill(.white)
+                    Circle().fill(Self.plate)
                         .overlay { Image("brand-\(id)").resizable().scaledToFit().frame(width: size * 0.5, height: size * 0.5) }
                 }
             }
             circle(Self.brands.count) {
-                Circle().fill(.white)
+                Circle().fill(Self.plate)
                     .overlay { Image(systemName: "plus").font(.fixed(size * 0.24, .heavy)).foregroundStyle(Color(hex: 0x1D1D1F)) }
             }
         }
@@ -32,14 +36,13 @@ struct BrandCircles: View {
 
     private func circle<C: View>(_ i: Int, @ViewBuilder _ content: () -> C) -> some View {
         content()
-            .frame(width: size, height: size)
-            .padding(3)
-            .background(ground, in: Circle())
+            .padding(2.5).background(ground, in: Circle())
+            .frame(maxWidth: size).aspectRatio(1, contentMode: .fit)
             .rotationEffect(.degrees(shown || still ? 0 : -120))
             .offset(x: shown || still ? 0 : -size * 0.5 * CGFloat(i))
             .opacity(shown || still ? 1 : 0)
             .animation(.spring(response: 0.55, dampingFraction: 0.72).delay(Double(i) * 0.07), value: shown)
-            .zIndex(Double(-i))
+            .zIndex(Double(i))
     }
 }
 

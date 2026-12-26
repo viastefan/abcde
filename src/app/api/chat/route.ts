@@ -6,6 +6,7 @@ import { chatPath, convoKey, listCompanyMessages, listConversation, markRoomRead
 import { chatContext, partner, roomList } from "@/lib/chat-people";
 import { ownFiles, previewOf } from "@/lib/chat-files";
 import { createAnnouncement } from "@/lib/announcements";
+import { saveCompanyProfile } from "@/lib/company";
 import { chatSettings, talkStop } from "@/lib/chat-safety";
 import { notifyUser } from "@/lib/notify";
 import { getJson, putJson } from "@/lib/store";
@@ -119,15 +120,6 @@ export async function POST(req: Request) {
     if (!text) return NextResponse.json({ error: "Nachricht ist leer." }, { status: 400 });
     // Die Ansage bleibt stehen, mit Lesebestätigung je Person (lib/announcements.ts).
     const announcement = await createAnnouncement({ companyId: company.id, fromEmail: me.email.toLowerCase(), fromName: me.name, body: text, to: targets.map((p) => p.email) });
-    for (const p of targets) {
-      await notifyUser({
-        userEmail: p.email,
-        companyId: company.id,
-        kind: "chat.message",
-        title: `Team-Nachricht von ${me.name}`,
-        body: text.length > 140 ? `${text.slice(0, 140)}…` : text,
-      });
-    }
     return NextResponse.json({ ok: true, recipients: targets.length, announcementId: announcement.id }, { status: 201 });
   }
   const target = String(body.toEmail || "");
@@ -208,6 +200,17 @@ export async function PATCH(req: Request) {
   const { me, company } = ctx;
   if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   const body = await req.json().catch(() => ({}));
+  // Gruppen bekommen einen eigenen Namen, z. B. je Projekt (Stefan, 26.12.2026, 11:00). Leer heißt: wieder der Name des Objekts.
+  if (body.action === "name") {
+    if (me.role !== "lead") return NextResponse.json({ error: "Gruppen benennt nur die Leitung." }, { status: 403 });
+    const room = (await roomList({ people: ctx.people, me, company })).find((r) => r.email === String(body.with || ""));
+    if (!room) return NextResponse.json({ error: "Diese Gruppe gibt es nicht oder du bist nicht dabei." }, { status: 404 });
+    const name = String(body.name || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    const names = { ...(company.roomNames || {}) };
+    if (name && name !== room.site) names[room.email] = name; else delete names[room.email];
+    await saveCompanyProfile(company, { roomNames: names });
+    return NextResponse.json({ ok: true, name: name || room.site || company.name });
+  }
   if (String(body.action || "") !== "read") {
     return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
   }

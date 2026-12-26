@@ -21,6 +21,7 @@
 @import "./styles/laufweite.css";
 @import "./styles/site-ruhig.css";
 @import "./styles/desk-kompakt.css";
+@import "./styles/app-farben.css";
 
 /* Darkmode über die Klasse .dark am <html> (Theme-Wahl in den
    Einstellungen: Hell / Dunkel / System — lib/theme.ts). */
@@ -1539,7 +1540,7 @@ html.dark .site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm
   width: 13px;
   height: 13px;
   border-radius: 9999px;
-  background: var(--color-live, #48463f);
+  background: var(--color-live, #5d7a98);
   box-shadow: 0 0 0 2px #fff;
   flex: none;
 }
@@ -1548,7 +1549,7 @@ html.dark .site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm
   position: absolute;
   inset: -2px;
   border-radius: 9999px;
-  border: 3px solid var(--color-live, #48463f);
+  border: 3px solid var(--color-live, #5d7a98);
   opacity: 0.55;
   animation: live-ring 2s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
 }
@@ -1697,7 +1698,7 @@ html.dark .site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm
   --color-paper: #ffffff;
   --color-ink: #0a132a;
   --color-soft: #56627b;
-  --color-faint: #7a776c;
+  --color-faint: #7a8296;
   --color-line: #f8f3ec;
   --color-divider: #fdfbf8;
   --color-fill: #fdfbf8;
@@ -1754,7 +1755,7 @@ html.dark .site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm
 /* Karten-Grund und Kacheln (13.12.2026): hell ruhig entsättigt, im
    Darkmode umgekehrt zu einer dunklen Karte — nie eine helle Fläche
    mitten im dunklen Screen. */
-.map-ground { background-color: #fcf9f5; }
+.map-ground { background-color: #f2f2f2; }
 .map-tile { filter: grayscale(1) brightness(1.06) contrast(0.92); }
 .dark .map-ground { background-color: #03060e; }
 .dark .map-tile { filter: grayscale(1) invert(1) brightness(0.86) contrast(0.86); }
@@ -5021,7 +5022,7 @@ html:not(.dark) .shift-start::before {
   .au-root .au-foot .au-text-btn { min-height: calc(44px * var(--au-s)); }
   .au-root .au-otp-box { transform-origin: center; }
 }
-html:not(.dark) .au-root { --au-fill: #fcfaf6; --au-fill-2: #e6e6e6; --au-soft: #615f56; --au-faint: #8a8a8a; --au-ink: #0a132a; }
+html:not(.dark) .au-root { --au-fill: #fcfaf6; --au-fill-2: #e6e6e6; --au-soft: #56627b; --au-faint: #8a8a8a; --au-ink: #0a132a; }
 
 /* ── Dashboard 3.0 (14.12.2026): Objekte + Aufgaben ── */
 .hob { margin-top: 2.5rem; }
@@ -5118,7 +5119,7 @@ html:not(.dark) .au-root { --au-fill: #fcfaf6; --au-fill-2: #e6e6e6; --au-soft: 
   from { opacity: 0; transform: translate(calc((var(--c) - 1.5) * 64px), calc((var(--r) - .5) * 54px)) rotate(calc((var(--c) - 1.5) * 7deg)) scale(1.3); filter: saturate(.4) blur(5px); }
   to { opacity: 1; transform: none; filter: saturate(.85) blur(0); }
 }
-@keyframes ivm-drift { from { background-position: 46% 54%; } to { background-position: 56% 44%; } }
+@keyframes ivm-drift { from { background-position: 44% var(--y, 50%); } to { background-position: 56% var(--y, 50%); } }
 .ivm::before {
   content: ""; position: absolute; inset: -20% auto -20% -40%; width: 40%; z-index: 2; pointer-events: none;
   background: linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent); transform: skewX(-14deg);
@@ -5268,8 +5269,8 @@ html:not(.dark) .au-root { --au-fill: #fcfaf6; --au-fill-2: #e6e6e6; --au-soft: 
 
 /* „Vor Ort“-Karte für Mitarbeiter (14.12.2026): Hinweise + Übergabe */
 .sb-h { font-size: 24px; font-weight: var(--w-800); letter-spacing: -0.03em; line-height: 1.15; }
-.sb-h span { color: var(--color-soft, #7a776c); }
-.sb-k { font-size: 14px; font-weight: var(--w-720); color: var(--color-soft, #7a776c); }
+.sb-h span { color: var(--color-soft, #7a8296); }
+.sb-k { font-size: 14px; font-weight: var(--w-720); color: var(--color-soft, #7a8296); }
 .sb-v { font-size: 16.5px; font-weight: var(--w-620); line-height: 1.4; margin-top: 2px; }
 .sb-todo, .sb-wifi { margin-top: 16px; padding: 14px 16px; border-radius: 20px; background: rgb(0 0 0 / .045); }
 .dark .sb-todo, .dark .sb-wifi { background: rgb(248 242 232 / .07); }
@@ -5278,13 +5279,13 @@ html:not(.dark) .au-root { --au-fill: #fcfaf6; --au-fill-2: #e6e6e6; --au-soft: 
 .sb-copy { flex-shrink: 0; height: 40px; padding: 0 16px; border-radius: 99px; font-size: 14.5px; font-weight: var(--w-720); background: var(--color-ink, #0a132a); color: var(--color-paper, #fdfbf8); }
 .sb-kv { margin-top: 14px; display: flex; flex-direction: column; }
 .sb-kv > div { display: grid; grid-template-columns: 86px 1fr; gap: 12px; padding: 10px 0; }
-.sb-kv dt { font-size: 14px; font-weight: var(--w-720); color: var(--color-soft, #7a776c); }
+.sb-kv dt { font-size: 14px; font-weight: var(--w-720); color: var(--color-soft, #7a8296); }
 .sb-kv dd { font-size: 16px; font-weight: var(--w-620); line-height: 1.4; }
-.sb-empty { margin-top: 6px; font-size: 15px; font-weight: var(--w-520); color: var(--color-soft, #7a776c); }
+.sb-empty { margin-top: 6px; font-size: 15px; font-weight: var(--w-520); color: var(--color-soft, #7a8296); }
 .sb-notes { margin-top: 8px; display: flex; flex-direction: column; gap: 14px; }
 .sb-notes li { display: flex; gap: 10px; align-items: flex-start; }
 .sb-notes strong { font-size: 15px; font-weight: var(--w-720); }
-.sb-notes em { margin-left: 8px; font-size: 14px; font-style: normal; color: var(--color-soft, #7a776c); }
+.sb-notes em { margin-left: 8px; font-size: 14px; font-style: normal; color: var(--color-soft, #7a8296); }
 .sb-note-t { display: block; font-size: 16px; font-weight: var(--w-520); line-height: 1.4; margin-top: 1px; }
 .sb-write { margin-top: 14px; display: flex; gap: 8px; }
 .sb-write input { flex: 1; min-width: 0; height: 44px; padding: 0 16px; border-radius: 99px; font-size: 16px; background: rgb(0 0 0 / .055); outline: none; }

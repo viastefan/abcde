@@ -84,11 +84,10 @@ struct HomeView: View {
                     }
                     .padding(.bottom, -16)
 
-                    if isLead { FirstStepsCard() }
                     // Möchte die eigene KI etwas eintragen, wartet es gleich hier.
-                    if state.lens != .client { KiWishes(onlyWaiting: true).padding(.vertical, -8) }
-
+                    // Im selben Stapel wie „Heute": ohne wartenden Eintrag bleibt kein leerer Abstand.
                     VStack(alignment: .leading, spacing: 0) {
+                        if state.lens != .client { KiWishes(onlyWaiting: true) }
                         if state.lens != .client {
                             TodayContainer(
                                 isLead: isLead,
@@ -139,7 +138,7 @@ struct HomeView: View {
 
                     if state.lens != .client {
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(T("Schnellzugriff")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                            Text(T("Schnellzugriff")).sectionHead()
                             QuickAccessStrip(isLead: isLead, asList: true).padding(.top, Metrics.headingGap)
                             if isLead { DayWagesCard(home: true) }
                         }
@@ -185,6 +184,8 @@ struct HomeView: View {
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             .avenPullAtEnd(state.lens != .client)
             .pageBackground()
+            // Schwebt über Suche und Leiste; der Platz der Leiste liegt schon im Rand der Seite.
+            .overlay(alignment: .bottom) { if state.lens != .client, !state.isFree { SetupDock().padding(.bottom, 112) } }
             .refreshable {
                 await state.refreshAll()
                 await loadOverview()
@@ -459,9 +460,9 @@ struct TasksCard: View {
                         // Ein Tipp auf Überschrift oder Zahl öffnet alle Aufgaben (07:58).
                         NavigationLink { TasksView(embedded: true) } label: {
                             HStack {
-                                Text(T("Aufgaben")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                                Text(T("Aufgaben")).sectionHead()
                                 if !open.isEmpty {
-                                    Text("\(open.count)").font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.faint)
+                                    Text("\(open.count)").font(Typo.heading).monospacedDigit().foregroundStyle(Palette.faint)
                                         .contentTransition(.numericText())
                                 }
                             }
@@ -565,6 +566,33 @@ struct TeamCard: View {
 
 // MARK: - Schicht-Karte
 
+/// Die Linie um die laufende Schicht: ein Verlauf im Blau der Marke wandert langsam rundherum. In der Pause steht er still und blass.
+struct LiveEdge: View {
+    @Environment(\.accessibilityReduceMotion) private var still
+    let radius: CGFloat
+    var paused = false
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        GeometryReader { g in
+            let d = hypot(g.size.width, g.size.height)
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: still || paused)) { tl in
+                AngularGradient(stops: [
+                    .init(color: Color(hex: 0x9DC4E8), location: 0), .init(color: Color(hex: 0x5D7A98), location: 0.22),
+                    .init(color: Color(hex: 0x2C4A6E), location: 0.42), .init(color: Color(hex: 0x7AA9DC), location: 0.6),
+                    .init(color: Color(hex: 0xC9DDF0), location: 0.8), .init(color: Color(hex: 0x9DC4E8), location: 1),
+                ], center: .center)
+                .frame(width: d, height: d)
+                .rotationEffect(.degrees(still ? 0 : tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 9) / 9 * 360))
+                .position(x: g.size.width / 2, y: g.size.height / 2)
+            }
+        }
+        .mask { shape.strokeBorder(lineWidth: 3.5) }
+        .opacity(paused ? 0.4 : 1)
+        .allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
+
 struct ShiftCard: View {
     let shift: Shift?
     var next: ScheduleEntry? = nil
@@ -587,8 +615,12 @@ struct ShiftCard: View {
     let onPause: () -> Void
     let onResume: () -> Void
     let onEnd: () -> Void
-    /// „Woanders starten": sitzt in der Karte direkt unter dem Start (Stefan, 22.12.2026).
+    /// Anderes Objekt: runde Taste oben rechts in der Karte (Stefan, 26.12.2026, 11:21).
     var onPlace: (() -> Void)? = nil
+    /// Kalender: zweite runde Taste daneben.
+    var onCalendar: (() -> Void)? = nil
+    /// „1 von 3 erledigt", hinter dem Datum.
+    var progress: String? = nil
     /// Aus „Als Nächstes" geöffnet: die Karte lässt sich wieder zusammenklappen.
     var onClose: (() -> Void)? = nil
 
@@ -610,26 +642,199 @@ struct ShiftCard: View {
         // Die Farbe des Objekts bleibt erkennbar (Stefan, 19.12.2026, 20:49 Uhr): ein zarter Verlauf über die ganze Karte
         // plus der Schein in der Ecke, dezent genug, dass dunkle Schrift überall gut lesbar bleibt.
         // 25.12.2026, 18:06 (Stefan: „der erste Container gefällt mir gar nicht mit den Farben"): keine Tönung mehr.
-        // Ruhige neutrale Fläche; läuft die Schicht, trägt nur der Rand das Grün. Die Objektfarbe bleibt am Bild.
+        // Läuft die Schicht, wandert ein ruhiger Verlauf als Linie um die Karte (Stefan, 26.12.2026, 11:05).
         return shape.fill(inset ? Palette.lift : Palette.surface)
-            .overlay(shape.strokeBorder(Palette.link.opacity(live ? (paused ? 0.3 : 0.7) : 0), lineWidth: 2))
+            .overlay { if live { LiveEdge(radius: Metrics.cardRadius, paused: paused).transition(.opacity) } }
     }
 
+    /// EINE Karte für „nächste Schicht" und „läuft" (Stefan, 26.12.2026, 11:05: „nicht ganz anders darstellen, sondern beim aktuellen
+    /// ausgeklappten Container alles passend smooth modular anpassen"). Kopf, Haupttaste und Karte bleiben dieselben Teile an derselben
+    /// Stelle; nur die Uhrzeit wird zur laufenden Zeit und „Schicht starten" rückt zur Seite und wird zu „Beenden".
     var body: some View {
-        Group {
+        let place = shift.map { $0.label ?? "" } ?? (targetName ?? "")
+        let paused = shift?.isPaused ?? false
+        let site = sites.first { $0.name.lowercased() == place.lowercased() }
+        VStack(alignment: .leading, spacing: 16) {
+            cardHead(place)
+
             if let shift {
-                running(shift)
-                    .padding(22)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background { calm(tint(shift.label), live: true, paused: shift.isPaused) }
+                clock(shift).transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .topLeading)))
             } else {
-                idle
-                    .padding(24)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background { calm(targetName == nil ? .clear : tint(targetName), live: false) }
+                if let e = upcoming {
+                    nextWhen(e).transition(.opacity)
+                    startsSoon(e)
+                }
+                // Was zuerst dran ist, steht direkt bei der Schicht: Räume dieses Objekts nach Priorität.
+                if !place.isEmpty, fresh == nil, !state.isFree { RoomChips(site: place).transition(.opacity) }
+                if let fresh { SiteSetupRows(site: fresh, invitations: invitations) }
+            }
+
+            keys(paused: paused)
+
+            if !place.isEmpty { OnSiteCrew(site: place, overview: overview, own: shift) }
+
+            // Karte, darunter in einer Zeile die Adresse und die Route (Stefan, 26.12.2026, 11:21).
+            if shift != nil || site != nil {
+                let canRoute = site.map { ($0.lat ?? 0) != 0 || $0.addressLine != nil } ?? false
+                ShiftMapPreview(site: site, showsDistance: true, onRoute: canRoute ? { routeTo(site) } : nil)
+            }
+
+            if shift != nil {
+                Button { Haptics.tap(); reportingSpecial = true } label: {
+                    Label(T("Besonderes melden"), systemImage: "exclamationmark.bubble.fill")
+                        .font(Typo.strong).foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+                .transition(.opacity)
             }
         }
+        .padding(inset ? 14 : 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background { calm(place.isEmpty ? .clear : tint(place), live: shift != nil, paused: paused) }
+        .sheet(isPresented: $reportingSpecial) {
+            if let shift { SpecialReportSheet(shift: shift).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet() }
+        }
+        .animation(.spring(response: 0.6, dampingFraction: 0.88), value: shift?.id)
         .animation(.schifta, value: shift?.status)
+    }
+
+    /// Kopf (Stefan, 26.12.2026, 11:21): links oben klein und grau der Tag, darunter das Objekt, rechts zwei runde Tasten für
+    /// Ort und Kalender. Vor und während der Schicht derselbe Kopf; die eigene Überschrift „Heute" darüber gibt es nicht mehr.
+    private func cardHead(_ place: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                if let shift {
+                    HStack(spacing: 7) {
+                        if shift.isPaused { Image(systemName: "pause.fill").font(.mark(11, .bold)) } else { LiveBars(color: Palette.link, height: 12) }
+                        Text(shift.isPaused ? T("Pause") : T("Seit %@ Uhr", Fmt.time(iso: shift.startAt))).lineLimit(1).contentTransition(.opacity)
+                    }
+                    .font(.pt(15, .medium)).foregroundStyle(Palette.link).transition(.opacity)
+                } else {
+                    Text(dayLine).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85).transition(.opacity)
+                }
+                // Objektnamen stehen immer in einer Zeile.
+                Text(!place.isEmpty ? place : shift != nil ? T("Schicht") : T("Keine Schicht geplant"))
+                    .font(.pt(25, .heavy)).tracking(-0.6)
+                    .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                if place.isEmpty, shift == nil {
+                    Text(T("Starte trotzdem, du wählst das Objekt."))
+                        .font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                }
+            }
+            Spacer(minLength: 4)
+            HStack(spacing: 6) {
+                if let onPlace { headKey("mappin.and.ellipse", shift == nil ? T("Ort ändern") : T("Objekt ändern"), onPlace) }
+                if shift == nil, let onClose { headKey("chevron.up", T("Schließen"), onClose) }
+                else if let onCalendar { headKey("calendar", T("Kalender"), onCalendar) }
+            }
+            .padding(.trailing, -6)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+    private func headKey(_ symbol: String, _ label: String, _ run: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); run() } label: {
+            Image(systemName: symbol).font(.mark(15, .semibold)).foregroundStyle(Palette.ink)
+                .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
+                .padding(2).contentShape(Rectangle()).padding(-2)
+        }
+        .buttonStyle(PressStyle()).accessibilityLabel(label)
+    }
+    /// „Heute, Sa. 26. Dez." oder der Tag der nächsten Schicht.
+    private var dayLine: String {
+        if fresh != nil { return T("Neu angelegt") }
+        let key = Fmt.dayKey(Date())
+        var line = T("Heute") + ", " + Fmt.dayShort(Date())
+        if let e = upcoming, e.date != key, let d = Fmt.date(fromDayKey: e.date) {
+            let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
+            line = (e.date == tomorrow ? T("Morgen") + ", " : "") + Fmt.dayShort(d)
+        }
+        return [line, progress ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    /// Die laufende Zeit, in der Pause blass mit der Pausenuhr darunter.
+    private func clock(_ shift: Shift) -> some View {
+        let paused = shift.isPaused
+        return VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 0) {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    Text(Fmt.clock(ms: shift.netMs(now: context.date)))
+                        .font(.fixed(timerSize, .heavy)).tracking(-1.5)
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.ink.opacity(paused ? 0.42 : 1))
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(1)
+                        .contentTransition(.numericText())
+                        .accessibilityLabel(T("Arbeitszeit %@", Fmt.duration(ms: shift.netMs(now: context.date))))
+                }
+                Text(paused ? T("Arbeitszeit · angehalten") : T("Arbeitszeit"))
+                    .font(.pt(16, .semibold)).foregroundStyle(Palette.soft)
+            }
+            if paused, let since = shift.openBreakStart {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    HStack(spacing: 14) {
+                        Image(systemName: "cup.and.saucer.fill").font(.mark(19, .bold)).foregroundStyle(Palette.link)
+                            .frame(width: 44, height: 44).background(Palette.link.opacity(0.13), in: Circle())
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(T("Pause seit %@ Uhr", Fmt.time(since))).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
+                            Text(Fmt.clock(ms: max(0, context.date.timeIntervalSince(since) * 1000)))
+                                .font(.pt(28, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
+                                .contentTransition(.numericText())
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(14)
+                    .background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                }
+            }
+            if !paused && shift.breakMs() >= 60_000 {
+                Label(T("Pause bisher %@", Fmt.duration(ms: shift.breakMs())), systemImage: "cup.and.saucer.fill")
+                    .font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
+            }
+        }
+    }
+
+    /// Eine blaue Taste, die ihre Aufgabe wechselt: starten, beenden, weiterarbeiten. Daneben schiebt sich „Pause" herein.
+    private func keys(paused: Bool) -> some View {
+        let live = shift != nil
+        return VStack(spacing: 10) {
+            HStack(spacing: 10) {
+                if live, !paused {
+                    Button(action: onPause) {
+                        Label(T("Pause"), systemImage: "pause.fill")
+                            .font(.pt(17, .semibold)).lineLimit(1)
+                            .foregroundStyle(Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .background(Palette.fill, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                    .transition(.move(edge: .leading).combined(with: .opacity))
+                }
+                Button(action: !live ? onStart : paused ? onResume : onEnd) {
+                    HStack(spacing: 9) {
+                        if busy { ProgressView().tint(Palette.startGlyph) } else {
+                            if !live || paused { Image(systemName: "play.fill").font(.mark(15, .bold)).transition(.opacity) }
+                            Text(!live ? T("Schicht starten") : paused ? T("Weiterarbeiten") : T("Beenden"))
+                                .font(.pt(17, .semibold)).lineLimit(1).contentTransition(.opacity)
+                        }
+                    }
+                    .foregroundStyle(Palette.startGlyph)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(Palette.action, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+                .disabled(busy)
+            }
+            if paused {
+                Button(action: onEnd) {
+                    Text(T("Schicht beenden")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle()).transition(.opacity)
+            }
+        }
     }
 
     /// Bereit-Zustand (Stefan, 15.12.2026): der große Container der nächsten Schicht —
@@ -651,117 +856,42 @@ struct ShiftCard: View {
         return selectedSite
     }
 
-    private var idle: some View {
-        let accent = tint(targetName)
-        // Ohne Schicht ruhig: weiße Karte mit schwarzer Taste, dunkel umgekehrt. Mit Objekt dessen Farbe.
-        let quiet = true
-        let site = targetName.flatMap { n in sites.first { $0.name.lowercased() == n.lowercased() } }
-        return VStack(alignment: .leading, spacing: 18) {
-            // Kopf (Stefan, 26.12.2026, 10:16: „besser darstellen, weniger Buttons"): Bild, Stand und Name. „Ort ändern" steht
-            // als leiser Text beim Objekt statt als eigene Taste unter dem Start.
-            HStack(alignment: .center, spacing: 14) {
-                if let n = targetName { SitePhotoBadge(name: n, size: 66, onColor: false, mark: true) }
-                VStack(alignment: .leading, spacing: 2) {
-                    if targetName != nil {
-                        HStack(spacing: 10) {
-                            if upcoming?.isNow() == true { NowTag() } else {
-                                Text(upcoming != nil ? T("Nächste Schicht") : fresh != nil ? T("Neu angelegt") : T("Bereit"))
-                                    .font(.pt(14, .semibold)).foregroundStyle(Palette.soft).lineLimit(1)
-                            }
-                            Spacer(minLength: 0)
-                            if let onPlace, onClose == nil { placeLink(onPlace) }
-                            if let onClose {
-                                Button { Haptics.tap(); onClose() } label: {
-                                    Image(systemName: "chevron.up").font(.mark(12, .bold)).foregroundStyle(Palette.soft)
-                                        .frame(width: 28, height: 28).background(Palette.fill, in: Circle())
-                                        .padding(8).contentShape(Rectangle()).padding(-8)
-                                }
-                                .buttonStyle(PressStyle()).accessibilityLabel(T("Schließen"))
-                            }
-                        }
-                    }
-                    // Objektnamen stehen immer in einer Zeile.
-                    Text(targetName ?? T("Keine Schicht geplant"))
-                        .font(.pt(24, .heavy).leading(.tight)).tracking(-0.5)
-                        .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
-                    if targetName == nil {
-                        Text(T("Starte trotzdem, du wählst das Objekt."))
-                            .font(.pt(16, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
-                    }
-                }
-                Spacer(minLength: 0)
-            }
-
-            if let e = upcoming { nextWhen(e) }
-            if let onPlace, onClose != nil, upcoming == nil { placeLink(onPlace).padding(.top, -6) }
-            if let e = upcoming { startsSoon(e) }
-
-            if let here = targetName {
-                OnSiteCrew(site: here, overview: overview, own: nil)
-            }
-
-            // Was zuerst dran ist, steht direkt bei der Schicht: Räume dieses Objekts nach Priorität.
-            if let here = targetName, fresh == nil, !state.isFree { RoomChips(site: here) }
-
-            if let fresh { SiteSetupRows(site: fresh, invitations: invitations) }
-
-            Button(action: onStart) {
-                HStack(spacing: 12) {
-                    if busy { ProgressView().tint(quiet ? Palette.startGlyph : accent) } else {
-                        Image(systemName: "play.fill").font(.mark(20, .bold))
-                        Text(T("Schicht starten")).font(.pt(20, .heavy))
-                    }
-                }
-                // Die eine gefüllte Taste der Seite (Stefan, 26.12.2026, 06:36: „Schicht starten färben"): Graublau, weiße Schrift.
-                .foregroundStyle(quiet ? Palette.startGlyph : accent)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(quiet ? Palette.action : Color.white, in: Capsule())
-                .shadow(color: .black.opacity(quiet ? 0 : 0.06), radius: 5, y: 2)
-            }
-            .buttonStyle(PressStyle())
-            .disabled(busy)
-            .accessibilityLabel(T("Schicht starten"))
-
-            // Der Weg dorthin steht bei der Adresse unter der Karte: der Start bleibt die einzige große Taste.
-            if site != nil {
-                let canRoute = site.map { ($0.lat ?? 0) != 0 || $0.addressLine != nil } ?? false
-                ShiftMapPreview(site: site, showsDistance: true, onRoute: canRoute ? { routeTo(site) } : nil)
-            }
-        }
-    }
-
-    /// „Ort ändern" als leiser Text, mit großer Trefferfläche.
-    private func placeLink(_ run: @escaping () -> Void) -> some View {
-        Button { Haptics.tap(); run() } label: {
-            Text(T("Ort ändern")).font(.pt(14, .bold)).foregroundStyle(Palette.link).lineLimit(1).fixedSize()
-                .padding(.vertical, 13).padding(.horizontal, 6).contentShape(Rectangle())
-                .padding(.vertical, -13).padding(.horizontal, -6)
-        }
-        .buttonStyle(PressStyle())
-    }
-
-    /// „Beginnt in 1 Std. 20 Min." mit der Dauer daneben: nur heute und nur, solange der Beginn noch bevorsteht.
+    /// Zählt sekundengenau bis zum Beginn herunter (Stefan, 26.12.2026, 11:18), nur heute und nur, solange er noch bevorsteht.
+    /// Darunter läuft eine feine Linie mit, die sich in den letzten zwei Stunden füllt.
     @ViewBuilder private func startsSoon(_ e: ScheduleEntry) -> some View {
         if e.date == Fmt.dayKey(Date()), let start = ShiftCard.minutes(e.startTime), ShiftCard.soon(start, Date()) {
-            TimelineView(.periodic(from: .now, by: 30)) { ctx in
-                let left = ShiftCard.left(start, ctx.date)
+            TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                let at = Calendar.current.startOfDay(for: ctx.date).addingTimeInterval(Double(start) * 60)
+                let left = at.timeIntervalSince(ctx.date)
                 if ShiftCard.soon(start, ctx.date) {
                     HStack(spacing: 8) {
-                        Image(systemName: "clock").font(.mark(14, .bold))
-                        Text(left <= 0 ? T("Beginnt jetzt") : T("Beginnt in %@", ShiftCard.span(left))).font(.pt(15, .bold)).lineLimit(1).fixedSize()
+                        Text(left <= 0 ? T("Beginnt jetzt") : T("Beginnt in")).font(.pt(15, .medium)).lineLimit(1)
                         Spacer(minLength: 6)
-                        if let end = ShiftCard.minutes(e.endTime), end > start {
-                            // Die Dauer kurz („3:30 Std."), damit der Beginn daneben immer ganz dasteht.
-                            Text(ShiftCard.brief(end - start)).font(.pt(15, .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
+                        if left > 0 {
+                            Text(ShiftCard.countdown(left)).font(.pt(20, .heavy)).tracking(-0.3).monospacedDigit().lineLimit(1)
+                                .contentTransition(.numericText(countsDown: true)).animation(.snappy(duration: 0.3), value: Int(left))
                         }
                     }
-                    // Schrift ganz im Markenton, Fläche leicht darin getönt (Stefan, 26.12.2026, 06:36).
-                    .foregroundStyle(Palette.send)
-                    .padding(.horizontal, 14).frame(minHeight: 42)
-                    .background(Palette.send.opacity(0.14), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .foregroundStyle(Palette.link)
+                    .padding(.horizontal, 16).frame(minHeight: 48)
+                    .background(alignment: .bottomLeading) {
+                        GeometryReader { g in
+                            Capsule().fill(Palette.link.opacity(0.75)).frame(width: max(0, (g.size.width - 32) * min(1, max(0, 1 - left / 7200))), height: 2.5)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading).padding(.horizontal, 16)
+                        }
+                    }
+                    .background(Palette.link.opacity(0.10), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(left <= 0 ? T("Beginnt jetzt") : T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up))))))
                 }
             }
         }
+    }
+    /// 4845 s → „1:20:45", unter einer Stunde „20:45".
+    static func countdown(_ s: TimeInterval) -> String {
+        let n = max(0, Int(s.rounded(.up)))
+        return n >= 3600 ? String(format: "%d:%02d:%02d", n / 3600, n / 60 % 60, n % 60) : String(format: "%02d:%02d", n / 60, n % 60)
     }
 
     static func left(_ start: Int, _ now: Date) -> Int {
@@ -790,23 +920,12 @@ struct ShiftCard: View {
     /// ganz ausgeschrieben in einer eigenen Zeile, darunter der Tag mit „Heute" oder „Morgen". Vorher stand beides in
     /// einer Zeile neben dem Bild und wurde abgeschnitten („08:00 – 1…").
     @ViewBuilder private func nextWhen(_ e: ScheduleEntry) -> some View {
-        let day: String = {
-            let today = Fmt.dayKey(Date())
-            // Die Karte heißt schon „Heute" (Stefan, 26.12.2026, 06:26: „Was ist mit dem Heute hier? Das raus").
-            if e.date == today { return "" }
-            guard let d = Fmt.date(fromDayKey: e.date) else { return "" }
-            let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
-            return e.date == tomorrow ? T("Morgen") + " · " + Fmt.dayShort(d) : Fmt.dayShort(d)
-        }()
+        // Der Tag steht schon klein über dem Objekt.
         VStack(alignment: .leading, spacing: 2) {
             if !e.timeRange.isEmpty {
                 Text(T("%@ Uhr", e.timeRange))
-                    .font(.pt(28, .heavy)).tracking(-0.6).monospacedDigit()
+                    .font(.pt(20, .bold)).tracking(-0.3).monospacedDigit()
                     .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
-            }
-            HStack(spacing: 8) {
-                if !day.isEmpty { Text(day).font(.pt(16, .semibold)).foregroundStyle(Palette.soft).lineLimit(1) }
-                if let onPlace, onClose != nil { Spacer(minLength: 8); placeLink(onPlace) }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -829,133 +948,6 @@ struct ShiftCard: View {
             comps?.queryItems = [URLQueryItem(name: "daddr", value: line), URLQueryItem(name: "dirflg", value: "d")]
         }
         if let url = comps?.url { openURL(url) }
-    }
-
-    /// Laufende Schicht (Stefan, 15.12.2026): Objekt groß mit Icon oben, Status-Pille,
-    /// Arbeitszeit groß. In der Pause wird die Karte dunkel, die Arbeitszeit steht
-    /// sichtbar still und ein eigener Pausen-Block zählt mit — man sieht es sofort.
-    private func running(_ shift: Shift) -> some View {
-        let site = shift.label ?? ""
-        let paused = shift.isPaused
-        // Auch das „Läuft"-Schild und die Akzente der laufenden Karte sind grün statt in der Objektfarbe (25.12.2026, 18:06).
-        let accent = Palette.link
-        return VStack(alignment: .leading, spacing: 18) {
-            // Derselbe Kopf wie bei der nächsten Schicht (Szenen, 26.12.2026): Stand als leise Zeile mit den laufenden Balken, der Name
-            // immer in einer Zeile. „Objekt ändern" steht hier statt als eigene Taste unter der Karte.
-            HStack(alignment: .center, spacing: 14) {
-                if !site.isEmpty { SitePhotoBadge(name: site, size: 66, onColor: false, mark: true) }
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 7) {
-                        if paused { Image(systemName: "pause.fill").font(.mark(11, .bold)) } else { LiveBars(color: accent, height: 12) }
-                        Text(paused ? T("Pause") : T("Läuft seit %@ Uhr", Fmt.time(iso: shift.startAt)))
-                            .font(.pt(14, .semibold)).lineLimit(1).contentTransition(.opacity)
-                        Spacer(minLength: 6)
-                        if let onPlace { placeLink(onPlace) }
-                    }
-                    .foregroundStyle(accent)
-                    Text(site.isEmpty ? T("Schicht") : site)
-                        .font(.pt(24, .heavy).leading(.tight)).tracking(-0.5)
-                        .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
-                }
-                Spacer(minLength: 0)
-            }
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(paused ? T("Arbeitszeit · angehalten") : T("Arbeitszeit"))
-                    .font(.pt(14, .heavy)).tracking(0.4)
-                    .foregroundStyle(Palette.soft)
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    Text(Fmt.clock(ms: shift.netMs(now: context.date)))
-                        .font(.fixed(timerSize, .heavy))
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.ink.opacity(paused ? 0.42 : 1))
-                        .minimumScaleFactor(0.6)
-                        .lineLimit(1)
-                        .contentTransition(.numericText())
-                        .accessibilityLabel(T("Arbeitszeit %@", Fmt.duration(ms: shift.netMs(now: context.date))))
-                }
-            }
-
-            if paused, let since = shift.openBreakStart {
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    HStack(spacing: 14) {
-                        Image(systemName: "cup.and.saucer.fill").font(.mark(19, .bold)).foregroundStyle(accent)
-                            .frame(width: 44, height: 44).background(accent.opacity(0.13), in: Circle())
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(T("Pause seit %@ Uhr", Fmt.time(since))).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
-                            Text(Fmt.clock(ms: max(0, context.date.timeIntervalSince(since) * 1000)))
-                                .font(.pt(28, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
-                                .contentTransition(.numericText())
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .padding(14)
-                    .background(Palette.ink.opacity(0.06), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-                }
-            }
-
-            if !paused && shift.breakMs() >= 60_000 {
-                Label(T("Pause bisher %@", Fmt.duration(ms: shift.breakMs())), systemImage: "cup.and.saucer.fill")
-                    .font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
-            }
-
-            if paused {
-                Button(action: onResume) {
-                    HStack(spacing: 12) {
-                        Image(systemName: "play.fill").font(.mark(20, .bold))
-                        Text(T("Weiterarbeiten")).font(.pt(20, .heavy))
-                    }
-                    .foregroundStyle(Palette.keyGlyph)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(Palette.key, in: Capsule())
-                }
-                .buttonStyle(PressStyle())
-                Button(action: onEnd) {
-                    Text(T("Schicht beenden")).font(Typo.strong).foregroundStyle(Palette.ink)
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Palette.ink.opacity(0.07), in: Capsule())
-                }
-                .buttonStyle(PressStyle())
-            } else {
-                HStack(spacing: 12) {
-                    Button(action: onPause) {
-                        Label(T("Pause"), systemImage: "pause.fill")
-                            .font(Typo.strong)
-                            .foregroundStyle(Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                            .background(Palette.ink.opacity(0.07), in: Capsule())
-                    }
-                    .buttonStyle(PressStyle())
-                    Button(action: onEnd) {
-                        Group {
-                            if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Beenden")) }
-                        }
-                        .font(Typo.strong)
-                        .foregroundStyle(Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Palette.key, in: Capsule())
-                    }
-                    .buttonStyle(PressStyle())
-                    .disabled(busy)
-                }
-            }
-
-            OnSiteCrew(site: site, overview: overview, own: shift)
-
-            ShiftMapPreview(site: sites.first { $0.name.lowercased() == site.lowercased() }, showsDistance: true)
-
-            Button { Haptics.tap(); reportingSpecial = true } label: {
-                Label(T("Besonderes melden"), systemImage: "exclamationmark.bubble.fill")
-                    .font(Typo.strong).foregroundStyle(Palette.ink)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(Palette.ink.opacity(0.07), in: Capsule())
-            }
-            .buttonStyle(PressStyle())
-            .sheet(isPresented: $reportingSpecial) {
-                SpecialReportSheet(shift: shift).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
-            }
-        }
-        .animation(.schifta, value: paused)
     }
 
     private func fact(_ value: String, _ label: String) -> some View {
@@ -1185,7 +1177,7 @@ struct PlanFace<Extra: View>: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .cardGround(22)
         .environment(\.onCard, true)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)

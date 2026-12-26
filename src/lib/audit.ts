@@ -34,6 +34,7 @@ export type AuditEntry = {
     | "time.goodwill"
     | "room.done"
     | "market.change"
+    | "chat.announcement"
     | "autopilot.run"
     | "autopilot.confirm"
     | "autopilot.undo"

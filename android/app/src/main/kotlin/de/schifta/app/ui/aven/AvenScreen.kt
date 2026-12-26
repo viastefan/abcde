@@ -85,6 +85,7 @@ import de.schifta.app.ui.components.TextKey
 import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.home.appLocale
 import de.schifta.app.ui.theme.Schifta
+import de.schifta.app.ui.theme.cardGround
 import kotlinx.coroutines.launch
 
 /** Die Kapsel auf der Startseite: ein Tipp öffnet Aven. */
@@ -92,7 +93,7 @@ import kotlinx.coroutines.launch
 fun AvenBar(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = Schifta.colors
     Row(
-        modifier.fillMaxWidth().clip(CircleShape).background(c.card).clickable(role = Role.Button, onClick = onClick).heightIn(min = 50.dp).padding(start = 12.dp, end = 18.dp),
+        modifier.fillMaxWidth().cardGround(CircleShape).clickable(role = Role.Button, onClick = onClick).heightIn(min = 50.dp).padding(start = 12.dp, end = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AvenIris(30.dp)
@@ -279,7 +280,7 @@ private fun Hello(compact: Boolean, isLead: Boolean, site: String?, onAsk: (Stri
         VSpace(26.dp)
         ideas.forEach { idea ->
             Box(
-                Modifier.padding(bottom = 8.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(c.card).clickable(role = Role.Button) { onAsk(idea) }.heightIn(min = 52.dp).padding(horizontal = 18.dp, vertical = 12.dp),
+                Modifier.padding(bottom = 8.dp).fillMaxWidth().cardGround(RoundedCornerShape(22.dp)).clickable(role = Role.Button) { onAsk(idea) }.heightIn(min = 52.dp).padding(horizontal = 18.dp, vertical = 12.dp),
                 contentAlignment = Alignment.CenterStart,
             ) { Text(idea, style = MaterialTheme.typography.titleSmall, color = c.ink) }
         }

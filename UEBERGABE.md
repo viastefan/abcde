@@ -4,6 +4,17 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 (Claude Code im Terminal). Regeln stehen in [AGENTS.md](./AGENTS.md), dieser Text sagt nur, wo wir stehen.
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
+## Stand 26.12.2026, 13:00 Uhr
+
+- Neuer heller Look auf iPhone, Android und in der Web-App (Regeln: AGENTS.md „Neuer heller Look").
+- **iPhone-Widget:** `ios/project.yml` hat das Ziel `StundelloWidget`; der Bau in GitHub läuft damit durch. Stefans Xcode-Projekt auf dem Mac
+  (`ios/Stundello.xcodeproj`, nicht im Repo) ist um dasselbe Ziel ergänzt. Xcode muss das Projekt einmal schließen und neu öffnen, sonst
+  baut es weiter ohne Widget. Sicherung der alten Datei: `project.pbxproj.sicher`.
+- **Noch nicht am Gerät gesehen:** Countdown auf dem Sperrbildschirm (iPhone und Android), Einladen auf Android gegen den echten Server.
+- Android: Der Wecker für den Countdown ist nach einem Neustart des Geräts weg, bis die App einmal geöffnet wird. Im Tiefschlaf darf das Gerät ihn einige Minuten verzögern.
+- **Nello ohne KI:** Ohne `ANTHROPIC_API_KEY` (Vercel) oder eigenen Schlüssel unter „KI verbinden" arbeitet Nello mit festen Regeln. Den Schlüssel trägt nur Stefan ein.
+- Offen in der Web-App: Abschnitts-Überschriften sind dort noch groß und schwarz, Kacheln im Schnellzugriff ohne Farbe.
+
 ## Warum lokal
 
 In der Cloud-Sitzung ging dreierlei nicht: Xcode ließ sich nur anklicken (kein `xcodebuild`, kein Simulator),
@@ -277,3 +288,9 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - /unternehmen: DACH-Schild am Handy unter der Karte statt darüber.
 - Abmelden in der Web-App ist bereits überall rot (geprüft im Code). sw.js v451.
 - Offen: Glas-Logo im Web-Login, Marktplatz-Profilkarte, Funktionen-Kacheln, Gewährleistungstext (Angaben von Stefan), App-Store-Link, NEXT_PUBLIC_APP_URL.
+
+## 26.12.2026, 11:10 – App-Sitzung
+
+- Neu: Nello füllt Eingaben, Eintragen über die eigene KI mit oder ohne Freigabe, Heute-Karte neu, leichtere Titel, ruhiger Startbildschirm, Marktplatz melden und blockieren, Prioritätsfarben (Regeln in AGENTS.md unter „Farben hell und dunkel").
+- Google Play: Texte (`android/store/texte.md`, Längen prüfen mit `android/tools/texte-check.py`), Datenangaben (`android/STORE.md`) und Funktionsgrafik sind auf dem neuen Stand. Offen: D-U-N-S-Nummer, Vertrag, Gebühr und Unterschrift der Fassung (macht Stefan), neue Bilder aus dem API-34-Lauf mit `android/tools/store-bilder.py`.
+- Vor der Einreichung zu klären: Punkt 1 ganz oben (öffentliche Blob-Ablage) und die Rechtsgrundlage für Gesundheitsangaben auf der Datenschutzseite (Art. 9 DSGVO), die ein Mensch prüfen muss.

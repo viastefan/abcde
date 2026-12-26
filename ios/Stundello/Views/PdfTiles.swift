@@ -34,7 +34,7 @@ struct PdfTiles: View {
                             }
                         }
                         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+                        .cardGround(30)
                     }
                     .buttonStyle(PressStyle()).disabled(busy != nil)
                 }
