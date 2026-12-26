@@ -11,14 +11,14 @@
 // Petrol/Mint-Umstellung (13.12.2026): wenige, ruhige Töne — Petrol,
 // Salbei und warmes Steingrau. Kein Blau, kein Lila.
 const AVATAR_COLORS = [
-  "#2d4d7d",
-  "#3f6fae",
-  "#0a152c",
-  "#4b79be",
-  "#375e99",
-  "#2c4a6e",
-  "#7d90a8",
-  "#56607d",
+  "#4598ef",
+  "#4b9bf0",
+  "#131415",
+  "#5fa6f2",
+  "#3790ee",
+  "#3d93ef",
+  "#8c8d8e",
+  "#5f6061",
 ] as const;
 
 /** Stabiler Farb-Index aus einem Seed (E-Mail bevorzugt, sonst Name). */

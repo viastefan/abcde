@@ -800,8 +800,8 @@ struct DayTile: View {
     var onBlue = false
     var body: some View {
         VStack(spacing: -1) {
-            Text(Fmt.weekdayShort(date)).font(.pt(14, .medium)).foregroundStyle(onBlue ? Color(hex: 0x6B7280) : Palette.soft)
-            Text(verbatim: "\(Calendar.current.component(.day, from: date))").font(.fixed(size * 0.42, .bold)).foregroundStyle(onBlue ? Color(hex: 0x17191C) : Palette.ink).contentTransition(.numericText())
+            Text(Fmt.weekdayShort(date)).font(.pt(14, .medium)).foregroundStyle(onBlue ? Color(hex: 0x666666) : Palette.soft)
+            Text(verbatim: "\(Calendar.current.component(.day, from: date))").font(.fixed(size * 0.42, .bold)).foregroundStyle(onBlue ? Color(hex: 0x141414) : Palette.ink).contentTransition(.numericText())
         }
         .lineLimit(1).minimumScaleFactor(0.8)
         .frame(width: size, height: size)

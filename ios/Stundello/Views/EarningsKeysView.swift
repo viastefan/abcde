@@ -143,7 +143,7 @@ struct EarningsView: View {
         parts.append((T("Grundlohn"), r.baseAmount ?? 0, Color(light: 0x2F7FD6, dark: 0x4B9BF0)))
         parts.append((T("Nacht"), r.nightAmount ?? 0, Color(light: 0x8CC3FB, dark: 0x9CCBFA)))
         parts.append((T("Sonntag"), r.sundayAmount ?? 0, Color(hex: 0x7AC3FF)))
-        parts.append((T("Feiertag"), r.holidayAmount ?? 0, Color(light: 0x91ADD8, dark: 0xC9CDD3)))
+        parts.append((T("Feiertag"), r.holidayAmount ?? 0, Color(light: 0xA9D0F9, dark: 0xC9CDD3)))
         parts.append((T("Bonus"), r.bonusAmount ?? 0, Color(hex: 0xE9B90F)))
         parts = parts.filter { (p: (String, Double, Color)) -> Bool in p.1 > 0 }
         let sum: Double = max(0.01, parts.reduce(0.0) { (s: Double, p: (String, Double, Color)) -> Double in s + p.1 })

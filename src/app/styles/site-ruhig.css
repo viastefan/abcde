@@ -19,9 +19,9 @@ html:not(#r01):not(#r02):not(#r03):not(#r04):not(#r05):not(#r06):not(#r07):not(#
 
   /* 3a. Flächen hinter den Mockups: eine ruhige, helle Fläche mit einem Hauch Blau oben. Das Punktraster bleibt. */
   &:not(.dark) .site-scope :is(.mu-himmel, .mu-wiese), &:not(.dark) .site-scope .storebar-bild {
-    background: radial-gradient(70% 60% at 50% 0%, rgb(63 111 174 / .10), rgb(63 111 174 / 0) 72%), #fcfbfb !important;
+    background: radial-gradient(70% 60% at 50% 0%, rgb(75 155 240 / .10), rgb(75 155 240 / 0) 72%), #fcfbfb !important;
   }
-  &:not(.dark) .site-scope .bt-vis:not(.bt-tarife) { background-image: radial-gradient(70% 60% at 100% 0%, rgb(63 111 174 / .08), rgb(63 111 174 / 0) 70%) !important; }
+  &:not(.dark) .site-scope .bt-vis:not(.bt-tarife) { background-image: radial-gradient(70% 60% at 100% 0%, rgb(75 155 240 / .08), rgb(75 155 240 / 0) 70%) !important; }
   /* 3b. Seitengrund und Footer: das Leuchten bleibt nur als Ahnung. */
   & .site-scope.bg-paper::before { opacity: .22 !important; }
   & .site-scope footer.site-foot::before { opacity: .16 !important; }
@@ -33,7 +33,7 @@ html:not(#r01):not(#r02):not(#r03):not(#r04):not(#r05):not(#r06):not(#r07):not(#
 html:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5):not(#r6):not(#r7):not(#r8):not(#r9):not(#r10):not(#r11):not(#r12):not(#r13):not(#r14):not(#r15):not(#r16) {
   & :is(.site-scope, .auth-stage) :is(button, a, span, div, label).bg-ink:is(.text-paper, .text-white),
   & .au-primary, & .site-scope .site-btn.is-main, & .site-scope [class*="mu-"] :is(.is-main, .mu-go, .mu-btn-main) {
-    background: #3f6fae !important; background-image: none !important; color: #fff !important; box-shadow: none !important;
+    background: #4b9bf0 !important; background-image: none !important; color: #fff !important; box-shadow: none !important;
   }
 }
 

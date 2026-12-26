@@ -172,7 +172,7 @@ struct AgreementSheet: View {
 
     /// Das Papier bleibt in beiden Ansichten hell, wie ein echtes Blatt.
     private func sheet(_ a: AgreementItem) -> some View {
-        let ink = Color(hex: 0x131722)
+        let ink = Color(hex: 0x141414)
         let old = Set((a.before ?? "").components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) })
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(a.text.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
@@ -204,16 +204,16 @@ struct AgreementSheet: View {
                 SignaturePadView(strokes: $strokes).frame(height: 200)
             } else if mine {
                 Button { begin() } label: {
-                    Text(T("Hier unterschreiben")).font(Typo.strong).foregroundStyle(Color(hex: 0x2E4F80)).frame(maxWidth: .infinity, minHeight: 92)
+                    Text(T("Hier unterschreiben")).font(Typo.strong).foregroundStyle(Color(hex: 0x2F83DA)).frame(maxWidth: .infinity, minHeight: 92)
                         .background(Color(hex: 0x4B9BF0).opacity(0.12), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 .buttonStyle(PressStyle())
             } else {
-                Text(a.status == "open" ? T("Noch offen") : " ").font(Typo.small).foregroundStyle(Color(hex: 0x5B6478)).frame(height: 60, alignment: .bottom)
+                Text(a.status == "open" ? T("Noch offen") : " ").font(Typo.small).foregroundStyle(Color(hex: 0x666666)).frame(height: 60, alignment: .bottom)
             }
-            Rectangle().fill(Color(hex: 0x131722)).frame(height: 1.5)
-            Text(s?.name ?? (side == "company" ? a.companyName : a.person.name)).font(.pt(15, .bold)).foregroundStyle(Color(hex: 0x131722))
-            Text(s.map { Fmt.stamp(iso: $0.at) } ?? (side == "company" ? T("für die Firma") : T("persönlich"))).font(Typo.small).foregroundStyle(Color(hex: 0x5B6478))
+            Rectangle().fill(Color(hex: 0x141414)).frame(height: 1.5)
+            Text(s?.name ?? (side == "company" ? a.companyName : a.person.name)).font(.pt(15, .bold)).foregroundStyle(Color(hex: 0x141414))
+            Text(s.map { Fmt.stamp(iso: $0.at) } ?? (side == "company" ? T("für die Firma") : T("persönlich"))).font(Typo.small).foregroundStyle(Color(hex: 0x666666))
         }
         .id("feld-" + side)
     }

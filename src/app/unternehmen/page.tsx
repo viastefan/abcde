@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `Unternehmen — ${BRAND.name}`,
     description: "Wer hinter Stundello steht: ein inhabergeführtes Team aus Bayern, das Schichtplanung für Reinigungsfirmen entwickelt und betreut.",
-    images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png?v=4", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 

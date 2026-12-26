@@ -100,8 +100,8 @@ enum Palette {
     static var sendGlyph: Color { Color(light: 0xFFFFFF, dark: 0xFFFFFF) }
     /// Haupttasten als weiße Kapsel wie „Demo ansehen" auf dem ersten Bildschirm (Stefan, 26.12.2026, 06:26:
     /// „Buttons eher weiß machen"): hell weiß, nur eine hauchfeine Kante statt eines weichen Schattens (26.12.2026, 08:01), dunkel die angehobene Fläche. Die Schrift
-    /// darauf ist die Schriftfarbe. Das Graublau #3F6FAE bleibt für Zeichen, Kreise, Schalter und die Senden-Taste.
-    /// 26.12.2026, 08:41 (Stefan: „alles vereinheitlichen, Buttons"): eine Haupttaste in der ganzen App, gefüllt im Graublau mit
+    /// darauf ist die Schriftfarbe. Das Hellblau #4B9BF0 bleibt für Zeichen, Kreise, Schalter und die Senden-Taste.
+    /// 26.12.2026, 08:41 (Stefan: „alles vereinheitlichen, Buttons"): eine Haupttaste in der ganzen App, gefüllt im Hellblau mit
     /// weißer Schrift. Weiß war auf weißen Karten und Blättern nicht zu sehen.
     static var key: AnyShapeStyle { AnyShapeStyle(action) }
     static var keyGlyph: Color { startGlyph }
@@ -146,8 +146,8 @@ extension Palette {
 /// Sonst nirgends: die übrigen Zeichen bleiben in Tinte.
 enum Spark {
     static let orange = Color(light: 0xD9622B, dark: 0xE08A5E), amber = Color(light: 0xC58A2B, dark: 0xD9AE66)
-    static let blue = Color(light: 0x3F7EE7, dark: 0x7FA9EE), pink = Color(light: 0xCB3E8B, dark: 0xDC7FB0)
-    static let violet = Color(light: 0x7A63D1, dark: 0xA594E3), teal = Color(light: 0x2C8C99, dark: 0x6BB8C2), slate = Color(light: 0x4B9BF0, dark: 0x91ADD8)
+    static let blue = Color(light: 0x4B9BF0, dark: 0x7DB9F7), pink = Color(light: 0xCB3E8B, dark: 0xDC7FB0)
+    static let violet = Color(light: 0x7A63D1, dark: 0xA594E3), teal = Color(light: 0x2C8C99, dark: 0x6BB8C2), slate = Color(light: 0x4B9BF0, dark: 0x7DB9F7)
 }
 
 extension View {

@@ -5,6 +5,11 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 27.12.2026, 00:35: Hellblau überall, neues App-Symbol, schneller Start (live, sw v493)
+- Website, Web-App, iPhone, Android, Mac: ein Blau `#4B9BF0`. Skripte: `web-hellblau.py`, `hellblau-bilder.py`; `web-stahlblau.py`, `stahlblau-apps.py` und `logo-stahlblau.py` sind gelöscht, NICHT zurückholen.
+- App-Symbol „Aurora Eis" über `app-symbol.py`. Startbildschirm ohne künstliche Wartezeit (vorher 1,6 s iPhone, 1,5 s Web).
+- Android-Icon liegt nur in xxxhdpi vor (skaliert). Rosa bleibt nur in den zwei Bento-Kästen auf `/reinigung`.
+
 ## 27.12.2026, 00:15: Live-Standort, Profilkarte mit Archiv, Team und Objekte (live, sw v492)
 - iPhone: Live-Standort mit Kamerafahrt, Verdienst am Schichtende, Team-Seite, Objektkarten, Gebäude zum Zusammenbauen, Karte zum Umdrehen.
 - Web: `/archiv`, `api/archiv`, `api/archiv/offen`, `lib/account-pdf.ts` (vorher in der Export-Route).
@@ -34,7 +39,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - `src/app/styles/film.css` ist die letzte Datei in globals.css: Kopfzeile oben ohne Linie, alle Punktraster aus, „Ein Tag mit Nello" (`KiTagBild.tsx`), Preisabschnitt.
 - `/preise`: Abschnitt „Abrechnung & App-Zugang" (`PreisZugang.tsx`, de/en/pl/ru); bis 3 (Plus) und 10 (Ultra) Mitarbeiter steht „Fester Preis". Preise selbst unverändert.
 - Rosa steht NUR noch in den zwei Bento-Kästen „Wechsel ohne Neuanfang“ (Schräglinien) und „Die App für unterwegs“ (Ringe), sonst nirgends (Stefan, 14:23). Textlinks haben nur eine Pfeilspitze (`Spitze.tsx`).
-- Akzent im Web (Website und Web-App) ist jetzt Stahlblau #3f6fae statt #5d7a98 (Stefan, 15:21). Nach jedem Zusammenführen `python3 scripts/web-stahlblau.py src` laufen lassen (stellt neu dazugekommene alte Töne um). Seit 16 Uhr auch iPhone, Android, Logo (`stundello-s-stahl.png`) und App-Symbol; für die Apps `python3 scripts/stahlblau-apps.py`.
+- Akzent im Web (Website und Web-App) ist jetzt Stahlblau #3f6fae statt #5d7a98 (Stefan, 15:21). (Überholt, siehe 27.12.2026: jetzt Hellblau, `scripts/web-hellblau.py`) (stellt neu dazugekommene alte Töne um). Seit 16 Uhr auch iPhone, Android, Logo (`stundello-s-stahl.png`) und App-Symbol; für die Apps `python3 scripts/stahlblau-apps.py`.
 - OFFEN: „Nur wer im Einsatz arbeitet“ zählt im Code jedes Mitglied mit Rolle Mitarbeiter. iPhone-App nennt stundello.de als Ort zum Tarifwechsel (Apple 3.1.1).
 - Einrichtung 0 €, Garantie 899 € einmalig in beiden Tarifen, FREIWILLIG (Stefan, 17:08; um 18:48 im anderen Chat 899 € und Einrichtung null bestätigt). Nie ungefragt berechnen. Noch OFFEN: „Nur wer im Einsatz arbeitet" zählt im Code jedes Mitglied mit Rolle Mitarbeiter. iPhone-App nennt stundello.de als Ort zum Tarifwechsel (Apple 3.1.1).
 

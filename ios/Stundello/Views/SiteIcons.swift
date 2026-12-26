@@ -230,7 +230,7 @@ struct SiteColorPicker: View {
                 ForEach(SiteIconStore.palette, id: \.self) { hex in
                     let on = selection == hex
                     Button { withAnimation(.schifta) { selection = hex } } label: {
-                        Circle().fill(LinearGradient(colors: [Color(hex: hex).mix(with: .white, by: 0.34), Color(hex: hex), Color(hex: hex).mix(with: Color(hex: 0x0A132A), by: 0.34)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 36, height: 36)
+                        Circle().fill(LinearGradient(colors: [Color(hex: hex).mix(with: .white, by: 0.34), Color(hex: hex), Color(hex: hex).mix(with: Color(hex: 0x1C5FA8), by: 0.22)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 36, height: 36)
                             .overlay(Circle().stroke(Palette.ink, lineWidth: on ? 2.5 : 0).padding(-4))
                             .overlay { if on { Image(systemName: "checkmark").font(.mark(13, .heavy)).foregroundStyle(.white) } }
                     }

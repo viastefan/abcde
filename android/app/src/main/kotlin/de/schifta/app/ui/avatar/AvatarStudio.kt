@@ -238,7 +238,7 @@ private fun AvatarStudio(start: Make, onDismiss: () -> Unit, onDone: suspend (Ma
 @Composable
 private fun Chip(text: String, onClick: () -> Unit) {
     Box(Modifier.clip(CircleShape).background(Color.White).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 11.dp)) {
-        Text(text, style = MaterialTheme.typography.titleSmall, color = Color(0xFF16263B), maxLines = 1)
+        Text(text, style = MaterialTheme.typography.titleSmall, color = Color(0xFF141414), maxLines = 1)
     }
 }
 

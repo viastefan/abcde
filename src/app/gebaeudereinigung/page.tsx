@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: BRAND.name,
       title: `${t("site.gr.metaTitle")} — ${BRAND.name}`,
       description: t("site.gr.metaDesc"),
-      images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
+      images: [{ url: "/og-stundello.png?v=4", width: 1200, height: 630, alt: BRAND.name }],
     },
   };
 }

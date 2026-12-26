@@ -51,8 +51,8 @@ type Act = "krank" | "absage" | "verschieben" | "frage";
 
 const ACTS: { id: Act; icon: string; tone: string }[] = [
   { id: "krank", icon: "krank", tone: "#4b9bf0" },
-  { id: "absage", icon: "sanduhr", tone: "#33588f" },
-  { id: "verschieben", icon: "kalender", tone: "#355b94" },
+  { id: "absage", icon: "sanduhr", tone: "#2d8bed" },
+  { id: "verschieben", icon: "kalender", tone: "#328dee" },
   { id: "frage", icon: "chat", tone: "#737066" },
 ];
 

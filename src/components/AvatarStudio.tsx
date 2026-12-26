@@ -60,7 +60,7 @@ export default function AvatarStudio({ open, start, busy, onClose, onDone }: { o
   }, [open, start]);
   const set = (m: Make) => { setPast((p) => [...p.slice(-39), make]); setMake(m); };
   const rows = TABS[tab][1].filter(([k]) => (k === "headwear" ? HATS.has(make.hair) : k === "glassesColor" ? make.glasses !== "none" : true));
-  const round = "grid h-11 w-11 place-items-center rounded-full bg-white text-[#16263b] transition active:scale-95";
+  const round = "grid h-11 w-11 place-items-center rounded-full bg-white text-[#232425] transition active:scale-95";
   return (
     <Sheet open={open} onClose={onClose} label={t("av.title")} title={t("av.title")} tone="paper" size="lg">
       <div className="flex flex-col gap-4 pb-4">
@@ -90,7 +90,7 @@ export default function AvatarStudio({ open, start, busy, onClose, onDone }: { o
             {color ? (
               <div className="flex flex-wrap gap-2.5">
                 {COLORS[part].map((c) => (
-                  <button key={c} type="button" aria-label={`${t(`av.${part}`)} #${c}`} aria-pressed={make[part] === c} onClick={() => set({ ...make, [part]: c })} className="h-10 w-10 rounded-full transition" style={{ background: `#${c}`, boxShadow: make[part] === c ? "0 0 0 3px var(--color-paper, #fff), 0 0 0 5.5px var(--color-ink, #16263b)" : "inset 0 0 0 1px rgb(0 0 0 / .1)" }} />
+                  <button key={c} type="button" aria-label={`${t(`av.${part}`)} #${c}`} aria-pressed={make[part] === c} onClick={() => set({ ...make, [part]: c })} className="h-10 w-10 rounded-full transition" style={{ background: `#${c}`, boxShadow: make[part] === c ? "0 0 0 3px var(--color-paper, #fff), 0 0 0 5.5px var(--color-ink, #232425)" : "inset 0 0 0 1px rgb(0 0 0 / .1)" }} />
                 ))}
               </div>
             ) : (

@@ -6,7 +6,7 @@
  * Keine Zertifizierungs-Behauptung, keine DATEV-Aussage.
  */
 export function GarantieSiegel({ tone = "light", className = "" }: { tone?: "light" | "dark"; className?: string }) {
-  const color = tone === "light" ? "#FFFFFF" : "#091227";
+  const color = tone === "light" ? "#FFFFFF" : "#111213";
   return (
     <svg
       viewBox="0 0 200 200"
