@@ -412,7 +412,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 ## Farben hell und dunkel (26.12.2026, von Stefan freigegeben: „passen, so umsetzen")
 
 - **Objektnamen (26.12.2026, 08:02):** Der Name eines Objekts steht in Karten und Zeilen immer in einer Zeile, nie umgebrochen. Wird es eng, weichen Abstände und Bildgröße. Die Schrift schrumpft nie einzeln (kein `minimumScaleFactor` in Listen und Kacheln): Einträge in Karten haben überall 15 pt semibold.
-- **Aufgaben (26.12.2026, 08:05):** Aufgabentitel in Listen immer einzeilig in 15 pt, so groß wie der Schnellzugriff. Aufgaben am selben Objekt liegen in einem Kasten, Bild und Name des Objekts stehen nur einmal oben.
+- **Aufgaben (26.12.2026, 08:05):** Aufgabentitel auf „Heute" immer einzeilig in 15 pt; auf der Aufgaben-Seite groß in 17 pt, bis zu zwei Zeilen, Bereiche direkt abhakbar (08:33). Auf „Heute" so groß wie der Schnellzugriff. Aufgaben am selben Objekt liegen in einem Kasten, Bild und Name des Objekts stehen nur einmal oben.
 - **Kopf-Tasten (26.12.2026, 08:04):** ganz oben ohne Kreis, der Grund blendet erst beim Scrollen weich ein (`HeadIcon`, `HeadItem`).
 - **Schriftskala iPhone (26.12.2026, 08:09):** nur diese Stufen: 14 Nebenzeile, 15 Eintrag, 17 Text und Taste, 20 Abschnitt, 22 Kartentitel, 28 Seitentitel, 34 Begrüßung, ab 37 große Zahlen. Drei Stärken: Fließtext medium, Einträge und Tasten semibold, Überschriften ab 20 heavy. `.pt()` rundet jede Angabe darauf; nie `.system(size:)` für Text.
 - **Schatten (26.12.2026, 08:01):** Tasten und Kapseln haben nie einen weichen, sichtbaren Schatten. Höchstens eine hauchfeine Kante; schwebende Flächen höchstens 6 % Schwarz, Radius 5.

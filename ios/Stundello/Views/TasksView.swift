@@ -47,8 +47,8 @@ struct TasksView: View {
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
                 TaskGroupHeader(title: title, count: items.count, tone: tone)
-                TaskSiteGroups(tasks: items) { task in
-                    TaskRowView(task: task, showDate: task.date != todayKey, assignee: assigneeName(task), hideSite: true)
+                TaskSiteGroups(tasks: items, large: true) { task in
+                    TaskRowView(task: task, showDate: task.date != todayKey, assignee: assigneeName(task), hideSite: true, large: true)
                 }
             }
         }

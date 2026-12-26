@@ -88,7 +88,10 @@ struct TaskCountChip: View {
 
 /// Aufgaben am selben Objekt liegen zusammen in einem Kasten, Bild und Name stehen nur einmal oben (Stefan, 26.12.2026, 08:05).
 struct TaskSiteGroups<Row: View>: View {
+    @EnvironmentObject private var state: AppState
     let tasks: [SchiftaTask]
+    /// Auf der Aufgaben-Seite groß: Objekt mit Bild und Adresse, auf „Heute" klein.
+    var large = false
     @ViewBuilder let row: (SchiftaTask) -> Row
 
     private struct Pack: Identifiable { let id: String; let name: String; var tasks: [SchiftaTask] }
@@ -102,28 +105,47 @@ struct TaskSiteGroups<Row: View>: View {
         return out
     }
 
+    @ViewBuilder private func siteHead(_ name: String) -> some View {
+        let site = state.sites.first { $0.name.lowercased() == name.lowercased() }
+        let head = HStack(spacing: 13) {
+            SitePhotoBadge(name: name, size: 54)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                if let l = site?.addressLine { Text(l).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
+            }
+            Spacer(minLength: 0)
+        }
+        .contentShape(Rectangle())
+        if let site {
+            NavigationLink { ObjectDetailView(row: ObjectRow(id: site.id, name: site.name, city: site.city, address: site.addressLine)) } label: { head }.buttonStyle(PressStyle())
+        } else { head }
+    }
+
     var body: some View {
         VStack(spacing: 8) {
             ForEach(packs) { p in
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: large ? 22 : 14) {
                     if !p.name.isEmpty {
-                        HStack(spacing: 9) {
-                            SitePhotoBadge(name: p.name, size: 26)
-                            Text(p.name).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).lineLimit(1)
-                            Spacer(minLength: 0)
+                        if large { siteHead(p.name) } else {
+                            HStack(spacing: 9) {
+                                SitePhotoBadge(name: p.name, size: 26)
+                                Text(p.name).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).lineLimit(1)
+                                Spacer(minLength: 0)
+                            }
                         }
                     }
                     ForEach(p.tasks) { t in row(t).transition(.opacity) }
                 }
-                .padding(14)
+                .padding(large ? 18 : 14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: large ? 26 : 22, style: .continuous))
             }
         }
     }
 }
 
-// MARK: - Zeile (ohne Karte, wie Muse)
+
+// MARK: - Zeile
 
 struct TaskRowView: View {
     @EnvironmentObject private var state: AppState
@@ -132,6 +154,9 @@ struct TaskRowView: View {
     var assignee: String? = nil
     /// Im Objekt-Kasten steht der Name schon oben und in der Zeile nicht noch einmal.
     var hideSite = false
+    /// Aufgaben-Seite (Stefan, 26.12.2026, 08:33): größer, der ganze Titel in bis zu zwei Zeilen, und jeder Bereich lässt sich
+    /// direkt hier abhaken, ohne die Aufgabe zu öffnen.
+    var large = false
     @State private var local: Bool?
 
     private var done: Bool { local ?? task.isComplete }
@@ -150,20 +175,49 @@ struct TaskRowView: View {
     }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            line
+            if large, !done, task.areaList.count > 1 {
+                ForEach(task.areaList) { a in areaLine(a) }.transition(.opacity)
+            }
+        }
+        .animation(.schifta, value: done)
+    }
+
+    private func areaLine(_ a: TaskArea) -> some View {
+        Button { Haptics.select(); Task { await state.toggleArea(taskId: task.id, areaId: a.id) } } label: {
+            HStack(spacing: 10) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 7, style: .continuous).fill(a.isDone ? Palette.action : Palette.fill)
+                    if a.isDone { Image(systemName: "checkmark").font(.mark(11, .heavy)).foregroundStyle(Palette.startGlyph) }
+                }
+                .frame(width: 22, height: 22)
+                Text(a.label ?? T("Bereich")).font(.pt(15, .medium)).foregroundStyle(a.isDone ? Palette.faint : Palette.ink)
+                    .strikethrough(a.isDone, color: Palette.faint).multilineTextAlignment(.leading)
+                if a.isHigh, !a.isDone { Image(systemName: "flag.fill").font(.mark(11, .semibold)).foregroundStyle(Palette.danger).accessibilityLabel(T("Wichtig")) }
+                Spacer(minLength: 0)
+            }
+            .padding(.leading, 38).frame(minHeight: 38).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+        .accessibilityAddTraits(a.isDone ? .isSelected : [])
+    }
+
+    private var line: some View {
         // Kreis etwas kleiner und genau mittig neben dem Text (Stefan, 26.12.2026, 07:48).
-        HStack(alignment: .center, spacing: 10) {
+        HStack(alignment: .center, spacing: large ? 12 : 10) {
             TaskCheck(done: done) { toggleAll() }
-                .scaleEffect(0.86)
+                .scaleEffect(large ? 1 : 0.86)
             NavigationLink {
                 TaskDetailView(taskId: task.id)
             } label: {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(task.title ?? T("Aufgabe"))
                         // Gleich groß wie der Schnellzugriff und immer eine Zeile (Stefan, 26.12.2026, 08:05); ganz steht der Name in der Aufgabe.
-                        .font(.pt(15, .semibold))
+                        .font(.pt(large ? 17 : 15, .semibold))
                         .foregroundStyle(done ? Palette.faint : Palette.ink)
                         .strikethrough(done, color: Palette.faint)
-                        .lineLimit(1)
+                        .lineLimit(large ? 2 : 1).multilineTextAlignment(.leading)
                     if !meta.isEmpty {
                         Text(meta)
                             .font(.pt(14, .medium))
