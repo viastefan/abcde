@@ -126,15 +126,26 @@ struct MainTabView: View {
         // nur der gewählte Reiter hat eine leise Kapsel. Die Systemleiste ist dafür aus.
         .toolbar(.hidden, for: .tabBar)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !AppConfig.useSidebar { FlatTabBar(items: tabItems) }
+            if !AppConfig.useSidebar {
+                VStack(spacing: 0) {
+                    // Luft über der Leiste (Stefan, 26.12.2026): Ganz unten lag das Letzte hinter der Suchtaste und dem
+                    // Glas der Leiste und ließ sich nicht antippen. Jetzt lässt sich jede Seite so weit hochschieben,
+                    // dass das Letzte frei über Suche und Leiste steht. Die Luft fängt keine Tipps ab.
+                    Color.clear.frame(height: searchShown ? 44 : 12).allowsHitTesting(false)
+                    FlatTabBar(items: tabItems)
+                }
+            }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .overlay(alignment: .bottom) { if state.lens != .client, !state.isFree, !state.needsWay, !state.hideSearch { MiniSearch() } }
+        .overlay(alignment: .bottom) { if searchShown { MiniSearch() } }
         .overlay { if state.lens != .client, !state.isFree, !state.needsWay { AvenPullHost() } }
         .overlay { ProfilePanel() }
         .locationBlockAlert(state)
         .onChange(of: state.selectedTab) { _, _ in Haptics.select() }
     }
+
+    /// Schwebt die Suchtaste über der Leiste? Dann braucht das Ende jeder Seite mehr Luft.
+    private var searchShown: Bool { state.lens != .client && !state.isFree && !state.needsWay && !state.hideSearch }
 
     private var tabItems: [FlatTabBar.Item] {
         switch state.lens {
