@@ -417,7 +417,7 @@ struct AbsencesView: View {
                     .font(.pt(15, .bold))
                     .foregroundStyle(a.status == "genehmigt" ? Palette.calm : a.status == "abgelehnt" ? Palette.danger : Palette.soft)
                     .padding(.horizontal, 12).padding(.vertical, 6)
-                    .background((a.status == "genehmigt" ? Color(hex: 0x2C4B7A) : a.status == "abgelehnt" ? Palette.danger : Palette.soft).opacity(0.14), in: Capsule())
+                    .background((a.status == "genehmigt" ? Palette.good : a.status == "abgelehnt" ? Palette.danger : Palette.soft).opacity(0.14), in: Capsule())
             }
         }
         .accessibilityElement(children: .combine)

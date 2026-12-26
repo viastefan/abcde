@@ -299,6 +299,18 @@ struct ShiftMapPreview: View {
     @State private var found: String?
     @State private var fullscreen = false
     @State private var position: MapCameraPosition = .automatic
+    @ObservedObject private var live = LiveShare.shared
+    @Environment(\.accessibilityReduceMotion) private var still
+    /// Die Fahrt zum eigenen Standort (Stefan, 26.12.2026, 23:42): die Nadel hebt ab, die Karte fliegt darunter weg wie im Film, dann setzt sie
+    /// bei dir auf und trägt dein Gesicht.
+    private enum Stage { case rest, lift, fly, land, here }
+    @State private var stage: Stage = .rest
+    @State private var trip: Trip?
+    @State private var flown = 0
+    private struct Trip: Equatable {
+        let id: Int; let from: CLLocationCoordinate2D; let to: CLLocationCoordinate2D; let far: Double
+        static func == (a: Trip, b: Trip) -> Bool { a.id == b.id }
+    }
 
     private var distance: (text: String, there: Bool)? {
         guard showsDistance, let c = coordinate, let here else { return nil }
@@ -341,16 +353,126 @@ struct ShiftMapPreview: View {
         withAnimation(.schifta) { found = text }
     }
 
-    private func map(full: Bool) -> some View {
-        Map(initialPosition: initial, interactionModes: full ? .all : []) {
-            // Der Name steht schon über der Karte, an der Nadel fehlt er deshalb.
-            if let c = coordinate { Annotation(site?.name ?? "", coordinate: c, anchor: .bottom) { GlassPin() }.annotationTitles(.hidden) }
-            UserAnnotation()
+    private var aloft: Bool { stage == .lift || stage == .fly || stage == .land }
+
+    @MapContentBuilder private var marks: some MapContent {
+        // Der Name steht schon über der Karte, an der Nadel fehlt er deshalb. Während der Fahrt ist die Nadel in der Luft (`flying`).
+        if let c = coordinate, !aloft { Annotation(site?.name ?? "", coordinate: c, anchor: .bottom) { GlassPin(size: live.on ? 34 : 46) }.annotationTitles(.hidden) }
+        if live.on, stage != .rest || coordinate == nil {
+            if !aloft, let h = here { Annotation(T("Du"), coordinate: h.coordinate, anchor: .bottom) { me }.annotationTitles(.hidden) }
+        } else if !aloft { UserAnnotation() }
+    }
+    private var me: some View {
+        GlassPin(size: 54, drop: false) { Avatar(name: state.me?.name ?? "", size: 42, email: state.me?.email, live: false) }
+            .background(alignment: .bottom) { LiveHalo(size: 34).scaleEffect(y: 0.5).offset(y: 17) }
+    }
+
+    private var bigMap: some View {
+        Map(initialPosition: initial, interactionModes: .all) { marks }
+            .mapControls { MapUserLocationButton(); MapCompass(); MapScaleView() }
+    }
+
+    private var smallMap: some View {
+        Map(position: $position, interactionModes: []) { marks }
+            .mapStyle(.standard(elevation: live.on ? .realistic : .flat))
+            .mapControls {}
+            .mapCameraKeyframeAnimator(trigger: trip?.id ?? 0) { now in
+                let from = trip?.from ?? now.centerCoordinate, to = trip?.to ?? now.centerCoordinate, far = trip?.far ?? now.distance
+                KeyframeTrack(\MapCamera.centerCoordinate) {
+                    LinearKeyframe(from, duration: 0.7)
+                    CubicKeyframe(to, duration: 1.9)
+                    LinearKeyframe(to, duration: 1.1)
+                }
+                KeyframeTrack(\MapCamera.distance) {
+                    CubicKeyframe(far * 0.8, duration: 0.9)
+                    CubicKeyframe(far, duration: 0.8)
+                    CubicKeyframe(Self.near, duration: 2.0)
+                }
+                KeyframeTrack(\MapCamera.pitch) {
+                    CubicKeyframe(0, duration: 1.3)
+                    CubicKeyframe(20, duration: 0.9)
+                    CubicKeyframe(56, duration: 1.5)
+                }
+                KeyframeTrack(\MapCamera.heading) {
+                    LinearKeyframe(0, duration: 1.7)
+                    CubicKeyframe(28, duration: 2.0)
+                }
+            }
+            .overlay { if aloft { flying } }
+    }
+    private static let near: Double = 460
+
+    /// Die Nadel in der Luft: sie bleibt in der Mitte stehen, die Karte zieht darunter weg. Beim Aufsetzen laufen Wellen über den Boden.
+    private var flying: some View {
+        let up = stage != .land, tall = 54 * PinDrop.ratio
+        return ZStack {
+            Ellipse().fill(.black.opacity(up ? 0.14 : 0.26)).frame(width: up ? 34 : 18, height: up ? 11 : 6).blur(radius: up ? 5 : 2)
+            ForEach(0..<3, id: \.self) { i in
+                Ellipse().stroke(Palette.calm.opacity(up ? 0 : 0.0), lineWidth: 2).frame(width: 30, height: 15)
+                    .background { Ellipse().stroke(Palette.calm, lineWidth: 2).scaleEffect(up ? 0.2 : 4.2).opacity(up ? 0.9 : 0) }
+                    .animation(up ? nil : .easeOut(duration: 1.1).delay(Double(i) * 0.16), value: up)
+            }
+            GlassPin(size: 54, drop: false) {
+                ZStack {
+                    PinCore(size: 21).opacity(up ? 1 : 0).scaleEffect(up ? 1 : 0.4)
+                    Avatar(name: state.me?.name ?? "", size: 42, email: state.me?.email, live: false).opacity(up ? 0 : 1).scaleEffect(up ? 0.5 : 1)
+                }
+            }
+            .rotationEffect(.degrees(stage == .fly ? -7 : 0), anchor: .bottom)
+            .scaleEffect(up ? 1.12 : 1, anchor: .bottom)
+            .offset(y: -tall / 2 - (up ? 30 : 0))
         }
-        .mapControls {
-            // Klein nur „Vergrößern", sonst liegen beide Knöpfe übereinander.
-            if full { MapUserLocationButton(); MapCompass(); MapScaleView() }
+        .allowsHitTesting(false)
+    }
+
+    private func fly() async {
+        guard live.on, flown != live.flight, Date().timeIntervalSince(live.flightAt) < 12 else {
+            if live.on, stage == .rest { settle() }
+            return
         }
+        flown = live.flight
+        await state.location.glance()
+        // Der erste Punkt braucht manchmal einen Moment.
+        for _ in 0..<24 where state.location.here == nil { try? await Task.sleep(for: .milliseconds(250)) }
+        guard live.on, let h = state.location.here else { return }
+        here = h
+        guard !still else { settle(); return }
+        let from = coordinate ?? h.coordinate
+        let m = h.distance(from: CLLocation(latitude: from.latitude, longitude: from.longitude))
+        Haptics.firm()
+        withAnimation(.spring(response: 0.55, dampingFraction: 0.62)) { stage = .lift }
+        try? await Task.sleep(for: .milliseconds(420))
+        withAnimation(.easeInOut(duration: 0.6)) { stage = .fly }
+        trip = Trip(id: live.flight, from: from, to: h.coordinate, far: max(1500, m * 1.9))
+        for k in 0..<8 { try? await Task.sleep(for: .milliseconds(430)); Haptics.tick(0.2 + 0.05 * CGFloat(k)) }
+        try? await Task.sleep(for: .milliseconds(180))
+        Haptics.notify(.success)
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.58)) { stage = .land }
+        try? await Task.sleep(for: .milliseconds(1150))
+        position = .camera(MapCamera(centerCoordinate: h.coordinate, distance: Self.near, heading: 28, pitch: 56))
+        stage = .here
+    }
+    /// Ohne Fahrt gleich beim eigenen Standort.
+    private func settle() {
+        guard let h = here ?? state.location.here else { return }
+        here = h; stage = .here
+        withAnimation(.easeInOut(duration: 0.8)) { position = .camera(MapCamera(centerCoordinate: h.coordinate, distance: Self.near, heading: 28, pitch: 56)) }
+    }
+
+    /// „Live" als Glas oben links. Ein Tipp schaltet den Standort wieder aus.
+    private var liveKey: some View {
+        Menu {
+            Button(role: .destructive) { LiveShare.shared.decline(state) } label: { Label(T("Live-Standort ausschalten"), systemImage: "location.slash") }
+        } label: {
+            HStack(spacing: 7) {
+                LiveDot(size: 8)
+                Text(live.approved ? T("Live") : T("Wartet auf Freigabe")).font(.pt(14, .semibold)).foregroundStyle(Palette.ink)
+            }
+            .padding(.horizontal, 12).frame(height: 34)
+            .modifier(GlassSurface(shape: Capsule()))
+            .contentShape(Capsule())
+        }
+        .padding(8)
     }
 
     private func routeKey(_ run: @escaping () -> Void) -> some View {
@@ -369,8 +491,9 @@ struct ShiftMapPreview: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            map(full: false)
-                .frame(height: 170)
+            smallMap
+                .frame(height: live.on ? 230 : 170)
+                .animation(.spring(response: 0.6, dampingFraction: 0.86), value: live.on)
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .overlay(alignment: .topTrailing) {
                     Image(systemName: "arrow.up.left.and.arrow.down.right").font(.mark(12, .semibold)).foregroundStyle(Palette.ink)
@@ -379,6 +502,7 @@ struct ShiftMapPreview: View {
                 // Das Objekt steht immer genau in der Mitte (vorher ließ sich die kleine Karte verschieben und der Punkt lag am Rand). Ein Tipp
                 // öffnet sie groß.
                 .overlay { Color.clear.contentShape(Rectangle()).onTapGesture { Haptics.tap(); fullscreen = true }.accessibilityLabel(T("Karte vergrößern")).accessibilityAddTraits(.isButton) }
+                .overlay(alignment: .topLeading) { if live.on { liveKey.transition(.scale(scale: 0.6).combined(with: .opacity)) } }
             // Die Adresse klein, daneben die Route, alles in einer Zeile unter der Karte (Stefan, 26.12.2026, 11:21).
             if line != nil || onRoute != nil || onPlace != nil {
                 HStack(spacing: 10) {
@@ -404,14 +528,27 @@ struct ShiftMapPreview: View {
                 .padding(.top, 4)
             }
         }
-        .task(id: site?.id ?? "") { await findPlace() }
-        .onReceive(state.location.$here) { here = $0 }
+        .task(id: site?.id ?? "") { if !live.on { position = initial }; await findPlace() }
+        .onReceive(state.location.$here) { now in
+            guard !aloft else { return }
+            // Beim Gehen bleibt die Karte bei der Person.
+            if live.on, stage == .here, let now, let old = here, now.distance(from: old) > 30 {
+                withAnimation(.easeInOut(duration: 1.2)) { position = .camera(MapCamera(centerCoordinate: now.coordinate, distance: Self.near, heading: 28, pitch: 56)) }
+            }
+            here = now
+        }
+        .task(id: "\(live.flight)|\(live.on)") { await fly() }
+        .onChange(of: live.on) { _, on in
+            guard !on else { return }
+            stage = .rest
+            withAnimation(.easeInOut(duration: 0.9)) { position = initial }
+        }
         .task(id: "\(showsDistance)|\(scenePhase == .active)|\(site?.id ?? "")") {
             if showsDistance, scenePhase == .active { await state.location.glance() }
         }
         .fullScreenCover(isPresented: $fullscreen) {
             NavigationStack {
-                map(full: true)
+                bigMap
                     .ignoresSafeArea(edges: .bottom)
                     .navigationTitle(site?.name ?? T("Karte"))
                     .navigationBarTitleDisplayMode(.inline)

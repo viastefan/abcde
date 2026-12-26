@@ -9,9 +9,9 @@
 export type OrbMode = "idle" | "listening" | "thinking" | "searching" | "creating" | "speaking";
 export type Rgb = [number, number, number];
 /** Weißes Glas, ein Hauch Sand, ein Hauch Blau, der Ton des Randes (Stefan, 26.12.2026, 22:54: „weiß, minimal Sand und Blau"). */
-export const ORB_COLORS: Record<"dark" | "light", string[]> = { dark: ["#fbfcfe", "#f5e3bf", "#8fc4fc", "#8fc4fc"], light: ["#ffffff", "#f6e4bf", "#86bffb", "#86bffb"] };
+export const ORB_COLORS: Record<"dark" | "light", string[]> = { dark: ["#ffffff", "#f3dcb0", "#7fc0fb", "#4b9bf0"], light: ["#ffffff", "#f6dfb6", "#86c3fc", "#4b9bf0"] };
 
-const FLOW: Record<OrbMode, number> = { idle: 0.25, listening: 0.45, thinking: 0.5, searching: 0.9, creating: 0.35, speaking: 0.9 };
+const FLOW: Record<OrbMode, number> = { idle: 0.55, listening: 0.75, thinking: 0.9, searching: 1.25, creating: 0.65, speaking: 1.2 };
 const MODES: OrbMode[] = ["idle", "listening", "thinking", "searching", "creating", "speaking"];
 /** Sekunden für einmal „erstellen": aufwickeln, halten, zerfließen. */
 const BUILD = 4.6;
@@ -64,11 +64,12 @@ float fbm(vec3 p) {
 const FRAGMENT = `
 precision highp float;
 uniform vec3 uC0; uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3;
-uniform float uTime; uniform float uFlow; uniform float uClock; uniform float uLevel; uniform float uIn; uniform float uOut; uniform float uSpin; uniform float uBuild; uniform float uPx; uniform float uMorph;
+uniform float uTime; uniform float uFlow; uniform float uClock; uniform float uLevel; uniform float uIn; uniform float uOut; uniform float uSpin; uniform float uBuild; uniform float uPx; uniform float uMorph; uniform float uMilk;
 uniform float uW[6];
 varying vec2 vUv;
 const float TAU = 6.2831853;
 ${ORB_BODY}
+void over(inout vec4 o, vec3 c, float a) { a = clamp(a, 0.0, 1.0); o = vec4(o.rgb * (1.0 - a) + c * a, o.a * (1.0 - a) + a); }
 void main() {
   vec2 p = vUv * 2.0 - 1.0;
   float r = length(p);
@@ -76,30 +77,50 @@ void main() {
   vec2 ka = p - vec2(-0.56, -0.02); vec2 la = vec2(0.38, -0.4); ka -= la * clamp(dot(ka, la) / dot(la, la), 0.0, 1.0);
   vec2 kb = p - vec2(-0.18, -0.42); vec2 lb = vec2(0.76, 0.87); kb -= lb * clamp(dot(kb, lb) / dot(lb, lb), 0.0, 1.0);
   vec2 k = dot(ka, ka) < dot(kb, kb) ? ka : kb;
-  float d = mix(r - 1.0, length(k) - 0.2, m);
-  float alpha = 1.0 - smoothstep(-0.035 - 4.0 / uPx, 0.0, d);
+  // Die Form lebt ganz leicht, wie ein Tropfen.
+  float rip = (noise(vec3(p / max(r, 0.0001) * 0.8, uFlow * 0.7)) - 0.5) * (0.032 + 0.06 * uLevel);
+  float d = mix(r - 0.98 + rip, length(k) - 0.2, m);
+  float alpha = 1.0 - smoothstep(-5.0 / uPx, 0.0, d);
   if (alpha <= 0.0) { gl_FragColor = vec4(0.0); return; }
-  float t = clamp(1.0 + d / mix(1.0, 0.2, m), 0.0, 1.0);
+  float t = clamp(1.0 + d / mix(0.98, 0.2, m), 0.0, 1.0);
   vec2 g = normalize(mix(p / max(r, 0.0001), k / max(length(k), 0.0001), m) + vec2(0.0001, 0.0));
   vec3 n = vec3(g * t, sqrt(max(0.0, 1.0 - t * t)));
-  // Reines Licht (Stefan, 26.12.2026, 23:21: „viel cleaner, ohne Rand, neuartig"): Weiß geht weich in Hellblau und einen Hauch Sand über.
-  // Kein Rand, kein Glanzpunkt, keine Schlieren; nur ruhige, große Verläufe, die langsam wandern.
-  float drift = uFlow * 0.55 + uW[2] * uSpin;
-  vec2 e = vec2(cos(drift), sin(drift));
-  float one = noise(n * 1.25 + vec3(0.0, 0.0, uFlow * 0.35)) - 0.5;
-  float two = noise(n * 1.1 + vec3(4.7, 1.3, uFlow * 0.28)) - 0.5;
-  float blue = smoothstep(0.3, 1.16, dot(n.xy, e) * 0.5 + 0.5 + one * 0.75);
-  float sand = smoothstep(0.52, 1.2, dot(n.xy, vec2(-e.y, e.x)) * 0.5 + 0.5 + two * 0.7);
+  float edge = t * t * t;
+  // Liquid Glass (Stefan, 27.12.2026, 00:02: „die Kugel komplett Liquid Glass"): klar und durchsichtig, der Grund scheint durch. Innen ziehen
+  // hellblaue Schleier und ein Hauch Sand, zum Rand hin gebrochen wie in einer Linse. Dicke zeigt der blaue Saum unten, Glanz die Lichtkante
+  // oben links und unten rechts und eine weiche Sichel.
+  vec4 o = vec4(0.0);
+  over(o, mix(uC0, uC2, 0.16 + 0.2 * edge), uMilk * (0.8 + 0.5 * edge));
+  float w0 = noise(vec3(p * 1.5, uFlow * 0.5)) - 0.5;
+  float w9 = noise(vec3(p * 1.5 + 7.3, uFlow * 0.43)) - 0.5;
+  vec2 q = p * (0.74 + 0.62 * edge) + vec2(w0, w9) * 0.75;
+  float turn = uFlow * 0.9 + uW[2] * uSpin;
+  vec2 a1 = q - vec2(cos(turn), sin(turn)) * 0.66;
+  vec2 a2 = q - vec2(cos(turn * 0.7 + 2.5), sin(turn * 0.7 + 2.5)) * 0.72;
+  vec2 a3 = q - vec2(cos(-turn * 0.55 + 4.4), sin(-turn * 0.55 + 4.4)) * 0.7;
+  float blue = exp(-dot(a1, a1) * 2.6) + 0.72 * exp(-dot(a2, a2) * 3.4);
+  float sand = exp(-dot(a3, a3) * 3.6);
   vec2 seek = vec2(0.5 * sin(uClock * 1.3), 0.42 * sin(uClock * 0.9 + 1.2));
-  float band = n.y - mix(-1.5, 1.5, uBuild);
+  float band = (p.y - mix(-1.2, 1.2, uBuild)) * 1.6;
   float wave = uW[1] * (0.5 + 0.5 * sin(r * 7.0 + uIn * TAU)) + uW[5] * (0.5 + 0.5 * sin(r * 5.5 - uOut * TAU)) * (0.5 + 0.7 * uLevel)
              + uW[3] * exp(-dot(p - seek, p - seek) * 5.0) * 1.3 + uW[4] * exp(-band * band * 5.0) * 1.2;
-  vec3 body = mix(uC0, vec3(0.36, 0.66, 0.97), m * 0.8);
-  vec3 col = mix(body, uC1, sand * 0.62 * (1.0 - 0.6 * m));
-  col = mix(col, uC2, clamp(blue * (0.8 + 0.3 * uLevel) + wave * 0.42, 0.0, 1.0) * (1.0 - 0.5 * m));
-  col = mix(col, uC2, t * t * t * 0.27 * (1.0 - m));
-  col = min(vec3(1.0), col + vec3(1.0) * pow(max(dot(n, normalize(vec3(-0.4, 0.62, 0.68))), 0.0), 3.0) * (0.1 + 0.12 * m));
-  gl_FragColor = vec4(col * alpha, alpha);
+  over(o, uC2, clamp(blue * (0.62 + 0.3 * uLevel) + wave * 0.5, 0.0, 0.92) * (1.0 - m));
+  // Sand nur dort, wo kein Blau ist: übereinander würde es grünlich grau.
+  over(o, uC1, sand * (0.2 + uMilk) * 0.92 * (1.0 - smoothstep(0.1, 0.62, blue + wave * 0.6)) * (1.0 - m));
+  over(o, vec3(0.30, 0.62, 0.95), 0.9 * m);
+  float low = 0.5 + 0.5 * dot(g, vec2(0.34, -0.94));
+  over(o, uC3, smoothstep(0.5, 0.98, t) * (0.1 + 0.5 * low * low));
+  over(o, vec3(1.0, 0.91, 0.74), smoothstep(0.74, 0.97, t) * pow(max(dot(g, vec2(0.92, 0.38)), 0.0), 4.0) * 0.42 * (1.0 - m));
+  float shine = pow(max(dot(g, vec2(-0.6, 0.8)), 0.0), 1.6) + 0.85 * pow(max(dot(g, vec2(0.62, -0.78)), 0.0), 2.4);
+  float rim = (t - 0.95) * 27.0; float lens = (t - 0.8) * 11.0;
+  over(o, vec3(1.0), exp(-rim * rim) * clamp(0.22 + shine, 0.0, 0.96));
+  over(o, vec3(1.0), exp(-lens * lens) * 0.42 * pow(max(dot(g, vec2(0.62, -0.78)), 0.0), 1.6));
+  // Glanz ohne harten Fleck: eine weiche Sichel innen an der Lichtkante, dahinter ein Schimmer.
+  float moon = (t - 0.79) * 8.5; float up = max(dot(g, vec2(-0.6, 0.8)), 0.0);
+  over(o, vec3(1.0), exp(-moon * moon) * pow(up, 7.0) * 0.86);
+  vec2 s0 = n.xy - vec2(-0.3, 0.42);
+  over(o, vec3(1.0), exp(-dot(s0, s0) * 7.0) * 0.34 * (1.0 - 0.6 * m));
+  gl_FragColor = o * alpha;
 }
 `;
 
@@ -124,7 +145,7 @@ function open(): Gl | null {
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const at: Gl["at"] = {};
-  for (const k of ["uC0", "uC1", "uC2", "uC3", "uTime", "uFlow", "uClock", "uLevel", "uIn", "uOut", "uSpin", "uBuild", "uPx", "uMorph", "uW"]) at[k] = gl.getUniformLocation(prog, k);
+  for (const k of ["uC0", "uC1", "uC2", "uC3", "uTime", "uFlow", "uClock", "uLevel", "uIn", "uOut", "uSpin", "uBuild", "uPx", "uMorph", "uMilk", "uW"]) at[k] = gl.getUniformLocation(prog, k);
   // Nimmt das System die Fläche weg (Handy im Hintergrund), beim nächsten Bild eine neue holen.
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); shared = undefined; });
   return { gl, canvas, at };
@@ -145,7 +166,7 @@ export function paintOrb(to: CanvasRenderingContext2D, px: number, s: OrbSim, da
   gl.clear(gl.COLOR_BUFFER_BIT);
   ORB_COLORS[dark ? "dark" : "light"].forEach((c, i) => gl.uniform3fv(at[`uC${i}`], rgb(c)));
   const set = (k: string, v: number) => gl.uniform1f(at[k], v);
-  set("uTime", s.time); set("uFlow", s.flow); set("uClock", s.clock); set("uLevel", Math.max(0, s.level)); set("uIn", s.rin); set("uOut", s.rout); set("uSpin", s.spin); set("uBuild", s.build); set("uPx", px); set("uMorph", s.soft);
+  set("uTime", s.time); set("uFlow", s.flow); set("uClock", s.clock); set("uLevel", Math.max(0, s.level)); set("uIn", s.rin); set("uOut", s.rout); set("uSpin", s.spin); set("uBuild", s.build); set("uPx", px); set("uMorph", s.soft); set("uMilk", dark ? 0.26 : 0.42);
   gl.uniform1fv(at.uW, s.w);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   to.clearRect(0, 0, to.canvas.width, to.canvas.height);

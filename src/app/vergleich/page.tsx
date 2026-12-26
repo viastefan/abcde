@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   title: TITEL,
   description: BESCHR,
   alternates: { canonical: "/vergleich" },
-  openGraph: { type: "website", url: "/vergleich", locale: "de_DE", siteName: BRAND.name, title: TITEL, description: BESCHR, images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }] },
+  openGraph: { type: "website", url: "/vergleich", locale: "de_DE", siteName: BRAND.name, title: TITEL, description: BESCHR, images: [{ url: "/og-stundello.png?v=2", width: 1200, height: 630, alt: BRAND.name }] },
 };
 
 const ZEILEN: [string, string, string][] = [

@@ -12,7 +12,7 @@ enum Accent {
 
     struct Choice: Identifiable { let hex: UInt32; let name: String; var id: UInt32 { hex } }
     static var choices: [Choice] {
-        [Choice(hex: linkBlue, name: T("Stundello Stahlblau")), Choice(hex: 0xFFFFFF, name: T("Ruhig, ohne Farbe")),
+        [Choice(hex: linkBlue, name: T("Stundello Hellblau")), Choice(hex: 0xFFFFFF, name: T("Ruhig, ohne Farbe")),
          Choice(hex: 0x1F6FEB, name: T("Blau")), Choice(hex: 0x0E8A8A, name: T("Türkis")),
          Choice(hex: 0x2B8A4B, name: T("Grün")), Choice(hex: 0x7A4DE0, name: T("Violett")),
          Choice(hex: 0xD13B7F, name: T("Pink")), Choice(hex: 0xC93636, name: T("Rot"))]
@@ -53,7 +53,7 @@ enum Accent {
     static func tones(_ c: UInt32) -> Tones {
         if c == linkBlue {
             // Standard (Stefan, 16.12.2026: „weg vom Orange"): Tasten in Navy, Markenblau für alles, was läuft (17.12.2026).
-            return Tones(light: 0x3F6FAE, dark: 0x91ADD8, top: 0x4F7CC0, bottom: 0x3F6FAE, tintLight: 0xFAFAFA, tintDark: 0x0D0F11, bubbleLight: 0xE4ECF5, bubbleDark: 0x22314F)
+            return Tones(light: 0x4B9BF0, dark: 0x7DB9F7, top: 0x74B7FA, bottom: 0x4B9BF0, tintLight: 0xFAFAFA, tintDark: 0x0D0F11, bubbleLight: 0xE6F1FD, bubbleDark: 0x23303D)
         }
         let p = rgb(c)
         if (p.max() ?? 0) - (p.min() ?? 0) < 0.09 {

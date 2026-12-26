@@ -320,7 +320,6 @@ struct NewsStrip: View {
                 }
             }
             Spacer(minLength: 0)
-            if dismiss == nil { Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint) }
         }
         .padding(12).padding(.trailing, dismiss == nil ? 4 : 22)
         .frame(maxWidth: .infinity, alignment: .leading)

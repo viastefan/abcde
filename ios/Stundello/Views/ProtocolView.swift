@@ -45,7 +45,7 @@ struct ProtocolView: View {
         [
             Area(id: "zeiten", name: T("Zeiten"), symbol: "clock.fill", color: Palette.link),
             Area(id: "plan", name: T("Plan"), symbol: "calendar", color: Color(hex: 0x7A5AE0)),
-            Area(id: "geld", name: T("Geld"), symbol: "eurosign", color: Color(hex: 0x2C4B7A)),
+            Area(id: "geld", name: T("Geld"), symbol: "eurosign", color: Palette.good),
             Area(id: "team", name: T("Team"), symbol: "person.2.fill", color: Color(hex: 0xD9577E)),
             Area(id: "objekte", name: T("Objekte"), symbol: "building.2.fill", color: Color(hex: 0x0E8A8A)),
             Area(id: "system", name: T("System"), symbol: "gearshape.fill", color: Color(hex: 0x7B7F87)),

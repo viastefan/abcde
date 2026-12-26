@@ -89,7 +89,7 @@ export default function Iris({
   useEffect(() => redraw.current?.(), [state]);
 
   return (
-    <span ref={box} className={`nello-orb ${className}`} style={{ width: size, height: size }} aria-hidden>
+    <span ref={box} className={`nello-orb ${size >= 60 ? "is-glas" : ""} ${state === "complete" ? "is-fertig" : ""} ${className}`} style={{ width: size, height: size }} aria-hidden>
       <canvas ref={cv} className="iris-cv" />
     </span>
   );

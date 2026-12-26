@@ -52,6 +52,9 @@ function sign(payload: string): string {
   return createHmac("sha256", SECRET).update(payload).digest("base64url");
 }
 
+/** Schlüssel, der nie gespeichert wird: aus Zweck und Inhalt gerechnet (Archiv-Code, `lib/archiv.ts`). */
+export const deriveKey = (purpose: string, value: string): Buffer => createHmac("sha256", SECRET).update(`${purpose}\n${value}`).digest();
+
 export function createSessionToken(user: SessionUser): string {
   const now = Math.floor(Date.now() / 1000);
   const body = Buffer.from(

@@ -265,7 +265,6 @@ struct AvenAskSheet: View {
                                 Text(T("Fotos, PDF oder Excel schicken, ich trage alles ein")).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading)
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                         }
                         .padding(.horizontal, 16).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
                         .cardGround(24).contentShape(Rectangle())

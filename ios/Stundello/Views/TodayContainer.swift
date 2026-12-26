@@ -234,7 +234,6 @@ struct TodayContainer: View {
                 Text(T("Heute")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
                 Spacer(minLength: 8)
                 Text(short(total) + " " + T("gearbeitet")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
-                Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
             }
             .lineLimit(1).padding(.leading, 14).padding(.trailing, 16).frame(maxWidth: .infinity, minHeight: 48)
             .background(Palette.fill, in: Capsule()).contentShape(Capsule())
@@ -531,7 +530,6 @@ struct TodayContainer: View {
             }
             .lineLimit(1)
             Spacer(minLength: 4)
-            Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
         }
         .padding(.leading, 8).padding(.trailing, 16).padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -16,6 +16,8 @@ for name, c, k in (("", "#fff", 1), ("-b", "#4b9bf0", .62)):
     d = grad("a", 60, 900, 900, 120, ((0, 0), (.42, .26 * k), (.8, .1 * k), (1, 0)), c)
     b = "".join(f'<circle cx="900" cy="900" r="{r}" stroke-width="{w}" opacity="{o}"/>' for r, w, o in ((210, 92, .7), (338, 104, 1), (478, 112, .85), (628, 118, .62), (786, 124, .4)))
     (Z / f"bahn{name}.svg").write_text(svg(900, 900, f'<g fill="none" stroke="url(#a)">{b}</g>', d))
+    d2 = grad("a", 840, 900, 0, 120, ((0, 0), (.42, .26 * k), (.8, .1 * k), (1, 0)), c)
+    (Z / f"bahn-links{name}.svg").write_text(svg(900, 900, f'<g fill="none" stroke="url(#a)">{b.replace(chr(99) + 'x="900"', 'cx="0"')}</g>', d2))
     # Licht: ein breiter und zwei schmale Streifen.
     d = grad("a", 700, 0, 420, 800, ((0, .42 * k), (.6, .12 * k), (1, 0)), c)
     p = "".join(f'<path d="M{x} 0h{w}L{x + w - 340} 800H{x - 340}z" opacity="{o}"/>' for x, w, o in ((520, 190, 1), (742, 44, .8), (836, 270, .62), (1150, 60, .4)))

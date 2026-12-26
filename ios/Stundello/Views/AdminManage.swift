@@ -49,7 +49,8 @@ struct SiteEditorSheet: View {
     private struct Ignore: Decodable {}
     @State private var open = ""
 
-    private var kindNow: SiteIconKind { SiteIconKind.by(icon) ?? SiteIconKind.guess(name) }
+    /// Was für ein Objekt es ist: selbst gewählt, sonst erkannt aus dem Namen und schon beim Tippen aus dem, was man Nello erzählt.
+    private var kindNow: SiteIconKind { SiteIconKind.by(icon) ?? SiteIconKind.guess(telling && !told.isEmpty ? told : name) }
     private var serviceText: String {
         if services.isEmpty { return "" }
         if services.count > 1 { return T("%d gewählt", services.count) }
@@ -113,24 +114,22 @@ struct SiteEditorSheet: View {
                 }
             }
             VStack(spacing: 10) {
-                SiteCover(pick: $cover, kind: kindNow, color: color, address: address) { looking = true }
+                SiteCover(pick: $cover, kind: kindNow, color: color, address: address, building: reading, hold: telling) { looking = true }
                     // Beim Suchen gehört der Platz den Treffern.
                     .frame(height: addressFocus ? 0 : nil).opacity(addressFocus ? 0 : 1).clipped().allowsHitTesting(!addressFocus)
+                if !addressFocus { kinds }
                 HStack(spacing: 14) {
+                    // Weiß geprägt in die Karte, ohne Kachel und ohne Stift (Stefan, 26.12.2026, 23:47). Ein Tipp öffnet Zeichen und Farbe.
                     Button { Haptics.tap(); looking = true } label: {
-                        SiteBadgePreview(kind: kindNow, color: color)
-                            .overlay(alignment: .bottomTrailing) {
-                                Image(systemName: "pencil").font(.mark(11, .bold)).foregroundStyle(Palette.ink)
-                                    .frame(width: 24, height: 24).background(Palette.lift, in: Circle())
-                                    .shadow(color: .black.opacity(0.12), radius: 3, y: 1).offset(x: 6, y: 6)
-                            }
+                        SunkIcon(name: "sf:" + kindNow.symbol, size: 42).id(kindNow.id).transition(.scale(scale: 0.6).combined(with: .opacity))
+                            .frame(width: 50, height: 50).contentShape(Rectangle())
                     }
-                    .buttonStyle(PressStyle()).accessibilityLabel(T("Zeichen und Farbe"))
+                    .buttonStyle(PressStyle()).accessibilityLabel(T("Zeichen und Farbe")).animation(.schifta, value: kindNow.id)
                     TextField(T("Name"), text: $name, prompt: Text(T("Name")).foregroundStyle(Palette.faint))
                         .font(.pt(24, .bold)).tracking(-0.4).foregroundStyle(Palette.ink)
                         .disabled(existing != nil).opacity(existing != nil ? 0.6 : 1)
                 }
-                .padding(.horizontal, 18).padding(.vertical, 18)
+                .padding(.horizontal, 18).padding(.vertical, 14)
                 .cardGround().environment(\.onCard, true)
                 addressField
                 if addressFocus { FoundPlaces(finder: finder, pick: take) }
@@ -164,6 +163,27 @@ struct SiteEditorSheet: View {
             if let e = existing { name = e.name; address = e.address ?? ""; note = e.note ?? ""; icon = e.icon ?? SiteIconStore.shared.icons[e.name.lowercased()] ?? ""; color = SiteIconStore.parse(e.color) ?? SiteIconStore.shared.colors[e.name.lowercased()] ?? 0
                 if let u = e.imageUrl, !u.isEmpty { cover = .saved(u) } else if e.imageOff == true { cover = .off }
             }
+        }
+    }
+
+    /// Was es ist, gleich unter dem Gebäude: ein Tipp, und das passende baut sich auf.
+    private var kinds: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(SiteIconKind.all.filter { $0.id != "sonst" }) { k in
+                        let on = kindNow.id == k.id
+                        Button { Haptics.select(); withAnimation(.schifta) { icon = k.id } } label: {
+                            Text(T(k.title)).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                                .padding(.horizontal, 15).frame(height: 38).background(on ? Palette.calm : Palette.surface, in: Capsule()).contentShape(Capsule())
+                        }
+                        .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : []).id(k.id)
+                    }
+                }
+                .padding(.horizontal, 2)
+            }
+            .scrollClipDisabled()
+            .onChange(of: kindNow.id) { _, id in withAnimation(.schifta) { proxy.scrollTo(id, anchor: .center) } }
         }
     }
 
@@ -773,7 +793,6 @@ struct PayrollAdminView: View {
             Spacer(minLength: 4)
             if let go {
                 Text(go).font(.pt(15, .semibold)).foregroundStyle(Palette.link).fixedSize()
-                Image(systemName: "chevron.right").font(.mark(11, .bold)).foregroundStyle(Palette.link)
             }
         }
         .padding(.horizontal, 14).frame(minHeight: 46).contentShape(Rectangle())

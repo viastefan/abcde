@@ -57,7 +57,7 @@ export default function FunktionenShow() {
         <div className="fk-faecher" aria-hidden>
           {FAECHER.map((x, i) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <span key={x} style={{ ["--i" as string]: i - 2 }}><img src={`/media/funktionen/${x}-h.jpg?v=7`} alt="" width={780} height={1520} draggable={false} /></span>
+            <span key={x} style={{ ["--i" as string]: i - 2 }}><img src={`/media/funktionen/${x}-h.jpg?v=8`} alt="" width={780} height={1520} draggable={false} /></span>
           ))}
         </div>
       </section>
@@ -71,9 +71,9 @@ export default function FunktionenShow() {
               <Link href="/demo-start?as=free" className="fk-t">{t("site.mp.try")}</Link>
             </div>
             <picture className="fk-bild">
-              <source media="(max-width: 860px)" srcSet={`/media/funktionen/${x}-h.jpg?v=7`} width={780} height={1520} />
+              <source media="(max-width: 860px)" srcSet={`/media/funktionen/${x}-h.jpg?v=8`} width={780} height={1520} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/media/funktionen/${x}.jpg?v=6`} alt={t(`site.fs.${x}.p`)} width={1600} height={1000} loading={i < 1 ? "eager" : "lazy"} draggable={false} />
+              <img src={`/media/funktionen/${x}.jpg?v=8`} alt={t(`site.fs.${x}.p`)} width={1600} height={1000} loading={i < 1 ? "eager" : "lazy"} draggable={false} />
             </picture>
           </section>
         ))}

@@ -30,7 +30,7 @@ struct LocationSheet: View {
             VStack(alignment: .leading, spacing: 32) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(T("Standort bei Schichten")).font(.pt(30, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-                    Text(T("Ein Punkt beim Start und einer beim Ende. Dazwischen und danach wird nichts erfasst.")).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
+                    Text(T("Ein Punkt beim Start und einer beim Ende. Dazwischen nur, wenn du den Live-Standort einschaltest. Danach nichts.")).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: 10) {

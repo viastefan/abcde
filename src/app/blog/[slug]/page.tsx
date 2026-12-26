@@ -84,7 +84,7 @@ export default async function ArticlePage({ params }: P) {
                         <Link href="/register?von=blog-kasten" className="site-btn inline-flex h-11 items-center px-5 text-[15px] font-semibold">Jetzt ausprobieren</Link>
                       </div>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <div className="bga-kasten-b" aria-hidden><img src="/media/handy/heute.webp?v=7" alt="" loading="lazy" /></div>
+                      <div className="bga-kasten-b" aria-hidden><img src="/media/handy/heute.webp?v=8" alt="" loading="lazy" /></div>
                     </aside>
                   )}
                 </section>

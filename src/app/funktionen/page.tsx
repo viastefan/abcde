@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     title: `Funktionen — ${BRAND.name}`,
     description:
       "Starten, planen, dokumentieren, abrechnen — alles in einer App. Zehn Gruppen, je Funktion ein Satz.",
-    images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png?v=2", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
@@ -288,9 +288,9 @@ export default function FunktionenPage() {
         <h2>Im Büro am Rechner.</h2>
         <p className="kon-p">Heute, Plan, Team und Objekte in einem Fenster. Am Rechner genauso wie auf dem Handy.</p>
         <figure className="fnx-film">
-          <video autoPlay muted loop playsInline preload="metadata" poster="/media/buero/buero-desktop-poster.webp?v=6" aria-label="Stundello am Rechner im Büro: Heute, Plan, Team und Objekte">
-            <source src="/media/buero/buero-desktop-m.mp4?v=6" type="video/mp4" media="(max-width: 860px)" />
-            <source src="/media/buero/buero-desktop.mp4?v=6" type="video/mp4" />
+          <video autoPlay muted loop playsInline preload="metadata" poster="/media/buero/buero-desktop-poster.webp?v=8" aria-label="Stundello am Rechner im Büro: Heute, Plan, Team und Objekte">
+            <source src="/media/buero/buero-desktop-m.mp4?v=8" type="video/mp4" media="(max-width: 860px)" />
+            <source src="/media/buero/buero-desktop.mp4?v=8" type="video/mp4" />
           </video>
         </figure>
       </section>

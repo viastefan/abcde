@@ -3,7 +3,8 @@
 Website"). Ersetzt web-stahlblau.py. Mehrfach ausführbar: das Neue liegt außerhalb des gesuchten Bereichs.
 Schrift in der Akzentfarbe wird dunkler (#2673C8), damit sie auf Weiß lesbar bleibt.
 Aufruf:  python3 scripts/web-hellblau.py src           Farben im Code
-         python3 scripts/web-hellblau.py bild DATEI …  Bildschirmfotos der App (Webp/Png), Fotos nie"""
+         python3 scripts/web-hellblau.py bild DATEI …  Bildschirmfotos der App (Webp/Png), Fotos nie
+         python3 scripts/web-hellblau.py cube DATEI     Farbtabelle für Filme"""
 import re, sys, colorsys, pathlib
 TEXT = "#2673c8"
 # Gespeicherte Wahl, Objektfarben und fremde Logos bleiben.
@@ -42,24 +43,32 @@ def code(root):
         t = re.sub(r"(:\s*)(\d{1,3})( )(\d{1,3})( )(\d{1,3})(?=\s*[;}])", rg, t)
         if t != o: q.write_text(t); n += 1
     print("geändert", n)
+def karte(a):
+    """a: Feld (…, 3) in 0…1. Gibt das umgefärbte Feld und das Gewicht zurück; nur das alte Stahlblau und seine Abstufungen ändern sich."""
+    import numpy as np
+    mx, mn = a.max(-1), a.min(-1); d = mx - mn; l = (mx + mn) / 2
+    s = np.where(d > 0, d / (1 - np.abs(2 * l - 1) + 1e-6), 0)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    h = np.where((mx == b) & (d > 0), 60 * ((r - g) / (d + 1e-6) + 4), 0)
+    w = np.clip((9 - np.abs(h - 214)) / 3, 0, 1) * np.clip((s - .30) / .06, 0, 1) * np.clip((.62 - s) / .05, 0, 1) * (d > .02) * (l > .19)
+    nl = np.interp(l, [x for x, _ in L_], [y for _, y in L_]); ns = np.interp(l, [x for x, _ in S_], [y for _, y in S_])
+    c = (1 - np.abs(2 * nl - 1)) * ns; H = 211 / 60; x = c * (1 - abs(H % 2 - 1)); m = nl - c / 2
+    return np.clip(a * (1 - w[..., None]) + np.stack([m, m + x, m + c], -1) * w[..., None], 0, 1), w
 def bild(paths):
     import numpy as np
     from PIL import Image
     for p in paths:
         im = Image.open(p); al = im.getchannel("A") if im.mode == "RGBA" else None
-        a = np.asarray(im.convert("RGB")).astype(np.float32) / 255
-        mx, mn = a.max(2), a.min(2); d = mx - mn; l = (mx + mn) / 2
-        s = np.where(d > 0, d / (1 - np.abs(2 * l - 1) + 1e-6), 0)
-        r, g, b = a[..., 0], a[..., 1], a[..., 2]
-        h = np.where((mx == b) & (d > 0), 60 * ((r - g) / (d + 1e-6) + 4), 0)
-        w = np.clip((9 - np.abs(h - 214)) / 3, 0, 1) * np.clip((s - .30) / .06, 0, 1) * np.clip((.62 - s) / .05, 0, 1) * (d > .02) * (l > .19)
-        X = [x for x, _ in L_]; nl = np.interp(l, X, [y for _, y in L_]); ns = np.interp(l, [x for x, _ in S_], [y for _, y in S_])
-        c = (1 - np.abs(2 * nl - 1)) * ns; H = 211 / 60; x = c * (1 - abs(H % 2 - 1)); m = nl - c / 2
-        n = np.stack([m, m + x, m + c], 2)
-        o = np.clip(a * (1 - w[..., None]) + n * w[..., None], 0, 1)
+        o, w = karte(np.asarray(im.convert("RGB")).astype(np.float32) / 255)
         out = Image.fromarray((o * 255 + .5).astype(np.uint8))
         if al is not None: out.putalpha(al)
         out.save(p, **({"quality": 90, "method": 6} if str(p).endswith("webp") else {"quality": 88, "optimize": True} if str(p).endswith("jpg") else {"optimize": True}))
         print(p, f"{(w > .5).mean():.1%}")
+def cube(p, n=65):
+    """Farbtabelle für ffmpeg:  ffmpeg -i alt.mp4 -vf lut3d=hellblau.cube:interp=tetrahedral neu.mp4"""
+    import numpy as np
+    g = np.linspace(0, 1, n); b, gg, r = np.meshgrid(g, g, g, indexing="ij")
+    o, _ = karte(np.stack([r, gg, b], -1))
+    pathlib.Path(p).write_text(f"LUT_3D_SIZE {n}\n" + "\n".join("%.5f %.5f %.5f" % tuple(v) for v in o.reshape(-1, 3)) + "\n")
 if __name__ == "__main__":
-    bild(sys.argv[2:]) if sys.argv[1] == "bild" else code(sys.argv[1])
+    {"bild": lambda: bild(sys.argv[2:]), "cube": lambda: cube(sys.argv[2])}.get(sys.argv[1], lambda: code(sys.argv[1]))()

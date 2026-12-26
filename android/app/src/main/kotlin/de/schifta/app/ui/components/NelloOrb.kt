@@ -36,7 +36,7 @@ import kotlin.math.sin
  * (`src/lib/orb.ts`, dort steht auch die Herkunft: „Voice Orb" aus beUI, MIT) und auf dem iPhone (`NelloOrb.swift`): Änderungen immer an
  * allen drei Stellen. Schattierer kann Android ab Version 13; davor steht eine ruhige Glaskugel aus Verläufen, die sich langsam dreht.
  */
-enum class OrbMode(val flow: Float) { IDLE(0.25f), LISTENING(0.45f), THINKING(0.5f), SEARCHING(0.9f), CREATING(0.35f), SPEAKING(0.9f) }
+enum class OrbMode(val flow: Float) { IDLE(0.55f), LISTENING(0.75f), THINKING(0.9f), SEARCHING(1.25f), CREATING(0.65f), SPEAKING(1.2f) }
 
 private class OrbSim(mode: OrbMode) {
     var time = 0f; var clock = 2f; var flow = 7f; var rin = 0.3f; var rout = 0.3f; var spin = 1f; var build = 0.3f; var level = 0.15f
@@ -65,8 +65,8 @@ private class OrbSim(mode: OrbMode) {
     }
 }
 
-private val NIGHT = listOf(Color(0xFFFBFCFE), Color(0xFFF5E3BF), Color(0xFF8FC4FC), Color(0xFF8FC4FC))
-private val DAY = listOf(Color(0xFFFFFFFF), Color(0xFFF6E4BF), Color(0xFF86BFFB), Color(0xFF86BFFB))
+private val NIGHT = listOf(Color(0xFFFBFCFE), Color(0xFFF8E8C6), Color(0xFFA4D2FD), Color(0xFFA4D2FD))
+private val DAY = listOf(Color(0xFFFFFFFF), Color(0xFFF9EBCD), Color(0xFF96CBFD), Color(0xFF96CBFD))
 
 @Composable
 fun NelloOrb(size: Dp, modifier: Modifier = Modifier, mode: OrbMode = OrbMode.IDLE, done: Boolean = false) {
@@ -148,29 +148,37 @@ half4 main(float2 at) {
   float2 ka = p - float2(-0.56, -0.02); float2 la = float2(0.38, -0.4); ka -= la * clamp(dot(ka, la) / dot(la, la), 0.0, 1.0);
   float2 kb = p - float2(-0.18, -0.42); float2 lb = float2(0.76, 0.87); kb -= lb * clamp(dot(kb, lb) / dot(lb, lb), 0.0, 1.0);
   float2 k = dot(ka, ka) < dot(kb, kb) ? ka : kb;
-  float d = mix(r - 1.0, length(k) - 0.2, m);
+  // Die Form lebt ganz leicht, wie ein Tropfen.
+  float rip = (noise(float3(p / max(r, 0.0001) * 0.8, uFlow * 0.7)) - 0.5) * (0.032 + 0.06 * uLevel);
+  float d = mix(r - 0.98 + rip, length(k) - 0.2, m);
   float alpha = 1.0 - smoothstep(-0.035 - 4.0 / uPx, 0.0, d);
   if (alpha <= 0.0) { return half4(0.0); }
   float t = clamp(1.0 + d / mix(1.0, 0.2, m), 0.0, 1.0);
   float2 g = normalize(mix(p / max(r, 0.0001), k / max(length(k), 0.0001), m) + float2(0.0001, 0.0));
   float3 n = float3(g * t, sqrt(max(0.0, 1.0 - t * t)));
-  // Reines Licht (Stefan, 26.12.2026, 23:21: „viel cleaner, ohne Rand, neuartig"): Weiß geht weich in Hellblau und einen Hauch Sand über.
-  // Kein Rand, kein Glanzpunkt, keine Schlieren; nur ruhige, große Verläufe, die langsam wandern.
-  float drift = uFlow * 0.55 + uW0.z * uSpin;
-  float2 e = float2(cos(drift), sin(drift));
-  float one = noise(n * 1.25 + float3(0.0, 0.0, uFlow * 0.35)) - 0.5;
-  float two = noise(n * 1.1 + float3(4.7, 1.3, uFlow * 0.28)) - 0.5;
-  float blue = smoothstep(0.3, 1.16, dot(n.xy, e) * 0.5 + 0.5 + one * 0.75);
-  float sand = smoothstep(0.52, 1.2, dot(n.xy, float2(-e.y, e.x)) * 0.5 + 0.5 + two * 0.7);
+  // Perle aus Licht (Stefan, 26.12.2026, 23:44: „viel heller, weißer, geiler animiert"): fast ganz weiß. Darin ziehen zwei zarte hellblaue
+  // Schleier und ein Hauch Sand auf eigenen Bahnen umeinander, ein weißer Kern atmet mit. Kein Rand, kein Glanzpunkt.
+  float w0 = noise(float3(p * 1.5, uFlow * 0.5)) - 0.5;
+  float w9 = noise(float3(p * 1.5 + 7.3, uFlow * 0.43)) - 0.5;
+  float2 q = p + float2(w0, w9) * 0.75;
+  float turn = uFlow * 0.9 + uW0.z * uSpin;
+  float2 a1 = q - float2(cos(turn), sin(turn)) * 0.66;
+  float2 a2 = q - float2(cos(turn * 0.7 + 2.5), sin(turn * 0.7 + 2.5)) * 0.72;
+  float2 a3 = q - float2(cos(-turn * 0.55 + 4.4), sin(-turn * 0.55 + 4.4)) * 0.7;
+  float blue = exp(-dot(a1, a1) * 2.6) + 0.72 * exp(-dot(a2, a2) * 3.4);
+  float sand = exp(-dot(a3, a3) * 3.2);
   float2 seek = float2(0.5 * sin(uClock * 1.3), 0.42 * sin(uClock * 0.9 + 1.2));
   float band = n.y - mix(-1.5, 1.5, uBuild);
   float wave = uW0.y * (0.5 + 0.5 * sin(r * 7.0 + uIn * TAU)) + uW1.y * (0.5 + 0.5 * sin(r * 5.5 - uOut * TAU)) * (0.5 + 0.7 * uLevel)
-             + uW0.w * exp(-dot(p - seek, p - seek) * 5.0) * 1.3 + uW1.x * exp(-band * band * 5.0) * 1.2;
+             + uW0.w * exp(-dot(p - seek, p - seek) * 5.0) * 1.2 + uW1.x * exp(-band * band * 5.0) * 1.1;
   float3 body = mix(uC0, float3(0.36, 0.66, 0.97), m * 0.8);
-  float3 col = mix(body, uC1, sand * 0.62 * (1.0 - 0.6 * m));
-  col = mix(col, uC2, clamp(blue * (0.8 + 0.3 * uLevel) + wave * 0.42, 0.0, 1.0) * (1.0 - 0.5 * m));
-  col = mix(col, uC2, t * t * t * 0.27 * (1.0 - m));
-  col = min(float3(1.0), col + float3(1.0) * pow(max(dot(n, normalize(float3(-0.4, 0.62, 0.68))), 0.0), 3.0) * (0.1 + 0.12 * m));
+  float3 col = mix(body, uC1, clamp(sand * 0.55, 0.0, 1.0) * (1.0 - 0.6 * m));
+  col = mix(col, uC2, clamp(blue * (0.5 + 0.25 * uLevel) + wave * 0.34, 0.0, 1.0) * (1.0 - 0.5 * m));
+  // Zum Rand hin ein Hauch Blau, damit sie auch auf Weiß eine Form hat; in der Mitte bleibt es hell.
+  col = mix(col, uC2, t * t * t * t * 0.34 * (1.0 - m));
+  float2 a4 = q + float2(0.22, -0.3) * (0.9 + 0.1 * sin(uClock * 1.1));
+  col = mix(col, float3(1.0), exp(-dot(a4, a4) * 3.0) * 0.85 * (1.0 - m));
+  col = min(float3(1.0), col + float3(1.0) * pow(max(dot(n, normalize(float3(-0.4, 0.62, 0.68))), 0.0), 3.0) * (0.04 + 0.18 * m));
   return half4(half3(col * alpha), half(alpha));
 }
 """

@@ -592,7 +592,6 @@ struct ImportFlow: View {
                 Text(text).font(Typo.small).foregroundStyle(main ? Palette.startGlyph.opacity(0.75) : Palette.soft).multilineTextAlignment(.leading)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(main ? Palette.startGlyph.opacity(0.6) : Palette.faint)
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
         .background(main ? Palette.calm : Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))

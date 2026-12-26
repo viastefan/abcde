@@ -274,31 +274,16 @@ private struct ProfileContent: View {
     private var identity: some View {
         let who = state.me?.name ?? state.me?.email ?? ""
         let full = filled
-        return VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 16) {
-                // Foto, eigener Avatar oder Anfangsbuchstaben: alles in einem Blatt (26.12.2026, 13:52).
-                Button { Haptics.tap(); facing = true } label: {
-                    Avatar(name: who, size: 84, email: state.me?.email, live: false)
-                        .overlay(alignment: .bottomTrailing) {
-                            Image(systemName: "camera.fill").font(.mark(12, .semibold)).foregroundStyle(Palette.ink).frame(width: 30, height: 30)
-                                .background(Palette.surface, in: Circle()).overlay { Circle().strokeBorder(Palette.ink.opacity(0.08), lineWidth: 1) }.offset(x: 4, y: 2)
-                        }
-                }
-                .buttonStyle(PressStyle()).accessibilityLabel(T("Profilfoto ändern"))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(who).font(.pt(24, .heavy)).tracking(-0.6).lineLimit(1).minimumScaleFactor(0.65)
-                    Text([role, state.lens == .client ? "" : state.company?.company?.mine.map { TarifTag.word($0) } ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(15, .medium)).opacity(0.88).lineLimit(1)
-                    if let c = state.company?.company?.name, !c.isEmpty { Text(c).font(.pt(15, .medium)).opacity(0.72).lineLimit(1) }
-                }
-                Spacer(minLength: 0)
-            }
+        return VStack(alignment: .leading, spacing: 10) {
+            // Eine echte Karte statt einer Zeile (Stefan, 26.12.2026, 23:50): umdrehen zeigt den Code zum Archiv.
+            IdentityCard(name: who, role: role, company: state.company?.company?.name ?? "", tarif: state.lens == .client ? nil : state.company?.company?.mine) { facing = true }
             // Statt eines Balkens steht da, was als Nächstes fehlt; ein Tipp öffnet genau diese Stelle (Stefan, 26.12.2026, 22:51).
             if loaded, full < 5, let next = missing.first {
                 Button { Haptics.tap(); if let p = next.part { withAnimation(.schifta) { open = p } } else { facing = true } } label: {
                     HStack(spacing: 12) {
                         ZStack {
                             Circle().stroke(Palette.ink.opacity(0.08), lineWidth: 3.5)
-                            Circle().trim(from: 0, to: CGFloat(full) / 5).stroke(Palette.ink, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
+                            Circle().trim(from: 0, to: CGFloat(full) / 5).stroke(Palette.calm, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
                             Text("\(full)").font(.fixed(15, .bold)).monospacedDigit()
                         }
                         .frame(width: 38, height: 38).animation(.schifta, value: full)
@@ -307,9 +292,8 @@ private struct ProfileContent: View {
                             Text(missing.count == 1 ? T("Dann ist dein Profil fertig") : T("Noch %d Angaben fehlen", missing.count)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                         }
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                     }
-                    .padding(.leading, 11).padding(.trailing, 14).padding(.vertical, 10).background(Palette.wellKey, in: RoundedRectangle(cornerRadius: 20, style: .continuous)).contentShape(Rectangle())
+                    .padding(.leading, 16).padding(.trailing, 16).padding(.vertical, 13).cardGround(24).contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle()).transition(.opacity)
                 .accessibilityLabel(T("%d von 5 Angaben fertig", full) + ", " + T("%@ ergänzen", next.name))
@@ -320,8 +304,7 @@ private struct ProfileContent: View {
             }
         }
         .foregroundStyle(Palette.ink)
-        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background { SunkGround(radius: 28) }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, 2)
         .sheet(isPresented: $preview) {
             // Das Fenster ist genau so hoch wie sein Inhalt: vorher blieb unten die halbe Fläche leer (Stefan, 26.12.2026, 22:41).
@@ -341,7 +324,7 @@ private struct ProfileContent: View {
     private func key(_ symbol: String, _ title: String, _ run: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); run() } label: {
             HStack(spacing: 7) { Image(systemName: symbol).font(.mark(13, .semibold)); Text(title).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.85) }
-                .padding(.horizontal, 14).frame(height: 40).background(Palette.wellKey, in: Capsule())
+                .frame(maxWidth: .infinity).frame(height: 46).background(Palette.surface, in: Capsule()).contentShape(Capsule())
         }
         .buttonStyle(PressStyle())
     }

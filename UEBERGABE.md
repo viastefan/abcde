@@ -5,6 +5,11 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 27.12.2026, 00:50, Website im neuen Hellblau: NICHT auf main, wartet auf Stefans Ja
+
+- Stahlblau ist auf der ganzen Website durch das Hellblau der App ersetzt (`scripts/web-hellblau.py`), auch in Logo, Browser-Symbolen, Mail-Logo, Vorschaubild, App-Ansichten und Filmen. Verläufe und fünf Muster in `styles/hellblau.css`, Umschalter aus Glas.
+- Nello-Kugel im Web ist jetzt durchsichtiges Glas (`lib/orb.ts`, `Iris.tsx`). iPhone und Android müssen die Rechnung noch übernehmen, ebenso das App-Symbol (`scripts/app-symbol.py` ist schon auf Hellblau gestellt, noch nicht ausgeführt).
+
 ## 26.12.2026, 23:25, Website: NICHT auf main, wartet auf Stefans Ja
 
 - Runde 2 (siehe Abschnitt 19:50) plus: Ränder weißer Kästen `#f0f0f0`, Menü mit ganz abgedunkeltem Hintergrund, altes dunkles App-Symbol überall ersetzt (Browser-Symbole, Mail, „Eigene KI? Optional."), Nellos Kugel frei über der Karte, „Ändern" im Dunkelmodus lesbar.

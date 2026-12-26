@@ -114,7 +114,6 @@ struct EarningsView: View {
                         HStack(spacing: 10) {
                             Text(open == 1 ? T("1 Schicht wartet auf Freigabe") : T("%d Schichten warten auf Freigabe", open)).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.85)
                             Spacer(minLength: 4)
-                            Image(systemName: "chevron.right").font(.mark(12, .bold))
                         }
                         .foregroundStyle(Palette.startGlyph).padding(.horizontal, 16).frame(minHeight: 46).background(Palette.calm, in: Capsule()).contentShape(Capsule())
                     }

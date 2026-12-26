@@ -86,6 +86,8 @@ enum Palette {
     /// Gewählt, gezählt, erledigt, Fortschritt: festes Hellblau mit weißer Schrift, nie das dunkle Grau (Stefan, 26.12.2026, 23:02).
     /// Auch die Haupttasten: das alte Dunkelblau gibt es nicht mehr (23:06: „keine blauen solche Buttons mehr").
     static var calm: Color { plain ? Color(light: 0x4B9BF0, dark: 0x4B93E2) : Accent.now.live }
+    /// Erledigt, bestätigt, frei: das Hellblau der App, kräftig genug für Schrift. Ersetzt das alte Dunkelblau (Stefan, 26.12.2026, 23:47).
+    static let good = Color(light: 0x2F83DA, dark: 0x7DB9F7)
     /// Links und winzige Punkte: dunkles Grau (seit 26.12.2026, 22:51); Orange gibt es nicht mehr (Stefan, 16.12.2026), nie an Zeichen oder Flächen.
     static var link: Color { Accent.hex == Accent.linkBlue ? Color(light: 0x3C4149, dark: 0xD5D8DC) : live }
     /// Eingeschaltete Schalter: im Dunkeln etwas grauer, sonst verschwindet der weiße Knopf.

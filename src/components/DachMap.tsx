@@ -36,14 +36,14 @@ export default function DachMap({ className = "" }: { className?: string }) {
       }
     };
     add(DACH_PUNKTE_DE, 1); add(DACH_PUNKTE_AT, 0.62); add(DACH_PUNKTE_CH, 0.62);
-    let raf = 0, t0 = 0, sichtbar = false, gestartet = false, w = 0, h = 0, farbe = "9,43,32";
+    let raf = 0, t0 = 0, sichtbar = false, gestartet = false, w = 0, h = 0, farbe = "46,134,232";
     const mass = () => {
       const r = cv.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = r.width; h = r.height;
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      farbe = document.documentElement.classList.contains("dark") ? "238,243,245" : "9,43,32";
+      farbe = document.documentElement.classList.contains("dark") ? "140,195,251" : "46,134,232";
     };
     const zeichne = (zeit: number) => {
       if (!t0) t0 = zeit;

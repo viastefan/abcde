@@ -350,7 +350,6 @@ struct CalendarNativeView: View {
                 }
                 .lineLimit(1).minimumScaleFactor(0.85)
                 Spacer(minLength: 0)
-                if day != nil { Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint) }
             }
             .padding(.horizontal, 16).padding(.vertical, 11).frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
             .background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous)).contentShape(Rectangle())

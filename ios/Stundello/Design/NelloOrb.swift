@@ -5,7 +5,7 @@ import SwiftUI
 /// (`src/lib/orb.ts`, dort steht auch die Herkunft: „Voice Orb" aus beUI, MIT) und auf Android (`NelloOrb.kt`): Änderungen immer an
 /// allen drei Stellen. Der Schattierer wird beim ersten Mal auf dem Gerät übersetzt, so braucht Xcode kein Metal-Zusatzpaket.
 enum OrbMode: Int, CaseIterable { case idle, listening, thinking, searching, creating, speaking
-    var flow: Float { [0.25, 0.45, 0.5, 0.9, 0.35, 0.9][rawValue] }
+    var flow: Float { [0.55, 0.75, 0.9, 1.25, 0.65, 1.2][rawValue] }
 }
 
 /// Laufende Werte einer Kugel: Zustände gehen weich ineinander über, nichts springt.
@@ -97,29 +97,37 @@ fragment float4 orbFragment(V in [[stage_in]], constant Orb &u [[buffer(0)]]) {
   float2 ka = p - float2(-0.56, -0.02); float2 la = float2(0.38, -0.4); ka -= la * clamp(dot(ka, la) / dot(la, la), 0.0, 1.0);
   float2 kb = p - float2(-0.18, -0.42); float2 lb = float2(0.76, 0.87); kb -= lb * clamp(dot(kb, lb) / dot(lb, lb), 0.0, 1.0);
   float2 k = dot(ka, ka) < dot(kb, kb) ? ka : kb;
-  float d = mix(r - 1.0, length(k) - 0.2, m);
+  // Die Form lebt ganz leicht, wie ein Tropfen.
+  float rip = (noise(float3(p / max(r, 0.0001) * 0.8, u.flow * 0.7)) - 0.5) * (0.032 + 0.06 * u.level);
+  float d = mix(r - 0.98 + rip, length(k) - 0.2, m);
   float alpha = 1.0 - smoothstep(-0.035 - 4.0 / u.px, 0.0, d);
   if (alpha <= 0.0) { return float4(0.0); }
   float t = clamp(1.0 + d / mix(1.0, 0.2, m), 0.0, 1.0);
   float2 g = normalize(mix(p / max(r, 0.0001), k / max(length(k), 0.0001), m) + float2(0.0001, 0.0));
   float3 n = float3(g * t, sqrt(max(0.0, 1.0 - t * t)));
-  // Reines Licht (Stefan, 26.12.2026, 23:21: „viel cleaner, ohne Rand, neuartig"): Weiß geht weich in Hellblau und einen Hauch Sand über.
-  // Kein Rand, kein Glanzpunkt, keine Schlieren; nur ruhige, große Verläufe, die langsam wandern.
-  float drift = u.flow * 0.55 + u.w0.z * u.spin;
-  float2 e = float2(cos(drift), sin(drift));
-  float one = noise(n * 1.25 + float3(0.0, 0.0, u.flow * 0.35)) - 0.5;
-  float two = noise(n * 1.1 + float3(4.7, 1.3, u.flow * 0.28)) - 0.5;
-  float blue = smoothstep(0.3, 1.16, dot(n.xy, e) * 0.5 + 0.5 + one * 0.75);
-  float sand = smoothstep(0.52, 1.2, dot(n.xy, float2(-e.y, e.x)) * 0.5 + 0.5 + two * 0.7);
+  // Perle aus Licht (Stefan, 26.12.2026, 23:44: „viel heller, weißer, geiler animiert"): fast ganz weiß. Darin ziehen zwei zarte hellblaue
+  // Schleier und ein Hauch Sand auf eigenen Bahnen umeinander, ein weißer Kern atmet mit. Kein Rand, kein Glanzpunkt.
+  float w0 = noise(float3(p * 1.5, u.flow * 0.5)) - 0.5;
+  float w9 = noise(float3(p * 1.5 + 7.3, u.flow * 0.43)) - 0.5;
+  float2 q = p + float2(w0, w9) * 0.75;
+  float turn = u.flow * 0.9 + u.w0.z * u.spin;
+  float2 a1 = q - float2(cos(turn), sin(turn)) * 0.66;
+  float2 a2 = q - float2(cos(turn * 0.7 + 2.5), sin(turn * 0.7 + 2.5)) * 0.72;
+  float2 a3 = q - float2(cos(-turn * 0.55 + 4.4), sin(-turn * 0.55 + 4.4)) * 0.7;
+  float blue = exp(-dot(a1, a1) * 2.6) + 0.72 * exp(-dot(a2, a2) * 3.4);
+  float sand = exp(-dot(a3, a3) * 3.2);
   float2 seek = float2(0.5 * sin(u.clock * 1.3), 0.42 * sin(u.clock * 0.9 + 1.2));
   float band = n.y - mix(-1.5, 1.5, u.build);
   float wave = u.w0.y * (0.5 + 0.5 * sin(r * 7.0 + u.rin * TAU)) + u.w1.y * (0.5 + 0.5 * sin(r * 5.5 - u.rout * TAU)) * (0.5 + 0.7 * u.level)
-             + u.w0.w * exp(-dot(p - seek, p - seek) * 5.0) * 1.3 + u.w1.x * exp(-band * band * 5.0) * 1.2;
+             + u.w0.w * exp(-dot(p - seek, p - seek) * 5.0) * 1.2 + u.w1.x * exp(-band * band * 5.0) * 1.1;
   float3 body = mix(u.c0.xyz, float3(0.36, 0.66, 0.97), m * 0.8);
-  float3 col = mix(body, u.c1.xyz, sand * 0.62 * (1.0 - 0.6 * m));
-  col = mix(col, u.c2.xyz, clamp(blue * (0.8 + 0.3 * u.level) + wave * 0.42, 0.0, 1.0) * (1.0 - 0.5 * m));
-  col = mix(col, u.c2.xyz, t * t * t * 0.27 * (1.0 - m));
-  col = min(float3(1.0), col + float3(1.0) * pow(max(dot(n, normalize(float3(-0.4, 0.62, 0.68))), 0.0), 3.0) * (0.1 + 0.12 * m));
+  float3 col = mix(body, u.c1.xyz, clamp(sand * 0.55, 0.0, 1.0) * (1.0 - 0.6 * m));
+  col = mix(col, u.c2.xyz, clamp(blue * (0.5 + 0.25 * u.level) + wave * 0.34, 0.0, 1.0) * (1.0 - 0.5 * m));
+  // Zum Rand hin ein Hauch Blau, damit sie auch auf Weiß eine Form hat; in der Mitte bleibt es hell.
+  col = mix(col, u.c2.xyz, t * t * t * t * 0.34 * (1.0 - m));
+  float2 a4 = q + float2(0.22, -0.3) * (0.9 + 0.1 * sin(u.clock * 1.1));
+  col = mix(col, float3(1.0), exp(-dot(a4, a4) * 3.0) * 0.85 * (1.0 - m));
+  col = min(float3(1.0), col + float3(1.0) * pow(max(dot(n, normalize(float3(-0.4, 0.62, 0.68))), 0.0), 3.0) * (0.04 + 0.18 * m));
   return float4(col * alpha, alpha);
 }
 """
@@ -218,8 +226,8 @@ struct OrbView: UIViewRepresentable {
             var time: Float, flow: Float, clock: Float, level: Float, rin: Float, rout: Float, spin: Float, build: Float, px: Float, morph: Float, pad1: Float = 0, pad2: Float = 0
         }
         private static func rgb(_ h: UInt32) -> SIMD4<Float> { SIMD4(Float((h >> 16) & 255) / 255, Float((h >> 8) & 255) / 255, Float(h & 255) / 255, 1) }
-        private static let night: [SIMD4<Float>] = [0xFBFCFE, 0xF5E3BF, 0x8FC4FC, 0x8FC4FC].map { Pen.rgb($0) }
-        private static let day: [SIMD4<Float>] = [0xFFFFFF, 0xF6E4BF, 0x86BFFB, 0x86BFFB].map { Pen.rgb($0) }
+        private static let night: [SIMD4<Float>] = [0xFBFCFE, 0xF8E8C6, 0xA4D2FD, 0xA4D2FD].map { Pen.rgb($0) }
+        private static let day: [SIMD4<Float>] = [0xFFFFFF, 0xF9EBCD, 0x96CBFD, 0x96CBFD].map { Pen.rgb($0) }
 
         func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
         func draw(in v: MTKView) {

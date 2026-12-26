@@ -17,6 +17,7 @@ export type AuditEntry = {
   targetEmail: string;
   action:
     | "schedule.create"
+    | "archive.access"
     | "schedule.update"
     | "schedule.request"
     | "schedule.request.decide"

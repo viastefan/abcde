@@ -439,8 +439,10 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Team auf „Heute" ist eine Karte** (`DayWagesCard(home:team:)`): Summe, wer arbeitet oder fertig ist, darunter der Rest.
 - **Plan:** Monat und Blättern stehen im Kalender selbst, „Heute" nur, wenn ein anderer Tag gewählt ist.
 - **Wunsch-Garantie (26.12.2026, 17:08):** freiwillig, 899 € netto einmalig, 12 Monate, endet von selbst. Einrichtung kostet 0 €. Nie Termine zusagen, nie „sofort umgesetzt“ schreiben. Fertige Wünsche mit Nummer in `src/lib/wuensche-live.ts` eintragen.
-- **Akzent Stahlblau (26.12.2026, 15:21 und 15:45):** `#3F6FAE` überall (Website, Web-App, iPhone, Android, Desktop, Logo, App-Symbol). `#5D7A98` und seine Abstufungen nicht mehr verwenden. Nach jedem Zusammenführen `python3 scripts/web-stahlblau.py src` und `python3 scripts/stahlblau-apps.py`; Avatar-Listen bleiben, gespeicherte Avatare verweisen darauf.
-- **App-Symbol:** weißes S auf der Akzentfarbe `#3F6FAE`. Nur über `scripts/app-symbol.py` erzeugen, danach `?v=` in layout.tsx und manifest.ts erhöhen.
+- **Akzent Hellblau, auch auf der Website (Stefan, 26.12.2026, 23:51):** `#4B9BF0` überall, als Schrift auf hellem Grund `#2673C8` (`var(--haupt)`, `var(--haupt-text)`). Stahlblau `#3F6FAE` nicht mehr verwenden. Nach jedem Zusammenführen `python3 scripts/web-hellblau.py src`; Avatar-Listen und Objektfarben bleiben, gespeicherte Werte verweisen darauf. Bildschirmfotos und Filme: `web-hellblau.py bild …` und `cube …`.
+- **Flächen und Muster der Website:** nur `src/app/styles/hellblau.css` (letzte Datei). `--voll` (kräftig, weiße Schrift), `--himmel` und `--himmel-tief` (hell, dunkle Schrift), dazu genau fünf Muster aus der Arbeit der Kunden (`scripts/muster.py`): Wischbahn, Fensterlicht, Zeitkranz, Wasser, Fliesen. Nie dasselbe Muster nebeneinander, nie ein Muster hinter kleiner Schrift, kein Punktraster.
+- **Umschalter und Auswahl-Kapseln:** Liquid Glass, volle Rundung, gewählt weiß mit Lichtkante (Stefan, 26.12.2026, 23:51: „alle Tab buttons immer Liquid Glass").
+- **App-Symbol:** weißes S auf der Akzentfarbe `#4B9BF0` (Web seit 27.12.2026; iPhone, Android und Desktop noch im alten Blau). Nur über `scripts/app-symbol.py` erzeugen, danach `?v=` in layout.tsx und manifest.ts erhöhen.
 - **Avatar statt Foto:** Merkmale in `src/lib/avatar/lists.ts` (danach `npx tsx scripts/avatar-listen.ts` für die Apps), gezeichnet mit DiceBear (MIT),
   Stil „Jonna" (CC0), Bild unter `/api/avatar`, gespeichert mit `PATCH /api/profile { avatarMake }`. „Avatar aus dem Foto" liest Farben nur auf dem Gerät.
 - **Ansage mit Nello:** ein Satz → `POST /api/ai/announce` (Regeln in `src/lib/ansage-draft.ts`, Prüfung `scripts/ansage-check.ts`). Krankheit und Unfall gehen nie
@@ -501,14 +503,13 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Jeder Zugriff nach außen (Speicher, Mail, Stimme, Zahlung) hat ein Zeitlimit. Beim Blob-Speicher mit eigenem `AbortController`, weil der
   Baustein `AbortSignal.timeout()` nicht als Abbruch erkennt.
 
-## Weiß, Hellblau, ein Hauch Sand (Stefan, 26.12.2026, 22:36 bis 23:38; gilt in den Apps und in der Web-App vor allem Älteren, die Website hat ihr eigenes Stahlblau)
+## Weiß, Hellblau, ein Hauch Sand (Stefan, 26.12.2026, 22:36 bis 23:38; gilt in den Apps, in der Web-App und seit 23:51 auch auf der Website vor allem Älteren)
 - **Leitsatz (23:26):** so clean, einfach und übersichtlich wie möglich, obwohl viel dahintersteckt. Nichts streichen, sondern eine Ebene tiefer legen: zu sieht man nur
   das Nötigste, ein Tipp zeigt den Rest. In einer Spalte steht immer dieselbe Art Wert (nie mal Euro, mal Minuten), jede Zahl hat eine Beschriftung, jeder Mensch und jedes
   Objekt steht nur einmal.
 - **Farbe:** Haupttasten, Auswahl, Zähler und Haken `#4B9BF0` (dunkel `#4B93E2`), in der Web-App `var(--haupt)`. Das alte Stahlblau `#3F6FAE` und Graphit `#5B6068` kommen in der App nicht mehr vor.
 - **Dunkel:** neutral und sehr dunkel (`#050607`, Karten `#131518`, angehoben `#1C1F23`), kein Marine. Ersetzt die alte Regel „immer Blau-Schwarz".
-- **Nello-Kugel:** reines weiches Licht in Weiß, Hellblau und einem Hauch Sand, ohne Rand, Glanzpunkt und Schlieren. Steht immer frei, nie in einem Kreis oder Kasten. Eine
-  Rechnung für alle: `orb.ts`, `NelloOrb.swift`, `NelloOrb.kt`, Änderungen immer an allen dreien. Erfolg: die Kugel fließt in einen hellblauen Haken (`morph`), senkrecht mittig.
+- **Nello-Kugel (Stefan, 27.12.2026, 00:02: „komplett Liquid Glass"):** durchsichtiges Glas, der Grund scheint durch. Innen hellblaue Schleier und ein Hauch Sand, zum Rand hin gebrochen; blauer Saum unten, Lichtkante oben links und unten rechts, weiche Sichel statt hartem Glanzfleck. Steht immer frei, nie in einem Kreis oder Kasten. Vorlage ist `src/lib/orb.ts`; `NelloOrb.swift` und `NelloOrb.kt` müssen dieselbe Rechnung noch übernehmen. Erfolg: die Kugel fließt in einen hellblauen Haken (`morph`), senkrecht mittig.
 - **Vorschläge von Nello** liegen in weißen Karten, ohne Farbton.
 - **Zeichen:** in Listen und Benachrichtigungen frei, ohne Kachel dahinter, feine Linie. In Kacheln groß, weiß geprägt, zu einem Viertel über den Rand hinaus; Kacheln einer Reihe gleich hoch.
 - **Schichtkarte:** Bild, Objekt, darunter Uhrzeit und Dauer. Die Taste trägt links die Tageskachel, rechts das freie Zeichen; Uhrzeit steht nicht noch einmal darin.

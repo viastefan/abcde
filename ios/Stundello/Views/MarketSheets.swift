@@ -52,7 +52,7 @@ struct GigSheet: View {
         VStack(alignment: .leading, spacing: 2) {
             if won {
                 Image(systemName: "checkmark").font(.fixed(38, .heavy)).foregroundStyle(.white)
-                    .frame(width: 84, height: 84).background(Color(hex: 0x2C4B7A), in: Circle()).padding(.bottom, 12)
+                    .frame(width: 84, height: 84).background(Palette.good, in: Circle()).padding(.bottom, 12)
                     .transition(.scale(scale: 0.2).combined(with: .opacity))
                 Text(T("Du hast den Auftrag")).font(.pt(30, .heavy)).tracking(-1).foregroundStyle(Palette.ink)
             } else {
@@ -165,13 +165,13 @@ struct GigSheet: View {
                 Spacer(minLength: 0)
                 if b.status != "angefragt" {
                     let ok = b.status == "bestaetigt"
-                    let c = ok ? Color(hex: 0x2C4B7A) : Palette.soft
+                    let c = ok ? Palette.good : Palette.soft
                     Text(ok ? T("Kommt") : T("Abgesagt")).font(.pt(14, .bold)).foregroundStyle(c).padding(.horizontal, 11).padding(.vertical, 5).background(c.opacity(0.15), in: Capsule())
                 }
             }
             if let t = b.team { Text(t.people.map(\.name).joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft) }
             if b.status == "angefragt", let m = b.match { MatchWhy(match: m, plain: true) }
-            if b.person.checked == true { Label(T("Gewerbe und Versicherung angegeben"), systemImage: "checkmark.seal.fill").font(.pt(15, .semibold)).foregroundStyle(Color(hex: 0x2C4B7A)) }
+            if b.person.checked == true { Label(T("Gewerbe und Versicherung angegeben"), systemImage: "checkmark.seal.fill").font(.pt(15, .semibold)).foregroundStyle(Palette.good) }
             if b.deal == true { DealLink(gigId: gig.id, email: b.person.email) }
             SkillTags(person: b.person)
             if let a = b.person.about, !a.isEmpty { Text(a).font(Typo.body).foregroundStyle(Palette.ink) }
@@ -487,7 +487,6 @@ struct MarketProfileSheet: View {
                             Text(T("Dein Gewerbe")).font(Typo.strong).foregroundStyle(Palette.ink)
                             Spacer(minLength: 8)
                             Text(model.data?.pass?.ok == true ? T("Freigeschaltet") : T("Noch nicht freigeschaltet")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
-                            Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                         }
                         .padding(.horizontal, 20).frame(minHeight: 62)
                         .cardGround(26)
@@ -576,7 +575,7 @@ struct MarketProfileSheet: View {
             Text(T("Profil zu %d %% fertig", c)).font(Typo.strong).foregroundStyle(Palette.ink)
             GeometryReader { g in
                 let share: CGFloat = CGFloat(c) / 100
-                Capsule().fill(Palette.fill).overlay(alignment: .leading) { Capsule().fill(Color(hex: 0x2C4B7A)).frame(width: g.size.width * share) }
+                Capsule().fill(Palette.fill).overlay(alignment: .leading) { Capsule().fill(Palette.good).frame(width: g.size.width * share) }
             }
             .frame(height: 8)
         }
@@ -627,7 +626,7 @@ struct MarketProfileSheet: View {
                 Text(sub).font(Typo.small).foregroundStyle(Palette.soft)
             }
         }
-        .tint(Color(hex: 0x2C4B7A)).padding(16).cardGround(26).environment(\.onCard, true)
+        .tint(Palette.good).padding(16).cardGround(26).environment(\.onCard, true)
     }
 
     @ViewBuilder private var team: some View {
