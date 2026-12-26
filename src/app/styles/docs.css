@@ -179,7 +179,7 @@ html .site-scope.site-scope main .dh-card p { margin: 8px 0 0; font-size: 16px; 
 .dh-card small { margin-top: auto; padding-top: 18px; font-size: 14px; font-weight: var(--w-650); color: var(--site-gray, #8a857b); }
 
 /* Suche */
-.dh-sx { position: fixed; inset: 0; z-index: 200; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 0; background: rgba(7, 13, 29, .42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.dh-sx { position: fixed; inset: 0; z-index: 200; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 0; background: rgba(18, 19, 21, .42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .dh-sx-box { width: min(680px, 100%); max-height: 76vh; display: flex; flex-direction: column; border-radius: 24px; background: var(--color-paper, #fff); color: var(--color-ink); box-shadow: 0 40px 90px -30px rgba(0,0,0,.5); overflow: hidden; }
 .dh-sx-in { display: flex; align-items: center; gap: 12px; padding: 18px 20px; color: var(--site-gray, #8a857b); }
 .dh-sx-in input { flex: 1; min-width: 0; border: 0; outline: none !important; background: none; font: inherit; font-size: 20px; font-weight: var(--w-560); letter-spacing: -.015em; color: var(--color-ink); }

@@ -345,7 +345,7 @@
 .obj-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .obj-cover-edit, .obj-pic-badge {
   position: absolute; display: grid; place-items: center; border-radius: 999px;
-  background: rgb(7 13 29 / .62); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  background: rgb(18 19 21 / .62); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   transition: transform .4s cubic-bezier(.32,.72,0,1);
 }
 .obj-cover-edit { right: 14px; bottom: 14px; width: 38px; height: 38px; }
@@ -546,7 +546,7 @@ html { background: var(--color-paper); }
 }
 /* Im Website-Kopf deckender, damit darunter nichts durchscheint (Kopf ist eigener Glas-Kontext). */
 .im-menu.im-anchored { background: rgba(252, 250, 246, .94); }
-.dark .im-menu.im-anchored { background: rgba(7, 13, 29, .94); }
+.dark .im-menu.im-anchored { background: rgba(18, 19, 21, .94); }
 
 /* ── Light-Mode 2.0, flach und modern (Stefan, 14.12.2026, 12:22 Uhr) ──
    Grund #fafafa, Karten reines Weiß mit Haarlinie und kaum Schatten.
@@ -595,7 +595,7 @@ html { background: var(--color-paper); }
 .oc2-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .oc2-live {
   position: absolute; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px;
-  border-radius: 999px; font-size: 14px; font-weight: var(--w-700); color: #fff; background: rgb(7 13 29 / .62);
+  border-radius: 999px; font-size: 14px; font-weight: var(--w-700); color: #fff; background: rgb(18 19 21 / .62);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
 .oc2-live i { width: 8px; height: 8px; border-radius: 99px; background: var(--color-live-hi); box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-live-hi) 60%, transparent); animation: oc2-pulse 2s infinite; }
@@ -686,7 +686,7 @@ html { background: var(--color-paper); }
   background: rgb(255 255 255 / .62); backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6);
   box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 14px 34px -12px rgb(0 0 0 / .35);
 }
-.dark .fbar-pill { background: rgb(7 13 29 / .62); box-shadow: 0 0 0 1px rgb(248 242 232 / .08), 0 14px 34px -12px rgb(0 0 0 / .6); }
+.dark .fbar-pill { background: rgb(18 19 21 / .62); box-shadow: 0 0 0 1px rgb(248 242 232 / .08), 0 14px 34px -12px rgb(0 0 0 / .6); }
 .fbar-b { position: relative; flex: 1; display: grid; place-items: center; height: 52px; border-radius: 999px; color: var(--color-soft); transition: background-color .4s cubic-bezier(.32,.72,0,1), color .4s cubic-bezier(.32,.72,0,1), transform .3s cubic-bezier(.32,.72,0,1); }
 .fbar-b:active { transform: scale(.94); }
 .fbar-b.is-on { color: var(--color-ink); background: rgb(0 0 0 / .08); }
@@ -869,7 +869,7 @@ html { background: var(--color-paper); }
 .cal3-hol { display: inline-block; width: 8px; height: 8px; border-radius: 99px; background: var(--color-live); }
 .dark .cal3-hol { background: var(--color-live-hi); }
 /* Schwebende Schicht-Leiste: Pause und Beenden immer erreichbar */
-.shift-dock { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 60; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 18px; border-radius: 999px; background: color-mix(in srgb, var(--color-paper) 78%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent), 0 18px 40px -14px rgba(7,13,29,.35); animation: dock-in .5s cubic-bezier(.32,.72,0,1) both; }
+.shift-dock { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 60; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 18px; border-radius: 999px; background: color-mix(in srgb, var(--color-paper) 78%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent), 0 18px 40px -14px rgba(18, 19, 21, .35); animation: dock-in .5s cubic-bezier(.32,.72,0,1) both; }
 .shift-dock-time { font-size: 20px; font-weight: var(--w-800); letter-spacing: -.03em; min-width: 82px; }
 .shift-dock-dot { width: 9px; height: 9px; border-radius: 99px; background: var(--color-primary); animation: dock-pulse 1.8s ease-in-out infinite; }
 .shift-dock-dot.is-paused { animation: none; background: var(--color-faint); }
@@ -907,7 +907,7 @@ html { background: var(--color-paper); }
 
 /* Projekt-Menü modern (15.12.2026): breiter, mobil volle Breite, größere Bild-Kacheln, aktive Zeile hinterlegt. */
 .im-menu { border-radius: 32px; padding: 10px 8px 8px; max-height: min(74dvh, 640px); background: rgba(253, 251, 249, .9); transform-origin: 40px -8px; }
-.dark .im-menu { background: rgba(7, 13, 29, .92); }
+.dark .im-menu { background: rgba(18, 19, 21, .92); }
 .im-head { padding: 8px 14px 10px; font-size: 13px; font-weight: var(--w-700); letter-spacing: .02em; text-transform: uppercase; color: var(--color-faint); }
 .im-sec { display: flex; flex-direction: column; gap: 2px; }
 .im-sec + .im-sec { border-top: 0; margin-top: 8px; padding-top: 8px; box-shadow: 0 -1px 0 rgba(10, 19, 41, .07); }
@@ -926,7 +926,7 @@ html { background: var(--color-paper); }
 .im-menu .im-ic { order: -1; }
 .im-menu .im-row[role="menuitemcheckbox"][aria-checked="true"] { background: transparent; }
 .im-menu { background: rgba(253, 251, 249, .97); }
-.dark .im-menu { background: rgba(7, 13, 29, .97); }
+.dark .im-menu { background: rgba(18, 19, 21, .97); }
 
 .cal2-clash { margin-top: 2px; font-size: 13.5px; font-weight: var(--w-700); color: #b4381c; display: block; line-height: 1.25; }
 .cal2-clash::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #d4482a; margin-right: 6px; vertical-align: 1px; }

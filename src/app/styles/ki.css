@@ -172,7 +172,7 @@
   box-shadow: 0 20px 40px -20px rgba(10, 19, 41, .4), inset 0 1px 0 #fff;
   animation: kih-float 7s ease-in-out infinite;
 }
-.dark .kih-chip { background: rgba(7, 13, 29, .9); color: #fafafa; box-shadow: 0 20px 40px -20px #000, inset 0 1px 0 rgba(255, 255, 255, .06); }
+.dark .kih-chip { background: rgba(18, 19, 21, .9); color: #fafafa; box-shadow: 0 20px 40px -20px #000, inset 0 1px 0 rgba(255, 255, 255, .06); }
 .kih-chip-0 { left: 2%; top: 14%; transform: translateZ(80px); }
 .kih-chip-1 { right: 4%; top: 22%; transform: translateZ(60px); animation-delay: -2s; }
 .kih-chip-2 { left: 8%; bottom: 14%; transform: translateZ(50px); animation-delay: -4s; }
@@ -215,7 +215,7 @@
 .kip-ab-1 { background: #0a132a; color: #fafafa; }
 .kip-ab-1 p { color: rgba(250, 250, 250, .7) !important; }
 .kip-ab-4 { background: var(--color-live-hi); color: #080f21; }
-.kip-ab-4 p { color: rgba(7, 13, 29, .7) !important; }
+.kip-ab-4 p { color: rgba(18, 19, 21, .7) !important; }
 .kip-ab-card h3 { font-size: 22px; font-weight: var(--w-800); letter-spacing: -.02em; }
 .kip-ab-card p { margin-top: 8px; font-size: 16px; font-weight: var(--w-530); line-height: 1.5; color: var(--color-soft); }
 .kip-tf { padding: 40px 0 40px; }
@@ -349,7 +349,7 @@
 .pc-card.pc-team { color: #fafafa; background: radial-gradient(120% 80% at 0% 0%, #112147 0%, #0a132a 60%); box-shadow: 0 30px 70px -36px rgba(10, 19, 41, .7); }
 .pc-card.pc-team .text-soft, .pc-card.pc-team .site-t { color: rgba(250, 250, 250, .72) !important; }
 .dark .pc-card.pc-team { color: #050607; background: radial-gradient(120% 80% at 0% 0%, #fdfcfa 0%, #fbf8f4 60%); }
-.dark .pc-card.pc-team .text-soft, .dark .pc-card.pc-team .site-t { color: rgba(7, 13, 29, .7) !important; }
+.dark .pc-card.pc-team .text-soft, .dark .pc-card.pc-team .site-t { color: rgba(18, 19, 21, .7) !important; }
 .pc-card.pc-ultra { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-live) 45%, transparent); background: linear-gradient(180deg, #fff 0%, #fdf7f2 100%); }
 .dark .pc-card.pc-ultra { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-live-hi) 45%, transparent); background: linear-gradient(180deg, #050607 0%, #050607 100%); }
 .pc-pop { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: var(--w-800); color:var(--on-live); background: var(--color-live); }
@@ -543,7 +543,7 @@
 .dark .bk-opt, .dark .bk-day, .dark .bk-time, .dark .bk-field input { background: #050607; }
 .dark .site-scope .book-call-btn { background: rgba(255, 255, 255, .08); }
 .dark .site-scope .site-btn { background: #fbf8f4; color: #03060e; }
-.dark .site-scope header.bg-paper { background: rgba(7, 13, 29, .82); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+.dark .site-scope header.bg-paper { background: rgba(18, 19, 21, .82); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
 .dark .site-scope .irc-mood.irc-mood.is-on { color: #03060e; background: var(--color-live-hi); }
 .dark .site-scope .hero-top::before { inset: -80px 0 auto; height: 560px; background: radial-gradient(38% 46% at 32% 40%, color-mix(in srgb, var(--color-live) 20%, transparent) 0%, color-mix(in srgb, var(--color-live) 0%, transparent) 100%); }
 

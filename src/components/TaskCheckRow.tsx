@@ -58,6 +58,12 @@ export default function TaskCheckRow({
         className="tcr-hit"
       >
         <span key={pop} className={`tcr-box ${p.complete ? "is-on" : ""}`} aria-hidden>
+          {/* Der Kreis zeigt selbst, wie viel geschafft ist, statt „0/2" am Rand (Stefan, 26.12.2026, 23:17), wie auf dem iPhone. */}
+          {!p.complete && p.total > 1 && p.done > 0 && (
+            <svg className="tcr-ring" width="26" height="26" viewBox="0 0 26 26" fill="none">
+              <circle cx="13" cy="13" r="11.8" stroke="var(--haupt, #4b9bf0)" strokeWidth="2.4" strokeLinecap="round" pathLength={100} strokeDasharray={`${(p.done / p.total) * 100} 100`} transform="rotate(-90 13 13)" />
+            </svg>
+          )}
           {p.complete && (
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12.5l4.5 4.5L19 7.5" className="animate-checkdraw" />
