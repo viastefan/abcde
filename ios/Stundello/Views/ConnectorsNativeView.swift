@@ -57,14 +57,11 @@ struct ConnectorsNativeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                intro
-                KiWishes()
-                addressCard
-                clientsCard
-                tokensCard
-                promptCard
-                byokCard
-                activityCard
+                // Aufbau (Stefan, 26.12.2026, 10:59: „alles übersichtlicher, einfacher"): zuerst, was wartet, dann drei Schritte mit der
+                // Taste gleich daneben, und alles Weitere in vier Zeilen, die man nur bei Bedarf aufklappt.
+                KiWishes(onlyWaiting: true)
+                steps
+                more
                 if let error { Text(error).font(Typo.small).foregroundStyle(Palette.danger) }
             }
             .padding(.horizontal, Metrics.pagePadding)
@@ -87,12 +84,95 @@ struct ConnectorsNativeView: View {
 
     // MARK: Teile
 
-    private var intro: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T("Deine KI arbeitet mit Stundello"))
-                .font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
-            Text(T("1. Adresse kopieren. 2. In deiner KI als eigenen Konnektor eintragen. 3. Bei Stundello anmelden und erlauben."))
-                .font(Typo.body).foregroundStyle(Palette.soft)
+    private var steps: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("In drei Schritten verbunden")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(.white)
+                Text(T("Danach plant und fragt deine KI direkt in Stundello.")).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.86)).fixedSize(horizontal: false, vertical: true)
+            }
+            step(1, T("Adresse kopieren")) {
+                Button { if let u = data?.mcpUrl { Haptics.notify(.success); copy(u, key: "url") } } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: copied == "url" ? "checkmark" : "doc.on.doc").font(.mark(14, .bold)).contentTransition(.symbolEffect(.replace))
+                        Text(copied == "url" ? T("Kopiert") : (data?.mcpUrl ?? "…").replacingOccurrences(of: "https://", with: "")).font(.pt(15, .semibold)).lineLimit(1).truncationMode(.middle)
+                    }
+                    .foregroundStyle(Color(hex: 0x2C4A6E)).padding(.horizontal, 16).frame(height: 44).background(.white, in: Capsule())
+                }
+                .buttonStyle(PressStyle()).disabled(data?.mcpUrl == nil)
+            }
+            step(2, T("In deiner KI als Konnektor eintragen")) {
+                HStack(spacing: 14) {
+                    client("Claude", "brand-claude", "https://claude.ai/settings/connectors")
+                    client("ChatGPT", "brand-openai", "https://chatgpt.com/#settings/Connectors")
+                    client("Gemini", "brand-gemini", "https://gemini.google.com/")
+                }
+            }
+            step(3, T("Bei Stundello anmelden und erlauben")) { EmptyView() }
+        }
+        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)) }
+    }
+
+    private func step<C: View>(_ n: Int, _ title: String, @ViewBuilder _ key: () -> C) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text("\(n)").font(.fixed(15, .heavy)).foregroundStyle(.white).frame(width: 30, height: 30).background(.white.opacity(0.2), in: Circle())
+            VStack(alignment: .leading, spacing: 12) {
+                Text(title).font(.pt(17, .semibold)).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true).frame(minHeight: 30)
+                key()
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func client(_ title: String, _ brand: String, _ url: String) -> some View {
+        Button { Haptics.tap(); if let u = URL(string: url) { openURL(u) } } label: {
+            VStack(spacing: 6) {
+                Image(brand).resizable().scaledToFit().frame(width: 26, height: 26).frame(width: 54, height: 54).background(.white, in: Circle())
+                Text(title).font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.9))
+            }
+        }
+        .buttonStyle(PressStyle()).accessibilityLabel(title + ", " + T("Öffnen"))
+    }
+
+    // MARK: Bei Bedarf
+
+    private enum Fold: String { case prompt, entries, access, key, done }
+    @State private var open: Fold?
+
+    private var more: some View {
+        VStack(spacing: 0) {
+            fold(.prompt, "i3d-zauber", T("Master-Prompt"), T("Einmal in ein neues Gespräch einfügen")) { promptBody }
+            fold(.entries, "i3d-freigabe", T("Was deine KI einträgt"), T("Sofort oder erst nach deiner Freigabe")) { KiWishes(onlySetting: true) }
+            fold(.access, "i3d-schluessel", T("Zugänge"), tokenLine) { tokensBody }
+            fold(.key, "i3d-vertrag", T("Eigener KI-Schlüssel"), aiModeText) { byokBody }
+            fold(.done, "i3d-uhr", T("Was die KI zuletzt getan hat"), activity.first?.title ?? T("Noch keine Meldungen.")) { activityBody }
+        }
+        .padding(.vertical, 6)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+
+    private var tokenLine: String {
+        let n = (data?.tokens ?? []).filter { $0.active != false }.count
+        return n == 0 ? T("Noch keiner") : n == 1 ? T("1 aktiv") : T("%d aktiv", n)
+    }
+
+    private func fold<C: View>(_ id: Fold, _ icon: String, _ title: String, _ sub: String, @ViewBuilder _ content: () -> C) -> some View {
+        let on = open == id
+        return VStack(alignment: .leading, spacing: 0) {
+            Button { Haptics.tap(); withAnimation(.schifta) { open = on ? nil : id } } label: {
+                HStack(spacing: 12) {
+                    Image(icon).resizable().scaledToFit().frame(width: 30, height: 30)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(title).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                        Text(sub).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint.opacity(0.75)).rotationEffect(.degrees(on ? 180 : 0))
+                }
+                .padding(.horizontal, 18).padding(.vertical, 11).contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
+            if on { content().padding(.horizontal, 18).padding(.top, 4).padding(.bottom, 16).frame(maxWidth: .infinity, alignment: .leading).transition(.opacity) }
         }
     }
 
@@ -107,69 +187,16 @@ struct ConnectorsNativeView: View {
             Label(copied == key ? T("Kopiert") : title, systemImage: copied == key ? "checkmark" : "doc.on.doc")
                 .font(Typo.strong).foregroundStyle(Palette.ink)
                 .padding(.horizontal, 18).frame(minHeight: 48)
-                .background(Palette.lift, in: Capsule())
+                .background(Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle())
     }
 
     @Environment(\.openURL) private var openURL
 
-    /// Direkt in die KI-App springen, in der der Konnektor eingetragen wird.
-    private var clientsCard: some View {
-        Card(padding: 18) {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(T("Konnektor einrichten")).font(Typo.section).foregroundStyle(Palette.ink)
-                Text(T("Öffne deine KI, füge die Adresse unten als Konnektor ein und arbeite von dort aus mit Stundello – Schichten planen, Aufgaben anlegen, Team fragen."))
-                    .font(Typo.small).foregroundStyle(Palette.soft)
-                VStack(spacing: 10) {
-                    clientButton("Claude", "brand-claude", "https://claude.ai/settings/connectors")
-                    clientButton("ChatGPT", "brand-openai", "https://chatgpt.com/#settings/Connectors")
-                    clientButton("Gemini", "brand-gemini", "https://gemini.google.com/")
-                }
-                Text(T("Gemini: am Computer unter Settings, Connected Apps, Custom apps. Google schaltet das nach und nach frei, offiziell bisher nur in den USA."))
-                    .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    /// Eine Zeile je KI: echtes Zeichen, Name, kleine weiße Taste.
-    private func clientButton(_ title: String, _ brand: String, _ url: String) -> some View {
-        Button { Haptics.tap(); if let u = URL(string: url) { openURL(u) } } label: {
-            HStack(spacing: 14) {
-                Image(brand).resizable().scaledToFit().frame(width: 28, height: 28).frame(width: 50, height: 50).background(Palette.surface, in: Circle())
-                Text(title).font(.pt(19, .heavy)).tracking(-0.3).foregroundStyle(Palette.ink)
-                Spacer(minLength: 8)
-                HStack(spacing: 6) {
-                    Text(T("Öffnen")).font(Typo.strong)
-                    Image(systemName: "arrow.up.right").font(.mark(12, .heavy))
-                }
-                .foregroundStyle(Palette.ink).padding(.horizontal, 15).frame(height: 40).background(Palette.surface, in: Capsule())
-            }
-            .padding(.leading, 10).padding(.trailing, 14).frame(minHeight: 72)
-            .background(Palette.lift, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PressStyle()).accessibilityLabel(title + ", " + T("Öffnen"))
-    }
-
-    private var addressCard: some View {
-        Card(padding: 18) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("MCP-Adresse")).font(Typo.section).foregroundStyle(Palette.ink)
-                Text(data?.mcpUrl ?? "…")
-                    .font(.system(size: 15, weight: .medium, design: .monospaced))
-                    .foregroundStyle(Palette.soft).textSelection(.enabled)
-                if let url = data?.mcpUrl { pill(T("Adresse kopieren"), key: "url", text: url) }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    private var tokensCard: some View {
-        Card(padding: 18) {
+    private var tokensBody: some View {
             VStack(alignment: .leading, spacing: 14) {
-                Text(T("Zugriffs-Tokens")).font(Typo.section).foregroundStyle(Palette.ink)
+                Text(T("Für Programme ohne Anmeldung: ein eigener Zugang je Programm, jederzeit widerrufbar.")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 if let freshToken {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(T("Neuer Token – wird nur jetzt angezeigt:")).font(Typo.small).foregroundStyle(Palette.soft)
@@ -208,24 +235,17 @@ struct ConnectorsNativeView: View {
                     .buttonStyle(PressStyle()).disabled(busy)
                 }
             }
-        }
     }
 
-    private var promptCard: some View {
-        Card(padding: 18) {
+    private var promptBody: some View {
             VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text(T("Master-Prompt")).font(Typo.section).foregroundStyle(Palette.ink)
-                    Spacer()
-                    if let v = data?.masterPromptVersion { Text("v\(v)").font(Typo.small).foregroundStyle(Palette.faint) }
-                }
                 Text(T("Einmal in ein neues Gespräch deiner KI einfügen – sie kennt dann Stundello und darf damit arbeiten."))
-                    .font(Typo.body).foregroundStyle(Palette.soft)
+                    .font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 10) {
                     if let prompt = data?.masterPrompt { pill(T("Prompt kopieren"), key: "prompt", text: prompt) }
                     Button { withAnimation(.schifta) { showPrompt.toggle() } } label: {
                         Text(showPrompt ? T("Ausblenden") : T("Ansehen")).font(Typo.strong).foregroundStyle(Palette.ink)
-                            .padding(.horizontal, 14).padding(.vertical, 9)
+                            .padding(.horizontal, 18).frame(minHeight: 48)
                             .background(Palette.fill, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
@@ -237,17 +257,11 @@ struct ConnectorsNativeView: View {
                         .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
             }
-        }
     }
 
-    private var byokCard: some View {
-        Card(padding: 18) {
+    private var byokBody: some View {
             VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text(T("Eigener KI-Schlüssel")).font(Typo.section).foregroundStyle(Palette.ink)
-                    Spacer()
-                    Text(aiModeText).font(Typo.small).foregroundStyle(Palette.faint)
-                }
+                Text(T("Mit einem Schlüssel aus der Claude Console denkt Nello mit eurem eigenen Zugang.")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 if data?.byok?.set == true {
                     HStack {
                         Label(data?.byok?.hint ?? "••••", systemImage: "key.fill").font(Typo.body).foregroundStyle(Palette.ink)
@@ -268,12 +282,10 @@ struct ConnectorsNativeView: View {
                 }
                 Text(T("Wird verschlüsselt gespeichert und nur maskiert angezeigt.")).font(Typo.small).foregroundStyle(Palette.faint)
             }
-        }
     }
 
-    private var activityCard: some View {
+    private var activityBody: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(T("Was die KI zuletzt getan hat")).font(Typo.section).foregroundStyle(Palette.ink)
             if activity.isEmpty {
                 Text(T("Noch keine Meldungen.")).font(Typo.body).foregroundStyle(Palette.soft)
             }
@@ -331,6 +343,8 @@ struct KiWishes: View {
     private struct Answer: Decodable { var wishes: LossyList<Wish>?; var own: String?; var company: String?; var lead: Bool?; var message: String? }
     /// Nur die wartenden Einträge, ohne die Einstellung (für „Heute").
     var onlyWaiting = false
+    /// Nur die Einstellung, in der aufgeklappten Zeile auf „KI verbinden".
+    var onlySetting = false
     @State private var wishes: [Wish] = []
     @State private var own = "sofort"
     @State private var company = "sofort"
@@ -341,7 +355,7 @@ struct KiWishes: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            ForEach(wishes) { w in card(w).transition(.asymmetric(insertion: .opacity, removal: .scale(scale: 0.96).combined(with: .opacity))) }
+            ForEach(onlySetting ? [] : wishes) { w in card(w).transition(.asymmetric(insertion: .opacity, removal: .scale(scale: 0.96).combined(with: .opacity))) }
             if !onlyWaiting, loaded { setting }
             if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
         }
@@ -380,9 +394,7 @@ struct KiWishes: View {
     }
 
     private var setting: some View {
-        Card(padding: 18) {
             VStack(alignment: .leading, spacing: 14) {
-                Text(T("Was deine KI einträgt")).font(Typo.section).foregroundStyle(Palette.ink)
                 HStack(spacing: 8) {
                     PickChip(T("Sofort"), on: own != "freigabe") { mode("sofort", nil) }
                     PickChip(T("Erst freigeben"), on: own == "freigabe") { mode("freigabe", nil) }
@@ -399,7 +411,6 @@ struct KiWishes: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
     }
 
     private func take(_ r: Answer) {

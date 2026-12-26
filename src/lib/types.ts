@@ -204,6 +204,8 @@ export type Company = {
   ownerEmail: string;
   /** Einladungs-Code zum Teilen — Beitritt ordnet der Firma zu. */
   inviteCode: string;
+  /** Eigene Namen für Chat-Gruppen (room:… → Name), z. B. je Projekt. */
+  roomNames?: Record<string, string>;
   /**
    * Arbeitstage der Firma (0 = Montag … 6 = Sonntag), vom Admin gesetzt.
    * Fehlt das Feld, gelten Mo–Fr als Arbeitstage.
@@ -1631,7 +1633,21 @@ export type ChatMessage = {
 };
 
 /** Ansage der Leitung an das ganze Team, mit Lesebestätigung je Person (lib/announcements.ts). */
-export type Announcement = { id: string; companyId: string; fromEmail: string; fromName: string; body: string; createdAt: string; to: string[] };
+export type Announcement = {
+  id: string; companyId: string; fromEmail: string; fromName: string; body: string; createdAt: string; to: string[];
+  title?: string;
+  /** Rot hervorgehoben gibt es nicht; „wichtig" steht oben und erinnert nach einem Tag einmal von selbst. */
+  important?: boolean;
+  /** Nur für diese Objekte (Namen) oder Personen (E-Mails). Beides leer: an alle. */
+  sites?: string[]; people?: string[];
+  /** Später senden: bis dahin sieht sie nur die Leitung. */
+  publishAt?: string; sentAt?: string;
+  /** Gültig bis einschließlich (JJJJ-MM-TT). */
+  until?: string;
+  /** Frage mit zwei bis vier Antworten zum Antippen. */
+  options?: string[];
+  remindedAt?: string; autoRemindedAt?: string;
+};
 
 /** Materialbestellung: Positionen als Freitext (Artikel + Menge). */
 export type MaterialItem = {

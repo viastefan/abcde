@@ -44,13 +44,6 @@ struct ShiftDetailSheet: View {
 
     private var active: Shift? { state.activeShift }
 
-    @ObservedObject private var siteColors = SiteIconStore.shared
-    /// Farbe des Objekts, genau wie auf der Karte „Heute" (Stefan, 15.12.2026, 21:54 Uhr).
-    private var tint: Color {
-        guard let n = siteName, !n.isEmpty else { return Palette.noSite }
-        return siteColors.color(for: n)
-    }
-
     /// Objektname dieser Schicht.
     private var siteName: String? {
         if let e = entry { return e.label ?? e.title }
@@ -100,13 +93,16 @@ struct ShiftDetailSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    // Aufbau (Stefan, 26.12.2026, 10:58: „sieht wirklich alles kacke aus"): oben in einer blauen Karte Objekt, Zeit und Tag,
+                    // darunter die eine Taste, dann was man tun kann, der Weg, wer dabei ist und was hier zählt.
                     header
                     if isLive, let active { liveCard(active) } else if canStart { startCard }
                     if let e = detailEntry { ShiftActionsBlock(entry: e, live: isLive, model: info) }
-                    locationCard
+                    if site != nil { ShiftMapPreview(site: site, showsDistance: true, onRoute: { if let site { route(site) } }) }
+                    if let s = site { toSite(s) }
                     if let i = info.info { ShiftPeopleBlock(info: i) }
-                    if let n = siteName, !n.isEmpty { RoomsSection(site: n); OnSiteSection(site: n) }
-                    if !foreign { timesheetCard }
+                    if let n = siteName, !n.isEmpty { RoomsSection(site: n, quiet: true); OnSiteSection(site: n, quiet: true) }
+                    if !foreign, !todayShifts.isEmpty, entry == nil || entry?.date == Fmt.dayKey(Date()) { timesheetCard }
                     if !tasksHere.isEmpty { tasksCard }
                     if detailEntry == nil { EmployerCard() }
                     if let note = entry?.note, !note.isEmpty {
@@ -120,13 +116,12 @@ struct ShiftDetailSheet: View {
                     }
                 }
                 .padding(.horizontal, Metrics.pagePadding)
-                // Die leise Zeile steht auf Höhe des X, darunter bleibt kein leerer Streifen (Stefan, 26.12.2026, 10:19).
-                .padding(.top, !isLive && whenLine != nil ? -36 : 0)
+                .padding(.top, 6)
                 .padding(.bottom, 40)
             }
             .pageBackground()
             .navigationBarTitleDisplayMode(.inline)
-            .foldingHead(title, sub: [shiftDay.map { Fmt.dayShort($0) }, entry?.timeRange].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "), after: 44)
+            .foldingHead(title, sub: [shiftDay.map { Fmt.dayShort($0) }, entry?.timeRange].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "), after: 90)
             .toolbar {
                 HeadItem(.topBarTrailing) {
                     Button { dismiss() } label: {
@@ -166,21 +161,36 @@ struct ShiftDetailSheet: View {
     // MARK: Kopf
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            // Kein Kasten „Geplant" (Stefan, 26.12.2026, 10:19): eine leise Zeile sagt, wann es so weit ist.
-            if !isLive, let when = whenLine {
-                Group { if entry?.isNow() == true { NowTag() } else { Text(when).font(.pt(15, .bold)).foregroundStyle(Palette.link).lineLimit(1) } }
-                    .frame(height: 24, alignment: .leading)
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 13) {
+                if let n = siteName, !n.isEmpty { SitePhotoBadge(name: n, size: 50) }
+                VStack(alignment: .leading, spacing: 1) {
+                    if !isLive, let when = whenLine { Text(entry?.isNow() == true ? T("Jetzt") : when).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.85)) }
+                    Text(title).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                }
+                Spacer(minLength: 0)
             }
-            Text(title).font(.pt(32, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
-            // Tag und Schicht (Stefan, 15.12.2026): Tag kräftig, Schicht dezent darunter.
-            VStack(alignment: .leading, spacing: 2) {
-                if let day = dayLine { Text(day).foregroundStyle(Palette.ink) }
-                if let line = shiftLine { Text(line).foregroundStyle(Palette.soft) }
-                if foreign, let p = info.info?.person { Text(p.name).foregroundStyle(Palette.soft) }
+            HStack(alignment: .bottom, spacing: 10) {
+                VStack(alignment: .leading, spacing: 1) {
+                    if let e = detailEntry, !e.timeRange.isEmpty {
+                        Text(e.timeRange).font(.pt(31, .heavy)).tracking(-0.8).monospacedDigit().foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                    } else if isLive, let a = active {
+                        Text(T("Seit %@ Uhr", Fmt.time(iso: a.startAt))).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(.white).lineLimit(1)
+                    }
+                    if let day = dayLine { Text(foreign ? [info.info?.person?.name, day].compactMap { $0 }.joined(separator: ", ") : day).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.88)).lineLimit(1).minimumScaleFactor(0.85) }
+                }
+                Spacer(minLength: 0)
+                if let crew = info.info?.crew, !crew.isEmpty {
+                    HStack(spacing: -9) {
+                        ForEach(crew.prefix(3)) { p in Avatar(name: p.name, size: 32, email: p.email, url: p.avatarUrl).overlay(Circle().strokeBorder(.white.opacity(0.9), lineWidth: 2)) }
+                    }
+                    .transition(.scale(scale: 0.6).combined(with: .opacity)).accessibilityHidden(true)
+                }
             }
-            .font(.pt(20, .bold)).tracking(-0.3)
         }
+        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)) }
+        .accessibilityElement(children: .combine)
     }
 
     /// „Beginnt in 40 Min.", „Heute", „Morgen", „In 3 Tagen", „Vorbei" oder „Erledigt".
@@ -212,23 +222,11 @@ struct ShiftDetailSheet: View {
         return siteName == nil ? Fmt.dayLong(Date()) : nil
     }
 
-    /// Geplante Zeit, falls es für Tag und Objekt einen Einsatz gibt, sonst der echte Beginn.
-    private var shiftLine: String? {
-        var plan = entry
-        if plan == nil, let d = shiftDay, let name = siteName?.lowercased(), !name.isEmpty {
-            let key = Fmt.dayKey(d)
-            plan = state.schedule.first { $0.date == key && ($0.label ?? $0.title ?? "").lowercased() == name }
-        }
-        if let range = plan?.timeRange, !range.isEmpty { return T("Schicht %@ Uhr", range) }
-        if isLive, let a = active { return T("Schicht seit %@ Uhr", Fmt.time(iso: a.startAt)) }
-        return nil
-    }
-
     // MARK: Zeituhr
 
     private func liveCard(_ shift: Shift) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            ShiftStatusPill(paused: shift.isPaused, accent: tint, onColor: false)
+            ShiftStatusPill(paused: shift.isPaused, accent: Palette.link, onColor: false)
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 Text(Fmt.clock(ms: shift.netMs(now: context.date)))
                     .font(.pt(52, .heavy)).monospacedDigit()
@@ -248,7 +246,7 @@ struct ShiftDetailSheet: View {
             if shift.isPaused {
                 Button { Haptics.notify(.success); Task { await state.shiftAction("resume", shift: shift) } } label: {
                     Label(T("Pause beenden"), systemImage: "play.fill")
-                        .font(.pt(19, .heavy)).foregroundStyle(Palette.keyGlyph)
+                        .font(.pt(17, .semibold)).foregroundStyle(Palette.keyGlyph)
                         .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
@@ -257,7 +255,7 @@ struct ShiftDetailSheet: View {
                     Button { Haptics.firm(); Task { await state.shiftAction("pause", shift: shift) } } label: {
                         Label(T("Pause"), systemImage: "pause.fill")
                             .font(Typo.strong).foregroundStyle(Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.ink.opacity(0.07), in: Capsule())
+                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                     Button { Haptics.firm(); confirmEnd = true } label: {
@@ -271,19 +269,16 @@ struct ShiftDetailSheet: View {
             if shift.isPaused {
                 Button { Haptics.firm(); confirmEnd = true } label: {
                     Text(T("Schicht beenden")).font(Typo.strong).foregroundStyle(Palette.ink)
-                        .frame(maxWidth: .infinity, minHeight: 46).background(Palette.ink.opacity(0.07), in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 46).background(Palette.fill, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             }
         }
         .padding(22)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // Ruhige Karte wie auf „Heute“ (19.12.2026): helle Fläche mit Tinte, die Objektfarbe nur als Schein und Rand.
         .background {
-            let shape = RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-            shape.fill(Palette.surface)
-                .overlay(RadialGradient(colors: [tint.opacity(0.24), .clear], center: .topTrailing, startRadius: 0, endRadius: 320).clipShape(shape))
-                .overlay(shape.strokeBorder(tint.opacity(shift.isPaused ? 0.3 : 0.72), lineWidth: 2))
+            RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous).fill(Palette.surface)
+                .overlay { LiveEdge(radius: Metrics.cardRadius, paused: shift.isPaused) }
         }
     }
 
@@ -297,7 +292,7 @@ struct ShiftDetailSheet: View {
             } label: {
                 // Dieselbe Taste wie auf „Heute": Graublau, nicht die Farbe des Objekts (Stefan, 26.12.2026, 06:39).
                 Label(T("Schicht starten"), systemImage: "play.fill")
-                    .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
+                    .font(.pt(17, .semibold)).foregroundStyle(Palette.startGlyph)
                     .frame(maxWidth: .infinity, minHeight: 50).background(Palette.action, in: Capsule())
             }
             .buttonStyle(PressStyle())
@@ -307,63 +302,20 @@ struct ShiftDetailSheet: View {
 
     // MARK: Ort
 
-    private var coordinate: CLLocationCoordinate2D? {
-        guard let lat = site?.lat, let lng = site?.lng, !(lat == 0 && lng == 0) else { return nil }
-        return CLLocationCoordinate2D(latitude: lat, longitude: lng)
-    }
-
-    @ViewBuilder
-    private var locationCard: some View {
-        if site != nil {
-            Card(padding: 0) {
-                VStack(alignment: .leading, spacing: 0) {
-                    if let c = coordinate {
-                        Map(initialPosition: .region(MKCoordinateRegion(center: c, latitudinalMeters: 500, longitudinalMeters: 500)), interactionModes: [.zoom, .pan]) {
-                            Marker(site?.name ?? "", coordinate: c)
-                            UserAnnotation()
-                        }
-                        .frame(height: 190)
-                    }
-                    // Straße und Ort in zwei Zeilen, daneben die Route. „Zum Objekt" als Zeile: eine große Taste je Seite genügt.
-                    VStack(alignment: .leading, spacing: 14) {
-                        if let s = site {
-                            HStack(spacing: 12) {
-                                if let parts = s.addressParts {
-                                    VStack(alignment: .leading, spacing: 1) {
-                                        Text(parts.street).font(.pt(17, .bold)).foregroundStyle(Palette.ink)
-                                        if !parts.town.isEmpty { Text(parts.town).font(.pt(15, .medium)).foregroundStyle(Palette.soft) }
-                                    }
-                                    .lineLimit(1).minimumScaleFactor(0.8)
-                                }
-                                Spacer(minLength: 0)
-                                Button { Haptics.tap(); route(s) } label: {
-                                    HStack(spacing: 6) {
-                                        Image(systemName: "location.north.fill").font(.mark(12, .bold))
-                                        Text(T("Route")).font(.pt(14, .bold)).lineLimit(1).fixedSize()
-                                    }
-                                    .foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 14).frame(height: 36).background(Palette.smallKey, in: Capsule())
-                                    .padding(.vertical, 4).contentShape(Rectangle())
-                                }
-                                .buttonStyle(PressStyle())
-                            }
-                            NavigationLink {
-                                ObjectDetailView(row: ObjectRow(id: s.name, name: s.name, address: s.addressLine, imageUrl: SiteIconStore.shared.photos[s.name.lowercased()]))
-                            } label: {
-                                HStack(spacing: 8) {
-                                    Text(T("Zum Objekt")).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                                    Spacer(minLength: 8)
-                                    Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
-                                }
-                                .frame(minHeight: 30).contentShape(Rectangle())
-                            }
-                            .buttonStyle(PressStyle())
-                        }
-                    }
-                    .padding(18)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+    private func toSite(_ s: JobSite) -> some View {
+        NavigationLink {
+            ObjectDetailView(row: ObjectRow(id: s.name, name: s.name, address: s.addressLine, imageUrl: SiteIconStore.shared.photos[s.name.lowercased()]))
+        } label: {
+            HStack(spacing: 10) {
+                Image("i3d-objekte").resizable().scaledToFit().frame(width: 27, height: 27)
+                Text(T("Zum Objekt")).font(Typo.row).foregroundStyle(Palette.ink).lineLimit(1)
+                Spacer(minLength: 8)
+                RowArrow()
             }
+            .padding(.horizontal, 20).frame(minHeight: 52)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).contentShape(Rectangle())
         }
+        .buttonStyle(PressStyle())
     }
 
     private func route(_ site: JobSite) {

@@ -81,6 +81,8 @@ struct BottleView: View {
 struct OnSiteSection: View {
     @EnvironmentObject private var state: AppState
     let site: String
+    /// Im Einsatz: nur, was festgelegt ist, ohne „Festlegen" und „Ändern".
+    var quiet = false
     @State private var data: OnSiteResponse?
     @State private var devices: [DeviceRow] = []
     @State private var panel: Panel?
@@ -88,7 +90,7 @@ struct OnSiteSection: View {
 
     private enum Panel: String, Identifiable { case services, cloths, supplies; var id: String { rawValue } }
 
-    private var canEdit: Bool { data?.canEdit == true }
+    private var canEdit: Bool { data?.canEdit == true && !quiet }
     private var services: [OnSiteResponse.Service] { data?.onsite.services?.items ?? [] }
     private var supplies: [OnSiteResponse.Supply] { data?.onsite.supplies?.items ?? [] }
     private var cloths: [OnSiteResponse.Cloth] { data?.options?.cloths?.items ?? [] }
@@ -96,7 +98,7 @@ struct OnSiteSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             if data != nil, canEdit || !services.isEmpty || !supplies.isEmpty {
-                block(T("Reinigungsart"), services.isEmpty ? nil : T("Ändern"), .services) {
+                if canEdit || !services.isEmpty { block(T("Reinigungsart"), services.isEmpty ? nil : T("Ändern"), .services) {
                     if services.isEmpty {
                         starter(["wischmop", "zauber", "aufgaben"], T("Was wird hier gemacht?"), T("Reinigungsart festlegen"), .services)
                     } else {
@@ -107,14 +109,14 @@ struct OnSiteSection: View {
                             }
                         }
                     }
-                }
+                } }
                 block(T("Tücher und Wischbezüge"), T("Ändern"), .cloths) {
                     // Eine Karte, vier Farben nebeneinander: die Farbe zeigt das Tuch, darunter steht, wofür (Stefan, 26.12.2026, 10:57).
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                         ForEach(cloths) { c in clothTile(c) }
                     }
                 }
-                block(T("Putzmittel"), supplies.isEmpty ? nil : T("Hinzufügen"), .supplies) {
+                if canEdit || !supplies.isEmpty { block(T("Putzmittel"), supplies.isEmpty ? nil : T("Hinzufügen"), .supplies) {
                     if supplies.isEmpty {
                         starter(["putzmittel"], T("Welche Mittel stehen hier?"), T("Putzmittel hinzufügen"), .supplies)
                     } else {
@@ -127,7 +129,7 @@ struct OnSiteSection: View {
                         }
                         .scrollClipDisabled()
                     }
-                }
+                } }
             }
             if !devices.isEmpty {
                 block(T("Geräte"), nil, nil) {
@@ -243,7 +245,9 @@ struct OnSiteSection: View {
     }
 
     private func load() async {
-        if let o: OnSiteResponse = try? await state.api.get("api/onsite", query: ["site": site]) { withAnimation(.schifta) { data = o } }
+        let key = "vorort-" + site.lowercased()
+        if data == nil { data = state.api.cached(OnSiteResponse.self, key: key) }
+        if let o: OnSiteResponse = try? await state.api.get("api/onsite", query: ["site": site], cacheKey: key) { withAnimation(.schifta) { data = o } }
         let d: DevicesResponse? = try? await state.api.get("api/devices")
         devices = (d?.devices?.items ?? []).filter { ($0.loan?.siteName ?? $0.siteName ?? "").caseInsensitiveCompare(site) == .orderedSame }
     }

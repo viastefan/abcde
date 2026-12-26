@@ -12,6 +12,7 @@ struct TeamView: View {
     /// Einladungen an Adressen, die noch kein Konto in der Firma haben (Link per Mail).
     @State private var invitations: [Invitation] = []
     @State private var appeared = false
+    @State private var groups: [ChatPerson] = []
     @AppStorage("schifta.team.mode") private var mode = 0
     private var members: [Member] { (state.company?.members?.items ?? []).filter { $0.memberRole != "client" } }
     private var myEmail: String { state.me?.email.lowercased() ?? "" }
@@ -29,6 +30,8 @@ struct TeamView: View {
 
     private func reload() async {
         await state.refreshCompany()
+        if groups.isEmpty { groups = (state.api.cached(ChatOverview.self, key: "chat")?.conversations?.items ?? []).map(\.person) }
+        if let r: ChatOverview = try? await state.api.get("api/chat", cacheKey: "chat") { withAnimation(.schifta) { groups = (r.conversations?.items ?? []).map(\.person) } }
         guard state.lens == .admin else { return }
         if let r: InvitationsResponse = try? await state.api.get("api/admin/invitations") { withAnimation(.schifta) { invitations = r.invitations?.items ?? [] } }
     }
@@ -61,6 +64,7 @@ struct TeamView: View {
                     if members.isEmpty {
                         EmptyState(symbol: "person.2", title: T("Noch niemand im Team"))
                     }
+                    rooms
                     group(T("Leitung"), leads)
                     group(T("Im Team"), active)
                     if state.lens == .admin { invited } else { group(T("Eingeladen"), pending, hint: T("Hat sich noch nicht angemeldet")) }
@@ -83,39 +87,86 @@ struct TeamView: View {
             .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents(Metrics.tall).schiftaSheet() }
     }
 
-    /// Kopf: alle Gesichter übereinander, Zahl, Einladen.
+    /// Kopf mit Namen statt „1 Person" (Stefan, 26.12.2026, 11:00: „hier immer Name anzeigen"): allein groß mit Bild, Name und Rolle,
+    /// im Team die Gesichter und die Vornamen.
     private var hero: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: -14) {
-                ForEach(Array(members.prefix(6).enumerated()), id: \.element.id) { i, m in
-                    Avatar(name: m.displayName, size: 52, email: m.email)
-                        .overlay(Circle().stroke(Palette.surface, lineWidth: 3))
-                        .zIndex(Double(10 - i))
-                        .offset(x: appeared ? 0 : -CGFloat(i) * 20)
-                        .opacity(appeared ? 1 : 0)
-                        .animation(.spring(response: 0.5, dampingFraction: 0.75).delay(Double(i) * 0.06), value: appeared)
+        VStack(alignment: .leading, spacing: 18) {
+            if members.count == 1, let m = members.first {
+                HStack(spacing: 16) {
+                    Avatar(name: m.displayName, size: 76, email: m.email).overlay(Circle().strokeBorder(.white.opacity(0.9), lineWidth: 3))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(m.displayName).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                        Text([isLead(m) ? T("Leitung") : T("Im Team"), waiting.isEmpty ? "" : T("%d eingeladen", waiting.count)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.86))
+                    }
+                    Spacer(minLength: 0)
                 }
-                if members.count > 6 {
-                    Text("+\(members.count - 6)").font(.pt(15, .heavy)).foregroundStyle(Palette.ink)
-                        .frame(width: 52, height: 52).background(Palette.fill, in: Circle()).overlay(Circle().stroke(Palette.surface, lineWidth: 3))
+            } else {
+                HStack(spacing: -14) {
+                    ForEach(Array(members.prefix(6).enumerated()), id: \.element.id) { i, m in
+                        Avatar(name: m.displayName, size: 52, email: m.email)
+                            .overlay(Circle().strokeBorder(.white.opacity(0.9), lineWidth: 2.5))
+                            .zIndex(Double(10 - i))
+                            .offset(x: appeared ? 0 : -CGFloat(i) * 20)
+                            .opacity(appeared ? 1 : 0)
+                            .animation(.spring(response: 0.5, dampingFraction: 0.75).delay(Double(i) * 0.06), value: appeared)
+                    }
                 }
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(members.count == 1 ? T("1 Person") : T("%d Personen", members.count)).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
-                // Wer gerade arbeitet, zeigt der grüne Punkt am Bild.
-                if !waiting.isEmpty { Text(T("%d eingeladen", waiting.count)).font(.pt(17, .semibold)).foregroundStyle(Palette.soft) }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(names).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(.white).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    // Wer gerade arbeitet, zeigt der Punkt am Bild.
+                    if !waiting.isEmpty { Text(T("%d eingeladen", waiting.count)).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.86)) }
+                }
             }
             if state.lens == .admin {
                 Button { showInvite = true } label: {
-                    Text(T("Mitarbeiter einladen")).font(.pt(17, .heavy))
-                        .foregroundStyle(Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
+                    Text(T("Mitarbeiter einladen")).font(.pt(17, .semibold)).foregroundStyle(Color(hex: 0x2C4A6E))
+                        .frame(maxWidth: .infinity, minHeight: 48).background(.white, in: Capsule())
                 }.buttonStyle(PressStyle())
             }
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous)) }
+    }
+
+    /// „Stefan, Kerstin und 3 weitere"
+    private var names: String {
+        let first = members.map { $0.displayName.components(separatedBy: " ").first ?? $0.displayName }
+        if first.count <= 3 { return first.count < 2 ? (first.first ?? T("Dein Team")) : first.dropLast().joined(separator: ", ") + " " + T("und") + " " + (first.last ?? "") }
+        return first.prefix(3).joined(separator: ", ") + " " + T("und %d weitere", first.count - 3)
+    }
+
+    /// Gruppen je Objekt mit eigenem Namen. Ein Tipp öffnet das Gespräch, dort ändert der Stift den Namen.
+    @ViewBuilder private var rooms: some View {
+        let list = groups.filter { $0.isRoom && $0.site != nil }
+        if !list.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("Gruppen")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        ForEach(list) { g in
+                            NavigationLink { ChatThreadView(person: g) } label: {
+                                VStack(alignment: .leading, spacing: 14) {
+                                    HStack(alignment: .top) {
+                                        SitePhotoBadge(name: g.site ?? "", size: 44)
+                                        Spacer(minLength: 0)
+                                        HStack(spacing: -9) { ForEach((g.members ?? []).prefix(3), id: \.email) { p in Avatar(name: p.name ?? "", size: 28, email: p.email).overlay(Circle().strokeBorder(Palette.surface, lineWidth: 2)) } }
+                                    }
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(g.displayName).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                                        Text(g.displayName == g.site ? T("%d Personen", g.members?.count ?? 0) : (g.site ?? "")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                                    }
+                                }
+                                .padding(16).frame(width: 190, alignment: .leading)
+                                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                    }
+                }
+                .scrollClipDisabled()
+            }
+        }
     }
 
     /// Offene Einladungen: jede eine eigene runde Box. Antippen zeigt alle Einzelheiten.
@@ -204,15 +255,13 @@ struct TeamView: View {
                 else { Text(m.email).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
             }
             Spacer(minLength: 8)
-            if !me {
-                Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
-                    .accessibilityHidden(true)
-            }
+            RowArrow().accessibilityHidden(true)
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
         .contentShape(Rectangle())
         if me {
-            content
+            // Die eigene Zeile führt zum eigenen Profil (Stefan, 26.12.2026, 11:01).
+            Button { Haptics.tap(); state.profileOpen = true } label: { content }.buttonStyle(PressStyle())
         } else {
             NavigationLink {
                 PersonProfileView(member: m)

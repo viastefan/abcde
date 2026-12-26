@@ -81,6 +81,7 @@ export async function runBackgroundJobs(): Promise<JobReport> {
     await guard(`materialize:${company.id}`, () => materializeCompanyPlans(company.id), undefined);
     await guard(`service-due:${company.id}`, async () => (await import("./service-scan")).notifyDue(company), 0);
     await guard(`autoweek:${company.id}`, async () => (await import("./autopilot")).autoWeek(company), false);
+    await guard(`ansagen:${company.id}`, async () => (await import("./announcements")).sendDue(company.id), 0);
     if (company.billing?.subscriptionId) await guard(`seats:${company.id}`, () => syncSeats(company.id), undefined);
   }
 

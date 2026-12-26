@@ -60,6 +60,8 @@ struct CalendarNativeView: View {
     @State private var showNew = false
     @State private var quickPlanning = false
     @State private var detail: ShiftTarget?
+    /// Wochenband: der Tag ganz links. Es läuft stufenlos weiter, statt Woche für Woche zu blättern (Stefan, 26.12.2026, 11:07).
+    @State private var lead: String?
     /// Feiertage der Region (Tag → Name), je Jahr geladen.
     @State private var holidays: [String: String] = [:]
 
@@ -103,11 +105,19 @@ struct CalendarNativeView: View {
         return days
     }
 
+    /// Die sieben Tage, die im Band gerade zu sehen sind.
     private var weekDays: [Date] {
-        let weekday = (cal.component(.weekday, from: selected) + 5) % 7
-        let monday = cal.date(byAdding: .day, value: -weekday, to: cal.startOfDay(for: selected)) ?? selected
-        return (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: monday) }
+        let first = lead.flatMap { Fmt.date(fromDayKey: $0) } ?? monday(selected)
+        return (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: cal.startOfDay(for: first)) }
     }
+    private func monday(_ d: Date) -> Date {
+        cal.date(byAdding: .day, value: -((cal.component(.weekday, from: d) + 5) % 7), to: cal.startOfDay(for: d)) ?? d
+    }
+    /// Alle Tage im Band: ein halbes Jahr zurück, ein Jahr voraus.
+    private static let band: [String] = {
+        let c = Calendar(identifier: .gregorian), t = c.startOfDay(for: Date())
+        return (-190...380).compactMap { c.date(byAdding: .day, value: $0, to: t).map { Fmt.dayKey($0) } }
+    }()
 
     private var headline: String {
         switch mode {
@@ -130,8 +140,8 @@ struct CalendarNativeView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     switch mode {
                     case .month: monthGrid.swipeStep(step); daySection(selected)
-                    case .week: weekStrip.swipeStep(step); ForEach(weekDays, id: \.self) { daySection($0, compact: true) }
-                    case .day: daySection(selected).swipeStep(step)
+                    case .week: weekStrip; weekList
+                    case .day: weekStrip; dayPage.swipeStep(step)
                     }
                 }
                 .id(mode).transition(.opacity)
@@ -144,9 +154,9 @@ struct CalendarNativeView: View {
         .avenPullAtEnd(state.lens != .client)
         .pageBackground()
         .task(id: windowKey) { await load() }
-        .task(id: cal.component(.year, from: selected)) {
+        .task(id: cal.component(.year, from: mode == .month ? selected : weekDays.last ?? selected)) {
             struct R: Decodable { var holidays: [String: String]? }
-            let y = String(cal.component(.year, from: selected))
+            let y = String(cal.component(.year, from: mode == .month ? selected : weekDays.last ?? selected))
             guard !holidays.keys.contains(where: { $0.hasPrefix(y) }) else { return }
             if let r: R = try? await state.api.get("api/region", query: ["year": y], cacheKey: "holidays-\(y)") { holidays.merge(r.holidays ?? [:]) { _, new in new } }
         }
@@ -163,7 +173,9 @@ struct CalendarNativeView: View {
         .sheet(item: $detail) { ShiftDetailSheet(target: $0) }
     }
 
-    private var windowKey: String { Fmt.dayKey(monthStart) }
+    /// Welcher Zeitraum geladen ist: der Monat um das, was zu sehen ist.
+    private var anchor: Date { mode == .month ? monthStart : (cal.date(from: cal.dateComponents([.year, .month], from: weekDays.first ?? selected)) ?? monthStart) }
+    private var windowKey: String { Fmt.dayKey(anchor) }
 
     private var header: some View {
         HStack(spacing: 8) {
@@ -178,7 +190,7 @@ struct CalendarNativeView: View {
     private var controls: some View {
         Group {
             roundButton("chevron.left") { step(-1) }
-            Button { withAnimation(.schifta) { selected = Date() } } label: {
+            Button { withAnimation(.schifta) { selected = Date(); lead = key(monday(Date())) } } label: {
                 Text(T("Heute")).font(Typo.strong).foregroundStyle(Palette.ink)
                     .padding(.horizontal, 14).frame(height: 40).background(Palette.fill, in: Capsule())
             }
@@ -200,7 +212,11 @@ struct CalendarNativeView: View {
     private func step(_ n: Int) {
         let unit: Calendar.Component = mode == .month ? .month : (mode == .week ? .weekOfYear : .day)
         ahead = n > 0
-        withAnimation(.schifta) { selected = cal.date(byAdding: unit, value: n, to: selected) ?? selected }
+        withAnimation(.schifta) {
+            selected = cal.date(byAdding: unit, value: n, to: selected) ?? selected
+            if mode == .week { lead = (weekDays.first.flatMap { cal.date(byAdding: .day, value: n * 7, to: $0) }).map { key($0) } }
+            else if !weekDays.contains(where: { cal.isDate($0, inSameDayAs: selected) }) { lead = key(monday(selected)) }
+        }
     }
 
     private var modePicker: some View {
@@ -301,6 +317,7 @@ struct CalendarNativeView: View {
                 .font(.pt(15, .semibold))
                 .foregroundStyle(isSel ? Palette.startGlyph : (isToday || holidays[k] != nil ? Palette.live : Palette.ink))
             HStack(spacing: 3) {
+                if let h = holidays[k] { Image(systemName: HolidaySign.symbol(h)).font(.fixed(8, .bold)).foregroundStyle(isSel ? Palette.startGlyph : Palette.link) }
                 if doneOn(k) { doneMark(isSel ? Palette.startGlyph : Self.doneInk) }
                 ForEach(Array(colors.enumerated()), id: \.offset) { _, c in
                     Circle().fill(isSel ? Palette.startGlyph.opacity(0.92) : c).frame(width: 6, height: 6)
@@ -364,55 +381,152 @@ struct CalendarNativeView: View {
 
     // MARK: Woche
 
+    /// Ein Band aus Tagen, das man mit dem Finger frei schiebt; es rastet auf einem Tag ein. Unter der Zahl steht nur dann etwas,
+    /// wenn etwas ist: das Zeichen des Feiertags oder die Zahl der Einsätze. Die Punkte für „nichts" sind weg (Stefan, 26.12.2026, 11:07).
     private var weekStrip: some View {
-        HStack(spacing: 6) {
-            ForEach(weekDays, id: \.self) { d in
-                let isSel = cal.isDate(d, inSameDayAs: selected)
-                let n = items(on: key(d)).count
-                Button { withAnimation(.schifta) { selected = d; } } label: {
-                    VStack(spacing: 4) {
-                        Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .heavy)).foregroundStyle(isSel ? Palette.startGlyph.opacity(0.8) : Palette.faint)
-                        Text("\(cal.component(.day, from: d))").font(.pt(18, .heavy)).foregroundStyle(isSel ? Palette.startGlyph : Palette.ink)
-                        Text(n > 0 ? "\(n)" : "·").font(.pt(14, .bold)).foregroundStyle(isSel ? Palette.startGlyph.opacity(0.9) : Palette.live)
-                    }
-                    .frame(maxWidth: .infinity).padding(.vertical, 10)
-                    .background(isSel ? Palette.action : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(spacing: 6) {
+                ForEach(Self.band, id: \.self) { k in
+                    dayPill(k).containerRelativeFrame(.horizontal, count: 7, span: 1, spacing: 6)
+                }
+            }
+            .scrollTargetLayout()
+        }
+        .scrollTargetBehavior(.viewAligned)
+        .scrollPosition(id: $lead, anchor: .leading)
+        .scrollClipDisabled()
+        .frame(height: 84)
+        .onAppear { if lead == nil { lead = key(monday(selected)) } }
+        .sensoryFeedback(.selection, trigger: lead)
+    }
+
+    private func dayPill(_ k: String) -> some View {
+        let d = Fmt.date(fromDayKey: k) ?? Date()
+        let isSel = cal.isDate(d, inSameDayAs: selected), today = cal.isDateInToday(d), n = items(on: k).count
+        let ink = isSel ? Palette.startGlyph : today ? Palette.action : Palette.ink
+        return Button { Haptics.select(); withAnimation(.schifta) { selected = d } } label: {
+            VStack(spacing: 3) {
+                Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .medium)).foregroundStyle(isSel ? Palette.startGlyph.opacity(0.85) : Palette.soft)
+                Text("\(cal.component(.day, from: d))").font(.pt(18, .semibold)).monospacedDigit().foregroundStyle(ink)
+                Group {
+                    if let h = holidays[k] {
+                        Image(systemName: HolidaySign.symbol(h)).font(.mark(13, .semibold)).foregroundStyle(isSel ? Palette.startGlyph : Palette.link)
+                    } else if n > 0 {
+                        Text("\(n)").font(.fixed(12, .semibold)).foregroundStyle(isSel ? Palette.action : Palette.startGlyph)
+                            .frame(minWidth: 20, minHeight: 20).background(isSel ? Palette.startGlyph : Palette.action, in: Circle())
+                    } else { Color.clear }
+                }
+                .frame(height: 20)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(isSel ? Palette.action : today ? Palette.action.opacity(0.14) : Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(PressStyle())
+        .accessibilityLabel(Fmt.dayLong(d) + (holidays[k].map { ", " + $0 } ?? "") + (n > 0 ? ", " + (n == 1 ? T("1 Einsatz") : T("%d Einsätze", n)) : ""))
+    }
+
+    /// Die sichtbaren Tage untereinander: links der Tag als Feld, rechts, was an ihm ist. Leere Tage fallen weg.
+    @ViewBuilder private var weekList: some View {
+        let full = weekDays.filter { d in let k = key(d); return !items(on: k).isEmpty || !absences(on: k).isEmpty || holidays[k] != nil }
+        if full.isEmpty {
+            nothing(T("In diesen Tagen ist nichts geplant."))
+        } else {
+            VStack(alignment: .leading, spacing: 14) { ForEach(full, id: \.self) { dayRow($0) } }
+        }
+    }
+
+    private func nothing(_ t: String) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 14) {
+                Image("i3d-kalender").resizable().scaledToFit().frame(width: 44, height: 44)
+                Text(t).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            if isLead {
+                Button { Haptics.tap(); showNew = true } label: {
+                    Text(T("Einsatz planen")).font(.pt(17, .semibold)).foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             }
+        }
+        .padding(18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+
+    private func dayRow(_ d: Date) -> some View {
+        let today = cal.isDateInToday(d)
+        return HStack(alignment: .top, spacing: 10) {
+            VStack(spacing: -1) {
+                Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .medium)).opacity(0.85)
+                Text("\(cal.component(.day, from: d))").font(.pt(20, .heavy)).tracking(-0.4).monospacedDigit()
+            }
+            .foregroundStyle(today ? Palette.startGlyph : Palette.ink)
+            .frame(width: 48, height: 56)
+            .background(today ? Palette.action : Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .accessibilityElement(children: .ignore).accessibilityLabel(Fmt.dayLong(d))
+            VStack(alignment: .leading, spacing: 8) { dayThings(key(d)) }.frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
     // MARK: Tag
 
-    @ViewBuilder
-    private func daySection(_ d: Date, compact: Bool = false) -> some View {
-        let k = key(d)
-        let list = items(on: k)
-        let away = absences(on: k)
-        if !compact || !list.isEmpty || !away.isEmpty || holidays[k] != nil {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text(cal.isDateInToday(d) ? T("Heute") + ", " + Fmt.dayShort(d) : Fmt.dayLong(d))
-                        .font(Typo.section).foregroundStyle(Palette.ink)
-                    Spacer()
-                    if !list.isEmpty { Text("\(list.count)").font(Typo.strong).foregroundStyle(Palette.faint) }
+    /// Feiertag, Abwesende und Einsätze eines Tages.
+    @ViewBuilder private func dayThings(_ k: String) -> some View {
+        if let h = holidays[k] {
+            HStack(spacing: 12) {
+                HolidaySign(name: h)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(h).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(T("Feiertag")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                 }
-                if let h = holidays[k] { Text(h).font(Typo.strong).foregroundStyle(Palette.live) }
-                if list.isEmpty && away.isEmpty && holidays[k] == nil {
-                    Text(T("Nichts geplant.")).font(Typo.body).foregroundStyle(Palette.soft)
+                Spacer(minLength: 0)
+            }
+            .padding(8).padding(.trailing, 8)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        ForEach(absences(on: k)) { a in
+            HStack(spacing: 12) {
+                Image(systemName: a.kind == "krank" ? "cross.case.fill" : "airplane").font(.mark(16, .semibold)).foregroundStyle(Palette.link)
+                    .frame(width: 40, height: 40).background(Palette.action.opacity(0.14), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(AbsencesView.who(a, me: state.me?.email)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(a.status == "offen" || a.status == "beantragt" ? T("Beantragt") : T("Abwesend")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                 }
-                ForEach(away) { a in
-                    HStack(spacing: 10) {
-                        Image(systemName: a.kind == "krank" ? "cross.case.fill" : "airplane").foregroundStyle(Palette.danger)
-                        Text(AbsencesView.who(a, me: state.me?.email))
-                            .font(Typo.strong).foregroundStyle(Palette.ink)
-                        Spacer()
-                        if a.status == "offen" || a.status == "beantragt" { Text(T("Beantragt")).font(Typo.small).foregroundStyle(Palette.faint) }
-                    }
-                    .padding(14).background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                Spacer(minLength: 0)
+            }
+            .padding(8).padding(.trailing, 8)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        ForEach(items(on: k)) { row($0) }
+    }
+
+    /// Ein ganzer Tag: oben in einer Zeile, wie viele Einsätze und Stunden es sind, darunter alles der Reihe nach.
+    private var dayPage: some View {
+        let k = key(selected), list = items(on: k)
+        let minutes = list.reduce(0) { sum, i in
+            guard let a = ShiftCard.minutes(i.entry.startTime), let b = ShiftCard.minutes(i.entry.endTime) else { return sum }
+            return sum + (b > a ? b - a : b - a + 1440)
+        }
+        return VStack(alignment: .leading, spacing: 10) {
+            if !list.isEmpty {
+                HStack(spacing: 6) {
+                    Text(list.count == 1 ? T("1 Einsatz") : T("%d Einsätze", list.count)).foregroundStyle(Palette.ink)
+                    if minutes > 0 { Text("· " + ShiftCard.span(minutes)).foregroundStyle(Palette.soft) }
                 }
-                ForEach(list) { item in row(item) }
+                .font(.pt(17, .semibold)).padding(.horizontal, 4)
+            }
+            dayThings(k)
+            if list.isEmpty, absences(on: k).isEmpty { nothing(T("An diesem Tag ist nichts geplant.")) }
+        }
+        .id(k).transition(.asymmetric(insertion: .offset(x: ahead ? 40 : -40).combined(with: .opacity), removal: .opacity))
+    }
+
+    /// Der gewählte Tag unter dem Monat.
+    private func daySection(_ d: Date) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(cal.isDateInToday(d) ? T("Heute") + ", " + Fmt.dayShort(d) : Fmt.dayLong(d)).font(Typo.section).foregroundStyle(Palette.ink)
+            dayThings(key(d))
+            if items(on: key(d)).isEmpty, absences(on: key(d)).isEmpty, holidays[key(d)] == nil {
+                Text(T("Nichts geplant.")).font(Typo.body).foregroundStyle(Palette.soft)
             }
         }
     }
@@ -442,14 +556,38 @@ struct CalendarNativeView: View {
     // MARK: Laden
 
     private func load() async {
-        let start = cal.date(byAdding: .day, value: -7, to: monthStart) ?? monthStart
-        let end = cal.date(byAdding: .day, value: 40, to: monthStart) ?? monthStart
+        let start = cal.date(byAdding: .day, value: -7, to: anchor) ?? anchor
+        let end = cal.date(byAdding: .day, value: 40, to: anchor) ?? anchor
         if isLead {
             if let res: CalResponse = try? await state.api.get("api/admin/calendar", query: ["from": Fmt.dayKey(start), "to": Fmt.dayKey(end)]) {
                 members = res.members ?? []
             }
         }
         if let res: AbsencesList = try? await state.api.get("api/absences") { absences = res.absences ?? [] }
+    }
+}
+
+// MARK: - Feiertage
+
+/// Jeder Feiertag mit eigenem Zeichen von Apple in einer Kachel wie ein App-Symbol (Stefan, 26.12.2026, 11:07).
+struct HolidaySign: View {
+    let name: String
+    var size: CGFloat = 40
+    static func symbol(_ n: String) -> String {
+        let t = n.lowercased()
+        let list: [(String, String)] = [
+            ("weihnacht", "gift.fill"), ("neujahr", "party.popper.fill"), ("drei könige", "crown.fill"), ("karfreitag", "leaf.fill"), ("oster", "hare.fill"),
+            ("arbeit", "hammer.fill"), ("himmelfahrt", "cloud.sun.fill"), ("pfingst", "bird.fill"), ("fronleichnam", "sun.max.fill"), ("einheit", "flag.fill"),
+            ("allerheiligen", "flame.fill"), ("reformation", "book.closed.fill"), ("frauentag", "heart.fill"), ("kindertag", "balloon.2.fill"),
+            ("buß", "hands.sparkles.fill"), ("friedensfest", "bird.fill"),
+        ]
+        return list.first { t.contains($0.0) }?.1 ?? "star.fill"
+    }
+    var body: some View {
+        Image(systemName: Self.symbol(name)).font(.mark(size * 0.46, .semibold)).foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(LinearGradient(colors: [Color(hex: 0x7FA8D2), Color(hex: 0x3F6791)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
+            .accessibilityHidden(true)
     }
 }
 

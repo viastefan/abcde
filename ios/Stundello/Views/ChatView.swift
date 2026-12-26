@@ -190,6 +190,10 @@ struct ChatThreadView: View {
     @State private var progress: Double = 0
     @State private var reporting: ChatMessage?
     @State private var askBlock: ChatPerson?
+    /// Gruppe benennen (nur Leitung).
+    @State private var naming = false
+    @State private var newName = ""
+    @State private var named: String?
     /// Letzte Gruppen-Nachricht, die schon als gelesen gemeldet ist.
     @State private var readUpTo: String?
     /// Nachricht, auf die gerade geantwortet wird.
@@ -229,8 +233,9 @@ struct ChatThreadView: View {
         }
         .pageBackground()
         .safeAreaInset(edge: .bottom) { foot }
-        .navigationTitle(person.displayName)
+        .navigationTitle(named ?? person.displayName)
         .headBack()
+        .modifier(RoomNaming(room: person, on: $naming, text: $newName) { named = $0 })
         .onAppear { state.hideSearch = true }
         .onDisappear {
             state.hideSearch = false
@@ -241,6 +246,11 @@ struct ChatThreadView: View {
         // Fünf Minuten sind voll: die Aufnahme geht von selbst raus.
         .onChange(of: voice.full) { _, full in if full { sendVoice() } }
         .toolbar {
+            if person.isRoom, state.lens == .admin {
+                HeadItem(.topBarTrailing) {
+                    Button { Haptics.tap(); newName = named ?? person.displayName; naming = true } label: { HeadIcon("pencil") }.accessibilityLabel(T("Gruppe benennen"))
+                }
+            }
             if !person.isRoom, !blocked {
                 HeadItem(.topBarTrailing) {
                     Menu {
@@ -582,6 +592,30 @@ struct ChatFace: View {
     }
 }
 
+/// Eine Gruppe bekommt einen eigenen Namen, z. B. je Projekt (Stefan, 26.12.2026, 11:00). Leer heißt: wieder der Name des Objekts.
+struct RoomNaming: ViewModifier {
+    @EnvironmentObject private var state: AppState
+    let room: ChatPerson
+    @Binding var on: Bool
+    @Binding var text: String
+    let done: (String) -> Void
+    func body(content: Content) -> some View {
+        content.alert(T("Gruppe benennen"), isPresented: $on) {
+            TextField(room.site ?? T("Name"), text: $text)
+            Button(T("Abbrechen"), role: .cancel) {}
+            Button(T("Speichern")) {
+                Task {
+                    struct R: Decodable { var name: String? }
+                    do {
+                        let r: R = try await state.api.request("PATCH", "api/chat", body: ["action": "name", "with": room.email, "name": text])
+                        Haptics.notify(.success); done(r.name ?? text)
+                    } catch { state.notice = state.handle(error) }
+                }
+            }
+        } message: { Text(room.site.map { T("Bisher: %@", $0) } ?? T("Der Name gilt für alle in der Gruppe.")) }
+    }
+}
+
 /// Erste Zeile der Chat-Liste: Ansagen der Leitung, mit der Zahl der noch nicht bestätigten.
 struct AnnouncementsRow: View {
     let data: AnnData
@@ -589,12 +623,12 @@ struct AnnouncementsRow: View {
     var body: some View {
         Card(padding: 18) {
             HStack(spacing: 14) {
-                Image(systemName: "megaphone").font(.mark(22, .bold)).foregroundStyle(Palette.ink)
-                    .frame(width: 60, height: 60).background(Palette.lift, in: Circle())
+                Image(systemName: "megaphone.fill").font(.mark(22, .semibold)).foregroundStyle(.white)
+                    .frame(width: 60, height: 60).background { DoneGlow().clipShape(Circle()) }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(T("Ansagen")).font(Typo.strong).foregroundStyle(Palette.ink)
                     // Zweite Zeile nur für echte Daten: die neueste Ansage, sonst der Stand.
-                    Text(data.list.first?.body ?? T("Noch keine Ansage"))
+                    Text(data.list.first(where: { $0.publishAt == nil })?.heading ?? T("Noch keine Ansage"))
                         .font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 8)

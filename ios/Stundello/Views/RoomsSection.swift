@@ -64,7 +64,9 @@ final class RoomsModel: ObservableObject {
 
     func load(_ name: String) async {
         site = name
-        if let r: RoomSheetResponse = try? await api.get("api/rooms", query: ["site": name]) {
+        let key = "raeume-" + name.lowercased()
+        if info == nil, let old = api.cached(RoomSheetResponse.self, key: key) { info = old; rooms = old.rooms }
+        if let r: RoomSheetResponse = try? await api.get("api/rooms", query: ["site": name], cacheKey: key) {
             withAnimation(.schifta) { info = r; rooms = r.rooms }
         }
     }
@@ -176,6 +178,8 @@ struct RoomsHow: View {
 /// Am Objekt und im Einsatz: 3D-Grundriss, Liste, für die Leitung mit Schieben.
 struct RoomsSection: View {
     let site: String
+    /// Im Einsatz: nur zeigen, wenn es Räume gibt. Einrichten gehört auf die Objektseite.
+    var quiet = false
     @EnvironmentObject private var state: AppState
     @StateObject private var model = RoomsModel()
     @State private var dragging: RoomItem?
@@ -186,7 +190,7 @@ struct RoomsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
-            if model.info != nil, model.info?.canEdit == true || !model.rooms.isEmpty {
+            if model.info != nil, quiet ? !model.rooms.isEmpty && model.info?.tarif != "free" : model.info?.canEdit == true || !model.rooms.isEmpty {
                 SectionTitle(text: T("Räume nach Priorität"))
                 if model.info?.tarif == "free" { locked } else if model.rooms.isEmpty { empty } else { plan }
                 if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
