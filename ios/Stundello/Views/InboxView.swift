@@ -81,11 +81,12 @@ struct InboxView: View {
                     // Nach rechts das Gute: antworten oder hingehen. Entschieden wird auf „Heute" oder auf der Seite selbst.
                     .swipeActions(edge: .leading, allowsFullSwipe: true) {
                         Button {
-                            if item.isUnread { change("read", item) }
-                            state.open(item)
+                            if pack.fresh > 0 { change("read", pack.all) }
+                            state.open(pack.first)
                             if closes { dismiss() }
                         } label: {
-                            Label(item.kind == "chat.message" ? T("Antworten") : T("Ansehen"), systemImage: item.kind == "chat.message" ? "arrowshape.turn.up.left.fill" : "arrow.right")
+                            let reply = pack.first.kind == "chat.message"
+                            Label(reply ? T("Antworten") : T("Ansehen"), systemImage: reply ? "arrowshape.turn.up.left.fill" : "arrow.right")
                         }
                         .tint(Palette.action)
                     }
