@@ -46,11 +46,11 @@ struct QuickAccessStrip: View {
                                 Button { Haptics.tap(); if e.0 == "nachtrag" { correcting = true } else { target = e.0 } } label: {
                                     // Überall dieselbe Schriftgröße (Stefan, 26.12.2026, 07:53).
                                     HStack(spacing: 8) {
-                                        Image(e.1).resizable().scaledToFit().frame(width: 20, height: 20)
-                                        Text(e.2).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.9)
+                                        Image(e.1).resizable().scaledToFit().frame(width: 19, height: 19)
+                                        Text(e.2).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.9)
                                             .frame(maxWidth: .infinity, alignment: .leading)
                                     }
-                                    .padding(.horizontal, 12).frame(minHeight: 48)
+                                    .padding(.horizontal, 11).frame(minHeight: 48)
                                     .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                                     .contentShape(Rectangle())
                                 }

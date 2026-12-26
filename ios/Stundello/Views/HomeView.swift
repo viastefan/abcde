@@ -447,15 +447,10 @@ struct TasksCard: View {
                 // Vor dem Start stehen die Räume des gezeigten Objekts in der Schicht-Karte; hier dann nur die der anderen.
                 RoomsTodayStrip(count: $rooms, at: state.activeShift == nil && shown != nil ? nil : site, hide: state.activeShift == nil ? shown : nil)
             }
-            ForEach(open.prefix(10)) { task in
-                TaskRowView(task: task)
-                    .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .bottom).combined(with: .opacity)))
-            }
-            // Erledigtes bleibt durchgestrichen darunter stehen, ohne eigene Überschrift:
-            // der Haken sagt es schon (Stefan, 16.12.2026).
-            ForEach(due.filter { $0.isComplete }.prefix(5)) { task in
-                TaskRowView(task: task)
-                    .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity).combined(with: .scale(scale: 0.96)), removal: .opacity))
+            // Erledigtes bleibt durchgestrichen am Ende seines Objekts stehen, ohne eigene Überschrift: der Haken sagt es schon (16.12.2026).
+            let listed = Array(open.prefix(10)) + Array(due.filter { $0.isComplete }.prefix(5))
+            if !listed.isEmpty {
+                TaskSiteGroups(tasks: listed) { TaskRowView(task: $0, hideSite: true) }
             }
             // Erst ab einer offenen Aufgabe: „0 Aufgaben ansehen" hilft niemandem.
             // Bis zu zehn stehen direkt hier; der Knopf kommt erst, wenn es mehr gibt, als hier stehen (07:51).

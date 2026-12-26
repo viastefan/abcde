@@ -45,10 +45,10 @@ struct TasksView: View {
     @ViewBuilder
     private func group(_ title: String, _ items: [SchiftaTask], tone: TaskGroupHeader.Tone) -> some View {
         if !items.isEmpty {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 14) {
                 TaskGroupHeader(title: title, count: items.count, tone: tone)
-                ForEach(items) { task in
-                    TaskRowView(task: task, showDate: task.date != todayKey, assignee: assigneeName(task))
+                TaskSiteGroups(tasks: items) { task in
+                    TaskRowView(task: task, showDate: task.date != todayKey, assignee: assigneeName(task), hideSite: true)
                 }
             }
         }

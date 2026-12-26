@@ -84,6 +84,45 @@ struct TaskCountChip: View {
     }
 }
 
+// MARK: - Aufgaben je Objekt
+
+/// Aufgaben am selben Objekt liegen zusammen in einem Kasten, Bild und Name stehen nur einmal oben (Stefan, 26.12.2026, 08:05).
+struct TaskSiteGroups<Row: View>: View {
+    let tasks: [SchiftaTask]
+    @ViewBuilder let row: (SchiftaTask) -> Row
+
+    private struct Pack: Identifiable { let id: String; let name: String; var tasks: [SchiftaTask] }
+    private var packs: [Pack] {
+        var out: [Pack] = []
+        for t in tasks {
+            let name = (t.siteName ?? "").trimmingCharacters(in: .whitespaces)
+            if let i = out.firstIndex(where: { $0.id == name.lowercased() }) { out[i].tasks.append(t) }
+            else { out.append(Pack(id: name.lowercased(), name: name, tasks: [t])) }
+        }
+        return out
+    }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ForEach(packs) { p in
+                VStack(alignment: .leading, spacing: 14) {
+                    if !p.name.isEmpty {
+                        HStack(spacing: 9) {
+                            SitePhotoBadge(name: p.name, size: 26)
+                            Text(p.name).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                            Spacer(minLength: 0)
+                        }
+                    }
+                    ForEach(p.tasks) { t in row(t).transition(.opacity) }
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            }
+        }
+    }
+}
+
 // MARK: - Zeile (ohne Karte, wie Muse)
 
 struct TaskRowView: View {
@@ -91,6 +130,8 @@ struct TaskRowView: View {
     let task: SchiftaTask
     var showDate: Bool = false
     var assignee: String? = nil
+    /// Im Objekt-Kasten steht der Name schon oben und in der Zeile nicht noch einmal.
+    var hideSite = false
     @State private var local: Bool?
 
     private var done: Bool { local ?? task.isComplete }
@@ -101,7 +142,7 @@ struct TaskRowView: View {
         var parts: [String] = []
         if showDate, let date = Fmt.date(fromDayKey: task.date) { parts.append(Fmt.dayShort(date)) }
         if let time = task.dueTime, !time.isEmpty { parts.append(T("%@ Uhr", time)) }
-        if let site = task.siteName, !site.isEmpty { parts.append(site) }
+        if !hideSite, let site = task.siteName, !site.isEmpty { parts.append(site) }
         if let assignee { parts.append(assignee) }
         var text = parts.joined(separator: " · ")
         if let note = task.note, !note.isEmpty { text += (text.isEmpty ? "" : "\n") + note }
@@ -118,17 +159,17 @@ struct TaskRowView: View {
             } label: {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(task.title ?? T("Aufgabe"))
-                        .font(.pt(18, .semibold))
-                        .tracking(-0.2)
+                        // Gleich groß wie der Schnellzugriff und immer eine Zeile (Stefan, 26.12.2026, 08:05); ganz steht der Name in der Aufgabe.
+                        .font(.pt(15, .semibold))
                         .foregroundStyle(done ? Palette.faint : Palette.ink)
                         .strikethrough(done, color: Palette.faint)
-                        .multilineTextAlignment(.leading)
+                        .lineLimit(1).minimumScaleFactor(0.88).allowsTightening(true)
                     if !meta.isEmpty {
                         Text(meta)
-                            .font(.pt(15, .medium))
+                            .font(.pt(14, .medium))
                             .foregroundStyle(Palette.soft.opacity(done ? 0.6 : 1))
                             .multilineTextAlignment(.leading)
-                            .lineLimit(3)
+                            .lineLimit(2)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
