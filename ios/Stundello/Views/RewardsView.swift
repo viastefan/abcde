@@ -166,7 +166,7 @@ struct RewardsView: View {
                                         Rectangle().fill(i == st.count - 1 ? .clear : i < now ? PageTone.points.opacity(0.7) : Palette.ink.opacity(0.09))
                                     }
                                     .frame(height: 5)
-                                    if got || here { GlowIcon(name: "pokal", tone: PageTone.points, size: here ? 58 : 46) }
+                                    if got || here { GlowIcon(name: "pokal", size: here ? 58 : 46, mark: PageTone.points) }
                                     else {
                                         RoundedRectangle(cornerRadius: 15, style: .continuous).fill(Palette.surface).frame(width: 46, height: 46)
                                             .overlay { SunkIcon(name: "pokal", size: 28) }
@@ -235,7 +235,7 @@ struct RewardsView: View {
                 Text(T("Punkte")).font(.fixed(14, .medium)).opacity(0.88)
             }
             .foregroundStyle(can || pending ? PageTone.points : Palette.soft).padding(.horizontal, 8).frame(width: 92).frame(maxHeight: .infinity)
-            .background { SunkGround(tone: can || pending ? PageTone.points : PageTone.slate, radius: 0) }
+            .background(Palette.fill)
             VStack(alignment: .leading, spacing: 9) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(r.title ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2)
@@ -471,7 +471,7 @@ struct TrophyTile: View {
     private var tone: Color { Self.tones[trophy.id.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF } % Self.tones.count] }
     var body: some View {
         if trophy.unlocked == true {
-            ToneTile(tone: tone, size: size) { Text(trophy.glyph ?? "★").font(.fixed(size * 0.40, .heavy)).tracking(-size * 0.012).lineLimit(1).minimumScaleFactor(0.5).frame(width: size * 0.8) }
+            ToneTile(size: size, mark: tone) { Text(trophy.glyph ?? "★").font(.fixed(size * 0.40, .heavy)).tracking(-size * 0.012).lineLimit(1).minimumScaleFactor(0.5).frame(width: size * 0.8) }
         } else {
             RoundedRectangle(cornerRadius: size * 0.32, style: .continuous).fill(Palette.fill).frame(width: size, height: size).overlay { SunkIcon(name: "pokal", size: size * 0.5) }
         }

@@ -269,6 +269,10 @@ struct ObjectDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 hero
+                // Zuerst: wer ist gerade hier? (Stefan, 26.12.2026, 22:17)
+                if !HereNow.people(row.name, state, known: row.liveNow ?? []).isEmpty {
+                    HereNow(site: row.name, known: row.liveNow ?? [], face: 42).padding(16).cardGround(26).environment(\.onCard, true).transition(.opacity)
+                }
                 if state.activeShift == nil {
                     Button { Haptics.firm(); dismiss(); state.startHere(row.name) } label: {
                         HStack(spacing: 9) {

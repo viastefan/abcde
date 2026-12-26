@@ -580,13 +580,14 @@ struct ShiftCard: View {
             if let shift {
                 clock(shift).transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .topLeading)))
             } else {
-                if let e = upcoming { nextWhen(e).padding(.top, -15).transition(.opacity) }
-                // Was zuerst dran ist, steht direkt bei der Schicht: Räume dieses Objekts nach Priorität.
-                if !place.isEmpty, fresh == nil, !state.isFree { RoomChips(site: place).transition(.opacity) }
+                if let e = upcoming, dayOnTop, !e.timeRange.isEmpty { nextWhen(e).padding(.top, -6).transition(.opacity) }
                 if let fresh { SiteSetupRows(site: fresh, invitations: invitations) }
             }
 
             keys(paused: paused)
+
+            // Was zuerst dran ist: eine Zeile unter der Taste, ein Tipp öffnet alle Räume nach Priorität.
+            if shift == nil, !place.isEmpty, fresh == nil, !state.isFree { RoomChips(site: place).transition(.opacity) }
 
             if !place.isEmpty { OnSiteCrew(site: place, overview: overview, own: shift) }
 
@@ -620,35 +621,47 @@ struct ShiftCard: View {
     /// Kopf (Stefan, 26.12.2026, 11:21): links oben klein und grau der Tag, darunter das Objekt, rechts zwei runde Tasten für
     /// Ort und Kalender. Vor und während der Schicht derselbe Kopf; die eigene Überschrift „Heute" darüber gibt es nicht mehr.
     private func cardHead(_ place: String) -> some View {
-        HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 1) {
+        // Neu (Stefan, 26.12.2026, 22:15: „gefällt mir oben immer noch nicht, noch besser"): links das Bild des Objekts, daneben Name und
+        // EINE ruhige Zeile mit Tag, Zeit und Stand. Ort und Kalender liegen zusammen im Menü rechts, statt als zwei graue Kreise.
+        HStack(alignment: .center, spacing: 13) {
+            if !place.isEmpty { SitePhotoBadge(name: place, size: 56) }
+            VStack(alignment: .leading, spacing: 2) {
+                // Objektnamen stehen immer in einer Zeile.
+                Text(!place.isEmpty ? place : shift != nil ? T("Schicht") : T("Keine Schicht geplant"))
+                    .font(.pt(22, .bold)).tracking(-0.5)
+                    .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                 if let shift {
                     HStack(spacing: 7) {
                         if shift.isPaused { Image(systemName: "pause.fill").font(.mark(11, .bold)) } else { LiveBars(color: Palette.on, height: 12) }
                         Text(shift.isPaused ? T("Pause") : T("Seit %@ Uhr", Fmt.time(iso: shift.startAt))).lineLimit(1).contentTransition(.opacity)
                     }
                     .font(.pt(15, .medium)).foregroundStyle(Palette.link).transition(.opacity)
-                } else if dayOnTop {
+                } else if let e = upcoming, !dayOnTop {
+                    nextWhen(e).transition(.opacity)
+                } else {
                     Text(dayLine).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85).transition(.opacity)
                 }
-                // Objektnamen stehen immer in einer Zeile.
-                Text(!place.isEmpty ? place : shift != nil ? T("Schicht") : T("Keine Schicht geplant"))
-                    .font(.pt(25, .heavy)).tracking(-0.6)
-                    .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                 if place.isEmpty, shift == nil {
                     Text(T("Starte trotzdem, du wählst das Objekt."))
                         .font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                 }
             }
-            Spacer(minLength: 4)
-            HStack(spacing: 6) {
-                if let onPlace { headKey("mappin.and.ellipse", shift == nil ? T("Ort ändern") : T("Objekt ändern"), onPlace) }
-                if shift == nil, let onClose { headKey("chevron.up", T("Schließen"), onClose) }
-                else if let onCalendar { headKey("calendar", T("Kalender"), onCalendar) }
-            }
-            .padding(.trailing, -6)
+            Spacer(minLength: 0)
+            headMenu
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+    @ViewBuilder private var headMenu: some View {
+        if onPlace != nil || onCalendar != nil || (shift == nil && onClose != nil) {
+            Menu {
+                if let onPlace { Button { onPlace() } label: { Label(shift == nil ? T("Ort ändern") : T("Objekt ändern"), systemImage: "mappin.and.ellipse") } }
+                if let onCalendar { Button { onCalendar() } label: { Label(T("Kalender"), systemImage: "calendar") } }
+                if shift == nil, let onClose { Button { onClose() } label: { Label(T("Schließen"), systemImage: "chevron.up") } }
+            } label: {
+                Image(systemName: "ellipsis").font(.mark(19, .semibold)).foregroundStyle(Palette.soft).frame(width: 40, height: 44).contentShape(Rectangle())
+            }
+            .padding(.trailing, -10).accessibilityLabel(T("Mehr"))
+        }
     }
     private func headKey(_ symbol: String, _ label: String, _ run: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); run() } label: {
@@ -818,7 +831,7 @@ struct ShiftCard: View {
         if let a = ShiftCard.minutes(e.startTime), let b = ShiftCard.minutes(e.endTime), a != b {
             ShiftSpan(day: dayWord, from: e.startTime ?? "", to: e.endTime ?? "", start: a, length: b > a ? b - a : b - a + 1440, today: e.date == Fmt.dayKey(Date()))
         } else if !e.timeRange.isEmpty {
-            Text([dayWord, T("%@ Uhr", e.timeRange)].filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(17, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+            Text([dayWord, T("%@ Uhr", e.timeRange)].filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
         }
     }
 
@@ -873,18 +886,18 @@ struct ShiftSpan: View {
             // Zeit und Dauer oder Zähler stehen zusammen links unter dem Namen, nichts mehr allein am rechten Rand
             // (Stefan, 26.12.2026, 20:16: „Wie machen wir das besser"). Der Name führt, die Zeit ist eine Stufe kleiner.
             // Alles in einer Größe und einer Zeile: nur der Name darüber ist groß (Stefan, 26.12.2026, 20:55: „noch cleaner").
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text((day.isEmpty ? "" : day + ", ") + from + " – " + to).font(.pt(17, .medium)).tracking(-0.2).foregroundStyle(Palette.ink).layoutPriority(1)
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                Text((day.isEmpty ? "" : day + ", ") + from + " – " + to).font(.pt(15, .medium)).foregroundStyle(Palette.soft).layoutPriority(1)
                 Group {
                     if soon {
-                        (Text(T("in %@", "")).font(.pt(17, .medium)) + Text(ShiftCard.countdown(left)).font(.pt(17, .semibold)).tracking(-0.2).monospacedDigit())
+                        (Text(T("in %@", "")).font(.pt(15, .medium)) + Text(ShiftCard.countdown(left)).font(.pt(15, .semibold)).monospacedDigit())
                             .foregroundStyle(Palette.link).contentTransition(.numericText(countsDown: true)).animation(.snappy(duration: 0.3), value: Int(left))
                     } else if today, past >= Double(length) {
-                        Text(T("vorbei")).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
+                        Text(T("vorbei")).font(.pt(15, .medium)).foregroundStyle(Palette.faint)
                     } else if late {
-                        Text(T("vor %@", ShiftCard.brief(Int(past)))).font(.pt(17, .semibold)).foregroundStyle(Palette.link)
+                        Text(T("vor %@", ShiftCard.brief(Int(past)))).font(.pt(15, .semibold)).foregroundStyle(Palette.link)
                     } else {
-                        Text(ShiftCard.brief(length)).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
+                        Text(ShiftCard.brief(length)).font(.pt(15, .medium)).foregroundStyle(Palette.faint)
                     }
                 }
                 Spacer(minLength: 0)

@@ -298,7 +298,7 @@ struct TodayContainer: View {
                 // War es nur ein Objekt, trägt die Karte dessen Farbe (Stefan, 26.12.2026, 13:14), sonst die Farbe der App.
                 SunkFill(tone: groups.count == 1 ? siteColors.color(for: groups[0].name) : nil, shape: shape)
                     .overlay(alignment: .topTrailing) {
-                        SunkCheck().frame(width: 104, height: 78).padding(.trailing, 14).padding(.top, 16)
+                        SunkCheck().frame(width: 140, height: 104).offset(x: 28, y: -13)
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel(T("Alles erledigt") + ", " + T("an die Leitung gemeldet"))
                     }
@@ -350,7 +350,12 @@ struct TodayContainer: View {
             HStack(spacing: 10) {
                 Text(c.title).font(.pt(15, .heavy)).foregroundStyle(Palette.startGlyph).contentTransition(.numericText())
                     .padding(.horizontal, 8).frame(minWidth: 32, minHeight: 32).background(Palette.action, in: Capsule())
-                Text(c.sub).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).minimumScaleFactor(0.92)
+                // Reicht der Platz nicht, steht nur das Hauptwort da („Aufgaben") statt eines abgeschnittenen Satzes (Bild 26.12.2026, 22:19).
+                ViewThatFits(in: .horizontal) {
+                    Text(c.sub).fixedSize()
+                    Text(c.sub.split(separator: " ").last.map(String.init) ?? c.sub).lineLimit(1)
+                }
+                .font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
                 Spacer(minLength: 0)
             }
             .lineLimit(1).padding(.leading, 8).padding(.trailing, 14)
@@ -519,7 +524,7 @@ struct TodayContainer: View {
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
         let time = e.timeRange.isEmpty ? "" : T("%@ Uhr", e.timeRange)
         return HStack(spacing: 13) {
-            ToneTile(tone: n.isEmpty ? PageTone.slate : siteColors.color(for: n), size: 50) {
+            ToneTile(size: 50, ground: Palette.surface) {
                 VStack(spacing: -3) {
                     Text(d.map { $0.formatted(.dateTime.weekday(.short)) } ?? "").font(.fixed(14, .semibold))
                     Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.fixed(21, .heavy)).tracking(-0.5)
@@ -803,12 +808,12 @@ private struct SunkCheck: View {
     }
     var body: some View {
         let line = Line().trim(from: 0, to: drawn || still ? 1 : 0)
-        let pen = StrokeStyle(lineWidth: 15, lineCap: .round, lineJoin: .round)
+        let pen = StrokeStyle(lineWidth: 20, lineCap: .round, lineJoin: .round)
         ZStack {
             // Auf der weißen Fläche nur geprägt: unten eine helle Kante, oben ein Hauch Schatten (Stefan, 26.12.2026, 20:55).
             line.stroke(Color(light: 0xFFFFFF, dark: 0x22304C), style: pen).offset(y: 1.2)
-            line.stroke(Color(light: 0xB4C3D8, dark: 0x050A14), style: pen).offset(y: -1)
-            line.stroke(LinearGradient(colors: [Color(light: 0xC9D6E8, dark: 0x1D2C48), Color(light: 0xDDE6F1, dark: 0x2B3E61)], startPoint: .bottomLeading, endPoint: .topTrailing), style: pen)
+            line.stroke(Color(light: 0xC3C7CD, dark: 0x050A14), style: pen).offset(y: -1)
+            line.stroke(LinearGradient(colors: [Color(light: 0xD9DCE0, dark: 0x1A2438), Color(light: 0xE7E9EC, dark: 0x2A3650)], startPoint: .bottomLeading, endPoint: .topTrailing), style: pen)
         }
         .compositingGroup()
         .onAppear { withAnimation(.easeOut(duration: 0.8).delay(0.25)) { drawn = true } }

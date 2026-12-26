@@ -863,11 +863,16 @@ struct RoomChips: View {
         Button { Haptics.tap(); open = true } label: {
             HStack(spacing: 10) {
                 if let first = list.first {
-                    PrioTag(index: first.index, size: 28)
+                    PrioTag(index: first.index, size: 26)
                     Text(first.name).font(.pt(17, .medium)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85).contentTransition(.opacity)
                 }
                 Spacer(minLength: 6)
-                HStack(spacing: 4) { ForEach(list.dropFirst()) { PrioTag(index: $0.index, size: 22) } }.fixedSize()
+                // Statt einer Reihe bunter Buchstaben nur, wie viele es sind (Stefan, 26.12.2026, 22:15).
+                HStack(spacing: 6) {
+                    Text(list.count == 1 ? T("1 Raum") : T("%d Räume", list.count)).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                    Image(systemName: "chevron.right").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
+                }
+                .fixedSize()
             }
             // Ohne grauen Kasten: die Karte ist schon die Fläche, und der Name hat Platz (Stefan, 26.12.2026, 20:55).
             .frame(height: 32).frame(maxWidth: .infinity).contentShape(Rectangle())

@@ -85,7 +85,16 @@ struct UnevenPair: Layout {
     }
 }
 
-/// Kopf einer Seite: weiß in die Seite eingelassen, links was zählt, rechts das Zeichen in seiner Farbe geprägt (Stefan, 26.12.2026, 20:55).
+extension View {
+    /// Ein großes Zeichen oben rechts, das zu 20 % über den Rand hinausragt und dort abgeschnitten ist (Stefan, 26.12.2026, 22:19:
+    /// „oben rechts zu 20 % immer rausskaliert, abgeschnitten"). Überall dasselbe Verhältnis.
+    func cutMark<M: View>(_ width: CGFloat, height: CGFloat? = nil, radius: CGFloat, @ViewBuilder _ mark: () -> M) -> some View {
+        overlay(alignment: .topTrailing) { mark().offset(x: width * 0.2, y: -(height ?? width) * 0.2) }
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+    }
+}
+
+/// Kopf einer Seite: schlicht weiße Karte, links was zählt, rechts das Zeichen in hellem Grau (Stefan, 26.12.2026, 22:12).
 struct GlowHead<Content: View>: View {
     let icon: String
     var tone: Color? = nil
@@ -98,8 +107,7 @@ struct GlowHead<Content: View>: View {
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
-                SunkGround(tone: tone)
-                    .overlay(alignment: .topTrailing) { SunkIcon(name: icon, size: iconSize * 0.54, look: .soft(tone ?? PageTone.slate)).padding(.top, 18).padding(.trailing, 20) }
+                SunkGround(tone: tone).cutMark(iconSize * 0.86, radius: Metrics.cardRadius) { SunkIcon(name: icon, size: iconSize * 0.86) }
             }
     }
 }
@@ -122,13 +130,9 @@ struct SunkTile: View {
             .lineLimit(1).minimumScaleFactor(0.85)
                 .padding(.horizontal, 15).padding(.bottom, 13)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                .background(alignment: .topTrailing) {
-                    ZStack(alignment: .topTrailing) {
-                        RadialGradient(colors: [tone.opacity(0.08), tone.opacity(0)], center: UnitPoint(x: 0.92, y: 0.08), startRadius: 0, endRadius: 130)
-                        // Ganz in der Karte, nicht mehr angeschnitten.
-                        SunkIcon(name: icon, size: 48, look: .soft(tone)).padding(.top, 13).padding(.trailing, 14)
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .background {
+                    // Weiß und ohne Farbe, das Zeichen in hellem Grau (Stefan, 26.12.2026, 22:14: „gar nicht färben").
+                    Color.clear.cutMark(66, radius: 24) { SunkIcon(name: icon, size: 66) }
                 }
                 .cardGround(24)
                 .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))

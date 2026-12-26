@@ -399,7 +399,11 @@ struct SitesView: View {
                 if items.isEmpty {
                     EmptyState(symbol: "building.2", title: T("Noch keine Objekte"), text: (state.lens == .admin ? T("Tippe oben auf das Plus und leg das erste an.") : T("Deine Leitung legt sie an.")))
                 }
-                ForEach(items) { item in
+                // Objekte, an denen gerade jemand arbeitet, stehen oben.
+                ForEach(items.enumerated().sorted { a, b in
+                    let x = busy(a.element), y = busy(b.element)
+                    return x == y ? a.offset < b.offset : x
+                }.map(\.element)) { item in
                     siteCard(item)
                 }
             }
@@ -425,13 +429,16 @@ struct SitesView: View {
         return ObjectRow(id: item.name, name: item.name, address: item.address, imageUrl: rec?.imageUrl)
     }
 
+    private func busy(_ item: Item) -> Bool { !HereNow.people(item.name, state, known: row(for: item).liveNow ?? []).isEmpty }
+
     private func siteCard(_ item: Item) -> some View {
         let rec = records.first { $0.name.lowercased() == item.name.lowercased() }
         let r = row(for: item)
-        let live = r.liveNow ?? [], open = r.openTasks ?? 0, crew = r.crew ?? []
+        let here = HereNow.people(item.name, state, known: r.liveNow ?? []), open = r.openTasks ?? 0, crew = r.crew ?? []
         // Neu 26.12.2026, 12:02: großes Bild über die ganze Kartenhöhe, Name und Adresse daneben, darunter nur, was es wirklich gibt.
         // Nullen („0 im Team, 0 offen") sagen niemandem etwas und fallen weg.
         return Button { Haptics.tap(); selected = r } label: {
+            VStack(spacing: 12) {
             HStack(spacing: 16) {
                 PlaceImage(name: item.name, imageUrl: rec?.imageUrl ?? r.imageUrl,
                            coordinate: state.sites.first { $0.name.lowercased() == item.name.lowercased() }.flatMap { s in s.lat.flatMap { la in s.lng.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } } },
@@ -446,9 +453,8 @@ struct SitesView: View {
                     }
                     Spacer(minLength: 6)
                     HStack(spacing: 10) {
-                        if !live.isEmpty {
-                            HStack(spacing: 6) { LiveBars(color: Palette.on, height: 11); Text(T("%d vor Ort", live.count)) }.foregroundStyle(Palette.link)
-                        } else if !crew.isEmpty {
+                        // Wer da ist, steht mit Gesicht und Namen in einer eigenen Zeile unter dem Bild.
+                        if !here.isEmpty { EmptyView() } else if !crew.isEmpty {
                             HStack(spacing: -7) {
                                 ForEach(crew.prefix(4)) { p in
                                     Avatar(name: p.name, size: 26, email: p.email, url: p.avatarUrl).padding(1.5).background(Palette.surface, in: Circle())
@@ -471,6 +477,8 @@ struct SitesView: View {
                 RowArrow()
             }
             .fixedSize(horizontal: false, vertical: true)
+            if !here.isEmpty { HereNow(site: item.name, known: r.liveNow ?? []).padding(.leading, 6).padding(.bottom, 4).transition(.opacity) }
+            }
             .padding(10).padding(.trailing, 6)
             .cardGround(28).contentShape(Rectangle())
         }
