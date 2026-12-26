@@ -5,6 +5,13 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 26.12.2026, 23:45: Weiß und Hellblau, Foto-Pflicht, Antworten (live, sw v489)
+- Neue Regeln stehen in AGENTS.md ganz unten („Weiß, Hellblau, ein Hauch Sand").
+- Fertig auf iPhone, Web und Android: Foto-Pflicht, Antworten auf Benachrichtigungen mit Wirkung, neue Kugel, Prioritäten in einer Farbe.
+- Nur iPhone: Schichtkarte mit Tageskachel, „Team heute" nach Personen, Standort-Fenster, Rechnungen, Glas-Nadel (Web hat sie als Bild).
+- OFFEN: dieselbe Schichtkarte und „Team heute" in Web und Android; Antwortleiste von Nello (kopieren, vorlesen, nochmal, melden).
+- Zweig `ios-pruefung` nicht zusammenführen (Stefan).
+
 ## 26.12.2026, 19:00: Nello rechts, ruhiges Logo, Menü bildschirmfüllend (live, sw v475)
 - Nello-Kugel auf dem Handy rechts auf der Kastenkante, Logo beim Laden steht still (`ShaderLogo.tsx` ohne Shader, Pakete `@paper-design/*` entfernt), offenes Menü füllt den ganzen Bildschirm, dahinter ist nichts zu sehen (`film.css`).
 - Wunsch-Garantie (Abschnitt darunter) ist mit diesem Stand live.
