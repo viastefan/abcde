@@ -45,8 +45,8 @@ function EchteKarte() {
 
 /** „Die App für unterwegs": gezeichneter Stadtplan in Stahlblau, die Route läuft von Objekt zu Objekt (Stefan, 26.12.2026, 20:53: nicht zweimal derselbe Hintergrund). */
 function Stadtplan() {
-  const route = "M66 92 C66 150 92 158 128 176 S 166 236 118 268 S 60 330 150 372 S 420 392 520 300 S 596 176 566 92";
-  const orte: [string, number, number][] = [["praxis-raum-1", 66, 92], ["schule-raum-1", 128, 196], ["hotel-reinigung-1", 566, 92]];
+  const route = "M66 92 C66 150 92 158 128 176 S 166 236 118 268 S 60 330 150 372 S 420 392 520 300 S 590 176 555 92";
+  const orte: [string, number, number][] = [["praxis-raum-1", 66, 92], ["schule-raum-1", 128, 196], ["hotel-reinigung-1", 555, 92]];
   return (
     <svg className="bt-plan" viewBox="0 0 640 440" preserveAspectRatio="xMinYMid slice" aria-hidden>
       <rect width="640" height="440" fill="#3f6fae" />
