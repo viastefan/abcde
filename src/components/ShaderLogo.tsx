@@ -22,8 +22,8 @@ const FORMAT = 483 / 560;
 // 25.12.2026, 18:08 (Stefan: „Lade-Logo auch im neuen Farbton"): das helle Mint des Neustart-Schilds statt Smaragd.
 // 26.12.2026, 06:38 (Stefan: „das Logo ist zu grau und nicht das Blau von uns"): Das Zeichen bleibt im Markenblau,
 // auch wenn Tasten und Flächen der App das gedeckte Graublau #5d7a98 tragen.
-const HELL = ["#3b587c", "#5b7795", "#5d7998", "#5f7c9b", "#f7f0e6"];
-const DUNKEL = ["#3b587c", "#5d7998", "#5f7c9b", "#f7f0e6", "#ffffff"];
+const HELL = ["#3b587c", "#5b7795", "#5d7998", "#5f7c9b", "#f8f6f3"];
+const DUNKEL = ["#3b587c", "#5d7998", "#5f7c9b", "#f8f6f3", "#ffffff"];
 
 export default function ShaderLogo({ size = 96, className = "" }: { size?: number; className?: string }) {
   const [bild, setBild] = useState<HTMLImageElement | null>(null);

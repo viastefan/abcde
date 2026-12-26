@@ -37,7 +37,7 @@ export function accentTones(hex: string): { l: string; d: string } {
   // Standard (Stefan, 16.12.2026: „weg vom Orange"): alles in Tinte, Blau nur an Links (--color-link).
   if (hex === LINK_BLUE) return { l: "#48463f", d: "#405f85" };
   const c = parse(hex);
-  if (Math.max(...c) - Math.min(...c) < 23) return { l: "#0a132a", d: "#f8f3eb" };
+  if (Math.max(...c) - Math.min(...c) < 23) return { l: "#0a132a", d: "#faf8f6" };
   return { l: until(c, [0, 0, 0], [255, 255, 255], 4.6), d: until(c, [255, 255, 255], [18, 17, 16], 6.5) };
 }
 

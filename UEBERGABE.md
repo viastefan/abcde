@@ -250,3 +250,9 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Logo `public/brand/stundello-s-grau.png` (Graublau-Verlauf), Symbole: Sandfläche mit graublauem S, `?v=87`.
 - „Leistungen je Objekt" ab 980px zweispaltig und bündig. Kopfzeile überall gleich. Anmeldefelder: weißer Grund, feiner Rand, Fokus als ganzer Rahmen (vorher nur Linien oben/unten).
 - Lohn- und Ultra-Karte mit wanderndem Verlauf; Buttons 44px hoch.
+
+## 26.12.2026, 07:30 – v445 live (Graublau), Sand abgeschwächt lokal
+
+- v445 live: Akzent Graublau, einheitliche Kopfzeile, Leistungen zweispaltig, Anmeldefelder, Favicons vom gemeinsamen Symbol (`icon-512.png` der anderen Sitzung) abgeleitet. Die andere Sitzung färbt parallel iPhone und Web-App im selben System und pusht alle paar Minuten: vor dem Push abgleichen und ohne langen Build dazwischen pushen, sonst wird er abgewiesen.
+- Lokal (v446): Sandtöne überall heller und weniger satt (`/home/claude/gelb/quell5.py`, nur Sandbox), Website und Web-App.
+- Offen: Abmelden rot und Anmelde-Bildschirm mit Glas-Zeichen in der Web-App prüfen (im iPhone von der anderen Sitzung erledigt), Schicht-Karte laut Stefans Bild, „So arbeitet Nello" neu animieren, Seitenpunkte von 05:20, Gewährleistungs-Text.

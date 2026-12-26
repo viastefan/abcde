@@ -110,11 +110,11 @@
 .site-scope .hs-tone { position: absolute; inset: 0; opacity: 0; transition: opacity .9s cubic-bezier(.32,.72,0,1); }
 .site-scope .hs-tone.is-on { opacity: 1; }
 .site-scope .hs-wrap[data-out] .hs-tone { opacity: 0; }
-.site-scope .hs-tone-1 { background: color-mix(in srgb, #fbf8f2 20%, var(--color-paper)); }
+.site-scope .hs-tone-1 { background: color-mix(in srgb, #fcfbf9 20%, var(--color-paper)); }
 .site-scope .hs-tone-2 { background: color-mix(in srgb, #5d7a98 18%, var(--color-paper)); }
 .site-scope .hs-tone-3 { background: color-mix(in srgb, var(--color-live) 13%, var(--color-paper)); }
 .site-scope .hs-tone-4 { background: color-mix(in srgb, #0a132a 14%, var(--color-paper)); }
-.dark .site-scope .hs-tone-1 { background: color-mix(in srgb, #fbf8f4 15%, var(--color-paper)); }
+.dark .site-scope .hs-tone-1 { background: color-mix(in srgb, #fcfbfa 15%, var(--color-paper)); }
 .dark .site-scope .hs-tone-2 { background: color-mix(in srgb, #5d7a98 10%, var(--color-paper)); }
 .dark .site-scope .hs-tone-3 { background: color-mix(in srgb, var(--color-live-hi) 13%, var(--color-paper)); }
 .dark .site-scope .hs-tone-4 { background: color-mix(in srgb, #070d1d 26%, var(--color-paper)); }
