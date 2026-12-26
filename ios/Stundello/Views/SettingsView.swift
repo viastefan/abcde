@@ -468,7 +468,11 @@ struct SettingsView: View {
     private var dataCard: some View {
         Card(padding: 8) {
             VStack(alignment: .leading, spacing: 0) {
-                AvenConsentToggle()
+                // Schalter und Erklärung stehen auf einer eigenen Seite (Stefan, 26.12.2026, 06:46: „Text raus, Untermenü").
+                NavigationLink { NelloModelPage() } label: {
+                    RowLabel(symbol: "checkmark.shield", title: T("Nello und Sprachmodell"), showsChevron: true)
+                }
+                .buttonStyle(PressStyle())
                 AllPdfButton(row: true)
                 Button {
                     exportData()
