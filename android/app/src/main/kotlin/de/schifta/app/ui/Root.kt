@@ -405,7 +405,7 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
                     Tab.TASKS -> TasksScreen(vm, isLead = me.isLead)
                     Tab.TEAM -> TeamScreen(vm, myEmail = me.email, onChat = onChat, onAnnouncements = { go(Routes.ANNOUNCEMENTS) }, onInvite = { inviting = true }, plus = { plus(Tab.TEAM) })
                     Tab.SITES -> SitesScreen(vm, plus = { plus(Tab.SITES) }, onSite = { id -> go(Routes.site(id)) }, onAll = { onArea(Area.OBJECTS) }, onNew = { go(Routes.new(New.SITE)) })
-                    Tab.PLAN -> PlanScreen(vm, plus = { plus(Tab.PLAN) })
+                    Tab.PLAN -> PlanScreen(vm, isLead = me.isLead, plus = { plus(Tab.PLAN) })
                     Tab.CHAT -> ChatListScreen(vm, isLead = me.isLead, onChat = onChat, onAnnouncements = { go(Routes.ANNOUNCEMENTS) })
                     Tab.MORE -> SettingsPage(vm, profile, demo, onClose = null, onTimes = { go(Routes.TIMES) }, onInbox = onInbox, onArea = onArea, onAven = { go(Routes.AVEN) }, onConnect = { go(Routes.CONNECT) })
                 }

@@ -430,7 +430,6 @@
     <string name="count_soon">Смена скоро начнётся</string>
     <string name="count_running">Смена идёт</string>
     <string name="count_paused">Пауза на %1$s</string>
-    <string name="begins_in">Начало через</string>
     <string name="ago">%1$s назад</string>
     <string name="of_count">%1$d из %2$d</string>
     <string name="inbox_all_read">Всё прочитано</string>
@@ -510,4 +509,10 @@
     <string name="av_earrings">Серьги</string>
     <string name="av_hearing">Слуховой аппарат</string>
     <string name="team_more">Ещё</string>
+    <string name="in_time">через %1$s</string>
+    <string name="plan_month_none">В этом месяце смен нет</string>
+    <string name="plan_month_one">1 смена в этом месяце</string>
+    <string name="plan_month_many">Смен в этом месяце: %1$d</string>
+    <string name="plan_next">Следующая: %1$s</string>
+    <string name="plan_everyone">Все</string>
 </resources>

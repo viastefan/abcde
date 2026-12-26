@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import ApprovalDeck from "./ApprovalDeck";
 import Avatar from "./Avatar";
 import { usePretty } from "./Protection";
 import type { ShiftCheck } from "@/lib/shift-check";
@@ -53,13 +54,29 @@ function Row({ t, busy, decide }: { t: OpenTime; busy: boolean; decide: (ids: st
   );
 }
 
-export default function TimeApprovals({ times, busy, decide }: { times: OpenTime[]; busy: boolean; decide: (ids: string[], how: "freigegeben" | "zurueck", comment?: string) => void }) {
+export default function TimeApprovals({ times, busy, decide }: { times: OpenTime[]; busy: boolean; decide: (ids: string[], how: "freigegeben" | "zurueck", comment?: string) => Promise<void> | void }) {
   const f = usePretty();
   const [open, setOpen] = useState<string | null>(null);
+  // Auf dem Handy der Stapel, sonst die Liste. Beides bleibt erreichbar.
+  const [phone, setPhone] = useState(false);
+  const [list, setList] = useState(false);
+  useEffect(() => {
+    const q = window.matchMedia("(max-width: 639px)");
+    const on = () => setPhone(q.matches);
+    on();
+    try { setList(localStorage.getItem("zf-liste") === "1"); } catch { /* ohne Speicher gilt der Stapel */ }
+    q.addEventListener("change", on);
+    return () => q.removeEventListener("change", on);
+  }, []);
+  const flip = () => { setList(!list); try { localStorage.setItem("zf-liste", list ? "0" : "1"); } catch { /* egal */ } };
   const people = new Map<string, OpenTime[]>();
   for (const t of times) people.set(t.userEmail, [...(people.get(t.userEmail) || []), t]);
   if (!people.size) return <p className="mt-3 text-[15px] font-medium text-soft">{f.t("zf.none")}</p>;
+  const both = phone && times.some((t) => !t.own);
+  const swap = both && <button type="button" onClick={flip} className="mt-1 w-full py-3 text-[15px] font-semibold text-soft">{f.t(list ? "zf.deck" : "zf.list")}</button>;
+  if (both && !list) return <><ApprovalDeck times={times} busy={busy} decide={decide} />{swap}</>;
   return (
+    <>
     <ul className="mt-5 flex flex-col gap-8">
       {[...people.entries()].map(([email, rows]) => {
         const look = rows.filter((r) => r.check?.verdict === "ansehen");
@@ -69,12 +86,12 @@ export default function TimeApprovals({ times, busy, decide }: { times: OpenTime
           <li key={email}>
             <div className="flex flex-wrap items-center gap-3">
               <Avatar name={rows[0].userName} email={email} size={44} />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-60px)]">
                 <p className="truncate text-[18px] font-extrabold tracking-tight">{rows[0].userName}</p>
                 <p className="text-[15px] font-medium text-soft">{f.t(rows.length === 1 ? "zf.one" : "zf.many", { n: rows.length })}, {f.dur(rows.reduce((a, r) => a + r.netMinutes, 0))}</p>
               </div>
               {!own && fine.length > 0 && (
-                <button type="button" disabled={busy} onClick={() => decide(fine.map((r) => r.id), "freigegeben")} className="rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-paper disabled:opacity-50">
+                <button type="button" disabled={busy} onClick={() => decide(fine.map((r) => r.id), "freigegeben")} className="rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-paper disabled:opacity-50 max-sm:w-full">
                   {f.t(look.length ? "zf.fine" : "zf.all", { n: fine.length })}
                 </button>
               )}
@@ -96,5 +113,7 @@ export default function TimeApprovals({ times, busy, decide }: { times: OpenTime
         );
       })}
     </ul>
+    {swap}
+    </>
   );
 }

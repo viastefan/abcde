@@ -161,6 +161,11 @@ data class ScheduleEntry(
     val place: String get() = (label?.takeIf { it.isNotBlank() } ?: title).trim()
 }
 
+/** GET /api/admin/calendar: Pläne und erledigte Schichten des ganzen Teams (nur Leitung). */
+@Serializable data class TeamPlan(val members: List<TeamPlanMember> = emptyList())
+@Serializable data class TeamPlanMember(val name: String = "", val email: String = "", val entries: List<ScheduleEntry> = emptyList(), val shifts: List<TeamPlanShift> = emptyList())
+@Serializable data class TeamPlanShift(val date: String? = null, val status: String? = null)
+
 @Serializable data class ScheduleResponse(val entries: List<ScheduleEntry> = emptyList())
 
 // ── Firma (/api/company, /api/sites, /api/profile) ──────────────────────

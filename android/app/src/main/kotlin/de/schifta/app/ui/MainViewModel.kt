@@ -142,6 +142,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val api = container.api
 
     /** Standort im Einsatz für die Leitung; leer, wenn niemand läuft oder der Abruf scheitert. */
+    /** null: gerade nicht erreichbar, dann bleibt stehen, was da war. */
+    suspend fun teamPlan(from: String, to: String): List<de.schifta.app.core.TeamPlanMember>? = runCatching { api.teamPlan(from, to) }.getOrNull()
+
     suspend fun adminLive(): List<de.schifta.app.core.LiveRow> = runCatching { api.adminLive().live }.getOrDefault(emptyList())
 
     suspend fun allowLive(email: String): Boolean = runCatching { api.allowLive(email) }.isSuccess

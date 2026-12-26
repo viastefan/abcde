@@ -425,7 +425,6 @@
     <string name="count_soon">Shift starts soon</string>
     <string name="count_running">Shift running</string>
     <string name="count_paused">Paused at %1$s</string>
-    <string name="begins_in">Starts in</string>
     <string name="ago">%1$s ago</string>
     <string name="of_count">%1$d of %2$d</string>
     <string name="inbox_all_read">All read</string>
@@ -501,4 +500,10 @@
     <string name="av_earrings">Earrings</string>
     <string name="av_hearing">Hearing aid</string>
     <string name="team_more">More</string>
+    <string name="in_time">in %1$s</string>
+    <string name="plan_month_none">Not scheduled this month</string>
+    <string name="plan_month_one">1 shift this month</string>
+    <string name="plan_month_many">%1$d shifts this month</string>
+    <string name="plan_next">Next: %1$s</string>
+    <string name="plan_everyone">All</string>
 </resources>
