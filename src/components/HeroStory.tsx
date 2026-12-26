@@ -1,5 +1,6 @@
 "use client";
 
+import Spitze from "@/components/site/Spitze";
 import HeroDownload from "./HeroDownload";
 import HeroCards from "./HeroCards";
 import { useEffect, type ReactNode } from "react";
@@ -121,7 +122,7 @@ export default function HeroStory() {
               <Link href="/demo-start" prefetch className="hero-ap-btn is-dark">{t("site.hero.try")}</Link>
               <HeroDownload className="hero-ap-btn" />
             </div>
-            <Link href="/ablauf" prefetch className="site-arrow-link hero-more">{t("site.hero.more")} <span aria-hidden>→</span></Link>
+            <Link href="/ablauf" prefetch className="site-arrow-link hero-more">{t("site.hero.more")}<Spitze /></Link>
           </>
         }
       />

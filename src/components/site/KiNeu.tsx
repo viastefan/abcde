@@ -1,5 +1,6 @@
 "use client";
 
+import Spitze from "@/components/site/Spitze";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AvenHoeren from "./AvenHoeren";
@@ -294,7 +295,7 @@ export function KiTarife({ preise }: { preise: { free: string; team: string; ult
         ))}
       </div>
       <div className="kx-tf-link">
-        <Link href="/preise" className="site-arrow-link">{t("site.kx.tf.all")} <span aria-hidden>→</span></Link>
+        <Link href="/preise" className="site-arrow-link">{t("site.kx.tf.all")}<Spitze /></Link>
       </div>
     </section>
   );

@@ -1,3 +1,4 @@
+import Spitze from "@/components/site/Spitze";
 import SiteIcon from "@/components/site/SiteIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -294,7 +295,7 @@ export default function FunktionenPage() {
             <summary>{g.title}</summary>
             <p>{g.intro}</p>
             <ul>{g.features.map((f) => <li key={f.title}><b>{f.title}</b>{f.text}</li>)}</ul>
-            {g.link ? <Link href={g.link.href}>{g.link.label} →</Link> : null}
+            {g.link ? <Link href={g.link.href}>{g.link.label}<Spitze /></Link> : null}
           </details>
         ))}
       </section>
