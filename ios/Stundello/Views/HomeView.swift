@@ -139,8 +139,6 @@ struct HomeView: View {
                     // Erst, wenn gerade jemand arbeitet.
                     if isLead && overview.contains(where: { $0.active != nil }) { TeamCard(members: overview) }
 
-                    if !isLead && !state.sites.isEmpty { PointsChip() }
-
                     HomeObjectsSection()
 
                     if !isLead, let briefSite = briefingSite {
@@ -158,6 +156,8 @@ struct HomeView: View {
                         }
                     }
 
+                    // Punkte ganz am Ende (Stefan, 26.12.2026, 08:32).
+                    if !isLead && !state.sites.isEmpty { PointsChip() }
                 }
                 .padding(.horizontal, Metrics.pagePadding)
                 .padding(.top, 6)

@@ -300,28 +300,50 @@ struct RewardsView: View {
 
 // MARK: - Punkte-Chip auf Heute
 
+/// Eigener Abschnitt am Ende von „Heute": Punkte, Stufe und wie weit es bis zur nächsten ist (Stefan, 26.12.2026, 08:32).
 struct PointsChip: View {
     @EnvironmentObject private var state: AppState
     @State private var me: GameMe?
+    @State private var filled = false
 
     var body: some View {
-        NavigationLink { RewardsView() } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "star.circle.fill").foregroundStyle(Palette.live).font(.mark(20, .regular))
-                Text("\(me?.available ?? me?.balance ?? 0)").font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
-                if let n = me?.level?.name { Text(n).font(.pt(15, .semibold)).foregroundStyle(Palette.soft) }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
+        if me?.enabled != false {
+            VStack(alignment: .leading, spacing: Metrics.headingGap) {
+                Text(T("Punkte")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                NavigationLink { RewardsView() } label: { card }.buttonStyle(PressStyle())
             }
-            .padding(.horizontal, 16).padding(.vertical, 12)
-            .background(Palette.surface, in: Capsule())
+            .task {
+                me = state.api.cached(GameMe.self, key: "game")
+                if let r: GameMe = try? await state.api.get("api/game/me", cacheKey: "game") { me = r }
+            }
         }
-        .buttonStyle(PressStyle())
-        .task {
-            me = state.api.cached(GameMe.self, key: "game")
-            if let r: GameMe = try? await state.api.get("api/game/me", cacheKey: "game") { me = r }
+    }
+
+    private var card: some View {
+        let lv = me?.level
+        let part = CGFloat(min(1, max(0, lv?.progress ?? 0)))
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("\(me?.available ?? me?.balance ?? 0)").font(.pt(28, .heavy)).tracking(-0.6).monospacedDigit().foregroundStyle(Palette.ink)
+                Spacer(minLength: 0)
+                if let n = lv?.name { Text(n).font(.pt(15, .semibold)).foregroundStyle(Palette.send) }
+            }
+            if let next = lv?.nextName {
+                GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Palette.fill)
+                        Capsule().fill(LinearGradient(colors: [Color(hex: 0x2C4A6E), Color(hex: 0x5D7A98), Color(hex: 0x7AC3FF)], startPoint: .leading, endPoint: .trailing))
+                            .frame(width: filled ? max(8, g.size.width * part) : 8)
+                    }
+                }
+                .frame(height: 8)
+                .onAppear { withAnimation(.easeOut(duration: 0.9).delay(0.15)) { filled = true } }
+                Text(T("Noch %d Punkte bis %@", lv?.toGo ?? 0, next)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+            }
         }
-        .opacity(me?.enabled == false ? 0 : 1)
-        .frame(height: me?.enabled == false ? 0 : nil)
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .contentShape(Rectangle())
     }
 }
