@@ -129,6 +129,7 @@ struct ComplaintReportSheet: View {
     @State private var who = ""
     @State private var photos: [String] = []
     @State private var pick: [PhotosPickerItem] = []
+    @State private var hearing = false
     @State private var busy = false
     @State private var error: String?
     private struct Ok: Decodable {}
@@ -136,7 +137,12 @@ struct ComplaintReportSheet: View {
     private var ready: Bool { !what.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
-        FormSheet(title: T("Beanstandung"), button: lead ? T("Anlegen") : T("Melden"), ready: ready, busy: busy, error: error, go: send) {
+        FormSheet(title: T("Beanstandung"), button: lead ? T("Anlegen") : T("Melden"), ready: ready, busy: busy, error: error, quiet: hearing, go: send) {
+            NelloFill(topic: "beanstandung", hint: T("In der Kita klebt der Boden in der Küche"), live: $hearing, known: { site.isEmpty ? [:] : ["siteName": site] }) { f in
+                if let x = f.words("text") { what = x }
+                if let x = f.words("siteName"), sites.contains(x) { site = x }
+                if let x = f.words("room") { room = x }
+            }
             block(T("Was ist nicht in Ordnung?")) { FormHero(hint: T("Beschreibe kurz, was nicht passt"), text: $what) }
             block(T("Objekt")) {
                 if !sites.isEmpty { WrapRow(spacing: 8) { ForEach(sites, id: \.self) { s in PickChip(s, on: site == s) { site = site == s ? "" : s } } } }

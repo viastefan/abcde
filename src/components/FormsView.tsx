@@ -5,6 +5,7 @@ import type { FormFieldType, FormSubmission, FormTemplate } from "@/lib/types";
 import PageHero from "./PageHero";
 import { EmptyState, SkeletonRows } from "./UiStates";
 import { useDetailLevel } from "@/lib/detail-nav";
+import NelloFill, { str } from "./NelloFill";
 
 /**
  * Formulare (Bündel 3): Admin legt Vorlagen an oder übernimmt die
@@ -149,6 +150,8 @@ export default function FormsView() {
         <h2 className="page-title">{fillTemplate.name}</h2>
         {fillTemplate.description && <p className="mt-1 text-[15px] leading-[1.5] text-soft">{fillTemplate.description}</p>}
         <div className="mt-5 flex flex-col gap-4">
+          <NelloFill topic="formular" example="" form={fillTemplate.fields.map((f) => ({ id: f.id, label: f.label, type: f.type, options: f.options }))} known={Object.fromEntries(Object.entries(values).filter(([, v]) => v !== ""))}
+            onFields={(f) => setValues((v) => ({ ...v, ...Object.fromEntries(fillTemplate.fields.flatMap((x): [string, string | boolean][] => (typeof f[x.id] === "boolean" ? [[x.id, f[x.id] as boolean]] : str(f, x.id) ? [[x.id, str(f, x.id)]] : []))) }))} />
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold">Objekt (optional)</span>
             <input value={site} onChange={(e) => setSite(e.target.value)} placeholder="z. B. INJOY Neuötting" className={inputCls} />

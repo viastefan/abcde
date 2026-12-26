@@ -186,6 +186,7 @@ struct FormFillSheet: View {
     @State private var values: [String: String] = [:]
     @State private var checks: Set<String> = []
     @State private var site = ""
+    @State private var hearing = false
     @State private var busy = false
     @State private var error: String?
     private struct Ok: Decodable {}
@@ -199,11 +200,30 @@ struct FormFillSheet: View {
             return !v.trimmingCharacters(in: .whitespaces).isEmpty
         }
     }
+    private var spec: [[String: Any]] {
+        template.fields.map { f in
+            let place = f.id == siteField?.id && !state.sites.isEmpty
+            return ["id": f.id, "label": f.label, "type": place ? "select" : f.type, "options": place ? state.sites.map(\.name) : f.options ?? []] as [String: Any]
+        }
+    }
+    /// Was schon eingetragen ist, fragt Nello nicht noch einmal.
+    private var asked: [String: Any] {
+        var out: [String: Any] = values.filter { !$0.value.isEmpty }
+        if let s = siteField, !site.isEmpty { out[s.id] = site }
+        return out
+    }
     private func text(_ id: String) -> Binding<String> { Binding(get: { values[id] ?? "" }, set: { values[id] = $0 }) }
 
     var body: some View {
-        FormSheet(title: template.name, button: T("Einreichen"), ready: ready, busy: busy, error: error, go: send) {
+        FormSheet(title: template.name, button: T("Einreichen"), ready: ready, busy: busy, error: error, quiet: hearing, go: send) {
             if let d = template.description, !d.isEmpty { Text(d.replacingOccurrences(of: " — ", with: ": ")).font(Typo.body).foregroundStyle(Palette.soft) }
+            // Nello liest die Felder der Vorlage vor und fragt sie der Reihe nach ab.
+            NelloFill(topic: "formular", hint: T("Deine Antwort"), live: $hearing, known: { asked }, form: spec) { f in
+                for x in template.fields {
+                    if x.type == "checkbox" { if let on = f.yes(x.id) { if on { checks.insert(x.id) } else { checks.remove(x.id) } } }
+                    else if let v = f.words(x.id) { if x.id == siteField?.id { site = v } else { values[x.id] = v } }
+                }
+            }
             block(T("Objekt"), must: siteField?.required == true) {
                 if !state.sites.isEmpty { WrapRow(spacing: 8) { ForEach(state.sites) { s in PickChip(s.name, on: site == s.name) { site = site == s.name ? "" : s.name } } } }
                 if state.sites.isEmpty || !(site.isEmpty || state.sites.contains { $0.name == site }) { TextField(T("Name des Objekts"), text: $site).fieldStyle() }

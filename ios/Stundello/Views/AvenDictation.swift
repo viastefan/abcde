@@ -192,6 +192,8 @@ struct AvenTalkBox<Lead: View>: View {
     @Binding var live: Bool
     var focus: FocusState<Bool>.Binding
     let go: () -> Void
+    /// Hört sofort zu, sobald das Feld aufgeht.
+    var startsNow = false
     @ViewBuilder let lead: Lead
     @StateObject private var talk = AvenDictation()
 
@@ -220,6 +222,7 @@ struct AvenTalkBox<Lead: View>: View {
         .onChange(of: talk.on) { _, now in live = now; UIApplication.shared.isIdleTimerDisabled = now }
         .onChange(of: scene) { _, s in if s != .active { talk.stop() } }
         .onDisappear { talk.stop(); UIApplication.shared.isIdleTimerDisabled = false }
+        .onAppear { if startsNow { speak() } }
     }
 
     private var writing: some View {

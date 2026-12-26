@@ -26,6 +26,7 @@ struct CorrectionSheet: View {
     @State private var site = ""
     @State private var reason = ""
     @State private var open = ""
+    @State private var hearing = false
     @State private var busy = false
     @State private var error: String?
 
@@ -54,7 +55,15 @@ struct CorrectionSheet: View {
     private func back(_ n: Int) -> Date { Calendar.current.date(byAdding: .day, value: -n, to: Date()) ?? Date() }
 
     var body: some View {
-        FormSheet(title: T("Nachtragen"), button: T("Einreichen"), ready: ready, busy: busy, error: error, go: send) {
+        FormSheet(title: T("Nachtragen"), button: T("Einreichen"), ready: ready, busy: busy, error: error, quiet: hearing, go: send) {
+            NelloFill(topic: "nachtrag", hint: T("Gestern von 8 bis 12 in der Praxis, ich hab das Starten vergessen"), live: $hearing, known: { site.isEmpty ? [:] : ["siteName": site] }) { f in
+                if let d = f.words("date").flatMap({ Fmt.date(fromDayKey: $0) }) { day = d }
+                if let t = f.words("startTime") { from = CorrectionSheet.clock(t) }
+                if let t = f.words("endTime") { to = CorrectionSheet.clock(t) }
+                if let n = f.number("breakMinutes") { pause = n }
+                if let n = f.words("siteName"), state.sites.contains(where: { $0.name == n }) { site = n }
+                if let r = f.words("reason") { reason = r }
+            }
             if !gaps.isEmpty {
                 WrapRow(spacing: 9) {
                     ForEach(gaps) { g in

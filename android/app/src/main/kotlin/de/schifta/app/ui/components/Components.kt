@@ -50,7 +50,10 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +65,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -70,6 +74,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import de.schifta.app.R
 import de.schifta.app.core.ChatImages
 import de.schifta.app.core.Fmt
@@ -218,12 +223,17 @@ fun SoftCard(
 
 @Composable
 fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
+    // Namen brechen nie um: lange Titel werden erst kleiner, dann gekürzt.
+    val base = MaterialTheme.typography.headlineLarge
+    var size by remember(text) { mutableStateOf(base.fontSize) }
     Text(
         text,
-        maxLines = 2,
+        maxLines = 1,
+        softWrap = false,
         overflow = TextOverflow.Ellipsis,
-        style = MaterialTheme.typography.headlineLarge,
+        style = base.copy(fontSize = size, lineHeight = base.lineHeight),
         color = Schifta.colors.ink,
+        onTextLayout = { if (it.hasVisualOverflow && size.value > 20f) size = (size.value - 1.5f).sp },
         modifier = modifier.semantics { heading() },
     )
 }
@@ -320,7 +330,16 @@ fun EmptyState(title: String, modifier: Modifier = Modifier, text: String? = nul
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        DotIcon(icon)
+        // Wo es eine 3D-Figur gibt, steht sie da, sonst das Zeichen.
+        val figure = when (icon) {
+            R.drawable.i3d_objekte -> R.drawable.figur_haus
+            R.drawable.i3d_schluessel -> R.drawable.figur_schluessel
+            R.drawable.i3d_kalender -> R.drawable.figur_kalender
+            R.drawable.i3d_aufgaben -> R.drawable.figur_aufgaben
+            R.drawable.i3d_chat, R.drawable.i3d_glocke -> R.drawable.figur_chat
+            else -> null
+        }
+        if (figure != null) Image(painterResource(figure), contentDescription = null, modifier = Modifier.size(150.dp)) else DotIcon(icon)
         VSpace(10.dp)
         Text(title, style = MaterialTheme.typography.headlineMedium, color = c.ink, textAlign = TextAlign.Center)
         if (text != null) {

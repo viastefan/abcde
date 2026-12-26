@@ -73,6 +73,8 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
             .method(method, payload)
             .header("Accept", "application/json")
             .header("User-Agent", USER_AGENT)
+            // Damit Nello und andere Antworten in der Sprache der App kommen.
+            .header("Accept-Language", java.util.Locale.getDefault().toLanguageTag())
             .build()
     }
 

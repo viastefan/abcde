@@ -10,6 +10,7 @@ import { dealPdf, getPass, passOk, passView, recordDeal, savePass } from "@/lib/
 import { findPeople, personKey, type Need } from "@/lib/market-people";
 import { coverState } from "@/lib/autopilot";
 import { ensureDemoMarket } from "@/lib/market-demo";
+import { blockInMarket, marketBlocks, reportInMarket } from "@/lib/market-safety";
 import { notifyUser } from "@/lib/notify";
 import { nearestPlace, searchPlaces } from "@/lib/places";
 import { rateLimitOk } from "@/lib/ratelimit";
@@ -39,7 +40,10 @@ type Who = NonNullable<Awaited<ReturnType<typeof who>>>;
 const staffOf = async (own: NonNullable<Who["own"]>) => new Set([low(own.ownerEmail), ...(await companyMembers(own.id)).map((m) => low(m.email))]);
 /** Für das Objekt, sonst rund um den Betrieb. */
 async function nearby(w: Who, at: { lat: number; lng: number }, need?: Need, limit?: number) {
-  return w.own ? findPeople({ side: w.demo, staff: await staffOf(w.own), at, gigs: await listGigs(w.demo), need, limit }) : [];
+  if (!w.own) return [];
+  // Blockierte tauchen nirgends auf, auch nicht beim Fragen nach Ersatz.
+  const [staff, blocked] = await Promise.all([staffOf(w.own), marketBlocks(w.me.email)]);
+  return findPeople({ side: w.demo, staff: new Set([...staff, ...blocked]), at, gigs: await listGigs(w.demo), need, limit });
 }
 
 async function data(w: Who, req: Request): Promise<MarketData> {
@@ -59,7 +63,9 @@ async function data(w: Who, req: Request): Promise<MarketData> {
   const from = { lat: here.lat, lng: here.lng };
   const view = (g: Gig, full = false) => gigView(g, email, gigs, people, { full, from });
   const byTime = (a: { date: string; start: string }, b: { date: string; start: string }) => `${a.date}${a.start}`.localeCompare(`${b.date}${b.start}`);
-  const foreign = gigs.filter((g) => !w.employers.has(g.companyId));
+  const blocked = await marketBlocks(email);
+  // Eine laufende Zusage bleibt sichtbar, auch nach dem Blockieren: sonst ließe sie sich nicht mehr absagen.
+  const foreign = gigs.filter((g) => !w.employers.has(g.companyId) && (!blocked.has(low(g.postedBy)) || g.bookings.some((x) => low(x.email) === email && x.status === "bestaetigt")));
   const team = await getTeam(person?.teamId);
   return {
     pass: passView(pass),
@@ -199,6 +205,17 @@ export async function POST(req: Request) {
       await cover(g);
       await log(`Vom Auftrag zurückgetreten: ${g.companyName}, ${g.date}.`);
       await tell(g.postedBy, "market.booked", `${w.me.name} kann doch nicht`, `${g.city}, ${day(g)}, ${g.start} bis ${g.end}. Der Platz ist wieder frei.`);
+    } else if (action === "report" || action === "block") {
+      const g0 = await getGig(id);
+      if (!g0 || sideOf(g0.demo) !== w.demo) return bad("Diesen Auftrag gibt es nicht mehr.", 404);
+      const lead = Boolean(w.own && g0.companyId === w.own.id);
+      const booking = g0.bookings.find((x) => low(x.email) === (lead ? low(txt(b.email, 120)) : email));
+      if (lead && !booking) return bad("Diese Person hat sich nicht gemeldet.", 404);
+      const about = lead ? { email: booking!.email, name: booking!.name } : { email: g0.postedBy, name: g0.companyName };
+      if (action === "report")
+        await reportInMarket({ by: { email, name: w.me.name }, about, gig: { id: g0.id, city: g0.city, date: g0.date, note: g0.note }, words: (booking?.messages || []).filter((m) => low(m.by) === low(about.email)).slice(-10).map((m) => m.text), reason: txt(b.reason, 20), note: txt(b.note, 500), demo: Boolean(w.demo) });
+      if (action === "block" || b.block === true) await blockInMarket(email, about.email);
+      await log(`${action === "report" ? "Gemeldet" : "Blockiert"} im Marktplatz: ${about.name}.`, about.email);
     } else if (action === "write" || action === "rate") {
       const g0 = await getGig(id);
       if (!g0 || sideOf(g0.demo) !== w.demo) return bad("Diesen Auftrag gibt es nicht mehr.", 404);
@@ -207,6 +224,7 @@ export async function POST(req: Request) {
       const text = txt(b.text, 600);
       if (action === "write") {
         if (!text) return bad("Da steht noch nichts.", 400);
+        if ((await marketBlocks(email)).has(low(lead ? person : g0.postedBy))) return bad("Ihr habt keinen Kontakt mehr.", 403);
         const g = await writeGig(id, person, { email, name: w.me.name }, text);
         await tell(lead ? person : g.postedBy, "market.message", lead ? g.companyName : first, text.slice(0, 140));
       } else {

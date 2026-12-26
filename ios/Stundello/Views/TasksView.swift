@@ -32,7 +32,7 @@ struct TasksView: View {
                 }
                 group(T("Zum Abnehmen"), toReview, tone: .today)
                 progress
-                group(T("Heute"), today, tone: .today)
+                group(T("Heute"), todayShown, tone: .today)
                 group(T("Wartet auf Abnahme"), stillWaiting, tone: .upcoming)
                 group(T("Liegen geblieben"), overdue, tone: .overdue)
                 group(T("Demnächst"), upcoming, tone: .upcoming)
@@ -47,37 +47,67 @@ struct TasksView: View {
         .toolbar { if !embedded { MenuToolbar() }; if !embedded || state.lens == .admin { PlusToolbar(place: .tasks) } }
         .refreshable { await state.refreshTasks() }
         .task { await state.refreshTasks() }
+        // Ist der gewählte Stand leer geworden, zeigt die Seite wieder alles.
+        .onChange(of: todayShown.isEmpty) { _, empty in if empty { picked = nil } }
     }
 
-    /// Der Tag auf einen Blick: offen, wartet, abgenommen, mit einem Balken, der live mitläuft.
+    private enum Pile: Int, CaseIterable { case open, waiting, accepted }
+    private func pile(_ t: SchiftaTask) -> Pile { t.stage == .accepted ? .accepted : t.stage == .waiting ? .waiting : .open }
+    /// Antippen zeigt in „Heute" nur diesen Stand, noch einmal antippen wieder alles.
+    @State private var picked: Pile?
+    private var todayShown: [SchiftaTask] { picked.map { p in today.filter { pile($0) == p } } ?? today }
+
+    /// Der Tag in drei kleinen Kacheln (Stefan, 26.12.2026, 10:08): offen, in Prüfung, abgenommen. Die, um die es gerade
+    /// geht, leuchtet im Verlauf der App; der Balken zeigt ihren Anteil am Tag.
     @ViewBuilder private var progress: some View {
         let all = state.tasks.filter { $0.date == todayKey }
         if all.count > 1 {
-            let ok = all.filter { $0.stage == .accepted }.count, wait = all.filter { $0.stage == .waiting }.count, open = all.count - ok - wait
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .top, spacing: 8) { fact(open, T("Offen")); fact(wait, T("In Prüfung")); fact(ok, T("Abgenommen")) }
-                GeometryReader { g in
-                    let w = g.size.width
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Palette.fill)
-                        Capsule().fill(Palette.send.opacity(0.38)).frame(width: w * CGFloat(ok + wait) / CGFloat(all.count))
-                        Capsule().fill(Palette.action).frame(width: w * CGFloat(ok) / CGFloat(all.count))
-                    }
-                }
-                .frame(height: 8)
+            let n = Pile.allCases.map { p in all.filter { pile($0) == p }.count }
+            let now = picked ?? Pile.allCases.first { n[$0.rawValue] > 0 } ?? .open
+            HStack(spacing: 8) {
+                tile(.open, T("Offen"), "circle.dashed", n[0], all.count, now)
+                tile(.waiting, T("In Prüfung"), "hourglass", n[1], all.count, now)
+                tile(.accepted, T("Abgenommen"), "checkmark.seal.fill", n[2], all.count, now)
             }
-            .padding(18)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-            .animation(.schifta, value: ok * 100 + wait)
-            .accessibilityElement(children: .combine)
+            .animation(.schifta, value: n)
+            .animation(.schifta, value: picked)
         }
     }
-    private func fact(_ n: Int, _ t: String) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("\(n)").font(.pt(22, .heavy)).tracking(-0.4).monospacedDigit().foregroundStyle(n == 0 ? Palette.faint : Palette.ink).contentTransition(.numericText())
-            Text(t).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+    private func tile(_ p: Pile, _ title: String, _ symbol: String, _ n: Int, _ total: Int, _ now: Pile) -> some View {
+        let on = p == now && n > 0
+        let ink: Color = on ? .white : n == 0 ? Palette.faint : Palette.ink
+        return Button {
+            Haptics.select()
+            picked = picked == p ? nil : p
+        } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .center) {
+                    Text("\(n)").font(.pt(28, .heavy)).tracking(-0.8).monospacedDigit().foregroundStyle(ink).contentTransition(.numericText(value: Double(n)))
+                    Spacer(minLength: 0)
+                    Image(systemName: symbol).font(.mark(15, .semibold)).foregroundStyle(on ? Color.white : n == 0 ? Palette.faint : Palette.send)
+                        .frame(width: 30, height: 30).background(on ? Color.white.opacity(0.18) : Palette.fill, in: Circle())
+                }
+                Text(title).font(.pt(14, .medium)).foregroundStyle(on ? Color.white.opacity(0.9) : Palette.soft).lineLimit(1).allowsTightening(true).minimumScaleFactor(0.9)
+                    .padding(.top, 2)
+                GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(on ? Color.white.opacity(0.24) : Palette.fill)
+                        Capsule().fill(on ? Color.white : Palette.send).frame(width: g.size.width * CGFloat(n) / CGFloat(max(1, total)))
+                    }
+                }
+                .frame(height: 4).padding(.top, 10)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+                if on { DoneGlow().clipShape(shape) } else { shape.fill(Palette.surface) }
+            }
+            .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .buttonStyle(PressStyle())
+        .disabled(n == 0)
+        .accessibilityElement(children: .ignore).accessibilityLabel(title + ": \(n)").accessibilityAddTraits(picked == p ? [.isButton, .isSelected] : .isButton)
     }
 
     @ViewBuilder

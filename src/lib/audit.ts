@@ -91,6 +91,9 @@ export type AuditEntry = {
     | "account.delete"
     | "account.ai-consent"
     | "mcp.call"
+  | "mcp.wartet" // eigene KI möchte etwas eintragen, wartet auf Freigabe
+  | "mcp.freigegeben" // von der Person freigegeben und eingetragen
+  | "connector.mode" // Einträge über die eigene KI: sofort oder erst nach Freigabe
     | "connector.token.create"
     | "connector.token.revoke"
     | "connector.byok.set"

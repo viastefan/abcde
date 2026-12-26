@@ -9,6 +9,7 @@ import { WordLoader } from "./Logo";
 import BrandLogo, { type BrandId } from "./BrandLogo";
 import { useCallback, useEffect, useState } from "react";
 import { ErrorNote } from "./UiStates";
+import KiWishes from "./KiWishes";
 
 const GARANTIE_LINE =
   "Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher — jede nachträgliche Änderung bleibt für immer sichtbar.";
@@ -140,6 +141,8 @@ export default function ConnectorsView() {
       </p>
       {error && <ErrorNote>{error}</ErrorNote>}
       {savedNote && <p className="text-sm font-semibold text-primary">{savedNote}</p>}
+
+      <KiWishes />
 
       {/* Seit 16.12.2026 meldet sich die KI selbst an: Adresse eintragen, erlauben, fertig. */}
       <section className="rounded-card bg-white p-5 card-soft">

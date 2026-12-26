@@ -56,16 +56,27 @@ struct Card<Content: View>: View {
     private let content: Content
 
     private let tint: Color?
+    private let rows: Bool
 
     init(padding: CGFloat = 20, tint: Color? = nil, @ViewBuilder content: () -> Content) {
         self.padding = padding
         self.tint = tint
+        self.rows = false
+        self.content = content()
+    }
+
+    /// Karte für Zeilen (`RowLabel`): die Zeilen bringen ihre Luft oben und unten selbst mit, darum hier fast keine.
+    /// So ist eine einzelne Zeile genauso flach wie eine in der Liste (Stefan, 26.12.2026, 10:10).
+    init(rows: Bool, tint: Color? = nil, @ViewBuilder content: () -> Content) {
+        self.padding = rows ? 8 : 20
+        self.tint = tint
+        self.rows = rows
         self.content = content()
     }
 
     var body: some View {
         content
-            .padding(padding)
+            .padding(.horizontal, padding).padding(.vertical, rows ? 2 : padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(tint ?? Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             .environment(\.onCard, true)
@@ -201,6 +212,10 @@ struct HeadIcon: View {
     @ObservedObject private var head = HeadState.shared
     init(_ name: String) { self.name = name }
     var body: some View {
+        // Das X in Blättern mit Griff liegt immer im Liquid-Glass-Kreis (Stefan, 26.12.2026, 10:09), alles andere erst beim Scrollen.
+        if name == "xmark" { HeadDisc(name) } else { plain }
+    }
+    private var plain: some View {
         Image(systemName: name).font(.fixed(17, .bold)).foregroundStyle(Palette.ink)
             .frame(width: 44, height: 44)
             .background {
@@ -241,6 +256,14 @@ final class HeadState: ObservableObject {
     }
     func leave(_ id: UUID) { pages.removeAll { $0.id == id }; sync() }
     private func sync() { let now = pages.last?.on ?? false; if now != scrolled { scrolled = now } }
+}
+
+/// „Jetzt" an der Schicht, die gerade dran ist (Stefan, 26.12.2026, 10:19).
+struct NowTag: View {
+    var body: some View {
+        Text(T("Jetzt")).font(.pt(13, .heavy)).foregroundStyle(Palette.startGlyph).lineLimit(1).fixedSize()
+            .padding(.horizontal, 9).padding(.vertical, 3).background(Palette.action, in: Capsule())
+    }
 }
 
 /// Dieselbe Taste außerhalb der Systemleiste (eigene Köpfe von Blättern).
@@ -555,8 +578,7 @@ struct EmptyState: View {
     var body: some View {
         VStack(spacing: 12) {
             if let form = EmptyState.forms[symbol] {
-                // Avens Punkte bauen das Zeichen, leise im Grund.
-                DotHouse(size: 84, forms: form).padding(.bottom, 12)
+                DotHouse(size: 100, forms: form).padding(.bottom, 8)
             } else if let image = EmptyState.images[symbol] ?? RowLabel.image3D[symbol] {
                 Zeichen(name: image, size: 92).padding(.bottom, 8)
             } else {
@@ -714,6 +736,12 @@ final class BarState: ObservableObject {
     @Published var compact = false
 }
 
+/// So viel Platz braucht das Ende einer Seite über der Leiste unten. In Blättern und ohne Leiste 0.
+private struct BarRoomKey: EnvironmentKey { static let defaultValue: CGFloat = 0 }
+extension EnvironmentValues {
+    var barRoom: CGFloat { get { self[BarRoomKey.self] } set { self[BarRoomKey.self] = newValue } }
+}
+
 /// Inhalt läuft oben unter Statusleiste/Kopf und unten unter die Leiste durch;
 /// die Ränder blenden weich aus (Liquid Glass ab iOS 26).
 struct SoftScrollEdges: ViewModifier {
@@ -721,12 +749,17 @@ struct SoftScrollEdges: ViewModifier {
     @State private var scrolled = false
     @State private var page = UUID()
     @Environment(\.pageShown) private var shown
+    @Environment(\.barRoom) private var room
     /// Letzter Stand der Liste, um die Richtung zu erkennen (für die Leiste unten). Nur ein Merker, zeichnet nichts neu.
     private final class Mark { var y: CGFloat = 0 }
     @State private var last = Mark()
 
     func body(content: Content) -> some View {
         edges(content)
+            .environment(\.barRoom, 0)
+            // Jede Seite lässt sich so weit hochschieben, dass das Letzte frei über Suche und Leiste steht. Der Abstand der
+            // Leiste selbst kommt in den Seiten der TabView nicht an, darum hier (Stefan, 26.12.2026, 10:10).
+            .safeAreaPadding(.bottom, room)
             .onScrollGeometryChange(for: CGFloat.self) { g in
                 (g.contentOffset.y + g.contentInsets.top).rounded()
             } action: { _, y in
@@ -831,10 +864,57 @@ struct PageTitleModifier: ViewModifier {
                 Button { Haptics.tap(); dismiss() } label: { HeadIcon("chevron.left") }
                     .buttonStyle(.plain).accessibilityLabel(T("Zurück"))
             }
-            if !title.isEmpty { PageTitleText(text: title, small: pushed) }
+            if !title.isEmpty { PageTitleText(text: title, small: pushed).headHalo() }
         }
         .offset(x: pushed ? -10 : 0)
     }
+}
+
+/// Der große Titel wandert beim Scrollen klein nach oben links in den Kopf und beim Zurückscrollen wieder heraus
+/// (Stefan, 26.12.2026, 09:58). `after` ist die Strecke, nach der der große Titel unter dem Kopf verschwunden ist.
+struct FoldingHead: ViewModifier {
+    let title: String
+    let sub: String?
+    let after: CGFloat
+    var width: CGFloat = 260
+    @State private var up = false
+    @Environment(\.accessibilityReduceMotion) private var calm
+
+    func body(content: Content) -> some View {
+        content
+            .onScrollGeometryChange(for: Bool.self) { g in
+                g.contentOffset.y + g.contentInsets.top > after
+            } action: { _, now in
+                withAnimation(calm ? .easeOut(duration: 0.15) : .spring(response: 0.42, dampingFraction: 0.86)) { up = now }
+            }
+            .toolbar {
+                if #available(iOS 26.0, *) {
+                    ToolbarItem(placement: .topBarLeading) { small }.sharedBackgroundVisibility(.hidden)
+                } else {
+                    ToolbarItem(placement: .topBarLeading) { small }
+                }
+            }
+    }
+
+    private var small: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title).font(.pt(17, .heavy)).tracking(-0.3).foregroundStyle(Palette.ink)
+            if let sub, !sub.isEmpty { Text(sub).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft) }
+        }
+        .lineLimit(1).truncationMode(.tail)
+        .headHalo()
+        .frame(width: width, alignment: .leading)
+        .scaleEffect(up || calm ? 1 : 1.18, anchor: .bottomLeading)
+        .offset(y: up || calm ? 0 : 18)
+        .blur(radius: up || calm ? 0 : 4)
+        .opacity(up ? 1 : 0)
+        .allowsHitTesting(false)
+        .accessibilityHidden(!up)
+    }
+}
+
+extension View {
+    func foldingHead(_ title: String, sub: String? = nil, after: CGFloat, width: CGFloat = 260) -> some View { modifier(FoldingHead(title: title, sub: sub, after: after, width: width)) }
 }
 
 /// Fester Untergrund hinter dem Titel in Sheets: der Inhalt läuft beim Scrollen nicht mehr durch die Überschrift.
@@ -941,6 +1021,14 @@ extension View {
 }
 
 
+extension View {
+    /// Weicher Schein in der Farbe der Seite, nur direkt um die Schrift: so bleibt ein Titel über durchlaufendem Inhalt lesbar,
+    /// ohne dass eine Fläche den Inhalt verdeckt. Ohne Scrollen ist er unsichtbar.
+    func headHalo() -> some View {
+        shadow(color: Palette.paper.opacity(0.95), radius: 5).shadow(color: Palette.paper.opacity(0.8), radius: 12)
+    }
+}
+
 /// Oberer Rand als Glas (Stefan, 15.12.2026): leichte Unschärfe, kein
 /// `Material` (das färbt immer mit), sonst wirkt der Inhalt halb verblasst.
 /// Endet genau an der Unterkante des Kopfes. Pop-ups (kleiner Kopf): nichts.
@@ -954,13 +1042,14 @@ struct GlassTopEdge: View {
                 if top > 40 {
                     ZStack {
                         ClearBlur(on: on)
-                        // Nur ganz oben hinter Uhr und Akku löst sich der Inhalt auf; ab der Mitte
-                        // des Kopfes liegt keine Farbe mehr (Stefan, 15.12.2026, 21:52 Uhr).
+                        // Nur ein Hauch vom Grund (Stefan, 26.12.2026, 10:15: „zu hart, man soll bis zur Infoleiste den Inhalt
+                        // dahinter noch erkennen, immer"). Lesbar bleibt der Titel durch die Unschärfe und den hellen Schein an der
+                        // Schrift selbst (`headHalo`), nicht durch eine Farbfläche über dem Inhalt.
                         LinearGradient(stops: [
-                            // Kräftiger bis unter den Titel (26.12.2026, 08:40): „Mehr" lag sonst lesbar auf der durchlaufenden Liste.
-                            .init(color: Palette.paper.opacity(0.97), location: 0),
-                            .init(color: Palette.paper.opacity(0.95), location: 0.5),
-                            .init(color: Palette.paper.opacity(0.9), location: 0.84),
+                            .init(color: Palette.paper.opacity(0.66), location: 0),
+                            .init(color: Palette.paper.opacity(0.56), location: 0.42),
+                            .init(color: Palette.paper.opacity(0.34), location: 0.66),
+                            .init(color: Palette.paper.opacity(0.12), location: 0.86),
                             .init(color: Palette.paper.opacity(0), location: 1),
                         ], startPoint: .top, endPoint: .bottom)
                         .opacity(on ? 1 : 0)
@@ -984,9 +1073,9 @@ struct HeadTabsGlass: View {
     @ObservedObject private var head = HeadState.shared
     var body: some View {
         ZStack {
-            // Kräftiger als unten: hier liegen Titel und Reiter darüber, durchlaufende Schrift darf sie nie stören (08:34).
-            Rectangle().fill(.regularMaterial)
-            Palette.paper.opacity(0.72)
+            // Leichter seit 10:15 (Stefan: „den Inhalt dahinter noch erkennen, immer"): die Unschärfe trennt, die Farbe kaum.
+            Rectangle().fill(.thinMaterial)
+            Palette.paper.opacity(0.36)
         }
         .mask {
             LinearGradient(stops: [.init(color: .black, location: 0),
@@ -1114,6 +1203,7 @@ extension View {
             .background(Palette.paper.ignoresSafeArea())
             .presentationDragIndicator(.hidden)
             .presentationCornerRadius(Metrics.sheetRadius)
+            .environment(\.barRoom, 0)
     }
 }
 

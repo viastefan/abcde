@@ -192,6 +192,11 @@ extension Font {
         case .ultraLight, .thin, .light: return .regular
         case .regular: return UIFont.Weight(rawValue: 0.14)
         case .medium: return UIFont.Weight(rawValue: 0.27)
+        // Zeichen behalten ihre Stärke, auch wenn die Schrift leichter wird.
+        case .semibold: return UIFont.Weight(rawValue: 0.19)
+        case .bold: return UIFont.Weight(rawValue: 0.24)
+        case .heavy: return UIFont.Weight(rawValue: 0.30)
+        case .black: return UIFont.Weight(rawValue: 0.36)
         default: return calm(weight)
         }
     }
@@ -201,13 +206,16 @@ extension Font {
     /// eine weitere Stufe leichter, wie die Website (Überschriften 600 bis 650, Text 500). Weiter die Systemschrift.
     /// heavy steht jetzt etwa bei bold, bold bei semibold, semibold knapp über medium, medium zwischen regular und medium.
     /// 26.12.2026, 07:57 (Stefan: „überall minimal dünner, also die fetten Header"): noch ein Hauch leichter, Header am meisten.
+    /// 26.12.2026, 10:24 (Stefan: „Header auf das gleiche wie hier", mit Bild): ausgemessen, Strichstärke zu Höhe. Sein iPhone hat
+    /// „Fetter Text" an, das legt auf jede Schrift noch etwa 0,17 drauf. Mit 0,21 stehen die Titel dort genau wie im Vorbild (0,20),
+    /// ohne die Einstellung ruhig bei medium. Einträge und Text folgen, damit der Abstand zu den Titeln bleibt.
     private static func calm(_ weight: Font.Weight) -> UIFont.Weight {
         switch weight {
-        case .black: return UIFont.Weight(rawValue: 0.36)
-        case .heavy: return UIFont.Weight(rawValue: 0.30)
-        case .bold: return UIFont.Weight(rawValue: 0.24)
-        case .semibold: return UIFont.Weight(rawValue: 0.19)
-        case .medium: return UIFont.Weight(rawValue: 0.11)
+        case .black: return UIFont.Weight(rawValue: 0.26)
+        case .heavy: return UIFont.Weight(rawValue: 0.21)
+        case .bold: return UIFont.Weight(rawValue: 0.18)
+        case .semibold: return UIFont.Weight(rawValue: 0.15)
+        case .medium: return UIFont.Weight(rawValue: 0.08)
         case .light: return .light
         case .thin: return .thin
         case .ultraLight: return .ultraLight

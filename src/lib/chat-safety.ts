@@ -9,6 +9,7 @@
  * es keine andere Leitung, landet sie beim Stundello-Support.
  */
 import { randomUUID } from "crypto";
+import { PROVIDER } from "./anbieter";
 import { chatPath, convoKey, listConversation, ROOM, roomKey } from "./chat";
 import { dropFile, previewOf } from "./chat-files";
 import { mailLayout, sendMail } from "./mail";
@@ -21,7 +22,8 @@ const enc = (e: string) => encodeURIComponent(e.toLowerCase());
 const low = (e: string) => e.trim().toLowerCase();
 type Settings = { blocked: string[]; rulesAt?: string };
 const settingsPath = (cid: string, email: string) => `tmax/chatsafety/${cid}/${enc(email)}.json`;
-export const SUPPORT = "support@schifta.de";
+/** Die Adresse aus dem Impressum: dort liest wirklich jemand mit (26.12.2026, vorher support@schifta.de). */
+export const SUPPORT: string = PROVIDER.email;
 
 export async function chatSettings(cid: string, email: string): Promise<Settings> {
   return (await getJson<Settings>(settingsPath(cid, email))) || { blocked: [] };

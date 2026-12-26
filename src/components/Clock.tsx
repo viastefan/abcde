@@ -26,6 +26,7 @@ const CONDITIONS: ConditionLevel[] = ["leicht", "normal", "stark"];
 import { StoryCapture, StoryTimeline } from "./SessionStory";
 import { useT } from "@/lib/i18n/client";
 import { TimeInput } from "./TimeField";
+import KiWishes from "./KiWishes";
 
 type Geo = { lat: number; lng: number; accuracy?: number };
 
@@ -1319,6 +1320,8 @@ export default function Clock({
             {queue.length} {queue.length === 1 ? "Start wartet" : "Starts warten"} auf Sync.
           </p>
         )}
+        {/* Möchte die eigene KI etwas eintragen, wartet es gleich hier. */}
+        <KiWishes onlyWaiting />
         {/* Heute (Stefan, 15.12.2026): gleiche Karte wie in der App, siehe DayCard. */}
         <DayCard
           firstSite={isAdminUser && sitesLoaded && sites.length === 0}

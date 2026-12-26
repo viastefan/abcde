@@ -379,6 +379,9 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
                     onRooms = onRooms,
                     startsIn = startsIn,
                     distanceM = distanceM,
+                    // Gerade dran: Beginn erreicht, Ende noch nicht.
+                    now = next != null && next.place.equals(chosen, ignoreCase = true) && next.startTime <= clock && (next.endTime.isNullOrBlank() || next.endTime < next.startTime || next.endTime > clock),
+                    onPlace = if (siteNames.size > 1) ({ pick = true }) else null,
                     onStart = { start(chosen) },
                 )
                 else -> PrimaryButton(stringResource(R.string.choose_site), { pick = true })
@@ -387,19 +390,6 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
             rest.forEach { e ->
                 VSpace(10.dp)
                 PlanCard(e, onStart = if (active == null && !busy) ({ start(e.place) }) else null, plate = c.fill)
-            }
-            // Auch wenn alles erledigt ist, muss man noch eine Schicht starten können: ohne zuletzt gewähltes Objekt
-            // oder mit nur einem Objekt fehlte die Taste dann ganz (Prüfstand 23.12.2026).
-            if (active == null && !allDone && siteNames.size > 1 && chosen != null) {
-                // Deutlich als graue Taste wie auf dem iPhone, nicht nur als leiser Text (23.12.2026).
-                Box(Modifier.fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.Center) {
-                    Row(
-                        Modifier.clip(CircleShape).background(c.fill).clickable(role = Role.Button) { pick = true }.heightIn(min = 46.dp).padding(horizontal = 20.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(stringResource(R.string.start_elsewhere), style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1)
-                    }
-                }
             }
         }
     }

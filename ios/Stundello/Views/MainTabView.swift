@@ -125,19 +125,14 @@ struct MainTabView: View {
         // Eigene Leiste ohne Behälter (Stefan, 25.12.2026: „wie bei Claude"): die Zeichen stehen frei auf dem Grund,
         // nur der gewählte Reiter hat eine leise Kapsel. Die Systemleiste ist dafür aus.
         .toolbar(.hidden, for: .tabBar)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        // Der Platz darunter geht als Wert an jede Seite (`barRoom`, eingelöst in `pageBackground`). Als `safeAreaInset` an der
+        // TabView kam er bei den Seiten nie an: das Letzte blieb hinter Suche und Leiste (Stefan, 26.12.2026, 10:10).
+        .environment(\.barRoom, barShown ? (searchShown ? 100 : 66) : 0)
+        .overlay(alignment: .bottom) {
             // Im Chat und beim Schreiben einer Mitteilung ist die Leiste weg (Stefan, 26.12.2026: „komme nicht auf den
             // Button, weil er hinter der Fußzeile liegt"): Dort steht unten das Eingabefeld bzw. die Chat-Regeln mit
             // „Einverstanden", und die lagen hinter der Leiste. Zurück geht es wie gewohnt oben links.
-            if !AppConfig.useSidebar, !state.hideSearch {
-                VStack(spacing: 0) {
-                    // Luft über der Leiste (Stefan, 26.12.2026): Ganz unten lag das Letzte hinter der Suchtaste und dem
-                    // Glas der Leiste und ließ sich nicht antippen. Jetzt lässt sich jede Seite so weit hochschieben,
-                    // dass das Letzte frei über Suche und Leiste steht. Die Luft fängt keine Tipps ab.
-                    Color.clear.frame(height: searchShown ? 96 : 36).allowsHitTesting(false)
-                    FlatTabBar(items: tabItems)
-                }
-            }
+            if barShown { FlatTabBar(items: tabItems) }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .overlay(alignment: .bottom) { if searchShown { MiniSearch() } }
@@ -147,6 +142,7 @@ struct MainTabView: View {
         .onChange(of: state.selectedTab) { _, _ in Haptics.select() }
     }
 
+    private var barShown: Bool { !AppConfig.useSidebar && !state.hideSearch }
     /// Schwebt die Suchtaste über der Leiste? Dann braucht das Ende jeder Seite mehr Luft.
     private var searchShown: Bool { state.lens != .client && !state.isFree && !state.needsWay && !state.hideSearch }
 

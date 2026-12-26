@@ -17,6 +17,8 @@ struct TodayContainer: View {
     let onOpen: (ShiftTarget) -> Void
     /// Anderes Objekt: vor dem Start oder bei laufender Schicht.
     var onPlace: (() -> Void)? = nil
+    /// Holt die eben geöffnete Schicht oben ins Bild.
+    var onReveal: () -> Void = {}
     /// Meldet der Seite, dass die offenen Aufgaben schon hier stehen.
     var tasksOnTop: Binding<Bool> = .constant(false)
 
@@ -41,6 +43,24 @@ struct TodayContainer: View {
         guard state.activeShift == nil, let n = selectedSite, !n.isEmpty, state.sites.contains(where: { $0.name.lowercased() == n.lowercased() }),
               !entries.contains(where: { name($0).lowercased() == n.lowercased() }), !fresh.contains(where: { $0.name.lowercased() == n.lowercased() }) else { return nil }
         return n
+    }
+    /// Nach Feierabend geöffnet, aus „Als Nächstes" oder über „Ort ändern": steht dann ganz oben, alles andere darunter.
+    @State private var openNext = false
+    private var opened: String? {
+        if let own = elsewhere { return own }
+        guard openNext, allDone, let n = after.map({ name($0) }), !n.isEmpty else { return nil }
+        return n
+    }
+    private func close() {
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.88)) { openNext = false; selectedSite = current.map { name($0) } }
+    }
+    private func openedCard(_ own: String) -> some View {
+        ShiftCard(shift: nil, overview: isLead ? overview : [], chosen: own, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
+                  onStart: { startAt(own) }, onPause: onPause, onResume: onResume, onEnd: onEnd, onPlace: onPlace, onClose: allDone ? { close() } : nil)
+            .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            // Ein Tipp auf die Karte zeigt wie bisher die Einzelheiten des Einsatzes.
+            .onTapGesture { if let e = state.nextShiftEntries.first(where: { name($0).lowercased() == own.lowercased() }) { onOpen(.entry(e)) } }
+            .transition(.asymmetric(insertion: .offset(y: 180).combined(with: .opacity), removal: .offset(y: 120).combined(with: .opacity)))
     }
     private func startAt(_ site: String) {
         selectedSite = site
@@ -152,7 +172,12 @@ struct TodayContainer: View {
     private var doneCount: Int { entries.filter { status($0) == .done }.count }
 
     /// Alles für heute ist erledigt und es läuft nichts mehr.
-    private var allDone: Bool { !entries.isEmpty && doneCount == entries.count && state.activeShift == nil }
+    private var allDone: Bool {
+        guard state.activeShift == nil else { return false }
+        // Auch ohne Plan zählt, was heute gearbeitet wurde: vorher stand dann nur „Noch eine Schicht starten" da (Szene 13).
+        if entries.isEmpty { return !todayDone.isEmpty && !again && fresh.isEmpty }
+        return doneCount == entries.count
+    }
 
     /// Die heute beendeten Schichten, früheste zuerst.
     private var todayDone: [Shift] {
@@ -194,7 +219,7 @@ struct TodayContainer: View {
         return first + Text(" " + parts[1]).font(.pt(18, .medium)).foregroundStyle(Palette.soft)
     }
 
-    private var placeShown: Bool { onPlace != nil && !state.sites.isEmpty && !idleCardShown && !(entries.isEmpty && state.activeShift == nil && endedToday && !again) }
+    private var placeShown: Bool { onPlace != nil && !state.sites.isEmpty && !idleCardShown }
 
     private var doneCard: some View {
         let list = todayDone
@@ -207,7 +232,7 @@ struct TodayContainer: View {
             // Flach und in einer Zeile: links die Zeit, rechts was sie sagt (Stefan, 26.12.2026, 07:57). Ohne Balken.
             // Datum und Kalender stehen mit in der Karte, die eigene Kopfzeile darüber entfällt; ein Tipp öffnet den Monat (08:07).
             Button { Haptics.tap(); state.planAsMonth = true; state.openPlan() } label: {
-            // Oben Datum und der Haken, darunter groß die Zeit (Stefan, 26.12.2026, 08:09).
+            // Oben das Datum, darunter groß die Zeit (Stefan, 26.12.2026, 08:09).
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     HStack(spacing: 6) {
@@ -216,9 +241,6 @@ struct TodayContainer: View {
                     }
                     .foregroundStyle(Color.white.opacity(0.85))
                     Spacer(minLength: 0)
-                    DoneCoin()
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(T("Alles erledigt") + ", " + T("an die Leitung gemeldet"))
                 }
                 if !list.isEmpty {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -234,6 +256,12 @@ struct TodayContainer: View {
             }
             .padding(.leading, 18).padding(.trailing, 14).padding(.top, 14).padding(.bottom, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
+            // Der Haken sitzt unten rechts, auf Höhe der Stunden (Stefan, 26.12.2026, 09:55).
+            .overlay(alignment: .bottomTrailing) {
+                DoneCoin().padding(.trailing, 16).padding(.bottom, 18)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(T("Alles erledigt") + ", " + T("an die Leitung gemeldet"))
+            }
             .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)) }
             .contentShape(Rectangle())
             }
@@ -264,12 +292,23 @@ struct TodayContainer: View {
                 // Ohne grauen Kasten und ohne Pfeile: die Objekte stehen frei auf der weißen Karte, die Zeiten bündig rechts (26.12.2026, 08:30).
                 .padding(.leading, 14).padding(.trailing, 18).padding(.vertical, 10)
             }
-            if let e = after { nextTile(e) }
+            // Ist genau diese Schicht oben schon geöffnet, steht sie hier nicht noch einmal (Stefan, 26.12.2026, 10:14).
+            if let e = after, opened?.lowercased() != name(e).lowercased() { nextTile(e) }
             // Offene Aufgaben und „Ort ändern" teilen sich eine Zeile (Stefan, 26.12.2026, 08:15). „Ort ändern" steht nur da,
             // wenn es mehr als ein Objekt zur Wahl gibt.
             let counts = countTiles
             let place = placeShown && state.sites.count > 1
-            if !counts.isEmpty || place {
+            if counts.isEmpty, placeShown, let onPlace {
+                // Nichts offen: dann ist die nächste sinnvolle Sache eine weitere Schicht, als ganze Zeile statt allein in der Ecke.
+                Button { Haptics.tap(); onPlace() } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "play.fill").font(.mark(13, .bold))
+                        Text(T("Noch eine Schicht starten")).font(.pt(15, .semibold)).lineLimit(1)
+                    }
+                    .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule()).contentShape(Capsule())
+                }
+                .buttonStyle(PressStyle())
+            } else if !counts.isEmpty || place {
                 HStack(spacing: 8) {
                     if let first = counts.first { countButton(first) } else { Spacer(minLength: 0) }
                     if place, let onPlace {
@@ -291,19 +330,22 @@ struct TodayContainer: View {
         }
     }
 
-    /// Ausgeschrieben und mittig, die Zahl in der Farbe der App (Stefan, 26.12.2026, 08:53).
+    /// Die Zahl weiß im farbigen Kreis ganz links, dahinter ausgeschrieben, was offen ist (Stefan, 26.12.2026, 09:54).
     private func countButton(_ c: CountTile) -> some View {
         Button { Haptics.tap(); c.run() } label: {
-            HStack(spacing: 5) {
-                Text(c.title).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(Palette.send).contentTransition(.numericText())
-                Text(c.sub).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+            HStack(spacing: 10) {
+                Text(c.title).font(.pt(15, .heavy)).monospacedDigit().foregroundStyle(Palette.startGlyph).contentTransition(.numericText())
+                    .padding(.horizontal, 8).frame(minWidth: 32, minHeight: 32).background(Palette.action, in: Capsule())
+                Text(c.sub).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).minimumScaleFactor(0.92)
+                Spacer(minLength: 0)
             }
-            .lineLimit(1).padding(.horizontal, 14)
+            .lineLimit(1).padding(.leading, 8).padding(.trailing, 14)
             .frame(maxWidth: .infinity, minHeight: 48)
             .background(Palette.fill, in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(PressStyle())
+        .accessibilityElement(children: .combine)
     }
 
     /// Der nächste Einsatz als ruhige Kachel.
@@ -312,7 +354,11 @@ struct TodayContainer: View {
         let day = e.date == tomorrow ? T("Morgen") : (e.date.flatMap { Fmt.date(fromDayKey: $0) }.map { Fmt.dayShort($0) } ?? "")
         let time = e.startTime ?? ""
         let n = name(e)
-        return Button { Haptics.tap(); onOpen(.entry(e)) } label: {
+        return Button {
+            Haptics.tap()
+            guard !n.isEmpty else { onOpen(.entry(e)); return }
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { selectedSite = n; openNext = true }
+        } label: {
             HStack(spacing: 12) {
                 if !n.isEmpty { SitePhotoBadge(name: n, size: 44) }
                 VStack(alignment: .leading, spacing: 1) {
@@ -351,7 +397,7 @@ struct TodayContainer: View {
         let waiting = state.tasks.filter { $0.stage == .waiting }.count
         let today = state.tasks.filter { $0.date == Fmt.dayKey(Date()) && $0.stage == .accepted }.count
         if isLead, waiting > 0 {
-            out.append(CountTile(id: "aufgaben", title: "\(waiting)", sub: waiting == 1 ? T("Aufgabe zum Abnehmen") : T("Aufgaben zum Abnehmen"), run: { state.homeRoute = .tasks }))
+            out.append(CountTile(id: "aufgaben", title: "\(waiting)", sub: T("zum Abnehmen"), run: { state.homeRoute = .tasks }))
         } else if open == 0, waiting > 0 {
             out.append(CountTile(id: "aufgaben", title: "\(waiting)", sub: waiting == 1 ? T("wartet auf Abnahme") : T("warten auf Abnahme"), run: { state.homeRoute = .tasks }))
         } else if open == 0, today > 0 {
@@ -458,8 +504,10 @@ struct TodayContainer: View {
 
     /// Steht gerade eine Ruhe-Karte mit „Schicht starten" da? Sie trägt „Woanders starten" selbst.
     private var idleCardShown: Bool {
-        guard state.activeShift == nil, !state.needsFirstSite else { return false }
-        if elsewhere != nil { return true }
+        // Die laufende Karte trägt „Ort ändern" selbst im Kopf.
+        if state.activeShift != nil { return true }
+        guard !state.needsFirstSite else { return false }
+        if opened != nil { return true }
         if entries.isEmpty { return fresh.isEmpty && !(endedToday && !again) }
         return entries.contains { current?.id == $0.id && status($0) != .done }
     }
@@ -474,14 +522,17 @@ struct TodayContainer: View {
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
         let day = e.date == tomorrow ? T("morgen") : (e.date.flatMap { Fmt.date(fromDayKey: $0) }.map { Fmt.dayShort($0) } ?? "")
         return Button { Haptics.tap(); onOpen(.entry(e)) } label: {
-            HStack(spacing: 9) {
-                Text(T("Danach")).font(.pt(14, .bold)).foregroundStyle(Palette.soft).fixedSize()
-                Text(name(e)).font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
-                Text([day, e.startTime ?? ""].filter { !$0.isEmpty }.joined(separator: " ")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
+            HStack(spacing: 12) {
+                SitePhotoBadge(name: name(e), size: 40)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(T("Danach") + ", " + [day, e.startTime ?? ""].filter { !$0.isEmpty }.joined(separator: " ")).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft)
+                    Text(name(e)).font(Typo.strong).foregroundStyle(Palette.ink)
+                }
+                .lineLimit(1)
                 Spacer(minLength: 4)
-                Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.soft)
+                Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
             }
-            .padding(.leading, 14).padding(.trailing, 12).frame(minHeight: 44)
+            .padding(.leading, 12).padding(.trailing, 16).padding(.vertical, 8)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -496,21 +547,18 @@ struct TodayContainer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if !(allDone && !todayDone.isEmpty) { header }
+            if allDone, let own = opened { openedCard(own) }
             // Alles erledigt (Stefan, 23.12.2026): der Kopf sagt es schon, hier steht, was heute gelaufen ist.
             if allDone { doneCard }
             // Im Erledigt-Zustand stehen die Schichten schon in der Karte darüber.
             ForEach(allDone ? [] : ended) { s in endedRow(s) }
             if looseShift && !entries.isEmpty {
                 ShiftCard(shift: state.activeShift, next: nil, more: 0, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
-                          onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd)
+                          onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd, onPlace: onPlace)
                     .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                     .onTapGesture { onOpen(.active) }
             }
-            if let own = elsewhere {
-                ShiftCard(shift: nil, overview: isLead ? overview : [], chosen: own, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
-                          onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd, onPlace: onPlace)
-                    .transition(.asymmetric(insertion: .scale(scale: 0.96).combined(with: .opacity), removal: .opacity))
-            }
+            if !allDone, let own = elsewhere { openedCard(own) }
             // Ohne ein einziges Objekt gibt es hier nichts zu starten.
             ForEach(state.needsFirstSite ? [] : entries) { e in
                 let st = status(e)
@@ -524,7 +572,7 @@ struct TodayContainer: View {
                         selectedSite: $selectedSite,
                         busy: state.busyShift,
                         onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd,
-                        onPlace: state.activeShift == nil ? onPlace : nil
+                        onPlace: onPlace
                     )
                     .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                     .onTapGesture {
@@ -542,6 +590,9 @@ struct TodayContainer: View {
             } else if entries.isEmpty, let s = fresh.first {
                 freshCard(s)
                 ForEach(fresh.dropFirst().prefix(2)) { freshRow($0) }
+            } else if entries.isEmpty, allDone, onPlace != nil, !state.sites.isEmpty {
+                // „Noch eine Schicht starten" steht schon in der Tageskarte.
+                EmptyView()
             } else if entries.isEmpty && state.activeShift == nil && endedToday && !again {
                 Button { Haptics.tap(); selectedSite = nil; withAnimation(.schifta) { again = true } } label: {
                     HStack(spacing: 10) {
@@ -554,7 +605,7 @@ struct TodayContainer: View {
                 .buttonStyle(PressStyle())
             } else if entries.isEmpty {
                 ShiftCard(shift: state.activeShift, next: nil, more: 0, overview: isLead ? overview : [], sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
-                          onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd, onPlace: state.activeShift == nil ? onPlace : nil)
+                          onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd, onPlace: onPlace)
                     .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                     .onTapGesture { onOpen(state.activeShift != nil ? .active : .idle) }
             }
@@ -601,6 +652,9 @@ struct TodayContainer: View {
         }
         .onChange(of: current?.id) { _, _ in if let c = current, state.activeShift == nil { selectedSite = name(c) } }
         .onAppear { if let c = current, state.activeShift == nil, selectedSite == nil { selectedSite = name(c) } }
+        #if DEBUG
+        .task { if Szenen.aktiv == 11, let e = after { selectedSite = name(e); openNext = true } }
+        #endif
         // Kein zweites Blatt nach dem Schichtende: die Bestätigung und der Hinweis oben reichen.
         .animation(.schifta, value: current?.id)
         .animation(.schifta, value: doneCount)
@@ -615,32 +669,33 @@ struct TodayContainer: View {
         .animation(.spring(response: 0.55, dampingFraction: 0.82), value: ended.map(\.id))
         .onReceive(tick) { now = $0 }
         .onChange(of: state.activeShift?.id) { _, id in
-            now = Date(); again = false
+            now = Date(); again = false; openNext = false
             // Nach dem Ende steht wieder der Plan da, nicht das zuletzt gewählte Objekt.
             if id == nil { selectedSite = current.map { name($0) } }
         }
-        .animation(.schifta, value: elsewhere)
+        .animation(.spring(response: 0.5, dampingFraction: 0.86), value: opened)
+        .onChange(of: opened) { _, now in if now != nil, allDone { onReveal() } }
     }
 
     /// Beendete Schicht, zusammengefahren: Name, „Abgeschlossen" und die Uhrzeit.
     private func endedRow(_ s: Shift) -> some View {
         let n = (s.label ?? "").isEmpty ? T("Schicht") : (s.label ?? "")
-        let c = siteColors.color(for: n)
         return Button { state.homeRoute = .hours } label: {
             HStack(spacing: 12) {
-                Image(systemName: "checkmark").font(.mark(17, .heavy)).foregroundStyle(.white)
-                    .frame(width: 42, height: 42).background(c, in: Circle())
+                SitePhotoBadge(name: n, size: 40)
+                    .overlay(alignment: .bottomTrailing) {
+                        Image(systemName: "checkmark").font(.mark(10, .heavy)).foregroundStyle(.white)
+                            .frame(width: 20, height: 20).background(Palette.action, in: Circle()).offset(x: 5, y: 5)
+                    }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    Text(T("Abgeschlossen")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                    Text(T("Erledigt") + ", " + span(s)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                 }
-                Spacer(minLength: 8)
-                Text(span(s)).font(.pt(15, .bold)).monospacedDigit().foregroundStyle(Palette.ink)
-                    .lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 0)
             }
-            .padding(.leading, 11).padding(.trailing, 18).padding(.vertical, 10)
-            .background(c.opacity(0.12), in: Capsule())
-            .contentShape(Capsule())
+            .padding(.leading, 12).padding(.trailing, 18).padding(.vertical, 11)
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
         .transition(.asymmetric(insertion: .scale(scale: 1.04, anchor: .top).combined(with: .opacity),
@@ -654,7 +709,6 @@ struct TodayContainer: View {
     /// Kompakte Zeile je Objekt in seiner Farbe; Tipp wählt es (die Play-Karte klappt dort auf).
     private func row(_ e: ScheduleEntry, _ st: Status) -> some View {
         let n = name(e)
-        let c = siteColors.color(for: n)
         return HStack(spacing: 8) { Button {
             guard state.activeShift == nil, st != .done else { onOpen(.entry(e)); return }
             Haptics.tap()
@@ -668,16 +722,14 @@ struct TodayContainer: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 7) {
                         Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                        if isNew(e) { Text(T("Neu")).font(.pt(14, .heavy)).foregroundStyle(.white).padding(.horizontal, 9).padding(.vertical, 2).background(c, in: Capsule()).fixedSize() }
+                        if st == .open, e.isNow(now) { NowTag() }
+                        if isNew(e) { Text(T("Neu")).font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 9).padding(.vertical, 2).background(Palette.action, in: Capsule()).fixedSize() }
                     }
                     if st == .done {
                         Text(T("Abgeschlossen · an die Leitung gemeldet")).font(.pt(14, .semibold)).foregroundStyle(Palette.live).lineLimit(1)
                     } else {
-                        // Zeit zuerst, dann die Adresse: so hat der Name die ganze Zeile und wird nicht zu „Praxis Dr…." (23.12.2026).
-                        let line = state.site(forEntry: e)?.addressLine ?? ""
-                        (Text(e.timeRange).font(.pt(15, .bold)).monospacedDigit().foregroundColor(Palette.ink)
-                            + Text(line.isEmpty ? "" : " · " + line).font(Typo.small).foregroundColor(Palette.soft))
-                            .lineLimit(1)
+                        // Nur die Zeit: eine abgeschnittene Adresse hilft niemandem, sie steht nach dem Antippen in der Karte (26.12.2026).
+                        Text(e.timeRange.isEmpty ? "" : T("%@ Uhr", e.timeRange)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
                     }
                 }
                 .layoutPriority(1)
@@ -698,16 +750,15 @@ struct TodayContainer: View {
                 selectedSite = n
                 DispatchQueue.main.async { onStart() }
             } label: {
-                Image(systemName: "play.fill").font(.mark(14, .heavy)).foregroundStyle(.white)
-                    .frame(width: 40, height: 40).background(c, in: Circle())
+                Image(systemName: "play.fill").font(.mark(14, .heavy)).foregroundStyle(Palette.smallKeyGlyph)
+                    .frame(width: 40, height: 40).background(Palette.smallKey, in: Circle())
             }
             .buttonStyle(PressStyle()).disabled(state.busyShift)
             .accessibilityLabel(T("%@ starten", n))
         }
         }
             .padding(.horizontal, 12).padding(.vertical, 11)
-            .background(c.opacity(st == .done ? 0.06 : 0.11), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(c.opacity(st == .done ? 0 : 0.25), lineWidth: 1))
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             .opacity(st == .done ? 0.8 : 1)
     }
 

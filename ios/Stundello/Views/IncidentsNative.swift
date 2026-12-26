@@ -124,6 +124,7 @@ struct IncidentReportSheet: View {
     @State private var insurance = ""
     @State private var photos: [String] = []
     @State private var pick: [PhotosPickerItem] = []
+    @State private var hearing = false
     @State private var busy = false
     @State private var error: String?
     private struct Ok: Decodable {}
@@ -132,8 +133,21 @@ struct IncidentReportSheet: View {
     private var injured: Bool { kind != "beinahe" }
 
     var body: some View {
-        FormSheet(title: T("Unfall melden"), button: T("Melden"), ready: ready, busy: busy, error: error, go: send) {
+        FormSheet(title: T("Unfall melden"), button: T("Melden"), ready: ready, busy: busy, error: error, quiet: hearing, go: send) {
             Text(T("Bei einem Notfall zuerst die 112 rufen. Danach meldest du es hier.")).font(Typo.body).foregroundStyle(Palette.soft)
+            NelloFill(topic: "unfall", hint: T("Um 8 in der Praxis auf der nassen Treppe ausgerutscht, Handgelenk verstaucht, Kerstin war dabei"), live: $hearing, known: { site.isEmpty ? [:] : ["siteName": site] }) { f in
+                if let k = f.words("kind") { kind = k }
+                if let t = f.words("occurredAt").flatMap({ ISODate.parse($0) }), t <= Date() { when = t }
+                if let n = f.words("siteName") { site = n }
+                if let x = f.words("place") { place = x }
+                if let x = f.words("description") { what = x }
+                if let x = f.words("injury") { injury = x }
+                if let x = f.words("severity") { severity = x }
+                if let x = f.words("care") { care = x }
+                if let x = f.words("careName") { careName = x }
+                if let x = f.yes("unfit") { unfit = x }
+                if let x = f.words("witnesses") { witnesses = x }
+            }
             block(T("Art")) { WrapRow(spacing: 8) { ForEach(Incident.kinds, id: \.self) { k in PickChip(Incident.kind(k), on: kind == k) { kind = k } } } }
             block(T("Wann")) { DatePicker("", selection: $when, in: ...Date(), displayedComponents: [.date, .hourAndMinute]).labelsHidden().tint(Palette.ink) }
             block(T("Objekt")) {

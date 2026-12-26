@@ -100,7 +100,7 @@ export function useSpeechInput(opts: {
       rec.onerror = (e) => {
         const code = e?.error || "";
         if (code === "not-allowed" || code === "service-not-allowed") {
-          setError("Mikrofon ist blockiert — bitte im Browser erlauben und noch einmal tippen.");
+          setError("Das Mikrofon ist gesperrt. Erlaub es im Browser oder tipp einfach.");
         } else if (code === "no-speech") {
           setError("Nichts gehört — bitte noch einmal sprechen.");
         } else if (code === "audio-capture") {

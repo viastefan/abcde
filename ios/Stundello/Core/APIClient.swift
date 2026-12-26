@@ -121,6 +121,14 @@ final class APIClient {
     /// Rohdaten einer Anfrage; wirft bei jedem Status außerhalb 2xx.
     func raw(_ method: String, _ path: String, query: [String: String] = [:], body: [String: Any]? = nil, timeout: TimeInterval? = nil) async throws -> (Data, HTTPURLResponse) {
         var request = try makeRequest(method, path, query: query, body: body)
+        #if DEBUG
+        // Offene Szene (Views/Szenen.swift): Beispiel-Antworten vom Gerät, sonst nichts. Keine Anfrage verlässt die App.
+        if let nr = Szenen.aktiv {
+            guard let data = Szenen.antwort(nr, method, path, query), let url = request.url,
+                  let ok = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil) else { throw APIError.transport }
+            return (data, ok)
+        }
+        #endif
         if let timeout { request.timeoutInterval = timeout }
         let data: Data
         let response: URLResponse
@@ -151,6 +159,9 @@ final class APIClient {
         let (data, _) = try await raw(method, path, query: query, body: body)
         do {
             let value = try decoder.decode(T.self, from: data)
+            #if DEBUG
+            if Szenen.aktiv != nil { return value }
+            #endif
             if let cacheKey { ResponseCache.write(data, key: cacheKey) }
             return value
         } catch {

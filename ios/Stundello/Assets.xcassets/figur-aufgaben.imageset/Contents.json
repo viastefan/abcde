@@ -1,0 +1,24 @@
+{
+  "images": [
+    {
+      "filename": "aufgaben.png",
+      "idiom": "universal",
+      "scale": "3x"
+    },
+    {
+      "filename": "aufgaben-nacht.png",
+      "idiom": "universal",
+      "scale": "3x",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

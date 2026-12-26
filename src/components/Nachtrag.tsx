@@ -5,6 +5,7 @@ import type { TimeCorrection } from "@/lib/types";
 import Sheet from "./Sheet";
 import { TimeInput } from "./TimeField";
 import { useT } from "@/lib/i18n/client";
+import NelloFill, { str } from "./NelloFill";
 
 type TFn = (key: string, vars?: Record<string, string | number>) => string;
 
@@ -212,6 +213,12 @@ export default function Nachtrag({ className = "" }: { className?: string }) {
             </p>
           </div>
           <div className="nts-body flex flex-col gap-3.5">
+          <NelloFill topic="nachtrag" example={tr("nf.exTime")} known={form.label.trim() ? { siteName: form.label.trim() } : undefined}
+            onFields={(f) => {
+              const why = str(f, "reason");
+              setForm((x) => ({ ...x, date: str(f, "date") || x.date, startTime: str(f, "startTime") || x.startTime, endTime: str(f, "endTime") || x.endTime, breakMinutes: typeof f.breakMinutes === "number" ? f.breakMinutes : x.breakMinutes, label: str(f, "siteName") || x.label, reason: why || x.reason }));
+              if (why) setReasonKey(REASONS.find((r) => tr(`nachtrag.r.${r}`) === why) || "own");
+            }} />
           {/* Stefan, 13.12.2026: „nicht so viele Tags, wenn dann Dropdown
               nativ von iOS". Eine ruhige Zeilen-Gruppe; jede Wahl öffnet
               das Auswahlrad bzw. Menü des Geräts. */}
@@ -221,7 +228,7 @@ export default function Nachtrag({ className = "" }: { className?: string }) {
               <span className="ntr-v">{dw(form.date)}</span>
               <Chev />
               <select className="ntr-sel" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} aria-label={DAY_WORD[lang] || "Tag"}>
-                {Array.from({ length: 14 }, (_, d) => berlinDate(d)).map((v) => (
+                {[...new Set([...Array.from({ length: 14 }, (_, d) => berlinDate(d)), form.date])].map((v) => (
                   <option key={v} value={v}>{dw(v)}</option>
                 ))}
               </select>
@@ -237,7 +244,7 @@ export default function Nachtrag({ className = "" }: { className?: string }) {
               <span className="ntr-v">{form.breakMinutes === 0 ? tr("nachtrag.noBreak") : `${form.breakMinutes} Min.`}</span>
               <Chev />
               <select className="ntr-sel" value={form.breakMinutes} onChange={(e) => setForm({ ...form, breakMinutes: Number(e.target.value) })} aria-label={tr("shift.pause")}>
-                {PAUSES.map((p) => (
+                {[...new Set([...PAUSES, form.breakMinutes])].sort((a, b) => a - b).map((p) => (
                   <option key={p} value={p}>{p === 0 ? tr("nachtrag.noBreak") : tr("nachtrag.minBreak", { n: p })}</option>
                 ))}
               </select>

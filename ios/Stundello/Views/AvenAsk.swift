@@ -88,13 +88,13 @@ struct AvenAskSheet: View {
 
     private var ideas: [Idea] {
         guard isLead else {
-            return [Idea(icon: "clock.fill", text: T("Wann ist meine nächste Schicht?")),
+            return [Idea(icon: "clock", text: T("Wann ist meine nächste Schicht?")),
                     Idea(icon: "checklist", text: T("Was muss ich heute erledigen?")),
                     Idea(icon: "hourglass", text: T("Wie viele Stunden habe ich diesen Monat?"))]
         }
-        var list = [Idea(icon: "person.2.fill", text: T("Wer arbeitet heute wo?")),
+        var list = [Idea(icon: "person.2", text: T("Wer arbeitet heute wo?")),
                     Idea(icon: "checklist", text: T("Was ist diese Woche offen?")),
-                    Idea(icon: "exclamationmark.circle.fill", text: T("Welche Aufgaben sind überfällig?"))]
+                    Idea(icon: "exclamationmark.circle", text: T("Welche Aufgaben sind überfällig?"))]
         let me = state.me?.email.lowercased()
         if canCreate,
            let person = state.company?.members?.items.first(where: { $0.memberRole != "client" && $0.email.lowercased() != me }),
@@ -227,46 +227,47 @@ struct AvenAskSheet: View {
         }
     }
 
+    /// Ohne Kreis und Schatten: hinter dem Kopf läuft der Inhalt ohnehin weich aus.
     private func roundIcon(_ name: String) -> some View {
-        HeadDisc(name)
+        Image(systemName: name).font(.fixed(17, .bold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).contentShape(Circle())
     }
 
+    /// Ruhig und fast ohne Farbe (Stefan, 26.12.2026, 10:08: „moderner, weniger blau"): die Kugel in Tinte, darunter die Frage
+    /// und die Vorschläge als schlanke Zeilen, damit nie eine Kachel allein in der Reihe steht.
     private var welcome: some View {
-        VStack(spacing: 26) {
-            AvenIris(size: 140, mood: mood).padding(.top, 10)
+        VStack(spacing: 28) {
+            AvenIris(size: 128, mood: mood).padding(.top, 18)
             (Text(state.firstName.isEmpty ? T("Hallo.") : T("Hallo %@.", state.firstName)).foregroundStyle(Palette.ink)
-                + Text("\n" + T("Was soll ich tun?")).foregroundStyle(Palette.soft))
-                .font(.pt(34, .heavy)).tracking(-1).multilineTextAlignment(.center)
+                + Text("\n" + T("Was soll ich tun?")).foregroundStyle(Palette.ink.opacity(0.42)))
+                .font(.pt(28, .heavy)).tracking(-0.8).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 10) {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
-                    ForEach(ideas) { idea in
-                        Button { send(idea.text) } label: {
-                            VStack(alignment: .leading, spacing: 0) {
-                                Image(systemName: idea.icon).font(.mark(20, .bold)).foregroundStyle(Palette.live)
-                                Spacer(minLength: 14)
-                                Text(idea.text).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(3)
-                            }
-                            .padding(16).frame(maxWidth: .infinity, minHeight: 122, alignment: .leading)
-                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            VStack(spacing: 8) {
+                ForEach(ideas) { idea in
+                    Button { Haptics.tap(); send(idea.text) } label: {
+                        HStack(spacing: 13) {
+                            Image(systemName: idea.icon).font(.mark(16, .medium)).foregroundStyle(Palette.ink).frame(width: 22)
+                            Text(idea.text).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2).allowsTightening(true)
+                            Spacer(minLength: 0)
                         }
-                        .buttonStyle(PressStyle())
+                        .padding(.horizontal, 16).padding(.vertical, 8).frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                     }
+                    .buttonStyle(PressStyle())
                 }
                 if isLead {
                     // Umzug gleich hier: alte App, Excel oder Fotos (Stefan, 15.12.2026).
                     Button { Haptics.tap(); moving = Move(files: []) } label: {
-                        HStack(spacing: 14) {
-                            Image("i3d-dokumente").resizable().scaledToFit().frame(width: 40, height: 40)
+                        HStack(spacing: 13) {
+                            Image(systemName: "shippingbox").font(.mark(16, .medium)).foregroundStyle(Palette.ink).frame(width: 22)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(T("Umzug aus anderer App")).font(Typo.strong).foregroundStyle(Palette.ink)
+                                Text(T("Umzug aus anderer App")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
                                 Text(T("Fotos, PDF oder Excel schicken, ich trage alles ein")).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading)
                             }
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                         }
-                        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                        .padding(.horizontal, 16).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -390,10 +391,10 @@ struct AvenAskSheet: View {
                     .accessibilityLabel(thinking ? T("Anhalten") : canSend ? T("Senden") : T("Mit Nello sprechen"))
                 }
             }
-            .padding(8)
-            .modifier(GlassSurface(shape: RoundedRectangle(cornerRadius: 26, style: .continuous)))
+            .padding(6)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
-        .padding(.horizontal, 14).padding(.top, 14).padding(.bottom, 8)
+        .padding(.horizontal, Metrics.pagePadding).padding(.top, 14).padding(.bottom, 8)
         .background {
             LinearGradient(colors: [Palette.paper.opacity(0), Palette.paper.opacity(0.92)], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea(edges: .bottom).allowsHitTesting(false)

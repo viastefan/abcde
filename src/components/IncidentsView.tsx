@@ -15,6 +15,7 @@ import {
 } from "@/lib/types";
 import PageHero from "./PageHero";
 import { EmptyState } from "./UiStates";
+import NelloFill, { str } from "./NelloFill";
 
 /**
  * Unfall melden (Stefan, 17.12.2026): Verletzung oder Beinahe-Unfall mit Fotos und den Angaben, die eine Versicherung braucht.
@@ -180,6 +181,21 @@ export default function IncidentsView() {
       <div className="mt2 unf">
         <div className="mt2-cart">
           <p className="text-[15px] font-semibold text-soft">Bei einem Notfall zuerst die 112 rufen. Danach meldest du es hier.</p>
+          <NelloFill topic="unfall" example="Um 8 in der Praxis auf der nassen Treppe ausgerutscht, Handgelenk verstaucht, Kerstin war dabei" known={site ? { siteName: site } : undefined}
+            onFields={(f) => {
+              if (str(f, "kind")) setKind(str(f, "kind") as IncidentKind);
+              const at = Date.parse(str(f, "occurredAt"));
+              if (Number.isFinite(at) && at <= Date.now()) setWhen(new Date(at - new Date(at).getTimezoneOffset() * 60_000).toISOString().slice(0, 16));
+              if (str(f, "siteName")) setSite(str(f, "siteName"));
+              if (str(f, "place")) setPlace(str(f, "place"));
+              if (str(f, "description")) setWhat(str(f, "description"));
+              if (str(f, "injury")) setInjury(str(f, "injury"));
+              if (str(f, "severity")) setSeverity(str(f, "severity") as IncidentSeverity);
+              if (str(f, "care")) setCare(str(f, "care") as IncidentCare);
+              if (str(f, "careName")) setCareName(str(f, "careName"));
+              if (typeof f.unfit === "boolean") setUnfit(f.unfit);
+              if (str(f, "witnesses")) setWitnesses(str(f, "witnesses"));
+            }} />
           <h3>Art des Vorfalls</h3>
           <div className="nb-chips" role="radiogroup" aria-label="Art">
             {INCIDENT_KINDS.map((k) => (

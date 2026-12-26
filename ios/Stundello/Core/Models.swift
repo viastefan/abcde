@@ -454,6 +454,15 @@ struct JobSite: Decodable, Identifiable, Equatable {
 
     var id: String { name.lowercased() }
 
+    /// Straße und Ort getrennt, für zwei kurze Zeilen statt einer abgeschnittenen.
+    var addressParts: (street: String, town: String)? {
+        let clean = { (v: String?) in (v ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+        let place = [clean(zip), clean(city)].filter { !$0.isEmpty }.joined(separator: " ")
+        if !clean(street).isEmpty { return (clean(street), place) }
+        guard let line = addressLine, !line.isEmpty else { return nil }
+        let cut = line.split(separator: ",", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+        return (cut[0], cut.count > 1 ? cut[1] : "")
+    }
     var addressLine: String? {
         if let address, !address.isEmpty { return address }
         let line2 = [zip, city].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")

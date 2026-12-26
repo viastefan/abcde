@@ -71,7 +71,7 @@ struct SettingsView: View {
 
                     SectionTitle(text: T("Deine Daten")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     if state.lens == .admin {
-                        Card(padding: 8) {
+                        Card(rows: true) {
                             Button { showImport = true } label: {
                                 RowLabel(symbol: "doc.text.fill", title: T("Aus anderer App übernehmen"), showsChevron: true)
                                     .padding(.horizontal, 12)
@@ -81,7 +81,7 @@ struct SettingsView: View {
                     }
                     dataCard
 
-                    Card(padding: 8) {
+                    Card(rows: true) {
                         Button {
                             confirmSignOut = true
                         } label: {
@@ -282,7 +282,7 @@ struct SettingsView: View {
             // „Meine Karte“ ist keine eigene Zeile mehr (Stefan, 19.12.2026): sie steckt im Profil, das sich über die Karte ganz oben öffnet.
             // Wieder als farbige Karte (Stefan, 26.12.2026, 08:58), im Verlauf der App mit warmem Licht.
             NavigationLink { MarketView() } label: { MarketTeaser(lead: state.lens == .admin) }.buttonStyle(PressStyle())
-            Card(padding: 8) {
+            Card(rows: true) {
                 VStack(spacing: 0) {
                     NavigationLink {
                         InboxView()
@@ -338,6 +338,13 @@ struct SettingsView: View {
                             SitesView(embedded: true)
                         } label: {
                             RowLabel(symbol: "building.2.fill", title: T("Objekte"), showsChevron: true)
+                                .padding(.horizontal, 12)
+                        }
+                        // Auch Mitarbeitende tragen über ihre eigene KI ein: mit ihren Rechten, nur für sich (26.12.2026, 10:13).
+                        NavigationLink {
+                            ConnectorsNativeView()
+                        } label: {
+                            RowLabel(symbol: "powerplug.fill", title: T("KI verbinden"), showsChevron: true)
                                 .padding(.horizontal, 12)
                         }
                     }
@@ -409,8 +416,14 @@ struct SettingsView: View {
     }
 
     private var legalCard: some View {
-        Card(padding: 8) {
+        Card(rows: true) {
             VStack(spacing: 0) {
+                #if DEBUG
+                // Nur in der Entwickler-Fassung: jeden Zustand der Heute-Karte ansehen (Views/Szenen.swift).
+                NavigationLink { SzenenListe() } label: {
+                    RowLabel(symbol: "rectangle.stack.fill", title: "Zustände von Heute", showsChevron: true).padding(.horizontal, 12)
+                }
+                #endif
                 Link(destination: AppConfig.privacyURL) {
                     RowLabel(symbol: "hand.raised.fill", title: T("Datenschutz"), showsChevron: true)
                         .padding(.horizontal, 12)
@@ -437,7 +450,7 @@ struct SettingsView: View {
     }
 
     private var dataCard: some View {
-        Card(padding: 8) {
+        Card(rows: true) {
             VStack(alignment: .leading, spacing: 0) {
                 // Schalter und Erklärung stehen auf einer eigenen Seite (Stefan, 26.12.2026, 06:46: „Text raus, Untermenü").
                 NavigationLink { NelloModelPage() } label: {
@@ -567,8 +580,8 @@ struct LocationSettingCard: View {
     }
 
     var body: some View {
-        Card(padding: 16) {
-            VStack(alignment: .leading, spacing: 10) {
+        Card(rows: true) {
+            VStack(alignment: .leading, spacing: 0) {
                 Button {
                     if location.isUndecided { showIntro = true } else { showLocInfo = true }
                 } label: {
@@ -590,7 +603,7 @@ struct LocationSettingCard: View {
                         Text(T("Standort beim Schichtstart verlangen")).font(Typo.row).foregroundStyle(Palette.ink)
                     }
                     .tint(Palette.live)
-                    .padding(.horizontal, 4).padding(.top, 6)
+                    .padding(.vertical, 12)
                     Text(T("Angestellte starten eine Schicht nur mit erlaubtem Standort. Erfasst wird ein Punkt beim Start und einer beim Ende."))
                         .font(Typo.rowSmall)
                         .foregroundStyle(Palette.soft)
@@ -750,23 +763,25 @@ struct DeleteAccountSheet: View {
     }
 }
 
-/// Der Marktplatz in „Mehr": Graublau bis Himmelblau, rechts ein warmes Licht, darüber der Umkreis als feine Ringe.
+/// Der Marktplatz in „Mehr": Verlauf der App mit warmem Licht, rechts der Marktstand in 3D (Stefan, 26.12.2026, 10:11).
 struct MarketTeaser: View {
     let lead: Bool
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var on = false
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("Marktplatz")).font(.pt(22, .heavy)).tracking(-0.4)
+                Text(T("Marktplatz")).font(.pt(22, .heavy)).tracking(-0.4).lineLimit(1)
                 Text(lead ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen."))
                     .font(.pt(15, .medium)).opacity(0.86).fixedSize(horizontal: false, vertical: true)
-                Text(lead ? T("Auftrag einstellen") : T("Aufträge ansehen")).font(.pt(15, .semibold))
+                Text(lead ? T("Auftrag einstellen") : T("Aufträge ansehen")).font(.pt(15, .semibold)).lineLimit(1).allowsTightening(true)
                     .padding(.horizontal, 16).frame(height: 38).background(.white.opacity(0.2), in: Capsule()).padding(.top, 10)
             }
             .foregroundStyle(.white).multilineTextAlignment(.leading)
+            .layoutPriority(1)
             Spacer(minLength: 0)
-            Image("i3d-markt").renderingMode(.template).resizable().scaledToFit().foregroundStyle(.white).frame(width: 74, height: 74)
+            Image("figur-markt").resizable().scaledToFit().frame(width: 136)
+                .padding(.trailing, -8)
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -777,10 +792,6 @@ struct MarketTeaser: View {
                     RadialGradient(colors: [Color(hex: 0xF3D9A6).opacity(0.55), Color(hex: 0xF3D9A6).opacity(0)], center: .center, startRadius: 0, endRadius: g.size.width * 0.34)
                         .frame(width: g.size.width * 0.68, height: g.size.width * 0.68)
                         .position(x: g.size.width * (on ? 0.98 : 0.8), y: g.size.height * (on ? 0.95 : 0.1))
-                    ForEach(1..<4, id: \.self) { i in
-                        Circle().strokeBorder(.white.opacity(0.13), lineWidth: 1.5).frame(width: 86 * CGFloat(i), height: 86 * CGFloat(i))
-                            .position(x: g.size.width - 57, y: g.size.height / 2)
-                    }
                 }
             }
         }

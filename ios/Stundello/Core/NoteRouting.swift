@@ -39,6 +39,7 @@ extension AppState {
         else if k == "report" { noteTarget = .documents }
         else if k == "device.due" { noteTarget = .devices }
         else if k == "room.done" || k == "service.due" || k == "handover.note" { noteTarget = .objects }
+        else if k.hasPrefix("ki.") { noteTarget = .connectors }
         else if k.hasPrefix("market") { selectedTab = 0 }
         else { route(.inbox) }
     }

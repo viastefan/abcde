@@ -2,56 +2,51 @@ import SwiftUI
 
 /// Erster Bildschirm: Anmelden oder die Demo ansehen. Datenschutz und
 /// Impressum sind schon hier erreichbar.
+/// Der erste Bildschirm (Stefan, 26.12.2026, 10:23): ganz ruhig. Klein das S, darunter zwei Zeilen, unten eine Taste.
+/// Die Demo und die Rechtstexte bleiben erreichbar, treten aber zurück.
 struct WelcomeView: View {
     @EnvironmentObject private var state: AppState
     @State private var showLogin = false
     @State private var showDemoChoice = false
     @State private var demoLoading = false
 
-    /// 0 = noch unter dem Startbild, 1 = das S malt sich, 2 = der Satz kommt, 3 = die Knöpfe.
+    /// 0 = noch unter dem Startbild, 1 = das S, 2 = die zwei Zeilen, 3 = die Tasten.
     @State private var stage = 0
     @Environment(\.accessibilityReduceMotion) private var calm
     @Environment(\.colorScheme) private var scheme
 
-    private var words: [String] { T("Schichten, die einfach laufen.").split(separator: " ").map(String.init) }
-
     var body: some View {
         GeometryReader { geo in
-            let mark = min(geo.size.width * 0.5, geo.size.height * 0.3)
-            VStack(spacing: 0) {
-                // Das S malt sich groß in einem Zug (Stefan, 17.12.2026), darunter der Satz.
-                Color.clear
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .overlay {
-                        if stage > 0 {
-                            // Das Glas-Zeichen aus dem Ladebild, mit dem Licht, das hindurchläuft (Stefan, 26.12.2026, 06:26).
-                            GlowingMark(dark: scheme == .dark, calm: calm, height: mark)
-                                .shadow(color: Color(hex: 0x0A3FB0).opacity(scheme == .dark ? 0 : 0.16), radius: 30, y: 20)
-                                .transition(.opacity.combined(with: .scale(scale: 0.94)))
-                        }
-                    }
-                sentence
-                VStack(spacing: 14) {
-                    PrimaryButton(title: T("Anmelden"), solid: true) { showLogin = true }
-                    QuietButton(title: T("Demo ansehen"), isLoading: demoLoading) { showDemoChoice = true }
-                    HStack(spacing: 24) {
-                        Link(T("Datenschutz"), destination: AppConfig.privacyURL).frame(minHeight: 44)
-                        Link(T("Impressum"), destination: AppConfig.imprintURL).frame(minHeight: 44)
-                    }
-                    .font(Typo.small)
-                    .foregroundStyle(Palette.soft)
+            VStack(alignment: .leading, spacing: 0) {
+                Color.clear.frame(height: geo.size.height * 0.36)
+                GlowingMark(dark: scheme == .dark, calm: calm, height: 38)
+                    .opacity(stage >= 1 ? 1 : 0).scaleEffect(stage >= 1 ? 1 : 0.86, anchor: .leading)
+                VStack(alignment: .leading, spacing: 2) {
+                    line(T("Willkommen bei Stundello"), Palette.ink, 0)
+                    line(T("Schichten, die einfach laufen."), Palette.soft, 1)
                 }
-                .padding(.top, 30)
-                .opacity(stage >= 3 ? 1 : 0).offset(y: stage >= 3 ? 0 : 44)
+                .padding(.top, 22)
+                .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 24)
+                VStack(spacing: 6) {
+                    PrimaryButton(title: T("Weiter"), solid: true) { showLogin = true }
+                    Button { Haptics.tap(); showDemoChoice = true } label: {
+                        Group { if demoLoading { ProgressView().tint(Palette.ink) } else { Text(T("Demo ansehen")).font(Typo.strong).foregroundStyle(Palette.ink) } }
+                            .frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle()).disabled(demoLoading)
+                    legal.padding(.top, 4)
+                }
+                .opacity(stage >= 3 ? 1 : 0).offset(y: stage >= 3 ? 0 : 24)
             }
-            .padding(.horizontal, Metrics.pagePadding)
-            .padding(.bottom, 6)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 10)
         }
-        // Oben ein ruhiger Film aus Licht in den Markenfarben, der nach unten in den Grund verblasst (Stefan, 19.12.2026).
+        // Nur ein Hauch Licht in den Markenfarben hinter der ruhigen Fläche.
         .background(alignment: .top) {
             WelcomeFilm()
                 .frame(height: UIScreen.main.bounds.height * 0.68)
-                .opacity(stage > 0 ? 1 : 0)
+                .opacity(stage > 0 ? 0.42 : 0)
                 .animation(.easeOut(duration: 1.4), value: stage > 0)
                 .ignoresSafeArea()
         }
@@ -70,40 +65,36 @@ struct WelcomeView: View {
         }
     }
 
-    /// Ein Satz, Wort für Wort aus der Unschärfe. Der Platz steht von Anfang an fest.
-    private var sentence: some View {
-        WrapRow(spacing: 11, rows: -4) {
-            ForEach(Array(words.enumerated()), id: \.offset) { i, w in
-                Text(w).font(.pt(46, .heavy)).tracking(-1.6).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
-                    .blur(radius: stage >= 2 ? 0 : 14)
-                    .opacity(stage >= 2 ? 1 : 0)
-                    .offset(y: stage >= 2 ? 0 : 34)
-                    .animation(calm ? nil : .spring(response: 0.7, dampingFraction: 0.82).delay(Double(i) * 0.13), value: stage >= 2)
-            }
+    private func line(_ text: String, _ tone: Color, _ i: Int) -> some View {
+        Text(text).font(.pt(28, .medium)).tracking(-0.7).foregroundStyle(tone).lineLimit(1).minimumScaleFactor(0.75)
+            .blur(radius: stage >= 2 || calm ? 0 : 10)
+            .opacity(stage >= 2 ? 1 : 0)
+            .offset(y: stage >= 2 || calm ? 0 : 16)
+            .animation(calm ? nil : .spring(response: 0.7, dampingFraction: 0.86).delay(Double(i) * 0.14), value: stage >= 2)
+    }
+
+    /// Eine leise Zeile, die Links darin kräftiger.
+    private var legal: some View {
+        HStack(spacing: 18) {
+            Link(T("AGB"), destination: AppConfig.termsURL).frame(minHeight: 40)
+            Link(T("Datenschutz"), destination: AppConfig.privacyURL).frame(minHeight: 40)
+            Link(T("Impressum"), destination: AppConfig.imprintURL).frame(minHeight: 40)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("Schichten, die einfach laufen."))
-        .accessibilityAddTraits(.isHeader)
+        .font(Typo.small).foregroundStyle(Palette.soft)
+        .frame(maxWidth: .infinity)
     }
 
     private func perform() async {
         guard stage == 0 else { return }
         if calm { stage = 3; return }
         // Kurz warten, bis sich das Startbild geöffnet hat.
-        try? await Task.sleep(nanoseconds: 750_000_000)
-        stage = 1
-        for i in 0..<9 {
-            Haptics.tick(0.26 + 0.07 * CGFloat(i))
-            try? await Task.sleep(nanoseconds: 120_000_000)
-        }
-        Haptics.firm()
+        try? await Task.sleep(nanoseconds: 650_000_000)
+        withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) { stage = 1 }
+        Haptics.tick(0.4)
+        try? await Task.sleep(nanoseconds: 320_000_000)
         stage = 2
-        for _ in words {
-            try? await Task.sleep(nanoseconds: 130_000_000)
-            Haptics.tick(0.3)
-        }
-        withAnimation(.spring(response: 0.6, dampingFraction: 0.86)) { stage = 3 }
+        try? await Task.sleep(nanoseconds: 420_000_000)
+        withAnimation(.spring(response: 0.6, dampingFraction: 0.88)) { stage = 3 }
     }
 
     private func startDemo(asWorker: Bool) {
