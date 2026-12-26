@@ -13,6 +13,8 @@ struct SwipeDeck<Item: Identifiable, Face: View>: View {
     @State private var drag: CGSize = .zero
     @State private var armed = false
     @State private var flying = false
+    /// Bricht das System die Geste ab, kommt kein `onEnded`: dann federt die Karte hierüber zurück.
+    @GestureState private var held = false
     private let reach: CGFloat = 120
 
     init(items: [Item], right: String, left: String, onRight: @escaping (Item) -> Void, onLeft: @escaping (Item) -> Void, @ViewBuilder card: @escaping (Item) -> Face) {
@@ -43,6 +45,14 @@ struct SwipeDeck<Item: Identifiable, Face: View>: View {
             }
         }
         .padding(.bottom, 26)
+        .onChange(of: held) { _, now in
+            guard !now else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) {
+                guard !held, !flying, drag != .zero else { return }
+                armed = false
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) { drag = .zero }
+            }
+        }
         .sensoryFeedback(.impact(weight: .medium), trigger: armed) { _, now in now }
     }
 
@@ -56,6 +66,7 @@ struct SwipeDeck<Item: Identifiable, Face: View>: View {
 
     private func swipe(_ item: Item) -> some Gesture {
         DragGesture(minimumDistance: 18)
+            .updating($held) { _, on, _ in on = true }
             .onChanged { v in
                 // Senkrecht scrollt die Seite.
                 guard abs(v.translation.width) > abs(v.translation.height) * 0.8 || drag != .zero else { return }

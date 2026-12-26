@@ -106,7 +106,7 @@ struct ApprovalsView: View {
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 12) {
-                    Avatar(name: r.userName, size: 46, email: r.userEmail, live: false)
+                    Avatar(name: r.userName, size: 46, email: r.userEmail, live: false).environment(\.colorScheme, .light)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(r.userName).font(.pt(17, .semibold)).lineLimit(1)
                         Text(name.isEmpty ? T("Ohne Objekt") : name).font(.pt(15, .medium)).opacity(0.86).lineLimit(1)

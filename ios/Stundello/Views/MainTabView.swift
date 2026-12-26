@@ -188,12 +188,14 @@ struct FlatTabBar: View {
     let items: [Item]
     /// Wo der Finger gerade ist und welches Zeichen darunter liegt. Der Reiter selbst wechselt erst beim Loslassen: vorher baute
     /// jede Zwischenstation ihre ganze Seite auf, und das Wischen ruckelte (Stefan, 26.12.2026, 12:07).
-    @State private var finger: CGFloat?
-    @State private var hover: Int?
+    /// `GestureState` fällt von selbst zurück, auch wenn das System die Geste abbricht (Rand wischen, Anruf, Seitenwechsel). Vorher blieb die
+    /// Kapsel dann zwischen zwei Zeichen stehen und der falsche Reiter sah gewählt aus (Stefan, 26.12.2026, 15:22).
+    @GestureState private var finger: CGFloat?
 
     var body: some View {
         let compact = bar.compact
         let wide: CGFloat = compact ? 52 : 58, high: CGFloat = compact ? 38 : 44, step = wide + 4
+        let hover = finger.map { min(max(Int($0 / step), 0), items.count - 1) }
         let at = hover ?? items.firstIndex { $0.id == state.selectedTab } ?? 0
         let x = finger.map { min(max($0 - wide / 2, 0), step * CGFloat(items.count - 1)) } ?? step * CGFloat(at)
         // Schmaler und mittig, wie bei Claude (Stefan, 25.12.2026, 17:49): die Zeichen stehen enger beieinander und sind einen Hauch kleiner.
@@ -216,7 +218,7 @@ struct FlatTabBar: View {
                                     .foregroundStyle(Palette.startGlyph).lineLimit(1).fixedSize()
                                     .padding(.horizontal, 5).frame(minWidth: 20, minHeight: 20).background(Palette.action, in: Capsule())
                                     .alignmentGuide(.trailing) { $0[HorizontalAlignment.center] }
-                                    .offset(x: 3, y: -8)
+                                    .offset(x: 7, y: -9)
                                     .transition(.scale.combined(with: .opacity))
                             }
                         }
@@ -239,15 +241,11 @@ struct FlatTabBar: View {
                 .allowsHitTesting(false)
         }
         .coordinateSpace(name: "leiste")
+        .onChange(of: hover) { old, now in if let old, let now, old != now { Haptics.select() } }
         .simultaneousGesture(DragGesture(minimumDistance: 8, coordinateSpace: .named("leiste"))
-            .onChanged { v in
-                finger = v.location.x
-                let i = min(max(Int(v.location.x / step), 0), items.count - 1)
-                if i != at { Haptics.select(); hover = i }
-            }
+            .updating($finger) { v, spot, _ in spot = v.location.x }
             .onEnded { v in
                 let i = min(max(Int(v.location.x / step), 0), items.count - 1)
-                finger = nil; hover = nil
                 if items.indices.contains(i), state.selectedTab != items[i].id { bar.compact = false; state.selectedTab = items[i].id }
             })
         .animation(.snappy(duration: 0.28), value: items.map(\.badge))
