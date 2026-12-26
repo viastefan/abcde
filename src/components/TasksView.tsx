@@ -7,7 +7,7 @@ import { taskProgress, type Task, type TaskArea } from "@/lib/types";
 import type { TaskExplain } from "@/lib/taskexplain";
 import { TaskIcon, taskIconColor, taskIconTint } from "@/lib/taskicons";
 import AreaSheet, { type Viewer } from "./AreaSheet";
-import TaskCheckRow, { taskMeta } from "./TaskCheckRow";
+import TaskCheckRow, { dayWord, isOverdue, taskMeta } from "./TaskCheckRow";
 import { useTaskChecks } from "@/lib/taskcheck";
 import { useT } from "@/lib/i18n/client";
 
@@ -296,6 +296,7 @@ function TaskListRow({
   defaultOpen = false,
   index = 0,
   hideSite = false,
+  overdueAs,
 }: {
   task: Task & { explain?: TaskExplain };
   today: string;
@@ -304,6 +305,7 @@ function TaskListRow({
   defaultOpen?: boolean;
   index?: number;
   hideSite?: boolean;
+  overdueAs?: "full" | "day" | "none";
 }) {
   const { t, locale } = useT();
   const [open, setOpen] = useState(defaultOpen);
@@ -311,7 +313,7 @@ function TaskListRow({
     <li className="task-row-in" style={{ animationDelay: `${index * 45}ms` }}>
       <TaskCheckRow
         task={task}
-        meta={taskMeta(task, today, { t, locale, hideSite })}
+        meta={taskMeta(task, today, { t, locale, hideSite, overdueAs })}
         open={open}
         onOpen={() => setOpen((v) => !v)}
         trailing={
@@ -338,6 +340,31 @@ function TaskListRow({
         </div>
       </div>
     </li>
+  );
+}
+
+/**
+ * Zeilen eines Objekts. Überfälliges steht in EINEM gekennzeichneten Block (Stefan, 26.12.2026), „Überfällig seit …"
+ * einmal im Kopf statt in jeder Zeile; liegen die Tage auseinander, nennt die Zeile nur noch ihren Tag.
+ */
+function SiteTaskRows({ tasks, today, viewer, onChanged }: { tasks: (Task & { explain?: TaskExplain })[]; today: string; viewer?: Viewer; onChanged: () => Promise<void> | void }) {
+  const { t, locale } = useT();
+  const late = tasks.filter((x) => isOverdue(x, today));
+  const rest = tasks.filter((x) => !isOverdue(x, today));
+  const lateDay = late.length > 0 && late.every((x) => x.date === late[0].date) ? late[0].date : "";
+  return (
+    <>
+      {late.length > 0 && (
+        <div className="tb2-late is-in" role="group" aria-label={t("task.overdue")}>
+          <p className="tb2-late-h">
+            <b>{t("task.overdue")}</b>
+            {lateDay && <span>{t("task.sinceDay", { day: dayWord(lateDay, today, t, locale) })}</span>}
+          </p>
+          <ul>{late.map((x, i) => <TaskListRow key={x.id} task={x} today={today} onChanged={onChanged} index={i} viewer={viewer} hideSite overdueAs={lateDay ? "none" : "day"} />)}</ul>
+        </div>
+      )}
+      {rest.length > 0 && <ul>{rest.map((x, i) => <TaskListRow key={x.id} task={x} today={today} onChanged={onChanged} index={late.length + i} viewer={viewer} hideSite />)}</ul>}
+    </>
   );
 }
 
@@ -461,14 +488,14 @@ export default function TasksView({
       {groups.length === 1 ? (
         <div className="tv-one">
           <TaskSiteHead g={groups[0]} />
-          <ul>{groups[0].tasks.map((t, i) => <TaskListRow key={t.id} task={t} today={today} onChanged={load} index={i} viewer={viewer} hideSite />)}</ul>
+          <SiteTaskRows tasks={groups[0].tasks} today={today} viewer={viewer} onChanged={load} />
         </div>
       ) : (
         <div className="tv-grid">
           {groups.map((g, gi) => (
             <section key={g.name} className="tv-card task-row-in" style={{ animationDelay: `${gi * 60}ms` }}>
               <TaskSiteHead g={g} />
-              <ul>{g.tasks.map((t, i) => <TaskListRow key={t.id} task={t} today={today} onChanged={load} index={i} viewer={viewer} hideSite />)}</ul>
+              <SiteTaskRows tasks={g.tasks} today={today} viewer={viewer} onChanged={load} />
             </section>
           ))}
         </div>

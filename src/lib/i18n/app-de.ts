@@ -1329,6 +1329,8 @@ export const APP_DE: Dict = {
   "task.reopenAria": "{title} wieder öffnen",
   "task.you": "Du",
   "task.overdueSince": "Überfällig seit {day}",
+  "task.overdue": "Überfällig",
+  "task.sinceDay": "seit {day}",
   "task.dayUntil": "{day} bis {time}",
   "task.until": "bis {time}",
   "task.areasOf": "{done} von {total} Bereichen",

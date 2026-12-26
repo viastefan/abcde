@@ -378,6 +378,12 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Code in der Einladungs-Mail (26.12.2026, `lib/invite-code.ts`, `api/invite/[token]/code`): Die Mail an eine Adresse nennt einen 6-stelligen Code, der Knopf trägt ihn hinter der Raute mit. Auf `/einladung/<token>` Name + Code eingeben: Konto anlegen, beitreten, angemeldet. Der Code legt nur NEUE Konten an; bei bestehendem Konto geht ein normaler Anmelde-Code raus. Gespeichert ist nur der Hash in einem eigenen Datensatz, keine Schnittstelle gibt den Code aus (die Leitung kennt den Link, nie den Code). 6 Eingaben je Code, 12 am Tag je Adresse. Jede neue Mail bringt einen neuen Code. Wer `sendInviteLinkMail` ruft, gibt `code: await issueInviteCode(invite)` mit.
 - Die Konnektor-Adresse `/api/mcp` ist für Abrufdienste freigegeben (`robots.ts`) und führt Browser und KI-Chats, die sie nur öffnen, zu `/konnektoren`.
 - Neu ausgestellte Sitzungs-Cookies behalten `sid` und `demo` der alten Sitzung.
+
+## Schrift in der Web-App: eine Staffel (26.12.2026)
+
+- Stärken: Die leichteren Stufen (`--w-N`, Tailwind-Stufen in `html:has(.sb-page)`, globals.css) gelten auf jeder Breite, am Handy wie am Rechner. Überschriften 660, Betontes 560 bis 620, Text 500. `b`/`strong` ist die oberste Stufe, nie „fetter als die Umgebung".
+- Laufweite: `styles/laufweite.css` wird von `scripts/laufweite.py` erzeugt und hängt nur an der Schriftgröße (ab 26 px -.03em, 20 bis 25 px -.025em, 16 bis 19 px -.015em, 13.5 bis 15 px -.01em, darunter 0). Nach Änderungen an Schriftgrößen oder Laufweiten neu laufen lassen. Eine kleinere Zeile in einer großen Überschrift bekommt eine eigene Laufweite, sonst erbt sie die feste Länge der großen.
+- Überfällige Aufgaben stehen in einem gekennzeichneten Block (`.tb2-late`, `TasksBoard`, `SiteTaskRows` in `TasksView`): „Überfällig seit …" einmal im Kopf, nie in jeder Zeile. Namen kommen aus dem Team, sonst als Vorname aus der Adresse (`nameFromEmail`), nie als Adress-Stück.
 - Prüfung: Abschnitt 75 in `scripts/e2e-core-flow.mjs`. Eine neue Route mit Firmendaten bekommt dort einen Abruf in `fremdGets` (fremde Firma) und, wenn sie der Leitung gehört, in `leadGets`.
 
 ## Nichts streichen, Standort im Einsatz (22.12.2026)

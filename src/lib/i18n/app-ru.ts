@@ -1329,6 +1329,8 @@ export const APP_RU: Dict = {
   "task.reopenAria": "Снова открыть {title}",
   "task.you": "Ты",
   "task.overdueSince": "Просрочено с {day}",
+  "task.overdue": "Просрочено",
+  "task.sinceDay": "с {day}",
   "task.dayUntil": "{day} до {time}",
   "task.until": "до {time}",
   "task.areasOf": "{done} из {total} зон",
