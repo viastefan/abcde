@@ -283,6 +283,8 @@ struct ShiftMapPreview: View {
     /// Entfernung zum Objekt unter der Karte („850 m entfernt" oder „Am Objekt", Stefan 23.12.2026).
     /// Gerechnet nur auf dem Gerät, nichts davon geht an den Server. Ohne Standort-Erlaubnis fehlt die Angabe.
     var showsDistance = false
+    /// Der Weg dorthin: kleine Taste neben der Adresse. Ohne Ziel fehlt sie.
+    var onRoute: (() -> Void)? = nil
     @EnvironmentObject private var state: AppState
     @Environment(\.scenePhase) private var scenePhase
     @State private var here: CLLocation?
@@ -322,6 +324,20 @@ struct ShiftMapPreview: View {
         }
     }
 
+    private func routeKey(_ run: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); run() } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "location.north.fill").font(.mark(12, .bold))
+                Text(T("Route")).font(.pt(14, .bold)).lineLimit(1).fixedSize()
+            }
+            .foregroundStyle(Palette.smallKeyGlyph)
+            .padding(.horizontal, 14).frame(height: 36)
+            .background(Palette.smallKey, in: Capsule())
+            .padding(.vertical, 4).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             map(full: false)
@@ -337,21 +353,31 @@ struct ShiftMapPreview: View {
                     .padding(8)
                     .accessibilityLabel(T("Karte vergrößern"))
                 }
-            let dist = distance
-            if site?.addressLine != nil || dist != nil {
-                HStack(spacing: 10) {
-                    if let line = site?.addressLine {
-                        Label(line, systemImage: "mappin.and.ellipse")
-                            .font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
-                    }
-                    Spacer(minLength: 0)
-                    if let dist {
-                        Text(dist.text)
-                            .font(.pt(15, .bold)).monospacedDigit()
+                // Wie weit es ist, steht auf der Karte selbst.
+                .overlay(alignment: .topLeading) {
+                    if let dist = distance {
+                        Text(dist.text).font(.pt(14, .bold)).monospacedDigit().lineLimit(1)
                             .foregroundStyle(dist.there ? Palette.link : Palette.ink)
-                            .lineLimit(1).fixedSize().layoutPriority(1)
+                            .padding(.horizontal, 12).frame(height: 34)
+                            .background(Palette.surface, in: Capsule())
+                            .padding(8)
+                            .transition(.opacity)
                     }
                 }
+            // Straße und Ort in zwei Zeilen, nie abgeschnitten (Stefan, 26.12.2026, 10:16: „Altstadt 12, 840…"), rechts die Route.
+            if let parts = site?.addressParts {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(parts.street).font(.pt(16, .bold)).foregroundStyle(Palette.ink)
+                        if !parts.town.isEmpty { Text(parts.town).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    Spacer(minLength: 0)
+                    if let onRoute { routeKey(onRoute) }
+                }
+                .padding(.top, 6)
+            } else if let onRoute {
+                HStack { Spacer(minLength: 0); routeKey(onRoute) }.padding(.top, 6)
             }
         }
         .onReceive(state.location.$here) { here = $0 }

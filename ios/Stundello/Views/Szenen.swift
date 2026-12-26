@@ -1,0 +1,208 @@
+#if DEBUG
+import SwiftUI
+
+// Alle Zustände der Karte auf „Heute" (Stefan, 26.12.2026, 10:17: „Mach mal von jedem Szenario in dieser Box einen Screenshot").
+// Nur in der Entwickler-Fassung. Zwei Wege:
+//  · Start mit `-szene 9` (dazu `-dunkel`, `-unten`): der Prüfstand auf GitHub fotografiert so jede Szene.
+//  · In der App: Mehr, „Zustände von Heute": dort lässt sich jede Szene öffnen und bedienen.
+// Alles Beispieldaten auf dem Gerät. Solange eine Szene offen ist, geht keine einzige Anfrage an den Server.
+
+@MainActor
+enum Szenen {
+    struct Szene: Identifiable { let id: Int; let titel: String; let wann: String }
+
+    static let alle: [Szene] = [
+        .init(id: 1, titel: "Nichts geplant", wann: "Heute keine Schicht, auch keine nächste."),
+        .init(id: 2, titel: "Nächste Schicht an einem anderen Tag", wann: "Heute frei, die nächste steht im Plan."),
+        .init(id: 3, titel: "Schicht beginnt bald", wann: "Heute geplant, Beginn in wenigen Stunden."),
+        .init(id: 4, titel: "Mehrere Schichten heute", wann: "Die erste offen, zwei weitere darunter."),
+        .init(id: 5, titel: "Neu eingeteilt", wann: "Die Leitung hat gerade eine zweite Schicht dazugelegt."),
+        .init(id: 6, titel: "Schicht läuft", wann: "Gestartet, die Uhr zählt."),
+        .init(id: 7, titel: "Pause", wann: "Schicht angehalten."),
+        .init(id: 8, titel: "Schicht läuft, nächste danach", wann: "Zweites Objekt am selben Tag wartet."),
+        .init(id: 9, titel: "Eben beendet, nächste offen", wann: "Erste Schicht fertig, zweite ist dran."),
+        .init(id: 10, titel: "Alles erledigt", wann: "Alle Schichten fertig, Aufgaben offen, nächste Schicht bekannt."),
+        .init(id: 11, titel: "Alles erledigt, nächste geöffnet", wann: "Tipp auf „Als Nächstes“."),
+        .init(id: 12, titel: "Alles erledigt, nichts offen", wann: "Keine Aufgaben, keine nächste Schicht."),
+        .init(id: 13, titel: "Ohne Plan gearbeitet", wann: "Frei gestartet und beendet, es war nichts geplant."),
+        .init(id: 14, titel: "Anderes Objekt gewählt", wann: "Über „Ort ändern“ ausgesucht, noch nicht gestartet."),
+        .init(id: 15, titel: "Schicht ohne Objekt", wann: "Läuft, aber ohne Ort."),
+        .init(id: 16, titel: "Leitung: neues Objekt", wann: "Frisch angelegt, noch ohne Schicht."),
+        .init(id: 17, titel: "Leitung: noch kein Objekt", wann: "Ganz am Anfang."),
+        .init(id: 18, titel: "Leitung: Aufgaben zum Abnehmen", wann: "Eigene Schicht fertig, das Team hat abgegeben."),
+    ]
+
+    /// Läuft gerade eine Szene? Dann antwortet `antwort` statt des Servers.
+    nonisolated(unsafe) static var aktiv: Int?
+    /// Vorgewähltes Objekt der Szene.
+    static var wahl: String?
+
+    static var ausStart: Int? {
+        let a = ProcessInfo.processInfo.arguments
+        guard let i = a.firstIndex(of: "-szene"), a.indices.contains(i + 1) else { return nil }
+        return Int(a[i + 1])
+    }
+    static func schalter(_ s: String) -> Bool { ProcessInfo.processInfo.arguments.contains(s) }
+
+    // MARK: Beispieldaten
+
+    private static let praxis = "Praxis Dr. Sommer", buero = "Büro am Stadtpark", kita = "Kita Sonnenhof", hotel = "Hotel Lindenhof"
+    private static func json<T: Decodable>(_ any: Any) -> T { try! JSONDecoder().decode(T.self, from: JSONSerialization.data(withJSONObject: any)) }
+    private static func iso(_ minuten: Int) -> String { ISO8601DateFormatter().string(from: Date().addingTimeInterval(Double(minuten) * 60)) }
+    private static func hm(_ minuten: Int) -> String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "de_DE"); f.dateFormat = "HH:mm"
+        let t = Date().addingTimeInterval(Double(minuten) * 60).timeIntervalSinceReferenceDate
+        return f.string(from: Date(timeIntervalSinceReferenceDate: (t / 1800).rounded() * 1800))
+    }
+    private static func tag(_ plus: Int) -> String { Fmt.dayKey(Calendar.current.date(byAdding: .day, value: plus, to: Date()) ?? Date()) }
+
+    /// Einsatz heute: von/bis in Minuten ab jetzt.
+    private static func heute(_ id: String, _ wo: String, _ von: Int, _ bis: Int, neu: Bool = false) -> [String: Any] {
+        ["id": id, "date": tag(0), "startTime": hm(von), "endTime": hm(bis), "label": wo, "title": wo, "assignedBy": "leitung@beispiel.de", "createdAt": iso(neu ? -20 : -60 * 30)]
+    }
+    private static func spaeter(_ plus: Int, _ wo: String, _ von: String, _ bis: String) -> [String: Any] {
+        ["id": "n\(plus)", "date": tag(plus), "startTime": von, "endTime": bis, "label": wo, "title": wo, "createdAt": iso(-60 * 40)]
+    }
+    private static func fertig(_ id: String, _ wo: String?, _ von: Int, _ bis: Int) -> [String: Any] {
+        var s: [String: Any] = ["id": id, "status": "done", "startAt": iso(von), "endAt": iso(bis)]
+        if let wo { s["label"] = wo }
+        return s
+    }
+    private static func laeuft(_ wo: String?, seit: Int, pauseSeit: Int? = nil) -> [String: Any] {
+        var s: [String: Any] = ["id": "jetzt", "status": pauseSeit == nil ? "running" : "paused", "startAt": iso(-seit)]
+        if let wo { s["label"] = wo }
+        if let p = pauseSeit { s["breaks"] = [["startAt": iso(-p)]] }
+        return s
+    }
+    private static func aufgabe(_ id: String, _ t: String, _ wo: String, abgegeben: Bool = false) -> [String: Any] {
+        var a: [String: Any] = ["id": id, "title": t, "siteName": wo, "date": tag(0), "forEmail": "lena@beispiel.de",
+                                "areas": [["id": "\(id)1", "label": "Küche", "done": abgegeben], ["id": "\(id)2", "label": "Flur", "done": abgegeben]]]
+        if abgegeben { a["finishedAt"] = iso(-15); a["completedAt"] = iso(-15); a["finishedBy"] = "Anna Berger" }
+        return a
+    }
+    private static var objekte: [[String: Any]] {
+        [["name": praxis, "street": "Altstadt 12", "zip": "84028", "city": "Landshut", "lat": 48.5369, "lng": 12.1522, "radiusM": 150],
+         ["name": buero, "street": "Luitpoldstraße 26", "zip": "84034", "city": "Landshut", "lat": 48.5436, "lng": 12.1389, "radiusM": 150],
+         ["name": kita, "street": "Ringelstecherwiese 4", "zip": "84036", "city": "Kumhausen", "lat": 48.5270, "lng": 12.1660, "radiusM": 150]]
+    }
+
+    static func fuellen(_ s: AppState, _ nr: Int) {
+        aktiv = nr; wahl = nil
+        let leitung = nr >= 16
+        s.phase = .signedIn
+        s.me = json(["name": "Lena Hofer", "email": leitung ? "leitung@beispiel.de" : "lena@beispiel.de", "role": leitung ? "lead" : "solo"])
+        var orte = objekte
+        if nr == 16 { orte.append(["name": hotel, "street": "Seligenthaler Straße 60", "zip": "84034", "city": "Landshut", "lat": 48.5450, "lng": 12.1450, "addedAt": iso(-5)]) }
+        if nr == 17 { orte = [] }
+        s.company = json(["company": ["id": "beispiel", "name": "Glanzwerk Landshut", "ownerEmail": "leitung@beispiel.de", "tarif": "ultra", "industry": "Reinigung", "sites": orte],
+                          "isOwner": leitung, "myMemberRole": leitung ? "admin" : "worker",
+                          "members": [["name": "Lena Hofer", "email": "lena@beispiel.de", "memberRole": "worker"], ["name": "Anna Berger", "email": "anna@beispiel.de", "memberRole": "worker"]]])
+        var plan: [[String: Any]] = [], schichten: [[String: Any]] = [], aufgaben: [[String: Any]] = []
+        let montag = spaeter(2, praxis, "06:00", "09:30")
+        switch nr {
+        case 2: plan = [montag]
+        case 3: plan = [heute("a", praxis, 80, 290), montag]
+        case 4: plan = [heute("a", praxis, 60, 180), heute("b", buero, 210, 330), heute("c", kita, 360, 420)]
+        case 5: plan = [heute("a", praxis, 60, 180), heute("b", kita, 240, 330, neu: true)]
+        case 6: plan = [heute("a", praxis, -95, 120)]; schichten = [laeuft(praxis, seit: 96)]
+        case 7: plan = [heute("a", praxis, -150, 60)]; schichten = [laeuft(praxis, seit: 148, pauseSeit: 12)]
+        case 8: plan = [heute("a", praxis, -95, 60), heute("b", buero, 90, 210)]; schichten = [laeuft(praxis, seit: 96)]
+        case 9: plan = [heute("a", praxis, -210, -2), heute("b", buero, 45, 165)]; schichten = [fertig("x", praxis, -212, -1)]
+        case 10, 11:
+            plan = [heute("a", praxis, -420, -210), heute("b", buero, -180, -60), montag]
+            schichten = [fertig("x", praxis, -420, -210), fertig("y", buero, -180, -62)]
+            aufgaben = [aufgabe("t1", "Fenster im Wartezimmer", praxis), aufgabe("t2", "Küche gründlich", buero)]
+        case 12:
+            plan = [heute("a", praxis, -420, -210)]; schichten = [fertig("x", praxis, -420, -210)]
+        case 13: schichten = [fertig("x", buero, -200, -40)]
+        case 14: plan = [montag]; wahl = kita
+        case 15: schichten = [laeuft(nil, seit: 34)]
+        case 18:
+            plan = [heute("a", praxis, -420, -210)]; schichten = [fertig("x", praxis, -420, -210)]
+            aufgaben = [aufgabe("t1", "Fenster im Wartezimmer", praxis, abgegeben: true), aufgabe("t2", "Küche gründlich", buero, abgegeben: true)]
+        default: break
+        }
+        s.schedule = plan.map { json($0) }
+        s.shifts = schichten.map { json($0) }
+        s.tasks = aufgaben.map { json($0) }
+    }
+
+    // MARK: Antworten statt Server
+
+    nonisolated static func antwort(_ nr: Int, _ method: String, _ path: String, _ query: [String: String]) -> Data? {
+        guard method == "GET" else { return nil }
+        let any: Any
+        switch path {
+        case "api/greeting": any = ["text": "Guten Morgen, Lena. Schön, dass du da bist."]
+        case "api/rooms":
+            let wo = query["only"] ?? query["at"] ?? "Praxis Dr. Sommer"
+            any = ["sites": [["site": wo, "total": 5, "rooms": [
+                ["id": "1", "name": "Behandlungsraum 1", "index": 0, "done": false], ["id": "2", "name": "WC", "index": 1, "done": false],
+                ["id": "3", "name": "Empfang", "index": 2, "done": false], ["id": "4", "name": "Küche", "index": 3, "done": false], ["id": "5", "name": "Flur", "index": 4, "done": false]]]]]
+        case "api/sites/fresh": any = ["sites": nr == 16 ? [["name": "Hotel Lindenhof"]] : []]
+        case "api/sites": any = ["sites": [["name": "Praxis Dr. Sommer", "icon": "praxis"], ["name": "Büro am Stadtpark", "icon": "buero"], ["name": "Kita Sonnenhof", "icon": "kita"]]]
+        default: return nil
+        }
+        return try? JSONSerialization.data(withJSONObject: any)
+    }
+}
+
+/// Eine Szene in Echt: die Heute-Seite mit eigenem, abgeschottetem Zustand.
+struct SzenenBuehne: View {
+    let nr: Int
+    @StateObject private var state = AppState()
+    @State private var bereit = false
+    var body: some View {
+        Group {
+            if bereit { HomeView().environment(\.pageShown, true) } else { Palette.paper.ignoresSafeArea() }
+        }
+        .environmentObject(state)
+        .environmentObject(L10n.shared)
+        .environment(\.locale, Locale(identifier: L10n.shared.localeIdentifier))
+        .tracking(-0.15)
+        .tint(Palette.ink)
+        .preferredColorScheme(Szenen.schalter("-dunkel") ? .dark : Szenen.ausStart != nil ? .light : state.theme.scheme)
+        .onAppear { Szenen.fuellen(state, nr); bereit = true }
+    }
+}
+
+/// Liste aller Szenen (Mehr, nur in der Entwickler-Fassung).
+struct SzenenListe: View {
+    @EnvironmentObject private var state: AppState
+    @State private var offen: Szenen.Szene?
+    var body: some View {
+        ScrollView {
+            Card(rows: true) {
+                VStack(spacing: 0) {
+                    ForEach(Szenen.alle) { s in
+                        Button { Haptics.tap(); Szenen.aktiv = s.id; offen = s } label: {
+                            HStack(spacing: 14) {
+                                Text("\(s.id)").font(.pt(15, .heavy)).monospacedDigit().foregroundStyle(Palette.soft).frame(width: 26, alignment: .leading)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(verbatim: s.titel).font(Typo.strong).foregroundStyle(Palette.ink)
+                                    Text(verbatim: s.wann).font(Typo.small).foregroundStyle(Palette.soft)
+                                }
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.vertical, 11).contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                }
+            }
+            .padding(Metrics.pagePadding)
+        }
+        .pageBackground().pageTitle("Zustände")
+        .fullScreenCover(item: $offen, onDismiss: { Szenen.aktiv = nil; Task { await SiteIconStore.shared.load(state, force: true) } }) { s in
+            SzenenBuehne(nr: s.id)
+                .overlay(alignment: .bottom) {
+                    Button { offen = nil } label: {
+                        Text(verbatim: "\(s.id) · \(s.titel)").font(.pt(15, .bold)).foregroundStyle(Palette.startGlyph).lineLimit(1)
+                            .padding(.horizontal, 18).frame(height: 44).background(Palette.action, in: Capsule())
+                    }
+                    .padding(.bottom, 12).accessibilityLabel(T("Schließen"))
+                }
+        }
+    }
+}
+#endif

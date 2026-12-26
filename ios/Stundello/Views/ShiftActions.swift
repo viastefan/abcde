@@ -229,6 +229,8 @@ struct ShiftActionsBlock: View {
     }
 }
 
+/// Krank melden, absagen, verschieben oder nachfragen: ein Blatt, gleich aufgebaut (Stefan, 26.12.2026, 10:18: „das besser
+/// machen, hier ausarbeiten"). Oben steht, an wen es geht und um welche Schicht, dann nur, was gebraucht wird.
 struct ShiftRequestForm: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
@@ -236,6 +238,8 @@ struct ShiftRequestForm: View {
     let entry: ScheduleEntry
     let planned: Bool
     @ObservedObject var model: ShiftInfoModel
+    @StateObject private var talk = AvenDictation()
+    @FocusState private var typing: Bool
     @State private var note = ""
     @State private var until = Date()
     @State private var day = Date()
@@ -243,50 +247,93 @@ struct ShiftRequestForm: View {
     @State private var to = Date()
 
     private var first: Date { Fmt.date(fromDayKey: entry.date) ?? Date() }
+    private var empty: Bool { note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    private var ready: Bool { action != .frage || !empty }
+    /// Was meistens gefragt wird: ein Tipp füllt das Feld, ändern geht immer.
+    private var questions: [String] { [T("Wo ist der Schlüssel?"), T("Was ist zuerst dran?"), T("Wer ist mit dabei?"), T("Kann ich früher anfangen?")] }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack(alignment: .top, spacing: 14) {
-                    Image(action.image).resizable().scaledToFit().frame(width: 54, height: 54)
-                    (Text(action.title(planned: planned) + ". ").foregroundStyle(Palette.ink) + Text(action.line(planned: planned)).foregroundStyle(Palette.soft))
-                        .font(.pt(24, .heavy)).tracking(-0.5).fixedSize(horizontal: false, vertical: true)
-                }
-                if action == .krank {
-                    field { DatePicker(T("Krank bis einschließlich"), selection: $until, in: first..., displayedComponents: .date) }
-                }
-                if action == .verschieben {
+        FormSheet(title: action.title(planned: planned), button: button, ready: ready, busy: model.busy, error: model.error, go: submit) {
+            head
+            if action == .frage {
+                WrapRow(spacing: 8) { ForEach(questions, id: \.self) { q in PickChip(q, on: note == q) { note = note == q ? "" : q } } }
+            }
+            if action == .krank {
+                field { DatePicker(T("Krank bis einschließlich"), selection: $until, in: first..., displayedComponents: .date) }
+            }
+            if action == .verschieben {
+                VStack(spacing: 10) {
                     field { DatePicker(T("Neuer Tag"), selection: $day, in: Calendar.current.startOfDay(for: Date())..., displayedComponents: .date) }
                     HStack(spacing: 10) {
                         field { DatePicker(T("Von"), selection: $from, displayedComponents: .hourAndMinute) }
                         field { DatePicker(T("Bis"), selection: $to, displayedComponents: .hourAndMinute) }
                     }
                 }
-                if action != .absage || planned {
-                    TextField(action == .frage ? T("Was möchtest du wissen?") : T("Kurzer Grund (wenn du magst)"), text: $note, axis: .vertical)
-                        .lineLimit(1...6).font(.pt(17, .medium)).foregroundStyle(Palette.ink).frame(minHeight: 62, alignment: .topLeading)
-                        .padding(16).background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-                }
-                if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
-                Button { submit() } label: {
-                    Group { if model.busy { ProgressView().tint(Palette.keyGlyph) } else { Text(button) } }
-                        .font(.pt(18, .heavy)).foregroundStyle(Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
-                }
-                .buttonStyle(PressStyle())
-                .disabled(model.busy || (action == .frage && note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 30).padding(.bottom, 24)
+            if action != .absage || planned { box }
         }
-        .scrollDismissesKeyboard(.interactively)
-        .pageBackground()
-        .environment(\.locale, Locale(identifier: "de_DE"))
+        .environment(\.locale, Locale(identifier: L10n.shared.localeIdentifier))
+        .onDisappear { talk.stop() }
         .onAppear {
             until = first
             day = max(first, Calendar.current.startOfDay(for: Date()))
             from = clock(entry.startTime) ?? from
             to = clock(entry.endTime) ?? from.addingTimeInterval(7200)
         }
+    }
+
+    /// An wen es geht, mit Gesicht und Namen. Ohne Ansprechperson steht das Zeichen der Aktion da.
+    private var head: some View {
+        HStack(spacing: 14) {
+            if let c = model.info?.employer?.contact, planned {
+                Avatar(name: c.name, size: 46, email: c.email, url: c.avatarUrl)
+            } else {
+                Image(action.image).resizable().scaledToFit().frame(width: 34, height: 34).frame(width: 46, height: 46)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                if let c = model.info?.employer?.contact, planned {
+                    Text(T("An %@", c.name)).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                }
+                Text([entry.label ?? entry.title ?? "", Fmt.dayShort(first), entry.startTime ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
+                    .font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                Text(action.line(planned: planned)).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    /// Schreiben oder sprechen: das Mikrofon sitzt im Feld, unten rechts.
+    private var box: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TextField(action == .frage ? T("Was möchtest du wissen?") : T("Kurzer Grund (wenn du magst)"), text: $note, axis: .vertical)
+                .lineLimit(2...6).focused($typing)
+                .font(.pt(17, .medium)).foregroundStyle(Palette.ink)
+            HStack {
+                if talk.on { Text(T("Ich höre zu …")).font(.pt(14, .semibold)).foregroundStyle(Palette.link).transition(.opacity) }
+                Spacer(minLength: 0)
+                Button { Haptics.tap(); speak() } label: {
+                    Image(systemName: talk.on ? "stop.fill" : "mic.fill").font(.mark(15, .bold))
+                        .foregroundStyle(talk.on ? Palette.startGlyph : Palette.smallKeyGlyph)
+                        .frame(width: 38, height: 38)
+                        .background(talk.on ? AnyShapeStyle(Palette.action) : Palette.smallKey, in: Circle())
+                        .scaleEffect(talk.on ? 1 + min(0.14, talk.level * 0.2) : 1)
+                        .animation(.easeOut(duration: 0.15), value: talk.level)
+                }
+                .buttonStyle(PressStyle()).accessibilityLabel(talk.on ? T("Lieber tippen") : T("Sprechen"))
+            }
+            if let p = talk.problem { Text(p).font(.pt(14, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
+        }
+        .padding(.leading, 18).padding(.trailing, 10).padding(.top, 16).padding(.bottom, 10)
+        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .onTapGesture { typing = true }
+        .animation(.schifta, value: talk.on)
+    }
+
+    private func speak() {
+        if talk.on { talk.stop(); return }
+        typing = false
+        talk.start(from: note, hints: state.sites.map(\.name), text: { note = $0 }, send: { talk.stop(); submit() })
     }
 
     private var button: String {
@@ -311,6 +358,8 @@ struct ShiftRequestForm: View {
     }
 
     private func submit() {
+        guard ready, !model.busy else { return }
+        talk.stop()
         var body: [String: Any] = ["kind": action.rawValue, "note": note]
         if action == .krank { body["to"] = Fmt.dayKey(until) }
         if action == .verschieben { body["date"] = Fmt.dayKey(day); body["startTime"] = Fmt.time(from); body["endTime"] = Fmt.time(to) }

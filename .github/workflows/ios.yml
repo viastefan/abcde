@@ -16,7 +16,7 @@ concurrency:
 jobs:
   bauen:
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Bauen
@@ -26,4 +26,60 @@ jobs:
           (cd ios && xcodegen generate)
           P=$(ls -d ios/*.xcodeproj | head -1)
           xcodebuild -version
-          xcodebuild -project "$P" -scheme Stundello -destination 'generic/platform=iOS Simulator' -configuration Debug CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build 2>&1 | tee build.log | grep -E "error:|BUILD|warning: unre" | sort -u | head -150
+          xcodebuild -project "$P" -scheme Stundello -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath dd ARCHS=arm64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build 2>&1 | tee build.log | grep -E "error:|BUILD|warning: unre" | sort -u | head -150
+      # Jeder Zustand der Karte auf „Heute" als Bild (ios/Stundello/Views/Szenen.swift), hell, hell bis ans Ende geschoben, dunkel.
+      - name: Szenen fotografieren
+        run: |
+          APP=$(ls -d dd/Build/Products/Debug-iphonesimulator/*.app | head -1)
+          B=de.stundello.app
+          ID=$(xcrun simctl list devices available | grep -E "iPhone 1[67] \(" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl list devices available | grep "$ID"
+          xcrun simctl boot "$ID" || true
+          xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" "$APP"
+          xcrun simctl status_bar "$ID" override --time 10:17 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          xcrun simctl privacy "$ID" grant location "$B" || true
+          xcrun simctl location "$ID" set 48.5500,12.1400 || true
+          mkdir -p bilder
+          export SIMCTL_CHILD_TZ=Europe/Berlin
+          bild() { # Name, Argumente
+            local n=$1; shift
+            xcrun simctl launch --terminate-running-process "$ID" "$B" -AppleLanguages "(de)" -AppleLocale de_DE "$@" >/dev/null
+            sleep "${WARTEN:-7}"
+            xcrun simctl io "$ID" screenshot "bilder/$n.png" >/dev/null 2>&1
+          }
+          WARTEN=25 bild warm -szene 1
+          rm -f bilder/warm.png
+          for nr in $(seq 1 18); do
+            N=$(printf %02d "$nr")
+            bild "$N-hell" -szene "$nr"
+            bild "$N-hell-unten" -szene "$nr" -unten
+            bild "$N-dunkel" -szene "$nr" -dunkel
+          done
+          ls bilder | wc -l
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bilder-iphone
+          path: bilder
+          if-no-files-found: ignore
+
+  ablegen:
+    needs: bauen
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bilder-iphone
+          path: roh
+      - run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null
+          mkdir ablage && cd ablage
+          mogrify -path . -format jpg -quality 88 ../roh/*.png
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git init -q -b pruefstand-iphone
+          git config user.name Pruefstand && git config user.email pruefstand@users.noreply.github.com
+          git add -A && git commit -qm "Bilder zu $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pruefstand-iphone

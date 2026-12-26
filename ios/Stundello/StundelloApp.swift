@@ -17,12 +17,20 @@ struct StundelloApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                // Einen Hauch enger gesetzt, wie die Website (dort −0,01 em im Text). Überschriften mit eigener Laufweite behalten sie (25.12.2026).
-                .tracking(-0.15)
-                .id(icons3D) // anderer Zeichen-Stil: alles einmal neu zeichnen
-                .environmentObject(state)
-                .environmentObject(language)
+            #if DEBUG
+            if let nr = Szenen.ausStart { SzenenBuehne(nr: nr) } else { root }
+            #else
+            root
+            #endif
         }
+    }
+
+    private var root: some View {
+        RootView()
+            // Einen Hauch enger gesetzt, wie die Website (dort −0,01 em im Text). Überschriften mit eigener Laufweite behalten sie (25.12.2026).
+            .tracking(-0.15)
+            .id(icons3D) // anderer Zeichen-Stil: alles einmal neu zeichnen
+            .environmentObject(state)
+            .environmentObject(language)
     }
 }

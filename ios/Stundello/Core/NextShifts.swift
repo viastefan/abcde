@@ -19,3 +19,14 @@ extension AppState {
         return sites.first { $0.name.lowercased() == name }
     }
 }
+
+extension ScheduleEntry {
+    /// Ist gerade dran: heute, Beginn erreicht, Ende noch nicht. Über Mitternacht zählt bis Tagesende.
+    func isNow(_ now: Date = Date()) -> Bool {
+        guard date == Fmt.dayKey(now), let a = startTime, !a.isEmpty else { return false }
+        let t = Fmt.time(now)
+        guard a <= t else { return false }
+        guard let b = endTime, !b.isEmpty, b > a else { return true }
+        return t < b
+    }
+}

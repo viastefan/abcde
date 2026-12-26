@@ -17,6 +17,8 @@ struct TodayContainer: View {
     let onOpen: (ShiftTarget) -> Void
     /// Anderes Objekt: vor dem Start oder bei laufender Schicht.
     var onPlace: (() -> Void)? = nil
+    /// Holt die eben geöffnete Schicht oben ins Bild.
+    var onReveal: () -> Void = {}
     /// Meldet der Seite, dass die offenen Aufgaben schon hier stehen.
     var tasksOnTop: Binding<Bool> = .constant(false)
 
@@ -41,6 +43,24 @@ struct TodayContainer: View {
         guard state.activeShift == nil, let n = selectedSite, !n.isEmpty, state.sites.contains(where: { $0.name.lowercased() == n.lowercased() }),
               !entries.contains(where: { name($0).lowercased() == n.lowercased() }), !fresh.contains(where: { $0.name.lowercased() == n.lowercased() }) else { return nil }
         return n
+    }
+    /// Nach Feierabend geöffnet, aus „Als Nächstes" oder über „Ort ändern": steht dann ganz oben, alles andere darunter.
+    @State private var openNext = false
+    private var opened: String? {
+        if let own = elsewhere { return own }
+        guard openNext, allDone, let n = after.map({ name($0) }), !n.isEmpty else { return nil }
+        return n
+    }
+    private func close() {
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.88)) { openNext = false; selectedSite = current.map { name($0) } }
+    }
+    private func openedCard(_ own: String) -> some View {
+        ShiftCard(shift: nil, overview: isLead ? overview : [], chosen: own, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
+                  onStart: { startAt(own) }, onPause: onPause, onResume: onResume, onEnd: onEnd, onPlace: onPlace, onClose: allDone ? { close() } : nil)
+            .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            // Ein Tipp auf die Karte zeigt wie bisher die Einzelheiten des Einsatzes.
+            .onTapGesture { if let e = state.nextShiftEntries.first(where: { name($0).lowercased() == own.lowercased() }) { onOpen(.entry(e)) } }
+            .transition(.asymmetric(insertion: .offset(y: 180).combined(with: .opacity), removal: .offset(y: 120).combined(with: .opacity)))
     }
     private func startAt(_ site: String) {
         selectedSite = site
@@ -267,7 +287,8 @@ struct TodayContainer: View {
                 // Ohne grauen Kasten und ohne Pfeile: die Objekte stehen frei auf der weißen Karte, die Zeiten bündig rechts (26.12.2026, 08:30).
                 .padding(.leading, 14).padding(.trailing, 18).padding(.vertical, 10)
             }
-            if let e = after { nextTile(e) }
+            // Ist genau diese Schicht oben schon geöffnet, steht sie hier nicht noch einmal (Stefan, 26.12.2026, 10:14).
+            if let e = after, opened?.lowercased() != name(e).lowercased() { nextTile(e) }
             // Offene Aufgaben und „Ort ändern" teilen sich eine Zeile (Stefan, 26.12.2026, 08:15). „Ort ändern" steht nur da,
             // wenn es mehr als ein Objekt zur Wahl gibt.
             let counts = countTiles
@@ -318,7 +339,11 @@ struct TodayContainer: View {
         let day = e.date == tomorrow ? T("Morgen") : (e.date.flatMap { Fmt.date(fromDayKey: $0) }.map { Fmt.dayShort($0) } ?? "")
         let time = e.startTime ?? ""
         let n = name(e)
-        return Button { Haptics.tap(); onOpen(.entry(e)) } label: {
+        return Button {
+            Haptics.tap()
+            guard !n.isEmpty else { onOpen(.entry(e)); return }
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { selectedSite = n; openNext = true }
+        } label: {
             HStack(spacing: 12) {
                 if !n.isEmpty { SitePhotoBadge(name: n, size: 44) }
                 VStack(alignment: .leading, spacing: 1) {
@@ -465,7 +490,7 @@ struct TodayContainer: View {
     /// Steht gerade eine Ruhe-Karte mit „Schicht starten" da? Sie trägt „Woanders starten" selbst.
     private var idleCardShown: Bool {
         guard state.activeShift == nil, !state.needsFirstSite else { return false }
-        if elsewhere != nil { return true }
+        if opened != nil { return true }
         if entries.isEmpty { return fresh.isEmpty && !(endedToday && !again) }
         return entries.contains { current?.id == $0.id && status($0) != .done }
     }
@@ -502,6 +527,7 @@ struct TodayContainer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if !(allDone && !todayDone.isEmpty) { header }
+            if allDone, let own = opened { openedCard(own) }
             // Alles erledigt (Stefan, 23.12.2026): der Kopf sagt es schon, hier steht, was heute gelaufen ist.
             if allDone { doneCard }
             // Im Erledigt-Zustand stehen die Schichten schon in der Karte darüber.
@@ -512,11 +538,7 @@ struct TodayContainer: View {
                     .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                     .onTapGesture { onOpen(.active) }
             }
-            if let own = elsewhere {
-                ShiftCard(shift: nil, overview: isLead ? overview : [], chosen: own, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
-                          onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd, onPlace: onPlace)
-                    .transition(.asymmetric(insertion: .scale(scale: 0.96).combined(with: .opacity), removal: .opacity))
-            }
+            if !allDone, let own = elsewhere { openedCard(own) }
             // Ohne ein einziges Objekt gibt es hier nichts zu starten.
             ForEach(state.needsFirstSite ? [] : entries) { e in
                 let st = status(e)
@@ -607,6 +629,9 @@ struct TodayContainer: View {
         }
         .onChange(of: current?.id) { _, _ in if let c = current, state.activeShift == nil { selectedSite = name(c) } }
         .onAppear { if let c = current, state.activeShift == nil, selectedSite == nil { selectedSite = name(c) } }
+        #if DEBUG
+        .task { if Szenen.aktiv == 11, let e = after { selectedSite = name(e); openNext = true } }
+        #endif
         // Kein zweites Blatt nach dem Schichtende: die Bestätigung und der Hinweis oben reichen.
         .animation(.schifta, value: current?.id)
         .animation(.schifta, value: doneCount)
@@ -621,11 +646,12 @@ struct TodayContainer: View {
         .animation(.spring(response: 0.55, dampingFraction: 0.82), value: ended.map(\.id))
         .onReceive(tick) { now = $0 }
         .onChange(of: state.activeShift?.id) { _, id in
-            now = Date(); again = false
+            now = Date(); again = false; openNext = false
             // Nach dem Ende steht wieder der Plan da, nicht das zuletzt gewählte Objekt.
             if id == nil { selectedSite = current.map { name($0) } }
         }
-        .animation(.schifta, value: elsewhere)
+        .animation(.spring(response: 0.5, dampingFraction: 0.86), value: opened)
+        .onChange(of: opened) { _, now in if now != nil, allDone { onReveal() } }
     }
 
     /// Beendete Schicht, zusammengefahren: Name, „Abgeschlossen" und die Uhrzeit.
@@ -674,6 +700,7 @@ struct TodayContainer: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 7) {
                         Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                        if st == .open, e.isNow(now) { NowTag() }
                         if isNew(e) { Text(T("Neu")).font(.pt(14, .heavy)).foregroundStyle(.white).padding(.horizontal, 9).padding(.vertical, 2).background(c, in: Capsule()).fixedSize() }
                     }
                     if st == .done {

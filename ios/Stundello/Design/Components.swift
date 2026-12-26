@@ -258,6 +258,14 @@ final class HeadState: ObservableObject {
     private func sync() { let now = pages.last?.on ?? false; if now != scrolled { scrolled = now } }
 }
 
+/// „Jetzt" an der Schicht, die gerade dran ist (Stefan, 26.12.2026, 10:19).
+struct NowTag: View {
+    var body: some View {
+        Text(T("Jetzt")).font(.pt(13, .heavy)).foregroundStyle(Palette.startGlyph).lineLimit(1).fixedSize()
+            .padding(.horizontal, 9).padding(.vertical, 3).background(Palette.action, in: Capsule())
+    }
+}
+
 /// Dieselbe Taste außerhalb der Systemleiste (eigene Köpfe von Blättern).
 struct HeadDisc: View {
     let name: String
@@ -747,7 +755,8 @@ struct SoftScrollEdges: ViewModifier {
     @State private var last = Mark()
 
     func body(content: Content) -> some View {
-        edges(content.environment(\.barRoom, 0))
+        edges(content)
+            .environment(\.barRoom, 0)
             // Jede Seite lässt sich so weit hochschieben, dass das Letzte frei über Suche und Leiste steht. Der Abstand der
             // Leiste selbst kommt in den Seiten der TabView nicht an, darum hier (Stefan, 26.12.2026, 10:10).
             .safeAreaPadding(.bottom, room)
@@ -855,7 +864,7 @@ struct PageTitleModifier: ViewModifier {
                 Button { Haptics.tap(); dismiss() } label: { HeadIcon("chevron.left") }
                     .buttonStyle(.plain).accessibilityLabel(T("Zurück"))
             }
-            if !title.isEmpty { PageTitleText(text: title, small: pushed) }
+            if !title.isEmpty { PageTitleText(text: title, small: pushed).headHalo() }
         }
         .offset(x: pushed ? -10 : 0)
     }
@@ -893,6 +902,7 @@ struct FoldingHead: ViewModifier {
             if let sub, !sub.isEmpty { Text(sub).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft) }
         }
         .lineLimit(1).truncationMode(.tail)
+        .headHalo()
         .frame(width: width, alignment: .leading)
         .scaleEffect(up || calm ? 1 : 1.18, anchor: .bottomLeading)
         .offset(y: up || calm ? 0 : 18)
@@ -1011,6 +1021,14 @@ extension View {
 }
 
 
+extension View {
+    /// Weicher Schein in der Farbe der Seite, nur direkt um die Schrift: so bleibt ein Titel über durchlaufendem Inhalt lesbar,
+    /// ohne dass eine Fläche den Inhalt verdeckt. Ohne Scrollen ist er unsichtbar.
+    func headHalo() -> some View {
+        shadow(color: Palette.paper.opacity(0.95), radius: 5).shadow(color: Palette.paper.opacity(0.8), radius: 12)
+    }
+}
+
 /// Oberer Rand als Glas (Stefan, 15.12.2026): leichte Unschärfe, kein
 /// `Material` (das färbt immer mit), sonst wirkt der Inhalt halb verblasst.
 /// Endet genau an der Unterkante des Kopfes. Pop-ups (kleiner Kopf): nichts.
@@ -1024,13 +1042,14 @@ struct GlassTopEdge: View {
                 if top > 40 {
                     ZStack {
                         ClearBlur(on: on)
-                        // Nur ganz oben hinter Uhr und Akku löst sich der Inhalt auf; ab der Mitte
-                        // des Kopfes liegt keine Farbe mehr (Stefan, 15.12.2026, 21:52 Uhr).
+                        // Nur ein Hauch vom Grund (Stefan, 26.12.2026, 10:15: „zu hart, man soll bis zur Infoleiste den Inhalt
+                        // dahinter noch erkennen, immer"). Lesbar bleibt der Titel durch die Unschärfe und den hellen Schein an der
+                        // Schrift selbst (`headHalo`), nicht durch eine Farbfläche über dem Inhalt.
                         LinearGradient(stops: [
-                            // Kräftiger bis unter den Titel (26.12.2026, 08:40): „Mehr" lag sonst lesbar auf der durchlaufenden Liste.
-                            .init(color: Palette.paper.opacity(0.97), location: 0),
-                            .init(color: Palette.paper.opacity(0.95), location: 0.5),
-                            .init(color: Palette.paper.opacity(0.9), location: 0.84),
+                            .init(color: Palette.paper.opacity(0.66), location: 0),
+                            .init(color: Palette.paper.opacity(0.56), location: 0.42),
+                            .init(color: Palette.paper.opacity(0.34), location: 0.66),
+                            .init(color: Palette.paper.opacity(0.12), location: 0.86),
                             .init(color: Palette.paper.opacity(0), location: 1),
                         ], startPoint: .top, endPoint: .bottom)
                         .opacity(on ? 1 : 0)
@@ -1054,9 +1073,9 @@ struct HeadTabsGlass: View {
     @ObservedObject private var head = HeadState.shared
     var body: some View {
         ZStack {
-            // Kräftiger als unten: hier liegen Titel und Reiter darüber, durchlaufende Schrift darf sie nie stören (08:34).
-            Rectangle().fill(.regularMaterial)
-            Palette.paper.opacity(0.72)
+            // Leichter seit 10:15 (Stefan: „den Inhalt dahinter noch erkennen, immer"): die Unschärfe trennt, die Farbe kaum.
+            Rectangle().fill(.thinMaterial)
+            Palette.paper.opacity(0.36)
         }
         .mask {
             LinearGradient(stops: [.init(color: .black, location: 0),

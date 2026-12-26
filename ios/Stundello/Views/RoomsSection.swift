@@ -25,7 +25,11 @@ struct RoomSheetResponse: Decodable {
 }
 
 enum RoomPriority {
-    static let colors: [UInt32] = [0xD4462B, 0xD9527A, 0xE6AE36, 0x7FA653, 0x5590B5, 0x8F8A86]
+    /// Eine Reihe statt bunter Farben (Stefan, 26.12.2026, 10:14: „Prioritäten-Farben besser setzen"): warm heißt zuerst, dann das
+    /// Graublau der Marke, danach immer ruhiger. Rot bleibt Fehlern und Löschen vorbehalten. Gleich in Web (rooms-data.ts) und Android.
+    static let colors: [UInt32] = [0xBE4B2A, 0xC87A1E, 0x5D7A98, 0x8DA3BA, 0xB3C1CF, 0xCFD4DA]
+    /// Auf den hellen Stufen steht der Buchstabe in Tinte.
+    static func glyph(_ i: Int) -> Color { i < 3 ? .white : Color(hex: 0x0A132A) }
     static func hex(_ i: Int) -> UInt32 { colors[min(i, 5)] }
     static func color(_ i: Int) -> Color { Color(hex: hex(i)) }
     static func letter(_ i: Int) -> String { ["A", "B", "C", "D", "E", "F"][min(i, 5)] }
@@ -35,9 +39,9 @@ struct PrioTag: View {
     let index: Int
     var size: CGFloat = 40
     var body: some View {
-        Text(RoomPriority.letter(index)).font(.fixed(size * 0.5, .heavy)).foregroundStyle(.white)
+        Text(RoomPriority.letter(index)).font(.fixed(size * 0.5, .heavy)).foregroundStyle(RoomPriority.glyph(index))
             .frame(width: size, height: size)
-            .background(RoomPriority.color(index).gradient, in: RoundedRectangle(cornerRadius: size * 0.32, style: .continuous))
+            .background(RoomPriority.color(index), in: RoundedRectangle(cornerRadius: size * 0.32, style: .continuous))
             .accessibilityLabel(T("Priorität %@", RoomPriority.letter(index)))
     }
 }
@@ -764,12 +768,15 @@ struct RoomChips: View {
                                     Text(r.name).font(.pt(14, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
                                 }
                                 .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
-                                .background(Palette.surface, in: Capsule())
+                                .background(Palette.fill, in: Capsule())
                             }
                             .buttonStyle(PressStyle())
                         }
                     }
+                    .padding(.horizontal, 24)
                 }
+                // Läuft bis an den Rand der Karte, sonst ist die erste oder letzte Marke mitten im Zeichen abgeschnitten (26.12.2026, 10:14).
+                .padding(.horizontal, -24)
             }
         }
         .task(id: "\(site)|\(state.livePulse)") { await load() }

@@ -411,6 +411,12 @@ struct SettingsView: View {
     private var legalCard: some View {
         Card(rows: true) {
             VStack(spacing: 0) {
+                #if DEBUG
+                // Nur in der Entwickler-Fassung: jeden Zustand der Heute-Karte ansehen (Views/Szenen.swift).
+                NavigationLink { SzenenListe() } label: {
+                    RowLabel(symbol: "rectangle.stack.fill", title: "Zustände von Heute", showsChevron: true).padding(.horizontal, 12)
+                }
+                #endif
                 Link(destination: AppConfig.privacyURL) {
                     RowLabel(symbol: "hand.raised.fill", title: T("Datenschutz"), showsChevron: true)
                         .padding(.horizontal, 12)
