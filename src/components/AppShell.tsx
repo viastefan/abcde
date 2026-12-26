@@ -11,7 +11,7 @@ import WishButton from "./WishButton";
 import ProblemHost from "./ProblemHost";
 import Logo from "./Logo";
 import { roleKindOf, type RoleKind } from "@/lib/rolehalo";
-import { setAdminEmail } from "@/lib/admin-ring";
+import { setAdminEmail, setFaces } from "@/lib/admin-ring";
 import PreiseSheet from "./PreiseSheet";
 import type { MemberRole, Shift, UserRole } from "@/lib/types";
 import Avatar from "./Avatar";
@@ -1619,6 +1619,7 @@ export default function AppShell({
     if (res?.ok) {
       const data = await res.json();
       setAdminEmail(data.company?.ownerEmail);
+      setFaces(data.members ?? data.company?.members);
       if (data.company?.region) setActiveRegion(data.company.region);
       setFree(!data.company && data.freelance === true);
       setCompanyInfo(data.company ? { name: data.company.name, logoUrl: data.company.logoUrl, industry: data.company.industry, tarif: data.company.meinTarif || data.company.tarif, tarifSeit: data.company.tarifSeit, tarifFirma: data.company.tarifVon === "firma" } : null);
@@ -1998,7 +1999,9 @@ export default function AppShell({
     const tb = q.get("tab") as Tab | null;
     if (tb && visibleTabs.includes(tb)) setTab(tb);
     const sc = q.get("section");
-    if (sc && ["tasks", "materials", "absences", "earnings", "walk"].includes(sc)) setSection(sc as Section);
+    // Jeder Bereich hat eine Adresse; was nur die Leitung sieht, öffnet auch nur ihr (26.12.2026).
+    const open = ["tasks", "materials", "absences", "earnings", "walk", "objects", "forms", "incidents", "complaints", "contracts", "invoices", "documents", "devices", "learn", "keys", "market", ...(isAdmin ? ["inspections", "protokoll"] : [])];
+    if (sc && open.includes(sc)) setSection(sc as Section);
     // Android: das Plus-Feld öffnet die Seite gleich mit dem passenden Formular (?neu=project|task|shift|import).
     const neu = q.get("neu");
     if (!neu || !["project", "task", "shift", "import"].includes(neu)) return;

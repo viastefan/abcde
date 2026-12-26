@@ -364,3 +364,28 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) {
   &.dark .sd-gut { background: linear-gradient(135deg, rgb(232 163 82 / .24), rgb(232 163 82 / .13)) !important; }
   &.dark .sd-gut :is(h3, dt) { color: #f2bd7c !important; }
 }
+
+/* ── Weiß eingelassen statt farbiger Box (Stefan, 26.12.2026, 20:55: „überall") ── */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
+  & :is(.prf-seal, .mk-hero, .phero, .gm-hero) { color: var(--color-ink) !important; border-radius: 28px;
+    background: radial-gradient(260px 200px at 97% 8%, color-mix(in srgb, var(--tone, #3f6fae) 10%, transparent), transparent 70%), #fcfcfd !important;
+    box-shadow: inset 0 3px 7px rgb(0 0 0 / .085), inset 0 -1.5px 0 #fff, inset 0 0 0 1px rgb(0 0 0 / .035) !important; }
+  &.dark :is(.prf-seal, .mk-hero, .phero, .gm-hero) { background: radial-gradient(260px 200px at 97% 8%, color-mix(in srgb, var(--tone, #3f6fae) 20%, transparent), transparent 70%), #0c1424 !important;
+    box-shadow: inset 0 3px 9px rgb(0 0 0 / .5), inset 0 0 0 1px rgb(0 0 0 / .3) !important; }
+  & :is(.prf-seal, .mk-hero) h3 { color: var(--color-ink) !important; font-size: 24px; letter-spacing: -.025em; }
+  & :is(.prf-seal, .mk-hero) p { color: var(--color-soft) !important; }
+  & .prf-shield { background: rgb(63 111 174 / .12); color: #3f6fae; } & .prf-seal.is-bad .prf-shield { background: rgb(217 58 43 / .1); color: var(--color-danger); }
+  & .mk-hero > button.mk-hero-go, & .mk-hero > button { background: #3f6fae !important; color: #fff !important; }
+  /* Kurse und PDF-Kacheln: weiße Karten, die Farbe trägt nur noch das Zeichen. */
+  & :is(.wi-courses, .pdf ul) li > button { color: var(--color-ink) !important; background: #fff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / .045) !important; border-radius: 26px; }
+  &.dark :is(.wi-courses, .pdf ul) li > button { background: #121b2e !important; box-shadow: none !important; }
+  & :is(.wi-courses, .pdf ul) li > button :is(b) { color: var(--color-ink) !important; }
+  & .wi-courses li > button :is(span, em), & .pdf ul li > button > span:last-child { color: var(--color-soft) !important; }
+  & .wi-courses li > button > img { opacity: .16; } &.dark .wi-courses li > button > img { opacity: .3; }
+  /* Kleinigkeiten aus dem Rundgang (26.12.2026): Objektnamen einzeilig, keine schwarzen Kreise, Beträge mit Luft zum Rand. */
+  & :has(> * .dv-site), & :has(> .dv-site) { min-width: 0; }
+  & .dv-site { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 26px; } & .dv-site > :first-child { display: inline-grid; vertical-align: middle; margin-right: 7px; }
+  & .fo-sheet em { background: #3f6fae !important; color: #fff !important; } & .fo-sheet::before { background: #3f6fae !important; }
+  @media (max-width: 640px) { & .inv-kpi li { padding: 14px 10px 14px 12px; } & .inv-kpi b { font-size: 17px; white-space: nowrap; } }
+  @media (max-width: 520px) { & .dv-site { margin: 10px 2px 0 4px; font-size: 14px !important; letter-spacing: -.03em; } & .dv-site > :first-child { zoom: .72; margin-right: 6px; } & .dv { font-size: 14px; letter-spacing: -.02em; } }
+}
