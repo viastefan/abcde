@@ -39,6 +39,9 @@ struct PlanView: View {
             .toolbar { if !embedded { MenuToolbar(); PlusToolbar(place: .plan) } }
         // Die Liste zeigt nur die eigenen Einsätze. Die Leitung will zuerst alle sehen.
         .onAppear { if !chosen { chosen = true; if state.lens == .admin { mode = 1 } } }
+        // Der Kalender-Knopf auf „Heute" führt direkt in den Monat (Stefan, 26.12.2026, 07:43).
+        .onChange(of: state.planAsMonth) { _, want in if want { mode = 1; state.planAsMonth = false } }
+        .task { if state.planAsMonth { mode = 1; state.planAsMonth = false } }
         .safeAreaInset(edge: .top, spacing: 0) {
             Picker("", selection: $mode) {
                 Text(T("Liste")).tag(0)

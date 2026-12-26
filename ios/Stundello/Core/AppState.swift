@@ -46,6 +46,8 @@ final class AppState: ObservableObject {
     /// Seitenmenü (15.12.2026): offen/zu, gewählter Tab und Ziel, das das Dashboard öffnen soll.
     @Published var menuOpen = false
     @Published var selectedTab = 0
+    /// Der Plan soll sich im Monat öffnen (Kalender-Knopf auf „Heute").
+    @Published var planAsMonth = false
     @Published var homeRoute: HomeRoute?
     /// Ziel einer angetippten Nachricht (NoteRouting.swift).
     @Published var noteTarget: NoteTarget?
