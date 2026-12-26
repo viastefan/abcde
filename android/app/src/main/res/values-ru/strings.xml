@@ -433,4 +433,15 @@
     <string name="count_running">Смена идёт</string>
     <string name="count_paused">Пауза на %1$s</string>
     <string name="begins_in">Начало через</string>
+    <string name="ago">%1$s назад</string>
+    <string name="of_count">%1$d из %2$d</string>
+    <string name="inbox_all_read">Всё прочитано</string>
+    <string name="inbox_up_to_date">Новых сообщений нет.</string>
+    <string name="inbox_tap_hint">Одно касание ведёт прямо туда.</string>
+    <plurals name="inbox_new">
+        <item quantity="one">%d новое сообщение</item>
+        <item quantity="few">%d новых сообщения</item>
+        <item quantity="many">%d новых сообщений</item>
+        <item quantity="other">%d новых сообщений</item>
+    </plurals>
 </resources>

@@ -5,32 +5,36 @@ import UIKit
 
 /// Objekt-Bilder im Speicher und auf dem Gerät: einmal geladen, stehen sie danach sofort da.
 enum PictureStore {
-    private static let memory: NSCache<NSURL, UIImage> = {
-        let c = NSCache<NSURL, UIImage>()
+    private static let memory: NSCache<NSString, UIImage> = {
+        let c = NSCache<NSString, UIImage>()
         c.countLimit = 120
         return c
     }()
 
-    static func now(_ url: URL) -> UIImage? { memory.object(forKey: url as NSURL) }
+    /// Gesichter liegen klein im Speicher, Objekt-Bilder groß.
+    static let large = 1400, face = 360
+    private static func name(_ url: URL, _ side: Int) -> String { side == large ? url.absoluteString : url.absoluteString + "#\(side)" }
+    static func now(_ url: URL, side: Int = large) -> UIImage? { memory.object(forKey: name(url, side) as NSString) }
 
-    private static func file(_ url: URL) -> URL? {
+    private static func file(_ url: URL, _ side: Int) -> URL? {
         guard let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("objektbilder-2", isDirectory: true) else { return nil }
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let key = SHA256.hash(data: Data(url.absoluteString.utf8)).map { String(format: "%02x", $0) }.joined()
+        let key = SHA256.hash(data: Data(name(url, side).utf8)).map { String(format: "%02x", $0) }.joined()
         return dir.appendingPathComponent(key + ".jpg")
     }
 
-    static func load(_ url: URL) async -> UIImage? {
-        if let hit = now(url) { return hit }
-        let path = file(url)
+    static func load(_ url: URL, side: Int = large) async -> UIImage? {
+        if let hit = now(url, side: side) { return hit }
+        let path = file(url, side)
+        let key = name(url, side) as NSString
         if let path, let data = try? Data(contentsOf: path), let img = UIImage(data: data) {
-            memory.setObject(img, forKey: url as NSURL)
+            memory.setObject(img, forKey: key)
             return img
         }
         guard let (data, answer) = try? await URLSession.shared.data(from: url),
               (answer as? HTTPURLResponse).map({ $0.statusCode == 200 }) ?? true,
-              let img = shrink(data) else { return nil }
-        memory.setObject(img, forKey: url as NSURL)
+              let img = shrink(data, side) else { return nil }
+        memory.setObject(img, forKey: key)
         if let path, let small = img.jpegData(compressionQuality: 0.86) { try? small.write(to: path) }
         return img
     }
@@ -41,8 +45,8 @@ enum PictureStore {
         if let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("objektbilder-2") { try? FileManager.default.removeItem(at: dir) }
     }
 
-    private static func shrink(_ data: Data) -> UIImage? {
-        let opts: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: 1400]
+    private static func shrink(_ data: Data, _ side: Int) -> UIImage? {
+        let opts: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: side]
         guard let src = CGImageSourceCreateWithData(data as CFData, nil), let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) else { return UIImage(data: data) }
         return UIImage(cgImage: cg)
     }
@@ -52,6 +56,7 @@ enum PictureStore {
 /// wenn das Bild wirklich nicht zu laden ist (Stefan, 16.12.2026).
 struct SitePicture<Fallback: View>: View {
     let url: URL
+    var side = PictureStore.large
     @ViewBuilder let fallback: Fallback
     @State private var image: UIImage?
     /// Zu welcher Adresse das geladene Bild gehört: nie das Bild eines anderen Objekts zeigen (26.12.2026).
@@ -60,7 +65,7 @@ struct SitePicture<Fallback: View>: View {
 
     var body: some View {
         ZStack {
-            if let img = PictureStore.now(url) ?? (shownURL == url ? image : nil) {
+            if let img = PictureStore.now(url, side: side) ?? (shownURL == url ? image : nil) {
                 Image(uiImage: img).resizable().scaledToFill()
             } else if failed {
                 fallback
@@ -69,9 +74,9 @@ struct SitePicture<Fallback: View>: View {
             }
         }
         .task(id: url) {
-            image = PictureStore.now(url); shownURL = url; failed = false
+            image = PictureStore.now(url, side: side); shownURL = url; failed = false
             guard image == nil else { return }
-            let img = await PictureStore.load(url)
+            let img = await PictureStore.load(url, side: side)
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.2)) { image = img; failed = img == nil }
         }

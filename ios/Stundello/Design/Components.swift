@@ -421,19 +421,16 @@ struct Avatar: View {
             // Initialen in der gewählten Farbe der App. Ohne eigene Farbe ruhig: auf Weiß grau, auf grauen Karten weiß (Stefan, 16.12.2026).
             .foregroundStyle(Palette.isPlain ? Palette.ink : Palette.startGlyph)
             .frame(width: size, height: size)
-            .background(Palette.isPlain ? (onCard ? Palette.lift : Palette.fill) : Palette.live, in: Circle())
+            // Immer ein zartes Grau dahinter, auf jeder Fläche: auf weißen Karten war der Kreis weiß auf weiß und nicht zu sehen (Stefan, 26.12.2026, 13:27).
+            .background(Palette.isPlain ? Color(light: 0xE9EBEE, dark: 0x2A3650) : Palette.live, in: Circle())
     }
 
     var body: some View {
         Group {
             if let url = photoURL {
-                AsyncImage(url: url) { phase in
-                    if let image = phase.image {
-                        image.resizable().scaledToFill()
-                    } else {
-                        fallback
-                    }
-                }
+                // Einmal geladen, steht das Gesicht danach sofort da. Der Lader des Systems gab beim Scrollen oft auf, dann standen in der
+                // Chat-Liste nur Buchstaben, obwohl es ein Foto gibt (Stefan, 26.12.2026, 13:27).
+                SitePicture(url: url, side: size > 110 ? PictureStore.large : PictureStore.face) { fallback }
                 .frame(width: size, height: size)
                 .clipShape(Circle())
             } else {

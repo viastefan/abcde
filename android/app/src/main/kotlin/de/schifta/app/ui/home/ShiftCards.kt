@@ -59,6 +59,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
@@ -201,9 +202,8 @@ private fun CardHead(name: String, sub: String?, line: String? = null, now: Bool
 fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, rooms: de.schifta.app.core.RoomsTodaySite? = null, onRooms: (() -> Unit)? = null, startsIn: Int? = null, distanceM: Double? = null, now: Boolean = false, onPlace: (() -> Unit)? = null, onPlan: (() -> Unit)? = null, onClose: (() -> Unit)? = null, onStart: () -> Unit) {
     val color = LocalSites.current.color(name)
     ColorCard {
-        CardHead(name, entry?.span() ?: stringResource(R.string.ready), null, now, onPlace, onPlan, onClose)
-        // „Beginnt in 1 Std. 20 Min." mit der Dauer daneben: nur heute und nur, solange der Beginn bevorsteht.
-        if (startsIn != null && entry != null) StartsSoon(entry, startsIn, minutesBetween(entry.startTime, entry.endTime))
+        CardHead(name, if (entry == null) stringResource(R.string.ready) else null, null, now, onPlace, onPlan, onClose)
+        if (entry != null) ShiftSpan(entry, startsIn)
         SitePlace(name, site, distanceM)
         // Was zuerst dran ist, steht direkt bei der Schicht (wie auf dem iPhone, 23.12.2026).
         rooms?.let { RoomChips(it, onRooms) }
@@ -339,7 +339,7 @@ fun ShiftCard(shift: Shift, showDay: String? = null) {
 }
 
 
-/** „Zuerst dran" in der Schicht-Karte: die wichtigsten offenen Räume des Objekts als kleine Marken mit Prioritäts-Buchstaben. */
+/** Die wichtigsten offenen Räume des Objekts als kleine Marken mit Prioritäts-Buchstaben; ein Tipp öffnet alle (ohne Überschrift, 26.12.2026, 12:48). */
 @Composable
 fun RoomChips(rooms: de.schifta.app.core.RoomsTodaySite, onAll: (() -> Unit)?) {
     val c = Schifta.colors
@@ -348,19 +348,11 @@ fun RoomChips(rooms: de.schifta.app.core.RoomsTodaySite, onAll: (() -> Unit)?) {
     // Eine Reihe wie auf dem iPhone (RoomPriority): warm heißt zuerst, dann das Graublau der Marke, danach immer ruhiger.
     val tones = listOf(0xFFBE4B2A, 0xFFC87A1E, 0xFF5D7A98, 0xFF8DA3BA, 0xFFB3C1CF, 0xFFCFD4DA)
     Column(Modifier.padding(top = 16.dp)) {
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(enabled = onAll != null, role = Role.Button) { onAll?.invoke() },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(R.string.first_up), style = MaterialTheme.typography.labelLarge, color = c.soft, modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.all_rooms, rooms.total), style = MaterialTheme.typography.labelLarge, color = c.soft, maxLines = 1)
-        }
-        Spacer(Modifier.size(9.dp))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             open.forEach { r ->
                 val i = r.index.coerceIn(0, 5)
                 Row(
-                    Modifier.clip(CircleShape).background(c.fill).padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+                    Modifier.clip(CircleShape).background(c.fill).clickable(enabled = onAll != null, role = Role.Button) { onAll?.invoke() }.padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(26.dp).clip(RoundedCornerShape(8.dp)).background(Color(tones[i])), contentAlignment = Alignment.Center) {
@@ -396,12 +388,14 @@ fun spanText(minutes: Int): String {
 }
 
 /**
- * Die Zeit bis zum Beginn läuft live mit (Stefan, 26.12.2026, 11:15): auf die Sekunde, darunter füllt sich
- * eine feine Linie.
+ * Von wann bis wann, wie `ShiftSpan` auf dem iPhone (26.12.2026, 13:12): links der Beginn, rechts das Ende, dazwischen eine Linie mit
+ * Dauer oder Countdown. Sie füllt sich in den letzten zwei Stunden vor dem Beginn und läuft danach bis zum geplanten Ende weiter.
  */
 @Composable
-private fun StartsSoon(entry: ScheduleEntry, left: Int, total: Int?) {
+private fun ShiftSpan(entry: ScheduleEntry, left: Int?) {
     val c = Schifta.colors
+    val total = minutesBetween(entry.startTime, entry.endTime)
+    val end = entry.endTime?.takeIf { it.isNotBlank() }
     val start = remember(entry.id, entry.date, entry.startTime) {
         runCatching {
             java.time.LocalDate.parse(entry.date).atTime(java.time.LocalTime.parse(entry.startTime)).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
@@ -414,25 +408,42 @@ private fun StartsSoon(entry: ScheduleEntry, left: Int, total: Int?) {
             delay(1000)
         }
     }
-    val rest = if (start != null) start - now else left * 60_000L
-    val hour = 3_600_000L
-    // Die Linie füllt sich über die letzten zwei Stunden.
-    val full = (1f - rest / (2f * hour)).coerceIn(0f, 1f)
-    Column(Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.accent.copy(alpha = 0.10f)).padding(start = 14.dp, end = 14.dp, top = 9.dp, bottom = 10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                if (rest <= 0) stringResource(R.string.starts_now) else stringResource(R.string.begins_in),
-                style = MaterialTheme.typography.bodyMedium, color = c.accent, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+    val rest = start?.minus(now) ?: Long.MAX_VALUE
+    val soon = left != null && rest > 0
+    val past = -rest / 60_000f
+    val late = entry.date == Fmt.dayKey(Fmt.today()) && total != null && past >= 1f && past < total
+    val part = when {
+        soon -> 1f - rest / 7_200_000f
+        late -> past / (total ?: 1)
+        else -> 0f
+    }.coerceIn(0f, 1f)
+    val big = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum")
+    Row(
+        Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.fill).padding(horizontal = 16.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(entry.startTime, style = big, color = c.ink, maxLines = 1)
+        Column(Modifier.weight(1f).padding(horizontal = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            val word = when {
+                soon -> stringResource(R.string.begins_in) + " " + Fmt.clock(rest)
+                late -> stringResource(R.string.ago, spanText(past.toInt()))
+                total != null -> spanText(total)
+                else -> ""
+            }
+            Text(word, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), color = if (soon || late) c.accent else c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Box(
+                Modifier.padding(top = 5.dp).fillMaxWidth().height(9.dp).drawBehind {
+                    val y = size.height / 2
+                    val w = 3.dp.toPx()
+                    drawLine(c.ink.copy(alpha = 0.10f), Offset(0f, y), Offset(size.width, y), w, StrokeCap.Round)
+                    if (part > 0f) drawLine(c.accent, Offset(0f, y), Offset(size.width * part, y), w, StrokeCap.Round)
+                    drawCircle(if (part > 0f) c.accent else c.faint, 3.5.dp.toPx(), Offset(3.5.dp.toPx(), y))
+                    drawCircle(c.faint.copy(alpha = 0.6f), 3.5.dp.toPx(), Offset(size.width - 3.5.dp.toPx(), y))
+                    if (late) drawCircle(c.accent, 5.dp.toPx(), Offset(size.width * part, y))
+                },
             )
-            if (rest > 0) Text(Fmt.clock(rest), style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), color = c.accent, maxLines = 1)
-            else if (total != null) Text(spanText(total), style = MaterialTheme.typography.titleSmall, color = c.accent, maxLines = 1)
         }
-        Box(
-            Modifier.padding(top = 7.dp).fillMaxWidth().height(2.dp).drawBehind {
-                drawRoundRect(c.accent.copy(alpha = 0.14f), cornerRadius = CornerRadius(size.height))
-                drawRoundRect(c.accent, size = Size(size.width * full, size.height), cornerRadius = CornerRadius(size.height))
-            },
-        )
+        if (end != null) Text(end, style = big, color = c.ink, maxLines = 1)
     }
 }
 
@@ -449,7 +460,9 @@ fun DayDoneCard(shifts: List<Shift>, openTasks: Int, onTasks: () -> Unit, onPlac
     val own = stringResource(R.string.my_shift)
     Column {
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))) {
-            DoneGlow(Modifier.matchParentSize())
+            // War es nur ein Objekt, trägt die Karte dessen Farbe.
+            val only = shifts.mapNotNull { it.label?.trim()?.takeIf { n -> n.isNotBlank() } }.distinct().singleOrNull()
+            DoneGlow(Modifier.matchParentSize(), only?.let { LocalSites.current.color(it) })
             SunkCheck(Modifier.align(Alignment.TopEnd).offset(x = 20.dp, y = 6.dp).size(width = 146.dp, height = 108.dp).semantics { contentDescription = done })
             Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 20.dp, bottom = 14.dp)) {
                 Column(Modifier.padding(start = 6.dp)) {

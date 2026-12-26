@@ -230,15 +230,17 @@ private fun DayCell(d: LocalDate, day: LocalDate, today: LocalDate, busy: Set<St
     val on = d == day && inside
     val planned = Fmt.dayKey(d) in busy
     val label = Fmt.dayLong(d, locale)
+    // Größer, und statt eines Punktes eine kurze Linie unter der Zahl (wie auf dem iPhone, 26.12.2026, 13:16).
     Box(
-        modifier.heightIn(min = 46.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onDay(d) }.semantics { contentDescription = label; selected = on },
+        modifier.heightIn(min = 54.dp).padding(2.dp).clip(RoundedCornerShape(18.dp)).background(if (on) c.buttonBg else if (d == today && inside) c.accent.copy(alpha = 0.12f) else Color.Transparent)
+            .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onDay(d) }.semantics { contentDescription = label; selected = on },
         contentAlignment = Alignment.Center,
     ) {
-        if (on) Box(Modifier.size(40.dp).clip(CircleShape).background(c.buttonBg))
         Text(
             "${d.dayOfMonth}", style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), maxLines = 1,
             color = when { on -> c.buttonFg; !inside -> c.faint.copy(alpha = 0.45f); d == today -> c.accent; else -> c.ink },
+            modifier = Modifier.offset(y = (-4).dp),
         )
-        if (planned && inside) Box(Modifier.offset(y = 13.dp).size(4.dp).clip(CircleShape).background(if (on) c.buttonFg else c.accent))
+        if (planned && inside) Box(Modifier.offset(y = 14.dp).size(width = 22.dp, height = 4.dp).clip(CircleShape).background(if (on) c.buttonFg else c.accent))
     }
 }

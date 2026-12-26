@@ -429,4 +429,13 @@
     <string name="count_running">Schicht läuft</string>
     <string name="count_paused">Pause bei %1$s</string>
     <string name="begins_in">Beginnt in</string>
+    <string name="ago">vor %1$s</string>
+    <string name="of_count">%1$d von %2$d</string>
+    <string name="inbox_all_read">Alles gelesen</string>
+    <string name="inbox_up_to_date">Du bist auf dem neuesten Stand.</string>
+    <string name="inbox_tap_hint">Ein Tipp führt direkt dorthin.</string>
+    <plurals name="inbox_new">
+        <item quantity="one">%d neue Nachricht</item>
+        <item quantity="other">%d neue Nachrichten</item>
+    </plurals>
 </resources>

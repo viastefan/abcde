@@ -195,7 +195,7 @@ struct CalendarNativeView: View {
                 .buttonStyle(PressStyle())
                 turn("chevron.right", T("Weiter")) { step(1) }
             }
-            .background(Palette.surface, in: Capsule()).overlay { Capsule().strokeBorder(Palette.edge, lineWidth: 1) }
+            .background(Palette.surface, in: Capsule()).overlay { Capsule().strokeBorder(Palette.edge, lineWidth: 0.8) }
         }
     }
 

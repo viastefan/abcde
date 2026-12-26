@@ -432,4 +432,15 @@
     <string name="count_running">Zmiana trwa</string>
     <string name="count_paused">Przerwa przy %1$s</string>
     <string name="begins_in">Zaczyna się za</string>
+    <string name="ago">%1$s temu</string>
+    <string name="of_count">%1$d z %2$d</string>
+    <string name="inbox_all_read">Wszystko przeczytane</string>
+    <string name="inbox_up_to_date">Jesteś na bieżąco.</string>
+    <string name="inbox_tap_hint">Jedno stuknięcie i jesteś na miejscu.</string>
+    <plurals name="inbox_new">
+        <item quantity="one">%d nowa wiadomość</item>
+        <item quantity="few">%d nowe wiadomości</item>
+        <item quantity="many">%d nowych wiadomości</item>
+        <item quantity="other">%d nowych wiadomości</item>
+    </plurals>
 </resources>

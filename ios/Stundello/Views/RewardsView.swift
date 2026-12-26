@@ -171,7 +171,7 @@ struct RewardsView: View {
                                     else {
                                         RoundedRectangle(cornerRadius: 15, style: .continuous).fill(Palette.surface).frame(width: 46, height: 46)
                                             .overlay { SunkIcon(name: "pokal", size: 28) }
-                                            .overlay { RoundedRectangle(cornerRadius: 15, style: .continuous).strokeBorder(Palette.edge, lineWidth: 1) }
+                                            .overlay { RoundedRectangle(cornerRadius: 15, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }
                                     }
                                 }
                                 .frame(height: 60)
@@ -263,7 +263,7 @@ struct RewardsView: View {
         .fixedSize(horizontal: false, vertical: true)
         .background(Palette.surface)
         .clipShape(TicketShape(cut: 92), style: FillStyle(eoFill: true))
-        .overlay { TicketShape(cut: 92).stroke(Palette.edge, lineWidth: 1) }
+        .overlay { TicketShape(cut: 92).stroke(Palette.edge, lineWidth: 0.8) }
     }
 
     // MARK: Erfolge

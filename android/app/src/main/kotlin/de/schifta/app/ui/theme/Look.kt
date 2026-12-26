@@ -10,6 +10,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -30,6 +32,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
@@ -103,16 +106,56 @@ fun TileGlow(modifier: Modifier = Modifier, side: Dp = 30.dp) {
     }
 }
 
-/** Der Markenverlauf der Tageskarte: ein Licht wandert ganz langsam. */
+/** Farbton einer Seite, dieselben Werte wie `PageTone` auf dem iPhone. */
+object PageTone {
+    val messages = Color(0xFF3F7EE7)
+    val hours = Color(0xFF3F7EE7)
+    val money = Color(0xFF2C8C99)
+    val points = Color(0xFFCB3E8B)
+    val keys = Color(0xFFC58A2B)
+    val contracts = Color(0xFF7A63D1)
+    val ideas = Color(0xFFD9622B)
+    val live = Color(0xFF2FA36B)
+    val slate = Color(0xFF5D7A98)
+}
+
+/** „Live" ist überall dasselbe Grün (Stefan, 26.12.2026, 13:15). */
+val LiveGreen: Color
+    @Composable get() = if (Schifta.colors.isDark) Color(0xFF30D158) else Color(0xFF34C759)
+
+/** Der Live-Punkt: grün, dahinter ein zarter Schein, der langsam aufgeht. */
 @Composable
-fun DoneGlow(modifier: Modifier = Modifier) {
+fun LiveDot(modifier: Modifier = Modifier, size: Dp = 9.dp) {
+    val green = LiveGreen
+    val run = rememberInfiniteTransition(label = "live")
+    val at by run.animateFloat(0f, 1f, infiniteRepeatable(tween(1_900, easing = LinearOutSlowInEasing)), label = "schein")
+    Canvas(modifier.size(size)) {
+        drawCircle(green.copy(alpha = 0.32f * (1f - at)), radius = this.size.minDimension / 2 * (1.15f + 0.95f * at))
+        drawCircle(green)
+    }
+}
+
+/** Verlauf einer Farbe von tief nach hell, wie auf den großen Karten. Ohne [tone] der Markenverlauf. */
+private fun deep(tone: Color?): List<Color> = if (tone == null) Brand else listOf(lerp(tone, Brand[0], 0.80f), lerp(tone, Brand[0], 0.42f), lerp(tone, Brand[0], 0.06f))
+
+/** Der Verlauf der großen Karten, im Ton des Objekts oder der Seite: ein Licht wandert ganz langsam. */
+@Composable
+fun DoneGlow(modifier: Modifier = Modifier, tone: Color? = null) {
+    val light = if (tone == null) Color(0xFF7AC3FF) else lerp(tone, Color.White, 0.42f)
+    val ground = deep(tone)
     val run = rememberInfiniteTransition(label = "tag")
     val at by run.animateFloat(0f, 1f, infiniteRepeatable(tween(7_000), RepeatMode.Reverse), label = "licht")
     Canvas(modifier) {
-        drawRect(Brush.linearGradient(Brand, Offset.Zero, Offset(size.width, size.height)))
+        drawRect(Brush.linearGradient(ground, Offset.Zero, Offset(size.width, size.height)))
         val center = Offset(size.width * (0.45f + 0.5f * at), size.height * (1.15f - 0.25f * at))
-        drawRect(Brush.radialGradient(listOf(Color(0x807AC3FF), Color(0x007AC3FF)), center, size.width * 0.42f))
+        drawRect(Brush.radialGradient(listOf(light.copy(alpha = 0.5f), light.copy(alpha = 0f)), center, size.width * 0.42f))
     }
+}
+
+/** Kachel im Verlauf einer Farbe: von hell nach tief, oben links ein weiches Licht. Der Inhalt liegt weiß darauf. */
+fun Modifier.toneTile(tone: Color, shape: Shape): Modifier = clip(shape).drawBehind {
+    drawRect(Brush.linearGradient(listOf(lerp(tone, Color.White, 0.30f), tone, lerp(tone, Brand[0], 0.38f)), Offset.Zero, Offset(size.width, size.height)))
+    drawRect(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.34f), Color.Transparent), Offset(size.width * 0.22f, size.height * 0.1f), size.width * 0.75f))
 }
 
 /** Der Haken ist groß in den Verlauf eingelassen, statt als Münze darauf zu liegen. Er zeichnet sich einmal. */

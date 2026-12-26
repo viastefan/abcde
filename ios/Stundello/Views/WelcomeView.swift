@@ -32,7 +32,7 @@ struct WelcomeView: View {
                 VStack(spacing: 6) {
                     Button { Haptics.tap(); showLogin = true } label: {
                         Text(T("Weiter")).font(.pt(17, .semibold)).foregroundStyle(Color(hex: 0x141414)).frame(maxWidth: .infinity, minHeight: 50)
-                            .background(.white, in: Capsule()).overlay { Capsule().strokeBorder(Palette.edge, lineWidth: 1) }.shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 10, y: 3)
+                            .background(.white, in: Capsule()).overlay { Capsule().strokeBorder(Palette.edge, lineWidth: 0.8) }.shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 10, y: 3)
                             .contentShape(Capsule())
                     }
                     .buttonStyle(PressStyle())
