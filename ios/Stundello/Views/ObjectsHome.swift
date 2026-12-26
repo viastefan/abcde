@@ -109,7 +109,7 @@ struct HomeObjectsSection: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 0) {
                             Color.clear.frame(height: 92)
-                                .overlay { PlaceImage(name: site.name, imageUrl: SiteIconStore.shared.photos[site.name.lowercased()], coordinate: site.spot, address: site.addressLine) }
+                                .overlay { PlaceImage(name: site.name, imageUrl: SiteIconStore.shared.photos[site.name.lowercased()], coordinate: site.spot, address: site.addressLine).id(site.id) }
                                 .clipped()
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(site.name).font(.pt(15, .bold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(2)

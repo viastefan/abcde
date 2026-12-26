@@ -158,7 +158,8 @@ struct HomeView: View {
                 }
                 .padding(.horizontal, Metrics.pagePadding)
                 .padding(.top, 6)
-                .padding(.bottom, 32)
+                // Unten genug Luft, damit das Letzte über Suche und Leiste hinaus hochgeschoben werden kann (Stefan, 26.12.2026, 07:52).
+                .padding(.bottom, 150)
                 // Der Inhalt ist immer genau so breit wie die Seite: nie seitlich schiebbar (Stefan, 26.12.2026, 07:49).
                 .containerRelativeFrame(.horizontal)
             }
