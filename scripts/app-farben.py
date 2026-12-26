@@ -97,12 +97,14 @@ for f in FILES:
             t = re.sub(r"^(?:html)?(?::not\(\.dark\)|\.dark)(?::root)? ", "", t)
             if any(x in t for x in OHNE) or t in gesehen: continue
             gesehen.add(t); blau.append(t)
-blau += ['[class~="bg-ink"]:not(.auth-stage *):not(.site-scope *)']
+blau += [f'[class~="{k}"]:not(.auth-stage *):not(.site-scope *)' for k in ("bg-ink", "bg-primary")] + [".hub-rail b"]
 def tasten(pfx, einzug=""):
     out.append(einzug + ",\n".join(einzug + pfx + " " + t for t in blau).lstrip() + " { background-color: #5d7a98 !important; color: #fff !important; }")
     out.append(einzug + pfx + ' [class~="bg-ink"] :is(.text-white, [class*="text-white/"], .text-paper):not(.auth-stage *):not(.site-scope *) { color: #fff !important; }')
-out.append("@media (max-width: 1023.98px) {"); tasten(HELL, "  "); out.append("}")
+def schrift(pfx): out.append(pfx + ' :is(.inbox-tab[aria-selected="true"], [class~="bg-primary"] :is(.text-white, [class*="text-white/"])) { color: #fff !important; }')
+out.append("@media (max-width: 1023.98px) {"); schrift(HELL); tasten(HELL, "  "); out.append("}")
 tasten(DUNKEL)
+schrift(DUNKEL)
 
 open(ROOT + "/src/app/styles/app-farben.css", "w", encoding="utf-8").write("\n".join(out) + "\n")
 print("app-farben.css:", len(out), "Zeilen")

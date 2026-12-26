@@ -121,6 +121,7 @@
 .ws-row strong { flex: none; font-size: 18px; font-weight: var(--w-780); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .ws-row > svg { flex: none; color: var(--color-soft); transition: transform .3s cubic-bezier(.32,.72,0,1); }
 .ws-row > svg.is-open { transform: rotate(90deg); }
+@media (max-width: 639px) { .ws-row { gap: 9px; padding: 10px 6px; } .ws-row b { font-size: 15px; } .ws-row strong { font-size: 15px; } .ws-row > svg { width: 13px; } }
 .ws-more { padding: 2px 16px 16px 75px; animation: nb-in .3s ease both; }
 @media (max-width: 1023px) {
   .ws-hero { flex-direction: column; gap: 20px; padding: 20px 16px; border-radius: 32px; }

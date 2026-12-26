@@ -158,7 +158,8 @@ struct NewsStrip: View {
     /// Dringendes zuerst, dann nach Zeit.
     private var sorted: [AppNotification] {
         // Belohnungen erst, wenn es ein Objekt und damit Arbeit gibt.
-        let list = items.filter { !hidden.contains($0.id) && !(state.sites.isEmpty && tone($0) == .reward) }
+        // Was die eigene KI eintragen möchte, steht schon als Karte darunter.
+        let list = items.filter { $0.kind != "ki.wartet" && !hidden.contains($0.id) && !(state.sites.isEmpty && tone($0) == .reward) }
         return list.enumerated().sorted { a, b in
             let ua = tone(a.element) == .urgent, ub = tone(b.element) == .urgent
             if ua != ub { return ua }

@@ -86,6 +86,7 @@ html.dark:has(.sb-page):not(#m1):not(#m2) .pc-thumb { background-color: #1c2742 
 html.dark:has(.sb-page):not(#m1):not(#m2) .th { background-color: #121b2e !important; }
 html.dark:has(.sb-page):not(#m1):not(#m2) .sub-tray-in, html.dark:has(.sb-page):not(#m1):not(#m2) .sub-tray-in.has-stem::before { background-color: #121b2e !important; }
 @media (max-width: 1023.98px) {
+html:not(.dark):has(.sb-page):not(#m1):not(#m2) :is(.inbox-tab[aria-selected="true"], [class~="bg-primary"] :is(.text-white, [class*="text-white/"])) { color: #fff !important; }
   html:not(.dark):has(.sb-page):not(#m1):not(#m2) .shift-start,
   html:not(.dark):has(.sb-page):not(#m1):not(#m2) .shift-end,
   html:not(.dark):has(.sb-page):not(#m1):not(#m2) .shift-chip.is-on,
@@ -236,7 +237,9 @@ html.dark:has(.sb-page):not(#m1):not(#m2) .sub-tray-in, html.dark:has(.sb-page):
   html:not(.dark):has(.sb-page):not(#m1):not(#m2) .an-btn,
   html:not(.dark):has(.sb-page):not(#m1):not(#m2) .uz-done.uz-done,
   html:not(.dark):has(.sb-page):not(#m1):not(#m2) .uz-steps i::after,
-  html:not(.dark):has(.sb-page):not(#m1):not(#m2) [class~="bg-ink"]:not(.auth-stage *):not(.site-scope *) { background-color: #5d7a98 !important; color: #fff !important; }
+  html:not(.dark):has(.sb-page):not(#m1):not(#m2) [class~="bg-ink"]:not(.auth-stage *):not(.site-scope *),
+  html:not(.dark):has(.sb-page):not(#m1):not(#m2) [class~="bg-primary"]:not(.auth-stage *):not(.site-scope *),
+  html:not(.dark):has(.sb-page):not(#m1):not(#m2) .hub-rail b { background-color: #5d7a98 !important; color: #fff !important; }
   html:not(.dark):has(.sb-page):not(#m1):not(#m2) [class~="bg-ink"] :is(.text-white, [class*="text-white/"], .text-paper):not(.auth-stage *):not(.site-scope *) { color: #fff !important; }
 }
 html.dark:has(.sb-page):not(#m1):not(#m2) .shift-start,
@@ -389,5 +392,8 @@ html.dark:has(.sb-page):not(#m1):not(#m2) html:not(.icons-3d) .fo-sheet em,
 html.dark:has(.sb-page):not(#m1):not(#m2) .an-btn,
 html.dark:has(.sb-page):not(#m1):not(#m2) .uz-done.uz-done,
 html.dark:has(.sb-page):not(#m1):not(#m2) .uz-steps i::after,
-html.dark:has(.sb-page):not(#m1):not(#m2) [class~="bg-ink"]:not(.auth-stage *):not(.site-scope *) { background-color: #5d7a98 !important; color: #fff !important; }
+html.dark:has(.sb-page):not(#m1):not(#m2) [class~="bg-ink"]:not(.auth-stage *):not(.site-scope *),
+html.dark:has(.sb-page):not(#m1):not(#m2) [class~="bg-primary"]:not(.auth-stage *):not(.site-scope *),
+html.dark:has(.sb-page):not(#m1):not(#m2) .hub-rail b { background-color: #5d7a98 !important; color: #fff !important; }
 html.dark:has(.sb-page):not(#m1):not(#m2) [class~="bg-ink"] :is(.text-white, [class*="text-white/"], .text-paper):not(.auth-stage *):not(.site-scope *) { color: #fff !important; }
+html.dark:has(.sb-page):not(#m1):not(#m2) :is(.inbox-tab[aria-selected="true"], [class~="bg-primary"] :is(.text-white, [class*="text-white/"])) { color: #fff !important; }

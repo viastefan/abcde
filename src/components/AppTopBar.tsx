@@ -242,7 +242,7 @@ export default function AppTopBar({
     void load();
   }
 
-  const fresh = items.filter((n, i, l) => !n.readAt && l.findIndex((x) => !x.readAt && x.title === n.title && x.body === n.body) === i).slice(0, 2);
+  const fresh = items.filter((n, i, l) => !n.readAt && n.kind !== "ki.wartet" && l.findIndex((x) => !x.readAt && x.title === n.title && x.body === n.body) === i).slice(0, 2);
 
   // Das EINE Projekt eines Mitarbeiters (Stefan, 12.12.2026,
   // 11:43 Uhr): aus seiner Projekt-Zeile bzw. dem einzigen Objekt
@@ -309,7 +309,7 @@ export default function AppTopBar({
               onClick={onOpenInbox}
               className="self-start rounded-full bg-fill px-3.5 py-1.5 text-[14px] font-semibold text-soft transition hover:text-ink"
             >
-              + {unread - fresh.length} weitere in den Nachrichten
+              + {Math.max(1, unread - fresh.length)} weitere in den Nachrichten
             </button>
           )}
         </div>
