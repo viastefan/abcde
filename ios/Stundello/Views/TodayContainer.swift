@@ -176,6 +176,14 @@ struct TodayContainer: View {
         Haptics.tap()
     }
 
+    /// „Sa., 26. Dezember" für die Tageskarte.
+    private var shortDay: String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: L10n.shared.localeIdentifier)
+        f.setLocalizedDateFormatFromTemplate("EEEdMMMM")
+        return f.string(from: Date())
+    }
+
     /// „Samstag 26. Dezember": der Wochentag kräftig, das Datum ruhig daneben, keine Großbuchstaben (Stefan, 26.12.2026, 07:57).
     private var dayLine: Text {
         let parts = Fmt.dayLong(Date()).split(separator: ",", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
@@ -195,16 +203,25 @@ struct TodayContainer: View {
         // Groß die Stunden, darunter ein Balken je Objekt, dann die Objekte, der Ausblick und zwei kleine Kacheln.
         return VStack(alignment: .leading, spacing: 8) {
             // Flach und in einer Zeile: links die Zeit, rechts was sie sagt (Stefan, 26.12.2026, 07:57). Ohne Balken.
-            HStack(alignment: .center, spacing: 12) {
+            // Datum und Kalender stehen mit in der Karte, die eigene Kopfzeile darüber entfällt; ein Tipp öffnet den Monat (08:07).
+            Button { Haptics.tap(); state.planAsMonth = true; state.openPlan() } label: {
+            HStack(alignment: .center, spacing: 10) {
                 if !list.isEmpty {
+                    VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "calendar").font(.mark(13, .semibold))
+                        Text(shortDay).font(.pt(14, .medium)).lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    .foregroundStyle(Color.white.opacity(0.85))
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
                         // Die Zahl zählt beim Erscheinen einmal hoch (24.12.2026); mit „Bewegung reduzieren" steht sie sofort da.
                         Text(shown >= 60 ? String(format: "%d:%02d", shown / 60, shown % 60) : "\(shown)")
-                            .font(.pt(40, .heavy)).tracking(-1).monospacedDigit().foregroundStyle(Color.white)
+                            .font(.pt(38, .heavy)).tracking(-1).monospacedDigit().foregroundStyle(Color.white)
                             .contentTransition(.numericText(value: Double(shown)))
                             .lineLimit(1).fixedSize()
                             .task(id: total) { await countUp(to: total) }
                         Text(shown >= 60 ? T("Std.") : T("Min.")).font(.pt(16, .semibold)).foregroundStyle(Color.white.opacity(0.82)).fixedSize()
+                    }
                     }
                     Spacer(minLength: 0)
                 }
@@ -224,13 +241,17 @@ struct TodayContainer: View {
                 // Beides zusammen in einem kleinen Glasfeld rechts (Stefan, 26.12.2026, 08:02).
                 .padding(.horizontal, 13).padding(.vertical, 9)
                 .background(LinearGradient(colors: [.white.opacity(0.22), .white.opacity(0.10)], startPoint: .top, endPoint: .bottom),
-                            in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 if list.isEmpty { Spacer(minLength: 0) }
             }
             // Die Stunden des Tages in einer gefüllten Karte im Markenton (Stefan, 26.12.2026, 06:48: „das in Container färben").
-            .padding(.leading, 18).padding(.trailing, 11).padding(.vertical, 11)
-            .frame(maxWidth: .infinity, minHeight: 80, alignment: .leading)
-            .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)) }
+            .padding(.leading, 18).padding(.trailing, 12).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)
+            .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)) }
+            .contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle())
+            .accessibilityHint(T("Kalender"))
             if !list.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
                 Button { Haptics.tap(); state.homeRoute = .hours } label: {
@@ -267,7 +288,7 @@ struct TodayContainer: View {
                 }
                 }
                 .padding(14)
-                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
             }
             if let e = after { nextTile(e) }
             let counts = countTiles
@@ -284,7 +305,7 @@ struct TodayContainer: View {
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 14).frame(minHeight: 52)
-                            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(PressStyle())
@@ -292,8 +313,6 @@ struct TodayContainer: View {
                 }
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.top, 2)
     }
 
     /// Der nächste Einsatz als ruhige Kachel.
@@ -317,7 +336,7 @@ struct TodayContainer: View {
             }
             .padding(.horizontal, 14).padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
@@ -473,7 +492,7 @@ struct TodayContainer: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            header
+            if !(allDone && !todayDone.isEmpty) { header }
             // Alles erledigt (Stefan, 23.12.2026): der Kopf sagt es schon, hier steht, was heute gelaufen ist.
             if allDone { doneCard }
             // Im Erledigt-Zustand stehen die Schichten schon in der Karte darüber.

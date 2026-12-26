@@ -518,7 +518,7 @@ struct ImportFlow: View {
             .pageBackground()
             .toolbar {
                 if model.stage == .ways && start == nil {
-                    HeadItem(.topBarLeading) {
+                    HeadItem(.topBarLeading, shift: -10) {
                         Button { withAnimation(.schifta) { model.error = nil; model.stage = .source } } label: {
                             HeadIcon("chevron.left")
                         }

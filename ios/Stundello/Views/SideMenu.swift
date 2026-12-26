@@ -151,7 +151,7 @@ struct MenuButton: View {
 struct MenuToolbar: ToolbarContent {
     var body: some ToolbarContent {
         if AppConfig.useSidebar {
-            HeadItem(.topBarLeading) { MenuButton() }
+            HeadItem(.topBarLeading, shift: -10) { MenuButton() }
         }
     }
 }

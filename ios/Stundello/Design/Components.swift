@@ -216,11 +216,13 @@ struct HeadIcon: View {
 /// Taste im Kopf ohne den festen Glas-Kreis des Systems; den Grund zeichnet `HeadIcon` selbst.
 struct HeadItem<Content: View>: ToolbarContent {
     let place: ToolbarItemPlacement
+    /// Ohne den Systemkreis rückt die Leiste die Taste 10 pt nach innen; so steht sie wieder auf der Kante der Seite.
+    let shift: CGFloat
     let content: Content
-    init(_ place: ToolbarItemPlacement, @ViewBuilder content: () -> Content) { self.place = place; self.content = content() }
+    init(_ place: ToolbarItemPlacement, shift: CGFloat = 10, @ViewBuilder content: () -> Content) { self.place = place; self.shift = shift; self.content = content() }
     var body: some ToolbarContent {
         if #available(iOS 26.0, *) {
-            ToolbarItem(placement: place) { content.buttonStyle(.plain) }.sharedBackgroundVisibility(.hidden)
+            ToolbarItem(placement: place) { content.buttonStyle(.plain).offset(x: shift) }.sharedBackgroundVisibility(.hidden)
         } else {
             ToolbarItem(placement: place) { content.buttonStyle(.plain) }
         }
