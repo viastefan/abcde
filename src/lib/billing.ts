@@ -15,7 +15,7 @@ import Stripe from "stripe";
 import { companyById, companyMembers } from "./company";
 import { updateJson } from "./store";
 import {
-  abrechenbareMitarbeiter, EINRICHTUNG_EUR, einstieg, inklusive, JAHR_BEZAHLTE_MONATE, monatspreis, proKopf, STAFFEL_AB, TARIFE, TEAM_STAFFEL_EUR,
+  abrechenbareMitarbeiter, GARANTIE_EUR, GARANTIE_MONATE, einstieg, inklusive, JAHR_BEZAHLTE_MONATE, monatspreis, proKopf, STAFFEL_AB, TARIFE, TEAM_STAFFEL_EUR,
   ULTRA_STAFFEL_EUR, NEUSTART, neustartFuer, ultraRabattFuer, type TarifId,
 } from "./tarif";
 import type { Company, StoredUser } from "./types";
@@ -104,7 +104,7 @@ const liveSub = (company: Company) => company.billing?.subscriptionId && ["activ
  * Tarif buchen. Läuft schon ein Abo, wird es umgestellt (anteilig verrechnet);
  * sonst geht es zur Stripe-Bezahlseite. Freigeschaltet wird erst per Webhook.
  */
-export async function bookPlan(company: Company, tarif: Paid, interval: Interval, email: string, origin: string): Promise<{ url?: string; changed?: boolean }> {
+export async function bookPlan(company: Company, tarif: Paid, interval: Interval, email: string, origin: string, garantie = false): Promise<{ url?: string; changed?: boolean }> {
   const [price, quantity] = await Promise.all([priceFor(tarif, interval), seatsOf(company)]);
   if (liveSub(company)) {
     const sub = await stripe().subscriptions.retrieve(company.billing!.subscriptionId!);
@@ -130,8 +130,9 @@ export async function bookPlan(company: Company, tarif: Paid, interval: Interval
     mode: "subscription",
     customer,
     customer_update: { name: "auto", address: "auto" },
-    // Einrichtung nur beim ersten Abo dieser Firma.
-    line_items: [{ price, quantity }, ...(company.billing?.subscriptionId ? [] : [{ quantity: 1, price_data: { currency: "eur", unit_amount: cents(EINRICHTUNG_EUR[tarif]), tax_behavior: "exclusive" as const, product_data: { name: `Stundello ${TARIFE[tarif].name}: Einrichtung, einmalig` } } }])],
+    // Die Einrichtung kostet nichts. Die Wunsch-Garantie kommt nur dazu, wenn sie angekreuzt wurde.
+    line_items: [{ price, quantity }, ...(garantie ? [garantiePosten()] : [])],
+    metadata: { companyId: company.id, ...(garantie ? { garantie: "1" } : {}) },
     ...(rabatt ? { discounts: [{ coupon: await couponFor(rabatt) }] } : code ? { allow_promotion_codes: true } : {}),
     billing_address_collection: "required",
     tax_id_collection: { enabled: true },
@@ -143,6 +144,33 @@ export async function bookPlan(company: Company, tarif: Paid, interval: Interval
     cancel_url: `${origin}/app?tarif=abgebrochen`,
   });
   return { url: session.url || undefined };
+}
+
+const garantiePosten = () => ({
+  quantity: 1,
+  price_data: { currency: "eur", unit_amount: cents(GARANTIE_EUR), tax_behavior: "exclusive" as const, product_data: { name: `Stundello Wunsch-Garantie, ${GARANTIE_MONATE} Monate, einmalig` } },
+});
+
+/** Wunsch-Garantie später dazubuchen: eine einzelne Zahlung mit Rechnung, das Abo bleibt, wie es ist. */
+export async function bookGarantie(company: Company, email: string, origin: string): Promise<string | undefined> {
+  const auto = process.env.STRIPE_TAX === "auto";
+  const rate = process.env.STRIPE_TAX_RATE?.trim();
+  const customer = company.billing?.customerId;
+  const session = await stripe().checkout.sessions.create({
+    mode: "payment",
+    ...(customer ? { customer, customer_update: { name: "auto" as const, address: "auto" as const } } : { customer_email: email, customer_creation: "always" as const }),
+    line_items: [{ ...garantiePosten(), ...(!auto && rate ? { tax_rates: [rate] } : {}) }],
+    metadata: { companyId: company.id, garantie: "1" },
+    invoice_creation: { enabled: true },
+    billing_address_collection: "required",
+    tax_id_collection: { enabled: true },
+    ...(auto ? { automatic_tax: { enabled: true } } : {}),
+    client_reference_id: company.id,
+    locale: "auto",
+    success_url: `${origin}/app?garantie=gebucht`,
+    cancel_url: `${origin}/app?garantie=abgebrochen`,
+  });
+  return session.url || undefined;
 }
 
 /** Rechnungen, Zahlungsart, kündigen: Stripe-Kundenbereich. */

@@ -1,3 +1,5 @@
+> Stand 26.12.2026: Die Einrichtung kostet nichts mehr. Statt 899 € und 1.499 € gibt es die freiwillige Wunsch-Garantie für 899 € netto, 12 Monate. Ältere Rechnungen unten beruhen noch auf der Einrichtungsgebühr.
+
 # Preise (Stand 15.12.2026, 20:20 Uhr)
 
 Eine Quelle der Wahrheit: `src/lib/tarif.ts`. Website (Start, /preise, /vergleich, /reinigung, FAQ),

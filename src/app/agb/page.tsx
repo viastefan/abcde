@@ -47,6 +47,7 @@ const sections: Section[] = [
     paragraphs: [
       "Stundello gibt es in einem kostenlosen und in kostenpflichtigen Tarifen. Es gelten die Preise, die auf der Seite Preise stehen. Kostenpflichtige Tarife werden je Beschäftigten und Monat abgerechnet, die Abrechnung erfolgt über den dort genannten Zahlungsdienstleister.",
       "Ein Tarifwechsel wirkt ab dem nächsten Abrechnungszeitraum, wenn im Tarif nichts anderes steht. Die kostenlose Nutzung kann jederzeit ohne Angabe von Gründen beendet werden, von beiden Seiten.",
+      "Zu einem kostenpflichtigen Tarif kann die Wunsch-Garantie dazugebucht werden. Sie wird einmalig bezahlt, gilt zwölf Monate ab Zahlung und verlängert sich nicht. In dieser Zeit bauen wir Änderungswünsche der Firma in Stundello ein, wenn sie in den Rahmen passen, der auf der Seite Wunsch-Garantie beschrieben ist. Angenommene Wünsche setzen wir auch nach Ablauf noch um. Ein fester Termin ist damit nicht zugesagt. Eingebaute Funktionen können allen Kunden zur Verfügung stehen. Gesetzliche Rechte bleiben unberührt.",
     ],
   },
   {

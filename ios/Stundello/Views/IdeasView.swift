@@ -4,6 +4,8 @@ private struct WishItem: Decodable, Identifiable, Equatable {
     var id: String
     var text: String
     var status: String?
+    /// Satz vom Team oder von der KI: Rückfrage, Hinweis oder Grund.
+    var antwort: String?
     var createdAt: String?
 }
 private struct WishList: Decodable { var wishes: [WishItem]? }
@@ -90,6 +92,7 @@ struct IdeasView: View {
                         ForEach(items) { w in
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(w.text).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(4).frame(maxWidth: .infinity, alignment: .leading)
+                                if let a = w.antwort, !a.isEmpty { Text(a).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
                                 if w.status == "abgelehnt" { Text(statusText(w.status)).font(.pt(14, .semibold)).foregroundStyle(Palette.soft) }
                                 else { stages(w.status) }
                             }

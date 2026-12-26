@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useInView } from "./useInView";
+import WunschGarantie from "./WunschGarantie";
 import {
-  GARANTIE_EUR,
-  GARANTIE_MONATE,
   JAHR_BEZAHLTE_MONATE,
   STAFFEL_AB,
   TARIFE,
@@ -33,14 +32,11 @@ const TX: Record<string, Record<Lang, string>> = {
   bei: { de: "Bei {n} Mitarbeitern", en: "With {n} employees", pl: "Przy {n} pracownikach", ru: "При {n} сотрудниках" },
   fest: { de: "Fester Preis bis {n} Mitarbeiter", en: "Flat price up to {n} employees", pl: "Stała cena do {n} pracowników", ru: "Твёрдая цена до {n} сотрудников" },
   monat: { de: "im Monat", en: "per month", pl: "miesięcznie", ru: "в месяц" },
-  netto: { de: "Alle Preise netto.", en: "All prices excl. VAT.", pl: "Wszystkie ceny netto.", ru: "Все цены без НДС." },
+  netto: { de: "Alle Preise netto. Einrichtung 0 €.", en: "All prices excl. VAT. Setup €0.", pl: "Wszystkie ceny netto. Wdrożenie 0 €.", ru: "Все цены без НДС. Настройка 0 €." },
   jahrHin: { de: "jährlich bezahlt", en: "billed yearly", pl: "płatne rocznie", ru: "при оплате за год" },
   start: { de: "Kostenlos starten", en: "Start for free", pl: "Zacznij za darmo", ru: "Начать бесплатно" },
   waehle: { de: "{n} wählen", en: "Choose {n}", pl: "Wybierz {n}", ru: "Выбрать {n}" },
   ultraChip: { de: "KI plant selbst", en: "AI plans itself", pl: "AI planuje sama", ru: "ИИ планирует сам" },
-  gH: { de: "Einrichtung 0 €. Garantie {g} für {m} Monate.", en: "Setup €0. Guarantee {g} for {m} months.", pl: "Wdrożenie 0 €. Gwarancja {g} na {m} miesięcy.", ru: "Настройка 0 €. Гарантия {g} на {m} месяцев." },
-  gT: { de: "Stundello richtest du selbst in der App ein. Das geht so schnell, dass du dafür keine Demo buchen musst. Wenn du magst, richten wir es mit dir ein, ohne Einrichtungsgebühr. Mit der Garantie setzen wir deine Änderungswünsche ein Jahr lang direkt in der App um, wenn sie zu deiner Branche passen. Einmalig beim ersten Buchen.", en: "You set Stundello up yourself, right in the app. It is quick enough that you do not need to book a demo. If you like, we set it up with you, with no setup fee. With the guarantee we build your change requests straight into the app for a year, as long as they fit your industry. Paid once with your first booking.", pl: "Stundello wdrażasz samodzielnie w aplikacji. To idzie tak szybko, że nie musisz umawiać demo. Jeśli chcesz, wdrożymy je razem z Tobą, bez opłaty. W ramach gwarancji przez rok wprowadzamy Twoje życzenia bezpośrednio w aplikacji, jeśli pasują do branży. Płatne jednorazowo przy pierwszej rezerwacji.", ru: "Stundello ты настраиваешь сам прямо в приложении. Это так быстро, что демо бронировать не нужно. Если хочешь, настроим вместе с тобой, без платы за настройку. По гарантии год вносим твои пожелания прямо в приложение, если они подходят твоей отрасли. Оплачивается один раз при первом заказе." },
-  gSelbst: { de: "Selbst eingerichtet, ohne Demo-Termin", en: "Set up by yourself, no demo call", pl: "Wdrożenie samodzielne, bez demo", ru: "Настройка самостоятельно, без демо" },
   rH: { de: "So rechnen wir.", en: "How we count.", pl: "Jak liczymy.", ru: "Как мы считаем." },
   r1h: { de: "Nur wer im Einsatz arbeitet", en: "Only people working on site", pl: "Tylko osoby w terenie", ru: "Только те, кто на объектах" },
   r1: { de: "Inhaber, Disposition und eingeladene Kunden zählen nie. Stundello zählt selbst, du meldest nichts.", en: "Owners, dispatch and invited clients never count. Stundello counts by itself, you report nothing.", pl: "Właściciel, dyspozycja i zaproszeni klienci nigdy się nie liczą. Stundello liczy samo.", ru: "Владельцы, диспетчеры и приглашённые клиенты не считаются. Stundello считает само." },
@@ -158,18 +154,7 @@ export default function PreisSeite() {
       </div>
       <p className="ps-netto">{tx("netto")}</p>
 
-      <section className="ps-garantie">
-        <div className="ps-gar-tx">
-          <h2>{tx("gH", { g: euro(GARANTIE_EUR), m: GARANTIE_MONATE })}</h2>
-          <p>{tx("gT")}</p>
-        </div>
-        <ul className="ps-gar-li">
-          <li><svg viewBox="0 0 12 12" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg>{tx("gSelbst")}</li>
-          {[1, 2, 3].map((n) => (
-            <li key={n}><svg viewBox="0 0 12 12" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg>{t(`site.garantie.${n}t`)}</li>
-          ))}
-        </ul>
-      </section>
+      <WunschGarantie art="preise" />
 
       <section ref={rRef} className={`ps-regeln${rSeen ? " is-sicht" : ""}`}>
         <h2>{tx("rH")}</h2>

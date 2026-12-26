@@ -38,6 +38,7 @@ const KIND_ICON: Record<string, string> = {
   "shift.decision": "kalender",
   "plan.release": "kalender",
   "plan.wish": "preise",
+  "wish.status": "wunsch",
   "plan.response": "kalender",
   "absence.request": "sanduhr",
   "absence.decision": "sanduhr",
@@ -97,7 +98,7 @@ const MODULES: { id: ModuleId; title: string; kinds: string[] }[] = [
     kinds: ["market.new", "market.booked", "market.decision", "market.message", "assignment", "cover.assigned", "shift.start", "shift.done", "shift.reminder", "plan.release", "plan.response", "geo.flag", "inspection"],
   },
   { id: "team", title: "Team & Chat", kinds: ["chat.message", "chat.report", "invite"] },
-  { id: "system", title: "Berichte & System", kinds: ["report", "room.done", "service.due", "device.due", "game.reward", "contract.deadline", "plan.wish"] },
+  { id: "system", title: "Berichte & System", kinds: ["report", "room.done", "service.due", "device.due", "game.reward", "contract.deadline", "plan.wish", "wish.status"] },
 ];
 
 

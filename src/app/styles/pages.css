@@ -1439,3 +1439,25 @@ html .nf-box textarea{width:100%;resize:none;border:0;outline:0;box-shadow:none;
 .kw-all input{width:20px;height:20px;accent-color:#3f6fae}
 .dark .kw-card{background:#121b2e}.dark .kw-card h3,.dark .kw-card ul,.dark .kw-all{color:#eef2f8}.dark .kw-card p{color:#a3adc2}
 .dark .kw-keys button{background:rgba(255,255,255,.1);color:#eef2f8}.dark .kw-keys .is-main{background:#3f6fae;color:#fff}
+
+/* ── Wunsch-Garantie in der Web-App (26.12.2026) ── */
+.gar-wahl, .gar-karte, .wsh-gar { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 16px; background: color-mix(in srgb, #3f6fae 11%, transparent); color: var(--color-ink); font-size: 15px; line-height: 1.42; font-weight: 500; text-align: left; }
+.gar-karte { margin-top: 16px; } .gar-wahl { margin-bottom: 16px; } .wsh-gar { margin-top: 20px; } .gar-wahl { cursor: pointer; align-items: flex-start; }
+:is(.gar-wahl, .gar-karte, .wsh-gar) > span { flex: 1; min-width: 0; } :is(.gar-wahl, .gar-karte, .wsh-gar) b { display: block; margin-bottom: 2px; font-size: 17px; font-weight: 650; letter-spacing: -.015em; }
+:is(.gar-wahl, .gar-karte, .wsh-gar, .wsh-mine li) span > a { display: block; width: fit-content; margin-top: 4px; color: #2b5a9a !important; font-weight: 600; white-space: nowrap; } .dark :is(.gar-wahl, .gar-karte, .wsh-gar, .wsh-mine li) span > a { color: #a9c4e6 !important; }
+.gar-wahl input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: #3f6fae; }
+:is(.gar-karte, .wsh-gar) button { flex: none; height: 40px; padding: 0 18px; border-radius: 10px; background: #3f6fae; color: #fff; font-size: 15px; font-weight: 600; } :is(.gar-karte, .wsh-gar) button:disabled { opacity: .5; }
+.wsh-mine li span > a { display: block; margin-top: 4px; }
+.wsh-re { display: flex !important; gap: 8px; margin-top: 10px; } .wsh-re input { flex: 1; min-width: 0; height: 42px; padding: 0 14px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--color-ink) 6%, transparent); color: var(--color-ink); font-size: 16px; outline: none; }
+.wsh-re button { flex: none; height: 42px; padding: 0 16px; border-radius: 10px; background: #3f6fae; color: #fff; font-size: 15px; font-weight: 600; } .wsh-re button:disabled { opacity: .45; }
+@media (max-width: 480px) { :is(.gar-karte, .wsh-gar) { flex-wrap: wrap; } :is(.gar-karte, .wsh-gar) > span { flex-basis: 100%; } :is(.gar-karte, .wsh-gar) button { width: 100%; } }
+
+/* Wunschliste fürs Team */
+.wl { max-width: 820px; margin: 0 auto; padding: 40px 20px 80px; color: var(--color-ink); } .wl h1 { font-size: 40px; font-weight: 500; letter-spacing: -.04em; }
+.wl-tabs { display: flex; gap: 6px; margin: 22px 0; overflow-x: auto; } .wl-tabs button { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; font-size: 15px; font-weight: 600; white-space: nowrap; background: color-mix(in srgb, var(--color-ink) 6%, transparent); } .wl-tabs i { font-style: normal; opacity: .6; } .wl-tabs [aria-selected=true] { background: #3f6fae; color: #fff; }
+.wl ul { display: grid; gap: 12px; } .wl li { display: grid; gap: 10px; padding: 20px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent); background: color-mix(in srgb, var(--color-ink) 2%, var(--color-paper)); }
+.wl-kopf { display: flex; justify-content: space-between; gap: 12px; } .wl-kopf b { font-size: 19px; font-weight: 600; } .wl-kopf code { font-size: 14px; opacity: .7; } .wl li p { font-size: 16px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; } .wl .wl-auftrag { padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, #3f6fae 11%, transparent); } .wl small { font-size: 14px; opacity: .72; }
+.wl-akt, .wl-nein { display: flex; flex-wrap: wrap; gap: 8px; } :is(.wl-akt, .wl-nein) button { height: 40px; padding: 0 16px; border-radius: 10px; background: #3f6fae; color: #fff; font-size: 15px; font-weight: 600; } :is(.wl-akt, .wl-nein) button:disabled { opacity: .45; } :is(.wl-akt, .wl-nein) .is-leise { background: color-mix(in srgb, var(--color-ink) 7%, transparent); color: var(--color-ink); }
+.wl-nein textarea { flex: 1 1 100%; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--color-ink) 6%, transparent); font-size: 16px; outline: none; } .wl-fehler { margin-bottom: 14px; padding: 12px 16px; border-radius: 10px; background: rgb(200 50 40 / .1); } .wl-leer { opacity: .7; }
+.wsh-reihe { display: flex; align-items: center; gap: 12px; width: 100%; height: 38px; margin-bottom: 8px; padding: 0 12px; border-radius: 10px; color: var(--color-soft); font-size: 15px; font-weight: 500; transition: background .15s, color .15s; } .wsh-reihe:hover { background: color-mix(in srgb, var(--color-ink) 5%, transparent); color: var(--color-ink); } .wsh-reihe svg { flex: none; width: 17px; height: 17px; }
+.tc2.tc2.tc-free .tc-badge { background: #3f6fae !important; color: #fff !important; }

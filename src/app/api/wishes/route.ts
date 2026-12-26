@@ -1,35 +1,20 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
-import { shapeWish, type WishShape } from "@/lib/ai/wish-shape";
+import { appBaseUrl } from "@/lib/appurl";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
-import { mailLayout, sendMail } from "@/lib/mail";
+import { garantieAktiv } from "@/lib/garantie";
+import { esc, mailLayout, sendMail } from "@/lib/mail";
 import { rateLimitOk } from "@/lib/ratelimit";
 import { currentUser } from "@/lib/session";
-import { listJson, putJson } from "@/lib/store";
+import { listJson } from "@/lib/store";
 import { tarifIdOf } from "@/lib/tarif";
+import { neuerWunsch, wunschErgaenzen, wunschNr, wunschPrefix, type AppWish } from "@/lib/wuensche";
 
 /**
- * Live-Anpassung (Stefan, 13.12.2026): Wer etwas in Stundello vermisst,
- * schreibt es in ein Feld. Der Wunsch landet beim Stundello-Team (Mail an
- * SCHIFTA_LEADS_TO), die KI formt daraus einen klaren Auftrag, und die
- * Person sieht hier jederzeit, wo ihr Wunsch steht.
+ * Wünsche an Stundello: schreiben, sofort eine Antwort bekommen, jederzeit sehen, wo der Wunsch steht.
+ * Ablauf und Regeln: lib/wuensche.ts. POST { text } ist neu, POST { id, text } beantwortet eine Rückfrage.
  */
-
-export type AppWish = {
-  id: string;
-  companyId: string;
-  email: string;
-  name: string;
-  text: string;
-  shape?: WishShape | null;
-  tarif: string;
-  status: "eingegangen" | "in_arbeit" | "live" | "abgelehnt";
-  createdAt: string;
-};
-
-const prefix = (cid: string) => `tmax/app-wishes/${cid}/`;
-
 async function ctx() {
   const s = await currentUser();
   if (!s) return null;
@@ -43,12 +28,16 @@ async function ctx() {
 export async function GET() {
   const c = await ctx();
   if (!c) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
-  const all = await listJson<AppWish>(prefix(c.company.id));
+  const all = await listJson<AppWish>(wunschPrefix(c.company.id));
   const mine = all
     .filter((w) => w.email === c.me.email.toLowerCase())
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, 20);
-  return NextResponse.json({ wishes: mine, tarif: tarifIdOf(c.company) });
+    .slice(0, 20)
+    .map((w) => ({ ...w, nr: w.nr || wunschNr(w.id) }));
+  return NextResponse.json({
+    wishes: mine, tarif: tarifIdOf(c.company), garantie: garantieAktiv(c.company) ? c.company.garantie!.bis : null,
+    inhaber: c.company.ownerEmail === c.me.email.toLowerCase(),
+  });
 }
 
 export async function POST(req: Request) {
@@ -61,29 +50,22 @@ export async function POST(req: Request) {
   if (!(await rateLimitOk(`wish:${c.me.email.toLowerCase()}`, 10, 24 * 3600_000))) {
     return NextResponse.json({ error: "Heute sind schon viele Wünsche da. Morgen wieder." }, { status: 429 });
   }
-  const shape = c.me.aiConsentAt ? await shapeWish(c.company.id, text) : null;
-  const wish: AppWish = {
-    id: randomUUID(),
-    companyId: c.company.id,
-    email: c.me.email.toLowerCase(),
-    name: c.me.name,
-    text,
-    shape,
-    tarif: tarifIdOf(c.company),
-    status: "eingegangen",
-    createdAt: new Date().toISOString(),
-  };
-  await putJson(`${prefix(c.company.id)}${wish.id}.json`, wish);
+  const alt = typeof body?.id === "string" ? await wunschErgaenzen(c.company, c.me, body.id, text) : null;
+  if (body?.id && !alt) return NextResponse.json({ error: "Diese Rückfrage ist schon erledigt." }, { status: 409 });
+  const wish = alt || (await neuerWunsch(c.company, c.me, text, randomUUID()));
 
+  // Das Team bekommt nur Post, wenn es etwas zu tun gibt: angenommen, gesammelt oder von Hand zu prüfen.
   const to = (process.env.SCHIFTA_LEADS_TO || "").split(",")[0]?.trim();
-  if (to) {
-    const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch] as string);
+  if (to && wish.schritt !== "gibt_es" && wish.schritt !== "frage") {
+    const was = wish.schritt === "angenommen" ? "Angenommen" : wish.schritt === "gesammelt" ? "Gesammelt" : "Bitte prüfen";
     await sendMail({
       to,
-      subject: `Wunsch (${wish.tarif}): ${shape?.titel || text.slice(0, 50)}`,
+      subject: `${was}: ${wish.shape?.titel || text.slice(0, 50)} (${wish.nr})`,
       html: mailLayout({
-        headline: shape?.titel || "Neuer Wunsch",
-        leadHtml: `<p><b>${esc(c.company.name)}</b>, ${esc(c.me.name)} (${esc(wish.tarif)})</p><p>${esc(text)}</p>${shape ? `<p>KI: ${esc(shape.satz)} (${esc(shape.bereich)})</p>` : ""}`,
+        headline: wish.shape?.titel || "Neuer Wunsch",
+        leadHtml: `<p><b>${esc(c.company.name)}</b>, ${esc(c.me.name)}, ${esc(wish.tarif)}${wish.garantie ? ", mit Wunsch-Garantie" : ""}</p><p>${esc(wish.text)}</p>${wish.shape ? `<p>Auftrag: ${esc(wish.shape.satz)} (${esc(wish.shape.bereich)})</p>` : ""}`,
+        ctaLabel: "Zur Wunschliste",
+        ctaHref: `${appBaseUrl()}/wunschliste`,
       }),
     }).catch(() => false);
   }

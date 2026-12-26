@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { EINRICHTUNG_EUR, JAHR_BEZAHLTE_MONATE, TARIFE, einstieg, euro, jahresProMonat, proKopf } from "@/lib/tarif";
+import { JAHR_BEZAHLTE_MONATE, TARIFE, einstieg, euro, jahresProMonat, proKopf } from "@/lib/tarif";
 import { useT } from "@/lib/i18n/client";
 
 /**
@@ -82,7 +82,7 @@ export default function PriceCards() {
                     : t("site.preise.monthLine", { m: euro(einstieg(id)) })}
               </p>
               {id !== "free" && (
-                <p className="mt-3 text-[16px] font-bold">{t("site.preise.setup", { p: euro(EINRICHTUNG_EUR[id]) })}</p>
+                <p className="mt-3 text-[16px] font-bold">{t("site.preise.setup", { p: euro(0) })}</p>
               )}
               <ul className="mt-8 flex flex-col gap-3">
                 {TARIFE[id].features.map((f, i) => (

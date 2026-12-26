@@ -1,3 +1,4 @@
+import WunschGarantie from "@/components/site/WunschGarantie";
 import TeamBand from "@/components/site/TeamBand";
 import HeroWelt from "@/components/HeroWelt";
 import HeroBuehne from "@/components/site/HeroBuehne";
@@ -91,6 +92,7 @@ export default function Home() {
 
         <SiteBento />
         <SiteAven />
+        <div className="wg-start-huelle"><WunschGarantie art="start" /></div>
         <SiteLive />
         <SiteVergleich />
         <SiteDaten />

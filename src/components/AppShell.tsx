@@ -1132,6 +1132,7 @@ function SidebarAccount({
 
   return (
     <div ref={rootRef} className="relative mt-auto">
+      <WishButton reihe />
       {/* Fuß der Seitenleiste wie bei Claude (Stefan, 13.12.2026): ein
           fester, ruhiger Container — Profil (öffnet das Menü) links,
           rechts nur Zeichen. Kein blauer Rahmen, kein Text-Knopf „Menü". */}

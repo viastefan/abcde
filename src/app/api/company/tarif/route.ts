@@ -7,7 +7,8 @@ import { findUser } from "@/lib/auth";
 import { adminCompanyOf, companyMembers, companyOfOwner, saveCompanyTarif } from "@/lib/company";
 import type { StoredUser } from "@/lib/types";
 import { currentUser } from "@/lib/session";
-import { abrechenbareMitarbeiter, monatspreis, TARIFE, tarifIdOf, type TarifId } from "@/lib/tarif";
+import { garantieAktiv, garantieStarten } from "@/lib/garantie";
+import { abrechenbareMitarbeiter, GARANTIE_EUR, GARANTIE_MONATE, monatspreis, TARIFE, tarifIdOf, type TarifId } from "@/lib/tarif";
 
 /**
  * Tarif-Wechsel (nur Inhaber): Free ↔ Team ↔ Ultra.
@@ -42,6 +43,7 @@ export async function GET() {
     mitarbeiter,
     abrechnung: billingOn(),
     abo: company.billing?.subscriptionId ? { status: company.billing.status, interval: company.billing.interval, endsAt: company.billing.endsAt } : null,
+    garantie: { aktiv: garantieAktiv(company), bis: company.garantie?.bis ?? null, preis: GARANTIE_EUR, monate: GARANTIE_MONATE },
     preise: {
       free: 0,
       team: monatspreis("team", mitarbeiter),
@@ -77,7 +79,7 @@ export async function PATCH(req: Request) {
           return NextResponse.json({ ok: true, tarif: vorher, endet: true });
         }
       } else {
-        const r = await bookPlan(company, ziel, body.interval === "year" ? "year" : "month", me!.email, appBaseUrl());
+        const r = await bookPlan(company, ziel, body.interval === "year" ? "year" : "month", me!.email, appBaseUrl(), body.garantie === true);
         if (r.url) return NextResponse.json({ ok: true, url: r.url });
         return NextResponse.json({ ok: true, tarif: ziel });
       }
@@ -87,6 +89,7 @@ export async function PATCH(req: Request) {
     }
   }
   const saved = await saveCompanyTarif(company, ziel);
+  if (user.demo && ziel !== "free" && body.garantie === true) await garantieStarten(company.id, "demo");
   const churn = ziel === "free" ? readChurn(body) : null;
   if (churn) {
     await recordChurn({ companyId: company.id, companyName: company.name, byEmail: user.email.toLowerCase(), from: vorher, via: "free", ...churn });

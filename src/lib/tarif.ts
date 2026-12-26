@@ -2,14 +2,14 @@
  * Tarife (Stefan, 11.12.2026): Free + Plus (intern „team") + Ultra.
  *
  * PREIS JE MITARBEITER (Stefan, 15.12.2026, 20:17 und 20:20 Uhr): Plus 48 €
- * je Mitarbeiter und Monat plus 899 € Einrichtung einmalig; Ultra selbst
+ * je Mitarbeiter und Monat; Ultra selbst
  * kalkuliert (gleiches Verhältnis). „Ab 148 / ab 699" gilt als Mindestpreis.
  * Netto, je Monat. DIES IST DIE EINZIGE PREIS-STELLE — Website,
  * Preis-Rechner, Vergleich, App-Tarifkarte und Doku lesen von hier.
  * Rechnung, Annahmen und Vergleich: docs/preise.md.
  *
- *  - Plus:  48 € je Mitarbeiter, ab dem 26. 36 €, mindestens 148 €, Einrichtung 899 €
- *  - Ultra: 69 € je Mitarbeiter, ab dem 26. 52 €, mindestens 699 €, Einrichtung 1.499 €
+ *  - Plus:  48 € je Mitarbeiter, ab dem 26. 36 €, mindestens 148 €
+ *  - Ultra: 69 € je Mitarbeiter, ab dem 26. 52 €, mindestens 699 €
  *  - KI-Eingabe ist in beiden Tarifen enthalten (kein Add-on).
  *
  * Wer zählt: aktive Kräfte mit Zugang (Mitglieder der Firma mit Rolle
@@ -25,14 +25,10 @@ export const ULTRA_STAFFEL_EUR = 52;
 /** Mindestpreis je Firma und Monat (deckt Grundkosten, docs/preise.md). */
 export const TEAM_MINDEST_EUR = 148;
 export const ULTRA_MINDEST_EUR = 699;
-/** Einrichtung, einmalig beim ersten Buchen: Objekte, Team und Pläne übernehmen, Einweisung. */
-export const EINRICHTUNG_EUR: Record<"team" | "ultra", number> = { team: 899, ultra: 1499 };
-
 /**
- * Garantie (Stefan, 16.12.2026): Auf der Website kostet die Einrichtung 0 €; stattdessen gibt es
- * eine Garantie für 12 Monate zu 899 € (netto, einmalig beim ersten Buchen). Änderungswünsche des
- * Kunden werden sofort in der App umgesetzt, wenn sie zu den Branchen passen. Nur Anzeige auf der
- * Website: die Abrechnung (billing.ts) läuft weiter über EINRICHTUNG_EUR, bis das entschieden ist.
+ * Einrichtung kostet nichts. Dazu gibt es die Wunsch-Garantie (Stefan, 26.12.2026, 17:08): FREIWILLIG, 899 € netto
+ * einmalig für 12 Monate, für Plus und Ultra gleich. Sie endet von selbst und verlängert sich nicht.
+ * Rahmen und Ablauf: lib/garantie.ts und die Seite /garantie. Kasse: billing.ts.
  */
 export const GARANTIE_EUR = 899;
 export const GARANTIE_MONATE = 12;
@@ -111,7 +107,7 @@ export const TARIFE: Record<TarifId, TarifDef> = {
       "Alles aus Free — ohne Begrenzung",
       "KI inklusive: Einsätze, Aufgaben und Nachrichten in einem Satz anlegen",
       "Live mit Nello sprechen, freihändig in der App und im Browser",
-      "Live-Anpassung: Wunsch in die App schreiben, wir bauen ihn ein",
+      "Wünsche direkt in der App einreichen, mit Antwort der KI",
       "Verfügbarkeiten & Einsatz-Planung",
       "Konnektoren & MCP für deine KI",
       "Prämien verwalten & Rangliste (auf Wunsch)",
@@ -125,7 +121,7 @@ export const TARIFE: Record<TarifId, TarifDef> = {
     features: [
       "Alles aus Plus",
       "KI plant den ganzen Zeitraum und teilt direkt ein",
-      "Live-Anpassung mit Vorrang: deine Wünsche zuerst",
+      "Vorrang bei Wünschen",
       "Auto-Einteilung — der Plan entsteht automatisch aus den Verfügbarkeiten",
       "Ausfall-Ersatz automatisch — der Nächste, der kann, wird nachgeschoben",
       "Auto-Switch — die App wechselt automatisch ins passende Projekt",

@@ -438,6 +438,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Tarif** steht als Wort in der Zeile („Inhaber, Ultra"), ohne Marke und ohne Funken.
 - **Team auf „Heute" ist eine Karte** (`DayWagesCard(home:team:)`): Summe, wer arbeitet oder fertig ist, darunter der Rest.
 - **Plan:** Monat und Blättern stehen im Kalender selbst, „Heute" nur, wenn ein anderer Tag gewählt ist.
+- **Wunsch-Garantie (26.12.2026, 17:08):** freiwillig, 899 € netto einmalig, 12 Monate, endet von selbst. Einrichtung kostet 0 €. Nie Termine zusagen, nie „sofort umgesetzt“ schreiben. Fertige Wünsche mit Nummer in `src/lib/wuensche-live.ts` eintragen.
 - **Akzent Stahlblau (26.12.2026, 15:21 und 15:45):** `#3F6FAE` überall (Website, Web-App, iPhone, Android, Desktop, Logo, App-Symbol). `#5D7A98` und seine Abstufungen nicht mehr verwenden. Nach jedem Zusammenführen `python3 scripts/web-stahlblau.py src` und `python3 scripts/stahlblau-apps.py`; Avatar-Listen bleiben, gespeicherte Avatare verweisen darauf.
 - **App-Symbol:** weißes S auf der Akzentfarbe `#3F6FAE`. Nur über `scripts/app-symbol.py` erzeugen, danach `?v=` in layout.tsx und manifest.ts erhöhen.
 - **Avatar statt Foto:** Merkmale in `src/lib/avatar/lists.ts` (danach `npx tsx scripts/avatar-listen.ts` für die Apps), gezeichnet mit DiceBear (MIT),
