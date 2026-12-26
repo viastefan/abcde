@@ -18,7 +18,7 @@ struct StundelloApp: App {
     var body: some Scene {
         WindowGroup {
             #if DEBUG
-            if let nr = Szenen.ausStart { SzenenBuehne(nr: nr) } else { root }
+            if Szenen.ausStart == 0 { WelcomeView().environmentObject(state).environmentObject(language).tint(Palette.primary).preferredColorScheme(Szenen.schalter("-dunkel") ? .dark : .light) } else if let nr = Szenen.ausStart { SzenenBuehne(nr: nr) } else { root }
             #else
             root
             #endif

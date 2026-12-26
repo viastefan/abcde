@@ -50,7 +50,7 @@ jobs:
           }
           WARTEN=25 bild warm -szene 1
           rm -f bilder/warm.png
-          for nr in $(seq 1 18); do
+          for nr in $(seq 0 18); do
             N=$(printf %02d "$nr")
             bild "$N-hell" -szene "$nr"
             bild "$N-hell-unten" -szene "$nr" -unten

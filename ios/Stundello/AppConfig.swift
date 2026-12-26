@@ -19,6 +19,7 @@ enum AppConfig {
 
     /// Rechtliches: in der App und schon vor der Anmeldung erreichbar.
     static let privacyURL = URL(string: "https://www.stundello.de/datenschutz")!
+    static let termsURL = URL(string: "https://www.stundello.de/agb")!
     static let imprintURL = URL(string: "https://www.stundello.de/impressum")!
 
     /// Kontakt laut Impressum der Web-App (Support und Meldungen aus dem Chat).
