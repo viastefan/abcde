@@ -269,3 +269,11 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Teilen-Bild og-stundello.png = neues og-image; Mail-Logo public/icons/mail-logo.png = neues App-Symbol.
 - /gebaeudereinigung: Tasten wie überall. sw.js v449.
 - Weiter offen: Abmelden rot + Glas-Logo im Web-Login, „So arbeitet Nello" neu animieren, Unternehmen (Reise-Einzug, DACH-Schild), Marktplatz-Profilkarte, Wechsel-Import-Demo, Funktionen-Kacheln, Gewährleistungstext (wartet auf Stefans Angaben), echter App-Store-Link, NEXT_PUBLIC_APP_URL.
+
+## 26.12.2026, 08:30 (Website, lokal, noch nicht auf main)
+- /ki: vier Karten „Was Nello darf" bewegt (Tippen, Ja mit Haken, Schalter, Zeilen mit Schloss), nur im Bild, mit „Bewegung reduzieren" ruhig. Sprechblasen, Wochenfelder, Zahlen, Senden in Graublau statt fast Schwarz.
+- Musterflächen `.mu-sand` und Mini-Karte ohne Orange/Rosa/Beige.
+- /wechsel: Tasten am Handy volle Breite, aktiver Import-Reiter Graublau, Haken ohne Kreis, Karte ohne schweren Schatten.
+- /unternehmen: DACH-Schild am Handy unter der Karte statt darüber.
+- Abmelden in der Web-App ist bereits überall rot (geprüft im Code). sw.js v451.
+- Offen: Glas-Logo im Web-Login, Marktplatz-Profilkarte, Funktionen-Kacheln, Gewährleistungstext (Angaben von Stefan), App-Store-Link, NEXT_PUBLIC_APP_URL.
