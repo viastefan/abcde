@@ -28,9 +28,11 @@ export const ROOM_KINDS: { id: RoomKind; name: string; re: RegExp }[] = [
 export const kindOf = (name: string): RoomKind => ROOM_KINDS.find((k) => k.re.test(name))!.id;
 export const LETTERS = ["A", "B", "C", "D", "E", "F"] as const;
 export const letterOf = (i: number) => LETTERS[Math.min(i, 5)];
-/** A kräftig, F ruhig. Gleich wie `RoomPriority` in der App. */
-export const PRIO_COLORS = ["#d4462b", "#d9527a", "#597491", "#7fa653", "#5590b5", "#8f8a86"];
+/** Warm heißt zuerst, dann das Graublau der Marke, danach immer ruhiger (Stefan, 26.12.2026). Gleich wie `RoomPriority` in der App. */
+export const PRIO_COLORS = ["#be4b2a", "#c87a1e", "#5d7a98", "#8da3ba", "#b3c1cf", "#cfd4da"];
 export const colorOf = (i: number) => PRIO_COLORS[Math.min(i, 5)];
+/** Auf den hellen Stufen steht der Buchstabe in Tinte. */
+export const glyphOf = (i: number) => (i < 3 ? "#ffffff" : "#0a132a");
 
 /** Vorschlag zum Start, passend zum Objekt. */
 export function starterRooms(site: string): string[] {

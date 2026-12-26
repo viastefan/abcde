@@ -30,6 +30,10 @@ enum Szenen {
         .init(id: 16, titel: "Leitung: neues Objekt", wann: "Frisch angelegt, noch ohne Schicht."),
         .init(id: 17, titel: "Leitung: noch kein Objekt", wann: "Ganz am Anfang."),
         .init(id: 18, titel: "Leitung: Aufgaben zum Abnehmen", wann: "Eigene Schicht fertig, das Team hat abgegeben."),
+        .init(id: 19, titel: "Schicht im Detail", wann: "Tipp auf die Karte einer geplanten Schicht."),
+        .init(id: 20, titel: "Nachfragen", wann: "Frage an die Leitung zu einer Schicht."),
+        .init(id: 21, titel: "Nachtragen mit Nello", wann: "Zeit vergessen, erzählen statt eintippen."),
+        .init(id: 22, titel: "Unfall mit Nello", wann: "Nello fragt nach, was noch fehlt."),
     ]
 
     /// Läuft gerade eine Szene? Dann antwortet `antwort` statt des Servers.
@@ -88,7 +92,7 @@ enum Szenen {
 
     static func fuellen(_ s: AppState, _ nr: Int) {
         aktiv = nr; wahl = nil
-        let leitung = nr >= 16
+        let leitung = (16...18).contains(nr)
         s.phase = .signedIn
         s.me = json(["name": "Lena Hofer", "email": leitung ? "leitung@beispiel.de" : "lena@beispiel.de", "role": leitung ? "lead" : "solo"])
         var orte = objekte
@@ -101,7 +105,7 @@ enum Szenen {
         let montag = spaeter(2, praxis, "06:00", "09:30")
         switch nr {
         case 2: plan = [montag]
-        case 3: plan = [heute("a", praxis, 80, 290), montag]
+        case 3, 19, 20: plan = [heute("a", praxis, 80, 290), montag]
         case 4: plan = [heute("a", praxis, 60, 180), heute("b", buero, 210, 330), heute("c", kita, 360, 420)]
         case 5: plan = [heute("a", praxis, 60, 180), heute("b", kita, 240, 330, neu: true)]
         case 6: plan = [heute("a", praxis, -95, 120)]; schichten = [laeuft(praxis, seit: 96)]
@@ -130,7 +134,7 @@ enum Szenen {
     // MARK: Antworten statt Server
 
     nonisolated static func antwort(_ nr: Int, _ method: String, _ path: String, _ query: [String: String]) -> Data? {
-        guard method == "GET" else { return nil }
+        guard method == "GET" || path == "api/ai/fill" else { return nil }
         let any: Any
         switch path {
         case "api/greeting": any = ["text": "Guten Morgen, Lena. Schön, dass du da bist."]
@@ -139,6 +143,15 @@ enum Szenen {
             any = ["sites": [["site": wo, "total": 5, "rooms": [
                 ["id": "1", "name": "Behandlungsraum 1", "index": 0, "done": false], ["id": "2", "name": "WC", "index": 1, "done": false],
                 ["id": "3", "name": "Empfang", "index": 2, "done": false], ["id": "4", "name": "Küche", "index": 3, "done": false], ["id": "5", "name": "Flur", "index": 4, "done": false]]]]]
+        case "api/schedule/detail":
+            any = ["person": ["name": "Lena Hofer", "email": "lena@beispiel.de", "me": true], "planned": true,
+                   "employer": ["id": "beispiel", "name": "Glanzwerk Landshut", "own": false, "contact": ["name": "Stefan Huber", "email": "leitung@beispiel.de"]] as [String: Any]] as [String: Any]
+        case "api/ai/fill":
+            any = nr == 22
+                ? ["fields": ["kind": "unfall", "siteName": "Praxis Dr. Sommer", "place": "Auf der nassen Treppe", "description": "Auf der nassen Treppe ausgerutscht"],
+                   "ask": ["field": "injury", "question": "Was ist verletzt?"], "left": 3] as [String: Any]
+                : ["fields": ["date": "", "startTime": "08:00", "endTime": "12:00", "siteName": "Praxis Dr. Sommer"],
+                   "ask": ["field": "reason", "question": "Warum fehlt die Zeit?", "options": [["label": "Starten vergessen", "value": "Starten vergessen"], ["label": "Akku leer", "value": "Akku leer"], ["label": "Kein Netz", "value": "Kein Netz"]]] as [String: Any], "left": 1] as [String: Any]
         case "api/sites/fresh": any = ["sites": nr == 16 ? [["name": "Hotel Lindenhof"]] : []]
         case "api/sites": any = ["sites": [["name": "Praxis Dr. Sommer", "icon": "praxis"], ["name": "Büro am Stadtpark", "icon": "buero"], ["name": "Kita Sonnenhof", "icon": "kita"]]]
         default: return nil
@@ -152,9 +165,26 @@ struct SzenenBuehne: View {
     let nr: Int
     @StateObject private var state = AppState()
     @State private var bereit = false
+    @State private var blatt = false
+    @StateObject private var info = ShiftInfoModel()
+
+    /// Die Blätter der Szenen 19 bis 22.
+    @ViewBuilder private var innen: some View {
+        let e = state.schedule.first
+        Group {
+            switch nr {
+            case 19: if let e { ShiftDetailSheet(target: .entry(e)) }
+            case 20: if let e { ShiftRequestForm(action: .frage, entry: e, planned: true, model: info).task { await info.load(e) }.presentationDetents([.medium, .large]).schiftaSheet() }
+            case 21: CorrectionSheet().presentationDetents(Metrics.tall).schiftaSheet()
+            default: IncidentReportSheet().presentationDetents(Metrics.tall).schiftaSheet()
+            }
+        }
+        .environmentObject(state).environmentObject(L10n.shared)
+    }
+
     var body: some View {
         Group {
-            if bereit { HomeView().environment(\.pageShown, true) } else { Palette.paper.ignoresSafeArea() }
+            if bereit { HomeView().environment(\.pageShown, true).sheet(isPresented: $blatt) { innen } } else { Palette.paper.ignoresSafeArea() }
         }
         .environmentObject(state)
         .environmentObject(L10n.shared)
@@ -162,7 +192,7 @@ struct SzenenBuehne: View {
         .tracking(-0.15)
         .tint(Palette.ink)
         .preferredColorScheme(Szenen.schalter("-dunkel") ? .dark : Szenen.ausStart != nil ? .light : state.theme.scheme)
-        .onAppear { Szenen.fuellen(state, nr); bereit = true }
+        .onAppear { Szenen.fuellen(state, nr); bereit = true; if nr >= 19 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { blatt = true } } }
     }
 }
 
