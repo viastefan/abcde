@@ -1083,21 +1083,14 @@ private final class ClearBlurView: UIVisualEffectView {
 
 // MARK: - Fenster von unten
 
-/// Griff aus feinem Glas: bricht das Licht von dem, was darunter vorbeizieht (Stefan, 16.12.2026).
+/// Griff (Stefan, 26.12.2026, 08:46): schmaler, ganz runder Strich in einer ruhigen Farbe. Kein Glas, kein Rand.
 struct SheetGrip: View {
     var body: some View {
-        let shape = Capsule()
-        Group {
-            if #available(iOS 26.0, *) {
-                shape.fill(Palette.ink.opacity(0.14)).frame(width: 44, height: 6).glassEffect(.clear, in: shape)
-            } else {
-                shape.fill(.ultraThinMaterial).frame(width: 44, height: 6).overlay(shape.fill(Palette.ink.opacity(0.18)))
-            }
-        }
-        .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0.06)], startPoint: .top, endPoint: .bottom), lineWidth: 0.7))
-        .padding(.top, 11)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+        Capsule(style: .circular).fill(Palette.ink.opacity(0.18))
+            .frame(width: 36, height: 4)
+            .padding(.top, 10)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
@@ -1114,7 +1107,7 @@ extension View {
         padding(.top, Metrics.gripSpace)
             .overlay(alignment: .top) {
                 LinearGradient(colors: [Palette.paper, Palette.paper.opacity(0)], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 18).padding(.top, Metrics.gripSpace).allowsHitTesting(false)
+                    .frame(height: 8).padding(.top, Metrics.gripSpace).allowsHitTesting(false)
             }
             .overlay(alignment: .top) { SheetGrip() }
             .modifier(SheetNotice())

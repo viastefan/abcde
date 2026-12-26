@@ -96,7 +96,7 @@ struct ProfilePanel: View {
 
     private func head(full: CGFloat, top: CGFloat) -> some View {
         VStack(spacing: 0) {
-            Capsule().fill(Palette.faint.opacity(0.6)).frame(width: 40, height: 5)
+            Capsule(style: .circular).fill(Palette.ink.opacity(0.18)).frame(width: 36, height: 4)
                 .opacity(1 - full)
                 .padding(.top, 10)
             ZStack {

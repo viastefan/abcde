@@ -89,7 +89,7 @@ struct PlanWhatSheet: View {
                     }
                 }
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 30)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 10).padding(.bottom, 30)
         }
     }
 }
