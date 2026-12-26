@@ -1,4 +1,3 @@
-import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { clientStop } from "@/lib/client-gate";
@@ -6,6 +5,7 @@ import { companyMembers, companyOfUser, leadsCompany } from "@/lib/company";
 import { complaintPath, listComplaints } from "@/lib/complaints";
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
+import { leadMails, submitComplaint } from "@/lib/submit/complaint";
 import { getJson, putJson } from "@/lib/store";
 import { COMPLAINT_STATUS, type Complaint, type ComplaintStatus } from "@/lib/types";
 
@@ -18,11 +18,6 @@ import { COMPLAINT_STATUS, type Complaint, type ComplaintStatus } from "@/lib/ty
  *   meldende Person und, wenn nicht die Leitung selbst gehandelt hat, an die Leitung.
  */
 
-const clean = (value: unknown, max: number): string | undefined => {
-  if (typeof value !== "string") return undefined;
-  const trimmed = value.trim();
-  return trimmed ? trimmed.slice(0, max) : undefined;
-};
 const same = (a?: string, b?: string) => Boolean(a && b && a.toLowerCase() === b.toLowerCase());
 
 async function context() {
@@ -35,11 +30,6 @@ async function context() {
 }
 
 const lean = ({ photos, ...rest }: Complaint) => ({ ...rest, photoCount: photos?.length || 0 });
-
-async function leadMails(company: { id: string; ownerEmail: string }): Promise<string[]> {
-  const members = await companyMembers(company.id);
-  return [...new Set([company.ownerEmail.toLowerCase(), ...members.filter((m) => m.role === "lead").map((m) => m.email.toLowerCase())])];
-}
 
 export async function GET(req: Request) {
   const ctx = await context();
@@ -77,45 +67,8 @@ export async function POST(req: Request) {
   const stop = clientStop(me, company);
   if (stop) return stop;
   const body = await req.json().catch(() => ({}));
-  const text = clean(body.text, 1500);
-  if (!text) return NextResponse.json({ error: "Beschreibe kurz, was nicht in Ordnung ist." }, { status: 400 });
-  const lead = leadsCompany(me, company);
-  const want = clean(body.siteName, 120)?.toLowerCase();
-  const siteName = want ? (company.sites || []).find((s) => s.name.trim().toLowerCase() === want)?.name : undefined;
-  const photos = (Array.isArray(body.photos) ? body.photos : [])
-    .filter((p: unknown): p is string => typeof p === "string" && p.startsWith("data:image/") && p.length <= 2_500_000)
-    .slice(0, 3);
-  // Zuteilen kann nur die Leitung, und nur an jemanden aus dem eigenen Team.
-  const wanted = lead ? clean(body.assigneeEmail, 200)?.toLowerCase() : undefined;
-  const assignee = wanted ? (await companyMembers(company.id)).find((m) => same(m.email, wanted) && m.memberRole !== "client") : undefined;
-  if (wanted && !assignee) return NextResponse.json({ error: "Diese Person gehört nicht zu deinem Team." }, { status: 400 });
-  const complaint: Complaint = {
-    id: randomUUID(),
-    companyId: company.id,
-    fromEmail: me.email.toLowerCase(),
-    fromName: me.name,
-    fromLead: lead,
-    ...(siteName ? { siteName } : {}),
-    ...(clean(body.room, 80) ? { room: clean(body.room, 80) } : {}),
-    text,
-    ...(photos.length ? { photos } : {}),
-    ...(assignee ? { assigneeEmail: assignee.email.toLowerCase(), assigneeName: assignee.name } : {}),
-    status: "offen",
-    createdAt: new Date().toISOString(),
-  };
-  await putJson(complaintPath(company.id, complaint.id), complaint);
-  const where = [siteName, complaint.room].filter(Boolean).join(", ");
-  const to = assignee ? [assignee.email.toLowerCase()] : lead ? [] : await leadMails(company);
-  for (const email of to.filter((e) => !same(e, me.email))) {
-    await notifyUser({
-      userEmail: email,
-      companyId: company.id,
-      kind: "report",
-      title: assignee ? `Beanstandung für dich${where ? `: ${where}` : ""}` : `Beanstandung von ${me.name}${where ? `: ${where}` : ""}`,
-      body: text.slice(0, 200),
-    }).catch(() => undefined);
-  }
-  return NextResponse.json({ complaint: lean(complaint) }, { status: 201 });
+  const out = await submitComplaint(me, company, body);
+  return NextResponse.json(out.data, { status: out.status });
 }
 
 export async function PATCH(req: Request) {

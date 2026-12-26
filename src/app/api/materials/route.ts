@@ -1,4 +1,3 @@
-import { randomUUID } from "crypto";
 import { clientStop } from "@/lib/client-gate";
 import { awardSafe } from "@/lib/game";
 import { NextResponse } from "next/server";
@@ -8,33 +7,14 @@ import { companyOfUser } from "@/lib/company";
 import { listMaterialOrders, materialPath } from "@/lib/materials";
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
+import { submitMaterial } from "@/lib/submit/material";
 import { deleteJson, getJson, putJson } from "@/lib/store";
 import {
   MATERIAL_CATEGORIES,
   MATERIAL_STATUS_LABELS,
-  type MaterialCategory,
-  type MaterialItem,
   type MaterialOrder,
   type MaterialStatus,
 } from "@/lib/types";
-
-function cleanText(value: unknown, max: number): string | undefined {
-  if (typeof value !== "string") return undefined;
-  const trimmed = value.trim();
-  return trimmed ? trimmed.slice(0, max) : undefined;
-}
-
-function cleanItems(value: unknown): MaterialItem[] | undefined {
-  if (!Array.isArray(value)) return undefined;
-  const items: MaterialItem[] = [];
-  for (const raw of value.slice(0, 30)) {
-    if (!raw || typeof raw !== "object") continue;
-    const label = cleanText((raw as { label?: unknown }).label, 120);
-    if (!label) continue;
-    items.push({ label, qty: cleanText((raw as { qty?: unknown }).qty, 40) || "" });
-  }
-  return items.length ? items : undefined;
-}
 
 async function context() {
   const session = await currentUser();
@@ -80,67 +60,8 @@ export async function POST(req: Request) {
   const stop = clientStop(me, company);
   if (stop) return stop;
   const body = await req.json().catch(() => ({}));
-  const lead = me.role === "lead";
-  const category: MaterialCategory = (MATERIAL_CATEGORIES as string[]).includes(body.category)
-    ? (body.category as MaterialCategory)
-    : "material";
-  const urgent = body.urgent === true;
-  const note = cleanText(body.note, 300);
-  // Ein Objekt gilt nur, wenn es in der Firma existiert.
-  const known = (value: unknown) => {
-    const want = cleanText(value, 120)?.toLowerCase();
-    return want ? (company.sites || []).find((s) => s.name.trim().toLowerCase() === want)?.name : undefined;
-  };
-  // Mehrere Objekte auf einmal: jedes mit seiner eigenen Liste (Stefan, 16.12.2026). Je Objekt eine Bestellung.
-  const raw: { siteName?: unknown; items?: unknown }[] = Array.isArray(body.orders) ? body.orders.slice(0, 40) : [{ siteName: body.siteName, items: body.items }];
-  const parts: { siteName?: string; items: MaterialItem[] }[] = [];
-  for (const r of raw) {
-    const items = cleanItems(r?.items);
-    if (!items) continue;
-    const siteName = known(r?.siteName);
-    // Mitarbeitende bestellen immer für ein Objekt, „für alle Objekte" gibt es nur für die Leitung.
-    if (!siteName && !lead) {
-      return NextResponse.json({ error: (company.sites || []).length ? "Wähle zuerst, für welches Objekt." : "Es gibt noch kein Objekt. Deine Leitung legt zuerst eins an." }, { status: 400 });
-    }
-    parts.push({ siteName, items });
-  }
-  if (!parts.length) return NextResponse.json({ error: "Mindestens eine Position (Artikel) wird gebraucht." }, { status: 400 });
-
-  const list = (items: MaterialItem[]) => items.map((i) => `${i.label}${i.qty ? ` × ${i.qty}` : ""}`).join(", ");
-  const orders: MaterialOrder[] = parts.map(({ siteName, items }) => ({
-    id: randomUUID(),
-    companyId: company.id,
-    userEmail: me.email.toLowerCase(),
-    userName: me.name,
-    category,
-    items,
-    note,
-    ...(siteName ? { siteName } : {}),
-    ...(urgent ? { urgent: true } : {}),
-    status: "offen",
-    createdAt: new Date().toISOString(),
-  }));
-  await Promise.all(orders.map((o) => putJson(materialPath(company.id, o.id), o)));
-  for (const o of orders) {
-    await recordAudit({
-      actorEmail: me.email,
-      actorName: me.name,
-      targetEmail: me.email,
-      action: "material.create",
-      summary: `Materialbestellung für ${o.siteName || "alle Objekte"} eingereicht${urgent ? " (dringend)" : ""}: ${list(o.items)}`,
-    });
-  }
-  if (company.ownerEmail !== me.email.toLowerCase()) {
-    const where = orders.length === 1 ? orders[0].siteName || "alle Objekte" : `${orders.length} Objekte`;
-    await notifyUser({
-      userEmail: company.ownerEmail,
-      companyId: company.id,
-      kind: "material.request",
-      title: `${urgent ? "Dringend: " : ""}Material für ${where} von ${me.name}`,
-      body: `${orders.map((o) => `${orders.length > 1 ? `${o.siteName || "Alle Objekte"}: ` : ""}${list(o.items)}`).join(". ")}${note ? `. Notiz: ${note}` : ""}`,
-    });
-  }
-  return NextResponse.json({ order: orders[0], orders }, { status: 201 });
+  const out = await submitMaterial(me, company, body);
+  return NextResponse.json(out.data, { status: out.status });
 }
 
 /** Status setzen (Admin) oder eigene offene Bestellung zurückziehen (löschen). */

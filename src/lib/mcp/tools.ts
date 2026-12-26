@@ -206,6 +206,16 @@ const personProp = {
   },
 };
 
+/** Objekt der Firma über seinen Namen, Groß- und Kleinschreibung egal. */
+const siteOf = (ctx: McpContext, name: unknown): string | undefined => {
+  const want = typeof name === "string" ? name.trim().toLowerCase() : "";
+  return want ? (ctx.company.sites || []).find((s) => s.name.trim().toLowerCase() === want)?.name : undefined;
+};
+const failed = (data: Record<string, unknown>): ToolResult => {
+  const error = typeof data.error === "string" ? data.error : "Das hat nicht geklappt.";
+  return { ok: false, data: { error }, summary: error };
+};
+
 export const MCP_TOOLS: ToolDef[] = [
   {
     name: "schifta_team_list",
@@ -962,6 +972,82 @@ export const MCP_TOOLS: ToolDef[] = [
         data: { documentId: doc.id, title: doc.title, shifts: shifts.length, pruefId },
         summary: `Kunden-Bericht erzeugt: ${title} · ${shifts.length} Schichten${pruefId ? ` · Prüf-ID ${pruefId}` : ""}`,
       };
+    },
+  },
+  // Alles, was man in der App einträgt, geht auch über die eigene KI (Stefan, 26.12.2026, 10:13). Derselbe Weg wie in der App
+  // (lib/submit): dieselben Prüfungen, dieselben Hinweise. Unfälle und Krankmeldungen bleiben in der App (Gesundheitsdaten).
+  {
+    name: "schifta_correction_create",
+    description: "Vergessene Arbeitszeit für die handelnde Person nachtragen. Geht an die Leitung; passt sie zum Plan, wird sie sofort übernommen. Frag nach, was fehlt: Tag, Beginn, Ende, bei mehr als 6 Stunden die Pause, Objekt, Grund.",
+    inputSchema: {
+      type: "object", required: ["date", "startTime", "endTime", "reason"],
+      properties: {
+        date: { type: "string", description: "Tag YYYY-MM-DD, heute oder früher" }, startTime: { type: "string", description: "Beginn HH:MM" }, endTime: { type: "string", description: "Ende HH:MM" },
+        breakMinutes: { type: "number", description: "Pause in Minuten (Standard 0)" }, siteName: { type: "string", description: "Name des Objekts" }, reason: { type: "string", description: "Kurzer Grund, zum Beispiel „Starten vergessen“" },
+      },
+    },
+    async run(ctx, args) {
+      const { submitCorrection } = await import("../submit/correction");
+      const out = await submitCorrection(ctx.user, ctx.company, { ...args, label: siteOf(ctx, args.siteName) ?? args.siteName });
+      if (out.status >= 300) return failed(out.data);
+      const auto = out.data.outcome === "freigegeben";
+      return { ok: true, data: { status: auto ? "freigegeben" : "liegt bei der Leitung" }, summary: `Zeit nachgetragen: ${args.date}, ${args.startTime} bis ${args.endTime} Uhr${ctx.viaLabel}` };
+    },
+  },
+  {
+    name: "schifta_complaint_create",
+    description: "Eine Beanstandung melden (etwas ist nicht sauber oder nicht in Ordnung). Die Leitung bekommt sofort einen Hinweis. Als Leitung lässt sie sich gleich jemandem zuteilen. Frag nach, was fehlt: Was ist los, welches Objekt, welcher Raum.",
+    inputSchema: {
+      type: "object", required: ["text"],
+      properties: { text: { type: "string", description: "Was nicht in Ordnung ist" }, siteName: { type: "string", description: "Name des Objekts" }, room: { type: "string", description: "Raum oder Stelle" }, assigneeEmail: { type: "string", description: "Nur Leitung: E-Mail der Person, die nachbessert" } },
+    },
+    async run(ctx, args) {
+      const { submitComplaint } = await import("../submit/complaint");
+      const out = await submitComplaint(ctx.user, ctx.company, { ...args, siteName: siteOf(ctx, args.siteName), photos: [] });
+      if (out.status >= 300) return failed(out.data);
+      return { ok: true, data: { status: "gemeldet" }, summary: `Beanstandung gemeldet${siteOf(ctx, args.siteName) ? ` (${siteOf(ctx, args.siteName)})` : ""}: ${String(args.text).slice(0, 80)}` };
+    },
+  },
+  {
+    name: "schifta_material_order",
+    description: "Fehlendes Material melden oder bestellen. Mitarbeitende brauchen immer ein Objekt, die Leitung kann auch für alle Objekte bestellen. Frag nach, was fehlt: Artikel, Menge, Objekt.",
+    inputSchema: {
+      type: "object", required: ["items"],
+      properties: {
+        items: { type: "array", description: "Artikel mit Menge", items: { type: "object", required: ["label"], properties: { label: { type: "string", description: "Artikel" }, qty: { type: "string", description: "Menge, zum Beispiel „3“ oder „2 Flaschen“" } } } },
+        siteName: { type: "string", description: "Name des Objekts" }, urgent: { type: "boolean", description: "Eilt es?" }, note: { type: "string", description: "Notiz (optional)" },
+      },
+    },
+    async run(ctx, args) {
+      const { submitMaterial } = await import("../submit/material");
+      const items = (Array.isArray(args.items) ? args.items : []).map((i) => (typeof i === "string" ? { label: i, qty: "" } : { ...(i as object), qty: String((i as { qty?: unknown }).qty ?? "") }));
+      const out = await submitMaterial(ctx.user, ctx.company, { ...args, items, siteName: siteOf(ctx, args.siteName), category: "material" });
+      if (out.status >= 300) return failed(out.data);
+      return { ok: true, data: { status: "gemeldet" }, summary: `Material gemeldet${siteOf(ctx, args.siteName) ? ` für ${siteOf(ctx, args.siteName)}` : ""}: ${items.map((i) => String((i as { label?: string }).label || "")).join(", ").slice(0, 100)}` };
+    },
+  },
+  {
+    name: "schifta_forms_list",
+    description: "Formulare der Firma mit ihren Feldern lesen (zum Beispiel Übergabeprotokoll). Vor dem Ausfüllen immer zuerst aufrufen: die Felder sind je Firma verschieden.",
+    inputSchema: { type: "object", properties: {} },
+    async run(ctx) {
+      const { listFormTemplates } = await import("../forms");
+      const forms = (await listFormTemplates(ctx.company.id)).filter((t) => t.active).map((t) => ({ id: t.id, name: t.name, description: t.description, fields: t.fields.map((f) => ({ id: f.id, label: f.label, type: f.type, options: f.options, required: Boolean(f.required) })) }));
+      return { ok: true, data: { forms }, summary: `Formulare gelesen (${forms.length})` };
+    },
+  },
+  {
+    name: "schifta_form_submit",
+    description: "Ein Formular der Firma ausgefüllt einreichen. Frag die Felder aus schifta_forms_list der Reihe nach ab, Pflichtfelder zuerst. Erfinde keine Werte.",
+    inputSchema: {
+      type: "object", required: ["templateId", "values"],
+      properties: { templateId: { type: "string", description: "id aus schifta_forms_list" }, values: { type: "object", description: "Wert je Feld-id; Häkchen als true oder false" }, siteName: { type: "string", description: "Name des Objekts" } },
+    },
+    async run(ctx, args) {
+      const { submitForm } = await import("../submit/form");
+      const out = await submitForm(ctx.user, ctx.company, { templateId: args.templateId, values: args.values, site: siteOf(ctx, args.siteName) });
+      if (out.status >= 300) return failed(out.data);
+      return { ok: true, data: { status: "eingereicht" }, summary: `Formular eingereicht${siteOf(ctx, args.siteName) ? ` (${siteOf(ctx, args.siteName)})` : ""}${ctx.viaLabel}` };
     },
   },
   {

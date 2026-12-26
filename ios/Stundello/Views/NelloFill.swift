@@ -1,0 +1,142 @@
+import SwiftUI
+
+// Nello füllt jede Eingabe aus (Stefan, 26.12.2026, 10:13): Du erzählst es, die Felder füllen sich, und Nello fragt gezielt nur
+// nach dem, was noch fehlt. Eine Zeile oben im Blatt, überall gleich. Lesen: `POST api/ai/fill`, feste Regeln auf unserem Server,
+// kein Sprachmodell. Abgeschickt wird immer erst mit der Taste des Blatts.
+
+struct NelloFill: View {
+    @EnvironmentObject private var state: AppState
+    /// unfall, nachtrag, abwesenheit, beanstandung, material oder formular.
+    let topic: String
+    /// Beispielsatz, wie man es sagen kann.
+    let hint: String
+    /// Nello hört gerade zu: das Blatt nimmt seine Taste solange weg.
+    @Binding var live: Bool
+    /// Was im Blatt schon gewählt ist und nicht noch einmal gefragt werden soll.
+    var known: () -> [String: Any] = { [:] }
+    /// Nur für eigene Formulare: die Felder, die Nello abfragt.
+    var form: [[String: Any]]? = nil
+    let apply: ([String: Any]) -> Void
+
+    private struct Ask: Equatable { struct Option: Equatable, Identifiable { let label: String; let value: String; var id: String { value } }; let field: String; let question: String; let options: [Option] }
+    private enum Step: Equatable { case closed, first, asking(Ask), done }
+
+    @State private var step: Step = .closed
+    @State private var told = ""
+    @State private var have: [String: Any] = [:]
+    @State private var skipped: [String] = []
+    @State private var busy = false
+    @State private var problem: String?
+    @State private var speakNow = false
+    @FocusState private var typing: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            switch step {
+            case .closed: starter(T("Erzähl es Nello"), T("Die Felder füllen sich von selbst."))
+            case .first: talk(T("Ausfüllen"))
+            case .asking(let a): question(a)
+            case .done: starter(T("Alles ausgefüllt"), T("Schau kurz drüber. Noch etwas? Einfach sagen."), check: true)
+            }
+            if let problem { Text(problem).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
+        }
+        .animation(.schifta, value: step)
+        .onDisappear { live = false }
+    }
+
+    /// Zugeklappt: eine ruhige Zeile. Ein Tipp, und Nello hört zu.
+    private func starter(_ title: String, _ sub: String, check: Bool = false) -> some View {
+        Button {
+            Haptics.tap(); problem = nil
+            // Ein eigenes Formular fragt Nello Feld für Feld ab, da braucht es keinen ersten Satz.
+            if form != nil, !check { send("") } else { speakNow = true; step = .first }
+        } label: {
+            HStack(spacing: 12) {
+                if check { Image(systemName: "checkmark").font(.mark(17, .bold)).foregroundStyle(Palette.link).frame(width: 36, height: 36) }
+                else { AvenIris(size: 36, mood: busy ? .thinking : .idle).frame(width: 36, height: 36) }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(Palette.smallKeyGlyph)
+                    .frame(width: 38, height: 38).background(Palette.smallKey, in: Circle())
+            }
+            .padding(.leading, 14).padding(.trailing, 12).padding(.vertical, 11)
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        }
+        .buttonStyle(PressStyle()).disabled(busy)
+        .transition(.opacity)
+    }
+
+    private func talk(_ button: String) -> some View {
+        AvenTalkBox(text: $told, hint: hint, button: button, busy: busy, live: $live, focus: $typing, go: { send(told) }, startsNow: speakNow) { EmptyView() }
+            .transition(.opacity.combined(with: .scale(scale: 0.98, anchor: .top)))
+    }
+
+    /// Eine Frage nach der anderen, mit den üblichen Antworten zum Antippen.
+    private func question(_ a: Ask) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(a.question).font(.pt(20, .heavy)).tracking(-0.3).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                    .contentTransition(.opacity)
+                Spacer(minLength: 0)
+                Button { Haptics.tap(); skipped.append(a.field); send("") } label: {
+                    Text(T("Weiß ich nicht")).font(.pt(14, .bold)).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
+                        .padding(.vertical, 12).contentShape(Rectangle()).padding(.vertical, -12)
+                }
+                .buttonStyle(PressStyle()).disabled(busy)
+            }
+            if !a.options.isEmpty {
+                WrapRow(spacing: 8) { ForEach(a.options) { o in PickChip(o.label, on: false) { send(o.value) } } }.disabled(busy)
+            }
+            talk(T("Antworten"))
+        }
+        .id(a.field)
+        .transition(.asymmetric(insertion: .offset(y: 14).combined(with: .opacity), removal: .opacity))
+    }
+
+    private func send(_ words: String) {
+        let said = words.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !busy else { return }
+        busy = true; problem = nil; typing = false; speakNow = false
+        Haptics.firm()
+        var body: [String: Any] = ["topic": topic, "text": said, "skipped": skipped]
+        body["have"] = known().merging(have) { mine, _ in mine }
+        if case .asking(let a) = step, !said.isEmpty { body["asked"] = a.field }
+        if let form { body["form"] = form }
+        let send = body
+        Task {
+            defer { busy = false }
+            do {
+                let (data, _) = try await state.api.raw("POST", "api/ai/fill", body: send, timeout: 30)
+                guard let j = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
+                let fields = j["fields"] as? [String: Any] ?? [:]
+                have = fields
+                told = ""
+                withAnimation(.schifta) {
+                    apply(fields)
+                    if let q = j["ask"] as? [String: Any], let f = q["field"] as? String, let text = q["question"] as? String {
+                        let opts = (q["options"] as? [[String: Any]] ?? []).compactMap { o -> Ask.Option? in
+                            guard let l = o["label"] as? String, let v = o["value"] as? String else { return nil }
+                            return Ask.Option(label: l, value: v)
+                        }
+                        let next = Ask(field: f, question: text, options: opts)
+                        // Dieselbe Frage noch einmal: die Antwort war nicht zu verstehen.
+                        if case .asking(let before) = step, before.field == f, !said.isEmpty { problem = T("Das habe ich nicht verstanden. Tipp eine Antwort an oder sag es anders.") }
+                        step = .asking(next)
+                    } else { step = .done }
+                }
+                Haptics.notify(.success)
+            } catch { problem = state.handle(error) }
+        }
+    }
+}
+
+/// Werte aus der Antwort lesen.
+extension Dictionary where Key == String, Value == Any {
+    func words(_ k: String) -> String? { (self[k] as? String).flatMap { $0.isEmpty ? nil : $0 } }
+    func number(_ k: String) -> Int? { self[k] as? Int ?? (self[k] as? Double).map(Int.init) }
+    func yes(_ k: String) -> Bool? { self[k] as? Bool }
+}

@@ -529,6 +529,7 @@ struct NewAbsenceSheet: View {
     @State private var from: Date?
     @State private var to: Date?
     @State private var note = ""
+    @State private var hearing = false
     @State private var busy = false
     @State private var error: String?
     @State private var info: Preview?
@@ -567,6 +568,12 @@ struct NewAbsenceSheet: View {
             VStack(alignment: .leading, spacing: 18) {
                 question.font(.pt(28, .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.opacity)
+                NelloFill(topic: "abwesenheit", hint: T("Urlaub vom 12. bis 16. Januar"), live: $hearing) { f in
+                    if let k = f.words("kind").flatMap({ AbsenceKindPick(rawValue: $0) }) { kind = k }
+                    if let d = f.words("from").flatMap({ Fmt.date(fromDayKey: $0) }) { from = d; if to == nil || (to ?? d) < d { to = d } }
+                    if let d = f.words("to").flatMap({ Fmt.date(fromDayKey: $0) }) { to = d }
+                    if let n = f.words("note") { note = n }
+                }
                 HStack(spacing: 8) {
                     ForEach(AbsenceKindPick.allCases) { k in
                         Button { Haptics.select(); withAnimation(.schifta) { kind = k } } label: {

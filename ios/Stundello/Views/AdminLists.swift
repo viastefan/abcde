@@ -403,6 +403,7 @@ struct MaterialNewSheet: View {
     @State private var other = ""
     @State private var note = ""
     @State private var urgent = false
+    @State private var hearing = false
     @State private var busy = false
     @State private var error: String?
     private struct Ok: Decodable {}
@@ -468,8 +469,22 @@ struct MaterialNewSheet: View {
     }
 
     var body: some View {
-        FormSheet(title: T("Was fehlt?"), button: T("Absenden"), ready: filled && placed, busy: busy, error: error, go: send) {
+        FormSheet(title: T("Was fehlt?"), button: T("Absenden"), ready: filled && placed, busy: busy, error: error, quiet: hearing, go: send) {
             Text(receiver).font(Typo.body).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, alignment: .leading).padding(.top, -12)
+            NelloFill(topic: "material", hint: T("Zwei Flaschen Glasreiniger und Müllbeutel für die Praxis, dringend"), live: $hearing,
+                      // Die Leitung darf für alle Objekte bestellen: dann fragt Nello nicht nach.
+                      known: { chosen.isEmpty ? (isLead ? ["siteName": T("Alle Objekte")] : [:]) : ["siteName": chosen[0]] }) { f in
+                if let n = f.words("siteName"), siteNames.contains(n) { if !chosen.contains(n) { chosen = [n] } }
+                if f.yes("urgent") == true { urgent = true }
+                if let items = f["items"] as? [[String: Any]] {
+                    lists[key] = items.compactMap { i in
+                        guard let l = i["label"] as? String, !l.isEmpty else { return nil }
+                        let parts = (i["qty"] as? String ?? "").split(separator: " ", maxSplits: 1).map(String.init)
+                        let unit = parts.count > 1 ? parts[1] : ""
+                        return Line(label: unit.isEmpty ? l : "\(l) (\(unit))", n: max(1, parts.first.flatMap { Int($0) } ?? 1))
+                    }
+                }
+            }
             VStack(alignment: .leading, spacing: 10) {
                 label(T("Für welches Objekt?"))
                 if siteNames.isEmpty, !isLead {

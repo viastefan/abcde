@@ -1515,6 +1515,7 @@ export type NotificationKind =
   | "handover.note" // Übergabe-Notiz am Objekt (an die Kolleginnen und Kollegen)
   | "shift.request" // Person möchte einen Einsatz absagen oder verschieben (an die Leitung)
   | "shift.decision" // Leitung hat darüber entschieden (an die Person)
+  | "ki.wartet" // Die eigene KI möchte etwas eintragen und wartet auf die Freigabe (an die Person)
   | "market.new" // Neuer Auftrag in der Nähe (Marktplatz, an Selbstständige)
   | "market.booked" // Jemand nimmt an, fragt an oder springt ab (an den Betrieb, im Team an alle)
   | "market.decision" // Zusage, Absage, Auftrag abgesagt (an Selbstständige)

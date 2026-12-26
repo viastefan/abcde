@@ -12,6 +12,7 @@ import { recordAudit } from "@/lib/audit";
 import { clientOf, READ_ONLY_TOOLS, recordActivity } from "@/lib/ai-activity";
 import { noteTokenClient, resolveApiToken } from "@/lib/connectors";
 import { contextFromToken, MCP_TOOLS, runTool } from "@/lib/mcp/tools";
+import { addWish, kiModes } from "@/lib/ki-freigabe";
 import { recordProtocol } from "@/lib/protocol";
 
 type RpcRequest = {
@@ -122,6 +123,15 @@ export async function POST(req: Request) {
         params?.arguments && typeof params.arguments === "object"
           ? (params.arguments as Record<string, unknown>)
           : {};
+      // „Erst freigeben" eingestellt: der Wunsch wartet in der App, ausgeführt wird hier nichts (lib/ki-freigabe).
+      if (name !== "schifta_report" && !READ_ONLY_TOOLS.has(name) && MCP_TOOLS.some((t) => t.name === name) && (await kiModes(ctx.company.id, token.userEmail)).effective === "freigabe") {
+        const wish = await addWish({ companyId: ctx.company.id, userEmail: token.userEmail, tool: name, args, clientKey: client.key, client: client.name, tokenId: token.id });
+        await recordAudit({ actorEmail: token.userEmail, actorName: `${token.userName} (KI-Verbindung)`, targetEmail: token.userEmail, action: "mcp.wartet", summary: `${client.name} möchte: ${wish.title}. Wartet auf Freigabe.` }).catch(() => undefined);
+        return rpcResult(id, {
+          content: [{ type: "text", text: JSON.stringify({ status: "wartet_auf_freigabe", was: wish.title, hinweis: "Noch nicht eingetragen. Die Person muss es in Stundello freigeben (Mitteilung oder „KI verbinden“). Sag ihr das in einem Satz und behaupte nicht, es sei erledigt." }) }],
+          isError: false,
+        });
+      }
       const result = await runTool(ctx, name, args);
       // Jede verändernde Aktion erscheint als Meldung im Dashboard
       // (Berichte legt das Werkzeug selbst an).

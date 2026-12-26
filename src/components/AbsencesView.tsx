@@ -6,6 +6,7 @@ import { useT } from "@/lib/i18n/client";
 import type { Vacation } from "@/lib/vacation";
 import Avatar from "./Avatar";
 import RangeCalendar from "./RangeCalendar";
+import NelloFill, { str } from "./NelloFill";
 
 type TFn = (key: string, vars?: Record<string, string | number>) => string;
 
@@ -202,6 +203,12 @@ export default function AbsencesView() {
       )}
 
       <section className="ab-new">
+        <NelloFill topic="abwesenheit" example={tr("nf.exAbsence")}
+          onFields={(f) => {
+            if (["urlaub", "krank", "sonstiges"].includes(str(f, "kind"))) setKind(str(f, "kind") as AbsenceKind);
+            if (str(f, "from")) { setFrom(str(f, "from")); setTo(str(f, "to") || str(f, "from")); }
+            if (str(f, "note")) setNote(str(f, "note"));
+          }} />
         <div className="ab-kinds" role="radiogroup" aria-label={tr("absence.kind")}>
           {(Object.keys(ABSENCE_LABELS) as AbsenceKind[]).map((k) => (
             <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}>

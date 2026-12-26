@@ -5,6 +5,7 @@ import { useT } from "@/lib/i18n/client";
 import { COMPLAINT_STATUS, type Complaint, type ComplaintStatus } from "@/lib/types";
 import PageHero from "./PageHero";
 import { EmptyState } from "./UiStates";
+import NelloFill, { str } from "./NelloFill";
 
 /**
  * Beanstandungen (Stefan, 22.12.2026): Etwas ist an einem Objekt nicht in Ordnung.
@@ -133,6 +134,8 @@ export default function ComplaintsView() {
       <PageHero icon="beanstandung" tone="#48463f" title={t("section.complaints")} text={openCount > 0 ? t(openCount === 1 ? "bst.openOne" : "bst.openMany", { n: openCount }) : t(lead ? "bst.introLead" : "bst.intro")} />
       <div className="mt2">
         <div className="mt2-cart">
+          <NelloFill topic="beanstandung" example={t("nf.exComplaint")} known={site ? { siteName: site } : undefined}
+            onFields={(f) => { if (str(f, "text")) setText(str(f, "text")); if (sites.includes(str(f, "siteName"))) setSite(str(f, "siteName")); if (str(f, "room")) setRoom(str(f, "room")); }} />
           <h3>{t("bst.what")}</h3>
           {sites.length > 0 && (
             <div className="nb-chips mt2-sites" role="group" aria-label={t("bst.site")}>

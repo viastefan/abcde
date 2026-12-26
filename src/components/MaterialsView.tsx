@@ -11,6 +11,7 @@ import {
 } from "@/lib/types";
 import PageHero from "./PageHero";
 import { EmptyState } from "./UiStates";
+import NelloFill, { str } from "./NelloFill";
 
 /**
  * Materialbestellung: Arbeitskraft reicht ein, was fehlt, und sieht ihre
@@ -216,6 +217,14 @@ export default function MaterialsView() {
       </div>
       <div className="mt2-cart">
         <h3>Deine Bestellung</h3>
+        <NelloFill topic="material" example="Zwei Flaschen Glasreiniger und Müllbeutel für die Praxis, dringend" known={chosen.length ? { siteName: chosen[0] } : isLead ? { siteName: "Alle Objekte" } : undefined}
+          onFields={(f) => {
+            const s = str(f, "siteName");
+            if (sites.includes(s)) setChosen((c) => (c.includes(s) ? c : [s]));
+            if (f.urgent === true) setUrgent(true);
+            const got = (Array.isArray(f.items) ? f.items : []).flatMap((i: { label?: unknown; qty?: unknown }) => (typeof i?.label === "string" && i.label ? [{ label: i.label, qty: typeof i.qty === "string" ? i.qty : "" }] : []));
+            if (got.length) setItems(got);
+          }} />
         {ready.length > 0 && (
           <ul className="mt2-ready">
             {ready.map((r, i) => (
