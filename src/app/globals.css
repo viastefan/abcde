@@ -362,11 +362,9 @@ h4,
 @keyframes ll-licht-einmal { to { transform: translateX(1500px); } }
 @media (prefers-reduced-motion: reduce) { .ll, .ll-licht, .ll.is-once, .ll.is-once .ll-licht { animation: none; } }
 
-/* Das S beim Laden mit Shader (ShaderLogo.tsx): das ruhige S steht sofort, die Wärme blendet darüber ein. */
+/* Das S beim Laden (ShaderLogo.tsx): steht ruhig. */
 .sl { position: relative; display: inline-block; flex: none; }
 .sl-ruhig { display: block; width: 100%; height: 100%; max-width: none; }
-.sl-glut { position: absolute; max-width: none; pointer-events: none; opacity: 0; animation: sl-an .5s ease .05s forwards; -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent 100%); mask-image: radial-gradient(closest-side, #000 70%, transparent 100%); }
-@keyframes sl-an { to { opacity: 1; } }
 
 /* Bewegte Schrift beim Laden (KineticType.tsx): ein Ring aus Buchstaben, gezeichnet hinter und vor der Mitte. */
 .kt { position: relative; display: grid; place-items: center; flex: none; max-width: 100%; color: var(--color-ink); }
@@ -385,7 +383,7 @@ h4,
 .welcome-name { color: #d3d1c9; } .dark .welcome-name { color: #12244e; }
 html.is-welcome .welcome-splash { display: flex; }
 .splash-out { transition: transform .42s cubic-bezier(.5,0,.9,.4); transform: scale(1.12); }
-.splash-in { animation: splash-in .2s cubic-bezier(.22, 1, .36, 1) both; }
+.splash-in { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .splash-in { animation: none; }
   .word-load i { animation: none; }

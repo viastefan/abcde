@@ -15,6 +15,18 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   &.dark .site-scope main :is(.welt-link, .welt-link span, .bt-link, .av2-mehr > a, .vg-mehr > a, .sdt-l, .kt-label, .kt-frei, .hxg-tx > a, .site-arrow-link, .gp-nr, .abl-nr, .bgl-erst-tx > em, p > a:not([class])), &.dark .site-scope .nav-mg-karte > em, &.dark .site-scope .smx-z.is-hier,
   &.dark .au-root :is(.lm-label, .lm-ok, .au-demo-link, .au-text-btn, .au-legal a) { color: #a9c4e6 !important; }
 
+  /* Menü offen: es füllt den ganzen Bildschirm, ohne Rundung und Schatten, dahinter ist nichts zu sehen (Stefan, 26.12.2026, 18:48) */
+  & .site-scope header.site-head .site-menu { border-radius: 0 !important; box-shadow: none !important; }
+  & .site-scope header.site-head .site-menu.is-open { height: 100vh !important; height: 100dvh !important; max-height: none !important; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px) !important; }
+  &:has(.site-menu.is-open) .site-scope > :not(header):not(:has(header.site-head)) { opacity: 0 !important; pointer-events: none !important; }
+  &:has(.site-menu.is-open) :is(body, .site-scope) { background: var(--color-paper) !important; }
+
+  /* „Hallo, ich bin Nello.": die Kugel sitzt rechts auf der Kante des Kastens, die gesprochene Zeile steht links davon */
+  @media (max-width: 860px) {
+    & .site-scope main .av2-kopf { margin-bottom: 0 !important; }
+    & .site-scope main .av2-kopf .ah { left: 0 !important; margin: 4px 0 -14px !important; flex-direction: row-reverse !important; justify-content: space-between !important; }
+  }
+
   /* ── Punktraster und Gitter sind überall weg ── */
   & .site-scope :is(.uz-raster, .unx-raster, .kon-raster, .ah-raster, .mb-raster, .tb-raster, .bgb-raster, .bt-raster) { display: none !important; }
   & .site-scope :is(.mu-himmel, .mu-sand, .mu-wiese, .mu-nacht, .bt-vertrag, .av2-zettel)::before, & .storebar-bild::before { background: none !important; }

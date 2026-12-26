@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import ShaderLogo from "./ShaderLogo";
 
 /**
- * Start der App (Stefan, 15.12.2026): das S, durch das Licht läuft (Paper-Shader, 25.12.2026; vom 17.12. an stand es ruhig).
+ * Start der App (Stefan, 15.12.2026): das S steht ruhig (26.12.2026, 18:47).
  * Rund eine Sekunde, Tipp überspringt, einmal je Sitzung.
  */
 const KEY = "schifta:welcomed";

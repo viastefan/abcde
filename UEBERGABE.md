@@ -5,6 +5,10 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 26.12.2026, 19:00: Nello rechts, ruhiges Logo, Menü bildschirmfüllend (live, sw v473)
+- Nello-Kugel auf dem Handy rechts auf der Kastenkante, Logo beim Laden steht still (`ShaderLogo.tsx` ohne Shader, Pakete `@paper-design/*` entfernt), offenes Menü füllt den ganzen Bildschirm, dahinter ist nichts zu sehen (`film.css`).
+- Wunsch-Garantie (Abschnitt darunter) ist mit diesem Stand live.
+
 ## 26.12.2026, Abend: Wunsch-Garantie (freiwillig, 899 €) und Wünsche, die von selbst laufen
 - Einrichtung kostet überall 0 €. `EINRICHTUNG_EUR` gibt es nicht mehr. Die Wunsch-Garantie (`GARANTIE_EUR`) ist ein freiwilliger Posten an der Kasse (`bookPlan(…, garantie)`) oder später einzeln (`bookGarantie`, `POST /api/billing/garantie`). Freigeschaltet wird erst im Webhook nach der Zahlung (`lib/garantie.ts`).
 - STRIPE: Der Webhook muss auch `checkout.session.async_payment_succeeded` bekommen, sonst fehlt die Freischaltung bei Lastschrift.
