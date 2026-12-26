@@ -54,11 +54,13 @@ struct SitePicture<Fallback: View>: View {
     let url: URL
     @ViewBuilder let fallback: Fallback
     @State private var image: UIImage?
+    /// Zu welcher Adresse das geladene Bild gehört: nie das Bild eines anderen Objekts zeigen (26.12.2026).
+    @State private var shownURL: URL?
     @State private var failed = false
 
     var body: some View {
         ZStack {
-            if let img = image ?? PictureStore.now(url) {
+            if let img = PictureStore.now(url) ?? (shownURL == url ? image : nil) {
                 Image(uiImage: img).resizable().scaledToFill()
             } else if failed {
                 fallback
@@ -67,7 +69,7 @@ struct SitePicture<Fallback: View>: View {
             }
         }
         .task(id: url) {
-            image = PictureStore.now(url); failed = false
+            image = PictureStore.now(url); shownURL = url; failed = false
             guard image == nil else { return }
             let img = await PictureStore.load(url)
             guard !Task.isCancelled else { return }
