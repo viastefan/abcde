@@ -226,7 +226,8 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   @media (max-width: 760px) { & .site-scope main .sbn-acts { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 10px !important; width: 100%; } & .site-scope main .sbn-acts > a { width: 100% !important; justify-content: center; } }
 
   /* ── Wunsch-Garantie: großer Abschnitt auf Startseite, Preisen und /garantie ── */
-  & .site-scope .wg-start-huelle { max-width: 72rem; margin: clamp(72px, 9vw, 128px) auto; padding: 0 16px; }
+  & .site-scope .wg-start-huelle { width: min(1232px, calc(100% - 80px)); margin: clamp(72px, 8vw, 112px) auto 0; padding: 0; } & .site-scope .wg-start-huelle > .wg { width: 100% !important; max-width: none !important; margin: 0 !important; }
+  @media (max-width: 860px) { & .site-scope .wg-start-huelle { width: calc(100% - 16px); } }
   & .site-scope main .wg { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding: clamp(24px, 4.4vw, 60px); border-radius: 20px; background: linear-gradient(140deg, #4a7bbb 0%, #3f6fae 46%, #325a90 100%); color: #fff; overflow: hidden; scroll-margin-top: 90px; }
   & .site-scope main .wg-preise { margin-top: clamp(56px, 7vw, 96px); } & .site-scope main .wg-seite { margin-top: 24px; }
   & .site-scope main .wg-name { margin: 0 0 14px !important; font-size: 16px !important; line-height: 22px !important; font-weight: 600 !important; color: #fff !important; opacity: .86; text-align: left !important; }

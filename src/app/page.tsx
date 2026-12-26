@@ -93,8 +93,8 @@ export default function Home() {
         <SiteBento />
         <SiteAven />
         <div className="wg-start-huelle"><WunschGarantie art="start" /></div>
-        <SiteLive />
         <SiteVergleich />
+        <SiteLive />
         <SiteDaten />
         <SiteNutzen />
         <div className="tb-start"><TeamBand href="/marktplatz" knopf="site.tb.zum" /></div>
