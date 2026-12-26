@@ -89,7 +89,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "boden",
     label: "Boden",
-    color: "#c58d0a",
+    color: "#155cba",
     node: (
       <>
         <path d="M15.5 3L9 13" />
@@ -193,7 +193,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "staub",
     label: "Staub / Glanz",
-    color: "#b8840a",
+    color: "#1357af",
     node: (
       <>
         <path d="M11 4.5l1.5 4 4 1.5-4 1.5L11 15.5l-1.5-4-4-1.5 4-1.5z" />
@@ -252,7 +252,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "lager",
     label: "Lager",
-    color: "#b17e09",
+    color: "#1353a7",
     node: (
       <>
         <path d="M4 8l8-4 8 4v8l-8 4-8-4z" />

@@ -7,7 +7,7 @@ export default function MapArt({ mode }: { mode: "geo" | "radius" }) {
   const pins: [number, number][] = [[128, 62], [268, 54], [286, 118], [142, 138], [214, 160], [108, 100]];
   return (
     <svg className={`mapart is-${mode}`} viewBox={mode === "radius" ? "40 0 320 290" : "0 0 400 260"} preserveAspectRatio="xMidYMid slice" aria-hidden>
-      <defs><radialGradient id="mZoneWeich"><stop offset="0" stopColor="#7a5706" stopOpacity=".34" /><stop offset=".45" stopColor="#7a5706" stopOpacity=".16" /><stop offset="1" stopColor="#7a5706" stopOpacity="0" /></radialGradient></defs>
+      <defs><radialGradient id="mZoneWeich"><stop offset="0" stopColor="#0e4081" stopOpacity=".34" /><stop offset=".45" stopColor="#0e4081" stopOpacity=".16" /><stop offset="1" stopColor="#0e4081" stopOpacity="0" /></radialGradient></defs>
       <rect className="m-bg" x="-100" y="-100" width="600" height="500" />
       <path className="m-water" d="M-120 214 C 70 176, 150 246, 240 206 S 380 176, 520 196" />
       <rect className="m-park" x="262" y="14" width="112" height="76" rx="22" />

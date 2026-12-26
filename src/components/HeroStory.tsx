@@ -37,9 +37,9 @@ function Uhr3D() {
   return (
     <svg className="hbd-uhr" viewBox="3 2 58 58" aria-hidden>
       <defs>
-        <radialGradient id="hbR" cx=".34" cy=".26" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset=".55" stopColor="#ffe84f" /><stop offset="1" stopColor="#ffe227" /></radialGradient>
-        <linearGradient id="hbB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffe227" /><stop offset=".5" stopColor="#7a5706" /><stop offset="1" stopColor="#0a132a" /></linearGradient>
-        <radialGradient id="hbD" cx=".4" cy=".3" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#e4effe" /></radialGradient>
+        <radialGradient id="hbR" cx=".34" cy=".26" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset=".55" stopColor="#8bcbff" /><stop offset="1" stopColor="#73c0ff" /></radialGradient>
+        <linearGradient id="hbB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#73c0ff" /><stop offset=".5" stopColor="#0e4081" /><stop offset="1" stopColor="#0a132a" /></linearGradient>
+        <radialGradient id="hbD" cx=".4" cy=".3" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#f8f2ea" /></radialGradient>
       </defs>
       <circle cx="32" cy="31" r="28" fill="url(#hbB)" />
       <circle cx="32" cy="31" r="24" fill="url(#hbR)" />

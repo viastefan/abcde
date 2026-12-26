@@ -225,3 +225,9 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Bento-Kästen hellgrau, Rosa nur beim „Beta“-Zeichen. App-Symbol im Hero entfernt (Stefans Auftrag). Kontakt-Fenster neutral dunkel.
 - Noch grün: App-Symbol-Dateien, Favicons, native Apps. Andere Sitzung arbeitet in Mint – vor jedem Push abgleichen.
 - Board mit allen Kombis: Artefakt „Stundello: Favoriten und neue Farbkombis“.
+
+## 26.12.2026, 05:20 – Marke: Hellblau, Sand und Marine (von Stefan gewählt, lokal, noch nicht live)
+
+- Akzent Hellblau `#7ac2ff`-Bereich, sehr helle Flächen sandfarben, Schrift/Dunkelmodus Marine. Umgefärbt mit `/home/claude/gelb/quell3.py` (nur Sandbox). Logo als Blau-Verlauf unter neuem Namen `public/brand/stundello-s-blau.png` (neuer Name, weil das alte Bild auf Handys im Cache blieb).
+- Mobil: alle `.site-btn` volle Breite, Pfeil-Link daneben als zweite volle Zeile. Hilfe-Startseite (`.dn-home`) neu gestaltet. Tarif „Free": leere Zeile mobil weg. Team-Karten auf /unternehmen als weiße Karten. /demo-start: nur das leuchtende S, kein Ringtext.
+- Offen aus Stefans Bildern (26.12., ~05:00): /ki oben verschwommener Leerbereich unter der Kugel; /unternehmen „Unsere Reise" Einrückung, DACH-Hinweis überlappt Karte; /marktplatz Profil-Karte; /wechsel Import-Demo (Knopf, verschwommener Hinweis, Screenshot-Grafik); /funktionen Foto-Kacheln und Kennzahlen; /gebaeudereinigung großer Leerraum über H1; /nachweis Kopf; Startseite Aufgabenliste (durchgestrichen markiert); Blog-Kopf.

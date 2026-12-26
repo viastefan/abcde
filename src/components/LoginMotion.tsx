@@ -147,8 +147,8 @@ function SceneLogin() {
 function SceneHome() {
   const { t } = useT();
   const team = [
-    ["p03", "#ffeb6d"],
-    ["p04", "#ffea65"],
+    ["p03", "#9dd3ff"],
+    ["p04", "#98d1ff"],
     ["p06", "#e0dfd9"],
     ["p13", "#ead3d3"],
   ];

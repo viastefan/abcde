@@ -149,7 +149,7 @@ export default function ObjectPhotoSheet({
         </div>
 
         {error && (
-          <p role="alert" className="mt-4 text-[15px] font-semibold text-[#1a55b4] dark:text-[#bb860a]">
+          <p role="alert" className="mt-4 text-[15px] font-semibold text-[#1a55b4] dark:text-[#1458b1]">
             {error}
           </p>
         )}

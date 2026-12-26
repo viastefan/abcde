@@ -19,9 +19,9 @@ const RAND = 2;
 /** Seitenverhältnis der Vorlage: der Shader passt sie ein und füllt ihre Höhe mit dem S. */
 const FORMAT = 483 / 560;
 /** Von kalt nach heiß. Hell bleibt das S grün (nie weiß auf Weiß), dunkel darf die Spitze weiß glühen. */
-// 25.12.2026, 18:08 (Stefan: „Lade-Logo auch im neuen Farbton"): das helle Mint des Neustart-Schilds (#ffe433) statt Smaragd.
-const HELL = ["#ae7c09", "#ffe122", "#ffe433", "#ffe643", "#dfecfe"];
-const DUNKEL = ["#ae7c09", "#ffe433", "#ffe643", "#dfecfe", "#ffffff"];
+// 25.12.2026, 18:08 (Stefan: „Lade-Logo auch im neuen Farbton"): das helle Mint des Neustart-Schilds (#7ac3ff) statt Smaragd.
+const HELL = ["#1252a5", "#70bfff", "#7ac3ff", "#84c8ff", "#f7f0e6"];
+const DUNKEL = ["#1252a5", "#7ac3ff", "#84c8ff", "#f7f0e6", "#ffffff"];
 
 export default function ShaderLogo({ size = 96, className = "" }: { size?: number; className?: string }) {
   const [bild, setBild] = useState<HTMLImageElement | null>(null);
@@ -50,7 +50,7 @@ export default function ShaderLogo({ size = 96, className = "" }: { size?: numbe
   return (
     <span className={`sl ${bild ? "is-an" : ""} ${className}`} style={{ width: w, height: size }} aria-hidden>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="sl-ruhig" src="/brand/stundello-s-mint.png" alt="" width={w} height={size} draggable={false} />
+      <img className="sl-ruhig" src="/brand/stundello-s-blau.png" alt="" width={w} height={size} draggable={false} />
       {bild && (
         <ShaderMount
           className="sl-glut"

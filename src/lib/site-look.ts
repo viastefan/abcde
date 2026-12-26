@@ -18,11 +18,11 @@ const KINDS: [string, string, string[]][] = [
   ["schule", "#5B5BD6", ["schule", "uni", "akademie", "gymnasium"]],
   ["kita", "#E25C9B", ["kita", "kindergarten", "krippe", "hort"]],
   ["hotel", "#8E5CE6", ["hotel", "pension", "gästehaus", "hostel"]],
-  ["gastro", "#e8a60c", ["restaurant", "café", "cafe", "gasthof", "bistro", "bar ", "bäckerei", "kantine"]],
-  ["laden", "#805c07", ["laden", "shop", "markt", "boutique", "store", "apotheke"]],
+  ["gastro", "#186ddc", ["restaurant", "café", "cafe", "gasthof", "bistro", "bar ", "bäckerei", "kantine"]],
+  ["laden", "#0e4081", ["laden", "shop", "markt", "boutique", "store", "apotheke"]],
   ["lager", "#5f6f86", ["lager", "halle", "logistik", "cargo"]],
   ["treppenhaus", "#6B7280", ["treppenhaus", "stiege"]],
-  ["wohnen", "#906708", ["wohnung", "haus", "villa", "wohnanlage", "whg"]],
+  ["wohnen", "#0f4489", ["wohnung", "haus", "villa", "wohnanlage", "whg"]],
   ["bank", "#6b685e", ["bank", "sparkasse", "versicherung"]],
   ["auto", "#3A4A5C", ["auto", "kfz"]],
   ["werkstatt", "#4a5568", ["werkstatt", "handwerk"]],
@@ -37,7 +37,7 @@ export const SITE_KINDS: { id: string; title: string }[] = [
 /** Suchwort für /api/object-icon je Zeichen. */
 export const KIND_WORD: Record<string, string> = { praxis: "praxis", klinik: "klinik", buero: "büro", fitness: "fitness", schule: "schule", kita: "kita", hotel: "hotel", gastro: "restaurant", laden: "laden", lager: "lager", wohnen: "wohnhaus", treppenhaus: "treppenhaus", bank: "bank", auto: "autohaus", werkstatt: "werkstatt", kirche: "rathaus", sonst: "gebäude" };
 /** Farben zur Auswahl (SiteIconStore.palette). */
-export const SITE_COLORS = ["#3A4A5C", "#2F7DE1", "#805c07", "#906708", "#8E5CE6", "#E25C9B", "#e8a60c", "#E0483A", "#5B5BD6", "#7c8896"];
+export const SITE_COLORS = ["#3A4A5C", "#2F7DE1", "#0e4081", "#0f4489", "#8E5CE6", "#E25C9B", "#186ddc", "#E0483A", "#5B5BD6", "#7c8896"];
 /** Zeichen aus dem Namen, leer wenn nichts passt. */
 export function guessKind(name: string): string {
   const n = name.trim().toLowerCase();
@@ -45,7 +45,7 @@ export function guessKind(name: string): string {
 }
 /** Was für ein Objekt gespeichert ist (für das Bearbeiten). */
 export const savedSiteLook = async (name: string) => { refreshSiteLooks(); return (await load()).get(key(name)); };
-const REST = ["#2F7DE1", "#8E5CE6", "#805c07", "#E25C9B", "#e8a60c", "#906708", "#5B5BD6"];
+const REST = ["#2F7DE1", "#8E5CE6", "#0e4081", "#E25C9B", "#186ddc", "#0f4489", "#5B5BD6"];
 /** Ohne Objekt: Kupfer, wie die Schicht-Karte der App. */
 export const NO_SITE_COLOR = "#102044";
 

@@ -100,7 +100,7 @@ export function mailLayout(opts: {
     ? `<p class="m-s" style="font-family:${FONT};font-size:12.5px;line-height:1.5;color:#999999;margin:28px 0 0;">${esc(opts.securityNote)}</p>`
     : "";
   // Kopf: nur der Schriftzug (Marke ohne Zeichen, 15.12.2026).
-  return `<!doctype html><html><head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>@media (prefers-color-scheme: dark){.m-bg{background:#070d1d!important}.m-card{background:#091328!important}.m-h,.m-t strong{color:#edf5ff!important}.m-t{color:#d2d0c7!important}.m-s{color:#a19d8d!important}.m-code{background:#0f1d3e!important}.m-code span{color:#edf5ff!important}.m-step{background:#0d1a37!important}.m-light{display:none!important;max-height:0!important}.m-darkimg{display:block!important;max-height:none!important}}.m-darkimg{display:none;max-height:0}</style></head><body class="m-bg" style="margin:0;padding:0;background:#e7f1fe;">${preheader}
+  return `<!doctype html><html><head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>@media (prefers-color-scheme: dark){.m-bg{background:#070d1d!important}.m-card{background:#091328!important}.m-h,.m-t strong{color:#fbf7f2!important}.m-t{color:#d2d0c7!important}.m-s{color:#a19d8d!important}.m-code{background:#0f1d3e!important}.m-code span{color:#fbf7f2!important}.m-step{background:#0d1a37!important}.m-light{display:none!important;max-height:0!important}.m-darkimg{display:block!important;max-height:none!important}}.m-darkimg{display:none;max-height:0}</style></head><body class="m-bg" style="margin:0;padding:0;background:#f9f4ec;">${preheader}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 10px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="m-card" style="width:100%;max-width:560px;background:#ffffff;border-radius:24px;">
       <tr><td style="padding:28px 22px;word-break:break-word;overflow-wrap:anywhere;">
@@ -175,7 +175,7 @@ export async function sendLoginCodeMail(email: string, code: string): Promise<vo
       // Code-Design (Stefan, 16:20 Uhr): Der Code als ruhige, große
       // Ziffern-Gruppe in einer weichen Blau-Fläche — auf einen Blick
       // ablesbar und in die App übertragbar (dort 6 Ziffern-Felder).
-      extra: `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 6px;"><tr><td align="center" class="m-code" style="background:#e0edfe;border-radius:18px;padding:18px 24px;"><span style="font-family:${FONT};font-size:38px;font-weight:800;letter-spacing:8px;color:#0a1329;">${code}</span></td></tr></table>`,
+      extra: `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 6px;"><tr><td align="center" class="m-code" style="background:#f7f1e7;border-radius:18px;padding:18px 24px;"><span style="font-family:${FONT};font-size:38px;font-weight:800;letter-spacing:8px;color:#0a1329;">${code}</span></td></tr></table>`,
     }),
   });
 }
@@ -213,7 +213,7 @@ export async function sendWelcomeMail(name: string, email: string): Promise<void
 function mailSteps(steps: { title: string; mock: string; href?: string }[]): string {
   const rows = steps
     .map(
-      (st, i) => `<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="m-step" style="background:#eef5ff;border-radius:16px;"><tr>
+      (st, i) => `<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="m-step" style="background:#fbf7f2;border-radius:16px;"><tr>
 <td width="44" valign="top" style="padding:14px 0 14px 14px;"><div style="width:28px;height:28px;border-radius:14px;background:#48463f;color:#ffffff;font-family:${FONT};font-size:14px;font-weight:800;line-height:28px;text-align:center;">${i + 1}</div></td>
 <td style="padding:14px 14px 14px 10px;font-family:${FONT};"><div class="m-h" style="font-size:15px;font-weight:700;color:#0a132a;line-height:1.35;">${esc(st.title)}</div>${st.href ? `<a href="${esc(st.href)}" style="margin-top:8px;display:inline-block;padding:10px 16px;border-radius:999px;background:#0a1329;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">${esc(st.mock)}</a>` : `<div style="margin-top:8px;display:inline-block;padding:8px 12px;border-radius:10px;background:#ffffff;font-size:14px;font-weight:700;color:#0a1329;">${esc(st.mock)}</div>`}</td>
 </tr></table></td></tr>`,

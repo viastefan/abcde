@@ -234,7 +234,7 @@ export default function KiFeed({ className = "" }: { className?: string }) {
         <>
           <ol className="mt-3 flex flex-col gap-2">{shown.map(row)}</ol>
           {items.length > shown.length && (
-            <button type="button" onClick={() => setAll(true)} className="mt-2 h-10 px-1 text-[15px] font-semibold text-primary dark:text-[#e9f1ff]">
+            <button type="button" onClick={() => setAll(true)} className="mt-2 h-10 px-1 text-[15px] font-semibold text-primary dark:text-[#faf5ee]">
               Alle {items.length} Meldungen
             </button>
           )}

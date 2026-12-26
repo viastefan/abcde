@@ -125,7 +125,7 @@ export default function PreisSeite() {
                 <b>{id === "free" ? "0 €" : euro(preisKopf(id))}</b>
                 <span>{id === "free" ? tx("frei") : `${tx("pro")}${jahr ? `, ${tx("jahrHin")}` : ""}`}</span>
               </p>
-              <p className="ps-summe">
+              <p className={`ps-summe${id === "free" ? " is-leer" : ""}`}>
                 {id === "free" ? (
                   <span>&nbsp;</span>
                 ) : (
