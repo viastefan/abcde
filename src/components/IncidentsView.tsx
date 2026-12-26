@@ -174,8 +174,8 @@ export default function IncidentsView() {
       <PageHero
         icon="krank"
         tone="#48463f"
-        title="Unfall melden"
-        text={isLead && newCount > 0 ? `${newCount} ${newCount === 1 ? "neue Meldung wartet" : "neue Meldungen warten"} auf dich.` : "Verletzt oder fast passiert? Melde es mit Fotos. Die Leitung sieht es sofort."}
+        title="Verletzt oder fast passiert?"
+        text={isLead && newCount > 0 ? `${newCount} ${newCount === 1 ? "neue Meldung wartet" : "neue Meldungen warten"} auf dich.` : "Melde es mit Fotos. Die Leitung sieht es sofort."}
       />
       {/* Ruhiger und klarer (Stefan, 25.12.2026: „sieht scheiße aus"): jedes Feld mit eigener Beschriftung, leichte Auswahl-Kapseln, schlanke Felder. Stile: `.unf` in pages.css. */}
       <div className="mt2 unf">
