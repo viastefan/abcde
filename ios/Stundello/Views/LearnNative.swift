@@ -93,7 +93,6 @@ struct LearnNativeView: View {
                                 Text(r.value).font(Typo.strong).foregroundStyle(Palette.ink)
                             }.multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                         }.padding(.horizontal, 12).padding(.vertical, 11).contentShape(Rectangle())
                     }.buttonStyle(PressStyle())
                 }

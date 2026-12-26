@@ -2751,3 +2751,17 @@
 "%d Objekte" = "%d Objekte";
 "Arbeitet gerade" = "Arbeitet gerade";
 "Lohnkosten heute" = "Lohnkosten heute";
+"%@ (du)" = "%@ (du)";
+"Dazwischen nur, wenn du beim Start den Live-Standort einschaltest, und nie im Hintergrund. Wenn du ablehnst, läuft deine Schicht trotzdem." = "Dazwischen nur, wenn du beim Start den Live-Standort einschaltest, und nie im Hintergrund. Wenn du ablehnst, läuft deine Schicht trotzdem.";
+"Der Standort ist auf diesem iPhone aus. Du kannst ihn in den Einstellungen erlauben." = "Der Standort ist auf diesem iPhone aus. Du kannst ihn in den Einstellungen erlauben.";
+"Ein Punkt beim Start und einer beim Ende. Dazwischen nur, wenn du den Live-Standort einschaltest. Danach nichts." = "Ein Punkt beim Start und einer beim Ende. Dazwischen nur, wenn du den Live-Standort einschaltest. Danach nichts.";
+"Einschalten und starten" = "Einschalten und starten";
+"Geteilt wird nur während der Schicht und nur, solange die App offen ist." = "Geteilt wird nur während der Schicht und nur, solange die App offen ist.";
+"Live" = "Live";
+"Live-Standort ausschalten" = "Live-Standort ausschalten";
+"Live-Standort einschalten?" = "Live-Standort einschalten?";
+"Nicht im Einsatz" = "Nicht im Einsatz";
+"Ohne Live-Standort starten" = "Ohne Live-Standort starten";
+"Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start. Erfasst wird ein Punkt beim Start und einer beim Ende." = "Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start. Erfasst wird ein Punkt beim Start und einer beim Ende.";
+"Wartet auf Freigabe" = "Wartet auf Freigabe";
+"brutto verdient" = "brutto verdient";

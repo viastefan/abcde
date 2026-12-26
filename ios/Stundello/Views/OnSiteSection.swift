@@ -182,7 +182,6 @@ struct OnSiteSection: View {
                 }
                 .lineLimit(1).minimumScaleFactor(0.85)
                 Spacer(minLength: 0)
-                if canEdit { Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint) }
             }
             .padding(.horizontal, 16).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading)
             .cardGround(26).contentShape(Rectangle())

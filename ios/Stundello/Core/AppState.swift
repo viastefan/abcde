@@ -496,13 +496,14 @@ final class AppState: ObservableObject {
         }
     }
 
-    /// „Schicht hier starten" am Objekt: zu Heute springen und sofort loslegen.
+    /// Objekt, für das „Heute" gleich fragen und starten soll.
+    @Published var startAsk: String?
+
+    /// „Schicht hier starten" am Objekt: zu Heute springen, dort kommt die Frage.
     func startHere(_ name: String) {
         selectedTab = 0
-        Task {
-            if location.isUndecided { await location.requestAuthorization() }
-            await startShift(label: name)
-        }
+        // Auch hier kommt immer die Frage nach dem Live-Standort (Stefan, 26.12.2026, 23:42).
+        startAsk = name
     }
 
     func shiftAction(_ action: String, shift: Shift) async {
@@ -520,7 +521,14 @@ final class AppState: ObservableObject {
         do {
             let res: ShiftResponse = try await api.request("PATCH", "api/shifts", body: body)
             if let updated = res.shift { upsert(updated) }
-            if action == "stop" { endCeremony?.seal = res.seal; endCeremony?.done = true }
+            if action == "stop" {
+                endCeremony?.seal = res.seal; endCeremony?.done = true
+                // Steht der Stundenlohn fest, rechnet der Server den Verdienst dieser Schicht aus.
+                Task {
+                    let day = Fmt.dayKey(shift.startDate ?? Date())
+                    if let r: DayRowsResponse = try? await api.get("api/timesheet", query: ["day": day, "mine": "1"]), let w = r.rows?.items.first(where: { $0.id == shift.id })?.wage, w > 0 { endCeremony?.wage = w }
+                }
+            }
         } catch {
             if action == "stop" { endCeremony = nil }
             upsert(shift)

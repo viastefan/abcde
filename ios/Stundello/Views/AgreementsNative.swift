@@ -54,11 +54,10 @@ struct AgreementsList: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(a.title).font(Typo.strong).foregroundStyle(Palette.ink)
                             Text(a.other + ", " + Fmt.stamp(iso: a.updatedAt)).font(Typo.small).foregroundStyle(Palette.soft)
-                            Text(state(a)).font(.pt(15, .bold)).foregroundStyle(a.myTurn ? Palette.link : a.status == "signed" ? Color(hex: 0x2C4B7A) : Palette.soft)
+                            Text(state(a)).font(.pt(15, .bold)).foregroundStyle(a.myTurn ? Palette.link : a.status == "signed" ? Palette.good : Palette.soft)
                         }
                         .multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                     }
                 }
             }

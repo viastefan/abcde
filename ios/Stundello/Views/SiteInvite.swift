@@ -198,7 +198,6 @@ struct SiteSetupRows: View {
                     Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
                 }
                 Spacer(minLength: 6)
-                Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.soft)
             }
             .padding(.leading, 10).padding(.trailing, 18).frame(minHeight: 60)
             .background(Palette.ink.opacity(0.07), in: Capsule()).contentShape(Capsule())

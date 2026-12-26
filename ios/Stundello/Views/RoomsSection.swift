@@ -247,7 +247,6 @@ struct RoomsSection: View {
             ladderCard(T("Welcher Raum zuerst?"), T("Von A bis D geordnet weiß dein Team, wo es anfängt.")) {
                 HStack(spacing: 6) {
                     Text(T("So funktioniert es")).font(.pt(17, .semibold))
-                    Image(systemName: "chevron.right").font(.mark(12, .heavy))
                     Spacer(minLength: 0)
                     Text(T("Ab Plus")).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).padding(.horizontal, 12).frame(height: 30).background(Palette.wellKey, in: Capsule())
                 }
@@ -361,7 +360,6 @@ struct RoomsSection: View {
                         Image(systemName: "camera.viewfinder").font(.mark(16, .semibold))
                         Text(T("Räume per Abend-Rundgang erfassen")).font(.pt(15, .semibold))
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
                     }
                     .foregroundStyle(Palette.link).padding(.horizontal, 6).frame(minHeight: 44).contentShape(Rectangle())
                 }

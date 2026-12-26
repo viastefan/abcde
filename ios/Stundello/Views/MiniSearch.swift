@@ -174,7 +174,6 @@ struct MiniSearch: View {
                         Circle().trim(from: 0, to: p).stroke(Palette.live, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
                     }.frame(width: 22, height: 22)
                 } else {
-                    Image(systemName: "chevron.right").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
                 }
             }
             .padding(.horizontal, 16).padding(.vertical, 8).contentShape(Rectangle())

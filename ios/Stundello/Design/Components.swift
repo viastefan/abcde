@@ -506,11 +506,8 @@ actor AvatarTones {
 
 /// Zeile mit Zeichen (ohne Fläche dahinter), Titel und optionalem Wert.
 /// Der eine Pfeil für Zeilen und Karten: klein, fein, überall gleich (Stefan, 26.12.2026, 06:51 und 10:50).
-struct RowArrow: View {
-    var body: some View {
-        Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint.opacity(0.75)).frame(width: 8)
-    }
-}
+/// Früher ein Pfeil am Ende jeder Zeile. Überall weg (Stefan, 26.12.2026, 23:47): dass man tippen kann, sagt die Karte selbst.
+struct RowArrow: View { var body: some View { EmptyView() } }
 
 struct RowLabel: View {
     /// System-Symbol → 3D-Zeichen aus dem Web (Assets „i3d-…").
@@ -592,11 +589,10 @@ struct RowLabel: View {
             Spacer(minLength: 8)
             if badge > 0 {
                 Text("\(badge)")
-                    .font(.pt(16, .bold))
-                    .foregroundStyle(Palette.ink)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 3)
-                    .background(Palette.sun.opacity(0.22), in: Capsule())
+                    .font(.pt(15, .semibold)).monospacedDigit()
+                    .foregroundStyle(Palette.startGlyph)
+                    .padding(.horizontal, 8).frame(minWidth: 26, minHeight: 26)
+                    .background(Palette.calm, in: Capsule())
             }
             if showsChevron {
                 RowArrow()
@@ -667,9 +663,9 @@ struct CountPill: View {
     let count: Int
     init(_ count: Int) { self.count = count }
     var body: some View {
-        Text("\(count)").font(.pt(14, .semibold)).monospacedDigit().foregroundStyle(Palette.soft).contentTransition(.numericText(value: Double(count)))
+        Text("\(count)").font(.pt(14, .semibold)).monospacedDigit().foregroundStyle(Palette.startGlyph).contentTransition(.numericText(value: Double(count)))
             .padding(.horizontal, 7).frame(minWidth: 24, minHeight: 24)
-            .background(Palette.ink.opacity(0.06), in: Capsule())
+            .background(Palette.calm, in: Capsule())
     }
 }
 

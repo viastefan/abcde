@@ -746,7 +746,6 @@ struct ObjectDetailView: View {
                                     .contentTransition(.numericText())
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint).padding(.top, 5)
                         }
                         HStack(alignment: .top, spacing: 8) {
                             if m.earned != nil { mineFact(worked(m.hours), T("Gearbeitet")) }
@@ -904,7 +903,7 @@ struct ObjectDetailView: View {
                 }
                 if let all {
                     Button(action: all) {
-                        HStack(spacing: 4) { Text(T("Alle")); Image(systemName: "chevron.right").font(.mark(11, .heavy)) }
+                        Text(T("Alle"))
                             .font(.pt(15, .bold)).foregroundStyle(Palette.link).frame(minHeight: 36).contentShape(Rectangle())
                     }
                     .buttonStyle(PressStyle())

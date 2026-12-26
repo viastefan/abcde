@@ -192,7 +192,6 @@ struct LeadAlerts: View {
             }
             .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
         }
         .padding(16)
         .background(warn ? Palette.tintCopper : Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))

@@ -656,7 +656,7 @@ struct GigCard: View {
             let n = all.filter { $0.status == "angefragt" }.count
             if gig.state == "offen" && n > 0 { return (n == 1 ? T("1 Anfrage") : T("%d Anfragen", n), Palette.live) }
             switch gig.state {
-            case "voll": return (T("Besetzt"), Color(hex: 0x2C4B7A))
+            case "voll": return (T("Besetzt"), Palette.good)
             case "vorbei": return (T("Vorbei"), Palette.soft)
             case "abgesagt": return (T("Abgesagt"), Palette.soft)
             default: return (T("Offen"), gig.color)
@@ -665,7 +665,7 @@ struct GigCard: View {
         if gig.state == "abgesagt", gig.mine != nil { return (T("Abgesagt"), Palette.soft) }
         if let b = gig.mine, b.isOn {
             if gig.state == "vorbei" { return b.forLead == nil && b.status == "bestaetigt" ? (T("Jetzt bewerten"), Palette.live) : (T("Erledigt"), Palette.soft) }
-            return b.status == "bestaetigt" ? (T("Du bist dabei"), Color(hex: 0x2C4B7A)) : (T("Angefragt"), gig.color)
+            return b.status == "bestaetigt" ? (T("Du bist dabei"), Palette.good) : (T("Angefragt"), gig.color)
         }
         if let m = gig.match { return (T("%d %% passt", m.score), MatchRing.tint(m.score)) }
         if gig.asked == true, gig.mine == nil { return (T("Fragt dich an"), Palette.live) }

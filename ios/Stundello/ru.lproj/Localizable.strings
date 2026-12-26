@@ -2553,3 +2553,17 @@
 "%d Objekte" = "Объекты: %d";
 "Arbeitet gerade" = "Сейчас работает";
 "Lohnkosten heute" = "Зарплаты за сегодня";
+"%@ (du)" = "%@ (ты)";
+"Dazwischen nur, wenn du beim Start den Live-Standort einschaltest, und nie im Hintergrund. Wenn du ablehnst, läuft deine Schicht trotzdem." = "Между ними только если при старте включишь геопозицию, и никогда в фоне. Если откажешься, смена всё равно идёт.";
+"Der Standort ist auf diesem iPhone aus. Du kannst ihn in den Einstellungen erlauben." = "Геопозиция на этом iPhone выключена. Её можно разрешить в Настройках.";
+"Ein Punkt beim Start und einer beim Ende. Dazwischen nur, wenn du den Live-Standort einschaltest. Danach nichts." = "Одна точка в начале и одна в конце. Между ними только если включишь геопозицию. После этого ничего.";
+"Einschalten und starten" = "Включить и начать";
+"Geteilt wird nur während der Schicht und nur, solange die App offen ist." = "Передаётся только во время смены и только пока приложение открыто.";
+"Live" = "Live";
+"Live-Standort ausschalten" = "Выключить геопозицию";
+"Live-Standort einschalten?" = "Включить геопозицию?";
+"Nicht im Einsatz" = "Сейчас не работают";
+"Ohne Live-Standort starten" = "Начать без геопозиции";
+"Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start. Erfasst wird ein Punkt beim Start und einer beim Ende." = "Без геопозиции смена не начнётся. Фирма требует её при старте. Сохраняется одна точка в начале и одна в конце.";
+"Wartet auf Freigabe" = "Ждёт разрешения";
+"brutto verdient" = "заработано до вычетов";

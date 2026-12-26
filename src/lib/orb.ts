@@ -9,9 +9,9 @@
 export type OrbMode = "idle" | "listening" | "thinking" | "searching" | "creating" | "speaking";
 export type Rgb = [number, number, number];
 /** Weißes Glas, ein Hauch Sand, ein Hauch Blau, der Ton des Randes (Stefan, 26.12.2026, 22:54: „weiß, minimal Sand und Blau"). */
-export const ORB_COLORS: Record<"dark" | "light", string[]> = { dark: ["#fbfcfe", "#f5e3bf", "#8fc4fc", "#8fc4fc"], light: ["#ffffff", "#f6e4bf", "#86bffb", "#86bffb"] };
+export const ORB_COLORS: Record<"dark" | "light", string[]> = { dark: ["#fbfcfe", "#f8e8c6", "#a4d2fd", "#a4d2fd"], light: ["#ffffff", "#f9ebcd", "#96cbfd", "#96cbfd"] };
 
-const FLOW: Record<OrbMode, number> = { idle: 0.25, listening: 0.45, thinking: 0.5, searching: 0.9, creating: 0.35, speaking: 0.9 };
+const FLOW: Record<OrbMode, number> = { idle: 0.55, listening: 0.75, thinking: 0.9, searching: 1.25, creating: 0.65, speaking: 1.2 };
 const MODES: OrbMode[] = ["idle", "listening", "thinking", "searching", "creating", "speaking"];
 /** Sekunden für einmal „erstellen": aufwickeln, halten, zerfließen. */
 const BUILD = 4.6;
@@ -76,29 +76,37 @@ void main() {
   vec2 ka = p - vec2(-0.56, -0.02); vec2 la = vec2(0.38, -0.4); ka -= la * clamp(dot(ka, la) / dot(la, la), 0.0, 1.0);
   vec2 kb = p - vec2(-0.18, -0.42); vec2 lb = vec2(0.76, 0.87); kb -= lb * clamp(dot(kb, lb) / dot(lb, lb), 0.0, 1.0);
   vec2 k = dot(ka, ka) < dot(kb, kb) ? ka : kb;
-  float d = mix(r - 1.0, length(k) - 0.2, m);
+  // Die Form lebt ganz leicht, wie ein Tropfen.
+  float rip = (noise(vec3(p / max(r, 0.0001) * 0.8, uFlow * 0.7)) - 0.5) * (0.032 + 0.06 * uLevel);
+  float d = mix(r - 0.98 + rip, length(k) - 0.2, m);
   float alpha = 1.0 - smoothstep(-0.035 - 4.0 / uPx, 0.0, d);
   if (alpha <= 0.0) { gl_FragColor = vec4(0.0); return; }
   float t = clamp(1.0 + d / mix(1.0, 0.2, m), 0.0, 1.0);
   vec2 g = normalize(mix(p / max(r, 0.0001), k / max(length(k), 0.0001), m) + vec2(0.0001, 0.0));
   vec3 n = vec3(g * t, sqrt(max(0.0, 1.0 - t * t)));
-  // Reines Licht (Stefan, 26.12.2026, 23:21: „viel cleaner, ohne Rand, neuartig"): Weiß geht weich in Hellblau und einen Hauch Sand über.
-  // Kein Rand, kein Glanzpunkt, keine Schlieren; nur ruhige, große Verläufe, die langsam wandern.
-  float drift = uFlow * 0.55 + uW[2] * uSpin;
-  vec2 e = vec2(cos(drift), sin(drift));
-  float one = noise(n * 1.25 + vec3(0.0, 0.0, uFlow * 0.35)) - 0.5;
-  float two = noise(n * 1.1 + vec3(4.7, 1.3, uFlow * 0.28)) - 0.5;
-  float blue = smoothstep(0.3, 1.16, dot(n.xy, e) * 0.5 + 0.5 + one * 0.75);
-  float sand = smoothstep(0.52, 1.2, dot(n.xy, vec2(-e.y, e.x)) * 0.5 + 0.5 + two * 0.7);
+  // Perle aus Licht (Stefan, 26.12.2026, 23:44: „viel heller, weißer, geiler animiert"): fast ganz weiß. Darin ziehen zwei zarte hellblaue
+  // Schleier und ein Hauch Sand auf eigenen Bahnen umeinander, ein weißer Kern atmet mit. Kein Rand, kein Glanzpunkt.
+  float w0 = noise(vec3(p * 1.5, uFlow * 0.5)) - 0.5;
+  float w9 = noise(vec3(p * 1.5 + 7.3, uFlow * 0.43)) - 0.5;
+  vec2 q = p + vec2(w0, w9) * 0.75;
+  float turn = uFlow * 0.9 + uW[2] * uSpin;
+  vec2 a1 = q - vec2(cos(turn), sin(turn)) * 0.66;
+  vec2 a2 = q - vec2(cos(turn * 0.7 + 2.5), sin(turn * 0.7 + 2.5)) * 0.72;
+  vec2 a3 = q - vec2(cos(-turn * 0.55 + 4.4), sin(-turn * 0.55 + 4.4)) * 0.7;
+  float blue = exp(-dot(a1, a1) * 2.6) + 0.72 * exp(-dot(a2, a2) * 3.4);
+  float sand = exp(-dot(a3, a3) * 3.2);
   vec2 seek = vec2(0.5 * sin(uClock * 1.3), 0.42 * sin(uClock * 0.9 + 1.2));
   float band = n.y - mix(-1.5, 1.5, uBuild);
   float wave = uW[1] * (0.5 + 0.5 * sin(r * 7.0 + uIn * TAU)) + uW[5] * (0.5 + 0.5 * sin(r * 5.5 - uOut * TAU)) * (0.5 + 0.7 * uLevel)
-             + uW[3] * exp(-dot(p - seek, p - seek) * 5.0) * 1.3 + uW[4] * exp(-band * band * 5.0) * 1.2;
+             + uW[3] * exp(-dot(p - seek, p - seek) * 5.0) * 1.2 + uW[4] * exp(-band * band * 5.0) * 1.1;
   vec3 body = mix(uC0, vec3(0.36, 0.66, 0.97), m * 0.8);
-  vec3 col = mix(body, uC1, sand * 0.62 * (1.0 - 0.6 * m));
-  col = mix(col, uC2, clamp(blue * (0.8 + 0.3 * uLevel) + wave * 0.42, 0.0, 1.0) * (1.0 - 0.5 * m));
-  col = mix(col, uC2, t * t * t * 0.27 * (1.0 - m));
-  col = min(vec3(1.0), col + vec3(1.0) * pow(max(dot(n, normalize(vec3(-0.4, 0.62, 0.68))), 0.0), 3.0) * (0.1 + 0.12 * m));
+  vec3 col = mix(body, uC1, clamp(sand * 0.55, 0.0, 1.0) * (1.0 - 0.6 * m));
+  col = mix(col, uC2, clamp(blue * (0.5 + 0.25 * uLevel) + wave * 0.34, 0.0, 1.0) * (1.0 - 0.5 * m));
+  // Zum Rand hin ein Hauch Blau, damit sie auch auf Weiß eine Form hat; in der Mitte bleibt es hell.
+  col = mix(col, uC2, t * t * t * t * 0.34 * (1.0 - m));
+  vec2 a4 = q + vec2(0.22, -0.3) * (0.9 + 0.1 * sin(uClock * 1.1));
+  col = mix(col, vec3(1.0), exp(-dot(a4, a4) * 3.0) * 0.85 * (1.0 - m));
+  col = min(vec3(1.0), col + vec3(1.0) * pow(max(dot(n, normalize(vec3(-0.4, 0.62, 0.68))), 0.0), 3.0) * (0.04 + 0.18 * m));
   gl_FragColor = vec4(col * alpha, alpha);
 }
 `;

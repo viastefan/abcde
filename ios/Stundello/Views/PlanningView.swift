@@ -509,7 +509,7 @@ struct PlanningView: View {
             }
         }
     }
-    private func tone(_ s: String) -> Color { s == "verfuegbar" ? Color(hex: 0x2C4B7A) : s == "abwesend" ? Color(hex: 0xD4462B) : s == "off" ? Palette.ink.opacity(0.24) : Palette.fill }
+    private func tone(_ s: String) -> Color { s == "verfuegbar" ? Palette.good : s == "abwesend" ? Color(hex: 0xD4462B) : s == "off" ? Palette.ink.opacity(0.24) : Palette.fill }
     private func word(_ s: String) -> String { s == "verfuegbar" ? T("kann") : s == "abwesend" ? T("fehlt") : s == "off" ? T("kann nicht") : T("keine Angabe") }
     private func legend(_ s: String) -> some View { HStack(spacing: 6) { Circle().fill(tone(s)).frame(width: 10, height: 10); Text(word(s)) }.font(Typo.small).foregroundStyle(Palette.soft) }
 
@@ -522,7 +522,6 @@ struct PlanningView: View {
                     Text(T("Ruhezeit, Stunden je Woche, Fehlzeiten")).font(Typo.small).foregroundStyle(Palette.soft)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
             }
             .padding(16).cardGround().environment(\.onCard, true).contentShape(Rectangle())
         }

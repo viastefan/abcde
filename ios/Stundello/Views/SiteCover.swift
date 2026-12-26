@@ -76,6 +76,10 @@ struct SiteCover: View {
     let kind: SiteIconKind
     let color: UInt32
     let address: String
+    /// Nello liest gerade: das Gebäude schwebt in Teilen.
+    var building = false
+    /// Während des Erzählens bleibt das Gebäude stehen, auch wenn schon ein Bild da ist.
+    var hold = false
     /// Zeichen und Farbe öffnen.
     let look: () -> Void
 
@@ -137,7 +141,8 @@ struct SiteCover: View {
         // Adresse oder Branche ändern sich: Aven sucht neu, außer man hat selbst entschieden.
         .task(id: address + "|" + kind.id) {
             guard case .aven = pick else { return }
-            try? await Task.sleep(nanoseconds: 1_100_000_000)
+            // Erst darf sich das Gebäude fertig aufbauen.
+            try? await Task.sleep(nanoseconds: 2_600_000_000)
             guard !Task.isCancelled, case .aven = pick else { return }
             await search(next: false, quiet: true)
         }
@@ -146,7 +151,7 @@ struct SiteCover: View {
     private var face: some View {
         Color.clear.aspectRatio(Self.ratio, contentMode: .fit)
             .overlay { picture }
-            .overlay { if searching { thinking } }
+            .overlay { if searching, pick.hasImage { thinking } }
             .clipShape(Self.shape)
             .overlay(alignment: .bottomLeading) { caption }
             .overlay(alignment: .bottomTrailing) {
@@ -158,6 +163,9 @@ struct SiteCover: View {
     }
 
     @ViewBuilder private var picture: some View {
+        if hold || building { placeholder.transition(.opacity) } else { chosen }
+    }
+    @ViewBuilder private var chosen: some View {
         switch pick {
         case .own(let ui): Image(uiImage: ui).resizable().scaledToFill().transition(.opacity)
         case .aven(.some(.place(let ui))): Image(uiImage: ui).resizable().scaledToFill().transition(.opacity)
@@ -172,7 +180,7 @@ struct SiteCover: View {
     private var placeholder: some View {
         ZStack {
             Palette.surface
-            DotHouse(size: 96).allowsHitTesting(false)
+            BuildHouse(image: DotHouse.building(kind.id), size: 176, loose: building).offset(y: -4)
         }
     }
 

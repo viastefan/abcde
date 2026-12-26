@@ -2751,3 +2751,17 @@
 "%d Objekte" = "%d sites";
 "Arbeitet gerade" = "Working now";
 "Lohnkosten heute" = "Labour cost today";
+"%@ (du)" = "%@ (you)";
+"Dazwischen nur, wenn du beim Start den Live-Standort einschaltest, und nie im Hintergrund. Wenn du ablehnst, läuft deine Schicht trotzdem." = "In between only if you turn on live location when starting, and never in the background. If you decline, your shift runs anyway.";
+"Der Standort ist auf diesem iPhone aus. Du kannst ihn in den Einstellungen erlauben." = "Location is off on this iPhone. You can allow it in Settings.";
+"Ein Punkt beim Start und einer beim Ende. Dazwischen nur, wenn du den Live-Standort einschaltest. Danach nichts." = "One point at the start and one at the end. In between only if you turn on live location. Nothing after that.";
+"Einschalten und starten" = "Turn on and start";
+"Geteilt wird nur während der Schicht und nur, solange die App offen ist." = "Shared only during the shift and only while the app is open.";
+"Live" = "Live";
+"Live-Standort ausschalten" = "Turn off live location";
+"Live-Standort einschalten?" = "Turn on live location?";
+"Nicht im Einsatz" = "Not working now";
+"Ohne Live-Standort starten" = "Start without live location";
+"Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start. Erfasst wird ein Punkt beim Start und einer beim Ende." = "No shift starts without location. Your company requires it at the start. One point is recorded at the start and one at the end.";
+"Wartet auf Freigabe" = "Waiting for approval";
+"brutto verdient" = "earned before tax";

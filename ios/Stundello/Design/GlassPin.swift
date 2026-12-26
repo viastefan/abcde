@@ -5,6 +5,8 @@ import SwiftUI
 /// schimmert, darin ein hellblauer Kern. Statt des Kerns kann auch ein Profilbild darin sitzen. Dieselbe Nadel auf allen Karten der App.
 struct GlassPin<Core: View>: View {
     var size: CGFloat = 46
+    /// Beim Erscheinen aufsetzen. Ohne steht sie gleich da, etwa wenn sie eine andere ablöst.
+    var drop = true
     @ViewBuilder let core: Core
     @State private var landed = false
 
@@ -15,7 +17,7 @@ struct GlassPin<Core: View>: View {
             .modifier(GlassSurface(shape: PinDrop(), tint: Palette.calm.opacity(0.10)))
             .overlay(PinDrop().stroke(LinearGradient(colors: [.white.opacity(0.95), .white.opacity(0.35)], startPoint: .top, endPoint: .bottom), lineWidth: 1))
             .shadow(color: .black.opacity(0.16), radius: 9, y: 5)
-            .scaleEffect(landed ? 1 : 0.6, anchor: .bottom).opacity(landed ? 1 : 0)
+            .scaleEffect(landed || !drop ? 1 : 0.6, anchor: .bottom).opacity(landed || !drop ? 1 : 0)
             .onAppear { withAnimation(.spring(response: 0.5, dampingFraction: 0.68)) { landed = true } }
             .allowsHitTesting(false)
     }

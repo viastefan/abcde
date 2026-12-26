@@ -6,8 +6,10 @@
 import http from "http"; import { readFileSync, writeFileSync, mkdirSync } from "fs"; import { join, dirname, extname } from "path"; import { fileURLToPath } from "url";
 const here = dirname(fileURLToPath(import.meta.url)), [out, ...only] = process.argv.slice(2), E = process.env; mkdirSync(out, { recursive: true });
 const ALLE = ["haus", "schluessel", "chat", "kalender", "aufgaben", "markt", "buero", "hotel", "kaufhaus", "praxis", "schule", "kita", "wohnen", "halle", "oeffentlich", "gastro", "fitness", "autohaus"];
+/** Diese baut fein.html (ausführlich), der Rest kommt aus szene.html. */
+const FEIN = ["haus", "markt", "buero", "hotel", "kaufhaus", "praxis", "schule", "kita", "wohnen", "halle", "oeffentlich", "gastro", "fitness", "autohaus"];
 const { chromium } = await import(E.PW || "playwright");
-const srv = http.createServer((q, s) => { const p = q.url.split("?")[0]; const f = p.startsWith("/m/") && !p.includes("..") ? join(E.MODULE, p.slice(3)) : join(here, "szene.html"); try { const body = readFileSync(f); s.writeHead(200, { "Content-Type": extname(f) === ".js" ? "text/javascript" : "text/html" }).end(body); } catch { s.writeHead(404).end(); } }).listen(0);
+const srv = http.createServer((q, s) => { const p = q.url.split("?")[0]; const f = p.startsWith("/m/") && !p.includes("..") ? join(E.MODULE, p.slice(3)) : join(here, !E.MODELL && FEIN.includes(new URL(q.url, "http://x").searchParams.get("figur")) ? "fein.html" : "szene.html"); try { const body = readFileSync(f); s.writeHead(200, { "Content-Type": extname(f) === ".js" ? "text/javascript" : "text/html" }).end(body); } catch { s.writeHead(404).end(); } }).listen(0);
 const b = await chromium.launch({ executablePath: E.CHROME, args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 for (const f of only.length ? only : ALLE) for (const n of E.NACHT ? [+E.NACHT] : [0, 1]) {
   const p = await b.newPage(); p.on("pageerror", (e) => console.log("Fehler", f, e.message)); p.on("console", (m) => m.type() === "error" && console.log(m.text()));

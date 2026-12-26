@@ -7,6 +7,8 @@ struct EndCeremony: Equatable, Identifiable {
     var place: String?
     var done = false
     var seal: ProtocolSeal? = nil
+    /// Verdienst dieser Schicht, sobald der Server ihn aus dem vereinbarten Stundenlohn gerechnet hat.
+    var wage: Double? = nil
 }
 
 /// Schichtende (neu Stefan, 15.12.2026): nur Glas über der App. Die Iris kreist, während der
@@ -31,7 +33,7 @@ struct ShiftEndOverlay: View {
             // Genau in der Mitte des Bildschirms (Stefan, 26.12.2026, 23:01), die Taste hängt unten fest. Beim Sichern dreht sich Nellos
             // weiße Kugel, dann zerfließt sie zum Haken: dasselbe Glas, kein Kreis drumherum.
             VStack(spacing: 22) {
-                AvenIris(size: 104, mood: .thinking, checkAt: checkAt).allowsHitTesting(false)
+                SealMark(size: 104, checkAt: checkAt)
                 ZStack {
                     if !finished {
                         Text(steps[min(step, steps.count - 1)]).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
@@ -42,6 +44,7 @@ struct ShiftEndOverlay: View {
                 .frame(minHeight: 28)
             }
             .animation(.spring(response: 0.6, dampingFraction: 0.86), value: landed)
+            .animation(.spring(response: 0.6, dampingFraction: 0.82), value: ceremony.wage)
             .padding(.horizontal, Metrics.pagePadding).padding(.bottom, landed ? 40 : 0)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         }
@@ -69,6 +72,7 @@ struct ShiftEndOverlay: View {
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8).padding(.horizontal, 10)
                 .modifier(Rise(on: shown > 0))
+            if let w = ceremony.wage { Earned(amount: w).padding(.top, 22).transition(.opacity.combined(with: .scale(scale: 0.9))) }
             HStack(spacing: 14) {
                 if let p = ceremony.place, !p.isEmpty { SitePhotoBadge(name: p, size: 46) }
                 VStack(alignment: .leading, spacing: 1) {
@@ -144,7 +148,8 @@ struct ShiftEndOverlay: View {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { shown = i }
             try? await Task.sleep(nanoseconds: 110_000_000)
         }
-        try? await Task.sleep(nanoseconds: 8_000_000_000)
+        // Mit Verdienst bleibt etwas mehr Zeit zum Hinschauen.
+        try? await Task.sleep(nanoseconds: ceremony.wage == nil ? 8_000_000_000 : 12_000_000_000)
         if state.endCeremony?.id == ceremony.id { close() }
     }
 }
@@ -172,7 +177,7 @@ struct TaskDoneOverlay: View {
         ZStack {
             Rectangle().fill(.regularMaterial).overlay(Palette.paper.opacity(0.45)).ignoresSafeArea()
             VStack(spacing: 22) {
-                AvenIris(size: 104, mood: .thinking, checkAt: checkAt).allowsHitTesting(false)
+                SealMark(size: 104, checkAt: checkAt)
                 if landed { result }
             }
             .animation(.spring(response: 0.5, dampingFraction: 0.86), value: landed)
@@ -228,6 +233,61 @@ struct TaskDoneOverlay: View {
     }
 }
 
+/// Nellos Kugel fließt zum Haken, der sich dann weiß in die Fläche prägt wie auf der Tageskarte (Stefan, 26.12.2026, 23:43).
+struct SealMark: View {
+    var size: CGFloat = 104
+    let checkAt: Double?
+    @State private var sunk = false
+    var body: some View {
+        ZStack {
+            AvenIris(size: size, mood: .thinking, checkAt: checkAt).opacity(sunk ? 0 : 1).scaleEffect(sunk ? 1.12 : 1)
+            if sunk { SunkIcon(name: "sf:checkmark", size: size * 0.98).transition(.scale(scale: 0.86).combined(with: .opacity)) }
+        }
+        .frame(width: size, height: size).allowsHitTesting(false)
+        .task(id: checkAt) {
+            guard checkAt != nil else { return }
+            try? await Task.sleep(for: .milliseconds(640))
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) { sunk = true }
+        }
+    }
+}
+
+/// Was die Schicht gebracht hat: der Betrag zählt von null hoch, dazu ein Lichtstreif, der einmal darüberzieht.
+private struct Earned: View {
+    let amount: Double
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var now = 0.0
+    @State private var lit = false
+    var body: some View {
+        VStack(spacing: 2) {
+            CountUp(value: now).font(.pt(46, .bold)).tracking(-1.8).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                .overlay {
+                    GeometryReader { g in
+                        LinearGradient(colors: [.clear, Palette.calm.opacity(0.75), .clear], startPoint: .leading, endPoint: .trailing)
+                            .frame(width: g.size.width * 0.5).offset(x: lit ? g.size.width * 1.1 : -g.size.width * 0.6)
+                    }
+                    .mask { CountUp(value: now).font(.pt(46, .bold)).tracking(-1.8).lineLimit(1).minimumScaleFactor(0.7) }
+                    .allowsHitTesting(false)
+                }
+            Text(T("brutto verdient")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+        }
+        .accessibilityElement(children: .ignore).accessibilityLabel(Fmt.euro(amount) + " " + T("brutto verdient"))
+        .task {
+            guard !still else { now = amount; return }
+            withAnimation(.timingCurve(0.16, 0.84, 0.3, 1, duration: 1.5)) { now = amount }
+            for k in 0..<7 { try? await Task.sleep(for: .milliseconds(120 + k * 28)); Haptics.tick(0.25 + 0.06 * CGFloat(k)) }
+            withAnimation(.easeInOut(duration: 0.9)) { lit = true }
+        }
+    }
+}
+
+/// Ein Betrag, der beim Animieren jeden Zwischenwert zeigt.
+struct CountUp: View, Animatable {
+    var value: Double
+    var animatableData: Double { get { value } set { value = newValue } }
+    var body: some View { Text(Fmt.euro(value)).monospacedDigit() }
+}
+
 /// Weich von unten einblenden.
 private struct Rise: ViewModifier {
     let on: Bool
@@ -271,7 +331,7 @@ struct SealCheck: View {
     var size: CGFloat = 200
     @State private var at: Double?
     var body: some View {
-        AvenIris(size: size * 0.56, mood: .thinking, checkAt: at).allowsHitTesting(false)
+        SealMark(size: size * 0.56, checkAt: at)
             .frame(width: size, height: size)
             .task { try? await Task.sleep(for: .milliseconds(380)); at = Date.timeIntervalSinceReferenceDate }
     }

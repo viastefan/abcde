@@ -11,7 +11,6 @@ struct HomeView: View {
     /// Steht „2 offene Aufgaben" schon in der Tageskarte, entfällt der Abschnitt darunter.
     @State private var tasksOnTop = false
     @State private var selectedSite: String?
-    @State private var showLocationIntro = false
     @State private var confirmEnd = false
     @State private var confirmStart = false
     @State private var startAway: Double?
@@ -235,15 +234,6 @@ struct HomeView: View {
             }
         }
         .sheet(item: $shiftTarget) { target in ShiftDetailSheet(target: target) }
-        .sheet(isPresented: $showLocationIntro) {
-            LocationIntroSheet {
-                showLocationIntro = false
-                Task {
-                    await state.location.requestAuthorization()
-                    await state.startShift(label: selectedSite)
-                }
-            }
-        }
         .sheet(isPresented: $pickSite) {
             SitePickSheet(changing: state.activeShift != nil, current: state.activeShift?.label) { name in
                 pickSite = false
@@ -263,13 +253,25 @@ struct HomeView: View {
         } message: {
             Text(T("Deine Zeit wird gespeichert und an die Leitung gemeldet."))
         }
-        .alert(T("Schicht starten?"), isPresented: $confirmStart) {
+        // Eine Frage für beides (Stefan, 26.12.2026, 23:42): startet die Schicht und klärt den Live-Standort, jedes Mal neu.
+        .alert(T("Live-Standort einschalten?"), isPresented: $confirmStart) {
+            Button(T("Einschalten und starten")) { beginShift(live: true) }
+            Button(T("Ohne Live-Standort starten")) { beginShift(live: false) }
             Button(T("Abbrechen"), role: .cancel) {}
-            Button(T("Starten")) { beginShift() }
         } message: {
             Text(((selectedSite ?? "").isEmpty ? T("Deine Zeit läuft ab jetzt.") : T("%@. Deine Zeit läuft ab jetzt.", selectedSite ?? ""))
-                 + (startAway.map { " " + T("Du bist gerade %@ vom Objekt entfernt.", $0 >= 1000 ? String(format: "%.0f km", $0 / 1000) : String(format: "%.0f m", $0)) } ?? ""))
+                 + (startAway.map { " " + T("Du bist gerade %@ vom Objekt entfernt.", $0 >= 1000 ? String(format: "%.0f km", $0 / 1000) : String(format: "%.0f m", $0)) } ?? "")
+                 + "\n" + T("Geteilt wird nur während der Schicht und nur, solange die App offen ist."))
         }
+        .onChange(of: state.startAsk, initial: true) { _, name in
+            guard let name else { return }
+            state.startAsk = nil
+            guard state.activeShift == nil else { return }
+            selectedSite = name
+            // Erst das Blatt darüber schließen lassen, sonst verschluckt das System die Frage.
+            Task { try? await Task.sleep(for: .milliseconds(650)); startTapped() }
+        }
+        .task(id: state.activeShift?.id ?? "") { await LiveShare.shared.follow(state) }
     }
 
     /// „👋 Hallo Kerstin. 3 offen, du packst das." — fett + grau im selben Satz.
@@ -357,11 +359,19 @@ struct HomeView: View {
         }
     }
 
-    private func beginShift() {
-        if state.location.isUndecided {
-            showLocationIntro = true
-        } else {
-            Task { await state.startShift(label: selectedSite) }
+    private func beginShift(live: Bool) {
+        Task {
+            guard live else {
+                LiveShare.shared.decline(state)
+                await state.startShift(label: selectedSite)
+                return
+            }
+            // Beim ersten Mal fragt das System selbst nach der Erlaubnis.
+            if state.location.isUndecided { await state.location.requestAuthorization() }
+            await state.startShift(label: selectedSite)
+            guard state.activeShift != nil else { return }
+            if state.location.isAllowed { await LiveShare.shared.begin(state) }
+            else { state.notice = T("Der Standort ist auf diesem iPhone aus. Du kannst ihn in den Einstellungen erlauben.") }
         }
     }
 
@@ -1024,7 +1034,7 @@ struct LocationIntroSheet: View {
             Text(T("Stundello hält deinen Standort nur in dem Moment fest, in dem du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit."))
                 .font(Typo.body)
                 .foregroundStyle(Palette.soft)
-            Text(T("Dazwischen und im Hintergrund wird nichts geortet. Wenn du ablehnst, läuft deine Schicht trotzdem."))
+            Text(T("Dazwischen nur, wenn du beim Start den Live-Standort einschaltest, und nie im Hintergrund. Wenn du ablehnst, läuft deine Schicht trotzdem."))
                 .font(Typo.body)
                 .foregroundStyle(Palette.soft)
             Spacer(minLength: 12)

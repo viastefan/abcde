@@ -625,7 +625,7 @@ struct AnnouncementsRow: View {
                 Text(T("Ansagen")).font(.pt(20, .heavy)).tracking(-0.4)
                 Text(data.list.first(where: { $0.publishAt == nil })?.heading ?? T("Noch keine Ansage")).font(.pt(15, .medium)).opacity(0.88).lineLimit(2).multilineTextAlignment(.leading)
             }
-            Spacer(minLength: 56)
+            Spacer(minLength: 8)
             if data.unread > 0 {
                 Text(verbatim: "\(data.unread)").font(.fixed(15, .bold)).foregroundStyle(Palette.startGlyph)
                     .padding(.horizontal, 9).frame(minWidth: 28, minHeight: 28).background(Palette.calm, in: Capsule())
@@ -633,12 +633,9 @@ struct AnnouncementsRow: View {
             }
         }
         .foregroundStyle(Palette.ink)
-        .padding(18).frame(maxWidth: .infinity, minHeight: 82, alignment: .leading)
-        .background {
-            SunkGround(radius: 26).cutMark(88, radius: 26) {
-                SunkIcon(name: "sf:megaphone.fill", size: 88)
-            }
-        }
+        .padding(18).padding(.trailing, 86).frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
+        // Das Megafon ganz in der Karte, leicht geneigt: angeschnitten war es nicht zu erkennen (Stefan, 26.12.2026, 23:44).
+        .background { SunkGround(radius: 26).overlay(alignment: .trailing) { SunkIcon(name: "sf:megaphone.fill", size: 62).rotationEffect(.degrees(-12)).padding(.trailing, 24) } }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

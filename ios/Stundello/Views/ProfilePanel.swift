@@ -307,7 +307,6 @@ private struct ProfileContent: View {
                             Text(missing.count == 1 ? T("Dann ist dein Profil fertig") : T("Noch %d Angaben fehlen", missing.count)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                         }
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                     }
                     .padding(.leading, 11).padding(.trailing, 14).padding(.vertical, 10).background(Palette.wellKey, in: RoundedRectangle(cornerRadius: 20, style: .continuous)).contentShape(Rectangle())
                 }

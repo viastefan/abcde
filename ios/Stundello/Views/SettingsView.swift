@@ -648,7 +648,7 @@ struct MarketTeaser: View {
                 .padding(.horizontal, 16).frame(height: 38).background(Palette.calm, in: Capsule()).padding(.top, 12)
         }
         .foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
-        .padding(.leading, 20).padding(.vertical, 20).padding(.trailing, 152)
+        .padding(.leading, 20).padding(.vertical, 22).padding(.trailing, 176)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             ZStack(alignment: .bottomTrailing) {
@@ -656,10 +656,11 @@ struct MarketTeaser: View {
                 // Die Farben der App: Hellblau, unten ein Hauch Sand (Stefan, 26.12.2026, 23:04: „unser neuer Theme").
                 LinearGradient(stops: [.init(color: Palette.calm.opacity(0), location: 0.25), .init(color: Palette.calm.opacity(on ? 0.26 : 0.18), location: 1)], startPoint: .leading, endPoint: .topTrailing)
                 RadialGradient(colors: [Color(hex: 0xEBD3A2).opacity(on ? 0.5 : 0.34), Color(hex: 0xEBD3A2).opacity(0)], center: UnitPoint(x: 0.9, y: 1.05), startRadius: 0, endRadius: 170)
-                Image("figur-markt").resizable().scaledToFit().frame(width: 218).offset(x: 34, y: 26)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        // Der Stand steht nicht in der Karte, er tritt oben und rechts aus ihr heraus (Stefan, 26.12.2026, 23:45).
+        .overlay(alignment: .bottomTrailing) { Image("figur-markt").resizable().scaledToFit().frame(width: 206).offset(x: 11, y: on ? -10 : -7).allowsHitTesting(false).accessibilityHidden(true) }
         .contentShape(Rectangle())
         .onAppear { guard !still else { return }; withAnimation(.easeInOut(duration: 5).repeatForever(autoreverses: true)) { on = true } }
         .accessibilityElement(children: .combine)

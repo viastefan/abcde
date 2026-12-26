@@ -11,14 +11,16 @@ struct TeamView: View {
     @State private var opened: Invitation?
     /// Einladungen an Adressen, die noch kein Konto in der Firma haben (Link per Mail).
     @State private var invitations: [Invitation] = []
-    @State private var appeared = false
-    @State private var groups: [ChatPerson] = []
     @AppStorage("schifta.team.mode") private var mode = 0
     private var members: [Member] { (state.company?.members?.items ?? []).filter { $0.memberRole != "client" } }
     private var myEmail: String { state.me?.email.lowercased() ?? "" }
     private func isLead(_ m: Member) -> Bool { m.memberRole == "admin" || m.role == "lead" }
-    private var leads: [Member] { members.filter { isLead($0) } }
-    private var active: [Member] { members.filter { !isLead($0) && $0.accessState != "ausstehend" } }
+    private func works(_ m: Member) -> Bool { m.email.lowercased() == myEmail ? state.activeShift != nil : state.working[m.email.lowercased()] != nil }
+    /// Jeder Mensch steht genau einmal da (Stefan, 26.12.2026, 23:45: „für den einfachen User überfordernd"): erst wer arbeitet, dann der Rest,
+    /// Leitung zuerst. Die Gruppen sind bei „Chat" zu Hause.
+    private var present: [Member] { members.filter { $0.accessState != "ausstehend" } }
+    private var busy: [Member] { present.filter(works) }
+    private var rest: [Member] { present.filter { !works($0) }.sorted { (isLead($0) ? 0 : 1, $0.displayName) < (isLead($1) ? 0 : 1, $1.displayName) } }
     private var pending: [Member] { members.filter { !isLead($0) && $0.accessState == "ausstehend" } }
 
     /// Alle offenen Einladungen: angelegte Personen und reine Mail-Einladungen.
@@ -30,8 +32,6 @@ struct TeamView: View {
 
     private func reload() async {
         await state.refreshCompany()
-        if groups.isEmpty { groups = (state.api.cached(ChatOverview.self, key: "chat")?.conversations?.items ?? []).map(\.person) }
-        if let r: ChatOverview = try? await state.api.get("api/chat", cacheKey: "chat") { withAnimation(.schifta) { groups = (r.conversations?.items ?? []).map(\.person) } }
         guard state.lens == .admin else { return }
         if let r: InvitationsResponse = try? await state.api.get("api/admin/invitations") { withAnimation(.schifta) { invitations = r.invitations?.items ?? [] } }
     }
@@ -61,15 +61,10 @@ struct TeamView: View {
     private var teamPage: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 26) {
-                    hero
-                    if state.lens == .admin { TeamNowSection(members: members) }
-                    if members.isEmpty {
-                        EmptyState(symbol: "person.2", title: T("Noch niemand im Team"))
-                    }
-                    rooms
-                    group(T("Leitung"), leads)
-                    group(T("Im Team"), active)
-                    if state.lens == .admin { invited } else { group(T("Eingeladen"), pending, hint: T("Hat sich noch nicht angemeldet")) }
+                    if members.isEmpty { EmptyState(symbol: "person.2", title: T("Noch niemand im Team")) }
+                    if !busy.isEmpty { people(T("Arbeitet gerade"), busy, map: state.lens == .admin) }
+                    if !rest.isEmpty || state.lens == .admin { people(busy.isEmpty ? T("%d Leute", present.count) : T("Nicht im Einsatz"), rest, invite: state.lens == .admin) }
+                    if state.lens == .admin { invited } else if !pending.isEmpty { people(T("Eingeladen"), pending) }
                 }
                 .padding(.horizontal, Metrics.pagePadding)
                 .padding(.top, 8)
@@ -80,7 +75,6 @@ struct TeamView: View {
             .refreshable { await reload() }
             .task { await reload() }
             .onChange(of: showInvite) { _, on in if !on { Task { await reload() } } }
-            .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { appeared = true } }
             .sheet(item: $opened) { i in
                 InvitationSheet(invitation: i) { await reload() }
                     .environmentObject(state)
@@ -89,98 +83,55 @@ struct TeamView: View {
             .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents(Metrics.tall).schiftaSheet() }
     }
 
-    /// Das Team auf einen Blick (Stefan, 26.12.2026, 15:22: „besser machen"): jedes Gesicht frei mit seinem Namen darunter, wer arbeitet, leuchtet grün.
-    /// Am Ende der freie Platz zum Einladen, einmal statt als Kreis und noch einmal als Taste. Ein Tipp auf ein Gesicht öffnet das Profil.
-    private var hero: some View {
-        let lead = state.lens == .admin
-        let shown = Array(members.prefix(members.count > 4 ? 3 : 4)), rest = members.count - shown.count
-        return VStack(alignment: .leading, spacing: 20) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(members.count < 2 ? T("Dein Team") : T("%d Leute", members.count)).font(.pt(30, .heavy)).tracking(-0.9).lineLimit(1)
-                Spacer(minLength: 0)
-                if !waiting.isEmpty { Text(T("%d eingeladen", waiting.count)).font(.pt(15, .medium)).opacity(0.82).lineLimit(1) }
+    private func people(_ title: String, _ list: [Member], map: Bool = false, invite: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).sectionHead()
+                Spacer(minLength: 8)
+                // Wer wo steht und den Live-Standort freigeben: eine Ebene tiefer.
+                if map { NavigationLink { LiveView(embedded: true) } label: { Text(T("Karte")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).frame(minHeight: 44).contentShape(Rectangle()).padding(.vertical, -12) }.buttonStyle(PressStyle()) }
             }
-            HStack(alignment: .top, spacing: 0) {
-                ForEach(Array(shown.enumerated()), id: \.element.id) { i, m in
-                    faceLink(m)
-                        .offset(y: appeared ? 0 : 12).opacity(appeared ? 1 : 0)
-                        .animation(.spring(response: 0.5, dampingFraction: 0.78).delay(Double(i) * 0.05), value: appeared)
-                }
-                if rest > 0 {
-                    slot(T("Weitere")) { Text("+\(rest)").font(.pt(17, .bold)).frame(width: 54, height: 54).background(Palette.wellKey, in: Circle()) }
-                }
-                if lead {
+            VStack(spacing: 2) {
+                ForEach(list) { row($0) }
+                if invite {
                     Button { Haptics.tap(); showInvite = true } label: {
-                        slot(T("Einladen")) {
-                            Image(systemName: "plus").font(.mark(18, .semibold)).frame(width: 54, height: 54)
-                                .background { Circle().fill(Palette.wellKey) }
-                                .overlay { Circle().strokeBorder(Palette.ink.opacity(0.28), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 5])) }
+                        HStack(spacing: 14) {
+                            Image(systemName: "plus").font(.mark(17, .semibold)).foregroundStyle(Palette.ink).frame(width: 48, height: 48).background(Palette.fill, in: Circle())
+                            Text(T("Mitarbeiter einladen")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                            Spacer(minLength: 0)
                         }
+                        .padding(.horizontal, 12).padding(.vertical, 9).contentShape(Rectangle())
                     }
-                    .buttonStyle(PressStyle()).accessibilityLabel(T("Mitarbeiter einladen"))
+                    .buttonStyle(PressStyle())
                 }
-                if shown.count + (rest > 0 ? 1 : 0) + (lead ? 1 : 0) < 5 { Spacer(minLength: 0) }
             }
-            // Das erste Gesicht steht bündig unter der Überschrift.
-            .padding(.horizontal, -5)
+            .padding(6).cardGround(28).environment(\.onCard, true)
         }
-        .foregroundStyle(Palette.ink)
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background { SunkGround(radius: 28) }
+        .animation(.schifta, value: list.map(\.id))
     }
 
-    private func slot<V: View>(_ name: String, @ViewBuilder _ face: () -> V) -> some View {
-        VStack(spacing: 7) {
-            face()
-            Text(name).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
-        }
-        .frame(maxWidth: 66).contentShape(Rectangle())
-    }
-
-    @ViewBuilder private func faceLink(_ m: Member) -> some View {
-        let me = m.email.lowercased() == myEmail
-        let works = me ? state.activeShift != nil : state.working[m.email.lowercased()] != nil
-        let face = slot(me ? T("Du") : (m.displayName.components(separatedBy: " ").first ?? m.displayName)) {
-            Avatar(name: m.displayName, size: 54, email: m.email, live: false)
-                .opacity(m.accessState == "ausstehend" ? 0.55 : 1)
-                .background { if works { LiveHalo(size: 54) } }
-        }
-        if me { Button { Haptics.tap(); state.profileOpen = true } label: { face }.buttonStyle(PressStyle()) }
-        else { NavigationLink { PersonProfileView(member: m) } label: { face }.buttonStyle(PressStyle()) }
-    }
-
-    /// Gruppen je Objekt mit eigenem Namen. Ein Tipp öffnet das Gespräch, dort ändert der Stift den Namen.
-    @ViewBuilder private var rooms: some View {
-        let list = groups.filter { $0.isRoom && $0.site != nil }
-        if !list.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("Gruppen")).sectionHead()
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
-                        ForEach(list) { g in
-                            NavigationLink { ChatThreadView(person: g) } label: {
-                                VStack(alignment: .leading, spacing: 14) {
-                                    HStack(alignment: .top) {
-                                        SitePhotoBadge(name: g.site ?? "", size: 44)
-                                        Spacer(minLength: 0)
-                                        HStack(spacing: -9) { ForEach((g.members ?? []).prefix(3), id: \.email) { p in Avatar(name: p.name ?? "", size: 28, email: p.email).overlay(Circle().strokeBorder(Palette.surface, lineWidth: 2)) } }
-                                    }
-                                    VStack(alignment: .leading, spacing: 1) {
-                                        Text(g.displayName).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                                        Text(g.displayName == g.site ? T("%d Personen", g.members?.count ?? 0) : (g.site ?? "")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
-                                    }
-                                }
-                                .padding(16).frame(width: 190, alignment: .leading)
-                                .cardGround(26)
-                            }
-                            .buttonStyle(PressStyle())
-                        }
-                    }
-                }
-                .scrollClipDisabled()
+    /// Gesicht, Name und höchstens eine Zeile darunter: wo jemand gerade ist oder dass er zur Leitung gehört.
+    @ViewBuilder private func row(_ m: Member) -> some View {
+        let me = m.email.lowercased() == myEmail, on = works(m)
+        let w = state.working[m.email.lowercased()]
+        let place = me ? state.activeShift?.label ?? "" : w?.site ?? "", since = me ? state.activeShift?.startAt : w?.since
+        let paused = me ? state.activeShift?.isPaused == true : w?.paused == true
+        let content = HStack(spacing: 14) {
+            Avatar(name: m.displayName, size: 48, email: m.email, live: false).background { if on, !paused { LiveHalo(size: 48) } }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(me ? T("%@ (du)", m.displayName) : m.displayName).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                if on { if !place.isEmpty { Text(place).font(.pt(15, .medium)).foregroundStyle(Palette.soft) } }
+                else if isLead(m) { Text(T("Leitung")).font(.pt(15, .medium)).foregroundStyle(Palette.soft) }
             }
+            .lineLimit(1)
+            Spacer(minLength: 8)
+            if on { Text(paused ? T("Pause") : T("seit %@", Fmt.time(iso: since))).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).fixedSize() }
         }
+        .padding(.horizontal, 12).padding(.vertical, 9).contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        // Die eigene Zeile führt zum eigenen Profil (Stefan, 26.12.2026, 11:01).
+        if me { Button { Haptics.tap(); state.profileOpen = true } label: { content }.buttonStyle(PressStyle()) }
+        else { NavigationLink { PersonProfileView(member: m) } label: { content }.buttonStyle(PressStyle()) }
     }
 
     /// Offene Einladungen: jede eine eigene runde Box. Antippen zeigt alle Einzelheiten.
@@ -204,7 +155,6 @@ struct TeamView: View {
                                     Label(i.line, systemImage: i.symbol).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
                                 }
                                 Spacer(minLength: 8)
-                                Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                             }
                             .padding(.horizontal, 18).padding(.vertical, 16)
                             .background { PendingGlow() }
@@ -216,71 +166,6 @@ struct TeamView: View {
                     }
                 }
             }
-        }
-    }
-
-    @ViewBuilder
-    private func group(_ title: String, _ list: [Member], hint: String? = nil) -> some View {
-        if !list.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text(title).sectionHead()
-                    CountPill(list.count)
-                    Spacer()
-                }
-                if let hint { Text(hint).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, -6) }
-                if list.allSatisfy({ $0.accessState == "ausstehend" }) && hint != nil {
-                    // Offene Einladungen: jede eine eigene runde Box, der Schein füllt sie ganz.
-                    VStack(spacing: 10) {
-                        ForEach(list) { m in
-                            row(m)
-                                .padding(6)
-                                .background { PendingGlow() }
-                                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-                        }
-                    }
-                } else {
-                    VStack(spacing: 4) {
-                        ForEach(list) { m in row(m) }
-                    }
-                    .padding(6)
-                    .cardGround(26).environment(\.onCard, true)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func row(_ m: Member) -> some View {
-        let me = m.email.lowercased() == myEmail
-        let waiting = m.accessState == "ausstehend"
-        let content = HStack(spacing: 14) {
-            Avatar(name: m.displayName, size: 46, email: m.email)
-                .opacity(waiting ? 0.55 : 1)
-                .overlay { if waiting { Circle().strokeBorder(Palette.ink.opacity(0.3), style: StrokeStyle(lineWidth: 1.6, dash: [4, 4])) } }
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(m.displayName).font(Typo.strong).foregroundStyle(waiting ? Palette.soft : Palette.ink).lineLimit(1)
-                    if me { Text(T("Du")).font(.pt(14, .heavy)).foregroundStyle(Palette.live)
-                        .padding(.horizontal, 8).padding(.vertical, 3).background(Palette.live.opacity(0.12), in: Capsule()) }
-                }
-                if waiting { Label(T("Anmeldung offen"), systemImage: "hourglass").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
-                else if let w = state.working[m.email.lowercased()] { Text([w.site ?? "", w.paused == true ? T("Pause") : T("seit %@", Fmt.time(iso: w.since ?? ""))].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
-                else { Text(m.email).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
-            }
-            Spacer(minLength: 8)
-            RowArrow().accessibilityHidden(true)
-        }
-        .padding(.horizontal, 12).padding(.vertical, 10)
-        .contentShape(Rectangle())
-        if me {
-            // Die eigene Zeile führt zum eigenen Profil (Stefan, 26.12.2026, 11:01).
-            Button { Haptics.tap(); state.profileOpen = true } label: { content }.buttonStyle(PressStyle())
-        } else {
-            NavigationLink {
-                PersonProfileView(member: m)
-            } label: { content }
-            .buttonStyle(PressStyle())
         }
     }
 }
@@ -438,47 +323,41 @@ struct SitesView: View {
         // Neu 26.12.2026, 12:02: großes Bild über die ganze Kartenhöhe, Name und Adresse daneben, darunter nur, was es wirklich gibt.
         // Nullen („0 im Team, 0 offen") sagen niemandem etwas und fallen weg.
         return Button { Haptics.tap(); selected = r } label: {
-            VStack(spacing: 12) {
             HStack(spacing: 16) {
                 PlaceImage(name: item.name, imageUrl: rec?.imageUrl ?? r.imageUrl,
                            coordinate: state.sites.first { $0.name.lowercased() == item.name.lowercased() }.flatMap { s in s.lat.flatMap { la in s.lng.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } } },
                            size: CGSize(width: 240, height: 240), address: item.address)
-                    .frame(width: 104, height: 104).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.name).font(Typo.section).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
-                    if let address = item.address, !address.isEmpty {
-                        Text(address).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading).lineLimit(2)
-                    } else if state.lens == .admin {
-                        Text(T("Adresse fehlt")).font(Typo.small).foregroundStyle(Palette.faint)
-                    }
-                    Spacer(minLength: 6)
-                    HStack(spacing: 10) {
-                        // Wer da ist, steht mit Gesicht und Namen in einer eigenen Zeile unter dem Bild.
-                        if !here.isEmpty { EmptyView() } else if !crew.isEmpty {
-                            HStack(spacing: -7) {
-                                ForEach(crew.prefix(4)) { p in
-                                    Avatar(name: p.name, size: 26, email: p.email, url: p.avatarUrl).padding(1.5).background(Palette.surface, in: Circle())
-                                }
-                            }
-                        } else if state.lens == .admin {
-                            Text(T("Noch niemand eingeteilt")).foregroundStyle(Palette.faint).lineLimit(1).minimumScaleFactor(0.8)
+                    .frame(width: 108, height: 108).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                // Alles bündig untereinander, ohne Pfeil (Stefan, 26.12.2026, 23:47): Name, Ort, wer da ist, was offen ist.
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(item.name).font(Typo.section).tracking(-0.3).foregroundStyle(Palette.ink).minimumScaleFactor(0.8)
+                    Text(item.address.flatMap { $0.isEmpty ? nil : $0 } ?? (state.lens == .admin ? T("Adresse fehlt") : "")).foregroundStyle(Palette.soft).minimumScaleFactor(0.85).padding(.top, 1)
+                    Spacer(minLength: 8)
+                    if let p = here.first {
+                        HStack(spacing: 8) {
+                            Avatar(name: p.name, size: 24, email: p.email, url: p.photo, live: false).background { if !p.paused { LiveHalo(size: 24) } }
+                            Text(here.count > 1 ? T("%d sind da", here.count) : p.email.lowercased() == state.me?.email.lowercased() ? T("Du bist da") : T("%@ ist da", p.name.components(separatedBy: " ").first ?? p.name)).foregroundStyle(Palette.ink)
                         }
-                        Spacer(minLength: 0)
-                        if open > 0 {
-                            // Eine blaue Zahl allein sagte nicht, was gemeint ist (Stefan, 26.12.2026, 17:11).
-                            Text(open == 1 ? T("1 Aufgabe") : T("%d Aufgaben", open)).foregroundStyle(Palette.soft).lineLimit(1)
-                                .accessibilityLabel(open == 1 ? T("1 offene Aufgabe") : T("%@ offene Aufgaben", "\(open)"))
+                    } else if !crew.isEmpty {
+                        HStack(spacing: -7) { ForEach(crew.prefix(4)) { p in Avatar(name: p.name, size: 24, email: p.email, url: p.avatarUrl, live: false).padding(1.5).background(Palette.surface, in: Circle()) } }.padding(.leading, -1.5)
+                    } else if state.lens == .admin { Text(T("Noch niemand eingeteilt")).foregroundStyle(Palette.faint) }
+                    if open > 0 {
+                        // Derselbe Ring wie an der Aufgabe selbst: er füllt sich mit dem, was heute geschafft ist.
+                        HStack(spacing: 8) {
+                            let part = (r.todayTasks ?? 0) > 0 ? Double(r.todayDone ?? 0) / Double(r.todayTasks ?? 1) : 0
+                            Circle().inset(by: 1).stroke(Palette.faint.opacity(0.42), lineWidth: 2)
+                                .overlay { Circle().inset(by: 1).trim(from: 0, to: part).stroke(Palette.calm, style: StrokeStyle(lineWidth: 2.4, lineCap: .round)).rotationEffect(.degrees(-90)) }
+                                .frame(width: 18, height: 18).frame(width: 24)
+                            Text(open == 1 ? T("1 Aufgabe") : T("%d Aufgaben", open)).foregroundStyle(Palette.soft)
                         }
+                        .padding(.top, 5)
                     }
-                    .font(.pt(14, .semibold))
                 }
-                .padding(.vertical, 6)
+                .font(.pt(15, .medium)).lineLimit(1)
+                .padding(.vertical, 4)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                RowArrow()
             }
             .fixedSize(horizontal: false, vertical: true)
-            if !here.isEmpty { HereNow(site: item.name, known: r.liveNow ?? []).padding(.leading, 6).padding(.bottom, 4).transition(.opacity) }
-            }
             .padding(10).padding(.trailing, 6)
             .cardGround(28).contentShape(Rectangle())
         }

@@ -2553,3 +2553,17 @@
 "%d Objekte" = "Obiekty: %d";
 "Arbeitet gerade" = "Teraz pracuje";
 "Lohnkosten heute" = "Koszt płac dzisiaj";
+"%@ (du)" = "%@ (ty)";
+"Dazwischen nur, wenn du beim Start den Live-Standort einschaltest, und nie im Hintergrund. Wenn du ablehnst, läuft deine Schicht trotzdem." = "Pomiędzy tylko wtedy, gdy na początku włączysz lokalizację na żywo, i nigdy w tle. Jeśli odmówisz, zmiana i tak się zacznie.";
+"Der Standort ist auf diesem iPhone aus. Du kannst ihn in den Einstellungen erlauben." = "Lokalizacja jest wyłączona na tym iPhonie. Możesz ją włączyć w Ustawieniach.";
+"Ein Punkt beim Start und einer beim Ende. Dazwischen nur, wenn du den Live-Standort einschaltest. Danach nichts." = "Jeden punkt na początku i jeden na końcu. Pomiędzy tylko, gdy włączysz lokalizację na żywo. Potem nic.";
+"Einschalten und starten" = "Włącz i zacznij";
+"Geteilt wird nur während der Schicht und nur, solange die App offen ist." = "Udostępniana tylko podczas zmiany i tylko gdy aplikacja jest otwarta.";
+"Live" = "Na żywo";
+"Live-Standort ausschalten" = "Wyłącz lokalizację na żywo";
+"Live-Standort einschalten?" = "Włączyć lokalizację na żywo?";
+"Nicht im Einsatz" = "Nie pracują teraz";
+"Ohne Live-Standort starten" = "Zacznij bez lokalizacji";
+"Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start. Erfasst wird ein Punkt beim Start und einer beim Ende." = "Bez lokalizacji zmiana się nie zacznie. Firma wymaga jej na początku. Zapisywany jest jeden punkt na początku i jeden na końcu.";
+"Wartet auf Freigabe" = "Czeka na zgodę";
+"brutto verdient" = "zarobiono brutto";
