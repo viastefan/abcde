@@ -618,6 +618,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Abgeben, zurückholen, gesehen. */
     fun taskAction(task: Task, action: String) = updateTask { api.taskAction(task.id, action) }
 
+    /** Mit dem verlangten Foto abgeben. */
+    fun finishWithPhoto(task: Task, uri: Uri) {
+        viewModelScope.launch {
+            val jpeg = withContext(Dispatchers.IO) { runCatching { getApplication<Application>().contentResolver.openInputStream(uri)?.use { it.readBytes() }?.let(Attachments::cover) }.getOrNull() }
+            if (jpeg == null) say(UiText.Res(R.string.file_failed)) else updateTask { api.taskAction(task.id, "finish", jpeg) }
+        }
+    }
+
     /** Abnehmen (mit Sternen) oder zurückgeben (stars = null, dann mit Grund). */
     fun reviewTask(task: Task, stars: Int?, text: String) = updateTask { api.reviewTask(task.id, stars, text) }
 
@@ -985,6 +993,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             )
         }
         inboxCall { api.notificationAction("archive", ids) }
+    }
+
+    /** Auf eine Benachrichtigung antworten; die Antwort landet im Gespräch mit der richtigen Person. */
+    suspend fun replyToNote(n: AppNotification, text: String, effect: String?): Boolean {
+        val to = n.replyTo ?: return false
+        return try {
+            api.sendMessage(to, text, noteId = n.id, effect = effect)
+            inbox.update { r -> r.copy(notifications = r.notifications.map { if (it.id == n.id) it.copy(repliedAt = "now") else it }) }
+            chats.refresh()
+            true
+        } catch (e: ApiException) {
+            _messages.trySend(e.toUiText())
+            false
+        }
     }
 
     fun markImportant(list: List<AppNotification>, on: Boolean) {

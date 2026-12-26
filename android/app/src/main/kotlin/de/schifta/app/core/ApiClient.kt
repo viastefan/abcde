@@ -256,14 +256,17 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         ).task ?: throw ApiException(-1, null)
 
     /** PATCH /api/tasks { id, action: "finish" | "withdraw" | "seen" } */
-    suspend fun taskAction(taskId: String, action: String): Task =
-        call(
+    suspend fun taskAction(taskId: String, action: String, photo: ByteArray? = null): Task {
+        val data = photo?.let { withContext(Dispatchers.Default) { "data:image/jpeg;base64," + Base64.encodeToString(it, Base64.NO_WRAP) } }
+        return call(
             TaskResponse.serializer(), "PATCH", "api/tasks",
             buildJsonObject {
                 put("id", taskId)
                 put("action", action)
+                if (data != null) put("photo", data)
             },
         ).task ?: throw ApiException(-1, null)
+    }
 
     /** Leitung: mit Sternen abnehmen oder mit Grund zurückgeben. */
     suspend fun reviewTask(taskId: String, stars: Int?, text: String): Task =
@@ -424,7 +427,7 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         call(ChatThread.serializer(), "GET", "api/chat", query = mapOf("with" to withEmail))
 
     /** POST /api/chat { toEmail, body, files, replyTo } */
-    suspend fun sendMessage(toEmail: String, text: String, files: List<String> = emptyList(), replyTo: String? = null): ChatMessage =
+    suspend fun sendMessage(toEmail: String, text: String, files: List<String> = emptyList(), replyTo: String? = null, noteId: String? = null, effect: String? = null): ChatMessage =
         call(
             ChatSendResponse.serializer(), "POST", "api/chat",
             buildJsonObject {
@@ -432,6 +435,9 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
                 put("body", text)
                 if (files.isNotEmpty()) putJsonArray("files") { files.forEach { add(it) } }
                 if (!replyTo.isNullOrEmpty()) put("replyTo", replyTo)
+                // Antwort auf eine Benachrichtigung: der Server zitiert sie und merkt sich, dass geantwortet wurde.
+                if (noteId != null) put("noteId", noteId)
+                if (effect != null) put("effect", effect)
             },
         ).message ?: throw ApiException(-1, null)
 

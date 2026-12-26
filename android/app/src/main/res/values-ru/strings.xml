@@ -555,4 +555,22 @@
     <string name="dots_hour">1 час</string>
     <string name="dots_hours">%d ч.</string>
     <string name="rooms_more">и ещё %d</string>
+    <string name="nr_sent">Отправлено</string>
+    <string name="nr_send">Отправить</string>
+    <string name="nr_open">Открыть чат</string>
+    <string name="nr_effect">С эффектом</string>
+    <string name="nr_wumms">Удар</string>
+    <string name="nr_laut">Громко</string>
+    <string name="nr_sanft">Мягко</string>
+    <string name="nr_konfetti">Конфетти</string>
+    <string name="nr_fits">Подходит, спасибо!</string>
+    <string name="nr_cant">К сожалению, не получится.</string>
+    <string name="nr_great">Супер, спасибо!</string>
+    <string name="nr_well">Всё прошло хорошо?</string>
+    <string name="nr_thanks">Спасибо!</string>
+    <string name="nr_okay">Хорошо.</string>
+    <string name="nr_soon">Я скоро отвечу.</string>
+    <string name="task_shoot">Сделать фото и сдать</string>
+    <string name="task_need_photo">Чтобы сдать, нужно фото.</string>
+    <string name="nr_answer">Ответить</string>
 </resources>

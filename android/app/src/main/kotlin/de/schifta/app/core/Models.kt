@@ -98,7 +98,11 @@ data class TaskArea(
     val note: String? = null,
     /** Vom Server erkannter Raum mit seiner Priorität. */
     val room: TaskRoom? = null,
+    val photos: List<TaskPhoto> = emptyList(),
 )
+
+/** Foto an einem Bereich; „soll" ist das Vorbild der Leitung und zählt nicht als Nachweis. */
+@Serializable data class TaskPhoto(val url: String = "", val at: String = "", val kind: String? = null)
 
 /** Raum aus „Räume nach Priorität", der in einer Aufgabe steckt: index 0 ist A. */
 @Serializable data class TaskRoom(val id: String = "", val name: String = "", val index: Int = 0)
@@ -136,7 +140,14 @@ data class Task(
     val seenAt: String? = null,
     val seenBy: String? = null,
     val review: TaskReview? = null,
+    /** Foto-Pflicht: ohne Foto lässt sich die Aufgabe nicht abgeben (wie `photoMissing` im Web). */
+    val needsPhoto: Boolean? = null,
 ) {
+    val photoMissing: Boolean
+        get() {
+            val since = review?.takeIf { it.state == "zurueck" }?.at.orEmpty()
+            return needsPhoto == true && areas.none { a -> a.photos.any { it.kind != "soll" && it.at > since } }
+        }
     val doneCount: Int get() = areas.count { it.done }
     val isComplete: Boolean get() = areas.isNotEmpty() && doneCount == areas.size
 
@@ -426,6 +437,9 @@ data class AppNotification(
     val deletedAt: String? = null,
     /** „dringend" oder „wichtig", vom Server (lib/notify-level). */
     val level: String? = null,
+    /** An wen eine Antwort geht; fehlt, wenn es kein Gegenüber gibt. */
+    val replyTo: String? = null,
+    val repliedAt: String? = null,
 )
 
 @Serializable
