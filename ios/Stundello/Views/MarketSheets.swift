@@ -276,9 +276,9 @@ struct GigTalk: View {
                 text = ""
                 Task { if !(await model.call(state, ["action": "write", "id": gig.id, "email": booking.person.email, "text": t])) { text = t } }
             } label: {
-                Image(systemName: "arrow.up").font(.mark(17, .heavy)).foregroundStyle(Palette.startGlyph).frame(width: 44, height: 44).background(Palette.action, in: Circle())
+                Image(systemName: "arrow.up").font(.mark(17, .heavy)).foregroundStyle(text.isEmpty ? Palette.ink : Palette.sendGlyph).frame(width: 44, height: 44).background(text.isEmpty ? Palette.ink.opacity(0.07) : Palette.send, in: Circle())
             }
-            .buttonStyle(PressStyle()).opacity(text.isEmpty ? 0.3 : 1).accessibilityLabel(T("Senden"))
+            .buttonStyle(PressStyle()).opacity(text.isEmpty ? 0.5 : 1).accessibilityLabel(T("Senden"))
         }
         .padding(.leading, 18).padding(5)
         .background(Palette.fill, in: RoundedRectangle(cornerRadius: 27, style: .continuous))

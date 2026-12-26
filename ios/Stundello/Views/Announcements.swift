@@ -175,10 +175,10 @@ struct AnnouncementsView: View {
             if !trimmed.isEmpty || sending {
                 Button { send() } label: {
                     Group {
-                        if sending { ProgressView().tint(Palette.startGlyph) }
-                        else { Image(systemName: "arrow.up").font(.mark(17, .heavy)).foregroundStyle(Palette.startGlyph) }
+                        if sending { ProgressView().tint(Palette.sendGlyph) }
+                        else { Image(systemName: "arrow.up").font(.mark(17, .heavy)).foregroundStyle(Palette.sendGlyph) }
                     }
-                    .frame(width: 40, height: 40).background(Palette.action, in: Circle())
+                    .frame(width: 40, height: 40).background(Palette.send, in: Circle())
                 }
                 .buttonStyle(PressStyle())
                 .disabled(sending)

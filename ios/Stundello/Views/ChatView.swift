@@ -423,10 +423,10 @@ struct ChatThreadView: View {
                 if canSend || voice.on || sending {
                     Button { if voice.on { sendVoice() } else { send() } } label: {
                         Group {
-                            if sending { ProgressView(value: files.isEmpty ? nil : progress).progressViewStyle(.circular).tint(Palette.startGlyph) }
-                            else { Image(systemName: "arrow.up").font(.mark(17, .heavy)).foregroundStyle(Palette.startGlyph) }
+                            if sending { ProgressView(value: files.isEmpty ? nil : progress).progressViewStyle(.circular).tint(Palette.sendGlyph) }
+                            else { Image(systemName: "arrow.up").font(.mark(17, .heavy)).foregroundStyle(Palette.sendGlyph) }
                         }
-                        .frame(width: 40, height: 40).background(Palette.action, in: Circle())
+                        .frame(width: 40, height: 40).background(Palette.send, in: Circle())
                     }
                     .buttonStyle(PressStyle())
                     .disabled(sending)

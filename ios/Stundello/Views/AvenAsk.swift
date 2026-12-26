@@ -380,10 +380,11 @@ struct AvenAskSheet: View {
                         .font(.pt(18, .medium)).frame(minHeight: 42)
                     Button { if thinking { stop() } else if canSend { send(input) } else { focused = false; talkOpen = true } } label: {
                         Image(systemName: thinking ? "stop.fill" : canSend ? "arrow.up" : "waveform")
-                            .font(.mark(15, .heavy)).foregroundStyle(Palette.startGlyph)
+                            .font(.mark(15, .heavy)).foregroundStyle(canSend || thinking ? Palette.sendGlyph : Palette.ink)
                             .contentTransition(.symbolEffect(.replace))
                             .frame(width: 42, height: 42)
-                            .background(Palette.action, in: Circle())
+                            .background(canSend || thinking ? Palette.send : Palette.ink.opacity(0.07), in: Circle())
+                            .animation(.schifta, value: canSend || thinking)
                     }
                     .buttonStyle(PressStyle())
                     .accessibilityLabel(thinking ? T("Anhalten") : canSend ? T("Senden") : T("Mit Nello sprechen"))

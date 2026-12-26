@@ -66,6 +66,10 @@ enum Palette {
     static var switchOn: Color { plain ? Color(light: 0x5DB1FA, dark: 0x5DB1FA) : live }
     /// Haupttasten: Hellblau der Website mit weißer Schrift (26.12.2026). Wer selbst eine Farbe wählt, bekommt sie auch auf den Tasten.
     static var action: Color { plain ? Color(hex: 0x7AC3FF) : live }
+    /// Senden-Taste in Eingabefeldern (Stefan, 26.12.2026: „Absende-Button ganz einfärben, wenn etwas eingegeben"):
+    /// leer bleibt sie still, mit Text wird sie voll in der kräftigen Farbe der App gefüllt.
+    static var send: Color { live }
+    static var sendGlyph: Color { Color(light: 0xFFFFFF, dark: 0x0A132A) }
     /// Keine eigene Farbe gewählt: Tasten und Kreise bleiben neutral.
     static var isPlain: Bool { plain }
     private static var plain: Bool { Accent.hexIsPlain(Accent.hex) }
