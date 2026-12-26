@@ -50,7 +50,7 @@ struct PlanView: View {
             .pickerStyle(.segmented)
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, 4).padding(.bottom, 10)
-            .background(Palette.paper)
+            .background { HeadTabsGlass() }
         }
     }
 

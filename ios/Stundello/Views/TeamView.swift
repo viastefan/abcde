@@ -50,10 +50,7 @@ struct TeamView: View {
         }
         .pickerStyle(.segmented)
         .padding(.horizontal, Metrics.pagePadding).padding(.top, 4).padding(.bottom, 8)
-        .background(Palette.paper)
-        .background(alignment: .bottom) {
-            LinearGradient(colors: [Palette.paper, Palette.paper.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 14).offset(y: 14).allowsHitTesting(false)
-        }
+        .background { HeadTabsGlass() }
     }
 
     private var teamPage: some View {

@@ -209,7 +209,6 @@ struct HeadIcon: View {
             .background {
                 Circle().fill(.ultraThinMaterial).overlay(Circle().fill(Palette.surface.opacity(0.72)))
                     .opacity(head.scrolled ? 1 : 0)
-                    .scaleEffect(head.scrolled ? 1 : 0.86)
                     .animation(.easeOut(duration: 0.28), value: head.scrolled)
             }
             .contentShape(Circle())
@@ -911,6 +910,33 @@ struct GlassTopEdge: View {
             }
             .ignoresSafeArea(edges: .top)
         }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Grund hinter festen Reitern oben (Plan, Team): derselbe Glasverlauf wie die Leiste unten, nur gespiegelt. Der Inhalt läuft
+/// unscharf durch und verschwindet nach oben weich, statt an einer harten Fläche abzuschneiden (Stefan, 26.12.2026, 08:11).
+/// Ganz oben ist er unsichtbar, dann bleibt der Grund der Seite sauber.
+struct HeadTabsGlass: View {
+    @ObservedObject private var head = HeadState.shared
+    var body: some View {
+        ZStack {
+            Rectangle().fill(.ultraThinMaterial)
+            Palette.paper.opacity(0.5)
+        }
+        .mask {
+            LinearGradient(stops: [.init(color: .black, location: 0),
+                                   .init(color: .black, location: 0.5),
+                                   .init(color: .black.opacity(0.8), location: 0.68),
+                                   .init(color: .black.opacity(0.3), location: 0.86),
+                                   .init(color: .black.opacity(0), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+        }
+        .padding(.bottom, -34)
+        .ignoresSafeArea(edges: [.top, .horizontal])
+        .opacity(head.scrolled ? 1 : 0)
+        .animation(.easeOut(duration: 0.25), value: head.scrolled)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
