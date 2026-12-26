@@ -412,36 +412,22 @@ struct CalendarNativeView: View {
 
     private func row(_ item: CalItem) -> some View {
         Button { detail = .entry(item.entry) } label: {
-            HStack(alignment: .top, spacing: 14) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.entry.startTime ?? "").font(.pt(18, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
-                    if let end = item.entry.endTime, !end.isEmpty {
-                        Text(end).font(Typo.small).monospacedDigit().foregroundStyle(Palette.faint)
-                    }
-                }
-                .lineLimit(1).fixedSize(horizontal: true, vertical: false)
-                .frame(minWidth: 58, alignment: .leading)
-                RoundedRectangle(cornerRadius: 2).fill(item.member.map { PersonColor.color($0.email, in: members) } ?? Palette.live).frame(width: 4)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(item.entry.label ?? item.entry.title ?? T("Einsatz")).font(Typo.strong).foregroundStyle(Palette.ink)
-                    if let t = item.entry.title, let l = item.entry.label, t != l { Text(t).font(Typo.small).foregroundStyle(Palette.soft) }
-                    if let c = item.entry.employerName { Text(c).font(Typo.small).foregroundStyle(Palette.soft) }
-                    if item.entry.request?.status == "offen" {
-                        Text(item.entry.request?.kind == "absage" ? T("Absage angefragt") : T("Verschieben angefragt")).font(.pt(15, .bold)).foregroundStyle(Palette.live)
-                    }
-                    if let m = item.member {
-                        HStack(spacing: 6) {
-                            Avatar(name: m.displayName, size: 20, email: m.email)
-                            Text(m.displayName).font(Typo.small).foregroundStyle(Palette.soft)
+            // Dieselbe Karte wie in der Liste (Stefan, 26.12.2026, 08:39); hier kommen Person, Firma und offene Anfrage dazu.
+            PlanFace(entry: item.entry) {
+                if item.member != nil || item.entry.employerName != nil || item.entry.request?.status == "offen" {
+                    HStack(spacing: 8) {
+                        if let m = item.member {
+                            Avatar(name: m.displayName, size: 24, email: m.email)
+                            Text(m.displayName).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                        }
+                        if let c = item.entry.employerName { Text(c).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
+                        Spacer(minLength: 0)
+                        if item.entry.request?.status == "offen" {
+                            Text(item.entry.request?.kind == "absage" ? T("Absage angefragt") : T("Verschieben angefragt")).font(.pt(14, .semibold)).foregroundStyle(Palette.send).lineLimit(1)
                         }
                     }
                 }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
         }
         .buttonStyle(PressStyle())
     }

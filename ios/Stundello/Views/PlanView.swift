@@ -61,7 +61,7 @@ struct PlanView: View {
                     EmptyState(symbol: "calendar", title: T("Noch nichts geplant"), text: T("Sobald du für einen Einsatz eingeteilt bist, steht er hier."))
                 }
                 ForEach(days) { day in
-                    VStack(spacing: 12) {
+                    VStack(spacing: 8) {
                         SectionTitle(text: title(for: day.key))
                         ForEach(day.entries) { entry in
                             PlanCard(entry: entry, clash: clash(of: entry, in: day.entries))

@@ -1089,72 +1089,65 @@ struct PlanCard: View {
     @State private var detail: ShiftTarget?
 
     var body: some View {
-        content
+        PlanFace(entry: entry, clash: clash) { EmptyView() }
             .contentShape(Rectangle())
             .onTapGesture { detail = .entry(entry) }
             .sheet(item: $detail) { ShiftDetailSheet(target: $0) }
     }
 
-    private var tint: Color {
-        let name = entry.label ?? entry.title ?? ""
-        return name.isEmpty ? Palette.primary : SiteIconStore.shared.color(for: name)
-    }
+}
 
-    private var content: some View {
-        Card(padding: 0) {
-            HStack(alignment: .center, spacing: 0) {
-                // Zeit links: Beginn groß, Ende leise darunter.
-                VStack(alignment: .leading, spacing: 2) {
-                    if let start = entry.startTime, !start.isEmpty {
-                        // Uhrzeiten brechen nie um (Fehler vom 19.12.2026: „21:0“ und die letzte „0“ darunter).
-                        Text(start).font(Typo.section).foregroundStyle(Palette.ink).monospacedDigit().lineLimit(1).fixedSize()
-                        if let end = entry.endTime, !end.isEmpty {
-                            Text(end).font(Typo.body).foregroundStyle(Palette.soft).monospacedDigit().lineLimit(1).fixedSize()
-                        }
-                    } else {
-                        Text(T("Ohne Uhrzeit")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
-                    }
-                }
-                .frame(minWidth: 64, alignment: .leading)
-                .fixedSize(horizontal: true, vertical: false)
-                .padding(.leading, 18)
+/// Das Aussehen eines Einsatzes, gleich in Liste, Kalender und auf „Heute". `extra`: was nur dort dazukommt (Person, Anfrage).
+struct PlanFace<Extra: View>: View {
+    let entry: ScheduleEntry
+    var clash: String? = nil
+    @ViewBuilder let extra: Extra
 
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(tint)
-                    .frame(width: 4)
-                    .padding(.vertical, 18)
-                    .padding(.horizontal, 14)
+    private var place: String { (entry.label ?? "").trimmingCharacters(in: .whitespaces) }
+    private var job: String { (entry.title ?? "").trimmingCharacters(in: .whitespaces) }
 
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(entry.title ?? entry.label ?? T("Einsatz"))
-                        .font(Typo.strong)
-                        .foregroundStyle(Palette.ink)
-                    if let label = entry.label, !label.isEmpty, label != entry.title {
-                        Label {
-                            Text(label).font(Typo.body).foregroundStyle(Palette.soft)
-                        } icon: {
-                            Image(systemName: "mappin.and.ellipse").font(.fixed(12, .semibold)).foregroundStyle(tint)
-                        }
-                    }
-                    if let note = entry.note, !note.isEmpty {
-                        Text(note)
-                            .font(Typo.small)
-                            .foregroundStyle(Palette.soft)
-                            .lineLimit(3)
-                            .padding(.top, 2)
-                    }
-                    if let clash {
-                        Label(clash, systemImage: "exclamationmark.circle.fill")
-                            .font(.pt(15, .bold))
-                            .foregroundStyle(Palette.danger)
-                            .padding(.top, 2)
+    /// Bild und Objekt zuerst, die Zeit bündig rechts, der Hinweis als eigene leise Fläche. Kein Farbstrich mehr (Stefan, 26.12.2026, 08:39).
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
+                if !place.isEmpty { SitePhotoBadge(name: place, size: 52) }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(place.isEmpty ? (job.isEmpty ? T("Einsatz") : job) : place).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1)
+                    if !place.isEmpty, !job.isEmpty, job != place {
+                        Text(job).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 18)
-                .padding(.trailing, 18)
+                .layoutPriority(-1)
+                // Uhrzeiten brechen nie um (Fehler vom 19.12.2026: „21:0“ und die letzte „0“ darunter).
+                if let start = entry.startTime, !start.isEmpty {
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(start).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                        if let end = entry.endTime, !end.isEmpty { Text(T("bis %@", end)).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
+                    }
+                    .monospacedDigit().lineLimit(1).fixedSize()
+                } else {
+                    Text(T("Ohne Uhrzeit")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize()
+                }
+            }
+            extra
+            if let note = entry.note, !note.isEmpty {
+                Text(note).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(3).multilineTextAlignment(.leading)
+                    .padding(.horizontal, 13).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            if let clash {
+                Text(clash).font(.pt(14, .semibold)).foregroundStyle(Palette.danger)
+                    .padding(.horizontal, 13).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
         }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .environment(\.onCard, true)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }
 
