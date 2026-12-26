@@ -113,6 +113,62 @@ final class RoomsModel: ObservableObject {
     }
 }
 
+/// Erklärt die Räume nach Priorität, solange der Tarif sie noch nicht enthält: drei Schritte und ein Beispiel.
+/// Gekauft wird hier nichts; den Tarif stellt die Leitung im Web um.
+struct RoomsHow: View {
+    let starter: [String]
+    private var sample: [String] {
+        let list = starter.isEmpty ? [T("Empfang"), T("Sanitär"), T("Büro"), T("Flur")] : starter
+        return Array(list.prefix(4))
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(T("Räume nach Priorität")).font(.pt(28, .heavy)).foregroundStyle(Palette.ink)
+                    Text(T("Dein Team weiß jeden Tag, wo es anfängt.")).font(Typo.body).foregroundStyle(Palette.soft)
+                }
+                VStack(alignment: .leading, spacing: 18) {
+                    step(1, T("Durch das Objekt gehen"), T("Du gehst einmal durch und machst Fotos, Nello schlägt die Räume vor. Du kannst sie auch eintippen."))
+                    step(2, T("Reihenfolge festlegen"), T("Zieh die Räume in die richtige Reihenfolge. Oben steht A, damit fängt dein Team an."))
+                    step(3, T("Dein Team sieht es"), T("Auf „Heute“ steht unter „Zuerst dran“, welcher Raum zuerst kommt. Du kannst das jeden Abend ändern."))
+                }
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(T("So sieht es aus")).font(Typo.section).foregroundStyle(Palette.ink)
+                    Card(padding: 8) {
+                        VStack(spacing: 0) {
+                            ForEach(Array(sample.enumerated()), id: \.offset) { i, name in
+                                HStack(spacing: 14) {
+                                    PrioTag(index: i, size: 36)
+                                    Text(name).font(Typo.rowStrong).foregroundStyle(Palette.ink)
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(.horizontal, 12).frame(minHeight: 56)
+                            }
+                        }
+                    }
+                }
+                Text(T("Ab Plus dabei. Den Tarif stellst du im Web um: stundello.de, Einstellungen, Tarif."))
+                    .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
+        }
+    }
+
+    private func step(_ n: Int, _ title: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            Text("\(n)").font(.fixed(15, .bold)).foregroundStyle(Palette.ink)
+                .frame(width: 30, height: 30).background(Palette.fill, in: Circle())
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(Typo.rowStrong).foregroundStyle(Palette.ink)
+                Text(text).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
 /// Am Objekt und im Einsatz: 3D-Grundriss, Liste, für die Leitung mit Schieben.
 struct RoomsSection: View {
     let site: String
@@ -122,6 +178,7 @@ struct RoomsSection: View {
     @State private var picked: RoomItem?
     @State private var adding = ""
     @State private var walk = false
+    @State private var how = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
@@ -140,15 +197,30 @@ struct RoomsSection: View {
         .sheet(isPresented: $walk) {
             EveningWalk(model: model).presentationDetents(Metrics.tall).schiftaSheet()
         }
+        .sheet(isPresented: $how) {
+            RoomsHow(starter: model.info?.starter ?? []).presentationDetents(Metrics.tall).schiftaSheet()
+        }
     }
 
+    /// Im Tarif Free: keine tote Karte mehr (Stefan, 26.12.2026: „ich kann nicht draufklicken"). Ein Tipp zeigt,
+    /// wie die Räume nach Priorität funktionieren und was das Team davon sieht.
     private var locked: some View {
-        Card(padding: 22) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(T("Welcher Raum ist heute am wichtigsten?")).font(Typo.title).foregroundStyle(Palette.ink)
-                Text(T("Ordne die Räume von A bis F, und dein Team weiß, wo es anfangen soll. Ab Plus dabei.")).font(Typo.body).foregroundStyle(Palette.soft)
+        Button { Haptics.tap(); how = true } label: {
+            Card(padding: 22) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(T("Welcher Raum ist heute am wichtigsten?")).font(Typo.title).foregroundStyle(Palette.ink)
+                    Text(T("Ordne die Räume von A bis F, und dein Team weiß, wo es anfangen soll. Ab Plus dabei.")).font(Typo.body).foregroundStyle(Palette.soft)
+                    HStack(spacing: 6) {
+                        Text(T("So funktioniert es")).font(Typo.rowSmall.weight(.semibold))
+                        Image(systemName: "chevron.right").font(.mark(12, .heavy))
+                    }
+                    .foregroundStyle(Palette.link).padding(.top, 6)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        .buttonStyle(PressStyle())
     }
 
     private var empty: some View {
