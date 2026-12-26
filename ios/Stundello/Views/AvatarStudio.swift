@@ -224,8 +224,8 @@ struct AvatarStudio: View {
     var body: some View {
         VStack(spacing: 0) {
             // Das Bild bleibt stehen, darunter wird gewählt.
-            AvatarFace(make: make)
-                .frame(maxWidth: .infinity).frame(height: 230)
+            AvatarFace(make: make).frame(width: 236, height: 236)
+                .frame(maxWidth: .infinity).background { AvatarArt.color(make["background"] ?? "e1e9fe") }
                 .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
                 .overlay(alignment: .bottomTrailing) {
                     HStack(spacing: 8) {

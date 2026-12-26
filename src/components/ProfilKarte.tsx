@@ -9,7 +9,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useT } from "@/lib/i18n/client";
 
-export type Card = { email: string; name: string; avatarUrl: string | null; role: "owner" | "admin" | "worker"; company: string; since: string | null; monthMinutes: number; shifts: number; sites: number; working: boolean; phone: string | null; self: boolean; about?: string | null; city?: string | null; stars?: number | null; ratings?: number; jobs?: number; hasCard?: boolean };
+export type Card = { email: string; name: string; avatarUrl: string | null; tone?: string | null; role: "owner" | "admin" | "worker"; company: string; since: string | null; monthMinutes: number; shifts: number; sites: number; working: boolean; phone: string | null; self: boolean; about?: string | null; city?: string | null; stars?: number | null; ratings?: number; jobs?: number; hasCard?: boolean };
 
 export function useCard(email: string | undefined, tick = 0): Card | null {
   const [card, setCard] = useState<Card | null>(null);
@@ -35,7 +35,7 @@ export default function ProfilKarte({ card, name, avatarUrl, children }: { card:
   const since = card?.since ? new Date(card.since).toLocaleDateString(locale, { month: "short", year: "numeric" }) : "–";
   const lead = card && card.role !== "worker";
   return (
-    <article className={`pk2 ${photo ? "" : "is-plain"}`}>
+    <article className={`pk2 ${photo ? "" : "is-plain"} ${photo && card?.tone ? "is-avatar" : ""}`} style={photo && card?.tone ? { background: `#${card.tone}` } : undefined}>
       {photo ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img className="pk2-photo" src={photo} alt="" draggable={false} />

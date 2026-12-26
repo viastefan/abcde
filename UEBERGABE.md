@@ -34,6 +34,14 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - **Nello ohne KI:** Ohne `ANTHROPIC_API_KEY` (Vercel) oder eigenen Schlüssel unter „KI verbinden" arbeitet Nello mit festen Regeln. Den Schlüssel trägt nur Stefan ein.
 - Offen in der Web-App: Abschnitts-Überschriften sind dort noch groß und schwarz, Kacheln im Schnellzugriff ohne Farbe.
 
+## Stand 26.12.2026, 14:30 Uhr
+
+- Neu: Avatar-Studio (iPhone, Web, Android), Ansagen mit Nello (Server, iPhone, Android; im Web noch das alte einfache Feld), Einsatz planen neu (iPhone),
+  App-Symbol in der Akzentfarbe, Team heute als eine Karte (iPhone; Android zeigt weiter „Arbeitet gerade").
+- Prüfstand iPhone: welche Szenen fotografiert werden, steht in `ios/pruefstand.txt`.
+- „Avatar aus dem Foto" ist eine Näherung aus Farben. Auf Android ohne Personen-Maske, dort ungenauer. Im Web gibt es sie nicht.
+- Android: neue Bilder für den Play Store nötig, sobald das Aussehen steht.
+
 ## Warum lokal
 
 In der Cloud-Sitzung ging dreierlei nicht: Xcode ließ sich nur anklicken (kein `xcodebuild`, kein Simulator),

@@ -239,6 +239,8 @@ data class Me(
 data class ProfileCardData(
     val email: String = "", val name: String = "", val avatarUrl: String? = null, val role: String = "worker", val company: String = "",
     val since: String? = null, val monthMinutes: Int = 0, val shifts: Int = 0, val working: Boolean = false, val phone: String? = null,
+    /** Gestalteter Avatar: seine Hintergrundfarbe, das Gesicht steht dann frei über dem Namen. */
+    val tone: String? = null,
     val about: String? = null, val stars: Double? = null,
 )
 @Serializable data class ProfileCardResponse(val card: ProfileCardData? = null)
@@ -334,6 +336,12 @@ data class AnnSite(val name: String = "", val count: Int = 0)
 
 @Serializable
 data class AnnMate(val name: String = "", val email: String = "")
+
+@Serializable
+data class AvatarMakeResponse(val me: Me? = null) {
+    @Serializable
+    data class Me(val avatarMake: Map<String, String>? = null)
+}
 
 /** Neue Ansage, von Hand oder von Nello ausgefüllt (POST /api/ai/announce). */
 @Serializable

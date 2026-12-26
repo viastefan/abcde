@@ -213,7 +213,7 @@ private struct ProfileContent: View {
                 if let e = error, e.0 == nil { Text(e.1).font(Typo.strong).foregroundStyle(Palette.danger).padding(.horizontal, 4) }
             }
             .padding(.horizontal, Metrics.pagePadding)
-            .padding(.top, 4)
+            .padding(.top, 14)
             .padding(.bottom, 40 + bottom)
             .opacity(loaded ? 1 : 0.55)
         }

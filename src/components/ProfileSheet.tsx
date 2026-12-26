@@ -12,6 +12,7 @@ import ProfilKarte, { CameraIcon, useCard } from "./ProfilKarte";
 import PhoneInput from "./PhoneInput";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
+import AvatarStudio from "./AvatarStudio";
 import ImageEditor from "./ImageEditor";
 import Sheet from "./Sheet";
 import { DateInput } from "./TimeField";
@@ -19,13 +20,15 @@ import { DateInput } from "./TimeField";
 type Profile = {
   name: string; email: string; avatarUrl?: string; phone: string; street: string; zip: string; city: string;
   emergencyName: string; emergencyPhone: string; about?: string; startDate: string | null; weeklyHours: number | null;
-  vacationDays: number | null; qualifications: string[]; hourlyRate: number | null; role?: string;
+  vacationDays: number | null; qualifications: string[]; hourlyRate: number | null; role?: string; avatarMake?: Record<string, string> | null;
 };
 type Employer = { id: string; name: string; logoUrl?: string; role: "owner" | "admin" | "worker" | "client"; active: boolean; contactName?: string };
 type Key = "about" | "name" | "phone" | "street" | "zip" | "city" | "emergencyName" | "emergencyPhone" | "weeklyHours";
 
 export const PROFILE_EVENT = "schifta:profile";
 export const openProfile = () => window.dispatchEvent(new Event(PROFILE_EVENT));
+
+const FaceIcon = () => <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M8.500 14.500c.9 1.200 2.100 1.800 3.500 1.800s2.600-.6 3.500-1.800M9 9.700v.1M15 9.700v.1" /></svg>;
 
 export default function ProfileHost() {
   const { t } = useT();
@@ -52,6 +55,7 @@ export function ProfileContent() {
   const [code, setCode] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [studio, setStudio] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
 
   const take = useCallback((p: Profile) => {
@@ -139,7 +143,8 @@ export function ProfileContent() {
   const fixed = (label: string, value: string) => (
     <p className="pf-fixed"><span>{label}</span><b>{value}</b></p>
   );
-  const card = useCard("", (me?.avatarUrl || "").length + (me?.name || "").length + (me?.about || "").length * 7);
+  // Neu laden, sobald sich etwas auf der Karte ändert (vorher zählte nur die Länge der Bildadresse, ein neues Bild gleicher Länge blieb alt).
+  const card = useCard("", [...`${me?.avatarUrl || ""}|${me?.name || ""}|${me?.about || ""}`].reduce((n, c) => (n * 31 + c.charCodeAt(0)) | 0, 7));
   const lead = me?.role === "lead";
   const skills = (me?.qualifications || []).join(", ");
   const work = lead || me?.startDate || me?.weeklyHours != null || me?.vacationDays != null || me?.hourlyRate != null || skills;
@@ -147,7 +152,8 @@ export function ProfileContent() {
   return (
     <div className={`pf ${me ? "" : "is-loading"}`}>
       <ProfilKarte card={card} name={me?.name} avatarUrl={me?.avatarUrl}>
-        <button type="button" onClick={() => picker.current?.click()} disabled={photoBusy}><CameraIcon />{t("pk.photo")}</button>
+        <button type="button" onClick={() => picker.current?.click()} disabled={photoBusy}><CameraIcon />{t("av.photo")}</button>
+        <button type="button" onClick={() => setStudio(true)} disabled={photoBusy}><FaceIcon />{t("av.open")}</button>
         <button type="button" onClick={() => { try { sessionStorage.setItem("schifta:market-card", "1"); } catch { /* ignorieren */ } window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); window.dispatchEvent(new Event("schifta:market-card")); }}>{t("section.market")}</button>
       </ProfilKarte>
       <input ref={picker} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.currentTarget.value = ""; if (f?.type.startsWith("image/")) setFile(f); }} />
@@ -156,8 +162,9 @@ export function ProfileContent() {
         {field("name", t("pf.name"), t("pf.name"), { autoComplete: "name" })}
         {field("about", t("pk.about"), t("pk.aboutPh"), { maxLength: 140 })}
         <p className="pf-hint">{t("pk.preview")}</p>
-        {note?.key === "avatar" && <i className={note.text ? "pf-err" : "pf-hint"} role={note.text ? "alert" : "status"}>{note.text || t("sd.saved")}</i>}
+        {note?.key === "avatar" && (note.text ? <i className="pf-err" role="alert">{note.text}</i> : <p className="pf-hint" role="status">{t("sd.saved")}</p>)}
       </section>
+      <AvatarStudio open={studio} start={me?.avatarMake} busy={photoBusy} onClose={() => setStudio(false)} onDone={async (m) => { setPhotoBusy(true); const ok = await patch("avatar", { avatarMake: m }); setPhotoBusy(false); if (ok) setStudio(false); }} />
       <ImageEditor open={file !== null} file={file} title={t("st.cropAvatar")} onClose={() => setFile(null)} onDone={(u) => { setFile(null); void upload(u); }} />
 
       <section>

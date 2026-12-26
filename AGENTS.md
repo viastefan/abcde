@@ -427,6 +427,23 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
   „Starten" öffnet die App, gestartet wird immer durch einen Menschen.
 - Nichts steht auf einer Seite doppelt. Zurück-Pfeil links, Schließen rechts.
 
+## Farbe, Live, Avatar, Symbol (26.12.2026, 13:12 bis 14:00) – geht dem Abschnitt darüber vor
+
+- **Verlaufs-Kopf im Ton des Zeichens:** Seiten mit einem Hauptgegenstand haben oben eine Karte im Verlauf ihrer Farbe (`PageTone`, iPhone
+  `GlowHead`, Android `DoneGlow(tone)`), das Zeichen groß darin eingelassen (`SunkIcon`). Karten eines Objekts tragen dessen Farbe.
+- **Live ist immer Apple-Grün** (`Palette.on` / `LiveGreen`), der Punkt mit einem zarten Schein (`LiveDot`). Keine Ringe um Gesichter.
+- **Anfangsbuchstaben immer auf hellgrauem Kreis** (`#E9EBEE`, dunkel `#2A3650`), Personen zum Antippen überall als `FaceChip`.
+- **Fenster von unten:** keine Kante unter dem Griff, der Inhalt läuft weich aus (`schiftaSheet`).
+- **Haarlinie um Karten:** hell `#F0F0F0`, im Web `rgb(0 0 0 / .035)`. Fliesenmuster (`TileGlow`) nur ein Hauch.
+- **Tarif** steht als Wort in der Zeile („Inhaber, Ultra"), ohne Marke und ohne Funken.
+- **Team auf „Heute" ist eine Karte** (`DayWagesCard(home:team:)`): Summe, wer arbeitet oder fertig ist, darunter der Rest.
+- **Plan:** Monat und Blättern stehen im Kalender selbst, „Heute" nur, wenn ein anderer Tag gewählt ist.
+- **App-Symbol:** weißes S auf der Akzentfarbe `#5D7A98`. Nur über `scripts/app-symbol.py` erzeugen, danach `?v=` in layout.tsx und manifest.ts erhöhen.
+- **Avatar statt Foto:** Merkmale in `src/lib/avatar/lists.ts` (danach `npx tsx scripts/avatar-listen.ts` für die Apps), gezeichnet mit DiceBear (MIT),
+  Stil „Jonna" (CC0), Bild unter `/api/avatar`, gespeichert mit `PATCH /api/profile { avatarMake }`. „Avatar aus dem Foto" liest Farben nur auf dem Gerät.
+- **Ansage mit Nello:** ein Satz → `POST /api/ai/announce` (Regeln in `src/lib/ansage-draft.ts`, Prüfung `scripts/ansage-check.ts`). Krankheit und Unfall gehen nie
+  an das Sprachmodell. Nello und verbundene KIs schicken Ansagen über `schifta_announcement_create`, immer mit Bestätigung.
+
 ## Farben hell und dunkel (26.12.2026, von Stefan freigegeben: „passen, so umsetzen")
 
 - **Objektnamen (26.12.2026, 08:02):** Der Name eines Objekts steht in Karten und Zeilen immer in einer Zeile, nie umgebrochen. Wird es eng, weichen Abstände und Bildgröße. Die Schrift schrumpft nie einzeln (kein `minimumScaleFactor` in Listen und Kacheln): Einträge in Karten haben überall 15 pt semibold.
@@ -453,5 +470,5 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 
 - Hell (überholt, siehe „Neuer heller Look"): Grund `#F7F4EE` (sandhell, nie reines Weiß), Karten `#FFFFFF`, Fläche und Feld `#F1EEE8`, Schrift `#0A132A`, leise `#56607D`, Akzent Graublau `#5D7A98`, Tönung `#E4ECF5`. Auf Blättern (Sheets) umgekehrt: Grund weiß, Karten `#F7F4EE`.
 - Dunkel: immer Blau-Schwarz, nie neutrales Grau oder Schwarz. Grund `#03060E`, Karten `#121B2E`, angehoben `#1C2742`, Fläche `#18223A`, Blätter eine Stufe heller (`#101828`, Karten darin `#1E2940`), Schrift `#F1F3F8`, leise `#B3BACC`, Akzent hell `#9DB4CC`. Keine System-Materialien (`.regularMaterial`) für Fenster, Suchfeld oder Blätter: die werden im Dunkeln grau.
-- Logo und App-Symbol bleiben im Markenblau `#7AC3FF` bzw. weiß auf dunklem Blau-Verlauf. Gefüllte Karten: Verlauf Marine `#0A132A` → `#2C4A6E` → `#5D7A98` → `#7AC3FF`.
+- Logo bleibt im Markenblau `#7AC3FF`; das App-Symbol siehe oben (weiß auf Akzentfarbe). Gefüllte Karten: Verlauf Marine `#0A132A` → `#2C4A6E` → `#5D7A98` → `#7AC3FF`.
 - Keine schwarzen Tasten, nirgends. In gefüllten blauen Flächen immer weiße Schrift. Rot nur für Löschen und Abmelden.

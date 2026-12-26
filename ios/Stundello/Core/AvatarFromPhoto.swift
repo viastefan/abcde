@@ -76,11 +76,14 @@ enum AvatarFromPhoto {
         var m = AvatarLists.start
         m["background"] = "e1e9fe"
         guard let skin = middle(patch(0.18, 0.36, 0.52, 0.68).colors + patch(0.64, 0.82, 0.52, 0.68).colors) else { return nil }
-        m["skin"] = near(skin, "skin")
+        // Fotos sind dunkler als die flächigen Töne des Avatars, darum etwas aufhellen.
+        m["skin"] = near(RGB(r: min(255, skin.r * 1.18), g: min(255, skin.g * 1.16), b: min(255, skin.b * 1.14)), "skin")
 
         // Haare: das Band über der Stirn. Gehört dort kaum etwas zur Person oder hat es die Farbe der Haut, sind es wenig oder keine.
         let top = patch(0.2, 0.8, -0.22, -0.02), hair = middle(top.colors)
-        let bald = hair.map { $0.far(skin) < 70 } ?? true
+        // Auch mit der Stirn vergleichen: bei einer Glatze sieht das Band darüber aus wie sie, nur anders beleuchtet.
+        let front = middle(patch(0.3, 0.7, 0.04, 0.16).colors)
+        let bald = hair.map { h in h.far(skin) < 70 || (front.map { h.far($0) < 55 && $0.far(skin) < 90 } ?? false) } ?? true
         if let hair, !bald { m["hairColor"] = near(hair, "hairColor") }
         func like(_ c: [RGB], _ o: RGB, _ far: Double = 95) -> Double { c.isEmpty ? 0 : Double(c.filter { $0.far(o) < far && $0.far(skin) > 55 }.count) / Double(c.count) }
         let tall = patch(0.25, 0.75, -0.5, -0.3)
@@ -90,12 +93,13 @@ enum AvatarFromPhoto {
             let chin = patch(-0.28, -0.04, 0.7, 1.05), chinR = patch(1.04, 1.28, 0.7, 1.05), low = patch(-0.3, 0.0, 1.2, 1.6), lowR = patch(1.0, 1.3, 1.2, 1.6)
             let side = max(like(chin.colors, hair) * chin.part, like(chinR.colors, hair) * chinR.part)
             let down = max(like(low.colors, hair) * low.part, like(lowR.colors, hair) * lowR.part)
-            m["hair"] = down > 0.35 && side > 0.3 ? "long" : side > 0.35 ? "bobPart" : like(tall.colors, hair) * tall.part > 0.55 ? "quiff" : "sidePart"
-            // Bart: Kinn deutlich dunkler als die Wangen und nah an der Haarfarbe.
-            if m["hair"] == "sidePart" || m["hair"] == "quiff" {
-                if let c = middle(patch(0.34, 0.66, 0.9, 1.0).colors), c.far(skin) > 95, c.light < skin.light - 28, c.far(hair) < 150 { m["beard"] = "full" }
-                else if let c = middle(patch(0.36, 0.64, 0.69, 0.74).colors), c.far(skin) > 100, c.light < skin.light - 35, c.far(hair) < 120 { m["beard"] = "mustache" }
-            }
+            m["hair"] = down > 0.22 && side > 0.2 ? "long" : side > 0.24 ? "bobPart" : like(tall.colors, hair) * tall.part > 0.55 ? "quiff" : "sidePart"
+        }
+        // Bart: das Kinn ist deutlich dunkler als die Wangen. Bei langem Haar bleibt er weg, dort täuscht der Schatten.
+        if m["hair"] != "long", m["hair"] != "bobPart" {
+            let c = middle(patch(0.32, 0.68, 0.9, 1.02).colors), lip = middle(patch(0.38, 0.62, 0.66, 0.72).colors)
+            if let c, c.far(skin) > 62, c.light < skin.light - 20 { m["beard"] = "full"; if bald { m["hairColor"] = near(c, "hairColor") } }
+            else if let lip, lip.far(skin) > 85, lip.light < skin.light - 30 { m["beard"] = "mustache" }
         }
         if let cloth = middle(patch(0.1, 0.9, 1.65, 2.0).colors) { m["clothesColor"] = near(cloth, "clothesColor"); m["clothes"] = "crew" }
         m["mouth"] = "smile"

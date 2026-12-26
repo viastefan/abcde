@@ -79,6 +79,8 @@ export type StoredUser = {
   avatarUrl?: string;
   /** Selbst gestalteter Avatar (lib/avatar/make), zum Weiterbauen. */
   avatarMake?: Record<string, string>;
+  /** Das aktuelle Bild ist der gestaltete Avatar und kein Foto. */
+  avatarDrawn?: boolean;
   /** Anbieter, über den dieses Konto angelegt/angemeldet wurde (Social Login). */
   oauthProvider?: "google" | "apple";
   /**

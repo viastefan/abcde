@@ -16,6 +16,8 @@ struct ProfileCardData: Decodable, Equatable {
     /// Vom Marktplatz („Meine Karte"): Satz über sich und Bewertung.
     var about: String?
     var stars: Double?
+    /// Gestalteter Avatar: seine Hintergrundfarbe. Dann steht das Gesicht oben frei und liegt nicht unter dem Namen.
+    var tone: String?
 }
 
 /// Profilkarte (Stefan, 17.12.2026): so sieht jedes Profil aus, Mitarbeit wie Leitung. Das Foto füllt die Karte,
@@ -65,12 +67,13 @@ struct ProfileCard<Actions: View>: View {
         ZStack(alignment: .bottom) {
             LinearGradient(colors: [Color(hex: 0x06163A), Color(hex: 0x064588), Color(hex: 0x587490)], startPoint: .topLeading, endPoint: .bottomTrailing)
             if let photo {
+                let tone = card?.tone.map { AvatarArt.color($0) }
+                if let tone { tone }
                 GeometryReader { g in
-                    AsyncImage(url: photo, transaction: Transaction(animation: .schifta)) { phase in
-                        if let img = phase.image { img.resizable().scaledToFill() } else { Color.clear }
-                    }
-                    .frame(width: g.size.width, height: g.size.height, alignment: .top)
-                    .clipped()
+                    let side = min(g.size.width, g.size.height * 0.5)
+                    SitePicture(url: photo) { Color.clear }
+                        .frame(width: tone == nil ? g.size.width : side, height: tone == nil ? g.size.height : side, alignment: .top).clipped()
+                        .frame(width: g.size.width).padding(.top, tone == nil ? 0 : 14)
                 }
             } else {
                 Text(initials).font(.fixed(104, .heavy)).tracking(-4).foregroundStyle(.white.opacity(0.9))

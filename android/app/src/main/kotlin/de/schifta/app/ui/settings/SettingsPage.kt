@@ -147,7 +147,7 @@ fun SettingsPage(
             SchiftaSheet(onDismiss = { cardSheet = false }) {
                 ProfileCard(vm, null, me.name.ifBlank { me.email }, photo = me.avatarUrl)
                 VSpace(12.dp)
-                ProfileEdit(vm, me.name, me.about)
+                ProfileEdit(vm, me.name, me.about, me.avatarUrl)
             }
         }
         VSpace(14.dp)
@@ -456,7 +456,8 @@ private fun ProfileHero(name: String, photo: String?, role: String, email: Strin
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.headlineSmall, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(role, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // Der Tarif steht ruhig in derselben Zeile, ohne Marke (Stefan, 26.12.2026, 13:33).
+                Text(listOfNotNull(role, plan).joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         VSpace(14.dp)
@@ -468,13 +469,6 @@ private fun ProfileHero(name: String, photo: String?, role: String, email: Strin
                 Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.16f)).clickable(role = Role.Button, onClick = onCard).heightIn(min = 44.dp).padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,
             ) { Text(stringResource(R.string.pk_mine), style = MaterialTheme.typography.titleSmall, color = Color.White, maxLines = 1) }
-            Spacer(Modifier.width(12.dp).weight(1f))
-            if (plan != null) {
-                Text(
-                    plan, style = MaterialTheme.typography.labelMedium, color = Color.White, maxLines = 1, softWrap = false,
-                    modifier = Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.16f)).padding(horizontal = 12.dp, vertical = 6.dp),
-                )
-            }
         }
     } }
 }
