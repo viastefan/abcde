@@ -207,7 +207,7 @@ struct TodayContainer: View {
             // Flach und in einer Zeile: links die Zeit, rechts was sie sagt (Stefan, 26.12.2026, 07:57). Ohne Balken.
             // Datum und Kalender stehen mit in der Karte, die eigene Kopfzeile darüber entfällt; ein Tipp öffnet den Monat (08:07).
             Button { Haptics.tap(); state.planAsMonth = true; state.openPlan() } label: {
-            // Oben Datum und „Alles erledigt" als kleine Kapsel, darunter groß die Zeit (Stefan, 26.12.2026, 08:09).
+            // Oben Datum und der Haken, darunter groß die Zeit (Stefan, 26.12.2026, 08:09).
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     HStack(spacing: 6) {
@@ -216,13 +216,10 @@ struct TodayContainer: View {
                     }
                     .foregroundStyle(Color.white.opacity(0.85))
                     Spacer(minLength: 0)
-                    HStack(spacing: 6) {
-                        DrawnCheck().frame(width: 10, height: 8)
-                        Text(T("Alles erledigt")).font(.pt(14, .semibold)).lineLimit(1).fixedSize()
-                    }
-                    .foregroundStyle(Color.white)
-                    .padding(.horizontal, 11).frame(height: 28)
-                    .background(Color.white.opacity(0.18), in: Capsule())
+                    // Nur der Haken auf Weiß, in den Farben der Karte (Stefan, 26.12.2026, 08:50). Als weiches Quadrat, nie im Kreis.
+                    DrawnCheck().frame(width: 13, height: 10)
+                    .frame(width: 30, height: 30)
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(T("Alles erledigt") + ", " + T("an die Leitung gemeldet"))
                 }
@@ -276,8 +273,10 @@ struct TodayContainer: View {
             let counts = countTiles
             let place = placeShown && state.sites.count > 1
             if !counts.isEmpty || place {
-                HStack(spacing: 8) {
-                    if let first = counts.first { countButton(first) }
+                HStack(spacing: 10) {
+                    // Jeder Zähler ein runder Knopf mit Zeichen und Zahl, ohne Text (Stefan, 26.12.2026, 08:51).
+                    ForEach(counts) { c in countButton(c) }
+                    Spacer(minLength: 0)
                     if place, let onPlace {
                         Button { Haptics.tap(); onPlace() } label: {
                             HStack(spacing: 6) {
@@ -290,27 +289,25 @@ struct TodayContainer: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(PressStyle())
-                        if counts.isEmpty { Spacer(minLength: 0) }
                     }
                 }
-                ForEach(counts.dropFirst()) { c in countButton(c) }
             }
         }
     }
 
     private func countButton(_ c: CountTile) -> some View {
         Button { Haptics.tap(); c.run() } label: {
-            HStack(spacing: 9) {
-                Text(c.title).font(.pt(15, .heavy)).monospacedDigit().foregroundStyle(Palette.startGlyph)
-                    .frame(minWidth: 28, minHeight: 28).background(Palette.action, in: Circle())
-                Text(c.sub).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, 10).padding(.trailing, 8).frame(minHeight: 48)
-            .background(Palette.fill, in: Capsule())
-            .contentShape(Capsule())
+            Image(c.icon).resizable().scaledToFit().frame(width: 28, height: 28)
+                .frame(width: 48, height: 48).background(Palette.fill, in: Circle())
+                .overlay(alignment: .topTrailing) {
+                    Text(c.title).font(.pt(14, .heavy)).monospacedDigit().foregroundStyle(Palette.startGlyph).contentTransition(.numericText())
+                        .padding(.horizontal, 6).frame(minWidth: 23, minHeight: 23).background(Palette.action, in: Capsule())
+                        .overlay(Capsule().strokeBorder(Palette.surface, lineWidth: 2).padding(-2))
+                        .offset(x: 5, y: -3)
+                }
+                .padding(.trailing, 4).contentShape(Circle())
         }
+        .accessibilityElement(children: .ignore).accessibilityAddTraits(.isButton).accessibilityLabel(c.title + " " + c.sub)
         .buttonStyle(PressStyle())
     }
 
@@ -344,6 +341,7 @@ struct TodayContainer: View {
     /// Kleine Zahl-Kachel unter dem Ausblick.
     private struct CountTile: Identifiable {
         let id: String
+        let icon: String
         let title: String
         let sub: String
         let run: () -> Void
@@ -355,15 +353,15 @@ struct TodayContainer: View {
         var out: [CountTile] = []
         let open = state.tasks.filter { !$0.isComplete }.count
         if open > 0 {
-            out.append(CountTile(id: "aufgaben", title: "\(open)", sub: open == 1 ? T("offene Aufgabe") : T("offene Aufgaben"), run: { state.homeRoute = .tasks }))
+            out.append(CountTile(id: "aufgaben", icon: "i3d-aufgaben", title: "\(open)", sub: open == 1 ? T("offene Aufgabe") : T("offene Aufgaben"), run: { state.homeRoute = .tasks }))
         }
         if state.chatUnread > 0 {
-            out.append(CountTile(id: "chat", title: "\(state.chatUnread)", sub: state.chatUnread == 1 ? T("neue Nachricht") : T("neue Nachrichten"),
+            out.append(CountTile(id: "chat", icon: "i3d-chat", title: "\(state.chatUnread)", sub: state.chatUnread == 1 ? T("neue Nachricht") : T("neue Nachrichten"),
                                  run: { state.selectedTab = state.lens == .admin ? 1 : 3 }))
         }
         if state.inboxUnread > 0 {
             let latest = (state.inboxLatest?.title ?? "").trimmingCharacters(in: .whitespaces)
-            out.append(CountTile(id: "neues", title: "\(state.inboxUnread)", sub: latest.isEmpty ? T("Neues von der Leitung") : latest, run: { state.homeRoute = .inbox }))
+            out.append(CountTile(id: "neues", icon: "i3d-glocke", title: "\(state.inboxUnread)", sub: latest.isEmpty ? T("Neues von der Leitung") : latest, run: { state.homeRoute = .inbox }))
         }
         return out
     }
@@ -546,7 +544,7 @@ struct TodayContainer: View {
                         Image(systemName: "play.fill").font(.mark(14, .heavy))
                         Text(T("Noch eine Schicht starten")).font(Typo.strong)
                     }
-                    .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 56)
+                    .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48)
                     .background(Palette.fill, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
@@ -777,11 +775,8 @@ private struct DrawnCheck: View {
     var body: some View {
         let to: CGFloat = drawn || still ? 1 : 0
         let pen = StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)
-        // Plastisch: unten eine dunklere Kante, darüber der Haken mit Lichtverlauf (26.12.2026, 08:02).
-        ZStack {
-            Line().trim(from: 0, to: to).stroke(Color(hex: 0x23405F).opacity(0.75), style: pen).offset(y: 1.3)
-            Line().trim(from: 0, to: to).stroke(LinearGradient(colors: [.white, Color(hex: 0xC4DDF5)], startPoint: .top, endPoint: .bottom), style: pen)
-        }
+        Line().trim(from: 0, to: to)
+            .stroke(LinearGradient(colors: [Color(hex: 0x2C4A6E), Color(hex: 0x5D7A98)], startPoint: .bottomLeading, endPoint: .topTrailing), style: pen)
             .onAppear { withAnimation(.easeOut(duration: 0.55).delay(0.65)) { drawn = true } }
     }
 }

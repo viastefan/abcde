@@ -669,7 +669,7 @@ struct ShiftCard: View {
                 }
                 // Die eine gefüllte Taste der Seite (Stefan, 26.12.2026, 06:36: „Schicht starten färben"): Graublau, weiße Schrift.
                 .foregroundStyle(quiet ? Palette.startGlyph : accent)
-                .frame(maxWidth: .infinity, minHeight: 62)
+                .frame(maxWidth: .infinity, minHeight: 52)
                 .background(quiet ? Palette.action : Color.white, in: Capsule())
                 .shadow(color: .black.opacity(quiet ? 0 : 0.06), radius: 5, y: 2)
             }
@@ -880,7 +880,7 @@ struct ShiftCard: View {
                         Text(T("Weiterarbeiten")).font(.pt(20, .heavy))
                     }
                     .foregroundStyle(Palette.keyGlyph)
-                    .frame(maxWidth: .infinity, minHeight: 62)
+                    .frame(maxWidth: .infinity, minHeight: 48)
                     .background(Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
@@ -896,7 +896,7 @@ struct ShiftCard: View {
                         Label(T("Pause"), systemImage: "pause.fill")
                             .font(Typo.strong)
                             .foregroundStyle(Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 56)
+                            .frame(maxWidth: .infinity, minHeight: 48)
                             .background(Palette.ink.opacity(0.07), in: Capsule())
                     }
                     .buttonStyle(PressStyle())
@@ -906,7 +906,7 @@ struct ShiftCard: View {
                         }
                         .font(Typo.strong)
                         .foregroundStyle(Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .frame(maxWidth: .infinity, minHeight: 48)
                         .background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
