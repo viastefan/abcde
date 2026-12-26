@@ -7,7 +7,7 @@ export default function ShaderLogo({ size = 96, className = "" }: { size?: numbe
   return (
     <span className={`sl ${className}`} style={{ width: w, height: size }} aria-hidden>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="sl-ruhig" src="/brand/stundello-s-stahl.png?v=4" alt="" width={w} height={size} draggable={false} />
+      <img className="sl-ruhig" src="/brand/stundello-s-stahl.png?v=5" alt="" width={w} height={size} draggable={false} />
     </span>
   );
 }

@@ -373,7 +373,8 @@ struct ShiftMapPreview: View {
     }
 
     private var smallMap: some View {
-        Map(position: $position, interactionModes: []) { marks }
+        // Mit zwei Fingern zoomen, drehen und kippen (Stefan, 27.12.2026, 00:47). Ein Finger scrollt weiter die Seite, so bleibt die Nadel in der Mitte.
+        Map(position: $position, interactionModes: [.zoom, .rotate, .pitch]) { marks }
             .mapStyle(.standard(elevation: live.on ? .realistic : .flat))
             .mapControls {}
             .mapCameraKeyframeAnimator(trigger: trip?.id ?? 0) { now in
@@ -496,13 +497,16 @@ struct ShiftMapPreview: View {
                 .frame(height: live.on ? 230 : 170)
                 .animation(.spring(response: 0.6, dampingFraction: 0.86), value: live.on)
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                // Ein Tipp auf die Karte öffnet sie groß. Während der Fahrt zur eigenen Nadel bleibt sie unberührt.
+                .onTapGesture { Haptics.tap(); fullscreen = true }
+                .allowsHitTesting(!aloft)
                 .overlay(alignment: .topTrailing) {
-                    Image(systemName: "arrow.up.left.and.arrow.down.right").font(.mark(12, .semibold)).foregroundStyle(Palette.ink)
-                        .frame(width: 32, height: 32).background(Palette.surface.opacity(0.92), in: Circle()).padding(8).accessibilityHidden(true)
+                    Button { Haptics.tap(); fullscreen = true } label: {
+                        Image(systemName: "arrow.up.left.and.arrow.down.right").font(.mark(12, .semibold)).foregroundStyle(Palette.ink)
+                            .frame(width: 32, height: 32).background(Palette.surface.opacity(0.92), in: Circle()).padding(8).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle()).accessibilityLabel(T("Karte vergrößern"))
                 }
-                // Das Objekt steht immer genau in der Mitte (vorher ließ sich die kleine Karte verschieben und der Punkt lag am Rand). Ein Tipp
-                // öffnet sie groß.
-                .overlay { Color.clear.contentShape(Rectangle()).onTapGesture { Haptics.tap(); fullscreen = true }.accessibilityLabel(T("Karte vergrößern")).accessibilityAddTraits(.isButton) }
                 .overlay(alignment: .topLeading) { if live.on { liveKey.transition(.scale(scale: 0.6).combined(with: .opacity)) } }
             // Die Adresse klein, daneben die Route, alles in einer Zeile unter der Karte (Stefan, 26.12.2026, 11:21).
             if line != nil || onRoute != nil || onPlace != nil {
