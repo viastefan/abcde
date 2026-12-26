@@ -147,71 +147,50 @@ struct LiveView: View {
     }
 }
 
-/// Wellen um ein Gesicht, solange die Person arbeitet. In der Pause ruht es.
-struct LivePulse: View {
-    var size: CGFloat
-    var color: Color = Palette.live
-    var delay: Double = 0
-    @Environment(\.accessibilityReduceMotion) private var calm
-    var body: some View {
-        if calm {
-            Circle().strokeBorder(color, lineWidth: 3).frame(width: size + 9, height: size + 9)
-        } else {
-            TimelineView(.animation(minimumInterval: 1 / 30)) { ctx in
-                let t = ctx.date.timeIntervalSinceReferenceDate + delay
-                ZStack {
-                    ForEach(0..<2, id: \.self) { i in
-                        let k = (t / 2.8 + Double(i) * 0.5).truncatingRemainder(dividingBy: 1)
-                        Circle().fill(color.opacity(0.28 * (1 - k))).frame(width: size, height: size).scaleEffect(1 + 0.55 * k)
-                    }
-                }
-            }
-        }
-    }
-}
-
-/// Oben auf „Team live": wer gerade arbeitet, leicht schwebend, mit Zahl.
+/// Oben auf „Team live": die Gesichter schweben frei im grünen Verlauf, hinter jedem nur ein weiches Licht, keine Ringe und keine Linien
+/// (Stefan, 26.12.2026, 12:52). Darunter die eine Zahl, die zählt.
 private struct LiveHero: View {
     let members: [OverviewMember]
     let total: Int
     let headline: String
     @Environment(\.accessibilityReduceMotion) private var calm
 
-    private func reach(_ n: Int) -> Double { min(130, Double(n) * 23 + 20) }
+    private func reach(_ n: Int) -> Double { min(128, Double(n) * 24 + 22) }
 
     var body: some View {
-        VStack(spacing: 16) {
-            ZStack {
-                if members.isEmpty {
-                    Image("i3d-team").resizable().scaledToFit().frame(width: 104, height: 104)
-                } else {
-                    TimelineView(.animation(minimumInterval: 1 / 30, paused: calm)) { ctx in
-                        let t = calm ? 0 : ctx.date.timeIntervalSinceReferenceDate
-                        let shown = Array(members.prefix(6))
-                        ZStack {
-                            ForEach(Array(shown.enumerated()), id: \.element.id) { i, m in
-                                let spread = shown.count == 1 ? 0 : (Double(i) / Double(shown.count - 1) - 0.5) * 2
-                                let size = 78 - abs(spread) * 22
-                                Avatar(name: m.displayName, size: size, email: m.email)
-                                    .background { if m.active?.status != "paused" { LivePulse(size: size, delay: Double(i) * 0.7) } }
-                                    .overlay(Circle().strokeBorder(Palette.surface, lineWidth: 3))
-                                    .saturation(m.active?.status == "paused" ? 0.2 : 1)
-                                    .offset(x: spread * reach(shown.count), y: abs(spread) * 14 + sin(t * 1.1 + Double(i) * 1.7) * 5)
-                                    .zIndex(1 - abs(spread))
-                                    .transition(.scale.combined(with: .opacity))
-                            }
+        VStack(alignment: .leading, spacing: 14) {
+            if !members.isEmpty {
+                TimelineView(.animation(minimumInterval: 1 / 30, paused: calm)) { ctx in
+                    let t = calm ? 0 : ctx.date.timeIntervalSinceReferenceDate
+                    let shown = Array(members.prefix(6))
+                    ZStack {
+                        ForEach(Array(shown.enumerated()), id: \.element.id) { i, m in
+                            let spread = shown.count == 1 ? 0 : (Double(i) / Double(shown.count - 1) - 0.5) * 2
+                            let size = 80 - abs(spread) * 20
+                            let paused = m.active?.status == "paused"
+                            Avatar(name: m.displayName, size: size, email: m.email, live: false)
+                                .background { if !paused { LiveHalo(size: size, tone: .white, delay: Double(i) * 0.5) } }
+                                .saturation(paused ? 0.15 : 1).opacity(paused ? 0.75 : 1)
+                                .offset(x: spread * reach(shown.count), y: abs(spread) * 12 + sin(t * 1.1 + Double(i) * 1.7) * 4)
+                                .zIndex(1 - abs(spread))
+                                .transition(.scale.combined(with: .opacity))
                         }
                     }
+                    .frame(maxWidth: .infinity)
                 }
+                .frame(height: 118)
             }
-            .frame(height: 122)
-            Text(headline).font(.pt(28, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.center).contentTransition(.numericText(value: Double(members.count)))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(headline).font(.pt(26, .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true).contentTransition(.numericText(value: Double(members.count)))
+                Text(Fmt.dayLong(Date())).font(.pt(15, .medium)).opacity(0.85)
+            }
+            .foregroundStyle(.white)
         }
-        .frame(maxWidth: .infinity).padding(.vertical, 24).padding(.horizontal, 18)
+        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.surface)
-                .overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(RadialGradient(colors: [Palette.live.opacity(members.isEmpty ? 0.06 : 0.2), .clear], center: .top, startRadius: 0, endRadius: 260)) }
+            DoneGlow(tone: members.isEmpty ? PageTone.slate : PageTone.live)
+                .overlay(alignment: .topTrailing) { if members.isEmpty { SunkIcon(name: "team", size: 124, look: .onDark).offset(x: 20, y: -10) } }
+                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         }
         .accessibilityElement(children: .ignore).accessibilityLabel(headline)
     }
@@ -228,10 +207,9 @@ private struct LiveMap: View {
                 if let g = geos[p.id] {
                     Annotation("", coordinate: CLLocationCoordinate2D(latitude: g.lat, longitude: g.lng)) {
                         Button { Haptics.tap(); open(p) } label: {
-                            Avatar(name: p.displayName, size: 46, email: p.email)
-                                .background { if p.active?.status != "paused" { LivePulse(size: 46) } }
-                                .overlay(Circle().strokeBorder(.white, lineWidth: 3))
-                                .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
+                            Avatar(name: p.displayName, size: 48, email: p.email, live: false)
+                                .background { if p.active?.status != "paused" { LiveHalo(size: 48) } }
+                                .shadow(color: .black.opacity(0.18), radius: 6, y: 2)
                         }
                         .buttonStyle(PressStyle()).accessibilityLabel(p.displayName)
                     }
@@ -286,35 +264,47 @@ struct LiveMemberCard: View {
 
     var body: some View {
         Button { if geo != nil { Haptics.tap(); onMap() } } label: {
-            VStack(spacing: 14) {
-                HStack(spacing: 16) {
-                    Avatar(name: member.displayName, size: 56, email: member.email)
-                        .background { if member.active != nil && !paused { LivePulse(size: 56, delay: Double(index) * 0.9) } }
-                        .overlay(alignment: .bottomTrailing) { if let place, !place.isEmpty { SiteBadge(name: place, size: 25).overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Palette.surface, lineWidth: 2.5)).offset(x: 6, y: 4) } }
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(member.displayName).font(Typo.section).foregroundStyle(Palette.ink).lineLimit(1)
-                        Text([place, line].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
-                    }
-                    Spacer(minLength: 0)
-                    if member.active != nil {
-                        TimelineView(.periodic(from: .now, by: 30)) { ctx in
-                            Text(worked(ctx.date)).font(Typo.strong).monospacedDigit().foregroundStyle(paused ? Palette.soft : Palette.live).contentTransition(.numericText())
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 14) {
+                    Avatar(name: member.displayName, size: 52, email: member.email, live: false)
+                        .background { if member.active != nil && !paused { LiveHalo(size: 52, delay: Double(index) * 0.5) } }
+                        .saturation(paused ? 0.2 : 1)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(member.displayName).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                        // Das Objekt mit seinem Zeichen in der Zeile, statt als Plakette auf dem Gesicht.
+                        HStack(spacing: 7) {
+                            if let place, !place.isEmpty { SiteBadge(name: place, size: 20); Text(place).foregroundStyle(Palette.soft).lineLimit(1) }
+                            else if !line.isEmpty { Text(line).foregroundStyle(Palette.soft).lineLimit(1) }
                         }
+                        .font(Typo.small)
                     }
+                    Spacer(minLength: 4)
+                    VStack(alignment: .trailing, spacing: 3) {
+                        if member.active != nil {
+                            TimelineView(.periodic(from: .now, by: 30)) { ctx in
+                                Text(worked(ctx.date)).font(Typo.strong).monospacedDigit().foregroundStyle(paused ? Palette.soft : Palette.ink).contentTransition(.numericText())
+                            }
+                        }
+                        if !line.isEmpty, place != nil { Text(line).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft) }
+                    }
+                    .lineLimit(1).fixedSize()
                 }
                 if member.active != nil {
                     TimelineView(.periodic(from: .now, by: 30)) { ctx in
                         if let p = progress(ctx.date) {
                             GeometryReader { g in
-                                Capsule().fill(Palette.fill)
-                                    .overlay(alignment: .leading) { Capsule().fill((paused ? Palette.soft : Palette.live).gradient).frame(width: g.size.width * p).animation(.schifta, value: p) }
+                                Capsule().fill(Palette.ink.opacity(0.07))
+                                    .overlay(alignment: .leading) {
+                                        Capsule().fill(LinearGradient(colors: paused ? [Palette.faint.opacity(0.5), Palette.faint] : [Palette.on.opacity(0.45), Palette.on], startPoint: .leading, endPoint: .trailing))
+                                            .frame(width: max(7, g.size.width * p)).animation(.schifta, value: p)
+                                    }
                             }
-                            .frame(height: 7)
+                            .frame(height: 6)
                         }
                     }
                 }
                 if openTasks > 0 && member.active != nil {
-                    Text(openTasks == 1 ? T("1 Aufgabe ist offen") : T("%d Aufgaben sind offen", openTasks)).font(Typo.small).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(openTasks == 1 ? T("1 Aufgabe ist offen") : T("%d Aufgaben sind offen", openTasks)).font(Typo.small).foregroundStyle(Palette.soft)
                 }
             }
             .padding(18)

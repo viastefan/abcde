@@ -18,8 +18,18 @@ struct InboxView: View {
                     .listRowBackground(Color.clear)
             }
             if !items.isEmpty {
-                PageHead(icon: "i3d-glocke", form: .chat, title: unreadCount == 0 ? T("Alles gelesen") : unreadCount == 1 ? T("1 neue Nachricht") : T("%d neue Nachrichten", unreadCount),
-                        text: unreadCount == 0 ? T("Du bist auf dem neuesten Stand.") : T("Tippe darauf, dann geht es direkt dorthin."))
+                // Zahl und Wort in einer Zeile, das Zeichen groß im Verlauf der Seite (Stefan, 26.12.2026, 12:50 und 13:14).
+                GlowHead(icon: "chat", tone: unreadCount == 0 ? PageTone.slate : PageTone.messages, iconSize: 118) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        if unreadCount == 0 { Text(T("Alles gelesen")).font(.pt(26, .heavy)).tracking(-0.7) }
+                        else {
+                            (Text(verbatim: "\(unreadCount)").font(.fixed(40, .heavy)).tracking(-1) + Text(verbatim: " " + (unreadCount == 1 ? T("neue Nachricht") : T("neue Nachrichten"))).font(.fixed(20, .semibold)))
+                                .lineLimit(1).minimumScaleFactor(0.8).contentTransition(.numericText(value: Double(unreadCount)))
+                        }
+                        Text(unreadCount == 0 ? T("Du bist auf dem neuesten Stand.") : T("Ein Tipp führt direkt dorthin.")).font(.pt(15, .medium)).opacity(0.86)
+                    }
+                    .padding(.trailing, 60)
+                }
                     .listRowSeparator(.hidden).listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 4, leading: Metrics.pagePadding, bottom: 10, trailing: Metrics.pagePadding))
             }
@@ -88,30 +98,42 @@ struct InboxView: View {
         return "glocke"
     }
 
+    /// Farbe je Art, damit man auf einen Blick sieht, worum es geht.
+    static func tone(_ icon: String) -> Color {
+        switch icon {
+        case "chat", "kalender": return PageTone.messages
+        case "uhr", "sanduhr", "rundgang": return PageTone.keys
+        case "aufgaben", "pokal": return PageTone.points
+        case "geld": return PageTone.money
+        case "vertrag", "dokumente", "kontrolle": return PageTone.contracts
+        case "objekte", "team": return PageTone.live
+        case "geraet": return PageTone.ideas
+        default: return PageTone.slate
+        }
+    }
+
     @ViewBuilder
     private func row(_ item: AppNotification) -> some View {
-        let card = Card(padding: 18) {
-            HStack(alignment: .top, spacing: 14) {
-                Image("i3d-" + Self.icon(item.kind)).resizable().scaledToFit().frame(width: 38, height: 38)
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(item.title ?? "")
-                        .font(Typo.strong)
-                        .foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(.leading)
-                    if let body = item.body, !body.isEmpty {
-                        Text(body)
-                            .font(Typo.body)
-                            .foregroundStyle(Palette.soft)
-                            .multilineTextAlignment(.leading)
+        let icon = Self.icon(item.kind)
+        let card = HStack(alignment: .top, spacing: 14) {
+            GlowIcon(name: icon, tone: Self.tone(icon), size: 44).saturation(item.isUnread ? 1 : 0.35).opacity(item.isUnread ? 1 : 0.8)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(item.title ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    HStack(spacing: 6) {
+                        Text(short(item)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.faint)
+                        if item.isUnread { StatusDot(color: Palette.action, size: 9).accessibilityLabel(T("Ungelesen")) }
                     }
-                    Text(Fmt.stamp(iso: item.createdAt))
-                        .font(Typo.small)
-                        .foregroundStyle(Palette.faint)
+                    .fixedSize()
                 }
-                Spacer(minLength: 0)
-                if item.isUnread { StatusDot(color: Palette.link, size: 10).padding(.top, 7).accessibilityLabel(T("Ungelesen")) }
+                if let body = item.body, !body.isEmpty {
+                    Text(body).font(.pt(15, .medium)).foregroundStyle(Palette.soft).multilineTextAlignment(.leading).lineLimit(3)
+                }
             }
         }
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+        .cardGround(26)
         .contextMenu {
             if item.isUnread {
                 Button {
@@ -135,6 +157,12 @@ struct InboxView: View {
             card
         }
         .buttonStyle(PressStyle())
+    }
+
+    /// Heute und gestern steht der Tag schon darüber: dann genügt die Uhrzeit.
+    private func short(_ item: AppNotification) -> String {
+        guard let d = ISODate.parse(item.createdAt ?? "") else { return "" }
+        return Calendar.current.isDateInToday(d) || Calendar.current.isDateInYesterday(d) ? Fmt.time(d) : Fmt.dayShort(d)
     }
 
     private func load() async {

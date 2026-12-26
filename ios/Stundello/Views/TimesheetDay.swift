@@ -197,36 +197,45 @@ struct ShiftLogRow: View {
     private var lost: Bool { (shift.label ?? "").trimmingCharacters(in: .whitespaces).isEmpty }
     private struct Ok: Decodable {}
     var body: some View {
-        Card(padding: 16) {
-            VStack(alignment: .leading, spacing: 18) {
-                Button { Haptics.tap(); withAnimation(.schifta) { open.toggle() } } label: {
-                    HStack(spacing: 14) {
-                        SitePhotoBadge(name: shift.label ?? T("Schicht"), size: 50, mark: true)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(shift.label ?? T("Ohne Objekt")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                            Text((shift.startDate.map { Fmt.dayShort($0) + ", " } ?? "") + T("%@ bis %@", Fmt.time(iso: shift.startAt), Fmt.time(iso: shift.endAt))).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
-                        }
-                        Spacer(minLength: 4)
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(Fmt.duration(ms: shift.netMs())).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
-                            if shift.approval?.status == "freigegeben" { Image(systemName: "checkmark.circle.fill").font(.mark(15, .bold)).foregroundStyle(Color(hex: 0x41556A)).accessibilityLabel(T("Freigegeben")) }
-                            else if shift.approval?.status == "zurueck" { Text(T("Zurückgegeben")).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
-                        }
+        VStack(alignment: .leading, spacing: 14) {
+            Button { Haptics.tap(); withAnimation(.schifta) { open.toggle() } } label: {
+                HStack(spacing: 14) {
+                    VStack(spacing: -2) {
+                        Text(shift.startDate.map { $0.formatted(.dateTime.weekday(.short)) } ?? "").font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                        Text(shift.startDate.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(20, .heavy)).tracking(-0.4).monospacedDigit().foregroundStyle(Palette.ink)
                     }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(PressStyle())
-                // Alte Schichten ohne Objekt: hier gehört sie hin.
-                if lost, shift.approval?.status != "freigegeben", !state.sites.isEmpty {
-                    Menu {
-                        ForEach(state.sites) { s in Button(s.name) { assign(s.name) } }
-                    } label: {
-                        Text(T("Objekt zuordnen")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
+                    .frame(width: 34)
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(lost ? T("Ohne Objekt") : shift.label ?? "").font(Typo.strong).foregroundStyle(Palette.ink)
+                            if shift.approval?.status == "freigegeben" { Image(systemName: "checkmark").font(.mark(12, .heavy)).foregroundStyle(Palette.link).accessibilityLabel(T("Freigegeben")) }
+                            Spacer(minLength: 4)
+                            Text(Fmt.duration(ms: shift.netMs())).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink).fixedSize()
+                        }
+                        .lineLimit(1)
+                        HStack(spacing: 9) {
+                            Text(Fmt.time(iso: shift.startAt)).fixedSize()
+                            DayTrack(from: shift.startAt, to: shift.endAt, tint: lost ? Palette.faint : SiteIconStore.shared.color(for: shift.label ?? ""))
+                            Text(Fmt.time(iso: shift.endAt)).fixedSize()
+                        }
+                        .font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft)
+                        if shift.approval?.status == "zurueck" { Text(T("Zurückgegeben")).font(.pt(14, .semibold)).foregroundStyle(Palette.danger) }
                     }
                 }
-                if open { ShiftEventsList(id: shift.id, label: shift.label).transition(.opacity.combined(with: .move(edge: .top))) }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(PressStyle())
+            // Alte Schichten ohne Objekt: hier gehört sie hin.
+            if lost, shift.approval?.status != "freigegeben", !state.sites.isEmpty {
+                Menu {
+                    ForEach(state.sites) { s in Button(s.name) { assign(s.name) } }
+                } label: {
+                    Text(T("Objekt zuordnen")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 42).background(Palette.fill, in: Capsule())
+                }
+            }
+            if open { ShiftEventsList(id: shift.id, label: shift.label).transition(.opacity) }
         }
+        .padding(.horizontal, 16).padding(.vertical, 12)
     }
 }
 
@@ -239,6 +248,36 @@ extension ShiftLogRow {
                 await state.refreshShifts()
             } catch { state.notice = state.handle(error) }
         }
+    }
+}
+
+/// Der Tag als feine Linie von 6 bis 20 Uhr (breiter, wenn früher oder später gearbeitet wurde), darin die gearbeitete Zeit.
+struct DayTrack: View {
+    let from: String
+    var to: String? = nil
+    var tint: Color = Palette.live
+    @State private var grown = false
+    private func hour(_ d: Date) -> Double {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+        return Double(c.hour ?? 0) + Double(c.minute ?? 0) / 60
+    }
+    var body: some View {
+        let a = hour(ISODate.parse(from) ?? Date())
+        let raw = hour(to.flatMap { ISODate.parse($0) } ?? Date())
+        // Über Mitternacht: die Linie läuft bis zum Tagesende.
+        let b = raw < a ? 24 : raw
+        let low = min(6, a), high = max(20, b)
+        GeometryReader { g in
+            let w = g.size.width, k = w / max(1, high - low)
+            Capsule().fill(Palette.ink.opacity(0.07))
+                .overlay(alignment: .leading) {
+                    Capsule().fill(LinearGradient(colors: [tint.opacity(0.55), tint], startPoint: .leading, endPoint: .trailing))
+                        .frame(width: grown ? max(7, min(w, k * (b - a))) : 7).offset(x: min(w - 7, k * (a - low)))
+                }
+        }
+        .frame(height: 7).clipShape(Capsule())
+        .onAppear { withAnimation(.spring(response: 0.8, dampingFraction: 0.86).delay(0.1)) { grown = true } }
+        .accessibilityHidden(true)
     }
 }
 
@@ -315,21 +354,28 @@ struct DayWagesCard: View {
     private func row(_ r: DayRow) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Button { Haptics.tap(); withAnimation(.schifta) { open = open == r.id ? "" : r.id } } label: {
+                // Neu (Stefan, 26.12.2026, 12:40: „modern und neuartig"): der Tag als feine Linie von 6 bis 20 Uhr, darin leuchtet die Zeit,
+                // in der gearbeitet wurde. Anfang und Ende stehen an der Linie, Name und Objekt in einer Zeile darüber.
                 HStack(spacing: 14) {
-                    Avatar(name: r.name, size: 48, email: r.email)
-                        .overlay(alignment: .bottomTrailing) { if let l = r.label, !l.isEmpty { SiteBadge(name: l, size: 23).offset(x: 6, y: 3) } }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(r.name.components(separatedBy: " ").first ?? r.name).font(Typo.strong).foregroundStyle(Palette.ink)
-                        if let l = r.label, !l.isEmpty { Text(l).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
-                        Text(T("%@ bis %@", Fmt.time(iso: r.startAt), r.endAt == nil ? T("jetzt") : Fmt.time(iso: r.endAt))).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
+                    Avatar(name: r.name, size: 44, email: r.email)
+                    VStack(alignment: .leading, spacing: 9) {
+                        HStack(alignment: .firstTextBaseline, spacing: 7) {
+                            Text(r.name.components(separatedBy: " ").first ?? r.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).layoutPriority(1)
+                            if let l = r.label, !l.isEmpty { Text(l).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                            Spacer(minLength: 6)
+                            Text(r.wage.map { Fmt.euro($0) } ?? Fmt.duration(ms: Double(r.minutes) * 60_000)).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                        }
+                        HStack(spacing: 9) {
+                            Text(Fmt.time(iso: r.startAt)).fixedSize()
+                            DayTrack(from: r.startAt, to: r.endAt, tint: (r.label ?? "").isEmpty ? Palette.live : SiteIconStore.shared.color(for: r.label ?? ""))
+                            Text(r.endAt == nil ? T("jetzt") : Fmt.time(iso: r.endAt)).fixedSize()
+                            if r.wage != nil { Text(Fmt.duration(ms: Double(r.minutes + (r.goodwill?.minutes ?? 0)) * 60_000)).foregroundStyle(Palette.faint).fixedSize() }
+                        }
+                        .font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
                     }
-                    Spacer(minLength: 4)
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(r.wage.map { Fmt.euro($0) } ?? Fmt.duration(ms: Double(r.minutes) * 60_000)).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
-                        if r.wage != nil { Text(Fmt.duration(ms: Double(r.minutes + (r.goodwill?.minutes ?? 0)) * 60_000)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft) }
-                    }
-                    .fixedSize()
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel([r.name, r.label ?? "", T("%@ bis %@", Fmt.time(iso: r.startAt), r.endAt == nil ? T("jetzt") : Fmt.time(iso: r.endAt)), Fmt.duration(ms: Double(r.minutes) * 60_000)].filter { !$0.isEmpty }.joined(separator: ", "))
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle())
@@ -341,7 +387,7 @@ struct DayWagesCard: View {
                         .buttonStyle(PressStyle()).disabled(busy == r.id).accessibilityHint(T("Nimmt das Aufrunden zurück"))
                 }
             }
-            .padding(.leading, 62) }
+            .padding(.leading, 58) }
             if open == r.id { ShiftEventsList(id: r.id, email: r.email, label: r.label).padding(.horizontal, 4).padding(.top, 4).transition(.opacity) }
         }
         .padding(.horizontal, 12).padding(.vertical, 12)

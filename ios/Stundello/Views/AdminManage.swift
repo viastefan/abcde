@@ -408,7 +408,7 @@ struct InviteSheet: View {
                         Image(systemName: "link").font(.mark(18, .medium)).foregroundStyle(Spark.blue).frame(width: 28)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(linking ? T("Link wird erstellt") : T("Link teilen")).font(Typo.strong).foregroundStyle(Palette.ink)
-                            Text(T("Zum Beispiel per WhatsApp oder SMS")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                            Text(T("Per WhatsApp, SMS oder E-Mail")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                         }
                         Spacer(minLength: 0)
                         if linking { ProgressView() } else { Image(systemName: "square.and.arrow.up").font(.mark(16, .semibold)).foregroundStyle(Palette.soft) }

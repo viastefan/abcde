@@ -189,7 +189,7 @@ struct ShiftDetailSheet: View {
             }
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)) }
+        .background { SiteGlow(name: siteName).clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)) }
         .accessibilityElement(children: .combine)
     }
 

@@ -25,7 +25,7 @@ Kleintext.
 ## Feste Regeln
 
 - **Verbotene Wörter:** „Stempel" (auch in Zusammensetzungen), „Macher".
-- **Keine Trennlinien, keine Rahmen.** Gruppen trennt Abstand oder Fläche.
+- **Keine Trennlinien.** Gruppen trennt Abstand oder Fläche. Einzige Linie: die Haarlinie `#EBEBEB` um weiße Karten auf dem hellen Grund (siehe „Neuer heller Look").
 - **Keine Kicker-Labels** (kleine Wörter über Überschriften) und **keine
   kleinen Unterzeilen unter Seiten-Überschriften** (Stefan, 13.12.2026:
   „tausendmal gesagt"). Braucht ein Pop-up eine Erklärung, steht sie groß
@@ -408,6 +408,24 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - „Standort im Einsatz" gibt es jetzt auch auf dem iPhone (`LiveWhere.swift` in „Team live").
 - Demo: `healDemoMember` hängt einen Beispiel-Mitarbeiter ohne Firma beim Abruf von `/api/company` wieder an die Firma seines Raums.
 
+## Neuer heller Look (26.12.2026, 11:15 bis 12:33, Stefan: „Jetzt sieht es krass aus") – geht allen älteren Farbangaben vor
+
+- **Hell, überall gleich (iPhone `Theme.swift`, Android `Theme.kt`, Web-App `scripts/app-farben.py` und `desk-hell.py`):** Grund `#F7F7F7`,
+  weiße Karten mit Haarlinie `#EBEBEB`, Fläche in der Karte `#F2F2F2`, Schrift `#141414`, leise `#666666`, blass `#8A8A8A`, Tasten weiter
+  Graublau `#5D7A98` mit weißer Schrift. In Fenstern umgekehrt: Grund weiß, Karten `#F5F5F5` ohne Linie. Kein Sand, kein Creme, kein Marine als Schrift.
+  Dunkel bleibt, wie es war. Die Website behält ihr eigenes Farbsystem.
+- **Karte:** immer `.cardGround()` (iPhone) oder `Modifier.cardGround()` (Android), nie Fläche und Linie einzeln.
+- **Überschrift über einem Abschnitt:** klein (17), grau, nicht fett: `.sectionHead()` / `SectionTitle`. Titel in Fenstern: `.sheetTitle()`.
+- **Kacheln** (Schnellzugriff, Plus): zwei nebeneinander, oben ein farbiges Strichzeichen (`Spark`), darunter ein Wort. Farbe haben nur diese Zeichen.
+- **Plus oben rechts:** ein Feld mit Nello als breiter Taste und Kacheln darunter (`PlusPanel` / `PlusMenu`), nie eine Systemliste. Je Seite nur, was dort hingehört.
+  Android öffnet zum Anlegen die Web-Seite mit `?neu=project|task|shift|import` (`AppShell.tsx`).
+- **Große blaue Karten** (Team, eigene Karte in „Mehr"): `TileGlow`, Gesichter ohne weißen Rand. Tageskarte: `DoneGlow` mit eingelassenem Haken (`SunkCheck`), keine Münze.
+- **Untere Leiste:** eine helle Glas-Kapsel folgt dem Finger, die Seite wechselt erst beim Loslassen.
+- **Plan:** ein Kopf, der Monat ist zugleich das Menü für die Ansicht. Keine zweite Reiterzeile.
+- **3D-Figuren** ohne Podest, gedeckte Farben. Das Logo beim Laden ist flach und hellgrau in den Grund eingelassen.
+- **Sperrbildschirm:** iPhone als Live-Anzeige (`StundelloWidget`, `Core/LockScreen.swift`), Android als Mitteilung mit laufender Uhr (`core/Countdown.kt`, in „Mehr" einzuschalten).
+  „Starten" öffnet die App, gestartet wird immer durch einen Menschen.
+- Nichts steht auf einer Seite doppelt. Zurück-Pfeil links, Schließen rechts.
 
 ## Farben hell und dunkel (26.12.2026, von Stefan freigegeben: „passen, so umsetzen")
 
@@ -418,7 +436,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Haupttaste (26.12.2026, 08:41):** überall dieselbe: gefüllt im Graublau (`Palette.key` = `Palette.action`), weiße Schrift, 48 hoch. Keine schwarze und keine weiße Taste, Auswahl-Kapseln ebenfalls im Graublau. Der Zurück-Pfeil ist der eigene (`pageTitle`, `headBack`), nie der weiße Systemkreis.
 - **Aufgaben: Abgabe und Abnahme (26.12.2026, 08:56):** Stände `offen`, `bereit`, `wartet`, `abgenommen`, `zurueck` (`taskStage` in `lib/types.ts`, `SchiftaTask.stage` auf dem iPhone). Abhaken fragt immer nativ nach. Die Leitung nimmt mit 1 bis 5 Sternen ab (Punkte nach `STAR_SHARE` in `lib/game.ts`, nie Abzug) oder gibt mit Grund zurück. Nichts wird durchgestrichen, der Stand steht als Zeile darunter.
 - **Neues auf „Heute" (26.12.2026, 08:57):** Termine als Karte mit Tag im Verlauf (`PlanNews`), Chat mit Gesicht und Anhang-Vorschau (`ChatNews`). Hinweise tragen dafür `plan` und `files`.
-- **3D-Figuren (26.12.2026, 09:57):** Haus, Schlüssel, Chat, Kalender und Aufgaben stehen als 3D-Figur auf dem Podest, hell und dunkel, überall gleich (`figur-*`, Quelle `scripts/figuren`, bauen mit `bauen.mjs`). Keine Punkte-Grafiken mehr, Punkte nur bei Nello. Das drehbare Haus beim Rundgang hat dieselben Maße (`HouseScene`).
+- **3D-Figuren (26.12.2026, 09:57):** Haus, Schlüssel, Chat, Kalender und Aufgaben stehen als 3D-Figur (ohne Podest), hell und dunkel, überall gleich (`figur-*`, Quelle `scripts/figuren`, bauen mit `bauen.mjs`). Keine Punkte-Grafiken mehr, Punkte nur bei Nello. Das drehbare Haus beim Rundgang hat dieselben Maße (`HouseScene`).
 - **Wandernder Titel (26.12.2026, 09:58):** In Blättern und auf der Objektseite geht der große Titel beim Scrollen klein nach oben links in den Kopf, mit Zeit oder Adresse darunter (`foldingHead`).
 - **Nello füllt jede Eingabe (26.12.2026, 10:13):** Wo man etwas einträgt (Unfall, Nachtrag, Abwesenheit, Beanstandung, Material, Formular), kann man es Nello erzählen. Er liest die Felder heraus und fragt nur, was fehlt (`lib/nello-form.ts`, `api/ai/fill`, iPhone `NelloFill.swift`, Web `NelloFill.tsx`). Gelesen wird mit Regeln auf dem Server, nicht mit einem Sprachmodell; abgeschickt wird immer von einem Menschen.
 - **Eigene KI, sofort oder mit Freigabe (26.12.2026, 10:13):** Dieselben Wege gehen über den Konnektor (`lib/mcp/tools.ts`, gemeinsame Prüfung in `lib/submit/*`). Einstellung je Person oder für die ganze Firma (`lib/ki-freigabe.ts`); mit Freigabe wartet der Eintrag auf „Heute" (`KiWishes`). Krankmeldung und Unfall gehen nie über den Konnektor.
@@ -433,7 +451,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Ecken iPhone (26.12.2026, 08:41):** 14 klein, 16 Kachel, 22 Karte in Listen, 26 Karte, 30 großes Blatt. Keine Zwischenwerte.
 - **Schatten (26.12.2026, 08:01):** Tasten und Kapseln haben nie einen weichen, sichtbaren Schatten. Höchstens eine hauchfeine Kante; schwebende Flächen höchstens 6 % Schwarz, Radius 5.
 
-- Hell: Grund `#F7F4EE` (sandhell, nie reines Weiß), Karten `#FFFFFF`, Fläche und Feld `#F1EEE8`, Schrift `#0A132A`, leise `#56607D`, Akzent Graublau `#5D7A98`, Tönung `#E4ECF5`. Auf Blättern (Sheets) umgekehrt: Grund weiß, Karten `#F7F4EE`.
+- Hell (überholt, siehe „Neuer heller Look"): Grund `#F7F4EE` (sandhell, nie reines Weiß), Karten `#FFFFFF`, Fläche und Feld `#F1EEE8`, Schrift `#0A132A`, leise `#56607D`, Akzent Graublau `#5D7A98`, Tönung `#E4ECF5`. Auf Blättern (Sheets) umgekehrt: Grund weiß, Karten `#F7F4EE`.
 - Dunkel: immer Blau-Schwarz, nie neutrales Grau oder Schwarz. Grund `#03060E`, Karten `#121B2E`, angehoben `#1C2742`, Fläche `#18223A`, Blätter eine Stufe heller (`#101828`, Karten darin `#1E2940`), Schrift `#F1F3F8`, leise `#B3BACC`, Akzent hell `#9DB4CC`. Keine System-Materialien (`.regularMaterial`) für Fenster, Suchfeld oder Blätter: die werden im Dunkeln grau.
 - Logo und App-Symbol bleiben im Markenblau `#7AC3FF` bzw. weiß auf dunklem Blau-Verlauf. Gefüllte Karten: Verlauf Marine `#0A132A` → `#2C4A6E` → `#5D7A98` → `#7AC3FF`.
 - Keine schwarzen Tasten, nirgends. In gefüllten blauen Flächen immer weiße Schrift. Rot nur für Löschen und Abmelden.

@@ -50,11 +50,17 @@ jobs:
           }
           WARTEN=25 bild warm -szene 1
           rm -f bilder/warm.png
-          for nr in $(seq 0 22); do
+          for nr in 0 2 3 6 9 10 11 17 18 19; do
             N=$(printf %02d "$nr")
             bild "$N-hell" -szene "$nr"
             if [ "$nr" -gt 0 ] && [ "$nr" -lt 19 ]; then bild "$N-hell-unten" -szene "$nr" -unten; fi
             bild "$N-dunkel" -szene "$nr" -dunkel
+          done
+          # Ganze Seiten (ios/Stundello/Views/SzenenSeiten.swift): doppelt lang auf halber Größe, die Fenster und die Einrichtung normal.
+          for nr in $(seq 30 51); do
+            L=-lang; case "$nr" in 42|46|47|48|49|50|51) L=-normal;; esac
+            WARTEN=6 bild "$nr-hell" -szene "$nr" $L
+            WARTEN=5 bild "$nr-dunkel" -szene "$nr" $L -dunkel
           done
           ls bilder | wc -l
       - uses: actions/upload-artifact@v4

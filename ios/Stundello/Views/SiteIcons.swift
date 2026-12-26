@@ -120,30 +120,17 @@ final class SiteIconStore: ObservableObject {
     }
 }
 
-/// Das Objekt-Zeichen: farbige, leicht plastische Kachel mit weißem Symbol.
+/// Das Objekt-Zeichen: Kachel im Verlauf der Objektfarbe, das weiße Zeichen darin eingelassen (Stefan, 26.12.2026, 13:14).
 struct SiteBadge: View {
     let name: String
     var size: CGFloat = 36
-    /// Auf farbiger Fläche (Heute-Karte): weiße Kachel, Symbol in Objektfarbe — steht frei.
+    /// Auf farbiger Fläche oder auf einem Foto: feiner weißer Rand, damit sich die Kachel abhebt.
     var onColor: Bool = false
     @ObservedObject private var store = SiteIconStore.shared
 
     var body: some View {
-        let k = store.kind(for: name)
-        let c = store.color(for: name)
-        Image(systemName: k.symbol)
-            .font(.fixed(size * 0.46, .bold))
-            .foregroundStyle(onColor ? c : .white)
-            .frame(width: size, height: size)
-            .background(
-                onColor
-                    ? AnyShapeStyle(Color.white)
-                    : AnyShapeStyle(LinearGradient(colors: [c.opacity(0.82), c], startPoint: .topLeading, endPoint: .bottomTrailing)),
-                in: RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
-            )
-            .overlay(RoundedRectangle(cornerRadius: size * 0.32, style: .continuous).stroke(.white.opacity(0.22), lineWidth: 1))
-            .shadow(color: c.opacity(0.28), radius: size * 0.12, y: size * 0.06)
-            .accessibilityHidden(true)
+        ToneTile(tone: store.color(for: name), size: size) { Image(systemName: store.kind(for: name).symbol).font(.fixed(size * 0.46, .bold)) }
+            .overlay { if onColor { RoundedRectangle(cornerRadius: size * 0.32, style: .continuous).strokeBorder(.white.opacity(0.55), lineWidth: max(1, size * 0.03)) } }
     }
 }
 
@@ -212,7 +199,7 @@ struct SitePhotoBadge: View {
 /// Auswahl im Objekt-Editor.
 struct SiteIconPicker: View {
     @Binding var selection: String
-    private let cols = [GridItem(.adaptive(minimum: 64), spacing: 10)]
+    private let cols = [GridItem(.adaptive(minimum: 74), spacing: 6)]
 
     var body: some View {
         LazyVGrid(columns: cols, spacing: 12) {
@@ -220,9 +207,7 @@ struct SiteIconPicker: View {
                 let on = selection == k.id
                 Button { withAnimation(.schifta) { selection = k.id } } label: {
                     VStack(spacing: 5) {
-                        Image(systemName: k.symbol).font(.mark(20, .bold)).foregroundStyle(.white)
-                            .frame(width: 48, height: 48)
-                            .background(Color(hex: k.color), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        ToneTile(tone: Color(hex: k.color), size: 52) { Image(systemName: k.symbol).font(.mark(22, .bold)) }
                             .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(on ? Palette.ink : .clear, lineWidth: 2.5).padding(-4))
                             .scaleEffect(on ? 1.06 : 1)
                         Text(T(k.title)).font(.pt(14, .semibold)).foregroundStyle(on ? Palette.ink : Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
@@ -242,7 +227,7 @@ struct SiteColorPicker: View {
                 ForEach(SiteIconStore.palette, id: \.self) { hex in
                     let on = selection == hex
                     Button { withAnimation(.schifta) { selection = hex } } label: {
-                        Circle().fill(Color(hex: hex)).frame(width: 34, height: 34)
+                        Circle().fill(LinearGradient(colors: [Color(hex: hex).mix(with: .white, by: 0.34), Color(hex: hex), Color(hex: hex).mix(with: Color(hex: 0x0A132A), by: 0.34)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 36, height: 36)
                             .overlay(Circle().stroke(Palette.ink, lineWidth: on ? 2.5 : 0).padding(-4))
                             .overlay { if on { Image(systemName: "checkmark").font(.mark(13, .heavy)).foregroundStyle(.white) } }
                     }

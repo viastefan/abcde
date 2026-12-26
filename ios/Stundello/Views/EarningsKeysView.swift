@@ -56,7 +56,6 @@ struct EarningsView: View {
     private var minutes: Int { rows.reduce(0) { $0 + ($1.minutes ?? 0) } }
     private var open: Int { rows.reduce(0) { $0 + ($1.shiftsOpen ?? 0) } }
     private var approved: Int { rows.reduce(0) { $0 + ($1.shiftsApproved ?? 0) } }
-    private var activeCount: String { String(approved) }
     private var monthLabel: String {
         guard let m = res?.month, let d = Fmt.date(fromDayKey: m + "-01") else { return res?.month ?? "" }
         return d.formatted(.dateTime.month(.wide).year())
@@ -99,38 +98,43 @@ struct EarningsView: View {
         .task { await load() }
     }
 
+    /// Oben der Betrag des Monats (neu 26.12.2026, 12:49 und 13:14): im Verlauf der Seite, daneben groß das Zeichen. Warten Schichten auf die
+    /// Freigabe, ist genau das die eine Taste; vorher stand dort nur „0,00 €" ohne ein Wort, warum.
     private var hero: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(monthLabel).font(.pt(15, .semibold)).foregroundStyle(.white.opacity(0.8))
-            Text(Money.eur(total)).font(.pt(44, .heavy)).monospacedDigit().foregroundStyle(.white)
-                .contentTransition(.numericText())
-            Text(isLead ? T("Lohnsumme aller Mitarbeitenden") : T("Dein Verdienst bisher"))
-                .font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.75))
-            HStack(spacing: 8) {
-                fact(Money.hours(minutes), T("Stunden"))
-                fact(activeCount, T("Freigegeben"))
-                fact("\(open)", T("Offen"))
+        GlowHead(icon: "geld", tone: PageTone.money) {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text((isLead ? T("Löhne") : T("Dein Verdienst")) + ", " + monthLabel).font(.pt(15, .medium)).opacity(0.85).lineLimit(1)
+                    Text(Money.eur(total)).font(.fixed(44, .heavy)).tracking(-1.3).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6).contentTransition(.numericText(value: total))
+                    Text(Money.hours(minutes).replacingOccurrences(of: " h", with: " ") + T("Std.") + ", " + (approved == 1 ? T("1 Schicht freigegeben") : T("%d Schichten freigegeben", approved))).font(.pt(15, .medium)).monospacedDigit().opacity(0.85).lineLimit(1).minimumScaleFactor(0.85)
+                }
+                if isLead, total > 0, rows.filter({ ($0.totalAmount ?? 0) > 0 }).count > 1 { shares }
+                if open > 0 {
+                    NavigationLink { if isLead { ApprovalsView() } else { TimesheetView() } } label: {
+                        HStack(spacing: 10) {
+                            Text(open == 1 ? T("1 Schicht wartet auf Freigabe") : T("%d Schichten warten auf Freigabe", open)).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.85)
+                            Spacer(minLength: 4)
+                            Image(systemName: "chevron.right").font(.mark(12, .bold))
+                        }
+                        .foregroundStyle(Color(hex: 0x12343A)).padding(.horizontal, 16).frame(minHeight: 46).background(.white.opacity(0.94), in: Capsule()).contentShape(Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                }
             }
-            .padding(.top, 16)
         }
-        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        // 26.12.2026 (Stefan: „Verdienst-Container in geilem Gradient und Icon raus"): Marine nach Blau wie die Profilkarte,
-        // ohne Zeichen in der Ecke. Vorher fast schwarz mit einem Preisschild.
-        .background(LinearGradient(stops: [.init(color: Color(hex: 0x0A132A), location: 0),
-                                           .init(color: Color(hex: 0x2C4A6E), location: 0.5), .init(color: Color(hex: 0x5D7A98), location: 0.82),
-                                           .init(color: Color(hex: 0x7AC3FF), location: 1.15)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing),
-                    in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
-    /// Drei Werte nebeneinander, frei auf der Karte statt in eigenen Kästchen: so passt auch „Freigegeben" ganz hinein.
-    private func fact(_ v: String, _ l: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(v).font(.pt(20, .heavy)).tracking(-0.3).monospacedDigit().foregroundStyle(.white)
-            Text(l).font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.75))
+    /// Wer wie viel Anteil hat, als ein Band.
+    private var shares: some View {
+        let list = rows.filter { ($0.totalAmount ?? 0) > 0 }.sorted { ($0.totalAmount ?? 0) > ($1.totalAmount ?? 0) }
+        return GeometryReader { g in
+            HStack(spacing: 3) {
+                ForEach(Array(list.enumerated()), id: \.element.id) { i, r in
+                    Capsule().fill(.white.opacity(max(0.28, 1 - Double(i) * 0.2))).frame(width: max(6, (g.size.width - CGFloat(list.count - 1) * 3) * CGFloat((r.totalAmount ?? 0) / max(total, 0.01))))
+                }
+            }
         }
-        .lineLimit(1).fixedSize()
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: 8).clipShape(Capsule()).accessibilityHidden(true)
     }
 
     /// Woraus sich der Betrag zusammensetzt (neu 26.12.2026, 08:47): Überschrift frei auf der Seite, darunter ruhige
@@ -193,31 +197,36 @@ struct EarningsView: View {
 
     private func personRow(_ r: WageRow) -> some View {
         let share = total > 0 ? (r.totalAmount ?? 0) / total : 0
-        return HStack(spacing: 12) {
-            Avatar(name: r.name ?? r.email, size: 42, email: r.email)
+        return HStack(spacing: 14) {
+            Avatar(name: r.name ?? r.email, size: 46, email: r.email)
             VStack(alignment: .leading, spacing: 5) {
-                HStack {
-                    Text(r.name ?? r.email).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    Spacer()
-                    Text(Money.eur(r.totalAmount)).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(r.name ?? r.email).font(Typo.strong).foregroundStyle(Palette.ink)
+                    Spacer(minLength: 8)
+                    Text(Money.eur(r.totalAmount)).font(Typo.strong).monospacedDigit().foregroundStyle((r.totalAmount ?? 0) > 0 ? Palette.ink : Palette.faint)
                 }
-                GeometryReader { g in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Palette.fill)
-                        Capsule().fill(Palette.action).frame(width: max(4, g.size.width * share))
+                .lineLimit(1)
+                // Den Balken gibt es erst, wenn es etwas zu vergleichen gibt.
+                if share > 0 {
+                    GeometryReader { g in
+                        Capsule().fill(Palette.ink.opacity(0.07)).overlay(alignment: .leading) {
+                            Capsule().fill(LinearGradient(colors: [PageTone.money.opacity(0.55), PageTone.money], startPoint: .leading, endPoint: .trailing)).frame(width: max(6, g.size.width * share))
+                        }
                     }
-                }.frame(height: 5)
-                Text(subline(r))
-                    .font(Typo.small).foregroundStyle(Palette.soft)
+                    .frame(height: 6)
+                }
+                Text(subline(r)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
             }
         }
-        .padding(.horizontal, 12).padding(.vertical, 10)
+        .padding(.horizontal, 12).padding(.vertical, 11)
     }
 
     private func subline(_ r: WageRow) -> String {
-        let h: String = Money.hours(r.minutes)
-        let o: Int = r.shiftsOpen ?? 0
-        return o > 0 ? h + " · " + T("%d offen", o) : h
+        let m = r.minutes ?? 0, o = r.shiftsOpen ?? 0
+        var out: [String] = []
+        if m > 0 { out.append(String(format: "%d:%02d ", m / 60, m % 60) + T("Std.")) }
+        if o > 0 { out.append(o == 1 ? T("1 Schicht offen") : T("%d Schichten offen", o)) }
+        return out.isEmpty ? T("Diesen Monat noch nichts") : out.joined(separator: ", ")
     }
 
     private func load() async {
@@ -274,21 +283,38 @@ struct KeysView: View {
                 } else if items.isEmpty {
                     EmptyState(symbol: "key", title: T("Keine Schlüssel"), text: isAdmin ? T("Lege den ersten Schlüssel an – oben mit Plus.") : T("Dir sind keine Schlüssel zugeordnet."))
                 } else {
-                    PageHead(icon: "i3d-schluessel", form: .key, title: items.count == 1 ? T("1 Schlüssel") : T("%d Schlüssel", items.count), text: out == 0 ? T("Alle im Kasten.") : T("%d gerade unterwegs.", out))
-                    HStack(spacing: 10) {
-                        stat("\(items.count)", T("Schlüssel"))
-                        stat("\(out)", T("Ausgegeben"))
-                        stat("\(items.count - out)", T("Im Kasten"))
+                    // Ein Brett statt drei Kästchen (Stefan, 26.12.2026, 12:46): die Zahl groß, darunter jeder Schlüssel als Haken,
+                    // hell, wenn er im Kasten hängt, leer, wenn ihn gerade jemand hat.
+                    GlowHead(icon: "schluessel", tone: PageTone.keys, iconSize: 136) {
+                        VStack(alignment: .leading, spacing: 14) {
+                            VStack(alignment: .leading, spacing: 1) {
+                                (Text(verbatim: "\(items.count - out)").font(.fixed(40, .heavy)).tracking(-1) + Text(verbatim: " " + T("von %d im Kasten", items.count)).font(.fixed(20, .semibold))).lineLimit(1).minimumScaleFactor(0.8)
+                                Text(out == 0 ? T("Alle sind da.") : out == 1 ? T("1 ist gerade unterwegs.") : T("%d sind gerade unterwegs.", out)).font(.pt(15, .medium)).opacity(0.86)
+                            }
+                            if items.count <= 24 {
+                                HStack(spacing: 5) {
+                                    ForEach(items.sorted { ($0.holderName == nil ? 0 : 1) < ($1.holderName == nil ? 0 : 1) }) { k in
+                                        Capsule().fill(.white.opacity(k.holderName == nil ? 0.95 : 0.24)).frame(maxWidth: 18).frame(height: 6)
+                                    }
+                                }
+                                .accessibilityHidden(true)
+                            }
+                        }
                     }
                     ForEach(groups, id: \.0) { g in
                         VStack(alignment: .leading, spacing: 10) {
-                            HStack(spacing: 10) {
-                                SitePhotoBadge(name: g.0, size: 30)
-                                Text(g.0).font(.pt(20, .heavy)).tracking(-0.3).foregroundStyle(Palette.ink)
+                            VStack(spacing: 0) {
+                                HStack(spacing: 12) {
+                                    SitePhotoBadge(name: g.0, size: 42)
+                                    Text(g.0).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                                    Spacer(minLength: 6)
+                                    Text(g.1.count == 1 ? T("1 Schlüssel") : T("%d Schlüssel", g.1.count)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
+                                }
+                                .padding(.horizontal, 14).padding(.top, 14).padding(.bottom, 6)
+                                ForEach(g.1) { keyRow($0) }
                             }
-                            VStack(spacing: 4) { ForEach(g.1) { keyRow($0) } }
-                                .padding(6)
-                                .cardGround(30).environment(\.onCard, true)
+                            .padding(.bottom, 8)
+                            .cardGround(26).environment(\.onCard, true)
                         }
                     }
                 }
@@ -326,42 +352,29 @@ struct KeysView: View {
         .task { await load() }
     }
 
-    private func stat(_ v: String, _ l: String) -> some View {
-        VStack(spacing: 2) {
-            Text(v).font(.pt(22, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
-            Text(l).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
-        }
-        .frame(maxWidth: .infinity).padding(.vertical, 14)
-        .cardGround(26).environment(\.onCard, true)
-    }
-
+    /// Ein Schlüssel: Zeichen in seiner Farbe, solange er im Kasten hängt; hat ihn jemand, steht dessen Gesicht daneben.
     private func keyRow(_ k: KeyItem) -> some View {
-        HStack(spacing: 12) {
-            Image("i3d-freigabe").resizable().scaledToFit().frame(width: 36, height: 36)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(k.label).font(Typo.strong).foregroundStyle(Palette.ink)
-                if let n = k.note, !n.isEmpty { Text(n).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2) }
-            }
-            Spacer(minLength: 8)
-            if let h = k.holderName {
-                HStack(spacing: 6) {
-                    Avatar(name: h, size: 26, email: k.holderEmail)
-                    Text(h.components(separatedBy: " ").first ?? h).font(.pt(14, .bold)).foregroundStyle(Palette.ink)
+        Button { Haptics.tap(); issuing = k } label: {
+            HStack(spacing: 12) {
+                SunkIcon(name: "schluessel", size: 30, look: k.holderName == nil ? .tone(PageTone.keys) : .grey).frame(width: 42)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(k.label).font(.pt(17, .medium)).foregroundStyle(Palette.ink).lineLimit(1)
+                    if let n = k.note, !n.isEmpty { Text(n).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }
                 }
-                .padding(.leading, 4).padding(.trailing, 10).padding(.vertical, 4)
-                .background(Palette.fill, in: Capsule())
-            } else {
-                Text(T("Im Kasten")).font(.pt(14, .bold)).foregroundStyle(Palette.soft)
-                    .padding(.horizontal, 10).padding(.vertical, 6).background(Palette.fill, in: Capsule())
+                Spacer(minLength: 8)
+                if let h = k.holderName {
+                    HStack(spacing: 8) {
+                        Text(h.components(separatedBy: " ").first ?? h).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                        Avatar(name: h, size: 32, email: k.holderEmail)
+                    }
+                    .lineLimit(1).fixedSize()
+                } else {
+                    Text(T("Im Kasten")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
+                }
             }
+            .padding(.horizontal, 14).frame(minHeight: 54).contentShape(Rectangle())
         }
-        .padding(.horizontal, 12).padding(.vertical, 10)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            guard isAdmin else { return }
-            Haptics.tap(); issuing = k
-        }
-        .accessibilityAddTraits(isAdmin ? .isButton : [])
+        .buttonStyle(PressStyle()).disabled(!isAdmin)
     }
 
     private func act(_ body: [String: Any]) {

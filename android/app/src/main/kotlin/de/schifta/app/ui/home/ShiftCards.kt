@@ -5,6 +5,16 @@ import de.schifta.app.ui.theme.DoneGlow
 import de.schifta.app.ui.theme.SunkCheck
 import de.schifta.app.ui.theme.painterResource
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.height
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -163,12 +173,12 @@ private fun HeadKey(label: String, onClick: () -> Unit, icon: @Composable (Color
 
 /** Kopf der Schichtkarte: klein der Tag, darunter das Objekt in einer Zeile, rechts Ort und Kalender als runde Tasten (Stefan, 26.12.2026, 11:15). */
 @Composable
-private fun CardHead(name: String, sub: String, now: Boolean = false, onPlace: (() -> Unit)? = null, onPlan: (() -> Unit)? = null, onClose: (() -> Unit)? = null) {
+private fun CardHead(name: String, sub: String?, line: String? = null, now: Boolean = false, onPlace: (() -> Unit)? = null, onPlan: (() -> Unit)? = null, onClose: (() -> Unit)? = null) {
     val c = Schifta.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(Fmt.dayShort(Fmt.today(), appLocale()), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(line ?: Fmt.dayShort(Fmt.today(), appLocale()), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (now) {
                     Spacer(Modifier.width(8.dp))
                     Text(
@@ -178,12 +188,12 @@ private fun CardHead(name: String, sub: String, now: Boolean = false, onPlace: (
                 }
             }
             Text(name, style = MaterialTheme.typography.headlineMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(sub, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (onPlace != null) HeadKey(stringResource(R.string.start_elsewhere), onPlace) { Icon(Icons.Filled.LocationOn, contentDescription = null, tint = it, modifier = Modifier.size(21.dp)) }
         if (onClose != null) HeadKey(stringResource(R.string.collapse), onClose) { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = null, tint = it, modifier = Modifier.size(24.dp)) }
         else if (onPlan != null) HeadKey(stringResource(R.string.plan_open), onPlan) { Icon(painterResource(R.drawable.tab_calendar), contentDescription = null, tint = it, modifier = Modifier.size(20.dp)) }
     }
+    if (sub != null) Text(sub, style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.dp))
 }
 
 /** Die nächste Schicht in der Farbe ihres Objekts. */
@@ -191,7 +201,7 @@ private fun CardHead(name: String, sub: String, now: Boolean = false, onPlace: (
 fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, rooms: de.schifta.app.core.RoomsTodaySite? = null, onRooms: (() -> Unit)? = null, startsIn: Int? = null, distanceM: Double? = null, now: Boolean = false, onPlace: (() -> Unit)? = null, onPlan: (() -> Unit)? = null, onClose: (() -> Unit)? = null, onStart: () -> Unit) {
     val color = LocalSites.current.color(name)
     ColorCard {
-        CardHead(name, entry?.span() ?: stringResource(R.string.ready), now, onPlace, onPlan, onClose)
+        CardHead(name, entry?.span() ?: stringResource(R.string.ready), null, now, onPlace, onPlan, onClose)
         // „Beginnt in 1 Std. 20 Min." mit der Dauer daneben: nur heute und nur, solange der Beginn bevorsteht.
         if (startsIn != null && entry != null) StartsSoon(entry, startsIn, minutesBetween(entry.startTime, entry.endTime))
         SitePlace(name, site, distanceM)
@@ -200,6 +210,26 @@ fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boo
         Spacer(Modifier.size(14.dp))
         CardKey(stringResource(R.string.start_shift), lerp(color, Color.Black, 0.22f), onStart, Modifier.fillMaxWidth(), loading = busy) { Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = it, modifier = Modifier.size(26.dp)) }
     }
+}
+
+/** Läuft die Schicht, trägt die Karte einen Rand im Markenverlauf, der langsam wandert (wie auf dem iPhone). In der Pause steht er blass. */
+@Composable
+private fun ActiveRing(paused: Boolean, content: @Composable ColumnScope.() -> Unit) {
+    val run = rememberInfiniteTransition(label = "rand")
+    val at by run.animateFloat(0f, 1f, infiniteRepeatable(tween(5_000), RepeatMode.Reverse), label = "lauf")
+    Column(
+        Modifier.fillMaxWidth().drawBehind {
+            val w = 2.5.dp.toPx()
+            val tones = listOf(Color(0xFF2C4A6E), Color(0xFF5D7A98), Color(0xFFA9C8E8), Color(0xFF5D7A98))
+            val move = size.height * (at - 0.5f)
+            drawRoundRect(
+                Brush.linearGradient(tones, start = Offset(0f, move), end = Offset(size.width, size.height + move)),
+                topLeft = Offset(w / 2, w / 2), size = Size(size.width - w, size.height - w), cornerRadius = CornerRadius(20.dp.toPx()),
+                style = Stroke(w), alpha = if (paused) 0.35f else 1f,
+            )
+        }.padding(14.dp),
+        content = content,
+    )
 }
 
 /** Laufende Schicht: Objekt, große Uhr, Pause und Ende. In der Pause wird die Karte dunkler. */
@@ -216,9 +246,10 @@ fun ActiveCard(shift: Shift, busy: Boolean, onPause: () -> Unit, onResume: () ->
     val paused = shift.isPaused
     val color = LocalSites.current.color(name)
     val c = Schifta.colors
-    ColorCard {
+    ActiveRing(paused) {
         CardHead(
             name.ifBlank { stringResource(R.string.my_shift) },
+            null,
             if (paused) stringResource(R.string.paused_since, Fmt.time(shift.openBreakStart)) else stringResource(R.string.running_since, Fmt.time(shift.startAt)),
             onPlan = onPlan,
         )
@@ -365,8 +396,8 @@ fun spanText(minutes: Int): String {
 }
 
 /**
- * Die Zeit bis zum Beginn läuft live mit (Stefan, 26.12.2026, 11:15): in der letzten Stunde auf die Sekunde, davor in Minuten.
- * Dahinter füllt sich die Fläche in dieser letzten Stunde langsam im Graublau.
+ * Die Zeit bis zum Beginn läuft live mit (Stefan, 26.12.2026, 11:15): auf die Sekunde, darunter füllt sich
+ * eine feine Linie.
  */
 @Composable
 private fun StartsSoon(entry: ScheduleEntry, left: Int, total: Int?) {
@@ -385,22 +416,23 @@ private fun StartsSoon(entry: ScheduleEntry, left: Int, total: Int?) {
     }
     val rest = if (start != null) start - now else left * 60_000L
     val hour = 3_600_000L
-    val full = (1f - rest / hour.toFloat()).coerceIn(0f, 1f)
-    Row(
-        Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.accent.copy(alpha = 0.10f))
-            .drawBehind { if (full > 0f) drawRect(Brush.horizontalGradient(listOf(c.accent.copy(alpha = 0.04f), c.accent.copy(alpha = 0.22f)), endX = size.width * full), size = size.copy(width = size.width * full)) }
-            .heightIn(min = 46.dp).padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            when {
-                rest <= 0 -> stringResource(R.string.starts_now)
-                rest < hour -> stringResource(R.string.starts_in, Fmt.clock(rest))
-                else -> stringResource(R.string.starts_in, spanText(((rest + 59_999) / 60_000).toInt()))
+    // Die Linie füllt sich über die letzten zwei Stunden.
+    val full = (1f - rest / (2f * hour)).coerceIn(0f, 1f)
+    Column(Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.accent.copy(alpha = 0.10f)).padding(start = 14.dp, end = 14.dp, top = 9.dp, bottom = 10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (rest <= 0) stringResource(R.string.starts_now) else stringResource(R.string.begins_in),
+                style = MaterialTheme.typography.bodyMedium, color = c.accent, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+            )
+            if (rest > 0) Text(Fmt.clock(rest), style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), color = c.accent, maxLines = 1)
+            else if (total != null) Text(spanText(total), style = MaterialTheme.typography.titleSmall, color = c.accent, maxLines = 1)
+        }
+        Box(
+            Modifier.padding(top = 7.dp).fillMaxWidth().height(2.dp).drawBehind {
+                drawRoundRect(c.accent.copy(alpha = 0.14f), cornerRadius = CornerRadius(size.height))
+                drawRoundRect(c.accent, size = Size(size.width * full, size.height), cornerRadius = CornerRadius(size.height))
             },
-            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"), color = c.accent, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
         )
-        if (total != null) Text(spanText(total), style = MaterialTheme.typography.titleSmall, color = c.accent, maxLines = 1)
     }
 }
 

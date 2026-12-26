@@ -112,7 +112,6 @@
     <string name="lw_allow">Live-Standort freigeben</string>
     <string name="day_done">Alles erledigt</string>
     <string name="day_reported">an die Leitung gemeldet</string>
-    <string name="starts_in">Beginnt in %1$s</string>
     <string name="starts_now">Beginnt jetzt</string>
     <string name="span_hm">%1$d Std. %2$d Min.</string>
     <string name="span_h">%1$d Std.</string>
@@ -429,4 +428,5 @@
     <string name="count_soon">Schicht beginnt gleich</string>
     <string name="count_running">Schicht läuft</string>
     <string name="count_paused">Pause bei %1$s</string>
+    <string name="begins_in">Beginnt in</string>
 </resources>

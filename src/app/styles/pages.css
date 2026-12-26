@@ -302,6 +302,7 @@
 .ab-kinds button:active{transform:scale(.97)}
 .ab-kinds [aria-checked=true]{background:var(--color-ink);color:var(--color-paper)}
 .ab-kinds img{width:46px;height:46px;object-fit:contain}
+.ab-kinds [aria-checked="true"] img{filter:brightness(0) invert(1)}
 .ab-new .ab-quick{margin-top:18px;flex-wrap:wrap}
 .ab-new .ab-chip{height:42px;padding:0 18px;font-size:15px}
 .rc{margin-top:18px}

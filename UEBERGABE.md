@@ -16,6 +16,16 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Anmeldung am Rechner: Formular links, Foto rechts. Web-App am Rechner: Leiste weiß, Plus 38 px in der Ecke, Nello-Kugel weg (Nello über Plus oder ⌘J).
 - App-Bilder: nativ aus dem Lauf 1a0b10a8 (Zweig website-bilder), Rechner-Bilder und drei Filme neu.
 - Im Simulator schließt sich die App bei `-bild live` (Startbildschirm im Bild), in beiden Läufen. Noch zu prüfen.
+## Stand 26.12.2026, 13:00 Uhr
+
+- Neuer heller Look auf iPhone, Android und in der Web-App (Regeln: AGENTS.md „Neuer heller Look").
+- **iPhone-Widget:** `ios/project.yml` hat das Ziel `StundelloWidget`; der Bau in GitHub läuft damit durch. Stefans Xcode-Projekt auf dem Mac
+  (`ios/Stundello.xcodeproj`, nicht im Repo) ist um dasselbe Ziel ergänzt. Xcode muss das Projekt einmal schließen und neu öffnen, sonst
+  baut es weiter ohne Widget. Sicherung der alten Datei: `project.pbxproj.sicher`.
+- **Noch nicht am Gerät gesehen:** Countdown auf dem Sperrbildschirm (iPhone und Android), Einladen auf Android gegen den echten Server.
+- Android: Der Wecker für den Countdown ist nach einem Neustart des Geräts weg, bis die App einmal geöffnet wird. Im Tiefschlaf darf das Gerät ihn einige Minuten verzögern.
+- **Nello ohne KI:** Ohne `ANTHROPIC_API_KEY` (Vercel) oder eigenen Schlüssel unter „KI verbinden" arbeitet Nello mit festen Regeln. Den Schlüssel trägt nur Stefan ein.
+- Offen in der Web-App: Abschnitts-Überschriften sind dort noch groß und schwarz, Kacheln im Schnellzugriff ohne Farbe.
 
 ## Warum lokal
 
