@@ -373,22 +373,7 @@ struct TodayContainer: View {
             guard !n.isEmpty else { onOpen(.entry(e)); return }
             withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { selectedSite = n; openNext = true }
         } label: {
-            // Eine ruhige Zeile (Stefan, 26.12.2026, 12:34: „das hier noch cleaner"): das Objekt, darunter wann. Tag und Uhrzeit sagen schon,
-            // dass es das Nächste ist; das Wort steht nur noch für die Vorlesestimme da.
-            HStack(spacing: 12) {
-                if !n.isEmpty { SitePhotoBadge(name: n, size: 40) }
-                VStack(alignment: .leading, spacing: 1) {
-                    if !n.isEmpty { Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1) }
-                    Text([day, e.timeRange.isEmpty ? time : T("%@ Uhr", e.timeRange)].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).monospacedDigit()
-                        .foregroundStyle(n.isEmpty ? Palette.ink : Palette.soft).lineLimit(1).minimumScaleFactor(0.9)
-                }
-                .layoutPriority(1)
-                Spacer(minLength: 6)
-                Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
-            }
-            .padding(.leading, 10).padding(.trailing, 12).padding(.vertical, 8)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
+            coming(e)
         }
         .buttonStyle(PressStyle())
         .accessibilityElement(children: .ignore).accessibilityAddTraits(.isButton)
@@ -527,24 +512,36 @@ struct TodayContainer: View {
         return state.nextShiftEntries.first { ($0.date ?? "") > today }
     }
 
-    private func afterRow(_ e: ScheduleEntry) -> some View {
+    /// Was als Nächstes kommt (Stefan, 26.12.2026, 12:34 und 13:27: „cleaner"): der Tag als Kachel in der Farbe des Objekts, daneben Objekt und
+    /// Uhrzeit. Kein „Danach", kein „Als Nächstes": das Datum sagt es schon. Eine eigene ruhige Fläche trennt es von der Schicht darüber.
+    private func coming(_ e: ScheduleEntry) -> some View {
+        let d = Fmt.date(fromDayKey: e.date), n = name(e)
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
-        let day = e.date == tomorrow ? T("morgen") : (e.date.flatMap { Fmt.date(fromDayKey: $0) }.map { Fmt.dayShort($0) } ?? "")
-        return Button { Haptics.tap(); onOpen(.entry(e)) } label: {
-            HStack(spacing: 12) {
-                SitePhotoBadge(name: name(e), size: 40)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(T("Danach") + ", " + [day, e.startTime ?? ""].filter { !$0.isEmpty }.joined(separator: " ")).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft)
-                    Text(name(e)).font(Typo.strong).foregroundStyle(Palette.ink)
+        let time = e.timeRange.isEmpty ? "" : T("%@ Uhr", e.timeRange)
+        return HStack(spacing: 13) {
+            ToneTile(tone: n.isEmpty ? PageTone.slate : siteColors.color(for: n), size: 50) {
+                VStack(spacing: -3) {
+                    Text(d.map { $0.formatted(.dateTime.weekday(.short)) } ?? "").font(.fixed(14, .semibold))
+                    Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.fixed(21, .heavy)).tracking(-0.5).monospacedDigit()
                 }
-                .lineLimit(1)
-                Spacer(minLength: 4)
-                Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
             }
-            .padding(.leading, 12).padding(.trailing, 16).padding(.vertical, 8)
-            .contentShape(Rectangle())
+            VStack(alignment: .leading, spacing: 1) {
+                Text(n.isEmpty ? T("Nächster Einsatz") : n).font(Typo.strong).foregroundStyle(Palette.ink)
+                Text([e.date == tomorrow ? T("Morgen") : "", time].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).minimumScaleFactor(0.9)
+            }
+            .lineLimit(1)
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
         }
-        .buttonStyle(.plain)
+        .padding(.leading, 8).padding(.trailing, 16).padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private func afterRow(_ e: ScheduleEntry) -> some View {
+        Button { Haptics.tap(); onOpen(.entry(e)) } label: { coming(e) }.buttonStyle(PressStyle())
     }
 
     @ObservedObject private var siteColors = SiteIconStore.shared

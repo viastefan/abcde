@@ -76,7 +76,7 @@ struct ThemeTile: View {
                     }
                 }
                 .frame(height: 122).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.edge, lineWidth: 1) }
+                .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }
                 .padding(4)
                 .overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(on ? Palette.action : .clear, lineWidth: 2.5) }
                 Text(theme.label).font(.pt(15, on ? .semibold : .medium)).foregroundStyle(on ? Palette.ink : Palette.soft).lineLimit(1)

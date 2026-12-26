@@ -107,7 +107,7 @@ struct ContractsNativeView: View {
 
     /// Oben die eine Zahl, die zählt: was alle laufenden Verträge zusammen im Monat bringen (Stefan, 26.12.2026, 13:14: „viel neuer, cleaner").
     private var head: some View {
-        GlowHead(icon: "vertrag", tone: PageTone.contracts) {
+        GlowHead(icon: "dokumente", tone: PageTone.contracts) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(T("Im Monat")).font(.pt(15, .medium)).opacity(0.85)
                 Text(Money.eur(running.reduce(0) { $0 + monthly($1) })).font(.fixed(36, .heavy)).tracking(-1).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)

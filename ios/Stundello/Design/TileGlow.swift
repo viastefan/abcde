@@ -12,9 +12,10 @@ struct TileGlow: View {
         ZStack {
             LinearGradient(stops: [.init(color: Color(hex: 0x0A132A), location: 0), .init(color: Color(hex: 0x2C4A6E), location: 0.5),
                                    .init(color: Color(hex: 0x5D7A98), location: 1)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            tiles(1)
+            // Nur noch ein Hauch (Stefan, 26.12.2026, 13:52: „viel viel dezenter").
+            tiles(0.3)
             GeometryReader { g in
-                tiles(2.6)
+                tiles(0.55)
                     .mask {
                         LinearGradient(colors: [.clear, .white, .clear], startPoint: .leading, endPoint: .trailing)
                             .frame(width: g.size.width * 0.5, height: g.size.height * 2.4)

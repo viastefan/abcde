@@ -123,6 +123,26 @@ struct FormRow<Extra: View>: View {
     }
 }
 
+/// Person zum Antippen: Gesicht und Vorname in einer Kapsel, gewählt gefüllt. Überall dieselbe, im Plan, beim Einteilen und in Ansagen.
+struct FaceChip: View {
+    let name: String
+    let email: String
+    let on: Bool
+    let go: () -> Void
+    var body: some View {
+        Button { Haptics.select(); withAnimation(.schifta) { go() } } label: {
+            HStack(spacing: 8) {
+                // Weißer Rand, damit das Gesicht auch auf der gefüllten Kapsel steht. Oben, unten und links gleich viel Luft.
+                Avatar(name: name, size: 34, email: email).padding(2).background(Palette.lift, in: Circle())
+                Text(name.split(separator: " ").first.map(String.init) ?? name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink).lineLimit(1)
+            }
+            .padding(.leading, 4).padding(.trailing, 16).frame(height: 46)
+            .background(on ? Palette.action : Palette.fill, in: Capsule())
+        }
+        .buttonStyle(PressStyle()).accessibilityLabel(name).accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
 /// Auswahl-Kapsel: gewählt ist sie gefüllt, die Schrift immer in der Gegenfarbe.
 struct PickChip<Lead: View>: View {
     let title: String

@@ -421,19 +421,16 @@ struct Avatar: View {
             // Initialen in der gewählten Farbe der App. Ohne eigene Farbe ruhig: auf Weiß grau, auf grauen Karten weiß (Stefan, 16.12.2026).
             .foregroundStyle(Palette.isPlain ? Palette.ink : Palette.startGlyph)
             .frame(width: size, height: size)
-            .background(Palette.isPlain ? (onCard ? Palette.lift : Palette.fill) : Palette.live, in: Circle())
+            // Immer ein zartes Grau dahinter, auf jeder Fläche: auf weißen Karten war der Kreis weiß auf weiß und nicht zu sehen (Stefan, 26.12.2026, 13:27).
+            .background(Palette.isPlain ? Color(light: 0xE9EBEE, dark: 0x2A3650) : Palette.live, in: Circle())
     }
 
     var body: some View {
         Group {
             if let url = photoURL {
-                AsyncImage(url: url) { phase in
-                    if let image = phase.image {
-                        image.resizable().scaledToFill()
-                    } else {
-                        fallback
-                    }
-                }
+                // Einmal geladen, steht das Gesicht danach sofort da. Der Lader des Systems gab beim Scrollen oft auf, dann standen in der
+                // Chat-Liste nur Buchstaben, obwohl es ein Foto gibt (Stefan, 26.12.2026, 13:27).
+                SitePicture(url: url, side: size > 110 ? PictureStore.large : PictureStore.face) { fallback }
                 .frame(width: size, height: size)
                 .clipShape(Circle())
             } else {
@@ -1012,13 +1009,13 @@ struct TarifTag: View {
     let tarif: String?
     /// Auf der blauen Karte: weiß auf hellem Glas statt eigener Farbe.
     var onBlue = false
+    static func word(_ tarif: String?) -> String { tarif == "ultra" ? "Ultra" : tarif == "team" ? "Plus" : "Free" }
     var body: some View {
         let ultra = tarif == "ultra", plus = tarif == "team"
         let tone = ultra ? Color(light: 0x064588, dark: 0x587490) : plus ? Color(light: 0x38495B, dark: 0x5D7A98) : Palette.soft
         // „Ultra" trägt die Limette der Website: die eine helle Stelle, sonst bleibt die App ruhig (25.12.2026).
-        // Ultra mit Funken und lebendem Verlauf von Markenblau nach Graublau (Stefan, 26.12.2026, 06:59: „sieht langweilig aus").
+        // Ultra mit lebendem Verlauf, ohne Funken-Zeichen (26.12.2026, 13:33). Früher: lebender Verlauf von Markenblau nach Graublau (Stefan, 26.12.2026, 06:59: „sieht langweilig aus").
         HStack(spacing: 5) {
-            if ultra { Image(systemName: "sparkles").font(.system(size: 11, weight: .bold)) }
             Text(ultra ? "Ultra" : plus ? "Plus" : "Free").font(.pt(14, .heavy))
         }
             .foregroundStyle(ultra || onBlue ? Color.white : tone)

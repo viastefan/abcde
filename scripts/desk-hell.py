@@ -104,7 +104,7 @@ for pre, body, ctx in rules(open(ROOT + "/src/app/styles/light.css").read()):
         surf += head + " { --color-fill: #f2f2f2; --lift: #fafafa; --page-field: #fafafa; --area-surface: #fafafa; }\n"
     elif b.startswith("background") and "#fdfdfc" in b:
         if ".sheet-surface :is" in pre: surf += head + " { background-color: #fafafa !important; }\n"
-        else: surf += head + " { background-color: #ffffff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / .06) !important; }\n"
+        else: surf += head + " { background-color: #ffffff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / .035) !important; }\n"
 
 def block(sels, body, pfx=None):
     return ",\n".join("  " + scoped(s, pfx) for s in sels) + " {\n    " + body + "\n  }\n" if sels else ""
@@ -126,14 +126,14 @@ out = '''/* ERZEUGT von scripts/desk-hell.py, nicht von Hand ändern.
 %(ALL)s .agr-ask button { %(B)s }
 @media (min-width: 1024px) {
   /* Flächen: weiße Karten auf neutralem hellem Grund, feine Linie statt Schatten. */
-  %(P)s { --pg-card: #ffffff; --pg-shadow: 0 0 0 1px rgb(0 0 0 / .07); --color-fill: #f2f2f2; --color-line: #ebebeb; --color-divider: #f0f0f0;
+  %(P)s { --pg-card: #ffffff; --pg-shadow: 0 0 0 1px rgb(0 0 0 / .035); --color-fill: #f2f2f2; --color-line: #ebebeb; --color-divider: #f0f0f0;
     --color-primary-faint: #ffffff; --color-primary-soft: #f2f2f2; --color-secondary-soft: #f2f2f2; --color-field: #f2f2f2;
     --lift: #ffffff; --page-card: #ffffff; --page-field: #ffffff; --area-surface: #ffffff; }
 %(surf)s
   %(P)s body, %(P)s .sb-page { background: #f7f7f7 !important; }
   /* Weniger Schatten: eine feine Linie statt weicher Wolken. */
-  %(P)s .shadow-pop, %(P)s .shadow-sm, %(P)s .shadow-md, %(P)s .shadow-lg { box-shadow: 0 0 0 1px rgb(0 0 0 / .07) !important; }
-  %(P)s .dc { box-shadow: 0 0 0 1px rgb(0 0 0 / .06); }
+  %(P)s .shadow-pop, %(P)s .shadow-sm, %(P)s .shadow-md, %(P)s .shadow-lg { box-shadow: 0 0 0 1px rgb(0 0 0 / .035) !important; }
+  %(P)s .dc { box-shadow: 0 0 0 1px rgb(0 0 0 / .035); }
   /* Schichtkarte: ruhige Fläche ohne Verlauf; Schilder in ruhigem Grau. */
   %(P)s .dc-card { background-image: none !important; background-color: #fafafa !important; }
   %(P)s .dc-pill { background: #f2f2f2 !important; color: #141414 !important; }

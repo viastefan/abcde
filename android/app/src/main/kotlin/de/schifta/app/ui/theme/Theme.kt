@@ -78,7 +78,7 @@ val LightSchifta = SchiftaColors(
     startBg = LinkBlue,
     startFg = Color(0xFFFFFFFF),
     isDark = false,
-    edge = Color(0xFFEBEBEB),
+    edge = Color(0xFFF0F0F0),
 )
 
 val DarkSchifta = SchiftaColors(

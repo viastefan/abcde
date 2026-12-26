@@ -127,7 +127,7 @@ enum Palette {
 extension Palette {
     /// Haarlinie um weiße Karten auf dem hellen Grund, aus dem Vorbild gemessen. Im Dunkeln und in Fenstern gibt es sie nicht.
     static let edge = Color(uiColor: UIColor { t in
-        t.userInterfaceStyle == .dark || t.userInterfaceLevel == .elevated ? .clear : UIColor(hex: 0xEBEBEB)
+        t.userInterfaceStyle == .dark || t.userInterfaceLevel == .elevated ? .clear : UIColor(hex: 0xF0F0F0)
     })
     /// Lichtkante der Glas-Fenster.
     static let glassEdge = Color(uiColor: UIColor { t in UIColor.white.withAlphaComponent(t.userInterfaceStyle == .dark ? 0.12 : 0.95) })
@@ -146,7 +146,7 @@ extension View {
     func cardGround(_ radius: CGFloat = Metrics.cardRadius) -> some View {
         background {
             RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Palette.surface)
-                .overlay { RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Palette.edge, lineWidth: 1) }
+                .overlay { RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }
         }
     }
     /// Titel in einem Fenster (Stefan, 26.12.2026, 12:00: „Header minimal weiter rechts und minimal kleiner, überall").

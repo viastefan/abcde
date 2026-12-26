@@ -50,7 +50,7 @@ struct RegionPage: View {
                                 Text(s.name).font(.pt(16, .semibold)).lineLimit(1).fixedSize()
                                     .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                                     .padding(.horizontal, 16).frame(minHeight: 44)
-                                    .background { if on { Capsule().fill(Palette.action) } else { Capsule().fill(Palette.surface).overlay { Capsule().strokeBorder(Palette.edge, lineWidth: 1) } } }
+                                    .background { if on { Capsule().fill(Palette.action) } else { Capsule().fill(Palette.surface).overlay { Capsule().strokeBorder(Palette.edge, lineWidth: 0.8) } } }
                                     .contentShape(Capsule())
                             }
                             .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])

@@ -279,17 +279,16 @@ struct LiveMemberCard: View {
                         .font(Typo.small)
                     }
                     Spacer(minLength: 4)
-                    VStack(alignment: .trailing, spacing: 3) {
-                        if member.active != nil {
-                            TimelineView(.periodic(from: .now, by: 30)) { ctx in
-                                Text(worked(ctx.date)).font(Typo.strong).monospacedDigit().foregroundStyle(paused ? Palette.soft : Palette.ink).contentTransition(.numericText())
-                            }
+                    if member.active != nil {
+                        TimelineView(.periodic(from: .now, by: 30)) { ctx in
+                            Text(worked(ctx.date)).font(Typo.strong).monospacedDigit().foregroundStyle(paused ? Palette.soft : Palette.ink).contentTransition(.numericText())
                         }
-                        if !line.isEmpty, place != nil { Text(line).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft) }
+                        .lineLimit(1).fixedSize()
                     }
-                    .lineLimit(1).fixedSize()
                 }
+                // „seit 12:09 Uhr" steht am Balken: so haben Name und Objekt die ganze Breite und werden nie abgeschnitten.
                 if member.active != nil {
+                    HStack(spacing: 12) {
                     TimelineView(.periodic(from: .now, by: 30)) { ctx in
                         if let p = progress(ctx.date) {
                             GeometryReader { g in
@@ -301,6 +300,8 @@ struct LiveMemberCard: View {
                             }
                             .frame(height: 6)
                         }
+                    }
+                    if !line.isEmpty, place != nil { Text(line).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).fixedSize() }
                     }
                 }
                 if openTasks > 0 && member.active != nil {

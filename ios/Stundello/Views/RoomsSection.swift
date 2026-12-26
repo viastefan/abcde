@@ -138,7 +138,7 @@ struct RoomsHow: View {
                 VStack(alignment: .leading, spacing: 18) {
                     step(1, T("Durch das Objekt gehen"), T("Du gehst einmal durch und machst Fotos, Nello schlägt die Räume vor. Du kannst sie auch eintippen."))
                     step(2, T("Reihenfolge festlegen"), T("Zieh die Räume in die richtige Reihenfolge. Oben steht A, damit fängt dein Team an."))
-                    step(3, T("Dein Team sieht es"), T("Auf „Heute“ steht unter „Zuerst dran“, welcher Raum zuerst kommt. Du kannst das jeden Abend ändern."))
+                    step(3, T("Dein Team sieht es"), T("Auf „Heute“ steht, welcher Raum zuerst kommt. Du kannst das jeden Abend ändern."))
                 }
                 VStack(alignment: .leading, spacing: 12) {
                     Text(T("So sieht es aus")).sectionHead()
@@ -841,7 +841,6 @@ struct RoomsTodayStrip: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if !list.isEmpty {
-                Text(T("Zuerst dran")).font(.pt(15, .bold)).foregroundStyle(Palette.soft)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(list) { p in

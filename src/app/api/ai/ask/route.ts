@@ -338,15 +338,16 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
 /* ── Vorschläge speichern + Konflikte VOR dem Speichern ──────────────── */
 
 const TOOL_LABEL_LANG: Partial<Record<Lang, Record<string, string>>> = {
-  en: { schifta_schedule_create: "Add shift", schifta_task_create: "Create task", schifta_site_create: "Add site", schifta_chat_send: "Send message", schifta_plan_propose: "Suggest rota", schifta_note_create: "Save note" },
-  pl: { schifta_schedule_create: "Dodaj zmianę", schifta_task_create: "Utwórz zadanie", schifta_site_create: "Dodaj obiekt", schifta_chat_send: "Wyślij wiadomość", schifta_plan_propose: "Zaproponuj grafik", schifta_note_create: "Zapisz notatkę" },
-  ru: { schifta_schedule_create: "Добавить смену", schifta_task_create: "Создать задачу", schifta_site_create: "Добавить объект", schifta_chat_send: "Отправить сообщение", schifta_plan_propose: "Предложить график", schifta_note_create: "Сохранить заметку" },
+  en: { schifta_schedule_create: "Add shift", schifta_task_create: "Create task", schifta_site_create: "Add site", schifta_chat_send: "Send message", schifta_announcement_create: "Send announcement", schifta_plan_propose: "Suggest rota", schifta_note_create: "Save note" },
+  pl: { schifta_schedule_create: "Dodaj zmianę", schifta_task_create: "Utwórz zadanie", schifta_site_create: "Dodaj obiekt", schifta_chat_send: "Wyślij wiadomość", schifta_announcement_create: "Wyślij ogłoszenie", schifta_plan_propose: "Zaproponuj grafik", schifta_note_create: "Zapisz notatkę" },
+  ru: { schifta_schedule_create: "Добавить смену", schifta_task_create: "Создать задачу", schifta_site_create: "Добавить объект", schifta_chat_send: "Отправить сообщение", schifta_announcement_create: "Отправить объявление", schifta_plan_propose: "Предложить график", schifta_note_create: "Сохранить заметку" },
 };
 const TOOL_LABEL: Record<string, string> = {
   schifta_schedule_create: "Einsatz anlegen",
   schifta_task_create: "Aufgabe anlegen",
   schifta_site_create: "Objekt anlegen",
   schifta_chat_send: "Nachricht senden",
+  schifta_announcement_create: "Ansage senden",
   schifta_report_create: "Bericht erstellen",
   schifta_plan_propose: "Plan-Vorschläge erstellen",
   schifta_plan_auto: "Plan automatisch einteilen",
@@ -371,6 +372,13 @@ async function storePending(ctx: McpContext, list: PendingAction[]): Promise<Sto
     for (const k of ["title", "name", "address", "siteName", "body", "text"]) {
       const v = inp[k];
       if (typeof v === "string" && v.trim()) bits.push(v.length > 60 ? `${v.slice(0, 60)}…` : v);
+    }
+    // Bei einer Ansage gehört vor das Bestätigen, wer sie bekommt und was man antworten kann.
+    if (a.tool === "schifta_announcement_create") {
+      const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+      const to = [...list(inp.sites), ...list(inp.people).map((e) => nameOf(e) || e)];
+      bits.unshift(to.length ? to.join(", ") : { de: "an alle", en: "to everyone", pl: "do wszystkich", ru: "всем" }[lang]);
+      if (list(inp.options).length) bits.push(list(inp.options).join(" / "));
     }
     const warnings: string[] = [];
     if (a.tool === "schifta_schedule_create" && typeof inp.date === "string" && typeof inp.startTime === "string") {

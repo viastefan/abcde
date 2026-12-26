@@ -45,7 +45,7 @@ for sel, body, ctx in rules(open(ROOT + "/src/app/styles/light.css", encoding="u
 out.append("  " + HELL + " body { background: #f7f7f7; }")
 # Haarlinie um weiße Karten auf dem Grund, nicht um Karten in Karten und nicht in Fenstern.
 FENSTER = ':is(.sheet-surface, .sheet-surface-paper, [role="dialog"])'
-out.append("  " + HELL + " :is(" + KARTEN + "):not(:is(" + KARTEN + ") *):not(" + FENSTER + " *) { box-shadow: 0 0 0 1px #ebebeb; }")
+out.append("  " + HELL + " :is(" + KARTEN + "):not(:is(" + KARTEN + ") *):not(" + FENSTER + " *) { box-shadow: 0 0 0 1px rgb(0 0 0 / .035); }")
 out.append("}")
 
 # Schrift neutral statt Marine, auf jeder Breite.

@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import de.schifta.app.ui.theme.painterResource
+import de.schifta.app.ui.theme.toneTile
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.schifta.app.R
@@ -49,7 +50,7 @@ class SiteLooks(records: List<SiteRecord>) {
 
     private companion object {
         val KINDS = mapOf(
-            "praxis" to 0xFF0A60E8, "klinik" to 0xFF16307A, "buero" to 0xFF2F7DE1, "fitness" to 0xFF3F6FB5, "schule" to 0xFF5B5BD6,
+            "praxis" to 0xFF4F75A3, "klinik" to 0xFF2F4561, "buero" to 0xFF5D7A98, "fitness" to 0xFF4F76A5, "schule" to 0xFF5B5BD6,
             "kita" to 0xFFE25C9B, "hotel" to 0xFF8E5CE6, "gastro" to 0xFFD69A1E, "laden" to 0xFF18A3A3, "lager" to 0xFF5F6F86,
             "wohnen" to 0xFF2FA36B, "treppenhaus" to 0xFF6B7280, "bank" to 0xFF3C8D5A, "auto" to 0xFF3A4A5C, "werkstatt" to 0xFF4A5568,
             "kirche" to 0xFF8A7A64, "sonst" to 0xFF3A4A5C,
@@ -123,8 +124,8 @@ fun stockPhotos(kind: String): List<String> = (STOCK[kind].orEmpty() + STOCK.val
 fun SiteMark(name: String, size: Dp = 44.dp, onColor: Boolean = false) {
     val looks = LocalSites.current
     val color = looks.color(name)
-    val tile = Modifier.size(size).clip(RoundedCornerShape(size * 0.32f))
-    Box(if (onColor) tile.background(Color.White) else tile.background(cardWave(color)), contentAlignment = Alignment.Center) {
+    val shape = RoundedCornerShape(size * 0.32f)
+    Box(if (onColor) Modifier.size(size).clip(shape).background(Color.White) else Modifier.size(size).toneTile(color, shape), contentAlignment = Alignment.Center) {
         Icon(painterResource(SIGNS[looks.kind(name)] ?: R.drawable.site_sonst), contentDescription = null, tint = if (onColor) color else Color.White, modifier = Modifier.size(size * 0.54f))
     }
 }

@@ -100,7 +100,7 @@ fun SiteCard(site: JobSite, live: List<OverviewMember>, onOpen: () -> Unit, onPh
                     Modifier.padding(14.dp).clip(CircleShape).background(Color.White).padding(horizontal = 13.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    StatusDot(Color(0xFF5D7A98), size = 9.dp)
+                    de.schifta.app.ui.theme.LiveDot(size = 9.dp)
                     Spacer(Modifier.width(7.dp))
                     Text(stringResource(R.string.live_count, live.size), style = MaterialTheme.typography.labelMedium, color = Color(0xFF0A132A))
                 }

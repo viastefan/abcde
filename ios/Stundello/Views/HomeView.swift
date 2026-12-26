@@ -140,12 +140,9 @@ struct HomeView: View {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(T("Schnellzugriff")).sectionHead()
                             QuickAccessStrip(isLead: isLead, asList: true).padding(.top, Metrics.headingGap)
-                            if isLead { DayWagesCard(home: true) }
+                            if isLead { DayWagesCard(home: true, team: overview) }
                         }
                     }
-                    // Erst, wenn gerade jemand arbeitet.
-                    if isLead && overview.contains(where: { $0.active != nil }) { TeamCard(members: overview) }
-
                     HomeObjectsSection()
 
                     if !isLead, let briefSite = briefingSite {
@@ -495,64 +492,6 @@ struct TasksCard: View {
         .animation(.spring(response: 0.5, dampingFraction: 0.8), value: due.map { $0.stage })
         // Ohne Inhalt auch kein Abstand.
         .padding(.top, visible ? Metrics.sectionGap : 0)
-    }
-}
-
-// MARK: - Team live (Leitung)
-
-struct TeamCard: View {
-    let members: [OverviewMember]
-    @State private var appeared = false
-    private var live: [OverviewMember] { members.filter { $0.active != nil } }
-
-    var body: some View {
-        NavigationLink {
-            LiveView(embedded: true)
-        } label: {
-            // Überschrift steht draußen wie bei „Aufgaben"; im Container nur die Leute.
-            VStack(alignment: .leading, spacing: Metrics.headingGap) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(T("Team")).sectionHead()
-                    Spacer()
-                    HStack(spacing: 6) {
-                        if live.isEmpty { StatusDot(color: Palette.faint, size: 8) } else { LiveDot(size: 8) }
-                        Text(live.isEmpty ? T("Niemand live") : T("%d von %d live", live.count, members.count))
-                            .font(.pt(14, .bold))
-                            .foregroundStyle(live.isEmpty ? Palette.soft : Palette.ink)
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background((live.isEmpty ? Palette.fill : Palette.on.opacity(0.14)), in: Capsule())
-                }
-                Card(padding: 16) {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 14) {
-                            ForEach(Array(members.sorted { ($0.active != nil ? 0 : 1) < ($1.active != nil ? 0 : 1) }.enumerated()), id: \.element.id) { i, m in
-                                VStack(spacing: 6) {
-                                    Avatar(name: m.displayName, size: 54, email: m.email)
-                                        .background { if m.active != nil { LiveHalo(size: 54, delay: Double(i) * 0.4) } }
-                                    Text(m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName)
-                                        .font(.pt(14, .semibold))
-                                        .foregroundStyle(Palette.soft)
-                                        .lineLimit(1)
-                                        .opacity(appeared ? 1 : 0)
-                                }
-                                .frame(width: 66)
-                                // Wie auf der Website: erst alle gestapelt links, dann fahren sie nacheinander auseinander.
-                                .offset(x: appeared ? 0 : -CGFloat(i) * 80, y: appeared ? 0 : 6)
-                                .scaleEffect(appeared ? 1 : 0.55)
-                                .opacity(appeared ? 1 : 0)
-                                .animation(.spring(response: 0.55, dampingFraction: 0.72).delay(Double(i) * 0.07), value: appeared)
-                            }
-                        }
-                        .padding(.vertical, 4)
-                    }
-                }
-            }
-        }
-        .buttonStyle(PressStyle())
-        .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { appeared = true } }
-        .onDisappear { appeared = false }
     }
 }
 
