@@ -178,7 +178,7 @@ struct TaskDetailView: View {
     private struct AreaRef: Identifiable { let id: String }
 
     private func label(_ t: String) -> some View {
-        Text(t).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+        Text(t).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
     }
 
     private func header(_ task: SchiftaTask) -> some View {
@@ -408,7 +408,7 @@ struct AreaDetailSheet: View {
     }
 
     private func label(_ t: String) -> some View {
-        Text(t).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+        Text(t).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
     }
 
     private func upload(_ items: [PhotosPickerItem]) async {

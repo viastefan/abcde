@@ -74,7 +74,7 @@ struct UpcomingShiftsCard: View {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(alignment: .firstTextBaseline) {
                             Text(dayText(entry.date))
-                                .font(.pt(14, .heavy)).textCase(.uppercase)
+                                .font(.pt(14, .heavy))
                                 .foregroundStyle(index == 0 ? Palette.live : Palette.faint)
                             Spacer()
                             Text(entry.timeRange)
@@ -257,6 +257,14 @@ struct EmployerCard: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.openURL) private var openURL
 
+    private func reach(_ symbol: String, _ label: String, go: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); go() } label: {
+            Image(systemName: symbol).font(.mark(15, .semibold)).foregroundStyle(Palette.send)
+                .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
+        }
+        .buttonStyle(PressStyle()).accessibilityLabel(label)
+    }
+
     private func isMe(_ m: Member) -> Bool { m.email.lowercased() == state.me?.email.lowercased() }
 
     private var leads: [Member] {
@@ -268,37 +276,38 @@ struct EmployerCard: View {
 
     var body: some View {
         if let name = state.company?.company?.name, !name.isEmpty {
-            Card(padding: 18) {
+            // Überschrift wie bei „Objekte", darunter eine flache Karte: Firma, dann wer erreichbar ist (Stefan, 26.12.2026, 08:30).
+            VStack(alignment: .leading, spacing: Metrics.headingGap) {
+                Text(state.lens == .admin ? T("Leitung") : T("Arbeitgeber")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
                 VStack(alignment: .leading, spacing: 14) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(state.lens == .admin ? T("Leitung") : T("Dein Arbeitgeber")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
-                        Text(name).font(.pt(22, .bold)).tracking(-0.4).foregroundStyle(Palette.ink)
+                    HStack(spacing: 12) {
+                        Text(String(name.prefix(1)).uppercased()).font(.pt(17, .semibold)).foregroundStyle(Palette.startGlyph)
+                            .frame(width: 42, height: 42)
+                            .background(LinearGradient(colors: [Color(hex: 0x2C4A6E), Color(hex: 0x5D7A98)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                                        in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                            .accessibilityHidden(true)
+                        Text(name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                     }
                     ForEach(leads) { lead in
                         HStack(spacing: 12) {
-                            Avatar(name: lead.displayName, size: 44, email: lead.email, url: lead.avatarUrl)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(lead.displayName).font(Typo.strong).foregroundStyle(Palette.ink)
-                                Text(isMe(lead) ? T("Du") : T("Leitung")).font(Typo.small).foregroundStyle(Palette.soft)
+                            Avatar(name: lead.displayName, size: 42, email: lead.email, url: lead.avatarUrl)
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(lead.displayName).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                                Text(isMe(lead) ? T("Du") : T("Leitung")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                             }
                             Spacer(minLength: 0)
                             // Sich selbst schreiben ergibt keinen Sinn.
                             if !isMe(lead) {
-                                Button { state.openChat() } label: {
-                                    Image(systemName: "bubble.left.fill").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
-                                        .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
-                                }
-                                Button {
-                                    if let url = URL(string: "mailto:\(lead.email)") { openURL(url) }
-                                } label: {
-                                    Image(systemName: "envelope.fill").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
-                                        .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
-                                }
+                                reach("bubble.left.fill", T("Nachricht schreiben")) { state.openChat() }
+                                reach("envelope.fill", T("E-Mail")) { if let url = URL(string: "mailto:\(lead.email)") { openURL(url) } }
                             }
                         }
                     }
                 }
+                .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .environment(\.onCard, true)
             }
         }
     }

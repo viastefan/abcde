@@ -634,7 +634,7 @@ struct ShiftCard: View {
                 if let n = targetName { SitePhotoBadge(name: n, size: 66, onColor: false, mark: true) }
                 VStack(alignment: .leading, spacing: 2) {
                     if upcoming != nil {
-                        Text(T("Nächste Schicht")).font(.pt(13, .heavy)).textCase(.uppercase).tracking(0.4).foregroundStyle(Palette.soft).lineLimit(1)
+                        Text(T("Nächste Schicht")).font(.pt(13, .heavy)).tracking(0.4).foregroundStyle(Palette.soft).lineLimit(1)
                     }
                     Text(targetName ?? T("Keine Schicht geplant"))
                         .font(.pt(24, .heavy).leading(.tight)).tracking(-0.5)
@@ -821,7 +821,7 @@ struct ShiftCard: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(paused ? T("Arbeitszeit · angehalten") : T("Arbeitszeit"))
-                    .font(.pt(14, .heavy)).textCase(.uppercase).tracking(0.4)
+                    .font(.pt(14, .heavy)).tracking(0.4)
                     .foregroundStyle(Palette.soft)
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     Text(Fmt.clock(ms: shift.netMs(now: context.date)))

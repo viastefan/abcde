@@ -672,7 +672,7 @@ struct PayrollAdminView: View {
 
     private var sumCard: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("Lohnsumme")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.75))
+            Text(T("Lohnsumme")).font(.pt(14, .heavy)).foregroundStyle(.white.opacity(0.75))
             Text(Money.eur(total)).font(.pt(38, .heavy)).tracking(-1).foregroundStyle(.white)
             Text(sumLine).font(Typo.body).foregroundStyle(.white.opacity(0.85))
         }

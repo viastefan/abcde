@@ -613,7 +613,7 @@ struct ObjectDetailView: View {
         let d = Fmt.date(fromDayKey: date)
         return HStack(spacing: 12) {
             VStack(spacing: 0) {
-                Text(d.map { $0.formatted(.dateTime.weekday(.abbreviated)) } ?? "").font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.live)
+                Text(d.map { $0.formatted(.dateTime.weekday(.abbreviated)) } ?? "").font(.pt(14, .heavy)).foregroundStyle(Palette.live)
                 Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(19, .heavy)).foregroundStyle(Palette.ink)
             }
             .frame(width: 44, height: 46).background(Palette.live.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -679,7 +679,7 @@ struct ObjectDetailView: View {
                         HStack(alignment: .top, spacing: 12) {
                             Image(systemName: r.0).font(.mark(14, .bold)).foregroundStyle(Palette.live).frame(width: 30, height: 30).background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(r.1).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                                Text(r.1).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
                                 Text(r.2 ?? "").font(Typo.body).foregroundStyle(Palette.ink).textSelection(.enabled)
                             }
                             Spacer(minLength: 0)
@@ -718,7 +718,7 @@ struct ObjectDetailView: View {
                 // Ruhig statt blauem Verlauf (Stefan, 19.12.2026): eine große Zahl, darunter zwei gleich hohe Kacheln, Zeiten als Stunden und Minuten.
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(T("Hier verdient")).font(.pt(13, .heavy)).textCase(.uppercase).tracking(0.4).foregroundStyle(Palette.soft)
+                        Text(T("Hier verdient")).font(.pt(13, .heavy)).tracking(0.4).foregroundStyle(Palette.soft)
                         Text(m.earned.map { Money.eur($0) } ?? Fmt.duration(ms: (m.hours ?? 0) * 3_600_000))
                             .font(.pt(38, .heavy)).tracking(-1).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
                     }
@@ -747,7 +747,7 @@ struct ObjectDetailView: View {
                                 HStack(spacing: 12) {
                                     Avatar(name: e.name ?? e.company ?? "?", size: 46, email: e.email, url: e.avatarUrl)
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(T("Arbeitgeber")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                                        Text(T("Arbeitgeber")).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
                                         Text(e.company ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                                         if let n = e.name { Text(n).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
                                     }

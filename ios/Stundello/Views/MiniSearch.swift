@@ -138,7 +138,7 @@ struct MiniSearch: View {
                     Text(T("Nichts gefunden für „%@“", query)).font(Typo.body).foregroundStyle(Palette.soft).padding(16)
                 }
                 ForEach(groups, id: \.0) { g in
-                    Text(g.0).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                    Text(g.0).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
                         .padding(.horizontal, 16).padding(.top, 10)
                     ForEach(g.1) { h in row(h) }
                 }

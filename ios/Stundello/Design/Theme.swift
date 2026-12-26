@@ -215,7 +215,7 @@ extension Font {
 enum Metrics {
     /// Große Fenster von unten lassen oben Luft, der Griff bleibt gut erreichbar (Stefan, 15.12.2026).
     static let tall: Set<PresentationDetent> = [.fraction(0.88)]
-    static let cardRadius: CGFloat = 34
+    static let cardRadius: CGFloat = 26
     static let fieldRadius: CGFloat = 24
     /// Fenster von unten: so rund wie das Gerät selbst (Stefan, 16.12.2026).
     static let sheetRadius: CGFloat = 54

@@ -62,7 +62,7 @@ struct TimesheetExportSheet: View {
     }
 
     private func lab(_ t: String) -> some View {
-        Text(t).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+        Text(t).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
     }
 
     private func chip(_ t: String, _ on: Bool, _ action: @escaping () -> Void) -> some View {

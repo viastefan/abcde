@@ -158,7 +158,7 @@ struct ShiftDetailSheet: View {
     }
 
     private func label(_ text: String) -> some View {
-        Text(text).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+        Text(text).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
     }
 
     // MARK: Kopf

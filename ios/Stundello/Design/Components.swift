@@ -65,12 +65,6 @@ struct Card<Content: View>: View {
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(tint ?? Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-            // Weiß auf fast weißem Grund: eine Haarlinie hält die Karte zusammen, kein Schatten (25.12.2026).
-            .overlay {
-                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                    .strokeBorder(Color(light: 0x0A132A, dark: 0xFFFFFF).opacity(0.06), lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
             .environment(\.onCard, true)
     }
 }

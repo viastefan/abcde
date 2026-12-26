@@ -101,7 +101,7 @@ struct EarningsView: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(monthLabel).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.7))
+            Text(monthLabel).font(.pt(14, .heavy)).foregroundStyle(.white.opacity(0.7))
             Text(Money.eur(total)).font(.pt(44, .heavy)).monospacedDigit().foregroundStyle(.white)
                 .contentTransition(.numericText())
             Text(isLead ? T("Lohnsumme aller Mitarbeitenden") : T("Dein Verdienst bisher"))

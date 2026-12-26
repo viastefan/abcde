@@ -99,7 +99,7 @@ struct SideMenu: View {
                 if !state.sites.isEmpty {
                     Text(T("Projekt"))
                         .font(.pt(14, .bold))
-                        .textCase(.uppercase)
+                        
                         .tracking(0.6)
                         .foregroundStyle(Palette.faint)
                         .padding(.horizontal, 14)

@@ -127,7 +127,7 @@ struct RewardsView: View {
         return VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("Stufe %d", lv?.level ?? 1)).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.75))
+                    Text(T("Stufe %d", lv?.level ?? 1)).font(.pt(14, .heavy)).foregroundStyle(.white.opacity(0.75))
                     Text(lv?.name ?? "").font(.pt(30, .heavy)).tracking(-0.8).foregroundStyle(.white)
                 }
                 Spacer(minLength: 0)
