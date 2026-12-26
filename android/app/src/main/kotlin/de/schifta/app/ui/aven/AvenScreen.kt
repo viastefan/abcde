@@ -163,7 +163,7 @@ fun AvenScreen(vm: MainViewModel, isLead: Boolean, onClose: () -> Unit) {
                 if (lines != null && shown.isEmpty()) item(key = "hello") { Hello(ask, isLead, firstSite(vm), send) }
                 items(shown.size) { i -> Line(shown[i], onRetry = send, onReport = { vm.reportAven(i) }) }
                 plan?.let { p -> item(key = "plan") { PlanProposal(p, busy, vm::decideAven) } }
-                if (busy) item(key = "busy") { AvenIris(58.dp, speaking = true) }
+                if (busy) item(key = "busy") { AvenIris(44.dp, thinking = true) }
             }
             if (files.isNotEmpty()) {
                 Row(Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {

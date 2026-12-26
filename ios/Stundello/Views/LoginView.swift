@@ -274,7 +274,7 @@ private struct CodeBoxes: View {
                     .foregroundStyle(failed ? Palette.danger : Palette.ink)
                     .frame(maxWidth: .infinity, minHeight: 62)
                     .background(Palette.lift, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .overlay { if failed || next { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(failed ? Palette.danger.opacity(0.10) : Palette.action.opacity(0.18)) } }
+                    .overlay { if failed || next { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(failed ? Palette.danger.opacity(0.10) : Palette.calm.opacity(0.18)) } }
             }
         }
         .animation(.schifta, value: code)

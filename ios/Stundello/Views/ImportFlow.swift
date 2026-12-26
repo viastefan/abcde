@@ -595,7 +595,7 @@ struct ImportFlow: View {
             Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(main ? Palette.startGlyph.opacity(0.6) : Palette.faint)
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(main ? Palette.action : Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .background(main ? Palette.calm : Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
     }
 
     private var waysPage: some View {

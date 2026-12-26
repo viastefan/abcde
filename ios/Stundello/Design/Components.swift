@@ -130,7 +130,7 @@ struct WhiteGlass<S: InsettableShape>: View {
     var veil: Double = 0.84
     var body: some View {
         shape.fill(veil < 0.6 ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(.regularMaterial))
-            .overlay { shape.fill(Color(light: 0xFCFCFC, dark: 0x101828).opacity(veil)) }
+            .overlay { shape.fill(Color(light: 0xFCFCFC, dark: 0x121417).opacity(veil)) }
             .overlay { shape.strokeBorder(Palette.glassEdge, lineWidth: 1) }
     }
 }
@@ -282,7 +282,7 @@ struct HeadItem<Content: View>: ToolbarContent {
     init(_ place: ToolbarItemPlacement, shift: CGFloat = 10, @ViewBuilder content: () -> Content) { self.place = place; self.shift = shift; self.content = content() }
     var body: some ToolbarContent {
         if #available(iOS 26.0, *) {
-            ToolbarItem(placement: place) { content.buttonStyle(.plain).offset(x: shift) }.sharedBackgroundVisibility(.hidden)
+            ToolbarItem(placement: place) { content.buttonStyle(.plain).offset(x: shift).modifier(HeadPin(leading: shift < 0)) }.sharedBackgroundVisibility(.hidden)
         } else {
             ToolbarItem(placement: place) { content.buttonStyle(.plain) }
         }
@@ -308,7 +308,7 @@ final class HeadState: ObservableObject {
 struct NowTag: View {
     var body: some View {
         Text(T("Jetzt")).font(.pt(13, .heavy)).foregroundStyle(Palette.startGlyph).lineLimit(1).fixedSize()
-            .padding(.horizontal, 9).padding(.vertical, 3).background(Palette.action, in: Capsule())
+            .padding(.horizontal, 9).padding(.vertical, 3).background(Palette.calm, in: Capsule())
     }
 }
 
@@ -418,7 +418,7 @@ struct Avatar: View {
             .foregroundStyle(Palette.isPlain ? Palette.ink : Palette.startGlyph)
             .frame(width: size, height: size)
             // Immer ein zartes Grau dahinter, auf jeder Fläche: auf weißen Karten war der Kreis weiß auf weiß und nicht zu sehen (Stefan, 26.12.2026, 13:27).
-            .background(Palette.isPlain ? Color(light: 0xE9EBEE, dark: 0x2A3650) : Palette.live, in: Circle())
+            .background(Palette.isPlain ? Color(light: 0xE9EBEE, dark: 0x2C3036) : Palette.live, in: Circle())
     }
 
     var body: some View {
@@ -704,7 +704,7 @@ struct NoticeModifier: ViewModifier {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 12)
-                    .background(Palette.action, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .background(Palette.calm, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                     .padding(.horizontal, 20)
                     .padding(.top, 8)
                     .transition(.move(edge: .top).combined(with: .opacity))
@@ -896,6 +896,22 @@ private struct PushProbe: UIViewControllerRepresentable {
 /// Hauptseiten links oben, auf Unterseiten rechts neben dem Pfeil. Nie darunter.
 /// Zurück-Pfeil ohne festen Kreis (Stefan, 26.12.2026, 08:42: „nie einfärben, erst beim Scrollen"): wie alle Kopf-Tasten.
 /// Leerer Titel: nur der Pfeil, der Titel der Leiste bleibt, wie die Seite ihn setzt.
+/// Hält Titel, Pfeil und Tasten der Kopfleiste an EINER Stelle. Das System setzt sie auf manchen Seiten mit anderem Rand, dann sprang der
+/// Kopf um 16 Punkte zur Seite und 4 nach oben (Stefan, 26.12.2026, 23:06: „ab und zu bewegt sich das hier oben"). Nur kleine Abweichungen
+/// werden ausgeglichen; in Blättern und beim Blättern zwischen Seiten bleibt alles, wie das System es setzt.
+struct HeadPin: ViewModifier {
+    let leading: Bool
+    @State private var fix = CGSize.zero
+    func body(content: Content) -> some View {
+        content.offset(fix).onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { r in
+            guard let w = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first, w.bounds.width < 500 else { return }
+            let dx = leading ? 20 - r.minX : (w.bounds.width - 26) - r.maxX, dy = w.safeAreaInsets.top + 22 - r.midY
+            let next = abs(dx) <= 22 && abs(dy) <= 9 ? CGSize(width: dx.rounded(), height: dy.rounded()) : .zero
+            if next != fix { var t = Transaction(); t.disablesAnimations = true; withTransaction(t) { fix = next } }
+        }
+    }
+}
+
 struct PageTitleModifier: ViewModifier {
     let title: String
     /// Kleiner Titel, der beim Scrollen rechts neben dem Pfeil erscheint.
@@ -929,6 +945,7 @@ struct PageTitleModifier: ViewModifier {
             if let fold { fold }
         }
         .offset(x: pushed ? -10 : 0)
+        .modifier(HeadPin(leading: true))
     }
 }
 
@@ -1028,7 +1045,7 @@ struct TarifTag: View {
     static func word(_ tarif: String?) -> String { tarif == "ultra" ? "Ultra" : tarif == "team" ? "Plus" : "Free" }
     var body: some View {
         let ultra = tarif == "ultra", plus = tarif == "team"
-        let tone = ultra ? Color(light: 0x064588, dark: 0x3C66A5) : plus ? Color(light: 0x264169, dark: 0x3F6FAE) : Palette.soft
+        let tone = ultra ? Color(light: 0x2F7FD6, dark: 0x4B9BF0) : plus ? Color(light: 0x2F7FD6, dark: 0x4B9BF0) : Palette.soft
         // „Ultra" trägt die Limette der Website: die eine helle Stelle, sonst bleibt die App ruhig (25.12.2026).
         // Ultra mit lebendem Verlauf, ohne Funken-Zeichen (26.12.2026, 13:33). Früher: lebender Verlauf von Markenblau nach Graublau (Stefan, 26.12.2026, 06:59: „sieht langweilig aus").
         HStack(spacing: 5) {
@@ -1042,7 +1059,7 @@ struct TarifTag: View {
                 } else if ultra {
                     TimelineView(.animation(minimumInterval: 1.0 / 20)) { tl in
                         let k = 0.5 + 0.5 * sin(tl.date.timeIntervalSinceReferenceDate * 1.2)
-                        Capsule().fill(LinearGradient(colors: [Color(hex: 0x7AC3FF), Color(hex: 0x3F6FAE), Color(hex: 0x1252A5)],
+                        Capsule().fill(LinearGradient(colors: [Color(hex: 0x7AC3FF), Color(hex: 0x4B9BF0), Color(hex: 0x1252A5)],
                                                       startPoint: UnitPoint(x: -0.6 + k, y: 0), endPoint: UnitPoint(x: 0.9 + k, y: 1)))
                     }
                 } else {

@@ -116,7 +116,7 @@ struct EarningsView: View {
                             Spacer(minLength: 4)
                             Image(systemName: "chevron.right").font(.mark(12, .bold))
                         }
-                        .foregroundStyle(Palette.startGlyph).padding(.horizontal, 16).frame(minHeight: 46).background(Palette.action, in: Capsule()).contentShape(Capsule())
+                        .foregroundStyle(Palette.startGlyph).padding(.horizontal, 16).frame(minHeight: 46).background(Palette.calm, in: Capsule()).contentShape(Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -141,10 +141,10 @@ struct EarningsView: View {
     /// Zeilen in einer Größe. Den Balken gibt es erst, wenn es mehr als einen Teil zu vergleichen gibt.
     private func breakdown(_ r: WageRow) -> some View {
         var parts: [(String, Double, Color)] = []
-        parts.append((T("Grundlohn"), r.baseAmount ?? 0, Color(light: 0x2C4A6E, dark: 0x3F6FAE)))
-        parts.append((T("Nacht"), r.nightAmount ?? 0, Color(light: 0x3F6FAE, dark: 0x91ADD8)))
+        parts.append((T("Grundlohn"), r.baseAmount ?? 0, Color(light: 0x2F7FD6, dark: 0x4B9BF0)))
+        parts.append((T("Nacht"), r.nightAmount ?? 0, Color(light: 0x8CC3FB, dark: 0x9CCBFA)))
         parts.append((T("Sonntag"), r.sundayAmount ?? 0, Color(hex: 0x7AC3FF)))
-        parts.append((T("Feiertag"), r.holidayAmount ?? 0, Color(light: 0x91ADD8, dark: 0xC3D3EA)))
+        parts.append((T("Feiertag"), r.holidayAmount ?? 0, Color(light: 0x91ADD8, dark: 0xC9CDD3)))
         parts.append((T("Bonus"), r.bonusAmount ?? 0, Color(hex: 0xE9B90F)))
         parts = parts.filter { (p: (String, Double, Color)) -> Bool in p.1 > 0 }
         let sum: Double = max(0.01, parts.reduce(0.0) { (s: Double, p: (String, Double, Color)) -> Double in s + p.1 })
@@ -420,7 +420,7 @@ struct KeyAddSheet: View {
                                     Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                                 }
                                 .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
-                                .background(on ? Palette.action : Palette.fill, in: Capsule())
+                                .background(on ? Palette.calm : Palette.fill, in: Capsule())
                             }.buttonStyle(PressStyle())
                         }
                     }

@@ -280,7 +280,8 @@ private struct ProfileContent: View {
                 Button { Haptics.tap(); facing = true } label: {
                     Avatar(name: who, size: 84, email: state.me?.email, live: false)
                         .overlay(alignment: .bottomTrailing) {
-                            Image(systemName: "camera.fill").font(.mark(12, .semibold)).foregroundStyle(Palette.startGlyph).frame(width: 30, height: 30).background(Palette.action, in: Circle()).offset(x: 4, y: 2)
+                            Image(systemName: "camera.fill").font(.mark(12, .semibold)).foregroundStyle(Palette.ink).frame(width: 30, height: 30)
+                                .background(Palette.surface, in: Circle()).overlay { Circle().strokeBorder(Palette.ink.opacity(0.08), lineWidth: 1) }.offset(x: 4, y: 2)
                         }
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(T("Profilfoto ändern"))
@@ -291,12 +292,27 @@ private struct ProfileContent: View {
                 }
                 Spacer(minLength: 0)
             }
-            if loaded, full < 5 {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 4) { ForEach(0..<5, id: \.self) { i in Capsule().fill(i < full ? Palette.action : Palette.wellKey).frame(height: 5) } }
-                    Text(T("%d von 5 Angaben fertig", full)).font(.pt(14, .medium)).opacity(0.85)
+            // Statt eines Balkens steht da, was als Nächstes fehlt; ein Tipp öffnet genau diese Stelle (Stefan, 26.12.2026, 22:51).
+            if loaded, full < 5, let next = missing.first {
+                Button { Haptics.tap(); if let p = next.part { withAnimation(.schifta) { open = p } } else { facing = true } } label: {
+                    HStack(spacing: 12) {
+                        ZStack {
+                            Circle().stroke(Palette.ink.opacity(0.08), lineWidth: 3.5)
+                            Circle().trim(from: 0, to: CGFloat(full) / 5).stroke(Palette.ink, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
+                            Text("\(full)").font(.fixed(15, .bold)).monospacedDigit()
+                        }
+                        .frame(width: 38, height: 38).animation(.schifta, value: full)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(T("%@ ergänzen", next.name)).font(.pt(16, .semibold)).lineLimit(1).contentTransition(.opacity)
+                            Text(missing.count == 1 ? T("Dann ist dein Profil fertig") : T("Noch %d Angaben fehlen", missing.count)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
+                    }
+                    .padding(.leading, 11).padding(.trailing, 14).padding(.vertical, 10).background(Palette.wellKey, in: RoundedRectangle(cornerRadius: 20, style: .continuous)).contentShape(Rectangle())
                 }
-                .transition(.opacity)
+                .buttonStyle(PressStyle()).transition(.opacity)
+                .accessibilityLabel(T("%d von 5 Angaben fertig", full) + ", " + T("%@ ergänzen", next.name))
             }
             HStack(spacing: 8) {
                 key("eye", T("Vorschau")) { preview = true }.accessibilityHint(T("So sehen dich andere"))
@@ -330,11 +346,18 @@ private struct ProfileContent: View {
         .buttonStyle(PressStyle())
     }
 
-    /// Wie viele der fünf Teile eingetragen sind: Foto, Telefon, Anschrift, Notfall, ein Satz.
-    private var filled: Int {
+    /// Was von den fünf Teilen noch fehlt: Foto, Telefon, Anschrift, Notfall, ein Satz. `part` ist die Zeile, die sich dafür öffnet.
+    private var missing: [(name: String, part: Part?)] {
         func has(_ s: String?) -> Bool { !(s ?? "").isEmpty }
-        return [has(state.me?.avatarUrl), has(saved.phone), has(saved.street) && has(saved.city), has(saved.emergencyPhone), has(saved.about)].filter { $0 }.count
+        var out: [(name: String, part: Part?)] = []
+        if !has(state.me?.avatarUrl) { out.append((T("Foto"), nil)) }
+        if !has(saved.phone) { out.append((T("Telefon"), .contact)) }
+        if !has(saved.street) || !has(saved.city) { out.append((T("Anschrift"), .address)) }
+        if !has(saved.emergencyPhone) { out.append((T("Notfallkontakt"), .emergency)) }
+        if !has(saved.about) { out.append((T("Ein Satz über dich"), .me)) }
+        return out
     }
+    private var filled: Int { 5 - missing.count }
     private var addressLine: String { [saved.street ?? "", [saved.zip ?? "", saved.city ?? ""].filter { !$0.isEmpty }.joined(separator: " ")].filter { !$0.isEmpty }.joined(separator: ", ") }
     private var workLine: String {
         [Fmt.date(fromDayKey: saved.startDate).map { T("seit %@", Fmt.date($0)) }, saved.weeklyHours.map { T("%@ Std. pro Woche", number($0)) }].compactMap { $0 }.joined(separator: ", ")

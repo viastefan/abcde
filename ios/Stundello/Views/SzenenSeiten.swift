@@ -56,7 +56,7 @@ enum SzenenSeiten {
         case 71: ZStack { NavigationStack { ScrollView { HomeObjectsSection().padding(20) }.pageBackground() }; MiniSearch(open: true) }
         case 67: MainTabView().onAppear { state.selectedTab = 0 }
         case 60: MainTabView().onAppear { state.selectedTab = 1 }
-        case 59: HStack(spacing: 6) { ForEach([VoiceCloud.Mood.listen, .think, .speak], id: \.self) { m in ZStack { VoiceCloud(size: 112, mood: m, level: 0.5); AvenIris(size: 70, mood: .speaking).environment(\.colorScheme, .dark) } } }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Palette.paper)
+        case 59: HStack(spacing: 20) { ForEach([AvenIris.Mood.listening, .thinking, .speaking], id: \.self) { m in AvenIris(size: 100, mood: m) } }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Palette.paper)
         default: Blatt { AppearanceSheet().presentationDetents([.fraction(0.72), .large]).schiftaSheet() }
         }
     }

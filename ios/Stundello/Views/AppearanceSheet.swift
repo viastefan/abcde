@@ -78,7 +78,7 @@ struct ThemeTile: View {
                 .frame(height: 122).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }
                 .padding(4)
-                .overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(on ? Palette.action : .clear, lineWidth: 2.5) }
+                .overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(on ? Palette.calm : .clear, lineWidth: 2.5) }
                 Text(theme.label).font(.pt(15, on ? .semibold : .medium)).foregroundStyle(on ? Palette.ink : Palette.soft).lineLimit(1)
             }
             .frame(maxWidth: .infinity).contentShape(Rectangle())
@@ -87,7 +87,7 @@ struct ThemeTile: View {
     }
 
     private func face(_ dark: Bool) -> some View {
-        let ground = Color(hex: dark ? 0x070D1D : 0xF1F1F1), card = Color(hex: dark ? 0x18223A : 0xFFFFFF), line = Color(hex: dark ? 0xDDE3EE : 0x1F2430)
+        let ground = Color(hex: dark ? 0x070D1D : 0xF1F1F1), card = Color(hex: dark ? 0x1C1F23 : 0xFFFFFF), line = Color(hex: dark ? 0xDDE3EE : 0x1F2430)
         return ZStack(alignment: .top) {
             ground
             VStack(alignment: .leading, spacing: 7) {

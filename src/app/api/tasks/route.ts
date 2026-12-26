@@ -13,6 +13,7 @@ import { currentUser } from "@/lib/session";
 import { deleteJson, listJson, putFile, putJson, updateJson, getJson } from "@/lib/store";
 import { suggestTaskIcon, TASK_ICON_KEYS } from "@/lib/taskicons";
 import { notifyUser } from "@/lib/notify";
+import { photoMissing } from "@/lib/task-photo";
 import { byPriority, syncRooms, withRooms } from "@/lib/task-rooms";
 import { taskProgress, type Company, type AreaNote, type AreaNoteKind, type AreaPhoto, type Task, type TaskArea, type TaskIssue, type TaskReview } from "@/lib/types";
 
@@ -182,6 +183,7 @@ export async function POST(req: Request) {
     dueTime: cleanTime(body.dueTime),
     note: cleanText(body.note, 300),
     ...(user.role === "lead" && body.priority === "hoch" ? { priority: "hoch" as const } : {}),
+    ...(user.role === "lead" && body.needsPhoto === true ? { needsPhoto: true } : {}),
     areas,
     createdAt: new Date().toISOString(),
   };
@@ -351,6 +353,12 @@ async function patchTask(req: Request): Promise<NextResponse> {
     const by = user.name || user.email;
     const { at } = captureTime(body.at);
     let first = false;
+    // Ein Foto darf gleich mitkommen: „Abgeben" öffnet bei Foto-Pflicht die Kamera und schickt beides zusammen.
+    const shot = await storeAreaPhoto(task.id, body.photo);
+    if (body.photo && !shot) return NextResponse.json({ error: "Das Foto ließ sich nicht speichern." }, { status: 400 });
+    const target = String(body.areaId || ""), proof: AreaPhoto | null = shot ? { id: randomUUID(), url: shot, kind: "nachweis", by, byEmail: user.email.toLowerCase(), at: new Date().toISOString() } : null;
+    // Geprüft wird hier, nicht nur in der App. Die Leitung selbst darf jede Aufgabe abschließen.
+    if (!isAdmin && !proof && !task.finishedAt && photoMissing(task)) return NextResponse.json({ error: "Für diese Aufgabe braucht es ein Foto.", needsPhoto: true }, { status: 409 });
     const saved = await updateJson<Task>(taskPath(task.id), (cur) => {
       if (!cur) return undefined;
       first = !cur.finishedAt;
@@ -358,7 +366,10 @@ async function patchTask(req: Request): Promise<NextResponse> {
         ...cur,
         // Neu abgegeben: die alte Entscheidung gilt nicht mehr. Gibt die Leitung selbst ab, ist es damit abgenommen.
         ...(first ? { seenAt: undefined, seenBy: undefined, review: isAdmin ? { state: "abgenommen" as const, at, by, byEmail: user.email.toLowerCase() } : undefined } : {}),
-        areas: (cur.areas || []).map((a) => (a.done ? a : { ...a, done: true, doneAt: at, doneBy: by })),
+        areas: (cur.areas || []).map((a, i, all) => {
+          const mine = proof && (all.some((x) => x.id === target) ? a.id === target : i === 0);
+          return { ...a, ...(a.done ? {} : { done: true, doneAt: at, doneBy: by }), ...(mine ? { photoUrl: proof.url, photos: [...(a.photos || []), proof].slice(-24) } : {}) };
+        }),
         completedAt: cur.completedAt || at,
         finishedAt: cur.finishedAt || at,
         finishedBy: cur.finishedBy || by,
@@ -779,6 +790,7 @@ async function patchTask(req: Request): Promise<NextResponse> {
     if (isAdmin && (body.priority === "hoch" || body.priority === "normal")) {
       task.priority = body.priority === "hoch" ? "hoch" : undefined;
     }
+    if (isAdmin && typeof body.needsPhoto === "boolean") task.needsPhoto = body.needsPhoto || undefined;
     if (body.areas !== undefined) {
       const areas = cleanAreas(body.areas, task.areas);
       if (!areas) return NextResponse.json({ error: "Mindestens ein Bereich wird gebraucht." }, { status: 400 });
@@ -786,7 +798,7 @@ async function patchTask(req: Request): Promise<NextResponse> {
     // Atomar: ein gleichzeitiges Abhaken oder Abschließen geht nicht verloren.
     const saved = await updateJson<Task>(taskPath(task.id), (cur) => {
       if (!cur) return undefined;
-      const next: Task = { ...cur, title: task.title, date: task.date, dueTime: task.dueTime, note: task.note, priority: task.priority };
+      const next: Task = { ...cur, title: task.title, date: task.date, dueTime: task.dueTime, note: task.note, priority: task.priority, needsPhoto: task.needsPhoto };
       if (body.areas !== undefined) {
         next.areas = cleanAreas(body.areas, cur.areas) || cur.areas;
         next.completedAt = taskProgress(next).complete ? cur.completedAt || new Date().toISOString() : undefined;

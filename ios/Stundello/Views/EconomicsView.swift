@@ -15,7 +15,7 @@ struct MarginBand: View {
         GeometryReader { g in
             HStack(spacing: 3) {
                 if cost > 0.004 {
-                    RoundedRectangle(cornerRadius: height / 2, style: .continuous).fill(LinearGradient(colors: [Color(hex: 0x1E3352), Color(hex: 0x3F6FAE)], startPoint: .leading, endPoint: .trailing))
+                    RoundedRectangle(cornerRadius: height / 2, style: .continuous).fill(LinearGradient(colors: [Color(hex: 0x1E3352), Color(hex: 0x4B9BF0)], startPoint: .leading, endPoint: .trailing))
                         .frame(width: max(height, (g.size.width - 3) * (grown ? cost : 0.5)))
                 }
                 RoundedRectangle(cornerRadius: height / 2, style: .continuous)
@@ -145,7 +145,7 @@ struct EconomicsSheet: View {
                     Text(Money.eur(labor)).font(.fixed(40, .heavy)).tracking(-1).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 Button { Haptics.tap(); part = .price } label: {
-                    Text(T("Preis eintragen")).font(.pt(15, .semibold)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 18).frame(height: 42).background(Palette.action, in: Capsule())
+                    Text(T("Preis eintragen")).font(.pt(15, .semibold)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 18).frame(height: 42).background(Palette.calm, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             }
@@ -160,7 +160,7 @@ struct EconomicsSheet: View {
         let all = max(r, labor, 0.01)
         return GeometryReader { g in
             HStack(spacing: 3) {
-                Capsule().fill(Palette.action).frame(width: max(16, (g.size.width - 3) * min(labor, r) / all))
+                Capsule().fill(Palette.calm).frame(width: max(16, (g.size.width - 3) * min(labor, r) / all))
                 Capsule().fill(r >= labor ? Palette.ink.opacity(0.10) : Palette.danger.opacity(0.75))
             }
         }
@@ -292,7 +292,7 @@ private struct LaborSheet: View {
                                     }
                                     .lineLimit(1)
                                     if let c = l.cost {
-                                        GeometryReader { g in Capsule().fill(Palette.ink.opacity(0.07)).overlay(alignment: .leading) { Capsule().fill(Palette.action).frame(width: max(6, g.size.width * c / top)) } }.frame(height: 6)
+                                        GeometryReader { g in Capsule().fill(Palette.ink.opacity(0.07)).overlay(alignment: .leading) { Capsule().fill(Palette.calm).frame(width: max(6, g.size.width * c / top)) } }.frame(height: 6)
                                     }
                                     Text(l.rate.map { hours(l.hours) + " × " + Money.eur($0) } ?? hours(l.hours) + ", " + T("Stundenlohn fehlt")).font(.pt(14, .medium))
                                         .foregroundStyle(l.rate == nil ? Palette.danger : Palette.soft).lineLimit(1)
@@ -344,7 +344,7 @@ private struct WishSheet: View {
                         Text(verbatim: "\(Int(want)) %").font(.pt(20, .heavy)).contentTransition(.numericText(value: want))
                     }
                     .foregroundStyle(Palette.ink)
-                    Slider(value: $want, in: 0...70, step: 5).tint(Palette.action).onChange(of: want) { _, _ in Haptics.select() }
+                    Slider(value: $want, in: 0...70, step: 5).tint(Palette.calm).onChange(of: want) { _, _ in Haptics.select() }
                 }
                 .padding(18).cardGround(26)
                 Text(T("Gerechnet mit den Lohnkosten der letzten 30 Tage. Material, Fahrt und Lohnnebenkosten kommen noch dazu.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)

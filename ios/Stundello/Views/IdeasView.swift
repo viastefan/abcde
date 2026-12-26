@@ -63,7 +63,7 @@ struct IdeasView: View {
                         Button { send() } label: {
                             Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Absenden")) } }
                                 .font(.pt(17, .semibold)).foregroundStyle(ready ? Palette.startGlyph : Palette.faint)
-                                .padding(.horizontal, 22).frame(minHeight: 46).background(ready ? AnyShapeStyle(Palette.action) : AnyShapeStyle(Palette.fill), in: Capsule())
+                                .padding(.horizontal, 22).frame(minHeight: 46).background(ready ? AnyShapeStyle(Palette.calm) : AnyShapeStyle(Palette.fill), in: Capsule())
                         }
                         .buttonStyle(PressStyle()).disabled(busy || !ready)
                     }

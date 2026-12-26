@@ -25,9 +25,9 @@ struct FreshMark: View {
     var body: some View {
         if count > 1 {
             Text(verbatim: count > 99 ? "99+" : "\(count)").font(.fixed(14, .bold)).foregroundStyle(Palette.startGlyph)
-                .padding(.horizontal, 6).frame(minWidth: 22, minHeight: 22).background(Palette.action, in: Capsule())
+                .padding(.horizontal, 6).frame(minWidth: 22, minHeight: 22).background(Palette.calm, in: Capsule())
                 .contentTransition(.numericText()).accessibilityLabel(T("%d ungelesen", count))
-        } else if count == 1 { StatusDot(color: Palette.action, size: 9).accessibilityLabel(T("Ungelesen")) }
+        } else if count == 1 { StatusDot(color: Palette.calm, size: 9).accessibilityLabel(T("Ungelesen")) }
     }
 }
 

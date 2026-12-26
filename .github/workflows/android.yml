@@ -28,7 +28,10 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
       - name: Bauen
-        run: ./gradlew --no-daemon --console=plain assembleDebug assembleDebugAndroidTest assembleSmoke bundleRelease
+        # Fehler des Übersetzers als Anmerkung zeigen, damit sie ohne Protokoll zu lesen sind.
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --console=plain assembleDebug assembleDebugAndroidTest assembleSmoke bundleRelease 2>&1 | tee bau.txt || { grep -E "^e: |error:|What went wrong" -A1 bau.txt | grep -v "^--" | sort -u | head -9 | sed 's/^/::error::/'; exit 1; }
       - name: Lint
         run: |
           ./gradlew --no-daemon --console=plain lintDebug || L=1

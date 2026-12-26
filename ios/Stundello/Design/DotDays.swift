@@ -63,7 +63,7 @@ struct DotDays: View {
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(T("Auswahl aufheben"))
             } else {
-                Circle().fill(Palette.action).frame(width: 7, height: 7)
+                Circle().fill(Palette.calm).frame(width: 7, height: 7)
                 Text(step < 1 ? T("%d Minuten", Int(step * 60)) : step == 1 ? T("1 Stunde") : T("%d Stunden", Int(step))).foregroundStyle(Palette.soft)
                 Spacer(minLength: 0)
             }
@@ -78,7 +78,7 @@ struct DotDays: View {
         let pitch = size.width / CGFloat(days), dot = pitch * 0.74
         for d in 1...days {
             let h = hours[d] ?? 0, n = h > 0 ? max(1, Int((h / step).rounded())) : 1, on = picked?.contains(d) ?? true
-            let tone = h <= 0 ? Palette.ink.opacity(on && picked != nil ? 0.16 : 0.07) : on ? Palette.action : Palette.ink.opacity(0.16)
+            let tone = h <= 0 ? Palette.ink.opacity(on && picked != nil ? 0.16 : 0.07) : on ? Palette.calm : Palette.ink.opacity(0.16)
             for r in 0..<n {
                 // Die Punkte fallen nacheinander an ihren Platz, unten zuerst.
                 let k = min(1, max(0, (age - Double(d) * 0.012 - Double(r) * 0.05) / 0.5)), e = 1 - pow(1 - k, 3)

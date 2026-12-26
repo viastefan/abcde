@@ -5,6 +5,11 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 26.12.2026, 23:25, Website: NICHT auf main, wartet auf Stefans Ja
+
+- Runde 2 (siehe Abschnitt 19:50) plus: Ränder weißer Kästen `#f0f0f0`, Menü mit ganz abgedunkeltem Hintergrund, altes dunkles App-Symbol überall ersetzt (Browser-Symbole, Mail, „Eigene KI? Optional."), Nellos Kugel frei über der Karte, „Ändern" im Dunkelmodus lesbar.
+- iPhone: die App-Wünsche von 22:36 bis 22:48 hat der App-Chat übernommen und live gebracht. Hier offen nur noch das Wischen in den Nachrichten (`SwipeNote.swift`, `NoteActions.swift`).
+
 ## 26.12.2026, 19:50: Marktplatz-Film neu, Funktionen und Preise neu, Nachrichten wischen (NICHT auf main, wartet auf Stefans Ja)
 - `MarktFilm.tsx`: jede Szene bildschirmfüllend und `position: sticky`, das Schieben macht der Browser; Skript nur für Bewegung in der Szene. Kopfzeile darüber: `html[data-kopf="weiss"|"klar"]`.
 - `/funktionen`: `FunktionenShow.tsx` (Fächer, zehn klebende Bühnen, Sprungmarken) und `FunktionenIndex.tsx` (alle Gruppen, kein Inhalt gestrichen). `/preise`: `PreisSeite.tsx` mit großer Fläche und einem Feld je Person. Plus und Ultra haben je ein bewegtes Bild (`BildPlus`, `BildUltra`), Free liegt als Zeile darunter. Stile in `src/app/styles/seiten.css` (letzte Datei in globals.css).

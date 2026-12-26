@@ -94,7 +94,7 @@ struct ProtocolView: View {
         return VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 14) {
                 Image(systemName: ok ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
-                    .font(.mark(30, .bold)).foregroundStyle(ok ? Color(hex: 0x3F6FAE) : Color(hex: 0xFF8A7A))
+                    .font(.mark(30, .bold)).foregroundStyle(ok ? Color(hex: 0x4B9BF0) : Color(hex: 0xFF8A7A))
                     .frame(width: 60, height: 60).background(.white.opacity(0.1), in: Circle())
                     .scaleEffect(shown ? 1 : 0.7).animation(.spring(response: 0.5, dampingFraction: 0.6), value: shown)
                 VStack(alignment: .leading, spacing: 2) {
@@ -161,7 +161,7 @@ struct ProtocolView: View {
                 if let symbol { Image(systemName: symbol).font(.mark(13, .bold)).foregroundStyle(on ? Palette.startGlyph : color) }
                 Text(t).font(.pt(16, .bold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
             }
-            .padding(.horizontal, 16).frame(height: 42).background(on ? Palette.action : Palette.surface, in: Capsule())
+            .padding(.horizontal, 16).frame(height: 42).background(on ? Palette.calm : Palette.surface, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

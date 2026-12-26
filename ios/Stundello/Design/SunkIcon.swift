@@ -11,7 +11,7 @@ struct Pressed<Art: View>: View {
         let dark = scheme == .dark
         ZStack {
             art.foregroundStyle(.white.opacity(dark ? 0.12 : 1)).offset(y: depth * 0.8)
-            art.foregroundStyle(LinearGradient(colors: [Color(light: 0xF1F1F2, dark: 0x0E1626), Color(light: 0xFCFCFC, dark: 0x1A2539)], startPoint: .top, endPoint: .bottom))
+            art.foregroundStyle(LinearGradient(colors: [Color(light: 0xF1F1F2, dark: 0x0A0B0D), Color(light: 0xFCFCFC, dark: 0x17191D)], startPoint: .top, endPoint: .bottom))
             // Schatten nur innerhalb der Form: dunkel, wo die eigene, nach unten geschobene Form nicht hinreicht.
             Rectangle().fill(.black.opacity(dark ? 0.55 : 0.26))
                 .overlay { art.foregroundStyle(.black).offset(x: depth * 0.35, y: depth * 1.3).blur(radius: depth * 0.95).blendMode(.destinationOut) }
@@ -87,7 +87,8 @@ struct EmptyHead: View {
 /// Zwei Kacheln nebeneinander, die erste oder die zweite breiter.
 struct UnevenPair: Layout {
     var wide: CGFloat = 0.56
-    var height: CGFloat = 104
+    /// Alle Kacheln gleich hoch (Stefan, 26.12.2026, 23:05).
+    var height: CGFloat = 122
     var gap: CGFloat = 10
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { CGSize(width: proposal.width ?? 320, height: height) }
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -100,10 +101,10 @@ struct UnevenPair: Layout {
 }
 
 extension View {
-    /// Ein großes Zeichen oben rechts, das zu 20 % über den Rand hinausragt und dort abgeschnitten ist (Stefan, 26.12.2026, 22:19:
-    /// „oben rechts zu 20 % immer rausskaliert, abgeschnitten"). Überall dasselbe Verhältnis.
+    /// Ein großes Zeichen oben rechts, das zu einem Viertel über den Rand hinausragt und dort abgeschnitten ist (Stefan,
+    /// 26.12.2026, 22:58: „wieder größer und ein Viertel oben raus"). Überall dasselbe Verhältnis.
     func cutMark<M: View>(_ width: CGFloat, height: CGFloat? = nil, radius: CGFloat, @ViewBuilder _ mark: () -> M) -> some View {
-        overlay(alignment: .topTrailing) { mark().offset(x: width * 0.2, y: -(height ?? width) * 0.2) }
+        overlay(alignment: .topTrailing) { mark().offset(x: width * 0.25, y: -(height ?? width) * 0.25) }
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
     }
 }
@@ -146,9 +147,11 @@ struct SunkTile: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                 .background {
                     // Weiß und ohne Farbe, das Zeichen in hellem Grau (Stefan, 26.12.2026, 22:14: „gar nicht färben").
-                    // Seit 22:39 ganz zu sehen, kleiner und leiser: das Zeichen sitzt mit gleichem Abstand oben rechts, nie hinter der Schrift.
-                    SunkIcon(name: icon, size: sub == nil ? 50 : 42).opacity(0.86)
-                        .padding(14).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    // Seit 22:58 wieder groß und zu einem Viertel oben rechts draußen. Es endet immer über der Schrift.
+                    GeometryReader { g in
+                        let size = min(108, max(64, (g.size.height - (sub == nil ? 40 : 58)) / 0.75))
+                        Color.clear.cutMark(size, radius: 24) { SunkIcon(name: icon, size: size) }
+                    }
                 }
                 .cardGround(24)
                 .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))

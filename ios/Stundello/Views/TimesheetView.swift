@@ -105,7 +105,7 @@ struct TimesheetView: View {
                     if loadingPDF { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "arrow.down.doc").font(.mark(15, .semibold)) }
                     Text(T("PDF laden")).font(.pt(17, .semibold))
                 }
-                .foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
+                .foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.calm, in: Capsule())
             }
             .disabled(loadingPDF)
         }

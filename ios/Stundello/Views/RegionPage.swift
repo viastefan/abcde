@@ -35,7 +35,7 @@ struct RegionPage: View {
                             }
                             .frame(maxWidth: .infinity).padding(.vertical, 18).padding(.horizontal, 4)
                             .cardGround(26)
-                            .overlay { if on { RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Palette.action, lineWidth: 2.5) } }
+                            .overlay { if on { RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Palette.calm, lineWidth: 2.5) } }
                         }
                         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                     }
@@ -50,7 +50,7 @@ struct RegionPage: View {
                                 Text(s.name).font(.pt(16, .semibold)).lineLimit(1).fixedSize()
                                     .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                                     .padding(.horizontal, 16).frame(minHeight: 44)
-                                    .background { if on { Capsule().fill(Palette.action) } else { Capsule().fill(Palette.surface).overlay { Capsule().strokeBorder(Palette.edge, lineWidth: 0.8) } } }
+                                    .background { if on { Capsule().fill(Palette.calm) } else { Capsule().fill(Palette.surface).overlay { Capsule().strokeBorder(Palette.edge, lineWidth: 0.8) } } }
                                     .contentShape(Capsule())
                             }
                             .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])

@@ -53,41 +53,46 @@ enum Palette {
     // Marine als Grund, Blätter eine Stufe heller.
     /// 26.12.2026, 11:16 (Stefan: „unseren Lightmode komplett überarbeiten, wie bei Cursor 1:1"): aus dem Vorbild gemessen.
     /// Neutraler Grund F7F7F7, weiße Karten mit Haarlinie EDEDED, Schrift 141414, Nebentext 6F6F6F. Kein Sand, kein Creme mehr.
-    static let paper = Color(light: 0xF7F7F7, lightSheet: 0xFFFFFF, dark: 0x03060E, darkSheet: 0x101828)
+    static let paper = Color(light: 0xF7F7F7, lightSheet: 0xFFFFFF, dark: 0x050607, darkSheet: 0x121417)
     /// Der Grund der Seiten auch in einem Fenster, für die Anmeldung.
-    static let page = Color(light: 0xF7F7F7, lightSheet: 0xF7F7F7, dark: 0x03060E, darkSheet: 0x101828)
+    static let page = Color(light: 0xF7F7F7, lightSheet: 0xF7F7F7, dark: 0x050607, darkSheet: 0x121417)
     /// Helles Mint des Neustart-Schilds (erst Limette, die war zu giftig), die zweite Akzentfarbe der Website (`--akz2`, Stefan 25.12.2026). Sparsam: Schilder wie „Ultra", sonst nirgends.
-    static let lime = Color(hex: 0x3F6FAE)
+    static let lime = Color(hex: 0x4B9BF0)
     /// Schrift auf Limette.
     static let limeInk = Color(hex: 0xFFFFFF)
     /// Karten und Blasen.
-    static let surface = Color(light: 0xFFFFFF, lightSheet: 0xF5F5F5, dark: 0x121B2E, darkSheet: 0x1E2940)
+    static let surface = Color(light: 0xFFFFFF, lightSheet: 0xF5F5F5, dark: 0x131518, darkSheet: 0x1C1F23)
     /// Liegt auf einer Karte: gewählte Schiene, Kachel in der Karte.
-    static let lift = Color(light: 0xFFFFFF, lightSheet: 0xFFFFFF, dark: 0x1C2742, darkSheet: 0x29354F)
+    static let lift = Color(light: 0xFFFFFF, lightSheet: 0xFFFFFF, dark: 0x22252A, darkSheet: 0x2C3036)
     /// Ruhige Zweitfläche: Felder, Kapseln, Nebentasten.
-    static let fill = Color(light: 0xF2F2F2, lightSheet: 0xF0F0F0, dark: 0x18223A, darkSheet: 0x25304A)
+    static let fill = Color(light: 0xF2F2F2, lightSheet: 0xF0F0F0, dark: 0x1C1F23, darkSheet: 0x262A2F)
     /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).
-    static let ink = Color(light: 0x141414, dark: 0xF1F3F8)
+    static let ink = Color(light: 0x141414, dark: 0xF4F5F6)
     // Dezenteres, helleres Grau (Stefan, 15.12.2026).
-    static let soft = Color(light: 0x666666, dark: 0xB3BACC)
-    static let faint = Color(light: 0x8A8A8A, dark: 0x8A91A6)
+    static let soft = Color(light: 0x666666, dark: 0xB4B7BD)
+    static let faint = Color(light: 0x8A8A8A, dark: 0x8B8F96)
     /// Stundello-Blau; im Dunkeln die Kornblume, damit Text lesbar bleibt.
-    static let primary = Color(light: 0x141414, dark: 0xF1F3F8)
+    static let primary = Color(light: 0x141414, dark: 0xF4F5F6)
     /// Kornblume als Fläche.
-    static let field = Color(light: 0xF2F2F2, lightSheet: 0xF0F0F0, dark: 0x161F35, darkSheet: 0x232E47)
+    static let field = Color(light: 0xF2F2F2, lightSheet: 0xF0F0F0, dark: 0x181B1F, darkSheet: 0x24282D)
     /// Leise blaue Tönung (eigene Chat-Blase, gewählte Kapsel).
     static var fieldSoft: Color { Color(light: Accent.now.bubbleLight, dark: Accent.now.bubbleDark) }
     /// Die Farbe der App, wählbar in „Mehr" (Accent.swift): läuft, im Einsatz, erledigt.
-    static var live: Color { Accent.now.live }
-    /// Links und winzige Punkte: Blau, überall gleich; Orange gibt es nicht mehr (Stefan, 16.12.2026), nie an Zeichen oder Flächen.
-    static var link: Color { Accent.hex == Accent.linkBlue ? Color(light: 0x2B4A78, dark: 0x91ADD8) : live }
+    static var live: Color { plain ? calm : Accent.now.live }
+    /// Nicht gewählte Zeichen der Leiste unten: ruhiges Grau.
+    static let tabMark = Color(light: 0x83888F, dark: 0x8E939B)
+    /// Gewählt, gezählt, erledigt, Fortschritt: festes Hellblau mit weißer Schrift, nie das dunkle Grau (Stefan, 26.12.2026, 23:02).
+    /// Auch die Haupttasten: das alte Dunkelblau gibt es nicht mehr (23:06: „keine blauen solche Buttons mehr").
+    static var calm: Color { plain ? Color(light: 0x4B9BF0, dark: 0x4B93E2) : Accent.now.live }
+    /// Links und winzige Punkte: dunkles Grau (seit 26.12.2026, 22:51); Orange gibt es nicht mehr (Stefan, 16.12.2026), nie an Zeichen oder Flächen.
+    static var link: Color { Accent.hex == Accent.linkBlue ? Color(light: 0x3C4149, dark: 0xD5D8DC) : live }
     /// Eingeschaltete Schalter: im Dunkeln etwas grauer, sonst verschwindet der weiße Knopf.
-    static var switchOn: Color { plain ? Color(light: 0x3E6BAD, dark: 0x3E6BAD) : live }
+    static var switchOn: Color { plain ? calm : live }
     /// Haupttasten: Hellblau der Website mit weißer Schrift (26.12.2026). Wer selbst eine Farbe wählt, bekommt sie auch auf den Tasten.
-    static var action: Color { plain ? Color(hex: 0x3F6FAE) : live }
+    static var action: Color { plain ? calm : live }
     /// Senden-Taste in Eingabefeldern (Stefan, 26.12.2026: „Absende-Button ganz einfärben, wenn etwas eingegeben"):
     /// leer bleibt sie still, mit Text wird sie voll in der kräftigen Farbe der App gefüllt.
-    static var send: Color { plain ? Color(light: 0x3F6FAE, dark: 0x91ADD8) : live }
+    static var send: Color { plain ? calm : live }
     static var sendGlyph: Color { Color(light: 0xFFFFFF, dark: 0x0A132A) }
     /// Haupttasten als weiße Kapsel wie „Demo ansehen" auf dem ersten Bildschirm (Stefan, 26.12.2026, 06:26:
     /// „Buttons eher weiß machen"): hell weiß, nur eine hauchfeine Kante statt eines weichen Schattens (26.12.2026, 08:01), dunkel die angehobene Fläche. Die Schrift
@@ -104,9 +109,9 @@ enum Palette {
     static var isPlain: Bool { plain }
     private static var plain: Bool { Accent.hexIsPlain(Accent.hex) }
     /// Schicht ohne Objekt: fast schwarz statt orange (Stefan, 16.12.2026). Objekte behalten ihre eigene Farbe.
-    static var noSite: Color { plain ? Color(hex: 0x2C4A6E) : Color(hex: Accent.now.light) }
+    static var noSite: Color { plain ? Color(hex: 0x4A4F57) : Color(hex: Accent.now.light) }
     /// „Keine Schicht geplant": hell weiß, dunkel dunkel.
-    static let quietCard = Color(light: 0xFAFAFA, dark: 0x0C1731)
+    static let quietCard = Color(light: 0xFAFAFA, dark: 0x0D0F11)
     /// Große Karten mit weißer Schrift.
     static var hero: LinearGradient { Accent.now.gradient }
     /// Wartet, ungelesen: Blau. Gelb gibt es nur noch als Licht in den Fenstern der Objekte (Stefan, 16.12.2026).
@@ -114,13 +119,13 @@ enum Palette {
     /// Dezente Tönungen für Karten (15.12.2026, mehr Farbe): Kupfer-Creme für Schicht und Live,
     /// Sand-Gelb für Aufgaben, kühles Stein-Blau für Team und Plan, Salbei für Erledigtes.
     static var tintCopper: Color { Color(light: Accent.now.tintLight, dark: Accent.now.tintDark) }
-    static let tintSand = Color(light: 0xFAFAFA, dark: 0x0C1731)
-    static let tintStone = Color(light: 0xF2F2F2, dark: 0x101A33)
-    static let tintSage = Color(light: 0xF2F2F2, dark: 0x101A33)
+    static let tintSand = Color(light: 0xFAFAFA, dark: 0x0D0F11)
+    static let tintStone = Color(light: 0xF2F2F2, dark: 0x121417)
+    static let tintSage = Color(light: 0xF2F2F2, dark: 0x121417)
     /// Löschen und Fehler.
     static let danger = Color(light: 0xC62020, dark: 0xF28B82)
     /// Start-Taste: hell Stundello-Blau (nie schwarz), dunkel hell.
-    static let startKey = Color(hex: 0x3F6FAE)
+    static let startKey = Color(hex: 0x4B9BF0)
     static let startGlyph = Color(hex: 0xFFFFFF)
 }
 
@@ -138,7 +143,7 @@ extension Palette {
 enum Spark {
     static let orange = Color(light: 0xD9622B, dark: 0xE08A5E), amber = Color(light: 0xC58A2B, dark: 0xD9AE66)
     static let blue = Color(light: 0x3F7EE7, dark: 0x7FA9EE), pink = Color(light: 0xCB3E8B, dark: 0xDC7FB0)
-    static let violet = Color(light: 0x7A63D1, dark: 0xA594E3), teal = Color(light: 0x2C8C99, dark: 0x6BB8C2), slate = Color(light: 0x3F6FAE, dark: 0x91ADD8)
+    static let violet = Color(light: 0x7A63D1, dark: 0xA594E3), teal = Color(light: 0x2C8C99, dark: 0x6BB8C2), slate = Color(light: 0x4B9BF0, dark: 0x91ADD8)
 }
 
 extension View {

@@ -146,30 +146,25 @@ struct ConversationCard: View {
         return Calendar.current.isDateInToday(d) ? Fmt.time(d) : Calendar.current.isDateInYesterday(d) ? T("Gestern") : Fmt.dayShort(d)
     }
 
-    /// Ungelesen: blau, bei Objekt-Chats in der gewählten Objektfarbe.
-    private var dotColor: Color {
-        if let site = convo.person.site, !site.isEmpty { return SiteIconStore.shared.color(for: site) }
-        return Palette.link
-    }
-
     var body: some View {
         let new = convo.unread ?? 0
         return HStack(spacing: 14) {
             ChatFace(person: convo.person, size: 54).frame(width: 54, height: 54)
             VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(convo.person.displayName).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    Spacer(minLength: 4)
-                    if let at = when { Text(at).font(.pt(14, .medium)).foregroundStyle(new > 0 ? Palette.ink : Palette.faint).lineLimit(1).fixedSize() }
-                }
-                HStack(alignment: .top, spacing: 8) {
-                    Text(preview).font(Typo.small).foregroundStyle(new > 0 ? Palette.ink : Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
-                    Spacer(minLength: 0)
+                Text(convo.person.displayName).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                Text(preview).font(Typo.small).foregroundStyle(new > 0 ? Palette.ink : Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
+            }
+            Spacer(minLength: 0)
+            // Eigene Spalte rechts: Uhrzeit leise, darunter mittig die Zahl in Hellblau (Stefan, 26.12.2026, 23:08).
+            if when != nil || new > 0 {
+                VStack(spacing: 6) {
+                    if let at = when { Text(at).font(.pt(14, .medium)).foregroundStyle(Palette.faint).lineLimit(1) }
                     if new > 0 {
-                        Text(verbatim: "\(new)").font(.fixed(13, .bold)).foregroundStyle(.white).padding(.horizontal, 7).frame(minWidth: 22, minHeight: 22)
-                            .background(dotColor.gradient, in: Capsule()).accessibilityLabel(T("%d ungelesen", new))
+                        Text(verbatim: new > 99 ? "99+" : "\(new)").font(.fixed(14, .bold)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 7).frame(minWidth: 25, minHeight: 25)
+                            .background(Palette.calm, in: Capsule()).contentTransition(.numericText()).accessibilityLabel(T("%d ungelesen", new))
                     }
                 }
+                .fixedSize()
             }
         }
         .padding(.horizontal, 14).padding(.vertical, 13)
@@ -637,7 +632,7 @@ struct AnnouncementsRow: View {
             Spacer(minLength: 56)
             if data.unread > 0 {
                 Text(verbatim: "\(data.unread)").font(.fixed(15, .bold)).foregroundStyle(Palette.startGlyph)
-                    .padding(.horizontal, 9).frame(minWidth: 28, minHeight: 28).background(Palette.action, in: Capsule())
+                    .padding(.horizontal, 9).frame(minWidth: 28, minHeight: 28).background(Palette.calm, in: Capsule())
                     .accessibilityLabel(T("%d ungelesen", data.unread))
             }
         }
@@ -645,7 +640,7 @@ struct AnnouncementsRow: View {
         .padding(18).frame(maxWidth: .infinity, minHeight: 82, alignment: .leading)
         .background {
             SunkGround(radius: 26).cutMark(88, radius: 26) {
-                Image(systemName: "megaphone.fill").font(.fixed(70, .bold)).foregroundStyle(Palette.ink.opacity(0.06)).frame(width: 88, height: 88)
+                SunkIcon(name: "sf:megaphone.fill", size: 88)
             }
         }
         .contentShape(Rectangle())

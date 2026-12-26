@@ -110,7 +110,7 @@ struct CorrectionSheet: View {
                         .font(Typo.strong).foregroundStyle(timeOK ? Palette.ink : Palette.danger)
                 }
                 .padding(.horizontal, 22).frame(minHeight: 56)
-                FormRow(id: "why", symbol: "i3d-chat", title: T("Grund"), value: reason.isEmpty ? T("Wählen") : reason, missing: reason.isEmpty, open: $open) {
+                FormRow(id: "why", symbol: "i3d-chat", title: T("Grund"), value: reason, missing: reason.isEmpty, open: $open) {
                     VStack(alignment: .leading, spacing: 10) {
                         WrapRow(spacing: 8) { ForEach(reasons, id: \.self) { r in PickChip(r, on: reason == r) { reason = r } } }
                         TextField(T("Eigener Grund"), text: $reason, axis: .vertical).lineLimit(1...3).fieldStyle()

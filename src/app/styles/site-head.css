@@ -2227,7 +2227,6 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 @media (max-width: 639px) { .site-scope .site-bar p { font-size: 11.5px !important; } .site-scope .site-bar-ic { display: none; } }
 
 /* Website (Stefan, 16.12.2026): kein Orange. Die verformte Nello-Iris ist auf der Website grau/weiss, der Schein dahinter neutral. */
-.site-scope .iris-cv, .site-keep .iris-cv { filter: grayscale(1) contrast(1.15); }
 .site-scope .kih-bg, .kih-bg { background: radial-gradient(60% 50% at 50% 34%, color-mix(in srgb, #fff 9%, transparent), transparent 70%), radial-gradient(40% 40% at 20% 70%, rgba(10,21,44,.3), transparent 70%), radial-gradient(40% 40% at 82% 64%, rgba(10,19,41,.25), transparent 70%) !important; animation: none !important; }
 
 /* Abschnittsabstaende (Stefan, 16.12.2026): ueberall gleich und deutlich kleiner. Ein Wert fuer alle Abschnitte der Startseite. */

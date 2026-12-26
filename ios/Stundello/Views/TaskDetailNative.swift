@@ -254,11 +254,11 @@ struct TaskTimeline: View {
                 HStack(alignment: .top, spacing: 14) {
                     VStack(spacing: 0) {
                         ZStack {
-                            Circle().fill(s.done ? Palette.action : Palette.fill)
+                            Circle().fill(s.done ? Palette.calm : Palette.fill)
                             if s.done { Image(systemName: "checkmark").font(.mark(10, .heavy)).foregroundStyle(Palette.startGlyph) }
                         }
                         .frame(width: 24, height: 24)
-                        if i < steps.count - 1 { Capsule().fill(steps[i + 1].done ? Palette.action.opacity(0.5) : Palette.fill).frame(width: 3, height: 22).padding(.vertical, 3) }
+                        if i < steps.count - 1 { Capsule().fill(steps[i + 1].done ? Palette.calm.opacity(0.5) : Palette.fill).frame(width: 3, height: 22).padding(.vertical, 3) }
                     }
                     VStack(alignment: .leading, spacing: 0) {
                         Text(s.title).font(.pt(15, .semibold)).foregroundStyle(s.done ? Palette.ink : Palette.soft)

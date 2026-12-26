@@ -71,7 +71,7 @@ struct AvenImportArt: View {
             .cardGround(22)
             .overlay(alignment: .topTrailing) {
                 Image(systemName: "checkmark").font(.mark(10, .heavy)).foregroundStyle(Palette.startGlyph)
-                    .frame(width: 22, height: 22).background(Palette.action, in: Circle()).offset(x: 6, y: -6).scaleEffect(tick)
+                    .frame(width: 22, height: 22).background(Palette.calm, in: Circle()).offset(x: 6, y: -6).scaleEffect(tick)
             }
             .scaleEffect(0.25 + 0.75 * out)
             .opacity(ease(out / 0.5) * (1 - leave))

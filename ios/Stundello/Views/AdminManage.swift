@@ -51,7 +51,7 @@ struct SiteEditorSheet: View {
 
     private var kindNow: SiteIconKind { SiteIconKind.by(icon) ?? SiteIconKind.guess(name) }
     private var serviceText: String {
-        if services.isEmpty { return T("Wählen") }
+        if services.isEmpty { return "" }
         if services.count > 1 { return T("%d gewählt", services.count) }
         return options?.services?.items.first { $0.id == services[0].id }?.name ?? T("1 gewählt")
     }
@@ -120,9 +120,9 @@ struct SiteEditorSheet: View {
                     Button { Haptics.tap(); looking = true } label: {
                         SiteBadgePreview(kind: kindNow, color: color)
                             .overlay(alignment: .bottomTrailing) {
-                                Image(systemName: "pencil").font(.mark(10, .heavy)).foregroundStyle(Palette.startGlyph)
-                                    .frame(width: 22, height: 22).background(Palette.action, in: Circle())
-                                    .overlay(Circle().stroke(Palette.surface, lineWidth: 2.5).padding(-1)).offset(x: 6, y: 6)
+                                Image(systemName: "pencil").font(.mark(11, .bold)).foregroundStyle(Palette.ink)
+                                    .frame(width: 24, height: 24).background(Palette.lift, in: Circle())
+                                    .shadow(color: .black.opacity(0.12), radius: 3, y: 1).offset(x: 6, y: 6)
                             }
                     }
                     .buttonStyle(PressStyle()).accessibilityLabel(T("Zeichen und Farbe"))
@@ -169,11 +169,11 @@ struct SiteEditorSheet: View {
 
     private func quick(_ title: String, _ symbol: String?, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); withAnimation(.schifta) { go() } } label: {
-            // Klar sichtbar (Stefan, 26.12.2026: „kaum sichtbar"): helle Kapsel mit feiner Linie, Zeichen in Blau davor,
+            // Klar sichtbar (Stefan, 26.12.2026: „kaum sichtbar"): helle Kapsel mit feiner Linie, Zeichen in Tinte davor,
             // niedrig gehalten. Vorher sandfarben auf Sand, das ging im Blatt unter.
             HStack(spacing: 8) {
                 // Nello trägt immer sein eigenes Zeichen, nie einen Stern (Stefan, 26.12.2026, 12:04).
-                if let symbol { Image(systemName: symbol).font(.mark(15, .semibold)).foregroundStyle(Palette.link) }
+                if let symbol { Image(systemName: symbol).font(.mark(15, .semibold)).foregroundStyle(Palette.ink) }
                 else { AvenIris(size: 24).allowsHitTesting(false).frame(width: 24, height: 24) }
                 Text(title).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(Palette.ink)
             }
@@ -578,7 +578,7 @@ struct FloatingFaces: View {
 
     private func newcomer(_ core: CGFloat) -> some View {
         ZStack {
-            Circle().fill(Palette.action)
+            Circle().fill(Palette.calm)
             if done { Image(systemName: "checkmark").font(.mark(34, .heavy)).foregroundStyle(Palette.startGlyph).transition(.scale.combined(with: .opacity)) }
             else { Text(initials).font(.pt(32, .heavy)).foregroundStyle(Palette.startGlyph).contentTransition(.numericText()) }
         }
@@ -680,7 +680,7 @@ struct PayrollAdminView: View {
                         Button { month = m; Task { await load() } } label: {
                             Text(label(m)).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                                 .padding(.horizontal, 16).padding(.vertical, 10)
-                                .background(on ? Palette.action : Palette.surface, in: Capsule())
+                                .background(on ? Palette.calm : Palette.surface, in: Capsule())
                         }.buttonStyle(PressStyle())
                     }
                 }
@@ -782,7 +782,7 @@ struct PayrollAdminView: View {
     private func action(_ t: String, filled: Bool, _ run: @escaping () -> Void) -> some View {
         Button(action: run) {
             Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.startGlyph : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 44).background(filled ? Palette.action : Palette.fill, in: Capsule())
+                .frame(maxWidth: .infinity, minHeight: 44).background(filled ? Palette.calm : Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle()).disabled(busy != nil)
     }
 
@@ -825,9 +825,8 @@ struct SiteBadgePreview: View {
     let kind: SiteIconKind
     var color: UInt32 = 0
     var body: some View {
-        Image(systemName: kind.symbol).font(.mark(22, .bold)).foregroundStyle(.white)
-            .frame(width: 54, height: 54)
-            .background(Color(hex: color == 0 ? kind.color : color), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        // Ruhig wie jede andere Kachel. Eine selbst gewählte Farbe trägt das Zeichen, nie die Fläche.
+        ToneTile(size: 54, mark: color == 0 ? Palette.ink : Color(hex: color), ground: Palette.lift) { Image(systemName: kind.symbol).font(.mark(22, .bold)) }
             .animation(.schifta, value: kind.id)
     }
 }

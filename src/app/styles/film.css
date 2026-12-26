@@ -398,3 +398,61 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .sb-page .sd-main, & .sd-main { flex-shrink: 0; min-height: 44px !important; }
   & :is(.nb-read h3, h3) + p.text-ink { margin-top: 10px; }
 }
+
+/* ── Nellos Kugel (Stefan, 26.12.2026, 22:25), components/Iris.tsx. Bis sie gezeichnet ist (oder ohne WebGL) steht ein ruhiger Verlauf. ── */
+.nello-orb { position: relative; display: inline-block; flex: none; }
+.nello-orb::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 32% 26%, #fff 0 34%, #f6eedf 58%, #cddcf5 82%, #b4c1d6); transition: opacity .3s; }
+.nello-orb.is-on::before { opacity: 0; }
+.nello-orb > .iris-cv { position: absolute; left: 50%; top: 50%; width: 130%; height: 130%; max-width: none; transform: translate(-50%, -50%); pointer-events: none; filter: none !important; }
+
+/* ── Nellos Antworten (Stefan, 26.12.2026, 22:32), components/NelloAnswer.tsx: frei auf der Seite, darunter eine Karte mit echten Daten. ── */
+html:not(#_):not(#__):not(#___):not(#____) {
+  & .aik-msg.is-ai { width: 100%; max-width: 100%; padding: 0; background: none !important; box-shadow: none !important; color: var(--color-ink); white-space: normal; font-weight: 500; font-size: 17px; }
+  & .aik-msg.is-ai > p { white-space: pre-wrap; } & .nr-off { opacity: 0; }
+  & .aik-msg.is-me { background: #3f6fae !important; color: #fff !important; }
+  & .ns { display: grid; gap: 2px; margin-top: 12px; padding: 6px; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .06); animation: ns-in .45s cubic-bezier(.32,.72,0,1) backwards .1s; }
+  &.dark .ns { background: #17223a; box-shadow: none; }
+  & .ns li { list-style: none; min-width: 0; }
+  & .ns li > button, & .ns-row { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; min-height: 56px; padding: 8px 12px 8px 8px; border-radius: 17px; text-align: left; }
+  & .ns li > button:hover { background: rgb(0 0 0 / .035); } &.dark .ns li > button:hover { background: rgb(255 255 255 / .06); }
+  & .ns li > button:active { transform: scale(.985); }
+  & .ns-t { flex: 1; min-width: 0; display: grid; }
+  & .ns-t b { overflow: hidden; font-size: 16px; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  & .ns-t small { display: flex; gap: 8px; min-width: 0; font-size: 14px; font-weight: 500; line-height: 1.35; white-space: nowrap; color: var(--color-soft); }
+  & .ns-t small span { overflow: hidden; text-overflow: ellipsis; } & .ns-t small span + span { flex: none; }
+  & .ns-t .is-late { color: var(--color-danger); }
+  & .ns em { flex: none; font-size: 14.5px; font-weight: 600; font-style: normal; font-variant-numeric: tabular-nums; color: var(--color-ink); }
+  & .ns li > button em { color: var(--color-soft); font-weight: 500; }
+  & .ns-more { padding: 6px 12px 8px; font-size: 14px; font-weight: 500; color: var(--color-soft); }
+  & .ns-shift { padding: 8px 8px 16px; } & .ns-shift strong { padding: 2px 10px 0; font-size: 30px; font-weight: 700; letter-spacing: -.035em; line-height: 1.1; }
+  & .ns-dots { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: end; gap: 0; height: 124px; padding: 14px 14px 12px; }
+  & .ns-dots > span { display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start; height: 100%; }
+  & .ns-dots i { flex: none; width: 74%; aspect-ratio: 1; margin-top: 26%; border-radius: 50%; background: #3f6fae; animation: ns-dot .5s cubic-bezier(.22,1,.36,1) backwards; }
+  &.dark .ns-dots i { background: #7fa3d6; } & .ns-dots i.is-0 { background: color-mix(in srgb, var(--color-ink) 9%, transparent); animation: none; }
+  & .nw { display: flex; align-items: baseline; gap: 8px; font-size: 17px; font-weight: 600; }
+  & .nw span { color: transparent; background: linear-gradient(90deg, var(--color-faint) 35%, var(--color-ink) 50%, var(--color-faint) 65%) 100% 0 / 280% 100%; -webkit-background-clip: text; background-clip: text; animation: nw-shine 1.6s linear infinite; }
+  & .nw em { font-size: 14px; font-weight: 500; font-style: normal; font-variant-numeric: tabular-nums; color: var(--color-soft); }
+  & .nb { margin-top: 8px; margin-left: -9px; } & .nb-k { display: flex; gap: 0; }
+  & .nb-k button { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--color-soft); transition: color .2s, transform .2s; }
+  & .nb-k button:hover { color: var(--color-ink); } & .nb-k button:active { transform: scale(.88); } & .nb-k button:disabled { opacity: .35; }
+  & .nb-eq { display: flex; align-items: center; gap: 2.5px; height: 16px; } & .nb-eq i { width: 3px; height: 100%; border-radius: 2px; background: #3f6fae; animation: nb-eq .8s ease-in-out infinite alternate; } & .nb-eq i:nth-child(2) { animation-delay: -.4s; } & .nb-eq i:nth-child(3) { animation-delay: -.65s; }
+  & .nb-why { display: grid; gap: 8px; margin: 6px 0 0 9px; } & .nb-why b { font-size: 15px; font-weight: 600; } & .nb-why span { display: flex; flex-wrap: wrap; gap: 6px; }
+  & .nb-why button { height: 36px; padding: 0 14px; border-radius: 99px; font-size: 14.5px; font-weight: 550; background: var(--color-fill); }
+  & .nb-ok { margin: 4px 0 0 9px; font-size: 14.5px; font-weight: 500; color: var(--color-soft); }
+  & .nd { display: grid; gap: 8px; } & .nd li { display: flex; gap: 10px; font-size: 16.5px; font-weight: 550; line-height: 1.35; } & .nd svg { flex: none; margin-top: 2px; color: #34a853; }
+  & .np { margin-top: 16px; padding: 18px; border-radius: 26px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .06); animation: ns-in .45s cubic-bezier(.32,.72,0,1) backwards; } &.dark .np { background: #17223a; box-shadow: none; }
+  & .np h3 { font-size: 19px; font-weight: 650; letter-spacing: -.025em; } & .np ul { display: grid; gap: 12px; margin: 14px 0 18px; }
+  & .np li { display: flex; gap: 12px; font-size: 16px; font-weight: 550; line-height: 1.35; } & .np li > i { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; font-size: 14px; font-weight: 600; font-style: normal; background: var(--color-fill); }
+  & .np small { display: block; margin-top: 4px; font-size: 14.5px; font-weight: 500; color: #a8590b; } &.dark .np small { color: #f2bd7c; }
+  & .np > div { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; } & .np > div button { min-height: 46px; padding: 0 14px; border-radius: 99px; font-size: 16px; font-weight: 600; background: var(--color-fill); } & .np > div .is-go { background: #3f6fae; color: #fff; } & .np > div button:disabled { opacity: .5; }
+  @media (prefers-reduced-motion: reduce) { & :is(.ns, .np, .ns-dots i, .nw span, .nb-eq i) { animation: none; } & .nw span { color: var(--color-soft); background: none; } }
+}
+@keyframes ns-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes ns-dot { from { opacity: 0; transform: translateY(-22px); } }
+@keyframes nw-shine { to { background-position: -40% 0; } }
+@keyframes nb-eq { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
+/* Feste Spalte am Rechner: „Neues Gespräch" nahm die ganze Höhe, das Gespräch blieb unsichtbar; und das Plus lag auf dem Schließen-Zeichen. */
+html:not(#_):not(#__):not(#___):not(#____) {
+  & .avd .aik > .aik-again { flex: 0 0 auto; align-self: flex-start; }
+  @media (min-width: 1024px) { &.aven-open .top-plus { visibility: hidden; } & .avd .aik.is-talk .aik-h2 { display: none; } & .avd .aik.is-talk .aik-log { margin-top: 14px; padding: 2px; } & .avd .aik.is-talk .aik-box { margin-top: 14px; } }
+}

@@ -71,7 +71,7 @@ struct ProfileCard<Actions: View>: View {
                 Text(shown).font(.pt(26, .bold)).tracking(-0.7).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.8)
                 if leads {
                     Image(systemName: "checkmark.seal.fill").font(.mark(18, .bold))
-                        .symbolRenderingMode(.palette).foregroundStyle(.white, Palette.action)
+                        .symbolRenderingMode(.palette).foregroundStyle(.white, Palette.calm)
                         .accessibilityLabel(T("Leitung"))
                 }
             }
@@ -146,7 +146,7 @@ struct ProfileCardKey: View {
         .padding(.horizontal, title == nil ? 0 : 14)
         .frame(maxWidth: title == nil ? nil : .infinity, minHeight: 46)
         .frame(minWidth: 46)
-        .background(title == nil ? Palette.fill : Palette.action, in: Capsule())
+        .background(title == nil ? Palette.fill : Palette.calm, in: Capsule())
         .contentShape(Capsule())
     }
 }

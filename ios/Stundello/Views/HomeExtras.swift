@@ -143,11 +143,8 @@ struct NewsStrip: View {
     private func color(_ t: Tone) -> Color {
         switch t {
         case .urgent: return Color(hex: 0xD93A2B)
-        // Nur Markentöne (17.12.2026): Blau, Navy, Cyan. Rot bleibt allein dem Dringenden.
-        case .money, .plan: return Color(light: 0x264169, dark: 0x3C66A5)
-        case .team: return Color(light: 0x064588, dark: 0x3C66A5)
-        case .reward: return Color(light: 0x264169, dark: 0x3F6FAE)
-        case .general: return Color(light: 0x0A132A, dark: 0xB3BACC)
+        // Kein Blau mehr (Stefan, 26.12.2026, 22:51): Tinte auf Grau. Rot bleibt allein dem Dringenden.
+        default: return Palette.ink
         }
     }
 
@@ -302,20 +299,20 @@ struct NewsStrip: View {
             else if isChat(n) { ChatNews(note: n, count: p.all.count, close: { p.all.forEach { dismiss($0) } }) }
             else {
                 let t = tone(n)
-                row(symbol: symbol(t), tint: color(t), title: n.title ?? T("Nachricht"), text: n.body, urgent: t == .urgent) { dismiss(n) }
+                row(icon: t == .urgent ? nil : InboxView.icon(n.kind), symbol: symbol(t), tint: color(t), title: n.title ?? T("Nachricht"), text: n.body, urgent: t == .urgent) { dismiss(n) }
             }
         }
         .buttonStyle(PressStyle())
     }
 
-    private func row(symbol: String, tint: Color, title: String, text: String?, urgent: Bool, dismiss: (() -> Void)?) -> some View {
+    private func row(icon: String? = nil, symbol: String, tint: Color, title: String, text: String?, urgent: Bool, dismiss: (() -> Void)?) -> some View {
         // Derselbe Bau wie die Chat-Karte: Zeichen 44, eine Schriftgröße, das X immer oben rechts (Stefan, 26.12.2026, 20:56: „Gehen die X gleicher?").
         HStack(alignment: .center, spacing: 12) {
-            // Getöntes Feld statt voller Farbscheibe: ruhiger, das Zeichen trägt die Farbe.
-            Image(systemName: symbol)
-                .font(.mark(17, .bold)).foregroundStyle(tint)
-                .frame(width: 44, height: 44)
-                .background(tint.opacity(0.13), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            // Frei stehend, fein und ohne Fläche dahinter, wie unter „Mehr" (Stefan, 26.12.2026, 23:03).
+            Group {
+                if let icon { GlowIcon(name: icon, size: 44) } else { Image(systemName: symbol).font(.mark(20, .regular)).foregroundStyle(tint) }
+            }
+            .frame(width: 44, height: 44)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.pt(15, .semibold)).foregroundStyle(urgent ? tint : Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                 if let text, !text.isEmpty {
@@ -437,7 +434,7 @@ struct ChatNews: View {
                 .overlay(alignment: .bottomTrailing) {
                     if count > 1 {
                         Text("\(count)").font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 5).frame(minWidth: 20, minHeight: 20)
-                            .background(Palette.action, in: Capsule()).offset(x: 5, y: 3)
+                            .background(Palette.calm, in: Capsule()).offset(x: 5, y: 3)
                     }
                 }
             VStack(alignment: .leading, spacing: 3) {

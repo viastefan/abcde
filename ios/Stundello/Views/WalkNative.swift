@@ -127,7 +127,7 @@ struct WalkNativeView: View {
                                         SitePhotoBadge(name: s.name, size: 34)
                                         Text(s.name).font(.pt(15, .bold)).foregroundStyle(site == s.name ? Palette.startGlyph : Palette.ink)
                                     }
-                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 48).background(site == s.name ? Palette.action : Palette.fill, in: Capsule())
+                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 48).background(site == s.name ? Palette.calm : Palette.fill, in: Capsule())
                                 }
                                 .buttonStyle(PressStyle())
                             }
@@ -350,7 +350,7 @@ struct WalkLiveView: View {
                 if canAdd {
                     Button { add() } label: {
                         Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "arrow.up").font(.mark(20, .heavy)).foregroundStyle(Palette.startGlyph) } }
-                            .frame(width: 58, height: 58).background(Palette.action, in: Circle())
+                            .frame(width: 58, height: 58).background(Palette.calm, in: Circle())
                     }
                     .buttonStyle(PressStyle()).disabled(busy).accessibilityLabel(T("Punkt hinzufügen")).transition(.scale.combined(with: .opacity))
                 }
@@ -433,7 +433,7 @@ struct WalkPath: View {
                                 Text(r.name).font(.pt(15, .medium)).foregroundStyle(here ? Palette.startGlyph : done ? Palette.soft : Palette.ink).lineLimit(1).fixedSize()
                             }
                             .padding(.leading, 7).padding(.trailing, 13).frame(height: 38)
-                            .background(here ? Palette.action : Palette.fill, in: Capsule()).contentShape(Capsule())
+                            .background(here ? Palette.calm : Palette.fill, in: Capsule()).contentShape(Capsule())
                         }
                         .buttonStyle(PressStyle()).disabled(pick == nil).id(r.name)
                         .accessibilityLabel(r.name + ", " + T("Priorität %@", RoomPriority.letter(i)) + (done ? ", " + T("angesehen") : ""))
@@ -511,7 +511,7 @@ struct WalkReportSheet: View {
                                     ForEach(people) { p in
                                         Button { Haptics.select(); mail = p.email } label: {
                                             HStack(spacing: 8) { Avatar(name: p.name ?? p.email, size: 32, email: p.email); Text((p.name ?? p.email).components(separatedBy: " ").first ?? "").font(.pt(15, .bold)) }
-                                                .foregroundStyle(mail == p.email ? Palette.startGlyph : Palette.ink).padding(.leading, 6).padding(.trailing, 14).frame(height: 44).background(mail == p.email ? Palette.action : Palette.fill, in: Capsule())
+                                                .foregroundStyle(mail == p.email ? Palette.startGlyph : Palette.ink).padding(.leading, 6).padding(.trailing, 14).frame(height: 44).background(mail == p.email ? Palette.calm : Palette.fill, in: Capsule())
                                         }
                                         .buttonStyle(PressStyle())
                                     }
@@ -631,91 +631,21 @@ struct HouseScene: UIViewRepresentable {
         return m
     }
 
-    private static let W: Float = 2.9, H: Float = 2.2, D: Float = 1.9
+    private static let W: Float = 2.3, H: Float = 2.5, D: Float = 1.9
 
-    /// Ein Quader mit weicher Kante, gleich an seinem Platz.
-    @discardableResult
-    private func box(_ w: Float, _ h: Float, _ d: Float, _ r: CGFloat, _ m: SCNMaterial, _ x: Float, _ y: Float, _ z: Float, in parent: SCNNode) -> SCNNode {
-        let g = SCNBox(width: CGFloat(w), height: CGFloat(h), length: CGFloat(d), chamferRadius: min(r, CGFloat(min(w, h, d)) / 2))
-        g.chamferSegmentCount = r > 0.025 ? 5 : 2
-        g.materials = [m]
-        let n = SCNNode(geometry: g)
-        n.position = SCNVector3(x: x, y: y, z: z)
-        parent.addChildNode(n)
-        return n
-    }
-    private func tube(_ r: CGFloat, _ h: CGFloat, _ m: SCNMaterial, _ x: Float, _ y: Float, _ z: Float, in parent: SCNNode) {
-        let g = SCNCylinder(radius: r, height: h)
-        g.materials = [m]
-        let n = SCNNode(geometry: g)
-        n.position = SCNVector3(x: x, y: y, z: z)
-        parent.addChildNode(n)
-    }
-
-    /// Das Haus im Detail (Stefan, 26.12.2026, 09:57: „verfeinern"): Sockel, Gesims, Attika mit Aufbau, Fenster mit Rahmen,
-    /// Sprossen und Bank, Eingang mit Vordach und Stufe. Maße wie in `scripts/figuren/szene.html`, dort lässt es sich ansehen.
+    /// Genau die Figur „haus" aus `scripts/figuren` (Stefan, 26.12.2026, 22:54: „viel cleaner, weniger Einzelheiten"): ein glatter Körper mit
+    /// ausgeschnittenen Fenstern und Tür. Die Form liegt als Datensatz `haus-modell` bei (bauen.mjs mit MODELL=1): je Teil die Zahl der
+    /// Ecken, dann Ort und Richtung als ganze Zahlen. Farbe tragen allein Fenster, Tür und die Nadeln des Rundgangs.
     private func build() -> SCNNode {
         let node = SCNNode()
         let night = scheme == .dark
-        let W = Self.W, H = Self.H, D = Self.D
-        // Aus einem Guss in Weiß wie die übrigen Figuren (Stefan, 26.12.2026, 22:38: „weiß eingebettet"), nur Licht und Schatten zeichnen.
-        // Werte wie im Modus „weiss" von `scripts/figuren/szene.html`. Farbe tragen allein die Nadeln des Rundgangs.
-        func tone(_ light: UInt32, _ dark: UInt32) -> SCNMaterial { let m = material(UIColor(hex: night ? dark : light)); m.roughness.contents = 0.9; return m }
-        let wall = tone(0xF4F4F5, 0x34425F), trim = tone(0xFDFDFD, 0x43536F), dark = tone(0xE9EAEB, 0x2B3853), base = tone(0xEDEDEE, 0x2B3853)
-        let flat = tone(0xEDEDEE, 0x2B3853), glass = tone(0xE8E9EA, 0x26324B), lit = tone(0xF8F8F8, 0x3A4965)
-
-        box(W + 0.14, 0.16, D + 0.14, 0.05, base, 0, 0.08, 0, in: node)
-        box(W, H, D, 0.06, wall, 0, H / 2 + 0.04, 0, in: node)
-        box(W + 0.2, 0.12, D + 0.2, 0.05, trim, 0, H + 0.04, 0, in: node)
-        box(W + 0.1, 0.2, D + 0.1, 0.05, dark, 0, H + 0.18, 0, in: node)
-        box(W - 0.12, 0.06, D - 0.12, 0.02, flat, 0, H + 0.27, 0, in: node)
-        box(0.62, 0.3, 0.5, 0.05, trim, 0.72, H + 0.42, -0.2, in: node)
-        box(0.7, 0.05, 0.58, 0.02, dark, 0.72, H + 0.58, -0.2, in: node)
-        tube(0.055, 0.3, trim, -0.85, H + 0.4, 0.25, in: node)
-        tube(0.085, 0.05, dark, -0.85, H + 0.56, 0.25, in: node)
-        tube(0.055, 0.22, trim, -0.6, H + 0.36, 0.25, in: node)
-        tube(0.085, 0.05, dark, -0.6, H + 0.48, 0.25, in: node)
-
-        for side in 0..<4 {
-            let wide = side % 2 == 0, cols = wide ? 5 : 3
-            let span = wide ? W : D, depth = (wide ? D : W) / 2
-            let holder = SCNNode(), face = SCNNode()
-            holder.eulerAngles.y = Float(side) * .pi / 2
-            for y: Float in [0.79, 1.45] { box(span + 0.03, 0.035, 0.04, 0.012, trim, 0, y, depth, in: face) }
-            for row in 0..<3 {
-                // Vorne unten in der Mitte sitzt der Eingang.
-                for col in 0..<cols where !(side == 0 && row == 0 && col == 2) {
-                    let x = (Float(col) + 0.5) / Float(cols) * span - span / 2, y = 0.5 + Float(row) * 0.66
-                    let on = (row * 5 + col * 3 + side) % 4 == 0
-                    box(0.36, 0.46, 0.05, 0.02, trim, x, y, depth + 0.012, in: face)
-                    box(0.28, 0.38, 0.05, 0.012, on ? lit : glass, x, y, depth + 0.022, in: face)
-                    box(0.28, 0.022, 0.03, 0.008, trim, x, y + 0.03, depth + 0.045, in: face)
-                    box(0.022, 0.38, 0.03, 0.008, trim, x, y, depth + 0.045, in: face)
-                    box(0.42, 0.045, 0.1, 0.015, trim, x, y - 0.25, depth + 0.035, in: face)
-                }
-            }
-            // Die vielen kleinen Teile je Seite werden zu einem: das Drehen bleibt flüssig.
-            holder.addChildNode(face.flattenedClone())
-            node.addChildNode(holder)
-        }
-
-        let front = D / 2
-        box(0.56, 0.66, 0.06, 0.03, trim, 0, 0.42, front + 0.015, in: node)
-        for x: Float in [-0.12, 0.12] {
-            box(0.21, 0.55, 0.05, 0.015, dark, x, 0.4, front + 0.035, in: node)
-            box(0.13, 0.3, 0.03, 0.01, lit, x, 0.46, front + 0.056, in: node)
-        }
-        box(0.86, 0.07, 0.42, 0.03, dark, 0, 0.82, front + 0.18, in: node)
-        box(0.74, 0.07, 0.4, 0.03, trim, 0, 0.035, front + 0.2, in: node)
-        let leaf = tone(0xF4F4F5, 0x34425F)
-        let bushes: [(Float, Float, Float)] = [(-1.1, 0.32, 0.2), (-0.8, 0.38, 0.14), (1.12, 0.32, 0.18), (0.84, 0.4, 0.13)]
-        for (x, z, r) in bushes {
-            let ball = SCNSphere(radius: CGFloat(r))
-            ball.segmentCount = 32
-            ball.materials = [leaf]
-            let n = SCNNode(geometry: ball)
-            n.position = SCNVector3(x: x, y: r * 0.82, z: front + z)
-            node.addChildNode(n)
+        func tone(_ light: UInt32, _ dark: UInt32) -> SCNMaterial { let m = material(UIColor(hex: night ? dark : light)); m.roughness.contents = 0.62; return m }
+        let tones = [tone(0xE6E8EC, 0x435472), tone(0x9CCBFA, 0x4F93DC), tone(0xF0E0BF, 0xC9B48C)]
+        for (i, part) in Self.parts.enumerated() where i < tones.count {
+            let g = SCNGeometry(sources: [SCNGeometrySource(vertices: part.spots), SCNGeometrySource(normals: part.normals)],
+                                elements: [SCNGeometryElement(indices: Array(0..<Int32(part.spots.count)), primitiveType: .triangles)])
+            g.materials = [tones[i]]
+            node.addChildNode(SCNNode(geometry: g))
         }
 
         // Kein Podest mehr (Stefan, 26.12.2026, 12:18): ein weicher Schatten setzt das Haus direkt in die Seite.
@@ -732,6 +662,26 @@ struct HouseScene: UIViewRepresentable {
         node.addChildNode(ground)
         return node
     }
+
+    private struct Part { var spots: [SCNVector3]; var normals: [SCNVector3] }
+    /// Einmal gelesen, für jedes Haus genutzt.
+    private static let parts: [Part] = {
+        guard let data = NSDataAsset(name: "haus-modell")?.data else { return [] }
+        var out: [Part] = [], at = 0
+        while at + 4 <= data.count {
+            let n = Int(data.subdata(in: at..<at + 4).withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }); at += 4
+            guard n > 0, at + n * 12 <= data.count else { break }
+            let v = data.subdata(in: at..<at + n * 12).withUnsafeBytes { Array($0.bindMemory(to: Int16.self)) }; at += n * 12
+            var p = Part(spots: [], normals: [])
+            for i in 0..<n {
+                let k = i * 6
+                p.spots.append(SCNVector3(x: Float(v[k]) / 8000, y: Float(v[k + 1]) / 8000, z: Float(v[k + 2]) / 8000))
+                p.normals.append(SCNVector3(x: Float(v[k + 3]) / 32000, y: Float(v[k + 4]) / 32000, z: Float(v[k + 5]) / 32000))
+            }
+            out.append(p)
+        }
+        return out
+    }()
 
     private static func shadow(_ night: Bool) -> UIImage {
         let side: CGFloat = 256, c = CGPoint(x: side / 2, y: side / 2)

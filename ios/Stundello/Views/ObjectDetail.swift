@@ -591,7 +591,7 @@ struct ObjectDetailView: View {
                 }
                 .foregroundStyle(today ? Palette.startGlyph : Palette.ink)
                 .frame(width: 52, height: 54)
-                .background(today ? Palette.action : Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(today ? Palette.calm : Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 VStack(alignment: .leading, spacing: 1) {
                     Text([from, to].compactMap { $0 }.joined(separator: "–")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
                     Text([who?.display, moment(date, from, to)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
@@ -764,7 +764,7 @@ struct ObjectDetailView: View {
                                 GeometryReader { g in
                                     ZStack(alignment: .leading) {
                                         Capsule().fill(Palette.fill)
-                                        Capsule().fill(Palette.action).frame(width: max(em > 0 ? 8 : 0, g.size.width * CGFloat(em / max(all, 0.01))))
+                                        Capsule().fill(Palette.calm).frame(width: max(em > 0 ? 8 : 0, g.size.width * CGFloat(em / max(all, 0.01))))
                                     }
                                 }
                                 .frame(height: 8)
