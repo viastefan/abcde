@@ -33,6 +33,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -153,7 +154,7 @@ private fun SitePlace(name: String, site: JobSite?, distanceM: Double? = null) {
 }
 
 @Composable
-private fun CardHead(name: String, sub: String, now: Boolean = false, onPlace: (() -> Unit)? = null) {
+private fun CardHead(name: String, sub: String, now: Boolean = false, onPlace: (() -> Unit)? = null, onClose: (() -> Unit)? = null) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         val c = Schifta.colors
         SiteThumb(name, size = 52.dp)
@@ -174,6 +175,12 @@ private fun CardHead(name: String, sub: String, now: Boolean = false, onPlace: (
                         modifier = Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onPlace).padding(horizontal = 6.dp, vertical = 8.dp),
                     )
                 }
+                if (onClose != null) {
+                    Box(
+                        Modifier.size(36.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose),
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.collapse), tint = c.soft, modifier = Modifier.size(24.dp)) }
+                }
             }
             Text(name, style = MaterialTheme.typography.titleLarge, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(sub, style = MaterialTheme.typography.titleSmall, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -183,10 +190,10 @@ private fun CardHead(name: String, sub: String, now: Boolean = false, onPlace: (
 
 /** Die nächste Schicht in der Farbe ihres Objekts. */
 @Composable
-fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, rooms: de.schifta.app.core.RoomsTodaySite? = null, onRooms: (() -> Unit)? = null, startsIn: Int? = null, distanceM: Double? = null, now: Boolean = false, onPlace: (() -> Unit)? = null, onStart: () -> Unit) {
+fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, rooms: de.schifta.app.core.RoomsTodaySite? = null, onRooms: (() -> Unit)? = null, startsIn: Int? = null, distanceM: Double? = null, now: Boolean = false, onPlace: (() -> Unit)? = null, onClose: (() -> Unit)? = null, onStart: () -> Unit) {
     val color = LocalSites.current.color(name)
     ColorCard {
-        CardHead(name, if (entry != null) stringResource(R.string.up_next) + ", " + entry.span() else stringResource(R.string.ready), now, onPlace)
+        CardHead(name, entry?.span() ?: stringResource(R.string.ready), now, onPlace, onClose)
         // „Beginnt in 1 Std. 20 Min." mit der Dauer daneben: nur heute und nur, solange der Beginn bevorsteht.
         if (startsIn != null && entry != null) StartsSoon(startsIn, minutesBetween(entry.startTime, entry.endTime))
         SitePlace(name, site, distanceM)
@@ -227,14 +234,15 @@ fun ActiveCard(shift: Shift, busy: Boolean, onPause: () -> Unit, onResume: () ->
             Text(stringResource(R.string.break_total, Fmt.duration(it)), style = MaterialTheme.typography.titleSmall, color = c.soft)
         }
         Spacer(Modifier.size(14.dp))
-        CardKey(stringResource(R.string.report_special), color, onSpecial, Modifier.fillMaxWidth(), filled = false, enabled = !busy)
-        Spacer(Modifier.size(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             CardKey(stringResource(if (paused) R.string.resume else R.string.pause), color, if (paused) onResume else onPause, Modifier.weight(1f), filled = false, enabled = !busy) {
                 if (paused) Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = it, modifier = Modifier.size(22.dp)) else PauseGlyph(it)
             }
             CardKey(stringResource(R.string.end_shift), lerp(color, Color.Black, 0.22f), onStop, Modifier.weight(1f), enabled = !busy)
         }
+        // Pause und Ende direkt unter der Uhr, „Besonderes" darunter (wie auf dem iPhone).
+        Spacer(Modifier.size(10.dp))
+        CardKey(stringResource(R.string.report_special), color, onSpecial, Modifier.fillMaxWidth(), filled = false, enabled = !busy)
     }
 }
 
@@ -242,11 +250,14 @@ fun ActiveCard(shift: Shift, busy: Boolean, onPause: () -> Unit, onResume: () ->
 fun ScheduleEntry.span(): String =
     if (endTime.isNullOrBlank()) stringResource(R.string.time_from, startTime) else stringResource(R.string.time_range, startTime, endTime)
 
-/** Ein Einsatz im Plan: weiße Karte, Bild, Name einzeilig, Zeit rechts, Hinweis leise darunter. [onStart]: startet genau diesen Einsatz. */
+/** Ein Einsatz im Plan: weiße Karte, Bild, Name einzeilig, Zeit rechts, Hinweis leise darunter. [onStart]: startet genau diesen Einsatz, [onOpen]: holt ihn in die große Karte. */
 @Composable
-fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, plate: Color = Schifta.colors.card) {
+fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, onOpen: (() -> Unit)? = null, plate: Color = Schifta.colors.card) {
     val c = Schifta.colors
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(plate).padding(12.dp)) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(plate)
+            .then(if (onOpen != null) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier).padding(12.dp),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SiteThumb(entry.place, size = 50.dp)
             Spacer(Modifier.width(12.dp))
@@ -262,9 +273,9 @@ fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, plate: Color =
             }
             if (onStart != null) {
                 Box(
-                    Modifier.padding(start = 10.dp).size(48.dp).clip(CircleShape).background(c.buttonBg).clickable(role = Role.Button, onClick = onStart),
+                    Modifier.padding(start = 10.dp).size(44.dp).clip(CircleShape).background(if (plate == c.fill) c.card else c.fill).clickable(role = Role.Button, onClick = onStart),
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.start_named, entry.place), tint = Color.White, modifier = Modifier.size(22.dp)) }
+                ) { Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.start_named, entry.place), tint = c.ink, modifier = Modifier.size(20.dp)) }
             }
         }
         entry.note?.takeIf { it.isNotBlank() }?.let {
