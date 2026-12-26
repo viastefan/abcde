@@ -90,11 +90,15 @@ export default function SiteBento() {
         {/* Standort */}
         <article className="bt-box bt-karte">
           <div className="bt-vis bt-map">
-            {echt ? <EchteKarte /> : <MapArt mode="geo" />}
-            {!echt && <button type="button" className="bt-laden" onClick={() => setEcht(true)}>{t("site.mp.karte")}</button>}
+            {/* Das Schild steht unter der Karte, nicht darauf: auf der Google-Karte lag es über deren eigenen Tasten und Hinweisen (Stefan, 26.12.2026, 18:49). */}
+            <div className="bt-flaeche">
+              {echt ? <EchteKarte /> : <MapArt mode="geo" />}
+              {!echt && <button type="button" className="bt-laden" onClick={() => setEcht(true)}>{t("site.mp.karte")}</button>}
+            </div>
             <div className="bt-ort">
               <span className="bt-ok"><Haken /></span>
-              <span><b>Büro am Stadtpark</b><small>{t("site.schutz.g.ok")} · 12 m</small></span>
+              <span><b>Büro am Stadtpark</b><small>{t("site.schutz.g.ok")}</small></span>
+              <em>12 m</em>
             </div>
           </div>
           <div className="bt-tx">

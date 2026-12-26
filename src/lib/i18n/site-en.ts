@@ -161,7 +161,7 @@ export const SITE_EN: Dict = {
   "site.preise.yearly": "Yearly",
   "site.preise.free2": "{n} months free",
     "site.preise.monthLine": "per employee a month, at least {m}.",
-    "site.preise.setup": "One-time setup {p}",
+    "site.preise.setup": "Setup €0, one-time guarantee {p}",
   "site.preise.yearLine": "per employee a month, billed yearly. At least {m} a year.",
   "site.bk.label": "Book a call",
   "site.bk.back": "Back",

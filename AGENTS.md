@@ -183,7 +183,7 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 
 - **Pop-ups am Desktop (15.12.2026):** Pfeil links, X rechts, beide oben in den Ecken; die Überschrift des Inhalts steht auf derselben Linie und ist 30 px groß (`Sheet.tsx` setzt `.sheet-title-up`). Pause/Weiter warten höchstens 0,4 s auf den Standort. Ein Tipp auf einen Kalendertag öffnet ihn für alle Konten (Leitung: einteilen, Mitarbeiter: eigener Tag mit Urlaub/Krank).
 - Marke (16.12.2026): das Logo ist Aven, die weich verformte Iris aus Festag, schwarz und grau, NIE eine glatte runde Kugel und nie orange. Startbild, Laden (`WordLoader`) und Aven zeigen überall genau sie (`Iris.tsx`, iOS `AvenIris`, Bilder aus `scripts/gen-aven.py`, gleiche Formel an drei Stellen). Der Zauberstab (`zauber`) steht nirgends mehr. Icons: `scripts/gen-icons.py`.
-- Preise: 48 € / 69 € je Mitarbeiter, Mindestpreis 148 / 699, Einrichtung 899 / 1.499 einmalig; alles in `lib/tarif.ts`.
+- Preise: 48 € / 69 € je Mitarbeiter, Mindestpreis 148 / 699, Einrichtung 0 €, Wunsch-Garantie einmalig 899 € für 12 Monate, freiwillig (beide Tarife, Stefan 26.12.2026); alles in `lib/tarif.ts`.
 
 ## Logos im Fließtext (Stefan, 15.12.2026)
 - Logos, die mitten im Text stehen (z. B. Claude, ChatGPT, Meta), sitzen IMMER exakt auf der optischen Mitte der Textzeile und sind optisch gleich groß. Kein Logo darf den Text darum herum nach oben oder unten verschieben; die Grundlinie bleibt gerade. Nach jeder Änderung prüfen.

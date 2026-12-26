@@ -161,7 +161,7 @@ export const SITE_RU: Dict = {
   "site.preise.yearly": "За год",
   "site.preise.free2": "{n} месяца бесплатно",
     "site.preise.monthLine": "за сотрудника в месяц, минимум {m}.",
-    "site.preise.setup": "Настройка один раз {p}",
+    "site.preise.setup": "Настройка 0 €, гарантия один раз {p}",
   "site.preise.yearLine": "за сотрудника в месяц при оплате за год. Минимум {m} в год.",
   "site.bk.label": "Записаться на звонок",
   "site.bk.back": "Назад",

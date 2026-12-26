@@ -70,7 +70,7 @@ async function couponFor(percent: number): Promise<string> {
 }
 
 /**
- * Neustarter-Code für die Kasse: ein Gutschein nur für das Ultra-Produkt (die Einrichtung bleibt voll),
+ * Neustarter-Code für die Kasse: ein Gutschein nur für das Ultra-Produkt (die Garantie bleibt voll),
  * einlösbar bis zum Stichtag. Wird beim ersten Ultra-Checkout einmal angelegt; scheitert das, läuft die
  * Kasse ohne Code-Feld weiter, statt den Kauf zu blockieren.
  */

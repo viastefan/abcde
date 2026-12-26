@@ -5,7 +5,7 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## 26.12.2026, 19:00: Nello rechts, ruhiges Logo, Menü bildschirmfüllend (live, sw v473)
+## 26.12.2026, 19:00: Nello rechts, ruhiges Logo, Menü bildschirmfüllend (live, sw v475)
 - Nello-Kugel auf dem Handy rechts auf der Kastenkante, Logo beim Laden steht still (`ShaderLogo.tsx` ohne Shader, Pakete `@paper-design/*` entfernt), offenes Menü füllt den ganzen Bildschirm, dahinter ist nichts zu sehen (`film.css`).
 - Wunsch-Garantie (Abschnitt darunter) ist mit diesem Stand live.
 
@@ -24,8 +24,10 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Rosa steht NUR noch in den zwei Bento-Kästen „Wechsel ohne Neuanfang“ (Schräglinien) und „Die App für unterwegs“ (Ringe), sonst nirgends (Stefan, 14:23). Textlinks haben nur eine Pfeilspitze (`Spitze.tsx`).
 - Akzent im Web (Website und Web-App) ist jetzt Stahlblau #3f6fae statt #5d7a98 (Stefan, 15:21). Nach jedem Zusammenführen `python3 scripts/web-stahlblau.py src` laufen lassen (stellt neu dazugekommene alte Töne um). Seit 16 Uhr auch iPhone, Android, Logo (`stundello-s-stahl.png`) und App-Symbol; für die Apps `python3 scripts/stahlblau-apps.py`.
 - OFFEN: „Nur wer im Einsatz arbeitet“ zählt im Code jedes Mitglied mit Rolle Mitarbeiter. iPhone-App nennt stundello.de als Ort zum Tarifwechsel (Apple 3.1.1).
+- Einrichtung 0 €, Garantie 899 € einmalig in beiden Tarifen, FREIWILLIG (Stefan, 17:08; um 18:48 im anderen Chat 899 € und Einrichtung null bestätigt). Nie ungefragt berechnen. Noch OFFEN: „Nur wer im Einsatz arbeitet" zählt im Code jedes Mitglied mit Rolle Mitarbeiter. iPhone-App nennt stundello.de als Ort zum Tarifwechsel (Apple 3.1.1).
 
 ## 26.12.2026, 18:00 · Räume mit Nello, Nachrichten, feste Tasten (sw v472)
+- Startseite „Standort geprüft": Ortszeile steht unter der Karte statt auf Googles Tasten (`.bt-flaeche`, `film.css`).
 - Fertig auf iPhone und Web: Räume per Satz ordnen, Marken „Dringend/Wichtig", Rückfrage vor „Alle gelesen", Tasten unten fest. Android: Marken, Rückfrage und Schichtkarte.
 - Android zeigt die Objektseite als Webseite, Räume mit Nello gehen dort also auch.
 - OFFEN: Ansagen im Web mit Nello; Avatar aus Foto im Web; Karte „Team heute" und Einsatz-Formular in Android wie auf dem iPhone.
