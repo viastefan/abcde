@@ -837,7 +837,7 @@ struct ObjectDetailView: View {
             if let c = coordinate {
                 // Ein Tipp öffnet Google Maps, lange halten fährt die Karte größer aus, mit zwei Fingern lässt sie sich zoomen.
                 Map(initialPosition: .region(MKCoordinateRegion(center: c, latitudinalMeters: 500, longitudinalMeters: 500)), interactionModes: [.zoom]) {
-                    Marker(row.name, coordinate: c).tint(SiteIconStore.shared.color(for: row.name))
+                    Annotation(row.name, coordinate: c, anchor: .bottom) { GlassPin() }.annotationTitles(.hidden)
                 }
                 .frame(height: mapBig ? 340 : 132)
                 .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))

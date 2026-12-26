@@ -2747,3 +2747,7 @@
 "mit Foto" = "with photo";
 "Das Foto ließ sich nicht speichern." = "The photo could not be saved.";
 "Geplant vor %@" = "Planned %@ ago";
+"%@ gearbeitet" = "%@ worked";
+"%d Objekte" = "%d sites";
+"Arbeitet gerade" = "Working now";
+"Lohnkosten heute" = "Labour cost today";

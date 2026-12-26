@@ -471,7 +471,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Nello füllt jede Eingabe (26.12.2026, 10:13):** Wo man etwas einträgt (Unfall, Nachtrag, Abwesenheit, Beanstandung, Material, Formular), kann man es Nello erzählen. Er liest die Felder heraus und fragt nur, was fehlt (`lib/nello-form.ts`, `api/ai/fill`, iPhone `NelloFill.swift`, Web `NelloFill.tsx`). Gelesen wird mit Regeln auf dem Server, nicht mit einem Sprachmodell; abgeschickt wird immer von einem Menschen.
 - **Eigene KI, sofort oder mit Freigabe (26.12.2026, 10:13):** Dieselben Wege gehen über den Konnektor (`lib/mcp/tools.ts`, gemeinsame Prüfung in `lib/submit/*`). Einstellung je Person oder für die ganze Firma (`lib/ki-freigabe.ts`); mit Freigabe wartet der Eintrag auf „Heute" (`KiWishes`). Krankmeldung und Unfall gehen nie über den Konnektor.
 - **Heute-Karte (26.12.2026, 10:14):** Eine angetippte Schicht rückt nach oben in die große Karte und lässt sich wieder einklappen, der Rest steht darunter. Eine Haupttaste je Karte. „Jetzt" steht nur an der Schicht, die gerade dran ist; was die Taste schon sagt („Geplant", „Als Nächstes"), steht nicht noch einmal da. Solange der Plan lädt, wird nichts behauptet.
-- **Prioritäten (26.12.2026, 10:14):** A `#BE4B2A`, B `#C87A1E`, dann Blau immer ruhiger: `#3F6FAE`, `#789BCF`, `#A4BBDE`, `#CFD4DA`; ab D steht der Buchstabe in Tinte. Gleich in Web (`rooms-data.ts`), iPhone (`RoomPriority`) und Android.
+- **Prioritäten (26.12.2026, 23:23):** eine Farbe, abgestuft: A volles Hellblau `#4B9BF0` mit weißem Buchstaben, danach `#A9D0F9`, `#CBE2FB`, `#E0EDFC`, `#EAF1F9`, `#EFF1F4` mit Tinte. Kein Rot, kein Orange. Gleich in Web (`rooms-data.ts`), iPhone (`RoomPriority`) und Android (`PRIO`).
 - **Überschriften leichter (26.12.2026, 10:23):** Titel wie „Inbox" in Stefans Vorbild, nicht fett. Die Werte stehen in `Theme.swift` und `Theme.kt`, nie einzeln setzen.
 - **Erster Bildschirm (26.12.2026, 10:23):** klein das S, zwei Zeilen, unten „Weiter", darunter leise „Demo ansehen" und die Rechtstexte. iPhone `WelcomeView`, Android `WelcomeScreen`.
 - **Fenster am Rechner (26.12.2026, 10:36):** alle gleich und schlank: höchstens 460 breit (groß 600), Ecken 20 außen und 12 innen, Titel 19, Text 14,5, Felder und Tasten 42 hoch, Schließen 32. Plus-Menü 300 breit. Maße stehen gesammelt in `desk-kompakt.css`, nicht einzeln setzen.
@@ -501,3 +501,23 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Jeder Zugriff nach außen (Speicher, Mail, Stimme, Zahlung) hat ein Zeitlimit. Beim Blob-Speicher mit eigenem `AbortController`, weil der
   Baustein `AbortSignal.timeout()` nicht als Abbruch erkennt.
 
+## Weiß, Hellblau, ein Hauch Sand (Stefan, 26.12.2026, 22:36 bis 23:38; gilt in den Apps und in der Web-App vor allem Älteren, die Website hat ihr eigenes Stahlblau)
+- **Leitsatz (23:26):** so clean, einfach und übersichtlich wie möglich, obwohl viel dahintersteckt. Nichts streichen, sondern eine Ebene tiefer legen: zu sieht man nur
+  das Nötigste, ein Tipp zeigt den Rest. In einer Spalte steht immer dieselbe Art Wert (nie mal Euro, mal Minuten), jede Zahl hat eine Beschriftung, jeder Mensch und jedes
+  Objekt steht nur einmal.
+- **Farbe:** Haupttasten, Auswahl, Zähler und Haken `#4B9BF0` (dunkel `#4B93E2`), in der Web-App `var(--haupt)`. Das alte Stahlblau `#3F6FAE` und Graphit `#5B6068` kommen in der App nicht mehr vor.
+- **Dunkel:** neutral und sehr dunkel (`#050607`, Karten `#131518`, angehoben `#1C1F23`), kein Marine. Ersetzt die alte Regel „immer Blau-Schwarz".
+- **Nello-Kugel:** reines weiches Licht in Weiß, Hellblau und einem Hauch Sand, ohne Rand, Glanzpunkt und Schlieren. Steht immer frei, nie in einem Kreis oder Kasten. Eine
+  Rechnung für alle: `orb.ts`, `NelloOrb.swift`, `NelloOrb.kt`, Änderungen immer an allen dreien. Erfolg: die Kugel fließt in einen hellblauen Haken (`morph`), senkrecht mittig.
+- **Vorschläge von Nello** liegen in weißen Karten, ohne Farbton.
+- **Zeichen:** in Listen und Benachrichtigungen frei, ohne Kachel dahinter, feine Linie. In Kacheln groß, weiß geprägt, zu einem Viertel über den Rand hinaus; Kacheln einer Reihe gleich hoch.
+- **Schichtkarte:** Bild, Objekt, darunter Uhrzeit und Dauer. Die Taste trägt links die Tageskachel, rechts das freie Zeichen; Uhrzeit steht nicht noch einmal darin.
+  Darunter der erste Raum und leise „und 4 weitere", kein Pfeil. Unter der Karte die Adresse und die Entfernung, auf der Karte liegt nichts.
+- **Kartennadel:** immer `GlassPin` (Web `pinIcon`), klarer Glastropfen mit hellblauer Perle, nie die Nadel des Systems. Das Objekt sitzt in der Mitte der kleinen Karte.
+- **Aufgaben:** der Kreis zum Abhaken ist zugleich die Fortschrittsanzeige (Ring). Keine Balken, kein „0/2".
+- **Team heute:** eine Zeile je Person (alle Schichten zusammen), rechts immer die Arbeitszeit, am Schluss „Lohnkosten heute". Kosten je Schicht nach dem Antippen. Die Überschrift führt ins Team.
+- **Foto-Pflicht:** `needsPhoto` an der Aufgabe, geprüft in `lib/task-photo.ts` und in den Apps (`photoMissing`). Ohne Foto nimmt der Server die Abgabe nicht an (409).
+- **Antworten:** jede Benachrichtigung mit `replyTo` lässt sich beantworten (iPhone `NoteReplySheet`, Web `NoteReply`, Android `NoteReply`), auf Wunsch mit Wirkung (`wumms`, `laut`, `sanft`, `konfetti`).
+- **3D-Figuren:** ein glatter Körper, wenige Öffnungen, helles Grau, Fenster hellblau, Türen sandfarben.
+- **Kopfzeile:** Bild und Plus werden über `HeadPin` an fester Stelle gehalten, damit sie beim Wechseln nicht springen.
+- **Kein Text abgeschnitten:** Titel in Listen höchstens zwei Zeilen; Objektnamen bleiben einzeilig.

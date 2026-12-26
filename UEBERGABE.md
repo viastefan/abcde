@@ -18,6 +18,12 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Startseite: „Leistungen je Objekt“ steht jetzt als Kasten unter dem Vergleich (`lv-start` in seiten.css), Garantie in voller Breite, Abstände angeglichen.
 - Anmelden/Firma anlegen am Rechner: Foto quer oben, App-Vorschau (`LoginMotion.tsx`) auf eigener Fläche darunter, nichts mehr auf dem Foto (`seiten.css`).
 - iPhone „Heute": `SwipeNote.swift` (rechts gut, links Papierkorb), Logik in `NoteActions.swift`. Direkt freigeben geht nur mit `ref` an der Nachricht (`time`, `absence`, `swap`, neu vom Server) und bei Zeiten nur ohne Auffälligkeit; vier Sekunden „Rückgängig". Ältere Nachrichten ohne `ref` öffnen nur. OFFEN: Wischen auf Android und im Web.
+## 26.12.2026, 23:45: Weiß und Hellblau, Foto-Pflicht, Antworten (live, sw v489)
+- Neue Regeln stehen in AGENTS.md ganz unten („Weiß, Hellblau, ein Hauch Sand").
+- Fertig auf iPhone, Web und Android: Foto-Pflicht, Antworten auf Benachrichtigungen mit Wirkung, neue Kugel, Prioritäten in einer Farbe.
+- Nur iPhone: Schichtkarte mit Tageskachel, „Team heute" nach Personen, Standort-Fenster, Rechnungen, Glas-Nadel (Web hat sie als Bild).
+- OFFEN: dieselbe Schichtkarte und „Team heute" in Web und Android; Antwortleiste von Nello (kopieren, vorlesen, nochmal, melden).
+- Zweig `ios-pruefung` nicht zusammenführen (Stefan).
 
 ## 26.12.2026, 19:00: Nello rechts, ruhiges Logo, Menü bildschirmfüllend (live, sw v475)
 - Nello-Kugel auf dem Handy rechts auf der Kastenkante, Logo beim Laden steht still (`ShaderLogo.tsx` ohne Shader, Pakete `@paper-design/*` entfernt), offenes Menü füllt den ganzen Bildschirm, dahinter ist nichts zu sehen (`film.css`).

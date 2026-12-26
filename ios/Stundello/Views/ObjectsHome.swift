@@ -343,7 +343,8 @@ struct ShiftMapPreview: View {
 
     private func map(full: Bool) -> some View {
         Map(initialPosition: initial, interactionModes: full ? .all : []) {
-            if let c = coordinate { Marker(site?.name ?? "", coordinate: c).tint(SiteIconStore.shared.color(for: site?.name ?? "")) }
+            // Der Name steht schon über der Karte, an der Nadel fehlt er deshalb.
+            if let c = coordinate { Annotation(site?.name ?? "", coordinate: c, anchor: .bottom) { GlassPin() }.annotationTitles(.hidden) }
             UserAnnotation()
         }
         .mapControls {
