@@ -101,7 +101,7 @@ fun ProfileCard(
             .widthIn(max = 440.dp)
             .aspectRatio(0.8f)
             .clip(RoundedCornerShape(26.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF0A132A), Color(0xFF2C4A6E), Color(0xFF5D7A98)))),
+            .background(Brush.linearGradient(listOf(Color(0xFF0A132A), Color(0xFF2C4A6E), Color(0xFF3F6FAE)))),
     ) {
         val bitmap = picture
         val tone = card?.tone?.toLongOrNull(16)
@@ -138,7 +138,7 @@ fun ProfileCard(
                 Text(shown, color = Color.White, fontSize = 27.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 if (lead) {
                     Spacer(Modifier.width(7.dp))
-                    Box(Modifier.size(20.dp).clip(CircleShape).background(Color(0xFF5D7A98)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(20.dp).clip(CircleShape).background(Color(0xFF3F6FAE)), contentAlignment = Alignment.Center) {
                         Text("✓", color = Color.White, fontSize = 13.sp, lineHeight = 13.sp, fontWeight = FontWeight.Black)
                     }
                 }

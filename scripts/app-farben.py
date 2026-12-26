@@ -106,7 +106,7 @@ for f in FILES:
             gesehen.add(t); blau.append(t)
 blau += [f'[class~="{k}"]:not(.auth-stage *):not(.site-scope *)' for k in ("bg-ink", "bg-primary")] + [".hub-rail b"]
 def tasten(pfx, einzug=""):
-    out.append(einzug + ",\n".join(einzug + pfx + " " + t for t in blau).lstrip() + " { background-color: #5d7a98 !important; color: #fff !important; }")
+    out.append(einzug + ",\n".join(einzug + pfx + " " + t for t in blau).lstrip() + " { background-color: #3f6fae !important; color: #fff !important; }")
     out.append(einzug + pfx + ' [class~="bg-ink"] :is(.text-white, [class*="text-white/"], .text-paper):not(.auth-stage *):not(.site-scope *) { color: #fff !important; }')
 def schrift(pfx): out.append(pfx + ' :is(.inbox-tab[aria-selected="true"], [class~="bg-primary"] :is(.text-white, [class*="text-white/"])) { color: #fff !important; }')
 schrift(HELL); tasten(HELL)

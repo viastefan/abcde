@@ -92,7 +92,7 @@ struct ThemeTile: View {
             ground
             VStack(alignment: .leading, spacing: 7) {
                 Capsule().fill(line.opacity(0.85)).frame(width: 34, height: 6)
-                RoundedRectangle(cornerRadius: 9, style: .continuous).fill(LinearGradient(colors: [Color(hex: 0x24374F), Color(hex: 0x6E8DAC)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(height: 36)
+                RoundedRectangle(cornerRadius: 9, style: .continuous).fill(LinearGradient(colors: [Color(hex: 0x1E3352), Color(hex: 0x517EC0)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(height: 36)
                 HStack(spacing: 6) {
                     RoundedRectangle(cornerRadius: 8, style: .continuous).fill(card)
                     RoundedRectangle(cornerRadius: 8, style: .continuous).fill(card)

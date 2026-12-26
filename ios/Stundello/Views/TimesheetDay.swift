@@ -31,9 +31,9 @@ struct ShiftEventItem: Decodable, Equatable {
     var photo: String?
     var tone: Color {
         switch kind {
-        case "start", "weiter", "freigabe": return Color(hex: 0x41556A)
+        case "start", "weiter", "freigabe": return Color(hex: 0x2C4B7A)
         case "pause": return Color(hex: 0xB7ACA2)
-        case "fahrt", "unterschrift": return Color(hex: 0x56718C)
+        case "fahrt", "unterschrift": return Color(hex: 0x3A63A1)
         case "foto": return Color(hex: 0x8A6FC0)
         case "ende": return Palette.ink
         case "zurueck", "hinweis": return Color(hex: 0xD4462B)
@@ -429,7 +429,7 @@ struct DayWagesCard: View {
             }
             .buttonStyle(PressStyle())
             if r.early != nil || (r.locked != true && r.goodwill != nil) { HStack(spacing: 8) {
-                if let e = r.early { chip(T("%d min früher fertig", e), Color(hex: 0x41556A)) }
+                if let e = r.early { chip(T("%d min früher fertig", e), Color(hex: 0x2C4B7A)) }
                 if r.locked != true, r.goodwill != nil {
                     Button { round(r, "unround") } label: { Label(T("Aufgerundet"), systemImage: "checkmark").font(.pt(15, .bold)).foregroundStyle(Color(light: 0x8D6A12, dark: 0xEAC465)).padding(.horizontal, 14).frame(height: 38).background(Color(hex: 0xC79A2B).opacity(0.18), in: Capsule()) }
                         .buttonStyle(PressStyle()).disabled(busy == r.id).accessibilityHint(T("Nimmt das Aufrunden zurück"))

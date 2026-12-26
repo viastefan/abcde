@@ -16,7 +16,7 @@ struct VoiceCloud: View {
         case .listen: return (Color(hex: 0x1F4E8F), Color(hex: 0x4F8FE8), Color(hex: 0xBFE0FF))
         case .think: return (Color(hex: 0x3B2F86), Color(hex: 0x7A63D1), Color(hex: 0xDCD2FF))
         case .speak: return (Color(hex: 0x14566B), Color(hex: 0x2FA3B5), Color(hex: 0xC4F3F1))
-        case .rest: return (Color(hex: 0x3A4C61), Color(hex: 0x5D7A98), Color(hex: 0xC6D3E0))
+        case .rest: return (Color(hex: 0x28446F), Color(hex: 0x3F6FAE), Color(hex: 0xBECFE8))
         }
     }
 

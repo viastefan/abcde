@@ -141,10 +141,10 @@ struct EarningsView: View {
     /// Zeilen in einer Größe. Den Balken gibt es erst, wenn es mehr als einen Teil zu vergleichen gibt.
     private func breakdown(_ r: WageRow) -> some View {
         var parts: [(String, Double, Color)] = []
-        parts.append((T("Grundlohn"), r.baseAmount ?? 0, Color(light: 0x2C4A6E, dark: 0x5D7A98)))
-        parts.append((T("Nacht"), r.nightAmount ?? 0, Color(light: 0x5D7A98, dark: 0x9DB4CC)))
+        parts.append((T("Grundlohn"), r.baseAmount ?? 0, Color(light: 0x2C4A6E, dark: 0x3F6FAE)))
+        parts.append((T("Nacht"), r.nightAmount ?? 0, Color(light: 0x3F6FAE, dark: 0x91ADD8)))
         parts.append((T("Sonntag"), r.sundayAmount ?? 0, Color(hex: 0x7AC3FF)))
-        parts.append((T("Feiertag"), r.holidayAmount ?? 0, Color(light: 0x9DB4CC, dark: 0xC9D6E4)))
+        parts.append((T("Feiertag"), r.holidayAmount ?? 0, Color(light: 0x91ADD8, dark: 0xC3D3EA)))
         parts.append((T("Bonus"), r.bonusAmount ?? 0, Color(hex: 0xE9B90F)))
         parts = parts.filter { (p: (String, Double, Color)) -> Bool in p.1 > 0 }
         let sum: Double = max(0.01, parts.reduce(0.0) { (s: Double, p: (String, Double, Color)) -> Double in s + p.1 })

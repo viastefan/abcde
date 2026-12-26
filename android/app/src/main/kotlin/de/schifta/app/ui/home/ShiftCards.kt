@@ -220,7 +220,7 @@ private fun ActiveRing(paused: Boolean, content: @Composable ColumnScope.() -> U
     Column(
         Modifier.fillMaxWidth().drawBehind {
             val w = 2.5.dp.toPx()
-            val tones = listOf(Color(0xFF2C4A6E), Color(0xFF5D7A98), Color(0xFFA9C8E8), Color(0xFF5D7A98))
+            val tones = listOf(Color(0xFF2C4A6E), Color(0xFF3F6FAE), Color(0xFFA9C8E8), Color(0xFF3F6FAE))
             val move = size.height * (at - 0.5f)
             drawRoundRect(
                 Brush.linearGradient(tones, start = Offset(0f, move), end = Offset(size.width, size.height + move)),
@@ -346,7 +346,7 @@ fun RoomChips(rooms: de.schifta.app.core.RoomsTodaySite, onAll: (() -> Unit)?) {
     val open = rooms.rooms.filter { !it.done }.take(3)
     if (open.isEmpty()) return
     // Eine Reihe wie auf dem iPhone (RoomPriority): warm heißt zuerst, dann das Graublau der Marke, danach immer ruhiger.
-    val tones = listOf(0xFFBE4B2A, 0xFFC87A1E, 0xFF5D7A98, 0xFF8DA3BA, 0xFFB3C1CF, 0xFFCFD4DA)
+    val tones = listOf(0xFFBE4B2A, 0xFFC87A1E, 0xFF3F6FAE, 0xFF789BCF, 0xFFA4BBDE, 0xFFCFD4DA)
     Column(Modifier.padding(top = 16.dp)) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             open.forEach { r ->

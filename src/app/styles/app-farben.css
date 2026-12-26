@@ -241,7 +241,7 @@ html:not(.dark):has(.sb-page):not(#m1):not(#m2) .uz-done.uz-done,
 html:not(.dark):has(.sb-page):not(#m1):not(#m2) .uz-steps i::after,
 html:not(.dark):has(.sb-page):not(#m1):not(#m2) [class~="bg-ink"]:not(.auth-stage *):not(.site-scope *),
 html:not(.dark):has(.sb-page):not(#m1):not(#m2) [class~="bg-primary"]:not(.auth-stage *):not(.site-scope *),
-html:not(.dark):has(.sb-page):not(#m1):not(#m2) .hub-rail b { background-color: #5d7a98 !important; color: #fff !important; }
+html:not(.dark):has(.sb-page):not(#m1):not(#m2) .hub-rail b { background-color: #3f6fae !important; color: #fff !important; }
 html:not(.dark):has(.sb-page):not(#m1):not(#m2) [class~="bg-ink"] :is(.text-white, [class*="text-white/"], .text-paper):not(.auth-stage *):not(.site-scope *) { color: #fff !important; }
 html.dark:has(.sb-page):not(#m1):not(#m2) .shift-start,
 html.dark:has(.sb-page):not(#m1):not(#m2) .shift-end,
@@ -395,6 +395,6 @@ html.dark:has(.sb-page):not(#m1):not(#m2) .uz-done.uz-done,
 html.dark:has(.sb-page):not(#m1):not(#m2) .uz-steps i::after,
 html.dark:has(.sb-page):not(#m1):not(#m2) [class~="bg-ink"]:not(.auth-stage *):not(.site-scope *),
 html.dark:has(.sb-page):not(#m1):not(#m2) [class~="bg-primary"]:not(.auth-stage *):not(.site-scope *),
-html.dark:has(.sb-page):not(#m1):not(#m2) .hub-rail b { background-color: #5d7a98 !important; color: #fff !important; }
+html.dark:has(.sb-page):not(#m1):not(#m2) .hub-rail b { background-color: #3f6fae !important; color: #fff !important; }
 html.dark:has(.sb-page):not(#m1):not(#m2) [class~="bg-ink"] :is(.text-white, [class*="text-white/"], .text-paper):not(.auth-stage *):not(.site-scope *) { color: #fff !important; }
 html.dark:has(.sb-page):not(#m1):not(#m2) :is(.inbox-tab[aria-selected="true"], [class~="bg-primary"] :is(.text-white, [class*="text-white/"])) { color: #fff !important; }

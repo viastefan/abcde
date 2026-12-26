@@ -17,7 +17,7 @@ export type SiteRecord = {
   note?: string;
   /** Eigenes Zeichen des Objekts (Symbol-Schlüssel, z. B. "praxis"), damit man bei vielen Objekten sofort unterscheidet. */
   icon?: string;
-  /** Objektfarbe als Hex (z. B. "#495f77") — färbt Badge und Heute-Karte. */
+  /** Objektfarbe als Hex (z. B. "#315489") — färbt Badge und Heute-Karte. */
   color?: string;
   /** Straßenansicht zur Adresse, solange es kein eigenes Foto gibt; `autoImageFor` merkt die geprüfte Adresse. */
   autoImageUrl?: string;
@@ -75,7 +75,7 @@ export async function autoImageNow(companyId: string, name: string, address: str
 }
 
 /** Neue Objekte starten in Graphit, bis jemand eine andere Farbe wählt (Stefan, 16.12.2026). */
-export const NEW_SITE_COLOR = "#3A4A5C";
+export const NEW_SITE_COLOR = "#27426b";
 
 export function siteSlug(name: string): string {
   return name

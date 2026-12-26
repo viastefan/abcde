@@ -277,7 +277,7 @@ struct CalendarNativeView: View {
         .cardGround(30).environment(\.onCard, true)
     }
 
-    private static let doneInk = Color(light: 0x5D7A98, dark: 0x9DB4CC)
+    private static let doneInk = Color(light: 0x3F6FAE, dark: 0x91ADD8)
 
     private func doneOn(_ k: String) -> Bool {
         if isLead { return members.contains { m in (filter == nil || m.id == filter) && (m.shifts ?? []).contains { ($0.date ?? "") == k && $0.status == "done" } } }

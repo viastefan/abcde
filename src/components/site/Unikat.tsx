@@ -6,16 +6,16 @@
 export type UnikatName = "kreuz" | "scheiben" | "ringe" | "bogen" | "kristall" | "kugel" | "sonne" | "stufen" | "tropfen" | "fenster";
 
 const FARBE: Record<UnikatName, [string, string, string]> = {
-  kreuz: ["#f0b89a", "#c59ad6", "#536c87"],
-  scheiben: ["#b7b4a7", "#587390", "#c9a7dc"],
+  kreuz: ["#f0b89a", "#c59ad6", "#38609b"],
+  scheiben: ["#b7b4a7", "#3c66a5", "#c9a7dc"],
   ringe: ["#e8b58a", "#7f8fe0", "#3d56c4"],
-  bogen: ["#b9c79a", "#aaa798", "#4c637c"],
-  kristall: ["#5d7a98", "#5560c8", "#5e7b99"],
-  kugel: ["#f1c3a0", "#5e7a99", "#2f49b8"],
-  sonne: ["#5e7b99", "#e8a58e", "#7f8fe0"],
+  bogen: ["#b9c79a", "#aaa798", "#33588f"],
+  kristall: ["#3f6fae", "#5560c8", "#3f6fae"],
+  kugel: ["#f1c3a0", "#3f6db0", "#2f49b8"],
+  sonne: ["#3f6fae", "#e8a58e", "#7f8fe0"],
   stufen: ["#c7a0d8", "#6f86e6", "#2a3a8f"],
-  tropfen: ["#bebbb0", "#5c7997", "#3d56c4"],
-  fenster: ["#5e7b99", "#617e9e", "#5b6fd6"],
+  tropfen: ["#bebbb0", "#3e6bad", "#3d56c4"],
+  fenster: ["#3f6fae", "#4270b6", "#5b6fd6"],
 };
 
 function Form({ n, f }: { n: UnikatName; f: string }) {
