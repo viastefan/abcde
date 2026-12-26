@@ -46,7 +46,46 @@ const TX: Record<string, Record<Lang, string>> = {
   r3: { de: "Plus ab {a}, Ultra ab {b} im Monat. Jährlich zahlst du {m} statt 12 Monate.", en: "Plus from {a}, Ultra from {b} per month. Yearly you pay {m} instead of 12 months.", pl: "Plus od {a}, Ultra od {b} miesięcznie. Rocznie płacisz za {m} zamiast 12 miesięcy.", ru: "Plus от {a}, Ultra от {b} в месяц. За год платишь {m} месяцев вместо 12." },
 };
 
-const IDS: TarifId[] = ["free", "team", "ultra"];
+const IDS: TarifId[] = ["team", "ultra", "free"];
+const SATZ: Record<Lang, string> = {
+  de: "Lena, morgen 6 bis 8, Praxis Dr. Sommer", en: "Lena, tomorrow 6 to 8, Praxis Dr. Sommer",
+  pl: "Lena, jutro od 6 do 8, Praxis Dr. Sommer", ru: "Лена, завтра с 6 до 8, Praxis Dr. Sommer",
+};
+const Haken = () => <svg viewBox="0 0 16 16" aria-hidden><path d="M3 8.6l3.3 3.3L13 4.8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+
+/** Plus in Bewegung: aus einem Satz wird eine Schicht. */
+function BildPlus({ lang }: { lang: Lang }) {
+  return (
+    <div className="px-b px-b1" aria-hidden>
+      <p><span>{(SATZ[lang] ?? SATZ.de).split(" ").map((w, i) => <i key={i} style={{ ["--n" as string]: i }}>{w} </i>)}</span></p>
+      <div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/kugel/p11.webp" alt="" width={52} height={52} />
+        <span><b>Praxis Dr. Sommer</b><small>06:00 – 08:00</small></span>
+        <u><Haken /></u>
+      </div>
+    </div>
+  );
+}
+/** Ultra in Bewegung: die Woche füllt sich selbst, eine Person fällt aus, die nächste rückt nach. */
+// Je Tag (Spalte) kommt jede Person höchstens einmal vor.
+const WOCHE = ["p07", "p04", "p20", "p22", "p14", "p19", "p11", "p07", "p14", "p04", "p22", "p20", "p11", "p03", "p19"];
+function BildUltra({ lang }: { lang: Lang }) {
+  const tag = (i: number) => new Date(Date.UTC(2026, 11, 28 + i)).toLocaleDateString(lang, { weekday: "short", timeZone: "UTC" }).replace(".", "");
+  return (
+    <div className="px-b px-b2" aria-hidden>
+      {[0, 1, 2, 3, 4].map((i) => <em key={i}>{tag(i)}</em>)}
+      {WOCHE.map((k, i) => (
+        <span key={i} className={i === 7 ? "ist-weg" : ""} style={{ ["--n" as string]: (i % 5) * 2 + Math.floor(i / 5) }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/kugel/${k}.webp`} alt="" width={72} height={72} loading="lazy" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {i === 7 ? <img className="ist-neu" src="/kugel/p16.webp" alt="" width={72} height={72} loading="lazy" /> : null}
+        </span>
+      ))}
+    </div>
+  );
+}
 const MAX = 120;
 
 export default function PreisSeite() {
@@ -121,40 +160,31 @@ export default function PreisSeite() {
           const top = id === "team";
           return (
             <article key={id} className={`px-k ist-${id}`}>
-              <div className="px-kopf">
-                <h3>{def.name}</h3>
-                {top && <span className="px-chip">{t("site.preise.popular")}</span>}
-                {id === "ultra" && <span className="px-chip">{tx("ultraChip")}</span>}
+              {id === "team" ? <BildPlus lang={lang as Lang} /> : id === "ultra" ? <BildUltra lang={lang as Lang} /> : null}
+              <div className="px-in">
+                <div className="px-links">
+                  <div className="px-kopf">
+                    <h3>{def.name}</h3>
+                    {top && <span className="px-chip">{t("site.preise.popular")}</span>}
+                    {id === "ultra" && <span className="px-chip">{tx("ultraChip")}</span>}
+                  </div>
+                  <p className="px-claim">{lang === "de" ? def.claim : t(`site.tarif.${id}.claim`)}</p>
+                  <p className="px-preis">
+                    <b>{id === "free" ? "0 €" : euro(preisKopf(id))}</b>
+                    <span>{id === "free" ? tx("frei") : `${tx("pro")}${jahr ? `, ${tx("jahrHin")}` : ""}`}</span>
+                  </p>
+                  {id !== "free" && (
+                    <p className="px-bei">
+                      <span>{n <= bisFest(id) ? tx("fest", { n: bisFest(id) }) : tx("bei", { n })}</span>
+                      <b>{euro(summe(id))} <small>{tx("monat")}</small></b>
+                    </p>
+                  )}
+                  <Link href={id === "free" ? "/register?von=preise" : `/register?von=preise&tarif=${id}`} className="px-cta">
+                    {id === "free" ? tx("start") : tx("waehle", { n: def.name })}
+                  </Link>
+                </div>
+                <ul className="px-liste">{merkmale(id).map((m) => <li key={m}><Haken /><span>{m}</span></li>)}</ul>
               </div>
-              <p className="px-claim">{lang === "de" ? def.claim : t(`site.tarif.${id}.claim`)}</p>
-              <p className="px-preis">
-                <b>{id === "free" ? "0 €" : euro(preisKopf(id))}</b>
-                <span>{id === "free" ? tx("frei") : `${tx("pro")}${jahr ? `, ${tx("jahrHin")}` : ""}`}</span>
-              </p>
-              <p className={`px-bei${id === "free" ? " ist-leer" : ""}`}>
-                {id === "free" ? (
-                  <span>&nbsp;</span>
-                ) : (
-                  <>
-                    <span>{n <= bisFest(id) ? tx("fest", { n: bisFest(id) }) : tx("bei", { n })}</span>
-                    <b>{euro(summe(id))} <small>{tx("monat")}</small></b>
-                  </>
-                )}
-              </p>
-              <Link
-                href={id === "free" ? "/register?von=preise" : `/register?von=preise&tarif=${id}`}
-                className="px-cta"
-              >
-                {id === "free" ? tx("start") : tx("waehle", { n: def.name })}
-              </Link>
-              <ul className="px-liste">
-                {merkmale(id).map((m) => (
-                  <li key={m}>
-                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden><path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    <span>{m}</span>
-                  </li>
-                ))}
-              </ul>
             </article>
           );
         })}

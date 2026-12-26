@@ -7,7 +7,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 ## 26.12.2026, 19:50: Marktplatz-Film neu, Funktionen und Preise neu, Nachrichten wischen (NICHT auf main, wartet auf Stefans Ja)
 - `MarktFilm.tsx`: jede Szene bildschirmfüllend und `position: sticky`, das Schieben macht der Browser; Skript nur für Bewegung in der Szene. Kopfzeile darüber: `html[data-kopf="weiss"|"klar"]`.
-- `/funktionen`: `FunktionenShow.tsx` (Fächer, zehn klebende Bühnen, Sprungmarken) und `FunktionenIndex.tsx` (alle Gruppen, kein Inhalt gestrichen). `/preise`: `PreisSeite.tsx` mit großer Fläche und einem Feld je Person. Stile in `src/app/styles/seiten.css` (letzte Datei in globals.css).
+- `/funktionen`: `FunktionenShow.tsx` (Fächer, zehn klebende Bühnen, Sprungmarken) und `FunktionenIndex.tsx` (alle Gruppen, kein Inhalt gestrichen). `/preise`: `PreisSeite.tsx` mit großer Fläche und einem Feld je Person. Plus und Ultra haben je ein bewegtes Bild (`BildPlus`, `BildUltra`), Free liegt als Zeile darunter. Stile in `src/app/styles/seiten.css` (letzte Datei in globals.css).
 - Kopfzeile hat beim Scrollen den Grundton statt Weiß, ganz oben auf jeder Seite ohne Fläche (`vl-oben` jetzt auch auf Unterseiten).
 - Kontaktfenster: „Support" mit Brief oben rechts, öffnet eine E-Mail.
 - Anmelden/Firma anlegen am Rechner: Foto quer oben, App-Vorschau (`LoginMotion.tsx`) auf eigener Fläche darunter, nichts mehr auf dem Foto (`seiten.css`).
