@@ -2,7 +2,6 @@ import { randomUUID } from "crypto";
 import { clientStop } from "@/lib/client-gate";
 import { after, NextResponse } from "next/server";
 import { tasksFor } from "@/lib/task-index";
-import { touchPulse } from "@/lib/pulse";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { companyById, companyMembers, companyOfOwner, companyOfUser , adminCompanyOf } from "@/lib/company";
@@ -210,7 +209,6 @@ export async function PATCH(req: Request) {
   const res = await patchTask(req);
   if (res.ok) {
     const d = (await res.clone().json().catch(() => null)) as { task?: Task } | null;
-    await touchPulse(d?.task?.companyId);
     // Die Apps ersetzen die Aufgabe durch diese Antwort: ohne Verknüpfung verschwände die Priorität nach jedem Haken.
     if (d?.task) return NextResponse.json({ ...d, task: (await withRooms([d.task]))[0] }, { status: res.status });
   }

@@ -16,7 +16,6 @@
  * (die Lücke wäre bei der nächsten Prüfung als fehlender Anschluss
  * sichtbar, nicht versteckt).
  */
-import { touchPulse } from "./pulse";
 import { createHash } from "crypto";
 import { findUser } from "./auth";
 import { companyOfUser } from "./company";
@@ -194,7 +193,6 @@ export async function recordProtocol(
     await putJson(entryPath(scopeId, seq), entry);
     return { seq, checksum };
   });
-  await touchPulse(scopeId);
   if (!entry) throw new Error("Protokoll-Eintrag konnte nicht geschrieben werden.");
   return entry;
 }

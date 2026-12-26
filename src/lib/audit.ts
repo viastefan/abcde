@@ -5,7 +5,6 @@
  * anlegen (aktuell /api/admin/assign: Pläne + Verträge). Eingesehen wird
  * das Log nur von Admins (Route /api/admin/audit + Admin-Bereich).
  */
-import { touchPulse } from "./pulse";
 import { randomUUID } from "crypto";
 import { listJson, putJson } from "./store";
 
@@ -161,7 +160,6 @@ export async function recordAudit(entry: Omit<AuditEntry, "id" | "at">): Promise
   };
   // Zeitstempel im Pfad → die Liste kommt grob chronologisch aus dem Speicher.
   await putJson(`${prefix}${full.at}-${full.id}.json`, full);
-  await touchPulse(companyId);
 }
 
 /**
