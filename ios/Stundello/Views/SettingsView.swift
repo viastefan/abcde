@@ -659,9 +659,10 @@ struct MarketTeaser: View {
                 // Die Farben der App: Hellblau, unten ein Hauch Sand (Stefan, 26.12.2026, 23:04: „unser neuer Theme").
                 LinearGradient(stops: [.init(color: Palette.calm.opacity(0), location: 0.25), .init(color: Palette.calm.opacity(on ? 0.26 : 0.18), location: 1)], startPoint: .leading, endPoint: .topTrailing)
                 RadialGradient(colors: [Color(hex: 0xEBD3A2).opacity(on ? 0.5 : 0.34), Color(hex: 0xEBD3A2).opacity(0)], center: UnitPoint(x: 0.9, y: 1.05), startRadius: 0, endRadius: 170)
-                // Groß und rechts wie unten von der Karte angeschnitten, nichts ragt mehr heraus (Stefan, 27.12.2026, 00:54).
-                Image("figur-markt").resizable().scaledToFit().frame(width: 256).offset(x: 62, y: on ? 41 : 44).accessibilityHidden(true)
             }
+            // Groß und rechts wie unten von der Karte angeschnitten, nichts ragt mehr heraus (Stefan, 27.12.2026, 00:54). Als Auflage, damit
+            // seine Höhe den Grund nicht verschiebt.
+            .overlay(alignment: .bottomTrailing) { Image("figur-markt").resizable().scaledToFit().frame(width: 256).offset(x: 62, y: on ? 41 : 44).accessibilityHidden(true) }
         }
         .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
         .contentShape(Rectangle())
