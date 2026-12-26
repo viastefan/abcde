@@ -259,7 +259,6 @@ struct TodayContainer: View {
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 Text(short(grp.minutes)).font(.pt(15, .semibold)).monospacedDigit()
                                     .foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
-                                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint.opacity(0.75))
                             }
                         }
                     }
@@ -268,8 +267,8 @@ struct TodayContainer: View {
                 }
                 .buttonStyle(PressStyle())
                 }
-                .padding(14)
-                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+                // Ohne grauen Kasten und ohne Pfeile: die Objekte stehen frei auf der weißen Karte, die Zeiten bündig rechts (26.12.2026, 08:30).
+                .padding(.leading, 14).padding(.trailing, 18).padding(.vertical, 10)
             }
             if let e = after { nextTile(e) }
             // Offene Aufgaben und „Ort ändern" teilen sich eine Zeile (Stefan, 26.12.2026, 08:15). „Ort ändern" steht nur da,
@@ -285,9 +284,10 @@ struct TodayContainer: View {
                                 Image(systemName: "mappin.and.ellipse").font(.mark(13, .semibold))
                                 Text(T("Ort ändern")).font(.pt(14, .semibold)).lineLimit(1).fixedSize()
                             }
-                            .foregroundStyle(Palette.soft)
-                            .padding(.horizontal, 13).frame(minHeight: 48)
-                            .background(Palette.fill, in: Capsule()).contentShape(Capsule())
+                            // Ohne Fläche, damit nur die offenen Aufgaben auffallen (Stefan, 26.12.2026, 08:30: „nicht färben").
+                            .foregroundStyle(Palette.ink)
+                            .padding(.leading, 10).padding(.trailing, 18).frame(minHeight: 48)
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(PressStyle())
                         if counts.isEmpty { Spacer(minLength: 0) }
