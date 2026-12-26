@@ -15,7 +15,8 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 ## 26.12.2026, 18:00 · Räume mit Nello, Nachrichten, feste Tasten (sw v472)
 - Fertig auf iPhone und Web: Räume per Satz ordnen, Marken „Dringend/Wichtig", Rückfrage vor „Alle gelesen", Tasten unten fest. Android: Marken, Rückfrage und Schichtkarte.
-- OFFEN: Räume mit Nello in Android; Ansagen im Web mit Nello; Avatar aus Foto im Web; Karte „Team heute" und Einsatz-Formular in Android wie auf dem iPhone.
+- Android zeigt die Objektseite als Webseite, Räume mit Nello gehen dort also auch.
+- OFFEN: Ansagen im Web mit Nello; Avatar aus Foto im Web; Karte „Team heute" und Einsatz-Formular in Android wie auf dem iPhone.
 
 ## 26.12.2026, 14:30 · Website im Farbsystem der App (lokal, nicht gepusht)
 - Neue zentrale Datei `src/app/styles/web-neu.css` (letzte in globals.css): Grund #f7f7f7, weiße Karten, Rand #e4e4e4, innen #f3f3f3/#f5f5f5, Text #141414. Muster (`mu-*`) hell, nirgends mehr dunkle Kästen im hellen Modus außer App-Symbol und Foto-Bändern.
