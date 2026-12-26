@@ -99,7 +99,6 @@
     <string name="area_forms">Formulare</string>
     <string name="area_incidents">Unfall melden</string>
     <string name="area_complaints">Beanstandungen</string>
-    <string name="first_up">Zuerst dran</string>
     <string name="lw_away">Nicht am Objekt</string>
     <string name="lw_start_away">Start nicht am Objekt</string>
     <string name="lw_far">%1$s entfernt</string>
@@ -507,4 +506,13 @@
     <string name="plan_month_many">%1$d Einsätze in diesem Monat</string>
     <string name="plan_next">Nächster: %1$s</string>
     <string name="plan_everyone">Alle</string>
+    <string name="inbox_ask_all">Alles als gelesen markieren?</string>
+    <string name="mark_important">Als wichtig markieren</string>
+    <string name="mark_normal">Markierung entfernen</string>
+    <string name="level_urgent">Dringend</string>
+    <string name="level_important">Wichtig</string>
+    <plurals name="inbox_ask_text">
+        <item quantity="one">%d Nachricht ist noch ungelesen.</item>
+        <item quantity="other">%d Nachrichten sind noch ungelesen.</item>
+    </plurals>
 </resources>

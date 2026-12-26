@@ -417,6 +417,8 @@ data class AppNotification(
     val readAt: String? = null,
     val archivedAt: String? = null,
     val deletedAt: String? = null,
+    /** „dringend" oder „wichtig", vom Server (lib/notify-level). */
+    val level: String? = null,
 )
 
 @Serializable

@@ -50,21 +50,21 @@ struct NelloRooms: View {
                 }
                 .animation(.spring(response: 0.5, dampingFraction: 0.82), value: draft)
                 if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
-                Spacer(minLength: 0)
-                if draft != nil, !live {
-                    HStack(spacing: 10) {
-                        Button { Haptics.tap(); withAnimation(.schifta) { draft = nil; removed = [] } } label: {
-                            Text(T("Verwerfen")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.surface, in: Capsule())
-                        }
-                        Button { save() } label: {
-                            Group { if model.busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Übernehmen")) } }
-                                .font(.pt(17, .semibold)).foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
-                        }
-                    }
-                    .buttonStyle(PressStyle()).disabled(model.busy).transition(.opacity)
-                }
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 30).padding(.bottom, 14)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 30).padding(.bottom, 8)
+        } foot: {
+            if draft != nil, !live {
+                HStack(spacing: 10) {
+                    Button { Haptics.tap(); withAnimation(.schifta) { draft = nil; removed = [] } } label: {
+                        Text(T("Verwerfen")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.surface, in: Capsule())
+                    }
+                    Button { save() } label: {
+                        Group { if model.busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Übernehmen")) } }
+                            .font(.pt(17, .semibold)).foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
+                    }
+                }
+                .buttonStyle(PressStyle()).disabled(model.busy).transition(.opacity)
+            }
         }
         .scrollDismissesKeyboard(.interactively)
         .sheetGround()

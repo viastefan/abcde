@@ -922,6 +922,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         inboxCall { api.notificationAction("archive", n.id) }
     }
 
+    fun markImportant(n: AppNotification, on: Boolean) {
+        inbox.update { r -> r.copy(notifications = r.notifications.map { if (it.id == n.id) it.copy(level = if (on) "wichtig" else null) else it }) }
+        inboxCall { api.notificationAction(if (on) "important" else "normal", n.id) }
+    }
+
     fun markAllRead() {
         inbox.update { r -> r.copy(notifications = r.notifications.map { it.copy(readAt = it.readAt ?: "now") }, unread = 0) }
         inboxCall { api.notificationAction("readAll") }

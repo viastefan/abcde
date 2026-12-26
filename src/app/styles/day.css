@@ -773,3 +773,31 @@ html.dark { --color-danger: #ff8378; }
 @media (prefers-reduced-motion: reduce) { .tp-cap.is-live i { animation: none; } }
 .hrs-live { background: var(--live-an); }
 .hrs-n.is-live, .dark .hrs-n.is-live { color: var(--color-ink); }
+
+/* ── Räume mit Nello und Wichtigkeit in den Nachrichten (26.12.2026, 17:14) ── */
+.rn { display: flex; flex-direction: column; min-height: 100%; }
+.rn h2 { font-size: 24px; font-weight: var(--w-720); letter-spacing: -.03em; }
+.rn h2 span { display: block; font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--color-soft); }
+.rn .nf-box { margin-bottom: 12px; }
+.rn-ideas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.rn-ideas button { height: 38px; padding: 0 15px; border-radius: 99px; font-size: 15px; font-weight: var(--w-600); background: var(--color-fill); }
+.rn-ideas button:disabled { opacity: .5; }
+.rn .rm-list li { animation: rn-in .34s cubic-bezier(.3,1.2,.5,1); }
+@keyframes rn-in { from { opacity: 0; transform: translateY(8px); } }
+.rn-tag { flex: none; padding: 3px 10px; border-radius: 99px; font-size: 14px; font-style: normal; font-weight: var(--w-600); color: #2b4a78; background: rgb(63 111 174 / .13); }
+.dark .rn-tag { color: #91add8; }
+.rn-gone { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 0; font-size: 16px; color: var(--color-soft); }
+.rn-gone button { min-height: 44px; font-size: 15px; font-weight: var(--w-650); color: #2b4a78; }
+.dark .rn-gone button { color: #91add8; }
+.rn-foot { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; padding: 16px 0 4px; }
+.rn-foot button { height: 48px; border-radius: 99px; font-size: 16px; font-weight: var(--w-650); background: var(--color-fill); }
+.rn-foot button[data-main] { color: #fff; background: #3f6fae; }
+.nb-level { display: inline-block; margin-bottom: 4px; padding: 2px 10px; border-radius: 99px; font-size: 14px; font-style: normal; font-weight: var(--w-600); color: #b8501f; background: rgb(217 98 43 / .13); }
+.nb-level.is-hot { color: #b3261e; background: rgb(179 38 30 / .1); }
+.dark .nb-level { color: #e8a07c; } .dark .nb-level.is-hot { color: #ff9d94; background: rgb(255 120 110 / .14); }
+@media (prefers-reduced-motion: reduce) { .rn .rm-list li { animation: none; } }
+/* Kein Kasten im Kasten, und die Knöpfe unten liegen auf eigenem Grund. */
+html .rn .nf-box textarea { padding: 2px 2px 0; border-radius: 0; background: transparent; }
+.rn-foot { --g: #fff; z-index: 2; background: var(--g); box-shadow: 0 -14px 16px -2px var(--g), 0 40px 0 var(--g); }
+.dark .rn-foot { --g: #101828; }
+.rn > .nf-err { margin: 0 0 12px; }

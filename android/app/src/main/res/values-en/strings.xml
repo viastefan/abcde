@@ -98,7 +98,6 @@
     <string name="area_forms">Forms</string>
     <string name="area_incidents">Report an accident</string>
     <string name="area_complaints">Complaints</string>
-    <string name="first_up">First up</string>
     <string name="lw_away">Not at the site</string>
     <string name="lw_start_away">Started away from the site</string>
     <string name="lw_far">%1$s away</string>
@@ -506,4 +505,13 @@
     <string name="plan_month_many">%1$d shifts this month</string>
     <string name="plan_next">Next: %1$s</string>
     <string name="plan_everyone">All</string>
+    <string name="inbox_ask_all">Mark everything as read?</string>
+    <string name="mark_important">Mark as important</string>
+    <string name="mark_normal">Remove mark</string>
+    <string name="level_urgent">Urgent</string>
+    <string name="level_important">Important</string>
+    <plurals name="inbox_ask_text">
+        <item quantity="one">%d message is still unread.</item>
+        <item quantity="other">%d messages are still unread.</item>
+    </plurals>
 </resources>

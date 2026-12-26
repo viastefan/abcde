@@ -13,6 +13,10 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Akzent im Web (Website und Web-App) ist jetzt Stahlblau #3f6fae statt #5d7a98 (Stefan, 15:21). Nach jedem Zusammenführen `python3 scripts/web-stahlblau.py src` laufen lassen (stellt neu dazugekommene alte Töne um). Seit 16 Uhr auch iPhone, Android, Logo (`stundello-s-stahl.png`) und App-Symbol; für die Apps `python3 scripts/stahlblau-apps.py`.
 - OFFEN, braucht Stefans Entscheidung: Die Website sagt „Einrichtung 0 €, Garantie 899 €", der Checkout (`billing.ts`) rechnet 899 € (Plus) und 1.499 € (Ultra) als Einrichtung ab. „Nur wer im Einsatz arbeitet" zählt im Code jedes Mitglied mit Rolle Mitarbeiter. iPhone-App nennt stundello.de als Ort zum Tarifwechsel (Apple 3.1.1).
 
+## 26.12.2026, 18:00 · Räume mit Nello, Nachrichten, feste Tasten (sw v472)
+- Fertig auf iPhone und Web: Räume per Satz ordnen, Marken „Dringend/Wichtig", Rückfrage vor „Alle gelesen", Tasten unten fest. Android: Marken, Rückfrage und Schichtkarte.
+- OFFEN: Räume mit Nello in Android; Ansagen im Web mit Nello; Avatar aus Foto im Web; Karte „Team heute" und Einsatz-Formular in Android wie auf dem iPhone.
+
 ## 26.12.2026, 14:30 · Website im Farbsystem der App (lokal, nicht gepusht)
 - Neue zentrale Datei `src/app/styles/web-neu.css` (letzte in globals.css): Grund #f7f7f7, weiße Karten, Rand #e4e4e4, innen #f3f3f3/#f5f5f5, Text #141414. Muster (`mu-*`) hell, nirgends mehr dunkle Kästen im hellen Modus außer App-Symbol und Foto-Bändern.
 - Überschriften waren durch `font-variation-settings: "wght" 620` festgenagelt (15 Stellen), jetzt `normal`, Gewicht 500; kleine Texte 500.

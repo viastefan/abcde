@@ -69,6 +69,7 @@ function hits(piece: string, list: DraftRoom[], open: boolean, fresh = false): H
 export function draftRooms(raw: string, have: Have[]): RoomsDraft {
   let list: DraftRoom[] = have.map((r) => ({ id: r.id, name: r.name, focus: r.focus || "" }));
   const gone: DraftRoom[] = [];
+  let ends: DraftRoom[] = [];
   const moved = new Set<DraftRoom>();
   const place = (rs: DraftRoom[], to: number) => {
     for (const r of rs) moved.add(r);
@@ -129,9 +130,10 @@ export function draftRooms(raw: string, have: Have[]): RoomsDraft {
       }
       if (!rs.length) continue;
       if (away) { gone.push(...rs.filter((r) => r.id)); list = list.filter((r) => !rs.includes(r)); last = []; continue; }
+      if (rel || spot || top || up || down) ends = ends.filter((r) => !rs.includes(r));
       if (rel && rs.length === 2) { const [a, b] = rs; list = list.filter((r) => r !== a); const i = list.indexOf(b); list.splice(/vor|über/i.test(rel[1]) ? i : i + 1, 0, a); moved.add(a); left = left.replace(new RegExp(`\\b${rel[1]}\\b`, "iu"), " "); }
       else if (spot) run = place(rs, spot[3] ? Number(spot[3]) - 1 : "abcdef".indexOf(low(spot[1] || spot[2])));
-      else if (bottom) { place(rs, list.length); run = -1; }
+      else if (bottom) { place(rs, list.length); run = -1; ends = [...ends.filter((r) => !rs.includes(r)), ...rs]; }
       else if (top) run = place(rs, 0);
       else if (up) place(rs, Math.max(0, list.indexOf(rs[0]) - 1));
       else if (down) place(rs, list.indexOf(rs[0]) + 1);
@@ -141,6 +143,8 @@ export function draftRooms(raw: string, have: Have[]): RoomsDraft {
       last = rs;
     }
   }
+  // „Flur zuletzt, Sauna dazu": wer zuletzt sein soll, bleibt hinter dem, was danach noch dazukommt.
+  if (ends.length) list = [...list.filter((r) => !ends.includes(r)), ...ends.filter((r) => list.includes(r))];
   return diff(have, list, gone, moved);
 }
 

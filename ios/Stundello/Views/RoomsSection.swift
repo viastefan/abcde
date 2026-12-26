@@ -647,17 +647,17 @@ struct RoomPage: View {
                         .padding(16).frame(maxWidth: .infinity, alignment: .leading).cardGround(26)
                     }
                     if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous)) }
-                    Spacer(minLength: 0)
-                    if r.done?[model.today] != nil {
-                        key(T("Doch nicht fertig")) { Task { await model.act("undone", id) } }
-                    } else {
-                        HStack(spacing: 10) {
-                            key(T("Erledigt")) { Task { if await model.act("done", id) { dismiss() } } }
-                            key(T("Mit Foto"), symbol: "camera.fill", main: true) { camera = .done }
-                        }
-                    }
                 }
-                .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 14)
+                .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 8)
+            }
+        } foot: {
+            if room?.done?[model.today] != nil {
+                key(T("Doch nicht fertig")) { Task { await model.act("undone", id) } }
+            } else {
+                HStack(spacing: 10) {
+                    key(T("Erledigt")) { Task { if await model.act("done", id) { dismiss() } } }
+                    key(T("Mit Foto"), symbol: "camera.fill", main: true) { camera = .done }
+                }
             }
         }
         .alert(T("Raum entfernen?"), isPresented: $removing) {
