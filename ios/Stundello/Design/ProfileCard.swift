@@ -127,7 +127,7 @@ struct ProfileCard<Actions: View>: View {
 
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(spacing: 2) {
-            Text(value).font(.pt(19, .heavy)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+            Text(value).font(.pt(19, .heavy)).lineLimit(1).minimumScaleFactor(0.7)
             Text(label).font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.72)).lineLimit(1).minimumScaleFactor(0.8)
         }
         .padding(.horizontal, 6)

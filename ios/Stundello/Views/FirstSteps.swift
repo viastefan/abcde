@@ -64,7 +64,7 @@ struct QuickAccessStrip: View {
                         // liegt groß in seiner Farbe eingelassen oben rechts und läuft über den Rand, das Wort steht unten links.
                         VStack(spacing: 10) {
                             ForEach(Array(stride(from: 0, to: rows.count, by: 2)), id: \.self) { i in
-                                UnevenPair(wide: (i / 2).isMultiple(of: 2) ? 0.57 : 0.43) {
+                                UnevenPair(wide: 0.5) {
                                     tile(rows[i])
                                     if i + 1 < rows.count { tile(rows[i + 1]) }
                                 }

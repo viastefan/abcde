@@ -93,7 +93,7 @@ struct TimesheetView: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 (Text(verbatim: String(format: "%d:%02d", minutes / 60, minutes % 60)).font(.fixed(46, .heavy)).tracking(-1.4) + Text(verbatim: " " + T("Std.")).font(.fixed(20, .semibold)))
-                    .monospacedDigit().contentTransition(.numericText(value: Double(minutes)))
+                    .contentTransition(.numericText(value: Double(minutes)))
                 Text(monthShifts.count == 1 ? T("1 Schicht, Pausen abgezogen") : T("%d Schichten, Pausen abgezogen", monthShifts.count)).font(.pt(15, .medium)).opacity(0.85)
             }
             bars
@@ -155,7 +155,7 @@ struct TimesheetView: View {
             HStack {
                 Text(w.title).sectionHead()
                 Spacer(minLength: 8)
-                Text(Fmt.duration(ms: w.shifts.reduce(0) { $0 + $1.netMs() })).font(Typo.heading).monospacedDigit().foregroundStyle(Palette.faint)
+                Text(Fmt.duration(ms: w.shifts.reduce(0) { $0 + $1.netMs() })).font(Typo.heading).foregroundStyle(Palette.faint)
             }
             .padding(.horizontal, 4)
             VStack(spacing: 0) { ForEach(w.shifts) { ShiftLogRow(shift: $0) } }
@@ -187,7 +187,7 @@ struct TimesheetView: View {
                             Text(wageStatus(line.status)).font(Typo.small).foregroundStyle(Palette.soft)
                         }
                         Spacer(minLength: 8)
-                        Text(T("%@ brutto", Fmt.euro(line.amount ?? 0))).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
+                        Text(T("%@ brutto", Fmt.euro(line.amount ?? 0))).font(Typo.strong).foregroundStyle(Palette.ink)
                     }
                     .lineLimit(1).padding(.horizontal, 18).padding(.vertical, 10)
                 }

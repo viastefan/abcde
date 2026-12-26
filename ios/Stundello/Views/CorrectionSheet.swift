@@ -107,7 +107,7 @@ struct CorrectionSheet: View {
                     Text(T("Arbeitszeit")).font(Typo.strong).foregroundStyle(Palette.ink)
                     Spacer(minLength: 8)
                     Text(timeOK ? worked + " " + T("Std.") : gross > 960 ? T("Höchstens 16 Stunden") : T("Zeit prüfen"))
-                        .font(Typo.strong).monospacedDigit().foregroundStyle(timeOK ? Palette.ink : Palette.danger)
+                        .font(Typo.strong).foregroundStyle(timeOK ? Palette.ink : Palette.danger)
                 }
                 .padding(.horizontal, 22).frame(minHeight: 56)
                 FormRow(id: "why", symbol: "i3d-chat", title: T("Grund"), value: reason.isEmpty ? T("Wählen") : reason, missing: reason.isEmpty, open: $open) {

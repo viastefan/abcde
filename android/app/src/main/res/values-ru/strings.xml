@@ -2,8 +2,8 @@
 <!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="welcome_claim">Смены, которые просто идут.</string>
-    <string name="welcome_hello">Добро пожаловать в Stundello</string>
-    <string name="welcome_next">Далее</string>
+    <string name="welcome_hello">Войти</string>
+    <string name="welcome_next">Продолжить</string>
     <string name="terms">Условия</string>
     <string name="site_photo">Фото объекта</string>
     <string name="photo_take">Сделать фото</string>
@@ -542,4 +542,5 @@
     <string name="problem_ask_app">У меня проблема с приложением.</string>
     <string name="problem_ask_said">У меня проблема: %s</string>
     <string name="problem_ask_error">Сообщение: %s</string>
+    <string name="shift_over">прошло</string>
 </resources>

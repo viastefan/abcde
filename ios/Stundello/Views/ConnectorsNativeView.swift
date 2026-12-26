@@ -162,11 +162,11 @@ struct ConnectorsNativeView: View {
     /// hat sein eigenes Fenster.
     private var more: some View {
         VStack(spacing: 10) {
-            UnevenPair(wide: 0.56, height: 116) {
+            UnevenPair(wide: 0.5, height: 116) {
                 SunkTile(title: T("Master-Prompt"), icon: "zauber", tone: Spark.violet, sub: T("Einmal einfügen")) { open = .prompt }
                 SunkTile(title: T("Einträge"), icon: "freigabe", tone: Spark.teal, sub: T("Wann sie gelten")) { open = .entries }
             }
-            UnevenPair(wide: 0.44, height: 116) {
+            UnevenPair(wide: 0.5, height: 116) {
                 SunkTile(title: T("Zugänge"), icon: "schluessel", tone: Spark.amber, sub: tokenLine) { open = .access }
                 SunkTile(title: T("Eigener Schlüssel"), icon: "einstellungen", tone: Spark.blue, sub: aiModeText) { open = .key }
             }

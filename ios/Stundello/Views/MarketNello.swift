@@ -221,13 +221,13 @@ struct MarketPostSheet: View {
                     Spacer(minLength: 0)
                 }
                 VStack(alignment: .leading, spacing: 0) {
-                    Text((have.words("startTime") ?? "") + " – " + (have.words("endTime") ?? "")).font(.pt(30, .heavy)).tracking(-0.8).monospacedDigit()
+                    Text((have.words("startTime") ?? "") + " – " + (have.words("endTime") ?? "")).font(.pt(30, .heavy)).tracking(-0.8)
                     Text([Fmt.date(fromDayKey: have.words("date")).map { Fmt.dayLong($0) }, spots == 1 ? T("1 Person") : T("%d Personen", spots)].compactMap { $0 }.joined(separator: " · ")).font(.pt(15, .medium)).opacity(0.88)
                 }
                 HStack(alignment: .firstTextBaseline) {
                     Text(MarketKind.eur(amount) + " " + (fixed ? T("fest") : T("je Std."))).font(.pt(15, .medium)).opacity(0.88)
                     Spacer()
-                    Text(MarketKind.eur(perHead * Double(spots))).font(.pt(30, .heavy)).tracking(-0.8).monospacedDigit()
+                    Text(MarketKind.eur(perHead * Double(spots))).font(.pt(30, .heavy)).tracking(-0.8)
                 }
             }
             .foregroundStyle(.white).padding(20)

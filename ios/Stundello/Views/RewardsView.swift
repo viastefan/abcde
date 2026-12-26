@@ -137,7 +137,7 @@ struct RewardsView: View {
             BubbleFilm(points: m.available ?? m.balance ?? 0, part: lv?.nextName == nil ? 1 : min(1, max(0, lv?.progress ?? 0))).frame(height: 268)
             VStack(spacing: 2) {
                 Text(lv?.name ?? T("Stufe %d", lv?.level ?? 1)).font(.pt(26, .heavy)).tracking(-0.7).lineLimit(1).minimumScaleFactor(0.7)
-                Text(lv?.nextName.map { T("Noch %d Punkte bis %@", lv?.toGo ?? 0, $0) } ?? T("Höchste Stufe erreicht.")).font(.pt(15, .medium)).monospacedDigit().opacity(0.88).lineLimit(1).minimumScaleFactor(0.85)
+                Text(lv?.nextName.map { T("Noch %d Punkte bis %@", lv?.toGo ?? 0, $0) } ?? T("Höchste Stufe erreicht.")).font(.pt(15, .medium)).opacity(0.88).lineLimit(1).minimumScaleFactor(0.85)
             }
             .foregroundStyle(.white).padding(.horizontal, 20).padding(.bottom, 24)
         }
@@ -232,7 +232,7 @@ struct RewardsView: View {
         let cost = r.cost ?? 0, can = have >= cost && !pending
         return HStack(spacing: 0) {
             VStack(spacing: -1) {
-                Text(verbatim: "\(cost)").font(.fixed(26, .heavy)).tracking(-0.7).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                Text(verbatim: "\(cost)").font(.fixed(26, .heavy)).tracking(-0.7).lineLimit(1).minimumScaleFactor(0.6)
                 Text(T("Punkte")).font(.fixed(14, .medium)).opacity(0.88)
             }
             .foregroundStyle(.white).padding(.horizontal, 8).frame(width: 92).frame(maxHeight: .infinity)
@@ -254,7 +254,7 @@ struct RewardsView: View {
                 } else {
                     HStack(spacing: 10) {
                         GeometryReader { g in Capsule().fill(Palette.ink.opacity(0.08)).overlay(alignment: .leading) { Capsule().fill(PageTone.points.gradient).frame(width: max(6, g.size.width * CGFloat(have) / CGFloat(max(1, cost)))) } }.frame(height: 6)
-                        Text(T("Noch %d", max(0, cost - have))).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).fixedSize()
+                        Text(T("Noch %d", max(0, cost - have))).font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize()
                     }
                 }
             }
@@ -272,7 +272,7 @@ struct RewardsView: View {
         let list = m.trophies?.items ?? [], got = list.filter { $0.unlocked == true }.count
         return VStack(alignment: .leading, spacing: 12) {
             if !list.isEmpty {
-                HStack { sectionTitle(T("Erfolge")); Spacer(minLength: 0); Text(T("%d von %d", got, list.count)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.faint) }
+                HStack { sectionTitle(T("Erfolge")); Spacer(minLength: 0); Text(T("%d von %d", got, list.count)).font(Typo.small).foregroundStyle(Palette.faint) }
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 3), spacing: 18) {
                     ForEach(list) { t in
                         Button { Haptics.tap(); trophy = t } label: {
@@ -328,7 +328,7 @@ struct RewardsView: View {
                                 if let at = e.at, let d = ISODate.parse(at) { Text(Fmt.dayShort(d)).font(Typo.small).foregroundStyle(Palette.faint) }
                             }
                             Spacer(minLength: 8)
-                            Text(verbatim: (n > 0 ? "+" : "") + "\(n)").font(.pt(17, .bold)).monospacedDigit().foregroundStyle(n >= 0 ? PageTone.points : Palette.soft)
+                            Text(verbatim: (n > 0 ? "+" : "") + "\(n)").font(.pt(17, .bold)).foregroundStyle(n >= 0 ? PageTone.points : Palette.soft)
                         }
                         .padding(.horizontal, 18).padding(.vertical, 10)
                     }
@@ -399,7 +399,7 @@ struct BubbleFilm: View {
                 }
             }
             VStack(spacing: -4) {
-                Text(verbatim: "\(shown)").font(.fixed(58, .heavy)).tracking(-2).monospacedDigit().contentTransition(.numericText(value: Double(shown))).lineLimit(1).minimumScaleFactor(0.5)
+                Text(verbatim: "\(shown)").font(.fixed(58, .heavy)).tracking(-2).contentTransition(.numericText(value: Double(shown))).lineLimit(1).minimumScaleFactor(0.5)
                 Text(T("Punkte frei")).font(.fixed(15, .semibold)).opacity(0.9)
             }
             .foregroundStyle(.white).shadow(color: .black.opacity(0.18), radius: 6, y: 2).frame(width: side - 40)
@@ -523,7 +523,7 @@ struct PointsChip: View {
         let part = CGFloat(min(1, max(0, lv?.progress ?? 0)))
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("\(me?.available ?? me?.balance ?? 0)").font(.pt(28, .heavy)).tracking(-0.6).monospacedDigit().foregroundStyle(Palette.ink)
+                Text("\(me?.available ?? me?.balance ?? 0)").font(.pt(28, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
                 Spacer(minLength: 0)
                 if let n = lv?.name { Text(n).font(.pt(15, .semibold)).foregroundStyle(PageTone.points) }
             }

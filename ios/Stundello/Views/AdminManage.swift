@@ -734,10 +734,10 @@ struct PayrollAdminView: View {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(l.name ?? l.email).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                         Spacer(minLength: 0)
-                        if !noRate { Text(Money.eur(l.amount)).font(.pt(20, .heavy)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).fixedSize() }
+                        if !noRate { Text(Money.eur(l.amount)).font(.pt(20, .heavy)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize() }
                     }
                     HStack(spacing: 8) {
-                        Text(facts.joined(separator: " · ")).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                        Text(facts.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                         Spacer(minLength: 0)
                         if !noRate { statusPill(l.status).fixedSize() }
                     }

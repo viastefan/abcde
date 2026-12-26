@@ -350,29 +350,26 @@ fun ShiftCard(shift: Shift, showDay: String? = null) {
 @Composable
 fun RoomChips(rooms: de.schifta.app.core.RoomsTodaySite, onAll: (() -> Unit)?) {
     val c = Schifta.colors
-    val open = rooms.rooms.filter { !it.done }.take(3)
+    val open = rooms.rooms.filter { !it.done }.take(6)
     if (open.isEmpty()) return
     // Eine Reihe wie auf dem iPhone (RoomPriority): warm heißt zuerst, dann das Graublau der Marke, danach immer ruhiger.
     val tones = listOf(0xFFBE4B2A, 0xFFC87A1E, 0xFF3F6FAE, 0xFF789BCF, 0xFFA4BBDE, 0xFFCFD4DA)
-    Column(Modifier.padding(top = 16.dp)) {
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            open.forEach { r ->
-                val i = r.index.coerceIn(0, 5)
-                Row(
-                    Modifier.clip(CircleShape).background(c.fill).clickable(enabled = onAll != null, role = Role.Button) { onAll?.invoke() }.padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(Modifier.size(26.dp).clip(RoundedCornerShape(8.dp)).background(Color(tones[i])), contentAlignment = Alignment.Center) {
-                        Text("ABCDEF"[i].toString(), style = MaterialTheme.typography.labelLarge, color = if (i < 3) Color.White else Color(0xFF141414))
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    Text(r.name, style = MaterialTheme.typography.labelLarge, color = c.ink, maxLines = 1)
-                }
-            }
+    val tag: @Composable (Int, Int) -> Unit = { index, size ->
+        val i = index.coerceIn(0, 5)
+        Box(Modifier.size(size.dp).clip(RoundedCornerShape((size * 0.32f).dp)).background(Color(tones[i])), contentAlignment = Alignment.Center) {
+            Text("ABCDEF"[i].toString(), style = if (size > 24) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium, color = if (i < 3) Color.White else Color(0xFF141414))
         }
     }
+    // Eine Zeile so breit wie die Taste darunter (Stefan, 26.12.2026, 20:16): der erste Raum mit Namen, die anderen als kleine Marken.
+    Row(
+        Modifier.padding(top = 14.dp).fillMaxWidth().clip(CircleShape).background(c.fill).clickable(enabled = onAll != null, role = Role.Button) { onAll?.invoke() }.heightIn(min = 44.dp).padding(start = 8.dp, end = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        tag(open.first().index, 28)
+        Text(open.first().name, style = MaterialTheme.typography.labelLarge, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 10.dp).weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { open.drop(1).forEach { tag(it.index, 22) } }
+    }
 }
-
 
 /** "HH:mm" bis "HH:mm" in Minuten; null, wenn eine Zeit fehlt oder das Ende nicht nach dem Beginn liegt. */
 fun minutesBetween(start: String?, end: String?): Int? {
@@ -419,13 +416,15 @@ private fun ShiftSpan(entry: ScheduleEntry, left: Int?) {
     val soon = left != null && rest > 0
     val past = -rest / 60_000f
     val late = entry.date == Fmt.dayKey(Fmt.today()) && total != null && past >= 1f && past < total
-    val big = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum")
-    Row(Modifier.padding(top = 14.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    val over = entry.date == Fmt.dayKey(Fmt.today()) && total != null && past >= total
+    // Zeit und Dauer zusammen links unter dem Namen, wie auf dem iPhone (Stefan, 26.12.2026, 20:16).
+    val big = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum")
+    Row(Modifier.padding(top = 6.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
         Text(listOfNotNull(entry.startTime, end).joinToString(" – "), style = big, color = c.ink, maxLines = 1, softWrap = false)
-        Spacer(Modifier.weight(1f))
         when {
             soon -> Text(stringResource(R.string.in_time, Fmt.clock(rest)), style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"), color = c.accent, maxLines = 1, softWrap = false)
             late -> Text(stringResource(R.string.ago, spanText(past.toInt())), style = MaterialTheme.typography.titleSmall, color = c.accent, maxLines = 1, softWrap = false)
+            over -> Text(stringResource(R.string.shift_over), style = MaterialTheme.typography.titleSmall, color = c.soft, maxLines = 1, softWrap = false)
             total != null -> Text(spanText(total), style = MaterialTheme.typography.titleSmall, color = c.soft, maxLines = 1, softWrap = false)
         }
     }

@@ -291,11 +291,27 @@ export function RoomsToday() {
     window.addEventListener("schifta:live-tick", load);
     return () => { window.removeEventListener("schifta:rooms", load); window.removeEventListener("schifta:live-tick", load); };
   }, []);
-  const list = sites.flatMap((s) => s.rooms.filter((r) => !r.done).slice(0, 2).map((r) => ({ ...r, site: s.site })));
+  // Ein Objekt: seine ganze Reihe. Mehrere: von jedem die ersten zwei.
+  const list = sites.flatMap((s) => s.rooms.filter((r) => !r.done).slice(0, sites.length > 1 ? 2 : 6).map((r) => ({ ...r, site: s.site }))).slice(0, 8);
   if (!list.length) return null;
   return (
     <div className="rm-today" role="group" aria-label={t("rm.today")}>
-      <ul>{list.slice(0, 4).map((r) => <li key={r.id}><button type="button" onClick={() => setOpen(r.site)}><Prio i={r.index} size={30} /><span><b>{r.name}</b>{r.site}</span></button></li>)}</ul>
+      {/* Vorschau zum Wischen (Stefan, 26.12.2026, 20:08): je Raum eine kleine Karte in der Farbe seiner Priorität, mit Hinweis und Foto. */}
+      <ul>
+        {list.map((r) => (
+          <li key={r.id}>
+            <button type="button" className="rm-card" style={{ ["--c" as string]: colorOf(r.index) }} onClick={() => setOpen(r.site)}>
+              <span className="rm-card-top">
+                <Prio i={r.index} size={34} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {r.photo && <img src={r.photo} alt="" loading="lazy" />}
+              </span>
+              <b>{r.name}</b>
+              <small>{r.focus || r.site}</small>
+            </button>
+          </li>
+        ))}
+      </ul>
       <Sheet open={Boolean(open)} onClose={() => setOpen(null)} label={t("rm.title")} size="lg">{open && <><h2 className="os-t">{open}</h2><RoomsPanel site={open} /></>}</Sheet>
     </div>
   );

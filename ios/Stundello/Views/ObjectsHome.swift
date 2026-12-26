@@ -74,7 +74,7 @@ struct HomeObjectsSection: View {
     private func header(count: Int) -> some View {
         HStack {
             Text(T("Objekte")).sectionHead()
-            Text("\(count)").font(Typo.heading).monospacedDigit().foregroundStyle(Palette.faint)
+            Text("\(count)").font(Typo.heading).foregroundStyle(Palette.faint)
             Spacer()
         }
     }
@@ -222,7 +222,7 @@ struct ObjectCardView: View {
                     HStack(spacing: 14) {
                         ForEach(facts, id: \.1) { f in
                             VStack(alignment: .leading, spacing: 0) {
-                                Text(f.0).font(.pt(17, .bold)).monospacedDigit().foregroundStyle(Palette.ink)
+                                Text(f.0).font(.pt(17, .bold)).foregroundStyle(Palette.ink)
                                 Text(f.1).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                             }
                             .lineLimit(1).fixedSize()
@@ -380,7 +380,7 @@ struct ShiftMapPreview: View {
                 // Wie weit es ist, steht auf der Karte selbst.
                 .overlay(alignment: .topLeading) {
                     if let dist = distance {
-                        Text(dist.text).font(.pt(14, .bold)).monospacedDigit().lineLimit(1)
+                        Text(dist.text).font(.pt(14, .bold)).lineLimit(1)
                             .foregroundStyle(dist.there ? Palette.link : Palette.ink)
                             .padding(.horizontal, 12).frame(height: 34)
                             .background(Palette.surface, in: Capsule())

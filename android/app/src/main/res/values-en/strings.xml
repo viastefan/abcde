@@ -2,7 +2,7 @@
 <!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->
 <resources>
     <string name="welcome_claim">Shifts that simply run.</string>
-    <string name="welcome_hello">Welcome to Stundello</string>
+    <string name="welcome_hello">Sign in</string>
     <string name="welcome_next">Continue</string>
     <string name="terms">Terms</string>
     <string name="site_photo">Picture of the site</string>
@@ -531,4 +531,5 @@
     <string name="problem_ask_app">I have a problem with the app.</string>
     <string name="problem_ask_said">I have a problem: %s</string>
     <string name="problem_ask_error">Message: %s</string>
+    <string name="shift_over">over</string>
 </resources>

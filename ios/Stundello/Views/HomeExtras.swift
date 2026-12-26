@@ -78,7 +78,7 @@ struct UpcomingShiftsCard: View {
                                 .foregroundStyle(index == 0 ? Palette.live : Palette.faint)
                             Spacer()
                             Text(entry.timeRange)
-                                .font(.pt(20, .heavy)).monospacedDigit()
+                                .font(.pt(20, .heavy))
                                 .foregroundStyle(Palette.ink)
                         }
                         Text(entry.label ?? entry.title ?? T("Einsatz"))
@@ -185,7 +185,7 @@ struct NewsStrip: View {
         return out
     }
     private func isChat(_ n: AppNotification) -> Bool { n.kind == "chat.message" }
-    /// Höchstens drei Karten, damit „Heute" nicht nach unten rutscht; der Rest steckt hinter „Alle ansehen".
+    /// Höchstens drei Karten, damit „Heute" nicht nach unten rutscht; der Rest liegt als Stapel dahinter.
     private var visible: [Pack] { Array(packs.prefix(packs.count > 3 ? 2 : 3)) }
     /// Ungelesenes im Chat, zu dem es keinen Hinweis gibt (älter oder schon weggetippt).
     private var chatOnly: Bool { state.chatUnread > 0 && !items.contains(where: isChat) }
@@ -194,7 +194,7 @@ struct NewsStrip: View {
     var body: some View {
         VStack(spacing: 8) {
             if let w = waiting { undoBar(w) }
-            ForEach(visible) { p in swipeable(p) }
+            ForEach(visible) { p in swipeable(p).zIndex(1) }
             if chatOnly {
                 Button { state.openChat() } label: {
                     row(symbol: "bubble.left.and.bubble.right.fill", tint: Palette.send,
@@ -204,11 +204,7 @@ struct NewsStrip: View {
                 .buttonStyle(PressStyle())
             }
             if packs.count > 3 {
-                Button { showAll = true } label: {
-                    Text(T("Alle %d ansehen", packs.count)).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
-                        .padding(.horizontal, 16).frame(height: 36).background(Palette.surface, in: Capsule()).frame(minHeight: 44)
-                }
-                .buttonStyle(PressStyle())
+                stackEdge(packs.count - visible.count)
             }
         }
         .padding(.top, hasContent ? 16 : 0)
@@ -276,6 +272,26 @@ struct NewsStrip: View {
             do { let r: NotificationsResponse = try await state.api.request("PATCH", "api/notifications", body: ["action": "delete", "id": item.id]); state.inboxUnread = r.unread ?? state.inboxUnread }
             catch { state.notice = state.handle(error); withAnimation(.schifta) { _ = hidden.remove(item.id) } }
         }
+    }
+
+    /// Der Rest liegt als Stapel hinter der letzten Karte, wie Mitteilungen auf dem iPhone. Keine eigene Taste mehr
+    /// (Stefan, 26.12.2026, 20:16: „Alle 6 ansehen stört"); ein Tipp auf die Kante öffnet alle.
+    private func stackEdge(_ more: Int) -> some View {
+        Button { Haptics.tap(); showAll = true } label: {
+            ZStack(alignment: .top) {
+                RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.surface.opacity(0.55)).frame(height: 50).padding(.horizontal, 30).padding(.top, 7)
+                RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.surface)
+                    .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.ink.opacity(0.035)) }
+                    .overlay(alignment: .bottom) { Text("+\(more)").font(.pt(14, .semibold)).foregroundStyle(Palette.soft).contentTransition(.numericText()).padding(.bottom, 4) }
+                    .frame(height: 50).padding(.horizontal, 14)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+        // Unter die Karte darüber geschoben: 8 Abstand und 24 verdeckt.
+        .padding(.top, -32)
+        .accessibilityLabel(T("Alle %d ansehen", packs.count))
+        .transition(.opacity)
     }
 
     private func card(_ p: Pack) -> some View {
@@ -359,7 +375,7 @@ struct PlanNews: View {
         HStack(spacing: 14) {
             VStack(spacing: -2) {
                 Text(day.map { $0.formatted(.dateTime.weekday(.abbreviated)) } ?? "").font(.pt(14, .semibold)).opacity(0.85)
-                Text(day.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(28, .heavy)).tracking(-0.8).monospacedDigit()
+                Text(day.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(28, .heavy)).tracking(-0.8)
             }
             .foregroundStyle(gone ? Palette.danger : .white)
             .frame(width: 62, height: 66)
@@ -374,7 +390,7 @@ struct PlanNews: View {
                 }
                 .font(.pt(14, .semibold)).lineLimit(1)
                 Text(plan.place ?? plan.title ?? title).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1)
-                Text(time).font(.pt(15, .medium)).monospacedDigit().foregroundStyle(Palette.soft).strikethrough(gone).lineLimit(1)
+                Text(time).font(.pt(15, .medium)).foregroundStyle(Palette.soft).strikethrough(gone).lineLimit(1)
             }
             Spacer(minLength: 0)
             if let p = plan.place, !p.isEmpty, !gone { SitePhotoBadge(name: p, size: 44) }

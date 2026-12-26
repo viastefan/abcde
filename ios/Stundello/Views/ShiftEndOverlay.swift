@@ -216,7 +216,7 @@ struct TaskDoneOverlay: View {
                 }
                 .layoutPriority(1)
                 Spacer(minLength: 8)
-                Text(verbatim: "\(ceremony.areas)/\(ceremony.areas)").font(.pt(20, .heavy)).monospacedDigit().foregroundStyle(Palette.live).fixedSize()
+                Text(verbatim: "\(ceremony.areas)/\(ceremony.areas)").font(.pt(20, .heavy)).foregroundStyle(Palette.live).fixedSize()
             }
             .padding(.leading, 14).padding(.trailing, 18).padding(.vertical, 14)
             .cardGround(30)

@@ -452,10 +452,12 @@ struct TasksCard: View {
                         NavigationLink { TasksView(embedded: true) } label: {
                             HStack {
                                 Text(T("Aufgaben")).sectionHead()
-                                if !open.isEmpty {
-                                    Text("\(open.count)").font(Typo.heading).monospacedDigit().foregroundStyle(Palette.faint)
+                                if allOpen > 0 {
+                                    Text("\(allOpen)").font(Typo.heading).foregroundStyle(Palette.faint)
                                         .contentTransition(.numericText())
                                 }
+                                // Statt einer Taste „Alle Aufgaben ansehen" unten (Stefan, 26.12.2026, 20:16).
+                                RowArrow()
                             }
                             .contentShape(Rectangle())
                         }
@@ -473,20 +475,6 @@ struct TasksCard: View {
             let listed = Array(open.prefix(10)) + Array(due.filter { !$0.needsWork && $0.date == Fmt.dayKey(Date()) }.prefix(5))
             if !onTop, !listed.isEmpty {
                 TaskSiteGroups(tasks: listed) { TaskRowView(task: $0, hideSite: true) }
-            }
-            // Erst ab einer offenen Aufgabe: „0 Aufgaben ansehen" hilft niemandem.
-            // Bis zu zehn stehen direkt hier; der Knopf kommt erst, wenn es mehr gibt, als hier stehen (07:51).
-            if visible && !onTop && allOpen > min(open.count, 10) {
-                NavigationLink { TasksView(embedded: true) } label: {
-                    HStack(spacing: 4) {
-                        Text(T("Alle %d Aufgaben ansehen", allOpen))
-                    }
-                    // Kleine ruhige Kapsel links statt einer losen Textzeile (Stefan, 26.12.2026, 07:36).
-                    .font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
-                    .padding(.horizontal, 14).frame(height: 34).background(Palette.surface, in: Capsule())
-                    .frame(minHeight: 44)
-                }
-                .buttonStyle(PressStyle())
             }
         }
         .animation(.spring(response: 0.5, dampingFraction: 0.8), value: due.map { $0.stage })
@@ -592,7 +580,7 @@ struct ShiftCard: View {
             if let shift {
                 clock(shift).transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .topLeading)))
             } else {
-                if let e = upcoming { nextWhen(e).transition(.opacity) }
+                if let e = upcoming { nextWhen(e).padding(.top, -10).transition(.opacity) }
                 // Was zuerst dran ist, steht direkt bei der Schicht: Räume dieses Objekts nach Priorität.
                 if !place.isEmpty, fresh == nil, !state.isFree { RoomChips(site: place).transition(.opacity) }
                 if let fresh { SiteSetupRows(site: fresh, invitations: invitations) }
@@ -819,7 +807,7 @@ struct ShiftCard: View {
         if let a = ShiftCard.minutes(e.startTime), let b = ShiftCard.minutes(e.endTime), a != b {
             ShiftSpan(from: e.startTime ?? "", to: e.endTime ?? "", start: a, length: b > a ? b - a : b - a + 1440, today: e.date == Fmt.dayKey(Date()))
         } else if !e.timeRange.isEmpty {
-            Text(T("%@ Uhr", e.timeRange)).font(.pt(22, .bold)).tracking(-0.4).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1)
+            Text(T("%@ Uhr", e.timeRange)).font(.pt(22, .bold)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1)
         }
     }
 
@@ -844,7 +832,7 @@ struct ShiftCard: View {
 
     private func fact(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(value).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1)
+            Text(value).font(.pt(17, .heavy)).foregroundStyle(Palette.ink).lineLimit(1)
             Text(label).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
@@ -869,21 +857,25 @@ struct ShiftSpan: View {
             let left = at.timeIntervalSince(ctx.date), past = -left / 60
             let soon = today && left > 0 && left <= 12 * 3600
             let late = today && past >= 1 && past < Double(length)
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(from + " – " + to).font(.pt(25, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink).layoutPriority(1)
-                Spacer(minLength: 0)
+            // Zeit und Dauer oder Zähler stehen zusammen links unter dem Namen, nichts mehr allein am rechten Rand
+            // (Stefan, 26.12.2026, 20:16: „Wie machen wir das besser"). Der Name führt, die Zeit ist eine Stufe kleiner.
+            HStack(alignment: .firstTextBaseline, spacing: 9) {
+                Text(from + " – " + to).font(.pt(20, .semibold)).tracking(-0.4).foregroundStyle(Palette.ink).layoutPriority(1)
                 Group {
                     if soon {
-                        (Text(T("in %@", "")).font(.pt(15, .medium)) + Text(ShiftCard.countdown(left)).font(.pt(25, .heavy)).tracking(-0.8))
+                        (Text(T("in %@", "")).font(.pt(17, .medium)) + Text(ShiftCard.countdown(left)).font(.pt(20, .semibold)).tracking(-0.4).monospacedDigit())
                             .foregroundStyle(Palette.link).contentTransition(.numericText(countsDown: true)).animation(.snappy(duration: 0.3), value: Int(left))
+                    } else if today, past >= Double(length) {
+                        Text(T("vorbei")).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
                     } else if late {
                         Text(T("vor %@", ShiftCard.brief(Int(past)))).font(.pt(17, .semibold)).foregroundStyle(Palette.link)
                     } else {
                         Text(ShiftCard.brief(length)).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
                     }
                 }
+                Spacer(minLength: 0)
             }
-            .monospacedDigit().lineLimit(1).minimumScaleFactor(0.75)
+            .lineLimit(1).minimumScaleFactor(0.75)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([T("%@ Uhr", from + " – " + to), soon ? T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up))))) : ShiftCard.span(length)].joined(separator: ", "))
         }
@@ -1304,7 +1296,7 @@ struct SitePickSheet: View {
                 if isNow {
                     Text(T("Gerade")).font(.pt(15, .bold)).foregroundStyle(Palette.soft)
                 } else if let m = h.meters {
-                    Text(far(m)).font(.pt(15, .bold)).monospacedDigit().foregroundStyle(Palette.soft)
+                    Text(far(m)).font(.pt(15, .bold)).foregroundStyle(Palette.soft)
                 }
             }
             .padding(.vertical, 9).contentShape(Rectangle())

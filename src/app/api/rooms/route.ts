@@ -82,7 +82,7 @@ export async function GET(req: Request) {
       for (const name of names.values()) {
         const site = await siteIn(company, name);
         const sheet = site ? await getRooms(company, site) : null;
-        if (sheet?.rooms.length) out.push({ site: sheet.siteName, total: sheet.rooms.length, rooms: sheet.rooms.slice(0, 4).map((r, index) => ({ id: r.id, name: r.name, focus: r.focus, letter: letterOf(index), index, photo: r.photos.at(-1)?.url, done: Boolean(r.done[today]) })) });
+        if (sheet?.rooms.length) out.push({ site: sheet.siteName, total: sheet.rooms.length, rooms: sheet.rooms.slice(0, 6).map((r, index) => ({ id: r.id, name: r.name, focus: r.focus, letter: letterOf(index), index, photo: r.photos.at(-1)?.url, done: Boolean(r.done[today]) })) });
       }
     }
     return NextResponse.json({ today, sites: out });

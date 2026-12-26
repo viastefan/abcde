@@ -61,7 +61,7 @@ struct SetupDock: View {
         .glassCard(34)
         .overlay(alignment: .topTrailing) {
             HStack(spacing: 2) {
-                if count > 1 { Text(T("noch %d", count)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.faint).contentTransition(.numericText()) }
+                if count > 1 { Text(T("noch %d", count)).font(.pt(14, .medium)).foregroundStyle(Palette.faint).contentTransition(.numericText()) }
                 Button { Haptics.tap(); skipped += (skipped.isEmpty ? "" : ",") + key + "|" + s.id } label: {
                     Image(systemName: "xmark").font(.mark(13, .bold)).foregroundStyle(Palette.soft).frame(width: 44, height: 44).contentShape(Rectangle())
                 }

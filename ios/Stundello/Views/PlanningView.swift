@@ -376,7 +376,7 @@ struct PlanningView: View {
                         arrow("chevron.left", T("Woche davor")) { shift(-1) }
                         VStack(spacing: 1) {
                             Text(weekName).font(Typo.title).foregroundStyle(Palette.ink)
-                            Text(weekSpan).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft)
+                            Text(weekSpan).font(Typo.small).foregroundStyle(Palette.soft)
                         }
                         .frame(maxWidth: .infinity).contentTransition(.opacity)
                         arrow("chevron.right", T("Woche danach")) { shift(1) }
@@ -409,7 +409,7 @@ struct PlanningView: View {
 
     private var proposals: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
-            HStack(spacing: 10) { title(T("Vorschläge")); Text("\(m.open.count)").font(Typo.heading).monospacedDigit().foregroundStyle(Palette.faint) }
+            HStack(spacing: 10) { title(T("Vorschläge")); Text("\(m.open.count)").font(Typo.heading).foregroundStyle(Palette.faint) }
             VStack(spacing: 8) {
                 ForEach(m.open) { row in
                     let p = row.item
@@ -468,7 +468,7 @@ struct PlanningView: View {
                             }
                             Spacer(minLength: 0)
                             VStack(alignment: .trailing, spacing: 2) {
-                                Text(d.startTime + "–" + d.endTime).font(.pt(15, .bold)).monospacedDigit().foregroundStyle(Palette.ink)
+                                Text(d.startTime + "–" + d.endTime).font(.pt(15, .bold)).foregroundStyle(Palette.ink)
                                 HStack(spacing: 4) { Image(systemName: "person.fill").font(.fixed(11, .bold)); Text("\(d.headcount)") }.font(Typo.small).foregroundStyle(Palette.soft).accessibilityLabel(T("%d Personen", d.headcount))
                             }
                             .fixedSize()
@@ -696,7 +696,7 @@ private struct PlanRulesSheet: View {
         }
     }
     private func line(_ a: String, _ b: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) { Text(a).font(Typo.strong).foregroundStyle(Palette.ink); Text(b).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft) }
+        VStack(alignment: .leading, spacing: 1) { Text(a).font(Typo.strong).foregroundStyle(Palette.ink); Text(b).font(Typo.small).foregroundStyle(Palette.soft) }
     }
     private func save() {
         busy = true

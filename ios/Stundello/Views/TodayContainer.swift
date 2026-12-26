@@ -233,7 +233,7 @@ struct TodayContainer: View {
                 Image(systemName: "checkmark.circle.fill").font(.mark(17, .semibold)).foregroundStyle(Palette.faint)
                 Text(T("Heute")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
                 Spacer(minLength: 8)
-                Text(short(total) + " " + T("gearbeitet")).font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.soft)
+                Text(short(total) + " " + T("gearbeitet")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
                 Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
             }
             .lineLimit(1).padding(.leading, 14).padding(.trailing, 16).frame(maxWidth: .infinity, minHeight: 48)
@@ -279,7 +279,7 @@ struct TodayContainer: View {
                                 HStack(spacing: 10) {
                                     SitePhotoBadge(name: grp.name, size: 32)
                                     Text(grp.name).font(.pt(15, .semibold)).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
-                                    Text(short(grp.minutes)).font(.pt(15, .semibold)).monospacedDigit().lineLimit(1).fixedSize()
+                                    Text(short(grp.minutes)).font(.pt(15, .semibold)).lineLimit(1).fixedSize()
                                 }
                                 .foregroundStyle(Color.white)
                             }
@@ -348,7 +348,7 @@ struct TodayContainer: View {
     private func countButton(_ c: CountTile) -> some View {
         Button { Haptics.tap(); c.run() } label: {
             HStack(spacing: 10) {
-                Text(c.title).font(.pt(15, .heavy)).monospacedDigit().foregroundStyle(Palette.startGlyph).contentTransition(.numericText())
+                Text(c.title).font(.pt(15, .heavy)).foregroundStyle(Palette.startGlyph).contentTransition(.numericText())
                     .padding(.horizontal, 8).frame(minWidth: 32, minHeight: 32).background(Palette.action, in: Capsule())
                 Text(c.sub).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).minimumScaleFactor(0.92)
                 Spacer(minLength: 0)
@@ -522,12 +522,12 @@ struct TodayContainer: View {
             ToneTile(tone: n.isEmpty ? PageTone.slate : siteColors.color(for: n), size: 50) {
                 VStack(spacing: -3) {
                     Text(d.map { $0.formatted(.dateTime.weekday(.short)) } ?? "").font(.fixed(14, .semibold))
-                    Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.fixed(21, .heavy)).tracking(-0.5).monospacedDigit()
+                    Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.fixed(21, .heavy)).tracking(-0.5)
                 }
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(n.isEmpty ? T("Nächster Einsatz") : n).font(Typo.strong).foregroundStyle(Palette.ink)
-                Text([e.date == tomorrow ? T("Morgen") : "", time].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).minimumScaleFactor(0.9)
+                Text([e.date == tomorrow ? T("Morgen") : "", time].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).minimumScaleFactor(0.9)
             }
             .lineLimit(1)
             Spacer(minLength: 4)
@@ -689,7 +689,7 @@ struct TodayContainer: View {
                     }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    Text(T("Erledigt") + ", " + span(s)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                    Text(T("Erledigt") + ", " + span(s)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                 }
                 Spacer(minLength: 0)
             }
@@ -729,13 +729,13 @@ struct TodayContainer: View {
                         Text(T("Abgeschlossen · an die Leitung gemeldet")).font(.pt(14, .semibold)).foregroundStyle(Palette.live).lineLimit(1)
                     } else {
                         // Nur die Zeit: eine abgeschnittene Adresse hilft niemandem, sie steht nach dem Antippen in der Karte (26.12.2026).
-                        Text(e.timeRange.isEmpty ? "" : T("%@ Uhr", e.timeRange)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
+                        Text(e.timeRange.isEmpty ? "" : T("%@ Uhr", e.timeRange)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
                     }
                 }
                 .layoutPriority(1)
                 Spacer(minLength: 8)
                 if st == .done {
-                    Text(e.timeRange).font(.pt(15, .bold)).monospacedDigit().foregroundStyle(Palette.faint)
+                    Text(e.timeRange).font(.pt(15, .bold)).foregroundStyle(Palette.faint)
                         .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                 }
             }

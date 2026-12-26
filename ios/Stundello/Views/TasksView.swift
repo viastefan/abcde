@@ -82,7 +82,7 @@ struct TasksView: View {
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center) {
-                    Text("\(n)").font(.pt(28, .heavy)).tracking(-0.8).monospacedDigit().foregroundStyle(ink).contentTransition(.numericText(value: Double(n)))
+                    Text("\(n)").font(.pt(28, .heavy)).tracking(-0.8).foregroundStyle(ink).contentTransition(.numericText(value: Double(n)))
                     Spacer(minLength: 0)
                     Image(systemName: symbol).font(.mark(15, .semibold)).foregroundStyle(on ? Color.white : n == 0 ? Palette.faint : Palette.send)
                         .frame(width: 30, height: 30).background(on ? Color.white.opacity(0.18) : Palette.fill, in: Circle())

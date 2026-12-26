@@ -211,7 +211,7 @@ struct AbsencesView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("Urlaub %@", year)).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(Self.num(v.remaining ?? 0)).font(.fixed(48, .heavy)).tracking(-1.6).monospacedDigit().foregroundStyle(Palette.ink).contentTransition(.numericText())
+                        Text(Self.num(v.remaining ?? 0)).font(.fixed(48, .heavy)).tracking(-1.6).foregroundStyle(Palette.ink).contentTransition(.numericText())
                         Text(T("von %@ Tagen übrig", "\(all)")).font(.pt(17, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
                     }
                 }
@@ -772,7 +772,7 @@ struct RangeCalendar: View {
         let inside = from.map { d >= $0 && d <= (end ?? $0) } ?? false
         let holiday = holidays[Fmt.dayKey(d)]
         return Button { tap(d) } label: {
-            Text("\(cal.component(.day, from: d))").font(.pt(17, .semibold)).monospacedDigit()
+            Text("\(cal.component(.day, from: d))").font(.pt(17, .semibold))
                 .foregroundStyle(isA || isB ? Palette.startGlyph : weekend ? Palette.soft : Palette.ink)
                 .frame(width: 42, height: 42)
                 .background { if isA || isB { Circle().fill(Palette.action) } else if cal.isDateInToday(d) { Circle().strokeBorder(Palette.ink.opacity(0.25), lineWidth: 2) } }

@@ -291,3 +291,68 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   &.dark .site-scope main .bt-map { background: #121b2e !important; }
   &.dark .site-scope main .bt-map .bt-ort em { color: #91add8; }
 }
+
+/* ── Heute, 20:08 (Stefan, 26.12.2026): Prioritäten zum Wischen, Aufgaben und Schnellzugriff in Kästen, Leiste ruhiger ── */
+html:not(#_):not(#__):not(#___):not(#____) {
+  & .rm-today { margin-top: 14px; }
+  & .rm-today ul { display: flex; gap: 10px; margin: 0; padding: 2px 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  & .rm-today li { flex: 0 0 auto; scroll-snap-align: start; }
+  & .rm-card { display: flex; flex-direction: column; align-items: stretch; gap: 0; width: 188px; height: 126px; padding: 13px 14px 14px; border-radius: 24px; text-align: left; white-space: normal; box-shadow: none; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 17%, transparent), transparent 72%), var(--pg-card, #fff); transition: transform .2s cubic-bezier(.32,.72,0,1); }
+  & .rm-card:active { transform: scale(.975); }
+  & .rm-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: auto; }
+  & .rm-card-top img { width: 34px; height: 34px; border-radius: 11px; object-fit: cover; }
+  & .rm-card b { display: block; overflow: hidden; font-size: 16px; font-weight: 600; letter-spacing: -.02em; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; color: var(--color-ink); }
+  & .rm-card small { display: block; overflow: hidden; font-size: 14px; font-weight: 500; line-height: 1.35; white-space: nowrap; text-overflow: ellipsis; color: var(--color-soft); }
+  & .tb2-card { margin-top: 12px; padding: 8px 14px 10px; border-radius: 28px; background: var(--pg-card, #fff); }
+  & .tb2-card .tb2-list { margin-top: 0; }
+  & .tb2-card .tcr { margin: 0; }
+  & .tb2-card .tb2-late { margin: 0; padding: 8px 0 0; border-radius: 0; background: none; }
+  & .tb2-card .tb2-late-h { padding: 0 8px; }
+  & .tb2-card .tb2-empty { margin: 0; padding: 12px 8px 4px; font-size: 16px; }
+  & .tb2-card :is(.tb2-more, .tb2-all) { margin-top: 0; padding: 10px 8px; font-size: 15px; }
+  & .tb2-card .tb2-n { background: var(--color-fill); }
+  & .home-go { display: inline-flex; align-items: center; gap: 8px; min-height: 0; font: inherit; letter-spacing: inherit; color: inherit; text-align: left; }
+  & .home-go span { color: var(--color-faint); font-variant-numeric: tabular-nums; }
+  & .home-go svg { flex: none; color: var(--color-faint); transition: transform .2s; }
+  & .home-go:hover svg { transform: translateX(2px); }
+  & .sb-fusszeile { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  & .sb-fusszeile .wsh-reihe { flex: 1; min-width: 0; margin: 0; white-space: nowrap; }
+  & .sb-fusszeile .sb-tarif { flex: none; height: 24px; padding: 0 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600; letter-spacing: -.01em; }
+}
+@media (max-width: 1023px) {
+  /* Die Reihe läuft bis an den Bildschirmrand, damit man sieht, dass es weitergeht. */
+  html:not(#_):not(#__):not(#___):not(#____) .rm-today ul { margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); scroll-padding-inline: 20px; }
+}
+@media (min-width: 1024px) {
+  html:has(.sb-page):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5) {
+    & .rm-card { width: 190px; height: 116px; border-radius: 16px; }
+    & .rm-card b { font-size: 14.5px; }
+    & .rm-card small { font-size: 13.5px; }
+    & .tb2-card { padding: 6px 10px 8px; border-radius: 18px; }
+    & .home-qk .qk.qk, & .home-qk .qk.qk:has(> :nth-child(8):last-child) { display: grid; grid-template-columns: repeat(auto-fill, minmax(184px, 1fr)); gap: 8px; margin-top: 12px; padding: 0; }
+    & .home-qk .qk .qk-b { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 11px !important; min-width: 0; height: 52px; padding: 0 14px 0 9px; border-radius: 14px; background: var(--pg-card, #fff); box-shadow: 0 0 0 1px rgb(10 19 42 / .045); text-align: left; transition: background .15s, transform .15s; }
+    & .home-qk .qk .qk-b:hover { background: color-mix(in srgb, var(--pg-card, #fff) 96%, var(--color-ink)); }
+    & .home-qk .qk .qk-b:active { transform: scale(.985); }
+    & .home-qk .qk .qk-i { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; background: rgb(63 111 174 / .1); }
+    & .home-qk .qk .qk-i img { width: 18px !important; height: 18px !important; }
+    & .home-qk .qk .qk-t { flex: 1; min-width: 0; max-width: none; overflow: hidden; font-size: 14.5px; font-weight: 580; text-align: left; white-space: nowrap; text-overflow: ellipsis; }
+    & .home-qk .qk .qk-i { position: relative; }
+    & .home-qk .qk .qk-n { position: absolute; top: -5px; right: -6px; }
+    & .dw header h3.home-h { font-size: 22px !important; font-weight: 640 !important; letter-spacing: -.034em !important; }
+    &.dark .home-qk .qk .qk-b { box-shadow: none; }
+    &.dark .home-qk .qk .qk-i { background: rgb(145 173 216 / .14); }
+    /* Kopf der Leiste: Name, zwei leise Zeichen, flache Suche. */
+    & aside.sticky .sb-headrow { height: 34px; }
+    & aside.sticky .sb-word { font-size: 18px; font-weight: 640; letter-spacing: -.035em; }
+    & aside.sticky .sb-headrow button { width: 28px; height: 28px; border-radius: 8px; background: transparent; box-shadow: none; }
+    & aside.sticky .sb-headrow button:not(:disabled):hover { background: rgb(10 19 42 / .06); }
+    & aside.sticky .sb-headrow button:disabled { opacity: .35; }
+    & aside.sticky .side-search { height: 30px !important; border-radius: 8px !important; padding-inline: 10px !important; font-size: 13.5px !important; background: transparent !important; box-shadow: inset 0 0 0 1px rgb(10 19 42 / .09) !important; }
+    & aside.sticky .side-search:hover { background: rgb(10 19 42 / .035) !important; }
+    & aside.sticky .side-search span { font-size: 13.5px !important; font-weight: 520 !important; }
+    & aside.sticky .side-search svg { width: 15px; height: 15px; }
+    &.dark aside.sticky .side-search { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1) !important; }
+    &.dark aside.sticky .side-search:hover, &.dark aside.sticky .sb-headrow button:not(:disabled):hover { background: rgb(255 255 255 / .07) !important; }
+    & aside.sticky .wsh-reihe { height: 32px; font-size: 13.5px; }
+  }
+}

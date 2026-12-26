@@ -834,7 +834,6 @@ struct EveningWalk: View {
     }
 }
 
-/// Klein über den Aufgaben: womit heute angefangen wird. Verschwindet, wenn alles fertig ist.
 /// In der Schicht-Karte auf „Heute" (Stefan, 22.12.2026): die wichtigsten Räume genau dieses Objekts als kleine
 /// Marken mit Prioritäts-Buchstaben. Ein Tipp öffnet alle Räume. Ohne Räume steht hier nichts.
 struct RoomChips: View {
@@ -843,16 +842,14 @@ struct RoomChips: View {
     let site: String
     @EnvironmentObject private var state: AppState
     @State private var list: [Item] = []
-    @State private var total = 0
     @State private var open = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
             if !list.isEmpty {
-                // Nur noch die Marken selbst (Stefan, 26.12.2026, 12:48: „Zuerst dran raus, Alle 5 Räume raus"); ein Tipp öffnet alle Räume.
-                // Nur ganze Marken innerhalb der Karte, der Rest steht als Zahl dahinter: rechts lief die Reihe über den Rand (Stefan, 26.12.2026, 15:23).
-                ViewThatFits(in: .horizontal) { line(3); line(2); line(1) }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                // Eine Zeile so breit wie die Taste darunter (Stefan, 26.12.2026, 20:16): der erste Raum mit Namen, die anderen als
+                // kleine Marken in ihrer Farbe. Keine Überschrift, kein „+4"; ein Tipp öffnet alle Räume.
+                line
             }
         }
         .task(id: "\(site)|\(state.livePulse)") { await load() }
@@ -862,43 +859,37 @@ struct RoomChips: View {
         }
     }
 
-    private func line(_ count: Int) -> some View {
-        let shown = Array(list.prefix(count)), rest = total - shown.count
-        return HStack(spacing: 8) {
-            ForEach(shown) { r in
-                Button { Haptics.tap(); open = true } label: {
-                    HStack(spacing: 8) {
-                        PrioTag(index: r.index, size: 26)
-                        Text(r.name).font(.pt(14, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
-                    }
-                    .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
-                    .background(Palette.fill, in: Capsule())
+    private var line: some View {
+        Button { Haptics.tap(); open = true } label: {
+            HStack(spacing: 10) {
+                if let first = list.first {
+                    PrioTag(index: first.index, size: 28)
+                    Text(first.name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).contentTransition(.opacity)
                 }
-                .buttonStyle(PressStyle())
+                Spacer(minLength: 6)
+                HStack(spacing: 4) { ForEach(list.dropFirst()) { PrioTag(index: $0.index, size: 22) } }.fixedSize()
             }
-            if rest > 0 {
-                Button { Haptics.tap(); open = true } label: {
-                    Text("+\(rest)").font(.pt(14, .bold)).monospacedDigit().foregroundStyle(Palette.soft).fixedSize()
-                        .padding(.horizontal, 13).frame(height: 38).background(Palette.fill, in: Capsule())
-                }
-                .buttonStyle(PressStyle()).accessibilityLabel(T("Alle Räume"))
-            }
+            .padding(.leading, 8).padding(.trailing, 12).frame(height: 44).frame(maxWidth: .infinity)
+            .background(Palette.fill, in: Capsule()).contentShape(Capsule())
         }
+        .buttonStyle(PressStyle())
+        .accessibilityElement(children: .ignore).accessibilityLabel([T("Alle Räume"), list.map(\.name).joined(separator: ", ")].joined(separator: ": ")).accessibilityAddTraits(.isButton)
     }
 
     private func load() async {
         guard let r: R = try? await state.api.get("api/rooms", query: ["today": "1", "only": site]), let s = r.sites?.first else {
             return
         }
-        let next = Array(s.rooms.filter { !$0.done }.prefix(3))
-        withAnimation(.schifta) { list = next; total = s.total ?? s.rooms.count }
+        let next = Array(s.rooms.filter { !$0.done }.prefix(6))
+        withAnimation(.schifta) { list = next }
     }
 }
 
+/// Über den Aufgaben: womit heute angefangen wird. Verschwindet, wenn alles fertig ist.
 struct RoomsTodayStrip: View {
     private struct R: Decodable { struct Site: Decodable { var site: String; var rooms: [Item] }; var sites: [Site]? }
-    private struct Item: Decodable { var id: String; var name: String; var index: Int; var done: Bool }
-    private struct Pick: Identifiable { var id: String; var name: String; var site: String; var index: Int }
+    private struct Item: Decodable { var id: String; var name: String; var index: Int; var done: Bool; var focus: String?; var photo: String? }
+    private struct Pick: Identifiable { var id: String; var name: String; var site: String; var index: Int; var focus: String?; var photo: String? }
     private struct Place: Identifiable { var id: String }
     @EnvironmentObject private var state: AppState
     /// Wie viele gerade dastehen, für den Abschnitt darum.
@@ -913,24 +904,18 @@ struct RoomsTodayStrip: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if !list.isEmpty {
+                // Vorschau zum Wischen (Stefan, 26.12.2026, 20:08): je Raum eine kleine Karte in der Farbe seiner Priorität, mit Hinweis und Foto.
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: 10) {
                         ForEach(list) { p in
-                            Button { Haptics.tap(); open = Place(id: p.site) } label: {
-                                HStack(spacing: 10) {
-                                    PrioTag(index: p.index, size: 32)
-                                    VStack(alignment: .leading, spacing: 0) {
-                                        Text(p.name).font(.pt(15, .bold)).foregroundStyle(Palette.ink)
-                                        Text(p.site).font(Typo.small).foregroundStyle(Palette.soft)
-                                    }
-                                }
-                                .padding(.leading, 9).padding(.trailing, 18).padding(.vertical, 8).cardGround(22)
-                            }
-                            .buttonStyle(PressStyle())
+                            Button { Haptics.tap(); open = Place(id: p.site) } label: { preview(p) }.buttonStyle(PressStyle())
                         }
                     }
-                    .padding(.horizontal, Metrics.pagePadding)
+                    .scrollTargetLayout()
                 }
+                .contentMargins(.horizontal, Metrics.pagePadding, for: .scrollContent)
+                .scrollTargetBehavior(.viewAligned)
+                .scrollClipDisabled()
                 .padding(.horizontal, -Metrics.pagePadding)
             }
         }
@@ -943,7 +928,32 @@ struct RoomsTodayStrip: View {
 
     private func load() async {
         guard let r: R = try? await state.api.get("api/rooms", query: at.map { ["today": "1", "at": $0] } ?? ["today": "1"]) else { return }
-        let next = (r.sites ?? []).filter { $0.site.lowercased() != (hide ?? "").lowercased() }.flatMap { s in s.rooms.filter { !$0.done }.prefix(2).map { Pick(id: $0.id, name: $0.name, site: s.site, index: $0.index) } }
-        withAnimation(.schifta) { list = Array(next.prefix(4)); count = list.count }
+        // Ein Objekt: seine ganze Reihe. Mehrere: von jedem die ersten zwei.
+        let places = (r.sites ?? []).filter { $0.site.lowercased() != (hide ?? "").lowercased() }
+        let each = places.count > 1 ? 2 : 6
+        let next = places.flatMap { s in s.rooms.filter { !$0.done }.prefix(each).map { Pick(id: $0.id, name: $0.name, site: s.site, index: $0.index, focus: $0.focus, photo: $0.photo) } }
+        withAnimation(.schifta) { list = Array(next.prefix(8)); count = list.count }
+    }
+
+    private func preview(_ p: Pick) -> some View {
+        let c = RoomPriority.color(p.index)
+        return VStack(alignment: .leading, spacing: 1) {
+            HStack(alignment: .top) {
+                PrioTag(index: p.index, size: 34)
+                Spacer(minLength: 0)
+                if let u = absoluteURL(p.photo) {
+                    AsyncImage(url: u) { $0.image?.resizable().scaledToFill() }.frame(width: 34, height: 34).clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                }
+            }
+            Spacer(minLength: 0)
+            Text(p.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+            Text((p.focus ?? "").isEmpty ? p.site : p.focus ?? "").font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+        }
+        .padding(14).frame(width: 188, height: 126, alignment: .leading)
+        .background {
+            LinearGradient(colors: [c.opacity(0.17), c.opacity(0)], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.72))
+                .background(Palette.surface).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        }
+        .accessibilityElement(children: .combine)
     }
 }

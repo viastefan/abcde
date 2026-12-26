@@ -4,7 +4,7 @@ import SwiftUI
 /// Drei Lagen: unten eine helle Kante, darauf der Ton, darin ein Schatten von oben. Der Grund scheint dadurch vertieft.
 /// `sweep` lässt ein ruhiges Licht darüber wandern, für die großen Zeichen der Einrichtung. Mit „Bewegung reduzieren" steht alles.
 struct SunkIcon: View {
-    enum Look { case tone(Color), grey, onDark }
+    enum Look { case tone(Color), soft(Color), grey, onDark }
     /// Name aus den großen Zeichen, z. B. „pokal" für `gross-pokal`; „logo" ist das S von Stundello.
     let name: String
     var size: CGFloat = 72
@@ -23,6 +23,8 @@ struct SunkIcon: View {
     private var fill: AnyShapeStyle {
         switch look {
         case .tone(let c): return AnyShapeStyle(LinearGradient(colors: [c.opacity(0.5), c.opacity(0.95)], startPoint: .topLeading, endPoint: .bottomTrailing))
+        // Wie in die Karte geprägt: nur ein Hauch der Farbe (Stefan, 26.12.2026, 20:17: „dezenter, mehr embedded, nicht so prominent").
+        case .soft(let c): return AnyShapeStyle(LinearGradient(colors: [c.opacity(scheme == .dark ? 0.20 : 0.13), c.opacity(scheme == .dark ? 0.36 : 0.27)], startPoint: .topLeading, endPoint: .bottomTrailing))
         case .grey: return AnyShapeStyle(LinearGradient(colors: [Color(light: 0xD6D9DD, dark: 0x1A2438), Color(light: 0xE6E8EB, dark: 0x2A3650)], startPoint: .top, endPoint: .bottom))
         case .onDark: return AnyShapeStyle(LinearGradient(colors: [Color(hex: 0x0A132A).opacity(0.30), Color(hex: 0x0A132A).opacity(0.10)], startPoint: .top, endPoint: .bottom))
         }
@@ -32,7 +34,7 @@ struct SunkIcon: View {
         return .white.opacity(scheme == .dark ? 0.13 : 1)
     }
     private var shade: Double {
-        switch look { case .tone: return scheme == .dark ? 0.4 : 0.22; case .grey: return scheme == .dark ? 0.6 : 0.2; case .onDark: return 0.3 }
+        switch look { case .tone: return scheme == .dark ? 0.4 : 0.22; case .soft: return scheme == .dark ? 0.34 : 0.10; case .grey: return scheme == .dark ? 0.6 : 0.2; case .onDark: return 0.3 }
     }
 
     var body: some View {
@@ -122,8 +124,9 @@ struct SunkTile: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                 .background(alignment: .topTrailing) {
                     ZStack(alignment: .topTrailing) {
-                        RadialGradient(colors: [tone.opacity(0.13), tone.opacity(0)], center: UnitPoint(x: 0.92, y: 0.08), startRadius: 0, endRadius: 120)
-                        SunkIcon(name: icon, size: 66, look: .tone(tone)).offset(x: 9, y: -7)
+                        RadialGradient(colors: [tone.opacity(0.08), tone.opacity(0)], center: UnitPoint(x: 0.92, y: 0.08), startRadius: 0, endRadius: 130)
+                        // Ganz in der Karte, nicht mehr angeschnitten.
+                        SunkIcon(name: icon, size: 48, look: .soft(tone)).padding(.top, 13).padding(.trailing, 14)
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                 }

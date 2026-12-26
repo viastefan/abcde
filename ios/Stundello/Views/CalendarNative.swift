@@ -295,7 +295,7 @@ struct CalendarNativeView: View {
         let people: [CalMember] = isLead && filter == nil ? Array(list.compactMap(\.member).reduce(into: [CalMember]()) { out, m in if !out.contains(where: { $0.id == m.id }) { out.append(m) } }.prefix(3)) : []
         return VStack(spacing: 3) {
             Text("\(cal.component(.day, from: d))")
-                .font(.pt(18, isSel || isToday ? .bold : .semibold)).tracking(-0.3).monospacedDigit()
+                .font(.pt(18, isSel || isToday ? .bold : .semibold)).tracking(-0.3)
                 .foregroundStyle(isSel ? Palette.startGlyph : feast ? Spark.orange : isToday ? Palette.link : Palette.ink)
             dayMark(one, people, done: done, selected: isSel).frame(height: 20)
         }
@@ -318,7 +318,7 @@ struct CalendarNativeView: View {
     /// Das eine Zeichen eines Tages: Gesichter fürs ganze Team, die Uhrzeit für eine einzelne Person, sonst der Haken.
     @ViewBuilder private func dayMark(_ one: CalItem?, _ people: [CalMember], done: Bool, selected: Bool) -> some View {
         if let from = one?.entry.startTime, !from.isEmpty {
-            Text(from).font(.pt(14, .semibold)).tracking(-0.4).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(selected ? Palette.startGlyph : Palette.link)
+            Text(from).font(.pt(14, .semibold)).tracking(-0.4).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(selected ? Palette.startGlyph : Palette.link)
         } else if one != nil {
             Capsule().fill(selected ? Palette.startGlyph : Palette.link).frame(width: 20, height: 5)
         } else if !people.isEmpty {
@@ -341,7 +341,7 @@ struct CalendarNativeView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(mine.isEmpty ? T("Diesen Monat nicht eingeplant") : mine.count == 1 ? T("1 Einsatz in diesem Monat") : T("%d Einsätze in diesem Monat", mine.count)).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
                     if let next, let day {
-                        Text(T("Nächster: %@", [Fmt.dayShort(day), next.entry.startTime ?? "", next.entry.label ?? next.entry.title ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft)
+                        Text(T("Nächster: %@", [Fmt.dayShort(day), next.entry.startTime ?? "", next.entry.label ?? next.entry.title ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                     }
                 }
                 .lineLimit(1).minimumScaleFactor(0.85)
@@ -363,7 +363,7 @@ struct CalendarNativeView: View {
             legendItem(T("Einsatz")) {
                 HStack(spacing: 2) {
                     if isLead, members.count > 1 { HStack(spacing: -7) { ForEach(members.prefix(2)) { m in Avatar(name: m.displayName, size: 20, email: m.email, live: false) } } }
-                    else { Text("08:00").font(.pt(14, .semibold)).tracking(-0.4).monospacedDigit().foregroundStyle(Palette.link) }
+                    else { Text("08:00").font(.pt(14, .semibold)).tracking(-0.4).foregroundStyle(Palette.link) }
                 }
             }
             Spacer(minLength: 6)
@@ -410,7 +410,7 @@ struct CalendarNativeView: View {
         return Button { Haptics.select(); withAnimation(.schifta) { selected = d } } label: {
             VStack(spacing: 3) {
                 Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .medium)).foregroundStyle(isSel ? Palette.startGlyph.opacity(0.85) : Palette.soft)
-                Text("\(cal.component(.day, from: d))").font(.pt(18, .semibold)).monospacedDigit().foregroundStyle(ink)
+                Text("\(cal.component(.day, from: d))").font(.pt(18, .semibold)).foregroundStyle(ink)
                 Group {
                     if let h = holidays[k] {
                         Image(systemName: HolidaySign.symbol(h)).font(.mark(13, .semibold)).foregroundStyle(isSel ? Palette.startGlyph : Palette.link)
@@ -460,7 +460,7 @@ struct CalendarNativeView: View {
         return HStack(alignment: .top, spacing: 10) {
             VStack(spacing: -1) {
                 Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .medium)).opacity(0.85)
-                Text("\(cal.component(.day, from: d))").font(.pt(20, .heavy)).tracking(-0.4).monospacedDigit()
+                Text("\(cal.component(.day, from: d))").font(.pt(20, .heavy)).tracking(-0.4)
             }
             .foregroundStyle(today ? Palette.startGlyph : Palette.ink)
             .frame(width: 48, height: 56)
@@ -532,7 +532,7 @@ struct CalendarNativeView: View {
             HStack(spacing: 6) {
                 Text(cal.isDateInToday(d) ? T("Heute") + ", " + Fmt.dayShort(d) : Fmt.dayLong(d)).sectionHead().contentTransition(.opacity)
                 Spacer(minLength: 0)
-                if !items(on: k).isEmpty { Text("\(items(on: k).count)").font(Typo.heading).monospacedDigit().foregroundStyle(Palette.faint) }
+                if !items(on: k).isEmpty { Text("\(items(on: k).count)").font(Typo.heading).foregroundStyle(Palette.faint) }
             }
             // An einem freien Feiertag genügt eine Karte: was für ein Tag es ist, und daneben die Taste zum Planen (Stefan, 26.12.2026, 12:37).
             dayThings(k, plan: free && isLead)
@@ -749,7 +749,7 @@ struct CalendarNewEntrySheet: View {
             HStack(spacing: 12) {
                 clock("start", T("Beginn"), start)
                 VStack(spacing: 5) {
-                    Text(Fmt.duration(ms: Double(minutes) * 60_000)).font(.pt(15, .semibold)).monospacedDigit().contentTransition(.numericText()).lineLimit(1).fixedSize()
+                    Text(Fmt.duration(ms: Double(minutes) * 60_000)).font(.pt(15, .semibold)).contentTransition(.numericText()).lineLimit(1).fixedSize()
                     Capsule().fill(.white.opacity(0.5)).frame(height: 3)
                 }
                 clock("end", T("Ende"), end)
@@ -775,7 +775,7 @@ struct CalendarNewEntrySheet: View {
     }
     private func clock(_ id: String, _ label: String, _ d: Date) -> some View {
         Button { Haptics.select(); withAnimation(.schifta) { turning = turning == id ? "" : id } } label: {
-            Text(timeFormat.string(from: d)).font(.pt(34, .heavy)).tracking(-1).monospacedDigit().contentTransition(.numericText()).lineLimit(1).fixedSize()
+            Text(timeFormat.string(from: d)).font(.pt(34, .heavy)).tracking(-1).contentTransition(.numericText()).lineLimit(1).fixedSize()
                 .opacity(turning.isEmpty || turning == id ? 1 : 0.55).frame(minHeight: 48).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle()).accessibilityLabel(label).accessibilityValue(timeFormat.string(from: d))

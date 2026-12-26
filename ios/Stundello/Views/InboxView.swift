@@ -153,7 +153,7 @@ struct InboxView: View {
                     Text(item.title ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     HStack(spacing: 6) {
-                        Text(short(item)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.faint)
+                        Text(short(item)).font(.pt(14, .medium)).foregroundStyle(Palette.faint)
                         if item.isUnread { StatusDot(color: Palette.action, size: 9).accessibilityLabel(T("Ungelesen")) }
                     }
                     .fixedSize()

@@ -1,11 +1,11 @@
 #if DEBUG
 import SwiftUI
 
-// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `66`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
+// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `67`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...66
+    static let nummern = 30...67
     static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42].contains(nr) }
 
     @MainActor @ViewBuilder
@@ -42,6 +42,7 @@ enum SzenenSeiten {
         case 65, 66:
             Blatt { ProblemSheet(problem: nr == 65 ? Problem(error: T("Keine Verbindung. Bitte prüfe dein Netz."), retry: {}) : Problem()) { _ in }
                 .sheetGround().presentationDetents([.fraction(nr == 65 ? 0.72 : 0.62)]).schiftaSheet() }
+        case 67: MainTabView().onAppear { state.selectedTab = 0 }
         case 60: MainTabView().onAppear { state.selectedTab = 1 }
         case 59: HStack(spacing: 6) { ForEach([VoiceCloud.Mood.listen, .think, .speak], id: \.self) { m in ZStack { VoiceCloud(size: 112, mood: m, level: 0.5); AvenIris(size: 70, mood: .speaking).environment(\.colorScheme, .dark) } } }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Palette.paper)
         default: Blatt { AppearanceSheet().presentationDetents([.fraction(0.72), .large]).schiftaSheet() }

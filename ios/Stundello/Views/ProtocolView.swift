@@ -192,7 +192,7 @@ struct ProtocolView: View {
                 .frame(width: 38, height: 38).background(a.color.gradient, in: Circle())
             VStack(alignment: .leading, spacing: 4) {
                 Text(e.text).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                Text(e.name + ", " + Fmt.time(iso: e.at)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft)
+                Text(e.name + ", " + Fmt.time(iso: e.at)).font(Typo.small).foregroundStyle(Palette.soft)
                 if let no = e.no, let seal = e.seal {
                     Label(T("Nr. %d", no) + " · " + String(seal.prefix(6)), systemImage: "checkmark.seal.fill").font(.pt(14, .semibold)).monospaced().foregroundStyle(Palette.faint)
                 }
