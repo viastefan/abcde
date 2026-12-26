@@ -450,7 +450,8 @@ final class AppState: ObservableObject {
         } catch {
             shiftVersion += 1
             shifts.removeAll { $0.id == "pending-start" }
-            await refreshShifts()
+            // Ohne Netz nicht noch einmal warten: gleich sagen, dass es nicht ging.
+            if case APIError.transport = error { Task { await refreshShifts() } } else { await refreshShifts() }
             // Läuft schon eine Schicht (doppelt getippt, anderes Gerät): einfach zeigen, nicht meckern.
             if activeShift == nil { trouble(error, T("Schicht starten")) { [weak self] in Task { await self?.startShift(label: label) } } }
         }
@@ -523,7 +524,7 @@ final class AppState: ObservableObject {
         } catch {
             if action == "stop" { endCeremony = nil }
             upsert(shift)
-            await refreshShifts()
+            if case APIError.transport = error { Task { await refreshShifts() } } else { await refreshShifts() }
             // Auf einem anderen Gerät schon erledigt: der echte Stand steht jetzt da.
             guard let now = shifts.first(where: { $0.id == shift.id }), now.isActive, now.status == shift.status else { return }
             trouble(error, action == "stop" ? T("Schicht beenden") : T("Pause")) { [weak self] in Task { await self?.shiftAction(action, shift: now) } }
