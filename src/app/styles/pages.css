@@ -99,7 +99,7 @@
 .ws-bars button:active:not(:disabled) { transform: scale(.94); }
 .ws-bars button.is-dim { opacity: .35; }
 .ws-bars em { height: 20px; font-style: normal; font-size: 14px; font-weight: var(--w-740); font-variant-numeric: tabular-nums; }
-.ws-bars span { position: relative; display: flex; align-items: flex-end; width: 100%; max-width: 52px; height: 124px; overflow: hidden; border-radius: 18px; background: color-mix(in srgb, var(--color-ink) 4%, transparent); }
+.ws-bars span { position: relative; display: flex; align-items: flex-end; width: 100%; max-width: 52px; height: 124px; overflow: hidden; border-radius: 18px; background: var(--color-fill); }
 .ws-bars i { display: block; width: 100%; border-radius: 18px; background: linear-gradient(180deg, #2e4561, var(--color-live)); animation: ws-up .7s cubic-bezier(.32,.72,0,1) both; transform-origin: bottom; }
 .ws-bars button:disabled i { background: transparent; }
 .ws-bars b { margin-top: 10px; font-size: 14.5px; font-weight: var(--w-680); color: var(--color-soft); }
@@ -174,7 +174,7 @@
 @keyframes jo-wave { from { transform: scale(1); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
 
 /* ── Heute ohne Einsatz ── */
-.dc-none { display: flex; align-items: center; gap: 18px; padding: 26px; border-radius: 34px; background: color-mix(in srgb, var(--color-ink) 4%, transparent); }
+.dc-none { display: flex; align-items: center; gap: 18px; padding: 26px; border-radius: 34px; background: var(--color-fill); }
 .dc-none h3 { font-size: 22px; font-weight: var(--w-790); letter-spacing: -.035em; }
 .dc-none p { margin-top: 3px; font-size: 16px; font-weight: var(--w-600); color: var(--color-soft); }
 .dc-none button { flex: none; height: 52px; padding: 0 22px; border-radius: 99px; font-size: 16px; font-weight: var(--w-740); color: #fff; background: #5d7a98; }

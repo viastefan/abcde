@@ -21,6 +21,7 @@
 @import "./styles/laufweite.css";
 @import "./styles/site-ruhig.css";
 @import "./styles/desk-kompakt.css";
+@import "./styles/app-farben.css";
 
 /* Darkmode über die Klasse .dark am <html> (Theme-Wahl in den
    Einstellungen: Hell / Dunkel / System — lib/theme.ts). */
