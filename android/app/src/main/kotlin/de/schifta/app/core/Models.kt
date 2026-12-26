@@ -96,7 +96,12 @@ data class TaskArea(
     val doneAt: String? = null,
     val doneBy: String? = null,
     val note: String? = null,
+    /** Vom Server erkannter Raum mit seiner Priorität. */
+    val room: TaskRoom? = null,
 )
+
+/** Raum aus „Räume nach Priorität", der in einer Aufgabe steckt: index 0 ist A. */
+@Serializable data class TaskRoom(val id: String = "", val name: String = "", val index: Int = 0)
 
 @Serializable
 data class TaskReview(
@@ -120,6 +125,8 @@ data class Task(
     val date: String = "",
     val dueTime: String? = null,
     val note: String? = null,
+    /** Wichtigster offener Raum; danach sortiert der Server. */
+    val room: TaskRoom? = null,
     val areas: List<TaskArea> = emptyList(),
     val createdAt: String? = null,
     val completedAt: String? = null,

@@ -304,7 +304,7 @@ struct FloatingTabBar: View {
                         Image(systemName: on ? item.symbol + ".fill" : item.symbol)
                             .font(.mark(19, on ? .semibold : .medium))
                             .overlay(alignment: .topTrailing) {
-                                if item.badge > 0 { StatusDot(color: Palette.link, size: 9).offset(x: 6, y: -3) }
+                                if item.badge > 0 { FreshMark(count: item.badge).scaleEffect(0.82).fixedSize().offset(x: item.badge > 1 ? 12 : 6, y: item.badge > 1 ? -8 : -3) }
                             }
                         Text(item.title)
                             .font(.mark(13, on ? .bold : .medium))
@@ -340,7 +340,7 @@ struct InboxBell: View {
             HeadIcon("bell.fill")
                 .overlay(alignment: .topTrailing) {
                     if state.inboxUnread > 0 {
-                        StatusDot(color: Palette.link, size: 9).offset(x: 1, y: 1)
+                        FreshMark(count: state.inboxUnread).scaleEffect(0.82).offset(x: state.inboxUnread > 1 ? 7 : 1, y: state.inboxUnread > 1 ? -6 : 1)
                     }
                 }
         }

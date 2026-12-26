@@ -42,6 +42,7 @@ import de.schifta.app.ui.components.EmptyState
 import de.schifta.app.ui.components.ResourceList
 import de.schifta.app.ui.components.SectionTitle
 import de.schifta.app.ui.components.SoftCard
+import de.schifta.app.ui.components.CountBadge
 import de.schifta.app.ui.components.StatusDot
 import de.schifta.app.ui.home.HomeHeader
 import de.schifta.app.ui.home.appLocale
@@ -134,7 +135,7 @@ fun OverviewScreen(
 }
 
 @Composable
-private fun OverviewRow(m: OverviewMember, news: Boolean = false, onClick: (() -> Unit)?) {
+private fun OverviewRow(m: OverviewMember, news: Int = 0, onClick: (() -> Unit)?) {
     val c = Schifta.colors
     val active = m.active
     SoftCard(onClick = onClick, padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
@@ -178,7 +179,7 @@ private fun OverviewRow(m: OverviewMember, news: Boolean = false, onClick: (() -
                     )
                 }
             }
-            if (news) StatusDot(c.accent, size = 12.dp)
+            if (news > 1) CountBadge(news) else if (news == 1) StatusDot(c.accent, size = 12.dp)
         }
     }
 }
@@ -286,7 +287,7 @@ fun TeamScreen(vm: MainViewModel, myEmail: String, onChat: (String) -> Unit, onA
                             Text(r.person.name, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(r.lastMessage?.body ?: stringResource(R.string.chat_no_messages), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        if (r.unread > 0) StatusDot(c.accent, size = 12.dp)
+                        if (r.unread > 1) CountBadge(r.unread) else if (r.unread == 1) StatusDot(c.accent, size = 12.dp)
                     }
                 }
             }
@@ -297,7 +298,7 @@ fun TeamScreen(vm: MainViewModel, myEmail: String, onChat: (String) -> Unit, onA
         }
         items(people.size, key = { "tm-" + people[it].email }) { i ->
             val m = people[i]
-            OverviewRow(m, news = (unread[m.email.lowercase()] ?: 0) > 0, onClick = if (m.email.equals(myEmail, ignoreCase = true)) null else ({ person = Triple(m.email, m.name, m.avatarUrl) }))
+            OverviewRow(m, news = unread[m.email.lowercase()] ?: 0, onClick = if (m.email.equals(myEmail, ignoreCase = true)) null else ({ person = Triple(m.email, m.name, m.avatarUrl) }))
         }
     }
 }

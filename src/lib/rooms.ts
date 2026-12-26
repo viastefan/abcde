@@ -45,6 +45,17 @@ export async function changeRoom(companyId: string, site: Site, roomId: string, 
   return hit ? next : null;
 }
 
+/** Aus einer Aufgabe heraus abgehakt: ein Eintrag mit Foto oder von jemand anderem bleibt unberührt. */
+export const markRoom = (companyId: string, site: Site, roomId: string, day: string, on: boolean, who: { email: string; name: string }) =>
+  changeRoom(companyId, site, roomId, (r) => {
+    const cur = r.done[day], mail = who.email.toLowerCase();
+    if (on) return cur ? r : { ...r, done: trimDone({ ...r.done, [day]: { by: mail, name: who.name, at: new Date().toISOString() } }) };
+    if (!cur || cur.photo || cur.by !== mail) return r;
+    const done = { ...r.done };
+    delete done[day];
+    return { ...r, done };
+  });
+
 export const roomPhoto = (companyId: string, dataUrl: unknown) => storePhoto(`tmax/room-photos/${companyId}`, dataUrl);
 /** Nur die letzten 60 Tage bleiben am Raum, der Rest steht im Protokoll. */
 export const trimDone = (done: Room["done"]) => Object.fromEntries(Object.entries(done).sort().slice(-60));

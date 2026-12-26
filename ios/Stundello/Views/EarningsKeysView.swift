@@ -356,7 +356,7 @@ struct KeysView: View {
     private func keyRow(_ k: KeyItem) -> some View {
         Button { Haptics.tap(); issuing = k } label: {
             HStack(spacing: 12) {
-                SunkIcon(name: "schluessel", size: 30, look: k.holderName == nil ? .tone(PageTone.keys) : .grey).frame(width: 42)
+                SunkIcon(name: "schluessel", size: 30).frame(width: 42)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(k.label).font(.pt(17, .medium)).foregroundStyle(Palette.ink).lineLimit(1)
                     if let n = k.note, !n.isEmpty { Text(n).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }

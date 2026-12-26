@@ -412,8 +412,8 @@ struct HintCard: View {
             Text(T("Gut zu wissen")).font(.pt(17, .semibold)).tracking(-0.3).foregroundStyle(Self.deep).accessibilityAddTraits(.isHeader)
             ForEach(list, id: \.0) { r in
                 HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: symbol(r.0)).font(.mark(15, .semibold)).foregroundStyle(.white)
-                        .frame(width: 36, height: 36).background(Color(hex: 0xC87A1E), in: RoundedRectangle(cornerRadius: 12, style: .continuous)).accessibilityHidden(true)
+                    // Nur das Zeichen in der Farbe, keine farbige Kachel dahinter (Stefan, 26.12.2026, 22:16).
+                    Image(systemName: symbol(r.0)).font(.mark(18, .semibold)).foregroundStyle(Self.tone).frame(width: 26, height: 38).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(r.0).font(.pt(14, .medium)).foregroundStyle(Self.deep)
                         Text(r.1).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
@@ -513,7 +513,7 @@ struct EmployersSection: View {
             ForEach(list) { e in
                 Button { choose(e) } label: {
                     HStack(spacing: 13) {
-                        ToneTile(tone: PageTone.slate, size: 44) { Text(String(e.name.prefix(1)).uppercased()).font(.fixed(20, .heavy)) }
+                        ToneTile(size: 44, ground: Palette.surface) { Text(String(e.name.prefix(1)).uppercased()).font(.fixed(20, .heavy)) }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(e.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                             Text(role(e)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)

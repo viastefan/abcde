@@ -543,4 +543,15 @@
     <string name="problem_ask_said">У меня проблема: %s</string>
     <string name="problem_ask_error">Сообщение: %s</string>
     <string name="shift_over">прошло</string>
+    <plurals name="rooms_n">
+        <item quantity="one">%d помещение</item>
+        <item quantity="few">%d помещения</item>
+        <item quantity="many">%d помещений</item>
+        <item quantity="other">%d помещения</item>
+    </plurals>
+    <string name="prio_of">Приоритет %1$s</string>
+    <string name="dots_clear">Снять выделение</string>
+    <string name="dots_min">%d мин.</string>
+    <string name="dots_hour">1 час</string>
+    <string name="dots_hours">%d ч.</string>
 </resources>

@@ -1,5 +1,36 @@
 import SwiftUI
 
+/// Mehrere Nachrichten aus demselben Gespräch an einem Tag sind EINE Zeile: die neueste steht da, die Anzahl ersetzt den blauen Punkt
+/// (Stefan, 26.12.2026, 21:43: „bei mehr Nachrichten Anzahl der Nachrichten im Chat statt blauen Punkt anzeigen").
+struct InboxPack: Identifiable {
+    var all: [AppNotification]
+    var id: String { all[0].id }
+    var first: AppNotification { all[0] }
+    var fresh: Int { all.filter(\.isUnread).count }
+
+    @MainActor static func from(_ items: [AppNotification], day: @MainActor (AppNotification) -> String) -> [InboxPack] {
+        var out: [InboxPack] = [], at: [String: Int] = [:]
+        for n in items {
+            guard n.kind == "chat.message" else { out.append(InboxPack(all: [n])); continue }
+            let key = [n.title ?? "", n.ref?.email ?? "", day(n)].joined(separator: "|")
+            if let i = at[key] { out[i].all.append(n) } else { at[key] = out.count; out.append(InboxPack(all: [n])) }
+        }
+        return out
+    }
+}
+
+/// Ungelesenes als Zahl; für genau eines genügt der Punkt.
+struct FreshMark: View {
+    let count: Int
+    var body: some View {
+        if count > 1 {
+            Text(verbatim: count > 99 ? "99+" : "\(count)").font(.fixed(14, .bold)).foregroundStyle(Palette.startGlyph)
+                .padding(.horizontal, 6).frame(minWidth: 22, minHeight: 22).background(Palette.action, in: Capsule())
+                .contentTransition(.numericText()).accessibilityLabel(T("%d ungelesen", count))
+        } else if count == 1 { StatusDot(color: Palette.action, size: 9).accessibilityLabel(T("Ungelesen")) }
+    }
+}
+
 /// Eingang: Hinweise an mich. Lesen: `GET /api/notifications?box=inbox`,
 /// ändern: `PATCH /api/notifications` (`read`, `archive`, `readAll`).
 /// Wird in einen bestehenden Navigations-Stapel gesetzt.
@@ -37,10 +68,12 @@ struct InboxView: View {
                     .listRowSeparator(.hidden).listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 4, leading: Metrics.pagePadding, bottom: 10, trailing: Metrics.pagePadding))
             }
-            ForEach(items) { item in
+            let packs = InboxPack.from(items, day: dayName)
+            ForEach(Array(packs.enumerated()), id: \.element.id) { i, pack in
+                let day = dayName(pack.first)
                 VStack(alignment: .leading, spacing: 12) {
-                    if let head = dayHead(item) { SectionTitle(text: head).padding(.top, item.id == items.first?.id ? 0 : 16) }
-                    row(item)
+                    if i == 0 || dayName(packs[i - 1].first) != day { SectionTitle(text: day).padding(.top, i == 0 ? 0 : 16) }
+                    row(pack)
                 }
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
@@ -58,7 +91,7 @@ struct InboxView: View {
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button {
-                            change("archive", item)
+                            change("archive", pack.all)
                         } label: {
                             Label(T("Archivieren"), systemImage: "archivebox.fill")
                         }
@@ -98,14 +131,9 @@ struct InboxView: View {
     }
 
     /// „Heute", „Gestern", „Früher" über der ersten Nachricht des jeweiligen Tages.
-    private func dayHead(_ item: AppNotification) -> String? {
-        func name(_ n: AppNotification) -> String {
-            guard let d = ISODate.parse(n.createdAt ?? "") else { return T("Früher") }
-            return Calendar.current.isDateInToday(d) ? T("Heute") : Calendar.current.isDateInYesterday(d) ? T("Gestern") : T("Früher")
-        }
-        guard let i = items.firstIndex(where: { $0.id == item.id }) else { return nil }
-        let mine = name(item)
-        return i == 0 || name(items[i - 1]) != mine ? mine : nil
+    private func dayName(_ n: AppNotification) -> String {
+        guard let d = ISODate.parse(n.createdAt ?? "") else { return T("Früher") }
+        return Calendar.current.isDateInToday(d) ? T("Heute") : Calendar.current.isDateInYesterday(d) ? T("Gestern") : T("Früher")
     }
 
     /// Dieselben Zeichen wie im Web (InboxView.tsx).
@@ -143,10 +171,11 @@ struct InboxView: View {
     }
 
     @ViewBuilder
-    private func row(_ item: AppNotification) -> some View {
+    private func row(_ pack: InboxPack) -> some View {
+        let item = pack.first, fresh = pack.fresh
         let icon = Self.icon(item.kind)
         let card = HStack(alignment: .top, spacing: 14) {
-            GlowIcon(name: icon, tone: Self.tone(icon), size: 44).saturation(item.isUnread ? 1 : 0.35).opacity(item.isUnread ? 1 : 0.8)
+            GlowIcon(name: icon, tone: Self.tone(icon), size: 44).saturation(fresh > 0 ? 1 : 0.35).opacity(fresh > 0 ? 1 : 0.8)
             VStack(alignment: .leading, spacing: 3) {
                 if let level = item.level { LevelTag(level: level).padding(.bottom, 2) }
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -154,7 +183,7 @@ struct InboxView: View {
                     Spacer(minLength: 0)
                     HStack(spacing: 6) {
                         Text(short(item)).font(.pt(14, .medium)).foregroundStyle(Palette.faint)
-                        if item.isUnread { StatusDot(color: Palette.action, size: 9).accessibilityLabel(T("Ungelesen")) }
+                        FreshMark(count: fresh)
                     }
                     .fixedSize()
                 }
@@ -166,18 +195,18 @@ struct InboxView: View {
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
         .cardGround(26)
         .contextMenu {
-            if item.isUnread {
+            if fresh > 0 {
                 Button {
-                    change("read", item)
+                    change("read", pack.all)
                 } label: {
                     Label(T("Als gelesen markieren"), systemImage: "checkmark")
                 }
             }
-            Button { change(item.level == nil ? "important" : "normal", item) } label: {
+            Button { change(item.level == nil ? "important" : "normal", pack.all) } label: {
                 Label(item.level == nil ? T("Als wichtig markieren") : T("Markierung entfernen"), systemImage: item.level == nil ? "exclamationmark" : "minus")
             }
             Button {
-                change("archive", item)
+                change("archive", pack.all)
             } label: {
                 Label(T("Archivieren"), systemImage: "archivebox")
             }
@@ -185,7 +214,7 @@ struct InboxView: View {
 
         // Antippen heißt gelesen und führt dorthin, wo es weitergeht (NoteRouting.swift).
         Button {
-            if item.isUnread { change("read", item) }
+            if fresh > 0 { change("read", pack.all) }
             state.open(item)
         } label: {
             card
@@ -214,18 +243,19 @@ struct InboxView: View {
         loaded = true
     }
 
-    private func change(_ action: String, _ item: AppNotification) {
+    private func change(_ action: String, _ list: [AppNotification]) {
+        let ids = Set(list.map(\.id))
         // Sofort zeigen, dann den Server fragen; bei Fehler frisch laden.
         if action == "archive" {
-            withAnimation(.schifta) { items.removeAll { $0.id == item.id } }
+            withAnimation(.schifta) { items.removeAll { ids.contains($0.id) } }
         } else if action == "important" || action == "normal" {
-            if let i = items.firstIndex(where: { $0.id == item.id }) { withAnimation(.schifta) { items[i].level = action == "important" ? "wichtig" : nil } }
-        } else if let index = items.firstIndex(where: { $0.id == item.id }) {
-            items[index].readAt = "gelesen"
+            withAnimation(.schifta) { for i in items.indices where ids.contains(items[i].id) { items[i].level = action == "important" ? "wichtig" : nil } }
+        } else {
+            for i in items.indices where ids.contains(items[i].id) && items[i].readAt == nil { items[i].readAt = "gelesen" }
         }
         Task {
             do {
-                let res: NotificationsResponse = try await state.api.request("PATCH", "api/notifications", body: ["action": action, "id": item.id])
+                let res: NotificationsResponse = try await state.api.request("PATCH", "api/notifications", body: ["action": action, "ids": Array(ids)])
                 state.inboxUnread = res.unread ?? state.inboxUnread
             } catch {
                 state.notice = state.handle(error)

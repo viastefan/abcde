@@ -180,7 +180,7 @@ struct EconomicsSheet: View {
             }
             .padding(16).frame(maxWidth: .infinity, alignment: .leading)
             .background(alignment: .topTrailing) {
-                SunkIcon(name: icon, size: 58, look: .tone(tone)).offset(x: 6, y: -4).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                SunkIcon(name: icon, size: 58).offset(x: 6, y: -4).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             }
             .cardGround(24).contentShape(Rectangle())

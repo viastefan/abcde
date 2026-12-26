@@ -1,5 +1,7 @@
 package de.schifta.app.ui.home
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.Image
 import de.schifta.app.ui.theme.SunkGround
 import de.schifta.app.ui.theme.SunkCheck
@@ -174,9 +176,13 @@ private fun HeadKey(label: String, onClick: () -> Unit, icon: @Composable (Color
 
 /** Kopf der Schichtkarte: klein der Tag, darunter das Objekt in einer Zeile, rechts Ort und Kalender als runde Tasten (Stefan, 26.12.2026, 11:15). */
 @Composable
-private fun CardHead(name: String, sub: String?, line: String? = null, now: Boolean = false, onPlace: (() -> Unit)? = null, onPlan: (() -> Unit)? = null, onClose: (() -> Unit)? = null, day: Boolean = true) {
+private fun CardHead(name: String, sub: String?, line: String? = null, now: Boolean = false, onPlace: (() -> Unit)? = null, onPlan: (() -> Unit)? = null, onClose: (() -> Unit)? = null, day: Boolean = true, photo: Boolean = false, under: (@Composable () -> Unit)? = null) {
     val c = Schifta.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
+        if (photo) {
+            SiteThumb(name, size = 54.dp)
+            Spacer(Modifier.width(13.dp))
+        }
         Column(Modifier.weight(1f)) {
             if (day) Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(line ?: Fmt.dayShort(Fmt.today(), appLocale()), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -188,7 +194,8 @@ private fun CardHead(name: String, sub: String?, line: String? = null, now: Bool
                     )
                 }
             }
-            Text(name, style = MaterialTheme.typography.headlineMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(name, style = if (photo) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            under?.invoke()
         }
         if (onPlace != null) HeadKey(stringResource(R.string.start_elsewhere), onPlace) { Icon(Icons.Filled.LocationOn, contentDescription = null, tint = it, modifier = Modifier.size(21.dp)) }
         if (onClose != null) HeadKey(stringResource(R.string.collapse), onClose) { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = null, tint = it, modifier = Modifier.size(24.dp)) }
@@ -202,13 +209,25 @@ private fun CardHead(name: String, sub: String?, line: String? = null, now: Bool
 fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, rooms: de.schifta.app.core.RoomsTodaySite? = null, onRooms: (() -> Unit)? = null, startsIn: Int? = null, distanceM: Double? = null, now: Boolean = false, onPlace: (() -> Unit)? = null, onPlan: (() -> Unit)? = null, onClose: (() -> Unit)? = null, onStart: () -> Unit) {
     val color = LocalSites.current.color(name)
     ColorCard {
-        CardHead(name, if (entry == null) stringResource(R.string.ready) else null, null, now, onPlace, onPlan, onClose, day = entry == null || now)
-        if (entry != null) ShiftSpan(entry, startsIn, withDay = !now)
+        // Links das Bild des Objekts, daneben Name und eine ruhige Zeile mit Tag, Zeit und Stand (Stefan, 26.12.2026, 22:15).
+        CardHead(name, if (entry == null) stringResource(R.string.ready) else null, null, now, onPlace, onPlan, onClose, photo = true, day = false) {
+            val c = Schifta.colors
+            val day = entry?.let { e ->
+                when (e.date) {
+                    Fmt.dayKey(Fmt.today()) -> stringResource(R.string.today) + ", " + Fmt.dayShort(Fmt.today(), appLocale())
+                    Fmt.dayKey(Fmt.today().plusDays(1)) -> stringResource(R.string.tomorrow) + ", " + Fmt.dayShort(Fmt.today().plusDays(1), appLocale())
+                    else -> runCatching { java.time.LocalDate.parse(e.date) }.getOrNull()?.let { Fmt.dayShort(it, appLocale()) }
+                }
+            } ?: Fmt.dayShort(Fmt.today(), appLocale())
+            Text(day, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        // Die Zeit steht groß in einer eigenen Zeile (Stefan, 26.12.2026, 22:21).
+        if (entry != null) ShiftSpan(entry, startsIn)
         SitePlace(name, site, distanceM)
-        // Was zuerst dran ist, steht direkt bei der Schicht (wie auf dem iPhone, 23.12.2026).
-        rooms?.let { RoomChips(it, onRooms) }
         Spacer(Modifier.size(14.dp))
         CardKey(stringResource(R.string.start_shift), lerp(color, Color.Black, 0.22f), onStart, Modifier.fillMaxWidth(), loading = busy) { Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = it, modifier = Modifier.size(26.dp)) }
+        // Was zuerst dran ist, steht unter der Taste (wie auf dem iPhone).
+        rooms?.let { RoomChips(it, onRooms) }
     }
 }
 
@@ -346,28 +365,35 @@ fun ShiftCard(shift: Shift, showDay: String? = null) {
 }
 
 
+/** Buchstabe der Raum-Priorität, A bis F, wie `PrioTag` auf dem iPhone: warm heißt zuerst, dann das Graublau der Marke, danach ruhiger. */
+@Composable
+fun PrioTag(index: Int, size: Dp = 26.dp, name: String? = null) {
+    val i = index.coerceIn(0, 5)
+    val label = stringResource(R.string.prio_of, "ABCDEF"[i].toString()) + name?.let { ", $it" }.orEmpty()
+    Box(
+        Modifier.size(size).clip(RoundedCornerShape(size * 0.32f)).background(PRIO[i]).semantics(mergeDescendants = true) { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("ABCDEF"[i].toString(), style = MaterialTheme.typography.labelMedium, color = if (i < 3) Color.White else Color(0xFF0A132A), modifier = Modifier.clearAndSetSemantics { })
+    }
+}
+private val PRIO = listOf(Color(0xFFBE4B2A), Color(0xFFC87A1E), Color(0xFF3F6FAE), Color(0xFF789BCF), Color(0xFFA4BBDE), Color(0xFFCFD4DA))
+
 /** Die wichtigsten offenen Räume des Objekts als kleine Marken mit Prioritäts-Buchstaben; ein Tipp öffnet alle (ohne Überschrift, 26.12.2026, 12:48). */
 @Composable
 fun RoomChips(rooms: de.schifta.app.core.RoomsTodaySite, onAll: (() -> Unit)?) {
     val c = Schifta.colors
     val open = rooms.rooms.filter { !it.done }.take(6)
     if (open.isEmpty()) return
-    // Eine Reihe wie auf dem iPhone (RoomPriority): warm heißt zuerst, dann das Graublau der Marke, danach immer ruhiger.
-    val tones = listOf(0xFFBE4B2A, 0xFFC87A1E, 0xFF3F6FAE, 0xFF789BCF, 0xFFA4BBDE, 0xFFCFD4DA)
-    val tag: @Composable (Int, Int) -> Unit = { index, size ->
-        val i = index.coerceIn(0, 5)
-        Box(Modifier.size(size.dp).clip(RoundedCornerShape((size * 0.32f).dp)).background(Color(tones[i])), contentAlignment = Alignment.Center) {
-            Text("ABCDEF"[i].toString(), style = if (size > 24) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium, color = if (i < 3) Color.White else Color(0xFF141414))
-        }
-    }
     // Eine Zeile so breit wie die Taste darunter (Stefan, 26.12.2026, 20:16): der erste Raum mit Namen, die anderen als kleine Marken.
     Row(
         Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(enabled = onAll != null, role = Role.Button) { onAll?.invoke() }.heightIn(min = 44.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        tag(open.first().index, 28)
+        PrioTag(open.first().index, 26.dp)
         Text(open.first().name, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 10.dp).weight(1f))
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { open.drop(1).forEach { tag(it.index, 22) } }
+        // Statt einer Reihe bunter Buchstaben nur, wie viele es sind (Stefan, 26.12.2026, 22:15).
+        Text(pluralStringResource(R.plurals.rooms_n, open.size, open.size), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1)
     }
 }
 
@@ -396,7 +422,7 @@ fun spanText(minutes: Int): String {
  * geplante Zeit, rechts in derselben Zeile der Countdown, danach seit wann, sonst die Dauer.
  */
 @Composable
-private fun ShiftSpan(entry: ScheduleEntry, left: Int?, withDay: Boolean = true) {
+private fun ShiftSpan(entry: ScheduleEntry, left: Int?) {
     val c = Schifta.colors
     val total = minutesBetween(entry.startTime, entry.endTime)
     val end = entry.endTime?.takeIf { it.isNotBlank() }
@@ -418,16 +444,9 @@ private fun ShiftSpan(entry: ScheduleEntry, left: Int?, withDay: Boolean = true)
     val late = entry.date == Fmt.dayKey(Fmt.today()) && total != null && past >= 1f && past < total
     val over = entry.date == Fmt.dayKey(Fmt.today()) && total != null && past >= total
     // Zeit und Dauer zusammen links unter dem Namen, wie auf dem iPhone (Stefan, 26.12.2026, 20:16).
-    // Der Name steht zuoberst, Tag und Zeit in einer Größe darunter (Stefan, 26.12.2026, 20:55: „noch cleaner").
-    val big = MaterialTheme.typography.titleSmall
-    val day = when {
-        !withDay -> null
-        entry.date == Fmt.dayKey(Fmt.today()) -> stringResource(R.string.today)
-        entry.date == Fmt.dayKey(Fmt.today().plusDays(1)) -> stringResource(R.string.tomorrow)
-        else -> runCatching { java.time.LocalDate.parse(entry.date) }.getOrNull()?.let { Fmt.dayShort(it, appLocale()) }
-    }
-    Row(Modifier.padding(top = 2.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-        Text(listOfNotNull(day, listOfNotNull(entry.startTime, end).joinToString(" – ")).joinToString(", "), style = big, color = c.ink, maxLines = 1, softWrap = false)
+    val big = MaterialTheme.typography.headlineMedium
+    Row(Modifier.padding(top = 12.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        Text(listOfNotNull(entry.startTime, end).joinToString(" – "), style = big, color = c.ink, maxLines = 1, softWrap = false)
         when {
             soon -> Text(stringResource(R.string.in_time, Fmt.clock(rest)), style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"), color = c.accent, maxLines = 1, softWrap = false)
             late -> Text(stringResource(R.string.ago, spanText(past.toInt())), style = MaterialTheme.typography.titleSmall, color = c.accent, maxLines = 1, softWrap = false)
@@ -450,10 +469,8 @@ fun DayDoneCard(shifts: List<Shift>, openTasks: Int, onTasks: () -> Unit, onPlac
     val own = stringResource(R.string.my_shift)
     Column {
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))) {
-            // War es nur ein Objekt, trägt die Karte dessen Farbe.
-            val only = shifts.mapNotNull { it.label?.trim()?.takeIf { n -> n.isNotBlank() } }.distinct().singleOrNull()
-            SunkGround(Modifier.matchParentSize(), only?.let { LocalSites.current.color(it) })
-            SunkCheck(Modifier.align(Alignment.TopEnd).padding(top = 16.dp, end = 14.dp).size(width = 104.dp, height = 78.dp).semantics { contentDescription = done })
+            SunkGround(Modifier.matchParentSize())
+            SunkCheck(Modifier.align(Alignment.TopEnd).offset(x = 28.dp, y = (-20).dp).size(width = 140.dp, height = 104.dp).semantics { contentDescription = done })
             Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 20.dp, bottom = 14.dp)) {
                 Column(Modifier.padding(start = 6.dp)) {
                     Text(

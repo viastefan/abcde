@@ -120,7 +120,7 @@ final class SiteIconStore: ObservableObject {
     }
 }
 
-/// Das Objekt-Zeichen: Kachel im Verlauf der Objektfarbe, das weiße Zeichen darin eingelassen (Stefan, 26.12.2026, 13:14).
+/// Das Objekt-Zeichen in der Farbe des Objekts auf ruhigem Grund, keine farbige Kachel (Stefan, 26.12.2026, 22:16).
 struct SiteBadge: View {
     let name: String
     var size: CGFloat = 36
@@ -129,7 +129,7 @@ struct SiteBadge: View {
     @ObservedObject private var store = SiteIconStore.shared
 
     var body: some View {
-        ToneTile(tone: store.color(for: name), size: size) { Image(systemName: store.kind(for: name).symbol).font(.fixed(size * 0.46, .bold)) }
+        ToneTile(size: size, mark: store.color(for: name), ground: onColor ? .white : Palette.fill) { Image(systemName: store.kind(for: name).symbol).font(.fixed(size * 0.46, .bold)) }
             .overlay { if onColor { RoundedRectangle(cornerRadius: size * 0.32, style: .continuous).strokeBorder(.white.opacity(0.55), lineWidth: max(1, size * 0.03)) } }
     }
 }
@@ -207,7 +207,7 @@ struct SiteIconPicker: View {
                 let on = selection == k.id
                 Button { withAnimation(.schifta) { selection = k.id } } label: {
                     VStack(spacing: 5) {
-                        ToneTile(tone: Color(hex: k.color), size: 52) { Image(systemName: k.symbol).font(.mark(22, .bold)) }
+                        ToneTile(size: 52, mark: Color(hex: k.color)) { Image(systemName: k.symbol).font(.mark(22, .bold)) }
                             .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(on ? Palette.ink : .clear, lineWidth: 2.5).padding(-4))
                             .scaleEffect(on ? 1.06 : 1)
                         Text(T(k.title)).font(.pt(14, .semibold)).foregroundStyle(on ? Palette.ink : Palette.soft).lineLimit(1).minimumScaleFactor(0.92)

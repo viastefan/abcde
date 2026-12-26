@@ -542,4 +542,15 @@
     <string name="problem_ask_said">Mam problem: %s</string>
     <string name="problem_ask_error">Komunikat: %s</string>
     <string name="shift_over">po czasie</string>
+    <plurals name="rooms_n">
+        <item quantity="one">%d pomieszczenie</item>
+        <item quantity="few">%d pomieszczenia</item>
+        <item quantity="many">%d pomieszczeń</item>
+        <item quantity="other">%d pomieszczenia</item>
+    </plurals>
+    <string name="prio_of">Priorytet %1$s</string>
+    <string name="dots_clear">Usuń zaznaczenie</string>
+    <string name="dots_min">%d minut</string>
+    <string name="dots_hour">1 godzina</string>
+    <string name="dots_hours">%d godz.</string>
 </resources>

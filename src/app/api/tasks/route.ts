@@ -13,7 +13,8 @@ import { currentUser } from "@/lib/session";
 import { deleteJson, listJson, putFile, putJson, updateJson, getJson } from "@/lib/store";
 import { suggestTaskIcon, TASK_ICON_KEYS } from "@/lib/taskicons";
 import { notifyUser } from "@/lib/notify";
-import { taskProgress, type AreaNote, type AreaNoteKind, type AreaPhoto, type Task, type TaskArea, type TaskIssue, type TaskReview } from "@/lib/types";
+import { byPriority, syncRooms, withRooms } from "@/lib/task-rooms";
+import { taskProgress, type Company, type AreaNote, type AreaNoteKind, type AreaPhoto, type Task, type TaskArea, type TaskIssue, type TaskReview } from "@/lib/types";
 
 const taskPrefix = "tmax/tasks/";
 const taskPath = (id: string) => `${taskPrefix}${id}.json`;
@@ -107,7 +108,8 @@ export async function GET() {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   // Nur die Aufgaben der eigenen Firma laden, nicht mehr die aller Firmen (lib/task-index, 19.12.2026).
-  const byTime = (list: Task[]) => list.sort((x, y) => `${x.date}T${x.dueTime || ""}`.localeCompare(`${y.date}T${y.dueTime || ""}`));
+  // Nach Tag und Uhrzeit, darin nach der Priorität der Räume, die in der Aufgabe stecken (lib/task-rooms).
+  const inOrder = async (list: Task[], c: Company | null) => (await withRooms(list, c)).sort(byPriority);
   // Erklär-Text der App-KI zu jeder Aufgabe (lib/taskexplain.ts):
   // deterministisch aus den echten Daten erzeugt, per Daten-Hash
   // versioniert — bei jeder Änderung entsteht automatisch der neue Text.
@@ -116,7 +118,7 @@ export async function GET() {
   const mail = user.email.toLowerCase();
   if (user.role === "lead") {
     const company = me ? await adminCompanyOf(me) : null;
-    const visible = company ? byTime((await tasksFor({ companyIds: [company.id] })).filter((t) => t.companyId === company.id)) : [];
+    const visible = company ? await inOrder((await tasksFor({ companyIds: [company.id] })).filter((t) => t.companyId === company.id), company) : [];
     return NextResponse.json({
       tasks: withExplain(visible),
       scope: "company",
@@ -125,7 +127,7 @@ export async function GET() {
   }
   // Firma mitnehmen: eine frisch umverteilte Aufgabe steht im Verzeichnis noch bei der alten Person.
   const co = me ? await companyOfUser(me).catch(() => null) : null;
-  const own = byTime((await tasksFor({ companyIds: co ? [co.id] : [], email: mail })).filter((t) => t.forEmail === mail));
+  const own = await inOrder((await tasksFor({ companyIds: co ? [co.id] : [], email: mail })).filter((t) => t.forEmail === mail), co);
   return NextResponse.json({
     tasks: withExplain(own),
     scope: "own",
@@ -198,7 +200,7 @@ export async function POST(req: Request) {
     action: "task.create",
     summary: `Aufgabe erstellt: „${title}" · ${areas.length} ${areas.length === 1 ? "Bereich" : "Bereiche"} (${areas.map((a) => a.label).join(", ")})`,
   });
-  return NextResponse.json({ task }, { status: 201 });
+  return NextResponse.json({ task: (await withRooms([task], company))[0] }, { status: 201 });
 }
 
 /** toggle (Bereich abhaken, optional Foto/Notiz) · update (Admin) · delete (Admin) */
@@ -207,6 +209,8 @@ export async function PATCH(req: Request) {
   if (res.ok) {
     const d = (await res.clone().json().catch(() => null)) as { task?: Task } | null;
     await touchPulse(d?.task?.companyId);
+    // Die Apps ersetzen die Aufgabe durch diese Antwort: ohne Verknüpfung verschwände die Priorität nach jedem Haken.
+    if (d?.task) return NextResponse.json({ ...d, task: (await withRooms([d.task]))[0] }, { status: res.status });
   }
   return res;
 }
@@ -228,6 +232,8 @@ async function patchTask(req: Request): Promise<NextResponse> {
   const isAdmin =
     user.role === "lead" && (task.createdBy === user.email.toLowerCase() || adminCo?.id === task.companyId);
   const isAssignee = task.forEmail === user.email.toLowerCase();
+  // Stand vor der Änderung: daran sieht syncRooms, welcher Bereich gerade umgesprungen ist.
+  const before = structuredClone(task);
 
   if (action === "toggle") {
     if (!isAssignee && !isAdmin) return NextResponse.json({ error: "Nicht deine Aufgabe." }, { status: 403 });
@@ -282,6 +288,7 @@ async function patchTask(req: Request): Promise<NextResponse> {
       return next;
     });
     if (saved) Object.assign(task, saved, { finishedAt: saved.finishedAt, finishedBy: saved.finishedBy, seenAt: saved.seenAt, review: saved.review, completedAt: saved.completedAt });
+    if (saved) syncRooms(before, task, { email: user.email, name: user.name || user.email });
     // Bereich mit Nachweis-Foto erledigt: kleines Verdien-Ereignis und
     // ein Eintrag im Protokoll (Objekt-/Schicht-Verlauf liest es mit).
     if (body.done === true && photoUrl) {
@@ -359,6 +366,7 @@ async function patchTask(req: Request): Promise<NextResponse> {
     });
     if (!saved) return NextResponse.json({ error: "Aufgabe nicht gefunden." }, { status: 404 });
     Object.assign(task, saved);
+    syncRooms(before, task, { email: user.email, name: user.name || user.email });
     let told = 0;
     if (first) {
       const mine = user.email.toLowerCase();

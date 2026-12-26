@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import de.schifta.app.ui.theme.painterResource
-import de.schifta.app.ui.theme.toneTile
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.schifta.app.R
@@ -119,14 +118,14 @@ private val STOCK = mapOf(
 private val NO_PEOPLE = setOf("praxis-raum-1", "schule-raum-1", "gastro-kueche", "objekt-bad", "buero-raum-1")
 fun stockPhotos(kind: String): List<String> = (STOCK[kind].orEmpty() + STOCK.values.flatten()).distinct().filter { it in NO_PEOPLE }
 
-/** Zeichen der Branche: weiß auf der Objektfarbe, auf der farbigen Karte umgekehrt. */
+/** Zeichen der Branche in der Objektfarbe auf ruhigem Grund, keine farbige Kachel (Stefan, 26.12.2026, 22:16). */
 @Composable
 fun SiteMark(name: String, size: Dp = 44.dp, onColor: Boolean = false) {
     val looks = LocalSites.current
     val color = looks.color(name)
     val shape = RoundedCornerShape(size * 0.32f)
-    Box(if (onColor) Modifier.size(size).clip(shape).background(Color.White) else Modifier.size(size).toneTile(color, shape), contentAlignment = Alignment.Center) {
-        Icon(painterResource(SIGNS[looks.kind(name)] ?: R.drawable.site_sonst), contentDescription = null, tint = if (onColor) color else Color.White, modifier = Modifier.size(size * 0.54f))
+    Box(Modifier.size(size).clip(shape).background(if (onColor) Color.White else de.schifta.app.ui.theme.Schifta.colors.fill), contentAlignment = Alignment.Center) {
+        Icon(painterResource(SIGNS[looks.kind(name)] ?: R.drawable.site_sonst), contentDescription = null, tint = color, modifier = Modifier.size(size * 0.54f))
     }
 }
 

@@ -33,17 +33,16 @@ struct AreaShell<Content: View>: View {
         .refreshable { await onRefresh() }
     }
 
-    /// Leere Seite: mittig und ruhig, kein Satz unter der Überschrift (Stefan, 16.12.2026).
+    /// Leere Seite: das Zeichen groß in der Mitte, was man tun kann unten am Daumen (Stefan, 26.12.2026, 22:24).
     private var empty: some View {
         VStack(spacing: 0) {
-            Zeichen(name: icon, size: 64).opacity(0.75)
-            Text(emptyTitle).font(Typo.section).tracking(-0.3).foregroundStyle(Palette.ink).multilineTextAlignment(.center).padding(.top, 16)
-            Text(emptyText).font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 290).padding(.top, 3)
-            if let emptyMore { emptyMore.padding(.top, 26) }
+            Spacer(minLength: 24)
+            EmptyHead(icon: icon.replacingOccurrences(of: "i3d-", with: ""), title: emptyTitle, text: emptyText)
+            Spacer(minLength: 24)
+            if let emptyMore { emptyMore }
         }
         .frame(maxWidth: .infinity)
-        .containerRelativeFrame(.vertical, alignment: .center) { h, _ in h * 0.8 }
+        .containerRelativeFrame(.vertical, alignment: .center) { h, _ in emptyMore == nil ? h * 0.8 : max(380, h - 24) }
     }
 }
 
@@ -323,32 +322,40 @@ struct MaterialNativeView: View {
         AreaShell(title: T("Material"), loaded: loaded, isEmpty: items.isEmpty, failed: failed,
                   icon: "i3d-putzmittel", emptyTitle: T("Alles da?"), emptyText: T("Tippe an, was fehlt."), emptyMore: AnyView(quick), onRefresh: load) {
             ForEach(items) { o in order(o) }
-            VStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 14) {
                 Text(T("Fehlt noch etwas?")).sectionHead()
                 quick
             }
-            .frame(maxWidth: .infinity).padding(.top, 26)
+            .padding(.top, 26)
         }
         .toolbar { HeadItem(.topBarTrailing) { Button { start = Start(label: nil) } label: { HeadIcon("plus") }.accessibilityLabel(T("Neu")) } }
         .sheet(item: $start) { st in MaterialNewSheet(first: st.label, onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }
         .task { await load() }
     }
 
-    /// Das Häufigste gleich zum Antippen, dann ist das Blatt schon gefüllt.
+    /// Das Häufigste als vier weiße Felder zum Antippen, dann ist das Blatt schon gefüllt; darunter die eine Taste über die ganze Breite.
     private var quick: some View {
-        VStack(spacing: 22) {
-            VStack(spacing: 9) {
-                HStack(spacing: 9) { chip(T("Müllbeutel")); chip(T("Handschuhe")) }
-                HStack(spacing: 9) { chip(T("Toilettenpapier")); chip(T("Seife")) }
-            }
+        VStack(spacing: 10) {
+            HStack(spacing: 10) { pick(T("Müllbeutel")); pick(T("Handschuhe")) }
+            HStack(spacing: 10) { pick(T("Toilettenpapier")); pick(T("Seife")) }
             Button { Haptics.tap(); start = Start(label: nil) } label: {
-                Text(T("Etwas anderes")).font(Typo.strong).foregroundStyle(Palette.keyGlyph)
-                    .padding(.horizontal, 30).frame(minHeight: 48).background(Palette.key, in: Capsule())
+                Text(T("Etwas anderes")).font(.pt(17, .semibold)).foregroundStyle(Palette.keyGlyph)
+                    .frame(maxWidth: .infinity, minHeight: 50).background(Palette.key, in: Capsule())
             }
-            .buttonStyle(PressStyle())
+            .buttonStyle(PressStyle()).padding(.top, 6)
         }
     }
-    private func chip(_ label: String) -> some View { PickChip(label, on: false) { start = Start(label: label) } }
+    private func pick(_ label: String) -> some View {
+        Button { Haptics.tap(); start = Start(label: label) } label: {
+            HStack(spacing: 6) {
+                Text(label).font(.pt(16, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                Image(systemName: "plus").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
+            }
+            .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 56).cardGround(20).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+    }
 
     private func order(_ o: MaterialOrderRow) -> some View {
         let lines = o.items ?? []

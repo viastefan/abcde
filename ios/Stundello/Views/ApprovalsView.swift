@@ -116,7 +116,7 @@ struct ApprovalsView: View {
                 Text(Money.hours(r.netMinutes)).font(.pt(44, .heavy)).tracking(-1.6).lineLimit(1)
             }
             .foregroundStyle(Palette.ink).padding(20).frame(maxWidth: .infinity, alignment: .leading)
-            .background { SunkGround(tone: tone, radius: 0) }
+            .background(Palette.surface)
             VStack(alignment: .leading, spacing: 12) {
                 Text(when(r)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
                 DayTrack(from: r.startAt, to: r.endAt, tint: tone)

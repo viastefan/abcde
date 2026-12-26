@@ -11,10 +11,10 @@ export type RoomSheet = { siteId: string; siteName: string; rooms: Room[]; updat
 
 export const ROOM_KINDS: { id: RoomKind; name: string; re: RegExp }[] = [
   { id: "dusche", name: "Duschen", re: /dusch/i },
-  { id: "wc", name: "WC", re: /wc|toilet|klo/i },
+  { id: "wc", name: "WC", re: /wc|toilet|klo(?!st)/i },
   { id: "bad", name: "Bad", re: /bad|wasch|sanit/i },
   { id: "kueche", name: "Küche", re: /küche|kueche|teek|kantine/i },
-  { id: "behandlung", name: "Behandlungsraum", re: /behandl|labor|op\b|untersuch/i },
+  { id: "behandlung", name: "Behandlungsraum", re: /behandl|labor|(?<![a-zäöüß])op\b|untersuch/i },
   { id: "empfang", name: "Empfang", re: /empfang|warte|lobby|eingang|foyer/i },
   { id: "umkleide", name: "Umkleide", re: /umkleid|garderobe/i },
   { id: "geraete", name: "Trainingsfläche", re: /train|geräte|kurs/i },

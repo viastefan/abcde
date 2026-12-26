@@ -432,7 +432,11 @@ struct TasksCard: View {
     var shown: String? = nil
     /// Die offenen Aufgaben stehen schon oben in der Tageskarte (Stefan, 26.12.2026, 08:10): dann hier nicht noch einmal.
     var onTop = false
-    @State private var rooms = 0
+    @StateObject private var now = RoomsNow()
+    @State private var opened: RoomsNow.Site?
+    private var rooms: Int { now.sites.count }
+    private var roomsAt: String? { state.activeShift == nil && shown != nil ? nil : site }
+    private var roomsHide: String? { state.activeShift == nil ? shown : nil }
     /// Jeder Abschnitt auf „Heute" steht nur da, wenn er etwas zu zeigen hat (Stefan, 16.12.2026).
     private var visible: Bool { (!due.isEmpty && !onTop) || rooms > 0 }
 
@@ -442,41 +446,38 @@ struct TasksCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
-            // Überschrift und Räume-Streifen in einem Block: ist der Streifen leer, bleibt kein zweiter Abstand,
-            // also genau so viel Luft wie unter „Schnellzugriff" (Stefan, 26.12.2026, 07:54).
-            VStack(alignment: .leading, spacing: rooms == 0 ? 0 : Metrics.headingGap) {
-                if visible {
-                    VStack(alignment: .leading, spacing: 4) {
-                        // Die Zahl der offenen Aufgaben steht live daneben, wie bei „Objekte" (Stefan, 26.12.2026, 07:51).
-                        // Ein Tipp auf Überschrift oder Zahl öffnet alle Aufgaben (07:58).
-                        NavigationLink { TasksView(embedded: true) } label: {
-                            HStack {
-                                Text(T("Aufgaben")).sectionHead()
-                                if allOpen > 0 {
-                                    Text("\(allOpen)").font(Typo.heading).foregroundStyle(Palette.faint)
-                                        .contentTransition(.numericText())
-                                }
-                                // Statt einer Taste „Alle Aufgaben ansehen" unten (Stefan, 26.12.2026, 20:16).
-                                RowArrow()
+            if visible {
+                VStack(alignment: .leading, spacing: 4) {
+                    // Die Zahl der offenen Aufgaben steht live daneben, wie bei „Objekte" (Stefan, 26.12.2026, 07:51).
+                    // Ein Tipp auf Überschrift oder Zahl öffnet alle Aufgaben (07:58).
+                    NavigationLink { TasksView(embedded: true) } label: {
+                        HStack {
+                            Text(T("Aufgaben")).sectionHead()
+                            if allOpen > 0 {
+                                Text("\(allOpen)").font(Typo.heading).foregroundStyle(Palette.faint)
+                                    .contentTransition(.numericText())
                             }
-                            .contentShape(Rectangle())
+                            // Statt einer Taste „Alle Aufgaben ansehen" unten (Stefan, 26.12.2026, 20:16).
+                            RowArrow()
                         }
-                        .buttonStyle(PressStyle())
-                        .accessibilityHint(T("Alle Aufgaben"))
-                        if open.isEmpty && !due.isEmpty {
-                            Text(due.contains { $0.stage == .waiting } ? T("Alles abgegeben, die Leitung nimmt ab.") : T("Alles erledigt.")).font(Typo.body).foregroundStyle(Palette.soft)
-                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle())
+                    .accessibilityHint(T("Alle Aufgaben"))
+                    if open.isEmpty && !due.isEmpty {
+                        Text(due.contains { $0.stage == .waiting } ? T("Alles abgegeben, die Leitung nimmt ab.") : T("Alles erledigt.")).font(Typo.body).foregroundStyle(Palette.soft)
                     }
                 }
-                // Vor dem Start stehen die Räume des gezeigten Objekts in der Schicht-Karte; hier dann nur die der anderen.
-                RoomsTodayStrip(count: $rooms, at: state.activeShift == nil && shown != nil ? nil : site, hide: state.activeShift == nil ? shown : nil)
             }
             // Erledigtes bleibt durchgestrichen am Ende seines Objekts stehen, ohne eigene Überschrift: der Haken sagt es schon (16.12.2026).
             let listed = Array(open.prefix(10)) + Array(due.filter { !$0.needsWork && $0.date == Fmt.dayKey(Date()) }.prefix(5))
-            if !onTop, !listed.isEmpty {
-                TaskSiteGroups(tasks: listed) { TaskRowView(task: $0, hideSite: true) }
+            // Vor dem Start stehen die Räume des gezeigten Objekts in der Schicht-Karte; hier dann nur die der anderen.
+            if (!onTop && !listed.isEmpty) || rooms > 0 {
+                TaskSiteGroups(tasks: onTop ? [] : listed, rooms: now.sites, openRooms: { n in opened = now.sites.first { $0.site == n } }) { TaskRowView(task: $0, hideSite: true) }
             }
         }
+        .task(id: "\(roomsAt ?? "")|\(roomsHide ?? "")|\(state.activeShift?.id ?? "")|\(state.livePulse)") { await now.load(state.api, at: roomsAt, hide: roomsHide) }
+        .sheet(item: $opened, onDismiss: { Task { await now.load(state.api, at: roomsAt, hide: roomsHide) } }) { RoomsSheet(site: $0.site) }
         .animation(.spring(response: 0.5, dampingFraction: 0.8), value: due.map { $0.stage })
         // Ohne Inhalt auch kein Abstand.
         .padding(.top, visible ? Metrics.sectionGap : 0)
@@ -580,13 +581,15 @@ struct ShiftCard: View {
             if let shift {
                 clock(shift).transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .topLeading)))
             } else {
-                if let e = upcoming { nextWhen(e).padding(.top, -15).transition(.opacity) }
-                // Was zuerst dran ist, steht direkt bei der Schicht: Räume dieses Objekts nach Priorität.
-                if !place.isEmpty, fresh == nil, !state.isFree { RoomChips(site: place).transition(.opacity) }
+                // Die Zeit ist das Wichtigste und steht groß in einer eigenen Zeile (Stefan, 26.12.2026, 22:21: „Zeit hier besser darstellen").
+                if let e = upcoming, !e.timeRange.isEmpty { nextWhen(e).padding(.bottom, -2).transition(.opacity) }
                 if let fresh { SiteSetupRows(site: fresh, invitations: invitations) }
             }
 
             keys(paused: paused)
+
+            // Was zuerst dran ist: eine Zeile unter der Taste, ein Tipp öffnet alle Räume nach Priorität.
+            if shift == nil, !place.isEmpty, fresh == nil, !state.isFree { RoomChips(site: place).transition(.opacity) }
 
             if !place.isEmpty { OnSiteCrew(site: place, overview: overview, own: shift) }
 
@@ -620,55 +623,46 @@ struct ShiftCard: View {
     /// Kopf (Stefan, 26.12.2026, 11:21): links oben klein und grau der Tag, darunter das Objekt, rechts zwei runde Tasten für
     /// Ort und Kalender. Vor und während der Schicht derselbe Kopf; die eigene Überschrift „Heute" darüber gibt es nicht mehr.
     private func cardHead(_ place: String) -> some View {
-        HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 1) {
+        // Neu (Stefan, 26.12.2026, 22:15: „gefällt mir oben immer noch nicht, noch besser"): links das Bild des Objekts, daneben Name und
+        // EINE ruhige Zeile mit Tag, Zeit und Stand. Ort und Kalender liegen zusammen im Menü rechts, statt als zwei graue Kreise.
+        HStack(alignment: .center, spacing: 13) {
+            if !place.isEmpty { SitePhotoBadge(name: place, size: 56) }
+            VStack(alignment: .leading, spacing: 2) {
+                // Objektnamen stehen immer in einer Zeile.
+                Text(!place.isEmpty ? place : shift != nil ? T("Schicht") : T("Keine Schicht geplant"))
+                    .font(.pt(22, .bold)).tracking(-0.5)
+                    .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                 if let shift {
                     HStack(spacing: 7) {
                         if shift.isPaused { Image(systemName: "pause.fill").font(.mark(11, .bold)) } else { LiveBars(color: Palette.on, height: 12) }
                         Text(shift.isPaused ? T("Pause") : T("Seit %@ Uhr", Fmt.time(iso: shift.startAt))).lineLimit(1).contentTransition(.opacity)
                     }
                     .font(.pt(15, .medium)).foregroundStyle(Palette.link).transition(.opacity)
-                } else if dayOnTop {
+                } else {
                     Text(dayLine).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85).transition(.opacity)
                 }
-                // Objektnamen stehen immer in einer Zeile.
-                Text(!place.isEmpty ? place : shift != nil ? T("Schicht") : T("Keine Schicht geplant"))
-                    .font(.pt(25, .heavy)).tracking(-0.6)
-                    .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                 if place.isEmpty, shift == nil {
                     Text(T("Starte trotzdem, du wählst das Objekt."))
                         .font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                 }
             }
-            Spacer(minLength: 4)
-            HStack(spacing: 6) {
-                if let onPlace { headKey("mappin.and.ellipse", shift == nil ? T("Ort ändern") : T("Objekt ändern"), onPlace) }
-                if shift == nil, let onClose { headKey("chevron.up", T("Schließen"), onClose) }
-                else if let onCalendar { headKey("calendar", T("Kalender"), onCalendar) }
-            }
-            .padding(.trailing, -6)
+            Spacer(minLength: 0)
+            headMenu
         }
         .fixedSize(horizontal: false, vertical: true)
     }
-    private func headKey(_ symbol: String, _ label: String, _ run: @escaping () -> Void) -> some View {
-        Button { Haptics.tap(); run() } label: {
-            Image(systemName: symbol).font(.mark(15, .semibold)).foregroundStyle(Palette.ink)
-                .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
-                .padding(2).contentShape(Rectangle()).padding(-2)
+    @ViewBuilder private var headMenu: some View {
+        if onPlace != nil || onCalendar != nil || (shift == nil && onClose != nil) {
+            Menu {
+                if let onPlace { Button { onPlace() } label: { Label(shift == nil ? T("Ort ändern") : T("Objekt ändern"), systemImage: "mappin.and.ellipse") } }
+                if let onCalendar { Button { onCalendar() } label: { Label(T("Kalender"), systemImage: "calendar") } }
+                if shift == nil, let onClose { Button { onClose() } label: { Label(T("Schließen"), systemImage: "chevron.up") } }
+            } label: {
+                Image(systemName: "ellipsis").font(.mark(19, .semibold)).foregroundStyle(Palette.soft).frame(width: 40, height: 44).contentShape(Rectangle())
+            }
+            .padding(.trailing, -10).accessibilityLabel(T("Mehr"))
         }
-        .buttonStyle(PressStyle()).accessibilityLabel(label)
     }
-    /// Der Name steht zuoberst, Tag und Zeit in EINER Zeile darunter (Stefan, 26.12.2026, 20:55: „noch cleaner"). Eine eigene Zeile
-    /// darüber gibt es nur ohne geplante Zeit oder wenn dort mehr steht als der Tag.
-    private var dayOnTop: Bool { upcoming == nil || (upcoming?.timeRange ?? "").isEmpty || fresh != nil || !(progress ?? "").isEmpty }
-    private var dayWord: String {
-        guard !dayOnTop, let e = upcoming else { return "" }
-        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
-        if e.date == Fmt.dayKey(Date()) { return T("Heute") }
-        if e.date == tomorrow { return T("Morgen") }
-        return Fmt.date(fromDayKey: e.date).map { Fmt.dayShort($0) } ?? ""
-    }
-
     /// „Heute, Sa. 26. Dez." oder der Tag der nächsten Schicht.
     private var dayLine: String {
         if fresh != nil { return T("Neu angelegt") }
@@ -816,9 +810,9 @@ struct ShiftCard: View {
     /// Auf dem Weg steht, was gerade zählt: die Dauer, vor dem Beginn der Countdown, und danach, wie lange er her ist.
     @ViewBuilder private func nextWhen(_ e: ScheduleEntry) -> some View {
         if let a = ShiftCard.minutes(e.startTime), let b = ShiftCard.minutes(e.endTime), a != b {
-            ShiftSpan(day: dayWord, from: e.startTime ?? "", to: e.endTime ?? "", start: a, length: b > a ? b - a : b - a + 1440, today: e.date == Fmt.dayKey(Date()))
+            ShiftSpan(from: e.startTime ?? "", to: e.endTime ?? "", start: a, length: b > a ? b - a : b - a + 1440, today: e.date == Fmt.dayKey(Date()))
         } else if !e.timeRange.isEmpty {
-            Text([dayWord, T("%@ Uhr", e.timeRange)].filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(17, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+            Text(T("%@ Uhr", e.timeRange)).font(.pt(28, .bold)).tracking(-0.8).foregroundStyle(Palette.ink).lineLimit(1)
         }
     }
 
@@ -855,8 +849,6 @@ struct ShiftCard: View {
 /// Von wann bis wann, groß und ohne Kasten oder Balken (Stefan, 26.12.2026, 17:10: „Timer ohne Balken, irgendwie integriert in die oberen
 /// Zahlen"): links die geplante Zeit, rechts in derselben Zeile und Größe der laufende Countdown. Ist der Beginn vorbei, steht dort, seit wann.
 struct ShiftSpan: View {
-    /// „Heute", „Morgen" oder der Tag; leer, wenn er schon darüber steht.
-    var day = ""
     let from: String
     let to: String
     /// Beginn in Minuten seit Mitternacht.
@@ -872,12 +864,11 @@ struct ShiftSpan: View {
             let late = today && past >= 1 && past < Double(length)
             // Zeit und Dauer oder Zähler stehen zusammen links unter dem Namen, nichts mehr allein am rechten Rand
             // (Stefan, 26.12.2026, 20:16: „Wie machen wir das besser"). Der Name führt, die Zeit ist eine Stufe kleiner.
-            // Alles in einer Größe und einer Zeile: nur der Name darüber ist groß (Stefan, 26.12.2026, 20:55: „noch cleaner").
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text((day.isEmpty ? "" : day + ", ") + from + " – " + to).font(.pt(17, .medium)).tracking(-0.2).foregroundStyle(Palette.ink).layoutPriority(1)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(from + " – " + to).font(.pt(28, .bold)).tracking(-0.8).foregroundStyle(Palette.ink).layoutPriority(1)
                 Group {
                     if soon {
-                        (Text(T("in %@", "")).font(.pt(17, .medium)) + Text(ShiftCard.countdown(left)).font(.pt(17, .semibold)).tracking(-0.2).monospacedDigit())
+                        (Text(T("in %@", "")).font(.pt(17, .medium)) + Text(ShiftCard.countdown(left)).font(.pt(17, .semibold)).monospacedDigit())
                             .foregroundStyle(Palette.link).contentTransition(.numericText(countsDown: true)).animation(.snappy(duration: 0.3), value: Int(left))
                     } else if today, past >= Double(length) {
                         Text(T("vorbei")).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
@@ -891,7 +882,7 @@ struct ShiftSpan: View {
             }
             .lineLimit(1).minimumScaleFactor(0.75)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel([day, T("%@ Uhr", from + " – " + to), soon ? T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up))))) : ShiftCard.span(length)].filter { !$0.isEmpty }.joined(separator: ", "))
+            .accessibilityLabel([T("%@ Uhr", from + " – " + to), soon ? T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up))))) : ShiftCard.span(length)].filter { !$0.isEmpty }.joined(separator: ", "))
         }
     }
 }

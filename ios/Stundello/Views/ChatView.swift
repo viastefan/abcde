@@ -644,10 +644,9 @@ struct AnnouncementsRow: View {
         .foregroundStyle(Palette.ink)
         .padding(18).frame(maxWidth: .infinity, minHeight: 82, alignment: .leading)
         .background {
-            SunkGround(tone: PageTone.ideas, radius: 26)
-                .overlay(alignment: .trailing) {
-                    Image(systemName: "megaphone.fill").font(.fixed(40, .bold)).foregroundStyle(PageTone.ideas.opacity(0.22)).rotationEffect(.degrees(-10)).padding(.trailing, data.unread > 0 ? 58 : 20)
-                }
+            SunkGround(radius: 26).cutMark(88, radius: 26) {
+                Image(systemName: "megaphone.fill").font(.fixed(70, .bold)).foregroundStyle(Palette.ink.opacity(0.06)).frame(width: 88, height: 88)
+            }
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

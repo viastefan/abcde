@@ -28,7 +28,9 @@ import { dateFromText, parseRules, type PendingAction } from "@/lib/ai/rules";
 import { askIntent, SAY, smallTalk, toRuleText, type Ask } from "@/lib/ai/rule-lang";
 import { LANG_LOCALE, type Lang } from "@/lib/i18n/core";
 import { getServerLang } from "@/lib/i18n/server";
+import { letterOf } from "@/lib/rooms-data";
 import { tasksFor } from "@/lib/task-index";
+import { byPriority, withRooms } from "@/lib/task-rooms";
 import { shiftsAt } from "@/lib/workdata";
 import { takeAiCall, usedToday } from "@/lib/ai/usage";
 import { recordAudit } from "@/lib/audit";
@@ -285,15 +287,14 @@ async function factAnswer(ctx: McpContext, ask: Ask, lang: Lang, text: string): 
   }
 
   // Alle Aufgaben der Firma sieht die Leitung, alle anderen nur ihre eigenen; „was muss ich heute" meint immer die eigenen.
-  const open = (await tasksFor({ companyIds: [ctx.company.id] }))
+  const open = (await withRooms((await tasksFor({ companyIds: [ctx.company.id] }))
     .filter((t) => (ctx.isAdmin && ask !== "todo") || t.forEmail.toLowerCase() === myEmail)
-    .filter((t) => ["offen", "zurueck"].includes(taskStage(t)))
-    .sort((a, b) => `${a.date}${a.dueTime || "99"}`.localeCompare(`${b.date}${b.dueTime || "99"}`));
+    .filter((t) => ["offen", "zurueck"].includes(taskStage(t))), ctx.company)).sort(byPriority);
   const end = addDays(today, 6 - weekdayOf(today));
   const list = open.filter((t) => (ask === "late" ? t.date < today : ask === "todo" ? t.date <= today : ask === "week" ? t.date <= end : true));
   if (!list.length) return ask === "late" ? say.lateNone : ask === "week" ? say.weekNone : ask === "todo" ? say.none : say.tasksNone;
   const head = ask === "late" ? say.late(list.length) : ask === "week" ? say.week(list.length) : say.tasks(list.length);
-  const lines = list.slice(0, 8).map((t) => `• ${[t.title, t.siteName && t.siteName !== t.title ? t.siteName : "", t.date === today ? "" : dayName(t.date)].filter(Boolean).join(", ")}`);
+  const lines = list.slice(0, 8).map((t) => `• ${[t.title, t.siteName && t.siteName !== t.title ? t.siteName : "", t.room ? `${letterOf(t.room.index)} ${t.room.name}` : "", t.date === today ? "" : dayName(t.date)].filter(Boolean).join(", ")}`);
   return [head, ...lines, ...(list.length > 8 ? [say.more(list.length - 8)] : [])].join("\n");
 }
 

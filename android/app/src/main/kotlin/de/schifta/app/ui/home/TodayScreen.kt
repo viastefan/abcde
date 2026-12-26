@@ -88,7 +88,6 @@ import de.schifta.app.ui.components.StatusDot
 import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.aven.AvenBar
 import de.schifta.app.ui.theme.Schifta
-import de.schifta.app.ui.theme.Spark
 import de.schifta.app.ui.components.Tile
 import androidx.compose.ui.platform.LocalDensity
 import de.schifta.app.ui.theme.cardGround
@@ -159,18 +158,7 @@ fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Un
     }
 }
 
-/** Die Farbe eines Bereichs auf den Kacheln, wie im Schnellzugriff des iPhones. */
-private fun spark(area: Area): Spark = when (area) {
-    Area.WALK, Area.PLANNING, Area.ABSENCES -> Spark.BLUE
-    Area.MATERIALS, Area.INSPECTIONS, Area.DEVICES -> Spark.TEAL
-    Area.INCIDENTS, Area.SPECIAL -> Spark.ORANGE
-    Area.COMPLAINTS, Area.PROGRESS -> Spark.PINK
-    Area.FORMS, Area.CONTRACTS, Area.LEARN -> Spark.VIOLET
-    Area.OBJECTS, Area.KEYS, Area.EARNINGS, Area.INVOICES -> Spark.AMBER
-    else -> Spark.SLATE
-}
-
-/** Schnellzugriff wie auf dem iPhone (26.12.2026, 11:15): drei weiße Kacheln nebeneinander, oben ein farbiger Strich, darunter der Name. */
+/** Schnellzugriff wie auf dem iPhone (26.12.2026, 11:15): weiße Kacheln ohne Farbe, das Zeichen geprägt und oben rechts angeschnitten. */
 @Composable
 fun QuickAccess(areas: List<Area>, onArea: (Area) -> Unit) {
     SectionTitle(stringResource(R.string.quick_access))
@@ -180,7 +168,7 @@ fun QuickAccess(areas: List<Area>, onArea: (Area) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         areas.chunked(across).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { area -> Tile(area.icon, stringResource(area.title), spark(area), { onArea(area) }, Modifier.weight(1f)) }
+                row.forEach { area -> Tile(area.icon, stringResource(area.title), { onArea(area) }, Modifier.weight(1f)) }
                 repeat(across - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
@@ -222,7 +210,11 @@ fun TasksPeek(vm: MainViewModel, isLead: Boolean, onTasks: () -> Unit) {
                 }
                 list.forEach { t ->
                     Column {
-                        Text(t.title, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Row {
+                            Text(t.title, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            // Der Raum bestimmt, was zuerst kommt (Stefan, 26.12.2026, 22:23).
+                            t.room?.let { Spacer(Modifier.width(10.dp)); PrioTag(it.index, name = it.name) }
+                        }
                         if (isLead) names[t.forEmail.lowercase()]?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1) }
                         if (t.areas.size > 1) {
                             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {

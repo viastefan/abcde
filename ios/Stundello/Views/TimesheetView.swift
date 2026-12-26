@@ -96,7 +96,7 @@ struct TimesheetView: View {
                     .contentTransition(.numericText(value: Double(minutes)))
                 Text(monthShifts.count == 1 ? T("1 Schicht, Pausen abgezogen") : T("%d Schichten, Pausen abgezogen", monthShifts.count)).font(.pt(15, .medium)).opacity(0.85)
             }
-            bars
+            dots
             Menu {
                 Button { openPDF() } label: { Label(T("Nur diesen Monat als PDF"), systemImage: "doc") }
                 Button { showExport = true } label: { Label(T("Zeitraum selbst wählen"), systemImage: "calendar") }
@@ -119,21 +119,11 @@ struct TimesheetView: View {
             .buttonStyle(PressStyle()).disabled(off).opacity(off ? 0.35 : 1).accessibilityLabel(label)
     }
 
-    /// Jeder Tag des Monats als Balken, so hoch wie die Stunden an dem Tag. Tage ohne Arbeit sind ein Punkt.
-    private var bars: some View {
-        let cal = Calendar.current
-        let days = cal.range(of: .day, in: .month, for: month)?.count ?? 30
+    /// Jeder Tag des Monats als Spalte aus Punkten (`DotDays`).
+    private var dots: some View {
         var by = [Int: Double]()
-        for s in monthShifts { if let d = s.startDate { by[cal.component(.day, from: d), default: 0] += s.netMs() / 3_600_000 } }
-        let top = max(4, by.values.max() ?? 0)
-        return HStack(alignment: .bottom, spacing: 3) {
-            ForEach(1...days, id: \.self) { d in
-                let h = by[d] ?? 0
-                Capsule().fill(h > 0 ? PageTone.hours : Palette.wellKey).frame(maxWidth: .infinity).frame(height: h > 0 ? max(8, 54 * CGFloat(h / top)) : 5)
-            }
-        }
-        .frame(height: 54, alignment: .bottom)
-        .accessibilityHidden(true)
+        for s in monthShifts { if let d = s.startDate { by[Calendar.current.component(.day, from: d), default: 0] += s.netMs() / 3_600_000 } }
+        return DotDays(month: month, hours: by)
     }
 
     // MARK: Wochen

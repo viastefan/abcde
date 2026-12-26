@@ -189,7 +189,7 @@ private struct LiveHero: View {
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
         .background {
             SunkGround(tone: members.isEmpty ? PageTone.slate : PageTone.live, radius: 28)
-                .overlay(alignment: .trailing) { if members.isEmpty { SunkIcon(name: "team", size: 74, look: .soft(PageTone.slate)).padding(.trailing, 20) } }
+                .cutMark(112, radius: 28) { if members.isEmpty { SunkIcon(name: "team", size: 112) } }
         }
         .accessibilityElement(children: .ignore).accessibilityLabel(headline)
     }

@@ -213,10 +213,7 @@ struct SettingsView: View {
                     Spacer(minLength: 92)
                 }
                 .padding(20).frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
-                .background(alignment: .trailing) {
-                    SunkIcon(name: "einstellungen", size: 124).offset(x: 18, y: 6)
-                        .frame(maxHeight: .infinity).clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-                }
+                .background { Color.clear.cutMark(118, radius: Metrics.cardRadius) { SunkIcon(name: "einstellungen", size: 118) } }
                 .cardGround()
                 .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             }

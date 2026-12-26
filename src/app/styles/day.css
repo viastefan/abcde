@@ -515,7 +515,7 @@ html.dark { --color-danger: #ff8378; }
 .cal2-day.cal3-cell.opacity-30 .cal3-num { color: var(--color-soft); }
 
 /* „Zuerst dran" zeigt schon etwas: dann nicht darunter „Heute steht nichts an." */
-.rm-today + .tb2-card .tb2-empty { display: none; }
+.rm-now + .tb2-card .tb2-empty { display: none; }
 
 /* Neues Objekt: was noch fehlt, auf der farbigen Karte */
 .dc-setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 20px; }

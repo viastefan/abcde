@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { taskProgress, type Task } from "@/lib/types";
-import { RoomsToday } from "./RoomsPanel";
+import { Prio, RoomsToday } from "./RoomsPanel";
 import TaskCheckRow, { dayWord, taskMeta } from "./TaskCheckRow";
 import { useTaskChecks } from "@/lib/taskcheck";
 import { useT } from "@/lib/i18n/client";
@@ -55,7 +55,7 @@ export default function TasksBoard({
     if (!have || have.date < t.date) newest.set(k, t);
   }
   const due = [...newest.values()];
-  const order = (x: Task, y: Task) => x.date.localeCompare(y.date) || (x.dueTime || "99").localeCompare(y.dueTime || "99");
+  const order = (x: Task, y: Task) => x.date.localeCompare(y.date) || (x.dueTime || "99").localeCompare(y.dueTime || "99") || (x.room?.index ?? 99) - (y.room?.index ?? 99);
   const open = due.filter(isOpen).sort(order);
   const berlin = (iso?: string) => (iso ? new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date(iso)) : "");
   const finished = due.filter((t) => taskProgress(t).complete && (t.date === today || berlin(t.completedAt) === today));
@@ -82,7 +82,7 @@ export default function TasksBoard({
           task={t}
           meta={taskMeta(t, today, { isLead, myEmail, members, t: tr, locale, noAreas: true, hideSite: Boolean(siteFilter), overdueAs })}
           onOpen={() => onOpen(t)}
-          trailing={p.total > 1 ? <span className={`tb2-n ${p.complete ? "is-on" : ""}`}>{p.done}/{p.total}</span> : undefined}
+          trailing={<>{t.room && !p.complete && <Prio i={t.room.index} size={24} />}{p.total > 1 && <span className={`tb2-n ${p.complete ? "is-on" : ""}`}>{p.done}/{p.total}</span>}</>}
         />
       </li>
     );

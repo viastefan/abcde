@@ -348,8 +348,8 @@ fun EmptyState(title: String, modifier: Modifier = Modifier, text: String? = nul
             R.drawable.i3d_chat, R.drawable.i3d_glocke -> R.drawable.figur_chat
             else -> null
         }
-        if (figure != null) Image(painterResource(figure), contentDescription = null, modifier = Modifier.size(150.dp)) else DotIcon(icon)
-        VSpace(10.dp)
+        if (figure != null) Image(painterResource(figure), contentDescription = null, modifier = Modifier.size(150.dp)) else de.schifta.app.ui.theme.SunkIcon(icon, 128.dp)
+        VSpace(18.dp)
         Text(title, style = MaterialTheme.typography.headlineMedium, color = c.ink, textAlign = TextAlign.Center)
         if (text != null) {
             Text(text, style = MaterialTheme.typography.bodyLarge, color = c.soft, textAlign = TextAlign.Center)

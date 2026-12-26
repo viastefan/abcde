@@ -1,8 +1,7 @@
 import SwiftUI
 
 // Farbe als Verlauf (Stefan, 26.12.2026, 13:14: „die Gradient-Box oben immer in der Farbe des Zeichens, auch die Zeichen selbst mit Verlauf
-// statt flacher 2D-Farbe"). Alle farbigen Flächen der App kommen aus dieser Datei: die großen Karten oben, die Zeichen der Objekte und
-// die kleinen Kacheln in Listen. Ohne `tone` ist es der Markenverlauf.
+// statt flacher 2D-Farbe"). Alle farbigen Flächen der App kommen aus dieser Datei: die großen Karten oben, die Bilder ohne Foto. Ohne `tone` ist es der Markenverlauf.
 
 /// Farbton einer Seite, derselbe wie auf ihrer Kachel im Schnellzugriff.
 enum PageTone {
@@ -44,35 +43,31 @@ struct SiteGlow: View {
     var body: some View { DoneGlow(tone: (name ?? "").isEmpty ? nil : store.color(for: name ?? "")) }
 }
 
-/// Fläche eines Zeichens: von hell nach tief in einer Farbe, oben links ein weiches Licht, am Rand eine feine Kante.
+/// Ein Zeichen auf ruhigem Grau, nie auf einer farbigen Kachel (Stefan, 26.12.2026, 22:16: „nie solche farbigen Hintergrund-Icons").
+/// Farbe trägt höchstens das Zeichen selbst (`mark`), z. B. das eines Objekts.
 struct ToneTile<Glyph: View>: View {
-    let tone: Color
     var size: CGFloat = 44
+    var mark: Color = Palette.ink
+    /// Auf grauer Fläche oder einem Foto weiß, sonst verschwindet die Kachel.
+    var ground: Color = Palette.fill
     @ViewBuilder let glyph: Glyph
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
-        ZStack {
-            shape.fill(LinearGradient(colors: [tone.mix(with: .white, by: 0.30), tone, tone.mix(with: nightInk, by: 0.38)], startPoint: .topLeading, endPoint: .bottomTrailing))
-            shape.fill(RadialGradient(colors: [.white.opacity(0.34), .white.opacity(0)], center: UnitPoint(x: 0.22, y: 0.1), startRadius: 0, endRadius: size * 0.75))
-            shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.42), .white.opacity(0.04)], startPoint: .top, endPoint: .bottom), lineWidth: max(0.7, size * 0.014))
-            // Das Zeichen liegt in der Fläche: unten eine helle Kante, innen ein Schatten von oben.
-            glyph.foregroundStyle(.white.opacity(0.30)).offset(y: max(0.7, size * 0.018))
-            glyph.foregroundStyle(tone.mix(with: nightInk, by: 0.55).opacity(0.55)).offset(y: -max(0.5, size * 0.010))
-            glyph.foregroundStyle(LinearGradient(colors: [.white.opacity(0.86), .white], startPoint: .top, endPoint: .bottom))
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
+        glyph.foregroundStyle(mark).frame(width: size, height: size)
+            .background(ground, in: RoundedRectangle(cornerRadius: size * 0.32, style: .continuous))
+            .accessibilityHidden(true)
     }
 }
 
-/// Zeichen aus dem Satz der App auf einer solchen Fläche, für Listen.
+/// Zeichen aus dem Satz der App für Listen.
 struct GlowIcon: View {
     /// Name ohne „i3d-", z. B. „chat".
     let name: String
+    /// Früher die Farbe der Kachel; jetzt immer Tinte auf Grau, außer `mark` sagt etwas anderes.
     var tone: Color = PageTone.slate
     var size: CGFloat = 44
+    var mark: Color = Palette.ink
     var body: some View {
-        ToneTile(tone: tone, size: size) { Image("gross-" + name).renderingMode(.template).resizable().scaledToFit().frame(width: size * 0.50, height: size * 0.50) }
+        ToneTile(size: size, mark: mark) { Image("gross-" + name).renderingMode(.template).resizable().scaledToFit().frame(width: size * 0.5, height: size * 0.5) }
     }
 }
 

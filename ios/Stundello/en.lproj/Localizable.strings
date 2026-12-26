@@ -2667,3 +2667,9 @@
 "Meldung: %@" = "Message: %@";
 "Fortfahren" = "Continue";
 "vorbei" = "over";
+"%d Räume" = "%d rooms";
+"1 Raum" = "1 room";
+"Du bist da" = "You are here";
+"Auswahl aufheben" = "Clear selection";
+"%d Minuten" = "%d minutes";
+"1 Stunde" = "1 hour";

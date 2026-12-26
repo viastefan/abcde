@@ -116,6 +116,9 @@ struct TaskSiteGroups<Row: View>: View {
     let tasks: [SchiftaTask]
     /// Auf der Aufgaben-Seite groß: Objekt mit Bild und Adresse, auf „Heute" klein.
     var large = false
+    /// Räume, mit denen an diesen Objekten angefangen wird: sie stehen in der Karte ihres Objekts (Stefan, 26.12.2026, 22:22).
+    var rooms: [RoomsNow.Site] = []
+    var openRooms: (String) -> Void = { _ in }
     @ViewBuilder let row: (SchiftaTask) -> Row
 
     private struct Pack: Identifiable { let id: String; let name: String; var tasks: [SchiftaTask] }
@@ -126,6 +129,7 @@ struct TaskSiteGroups<Row: View>: View {
             if let i = out.firstIndex(where: { $0.id == name.lowercased() }) { out[i].tasks.append(t) }
             else { out.append(Pack(id: name.lowercased(), name: name, tasks: [t])) }
         }
+        for s in rooms where !out.contains(where: { $0.id == s.site.lowercased() }) { out.append(Pack(id: s.site.lowercased(), name: s.site, tasks: [])) }
         return out
     }
 
@@ -161,6 +165,7 @@ struct TaskSiteGroups<Row: View>: View {
                             }
                         }
                     }
+                    if let s = rooms.first(where: { $0.site.lowercased() == p.id }) { FirstRooms(rooms: s.rooms) { openRooms(s.site) } }
                     ForEach(p.tasks) { t in row(t).transition(.opacity) }
                 }
                 .padding(large ? 18 : 16)
@@ -242,6 +247,7 @@ struct TaskRowView: View {
                     .multilineTextAlignment(.leading)
                 if a.isHigh, !a.isDone { Image(systemName: "flag.fill").font(.mark(11, .semibold)).foregroundStyle(Palette.danger).accessibilityLabel(T("Wichtig")) }
                 Spacer(minLength: 0)
+                if let r = a.room, !a.isDone { PrioTag(index: r.index, size: 22) }
             }
             .padding(.leading, 38).frame(minHeight: 38).contentShape(Rectangle())
         }
@@ -277,6 +283,8 @@ struct TaskRowView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle())
+            // Der Raum bestimmt, was zuerst kommt: sein Buchstabe steht an der Aufgabe (Stefan, 26.12.2026, 22:23).
+            if let r = task.room, !done { PrioTag(index: r.index, size: 26).padding(.top, 1).accessibilityLabel(T("Priorität %@", RoomPriority.letter(r.index)) + ", " + r.name) }
         }
         // Statt Drei-Punkte-Menü: lange drücken (Stefan, 15.12.2026).
         .contextMenu {
