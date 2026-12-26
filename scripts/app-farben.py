@@ -2,7 +2,7 @@
 """Erzeugt src/app/styles/app-farben.css: die Farben der Web-App wie in der iPhone- und Android-App
 (AGENTS.md „Farben hell und dunkel", von Stefan am 26.12.2026 freigegeben).
 
-Hell, am Handy: Grund Sand #F7F4EE, Karten weiß, Felder darin #F1EEE8. Quelle ist light.css; dort liegt die
+Hell, am Handy: Grund #F7F7F7, Karten weiß mit Haarlinie #EBEBEB, Felder darin #F2F2F2, Schrift #141414 (26.12.2026, 12:33, neutral wie die iPhone-App). Quelle ist light.css; dort liegt die
 Stufung umgekehrt (weißer Grund, graue Karten), hier wird jede Fläche übersetzt. Am Rechner gilt desk-hell.css.
 Dunkel, überall: Grund #03060E, Karten #121B2E, Felder darin #1C2742, Blätter #101828 mit Karten #1E2940. Quelle sind
 alle App-Stile mit einer fest gesetzten dunklen Fläche.
@@ -20,8 +20,15 @@ HELL = "html:not(.dark):has(.sb-page):not(#m1):not(#m2)"
 DUNKEL = "html.dark:has(.sb-page):not(#m1):not(#m2)"
 out = ["/* Erzeugt von scripts/app-farben.py. Nicht von Hand ändern. */"]
 
+def klammer(sel):
+    i = sel.index(":is(") + 4; k, d = i, 1
+    while d: d += {"(": 1, ")": -1}.get(sel[k], 0); k += 1
+    return sel[i:k - 1]
+KARTEN = next(klammer(sel) for sel, body, _ in rules(open(ROOT + "/src/app/styles/light.css", encoding="utf-8").read()) if ":is(.dc," in sel and "--color-fill" in body)
+KARTEN = re.sub(r"\s+", " ", KARTEN)
+
 # ── Hell, Handy ─────────────────────────────────────────────────────────────────────────────────
-STUFE = {"#ffffff": "#f7f4ee", "#fdfdfc": "#ffffff", "#fbfaf8": "#f1eee8", "#faf8f6": "#ece8e0", "#fbf9f7": "#f1eee8"}
+STUFE = {"#ffffff": "#f7f7f7", "#fdfdfc": "#ffffff", "#fbfaf8": "#f2f2f2", "#faf8f6": "#ebebeb", "#fbf9f7": "#f2f2f2"}
 def hell(wert): return re.sub(r"#[0-9a-fA-F]{6}\b", lambda m: STUFE.get(m.group(0).lower(), m.group(0)), wert)
 
 out.append("@media (max-width: 1023.98px) {")
@@ -29,22 +36,22 @@ for sel, body, ctx in rules(open(ROOT + "/src/app/styles/light.css", encoding="u
     if ".auth-stage.au-root" in sel or ".auth-stage .lm-stage" in sel or sel.startswith("html:not(.dark) .site-scope"): continue
     neu = hell(body).strip()
     if ".sheet-surface" in sel and ":is(.os-services" not in sel:
-        # Blätter umgekehrt: Grund weiß, Karten darin sandfarben.
-        neu = body.replace("#ffffff", "#FFF").replace("#fdfdfc", "#f7f4ee").replace("#FFF", "#ffffff").strip()
+        # Blätter umgekehrt: Grund weiß, Karten darin hellgrau.
+        neu = body.replace("#ffffff", "#FFF").replace("#fdfdfc", "#f5f5f5").replace("#FFF", "#ffffff").strip()
     if neu == body.strip(): continue
     sel = re.sub(r"html:not\(\.dark\):root", HELL, sel)
     if "!important" not in neu and "--" not in neu: neu = re.sub(r"(background(?:-color)?:[^;]+)", r"\1 !important", neu)
     out.append("  " + sel + " { " + re.sub(r"\s+", " ", neu) + " }")
-out.append("  " + HELL + " body { background: #f7f4ee; }")
+out.append("  " + HELL + " body { background: #f7f7f7; }")
+# Haarlinie um weiße Karten auf dem Grund, nicht um Karten in Karten und nicht in Fenstern.
+FENSTER = ':is(.sheet-surface, .sheet-surface-paper, [role="dialog"])'
+out.append("  " + HELL + " :is(" + KARTEN + "):not(:is(" + KARTEN + ") *):not(" + FENSTER + " *) { box-shadow: 0 0 0 1px #ebebeb; }")
 out.append("}")
 
+# Schrift neutral statt Marine, auf jeder Breite.
+out.append(HELL + " { --color-ink: #141414; --color-inkfix: #141414; --color-accent: #141414; --color-primary: #141414; --color-soft: #666666; --color-secondary: #666666; --color-faint: #8a8a8a; }")
+
 # ── Dunkel ──────────────────────────────────────────────────────────────────────────────────────
-def klammer(sel):
-    i = sel.index(":is(") + 4; k, d = i, 1
-    while d: d += {"(": 1, ")": -1}.get(sel[k], 0); k += 1
-    return sel[i:k - 1]
-KARTEN = next(klammer(sel) for sel, body, _ in rules(open(ROOT + "/src/app/styles/light.css", encoding="utf-8").read()) if ":is(.dc," in sel and "--color-fill" in body)
-KARTEN = re.sub(r"\s+", " ", KARTEN)
 out += [
     DUNKEL + " { --color-paper: #03060e; --color-ink: #f1f3f8; --color-soft: #b3bacc; --color-faint: #8a93a8; --color-fill: #121b2e; --color-line: #1c2742; --color-divider: #18223a;"
     " --color-primary-soft: #18223a; --color-primary-faint: #121b2e; --color-secondary-soft: #1c2742; --pg-card: #121b2e; --page-card: #121b2e; --page-field: #18223a; --area-surface: #121b2e; --task-card: #121b2e; }",

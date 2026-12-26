@@ -47,6 +47,11 @@ class Settings(context: Context) {
         get() = prefs.getString("location", "unset") ?: "unset"
         set(v) = prefs.edit().putString("location", v).apply()
 
+    /** Countdown auf dem Sperrbildschirm (Countdown.kt). Erst nach dem Einschalten in „Mehr". */
+    var countdown: Boolean
+        get() = prefs.getBoolean("countdown", false)
+        set(v) = prefs.edit().putBoolean("countdown", v).apply()
+
     /** Sitzung stammt aus „Demo ansehen" (Beispieldaten). */
     var demo: Boolean
         get() = prefs.getBoolean("demo", false)

@@ -74,7 +74,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.CompositionLocalProvider
+import de.schifta.app.ui.theme.LocalSchifta
+import de.schifta.app.ui.theme.cardGround
+import de.schifta.app.ui.theme.onSheet
 import de.schifta.app.R
 import de.schifta.app.core.ChatImages
 import de.schifta.app.core.Fmt
@@ -205,7 +211,7 @@ fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 48.dp, photo:
     }
 }
 
-/** Karte: Fläche statt Rahmen, kein Schatten. */
+/** Karte: weiße Fläche mit Haarlinie, kein Schatten. */
 @Composable
 fun SoftCard(
     modifier: Modifier = Modifier,
@@ -214,7 +220,7 @@ fun SoftCard(
     padding: PaddingValues = PaddingValues(18.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val base = modifier.fillMaxWidth().clip(CardShape).background(color)
+    val base = modifier.fillMaxWidth().cardGround(CardShape, color)
     Column(
         modifier = (if (onClick != null) base.clickable(onClick = onClick) else base).padding(padding),
         content = content,
@@ -242,9 +248,10 @@ fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        style = MaterialTheme.typography.titleLarge,
-        color = Schifta.colors.ink,
-        modifier = modifier.semantics { heading() },
+        // Klein, grau, nicht fett, überall gleich (Stefan, 26.12.2026, 12:14 und 12:17).
+        style = MaterialTheme.typography.bodyLarge.copy(letterSpacing = (-0.012).em, lineHeight = 22.sp),
+        color = Schifta.colors.soft,
+        modifier = modifier.padding(start = 4.dp).semantics { heading() },
     )
 }
 
@@ -317,7 +324,7 @@ fun NavRow(
 @Composable
 fun RowGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier = modifier.fillMaxWidth().clip(CardShape).background(Schifta.colors.card).padding(vertical = 6.dp),
+        modifier = modifier.fillMaxWidth().cardGround(CardShape).padding(vertical = 6.dp),
         content = content,
     )
 }
@@ -328,7 +335,8 @@ fun EmptyState(title: String, modifier: Modifier = Modifier, text: String? = nul
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 72.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        // Der Text steht dicht unter dem Titel.
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         // Wo es eine 3D-Figur gibt, steht sie da, sonst das Zeichen.
         val figure = when (icon) {
@@ -407,7 +415,7 @@ fun SchiftaSheet(
     title: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val c = Schifta.colors
+    val c = Schifta.colors.onSheet()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -424,7 +432,7 @@ fun SchiftaSheet(
                     .background(c.ink.copy(alpha = 0.18f)),
             )
         },
-    ) {
+    ) { CompositionLocalProvider(LocalSchifta provides c) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -434,7 +442,7 @@ fun SchiftaSheet(
                 .navigationBarsPadding()
                 .padding(start = ScreenPadding, end = ScreenPadding, bottom = 24.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, bottom = 16.dp)) {
                 Text(
                     title.orEmpty(),
                     style = MaterialTheme.typography.headlineSmall,
@@ -442,11 +450,11 @@ fun SchiftaSheet(
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
                 Spacer(Modifier.width(12.dp))
-                RoundKey(Icons.Filled.Close, stringResource(R.string.close), onDismiss, plate = false)
+                RoundKey(Icons.Filled.Close, stringResource(R.string.close), onDismiss, Modifier.offset(x = 10.dp), plate = false)
             }
             content()
         }
-    }
+    } }
 }
 
 /** Eigene Seite über der App: Zurück-Pfeil und Titel links wie auf dem iPhone. */

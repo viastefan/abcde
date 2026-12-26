@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.ExperimentalTextApi
@@ -48,30 +47,38 @@ data class SchiftaColors(
     val startBg: Color,
     val startFg: Color,
     val isDark: Boolean,
+    /** Haarlinie um weiße Karten auf dem hellen Grund. Im Dunkeln und auf Blättern gibt es sie nicht. */
+    val edge: Color = Color.Transparent,
 )
 
-// Dieselben Farben wie auf dem iPhone (Theme.swift, 26.12.2026): sandheller Grund, weiße Karten, Marine als Schrift,
-// Graublau als einzige Farbe für Tasten, Haken und Auswahl. Kein Grün, keine schwarzen Tasten. Dunkel ist Blauschwarz.
+/** Farben auf einem Blatt von unten: hell ist der Grund weiß und Karten sind grau, dunkel steht alles eine Stufe heller. */
+fun SchiftaColors.onSheet(): SchiftaColors =
+    if (isDark) copy(paper = Color(0xFF101828), card = Color(0xFF1E2940), fill = Color(0xFF25304A))
+    else copy(paper = Color(0xFFFFFFFF), card = Color(0xFFF5F5F5), fill = Color(0xFFF0F0F0), edge = Color.Transparent)
+
+// Dieselben Farben wie auf dem iPhone (Theme.swift, 26.12.2026, 12:33): neutraler heller Grund, weiße Karten mit Haarlinie,
+// fast schwarze Schrift, Graublau als einzige Farbe für Tasten, Haken und Auswahl. Kein Sand, kein Grün. Dunkel ist Blauschwarz.
 private val LinkBlue = Color(0xFF5D7A98)
 private val LinkBlueLight = Color(0xFF9DB4CC)
 
 val LightSchifta = SchiftaColors(
-    paper = Color(0xFFF7F4EE),
+    paper = Color(0xFFF7F7F7),
     card = Color(0xFFFFFFFF),
-    fill = Color(0xFFF1EEE8),
-    ink = Color(0xFF0A132A),
-    soft = Color(0xFF56607D),
-    faint = Color(0xFF858C9E),
+    fill = Color(0xFFF2F2F2),
+    ink = Color(0xFF141414),
+    soft = Color(0xFF666666),
+    faint = Color(0xFF8A8A8A),
     accent = LinkBlue,
     accentSoft = Color(0xFFE9EEF3),
     live = LinkBlue,
-    pause = Color(0xFF858C9E),
+    pause = Color(0xFF8A8A8A),
     danger = Color(0xFFC62020),
     buttonBg = LinkBlue,
     buttonFg = Color(0xFFFFFFFF),
     startBg = LinkBlue,
     startFg = Color(0xFFFFFFFF),
     isDark = false,
+    edge = Color(0xFFEBEBEB),
 )
 
 val DarkSchifta = SchiftaColors(
@@ -92,9 +99,6 @@ val DarkSchifta = SchiftaColors(
     startFg = Color(0xFFFFFFFF),
     isDark = true,
 )
-
-/** Der Markenverlauf der großen Karten (Tageskarte, Profil): Marine, Graublau, unten rechts ein Licht. */
-val HeroBrush = Brush.linearGradient(listOf(Color(0xFF0A132A), Color(0xFF2C4A6E), Color(0xFF5D7A98)))
 
 val LocalSchifta = staticCompositionLocalOf { LightSchifta }
 
@@ -147,10 +151,10 @@ private val Inter = FontFamily(
 )
 
 private fun calm(w: FontWeight): Int = when (w) {
-    FontWeight.ExtraBold -> 630
+    FontWeight.ExtraBold -> 640
     FontWeight.Bold -> 590
-    FontWeight.SemiBold -> 550
-    else -> 480
+    FontWeight.SemiBold -> 540
+    else -> 470
 }
 
 /** Schrift: nie unter 14 sp, nie dünn (kleinstes Gewicht Medium), Überschriften eng. sp folgt der Schriftgröße des Geräts. */
@@ -165,11 +169,11 @@ private fun style(size: Int, line: Int, weight: FontWeight, tight: Double = -0.0
 private val SchiftaTypography = Typography(
     displayLarge = style(54, 58, FontWeight.ExtraBold, -0.045),
     displayMedium = style(44, 46, FontWeight.ExtraBold, -0.042),
-    // Dieselbe Skala wie auf dem iPhone: 34 Begrüßung, 28 Seite, 22 Karte, 20 Abschnitt, 17 Text und Taste, 15 Eintrag, 14 Nebenzeile.
-    displaySmall = style(34, 39, FontWeight.ExtraBold, -0.034),
-    headlineLarge = style(28, 33, FontWeight.ExtraBold, -0.03),
-    headlineMedium = style(22, 27, FontWeight.ExtraBold, -0.024),
-    headlineSmall = style(22, 27, FontWeight.ExtraBold, -0.024),
+    // Dieselbe Skala wie auf dem iPhone: 29 Begrüßung, 26 Seite, 21 Karte, 20 Titel, 17 Text und Taste, 15 Eintrag, 14 Nebenzeile.
+    displaySmall = style(29, 35, FontWeight.ExtraBold, -0.034),
+    headlineLarge = style(26, 31, FontWeight.ExtraBold, -0.03),
+    headlineMedium = style(21, 26, FontWeight.ExtraBold, -0.024),
+    headlineSmall = style(21, 26, FontWeight.ExtraBold, -0.024),
     titleLarge = style(20, 25, FontWeight.Bold, -0.02),
     titleMedium = style(17, 22, FontWeight.SemiBold, -0.016),
     titleSmall = style(15, 20, FontWeight.SemiBold, -0.012),

@@ -1,6 +1,6 @@
 /* ERZEUGT von scripts/desk-hell.py, nicht von Hand ändern.
    Tasten der App im neuen Blau der Website (26.12.2026), auf jeder Breite. Darunter die helle Oberfläche am Rechner
-   (ab 1024 px, nur hell, nur App-Hülle): weiße Karten auf sandhellem Grund, feine Linie statt Schatten. */
+   (ab 1024 px, nur hell, nur App-Hülle): weiße Karten auf neutralem hellem Grund, feine Linie statt Schatten. */
 html:has(.sb-page):not(#d1):not(#d2) .cai-send,
 html:has(.sb-page):not(#d1):not(#d2) .kc-send.is-ready,
 html:has(.sb-page):not(#d1):not(#d2) .tc-free .tc-btn,
@@ -29,8 +29,6 @@ html:has(.sb-page):not(#d1):not(#d2) .aik-atts > span button,
 html:has(.sb-page):not(#d1):not(#d2) .se-in > button,
 html:has(.sb-page):not(#d1):not(#d2) .vo-main.vo-main,
 html:has(.sb-page):not(#d1):not(#d2) .tsf footer button.is-main,
-html:has(.sb-page):not(#d1):not(#d2) .dc-card .dc-go,
-html:has(.sb-page):not(#d1):not(#d2) .dc-card .dc-btns button.is-main,
 html:has(.sb-page):not(#d1):not(#d2) .ph-field.has-text button,
 html:has(.sb-page):not(#d1):not(#d2) .agr > header button,
 html:has(.sb-page):not(#d1):not(#d2) .agr-do button.is-main,
@@ -47,7 +45,6 @@ html:has(.sb-page):not(#d1):not(#d2) .mk-people li>button,
 html:has(.sb-page):not(#d1):not(#d2) .mk-cover>button,
 html:has(.sb-page):not(#d1):not(#d2) .mk-which .is-new,
 html:has(.sb-page):not(#d1):not(#d2) .jo .se-go,
-html:has(.sb-page):not(#d1):not(#d2) .dc-none button,
 html:has(.sb-page):not(#d1):not(#d2) .phero-do button,
 html:has(.sb-page):not(#d1):not(#d2) .wk-go,
 html:has(.sb-page):not(#d1):not(#d2) .ab-send,
@@ -87,29 +84,29 @@ html:has(.sb-page):not(#d1):not(#d2) :is(button, a, [role="button"], label).bg-i
 html:has(.sb-page):not(#d1):not(#d2) :is(.dc-card .dc-go, .dc-card .dc-btns button.is-main) { background: #5d7a98 !important; background-image: none !important; color: #fff !important; box-shadow: none !important; }
 html:has(.sb-page):not(#d1):not(#d2) .agr-ask button { background: #5d7a98 !important; background-image: none !important; color: #fff !important; box-shadow: none !important; }
 @media (min-width: 1024px) {
-  /* Flächen: weiße Karten auf hellem, sandigem Grund, feine Linie statt Schatten. */
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) { --pg-card: #ffffff; --pg-shadow: 0 0 0 1px rgb(0 0 0 / .07); --color-fill: #fbfaf8; --color-line: #f9f7f5; --color-divider: #faf9f6;
-    --color-primary-faint: #ffffff; --color-primary-soft: #fbfaf8; --color-secondary-soft: #fbfaf8; --color-field: #fbfaf8;
+  /* Flächen: weiße Karten auf neutralem hellem Grund, feine Linie statt Schatten. */
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) { --pg-card: #ffffff; --pg-shadow: 0 0 0 1px rgb(0 0 0 / .07); --color-fill: #f2f2f2; --color-line: #ebebeb; --color-divider: #f0f0f0;
+    --color-primary-faint: #ffffff; --color-primary-soft: #f2f2f2; --color-secondary-soft: #f2f2f2; --color-field: #f2f2f2;
     --lift: #ffffff; --page-card: #ffffff; --page-field: #ffffff; --area-surface: #ffffff; }
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(.dc, .pf section, .wo-card, .task-group, .task-card, .shift-list, .hob-empty, .inbox-row.inbox-unread, .inbox-row.is-open, .obj-card, .tp-card, .cal2-card, .mom-card, .cai-bar, .contract-sum, .gm-tile):not(#_) { background-color: #ffffff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / .06) !important; }
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .card-soft:not(.site-scope *):not(.auth-stage *):not([class*="bg-"]):not([class*="tile-"]):not(#_) { background-color: #ffffff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / .06) !important; }
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(.dc, .pf section, .wo-card, .task-group, .task-card, .shift-list, .hob-empty, .inbox-row.inbox-unread, .obj-card, .tp-card, .cal2-card, .contract-sum, .gm-tile, .rounded-panel, .card-soft, .rounded-card, .tc.tc, .tv-card, .ws-hero, .ws-days ul, .pu-hero, .pu-group, .phero, .wk-stage, .wk-side, .mt2-shelf, .mt2-cart, .ab-acc, .ab-new, .ab-list, .fo, .dv, .wi-land, .wi-days, .wi-card, .ap-set, .ap-event, .ap-old, .mom-card, .dw:not(.is-home), .dw.is-home > ul, .tsb-card, .ko-stage, .ctr-side):not(.site-scope *) > * { --color-fill: #fbfaf8; --lift: #fdfdfc; --page-field: #fdfdfc; --area-surface: #fdfdfc; }
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) [class~="bg-fill"]:not(.site-scope *) > * { --color-fill: #fbfaf8; --lift: #fdfdfc; --page-field: #fdfdfc; --area-surface: #fdfdfc; }
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(.sheet-surface, .sheet-surface-paper, [role="dialog"], [role="menu"]):not(#_) { --color-fill: #fbfaf8; --lift: #fdfdfc; --page-field: #fdfdfc; --area-surface: #fdfdfc; }
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sheet-surface :is(.os-services li, .os-cloths li, .os-sup button):not(.rounded-card *):not(.card-soft *) { background-color: #fdfdfc !important; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(.dc, .pf section, .wo-card, .task-group, .task-card, .shift-list, .hob-empty, .inbox-row.inbox-unread, .obj-card, .tp-card, .cal2-card, .contract-sum, .gm-tile, .rounded-panel, .card-soft, .rounded-card, .tc.tc, .tv-card, .ws-hero, .ws-days ul, .pu-hero, .pu-group, .phero, .wk-stage, .wk-side, .mt2-shelf, .mt2-cart, .ab-acc, .ab-new, .ab-list, .fo, .dv, .wi-land, .wi-days, .wi-card, .ap-set, .ap-event, .ap-old, .mom-card, .dw:not(.is-home), .dw.is-home > ul, .tsb-card, .ko-stage, .ctr-side):not(.site-scope *) > * { --color-fill: #f2f2f2; --lift: #fafafa; --page-field: #fafafa; --area-surface: #fafafa; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) [class~="bg-fill"]:not(.site-scope *) > * { --color-fill: #f2f2f2; --lift: #fafafa; --page-field: #fafafa; --area-surface: #fafafa; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(.sheet-surface, .sheet-surface-paper, [role="dialog"], [role="menu"]):not(#_) { --color-fill: #f2f2f2; --lift: #fafafa; --page-field: #fafafa; --area-surface: #fafafa; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sheet-surface :is(.os-services li, .os-cloths li, .os-sup button):not(.rounded-card *):not(.card-soft *) { background-color: #fafafa !important; }
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .pdf button,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .pdf button:hover { background-color: #ffffff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / .06) !important; }
 
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) body, html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sb-page { background: #f9f9f7 !important; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) body, html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sb-page { background: #f7f7f7 !important; }
   /* Weniger Schatten: eine feine Linie statt weicher Wolken. */
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .shadow-pop, html:not(.dark):has(.sb-page):not(#d1):not(#d2) .shadow-sm, html:not(.dark):has(.sb-page):not(#d1):not(#d2) .shadow-md, html:not(.dark):has(.sb-page):not(#d1):not(#d2) .shadow-lg { box-shadow: 0 0 0 1px rgb(0 0 0 / .07) !important; }
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc { box-shadow: 0 0 0 1px rgb(0 0 0 / .06); }
-  /* Schichtkarte: ruhige Fläche ohne Verlauf; Schilder in Sand. */
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc-card { background-image: none !important; background-color: #fdfdfc !important; }
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc-pill { background: #faf9f7 !important; color: #0a132a !important; }
+  /* Schichtkarte: ruhige Fläche ohne Verlauf; Schilder in ruhigem Grau. */
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc-card { background-image: none !important; background-color: #fafafa !important; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc-pill { background: #f2f2f2 !important; color: #141414 !important; }
   /* Vertrag schicken: Vorlagen und Nebentasten weiß mit Linie, der KI-Kasten ruhig. */
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-tpl button, html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-do button:not(.is-main):not(.is-red) { height: 40px; padding: 0 15px; font-size: 15px; font-weight: 500; background: #fff !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .13) !important; }
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-ask { background: #fdfdfc !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-ask { background: #fafafa !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
   /* Felder: weiß mit feiner Linie statt getönter Fläche, dunkler Rand beim Schreiben (nie blau). */
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .qt-title,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .qt-note,
@@ -140,6 +137,7 @@ html:has(.sb-page):not(#d1):not(#d2) .agr-ask button { background: #5d7a98 !impo
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .rm-one textarea,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ko-note textarea,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .inv-mail input,
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .th-f textarea,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .churn-note {
     background: #fff !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14) !important;
   }
@@ -175,6 +173,7 @@ html:has(.sb-page):not(#d1):not(#d2) .agr-ask button { background: #5d7a98 !impo
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .rm-one textarea:focus,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ko-note textarea:focus,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .inv-mail input:focus,
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .th-f textarea:focus,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .churn-note:focus {
     box-shadow: inset 0 0 0 1.5px #0a132a !important;
   }
@@ -212,8 +211,6 @@ html:has(.sb-page):not(#d1):not(#d2) .agr-ask button { background: #5d7a98 !impo
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .se-in > button,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .vo-main.vo-main,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .tsf footer button.is-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc-card .dc-go,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc-card .dc-btns button.is-main,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ph-field.has-text button,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr > header button,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-do button.is-main,
@@ -230,7 +227,6 @@ html:has(.sb-page):not(#d1):not(#d2) .agr-ask button { background: #5d7a98 !impo
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .mk-cover>button,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .mk-which .is-new,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .jo .se-go,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc-none button,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .phero-do button,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .wk-go,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ab-send,

@@ -24,6 +24,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import de.schifta.app.ui.theme.Schifta
+import de.schifta.app.ui.theme.IconStyle
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.unit.Dp
 
 @Composable
 fun AreaRow(area: Area, onClick: () -> Unit) = IconRow(area.icon, area.title, onClick)
@@ -31,11 +34,16 @@ fun AreaRow(area: Area, onClick: () -> Unit) = IconRow(area.icon, area.title, on
 /** Zeile mit 3D-Zeichen: überall gleich, für Bereiche und für eigene Seiten. */
 @Composable
 fun IconRow(@DrawableRes icon: Int, @StringRes title: Int, onClick: () -> Unit) =
-    IconRow(title, onClick) { Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(28.dp)) }
+    IconRow(title, onClick) { LineMark(icon) }
+
+/** Strichzeichen in Tinte. Wer die 3D-Zeichen gewählt hat, sieht sie in ihren Farben. */
+@Composable
+fun LineMark(@DrawableRes icon: Int, size: Dp = 25.dp) =
+    Image(painterResource(icon), contentDescription = null, colorFilter = if (IconStyle.is3d) null else ColorFilter.tint(Schifta.colors.ink), modifier = Modifier.size(size))
 
 /** Zeile mit eigenem Zeichen, zum Beispiel der Iris von Aven. */
 @Composable
-fun IconRow(@StringRes title: Int, onClick: () -> Unit, mark: @Composable () -> Unit) {
+fun IconRow(@StringRes title: Int, onClick: () -> Unit, trail: (@Composable () -> Unit)? = null, mark: @Composable () -> Unit) {
     val c = Schifta.colors
     Row(
         modifier = Modifier
@@ -48,6 +56,7 @@ fun IconRow(@StringRes title: Int, onClick: () -> Unit, mark: @Composable () -> 
         mark()
         Spacer(Modifier.width(14.dp))
         Text(stringResource(title), style = MaterialTheme.typography.titleSmall, color = c.ink, modifier = Modifier.weight(1f))
+        if (trail != null) trail()
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = c.faint, modifier = Modifier.size(22.dp))
     }
 }

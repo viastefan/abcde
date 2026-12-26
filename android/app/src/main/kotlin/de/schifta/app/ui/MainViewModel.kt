@@ -43,6 +43,9 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import de.schifta.app.core.Countdown
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.delay
@@ -142,6 +145,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     suspend fun allowLive(email: String): Boolean = runCatching { api.allowLive(email) }.isSuccess
 
+    /** Vollständige Adresse zu einem Pfad der Website. */
+    fun webAddress(path: String): String = if (path.startsWith("http")) path else de.schifta.app.BuildConfig.BASE_URL + (if (path.startsWith("/")) path else "/$path")
+
+    suspend fun invite(name: String, email: String, role: String): Result<de.schifta.app.core.InviteAnswer> =
+        runCatching { api.invite(name, email, role) }.onSuccess {
+            company.refresh()
+            overview.refresh()
+        }
+
+    suspend fun inviteLink(role: String): Result<String> =
+        runCatching { webAddress(api.inviteLink(role).path ?: throw de.schifta.app.core.ApiException(-1, null)) }
+
     /** Räume des Objekts nach Priorität; null, wenn es keine gibt oder der Abruf scheitert (dann steht einfach nichts da). */
     suspend fun roomsToday(site: String): de.schifta.app.core.RoomsTodaySite? =
         runCatching { api.roomsToday(site).sites.firstOrNull() }.getOrNull()
@@ -197,6 +212,35 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var threadEmail: String? = null
     private var threadVersion = 0
 
+    // ── Countdown auf dem Sperrbildschirm ───────────────────────────────
+
+    private var countJob: Job? = null
+    private val countOn = MutableStateFlow(settings.countdown)
+
+    private fun watchCountdown() {
+        countJob?.cancel()
+        val mine = shifts.data
+        val plan = schedule.data
+        countJob = viewModelScope.launch {
+            combine(_session, mine, plan, countOn) { s, a, b, on -> Triple(on && s is SessionState.SignedIn && s.profile.me?.isClient != true, a, b) }.collectLatest { (on, a, b) ->
+                // Kurz sammeln: beim Öffnen kommen mehrere Antworten nacheinander.
+                delay(700)
+                Countdown.sync(container, on, a, b)
+            }
+        }
+    }
+
+    fun setCountdown(on: Boolean) {
+        settings.countdown = on
+        countOn.value = on
+    }
+
+    private val _startWanted = MutableStateFlow<String?>(null)
+    /** Objekt aus „Schicht starten" auf dem Sperrbildschirm. „Heute" fragt dann nur noch kurz nach. */
+    val startWanted: StateFlow<String?> = _startWanted.asStateFlow()
+    fun wantStart(site: String?) { if (site != null) _startWanted.value = site.take(120) }
+    fun startAsked() { _startWanted.value = null }
+
     init {
         createResources()
         api.onSessionLost = { viewModelScope.launch { confirmLost() } }
@@ -221,6 +265,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 if (e.status == 403) Announcements() else throw e
             }
         }
+        watchCountdown()
     }
 
     // ── Sitzung ─────────────────────────────────────────────────────────

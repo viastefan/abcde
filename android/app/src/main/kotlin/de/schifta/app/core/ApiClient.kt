@@ -376,6 +376,22 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         raw("POST", "api/location-consent", buildJsonObject { put("action", "decide"); put("approve", true); put("email", email) })
     }
 
+    /** Einladen wie auf dem iPhone. Hat die Person schon ein Konto (409), kommt die Firma als weiterer Arbeitgeber dazu. */
+    suspend fun invite(name: String, email: String, role: String): InviteAnswer {
+        val byCompany = buildJsonObject { put("action", "invite"); put("email", email); put("role", role) }
+        if (role != "worker") return call(InviteAnswer.serializer(), "POST", "api/company", byCompany)
+        return try {
+            call(InviteAnswer.serializer(), "POST", "api/admin/members", buildJsonObject { put("name", name); put("email", email) })
+        } catch (e: ApiException) {
+            if (e.status != 409) throw e
+            call(InviteAnswer.serializer(), "POST", "api/company", byCompany)
+        }
+    }
+
+    /** Link zum Teilen, ohne E-Mail (POST /api/company invite.link). */
+    suspend fun inviteLink(role: String): InviteAnswer =
+        call(InviteAnswer.serializer(), "POST", "api/company", buildJsonObject { put("action", "invite.link"); put("role", role) })
+
     suspend fun company(): CompanyResponse = call(CompanyResponse.serializer(), "GET", "api/company")
 
     /** GET /api/admin/overview — nur Leitung. */

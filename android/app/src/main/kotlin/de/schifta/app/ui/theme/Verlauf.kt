@@ -16,7 +16,7 @@ private class Tones(val ground: List<Pair<Float, Color>>, val glows: List<Glow>)
 
 private val falloff = listOf(0f to 1f, .2f to .9f, .4f to .62f, .6f to .32f, .8f to .1f, 1f to 0f)
 
-// Ruhig in den Farben der App (26.12.2026): kein Pfirsich, kein Mint, nur Sand, Marine und Graublau.
+// Ruhig in den Farben der App (26.12.2026): kein Pfirsich, kein Mint, nur Weißgrau, Marine und Graublau.
 private val night = Tones(
     listOf(0f to Color(0xFF03060E), 1f to Color(0xFF0A132A)),
     listOf(
@@ -26,7 +26,7 @@ private val night = Tones(
 )
 
 private val day = Tones(
-    listOf(0f to Color(0xFFF7F4EE), 1f to Color(0xFFF7F4EE)),
+    listOf(0f to Color(0xFFF7F7F7), 1f to Color(0xFFF7F7F7)),
     listOf(
         Glow(0.95f, 0.06f, 0.7f, 0.4f, Color(0xFF9DB4CC), 0.4f),
         Glow(0f, 0.42f, 0.5f, 0.34f, Color(0xFFC9DCEF), 0.45f),

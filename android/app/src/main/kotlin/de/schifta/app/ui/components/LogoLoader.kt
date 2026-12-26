@@ -16,6 +16,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
@@ -85,7 +88,7 @@ private fun ease(t: Float): Float {
 @Composable
 fun LogoLoader(height: Dp, modifier: Modifier = Modifier, once: Boolean = false) {
     // Das S steht ruhig da, es malt sich nicht mehr (Stefan, 17.12.2026, 19:37 Uhr). `once` bleibt nur für die Aufrufer.
-    LogoMark(height, modifier)
+    SunkMark(height, modifier)
 }
 
 private fun DrawScope.mark(image: Painter, figure: Figure, from: Float, to: Float, shine: Float) {
@@ -118,6 +121,20 @@ private fun DrawScope.mark(image: Painter, figure: Figure, from: Float, to: Floa
             canvas.restore()
         }
         canvas.restore()
+    }
+}
+
+/** Beim Laden: das S flach in den Grund eingelassen, ganz hellgrau, mit einem Hauch Lichtkante darunter (Stefan, 26.12.2026, 12:06). */
+@Composable
+fun SunkMark(height: Dp, modifier: Modifier = Modifier) {
+    val dark = Schifta.colors.isDark
+    val mark = painterResource(R.drawable.stundello_s)
+    Box(modifier.size(height * (W / H), height)) {
+        androidx.compose.foundation.Image(
+            mark, contentDescription = null, colorFilter = ColorFilter.tint(if (dark) Color(0xFF1A2440) else Color.White),
+            modifier = Modifier.matchParentSize().offset(y = 1.2.dp),
+        )
+        androidx.compose.foundation.Image(mark, contentDescription = null, colorFilter = ColorFilter.tint(if (dark) Color(0xFF111A30) else Color(0xFFE6E6E6)), modifier = Modifier.matchParentSize())
     }
 }
 

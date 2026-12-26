@@ -1391,7 +1391,7 @@ html .unf.unf .unf-f :is(input, textarea):focus { border-color: #2e4561 !importa
 html .unf.unf .unf-send { height: 52px; font-size: 16px; font-weight: 600; color: #0a132a; background: #5d7a98; }
 
 /* ===== 26.12.2026, 10:13: Nello füllt jede Eingabe aus (NelloFill.tsx), wie auf dem iPhone. Eine ruhige Zeile, aufgeklappt ein Feld. */
-.nf-start{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px 11px 14px;border-radius:26px;background:#f1eee8;color:#0a132a;text-align:left;margin:14px 0 18px;transition:transform .15s}
+.nf-start{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px 11px 14px;border-radius:26px;background:#f2f2f2;color:#141414;text-align:left;margin:14px 0 18px;transition:transform .15s}
 .nf-start:active{transform:scale(.985)}
 .nf-mark{display:grid;place-items:center;width:36px;height:36px;flex:none;color:#405368}
 .nf-mark i{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#dfe8f1,#9db4cc 46%,#5d7a98 78%,#2c4a6e)}
@@ -1400,7 +1400,7 @@ html .unf.unf .unf-send { height: 52px; font-size: 16px; font-weight: 600; color
 .nf-txt span{font-size:15px;font-weight:500;line-height:20px;color:#56607d}
 .nf-mic{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:50%;background:rgba(10,19,42,.06);color:#0a132a;transition:background .2s,color .2s}
 .nf-mic.is-on{background:#5d7a98;color:#fff}
-.nf-box{background:#f1eee8;border-radius:26px;padding:16px;margin:14px 0 18px;display:flex;flex-direction:column;gap:12px}
+.nf-box{background:#f2f2f2;border-radius:26px;padding:16px;margin:14px 0 18px;display:flex;flex-direction:column;gap:12px}
 .nf-ask{display:flex;align-items:baseline;justify-content:space-between;gap:12px;animation:nfIn .32s cubic-bezier(.2,.8,.2,1)}
 @keyframes nfIn{from{opacity:0;transform:translateY(10px)}}
 .nf-ask p{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:26px;color:#0a132a}

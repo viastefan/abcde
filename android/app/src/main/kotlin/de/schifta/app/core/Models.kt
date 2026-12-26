@@ -419,6 +419,7 @@ data class AdminOverview(
 // ── Hüllen ──────────────────────────────────────────────────────────────
 
 @Serializable data class ProvidersResponse(val google: Boolean = false)
+@Serializable data class InviteAnswer(val mailSent: Boolean? = null, val invitePath: String? = null, val path: String? = null)
 @Serializable data class OkResponse(val ok: Boolean? = null, val created: Boolean? = null, val message: String? = null)
 
 // ── Aven (/api/ai/ask) ──────────────────────────────────────────────

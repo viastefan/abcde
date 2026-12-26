@@ -69,6 +69,7 @@ import de.schifta.app.ui.home.LocalSites
 import de.schifta.app.ui.home.SiteMark
 import de.schifta.app.ui.home.stockPhotos
 import de.schifta.app.ui.theme.Schifta
+import de.schifta.app.ui.theme.cardGround
 import kotlinx.coroutines.launch
 
 /** Ein Bild aus dem Netz, weich eingeblendet. Solange nichts da ist, steht [empty]. */
@@ -91,7 +92,7 @@ fun SiteCard(site: JobSite, live: List<OverviewMember>, onOpen: () -> Unit, onPh
     val c = Schifta.colors
     val photo = LocalSites.current.photo(site.name)
     val change = stringResource(R.string.site_photo)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(c.card).clickable(onClick = onOpen)) {
+    Column(Modifier.fillMaxWidth().cardGround(RoundedCornerShape(26.dp)).clickable(onClick = onOpen)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.9f).background(c.fill)) {
             Picture(photo, Modifier.fillMaxSize()) { Zeichen(R.drawable.i3d_objekte, size = 120.dp) }
             if (live.isNotEmpty()) {
@@ -163,7 +164,7 @@ fun SitePhotoSheet(vm: MainViewModel, name: String, onDismiss: () -> Unit) {
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { it?.let { uri -> save(uri) } }
 
     SchiftaSheet(onDismiss = { if (!busy) onDismiss() }, title = stringResource(R.string.site_photo)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1.75f).clip(RoundedCornerShape(28.dp)).background(c.card)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1.75f).cardGround(RoundedCornerShape(28.dp))) {
             Picture(looks.photo(name), Modifier.fillMaxSize()) { Zeichen(R.drawable.i3d_objekte, size = 130.dp) }
             if (busy) {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {

@@ -1994,6 +1994,13 @@ export default function AppShell({
     if (tb && visibleTabs.includes(tb)) setTab(tb);
     const sc = q.get("section");
     if (sc && ["tasks", "materials", "absences", "earnings", "walk"].includes(sc)) setSection(sc as Section);
+    // Android: das Plus-Feld öffnet die Seite gleich mit dem passenden Formular (?neu=project|task|shift|import).
+    const neu = q.get("neu");
+    if (!neu || !["project", "task", "shift", "import"].includes(neu)) return;
+    const later = window.setTimeout(() => {
+      window.dispatchEvent(neu === "import" ? new CustomEvent("schifta:open-import") : new CustomEvent(CREATE_EVENT, { detail: neu }));
+    }, 900);
+    return () => window.clearTimeout(later);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
