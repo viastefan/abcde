@@ -149,9 +149,9 @@ struct TimesheetExportSheet: View {
                     if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
 
                     Button { download() } label: {
-                        Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Label(T("Herunterladen"), systemImage: "arrow.down.circle.fill") } }
-                            .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
-                            .frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
+                        Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Label(T("Herunterladen"), systemImage: "arrow.down.circle.fill") } }
+                            .font(.pt(19, .heavy)).foregroundStyle(Palette.keyGlyph)
+                            .frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(busy || hits?.count == 0).opacity(hits?.count == 0 ? 0.4 : 1)
                 }

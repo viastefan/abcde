@@ -170,8 +170,8 @@ struct FirstStepsCard: View {
     }
 
     private func pill(_ t: String) -> some View {
-        Text(t).font(.pt(14.5, .heavy)).foregroundStyle(Palette.startGlyph)
-            .padding(.horizontal, 16).frame(height: 38).background(Palette.action, in: Capsule())
+        Text(t).font(.pt(14.5, .heavy)).foregroundStyle(Palette.keyGlyph)
+            .padding(.horizontal, 16).frame(height: 38).background(Palette.key, in: Capsule())
     }
 
     @ViewBuilder
@@ -204,9 +204,9 @@ struct FirstStepsCard: View {
                                 .frame(maxWidth: .infinity, minHeight: 46).background(Palette.fill, in: Capsule())
                         }.buttonStyle(PressStyle())
                         Button { submit(key) } label: {
-                            Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Speichern")) } }
-                                .font(.pt(15, .heavy)).foregroundStyle(Palette.startGlyph)
-                                .frame(maxWidth: .infinity, minHeight: 46).background(Palette.action, in: Capsule())
+                            Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Speichern")) } }
+                                .font(.pt(15, .heavy)).foregroundStyle(Palette.keyGlyph)
+                                .frame(maxWidth: .infinity, minHeight: 46).background(Palette.key, in: Capsule())
                         }.buttonStyle(PressStyle()).disabled(busy || a.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                 }

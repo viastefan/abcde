@@ -701,8 +701,8 @@ struct ImportFlow: View {
                     Button {
                         model.assign(who.filter { model.strangers.contains($0.key) }, known: Set(team.map(\.email)), state)
                     } label: {
-                        Text(T("Zuordnen")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
-                            .frame(maxWidth: .infinity, minHeight: 50).background(Palette.action, in: Capsule())
+                        Text(T("Zuordnen")).font(Typo.strong).foregroundStyle(Palette.keyGlyph)
+                            .frame(maxWidth: .infinity, minHeight: 50).background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(model.busy)
                 }

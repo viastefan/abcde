@@ -91,10 +91,10 @@ struct AllPdfButton: View {
                 .padding(.horizontal, 12)
             } else {
                 HStack(spacing: 10) {
-                    if busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "arrow.down.doc.fill").font(.mark(17, .bold)) }
+                    if busy { ProgressView().tint(Palette.keyGlyph) } else { Image(systemName: "arrow.down.doc.fill").font(.mark(17, .bold)) }
                     Text(T("Alles als eine PDF")).font(Typo.strong)
                 }
-                .foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 54).background(Palette.action, in: Capsule())
+                .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 54).background(Palette.key, in: Capsule())
             }
         }
         .buttonStyle(PressStyle()).disabled(busy)

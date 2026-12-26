@@ -136,7 +136,7 @@ struct TaskDetailView: View {
         if let at = ISODate.parse(task.finishedAt) {
             HStack(spacing: 14) {
                 Image(systemName: "checkmark").font(.mark(18, .heavy)).foregroundStyle(.white)
-                    .frame(width: 46, height: 46).background(Color(hex: 0x2F639A), in: Circle())
+                    .frame(width: 46, height: 46).background(Color(hex: 0x41556A), in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("Abgeschlossen")).font(Typo.strong).foregroundStyle(Palette.ink)
                     Text([task.finishedBy?.split(separator: " ").first.map(String.init), at.formatted(date: .omitted, time: .shortened)].compactMap { $0 }.joined(separator: ", "))
@@ -145,7 +145,7 @@ struct TaskDetailView: View {
                 Spacer(minLength: 0)
             }
             .padding(16)
-            .background(Color(hex: 0x2F639A).opacity(0.13), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+            .background(Color(hex: 0x41556A).opacity(0.13), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
         } else {
             Button { finish(task) } label: {
                 Group {
@@ -153,7 +153,7 @@ struct TaskDetailView: View {
                         Text(task.isComplete ? T("Abschließen und weitergeben") : T("Alles abschließen, %d offen", task.totalCount - task.doneCount)).font(.pt(18, .bold))
                     }
                 }
-                .foregroundStyle(Palette.paper).frame(maxWidth: .infinity, minHeight: 60).background(Palette.action, in: Capsule())
+                .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 60).background(Palette.key, in: Capsule())
             }
             .buttonStyle(PressStyle()).disabled(finishing)
         }
@@ -329,8 +329,8 @@ struct AreaDetailSheet: View {
                             if editingHint {
                                 TextField(T("z. B. Hinten rechts besonders gründlich"), text: $hintDraft, axis: .vertical).lineLimit(1...5).fieldStyle()
                                 Button { Task { await TaskEdit.setHint(state, task: task, areaId: area.id, hint: hintDraft); editingHint = false } } label: {
-                                    Text(T("Speichern")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
-                                        .padding(.horizontal, 20).padding(.vertical, 11).background(Palette.action, in: Capsule())
+                                    Text(T("Speichern")).font(Typo.strong).foregroundStyle(Palette.keyGlyph)
+                                        .padding(.horizontal, 20).padding(.vertical, 11).background(Palette.key, in: Capsule())
                                 }
                                 .buttonStyle(PressStyle())
                             } else if let hint = area.hint, !hint.isEmpty {
@@ -372,8 +372,8 @@ struct AreaDetailSheet: View {
 
                         Button { Task { await state.toggleArea(taskId: task.id, areaId: area.id) } } label: {
                             Label(area.isDone ? T("Wieder öffnen") : T("Als erledigt markieren"), systemImage: area.isDone ? "arrow.uturn.backward" : "checkmark")
-                                .font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
-                                .frame(maxWidth: .infinity, minHeight: 56).background(Palette.action, in: Capsule())
+                                .font(.pt(18, .heavy)).foregroundStyle(Palette.keyGlyph)
+                                .frame(maxWidth: .infinity, minHeight: 56).background(Palette.key, in: Capsule())
                         }
                         .buttonStyle(PressStyle())
                     }

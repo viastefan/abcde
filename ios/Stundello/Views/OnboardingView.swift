@@ -48,8 +48,8 @@ struct OnboardingView: View {
                 if page < last { withAnimation(.schifta) { page += 1 } } else { onFinish() }
             } label: {
                 Text(page < last ? T("Weiter") : T("Los geht's"))
-                    .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
-                    .frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
+                    .font(.pt(19, .heavy)).foregroundStyle(Palette.keyGlyph)
+                    .frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
             }
             .buttonStyle(PressStyle())
             .padding(.horizontal, Metrics.pagePadding)

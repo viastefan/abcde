@@ -332,8 +332,8 @@ struct AvenVoiceView: View {
             .frame(maxHeight: 190)
             if talk.phase == .error {
                 Button { if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) } } label: {
-                    Text(T("iPhone-Einstellungen öffnen")).font(.pt(17, .heavy)).foregroundStyle(Palette.startGlyph)
-                        .padding(.horizontal, 24).frame(minHeight: 54).background(Palette.action, in: Capsule())
+                    Text(T("iPhone-Einstellungen öffnen")).font(.pt(17, .heavy)).foregroundStyle(Palette.keyGlyph)
+                        .padding(.horizontal, 24).frame(minHeight: 54).background(Palette.key, in: Capsule())
                 }.buttonStyle(PressStyle())
             }
         }
@@ -363,7 +363,7 @@ struct AvenVoiceView: View {
                     Text(T("Nein")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 54).background(Palette.fill, in: Capsule())
                 }
                 Button { talk.settle(true) } label: {
-                    Text(T("Ja, machen")).font(Typo.strong).foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 54).background(Palette.action, in: Capsule())
+                    Text(T("Ja, machen")).font(Typo.strong).foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 54).background(Palette.key, in: Capsule())
                 }
             }.buttonStyle(PressStyle())
         }

@@ -64,12 +64,22 @@ struct RootView: View {
 /// Das S beim Laden (Stefan, 26.12.2026: „genauso animieren wie im Internet"): Licht läuft als helle Bahn schräg durch
 /// das Zeichen, wie beim Laden der Web-App (ShaderLogo.tsx: Wärme von tiefem Blau über Hellblau bis Sand, 20 Grad).
 /// Das S selbst steht still an der Stelle des Standbilds; nur das Licht bewegt sich, und nur im Zeichen, nie im Namen.
-private struct GlowingMark: View {
+struct GlowingMark: View {
     let dark: Bool
     let calm: Bool
+    /// Ohne Angabe so groß wie das Standbild; mit Höhe für den ersten Bildschirm (dasselbe Glas-Zeichen, größer).
+    var height: CGFloat? = nil
+
+    @ViewBuilder private var glass: some View {
+        if let height {
+            Image("StundelloS").resizable().scaledToFit().frame(height: height).environment(\.colorScheme, dark ? .dark : .light)
+        } else {
+            Image("LaunchLogo").environment(\.colorScheme, dark ? .dark : .light)
+        }
+    }
 
     var body: some View {
-        let mark = Image("LaunchLogo").environment(\.colorScheme, dark ? .dark : .light)
+        let mark = glass
         if calm {
             mark
         } else {
@@ -80,11 +90,10 @@ private struct GlowingMark: View {
                         let w = g.size.width, h = g.size.height
                         LinearGradient(stops: [
                             .init(color: .clear, location: 0),
-                            .init(color: Color(hex: 0x1252A5).opacity(dark ? 0 : 0.26), location: 0.3),
-                            .init(color: Color(hex: 0x84C8FF).opacity(0.85), location: 0.45),
-                            .init(color: Color(hex: dark ? 0xFFFFFF : 0xF7F0E6).opacity(0.95), location: 0.5),
-                            .init(color: Color(hex: 0x84C8FF).opacity(0.85), location: 0.55),
-                            .init(color: .clear, location: 0.8),
+                            .init(color: Color(hex: 0xC3D1DF).opacity(0.5), location: 0.36),
+                            .init(color: Color(hex: dark ? 0xFFFFFF : 0xFBF8F3).opacity(0.92), location: 0.5),
+                            .init(color: Color(hex: 0xC3D1DF).opacity(0.5), location: 0.64),
+                            .init(color: .clear, location: 1),
                         ], startPoint: .leading, endPoint: .trailing)
                         .frame(width: w * 1.6, height: h * 1.9)
                         .rotationEffect(.degrees(20))

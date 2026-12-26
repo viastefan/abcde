@@ -141,7 +141,7 @@ struct SettingsView: View {
                 .schiftaSheet()
         }
         .confirmationDialog(T("Abmelden?"), isPresented: $confirmSignOut, titleVisibility: .visible) {
-            Button(T("Abmelden")) {
+            Button(T("Abmelden"), role: .destructive) {
                 signingOut = true
                 Task {
                     await state.signOut()
@@ -211,7 +211,7 @@ struct SettingsView: View {
                             .padding(3)
                             .overlay {
                                 Circle().strokeBorder(
-                                    LinearGradient(colors: [Color(hex: 0x7AC3FF), Color(light: 0xF4EEE3, dark: 0x16223F)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                                    LinearGradient(colors: [Color(hex: 0x5D7A98), Color(light: 0xF4EEE3, dark: 0x16223F)], startPoint: .topLeading, endPoint: .bottomTrailing),
                                     lineWidth: 2)
                             }
                         VStack(alignment: .leading, spacing: 3) {

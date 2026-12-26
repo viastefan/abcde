@@ -433,9 +433,9 @@ struct EditAccountSheet: View {
                 Spacer(minLength: 0)
                 Button { save() } label: {
                     Group { if busy { ProgressView().tint(.white) } else { Text(T("Speichern")) } }
-                        .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
+                        .font(.pt(19, .heavy)).foregroundStyle(Palette.keyGlyph)
                         .frame(maxWidth: .infinity, minHeight: 58)
-                        .background(name.trimmingCharacters(in: .whitespaces).isEmpty ? Palette.faint.opacity(0.55) : Palette.action, in: Capsule())
+                        .background(name.trimmingCharacters(in: .whitespaces).isEmpty ? AnyShapeStyle(Palette.faint.opacity(0.55)) : Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
                 .disabled(busy || name.trimmingCharacters(in: .whitespaces).isEmpty)

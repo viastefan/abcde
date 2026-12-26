@@ -107,7 +107,7 @@ struct MarketPassSheet: View {
                     Text(docUrl != nil ? docName : pass?.doc ?? T("Foto oder PDF, höchstens 3 MB")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
                 }
                 Spacer(minLength: 8)
-                Image(systemName: have ? "checkmark" : "plus").font(.mark(17, .heavy)).foregroundStyle(have ? Color(hex: 0x2F639A) : Palette.ink)
+                Image(systemName: have ? "checkmark" : "plus").font(.mark(17, .heavy)).foregroundStyle(have ? Color(hex: 0x41556A) : Palette.ink)
             }
             .padding(.horizontal, 20).frame(minHeight: 66).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         }

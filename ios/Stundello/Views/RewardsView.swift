@@ -197,9 +197,9 @@ struct RewardsView: View {
                                 if busyId == r.id { ProgressView().tint(.white) }
                                 else { Text(pending ? T("Angefragt") : (avail >= cost ? T("Anfragen") : T("Noch %d", max(0, cost - avail)))) }
                             }
-                            .font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph)
+                            .font(.pt(14, .heavy)).foregroundStyle(Palette.keyGlyph)
                             .padding(.horizontal, 16).padding(.vertical, 10)
-                            .background(pending || avail < cost ? Palette.faint.opacity(0.6) : Palette.action, in: Capsule())
+                            .background(pending || avail < cost ? AnyShapeStyle(Palette.faint.opacity(0.6)) : Palette.key, in: Capsule())
                         }
                         .buttonStyle(PressStyle())
                         .disabled(pending || avail < cost || busyId != nil)

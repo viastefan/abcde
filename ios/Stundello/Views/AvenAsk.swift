@@ -321,8 +321,8 @@ struct AvenAskSheet: View {
                 }.buttonStyle(PressStyle())
                 Button { confirm(p, ok: true) } label: {
                     Text(p.steps.contains { !$0.warnings.isEmpty } ? T("Trotzdem ausführen") : T("Ausführen"))
-                        .font(Typo.strong).lineLimit(1).minimumScaleFactor(0.75).foregroundStyle(Palette.startGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 50).background(Palette.action, in: Capsule())
+                        .font(Typo.strong).lineLimit(1).minimumScaleFactor(0.75).foregroundStyle(Palette.keyGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 50).background(Palette.key, in: Capsule())
                 }.buttonStyle(PressStyle())
             }
         }
@@ -344,8 +344,8 @@ struct AvenAskSheet: View {
                 if !images.isEmpty {
                     if isLead {
                         Button { takeOver() } label: {
-                            Label(T("Daten daraus übernehmen"), systemImage: "square.and.arrow.down.fill").font(Typo.strong).foregroundStyle(Palette.startGlyph)
-                                .padding(.horizontal, 16).frame(minHeight: 42).background(Palette.action, in: Capsule())
+                            Label(T("Daten daraus übernehmen"), systemImage: "square.and.arrow.down.fill").font(Typo.strong).foregroundStyle(Palette.keyGlyph)
+                                .padding(.horizontal, 16).frame(minHeight: 42).background(Palette.key, in: Capsule())
                         }
                         .buttonStyle(PressStyle()).padding(.top, 4).padding(.leading, 2)
                     }

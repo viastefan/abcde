@@ -228,8 +228,8 @@ struct ShiftDetailSheet: View {
             if shift.isPaused {
                 Button { Haptics.notify(.success); Task { await state.shiftAction("resume", shift: shift) } } label: {
                     Label(T("Pause beenden"), systemImage: "play.fill")
-                        .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
+                        .font(.pt(19, .heavy)).foregroundStyle(Palette.keyGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             } else {
@@ -242,8 +242,8 @@ struct ShiftDetailSheet: View {
                     .buttonStyle(PressStyle())
                     Button { Haptics.firm(); confirmEnd = true } label: {
                         Text(T("Beenden"))
-                            .font(Typo.strong).foregroundStyle(Palette.startGlyph)
-                            .frame(maxWidth: .infinity, minHeight: 54).background(Palette.action, in: Capsule())
+                            .font(Typo.strong).foregroundStyle(Palette.keyGlyph)
+                            .frame(maxWidth: .infinity, minHeight: 54).background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -318,9 +318,9 @@ struct ShiftDetailSheet: View {
                                     ObjectDetailView(row: ObjectRow(id: s.name, name: s.name, address: s.addressLine, imageUrl: SiteIconStore.shared.photos[s.name.lowercased()]))
                                 } label: {
                                     Text(T("Zum Objekt"))
-                                        .font(Typo.strong).foregroundStyle(Palette.startGlyph).lineLimit(1).minimumScaleFactor(0.8)
+                                        .font(Typo.strong).foregroundStyle(Palette.keyGlyph).lineLimit(1).minimumScaleFactor(0.8)
                                         .frame(maxWidth: .infinity, minHeight: 50)
-                                        .background(Palette.action, in: Capsule())
+                                        .background(Palette.key, in: Capsule())
                                 }
                                 .buttonStyle(PressStyle())
                                 Button { route(s) } label: {

@@ -209,9 +209,9 @@ struct AvenTalkBox<Lead: View>: View {
                     disc("mic.fill", T("Sprechen")) { speak() }
                 }
                 Button { withAnimation(.schifta) { talk.stop() }; go() } label: {
-                    Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(button).lineLimit(1).minimumScaleFactor(0.8) } }
-                        .font(Typo.strong).foregroundStyle(empty && !busy ? Palette.soft : Palette.startGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 50).background(empty && !busy ? Palette.fill : Palette.action, in: Capsule())
+                    Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(button).lineLimit(1).minimumScaleFactor(0.8) } }
+                        .font(Typo.strong).foregroundStyle(empty && !busy ? Palette.soft : Palette.keyGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 50).background(empty && !busy ? AnyShapeStyle(Palette.fill) : Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle()).disabled(busy || empty)
             }

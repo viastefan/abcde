@@ -424,9 +424,9 @@ struct InviteSheet: View {
 
     private func main(_ t: String, busy: Bool, _ go: @escaping () -> Void) -> some View {
         Button(action: go) {
-            Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(t) } }
-                .font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
-                .frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
+            Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(t) } }
+                .font(.pt(18, .heavy)).foregroundStyle(Palette.keyGlyph)
+                .frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
         }.buttonStyle(PressStyle())
     }
     private func quiet(_ t: String, _ go: @escaping () -> Void) -> some View {

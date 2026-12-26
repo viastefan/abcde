@@ -22,7 +22,7 @@ enum WalkGrade: String, CaseIterable, Identifiable {
     case ok, mangel, dringend
     var id: String { rawValue }
     var title: String { self == .ok ? T("In Ordnung") : self == .mangel ? T("Zu verbessern") : T("Dringend") }
-    var hex: UInt32 { self == .ok ? 0x2F639A : self == .mangel ? 0xE0981F : 0xD4462B }
+    var hex: UInt32 { self == .ok ? 0x41556A : self == .mangel ? 0xE0981F : 0xD4462B }
     var symbol: String { self == .ok ? "checkmark" : self == .mangel ? "wrench.adjustable.fill" : "exclamationmark" }
 }
 
@@ -223,7 +223,7 @@ struct WalkLiveView: View {
             }
             Spacer(minLength: 0)
             Button { if walk.entries.isEmpty { dismiss() } else { ask = true } } label: {
-                Text(T("Fertig")).font(Typo.strong).foregroundStyle(Palette.startGlyph).padding(.horizontal, 20).frame(height: 44).background(Palette.action, in: Capsule())
+                Text(T("Fertig")).font(Typo.strong).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 20).frame(height: 44).background(Palette.key, in: Capsule())
             }
             .buttonStyle(PressStyle()).disabled(busy)
         }
@@ -499,8 +499,8 @@ struct HouseScene: UIViewRepresentable {
         g.position = SCNVector3(x: 0, y: -0.03, z: 0)
         node.addChildNode(g)
         // Fenster rundum, ein paar leuchten.
-        let dark = material(UIColor(hex: 0xEAF2FA)), lit = material(UIColor(hex: 0x9FD4FF))
-        lit.emission.contents = UIColor(hex: 0x1F6BC8)
+        let dark = material(UIColor(hex: 0xEEF2F6)), lit = material(UIColor(hex: 0x738EA9))
+        lit.emission.contents = UIColor(hex: 0x4B627A)
         for side in 0..<4 {
             let wide = side % 2 == 0, cols = wide ? 5 : 3
             let span = wide ? Self.W : Self.D, depth = (wide ? Self.D : Self.W) / 2 + 0.005

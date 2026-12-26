@@ -38,8 +38,8 @@ struct Verlauf: View {
     static let night = Verlauf.Tones(
         ground: [(0x050034, 0), (0x050129, 0.2), (0x010045, 0.4), (0x1D1676, 0.6), (0xFF8B75, 0.8), (0xFF8864, 1)],
         lights: [
-            Light(x: 0.92, y: 0.55, w: 0.47, h: 0.51, color: 0x89C1FC, alpha: 0.781),
-            Light(x: 0.03, y: 0.75, w: 0.35, h: 0.29, color: 0x004DB0, alpha: 0.701),
+            Light(x: 0.92, y: 0.55, w: 0.47, h: 0.51, color: 0x5D7B99, alpha: 0.781),
+            Light(x: 0.03, y: 0.75, w: 0.35, h: 0.29, color: 0x394B5D, alpha: 0.701),
             Light(x: 0.55, y: 0.76, w: 0.41, h: 0.42, color: 0x00CDD3, alpha: 0.692),
             Light(x: 0.36, y: 0.62, w: 0.27, h: 0.4, color: 0x519EC4, alpha: 0.674),
             Light(x: 0.86, y: 0.27, w: 1.1, h: 0.64, color: 0x1400BB, alpha: 0.507),
@@ -52,7 +52,7 @@ struct Verlauf: View {
             Light(x: 1.15, y: 1.15, w: 0.71, h: 0.73, color: 0xFFA778, alpha: 0.893),
             Light(x: -0.02, y: 0.41, w: 0.23, h: 0.38, color: 0x8AC3CC, alpha: 0.618),
             Light(x: 0.35, y: 1.05, w: 0.25, h: 0.3, color: 0x207FA6, alpha: 0.098),
-            Light(x: -0.15, y: 0.06, w: 0.48, h: 0.53, color: 0x0051E1, alpha: 0.192),
+            Light(x: -0.15, y: 0.06, w: 0.48, h: 0.53, color: 0x495F77, alpha: 0.192),
             Light(x: 0.92, y: 0.99, w: 0.19, h: 0.22, color: 0xFE5D19, alpha: 0.173),
         ])
 }

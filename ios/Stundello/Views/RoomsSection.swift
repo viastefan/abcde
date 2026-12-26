@@ -258,7 +258,7 @@ struct RoomsSection: View {
                     // Die Taste hieß bei leerem Feld „Abend-Rundgang" und startete ihn (Stefan, 25.12.2026: „warum steht da Abend-Rundgang").
                     // Jetzt fügt sie nur noch hinzu; der Rundgang hat darunter seine eigene Zeile.
                     Button { add() } label: {
-                        Text(T("Hinzufügen")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 18).frame(height: 52).background(Palette.action, in: Capsule())
+                        Text(T("Hinzufügen")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 18).frame(height: 52).background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(model.busy || adding.trimmingCharacters(in: .whitespaces).isEmpty)
                     .opacity(adding.trimmingCharacters(in: .whitespaces).isEmpty ? 0.45 : 1)

@@ -132,7 +132,7 @@ struct ShiftActionsBlock: View {
             if let d = model.done {
                 Label(d, systemImage: "checkmark.circle.fill").font(Typo.strong).foregroundStyle(Palette.ink)
                     .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(hex: 0x2F67A3).opacity(0.14), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .background(Color(hex: 0x44596F).opacity(0.14), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let a = info?.absence {
@@ -265,9 +265,9 @@ struct ShiftRequestForm: View {
                 }
                 if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
                 Button { submit() } label: {
-                    Group { if model.busy { ProgressView().tint(Palette.startGlyph) } else { Text(button) } }
-                        .font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 56).background(Palette.action, in: Capsule())
+                    Group { if model.busy { ProgressView().tint(Palette.keyGlyph) } else { Text(button) } }
+                        .font(.pt(18, .heavy)).foregroundStyle(Palette.keyGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 56).background(Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
                 .disabled(model.busy || (action == .frage && note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
@@ -428,8 +428,8 @@ struct EmployersSection: View {
                         .font(.pt(17, .semibold)).submitLabel(.join).onSubmit(join)
                         .padding(.horizontal, 16).frame(minHeight: 50).background(Palette.fill, in: Capsule())
                     Button(action: join) {
-                        Group { if busy == "join" { ProgressView().tint(Palette.startGlyph) } else { Text(T("Beitreten")) } }
-                            .font(Typo.strong).foregroundStyle(Palette.startGlyph).padding(.horizontal, 18).frame(minHeight: 50).background(Palette.action, in: Capsule())
+                        Group { if busy == "join" { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Beitreten")) } }
+                            .font(Typo.strong).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 18).frame(minHeight: 50).background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(code.trimmingCharacters(in: .whitespaces).isEmpty || busy != nil)
                 }
