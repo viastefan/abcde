@@ -87,7 +87,12 @@ final class AppState: ObservableObject {
     private static let demoKey = "schifta.demo"
     private static let themeKey = "schifta.darstellung"
 
+    /// Der laufende Zustand der App. Für Ansichten, die ohne Umgebung gezeichnet werden: Gesichter auf der Karte verlieren sie beim
+    /// Kameraflug, das war ein Absturz (27.12.2026).
+    static weak var current: AppState?
+
     init() {
+        defer { AppState.current = self }
         location = LocationManager()
         isDemo = UserDefaults.standard.bool(forKey: AppState.demoKey)
         theme = AppTheme(rawValue: UserDefaults.standard.string(forKey: AppState.themeKey) ?? "") ?? .light

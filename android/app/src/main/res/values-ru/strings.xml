@@ -189,6 +189,7 @@
     <string name="demo_end">Выйти из демо</string>
     <string name="welcome_privacy_note">Входя, ты принимаешь нашу политику конфиденциальности.</string>
     <string name="privacy">Конфиденциальность</string>
+    <string name="legal_note">Входя, вы принимаете наши [условия](agb). Как мы обращаемся с данными, описано в [политике конфиденциальности](datenschutz), а кто за этим стоит, в [выходных данных](impressum). Stundello — продукт Forma SI.</string>
     <string name="imprint">Выходные данные</string>
     <string name="login_title">Вход</string>
     <string name="login_text">Введи адрес эл. почты. Мы пришлём код из 6 цифр, пароль не нужен.</string>

@@ -157,14 +157,7 @@ struct LoginView: View {
                         .disabled(loading)
                     }
 
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(T("Mit der Anmeldung gelten unsere Hinweise zum Datenschutz."))
-                            .font(Typo.small)
-                            .foregroundStyle(Palette.soft)
-                        Link(T("Datenschutz lesen"), destination: AppConfig.privacyURL)
-                            .font(.pt(15, .semibold))
-                            .foregroundStyle(Palette.primary)
-                    }
+                    LegalNote()
                     .padding(.top, 10)
                 }
                 .padding(.horizontal, Metrics.pagePadding)

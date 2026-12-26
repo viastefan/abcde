@@ -369,7 +369,8 @@ struct StatusDot: View {
 /// Gesicht: Profilbild, wenn die Person eins hat (Web-Regel), sonst Anfangsbuchstaben.
 struct Avatar: View {
     @Environment(\.onCard) private var onCard
-    @EnvironmentObject private var state: AppState
+    // Nicht aus der Umgebung: auf der Karte fehlt sie manchmal, dann stürzte die App ab.
+    @ObservedObject private var state = AppState.current ?? AppState()
     let name: String
     var size: CGFloat = 44
     /// E-Mail der Person: damit sucht der Avatar das Profilbild in Team und Profil.

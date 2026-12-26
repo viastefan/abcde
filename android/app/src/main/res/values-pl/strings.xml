@@ -189,6 +189,7 @@
     <string name="demo_end">Zakończ demo</string>
     <string name="welcome_privacy_note">Logując się, akceptujesz naszą politykę prywatności.</string>
     <string name="privacy">Prywatność</string>
+    <string name="legal_note">Logując się, akceptujesz nasz [regulamin](agb). Jak traktujemy twoje dane, opisuje [polityka prywatności](datenschutz), a kto za tym stoi, [dane firmy](impressum). Stundello to produkt Forma SI.</string>
     <string name="imprint">Dane firmy</string>
     <string name="login_title">Logowanie</string>
     <string name="login_text">Wpisz swój adres e-mail. Wyślemy ci 6-cyfrowy kod, hasło nie jest potrzebne.</string>
