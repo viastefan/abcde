@@ -193,7 +193,7 @@ struct TodayContainer: View {
         let shown = max(1, min(total, counted ?? total))
         // Die Zahl im Mittelpunkt (Stefan, 25.12.2026, Variante B): nach Feierabend zählt, wie viel es war.
         // Groß die Stunden, darunter ein Balken je Objekt, dann die Objekte, der Ausblick und zwei kleine Kacheln.
-        return VStack(alignment: .leading, spacing: 16) {
+        return VStack(alignment: .leading, spacing: 8) {
             // Flach und in einer Zeile: links die Zeit, rechts was sie sagt (Stefan, 26.12.2026, 07:57). Ohne Balken.
             HStack(alignment: .center, spacing: 12) {
                 if !list.isEmpty {
@@ -210,22 +210,26 @@ struct TodayContainer: View {
                 }
                 VStack(alignment: list.isEmpty ? .leading : .trailing, spacing: 3) {
                     if !list.isEmpty {
-                        Text(T("Heute gearbeitet")).font(.pt(14, .medium)).foregroundStyle(Color.white.opacity(0.82)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(T("Heute gearbeitet")).font(.pt(14, .medium)).foregroundStyle(Color.white.opacity(0.85)).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     // Weniger Text (Stefan, 25.12.2026, 17:49): ein Wort mit Haken statt eines Satzes. Dass es gemeldet ist, sagt VoiceOver weiter.
-                    HStack(spacing: 7) {
-                        DrawnCheck().frame(width: 14, height: 11)
+                    HStack(spacing: 6) {
+                        DrawnCheck().frame(width: 11, height: 8.5)
                         Text(T("Alles erledigt")).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .foregroundStyle(Color.white)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(T("Alles erledigt") + ", " + T("an die Leitung gemeldet"))
                 }
+                // Beides zusammen in einem kleinen Glasfeld rechts (Stefan, 26.12.2026, 08:02).
+                .padding(.horizontal, 13).padding(.vertical, 9)
+                .background(LinearGradient(colors: [.white.opacity(0.22), .white.opacity(0.10)], startPoint: .top, endPoint: .bottom),
+                            in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 if list.isEmpty { Spacer(minLength: 0) }
             }
             // Die Stunden des Tages in einer gefüllten Karte im Markenton (Stefan, 26.12.2026, 06:48: „das in Container färben").
-            .padding(.horizontal, 18).padding(.vertical, 14)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 18).padding(.trailing, 11).padding(.vertical, 11)
+            .frame(maxWidth: .infinity, minHeight: 80, alignment: .leading)
             .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)) }
             if !list.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
@@ -747,8 +751,13 @@ private struct DrawnCheck: View {
         }
     }
     var body: some View {
-        Line().trim(from: 0, to: drawn || still ? 1 : 0)
-            .stroke(style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
+        let to: CGFloat = drawn || still ? 1 : 0
+        let pen = StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)
+        // Plastisch: unten eine dunklere Kante, darüber der Haken mit Lichtverlauf (26.12.2026, 08:02).
+        ZStack {
+            Line().trim(from: 0, to: to).stroke(Color(hex: 0x23405F).opacity(0.75), style: pen).offset(y: 1.3)
+            Line().trim(from: 0, to: to).stroke(LinearGradient(colors: [.white, Color(hex: 0xC4DDF5)], startPoint: .top, endPoint: .bottom), style: pen)
+        }
             .onAppear { withAnimation(.easeOut(duration: 0.55).delay(0.65)) { drawn = true } }
     }
 }
