@@ -117,8 +117,8 @@ struct EarningsView: View {
         // 26.12.2026 (Stefan: „Verdienst-Container in geilem Gradient und Icon raus"): Marine nach Blau wie die Profilkarte,
         // ohne Zeichen in der Ecke. Vorher fast schwarz mit einem Preisschild.
         .background(LinearGradient(stops: [.init(color: Color(hex: 0x0A132A), location: 0),
-                                           .init(color: Color(hex: 0x14306B), location: 0.55),
-                                           .init(color: Color(hex: 0x4D657E), location: 1)],
+                                           .init(color: Color(hex: 0x2C4A6E), location: 0.5), .init(color: Color(hex: 0x5D7A98), location: 0.82),
+                                           .init(color: Color(hex: 0x7AC3FF), location: 1.15)],
                                    startPoint: .topLeading, endPoint: .bottomTrailing),
                     in: RoundedRectangle(cornerRadius: 36, style: .continuous))
     }

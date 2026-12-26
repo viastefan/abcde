@@ -25,7 +25,16 @@ enum Accent {
         /// Leise Töne für Karten und die eigene Chat-Blase.
         let tintLight: UInt32, tintDark: UInt32, bubbleLight: UInt32, bubbleDark: UInt32
         var live: Color { Color(light: light, dark: dark) }
-        var gradient: LinearGradient { LinearGradient(colors: [Color(hex: top), Color(hex: bottom)], startPoint: .topLeading, endPoint: .bottomTrailing) }
+        /// Standard: der Markenverlauf von Marine über Graublau nach Hellblau (Stefan, 26.12.2026, 07:10: „weitere blaue
+        /// Container in diesem Gradient"). Eigene Farbwahl: wie bisher zwei Töne.
+        var gradient: LinearGradient {
+            if top == 0x6F8BA8 {
+                return LinearGradient(stops: [.init(color: Color(hex: 0x0A132A), location: 0), .init(color: Color(hex: 0x2C4A6E), location: 0.5),
+                                              .init(color: Color(hex: 0x5D7A98), location: 0.82), .init(color: Color(hex: 0x7AC3FF), location: 1.15)],
+                                      startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+            return LinearGradient(colors: [Color(hex: top), Color(hex: bottom)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        }
     }
 
     static private(set) var hex: UInt32 = stored
