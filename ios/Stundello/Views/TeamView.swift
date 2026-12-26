@@ -52,6 +52,8 @@ struct TeamView: View {
             Text(state.chatUnread > 0 ? T("Chat (%d)", state.chatUnread) : T("Chat")).tag(1)
         }
         .pickerStyle(.segmented)
+        // Fester Grund: Schrift, die darunter durchläuft, stand sonst im Schalter (26.12.2026, 15:22).
+        .background(Palette.paper, in: Capsule())
         .padding(.horizontal, Metrics.pagePadding).padding(.top, 4).padding(.bottom, 8)
         .background { HeadTabsGlass() }
     }
@@ -87,58 +89,66 @@ struct TeamView: View {
             .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents(Metrics.tall).schiftaSheet() }
     }
 
-    /// Das Team auf einen Blick (neu 26.12.2026, 12:33): Gesichter ohne weißen Rand, daneben ein freier Platz mit Plus, der zum Einladen
-    /// führt. Dahinter dieselben Fliesen wie auf der eigenen Karte in „Mehr". Immer Namen statt „1 Person" (11:00).
+    /// Das Team auf einen Blick (Stefan, 26.12.2026, 15:22: „besser machen"): jedes Gesicht frei mit seinem Namen darunter, wer arbeitet, leuchtet grün.
+    /// Am Ende der freie Platz zum Einladen, einmal statt als Kreis und noch einmal als Taste. Ein Tipp auf ein Gesicht öffnet das Profil.
     private var hero: some View {
-        let size: CGFloat = members.count > 4 ? 50 : 62, lead = state.lens == .admin
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: -10) {
-                ForEach(Array(members.prefix(5).enumerated()), id: \.element.id) { i, m in
-                    Avatar(name: m.displayName, size: size, email: m.email)
-                        .zIndex(Double(10 - i))
-                        .offset(x: appeared ? 0 : -CGFloat(i) * 20).opacity(appeared ? 1 : 0)
-                        .animation(.spring(response: 0.5, dampingFraction: 0.75).delay(Double(i) * 0.06), value: appeared)
+        let lead = state.lens == .admin
+        let shown = Array(members.prefix(members.count > 4 ? 3 : 4)), rest = members.count - shown.count
+        return VStack(alignment: .leading, spacing: 20) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(members.count < 2 ? T("Dein Team") : T("%d Leute", members.count)).font(.pt(30, .heavy)).tracking(-0.9).lineLimit(1)
+                Spacer(minLength: 0)
+                if !waiting.isEmpty { Text(T("%d eingeladen", waiting.count)).font(.pt(15, .medium)).opacity(0.82).lineLimit(1) }
+            }
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(Array(shown.enumerated()), id: \.element.id) { i, m in
+                    faceLink(m)
+                        .offset(y: appeared ? 0 : 12).opacity(appeared ? 1 : 0)
+                        .animation(.spring(response: 0.5, dampingFraction: 0.78).delay(Double(i) * 0.05), value: appeared)
+                }
+                if rest > 0 {
+                    slot(T("Weitere")) { Text("+\(rest)").font(.pt(17, .bold)).monospacedDigit().frame(width: 54, height: 54).background(.white.opacity(0.18), in: Circle()) }
                 }
                 if lead {
                     Button { Haptics.tap(); showInvite = true } label: {
-                        Image(systemName: "plus").font(.mark(18, .semibold)).foregroundStyle(.white)
-                            .frame(width: size, height: size)
-                            .background { Circle().fill(.white.opacity(0.10)) }
-                            .overlay { Circle().strokeBorder(.white.opacity(0.55), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 5])) }
-                            .contentShape(Circle())
+                        slot(T("Einladen")) {
+                            Image(systemName: "plus").font(.mark(18, .semibold)).frame(width: 54, height: 54)
+                                .background { Circle().fill(.white.opacity(0.10)) }
+                                .overlay { Circle().strokeBorder(.white.opacity(0.55), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 5])) }
+                        }
                     }
-                    .buttonStyle(PressStyle()).padding(.leading, members.isEmpty ? 0 : 18).accessibilityLabel(T("Mitarbeiter einladen"))
+                    .buttonStyle(PressStyle()).accessibilityLabel(T("Mitarbeiter einladen"))
                 }
+                if shown.count + (rest > 0 ? 1 : 0) + (lead ? 1 : 0) < 5 { Spacer(minLength: 0) }
             }
-            Text(names).font(.pt(25, .heavy)).tracking(-0.6).foregroundStyle(.white).lineLimit(2).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
-            Text(heroLine).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.82)).fixedSize(horizontal: false, vertical: true).padding(.top, 1)
-            if lead {
-                Button { Haptics.tap(); showInvite = true } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "person.badge.plus").font(.mark(15, .semibold))
-                        Text(T("Mitarbeiter einladen")).font(.pt(15, .semibold)).lineLimit(1)
-                    }
-                    .foregroundStyle(.white).padding(.horizontal, 18).frame(height: 44)
-                    .background(.white.opacity(0.2), in: Capsule())
-                }
-                .buttonStyle(PressStyle()).padding(.top, 18)
-            }
+            // Das erste Gesicht steht bündig unter der Überschrift.
+            .padding(.horizontal, -5)
         }
+        .foregroundStyle(.white)
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { TileGlow().clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous)) }
-    }
-    private var heroLine: String {
-        let open = waiting.isEmpty ? "" : T("%d eingeladen", waiting.count)
-        if members.count == 1, let m = members.first { return [isLead(m) ? T("Leitung") : T("Im Team"), open].filter { !$0.isEmpty }.joined(separator: " · ") }
-        return [T("%d Leute", members.count), open].filter { !$0.isEmpty }.joined(separator: " · ")
+        .background { TileGlow() }
+        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
 
-    /// „Stefan, Kerstin und 3 weitere"
-    private var names: String {
-        let first = members.map { $0.displayName.components(separatedBy: " ").first ?? $0.displayName }
-        if first.count <= 3 { return first.count < 2 ? (first.first ?? T("Dein Team")) : first.dropLast().joined(separator: ", ") + " " + T("und") + " " + (first.last ?? "") }
-        return first.prefix(3).joined(separator: ", ") + " " + T("und %d weitere", first.count - 3)
+    private func slot<V: View>(_ name: String, @ViewBuilder _ face: () -> V) -> some View {
+        VStack(spacing: 7) {
+            face()
+            Text(name).font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.92)).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: 66).contentShape(Rectangle())
+    }
+
+    @ViewBuilder private func faceLink(_ m: Member) -> some View {
+        let me = m.email.lowercased() == myEmail
+        let works = me ? state.activeShift != nil : state.working[m.email.lowercased()] != nil
+        let face = slot(me ? T("Du") : (m.displayName.components(separatedBy: " ").first ?? m.displayName)) {
+            Avatar(name: m.displayName, size: 54, email: m.email, live: false)
+                .opacity(m.accessState == "ausstehend" ? 0.55 : 1)
+                .background { if works { LiveHalo(size: 54) } }
+        }
+        if me { Button { Haptics.tap(); state.profileOpen = true } label: { face }.buttonStyle(PressStyle()) }
+        else { NavigationLink { PersonProfileView(member: m) } label: { face }.buttonStyle(PressStyle()) }
     }
 
     /// Gruppen je Objekt mit eigenem Namen. Ein Tipp öffnet das Gespräch, dort ändert der Stift den Namen.

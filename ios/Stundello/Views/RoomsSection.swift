@@ -787,30 +787,39 @@ struct RoomChips: View {
         VStack(alignment: .leading, spacing: 9) {
             if !list.isEmpty {
                 // Nur noch die Marken selbst (Stefan, 26.12.2026, 12:48: „Zuerst dran raus, Alle 5 Räume raus"); ein Tipp öffnet alle Räume.
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(list) { r in
-                            Button { Haptics.tap(); open = true } label: {
-                                HStack(spacing: 8) {
-                                    PrioTag(index: r.index, size: 26)
-                                    Text(r.name).font(.pt(14, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
-                                }
-                                .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
-                                .background(Palette.fill, in: Capsule())
-                            }
-                            .buttonStyle(PressStyle())
-                        }
-                    }
-                    .padding(.horizontal, 24)
-                }
-                // Läuft bis an den Rand der Karte, sonst ist die erste oder letzte Marke mitten im Zeichen abgeschnitten (26.12.2026, 10:14).
-                .padding(.horizontal, -24)
+                // Nur ganze Marken innerhalb der Karte, der Rest steht als Zahl dahinter: rechts lief die Reihe über den Rand (Stefan, 26.12.2026, 15:23).
+                ViewThatFits(in: .horizontal) { line(3); line(2); line(1) }
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .task(id: "\(site)|\(state.livePulse)") { await load() }
         .sheet(isPresented: $open, onDismiss: { Task { await load() } }) {
             ScrollView { RoomsSection(site: site).padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32) }
                 .sheetGround().presentationDetents(Metrics.tall).schiftaSheet()
+        }
+    }
+
+    private func line(_ count: Int) -> some View {
+        let shown = Array(list.prefix(count)), rest = total - shown.count
+        return HStack(spacing: 8) {
+            ForEach(shown) { r in
+                Button { Haptics.tap(); open = true } label: {
+                    HStack(spacing: 8) {
+                        PrioTag(index: r.index, size: 26)
+                        Text(r.name).font(.pt(14, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
+                    }
+                    .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
+                    .background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+            }
+            if rest > 0 {
+                Button { Haptics.tap(); open = true } label: {
+                    Text("+\(rest)").font(.pt(14, .bold)).monospacedDigit().foregroundStyle(Palette.soft).fixedSize()
+                        .padding(.horizontal, 13).frame(height: 38).background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle()).accessibilityLabel(T("Alle Räume"))
+            }
         }
     }
 

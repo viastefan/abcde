@@ -106,7 +106,7 @@ struct MiniSearch: View {
                     }
                     // Leiser: gedämpfte Schrift, getönter halb durchscheinender Grund, kaum Schatten (Stefan, 26.12.2026, 07:54).
                     .foregroundStyle(Palette.soft).padding(.horizontal, 12).frame(height: 29)
-                    .background(Palette.fill.opacity(0.82), in: Capsule())
+                    .background(Palette.fill, in: Capsule())
                     .shadow(color: .black.opacity(0.03), radius: 3, y: 1)
                 }
                 .buttonStyle(PressStyle())

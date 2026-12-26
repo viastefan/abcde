@@ -1,2 +1,2 @@
-# Welche Szenen der Prüfstand fotografiert (Views/Szenen.swift, Views/SzenenSeiten.swift). Alle: 0 2 3 6 9 10 11 17 18 19 und 30 bis 59.
-58 59 57
+# Welche Szenen der Prüfstand fotografiert (Views/Szenen.swift, Views/SzenenSeiten.swift). Alle: 0 2 3 6 9 10 11 17 18 19 und 30 bis 60.
+2 58 60

@@ -58,7 +58,7 @@ jobs:
           done
           # Ganze Seiten (ios/Stundello/Views/SzenenSeiten.swift): doppelt lang auf halber Größe, die Fenster und die Einrichtung normal.
           for nr in $(grep -v "^#" ios/pruefstand.txt | tr " " "\n" | awk "\$1 >= 30"); do
-            L=-lang; case "$nr" in 42|46|47|48|49|50|51|52|53|54|55|56|57|58|59) L=-normal;; esac
+            L=-lang; case "$nr" in 42|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60) L=-normal;; esac
             W=6; [ "$nr" = 57 ] && W=40
             WARTEN=$W bild "$nr-hell" -szene "$nr" $L
             WARTEN=5 bild "$nr-dunkel" -szene "$nr" $L -dunkel
