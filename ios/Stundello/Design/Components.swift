@@ -56,16 +56,27 @@ struct Card<Content: View>: View {
     private let content: Content
 
     private let tint: Color?
+    private let rows: Bool
 
     init(padding: CGFloat = 20, tint: Color? = nil, @ViewBuilder content: () -> Content) {
         self.padding = padding
         self.tint = tint
+        self.rows = false
+        self.content = content()
+    }
+
+    /// Karte für Zeilen (`RowLabel`): die Zeilen bringen ihre Luft oben und unten selbst mit, darum hier fast keine.
+    /// So ist eine einzelne Zeile genauso flach wie eine in der Liste (Stefan, 26.12.2026, 10:10).
+    init(rows: Bool, tint: Color? = nil, @ViewBuilder content: () -> Content) {
+        self.padding = rows ? 8 : 20
+        self.tint = tint
+        self.rows = rows
         self.content = content()
     }
 
     var body: some View {
         content
-            .padding(padding)
+            .padding(.horizontal, padding).padding(.vertical, rows ? 2 : padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(tint ?? Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             .environment(\.onCard, true)
@@ -201,6 +212,10 @@ struct HeadIcon: View {
     @ObservedObject private var head = HeadState.shared
     init(_ name: String) { self.name = name }
     var body: some View {
+        // Das X in Blättern mit Griff liegt immer im Liquid-Glass-Kreis (Stefan, 26.12.2026, 10:09), alles andere erst beim Scrollen.
+        if name == "xmark" { HeadDisc(name) } else { plain }
+    }
+    private var plain: some View {
         Image(systemName: name).font(.fixed(17, .bold)).foregroundStyle(Palette.ink)
             .frame(width: 44, height: 44)
             .background {
@@ -713,6 +728,12 @@ final class BarState: ObservableObject {
     @Published var compact = false
 }
 
+/// So viel Platz braucht das Ende einer Seite über der Leiste unten. In Blättern und ohne Leiste 0.
+private struct BarRoomKey: EnvironmentKey { static let defaultValue: CGFloat = 0 }
+extension EnvironmentValues {
+    var barRoom: CGFloat { get { self[BarRoomKey.self] } set { self[BarRoomKey.self] = newValue } }
+}
+
 /// Inhalt läuft oben unter Statusleiste/Kopf und unten unter die Leiste durch;
 /// die Ränder blenden weich aus (Liquid Glass ab iOS 26).
 struct SoftScrollEdges: ViewModifier {
@@ -720,12 +741,16 @@ struct SoftScrollEdges: ViewModifier {
     @State private var scrolled = false
     @State private var page = UUID()
     @Environment(\.pageShown) private var shown
+    @Environment(\.barRoom) private var room
     /// Letzter Stand der Liste, um die Richtung zu erkennen (für die Leiste unten). Nur ein Merker, zeichnet nichts neu.
     private final class Mark { var y: CGFloat = 0 }
     @State private var last = Mark()
 
     func body(content: Content) -> some View {
-        edges(content)
+        edges(content.environment(\.barRoom, 0))
+            // Jede Seite lässt sich so weit hochschieben, dass das Letzte frei über Suche und Leiste steht. Der Abstand der
+            // Leiste selbst kommt in den Seiten der TabView nicht an, darum hier (Stefan, 26.12.2026, 10:10).
+            .safeAreaPadding(.bottom, room)
             .onScrollGeometryChange(for: CGFloat.self) { g in
                 (g.contentOffset.y + g.contentInsets.top).rounded()
             } action: { _, y in
@@ -1159,6 +1184,7 @@ extension View {
             .background(Palette.paper.ignoresSafeArea())
             .presentationDragIndicator(.hidden)
             .presentationCornerRadius(Metrics.sheetRadius)
+            .environment(\.barRoom, 0)
     }
 }
 

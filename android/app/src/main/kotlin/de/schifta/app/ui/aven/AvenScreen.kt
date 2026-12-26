@@ -270,7 +270,7 @@ private fun Hello(compact: Boolean, isLead: Boolean, site: String?, onAsk: (Stri
         Text(
             buildAnnotatedString {
                 append(stringResource(R.string.aven_hello) + " ")
-                withStyle(SpanStyle(color = c.soft)) { append(stringResource(R.string.aven_hello_2)) }
+                withStyle(SpanStyle(color = c.ink.copy(alpha = 0.42f))) { append(stringResource(R.string.aven_hello_2)) }
             },
             style = MaterialTheme.typography.headlineMedium,
             color = c.ink,
@@ -279,8 +279,9 @@ private fun Hello(compact: Boolean, isLead: Boolean, site: String?, onAsk: (Stri
         VSpace(26.dp)
         ideas.forEach { idea ->
             Box(
-                Modifier.padding(bottom = 10.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(c.card).clickable(role = Role.Button) { onAsk(idea) }.padding(horizontal = 20.dp, vertical = 18.dp),
-            ) { Text(idea, style = MaterialTheme.typography.titleMedium, color = c.ink) }
+                Modifier.padding(bottom = 8.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(c.card).clickable(role = Role.Button) { onAsk(idea) }.heightIn(min = 52.dp).padding(horizontal = 18.dp, vertical = 12.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) { Text(idea, style = MaterialTheme.typography.titleSmall, color = c.ink) }
         }
     }
 }

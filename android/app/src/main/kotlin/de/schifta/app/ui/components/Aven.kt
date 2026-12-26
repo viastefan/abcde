@@ -88,8 +88,8 @@ private fun DrawScope.iris(now: Float, count: Int, dot: Float, cut: Float, dark:
     val cp = cos(pitch); val sp = sin(pitch)
     val focal = radius * 5.2f
     val syllable = if (speaking) 0.35f + 0.65f * abs(sin(t * 2.7f)) * (0.6f + 0.4f * sin(t * 1.3f)) else 0f
-    val near = if (dark) Color(0.91f, 0.95f, 1f) else Color(0f, 0.157f, 0.55f)
-    val far = if (dark) Color(0.33f, 0.54f, 0.86f) else Color(0.44f, 0.63f, 0.89f)
+    val near = if (dark) Color(0.95f, 0.955f, 0.97f) else Color(0.09f, 0.115f, 0.19f)
+    val far = if (dark) Color(0.42f, 0.455f, 0.53f) else Color(0.70f, 0.695f, 0.68f)
     for (i in 0 until count) {
         val lag = ((i * 37) % 23) / 22f
         val y0 = 1 - i / (count - 1f) * 2

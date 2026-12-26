@@ -22,7 +22,7 @@ enum AppConfig {
     static let imprintURL = URL(string: "https://www.stundello.de/impressum")!
 
     /// Kontakt laut Impressum der Web-App (Support und Meldungen aus dem Chat).
-    static let supportEmail = "support@schifta.de"
+    static let supportEmail = "dirnbergerstefan8@gmail.com"
 
     /// „1.0 (1)“ aus dem Bundle.
     static var versionLabel: String {

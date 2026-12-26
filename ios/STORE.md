@@ -193,7 +193,7 @@ so schnell bearbeitet werden. Sonst den Satz anpassen.
 1. **Chat (Richtlinie 1.2), seit 16.12.2026 gebaut:** Regeln vor der ersten
    Nachricht, Melden mit Grund an die Leitung (über die einzige Leitung an
    das Stundello-Team), Entfernen für alle, Blockieren auf dem Server.
-   Noch am Gerät prüfen. Meldungen an support@schifta.de müssen innerhalb
+   Noch am Gerät prüfen. Meldungen an dirnbergerstefan8@gmail.com müssen innerhalb
    von 24 Stunden beantwortet werden, dafür braucht es ein gelesenes Postfach.
 2. **Konto löschen in der Demo:** erledigt, der Server lehnt es ab.
 3. **Neues Konto ohne Firma:** Wer sich in der App zum ersten Mal anmeldet

@@ -161,8 +161,8 @@ struct AvenIris: View {
         let dark = scheme == .dark
         let syllable = level.map { 0.12 + 1.1 * $0 } ?? 0.35 + 0.65 * abs(sin(t * 2.7)) * (0.6 + 0.4 * sin(t * 1.3))
         // Kräftig genug auf dem tiefen Schwarzblau und auf Weiß (Stefan, 16.12.2026). Gleiche Werte in gen-aven.py.
-        var near: SIMD3<Double> = dark ? SIMD3(0.91, 0.95, 1) : SIMD3(0.365, 0.478, 0.596)
-        var far: SIMD3<Double> = dark ? SIMD3(0.33, 0.54, 0.86) : SIMD3(0.55, 0.78, 1.0)
+        var near: SIMD3<Double> = dark ? SIMD3(0.95, 0.955, 0.97) : SIMD3(0.09, 0.115, 0.19)
+        var far: SIMD3<Double> = dark ? SIMD3(0.42, 0.455, 0.53) : SIMD3(0.70, 0.695, 0.68)
         if launch {
             // Das Standbild hat einen Ton für hell und dunkel („start" in gen-aven.py). Daraus wird es im Hellen
             // deutlich, aber nicht schwarz (Stefan, 16.12.2026), im Dunkeln hell.

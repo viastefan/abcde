@@ -311,7 +311,7 @@ struct TaskStatus: View {
             case .open: EmptyView()
             case .ready:
                 HStack(spacing: 8) {
-                    Text(T("Fertig, noch nicht abgegeben")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                    Text(T("Alles erledigt")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                     Spacer(minLength: 0)
                     small(isLead ? T("Erledigt") : T("Abgeben"), submit)
                 }

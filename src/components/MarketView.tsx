@@ -101,6 +101,30 @@ function Talk({ g, b, lead, me, call }: { g: GigView; b: BookingView; lead: bool
   );
 }
 
+/* ── Melden und blockieren ─────────────────────────────────────────────── */
+function Safety({ g, email, name, call, busy }: { g: GigView; email?: string; name: string; call: MarketCall; busy: boolean }) {
+  const { t } = useT();
+  const [step, setStep] = useState<"" | "reason" | "block" | "done">("");
+  if (step === "done") return <p className="mk-hint" role="status">{t("mk.sf.thanks")}</p>;
+  if (step === "reason")
+    return (
+      <div className="mk-safe" role="group" aria-label={t("mk.sf.report")}>
+        <b>{t("mk.sf.why")}</b>
+        {(["beleidigung", "belaestigung", "bedrohung", "unpassend", "anderes"] as const).map((r) => <button key={r} type="button" disabled={busy} onClick={async () => { if (await call({ action: "report", id: g.id, email, reason: r })) setStep("done"); }}>{t(`cs.r.${r}`)}</button>)}
+        <button type="button" className="is-quiet" onClick={() => setStep("")}>{t("fin.cancel")}</button>
+      </div>
+    );
+  if (step === "block")
+    return (
+      <div className="mk-safe" role="alertdialog" aria-label={t("mk.sf.blockAsk", { name })}>
+        <b>{t("mk.sf.blockAsk", { name })}</b><p>{t("mk.sf.blockText")}</p>
+        <button type="button" disabled={busy} onClick={() => void call({ action: "block", id: g.id, email })}>{t("mk.sf.block")}</button>
+        <button type="button" className="is-quiet" onClick={() => setStep("")}>{t("fin.cancel")}</button>
+      </div>
+    );
+  return <div className="mk-safe is-row"><button type="button" className="is-quiet" onClick={() => setStep("reason")}>{t("mk.sf.report")}</button><button type="button" className="is-quiet" onClick={() => setStep("block")}>{t("mk.sf.block")}</button></div>;
+}
+
 /* ── Ein Auftrag im Ganzen ────────────────────────────────────────────── */
 function Detail({ g, data, call, busy, err, won, onProfile, onPass }: { g: GigView; data: MarketData; call: MarketCall; busy: boolean; err: string; won: boolean; onProfile: () => void; onPass: () => void }) {
   const { t, eur, day, kind, long } = useGigText();
@@ -153,6 +177,8 @@ function Detail({ g, data, call, busy, err, won, onProfile, onPass }: { g: GigVi
         </>
       )}
 
+      {!lead && <Safety g={g} name={g.company.name} call={call} busy={busy} />}
+
       {lead && (
         <div className="mk-app">
           {g.bookings!.length === 0 && live && <p className="mk-hint">{t("mk.nobody")}</p>}
@@ -171,6 +197,7 @@ function Detail({ g, data, call, busy, err, won, onProfile, onPass }: { g: GigVi
               {x.person.about && <p className="mk-about">{x.person.about}</p>}
               {x.status === "angefragt" && live && <div className="mk-yn"><button type="button" className="is-main" disabled={busy} onClick={() => void call({ action: "decide", id: g.id, email: x.person.email, yes: true })}>{t("mk.yes")}</button><button type="button" disabled={busy} onClick={() => void call({ action: "decide", id: g.id, email: x.person.email, yes: false })}>{t("mk.no")}</button></div>}
               {x.status !== "abgelehnt" && <Talk g={g} b={x} lead me={data.myEmail} call={call} />}
+              <Safety g={g} email={x.person.email} name={x.person.name} call={call} busy={busy} />
             </article>
           ))}
           {live && <button type="button" className="mk-out" disabled={busy} onClick={() => (sure ? void call({ action: "cancel", id: g.id }) : setSure(true))}>{t(sure ? "mk.cancelSure" : "mk.cancel")}</button>}

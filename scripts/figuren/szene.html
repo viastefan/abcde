@@ -29,8 +29,8 @@ function disc(rad, h, top, tone) {
   add(new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), 128), mat(tone, 0.55), 0, top - h, 0);
 }
 const white = "#ffffff", black = "#0a132a";
-disc(2.12, 0.16, 0, night ? mix(base, black, 0.62) : mix(base, white, 0.66));
-disc(2.45, 0.24, -0.16, night ? mix(base, black, 0.76) : mix(base, white, 0.36));
+if (what !== "markt") disc(2.12, 0.16, 0, night ? mix(base, black, 0.62) : mix(base, white, 0.66));
+if (what !== "markt") disc(2.45, 0.24, -0.16, night ? mix(base, black, 0.76) : mix(base, white, 0.36));
 
 function haus() {
   const W = 2.9, H = 2.2, D = 1.9, wall = mat(mix(base, white, 0.34), 0.7), trim = mat(mix(base, white, 0.82), 0.5), dark = mat(mix(base, black, 0.3), 0.5);
@@ -106,7 +106,30 @@ function aufgaben() {
     add(rbox(i === 1 ? 0.78 : 0.98, 0.14, 0.08, 0.04), mat(mix(base, white, on ? 0.55 : 0.72), 0.6), i === 1 ? 0.12 : 0.22, y, 0.24);
   });
 }
-({ haus, schluessel, chat, kalender, aufgaben })[what]();
+/** Marktstand für die farbige Karte in „Mehr": hell, mit etwas Sand, ohne Podest. */
+function markt() {
+  const w = mat("#ffffff", 0.5), sky = mat("#8fbdf0", 0.45), sand = mat("#f0d6a4", 0.6), deep = mat("#2f5f96", 0.5);
+  const W = 3.1, D = 1.7;
+  add(rbox(W, 0.95, D, 0.09), w, 0, 0.48, 0); add(rbox(W + 0.22, 0.13, D + 0.22, 0.05), sand, 0, 1.0, 0);
+  for (let i = 0; i < 5; i++) add(rbox(0.5, 0.62, 0.05, 0.03), i % 2 ? w : sky, -1.18 + i * 0.59, 0.46, D / 2 + 0.02);
+  for (const x of [-1, 1]) for (const z of [-1, 1]) add(new THREE.CylinderGeometry(0.055, 0.055, 1.35, 24), w, x * (W / 2 - 0.12), 1.7, z * (D / 2 - 0.1));
+  // Markise: sieben Bahnen, vorne rund ausgeschnitten.
+  const n = 7, bw = (W + 0.5) / n, tilt = 0.36;
+  for (let i = 0; i < n; i++) {
+    const m = i % 2 ? w : sky, x = -((n - 1) / 2) * bw + i * bw, roof = new THREE.Group(); roof.position.set(x, 2.62, 0.02); roof.rotation.x = tilt; g.add(roof);
+    add(rbox(bw * 0.995, 0.09, D + 0.75, 0.035), m, 0, 0, 0, roof);
+    const flap = new THREE.Shape(); flap.moveTo(-bw / 2, 0); flap.lineTo(bw / 2, 0); flap.lineTo(bw / 2, -0.18); flap.absarc(0, -0.18, bw / 2, 0, -Math.PI, true); flap.closePath();
+    const f = add(extr(flap, 0.05, 0.018), m, x, 2.2, 1.2); f.rotation.x = 0.06;
+  }
+  // Auslage: zwei Kisten mit runden Waren, ein Eimer.
+  for (const [x, c] of [[-0.85, "#5b86d6"], [0.12, "#ffffff"]]) {
+    add(rbox(0.8, 0.26, 0.62, 0.05), sand, x, 1.2, 0.32);
+    for (let i = 0; i < 6; i++) add(new THREE.SphereGeometry(0.135, 28, 20), mat(c, 0.35, { clearcoat: 0.6 }), x - 0.24 + (i % 3) * 0.24, 1.38, 0.18 + Math.floor(i / 3) * 0.27);
+  }
+  add(new THREE.CylinderGeometry(0.24, 0.19, 0.42, 36), deep, 1.02, 1.28, 0.34); add(new THREE.TorusGeometry(0.24, 0.022, 12, 48), w, 1.02, 1.49, 0.34).rotation.x = Math.PI / 2;
+  cam.position.set(0, 3.0, 8.2); cam.fov = 29.5; cam.lookAt(0, 1.4, 0); cam.updateProjectionMatrix();
+}
+({ haus, schluessel, chat, kalender, aufgaben, markt })[what]();
 g.rotation.y = turn;
 // Weiche Schatten: viele Durchgänge mit leicht versetztem Licht, dann gemittelt.
 const acc = new Float32Array(size * size * 4), buf = new Uint8Array(size * size * 4), gl = r.getContext();
