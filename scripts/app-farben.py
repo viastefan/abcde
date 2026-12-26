@@ -4,7 +4,7 @@
 
 Hell, am Handy: Grund #F7F7F7, Karten weiß mit Haarlinie #EBEBEB, Felder darin #F2F2F2, Schrift #141414 (26.12.2026, 12:33, neutral wie die iPhone-App). Quelle ist light.css; dort liegt die
 Stufung umgekehrt (weißer Grund, graue Karten), hier wird jede Fläche übersetzt. Am Rechner gilt desk-hell.css.
-Dunkel, überall: Grund #03060E, Karten #121B2E, Felder darin #1C2742, Blätter #101828 mit Karten #1E2940. Quelle sind
+Dunkel, überall: Grund #050607, Karten #131518, Felder darin #22252a, Blätter #121417 mit Karten #1c1f23. Quelle sind
 alle App-Stile mit einer fest gesetzten dunklen Fläche.
 Gilt nur in der App-Hülle (.sb-page), nie auf der Website. Neu erzeugen: python3 scripts/app-farben.py
 """
@@ -53,12 +53,12 @@ out.append(HELL + " { --color-ink: #141414; --color-inkfix: #141414; --color-acc
 
 # ── Dunkel ──────────────────────────────────────────────────────────────────────────────────────
 out += [
-    DUNKEL + " { --color-paper: #03060e; --color-ink: #f1f3f8; --color-soft: #b3bacc; --color-faint: #8a93a8; --color-fill: #121b2e; --color-line: #1c2742; --color-divider: #18223a;"
-    " --color-primary-soft: #18223a; --color-primary-faint: #121b2e; --color-secondary-soft: #1c2742; --pg-card: #121b2e; --page-card: #121b2e; --page-field: #18223a; --area-surface: #121b2e; --task-card: #121b2e; }",
-    DUNKEL + " body { background: #03060e; }",
-    DUNKEL + " :is(" + KARTEN + ") { --color-fill: #1c2742; --page-field: #1c2742; --area-surface: #1c2742; --color-primary-faint: #1c2742; --color-primary-soft: #1c2742; }",
-    DUNKEL + ' :is(.sheet-surface, .sheet-surface-paper, [role="dialog"]) { --color-paper: #101828; --color-fill: #1e2940; --pg-card: #1e2940; --page-card: #1e2940; --page-field: #1e2940; --area-surface: #1e2940; --task-card: #1e2940; }',
-    DUNKEL + " .dc-card { --dc-surface: #18223a; }",
+    DUNKEL + " { --color-paper: #050607; --color-ink: #f4f5f6; --color-soft: #b4b7bd; --color-faint: #8a93a8; --color-fill: #131518; --color-line: #22252a; --color-divider: #1c1f23;"
+    " --color-primary-soft: #1c1f23; --color-primary-faint: #131518; --color-secondary-soft: #22252a; --pg-card: #131518; --page-card: #131518; --page-field: #1c1f23; --area-surface: #131518; --task-card: #131518; }",
+    DUNKEL + " body { background: #050607; }",
+    DUNKEL + " :is(" + KARTEN + ") { --color-fill: #22252a; --page-field: #22252a; --area-surface: #22252a; --color-primary-faint: #22252a; --color-primary-soft: #22252a; }",
+    DUNKEL + ' :is(.sheet-surface, .sheet-surface-paper, [role="dialog"]) { --color-paper: #121417; --color-fill: #1c1f23; --pg-card: #1c1f23; --page-card: #1c1f23; --page-field: #1c1f23; --area-surface: #1c1f23; --task-card: #1c1f23; }',
+    DUNKEL + " .dc-card { --dc-surface: #1c1f23; }",
 ]
 LASSEN = ("map-ground", "flaeche", "uz-app", "bk-root", "fs-mock", "tb-ring", "site-", "kif-logo", "inv-paper", ".avd")
 BLATT = ("sheet-surface",)
@@ -67,11 +67,11 @@ GLAS = ("shift-glass", "detail-glass", "map-ctrl", "ct-field", "kc-box")
 INNEN = ("cal2-row", "contract-row", "sd-tile", "bk-opt", "bk-day", "bk-time", "bk-field", "ophoto-input", "lv-opt", "pdf button", "pc-tick", "lm-btn", "ab-seg-b", "ivs-seg-b", "pcs-seg", "kc-bubble", "pc-thumb", "sheet-x")
 def ton(sel):
     if any(x in sel for x in LASSEN): return None
-    if any(x in sel for x in BLATT): return "#101828"
-    if any(x in sel for x in BLATTKARTE): return "#1e2940"
-    if any(x in sel for x in GLAS): return "#18223a"
-    if any(x in sel for x in INNEN): return "#1c2742"
-    return "#121b2e"
+    if any(x in sel for x in BLATT): return "#121417"
+    if any(x in sel for x in BLATTKARTE): return "#1c1f23"
+    if any(x in sel for x in GLAS): return "#1c1f23"
+    if any(x in sel for x in INNEN): return "#22252a"
+    return "#131518"
 gesehen = set()
 for f in FILES:
     for sel, body, ctx in rules(open(f, encoding="utf-8").read()):
@@ -106,7 +106,7 @@ for f in FILES:
             gesehen.add(t); blau.append(t)
 blau += [f'[class~="{k}"]:not(.auth-stage *):not(.site-scope *)' for k in ("bg-ink", "bg-primary")] + [".hub-rail b"]
 def tasten(pfx, einzug=""):
-    out.append(einzug + ",\n".join(einzug + pfx + " " + t for t in blau).lstrip() + " { background-color: #3f6fae !important; color: #fff !important; }")
+    out.append(einzug + ",\n".join(einzug + pfx + " " + t for t in blau).lstrip() + " { background-color: #4b9bf0 !important; color: #fff !important; }")
     out.append(einzug + pfx + ' [class~="bg-ink"] :is(.text-white, [class*="text-white/"], .text-paper):not(.auth-stage *):not(.site-scope *) { color: #fff !important; }')
 def schrift(pfx): out.append(pfx + ' :is(.inbox-tab[aria-selected="true"], [class~="bg-primary"] :is(.text-white, [class*="text-white/"])) { color: #fff !important; }')
 schrift(HELL); tasten(HELL)

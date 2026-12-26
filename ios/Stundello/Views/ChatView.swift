@@ -203,6 +203,8 @@ struct ChatThreadView: View {
     /// Kurz hervorgehoben, nachdem ein Zitat dorthin gesprungen ist.
     @State private var flash: String?
     @StateObject private var voice = VoiceRecorder()
+    /// Seit wann Konfetti fällt.
+    @State private var party: Date?
     /// Dauer je aufgenommener Sprachnachricht, solange sie noch nicht gesendet ist.
     @State private var voiceSecs: [UUID: Int] = [:]
     @FocusState private var composerFocused: Bool
@@ -221,6 +223,7 @@ struct ChatThreadView: View {
                     }
                     ForEach(messages) { message in
                         bubble(message) { id in jump(id, proxy) }
+                            .modifier(EffectPlay(id: message.id, effect: message.effect.flatMap(ChatEffect.init), mine: message.fromEmail?.lowercased() == myEmail) { party = Date() })
                             .id(message.id)
                     }
                 }
@@ -234,6 +237,7 @@ struct ChatThreadView: View {
             }
         }
         .pageBackground()
+        .overlay { if let party { ConfettiRain(start: party).ignoresSafeArea().task(id: party) { try? await Task.sleep(for: .seconds(4)); self.party = nil } } }
         .safeAreaInset(edge: .bottom) { foot }
         .navigationTitle(named ?? person.displayName)
         .headBack()
@@ -433,17 +437,8 @@ struct ChatThreadView: View {
                         .padding(.vertical, 9)
                 }
                 if canSend || voice.on || sending {
-                    Button { if voice.on { sendVoice() } else { send() } } label: {
-                        Group {
-                            if sending { ProgressView(value: files.isEmpty ? nil : progress).progressViewStyle(.circular).tint(Palette.sendGlyph) }
-                            else { Image(systemName: "arrow.up").font(.mark(17, .heavy)).foregroundStyle(Palette.sendGlyph) }
-                        }
-                        .frame(width: 40, height: 40).background(Palette.send, in: Circle())
-                    }
-                    .buttonStyle(PressStyle())
-                    .disabled(sending)
-                    .accessibilityLabel(T("Senden"))
-                    .transition(.scale(scale: 0.5).combined(with: .opacity))
+                    SendKey(busy: sending, ready: true, progress: files.isEmpty ? nil : progress) { e in if voice.on { sendVoice() } else { send(e) } }
+                        .transition(.scale(scale: 0.5).combined(with: .opacity))
                 } else {
                     // Nichts im Feld: statt Senden steht das Mikrofon da.
                     Button { record() } label: {
@@ -509,14 +504,14 @@ struct ChatThreadView: View {
         }
     }
 
-    private func send() {
+    private func send(_ effect: ChatEffect? = nil) {
         guard canSend else { return }
         Haptics.sent()
-        post(text: trimmedDraft, files: files, place: nil)
+        post(text: trimmedDraft, files: files, place: nil, effect: effect)
     }
 
     /// Erst die Dateien hochladen, dann die Nachricht. Geht etwas schief, bleibt alles im Feld stehen.
-    private func post(text: String, files list: [ChatDraftFile], place: [String: Any]?, voice spoken: Bool = false) {
+    private func post(text: String, files list: [ChatDraftFile], place: [String: Any]?, voice spoken: Bool = false, effect: ChatEffect? = nil) {
         guard !sending else {
             // Gerade geht etwas raus: die Aufnahme wartet als Anhang im Feld, nichts geht verloren.
             if spoken { files.append(contentsOf: list) }
@@ -535,6 +530,7 @@ struct ChatThreadView: View {
                 var body: [String: Any] = ["toEmail": person.email, "body": text]
                 if !ids.isEmpty { body["files"] = ids }
                 if let place { body["place"] = place }
+                if let effect { body["effect"] = effect.rawValue }
                 // Die Antwort hängt an Text, Dateien und Sprachnachrichten, nicht am Standort.
                 let quoted = place == nil ? reply?.id : nil
                 if let quoted { body["replyTo"] = quoted }

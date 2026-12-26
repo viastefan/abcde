@@ -3,6 +3,7 @@
 import { useT } from "@/lib/i18n/client";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ChatMessage } from "@/lib/types";
+import { Confetti, effectFresh } from "./NoteReply";
 import TeamSwarm from "./TeamSwarm";
 import Avatar from "./Avatar";
 import { DraftTray, MAX_FILE, MessageFiles, mmss, prepare, uploadFile } from "./ChatFiles";
@@ -263,17 +264,30 @@ export default function ChatThread({
 
   const items = useMemo(() => {
     const all = [
-      ...messages.map((m) => ({ key: m.id, quote: m.replyTo, body: m.body, files: m.files, place: m.place, at: m.createdAt, mine: m.fromEmail === myEmail, from: m.fromEmail, fromName: m.fromName, readAt: m.readAt, removed: Boolean(m.removedAt), state: "ok" as const })),
-      ...pending.map((p) => ({ key: p.tempId, quote: undefined as ChatMessage["replyTo"], body: p.body, files: undefined, place: undefined, at: p.createdAt, mine: true, from: myEmail, fromName: "", readAt: undefined, removed: false, state: p.failed ? ("failed" as const) : ("sending" as const) })),
+      ...messages.map((m) => ({ key: m.id, quote: m.replyTo, body: m.body, files: m.files, place: m.place, at: m.createdAt, mine: m.fromEmail === myEmail, from: m.fromEmail, fromName: m.fromName, readAt: m.readAt, removed: Boolean(m.removedAt), effect: m.effect, state: "ok" as const })),
+      ...pending.map((p) => ({ key: p.tempId, quote: undefined as ChatMessage["replyTo"], body: p.body, files: undefined, place: undefined, at: p.createdAt, mine: true, from: myEmail, fromName: "", readAt: undefined, removed: false, effect: undefined as ChatMessage["effect"], state: p.failed ? ("failed" as const) : ("sending" as const) })),
     ].sort((a, b) => a.at.localeCompare(b.at));
     return all;
   }, [messages, pending, myEmail]);
+
+  // Mit Effekt gesendet: spielt beim ersten Ansehen genau einmal (NoteReply.tsx, `effectFresh`).
+  const [playing, setPlaying] = useState<Record<string, string>>({});
+  const party = useRef(false);
+  const [rain, setRain] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const neu = messages.filter((m) => m.effect && !m.removedAt && effectFresh(m.id));
+    if (!neu.length) return;
+    setPlaying((p) => ({ ...p, ...Object.fromEntries(neu.map((m) => [m.id, m.effect as string])) }));
+    if (neu.some((m) => m.effect === "konfetti") && !party.current) { party.current = true; setRain((n) => n + 1); window.setTimeout(() => { party.current = false; setRain(0); }, 4200); }
+  }, [messages]);
 
   const lastMineOk = [...items].reverse().find((i) => i.mine && i.state === "ok")?.key;
   const coarse = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
 
   return (
     <section ref={sectionRef} className={`ct flex flex-col ${pane ? "is-pane" : "min-h-[60dvh]"}`}>
+      {rain > 0 && <Confetti key={rain} />}
       <div className="ct-head flex items-center gap-3">
         <ChatFace p={partner} size={48} />
         <div className="min-w-0 flex-1">
@@ -342,6 +356,7 @@ export default function ChatThread({
                     )}
                     {room && !m.mine && (joinNext ? <span className="w-8 shrink-0" /> : <Avatar name={faceOf(m.from)?.name || m.fromName} email={m.from} avatarUrl={faceOf(m.from)?.avatarUrl} size={32} />)}
                     <div
+                      data-fx={playing[m.key]}
                       className={`max-w-[80%] px-4 py-2.5 ${r} ${
                         m.mine ? "bg-ink text-paper" : "bg-fill text-ink"
                       } ${m.state === "sending" ? "opacity-70" : ""}`}

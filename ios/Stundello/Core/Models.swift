@@ -342,6 +342,14 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
     var seenBy: String?
     /// Entscheidung der Leitung: abgenommen mit Sternen oder zurückgegeben mit Grund.
     var review: TaskReview?
+    /// Die Leitung verlangt ein Foto (Stefan, 26.12.2026, 22:48).
+    var needsPhoto: Bool?
+    /// Ohne Foto nicht abgeben. Soll-Bilder zählen nicht, nach einer Rückgabe nur neue. Gleich wie `photoMissing` auf dem Server.
+    var photoMissing: Bool {
+        guard needsPhoto == true else { return false }
+        let since = review?.state == "zurueck" ? review?.at ?? "" : ""
+        return !areaList.flatMap(\.photoList).contains { $0.kind != "soll" && ($0.at ?? "") > since }
+    }
 
     /// Wo die Aufgabe steht (Stefan, 26.12.2026, 08:56), gleich wie `taskStage` auf dem Server.
     enum Stage { case open, ready, waiting, accepted, back }
@@ -362,7 +370,7 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
 
     static func == (lhs: SchiftaTask, rhs: SchiftaTask) -> Bool {
         lhs.id == rhs.id && lhs.title == rhs.title && lhs.date == rhs.date && lhs.dueTime == rhs.dueTime
-            && lhs.completedAt == rhs.completedAt && lhs.finishedAt == rhs.finishedAt && lhs.seenAt == rhs.seenAt && lhs.review == rhs.review && lhs.areaList == rhs.areaList && lhs.room == rhs.room && lhs.priority == rhs.priority
+            && lhs.completedAt == rhs.completedAt && lhs.finishedAt == rhs.finishedAt && lhs.seenAt == rhs.seenAt && lhs.review == rhs.review && lhs.areaList == rhs.areaList && lhs.room == rhs.room && lhs.priority == rhs.priority && lhs.needsPhoto == rhs.needsPhoto
     }
 
     var isHigh: Bool { priority == "hoch" }
@@ -607,6 +615,8 @@ struct ChatMessage: Decodable, Identifiable, Equatable {
     var removedAt: String?
     /// Antwort auf eine Nachricht desselben Gesprächs: der Ausschnitt wurde beim Senden festgehalten.
     var replyTo: ChatReply?
+    /// Mit Effekt gesendet (ChatEffects.swift).
+    var effect: String?
 
     static func == (a: ChatMessage, b: ChatMessage) -> Bool {
         a.id == b.id && a.body == b.body && a.readAt == b.readAt && a.removedAt == b.removedAt && (a.files?.items ?? []) == (b.files?.items ?? []) && a.replyTo == b.replyTo
@@ -701,6 +711,9 @@ struct AppNotification: Decodable, Identifiable, Equatable {
     var files: LossyList<ChatFileInfo>?
     /// „dringend" oder „wichtig".
     var level: String?
+    /// An wen eine Antwort geht; fehlt bei allem, was von selbst passiert.
+    var replyTo: String?
+    var repliedAt: String?
 
     var isUnread: Bool { readAt == nil }
 }

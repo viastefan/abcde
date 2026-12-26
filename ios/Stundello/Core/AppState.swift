@@ -573,9 +573,14 @@ final class AppState: ObservableObject {
     // MARK: Aufgaben
 
     /// Alles abhaken, speichern und an die Leitung geben. Liefert, wie viele Bescheid bekommen haben; nil = Fehler.
-    func finishTask(_ taskId: String) async -> Int? {
+    func finishTask(_ taskId: String, photo: UIImage? = nil) async -> Int? {
         do {
-            let res: TaskResponse = try await api.request("PATCH", "api/tasks", body: ["id": taskId, "action": "finish"])
+            var body: [String: Any] = ["id": taskId, "action": "finish"]
+            if let photo {
+                guard let url = PhotoEncoder.dataURL(from: photo) else { notice = T("Das Foto ließ sich nicht speichern."); return nil }
+                body["photo"] = url
+            }
+            let res: TaskResponse = try await api.request("PATCH", "api/tasks", body: body)
             if let t = res.task, let i = tasks.firstIndex(where: { $0.id == taskId }) { tasks[i] = t }
             return res.told ?? 0
         } catch {

@@ -8,6 +8,8 @@ struct TaskCheck: View {
     let done: Bool
     /// Abgegeben, aber noch nicht abgenommen: heller Kreis mit Haken in der Farbe, erst die Abnahme füllt ihn.
     var waiting = false
+    /// Wie viel geschafft ist (0…1): der Kreis füllt sich als Ring, statt Balken und „0 von 2" darunter (Stefan, 26.12.2026, 23:17).
+    var part: Double = 0
     let action: () -> Void
     @State private var burst = false
     /// Funken nur beim Abhaken, nie auf schon erledigten Zeilen.
@@ -19,7 +21,10 @@ struct TaskCheck: View {
             ZStack {
                 // Immer Kreise (Stefan, 15.12.2026).
                 Circle()
-                    .strokeBorder(done ? Color.clear : Palette.faint.opacity(0.7), lineWidth: 2)
+                    .strokeBorder(done ? Color.clear : Palette.faint.opacity(0.42), lineWidth: 2)
+                if !done, part > 0 {
+                    Circle().inset(by: 1.25).trim(from: 0, to: part).stroke(Palette.calm, style: StrokeStyle(lineWidth: 2.5, lineCap: .round)).rotationEffect(.degrees(-90)).animation(.schifta, value: part)
+                }
                 Circle()
                     .fill(waiting ? Palette.send.opacity(0.18) : Palette.calm)
                     .scaleEffect(done ? 1 : 0.2)
@@ -155,13 +160,11 @@ struct TaskSiteGroups<Row: View>: View {
                 VStack(alignment: .leading, spacing: large ? 22 : 18) {
                     if !p.name.isEmpty {
                         if large { siteHead(p.name) } else {
-                            // Das Objekt führt die Karte an: Bild und Name so groß wie überall sonst, daneben, wie viele noch offen sind.
+                            // Das Objekt führt die Karte an: Bild und Name so groß wie überall sonst. Wie viele offen sind, sieht man darunter.
                             HStack(spacing: 12) {
                                 SitePhotoBadge(name: p.name, size: 40)
                                 Text(p.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                                Spacer(minLength: 6)
-                                let left = p.tasks.filter(\.needsWork).count
-                                if left > 0 { Text(T("%d offen", left)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).contentTransition(.numericText()) }
+                                Spacer(minLength: 0)
                             }
                         }
                     }
@@ -195,6 +198,7 @@ struct TaskRowView: View {
     private func isFirst(_ a: TaskArea) -> Bool { (a.room ?? task.room)?.index == 0 }
     private enum Ask: String, Identifiable { case submit, withdraw; var id: String { rawValue } }
     @State private var ask: Ask?
+    @State private var shooting = false
 
     private var stage: SchiftaTask.Stage { task.stage }
     private var done: Bool { stage == .waiting || stage == .accepted || sending }
@@ -206,6 +210,7 @@ struct TaskRowView: View {
         if let time = task.dueTime, !time.isEmpty { parts.append(T("%@ Uhr", time)) }
         if !hideSite, let site = task.siteName, !site.isEmpty { parts.append(site) }
         if let assignee { parts.append(assignee) }
+        if task.photoMissing, stage != .waiting, stage != .accepted { parts.append(T("mit Foto")) }
         var text = parts.joined(separator: " · ")
         if let note = task.note, !note.isEmpty { text += (text.isEmpty ? "" : "\n") + note }
         return text
@@ -233,6 +238,7 @@ struct TaskRowView: View {
         .animation(.schifta, value: stage)
         .animation(.schifta, value: sending)
         // Native Rückfrage: ein Tipp zu viel gibt nichts ab (Stefan, 26.12.2026, 08:56).
+        .fullScreenCover(isPresented: $shooting) { CameraView { image, _ in if let image { submit(image) } }.ignoresSafeArea() }
         .alert(ask == .withdraw ? T("Abgabe zurückholen?") : isLead ? T("Als erledigt markieren?") : T("Aufgabe abgeben?"), isPresented: Binding(get: { ask != nil }, set: { if !$0 { ask = nil } }), presenting: ask) { a in
             Button(T("Abbrechen"), role: .cancel) {}
             Button(a == .withdraw ? T("Zurückholen") : isLead ? T("Erledigt") : T("Abgeben")) { a == .withdraw ? withdraw() : submit() }
@@ -271,7 +277,7 @@ struct TaskRowView: View {
     private var line: some View {
         // Kreis etwas kleiner und genau mittig neben dem Text (Stefan, 26.12.2026, 07:48).
         HStack(alignment: .top, spacing: 12) {
-            TaskCheck(done: done, waiting: stage != .accepted) { tap() }
+            TaskCheck(done: done, waiting: stage != .accepted, part: task.totalCount > 1 ? Double(task.doneCount) / Double(task.totalCount) : 0) { tap() }
             NavigationLink {
                 TaskDetailView(taskId: task.id)
             } label: {
@@ -289,7 +295,10 @@ struct TaskRowView: View {
                             .multilineTextAlignment(.leading)
                             .lineLimit(2)
                     }
-                    if task.totalCount > 1, !done { TaskSteps(done: task.doneCount, total: task.totalCount).padding(.top, 2) }
+                    // Erst wenn angefangen ist, in Worten; auf der Aufgaben-Seite stehen die Bereiche ohnehin darunter.
+                    if task.totalCount > 1, !done, task.doneCount > 0, !large {
+                        Text(T("%d von %d erledigt", task.doneCount, task.totalCount)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).contentTransition(.numericText())
+                    }
                 }
                 .padding(.top, 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -297,7 +306,7 @@ struct TaskRowView: View {
             }
             .buttonStyle(PressStyle())
             // Der Raum bestimmt, was zuerst kommt: sein Buchstabe steht an der Aufgabe (Stefan, 26.12.2026, 22:23).
-            if let r = task.room, !done { PrioTag(index: r.index, size: 26).padding(.top, 1).accessibilityLabel(T("Priorität %@", RoomPriority.letter(r.index)) + ", " + r.name) }
+            if let r = task.room, !done { PrioTag(index: r.index, size: 24).padding(.top, 1).accessibilityLabel(T("Priorität %@", RoomPriority.letter(r.index)) + ", " + r.name) }
         }
         // Statt Drei-Punkte-Menü: lange drücken (Stefan, 15.12.2026).
         .contextMenu {
@@ -315,14 +324,14 @@ struct TaskRowView: View {
         switch stage {
         case .accepted: break
         case .waiting: ask = .withdraw
-        default: ask = .submit
+        default: if task.photoMissing, !isLead { shooting = true } else { ask = .submit }
         }
     }
 
-    private func submit() {
+    private func submit(_ photo: UIImage? = nil) {
         withAnimation(.schifta) { sending = true }
         Task {
-            if await state.finishTask(task.id) != nil { Haptics.notify(.success) }
+            if await state.finishTask(task.id, photo: photo) != nil { Haptics.notify(.success) }
             withAnimation(.schifta) { sending = false }
         }
     }

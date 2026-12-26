@@ -22,9 +22,9 @@ private class Light(val x: Float, val y: Float, val r: Float, val dx: Float, val
 
 // Das ganz helle Blau des Hellmodus, weit ausgebreitet (Stefan, 19.12.2026, 20:49 Uhr): kein Pfirsich, kein schweres Navy.
 private val LIGHTS = listOf(
-    Light(0.14f, 0.10f, 0.86f, 0.30f, 0.16f, 14f, 0xFF91ADD8, 0.62f),
+    Light(0.14f, 0.10f, 0.86f, 0.30f, 0.16f, 14f, 0xFF6BAEF5, 0.62f),
     Light(0.92f, 0.22f, 0.80f, -0.36f, 0.20f, 17f, 0xFFC9DCEF, 0.66f),
-    Light(0.40f, 0.62f, 0.74f, 0.28f, -0.22f, 19f, 0xFF3F6FAE, 0.30f),
+    Light(0.40f, 0.62f, 0.74f, 0.28f, -0.22f, 19f, 0xFF4B9BF0, 0.30f),
     Light(0.82f, 0.70f, 0.70f, -0.30f, -0.16f, 13f, 0xFFE3EBF3, 0.80f),
 )
 

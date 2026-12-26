@@ -52,6 +52,18 @@ import de.schifta.app.ui.theme.SunkMark
 import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.theme.painterResource
 import de.schifta.app.ui.web.Area
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.Role
+import de.schifta.app.ui.components.SchiftaField
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 private fun stamp(iso: String, locale: Locale): String {
@@ -123,6 +135,11 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
                 Text(x.body, style = MaterialTheme.typography.bodyLarge, color = Schifta.colors.ink)
             }
             VSpace(24.dp)
+            // Auf jede Nachricht mit Gegenüber lässt sich gleich hier antworten (Stefan, 26.12.2026, 22:52).
+            if (n.replyTo != null) {
+                NoteReply(vm, n) { open = null }
+                VSpace(20.dp)
+            }
             Area.forNotification(n.kind, isLead)?.let { area ->
                 PrimaryButton(stringResource(R.string.open_area, stringResource(area.title)), {
                     open = null
@@ -151,6 +168,59 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
     }
 }
 
+/** Antworten: passende kurze Sätze, freies Feld und auf Wunsch eine Wirkung wie in Nachrichten. Gleich wie `NoteReplySheet` auf dem iPhone. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NoteReply(vm: MainViewModel, n: AppNotification, onSent: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var text by rememberSaveable(n.id) { mutableStateOf("") }
+    var effect by rememberSaveable(n.id) { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    val kind = n.kind.orEmpty()
+    val quick = when {
+        listOf("assignment", "plan.release", "cover").any(kind::startsWith) -> listOf(R.string.nr_fits, R.string.nr_cant)
+        kind in setOf("task.done", "shift.done", "room.done") -> listOf(R.string.nr_great, R.string.nr_well)
+        else -> listOf(R.string.nr_thanks, R.string.nr_okay, R.string.nr_soon)
+    }
+    if (text.isEmpty()) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            quick.forEach { q ->
+                val s = stringResource(q)
+                Pill(s, false) { text = s }
+            }
+        }
+        VSpace(10.dp)
+    }
+    SchiftaField(text, { text = it.take(2000) }, stringResource(R.string.nr_answer), singleLine = false)
+    if (text.isNotBlank()) {
+        VSpace(10.dp)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("wumms" to R.string.nr_wumms, "laut" to R.string.nr_laut, "sanft" to R.string.nr_sanft, "konfetti" to R.string.nr_konfetti).forEach { (id, label) ->
+                Pill(stringResource(label), effect == id) { effect = if (effect == id) "" else id }
+            }
+        }
+        VSpace(14.dp)
+        PrimaryButton(stringResource(R.string.nr_send), {
+            if (!busy) {
+                busy = true
+                scope.launch {
+                    if (vm.replyToNote(n, text.trim(), effect.ifEmpty { null })) onSent()
+                    busy = false
+                }
+            }
+        })
+    }
+}
+
+@Composable
+private fun Pill(text: String, on: Boolean, onClick: () -> Unit) {
+    val c = Schifta.colors
+    Box(
+        Modifier.clip(CircleShape).background(if (on) c.accent else c.fill).selectable(selected = on, role = Role.Button, onClick = onClick).heightIn(min = 44.dp).padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(text, style = MaterialTheme.typography.titleSmall, color = if (on) Color.White else c.ink, maxLines = 1) }
+}
+
 @Composable
 private fun NotificationRow(pack: List<AppNotification>, locale: Locale, onClick: () -> Unit) {
     val c = Schifta.colors
@@ -160,9 +230,8 @@ private fun NotificationRow(pack: List<AppNotification>, locale: Locale, onClick
     SoftCard(onClick = onClick, padding = PaddingValues(16.dp)) {
         Row(verticalAlignment = Alignment.Top) {
             val icon = face(n.kind)
-            Box(Modifier.size(44.dp).alpha(if (unread) 1f else 0.55f).clip(RoundedCornerShape(14.dp)).background(c.fill), contentAlignment = Alignment.Center) {
-                Icon(painterResource(icon), contentDescription = null, tint = c.ink, modifier = Modifier.size(24.dp))
-            }
+            // Das Zeichen steht frei, ohne Kachel dahinter (Stefan, 26.12.2026, 23:03).
+            Icon(painterResource(icon), contentDescription = null, tint = c.ink, modifier = Modifier.padding(top = 1.dp).size(24.dp).alpha(if (unread) 1f else 0.55f))
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 n.level?.let { LevelTag(it) }

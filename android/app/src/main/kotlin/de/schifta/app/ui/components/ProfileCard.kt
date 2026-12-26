@@ -66,7 +66,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val Navy = Color(0xFF0A132A)
+private val Navy = Color(0xFF141518)
 
 /**
  * Profilkarte (Stefan, 17.12.2026): so sieht jedes Profil aus, Mitarbeit wie Leitung. Das Foto füllt die Karte,
@@ -101,7 +101,7 @@ fun ProfileCard(
             .widthIn(max = 440.dp)
             .aspectRatio(0.8f)
             .clip(RoundedCornerShape(26.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF0A132A), Color(0xFF2C4A6E), Color(0xFF3F6FAE)))),
+            .background(Brush.linearGradient(listOf(Color(0xFF141518), Color(0xFF2F7FD6), Color(0xFF4B9BF0)))),
     ) {
         val bitmap = picture
         val tone = card?.tone?.toLongOrNull(16)
@@ -138,7 +138,7 @@ fun ProfileCard(
                 Text(shown, color = Color.White, fontSize = 27.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 if (lead) {
                     Spacer(Modifier.width(7.dp))
-                    Box(Modifier.size(20.dp).clip(CircleShape).background(Color(0xFF3F6FAE)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(20.dp).clip(CircleShape).background(Color(0xFF4B9BF0)), contentAlignment = Alignment.Center) {
                         Text("✓", color = Color.White, fontSize = 13.sp, lineHeight = 13.sp, fontWeight = FontWeight.Black)
                     }
                 }

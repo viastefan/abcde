@@ -6,6 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { AppNotification, NotificationBox } from "@/lib/types";
 import { EmptyState, SkeletonRows } from "./UiStates";
 import Sheet from "./Sheet";
+import NoteReply from "./NoteReply";
 import { useT } from "@/lib/i18n/client";
 
 /**
@@ -376,20 +377,20 @@ export default function InboxView() {
       void act(n, a);
     };
     return (
-      <div className="flex flex-wrap gap-2">
+      <div className="nb-acts">
         {box === "inbox" && (
-          <ActBtn onClick={() => run(n.readAt ? "unread" : "read")} icon={<circle cx="12" cy="12" r="4.5" />}>
-            {n.readAt ? tr("inbox.markUnread") : tr("inbox.markRead")}
+          <ActBtn onClick={() => run(n.readAt ? "unread" : "read")} icon={n.readAt ? <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" /></> : <><circle cx="12" cy="12" r="8.5" /><path d="M8.4 12.3l2.5 2.5 4.8-5.2" /></>}>
+            {tr(n.readAt ? "ia.unread" : "ia.read")}
           </ActBtn>
         )}
         {box === "inbox" && (
-          <ActBtn onClick={() => run(n.level ? "normal" : "important")} icon={<path d="M12 5v9M12 18.5v.5" />}>
-            {tr(n.level ? "inbox.markNormal" : "inbox.markImportant")}
+          <ActBtn onClick={() => run(n.level ? "normal" : "important")} icon={<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.8v5M12 16v.2" /></>}>
+            {tr(n.level ? "ia.normal" : "ia.important")}
           </ActBtn>
         )}
         {box === "inbox" && (
           <ActBtn onClick={() => run("archive")} icon={<path d="M4 7h16M5 7l1 12h12l1-12M9.5 11.5h5" />}>
-            {tr("inbox.archive")}
+            {tr("ia.archive")}
           </ActBtn>
         )}
         {box === "archive" && (
@@ -402,7 +403,7 @@ export default function InboxView() {
             {tr("common.delete")}
           </ActBtn>
         ) : (
-          <ActBtn strong onClick={() => run("restore")} icon={<path d="M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-2" />}>
+          <ActBtn onClick={() => run("restore")} icon={<path d="M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-2" />}>
             {tr("inbox.restore")}
           </ActBtn>
         )}
@@ -446,9 +447,10 @@ export default function InboxView() {
           {tr("agr.sign")}
         </button>
       )}
+      {box !== "trash" && n.replyTo && <NoteReply key={n.id} note={n} onSent={() => window.setTimeout(() => void load(box), 1500)} />}
       {n.kind === "chat.message" && (
-        <button type="button" className="sd-main mt-6" onClick={() => { setDetailOpen(false); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "chat" } })); }}>
-          {tr("chat.answer")}
+        <button type="button" className={n.replyTo ? "nr-open" : "sd-main mt-6"} onClick={() => { setDetailOpen(false); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "chat" } })); }}>
+          {tr(n.replyTo ? "nr.open" : "chat.answer")}
         </button>
       )}
     </>
@@ -580,24 +582,20 @@ export default function InboxView() {
 function ActBtn({
   onClick,
   icon,
-  strong,
   children,
 }: {
   onClick: () => void;
   icon?: React.ReactNode;
-  strong?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`inbox-act inline-flex h-10 items-center gap-2 rounded-full px-4 text-[15px] font-semibold ${
-        strong ? "bg-ink text-paper" : "bg-fill text-ink"
-      }`}
+      className="nb-act"
     >
       {icon && (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           {icon}
         </svg>
       )}

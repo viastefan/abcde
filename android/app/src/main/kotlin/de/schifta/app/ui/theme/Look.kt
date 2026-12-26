@@ -56,7 +56,7 @@ enum class Spark(private val light: Color, private val dark: Color) {
     PINK(Color(0xFFCB3E8B), Color(0xFFDC7FB0)),
     VIOLET(Color(0xFF7A63D1), Color(0xFFA594E3)),
     TEAL(Color(0xFF2C8C99), Color(0xFF6BB8C2)),
-    SLATE(Color(0xFF3F6FAE), Color(0xFF91ADD8)),
+    SLATE(Color(0xFF4B9BF0), Color(0xFF6BAEF5)),
     ;
 
     val color: Color
@@ -73,7 +73,7 @@ object PageTone {
     val contracts = Color(0xFF7A63D1)
     val ideas = Color(0xFFD9622B)
     val live = Color(0xFF2FA36B)
-    val slate = Color(0xFF3F6FAE)
+    val slate = Color(0xFF4B9BF0)
 }
 
 /** „Live" ist überall dasselbe Grün (Stefan, 26.12.2026, 13:15). */
@@ -115,19 +115,19 @@ fun SunkIcon(icon: Int, size: Dp, modifier: Modifier = Modifier) {
     }
 }
 
-/** Dasselbe Zeichen oben rechts, zu 20 % über den Rand hinaus; die Karte schneidet es ab (26.12.2026, 22:19). */
+/** Dasselbe Zeichen oben rechts, zu einem Viertel über den Rand hinaus; die Karte schneidet es ab (26.12.2026, 22:58). */
 @Composable
-fun SunkMark(icon: Int, size: Dp, modifier: Modifier = Modifier) = SunkIcon(icon, size, modifier.offset(x = size * 0.2f, y = size * -0.2f))
+fun SunkMark(icon: Int, size: Dp, modifier: Modifier = Modifier) = SunkIcon(icon, size, modifier.offset(x = size * 0.25f, y = size * -0.25f))
 
 /** Zeichnet eine Form geprägt: Grundton des Schattens, darüber dieselbe Form in Stufen nach unten versetzt und immer heller. */
 private fun DrawScope.pressed(dark: Boolean, art: DrawScope.(Color) -> Unit) {
     val d = (size.minDimension / 46f).coerceAtLeast(1.dp.toPx())
-    translate(0f, d * 0.8f) { art(if (dark) Color(0xFF22304C) else Color.White) }
+    translate(0f, d * 0.8f) { art(if (dark) Color(0xFF2A2D32) else Color.White) }
     val box = Rect(Offset(-size.width * 0.2f, -size.height * 0.2f), Size(size.width * 1.4f, size.height * 1.4f))
     drawIntoCanvas { canvas ->
         canvas.saveLayer(box, Paint())
-        art(if (dark) Color(0xFF070C17) else Color(0xFFCBCCCF))
-        val steps = if (dark) listOf(Color(0xFF0A111F), Color(0xFF0E1727), Color(0xFF131D31), Color(0xFF17223A)) else listOf(Color(0xFFDCDDDF), Color(0xFFE8E9EA), Color(0xFFF2F2F3), Color(0xFFFAFAFA))
+        art(if (dark) Color(0xFF08090B) else Color(0xFFCBCCCF))
+        val steps = if (dark) listOf(Color(0xFF0B0D0F), Color(0xFF0F1114), Color(0xFF121417), Color(0xFF16181C)) else listOf(Color(0xFFDCDDDF), Color(0xFFE8E9EA), Color(0xFFF2F2F3), Color(0xFFFAFAFA))
         steps.forEachIndexed { i, tone ->
             canvas.saveLayer(box, Paint().apply { blendMode = BlendMode.SrcAtop })
             translate(d * 0.12f * (i + 1), d * 0.55f * (i + 1)) { art(tone) }

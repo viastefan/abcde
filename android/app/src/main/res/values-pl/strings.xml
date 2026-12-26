@@ -553,4 +553,23 @@
     <string name="dots_min">%d minut</string>
     <string name="dots_hour">1 godzina</string>
     <string name="dots_hours">%d godz.</string>
+    <string name="rooms_more">i jeszcze %d</string>
+    <string name="nr_sent">Wysłano</string>
+    <string name="nr_send">Wyślij</string>
+    <string name="nr_open">Otwórz rozmowę</string>
+    <string name="nr_effect">Z efektem</string>
+    <string name="nr_wumms">Bum</string>
+    <string name="nr_laut">Głośno</string>
+    <string name="nr_sanft">Łagodnie</string>
+    <string name="nr_konfetti">Konfetti</string>
+    <string name="nr_fits">Pasuje, dziękuję!</string>
+    <string name="nr_cant">Niestety to niemożliwe.</string>
+    <string name="nr_great">Super, dziękuję!</string>
+    <string name="nr_well">Wszystko poszło dobrze?</string>
+    <string name="nr_thanks">Dziękuję!</string>
+    <string name="nr_okay">W porządku.</string>
+    <string name="nr_soon">Zaraz się odezwę.</string>
+    <string name="task_shoot">Zrób zdjęcie i oddaj</string>
+    <string name="task_need_photo">Do oddania potrzebne jest zdjęcie.</string>
+    <string name="nr_answer">Odpowiedz</string>
 </resources>

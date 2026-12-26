@@ -17,7 +17,7 @@ struct ShiftLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ShiftActivity.self) { ctx in
             LockCard(attributes: ctx.attributes, state: ctx.state, late: ctx.isStale)
-                .activityBackgroundTint(Color(0x0A132A).opacity(0.82))
+                .activityBackgroundTint(Color(0x0D0F11).opacity(0.82))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { ctx in
             DynamicIsland {

@@ -66,6 +66,8 @@ function QuickTaskSheet({ open, onClose, presetSite, presetEmail, presetTitle }:
   const [areas, setAreas] = useState<string[]>([]);
   const [custom, setCustom] = useState("");
   const [note, setNote] = useState("");
+  /** Abgeben geht nur mit Foto (Stefan, 26.12.2026, 22:48). */
+  const [proof, setProof] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -141,6 +143,7 @@ function QuickTaskSheet({ open, onClose, presetSite, presetEmail, presetTitle }:
         dueTime: due || undefined,
         note: note.trim() || undefined,
         siteName: site || undefined,
+        needsPhoto: proof || undefined,
         areas: chosenAreas.map((label) => ({ label, icon: suggestTaskIcon(iconLabel(label)) })),
       }),
     }).catch(() => null);
@@ -306,6 +309,9 @@ function QuickTaskSheet({ open, onClose, presetSite, presetEmail, presetTitle }:
             </button>
           )}
 
+          {forOther && (
+            <button type="button" className="qt-proof" role="switch" aria-checked={proof} onClick={() => setProof(!proof)}><span>{tr("fin.askPhoto")}</span><i aria-hidden /></button>
+          )}
           {summary && <p className="qt-sum">{summary}</p>}
           {error && <p className="mt-3 text-[14px] font-semibold text-danger">{error}</p>}
           <button type="button" onClick={create} disabled={!title.trim() || busy} className="qt-go">

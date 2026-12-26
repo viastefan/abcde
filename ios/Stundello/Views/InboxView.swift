@@ -39,6 +39,7 @@ struct InboxView: View {
     @State private var items: [AppNotification] = []
     @State private var loaded = false
     @State private var asking = false
+    @State private var replying: AppNotification?
     /// In einem eigenen Fenster geöffnet: dann steht oben links der Weg zurück (Stefan, 26.12.2026, 17:13).
     var closes = false
     @Environment(\.dismiss) private var dismiss
@@ -78,17 +79,16 @@ struct InboxView: View {
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 6, leading: Metrics.pagePadding, bottom: 6, trailing: Metrics.pagePadding))
-                    // Nach rechts das Gute: antworten oder hingehen. Entschieden wird auf „Heute" oder auf der Seite selbst.
                     .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                        Button {
-                            if pack.fresh > 0 { change("read", pack.all) }
-                            state.open(pack.first)
-                            if closes { dismiss() }
-                        } label: {
-                            let reply = pack.first.kind == "chat.message"
-                            Label(reply ? T("Antworten") : T("Ansehen"), systemImage: reply ? "arrowshape.turn.up.left.fill" : "arrow.right")
+                        if pack.first.replyTo != nil { Button { replying = pack.first } label: { Label(T("Antworten"), systemImage: "arrowshape.turn.up.left.fill") }.tint(Palette.calm) }
+                        else {
+                            Button {
+                                if pack.fresh > 0 { change("read", pack.all) }
+                                state.open(pack.first)
+                                if closes { dismiss() }
+                            } label: { Label(T("Ansehen"), systemImage: "arrow.right") }
+                            .tint(Palette.calm)
                         }
-                        .tint(Palette.action)
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button {
@@ -123,6 +123,12 @@ struct InboxView: View {
         } message: { Text(unreadCount == 1 ? T("1 Nachricht ist noch ungelesen.") : T("%d Nachrichten sind noch ungelesen.", unreadCount)) }
         .refreshable { await load() }
         .task { await load() }
+        .sheet(item: $replying) { n in
+            NoteReplySheet(note: n, to: n.replyTo ?? "") {
+                for i in items.indices where items[i].id == n.id { items[i].repliedAt = "jetzt"; if items[i].readAt == nil { items[i].readAt = "gelesen"; state.inboxUnread = max(0, state.inboxUnread - 1) } }
+            }
+            .environmentObject(state).presentationDetents([.medium, .large]).schiftaSheet()
+        }
     }
 
     /// „1 dringend, 2 wichtig" im Kopf, solange davon etwas ungelesen ist.
@@ -191,11 +197,20 @@ struct InboxView: View {
                 if let body = item.body, !body.isEmpty {
                     Text(body).font(.pt(15, .medium)).foregroundStyle(Palette.soft).multilineTextAlignment(.leading).lineLimit(3)
                 }
+                // Antworten geht direkt von hier, an die Person, um die es geht (Stefan, 26.12.2026, 22:52).
+                if item.replyTo != nil {
+                    Button { Haptics.tap(); replying = item } label: {
+                        Text(item.repliedAt == nil ? T("Antworten") : T("Beantwortet")).font(.pt(15, .semibold)).foregroundStyle(item.repliedAt == nil ? Palette.ink : Palette.soft)
+                            .padding(.horizontal, 14).frame(height: 34).background(Palette.fill, in: Capsule()).contentShape(Capsule())
+                    }
+                    .buttonStyle(PressStyle()).padding(.top, 9)
+                }
             }
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
         .cardGround(26)
         .contextMenu {
+            if item.replyTo != nil { Button { replying = item } label: { Label(T("Antworten"), systemImage: "arrowshape.turn.up.left") } }
             if fresh > 0 {
                 Button {
                     change("read", pack.all)

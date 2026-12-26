@@ -200,7 +200,7 @@ fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 48.dp, photo:
     }
     Box(
         // Immer ein zartes Grau, auch auf weißen Karten zu sehen (wie auf dem iPhone, 26.12.2026, 13:27).
-        modifier = modifier.size(size).clip(CircleShape).background(if (c.isDark) Color(0xFF2A3650) else Color(0xFFE9EBEE)),
+        modifier = modifier.size(size).clip(CircleShape).background(if (c.isDark) Color(0xFF2C3036) else Color(0xFFE9EBEE)),
         contentAlignment = Alignment.Center,
     ) {
         Text(

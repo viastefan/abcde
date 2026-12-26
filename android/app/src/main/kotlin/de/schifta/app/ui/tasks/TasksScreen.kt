@@ -45,6 +45,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.schifta.app.ui.home.PrioTag
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import de.schifta.app.ui.Intents
+import de.schifta.app.ui.UiText
 import de.schifta.app.R
 import de.schifta.app.core.Fmt
 import de.schifta.app.core.Task
@@ -233,6 +239,9 @@ private fun Handover(vm: MainViewModel, isLead: Boolean, task: Task) {
     var stars by rememberSaveable(task.id) { mutableStateOf(0) }
     var text by rememberSaveable(task.id) { mutableStateOf("") }
     val review = task.review
+    val context = LocalContext.current
+    var shot by rememberSaveable(task.id) { mutableStateOf<String?>(null) }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) shot?.let { vm.finishWithPhoto(task, Uri.parse(it)) } }
 
     // Die Person erfährt, dass ihre Abgabe gesehen wurde.
     LaunchedEffect(task.id, task.finishedAt) {
@@ -284,6 +293,17 @@ private fun Handover(vm: MainViewModel, isLead: Boolean, task: Task) {
                 } else {
                     QuietButton(stringResource(R.string.task_take_back), { ask = "withdraw" }, Modifier.fillMaxWidth())
                 }
+            }
+            // Foto-Pflicht: der Knopf öffnet gleich die Kamera, mit dem Foto ist abgegeben (Stefan, 26.12.2026, 22:48).
+            !isLead && task.photoMissing -> {
+                Text(stringResource(R.string.task_need_photo), style = MaterialTheme.typography.bodyMedium, color = c.soft)
+                PrimaryButton(stringResource(R.string.task_shoot), {
+                    runCatching {
+                        val uri = Intents.uriFor(context, vm.cameraFile())
+                        shot = uri.toString()
+                        camera.launch(uri)
+                    }.onFailure { vm.say(UiText.Res(R.string.error_generic)) }
+                })
             }
             task.areas.isNotEmpty() -> PrimaryButton(
                 stringResource(if (task.isComplete) R.string.task_give else R.string.task_all_give),

@@ -189,7 +189,7 @@ private fun Head(text: String, look: Look, onLook: (Look) -> Unit, onToday: (() 
             }
             DropdownMenu(
                 expanded = open, onDismissRequest = { open = false }, shape = RoundedCornerShape(24.dp),
-                containerColor = if (c.isDark) Color(0xFF101828) else c.card, tonalElevation = 0.dp, shadowElevation = 14.dp,
+                containerColor = if (c.isDark) Color(0xFF121417) else c.card, tonalElevation = 0.dp, shadowElevation = 14.dp,
             ) {
                 Look.entries.forEach { l ->
                     DropdownMenuItem(

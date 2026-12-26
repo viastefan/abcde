@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import { taskStage, type Task } from "@/lib/types";
+import { photoMissing } from "@/lib/task-photo";
+import { downscale } from "@/lib/photo";
 
 /**
  * Abgabe und Abnahme (26.12.2026): die Person gibt ab, die Leitung nimmt mit Sternen ab oder gibt mit Grund zurück.
@@ -10,7 +12,7 @@ import { taskStage, type Task } from "@/lib/types";
  */
 export function TaskHandover({ task, isLead, isMine, open, busy, fresh, told, onFinish, send, time }: {
   task: Task; isLead: boolean; isMine: boolean; open: number; busy: boolean; fresh: boolean; told: boolean;
-  onFinish: () => Promise<void> | void; send: (body: Record<string, unknown>) => Promise<boolean>; time: (iso: string) => string;
+  onFinish: (photo?: string) => Promise<void> | void; send: (body: Record<string, unknown>) => Promise<boolean>; time: (iso: string) => string;
 }) {
   const { t } = useT();
   const stage = taskStage(task);
@@ -20,6 +22,9 @@ export function TaskHandover({ task, isLead, isMine, open, busy, fresh, told, on
   const [text, setText] = useState("");
   const [areas, setAreas] = useState<string[]>([]);
   const seen = useRef("");
+  /** Foto-Pflicht: „Abgeben" öffnet gleich die Kamera, das Bild geht mit der Abgabe raus. */
+  const cam = useRef<HTMLInputElement>(null);
+  const needs = !isLead && photoMissing(task);
 
   // Öffnet die Leitung eine abgegebene Aufgabe, erfährt die Person „gesehen".
   useEffect(() => {
@@ -97,9 +102,14 @@ export function TaskHandover({ task, isLead, isMine, open, busy, fresh, told, on
       {ask === "finish" ? (
         <Ask title={t("fin.giveAsk")} text={[open > 0 ? t("fin.openText", { n: open }) : "", t(isLead ? "fin.giveLead" : "fin.giveText")].filter(Boolean).join(" ")} yes={t(open > 0 ? "fin.allGive" : "fin.give")} no={t("fin.cancel")} busy={busy} onYes={() => { setAsk(""); void onFinish(); }} onNo={() => setAsk("")} />
       ) : (
-        <button type="button" className="td-finish press" disabled={busy} onClick={() => setAsk("finish")}>
-          {busy ? t("task.sending") : open === 0 ? t("fin.give") : t("fin.all", { n: open })}
+        <>
+        {task.needsPhoto && <p className="th-foto">{t(photoMissing(task) ? "fin.needPhoto" : "fin.hasPhoto")}</p>}
+        <input ref={cam} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void downscale(f, 1600).then((p) => onFinish(p)).catch(() => undefined); }} />
+        <button type="button" className="td-finish press" disabled={busy} onClick={() => (needs ? cam.current?.click() : setAsk("finish"))}>
+          {busy ? t("task.sending") : needs ? t("fin.shoot") : open === 0 ? t("fin.give") : t("fin.all", { n: open })}
         </button>
+        {isLead && <button type="button" className="th-k" disabled={busy} onClick={() => void send({ action: "update", needsPhoto: !task.needsPhoto })}>{t(task.needsPhoto ? "fin.noPhoto" : "fin.askPhoto")}</button>}
+        </>
       )}
     </section>
   );

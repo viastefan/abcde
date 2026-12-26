@@ -541,4 +541,23 @@
     <string name="dots_min">%d minutes</string>
     <string name="dots_hour">1 hour</string>
     <string name="dots_hours">%d hours</string>
+    <string name="rooms_more">and %d more</string>
+    <string name="nr_sent">Sent</string>
+    <string name="nr_send">Send</string>
+    <string name="nr_open">Open conversation</string>
+    <string name="nr_effect">With effect</string>
+    <string name="nr_wumms">Slam</string>
+    <string name="nr_laut">Loud</string>
+    <string name="nr_sanft">Gentle</string>
+    <string name="nr_konfetti">Confetti</string>
+    <string name="nr_fits">Works for me, thanks!</string>
+    <string name="nr_cant">Unfortunately that does not work.</string>
+    <string name="nr_great">Great, thanks!</string>
+    <string name="nr_well">Did everything go well?</string>
+    <string name="nr_thanks">Thanks!</string>
+    <string name="nr_okay">All right.</string>
+    <string name="nr_soon">I will get back to you shortly.</string>
+    <string name="task_shoot">Take photo and hand in</string>
+    <string name="task_need_photo">A photo is needed to hand this in.</string>
+    <string name="nr_answer">Reply</string>
 </resources>

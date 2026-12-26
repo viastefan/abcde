@@ -82,7 +82,7 @@ export default function TasksBoard({
           task={t}
           meta={taskMeta(t, today, { isLead, myEmail, members, t: tr, locale, noAreas: true, hideSite: Boolean(siteFilter), overdueAs })}
           onOpen={() => onOpen(t)}
-          trailing={<>{t.room && !p.complete && <Prio i={t.room.index} size={24} />}{p.total > 1 && <span className={`tb2-n ${p.complete ? "is-on" : ""}`}>{p.done}/{p.total}</span>}</>}
+          trailing={<>{t.room && !p.complete && <Prio i={t.room.index} size={24} />}</>}
         />
       </li>
     );

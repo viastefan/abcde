@@ -127,6 +127,8 @@ struct NewTaskSheet: View {
     @State private var site = ""
     @State private var days = 1
     @State private var note = ""
+    /// Abgeben geht nur mit Foto (Stefan, 26.12.2026, 22:48).
+    @State private var needsPhoto = false
     @State private var busy = false
     @State private var error: String?
     // Mit Aven: Satz sprechen oder schreiben, Aven füllt die Felder darunter aus.
@@ -199,6 +201,15 @@ struct NewTaskSheet: View {
                     FormRow(id: "site", symbol: "building.2.fill", title: T("Objekt"), value: site.isEmpty ? T("Ohne") : site, open: $open) { sitePick }
                 }
                 FormRow(id: "more", symbol: "ellipsis", title: T("Mehr"), value: moreText, open: $open) { morePick }
+                if isLead {
+                    Toggle(isOn: $needsPhoto) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "camera").font(.mark(18, .semibold)).foregroundStyle(Palette.ink).frame(width: 28)
+                            Text(T("Foto verlangen")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                        }
+                    }
+                    .tint(Palette.switchOn).padding(.horizontal, 22).frame(minHeight: 62)
+                }
             }
             }
         }
@@ -315,6 +326,7 @@ struct NewTaskSheet: View {
         let shared = areas
         let people = targets
         let dayCount = days
+        let proof = needsPhoto && isLead
         Task {
             var made = 0
             do {
@@ -330,6 +342,7 @@ struct NewTaskSheet: View {
                             if !person.isEmpty { body["forEmail"] = person }
                             if !site.isEmpty { body["siteName"] = site }
                             if !n.isEmpty { body["note"] = n }
+                            if proof { body["needsPhoto"] = true }
                             _ = try await state.api.raw("POST", "api/tasks", body: body)
                             made += 1
                         }

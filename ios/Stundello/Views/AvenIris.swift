@@ -38,7 +38,7 @@ struct AvenIris: View {
         let p = progress.map { min(1, max(0, $0)) } ?? 1
         ZStack {
             // Ruhiger Verlauf, bis die Kugel gezeichnet ist.
-            Circle().fill(RadialGradient(colors: [.white, Color(hex: 0xF3F5F9), Color(hex: 0xB9C5D8)], center: UnitPoint(x: 0.34, y: 0.28), startRadius: 0, endRadius: size * 0.72)).opacity(on ? 0 : 1)
+            Circle().fill(LinearGradient(colors: [.white, Color(hex: 0xD9EBFE)], startPoint: .top, endPoint: .bottom)).opacity(on ? 0 : 1)
             OrbView(mode: mood.orb, level: level, still: still, dark: scheme == .dark, size: size, kicks: kicks, done: checkAt != nil) { withAnimation(.easeOut(duration: 0.25)) { on = true } }
         }
         .frame(width: size, height: size)
