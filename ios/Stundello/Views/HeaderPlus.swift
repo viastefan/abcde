@@ -8,6 +8,9 @@ struct PlusMenu: View {
     @EnvironmentObject private var state: AppState
     @State private var active: CreateKind?
     @State private var aven = false
+    @State private var panel = false
+    /// Was angetippt wurde. Läuft erst, wenn das Feld zu ist, sonst verschluckt iOS das nächste Fenster.
+    @State private var after: (() -> Void)?
 
     /// Nur, was zur Seite gehört (Stefan, 16.12.2026): Im Team keine Aufgabe und kein Objekt, das gibt es auf ihren Seiten.
     private var order: [CreateKind] {
@@ -36,16 +39,7 @@ struct PlusMenu: View {
         if state.lens == .admin, state.selectedTab == 2 {
             siteMenu
         } else if state.lens != .client {
-            // Das Menü des Systems statt eines Blatts von unten (Stefan, 16.12.2026, 15:07 Uhr).
-            Menu {
-                Button { state.avenDraft = nil; aven = true } label: { avenLabel(T("Mit Nello besprechen")) }
-                // Ohne Trennstrich (Stefan, 25.12.2026).
-                ForEach(order) { entry($0) }
-            } label: {
-                HeadIcon("plus")
-            }
-            .menuOrder(.fixed)
-            .accessibilityLabel(T("Neu"))
+            opener { PlusPanel(nello: T("Mit Nello besprechen"), hint: T("Sag, was ansteht. Nello trägt es ein."), groups: [("", order.map(tile))], pick: pick) { state.avenDraft = nil; aven = true } }
             // Aven immer als ganze Seite, egal woher.
             .fullScreenCover(isPresented: $aven) { AvenAskSheet().environmentObject(state).preferredColorScheme(state.theme.scheme) }
             .sheet(item: $active) { kind in
@@ -64,43 +58,45 @@ struct PlusMenu: View {
         }
     }
 
-    /// Vor Aven steht immer ihre echte Iris, kein Symbol.
-    private func avenLabel(_ title: String) -> some View {
-        Label { Text(title) } icon: { Image("AvenMenu").renderingMode(.original) }
-    }
-
-    private func entry(_ k: CreateKind) -> some View {
-        Button { go(k) } label: {
-            switch k {
-            case .task: Label(T("Aufgabe"), systemImage: "checklist")
-            case .plan: Label(T("Einsatz planen"), systemImage: "calendar.badge.plus")
-            case .site: Label(T("Neues Objekt"), systemImage: "building.2")
-            case .invite: Label(T("Mitarbeiter einladen"), systemImage: "person.badge.plus")
-            case .absence: Label(T("Abwesenheit"), systemImage: "airplane")
-            case .material: Label(T("Material"), systemImage: "shippingbox")
-            case .message: Label(T("Nachricht"), systemImage: "bubble.left")
-            case .ai: avenLabel(T("Nello"))
+    /// Das Plus öffnet ein Glas-Feld mit Kacheln wie im Schnellzugriff statt der Liste des Systems (Stefan, 26.12.2026, 12:33).
+    private func opener<P: View>(@ViewBuilder _ content: @escaping () -> P) -> some View {
+        Button { Haptics.tap(); panel = true } label: { HeadIcon("plus").rotationEffect(.degrees(panel ? 45 : 0)).animation(.spring(response: 0.35, dampingFraction: 0.7), value: panel) }
+            .buttonStyle(.plain).accessibilityLabel(T("Neu"))
+            .popover(isPresented: $panel, attachmentAnchor: .rect(.bounds), arrowEdge: .top) {
+                content()
+                    .environmentObject(state)
+                    .presentationCompactAdaptation(.popover)
+                    .onDisappear { let run = after; after = nil; run?() }
             }
+    }
+    private func pick(_ run: @escaping () -> Void) { Haptics.tap(); after = run; panel = false }
+
+    private func tile(_ k: CreateKind) -> PlusPanel.Tile {
+        let run = { go(k) }
+        switch k {
+        case .task: return .init("checklist", T("Aufgabe"), Spark.pink, run)
+        case .plan: return .init("calendar.badge.plus", T("Einsatz planen"), Spark.blue, run)
+        case .site: return .init("building.2", T("Neues Objekt"), Spark.amber, run)
+        case .invite: return .init("person.badge.plus", T("Einladen"), Spark.teal, run)
+        case .absence: return .init("airplane", T("Abwesenheit"), Spark.blue, run)
+        case .material: return .init("shippingbox", T("Material"), Spark.teal, run)
+        case .message: return .init("bubble.left", T("Nachricht"), Spark.violet, run)
+        case .ai: return .init("bubble.left", T("Nello"), Spark.slate, run)
         }
     }
 
-    /// Auf „Objekte": das Menü des Systems (ab iOS 26 Liquid Glass), nur mit dem, was Objekte betrifft (Stefan, 16.12.2026).
+    /// Auf „Objekte" nur, was Objekte betrifft (Stefan, 16.12.2026).
     private var siteMenu: some View {
-        Menu {
-            Button { state.noteTarget = .site } label: { Label(T("Neues Objekt"), systemImage: "building.2") }
-            Button { state.noteTarget = .siteAven } label: { avenLabel(T("Mit Nello anlegen")) }
-            Section(T("Importieren")) {
-                Button { state.noteTarget = .importSites } label: { Label(T("Aus anderer App oder Excel"), systemImage: "square.and.arrow.down") }
-                Button { state.noteTarget = .connectors } label: { Label(T("Über Claude oder ChatGPT"), systemImage: "link") }
-            }
-            if !state.sites.isEmpty {
-                Button { state.noteTarget = .task } label: { Label(T("Aufgabe am Objekt"), systemImage: "checklist") }
-                Button { state.noteTarget = .inspections } label: { Label(T("Kontrollen"), systemImage: "checkmark.seal") }
-            }
-        } label: {
-            HeadIcon("plus")
+        var own: [PlusPanel.Tile] = [.init("building.2", T("Neues Objekt"), Spark.amber) { state.noteTarget = .site }]
+        if !state.sites.isEmpty {
+            own.append(.init("checklist", T("Aufgabe"), Spark.pink) { state.noteTarget = .task })
+            own.append(.init("checkmark.seal", T("Kontrollen"), Spark.teal) { state.noteTarget = .inspections })
         }
-        .accessibilityLabel(T("Neu"))
+        let take: [PlusPanel.Tile] = [
+            .init("square.and.arrow.down", T("App oder Excel"), Spark.blue) { state.noteTarget = .importSites },
+            .init("link", T("Claude, ChatGPT"), Spark.violet) { state.noteTarget = .connectors },
+        ]
+        return opener { PlusPanel(nello: T("Mit Nello anlegen"), hint: T("Ein Satz oder ein Foto genügt."), groups: [("", own), (T("Übernehmen aus"), take)], pick: pick) { state.noteTarget = .siteAven } }
     }
 
     private func go(_ k: CreateKind) {
@@ -109,6 +105,90 @@ struct PlusMenu: View {
         case .message: state.openChat()
         case .ai: aven = true
         default: active = k
+        }
+    }
+}
+
+/// Das Feld unter dem Plus: oben Nello als breite Taste, darunter farbige Strichzeichen in Kacheln.
+struct PlusPanel: View {
+    struct Tile: Identifiable {
+        let id = UUID(); let symbol: String; let title: String; let tone: Color; let run: () -> Void
+        init(_ symbol: String, _ title: String, _ tone: Color, _ run: @escaping () -> Void) { self.symbol = symbol; self.title = title; self.tone = tone; self.run = run }
+    }
+    let nello: String
+    let hint: String
+    let groups: [(String, [Tile])]
+    let pick: (@escaping () -> Void) -> Void
+    let talk: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var calm
+    @State private var shown = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button { pick(talk) } label: {
+                HStack(spacing: 12) {
+                    AvenIris(size: 38).allowsHitTesting(false).frame(width: 40, height: 40)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(nello).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                        Text(hint).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 12).frame(minHeight: 66)
+                .background(Palette.action.opacity(0.13), in: RoundedRectangle(cornerRadius: 20, style: .continuous)).contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle()).modifier(Rise(on: shown || calm, step: 0))
+            ForEach(Array(groups.enumerated()), id: \.offset) { g, group in
+                if !group.0.isEmpty { Text(group.0).sectionHead().padding(.leading, 6).padding(.top, 8) }
+                grid(group.1, from: 1 + g * 3)
+            }
+        }
+        .padding(12)
+        .frame(width: 316)
+        .onAppear { withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { shown = true } }
+    }
+
+    /// Zwei nebeneinander; bleibt eine übrig, geht sie über die ganze Breite.
+    private func grid(_ tiles: [Tile], from: Int) -> some View {
+        VStack(spacing: 8) {
+            ForEach(Array(stride(from: 0, to: tiles.count, by: 2)), id: \.self) { i in
+                HStack(spacing: 8) {
+                    cell(tiles[i], wide: i + 1 == tiles.count)
+                    if i + 1 < tiles.count { cell(tiles[i + 1], wide: false) }
+                }
+                .modifier(Rise(on: shown || calm, step: from + i / 2))
+            }
+        }
+    }
+
+    private func cell(_ t: Tile, wide: Bool) -> some View {
+        Button { pick(t.run) } label: {
+            Group {
+                if wide {
+                    HStack(spacing: 12) {
+                        Image(systemName: t.symbol).font(.mark(20, .regular)).foregroundStyle(t.tone).frame(width: 28)
+                        Text(t.title).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 14).frame(minHeight: 54)
+                } else {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Image(systemName: t.symbol).font(.mark(20, .regular)).foregroundStyle(t.tone).frame(height: 24)
+                        Spacer(minLength: 8)
+                        Text(t.title).font(.pt(15, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    .padding(13).frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)
+                }
+            }
+            .background(Palette.ink.opacity(0.05), in: RoundedRectangle(cornerRadius: 20, style: .continuous)).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    private struct Rise: ViewModifier {
+        let on: Bool, step: Int
+        func body(content: Content) -> some View {
+            content.opacity(on ? 1 : 0).offset(y: on ? 0 : 10).animation(.spring(response: 0.4, dampingFraction: 0.82).delay(Double(step) * 0.035), value: on)
         }
     }
 }
