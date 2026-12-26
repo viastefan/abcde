@@ -149,7 +149,7 @@ struct TaskDetailView: View {
         } else {
             Button { finish(task) } label: {
                 Group {
-                    if finishing { ProgressView().tint(Palette.paper) } else {
+                    if finishing { ProgressView().tint(Palette.keyGlyph) } else {
                         Text(task.isComplete ? T("Abschließen und weitergeben") : T("Alles abschließen, %d offen", task.totalCount - task.doneCount)).font(.pt(18, .bold))
                     }
                 }
