@@ -9,7 +9,6 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   .site-burger[aria-expanded="true"],
   .kf-senden,
   .site-scope .fq-item.is-auf > button i,
-  .bt-push-logo,
   .bk-knopf,
   .shift-chip.is-on,
   :is(button, a)[class~="bg-primary"],
@@ -190,7 +189,6 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   .site-burger[aria-expanded="true"],
   .kf-senden,
   .site-scope .fq-item.is-auf > button i,
-  .bt-push-logo,
   .bk-knopf,
   .shift-chip.is-on,
   :is(button, a)[class~="bg-primary"],
@@ -395,3 +393,18 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .hub-rail [aria-current] b { background: #fff !important; color: #0a132a !important; }
 /* Objektnamen stehen immer in einer Zeile */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) :is(.dc-obj .min-w-0 > b, h3.insp-h) { display: block !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; font-size: clamp(16px, 4.6vw, 20px) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .bt-push-logo { background: url("/icons/icon-192.png") center/cover no-repeat !important; } html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .bt-push-logo > * { display: none !important; }
+
+/* Newsletter mit echten Menschen (26.12.2026) */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .site-scope main .nls-drin ul { gap: 10px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .site-scope main .nls-drin li { display: flex !important; align-items: center !important; gap: 16px !important; padding: 10px !important; border-radius: 12px !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .site-scope main .nls-drin li > img { flex: none; width: 88px; height: 88px; border-radius: 10px; object-fit: cover; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .site-scope main .nls-leute { display: inline-flex; align-items: center; gap: 12px; margin-top: 28px; color: var(--sx-ink) !important; text-decoration: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .site-scope main .nls-leute > span:first-child { display: flex; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .site-scope main .nls-leute img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; box-shadow: 0 0 0 3px var(--color-paper); }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .site-scope main .nls-leute img + img { margin-left: -12px; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .site-scope main .nls-leute b { display: block; font-size: 15px !important; line-height: 20px !important; font-weight: 600 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .site-scope main .nls-leute small { display: block; font-size: 14px !important; line-height: 20px !important; color: var(--sx-mut) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .site-scope main .nls .nl-zeile:focus-within { box-shadow: inset 0 0 0 1px #a9b9c9 !important; }
+@media (max-width: 700px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .site-scope main .nls-drin { padding: 16px !important; } html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .site-scope main .nls-drin li > img { width: 76px; height: 76px; } }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e):not(.dark) .site-scope main .nls-ablauf li { background: #fff !important; box-shadow: 0 0 0 1px #dfe4ea !important; }

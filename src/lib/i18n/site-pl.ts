@@ -700,6 +700,7 @@ export const SITE_PL: Dict = {
   "site.nl.s.spaeter.h": "Spróbuj ponownie za chwilę.",
 
   "site.nl.s.spaeter.p": "Było zbyt wiele wywołań. Za kilka minut znów zadziała.",
+  "site.nl.leute": "Twórcy Stundello",
   "site.nl.drin": "Co jest w środku",
   "site.nl.t1": "Nowości z aplikacji",
   "site.nl.t1d": "Co zmieniło się w Stundello.",

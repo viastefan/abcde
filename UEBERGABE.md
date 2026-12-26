@@ -285,3 +285,9 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Container auf Weiß: #f1f4f7 mit Rand #e1e6ec.
 - Alle App-Bilder und die drei Filme (Bühne, Büro, Reinigung) neu aus der aktuellen Web-App (Demo Petra, 26.12.). Karte in den Bildern ist gezeichnet, keine echte.
 - Deutschland-Flagge in „Wissen" wieder Schwarz-Rot-Gold. Objektnamen in Kontrolle und Schicht-Karte einzeilig. sw.js v452.
+
+## 26.12.2026, 12:45 (Website, lokal, noch nicht auf main)
+- App-Bilder am Handy jetzt aus der NATIVEN iPhone-App (Demo als Leitung, Simulator auf GitHub). Zweig `website-bilder` (nur Aufnahme, nie nach main), Ergebnis in `website-bilder-ablage`. Startargument dort: `-bild NAME`. Umwandlung: Statuszeile bleibt im Rahmen, Kamera-Insel liegt genau unter der des Rahmens (`.iph18-glas img` ohne Abstand).
+- Rechner-Bilder und drei Filme aus der aktuellen Web-App (= Desktop-App). Karte darin gezeichnet.
+- Noch aus der Web-App: die drei Nello-Bilder `media/mockups/ki-*.webp`. „Kontrolle" zeigt am Handy die Aufgaben-Seite, weil die Demo dort leer ist.
+- /newsletter mit Menschen: Stefan und Ramon, drei Fotos statt Zeichen (`public/photos/nl`). sw.js v453.
