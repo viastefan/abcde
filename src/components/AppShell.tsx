@@ -1432,6 +1432,7 @@ export default function AppShell({
     }
     setSettingsOpen(true);
   };
+  const goTabRef = useRef<((t: Tab) => void) | null>(null);
   useEffect(() => {
     const on = (e: Event) => {
       const panel = (e as CustomEvent<unknown>).detail;
@@ -1440,6 +1441,14 @@ export default function AppShell({
     };
     window.addEventListener("schifta:open-settings", on);
     return () => window.removeEventListener("schifta:open-settings", on);
+  }, []);
+
+  // Ein Hinweis aus der Glocke öffnet die Nachrichten, dort stehen Inhalt und Tasten dazu (Stefan, 26.12.2026:
+  // „auf Hinweise kann ich nicht draufklicken").
+  useEffect(() => {
+    const on = () => goTabRef.current?.("inbox");
+    window.addEventListener("schifta:open-inbox", on);
+    return () => window.removeEventListener("schifta:open-inbox", on);
   }, []);
   // Website-Vorschau-Modus (?preview=1, nur eingebettete Demo):
   // Seiten-Scrollen gesperrt — nur der Anfang der App ist zu sehen,
@@ -1781,6 +1790,7 @@ export default function AppShell({
     requestAnimationFrame(() => requestAnimationFrame(() => setNavOpen(false)));
   }
 
+  goTabRef.current = goTab;
   function goTab(want: Tab) {
     // Chat wohnt bei der Leitung im Team (Stefan, 15.12.2026).
     const next: Tab = want === "chat" && isAdmin ? "admin" : want;

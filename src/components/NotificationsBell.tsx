@@ -194,7 +194,11 @@ export default function NotificationsBell({
                 <li key={n.id}>
                   <button
                     type="button"
-                    onClick={() => !n.readAt && void markRead(n.id)}
+                    onClick={() => {
+                      if (!n.readAt) void markRead(n.id);
+                      setOpen(false);
+                      window.dispatchEvent(new CustomEvent("schifta:open-inbox"));
+                    }}
                     className={`flex w-full items-start gap-3 rounded-2xl px-3 py-2.5 text-left transition hover:bg-fill ${n.readAt ? "opacity-70" : ""}`}
                   >
                     <span
