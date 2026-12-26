@@ -8,6 +8,7 @@ import { useT } from "@/lib/i18n/client";
  * Marktplatz als Film (Stefan, 26.12.2026, 18:51: „auf ganze Seite, smoother, am Handy echt scrollen"): fünf Szenen,
  * jede füllt den ganzen Bildschirm und klebt oben (position: sticky). Die nächste schiebt sich beim Scrollen von unten
  * darüber, die vorige weicht leicht nach hinten. Das Schieben macht der Browser selbst, kein Skript: es läuft 1:1 mit dem Finger.
+ * --p läuft über die ganze Szene: Bild und Schrift ziehen immer leicht mit, es steht beim Scrollen nie etwas still.
  * Das Skript führt nur die Bewegung IN der Szene weich nach: --e = wie weit die Szene da ist, --a = wie weit die nächste sie verdeckt.
  * Kopfzeile: html[data-kopf="weiss"], solange eine dunkle Szene darunter steht.
  */
@@ -50,6 +51,7 @@ export default function MarktFilm() {
     const zeichne = (x: number) => {
       szenen.forEach((s, i) => {
         s.style.setProperty("--e", (i ? klemm((x - i * S + H) / H) : 1).toFixed(4));
+        s.style.setProperty("--p", (i < N - 1 ? klemm((x - i * S) / S) : 0).toFixed(4));
         s.style.setProperty("--a", (i < N - 1 ? klemm((x - (i + 1) * S + H) / H) : 0).toFixed(4));
       });
       balken.forEach((b, i) => b.style.setProperty("--b", klemm((x - i * S + H * 0.5) / S).toFixed(3)));
@@ -72,7 +74,7 @@ export default function MarktFilm() {
       if (ist !== soll) raf = requestAnimationFrame(lauf);
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(lauf); };
-    const mass = () => { H = szenen[0].offsetHeight; S = H * 1.4; ist = -el.getBoundingClientRect().top; on(); };
+    const mass = () => { H = szenen[0].offsetHeight; S = H * 1.32; ist = -el.getBoundingClientRect().top; on(); };
     mass();
     window.addEventListener("scroll", on, { passive: true });
     window.addEventListener("resize", mass);

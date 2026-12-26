@@ -44,19 +44,21 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .site-scope main { overflow: visible !important; }
   & .site-scope .mf { position: relative; width: calc(100vw - var(--sbw, 0px)); margin: calc(var(--kopf-h, 72px) * -1) 0 clamp(72px, 9vw, 128px) calc(50% - (100vw - var(--sbw, 0px)) / 2); padding: 0; }
   & .site-scope .mf-buehne { position: relative; }
-  /* Jede Szene klebt oben, 40 % Bildschirm Pause, dann schiebt sich die nächste darüber. lvh: keine Lücke, wenn am Handy die Browserleiste verschwindet. */
-  & .site-scope .mf-s { position: sticky; top: 0; height: 100vh; height: 100lvh; min-height: 560px; margin: 0 0 40vh; margin-bottom: 40lvh; overflow: hidden; --e: 0; --a: 0; border-radius: calc((1 - var(--e)) * 32px) calc((1 - var(--e)) * 32px) 0 0; background: #3f6fae; }
+  /* Jede Szene klebt oben, 32 % Bildschirm Pause, dann schiebt sich die nächste darüber. lvh: keine Lücke, wenn am Handy die Browserleiste verschwindet. */
+  & .site-scope .mf-s { position: sticky; top: 0; height: 100vh; height: 100lvh; min-height: 560px; margin: 0 0 32vh; margin-bottom: 32lvh; overflow: hidden; --e: 0; --a: 0; --p: 0; border-radius: calc((1 - var(--e)) * 32px) calc((1 - var(--e)) * 32px) 0 0; background: #3f6fae; }
   & .site-scope .mf-s0 { --e: 1; } & .site-scope .mf-s4 { margin-bottom: 0; }
   & .site-scope .mf-i { position: absolute; inset: 0; overflow: hidden; transform: translate3d(0, calc(var(--a) * -12%), 0); will-change: transform; background: inherit; }
   & .site-scope .mf-bild { position: absolute; inset: 0; overflow: hidden; }
-  & .site-scope .mf-foto { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none !important; object-fit: cover; border-radius: 0 !important; will-change: transform; transform: translate3d(0, calc((1 - var(--e)) * -12%), 0) scale(calc(1.2 - .2 * var(--e) + .05 * var(--a))); }
+  & .site-scope .mf-foto { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none !important; object-fit: cover; border-radius: 0 !important; will-change: transform; transform: translate3d(0, calc((1 - var(--e)) * -12% - var(--p) * 5%), 0) scale(calc(1.3 - .18 * var(--e) + .04 * var(--p))); }
 
   & .site-scope main .mf-tx { position: absolute; z-index: 3; left: clamp(22px, 5.4vw, 88px); bottom: calc(100lvh - 100svh + clamp(72px, 11vh, 120px)); max-width: min(880px, 56%); margin: 0; padding: 0; text-align: left; color: #fff; }
   & .site-scope main .mf-tx :is(h1, h2) { margin: 0 !important; max-width: none !important; font-size: clamp(44px, min(7.2vw, 13.4vh), 124px) !important; line-height: .98 !important; letter-spacing: -.05em !important; font-weight: 500 !important; text-align: left !important; color: inherit !important; text-wrap: balance; }
   & .site-scope main .mf-tx p { margin: clamp(14px, 2.2vh, 24px) 0 0 !important; max-width: 34ch !important; font-size: clamp(17px, 1.5vw, 22px) !important; line-height: 1.42 !important; font-weight: 500 !important; text-align: left !important; color: inherit !important; opacity: .94; }
   & .site-scope main .mf-nr { display: inline-grid; place-items: center; width: 38px; height: 38px; margin-bottom: clamp(12px, 2vh, 20px); border-radius: 12px; font-size: 18px; font-weight: 600; background: rgb(255 255 255 / .2); color: inherit; }
+  & .site-scope main .mf-tx { transform: translate3d(0, calc(var(--p) * -12vh), 0); will-change: transform; }
+  & .site-scope main .mf-g { translate: 0 calc(var(--p) * -20vh); } & .site-scope .mf-koepfe { translate: 0 calc(var(--p) * -9vh); } & .site-scope .mf-sterne { translate: 0 calc(var(--p) * -16vh); }
   /* Zahl, Wort und Satz kommen nacheinander an, gezogen vom Scrollen */
-  & .site-scope main .mf-s:not(.mf-s0) .mf-tx > * { transform: translate3d(0, calc((1 - var(--e)) * var(--h, 16vh)), 0); opacity: clamp(0, (var(--e) - .45) * 3, 1); will-change: transform; }
+  & .site-scope main .mf-s:not(.mf-s0) .mf-tx > * { transform: translate3d(0, calc((1 - var(--e)) * var(--h, 16vh)), 0); opacity: clamp(0, (var(--e) - .3) * 2.6, 1); will-change: transform; }
   & .site-scope main .mf-s:not(.mf-s0) .mf-tx > h2 { --h: 26vh; } & .site-scope main .mf-s:not(.mf-s0) .mf-tx > p { --h: 38vh; }
   & .site-scope main .mf-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(18px, 3vh, 30px); }
   & .site-scope main .mf-t { display: inline-flex; align-items: center; justify-content: center; height: 42px; padding: 0 18px; border-radius: 10px; font-size: 16px; font-weight: 560; text-decoration: none; background: #fff; color: #141414 !important; }
@@ -104,6 +106,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .site-scope main .mf-profil u > * { grid-area: 1 / 1; transition: transform .45s cubic-bezier(.2, 1, .3, 1) .9s, opacity .3s ease .9s; } & .site-scope main .mf-profil u svg { width: 20px; height: 20px; transform: translateY(24px); opacity: 0; }
   & .site-scope main :is(.ist-an, .war-an) .mf-profil u span { transform: translateY(-24px); opacity: 0; } & .site-scope main :is(.ist-an, .war-an) .mf-profil u svg { transform: none; opacity: 1; }
 
+  & .site-scope .mf-s4 .mf-foto { transform-origin: 50% 0; }
   /* 4 Bewerten: die Sterne füllen sich mit dem Scrollen */
   & .site-scope .mf-s4 .mf-foto { object-position: 58% 30%; }
   & .site-scope .mf-s4 .mf-bild::after { content: ""; position: absolute; inset: 0; background: linear-gradient(20deg, rgb(49 83 135 / .95) 0%, rgb(56 95 155 / .72) 36%, rgb(63 111 174 / .1) 68%, transparent 84%); }
@@ -137,6 +140,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
     & .site-scope .mf-s1 .mf-bild { left: 0; bottom: 34%; } & .site-scope .mf-s1 .mf-foto { object-position: 68% 20%; }
     & .site-scope .mf-s1 .mf-bild::after { inset: auto 0 0; width: auto; height: 46%; background: linear-gradient(0deg, #3f6fae, rgb(63 111 174 / 0)); }
     & .site-scope main .mf-auftrag { left: 20px; right: 20px; width: auto; bottom: calc(100lvh - 100svh + 56px + clamp(210px, 30svh, 260px)); }
+    & .site-scope :is(.mf-s1, .mf-s3, .mf-s4) .mf-bild { -webkit-mask-image: linear-gradient(0deg, transparent, #000 6px); mask-image: linear-gradient(0deg, transparent, #000 6px); }
     & .site-scope .mf-koepfe { right: auto; left: 50%; top: calc(var(--kopf-h, 64px) + 16px); width: min(82vw, 44svh); transform: translate3d(-50%, calc((1 - var(--e)) * 14vh), 0) rotate(calc((1 - var(--e)) * 5deg)); gap: 10px; }
     & .site-scope .mf-s3 .mf-bild { width: 100%; bottom: 32%; } & .site-scope .mf-s3 .mf-foto { object-position: 40% 14%; }
     & .site-scope .mf-s3 .mf-bild::after { inset: auto 0 0; width: auto; height: 40%; background: linear-gradient(0deg, #e3eaf1, rgb(227 234 241 / 0)); }
