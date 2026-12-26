@@ -205,7 +205,7 @@ struct NewsStrip: View {
         }
         .padding(.top, hasContent ? 16 : 0)
         .animation(.spring(response: 0.45, dampingFraction: 0.82), value: packs.map(\.id))
-        .sheet(isPresented: $showAll) { NavigationStack { InboxView() } }
+        .sheet(isPresented: $showAll) { NavigationStack { InboxView(closes: true) } }
         .task { await load() }
         .onChange(of: state.inboxUnread) { _, _ in Task { await load() } }
         // Kommt etwas Neues, während „Heute" offen ist, rutscht es sofort herein.

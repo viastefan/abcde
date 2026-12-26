@@ -853,8 +853,8 @@ struct ShiftCard: View {
     }
 }
 
-/// Von wann bis wann: links der Beginn, rechts das Ende, dazwischen eine Linie mit Dauer oder Countdown. Sie füllt sich in den letzten zwei
-/// Stunden vor dem Beginn; ist er vorbei, wandert der Punkt mit der Uhrzeit weiter bis zum geplanten Ende.
+/// Von wann bis wann, groß und ohne Kasten oder Balken (Stefan, 26.12.2026, 17:10: „Timer ohne Balken, irgendwie integriert in die oberen
+/// Zahlen"): links die geplante Zeit, rechts in derselben Zeile und Größe der laufende Countdown. Ist der Beginn vorbei, steht dort, seit wann.
 struct ShiftSpan: View {
     let from: String
     let to: String
@@ -869,44 +869,24 @@ struct ShiftSpan: View {
             let left = at.timeIntervalSince(ctx.date), past = -left / 60
             let soon = today && left > 0 && left <= 12 * 3600
             let late = today && past >= 1 && past < Double(length)
-            let part = soon ? 1 - left / 7200 : late ? past / Double(max(1, length)) : 0
-            HStack(spacing: 14) {
-                time(from)
-                VStack(spacing: 6) {
-                    Group {
-                        if soon { Text(T("in %@", ShiftCard.countdown(left))).fontWeight(.semibold).foregroundStyle(Palette.link).contentTransition(.numericText(countsDown: true)).animation(.snappy(duration: 0.3), value: Int(left)) }
-                        else if late { Text(T("vor %@", ShiftCard.brief(Int(past)))).fontWeight(.semibold).foregroundStyle(Palette.link) }
-                        else { Text(ShiftCard.brief(length)).foregroundStyle(Palette.soft) }
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(from + " – " + to).font(.pt(25, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink).layoutPriority(1)
+                Spacer(minLength: 0)
+                Group {
+                    if soon {
+                        (Text(T("in %@", "")).font(.pt(15, .medium)) + Text(ShiftCard.countdown(left)).font(.pt(25, .heavy)).tracking(-0.8))
+                            .foregroundStyle(Palette.link).contentTransition(.numericText(countsDown: true)).animation(.snappy(duration: 0.3), value: Int(left))
+                    } else if late {
+                        Text(T("vor %@", ShiftCard.brief(Int(past)))).font(.pt(17, .semibold)).foregroundStyle(Palette.link)
+                    } else {
+                        Text(ShiftCard.brief(length)).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
                     }
-                    .font(.pt(14, .medium)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.85)
-                    way(min(1, max(0, part)), late: late)
                 }
-                time(to)
             }
-            .padding(.horizontal, 16).padding(.top, 11).padding(.bottom, 14)
-            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .monospacedDigit().lineLimit(1).minimumScaleFactor(0.75)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([T("%@ Uhr", from + " – " + to), soon ? T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up))))) : ShiftCard.span(length)].joined(separator: ", "))
         }
-    }
-
-    private func time(_ t: String) -> some View {
-        Text(t).font(.pt(25, .heavy)).tracking(-0.7).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
-    }
-
-    private func way(_ part: Double, late: Bool) -> some View {
-        GeometryReader { g in
-            let w = g.size.width
-            ZStack(alignment: .leading) {
-                Capsule().fill(Palette.ink.opacity(0.10)).frame(height: 3)
-                if part > 0 { Capsule().fill(Palette.link).frame(width: max(3, w * part), height: 3) }
-                Circle().fill(part > 0 ? Palette.link : Palette.faint).frame(width: 7, height: 7)
-                Circle().fill(Palette.faint.opacity(0.6)).frame(width: 7, height: 7).offset(x: w - 7)
-                if late { Circle().fill(Palette.link).frame(width: 11, height: 11).offset(x: min(w - 11, max(0, w * part - 5.5))) }
-            }
-            .frame(maxHeight: .infinity)
-        }
-        .frame(height: 11)
     }
 }
 

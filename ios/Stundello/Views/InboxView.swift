@@ -7,6 +7,10 @@ struct InboxView: View {
     @EnvironmentObject private var state: AppState
     @State private var items: [AppNotification] = []
     @State private var loaded = false
+    @State private var asking = false
+    /// In einem eigenen Fenster geöffnet: dann steht oben links der Weg zurück (Stefan, 26.12.2026, 17:13).
+    var closes = false
+    @Environment(\.dismiss) private var dismiss
 
     private var unreadCount: Int { items.filter { $0.isUnread }.count }
 
@@ -26,7 +30,7 @@ struct InboxView: View {
                             (Text(verbatim: "\(unreadCount)").font(.fixed(40, .heavy)).tracking(-1) + Text(verbatim: " " + (unreadCount == 1 ? T("neue Nachricht") : T("neue Nachrichten"))).font(.fixed(20, .semibold)))
                                 .lineLimit(1).minimumScaleFactor(0.8).contentTransition(.numericText(value: Double(unreadCount)))
                         }
-                        Text(unreadCount == 0 ? T("Du bist auf dem neuesten Stand.") : T("Ein Tipp führt direkt dorthin.")).font(.pt(15, .medium)).opacity(0.86)
+                        Text(unreadCount == 0 ? T("Du bist auf dem neuesten Stand.") : weight.isEmpty ? T("Ein Tipp führt direkt dorthin.") : weight).font(.pt(15, .medium)).opacity(0.86)
                     }
                     .padding(.trailing, 60)
                 }
@@ -56,15 +60,30 @@ struct InboxView: View {
         .pageBackground()
         .pageTitle(T("Nachrichten"))
         .toolbar {
+            if closes {
+                HeadItem(.topBarLeading, shift: -10) {
+                    Button { Haptics.tap(); dismiss() } label: { HeadIcon("chevron.left") }.accessibilityLabel(T("Zurück"))
+                }
+            }
             if unreadCount > 0 {
                 HeadItem(.topBarTrailing) {
-                    Button { readAll() } label: { HeadIcon("envelope.open.fill") }
+                    Button { Haptics.tap(); asking = true } label: { HeadIcon("envelope.open.fill") }
                         .accessibilityLabel(T("Alle gelesen"))
                 }
             }
         }
+        .alert(T("Alles als gelesen markieren?"), isPresented: $asking) {
+            Button(T("Abbrechen"), role: .cancel) {}
+            Button(T("Alles gelesen")) { withAnimation(.schifta) { readAll() } }
+        } message: { Text(unreadCount == 1 ? T("1 Nachricht ist noch ungelesen.") : T("%d Nachrichten sind noch ungelesen.", unreadCount)) }
         .refreshable { await load() }
         .task { await load() }
+    }
+
+    /// „1 dringend, 2 wichtig" im Kopf, solange davon etwas ungelesen ist.
+    private var weight: String {
+        let open = items.filter(\.isUnread), hot = open.filter { $0.level == "dringend" }.count, big = open.filter { $0.level == "wichtig" }.count
+        return [hot > 0 ? T("%d dringend", hot) : "", big > 0 ? T("%d wichtig", big) : ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     /// „Heute", „Gestern", „Früher" über der ersten Nachricht des jeweiligen Tages.
@@ -118,6 +137,7 @@ struct InboxView: View {
         let card = HStack(alignment: .top, spacing: 14) {
             GlowIcon(name: icon, tone: Self.tone(icon), size: 44).saturation(item.isUnread ? 1 : 0.35).opacity(item.isUnread ? 1 : 0.8)
             VStack(alignment: .leading, spacing: 3) {
+                if let level = item.level { LevelTag(level: level).padding(.bottom, 2) }
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(item.title ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
@@ -141,6 +161,9 @@ struct InboxView: View {
                 } label: {
                     Label(T("Als gelesen markieren"), systemImage: "checkmark")
                 }
+            }
+            Button { change(item.level == nil ? "important" : "normal", item) } label: {
+                Label(item.level == nil ? T("Als wichtig markieren") : T("Markierung entfernen"), systemImage: item.level == nil ? "exclamationmark" : "minus")
             }
             Button {
                 change("archive", item)
@@ -184,6 +207,8 @@ struct InboxView: View {
         // Sofort zeigen, dann den Server fragen; bei Fehler frisch laden.
         if action == "archive" {
             withAnimation(.schifta) { items.removeAll { $0.id == item.id } }
+        } else if action == "important" || action == "normal" {
+            if let i = items.firstIndex(where: { $0.id == item.id }) { withAnimation(.schifta) { items[i].level = action == "important" ? "wichtig" : nil } }
         } else if let index = items.firstIndex(where: { $0.id == item.id }) {
             items[index].readAt = "gelesen"
         }
@@ -211,5 +236,15 @@ struct InboxView: View {
                 await load()
             }
         }
+    }
+}
+
+/// „Dringend" und „Wichtig" über einer Nachricht. Was es ist, entscheidet der Server nach der Art (notify-level.ts) oder die Person selbst.
+struct LevelTag: View {
+    let level: String
+    var body: some View {
+        let hot = level == "dringend", tone = hot ? Palette.danger : Spark.orange
+        Text(hot ? T("Dringend") : T("Wichtig")).font(.pt(14, .semibold)).foregroundStyle(tone)
+            .padding(.horizontal, 10).frame(height: 25).background(tone.opacity(0.13), in: Capsule())
     }
 }

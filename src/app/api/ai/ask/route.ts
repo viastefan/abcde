@@ -338,9 +338,9 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
 /* ── Vorschläge speichern + Konflikte VOR dem Speichern ──────────────── */
 
 const TOOL_LABEL_LANG: Partial<Record<Lang, Record<string, string>>> = {
-  en: { schifta_schedule_create: "Add shift", schifta_task_create: "Create task", schifta_site_create: "Add site", schifta_chat_send: "Send message", schifta_announcement_create: "Send announcement", schifta_plan_propose: "Suggest rota", schifta_note_create: "Save note" },
-  pl: { schifta_schedule_create: "Dodaj zmianę", schifta_task_create: "Utwórz zadanie", schifta_site_create: "Dodaj obiekt", schifta_chat_send: "Wyślij wiadomość", schifta_announcement_create: "Wyślij ogłoszenie", schifta_plan_propose: "Zaproponuj grafik", schifta_note_create: "Zapisz notatkę" },
-  ru: { schifta_schedule_create: "Добавить смену", schifta_task_create: "Создать задачу", schifta_site_create: "Добавить объект", schifta_chat_send: "Отправить сообщение", schifta_announcement_create: "Отправить объявление", schifta_plan_propose: "Предложить график", schifta_note_create: "Сохранить заметку" },
+  en: { schifta_schedule_create: "Add shift", schifta_task_create: "Create task", schifta_site_create: "Add site", schifta_chat_send: "Send message", schifta_rooms_set: "Reorder rooms", schifta_announcement_create: "Send announcement", schifta_plan_propose: "Suggest rota", schifta_note_create: "Save note" },
+  pl: { schifta_schedule_create: "Dodaj zmianę", schifta_task_create: "Utwórz zadanie", schifta_site_create: "Dodaj obiekt", schifta_chat_send: "Wyślij wiadomość", schifta_rooms_set: "Ułóż pomieszczenia", schifta_announcement_create: "Wyślij ogłoszenie", schifta_plan_propose: "Zaproponuj grafik", schifta_note_create: "Zapisz notatkę" },
+  ru: { schifta_rooms_set: "Упорядочить помещения", schifta_schedule_create: "Добавить смену", schifta_task_create: "Создать задачу", schifta_site_create: "Добавить объект", schifta_chat_send: "Отправить сообщение", schifta_announcement_create: "Отправить объявление", schifta_plan_propose: "Предложить график", schifta_note_create: "Сохранить заметку" },
 };
 const TOOL_LABEL: Record<string, string> = {
   schifta_schedule_create: "Einsatz anlegen",
@@ -348,6 +348,7 @@ const TOOL_LABEL: Record<string, string> = {
   schifta_site_create: "Objekt anlegen",
   schifta_chat_send: "Nachricht senden",
   schifta_announcement_create: "Ansage senden",
+  schifta_rooms_set: "Räume ordnen",
   schifta_report_create: "Bericht erstellen",
   schifta_plan_propose: "Plan-Vorschläge erstellen",
   schifta_plan_auto: "Plan automatisch einteilen",
@@ -369,7 +370,7 @@ async function storePending(ctx: McpContext, list: PendingAction[]): Promise<Sto
     if (typeof inp.date === "string") bits.push(de(inp.date));
     if (typeof inp.startTime === "string") bits.push(typeof inp.endTime === "string" ? `${inp.startTime}–${inp.endTime}${lang === "de" ? " Uhr" : ""}` : `${inp.startTime}${lang === "de" ? " Uhr" : ""}`);
     if (typeof inp.from === "string" && typeof inp.to === "string") bits.push(`${de(inp.from)}–${de(inp.to)}`);
-    for (const k of ["title", "name", "address", "siteName", "body", "text"]) {
+    for (const k of ["title", "name", "address", "siteName", "wish", "body", "text"]) {
       const v = inp[k];
       if (typeof v === "string" && v.trim()) bits.push(v.length > 60 ? `${v.slice(0, 60)}…` : v);
     }

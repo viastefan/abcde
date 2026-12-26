@@ -48,6 +48,18 @@ struct FormSheet<Content: View>: View {
     }
 }
 
+/// Scrollt wie gewohnt. Passt aber alles auf einmal hinein, füllt der Inhalt die ganze Höhe, und ein `Spacer(minLength: 0)` vor den Tasten
+/// schiebt sie an den unteren Rand (Stefan, 26.12.2026, 17:12: „Buttons, wenn der Inhalt zu klein ist, immer unten anheften").
+struct FootScroll<Content: View>: View {
+    @ViewBuilder let content: Content
+    @State private var room: CGFloat = 0
+    var body: some View {
+        ScrollView { content.frame(minHeight: room > 0 ? room : nil, alignment: .top) }
+            .scrollBounceBehavior(.basedOnSize)
+            .onScrollGeometryChange(for: CGFloat.self) { g in max(0, g.containerSize.height - g.contentInsets.top - g.contentInsets.bottom) } action: { _, now in room = now }
+    }
+}
+
 /// Großes Feld ohne Kasten: hier wird geschrieben.
 struct FormHero: View {
     let hint: String

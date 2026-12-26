@@ -143,6 +143,8 @@ struct NelloTell: View {
     let title: String
     let sub: String
     let hint: String
+    var button = T("Schreiben lassen")
+    var again = T("Steht unten")
     @Binding var live: Bool
     let run: (String) async throws -> Void
     private enum Step { case closed, open, done }
@@ -155,14 +157,14 @@ struct NelloTell: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if step == .open {
-                AvenTalkBox(text: $told, hint: hint, button: T("Schreiben lassen"), busy: busy, live: $live, focus: $typing, go: go, startsNow: true) { EmptyView() }
+                AvenTalkBox(text: $told, hint: hint, button: button, busy: busy, live: $live, focus: $typing, go: go, startsNow: true) { EmptyView() }
                     .transition(.opacity.combined(with: .scale(scale: 0.98, anchor: .top)))
             } else {
                 Button { Haptics.tap(); problem = nil; withAnimation(.schifta) { step = .open } } label: {
                     HStack(spacing: 12) {
                         AvenIris(size: 38).frame(width: 38, height: 38)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(step == .done ? T("Steht unten") : title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                            Text(step == .done ? again : title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                             Text(step == .done ? T("Schau kurz drüber. Anders? Sag es noch einmal.") : sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                         }
                         Spacer(minLength: 0)

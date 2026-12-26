@@ -136,7 +136,8 @@ enum Szenen {
     // MARK: Antworten statt Server
 
     nonisolated static func antwort(_ nr: Int, _ method: String, _ path: String, _ query: [String: String]) -> Data? {
-        guard method == "GET" || path == "api/ai/fill" else { return nil }
+        guard method == "GET" || path == "api/ai/fill" || (path == "api/rooms" && nr >= 30) else { return nil }
+        if nr >= 30, method == "POST", path == "api/rooms" { return try? JSONSerialization.data(withJSONObject: SzenenSeiten.raumwunsch) }
         if nr >= 30, let a = SzenenSeiten.antwort(path, query) { return try? JSONSerialization.data(withJSONObject: a) }
         let any: Any
         switch path {

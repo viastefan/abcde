@@ -602,6 +602,53 @@ export const MCP_TOOLS: ToolDef[] = [
     },
   },
   {
+    name: "schifta_rooms_list",
+    description: "Räume eines Objekts nach Priorität lesen, wichtigster zuerst (A, B, C …), mit Hinweis, worauf es ankommt.",
+    inputSchema: { type: "object", required: ["siteName"], properties: { siteName: { type: "string", description: "Genauer Name aus schifta_sites_list" } } },
+    async run(ctx, args) {
+      const { onSiteNameKey } = await import("../onsite");
+      const { getRooms } = await import("../rooms");
+      const { letterOf } = await import("../rooms-data");
+      const name = String(args.siteName || "").trim().toLowerCase();
+      const site = (ctx.company.sites || []).find((s) => s.name.toLowerCase() === name);
+      if (!site) return { ok: false, data: { error: "Objekt nicht gefunden." }, summary: "Objekt nicht gefunden." };
+      const rooms = (await getRooms(ctx.company, { id: site.id || onSiteNameKey(site.name), name: site.name })).rooms;
+      return { ok: true, data: { siteName: site.name, rooms: rooms.map((r, i) => ({ id: r.id, priority: letterOf(i), name: r.name, focus: r.focus || "" })) }, summary: `Räume gelesen: ${site.name} (${rooms.length})` };
+    },
+  },
+  {
+    name: "schifta_rooms_set",
+    description: "Räume und Prioritäten eines Objekts ändern. Entweder `wish` in einem Satz („Zuerst WC, auf Kalk achten, dann Küche, Flur zuletzt, Teeküche dazu“) oder `rooms` als vollständige Liste in der neuen Reihenfolge. Fotos und Erledigtes bleiben am Raum. Nur für die Leitung, ab Plus.",
+    inputSchema: {
+      type: "object",
+      required: ["siteName"],
+      properties: {
+        siteName: { type: "string", description: "Genauer Name aus schifta_sites_list" },
+        wish: { type: "string", description: "Was sich ändern soll, in einem Satz" },
+        rooms: { type: "array", items: { type: "object", properties: { id: { type: "string" }, name: { type: "string" }, focus: { type: "string", description: "Worauf es ankommt" } }, required: ["name"] }, description: "Alle Räume, wichtigster zuerst; id aus schifta_rooms_list mitgeben" },
+      },
+    },
+    async run(ctx, args) {
+      const fail = (error: string) => ({ ok: false, data: { error }, summary: error });
+      if (ctx.user.role !== "lead") return fail("Die Reihenfolge legt die Leitung fest.");
+      const { tarifIdOf } = await import("../tarif");
+      if (tarifIdOf(ctx.company) === "free") return fail("Prioritäten gibt es ab Plus.");
+      const { onSiteNameKey } = await import("../onsite");
+      const { getRooms, saveRooms } = await import("../rooms");
+      const { draftRooms, fromModel } = await import("../rooms-draft");
+      const { letterOf } = await import("../rooms-data");
+      const name = String(args.siteName || "").trim().toLowerCase();
+      const hit = (ctx.company.sites || []).find((s) => s.name.toLowerCase() === name);
+      if (!hit) return fail("Objekt nicht gefunden.");
+      const site = { id: hit.id || onSiteNameKey(hit.name), name: hit.name };
+      const have = (await getRooms(ctx.company, site)).rooms.map((r) => ({ id: r.id, name: r.name, focus: r.focus || "" }));
+      const draft = Array.isArray(args.rooms) ? fromModel(have, { rooms: args.rooms }) : draftRooms(String(args.wish || "").slice(0, 1500), have);
+      if (!draft?.changed) return fail("Das habe ich nicht verstanden. Zum Beispiel: Zuerst WC, dann Küche, Flur zuletzt.");
+      const sheet = await saveRooms(ctx.company.id, site, draft.rooms, ctx.user.name);
+      return { ok: true, data: { siteName: hit.name, rooms: sheet.rooms.map((r, i) => ({ id: r.id, priority: letterOf(i), name: r.name, focus: r.focus || "" })) }, summary: `Räume in ${hit.name} neu geordnet: ${sheet.rooms.slice(0, 4).map((r, i) => `${letterOf(i)} ${r.name}`).join(", ")}` };
+    },
+  },
+  {
     name: "schifta_sites_list",
     description: "Objekte (Einsatzorte) der Firma lesen: Name, Adresse und Hinweis. Nützlich, bevor ein Einsatz oder eine Aufgabe für ein Objekt angelegt wird.",
     inputSchema: { type: "object", properties: {} },

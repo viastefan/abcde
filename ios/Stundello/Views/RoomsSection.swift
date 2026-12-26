@@ -107,6 +107,19 @@ final class RoomsModel: ObservableObject {
         } catch { self.error = error.localizedDescription; Haptics.notify(.error); return false }
     }
 
+    /// Vorschlag von Nello: noch nicht gespeichert.
+    struct Draft: Decodable, Identifiable, Equatable {
+        var id: String?; var name: String; var focus: String?; var change: String?
+        var key: String { id ?? "neu-" + name }
+        var body: [String: Any] { ["id": id ?? "", "name": name, "focus": focus ?? ""] }
+    }
+    struct Plan: Decodable { var draft: [Draft]; var removed: [Draft]? }
+    func tell(_ text: String, on list: [Draft]?) async throws -> Plan {
+        var body: [String: Any] = ["site": site, "action": "tell", "text": text]
+        if let list { body["rooms"] = list.map(\.body) }
+        return try await api.request("POST", "api/rooms", body: body)
+    }
+
     struct Idea: Decodable, Identifiable, Equatable { var id: String?; var name: String; var focus: String?; var photo: Int?; var key: String { name } }
     func scan(_ photos: [String]) async -> [Idea]? {
         struct R: Decodable { var proposal: [Idea]? }
@@ -187,6 +200,7 @@ struct RoomsSection: View {
     @State private var adding = ""
     @State private var walk = false
     @State private var how = false
+    @State private var telling = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
@@ -204,6 +218,9 @@ struct RoomsSection: View {
         }
         .sheet(isPresented: $walk) {
             EveningWalk(model: model).presentationDetents(Metrics.tall).schiftaSheet()
+        }
+        .sheet(isPresented: $telling) {
+            NelloRooms(model: model).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
         }
         .sheet(isPresented: $how) {
             RoomsHow(starter: model.info?.starter ?? []).presentationDetents(Metrics.tall).schiftaSheet()
@@ -229,13 +246,18 @@ struct RoomsSection: View {
 
     private var empty: some View {
         ladderCard(T("Welcher Raum zuerst?"), T("Von A bis D geordnet weiß dein Team, wo es anfängt.")) {
-            VStack(spacing: 4) {
-                Button { Haptics.tap(); walk = true } label: {
+            VStack(spacing: 8) {
+                Button { Haptics.tap(); telling = true } label: {
                     HStack(spacing: 8) {
-                        if model.busy { ProgressView().tint(Color(hex: 0x2C4A6E)) } else { Image(systemName: "camera.viewfinder").font(.mark(16, .semibold)) }
-                        Text(T("Durch das Objekt gehen")).font(.pt(17, .semibold))
+                        if model.busy { ProgressView().tint(Color(hex: 0x2C4A6E)) } else { Image(systemName: "mic.fill").font(.mark(16, .semibold)) }
+                        Text(T("Nello erzählen")).font(.pt(17, .semibold))
                     }
                     .foregroundStyle(Color(hex: 0x2C4A6E)).frame(maxWidth: .infinity, minHeight: 48).background(.white, in: Capsule())
+                }
+                .buttonStyle(PressStyle()).disabled(model.busy)
+                Button { Haptics.tap(); walk = true } label: {
+                    HStack(spacing: 8) { Image(systemName: "camera.viewfinder").font(.mark(16, .semibold)); Text(T("Durch das Objekt gehen")).font(.pt(17, .semibold)) }
+                        .foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 48).background(.white.opacity(0.18), in: Capsule())
                 }
                 .buttonStyle(PressStyle()).disabled(model.busy)
                 Button { Task { await model.save((model.info?.starter ?? []).map { ["name": $0] as [String: Any] }) } } label: {
@@ -284,6 +306,22 @@ struct RoomsSection: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 250)
                 .accessibilityHidden(true)
+            if model.canEdit {
+                Button { Haptics.tap(); telling = true } label: {
+                    HStack(spacing: 12) {
+                        AvenIris(size: 38).frame(width: 38, height: 38)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(T("Mit Nello ordnen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                            Text(T("Sag einfach, was zuerst dran ist.")).font(Typo.small).foregroundStyle(Palette.soft)
+                        }
+                        .lineLimit(1).minimumScaleFactor(0.85)
+                        Spacer(minLength: 0)
+                        Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 38, height: 38).background(Palette.action, in: Circle())
+                    }
+                    .padding(.leading, 14).padding(.trailing, 12).padding(.vertical, 11).cardGround(26).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle()).disabled(model.busy)
+            }
             ForEach(Array(model.rooms.enumerated()), id: \.element.id) { i, r in
                 row(i, r)
                     .opacity(dragging?.id == r.id ? 0.35 : 1)
@@ -558,60 +596,74 @@ extension UIColor {
 }
 
 /// Ein Raum: worauf es ankommt, Fotos der Leitung, erledigt mit oder ohne Foto.
-private struct RoomPage: View {
+struct RoomPage: View {
     let id: String
     @ObservedObject var model: RoomsModel
     @Environment(\.dismiss) private var dismiss
     @State private var focusText = ""
     @State private var camera: Shot?
+    @State private var removing = false
     private enum Shot: String, Identifiable { case info, done; var id: String { rawValue } }
 
     private var index: Int { model.rooms.firstIndex { $0.id == id } ?? 0 }
     private var room: RoomItem? { model.rooms.first { $0.id == id } }
 
     var body: some View {
-        ScrollView {
+        FootScroll {
             if let r = room {
-                VStack(alignment: .leading, spacing: 18) {
-                    HStack(spacing: 16) {
-                        PrioTag(index: index, size: 62)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(r.name).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
-                            Text(T("Priorität %@", RoomPriority.letter(index))).font(Typo.section).foregroundStyle(Palette.soft)
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(spacing: 14) {
+                        PrioTag(index: index, size: 56)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(r.name).font(.pt(25, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).lineLimit(2)
+                            Text(T("Priorität %@", RoomPriority.letter(index))).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
                         }
-                    }
-                    if model.canEdit {
-                        TextField(T("Worauf kommt es hier an?"), text: $focusText, axis: .vertical).lineLimit(1...4).font(Typo.body).foregroundStyle(Palette.ink)
-                            .padding(18).cardGround(26)
-                    } else if let f = r.focus, !f.isEmpty {
-                        Text(f).font(Typo.section).foregroundStyle(Palette.ink)
-                    }
-                    if model.canEdit || !(r.photos ?? []).isEmpty { photos(r) }
-                    if let d = r.done?[model.today] {
-                        Card(padding: 18) {
-                            VStack(alignment: .leading, spacing: 12) {
-                                Label(T("Erledigt"), systemImage: "checkmark.circle.fill").font(Typo.section).foregroundStyle(Color(hex: 0x2F9A5C))
-                                Text([d.name, T("%@ Uhr", Fmt.time(iso: d.at))].compactMap { $0 }.joined(separator: ", ")).font(Typo.body).foregroundStyle(Palette.soft)
-                                if let u = absoluteURL(d.photo) { AsyncImage(url: u) { $0.image?.resizable().scaledToFit() }.clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous)) }
-                                Button { Task { await model.act("undone", id) } } label: { Text(T("Doch nicht fertig")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule()) }.buttonStyle(PressStyle())
+                        Spacer(minLength: 0)
+                        // Entfernen ist selten: klein oben rechts, mit Rückfrage, statt groß unter den Haupttasten.
+                        if model.canEdit {
+                            Button { Haptics.tap(); removing = true } label: {
+                                Image(systemName: "trash").font(.mark(16, .semibold)).foregroundStyle(Palette.soft).frame(width: 40, height: 40).background(Palette.surface, in: Circle()).frame(width: 44, height: 44).contentShape(Circle())
                             }
+                            .buttonStyle(PressStyle()).accessibilityLabel(T("Raum entfernen"))
                         }
-                    } else {
-                        PrimaryButton(title: T("Erledigt mit Foto"), isLoading: model.busy) { camera = .done }
-                        Button { Task { if await model.act("done", id) { dismiss() } } } label: { Text(T("Erledigt")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.surface, in: Capsule()) }
-                            .buttonStyle(PressStyle()).disabled(model.busy)
                     }
-                    if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
-                    if model.canEdit {
-                        Button { Task { if await model.save(model.payload.filter { $0["id"] as? String != id }) { dismiss() } } } label: {
-                            Text(T("Raum entfernen")).font(Typo.strong).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, minHeight: 48)
+                    VStack(alignment: .leading, spacing: 14) {
+                        if model.canEdit {
+                            TextField(T("Worauf kommt es hier an?"), text: $focusText, axis: .vertical).lineLimit(2...5).font(.pt(17, .medium)).foregroundStyle(Palette.ink)
+                        } else if let f = r.focus, !f.isEmpty {
+                            Text(f).font(.pt(17, .medium)).foregroundStyle(Palette.ink)
                         }
-                        .buttonStyle(PressStyle())
+                        if model.canEdit || !(r.photos ?? []).isEmpty { photos(r) }
+                    }
+                    .padding(16).frame(maxWidth: .infinity, alignment: .leading).cardGround(26).environment(\.onCard, true)
+                    if let d = r.done?[model.today] {
+                        VStack(alignment: .leading, spacing: 12) {
+                            HStack(spacing: 10) {
+                                Image(systemName: "checkmark").font(.mark(17, .heavy)).foregroundStyle(Palette.link)
+                                Text([T("Erledigt"), d.name ?? "", T("%@ Uhr", Fmt.time(iso: d.at))].filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                            }
+                            if let u = absoluteURL(d.photo) { AsyncImage(url: u) { $0.image?.resizable().scaledToFit() }.clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous)) }
+                        }
+                        .padding(16).frame(maxWidth: .infinity, alignment: .leading).cardGround(26)
+                    }
+                    if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous)) }
+                    Spacer(minLength: 0)
+                    if r.done?[model.today] != nil {
+                        key(T("Doch nicht fertig")) { Task { await model.act("undone", id) } }
+                    } else {
+                        HStack(spacing: 10) {
+                            key(T("Erledigt")) { Task { if await model.act("done", id) { dismiss() } } }
+                            key(T("Mit Foto"), symbol: "camera.fill", main: true) { camera = .done }
+                        }
                     }
                 }
-                .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
+                .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 14)
             }
         }
+        .alert(T("Raum entfernen?"), isPresented: $removing) {
+            Button(T("Abbrechen"), role: .cancel) {}
+            Button(T("Entfernen"), role: .destructive) { Task { if await model.save(model.payload.filter { $0["id"] as? String != id }) { dismiss() } } }
+        } message: { Text(T("Notiz und Fotos dieses Raums gehen mit.")) }
         .sheetGround()
         .scrollDismissesKeyboard(.interactively)
         .onAppear { focusText = room?.focus ?? "" }
@@ -630,19 +682,30 @@ private struct RoomPage: View {
         }
     }
 
+    private func key(_ title: String, symbol: String? = nil, main: Bool = false, _ go: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); go() } label: {
+            HStack(spacing: 8) {
+                if let symbol { Image(systemName: symbol).font(.mark(16, .semibold)) }
+                Text(title).font(.pt(17, .semibold)).lineLimit(1).minimumScaleFactor(0.85)
+            }
+            .foregroundStyle(main ? Palette.startGlyph : Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(main ? Palette.action : Palette.surface, in: Capsule())
+        }
+        .buttonStyle(PressStyle()).disabled(model.busy).opacity(model.busy ? 0.6 : 1)
+    }
+
     private func photos(_ r: RoomItem) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
             ForEach(r.photos ?? []) { p in
                 Color.clear.aspectRatio(1, contentMode: .fit)
                     .overlay { AsyncImage(url: absoluteURL(p.url)) { $0.image?.resizable().scaledToFill() } }
-                    .background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .contextMenu { if model.canEdit { Button(role: .destructive) { Task { await model.act("unphoto", id, ["photo": p.id]) } } label: { Label(T("Foto entfernen"), systemImage: "trash") } } }
             }
             if model.canEdit {
                 Button { camera = .info } label: {
                     Color.clear.aspectRatio(1, contentMode: .fit)
-                        .overlay { VStack(spacing: 6) { Image(systemName: "camera.fill").font(.mark(22, .bold)); Text(T("Foto dazu")).font(.pt(15, .bold)) }.foregroundStyle(Palette.ink) }
-                        .cardGround(26)
+                        .overlay { VStack(spacing: 6) { Image(systemName: "camera.fill").font(.mark(19, .semibold)); Text(T("Foto")).font(.pt(14, .semibold)) }.foregroundStyle(Palette.ink) }
+                        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
                 .buttonStyle(PressStyle())
             }

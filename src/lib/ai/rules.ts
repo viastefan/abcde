@@ -174,6 +174,16 @@ export function parseRules(opts: {
     };
   }
 
+  // Räume und Prioritäten: „In der Praxis Dr. Sommer zuerst WC, dann Küche", „Räume Büro am Stadtpark: Flur zuletzt"
+  if (/\b(räume?|priorität(?:en)?|prio|zuerst|zuletzt|als erstes|ganz (?:nach )?(?:oben|unten))\b/.test(t)) {
+    const site = findSite(text, sites);
+    if (site) {
+      const words = site.name.toLowerCase().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      const wish = text.replace(new RegExp(words.join("\\s+"), "i"), " ").replace(/^\s*(?:bitte\s+)?(?:(?:ordne|setze?|stell\w*|änder\w*|mach\w*)\s+)?(?:die\s+)?(?:räume?|prioritäten)?\s*(?:(?:im|in der|in|am|beim|bei|für|vom|von)\s+)?(?:objekt\s*)?[:,]?\s*/i, "").replace(/\s+/g, " ").trim();
+      if (wish.length > 3) return { kind: "actions", reply: `Das werde ich tun: Räume in ${site.name} neu ordnen.`, actions: [{ tool: "schifta_rooms_set", input: { siteName: site.name, wish } }] };
+    }
+  }
+
   // Ansage ans Team, mit Lesebestätigung: „Ansage an alle: …", „Schreib eine Ansage, dass …", „Frag alle, wer Samstag kann"
   if (/^(?:bitte\s+)?(?:neue\s+)?ansage\b|^\S+\s+(?:(?:mir|bitte|eine|neue|kurze)\s+)*ansage\b|^frag(?:e)?\s+(?:alle|das team|die leute)\b/.test(t)) {
     const d = draftAnnouncement(text, { sites: sites.map((s) => s.name), people: people.map((p) => p.name), lang: "de" });

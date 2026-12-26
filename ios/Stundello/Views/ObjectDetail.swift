@@ -240,6 +240,8 @@ struct ObjectDetailView: View {
     @State private var record: SiteRecord?
     @State private var loaded = false
     @State private var sheet: Sheet?
+    @State private var openTask: String?
+    private struct IdBox: Identifiable { let id: String }
     @State private var file: URL?
     /// Zeichen und Farbe, direkt vom Zeichen im Kopf aus.
     @State private var looking = false
@@ -625,29 +627,37 @@ struct ObjectDetailView: View {
         return to.map { T("Geplant bis %@", $0) } ?? T("Heute")
     }
 
+    /// Jede Aufgabe mit dem Gesicht der Person, Stand als Zahl und einem Tipp in die Aufgabe (Stefan, 26.12.2026, 17:11). Die leeren Ringe
+    /// sahen aus wie Kästchen zum Abhaken und waren im Dunkeln kaum zu sehen.
     private func taskSection(_ tasks: [ObjectDetailResponse.TaskItem]) -> some View {
         section(T("Aufgaben"), trailing: (T("Neu"), { sheet = .task })) {
-            VStack(spacing: 0) {
-                ForEach(Array(tasks.prefix(8).enumerated()), id: \.element.id) { i, t in
-                    let done = t.progress?.done ?? 0, total = max(1, t.progress?.total ?? 1)
-                    HStack(spacing: 12) {
-                        ZStack {
-                            Circle().stroke(Palette.fill, lineWidth: 3.5)
-                            Circle().trim(from: 0, to: Double(done) / Double(total)).stroke(done >= total ? Palette.link : Palette.live, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
-                            if done >= total { Image(systemName: "checkmark").font(.mark(10, .heavy)).foregroundStyle(Palette.link) }
-                        }.frame(width: 26, height: 26)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(t.title).font(Typo.strong).foregroundStyle(done >= total ? Palette.faint : Palette.ink).strikethrough(done >= total, color: Palette.faint).lineLimit(2)
-                            Text([person(t.forEmail)?.display, t.date.flatMap { Fmt.date(fromDayKey: $0) }.map { Fmt.dayShort($0) }, "\(done)/\(total)"].compactMap { $0 }.joined(separator: " · "))
-                                .font(Typo.small).foregroundStyle(Palette.soft)
+            VStack(spacing: 10) {
+                ForEach(tasks.prefix(8)) { t in
+                    let done = t.progress?.done ?? 0, total = max(1, t.progress?.total ?? 1), full = done >= total
+                    let who = person(t.forEmail)?.display
+                    Button { Haptics.tap(); openTask = t.id } label: {
+                        HStack(spacing: 13) {
+                            if let who { Avatar(name: who, size: 42, email: t.forEmail, live: false) }
+                            else { Image(systemName: "checklist").font(.mark(17, .semibold)).foregroundStyle(Palette.soft).frame(width: 42, height: 42).background(Palette.fill, in: Circle()) }
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(t.title).font(.pt(17, .semibold)).foregroundStyle(full ? Palette.soft : Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
+                                Text([who?.components(separatedBy: " ").first ?? T("Noch niemand"), t.date.map { $0 == Fmt.dayKey(Date()) ? T("Heute") : Fmt.date(fromDayKey: $0).map { Fmt.dayShort($0) } ?? "" } ?? "", t.priority == "hoch" ? T("Wichtig") : ""].filter { !$0.isEmpty }.joined(separator: ", "))
+                                    .font(.pt(15, .medium)).foregroundStyle(t.priority == "hoch" && !full ? Spark.orange : Palette.soft).lineLimit(1)
+                            }
+                            Spacer(minLength: 8)
+                            if full { Image(systemName: "checkmark").font(.mark(16, .heavy)).foregroundStyle(Palette.link).accessibilityLabel(T("Erledigt")) }
+                            else { TaskCountChip(done: done, total: total) }
                         }
-                        Spacer(minLength: 0)
-                        if t.priority == "hoch" { Image(systemName: "flame.fill").foregroundStyle(Color(hex: 0xD93A2B)) }
+                        .padding(.leading, 14).padding(.trailing, 16).padding(.vertical, 13).frame(maxWidth: .infinity, alignment: .leading)
+                        .cardGround(24).contentShape(Rectangle())
                     }
-                    .padding(.horizontal, 14).padding(.vertical, 11)
+                    .buttonStyle(PressStyle())
                 }
             }
-            .cardGround(30).environment(\.onCard, true)
+            .environment(\.onCard, true)
+        }
+        .sheet(item: Binding(get: { openTask.map { IdBox(id: $0) } }, set: { openTask = $0?.id })) { box in
+            NavigationStack { TaskDetailView(taskId: box.id) }.environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
         }
     }
 
