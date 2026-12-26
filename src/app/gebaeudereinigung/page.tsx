@@ -106,9 +106,9 @@ export default async function GebaeudereinigungPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="gr-photo" src="/photos/team-ruecken-1.jpg" alt="" fetchPriority="high" />
             <picture className="gr-mac">
-              <source media="(max-width: 760px)" srcSet="/media/funktionen/plan-h.jpg" />
+              <source media="(max-width: 760px)" srcSet="/media/funktionen/plan-h.jpg?v=6" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/media/funktionen/plan.jpg" alt={t("site.fs.plan.p")} />
+              <img src="/media/funktionen/plan.jpg?v=6" alt={t("site.fs.plan.p")} />
             </picture>
           </div>
           <ul className="gr-facts">
@@ -191,9 +191,9 @@ export default async function GebaeudereinigungPage() {
         <section className="gr-proof site-keep">
           <div><h2>{t("site.gr.q.h")}</h2><p>{t("site.gr.q.p")}</p></div>
           <picture>
-            <source media="(max-width: 760px)" srcSet="/media/funktionen/kontrolle-h.jpg" />
+            <source media="(max-width: 760px)" srcSet="/media/funktionen/kontrolle-h.jpg?v=6" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/media/funktionen/kontrolle.jpg" alt={t("site.fs.kontrolle.p")} loading="lazy" />
+            <img src="/media/funktionen/kontrolle.jpg?v=6" alt={t("site.fs.kontrolle.p")} loading="lazy" />
           </picture>
         </section>
 

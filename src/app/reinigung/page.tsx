@@ -86,9 +86,9 @@ export default function ReinigungPage() {
 
           <figure className="rgn-buehne">
             <i className="mu mu-himmel" aria-hidden />
-            <video autoPlay muted loop playsInline preload="none" poster="/media/serie/desktop/schicht-desktop-neu-poster.jpg">
-              <source src="/media/serie/desktop/schicht-desktop-neu-m.mp4?v=5" type="video/mp4" media="(max-width: 860px)" />
-              <source src="/media/serie/desktop/schicht-desktop-neu.mp4?v=5" type="video/mp4" />
+            <video autoPlay muted loop playsInline preload="none" poster="/media/serie/desktop/schicht-desktop-neu-poster.jpg?v=6">
+              <source src="/media/serie/desktop/schicht-desktop-neu-m.mp4?v=6" type="video/mp4" media="(max-width: 860px)" />
+              <source src="/media/serie/desktop/schicht-desktop-neu.mp4?v=6" type="video/mp4" />
             </video>
           </figure>
 

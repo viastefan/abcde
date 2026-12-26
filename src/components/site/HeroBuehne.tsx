@@ -19,9 +19,9 @@ import Iphone from "./Iphone";
 const B = "/media/buehne/";
 const TABS = [
   { k: "schicht", video: true },
-  { k: "plan", img: `${B}plan.webp?v=4` },
-  { k: "team", img: `${B}team.webp?v=4` },
-  { k: "objekte", img: `${B}objekte.webp?v=4` },
+  { k: "plan", img: `${B}plan.webp?v=6` },
+  { k: "team", img: `${B}team.webp?v=6` },
+  { k: "objekte", img: `${B}objekte.webp?v=6` },
 ]as const;
 // Handy-Ansicht je Reiter (Stefan, 22.12.2026): am iPhone zeigt die Bühne die App am Handy, per Umschalter beides.
 // Sprecher zum ersten Film (Stefan, 22.12.2026): Ton auf Wunsch, dazu kleine Untertitel ohne Kasten.
@@ -101,12 +101,12 @@ export default function HeroBuehne() {
             muted
             playsInline
             preload="metadata"
-            poster={`${B}schicht-poster.webp?v=4`}
+            poster={`${B}schicht-poster.webp?v=6`}
             onEnded={() => { if (!hand) setI(1); else vid.current?.play().catch(() => {}); }}
             aria-label={t("site.hb.schicht")}
           >
-            <source src={`${B}schicht-m.mp4?v=5`} type="video/mp4" media="(max-width: 860px)" />
-            <source src={`${B}schicht.mp4?v=5`} type="video/mp4" />
+            <source src={`${B}schicht-m.mp4?v=6`} type="video/mp4" media="(max-width: 860px)" />
+            <source src={`${B}schicht.mp4?v=6`} type="video/mp4" />
           </video>
           {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
           <audio ref={aud} src={`${B}schicht-ton.mp3?v=2`} preload="none" />
