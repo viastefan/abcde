@@ -18,8 +18,8 @@
    kleinere Überschriften, ruhigere Ecken. Nur am Rechner, nur die App-Hülle. */
 @media (min-width: 1024px) {
   html:has(.sb-page):not(#k1):not(#k2):not(#k3) {
-    & :is(aside.sticky, .sb-page) svg[stroke]:not([stroke="none"]) { stroke-width: 1.6 !important; }
-    & aside.sticky .sb-item svg { width: 17px !important; height: 17px !important; }
+    & :is(aside.sticky, .sb-page) svg[stroke]:not([stroke="none"]) { stroke-width: 1.8 !important; }
+    & aside.sticky .sb-item svg { width: 18px !important; height: 18px !important; }
     & aside.sticky .sb-item { font-weight: 500 !important; }
     & .qk :is(svg, img) { width: 22px !important; height: 22px !important; }
     & .qk :is(a, button) { font-size: 13.5px !important; font-weight: 500 !important; gap: 8px !important; }

@@ -191,5 +191,8 @@ html:has(.sb-page):not(#l1):not(#l2) .ph-tile span { letter-spacing: -.015em; }
 html:has(.sb-page):not(#l1):not(#l2) .home-qk .qk-t.qk-t { letter-spacing: 0; }
 }
 @media (min-width: 1024px) {
+html:has(.sb-page):not(#l1):not(#l2):has(.sb-page):not(#k1):not(#k2):not(#k3) { letter-spacing: -.01em !important; }
+}
+@media (min-width: 1024px) {
 html:has(.sb-page):not(#l1):not(#l2) .nb-read h3 { letter-spacing: -.03em; }
 }

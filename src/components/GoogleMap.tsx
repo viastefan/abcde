@@ -85,7 +85,7 @@ const NIGHT_STYLES = [
   { featureType: "transit", stylers: [{ visibility: "off" }] },
   { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
   { featureType: "road", elementType: "geometry", stylers: [{ color: "#142754" }] },
-  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#193169" }] },
+  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#646977" }] },
   { featureType: "water", elementType: "geometry", stylers: [{ color: "#03060e" }] },
 ];
 
