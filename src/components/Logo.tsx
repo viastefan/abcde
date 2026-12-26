@@ -11,7 +11,7 @@ export default function Logo({ size = 32, tone = "dark", className = "" }: { siz
   return (
     <span role="img" aria-label={BRAND.name} className={`wordmark ${className}`} style={{ fontSize: Math.round(size * 0.74), color: tone === "light" ? "#fff" : undefined }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/stundello-s-grau.png" alt="" width={219} height={288} draggable={false} />
+      <img src="/brand/stundello-s-grau2.png" alt="" width={219} height={288} draggable={false} />
       {/* Wortmarke als Inline-SVG (currentColor): die fruehere CSS-Maske auf dem
           <i> fiel in manchen Browsern aus — dann blieb ein solides schwarzes
           Rechteck in Wortmarken-Groesse stehen (Befund 21.12.2026). */}
@@ -43,7 +43,7 @@ export function LogoLoader({ size = 48, once = false, className = "" }: { size?:
         <linearGradient id={`${id}l`} x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".7" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
       </defs>
       <g>
-        <image href="/brand/stundello-s-grau.png" width={S_W} height={S_H} preserveAspectRatio="none" className="ll-farbe" />
+        <image href="/brand/stundello-s-grau2.png" width={S_W} height={S_H} preserveAspectRatio="none" className="ll-farbe" />
         <path d={S_PATH} fill="#fff" className="ll-weiss" />
       </g>
     </svg>

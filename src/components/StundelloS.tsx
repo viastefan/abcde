@@ -11,7 +11,7 @@ export default function StundelloS({ height = 24, tone = "auto", className = "" 
   const common = { width: w, height, "aria-hidden": true as const, focusable: false as const };
   // Das blaue S aus Stefans Entwurf.
   // eslint-disable-next-line @next/next/no-img-element
-  const farbe = <img src="/brand/stundello-s-grau.png" alt="" aria-hidden draggable={false} className="st-s st-s-farbe" style={{ height, width: "auto" }} />;
+  const farbe = <img src="/brand/stundello-s-grau2.png" alt="" aria-hidden draggable={false} className="st-s st-s-farbe" style={{ height, width: "auto" }} />;
   const flach = (variant: "weiss" | "tinte") => (
     <svg {...common} viewBox={`0 0 ${S_W} ${S_H}`} className={`st-s st-s-${variant}`}>
       <path d={S_PATH} fill={variant === "weiss" ? "#fff" : "#0c1835"} />
