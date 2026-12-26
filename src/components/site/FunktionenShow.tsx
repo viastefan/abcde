@@ -42,7 +42,7 @@ export default function FunktionenShow() {
   const springe = (i: number) => {
     const el = stapel.current;
     if (!el) return;
-    const k = el.children[i] as HTMLElement, schritt = k.offsetHeight + parseFloat(getComputedStyle(k).marginBottom || "0");
+    const k = el.children[0] as HTMLElement, schritt = k.offsetHeight + parseFloat(getComputedStyle(k).marginBottom || "0");
     window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - parseFloat(getComputedStyle(k).top || "0") + i * schritt, behavior: "smooth" });
   };
 
