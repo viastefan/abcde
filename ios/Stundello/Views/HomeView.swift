@@ -661,7 +661,7 @@ struct ShiftCard: View {
                                     .font(.pt(14, .semibold)).foregroundStyle(Palette.soft).lineLimit(1)
                             }
                             Spacer(minLength: 0)
-                            if let onPlace { placeLink(onPlace) }
+                            if let onPlace, onClose == nil { placeLink(onPlace) }
                             if let onClose {
                                 Button { Haptics.tap(); onClose() } label: {
                                     Image(systemName: "chevron.up").font(.mark(12, .bold)).foregroundStyle(Palette.soft)
@@ -685,6 +685,7 @@ struct ShiftCard: View {
             }
 
             if let e = upcoming { nextWhen(e) }
+            if let onPlace, onClose != nil, upcoming == nil { placeLink(onPlace).padding(.top, -6) }
             if let e = upcoming { startsSoon(e) }
 
             if let here = targetName {
@@ -739,10 +740,11 @@ struct ShiftCard: View {
                 if ShiftCard.soon(start, ctx.date) {
                     HStack(spacing: 8) {
                         Image(systemName: "clock").font(.mark(14, .bold))
-                        Text(left <= 0 ? T("Beginnt jetzt") : T("Beginnt in %@", ShiftCard.span(left))).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92)
+                        Text(left <= 0 ? T("Beginnt jetzt") : T("Beginnt in %@", ShiftCard.span(left))).font(.pt(15, .bold)).lineLimit(1).fixedSize()
                         Spacer(minLength: 6)
                         if let end = ShiftCard.minutes(e.endTime), end > start {
-                            Text(ShiftCard.span(end - start)).font(.pt(15, .semibold)).lineLimit(1).fixedSize()
+                            // Die Dauer kurz („3:30 Std."), damit der Beginn daneben immer ganz dasteht.
+                            Text(ShiftCard.brief(end - start)).font(.pt(15, .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
                         }
                     }
                     // Schrift ganz im Markenton, Fläche leicht darin getönt (Stefan, 26.12.2026, 06:36).
@@ -765,6 +767,9 @@ struct ShiftCard: View {
         let p = (hm ?? "").split(separator: ":").compactMap { Int($0) }
         return p.count == 2 ? p[0] * 60 + p[1] : nil
     }
+
+    /// 210 → „3:30 Std.", 45 → „45 Min."
+    static func brief(_ m: Int) -> String { m < 60 ? T("%@ Min.", "\(m)") : (m % 60 == 0 ? "\(m / 60)" : String(format: "%d:%02d", m / 60, m % 60)) + " " + T("Std.") }
 
     /// 80 → „1 Std. 20 Min.", 120 → „2 Std.", 45 → „45 Min."
     static func span(_ m: Int) -> String {
@@ -791,12 +796,12 @@ struct ShiftCard: View {
                     .font(.pt(28, .heavy)).tracking(-0.6).monospacedDigit()
                     .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
             }
-            if !day.isEmpty {
-                Text(day).font(.pt(16, .semibold)).foregroundStyle(Palette.soft).lineLimit(1)
+            HStack(spacing: 8) {
+                if !day.isEmpty { Text(day).font(.pt(16, .semibold)).foregroundStyle(Palette.soft).lineLimit(1) }
+                if let onPlace, onClose != nil { Spacer(minLength: 8); placeLink(onPlace) }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
     }
 
     private func nextChip(_ e: ScheduleEntry) -> String {
@@ -827,17 +832,24 @@ struct ShiftCard: View {
         // Auch das „Läuft"-Schild und die Akzente der laufenden Karte sind grün statt in der Objektfarbe (25.12.2026, 18:06).
         let accent = Palette.link
         return VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .center, spacing: 12) {
+            // Derselbe Kopf wie bei der nächsten Schicht (Szenen, 26.12.2026): Stand als leise Zeile mit den laufenden Balken, der Name
+            // immer in einer Zeile. „Objekt ändern" steht hier statt als eigene Taste unter der Karte.
+            HStack(alignment: .center, spacing: 14) {
                 if !site.isEmpty { SitePhotoBadge(name: site, size: 66, onColor: false, mark: true) }
                 VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 7) {
+                        if paused { Image(systemName: "pause.fill").font(.mark(11, .bold)) } else { LiveBars(color: accent, height: 12) }
+                        Text(paused ? T("Pause") : T("Läuft seit %@ Uhr", Fmt.time(iso: shift.startAt)))
+                            .font(.pt(14, .semibold)).lineLimit(1).contentTransition(.opacity)
+                        Spacer(minLength: 6)
+                        if let onPlace { placeLink(onPlace) }
+                    }
+                    .foregroundStyle(accent)
                     Text(site.isEmpty ? T("Schicht") : site)
                         .font(.pt(24, .heavy).leading(.tight)).tracking(-0.5)
-                        .foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.8)
-                    Text(T("seit %@ Uhr", Fmt.time(iso: shift.startAt)))
-                        .font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
+                        .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                 }
-                Spacer(minLength: 8)
-                ShiftStatusPill(paused: paused, accent: accent, onColor: false)
+                Spacer(minLength: 0)
             }
 
             VStack(alignment: .leading, spacing: 4) {
@@ -879,21 +891,6 @@ struct ShiftCard: View {
                     .font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
             }
 
-            OnSiteCrew(site: site, overview: overview, own: shift)
-
-            ShiftMapPreview(site: sites.first { $0.name.lowercased() == site.lowercased() }, showsDistance: true)
-
-            Button { Haptics.tap(); reportingSpecial = true } label: {
-                Label(T("Besonderes melden"), systemImage: "exclamationmark.bubble.fill")
-                    .font(Typo.strong).foregroundStyle(Palette.ink)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(Palette.ink.opacity(0.07), in: Capsule())
-            }
-            .buttonStyle(PressStyle())
-            .sheet(isPresented: $reportingSpecial) {
-                SpecialReportSheet(shift: shift).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
-            }
-
             if paused {
                 Button(action: onResume) {
                     HStack(spacing: 12) {
@@ -933,6 +930,21 @@ struct ShiftCard: View {
                     .buttonStyle(PressStyle())
                     .disabled(busy)
                 }
+            }
+
+            OnSiteCrew(site: site, overview: overview, own: shift)
+
+            ShiftMapPreview(site: sites.first { $0.name.lowercased() == site.lowercased() }, showsDistance: true)
+
+            Button { Haptics.tap(); reportingSpecial = true } label: {
+                Label(T("Besonderes melden"), systemImage: "exclamationmark.bubble.fill")
+                    .font(Typo.strong).foregroundStyle(Palette.ink)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background(Palette.ink.opacity(0.07), in: Capsule())
+            }
+            .buttonStyle(PressStyle())
+            .sheet(isPresented: $reportingSpecial) {
+                SpecialReportSheet(shift: shift).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
             }
         }
         .animation(.schifta, value: paused)
