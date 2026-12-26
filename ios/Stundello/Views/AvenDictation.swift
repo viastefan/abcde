@@ -249,10 +249,8 @@ struct AvenTalkBox<Lead: View>: View {
     private var listening: some View {
         VStack(spacing: 14) {
             Button { withAnimation(.schifta) { talk.stop() } } label: {
-                ZStack {
-                    VoiceCloud(size: 124, level: talk.level)
-                    AvenIris(size: 78, mood: .speaking, level: talk.level).environment(\.colorScheme, .dark).allowsHitTesting(false)
-                }
+                // Immer freistehend, nie in einem Kreis oder Kasten (Stefan, 26.12.2026, 22:54).
+                AvenIris(size: 116, mood: .listening, level: talk.level).allowsHitTesting(false)
                 .frame(width: 156, height: 146).contentShape(Rectangle())
             }
             .buttonStyle(.plain).accessibilityLabel(T("Zuhören beenden"))

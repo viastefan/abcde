@@ -27,7 +27,7 @@ struct RoomSheetResponse: Decodable {
 enum RoomPriority {
     /// Eine Reihe statt bunter Farben (Stefan, 26.12.2026, 10:14: „Prioritäten-Farben besser setzen"): warm heißt zuerst, dann das
     /// Graublau der Marke, danach immer ruhiger. Rot bleibt Fehlern und Löschen vorbehalten. Gleich in Web (rooms-data.ts) und Android.
-    static let colors: [UInt32] = [0xBE4B2A, 0xC87A1E, 0x3F6FAE, 0x789BCF, 0xA4BBDE, 0xCFD4DA]
+    static let colors: [UInt32] = [0xBE4B2A, 0xC87A1E, 0x4B9BF0, 0x789BCF, 0xA4BBDE, 0xCFD4DA]
     /// Auf den hellen Stufen steht der Buchstabe in Tinte.
     static func glyph(_ i: Int) -> Color { i < 3 ? .white : Color(hex: 0x0A132A) }
     static func hex(_ i: Int) -> UInt32 { colors[min(i, 5)] }

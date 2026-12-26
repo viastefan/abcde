@@ -447,7 +447,7 @@ struct AmendSheet: View {
                 FormRow(id: "from", symbol: "i3d-kalender", title: T("Gilt ab"), value: Fmt.dayMonth(from), open: $open) {
                     DatePicker("", selection: $from, displayedComponents: .date).datePickerStyle(.graphical).labelsHidden().tint(Palette.switchOn)
                 }
-                FormRow(id: "why", symbol: "i3d-chat", title: T("Grund"), value: reason.isEmpty ? T("Wählen") : reason, missing: reason.isEmpty, open: $open) {
+                FormRow(id: "why", symbol: "i3d-chat", title: T("Grund"), value: reason, missing: reason.isEmpty, open: $open) {
                     TextField(T("Zum Beispiel mehr Verantwortung"), text: $reason, axis: .vertical).lineLimit(1...3).fieldStyle()
                 }
             }

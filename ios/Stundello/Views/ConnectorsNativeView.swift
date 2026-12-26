@@ -56,7 +56,7 @@ struct ConnectorsNativeView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 34) {
                 // Aufbau (Stefan, 26.12.2026, 10:59: „alles übersichtlicher, einfacher"): zuerst, was wartet, dann drei Schritte mit der
                 // Taste gleich daneben, und alles Weitere in vier Zeilen, die man nur bei Bedarf aufklappt.
                 KiWishes(onlyWaiting: true)
@@ -69,7 +69,7 @@ struct ConnectorsNativeView: View {
             .padding(.bottom, 40)
         }
         .pageBackground()
-        .pageTitle(T("KI verbinden"))
+        .headBack()
         .task { await load() }
         .refreshable { await load() }
         .sheet(item: $open) { f in
@@ -103,52 +103,64 @@ struct ConnectorsNativeView: View {
 
     // MARK: Teile
 
+    /// Neu (Stefan, 26.12.2026, 22:58): ein klarer Satz als Überschrift, dann nur noch auf die eigene KI tippen. Der Tipp kopiert die
+    /// Adresse und öffnet gleich die richtige Seite, darunter in drei kurzen Sätzen, was dort zu tun ist.
     private var steps: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("In drei Schritten verbunden")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
-                Text(T("Danach plant und fragt deine KI direkt in Stundello.")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 26) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(T("Verbinde deine eigene KI direkt mit Stundello")).font(.pt(30, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                Text(T("Danach plant, trägt ein und antwortet sie mit euren echten Daten.")).font(.pt(17, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             }
-            step(1, T("Adresse kopieren")) {
-                Button { if let u = data?.mcpUrl { Haptics.notify(.success); copy(u, key: "url") } } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: copied == "url" ? "checkmark" : "doc.on.doc").font(.mark(14, .bold)).contentTransition(.symbolEffect(.replace))
-                        Text(copied == "url" ? T("Kopiert") : (data?.mcpUrl ?? "…").replacingOccurrences(of: "https://", with: "")).font(.pt(15, .semibold)).lineLimit(1).truncationMode(.middle)
-                    }
-                    .foregroundStyle(Palette.startGlyph).padding(.horizontal, 16).frame(height: 44).background(Palette.calm, in: Capsule())
-                }
-                .buttonStyle(PressStyle()).disabled(data?.mcpUrl == nil)
-            }
-            step(2, T("In deiner KI als Konnektor eintragen")) {
-                HStack(spacing: 14) {
+            VStack(spacing: 10) {
+                HStack(spacing: 10) {
                     client("Claude", "brand-claude", "https://claude.ai/settings/connectors")
                     client("ChatGPT", "brand-openai", "https://chatgpt.com/#settings/Connectors")
                     client("Gemini", "brand-gemini", "https://gemini.google.com/")
                 }
+                Button { if let u = data?.mcpUrl { Haptics.notify(.success); copy(u, key: "url") } } label: {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(copied == "url" ? T("Kopiert") : T("Adresse kopieren")).font(Typo.strong).foregroundStyle(Palette.ink).contentTransition(.opacity)
+                            Text((data?.mcpUrl ?? " ").replacingOccurrences(of: "https://", with: "")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).minimumScaleFactor(0.85)
+                        }
+                        .lineLimit(1)
+                        Spacer(minLength: 8)
+                        Image(systemName: copied == "url" ? "checkmark" : "doc.on.doc").font(.mark(17, .semibold)).foregroundStyle(Palette.ink).contentTransition(.symbolEffect(.replace))
+                    }
+                    .padding(.horizontal, 18).frame(maxWidth: .infinity, minHeight: 66).cardGround(24).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle()).disabled(data?.mcpUrl == nil)
             }
-            step(3, T("Bei Stundello anmelden und erlauben")) { EmptyView() }
+            VStack(alignment: .leading, spacing: 14) {
+                step(1, T("Tippe oben auf deine KI. Die Adresse ist dann schon kopiert."))
+                step(2, T("Füge sie dort als Konnektor ein."))
+                step(3, T("Melde dich bei Stundello an und erlaube den Zugriff."))
+            }
+            .padding(.horizontal, 4)
         }
-        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background { SunkGround(tone: PageTone.ai, radius: 30) }
     }
 
-    private func step<C: View>(_ n: Int, _ title: String, @ViewBuilder _ key: () -> C) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text("\(n)").font(.fixed(15, .heavy)).foregroundStyle(Palette.ink).frame(width: 30, height: 30).background(Palette.wellKey, in: Circle())
-            VStack(alignment: .leading, spacing: 12) {
-                Text(title).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).frame(minHeight: 30)
-                key()
-            }
-            Spacer(minLength: 0)
+    private func step(_ n: Int, _ title: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Text(verbatim: "\(n)").font(.fixed(20, .bold)).foregroundStyle(Palette.faint).frame(width: 14, alignment: .leading)
+            Text(title).font(.pt(17, .medium)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
         }
+        .accessibilityElement(children: .combine)
     }
 
     private func client(_ title: String, _ brand: String, _ url: String) -> some View {
-        Button { Haptics.tap(); if let u = URL(string: url) { openURL(u) } } label: {
-            VStack(spacing: 6) {
-                Image(brand).resizable().scaledToFit().frame(width: 26, height: 26).frame(width: 54, height: 54).background(Color(light: 0xF0F0F0, dark: 0xE9EDF3), in: Circle())
-                Text(title).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+        Button {
+            Haptics.notify(.success)
+            if let u = data?.mcpUrl { copy(u, key: "url"); state.notice = T("Adresse kopiert") }
+            // Einen Moment warten, damit man sieht, dass kopiert wurde.
+            Task { try? await Task.sleep(for: .milliseconds(650)); if let u = URL(string: url) { openURL(u) } }
+        } label: {
+            VStack(spacing: 10) {
+                Image(brand).resizable().scaledToFit().frame(width: 34, height: 34)
+                Text(title).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
             }
+            .frame(maxWidth: .infinity, minHeight: 104).cardGround(24).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle()).accessibilityLabel(title + ", " + T("Öffnen"))
     }
@@ -162,15 +174,15 @@ struct ConnectorsNativeView: View {
     /// hat sein eigenes Fenster.
     private var more: some View {
         VStack(spacing: 10) {
-            UnevenPair(wide: 0.5, height: 116) {
+            UnevenPair(wide: 0.5, height: 128) {
                 SunkTile(title: T("Master-Prompt"), icon: "zauber", tone: Spark.violet, sub: T("Einmal einfügen")) { open = .prompt }
                 SunkTile(title: T("Einträge"), icon: "freigabe", tone: Spark.teal, sub: T("Wann sie gelten")) { open = .entries }
             }
-            UnevenPair(wide: 0.5, height: 116) {
+            UnevenPair(wide: 0.5, height: 128) {
                 SunkTile(title: T("Zugänge"), icon: "schluessel", tone: Spark.amber, sub: tokenLine) { open = .access }
                 SunkTile(title: T("Eigener Schlüssel"), icon: "einstellungen", tone: Spark.blue, sub: aiModeText) { open = .key }
             }
-            UnevenPair(wide: 1, height: 96) {
+            UnevenPair(wide: 1, height: 112) {
                 SunkTile(title: T("Zuletzt gemacht"), icon: "uhr", tone: Spark.pink, sub: activity.first?.title ?? T("Noch keine Meldungen.")) { open = .done }
             }
         }

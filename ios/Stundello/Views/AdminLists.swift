@@ -235,55 +235,88 @@ struct InvoicesNativeView: View {
     var body: some View {
         AreaShell(title: T("Rechnungen"), loaded: loaded, isEmpty: items.isEmpty, failed: failed,
                   icon: "i3d-rechnung", emptyTitle: T("Noch keine Rechnungen"), emptyText: T("Rechnungen entstehen aus den erfassten Zeiten und Verträgen."), onRefresh: load) {
-            HStack(spacing: 10) {
-                stat(Money.eur(openSum), T("Offen"), Palette.live)
-                stat(Money.eur(paidSum), T("Bezahlt"), Palette.link)
-            }
-            ForEach(items) { inv in
-                let overdue = inv.status == "open" && (inv.dueDate.map { $0 < Fmt.dayKey(Date()) } ?? false)
-                Button { withAnimation(.schifta) { open = open == inv.id ? nil : inv.id } } label: {
-                    Card {
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack(alignment: .top) {
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(inv.number ?? "").font(Typo.strong).foregroundStyle(Palette.ink)
-                                    Text(inv.client ?? "").font(Typo.small).foregroundStyle(Palette.soft)
-                                }
-                                Spacer(minLength: 8)
-                                VStack(alignment: .trailing, spacing: 4) {
-                                    Text(Money.eur(inv.totalGross)).font(.pt(18, .heavy)).foregroundStyle(Palette.ink)
-                                    if overdue { pill(T("Überfällig"), Palette.danger) }
-                                    else if inv.status == "paid" { pill(T("Bezahlt"), Palette.link) }
-                                    else if inv.status == "open" { pill(T("Offen"), Palette.live) }
-                                    else { pill(T("Entwurf"), Palette.faint) }
-                                }
-                            }
-                            Text((dateText(inv.periodFrom) ?? "") + " – " + (dateText(inv.periodTo) ?? "")).font(Typo.small).foregroundStyle(Palette.faint)
-                            if open == inv.id {
-                                VStack(spacing: 6) {
-                                    ForEach(Array((inv.items ?? []).enumerated()), id: \.offset) { _, it in
-                                        HStack { Text(it.description ?? "").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2); Spacer(minLength: 8); Text(Money.eur(it.amount)).font(.pt(15, .bold)).foregroundStyle(Palette.ink) }
-                                    }
-                                    Divider()
-                                    HStack { Text(T("Netto")).font(Typo.small).foregroundStyle(Palette.soft); Spacer(); Text(Money.eur(inv.totalNet)).font(.pt(15, .bold)).foregroundStyle(Palette.ink) }
-                                    if let d = dateText(inv.dueDate) { HStack { Text(T("Zahlungsziel")).font(Typo.small).foregroundStyle(Palette.soft); Spacer(); Text(d).font(.pt(15, .bold)).foregroundStyle(overdue ? Palette.danger : Palette.ink) } }
-                                }
-                                .transition(.opacity.combined(with: .move(edge: .top)))
-                            }
-                        }
-                    }
-                }.buttonStyle(PressStyle())
-            }
+            // Neu (Stefan, 26.12.2026, 23:07: „geht auf jeden Fall schöner"): oben groß, was noch kommt, mit einem Balken, wie viel davon schon
+            // bezahlt ist. Darunter je Rechnung das Objekt mit Bild, der Betrag und in einem Satz, wie es steht.
+            summary
+            VStack(spacing: 10) { ForEach(items) { invoice($0) } }
         }
         .task { if let c = state.api.cached(InvoicesResponse.self, key: "invoices") { items = c.invoices?.items ?? []; loaded = true }; await load() }
     }
 
-    private func stat(_ v: String, _ l: String, _ c: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(v).font(.pt(20, .heavy)).foregroundStyle(Palette.ink)
-            Text(l).font(.pt(14, .bold)).foregroundStyle(c)
+    private var summary: some View {
+        let all = openSum + paidSum, share = all > 0 ? paidSum / all : 0, n = items.filter { $0.status == "open" }.count
+        return VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(n == 0 ? T("Alles bezahlt") : n == 1 ? T("1 Rechnung offen") : T("%d Rechnungen offen", n)).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
+                Text(Money.eur(n == 0 ? paidSum : openSum)).font(.fixed(42, .bold)).tracking(-1.6).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7).contentTransition(.numericText())
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Palette.fill)
+                        Capsule().fill(Palette.calm).frame(width: share > 0 ? max(10, g.size.width * share) : 0)
+                    }
+                }
+                .frame(height: 10)
+                Text(T("%@ von %@ bezahlt", Money.eur(paidSum), Money.eur(all))).font(.pt(15, .medium)).monospacedDigit().foregroundStyle(Palette.soft)
+            }
         }
-        .padding(16).frame(maxWidth: .infinity, alignment: .leading).cardGround(26)
+        .padding(22).frame(maxWidth: .infinity, alignment: .leading).cardGround(30)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func invoice(_ inv: InvoiceRow) -> some View {
+        let late = inv.status == "open" ? days(inv.dueDate) : nil, on = open == inv.id
+        let overdue = (late ?? 0) < 0
+        let stand: String = {
+            switch inv.status {
+            case "paid": return T("Bezahlt")
+            case "open":
+                guard let late else { return T("Offen") }
+                return late < 0 ? (late == -1 ? T("1 Tag überfällig") : T("%d Tage überfällig", -late)) : late == 0 ? T("Heute fällig") : late == 1 ? T("Morgen fällig") : T("Fällig in %d Tagen", late)
+            default: return T("Entwurf")
+            }
+        }()
+        return Button { Haptics.tap(); withAnimation(.schifta) { open = on ? nil : inv.id } } label: {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 14) {
+                    SitePhotoBadge(name: inv.client ?? "", size: 50)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text((inv.client ?? "").isEmpty ? inv.number ?? "" : inv.client ?? "").font(Typo.strong).foregroundStyle(Palette.ink)
+                        Text(stand).font(.pt(15, .medium)).foregroundStyle(overdue ? Palette.danger : inv.status == "open" ? Palette.ink : Palette.soft)
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.85)
+                    Spacer(minLength: 8)
+                    Text(Money.eur(inv.totalGross)).font(.pt(17, .semibold)).monospacedDigit().foregroundStyle(inv.status == "paid" ? Palette.soft : Palette.ink).lineLimit(1).fixedSize()
+                }
+                if on {
+                    VStack(spacing: 10) {
+                        ForEach(Array((inv.items ?? []).enumerated()), id: \.offset) { _, it in part(it.description ?? "", Money.eur(it.amount)) }
+                        part(T("Netto"), Money.eur(inv.totalNet))
+                        if let a = dateText(inv.periodFrom), let b = dateText(inv.periodTo) { part(T("Zeitraum"), a + " – " + b) }
+                        if let d = dateText(inv.dueDate) { part(T("Zahlungsziel"), d) }
+                        if let n = inv.number, !n.isEmpty { part(T("Nummer"), n) }
+                    }
+                    .padding(.leading, 64).transition(.opacity)
+                }
+            }
+            .padding(14).padding(.trailing, 6).frame(maxWidth: .infinity, alignment: .leading).cardGround(26).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle()).accessibilityHint(T("Einzelheiten"))
+    }
+
+    private func part(_ a: String, _ b: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(a).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
+            Spacer(minLength: 8)
+            Text(b).font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85).layoutPriority(1)
+        }
+    }
+
+    /// Tage bis zum Zahlungsziel, negativ heißt überfällig.
+    private func days(_ iso: String?) -> Int? {
+        guard let d = Fmt.date(fromDayKey: iso.map { String($0.prefix(10)) }) else { return nil }
+        return Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: Date()), to: d).day
     }
 
     private func load() async {
@@ -701,7 +734,7 @@ struct DocumentsNativeView: View {
                     Card(padding: 16) {
                         HStack(spacing: 14) {
                             Image(systemName: SiteFiles.symbol(d.fileName ?? "")).font(.mark(20, .bold)).foregroundStyle(.white).frame(width: 46, height: 46)
-                                .background(Palette.hero, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                                .background(Palette.calm, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(d.title ?? d.fileName ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                                 Text([d.siteName, d.sizeBytes.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) }, dateText(d.createdAt)].compactMap { $0 }.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft)

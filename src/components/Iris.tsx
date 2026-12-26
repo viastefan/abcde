@@ -66,7 +66,7 @@ export default function Iris({
     const draw = () => { if (paintOrb(ctx, px, sim, dark())) wrap.classList.add("is-on"); };
     const seen = new MutationObserver(draw);
     seen.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    redraw.current = () => { sim.still(MODE[now.current.state]); draw(); };
+    redraw.current = () => { sim.still(MODE[now.current.state], now.current.state === "complete"); draw(); };
     draw();
     if (still || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => { redraw.current = null; seen.disconnect(); };
     redraw.current = null;
@@ -78,7 +78,7 @@ export default function Iris({
       last = t;
       const b = now.current.blast ?? 0;
       if (b !== kicked) { if (b > kicked) sim.kick = 1; kicked = b; }
-      sim.step(dt, MODE[now.current.state], now.current.level);
+      sim.step(dt, MODE[now.current.state], now.current.level, now.current.state === "complete");
       draw();
     });
     const io = new IntersectionObserver((e) => { on = e[0]?.isIntersecting ?? true; }, { threshold: 0.02 });

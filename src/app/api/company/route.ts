@@ -730,6 +730,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ sites });
   }
 
+  if (action === "site.radius") {
+    // Nur der Umkreis, in dem ein Schichtstart als „am Objekt" gilt (App: „Standort bei Schichten").
+    if (user.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
+    const company = await adminCompanyOf(me);
+    if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+    const sites: JobSite[] = [...(company.sites || [])];
+    const wanted = String(body.site || "").trim().toLowerCase();
+    const site = sites.find((x) => x.name.trim().toLowerCase() === wanted);
+    if (!site) return NextResponse.json({ error: "Objekt nicht gefunden." }, { status: 404 });
+    site.radiusM = cleanRadius(body.radiusM);
+    await mergeCompany(company, { ...company, sites });
+    await recordAudit({ actorEmail: user.email, actorName: user.name, targetEmail: user.email, action: "site.update", summary: `Umkreis für „${site.name}": ${site.radiusM} m` });
+    return NextResponse.json({ sites });
+  }
+
   if (action === "site.add" || action === "site.remove") {
     if (user.role !== "lead") {
       return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });

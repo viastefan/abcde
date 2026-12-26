@@ -89,7 +89,7 @@ struct GigSheet: View {
             HStack(alignment: .firstTextBaseline, spacing: 18) {
                 Text(k).font(Typo.body).foregroundStyle(Palette.soft)
                 Spacer(minLength: 0)
-                Text(v).font(Typo.strong).foregroundStyle(link ? Color(hex: 0x33578C) : Palette.ink).multilineTextAlignment(.trailing)
+                Text(v).font(Typo.strong).foregroundStyle(link ? Palette.calm : Palette.ink).multilineTextAlignment(.trailing)
             }
             .padding(.vertical, 13)
         }

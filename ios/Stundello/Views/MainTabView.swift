@@ -209,12 +209,13 @@ struct FlatTabBar: View {
                     // Genau wie die Leiste in Claude (Stefan, 25.12.2026, Bildschirmfoto): nur Zeichen, kein Text,
                     // der gewählte Reiter gefüllt in einer breiten, leisen Kapsel. Der Name bleibt für VoiceOver.
                     Image(systemName: on ? item.onSymbol : item.symbol)
-                        .font(.mark(compact ? 20 : 21, on ? .semibold : .regular))
+                        // Dünner und leiser (Stefan, 26.12.2026, 22:59).
+                        .font(.mark(compact ? 20 : 21, on ? .medium : .light))
                         .frame(height: 24)
                         .overlay(alignment: .topTrailing) {
                             // Zahl statt Punkt, auch bei offenen Aufgaben (Stefan, 26.12.2026, 08:54).
                             if item.badge > 0 {
-                                Text(item.badge > 99 ? "99+" : "\(item.badge)").font(.pt(14, .heavy)).contentTransition(.numericText())
+                                Text(item.badge > 99 ? "99+" : "\(item.badge)").font(.pt(14, .semibold)).contentTransition(.numericText())
                                     .foregroundStyle(Palette.startGlyph).lineLimit(1).fixedSize()
                                     .padding(.horizontal, 5).frame(minWidth: 20, minHeight: 20).background(Palette.calm, in: Capsule())
                                     .alignmentGuide(.trailing) { $0[HorizontalAlignment.center] }
@@ -222,7 +223,7 @@ struct FlatTabBar: View {
                                     .transition(.scale.combined(with: .opacity))
                             }
                         }
-                        .foregroundStyle(on ? Palette.ink : Palette.soft)
+                        .foregroundStyle(on ? Palette.ink.opacity(0.88) : Palette.tabMark)
                         .frame(width: wide, height: high)
                     .contentShape(Rectangle())
                 }

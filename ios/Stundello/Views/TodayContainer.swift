@@ -639,7 +639,7 @@ struct TodayContainer: View {
                 .buttonStyle(PressStyle()).frame(maxWidth: .infinity, alignment: allDone ? .leading : .center)
             }
             // Was nach heute kommt, in einer leisen Zeile am Fuß. Im Erledigt-Zustand steht es schon in der Karte unter „Als Nächstes".
-            if !allDone || doneSmall, let e = after, stageSite?.lowercased() != name(e).lowercased() || state.activeShift != nil { afterRow(e) }
+            if !allDone || doneSmall, let e = after, stageSite?.lowercased() != name(e).lowercased() || state.activeShift != nil { afterRow(e).padding(.horizontal, 14).padding(.bottom, 14) }
         }
         .environment(\.shiftCardInset, true)
         .onAppear { tasksOnTop.wrappedValue = tasksShown }

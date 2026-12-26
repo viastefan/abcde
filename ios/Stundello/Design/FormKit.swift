@@ -99,13 +99,14 @@ struct FormRowLabel: View {
         HStack(spacing: 12) {
             // „i3d-…" sind die 3D-Zeichen der App, alles andere Apple-Symbole.
             if symbol.hasPrefix("i3d-") {
-                Image(symbol).resizable().scaledToFit().frame(width: 36, height: 36).padding(.leading, -4)
+                // Feine Linie wie unter „Mehr".
+                GlowIcon(name: String(symbol.dropFirst(4)), size: 28)
             } else {
                 Image(systemName: symbol).font(.mark(18, .semibold)).foregroundStyle(Palette.ink).frame(width: 28)
             }
             Text(title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).layoutPriority(1)
             Spacer(minLength: 4)
-            Text(value).minimumScaleFactor(0.8).font(Typo.body).foregroundStyle(missing ? Palette.link : Palette.soft).lineLimit(1)
+            Text(value).minimumScaleFactor(0.8).font(Typo.body).foregroundStyle(Palette.soft).lineLimit(1)
             Image(systemName: "chevron.down").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
                 .rotationEffect(.degrees(open == nil ? -90 : open == true ? 180 : 0))
         }

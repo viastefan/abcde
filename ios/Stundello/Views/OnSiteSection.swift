@@ -310,7 +310,7 @@ struct StepRow: View {
     var body: some View {
         HStack(spacing: 16) {
             Text("\(number)").font(.pt(18, .heavy)).foregroundStyle(.white).frame(width: 40, height: 40)
-                .background(Palette.hero, in: Circle())
+                .background(Palette.calm, in: Circle())
             Text(text).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -337,28 +337,32 @@ private struct SaveBar: View {
     }
 }
 
-/// Reinigungsarten als Kacheln zum Antippen (zwei nebeneinander, großes Bild, kurzer Name). Wie oft, steht an der gewählten
-/// Kachel als kleines Menü, statt einer langen Reihe Tasten darunter (Stefan, 26.12.2026, 10:56: „übersichtlicher").
+/// Reinigungsarten untereinander (Stefan, 26.12.2026, 22:55: „untereinander, keine abgeschnittenen Texte, höchstens zweizeilig"): Zeichen,
+/// voller Name, darunter der Satz. Ein Tipp wählt, rechts erscheint der Haken. Wie oft, steht dann als kleines Menü in derselben Zeile.
 struct ServicePick: View {
     let options: OnSiteResponse.Options?
     @Binding var value: [OnSiteResponse.Service]
     /// In einer aufgeklappten Zeile: ohne eigene Kästen.
     var plain = false
     var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-            ForEach(options?.services?.items ?? []) { o in tile(o) }
+        VStack(spacing: plain ? 4 : 10) {
+            ForEach(options?.services?.items ?? []) { o in row(o) }
         }
+        .padding(.horizontal, plain ? -10 : 0)
     }
-    private func tile(_ o: OnSiteResponse.ServiceOption) -> some View {
+    private func row(_ o: OnSiteResponse.ServiceOption) -> some View {
         let i = value.firstIndex { $0.id == o.id }
         return VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top) {
-                Image("i3d-\(o.icon)").resizable().scaledToFit().frame(width: 54, height: 54)
-                Spacer(minLength: 0)
-                Image(systemName: i == nil ? "circle" : "checkmark.circle.fill").font(.mark(22, .semibold)).foregroundStyle(i == nil ? Palette.faint.opacity(0.6) : Palette.calm)
-                    .contentTransition(.symbolEffect(.replace))
+            HStack(spacing: 14) {
+                GlowIcon(name: o.icon, size: 34)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(o.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                    Text(o.text).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                }
+                .lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 6)
+                Image(systemName: "checkmark").font(.mark(17, .bold)).foregroundStyle(Palette.ink).opacity(i == nil ? 0 : 1).scaleEffect(i == nil ? 0.4 : 1)
             }
-            Text(o.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
             if let i {
                 Menu {
                     ForEach(options?.rhythms ?? [], id: \.self) { r in
@@ -367,22 +371,21 @@ struct ServicePick: View {
                         }
                     }
                 } label: {
-                    HStack(spacing: 5) {
-                        Text(value[i].rhythm ?? T("Wie oft?")).font(.pt(14, .semibold)).lineLimit(1)
-                        Image(systemName: "chevron.down").font(.mark(10, .heavy))
+                    HStack(spacing: 6) {
+                        Text(value[i].rhythm ?? T("Wie oft?")).font(.pt(15, .semibold)).lineLimit(1)
+                        Image(systemName: "chevron.down").font(.mark(10, .heavy)).foregroundStyle(Palette.soft)
                     }
-                    .foregroundStyle(Palette.startGlyph).padding(.horizontal, 12).frame(height: 32).background(Palette.calm, in: Capsule())
+                    .foregroundStyle(Palette.ink).padding(.horizontal, 14).frame(height: 36).background(Palette.lift, in: Capsule())
                 }
-            } else {
-                Text(o.text).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).frame(height: 32, alignment: .top)
+                .padding(.leading, 48).transition(.opacity)
             }
         }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            RoundedRectangle(cornerRadius: 26, style: .continuous).fill(plain ? Palette.fill : Palette.surface)
-                .overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.calm.opacity(i == nil ? 0 : 0.14)) }
+            let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+            if plain { shape.fill(Palette.fill).opacity(i == nil ? 0 : 1) } else { shape.fill(i == nil ? Palette.surface : Palette.fill) }
         }
-        .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .onTapGesture {
             Haptics.select()
             withAnimation(.schifta) { if let i { value.remove(at: i) } else { value.append(.init(id: o.id)) } }

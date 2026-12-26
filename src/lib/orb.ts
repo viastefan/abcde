@@ -8,8 +8,8 @@
  */
 export type OrbMode = "idle" | "listening" | "thinking" | "searching" | "creating" | "speaking";
 export type Rgb = [number, number, number];
-/** Dunkler Grund, dann drei helle Töne, durch die das Licht wandert. */
-export const ORB_COLORS: Record<"dark" | "light", string[]> = { dark: ["#04121f", "#19e3b1", "#3a7bff", "#c64bff"], light: ["#0b1530", "#0aa884", "#2756e6", "#9a2fe0"] };
+/** Weißes Glas, ein Hauch Sand, ein Hauch Blau, der Ton des Randes (Stefan, 26.12.2026, 22:54: „weiß, minimal Sand und Blau"). */
+export const ORB_COLORS: Record<"dark" | "light", string[]> = { dark: ["#f3f6fb", "#ecd9b6", "#a5c3f4", "#8fa3c4"], light: ["#ffffff", "#ecd9b6", "#9cbcf0", "#a3b1c8"] };
 
 const FLOW: Record<OrbMode, number> = { idle: 0.25, listening: 0.45, thinking: 0.5, searching: 0.9, creating: 0.35, speaking: 0.9 };
 const MODES: OrbMode[] = ["idle", "listening", "thinking", "searching", "creating", "speaking"];
@@ -19,12 +19,16 @@ const BUILD = 4.6;
 /** Laufende Werte einer Kugel: Zustände gehen weich ineinander über, nichts springt. */
 export class OrbSim {
   time = 0; clock = 2; flow = 7; rin = 0.3; rout = 0.3; spin = 1; build = 0.3; level = 0.15; kick = 0;
+  /** 0 Kugel, 1 Haken: dasselbe Glas zieht sich zum Haken zusammen (Stefan, 26.12.2026, 23:01), nie ein Kreis drumherum. */
+  morph = 0;
+  get soft() { const x = this.morph; return x * x * x * (x * (x * 6 - 15) + 10); }
   private speed: number;
   w: number[];
   constructor(mode: OrbMode) { this.speed = FLOW[mode]; this.w = MODES.map((m) => Number(m === mode)); }
   /** Standbild bei „Bewegung reduzieren": zeigt trotzdem, was Nello gerade tut. */
-  still(mode: OrbMode) { this.w = MODES.map((m) => Number(m === mode)); }
-  step(dt: number, mode: OrbMode, level?: number) {
+  still(mode: OrbMode, done = false) { this.w = MODES.map((m) => Number(m === mode)); this.morph = Number(done); }
+  step(dt: number, mode: OrbMode, level?: number, done = false) {
+    this.morph = Math.min(1, Math.max(0, this.morph + (done ? dt : -dt) / 0.72));
     const ease = 1 - Math.exp(-dt * 2.5);
     this.time += dt; this.clock += dt;
     this.speed += (FLOW[mode] - this.speed) * ease;
@@ -60,23 +64,24 @@ float fbm(vec3 p) {
 const FRAGMENT = `
 precision highp float;
 uniform vec3 uC0; uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3;
-uniform float uTime; uniform float uFlow; uniform float uClock; uniform float uLevel; uniform float uIn; uniform float uOut; uniform float uSpin; uniform float uBuild; uniform float uPx;
+uniform float uTime; uniform float uFlow; uniform float uClock; uniform float uLevel; uniform float uIn; uniform float uOut; uniform float uSpin; uniform float uBuild; uniform float uPx; uniform float uMorph;
 uniform float uW[6];
 varying vec2 vUv;
 const float TAU = 6.2831853;
 ${ORB_BODY}
-vec3 orbHue(float t) {
-  float h = fract(t) * 3.0;
-  if (h < 1.0) return mix(uC1, uC2, smoothstep(0.0, 1.0, h));
-  if (h < 2.0) return mix(uC2, uC3, smoothstep(0.0, 1.0, h - 1.0));
-  return mix(uC3, uC1, smoothstep(0.0, 1.0, h - 2.0));
-}
 void main() {
   vec2 p = vUv * 2.0 - 1.0;
   float r = length(p);
-  float alpha = smoothstep(1.0, 1.0 - 4.0 / uPx, r);
+  float m = uMorph;
+  vec2 ka = p - vec2(-0.56, -0.02); vec2 la = vec2(0.38, -0.4); ka -= la * clamp(dot(ka, la) / dot(la, la), 0.0, 1.0);
+  vec2 kb = p - vec2(-0.18, -0.42); vec2 lb = vec2(0.76, 0.87); kb -= lb * clamp(dot(kb, lb) / dot(lb, lb), 0.0, 1.0);
+  vec2 k = dot(ka, ka) < dot(kb, kb) ? ka : kb;
+  float d = mix(r - 1.0, length(k) - 0.2, m);
+  float alpha = 1.0 - smoothstep(-4.0 / uPx, 0.0, d);
   if (alpha <= 0.0) { gl_FragColor = vec4(0.0); return; }
-  vec3 n = vec3(p, sqrt(max(0.0, 1.0 - r * r)));
+  float t = clamp(1.0 + d / mix(1.0, 0.2, m), 0.0, 1.0);
+  vec2 g = normalize(mix(p / max(r, 0.0001), k / max(length(k), 0.0001), m) + vec2(0.0001, 0.0));
+  vec3 n = vec3(g * t, sqrt(max(0.0, 1.0 - t * t)));
   float a = atan(p.y, p.x);
   vec3 q = n * 0.9 + vec3(0.0, 0.0, uFlow * 0.3);
   vec3 warp = vec3(fbm(q + uFlow * 0.15), fbm(q + 4.3), fbm(q - uFlow * 0.12));
@@ -99,19 +104,20 @@ void main() {
   float ribbon = ribIdle * uW[0] + ribListen * uW[1] + ribThink * uW[2] + ribSearch * uW[3] + ribCreate * uW[4] + ribSpeak * uW[5];
   vec3 L = normalize(mix(vec3(-0.45, 0.6, 0.65), vec3(seek * 1.2, 0.55), uW[3]));
   float diffuse = max(dot(n, L), 0.0);
-  float cloud = smoothstep(0.2, 0.85, field);
-  vec3 glow = orbHue(field * 0.9 + n.x * 0.16 - n.y * 0.22 + warp.x * 0.5 + uTime * 0.03 - 0.2) * (0.16 + 0.95 * cloud);
-  glow += orbHue(field * 0.9 + 0.22 + warp.y * 0.5 + uTime * 0.03) * cloud * cloud * cloud * 1.3;
-  glow *= (0.4 + 0.45 * n.z + 0.45 * diffuse) * (0.8 + 0.6 * uLevel);
-  glow += orbHue(field * 1.8 + n.y * 0.35 + uTime * 0.03 + 0.2) * clamp(ribbon * (0.55 + uLevel * 0.45), 0.0, 1.6) * (0.6 + 0.8 * diffuse) * 2.0;
-  float grey = dot(glow, vec3(0.299, 0.587, 0.114));
-  glow = max(vec3(0.0), mix(vec3(grey), glow, 1.5));
-  float rim = pow(1.0 - n.z, 3.0);
-  float key = pow(max(dot(n, normalize(vec3(-0.42, 0.62, 0.66))), 0.0), 46.0);
-  float soft = pow(max(dot(n, normalize(vec3(-0.35, 0.75, 0.56))), 0.0), 7.0);
-  glow += vec3(1.0) * (key * 2.0 + soft * 0.14) + orbHue(a / TAU + uTime * 0.04) * rim * 0.55;
-  vec3 lit = vec3(1.0) - exp(-glow * 1.3);
-  vec3 col = uC0 * 0.5 * (vec3(1.0) - lit) + lit;
+  float cloud = smoothstep(0.3, 0.72, field);
+  float blend = smoothstep(0.3, 0.7, 0.5 + 0.5 * sin(field * 7.0 + n.x * 1.7 - n.y * 1.3 + warp.x * 3.0 + uTime * 0.12));
+  vec3 tint = mix(uC1, uC2, blend);
+  vec3 body = mix(uC0, vec3(0.36, 0.66, 0.97), m * 0.78);
+  vec3 col = mix(body, tint, clamp(cloud * (0.34 + 0.3 * uLevel) - 0.1 * m, 0.0, 1.0));
+  col = mix(col, mix(uC2, uC1, blend), clamp(ribbon * (0.42 + 0.3 * uLevel), 0.0, 0.8));
+  col *= 0.9 + 0.13 * diffuse;
+  float rim = pow(1.0 - n.z, 2.4);
+  float side = 0.5 + 0.5 * dot(g, vec2(0.42, -0.9));
+  col = mix(col, uC3, rim * (0.34 + 0.5 * side - 0.12 * m));
+  col += vec3(1.0) * exp(-pow((t - 0.84) * 9.0, 2.0)) * side * 0.2;
+  float key = pow(max(dot(n, normalize(vec3(-0.42, 0.62, 0.66))), 0.0), 60.0);
+  float soft = pow(max(dot(n, normalize(vec3(-0.35, 0.75, 0.56))), 0.0), 6.0);
+  col = min(vec3(1.0), col + vec3(1.0) * (key * 0.9 + soft * 0.1));
   gl_FragColor = vec4(col * alpha, alpha);
 }
 `;
@@ -137,7 +143,7 @@ function open(): Gl | null {
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const at: Gl["at"] = {};
-  for (const k of ["uC0", "uC1", "uC2", "uC3", "uTime", "uFlow", "uClock", "uLevel", "uIn", "uOut", "uSpin", "uBuild", "uPx", "uW"]) at[k] = gl.getUniformLocation(prog, k);
+  for (const k of ["uC0", "uC1", "uC2", "uC3", "uTime", "uFlow", "uClock", "uLevel", "uIn", "uOut", "uSpin", "uBuild", "uPx", "uMorph", "uW"]) at[k] = gl.getUniformLocation(prog, k);
   // Nimmt das System die Fläche weg (Handy im Hintergrund), beim nächsten Bild eine neue holen.
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); shared = undefined; });
   return { gl, canvas, at };
@@ -158,7 +164,7 @@ export function paintOrb(to: CanvasRenderingContext2D, px: number, s: OrbSim, da
   gl.clear(gl.COLOR_BUFFER_BIT);
   ORB_COLORS[dark ? "dark" : "light"].forEach((c, i) => gl.uniform3fv(at[`uC${i}`], rgb(c)));
   const set = (k: string, v: number) => gl.uniform1f(at[k], v);
-  set("uTime", s.time); set("uFlow", s.flow); set("uClock", s.clock); set("uLevel", Math.max(0, s.level)); set("uIn", s.rin); set("uOut", s.rout); set("uSpin", s.spin); set("uBuild", s.build); set("uPx", px);
+  set("uTime", s.time); set("uFlow", s.flow); set("uClock", s.clock); set("uLevel", Math.max(0, s.level)); set("uIn", s.rin); set("uOut", s.rout); set("uSpin", s.spin); set("uBuild", s.build); set("uPx", px); set("uMorph", s.soft);
   gl.uniform1fv(at.uW, s.w);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   to.clearRect(0, 0, to.canvas.width, to.canvas.height);

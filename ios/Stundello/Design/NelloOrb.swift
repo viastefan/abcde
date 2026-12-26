@@ -11,12 +11,16 @@ enum OrbMode: Int, CaseIterable { case idle, listening, thinking, searching, cre
 /// Laufende Werte einer Kugel: Zustände gehen weich ineinander über, nichts springt.
 struct OrbSim {
     var time: Float = 0, clock: Float = 2, flow: Float = 7, rin: Float = 0.3, rout: Float = 0.3, spin: Float = 1, build: Float = 0.3, level: Float = 0.15, kick: Float = 0
+    /// 0 Kugel, 1 Haken: dasselbe Glas zieht sich zum Haken zusammen (Stefan, 26.12.2026, 23:01), nie ein Kreis drumherum.
+    var morph: Float = 0
+    var soft: Float { morph * morph * morph * (morph * (morph * 6 - 15) + 10) }
     var speed: Float
     var w: [Float]
     init(_ m: OrbMode) { speed = m.flow; w = OrbMode.allCases.map { $0 == m ? 1 : 0 } }
 
-    mutating func still(_ m: OrbMode) { w = OrbMode.allCases.map { $0 == m ? 1 : 0 } }
-    mutating func step(_ dt: Float, _ m: OrbMode, _ given: Float?) {
+    mutating func still(_ m: OrbMode, _ done: Bool) { w = OrbMode.allCases.map { $0 == m ? 1 : 0 }; morph = done ? 1 : 0 }
+    mutating func step(_ dt: Float, _ m: OrbMode, _ given: Float?, _ done: Bool) {
+        morph = min(1, max(0, morph + (done ? dt : -dt) / 0.72))
         let ease = 1 - exp(-dt * 2.5)
         time += dt; clock += dt
         speed += (m.flow - speed) * ease
@@ -68,7 +72,7 @@ final class OrbGpu {
     static let source = """
 #include <metal_stdlib>
 using namespace metal;
-struct Orb { float4 c0; float4 c1; float4 c2; float4 c3; float4 w0; float4 w1; float time; float flow; float clock; float level; float rin; float rout; float spin; float build; float px; float pad0; float pad1; float pad2; };
+struct Orb { float4 c0; float4 c1; float4 c2; float4 c3; float4 w0; float4 w1; float time; float flow; float clock; float level; float rin; float rout; float spin; float build; float px; float morph; float pad1; float pad2; };
 struct V { float4 at [[position]]; float2 uv; };
 constant float TAU = 6.2831853;
 vertex V orbVertex(uint i [[vertex_id]]) {
@@ -86,18 +90,19 @@ static float fbm(float3 p) {
   for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + float3(1.7, 9.2, 3.4); a *= 0.5; }
   return v;
 }
-static float3 orbHue(float t, constant Orb &u) {
-  float h = fract(t) * 3.0;
-  if (h < 1.0) return mix(u.c1.xyz, u.c2.xyz, smoothstep(0.0, 1.0, h));
-  if (h < 2.0) return mix(u.c2.xyz, u.c3.xyz, smoothstep(0.0, 1.0, h - 1.0));
-  return mix(u.c3.xyz, u.c1.xyz, smoothstep(0.0, 1.0, h - 2.0));
-}
 fragment float4 orbFragment(V in [[stage_in]], constant Orb &u [[buffer(0)]]) {
   float2 p = in.uv * 2.0 - 1.0;
   float r = length(p);
-  float alpha = smoothstep(1.0, 1.0 - 4.0 / u.px, r);
-  if (alpha <= 0.0) return float4(0.0);
-  float3 n = float3(p, sqrt(max(0.0, 1.0 - r * r)));
+  float m = u.morph;
+  float2 ka = p - float2(-0.56, -0.02); float2 la = float2(0.38, -0.4); ka -= la * clamp(dot(ka, la) / dot(la, la), 0.0, 1.0);
+  float2 kb = p - float2(-0.18, -0.42); float2 lb = float2(0.76, 0.87); kb -= lb * clamp(dot(kb, lb) / dot(lb, lb), 0.0, 1.0);
+  float2 k = dot(ka, ka) < dot(kb, kb) ? ka : kb;
+  float d = mix(r - 1.0, length(k) - 0.2, m);
+  float alpha = 1.0 - smoothstep(-4.0 / u.px, 0.0, d);
+  if (alpha <= 0.0) { return float4(0.0); }
+  float t = clamp(1.0 + d / mix(1.0, 0.2, m), 0.0, 1.0);
+  float2 g = normalize(mix(p / max(r, 0.0001), k / max(length(k), 0.0001), m) + float2(0.0001, 0.0));
+  float3 n = float3(g * t, sqrt(max(0.0, 1.0 - t * t)));
   float a = atan2(p.y, p.x);
   float3 q = n * 0.9 + float3(0.0, 0.0, u.flow * 0.3);
   float3 warp = float3(fbm(q + u.flow * 0.15), fbm(q + 4.3), fbm(q - u.flow * 0.12));
@@ -120,19 +125,20 @@ fragment float4 orbFragment(V in [[stage_in]], constant Orb &u [[buffer(0)]]) {
   float ribbon = ribIdle * u.w0.x + ribListen * u.w0.y + ribThink * u.w0.z + ribSearch * u.w0.w + ribCreate * u.w1.x + ribSpeak * u.w1.y;
   float3 L = normalize(mix(float3(-0.45, 0.6, 0.65), float3(seek * 1.2, 0.55), u.w0.w));
   float diffuse = max(dot(n, L), 0.0);
-  float cloud = smoothstep(0.2, 0.85, field);
-  float3 glow = orbHue(field * 0.9 + n.x * 0.16 - n.y * 0.22 + warp.x * 0.5 + u.time * 0.03 - 0.2, u) * (0.16 + 0.95 * cloud);
-  glow += orbHue(field * 0.9 + 0.22 + warp.y * 0.5 + u.time * 0.03, u) * cloud * cloud * cloud * 1.3;
-  glow *= (0.4 + 0.45 * n.z + 0.45 * diffuse) * (0.8 + 0.6 * u.level);
-  glow += orbHue(field * 1.8 + n.y * 0.35 + u.time * 0.03 + 0.2, u) * clamp(ribbon * (0.55 + u.level * 0.45), 0.0, 1.6) * (0.6 + 0.8 * diffuse) * 2.0;
-  float grey = dot(glow, float3(0.299, 0.587, 0.114));
-  glow = max(float3(0.0), mix(float3(grey), glow, 1.5));
-  float rim = pow(1.0 - n.z, 3.0);
-  float key = pow(max(dot(n, normalize(float3(-0.42, 0.62, 0.66))), 0.0), 46.0);
-  float soft = pow(max(dot(n, normalize(float3(-0.35, 0.75, 0.56))), 0.0), 7.0);
-  glow += float3(1.0) * (key * 2.0 + soft * 0.14) + orbHue(a / TAU + u.time * 0.04, u) * rim * 0.55;
-  float3 lit = float3(1.0) - exp(-glow * 1.3);
-  float3 col = u.c0.xyz * 0.5 * (float3(1.0) - lit) + lit;
+  float cloud = smoothstep(0.3, 0.72, field);
+  float blend = smoothstep(0.3, 0.7, 0.5 + 0.5 * sin(field * 7.0 + n.x * 1.7 - n.y * 1.3 + warp.x * 3.0 + u.time * 0.12));
+  float3 tint = mix(u.c1.xyz, u.c2.xyz, blend);
+  float3 body = mix(u.c0.xyz, float3(0.36, 0.66, 0.97), m * 0.78);
+  float3 col = mix(body, tint, clamp(cloud * (0.34 + 0.3 * u.level) - 0.1 * m, 0.0, 1.0));
+  col = mix(col, mix(u.c2.xyz, u.c1.xyz, blend), clamp(ribbon * (0.42 + 0.3 * u.level), 0.0, 0.8));
+  col *= 0.9 + 0.13 * diffuse;
+  float rim = pow(1.0 - n.z, 2.4);
+  float side = 0.5 + 0.5 * dot(g, float2(0.42, -0.9));
+  col = mix(col, u.c3.xyz, rim * (0.34 + 0.5 * side - 0.12 * m));
+  col += float3(1.0) * exp(-pow((t - 0.84) * 9.0, 2.0)) * side * 0.2;
+  float key = pow(max(dot(n, normalize(float3(-0.42, 0.62, 0.66))), 0.0), 60.0);
+  float soft = pow(max(dot(n, normalize(float3(-0.35, 0.75, 0.56))), 0.0), 6.0);
+  col = min(float3(1.0), col + float3(1.0) * (key * 0.9 + soft * 0.1));
   return float4(col * alpha, alpha);
 }
 """
@@ -147,14 +153,16 @@ struct OrbView: UIViewRepresentable {
     var size: CGFloat
     /// Zähler: bei jeder Erhöhung pulst die Kugel einmal kräftig.
     var kicks = 0
+    /// Fertig: die Kugel wird zum Haken.
+    var done = false
     var onReady: () -> Void = {}
 
     func makeCoordinator() -> Pen { Pen(mode) }
 
     func makeUIView(context: Context) -> Holder {
         let h = Holder(size: size), v = h.metal, pen = context.coordinator
-        pen.mode = mode; pen.dark = dark; pen.still = still; pen.kicks = kicks
-        if still { pen.sim.still(mode) }
+        pen.mode = mode; pen.dark = dark; pen.still = still; pen.kicks = kicks; pen.done = done
+        if still { pen.sim.still(mode, done) }
         v.delegate = pen
         OrbGpu.shared.ready { [weak h] in
             // Ein Takt später: das Fertigwerden darf nie mitten in den Aufbau der Ansicht fallen.
@@ -170,12 +178,12 @@ struct OrbView: UIViewRepresentable {
 
     func updateUIView(_ h: Holder, context: Context) {
         let pen = context.coordinator
-        let changed = pen.mode != mode || pen.dark != dark || pen.still != still
-        pen.mode = mode; pen.level = level.map { Float($0) }; pen.dark = dark; pen.still = still
+        let changed = pen.mode != mode || pen.dark != dark || pen.still != still || pen.done != done
+        pen.mode = mode; pen.level = level.map { Float($0) }; pen.dark = dark; pen.still = still; pen.done = done
         if kicks > pen.kicks { pen.sim.kick = 1 }
         pen.kicks = kicks
         guard changed else { return }
-        if still { pen.sim.still(mode) }
+        if still { pen.sim.still(mode, done) }
         h.run(!still)
     }
 
@@ -219,31 +227,31 @@ struct OrbView: UIViewRepresentable {
     }
 
     final class Pen: NSObject, MTKViewDelegate {
-        var mode: OrbMode, level: Float?, dark = false, still = false, on = false, kicks = 0
+        var mode: OrbMode, level: Float?, dark = false, still = false, on = false, done = false, kicks = 0
         var sim: OrbSim
         private var last: CFTimeInterval = 0
         init(_ m: OrbMode) { mode = m; sim = OrbSim(m) }
 
         private struct Orb {
             var c0: SIMD4<Float>, c1: SIMD4<Float>, c2: SIMD4<Float>, c3: SIMD4<Float>, w0: SIMD4<Float>, w1: SIMD4<Float>
-            var time: Float, flow: Float, clock: Float, level: Float, rin: Float, rout: Float, spin: Float, build: Float, px: Float, pad0: Float = 0, pad1: Float = 0, pad2: Float = 0
+            var time: Float, flow: Float, clock: Float, level: Float, rin: Float, rout: Float, spin: Float, build: Float, px: Float, morph: Float, pad1: Float = 0, pad2: Float = 0
         }
         private static func rgb(_ h: UInt32) -> SIMD4<Float> { SIMD4(Float((h >> 16) & 255) / 255, Float((h >> 8) & 255) / 255, Float(h & 255) / 255, 1) }
-        private static let night: [SIMD4<Float>] = [0x04121F, 0x19E3B1, 0x3A7BFF, 0xC64BFF].map { Pen.rgb($0) }
-        private static let day: [SIMD4<Float>] = [0x0B1530, 0x0AA884, 0x2756E6, 0x9A2FE0].map { Pen.rgb($0) }
+        private static let night: [SIMD4<Float>] = [0xF3F6FB, 0xECD9B6, 0xA5C3F4, 0x8FA3C4].map { Pen.rgb($0) }
+        private static let day: [SIMD4<Float>] = [0xFFFFFF, 0xECD9B6, 0x9CBCF0, 0xA3B1C8].map { Pen.rgb($0) }
 
         func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
         func draw(in v: MTKView) {
             guard let pipe = OrbGpu.shared.pipe, let pass = v.currentRenderPassDescriptor, let drawable = v.currentDrawable,
                   let buffer = OrbGpu.shared.queue?.makeCommandBuffer(), let enc = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
             let now = CACurrentMediaTime()
-            if !still { sim.step(Float(min(0.05, last == 0 ? 0.016 : now - last)), mode, level) }
+            if !still { sim.step(Float(min(0.05, last == 0 ? 0.016 : now - last)), mode, level, done) }
             last = now
             let k = 1 + 0.08 * CGFloat(max(0, sim.level)) + 0.16 * CGFloat(sim.kick)
             v.transform = still ? .identity : CGAffineTransform(scaleX: k, y: k)
             let c = dark ? Self.night : Self.day, w = sim.w
             var u = Orb(c0: c[0], c1: c[1], c2: c[2], c3: c[3], w0: SIMD4(w[0], w[1], w[2], w[3]), w1: SIMD4(w[4], w[5], 0, 0),
-                        time: sim.time, flow: sim.flow, clock: sim.clock, level: max(0, sim.level), rin: sim.rin, rout: sim.rout, spin: sim.spin, build: sim.build, px: Float(v.drawableSize.width))
+                        time: sim.time, flow: sim.flow, clock: sim.clock, level: max(0, sim.level), rin: sim.rin, rout: sim.rout, spin: sim.spin, build: sim.build, px: Float(v.drawableSize.width), morph: sim.soft)
             enc.setRenderPipelineState(pipe)
             enc.setFragmentBytes(&u, length: MemoryLayout<Orb>.stride, index: 0)
             enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)

@@ -415,7 +415,7 @@ struct AbsencesView: View {
                 else if a.kind == "krank", needsNote(a) { Text(T("Schein fehlt")).font(.pt(15, .bold)).foregroundStyle(Palette.danger) }
                 Text(Self.statusLabel(a.status))
                     .font(.pt(15, .bold))
-                    .foregroundStyle(a.status == "genehmigt" ? Color(light: 0x243E65, dark: 0x3F6FAE) : a.status == "abgelehnt" ? Palette.danger : Palette.soft)
+                    .foregroundStyle(a.status == "genehmigt" ? Palette.calm : a.status == "abgelehnt" ? Palette.danger : Palette.soft)
                     .padding(.horizontal, 12).padding(.vertical, 6)
                     .background((a.status == "genehmigt" ? Color(hex: 0x2C4B7A) : a.status == "abgelehnt" ? Palette.danger : Palette.soft).opacity(0.14), in: Capsule())
             }

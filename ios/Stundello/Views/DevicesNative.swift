@@ -669,7 +669,7 @@ private struct DeviceLoanSheet: View {
         FormSheet(title: device.loan == nil ? T("Wohin geht es?") : T("Länger ausleihen"), button: T("Eintragen"), ready: site != nil, busy: busy, error: error, go: send) {
             Text(device.name).font(Typo.body).foregroundStyle(Palette.soft)
             FormCard {
-                FormRow(id: "site", symbol: "i3d-objekte", title: T("Objekt"), value: site?.name ?? T("Wählen"), missing: site == nil, open: $open) {
+                FormRow(id: "site", symbol: "i3d-objekte", title: T("Objekt"), value: site?.name ?? "", missing: site == nil, open: $open) {
                     WrapRow(spacing: 8) {
                         ForEach(sites.filter { $0.name != device.siteName }) { s in
                             PickChip(title: s.name, on: site?.name == s.name, go: { site = s }) { SitePhotoBadge(name: s.name, size: 28).padding(.leading, -8) }

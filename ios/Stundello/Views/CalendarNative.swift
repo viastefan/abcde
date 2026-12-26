@@ -130,10 +130,10 @@ struct CalendarNativeView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 30) {
                 // Bei einer einzigen Person gibt es nichts zu filtern.
                 if isLead, members.count > 1 { personFilter }
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 28) {
                     switch mode {
                     case .month, .list: monthGrid.swipeStep(step); daySection(selected)
                     case .week: header; weekStrip; weekList
@@ -144,7 +144,7 @@ struct CalendarNativeView: View {
             }
             .animation(.soft, value: mode)
             .padding(.horizontal, Metrics.pagePadding)
-            .padding(.top, 8)
+            .padding(.top, 20)
             .padding(.bottom, 120)
         }
         .avenPullAtEnd(state.lens != .client)
@@ -217,15 +217,15 @@ struct CalendarNativeView: View {
     /// Ist jemand gewählt, treten die anderen zurück.
     private var personFilter: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 0) { filterFaces.frame(maxWidth: .infinity) }.frame(minWidth: CGFloat(members.count + 1) * 58)
-            ScrollView(.horizontal, showsIndicators: false) { HStack(alignment: .top, spacing: 0) { filterFaces.frame(width: 72) } }.scrollClipDisabled()
+            HStack(alignment: .top, spacing: 0) { filterFaces.frame(maxWidth: .infinity) }.frame(minWidth: CGFloat(members.count + 1) * 64)
+            ScrollView(.horizontal, showsIndicators: false) { HStack(alignment: .top, spacing: 0) { filterFaces.frame(width: 78) } }.scrollClipDisabled()
         }
     }
 
     @ViewBuilder private var filterFaces: some View {
         pick(T("Alle"), on: filter == nil) { filter = nil } face: {
-            Image(systemName: "person.2.fill").font(.mark(19, .semibold)).foregroundStyle(filter == nil ? Palette.startGlyph : Palette.ink)
-                .frame(width: 50, height: 50).background(filter == nil ? Palette.calm : Palette.fill, in: Circle())
+            Image(systemName: "person.2.fill").font(.mark(19, .semibold)).foregroundStyle(filter == nil ? Palette.ink : Palette.faint)
+                .frame(width: 50, height: 50).background(Palette.surface, in: Circle())
         }
         ForEach(members) { m in
             let on = filter == m.id
@@ -238,10 +238,10 @@ struct CalendarNativeView: View {
 
     private func pick<V: View>(_ name: String, on: Bool, _ go: @escaping () -> Void, @ViewBuilder face: () -> V) -> some View {
         Button { Haptics.select(); withAnimation(.schifta) { go() } } label: {
-            VStack(spacing: 6) {
+            // Ohne Fläche um den Namen: gewählt ist, was dunkel und voll zu sehen ist (Stefan, 26.12.2026, 22:57: „einfacher alles").
+            VStack(spacing: 9) {
                 face()
-                Text(name).font(.pt(14, on ? .bold : .medium)).foregroundStyle(on ? Palette.startGlyph : Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
-                    .padding(.horizontal, 9).frame(height: 24).background(on ? Palette.calm : .clear, in: Capsule())
+                Text(name).font(.pt(14, on ? .bold : .medium)).foregroundStyle(on ? Palette.ink : Palette.soft).lineLimit(1).minimumScaleFactor(0.85).padding(.horizontal, 4)
             }
             .contentShape(Rectangle())
         }
@@ -251,15 +251,15 @@ struct CalendarNativeView: View {
     // MARK: Monat
 
     private var monthGrid: some View {
-        VStack(spacing: 6) {
-            header.padding(.leading, 8).padding(.trailing, 2).padding(.bottom, 8)
+        VStack(spacing: 12) {
+            header.padding(.leading, 6).padding(.bottom, 6)
             HStack(spacing: 0) {
                 ForEach(["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], id: \.self) { d in
                     Text(d).font(.pt(14, .medium)).foregroundStyle(Palette.faint).frame(maxWidth: .infinity)
                 }
             }
             let days = monthDays
-            VStack(spacing: 4) {
+            VStack(spacing: 8) {
             ForEach(0..<(days.count / 7), id: \.self) { row in
                 HStack(spacing: 4) {
                     ForEach(0..<7, id: \.self) { col in
@@ -270,13 +270,13 @@ struct CalendarNativeView: View {
             }
             .id(monthStart)
             .transition(.asymmetric(insertion: .offset(x: ahead ? 60 : -60).combined(with: .opacity), removal: .opacity))
-            if filter == nil { legend.padding(.top, 10).padding(.bottom, 4).transition(.opacity) } else { personLine.padding(.top, 10).transition(.opacity) }
+            if filter == nil { legend.padding(.top, 14).padding(.bottom, 2).transition(.opacity) } else { personLine.padding(.top, 10).transition(.opacity) }
         }
-        .padding(12)
-        .cardGround(30).environment(\.onCard, true)
+        .padding(.horizontal, 14).padding(.vertical, 18)
+        .cardGround(32).environment(\.onCard, true)
     }
 
-    private static let doneInk = Color(light: 0x3F6FAE, dark: 0x91ADD8)
+    private static let doneInk = Color(light: 0xA9AFB8, dark: 0x7E838B)
 
     private func doneOn(_ k: String) -> Bool {
         if isLead { return members.contains { m in (filter == nil || m.id == filter) && (m.shifts ?? []).contains { ($0.date ?? "") == k && $0.status == "done" } } }
@@ -291,12 +291,12 @@ struct CalendarNativeView: View {
         // Genau EIN Zeichen je Tag. Seit 26.12.2026, 15:29 („man sieht fast nie, wenn jemand dran ist") sind es Gesichter statt farbiger Linien, und
         // für eine gewählte Person füllt sich der Tag mit der Uhrzeit. Abwesend färbt den Tag zart rot, ein Feiertag die Zahl.
         let list = items(on: k), one = isLead && filter == nil ? nil : list.first
-        let people: [CalMember] = isLead && filter == nil ? Array(list.compactMap(\.member).reduce(into: [CalMember]()) { out, m in if !out.contains(where: { $0.id == m.id }) { out.append(m) } }.prefix(3)) : []
+        let people: [CalMember] = isLead && filter == nil ? Array(list.compactMap(\.member).reduce(into: [CalMember]()) { out, m in if !out.contains(where: { $0.id == m.id }) { out.append(m) } }) : []
         return VStack(spacing: 3) {
             Text("\(cal.component(.day, from: d))")
                 .font(.pt(18, isSel || isToday ? .bold : .semibold)).tracking(-0.3)
                 .foregroundStyle(isSel ? Palette.startGlyph : feast ? Spark.orange : isToday ? Palette.link : Palette.ink)
-            dayMark(one, people, done: done, selected: isSel).frame(height: 20)
+            dayMark(one, people, done: done, selected: isSel).frame(height: 21)
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 58)
         // Nur der gewählte Tag trägt eine volle Fläche und der heutige eine zarte; alles andere steht frei.
@@ -321,8 +321,13 @@ struct CalendarNativeView: View {
         } else if one != nil {
             Capsule().fill(selected ? Palette.startGlyph : Palette.link).frame(width: 20, height: 5)
         } else if !people.isEmpty {
-            HStack(spacing: -8) {
-                ForEach(Array(people.enumerated()), id: \.element.id) { i, m in Avatar(name: m.displayName, size: 20, email: m.email, live: false).zIndex(Double(3 - i)) }
+            // Höchstens zwei runde Zeichen, damit nichts über die Spalte läuft: zwei Gesichter, oder eines und wie viele noch.
+            HStack(spacing: -6) {
+                ForEach(Array(people.prefix(people.count > 2 ? 1 : 2).enumerated()), id: \.element.id) { i, m in Avatar(name: m.displayName, size: 21, email: m.email, live: false).zIndex(Double(3 - i)) }
+                if people.count > 2 {
+                    Text(verbatim: "+\(people.count - 1)").font(.fixed(11, .bold)).tracking(-0.4).foregroundStyle(selected ? Palette.startGlyph : Palette.ink)
+                        .frame(width: 21, height: 21).background(selected ? Color.white.opacity(0.26) : Palette.fill, in: Circle())
+                }
             }
         } else if done {
             Image(systemName: "checkmark").font(.fixed(12, .heavy)).foregroundStyle(selected ? Palette.startGlyph : Self.doneInk)
@@ -638,7 +643,7 @@ struct HolidaySign: View {
     var body: some View {
         Image(systemName: Self.symbol(name)).font(.mark(size * 0.46, .semibold)).foregroundStyle(.white)
             .frame(width: size, height: size)
-            .background(LinearGradient(colors: [Color(hex: 0x6E9BE0), Color(hex: 0x33578C)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
+            .background(LinearGradient(colors: [Color(hex: 0x8CC3FB), Color(hex: 0x4B9BF0)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
             .accessibilityHidden(true)
     }
 }

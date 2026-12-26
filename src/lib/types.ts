@@ -543,6 +543,8 @@ export type Task = {
   note?: string;
   /** Priorität der ganzen Aufgabe (nur Leitung setzt sie). */
   priority?: "hoch" | "normal";
+  /** Die Leitung verlangt ein Foto: ohne lässt sich die Aufgabe nicht abgeben (lib/task-photo). */
+  needsPhoto?: boolean;
   /** Wichtigster offener Raum dieser Aufgabe, beim Lesen ergänzt (lib/task-rooms), nie gespeichert. */
   room?: TaskRoom;
   areas: TaskArea[];
@@ -1575,6 +1577,10 @@ export type AppNotification = {
     | { type: "chat"; id: string; email: string };
   /** Der Einsatz, um den es geht: „Heute" zeigt daraus Tag, Zeit und Objekt groß an. */
   plan?: NotificationPlan;
+  /** Wer es ausgelöst hat: an diese Person geht eine Antwort. Fehlt bei allem, was von selbst passiert (Fristen, Erinnerungen). */
+  from?: string;
+  /** Hierauf wurde schon geantwortet. */
+  repliedAt?: string;
   /** Anhänge der Chat-Nachricht für die kleine Vorschau. */
   files?: ChatFile[];
   /** Von der Person selbst als wichtig markiert (true) oder die Marke entfernt (false); sonst gilt lib/notify-level. */
@@ -1651,7 +1657,11 @@ export type ChatMessage = {
   removedAt?: string;
   /** Antwort auf eine Nachricht desselben Gesprächs: festgehaltener Ausschnitt, damit das Zitat auch später stimmt. */
   replyTo?: { id: string; fromName: string; text: string };
+  /** Mit Effekt gesendet: spielt beim ersten Ansehen einmal ab. */
+  effect?: ChatEffect;
 };
+/** wumms knallt auf die Seite, laut wächst, sanft blendet ein, konfetti fällt über das ganze Gespräch. */
+export type ChatEffect = "wumms" | "laut" | "sanft" | "konfetti";
 
 /** Ansage der Leitung an das ganze Team, mit Lesebestätigung je Person (lib/announcements.ts). */
 export type Announcement = {
