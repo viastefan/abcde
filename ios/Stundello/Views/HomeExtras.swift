@@ -118,6 +118,13 @@ struct NewsStrip: View {
     @State private var items: [AppNotification] = []
     @State private var hidden: Set<String> = []
     @State private var showAll = false
+    /// Schichten ohne Auffälligkeit: nur die lassen sich hier mit einem Wisch freigeben.
+    @State private var clean: Set<String> = []
+    @State private var review = false
+    /// Gerade entschieden, aber noch nicht abgeschickt: vier Sekunden lang lässt es sich zurücknehmen.
+    private struct Waiting: Equatable { let note: AppNotification; let way: NoteWay }
+    @State private var waiting: Waiting?
+    @State private var sending: Task<Void, Never>?
 
     private enum Tone { case urgent, money, plan, team, reward, general }
 
@@ -186,7 +193,8 @@ struct NewsStrip: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            ForEach(visible) { p in card(p) }
+            if let w = waiting { undoBar(w) }
+            ForEach(visible) { p in swipeable(p) }
             if chatOnly {
                 Button { state.openChat() } label: {
                     row(symbol: "bubble.left.and.bubble.right.fill", tint: Palette.send,
@@ -206,10 +214,68 @@ struct NewsStrip: View {
         .padding(.top, hasContent ? 16 : 0)
         .animation(.spring(response: 0.45, dampingFraction: 0.82), value: packs.map(\.id))
         .sheet(isPresented: $showAll) { NavigationStack { InboxView(closes: true) } }
+        .sheet(isPresented: $review, onDismiss: { Task { await load() } }) { NavigationStack { ApprovalsView() } }
+        .onDisappear { commit() }
         .task { await load() }
         .onChange(of: state.inboxUnread) { _, _ in Task { await load() } }
         // Kommt etwas Neues, während „Heute" offen ist, rutscht es sofort herein.
         .onChange(of: state.livePulse) { _, _ in Task { await load() } }
+    }
+
+    /// Nach rechts das Gute, nach links weg (Stefan, 26.12.2026, 19:00).
+    private func swipeable(_ p: Pack) -> some View {
+        let n = p.first, way = state.goodWay(n, clean: clean)
+        return SwipeNote(good: way.label, goodSymbol: way.symbol, away: T("Löschen"), staysOnGood: !way.decides, onGood: { good(p, way) }, onAway: {
+            p.all.forEach { put(away: $0) }
+        }) { card(p) }
+        .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
+    }
+
+    private func good(_ p: Pack, _ way: NoteWay) {
+        if case .time(_, clean: false) = way { review = true; return }
+        guard way.decides else { p.all.forEach { dismiss($0) }; state.open(p.first); return }
+        commit()
+        Haptics.firm()
+        withAnimation(.schifta) { _ = hidden.insert(p.first.id); waiting = Waiting(note: p.first, way: way) }
+        sending = Task {
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            if !Task.isCancelled { commit() }
+        }
+    }
+
+    /// Jetzt wirklich abschicken. Klappt es nicht, kommt die Nachricht zurück und der Grund steht da.
+    private func commit() {
+        sending?.cancel()
+        guard let w = waiting else { return }
+        withAnimation(.schifta) { waiting = nil }
+        Task {
+            do { try await state.decide(w.way); dismiss(w.note) }
+            catch { state.notice = state.handle(error); withAnimation(.schifta) { _ = hidden.remove(w.note.id) } }
+        }
+    }
+
+    private func undoBar(_ w: Waiting) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "checkmark").font(.mark(14, .bold)).foregroundStyle(Palette.send)
+            Text(w.way.done).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+            Spacer(minLength: 8)
+            Button {
+                sending?.cancel(); Haptics.tap()
+                withAnimation(.schifta) { _ = hidden.remove(w.note.id); waiting = nil }
+            } label: { Text(T("Rückgängig")).font(.pt(15, .semibold)).foregroundStyle(Palette.link).frame(minHeight: 44).contentShape(Rectangle()) }
+                .buttonStyle(PressStyle())
+        }
+        .padding(.horizontal, 16).frame(minHeight: 52).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .transition(.opacity)
+    }
+
+    /// In den Papierkorb. Dort bleibt die Nachricht abrufbar, ein offener Antrag bleibt offen.
+    private func put(away item: AppNotification) {
+        withAnimation(.schifta) { _ = hidden.insert(item.id) }
+        Task {
+            do { let r: NotificationsResponse = try await state.api.request("PATCH", "api/notifications", body: ["action": "delete", "id": item.id]); state.inboxUnread = r.unread ?? state.inboxUnread }
+            catch { state.notice = state.handle(error); withAnimation(.schifta) { _ = hidden.remove(item.id) } }
+        }
     }
 
     private func card(_ p: Pack) -> some View {
@@ -223,7 +289,6 @@ struct NewsStrip: View {
             }
         }
         .buttonStyle(PressStyle())
-        .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
     }
 
     private func row(symbol: String, tint: Color, title: String, text: String?, urgent: Bool, dismiss: (() -> Void)?) -> some View {
@@ -262,6 +327,11 @@ struct NewsStrip: View {
     private func load() async {
         if let res: NotificationsResponse = try? await state.api.get("api/notifications", query: ["box": "inbox", "limit": "12"]) {
             items = (res.notifications?.items ?? []).filter { $0.isUnread }
+        }
+        guard state.lens == .admin, items.contains(where: { $0.ref?.type == "time" }) else { return }
+        struct Times: Decodable { var times: LossyList<ApprovalsView.Row>? }
+        if let r: Times = try? await state.api.get("api/admin/times") {
+            clean = Set((r.times?.items ?? []).filter { $0.approval == nil && $0.endAt != nil && $0.own != true && $0.check != nil && $0.hints.isEmpty }.map(\.id))
         }
     }
 }

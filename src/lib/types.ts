@@ -1554,6 +1554,8 @@ export type AppNotification = {
     /** Jemand ist dazugekommen: an die Leitung (mine: false) und an die Person selbst. */
     | { type: "join"; id: string; email: string; mine?: boolean; company?: string }
     | { type: "welcome"; id: string; email: string }
+    /** Antrag, den die Leitung direkt aus der Nachricht heraus freigeben kann (iPhone: nach rechts wischen). */
+    | { type: "time" | "absence" | "swap"; id: string; email: string }
     /** Umplanung nach einem Ausfall, öffnet die Übersicht der Leitung. */
     | { type: "autopilot"; id: string; email: string }
     /** Wiederkehrende Reinigung ist fällig. */

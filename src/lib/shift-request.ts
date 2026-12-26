@@ -79,6 +79,7 @@ export async function createAbsence(opts: { me: StoredUser; company: Company; ki
       kind: "absence.request",
       title: kind === "krank" ? `${me.name} ist krank` : `Abwesenheits-Antrag von ${me.name}`,
       body: `${ABSENCE_LABELS[kind]} · ${from} bis ${to}${absence.note ? ` · „${absence.note}"` : ""} — wartet auf deine Entscheidung.`,
+      ref: { type: "absence", id: absence.id, email: me.email.toLowerCase() },
     });
   }
   return absence;

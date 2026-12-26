@@ -617,6 +617,7 @@ export async function PATCH(req: Request) {
           kind: "shift.done",
           title: `${(user.name || user.email).split(" ")[0]} hat die Schicht beendet`,
           body: `${dur}${where}${extra}`,
+          ref: { type: "time", id: shift.id, email: user.email.toLowerCase() },
         }).catch(() => undefined);
       }
     });

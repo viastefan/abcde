@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
-import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
+import { CtaBand, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
 import PreisZugang from "@/components/site/PreisZugang";
 import PreisSeite from "@/components/site/PreisSeite";
@@ -51,13 +51,8 @@ export default async function PreisePage() {
   return (
     <div className={siteScopeClass}>
       <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
+      <main className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-
-        <PageHero
-          title={t("site.price.h2", { p: TP ?? "" })}
-          text={t("site.preise.heroText")}
-        />
 
         <PreisSeite />
         <PreisZugang />

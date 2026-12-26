@@ -142,7 +142,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
   useVorBild(() => {
     const root = document.documentElement;
     // is-ab: sobald gescrollt wird, bekommt der Kopf sofort seine Fläche (am Handy schien sonst die Überschrift durch).
-    const on = () => { root.style.setProperty("--sbw", `${Math.max(0, window.innerWidth - (document.querySelector(".site-scope")?.clientWidth ?? root.clientWidth))}px`); root.classList.toggle("vl-oben", pathname === "/" && window.scrollY < window.innerHeight * 0.35); root.classList.toggle("is-ab", window.scrollY > 6); };
+    const on = () => { root.style.setProperty("--sbw", `${Math.max(0, window.innerWidth - (document.querySelector(".site-scope")?.clientWidth ?? root.clientWidth))}px`); root.classList.toggle("vl-oben", window.scrollY < (pathname === "/" ? window.innerHeight * 0.35 : 12)); root.style.setProperty("--kopf-h", `${document.querySelector<HTMLElement>("header.site-head")?.offsetHeight ?? 72}px`); root.classList.toggle("is-ab", window.scrollY > 6); };
     root.classList.toggle("is-sub", pathname !== "/");
     // Breite der Scrollleiste: damit Footer auf Unterseiten genauso volle Breite bekommt wie auf der Startseite.
     root.style.setProperty("--sbw", `${Math.max(0, window.innerWidth - root.clientWidth)}px`);

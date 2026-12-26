@@ -45,6 +45,17 @@ struct InboxView: View {
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 6, leading: Metrics.pagePadding, bottom: 6, trailing: Metrics.pagePadding))
+                    // Nach rechts das Gute: antworten oder hingehen. Entschieden wird auf „Heute" oder auf der Seite selbst.
+                    .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                        Button {
+                            if item.isUnread { change("read", item) }
+                            state.open(item)
+                            if closes { dismiss() }
+                        } label: {
+                            Label(item.kind == "chat.message" ? T("Antworten") : T("Ansehen"), systemImage: item.kind == "chat.message" ? "arrowshape.turn.up.left.fill" : "arrow.right")
+                        }
+                        .tint(Palette.action)
+                    }
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button {
                             change("archive", item)

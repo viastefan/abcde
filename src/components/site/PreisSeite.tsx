@@ -20,9 +20,9 @@ import {
 import { useT } from "@/lib/i18n/client";
 
 /**
- * Preisseite neu (Stefan, 17.12.2026, 19:06): ein Regler für die Teamgröße, ein Schalter
- * Monat/Jahr, drei gleich hohe Karten mit Monatssumme, darunter Garantie und Rechenregeln.
- * Alle Zahlen kommen aus lib/tarif.ts.
+ * Preisseite neu (Stefan, 26.12.2026, 18:53: „komplettes modernes neues Design"): oben eine große Fläche in Stahlblau, in der
+ * man die Teamgröße zieht. Für jede Person leuchtet ein Feld auf; ab der Staffelgrenze sind die Felder heller, weil sie
+ * günstiger sind. Darunter drei Tarife, Garantie und Rechenregeln. Alle Zahlen kommen aus lib/tarif.ts.
  */
 type Lang = "de" | "en" | "pl" | "ru";
 const TX: Record<string, Record<Lang, string>> = {
@@ -85,46 +85,53 @@ export default function PreisSeite() {
   };
 
   return (
-    <div className="ps">
-      <div className="ps-steuer">
-        <label className="ps-regler">
-          <span className="ps-frage">{tx("wie")}</span>
-          <span className="ps-zahl" aria-live="polite">{n}</span>
-          <input
-            type="range"
-            min={1}
-            max={MAX}
-            value={n}
-            onChange={(e) => setN(Number(e.target.value))}
-            style={{ ["--p" as string]: `${((n - 1) / (MAX - 1)) * 100}%` }}
-            aria-label={tx("wie")}
-          />
-        </label>
-        <div className="ps-zyklus" role="radiogroup" aria-label={t("site.preise.cycle")}>
-          <button type="button" role="radio" aria-checked={!jahr} className={!jahr ? "is-on" : ""} onClick={() => setJahr(false)}>{t("site.preise.monthly")}</button>
-          <button type="button" role="radio" aria-checked={jahr} className={jahr ? "is-on" : ""} onClick={() => setJahr(true)}>
-            {t("site.preise.yearly")} <em>{t("site.preise.free2", { n: gratis })}</em>
-          </button>
+    <div className="px">
+      <section className="px-hero">
+        <div className="px-tx">
+          <h1>{t("site.price.h2", { p: proKopf("team") ?? "" })}</h1>
+          <p>{t("site.preise.heroText")}</p>
         </div>
+        <div className="px-feld" aria-hidden>
+          {Array.from({ length: MAX }, (_, i) => (
+            <i key={i} className={`${i < n ? "ist-da" : ""}${i >= STAFFEL_AB - 1 ? " ist-ab" : ""}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {i < 24 ? <img src={`/kugel/p${String(i + 1).padStart(2, "0")}.webp`} alt="" width={44} height={44} loading="lazy" /> : null}
+            </i>
+          ))}
+        </div>
+        <label className="px-regler">
+          <span className="px-frage">{tx("wie")}</span>
+          <b aria-live="polite">{n}</b>
+          <input type="range" min={1} max={MAX} value={n} onChange={(e) => setN(Number(e.target.value))} style={{ ["--p" as string]: `${((n - 1) / (MAX - 1)) * 100}%` }} aria-label={tx("wie")} />
+          <small className={n >= STAFFEL_AB ? "ist-an" : ""}>{tx("r2h", { n: STAFFEL_AB })}</small>
+        </label>
+        <div className="px-summe">
+          {(["team", "ultra"] as const).map((id) => <p key={id}><span>{TARIFE[id].name}</span><b>{euro(summe(id))}</b><small>{tx("monat")}</small></p>)}
+        </div>
+      </section>
+
+      <div className="px-zyklus" role="radiogroup" aria-label={t("site.preise.cycle")}>
+        <button type="button" role="radio" aria-checked={!jahr} className={!jahr ? "is-on" : ""} onClick={() => setJahr(false)}>{t("site.preise.monthly")}</button>
+        <button type="button" role="radio" aria-checked={jahr} className={jahr ? "is-on" : ""} onClick={() => setJahr(true)}>{t("site.preise.yearly")} <em>{t("site.preise.free2", { n: gratis })}</em></button>
       </div>
 
-      <div className="ps-karten">
+      <div className="px-karten">
         {IDS.map((id) => {
           const def = TARIFE[id];
           const top = id === "team";
           return (
-            <article key={id} className={`ps-karte is-${id}${top ? " is-top" : ""}`}>
-              <div className="ps-kopf">
+            <article key={id} className={`px-k ist-${id}`}>
+              <div className="px-kopf">
                 <h3>{def.name}</h3>
-                {top && <span className="ps-chip">{t("site.preise.popular")}</span>}
-                {id === "ultra" && <span className="ps-chip">{tx("ultraChip")}</span>}
+                {top && <span className="px-chip">{t("site.preise.popular")}</span>}
+                {id === "ultra" && <span className="px-chip">{tx("ultraChip")}</span>}
               </div>
-              <p className="ps-claim">{lang === "de" ? def.claim : t(`site.tarif.${id}.claim`)}</p>
-              <p className="ps-preis">
+              <p className="px-claim">{lang === "de" ? def.claim : t(`site.tarif.${id}.claim`)}</p>
+              <p className="px-preis">
                 <b>{id === "free" ? "0 €" : euro(preisKopf(id))}</b>
                 <span>{id === "free" ? tx("frei") : `${tx("pro")}${jahr ? `, ${tx("jahrHin")}` : ""}`}</span>
               </p>
-              <p className={`ps-summe${id === "free" ? " is-leer" : ""}`}>
+              <p className={`px-bei${id === "free" ? " ist-leer" : ""}`}>
                 {id === "free" ? (
                   <span>&nbsp;</span>
                 ) : (
@@ -136,11 +143,11 @@ export default function PreisSeite() {
               </p>
               <Link
                 href={id === "free" ? "/register?von=preise" : `/register?von=preise&tarif=${id}`}
-                className={`ps-cta${top ? " is-hell" : ""}`}
+                className="px-cta"
               >
                 {id === "free" ? tx("start") : tx("waehle", { n: def.name })}
               </Link>
-              <ul className="ps-liste">
+              <ul className="px-liste">
                 {merkmale(id).map((m) => (
                   <li key={m}>
                     <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden><path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -152,13 +159,13 @@ export default function PreisSeite() {
           );
         })}
       </div>
-      <p className="ps-netto">{tx("netto")}</p>
+      <p className="px-netto">{tx("netto")}</p>
 
       <WunschGarantie art="preise" />
 
-      <section ref={rRef} className={`ps-regeln${rSeen ? " is-sicht" : ""}`}>
+      <section ref={rRef} className={`px-regeln ps-regeln${rSeen ? " is-sicht" : ""}`}>
         <h2>{tx("rH")}</h2>
-        <div className="ps-r3">
+        <div className="px-r3">
           <article><div className="ps-g ps-g1" aria-hidden>{["p04", "p03", "p07", "p01"].map((b, i) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img key={b} src={`/kugel/${b}.webp`} alt="" width={44} height={44} style={{ ["--n" as string]: i }} />
