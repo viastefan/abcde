@@ -59,7 +59,7 @@
 .dark .lv-phone .shift-glass { background: rgba(7, 13, 29, 0.86); }
 @media (prefers-reduced-transparency: reduce) {
   .lv-card, .lv-phone .shift-glass { background: #fdfcfa; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .dark .lv-card, .dark .lv-phone .shift-glass { background: #070d1d; }
+  .dark .lv-card, .dark .lv-phone .shift-glass { background: #03060e; }
 }
 .lv-hint { margin-top: 12px; text-align: center; font-size: 14px; font-weight: 650; color: var(--color-soft); opacity: 0; transition: opacity .6s cubic-bezier(.32,.72,0,1) 1s; }
 .lv-row[data-in] .lv-hint { opacity: 1; }
@@ -69,7 +69,7 @@
 .lv-face { display: inline-grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 999px; font-size: 14px; font-weight: 800; color: #fff; }
 .lv-faces { display: inline-flex; }
 .lv-faces .lv-face { width: 36px; height: 36px; box-shadow: 0 0 0 3px rgba(255,255,255,.9); }
-.dark .lv-faces .lv-face { box-shadow: 0 0 0 3px #070d1d; }
+.dark .lv-faces .lv-face { box-shadow: 0 0 0 3px #03060e; }
 .lv-faces .lv-face + .lv-face { margin-left: -9px; }
 .lv-swap { animation: lv-in .5s cubic-bezier(.32,.72,0,1) both; }
 @keyframes lv-in { from { opacity: 0; transform: translateY(10px) scale(.98); filter: blur(4px); } }
@@ -110,7 +110,7 @@
 .lv-box { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 999px; color: transparent; background: color-mix(in srgb, var(--color-ink) 7%, transparent); transition: background .35s cubic-bezier(.32,.72,0,1), color .2s ease, transform .45s cubic-bezier(.34,1.56,.64,1); }
 .lv-box svg path { stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .4s cubic-bezier(.32,.72,0,1) .05s; }
 .lv-task.is-done .lv-box { background: #091227; color: #fff; transform: scale(1.06); }
-.dark .lv-task.is-done .lv-box { background: #fbf8f4; color: #070d1d; }
+.dark .lv-task.is-done .lv-box { background: #fbf8f4; color: #03060e; }
 .lv-task.is-done .lv-box svg path { stroke-dashoffset: 0; }
 .lv-task-t { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; transition: color .3s ease; }
 .lv-task.is-done .lv-task-t { color: var(--color-soft); text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: color-mix(in srgb, var(--color-soft) 55%, transparent); }
@@ -185,7 +185,7 @@
 .li-row.is-now { background: color-mix(in srgb, #f9f5ee 22%, transparent); transform: translateX(4px); }
 .li-mark { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 999px; background: color-mix(in srgb, var(--color-ink) 7%, transparent); color: #fff; font-size: 14px; transition: background .3s ease, transform .45s cubic-bezier(.34,1.56,.64,1); }
 .li-row.is-ok .li-mark { background: #091227; transform: scale(1.05); }
-.dark .li-row.is-ok .li-mark { background: #fbf8f4; color: #070d1d; }
+.dark .li-row.is-ok .li-mark { background: #fbf8f4; color: #03060e; }
 .li-row.is-dup .li-mark { background: #2e4561; color: #fff; }
 .li-row.is-now .li-mark { background: transparent; border: 2.5px solid #091227; border-right-color: transparent; animation: shift-spin .8s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .li-row, .li-row.is-now .li-mark { animation: none; transition: none; transform: none; } }

@@ -37,7 +37,7 @@ html.dark .site-scope path[fill="#496078"] { fill: #405469; }
 
 /* Anmelden und Einladung: derselbe Verlauf, dunkel mit Schleier für die Schrift. */
 html:not(.dark) .auth-stage.au-root.au-root { --au-ink: #0a132a; --au-primary: #0a132a; background: var(--st-light) !important; }
-html.dark .auth-stage.au-root.au-root { --au-ground: #070d1d; --au-card: #091328; --au-fill: rgb(255 255 255 / .12); --au-fill-2: rgb(255 255 255 / .2); --au-stage: rgb(255 255 255 / .1); --au-soft: #5e7b99; --au-faint: #cac8bf; background: linear-gradient(rgb(7 13 29 / .42), rgb(7 13 29 / .42)), var(--st-dark) !important; }
+html.dark .auth-stage.au-root.au-root { --au-ground: #03060e; --au-card: #091328; --au-fill: rgb(255 255 255 / .12); --au-fill-2: rgb(255 255 255 / .2); --au-stage: rgb(255 255 255 / .1); --au-soft: #5e7b99; --au-faint: #cac8bf; background: linear-gradient(rgb(7 13 29 / .42), rgb(7 13 29 / .42)), var(--st-dark) !important; }
 .au-root .wordmark { color: var(--au-ink); }
 html.dark .au-root .au-brand { color: #fff; }
 html .au-root.au-root.au-root .au-bg { background: none; }
@@ -62,8 +62,8 @@ html.dark .au-root.au-root .au-otp-box.is-caret { box-shadow: 0 0 0 2px #5d7a98 
 html .au-root.au-root .au-otp-box.is-filled { box-shadow: inset 0 0 0 2px rgb(46 69 97 / .35) !important; }
 html .au-root.au-root .au-steps i.is-on { background: #2e4561 !important; }
 html.dark .au-root.au-root .au-steps i.is-on { background: #5d7a98 !important; }
-html .au-root.au-root .lm-btn { background: #5d7a98 !important; color: #0c1731 !important; }
+html .au-root.au-root .lm-btn { background: #5d7a98 !important; color: #0a1120 !important; }
 html .au-root.au-root .lm-btn.is-done { background: #2e4561 !important; color: #fff !important; }
 html .au-root.au-root .au-secondary { border-radius: 12px !important; }
 html .au-root.au-root .au-primary { border-radius: 12px !important; }
-html.dark .au-root.au-root.au-root .au-primary, html.dark .auth-stage.au-root .au-primary { background: #5d7a98 !important; color: #0c1731 !important; }
+html.dark .au-root.au-root.au-root .au-primary, html.dark .auth-stage.au-root .au-primary { background: #5d7a98 !important; color: #0a1120 !important; }

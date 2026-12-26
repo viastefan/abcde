@@ -168,7 +168,7 @@ export default function NotificationsBell({
 
       {open && typeof document !== "undefined" && createPortal(
         <>
-        <div className="pop-scrim fixed inset-0 z-[95] bg-[#070d1d]/25" aria-hidden onMouseDown={() => setOpen(false)} />
+        <div className="pop-scrim fixed inset-0 z-[95] bg-[#03060e]/25" aria-hidden onMouseDown={() => setOpen(false)} />
         <div
           ref={panelRef}
           role="dialog"

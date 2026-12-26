@@ -1,6 +1,6 @@
 /* ── „Heute" wie in der App (Stefan, 15.12.2026) ── */
 .dc { padding: 10px; border-radius: 40px; background: #fff; box-shadow: 0 14px 40px -24px rgb(0 0 0 / .18); }
-.dark .dc { background: #070d1d; box-shadow: none; }
+.dark .dc { background: #03060e; box-shadow: none; }
 .dc-head { display: flex; align-items: center; gap: 18px; padding: 10px 12px 14px 14px; }
 .dc-head > div:first-child { flex: 1; }
 .dc-head h2 { font-size: 28px; font-weight: var(--w-800); letter-spacing: -.035em; line-height: 1.05; }
@@ -131,7 +131,7 @@
 .tb2 .tcr-title { white-space: normal; font-size: 17.5px; font-weight: var(--w-700); letter-spacing: -.025em; line-height: 1.28; }
 .tb2 .tcr-meta { margin-top: 1px; white-space: normal; font-size: 15px; font-weight: var(--w-600); }
 .tb2 .tcr-box.is-on, .dark .tb2 .tcr-box.is-on { background: var(--color-live); color:var(--on-live); }
-.dark .tb2 .tcr-box.is-on { color: #070d1d; }
+.dark .tb2 .tcr-box.is-on { color: #03060e; }
 .tb2-n { flex: none; margin-top: 2px; padding: 4px 11px; border-radius: 99px; background: var(--color-fill); font-size: 14.5px; font-weight: var(--w-760); font-variant-numeric: tabular-nums; color: var(--color-soft); }
 .tb2-n.is-on { color: var(--color-live); background: color-mix(in srgb, var(--color-live) 12%, transparent); }
 /* Überfälliges als ein gekennzeichneter Block (26.12.2026): Fläche in 8 % Rot, „Überfällig seit …" einmal im Kopf. */
@@ -212,7 +212,7 @@
 .home-h { font-size: 28px; font-weight: var(--w-800); letter-spacing: -.035em; line-height: 1.05; }
 .home-qk .qk.qk { margin-top: 14px; }
 .home-qk .qk-t { color: var(--color-ink); }
-.dark .qk .qk-n { background: #fbf8f4; color: #070d1d; }
+.dark .qk .qk-n { background: #fbf8f4; color: #03060e; }
 .home-qk .qk-i { width: 52px; height: 52px; }
 .home-qk .qk-i img { width: 48px; height: 48px; }
 
@@ -302,7 +302,7 @@
 /* Desktop: X und Zurück liegen über dem Inhalt, darum deckend. */
 @media (min-width: 640px) {
   [role="dialog"] .sheet-x.sheet-x { background: #fff; box-shadow: 0 4px 14px -4px rgb(0 0 0 / .22); }
-  .dark [role="dialog"] .sheet-x.sheet-x { background: #070d1d; }
+  .dark [role="dialog"] .sheet-x.sheet-x { background: #03060e; }
 }
 .dark .pf-field > input, .dark .pf-field .tf, .dark .pf-join input, .dark .pf .sd-sec, .dark .pf-emp:not(.is-on) { background: rgb(255 255 255 / .07); }
 .pf .pf-name.pf-name { font-size: 27px !important; }
@@ -329,7 +329,7 @@
 .aik-atts img { width: 62px; height: 62px; border-radius: 16px; object-fit: cover; }
 .aik-atts > span button { position: absolute; right: -6px; top: -6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--color-paper); background: var(--color-ink); }
 .aik-take { height: 46px; padding: 0 20px; border-radius: 99px; font-size: 16px; font-weight: var(--w-760); color:var(--on-live); background: var(--color-live); }
-.dark .aik-take { color: #070d1d; }
+.dark .aik-take { color: #03060e; }
 .aik-box .aik-add { flex: none; margin-left: -8px; }
 .aik-again { display: block; margin: 12px 0 0 !important; }
 
@@ -362,7 +362,7 @@
 
 /* ── Zeichen neben dem Objektfoto ── */
 .oi-mark { position: absolute; right: 0; bottom: -4px; box-shadow: 0 0 0 2.5px var(--color-card, #fff); }
-.dark .oi-mark { box-shadow: 0 0 0 2.5px #070d1d; }
+.dark .oi-mark { box-shadow: 0 0 0 2.5px #03060e; }
 .dc-card .oi-mark { box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--obj) 88%, #000); }
 
 /* ── Tarif im Kopf: Free ruhig, Plus golden, Ultra blau und glänzend ── */
@@ -396,7 +396,7 @@
 /* ── Deine Objekte (Mitarbeit) ── */
 .wo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; margin-top: 18px; }
 .wo-card { display: flex; flex-direction: column; overflow: hidden; width: 100%; border-radius: 32px; text-align: left; background: #fff; box-shadow: 0 14px 36px -24px rgb(0 0 0 / .22); transition: transform .3s cubic-bezier(.32,.72,0,1), box-shadow .3s; }
-.dark .wo-card { background: #070d1d; box-shadow: none; }
+.dark .wo-card { background: #03060e; box-shadow: none; }
 .wo-card:hover { transform: translateY(-3px); box-shadow: 0 22px 44px -24px rgb(0 0 0 / .3); }
 .wo-card:active { transform: scale(.985); }
 .wo-cover { --obj: var(--color-live); position: relative; display: grid; place-items: center; height: 148px; margin: 10px 10px 0; overflow: hidden; border-radius: 24px; background: color-mix(in srgb, var(--obj) 14%, var(--color-paper)); }
@@ -419,7 +419,7 @@
 .pdf h3 { font-size: 22px; font-weight: var(--w-790); letter-spacing: -.03em; }
 .pdf ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
 .pdf button { --tone: var(--color-live); position: relative; display: flex; align-items: center; gap: 15px; width: 100%; min-height: 92px; padding: 14px 18px 14px 14px; border-radius: 28px; text-align: left; background: #fff; box-shadow: 0 10px 28px -20px rgb(0 0 0 / .2); transition: transform .28s cubic-bezier(.32,.72,0,1), box-shadow .28s; }
-.dark .pdf button { background: #070d1d; box-shadow: none; }
+.dark .pdf button { background: #03060e; box-shadow: none; }
 .pdf button:hover { transform: translateY(-2px); box-shadow: 0 18px 34px -20px rgb(0 0 0 / .28); }
 .pdf button:active { transform: scale(.98); }
 .pdf button:disabled { opacity: .6; }
@@ -499,11 +499,11 @@ html.dark { --color-danger: #ff8378; }
 /* Standort-Freigabe (15.12.2026): ruhige, klare Zustände statt Grau auf Grau. */
 .lv-status { background: #fdfbf8; }
 .lv-status.is-live { background: color-mix(in srgb, var(--color-live) 13%, #fff); }
-.dark .lv-status { background: #070d1d; }
-.dark .lv-status.is-live { background: color-mix(in srgb, var(--color-live) 18%, #070d1d); }
+.dark .lv-status { background: #03060e; }
+.dark .lv-status.is-live { background: color-mix(in srgb, var(--color-live) 18%, #03060e); }
 .lv-opt { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
 .lv-opt.is-on { box-shadow: 0 0 0 2px var(--color-ink); }
-.dark .lv-opt { background: #070d1d; }
+.dark .lv-opt { background: #03060e; }
 
 /* Desktop (15.12.2026): das Plus oben rechts darf das Kalender-Symbol der Heute-Karte nie überdecken. */
 @media (min-width: 1024px) { .sb-page .dc-cal { margin-right: 60px; } }
@@ -539,7 +539,7 @@ html.dark { --color-danger: #ff8378; }
 .tn { margin-top: 24px; }
 .tn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; margin-top: 12px; }
 .tn article { padding: 18px; border-radius: 32px; background: #fdfbf8; }
-.dark .tn article { background: #070d1d; }
+.dark .tn article { background: #03060e; }
 .tn header { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
 .tn header b { min-width: 0; font-size: 19px; font-weight: var(--w-770); letter-spacing: -.025em; }
 .tn article > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; text-align: left; }
@@ -547,12 +547,12 @@ html.dark { --color-danger: #ff8378; }
 .tn em { font-style: normal; font-size: 15px; font-weight: var(--w-600); color: var(--color-soft); font-variant-numeric: tabular-nums; }
 .tn-face { position: relative; flex: none; }
 .tn-face::after { content: ""; position: absolute; left: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: #2f4561; box-shadow: 0 0 0 2.5px #fdfbf8; }
-.dark .tn-face::after { background: #405368; box-shadow: 0 0 0 2.5px #070d1d; }
+.dark .tn-face::after { background: #405368; box-shadow: 0 0 0 2.5px #03060e; }
 @media (prefers-reduced-motion: reduce) { .pcs-added, .pcs-added i { animation: none; } }
 
 /* ── Stundenzettel gezielt laden (TimesheetFilter.tsx, 16.12.2026) ── */
 .tsf { padding: 26px; border-radius: 32px; background: #fff; box-shadow: 0 10px 28px -20px rgb(0 0 0 / .2); }
-.dark .tsf { background: #070d1d; box-shadow: none; }
+.dark .tsf { background: #03060e; box-shadow: none; }
 .tsf h3 { font-size: 22px; font-weight: var(--w-790); letter-spacing: -.03em; }
 .tsf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 24px 32px; margin-top: 18px; }
 .tsf-part { min-width: 0; }

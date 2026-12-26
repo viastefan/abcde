@@ -25,15 +25,34 @@ struct MiniSearch: View {
 
     private func go(_ r: HomeRoute) { close(); if r == .plan { state.openPlan() } else { state.selectedTab = 0; state.homeRoute = r } }
 
+    /// Alles muss findbar sein (Stefan, 26.12.2026: „wenn ich Hilfe eingebe, finde ich nichts"): jeder Bereich hat
+    /// Suchwörter, und die Punkte aus „Mehr" (Hilfe, Profil, Einstellungen, Datenschutz …) stehen mit in der Suche.
     private var sections: [Hit] {
-        var list: [(String, String, HomeRoute)] = [
-            (T("Aufgaben"), "checklist", .tasks), (T("Plan"), "calendar", .plan), (T("Stundenzettel"), "clock.fill", .hours),
-            (T("Eingang"), "tray.fill", .inbox), (T("Objekte"), "building.2.fill", .sites), (T("Abwesenheiten"), "airplane", .absences),
-            (T("Verdienst"), "eurosign.circle.fill", .earnings), (T("Schlüssel"), "key.fill", .keys),
+        let list: [(String, String, HomeRoute, String)] = [
+            (T("Aufgaben"), "checklist", .tasks, "todo erledigen liste checkliste task"),
+            (T("Plan"), "calendar", .plan, "schicht schichten kalender dienstplan einsatz planen termin"),
+            (T("Stundenzettel"), "clock.fill", .hours, "zeiten stunden arbeitszeit nachtragen korrektur zeit"),
+            (T("Eingang"), "tray.fill", .inbox, "nachrichten hinweise postfach mitteilung benachrichtigung"),
+            (T("Objekte"), "building.2.fill", .sites, "objekt kunde kunden ort adresse standort räume raum"),
+            (T("Team"), "person.2.fill", .team, "mitarbeiter personen einladen kollegen team leute"),
+            (T("Abwesenheiten"), "airplane", .absences, "urlaub krank frei abwesenheit antrag krankmeldung"),
+            (T("Verdienst"), "eurosign.circle.fill", .earnings, "lohn geld gehalt verdienst euro abrechnung"),
+            (T("Schlüssel"), "key.fill", .keys, "schlüssel key transponder"),
         ]
-        if state.lens != .admin { list.removeAll { $0.2 == .sites && false } }
-        return list.filter { q.isEmpty || $0.0.lowercased().contains(q) }
+        let more: [(String, String, String)] = [
+            (T("Hilfe und Kontakt"), "questionmark.circle", "hilfe help support kontakt frage problem fehler"),
+            (T("Dein Profil"), "person.crop.circle", "profil name foto bild telefon karte"),
+            (T("Einstellungen"), "gearshape", "einstellungen einstellung darstellung dunkel hell farbe sprache mitteilungen standort"),
+            (T("Nello und Sprachmodell"), "checkmark.shield", "nello ki sprachmodell assistent erlaubnis"),
+            (T("Datenschutz"), "lock.shield", "datenschutz daten export exportieren pdf impressum konto löschen"),
+            (T("Abmelden"), "rectangle.portrait.and.arrow.right", "abmelden logout ausloggen"),
+        ]
+        func hit(_ title: String, _ words: String) -> Bool { q.isEmpty || title.lowercased().contains(q) || words.contains(q) }
+        let a = list.filter { hit($0.0, $0.3) }
             .map { s in Hit(id: "s-" + s.0, lead: .symbol(s.1), title: s.0, sub: nil, run: { go(s.2) }) }
+        let b = q.isEmpty ? [] : more.filter { hit($0.0, $0.2) }
+            .map { m in Hit(id: "x-" + m.0, lead: .symbol(m.1), title: m.0, sub: T("In Mehr"), run: { close(); state.selectedTab = 4 }) }
+        return a + b
     }
 
     private var taskHits: [Hit] {
@@ -63,7 +82,7 @@ struct MiniSearch: View {
     }
 
     private var groups: [(String, [Hit])] {
-        [(T("Aufgaben"), taskHits), (T("Objekte"), siteHits), (T("Personen"), peopleHits), (T("Bereiche"), Array(sections.prefix(q.isEmpty ? 4 : 6)))]
+        [(T("Aufgaben"), taskHits), (T("Objekte"), siteHits), (T("Personen"), peopleHits), (T("Bereiche"), Array(sections.prefix(q.isEmpty ? 4 : 8)))]
             .filter { !$0.1.isEmpty }
     }
 
