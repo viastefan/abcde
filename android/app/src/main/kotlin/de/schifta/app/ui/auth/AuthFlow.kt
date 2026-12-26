@@ -155,7 +155,7 @@ private fun WelcomeScreen(vm: MainViewModel, onLogin: () -> Unit) {
             ) {
                 PrimaryButton(stringResource(R.string.login_title), onLogin)
                 VSpace(12.dp)
-                QuietButton(stringResource(R.string.demo_view), { demoError = null; demoSheet = true }, Modifier.fillMaxWidth().heightIn(min = 60.dp))
+                QuietButton(stringResource(R.string.demo_view), { demoError = null; demoSheet = true }, Modifier.fillMaxWidth().heightIn(min = 50.dp))
                 Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     TextKey(stringResource(R.string.privacy), { Intents.openUrl(context, Intents.PRIVACY_URL) }, color = c.soft)
                     TextKey(stringResource(R.string.imprint), { Intents.openUrl(context, Intents.IMPRINT_URL) }, color = c.soft)
@@ -298,7 +298,7 @@ private fun LoginPage(vm: MainViewModel, onClose: () -> Unit) {
             PrimaryButton(stringResource(R.string.send_code), sendCode, enabled = emailOk && (!needName || name.isNotBlank()), loading = busy)
             if (google) {
                 VSpace(12.dp)
-                QuietButton(stringResource(R.string.google_button), { GoogleLogin.start(context) }, Modifier.fillMaxWidth().heightIn(min = 60.dp), enabled = !busy)
+                QuietButton(stringResource(R.string.google_button), { GoogleLogin.start(context) }, Modifier.fillMaxWidth().heightIn(min = 50.dp), enabled = !busy)
             }
         } else {
             Text(info ?: stringResource(R.string.code_sent, cleanEmail), style = MaterialTheme.typography.bodyLarge, color = c.soft)

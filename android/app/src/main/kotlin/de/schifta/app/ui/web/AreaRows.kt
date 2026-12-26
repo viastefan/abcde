@@ -31,7 +31,7 @@ fun AreaRow(area: Area, onClick: () -> Unit) = IconRow(area.icon, area.title, on
 /** Zeile mit 3D-Zeichen: überall gleich, für Bereiche und für eigene Seiten. */
 @Composable
 fun IconRow(@DrawableRes icon: Int, @StringRes title: Int, onClick: () -> Unit) =
-    IconRow(title, onClick) { Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(38.dp)) }
+    IconRow(title, onClick) { Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(28.dp)) }
 
 /** Zeile mit eigenem Zeichen, zum Beispiel der Iris von Aven. */
 @Composable
@@ -41,13 +41,13 @@ fun IconRow(@StringRes title: Int, onClick: () -> Unit, mark: @Composable () -> 
         modifier = Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
-            .defaultMinSize(minHeight = 64.dp)
-            .padding(horizontal = 18.dp, vertical = 10.dp),
+            .defaultMinSize(minHeight = 54.dp)
+            .padding(horizontal = 18.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         mark()
-        Spacer(Modifier.width(16.dp))
-        Text(stringResource(title), style = MaterialTheme.typography.titleMedium, color = c.ink, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(14.dp))
+        Text(stringResource(title), style = MaterialTheme.typography.titleSmall, color = c.ink, modifier = Modifier.weight(1f))
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = c.faint, modifier = Modifier.size(22.dp))
     }
 }

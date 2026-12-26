@@ -30,11 +30,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.schifta.app.R
@@ -46,6 +48,7 @@ import de.schifta.app.ui.components.CardShape
 import de.schifta.app.ui.components.EmptyState
 import de.schifta.app.ui.components.ResourceList
 import de.schifta.app.ui.components.SectionTitle
+import de.schifta.app.ui.home.SiteThumb
 import de.schifta.app.ui.home.appLocale
 import de.schifta.app.ui.theme.Schifta
 
@@ -117,8 +120,12 @@ private fun TaskCard(
                 .padding(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            task.siteName?.takeIf { it.isNotBlank() }?.let {
+                SiteThumb(it, size = 42.dp)
+                Spacer(Modifier.width(12.dp))
+            }
             Column(Modifier.weight(1f)) {
-                Text(task.title, style = MaterialTheme.typography.titleMedium, color = c.ink)
+                Text(task.title, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val meta = listOfNotNull(
                     dayText,
                     task.dueTime?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.due_at, it) },
@@ -142,7 +149,7 @@ private fun TaskCard(
                 modifier = Modifier.size(26.dp),
             )
         }
-        // Fortschritt als schmale Fläche (Azur = erledigt).
+        // Fortschritt als schmale Fläche.
         if (total > 0) {
             Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().height(6.dp).clip(CircleShape).background(c.fill)) {
                 Box(Modifier.fillMaxWidth(done / total.toFloat()).height(6.dp).clip(CircleShape).background(c.live))
@@ -169,21 +176,21 @@ private fun AreaRow(area: TaskArea, onToggle: () -> Unit) {
             .fillMaxWidth()
             .clickable(role = Role.Checkbox, onClick = onToggle)
             .semantics { stateDescription = state }
-            .defaultMinSize(minHeight = 56.dp)
+            .defaultMinSize(minHeight = 50.dp)
             .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            modifier = Modifier.size(30.dp).clip(RoundedCornerShape(10.dp)).background(if (area.done) c.live else c.fill),
+            modifier = Modifier.size(26.dp).clip(RoundedCornerShape(9.dp)).background(if (area.done) c.buttonBg else c.fill),
             contentAlignment = Alignment.Center,
         ) {
-            if (area.done) Icon(Icons.Filled.Check, contentDescription = null, tint = c.paper, modifier = Modifier.size(20.dp))
+            if (area.done) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 area.label,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.titleSmall,
                 color = if (area.done) c.soft else c.ink,
                 textDecoration = if (area.done) TextDecoration.LineThrough else null,
             )

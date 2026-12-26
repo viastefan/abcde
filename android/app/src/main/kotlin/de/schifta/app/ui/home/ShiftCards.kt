@@ -1,8 +1,18 @@
 package de.schifta.app.ui.home
 
 import androidx.compose.foundation.Image
+import de.schifta.app.ui.theme.HeroBrush
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -64,27 +74,12 @@ import kotlinx.coroutines.delay
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 
-private val CardCorner = RoundedCornerShape(30.dp)
+private val CardCorner = RoundedCornerShape(26.dp)
 
-/**
- * Ruhige Karte (Stefan, 19.12.2026): helle Fläche mit Tinte statt einer ganz gefärbten Karte, wie im Web und
- * auf dem iPhone. Die Farbe des Objekts ist nur ein Schein in der Ecke; läuft die Schicht, trägt der Rand die Farbe.
- */
+/** Ruhige Fläche in der weißen Karte, ohne Schein und ohne Rand (wie auf dem iPhone, 26.12.2026). */
 @Composable
-private fun ColorCard(color: Color, calm: Boolean = false, live: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
-    val c = Schifta.colors
-    val glow = color.copy(alpha = if (live) 0.24f else 0.15f)
-    val edge = color.copy(alpha = if (!live) 0f else if (calm) 0.3f else 0.72f)
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(CardCorner)
-            .background(c.paper)
-            .drawBehind { drawRect(Brush.radialGradient(listOf(glow, Color.Transparent), center = Offset(size.width, 0f), radius = size.width * 0.9f)) }
-            .border(2.dp, edge, CardCorner)
-            .padding(20.dp),
-        content = content,
-    )
+private fun ColorCard(content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().clip(CardCorner).background(Schifta.colors.fill).padding(18.dp), content = content)
 }
 
 /** Taste auf der Karte: gefüllt in Tinte oder ruhig grau. [tint] bleibt für Aufrufer, färbt aber nichts mehr. */
@@ -96,10 +91,10 @@ private fun CardKey(text: String, tint: Color, onClick: () -> Unit, modifier: Mo
     Row(
         modifier
             .clip(CircleShape)
-            .background(if (filled) c.buttonBg else c.fill)
+            .background(if (filled) c.buttonBg else c.ink.copy(alpha = 0.06f))
             .clickable(enabled = enabled && !loading, role = Role.Button, onClick = onClick)
-            .heightIn(min = 60.dp)
-            .padding(horizontal = 18.dp, vertical = 12.dp),
+            .heightIn(min = 50.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -131,7 +126,7 @@ private fun SitePlace(name: String, site: JobSite?, distanceM: Double? = null) {
     val goal = site?.address?.takeIf { it.isNotBlank() } ?: site?.takeIf { it.lat != null && it.lng != null }?.let { "${it.lat},${it.lng}" }
     val shot = picture
     if (shot == null) return
-    Box(Modifier.padding(top = 18.dp).fillMaxWidth().aspectRatio(2f).clip(RoundedCornerShape(22.dp))) {
+    Box(Modifier.padding(top = 14.dp).fillMaxWidth().aspectRatio(2.2f).clip(RoundedCornerShape(22.dp))) {
         Image(shot.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         if (goal != null) {
             Row(
@@ -145,11 +140,11 @@ private fun SitePlace(name: String, site: JobSite?, distanceM: Double? = null) {
                     .padding(start = 12.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Filled.LocationOn, contentDescription = null, tint = Color(0xFF1B1D1C), modifier = Modifier.size(20.dp))
+                Icon(Icons.Filled.LocationOn, contentDescription = null, tint = Color(0xFF0A132A), modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(
                     if (there) stringResource(R.string.lw_here) else if (far != null) stringResource(R.string.route) + " · " + far else stringResource(R.string.route),
-                    style = MaterialTheme.typography.labelMedium, color = Color(0xFF1B1D1C), maxLines = 1,
+                    style = MaterialTheme.typography.labelMedium, color = Color(0xFF0A132A), maxLines = 1,
                 )
             }
         }
@@ -160,10 +155,10 @@ private fun SitePlace(name: String, site: JobSite?, distanceM: Double? = null) {
 private fun CardHead(name: String, sub: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         val c = Schifta.colors
-        SiteMark(name, size = 58.dp)
+        SiteThumb(name, size = 52.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.headlineSmall, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(name, style = MaterialTheme.typography.titleLarge, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(sub, style = MaterialTheme.typography.titleSmall, color = c.soft)
         }
     }
@@ -173,14 +168,14 @@ private fun CardHead(name: String, sub: String) {
 @Composable
 fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, rooms: de.schifta.app.core.RoomsTodaySite? = null, onRooms: (() -> Unit)? = null, startsIn: Int? = null, distanceM: Double? = null, onStart: () -> Unit) {
     val color = LocalSites.current.color(name)
-    ColorCard(color) {
+    ColorCard {
         CardHead(name, if (entry != null) stringResource(R.string.up_next) + ", " + entry.span() else stringResource(R.string.ready))
         // „Beginnt in 1 Std. 20 Min." mit der Dauer daneben: nur heute und nur, solange der Beginn bevorsteht.
         if (startsIn != null && entry != null) StartsSoon(startsIn, minutesBetween(entry.startTime, entry.endTime))
         SitePlace(name, site, distanceM)
         // Was zuerst dran ist, steht direkt bei der Schicht (wie auf dem iPhone, 23.12.2026).
         rooms?.let { RoomChips(it, onRooms) }
-        Spacer(Modifier.size(18.dp))
+        Spacer(Modifier.size(14.dp))
         CardKey(stringResource(R.string.start_shift), lerp(color, Color.Black, 0.22f), onStart, Modifier.fillMaxWidth(), loading = busy) { Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = it, modifier = Modifier.size(26.dp)) }
     }
 }
@@ -199,7 +194,7 @@ fun ActiveCard(shift: Shift, busy: Boolean, onPause: () -> Unit, onResume: () ->
     val paused = shift.isPaused
     val color = LocalSites.current.color(name)
     val c = Schifta.colors
-    ColorCard(color, calm = paused, live = true) {
+    ColorCard {
         CardHead(
             name.ifBlank { stringResource(R.string.my_shift) },
             if (paused) stringResource(R.string.paused_since, Fmt.time(shift.openBreakStart)) else stringResource(R.string.running_since, Fmt.time(shift.startAt)),
@@ -214,7 +209,7 @@ fun ActiveCard(shift: Shift, busy: Boolean, onPause: () -> Unit, onResume: () ->
         shift.breakMs(now).takeIf { it >= 60_000 }?.let {
             Text(stringResource(R.string.break_total, Fmt.duration(it)), style = MaterialTheme.typography.titleSmall, color = c.soft)
         }
-        Spacer(Modifier.size(18.dp))
+        Spacer(Modifier.size(14.dp))
         CardKey(stringResource(R.string.report_special), color, onSpecial, Modifier.fillMaxWidth(), filled = false, enabled = !busy)
         Spacer(Modifier.size(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -230,28 +225,36 @@ fun ActiveCard(shift: Shift, busy: Boolean, onPause: () -> Unit, onResume: () ->
 fun ScheduleEntry.span(): String =
     if (endTime.isNullOrBlank()) stringResource(R.string.time_from, startTime) else stringResource(R.string.time_range, startTime, endTime)
 
-/** Ein Einsatz im Plan, leicht in der Farbe des Objekts. [onStart]: startet genau diesen Einsatz. */
+/** Ein Einsatz im Plan: weiße Karte, Bild, Name einzeilig, Zeit rechts, Hinweis leise darunter. [onStart]: startet genau diesen Einsatz. */
 @Composable
-fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null) {
+fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, plate: Color = Schifta.colors.card) {
     val c = Schifta.colors
-    val color = LocalSites.current.color(entry.place)
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(color.copy(alpha = if (c.isDark) 0.2f else 0.1f)).padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SiteThumb(entry.place, size = 54.dp)
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(entry.place, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(entry.span(), style = MaterialTheme.typography.titleSmall, color = c.ink)
-            val extra = listOfNotNull(entry.title.takeIf { it.isNotBlank() && it.trim() != entry.place }, entry.note?.takeIf { it.isNotBlank() })
-            if (extra.isNotEmpty()) Text(extra.joinToString("\n"), style = MaterialTheme.typography.bodyMedium, color = c.soft)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(plate).padding(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SiteThumb(entry.place, size = 50.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(entry.place, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                entry.title.trim().takeIf { it.isNotBlank() && it != entry.place }?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Column(Modifier.padding(start = 10.dp, end = if (onStart == null) 4.dp else 0.dp), horizontalAlignment = Alignment.End) {
+                Text(entry.startTime, style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"), color = c.ink, maxLines = 1)
+                entry.endTime?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = c.soft, maxLines = 1) }
+            }
+            if (onStart != null) {
+                Box(
+                    Modifier.padding(start = 10.dp).size(48.dp).clip(CircleShape).background(c.buttonBg).clickable(role = Role.Button, onClick = onStart),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.start_named, entry.place), tint = Color.White, modifier = Modifier.size(22.dp)) }
+            }
         }
-        if (onStart != null) {
-            Box(
-                Modifier.padding(start = 10.dp).size(48.dp).clip(CircleShape).background(color).clickable(role = Role.Button, onClick = onStart),
-                contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.start_named, entry.place), tint = Color.White, modifier = Modifier.size(24.dp)) }
+        entry.note?.takeIf { it.isNotBlank() }?.let {
+            Text(
+                it, style = MaterialTheme.typography.bodySmall, color = c.soft,
+                modifier = Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (plate == c.fill) c.card else c.fill).padding(horizontal = 12.dp, vertical = 9.dp),
+            )
         }
     }
 }
@@ -262,7 +265,7 @@ fun ShiftCard(shift: Shift, showDay: String? = null) {
     val c = Schifta.colors
     val name = shift.label?.trim()?.takeIf { it.isNotBlank() }
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(c.card).padding(horizontal = 14.dp, vertical = 13.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(c.card).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (name != null) {
@@ -270,10 +273,10 @@ fun ShiftCard(shift: Shift, showDay: String? = null) {
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(name ?: stringResource(R.string.my_shift), style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(name ?: stringResource(R.string.my_shift), style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(listOfNotNull(showDay, stringResource(R.string.time_range, Fmt.time(shift.startAt), Fmt.time(shift.endAt))).joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = c.soft)
         }
-        Text(Fmt.duration(shift.netMs()), style = MaterialTheme.typography.titleMedium, color = c.ink, modifier = Modifier.padding(start = 12.dp))
+        Text(Fmt.duration(shift.netMs()), style = MaterialTheme.typography.titleSmall, color = c.ink, modifier = Modifier.padding(start = 12.dp))
     }
 }
 
@@ -349,47 +352,125 @@ private fun StartsSoon(left: Int, total: Int?) {
 }
 
 /**
- * Alles erledigt (wie auf dem iPhone, 23.12.2026): die Arbeitszeit des Tages als große Zahl, eine kurze Zeile zum
- * Stand, darunter die Objekte des Tages in einer ruhigen Karte. Kein Haken neben einer Überschrift, kein langer Satz.
+ * Alles erledigt, wie auf dem iPhone (26.12.2026): eine Karte im Markenverlauf mit Datum, Haken-Münze und der
+ * Arbeitszeit groß, darunter je Objekt eine Zeile und zuletzt „2 offene Aufgaben" neben „Ort ändern".
  */
 @Composable
-fun DayDoneCard(shifts: List<Shift>) {
+fun DayDoneCard(shifts: List<Shift>, openTasks: Int, onTasks: () -> Unit, onPlace: (() -> Unit)?) {
     val c = Schifta.colors
     val now = ServerClock.now()
     val total = ((shifts.sumOf { it.netMs(now) } + 30_000L) / 60_000L).toInt().coerceAtLeast(1)
+    val done = stringResource(R.string.day_done) + ", " + stringResource(R.string.day_reported)
+    val own = stringResource(R.string.my_shift)
     Column {
-        Text(
-            if (shifts.isEmpty()) stringResource(R.string.day_done) else spanText(total),
-            style = MaterialTheme.typography.displaySmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 12.dp),
-        )
-        Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp)) {
-            if (shifts.isNotEmpty()) Text(stringResource(R.string.day_done) + " · ", style = MaterialTheme.typography.titleSmall, color = c.accent, maxLines = 1)
-            Text(stringResource(R.string.day_reported), style = MaterialTheme.typography.titleSmall, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(HeroBrush)
+                .drawBehind { drawRect(Brush.radialGradient(listOf(Color(0x8C7AC3FF), Color(0x007AC3FF)), center = Offset(size.width * 0.62f, size.height * 1.15f), radius = size.width * 0.42f)) }
+                .padding(start = 18.dp, end = 14.dp, top = 14.dp, bottom = 12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    Fmt.dayLong(Fmt.today(), appLocale()), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                )
+                DoneCoin(Modifier.semantics { contentDescription = done })
+            }
+            if (shifts.isNotEmpty()) {
+                Row {
+                    Text(
+                        if (total >= 60) String.format(java.util.Locale.ROOT, "%d:%02d", total / 60, total % 60) else "$total",
+                        style = MaterialTheme.typography.displayMedium.copy(fontSize = 38.sp, lineHeight = 44.sp, fontFeatureSettings = "tnum"), color = Color.White, maxLines = 1,
+                        modifier = Modifier.alignByBaseline(),
+                    )
+                    Spacer(Modifier.width(7.dp))
+                    Text(
+                        stringResource(if (total >= 60) R.string.hours_worked else R.string.minutes_worked),
+                        style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f), maxLines = 1, modifier = Modifier.alignByBaseline(),
+                    )
+                }
+            }
         }
-        if (shifts.isNotEmpty()) {
-            Column(
-                Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(c.card).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                shifts.sortedBy { it.startAt }.forEach { s ->
-                    val name = s.label?.trim()?.takeIf { it.isNotBlank() } ?: stringResource(R.string.my_shift)
-                    val mins = ((s.netMs(now) + 30_000L) / 60_000L).toInt().coerceAtLeast(1)
+        // Je Objekt eine Zeile: Bild, Name einzeilig, Dauer.
+        val groups = shifts.sortedBy { it.startAt }.groupBy { it.label?.trim()?.takeIf { n -> n.isNotBlank() } ?: own }
+        if (groups.isNotEmpty()) {
+            Column(Modifier.padding(start = 14.dp, end = 16.dp, top = 18.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                groups.forEach { (name, list) ->
+                    val mins = ((list.sumOf { it.netMs(now) } + 30_000L) / 60_000L).toInt().coerceAtLeast(1)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        SiteThumb(name, size = 44.dp)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(name, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(Fmt.time(s.startAt) + " – " + Fmt.time(s.endAt), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1)
-                        }
+                        SiteThumb(name, size = 32.dp)
+                        Spacer(Modifier.width(10.dp))
+                        Text(name, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                         Spacer(Modifier.width(8.dp))
                         Text(
                             if (mins >= 60) String.format(java.util.Locale.ROOT, "%d:%02d", mins / 60, mins % 60) + " " + stringResource(R.string.hours_short) else stringResource(R.string.span_m, mins),
-                            style = MaterialTheme.typography.titleSmall, color = c.soft, maxLines = 1,
+                            style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1,
                         )
                     }
                 }
             }
         }
+        if (openTasks > 0 || onPlace != null) {
+            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (openTasks > 0) {
+                    Row(
+                        Modifier.weight(1f).clip(CircleShape).background(c.fill).clickable(role = Role.Button, onClick = onTasks).heightIn(min = 48.dp).padding(horizontal = 12.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("$openTasks", style = MaterialTheme.typography.titleMedium, color = c.accent, maxLines = 1)
+                        Spacer(Modifier.width(5.dp))
+                        Text(pluralStringResource(R.plurals.open_tasks, openTasks), style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
+                if (onPlace != null) {
+                    Row(
+                        Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onPlace).heightIn(min = 48.dp).padding(horizontal = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Filled.LocationOn, contentDescription = null, tint = c.ink, modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(stringResource(R.string.start_elsewhere), style = MaterialTheme.typography.labelMedium, color = c.ink, maxLines = 1)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Kleine weiße Münze: dreht sich beim Erscheinen einmal in 3D, dann zeichnet sich der Haken. Danach ist Ruhe. */
+@Composable
+private fun DoneCoin(modifier: Modifier = Modifier) {
+    val turn = remember { Animatable(0f) }
+    val pen = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        turn.animateTo(1f, spring(dampingRatio = 0.72f, stiffness = 45f))
+    }
+    LaunchedEffect(Unit) {
+        delay(550)
+        pen.animateTo(1f, tween(480))
+    }
+    Canvas(
+        modifier.size(24.dp).graphicsLayer {
+            rotationY = -360f * (1f - turn.value)
+            cameraDistance = 9f * density
+            val k = 0.6f + 0.4f * turn.value.coerceAtMost(1.05f)
+            scaleX = k
+            scaleY = k
+        },
+    ) {
+        val r = size.minDimension / 2
+        drawCircle(Brush.verticalGradient(listOf(Color(0xFFB9CCDF), Color(0xFF8FA9C4))), r, center + Offset(0f, 1.5.dp.toPx()))
+        drawCircle(Brush.linearGradient(listOf(Color.White, Color(0xFFE6EEF6))), r, center)
+        val a = Offset(size.width * 0.30f, size.height * 0.52f)
+        val b = Offset(size.width * 0.445f, size.height * 0.655f)
+        val e = Offset(size.width * 0.71f, size.height * 0.355f)
+        val first = (pen.value / 0.35f).coerceIn(0f, 1f)
+        val second = ((pen.value - 0.35f) / 0.65f).coerceIn(0f, 1f)
+        val tone = Color(0xFF3D5C80)
+        val w = 2.6.dp.toPx()
+        if (first > 0f) drawLine(tone, a, a + (b - a) * first, w, StrokeCap.Round)
+        if (second > 0f) drawLine(tone, b, b + (e - b) * second, w, StrokeCap.Round)
     }
 }

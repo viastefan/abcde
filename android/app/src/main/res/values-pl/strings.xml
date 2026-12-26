@@ -63,7 +63,7 @@
     <string name="ready">Gotowe</string>
     <string name="up_next">Następna</string>
     <string name="route">Trasa</string>
-    <string name="start_elsewhere">Zacznij gdzie indziej</string>
+    <string name="start_elsewhere">Zmień miejsce</string>
     <string name="start_named">Zacznij: %1$s</string>
     <string name="quick_access">Szybki dostęp</string>
     <string name="choose_site">Wybierz obiekt</string>
@@ -355,5 +355,13 @@
         <item quantity="few">%d zmiany</item>
         <item quantity="many">%d zmian</item>
         <item quantity="other">%d zmiany</item>
+    </plurals>
+    <string name="hours_worked">godz. pracy</string>
+    <string name="minutes_worked">min pracy</string>
+    <plurals name="open_tasks">
+        <item quantity="one">otwarte zadanie</item>
+        <item quantity="few">otwarte zadania</item>
+        <item quantity="many">otwartych zadań</item>
+        <item quantity="other">otwartego zadania</item>
     </plurals>
 </resources>

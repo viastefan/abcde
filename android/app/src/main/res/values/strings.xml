@@ -64,7 +64,7 @@
     <string name="ready">Bereit</string>
     <string name="up_next">Als Nächstes</string>
     <string name="route">Route</string>
-    <string name="start_elsewhere">Woanders starten</string>
+    <string name="start_elsewhere">Ort ändern</string>
     <string name="start_named">%1$s starten</string>
     <string name="quick_access">Schnellzugriff</string>
     <string name="choose_site">Objekt wählen</string>
@@ -354,5 +354,11 @@
     <plurals name="shift_count">
         <item quantity="one">%d Schicht</item>
         <item quantity="other">%d Schichten</item>
+    </plurals>
+    <string name="hours_worked">Std. gearbeitet</string>
+    <string name="minutes_worked">Min. gearbeitet</string>
+    <plurals name="open_tasks">
+        <item quantity="one">offene Aufgabe</item>
+        <item quantity="other">offene Aufgaben</item>
     </plurals>
 </resources>

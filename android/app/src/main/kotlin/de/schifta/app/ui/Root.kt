@@ -62,8 +62,23 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import de.schifta.app.ui.components.CountBadge
+import de.schifta.app.core.Fmt
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -79,12 +94,10 @@ import de.schifta.app.ui.aven.ConnectScreen
 import de.schifta.app.ui.chat.AnnouncementsPage
 import de.schifta.app.ui.chat.ChatListScreen
 import de.schifta.app.ui.chat.ChatThreadPage
-import de.schifta.app.ui.components.LoadingBox
 import de.schifta.app.ui.components.Page
 import de.schifta.app.ui.components.RowGroup
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.ScreenPadding
-import de.schifta.app.ui.components.StatusDot
 import de.schifta.app.ui.home.HomeHeader
 import de.schifta.app.ui.home.TodayScreen
 import de.schifta.app.ui.inbox.InboxScreen
@@ -136,7 +149,7 @@ fun SchiftaRoot(vm: MainViewModel) {
                     .align(Alignment.BottomCenter)
                     .windowInsetsPadding(WindowInsets.safeDrawing)
                     .imePadding()
-                    .padding(bottom = 76.dp),
+                    .padding(bottom = 64.dp),
             ) { data ->
                 Snackbar(
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -290,11 +303,15 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
     BackHandler(enabled = tab != Tab.TODAY) { show(Tab.TODAY) }
     val chats by vm.chats.data.collectAsStateWithLifecycle()
     val inbox by vm.inbox.data.collectAsStateWithLifecycle()
+    val tasks by vm.tasks.data.collectAsStateWithLifecycle()
+    val todayKey = Fmt.dayKey(Fmt.today())
+    // Zahl am Zeichen: offene Aufgaben, ungelesene Nachrichten, Neues im Eingang.
     val news = { t: Tab ->
         when (t) {
-            Tab.CHAT, Tab.TEAM -> (chats?.totalUnread ?: 0) > 0
-            Tab.MORE -> (inbox?.unread ?: 0) > 0
-            else -> false
+            Tab.TASKS -> tasks.orEmpty().count { it.date <= todayKey && it.completedAt == null && !it.isComplete }
+            Tab.CHAT, Tab.TEAM -> chats?.totalUnread ?: 0
+            Tab.MORE -> inbox?.unread ?: 0
+            else -> 0
         }
     }
     // Jeder Reiter merkt sich, wie weit man gescrollt hat.
@@ -307,7 +324,14 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
             .background(c.paper)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
     ) {
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        Box(
+            Modifier.weight(1f).fillMaxWidth().drawWithContent {
+                drawContent()
+                // Der Inhalt läuft über der Leiste weich aus.
+                val h = 26.dp.toPx()
+                drawRect(Brush.verticalGradient(listOf(c.paper.copy(alpha = 0f), c.paper), startY = size.height - h, endY = size.height), topLeft = Offset(0f, size.height - h), size = Size(size.width, h))
+            },
+        ) {
             keep.SaveableStateProvider(tab.name) {
                 when (tab) {
                     Tab.TODAY -> if (me.isLead) {
@@ -324,53 +348,63 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
                 }
             }
         }
-        // Untere Leiste wie auf dem iPhone: eine schwebende Kapsel, gewählt ist die helle Fläche darin.
-        Row(
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 8.dp)
-                .widthIn(max = 560.dp)
-                .fillMaxWidth()
-                .clip(CircleShape)
-                .background(c.card)
-                .padding(5.dp),
-        ) {
-            tabs.forEach { item ->
-                val selected = tab == item
-                val plate by animateColorAsState(if (selected) (if (c.isDark) c.fill else c.paper) else c.card, label = "reiter")
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(CircleShape)
-                        .background(plate)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            role = Role.Tab,
-                            onClick = { show(item) },
-                        )
-                        .semantics { this.selected = selected }
-                        // Leichter (Stefan, 19.12.2026): flacher, Schrift eine Stufe kleiner, nur der gewählte Reiter kräftig.
-                        .defaultMinSize(minHeight = 50.dp)
-                        .padding(vertical = 4.dp, horizontal = 2.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Box {
-                        Icon(painterResource(item.icon), contentDescription = null, tint = if (selected) c.ink else c.faint, modifier = Modifier.size(23.dp))
-                        if (news(item)) StatusDot(c.accent, Modifier.align(Alignment.TopEnd), size = 9.dp)
+        FlatBar(tabs, tab, news, show)
+    }
+}
+
+/**
+ * Untere Leiste wie auf dem iPhone (26.12.2026): nur Zeichen, frei auf dem Grund, der gewählte Reiter mit leiser Kapsel.
+ * Mit dem Finger über die Leiste wischen wechselt den Reiter. Den Namen liest TalkBack vor.
+ */
+@Composable
+private fun ColumnScope.FlatBar(tabs: List<Tab>, tab: Tab, news: (Tab) -> Int, show: (Tab) -> Unit) {
+    val c = Schifta.colors
+    val haptic = LocalHapticFeedback.current
+    val now by rememberUpdatedState(tab)
+    Row(
+        modifier = Modifier
+            .align(Alignment.CenterHorizontally)
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(top = 2.dp, bottom = 4.dp)
+            .widthIn(max = 420.dp)
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp)
+            .pointerInput(tabs) {
+                detectHorizontalDragGestures { change, _ ->
+                    val i = (change.position.x / (size.width / tabs.size.toFloat())).toInt().coerceIn(0, tabs.lastIndex)
+                    if (tabs[i] != now) {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        show(tabs[i])
                     }
-                    Text(
-                        stringResource(item.label),
-                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, lineHeight = 16.sp),
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (selected) c.ink else c.faint,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 1.dp),
-                    )
+                    change.consume()
                 }
+            },
+    ) {
+        tabs.forEach { item ->
+            val selected = tab == item
+            val label = stringResource(item.label)
+            val count = news(item)
+            val plate by animateColorAsState(if (selected) c.ink.copy(alpha = 0.08f) else c.ink.copy(alpha = 0f), label = "reiter")
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        role = Role.Tab,
+                        onClick = { show(item) },
+                    )
+                    .semantics {
+                        this.selected = selected
+                        contentDescription = label
+                        if (count > 0) stateDescription = "$count"
+                    }
+                    .defaultMinSize(minHeight = 50.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.size(width = 58.dp, height = 44.dp).clip(CircleShape).background(plate))
+                Icon(painterResource(item.icon), contentDescription = null, tint = if (selected) c.ink else c.soft, modifier = Modifier.size(24.dp))
+                if (count > 0) CountBadge(count, Modifier.offset(x = 13.dp, y = (-11).dp).clearAndSetSemantics { })
             }
         }
     }

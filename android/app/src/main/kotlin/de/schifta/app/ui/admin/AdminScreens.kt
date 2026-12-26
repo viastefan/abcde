@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.schifta.app.R
+import de.schifta.app.ui.aven.AvenBar
 import de.schifta.app.core.Fmt
 import de.schifta.app.core.OverviewMember
 import de.schifta.app.core.ProfileResponse
@@ -85,13 +86,14 @@ fun OverviewScreen(
             delay(30_000)
         }
     }
+    var dayDone by rememberSaveable { mutableStateOf(false) }
     ResourceList(vm.overview, title = null, onRefresh = { vm.refreshHome(isLead = true) }) { overview ->
         item(key = "head") {
-            Column(Modifier.padding(top = 12.dp, bottom = 12.dp)) { HomeHeader(vm, profile, onSettings, onInbox, onAven) }
+            Column(Modifier.padding(top = 12.dp, bottom = 12.dp)) { HomeHeader(vm, profile, onSettings, onInbox) }
         }
         // Reihenfolge wie auf dem iPhone: Heute, Aufgaben, Schnellzugriff, wer gerade arbeitet.
-        item(key = "shift") { Column { ShiftSection(vm, onAddSite = { onArea(Area.OBJECTS) }, onSpecial = { onArea(Area.SPECIAL) }) } }
-        item(key = "tasks") { Column(Modifier.padding(top = 22.dp)) { TasksPeek(vm, isLead = true, onTasks) } }
+        item(key = "shift") { Column { ShiftSection(vm, onAddSite = { onArea(Area.OBJECTS) }, onSpecial = { onArea(Area.SPECIAL) }, onTasks = onTasks, onDayDone = { dayDone = it }); AvenBar(onAven, Modifier.padding(top = 10.dp)) } }
+        if (!dayDone) item(key = "tasks") { Column(Modifier.padding(top = 22.dp)) { TasksPeek(vm, isLead = true, onTasks) } }
         item(key = "quick") {
             Column(Modifier.padding(top = 22.dp)) {
                 QuickAccess(listOf(Area.WALK, Area.ABSENCES, Area.MATERIALS, Area.INCIDENTS, Area.COMPLAINTS, Area.FORMS, Area.PLANNING, Area.APPROVALS, Area.CONTRACTS, Area.INVOICES, Area.DOCUMENTS, Area.EARNINGS, Area.INSPECTIONS, Area.KEYS), onArea)
@@ -123,7 +125,7 @@ private fun OverviewRow(m: OverviewMember, news: Boolean = false, onClick: (() -
             Avatar(m.name.ifBlank { m.email }, photo = m.avatarUrl)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(m.name.ifBlank { m.email }, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(m.name.ifBlank { m.email }, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (active != null) {
                     val paused = active.status == "paused"
                     Row(verticalAlignment = Alignment.CenterVertically) {

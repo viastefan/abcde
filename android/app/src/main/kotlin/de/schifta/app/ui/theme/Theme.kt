@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.ExperimentalTextApi
@@ -21,8 +22,7 @@ import androidx.compose.ui.unit.sp
 import de.schifta.app.R
 
 /**
- * Stundello-Farbwelt wie iOS und Web (Stefan, 15.12.2026): weißer Grund, graue
- * Karten, Schwarz für Text, Blau für alles, was läuft oder startet.
+ * Stundello-Farbwelt wie auf dem iPhone.
  * Kein Material You (keine dynamischen Farben).
  */
 @Immutable
@@ -41,7 +41,7 @@ data class SchiftaColors(
     /** Status „Pause". */
     val pause: Color,
     val danger: Color,
-    /** Die eine Haupttaste: dunkel im Hellen, hell im Dunkeln. */
+    /** Die eine Haupttaste: gefüllt im Graublau, weiße Schrift. */
     val buttonBg: Color,
     val buttonFg: Color,
     /** Start-Taste: Blau. */
@@ -50,49 +50,51 @@ data class SchiftaColors(
     val isDark: Boolean,
 )
 
-// Thema „Frisches Mint" (Stefan, 25.12.2026, überall gleich, auch Website): Akzent 0E9F6E, Schrift und dunkle
-// Tasten 1B1D1C, Dunkelmodus 0E100F, helle Fläche F0F1F0, Karten weiß. Die Namen „LinkBlue" bleiben nur als Namen.
-private val LinkBlue = Color(0xFF06885D)
-private val LinkBlueLight = Color(0xFF51C09B)
+// Dieselben Farben wie auf dem iPhone (Theme.swift, 26.12.2026): sandheller Grund, weiße Karten, Marine als Schrift,
+// Graublau als einzige Farbe für Tasten, Haken und Auswahl. Kein Grün, keine schwarzen Tasten. Dunkel ist Blauschwarz.
+private val LinkBlue = Color(0xFF5D7A98)
+private val LinkBlueLight = Color(0xFF9DB4CC)
 
 val LightSchifta = SchiftaColors(
-    paper = Color(0xFFF4F4F2),
+    paper = Color(0xFFF7F4EE),
     card = Color(0xFFFFFFFF),
-    fill = Color(0xFFF0F1F0),
-    ink = Color(0xFF1B1D1C),
-    soft = Color(0xFF5C6360),
-    faint = Color(0xFF868C89),
+    fill = Color(0xFFF1EEE8),
+    ink = Color(0xFF0A132A),
+    soft = Color(0xFF56607D),
+    faint = Color(0xFF858C9E),
     accent = LinkBlue,
-    accentSoft = Color(0xFFF0F1F0),
-    live = Color(0xFF0E9F6E),
-    pause = Color(0xFF8B918E),
-    danger = Color(0xFFC93A22),
-    buttonBg = Color(0xFF1B1D1C),
+    accentSoft = Color(0xFFE9EEF3),
+    live = LinkBlue,
+    pause = Color(0xFF858C9E),
+    danger = Color(0xFFC62020),
+    buttonBg = LinkBlue,
     buttonFg = Color(0xFFFFFFFF),
-    startBg = Color(0xFF1B1D1C),
+    startBg = LinkBlue,
     startFg = Color(0xFFFFFFFF),
     isDark = false,
 )
 
-/** Dunkel ist tiefes Grün (0E100F), dieselben Werte wie iOS (Theme.swift). */
 val DarkSchifta = SchiftaColors(
-    paper = Color(0xFF0E100F),
-    card = Color(0xFF181B1A),
-    fill = Color(0xFF1F2322),
-    ink = Color(0xFFF1F3F2),
-    soft = Color(0xFFB4BAB7),
-    faint = Color(0xFF8B918E),
+    paper = Color(0xFF03060E),
+    card = Color(0xFF121B2E),
+    fill = Color(0xFF18223A),
+    ink = Color(0xFFF1F3F8),
+    soft = Color(0xFFB3BACC),
+    faint = Color(0xFF8A91A6),
     accent = LinkBlueLight,
-    accentSoft = Color(0xFF1C201F),
-    live = Color(0xFF51C09B),
-    pause = Color(0xFF8B918E),
+    accentSoft = Color(0xFF1C2742),
+    live = LinkBlueLight,
+    pause = Color(0xFF8A91A6),
     danger = Color(0xFFF28B82),
-    buttonBg = Color(0xFFF1F3F2),
-    buttonFg = Color(0xFF0E100F),
-    startBg = Color(0xFF0E9F6E),
-    startFg = Color(0xFF0E100F),
+    buttonBg = LinkBlue,
+    buttonFg = Color(0xFFFFFFFF),
+    startBg = LinkBlue,
+    startFg = Color(0xFFFFFFFF),
     isDark = true,
 )
+
+/** Der Markenverlauf der großen Karten (Tageskarte, Profil): Marine, Graublau, unten rechts ein Licht. */
+val HeroBrush = Brush.linearGradient(listOf(Color(0xFF0A132A), Color(0xFF2C4A6E), Color(0xFF5D7A98)))
 
 val LocalSchifta = staticCompositionLocalOf { LightSchifta }
 
@@ -145,10 +147,10 @@ private val Inter = FontFamily(
 )
 
 private fun calm(w: FontWeight): Int = when (w) {
-    FontWeight.ExtraBold -> 750
-    FontWeight.Bold -> 665
-    FontWeight.SemiBold -> 580
-    else -> w.weight
+    FontWeight.ExtraBold -> 710
+    FontWeight.Bold -> 640
+    FontWeight.SemiBold -> 570
+    else -> 480
 }
 
 /** Schrift: nie unter 14 sp, nie dünn (kleinstes Gewicht Medium), Überschriften eng. sp folgt der Schriftgröße des Geräts. */
@@ -163,13 +165,14 @@ private fun style(size: Int, line: Int, weight: FontWeight, tight: Double = -0.0
 private val SchiftaTypography = Typography(
     displayLarge = style(54, 58, FontWeight.ExtraBold, -0.045),
     displayMedium = style(44, 46, FontWeight.ExtraBold, -0.042),
-    displaySmall = style(36, 39, FontWeight.ExtraBold, -0.038),
-    headlineLarge = style(32, 35, FontWeight.ExtraBold, -0.034),
-    headlineMedium = style(28, 31, FontWeight.ExtraBold, -0.032),
-    headlineSmall = style(24, 28, FontWeight.ExtraBold, -0.028),
-    titleLarge = style(21, 26, FontWeight.Bold, -0.022),
-    titleMedium = style(17, 23, FontWeight.Bold, -0.018),
-    titleSmall = style(16, 22, FontWeight.Bold, -0.015),
+    // Dieselbe Skala wie auf dem iPhone: 34 Begrüßung, 28 Seite, 22 Karte, 20 Abschnitt, 17 Text und Taste, 15 Eintrag, 14 Nebenzeile.
+    displaySmall = style(34, 39, FontWeight.ExtraBold, -0.034),
+    headlineLarge = style(28, 33, FontWeight.ExtraBold, -0.03),
+    headlineMedium = style(22, 27, FontWeight.ExtraBold, -0.024),
+    headlineSmall = style(22, 27, FontWeight.ExtraBold, -0.024),
+    titleLarge = style(20, 25, FontWeight.Bold, -0.02),
+    titleMedium = style(17, 22, FontWeight.SemiBold, -0.016),
+    titleSmall = style(15, 20, FontWeight.SemiBold, -0.012),
     bodyLarge = style(17, 24, FontWeight.Medium),
     bodyMedium = style(15, 21, FontWeight.Medium),
     bodySmall = style(14, 20, FontWeight.Medium),

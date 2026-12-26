@@ -64,7 +64,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val Navy = Color(0xFF040A26)
+private val Navy = Color(0xFF0A132A)
 
 /**
  * Profilkarte (Stefan, 17.12.2026): so sieht jedes Profil aus, Mitarbeit wie Leitung. Das Foto füllt die Karte,
@@ -98,8 +98,8 @@ fun ProfileCard(
             .fillMaxWidth()
             .widthIn(max = 440.dp)
             .aspectRatio(0.8f)
-            .clip(RoundedCornerShape(30.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF00145C), Color(0xFF0057D6), Color(0xFF00BDE8)))),
+            .clip(RoundedCornerShape(26.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF0A132A), Color(0xFF2C4A6E), Color(0xFF5D7A98)))),
     ) {
         val bitmap = picture
         if (bitmap != null) {
@@ -122,7 +122,7 @@ fun ProfileCard(
                     Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.2f)).height(28.dp).padding(horizontal = 11.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(Color(0xFF5FD0FF)))
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(Color(0xFF7AC3FF)))
                     Spacer(Modifier.width(7.dp))
                     Text(stringResource(R.string.pk_working), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 }
@@ -132,7 +132,7 @@ fun ProfileCard(
                 Text(shown, color = Color.White, fontSize = 27.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 if (lead) {
                     Spacer(Modifier.width(7.dp))
-                    Box(Modifier.size(20.dp).clip(CircleShape).background(Color(0xFF1F8BFF)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(20.dp).clip(CircleShape).background(Color(0xFF5D7A98)), contentAlignment = Alignment.Center) {
                         Text("✓", color = Color.White, fontSize = 13.sp, lineHeight = 13.sp, fontWeight = FontWeight.Black)
                     }
                 }
@@ -172,7 +172,7 @@ private fun RowScope.Stat(value: String, label: String) {
 fun RowScope.ProfileCardKey(title: String, wide: Boolean = true, onClick: () -> Unit) {
     Box(
         (if (wide) Modifier.weight(1f) else Modifier.widthIn(min = 52.dp))
-            .heightIn(min = 52.dp)
+            .heightIn(min = 48.dp)
             .clip(CircleShape)
             .background(Color.White.copy(alpha = 0.18f))
             .border(1.dp, Color.White.copy(alpha = 0.34f), CircleShape)

@@ -63,7 +63,7 @@
     <string name="ready">Готово</string>
     <string name="up_next">Дальше</string>
     <string name="route">Маршрут</string>
-    <string name="start_elsewhere">Начать в другом месте</string>
+    <string name="start_elsewhere">Сменить место</string>
     <string name="start_named">Начать: %1$s</string>
     <string name="quick_access">Быстрый доступ</string>
     <string name="choose_site">Выбери объект</string>
@@ -355,5 +355,13 @@
         <item quantity="few">%d смены</item>
         <item quantity="many">%d смен</item>
         <item quantity="other">%d смены</item>
+    </plurals>
+    <string name="hours_worked">ч работы</string>
+    <string name="minutes_worked">мин работы</string>
+    <plurals name="open_tasks">
+        <item quantity="one">открытая задача</item>
+        <item quantity="few">открытые задачи</item>
+        <item quantity="many">открытых задач</item>
+        <item quantity="other">открытой задачи</item>
     </plurals>
 </resources>
