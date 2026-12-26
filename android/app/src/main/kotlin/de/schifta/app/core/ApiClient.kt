@@ -7,6 +7,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
@@ -179,6 +180,16 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     suspend fun saveProfile(field: String, value: String) {
         raw("PATCH", "api/profile", buildJsonObject { put(field, value) }, emptyMap())
     }
+
+    /** Eigenes Bild: Foto als Data-URL, die Merkmale eines Avatars, oder null für nur die Anfangsbuchstaben. */
+    suspend fun saveFace(photo: String? = null, make: Map<String, String>? = null) {
+        raw("PATCH", "api/profile", buildJsonObject {
+            if (make != null) putJsonObject("avatarMake") { make.forEach { (k, v) -> put(k, v) } } else put("avatar", photo?.let { JsonPrimitive(it) } ?: JsonNull)
+        })
+    }
+
+    /** Der zuletzt gestaltete Avatar. */
+    suspend fun avatarMake(): Map<String, String>? = call(AvatarMakeResponse.serializer(), "GET", "api/profile").me?.avatarMake
 
     /** Profilkarte einer Person der eigenen Firma; ohne E-Mail die eigene. */
     suspend fun profileCard(email: String?): ProfileCardData? =

@@ -177,6 +177,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun saveProfile(field: String, value: String): Boolean =
         runCatching { api.saveProfile(field, value) }.isSuccess && loadProfile(showUnreachable = false)
 
+    // Eigenes Bild (26.12.2026, 13:52): Foto, gestalteter Avatar oder nur die Anfangsbuchstaben.
+    private suspend fun bytes(uri: Uri): ByteArray? =
+        withContext(Dispatchers.IO) { runCatching { getApplication<Application>().contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull() }
+    suspend fun readPhoto(uri: Uri) = bytes(uri)?.let { withContext(Dispatchers.Default) { Attachments.decode(it, 1200) } }
+    suspend fun setAvatarPhoto(uri: Uri): Boolean {
+        val jpeg = bytes(uri)?.let { withContext(Dispatchers.Default) { Attachments.face(it) } }
+        if (jpeg == null) {
+            say(UiText.Res(R.string.file_failed))
+            return false
+        }
+        return face { api.saveFace(photo = "data:image/jpeg;base64," + android.util.Base64.encodeToString(jpeg, android.util.Base64.NO_WRAP)) }
+    }
+    suspend fun saveAvatar(make: Map<String, String>): Boolean = face { api.saveFace(make = make) }
+    suspend fun clearAvatar(): Boolean = face { api.saveFace() }
+    suspend fun avatarMake(): Map<String, String>? = runCatching { api.avatarMake() }.getOrNull()
+    private suspend fun face(block: suspend () -> Unit): Boolean = safetyCall(block).also {
+        if (it) {
+            loadProfile(showUnreachable = false)
+            company.refresh()
+        }
+    }
+
     /** Profilkarte laden; ohne Netz bleibt die Karte bei Name und Foto. */
     suspend fun profileCard(email: String?) = runCatching { api.profileCard(email) }.getOrNull()
     val settings = container.settings
