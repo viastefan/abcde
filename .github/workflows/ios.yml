@@ -57,8 +57,8 @@ jobs:
             bild "$N-dunkel" -szene "$nr" -dunkel
           done
           # Ganze Seiten (ios/Stundello/Views/SzenenSeiten.swift): doppelt lang auf halber Größe, die Fenster und die Einrichtung normal.
-          for nr in $(seq 30 51); do
-            L=-lang; case "$nr" in 42|46|47|48|49|50|51) L=-normal;; esac
+          for nr in $(seq 30 54); do
+            L=-lang; case "$nr" in 42|46|47|48|49|50|51|52|53|54) L=-normal;; esac
             WARTEN=6 bild "$nr-hell" -szene "$nr" $L
             WARTEN=5 bild "$nr-dunkel" -szene "$nr" $L -dunkel
           done

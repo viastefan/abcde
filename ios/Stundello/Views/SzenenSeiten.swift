@@ -1,11 +1,11 @@
 #if DEBUG
 import SwiftUI
 
-// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `51`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
+// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `54`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...51
+    static let nummern = 30...54
     static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42].contains(nr) }
 
     @MainActor @ViewBuilder
@@ -30,9 +30,20 @@ enum SzenenSeiten {
         case 45: NavigationStack { ContractsNativeView() }
         case 46: Blatt { LoginView().schiftaSheet(veil: 0.46) }
         case 47, 48, 49, 50: OnboardingView(startPage: nr == 47 ? 0 : nr == 48 ? 1 : nr == 49 ? 3 : 5) {}
+        case 52: Blatt { AnnounceSheet(sites: [.init(name: "Praxis Dr. Sommer", count: 2), .init(name: "Büro am Stadtpark", count: 1)], people: personen.map { .init(name: $0.0, email: $0.1) }) {}.presentationDetents(Metrics.tall).schiftaSheet() }
+        case 53: Blatt { CalendarNewEntrySheet(date: Date().addingTimeInterval(62 * 86_400), members: kalender, presetSite: "Praxis Dr. Sommer") {}.presentationDetents(Metrics.tall).schiftaSheet() }
+        case 54: NavigationStack { ScrollView { DayWagesCard(home: true, team: uebersicht).padding(20) }.pageBackground() }
         default: Blatt { AppearanceSheet().presentationDetents([.fraction(0.72), .large]).schiftaSheet() }
         }
     }
+
+    private static let personen = [("Lena Hofer", "lena@beispiel.de"), ("Anna Berger", "anna@beispiel.de"), ("Marco Weiß", "marco@beispiel.de")]
+    private static func lies<T: Decodable>(_ pfad: String, _ feld: String) -> T? {
+        guard let o = antwort(pfad, [:]) as? [String: Any], let l = o[feld], let d = try? JSONSerialization.data(withJSONObject: l) else { return nil }
+        return try? JSONDecoder().decode(T.self, from: d)
+    }
+    private static var kalender: [CalMember] { lies("api/admin/calendar", "members") ?? [] }
+    private static var uebersicht: [OverviewMember] { lies("api/admin/overview", "members") ?? [] }
 
     /// Ein Fenster über einer Seite.
     private struct Blatt<C: View>: View {
@@ -75,6 +86,10 @@ enum SzenenSeiten {
         case "api/wages/summary":
             return ["role": "lead", "month": String(tag(0).prefix(7)), "rows": [["email": "lena@beispiel.de", "name": "Lena Hofer", "minutes": 2520, "totalAmount": 630.0, "shiftsApproved": 14, "shiftsOpen": 2], ["email": "anna@beispiel.de", "name": "Anna Berger", "minutes": 1200, "totalAmount": 300.0, "shiftsApproved": 6, "shiftsOpen": 0],
                                                                                   ["email": "marco@beispiel.de", "name": "Marco Weiß", "minutes": 0, "shiftsApproved": 0, "shiftsOpen": 4]]] as [String: Any]
+        case "api/timesheet":
+            guard query["day"] != nil else { return ["events": []] }
+            return ["day": tag(0), "lead": true, "total": 118.52, "rows": [["id": "a", "email": "anna@beispiel.de", "name": "Anna Berger", "label": "Büro am Stadtpark", "status": "done", "startAt": iso(-330), "endAt": iso(-120), "minutes": 210, "wage": 54.25] as [String: Any],
+                                                                            ["id": "b", "email": "lena@beispiel.de", "name": "Lena Hofer", "label": "Praxis Dr. Sommer", "status": "running", "startAt": iso(-95), "minutes": 95, "wage": 64.27] as [String: Any]]] as [String: Any]
         case "api/keys":
             return ["role": "lead", "keys": [["id": "1", "siteName": "Praxis Dr. Sommer", "label": "Haupteingang", "holderName": "Lena Hofer", "holderEmail": "lena@beispiel.de"], ["id": "2", "siteName": "Praxis Dr. Sommer", "label": "Keller"], ["id": "3", "siteName": "Kita Sonnenhof", "label": "Tor", "note": "Klemmt etwas, fest drehen"]]] as [String: Any]
         case "api/notifications":

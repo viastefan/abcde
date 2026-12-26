@@ -33,6 +33,7 @@ const TEAM_TOOLS = [
   "schifta_schedule_create",
   "schifta_task_create",
   "schifta_chat_send",
+  "schifta_announcement_create",
   "schifta_report_create",
   "schifta_plan_propose",
   "schifta_schedule_move",
@@ -57,7 +58,7 @@ const ABILITIES: Record<TarifId, string[]> = {
   free: ["Fragen zu Team, Plan, Aufgaben und Zeiten beantworten"],
   team: [
     "Einsätze und Aufgaben anlegen",
-    "Nachrichten ans Team schicken",
+    "Nachrichten und Ansagen ans Team schicken",
     "Berichte erstellen",
     "Notizen und Schäden an Objekten festhalten",
     "Plan-Vorschläge aus den Verfügbarkeiten machen",

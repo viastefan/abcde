@@ -437,4 +437,32 @@
         <item quantity="one">%d new message</item>
         <item quantity="other">%d new messages</item>
     </plurals>
+    <string name="ann_new">New announcement</string>
+    <string name="ann_planned">Goes out: %1$s</string>
+    <string name="ann_important">Important</string>
+    <string name="ann_important_text">Stays on top and reminds once after a day.</string>
+    <string name="ann_tell">Tell Nello</string>
+    <string name="ann_write_it">Write it</string>
+    <string name="ann_ok">OK</string>
+    <string name="ann_headline">Headline</string>
+    <string name="ann_body">What does everyone need to know?</string>
+    <string name="ann_to">To</string>
+    <string name="ann_to_all">Everyone</string>
+    <string name="ann_to_sites">Sites</string>
+    <string name="ann_to_people">People</string>
+    <string name="ann_answers">Answers</string>
+    <string name="ann_only_read">Just read</string>
+    <string name="ann_yes">Yes</string>
+    <string name="ann_no">No</string>
+    <string name="ann_can">I can</string>
+    <string name="ann_cannot">I can\'t</string>
+    <string name="ann_when">When</string>
+    <string name="ann_now">Now</string>
+    <string name="ann_tomorrow">Tomorrow, 07:00</string>
+    <string name="ann_monday">Monday, 07:00</string>
+    <string name="ann_plan">Schedule</string>
+    <plurals name="ann_people">
+        <item quantity="one">Goes to %d person</item>
+        <item quantity="other">Goes to %d people</item>
+    </plurals>
 </resources>

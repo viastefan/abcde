@@ -444,4 +444,34 @@
         <item quantity="many">%d новых сообщений</item>
         <item quantity="other">%d новых сообщений</item>
     </plurals>
+    <string name="ann_new">Новое объявление</string>
+    <string name="ann_planned">Уйдёт: %1$s</string>
+    <string name="ann_important">Важно</string>
+    <string name="ann_important_text">Стоит сверху и через день напоминает один раз.</string>
+    <string name="ann_tell">Скажи Nello</string>
+    <string name="ann_write_it">Написать</string>
+    <string name="ann_ok">OK</string>
+    <string name="ann_headline">Заголовок</string>
+    <string name="ann_body">Что всем нужно знать?</string>
+    <string name="ann_to">Кому</string>
+    <string name="ann_to_all">Все</string>
+    <string name="ann_to_sites">Объекты</string>
+    <string name="ann_to_people">Люди</string>
+    <string name="ann_answers">Ответы</string>
+    <string name="ann_only_read">Только прочитано</string>
+    <string name="ann_yes">Да</string>
+    <string name="ann_no">Нет</string>
+    <string name="ann_can">Могу</string>
+    <string name="ann_cannot">Не могу</string>
+    <string name="ann_when">Когда</string>
+    <string name="ann_now">Сейчас</string>
+    <string name="ann_tomorrow">Завтра, 07:00</string>
+    <string name="ann_monday">Понедельник, 07:00</string>
+    <string name="ann_plan">Запланировать</string>
+    <plurals name="ann_people">
+        <item quantity="one">Для %d человека</item>
+        <item quantity="few">Для %d человек</item>
+        <item quantity="many">Для %d человек</item>
+        <item quantity="other">Для %d человек</item>
+    </plurals>
 </resources>

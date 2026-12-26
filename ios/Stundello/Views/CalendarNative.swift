@@ -139,14 +139,13 @@ struct CalendarNativeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                header
                 // Bei einer einzigen Person gibt es nichts zu filtern.
                 if isLead, members.count > 1 { personFilter }
                 VStack(alignment: .leading, spacing: 18) {
                     switch mode {
                     case .month, .list: monthGrid.swipeStep(step); daySection(selected)
-                    case .week: weekStrip; weekList
-                    case .day: weekStrip; dayPage.swipeStep(step)
+                    case .week: header; weekStrip; weekList
+                    case .day: header; weekStrip; dayPage.swipeStep(step)
                     }
                 }
                 .id(mode).transition(.opacity)
@@ -184,24 +183,28 @@ struct CalendarNativeView: View {
 
     /// EIN Kopf statt zweier Umschalter (Stefan, 26.12.2026, 12:10: „ultra modern neu, ohne zwei Tabs extra"): der Zeitraum selbst
     /// ist die Taste für die Ansicht, rechts blättert eine einzige Kapsel. Gewischt wird weiterhin direkt im Plan.
+    /// Seit 13:32 steht er nicht mehr als zweite Überschrift unter „Plan", sondern im Kalender selbst: Monat links, blättern rechts,
+    /// „Heute" nur, wenn man woanders ist.
     private var header: some View {
         PlanHead(text: headline, mode: $mode) {
-            HStack(spacing: 0) {
-                turn("chevron.left", T("Zurück")) { step(-1) }
-                Button { Haptics.tap(); withAnimation(.schifta) { selected = Date(); lead = key(monday(Date())) } } label: {
-                    Text(T("Heute")).font(.pt(15, .semibold)).foregroundStyle(cal.isDateInToday(selected) ? Palette.faint : Palette.ink)
-                        .frame(height: 40).contentShape(Rectangle())
+            HStack(spacing: 6) {
+                if !cal.isDateInToday(selected) {
+                    Button { Haptics.tap(); withAnimation(.schifta) { selected = Date(); lead = key(monday(Date())) } } label: {
+                        Text(T("Heute")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                            .padding(.horizontal, 14).frame(height: 38).background(Palette.fill, in: Capsule()).frame(height: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle()).transition(.opacity.combined(with: .scale(scale: 0.9)))
                 }
-                .buttonStyle(PressStyle())
+                turn("chevron.left", T("Zurück")) { step(-1) }
                 turn("chevron.right", T("Weiter")) { step(1) }
             }
-            .background(Palette.surface, in: Capsule()).overlay { Capsule().strokeBorder(Palette.edge, lineWidth: 0.8) }
         }
     }
 
     private func turn(_ symbol: String, _ label: String, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); go() } label: {
-            Image(systemName: symbol).font(.mark(13, .bold)).foregroundStyle(Palette.ink).frame(width: 38, height: 40).contentShape(Rectangle())
+            Image(systemName: symbol).font(.mark(14, .bold)).foregroundStyle(Palette.ink)
+                .frame(width: 38, height: 38).background(Palette.fill, in: Circle()).frame(height: 44).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle()).accessibilityLabel(label)
     }
@@ -221,18 +224,7 @@ struct CalendarNativeView: View {
             HStack(spacing: 8) {
                 filterChip(T("Alle"), selected: filter == nil) { filter = nil }
                 ForEach(members) { m in
-                    Button { filter = (filter == m.email.lowercased() ? nil : m.email.lowercased()) } label: {
-                        HStack(spacing: 8) {
-                            // Nur Gesicht oder Initialen mit weißem Rand, keine Farbe (Stefan, 16.12.2026). Oben, unten und links gleich viel Luft.
-                            Avatar(name: m.displayName, size: 34, email: m.email)
-                                .padding(2).background(Palette.lift, in: Circle())
-                            Text(m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName)
-                                .font(Typo.strong).foregroundStyle(filter == m.email.lowercased() ? Palette.startGlyph : Palette.ink)
-                        }
-                        .padding(.leading, 4).padding(.trailing, 16).frame(height: 46)
-                        .background(filter == m.email.lowercased() ? Palette.action : Palette.fill, in: Capsule())
-                    }
-                    .buttonStyle(PressStyle())
+                    FaceChip(name: m.displayName, email: m.email, on: filter == m.email.lowercased()) { filter = (filter == m.email.lowercased() ? nil : m.email.lowercased()) }
                 }
             }
         }
@@ -253,6 +245,7 @@ struct CalendarNativeView: View {
 
     private var monthGrid: some View {
         VStack(spacing: 6) {
+            header.padding(.leading, 8).padding(.trailing, 2).padding(.bottom, 8)
             HStack(spacing: 0) {
                 ForEach(["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], id: \.self) { d in
                     Text(d).font(.pt(14, .medium)).foregroundStyle(Palette.faint).frame(maxWidth: .infinity)
@@ -588,6 +581,10 @@ struct PlanHead<Side: View>: View {
     let text: String
     @Binding var mode: CalendarNativeView.Mode
     @ViewBuilder let side: Side
+    private var words: (String, String) {
+        guard let cut = text.lastIndex(of: " "), text[text.index(after: cut)...].count == 4, Int(text[text.index(after: cut)...]) != nil else { return (text, "") }
+        return (String(text[..<cut]), String(text[cut...]))
+    }
     var body: some View {
         HStack(spacing: 8) {
             Menu {
@@ -596,10 +593,10 @@ struct PlanHead<Side: View>: View {
                 }
             } label: {
                 HStack(spacing: 7) {
-                    Text(text).font(.pt(21, .heavy)).tracking(-0.5).foregroundStyle(Palette.ink)
+                    // „Februar" dunkel, „2027" leise dahinter.
+                    (Text(words.0).foregroundStyle(Palette.ink) + Text(words.1).foregroundStyle(Palette.faint)).font(.pt(19, .semibold)).tracking(-0.3)
                         .lineLimit(1).minimumScaleFactor(0.65).contentTransition(.opacity)
                     Image(systemName: "chevron.down").font(.mark(11, .bold)).foregroundStyle(Palette.soft)
-                        .frame(width: 24, height: 24).background(Palette.fill, in: Circle())
                 }
                 .frame(minHeight: 44).contentShape(Rectangle())
             }
@@ -679,28 +676,84 @@ struct CalendarNewEntrySheet: View {
     @State private var open = ""
 
     private var dayStrip: [Date] {
-        let base = Calendar.current.startOfDay(for: Date())
-        return (0..<21).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: base) }
+        let c = Calendar.current, today = c.startOfDay(for: Date()), picked = c.startOfDay(for: day)
+        let first = min(today, picked), far = c.dateComponents([.day], from: first, to: picked).day ?? 0
+        return (0..<max(21, far + 15)).compactMap { c.date(byAdding: .day, value: $0, to: first) }
     }
     private func isPreset(_ p: (String, String, String)) -> Bool {
         timeFormat.string(from: start) == p.1 && timeFormat.string(from: end) == p.2
     }
-    private var timeText: String { timeFormat.string(from: start) + " " + T("bis") + " " + timeFormat.string(from: end) }
     private var missingWhat: Bool { site.isEmpty && what.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
         FormSheet(title: T("Einsatz planen"), button: T("Einplanen"), ready: canSave, busy: busy, error: error, go: save) {
-            if isLead { faces }
-            days
-            FormCard {
-                FormRow(id: "time", symbol: "clock.fill", title: T("Uhrzeit"), value: timeText, open: $open) { timePick }
-                if !state.sites.isEmpty {
-                    FormRow(id: "site", symbol: "building.2.fill", title: T("Objekt"), value: site.isEmpty ? T("Auswählen") : site, missing: missingWhat, open: $open) { sitePick }
-                }
-                FormRow(id: "more", symbol: "ellipsis", title: T("Mehr"), value: what, open: $open) { morePick }
-            }
+            // Alles auf einen Blick statt hinter Zeilen (Stefan, 26.12.2026, 13:32): wer, wann, wo. Die Zeit steht groß in der Farbe des
+            // gewählten Objekts, die Angaben sind die Tasten.
+            if isLead { part(T("Wer")) { faces } }
+            part(T("Wann"), Fmt.dayLong(day)) { days }
+            timeCard
+            if !state.sites.isEmpty { part(T("Wo")) { sitePick } }
+            FormCard { FormRow(id: "more", symbol: "text.alignleft", title: T("Aufgabe und Notiz"), value: what, missing: missingWhat && state.sites.isEmpty, open: $open) { morePick } }
         }
         .onAppear { if who.isEmpty { who = members.first(where: { $0.email.lowercased() != state.me?.email.lowercased() })?.email ?? members.first?.email ?? "" } }
+    }
+
+    private func part<C: View>(_ title: String, _ value: String = "", @ViewBuilder _ content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).sectionHead()
+                Spacer(minLength: 8)
+                if !value.isEmpty { Text(value).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).contentTransition(.numericText()) }
+            }
+            .padding(.horizontal, 4)
+            content()
+        }
+    }
+
+    @State private var turning = ""
+    private var minutes: Int {
+        let c = Calendar.current
+        func m(_ d: Date) -> Int { c.component(.hour, from: d) * 60 + c.component(.minute, from: d) }
+        let d = m(end) - m(start)
+        return d > 0 ? d : d + 1440
+    }
+
+    /// Beginn und Ende groß im Verlauf des Objekts. Ein Tipp auf eine Zeit klappt das Rad darunter auf.
+    private var timeCard: some View {
+        VStack(spacing: 14) {
+            HStack(spacing: 12) {
+                clock("start", T("Beginn"), start)
+                VStack(spacing: 5) {
+                    Text(Fmt.duration(ms: Double(minutes) * 60_000)).font(.pt(15, .semibold)).monospacedDigit().contentTransition(.numericText()).lineLimit(1).fixedSize()
+                    Capsule().fill(.white.opacity(0.5)).frame(height: 3)
+                }
+                clock("end", T("Ende"), end)
+            }
+            if !turning.isEmpty {
+                DatePicker("", selection: turning == "start" ? $start : $end, displayedComponents: .hourAndMinute)
+                    .datePickerStyle(.wheel).labelsHidden().environment(\.colorScheme, .dark).environment(\.locale, Locale(identifier: "de_DE"))
+                    .frame(height: 150).clipped().transition(.opacity)
+            }
+            HStack(spacing: 8) {
+                ForEach(presets, id: \.0) { p in
+                    let on = isPreset(p)
+                    Button { Haptics.select(); withAnimation(.schifta) { apply(p.1, p.2); turning = "" } } label: {
+                        Text(T(p.0)).font(.pt(15, .semibold)).foregroundStyle(on ? Color(hex: 0x16263B) : .white)
+                            .frame(maxWidth: .infinity, minHeight: 40).background(.white.opacity(on ? 0.94 : 0.16), in: Capsule())
+                    }
+                    .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+        }
+        .foregroundStyle(.white).padding(18)
+        .background { DoneGlow(tone: site.isEmpty ? nil : SiteIconStore.shared.color(for: site)).id(site).transition(.opacity).clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous)) }
+    }
+    private func clock(_ id: String, _ label: String, _ d: Date) -> some View {
+        Button { Haptics.select(); withAnimation(.schifta) { turning = turning == id ? "" : id } } label: {
+            Text(timeFormat.string(from: d)).font(.pt(34, .heavy)).tracking(-1).monospacedDigit().contentTransition(.numericText()).lineLimit(1).fixedSize()
+                .opacity(turning.isEmpty || turning == id ? 1 : 0.55).frame(minHeight: 48).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle()).accessibilityLabel(label).accessibilityValue(timeFormat.string(from: d))
     }
 
     private var morePick: some View {
@@ -714,46 +767,32 @@ struct CalendarNewEntrySheet: View {
     /// Läuft bis an den Rand, nichts wird mitten im Inhalt abgeschnitten.
     private var faces: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 14) {
-                ForEach(members) { m in face(m) }
-                // Noch niemand im Team (Stefan, 26.12.2026): neben dem eigenen Bild steht ein Kreis mit Plus zum Einladen.
+            HStack(spacing: 8) {
+                ForEach(members) { m in FaceChip(name: m.displayName, email: m.email, on: who == m.email) { who = m.email } }
+                // Noch niemand im Team (Stefan, 26.12.2026): neben dem eigenen Bild steht das Einladen.
                 if state.lens == .admin, members.count <= 1 {
                     Button { Haptics.tap(); inviting = true } label: {
-                        VStack(spacing: 10) {
-                            Image(systemName: "plus").font(.mark(22, .semibold)).foregroundStyle(Palette.ink)
-                                .frame(width: 60, height: 60).background(Palette.fill, in: Circle())
-                            Text(T("Einladen")).font(.pt(15, .bold)).foregroundStyle(Palette.soft).lineLimit(1)
-                        }
-                        .frame(width: 74)
+                        Label(T("Einladen"), systemImage: "plus").font(Typo.strong).foregroundStyle(Palette.ink).padding(.horizontal, 18).frame(height: 46).background(Palette.fill, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }
             }
-            .padding(.horizontal, 18).padding(.vertical, 6)
+            .padding(.horizontal, 24)
         }
-        .padding(.horizontal, -24)
+        .scrollClipDisabled().padding(.horizontal, -24)
         .sheet(isPresented: $inviting) { InviteSheet().presentationDetents(Metrics.tall).schiftaSheet() }
     }
-    private func face(_ m: CalMember) -> some View {
-        let on = who == m.email
-        return Button { Haptics.select(); withAnimation(.schifta) { who = m.email } } label: {
-            VStack(spacing: 10) {
-                Avatar(name: m.displayName, size: 60, email: m.email)
-                    .overlay(Circle().stroke(on ? Palette.ink : .clear, lineWidth: 3).padding(-5))
-                    .opacity(on ? 1 : 0.6)
-                Text(m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName)
-                    .font(.pt(15, .bold)).foregroundStyle(on ? Palette.ink : Palette.soft).lineLimit(1)
-            }
-            .frame(width: 74)
-        }
-        .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
-    }
     private var days: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) { ForEach(dayStrip, id: \.self) { d in dayTile(d) } }
-                .padding(.horizontal, 24)
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: 8) { ForEach(dayStrip, id: \.self) { d in dayTile(d).id(d) } }
+                    .padding(.horizontal, 24)
+            }
+            .frame(height: 74).padding(.horizontal, -24)
+            // Der gewählte Tag ist immer zu sehen, auch wenn er weit voraus liegt (vorher endete die Reihe nach drei Wochen).
+            .onAppear { proxy.scrollTo(Calendar.current.startOfDay(for: day), anchor: .center) }
+            .onChange(of: day) { _, d in withAnimation(.schifta) { proxy.scrollTo(Calendar.current.startOfDay(for: d), anchor: .center) } }
         }
-        .padding(.horizontal, -24)
     }
     private func dayTile(_ d: Date) -> some View {
         let on = Calendar.current.isDate(d, inSameDayAs: day)
@@ -767,22 +806,10 @@ struct CalendarNewEntrySheet: View {
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }
-    private var timePick: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 8) {
-                ForEach(presets, id: \.0) { p in PickChip(T(p.0), on: isPreset(p)) { apply(p.1, p.2) } }
-            }
-            HStack(spacing: 10) {
-                DatePicker(T("Beginn"), selection: $start, displayedComponents: .hourAndMinute).labelsHidden()
-                Text(T("bis")).font(Typo.body).foregroundStyle(Palette.soft)
-                DatePicker(T("Ende"), selection: $end, displayedComponents: .hourAndMinute).labelsHidden()
-            }
-        }
-    }
     private var sitePick: some View {
         WrapRow(spacing: 8) {
             ForEach(state.sites) { s in
-                PickChip(title: s.name, on: site == s.name, go: { site = site == s.name ? "" : s.name }) { SitePhotoBadge(name: s.name, size: 28).padding(.leading, -8) }
+                PickChip(title: s.name, on: site == s.name, go: { site = site == s.name ? "" : s.name }) { SitePhotoBadge(name: s.name, size: 32).padding(.leading, -11) }
             }
         }
     }

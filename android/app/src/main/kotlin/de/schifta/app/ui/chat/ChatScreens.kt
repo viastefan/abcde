@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -83,6 +84,7 @@ import de.schifta.app.ui.components.EmptyState
 import de.schifta.app.ui.components.LoadingBox
 import de.schifta.app.ui.components.NavRow
 import de.schifta.app.ui.components.Page
+import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.ResourceList
 import de.schifta.app.ui.components.RoundKey
 import de.schifta.app.ui.components.RowGroup
@@ -94,6 +96,7 @@ import de.schifta.app.ui.components.SoftCard
 import de.schifta.app.ui.components.StatusDot
 import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.home.appLocale
+import de.schifta.app.ui.theme.PageTone
 import de.schifta.app.ui.theme.Schifta
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -602,11 +605,9 @@ fun AnnouncementsRow(ann: Announcements, locale: Locale, onClick: () -> Unit) {
  */
 @Composable
 fun AnnouncementsPage(vm: MainViewModel, onClose: () -> Unit) {
-    val c = Schifta.colors
     val scope = rememberCoroutineScope()
     val data by vm.announcements.data.collectAsStateWithLifecycle()
-    var draft by rememberSaveable { mutableStateOf("") }
-    var sending by remember { mutableStateOf(false) }
+    var writing by rememberSaveable { mutableStateOf(false) }
     /** Ansage, die gerade bestätigt wird. */
     var busy by remember { mutableStateOf<String?>(null) }
     /** Ansage, deren Namen aufgeklappt sind. */
@@ -632,11 +633,11 @@ fun AnnouncementsPage(vm: MainViewModel, onClose: () -> Unit) {
                     busy = busy == a.id,
                     open = open == a.id,
                     onToggle = { open = if (open == a.id) null else a.id },
-                    onConfirm = {
+                    onConfirm = { choice ->
                         if (busy == null) {
                             busy = a.id
                             scope.launch {
-                                vm.confirmAnnouncement(a.id)
+                                vm.confirmAnnouncement(a.id, choice)
                                 busy = null
                             }
                         }
@@ -644,53 +645,18 @@ fun AnnouncementsPage(vm: MainViewModel, onClose: () -> Unit) {
                 )
             }
         }
-        // Nur die Leitung schreibt. Senden erscheint erst, wenn etwas dasteht.
+        // Nur die Leitung schreibt: eine Taste, dahinter das ganze Blatt mit Nello (wie auf dem iPhone, 26.12.2026, 13:31).
         if (lead) {
-            Row(
-                verticalAlignment = Alignment.Bottom,
-                modifier = Modifier.fillMaxWidth().padding(start = ScreenPadding, end = ScreenPadding, top = 8.dp, bottom = 12.dp),
-            ) {
-                SchiftaField(
-                    value = draft,
-                    onValueChange = { draft = it.take(2000) },
-                    label = stringResource(R.string.ann_write),
-                    modifier = Modifier.weight(1f),
-                    singleLine = false,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                )
-                if (sending) {
-                    Spacer(Modifier.width(10.dp))
-                    CircularProgressIndicator(color = c.faint, strokeWidth = 2.5.dp, modifier = Modifier.padding(bottom = 16.dp, start = 12.dp, end = 12.dp).size(24.dp))
-                } else if (draft.isNotBlank()) {
-                    Spacer(Modifier.width(10.dp))
-                    val sendLabel = stringResource(R.string.ann_send)
-                    Box(
-                        modifier = Modifier
-                            .padding(bottom = 4.dp)
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(c.buttonBg)
-                            .clickable(role = Role.Button, onClickLabel = sendLabel) {
-                                val text = draft.trim()
-                                sending = true
-                                scope.launch {
-                                    // Klappt es nicht, bleibt der Text im Feld stehen.
-                                    if (vm.sendAnnouncement(text)) draft = ""
-                                    sending = false
-                                }
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = sendLabel, tint = c.buttonFg, modifier = Modifier.size(22.dp))
-                    }
-                }
+            Box(Modifier.fillMaxWidth().padding(start = ScreenPadding, end = ScreenPadding, top = 8.dp, bottom = 12.dp)) {
+                PrimaryButton(stringResource(R.string.ann_new), { writing = true })
             }
         }
     }
+    if (writing) AnnounceSheet(vm, data?.sites.orEmpty(), data?.people.orEmpty(), onDismiss = { writing = false })
 }
 
 @Composable
-private fun AnnouncementCard(a: AnnItem, lead: Boolean, busy: Boolean, open: Boolean, onToggle: () -> Unit, onConfirm: () -> Unit) {
+private fun AnnouncementCard(a: AnnItem, lead: Boolean, busy: Boolean, open: Boolean, onToggle: () -> Unit, onConfirm: (Int?) -> Unit) {
     val c = Schifta.colors
     SoftCard(padding = PaddingValues(horizontal = 18.dp, vertical = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -709,9 +675,32 @@ private fun AnnouncementCard(a: AnnItem, lead: Boolean, busy: Boolean, open: Boo
             Spacer(Modifier.width(10.dp))
             Text(stampText(a.createdAt), style = MaterialTheme.typography.bodySmall, color = c.soft)
         }
+        if (a.publishAt != null) Text(stringResource(R.string.ann_planned, stampText(a.publishAt)), style = MaterialTheme.typography.bodyMedium, color = c.accent)
         VSpace(6.dp)
+        if (a.important) Text(stringResource(R.string.ann_important), style = MaterialTheme.typography.titleSmall, color = PageTone.ideas)
+        a.title?.takeIf { it.isNotBlank() }?.let {
+            Text(it, style = MaterialTheme.typography.titleLarge, color = c.ink)
+            VSpace(2.dp)
+        }
         Text(a.body, style = MaterialTheme.typography.bodyLarge, color = c.ink)
-        if (a.needsMe) {
+        // Eine Frage: die Antworten zum Antippen, für die Leitung mit der Zahl der Stimmen.
+        a.options?.takeIf { it.isNotEmpty() }?.let { list ->
+            VSpace(12.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                list.forEachIndexed { i, o ->
+                    val mine = a.myChoice == i
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (mine) c.buttonBg else c.fill)
+                            .clickable(enabled = a.needsMe && !busy, role = Role.RadioButton) { onConfirm(i) }.heightIn(min = 48.dp).padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(o, style = MaterialTheme.typography.titleMedium, color = if (mine) c.buttonFg else c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        if (lead) Text("${a.read.count { it.choice == i }}", style = MaterialTheme.typography.titleMedium, color = if (mine) c.buttonFg else c.soft)
+                    }
+                }
+            }
+        }
+        if (a.needsMe && (a.options.isNullOrEmpty() || a.readAt != null)) {
             VSpace(12.dp)
             if (a.readAt != null) {
                 // Der Haken steht frei, nie in einem Kreis.
@@ -727,7 +716,7 @@ private fun AnnouncementCard(a: AnnItem, lead: Boolean, busy: Boolean, open: Boo
                     modifier = Modifier
                         .clip(CircleShape)
                         .background(c.buttonBg)
-                        .clickable(enabled = !busy, role = Role.Button, onClick = onConfirm)
+                        .clickable(enabled = !busy, role = Role.Button) { onConfirm(null) }
                         .padding(horizontal = 22.dp, vertical = 13.dp),
                 ) {
                     if (busy) {

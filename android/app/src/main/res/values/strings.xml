@@ -288,7 +288,7 @@
     <string name="voice_resend">Noch einmal senden</string>
     <string name="ann_title">Ansagen</string>
     <string name="ann_empty_title">Noch keine Ansage</string>
-    <string name="ann_empty_lead">Schreib unten, was alle wissen müssen. Du siehst danach, wer es gelesen hat.</string>
+    <string name="ann_empty_lead">Du siehst danach, wer es gelesen hat.</string>
     <string name="ann_empty">Noch keine Ansage von der Leitung</string>
     <string name="ann_write">Ansage an alle</string>
     <string name="ann_send">Ansage senden</string>
@@ -437,5 +437,33 @@
     <plurals name="inbox_new">
         <item quantity="one">%d neue Nachricht</item>
         <item quantity="other">%d neue Nachrichten</item>
+    </plurals>
+    <string name="ann_new">Neue Ansage</string>
+    <string name="ann_planned">Geht raus: %1$s</string>
+    <string name="ann_important">Wichtig</string>
+    <string name="ann_important_text">Steht oben und erinnert nach einem Tag einmal von selbst.</string>
+    <string name="ann_tell">Sag es Nello</string>
+    <string name="ann_write_it">Schreiben lassen</string>
+    <string name="ann_ok">OK</string>
+    <string name="ann_headline">Überschrift</string>
+    <string name="ann_body">Was müssen alle wissen?</string>
+    <string name="ann_to">An</string>
+    <string name="ann_to_all">Alle</string>
+    <string name="ann_to_sites">Objekte</string>
+    <string name="ann_to_people">Personen</string>
+    <string name="ann_answers">Antworten</string>
+    <string name="ann_only_read">Nur gelesen</string>
+    <string name="ann_yes">Ja</string>
+    <string name="ann_no">Nein</string>
+    <string name="ann_can">Ich kann</string>
+    <string name="ann_cannot">Ich kann nicht</string>
+    <string name="ann_when">Wann</string>
+    <string name="ann_now">Sofort</string>
+    <string name="ann_tomorrow">Morgen, 07:00</string>
+    <string name="ann_monday">Montag, 07:00</string>
+    <string name="ann_plan">Planen</string>
+    <plurals name="ann_people">
+        <item quantity="one">Geht an %d Person</item>
+        <item quantity="other">Geht an %d Personen</item>
     </plurals>
 </resources>

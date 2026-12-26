@@ -1,5 +1,6 @@
 package de.schifta.app.ui
 
+import de.schifta.app.core.AnnDraft
 import de.schifta.app.core.Connectors
 import de.schifta.app.core.GoogleLogin
 import de.schifta.app.core.AvenLine
@@ -679,17 +680,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     // ── Ansagen ─────────────────────────────────────────────────────────
 
     /** „Gelesen" bestätigen (POST /api/chat/ansagen { id }). Die Zeile zeigt es sofort, der Server liefert die Zeit nach. */
-    suspend fun confirmAnnouncement(id: String): Boolean = safetyCall {
-        api.confirmAnnouncement(id)
+    suspend fun confirmAnnouncement(id: String, choice: Int? = null): Boolean = safetyCall {
+        api.confirmAnnouncement(id, choice)
         val now = java.time.Instant.ofEpochMilli(ServerClock.now()).toString()
-        announcements.update { all -> all.copy(items = all.items.map { if (it.id == id && it.readAt == null) it.copy(readAt = now) else it }) }
+        announcements.update { all -> all.copy(items = all.items.map { if (it.id == id) it.copy(readAt = it.readAt ?: now, myChoice = choice ?: it.myChoice) else it }) }
         announcements.refresh()
     }
 
-    /** Ansage an alle (POST /api/chat { broadcast: true, body }), nur Leitung. */
-    suspend fun sendAnnouncement(text: String): Boolean = safetyCall {
-        api.sendAnnouncement(text)
+    /** Ansage verschicken (POST /api/chat/ansagen), nur Leitung. */
+    suspend fun sendAnnouncement(d: AnnDraft): Boolean = safetyCall {
+        api.sendAnnouncement(d)
         announcements.refresh()
+    }
+
+    /** Nello macht aus einem Satz die fertige Ansage. */
+    suspend fun draftAnnouncement(text: String): AnnDraft? {
+        var out: AnnDraft? = null
+        safetyCall { out = api.draftAnnouncement(text) }
+        return out
     }
 
     /** Leere Datei, in die die Kamera-App das Foto schreibt. */

@@ -443,4 +443,34 @@
         <item quantity="many">%d nowych wiadomości</item>
         <item quantity="other">%d nowych wiadomości</item>
     </plurals>
+    <string name="ann_new">Nowe ogłoszenie</string>
+    <string name="ann_planned">Wyjdzie: %1$s</string>
+    <string name="ann_important">Ważne</string>
+    <string name="ann_important_text">Na górze i po dniu raz przypomina.</string>
+    <string name="ann_tell">Powiedz Nello</string>
+    <string name="ann_write_it">Napisz to</string>
+    <string name="ann_ok">OK</string>
+    <string name="ann_headline">Nagłówek</string>
+    <string name="ann_body">Co wszyscy muszą wiedzieć?</string>
+    <string name="ann_to">Do</string>
+    <string name="ann_to_all">Wszyscy</string>
+    <string name="ann_to_sites">Obiekty</string>
+    <string name="ann_to_people">Osoby</string>
+    <string name="ann_answers">Odpowiedzi</string>
+    <string name="ann_only_read">Tylko przeczytane</string>
+    <string name="ann_yes">Tak</string>
+    <string name="ann_no">Nie</string>
+    <string name="ann_can">Mogę</string>
+    <string name="ann_cannot">Nie mogę</string>
+    <string name="ann_when">Kiedy</string>
+    <string name="ann_now">Teraz</string>
+    <string name="ann_tomorrow">Jutro, 07:00</string>
+    <string name="ann_monday">Poniedziałek, 07:00</string>
+    <string name="ann_plan">Zaplanuj</string>
+    <plurals name="ann_people">
+        <item quantity="one">Do %d osoby</item>
+        <item quantity="few">Do %d osób</item>
+        <item quantity="many">Do %d osób</item>
+        <item quantity="other">Do %d osób</item>
+    </plurals>
 </resources>

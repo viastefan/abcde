@@ -137,6 +137,63 @@ struct NelloFill: View {
     }
 }
 
+/// Ein Satz an Nello, ohne Rückfragen: zugeklappt eine ruhige Zeile, ein Tipp und sie hört zu. `run` füllt die Felder des Blatts.
+struct NelloTell: View {
+    @EnvironmentObject private var state: AppState
+    let title: String
+    let sub: String
+    let hint: String
+    @Binding var live: Bool
+    let run: (String) async throws -> Void
+    private enum Step { case closed, open, done }
+    @State private var step: Step = .closed
+    @State private var told = ""
+    @State private var busy = false
+    @State private var problem: String?
+    @FocusState private var typing: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if step == .open {
+                AvenTalkBox(text: $told, hint: hint, button: T("Schreiben lassen"), busy: busy, live: $live, focus: $typing, go: go, startsNow: true) { EmptyView() }
+                    .transition(.opacity.combined(with: .scale(scale: 0.98, anchor: .top)))
+            } else {
+                Button { Haptics.tap(); problem = nil; withAnimation(.schifta) { step = .open } } label: {
+                    HStack(spacing: 12) {
+                        AvenIris(size: 38).frame(width: 38, height: 38)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(step == .done ? T("Steht unten") : title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                            Text(step == .done ? T("Schau kurz drüber. Anders? Sag es noch einmal.") : sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(Palette.smallKeyGlyph).frame(width: 38, height: 38).background(Palette.smallKey, in: Circle())
+                    }
+                    .padding(.leading, 14).padding(.trailing, 12).padding(.vertical, 11)
+                    .background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle()).transition(.opacity)
+            }
+            if let problem { Text(problem).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
+        }
+        .onDisappear { live = false }
+    }
+
+    private func go() {
+        let said = told.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !busy, !said.isEmpty else { return }
+        busy = true; problem = nil; typing = false
+        Haptics.firm()
+        Task {
+            defer { busy = false }
+            do {
+                try await run(said)
+                withAnimation(.schifta) { step = .done; told = "" }
+                Haptics.notify(.success)
+            } catch { problem = state.handle(error) }
+        }
+    }
+}
+
 /// Werte aus der Antwort lesen.
 extension Dictionary where Key == String, Value == Any {
     func words(_ k: String) -> String? { (self[k] as? String).flatMap { $0.isEmpty ? nil : $0 } }

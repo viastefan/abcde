@@ -286,6 +286,9 @@ struct DayWagesCard: View {
     @EnvironmentObject private var state: AppState
     /// Auf „Heute": nur, wenn schon jemand gearbeitet hat, ohne Tage.
     var home = false
+    /// Auf „Heute" steht das ganze Team in dieser einen Karte (Stefan, 26.12.2026, 13:31): oben, wer arbeitet oder gearbeitet hat, darunter
+    /// der Rest. Vorher standen dieselben Leute zweimal untereinander, in „Heute gearbeitet" und in „Team".
+    var team: [OverviewMember] = []
     @State private var day = Calendar.current.startOfDay(for: Date())
     @State private var data: DayRowsResponse?
     @State private var open = ""
@@ -294,12 +297,14 @@ struct DayWagesCard: View {
     private var rows: [DayRow] {
         (data?.rows?.items ?? []).filter { r in
             // Auf „Heute" zählt nur Arbeit an einem Objekt: ein Probelauf ohne Objekt ist kein Arbeitstag.
-            (r.minutes > 0 || r.status != "done") && (!home || !(r.label ?? "").trimmingCharacters(in: .whitespaces).isEmpty)
+            (r.minutes > 0 || r.status != "done") && (!home || r.status != "done" || !(r.label ?? "").trimmingCharacters(in: .whitespaces).isEmpty)
         }
     }
     private var days: [Date] { (0..<14).reversed().compactMap { Calendar.current.date(byAdding: .day, value: -$0, to: Calendar.current.startOfDay(for: Date())) } }
 
-    private var visible: Bool { !home || rows.contains(where: { $0.status == "done" }) }
+    private var live: [OverviewMember] { team.filter { $0.active != nil } }
+    private var rest: [OverviewMember] { team.filter { m in !rows.contains { $0.email.lowercased() == m.id } } }
+    private var visible: Bool { !home || !rows.isEmpty || !live.isEmpty }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -307,16 +312,19 @@ struct DayWagesCard: View {
                 VStack(alignment: .leading, spacing: Metrics.headingGap) {
                     // Im Stundenzettel ohne eigene Überschrift, der Titel steht schon oben.
                     if home || (data?.total ?? 0) > 0 { HStack(alignment: .firstTextBaseline) {
-                        if home { Text(T("Heute gearbeitet")).sectionHead() }
+                        if home { Text(T("Team heute")).sectionHead() }
                         Spacer()
-                        if let t = data?.total, t > 0 { Text(Fmt.euro(t)).font(.pt(17, .semibold)).monospacedDigit().foregroundStyle(Palette.ink).contentTransition(.numericText(value: t)) }
+                        if home { liveLink }
+                        else if let t = data?.total, t > 0 { Text(Fmt.euro(t)).font(.pt(17, .semibold)).monospacedDigit().foregroundStyle(Palette.ink).contentTransition(.numericText(value: t)) }
                     } }
                     if !home { dayRow }
                     Card(padding: 8) {
                         VStack(spacing: 0) {
+                            if home, let t = data?.total, t > 0 { sum(t) }
                             if data == nil { ProgressView().frame(maxWidth: .infinity, minHeight: 90) }
-                            else if rows.isEmpty { Text(T("An dem Tag hat niemand gearbeitet")).font(Typo.body).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 80) }
+                            else if rows.isEmpty, !home { Text(T("An dem Tag hat niemand gearbeitet")).font(Typo.body).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 80) }
                             ForEach(rows) { row($0) }
+                            if home, !rest.isEmpty { others }
                         }
                     }
                 }
@@ -324,7 +332,47 @@ struct DayWagesCard: View {
         }
         // Ohne Inhalt auch kein Abstand auf „Heute".
         .padding(.top, home && visible ? Metrics.sectionGap : 0)
-        .task(id: day) { await load() }
+        // Fängt jemand an oder hört auf, ist die Karte gleich auf dem neuen Stand.
+        .task(id: Fmt.dayKey(day) + live.map(\.id).sorted().joined()) { await load() }
+    }
+
+    /// „1 von 4 live": der Weg zur Live-Seite.
+    private var liveLink: some View {
+        NavigationLink { LiveView(embedded: true) } label: {
+            HStack(spacing: 7) {
+                if live.isEmpty { StatusDot(color: Palette.faint, size: 8) } else { LiveDot(size: 8) }
+                Text(live.isEmpty ? T("Niemand live") : T("%d von %d live", live.count, team.count)).font(.pt(15, .semibold)).foregroundStyle(live.isEmpty ? Palette.soft : Palette.ink)
+                RowArrow()
+            }
+            .frame(minHeight: 44).contentShape(Rectangle()).padding(.vertical, -11)
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    /// Der Tag in zwei Zahlen: was er kostet und wie lange gearbeitet wurde.
+    private func sum(_ t: Double) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(Fmt.euro(t)).font(.pt(28, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink).contentTransition(.numericText(value: t))
+            Spacer(minLength: 8)
+            Text(Fmt.duration(ms: Double(rows.reduce(0) { $0 + $1.minutes + ($1.goodwill?.minutes ?? 0) }) * 60_000)).font(.pt(17, .semibold)).foregroundStyle(Palette.soft)
+        }
+        .monospacedDigit().lineLimit(1).padding(.horizontal, 12).padding(.top, 10).padding(.bottom, 6)
+    }
+
+    /// Wer heute noch nicht dabei war: Gesichter und Namen in einer Zeile.
+    private var others: some View {
+        HStack(spacing: 12) {
+            HStack(spacing: -10) {
+                ForEach(rest.prefix(4)) { m in Avatar(name: m.displayName, size: 34, email: m.email).padding(2).background(Palette.surface, in: Circle()) }
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(rest.map { $0.displayName.split(separator: " ").first.map(String.init) ?? $0.displayName }.joined(separator: ", ")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(T("Noch nicht im Einsatz")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10).background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).padding(.horizontal, 4).padding(.top, 8).padding(.bottom, 4)
+        .accessibilityElement(children: .combine)
     }
 
     private var dayRow: some View {
@@ -357,7 +405,7 @@ struct DayWagesCard: View {
                 // Neu (Stefan, 26.12.2026, 12:40: „modern und neuartig"): der Tag als feine Linie von 6 bis 20 Uhr, darin leuchtet die Zeit,
                 // in der gearbeitet wurde. Anfang und Ende stehen an der Linie, Name und Objekt in einer Zeile darüber.
                 HStack(spacing: 14) {
-                    Avatar(name: r.name, size: 44, email: r.email)
+                    Avatar(name: r.name, size: 44, email: r.email).background { if r.status != "done" { LiveHalo(size: 44) } }
                     VStack(alignment: .leading, spacing: 9) {
                         HStack(alignment: .firstTextBaseline, spacing: 7) {
                             Text(r.name.components(separatedBy: " ").first ?? r.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).layoutPriority(1)
@@ -368,7 +416,8 @@ struct DayWagesCard: View {
                         HStack(spacing: 9) {
                             Text(Fmt.time(iso: r.startAt)).fixedSize()
                             DayTrack(from: r.startAt, to: r.endAt, tint: (r.label ?? "").isEmpty ? Palette.live : SiteIconStore.shared.color(for: r.label ?? ""))
-                            Text(r.endAt == nil ? T("jetzt") : Fmt.time(iso: r.endAt)).fixedSize()
+                            if r.endAt == nil { LiveDot(size: 7) }
+                            Text(r.endAt == nil ? T("jetzt") : Fmt.time(iso: r.endAt)).foregroundStyle(r.endAt == nil ? Palette.ink : Palette.soft).fixedSize()
                             if r.wage != nil { Text(Fmt.duration(ms: Double(r.minutes + (r.goodwill?.minutes ?? 0)) * 60_000)).foregroundStyle(Palette.faint).fixedSize() }
                         }
                         .font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
@@ -379,9 +428,8 @@ struct DayWagesCard: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle())
-            if r.early != nil || r.status != "done" || (r.locked != true && r.goodwill != nil) { HStack(spacing: 8) {
+            if r.early != nil || (r.locked != true && r.goodwill != nil) { HStack(spacing: 8) {
                 if let e = r.early { chip(T("%d min früher fertig", e), Color(hex: 0x41556A)) }
-                if r.status != "done" { chip(T("Läuft"), Palette.live) }
                 if r.locked != true, r.goodwill != nil {
                     Button { round(r, "unround") } label: { Label(T("Aufgerundet"), systemImage: "checkmark").font(.pt(15, .bold)).foregroundStyle(Color(light: 0x8D6A12, dark: 0xEAC465)).padding(.horizontal, 14).frame(height: 38).background(Color(hex: 0xC79A2B).opacity(0.18), in: Capsule()) }
                         .buttonStyle(PressStyle()).disabled(busy == r.id).accessibilityHint(T("Nimmt das Aufrunden zurück"))

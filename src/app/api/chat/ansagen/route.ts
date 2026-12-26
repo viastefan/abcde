@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { announcementById, canRemind, confirmRead, createAnnouncement, isOver, isPlanned, listAnnouncements, readersOf, remindOpen, removeAnnouncement, sendDue, sentTime } from "@/lib/announcements";
+import { announcementById, canRemind, confirmRead, isOver, isPlanned, listAnnouncements, readersOf, remindOpen, removeAnnouncement, sendDue, sentTime } from "@/lib/announcements";
+import { publishAnnouncement } from "@/lib/announce-send";
 import { recordAudit } from "@/lib/audit";
 import { chatContext, roomList } from "@/lib/chat-people";
 import { isId } from "@/lib/chat-files";
@@ -62,30 +63,12 @@ export async function POST(req: Request) {
   if (!company) return bad("Du bist noch in keiner Firma.");
   const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const mine = me.email.toLowerCase(), lead = me.role === "lead", action = String(b.action || "");
-  const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-  const words = (v: unknown, n: number, max: number) => (Array.isArray(v) ? [...new Set(v.map((x) => text(x, max)).filter(Boolean))].slice(0, n) : []);
 
   if (action === "neu") {
     if (!lead) return bad("Ansagen schreibt nur die Leitung.", 403);
-    const body = text(b.body, 2000), title = text(b.title, 80);
-    if (!body) return bad("Schreib, worum es geht.");
-    const team = people.filter((p) => p.email !== mine);
-    const sites = words(b.sites, 40, 120), who = words(b.people, 200, 200).map((e) => e.toLowerCase());
-    let to = team.map((p) => p.email);
-    if (sites.length) {
-      const rooms = await roomList({ people, me, company });
-      const at = new Set(rooms.filter((r) => r.site && sites.includes(r.site)).flatMap((r) => (r.members || []).map((m) => m.email)));
-      to = to.filter((e) => at.has(e));
-    } else if (who.length) to = to.filter((e) => who.includes(e));
-    if (!to.length) return bad(team.length ? "Dort ist gerade niemand eingeteilt." : "Es ist noch niemand in deinem Team.");
-    const options = words(b.options, 4, 40);
-    if (options.length === 1) return bad("Eine Frage braucht mindestens zwei Antworten.");
-    const when = typeof b.publishAt === "string" ? new Date(b.publishAt) : null;
-    if (when && (Number.isNaN(when.getTime()) || when.getTime() > Date.now() + 60 * 86_400_000)) return bad("Der Zeitpunkt liegt zu weit weg, höchstens 60 Tage.");
-    const until = /^\d{4}-\d{2}-\d{2}$/.test(String(b.until || "")) ? String(b.until) : undefined;
-    if (until && until < today()) return bad("„Gültig bis“ liegt schon in der Vergangenheit.");
-    const a = await createAnnouncement({ companyId: company.id, fromEmail: mine, fromName: me.name, body, title, important: b.important === true, sites, people: sites.length ? [] : who, publishAt: when?.toISOString(), until, options, to });
-    await recordAudit({ actorEmail: mine, actorName: me.name, targetEmail: mine, action: "chat.announcement", summary: `Ansage ${isPlanned(a) ? "geplant" : "gesendet"} an ${to.length} ${to.length === 1 ? "Person" : "Personen"}${title ? `: ${title}` : ""}.` });
+    const r = await publishAnnouncement({ me, company, people }, b);
+    if ("error" in r) return bad(r.error);
+    const { a, to } = r;
     return NextResponse.json({ ok: true, id: a.id, recipients: to.length, planned: isPlanned(a) }, { status: 201 });
   }
 

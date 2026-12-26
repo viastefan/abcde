@@ -292,10 +292,7 @@ private struct ProfileContent: View {
                 .buttonStyle(PressStyle()).disabled(photoBusy).accessibilityLabel(T("Profilfoto ändern"))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(who).font(.pt(24, .heavy)).tracking(-0.6).lineLimit(1).minimumScaleFactor(0.65)
-                    HStack(spacing: 8) {
-                        Text(role).font(.pt(15, .medium)).opacity(0.88).lineLimit(1)
-                        if state.lens != .client, let t = state.company?.company?.mine { TarifTag(tarif: t, onBlue: true).fixedSize() }
-                    }
+                    Text([role, state.lens == .client ? "" : state.company?.company?.mine.map { TarifTag.word($0) } ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(15, .medium)).opacity(0.88).lineLimit(1)
                     if let c = state.company?.company?.name, !c.isEmpty { Text(c).font(.pt(15, .medium)).opacity(0.72).lineLimit(1) }
                 }
                 Spacer(minLength: 0)

@@ -196,17 +196,15 @@ struct SettingsView: View {
         let tarif = state.lens != .client ? state.company?.company?.mine : nil
         let seen = state.lens != .client && !state.isFree && !state.needsWay
         // Deine Karte im Markenverlauf wie die Tageskarte auf „Heute" (Stefan, 26.12.2026, 08:38): Bild, Name und Rolle groß,
-        // Tarif als Glasmarke, darunter die ganze Adresse und der Weg zur eigenen Karte. Nichts fällt weg.
+        // Tarif daneben, darunter die ganze Adresse und der Weg zur eigenen Karte. Nichts fällt weg.
         return Button { Haptics.tap(); state.profileOpen = true } label: {
             // Aufbau wie die Marktplatz-Karte (Stefan, 26.12.2026, 10:49): links Name, Rolle und Tasten, rechts groß das eigene Bild.
             // Ist kein Bild da, stehen dort die Anfangsbuchstaben.
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(state.me?.name ?? "").font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
-                    HStack(spacing: 8) {
-                        Text(accountLine).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.9)).lineLimit(1)
-                        if let tarif { TarifTag(tarif: tarif, onBlue: true).fixedSize() }
-                    }
+                    // Der Tarif steht ruhig in derselben Zeile, ohne Marke und Zeichen (Stefan, 26.12.2026, 13:33).
+                    Text([accountLine, tarif.map { TarifTag.word($0) } ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.9)).lineLimit(1)
                     Text(mail ?? "").font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.75)).lineLimit(1).truncationMode(.middle)
                     if state.isDemo { Text(T("Demo mit Beispiel-Daten")).font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.7)).lineLimit(1) }
                     if seen {

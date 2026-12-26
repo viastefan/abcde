@@ -571,6 +571,37 @@ export const MCP_TOOLS: ToolDef[] = [
     },
   },
   {
+    name: "schifta_announcement_create",
+    description: "Eine Ansage an das ganze Team, an die Leute bestimmter Objekte oder an einzelne Personen schicken. Alle bestätigen, dass sie gelesen haben; mit `options` wird daraus eine Frage mit Antworten zum Antippen. Nur für die Leitung. Für eine Nachricht an eine einzelne Person ist schifta_chat_send gedacht.",
+    inputSchema: {
+      type: "object",
+      required: ["body"],
+      properties: {
+        body: { type: "string", description: "Der Text der Ansage, kurz und klar" },
+        title: { type: "string", description: "Überschrift, höchstens fünf Wörter" },
+        sites: { type: "array", items: { type: "string" }, description: "Nur an die Leute dieser Objekte (genaue Namen aus schifta_sites_list). Weglassen = alle" },
+        people: { type: "array", items: { type: "string" }, description: "Nur an diese Personen (E-Mail aus dem Team). Weglassen = alle" },
+        important: { type: "boolean", description: "Wichtig: steht oben und erinnert nach einem Tag einmal" },
+        options: { type: "array", items: { type: "string" }, description: "Zwei bis vier Antworten, wenn es eine Frage ist, z. B. Ja, Nein" },
+        date: { type: "string", description: "Später senden: Tag JJJJ-MM-TT" },
+        startTime: { type: "string", description: "Später senden: Uhrzeit HH:MM" },
+        until: { type: "string", description: "Gültig bis einschließlich JJJJ-MM-TT" },
+      },
+    },
+    async run(ctx, args) {
+      const fail = (error: string) => ({ ok: false, data: { error }, summary: error });
+      if (ctx.user.role !== "lead") return fail("Ansagen schreibt nur die Leitung.");
+      const { berlinTime, publishAnnouncement } = await import("../announce-send");
+      const people = (await team(ctx)).map((p) => ({ ...p, role: p.role === "admin" ? "lead" : p.role }));
+      const publishAt = typeof args.date === "string" ? berlinTime(args.date, typeof args.startTime === "string" ? args.startTime : "07:00") : undefined;
+      if (typeof args.date === "string" && !publishAt) return fail("Den Zeitpunkt habe ich nicht verstanden.");
+      const r = await publishAnnouncement({ me: ctx.user, company: ctx.company, people }, { ...args, publishAt }, ctx.viaLabel);
+      if ("error" in r) return fail(r.error);
+      const later = Boolean(r.a.publishAt && !r.a.sentAt), n = r.to.length;
+      return { ok: true, data: { id: r.a.id, recipients: n, planned: later }, summary: `Ansage ${later ? "geplant" : "geschickt"}, ${n} ${n === 1 ? "Person bekommt" : "Personen bekommen"} sie.` };
+    },
+  },
+  {
     name: "schifta_sites_list",
     description: "Objekte (Einsatzorte) der Firma lesen: Name, Adresse und Hinweis. Nützlich, bevor ein Einsatz oder eine Aufgabe für ein Objekt angelegt wird.",
     inputSchema: { type: "object", properties: {} },

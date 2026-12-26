@@ -371,49 +371,104 @@ struct AnnounceSheet: View {
     private func trim(_ s: String) -> String { s.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var answers: [String] { options.map(trim).filter { !$0.isEmpty } }
     private var ready: Bool { !trim(text).isEmpty && (to != .sites || !pickedSites.isEmpty) && (to != .people || !pickedPeople.isEmpty) && (options.isEmpty || answers.count >= 2) }
-    private var toText: String {
-        switch to {
-        case .all: return T("Alle im Team")
-        case .sites: return pickedSites.isEmpty ? T("Auswählen") : pickedSites.sorted().joined(separator: ", ")
-        case .people: return pickedPeople.isEmpty ? T("Auswählen") : people.filter { pickedPeople.contains($0.email) }.map { $0.name.components(separatedBy: " ").first ?? $0.name }.joined(separator: ", ")
-        }
-    }
-
+    @State private var telling = false
+    @FocusState private var writing: Bool
     var body: some View {
-        FormSheet(title: T("Neue Ansage"), button: later ? T("Planen") : T("Senden"), ready: ready, busy: busy, error: error, go: send) {
-            VStack(alignment: .leading, spacing: 4) {
-                TextField(T("Überschrift (wenn du magst)"), text: $title).font(.pt(20, .heavy)).foregroundStyle(Palette.ink)
-                TextField(T("Was müssen alle wissen?"), text: $text, axis: .vertical).lineLimit(3...10).font(.pt(17, .medium)).foregroundStyle(Palette.ink)
+        // Neu (Stefan, 26.12.2026, 13:31: „ausbauen, schöner machen und mit Nello möglich machen"): oben sagt man es Nello, darunter schreibt
+        // man die Karte so, wie das Team sie sieht, samt Antworten. Empfänger stehen offen da statt hinter einer Zeile.
+        FormSheet(title: T("Neue Ansage"), button: later ? T("Planen") : T("Senden"), ready: ready, busy: busy, error: error, quiet: telling, go: send) {
+            NelloTell(title: T("Sag es Nello"), sub: T("Sie schreibt die Ansage für dich."), hint: T("Sag allen in der Praxis, dass morgen später geöffnet wird"), live: $telling, run: draft)
+            note
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("An")).sectionHead().padding(.horizontal, 4)
+                audience
             }
-            .padding(18).background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             FormCard {
-                FormRow(id: "to", symbol: "person.2.fill", title: T("An"), value: toText, missing: to != .all && pickedSites.isEmpty && pickedPeople.isEmpty, open: $open) { audience }
                 FormRow(id: "ask", symbol: "checklist", title: T("Antworten"), value: answers.isEmpty ? T("Nur gelesen") : answers.joined(separator: " / "), open: $open) { asks }
                 FormRow(id: "when", symbol: "clock.fill", title: T("Wann"), value: later ? Fmt.dayShort(when) + ", " + Fmt.time(when) : T("Sofort"), open: $open) { timing }
             }
-            Toggle(isOn: $important) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(T("Wichtig")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
-                    Text(T("Steht oben und erinnert nach einem Tag einmal von selbst.")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
-                }
-            }
-            .tint(Palette.switchOn)
         }
     }
 
+    /// Die Ansage, wie sie beim Team ankommt: Absender, „Wichtig", Überschrift, Text und die Antworten zum Antippen.
+    private var note: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 10) {
+                Avatar(name: state.me?.name ?? "", size: 38, email: state.me?.email)
+                Text(state.me?.name ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                Spacer(minLength: 6)
+                Button { Haptics.select(); withAnimation(.schifta) { important.toggle() } } label: {
+                    Text(T("Wichtig")).font(.pt(15, .semibold)).foregroundStyle(important ? .white : Palette.soft)
+                        .padding(.horizontal, 14).frame(height: 36).background(important ? AnyShapeStyle(PageTone.ideas) : AnyShapeStyle(Palette.fill), in: Capsule())
+                        .frame(height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle()).accessibilityAddTraits(important ? .isSelected : []).accessibilityHint(T("Steht oben und erinnert nach einem Tag einmal von selbst."))
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                TextField("", text: $title, prompt: Text(T("Überschrift")).foregroundStyle(Palette.faint)).font(.pt(23, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                TextField("", text: $text, prompt: Text(T("Was müssen alle wissen?")).foregroundStyle(Palette.faint), axis: .vertical).lineLimit(3...12).font(.pt(17, .medium)).lineSpacing(2).foregroundStyle(Palette.ink).focused($writing)
+            }
+            if important { Text(T("Steht oben und erinnert nach einem Tag einmal von selbst.")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).transition(.opacity) }
+            if answers.isEmpty { answer(T("Gelesen"), check: true) }
+            else { WrapRow(spacing: 8) { ForEach(Array(answers.enumerated()), id: \.offset) { _, a in answer(a, check: false) } } }
+        }
+        .padding(18).cardGround(28).contentShape(Rectangle()).onTapGesture { writing = true }
+    }
+    private func answer(_ t: String, check: Bool) -> some View {
+        HStack(spacing: 7) {
+            if check { Image(systemName: "checkmark").font(.mark(13, .heavy)) }
+            Text(t).font(.pt(15, .semibold)).lineLimit(1)
+        }
+        .foregroundStyle(Palette.soft).padding(.horizontal, 16).frame(minHeight: 40).background(Palette.fill, in: Capsule()).accessibilityHidden(true)
+    }
+
     private var audience: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            WrapRow(spacing: 8) {
-                PickChip(T("Alle"), on: to == .all) { to = .all }
-                if !sites.isEmpty { PickChip(T("Objekte"), on: to == .sites) { to = .sites } }
-                if !people.isEmpty { PickChip(T("Personen"), on: to == .people) { to = .people } }
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                tile(.all, T("Alle"), people.count == 1 ? T("1 Person") : T("%d Personen", people.count))
+                if !sites.isEmpty { tile(.sites, T("Objekte"), pickedSites.isEmpty ? T("Auswählen") : T("%d gewählt", pickedSites.count)) }
+                if !people.isEmpty { tile(.people, T("Personen"), pickedPeople.isEmpty ? T("Auswählen") : T("%d gewählt", pickedPeople.count)) }
             }
             if to == .sites {
-                WrapRow(spacing: 8) { ForEach(sites) { s in PickChip(s.name, on: pickedSites.contains(s.name)) { if pickedSites.remove(s.name) == nil { pickedSites.insert(s.name) } } } }
+                WrapRow(spacing: 8) { ForEach(sites) { s in PickChip(title: s.name, on: pickedSites.contains(s.name), go: { if pickedSites.remove(s.name) == nil { pickedSites.insert(s.name) } }) { SitePhotoBadge(name: s.name, size: 32).padding(.leading, -11) } } }
+                    .transition(.opacity)
             }
             if to == .people {
-                WrapRow(spacing: 8) { ForEach(people) { p in PickChip(p.name, on: pickedPeople.contains(p.email)) { if pickedPeople.remove(p.email) == nil { pickedPeople.insert(p.email) } } } }
+                WrapRow(spacing: 8) { ForEach(people) { p in FaceChip(name: p.name, email: p.email, on: pickedPeople.contains(p.email)) { if pickedPeople.remove(p.email) == nil { pickedPeople.insert(p.email) } } } }
+                    .transition(.opacity)
             }
+        }
+    }
+    private func tile(_ me: To, _ title: String, _ sub: String) -> some View {
+        let on = to == me
+        return Button { Haptics.select(); withAnimation(.schifta) { to = me } } label: {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.pt(17, .semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                Text(sub).font(.pt(14, .medium)).foregroundStyle(on ? Palette.startGlyph.opacity(0.82) : Palette.soft).contentTransition(.numericText())
+            }
+            .lineLimit(1).minimumScaleFactor(0.85)
+            .padding(.horizontal, 14).frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
+            .background(on ? Palette.action : Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private struct Draft: Decodable {
+        struct D: Decodable { var title: String?; var body: String?; var sites: [String]?; var people: [String]?; var important: Bool?; var options: [String]?; var publishAt: String?; var until: String? }
+        var draft: D?
+    }
+    /// Nello füllt die Karte und die Angaben. Gesendet wird erst mit der Taste unten.
+    private func draft(_ said: String) async throws {
+        let r: Draft = try await state.api.request("POST", "api/ai/announce", body: ["text": said])
+        guard let d = r.draft else { return }
+        withAnimation(.schifta) {
+            title = d.title ?? ""; text = d.body ?? ""; important = d.important == true
+            options = d.options ?? []
+            let s = Set(d.sites ?? []).intersection(sites.map(\.name)), p = Set(d.people ?? []).intersection(people.map(\.email))
+            pickedSites = s; pickedPeople = p
+            to = !s.isEmpty ? .sites : !p.isEmpty ? .people : .all
+            if let at = d.publishAt.flatMap({ ISODate.parse($0) }) { when = at; later = true } else { later = false }
+            if let u = d.until.flatMap({ Fmt.date(fromDayKey: $0) }) { until = u; limited = true } else { limited = false }
         }
     }
 

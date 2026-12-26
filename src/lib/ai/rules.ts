@@ -14,6 +14,7 @@
  */
 import { addDays } from "../assignment";
 import { weekdayOf } from "../types";
+import { draftAnnouncement } from "../ansage-draft";
 import { draftFromText } from "./site-text";
 
 export type RulePerson = { name: string; email: string };
@@ -170,6 +171,24 @@ export function parseRules(opts: {
       kind: "actions",
       reply: `Das werde ich tun: ${kind === "schaden" ? "Schaden" : kind === "uebergabe" ? "Übergabe" : "Notiz"}${site ? ` an ${site.name}` : ""} festhalten.`,
       actions: [{ tool: "schifta_note_create", input: { text: body.trim(), kind, siteName: site?.name } }],
+    };
+  }
+
+  // Ansage ans Team, mit Lesebestätigung: „Ansage an alle: …", „Schreib eine Ansage, dass …", „Frag alle, wer Samstag kann"
+  if (/^(?:bitte\s+)?(?:neue\s+)?ansage\b|^\S+\s+(?:(?:mir|bitte|eine|neue|kurze)\s+)*ansage\b|^frag(?:e)?\s+(?:alle|das team|die leute)\b/.test(t)) {
+    const d = draftAnnouncement(text, { sites: sites.map((s) => s.name), people: people.map((p) => p.name), lang: "de" });
+    if (!d.body || /^(eine )?ansage/i.test(d.body)) return { kind: "none", reply: "Was sollen alle wissen? Zum Beispiel: „Ansage an alle: Der Schlüssel liegt ab morgen im Kasten“." };
+    const to = d.sites.length ? d.sites.join(", ") : d.people.length ? d.people.join(", ") : "alle";
+    return {
+      kind: "actions",
+      reply: `Das werde ich tun: Ansage an ${to} ${d.publishDay ? "planen" : "senden"}.`,
+      actions: [{
+        tool: "schifta_announcement_create",
+        input: {
+          body: d.body, important: d.important || undefined, options: d.options.length ? d.options : undefined, sites: d.sites.length ? d.sites : undefined,
+          people: d.people.length ? people.filter((p) => d.people.includes(p.name)).map((p) => p.email) : undefined, date: d.publishDay, startTime: d.publishTime, until: d.until,
+        },
+      }],
     };
   }
 

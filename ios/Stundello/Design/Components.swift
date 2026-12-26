@@ -1009,13 +1009,13 @@ struct TarifTag: View {
     let tarif: String?
     /// Auf der blauen Karte: weiß auf hellem Glas statt eigener Farbe.
     var onBlue = false
+    static func word(_ tarif: String?) -> String { tarif == "ultra" ? "Ultra" : tarif == "team" ? "Plus" : "Free" }
     var body: some View {
         let ultra = tarif == "ultra", plus = tarif == "team"
         let tone = ultra ? Color(light: 0x064588, dark: 0x587490) : plus ? Color(light: 0x38495B, dark: 0x5D7A98) : Palette.soft
         // „Ultra" trägt die Limette der Website: die eine helle Stelle, sonst bleibt die App ruhig (25.12.2026).
-        // Ultra mit Funken und lebendem Verlauf von Markenblau nach Graublau (Stefan, 26.12.2026, 06:59: „sieht langweilig aus").
+        // Ultra mit lebendem Verlauf, ohne Funken-Zeichen (26.12.2026, 13:33). Früher: lebender Verlauf von Markenblau nach Graublau (Stefan, 26.12.2026, 06:59: „sieht langweilig aus").
         HStack(spacing: 5) {
-            if ultra { Image(systemName: "sparkles").font(.system(size: 11, weight: .bold)) }
             Text(ultra ? "Ultra" : plus ? "Plus" : "Free").font(.pt(14, .heavy))
         }
             .foregroundStyle(ultra || onBlue ? Color.white : tone)
