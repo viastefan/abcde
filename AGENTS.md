@@ -384,7 +384,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Haupttasten der Web-App: Hellblau `#7ac3ff` mit weißer Schrift, auf jeder Breite, hell und dunkel. Kommt aus `scripts/desk-hell.py` (erzeugt `styles/desk-hell.css`), nie von Hand in der erzeugten Datei. Gewähltes (Reiter, Kapseln) bleibt Marine mit heller Schrift, wie die Reiter der Website. Am Rechner sandheller Grund, weiße Karten.
 - Keine Verläufe in Flächen: Schichtkarte (`.dc-card`) einfarbig, Mockup-Flächen, Seitengrund, Footer und Anmeldung der Website nur noch mit einem Hauch (`styles/site-ruhig.css`, `verlauf.css`).
 - Website-Tasten sind niedrig (46 px am Handy, nie über 48 px), nie gestreckt; Schrift auf blauen Tasten weiß (`site-ruhig.css`).
-- Kein Grün, auch nicht angehaucht: grünstichige Grautöne sind auf Marine-Grau umgerechnet, App-Symbole, Favicons, Mail-Logos und Vorschaubilder sind blau. Neue Farben nie mit Grünstich. Noch grün: die nativen Apps (iPhone, Android) samt ihren Symbolen.
+- Kein Grün, auch nicht angehaucht: grünstichige Grautöne sind auf Marine-Grau umgerechnet, App-Symbole, Favicons, Mail-Logos und Vorschaubilder sind blau. Neue Farben nie mit Grünstich. iPhone-App seit 26.12. im selben System (`Theme.swift`, `Accent.swift`: Marine, Sandkarten auf Weiß, `Palette.action` Hellblau mit weißer Schrift). App-Symbol überall: sandheller Grund, hellblaues Zeichen (iPhone, Android, Desktop, Web). Android trägt in der Oberfläche noch die alten Farben.
 
 ## Schrift in der Web-App: eine Staffel (26.12.2026)
 

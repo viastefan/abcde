@@ -33,45 +33,46 @@ extension Color {
 enum Palette {
     /// Grund jeder Seite. Heller Modus noch heller und ruhiger (Stefan, 25.12.2026: „cleaner, heller, wie bei Claude"):
     /// fast weißer Grund, weiße Karten mit Haarlinie. 13:52 Uhr: „eher weniger Grün, nur wo es nötig ist und gut aussieht":
-    /// Schrift, Flächen und Dunkelmodus sind neutral, Grün bleibt nur Akzent (Links, läuft, erledigt, Schalter, Logo).
+    /// Neues Markensystem der Website (Stefan, 26.12.2026): Schrift und Dunkelmodus Marine, Karten sandhell auf weißem Grund,
+    /// Haupttasten Hellblau mit weißer Schrift. Kein Grün mehr, auch nicht angehaucht.
     // Dunkel: ganz tiefes Schwarzblau, dieselben Werte wie im Web (`.dark` in globals.css) und auf Android (Stefan, 16.12.2026).
-    static let paper = Color(light: 0xF4F4F2, dark: 0x0E100F)
+    static let paper = Color(light: 0xFFFFFF, dark: 0x070D1D)
     /// Helles Mint des Neustart-Schilds (erst Limette, die war zu giftig), die zweite Akzentfarbe der Website (`--akz2`, Stefan 25.12.2026). Sparsam: Schilder wie „Ultra", sonst nirgends.
-    static let lime = Color(hex: 0x86E2C3)
+    static let lime = Color(hex: 0x7AC3FF)
     /// Schrift auf Limette.
-    static let limeInk = Color(hex: 0x092B20)
+    static let limeInk = Color(hex: 0x0A132A)
     /// Karten und Blasen.
-    static let surface = Color(light: 0xFFFFFF, dark: 0x181B1A)
+    static let surface = Color(light: 0xFBF8F3, dark: 0x0C1731)
     /// Liegt auf einer Karte: gewählte Schiene, Kachel in der Karte.
-    static let lift = Color(light: 0xF6F7F6, dark: 0x262A29)
+    static let lift = Color(light: 0xFFFFFF, dark: 0x16223F)
     /// Ruhige Zweitfläche: Felder, Kapseln, Nebentasten.
-    static let fill = Color(light: 0xEFEFED, dark: 0x1F2322)
+    static let fill = Color(light: 0xF4EEE3, dark: 0x121D3A)
     /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).
-    static let ink = Color(light: 0x1B1D1C, dark: 0xF1F3F2)
+    static let ink = Color(light: 0x0A132A, dark: 0xF1F3F8)
     // Dezenteres, helleres Grau (Stefan, 15.12.2026).
-    static let soft = Color(light: 0x5C6360, dark: 0xB4BAB7)
-    static let faint = Color(light: 0x868C89, dark: 0x8B918E)
+    static let soft = Color(light: 0x56607D, dark: 0xB3BACC)
+    static let faint = Color(light: 0x858C9E, dark: 0x8A91A6)
     /// Stundello-Blau; im Dunkeln die Kornblume, damit Text lesbar bleibt.
-    static let primary = Color(light: 0x1B1D1C, dark: 0xF1F3F2)
+    static let primary = Color(light: 0x0A132A, dark: 0xF1F3F8)
     /// Kornblume als Fläche.
-    static let field = Color(light: 0xF0F1F0, dark: 0x1C201F)
+    static let field = Color(light: 0xF6F1E8, dark: 0x101A33)
     /// Leise blaue Tönung (eigene Chat-Blase, gewählte Kapsel).
     static var fieldSoft: Color { Color(light: Accent.now.bubbleLight, dark: Accent.now.bubbleDark) }
     /// Die Farbe der App, wählbar in „Mehr" (Accent.swift): läuft, im Einsatz, erledigt.
     static var live: Color { Accent.now.live }
     /// Links und winzige Punkte: Blau, überall gleich; Orange gibt es nicht mehr (Stefan, 16.12.2026), nie an Zeichen oder Flächen.
-    static var link: Color { Accent.hex == Accent.linkBlue ? Color(light: 0x06885D, dark: 0x51C09B) : live }
+    static var link: Color { Accent.hex == Accent.linkBlue ? Color(light: 0x1458B1, dark: 0x7AC3FF) : live }
     /// Eingeschaltete Schalter: im Dunkeln etwas grauer, sonst verschwindet der weiße Knopf.
-    static var switchOn: Color { plain ? Color(light: 0x0E9F6E, dark: 0x0E9F6E) : live }
-    /// Tasten sind schwarz, nie orange (Stefan, 16.12.2026). Wer selbst eine Farbe wählt, bekommt sie auch auf den Tasten.
-    static var action: Color { plain ? ink : live }
+    static var switchOn: Color { plain ? Color(light: 0x5DB1FA, dark: 0x5DB1FA) : live }
+    /// Haupttasten: Hellblau der Website mit weißer Schrift (26.12.2026). Wer selbst eine Farbe wählt, bekommt sie auch auf den Tasten.
+    static var action: Color { plain ? Color(hex: 0x7AC3FF) : live }
     /// Keine eigene Farbe gewählt: Tasten und Kreise bleiben neutral.
     static var isPlain: Bool { plain }
     private static var plain: Bool { Accent.hexIsPlain(Accent.hex) }
     /// Schicht ohne Objekt: fast schwarz statt orange (Stefan, 16.12.2026). Objekte behalten ihre eigene Farbe.
-    static var noSite: Color { plain ? Color(light: 0x1B1D1C, dark: 0x262A29) : Color(hex: Accent.now.light) }
+    static var noSite: Color { plain ? Color(light: 0x0A132A, dark: 0x16223F) : Color(hex: Accent.now.light) }
     /// „Keine Schicht geplant": hell weiß, dunkel dunkel.
-    static let quietCard = Color(light: 0xFFFFFF, dark: 0x181B1A)
+    static let quietCard = Color(light: 0xFBF8F3, dark: 0x0C1731)
     /// Große Karten mit weißer Schrift.
     static var hero: LinearGradient { Accent.now.gradient }
     /// Wartet, ungelesen: Blau. Gelb gibt es nur noch als Licht in den Fenstern der Objekte (Stefan, 16.12.2026).
@@ -79,14 +80,14 @@ enum Palette {
     /// Dezente Tönungen für Karten (15.12.2026, mehr Farbe): Kupfer-Creme für Schicht und Live,
     /// Sand-Gelb für Aufgaben, kühles Stein-Blau für Team und Plan, Salbei für Erledigtes.
     static var tintCopper: Color { Color(light: Accent.now.tintLight, dark: Accent.now.tintDark) }
-    static let tintSand = Color(light: 0xFFFFFF, dark: 0x181B1A)
-    static let tintStone = Color(light: 0xF1F2F1, dark: 0x0F372C)
-    static let tintSage = Color(light: 0xF1F2F1, dark: 0x0F372C)
+    static let tintSand = Color(light: 0xFBF8F3, dark: 0x0C1731)
+    static let tintStone = Color(light: 0xF4EEE3, dark: 0x101A33)
+    static let tintSage = Color(light: 0xF4EEE3, dark: 0x101A33)
     /// Löschen und Fehler.
     static let danger = Color(light: 0xC62020, dark: 0xF28B82)
     /// Start-Taste: hell Stundello-Blau (nie schwarz), dunkel hell.
-    static let startKey = Color(light: 0x1B1D1C, dark: 0xF1F3F2)
-    static let startGlyph = Color(light: 0xFFFFFF, dark: 0x0E100F)
+    static let startKey = Color(hex: 0x7AC3FF)
+    static let startGlyph = Color(hex: 0xFFFFFF)
 }
 
 /// Schrift: Systemschrift, nie dünn, nie unter 14 Punkt, folgt der

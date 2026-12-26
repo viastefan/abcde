@@ -38,7 +38,7 @@ struct Verlauf: View {
     static let night = Verlauf.Tones(
         ground: [(0x050034, 0), (0x050129, 0.2), (0x010045, 0.4), (0x1D1676, 0.6), (0xFF8B75, 0.8), (0xFF8864, 1)],
         lights: [
-            Light(x: 0.92, y: 0.55, w: 0.47, h: 0.51, color: 0x89FCDB, alpha: 0.781),
+            Light(x: 0.92, y: 0.55, w: 0.47, h: 0.51, color: 0x89C1FC, alpha: 0.781),
             Light(x: 0.03, y: 0.75, w: 0.35, h: 0.29, color: 0x004DB0, alpha: 0.701),
             Light(x: 0.55, y: 0.76, w: 0.41, h: 0.42, color: 0x00CDD3, alpha: 0.692),
             Light(x: 0.36, y: 0.62, w: 0.27, h: 0.4, color: 0x519EC4, alpha: 0.674),

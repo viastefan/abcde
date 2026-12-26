@@ -31,7 +31,7 @@ struct ShiftEventItem: Decodable, Equatable {
     var photo: String?
     var tone: Color {
         switch kind {
-        case "start", "weiter", "freigabe": return Color(hex: 0x2F9A5C)
+        case "start", "weiter", "freigabe": return Color(hex: 0x2F639A)
         case "pause": return Color(hex: 0xB7ACA2)
         case "fahrt", "unterschrift": return Color(hex: 0x5590B5)
         case "foto": return Color(hex: 0x8A6FC0)
@@ -209,7 +209,7 @@ struct ShiftLogRow: View {
                         Spacer(minLength: 4)
                         VStack(alignment: .trailing, spacing: 2) {
                             Text(Fmt.duration(ms: shift.netMs())).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
-                            if shift.approval?.status == "freigegeben" { Image(systemName: "checkmark.circle.fill").font(.mark(15, .bold)).foregroundStyle(Color(hex: 0x2F9A5C)).accessibilityLabel(T("Freigegeben")) }
+                            if shift.approval?.status == "freigegeben" { Image(systemName: "checkmark.circle.fill").font(.mark(15, .bold)).foregroundStyle(Color(hex: 0x2F639A)).accessibilityLabel(T("Freigegeben")) }
                             else if shift.approval?.status == "zurueck" { Text(T("Zurückgegeben")).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
                         }
                     }
@@ -334,7 +334,7 @@ struct DayWagesCard: View {
             }
             .buttonStyle(PressStyle())
             if r.early != nil || r.status != "done" || (r.locked != true && r.goodwill != nil) { HStack(spacing: 8) {
-                if let e = r.early { chip(T("%d min früher fertig", e), Color(hex: 0x2F9A5C)) }
+                if let e = r.early { chip(T("%d min früher fertig", e), Color(hex: 0x2F639A)) }
                 if r.status != "done" { chip(T("Läuft"), Palette.live) }
                 if r.locked != true, r.goodwill != nil {
                     Button { round(r, "unround") } label: { Label(T("Aufgerundet"), systemImage: "checkmark").font(Typo.small.weight(.bold)).foregroundStyle(Color(light: 0x8D6A12, dark: 0xEAC465)).padding(.horizontal, 14).frame(height: 38).background(Color(hex: 0xC79A2B).opacity(0.18), in: Capsule()) }

@@ -76,7 +76,7 @@ struct MarketMapCard: View {
     @State private var key: String?
 
     // Neutral dunkel statt Blau, passend zur ruhigen Oberfläche (25.12.2026).
-    static let sky = RadialGradient(colors: [Color(hex: 0x3A3F3D), Color(hex: 0x1F2322), Color(hex: 0x141716)], center: UnitPoint(x: 0.5, y: 0.34), startRadius: 0, endRadius: 380)
+    static let sky = RadialGradient(colors: [Color(hex: 0x24304F), Color(hex: 0x121D3A), Color(hex: 0x141716)], center: UnitPoint(x: 0.5, y: 0.34), startRadius: 0, endRadius: 380)
 
     private struct Config: Decodable { var available: Bool?; var key: String? }
     private struct Pin: Encodable { var id: String; var lat: Double; var lng: Double; var label: String; var title: String; var color: String; var top: Bool; var fresh: Bool }
@@ -143,7 +143,7 @@ struct MatchRing: View {
     var size: CGFloat = 76
     @State private var shown: CGFloat = 0
 
-    static func tint(_ s: Int) -> Color { s >= 75 ? Color(hex: 0x2F9A5C) : s >= 50 ? Palette.link : Palette.faint }
+    static func tint(_ s: Int) -> Color { s >= 75 ? Color(hex: 0x2F639A) : s >= 50 ? Palette.link : Palette.faint }
 
     var body: some View {
         let c = Self.tint(score)
@@ -191,7 +191,7 @@ struct MatchWhy: View {
     }
     private func tint(_ p: MarketMatch.Part) -> Color {
         let q = p.got / max(1, p.max)
-        return q >= 0.75 ? Color(hex: 0x2F9A5C) : q >= 0.4 ? Palette.link : Palette.danger
+        return q >= 0.75 ? Color(hex: 0x2F639A) : q >= 0.4 ? Palette.link : Palette.danger
     }
 
     var body: some View {

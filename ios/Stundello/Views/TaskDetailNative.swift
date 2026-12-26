@@ -136,7 +136,7 @@ struct TaskDetailView: View {
         if let at = ISODate.parse(task.finishedAt) {
             HStack(spacing: 14) {
                 Image(systemName: "checkmark").font(.mark(18, .heavy)).foregroundStyle(.white)
-                    .frame(width: 46, height: 46).background(Color(hex: 0x2F9A5C), in: Circle())
+                    .frame(width: 46, height: 46).background(Color(hex: 0x2F639A), in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("Abgeschlossen")).font(Typo.strong).foregroundStyle(Palette.ink)
                     Text([task.finishedBy?.split(separator: " ").first.map(String.init), at.formatted(date: .omitted, time: .shortened)].compactMap { $0 }.joined(separator: ", "))
@@ -145,7 +145,7 @@ struct TaskDetailView: View {
                 Spacer(minLength: 0)
             }
             .padding(16)
-            .background(Color(hex: 0x2F9A5C).opacity(0.13), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+            .background(Color(hex: 0x2F639A).opacity(0.13), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
         } else {
             Button { finish(task) } label: {
                 Group {
