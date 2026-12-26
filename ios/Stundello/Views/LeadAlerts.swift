@@ -59,7 +59,7 @@ struct DueCard: View {
                 SitePhotoBadge(name: due.siteName, size: 54, mark: true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(due.name).font(Typo.section).foregroundStyle(Palette.ink)
-                    Text(due.siteName).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
+                    Text(due.siteName).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
                 }
                 Spacer(minLength: 0)
             }
@@ -87,7 +87,7 @@ struct DueCard: View {
 
     private func pill(_ t: String, main: Bool, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); go() } label: {
-            Text(t).font(Typo.small.weight(.bold)).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(main ? Palette.startGlyph : Palette.ink)
+            Text(t).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(main ? Palette.startGlyph : Palette.ink)
                 .padding(.horizontal, 16).frame(height: 44).background(main ? Palette.action : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle())

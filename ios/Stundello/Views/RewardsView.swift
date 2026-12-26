@@ -93,7 +93,7 @@ struct RewardsView: View {
                         Card { Text(T("Belohnungen sind in deiner Firma ausgeschaltet.")).font(Typo.body).foregroundStyle(Palette.soft) }
                     } else {
                         levelCard(me)
-                        if let m = message { Text(m).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.live).padding(.horizontal, 4) }
+                        if let m = message { Text(m).font(.pt(15, .semibold)).foregroundStyle(Palette.live).padding(.horizontal, 4) }
                         rewardsSection(me)
                         trophiesSection(me)
                         if let b = me.bonuses?.items, !b.isEmpty { bonusSection(b) }
@@ -211,7 +211,7 @@ struct RewardsView: View {
                     Image(systemName: r.status == "aktiv" ? "checkmark.seal.fill" : (r.status == "abgelehnt" ? "xmark.circle.fill" : "hourglass")).foregroundStyle(r.status == "aktiv" ? Palette.live : Palette.faint)
                     Text(r.title ?? "").font(Typo.body).foregroundStyle(Palette.ink)
                     Spacer(minLength: 0)
-                    Text(r.status == "angefragt" ? T("Angefragt") : (r.status == "aktiv" ? T("Aktiv") : (r.status == "eingeloest" ? T("Eingelöst") : T("Abgelehnt")))).font(Typo.small.weight(.bold)).foregroundStyle(Palette.soft)
+                    Text(r.status == "angefragt" ? T("Angefragt") : (r.status == "aktiv" ? T("Aktiv") : (r.status == "eingeloest" ? T("Eingelöst") : T("Abgelehnt")))).font(.pt(15, .bold)).foregroundStyle(Palette.soft)
                 }
                 .padding(.horizontal, 6)
             }
@@ -249,7 +249,7 @@ struct RewardsView: View {
                             if let r = b.reason, !r.isEmpty { Text(r).font(Typo.small).foregroundStyle(Palette.soft) }
                         }
                         Spacer(minLength: 0)
-                        if let mo = b.month { Text(mo).font(Typo.small.weight(.bold)).foregroundStyle(Palette.faint) }
+                        if let mo = b.month { Text(mo).font(.pt(15, .bold)).foregroundStyle(Palette.faint) }
                     }
                 }
             }
@@ -309,7 +309,7 @@ struct PointsChip: View {
             HStack(spacing: 8) {
                 Image(systemName: "star.circle.fill").foregroundStyle(Palette.live).font(.mark(20, .regular))
                 Text("\(me?.available ?? me?.balance ?? 0)").font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
-                if let n = me?.level?.name { Text(n).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft) }
+                if let n = me?.level?.name { Text(n).font(.pt(15, .semibold)).foregroundStyle(Palette.soft) }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
             }

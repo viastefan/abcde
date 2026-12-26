@@ -1106,7 +1106,7 @@ struct PlanCard: View {
                             Text(end).font(Typo.body).foregroundStyle(Palette.soft).monospacedDigit().lineLimit(1).fixedSize()
                         }
                     } else {
-                        Text(T("Ohne Uhrzeit")).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
+                        Text(T("Ohne Uhrzeit")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
                     }
                 }
                 .frame(minWidth: 64, alignment: .leading)
@@ -1139,7 +1139,7 @@ struct PlanCard: View {
                     }
                     if let clash {
                         Label(clash, systemImage: "exclamationmark.circle.fill")
-                            .font(Typo.small.weight(.bold))
+                            .font(.pt(15, .bold))
                             .foregroundStyle(Palette.danger)
                             .padding(.top, 2)
                     }
@@ -1177,11 +1177,11 @@ struct ShiftRowCard: View {
                         .foregroundStyle(Palette.soft)
                     if shift.approval?.status == "freigegeben" {
                         Text(T("Freigegeben"))
-                            .font(Typo.small.weight(.semibold))
+                            .font(.pt(15, .semibold))
                             .foregroundStyle(Palette.live)
                     } else if shift.approval?.status == "zurueck" {
                         Text(T("Zurückgegeben"))
-                            .font(Typo.small.weight(.semibold))
+                            .font(.pt(15, .semibold))
                             .foregroundStyle(Palette.danger)
                     }
                 }
@@ -1307,7 +1307,7 @@ struct SitePickSheet: View {
                 }
                 Spacer(minLength: 0)
                 if let m = h.meters {
-                    Text(far(m)).font(Typo.small.weight(.bold)).padding(.horizontal, 11).padding(.vertical, 5).background(Palette.ink.opacity(0.07), in: Capsule())
+                    Text(far(m)).font(.pt(15, .bold)).padding(.horizontal, 11).padding(.vertical, 5).background(Palette.ink.opacity(0.07), in: Capsule())
                 }
             }
             .foregroundStyle(Palette.ink)
@@ -1341,9 +1341,9 @@ struct SitePickSheet: View {
                 }
                 Spacer(minLength: 8)
                 if isNow {
-                    Text(T("Gerade")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.soft)
+                    Text(T("Gerade")).font(.pt(15, .bold)).foregroundStyle(Palette.soft)
                 } else if let m = h.meters {
-                    Text(far(m)).font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(Palette.soft)
+                    Text(far(m)).font(.pt(15, .bold)).monospacedDigit().foregroundStyle(Palette.soft)
                 }
             }
             .padding(.vertical, 9).contentShape(Rectangle())

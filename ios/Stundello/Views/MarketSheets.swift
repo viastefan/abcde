@@ -169,7 +169,7 @@ struct GigSheet: View {
             }
             if let t = b.team { Text(t.people.map(\.name).joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft) }
             if b.status == "angefragt", let m = b.match { MatchWhy(match: m, plain: true) }
-            if b.person.checked == true { Label(T("Gewerbe und Versicherung angegeben"), systemImage: "checkmark.seal.fill").font(Typo.small.weight(.semibold)).foregroundStyle(Color(hex: 0x41556A)) }
+            if b.person.checked == true { Label(T("Gewerbe und Versicherung angegeben"), systemImage: "checkmark.seal.fill").font(.pt(15, .semibold)).foregroundStyle(Color(hex: 0x41556A)) }
             if b.deal == true { DealLink(gigId: gig.id, email: b.person.email) }
             SkillTags(person: b.person)
             if let a = b.person.about, !a.isEmpty { Text(a).font(Typo.body).foregroundStyle(Palette.ink) }
@@ -432,7 +432,7 @@ struct MarketProfileSheet: View {
                         HStack {
                             Text(T("Dein Gewerbe")).font(Typo.strong).foregroundStyle(Palette.ink)
                             Spacer(minLength: 8)
-                            Text(model.data?.pass?.ok == true ? T("Freigeschaltet") : T("Noch nicht freigeschaltet")).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
+                            Text(model.data?.pass?.ok == true ? T("Freigeschaltet") : T("Noch nicht freigeschaltet")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
                             Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                         }
                         .padding(.horizontal, 20).frame(minHeight: 62)
@@ -612,7 +612,7 @@ struct MarketProfileSheet: View {
     private func slot<C: View>(@ViewBuilder _ face: () -> C, label: () -> String) -> some View {
         VStack(spacing: 8) {
             face()
-            Text(label()).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+            Text(label()).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
         }
         .padding(.vertical, 14).frame(maxWidth: .infinity).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
     }
@@ -737,7 +737,7 @@ struct MarketPostSheet: View {
         Button { Haptics.select(); withAnimation(.schifta) { go() } } label: {
             VStack(alignment: .leading, spacing: 12) {
                 icon()
-                Text(name).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
+                Text(name).font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
             }
             .padding(14).frame(width: 134, height: 118, alignment: .topLeading)
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)

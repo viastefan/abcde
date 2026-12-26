@@ -106,7 +106,7 @@ struct TeamView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(members.count == 1 ? T("1 Person") : T("%d Personen", members.count)).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
                 // Wer gerade arbeitet, zeigt der grüne Punkt am Bild.
-                if !waiting.isEmpty { Text(T("%d eingeladen", waiting.count)).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.soft) }
+                if !waiting.isEmpty { Text(T("%d eingeladen", waiting.count)).font(.pt(17, .semibold)).foregroundStyle(Palette.soft) }
             }
             if state.lens == .admin {
                 Button { showInvite = true } label: {

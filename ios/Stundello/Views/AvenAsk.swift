@@ -513,7 +513,7 @@ struct AvenAskSheet: View {
         } else {
             HStack(spacing: 8) {
                 Image(systemName: a.mediaType == "application/pdf" ? "doc.richtext.fill" : "tablecells.fill").font(.mark(18, .bold)).foregroundStyle(Palette.live)
-                Text(a.name).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1).truncationMode(.middle).frame(maxWidth: 150, alignment: .leading)
+                Text(a.name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).truncationMode(.middle).frame(maxWidth: 150, alignment: .leading)
             }
             .padding(.horizontal, 14).frame(height: 60)
             .background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))

@@ -173,13 +173,14 @@ extension Font {
     /// 25.12.2026 (Stefan: „Font weight dünner, aber nicht zu dünn, an der Website orientieren, trotzdem nativ"):
     /// eine weitere Stufe leichter, wie die Website (Überschriften 600 bis 650, Text 500). Weiter die Systemschrift.
     /// heavy steht jetzt etwa bei bold, bold bei semibold, semibold knapp über medium, medium zwischen regular und medium.
+    /// 26.12.2026, 07:57 (Stefan: „überall minimal dünner, also die fetten Header"): noch ein Hauch leichter, Header am meisten.
     private static func calm(_ weight: Font.Weight) -> UIFont.Weight {
         switch weight {
-        case .black: return UIFont.Weight(rawValue: 0.42)
-        case .heavy: return UIFont.Weight(rawValue: 0.36)
-        case .bold: return UIFont.Weight(rawValue: 0.28)
-        case .semibold: return UIFont.Weight(rawValue: 0.22)
-        case .medium: return UIFont.Weight(rawValue: 0.14)
+        case .black: return UIFont.Weight(rawValue: 0.36)
+        case .heavy: return UIFont.Weight(rawValue: 0.30)
+        case .bold: return UIFont.Weight(rawValue: 0.24)
+        case .semibold: return UIFont.Weight(rawValue: 0.19)
+        case .medium: return UIFont.Weight(rawValue: 0.11)
         case .light: return .light
         case .thin: return .thin
         case .ultraLight: return .ultraLight

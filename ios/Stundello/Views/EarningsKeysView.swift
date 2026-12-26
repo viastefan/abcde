@@ -159,19 +159,19 @@ struct EarningsView: View {
                         Circle().fill(Color(hex: p.2)).frame(width: 9, height: 9)
                         Text(p.0).font(Typo.body).foregroundStyle(Palette.soft)
                         Spacer()
-                        Text(Money.eur(p.1)).font(Typo.body.weight(.bold)).monospacedDigit().foregroundStyle(Palette.ink)
+                        Text(Money.eur(p.1)).font(.pt(17, .bold)).monospacedDigit().foregroundStyle(Palette.ink)
                     }
                 }
                 if let rate = r.hourlyRate {
-                    HStack { Text(T("Stundenlohn")).font(Typo.body).foregroundStyle(Palette.soft); Spacer(); Text(Money.eur(rate)).font(Typo.body.weight(.bold)).foregroundStyle(Palette.ink) }
+                    HStack { Text(T("Stundenlohn")).font(Typo.body).foregroundStyle(Palette.soft); Spacer(); Text(Money.eur(rate)).font(.pt(17, .bold)).foregroundStyle(Palette.ink) }
                 }
                 if (r.freeDays ?? 0) > 0 {
-                    HStack { Text(T("Freie Tage")).font(Typo.body).foregroundStyle(Palette.soft); Spacer(); Text("\(r.freeDays ?? 0)").font(Typo.body.weight(.bold)).foregroundStyle(Palette.ink) }
+                    HStack { Text(T("Freie Tage")).font(Typo.body).foregroundStyle(Palette.soft); Spacer(); Text("\(r.freeDays ?? 0)").font(.pt(17, .bold)).foregroundStyle(Palette.ink) }
                 }
             }
             if (r.shiftsOpen ?? 0) > 0 {
                 Label(T("%d Schichten warten noch auf Freigabe.", r.shiftsOpen ?? 0), systemImage: "hourglass")
-                    .font(Typo.small.weight(.semibold)).foregroundStyle(Palette.live)
+                    .font(.pt(15, .semibold)).foregroundStyle(Palette.live)
             }
         }
         .padding(20)

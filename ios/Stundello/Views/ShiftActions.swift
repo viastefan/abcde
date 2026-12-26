@@ -449,7 +449,7 @@ struct EmployersSection: View {
                     .buttonStyle(PressStyle())
                 }
             }
-            if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+            if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
             Text(T("Du kannst bei mehreren Firmen arbeiten. Jede sieht nur ihre eigenen Schichten.")).font(Typo.small).foregroundStyle(Palette.soft)
                 .fixedSize(horizontal: false, vertical: true)
         }

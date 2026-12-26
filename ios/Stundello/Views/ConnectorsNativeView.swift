@@ -190,7 +190,7 @@ struct ConnectorsNativeView: View {
                         Spacer(minLength: 0)
                         if token.active != false {
                             Button(role: .destructive) { revoking = token } label: {
-                                Text(T("Widerrufen")).font(Typo.small.weight(.semibold))
+                                Text(T("Widerrufen")).font(.pt(15, .semibold))
                             }
                         }
                     }

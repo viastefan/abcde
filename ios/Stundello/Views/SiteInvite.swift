@@ -53,7 +53,7 @@ struct SiteInviteField: View {
                 .buttonStyle(PressStyle()).disabled(SiteGuest.clean(text) == nil).opacity(SiteGuest.clean(text) == nil ? 0.35 : 1)
                 .accessibilityLabel(T("Hinzufügen"))
             }
-            if let hint { Text(hint).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+            if let hint { Text(hint).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
             ForEach(guests) { g in
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {

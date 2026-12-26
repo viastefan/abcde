@@ -424,7 +424,7 @@ struct CalendarNativeView: View {
                     if let t = item.entry.title, let l = item.entry.label, t != l { Text(t).font(Typo.small).foregroundStyle(Palette.soft) }
                     if let c = item.entry.employerName { Text(c).font(Typo.small).foregroundStyle(Palette.soft) }
                     if item.entry.request?.status == "offen" {
-                        Text(item.entry.request?.kind == "absage" ? T("Absage angefragt") : T("Verschieben angefragt")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.live)
+                        Text(item.entry.request?.kind == "absage" ? T("Absage angefragt") : T("Verschieben angefragt")).font(.pt(15, .bold)).foregroundStyle(Palette.live)
                     }
                     if let m = item.member {
                         HStack(spacing: 6) {

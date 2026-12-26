@@ -220,9 +220,9 @@ struct ProtectionView: View {
                     Text(lead ? T("%@ widerspricht einer Korrektur", x.name) : T("%@ hat deine Zeit korrigiert", x.byName)).font(Typo.strong).foregroundStyle(Palette.ink)
                     Text((x.label.map { $0 + ", " } ?? "") + Say.weekday(x.after.startAt)).font(Typo.small).foregroundStyle(Palette.soft)
                     if let b = x.before { Text(T("Bisher") + " " + Say.span(b)).font(Typo.body).foregroundStyle(Palette.soft) }
-                    Text(T("Jetzt") + " " + Say.span(x.after)).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink)
+                    Text(T("Jetzt") + " " + Say.span(x.after)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
                     if let r = x.reason { Text(T("Grund") + ": " + r).font(Typo.small).foregroundStyle(Palette.soft) }
-                    if let t = x.answer?.text { Text(T("Antwort: %@", t)).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink) }
+                    if let t = x.answer?.text { Text(T("Antwort: %@", t)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink) }
                 }
                 if !lead {
                     YesNo(yes: T("Stimmt"), no: T("Stimmt nicht"), ask: T("Was stimmt nicht?"), must: true) { ok, text in
@@ -277,7 +277,7 @@ struct ProtectionView: View {
                         HStack {
                             Text(lead ? a.name : T("Vertragsänderung")).font(Typo.strong).foregroundStyle(Palette.ink)
                             Spacer()
-                            Text(status(a.status)).font(Typo.small.weight(.bold)).foregroundStyle(Palette.soft)
+                            Text(status(a.status)).font(.pt(15, .bold)).foregroundStyle(Palette.soft)
                         }
                         Text(line(a)).font(Typo.small).foregroundStyle(Palette.soft)
                         if let c = a.comment, !c.isEmpty { Text(T("Antwort: %@", c)).font(Typo.small).foregroundStyle(Palette.soft) }
@@ -317,7 +317,7 @@ struct ProtectionView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(lead ? s.name : (s.label ?? T("Ohne Objekt"))).font(Typo.strong).foregroundStyle(Palette.ink)
                             Text((lead ? (s.label.map { $0 + ", " } ?? "") : "") + Say.stamp(s.startAt)).font(Typo.small).foregroundStyle(Palette.soft)
-                            if !on, let h = hints.first { Text(Say.point(h)).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink) }
+                            if !on, let h = hints.first { Text(Say.point(h)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink) }
                         }
                         .multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
@@ -330,7 +330,7 @@ struct ProtectionView: View {
                         ForEach(s.check.points, id: \.self) { p in
                             Text(Say.point(p)).font(p.level == "hinweis" ? Typo.body.weight(.semibold) : Typo.body).foregroundStyle(p.level == "hinweis" ? Palette.ink : Palette.soft)
                         }
-                        if let n = s.note { Text(T("Antwort: %@", n.text)).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink).padding(.top, 4) }
+                        if let n = s.note { Text(T("Antwort: %@", n.text)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).padding(.top, 4) }
                     }
                     if !lead && !hints.isEmpty && s.note == nil {
                         TextField(T("Was war los?"), text: $explain, axis: .vertical).lineLimit(1...3).fieldStyle()
@@ -518,7 +518,7 @@ struct AnswerSheet: View {
             Text(T("%@ schlägt dir das vor. Ohne deine Zustimmung bleibt dein Vertrag, wie er ist.", change.byName ?? T("Deine Leitung"))).font(Typo.body).foregroundStyle(Palette.soft)
             FactRows(rows: rows)
             if let min = change.belowMinimum {
-                Text(T("Das liegt unter dem gesetzlichen Mindestlohn von %@. Lass dich beraten, bevor du zustimmst.", Money.eur(min))).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.danger)
+                Text(T("Das liegt unter dem gesetzlichen Mindestlohn von %@. Lass dich beraten, bevor du zustimmst.", Money.eur(min))).font(.pt(17, .semibold)).foregroundStyle(Palette.danger)
             }
             if declining { TextField(T("Warum nicht? (freiwillig)"), text: $why, axis: .vertical).lineLimit(1...3).fieldStyle() }
             else { TextField(T("Zum Zustimmen: %@", name), text: $typed).textContentType(.name).autocorrectionDisabled().fieldStyle() }

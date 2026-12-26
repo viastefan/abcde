@@ -288,7 +288,7 @@ struct PlanningView: View {
                                 if let n = mv.toName, mv.state != "zurueck" { Avatar(name: n, size: 30, email: mv.toEmail); Text(firstName(n)) }
                                 else { Text(mv.state == "zurueck" ? firstName(e.personName) : T("Wählen")).padding(.leading, 8) }
                             }
-                            .font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink).lineLimit(1)
+                            .font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
                             .padding(.leading, 5).padding(.trailing, 14).frame(height: 42).background(Palette.fill, in: Capsule())
                         }
                         .buttonStyle(PressStyle()).disabled(past || mv.state == "zurueck" || mv.state == "markt" || !m.busy.isEmpty)
@@ -424,7 +424,7 @@ struct PlanningView: View {
                                     if let best { Avatar(name: best.name, size: 24, email: best.email); Text(firstName(best.name)) } else { Text(T("Niemand frei")) }
                                     Image(systemName: "chevron.down").font(.fixed(10, .heavy))
                                 }
-                                .font(Typo.small.weight(.bold)).foregroundStyle(best == nil ? Palette.danger : Palette.ink).padding(.top, 5)
+                                .font(.pt(15, .bold)).foregroundStyle(best == nil ? Palette.danger : Palette.ink).padding(.top, 5)
                             }
                             .buttonStyle(PressStyle())
                         }
@@ -468,7 +468,7 @@ struct PlanningView: View {
                             }
                             Spacer(minLength: 0)
                             VStack(alignment: .trailing, spacing: 2) {
-                                Text(d.startTime + "–" + d.endTime).font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(Palette.ink)
+                                Text(d.startTime + "–" + d.endTime).font(.pt(15, .bold)).monospacedDigit().foregroundStyle(Palette.ink)
                                 HStack(spacing: 4) { Image(systemName: "person.fill").font(.fixed(11, .bold)); Text("\(d.headcount)") }.font(Typo.small).foregroundStyle(Palette.soft).accessibilityLabel(T("%d Personen", d.headcount))
                             }
                             .fixedSize()

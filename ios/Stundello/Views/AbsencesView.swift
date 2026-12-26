@@ -213,11 +213,11 @@ struct AbsencesView: View {
                     }
                 }
                 if let c = v.carry, c > 0, let d = Fmt.date(fromDayKey: v.carryUntil) {
-                    Text(T("Davon %@ aus dem Vorjahr, gültig bis %@.", Self.num(c), Fmt.date(d))).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.live)
+                    Text(T("Davon %@ aus dem Vorjahr, gültig bis %@.", Self.num(c), Fmt.date(d))).font(.pt(15, .semibold)).foregroundStyle(Palette.live)
                 }
                 Button { withAnimation(.schifta) { rulesOpen.toggle() } } label: {
                     HStack(spacing: 8) {
-                        Text(T("So wird gerechnet")).font(Typo.small.weight(.bold))
+                        Text(T("So wird gerechnet")).font(.pt(15, .bold))
                         Image(systemName: "chevron.down").font(.mark(12, .heavy)).rotationEffect(.degrees(rulesOpen ? 180 : 0))
                     }
                     .foregroundStyle(Palette.ink).padding(.horizontal, 16).frame(height: 42).background(Palette.fill, in: Capsule())
@@ -383,9 +383,9 @@ struct AbsencesView: View {
                 }
                 Spacer(minLength: 8)
                 if a.attachment != nil { Image(systemName: "paperclip").foregroundStyle(Palette.soft) }
-                else if a.kind == "krank", needsNote(a) { Text(T("Schein fehlt")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.danger) }
+                else if a.kind == "krank", needsNote(a) { Text(T("Schein fehlt")).font(.pt(15, .bold)).foregroundStyle(Palette.danger) }
                 Text(Self.statusLabel(a.status))
-                    .font(Typo.small.weight(.bold))
+                    .font(.pt(15, .bold))
                     .foregroundStyle(a.status == "genehmigt" ? Color(light: 0x364657, dark: 0x5D7A98) : a.status == "abgelehnt" ? Palette.danger : Palette.soft)
                     .padding(.horizontal, 12).padding(.vertical, 6)
                     .background((a.status == "genehmigt" ? Color(hex: 0x41556A) : a.status == "abgelehnt" ? Palette.danger : Palette.soft).opacity(0.14), in: Capsule())
@@ -468,7 +468,7 @@ struct AbsenceDetail: View {
                     Button { withdraw() } label: { Text(T("Zurückziehen")).font(Typo.strong).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, minHeight: 50) }
                         .buttonStyle(PressStyle()).disabled(busy)
                 }
-                if let message { Text(message).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft) }
+                if let message { Text(message).font(.pt(15, .semibold)).foregroundStyle(Palette.soft) }
             }
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, 8)
@@ -573,7 +573,7 @@ struct NewAbsenceSheet: View {
                             // Zeichen als Schablone: im gewählten, dunklen Feld war es sonst dunkel auf dunkel und unsichtbar.
                             HStack(spacing: 6) {
                                 Image(k.image).renderingMode(.template).resizable().scaledToFit().frame(width: 20, height: 20)
-                                Text(k.title).font(Typo.small.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
+                                Text(k.title).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.7)
                             }
                             .foregroundStyle(kind == k ? Palette.startGlyph : Palette.ink)
                             .padding(.horizontal, 8)
@@ -596,7 +596,7 @@ struct NewAbsenceSheet: View {
                 TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(1...4)
                     .font(Typo.body).foregroundStyle(Palette.ink).padding(18)
                     .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous)).environment(\.onCard, true)
-                if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
                 PrimaryButton(title: kind == .urlaub ? T("Urlaub anfragen") : kind == .krank ? T("Krank melden") : T("Senden"), isLoading: busy, isEnabled: !(from == nil || (needsNote && photoURL == nil))) { send() }
                 if kind == .krank {
                     Text(needsNote ? T("Deine Leitung verlangt den Krankenschein. Er geht gleich an sie.") : T("Das Foto der Krankmeldung kannst du danach in der Liste hinzufügen."))

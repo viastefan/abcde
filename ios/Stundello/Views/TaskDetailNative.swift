@@ -311,7 +311,7 @@ struct AreaDetailSheet: View {
                 if let task, let area {
                     VStack(alignment: .leading, spacing: 22) {
                         VStack(alignment: .leading, spacing: 6) {
-                            if let site = task.siteName { Text(site).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft) }
+                            if let site = task.siteName { Text(site).font(.pt(15, .semibold)).foregroundStyle(Palette.soft) }
                             Text(area.label ?? T("Bereich")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
                         }
 

@@ -14,7 +14,7 @@ enum PictureStore {
     static func now(_ url: URL) -> UIImage? { memory.object(forKey: url as NSURL) }
 
     private static func file(_ url: URL) -> URL? {
-        guard let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("objektbilder", isDirectory: true) else { return nil }
+        guard let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("objektbilder-2", isDirectory: true) else { return nil }
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let key = SHA256.hash(data: Data(url.absoluteString.utf8)).map { String(format: "%02x", $0) }.joined()
         return dir.appendingPathComponent(key + ".jpg")
@@ -38,7 +38,7 @@ enum PictureStore {
     /// Beim Abmelden: Bilder einer Firma bleiben nicht auf dem Gerät.
     static func clear() {
         memory.removeAllObjects()
-        if let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("objektbilder") { try? FileManager.default.removeItem(at: dir) }
+        if let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("objektbilder-2") { try? FileManager.default.removeItem(at: dir) }
     }
 
     private static func shrink(_ data: Data) -> UIImage? {

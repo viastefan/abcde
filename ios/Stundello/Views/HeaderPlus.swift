@@ -429,7 +429,7 @@ struct EditAccountSheet: View {
                 TextField(T("Dein Name"), text: $name).fieldStyle()
                 Text(T("E-Mail")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
                 Text(state.me?.email ?? "").font(Typo.body).foregroundStyle(Palette.soft)
-                if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
                 Spacer(minLength: 0)
                 Button { save() } label: {
                     Group { if busy { ProgressView().tint(.white) } else { Text(T("Speichern")) } }

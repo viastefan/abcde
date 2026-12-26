@@ -480,7 +480,7 @@ struct RowLabel: View {
             Spacer(minLength: 8)
             if badge > 0 {
                 Text("\(badge)")
-                    .font(Typo.rowSmall.weight(.bold))
+                    .font(.pt(16, .bold))
                     .foregroundStyle(Palette.ink)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 3)
@@ -579,7 +579,7 @@ struct NoticeModifier: ViewModifier {
         content.overlay(alignment: .top) {
             if let message, !message.isEmpty {
                 Text(message)
-                    .font(Typo.small.weight(.semibold))
+                    .font(.pt(15, .semibold))
                     .foregroundStyle(Palette.paper)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 18)

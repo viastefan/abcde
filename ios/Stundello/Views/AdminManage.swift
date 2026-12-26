@@ -396,7 +396,7 @@ struct InviteSheet: View {
                     .fieldStyle()
             }
             .padding(.top, 18)
-            if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger).padding(.top, 10).padding(.horizontal, 6) }
+            if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.top, 10).padding(.horizontal, 6) }
         }
     }
 
@@ -617,7 +617,7 @@ struct PayrollAdminView: View {
                 monthBar
                 sumCard
 
-                if let message { Text(message).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.live).padding(.horizontal, 4) }
+                if let message { Text(message).font(.pt(15, .semibold)).foregroundStyle(Palette.live).padding(.horizontal, 4) }
 
                 if !loaded { SkeletonCards(count: 3, height: 110) }
                 else if lines.isEmpty { Card { Text(T("Für diesen Monat gibt es noch keine Zeiten.")).font(Typo.body).foregroundStyle(Palette.soft) } }
@@ -714,8 +714,8 @@ struct PayrollAdminView: View {
                         statusPill(l.status)
                     }
                 }
-                if (l.shiftsOpen ?? 0) > 0 { Label(T("%d Schichten noch ungeprüft", l.shiftsOpen ?? 0), systemImage: "exclamationmark.circle.fill").font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
-                if l.changedSinceApproval == true { Label(T("Seit der Freigabe geändert"), systemImage: "arrow.triangle.2.circlepath").font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                if (l.shiftsOpen ?? 0) > 0 { Label(T("%d Schichten noch ungeprüft", l.shiftsOpen ?? 0), systemImage: "exclamationmark.circle.fill").font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
+                if l.changedSinceApproval == true { Label(T("Seit der Freigabe geändert"), systemImage: "arrow.triangle.2.circlepath").font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
                 HStack(spacing: 10) {
                     switch l.status {
                     case "offen":

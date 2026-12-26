@@ -147,7 +147,7 @@ struct OnSiteSection: View {
                 Spacer(minLength: 8)
                 if canEdit, let action, let target {
                     Button { Haptics.tap(); panel = target } label: {
-                        Text(action).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink).padding(.horizontal, 14).frame(minHeight: 36).background(Palette.fill, in: Capsule())
+                        Text(action).font(.pt(15, .bold)).foregroundStyle(Palette.ink).padding(.horizontal, 14).frame(minHeight: 36).background(Palette.fill, in: Capsule())
                     }.buttonStyle(PressStyle())
                 }
             }
@@ -291,7 +291,7 @@ struct ServicePick: View {
                                 ForEach(options?.rhythms ?? [], id: \.self) { r in
                                     let on = value[i].rhythm == r
                                     Button { Haptics.select(); value[i].rhythm = on ? nil : r } label: {
-                                        Text(r).font(Typo.small.weight(.semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink).padding(.horizontal, 13).frame(height: 34).background(on ? Palette.action : Palette.fill, in: Capsule())
+                                        Text(r).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink).padding(.horizontal, 13).frame(height: 34).background(on ? Palette.action : Palette.fill, in: Capsule())
                                     }.buttonStyle(PressStyle())
                                 }
                             }

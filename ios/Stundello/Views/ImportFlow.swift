@@ -869,7 +869,7 @@ private struct ImportRowEditor: View {
                     ForEach(errors, id: \.self) { Label($0, systemImage: "exclamationmark.circle.fill").font(Typo.strong).foregroundStyle(Palette.danger) }
                     ForEach(fields, id: \.key) { f in
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(f.label).font(Typo.small.weight(.bold)).foregroundStyle(Palette.soft)
+                            Text(f.label).font(.pt(15, .bold)).foregroundStyle(Palette.soft)
                             TextField(f.label, text: Binding(get: { values[f.key] ?? "" }, set: { values[f.key] = $0 }))
                                 .keyboardType(f.key == "email" ? .emailAddress : (f.key == "zip" ? .numberPad : .default))
                                 .textInputAutocapitalization(f.key == "email" ? .never : .words)

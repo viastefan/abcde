@@ -54,7 +54,7 @@ struct AgreementsList: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(a.title).font(Typo.strong).foregroundStyle(Palette.ink)
                             Text(a.other + ", " + Fmt.stamp(iso: a.updatedAt)).font(Typo.small).foregroundStyle(Palette.soft)
-                            Text(state(a)).font(Typo.small.weight(.bold)).foregroundStyle(a.myTurn ? Palette.link : a.status == "signed" ? Color(hex: 0x41556A) : Palette.soft)
+                            Text(state(a)).font(.pt(15, .bold)).foregroundStyle(a.myTurn ? Palette.link : a.status == "signed" ? Color(hex: 0x41556A) : Palette.soft)
                         }
                         .multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
@@ -147,7 +147,7 @@ struct AgreementSheet: View {
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(Array((a.steps ?? []).reversed().enumerated()), id: \.offset) { _, s in
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(what(s)).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+                        Text(what(s)).font(.pt(15, .bold)).foregroundStyle(Palette.ink)
                         Text(Fmt.stamp(iso: s.at) + ((s.note ?? "").isEmpty ? "" : ", " + s.note!)).font(Typo.small).foregroundStyle(Palette.soft)
                     }
                 }
@@ -213,7 +213,7 @@ struct AgreementSheet: View {
                 Text(a.status == "open" ? T("Noch offen") : " ").font(Typo.small).foregroundStyle(Color(hex: 0x5B6478)).frame(height: 60, alignment: .bottom)
             }
             Rectangle().fill(Color(hex: 0x131722)).frame(height: 1.5)
-            Text(s?.name ?? (side == "company" ? a.companyName : a.person.name)).font(Typo.small.weight(.bold)).foregroundStyle(Color(hex: 0x131722))
+            Text(s?.name ?? (side == "company" ? a.companyName : a.person.name)).font(.pt(15, .bold)).foregroundStyle(Color(hex: 0x131722))
             Text(s.map { Fmt.stamp(iso: $0.at) } ?? (side == "company" ? T("für die Firma") : T("persönlich"))).font(Typo.small).foregroundStyle(Color(hex: 0x5B6478))
         }
         .id("feld-" + side)
@@ -238,7 +238,7 @@ struct AgreementSheet: View {
 
     @ViewBuilder private func bar(_ a: AgreementItem, _ proxy: ScrollViewProxy) -> some View {
         VStack(spacing: 10) {
-            if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, alignment: .leading) }
+            if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, alignment: .leading) }
             if editing {
                 BigButton(title: T("Änderung schicken"), busy: busy == "change") { patch(a, ["action": "change", "text": draft, "note": why], "change") }
                     .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines) == a.text.trimmingCharacters(in: .whitespacesAndNewlines))

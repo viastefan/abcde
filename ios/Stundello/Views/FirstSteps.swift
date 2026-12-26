@@ -197,7 +197,7 @@ struct FirstStepsCard: View {
                     TextField(key == "site" ? T("Name, z. B. Praxis Dr. Sommer") : T("Name"), text: $a).fieldStyle()
                     TextField(key == "site" ? T("Adresse (optional)") : T("E-Mail"), text: $b)
                         .keyboardType(key == "person" ? .emailAddress : .default).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
-                    if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                    if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
                     HStack(spacing: 10) {
                         Button { withAnimation(.schifta) { open = nil } } label: {
                             Text(T("Abbrechen")).font(.pt(15, .bold)).foregroundStyle(Palette.ink)

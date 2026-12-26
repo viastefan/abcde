@@ -196,7 +196,7 @@ struct ChatVoiceNote: View {
                 else { bar }
             }
             Text(voiceClock(active && (playing || player.at > 0) ? player.at : total))
-                .font(Typo.small.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.soft)
+                .font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.soft)
         }
         .padding(10).frame(width: 264, alignment: .leading)
         .background(mine ? Palette.fieldSoft : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
@@ -273,7 +273,7 @@ struct ChatQuote: View {
                 Capsule().fill(Palette.ink.opacity(0.5)).frame(width: 3)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(quote.fromName?.split(separator: " ").first.map(String.init) ?? "")
-                        .font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink).lineLimit(1)
+                        .font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
                     Text(quote.text ?? "")
                         .font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                 }
@@ -297,7 +297,7 @@ struct ChatReplyBar: View {
         HStack(spacing: 10) {
             Capsule().fill(Palette.link).frame(width: 3)
             VStack(alignment: .leading, spacing: 1) {
-                Text(name == T("Du") ? T("Antwort an dich") : T("Antwort an %@", name)).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(name == T("Du") ? T("Antwort an dich") : T("Antwort an %@", name)).font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
                 Text(text).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
             }
             Spacer(minLength: 0)

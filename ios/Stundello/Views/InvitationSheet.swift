@@ -78,7 +78,7 @@ struct InvitationSheet: View {
                 head
                 facts
                 if let steps = invitation.steps, !steps.isEmpty { history(steps) }
-                if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 30).padding(.bottom, 16)
         }
@@ -102,7 +102,7 @@ struct InvitationSheet: View {
                 Text(invitation.title).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.7)
                 Label(note ?? (invitation.expired ? T("Einladung abgelaufen") : invitation.mailSent == false ? T("Mail nicht verschickt") : T("Wartet auf die erste Anmeldung")),
                       systemImage: note == nil ? invitation.symbol : "checkmark")
-                    .font(Typo.body.weight(.semibold)).foregroundStyle(Palette.soft)
+                    .font(.pt(17, .semibold)).foregroundStyle(Palette.soft)
                     .contentTransition(.opacity)
             }
         }

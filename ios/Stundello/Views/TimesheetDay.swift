@@ -148,7 +148,7 @@ struct ShiftEventsList: View {
                 Spacer(minLength: 8)
                 Text(finish == nil ? T("jetzt") : Fmt.time(until)).fixedSize()
             }
-            .font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(Palette.ink)
+            .font(.pt(15, .bold)).monospacedDigit().foregroundStyle(Palette.ink)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("%@ bis %@", Fmt.time(start ?? until), finish == nil ? T("jetzt") : Fmt.time(until)))
@@ -183,7 +183,7 @@ struct ShiftEventsList: View {
                 if let t = e.text, !t.isEmpty { Text(t).font(Typo.small).foregroundStyle(Palette.soft) }
             }
             Spacer(minLength: 6)
-            Text(Fmt.time(iso: e.at)).font(Typo.small.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.soft).fixedSize()
+            Text(Fmt.time(iso: e.at)).font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.soft).fixedSize()
         }
         .accessibilityElement(children: .combine)
     }
@@ -210,7 +210,7 @@ struct ShiftLogRow: View {
                         VStack(alignment: .trailing, spacing: 2) {
                             Text(Fmt.duration(ms: shift.netMs())).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
                             if shift.approval?.status == "freigegeben" { Image(systemName: "checkmark.circle.fill").font(.mark(15, .bold)).foregroundStyle(Color(hex: 0x41556A)).accessibilityLabel(T("Freigegeben")) }
-                            else if shift.approval?.status == "zurueck" { Text(T("Zurückgegeben")).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                            else if shift.approval?.status == "zurueck" { Text(T("Zurückgegeben")).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
                         }
                     }
                     .contentShape(Rectangle())
@@ -337,7 +337,7 @@ struct DayWagesCard: View {
                 if let e = r.early { chip(T("%d min früher fertig", e), Color(hex: 0x41556A)) }
                 if r.status != "done" { chip(T("Läuft"), Palette.live) }
                 if r.locked != true, r.goodwill != nil {
-                    Button { round(r, "unround") } label: { Label(T("Aufgerundet"), systemImage: "checkmark").font(Typo.small.weight(.bold)).foregroundStyle(Color(light: 0x8D6A12, dark: 0xEAC465)).padding(.horizontal, 14).frame(height: 38).background(Color(hex: 0xC79A2B).opacity(0.18), in: Capsule()) }
+                    Button { round(r, "unround") } label: { Label(T("Aufgerundet"), systemImage: "checkmark").font(.pt(15, .bold)).foregroundStyle(Color(light: 0x8D6A12, dark: 0xEAC465)).padding(.horizontal, 14).frame(height: 38).background(Color(hex: 0xC79A2B).opacity(0.18), in: Capsule()) }
                         .buttonStyle(PressStyle()).disabled(busy == r.id).accessibilityHint(T("Nimmt das Aufrunden zurück"))
                 }
             }
@@ -348,7 +348,7 @@ struct DayWagesCard: View {
     }
 
     private func chip(_ t: String, _ c: Color) -> some View {
-        Text(t).font(Typo.small.weight(.bold)).foregroundStyle(c).padding(.horizontal, 12).frame(height: 32).background(c.opacity(0.14), in: Capsule())
+        Text(t).font(.pt(15, .bold)).foregroundStyle(c).padding(.horizontal, 12).frame(height: 32).background(c.opacity(0.14), in: Capsule())
     }
 
     private func load() async {

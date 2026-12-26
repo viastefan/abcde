@@ -217,7 +217,7 @@ struct SettingsView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(state.me?.name ?? "").font(Typo.title).foregroundStyle(Palette.ink)
                                 .lineLimit(1).minimumScaleFactor(0.7)
-                            Text(accountLine).font(Typo.rowSmall.weight(.medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                            Text(accountLine).font(.pt(16, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                             Text(mail ?? "").font(Typo.small).foregroundStyle(Palette.faint)
                                 .lineLimit(1).truncationMode(.middle).minimumScaleFactor(0.85)
                         }
@@ -238,7 +238,7 @@ struct SettingsView: View {
                         HStack(spacing: 10) {
                             Image(systemName: "person.text.rectangle").font(.mark(17, .medium)).foregroundStyle(Palette.ink)
                             Text(T("So sehen dich Team und Marktplatz"))
-                                .font(Typo.rowSmall.weight(.semibold)).foregroundStyle(Palette.ink)
+                                .font(.pt(16, .semibold)).foregroundStyle(Palette.ink)
                                 .lineLimit(1).minimumScaleFactor(0.8)
                             Spacer(minLength: 4)
                             Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
@@ -689,7 +689,7 @@ struct DeleteAccountSheet: View {
                         }
                         if let error {
                             Text(error)
-                                .font(Typo.rowSmall.weight(.semibold))
+                                .font(.pt(16, .semibold))
                                 .foregroundStyle(Palette.danger)
                         }
                         Button {

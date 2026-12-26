@@ -127,7 +127,7 @@ struct LoginView: View {
 
                     if let error {
                         Text(error)
-                            .font(Typo.small.weight(.semibold))
+                            .font(.pt(15, .semibold))
                             .foregroundStyle(Palette.danger)
                     } else if let hint {
                         Text(hint)
@@ -154,7 +154,7 @@ struct LoginView: View {
                                 focus = .email
                             }
                         }
-                        .font(Typo.small.weight(.semibold))
+                        .font(.pt(15, .semibold))
                         .foregroundStyle(Palette.ink)
                         .disabled(loading)
                     }
@@ -164,7 +164,7 @@ struct LoginView: View {
                             .font(Typo.small)
                             .foregroundStyle(Palette.soft)
                         Link(T("Datenschutz lesen"), destination: AppConfig.privacyURL)
-                            .font(Typo.small.weight(.semibold))
+                            .font(.pt(15, .semibold))
                             .foregroundStyle(Palette.primary)
                     }
                     .padding(.top, 10)

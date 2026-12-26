@@ -333,7 +333,7 @@ struct ShiftMapPreview: View {
                     Spacer(minLength: 0)
                     if let dist {
                         Text(dist.text)
-                            .font(Typo.small.weight(.bold)).monospacedDigit()
+                            .font(.pt(15, .bold)).monospacedDigit()
                             .foregroundStyle(dist.there ? Palette.link : Palette.ink)
                             .lineLimit(1).fixedSize().layoutPriority(1)
                     }

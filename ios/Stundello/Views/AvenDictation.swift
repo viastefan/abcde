@@ -200,7 +200,7 @@ struct AvenTalkBox<Lead: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if talk.on { listening.transition(.opacity.combined(with: .scale(scale: 0.96))) } else { writing.transition(.opacity) }
-            if let p = talk.problem { Text(p).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
+            if let p = talk.problem { Text(p).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
             HStack(spacing: 10) {
                 if talk.on {
                     disc("keyboard", T("Lieber tippen")) { withAnimation(.schifta) { talk.stop() }; focus.wrappedValue = true }

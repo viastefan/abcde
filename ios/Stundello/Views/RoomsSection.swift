@@ -185,7 +185,7 @@ struct RoomsSection: View {
             if model.info != nil, model.info?.canEdit == true || !model.rooms.isEmpty {
                 SectionTitle(text: T("Räume nach Priorität"))
                 if model.info?.tarif == "free" { locked } else if model.rooms.isEmpty { empty } else { plan }
-                if let e = model.error { Text(e).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
             }
         }
         // Immer volle Breite und linksbündig: sonst schrumpft der Inhalt beim Laden zu einer schmalen Spalte in der Mitte.
@@ -211,7 +211,7 @@ struct RoomsSection: View {
                     Text(T("Welcher Raum ist heute am wichtigsten?")).font(Typo.title).foregroundStyle(Palette.ink)
                     Text(T("Ordne die Räume von A bis F, und dein Team weiß, wo es anfangen soll. Ab Plus dabei.")).font(Typo.body).foregroundStyle(Palette.soft)
                     HStack(spacing: 6) {
-                        Text(T("So funktioniert es")).font(Typo.rowSmall.weight(.semibold))
+                        Text(T("So funktioniert es")).font(.pt(16, .semibold))
                         Image(systemName: "chevron.right").font(.mark(12, .heavy))
                     }
                     .foregroundStyle(Palette.link).padding(.top, 6)
@@ -258,7 +258,7 @@ struct RoomsSection: View {
                     // Die Taste hieß bei leerem Feld „Abend-Rundgang" und startete ihn (Stefan, 25.12.2026: „warum steht da Abend-Rundgang").
                     // Jetzt fügt sie nur noch hinzu; der Rundgang hat darunter seine eigene Zeile.
                     Button { add() } label: {
-                        Text(T("Hinzufügen")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 18).frame(height: 52).background(Palette.key, in: Capsule())
+                        Text(T("Hinzufügen")).font(.pt(15, .bold)).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 18).frame(height: 52).background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(model.busy || adding.trimmingCharacters(in: .whitespaces).isEmpty)
                     .opacity(adding.trimmingCharacters(in: .whitespaces).isEmpty ? 0.45 : 1)
@@ -266,7 +266,7 @@ struct RoomsSection: View {
                 Button { Haptics.tap(); walk = true } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "camera.viewfinder").font(.mark(16, .semibold))
-                        Text(T("Räume per Abend-Rundgang erfassen")).font(Typo.small.weight(.semibold))
+                        Text(T("Räume per Abend-Rundgang erfassen")).font(.pt(15, .semibold))
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
                     }
@@ -560,7 +560,7 @@ private struct RoomPage: View {
                         Button { Task { if await model.act("done", id) { dismiss() } } } label: { Text(T("Erledigt")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 54).background(Palette.surface, in: Capsule()) }
                             .buttonStyle(PressStyle()).disabled(model.busy)
                     }
-                    if let e = model.error { Text(e).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                    if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
                     if model.canEdit {
                         Button { Task { if await model.save(model.payload.filter { $0["id"] as? String != id }) { dismiss() } } } label: {
                             Text(T("Raum entfernen")).font(Typo.strong).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, minHeight: 48)
@@ -600,7 +600,7 @@ private struct RoomPage: View {
             if model.canEdit {
                 Button { camera = .info } label: {
                     Color.clear.aspectRatio(1, contentMode: .fit)
-                        .overlay { VStack(spacing: 6) { Image(systemName: "camera.fill").font(.mark(22, .bold)); Text(T("Foto dazu")).font(Typo.small.weight(.bold)) }.foregroundStyle(Palette.ink) }
+                        .overlay { VStack(spacing: 6) { Image(systemName: "camera.fill").font(.mark(22, .bold)); Text(T("Foto dazu")).font(.pt(15, .bold)) }.foregroundStyle(Palette.ink) }
                         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 }
                 .buttonStyle(PressStyle())
@@ -626,7 +626,7 @@ struct EveningWalk: View {
                 (Text(ideas == nil ? T("Einmal durchgehen.") : T("Das schlägt Nello vor.")).foregroundStyle(Palette.ink) + Text(" ") + Text(ideas == nil ? T("Nello sagt, was morgen zuerst dran ist.") : T("Du kannst es danach noch verschieben.")).foregroundStyle(Palette.soft))
                     .font(.pt(28, .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
                 if let ideas { proposal(ideas) } else { capture }
-                if let e = model.error { Text(e).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
         }
@@ -806,7 +806,7 @@ struct RoomsTodayStrip: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if !list.isEmpty {
-                Text(T("Zuerst dran")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.soft)
+                Text(T("Zuerst dran")).font(.pt(15, .bold)).foregroundStyle(Palette.soft)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(list) { p in
@@ -814,7 +814,7 @@ struct RoomsTodayStrip: View {
                                 HStack(spacing: 10) {
                                     PrioTag(index: p.index, size: 32)
                                     VStack(alignment: .leading, spacing: 0) {
-                                        Text(p.name).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+                                        Text(p.name).font(.pt(15, .bold)).foregroundStyle(Palette.ink)
                                         Text(p.site).font(Typo.small).foregroundStyle(Palette.soft)
                                     }
                                 }

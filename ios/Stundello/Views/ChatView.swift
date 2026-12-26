@@ -81,7 +81,7 @@ struct ChatListView: View {
                                     Text(p.name).font(Typo.strong).foregroundStyle(Palette.soft)
                                     Spacer(minLength: 8)
                                     Button(T("Entsperren")) { Task { await safety.post(state, ["action": "unblock", "email": p.email]); await load() } }
-                                        .font(Typo.small.weight(.semibold)).foregroundStyle(Palette.link)
+                                        .font(.pt(15, .semibold)).foregroundStyle(Palette.link)
                                 }
                             }
                         }
@@ -298,7 +298,7 @@ struct ChatThreadView: View {
             if person.isRoom, !mine {
                 HStack(spacing: 8) {
                     Avatar(name: message.fromName ?? "", size: 24, email: message.fromEmail)
-                    Text(message.fromName?.split(separator: " ").first.map(String.init) ?? "").font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
+                    Text(message.fromName?.split(separator: " ").first.map(String.init) ?? "").font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
                 }
             }
             if let quote = message.replyTo, message.removedAt == nil { ChatQuote(quote: quote, mine: mine) { jump(quote.id) } }
@@ -599,7 +599,7 @@ struct AnnouncementsRow: View {
                 }
                 Spacer(minLength: 8)
                 if data.unread > 0 {
-                    Text("\(data.unread)").font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(.white)
+                    Text("\(data.unread)").font(.pt(15, .bold)).monospacedDigit().foregroundStyle(.white)
                         .padding(.horizontal, 8).frame(minWidth: 26, minHeight: 26)
                         .background(Palette.link, in: Capsule())
                         .accessibilityLabel(T("%d ungelesen", data.unread))

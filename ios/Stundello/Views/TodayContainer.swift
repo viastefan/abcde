@@ -176,6 +176,14 @@ struct TodayContainer: View {
         Haptics.tap()
     }
 
+    /// „Samstag 26. Dezember": der Wochentag kräftig, das Datum ruhig daneben, keine Großbuchstaben (Stefan, 26.12.2026, 07:57).
+    private var dayLine: Text {
+        let parts = Fmt.dayLong(Date()).split(separator: ",", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+        let first = Text(parts.first ?? "").font(.pt(18, .bold)).foregroundStyle(Palette.ink)
+        guard parts.count > 1 else { return first }
+        return first + Text(" " + parts[1]).font(.pt(18, .medium)).foregroundStyle(Palette.soft)
+    }
+
     private var doneCard: some View {
         let list = todayDone
         let total = Int((list.reduce(0) { $0 + $1.netMs() } / 60_000).rounded())
@@ -184,49 +192,39 @@ struct TodayContainer: View {
         // Die Zahl im Mittelpunkt (Stefan, 25.12.2026, Variante B): nach Feierabend zählt, wie viel es war.
         // Groß die Stunden, darunter ein Balken je Objekt, dann die Objekte, der Ausblick und zwei kleine Kacheln.
         return VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(T("Heute gearbeitet")).font(.pt(14, .semibold)).foregroundStyle(Color.white.opacity(0.82))
+            // Flach und in einer Zeile: links die Zeit, rechts was sie sagt (Stefan, 26.12.2026, 07:57). Ohne Balken.
+            HStack(alignment: .center, spacing: 12) {
                 if !list.isEmpty {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
                         // Die Zahl zählt beim Erscheinen einmal hoch (24.12.2026); mit „Bewegung reduzieren" steht sie sofort da.
                         Text(shown >= 60 ? String(format: "%d:%02d", shown / 60, shown % 60) : "\(shown)")
-                            .font(.pt(46, .heavy)).tracking(-1.2).monospacedDigit().foregroundStyle(Color.white)
+                            .font(.pt(40, .heavy)).tracking(-1).monospacedDigit().foregroundStyle(Color.white)
                             .contentTransition(.numericText(value: Double(shown)))
                             .lineLimit(1).fixedSize()
                             .task(id: total) { await countUp(to: total) }
-                        Text(shown >= 60 ? T("Std.") : T("Min.")).font(.pt(18, .semibold)).foregroundStyle(Color.white.opacity(0.82))
-                        Spacer(minLength: 0)
+                        Text(shown >= 60 ? T("Std.") : T("Min.")).font(.pt(16, .semibold)).foregroundStyle(Color.white.opacity(0.82)).fixedSize()
                     }
-                    // Wo die Zeit hinging: ein Stück je Objekt, in der Farbe des Objekts.
-                    GeometryReader { g in
-                        let gap: CGFloat = 4
-                        let free = max(0, g.size.width - gap * CGFloat(max(0, groups.count - 1)))
-                        let sum = CGFloat(max(1, groups.reduce(0) { $0 + $1.minutes }))
-                        HStack(spacing: gap) {
-                            ForEach(groups) { grp in
-                                Capsule().fill(Color.white.opacity(0.92))
-                                    .frame(width: max(8, free * CGFloat(grp.minutes) / sum))
-                            }
-                            Spacer(minLength: 0)
-                        }
-                    }
-                    .frame(height: 8)
-                    .clipShape(Capsule())
-                    .accessibilityHidden(true)
+                    Spacer(minLength: 0)
                 }
-                // Weniger Text (Stefan, 25.12.2026, 17:49): ein Wort mit Haken statt eines Satzes. Dass es gemeldet ist, sagt VoiceOver weiter.
-                Label(T("Alles erledigt"), systemImage: "checkmark")
-                    .font(.pt(14, .semibold)).foregroundStyle(Color.white).lineLimit(1)
-                    .padding(.top, 2)
+                VStack(alignment: list.isEmpty ? .leading : .trailing, spacing: 3) {
+                    if !list.isEmpty {
+                        Text(T("Heute gearbeitet")).font(.pt(14, .medium)).foregroundStyle(Color.white.opacity(0.82)).lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    // Weniger Text (Stefan, 25.12.2026, 17:49): ein Wort mit Haken statt eines Satzes. Dass es gemeldet ist, sagt VoiceOver weiter.
+                    HStack(spacing: 7) {
+                        DrawnCheck().frame(width: 14, height: 11)
+                        Text(T("Alles erledigt")).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    .foregroundStyle(Color.white)
+                    .accessibilityElement(children: .ignore)
                     .accessibilityLabel(T("Alles erledigt") + ", " + T("an die Leitung gemeldet"))
+                }
+                if list.isEmpty { Spacer(minLength: 0) }
             }
             // Die Stunden des Tages in einer gefüllten Karte im Markenton (Stefan, 26.12.2026, 06:48: „das in Container färben").
-            .padding(18)
+            .padding(.horizontal, 18).padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(LinearGradient(stops: [.init(color: Color(hex: 0x0A132A), location: 0), .init(color: Color(hex: 0x2C4A6E), location: 0.5),
-                                               .init(color: Color(hex: 0x5D7A98), location: 0.82), .init(color: Color(hex: 0x7AC3FF), location: 1.15)],
-                                       startPoint: .topLeading, endPoint: .bottomTrailing),
-                        in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)) }
             if !list.isEmpty {
                 Button { Haptics.tap(); state.homeRoute = .hours } label: {
                     // Je Objekt eine Zeile mit Bild, Name und Dauer in einer ruhigen Fläche, rechts der Pfeil zum
@@ -235,7 +233,7 @@ struct TodayContainer: View {
                         ForEach(groups) { grp in
                             HStack(spacing: 12) {
                                 SitePhotoBadge(name: grp.name, size: 34)
-                                Text(grp.name).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                                Text(grp.name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                                 Spacer(minLength: 6)
                                 Text(short(grp.minutes)).font(.pt(15, .bold)).monospacedDigit()
                                     .foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
@@ -523,7 +521,7 @@ struct TodayContainer: View {
                 Button { Haptics.tap(); state.noteTarget = .site } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "plus").font(.mark(15, .heavy))
-                        Text(T("Objekt hinzufügen")).font(Typo.small.weight(.bold))
+                        Text(T("Objekt hinzufügen")).font(.pt(15, .bold))
                     }
                     .foregroundStyle(allDone ? Palette.link : Palette.ink).padding(.horizontal, allDone ? 12 : 18).frame(height: 44)
                     .background(allDone ? Color.clear : Palette.fill, in: Capsule())
@@ -539,7 +537,7 @@ struct TodayContainer: View {
                 Button { Haptics.tap(); onPlace() } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "mappin.and.ellipse").font(.mark(15, .bold))
-                        Text(state.activeShift == nil ? T("Ort ändern") : T("Objekt ändern")).font(Typo.small.weight(.bold))
+                        Text(state.activeShift == nil ? T("Ort ändern") : T("Objekt ändern")).font(.pt(15, .bold))
                     }
                     .foregroundStyle(allDone ? Palette.link : Palette.ink).padding(.horizontal, allDone ? 12 : 18).frame(height: 44)
                     .background(allDone ? Color.clear : Palette.fill, in: Capsule())
@@ -591,7 +589,7 @@ struct TodayContainer: View {
                     Text(T("Abgeschlossen")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
                 }
                 Spacer(minLength: 8)
-                Text(span(s)).font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(Palette.ink)
+                Text(span(s)).font(.pt(15, .bold)).monospacedDigit().foregroundStyle(Palette.ink)
                     .lineLimit(1).fixedSize(horizontal: true, vertical: false)
             }
             .padding(.leading, 11).padding(.trailing, 18).padding(.vertical, 10)
@@ -631,7 +629,7 @@ struct TodayContainer: View {
                     } else {
                         // Zeit zuerst, dann die Adresse: so hat der Name die ganze Zeile und wird nicht zu „Praxis Dr…." (23.12.2026).
                         let line = state.site(forEntry: e)?.addressLine ?? ""
-                        (Text(e.timeRange).font(Typo.small.weight(.bold)).monospacedDigit().foregroundColor(Palette.ink)
+                        (Text(e.timeRange).font(.pt(15, .bold)).monospacedDigit().foregroundColor(Palette.ink)
                             + Text(line.isEmpty ? "" : " · " + line).font(Typo.small).foregroundColor(Palette.soft))
                             .lineLimit(1)
                     }
@@ -639,7 +637,7 @@ struct TodayContainer: View {
                 .layoutPriority(1)
                 Spacer(minLength: 8)
                 if st == .done {
-                    Text(e.timeRange).font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(Palette.faint)
+                    Text(e.timeRange).font(.pt(15, .bold)).monospacedDigit().foregroundStyle(Palette.faint)
                         .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                 }
             }
@@ -673,17 +671,17 @@ struct TodayContainer: View {
                 // Ist alles erledigt, sagt es der Kopf selbst: kein zweites „Heute" darunter (Stefan, 23.12.2026).
                 if allDone {
                     // Nur das Datum, klein und ruhig wie „Nächste Schicht": die große Zahl darunter ist die Überschrift.
-                    Text(Fmt.dayLong(Date()).uppercased()).font(.pt(13, .bold)).tracking(0.6).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
+                    dayLine.lineLimit(1).fixedSize()
                 } else {
                     Text(T("Heute")).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
                     // Das Datum bricht nie um (23.12.2026: „Mittwoch, 23." und „Dezember" standen untereinander, weil der Zähler daneben Platz nahm).
-                    Text(Fmt.dayLong(Date())).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
+                    Text(Fmt.dayLong(Date())).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
                 }
             }
             .layoutPriority(1)
             Spacer(minLength: 8)
             if entries.count > 1, !allDone {
-                Text(T("%d von %d erledigt", doneCount, entries.count)).font(Typo.small.weight(.bold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                Text(T("%d von %d erledigt", doneCount, entries.count)).font(.pt(15, .bold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
             }
             Button { Haptics.tap(); state.planAsMonth = true; state.openPlan() } label: {
                 Image(systemName: "calendar").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
@@ -716,5 +714,47 @@ struct DayDoneSheet: View {
         .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 20)
         .pageBackground()
         .onAppear { Haptics.notify(.success) }
+    }
+}
+
+/// Der Haken zeichnet sich einmal, ohne Kreis und ohne Wellen.
+private struct DrawnCheck: View {
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var drawn = false
+    private struct Line: Shape {
+        func path(in r: CGRect) -> Path {
+            var p = Path()
+            p.move(to: CGPoint(x: r.minX, y: r.minY + r.height * 0.55))
+            p.addLine(to: CGPoint(x: r.minX + r.width * 0.36, y: r.maxY))
+            p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
+            return p
+        }
+    }
+    var body: some View {
+        Line().trim(from: 0, to: drawn || still ? 1 : 0)
+            .stroke(style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
+            .onAppear { withAnimation(.easeOut(duration: 0.55).delay(0.65)) { drawn = true } }
+    }
+}
+
+/// Der Markenverlauf der Tageskarte: das Licht wandert ganz langsam, mit „Bewegung reduzieren" steht es.
+private struct DoneGlow: View {
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var on = false
+    var body: some View {
+        ZStack {
+            LinearGradient(stops: [.init(color: Color(hex: 0x0A132A), location: 0), .init(color: Color(hex: 0x2C4A6E), location: 0.5),
+                                   .init(color: Color(hex: 0x5D7A98), location: 1)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            GeometryReader { g in
+                RadialGradient(colors: [Color(hex: 0x7AC3FF).opacity(0.5), Color(hex: 0x7AC3FF).opacity(0)], center: .center, startRadius: 0, endRadius: g.size.width * 0.42)
+                    .frame(width: g.size.width * 0.84, height: g.size.width * 0.84)
+                    .position(x: g.size.width * (on ? 0.95 : 0.45), y: g.size.height * (on ? 0.9 : 1.15))
+            }
+        }
+        .onAppear {
+            guard !still else { return }
+            withAnimation(.easeInOut(duration: 7).repeatForever(autoreverses: true)) { on = true }
+        }
+        .accessibilityHidden(true)
     }
 }

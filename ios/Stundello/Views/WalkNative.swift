@@ -86,7 +86,7 @@ struct WalkNativeView: View {
                 VStack(spacing: 4) {
                     Text(site.isEmpty ? T("Wo gehst du durch?") : site).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
                         .contentTransition(.opacity)
-                    if found { Label(T("Du bist hier"), systemImage: "location.fill").font(Typo.small.weight(.bold)).foregroundStyle(Palette.live) }
+                    if found { Label(T("Du bist hier"), systemImage: "location.fill").font(.pt(15, .bold)).foregroundStyle(Palette.live) }
                 }
                 if state.sites.count > 1 || site.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -95,7 +95,7 @@ struct WalkNativeView: View {
                                 Button { Haptics.select(); withAnimation(.schifta) { site = s.name; found = false } } label: {
                                     HStack(spacing: 9) {
                                         SitePhotoBadge(name: s.name, size: 34)
-                                        Text(s.name).font(Typo.small.weight(.bold)).foregroundStyle(site == s.name ? Palette.startGlyph : Palette.ink)
+                                        Text(s.name).font(.pt(15, .bold)).foregroundStyle(site == s.name ? Palette.startGlyph : Palette.ink)
                                     }
                                     .padding(.leading, 7).padding(.trailing, 16).frame(height: 48).background(site == s.name ? Palette.action : Palette.fill, in: Capsule())
                                 }
@@ -192,7 +192,7 @@ struct WalkLiveView: View {
                         Text(T("Geh los. Mach ein Foto von allem, was auffällt, auch von dem, was gut ist.")).font(Typo.section).foregroundStyle(Palette.soft).multilineTextAlignment(.center).frame(maxWidth: .infinity)
                     }
                     ForEach(walk.entries.reversed()) { e in WalkEntryCard(entry: e).transition(.move(edge: .bottom).combined(with: .opacity)) }
-                    if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                    if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
                 }
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 70).padding(.bottom, 260)
             }
@@ -219,7 +219,7 @@ struct WalkLiveView: View {
                 HStack(spacing: 6) {
                     StatusDot(size: 8)
                     TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                        Text(Fmt.clock(ms: max(0, ctx.date.timeIntervalSince(ISODate.parse(walk.startedAt) ?? ctx.date)) * 1000)).font(Typo.small.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.live)
+                        Text(Fmt.clock(ms: max(0, ctx.date.timeIntervalSince(ISODate.parse(walk.startedAt) ?? ctx.date)) * 1000)).font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.live)
                     }
                 }
             }
@@ -370,7 +370,7 @@ struct WalkReportSheet: View {
                                 HStack(spacing: 8) {
                                     ForEach(people) { p in
                                         Button { Haptics.select(); mail = p.email } label: {
-                                            HStack(spacing: 8) { Avatar(name: p.name ?? p.email, size: 32, email: p.email); Text((p.name ?? p.email).components(separatedBy: " ").first ?? "").font(Typo.small.weight(.bold)) }
+                                            HStack(spacing: 8) { Avatar(name: p.name ?? p.email, size: 32, email: p.email); Text((p.name ?? p.email).components(separatedBy: " ").first ?? "").font(.pt(15, .bold)) }
                                                 .foregroundStyle(mail == p.email ? Palette.startGlyph : Palette.ink).padding(.leading, 6).padding(.trailing, 14).frame(height: 44).background(mail == p.email ? Palette.action : Palette.fill, in: Capsule())
                                         }
                                         .buttonStyle(PressStyle())
@@ -380,7 +380,7 @@ struct WalkReportSheet: View {
                         }
                         TextField(T("E-Mail"), text: $mail).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
                         PrimaryButton(title: T("Senden"), isLoading: busy) { send() }.disabled(!mail.contains("@")).opacity(mail.contains("@") ? 1 : 0.4)
-                        if !sent.isEmpty { Text(sent).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft) }
+                        if !sent.isEmpty { Text(sent).font(.pt(15, .semibold)).foregroundStyle(Palette.soft) }
                     }
                 }
                 if let s = walk.report?.summary {

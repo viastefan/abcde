@@ -146,7 +146,7 @@ struct TimesheetExportSheet: View {
                         Text(hits.count == 0 ? T("Dafür gibt es keine Zeiten.") : hits.count == 1 ? T("1 Schicht, %@", Fmt.duration(ms: hits.ms)) : T("%1$d Schichten, %2$@", hits.count, Fmt.duration(ms: hits.ms)))
                             .font(Typo.strong).foregroundStyle(hits.count == 0 ? Palette.soft : Palette.ink).contentTransition(.numericText())
                     }
-                    if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                    if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
 
                     Button { download() } label: {
                         Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Label(T("Herunterladen"), systemImage: "arrow.down.circle.fill") } }

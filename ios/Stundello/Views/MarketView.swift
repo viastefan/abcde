@@ -538,7 +538,7 @@ struct HelperCard: View {
             if let go {
                 if let a = person.about, !a.isEmpty { Text(a).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
                 if !tags.isEmpty {
-                    WrapRow { ForEach(tags, id: \.self) { t in Text(t).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.ink).padding(.horizontal, 12).frame(minHeight: 34).background(Palette.fill, in: Capsule()) } }
+                    WrapRow { ForEach(tags, id: \.self) { t in Text(t).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).padding(.horizontal, 12).frame(minHeight: 34).background(Palette.fill, in: Capsule()) } }
                 }
                 Button { Haptics.tap(); go() } label: {
                     Text(asked ? T("Angefragt") : T("Anfragen")).font(.pt(17, .heavy)).foregroundStyle(asked ? Palette.ink : Palette.keyGlyph)
@@ -682,7 +682,7 @@ struct GigCard: View {
                 }
                 HStack(spacing: 6) {
                     if gig.bookings == nil {
-                        Text(gig.company.name).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                        Text(gig.company.name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                         if let s = gig.company.stars { StarText(value: s) }
                     }
                     Spacer(minLength: 8)
@@ -709,7 +709,7 @@ struct StarText: View {
     var body: some View {
         HStack(spacing: 3) {
             Image(systemName: "star.fill").font(.mark(13, .bold)).foregroundStyle(Color(hex: 0xE8A31B))
-            Text(String(format: value == value.rounded() ? "%.0f" : "%.1f", value).replacingOccurrences(of: ".", with: ",")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+            Text(String(format: value == value.rounded() ? "%.0f" : "%.1f", value).replacingOccurrences(of: ".", with: ",")).font(.pt(15, .bold)).foregroundStyle(Palette.ink)
         }
     }
 }

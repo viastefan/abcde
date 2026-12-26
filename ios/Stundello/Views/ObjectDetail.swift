@@ -479,7 +479,7 @@ struct ObjectDetailView: View {
             }
             if e.laborComplete == false {
                 Label(T("Bei manchen fehlt der Stundenlohn – Kosten sind zu niedrig."), systemImage: "exclamationmark.triangle.fill")
-                    .font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+                    .font(.pt(15, .bold)).foregroundStyle(Palette.ink)
             }
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
@@ -662,7 +662,7 @@ struct ObjectDetailView: View {
                             .font(Typo.body).foregroundStyle(Palette.ink)
                     }
                     ForEach(Array((c.scope ?? []).enumerated()), id: \.offset) { _, s in
-                        HStack { Text(s.area ?? "").font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink); Spacer(); Text(s.interval ?? "").font(Typo.small.weight(.bold)).foregroundStyle(Palette.live) }
+                        HStack { Text(s.area ?? "").font(.pt(17, .semibold)).foregroundStyle(Palette.ink); Spacer(); Text(s.interval ?? "").font(.pt(15, .bold)).foregroundStyle(Palette.live) }
                     }
                     if let sp = c.special, !sp.isEmpty { Text(sp).font(Typo.small).foregroundStyle(Palette.soft) }
                 }
@@ -798,7 +798,7 @@ struct ObjectDetailView: View {
                 Button { openRoute() } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "location.fill").foregroundStyle(Palette.live)
-                        Text(address).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2)
+                        Text(address).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2)
                         Spacer(minLength: 0)
                         Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                     }
@@ -822,7 +822,7 @@ struct ObjectDetailView: View {
                     Button { openDoc(d) } label: {
                         HStack(spacing: 12) {
                             Image(systemName: SiteFiles.symbol(d.fileName ?? d.title)).foregroundStyle(Palette.ink)
-                            Text(d.title).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                            Text(d.title).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                             Spacer(minLength: 0)
                             Image(systemName: "arrow.up.right").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
                         }

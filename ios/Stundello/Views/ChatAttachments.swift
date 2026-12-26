@@ -302,7 +302,7 @@ struct ChatDraftTray: View {
                         } else {
                             HStack(spacing: 8) {
                                 Image(systemName: ChatFileInfo(id: "", name: f.name, type: f.type).symbol).font(.mark(18, .bold)).foregroundStyle(Palette.live)
-                                Text(f.name).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(2)
+                                Text(f.name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(2)
                             }
                             .padding(.horizontal, 14).frame(height: 72).frame(maxWidth: 190)
                         }

@@ -311,7 +311,7 @@ struct DeviceDetailView: View {
                         }
                     }
                 }
-                if let warn = (d.safety?.isEmpty == false ? d.safety : guide?.safety) { Text(warn).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.danger) }
+                if let warn = (d.safety?.isEmpty == false ? d.safety : guide?.safety) { Text(warn).font(.pt(17, .semibold)).foregroundStyle(Palette.danger) }
             }
         }
         let care = (d.care ?? []).isEmpty ? guide?.care ?? [] : d.care ?? []
@@ -411,7 +411,7 @@ struct DeviceDetailView: View {
             HStack(alignment: .firstTextBaseline) { Text(T("Neu kaufen")).font(Typo.body).foregroundStyle(Palette.soft); Spacer(); Text(span(e.newFrom, e.newTo, e.currency)).font(Typo.strong).foregroundStyle(Palette.ink) }
             if let w = e.why { Text(w).font(Typo.body).foregroundStyle(Palette.ink) }
             Text(T("Schätzung von Nello, %@.", Loan.day(e.at))).font(Typo.small).foregroundStyle(Palette.soft)
-            ForEach(e.sources ?? [], id: \.url) { s in if let u = URL(string: s.url) { Link(s.title, destination: u).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.link) } }
+            ForEach(e.sources ?? [], id: \.url) { s in if let u = URL(string: s.url) { Link(s.title, destination: u).font(.pt(15, .semibold)).foregroundStyle(Palette.link) } }
         }
         .padding(16).background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }

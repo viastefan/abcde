@@ -281,7 +281,7 @@ private struct ProfileContent: View {
             // „Das hier passt nicht": Name, Schild und blasser Platzhalter hingen lose unter der Karte).
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    Text(T("Name")).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
+                    Text(T("Name")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
                     Spacer(minLength: 0)
                     if state.lens != .client, let t = state.company?.company?.mine { TarifTag(tarif: t) }
                 }
@@ -292,8 +292,8 @@ private struct ProfileContent: View {
                         .onSubmit { focus = nil }
                     mark(.name)
                 }
-                if let e = error, e.0 == .name { Text(e.1).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
-                Text(T("Über dich")).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft).padding(.top, 4)
+                if let e = error, e.0 == .name { Text(e.1).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
+                Text(T("Über dich")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).padding(.top, 4)
                 HStack(spacing: 8) {
                     TextField(T("Ein Satz über dich"), text: bind(.about), axis: .vertical).lineLimit(1...3)
                         .font(.pt(17, .medium)).foregroundStyle(Palette.ink)
@@ -399,7 +399,7 @@ private struct ProfileContent: View {
                     .frame(minHeight: 32)
                 mark(field)
             }
-            if let e = error, e.0 == field { Text(e.1).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+            if let e = error, e.0 == field { Text(e.1).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
         }
         .contentShape(Rectangle())
         .onTapGesture { focus = field }
@@ -413,7 +413,7 @@ private struct ProfileContent: View {
                 PhoneField(hint: T("Nummer"), text: bind(field), focus: $focus, field: field) { if focus != field { save(field) } }
                 mark(field)
             }
-            if let e = error, e.0 == field { Text(e.1).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+            if let e = error, e.0 == field { Text(e.1).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
         }
         .id(field)
     }
