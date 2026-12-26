@@ -68,7 +68,7 @@ enum Palette {
     static var action: Color { plain ? Color(hex: 0x7AC3FF) : live }
     /// Senden-Taste in Eingabefeldern (Stefan, 26.12.2026: „Absende-Button ganz einfärben, wenn etwas eingegeben"):
     /// leer bleibt sie still, mit Text wird sie voll in der kräftigen Farbe der App gefüllt.
-    static var send: Color { live }
+    static var send: Color { plain ? Color(light: 0x1F6FD0, dark: 0x7AC3FF) : live }
     static var sendGlyph: Color { Color(light: 0xFFFFFF, dark: 0x0A132A) }
     /// Keine eigene Farbe gewählt: Tasten und Kreise bleiben neutral.
     static var isPlain: Bool { plain }
