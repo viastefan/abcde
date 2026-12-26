@@ -237,6 +237,29 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
             },
         ).task ?: throw ApiException(-1, null)
 
+    /** PATCH /api/tasks { id, action: "finish" | "withdraw" | "seen" } */
+    suspend fun taskAction(taskId: String, action: String): Task =
+        call(
+            TaskResponse.serializer(), "PATCH", "api/tasks",
+            buildJsonObject {
+                put("id", taskId)
+                put("action", action)
+            },
+        ).task ?: throw ApiException(-1, null)
+
+    /** Leitung: mit Sternen abnehmen oder mit Grund zurückgeben. */
+    suspend fun reviewTask(taskId: String, stars: Int?, text: String): Task =
+        call(
+            TaskResponse.serializer(), "PATCH", "api/tasks",
+            buildJsonObject {
+                put("id", taskId)
+                put("action", "review")
+                put("decision", if (stars != null) "ok" else "back")
+                if (stars != null) put("stars", stars)
+                put("text", text)
+            },
+        ).task ?: throw ApiException(-1, null)
+
     // ── Plan, Firma, Objekte ────────────────────────────────────────────
 
     suspend fun schedule(): List<ScheduleEntry> = call(ScheduleResponse.serializer(), "GET", "api/schedule").entries

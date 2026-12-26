@@ -1,5 +1,6 @@
 "use client";
 
+import { TaskHandover } from "@/components/TaskHandover";
 import { mapsDest } from "@/lib/geo";
 import { useRef, useState, type ReactNode } from "react";
 import GoogleMap from "./GoogleMap";
@@ -288,16 +289,7 @@ export default function TaskDetail({
       </div>
 
       {(isMine || isLead) && progress.total > 0 && (
-        task.finishedAt ? (
-          <div className="td-done" role="status" data-new={just || undefined}>
-            <i aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5.5 12.6 4.3 4.3 8.7-9.4" /></svg></i>
-            <span><b>{t(just ? "fin.great" : "fin.title")}</b>{just && !told ? t("fin.saved") : t("fin.sub", { name: first(task.finishedBy || ""), time: fmtTime(task.finishedAt, t, locale) })}</span>
-          </div>
-        ) : (
-          <button type="button" className="td-finish press" disabled={busy} onClick={() => void finish()}>
-            {busy ? t("task.sending") : progress.complete ? t("fin.give") : t("fin.all", { n: progress.total - progress.done })}
-          </button>
-        )
+        <TaskHandover task={task} isLead={isLead} isMine={isMine} open={progress.total - progress.done} busy={busy} fresh={just} told={told} onFinish={finish} send={send} time={(iso) => fmtTime(iso, t, locale)} />
       )}
 
       {/* Offene Probleme: lösbar vom Admin oder von der meldenden Person. */}

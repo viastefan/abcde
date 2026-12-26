@@ -365,4 +365,27 @@
         <item quantity="many">открытых задач</item>
         <item quantity="other">открытой задачи</item>
     </plurals>
+    <string name="task_accepted">Принято</string>
+    <string name="task_waiting">Ждёт приёмки</string>
+    <string name="task_again">Пожалуйста, ещё раз</string>
+    <string name="task_points">+%1$d баллов</string>
+    <string name="task_sent_at">Сдано в %1$s</string>
+    <string name="task_seen_by">%1$s уже видел(а), %2$s</string>
+    <string name="task_arrived">Получено руководством</string>
+    <string name="task_how">Как получилось?</string>
+    <string name="task_feedback">Отзыв, если хочешь</string>
+    <string name="task_accept">Принять</string>
+    <string name="task_not_good">Пока не годится, вернуть</string>
+    <string name="task_take_back">Отозвать</string>
+    <string name="task_give">Сдать</string>
+    <string name="task_all_give">Отметить всё и сдать</string>
+    <string name="task_give_ask">Сдать задачу?</string>
+    <string name="task_take_ask">Отозвать сдачу?</string>
+    <string name="task_take_text">Тогда руководство пока не сможет её принять.</string>
+    <string name="task_give_lead">Все зоны будут готовы, а задача принята.</string>
+    <string name="task_give_text">Все зоны будут готовы. Руководство сразу узнает и примет задачу.</string>
+    <string name="task_missing">Чего не хватает?</string>
+    <string name="task_missing_hint">напр., ещё раз помыть пол в приёмной</string>
+    <string name="task_back">Вернуть</string>
+    <string name="task_stars">%1$d из 5 звёзд</string>
 </resources>

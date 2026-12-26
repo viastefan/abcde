@@ -364,4 +364,27 @@
         <item quantity="many">otwartych zadań</item>
         <item quantity="other">otwartego zadania</item>
     </plurals>
+    <string name="task_accepted">Odebrane</string>
+    <string name="task_waiting">Czeka na odbiór</string>
+    <string name="task_again">Proszę jeszcze raz</string>
+    <string name="task_points">+%1$d pkt</string>
+    <string name="task_sent_at">Oddano o %1$s</string>
+    <string name="task_seen_by">%1$s już widział(a), %2$s</string>
+    <string name="task_arrived">Dotarło do kierownictwa</string>
+    <string name="task_how">Jak wyszło?</string>
+    <string name="task_feedback">Informacja zwrotna, jeśli chcesz</string>
+    <string name="task_accept">Odbierz</string>
+    <string name="task_not_good">Jeszcze nie jest dobrze, zwróć</string>
+    <string name="task_take_back">Cofnij oddanie</string>
+    <string name="task_give">Oddaj</string>
+    <string name="task_all_give">Odhacz wszystko i oddaj</string>
+    <string name="task_give_ask">Oddać zadanie?</string>
+    <string name="task_take_ask">Cofnąć oddanie?</string>
+    <string name="task_take_text">Kierownictwo nie będzie mogło go jeszcze odebrać.</string>
+    <string name="task_give_lead">Wszystkie obszary będą gotowe, a zadanie odebrane.</string>
+    <string name="task_give_text">Wszystkie obszary będą gotowe. Kierownictwo od razu dostanie wiadomość i odbierze zadanie.</string>
+    <string name="task_missing">Czego brakuje?</string>
+    <string name="task_missing_hint">np. jeszcze raz umyć podłogę w poczekalni</string>
+    <string name="task_back">Zwróć</string>
+    <string name="task_stars">%1$d z 5 gwiazdek</string>
 </resources>

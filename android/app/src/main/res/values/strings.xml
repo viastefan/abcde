@@ -361,4 +361,27 @@
         <item quantity="one">offene Aufgabe</item>
         <item quantity="other">offene Aufgaben</item>
     </plurals>
+    <string name="task_accepted">Abgenommen</string>
+    <string name="task_waiting">Wartet auf Abnahme</string>
+    <string name="task_again">Bitte noch einmal</string>
+    <string name="task_points">+%1$d Punkte</string>
+    <string name="task_sent_at">Abgegeben um %1$s</string>
+    <string name="task_seen_by">%1$s hat es gesehen, %2$s</string>
+    <string name="task_arrived">Bei der Leitung angekommen</string>
+    <string name="task_how">Wie ist es geworden?</string>
+    <string name="task_feedback">Rückmeldung, wenn du magst</string>
+    <string name="task_accept">Abnehmen</string>
+    <string name="task_not_good">Noch nicht gut, zurückgeben</string>
+    <string name="task_take_back">Abgabe zurückholen</string>
+    <string name="task_give">Abgeben</string>
+    <string name="task_all_give">Alles abhaken und abgeben</string>
+    <string name="task_give_ask">Aufgabe abgeben?</string>
+    <string name="task_take_ask">Abgabe zurückholen?</string>
+    <string name="task_take_text">Deine Leitung kann sie dann noch nicht abnehmen.</string>
+    <string name="task_give_lead">Alle Bereiche gelten als erledigt und die Aufgabe als abgenommen.</string>
+    <string name="task_give_text">Alle Bereiche gelten als erledigt. Deine Leitung bekommt sofort Bescheid und nimmt sie ab.</string>
+    <string name="task_missing">Was fehlt noch?</string>
+    <string name="task_missing_hint">z. B. Boden im Wartezimmer noch einmal wischen</string>
+    <string name="task_back">Zurückgeben</string>
+    <string name="task_stars">%1$d von 5 Sternen</string>
 </resources>

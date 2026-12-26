@@ -99,6 +99,16 @@ data class TaskArea(
 )
 
 @Serializable
+data class TaskReview(
+    val state: String = "",
+    val at: String = "",
+    val by: String? = null,
+    val stars: Int? = null,
+    val text: String? = null,
+    val points: Int? = null,
+)
+
+@Serializable
 data class Task(
     val id: String = "",
     val companyId: String? = null,
@@ -113,9 +123,20 @@ data class Task(
     val areas: List<TaskArea> = emptyList(),
     val createdAt: String? = null,
     val completedAt: String? = null,
+    /** Abgegeben von der Person; danach nimmt die Leitung ab. */
+    val finishedAt: String? = null,
+    val finishedBy: String? = null,
+    val seenAt: String? = null,
+    val seenBy: String? = null,
+    val review: TaskReview? = null,
 ) {
     val doneCount: Int get() = areas.count { it.done }
     val isComplete: Boolean get() = areas.isNotEmpty() && doneCount == areas.size
+
+    /** Wie taskStage() auf dem Server: wartet, abgenommen, zurückgegeben. */
+    val accepted: Boolean get() = review?.state == "abgenommen"
+    val waiting: Boolean get() = !accepted && finishedAt != null
+    val returned: Boolean get() = !waiting && review?.state == "zurueck"
 }
 
 @Serializable data class TasksResponse(val tasks: List<Task> = emptyList(), val scope: String? = null)

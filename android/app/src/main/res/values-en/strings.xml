@@ -360,4 +360,27 @@
         <item quantity="one">open task</item>
         <item quantity="other">open tasks</item>
     </plurals>
+    <string name="task_accepted">Approved</string>
+    <string name="task_waiting">Awaiting approval</string>
+    <string name="task_again">Please redo</string>
+    <string name="task_points">+%1$d points</string>
+    <string name="task_sent_at">Submitted at %1$s</string>
+    <string name="task_seen_by">%1$s has seen it, %2$s</string>
+    <string name="task_arrived">Received by management</string>
+    <string name="task_how">How did it turn out?</string>
+    <string name="task_feedback">Feedback, if you like</string>
+    <string name="task_accept">Approve</string>
+    <string name="task_not_good">Not good yet, send back</string>
+    <string name="task_take_back">Take back</string>
+    <string name="task_give">Submit</string>
+    <string name="task_all_give">Check all and submit</string>
+    <string name="task_give_ask">Submit task?</string>
+    <string name="task_take_ask">Take it back?</string>
+    <string name="task_take_text">Your manager can’t approve it yet then.</string>
+    <string name="task_give_lead">All areas count as done and the task as approved.</string>
+    <string name="task_give_text">All areas count as done. Your manager is notified right away and approves it.</string>
+    <string name="task_missing">What’s missing?</string>
+    <string name="task_missing_hint">e.g. mop the waiting room floor again</string>
+    <string name="task_back">Send back</string>
+    <string name="task_stars">%1$d of 5 stars</string>
 </resources>

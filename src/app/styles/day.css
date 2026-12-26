@@ -148,7 +148,7 @@
 .tb2-late.is-in + ul { margin-top: 2px; }
 .tb2-done { margin-top: 2px; }
 .tb2-done .tb2-list { margin-top: 0; }
-.tb2-done .tcr-title { text-decoration: line-through; text-decoration-thickness: 1.6px; text-decoration-color: color-mix(in srgb, var(--color-soft) 60%, transparent); }
+.tb2-done .tcr-title { color: var(--color-soft); }
 .tb2-done .is-fresh { animation: tb2-in .5s cubic-bezier(.32,.72,0,1) both; }
 .tb2-done .is-fresh .tcr-box { position: relative; }
 .tb2-done .is-fresh .tcr-box::after { content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; animation: tb2-spark .65s .08s ease-out both; }
