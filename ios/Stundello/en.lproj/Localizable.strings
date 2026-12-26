@@ -2228,3 +2228,5 @@
 "Beendete Rundgänge stehen danach hier als Bericht. Dann kannst du auch einen neuen starten." = "Finished walkthroughs appear here as a report. Then you can start a new one.";
 "Später weitermachen" = "Continue later";
 "Begonnen: %@" = "Started: %@";
+"Std. gearbeitet" = "hrs worked";
+"Min. gearbeitet" = "min worked";

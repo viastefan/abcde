@@ -8,6 +8,8 @@ import MapKit
 /// live. Reihenfolge wie im Web (AGENTS.md).
 struct HomeView: View {
     @EnvironmentObject private var state: AppState
+    /// Steht „2 offene Aufgaben" schon in der Tageskarte, entfällt der Abschnitt darunter.
+    @State private var tasksOnTop = false
     @State private var selectedSite: String?
     @State private var showLocationIntro = false
     @State private var confirmEnd = false
@@ -94,7 +96,8 @@ struct HomeView: View {
                                 onResume: { act("resume") },
                                 onEnd: { Haptics.firm(); confirmEnd = true },
                                 onOpen: { shiftTarget = $0 },
-                                onPlace: { pickSite = true }
+                                onPlace: { pickSite = true },
+                                tasksOnTop: $tasksOnTop
                             )
                             .padding(.horizontal, -10)
                         } else {
@@ -123,7 +126,7 @@ struct HomeView: View {
 
                         // Reihenfolge (Stefan, 15.12.2026): Heute, Aufgaben, Schnellzugriff, Team.
                         // Bringt seinen Abstand selbst mit: ohne Aufgaben bleibt hier keine Lücke.
-                        TasksCard(due: dueTasks, open: openTasks, isLead: isLead, site: selectedSite ?? state.sites.first?.name, shown: selectedSite)
+                        TasksCard(due: dueTasks, open: openTasks, isLead: isLead, site: selectedSite ?? state.sites.first?.name, shown: selectedSite, onTop: tasksOnTop)
                     }
 
                     if state.lens != .client {
@@ -410,9 +413,11 @@ struct TasksCard: View {
     var site: String? = nil
     /// Das Objekt, das die Schicht-Karte gerade zeigt (dort stehen seine Räume schon).
     var shown: String? = nil
+    /// Die offenen Aufgaben stehen schon oben in der Tageskarte (Stefan, 26.12.2026, 08:10): dann hier nicht noch einmal.
+    var onTop = false
     @State private var rooms = 0
     /// Jeder Abschnitt auf „Heute" steht nur da, wenn er etwas zu zeigen hat (Stefan, 16.12.2026).
-    private var visible: Bool { !due.isEmpty || rooms > 0 }
+    private var visible: Bool { (!due.isEmpty && !onTop) || rooms > 0 }
 
     private var allOpen: Int { state.tasks.filter { !$0.isComplete }.count }
     private var done: Int { due.count - open.count }
@@ -449,12 +454,12 @@ struct TasksCard: View {
             }
             // Erledigtes bleibt durchgestrichen am Ende seines Objekts stehen, ohne eigene Überschrift: der Haken sagt es schon (16.12.2026).
             let listed = Array(open.prefix(10)) + Array(due.filter { $0.isComplete }.prefix(5))
-            if !listed.isEmpty {
+            if !onTop, !listed.isEmpty {
                 TaskSiteGroups(tasks: listed) { TaskRowView(task: $0, hideSite: true) }
             }
             // Erst ab einer offenen Aufgabe: „0 Aufgaben ansehen" hilft niemandem.
             // Bis zu zehn stehen direkt hier; der Knopf kommt erst, wenn es mehr gibt, als hier stehen (07:51).
-            if visible && allOpen > min(open.count, 10) {
+            if visible && !onTop && allOpen > min(open.count, 10) {
                 NavigationLink { TasksView(embedded: true) } label: {
                     HStack(spacing: 4) {
                         Text(T("Alle %d Aufgaben ansehen", allOpen))

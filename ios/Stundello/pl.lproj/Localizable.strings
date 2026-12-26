@@ -2030,3 +2030,5 @@
 "Beendete Rundgänge stehen danach hier als Bericht. Dann kannst du auch einen neuen starten." = "Zakończone obchody pojawią się tu jako raport. Potem możesz zacząć nowy.";
 "Später weitermachen" = "Dokończ później";
 "Begonnen: %@" = "Rozpoczęto: %@";
+"Std. gearbeitet" = "godz. pracy";
+"Min. gearbeitet" = "min pracy";

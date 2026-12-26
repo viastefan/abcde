@@ -2030,3 +2030,5 @@
 "Beendete Rundgänge stehen danach hier als Bericht. Dann kannst du auch einen neuen starten." = "Завершённые обходы появятся здесь как отчёт. После этого можно начать новый.";
 "Später weitermachen" = "Продолжить позже";
 "Begonnen: %@" = "Начат: %@";
+"Std. gearbeitet" = "ч отработано";
+"Min. gearbeitet" = "мин отработано";
