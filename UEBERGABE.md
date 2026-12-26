@@ -5,6 +5,12 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 26.12.2026, Nachmittag: Marktplatz-Film, Punktraster weg, Nello-Bilder, Preise (lokal, noch nicht auf main)
+- `/marktplatz` ist ein Scroll-Film: `MarktFilm.tsx` (fünf Szenen auf stehender Leinwand, Beta als drehendes Siegel), `MarktTafeln`, `MarktWand`; Bilder in `public/photos/film/`. Die vier Schritte stehen jetzt im Film statt in Kästen.
+- `src/app/styles/film.css` ist die letzte Datei in globals.css: Kopfzeile oben ohne Linie, alle Punktraster aus, „Ein Tag mit Nello" (`KiTagBild.tsx`), Preisabschnitt.
+- `/preise`: Abschnitt „Abrechnung & App-Zugang" (`PreisZugang.tsx`, de/en/pl/ru); bis 3 (Plus) und 10 (Ultra) Mitarbeiter steht „Fester Preis". Preise selbst unverändert.
+- OFFEN, braucht Stefans Entscheidung: Die Website sagt „Einrichtung 0 €, Garantie 899 €", der Checkout (`billing.ts`) rechnet 899 € (Plus) und 1.499 € (Ultra) als Einrichtung ab. „Nur wer im Einsatz arbeitet" zählt im Code jedes Mitglied mit Rolle Mitarbeiter. iPhone-App nennt stundello.de als Ort zum Tarifwechsel (Apple 3.1.1).
+
 ## 26.12.2026, 14:30 · Website im Farbsystem der App (lokal, nicht gepusht)
 - Neue zentrale Datei `src/app/styles/web-neu.css` (letzte in globals.css): Grund #f7f7f7, weiße Karten, Rand #e4e4e4, innen #f3f3f3/#f5f5f5, Text #141414. Muster (`mu-*`) hell, nirgends mehr dunkle Kästen im hellen Modus außer App-Symbol und Foto-Bändern.
 - Überschriften waren durch `font-variation-settings: "wght" 620` festgenagelt (15 Stellen), jetzt `normal`, Gewicht 500; kleine Texte 500.

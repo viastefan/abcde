@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AvenHoeren from "./AvenHoeren";
+import KiTagBild from "./KiTagBild";
 import Iris from "@/components/Iris";
 import { useT } from "@/lib/i18n/client";
 import { splitLead } from "@/lib/splitLead";
@@ -151,6 +152,7 @@ export function KiTag() {
                 <p className="kt-p">{m.p}</p>
                 <div className="kt-chat">
                   <div className="kt-b"><b>{d.du}</b><p>{m.du}</p></div>
+                  <KiTagBild n={i} lang={lang} />
                   <div className="kt-b kt-b-aven">
                     <b><span aria-hidden><Iris state="idle" size={18} tone="blau" /></span>Nello</b>
                     <p>{m.aven}</p>

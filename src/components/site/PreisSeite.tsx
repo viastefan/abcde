@@ -31,6 +31,7 @@ const TX: Record<string, Record<Lang, string>> = {
   pro: { de: "je Mitarbeiter und Monat", en: "per employee and month", pl: "za pracownika miesięcznie", ru: "за сотрудника в месяц" },
   frei: { de: "kostenlos, für immer", en: "free, forever", pl: "za darmo, na zawsze", ru: "бесплатно, навсегда" },
   bei: { de: "Bei {n} Mitarbeitern", en: "With {n} employees", pl: "Przy {n} pracownikach", ru: "При {n} сотрудниках" },
+  fest: { de: "Fester Preis bis {n} Mitarbeiter", en: "Flat price up to {n} employees", pl: "Stała cena do {n} pracowników", ru: "Твёрдая цена до {n} сотрудников" },
   monat: { de: "im Monat", en: "per month", pl: "miesięcznie", ru: "в месяц" },
   netto: { de: "Alle Preise netto.", en: "All prices excl. VAT.", pl: "Wszystkie ceny netto.", ru: "Все цены без НДС." },
   jahrHin: { de: "jährlich bezahlt", en: "billed yearly", pl: "płatne rocznie", ru: "при оплате за год" },
@@ -80,6 +81,8 @@ export default function PreisSeite() {
     const v = proKopf(id) ?? 0;
     return jahr ? jahresProMonat(v) : v;
   };
+  // Bis zu dieser Teamgröße gilt der Mindestpreis: dann steht er als fester Preis da (Stefan, 26.12.2026).
+  const bisFest = (id: TarifId) => Math.floor(einstieg(id) / (proKopf(id) || Infinity));
   const summe = (id: TarifId) => {
     const v = monatspreis(id, n);
     return jahr ? jahresProMonat(v) : v;
@@ -130,7 +133,7 @@ export default function PreisSeite() {
                   <span>&nbsp;</span>
                 ) : (
                   <>
-                    <span>{tx("bei", { n })}</span>
+                    <span>{n <= bisFest(id) ? tx("fest", { n: bisFest(id) }) : tx("bei", { n })}</span>
                     <b>{euro(summe(id))} <small>{tx("monat")}</small></b>
                   </>
                 )}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
+import PreisZugang from "@/components/site/PreisZugang";
 import PreisSeite from "@/components/site/PreisSeite";
 import { TEAM_PREIS_EUR_PRO_PERSON as TP, ULTRA_PREIS_EUR_PRO_PERSON as UP } from "@/lib/tarif";
 import { getServerT } from "@/lib/i18n/server";
@@ -59,6 +60,7 @@ export default async function PreisePage() {
         />
 
         <PreisSeite />
+        <PreisZugang />
 
         <CtaBand />
         <SiteFooter />

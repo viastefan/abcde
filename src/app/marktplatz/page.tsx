@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
 import MarktBuehne from "@/components/site/MarktBuehne";
 import TeamBand from "@/components/site/TeamBand";
-import Unikat from "@/components/site/Unikat";
-import { SbnFragen, SbnKopf, SbnMehr, faqLd } from "@/components/site/SeitenTeile";
+import MarktFilm, { MarktTafeln, MarktWand } from "@/components/site/MarktFilm";
+import { SbnFragen, SbnMehr, faqLd } from "@/components/site/SeitenTeile";
 import { getServerT } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,8 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Marktplatz (Stefan, 22.12.2026): neu im System der Unterseiten gebaut. Kopf, Radar als Bühne,
- * zwei Seiten als einzelne Kästen, Ablauf in vier Kästen, Team, Fragen. Texte unverändert aus site.mp.*.
+ * Marktplatz als Scroll-Film (Stefan, 26.12.2026): Auftakt und die vier Schritte laufen als Szenen
+ * auf einer stehenden Leinwand (MarktFilm), danach Beispielansicht, zwei Tafeln, Fotowand, Team, Fragen.
  */
 export default async function MarktplatzPage() {
   const { t } = await getServerT();
@@ -27,36 +26,12 @@ export default async function MarktplatzPage() {
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd(fragen)) }} />
         <div className="sbn mpn">
-          <SbnKopf h1={<>{t("site.mp.h")} <span className="mpn-soft">{t("site.mp.hp")}</span></>} text={t("site.mp.p")} marke={t("site.mp.beta")}>
-            <Link href="/register?von=marktplatz" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">{t("site.mp.join")}</Link>
-            <Link href="/demo-start?as=free" className="sbn-link">{t("site.mp.try")}</Link>
-          </SbnKopf>
+          <MarktFilm />
 
           <div id="marktplatz"><MarktBuehne /></div>
 
-          <section className="sbn-sek mpn-zwei">
-            {(["frei", "firma"] as const).map((k) => (
-              <article key={k} className="sbn-karte mpn-seite">
-                <Unikat name={k === "frei" ? "sonne" : "fenster"} size={44} />
-                <h2>{t(`site.mp.${k}.h`)}</h2>
-                <ol>{[1, 2, 3].map((n) => <li key={n}><i aria-hidden>{n}</i><span><b>{t(`site.mp.${k}.${n}`)}</b>{t(`site.mp.${k}.${n}p`)}</span></li>)}</ol>
-                <Link href={k === "frei" ? "/register?von=marktplatz" : "/register?von=marktplatz-betrieb"} className="mpn-cta">{t(`site.mp.${k}.cta`)}<svg width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden><path d="M1 1l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></Link>
-              </article>
-            ))}
-          </section>
-
-          <section className="sbn-sek">
-            <h2>{t("site.mp.ab.h")} <span className="mpn-soft">{t("site.mp.ab.hs")}</span></h2>
-            <div className="sbn-k3 mpn-vier">
-              {[1, 2, 3, 4].map((n) => (
-                <article key={n} className="sbn-karte">
-                  <span className="mpn-zahl" aria-hidden>{n}</span>
-                  <h3>{t(`site.mp.ab.s${n}`)}</h3>
-                  <p>{t(`site.mp.ab.s${n}p`)}</p>
-                </article>
-              ))}
-            </div>
-          </section>
+          <MarktTafeln />
+          <MarktWand />
 
           <TeamBand />
 

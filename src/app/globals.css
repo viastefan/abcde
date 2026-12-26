@@ -24,6 +24,7 @@
 @import "./styles/app-farben.css";
 @import "./styles/tasten.css";
 @import "./styles/web-neu.css";
+@import "./styles/film.css";
 
 /* Darkmode über die Klasse .dark am <html> (Theme-Wahl in den
    Einstellungen: Hell / Dunkel / System — lib/theme.ts). */

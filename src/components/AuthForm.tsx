@@ -603,6 +603,8 @@ export default function AuthForm({
           <LoginMotion />
         </div>
 
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="au-handyfoto" src="/photos/team-buero-neu.webp" alt="" />
         <div className="au-side">
           {/* Handy: Start-Schirm — Marke oben, unten die Wege */}
           <div
