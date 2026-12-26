@@ -11,6 +11,8 @@ const cases: [string, Record<string, unknown>][] = [
   ["In der Praxis Dr. Sommer ist der Schlüssel neu", { sites: [], body: "In der Praxis Dr. Sommer ist der Schlüssel neu." }],
   ["Kerstin kommt heute später", { people: [], body: "Kerstin kommt heute später." }],
   ["Ansage an alle: Morgen ist Glatteis, fahrt vorsichtig. Schick es morgen um 6 raus", { body: "Morgen ist Glatteis, fahrt vorsichtig.", publishDay: "2026-12-27", publishTime: "06:00" }],
+  ["Sag allen in der Praxis: Morgen ist Glatteis, fahrt vorsichtig, wichtig. Schick es morgen um 6 raus", { body: "Morgen ist Glatteis, fahrt vorsichtig.", sites: ["Praxis Dr. Sommer"], important: true, publishTime: "06:00" }],
+  ["Wichtig: Bitte alle Fenster schließen!", { body: "Bitte alle Fenster schließen!", important: true }],
   ["Der Parkplatz ist gesperrt, gilt bis Freitag", { body: "Der Parkplatz ist gesperrt.", until: "2027-01-01" }],
   ["Es gibt einen wichtigen Termin am Montag", { important: false, body: "Es gibt einen wichtigen Termin am Montag." }],
   ["Wann passt euch das Treffen?", { options: [] }],

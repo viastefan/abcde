@@ -27,7 +27,7 @@ export function draftAnnouncement(raw: string, c: Ctx): AnnounceDraft {
 
   // „wichtig" als Angabe, nicht als Teil des Satzes („ein wichtiger Termin" bleibt stehen).
   const flag = /(?:^|[,.;]\s*)(?:(?:das|es) ist\s+)?(?:sehr |ganz )?(?:wichtig|dringend|important|urgent|ważne|pilne|важно|срочно)(?=\s*(?:[:,.!]|$))[:,.!]?/iu;
-  if (flag.test(t)) { out.important = true; t = tidy(t.replace(flag, " ")); }
+  if (flag.test(t)) { out.important = true; t = tidy(t.replace(flag, (m) => (/[.!]$/.test(m) ? ". " : " ")).replace(/([.!?])\s*\./g, "$1")); }
 
   // „Schick es morgen um 7 raus"
   const late = /(?:^|[,.;]\s*|\s+und\s+)(?:(?:bitte\s+)?(?:schick|send|verschick)\w*\s+(?:es|sie|das|die ansage)?\s*([^,.;]{3,40}?)(?:\s+(?:raus|ab|los))?|([^,.;]{3,40}?)\s+(?:rausschicken|verschicken|senden|abschicken))\s*(?=[,.;!]|$)/iu.exec(t);
