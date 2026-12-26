@@ -111,7 +111,6 @@
     <string name="lw_allow">Approve live location</string>
     <string name="day_done">All done</string>
     <string name="day_reported">reported to management</string>
-    <string name="starts_in">Starts in %1$s</string>
     <string name="starts_now">Starts now</string>
     <string name="span_hm">%1$d h %2$d min</string>
     <string name="span_h">%1$d h</string>
@@ -428,4 +427,5 @@
     <string name="count_soon">Shift starts soon</string>
     <string name="count_running">Shift running</string>
     <string name="count_paused">Paused at %1$s</string>
+    <string name="begins_in">Starts in</string>
 </resources>
