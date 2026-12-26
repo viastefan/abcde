@@ -109,7 +109,7 @@ struct TaskSiteGroups<Row: View>: View {
                     if !p.name.isEmpty {
                         HStack(spacing: 9) {
                             SitePhotoBadge(name: p.name, size: 26)
-                            Text(p.name).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                            Text(p.name).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).lineLimit(1)
                             Spacer(minLength: 0)
                         }
                     }
@@ -163,7 +163,7 @@ struct TaskRowView: View {
                         .font(.pt(15, .semibold))
                         .foregroundStyle(done ? Palette.faint : Palette.ink)
                         .strikethrough(done, color: Palette.faint)
-                        .lineLimit(1).minimumScaleFactor(0.88).allowsTightening(true)
+                        .lineLimit(1)
                     if !meta.isEmpty {
                         Text(meta)
                             .font(.pt(14, .medium))

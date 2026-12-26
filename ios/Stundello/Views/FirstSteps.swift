@@ -45,12 +45,12 @@ struct QuickAccessStrip: View {
                             ForEach(rows, id: \.0) { e in
                                 Button { Haptics.tap(); if e.0 == "nachtrag" { correcting = true } else { target = e.0 } } label: {
                                     // Überall dieselbe Schriftgröße (Stefan, 26.12.2026, 07:53).
-                                    HStack(spacing: 8) {
-                                        Image(e.1).resizable().scaledToFit().frame(width: 19, height: 19)
-                                        Text(e.2).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.9)
+                                    HStack(spacing: 7) {
+                                        Image(e.1).resizable().scaledToFit().frame(width: 18, height: 18)
+                                        Text(e.2).font(.pt(15, .semibold)).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(1).allowsTightening(true)
                                             .frame(maxWidth: .infinity, alignment: .leading)
                                     }
-                                    .padding(.horizontal, 11).frame(minHeight: 48)
+                                    .padding(.leading, 11).padding(.trailing, 8).frame(minHeight: 48)
                                     .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                                     .contentShape(Rectangle())
                                 }

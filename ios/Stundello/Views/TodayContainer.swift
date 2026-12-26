@@ -262,9 +262,9 @@ struct TodayContainer: View {
                             // Objektnamen stehen immer in einer Zeile (Regel, Stefan, 26.12.2026, 08:02).
                             HStack(spacing: 9) {
                                 SitePhotoBadge(name: grp.name, size: 32)
-                                Text(grp.name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8).allowsTightening(true)
+                                Text(grp.name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                Text(short(grp.minutes)).font(.pt(15, .bold)).monospacedDigit()
+                                Text(short(grp.minutes)).font(.pt(15, .semibold)).monospacedDigit()
                                     .foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
                                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint.opacity(0.75))
                             }
@@ -299,7 +299,7 @@ struct TodayContainer: View {
                             HStack(spacing: 10) {
                                 Text(c.title).font(.pt(15, .heavy)).monospacedDigit().foregroundStyle(Palette.startGlyph)
                                     .frame(minWidth: 30, minHeight: 30).background(Palette.action, in: Circle())
-                                Text(c.sub).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                                Text(c.sub).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                                 Spacer(minLength: 0)
                                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint.opacity(0.75))
                             }
