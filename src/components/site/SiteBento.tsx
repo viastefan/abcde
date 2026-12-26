@@ -49,10 +49,10 @@ function Stadtplan() {
   const orte: [string, number, number][] = [["praxis-raum-1", 66, 92], ["schule-raum-1", 128, 196], ["hotel-reinigung-1", 555, 92]];
   return (
     <svg className="bt-plan" viewBox="0 0 640 440" preserveAspectRatio="xMinYMid slice" aria-hidden>
-      <rect width="640" height="440" fill="#3f6fae" />
+      <rect width="640" height="440" fill="#4b9bf0" />
       <path d="M-20 330 C90 300 120 380 230 352 S 420 250 660 286 V 470 H -20 Z" fill="#7fa7dc" opacity=".55" />
-      <path d="M196 -10 L330 -10 L300 96 L176 78 Z M470 150 L600 130 L640 230 L500 250 Z" fill="#6f9ad2" opacity=".5" />
-      <g fill="none" stroke="#5f8cc8" strokeLinecap="round">
+      <path d="M196 -10 L330 -10 L300 96 L176 78 Z M470 150 L600 130 L640 230 L500 250 Z" fill="#82baf5" opacity=".5" />
+      <g fill="none" stroke="#71b0f3" strokeLinecap="round">
         <g strokeWidth="15"><path d="M-20 40 L660 128" /><path d="M-20 214 L660 262" /><path d="M20 -20 L104 470" /><path d="M232 -20 L190 470" /><path d="M500 -20 L588 470" /></g>
         <g strokeWidth="6"><path d="M-20 116 L230 146" /><path d="M-20 296 L200 306" /><path d="M150 -20 L128 200" /><path d="M56 250 L212 238" /><path d="M430 60 L470 470" /><path d="M560 -20 L660 60" /><path d="M520 180 L660 190" /><path d="M470 330 L660 350" /><path d="M60 400 L330 420" /></g>
       </g>

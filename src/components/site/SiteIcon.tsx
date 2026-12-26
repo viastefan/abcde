@@ -10,11 +10,11 @@ const Z: Record<string, { t: string; d: string[] }> = {"aufgaben": {"t": "gruen"
 
 /** Verläufe je Ton, gedeckt und aus derselben Familie wie Unikat.tsx. */
 const TON: Record<string, [string, string, string]> = {
-  blau: ["#94afd8", "#3f6fae", "#3d56c4"],
+  blau: ["#9fc9f7", "#4b9bf0", "#3d56c4"],
   stahl: ["#b7b4a7", "#6b8099", "#4a5fae"],
-  gruen: ["#b9c79a", "#6f9a8c", "#33588f"],
+  gruen: ["#b9c79a", "#6f9a8c", "#267edc"],
   violett: ["#c9a7dc", "#7f8fe0", "#4f63b8"],
-  bernstein: ["#f0b89a", "#c59ad6", "#3f6db0"],
+  bernstein: ["#f0b89a", "#c59ad6", "#4c9cf0"],
   rose: ["#f0b89a", "#d58ba6", "#7f8fe0"],
 };
 

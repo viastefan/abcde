@@ -42,7 +42,7 @@ const APP_URL = appBaseUrl();
 const MAIL_LOGO = `${APP_URL || "https://www.stundello.de"}/brand/mail-logo-klar.png`;
 const MAIL_LOGO_DARK = `${APP_URL || "https://www.stundello.de"}/brand/mail-logo-klar-hell.png`;
 /** Farben wie in der App (Stefan, 26.12.2026, 11:21): neutraler Grund, weiße Karte mit Haarlinie, Graublau für Tasten, Tinte für Text. */
-const MAIL_BLUE = "#3f6fae";
+const MAIL_BLUE = "#4b9bf0";
 const MAIL_INK = "#141414";
 
 const FONT =
@@ -216,8 +216,8 @@ function mailSteps(steps: { title: string; mock: string; href?: string }[]): str
   const rows = steps
     .map(
       (st, i) => `<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="m-step" style="background:#f7f7f7;border-radius:16px;"><tr>
-<td width="44" valign="top" style="padding:14px 0 14px 14px;"><div style="width:28px;height:28px;border-radius:14px;background:#3f6fae;color:#ffffff;font-family:${FONT};font-size:14px;font-weight:800;line-height:28px;text-align:center;">${i + 1}</div></td>
-<td style="padding:14px 14px 14px 10px;font-family:${FONT};"><div class="m-h" style="font-size:15px;font-weight:700;color:#141414;line-height:1.35;">${esc(st.title)}</div>${st.href ? `<a href="${esc(st.href)}" style="margin-top:8px;display:inline-block;padding:10px 16px;border-radius:999px;background:#3f6fae;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">${esc(st.mock)}</a>` : `<div style="margin-top:8px;display:inline-block;padding:8px 12px;border-radius:10px;background:#ffffff;font-size:14px;font-weight:700;color:#141414;">${esc(st.mock)}</div>`}</td>
+<td width="44" valign="top" style="padding:14px 0 14px 14px;"><div style="width:28px;height:28px;border-radius:14px;background:#4b9bf0;color:#ffffff;font-family:${FONT};font-size:14px;font-weight:800;line-height:28px;text-align:center;">${i + 1}</div></td>
+<td style="padding:14px 14px 14px 10px;font-family:${FONT};"><div class="m-h" style="font-size:15px;font-weight:700;color:#141414;line-height:1.35;">${esc(st.title)}</div>${st.href ? `<a href="${esc(st.href)}" style="margin-top:8px;display:inline-block;padding:10px 16px;border-radius:999px;background:#4b9bf0;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">${esc(st.mock)}</a>` : `<div style="margin-top:8px;display:inline-block;padding:8px 12px;border-radius:10px;background:#ffffff;font-size:14px;font-weight:700;color:#141414;">${esc(st.mock)}</div>`}</td>
 </tr></table></td></tr>`,
     )
     .join("");

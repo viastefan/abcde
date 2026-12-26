@@ -33,7 +33,7 @@ type View =
 
 const RED = "#e5484d";
 const RED_TINT = "rgba(229,72,77,.14)";
-const LIVE_TINT = "rgba(62, 106, 173,.14)";
+const LIVE_TINT = "rgba(73, 153, 239,.14)";
 
 const NOTE_KINDS: { key: AreaNoteKind; label: string; tone: string }[] = [
   { key: "hinweis", label: "Hinweis", tone: "teal" },

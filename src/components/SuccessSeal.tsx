@@ -6,7 +6,7 @@ export default function SuccessSeal({ size = 72, className = "" }: { size?: numb
   return (
     <span className={`ss ${className}`} style={{ width: size * 1.5, height: size * 1.5 }} aria-hidden>
       <svg className="ss-svg" width={size * 1.1} height={size * 0.85} viewBox="0 0 100 78" overflow="visible">
-        <defs><linearGradient id="ss-g" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="94" y2="72"><stop stopColor="#223a5f" /><stop offset=".5" stopColor="#28456f" /><stop offset="1" stopColor="#4b9bf0" /></linearGradient></defs>
+        <defs><linearGradient id="ss-g" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="94" y2="72"><stop stopColor="#1b4a7d" /><stop offset=".5" stopColor="#1f5ea3" /><stop offset="1" stopColor="#4b9bf0" /></linearGradient></defs>
         <path className="ss-cline" d="M9 43 C18 50 27 60 36 70 C52 46 70 26 92 8" fill="none" stroke="url(#ss-g)" strokeWidth="9.5" strokeLinecap="round" strokeLinejoin="round" pathLength={1} />
       </svg>
     </span>
