@@ -15,6 +15,14 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - **Nello ohne KI:** Ohne `ANTHROPIC_API_KEY` (Vercel) oder eigenen Schlüssel unter „KI verbinden" arbeitet Nello mit festen Regeln. Den Schlüssel trägt nur Stefan ein.
 - Offen in der Web-App: Abschnitts-Überschriften sind dort noch groß und schwarz, Kacheln im Schnellzugriff ohne Farbe.
 
+## Stand 26.12.2026, nach 14:30 Uhr (Ideen aus beui.dev und orb-ui.com)
+
+- Beide sind React-Bibliotheken (MIT). Übernommen ist nur die Idee, gebaut in SwiftUI, kein kopierter Code.
+- iPhone „Zeiten freigeben": Kartenstapel (`Design/SwipeDeck.swift`), nach rechts freigeben, nach links zurückschicken, dieselben Wege als Tasten. Vier Sekunden „Rückgängig", danach geht es an den Server, beim Verlassen sofort. Auffälliges liegt oben. „Alle als Liste zeigen" bringt die bisherige Ansicht.
+- iPhone Nello spricht und hört: `Design/VoiceCloud.swift` hinter der Punktkugel, folgt der Lautstärke. Hellblau hören, violett nachdenken, türkis antworten, grau Pause.
+- Objektbild zeigt beim Laden die Farbe des Objekts statt Grau.
+- Offen: Stapel für Web und Android (Android öffnet dafür die Webseite).
+
 ## Stand 26.12.2026, 14:30 Uhr
 
 - Neu: Avatar-Studio (iPhone, Web, Android), Ansagen mit Nello (Server, iPhone, Android; im Web noch das alte einfache Feld), Einsatz planen neu (iPhone),

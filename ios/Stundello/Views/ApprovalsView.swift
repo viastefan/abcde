@@ -127,7 +127,7 @@ struct ApprovalsView: View {
             }
             .padding(20).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).background(Palette.surface)
         }
-        .frame(height: 340).clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .frame(height: stack.prefix(3).contains { $0.hints.count + ($0.note == nil ? 0 : 1) > 1 } ? 350 : 278).clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
         .overlay { RoundedRectangle(cornerRadius: 32, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }
     }
 

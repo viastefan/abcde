@@ -26,6 +26,8 @@ struct SwipeDeck<Item: Identifiable, Face: View>: View {
                 let pull = min(1, abs(drag.width) / 220), depth = i == 0 ? 0 : max(0, Double(i) - pull)
                 card(item)
                     .overlay(alignment: drag.width > 0 ? .topLeading : .topTrailing) { if i == 0 { mark } }
+                    // Die Karten dahinter sind etwas dunkler, im Dunkeln etwas heller: so bleibt der Stapel zu erkennen.
+                    .overlay { RoundedRectangle(cornerRadius: 32, style: .continuous).fill(Color(light: 0x16263B, dark: 0xFFFFFF).opacity(0.045 * depth)).allowsHitTesting(false) }
                     .scaleEffect(1 - 0.05 * depth, anchor: .bottom)
                     .offset(y: 13 * depth)
                     .offset(x: i == 0 ? drag.width : 0, y: i == 0 ? drag.height * 0.25 : 0)
