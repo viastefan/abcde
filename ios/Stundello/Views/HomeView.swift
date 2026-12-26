@@ -420,25 +420,27 @@ struct TasksCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
-            if visible {
-                VStack(alignment: .leading, spacing: 4) {
-                    // Die Zahl der offenen Aufgaben steht live daneben, wie bei „Objekte" (Stefan, 26.12.2026, 07:51).
-                    HStack {
-                        Text(T("Aufgaben")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
-                        if !open.isEmpty {
-                            Text("\(open.count)").font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.faint)
-                                .contentTransition(.numericText())
+            // Überschrift und Räume-Streifen in einem Block: ist der Streifen leer, bleibt kein zweiter Abstand,
+            // also genau so viel Luft wie unter „Schnellzugriff" (Stefan, 26.12.2026, 07:54).
+            VStack(alignment: .leading, spacing: rooms == 0 ? 0 : Metrics.headingGap) {
+                if visible {
+                    VStack(alignment: .leading, spacing: 4) {
+                        // Die Zahl der offenen Aufgaben steht live daneben, wie bei „Objekte" (Stefan, 26.12.2026, 07:51).
+                        HStack {
+                            Text(T("Aufgaben")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                            if !open.isEmpty {
+                                Text("\(open.count)").font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.faint)
+                                    .contentTransition(.numericText())
+                            }
+                        }
+                        if open.isEmpty && !due.isEmpty {
+                            Text(T("Alles erledigt.")).font(Typo.body).foregroundStyle(Palette.soft)
                         }
                     }
-                    if open.isEmpty && !due.isEmpty {
-                        Text(T("Alles erledigt.")).font(Typo.body).foregroundStyle(Palette.soft)
-                    }
                 }
+                // Vor dem Start stehen die Räume des gezeigten Objekts in der Schicht-Karte; hier dann nur die der anderen.
+                RoomsTodayStrip(count: $rooms, at: state.activeShift == nil && shown != nil ? nil : site, hide: state.activeShift == nil ? shown : nil)
             }
-            // Vor dem Start stehen die Räume des gezeigten Objekts in der Schicht-Karte; hier dann nur die der anderen.
-            RoomsTodayStrip(count: $rooms, at: state.activeShift == nil && shown != nil ? nil : site, hide: state.activeShift == nil ? shown : nil)
-                // Ohne Räume nimmt der leere Streifen keinen zweiten Abstand: gleicher Abstand wie unter „Schnellzugriff" (07:50).
-                .padding(.top, rooms == 0 ? -Metrics.headingGap : 0)
             ForEach(open.prefix(10)) { task in
                 TaskRowView(task: task)
                     .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .bottom).combined(with: .opacity)))

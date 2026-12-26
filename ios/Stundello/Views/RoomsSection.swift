@@ -828,7 +828,6 @@ struct RoomsTodayStrip: View {
                 .padding(.horizontal, -Metrics.pagePadding)
             }
         }
-        .padding(.bottom, list.isEmpty ? -Metrics.headingGap : 0)
         .task(id: "\(at ?? "")|\(hide ?? "")|\(state.activeShift?.id ?? "")") { await load() }
         .sheet(item: $open, onDismiss: { Task { await load() } }) { p in
             ScrollView { RoomsSection(site: p.id).padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32) }
