@@ -189,9 +189,30 @@ struct TaskDetailView: View {
                     .padding(.horizontal, 12).padding(.vertical, 6).background(Palette.live, in: Capsule())
             }
             Text(task.title ?? T("Aufgabe")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
-            if let site = task.siteName, !site.isEmpty { Text(site).font(Typo.body).foregroundStyle(Palette.soft) }
+            if let site = task.siteName, !site.isEmpty { siteCard(site) }
             if let note = task.note, !note.isEmpty { Text(note).font(Typo.body).foregroundStyle(Palette.soft) }
         }
+    }
+
+    /// Zu welchem Objekt die Aufgabe gehört: Bild, Name und Adresse, ein Tipp öffnet es (Stefan, 26.12.2026, 08:00).
+    @ViewBuilder private func siteCard(_ name: String) -> some View {
+        let site = state.sites.first { $0.name.lowercased() == name.lowercased() }
+        let card = HStack(spacing: 12) {
+            SitePhotoBadge(name: name, size: 46)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(name).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                if let line = site?.addressLine { Text(line).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .contentShape(Rectangle())
+        .padding(.top, 8)
+        if let site {
+            NavigationLink { ObjectDetailView(row: ObjectRow(id: site.id, name: site.name, city: site.city, address: site.addressLine)) } label: { card }
+                .buttonStyle(PressStyle())
+        } else { card }
     }
 
     private func areaCard(_ task: SchiftaTask, _ area: TaskArea) -> some View {

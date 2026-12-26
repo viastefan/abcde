@@ -668,25 +668,32 @@ struct ProjectMenu: View {
 }
 
 
+/// Leiste unten schmal oder normal. Eigener kleiner Speicher (26.12.2026): Lag das im AppState, zeichnete jeder
+/// Richtungswechsel beim Scrollen die ganze App neu, und das Scrollen hakte. Jetzt hört nur die Leiste zu.
+final class BarState: ObservableObject {
+    static let shared = BarState()
+    @Published var compact = false
+}
+
 /// Inhalt läuft oben unter Statusleiste/Kopf und unten unter die Leiste durch;
 /// die Ränder blenden weich aus (Liquid Glass ab iOS 26).
 struct SoftScrollEdges: ViewModifier {
     /// Ganz oben liegt NIE etwas über der Überschrift, erst beim Scrollen.
     @State private var scrolled = false
-    @EnvironmentObject private var state: AppState
-    /// Letzter Stand der Liste, um die Richtung zu erkennen (für die Leiste unten).
-    @State private var lastY: CGFloat = 0
+    /// Letzter Stand der Liste, um die Richtung zu erkennen (für die Leiste unten). Nur ein Merker, zeichnet nichts neu.
+    private final class Mark { var y: CGFloat = 0 }
+    @State private var last = Mark()
 
     func body(content: Content) -> some View {
         edges(content)
             .onScrollGeometryChange(for: CGFloat.self) { g in
                 (g.contentOffset.y + g.contentInsets.top).rounded()
             } action: { _, y in
-                let delta = y - lastY
+                let delta = y - last.y
                 guard abs(delta) >= 8 || y < 12 else { return }
-                lastY = y
+                last.y = y
                 let compact = y >= 12 && delta > 0
-                if compact != state.barCompact { state.barCompact = compact }
+                if compact != BarState.shared.compact { BarState.shared.compact = compact }
             }
             .onScrollGeometryChange(for: Bool.self) { g in
                 g.contentOffset.y + g.contentInsets.top > 4
