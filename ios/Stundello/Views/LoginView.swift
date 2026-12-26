@@ -45,29 +45,27 @@ struct LoginView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    // Das S begleitet die Anmeldung und malt sich neu, solange etwas lädt.
-                    Group {
-                        if loading { LogoLoader(height: 58) } else { LogoMark(height: 58) }
-                    }
-                    .frame(height: 62)
-                    .padding(.bottom, 6)
+                    // Das S liegt wie auf dem ersten Bildschirm im Grund; solange etwas lädt, wandert ein Licht darüber.
+                    SunkIcon(name: "logo", size: 54, sweep: loading).id(loading).frame(width: 42, alignment: .leading)
+                    .padding(.bottom, 4)
                     if step == .email {
                         (Text(T("Mit E-Mail anmelden") + ". ").foregroundStyle(Palette.ink)
                             + Text(T("Wir schicken dir einen Code, ganz ohne Passwort.")).foregroundStyle(Palette.soft))
-                            .font(.pt(34, .heavy))
-                            .tracking(-1.1)
+                            // Genau so groß wie die Begrüßung auf „Heute" (Stefan, 26.12.2026, 12:42).
+                            .font(.pt(29, .heavy))
+                            .tracking(-0.9)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         // Kurze Überschrift, die Adresse steht klein und ganz in einer Zeile (Stefan, 17.12.2026, 21:45 Uhr).
                         VStack(alignment: .leading, spacing: 10) {
-                            Text(T("Code eingeben."))
-                                .font(.pt(38, .heavy)).tracking(-1.2).foregroundStyle(Palette.ink)
+                            Text(T("Code eingeben"))
+                                .font(.pt(29, .heavy)).tracking(-0.9).foregroundStyle(Palette.ink)
                             Text(T("Wir haben dir einen 6-stelligen Code geschickt an"))
-                                .font(.pt(18, .medium)).foregroundStyle(Palette.soft)
+                                .font(Typo.body).foregroundStyle(Palette.soft)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(cleanEmail)
-                                .font(.pt(19, .bold)).foregroundStyle(Palette.ink)
-                                .lineLimit(1).minimumScaleFactor(0.92)
+                                .font(Typo.strong).foregroundStyle(Palette.ink)
+                                .lineLimit(1).minimumScaleFactor(0.8)
                         }
                     }
 
@@ -175,7 +173,7 @@ struct LoginView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollContentBackground(.hidden)
-            .background(Palette.page.ignoresSafeArea())
+            .containerBackground(.clear, for: .navigation)
             .toolbar {
                 HeadItem(.topBarTrailing) {
                     Button {

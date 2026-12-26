@@ -13,14 +13,14 @@ struct OnboardingView: View {
     private var steps: [Step] {
         state.lens == .admin
         ? [
-            Step(symbol: "i3d-team", title: T("Dein Team live"), text: T("Sieh, wer gerade wo arbeitet – mit Karte, Fotos und Objekt.")),
-            Step(symbol: "i3d-kalender", title: T("Planen mit Überblick"), text: T("Einsätze im Kalender einplanen, Überschneidungen werden markiert.")),
-            Step(symbol: "BrandMark", title: T("KI verbinden"), text: T("Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Stundello.")),
+            Step(symbol: "team", title: T("Dein Team live"), text: T("Du siehst, wer gerade wo arbeitet.")),
+            Step(symbol: "kalender", title: T("Planen mit Überblick"), text: T("Einsätze eintragen, Überschneidungen fallen sofort auf.")),
+            Step(symbol: "nello", title: T("KI verbinden"), text: T("Claude, ChatGPT oder Gemini planen für dich mit.")),
         ]
         : [
-            Step(symbol: "i3d-uhr", title: T("Schicht starten"), text: T("Ein Tipp startet die Zeit. Pause und Ende gehen genauso schnell.")),
-            Step(symbol: "i3d-aufgaben", title: T("Aufgaben abhaken"), text: T("Alles, was heute zu tun ist, steht auf einen Blick da.")),
-            Step(symbol: "i3d-chat", title: T("Team und Plan"), text: T("Nächste Schichten, Adresse, Route und Chat – alles an einem Ort.")),
+            Step(symbol: "uhr", title: T("Schicht starten"), text: T("Ein Tipp startet die Zeit, Pause und Ende genauso.")),
+            Step(symbol: "aufgaben", title: T("Aufgaben abhaken"), text: T("Was heute zu tun ist, steht auf einen Blick da.")),
+            Step(symbol: "chat", title: T("Team und Plan"), text: T("Schichten, Adressen und Chat an einem Ort.")),
         ]
     }
 
@@ -40,7 +40,7 @@ struct OnboardingView: View {
             .tabViewStyle(.page(indexDisplayMode: .never))
             HStack(spacing: 7) {
                 ForEach(0...last, id: \.self) { i in
-                    Capsule().fill(i == page ? Palette.action : Palette.fill).frame(width: i == page ? 22 : 8, height: 8)
+                    Capsule().fill(i == page ? Palette.ink : Palette.ink.opacity(0.22)).frame(width: i == page ? 24 : 8, height: 8)
                 }
             }
             .padding(.bottom, 18)
@@ -54,11 +54,11 @@ struct OnboardingView: View {
             .buttonStyle(PressStyle())
             .padding(.horizontal, Metrics.pagePadding)
             if page < last {
-                Button(T("Überspringen")) { onFinish() }
-                    .font(Typo.strong).foregroundStyle(Palette.soft).padding(.vertical, 14)
-            } else { Color.clear.frame(height: 50) }
+                Button { onFinish() } label: { Text(T("Überspringen")).font(.pt(17, .medium)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle()) }
+                    .padding(.top, 12)
+            } else { Color.clear.frame(height: 60) }
         }
-        .padding(.bottom, 10)
+        .padding(.bottom, 2)
         .pageBackground()
         .onChange(of: page) { _, _ in Haptics.select() }
         .sheet(item: $importFrom) { s in
@@ -67,76 +67,50 @@ struct OnboardingView: View {
         }
     }
 
-    private func themeCard(_ theme: AppTheme, dark: Bool) -> some View {
-        let selected = state.theme == theme
-        return Button { withAnimation(.schifta) { state.setTheme(theme) } } label: {
-            VStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Capsule().fill(dark ? Color(hex: 0xC3CADB) : Color(hex: 0x0A132A)).frame(width: 70, height: 10)
-                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(dark ? Color(hex: 0x131B2E) : .white).frame(height: 44)
-                        .overlay(alignment: .leading) { Capsule().fill(dark ? Color(hex: 0x8A93A8) : Color(hex: 0x8A93A8)).frame(width: 60, height: 8).padding(.leading, 12) }
-                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(dark ? Color(hex: 0x131B2E) : .white).frame(height: 30)
-                        .overlay(alignment: .leading) { Capsule().fill(Palette.live).frame(width: 40, height: 8).padding(.leading, 12) }
-                    Spacer(minLength: 0)
-                }
-                .padding(14).frame(height: 190)
-                .background(dark ? Color(hex: 0x070D1D) : Color(hex: 0xEDEDED), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-                Text(theme.label).font(Typo.strong).foregroundStyle(Palette.ink)
-            }
-            .padding(10)
-            .cardGround(26)
-            .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(selected ? Palette.live : Color.clear, lineWidth: 3))
-        }
-        .buttonStyle(PressStyle())
-    }
-
     private var themePage: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 0) {
             Spacer(minLength: 8)
-            LogoLoader(height: 84, once: true)
-                .padding(.bottom, 4)
-            Text(T("Hell oder dunkel?")).font(.pt(32, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
-            Text(T("Such dir aus, wie Stundello für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern."))
-                .font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center).padding(.horizontal, 28)
-            HStack(spacing: 14) {
-                themeCard(.light, dark: false)
-                themeCard(.dark, dark: true)
+            SunkIcon(name: "logo", size: 118, sweep: true, active: page == 0)
+            headline(T("Hell oder dunkel?"), T("Du kannst es jederzeit ändern.")).padding(.top, 34)
+            HStack(spacing: 10) {
+                ForEach([AppTheme.light, .dark, .system], id: \.self) { t in ThemeTile(theme: t, on: state.theme == t) { state.setTheme(t) } }
             }
-            .padding(.horizontal, Metrics.pagePadding)
-            Button { withAnimation(.schifta) { state.setTheme(.system) } } label: {
-                Text(T("Wie mein Gerät")).font(Typo.strong).foregroundStyle(state.theme == .system ? Palette.startGlyph : Palette.ink)
-                    .padding(.horizontal, 22).padding(.vertical, 12)
-                    .background(state.theme == .system ? Palette.action : Palette.fill, in: Capsule())
-            }
-            .buttonStyle(PressStyle())
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 34)
             Spacer(minLength: 10)
         }
     }
 
     private func stepPage(_ step: Step, active: Bool) -> some View {
-        VStack(spacing: 34) {
+        VStack(spacing: 38) {
             Spacer()
-            Zeichen(name: step.symbol, size: 148, active: active)
+            // Zeichen grau in den Grund eingelassen, ein Licht wandert darüber; bei der KI bewegen sich die Punkte von Nello
+            // (Stefan, 26.12.2026, 12:46: „Icons oben 3D eingebettet, grau, animiert. Punkte animieren").
+            if step.symbol == "nello" { AvenIris(size: 132, mood: active ? .speaking : .idle, morphs: true).frame(width: 150, height: 150) }
+            else { SunkIcon(name: step.symbol, size: 150, sweep: true, active: active) }
             headline(step.title, step.text)
             Spacer()
         }
     }
 
-    /// Überschrift „fett + grau im selben Satz" wie überall.
+    /// Zwei Zeilen, zwei Stufen: groß in Tinte, worum es geht, darunter im Grau der App der Satz dazu. So bricht nichts mehr mitten
+    /// im Gedanken um.
     private func headline(_ strong: String, _ soft: String) -> some View {
-        (Text(strong + (strong.hasSuffix("?") ? " " : ". ")).foregroundStyle(Palette.ink) + Text(soft).foregroundStyle(Palette.soft))
-            .font(.pt(26, .heavy)).tracking(-0.6)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 28)
+        VStack(spacing: 6) {
+            Text(strong).font(.pt(29, .heavy)).tracking(-0.9).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.85)
+            Text(soft).font(.pt(19, .medium)).tracking(-0.2).foregroundStyle(Palette.soft)
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 32)
+        .accessibilityElement(children: .combine)
     }
 
     private var importPage: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: 0) {
             Spacer(minLength: 8)
-            Zeichen(name: "i3d-dokumente", size: 104, active: page == 1)
-            headline(T("Nutzt du schon eine andere App?"), T("Dann nehmen wir deine Daten einfach mit."))
-            ImportSourceGrid { importFrom = $0 }.padding(.horizontal, Metrics.pagePadding)
+            SunkIcon(name: "dokumente", size: 112, sweep: true, active: page == 2)
+            headline(T("Schon eine andere App?"), T("Wir nehmen deine Daten einfach mit.")).padding(.top, 26)
+            ImportSourceGrid { importFrom = $0 }.padding(.horizontal, Metrics.pagePadding).padding(.top, 26)
             Spacer(minLength: 8)
         }
     }
@@ -144,9 +118,9 @@ struct OnboardingView: View {
     /// Erinnerungen gleich am Anfang einstellen.
     private var reminderPage: some View {
         ScrollView {
-            VStack(spacing: 22) {
-                Zeichen(name: "i3d-glocke", size: 96, active: page == last)
-                headline(T("Erinnerungen"), T("Schicht, Pause und offene Aufgaben, nur wenn es wirklich zählt."))
+            VStack(spacing: 24) {
+                SunkIcon(name: "glocke", size: 104, sweep: true, active: page == last)
+                headline(T("Erinnerungen"), T("Nur, wenn es wirklich zählt."))
                 ReminderSettings().padding(.horizontal, Metrics.pagePadding)
             }
             .padding(.top, 48).padding(.bottom, 36)

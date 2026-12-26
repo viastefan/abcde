@@ -72,13 +72,32 @@ struct ConnectorsNativeView: View {
         .pageTitle(T("KI verbinden"))
         .task { await load() }
         .refreshable { await load() }
-        .confirmationDialog(T("Zugang widerrufen?"), isPresented: Binding(get: { revoking != nil }, set: { if !$0 { revoking = nil } }), titleVisibility: .visible) {
-            if let t = revoking { Button(T("Widerrufen"), role: .destructive) { Task { await revoke(t.id) } } }
-            Button(T("Abbrechen"), role: .cancel) {}
-        } message: { Text(T("Die KI kommt danach nicht mehr an eure Daten.")) }
-        .confirmationDialog(T("Schlüssel löschen?"), isPresented: $dropKey, titleVisibility: .visible) {
-            Button(T("Löschen"), role: .destructive) { Task { await removeKey() } }
-            Button(T("Abbrechen"), role: .cancel) {}
+        .sheet(item: $open) { f in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Text(title(f)).sheetTitle()
+                    Group {
+                        switch f {
+                        case .prompt: promptBody
+                        case .entries: KiWishes(onlySetting: true)
+                        case .access: tokensBody
+                        case .key: byokBody
+                        case .done: activityBody
+                        }
+                    }
+                    if let error { Text(error).font(Typo.small).foregroundStyle(Palette.danger) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 24).padding(.top, 26).padding(.bottom, 32)
+            }
+            .sheetGround().presentationDetents([.medium, .large]).schiftaSheet()
+            .confirmationDialog(T("Zugang widerrufen?"), isPresented: Binding(get: { revoking != nil }, set: { if !$0 { revoking = nil } }), titleVisibility: .visible) {
+                if let t = revoking { Button(T("Widerrufen"), role: .destructive) { Task { await revoke(t.id) } } }
+                Button(T("Abbrechen"), role: .cancel) {}
+            } message: { Text(T("Die KI kommt danach nicht mehr an eure Daten.")) }
+            .confirmationDialog(T("Schlüssel löschen?"), isPresented: $dropKey, titleVisibility: .visible) {
+                Button(T("Löschen"), role: .destructive) { Task { await removeKey() } }
+                Button(T("Abbrechen"), role: .cancel) {}
+            }
         }
     }
 
@@ -136,44 +155,40 @@ struct ConnectorsNativeView: View {
 
     // MARK: Bei Bedarf
 
-    private enum Fold: String { case prompt, entries, access, key, done }
+    private enum Fold: String, Identifiable { case prompt, entries, access, key, done; var id: String { rawValue } }
     @State private var open: Fold?
 
+    /// Fünf Kacheln statt fünf aufklappender Zeilen (Stefan, 26.12.2026, 12:39): nichts springt mehr, nichts wird abgeschnitten, jedes Thema
+    /// hat sein eigenes Fenster.
     private var more: some View {
-        VStack(spacing: 0) {
-            fold(.prompt, "i3d-zauber", T("Master-Prompt"), T("Einmal in ein neues Gespräch einfügen")) { promptBody }
-            fold(.entries, "i3d-freigabe", T("Was deine KI einträgt"), T("Sofort oder erst nach deiner Freigabe")) { KiWishes(onlySetting: true) }
-            fold(.access, "i3d-schluessel", T("Zugänge"), tokenLine) { tokensBody }
-            fold(.key, "i3d-vertrag", T("Eigener KI-Schlüssel"), aiModeText) { byokBody }
-            fold(.done, "i3d-uhr", T("Was die KI zuletzt getan hat"), activity.first?.title ?? T("Noch keine Meldungen.")) { activityBody }
+        VStack(spacing: 10) {
+            UnevenPair(wide: 0.56, height: 116) {
+                SunkTile(title: T("Master-Prompt"), icon: "zauber", tone: Spark.violet, sub: T("Einmal einfügen")) { open = .prompt }
+                SunkTile(title: T("Einträge"), icon: "freigabe", tone: Spark.teal, sub: T("Wann sie gelten")) { open = .entries }
+            }
+            UnevenPair(wide: 0.44, height: 116) {
+                SunkTile(title: T("Zugänge"), icon: "schluessel", tone: Spark.amber, sub: tokenLine) { open = .access }
+                SunkTile(title: T("Eigener Schlüssel"), icon: "vertrag", tone: Spark.blue, sub: aiModeText) { open = .key }
+            }
+            UnevenPair(wide: 1, height: 96) {
+                SunkTile(title: T("Zuletzt gemacht"), icon: "uhr", tone: Spark.pink, sub: activity.first?.title ?? T("Noch keine Meldungen.")) { open = .done }
+            }
         }
-        .padding(.vertical, 6)
-        .cardGround(28)
+    }
+
+    private func title(_ f: Fold) -> String {
+        switch f {
+        case .prompt: return T("Master-Prompt")
+        case .entries: return T("Was deine KI einträgt")
+        case .access: return T("Zugänge")
+        case .key: return T("Eigener KI-Schlüssel")
+        case .done: return T("Was die KI zuletzt getan hat")
+        }
     }
 
     private var tokenLine: String {
         let n = (data?.tokens ?? []).filter { $0.active != false }.count
         return n == 0 ? T("Noch keiner") : n == 1 ? T("1 aktiv") : T("%d aktiv", n)
-    }
-
-    private func fold<C: View>(_ id: Fold, _ icon: String, _ title: String, _ sub: String, @ViewBuilder _ content: () -> C) -> some View {
-        let on = open == id
-        return VStack(alignment: .leading, spacing: 0) {
-            Button { Haptics.tap(); withAnimation(.schifta) { open = on ? nil : id } } label: {
-                HStack(spacing: 12) {
-                    Image(icon).resizable().scaledToFit().frame(width: 30, height: 30)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(title).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                        Text(sub).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
-                    }
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint.opacity(0.75)).rotationEffect(.degrees(on ? 180 : 0))
-                }
-                .padding(.horizontal, 18).padding(.vertical, 11).contentShape(Rectangle())
-            }
-            .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
-            if on { content().padding(.horizontal, 18).padding(.top, 4).padding(.bottom, 16).frame(maxWidth: .infinity, alignment: .leading).transition(.opacity) }
-        }
     }
 
     private func copy(_ text: String, key: String) {
@@ -185,8 +200,8 @@ struct ConnectorsNativeView: View {
     private func pill(_ title: String, key: String, text: String) -> some View {
         Button { copy(text, key: key) } label: {
             Label(copied == key ? T("Kopiert") : title, systemImage: copied == key ? "checkmark" : "doc.on.doc")
-                .font(Typo.strong).foregroundStyle(Palette.ink)
-                .padding(.horizontal, 18).frame(minHeight: 48)
+                .font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                .padding(.horizontal, 18).frame(minHeight: 46)
                 .background(Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle())
@@ -244,8 +259,8 @@ struct ConnectorsNativeView: View {
                 HStack(spacing: 10) {
                     if let prompt = data?.masterPrompt { pill(T("Prompt kopieren"), key: "prompt", text: prompt) }
                     Button { withAnimation(.schifta) { showPrompt.toggle() } } label: {
-                        Text(showPrompt ? T("Ausblenden") : T("Ansehen")).font(Typo.strong).foregroundStyle(Palette.ink)
-                            .padding(.horizontal, 18).frame(minHeight: 48)
+                        Text(showPrompt ? T("Ausblenden") : T("Ansehen")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                            .padding(.horizontal, 18).frame(minHeight: 46)
                             .background(Palette.fill, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
@@ -356,7 +371,8 @@ struct KiWishes: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(onlySetting ? [] : wishes) { w in card(w).transition(.asymmetric(insertion: .opacity, removal: .scale(scale: 0.96).combined(with: .opacity))) }
-            if !onlyWaiting, loaded { setting }
+            // Steht sofort da, damit das Fenster nicht erst leer aufgeht.
+            if !onlyWaiting { setting.opacity(loaded ? 1 : 0.5).disabled(!loaded) }
             if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
         }
         .padding(.bottom, onlyWaiting && !wishes.isEmpty ? 16 : 0)

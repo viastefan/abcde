@@ -61,13 +61,13 @@ struct ImportSourceGrid: View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
             ForEach(ImportSource.all) { s in
                 Button { pick(s) } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: s.symbol).font(.mark(17, .bold)).foregroundStyle(Palette.live).frame(width: 24)
-                        Text(s.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
-                        Spacer(minLength: 0)
+                    // Zeichen über dem Namen: so steht jeder Name ganz da, auch „Excel oder CSV" (Stefan, 26.12.2026, 12:46).
+                    VStack(alignment: .leading, spacing: 10) {
+                        Image(systemName: s.symbol).font(.mark(19, .semibold)).foregroundStyle(Palette.link).frame(height: 22)
+                        Text(s.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
                     }
-                    .padding(.horizontal, 14).frame(maxWidth: .infinity, minHeight: 58)
-                    .cardGround(22)
+                    .padding(.horizontal, 16).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading)
+                    .cardGround(22).contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle())
             }

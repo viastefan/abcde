@@ -11,6 +11,8 @@ struct TimesheetView: View {
     @State private var showExport = false
     @State private var pdfURL: URL?
     @State private var wages: [WageLine] = []
+    /// Die Leitung sieht zuerst ihr Team, daneben die eigenen Zeiten.
+    @State private var mine = false
 
     private static func startOfMonth(_ date: Date) -> Date {
         let calendar = Calendar.current
@@ -34,82 +36,22 @@ struct TimesheetView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                if state.lens == .admin { DayWagesCard() }
-                // Monate als Reihe: kein zweiter Pfeil auf der Seite (Stefan, 15.12.2026).
-                ScrollViewReader { proxy in
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(months, id: \.self) { m in
-                                let on = Calendar.current.isDate(m, equalTo: month, toGranularity: .month)
-                                Button { Haptics.select(); withAnimation(.schifta) { month = m } } label: {
-                                    Text(Fmt.month(m)).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                                        .padding(.horizontal, 18).frame(height: 46).background(on ? Palette.action : Palette.surface, in: Capsule())
-                                }
-                                .buttonStyle(PressStyle()).id(m).accessibilityAddTraits(on ? .isSelected : [])
-                            }
-                        }
-                        .padding(.horizontal, Metrics.pagePadding)
-                    }
-                    .padding(.horizontal, -Metrics.pagePadding)
-                    .onAppear { proxy.scrollTo(month, anchor: .trailing) }
+            // Komplett neu (Stefan, 26.12.2026, 12:51: „übersichtlich machen"): vorher standen Tag, Monat, Summe, zwei Tasten und alle Schichten
+            // übereinander. Jetzt wählt die Leitung oben Team oder die eigenen Zeiten; der Monat blättert im Kopf und zeigt jeden Tag als Balken.
+            VStack(alignment: .leading, spacing: 20) {
+                if state.lens == .admin {
+                    Picker("", selection: $mine) { Text(T("Team")).tag(false); Text(T("Meine Zeiten")).tag(true) }.pickerStyle(.segmented)
                 }
-
-                Card(padding: 24) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(Fmt.duration(ms: totalMs))
-                            .font(Typo.largeTitle)
-                            .foregroundStyle(Palette.ink)
-                        Text(monthShifts.count == 1 ? T("1 Schicht, ohne Pausen gerechnet") : T("%d Schichten, ohne Pausen gerechnet", monthShifts.count))
-                            .font(Typo.body)
-                            .foregroundStyle(Palette.soft)
-                    }
-                }
-
-                PrimaryButton(title: T("Stundenzettel laden"), isLoading: false) { showExport = true }
-                Button { openPDF() } label: {
-                    HStack(spacing: 8) {
-                        if loadingPDF { ProgressView() }
-                        Text(T("Nur diesen Monat als PDF")).font(Typo.strong).foregroundStyle(Palette.ink)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                }
-
-                if monthShifts.isEmpty {
-                    EmptyState(symbol: "clock", title: T("Keine Zeiten in diesem Monat"))
+                if state.lens == .admin, !mine {
+                    DayWagesCard()
                 } else {
-                    VStack(spacing: 12) {
-                        ForEach(monthShifts) { shift in
-                            ShiftLogRow(shift: shift)
-                        }
-                    }
+                    monthHead
+                    if monthShifts.isEmpty { empty } else { ForEach(weeks) { week($0) } }
+                    if !visibleWages.isEmpty { pay }
                 }
-
-                PdfTiles(kinds: state.lens == .admin ? ["times", "plan", "history", "all"] : ["times", "plan", "history", "pay", "all"]).padding(.top, 14)
-
-                if !visibleWages.isEmpty {
-                    VStack(spacing: 12) {
-                        SectionTitle(text: T("Lohn"))
-                        ForEach(visibleWages) { line in
-                            Card(padding: 18) {
-                                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(monthTitle(line.month))
-                                            .font(Typo.strong)
-                                            .foregroundStyle(Palette.ink)
-                                        Text(wageStatus(line.status))
-                                            .font(Typo.small)
-                                            .foregroundStyle(Palette.soft)
-                                    }
-                                    Spacer(minLength: 8)
-                                    Text(T("%@ brutto", Fmt.euro(line.amount ?? 0)))
-                                        .font(Typo.strong)
-                                        .foregroundStyle(Palette.ink)
-                                }
-                            }
-                        }
-                    }
-                }
+                // Der Stundenzettel selbst steckt schon in der Taste oben.
+                if state.lens == .admin, !mine { PdfTiles(kinds: ["times", "plan", "history", "all"]).padding(.top, 14) }
+                else { PdfTiles(kinds: state.lens == .admin ? ["plan", "history", "all"] : ["plan", "history", "pay", "all"], title: T("Weitere PDFs")).padding(.top, 14) }
             }
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, 8)
@@ -129,6 +71,130 @@ struct TimesheetView: View {
             await state.refreshShifts()
             await loadWages()
         }
+    }
+
+    // MARK: Monat
+
+    private func turn(_ n: Int) {
+        guard let next = Calendar.current.date(byAdding: .month, value: n, to: month), next <= Self.startOfMonth(Date()), next >= (months.first ?? next) else { return }
+        Haptics.select()
+        withAnimation(.schifta) { month = next }
+    }
+
+    private var monthHead: some View {
+        let latest = Calendar.current.isDate(month, equalTo: Date(), toGranularity: .month), oldest = months.first.map { month <= $0 } ?? false
+        let minutes = Int((totalMs / 60_000).rounded())
+        return VStack(alignment: .leading, spacing: 18) {
+            HStack(spacing: 4) {
+                Text(Fmt.month(month)).font(.pt(17, .semibold)).contentTransition(.opacity)
+                Spacer(minLength: 0)
+                arrow("chevron.left", T("Voriger Monat"), off: oldest) { turn(-1) }
+                arrow("chevron.right", T("Nächster Monat"), off: latest) { turn(1) }
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                (Text(verbatim: String(format: "%d:%02d", minutes / 60, minutes % 60)).font(.fixed(46, .heavy)).tracking(-1.4) + Text(verbatim: " " + T("Std.")).font(.fixed(20, .semibold)))
+                    .monospacedDigit().contentTransition(.numericText(value: Double(minutes)))
+                Text(monthShifts.count == 1 ? T("1 Schicht, Pausen abgezogen") : T("%d Schichten, Pausen abgezogen", monthShifts.count)).font(.pt(15, .medium)).opacity(0.85)
+            }
+            bars
+            Menu {
+                Button { openPDF() } label: { Label(T("Nur diesen Monat als PDF"), systemImage: "doc") }
+                Button { showExport = true } label: { Label(T("Zeitraum selbst wählen"), systemImage: "calendar") }
+            } label: {
+                HStack(spacing: 8) {
+                    if loadingPDF { ProgressView().tint(Color(hex: 0x1B2D45)) } else { Image(systemName: "arrow.down.doc").font(.mark(15, .semibold)) }
+                    Text(T("PDF laden")).font(.pt(17, .semibold))
+                }
+                .foregroundStyle(Color(hex: 0x1B2D45)).frame(maxWidth: .infinity, minHeight: 48).background(.white.opacity(0.95), in: Capsule())
+            }
+            .disabled(loadingPDF)
+        }
+        .foregroundStyle(.white)
+        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        .background { DoneGlow(tone: PageTone.hours).clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous)) }
+    }
+
+    private func arrow(_ symbol: String, _ label: String, off: Bool, _ run: @escaping () -> Void) -> some View {
+        Button(action: run) { Image(systemName: symbol).font(.mark(14, .bold)).frame(width: 38, height: 38).background(.white.opacity(0.18), in: Circle()).contentShape(Circle()) }
+            .buttonStyle(PressStyle()).disabled(off).opacity(off ? 0.35 : 1).accessibilityLabel(label)
+    }
+
+    /// Jeder Tag des Monats als Balken, so hoch wie die Stunden an dem Tag. Tage ohne Arbeit sind ein Punkt.
+    private var bars: some View {
+        let cal = Calendar.current
+        let days = cal.range(of: .day, in: .month, for: month)?.count ?? 30
+        var by = [Int: Double]()
+        for s in monthShifts { if let d = s.startDate { by[cal.component(.day, from: d), default: 0] += s.netMs() / 3_600_000 } }
+        let top = max(4, by.values.max() ?? 0)
+        return HStack(alignment: .bottom, spacing: 3) {
+            ForEach(1...days, id: \.self) { d in
+                let h = by[d] ?? 0
+                Capsule().fill(.white.opacity(h > 0 ? 0.95 : 0.24)).frame(maxWidth: .infinity).frame(height: h > 0 ? max(8, 54 * CGFloat(h / top)) : 5)
+            }
+        }
+        .frame(height: 54, alignment: .bottom)
+        .accessibilityHidden(true)
+    }
+
+    // MARK: Wochen
+
+    private struct Week: Identifiable { let id: Int; let title: String; let shifts: [Shift] }
+    private var weeks: [Week] {
+        var cal = Calendar(identifier: .iso8601)
+        cal.timeZone = Calendar.current.timeZone
+        let groups = Dictionary(grouping: monthShifts) { $0.startDate.map { cal.component(.weekOfYear, from: $0) } ?? 0 }
+        return groups.map { (n, list) -> (Date, Week) in
+            let newest = list.compactMap(\.startDate).max() ?? Date()
+            return (newest, Week(id: n, title: cal.isDate(newest, equalTo: Date(), toGranularity: .weekOfYear) ? T("Diese Woche") : T("Woche %d", n), shifts: list))
+        }
+        .sorted { $0.0 > $1.0 }.map(\.1)
+    }
+
+    private func week(_ w: Week) -> some View {
+        VStack(alignment: .leading, spacing: Metrics.headingGap) {
+            HStack {
+                Text(w.title).sectionHead()
+                Spacer(minLength: 8)
+                Text(Fmt.duration(ms: w.shifts.reduce(0) { $0 + $1.netMs() })).font(Typo.heading).monospacedDigit().foregroundStyle(Palette.faint)
+            }
+            .padding(.horizontal, 4)
+            VStack(spacing: 0) { ForEach(w.shifts) { ShiftLogRow(shift: $0) } }
+                .padding(.vertical, 6).cardGround(26).environment(\.onCard, true)
+        }
+        .padding(.top, 6)
+    }
+
+    private var empty: some View {
+        HStack(spacing: 16) {
+            SunkIcon(name: "uhr", size: 46)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(T("Keine Zeiten in diesem Monat")).font(Typo.strong).foregroundStyle(Palette.ink)
+                Text(T("Sobald du eine Schicht beendest, steht sie hier.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(18).cardGround(26)
+    }
+
+    private var pay: some View {
+        VStack(alignment: .leading, spacing: Metrics.headingGap) {
+            SectionTitle(text: T("Lohn")).padding(.horizontal, 4)
+            VStack(spacing: 0) {
+                ForEach(visibleWages) { line in
+                    HStack(spacing: 14) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(monthTitle(line.month)).font(Typo.strong).foregroundStyle(Palette.ink)
+                            Text(wageStatus(line.status)).font(Typo.small).foregroundStyle(Palette.soft)
+                        }
+                        Spacer(minLength: 8)
+                        Text(T("%@ brutto", Fmt.euro(line.amount ?? 0))).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
+                    }
+                    .lineLimit(1).padding(.horizontal, 18).padding(.vertical, 10)
+                }
+            }
+            .padding(.vertical, 4).cardGround(26)
+        }
+        .padding(.top, 14)
     }
 
     /// Die letzten zwölf Monate, der jetzige rechts.

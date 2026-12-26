@@ -5,7 +5,7 @@ import SwiftUI
 /// `sweep` lässt ein ruhiges Licht darüber wandern, für die großen Zeichen der Einrichtung. Mit „Bewegung reduzieren" steht alles.
 struct SunkIcon: View {
     enum Look { case tone(Color), grey, onDark }
-    /// Name aus den großen Zeichen, z. B. „pokal" für `gross-pokal`.
+    /// Name aus den großen Zeichen, z. B. „pokal" für `gross-pokal`; „logo" ist das S von Stundello.
     let name: String
     var size: CGFloat = 72
     var look: Look = .grey
@@ -17,7 +17,7 @@ struct SunkIcon: View {
     @State private var shown = false
     @State private var lit = false
 
-    private var art: some View { Image("gross-" + name).renderingMode(.template).resizable().scaledToFit() }
+    private var art: some View { Image(name == "logo" ? "StundelloS" : "gross-" + name).renderingMode(.template).resizable().scaledToFit() }
     private var depth: CGFloat { max(1, size / 60) }
 
     private var fill: AnyShapeStyle {
@@ -108,10 +108,16 @@ struct SunkTile: View {
     /// Name ohne „i3d-".
     let icon: String
     let tone: Color
+    /// Eine zweite Zeile, wenn es etwas zu melden gibt.
+    var sub: String? = nil
     let run: () -> Void
     var body: some View {
         Button { Haptics.tap(); run() } label: {
-            Text(title).font(.pt(17, .semibold)).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title).font(.pt(17, .semibold)).tracking(-0.3).foregroundStyle(Palette.ink)
+                if let sub { Text(sub).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
+            }
+            .lineLimit(1).minimumScaleFactor(0.85)
                 .padding(.horizontal, 15).padding(.bottom, 13)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                 .background(alignment: .topTrailing) {

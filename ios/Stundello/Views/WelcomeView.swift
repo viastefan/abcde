@@ -19,7 +19,8 @@ struct WelcomeView: View {
         GeometryReader { geo in
             VStack(alignment: .leading, spacing: 0) {
                 Color.clear.frame(height: geo.size.height * 0.36)
-                GlowingMark(dark: scheme == .dark, calm: calm, height: 38)
+                // Das S liegt grau im Grund, ein Licht wandert darüber (Stefan, 26.12.2026, 12:42: „Logo eingebettet, eher grau").
+                SunkIcon(name: "logo", size: 64, sweep: true).frame(width: 50, alignment: .leading)
                     .opacity(stage >= 1 ? 1 : 0).scaleEffect(stage >= 1 ? 1 : 0.86, anchor: .leading)
                 VStack(alignment: .leading, spacing: 2) {
                     line(T("Willkommen bei Stundello"), Palette.ink, 0)
@@ -29,7 +30,12 @@ struct WelcomeView: View {
                 .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 24)
                 VStack(spacing: 6) {
-                    PrimaryButton(title: T("Weiter"), solid: true) { showLogin = true }
+                    Button { Haptics.tap(); showLogin = true } label: {
+                        Text(T("Weiter")).font(.pt(17, .semibold)).foregroundStyle(Color(hex: 0x141414)).frame(maxWidth: .infinity, minHeight: 50)
+                            .background(.white, in: Capsule()).overlay { Capsule().strokeBorder(Palette.edge, lineWidth: 1) }.shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 10, y: 3)
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(PressStyle())
                     Button { Haptics.tap(); showDemoChoice = true } label: {
                         Group { if demoLoading { ProgressView().tint(Palette.ink) } else { Text(T("Demo ansehen")).font(Typo.strong).foregroundStyle(Palette.ink) } }
                             .frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
@@ -54,7 +60,7 @@ struct WelcomeView: View {
         .task { await perform() }
         .sheet(isPresented: $showLogin) {
             LoginView()
-                .schiftaSheet()
+                .schiftaSheet(veil: 0.46)
         }
         .confirmationDialog(T("Demo ansehen"), isPresented: $showDemoChoice, titleVisibility: .visible) {
             Button(T("Als Leitung")) { startDemo(asWorker: false) }

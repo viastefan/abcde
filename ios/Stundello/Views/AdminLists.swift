@@ -86,6 +86,7 @@ struct ContractsNativeView: View {
     @State private var failed = false
     @State private var signs: AgreementsResponse?
     @State private var signId: String?
+    @State private var open: String?
 
     private static let services = ["unterhalt": "Unterhaltsreinigung", "glas": "Glasreinigung", "grund": "Grundreinigung", "bau": "Bauendreinigung", "treppenhaus": "Treppenhaus", "sonder": "Sonderreinigung"]
 
@@ -93,51 +94,109 @@ struct ContractsNativeView: View {
         AreaShell(title: T("Verträge"), loaded: loaded, isEmpty: items.isEmpty && (signs?.agreements?.items ?? []).isEmpty, failed: failed,
                   icon: "i3d-vertrag", emptyTitle: T("Noch keine Verträge"), emptyText: T("Neue Verträge legst du am Computer an. Hier siehst du sie unterwegs."), onRefresh: load) {
             if let list = signs?.agreements?.items, !list.isEmpty { AgreementsList(items: list) { signId = $0 }; if !items.isEmpty { SectionTitle(text: T("Laufende Verträge")).padding(.top, 18) } }
-            ForEach(items) { c in
-                Card {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack(alignment: .top) {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(c.client ?? "").font(Typo.strong).foregroundStyle(Palette.ink)
-                                Text([c.site, c.service.flatMap { Self.services[$0] }].compactMap { $0 }.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft)
-                            }
-                            Spacer(minLength: 8)
-                            switch c.status {
-                            case "gekuendigt": pill(T("Gekündigt"), Palette.danger)
-                            case "beendet": pill(T("Beendet"), Palette.faint)
-                            case "entwurf": pill(T("Entwurf"), Palette.faint)
-                            default: pill(T("Aktiv"), Palette.live)
-                            }
-                        }
-                        HStack(spacing: 16) {
-                            fact(c.billing == "pauschal" ? Money.eur(c.monthlyFee) : Money.eur(c.hourlyRate) + "/h", c.billing == "pauschal" ? T("Pauschale / Monat") : T("Stundensatz"))
-                            if let h = c.hoursPerMonth { fact(String(format: "%g h", h), T("pro Monat")) }
-                            if let r = c.rhythm, !r.isEmpty { fact(r, T("Turnus")) }
-                        }
-                        if let s = dateText(c.startDate) { Text(T("Laufzeit") + ": " + s + (dateText(c.endDate).map { " – " + $0 } ?? "")).font(Typo.small).foregroundStyle(Palette.soft) }
-                        if let n = c.noticeMonths { Text(T("Kündigungsfrist") + ": \(Int(n)) " + T("Monate")).font(Typo.small).foregroundStyle(Palette.soft) }
-                        if let name = c.contactName, !name.isEmpty {
-                            HStack {
-                                Label(name, systemImage: "person.crop.circle").font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
-                                Spacer(minLength: 0)
-                                if let mail = c.contactEmail, let url = URL(string: "mailto:\(mail)") {
-                                    Button { openURL(url) } label: { Image(systemName: "envelope.fill").font(.mark(14, .bold)).foregroundStyle(Palette.ink).frame(width: 34, height: 34).background(Palette.fill, in: Circle()) }.buttonStyle(PressStyle())
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            if !items.isEmpty { head }
+            ForEach(items) { c in contract(c) }
         }
         .modifier(AgreementsHost(res: $signs, openId: $signId))
         .task { if let c = state.api.cached(ContractsResponse.self, key: "contracts") { items = c.contracts?.items ?? []; loaded = true }; await load() }
     }
 
-    private func fact(_ v: String, _ l: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(v).font(.pt(15, .heavy)).foregroundStyle(Palette.ink).lineLimit(1)
-            Text(l).font(.pt(14, .semibold)).foregroundStyle(Palette.faint)
+    /// Was ein Vertrag im Monat bringt: die Pauschale oder Stunden mal Satz.
+    private func monthly(_ c: ContractItem) -> Double { c.billing == "pauschal" ? c.monthlyFee ?? 0 : (c.hourlyRate ?? 0) * (c.hoursPerMonth ?? 0) }
+    private var running: [ContractItem] { items.filter { !["gekuendigt", "beendet", "entwurf"].contains($0.status ?? "") } }
+
+    /// Oben die eine Zahl, die zählt: was alle laufenden Verträge zusammen im Monat bringen (Stefan, 26.12.2026, 13:14: „viel neuer, cleaner").
+    private var head: some View {
+        GlowHead(icon: "vertrag", tone: PageTone.contracts) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(T("Im Monat")).font(.pt(15, .medium)).opacity(0.85)
+                Text(Money.eur(running.reduce(0) { $0 + monthly($1) })).font(.fixed(36, .heavy)).tracking(-1).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                Text(running.count == 1 ? T("1 laufender Vertrag") : T("%d laufende Verträge", running.count)).font(.pt(15, .medium)).opacity(0.85)
+            }
         }
+    }
+
+    /// Eine Zeile je Vertrag: Objekt, Leistung und Preis. Ein Tipp öffnet Umfang, Laufzeit, Frist und Ansprechperson.
+    private func contract(_ c: ContractItem) -> some View {
+        let on = open == c.id, name = c.client ?? c.site ?? ""
+        let service = c.service.flatMap { Self.services[$0] } ?? ""
+        let place = (c.site ?? "").lowercased() == name.lowercased() ? "" : c.site ?? ""
+        return VStack(alignment: .leading, spacing: 0) {
+            Button { Haptics.tap(); withAnimation(.schifta) { open = on ? nil : c.id } } label: {
+                HStack(spacing: 14) {
+                    SitePhotoBadge(name: c.site ?? name, size: 50)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(name).font(Typo.strong).foregroundStyle(Palette.ink)
+                        Text([place, service].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft)
+                        switch c.status {
+                        case "gekuendigt": Text(T("Gekündigt")).font(.pt(14, .semibold)).foregroundStyle(Palette.danger)
+                        case "beendet": Text(T("Beendet")).font(.pt(14, .semibold)).foregroundStyle(Palette.faint)
+                        case "entwurf": Text(T("Entwurf")).font(.pt(14, .semibold)).foregroundStyle(Palette.faint)
+                        default: EmptyView()
+                        }
+                    }
+                    .lineLimit(1)
+                    Spacer(minLength: 4)
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(c.billing == "pauschal" ? Money.eur(c.monthlyFee) : Money.eur(c.hourlyRate)).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
+                        Text(c.billing == "pauschal" ? T("im Monat") : T("pro Stunde")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                    }
+                    .lineLimit(1).fixedSize()
+                }
+                .padding(14).contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
+            if on { details(c).padding(.horizontal, 14).padding(.bottom, 14).transition(.opacity) }
+        }
+        .clipped()
+        .cardGround(26)
+    }
+
+    private func details(_ c: ContractItem) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                if let h = c.hoursPerMonth { fact(String(format: "%g", h).replacingOccurrences(of: ".", with: ",") + " " + T("Std."), T("im Monat")) }
+                if let r = c.rhythm, !r.isEmpty { fact(r, T("Turnus")) }
+                if let n = c.noticeMonths { fact(Int(n) == 1 ? T("1 Monat") : T("%d Monate", Int(n)), T("Frist")) }
+            }
+            if let s = day(c.startDate) {
+                HStack(spacing: 8) {
+                    Text(T("Laufzeit")).foregroundStyle(Palette.soft)
+                    Spacer(minLength: 8)
+                    Text(day(c.endDate).map { s + " – " + $0 } ?? T("seit %@", s)).monospacedDigit().foregroundStyle(Palette.ink)
+                }
+                .font(Typo.small).lineLimit(1).padding(.horizontal, 4).frame(minHeight: 30)
+            }
+            if let name = c.contactName, !name.isEmpty {
+                HStack(spacing: 10) {
+                    Avatar(name: name, size: 34, email: c.contactEmail)
+                    Text(name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                    Spacer(minLength: 0)
+                    if let mail = c.contactEmail, let url = URL(string: "mailto:\(mail)") {
+                        Button { Haptics.tap(); openURL(url) } label: {
+                            Text(T("E-Mail")).font(.pt(15, .semibold)).foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 14).frame(height: 36).background(Palette.smallKey, in: Capsule())
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                }
+                .padding(.horizontal, 4)
+            }
+        }
+    }
+
+    /// Verträge laufen über Jahre: hier gehört das Jahr dazu.
+    private func day(_ s: String?) -> String? {
+        guard let s, !s.isEmpty else { return nil }
+        return Fmt.date(fromDayKey: String(s.prefix(10))).map { Fmt.date($0) } ?? s
+    }
+
+    private func fact(_ v: String, _ l: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(v).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).minimumScaleFactor(0.8)
+            Text(l).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+        }
+        .lineLimit(1).padding(.horizontal, 12).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private func load() async {

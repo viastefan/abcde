@@ -140,6 +140,12 @@ struct ConversationCard: View {
         return body
     }
 
+    /// Heute die Uhrzeit, sonst der Tag.
+    private var when: String? {
+        guard let d = ISODate.parse(convo.lastMessage?.createdAt) else { return nil }
+        return Calendar.current.isDateInToday(d) ? Fmt.time(d) : Calendar.current.isDateInYesterday(d) ? T("Gestern") : Fmt.dayShort(d)
+    }
+
     /// Ungelesen: blau, bei Objekt-Chats in der gewählten Objektfarbe.
     private var dotColor: Color {
         if let site = convo.person.site, !site.isEmpty { return SiteIconStore.shared.color(for: site) }
@@ -147,26 +153,27 @@ struct ConversationCard: View {
     }
 
     var body: some View {
-        Card(padding: 18) {
-            HStack(spacing: 14) {
-                ChatFace(person: convo.person, size: 60)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(convo.person.displayName)
-                        .font(Typo.strong)
-                        .foregroundStyle(Palette.ink)
-                    Text(preview)
-                        .font(Typo.small)
-                        .foregroundStyle(Palette.soft)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
+        let new = convo.unread ?? 0
+        return HStack(spacing: 14) {
+            ChatFace(person: convo.person, size: 54).frame(width: 54, height: 54)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(convo.person.displayName).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                    Spacer(minLength: 4)
+                    if let at = when { Text(at).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(new > 0 ? Palette.ink : Palette.faint).lineLimit(1).fixedSize() }
                 }
-                Spacer(minLength: 8)
-                if (convo.unread ?? 0) > 0 {
-                    StatusDot(color: dotColor, size: 12)
-                        .accessibilityLabel(T("%d ungelesen", convo.unread ?? 0))
+                HStack(alignment: .top, spacing: 8) {
+                    Text(preview).font(Typo.small).foregroundStyle(new > 0 ? Palette.ink : Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                    if new > 0 {
+                        Text(verbatim: "\(new)").font(.fixed(13, .bold)).monospacedDigit().foregroundStyle(.white).padding(.horizontal, 7).frame(minWidth: 22, minHeight: 22)
+                            .background(dotColor.gradient, in: Capsule()).accessibilityLabel(T("%d ungelesen", new))
+                    }
                 }
             }
         }
+        .padding(.horizontal, 14).padding(.vertical, 13)
+        .cardGround(26)
         .accessibilityElement(children: .combine)
     }
 }
@@ -621,25 +628,29 @@ struct AnnouncementsRow: View {
     let data: AnnData
 
     var body: some View {
-        Card(padding: 18) {
-            HStack(spacing: 14) {
-                Image(systemName: "megaphone.fill").font(.mark(22, .semibold)).foregroundStyle(.white)
-                    .frame(width: 60, height: 60).background { DoneGlow().clipShape(Circle()) }
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(T("Ansagen")).font(Typo.strong).foregroundStyle(Palette.ink)
-                    // Zweite Zeile nur für echte Daten: die neueste Ansage, sonst der Stand.
-                    Text(data.list.first(where: { $0.publishAt == nil })?.heading ?? T("Noch keine Ansage"))
-                        .font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
-                }
-                Spacer(minLength: 8)
-                if data.unread > 0 {
-                    Text("\(data.unread)").font(.pt(15, .bold)).monospacedDigit().foregroundStyle(.white)
-                        .padding(.horizontal, 8).frame(minWidth: 26, minHeight: 26)
-                        .background(Palette.link, in: Capsule())
-                        .accessibilityLabel(T("%d ungelesen", data.unread))
-                }
+        // Ansagen stehen über allen Gesprächen und tragen als Einzige Farbe (Stefan, 26.12.2026, 12:40).
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("Ansagen")).font(.pt(20, .heavy)).tracking(-0.4)
+                Text(data.list.first(where: { $0.publishAt == nil })?.heading ?? T("Noch keine Ansage")).font(.pt(15, .medium)).opacity(0.88).lineLimit(2).multilineTextAlignment(.leading)
+            }
+            Spacer(minLength: 56)
+            if data.unread > 0 {
+                Text(verbatim: "\(data.unread)").font(.fixed(15, .bold)).monospacedDigit().foregroundStyle(Color(hex: 0x8A3A14))
+                    .padding(.horizontal, 9).frame(minWidth: 28, minHeight: 28).background(.white, in: Capsule())
+                    .accessibilityLabel(T("%d ungelesen", data.unread))
             }
         }
+        .foregroundStyle(.white)
+        .padding(18).frame(maxWidth: .infinity, minHeight: 82, alignment: .leading)
+        .background {
+            DoneGlow(tone: PageTone.ideas)
+                .overlay(alignment: .trailing) {
+                    Image(systemName: "megaphone.fill").font(.fixed(76, .bold)).foregroundStyle(.white.opacity(0.13)).rotationEffect(.degrees(-10)).offset(x: data.unread > 0 ? -34 : 10, y: 6)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        }
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }

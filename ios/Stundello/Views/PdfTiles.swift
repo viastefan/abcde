@@ -7,6 +7,7 @@ struct PdfTiles: View {
     struct Kind: Identifiable { let id: String; let title: String; let sub: String; let path: String; let query: [String: String]; let tone: Color }
     @EnvironmentObject private var state: AppState
     var kinds: [String] = ["times", "plan", "history", "pay", "all"]
+    var title: String? = nil
     @State private var busy: String?
     @State private var file: URL?
 
@@ -22,7 +23,7 @@ struct PdfTiles: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
-            SectionTitle(text: T("Als PDF laden"))
+            SectionTitle(text: title ?? T("Als PDF laden"))
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
                 ForEach(list) { k in
                     Button { load(k) } label: {

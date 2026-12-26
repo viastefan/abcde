@@ -170,6 +170,7 @@ extension JobSite {
 
 struct ObjectCardView: View {
     @EnvironmentObject private var state: AppState
+    @ObservedObject private var colors = SiteIconStore.shared
     let row: ObjectRow
 
     private var site: JobSite? { state.sites.first { $0.name.lowercased() == row.name.lowercased() } }
@@ -178,82 +179,89 @@ struct ObjectCardView: View {
 
     private var live: [ObjPerson] { row.liveNow ?? [] }
 
+    /// Kein Foto: das Gebäude steht dann auf dem Verlauf der Objektfarbe.
+    @State private var bare = false
+
+    /// Neu (Stefan, 26.12.2026, 12:36): Name und Ort stehen im Bild, auf der Farbe des Objekts; darüber, wer gerade da ist. Darunter bleibt
+    /// nur, was es wirklich zu sagen gibt: Zahlen ohne Wert fallen weg, statt als Strich dazustehen.
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ZStack(alignment: .topLeading) {
-                // Echtes Bild: hochgeladen, sonst die Straßenansicht oder das Luftbild am Standort.
-                PlaceImage(name: row.name, imageUrl: row.imageUrl, coordinate: spot, address: street)
-                    .frame(maxWidth: .infinity).frame(height: 168)
+            ZStack(alignment: .bottomLeading) {
+                if bare { SiteGlow(name: row.name) }
+                PlaceImage(name: row.name, imageUrl: row.imageUrl, coordinate: spot, address: street, bareNow: $bare)
+                    .padding(.bottom, bare ? 62 : 0)
+                if !bare {
+                    let c = colors.color(for: row.name).mix(with: Color(hex: 0x0A132A), by: 0.72)
+                    LinearGradient(stops: [.init(color: c.opacity(0), location: 0.34), .init(color: c.opacity(0.66), location: 0.72), .init(color: c.opacity(0.92), location: 1)], startPoint: .top, endPoint: .bottom)
+                }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(row.name).font(.pt(22, .heavy)).tracking(-0.5).lineLimit(1).minimumScaleFactor(0.75)
+                    let sub = [row.city, row.customer].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
+                    if !sub.isEmpty { Text(sub).font(.pt(15, .medium)).opacity(0.88).lineLimit(1) }
+                }
+                .foregroundStyle(.white).padding(.horizontal, 18).padding(.bottom, 15)
+            }
+            .frame(maxWidth: .infinity).frame(height: 204)
+            .clipped()
+            .overlay(alignment: .topLeading) {
                 if !live.isEmpty {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
+                        HStack(spacing: -8) { ForEach(live.prefix(3)) { p in Avatar(name: p.name, size: 28, email: p.email, url: p.avatarUrl, live: false) } }
                         LiveDot(size: 8)
-                        Text(T("%d live", live.count)).font(.pt(14, .bold)).foregroundStyle(Palette.ink)
+                        Text(live.count == 1 ? T("%@ ist da", live[0].first) : T("%d sind da", live.count)).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                     }
-                    .padding(.horizontal, 10).padding(.vertical, 6)
-                    .background(.ultraThinMaterial, in: Capsule())
+                    .padding(.leading, 5).padding(.trailing, 12).frame(height: 38)
+                    .background(.regularMaterial, in: Capsule())
                     .padding(12)
                 }
             }
-            .frame(height: 168)
-            .clipped()
-            .overlay(alignment: .bottomTrailing) { PlaceMapThumb(name: row.name, address: street, coordinate: spot).padding(12) }
+            .overlay(alignment: .topTrailing) { PlaceMapThumb(name: row.name, address: street, coordinate: spot, side: 52).padding(12) }
 
-            VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(row.name).font(Typo.title).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
-                    Text([row.city, row.customer].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
-                        .font(Typo.small).foregroundStyle(Palette.soft)
-                }
-                if !live.isEmpty {
+            if !facts.isEmpty || !(row.crew ?? []).isEmpty || !warnings.isEmpty {
+                VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 14) {
-                        ForEach(live.prefix(3)) { p in
-                            HStack(spacing: 8) {
-                                Avatar(name: p.name, size: 34, email: p.email, url: p.avatarUrl)
-                                VStack(alignment: .leading, spacing: 0) {
-                                    Text(p.first).font(.pt(14, .bold)).foregroundStyle(Palette.ink)
-                                    Text((p.paused ?? false) ? T("Pause") : T("seit %@", Fmt.time(iso: p.startAt ?? "")))
-                                        .font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                        ForEach(facts, id: \.1) { f in
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(f.0).font(.pt(17, .bold)).monospacedDigit().foregroundStyle(Palette.ink)
+                                Text(f.1).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                            }
+                            .lineLimit(1).fixedSize()
+                        }
+                        Spacer(minLength: 0)
+                        if let crew = row.crew, !crew.isEmpty {
+                            HStack(spacing: -9) {
+                                ForEach(crew.prefix(3)) { p in Avatar(name: p.name, size: 34, email: p.email, url: p.avatarUrl, live: false).background { Circle().fill(Palette.surface).padding(-2) } }
+                                if (row.team ?? 0) > 3 {
+                                    Text(verbatim: "+\((row.team ?? 0) - 3)").font(.fixed(14, .semibold)).foregroundStyle(Palette.soft)
+                                        .frame(width: 34, height: 34).background(Palette.fill, in: Circle()).background { Circle().fill(Palette.surface).padding(-2) }
                                 }
                             }
                         }
-                        if live.count > 3 { Text("+\(live.count - 3)").font(Typo.small).foregroundStyle(Palette.soft) }
                     }
-                }
-                if let crew = row.crew, !crew.isEmpty {
-                    HStack(spacing: -8) {
-                        ForEach(crew.prefix(4)) { p in
-                            Avatar(name: p.name, size: 30, email: p.email, url: p.avatarUrl)
-                                .overlay(Circle().strokeBorder(Palette.surface, lineWidth: 2))
-                        }
-                        if (row.team ?? 0) > 4 {
-                            Text("+\((row.team ?? 0) - 4)")
-                                .font(.pt(14, .bold)).foregroundStyle(Palette.soft)
-                                .frame(width: 30, height: 30).background(Palette.fill, in: Circle())
-                                .overlay(Circle().strokeBorder(Palette.surface, lineWidth: 2))
+                    if !warnings.isEmpty {
+                        HStack(spacing: 8) {
+                            ForEach(warnings, id: \.self) { w in
+                                Text(w).font(.pt(14, .semibold)).foregroundStyle(Palette.danger).lineLimit(1)
+                                    .padding(.horizontal, 11).padding(.vertical, 6).background(Palette.danger.opacity(0.10), in: Capsule())
+                            }
                         }
                     }
                 }
-                HStack(spacing: 0) {
-                    fact((row.todayTasks ?? 0) > 0 ? "\(row.todayDone ?? 0)/\(row.todayTasks ?? 0)" : "–", T("Heute"))
-                    fact(row.weekHours > 0 ? String(format: "%.1f h", row.weekHours).replacingOccurrences(of: ".", with: ",") : "–", T("Woche"))
-                    fact((row.openTasks ?? 0) > 0 ? "\(row.openTasks ?? 0)" : "–", T("Offen"))
-                }
-                let warn = warnings
-                if !warn.isEmpty {
-                    HStack(spacing: 8) {
-                        ForEach(warn, id: \.self) { w in
-                            Text(w).font(.pt(14, .semibold)).foregroundStyle(Palette.danger)
-                                .padding(.horizontal, 10).padding(.vertical, 5)
-                                .background(Palette.danger.opacity(0.12), in: Capsule())
-                        }
-                    }
-                }
+                .padding(.horizontal, 18).padding(.vertical, 14)
             }
-            .padding(18)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardGround().environment(\.onCard, true)
-        .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .cardGround(28).environment(\.onCard, true)
+        .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+
+    private var facts: [(String, String)] {
+        var out: [(String, String)] = []
+        if (row.todayTasks ?? 0) > 0 { out.append((T("%d von %d", row.todayDone ?? 0, row.todayTasks ?? 0), T("Heute"))) }
+        if row.weekHours > 0 { out.append((String(format: "%.1f", row.weekHours).replacingOccurrences(of: ".", with: ",") + " " + T("Std."), T("Woche"))) }
+        if (row.openTasks ?? 0) > 0 { out.append(("\(row.openTasks ?? 0)", T("Offen"))) }
+        return out
     }
 
     private var warnings: [String] {
@@ -263,13 +271,6 @@ struct ObjectCardView: View {
         return w
     }
 
-    private func fact(_ value: String, _ label: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(value).font(.pt(18, .heavy)).foregroundStyle(Palette.ink)
-            Text(label).font(.pt(14, .semibold)).foregroundStyle(Palette.faint)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
 }
 
 // MARK: - Objekt-Akte
@@ -338,7 +339,7 @@ struct ShiftMapPreview: View {
 
     private func map(full: Bool) -> some View {
         Map(initialPosition: initial, interactionModes: full ? .all : [.zoom]) {
-            if let c = coordinate { Marker(site?.name ?? "", coordinate: c) }
+            if let c = coordinate { Marker(site?.name ?? "", coordinate: c).tint(SiteIconStore.shared.color(for: site?.name ?? "")) }
             UserAnnotation()
         }
         .mapControls {

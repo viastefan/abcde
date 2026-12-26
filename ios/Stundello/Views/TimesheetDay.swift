@@ -197,36 +197,45 @@ struct ShiftLogRow: View {
     private var lost: Bool { (shift.label ?? "").trimmingCharacters(in: .whitespaces).isEmpty }
     private struct Ok: Decodable {}
     var body: some View {
-        Card(padding: 16) {
-            VStack(alignment: .leading, spacing: 18) {
-                Button { Haptics.tap(); withAnimation(.schifta) { open.toggle() } } label: {
-                    HStack(spacing: 14) {
-                        SitePhotoBadge(name: shift.label ?? T("Schicht"), size: 50, mark: true)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(shift.label ?? T("Ohne Objekt")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                            Text((shift.startDate.map { Fmt.dayShort($0) + ", " } ?? "") + T("%@ bis %@", Fmt.time(iso: shift.startAt), Fmt.time(iso: shift.endAt))).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
-                        }
-                        Spacer(minLength: 4)
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(Fmt.duration(ms: shift.netMs())).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
-                            if shift.approval?.status == "freigegeben" { Image(systemName: "checkmark.circle.fill").font(.mark(15, .bold)).foregroundStyle(Color(hex: 0x41556A)).accessibilityLabel(T("Freigegeben")) }
-                            else if shift.approval?.status == "zurueck" { Text(T("Zurückgegeben")).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
-                        }
+        VStack(alignment: .leading, spacing: 14) {
+            Button { Haptics.tap(); withAnimation(.schifta) { open.toggle() } } label: {
+                HStack(spacing: 14) {
+                    VStack(spacing: -2) {
+                        Text(shift.startDate.map { $0.formatted(.dateTime.weekday(.short)) } ?? "").font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                        Text(shift.startDate.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(20, .heavy)).tracking(-0.4).monospacedDigit().foregroundStyle(Palette.ink)
                     }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(PressStyle())
-                // Alte Schichten ohne Objekt: hier gehört sie hin.
-                if lost, shift.approval?.status != "freigegeben", !state.sites.isEmpty {
-                    Menu {
-                        ForEach(state.sites) { s in Button(s.name) { assign(s.name) } }
-                    } label: {
-                        Text(T("Objekt zuordnen")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
+                    .frame(width: 34)
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(lost ? T("Ohne Objekt") : shift.label ?? "").font(Typo.strong).foregroundStyle(Palette.ink)
+                            if shift.approval?.status == "freigegeben" { Image(systemName: "checkmark").font(.mark(12, .heavy)).foregroundStyle(Palette.link).accessibilityLabel(T("Freigegeben")) }
+                            Spacer(minLength: 4)
+                            Text(Fmt.duration(ms: shift.netMs())).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink).fixedSize()
+                        }
+                        .lineLimit(1)
+                        HStack(spacing: 9) {
+                            Text(Fmt.time(iso: shift.startAt)).fixedSize()
+                            DayTrack(from: shift.startAt, to: shift.endAt, tint: lost ? Palette.faint : SiteIconStore.shared.color(for: shift.label ?? ""))
+                            Text(Fmt.time(iso: shift.endAt)).fixedSize()
+                        }
+                        .font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft)
+                        if shift.approval?.status == "zurueck" { Text(T("Zurückgegeben")).font(.pt(14, .semibold)).foregroundStyle(Palette.danger) }
                     }
                 }
-                if open { ShiftEventsList(id: shift.id, label: shift.label).transition(.opacity.combined(with: .move(edge: .top))) }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(PressStyle())
+            // Alte Schichten ohne Objekt: hier gehört sie hin.
+            if lost, shift.approval?.status != "freigegeben", !state.sites.isEmpty {
+                Menu {
+                    ForEach(state.sites) { s in Button(s.name) { assign(s.name) } }
+                } label: {
+                    Text(T("Objekt zuordnen")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 42).background(Palette.fill, in: Capsule())
+                }
+            }
+            if open { ShiftEventsList(id: shift.id, label: shift.label).transition(.opacity) }
         }
+        .padding(.horizontal, 16).padding(.vertical, 12)
     }
 }
 
