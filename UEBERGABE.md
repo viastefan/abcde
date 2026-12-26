@@ -14,6 +14,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Kontakt: `/kontakt` öffnet nur noch `Anfrage` (bildschirmfüllend, weiß, fließend, 5 Schritte). Jeder Link auf /kontakt öffnet das Fenster. `KontaktFormular` und `StandorteKarte` sind ohne Verwendung.
 - Startseite und KI: Rauch (`public/media/rauch-1/2.webp`). Gebäudereinigung: nur Überschrift, Foto randlos.
 - Anmeldung am Rechner: Formular links, Foto rechts. Web-App am Rechner: Leiste weiß, Plus 38 px in der Ecke, Nello-Kugel weg (Nello über Plus oder ⌘J).
+- Zweitfarbe Rosa (13:26): Variablen `--rosa*` in web-neu.css (#f9d5df, #fff3f6, #fce7ed). Für jede zweite Bildfläche, Marken, Nebentasten, hervorgehobene Zeilen. Haupttasten und Gewähltes bleiben #5d7a98, nie Orange daneben.
 - App-Bilder: nativ aus dem Lauf 1a0b10a8 (Zweig website-bilder), Rechner-Bilder und drei Filme neu.
 - Im Simulator schließt sich die App bei `-bild live` (Startbildschirm im Bild), in beiden Läufen. Noch zu prüfen.
 ## Stand 26.12.2026, 13:00 Uhr

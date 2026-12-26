@@ -56,7 +56,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   /* ── Startseite: Rauch hinter dem Kopf ── */
   & .hero-rauch { position: absolute; inset: -90px 0 auto; height: min(760px, 86vh); z-index: 0; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
   & .hero-rauch i { position: absolute; inset: -4% -12%; background: url("/media/rauch-1.webp") 50% 0 / 100% 100% no-repeat; opacity: .62; animation: rauch-a 34s ease-in-out infinite alternate; will-change: transform; }
-  & .hero-rauch i + i { background-image: url("/media/rauch-2.webp"); opacity: .6; animation: rauch-b 46s ease-in-out infinite alternate; }
+  & .hero-rauch i + i { background-image: url("/media/rauch-rosa.webp"); opacity: .6; animation: rauch-b 46s ease-in-out infinite alternate; }
   &.dark .hero-rauch i { opacity: .4; }
   & .hero-mit-rauch { position: relative; isolation: isolate; } & .hero-mit-rauch > :not(.hero-rauch) { position: relative; z-index: 1; }
   & .kx-kopf-neu > .hero-rauch { left: calc(50% - 50vw) !important; right: auto; width: 100vw; margin: 0 !important; z-index: -1; }
@@ -115,6 +115,20 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   &:not(.dark) .site-scope .store-badge { background: #fff !important; color: #141414 !important; border: 1px solid #e4e4e4 !important; } &:not(.dark) .site-scope .store-badge :not(svg *) { color: inherit !important; }
   &:not(.dark) .site-scope main .ps-karte :is(h3, b, strong):not(.ps-cta *) { color: #141414 !important; } &:not(.dark) .site-scope main .ps-karte :is(p, small, li, span):not(.ps-cta *):not([class*="marke"]):not([class*="chip"]):not([class*="badge"]) { color: #4f4f4f !important; } & .site-scope main .ps-karte .ps-preis b { font-weight: 520 !important; }
   & .site-scope main .bga > .docs-ask { max-width: 960px; margin-left: auto !important; margin-right: auto !important; }
+
+  /* ── Zweitfarbe Rosa (Stefan, 26.12.2026, 13:26): der Ton der Bento-Kästen von heute früh. Hauptfarbe bleibt Graublau
+     (Haupttasten, Gewähltes). Rosa für: jede zweite Bildfläche, Marken und Hinweise, Nebentasten, hervorgehobene Zeilen. Nie Orange daneben. ── */
+  & { --rosa: #f9d5df; --rosa-hell: #fff3f6; --rosa-rand: #f8e3e9; --rosa-taste: #fce7ed; --rosa-text: #7d3650; }
+  &.dark { --rosa: rgb(255 170 195 / .22); --rosa-hell: rgb(255 170 195 / .08); --rosa-rand: rgb(255 170 195 / .16); --rosa-taste: rgb(255 170 195 / .14); --rosa-text: #ffd3df; }
+  &:not(.dark) .site-scope :is(.mu-sand, .kq4-3 .kq4-f, .bt-um .bt-vis, .bt-ein .mu, .ps-r3 article:nth-child(2) .ps-g) { background: radial-gradient(75% 85% at 96% 4%, #f9d5df 0%, rgb(249 213 223 / .5) 42%, transparent 76%), radial-gradient(60% 70% at 0% 100%, rgb(249 213 223 / .55), transparent 72%), #fff3f6 !important; }
+  &.dark .site-scope :is(.mu-sand, .bt-um .bt-vis, .bt-ein .mu) { background: radial-gradient(75% 85% at 96% 4%, rgb(255 170 195 / .2), transparent 74%), #0d1730 !important; }
+  & .site-scope :is(.sbn-marke, .hd-beta, .nav-beta, .site-beta, .ps-zyklus em, .foot-beta) { background: var(--rosa-taste) !important; color: var(--rosa-text) !important; border-color: transparent !important; }
+  & .site-scope .sbn-marke :is(i, span)::before, & .site-scope .sbn-marke > i { background-color: #d98aa3 !important; }
+  & .site-scope main :is(.hero-ap-btn:not(.is-dark), .sbn-acts > a:not(.site-btn):nth-child(2), .sbn-acts > .is-zweit, .av2-mehr > button, .av2-frage em:not(.is-ja), .kq4-ja > em:last-child:not(:first-child), .unx-ja > u) { background: var(--rosa-taste) !important; color: var(--sx-ink) !important; border-color: transparent !important; box-shadow: none !important; }
+  & .site-scope main :is(.hero-ap-btn:not(.is-dark), .av2-mehr > button):hover { background: var(--rosa) !important; }
+  &:not(.dark) .site-scope main .vg-tab :is(.vg-neu, [class*="vg-m"], .vg-z > :last-child) { background-color: #fff3f6 !important; }
+  & .site-scope :is(header, footer) a[href="/marktplatz"]:not(.site-btn)::after { background: var(--rosa-taste) !important; color: var(--rosa-text) !important; border-color: transparent !important; }
+  & .site-scope main .dn-kurz { background: var(--rosa-hell) !important; border-color: var(--rosa-rand) !important; }
 
   /* ── Zeichen ── */
   & .site-scope .si { display: inline-grid !important; place-items: center; background: none !important; border-radius: 0 !important; box-shadow: none !important; }
