@@ -127,7 +127,7 @@ struct LaunchView: View {
 
     var body: some View {
         // Das S steht ruhig, genau dort, wo es das Standbild des Systems zeigt (Stefan, 17.12.2026, 17:36 Uhr): kein Sprung, keine Bewegung.
-        GlowingMark(dark: Self.systemDark, calm: calm)
+        GlowingMark(dark: Self.systemDark, calm: true) // ohne Glanz (Stefan, 26.12.2026, 07:41)
             .opacity(leaveAt == nil ? 1 : 0)
             .allowsHitTesting(false)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
