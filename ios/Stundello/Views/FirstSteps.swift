@@ -38,13 +38,23 @@ struct QuickAccessStrip: View {
                 // Nicht mehr alle auf einmal (Stefan, 25.12.2026, 18:06: „Schnellzugriffe sind zu viel"): die ersten fünf,
                 // der Rest klappt mit „Alle anzeigen" auf. Nichts ist weg.
                 let rows = entries.filter { !skip.contains($0.0) }
-                Card(padding: 8) {
+                Card(padding: 12) {
                     VStack(spacing: 0) {
-                        ForEach(showAll || rows.count <= 6 ? rows : Array(rows.prefix(5)), id: \.0) { e in
-                            Button { Haptics.tap(); if e.0 == "nachtrag" { correcting = true } else { target = e.0 } } label: {
-                                RowLabel(symbol: "", title: e.2, showsChevron: true, image: e.1).padding(.horizontal, 12)
+                        // Kacheln in zwei Spalten statt Zeilen mit Pfeil (Stefan, 26.12.2026, 07:46: „moderner und ohne Pfeil").
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                            ForEach(showAll || rows.count <= 6 ? rows : Array(rows.prefix(6)), id: \.0) { e in
+                                Button { Haptics.tap(); if e.0 == "nachtrag" { correcting = true } else { target = e.0 } } label: {
+                                    HStack(spacing: 10) {
+                                        Image(e.1).resizable().scaledToFit().frame(width: 22, height: 22)
+                                        Text(e.2).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                                        Spacer(minLength: 0)
+                                    }
+                                    .padding(.horizontal, 14).frame(minHeight: 50)
+                                    .background(Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(PressStyle())
                             }
-                            .buttonStyle(PressStyle())
                         }
                         if rows.count > 6 {
                             Button { Haptics.tap(); withAnimation(.schifta) { showAll.toggle() } } label: {
