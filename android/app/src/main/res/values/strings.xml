@@ -542,4 +542,5 @@
     <string name="dots_min">%d Minuten</string>
     <string name="dots_hour">1 Stunde</string>
     <string name="dots_hours">%d Stunden</string>
+    <string name="rooms_more">und %d weitere</string>
 </resources>

@@ -102,7 +102,7 @@ fun SiteCard(site: JobSite, live: List<OverviewMember>, onOpen: () -> Unit, onPh
                 ) {
                     de.schifta.app.ui.theme.LiveDot(size = 9.dp)
                     Spacer(Modifier.width(7.dp))
-                    Text(stringResource(R.string.live_count, live.size), style = MaterialTheme.typography.labelMedium, color = Color(0xFF0A132A))
+                    Text(stringResource(R.string.live_count, live.size), style = MaterialTheme.typography.labelMedium, color = Color(0xFF141518))
                 }
             }
             Box(

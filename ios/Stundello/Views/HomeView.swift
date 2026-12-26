@@ -636,7 +636,13 @@ struct ShiftCard: View {
         let tomorrow = Calendar.current.isDateInTomorrow(day)
         // Die gemachte Pause steht hier, in der Taste ist nur Platz für die laufende Zeit.
         let rest = shift.map { $0.breakMs() >= 60_000 ? T("%@ Pause", ShiftCard.brief(Int($0.breakMs() / 60_000))) : "" } ?? ""
-        return [shift == nil && tomorrow ? T("Morgen") : "", rest, progress ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+        // Wann die Schicht ist, steht direkt unter dem Objekt (Stefan, 26.12.2026, 23:22).
+        var plan = ""
+        if shift == nil, let e = upcoming, !e.timeRange.isEmpty {
+            plan = [e.startTime, e.endTime].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " – ")
+            if let a = Self.minutes(e.startTime), let b = Self.minutes(e.endTime), a != b { plan += ", " + Self.brief(b > a ? b - a : b - a + 1440) }
+        }
+        return [shift == nil && tomorrow ? T("Morgen") : "", plan, rest, progress ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
     @ViewBuilder private var headMenu: some View {
         if onPlace != nil || onCalendar != nil || (shift == nil && onClose != nil) {
@@ -830,14 +836,13 @@ struct LiveKey: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(f.title).font(f.clock ? .fixed(21, .bold) : .pt(18, .semibold)).tracking(f.clock ? -0.7 : -0.2).monospacedDigit()
                             .contentTransition(.numericText()).animation(.snappy(duration: 0.3), value: f.title)
-                        // Vor dem Start stehen Uhrzeit und Dauer oder „in …" zusammen in einer Zeile, dann bleibt alles ausgeschrieben.
-                        let line = shift == nil ? [f.sub, f.side].filter { !$0.isEmpty }.joined(separator: ", ") : f.sub
-                        if !line.isEmpty { Text(line).font(.pt(14, .medium)).monospacedDigit().contentTransition(.numericText(countsDown: f.down)).animation(.snappy(duration: 0.3), value: line).opacity(f.over ? 0.66 : 0.86) }
+                        // Uhrzeit und Dauer stehen oben beim Objekt; hier nur, was gerade zählt: „in 1:20 Std." oder „vor 10 Min."
+                        if !f.sub.isEmpty { Text(f.sub).font(.pt(14, .medium)).monospacedDigit().contentTransition(.numericText(countsDown: f.down)).animation(.snappy(duration: 0.3), value: f.sub).opacity(0.86) }
                     }
                     Spacer(minLength: 4)
                     if shift == nil {
-                        Group { if busy { ProgressView().tint(Self.deep) } else { Image(systemName: "play.fill").font(.mark(15, .bold)).foregroundStyle(Self.deep).offset(x: 1) } }
-                            .frame(width: 40, height: 40).background(.white, in: Circle())
+                        // Das Zeichen steht frei, ohne Kreis dahinter (Stefan, 26.12.2026, 23:22).
+                        Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "play.fill").font(.mark(21, .bold)) } }.frame(width: 34).padding(.trailing, 5)
                     } else {
                         // Was der Tipp tut, als Wort in der Taste.
                         Group { if busy { ProgressView().tint(running ? Palette.ink : Self.deep) } else { Text(f.side).font(.pt(15, .semibold)).minimumScaleFactor(1).fixedSize() } }
@@ -870,17 +875,15 @@ struct LiveKey: View {
         }
         var f = Face(title: T("Schicht starten"), spoken: T("Schicht starten"))
         guard let e = entry, !e.timeRange.isEmpty else { return f }
-        f.sub = [e.startTime, e.endTime].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " – ")
-        f.spoken += ", " + T("%@ Uhr", f.sub)
+        f.spoken += ", " + T("%@ Uhr", e.timeRange)
         guard let a = ShiftCard.minutes(e.startTime), let b = ShiftCard.minutes(e.endTime), a != b else { return f }
         let length = b > a ? b - a : b - a + 1440
-        f.side = ShiftCard.brief(length)
         guard e.date == Fmt.dayKey(now) else { return f }
         let left = Calendar.current.startOfDay(for: now).addingTimeInterval(Double(a) * 60).timeIntervalSince(now), past = Int(-left / 60)
         if left > 0, left <= 12 * 3600 {
-            f.side = ShiftCard.countdown(left); f.down = true
+            f.sub = T("Beginnt in %@", ShiftCard.countdown(left)); f.down = true
             f.spoken += ", " + T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up)))))
-        } else if past >= length { f.over = true } else if past >= 1 { f.side = T("vor %@", ShiftCard.brief(past)) }
+        } else if past >= 1, past < length { f.sub = T("Geplant vor %@", ShiftCard.brief(past)) }
         return f
     }
 }

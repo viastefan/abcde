@@ -7,7 +7,7 @@
     & aside.sticky .sb-item svg { width: 18px !important; height: 18px !important; }
     & aside.sticky .side-search { height: 34px !important; border-radius: 10px !important; font-size: 13.5px !important; padding-inline: 12px !important; }
     & aside.sticky .sb-item.sel-on { background: #ffffff !important; box-shadow: 0 0 0 1px rgb(10 19 42 / .06) !important; }
-    &.dark aside.sticky .sb-item.sel-on { background: #18223a !important; box-shadow: none !important; }
+    &.dark aside.sticky .sb-item.sel-on { background: #1c1f23 !important; box-shadow: none !important; }
     & .dc-card .dc-go { max-width: 340px !important; }
     & .sb-page { max-width: 1080px !important; width: 100% !important; margin-inline: auto !important; }
     /* Plan: die Zeile für Nello mittig und nicht über die ganze Breite. */
@@ -92,5 +92,5 @@
   }
   /* Der Streifen neben der Bildlaufleiste trägt denselben Grund. */
   html:not(.dark):has(.sb-page):not(#k1) { background: #f9f9f7 !important; }
-  html.dark:has(.sb-page):not(#k1) { background: #03060e !important; }
+  html.dark:has(.sb-page):not(#k1) { background: #050607 !important; }
 }

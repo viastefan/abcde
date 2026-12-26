@@ -25,13 +25,14 @@ struct RoomSheetResponse: Decodable {
 }
 
 enum RoomPriority {
-    /// Eine Reihe statt bunter Farben (Stefan, 26.12.2026, 10:14: „Prioritäten-Farben besser setzen"): warm heißt zuerst, dann das
-    /// Graublau der Marke, danach immer ruhiger. Rot bleibt Fehlern und Löschen vorbehalten. Gleich in Web (rooms-data.ts) und Android.
-    static let colors: [UInt32] = [0xBE4B2A, 0xC87A1E, 0x4B9BF0, 0x789BCF, 0xA4BBDE, 0xCFD4DA]
-    /// Auf den hellen Stufen steht der Buchstabe in Tinte.
-    static func glyph(_ i: Int) -> Color { i < 3 ? .white : Color(hex: 0x141414) }
+    /// Eine Farbe, abgestuft (Stefan, 26.12.2026, 23:23: „stört mich dieses Rot … schlichte Farben, moderner"): A ist volles Hellblau, danach
+    /// wird es immer heller. Der Buchstabe sagt die Reihenfolge, die Kraft der Farbe die Dringlichkeit. Gleich in Web (rooms-data.ts) und Android.
+    static let colors: [UInt32] = [0x4B9BF0, 0xA9D0F9, 0xCBE2FB, 0xE0EDFC, 0xEAF1F9, 0xEFF1F4]
+    private static let force: [Double] = [1, 0.46, 0.28, 0.17, 0.11, 0.07]
+    /// Weiß steht nur auf dem vollen Hellblau.
+    static func glyph(_ i: Int) -> Color { i == 0 ? .white : Palette.ink }
     static func hex(_ i: Int) -> UInt32 { colors[min(i, 5)] }
-    static func color(_ i: Int) -> Color { Color(hex: hex(i)) }
+    static func color(_ i: Int) -> Color { Palette.calm.opacity(force[min(max(i, 0), 5)]) }
     static func letter(_ i: Int) -> String { ["A", "B", "C", "D", "E", "F"][min(i, 5)] }
 }
 
@@ -39,9 +40,9 @@ struct PrioTag: View {
     let index: Int
     var size: CGFloat = 40
     var body: some View {
-        Text(RoomPriority.letter(index)).font(.fixed(size * 0.5, .heavy)).foregroundStyle(RoomPriority.glyph(index))
+        Text(RoomPriority.letter(index)).font(.fixed(size * 0.5, .bold)).foregroundStyle(RoomPriority.glyph(index))
             .frame(width: size, height: size)
-            .background(RoomPriority.color(index), in: RoundedRectangle(cornerRadius: size * 0.32, style: .continuous))
+            .background(RoomPriority.color(index), in: RoundedRectangle(cornerRadius: size * 0.34, style: .continuous))
             .accessibilityLabel(T("Priorität %@", RoomPriority.letter(index)))
     }
 }
@@ -873,18 +874,14 @@ struct RoomChips: View {
 
     private var line: some View {
         Button { Haptics.tap(); open = true } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: 9) {
                 if let first = list.first {
                     PrioTag(index: first.index, size: 26)
                     Text(first.name).font(.pt(17, .medium)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85).contentTransition(.opacity)
                 }
-                Spacer(minLength: 6)
-                // Statt einer Reihe bunter Buchstaben nur, wie viele es sind (Stefan, 26.12.2026, 22:15).
-                HStack(spacing: 6) {
-                    Text(list.count == 1 ? T("1 Raum") : T("%d Räume", list.count)).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
-                    Image(systemName: "chevron.right").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
-                }
-                .fixedSize()
+                // Kein „5 Räume" mit Pfeil mehr (Stefan, 26.12.2026, 23:23): nur leise hinter dem Namen, wie viele noch folgen. Ein Tipp zeigt alle.
+                if list.count > 1 { Text(T("und %d weitere", list.count - 1)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize().contentTransition(.numericText()) }
+                Spacer(minLength: 0)
             }
             // Ohne grauen Kasten: die Karte ist schon die Fläche, und der Name hat Platz (Stefan, 26.12.2026, 20:55).
             .frame(height: 32).frame(maxWidth: .infinity).contentShape(Rectangle())
@@ -926,10 +923,9 @@ struct FirstRooms: View {
     let open: () -> Void
     var body: some View {
         Button { Haptics.tap(); open() } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: 0) {
                 ViewThatFits(in: .horizontal) { line(3); line(2); line(1) }
                 Spacer(minLength: 0)
-                RowArrow()
             }
             .frame(minHeight: 30).contentShape(Rectangle())
         }

@@ -53,13 +53,13 @@ data class SchiftaColors(
 
 /** Farben auf einem Blatt von unten: hell ist der Grund weiß und Karten sind grau, dunkel steht alles eine Stufe heller. */
 fun SchiftaColors.onSheet(): SchiftaColors =
-    if (isDark) copy(paper = Color(0xFF101828), card = Color(0xFF1E2940), fill = Color(0xFF25304A))
+    if (isDark) copy(paper = Color(0xFF121417), card = Color(0xFF1C1F23), fill = Color(0xFF262A2F))
     else copy(paper = Color(0xFFFFFFFF), card = Color(0xFFF5F5F5), fill = Color(0xFFF0F0F0), edge = Color.Transparent)
 
 // Dieselben Farben wie auf dem iPhone (Theme.swift, 26.12.2026, 12:33): neutraler heller Grund, weiße Karten mit Haarlinie,
-// fast schwarze Schrift, Graublau als einzige Farbe für Tasten, Haken und Auswahl. Kein Sand, kein Grün. Dunkel ist Blauschwarz.
-private val LinkBlue = Color(0xFF3F6FAE)
-private val LinkBlueLight = Color(0xFF91ADD8)
+// fast schwarze Schrift, festes Hellblau für Tasten, Zahlen und Auswahl, ein Hauch Sand in den Figuren (23:04). Dunkel ist neutral, fast schwarz (23:09).
+private val LinkBlue = Color(0xFF4B9BF0)
+private val LinkBlueLight = Color(0xFF6BAEF5)
 
 val LightSchifta = SchiftaColors(
     paper = Color(0xFFF7F7F7),
@@ -82,16 +82,16 @@ val LightSchifta = SchiftaColors(
 )
 
 val DarkSchifta = SchiftaColors(
-    paper = Color(0xFF03060E),
-    card = Color(0xFF121B2E),
-    fill = Color(0xFF18223A),
-    ink = Color(0xFFF1F3F8),
-    soft = Color(0xFFB3BACC),
-    faint = Color(0xFF8A91A6),
+    paper = Color(0xFF050607),
+    card = Color(0xFF131518),
+    fill = Color(0xFF1C1F23),
+    ink = Color(0xFFF4F5F6),
+    soft = Color(0xFFB4B7BD),
+    faint = Color(0xFF8B8F96),
     accent = LinkBlueLight,
-    accentSoft = Color(0xFF1C2742),
+    accentSoft = Color(0xFF22252A),
     live = LinkBlueLight,
-    pause = Color(0xFF8A91A6),
+    pause = Color(0xFF8B8F96),
     danger = Color(0xFFF28B82),
     buttonBg = LinkBlue,
     buttonFg = Color(0xFFFFFFFF),

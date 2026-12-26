@@ -554,4 +554,5 @@
     <string name="dots_min">%d мин.</string>
     <string name="dots_hour">1 час</string>
     <string name="dots_hours">%d ч.</string>
+    <string name="rooms_more">и ещё %d</string>
 </resources>

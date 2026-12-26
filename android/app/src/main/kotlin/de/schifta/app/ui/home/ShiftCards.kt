@@ -239,7 +239,7 @@ private fun ActiveRing(paused: Boolean, content: @Composable ColumnScope.() -> U
     Column(
         Modifier.fillMaxWidth().drawBehind {
             val w = 2.5.dp.toPx()
-            val tones = listOf(Color(0xFF2C4A6E), Color(0xFF3F6FAE), Color(0xFFA9C8E8), Color(0xFF3F6FAE))
+            val tones = listOf(Color(0xFF2F7FD6), Color(0xFF4B9BF0), Color(0xFFA9C8E8), Color(0xFF4B9BF0))
             val move = size.height * (at - 0.5f)
             drawRoundRect(
                 Brush.linearGradient(tones, start = Offset(0f, move), end = Offset(size.width, size.height + move)),
@@ -365,7 +365,7 @@ fun ShiftCard(shift: Shift, showDay: String? = null) {
 }
 
 
-/** Buchstabe der Raum-Priorität, A bis F, wie `PrioTag` auf dem iPhone: warm heißt zuerst, dann das Graublau der Marke, danach ruhiger. */
+/** Buchstabe der Raum-Priorität, A bis F, wie `PrioTag` auf dem iPhone: A volles Hellblau, danach immer heller. */
 @Composable
 fun PrioTag(index: Int, size: Dp = 26.dp, name: String? = null) {
     val i = index.coerceIn(0, 5)
@@ -374,10 +374,10 @@ fun PrioTag(index: Int, size: Dp = 26.dp, name: String? = null) {
         Modifier.size(size).clip(RoundedCornerShape(size * 0.32f)).background(PRIO[i]).semantics(mergeDescendants = true) { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Text("ABCDEF"[i].toString(), style = MaterialTheme.typography.labelMedium, color = if (i < 3) Color.White else Color(0xFF0A132A), modifier = Modifier.clearAndSetSemantics { })
+        Text("ABCDEF"[i].toString(), style = MaterialTheme.typography.labelMedium, color = if (i == 0) Color.White else Color(0xFF141518), modifier = Modifier.clearAndSetSemantics { })
     }
 }
-private val PRIO = listOf(Color(0xFFBE4B2A), Color(0xFFC87A1E), Color(0xFF3F6FAE), Color(0xFF789BCF), Color(0xFFA4BBDE), Color(0xFFCFD4DA))
+private val PRIO = listOf(Color(0xFF4B9BF0), Color(0xFFA9D0F9), Color(0xFFCBE2FB), Color(0xFFE0EDFC), Color(0xFFEAF1F9), Color(0xFFEFF1F4))
 
 /** Die wichtigsten offenen Räume des Objekts als kleine Marken mit Prioritäts-Buchstaben; ein Tipp öffnet alle (ohne Überschrift, 26.12.2026, 12:48). */
 @Composable
@@ -391,9 +391,9 @@ fun RoomChips(rooms: de.schifta.app.core.RoomsTodaySite, onAll: (() -> Unit)?) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PrioTag(open.first().index, 26.dp)
-        Text(open.first().name, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 10.dp).weight(1f))
-        // Statt einer Reihe bunter Buchstaben nur, wie viele es sind (Stefan, 26.12.2026, 22:15).
-        Text(pluralStringResource(R.plurals.rooms_n, open.size, open.size), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1)
+        Text(open.first().name, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 9.dp, end = 9.dp).weight(1f, fill = false))
+        // Leise hinter dem Namen, wie viele noch folgen (Stefan, 26.12.2026, 23:23).
+        if (open.size > 1) Text(stringResource(R.string.rooms_more, open.size - 1), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1)
     }
 }
 

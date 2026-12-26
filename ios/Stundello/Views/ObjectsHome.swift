@@ -342,7 +342,7 @@ struct ShiftMapPreview: View {
     }
 
     private func map(full: Bool) -> some View {
-        Map(initialPosition: initial, interactionModes: full ? .all : [.zoom]) {
+        Map(initialPosition: initial, interactionModes: full ? .all : []) {
             if let c = coordinate { Marker(site?.name ?? "", coordinate: c).tint(SiteIconStore.shared.color(for: site?.name ?? "")) }
             UserAnnotation()
         }
@@ -372,35 +372,22 @@ struct ShiftMapPreview: View {
                 .frame(height: 170)
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .overlay(alignment: .topTrailing) {
-                    Button { fullscreen = true } label: {
-                        Image(systemName: "arrow.up.left.and.arrow.down.right")
-                            .font(.mark(13, .bold)).foregroundStyle(.white)
-                            .frame(width: 34, height: 34)
-                            .background(.black.opacity(0.45), in: Circle())
-                    }
-                    .padding(8)
-                    .accessibilityLabel(T("Karte vergrößern"))
+                    Image(systemName: "arrow.up.left.and.arrow.down.right").font(.mark(12, .semibold)).foregroundStyle(Palette.ink)
+                        .frame(width: 32, height: 32).background(Palette.surface.opacity(0.92), in: Circle()).padding(8).accessibilityHidden(true)
                 }
-                // Wie weit es ist, steht auf der Karte selbst.
-                .overlay(alignment: .topLeading) {
-                    if let dist = distance {
-                        Text(dist.text).font(.pt(14, .bold)).lineLimit(1)
-                            .foregroundStyle(dist.there ? Palette.link : Palette.ink)
-                            .padding(.horizontal, 12).frame(height: 34)
-                            .background(Palette.surface, in: Capsule())
-                            .padding(8)
-                            .transition(.opacity)
-                    }
-                }
+                // Das Objekt steht immer genau in der Mitte (vorher ließ sich die kleine Karte verschieben und der Punkt lag am Rand). Ein Tipp
+                // öffnet sie groß.
+                .overlay { Color.clear.contentShape(Rectangle()).onTapGesture { Haptics.tap(); fullscreen = true }.accessibilityLabel(T("Karte vergrößern")).accessibilityAddTraits(.isButton) }
             // Die Adresse klein, daneben die Route, alles in einer Zeile unter der Karte (Stefan, 26.12.2026, 11:21).
             if line != nil || onRoute != nil || onPlace != nil {
                 HStack(spacing: 10) {
                     if let line {
-                        HStack(spacing: 6) {
-                            Image(systemName: "mappin.and.ellipse").font(.mark(13, .semibold))
-                            Text(line).font(.pt(14, .medium)).lineLimit(1).minimumScaleFactor(0.85)
+                        // Adresse und Entfernung untereinander, nichts liegt mehr auf der Karte (26.12.2026, 23:22).
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(line).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).minimumScaleFactor(0.85)
+                            if let dist = distance { Text(dist.text).font(.pt(14, .medium)).foregroundStyle(Palette.soft).transition(.opacity) }
                         }
-                        .foregroundStyle(Palette.soft)
+                        .lineLimit(1)
                     }
                     Spacer(minLength: 0)
                     if let onRoute { routeKey(onRoute) }

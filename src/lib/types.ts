@@ -1587,6 +1587,8 @@ export type AppNotification = {
   important?: boolean;
   /** Nur in der Antwort der Schnittstelle, nie gespeichert. */
   level?: "dringend" | "wichtig";
+  /** Ebenso: an wen eine Antwort geht (Gespräch oder auslösende Person); fehlt bei allem, was von selbst passiert. */
+  replyTo?: string;
   /** Archiviert (Stefan, 13.12.2026): aus dem Eingang genommen, bleibt
    *  gespeichert und jederzeit unter „Archiv" abrufbar. */
   archivedAt?: string;

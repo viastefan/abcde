@@ -177,7 +177,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   .gr-cta .is-main,
   .tcr-box.is-on,
   .churn-chip.is-on
-) { background-color: #3f6fae !important; background-image: none !important; color: #fff !important; border-color: transparent !important; }
+) { background-color: var(--haupt, #3f6fae) !important; background-image: none !important; color: #fff !important; border-color: transparent !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) :is(
   :is(button, a, label, span, i, b):is([class~="bg-ink"],[class~="bg-primary"],[class~="bg-inkfix"],[class~="bg-petrol"],[class~="bg-accent"],[class~="bg-black"]),
   .nb-chips button[aria-pressed="true"],
@@ -357,7 +357,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 ) :not([class*="bg-"], img, .si, .si *) { color: #fff !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .hub-rail [aria-current], html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .hub-rail [aria-current] :not(b) { color: #fff !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .inbox-tabs [aria-selected="true"], html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .inbox-tabs [aria-pressed="true"] { color: #fff !important; }
-html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .inbox-tab-pill { background: #3f6fae !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .inbox-tab-pill { background: var(--haupt, #3f6fae) !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .site-burger[aria-expanded="true"] { box-shadow: none !important; }
 
 /* Offenes Handy-Menü: Kopfzeile in genau derselben Fläche wie das Menü darunter, kein Glas, keine Linie, kein Schatten */
@@ -381,9 +381,9 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 /* Bei offenem Menü liegt nichts darüber */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e):has(.site-menu.is-open) :is(.storebar, .ck-karte) { opacity: 0 !important; pointer-events: none !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e).dark .ck-karte a { color: #afc3e2 !important; }
-html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) :is(.cal2-today, .cal3-num.sel-on) { background: #3f6fae !important; color: #fff !important; }
-html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e):not(.has-accent-own) { --color-live: #3f6fae !important; --on-live: #fff !important; }
-html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) :is(.ws-bars .is-today small, .hub-rail b, .cai-held.is-today, .tsb-tab .is-today b, .is-today .tsb-dh b) { background: #3f6fae !important; color: #fff !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) :is(.cal2-today, .cal3-num.sel-on) { background: var(--haupt, #3f6fae) !important; color: #fff !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e):not(.has-accent-own) { --color-live: var(--haupt, #3f6fae) !important; --on-live: #fff !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) :is(.ws-bars .is-today small, .hub-rail b, .cai-held.is-today, .tsb-tab .is-today b, .is-today .tsb-dh b) { background: var(--haupt, #3f6fae) !important; color: #fff !important; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) .hub-rail [aria-current] b { background: #fff !important; color: #0a132a !important; }
 /* Objektnamen stehen immer in einer Zeile */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e) :is(.dc-obj .min-w-0 > b, h3.insp-h) { display: block !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; font-size: clamp(16px, 4.6vw, 20px) !important; }

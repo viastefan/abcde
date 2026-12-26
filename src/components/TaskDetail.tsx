@@ -140,10 +140,10 @@ export default function TaskDetail({
 
   const [just, setJust] = useState(false);
   const [told, setTold] = useState(false);
-  async function finish() {
+  async function finish(photo?: string) {
     setBusy(true);
     setMsg("");
-    const res = await fetch("/api/tasks", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: task.id, action: "finish" }) }).catch(() => null);
+    const res = await fetch("/api/tasks", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: task.id, action: "finish", photo }) }).catch(() => null);
     const d = (await res?.json().catch(() => null)) as { error?: string; told?: number } | null;
     setBusy(false);
     if (!res?.ok) return setMsg(d?.error || t("task.checkFailed"));

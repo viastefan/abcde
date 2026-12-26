@@ -905,8 +905,8 @@ struct HeadPin: ViewModifier {
     func body(content: Content) -> some View {
         content.offset(fix).onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { r in
             guard let w = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first, w.bounds.width < 500 else { return }
-            let dx = leading ? 20 - r.minX : (w.bounds.width - 26) - r.maxX, dy = w.safeAreaInsets.top + 22 - r.midY
-            let next = abs(dx) <= 22 && abs(dy) <= 9 ? CGSize(width: dx.rounded(), height: dy.rounded()) : .zero
+            let dx = leading ? 20 - r.minX : (w.bounds.width - 48) - r.midX, dy = w.safeAreaInsets.top + 22 - r.midY
+            let next = abs(dx) <= 22 && abs(dy) <= 9 && (leading || r.width <= 60) ? CGSize(width: dx.rounded(), height: dy.rounded()) : .zero
             if next != fix { var t = Transaction(); t.disablesAnimations = true; withTransaction(t) { fix = next } }
         }
     }

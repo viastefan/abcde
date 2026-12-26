@@ -6,6 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { AppNotification, NotificationBox } from "@/lib/types";
 import { EmptyState, SkeletonRows } from "./UiStates";
 import Sheet from "./Sheet";
+import NoteReply from "./NoteReply";
 import { useT } from "@/lib/i18n/client";
 
 /**
@@ -446,9 +447,10 @@ export default function InboxView() {
           {tr("agr.sign")}
         </button>
       )}
+      {box !== "trash" && n.replyTo && <NoteReply key={n.id} note={n} onSent={() => window.setTimeout(() => void load(box), 1500)} />}
       {n.kind === "chat.message" && (
-        <button type="button" className="sd-main mt-6" onClick={() => { setDetailOpen(false); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "chat" } })); }}>
-          {tr("chat.answer")}
+        <button type="button" className={n.replyTo ? "nr-open" : "sd-main mt-6"} onClick={() => { setDetailOpen(false); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "chat" } })); }}>
+          {tr(n.replyTo ? "nr.open" : "chat.answer")}
         </button>
       )}
     </>

@@ -79,7 +79,7 @@ export default function AvatarStudio({ open, start, busy, onClose, onDone }: { o
         </div>
         <div className="flex gap-2 overflow-x-auto [scrollbar-width:none]" role="tablist">
           {TABS.map(([k], i) => (
-            <button key={k} type="button" role="tab" aria-selected={tab === i} onClick={() => setTab(i)} className="h-10 flex-none rounded-full px-4 text-[15px] font-semibold transition" style={tab === i ? { background: "#3f6fae", color: "#fff" } : { background: "var(--color-fill, rgb(0 0 0 / .05))" }}>
+            <button key={k} type="button" role="tab" aria-selected={tab === i} onClick={() => setTab(i)} className="h-10 flex-none rounded-full px-4 text-[15px] font-semibold transition" style={tab === i ? { background: "#4b9bf0", color: "#fff" } : { background: "var(--color-fill, rgb(0 0 0 / .05))" }}>
               {t(`av.tab.${k}`)}
             </button>
           ))}
@@ -102,7 +102,7 @@ export default function AvatarStudio({ open, start, busy, onClose, onDone }: { o
                       key={v} type="button" aria-label={`${t(`av.${part}`)} ${i + 1}`} aria-pressed={make[part] === v} onClick={() => set({ ...make, [part]: v })} className="aspect-square rounded-[20px] transition active:scale-95"
                       style={{
                         backgroundColor: `#${make.background}`, backgroundImage: `url("${url(make, `sheet=${part}`, part)}")`, backgroundSize: `${SHEET_COLUMNS * 100}% ${lines * 100}%`,
-                        backgroundPosition: `${((i % SHEET_COLUMNS) / (SHEET_COLUMNS - 1)) * 100}% ${lines > 1 ? (y / (lines - 1)) * 100 : 0}%`, boxShadow: make[part] === v ? "0 0 0 3px #3f6fae" : undefined,
+                        backgroundPosition: `${((i % SHEET_COLUMNS) / (SHEET_COLUMNS - 1)) * 100}% ${lines > 1 ? (y / (lines - 1)) * 100 : 0}%`, boxShadow: make[part] === v ? "0 0 0 3px #4b9bf0" : undefined,
                       }}
                     />
                   );
@@ -111,7 +111,7 @@ export default function AvatarStudio({ open, start, busy, onClose, onDone }: { o
             )}
           </section>
         ))}
-        <button type="button" disabled={busy} onClick={() => onDone(make)} className="sticky bottom-0 h-12 rounded-full text-[17px] font-semibold text-white disabled:opacity-60" style={{ background: "#3f6fae" }}>{t("av.use")}</button>
+        <button type="button" disabled={busy} onClick={() => onDone(make)} className="sticky bottom-0 h-12 rounded-full text-[17px] font-semibold text-white disabled:opacity-60" style={{ background: "#4b9bf0" }}>{t("av.use")}</button>
       </div>
     </Sheet>
   );

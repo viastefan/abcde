@@ -237,7 +237,7 @@ struct AvenAskSheet: View {
     /// und die Vorschläge als schlanke Zeilen, damit nie eine Kachel allein in der Reihe steht.
     private var welcome: some View {
         VStack(spacing: 28) {
-            AvenIris(size: 84, mood: mood).padding(.top, 14)
+            AvenIris(size: 104, mood: mood).padding(.top, 10)
             (Text(state.firstName.isEmpty ? T("Hallo.") : T("Hallo %@.", state.firstName)).foregroundStyle(Palette.ink)
                 + Text("\n" + T("Was soll ich tun?")).foregroundStyle(Palette.ink.opacity(0.42)))
                 .font(.pt(28, .heavy)).tracking(-0.8).multilineTextAlignment(.center)
@@ -251,7 +251,7 @@ struct AvenAskSheet: View {
                             Spacer(minLength: 0)
                         }
                         .padding(.horizontal, 16).padding(.vertical, 8).frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                        .modifier(GlassSurface(shape: RoundedRectangle(cornerRadius: 22, style: .continuous), tint: Palette.calm.opacity(0.16)))
+                        .cardGround(24).contentShape(Rectangle())
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -268,7 +268,7 @@ struct AvenAskSheet: View {
                             Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                         }
                         .padding(.horizontal, 16).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
-                        .modifier(GlassSurface(shape: RoundedRectangle(cornerRadius: 22, style: .continuous), tint: Palette.calm.opacity(0.16)))
+                        .cardGround(24).contentShape(Rectangle())
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -285,7 +285,7 @@ struct AvenAskSheet: View {
                     Button { send(idea.text) } label: {
                         Text(idea.text).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
                             .padding(.horizontal, 16).frame(minHeight: 42)
-                            .modifier(GlassSurface(shape: Capsule(), tint: Palette.calm.opacity(0.2)))
+                            .background(Palette.surface, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }

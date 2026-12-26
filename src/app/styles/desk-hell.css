@@ -74,15 +74,15 @@ html:has(.sb-page):not(#d1):not(#d2) .st-acts a:first-child,
 html:has(.sb-page):not(#d1):not(#d2) .an-btn,
 html:has(.sb-page):not(#d1):not(#d2) .tp-add,
 html:has(.sb-page):not(#d1):not(#d2) .vo-pend > div .vo-main {
-  background: #3f6fae !important; background-image: none !important; color: #fff !important; box-shadow: none !important;
+  background: #4b9bf0 !important; background-image: none !important; color: #fff !important; box-shadow: none !important;
 }
 html:has(.sb-page):not(#d1):not(#d2) :is(button, a, [role="button"], label).bg-ink.text-paper,
 html:has(.sb-page):not(#d1):not(#d2) :is(button, a, [role="button"], label).bg-primary.text-white,
 html:has(.sb-page):not(#d1):not(#d2) :is(button, a, [role="button"], label).bg-ink.text-white {
-  background: #3f6fae !important; background-image: none !important; color: #fff !important; box-shadow: none !important;
+  background: #4b9bf0 !important; background-image: none !important; color: #fff !important; box-shadow: none !important;
 }
-html:has(.sb-page):not(#d1):not(#d2) :is(.dc-card .dc-go, .dc-card .dc-btns button.is-main) { background: #3f6fae !important; background-image: none !important; color: #fff !important; box-shadow: none !important; }
-html:has(.sb-page):not(#d1):not(#d2) .agr-ask button { background: #3f6fae !important; background-image: none !important; color: #fff !important; box-shadow: none !important; }
+html:has(.sb-page):not(#d1):not(#d2) :is(.dc-card .dc-go, .dc-card .dc-btns button.is-main) { background: #4b9bf0 !important; background-image: none !important; color: #fff !important; box-shadow: none !important; }
+html:has(.sb-page):not(#d1):not(#d2) .agr-ask button { background: #4b9bf0 !important; background-image: none !important; color: #fff !important; box-shadow: none !important; }
 @media (min-width: 1024px) {
   /* Flächen: weiße Karten auf neutralem hellem Grund, feine Linie statt Schatten. */
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) { --pg-card: #ffffff; --pg-shadow: 0 0 0 1px rgb(0 0 0 / .035); --color-fill: #f2f2f2; --color-line: #ebebeb; --color-divider: #f0f0f0;
@@ -119,6 +119,8 @@ html:has(.sb-page):not(#d1):not(#d2) .agr-ask button { background: #3f6fae !impo
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .pf-join input,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sd-form textarea,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .tsf-two input,
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ad-why input,
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .prob textarea,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-in,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-text,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .scj-sheet-in,
@@ -155,6 +157,8 @@ html:has(.sb-page):not(#d1):not(#d2) .agr-ask button { background: #3f6fae !impo
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .pf-join input:focus,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sd-form textarea:focus,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .tsf-two input:focus,
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ad-why input:focus,
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .prob textarea:focus,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-in:focus,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-text:focus,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .scj-sheet-in:focus,
