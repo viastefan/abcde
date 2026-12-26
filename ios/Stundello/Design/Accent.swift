@@ -12,7 +12,7 @@ enum Accent {
 
     struct Choice: Identifiable { let hex: UInt32; let name: String; var id: UInt32 { hex } }
     static var choices: [Choice] {
-        [Choice(hex: linkBlue, name: T("Stundello Graublau")), Choice(hex: 0xFFFFFF, name: T("Ruhig, ohne Farbe")),
+        [Choice(hex: linkBlue, name: T("Stundello Stahlblau")), Choice(hex: 0xFFFFFF, name: T("Ruhig, ohne Farbe")),
          Choice(hex: 0x1F6FEB, name: T("Blau")), Choice(hex: 0x0E8A8A, name: T("Türkis")),
          Choice(hex: 0x2B8A4B, name: T("Grün")), Choice(hex: 0x7A4DE0, name: T("Violett")),
          Choice(hex: 0xD13B7F, name: T("Pink")), Choice(hex: 0xC93636, name: T("Rot"))]

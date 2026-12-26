@@ -5,7 +5,7 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## 26.12.2026, Nachmittag: Marktplatz-Film, Punktraster weg, Nello-Bilder, Preise (lokal, noch nicht auf main)
+## 26.12.2026, Nachmittag: Marktplatz-Film, Punktraster weg, Nello-Bilder, Preise (live seit 26.12.2026 abends, sw v470)
 - `/marktplatz` ist ein Scroll-Film: `MarktFilm.tsx` (fünf Szenen auf stehender Leinwand, Beta als drehendes Siegel), `MarktTafeln`, `MarktWand`; Bilder in `public/photos/film/`. Die vier Schritte stehen jetzt im Film statt in Kästen.
 - `src/app/styles/film.css` ist die letzte Datei in globals.css: Kopfzeile oben ohne Linie, alle Punktraster aus, „Ein Tag mit Nello" (`KiTagBild.tsx`), Preisabschnitt.
 - `/preise`: Abschnitt „Abrechnung & App-Zugang" (`PreisZugang.tsx`, de/en/pl/ru); bis 3 (Plus) und 10 (Ultra) Mitarbeiter steht „Fester Preis". Preise selbst unverändert.
@@ -46,6 +46,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Team-Karte: Gesichter mit Namen darunter, Einladen nur noch einmal. Plan: Gesichter je Tag, für eine gewählte Person Uhrzeiten und eine Zeile „Nächster"; Häkchen und Abwesenheiten folgen jetzt dem Filter.
 - Einsatz: Löschen und Verschieben als Zeichen in der Kopfkarte (nicht in die Kopfleiste legen, iOS fasst sie dort samt X zu „…" zusammen).
 - Heute: im Behälter keine zweite Fläche, Räume laufen nicht mehr über den Rand („+3").
+- Akzent überall Stahlblau `#3F6FAE` (siehe AGENTS.md). Das neue Layout der Website liegt weiter auf `website-bilder`, auf `main` ist nur die Farbe.
 - Offen: Stapel für Web und Android (Android öffnet dafür die Webseite).
 
 ## Stand 26.12.2026, 14:30 Uhr

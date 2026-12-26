@@ -386,11 +386,11 @@ export type IrisTone = "blau" | "violett" | "weiss" | "grau" | "farben";
 /** [vorne, hinten] als RGB — Stundello-Blau/Violett statt Festag-Tinte. */
 const TONES: Record<Exclude<IrisTone, "grau" | "farben">, [[number, number, number], [number, number, number]]> = {
   blau: [
-    [93, 122, 152],
+    [63, 111, 174],
     [140, 200, 255],
   ],
   violett: [
-    [93, 122, 152],
+    [63, 111, 174],
     [140, 200, 255],
   ],
   weiss: [
@@ -404,7 +404,7 @@ const TONES: Record<Exclude<IrisTone, "grau" | "farben">, [[number, number, numb
  */
 const GRAU: Record<"hell" | "dunkel", [[number, number, number], [number, number, number]]> = {
   hell: [
-    [93, 122, 152],
+    [63, 111, 174],
     [140, 200, 255],
   ],
   dunkel: [

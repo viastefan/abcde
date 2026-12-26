@@ -411,7 +411,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 ## Neuer heller Look (26.12.2026, 11:15 bis 12:33, Stefan: „Jetzt sieht es krass aus") – geht allen älteren Farbangaben vor
 
 - **Hell, überall gleich (iPhone `Theme.swift`, Android `Theme.kt`, Web-App `scripts/app-farben.py` und `desk-hell.py`):** Grund `#F7F7F7`,
-  weiße Karten mit Haarlinie `#EBEBEB`, Fläche in der Karte `#F2F2F2`, Schrift `#141414`, leise `#666666`, blass `#8A8A8A`, Tasten
+  weiße Karten mit Haarlinie `#EBEBEB`, Fläche in der Karte `#F2F2F2`, Schrift `#141414`, leise `#666666`, blass `#8A8A8A`, Tasten weiter
   Stahlblau `#3F6FAE` mit weißer Schrift. In Fenstern umgekehrt: Grund weiß, Karten `#F5F5F5` ohne Linie. Kein Sand, kein Creme, kein Marine als Schrift.
   Dunkel bleibt, wie es war. Die Website behält ihr eigenes Farbsystem.
 - **Karte:** immer `.cardGround()` (iPhone) oder `Modifier.cardGround()` (Android), nie Fläche und Linie einzeln.
@@ -438,7 +438,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Tarif** steht als Wort in der Zeile („Inhaber, Ultra"), ohne Marke und ohne Funken.
 - **Team auf „Heute" ist eine Karte** (`DayWagesCard(home:team:)`): Summe, wer arbeitet oder fertig ist, darunter der Rest.
 - **Plan:** Monat und Blättern stehen im Kalender selbst, „Heute" nur, wenn ein anderer Tag gewählt ist.
-- **Akzent Stahlblau (26.12.2026, 15:21):** `#3F6FAE` überall (Website, Web-App, iPhone, Android, Logo, App-Symbol). `#5D7A98` und seine Abstufungen nicht mehr verwenden. Nach jedem Zusammenführen `python3 scripts/web-stahlblau.py src` und `python3 scripts/stahlblau-apps.py`.
+- **Akzent Stahlblau (26.12.2026, 15:21 und 15:45):** `#3F6FAE` überall (Website, Web-App, iPhone, Android, Desktop, Logo, App-Symbol). `#5D7A98` und seine Abstufungen nicht mehr verwenden. Nach jedem Zusammenführen `python3 scripts/web-stahlblau.py src` und `python3 scripts/stahlblau-apps.py`; Avatar-Listen bleiben, gespeicherte Avatare verweisen darauf.
 - **App-Symbol:** weißes S auf der Akzentfarbe `#3F6FAE`. Nur über `scripts/app-symbol.py` erzeugen, danach `?v=` in layout.tsx und manifest.ts erhöhen.
 - **Avatar statt Foto:** Merkmale in `src/lib/avatar/lists.ts` (danach `npx tsx scripts/avatar-listen.ts` für die Apps), gezeichnet mit DiceBear (MIT),
   Stil „Jonna" (CC0), Bild unter `/api/avatar`, gespeichert mit `PATCH /api/profile { avatarMake }`. „Avatar aus dem Foto" liest Farben nur auf dem Gerät.
@@ -451,7 +451,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Aufgaben (26.12.2026, 08:05):** Aufgabentitel auf „Heute" immer einzeilig in 15 pt; auf der Aufgaben-Seite groß in 17 pt, bis zu zwei Zeilen, Bereiche direkt abhakbar (08:33). Auf „Heute" so groß wie der Schnellzugriff. Aufgaben am selben Objekt liegen in einem Kasten, Bild und Name des Objekts stehen nur einmal oben.
 - **Kopf-Tasten (26.12.2026, 08:04):** ganz oben ohne Kreis, der Grund blendet erst beim Scrollen weich ein (`HeadIcon`, `HeadItem`).
 - **Schriftskala iPhone (26.12.2026, 08:09):** nur diese Stufen: 14 Nebenzeile, 15 Eintrag, 17 Text und Taste, 20 Abschnitt, 22 Kartentitel, 28 Seitentitel, 34 Begrüßung, ab 37 große Zahlen. Drei Stärken: Fließtext medium, Einträge und Tasten semibold, Überschriften ab 20 heavy. `.pt()` rundet jede Angabe darauf; nie `.system(size:)` für Text.
-- **Haupttaste (26.12.2026, 08:41):** überall dieselbe: gefüllt im Stahlblau `#3F6FAE` (`Palette.key` = `Palette.action`), weiße Schrift, 48 hoch. Keine schwarze und keine weiße Taste, Auswahl-Kapseln ebenfalls im Stahlblau. Der Zurück-Pfeil ist der eigene (`pageTitle`, `headBack`), nie der weiße Systemkreis.
+- **Haupttaste (26.12.2026, 08:41):** überall dieselbe: gefüllt im Stahlblau `#3F6FAE` (`Palette.key` = `Palette.action`), weiße Schrift, 48 hoch. Keine schwarze und keine weiße Taste, Auswahl-Kapseln ebenfalls im Graublau. Der Zurück-Pfeil ist der eigene (`pageTitle`, `headBack`), nie der weiße Systemkreis.
 - **Aufgaben: Abgabe und Abnahme (26.12.2026, 08:56):** Stände `offen`, `bereit`, `wartet`, `abgenommen`, `zurueck` (`taskStage` in `lib/types.ts`, `SchiftaTask.stage` auf dem iPhone). Abhaken fragt immer nativ nach. Die Leitung nimmt mit 1 bis 5 Sternen ab (Punkte nach `STAR_SHARE` in `lib/game.ts`, nie Abzug) oder gibt mit Grund zurück. Nichts wird durchgestrichen, der Stand steht als Zeile darunter.
 - **Neues auf „Heute" (26.12.2026, 08:57):** Termine als Karte mit Tag im Verlauf (`PlanNews`), Chat mit Gesicht und Anhang-Vorschau (`ChatNews`). Hinweise tragen dafür `plan` und `files`.
 - **3D-Figuren (26.12.2026, 09:57):** Haus, Schlüssel, Chat, Kalender und Aufgaben stehen als 3D-Figur (ohne Podest), hell und dunkel, überall gleich (`figur-*`, Quelle `scripts/figuren`, bauen mit `bauen.mjs`). Keine Punkte-Grafiken mehr, Punkte nur bei Nello. Das drehbare Haus beim Rundgang hat dieselben Maße (`HouseScene`).
@@ -471,5 +471,5 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 
 - Hell (überholt, siehe „Neuer heller Look"): Grund `#F7F4EE` (sandhell, nie reines Weiß), Karten `#FFFFFF`, Fläche und Feld `#F1EEE8`, Schrift `#0A132A`, leise `#56607D`, Akzent Stahlblau `#3F6FAE`, Tönung `#E4ECF5`. Auf Blättern (Sheets) umgekehrt: Grund weiß, Karten `#F7F4EE`.
 - Dunkel: immer Blau-Schwarz, nie neutrales Grau oder Schwarz. Grund `#03060E`, Karten `#121B2E`, angehoben `#1C2742`, Fläche `#18223A`, Blätter eine Stufe heller (`#101828`, Karten darin `#1E2940`), Schrift `#F1F3F8`, leise `#B3BACC`, Akzent hell `#9DB4CC`. Keine System-Materialien (`.regularMaterial`) für Fenster, Suchfeld oder Blätter: die werden im Dunkeln grau.
-- Logo-Zeichen im Stahlblau-Verlauf; das App-Symbol siehe oben (weiß auf Akzentfarbe). Gefüllte Karten: Verlauf Marine `#0A132A` → `#2C4A6E` → `#3F6FAE` → `#7AC3FF`.
+- Logo bleibt im Markenblau `#7AC3FF`; das App-Symbol siehe oben (weiß auf Akzentfarbe). Gefüllte Karten: Verlauf Marine `#0A132A` → `#2C4A6E` → `#3F6FAE` → `#7AC3FF`.
 - Keine schwarzen Tasten, nirgends. In gefüllten blauen Flächen immer weiße Schrift. Rot nur für Löschen und Abmelden.

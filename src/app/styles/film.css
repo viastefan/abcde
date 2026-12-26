@@ -200,6 +200,8 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   /* Zwei Tasten nebeneinander sind gleich hoch */
   & .site-scope main .sbn-acts { align-items: center !important; } & .site-scope main .sbn-acts > a { height: 42px !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; display: inline-flex !important; align-items: center; }
 
+  @media (max-width: 760px) { & .site-scope main .sbn-acts { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 10px !important; width: 100%; } & .site-scope main .sbn-acts > a { width: 100% !important; justify-content: center; } }
+
   /* ── Preise: Abrechnung und App-Zugang ── */
   & .site-scope main .pz { margin-top: clamp(72px, 9vw, 120px); }
   & .site-scope main .pz-kopf h2 { margin: 0 !important; max-width: 24ch !important; font-size: clamp(32px, 4.2vw, 58px) !important; line-height: 1.04 !important; letter-spacing: -.04em !important; font-weight: 500 !important; text-align: left !important; } & .site-scope main .pz-kopf p { margin: 16px 0 0 !important; max-width: 48ch !important; font-size: 18px !important; line-height: 1.5 !important; text-align: left !important; }

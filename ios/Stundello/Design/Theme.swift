@@ -91,7 +91,7 @@ enum Palette {
     static var sendGlyph: Color { Color(light: 0xFFFFFF, dark: 0x0A132A) }
     /// Haupttasten als weiße Kapsel wie „Demo ansehen" auf dem ersten Bildschirm (Stefan, 26.12.2026, 06:26:
     /// „Buttons eher weiß machen"): hell weiß, nur eine hauchfeine Kante statt eines weichen Schattens (26.12.2026, 08:01), dunkel die angehobene Fläche. Die Schrift
-    /// darauf ist die Schriftfarbe. Das Stahlblau #3F6FAE bleibt für Zeichen, Kreise, Schalter und die Senden-Taste.
+    /// darauf ist die Schriftfarbe. Das Graublau #3F6FAE bleibt für Zeichen, Kreise, Schalter und die Senden-Taste.
     /// 26.12.2026, 08:41 (Stefan: „alles vereinheitlichen, Buttons"): eine Haupttaste in der ganzen App, gefüllt im Graublau mit
     /// weißer Schrift. Weiß war auf weißen Karten und Blättern nicht zu sehen.
     static var key: AnyShapeStyle { AnyShapeStyle(action) }
