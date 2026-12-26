@@ -497,11 +497,13 @@ export default function Clock({
      Dienstplan desselben Tages — ohne Plan-Eintrag zeigt das Logbuch
      ehrlich nur die Ist-Werte. */
   const [planEntries, setPlanEntries] = useState<ScheduleEntry[]>([]);
+  const [planLoaded, setPlanLoaded] = useState(false);
   useEffect(() => {
     let alive = true;
     const read = async () => {
       const res = await fetch("/api/schedule", { cache: "no-store" }).catch(() => null);
       if (alive && res?.ok) setPlanEntries(((await res.json()).entries || []) as ScheduleEntry[]);
+      if (alive) setPlanLoaded(true);
     };
     void read();
     window.addEventListener("schifta:live-tick", read);
@@ -1324,6 +1326,7 @@ export default function Clock({
         <KiWishes onlyWaiting />
         {/* Heute (Stefan, 15.12.2026): gleiche Karte wie in der App, siehe DayCard. */}
         <DayCard
+          loaded={planLoaded}
           firstSite={isAdminUser && sitesLoaded && sites.length === 0}
           shift={active || null}
           entries={todayEntries}

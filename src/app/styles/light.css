@@ -55,8 +55,8 @@ html:not(.dark):root .rm-list .is-drag { background-color: #ffffff; }
 html:not(.dark):root :is(.cal2-row, .obj-card [class*="rounded"][class~="bg-fill"]):not(.is-on) { background-color: #ffffff; }
 html:not(.dark):root .rounded-panel[class*="ring-line"]:not(.site-scope *) { box-shadow: none; }
 /* Heute: Objektfarben bleiben auf dem Grau klar, weil Weiß darunter liegt. */
-html:not(.dark):root .dc-rows li { background: color-mix(in srgb, var(--obj) 9%, #ffffff); }
-html:not(.dark):root .dc-rows li.is-done { opacity: 1; background: color-mix(in srgb, var(--obj) 5%, #ffffff); }
+html:not(.dark):root .dc-rows li { background: transparent; }
+html:not(.dark):root .dc-rows li.is-done { opacity: 1; background: transparent; }
 html:not(.dark):root .mt2-shelf li button:not(.is-on) { background-color: #ffffff; }
 
 /* Seitenleiste wie die Kopfleiste bei Apple: ein Hauch heller als Grau. */

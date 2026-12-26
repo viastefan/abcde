@@ -764,6 +764,8 @@ export const APP_RU: Dict = {
   "day.startName": "Начать: {name}",
   "day.startShort": "Начать",
   "day.new": "Новое",
+  "day.now": "Сейчас",
+  "day.loading": "Загружаю твой день",
   "home.objects.more": "Все объекты",
   "home.objects.none": "Смен нет",
   "zb.break": "{time} перерыв",

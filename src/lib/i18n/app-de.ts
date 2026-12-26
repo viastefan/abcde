@@ -764,6 +764,8 @@ export const APP_DE: Dict = {
   "day.startName": "{name} starten",
   "day.startShort": "Starten",
   "day.new": "Neu",
+  "day.now": "Jetzt",
+  "day.loading": "Dein Tag lädt",
   "home.objects.more": "Alle Objekte",
   "home.objects.none": "Kein Einsatz geplant",
   "zb.break": "{time} Pause",

@@ -223,7 +223,7 @@
   .home-qk .qk-t.qk-t { font-size: 12.5px; letter-spacing: -.02em; }
   .dc-card { padding: 20px; }
   .dc-obj b { font-size: 22px; }
-  .dc-pill.is-next, .dc-when { display: none; }
+  .dc-pill.is-next { display: none; }
   .dc-row em { display: inline; font-weight: var(--w-700); color: var(--color-ink); }
   .dc-btns { flex-basis: 100%; max-width: none; }
 }
@@ -659,10 +659,10 @@ html.dark { --color-danger: #ff8378; }
 }
 .dc-card.is-paused { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--obj) 30%, transparent); }
 .dc-waves { display: none !important; }
-.dc-card .dc-go, .dc-card .dc-btns button.is-main, .dc-card .dc-chips button.is-on { background: var(--color-ink); color: var(--color-paper); box-shadow: none; }
+.dc-card .dc-go, .dc-card .dc-btns button.is-main, .dc-card .dc-chips button.is-on { background: #5d7a98; color: #fff; box-shadow: none; }
 .dc-card .dc-btns button, .dc-card .dc-chips button, .dc-card .dc-setup button { color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
 .dc-card .dc-btns button:hover, .dc-card .dc-chips button:hover, .dc-card .dc-setup button:hover { background: color-mix(in srgb, var(--color-ink) 12%, transparent); }
-.dc-card .dc-btns button.is-main:hover, .dc-card .dc-chips button.is-on:hover { background: var(--color-ink); }
+.dc-card .dc-btns button.is-main:hover, .dc-card .dc-chips button.is-on:hover { background: #536e8a; }
 .dc-card .dc-setup i, .dc-card .dc-break { background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
 .dc-card .dc-pill { color: color-mix(in srgb, var(--obj) 80%, var(--color-ink)); background: color-mix(in srgb, var(--obj) 13%, transparent); box-shadow: none; }
 .dc-card .dc-faces > span { box-shadow: 0 0 0 2.5px var(--dc-surface); }
@@ -685,3 +685,31 @@ html.dark { --color-danger: #ff8378; }
   html .home-qk .qk .qk-all { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 48px; padding: 0 12px; border-radius: 20px; font-size: 15px; font-weight: var(--w-650); color: var(--color-link, var(--color-ink)); text-align: left; }
   html .home-qk .qk .qk-all svg { transition: transform .3s cubic-bezier(.32,.72,0,1); }
 }
+
+/* ── Heute: gleiche Logik wie in der iPhone-App (Stefan, 26.12.2026) ─────────────────────────────
+   Zeilen ohne Objektfarbe und ohne Fläche, „Jetzt" nur wenn die Schicht dran ist, geöffnete Schicht oben. */
+.dc-rows li, .dc-rows li.is-done { background: transparent; }
+@media (hover: hover) { .dc-rows li:hover { background: color-mix(in srgb, var(--color-ink) 4%, transparent); } }
+.dc-rows .dc-play { color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
+.dc-rows .dc-play:hover { background: color-mix(in srgb, var(--color-ink) 11%, transparent); }
+.dc-new { color: var(--color-soft); background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
+.dc-new { margin: 0 8px 0 0; padding: 1px 9px; vertical-align: 0; font-size: 14px; font-weight: var(--w-650); }
+.dc-new.is-now { color: #fff; background: #5d7a98; }
+.dark .dc-new.is-now { color: #03060e; background: #9db4cc; }
+/* Der Name steht immer in einer Zeile: lange Namen werden kleiner, nicht zweizeilig. */
+.dc-top .dc-obj { flex: 1; }
+.dc-top .dc-obj > .min-w-0 { flex: 1; container-type: inline-size; }
+.dc-obj b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(16px, calc(174cqi / var(--n, 14)), 25px) !important; }
+.dc-obj span span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dc-row em, .dc-row > span:not(.dc-ic) em { display: inline; font-weight: var(--w-650); color: var(--color-ink); }
+.dc-rows .dc-ic { width: 60px; height: 50px; }
+.dc-count b { display: none; font-weight: var(--w-680); }
+@media (max-width: 639px) { .dc-count span { display: none; } .dc-count b { display: inline; } }
+.dc-none.is-load { justify-content: center; min-height: 132px; }
+.dc-ended, html:not(.dark) .dc-ended { background: color-mix(in srgb, var(--color-ink) 4%, transparent); }
+.dc-ended i { width: 34px; height: 34px; border-radius: 0; color: #5d7a98; background: none; }
+.dark .dc-ended i { color: #9db4cc; }
+@keyframes dc-lift { from { opacity: 0; transform: translateY(18px); } }
+.dc-card.is-idle { animation: dc-lift .42s cubic-bezier(.32,.72,0,1); }
+@media (prefers-reduced-motion: reduce) { .dc-card.is-idle { animation: none; } }
+.dark .home-qk .qk .qk-all.qk-all { color: #9db4cc; }

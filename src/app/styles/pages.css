@@ -177,7 +177,7 @@
 .dc-none { display: flex; align-items: center; gap: 18px; padding: 26px; border-radius: 34px; background: color-mix(in srgb, var(--color-ink) 4%, transparent); }
 .dc-none h3 { font-size: 22px; font-weight: var(--w-790); letter-spacing: -.035em; }
 .dc-none p { margin-top: 3px; font-size: 16px; font-weight: var(--w-600); color: var(--color-soft); }
-.dc-none button { flex: none; height: 52px; padding: 0 22px; border-radius: 99px; font-size: 16px; font-weight: var(--w-740); color: var(--color-paper); background: var(--color-ink); }
+.dc-none button { flex: none; height: 52px; padding: 0 22px; border-radius: 99px; font-size: 16px; font-weight: var(--w-740); color: #fff; background: #5d7a98; }
 @media (max-width: 639px) { .dc-none { flex-direction: column; align-items: stretch; } }
 
 /* ── Nello: eigene Seite, ruhiges Feld ── */
@@ -880,8 +880,8 @@ html.embed.os-android :where(*):not(code):not(pre){font-family:"InterApp",Roboto
 /* ── Leiste über der Seite (HubTabs) ────────────────────────────────── */
 .hub{margin:0 -16px 18px}
 .hub-rail{position:relative;display:flex;gap:2px;width:max-content;max-width:100%;padding:0 16px;overflow-x:auto;scrollbar-width:none}.hub-rail::-webkit-scrollbar{display:none}
-.hub-rail>i{position:absolute;left:0;top:0;width:var(--w);height:100%;border-radius:99px;background:var(--color-ink);transform:translateX(var(--x));transition:transform .42s cubic-bezier(.32,.72,0,1),width .42s cubic-bezier(.32,.72,0,1)}
-.hub-rail button{position:relative;flex:none;height:44px;padding:0 18px;border-radius:99px;font-size:16px;font-weight: var(--w-670);letter-spacing:-.015em;color:var(--color-soft);transition:color .25s}.hub-rail button:hover{color:var(--color-ink)}.hub-rail [aria-current]{color:var(--color-paper)!important}
+.hub-rail>i{position:absolute;left:0;top:0;width:var(--w);height:100%;border-radius:99px;background:#5d7a98;transform:translateX(var(--x));transition:transform .42s cubic-bezier(.32,.72,0,1),width .42s cubic-bezier(.32,.72,0,1)}
+.hub-rail button{position:relative;flex:none;height:44px;padding:0 18px;border-radius:99px;font-size:16px;font-weight: var(--w-670);letter-spacing:-.015em;color:var(--color-soft);transition:color .25s}.hub-rail button:hover{color:var(--color-ink)}.hub-rail [aria-current]{color:#fff!important}
 .hub-rail b{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:7px;padding:0 6px;border-radius:99px;background:var(--color-live);color:var(--on-live);font-size:14px;font-weight: var(--w-700)}
 @media (min-width:1024px){.hub{margin:-12px 90px 34px -18px}.hub-rail{padding:0}}
 
