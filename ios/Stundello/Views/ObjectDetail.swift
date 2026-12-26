@@ -149,7 +149,8 @@ struct PlaceImage: View {
                 fallback
             } else {
                 // Noch nicht klar, ob es ein Bild gibt: kein Zeichen, das gleich wieder verschwindet.
-                Palette.fill
+                // Die Farbe des Objekts statt Grau: weiße Schrift davor bleibt lesbar.
+                DoneGlow(tone: store.color(for: name))
             }
         }
         .clipped()
