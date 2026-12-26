@@ -94,7 +94,7 @@ struct CompanyNativeView: View {
                     }
                     .frame(width: 72, height: 72).background(Palette.fill).clipShape(Circle())
                     .overlay(alignment: .bottomTrailing) {
-                        Image(systemName: "pencil").font(.mark(11, .heavy)).foregroundStyle(Palette.startGlyph).frame(width: 26, height: 26).background(Palette.action, in: Circle())
+                        Image(systemName: "pencil").font(.mark(11, .heavy)).foregroundStyle(Palette.startGlyph).frame(width: 26, height: 26).background(Palette.calm, in: Circle())
                     }
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(T("Logo ändern"))

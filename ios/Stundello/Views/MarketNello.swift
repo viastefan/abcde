@@ -120,7 +120,7 @@ struct MarketPostSheet: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, l.mine ? 18 : 0).padding(.vertical, l.mine ? 12 : 0)
-            .background { if l.mine { RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.action) } }
+            .background { if l.mine { RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.calm) } }
             if !l.mine { Spacer(minLength: 12) }
         }
         .transition(.asymmetric(insertion: .offset(y: 18).combined(with: .opacity), removal: .opacity))
@@ -140,7 +140,7 @@ struct MarketPostSheet: View {
                                         Image(systemName: f.icon).font(.mark(11, .bold))
                                         Text(f.text).font(.pt(14, .semibold)).lineLimit(1).contentTransition(.opacity)
                                     }
-                                    .foregroundStyle(Palette.link).padding(.horizontal, 11).frame(height: 32).background(Palette.action.opacity(0.15), in: Capsule())
+                                    .foregroundStyle(Palette.link).padding(.horizontal, 11).frame(height: 32).background(Palette.calm.opacity(0.15), in: Capsule())
                                 }
                                 .buttonStyle(PressStyle()).disabled(thinking).accessibilityHint(T("Ändern"))
                                 .transition(.scale(scale: 0.5).combined(with: .opacity))

@@ -2476,3 +2476,7 @@
 "1 Stunde" = "1 час";
 "Vorschau" = "Предпросмотр";
 "Alle Bereiche anzeigen" = "Показать все зоны";
+"%@ ergänzen" = "Добавить: %@";
+"Dann ist dein Profil fertig" = "Тогда профиль готов";
+"Noch %d Angaben fehlen" = "Не хватает ещё: %d";
+"Notfallkontakt" = "Экстренный контакт";

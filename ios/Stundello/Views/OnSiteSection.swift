@@ -355,7 +355,7 @@ struct ServicePick: View {
             HStack(alignment: .top) {
                 Image("i3d-\(o.icon)").resizable().scaledToFit().frame(width: 54, height: 54)
                 Spacer(minLength: 0)
-                Image(systemName: i == nil ? "circle" : "checkmark.circle.fill").font(.mark(22, .semibold)).foregroundStyle(i == nil ? Palette.faint.opacity(0.6) : Palette.action)
+                Image(systemName: i == nil ? "circle" : "checkmark.circle.fill").font(.mark(22, .semibold)).foregroundStyle(i == nil ? Palette.faint.opacity(0.6) : Palette.calm)
                     .contentTransition(.symbolEffect(.replace))
             }
             Text(o.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
@@ -371,7 +371,7 @@ struct ServicePick: View {
                         Text(value[i].rhythm ?? T("Wie oft?")).font(.pt(14, .semibold)).lineLimit(1)
                         Image(systemName: "chevron.down").font(.mark(10, .heavy))
                     }
-                    .foregroundStyle(Palette.startGlyph).padding(.horizontal, 12).frame(height: 32).background(Palette.action, in: Capsule())
+                    .foregroundStyle(Palette.startGlyph).padding(.horizontal, 12).frame(height: 32).background(Palette.calm, in: Capsule())
                 }
             } else {
                 Text(o.text).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).frame(height: 32, alignment: .top)
@@ -380,7 +380,7 @@ struct ServicePick: View {
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
         .background {
             RoundedRectangle(cornerRadius: 26, style: .continuous).fill(plain ? Palette.fill : Palette.surface)
-                .overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.action.opacity(i == nil ? 0 : 0.14)) }
+                .overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.calm.opacity(i == nil ? 0 : 0.14)) }
         }
         .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .onTapGesture {
@@ -439,7 +439,7 @@ private struct SupplyPickSheet: View {
                         ForEach(templates, id: \.name) { t in
                             let on = s.name == t.name
                             Button { Haptics.select(); withAnimation(.schifta) { s = t; s.id = nil; how = (t.how ?? []).joined(separator: "\n") } } label: {
-                                Text(t.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink).padding(.horizontal, 16).frame(height: 42).background(on ? Palette.action : Palette.fill, in: Capsule())
+                                Text(t.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink).padding(.horizontal, 16).frame(height: 42).background(on ? Palette.calm : Palette.fill, in: Capsule())
                             }.buttonStyle(PressStyle())
                         }
                     }

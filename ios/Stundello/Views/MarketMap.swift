@@ -130,7 +130,7 @@ struct MarketMapCard: View {
             Text("\(r) km").font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.92)
                 .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                 .frame(maxWidth: .infinity, minHeight: 36)
-                .background(on ? Palette.action : Color.clear, in: Capsule()).contentShape(Capsule())
+                .background(on ? Palette.calm : Color.clear, in: Capsule()).contentShape(Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

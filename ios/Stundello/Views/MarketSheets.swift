@@ -317,7 +317,7 @@ struct GigTalk: View {
             if mine { Spacer(minLength: 50) }
             Text(m.text).font(Typo.body).foregroundStyle(mine ? Palette.startGlyph : Palette.ink)
                 .padding(.horizontal, 15).padding(.vertical, 11)
-                .background(mine ? Palette.action : Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .background(mine ? Palette.calm : Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             if !mine { Spacer(minLength: 50) }
         }
     }
@@ -539,7 +539,7 @@ struct MarketProfileSheet: View {
                     Button { Haptics.select(); withAnimation(.schifta) { flip(&days, d) } } label: {
                         Text(MarketSkill.day(d)).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92)
                             .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.action : Palette.fill, in: Capsule())
+                            .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.calm : Palette.fill, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                 }
@@ -616,7 +616,7 @@ struct MarketProfileSheet: View {
         let on = radius == r
         return Button { Haptics.select(); radius = r } label: {
             Text("\(r) km").font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.action : Palette.surface, in: Capsule())
+                .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.calm : Palette.surface, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

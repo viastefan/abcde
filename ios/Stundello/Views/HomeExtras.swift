@@ -367,7 +367,7 @@ struct ChatNews: View {
                 .overlay(alignment: .bottomTrailing) {
                     if count > 1 {
                         Text("\(count)").font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 5).frame(minWidth: 20, minHeight: 20)
-                            .background(Palette.action, in: Capsule()).offset(x: 5, y: 3)
+                            .background(Palette.calm, in: Capsule()).offset(x: 5, y: 3)
                     }
                 }
             VStack(alignment: .leading, spacing: 3) {

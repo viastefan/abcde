@@ -131,7 +131,7 @@ struct MarketPassSheet: View {
         let on = value.wrappedValue == key
         return Button { Haptics.select(); withAnimation(.soft) { value.wrappedValue = key } } label: {
             Text(title).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 48).background(on ? Palette.action : Palette.fill, in: Capsule())
+                .frame(maxWidth: .infinity, minHeight: 48).background(on ? Palette.calm : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -195,7 +195,7 @@ struct PassTick: View {
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: "checkmark").font(.fixed(12, .heavy)).foregroundStyle(on ? Palette.startGlyph : .clear)
-                .frame(width: 26, height: 26).background(on ? Palette.action : Palette.lift, in: Circle())
+                .frame(width: 26, height: 26).background(on ? Palette.calm : Palette.lift, in: Circle())
             Text(text).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
             Spacer(minLength: 0)
         }

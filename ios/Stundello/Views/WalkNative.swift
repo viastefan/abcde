@@ -127,7 +127,7 @@ struct WalkNativeView: View {
                                         SitePhotoBadge(name: s.name, size: 34)
                                         Text(s.name).font(.pt(15, .bold)).foregroundStyle(site == s.name ? Palette.startGlyph : Palette.ink)
                                     }
-                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 48).background(site == s.name ? Palette.action : Palette.fill, in: Capsule())
+                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 48).background(site == s.name ? Palette.calm : Palette.fill, in: Capsule())
                                 }
                                 .buttonStyle(PressStyle())
                             }
@@ -350,7 +350,7 @@ struct WalkLiveView: View {
                 if canAdd {
                     Button { add() } label: {
                         Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "arrow.up").font(.mark(20, .heavy)).foregroundStyle(Palette.startGlyph) } }
-                            .frame(width: 58, height: 58).background(Palette.action, in: Circle())
+                            .frame(width: 58, height: 58).background(Palette.calm, in: Circle())
                     }
                     .buttonStyle(PressStyle()).disabled(busy).accessibilityLabel(T("Punkt hinzufügen")).transition(.scale.combined(with: .opacity))
                 }
@@ -433,7 +433,7 @@ struct WalkPath: View {
                                 Text(r.name).font(.pt(15, .medium)).foregroundStyle(here ? Palette.startGlyph : done ? Palette.soft : Palette.ink).lineLimit(1).fixedSize()
                             }
                             .padding(.leading, 7).padding(.trailing, 13).frame(height: 38)
-                            .background(here ? Palette.action : Palette.fill, in: Capsule()).contentShape(Capsule())
+                            .background(here ? Palette.calm : Palette.fill, in: Capsule()).contentShape(Capsule())
                         }
                         .buttonStyle(PressStyle()).disabled(pick == nil).id(r.name)
                         .accessibilityLabel(r.name + ", " + T("Priorität %@", RoomPriority.letter(i)) + (done ? ", " + T("angesehen") : ""))
@@ -511,7 +511,7 @@ struct WalkReportSheet: View {
                                     ForEach(people) { p in
                                         Button { Haptics.select(); mail = p.email } label: {
                                             HStack(spacing: 8) { Avatar(name: p.name ?? p.email, size: 32, email: p.email); Text((p.name ?? p.email).components(separatedBy: " ").first ?? "").font(.pt(15, .bold)) }
-                                                .foregroundStyle(mail == p.email ? Palette.startGlyph : Palette.ink).padding(.leading, 6).padding(.trailing, 14).frame(height: 44).background(mail == p.email ? Palette.action : Palette.fill, in: Capsule())
+                                                .foregroundStyle(mail == p.email ? Palette.startGlyph : Palette.ink).padding(.leading, 6).padding(.trailing, 14).frame(height: 44).background(mail == p.email ? Palette.calm : Palette.fill, in: Capsule())
                                         }
                                         .buttonStyle(PressStyle())
                                     }

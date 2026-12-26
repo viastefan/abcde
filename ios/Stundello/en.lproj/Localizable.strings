@@ -2674,3 +2674,7 @@
 "1 Stunde" = "1 hour";
 "Vorschau" = "Preview";
 "Alle Bereiche anzeigen" = "Show all areas";
+"%@ ergänzen" = "Add: %@";
+"Dann ist dein Profil fertig" = "Then your profile is complete";
+"Noch %d Angaben fehlen" = "%d details still missing";
+"Notfallkontakt" = "Emergency contact";

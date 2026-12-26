@@ -77,7 +77,7 @@ private enum Loan {
 private func actPill(_ t: String, filled: Bool = false, _ go: @escaping () -> Void) -> some View {
     Button(action: go) {
         Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.startGlyph : Palette.ink).lineLimit(1)
-            .padding(.horizontal, 18).frame(minHeight: 44).background(filled ? Palette.action : Palette.fill, in: Capsule())
+            .padding(.horizontal, 18).frame(minHeight: 44).background(filled ? Palette.calm : Palette.fill, in: Capsule())
     }.buttonStyle(PressStyle())
 }
 
@@ -555,7 +555,7 @@ struct DefectVideoPick: View {
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity).frame(height: 150)
-            .background(Palette.action, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            .background(Palette.calm, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -604,7 +604,7 @@ private struct DefectVideoCard: View {
                 ZStack {
                     if loading { ProgressView().tint(.white) } else { Image(systemName: "play.fill").font(.mark(16, .bold)).foregroundStyle(.white) }
                 }
-                .frame(width: 44, height: 44).background(Palette.action, in: Circle())
+                .frame(width: 44, height: 44).background(Palette.calm, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("Video ansehen")).font(Typo.strong).foregroundStyle(Palette.ink)
                     if let s = file.sizeLine { Text(s).font(Typo.small).foregroundStyle(Palette.soft) }

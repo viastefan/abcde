@@ -78,11 +78,14 @@ enum Palette {
     /// Leise blaue Tönung (eigene Chat-Blase, gewählte Kapsel).
     static var fieldSoft: Color { Color(light: Accent.now.bubbleLight, dark: Accent.now.bubbleDark) }
     /// Die Farbe der App, wählbar in „Mehr" (Accent.swift): läuft, im Einsatz, erledigt.
-    static var live: Color { Accent.now.live }
-    /// Links und winzige Punkte: Blau, überall gleich; Orange gibt es nicht mehr (Stefan, 16.12.2026), nie an Zeichen oder Flächen.
-    static var link: Color { Accent.hex == Accent.linkBlue ? Color(light: 0x2B4A78, dark: 0x91ADD8) : live }
+    static var live: Color { plain ? calm : Accent.now.live }
+    /// Gewählt, gezählt, erledigt, Fortschritt: ruhiges Graphit mit weißer Schrift. Blau trägt nur die eine große Haupttaste, vor allem
+    /// „Schicht starten" (Stefan, 26.12.2026, 22:51: „nirgendwo Blau, allgemein wenig Blau, nur Schicht starten und ganz selten mal").
+    static var calm: Color { plain ? Color(light: 0x5B6068, dark: 0x5D6980) : Accent.now.live }
+    /// Links und winzige Punkte: dunkles Grau (seit 26.12.2026, 22:51); Orange gibt es nicht mehr (Stefan, 16.12.2026), nie an Zeichen oder Flächen.
+    static var link: Color { Accent.hex == Accent.linkBlue ? Color(light: 0x3C4149, dark: 0xD3D9E4) : live }
     /// Eingeschaltete Schalter: im Dunkeln etwas grauer, sonst verschwindet der weiße Knopf.
-    static var switchOn: Color { plain ? Color(light: 0x3E6BAD, dark: 0x3E6BAD) : live }
+    static var switchOn: Color { plain ? Color(light: 0x5B6068, dark: 0x6B7892) : live }
     /// Haupttasten: Hellblau der Website mit weißer Schrift (26.12.2026). Wer selbst eine Farbe wählt, bekommt sie auch auf den Tasten.
     static var action: Color { plain ? Color(hex: 0x3F6FAE) : live }
     /// Senden-Taste in Eingabefeldern (Stefan, 26.12.2026: „Absende-Button ganz einfärben, wenn etwas eingegeben"):
@@ -104,7 +107,7 @@ enum Palette {
     static var isPlain: Bool { plain }
     private static var plain: Bool { Accent.hexIsPlain(Accent.hex) }
     /// Schicht ohne Objekt: fast schwarz statt orange (Stefan, 16.12.2026). Objekte behalten ihre eigene Farbe.
-    static var noSite: Color { plain ? Color(hex: 0x2C4A6E) : Color(hex: Accent.now.light) }
+    static var noSite: Color { plain ? Color(hex: 0x4A4F57) : Color(hex: Accent.now.light) }
     /// „Keine Schicht geplant": hell weiß, dunkel dunkel.
     static let quietCard = Color(light: 0xFAFAFA, dark: 0x0C1731)
     /// Große Karten mit weißer Schrift.

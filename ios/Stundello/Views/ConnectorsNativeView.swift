@@ -115,7 +115,7 @@ struct ConnectorsNativeView: View {
                         Image(systemName: copied == "url" ? "checkmark" : "doc.on.doc").font(.mark(14, .bold)).contentTransition(.symbolEffect(.replace))
                         Text(copied == "url" ? T("Kopiert") : (data?.mcpUrl ?? "…").replacingOccurrences(of: "https://", with: "")).font(.pt(15, .semibold)).lineLimit(1).truncationMode(.middle)
                     }
-                    .foregroundStyle(Palette.startGlyph).padding(.horizontal, 16).frame(height: 44).background(Palette.action, in: Capsule())
+                    .foregroundStyle(Palette.startGlyph).padding(.horizontal, 16).frame(height: 44).background(Palette.calm, in: Capsule())
                 }
                 .buttonStyle(PressStyle()).disabled(data?.mcpUrl == nil)
             }

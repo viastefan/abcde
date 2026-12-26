@@ -97,7 +97,7 @@ struct ShiftEndOverlay: View {
 
     private var proof: some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: "checkmark.shield.fill").font(.mark(26, .semibold)).foregroundStyle(Palette.action).frame(width: 46)
+            Image(systemName: "checkmark.shield.fill").font(.mark(26, .semibold)).foregroundStyle(Palette.calm).frame(width: 46)
             VStack(alignment: .leading, spacing: 3) {
                 Text(T("Im Protokoll gesichert")).font(.pt(17, .bold)).foregroundStyle(Palette.ink)
                 Text(T("Zeiten, Pausen und Ort sind festgeschrieben. Jede spätere Änderung bleibt sichtbar."))

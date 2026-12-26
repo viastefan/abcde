@@ -349,7 +349,7 @@ struct TodayContainer: View {
         Button { Haptics.tap(); c.run() } label: {
             HStack(spacing: 10) {
                 Text(c.title).font(.pt(15, .heavy)).foregroundStyle(Palette.startGlyph).contentTransition(.numericText())
-                    .padding(.horizontal, 8).frame(minWidth: 32, minHeight: 32).background(Palette.action, in: Capsule())
+                    .padding(.horizontal, 8).frame(minWidth: 32, minHeight: 32).background(Palette.calm, in: Capsule())
                 // Reicht der Platz nicht, steht nur das Hauptwort da („Aufgaben") statt eines abgeschnittenen Satzes (Bild 26.12.2026, 22:19).
                 ViewThatFits(in: .horizontal) {
                     Text(c.sub).fixedSize()
@@ -524,12 +524,7 @@ struct TodayContainer: View {
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
         let time = e.timeRange.isEmpty ? "" : T("%@ Uhr", e.timeRange)
         return HStack(spacing: 13) {
-            ToneTile(size: 50, ground: Palette.surface) {
-                VStack(spacing: -3) {
-                    Text(d.map { $0.formatted(.dateTime.weekday(.short)) } ?? "").font(.fixed(14, .semibold))
-                    Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.fixed(21, .heavy)).tracking(-0.5)
-                }
-            }
+            DayTile(date: d ?? Date(), size: 50, ground: Palette.surface)
             VStack(alignment: .leading, spacing: 1) {
                 Text(n.isEmpty ? T("Nächster Einsatz") : n).font(Typo.strong).foregroundStyle(Palette.ink)
                 Text([e.date == tomorrow ? T("Morgen") : "", time].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).minimumScaleFactor(0.9)
@@ -690,7 +685,7 @@ struct TodayContainer: View {
                 SitePhotoBadge(name: n, size: 40)
                     .overlay(alignment: .bottomTrailing) {
                         Image(systemName: "checkmark").font(.mark(10, .heavy)).foregroundStyle(.white)
-                            .frame(width: 20, height: 20).background(Palette.action, in: Circle()).offset(x: 5, y: 5)
+                            .frame(width: 20, height: 20).background(Palette.calm, in: Circle()).offset(x: 5, y: 5)
                     }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
@@ -728,7 +723,7 @@ struct TodayContainer: View {
                     HStack(spacing: 7) {
                         Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                         if st == .open, e.isNow(now) { NowTag() }
-                        if isNew(e) { Text(T("Neu")).font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 9).padding(.vertical, 2).background(Palette.action, in: Capsule()).fixedSize() }
+                        if isNew(e) { Text(T("Neu")).font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 9).padding(.vertical, 2).background(Palette.calm, in: Capsule()).fixedSize() }
                     }
                     if st == .done {
                         Text(T("Abgeschlossen · an die Leitung gemeldet")).font(.pt(14, .semibold)).foregroundStyle(Palette.live).lineLimit(1)

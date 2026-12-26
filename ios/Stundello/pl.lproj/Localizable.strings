@@ -2476,3 +2476,7 @@
 "1 Stunde" = "1 godzina";
 "Vorschau" = "Podgląd";
 "Alle Bereiche anzeigen" = "Pokaż wszystkie obszary";
+"%@ ergänzen" = "Uzupełnij: %@";
+"Dann ist dein Profil fertig" = "Wtedy profil jest gotowy";
+"Noch %d Angaben fehlen" = "Brakuje jeszcze: %d";
+"Notfallkontakt" = "Kontakt alarmowy";

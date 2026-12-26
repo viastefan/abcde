@@ -21,7 +21,7 @@ struct TaskCheck: View {
                 Circle()
                     .strokeBorder(done ? Color.clear : Palette.faint.opacity(0.7), lineWidth: 2)
                 Circle()
-                    .fill(waiting ? Palette.send.opacity(0.18) : Palette.action)
+                    .fill(waiting ? Palette.send.opacity(0.18) : Palette.calm)
                     .scaleEffect(done ? 1 : 0.2)
                     .opacity(done ? 1 : 0)
                 Image(systemName: "checkmark")
@@ -96,9 +96,9 @@ struct TaskSteps: View {
         HStack(spacing: 10) {
             Group {
                 if total <= 8 {
-                    HStack(spacing: 4) { ForEach(0..<max(1, total), id: \.self) { i in Capsule().fill(i < done ? Palette.action : Palette.ink.opacity(0.10)) } }
+                    HStack(spacing: 4) { ForEach(0..<max(1, total), id: \.self) { i in Capsule().fill(i < done ? Palette.calm : Palette.ink.opacity(0.10)) } }
                 } else {
-                    GeometryReader { g in Capsule().fill(Palette.ink.opacity(0.10)).overlay(alignment: .leading) { Capsule().fill(Palette.action).frame(width: g.size.width * CGFloat(done) / CGFloat(max(1, total))) } }
+                    GeometryReader { g in Capsule().fill(Palette.ink.opacity(0.10)).overlay(alignment: .leading) { Capsule().fill(Palette.calm).frame(width: g.size.width * CGFloat(done) / CGFloat(max(1, total))) } }
                 }
             }
             .frame(maxWidth: 128).frame(height: 5)
@@ -252,7 +252,7 @@ struct TaskRowView: View {
         } label: {
             HStack(spacing: 10) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 7, style: .continuous).fill(a.isDone ? Palette.action : Palette.fill)
+                    RoundedRectangle(cornerRadius: 7, style: .continuous).fill(a.isDone ? Palette.calm : Palette.fill)
                     if a.isDone { Image(systemName: "checkmark").font(.mark(11, .heavy)).foregroundStyle(Palette.startGlyph) }
                 }
                 .frame(width: 22, height: 22)

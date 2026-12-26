@@ -116,7 +116,7 @@ struct EarningsView: View {
                             Spacer(minLength: 4)
                             Image(systemName: "chevron.right").font(.mark(12, .bold))
                         }
-                        .foregroundStyle(Palette.startGlyph).padding(.horizontal, 16).frame(minHeight: 46).background(Palette.action, in: Capsule()).contentShape(Capsule())
+                        .foregroundStyle(Palette.startGlyph).padding(.horizontal, 16).frame(minHeight: 46).background(Palette.calm, in: Capsule()).contentShape(Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -420,7 +420,7 @@ struct KeyAddSheet: View {
                                     Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                                 }
                                 .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
-                                .background(on ? Palette.action : Palette.fill, in: Capsule())
+                                .background(on ? Palette.calm : Palette.fill, in: Capsule())
                             }.buttonStyle(PressStyle())
                         }
                     }

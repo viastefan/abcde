@@ -637,7 +637,7 @@ struct AnnouncementsRow: View {
             Spacer(minLength: 56)
             if data.unread > 0 {
                 Text(verbatim: "\(data.unread)").font(.fixed(15, .bold)).foregroundStyle(Palette.startGlyph)
-                    .padding(.horizontal, 9).frame(minWidth: 28, minHeight: 28).background(Palette.action, in: Capsule())
+                    .padding(.horizontal, 9).frame(minWidth: 28, minHeight: 28).background(Palette.calm, in: Capsule())
                     .accessibilityLabel(T("%d ungelesen", data.unread))
             }
         }

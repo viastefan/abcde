@@ -329,7 +329,7 @@ struct RoomsSection: View {
                         }
                         .lineLimit(1).minimumScaleFactor(0.85)
                         Spacer(minLength: 0)
-                        Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 38, height: 38).background(Palette.action, in: Circle())
+                        Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 38, height: 38).background(Palette.calm, in: Circle())
                     }
                     .padding(.leading, 14).padding(.trailing, 12).padding(.vertical, 11).cardGround(26).contentShape(Rectangle())
                 }

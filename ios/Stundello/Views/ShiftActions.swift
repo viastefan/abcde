@@ -336,7 +336,7 @@ struct ShiftRequestForm: View {
                     Image(systemName: talk.on ? "stop.fill" : "mic.fill").font(.mark(15, .bold))
                         .foregroundStyle(talk.on ? Palette.startGlyph : Palette.smallKeyGlyph)
                         .frame(width: 38, height: 38)
-                        .background(talk.on ? AnyShapeStyle(Palette.action) : Palette.smallKey, in: Circle())
+                        .background(talk.on ? AnyShapeStyle(Palette.calm) : Palette.smallKey, in: Circle())
                         .scaleEffect(talk.on ? 1 + min(0.14, talk.level * 0.2) : 1)
                         .animation(.easeOut(duration: 0.15), value: talk.level)
                 }
@@ -451,7 +451,7 @@ struct ShiftPeopleBlock: View {
                 block(T("Arbeitgeber")) {
                     HStack(spacing: 13) {
                         Text(String(e.name.prefix(1)).uppercased()).font(.pt(20, .heavy)).foregroundStyle(Palette.startGlyph)
-                            .frame(width: 46, height: 46).background(Palette.action, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .frame(width: 46, height: 46).background(Palette.calm, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(e.name).font(Typo.strong).foregroundStyle(Palette.ink)
                             if e.own != true, let c = e.contact { Text(T("Ansprechperson %@", c.name)).font(Typo.small).foregroundStyle(Palette.soft) }
@@ -524,7 +524,7 @@ struct EmployersSection: View {
                             Text(e.active == true ? T("Gewählt") : T("Wechseln")).font(.pt(15, .bold))
                                 .foregroundStyle(e.active == true ? Palette.live : Palette.startGlyph)
                                 .padding(.horizontal, e.active == true ? 4 : 14).padding(.vertical, 8)
-                                .background(e.active == true ? Color.clear : Palette.action, in: Capsule())
+                                .background(e.active == true ? Color.clear : Palette.calm, in: Capsule())
                         }
                     }
                     .padding(12)

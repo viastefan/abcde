@@ -387,7 +387,7 @@ struct DayWagesCard: View {
                                 Text(d.formatted(.dateTime.day())).font(Typo.section)
                             }
                             .foregroundStyle(on ? Palette.startGlyph : Palette.ink).frame(width: 52, height: 64)
-                            .background(on ? Palette.action : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            .background(on ? Palette.calm : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                         }
                         .buttonStyle(PressStyle()).id(d).accessibilityLabel(Fmt.dayLong(d)).accessibilityAddTraits(on ? .isSelected : [])
                     }

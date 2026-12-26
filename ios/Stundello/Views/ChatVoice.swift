@@ -217,7 +217,7 @@ struct ChatVoiceNote: View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(Palette.ink.opacity(0.16))
-                Capsule().fill(Palette.action).frame(width: max(0, geo.size.width * part))
+                Capsule().fill(Palette.calm).frame(width: max(0, geo.size.width * part))
             }
             .frame(height: 4).frame(maxHeight: .infinity)
             .contentShape(Rectangle())

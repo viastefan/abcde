@@ -162,7 +162,7 @@ struct ProtectionView: View {
     private func pill(_ t: String, filled: Bool, _ go: @escaping () -> Void) -> some View {
         Button(action: go) {
             Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.startGlyph : Palette.ink)
-                .padding(.horizontal, 18).frame(minHeight: 44).background(filled ? Palette.action : Palette.fill, in: Capsule())
+                .padding(.horizontal, 18).frame(minHeight: 44).background(filled ? Palette.calm : Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle())
     }
 
@@ -389,7 +389,7 @@ struct YesNo: View {
     private func pill(_ t: String, _ filled: Bool, _ run: @escaping () -> Void) -> some View {
         Button(action: run) {
             Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.startGlyph : Palette.ink)
-                .padding(.horizontal, 18).frame(minHeight: 44).background(filled ? Palette.action : Palette.fill, in: Capsule())
+                .padding(.horizontal, 18).frame(minHeight: 44).background(filled ? Palette.calm : Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle())
     }
 

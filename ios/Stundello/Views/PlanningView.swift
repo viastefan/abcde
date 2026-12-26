@@ -359,7 +359,7 @@ struct PlanningView: View {
             }
             .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
             .padding(.leading, 12).padding(.trailing, 20).padding(.vertical, 12)
-            .background(on ? Palette.action : .clear, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .background(on ? Palette.calm : .clear, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
         }
         .buttonStyle(PressStyle()).disabled(!m.canSet || !m.busy.isEmpty).accessibilityAddTraits(on ? .isSelected : [])
@@ -432,7 +432,7 @@ struct PlanningView: View {
                         if let best {
                             Button { Haptics.firm(); Task { await m.decide(row.run, p, "bestaetigt", email: best.email) } } label: {
                                 Group { if m.busy == p.id { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "checkmark").font(.fixed(18, .heavy)) } }
-                                    .foregroundStyle(Palette.startGlyph).frame(width: 50, height: 50).background(Palette.action, in: Circle())
+                                    .foregroundStyle(Palette.startGlyph).frame(width: 50, height: 50).background(Palette.calm, in: Circle())
                             }
                             .buttonStyle(PressStyle()).disabled(!m.busy.isEmpty).accessibilityLabel(T("%@ einteilen", firstName(best.name)))
                         }
@@ -609,7 +609,7 @@ private struct NeedSheet: View {
                             let on = site == s.name
                             Button { Haptics.select(); site = s.name } label: {
                                 HStack(spacing: 8) { SitePhotoBadge(name: s.name, size: 28); Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink) }
-                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 46).background(on ? Palette.action : Palette.fill, in: Capsule())
+                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 46).background(on ? Palette.calm : Palette.fill, in: Capsule())
                             }
                             .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                         }
@@ -621,7 +621,7 @@ private struct NeedSheet: View {
                         let on = days.contains(i)
                         Button { Haptics.select(); if on { days.remove(i) } else { days.insert(i) } } label: {
                             Text(WeekDots.names[i]).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink).frame(maxWidth: .infinity).frame(height: 48)
-                                .background(on ? Palette.action : Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                                .background(on ? Palette.calm : Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                         }
                         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                     }

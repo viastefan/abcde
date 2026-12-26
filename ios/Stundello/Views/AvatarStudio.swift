@@ -308,7 +308,7 @@ private struct AvatarTiles: View {
                     .aspectRatio(1, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: on ? 16 : 20, style: .continuous))
                     .padding(on ? 4 : 0)
-                    .overlay { if on { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Palette.action, lineWidth: 3) } }
+                    .overlay { if on { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Palette.calm, lineWidth: 3) } }
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(T("Möglichkeit %d", i + 1)).accessibilityAddTraits(on ? .isSelected : [])
             }

@@ -671,7 +671,7 @@ struct MarketTeaser: View {
             Text(text ?? (lead ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen.")))
                 .font(.pt(15, .medium)).opacity(0.86).fixedSize(horizontal: false, vertical: true)
             Text(key ?? (lead ? T("Auftrag einstellen") : T("Aufträge ansehen"))).font(.pt(15, .semibold)).foregroundStyle(Palette.startGlyph).lineLimit(1)
-                .padding(.horizontal, 16).frame(height: 38).background(Palette.action, in: Capsule()).padding(.top, 12)
+                .padding(.horizontal, 16).frame(height: 38).background(Palette.calm, in: Capsule()).padding(.top, 12)
         }
         .foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
         .padding(.leading, 20).padding(.vertical, 20).padding(.trailing, 152)

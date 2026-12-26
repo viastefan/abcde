@@ -161,7 +161,7 @@ struct ProtocolView: View {
                 if let symbol { Image(systemName: symbol).font(.mark(13, .bold)).foregroundStyle(on ? Palette.startGlyph : color) }
                 Text(t).font(.pt(16, .bold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
             }
-            .padding(.horizontal, 16).frame(height: 42).background(on ? Palette.action : Palette.surface, in: Capsule())
+            .padding(.horizontal, 16).frame(height: 42).background(on ? Palette.calm : Palette.surface, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

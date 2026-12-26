@@ -609,7 +609,7 @@ struct MaterialNewSheet: View {
                     TextField(T("Schreib, was fehlt: 3 Müllbeutel, Handschuhe"), text: $other).submitLabel(.done).onSubmit(addTyped).fieldStyle()
                     if !typed.isEmpty {
                         Button(action: addTyped) {
-                            Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 52, height: 52).background(Palette.action, in: Circle())
+                            Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 52, height: 52).background(Palette.calm, in: Circle())
                         }
                         .buttonStyle(PressStyle()).accessibilityLabel(T("Hinzufügen"))
                     }

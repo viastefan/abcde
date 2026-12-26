@@ -121,7 +121,7 @@ struct SiteEditorSheet: View {
                         SiteBadgePreview(kind: kindNow, color: color)
                             .overlay(alignment: .bottomTrailing) {
                                 Image(systemName: "pencil").font(.mark(10, .heavy)).foregroundStyle(Palette.startGlyph)
-                                    .frame(width: 22, height: 22).background(Palette.action, in: Circle())
+                                    .frame(width: 22, height: 22).background(Palette.calm, in: Circle())
                                     .overlay(Circle().stroke(Palette.surface, lineWidth: 2.5).padding(-1)).offset(x: 6, y: 6)
                             }
                     }
@@ -578,7 +578,7 @@ struct FloatingFaces: View {
 
     private func newcomer(_ core: CGFloat) -> some View {
         ZStack {
-            Circle().fill(Palette.action)
+            Circle().fill(Palette.calm)
             if done { Image(systemName: "checkmark").font(.mark(34, .heavy)).foregroundStyle(Palette.startGlyph).transition(.scale.combined(with: .opacity)) }
             else { Text(initials).font(.pt(32, .heavy)).foregroundStyle(Palette.startGlyph).contentTransition(.numericText()) }
         }
@@ -680,7 +680,7 @@ struct PayrollAdminView: View {
                         Button { month = m; Task { await load() } } label: {
                             Text(label(m)).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                                 .padding(.horizontal, 16).padding(.vertical, 10)
-                                .background(on ? Palette.action : Palette.surface, in: Capsule())
+                                .background(on ? Palette.calm : Palette.surface, in: Capsule())
                         }.buttonStyle(PressStyle())
                     }
                 }
@@ -782,7 +782,7 @@ struct PayrollAdminView: View {
     private func action(_ t: String, filled: Bool, _ run: @escaping () -> Void) -> some View {
         Button(action: run) {
             Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.startGlyph : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 44).background(filled ? Palette.action : Palette.fill, in: Capsule())
+                .frame(maxWidth: .infinity, minHeight: 44).background(filled ? Palette.calm : Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle()).disabled(busy != nil)
     }
 

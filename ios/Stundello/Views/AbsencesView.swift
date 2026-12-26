@@ -219,12 +219,12 @@ struct AbsencesView: View {
                 // Jeder Tag ein schmaler Balken, eine Zeile fürs ganze Jahr: von links genommen, geplant, angefragt, frei.
                 HStack(spacing: all > 34 ? 2 : 3.5) {
                     ForEach(0..<min(60, max(0, all)), id: \.self) { i in
-                        Dot(index: i, fill: i < taken ? Palette.ink : i < approved ? Palette.action : Palette.action.opacity(i < approved + open ? 0.5 : 0.18))
+                        Dot(index: i, fill: i < taken ? Palette.ink : i < approved ? Palette.calm : Palette.calm.opacity(i < approved + open ? 0.5 : 0.18))
                     }
                 }
                 .frame(height: 34)
                 .accessibilityHidden(true)
-                let legend = [(taken, Palette.ink, T("genommen")), (approved - taken, Palette.action, T("geplant")), (open, Palette.action.opacity(0.5), T("angefragt"))].filter { $0.0 > 0 }
+                let legend = [(taken, Palette.ink, T("genommen")), (approved - taken, Palette.calm, T("geplant")), (open, Palette.calm.opacity(0.5), T("angefragt"))].filter { $0.0 > 0 }
                 if !legend.isEmpty {
                     HStack(spacing: 16) {
                         ForEach(Array(legend.enumerated()), id: \.offset) { _, l in
@@ -323,8 +323,8 @@ struct AbsencesView: View {
                                     }
                                     GeometryReader { g in
                                         HStack(spacing: 2) {
-                                            Capsule().fill(Palette.action).frame(width: g.size.width * CGFloat((p.taken ?? 0) / all))
-                                            Capsule().fill(Palette.action.opacity(0.5)).frame(width: g.size.width * CGFloat((p.planned ?? 0) / all))
+                                            Capsule().fill(Palette.calm).frame(width: g.size.width * CGFloat((p.taken ?? 0) / all))
+                                            Capsule().fill(Palette.calm.opacity(0.5)).frame(width: g.size.width * CGFloat((p.planned ?? 0) / all))
                                             Spacer(minLength: 0)
                                         }
                                         .background(Palette.fill, in: Capsule()).clipShape(Capsule())
@@ -775,7 +775,7 @@ struct RangeCalendar: View {
             Text("\(cal.component(.day, from: d))").font(.pt(17, .semibold))
                 .foregroundStyle(isA || isB ? Palette.startGlyph : weekend ? Palette.soft : Palette.ink)
                 .frame(width: 42, height: 42)
-                .background { if isA || isB { Circle().fill(Palette.action) } else if cal.isDateInToday(d) { Circle().strokeBorder(Palette.ink.opacity(0.25), lineWidth: 2) } }
+                .background { if isA || isB { Circle().fill(Palette.calm) } else if cal.isDateInToday(d) { Circle().strokeBorder(Palette.ink.opacity(0.25), lineWidth: 2) } }
                 .overlay(alignment: .bottom) { if holiday != nil { Circle().fill(Palette.live).frame(width: 5, height: 5).padding(.bottom, 4) } }
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background {

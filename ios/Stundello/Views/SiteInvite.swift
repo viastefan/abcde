@@ -48,7 +48,7 @@ struct SiteInviteField: View {
                     .focused($focus).onSubmit(add).fieldStyle()
                 Button(action: add) {
                     Image(systemName: "plus").font(.mark(18, .heavy)).foregroundStyle(Palette.startGlyph)
-                        .frame(width: 52, height: 52).background(Palette.action, in: Circle())
+                        .frame(width: 52, height: 52).background(Palette.calm, in: Circle())
                 }
                 .buttonStyle(PressStyle()).disabled(SiteGuest.clean(text) == nil).opacity(SiteGuest.clean(text) == nil ? 0.35 : 1)
                 .accessibilityLabel(T("Hinzufügen"))
@@ -109,7 +109,7 @@ struct SiteAddedView: View {
                     .scaleEffect(shown || calm ? 1 : 0.7).opacity(shown ? 1 : 0)
                     .overlay(alignment: .topTrailing) {
                         Image(systemName: "checkmark").font(.mark(17, .heavy)).foregroundStyle(Palette.startGlyph)
-                            .frame(width: 42, height: 42).background(Palette.action, in: Circle())
+                            .frame(width: 42, height: 42).background(Palette.calm, in: Circle())
                             .overlay(Circle().stroke(Palette.paper, lineWidth: 4))
                             .offset(x: 13, y: -13).scaleEffect(shown || calm ? 1 : 0.2).opacity(shown ? 1 : 0)
                             .animation(calm ? nil : .spring(response: 0.45, dampingFraction: 0.6).delay(0.22), value: shown)

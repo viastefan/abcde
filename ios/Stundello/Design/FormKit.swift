@@ -156,7 +156,7 @@ struct FaceChip: View {
                 Text(name.split(separator: " ").first.map(String.init) ?? name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink).lineLimit(1)
             }
             .padding(.leading, 4).padding(.trailing, 16).frame(height: 46)
-            .background(on ? Palette.action : Palette.fill, in: Capsule())
+            .background(on ? Palette.calm : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityLabel(name).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -176,7 +176,7 @@ struct PickChip<Lead: View>: View {
             }
             .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
             .padding(.horizontal, 17).frame(minHeight: 42)
-            .background(on ? Palette.action : Palette.fill, in: Capsule())
+            .background(on ? Palette.calm : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

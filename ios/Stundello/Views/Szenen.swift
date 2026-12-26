@@ -264,7 +264,7 @@ struct SzenenListe: View {
                 .overlay(alignment: .bottom) {
                     Button { offen = nil } label: {
                         Text(verbatim: "\(s.id) · \(s.titel)").font(.pt(15, .bold)).foregroundStyle(Palette.startGlyph).lineLimit(1)
-                            .padding(.horizontal, 18).frame(height: 44).background(Palette.action, in: Capsule())
+                            .padding(.horizontal, 18).frame(height: 44).background(Palette.calm, in: Capsule())
                     }
                     .padding(.bottom, 12).accessibilityLabel(T("Schließen"))
                 }

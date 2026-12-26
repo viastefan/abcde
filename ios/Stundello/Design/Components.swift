@@ -308,7 +308,7 @@ final class HeadState: ObservableObject {
 struct NowTag: View {
     var body: some View {
         Text(T("Jetzt")).font(.pt(13, .heavy)).foregroundStyle(Palette.startGlyph).lineLimit(1).fixedSize()
-            .padding(.horizontal, 9).padding(.vertical, 3).background(Palette.action, in: Capsule())
+            .padding(.horizontal, 9).padding(.vertical, 3).background(Palette.calm, in: Capsule())
     }
 }
 
@@ -704,7 +704,7 @@ struct NoticeModifier: ViewModifier {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 12)
-                    .background(Palette.action, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .background(Palette.calm, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                     .padding(.horizontal, 20)
                     .padding(.top, 8)
                     .transition(.move(edge: .top).combined(with: .opacity))

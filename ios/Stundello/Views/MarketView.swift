@@ -637,7 +637,7 @@ struct KindChip: View {
             }
             .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
             .padding(.horizontal, 14).frame(minHeight: 38)
-            .background(on ? Palette.action : Palette.surface, in: Capsule())
+            .background(on ? Palette.calm : Palette.surface, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

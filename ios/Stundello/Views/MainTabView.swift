@@ -216,7 +216,7 @@ struct FlatTabBar: View {
                             if item.badge > 0 {
                                 Text(item.badge > 99 ? "99+" : "\(item.badge)").font(.pt(14, .heavy)).contentTransition(.numericText())
                                     .foregroundStyle(Palette.startGlyph).lineLimit(1).fixedSize()
-                                    .padding(.horizontal, 5).frame(minWidth: 20, minHeight: 20).background(Palette.action, in: Capsule())
+                                    .padding(.horizontal, 5).frame(minWidth: 20, minHeight: 20).background(Palette.calm, in: Capsule())
                                     .alignmentGuide(.trailing) { $0[HorizontalAlignment.center] }
                                     .offset(x: 7, y: -9)
                                     .transition(.scale.combined(with: .opacity))
