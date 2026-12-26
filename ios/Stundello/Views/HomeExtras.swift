@@ -257,6 +257,19 @@ struct EmployerCard: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.openURL) private var openURL
 
+    private func wide(_ symbol: String, _ label: String, main: Bool, go: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); go() } label: {
+            HStack(spacing: 7) {
+                Image(systemName: symbol).font(.mark(14, .semibold))
+                Text(label).font(.pt(15, .semibold)).lineLimit(1)
+            }
+            .foregroundStyle(main ? Palette.startGlyph : Palette.ink)
+            .frame(maxWidth: .infinity).frame(height: 42)
+            .background(main ? Palette.action : Palette.fill, in: Capsule()).contentShape(Capsule())
+        }
+        .buttonStyle(PressStyle())
+    }
+
     private func reach(_ symbol: String, _ label: String, go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); go() } label: {
             Image(systemName: symbol).font(.mark(15, .semibold)).foregroundStyle(Palette.send)
@@ -279,16 +292,29 @@ struct EmployerCard: View {
             // Überschrift wie bei „Objekte", darunter eine flache Karte: Firma, dann wer erreichbar ist (Stefan, 26.12.2026, 08:30).
             VStack(alignment: .leading, spacing: Metrics.headingGap) {
                 Text(state.lens == .admin ? T("Leitung") : T("Arbeitgeber")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack(spacing: 12) {
-                        Text(String(name.prefix(1)).uppercased()).font(.pt(17, .semibold)).foregroundStyle(Palette.startGlyph)
-                            .frame(width: 42, height: 42)
-                            .background(LinearGradient(colors: [Color(hex: 0x2C4A6E), Color(hex: 0x5D7A98)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                                        in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-                            .accessibilityHidden(true)
-                        Text(name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                VStack(alignment: .leading, spacing: 16) {
+                    // Der Mensch zuerst: großes Bild, Name, darunter Rolle und Firma, dann zwei klare Tasten (Stefan, 26.12.2026, 08:37).
+                    if let boss = leads.first {
+                        HStack(spacing: 14) {
+                            Avatar(name: boss.displayName, size: 64, email: boss.email, url: boss.avatarUrl)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(boss.displayName).font(.pt(20, .semibold)).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(1)
+                                Text(isMe(boss) ? T("Du") : T("Leitung")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                                Text(name).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        if !isMe(boss) {
+                            HStack(spacing: 8) {
+                                wide("bubble.left.fill", T("Nachricht"), main: true) { state.openChat() }
+                                wide("envelope.fill", T("E-Mail"), main: false) { if let url = URL(string: "mailto:\(boss.email)") { openURL(url) } }
+                            }
+                        }
+                    } else {
+                        Text(name).font(.pt(20, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                     }
-                    ForEach(leads) { lead in
+                    // Weitere Leitungen klein darunter.
+                    ForEach(leads.dropFirst()) { lead in
                         HStack(spacing: 12) {
                             Avatar(name: lead.displayName, size: 42, email: lead.email, url: lead.avatarUrl)
                             VStack(alignment: .leading, spacing: 0) {
@@ -304,7 +330,7 @@ struct EmployerCard: View {
                         }
                     }
                 }
-                .padding(14)
+                .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .environment(\.onCard, true)
