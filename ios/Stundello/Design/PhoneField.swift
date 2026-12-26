@@ -55,7 +55,6 @@ struct PhoneField<F: Hashable>: View {
             } label: {
                 HStack(spacing: 7) {
                     if let c = parts.code {
-                        FlagView(country: c.rawValue).scaleEffect(22 / 54).frame(width: 22, height: 22)
                         Text(c.prefix).font(.pt(17, .bold)).monospacedDigit()
                     } else {
                         Image(systemName: "globe").font(.mark(17, .bold))

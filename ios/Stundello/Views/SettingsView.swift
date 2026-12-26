@@ -14,8 +14,6 @@ struct SettingsView: View {
     @EnvironmentObject private var language: L10n
     @Environment(\.openURL) private var openURL
 
-    @AppStorage(Haptics.key) private var haptics = true
-    @AppStorage(IconStyle.key) private var icons3D = false
     @State private var avatarPick: PhotosPickerItem?
     @State private var showAvatarPicker = false
     @State private var showEditAccount = false
@@ -23,7 +21,7 @@ struct SettingsView: View {
     @State private var editing: EditableImage?
     @State private var privacy: PrivacyOverview?
     @State private var exporting = false
-    @State private var showAccent = false
+    @State private var showLook = false
     @State private var sharedFile: SharedFile?
     @State private var showDelete = false
     @State private var showImport = false
@@ -58,9 +56,8 @@ struct SettingsView: View {
                     }
                     areasCard
 
-                    SectionTitle(text: T("Darstellung")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
-                    appearanceCard
-
+                    SectionTitle(text: T("Einstellungen")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
+                    appearanceRow
                     PushSettingsRow()
 
                     SectionTitle(text: T("Standort")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
@@ -265,14 +262,22 @@ struct SettingsView: View {
             NavigationLink {
                 AdminHubView()
             } label: {
-                Card(padding: 18) {
-                    HStack(spacing: 14) {
-                        Image("i3d-einstellungen").resizable().scaledToFit().frame(width: 42, height: 42)
-                        Text(T("Verwaltung")).font(Typo.section).foregroundStyle(Palette.ink)
-                        Spacer(minLength: 0)
-                        RowArrow()
+                // Das Zeichen liegt groß in der Karte eingelassen, daneben steht, was drin ist (Stefan, 26.12.2026, 12:34).
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(T("Verwaltung")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1)
+                        Text(T("Verträge, Rechnungen, Löhne und alles zur Firma.")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                     }
+                    .multilineTextAlignment(.leading)
+                    Spacer(minLength: 92)
                 }
+                .padding(20).frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
+                .background(alignment: .trailing) {
+                    SunkIcon(name: "einstellungen", size: 124).offset(x: 18, y: 6)
+                        .frame(maxHeight: .infinity).clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                }
+                .cardGround()
+                .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             }
             .buttonStyle(PressStyle())
         }
@@ -352,65 +357,16 @@ struct SettingsView: View {
         }
     }
 
-    private var appearanceCard: some View {
-        Card(padding: 16) {
-            VStack(alignment: .leading, spacing: 14) {
-                Picker(T("Darstellung"), selection: Binding(get: { state.theme }, set: { state.setTheme($0) })) {
-                    ForEach(AppTheme.allCases, id: \.self) { theme in
-                        Text(theme.label).tag(theme)
-                    }
-                }
-                .pickerStyle(.segmented)
-
-                // Zeichen-Stil: Linie (Standard) oder die 3D-Zeichen.
-                HStack(spacing: 14) {
-                    Text(T("Zeichen")).font(Typo.row).foregroundStyle(Palette.ink)
-                    Spacer(minLength: 8)
-                    Picker(T("Zeichen"), selection: $icons3D) {
-                        Text(T("Linie")).tag(false)
-                        Text(T("3D")).tag(true)
-                    }
-                    .pickerStyle(.segmented).frame(width: 170)
-                }
-                .padding(.horizontal, 4).frame(minHeight: 44)
-
-                Button { Haptics.tap(); showAccent = true } label: {
-                    HStack(spacing: 14) {
-                        Circle().fill(Palette.live).frame(width: 30, height: 30)
-                        Text(T("Farbe")).font(Typo.row).foregroundStyle(Palette.ink)
-                        Spacer(minLength: 8)
-                        Text(Accent.choices.first { $0.hex == Accent.hex }?.name ?? T("Eigene Farbe")).font(Typo.row).foregroundStyle(Palette.soft).lineLimit(1)
-                        RowArrow()
-                    }
-                    .padding(.horizontal, 4).frame(minHeight: 44).contentShape(Rectangle())
-                }
-                .buttonStyle(PressStyle())
-                .sheet(isPresented: $showAccent) { AccentSheet().presentationDetents(Metrics.tall).schiftaSheet() }
-
-                HStack(spacing: 14) {
-                    Image(RowLabel.image3D["globe"] ?? "").resizable().scaledToFit().frame(width: 30, height: 30)
-                    Text(T("Sprache"))
-                        .font(Typo.row)
-                        .foregroundStyle(Palette.ink)
-                    Spacer(minLength: 8)
-                    Picker(T("Sprache"), selection: Binding(get: { language.code }, set: { language.set($0) })) {
-                        ForEach(L10n.supported, id: \.code) { item in
-                            Text(item.name).tag(item.code)
-                        }
-                    }
-                    .pickerStyle(.menu)
-                    .tint(Palette.primary)
-                }
-                .padding(.horizontal, 4)
-
-                HStack(spacing: 14) {
-                    Image(RowLabel.image3D["hand.tap.fill"] ?? "").resizable().scaledToFit().frame(width: 30, height: 30)
-                    Toggle(isOn: $haptics) { Text(T("Haptik")).font(Typo.row).foregroundStyle(Palette.ink) }
-                        .tint(Palette.switchOn)
-                }
-                .padding(.horizontal, 4)
+    /// Eine Zeile statt einer ganzen Karte; alles Weitere steht im Fenster (Stefan, 26.12.2026, 12:50).
+    private var appearanceRow: some View {
+        Card(rows: true) {
+            Button { Haptics.tap(); showLook = true } label: {
+                RowLabel(symbol: "circle.lefthalf.filled", title: T("Darstellung"), value: state.theme.label + ", " + (L10n.supported.first { $0.code == language.code }?.name ?? ""), showsChevron: true)
+                    .padding(.horizontal, 12)
             }
+            .buttonStyle(PressStyle())
         }
+        .sheet(isPresented: $showLook) { AppearanceSheet().presentationDetents([.fraction(0.72), .large]).schiftaSheet() }
     }
 
     private var legalCard: some View {
@@ -770,35 +726,28 @@ struct MarketTeaser: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var on = false
     var body: some View {
-        HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title ?? T("Marktplatz")).font(.pt(22, .heavy)).tracking(-0.4).lineLimit(title == nil ? 1 : 2).fixedSize(horizontal: false, vertical: true)
-                Text(text ?? (lead ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen.")))
-                    .font(.pt(15, .medium)).opacity(0.86).fixedSize(horizontal: false, vertical: true)
-                Text(key ?? (lead ? T("Auftrag einstellen") : T("Aufträge ansehen"))).font(.pt(15, .semibold)).lineLimit(1).allowsTightening(true)
-                    .padding(.horizontal, 16).frame(height: 38).background(.white.opacity(0.2), in: Capsule()).padding(.top, 10)
-            }
-            .foregroundStyle(.white).multilineTextAlignment(.leading)
-            .layoutPriority(1)
-            Spacer(minLength: 0)
-            Image("figur-markt").resizable().scaledToFit().frame(width: 136)
-                .padding(.trailing, -8)
+        // Der Stand wächst aus dem Boden der Karte heraus und läuft über den Rand, statt klein daneben zu stehen; der Grund glänzt wie
+        // geputzte Fliesen, wie die Profil- und die Team-Karte (Stefan, 26.12.2026, 12:34).
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title ?? T("Marktplatz")).font(.pt(22, .heavy)).tracking(-0.4).lineLimit(title == nil ? 1 : 2).fixedSize(horizontal: false, vertical: true)
+            Text(text ?? (lead ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen.")))
+                .font(.pt(15, .medium)).opacity(0.86).fixedSize(horizontal: false, vertical: true)
+            Text(key ?? (lead ? T("Auftrag einstellen") : T("Aufträge ansehen"))).font(.pt(15, .semibold)).foregroundStyle(Color(hex: 0x1B2D45)).lineLimit(1)
+                .padding(.horizontal, 16).frame(height: 38).background(.white.opacity(0.94), in: Capsule()).padding(.top, 12)
         }
-        .padding(20)
+        .foregroundStyle(.white).multilineTextAlignment(.leading)
+        .padding(.leading, 20).padding(.vertical, 20).padding(.trailing, 152)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            ZStack {
-                LinearGradient(colors: [Color(hex: 0x24374F), Color(hex: 0x4A6785), Color(hex: 0x7F9AB6)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                GeometryReader { g in
-                    RadialGradient(colors: [Color(hex: 0xF3E4C4).opacity(0.32), Color(hex: 0xF3D9A6).opacity(0)], center: .center, startRadius: 0, endRadius: g.size.width * 0.34)
-                        .frame(width: g.size.width * 0.68, height: g.size.width * 0.68)
-                        .position(x: g.size.width * (on ? 0.98 : 0.8), y: g.size.height * (on ? 0.95 : 0.1))
-                }
+            ZStack(alignment: .bottomTrailing) {
+                TileGlow()
+                RadialGradient(colors: [Color(hex: 0xF3E4C4).opacity(on ? 0.42 : 0.24), Color(hex: 0xF3D9A6).opacity(0)], center: UnitPoint(x: 0.84, y: 0.5), startRadius: 0, endRadius: 170)
+                Image("figur-markt").resizable().scaledToFit().frame(width: 176).offset(x: 24, y: 18)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
         .contentShape(Rectangle())
-        .onAppear { guard !still else { return }; withAnimation(.easeInOut(duration: 8).repeatForever(autoreverses: true)) { on = true } }
+        .onAppear { guard !still else { return }; withAnimation(.easeInOut(duration: 5).repeatForever(autoreverses: true)) { on = true } }
         .accessibilityElement(children: .combine)
     }
 }

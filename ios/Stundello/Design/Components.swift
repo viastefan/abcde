@@ -443,8 +443,8 @@ struct Avatar: View {
             if isLive {
                 let d = max(8, size * 0.22)
                 let rim = max(1.5, size * 0.045)
-                Circle().fill(Color(light: 0x41556A, dark: 0x587490)).frame(width: d, height: d)
-                    .padding(rim).background(onCard ? Palette.surface : Palette.paper, in: Circle())
+                LiveDot(size: d)
+                    .padding(rim).background { Circle().fill(onCard ? Palette.surface : Palette.paper).padding(rim * 0.2) }
                     .offset(x: size * 0.1464 - d / 2 - rim, y: -(size * 0.1464 - d / 2 - rim))
                     .transition(.scale.combined(with: .opacity))
             }
@@ -1244,11 +1244,16 @@ extension View {
     /// Ein Aussehen für jedes Fenster von unten: Glas-Griff und runde Ecken.
     func schiftaSheet() -> some View {
         // Der Griff hat seinen eigenen Streifen: genug Luft darunter, nichts scrollt durch ihn hindurch.
-        padding(.top, Metrics.gripSpace)
-            .overlay(alignment: .top) {
-                LinearGradient(colors: [Palette.paper.opacity(0.8), Palette.paper.opacity(0)], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 8).padding(.top, Metrics.gripSpace).allowsHitTesting(false)
+        // Der Inhalt selbst läuft nach oben weich aus. Früher lag dort ein heller Streifen, dessen Kante man in jedem Fenster sah
+        // (Stefan, 26.12.2026, 13:14: „siehst du oben diese Kante, mach die raus").
+        mask {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [.black.opacity(0), .black], startPoint: .top, endPoint: .bottom).frame(height: 12)
+                Color.black
             }
+            .ignoresSafeArea()
+        }
+            .padding(.top, Metrics.gripSpace)
             .overlay(alignment: .top) { SheetGrip() }
             .modifier(SheetNotice())
             .environment(\.glassSheet, true)

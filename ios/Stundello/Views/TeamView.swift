@@ -438,7 +438,7 @@ struct SitesView: View {
                     Spacer(minLength: 6)
                     HStack(spacing: 10) {
                         if !live.isEmpty {
-                            HStack(spacing: 6) { LiveBars(color: Palette.link, height: 11); Text(T("%d vor Ort", live.count)) }.foregroundStyle(Palette.link)
+                            HStack(spacing: 6) { LiveBars(color: Palette.on, height: 11); Text(T("%d vor Ort", live.count)) }.foregroundStyle(Palette.link)
                         } else if !crew.isEmpty {
                             HStack(spacing: -7) {
                                 ForEach(crew.prefix(4)) { p in

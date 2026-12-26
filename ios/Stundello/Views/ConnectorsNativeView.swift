@@ -110,7 +110,7 @@ struct ConnectorsNativeView: View {
             step(3, T("Bei Stundello anmelden und erlauben")) { EmptyView() }
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)) }
+        .background { DoneGlow(tone: PageTone.ai).clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)) }
     }
 
     private func step<C: View>(_ n: Int, _ title: String, @ViewBuilder _ key: () -> C) -> some View {

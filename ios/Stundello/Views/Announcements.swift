@@ -82,7 +82,7 @@ struct AnnouncementsView: View {
                 Image("figur-chat").resizable().scaledToFit().frame(width: 112).environment(\.colorScheme, .light)
             }
             .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-            .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)) }
+            .background { DoneGlow(tone: PageTone.ideas).clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)) }
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())

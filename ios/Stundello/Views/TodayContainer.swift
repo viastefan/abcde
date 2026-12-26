@@ -295,7 +295,8 @@ struct TodayContainer: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
                 let shape = UnevenRoundedRectangle(topLeadingRadius: 38, bottomLeadingRadius: 28, bottomTrailingRadius: 28, topTrailingRadius: 38, style: .continuous)
-                DoneGlow()
+                // War es nur ein Objekt, trägt die Karte dessen Farbe (Stefan, 26.12.2026, 13:14), sonst die Farbe der App.
+                DoneGlow(tone: groups.count == 1 ? siteColors.color(for: groups[0].name) : nil)
                     .overlay(alignment: .topTrailing) {
                         SunkCheck().frame(width: 150, height: 112).offset(x: 22, y: 6)
                             .accessibilityElement(children: .ignore)
@@ -372,23 +373,26 @@ struct TodayContainer: View {
             guard !n.isEmpty else { onOpen(.entry(e)); return }
             withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { selectedSite = n; openNext = true }
         } label: {
+            // Eine ruhige Zeile (Stefan, 26.12.2026, 12:34: „das hier noch cleaner"): das Objekt, darunter wann. Tag und Uhrzeit sagen schon,
+            // dass es das Nächste ist; das Wort steht nur noch für die Vorlesestimme da.
             HStack(spacing: 12) {
-                if !n.isEmpty { SitePhotoBadge(name: n, size: 44) }
+                if !n.isEmpty { SitePhotoBadge(name: n, size: 40) }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(T("Als Nächstes")).font(.pt(13, .semibold)).foregroundStyle(Palette.soft)
-                    Text([day, time].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
-                        .lineLimit(1).minimumScaleFactor(0.92)
-                    if !n.isEmpty { Text(n).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                    if !n.isEmpty { Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1) }
+                    Text([day, e.timeRange.isEmpty ? time : T("%@ Uhr", e.timeRange)].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).monospacedDigit()
+                        .foregroundStyle(n.isEmpty ? Palette.ink : Palette.soft).lineLimit(1).minimumScaleFactor(0.9)
                 }
                 .layoutPriority(1)
                 Spacer(minLength: 6)
                 Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
             }
-            .padding(.horizontal, 10).padding(.vertical, 8)
+            .padding(.leading, 10).padding(.trailing, 12).padding(.vertical, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
+        .accessibilityElement(children: .ignore).accessibilityAddTraits(.isButton)
+        .accessibilityLabel([T("Als Nächstes"), n, day, time].filter { !$0.isEmpty }.joined(separator: ", "))
     }
 
     /// Kleine Zahl-Kachel unter dem Ausblick.
@@ -813,24 +817,3 @@ private struct SunkCheck: View {
     }
 }
 
-/// Der Markenverlauf der Tageskarte: das Licht wandert ganz langsam, mit „Bewegung reduzieren" steht es.
-struct DoneGlow: View {
-    @Environment(\.accessibilityReduceMotion) private var still
-    @State private var on = false
-    var body: some View {
-        ZStack {
-            LinearGradient(stops: [.init(color: Color(hex: 0x0A132A), location: 0), .init(color: Color(hex: 0x2C4A6E), location: 0.5),
-                                   .init(color: Color(hex: 0x5D7A98), location: 1)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            GeometryReader { g in
-                RadialGradient(colors: [Color(hex: 0x7AC3FF).opacity(0.5), Color(hex: 0x7AC3FF).opacity(0)], center: .center, startRadius: 0, endRadius: g.size.width * 0.42)
-                    .frame(width: g.size.width * 0.84, height: g.size.width * 0.84)
-                    .position(x: g.size.width * (on ? 0.95 : 0.45), y: g.size.height * (on ? 0.9 : 1.15))
-            }
-        }
-        .onAppear {
-            guard !still else { return }
-            withAnimation(.easeInOut(duration: 7).repeatForever(autoreverses: true)) { on = true }
-        }
-        .accessibilityHidden(true)
-    }
-}

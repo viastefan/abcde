@@ -245,16 +245,19 @@ struct SiteCover: View {
     }
 }
 
-/// Ohne Bild: das Zeichen groß auf seiner Farbe.
+/// Groß und ohne Foto: der Verlauf der Objektfarbe, das Zeichen tief darin eingelassen.
 struct BigSiteIcon: View {
     let symbol: String
     let color: UInt32
     var size: CGFloat = 84
     var body: some View {
+        let c = Color(hex: color), glyph = Image(systemName: symbol).font(.fixed(size, .bold))
         ZStack {
-            Color(hex: color)
-            LinearGradient(colors: [.white.opacity(0.2), .clear], startPoint: .topLeading, endPoint: .bottomTrailing)
-            Image(systemName: symbol).font(.fixed(size, .bold)).foregroundStyle(.white)
+            LinearGradient(colors: [c.mix(with: .white, by: 0.30), c, c.mix(with: Color(hex: 0x0A132A), by: 0.42)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            RadialGradient(colors: [.white.opacity(0.32), .white.opacity(0)], center: UnitPoint(x: 0.2, y: 0.06), startRadius: 0, endRadius: size * 2)
+            glyph.foregroundStyle(.white.opacity(0.32)).offset(y: max(1, size * 0.025))
+            glyph.foregroundStyle(c.mix(with: Color(hex: 0x0A132A), by: 0.6).opacity(0.6)).offset(y: -max(0.8, size * 0.016))
+            glyph.foregroundStyle(LinearGradient(colors: [.white.opacity(0.84), .white], startPoint: .top, endPoint: .bottom))
         }
     }
 }

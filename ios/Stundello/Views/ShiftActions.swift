@@ -480,8 +480,7 @@ struct EmployersSection: View {
             ForEach(list) { e in
                 Button { choose(e) } label: {
                     HStack(spacing: 13) {
-                        Text(String(e.name.prefix(1)).uppercased()).font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
-                            .frame(width: 44, height: 44).background(Palette.action, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        ToneTile(tone: PageTone.slate, size: 44) { Text(String(e.name.prefix(1)).uppercased()).font(.fixed(20, .heavy)) }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(e.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                             Text(role(e)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)

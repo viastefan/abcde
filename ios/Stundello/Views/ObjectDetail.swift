@@ -19,7 +19,7 @@ struct ObjectDetailResponse: Decodable {
     }
     struct Customer: Decodable, Hashable { var company: String?; var contactName: String?; var phone: String?; var email: String?; var billingAddress: String? }
     struct Scope: Decodable, Hashable { var area: String?; var interval: String? }
-    struct Contract: Decodable, Hashable { var billing: String?; var amount: Double?; var startDate: String?; var endDate: String?; var scope: [Scope]?; var special: String? }
+    struct Contract: Decodable, Hashable { var billing: String?; var amount: Double?; var term: String?; var noticeAmount: Double?; var noticeUnit: String?; var renewal: String?; var renewalMonths: Double?; var startDate: String?; var endDate: String?; var scope: [Scope]?; var special: String? }
     struct Hints: Decodable, Hashable { var access: String?; var alarmHint: String?; var materials: String?; var todo: String?; var wifiName: String?; var wifiPassword: String?; var parking: String?; var onSite: String? }
     struct File: Decodable, Hashable { var customer: Customer?; var contract: Contract?; var hints: Hints?; var demo: Bool? }
     struct Client: Decodable, Hashable { var email: String?; var name: String?; var state: String? }
@@ -247,7 +247,7 @@ struct ObjectDetailView: View {
     /// Kein Bild am Objekt: das Gebäude steht frei, der Name in Tinte darunter.
     @State private var bareHero = false
 
-    private enum Sheet: String, Identifiable { case edit, task, plan, invite; var id: String { rawValue } }
+    private enum Sheet: String, Identifiable { case edit, task, plan, invite, money; var id: String { rawValue } }
 
     private var isAdmin: Bool { state.lens == .admin }
     private var jobSite: JobSite? { state.sites.first { $0.name.lowercased() == row.name.lowercased() } }
@@ -280,7 +280,7 @@ struct ObjectDetailView: View {
                 mapCard
                 if isAdmin { actionRow }
                 if isAdmin { stats } else { mineCards }
-                if isAdmin, let e = detail?.economics { economics(e) }
+                if isAdmin, let e = detail?.economics { EconomicsCard(e: e) { sheet = .money } }
                 if isAdmin { customerCard }
                 if isAdmin { teamSection }
                 upcoming
@@ -294,6 +294,8 @@ struct ObjectDetailView: View {
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, 4)
             .padding(.bottom, 120)
+            // Immer genau so breit wie die Seite: nie seitlich schiebbar (Stefan, 26.12.2026, 12:36), wie auf „Heute".
+            .containerRelativeFrame(.horizontal)
         }
         .pageBackground()
         .navigationTitle("")
@@ -321,6 +323,7 @@ struct ObjectDetailView: View {
                 case .task: NewTaskSheet(presetSite: row.name)
                 case .plan: CalendarNewEntrySheet(date: Date(), members: people.map { CalMember(name: $0.display, email: $0.email, role: nil) }, presetSite: row.name) { await state.refreshSchedule() }
                 case .invite: InviteSheet()
+                case .money: if let detail { EconomicsSheet(siteId: row.id, site: row.name, detail: detail) { await load() } }
                 }
             }
             .presentationDetents(Metrics.tall).schiftaSheet()
@@ -383,10 +386,10 @@ struct ObjectDetailView: View {
             }
             HStack(alignment: .bottom, spacing: 12) {
                 if isAdmin {
-                    Button { Haptics.tap(); openLook() } label: { SiteBadge(name: row.name, size: 46).contentShape(Rectangle()) }
+                    Button { Haptics.tap(); openLook() } label: { SiteBadge(name: row.name, size: 46, onColor: !bareHero).contentShape(Rectangle()) }
                         .buttonStyle(PressStyle()).accessibilityLabel(T("Zeichen und Farbe"))
                 } else {
-                    SiteBadge(name: row.name, size: 46)
+                    SiteBadge(name: row.name, size: 46, onColor: !bareHero)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.name).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(bareHero ? Palette.ink : .white).lineLimit(1).minimumScaleFactor(0.7)
@@ -421,102 +424,46 @@ struct ObjectDetailView: View {
     }
 
     private var actionRow: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                action("calendar.badge.plus", T("Planen")) { sheet = .plan }
-                action("checklist", T("Aufgaben")) { sheet = .task }
-                action("person.badge.plus", T("Einladen")) { sheet = .invite }
-                action("arrow.triangle.turn.up.right.diamond.fill", T("Route")) { openRoute() }
-                if let p = detail?.file?.customer?.phone, let u = URL(string: "tel:" + p.filter { !$0.isWhitespace }) {
-                    action("phone.fill", T("Kunde anrufen")) { openURL(u) }
-                }
-            }
+        // Alle Tasten stehen fest nebeneinander, nichts muss mehr zur Seite geschoben werden (Stefan, 26.12.2026, 12:36).
+        HStack(spacing: 8) {
+            action("calendar.badge.plus", T("Planen")) { sheet = .plan }
+            action("checklist", T("Aufgaben")) { sheet = .task }
+            action("person.badge.plus", T("Einladen")) { sheet = .invite }
+            action("arrow.triangle.turn.up.right.diamond", T("Route")) { openRoute() }
         }
-        .scrollClipDisabled()
     }
 
     private func action(_ symbol: String, _ title: String, run: @escaping () -> Void) -> some View {
-        Button(action: run) {
-            HStack(spacing: 7) {
-                Image(systemName: symbol).font(.mark(14, .bold)).foregroundStyle(Palette.live)
-                Text(title).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+        Button { Haptics.tap(); run() } label: {
+            VStack(spacing: 7) {
+                Image(systemName: symbol).font(.mark(19, .semibold)).foregroundStyle(Palette.link).frame(height: 24)
+                Text(title).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
             }
-            .padding(.horizontal, 14).frame(height: 40)
-            .background(Palette.surface, in: Capsule()).environment(\.onCard, true)
+            .frame(maxWidth: .infinity).padding(.top, 13).padding(.bottom, 11).padding(.horizontal, 4)
+            .cardGround(22).environment(\.onCard, true).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
     }
 
     private var stats: some View {
-        HStack(spacing: 8) {
+        // Vier Zahlen in einer Karte statt in vier Kästchen.
+        HStack(spacing: 0) {
             tile("\(assigned.count)", T("Team"))
             tile("\(detail?.tasks?.filter { ($0.progress?.done ?? 0) < ($0.progress?.total ?? 1) }.count ?? row.openTasks ?? 0)", T("Offen"))
             tile(String(format: "%.0f h", detail?.numbers?.hours ?? row.weekHours), T("30 Tage"))
             tile("\(detail?.numbers?.shifts ?? 0)", T("Einsätze"))
         }
+        .padding(.vertical, 14).padding(.horizontal, 6)
+        .cardGround(24).environment(\.onCard, true)
         .redacted(reason: loaded ? [] : .placeholder)
     }
 
     private func tile(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value).font(.pt(19, .heavy)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
-            Text(label).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
+        VStack(spacing: 1) {
+            Text(value).font(.pt(20, .heavy)).tracking(-0.4).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+            Text(label).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
         }
-        .frame(maxWidth: .infinity).padding(.vertical, 13)
-        .cardGround(22).environment(\.onCard, true)
-    }
-
-    // Wirtschaftlichkeit
-    /// Ruhige graue Karte wie alle anderen auf der Seite, Farbe nur für Plus und Minus.
-    private func economics(_ e: ObjectDetailResponse.Economics) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("Wirtschaftlichkeit")).sectionHead()
-                Spacer(minLength: 8)
-                Text(T("letzte 30 Tage")).font(Typo.small).foregroundStyle(Palette.soft)
-            }
-            if let m = e.margin {
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(Money.eur(m)).font(.pt(36, .heavy)).tracking(-0.8).monospacedDigit().foregroundStyle(m < 0 ? Palette.danger : Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
-                        if let p = e.marginPct { Text(String(format: "%.0f %%", p)).font(.pt(16, .heavy)).foregroundStyle(p >= 0 ? Color(light: 0x324252, dark: 0x5D7A98) : Palette.danger) }
-                    }
-                    Text(T("Marge")).font(Typo.body).foregroundStyle(Palette.soft)
-                }
-            }
-            HStack(spacing: 8) {
-                if let r = e.revenue { econFact(Money.eur(r), T("Umsatz")) }
-                econFact(Money.eur(e.labor ?? 0), T("Lohnkosten"))
-            }
-            if let b = e.billing, let a = e.amount {
-                Text(billingLine(b, a)).font(Typo.small).foregroundStyle(Palette.soft)
-            } else {
-                Text(T("Für Umsatz und Marge fehlt der Vertragsbetrag. Trag ihn im Web in der Objekt-Akte ein.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
-            }
-            if e.laborComplete == false {
-                Label(T("Bei manchen fehlt der Stundenlohn – Kosten sind zu niedrig."), systemImage: "exclamationmark.triangle.fill")
-                    .font(.pt(15, .bold)).foregroundStyle(Palette.ink)
-            }
-        }
-        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .cardGround(26).environment(\.onCard, true)
-    }
-
-    private func billingLine(_ b: String, _ a: Double) -> String {
-        switch b {
-        case "pauschale": return T("Pauschale %@ pro Monat", Money.eur(a))
-        case "einsatz": return T("%@ pro Einsatz", Money.eur(a))
-        default: return T("%@ pro Stunde", Money.eur(a))
-        }
-    }
-
-    private func econFact(_ v: String, _ l: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(v).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
-            Text(l).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
-        }
-        .padding(.horizontal, 16).padding(.vertical, 13).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Palette.lift, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .frame(maxWidth: .infinity)
     }
 
     // Auftraggeber
@@ -566,7 +513,7 @@ struct ObjectDetailView: View {
     private var teamSection: some View {
         section(T("Team am Objekt")) {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 14) {
+                HStack(alignment: .top, spacing: 10) {
                     ForEach(assigned) { p in
                         VStack(spacing: 6) {
                             Avatar(name: p.display, size: 58, email: p.email, url: p.avatarUrl)
@@ -591,8 +538,9 @@ struct ObjectDetailView: View {
                         }.frame(width: 76)
                     }.buttonStyle(PressStyle())
                 }
+                .padding(.horizontal, Metrics.pagePadding)
             }
-            .scrollClipDisabled()
+            .padding(.horizontal, -Metrics.pagePadding)
         }
     }
 
@@ -874,7 +822,7 @@ struct ObjectDetailView: View {
             if let c = coordinate {
                 // Ein Tipp öffnet Google Maps, lange halten fährt die Karte größer aus, mit zwei Fingern lässt sie sich zoomen.
                 Map(initialPosition: .region(MKCoordinateRegion(center: c, latitudinalMeters: 500, longitudinalMeters: 500)), interactionModes: [.zoom]) {
-                    Marker(row.name, coordinate: c).tint(Color(hex: SiteIconStore.shared.kind(for: row.name).color))
+                    Marker(row.name, coordinate: c).tint(SiteIconStore.shared.color(for: row.name))
                 }
                 .frame(height: mapBig ? 340 : 132)
                 .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))

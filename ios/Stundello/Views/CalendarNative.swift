@@ -255,15 +255,15 @@ struct CalendarNativeView: View {
         VStack(spacing: 6) {
             HStack(spacing: 0) {
                 ForEach(["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], id: \.self) { d in
-                    Text(d).font(.pt(14, .heavy)).foregroundStyle(Palette.faint).frame(maxWidth: .infinity)
+                    Text(d).font(.pt(14, .medium)).foregroundStyle(Palette.faint).frame(maxWidth: .infinity)
                 }
             }
             let days = monthDays
-            VStack(spacing: 6) {
+            VStack(spacing: 4) {
             ForEach(0..<(days.count / 7), id: \.self) { row in
                 HStack(spacing: 4) {
                     ForEach(0..<7, id: \.self) { col in
-                        if let d = days[row * 7 + col] { dayCell(d) } else { Color.clear.frame(maxWidth: .infinity, minHeight: 54) }
+                        if let d = days[row * 7 + col] { dayCell(d) } else { Color.clear.frame(minWidth: 0, maxWidth: .infinity, minHeight: 58) }
                     }
                 }
             }
@@ -287,7 +287,6 @@ struct CalendarNativeView: View {
         return Array(out.prefix(4))
     }
 
-    private static let doneTint = Color(light: 0xEDEDED, dark: 0x232C40)
     private static let doneInk = Color(light: 0x5D7A98, dark: 0x9DB4CC)
 
     private func doneOn(_ k: String) -> Bool {
@@ -299,27 +298,33 @@ struct CalendarNativeView: View {
         let k = key(d)
         let isSel = cal.isDate(d, inSameDayAs: selected)
         let isToday = cal.isDateInToday(d)
-        let colors = dots(k, selected: isSel)
-        return VStack(spacing: 4) {
+        let colors = dots(k, selected: isSel), done = doneOn(k), away = !absences(on: k).isEmpty, feast = holidays[k] != nil
+        // Größer und mit genau EINEM Zeichen je Tag (Stefan, 26.12.2026, 13:16: „mit den Punkten klappt das nicht"): eine kurze Linie, geteilt in
+        // so viele Farben, wie Leute eingeteilt sind. Sie ist immer gleich breit und kann nicht mehr aus dem Feld laufen. Ist alles getan,
+        // steht dort der Haken. Ein Feiertag färbt die Zahl; welcher es ist, steht unter dem Kalender.
+        return VStack(spacing: 7) {
             Text("\(cal.component(.day, from: d))")
-                .font(.pt(15, .semibold))
-                .foregroundStyle(isSel ? Palette.startGlyph : (isToday || holidays[k] != nil ? Palette.live : Palette.ink))
-            HStack(spacing: 3) {
-                if let h = holidays[k] { Image(systemName: HolidaySign.symbol(h)).font(.fixed(8, .bold)).foregroundStyle(isSel ? Palette.startGlyph : Palette.link) }
-                if doneOn(k) { doneMark(isSel ? Palette.startGlyph : Self.doneInk) }
-                ForEach(Array(colors.enumerated()), id: \.offset) { _, c in
-                    Circle().fill(isSel ? Palette.startGlyph.opacity(0.92) : c).frame(width: 6, height: 6)
-                }
+                .font(.pt(18, isSel || isToday ? .bold : .semibold)).tracking(-0.3).monospacedDigit()
+                .foregroundStyle(isSel ? Palette.startGlyph : feast ? Spark.orange : isToday ? Palette.link : Palette.ink)
+            Group {
+                if !colors.isEmpty || away {
+                    HStack(spacing: 2) {
+                        ForEach(Array(colors.enumerated()), id: \.offset) { _, c in Rectangle().fill(isSel ? Palette.startGlyph : c) }
+                        if away { Rectangle().fill(isSel ? Color(hex: 0xFFB4AE) : Palette.danger) }
+                    }
+                    .frame(width: 26, height: 5).clipShape(Capsule())
+                } else if done {
+                    Image(systemName: "checkmark").font(.fixed(11, .heavy)).foregroundStyle(isSel ? Palette.startGlyph : Self.doneInk)
+                } else { Color.clear }
             }
-            .frame(height: 8)
-            awayMark.opacity(absences(on: k).isEmpty ? 0 : 1)
+            .frame(height: 10)
         }
-        .frame(maxWidth: .infinity, minHeight: 54)
-        // Tage tragen ihre Fläche (Stefan, 26.12.2026, 07:37): geplanter Einsatz im Markenton getönt, Erledigtes ruhig grau mit blauem Haken.
-        // Der gewählte Tag ist Graublau mit weißer Schrift; vorher im Dunkeln weiß auf weiß.
-        .background(isSel ? Palette.action : (!colors.isEmpty ? Palette.send.opacity(0.24) : (doneOn(k) ? Self.doneTint : (isToday ? Palette.live.opacity(0.12) : Color.clear))),
-                    in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .padding(2)
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 58)
+        // Nur der gewählte Tag trägt eine volle Fläche und der heutige eine zarte; alles andere steht frei.
+        .background { if isSel { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.action.gradient) } else if isToday { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.link.opacity(0.12)) } }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Fmt.dayLong(d) + (holidays[k].map { ", " + $0 } ?? "") + (items(on: k).isEmpty ? (done ? ", " + T("Erledigt") : "") : ", " + (items(on: k).count == 1 ? T("1 Einsatz") : T("%d Einsätze", items(on: k).count))))
+        .accessibilityAddTraits(isSel ? [.isButton, .isSelected] : .isButton)
         .contentShape(Rectangle())
         .onTapGesture { withAnimation(.schifta) { selected = d } }
         .onLongPressGesture(minimumDuration: 0.4) {
@@ -330,39 +335,31 @@ struct CalendarNativeView: View {
         .sensoryFeedback(.impact(weight: .medium), trigger: quickPlanning)
     }
 
-    private func doneMark(_ c: Color) -> some View {
-        Image(systemName: "checkmark").font(.mark(8, .black)).foregroundStyle(c)
-    }
-
-    private var awayMark: some View { Capsule().fill(Palette.danger).frame(width: 18, height: 3) }
+    private var awayMark: some View { Capsule().fill(Palette.danger).frame(width: 18, height: 5) }
 
     /// Legende mit genau den Zeichen aus dem Raster. Wer welche Farbe hat, zeigen die Ringe oben
     /// in der Personen-Auswahl, darum hier keine zweite Namensreihe (Stefan, 15.12.2026).
     private var legend: some View {
         HStack(spacing: 0) {
             legendItem(T("Einsatz")) {
-                HStack(spacing: -3) {
-                    if isLead {
-                        ForEach(Array(members.prefix(3).enumerated()), id: \.offset) { _, m in
-                            Circle().fill(PersonColor.color(m.email, in: members)).frame(width: 10, height: 10)
-                                .overlay(Circle().stroke(Palette.surface, lineWidth: 1.5))
-                        }
-                    } else { Circle().fill(Palette.live).frame(width: 9, height: 9) }
+                HStack(spacing: 2) {
+                    if isLead, members.count > 1 { ForEach(Array(members.prefix(3).enumerated()), id: \.offset) { _, m in Rectangle().fill(PersonColor.color(m.email, in: members)) } }
+                    else { Rectangle().fill(Palette.live) }
                 }
+                .frame(width: 24, height: 5).clipShape(Capsule())
             }
             Spacer(minLength: 6)
             legendItem(T("Erledigt")) { Image(systemName: "checkmark").font(.mark(11, .black)).foregroundStyle(Self.doneInk) }
             Spacer(minLength: 6)
             legendItem(T("Abwesend")) { awayMark }
         }
-        .padding(.horizontal, 14).frame(minHeight: 42)
-        .background(Palette.fill, in: Capsule())
+        .padding(.horizontal, 12).frame(minHeight: 34)
     }
 
     private func legendItem<S: View>(_ t: String, @ViewBuilder _ sign: () -> S) -> some View {
         HStack(spacing: 7) {
             sign()
-            Text(t).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+            Text(t).font(.pt(14, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
         }
         .accessibilityElement(children: .combine)
     }
@@ -458,18 +455,19 @@ struct CalendarNativeView: View {
     // MARK: Tag
 
     /// Feiertag, Abwesende und Einsätze eines Tages.
-    @ViewBuilder private func dayThings(_ k: String) -> some View {
+    @ViewBuilder private func dayThings(_ k: String, plan: Bool = false) -> some View {
         if let h = holidays[k] {
             HStack(spacing: 12) {
                 HolidaySign(name: h)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(h).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
-                    Text(T("Feiertag")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                    Text(plan ? T("Feiertag, nichts geplant") : T("Feiertag")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                 }
                 Spacer(minLength: 0)
+                if plan { planKey }
             }
-            .padding(8).padding(.trailing, 8)
-            .cardGround(20)
+            .padding(10)
+            .cardGround(24)
         }
         ForEach(absences(on: k)) { a in
             HStack(spacing: 12) {
@@ -518,26 +516,33 @@ struct CalendarNativeView: View {
                 Spacer(minLength: 0)
                 if !items(on: k).isEmpty { Text("\(items(on: k).count)").font(Typo.heading).monospacedDigit().foregroundStyle(Palette.faint) }
             }
-            dayThings(k)
-            if free {
-                HStack(spacing: 12) {
-                    Text(T("Nichts geplant")).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
-                    Spacer(minLength: 0)
-                    if isLead {
-                        Button { Haptics.tap(); showNew = true } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "plus").font(.mark(13, .bold))
-                                Text(T("Planen")).font(.pt(15, .semibold))
-                            }
-                            .foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 14).frame(height: 38).background(Palette.smallKey, in: Capsule())
-                        }
-                        .buttonStyle(PressStyle())
+            // An einem freien Feiertag genügt eine Karte: was für ein Tag es ist, und daneben die Taste zum Planen (Stefan, 26.12.2026, 12:37).
+            dayThings(k, plan: free && isLead)
+            if free, holidays[k] == nil {
+                HStack(spacing: 14) {
+                    SunkIcon(name: "kalender", size: 40)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(T("Nichts geplant")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                        Text(cal.isDateInToday(d) ? T("Heute ist alles frei.") : T("An diesem Tag ist alles frei.")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                     }
+                    Spacer(minLength: 0)
+                    if isLead { planKey }
                 }
-                .padding(.leading, 18).padding(.trailing, 10).frame(minHeight: 58).cardGround(22)
+                .padding(.leading, 14).padding(.trailing, 10).frame(minHeight: 68).cardGround(24)
             }
         }
         .id(k).transition(.opacity)
+    }
+
+    private var planKey: some View {
+        Button { Haptics.tap(); showNew = true } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "plus").font(.mark(13, .bold))
+                Text(T("Planen")).font(.pt(15, .semibold))
+            }
+            .foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 14).frame(height: 38).background(Palette.smallKey, in: Capsule())
+        }
+        .buttonStyle(PressStyle())
     }
 
     private func row(_ item: CalItem) -> some View {

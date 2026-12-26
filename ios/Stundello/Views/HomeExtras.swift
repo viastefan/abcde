@@ -295,7 +295,7 @@ struct PlanNews: View {
             .frame(width: 62, height: 66)
             .background {
                 if gone { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.danger.opacity(0.1)) }
-                else { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)) }
+                else { SiteGlow(name: plan.place).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)) }
             }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {

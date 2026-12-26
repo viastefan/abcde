@@ -88,6 +88,29 @@ struct TaskCountChip: View {
 
 // MARK: - Aufgaben je Objekt
 
+/// Fortschritt als Stücke, eines je Bereich (Stefan, 26.12.2026, 13:15: „Aufgaben neuartiger, nicht so klein"): man sieht ohne zu lesen,
+/// wie viel noch offen ist. Ab neun Bereichen wird es eine durchgehende Linie.
+struct TaskSteps: View {
+    let done: Int
+    let total: Int
+    var body: some View {
+        HStack(spacing: 10) {
+            Group {
+                if total <= 8 {
+                    HStack(spacing: 4) { ForEach(0..<max(1, total), id: \.self) { i in Capsule().fill(i < done ? Palette.action : Palette.ink.opacity(0.10)) } }
+                } else {
+                    GeometryReader { g in Capsule().fill(Palette.ink.opacity(0.10)).overlay(alignment: .leading) { Capsule().fill(Palette.action).frame(width: g.size.width * CGFloat(done) / CGFloat(max(1, total))) } }
+                }
+            }
+            .frame(maxWidth: 128).frame(height: 5)
+            Text(T("%d von %d", done, total)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).contentTransition(.numericText(value: Double(done))).lineLimit(1)
+            Spacer(minLength: 0)
+        }
+        .animation(.schifta, value: done)
+        .accessibilityElement(children: .ignore).accessibilityLabel(T("%d von %d Bereichen erledigt", done, total))
+    }
+}
+
 /// Aufgaben am selben Objekt liegen zusammen in einem Kasten, Bild und Name stehen nur einmal oben (Stefan, 26.12.2026, 08:05).
 struct TaskSiteGroups<Row: View>: View {
     @EnvironmentObject private var state: AppState
@@ -124,23 +147,26 @@ struct TaskSiteGroups<Row: View>: View {
     }
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 10) {
             ForEach(packs) { p in
-                VStack(alignment: .leading, spacing: large ? 22 : 14) {
+                VStack(alignment: .leading, spacing: large ? 22 : 18) {
                     if !p.name.isEmpty {
                         if large { siteHead(p.name) } else {
-                            HStack(spacing: 9) {
-                                SitePhotoBadge(name: p.name, size: 26)
-                                Text(p.name).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).lineLimit(1)
-                                Spacer(minLength: 0)
+                            // Das Objekt führt die Karte an: Bild und Name so groß wie überall sonst, daneben, wie viele noch offen sind.
+                            HStack(spacing: 12) {
+                                SitePhotoBadge(name: p.name, size: 40)
+                                Text(p.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                                Spacer(minLength: 6)
+                                let left = p.tasks.filter(\.needsWork).count
+                                if left > 0 { Text(T("%d offen", left)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).contentTransition(.numericText()) }
                             }
                         }
                     }
                     ForEach(p.tasks) { t in row(t).transition(.opacity) }
                 }
-                .padding(large ? 18 : 14)
+                .padding(large ? 18 : 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .cardGround(large ? 26 : 22)
+                .cardGround(26)
             }
         }
     }
@@ -185,7 +211,7 @@ struct TaskRowView: View {
                 ForEach(task.areaList) { a in areaLine(a) }.transition(.opacity)
             }
             TaskStatus(task: task, sending: sending, large: large) { ask = .submit }
-                .padding(.leading, large ? 38 : 32)
+                .padding(.leading, 38)
         }
         .animation(.schifta, value: stage)
         .animation(.schifta, value: sending)
@@ -226,19 +252,18 @@ struct TaskRowView: View {
 
     private var line: some View {
         // Kreis etwas kleiner und genau mittig neben dem Text (Stefan, 26.12.2026, 07:48).
-        HStack(alignment: .center, spacing: large ? 12 : 10) {
+        HStack(alignment: .top, spacing: 12) {
             TaskCheck(done: done, waiting: stage != .accepted) { tap() }
-                .scaleEffect(large ? 1 : 0.86)
             NavigationLink {
                 TaskDetailView(taskId: task.id)
             } label: {
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 5) {
                     Text(task.title ?? T("Aufgabe"))
-                        // Gleich groß wie der Schnellzugriff und immer eine Zeile (Stefan, 26.12.2026, 08:05); ganz steht der Name in der Aufgabe.
+                        // Wieder groß und ganz ausgeschrieben, bis zu zwei Zeilen (Stefan, 26.12.2026, 13:15: „zu klein").
                         // Nichts wird mehr durchgestrichen: der Kreis und die Zeile darunter sagen, wo sie steht (08:56).
-                        .font(.pt(large ? 17 : 15, .semibold))
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(large ? 2 : 1).multilineTextAlignment(.leading)
+                        .font(.pt(17, .semibold))
+                        .foregroundStyle(done ? Palette.soft : Palette.ink)
+                        .lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     if !meta.isEmpty {
                         Text(meta)
                             .font(.pt(14, .medium))
@@ -246,14 +271,13 @@ struct TaskRowView: View {
                             .multilineTextAlignment(.leading)
                             .lineLimit(2)
                     }
+                    if task.totalCount > 1, !done { TaskSteps(done: task.doneCount, total: task.totalCount).padding(.top, 2) }
                 }
+                .padding(.top, 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle())
-            if task.totalCount > 1, !done {
-                TaskCountChip(done: task.doneCount, total: task.totalCount).padding(.top, -1)
-            }
         }
         // Statt Drei-Punkte-Menü: lange drücken (Stefan, 15.12.2026).
         .contextMenu {

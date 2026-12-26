@@ -168,6 +168,8 @@ private struct ProfileContent: View {
     /// Zählt hoch, wenn Foto oder Name gespeichert sind: dann lädt die Profilkarte neu.
     @State private var cardTick = 0
     @State private var place: Place?
+    @State private var open: Part?
+    @State private var preview = false
     @FocusState private var focus: Field?
 
     private var leads: Bool { state.me?.role == "lead" }
@@ -185,23 +187,30 @@ private struct ProfileContent: View {
     private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                identity.id(Field.name)
-                section(T("Kontakt")) {
-                    phoneRow(.phone)
-                    fixed(T("E-Mail"), state.me?.email ?? saved.email ?? "")
-                }
-                section(T("Anschrift")) {
-                    row(.street, T("Straße"), T("Straße und Hausnummer"), .default, .fullStreetAddress)
-                    HStack(alignment: .top, spacing: 14) {
-                        row(.zip, T("PLZ"), "84359", .numberPad, .postalCode).frame(width: 104)
-                        row(.city, T("Ort"), T("Ort"), .default, .addressCity)
+                identity
+                // Vier Zeilen statt vier langer Formulare (Stefan, 26.12.2026, 13:17: „alles moderner, neuartiger"): jede zeigt, was drinsteht,
+                // und klappt beim Antippen auf. So passt das ganze Profil auf einen Blick, und nichts fällt weg.
+                VStack(spacing: 0) {
+                    fold(.me, "formular", PageTone.ai, T("Name und über dich"), saved.about ?? "") { aboutFields }
+                    fold(.contact, "chat", PageTone.messages, T("Kontakt"), [saved.phone ?? "", state.me?.email ?? saved.email ?? ""].first { !$0.isEmpty } ?? "") {
+                        phoneRow(.phone)
+                        fixed(T("E-Mail"), state.me?.email ?? saved.email ?? "")
                     }
+                    fold(.address, "home", PageTone.live, T("Anschrift"), addressLine) {
+                        row(.street, T("Straße"), T("Straße und Hausnummer"), .default, .fullStreetAddress)
+                        HStack(alignment: .top, spacing: 10) {
+                            row(.zip, T("PLZ"), "", .numberPad, .postalCode).frame(width: 112)
+                            row(.city, T("Ort"), "", .default, .addressCity)
+                        }
+                    }
+                    fold(.emergency, "unfall", Color(hex: 0xD4462B), T("Im Notfall"), [saved.emergencyName ?? "", saved.emergencyPhone ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")) {
+                        row(.emergencyName, T("Wen rufen wir an?"), T("Name"), .default, .name)
+                        phoneRow(.emergencyPhone)
+                    }
+                    if hasWork { fold(.work, "uhr", PageTone.keys, T("Arbeit"), workLine) { workFields } }
                 }
-                section(T("Im Notfall")) {
-                    row(.emergencyName, T("Wen rufen wir an?"), T("Name"), .default, .name)
-                    phoneRow(.emergencyPhone)
-                }
-                work
+                .padding(.vertical, 6)
+                .cardGround(28).environment(\.onCard, true)
                 EmployersSection()
                 if state.lens != .client { links }
                 if let e = error, e.0 == nil { Text(e.1).font(Typo.strong).foregroundStyle(Palette.danger).padding(.horizontal, 4) }
@@ -211,6 +220,8 @@ private struct ProfileContent: View {
             .padding(.bottom, 40 + bottom)
             .opacity(loaded ? 1 : 0.55)
         }
+        // Oben läuft der Inhalt weich unter den Kopf, statt hart abgeschnitten zu werden.
+        .mask { VStack(spacing: 0) { LinearGradient(colors: [.black.opacity(0), .black], startPoint: .top, endPoint: .bottom).frame(height: 12); Color.black } }
         .scrollDisabled(locked)
         .scrollDismissesKeyboard(.interactively)
         .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, v in overPull = min(0, v) }
@@ -262,51 +273,127 @@ private struct ProfileContent: View {
 
     // MARK: Teile
 
+    private enum Part: String { case me, contact, address, emergency, work }
+
+    /// Kopf (Stefan, 26.12.2026, 12:38: „Bild nicht so groß, eher rund oben links, daneben die Daten"): rundes Foto, Name und Rolle daneben,
+    /// darunter, wie vollständig das Profil ist. Ein Tipp auf das Foto ändert es; so, wie andere die Karte sehen, öffnet sie die Taste.
     private var identity: some View {
-        let mail = state.me?.email
-        let who = state.me?.name ?? mail ?? ""
-        return VStack(alignment: .leading, spacing: 16) {
-            ProfileCard(name: who, reload: cardTick, industry: state.company?.company?.industry) { _ in
+        let who = state.me?.name ?? state.me?.email ?? ""
+        let full = filled
+        return VStack(alignment: .leading, spacing: 18) {
+            HStack(spacing: 16) {
                 PhotosPicker(selection: $photo, matching: .images) {
-                    ProfileCardKey(symbol: "camera", title: photoBusy ? T("Lädt …") : T("Foto ändern"))
+                    Avatar(name: who, size: 84, email: state.me?.email, live: false)
+                        .overlay { if photoBusy { Circle().fill(.black.opacity(0.4)); ProgressView().tint(.white) } }
+                        .overlay(alignment: .bottomTrailing) {
+                            Image(systemName: "camera.fill").font(.mark(12, .semibold)).foregroundStyle(Color(hex: 0x1B2D45)).frame(width: 30, height: 30).background(.white, in: Circle()).offset(x: 4, y: 2)
+                        }
                 }
-                .disabled(photoBusy)
-                .accessibilityLabel(T("Profilfoto ändern"))
-                if state.lens != .client, !state.isFree, !state.needsWay {
-                    Button { place = .card } label: { ProfileCardKey(symbol: "dot.radiowaves.left.and.right", title: T("Marktplatz")) }
-                        .buttonStyle(PressStyle())
+                .buttonStyle(PressStyle()).disabled(photoBusy).accessibilityLabel(T("Profilfoto ändern"))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(who).font(.pt(24, .heavy)).tracking(-0.6).lineLimit(1).minimumScaleFactor(0.65)
+                    HStack(spacing: 8) {
+                        Text(role).font(.pt(15, .medium)).opacity(0.88).lineLimit(1)
+                        if state.lens != .client, let t = state.company?.company?.mine { TarifTag(tarif: t, onBlue: true).fixedSize() }
+                    }
+                    if let c = state.company?.company?.name, !c.isEmpty { Text(c).font(.pt(15, .medium)).opacity(0.72).lineLimit(1) }
                 }
+                Spacer(minLength: 0)
             }
-            // Name und der Satz über sich stehen in einer weißen Karte mit beschrifteten Feldern (Stefan, 26.12.2026, 06:45:
-            // „Das hier passt nicht": Name, Schild und blasser Platzhalter hingen lose unter der Karte).
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    Text(T("Name")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
-                    Spacer(minLength: 0)
-                    if state.lens != .client, let t = state.company?.company?.mine { TarifTag(tarif: t) }
+            if loaded, full < 5 {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 4) { ForEach(0..<5, id: \.self) { i in Capsule().fill(.white.opacity(i < full ? 1 : 0.24)).frame(height: 5) } }
+                    Text(T("%d von 5 Angaben fertig", full)).font(.pt(14, .medium)).opacity(0.85)
                 }
-                HStack(spacing: 8) {
-                    TextField(T("Dein Name"), text: bind(.name), axis: .vertical).lineLimit(1...2)
-                        .font(.pt(22, .heavy)).foregroundStyle(Palette.ink)
-                        .textContentType(.name).submitLabel(.done).focused($focus, equals: .name)
-                        .onSubmit { focus = nil }
-                    mark(.name)
+                .transition(.opacity)
+            }
+            HStack(spacing: 8) {
+                key("eye", T("So sehen dich andere")) { preview = true }
+                if state.lens != .client, !state.isFree, !state.needsWay { key("storefront", T("Marktplatz")) { place = .card } }
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        .background { TileGlow().clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous)) }
+        .padding(.bottom, 2)
+        .sheet(isPresented: $preview) {
+            ScrollView { ProfileCard(name: who, reload: cardTick, industry: state.company?.company?.industry) { _ in EmptyView() }.padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 32) }
+                .sheetGround().presentationDetents(Metrics.tall).schiftaSheet()
+        }
+    }
+
+    private func key(_ symbol: String, _ title: String, _ run: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); run() } label: {
+            HStack(spacing: 7) { Image(systemName: symbol).font(.mark(13, .semibold)); Text(title).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.85) }
+                .padding(.horizontal, 14).frame(height: 40).background(.white.opacity(0.2), in: Capsule())
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    /// Wie viele der fünf Teile eingetragen sind: Foto, Telefon, Anschrift, Notfall, ein Satz.
+    private var filled: Int {
+        func has(_ s: String?) -> Bool { !(s ?? "").isEmpty }
+        return [has(state.me?.avatarUrl), has(saved.phone), has(saved.street) && has(saved.city), has(saved.emergencyPhone), has(saved.about)].filter { $0 }.count
+    }
+    private var addressLine: String { [saved.street ?? "", [saved.zip ?? "", saved.city ?? ""].filter { !$0.isEmpty }.joined(separator: " ")].filter { !$0.isEmpty }.joined(separator: ", ") }
+    private var workLine: String {
+        [Fmt.date(fromDayKey: saved.startDate).map { T("seit %@", Fmt.date($0)) }, saved.weeklyHours.map { T("%@ Std. pro Woche", number($0)) }].compactMap { $0 }.joined(separator: ", ")
+    }
+    private var hasWork: Bool { leads || saved.startDate != nil || saved.weeklyHours != nil || saved.vacationDays != nil || saved.hourlyRate != nil || !(saved.qualifications ?? []).isEmpty }
+
+    /// Eine Zeile, die sich zu ihren Feldern öffnet. Fehlt etwas, sagt sie es.
+    private func fold<C: View>(_ p: Part, _ icon: String, _ tone: Color, _ title: String, _ line: String, @ViewBuilder _ content: () -> C) -> some View {
+        let on = open == p
+        return VStack(alignment: .leading, spacing: 0) {
+            Button {
+                Haptics.tap()
+                if let f = focus { save(f); focus = nil }
+                if locked { expand() }
+                withAnimation(.schifta) { open = on ? nil : p }
+            } label: {
+                HStack(spacing: 14) {
+                    GlowIcon(name: icon, tone: tone, size: 42)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(title).font(Typo.strong).foregroundStyle(Palette.ink)
+                        if !on { Text(line.isEmpty ? T("Noch nichts eingetragen") : line).font(Typo.small).foregroundStyle(line.isEmpty ? Palette.faint : Palette.soft).truncationMode(.tail) }
+                    }
+                    .lineLimit(1)
+                    Spacer(minLength: 6)
+                    Image(systemName: "chevron.down").font(.mark(12, .bold)).foregroundStyle(Palette.faint).rotationEffect(.degrees(on ? 180 : 0))
                 }
-                if let e = error, e.0 == .name { Text(e.1).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
-                Text(T("Über dich")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).padding(.top, 4)
+                .padding(.horizontal, 16).padding(.vertical, 10).contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
+            if on { VStack(alignment: .leading, spacing: 10) { content() }.padding(.horizontal, 14).padding(.top, 4).padding(.bottom, 14).transition(.opacity) }
+        }
+        .clipped()
+    }
+
+    /// Ein Feld: eigene ruhige Fläche, oben klein, was hineingehört.
+    private func box<C: View>(@ViewBuilder _ content: () -> C) -> some View {
+        content().padding(.horizontal, 15).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    @ViewBuilder private var aboutFields: some View {
+        row(.name, T("Name"), T("Dein Name"), .default, .name)
+        box {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("Über dich")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                 HStack(spacing: 8) {
                     TextField(T("Ein Satz über dich"), text: bind(.about), axis: .vertical).lineLimit(1...3)
                         .font(.pt(17, .medium)).foregroundStyle(Palette.ink)
                         .submitLabel(.done).focused($focus, equals: .about)
-                        .onChange(of: text[.about] ?? "") { _, v in if v.count > 140 { text[.about] = String(v.prefix(140)) }; if v.contains("\n") { text[.about] = v.replacingOccurrences(of: "\n", with: ""); focus = nil } }
+                        .onChange(of: text[.about] ?? "") { _, v in
+                            if v.count > 140 { text[.about] = String(v.prefix(140)) }
+                            if v.contains("\n") { text[.about] = v.replacingOccurrences(of: "\n", with: ""); focus = nil }
+                        }
                     mark(.about)
                 }
-                Text(T("Die Karte oben ist die Vorschau: so sehen dich Team und Leitung, wenn sie auf dein Profil tippen.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, 2)
             }
-            .padding(18)
-            .cardGround(26)
         }
-        .padding(.bottom, 8)
+        .id(Field.about)
+        Text(T("Das sehen dein Team und deine Leitung, wenn sie auf dein Profil tippen.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
     }
 
     private var role: String {
@@ -318,10 +405,10 @@ private struct ProfileContent: View {
     }
 
     @ViewBuilder
-    private var work: some View {
+    private var workFields: some View {
         let skills = (saved.qualifications ?? []).joined(separator: ", ")
         if leads {
-            section(T("Arbeit")) {
+            box {
                 HStack {
                     Text(T("Dabei seit")).font(Typo.body).foregroundStyle(Palette.soft)
                     Spacer()
@@ -330,76 +417,62 @@ private struct ProfileContent: View {
                             .labelsHidden().tint(Palette.switchOn)
                     } else {
                         Button { start = Date(); saveStart(Date()); if locked { expand() } } label: {
-                            Text(T("Datum wählen")).font(Typo.strong).foregroundStyle(Palette.ink)
-                                .padding(.horizontal, 14).padding(.vertical, 8).background(Palette.fill, in: Capsule())
+                            Text(T("Datum wählen")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                                .padding(.horizontal, 14).frame(height: 36).background(Palette.lift, in: Capsule())
                         }
                         .buttonStyle(PressStyle())
                     }
                 }
-                .frame(minHeight: 44)
-                row(.hours, T("Stunden pro Woche"), T("z. B. 38,5"), .decimalPad, nil)
-                if !skills.isEmpty { fixed(T("Fähigkeiten"), skills) }
+                .frame(minHeight: 38)
             }
-        } else if saved.startDate != nil || saved.weeklyHours != nil || saved.vacationDays != nil || saved.hourlyRate != nil || !skills.isEmpty {
-            section(T("Arbeit")) {
-                if let d = Fmt.date(fromDayKey: saved.startDate) { fixed(T("Dabei seit"), Fmt.date(d)) }
+            row(.hours, T("Stunden pro Woche"), T("z. B. 38,5"), .decimalPad, nil)
+            if !skills.isEmpty { fixed(T("Fähigkeiten"), skills) }
+        } else {
+            if let d = Fmt.date(fromDayKey: saved.startDate) { fixed(T("Dabei seit"), Fmt.date(d)) }
+            HStack(spacing: 10) {
                 if let h = saved.weeklyHours { fixed(T("Stunden pro Woche"), number(h)) }
                 if let v = saved.vacationDays { fixed(T("Urlaubstage im Jahr"), "\(v)") }
-                if let r = saved.hourlyRate { fixed(T("Stundenlohn"), r.formatted(.currency(code: "EUR"))) }
-                if !skills.isEmpty { fixed(T("Fähigkeiten"), skills) }
-                Text(T("Das trägt deine Leitung ein.")).font(Typo.small).foregroundStyle(Palette.soft)
             }
+            if let r = saved.hourlyRate { fixed(T("Stundenlohn"), r.formatted(.currency(code: "EUR"))) }
+            if !skills.isEmpty { fixed(T("Fähigkeiten"), skills) }
+            Text(T("Das trägt deine Leitung ein.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.horizontal, 4)
         }
     }
 
     private var links: some View {
-        VStack(spacing: 0) {
-            link("i3d-uhr", T("Meine Stunden"), .hours)
-            link("i3d-kalender", T("Abwesenheiten"), .absences)
-            link("i3d-preise", T("Verdienst"), .earnings)
-            link("i3d-dokumente", T("Dokumente"), .documents)
-            link("i3d-wischmop", T("Geräte"), .devices)
-            link("i3d-dokumente", T("Wissen"), .learn)
-        }
-        .padding(.vertical, 6)
-        .cardGround().environment(\.onCard, true)
-    }
-
-    private func link(_ image: String, _ title: String, _ target: Place) -> some View {
-        Button { place = target } label: {
-            HStack(spacing: 14) {
-                Image(image).resizable().scaledToFit().frame(width: 32, height: 32)
-                Text(title).font(Typo.strong).foregroundStyle(Palette.ink)
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
+        VStack(spacing: 10) {
+            UnevenPair(wide: 0.57) {
+                SunkTile(title: T("Meine Stunden"), icon: "uhr", tone: Spark.blue) { place = .hours }
+                SunkTile(title: T("Verdienst"), icon: "geld", tone: Spark.teal) { place = .earnings }
             }
-            .padding(.horizontal, 18).frame(minHeight: 58).contentShape(Rectangle())
+            UnevenPair(wide: 0.43) {
+                SunkTile(title: T("Dokumente"), icon: "dokumente", tone: Spark.slate) { place = .documents }
+                SunkTile(title: T("Abwesenheiten"), icon: "kalender", tone: Spark.violet) { place = .absences }
+            }
+            UnevenPair(wide: 0.57) {
+                SunkTile(title: T("Wissen"), icon: "wunsch", tone: Spark.amber) { place = .learn }
+                SunkTile(title: T("Geräte"), icon: "geraet", tone: Spark.orange) { place = .devices }
+            }
         }
-        .buttonStyle(PressStyle())
-    }
-
-    private func section<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(title).sectionHead()
-            content()
-        }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardGround().environment(\.onCard, true)
+        .padding(.top, 4)
     }
 
     private func row(_ field: Field, _ label: String, _ hint: String, _ keys: UIKeyboardType, _ content: UITextContentType?) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(Typo.small).foregroundStyle(Palette.soft)
-            HStack(spacing: 8) {
-                TextField(hint, text: bind(field))
-                    .font(.pt(18, .semibold)).foregroundStyle(Palette.ink)
-                    .keyboardType(keys).textContentType(content).autocorrectionDisabled()
-                    .submitLabel(.done).focused($focus, equals: field).onSubmit { focus = nil }
-                    .frame(minHeight: 32)
-                mark(field)
+        VStack(alignment: .leading, spacing: 4) {
+            box {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(label).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                    HStack(spacing: 8) {
+                        TextField(hint, text: bind(field))
+                            .font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                            .keyboardType(keys).textContentType(content).autocorrectionDisabled()
+                            .submitLabel(.done).focused($focus, equals: field).onSubmit { focus = nil }
+                            .frame(minHeight: 28)
+                        mark(field)
+                    }
+                }
             }
-            if let e = error, e.0 == field { Text(e.1).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
+            if let e = error, e.0 == field { Text(e.1).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.horizontal, 4) }
         }
         .contentShape(Rectangle())
         .onTapGesture { focus = field }
@@ -407,21 +480,27 @@ private struct ProfileContent: View {
     }
 
     private func phoneRow(_ field: Field) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(T("Telefon")).font(Typo.small).foregroundStyle(Palette.soft)
-            HStack(spacing: 8) {
-                PhoneField(hint: T("Nummer"), text: bind(field), focus: $focus, field: field) { if focus != field { save(field) } }
-                mark(field)
+        VStack(alignment: .leading, spacing: 4) {
+            box {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("Telefon")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                    HStack(spacing: 8) {
+                        PhoneField(hint: T("Nummer"), text: bind(field), focus: $focus, field: field) { if focus != field { save(field) } }
+                        mark(field)
+                    }
+                }
             }
-            if let e = error, e.0 == field { Text(e.1).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
+            if let e = error, e.0 == field { Text(e.1).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.horizontal, 4) }
         }
         .id(field)
     }
 
     private func fixed(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(Typo.small).foregroundStyle(Palette.soft)
-            Text(value).font(.pt(18, .semibold)).foregroundStyle(Palette.ink).textSelection(.enabled)
+        box {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(label).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                Text(value).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).textSelection(.enabled)
+            }
         }
     }
 
@@ -429,7 +508,7 @@ private struct ProfileContent: View {
     @ViewBuilder
     private func mark(_ field: Field) -> some View {
         if tick == field {
-            Image(systemName: "checkmark.circle.fill").font(.mark(20, .bold)).foregroundStyle(Palette.live)
+            Image(systemName: "checkmark").font(.mark(15, .heavy)).foregroundStyle(Palette.live)
                 .transition(.scale.combined(with: .opacity)).accessibilityLabel(T("Gespeichert"))
         }
     }

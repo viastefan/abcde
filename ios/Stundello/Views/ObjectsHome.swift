@@ -186,7 +186,7 @@ struct ObjectCardView: View {
                     .frame(maxWidth: .infinity).frame(height: 168)
                 if !live.isEmpty {
                     HStack(spacing: 6) {
-                        StatusDot(color: Palette.live, size: 8)
+                        LiveDot(size: 8)
                         Text(T("%d live", live.count)).font(.pt(14, .bold)).foregroundStyle(Palette.ink)
                     }
                     .padding(.horizontal, 10).padding(.vertical, 6)

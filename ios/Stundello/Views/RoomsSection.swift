@@ -786,16 +786,7 @@ struct RoomChips: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
             if !list.isEmpty {
-                Button { Haptics.tap(); open = true } label: {
-                    HStack(spacing: 3) {
-                        Text(T("Zuerst dran")).font(.pt(14, .bold)).foregroundStyle(Palette.soft).lineLimit(1)
-                        Spacer(minLength: 8)
-                        Text(T("Alle %@ Räume", "\(total)")).font(.pt(14, .bold)).foregroundStyle(Palette.soft).lineLimit(1)
-                        Image(systemName: "chevron.right").font(.mark(11, .heavy)).foregroundStyle(Palette.soft)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+                // Nur noch die Marken selbst (Stefan, 26.12.2026, 12:48: „Zuerst dran raus, Alle 5 Räume raus"); ein Tipp öffnet alle Räume.
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(list) { r in
