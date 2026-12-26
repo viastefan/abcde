@@ -57,8 +57,9 @@ function loadGoogle(key: string): Promise<GLib | null> {
   return window.__schiftaMapsPromise;
 }
 
-function pinIcon(color: string): string {
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='30' height='38' viewBox='0 0 30 38'><path d='M15 1C7.3 1 1 7.3 1 15c0 10.2 14 22 14 22s14-11.8 14-22C29 7.3 22.7 1 15 1z' fill='${color}'/><circle cx='15' cy='15' r='6' fill='white'/></svg>`;
+function pinIcon(): string {
+  // Glas-Nadel wie auf dem iPhone (`GlassPin`): heller, leicht durchscheinender Tropfen mit hellblauer Perle (Stefan, 26.12.2026, 23:37).
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="70" viewBox="-7 -4 60 70"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".94"/><stop offset="1" stop-color="#e3f0fe" stop-opacity=".78"/></linearGradient><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dbcfa"/><stop offset="1" stop-color="#4b9bf0"/></linearGradient><filter id="s" x="-30%" y="-20%" width="160%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".2"/></filter></defs><path filter="url(#s)" d="M10.07 42.02A23 23 0 1 1 35.93 42.02Q29.46 46.42 25.3 53.59Q23 55.89 20.7 53.59Q16.54 46.42 10.07 42.02Z" fill="url(#g)" stroke="#fff" stroke-opacity=".95"/><circle cx="23" cy="23" r="9.2" fill="url(#p)"/></svg>`;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
@@ -78,7 +79,7 @@ const CALM_STYLES = [
 
 /** Dunkle Karte für den Darkmode: tiefe, ruhige Flächen, helle Namen. */
 const NIGHT_STYLES = [
-  { elementType: "geometry", stylers: [{ color: "#03060e" }] },
+  { elementType: "geometry", stylers: [{ color: "#0c0d0f" }] },
   { elementType: "labels.text.fill", stylers: [{ color: "#9aa0ab" }] },
   { elementType: "labels.text.stroke", stylers: [{ color: "#0a132a" }] },
   { featureType: "poi", stylers: [{ visibility: "off" }] },
@@ -86,7 +87,7 @@ const NIGHT_STYLES = [
   { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
   { featureType: "road", elementType: "geometry", stylers: [{ color: "#142754" }] },
   { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#646977" }] },
-  { featureType: "water", elementType: "geometry", stylers: [{ color: "#03060e" }] },
+  { featureType: "water", elementType: "geometry", stylers: [{ color: "#0c0d0f" }] },
 ];
 
 /** Objekte ohne genaue Adresse haben 0/0 (lib/sitelink): kein Punkt, und ganz ohne Punkt keine Karte. */
@@ -144,7 +145,7 @@ function MapView({
         // Eigene runde Glas-Tasten statt der Google-Bedienelemente.
         zoomControl: false,
         styles: document.documentElement.classList.contains("dark") ? NIGHT_STYLES : CALM_STYLES,
-        backgroundColor: document.documentElement.classList.contains("dark") ? "#03060e" : "#f0f0f3",
+        backgroundColor: document.documentElement.classList.contains("dark") ? "#0c0d0f" : "#f0f0f3",
         // Zwei Finger zoomen und schieben, ein Finger scrollt die Seite weiter.
         gestureHandling: "cooperative",
         clickableIcons: false,
@@ -161,7 +162,7 @@ function MapView({
           title: m.label,
           icon: m.live
             ? { url: liveIcon(), scaledSize: { width: 34, height: 34 } }
-            : { url: pinIcon(m.color || "#0a132a"), scaledSize: { width: 30, height: 38 } },
+            : { url: pinIcon(), scaledSize: { width: 51, height: 60 } },
         });
         bounds.extend({ lat: m.lat, lng: m.lng });
         marker.addListener("click", () => {

@@ -416,7 +416,7 @@ struct ChatPlaceCard: View {
             item.openInMaps()
         } label: {
             Map(initialPosition: .region(MKCoordinateRegion(center: point, latitudinalMeters: 500, longitudinalMeters: 500)), interactionModes: []) {
-                Marker(name, coordinate: point).tint(Palette.switchOn)
+                Annotation(name, coordinate: point, anchor: .bottom) { GlassPin() }
             }
             .frame(width: 250, height: 160).allowsHitTesting(false)
             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
