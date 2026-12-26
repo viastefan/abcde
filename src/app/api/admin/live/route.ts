@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfUser } from "@/lib/company";
 import { siteMatchFor } from "@/lib/geo";
-import { locationApproved } from "@/lib/location-consent";
+import { liveAllowed } from "@/lib/location-consent";
 import { effectiveVisibility } from "@/lib/location-visibility";
 import { currentUser } from "@/lib/session";
 import { getJson, listJson } from "@/lib/store";
@@ -98,7 +98,7 @@ export async function GET() {
     let liveWhy: "consent" | "optin" | "hidden" | "stale" | undefined;
     // Stufe „Niemand": der Admin sieht nur den Start-Standort (Team-Paket).
     const visibility = effectiveVisibility(storedUser?.locationVisibility, company.defaultLocationVisibility);
-    const approved = await locationApproved(company.id, person.email);
+    const approved = await liveAllowed(company.id, { email: person.email, role: storedUser?.role });
     if (storedUser?.liveLocationOptIn && visibility !== "none" && approved) {
       const pos = await getJson<LivePosition>(`tmax/livepos/${encodeURIComponent(person.email.toLowerCase())}.json`);
       if (pos && now.getTime() - new Date(pos.at).getTime() <= 5 * 60 * 1000) livePos = pos;

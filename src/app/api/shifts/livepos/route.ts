@@ -4,7 +4,7 @@ import { companyOfUser } from "@/lib/company";
 import { siteMatchFor } from "@/lib/geo";
 import { notifyUser } from "@/lib/notify";
 import { leadsOf } from "@/lib/shift-request";
-import { locationApproved } from "@/lib/location-consent";
+import { liveAllowed } from "@/lib/location-consent";
 import { effectiveVisibility } from "@/lib/location-visibility";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, listJson, putJson } from "@/lib/store";
@@ -32,7 +32,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(user.email);
   const company = me ? await companyOfUser(me) : null;
-  const approved = await locationApproved(company?.id ?? null, user.email);
+  const approved = await liveAllowed(company?.id ?? null, { email: user.email, role: me?.role });
   const active = await activeShift(user.email);
   const position = active && approved ? await getJson<LivePosition>(posPath(user.email)) : null;
   // Stufe „Niemand" schaltet Live praktisch ab — die App sendet dann nichts.
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
   // Admin-Freigabe ist Pflicht: Ohne genehmigte Freigabe der Firma wird
   // keine Position angenommen — das eigene Opt-in allein reicht nicht.
   const company = await companyOfUser(me);
-  if (!(await locationApproved(company?.id ?? null, user.email))) {
+  if (!(await liveAllowed(company?.id ?? null, { email: user.email, role: me?.role }))) {
     return NextResponse.json(
       { error: "Standort-Freigabe des Admins fehlt — Live-Standort bleibt aus." },
       { status: 403 },

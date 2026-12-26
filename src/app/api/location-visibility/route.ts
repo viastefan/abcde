@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { listAudit, recordAudit } from "@/lib/audit";
 import { findUser, saveUser } from "@/lib/auth";
 import { adminCompanyOf, companyMembers, companyOfUser, mergeCompany } from "@/lib/company";
-import { locationApproved } from "@/lib/location-consent";
+import { liveAllowed } from "@/lib/location-consent";
 import {
   effectiveVisibility,
   isLocationVisibility,
@@ -36,7 +36,7 @@ export async function GET() {
   const company = await companyOfUser(me);
   const solo = !company;
   const visibility = effectiveVisibility(me.locationVisibility, company?.defaultLocationVisibility);
-  const approved = await locationApproved(company?.id ?? null, me.email);
+  const approved = await liveAllowed(company?.id ?? null, me);
   const optIn = Boolean(me.liveLocationOptIn);
   const ownCompany = await adminCompanyOf(me);
   const isAdmin = session.role === "lead" && Boolean(ownCompany) && ownCompany?.id === company?.id;
@@ -113,7 +113,7 @@ export async function POST(req: Request) {
     action: "location.visibility",
     summary: `Standort sichtbar für: „${LABEL[body.visibility as LocationVisibility]}" (vorher „${LABEL[before]}").`,
   });
-  const approved = await locationApproved(company?.id ?? null, me.email);
+  const approved = await liveAllowed(company?.id ?? null, me);
   return NextResponse.json({
     ok: true,
     visibility: me.locationVisibility,
