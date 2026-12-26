@@ -227,6 +227,27 @@ class RundgangTest {
         if (find(s(R.string.location_title), 2_500) != null) reach(s(R.string.location_decline))?.click()
     }
 
+    /** Ohne Netz pausieren: Es muss das Problem-Pop-up kommen, mit Nachricht an uns und Nello. */
+    private fun trouble() {
+        try {
+            device.executeShellCommand("svc wifi disable")
+            device.executeShellCommand("svc data disable")
+            Thread.sleep(3_000)
+            look(s(R.string.pause))?.click()
+            if (find(s(R.string.problem_send), 25_000) == null) problems += "Ohne Netz kommt kein Problem-Pop-up"
+            Thread.sleep(1_200)
+            photo("ma-problem")
+            if (look(s(R.string.problem_send)) != null) device.pressBack()
+        } finally {
+            device.executeShellCommand("svc wifi enable")
+            device.executeShellCommand("svc data enable")
+        }
+        Thread.sleep(10_000)
+        // Kam die Pause doch noch an, geht es hier weiter.
+        look(s(R.string.resume))?.click()
+        find(s(R.string.pause), 15_000)
+    }
+
     @Test
     fun mitarbeiter() {
         demo(R.string.demo_as_worker)
@@ -303,6 +324,7 @@ class RundgangTest {
         tapUntil(s(R.string.pause), s(R.string.resume))
         photo("ma-pause")
         tapUntil(s(R.string.resume), s(R.string.pause))
+        trouble()
         // Drehen darf nichts verlieren.
         device.setOrientationLeft()
         Thread.sleep(2_000)

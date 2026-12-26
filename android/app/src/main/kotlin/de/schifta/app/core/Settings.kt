@@ -62,7 +62,12 @@ class Settings(context: Context) {
         get() = prefs.getString("label", null)
         set(v) = prefs.edit().putString("label", v).apply()
 
+    /** Problem-Nachrichten, die ohne Netz geschrieben wurden (je eine JSON-Zeile). Gehen mit dem Konto. */
+    var problems: List<String>
+        get() = prefs.getString("problems", null)?.split('\n')?.filter { it.isNotBlank() }.orEmpty()
+        set(v) = prefs.edit().putString("problems", v.joinToString("\n")).apply()
+
     fun clearAccount() {
-        prefs.edit().remove("demo").remove("label").apply()
+        prefs.edit().remove("problems").remove("demo").remove("label").apply()
     }
 }

@@ -5,6 +5,13 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 26.12.2026, 19:50: Marktplatz-Film neu, Funktionen und Preise neu, Nachrichten wischen (NICHT auf main, wartet auf Stefans Ja)
+- `MarktFilm.tsx`: jede Szene bildschirmfüllend und `position: sticky`, das Schieben macht der Browser; Skript nur für Bewegung in der Szene. Kopfzeile darüber: `html[data-kopf="weiss"|"klar"]`.
+- `/funktionen`: `FunktionenShow.tsx` (Fächer, zehn klebende Bühnen, Sprungmarken) und `FunktionenIndex.tsx` (alle Gruppen, kein Inhalt gestrichen). `/preise`: `PreisSeite.tsx` mit großer Fläche und einem Feld je Person. Stile in `src/app/styles/seiten.css` (letzte Datei in globals.css).
+- Kopfzeile hat beim Scrollen den Grundton statt Weiß, ganz oben auf jeder Seite ohne Fläche (`vl-oben` jetzt auch auf Unterseiten).
+- Kontaktfenster: „Support" mit Brief oben rechts, öffnet eine E-Mail.
+- iPhone „Heute": `SwipeNote.swift` (rechts gut, links Papierkorb), Logik in `NoteActions.swift`. Direkt freigeben geht nur mit `ref` an der Nachricht (`time`, `absence`, `swap`, neu vom Server) und bei Zeiten nur ohne Auffälligkeit; vier Sekunden „Rückgängig". Ältere Nachrichten ohne `ref` öffnen nur. OFFEN: Wischen auf Android und im Web.
+
 ## 26.12.2026, 19:00: Nello rechts, ruhiges Logo, Menü bildschirmfüllend (live, sw v475)
 - Nello-Kugel auf dem Handy rechts auf der Kastenkante, Logo beim Laden steht still (`ShaderLogo.tsx` ohne Shader, Pakete `@paper-design/*` entfernt), offenes Menü füllt den ganzen Bildschirm, dahinter ist nichts zu sehen (`film.css`).
 - Wunsch-Garantie (Abschnitt darunter) ist mit diesem Stand live.
@@ -30,6 +37,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Startseite „Standort geprüft": Ortszeile steht unter der Karte statt auf Googles Tasten (`.bt-flaeche`, `film.css`).
 - Fertig auf iPhone und Web: Räume per Satz ordnen, Marken „Dringend/Wichtig", Rückfrage vor „Alle gelesen", Tasten unten fest. Android: Marken, Rückfrage und Schichtkarte.
 - Android zeigt die Objektseite als Webseite, Räume mit Nello gehen dort also auch.
+- Problem-Pop-up und Schütteln auf iPhone, Android und Web. Im Browser am iPhone geht Schütteln nicht (Apple verlangt dafür eine Erlaubnis).
 - OFFEN: Ansagen im Web mit Nello; Avatar aus Foto im Web; Karte „Team heute" und Einsatz-Formular in Android wie auf dem iPhone.
 
 ## 26.12.2026, 14:30 · Website im Farbsystem der App (lokal, nicht gepusht)

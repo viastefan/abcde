@@ -497,6 +497,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         tasks.refresh()
         inbox.refresh()
         chats.refresh()
+        flushProblems()
         if (isLead) {
             overview.refresh()
             val (from, to) = de.schifta.app.ui.plan.planMonth(Fmt.today())
@@ -512,7 +513,53 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         shifts.set(next)
     }
 
-    private fun shiftCall(block: suspend () -> Shift) {
+    // ── Problem melden ──────────────────────────────────────────────────
+
+    private val _problem = MutableStateFlow<Problem?>(null)
+    val problem: StateFlow<Problem?> = _problem.asStateFlow()
+
+    /** Geschüttelt. Steht schon etwas da, bleibt es stehen. */
+    fun openProblem() { if (_problem.value == null) _problem.value = Problem() }
+    fun closeProblem() { _problem.value = null }
+
+    /** Nachricht an uns. Ohne Netz wartet sie auf dem Gerät und geht mit dem nächsten Laden raus. */
+    suspend fun sendProblem(text: String, error: String?, place: String?): Pair<ProblemSent?, UiText?> {
+        val body = kotlinx.serialization.json.buildJsonObject {
+            put("text", kotlinx.serialization.json.JsonPrimitive(text))
+            if (error != null) put("error", kotlinx.serialization.json.JsonPrimitive(error))
+            if (place != null) put("where", kotlinx.serialization.json.JsonPrimitive(place))
+            put("app", kotlinx.serialization.json.JsonPrimitive("Android " + de.schifta.app.BuildConfig.VERSION_NAME))
+            put("device", kotlinx.serialization.json.JsonPrimitive(android.os.Build.MODEL + ", Android " + android.os.Build.VERSION.RELEASE))
+        }
+        return try {
+            api.sendProblem(body)
+            ProblemSent.SENT to null
+        } catch (e: ApiException) {
+            if (!e.isNetwork) return null to e.toUiText()
+            settings.problems = (settings.problems + body.toString()).takeLast(10)
+            ProblemSent.LATER to null
+        }
+    }
+
+    private fun flushProblems() {
+        val kept = settings.problems
+        if (kept.isEmpty()) return
+        settings.problems = emptyList()
+        viewModelScope.launch {
+            kept.forEachIndexed { i, raw ->
+                try {
+                    api.sendProblem(kotlinx.serialization.json.Json.parseToJsonElement(raw) as kotlinx.serialization.json.JsonObject)
+                } catch (e: ApiException) {
+                    if (e.isNetwork) {
+                        settings.problems = (settings.problems + kept.drop(i)).takeLast(10)
+                        return@launch
+                    }
+                }
+            }
+        }
+    }
+
+    private fun shiftCall(@StringRes place: Int, again: () -> Unit, block: suspend () -> Shift) {
         if (_shiftBusy.value) return
         _shiftBusy.value = true
         viewModelScope.launch {
@@ -523,7 +570,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val fresh = runCatching { api.shifts() }.getOrNull()
                 if (fresh != null) shifts.set(fresh)
                 val settled = fresh != null && (e.status == 409 && fresh.any { it.isActive } || e.status == 400 && e.serverMessage?.startsWith("Aktion passt nicht") == true)
-                if (!settled) _messages.trySend(e.toUiText())
+                if (!settled) _problem.value = Problem(e.toUiText(), getApplication<Application>().getString(place), again)
             } finally {
                 _shiftBusy.value = false
             }
@@ -531,18 +578,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Start: Standort nur, wenn erlaubt — sonst wird ohne Standort erfasst. */
-    fun startShift(label: String?, withLocation: Boolean) = shiftCall {
+    fun startShift(label: String?, withLocation: Boolean): Unit = shiftCall(R.string.start_shift, { startShift(label, withLocation) }) {
         settings.lastLabel = label
         val geo = if (withLocation) location.current() else null
         if (withLocation && geo == null) _messages.trySend(UiText.Res(R.string.location_none))
         api.startShift(label, geo)
     }
 
-    fun pauseShift(id: String) = shiftCall { api.shiftAction(id, "pause") }
+    fun pauseShift(id: String): Unit = shiftCall(R.string.pause, { pauseShift(id) }) { api.shiftAction(id, "pause") }
 
-    fun resumeShift(id: String) = shiftCall { api.shiftAction(id, "resume") }
+    fun resumeShift(id: String): Unit = shiftCall(R.string.pause, { resumeShift(id) }) { api.shiftAction(id, "resume") }
 
-    fun stopShift(id: String, withLocation: Boolean, condition: String?, note: String?) = shiftCall {
+    fun stopShift(id: String, withLocation: Boolean, condition: String?, note: String?): Unit = shiftCall(R.string.end_shift, { stopShift(id, withLocation, condition, note) }) {
         val geo = if (withLocation) location.current() else null
         api.stopShift(id, geo, condition, note)
     }

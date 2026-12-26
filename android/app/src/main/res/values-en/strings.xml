@@ -514,4 +514,21 @@
         <item quantity="one">%d message is still unread.</item>
         <item quantity="other">%d messages are still unread.</item>
     </plurals>
+    <string name="problem_title">What is not working?</string>
+    <string name="problem_failed">That did not work</string>
+    <string name="problem_again">Try again</string>
+    <string name="problem_hint">Tell us briefly what happened.</string>
+    <string name="problem_hint_more">Anything you want to add?</string>
+    <string name="problem_note">Included: error, version, device.</string>
+    <string name="problem_nello">Ask Nello</string>
+    <string name="problem_send">Send to us</string>
+    <string name="problem_here">We got it</string>
+    <string name="problem_here_text">We will get back to you.</string>
+    <string name="problem_noted">Noted</string>
+    <string name="problem_noted_text">It goes out as soon as you are back online.</string>
+    <string name="problem_close">Done</string>
+    <string name="problem_ask">I have a problem, what can I do?</string>
+    <string name="problem_ask_app">I have a problem with the app.</string>
+    <string name="problem_ask_said">I have a problem: %s</string>
+    <string name="problem_ask_error">Message: %s</string>
 </resources>

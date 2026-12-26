@@ -11,6 +11,7 @@ import { naechsteMotivation } from "@/lib/motivation";
 import { naechsterSchlussSatz } from "@/lib/schichtende";
 import { useFreshSites } from "./FreshSite";
 import GoogleMap from "./GoogleMap";
+import { meldeProblem } from "./ProblemHost";
 import Avatar from "./Avatar";
 import ObjectIcon from "./ObjectIcon";
 import ObjectHead from "./ObjectHead";
@@ -784,7 +785,9 @@ export default function Clock({
         queueOffline(kind, geo, useLabel);
       } else if (res && !res.ok) {
         const errData = (await res.json().catch(() => null)) as { error?: string } | null;
-        setHint(errData?.error || "Fehlgeschlagen — bitte erneut versuchen.");
+        // Läuft schon eine Schicht (doppelt getippt, anderes Gerät): einfach den echten Stand zeigen.
+        if (res.status === 409 || (res.status === 400 && errData?.error?.startsWith("Aktion passt nicht"))) void onChanged();
+        else meldeProblem({ error: errData?.error || "Der Server hat nicht geantwortet, wie er soll.", where: kind === "start" ? "Schicht starten" : kind === "stop" ? "Schicht beenden" : "Pause", retry: () => void act(kind, startLabel) });
       } else if (res?.ok) {
       if (kind === "start") {
         setLabel("");

@@ -2453,3 +2453,17 @@
 "Zum Beispiel: Zuerst WC, auf Kalk achten, dann Küche, Flur zuletzt" = "Например: сначала WC, следи за налётом, потом кухня, коридор в конце";
 "Reihenfolge, Räume, Hinweise." = "Порядок, помещения, заметки.";
 "Genehmigen" = "Одобрить";
+"Was klappt nicht?" = "Что не работает?";
+"Nochmal" = "Ещё раз";
+"Schreib kurz, was passiert ist." = "Напиши коротко, что случилось.";
+"Willst du etwas dazu sagen?" = "Хочешь что-то добавить?";
+"Mitgeschickt: Meldung, Version, Gerät." = "Прилагаются: ошибка, версия, устройство.";
+"An uns senden" = "Отправить нам";
+"Ist angekommen" = "Получили";
+"Ist notiert" = "Записано";
+"Wir melden uns bei dir." = "Мы свяжемся с тобой.";
+"Geht raus, sobald du wieder Netz hast." = "Отправим, как только появится сеть.";
+"Ich habe ein Problem: %@" = "У меня проблема: %@";
+"Ich habe ein Problem mit der App." = "У меня проблема с приложением.";
+"Ich habe ein Problem, was kann ich tun?" = "У меня проблема, что делать?";
+"Meldung: %@" = "Сообщение: %@";

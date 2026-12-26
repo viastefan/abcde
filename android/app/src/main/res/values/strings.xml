@@ -515,4 +515,21 @@
         <item quantity="one">%d Nachricht ist noch ungelesen.</item>
         <item quantity="other">%d Nachrichten sind noch ungelesen.</item>
     </plurals>
+    <string name="problem_title">Was klappt nicht?</string>
+    <string name="problem_failed">Das hat nicht geklappt</string>
+    <string name="problem_again">Nochmal</string>
+    <string name="problem_hint">Schreib kurz, was passiert ist.</string>
+    <string name="problem_hint_more">Willst du etwas dazu sagen?</string>
+    <string name="problem_note">Mitgeschickt: Meldung, Version, Gerät.</string>
+    <string name="problem_nello">Nello fragen</string>
+    <string name="problem_send">An uns senden</string>
+    <string name="problem_here">Ist angekommen</string>
+    <string name="problem_here_text">Wir melden uns bei dir.</string>
+    <string name="problem_noted">Ist notiert</string>
+    <string name="problem_noted_text">Geht raus, sobald du wieder Netz hast.</string>
+    <string name="problem_close">Fertig</string>
+    <string name="problem_ask">Ich habe ein Problem, was kann ich tun?</string>
+    <string name="problem_ask_app">Ich habe ein Problem mit der App.</string>
+    <string name="problem_ask_said">Ich habe ein Problem: %s</string>
+    <string name="problem_ask_error">Meldung: %s</string>
 </resources>

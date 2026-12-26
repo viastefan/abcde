@@ -8,6 +8,7 @@ import PlanCard from "@/components/PlanCard";
 import { FarbenPersonSync, RoleHaloAvatar, RoleMark } from "./RoleHalo";
 import AvenDock from "./AvenDock";
 import WishButton from "./WishButton";
+import ProblemHost from "./ProblemHost";
 import Logo from "./Logo";
 import { roleKindOf, type RoleKind } from "@/lib/rolehalo";
 import { setAdminEmail } from "@/lib/admin-ring";
@@ -2161,6 +2162,7 @@ export default function AppShell({
         {!embed && <WelcomeSplash />}
         {!embed && <SpellOverlay />}
         <ShiftEndOverlay />
+        <ProblemHost embed={embed} />
         {!embed && <Onboarding isAdmin={false} userEmail={userEmail} />}
         <DesktopSidebar
           collapsed={sbCollapsed}
@@ -2295,6 +2297,7 @@ export default function AppShell({
       {!embed && <WelcomeSplash />}
       {!embed && <SpellOverlay />}
       <ShiftEndOverlay />
+        <ProblemHost embed={embed} />
       <ShiftDetailHost />
       <AvenVoice />
       {!embed && <JoinOverlay />}

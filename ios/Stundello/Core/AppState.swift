@@ -303,6 +303,14 @@ final class AppState: ObservableObject {
         return error.localizedDescription
     }
 
+    /// Etwas Wichtiges ging nicht: das Problem-Pop-up mit „Nochmal", Nachricht an uns und Nello, statt nur einer kurzen Meldung.
+    func trouble(_ error: Error, _ place: String, retry: @escaping () -> Void) {
+        let text = handle(error)
+        guard !text.isEmpty else { return }
+        Haptics.notify(.error)
+        if !ProblemDoor.shared.open(Problem(error: text, place: place, retry: retry), state: self) { notice = text }
+    }
+
     /// Zum Plan immer über den eigenen Reiter. Vorher öffnete er sich auf „Heute", und die Leiste unten blieb dort stehen.
     func openPlan() {
         homeRoute = nil
@@ -318,6 +326,7 @@ final class AppState: ObservableObject {
         async let d: Void = refreshSchedule()
         async let e: Void = refreshBadges()
         _ = await (a, b, c, d, e)
+        await ProblemBox.flush(self)
     }
 
     /// `GET /api/company`
@@ -441,8 +450,9 @@ final class AppState: ObservableObject {
         } catch {
             shiftVersion += 1
             shifts.removeAll { $0.id == "pending-start" }
-            notice = handle(error)
             await refreshShifts()
+            // Läuft schon eine Schicht (doppelt getippt, anderes Gerät): einfach zeigen, nicht meckern.
+            if activeShift == nil { trouble(error, T("Schicht starten")) { [weak self] in Task { await self?.startShift(label: label) } } }
         }
     }
 
@@ -512,8 +522,11 @@ final class AppState: ObservableObject {
             if action == "stop" { endCeremony?.seal = res.seal; endCeremony?.done = true }
         } catch {
             if action == "stop" { endCeremony = nil }
-            notice = handle(error)
+            upsert(shift)
             await refreshShifts()
+            // Auf einem anderen Gerät schon erledigt: der echte Stand steht jetzt da.
+            guard let now = shifts.first(where: { $0.id == shift.id }), now.isActive, now.status == shift.status else { return }
+            trouble(error, action == "stop" ? T("Schicht beenden") : T("Pause")) { [weak self] in Task { await self?.shiftAction(action, shift: now) } }
         }
     }
 
