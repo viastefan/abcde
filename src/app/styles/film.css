@@ -490,3 +490,21 @@ html:not(#_):not(#__):not(#___):not(#____) {
 .nb-acts button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 64px; border-radius: 18px; background: none; border: 0; box-shadow: none; color: var(--color-ink); font-size: 14px; font-weight: 500; transition: background-color .2s; }
 .nb-acts button:hover { background: var(--color-fill); }
 .nb-acts svg { width: 22px; height: 22px; color: var(--color-ink); }
+
+/* Team heute: eine Zeile je Person, rechts immer Zeit, am Schluss die Lohnkosten (Stefan, 26.12.2026, 23:38). */
+.dt-card { margin-top: 14px; padding: 8px; border-radius: 26px; background: var(--color-card, #fff); }
+.dark .dt-card { background: #131518; }
+.dt-row { display: flex; width: 100%; align-items: center; gap: 13px; padding: 10px 12px; border-radius: 18px; text-align: left; }
+.dt-row:hover { background: color-mix(in srgb, var(--color-ink) 3%, transparent); }
+.dt-face { flex: none; border-radius: 50%; }
+.dt-face.is-live { box-shadow: 0 0 0 5px color-mix(in srgb, #5ec26a 26%, transparent); }
+.dt-name { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.dt-name > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-name b { font-size: 17px; font-weight: 600; letter-spacing: -.02em; color: var(--color-ink); }
+.dt-name span, .dt-time, .dt-time span { font-size: 14.5px; font-weight: 500; color: var(--color-soft); }
+.dt-time { flex: none; display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums; }
+.dt-shift { padding-left: 57px; }
+.dt-shift .dt-name b, .dt-shift .dt-time b { font-size: 15px; font-weight: 600; color: var(--color-ink); }
+.dt-sum { display: flex; align-items: center; gap: 12px; padding: 14px 12px 10px; }
+.dt-sum .dt-name b { font-size: 15px; }
+.dt-sum strong { flex: none; font-size: 20px; font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }

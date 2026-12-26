@@ -22,6 +22,7 @@ export default function DayWages({ home = false, side = false, day: fixed, only,
   const [day, setDay] = useState(() => fixed || key(new Date()));
   const [d, setD] = useState<{ day: string; rows: DayRow[]; lead: boolean; total: number } | null>(null);
   const [open, setOpen] = useState("");
+  const [who, setWho] = useState("");
   // Nur eine Schicht gewählt: der Verlauf ist gleich offen.
   useEffect(() => {
     if (!side || !d) return;
@@ -60,15 +61,57 @@ export default function DayWages({ home = false, side = false, day: fixed, only,
   const step = (n: number) => { const x = new Date(`${day}T12:00:00`); x.setDate(x.getDate() + n); setOpen(""); setDay(key(x)); };
   const today = key(new Date());
   const missing = rows.some((r) => !r.rate);
+  const mins = (l: DayRow[]) => l.reduce((a, r) => a + r.minutes + (r.goodwill?.minutes || 0), 0);
+  if (home) {
+    // Eine Zeile je Person, rechts immer die Arbeitszeit, am Schluss die Lohnkosten; Kosten je Schicht nach dem Antippen
+    // (Stefan, 26.12.2026, 23:38: „bau das logischer"). Gleich wie `DayWagesCard` auf dem iPhone.
+    const people = [...new Set(rows.map((r) => r.email))].map((email) => ({ email, list: rows.filter((r) => r.email === email) }));
+    people.sort((a, b) => Number(b.list.some((r) => r.status !== "done")) - Number(a.list.some((r) => r.status !== "done")));
+    return (
+      <section className="dt mt-10">
+        <h3 className="home-h">{t("dw.title")}</h3>
+        <div className="dt-card">
+          <ul>
+            {people.map(({ email, list }) => {
+              const now = list.filter((r) => r.status !== "done");
+              const places = [...new Set((now.length ? now : list).map((r) => r.label).filter(Boolean))];
+              const on = who === email;
+              return (
+                <li key={email}>
+                  <button type="button" className="dt-row" aria-expanded={on} onClick={() => { setWho(on ? "" : email); setOpen(!on && list.length === 1 ? list[0].id : ""); }}>
+                    <span className={now.length ? "dt-face is-live" : "dt-face"}><Avatar name={list[0].name} email={email} avatarUrl={list[0].avatarUrl} size={44} noMenu /></span>
+                    <span className="dt-name"><b>{list[0].name}</b>{places.length > 0 && <span>{places.length > 1 ? t("dw.sites", { n: places.length }) : places[0]}</span>}</span>
+                    <span className="dt-time">{dur(mins(list))}</span>
+                  </button>
+                  {on && list.map((r) => (
+                    <div key={r.id} className="dt-shift">
+                      <button type="button" className="dt-row" aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? "" : r.id)}>
+                        <span className="dt-name"><b>{r.label || t("dw.noSite")}</b><span>{hm(r.startAt)} – {r.endAt ? hm(r.endAt) : t("dw.now")}{r.early ? `, ${t("dw.early", { n: r.early })}` : ""}</span></span>
+                        <span className="dt-time"><b>{r.wage !== undefined ? eur(r.wage) : dur(r.minutes)}</b>{r.wage !== undefined && <span>{dur(mins([r]))}</span>}</span>
+                      </button>
+                      {d.lead && !r.locked && r.goodwill ? <button type="button" className="dw-up is-on" disabled={busy === r.id} onClick={() => void undo(r)}>{t("dw.rounded")}</button> : null}
+                      {open === r.id && <ShiftEvents key={`${r.id}${r.goodwill?.minutes || 0}`} id={r.id} email={r.email} label={r.label} />}
+                    </div>
+                  ))}
+                </li>
+              );
+            })}
+          </ul>
+          {total > 0 && <p className="dt-sum"><span className="dt-name"><b>{t("dw.cost")}</b><span>{t("dw.worked", { t: dur(mins(rows)) })}</span></span><strong>{eur(total)}</strong></p>}
+        </div>
+        {err && <p className="sd-err" role="alert">{err}</p>}
+      </section>
+    );
+  }
   return (
-    <section className={`dw ${home ? "is-home mt-10" : side ? "is-side" : ""}`}>
+    <section className={`dw ${side ? "is-side" : ""}`}>
       <header>
         <div className="min-w-0 flex-1">
-          <h3 className={home ? "home-h" : ""}>{home ? t("dw.title") : day === today ? t("common.today") : new Date(`${day}T12:00:00`).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}</h3>
+          <h3>{day === today ? t("common.today") : new Date(`${day}T12:00:00`).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}</h3>
           <p>{rows.length ? `${dur(rows.reduce((a, r) => a + r.minutes + (r.goodwill?.minutes || 0), 0))}, ${t("dw.people", { n: new Set(rows.map((r) => r.email)).size })}` : t("dw.none")}</p>
         </div>
         {total > 0 && <strong>{eur(total)}</strong>}
-        {!home && !side && (
+        {!side && (
           <span className="dw-nav">
             <button type="button" onClick={() => step(-1)} aria-label={t("dw.prev")}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 5l-7 7 7 7" /></svg></button>
             <button type="button" onClick={() => step(1)} disabled={day >= today} aria-label={t("dw.next")}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 5l7 7-7 7" /></svg></button>
@@ -94,7 +137,7 @@ export default function DayWages({ home = false, side = false, day: fixed, only,
           </li>
         ))}
       </ul>
-      {missing && rows.length > 0 && !home && d.lead && <button type="button" className="dw-miss" onClick={() => window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "earnings" } }))}>{t("dw.noRate")}</button>}
+      {missing && rows.length > 0 && d.lead && <button type="button" className="dw-miss" onClick={() => window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "earnings" } }))}>{t("dw.noRate")}</button>}
       {err && <p className="sd-err" role="alert">{err}</p>}
     </section>
   );
