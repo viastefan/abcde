@@ -33,7 +33,8 @@ struct SettingsView: View {
 
     private var roleLabel: String {
         switch state.lens {
-        case .admin: return T("Leitung")
+        // Klar, wer man in der Firma ist (Stefan, 26.12.2026): Inhaber, eingeladener Admin, Mitarbeiter oder Auftraggeber.
+        case .admin: return state.company?.isOwner == true ? T("Inhaber") : state.company?.company != nil ? T("Admin") : T("Leitung")
         case .client: return T("Auftraggeber")
         case .worker: return workerWord(state.company?.company?.industry)
         }
@@ -156,8 +157,12 @@ struct SettingsView: View {
     private func uploadEdited(_ img: UIImage) async {
         avatarBusy = true
         defer { avatarBusy = false }
-        guard let data = img.jpegData(compressionQuality: 0.85),
-              let url = PhotoEncoder.dataURL(from: data, maxSide: 1600, quality: 0.9) else { return }
+        // Erst als JPEG fassen: das zugeschnittene Bild misst in Punkten nur 300, in Pixeln 1600.
+        guard let data = img.jpegData(compressionQuality: 0.92),
+              let url = PhotoEncoder.dataURL(from: data, maxSide: 1600, quality: 0.88) else {
+            state.notice = T("Das Foto konnte nicht gelesen werden.")
+            return
+        }
         do {
             let res: ProfileResponse = try await state.api.request("PATCH", "api/profile", body: ["avatar": url])
             if var me = state.me { me.avatarUrl = res.me?.avatarUrl; state.me = me }
@@ -206,7 +211,7 @@ struct SettingsView: View {
                             .padding(3)
                             .overlay {
                                 Circle().strokeBorder(
-                                    LinearGradient(colors: [Color(light: 0x0E9F6E, dark: 0x51C09B), Color(light: 0xEEF0EF, dark: 0x262A29)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                                    LinearGradient(colors: [Color(hex: 0x7AC3FF), Color(light: 0xF4EEE3, dark: 0x16223F)], startPoint: .topLeading, endPoint: .bottomTrailing),
                                     lineWidth: 2)
                             }
                         VStack(alignment: .leading, spacing: 3) {

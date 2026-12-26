@@ -644,20 +644,17 @@ html.dark { --color-danger: #ff8378; }
    noch ein Signal: ein weicher Schein in der Ecke, das Zeichen des Objekts und, sobald
    die Schicht läuft, ein feiner farbiger Rand. Farbe heißt damit „hier lebt etwas“. */
 .dc-card, .dc-card.is-paused {
-  --dc-surface: #f5f6f8;
+  --dc-surface: #ffffff;
   color: var(--color-ink);
-  background:
-    radial-gradient(110% 85% at 100% 0%, color-mix(in srgb, var(--obj) 15%, transparent) 0%, transparent 62%),
-    var(--dc-surface);
+  /* Kein Verlauf mehr in der ersten Box (Stefan, 26.12.2026): ruhige, einfarbige Fläche. */
+  background: var(--dc-surface);
   box-shadow: none;
   transition: box-shadow .5s, background .5s;
 }
 .dark .dc-card, .dark .dc-card.is-paused { --dc-surface: #070e1f; }
-/* Läuft: der Rand trägt die Farbe, der Schein wird kräftiger. */
+/* Läuft: der Rand trägt die Farbe, die Fläche bleibt einfarbig. */
 .dc-card:not(.is-idle) {
-  background:
-    radial-gradient(120% 95% at 100% 0%, color-mix(in srgb, var(--obj) 24%, transparent) 0%, transparent 66%),
-    var(--dc-surface);
+  background: var(--dc-surface);
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--obj) 72%, transparent);
 }
 .dc-card.is-paused { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--obj) 30%, transparent); }
@@ -671,3 +668,20 @@ html.dark { --color-danger: #ff8378; }
 .dc-card .dc-faces > span { box-shadow: 0 0 0 2.5px var(--dc-surface); }
 .dc-card .oi-mark { box-shadow: 0 0 0 2.5px var(--dc-surface); }
 .dc-card .dc-pick .lp-input.lp-input { background: var(--color-paper); color: var(--color-ink); }
+
+/* ── Schnellzugriff am Handy wie in der iPhone-App (Stefan, 26.12.2026) ─────────────────────────
+   Eine Liste in einer Karte: Zeichen, Name, Pfeil. Die ersten fünf, „Alle anzeigen" klappt den Rest auf.
+   Am Rechner bleibt das Raster; Pfeil und Klapp-Taste gibt es dort nicht. */
+.qk-chev, .qk-all { display: none; }
+@media (max-width: 1023.98px) {
+  html .home-qk .qk.qk { display: flex; flex-direction: column; gap: 0; margin: 14px 0 0; padding: 8px; overflow: visible; border-radius: 28px; background: var(--pg-card, var(--color-fill)); }
+  html .home-qk .qk .qk-b { flex-direction: row; align-items: center; gap: 13px; width: 100%; min-width: 0; min-height: 52px; padding: 0 12px; border-radius: 20px; text-align: left; }
+  html .home-qk .qk .qk-i { flex: none; width: 28px; height: 28px; }
+  html .home-qk .qk .qk-i img { width: 27px; height: 27px; }
+  html .home-qk .qk .qk-n { top: -6px; right: -9px; }
+  html .home-qk .qk .qk-t { flex: 1; min-width: 0; max-width: none; overflow: hidden; text-overflow: ellipsis; font-size: 16.5px; font-weight: var(--w-620); letter-spacing: -.015em; color: var(--color-ink); text-align: left; }
+  html .home-qk .qk .qk-chev { display: block; flex: none; color: var(--color-faint); }
+  html .home-qk .qk:not(.is-all) .qk-b.is-more { display: none; }
+  html .home-qk .qk .qk-all { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 48px; padding: 0 12px; border-radius: 20px; font-size: 15px; font-weight: var(--w-650); color: var(--color-link, var(--color-ink)); text-align: left; }
+  html .home-qk .qk .qk-all svg { transition: transform .3s cubic-bezier(.32,.72,0,1); }
+}

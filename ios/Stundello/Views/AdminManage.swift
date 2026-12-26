@@ -107,8 +107,8 @@ struct SiteEditorSheet: View {
             if existing == nil, !addressFocus {
                 if telling { avenBox } else {
                     HStack(spacing: 10) {
-                        quick(T("Mit Nello")) { telling = true; tellFocus = true }
-                        quick(T("Importieren")) { importing = true }
+                        quick(T("Mit Nello"), "sparkles") { telling = true; tellFocus = true }
+                        quick(T("Importieren"), "square.and.arrow.down") { importing = true }
                     }
                 }
             }
@@ -167,10 +167,17 @@ struct SiteEditorSheet: View {
         }
     }
 
-    private func quick(_ title: String, _ go: @escaping () -> Void) -> some View {
+    private func quick(_ title: String, _ symbol: String, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); withAnimation(.schifta) { go() } } label: {
-            Text(title).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.8)
-            .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 52).background(Palette.fill, in: Capsule())
+            // Klar sichtbar (Stefan, 26.12.2026: „kaum sichtbar"): helle Kapsel mit feiner Linie, Zeichen in Blau davor,
+            // niedrig gehalten. Vorher sandfarben auf Sand, das ging im Blatt unter.
+            HStack(spacing: 8) {
+                Image(systemName: symbol).font(.mark(15, .semibold)).foregroundStyle(Palette.link)
+                Text(title).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(Palette.ink)
+            }
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .background(Palette.lift, in: Capsule())
+            .overlay { Capsule().strokeBorder(Palette.ink.opacity(0.16), lineWidth: 1) }
         }
         .buttonStyle(PressStyle())
     }

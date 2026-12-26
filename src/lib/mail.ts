@@ -248,7 +248,7 @@ export async function sendInviteLinkMail(opts: {
   const url = code ? `${opts.url}#code=${code}` : opts.url;
   const days = admin ? 7 : 14;
   const codeBox = code
-    ? `<p class="m-h" style="font-family:${FONT};font-size:15px;font-weight:700;color:#092b20;margin:22px 0 8px;">Dein Code</p><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 6px;"><tr><td align="center" class="m-code" style="background:#e7f7f3;border-radius:18px;padding:18px 24px;"><span style="font-family:${FONT};font-size:38px;font-weight:800;letter-spacing:8px;color:#1a1916;">${code}</span></td></tr></table>`
+    ? `<p class="m-h" style="font-family:${FONT};font-size:15px;font-weight:700;color:#0a132a;margin:22px 0 8px;">Dein Code</p><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 6px;"><tr><td align="center" class="m-code" style="background:#f7f1e7;border-radius:18px;padding:18px 24px;"><span style="font-family:${FONT};font-size:38px;font-weight:800;letter-spacing:8px;color:#1a1916;">${code}</span></td></tr></table>`
     : "";
   return sendMail({
     scrubAfterSend: Boolean(code),

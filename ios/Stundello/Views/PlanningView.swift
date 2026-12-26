@@ -509,7 +509,7 @@ struct PlanningView: View {
             }
         }
     }
-    private func tone(_ s: String) -> Color { s == "verfuegbar" ? Color(hex: 0x2F9A5C) : s == "abwesend" ? Color(hex: 0xD4462B) : s == "off" ? Palette.ink.opacity(0.24) : Palette.fill }
+    private func tone(_ s: String) -> Color { s == "verfuegbar" ? Color(hex: 0x2F639A) : s == "abwesend" ? Color(hex: 0xD4462B) : s == "off" ? Palette.ink.opacity(0.24) : Palette.fill }
     private func word(_ s: String) -> String { s == "verfuegbar" ? T("kann") : s == "abwesend" ? T("fehlt") : s == "off" ? T("kann nicht") : T("keine Angabe") }
     private func legend(_ s: String) -> some View { HStack(spacing: 6) { Circle().fill(tone(s)).frame(width: 10, height: 10); Text(word(s)) }.font(Typo.small).foregroundStyle(Palette.soft) }
 

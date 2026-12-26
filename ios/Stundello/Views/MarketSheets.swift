@@ -50,7 +50,7 @@ struct GigSheet: View {
         VStack(alignment: .leading, spacing: 2) {
             if won {
                 Image(systemName: "checkmark").font(.fixed(38, .heavy)).foregroundStyle(.white)
-                    .frame(width: 84, height: 84).background(Color(hex: 0x2F9A5C), in: Circle()).padding(.bottom, 12)
+                    .frame(width: 84, height: 84).background(Color(hex: 0x2F639A), in: Circle()).padding(.bottom, 12)
                     .transition(.scale(scale: 0.2).combined(with: .opacity))
                 Text(T("Du hast den Auftrag")).font(.pt(30, .heavy)).tracking(-1).foregroundStyle(Palette.ink)
             } else {
@@ -163,13 +163,13 @@ struct GigSheet: View {
                 Spacer(minLength: 0)
                 if b.status != "angefragt" {
                     let ok = b.status == "bestaetigt"
-                    let c = ok ? Color(hex: 0x2F9A5C) : Palette.soft
+                    let c = ok ? Color(hex: 0x2F639A) : Palette.soft
                     Text(ok ? T("Kommt") : T("Abgesagt")).font(.pt(14, .bold)).foregroundStyle(c).padding(.horizontal, 11).padding(.vertical, 5).background(c.opacity(0.15), in: Capsule())
                 }
             }
             if let t = b.team { Text(t.people.map(\.name).joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft) }
             if b.status == "angefragt", let m = b.match { MatchWhy(match: m, plain: true) }
-            if b.person.checked == true { Label(T("Gewerbe und Versicherung angegeben"), systemImage: "checkmark.seal.fill").font(Typo.small.weight(.semibold)).foregroundStyle(Color(hex: 0x2F9A5C)) }
+            if b.person.checked == true { Label(T("Gewerbe und Versicherung angegeben"), systemImage: "checkmark.seal.fill").font(Typo.small.weight(.semibold)).foregroundStyle(Color(hex: 0x2F639A)) }
             if b.deal == true { DealLink(gigId: gig.id, email: b.person.email) }
             SkillTags(person: b.person)
             if let a = b.person.about, !a.isEmpty { Text(a).font(Typo.body).foregroundStyle(Palette.ink) }
@@ -276,9 +276,9 @@ struct GigTalk: View {
                 text = ""
                 Task { if !(await model.call(state, ["action": "write", "id": gig.id, "email": booking.person.email, "text": t])) { text = t } }
             } label: {
-                Image(systemName: "arrow.up").font(.mark(17, .heavy)).foregroundStyle(Palette.startGlyph).frame(width: 44, height: 44).background(Palette.action, in: Circle())
+                Image(systemName: "arrow.up").font(.mark(17, .heavy)).foregroundStyle(text.isEmpty ? Palette.ink : Palette.sendGlyph).frame(width: 44, height: 44).background(text.isEmpty ? Palette.ink.opacity(0.07) : Palette.send, in: Circle())
             }
-            .buttonStyle(PressStyle()).opacity(text.isEmpty ? 0.3 : 1).accessibilityLabel(T("Senden"))
+            .buttonStyle(PressStyle()).opacity(text.isEmpty ? 0.5 : 1).accessibilityLabel(T("Senden"))
         }
         .padding(.leading, 18).padding(5)
         .background(Palette.fill, in: RoundedRectangle(cornerRadius: 27, style: .continuous))
@@ -522,7 +522,7 @@ struct MarketProfileSheet: View {
             Text(T("Profil zu %d %% fertig", c)).font(Typo.strong).foregroundStyle(Palette.ink)
             GeometryReader { g in
                 let share: CGFloat = CGFloat(c) / 100
-                Capsule().fill(Palette.fill).overlay(alignment: .leading) { Capsule().fill(Color(hex: 0x2F9A5C)).frame(width: g.size.width * share) }
+                Capsule().fill(Palette.fill).overlay(alignment: .leading) { Capsule().fill(Color(hex: 0x2F639A)).frame(width: g.size.width * share) }
             }
             .frame(height: 8)
         }
@@ -573,7 +573,7 @@ struct MarketProfileSheet: View {
                 Text(sub).font(Typo.small).foregroundStyle(Palette.soft)
             }
         }
-        .tint(Color(hex: 0x2F9A5C)).padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous)).environment(\.onCard, true)
+        .tint(Color(hex: 0x2F639A)).padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous)).environment(\.onCard, true)
     }
 
     @ViewBuilder private var team: some View {
@@ -694,7 +694,7 @@ struct MarketPostSheet: View {
                 PairSwitch(left: T("Ich wähle aus"), right: T("Sofort vergeben"), isRight: $instant)
                 Text(instant ? T("Wer zuerst annimmt, ist fest dabei.") : T("Du siehst Profil und Sterne und sagst zu.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.horizontal, 6)
                 Toggle(isOn: $material) { Text(T("Material ist vor Ort")).font(Typo.strong).foregroundStyle(Palette.ink) }
-                    .tint(Color(hex: 0x2F9A5C)).padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous)).environment(\.onCard, true)
+                    .tint(Color(hex: 0x2F639A)).padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous)).environment(\.onCard, true)
                 TextField(T("Was ist zu tun? Schlüssel, Zugang, Besonderes"), text: $note, axis: .vertical).lineLimit(1...5).fieldStyle()
                 if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
                 else if tooLow { Text(T("Mindestens 15 € je Stunde, weniger ist für Selbstständige nicht fair.")).font(Typo.strong).foregroundStyle(Palette.danger) }

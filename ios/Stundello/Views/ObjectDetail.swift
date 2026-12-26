@@ -463,7 +463,7 @@ struct ObjectDetailView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(Money.eur(m)).font(.pt(36, .heavy)).tracking(-0.8).monospacedDigit().foregroundStyle(m < 0 ? Palette.danger : Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
-                        if let p = e.marginPct { Text(String(format: "%.0f %%", p)).font(.pt(16, .heavy)).foregroundStyle(p >= 0 ? Color(light: 0x23794A, dark: 0x7CF2A0) : Palette.danger) }
+                        if let p = e.marginPct { Text(String(format: "%.0f %%", p)).font(.pt(16, .heavy)).foregroundStyle(p >= 0 ? Color(light: 0x234D79, dark: 0x7CB5F2) : Palette.danger) }
                     }
                     Text(T("Marge")).font(Typo.body).foregroundStyle(Palette.soft)
                 }

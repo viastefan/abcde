@@ -73,11 +73,19 @@ struct AvatarEditorSheet: View {
     /// Ein Finger schiebt, zwei zoomen, Doppeltipp springt heran und zurück.
     private var stage: some View {
         ZStack {
-            Color(white: 0.12)
+            Color(white: 0.2)
             photo
-            Rectangle().fill(.black.opacity(moving ? 0.3 : 0.45))
-                .overlay { Circle().frame(width: side, height: side).blendMode(.destinationOut) }
-                .compositingGroup()
+            // Abdunkeln nur AUSSERHALB des Kreises (Stefan, 26.12.2026: „warum ist das so dunkel"): Der Kreis wird
+            // als Loch in die Fläche gezeichnet. Vorher schnitt ein Mischmodus das Loch aus; griff der nicht, lag das
+            // Dunkel über dem ganzen Bild. Im Kreis ist das Foto jetzt immer in voller Helligkeit.
+            GeometryReader { g in
+                Path { p in
+                    p.addRect(CGRect(origin: .zero, size: g.size))
+                    p.addEllipse(in: CGRect(x: (g.size.width - side) / 2, y: (g.size.height - side) / 2, width: side, height: side))
+                }
+                .fill(Color.black.opacity(moving ? 0.22 : 0.38), style: FillStyle(eoFill: true))
+            }
+            .allowsHitTesting(false)
             Circle().strokeBorder(.white.opacity(0.9), lineWidth: 2).frame(width: side, height: side)
             if moving {
                 ZStack {

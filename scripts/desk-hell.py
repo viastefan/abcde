@@ -43,13 +43,14 @@ def split(sel):
     if cur.strip(): parts.append(cur.strip())
     return parts
 
-def scoped(sel):
+def scoped(sel, pfx=None):
+    pfx = pfx or PFX
     m = re.match(r"^(html|:root)((?:[.:#\[][^\s>+~]*)?)", sel)
     if m:
         rest = sel[m.end():]
         extra = m.group(2) if m.group(1) == "html" else ""
-        return PFX + extra + rest
-    return PFX + " " + sel
+        return pfx + extra + rest
+    return pfx + " " + sel
 
 BG = re.compile(r"background(?:-color)?\s*:\s*var\(--color-(?:ink|primary)\)")
 FG = re.compile(r"(?<![-\w])color\s*:\s*(?:var\(--color-paper\)|#fff(?:fff)?\b|white\b)")
@@ -60,7 +61,7 @@ SKIP = re.compile(r"\.dark|\.site-|::|:before|:after|\.s2b|\.gr-|\.au-|\.unf\b|\
 btn, sel_bg, sel_fg, ind, field = [], [], [], [], []
 for f in FILES:
     for pre, body, ctx in rules(open(f).read()):
-        if "max-width" in ctx or "prefers-color-scheme: dark" in ctx: continue
+        if "prefers-color-scheme: dark" in ctx: continue
         bg, fg, fill = BG.search(body), FG.search(body), FILL.search(body)
         for s in split(pre):
             if SKIP.search(s): continue
@@ -80,7 +81,7 @@ btn, sel_bg, sel_fg, ind, field = map(uniq, (btn, sel_bg, sel_fg, ind, field))
 # Nicht alles Dunkle ist eine Taste: Bilder bleiben, Marken und eigene Sprechblasen werden Mint, nur echte Tasten weiß.
 LAST = lambda s: re.split(r"[\s>+~]+", s.strip())[-1]
 MEDIA = re.compile(r"^(?:img|svg|video)\b|-av\b")
-TASTE = re.compile(r"^(?:button|a)\b|-(?:go|send|btn|add|main|save|cta|end|new|invadd|addbtn|finish|do|ready)\b|\.is-(?:main|stop|resume|plus|new|ready)\b|\.se-in|\.clock-card|\.tc-btn")
+TASTE = re.compile(r"^(?:button|a)\b|-(?:go|send|btn|add|main|save|cta|end|new|invadd|addbtn|finish|do|ready)\b|\.is-(?:main|stop|resume|plus|new|ready)\b|\.se-in|\.tc-btn")
 drop = lambda a: [s for s in a if not MEDIA.search(LAST(s)) and ":hover" not in s]
 btn, sel_bg, sel_fg, ind, field = map(drop, (btn, sel_bg, sel_fg, ind, field))
 marks = [s for s in btn if not (TASTE.search(LAST(s)) or re.search(r"button\b", s))]
@@ -89,7 +90,7 @@ ind = [s for s in ind if s not in btn]
 sel_bg += marks
 field = [s for s in field if s != ".agr-ask textarea"]
 
-# Flächen aus light.css umdrehen: dort ist der Grund weiß und die Karten sind getönt (#f4f8fa).
+# Flächen aus light.css umdrehen: dort ist der Grund weiß und die Karten sind getönt (#fbf8f3).
 # Hier ist der Grund hellgrau, die Karten sind weiß mit feiner Linie, Flächen in einer Karte hellgrau.
 surf = ""
 for pre, body, ctx in rules(open(ROOT + "/src/app/styles/light.css").read()):
@@ -98,61 +99,63 @@ for pre, body, ctx in rules(open(ROOT + "/src/app/styles/light.css").read()):
     sels = [PFX + s.strip()[len("html:not(.dark):root"):] for s in split(pre)]
     head = ",\n".join("  " + s for s in sels)
     if "--lift: #ffffff" in b and "> *" in pre:
-        surf += head + " { --color-fill: #f1f1ef; --lift: #f6f6f4; --page-field: #f6f6f4; --area-surface: #f6f6f4; }\n"
-    elif "--lift: #f4f8fa" in b and "dialog" in pre:
-        surf += head + " { --color-fill: #f1f1ef; --lift: #f6f6f4; --page-field: #f6f6f4; --area-surface: #f6f6f4; }\n"
-    elif b.startswith("background") and "#f4f8fa" in b:
-        if ".sheet-surface :is" in pre: surf += head + " { background-color: #f6f6f4 !important; }\n"
+        surf += head + " { --color-fill: #f5efe5; --lift: #fbf8f3; --page-field: #fbf8f3; --area-surface: #fbf8f3; }\n"
+    elif "--lift: #fbf8f3" in b and "dialog" in pre:
+        surf += head + " { --color-fill: #f5efe5; --lift: #fbf8f3; --page-field: #fbf8f3; --area-surface: #fbf8f3; }\n"
+    elif b.startswith("background") and "#fbf8f3" in b:
+        if ".sheet-surface :is" in pre: surf += head + " { background-color: #fbf8f3 !important; }\n"
         else: surf += head + " { background-color: #ffffff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / .06) !important; }\n"
 
-def block(sels, body):
-    return ",\n".join("  " + scoped(s) for s in sels) + " {\n    " + body + "\n  }\n" if sels else ""
+def block(sels, body, pfx=None):
+    return ",\n".join("  " + scoped(s, pfx) for s in sels) + " {\n    " + body + "\n  }\n" if sels else ""
 
-W = "background: #fff !important; background-image: none !important; color: var(--color-ink) !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14), 0 1px 2px rgb(0 0 0 / .05) !important;"
-M = "background: #86e2c3 !important; background-image: none !important; color: #092b20 !important; box-shadow: none !important;"
-out = '''/* ERZEUGT von scripts/desk-hell.py, nicht von Hand ändern. Stefan, 25.12.2026, 18:31:
-   „Mach Buttons weiß, weniger Schatten, besser einfach alles". Nur Rechner (ab 1024 px), nur hell, nur App-Hülle. */
+# Neues Markensystem der Website (Stefan, 26.12.2026): Haupttasten im hellen Blau mit weißer Schrift, auf jeder
+# Breite, hell wie dunkel. Gewähltes bleibt, wie die App es zeichnet (Marine mit heller Schrift, wie die Reiter der Website).
+ALL = "html:has(.sb-page):not(#d1):not(#d2)"
+B = "background: #7ac3ff !important; background-image: none !important; color: #fff !important; box-shadow: none !important;"
+F = "box-shadow: inset 0 0 0 1.5px #0a132a !important;"
+out = '''/* ERZEUGT von scripts/desk-hell.py, nicht von Hand ändern.
+   Tasten der App im neuen Blau der Website (26.12.2026), auf jeder Breite. Darunter die helle Oberfläche am Rechner
+   (ab 1024 px, nur hell, nur App-Hülle): weiße Karten auf sandhellem Grund, feine Linie statt Schatten. */
+%(btn)s%(ALL)s :is(button, a, [role="button"], label).bg-ink.text-paper,
+%(ALL)s :is(button, a, [role="button"], label).bg-primary.text-white,
+%(ALL)s :is(button, a, [role="button"], label).bg-ink.text-white {
+  %(B)s
+}
+%(ALL)s :is(.dc-card .dc-go, .dc-card .dc-btns button.is-main) { %(B)s }
+%(ALL)s .agr-ask button { %(B)s }
 @media (min-width: 1024px) {
-  /* Flächen: weiße Karten auf hellem, neutralem Grund, feine Linie statt Schatten. */
-  %(P)s { --pg-card: #ffffff; --pg-shadow: 0 0 0 1px rgb(0 0 0 / .07); --color-fill: #f1f1ef; --color-line: #e7e7e4; --color-divider: #eeeeeb;
-    --color-primary-faint: #ffffff; --color-primary-soft: #f1f1ef; --color-secondary-soft: #f1f1ef; --color-field: #f1f1ef;
+  /* Flächen: weiße Karten auf hellem, sandigem Grund, feine Linie statt Schatten. */
+  %(P)s { --pg-card: #ffffff; --pg-shadow: 0 0 0 1px rgb(0 0 0 / .07); --color-fill: #f5efe5; --color-line: #efe7da; --color-divider: #f3ecdf;
+    --color-primary-faint: #ffffff; --color-primary-soft: #f5efe5; --color-secondary-soft: #f5efe5; --color-field: #f5efe5;
     --lift: #ffffff; --page-card: #ffffff; --page-field: #ffffff; --area-surface: #ffffff; }
 %(surf)s
-  %(P)s body, %(P)s .sb-page { background: #f6f6f4 !important; }
+  %(P)s body, %(P)s .sb-page { background: #fbf8f3 !important; }
   /* Weniger Schatten: eine feine Linie statt weicher Wolken. */
   %(P)s .shadow-pop, %(P)s .shadow-sm, %(P)s .shadow-md, %(P)s .shadow-lg { box-shadow: 0 0 0 1px rgb(0 0 0 / .07) !important; }
   %(P)s .dc { box-shadow: 0 0 0 1px rgb(0 0 0 / .06); }
-  /* Schichtkarte: keine Tönung in Objektfarbe, ruhige Fläche; Schilder im hellen Mint. */
-  %(P)s .dc-card { background-image: none !important; background-color: #f6f6f4 !important; }
-  %(P)s .dc-pill { background: #dff5ec !important; color: #092b20 !important; }
-  /* Vertrag schicken: Vorlagen und Nebentasten weiß mit Linie, der KI-Kasten neutral, seine Taste im hellen Mint. */
+  /* Schichtkarte: ruhige Fläche ohne Verlauf; Schilder in Sand. */
+  %(P)s .dc-card { background-image: none !important; background-color: #fbf8f3 !important; }
+  %(P)s .dc-pill { background: #f4ece0 !important; color: #0a132a !important; }
+  /* Vertrag schicken: Vorlagen und Nebentasten weiß mit Linie, der KI-Kasten ruhig. */
   %(P)s .agr-tpl button, %(P)s .agr-do button:not(.is-main):not(.is-red) { height: 40px; padding: 0 15px; font-size: 15px; font-weight: 500; background: #fff !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .13) !important; }
-  %(P)s .agr-ask { background: #f6f6f4 !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
-  %(P)s .agr-ask button { background: #86e2c3 !important; color: #092b20 !important; }
-  /* Tasten: weiß mit feiner Linie, dunkle Schrift, kaum Schatten. */
-%(btn)s  %(P)s :is(button, a, [role="button"], label).bg-ink.text-paper,
-  %(P)s :is(button, a, [role="button"], label).bg-primary.text-white,
-  %(P)s :is(button, a, [role="button"], label).bg-ink.text-white {
-    %(W)s
-  }
-  /* Gewähltes (Reiter, Kapseln, Schieber): helles Mint mit dunkler Schrift. */
-%(sel)s%(ind)s%(fg)s  /* Felder: weiß mit feiner Linie statt getönter Fläche, grüner Rand beim Schreiben. */
+  %(P)s .agr-ask { background: #fbf8f3 !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
+  /* Felder: weiß mit feiner Linie statt getönter Fläche, dunkler Rand beim Schreiben (nie blau). */
 %(field)s  %(P)s :is(input, textarea, select):is(.mat-row, [class*="bg-fill"]) {
     background: #fff !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14) !important;
   }
 %(focus)s  %(P)s :is(input, textarea, select):is(.mat-row, [class*="bg-fill"]):focus {
-    box-shadow: inset 0 0 0 1.5px #0e9f6e, 0 0 0 3px rgb(14 159 110 / .14) !important;
+    %(F)s
   }
   /* Fenster: ruhiger Titel. */
   %(P)s .sheet-title-up { font-size: 23px !important; line-height: 1.2 !important; letter-spacing: -.02em !important; }
 }
-''' % dict(P=PFX, W=W, surf=surf,
-    btn=block(btn, W), sel=block(sel_bg, M), ind=block(ind, "background: #86e2c3 !important; background-image: none !important;"),
-    fg=block(sel_fg, "color: #092b20 !important;"),
+''' % dict(P=PFX, ALL=ALL, B=B, F=F, surf=surf,
+    btn=block(btn, B, ALL).replace("\n  ", "\n").replace("  html", "html", 1) if btn else "",
     field=block(field, "background: #fff !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14) !important;"),
-    focus=block([s + ":focus" for s in field], "box-shadow: inset 0 0 0 1.5px #0e9f6e, 0 0 0 3px rgb(14 159 110 / .14) !important;"))
+    focus=block([s + ":focus" for s in field], F))
 open(ROOT + "/src/app/styles/desk-hell.css", "w").write(out)
-print("Tasten", len(btn), "| gewählt", len(sel_bg), "| Schieber", len(ind), "| Schrift gewählt", len(sel_fg), "| Felder", len(field), "| Bytes", len(out))
+print("Tasten", len(btn), "| gewählt (bleibt wie in der App)", len(sel_bg), "| Felder", len(field), "| Bytes", len(out))
 if os.environ.get("ZEIG"):
-    for name, a in (("TASTEN", btn), ("GEWAEHLT", sel_bg), ("SCHIEBER", ind), ("SCHRIFT", sel_fg), ("FELDER", field)):
-        print("\n" + name); print("\n".join(s[:110] for s in a[: int(os.environ["ZEIG"])]))
+    for name, a in (("TASTEN", btn), ("GEWAEHLT", sel_bg), ("FELDER", field)):
+        print("\n" + name); print("\n".join(x[:110] for x in a[: int(os.environ["ZEIG"])]))

@@ -568,7 +568,15 @@ struct ShiftCard: View {
     /// Bereit-Zustand (Stefan, 15.12.2026): der große Container der nächsten Schicht —
     /// Objekt mit Icon, Zeit, Karte und Adresse; kein „Ort suchen", die Leitung hat
     /// den Ort ja bestimmt. Ohne Plan fragt Play nach dem Objekt.
-    private var upcoming: ScheduleEntry? { fresh != nil || chosen != nil ? nil : next ?? state.nextShiftEntries.first }
+    private var upcoming: ScheduleEntry? {
+        let planned = next ?? state.nextShiftEntries.first
+        // Ist ein Objekt gewählt, für das eine Schicht geplant ist, bleibt deren Zeit stehen (Stefan, 26.12.2026:
+        // „hier steht auf einmal gar keine Zeit mehr"). Vorher fiel die Zeit weg, sobald man das Objekt antippte.
+        guard let own = fresh ?? chosen else { return planned }
+        let same: (ScheduleEntry) -> Bool = { ($0.label ?? $0.title ?? "").lowercased() == own.lowercased() }
+        if let planned, same(planned) { return planned }
+        return state.nextShiftEntries.first(where: same)
+    }
     private var targetName: String? {
         if let own = fresh ?? chosen { return own }
         let n = upcoming.map { ($0.label ?? $0.title ?? "") } ?? ""
@@ -591,15 +599,16 @@ struct ShiftCard: View {
                     Text(targetName ?? T("Keine Schicht geplant"))
                         .font(.pt(24, .heavy).leading(.tight)).tracking(-0.5)
                         .foregroundStyle(quiet ? Palette.ink : .white).lineLimit(2).minimumScaleFactor(0.8)
-                    Text(upcoming.map { nextChip($0) } ?? (targetName == nil ? T("Starte trotzdem, du wählst das Objekt.") : fresh != nil ? T("Neu angelegt") : T("Bereit")))
-                        // Die Uhrzeit der nächsten Schicht steht kräftig da, alles andere bleibt leise.
-                        .font(upcoming != nil ? .pt(19, .heavy) : .pt(16, .semibold)).monospacedDigit()
-                        .foregroundStyle(upcoming != nil ? Palette.ink : Palette.soft)
-                        .lineLimit(1).minimumScaleFactor(0.8).padding(.top, upcoming != nil ? 2 : 0)
+                    // Mit geplanter Schicht steht das Wann in einer eigenen Zeile darunter (nextWhen), hier nur ohne Plan.
+                    if upcoming == nil {
+                        Text(targetName == nil ? T("Starte trotzdem, du wählst das Objekt.") : fresh != nil ? T("Neu angelegt") : T("Bereit"))
+                            .font(.pt(16, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                    }
                 }
                 Spacer(minLength: 0)
             }
 
+            if let e = upcoming { nextWhen(e) }
             if let e = upcoming { startsSoon(e) }
 
             if let here = targetName {
@@ -699,6 +708,31 @@ struct ShiftCard: View {
         let h = m / 60, r = m % 60
         if h > 0 && r > 0 { return T("%@ Std. %@ Min.", "\(h)", "\(r)") }
         return h > 0 ? T("%@ Std.", "\(h)") : T("%@ Min.", "\(r)")
+    }
+
+    /// Wann die nächste Schicht ist (Stefan, 26.12.2026: „Schicht und Zeit besser darstellen"): die Uhrzeit groß und
+    /// ganz ausgeschrieben in einer eigenen Zeile, darunter der Tag mit „Heute" oder „Morgen". Vorher stand beides in
+    /// einer Zeile neben dem Bild und wurde abgeschnitten („08:00 – 1…").
+    @ViewBuilder private func nextWhen(_ e: ScheduleEntry) -> some View {
+        let day: String = {
+            let today = Fmt.dayKey(Date())
+            if e.date == today { return T("Heute") }
+            guard let d = Fmt.date(fromDayKey: e.date) else { return "" }
+            let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
+            return e.date == tomorrow ? T("Morgen") + " · " + Fmt.dayShort(d) : Fmt.dayShort(d)
+        }()
+        VStack(alignment: .leading, spacing: 2) {
+            if !e.timeRange.isEmpty {
+                Text(T("%@ Uhr", e.timeRange))
+                    .font(.pt(28, .heavy)).tracking(-0.6).monospacedDigit()
+                    .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            if !day.isEmpty {
+                Text(day).font(.pt(16, .semibold)).foregroundStyle(Palette.soft).lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private func nextChip(_ e: ScheduleEntry) -> String {

@@ -12,12 +12,13 @@
     radial-gradient(35% 29% at 3% 75%, rgb(19 38 81 / 0.701) 0%, rgb(19 38 81 / 0.631) 20%, rgb(19 38 81 / 0.435) 40%, rgb(19 38 81 / 0.224) 60%, rgb(19 38 81 / 0.07) 80%, rgb(19 38 81 / 0) 100%),
     radial-gradient(47% 51% at 92% 55%, rgb(93 121 152 / 0.781) 0%, rgb(93 121 152 / 0.703) 20%, rgb(93 121 152 / 0.484) 40%, rgb(93 121 152 / 0.25) 60%, rgb(93 121 152 / 0.078) 80%, rgb(93 121 152 / 0) 100%),
     linear-gradient(180deg, rgb(7 13 29) 0%, rgb(7 13 29) 20%, rgb(7 15 31) 40%, rgb(18 35 75) 60%, rgb(21 41 88) 80%, rgb(22 44 94) 100%);
+  /* Seit 26.12.2026 nur noch ein Hauch (Stefan: „too much"): alle Farbwolken auf ein Fünftel ihrer Deckkraft. */
   --st-light:
-    radial-gradient(19% 22% at 92% 99%, rgb(93 121 152 / 0.252) 0%, rgb(93 121 152 / 0.224) 20%, rgb(93 121 152 / 0.154) 40%, rgb(93 121 152 / 0.084) 60%, rgb(93 121 152 / 0.028) 80%, rgb(93 121 152 / 0.000) 100%),
-    radial-gradient(48% 53% at -15% 6%, rgb(24 48 104 / 0.192) 0%, rgb(24 48 104 / 0.173) 20%, rgb(24 48 104 / 0.119) 40%, rgb(24 48 104 / 0.061) 60%, rgb(24 48 104 / 0.019) 80%, rgb(24 48 104 / 0) 100%),
-    radial-gradient(25% 30% at 35% 105%, rgb(46 69 97 / 0.118) 0%, rgb(46 69 97 / 0.106) 20%, rgb(46 69 97 / 0.073) 40%, rgb(46 69 97 / 0.037) 60%, rgb(46 69 97 / 0.012) 80%, rgb(46 69 97 / 0.000) 100%),
-    radial-gradient(23% 38% at -2% 41%, rgb(94 122 153 / 0.494) 0%, rgb(94 122 153 / 0.445) 20%, rgb(94 122 153 / 0.306) 40%, rgb(94 122 153 / 0.158) 60%, rgb(94 122 153 / 0.050) 80%, rgb(94 122 153 / 0.000) 100%),
-    radial-gradient(71% 73% at 115% 115%, rgb(93 121 152 / 0.280) 0%, rgb(93 121 152 / 0.255) 20%, rgb(93 121 152 / 0.175) 40%, rgb(93 121 152 / 0.090) 60%, rgb(93 121 152 / 0.030) 80%, rgb(93 121 152 / 0.000) 100%),
+    radial-gradient(19% 22% at 92% 99%, rgb(93 121 152 / 0.05) 0%, rgb(93 121 152 / 0.045) 20%, rgb(93 121 152 / 0.031) 40%, rgb(93 121 152 / 0.017) 60%, rgb(93 121 152 / 0.006) 80%, rgb(93 121 152 / 0) 100%),
+    radial-gradient(48% 53% at -15% 6%, rgb(24 48 104 / 0.038) 0%, rgb(24 48 104 / 0.035) 20%, rgb(24 48 104 / 0.024) 40%, rgb(24 48 104 / 0.012) 60%, rgb(24 48 104 / 0.004) 80%, rgb(24 48 104 / 0) 100%),
+    radial-gradient(25% 30% at 35% 105%, rgb(46 69 97 / 0.024) 0%, rgb(46 69 97 / 0.021) 20%, rgb(46 69 97 / 0.015) 40%, rgb(46 69 97 / 0.007) 60%, rgb(46 69 97 / 0.002) 80%, rgb(46 69 97 / 0) 100%),
+    radial-gradient(23% 38% at -2% 41%, rgb(94 122 153 / 0.099) 0%, rgb(94 122 153 / 0.089) 20%, rgb(94 122 153 / 0.061) 40%, rgb(94 122 153 / 0.032) 60%, rgb(94 122 153 / 0.01) 80%, rgb(94 122 153 / 0) 100%),
+    radial-gradient(71% 73% at 115% 115%, rgb(93 121 152 / 0.056) 0%, rgb(93 121 152 / 0.051) 20%, rgb(93 121 152 / 0.035) 40%, rgb(93 121 152 / 0.018) 60%, rgb(93 121 152 / 0.006) 80%, rgb(93 121 152 / 0) 100%),
     linear-gradient(180deg, rgb(254 254 254) 0%, rgb(254 254 254) 50%, rgb(253 253 253) 100%);
 }
 /* Ab dem zweiten Bildschirm und auf Unterseiten etwas tiefer, damit weiße Schrift überall gut lesbar ist (SiteNav setzt vl-oben). */
@@ -47,8 +48,8 @@ html { --start-grund: var(--st-light); }
 html.dark { --start-grund: var(--st-dark); }
 
 /* Anmelden und Firma anlegen (25.12.2026): Limette im Grund, Haupt-Button in Limette, Felder ruhiger, nie ein blauer Rahmen. */
-html:not(.dark) .auth-stage.au-root.au-root { background: radial-gradient(60% 34% at 100% 0%, rgb(93 121 152 / .42), rgb(93 121 152 / 0) 70%), radial-gradient(70% 40% at 0% 100%, rgb(46 69 97 / .14), rgb(46 69 97 / 0) 70%), var(--st-light) !important; }
-html .au-root.au-root .au-primary { background: #5d7998 !important; color: #0a132a !important; box-shadow: 0 10px 24px -14px rgb(25 49 105 / .55) !important; }
+html:not(.dark) .auth-stage.au-root.au-root { background: radial-gradient(70% 40% at 100% 0%, rgb(93 121 152 / .06), rgb(93 121 152 / 0) 70%), var(--st-light) !important; }
+html .au-root.au-root .au-primary { background: #5d7998 !important; color: #fff !important; box-shadow: none !important; }
 html .au-root.au-root .au-primary:hover { background: #5c7896 !important; }
 html .au-root.au-root .au-field input { border-radius: 14px !important; height: 52px !important; }
 html .au-root.au-root .au-field input:focus { outline: none !important; box-shadow: 0 0 0 2px #2e4561 !important; }

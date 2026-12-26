@@ -75,7 +75,16 @@ enum PhotoEncoder {
         format.scale = 1
         let renderer = UIGraphicsImageRenderer(size: size, format: format)
         let scaled = renderer.image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
-        guard let jpeg = scaled.jpegData(compressionQuality: quality) else { return nil }
+        // Der Server nimmt höchstens rund 2 MB (lib/photos.ts). Ein Foto bei wenig Licht rauscht und wird als JPEG
+        // groß: dann Stufe für Stufe stärker packen, statt dass das Bild stillschweigend abgelehnt wird (26.12.2026).
+        var q = quality
+        guard var jpeg = scaled.jpegData(compressionQuality: q) else { return nil }
+        while jpeg.count > 1_400_000, q > 0.4 {
+            q -= 0.1
+            guard let smaller = scaled.jpegData(compressionQuality: q) else { break }
+            jpeg = smaller
+        }
+        if jpeg.count > 1_900_000, maxSide > 900 { return dataURL(from: scaled, maxSide: maxSide * 0.7, quality: 0.7) }
         return "data:image/jpeg;base64," + jpeg.base64EncodedString()
     }
 }
@@ -377,9 +386,9 @@ struct AbsencesView: View {
                 else if a.kind == "krank", needsNote(a) { Text(T("Schein fehlt")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.danger) }
                 Text(Self.statusLabel(a.status))
                     .font(Typo.small.weight(.bold))
-                    .foregroundStyle(a.status == "genehmigt" ? Color(light: 0x25814C, dark: 0x8FE0B0) : a.status == "abgelehnt" ? Palette.danger : Palette.soft)
+                    .foregroundStyle(a.status == "genehmigt" ? Color(light: 0x255181, dark: 0x8FB6E0) : a.status == "abgelehnt" ? Palette.danger : Palette.soft)
                     .padding(.horizontal, 12).padding(.vertical, 6)
-                    .background((a.status == "genehmigt" ? Color(hex: 0x2F9A5C) : a.status == "abgelehnt" ? Palette.danger : Palette.soft).opacity(0.14), in: Capsule())
+                    .background((a.status == "genehmigt" ? Color(hex: 0x2F639A) : a.status == "abgelehnt" ? Palette.danger : Palette.soft).opacity(0.14), in: Capsule())
             }
         }
         .accessibilityElement(children: .combine)

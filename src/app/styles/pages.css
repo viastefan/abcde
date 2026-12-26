@@ -564,7 +564,7 @@ html.embed.os-android :where(*):not(code):not(pre){font-family:"InterApp",Roboto
 .ap-modes .is-on{background:var(--color-ink);color:var(--color-paper)}
 .ap-modes .is-on i{background:var(--color-paper)}
 .ap-modes .is-on span{color:inherit;opacity:.72}
-.tarif-tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:14px;font-style:normal;font-weight: var(--w-740);letter-spacing:-.01em;background:rgb(92 110 104/.13);color:#5c6e68}
+.tarif-tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:14px;font-style:normal;font-weight: var(--w-740);letter-spacing:-.01em;background:rgb(90, 96, 112/.13);color:#5a6070}
 .tarif-tag.is-team{background:rgb(80 119 167/.2);color:#2e4561}
 .tarif-tag.is-ultra{background:rgb(76 74 66/.12);color:#152959}
 .dark .tarif-tag{color:#c6c3b9}.dark .tarif-tag.is-team{color:#5c7895}.dark .tarif-tag.is-ultra{color:#416086}

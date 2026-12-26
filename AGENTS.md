@@ -379,6 +379,13 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Die Konnektor-Adresse `/api/mcp` ist für Abrufdienste freigegeben (`robots.ts`) und führt Browser und KI-Chats, die sie nur öffnen, zu `/konnektoren`.
 - Neu ausgestellte Sitzungs-Cookies behalten `sid` und `demo` der alten Sitzung.
 
+## Neues Markensystem in Web-App und Website (26.12.2026, Hellblau, Sand, Marine)
+
+- Haupttasten der Web-App: Hellblau `#7ac3ff` mit weißer Schrift, auf jeder Breite, hell und dunkel. Kommt aus `scripts/desk-hell.py` (erzeugt `styles/desk-hell.css`), nie von Hand in der erzeugten Datei. Gewähltes (Reiter, Kapseln) bleibt Marine mit heller Schrift, wie die Reiter der Website. Am Rechner sandheller Grund, weiße Karten.
+- Keine Verläufe in Flächen: Schichtkarte (`.dc-card`) einfarbig, Mockup-Flächen, Seitengrund, Footer und Anmeldung der Website nur noch mit einem Hauch (`styles/site-ruhig.css`, `verlauf.css`).
+- Website-Tasten sind niedrig (46 px am Handy, nie über 48 px), nie gestreckt; Schrift auf blauen Tasten weiß (`site-ruhig.css`).
+- Kein Grün, auch nicht angehaucht: grünstichige Grautöne sind auf Marine-Grau umgerechnet, App-Symbole, Favicons, Mail-Logos und Vorschaubilder sind blau. Neue Farben nie mit Grünstich. iPhone-App seit 26.12. im selben System (`Theme.swift`, `Accent.swift`: Marine, Sandkarten auf Weiß, `Palette.action` Hellblau mit weißer Schrift). App-Symbol überall: sandheller Grund, hellblaues Zeichen (iPhone, Android, Desktop, Web). Android trägt in der Oberfläche noch die alten Farben.
+
 ## Schrift in der Web-App: eine Staffel (26.12.2026)
 
 - Stärken: Die leichteren Stufen (`--w-N`, Tailwind-Stufen in `html:has(.sb-page)`, globals.css) gelten auf jeder Breite, am Handy wie am Rechner. Überschriften 660, Betontes 560 bis 620, Text 500. `b`/`strong` ist die oberste Stufe, nie „fetter als die Umgebung".

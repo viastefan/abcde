@@ -68,7 +68,7 @@ struct Card<Content: View>: View {
             // Weiß auf fast weißem Grund: eine Haarlinie hält die Karte zusammen, kein Schatten (25.12.2026).
             .overlay {
                 RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                    .strokeBorder(Color(light: 0x1B1D1C, dark: 0xFFFFFF).opacity(0.06), lineWidth: 1)
+                    .strokeBorder(Color(light: 0x0A132A, dark: 0xFFFFFF).opacity(0.06), lineWidth: 1)
                     .allowsHitTesting(false)
             }
             .environment(\.onCard, true)
@@ -92,12 +92,9 @@ extension View {
 /// einem flachen Schatten. Im Dunkeln dieselbe Form in der hellen Kartenfarbe.
 struct KeyFace: View {
     var body: some View {
-        // 25.12.2026, 18:31 (Stefan: „Mach Buttons weiß, weniger Schatten"): weiße Kapsel mit feiner Linie und einem
-        // kaum sichtbaren Schatten. Im Dunkeln dieselbe Form in heller Kartenfarbe.
-        Capsule()
-            .fill(Color(light: 0xFFFFFF, dark: 0x2C302F))
-            .overlay { Capsule().strokeBorder(Color(light: 0x1B1D1C, dark: 0xFFFFFF).opacity(0.12), lineWidth: 1) }
-            .shadow(color: Color.black.opacity(0.05), radius: 3, x: 0, y: 1)
+        // 26.12.2026 (neues Markensystem der Website): die Haupttaste ist Hellblau mit weißer Schrift,
+        // flach, ohne Linie und ohne Schatten. Vorher: weiße Kapsel mit feiner Linie.
+        Capsule().fill(Palette.action)
     }
 }
 
@@ -110,13 +107,13 @@ struct PrimaryButton: View {
     private var label: some View {
         HStack(spacing: 10) {
             if isLoading {
-                ProgressView().tint(Palette.ink)
+                ProgressView().tint(Palette.startGlyph)
             }
             Text(title)
                 .font(Typo.strong)
                 .multilineTextAlignment(.center)
         }
-        .foregroundStyle(Palette.ink)
+        .foregroundStyle(Palette.startGlyph)
         .frame(maxWidth: .infinity, minHeight: 30)
     }
 
@@ -333,7 +330,7 @@ struct Avatar: View {
             if isLive {
                 let d = max(8, size * 0.22)
                 let rim = max(1.5, size * 0.045)
-                Circle().fill(Color(light: 0x22A75D, dark: 0x3BD67F)).frame(width: d, height: d)
+                Circle().fill(Color(light: 0x2262A7, dark: 0x3B86D6)).frame(width: d, height: d)
                     .padding(rim).background(onCard ? Palette.surface : Palette.paper, in: Circle())
                     .offset(x: size * 0.1464 - d / 2 - rim, y: -(size * 0.1464 - d / 2 - rim))
                     .transition(.scale.combined(with: .opacity))
@@ -771,7 +768,7 @@ struct TarifTag: View {
     let tarif: String?
     var body: some View {
         let ultra = tarif == "ultra", plus = tarif == "team"
-        let tone = ultra ? Color(light: 0x06885D, dark: 0x51C09B) : plus ? Color(light: 0x2F7D68, dark: 0x9AD9C4) : Palette.soft
+        let tone = ultra ? Color(light: 0x064588, dark: 0x5187C0) : plus ? Color(light: 0x2F557D, dark: 0x9AB8D9) : Palette.soft
         // „Ultra" trägt die Limette der Website: die eine helle Stelle, sonst bleibt die App ruhig (25.12.2026).
         Text(ultra ? "Ultra" : plus ? "Plus" : "Free")
             .font(.pt(14, .heavy)).foregroundStyle(ultra ? Palette.limeInk : tone)

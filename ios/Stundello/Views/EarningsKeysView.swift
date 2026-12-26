@@ -114,25 +114,31 @@ struct EarningsView: View {
             .padding(.top, 10)
         }
         .padding(22).frame(maxWidth: .infinity, alignment: .leading)
-        .background(LinearGradient(colors: [Color(hex: 0x24221F), Color(hex: 0x121110)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 36, style: .continuous))
-        .overlay(alignment: .topTrailing) { Image("i3d-preise").resizable().scaledToFit().frame(width: 64, height: 64).padding(16).opacity(0.95) }
+        // 26.12.2026 (Stefan: „Verdienst-Container in geilem Gradient und Icon raus"): Marine nach Blau wie die Profilkarte,
+        // ohne Zeichen in der Ecke. Vorher fast schwarz mit einem Preisschild.
+        .background(LinearGradient(stops: [.init(color: Color(hex: 0x0A132A), location: 0),
+                                           .init(color: Color(hex: 0x14306B), location: 0.55),
+                                           .init(color: Color(hex: 0x2B6CC4), location: 1)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                    in: RoundedRectangle(cornerRadius: 36, style: .continuous))
     }
 
     private func fact(_ v: String, _ l: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(v).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
-            Text(l).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.6))
+            // Eine Zeile, nie mitten im Wort umbrechen („Freigege ben").
+            Text(l).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.72)).lineLimit(1).minimumScaleFactor(0.7)
         }
-        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(12).frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
+        .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     /// Woraus sich der Betrag zusammensetzt: Balken + Zeilen.
     private func breakdown(_ r: WageRow) -> some View {
         var parts: [(String, Double, UInt32)] = []
-        parts.append((T("Grundlohn"), r.baseAmount ?? 0, 0x1B1D1C))
+        parts.append((T("Grundlohn"), r.baseAmount ?? 0, 0x0A132A))
         parts.append((T("Nacht"), r.nightAmount ?? 0, 0x5B5BD6))
-        parts.append((T("Sonntag"), r.sundayAmount ?? 0, 0x0E9F6E))
+        parts.append((T("Sonntag"), r.sundayAmount ?? 0, 0x0E549F))
         parts.append((T("Feiertag"), r.holidayAmount ?? 0, 0x18A3A3))
         parts.append((T("Bonus"), r.bonusAmount ?? 0, 0xE9B90F))
         parts = parts.filter { (p: (String, Double, UInt32)) -> Bool in p.1 > 0 }

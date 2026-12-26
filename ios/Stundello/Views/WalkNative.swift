@@ -22,7 +22,7 @@ enum WalkGrade: String, CaseIterable, Identifiable {
     case ok, mangel, dringend
     var id: String { rawValue }
     var title: String { self == .ok ? T("In Ordnung") : self == .mangel ? T("Zu verbessern") : T("Dringend") }
-    var hex: UInt32 { self == .ok ? 0x2F9A5C : self == .mangel ? 0xE0981F : 0xD4462B }
+    var hex: UInt32 { self == .ok ? 0x2F639A : self == .mangel ? 0xE0981F : 0xD4462B }
     var symbol: String { self == .ok ? "checkmark" : self == .mangel ? "wrench.adjustable.fill" : "exclamationmark" }
 }
 

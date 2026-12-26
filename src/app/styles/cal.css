@@ -66,8 +66,8 @@
   .cal3-chip.is-team:hover { background: rgba(0, 0, 0, .05); }
   .dark .cal3-chip.is-team:hover { background: rgba(255, 255, 255, .06); }
   .cal3-chip.is-abs, .dark .cal3-chip.is-abs {
-    --c: #65746f; color: #6a7974;
-    background: repeating-linear-gradient(135deg, rgba(101, 116, 111, .17) 0 6px, rgba(101, 116, 111, .08) 6px 12px);
+    --c: #636876; color: #686d7b;
+    background: repeating-linear-gradient(135deg, rgba(99, 104, 118, .17) 0 6px, rgba(99, 104, 118, .08) 6px 12px);
   }
   .dark .cal3-chip.is-abs { color: #f8f3eb; background: repeating-linear-gradient(135deg, rgba(192, 189, 178, .3) 0 6px, rgba(192, 189, 178, .16) 6px 12px); }
   .cal3-chip.is-insp, .dark .cal3-chip.is-insp { background: var(--color-ink); color: var(--color-paper); padding-left: 7px; }

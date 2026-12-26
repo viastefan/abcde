@@ -19,7 +19,7 @@ struct RootView: View {
         Group {
             switch state.phase {
             case .launching:
-                Color(hex: LaunchView.systemDark ? 0x0E100F : 0xFFFFFF).ignoresSafeArea()
+                Color(hex: LaunchView.systemDark ? 0x070D1D : 0xFFFFFF).ignoresSafeArea()
             case .signedOut:
                 WelcomeView()
             case .signedIn:
@@ -61,6 +61,43 @@ struct RootView: View {
 
 /// Start (Stefan, 17.12.2026, 13:41 Uhr): das S malt sich in einem Zug, ein Licht läuft darüber. Hell auf dem zarten
 /// Verlauf, dunkel weiß auf dem vollen. Sobald die App geladen ist, öffnet es sich auf dich zu.
+/// Das S beim Laden (Stefan, 26.12.2026: „genauso animieren wie im Internet"): Licht läuft als helle Bahn schräg durch
+/// das Zeichen, wie beim Laden der Web-App (ShaderLogo.tsx: Wärme von tiefem Blau über Hellblau bis Sand, 20 Grad).
+/// Das S selbst steht still an der Stelle des Standbilds; nur das Licht bewegt sich, und nur im Zeichen, nie im Namen.
+private struct GlowingMark: View {
+    let dark: Bool
+    let calm: Bool
+
+    var body: some View {
+        let mark = Image("LaunchLogo").environment(\.colorScheme, dark ? .dark : .light)
+        if calm {
+            mark
+        } else {
+            mark.overlay {
+                TimelineView(.animation) { tl in
+                    GeometryReader { g in
+                        let p = (tl.date.timeIntervalSinceReferenceDate / 1.7).truncatingRemainder(dividingBy: 1)
+                        let w = g.size.width, h = g.size.height
+                        LinearGradient(stops: [
+                            .init(color: .clear, location: 0),
+                            .init(color: Color(hex: 0x1252A5).opacity(dark ? 0 : 0.26), location: 0.3),
+                            .init(color: Color(hex: 0x84C8FF).opacity(0.85), location: 0.45),
+                            .init(color: Color(hex: dark ? 0xFFFFFF : 0xF7F0E6).opacity(0.95), location: 0.5),
+                            .init(color: Color(hex: 0x84C8FF).opacity(0.85), location: 0.55),
+                            .init(color: .clear, location: 0.8),
+                        ], startPoint: .leading, endPoint: .trailing)
+                        .frame(width: w * 1.6, height: h * 1.9)
+                        .rotationEffect(.degrees(20))
+                        .position(x: w * (-0.7 + 2.4 * p), y: h / 2)
+                    }
+                }
+                .mask { mark }
+                .allowsHitTesting(false)
+            }
+        }
+    }
+}
+
 struct LaunchView: View {
     let ready: Bool
     var done: () -> Void = {}
@@ -75,14 +112,13 @@ struct LaunchView: View {
 
     var body: some View {
         // Das S steht ruhig, genau dort, wo es das Standbild des Systems zeigt (Stefan, 17.12.2026, 17:36 Uhr): kein Sprung, keine Bewegung.
-        Image("LaunchLogo")
-            .environment(\.colorScheme, Self.systemDark ? .dark : .light)
+        GlowingMark(dark: Self.systemDark, calm: calm)
             .opacity(leaveAt == nil ? 1 : 0)
             .allowsHitTesting(false)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
                 // Genau das Bild des Standbilds: hell weiß mit blauem S, dunkel Schwarzblau mit weißem S.
-                Color(hex: Self.systemDark ? 0x0E100F : 0xFFFFFF).ignoresSafeArea().opacity(leaveAt == nil ? 1 : 0)
+                Color(hex: Self.systemDark ? 0x070D1D : 0xFFFFFF).ignoresSafeArea().opacity(leaveAt == nil ? 1 : 0)
             }
             .ignoresSafeArea()
             .overlay(alignment: .bottom) {
@@ -106,7 +142,7 @@ struct LaunchView: View {
                 guard ready else { return }
                 if !calm {
                     // Kurz stehen lassen, damit man die Bewegung sieht, auch wenn die App sofort da ist.
-                    let left = 0.55 - (Date.timeIntervalSinceReferenceDate - began)
+                    let left = 1.25 - (Date.timeIntervalSinceReferenceDate - began)
                     if left > 0 { try? await Task.sleep(nanoseconds: UInt64(left * 1_000_000_000)) }
                     leaveAt = Date.timeIntervalSinceReferenceDate
                     try? await Task.sleep(nanoseconds: 380_000_000)

@@ -45,7 +45,7 @@ struct ProtocolView: View {
         [
             Area(id: "zeiten", name: T("Zeiten"), symbol: "clock.fill", color: Palette.link),
             Area(id: "plan", name: T("Plan"), symbol: "calendar", color: Color(hex: 0x7A5AE0)),
-            Area(id: "geld", name: T("Geld"), symbol: "eurosign", color: Color(hex: 0x2F9A5C)),
+            Area(id: "geld", name: T("Geld"), symbol: "eurosign", color: Color(hex: 0x2F639A)),
             Area(id: "team", name: T("Team"), symbol: "person.2.fill", color: Color(hex: 0xD9577E)),
             Area(id: "objekte", name: T("Objekte"), symbol: "building.2.fill", color: Color(hex: 0x0E8A8A)),
             Area(id: "system", name: T("System"), symbol: "gearshape.fill", color: Color(hex: 0x7B7F87)),
@@ -94,7 +94,7 @@ struct ProtocolView: View {
         return VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 14) {
                 Image(systemName: ok ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
-                    .font(.mark(30, .bold)).foregroundStyle(ok ? Color(hex: 0x7CF2A0) : Color(hex: 0xFF8A7A))
+                    .font(.mark(30, .bold)).foregroundStyle(ok ? Color(hex: 0x7CB5F2) : Color(hex: 0xFF8A7A))
                     .frame(width: 60, height: 60).background(.white.opacity(0.1), in: Circle())
                     .scaleEffect(shown ? 1 : 0.7).animation(.spring(response: 0.5, dampingFraction: 0.6), value: shown)
                 VStack(alignment: .leading, spacing: 2) {
