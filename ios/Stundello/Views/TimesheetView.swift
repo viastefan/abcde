@@ -102,20 +102,20 @@ struct TimesheetView: View {
                 Button { showExport = true } label: { Label(T("Zeitraum selbst wählen"), systemImage: "calendar") }
             } label: {
                 HStack(spacing: 8) {
-                    if loadingPDF { ProgressView().tint(Color(hex: 0x1B2D45)) } else { Image(systemName: "arrow.down.doc").font(.mark(15, .semibold)) }
+                    if loadingPDF { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "arrow.down.doc").font(.mark(15, .semibold)) }
                     Text(T("PDF laden")).font(.pt(17, .semibold))
                 }
-                .foregroundStyle(Color(hex: 0x1B2D45)).frame(maxWidth: .infinity, minHeight: 48).background(.white.opacity(0.95), in: Capsule())
+                .foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
             }
             .disabled(loadingPDF)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Palette.ink)
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background { DoneGlow(tone: PageTone.hours).clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous)) }
+        .background { SunkGround(tone: PageTone.hours, radius: 28) }
     }
 
     private func arrow(_ symbol: String, _ label: String, off: Bool, _ run: @escaping () -> Void) -> some View {
-        Button(action: run) { Image(systemName: symbol).font(.mark(14, .bold)).frame(width: 38, height: 38).background(.white.opacity(0.18), in: Circle()).contentShape(Circle()) }
+        Button(action: run) { Image(systemName: symbol).font(.mark(14, .bold)).frame(width: 38, height: 38).background(Palette.wellKey, in: Circle()).contentShape(Circle()) }
             .buttonStyle(PressStyle()).disabled(off).opacity(off ? 0.35 : 1).accessibilityLabel(label)
     }
 
@@ -129,7 +129,7 @@ struct TimesheetView: View {
         return HStack(alignment: .bottom, spacing: 3) {
             ForEach(1...days, id: \.self) { d in
                 let h = by[d] ?? 0
-                Capsule().fill(.white.opacity(h > 0 ? 0.95 : 0.24)).frame(maxWidth: .infinity).frame(height: h > 0 ? max(8, 54 * CGFloat(h / top)) : 5)
+                Capsule().fill(h > 0 ? PageTone.hours : Palette.wellKey).frame(maxWidth: .infinity).frame(height: h > 0 ? max(8, 54 * CGFloat(h / top)) : 5)
             }
         }
         .frame(height: 54, alignment: .bottom)

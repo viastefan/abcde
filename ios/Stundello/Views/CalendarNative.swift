@@ -750,28 +750,28 @@ struct CalendarNewEntrySheet: View {
                 clock("start", T("Beginn"), start)
                 VStack(spacing: 5) {
                     Text(Fmt.duration(ms: Double(minutes) * 60_000)).font(.pt(15, .semibold)).contentTransition(.numericText()).lineLimit(1).fixedSize()
-                    Capsule().fill(.white.opacity(0.5)).frame(height: 3)
+                    Capsule().fill(Palette.ink.opacity(0.14)).frame(height: 3)
                 }
                 clock("end", T("Ende"), end)
             }
             if !turning.isEmpty {
                 DatePicker("", selection: turning == "start" ? $start : $end, displayedComponents: .hourAndMinute)
-                    .datePickerStyle(.wheel).labelsHidden().environment(\.colorScheme, .dark).environment(\.locale, Locale(identifier: "de_DE"))
+                    .datePickerStyle(.wheel).labelsHidden().environment(\.locale, Locale(identifier: "de_DE"))
                     .frame(height: 150).clipped().transition(.opacity)
             }
             HStack(spacing: 8) {
                 ForEach(presets, id: \.0) { p in
                     let on = isPreset(p)
                     Button { Haptics.select(); withAnimation(.schifta) { apply(p.1, p.2); turning = "" } } label: {
-                        Text(T(p.0)).font(.pt(15, .semibold)).foregroundStyle(on ? Color(hex: 0x16263B) : .white)
-                            .frame(maxWidth: .infinity, minHeight: 40).background(.white.opacity(on ? 0.94 : 0.16), in: Capsule())
+                        Text(T(p.0)).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 40).background(on ? Palette.action : Palette.wellKey, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
         }
-        .foregroundStyle(.white).padding(18)
-        .background { DoneGlow(tone: site.isEmpty ? nil : SiteIconStore.shared.color(for: site)).id(site).transition(.opacity).clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous)) }
+        .foregroundStyle(Palette.ink).padding(18)
+        .background { SunkGround(tone: site.isEmpty ? nil : SiteIconStore.shared.color(for: site), radius: 28).id(site).transition(.opacity) }
     }
     private func clock(_ id: String, _ label: String, _ d: Date) -> some View {
         Button { Haptics.select(); withAnimation(.schifta) { turning = turning == id ? "" : id } } label: {

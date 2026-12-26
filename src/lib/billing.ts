@@ -27,7 +27,7 @@ export type Interval = "month" | "year";
 let client: Stripe | null = null;
 export const billingOn = () => Boolean(process.env.STRIPE_SECRET_KEY?.trim());
 export function stripe(): Stripe {
-  if (!client) client = new Stripe(process.env.STRIPE_SECRET_KEY!.trim());
+  if (!client) client = new Stripe(process.env.STRIPE_SECRET_KEY!.trim(), { timeout: 20_000, maxNetworkRetries: 2 });
   return client;
 }
 

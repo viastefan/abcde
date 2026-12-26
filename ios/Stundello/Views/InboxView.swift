@@ -150,7 +150,7 @@ struct InboxView: View {
             VStack(alignment: .leading, spacing: 3) {
                 if let level = item.level { LevelTag(level: level).padding(.bottom, 2) }
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(item.title ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    Text(item.kind == "chat.message" ? ChatTitle(item, state).line : item.title ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     HStack(spacing: 6) {
                         Text(short(item)).font(.pt(14, .medium)).foregroundStyle(Palette.faint)

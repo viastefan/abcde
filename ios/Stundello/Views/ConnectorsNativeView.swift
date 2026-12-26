@@ -106,8 +106,8 @@ struct ConnectorsNativeView: View {
     private var steps: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("In drei Schritten verbunden")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(.white)
-                Text(T("Danach plant und fragt deine KI direkt in Stundello.")).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.86)).fixedSize(horizontal: false, vertical: true)
+                Text(T("In drei Schritten verbunden")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                Text(T("Danach plant und fragt deine KI direkt in Stundello.")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             }
             step(1, T("Adresse kopieren")) {
                 Button { if let u = data?.mcpUrl { Haptics.notify(.success); copy(u, key: "url") } } label: {
@@ -115,7 +115,7 @@ struct ConnectorsNativeView: View {
                         Image(systemName: copied == "url" ? "checkmark" : "doc.on.doc").font(.mark(14, .bold)).contentTransition(.symbolEffect(.replace))
                         Text(copied == "url" ? T("Kopiert") : (data?.mcpUrl ?? "…").replacingOccurrences(of: "https://", with: "")).font(.pt(15, .semibold)).lineLimit(1).truncationMode(.middle)
                     }
-                    .foregroundStyle(Color(hex: 0x2C4A6E)).padding(.horizontal, 16).frame(height: 44).background(.white, in: Capsule())
+                    .foregroundStyle(Palette.startGlyph).padding(.horizontal, 16).frame(height: 44).background(Palette.action, in: Capsule())
                 }
                 .buttonStyle(PressStyle()).disabled(data?.mcpUrl == nil)
             }
@@ -129,14 +129,14 @@ struct ConnectorsNativeView: View {
             step(3, T("Bei Stundello anmelden und erlauben")) { EmptyView() }
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background { DoneGlow(tone: PageTone.ai).clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)) }
+        .background { SunkGround(tone: PageTone.ai, radius: 30) }
     }
 
     private func step<C: View>(_ n: Int, _ title: String, @ViewBuilder _ key: () -> C) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Text("\(n)").font(.fixed(15, .heavy)).foregroundStyle(.white).frame(width: 30, height: 30).background(.white.opacity(0.2), in: Circle())
+            Text("\(n)").font(.fixed(15, .heavy)).foregroundStyle(Palette.ink).frame(width: 30, height: 30).background(Palette.wellKey, in: Circle())
             VStack(alignment: .leading, spacing: 12) {
-                Text(title).font(.pt(17, .semibold)).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true).frame(minHeight: 30)
+                Text(title).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).frame(minHeight: 30)
                 key()
             }
             Spacer(minLength: 0)
@@ -146,8 +146,8 @@ struct ConnectorsNativeView: View {
     private func client(_ title: String, _ brand: String, _ url: String) -> some View {
         Button { Haptics.tap(); if let u = URL(string: url) { openURL(u) } } label: {
             VStack(spacing: 6) {
-                Image(brand).resizable().scaledToFit().frame(width: 26, height: 26).frame(width: 54, height: 54).background(.white, in: Circle())
-                Text(title).font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.9))
+                Image(brand).resizable().scaledToFit().frame(width: 26, height: 26).frame(width: 54, height: 54).background(Color(light: 0xF0F0F0, dark: 0xE9EDF3), in: Circle())
+                Text(title).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
             }
         }
         .buttonStyle(PressStyle()).accessibilityLabel(title + ", " + T("Öffnen"))

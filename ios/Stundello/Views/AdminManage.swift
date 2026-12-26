@@ -695,12 +695,12 @@ struct PayrollAdminView: View {
 
     private var sumCard: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("Lohnsumme")).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.75))
-            Text(Money.eur(total)).font(.pt(38, .heavy)).tracking(-1).foregroundStyle(.white)
-            Text(sumLine).font(Typo.body).foregroundStyle(.white.opacity(0.85))
+            Text(T("Lohnsumme")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+            Text(Money.eur(total)).font(.pt(38, .heavy)).tracking(-1).foregroundStyle(Palette.ink)
+            Text(sumLine).font(Typo.body).foregroundStyle(Palette.soft)
         }
         .padding(24).frame(maxWidth: .infinity, alignment: .leading)
-        .background { TileGlow().clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)) }
+        .background { SunkGround(radius: Metrics.cardRadius) }
     }
 
     private func label(_ m: String) -> String {

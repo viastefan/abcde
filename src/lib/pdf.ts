@@ -344,7 +344,7 @@ async function signatureImage(doc: PDFDocument, imageUrl: string) {
       bytes = new Uint8Array(Buffer.from(match[2], "base64"));
       isPng = match[1].includes("png");
     } else if (imageUrl.startsWith("http")) {
-      const res = await fetch(imageUrl);
+      const res = await fetch(imageUrl, { signal: AbortSignal.timeout(15_000) });
       if (!res.ok) return null;
       bytes = new Uint8Array(await res.arrayBuffer());
       isPng = (res.headers.get("content-type") || "").includes("png");

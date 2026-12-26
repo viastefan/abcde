@@ -145,14 +145,14 @@ struct EconomicsSheet: View {
                     Text(Money.eur(labor)).font(.fixed(40, .heavy)).tracking(-1).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 Button { Haptics.tap(); part = .price } label: {
-                    Text(T("Preis eintragen")).font(.pt(15, .semibold)).foregroundStyle(Color(hex: 0x1B2D45)).padding(.horizontal, 18).frame(height: 42).background(.white, in: Capsule())
+                    Text(T("Preis eintragen")).font(.pt(15, .semibold)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 18).frame(height: 42).background(Palette.action, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Palette.ink)
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background { SiteGlow(name: site).clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous)) }
+        .background { SunkGround(tone: site.isEmpty ? nil : SiteIconStore.shared.color(for: site), radius: 28) }
     }
 
     /// Auf Blau: der Lohn dunkel, was bleibt weiß.
@@ -160,8 +160,8 @@ struct EconomicsSheet: View {
         let all = max(r, labor, 0.01)
         return GeometryReader { g in
             HStack(spacing: 3) {
-                Capsule().fill(Color(hex: 0x0A132A).opacity(0.55)).frame(width: max(16, (g.size.width - 3) * min(labor, r) / all))
-                Capsule().fill(r >= labor ? Color.white : Color(hex: 0xF28B82))
+                Capsule().fill(Palette.action).frame(width: max(16, (g.size.width - 3) * min(labor, r) / all))
+                Capsule().fill(r >= labor ? Palette.ink.opacity(0.10) : Palette.danger.opacity(0.75))
             }
         }
         .frame(height: 16)

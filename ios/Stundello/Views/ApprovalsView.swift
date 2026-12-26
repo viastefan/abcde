@@ -106,7 +106,7 @@ struct ApprovalsView: View {
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 12) {
-                    Avatar(name: r.userName, size: 46, email: r.userEmail, live: false).environment(\.colorScheme, .light)
+                    Avatar(name: r.userName, size: 46, email: r.userEmail, live: false)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(r.userName).font(.pt(17, .semibold)).lineLimit(1)
                         Text(name.isEmpty ? T("Ohne Objekt") : name).font(.pt(15, .medium)).opacity(0.86).lineLimit(1)
@@ -115,8 +115,8 @@ struct ApprovalsView: View {
                 }
                 Text(Money.hours(r.netMinutes)).font(.pt(44, .heavy)).tracking(-1.6).lineLimit(1)
             }
-            .foregroundStyle(.white).padding(20).frame(maxWidth: .infinity, alignment: .leading)
-            .background { DoneGlow(tone: tone) }
+            .foregroundStyle(Palette.ink).padding(20).frame(maxWidth: .infinity, alignment: .leading)
+            .background { SunkGround(tone: tone, radius: 0) }
             VStack(alignment: .leading, spacing: 12) {
                 Text(when(r)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
                 DayTrack(from: r.startAt, to: r.endAt, tint: tone)

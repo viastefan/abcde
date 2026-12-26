@@ -230,8 +230,8 @@ struct MarketPostSheet: View {
                     Text(MarketKind.eur(perHead * Double(spots))).font(.pt(30, .heavy)).tracking(-0.8)
                 }
             }
-            .foregroundStyle(.white).padding(20)
-            .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous)) }
+            .foregroundStyle(Palette.ink).padding(20)
+            .background { SunkGround(radius: 28) }
 
             if let n = have.words("note"), n != T("Nichts Besonderes") { Text(n).font(.pt(15, .medium)).foregroundStyle(Palette.ink).padding(.horizontal, 6).fixedSize(horizontal: false, vertical: true) }
             PairSwitch(left: T("Ich wähle aus"), right: T("Sofort vergeben"), isRight: $instant)

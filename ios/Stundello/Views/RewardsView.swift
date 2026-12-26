@@ -139,11 +139,10 @@ struct RewardsView: View {
                 Text(lv?.name ?? T("Stufe %d", lv?.level ?? 1)).font(.pt(26, .heavy)).tracking(-0.7).lineLimit(1).minimumScaleFactor(0.7)
                 Text(lv?.nextName.map { T("Noch %d Punkte bis %@", lv?.toGo ?? 0, $0) } ?? T("Höchste Stufe erreicht.")).font(.pt(15, .medium)).opacity(0.88).lineLimit(1).minimumScaleFactor(0.85)
             }
-            .foregroundStyle(.white).padding(.horizontal, 20).padding(.bottom, 24)
+            .foregroundStyle(Palette.ink).padding(.horizontal, 20).padding(.bottom, 24)
         }
         .frame(maxWidth: .infinity)
-        .background { DoneGlow(tone: PageTone.points) }
-        .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .background { SunkGround(tone: PageTone.points, radius: 32) }
         .accessibilityElement(children: .combine)
     }
 
@@ -235,8 +234,8 @@ struct RewardsView: View {
                 Text(verbatim: "\(cost)").font(.fixed(26, .heavy)).tracking(-0.7).lineLimit(1).minimumScaleFactor(0.6)
                 Text(T("Punkte")).font(.fixed(14, .medium)).opacity(0.88)
             }
-            .foregroundStyle(.white).padding(.horizontal, 8).frame(width: 92).frame(maxHeight: .infinity)
-            .background { DoneGlow(tone: can || pending ? PageTone.points : PageTone.slate) }
+            .foregroundStyle(can || pending ? PageTone.points : Palette.soft).padding(.horizontal, 8).frame(width: 92).frame(maxHeight: .infinity)
+            .background { SunkGround(tone: can || pending ? PageTone.points : PageTone.slate, radius: 0) }
             VStack(alignment: .leading, spacing: 9) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(r.title ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2)
@@ -388,8 +387,8 @@ struct BubbleFilm: View {
                             let y = size.height * (1.06 - 1.16 * k), x = size.width * b.x + sin(t * 0.9 + b.phase * 9) * b.sway
                             let fade = min(1, min(k / 0.15, (1 - k) / 0.2))
                             let box = CGRect(x: x - b.r, y: y - b.r, width: b.r * 2, height: b.r * 2)
-                            ctx.fill(Path(ellipseIn: box), with: .radialGradient(Gradient(colors: [.white.opacity(0.03 * fade), .white.opacity(0.22 * fade)]), center: CGPoint(x: x, y: y), startRadius: b.r * 0.3, endRadius: b.r))
-                            ctx.stroke(Path(ellipseIn: box), with: .color(.white.opacity(0.32 * fade)), lineWidth: 0.9)
+                            ctx.fill(Path(ellipseIn: box), with: .radialGradient(Gradient(colors: [PageTone.points.opacity(0.02 * fade), PageTone.points.opacity(0.16 * fade)]), center: CGPoint(x: x, y: y), startRadius: b.r * 0.3, endRadius: b.r))
+                            ctx.stroke(Path(ellipseIn: box), with: .color(PageTone.points.opacity(0.26 * fade)), lineWidth: 0.9)
                             ctx.fill(Path(ellipseIn: CGRect(x: x - b.r * 0.55, y: y - b.r * 0.62, width: b.r * 0.42, height: b.r * 0.3)), with: .color(.white.opacity(0.6 * fade)))
                         }
                     }
@@ -402,7 +401,7 @@ struct BubbleFilm: View {
                 Text(verbatim: "\(shown)").font(.fixed(58, .heavy)).tracking(-2).contentTransition(.numericText(value: Double(shown))).lineLimit(1).minimumScaleFactor(0.5)
                 Text(T("Punkte frei")).font(.fixed(15, .semibold)).opacity(0.9)
             }
-            .foregroundStyle(.white).shadow(color: .black.opacity(0.18), radius: 6, y: 2).frame(width: side - 40)
+            .foregroundStyle(Palette.ink).frame(width: side - 40)
         }
         .onAppear { rise() }
         .onChange(of: points) { _, _ in rise() }
@@ -418,10 +417,10 @@ struct BubbleFilm: View {
     private func big(_ t: Double, _ side: CGFloat) -> some View {
         let rim = AngularGradient(colors: [Color(hex: 0xFFC4E4), Color(hex: 0xB9A6FF), Color(hex: 0x9FE3FF), Color(hex: 0xFFF0C2), Color(hex: 0xFFC4E4)], center: .center, angle: .degrees(t * 14))
         return ZStack {
-            Circle().fill(RadialGradient(colors: [.white.opacity(0.05), .white.opacity(0.20)], center: .center, startRadius: side * 0.2, endRadius: side * 0.5))
+            Circle().fill(RadialGradient(colors: [PageTone.points.opacity(0.03), PageTone.points.opacity(0.12)], center: .center, startRadius: side * 0.2, endRadius: side * 0.5))
             ZStack {
-                Wave(level: level, phase: t * 1.4, swing: 5).fill(.white.opacity(0.16))
-                Wave(level: level, phase: t * 1.9 + 2, swing: 4).fill(LinearGradient(colors: [.white.opacity(0.42), .white.opacity(0.14)], startPoint: .top, endPoint: .bottom))
+                Wave(level: level, phase: t * 1.4, swing: 5).fill(PageTone.points.opacity(0.13))
+                Wave(level: level, phase: t * 1.9 + 2, swing: 4).fill(LinearGradient(colors: [PageTone.points.opacity(0.30), PageTone.points.opacity(0.12)], startPoint: .top, endPoint: .bottom))
             }
             .clipShape(Circle())
             Circle().strokeBorder(rim, lineWidth: 9).blur(radius: 5).opacity(0.75).clipShape(Circle())

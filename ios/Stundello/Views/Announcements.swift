@@ -75,14 +75,14 @@ struct AnnouncementsView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T("Alle auf einmal erreichen")).font(.pt(22, .heavy)).tracking(-0.4).fixedSize(horizontal: false, vertical: true)
                     Text(T("Du siehst, wer gelesen hat und was geantwortet wurde.")).font(.pt(15, .medium)).opacity(0.86).fixedSize(horizontal: false, vertical: true)
-                    Text(T("Ansage schreiben")).font(.pt(15, .semibold)).padding(.horizontal, 16).frame(height: 40).background(.white.opacity(0.2), in: Capsule()).padding(.top, 10)
+                    Text(T("Ansage schreiben")).font(.pt(15, .semibold)).padding(.horizontal, 16).foregroundStyle(Palette.startGlyph).frame(height: 40).background(Palette.action, in: Capsule()).padding(.top, 10)
                 }
-                .foregroundStyle(.white).multilineTextAlignment(.leading).layoutPriority(1)
+                .foregroundStyle(Palette.ink).multilineTextAlignment(.leading).layoutPriority(1)
                 Spacer(minLength: 0)
-                Image("figur-chat").resizable().scaledToFit().frame(width: 112).environment(\.colorScheme, .light)
+                Image("figur-chat").resizable().scaledToFit().frame(width: 112)
             }
             .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-            .background { DoneGlow(tone: PageTone.ideas).clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)) }
+            .background { SunkGround(tone: PageTone.ideas, radius: Metrics.cardRadius) }
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
