@@ -295,9 +295,9 @@ export default function SiteChat() {
               dismissTeaser();
               setOpen(true);
             }}
-            className="block w-full rounded-[1.25rem] bg-white p-4 pr-10 text-left shadow-pop ring-1 ring-black/10 transition hover:-translate-y-0.5 dark:bg-[#131210] dark:ring-white/15"
+            className="block w-full rounded-[1.25rem] bg-white p-4 pr-10 text-left shadow-pop ring-1 ring-black/10 transition hover:-translate-y-0.5 dark:bg-[#070e1e] dark:ring-white/15"
           >
-            <span className="block text-[13.5px] font-medium leading-snug tracking-tight text-[#171410] dark:text-[#f2f0eb]">
+            <span className="block text-[13.5px] font-medium leading-snug tracking-tight text-[#080f21] dark:text-[#f2f0eb]">
               {tr("site.chat.teaser")}
             </span>
           </button>
@@ -318,10 +318,10 @@ export default function SiteChat() {
           onClick={() => setOpen(true)}
           aria-expanded={false}
           aria-label={tr("site.chat.open")}
-          className="site-chat__pill fixed bottom-4 right-4 z-[60] flex items-center gap-2 rounded-full bg-white/90 p-1 pr-3 shadow-pop ring-1 ring-black/10 backdrop-blur-md transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.97] dark:bg-[#131210]/92 dark:ring-white/15 sm:bottom-6 sm:right-6"
+          className="site-chat__pill fixed bottom-4 right-4 z-[60] flex items-center gap-2 rounded-full bg-white/90 p-1 pr-3 shadow-pop ring-1 ring-black/10 backdrop-blur-md transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.97] dark:bg-[#070e1e]/92 dark:ring-white/15 sm:bottom-6 sm:right-6"
         >
           <Faces sizeClass="size-7" />
-          <span className="flex items-center gap-1.5 text-[13px] font-semibold tracking-tight text-[#171410] dark:text-[#f2f0eb]">
+          <span className="flex items-center gap-1.5 text-[13px] font-semibold tracking-tight text-[#080f21] dark:text-[#f2f0eb]">
             <span className="text-soft">
               <IconChat />
             </span>

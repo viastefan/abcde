@@ -101,7 +101,7 @@ export default function SiteAccountButton({
           const win = window.open("/register", "schifta-login", `popup=yes,width=${w},height=${h},left=${left},top=${top}`);
           if (win) { e.preventDefault(); win.focus(); }
         }}
-        className="site-cta flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary py-[5px] px-4 text-[13px] font-semibold text-white shadow-[0_2px_14px_rgba(26, 25, 22,0.35)] transition hover:bg-primary/85"
+        className="site-cta flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary py-[5px] px-4 text-[13px] font-semibold text-white shadow-[0_2px_14px_rgba(10, 19, 41,0.35)] transition hover:bg-primary/85"
       >
         {t("site.cta.start")}
       </Link>

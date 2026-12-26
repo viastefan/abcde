@@ -362,7 +362,7 @@ export default function Sheet({
           type="button"
           aria-label="Schließen"
           onClick={onClose}
-          className="absolute inset-0 bg-[#0e0e0e]/40"
+          className="absolute inset-0 bg-[#070d1d]/40"
           style={{ opacity: shown ? 1 : 0, transition: "opacity 300ms ease" }}
         />
         <div
@@ -397,7 +397,7 @@ export default function Sheet({
         type="button"
         aria-label="Schließen"
         onClick={onClose}
-        className="absolute inset-0 bg-[#0e0e0e]"
+        className="absolute inset-0 bg-[#070d1d]"
         style={{
           opacity: shown ? Math.max(0, 0.42 + 0.2 * p - dragY / 900) : 0,
           transition: dragging ? "none" : `opacity ${DUR}ms ${EASE}`,

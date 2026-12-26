@@ -16,10 +16,10 @@ const ASKS: Ask[] = [
   { k: "hours", icon: "uhr", tone: "sky" },
 ];
 const CREW = [
-  { n: "Ana", c: "#1a1916", ink: "#fff" },
-  { n: "Jonas", c: "#f1ece3", ink: "#1c1b19" },
+  { n: "Ana", c: "#0a1329", ink: "#fff" },
+  { n: "Jonas", c: "#d6e7fe", ink: "#0b152d" },
   { n: "Marta", c: "#48463f", ink: "#fff" },
-  { n: "Ilir", c: "#1c1b19", ink: "#fafafa" },
+  { n: "Ilir", c: "#0b152d", ink: "#fafafa" },
 ];
 
 export default function LiveAi() {

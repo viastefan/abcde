@@ -18,7 +18,7 @@ export const BRAND = {
   mailFromName: "Stundello",
   mailAddress: "noreply@festag.app",
   /** Akzentfarbe = Primär-Blau des Farbsystems — nur für den primären Aktionszustand. */
-  accent: "#1a1916",
+  accent: "#0a1329",
 } as const;
 
 /**
@@ -26,7 +26,7 @@ export const BRAND = {
  * Verlauf-Linie von 16:18 Uhr vollständig): einfach Weiß, Fast-Schwarz
  * für Text, Grau nur als feine Struktur. Keine Verläufe. Primär-Knöpfe
  * Schwarz. Funktionale Zustände laufen über das Farbsystem aus
- * Bündel 3 (Primär #1a1916, Sekundär #6b6560) — das frühere
+ * Bündel 3 (Primär #0a1329, Sekundär #6b6560) — das frühere
  * System-Blau #48463f ist am 11. Dez. 2026 darauf vereinheitlicht.
  *
  * Logo (15. Dez. 2026): nur der Schriftzug „Stundello" in Manrope 800, kein

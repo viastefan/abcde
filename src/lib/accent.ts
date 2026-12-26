@@ -12,7 +12,7 @@ export const ACCENTS: { hex: string; key: string }[] = [
   { hex: "#ffffff", key: "acc.mono" },
   { hex: "#1f6feb", key: "acc.blue" },
   { hex: "#4d4b43", key: "acc.teal" },
-  { hex: "#7c5307", key: "acc.green" },
+  { hex: "#7c5907", key: "acc.green" },
   { hex: "#7a4de0", key: "acc.violet" },
   { hex: "#d13b7f", key: "acc.pink" },
   { hex: "#c93636", key: "acc.red" },
@@ -35,9 +35,9 @@ function until(c: Rgb, to: Rgb, against: Rgb, need: number): string {
 /** Hell- und Dunkelwert zu einer gewählten Farbe. */
 export function accentTones(hex: string): { l: string; d: string } {
   // Standard (Stefan, 16.12.2026: „weg vom Orange"): alles in Tinte, Blau nur an Links (--color-link).
-  if (hex === LINK_BLUE) return { l: "#48463f", d: "#bb7d0a" };
+  if (hex === LINK_BLUE) return { l: "#48463f", d: "#bb860a" };
   const c = parse(hex);
-  if (Math.max(...c) - Math.min(...c) < 23) return { l: "#1a1a17", d: "#fefae5" };
+  if (Math.max(...c) - Math.min(...c) < 23) return { l: "#0a132a", d: "#e5f0fe" };
   return { l: until(c, [0, 0, 0], [255, 255, 255], 4.6), d: until(c, [255, 255, 255], [18, 17, 16], 6.5) };
 }
 

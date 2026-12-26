@@ -37,17 +37,17 @@ function Uhr3D() {
   return (
     <svg className="hbd-uhr" viewBox="3 2 58 58" aria-hidden>
       <defs>
-        <radialGradient id="hbR" cx=".34" cy=".26" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset=".55" stopColor="#ffea8b" /><stop offset="1" stopColor="#ffdd48" /></radialGradient>
-        <linearGradient id="hbB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffdd48" /><stop offset=".5" stopColor="#7a5106" /><stop offset="1" stopColor="#1a1a17" /></linearGradient>
-        <radialGradient id="hbD" cx=".4" cy=".3" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#fefae4" /></radialGradient>
+        <radialGradient id="hbR" cx=".34" cy=".26" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset=".55" stopColor="#ffe84f" /><stop offset="1" stopColor="#ffe227" /></radialGradient>
+        <linearGradient id="hbB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffe227" /><stop offset=".5" stopColor="#7a5706" /><stop offset="1" stopColor="#0a132a" /></linearGradient>
+        <radialGradient id="hbD" cx=".4" cy=".3" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#e4effe" /></radialGradient>
       </defs>
       <circle cx="32" cy="31" r="28" fill="url(#hbB)" />
       <circle cx="32" cy="31" r="24" fill="url(#hbR)" />
       <circle cx="32" cy="31" r="21" fill="url(#hbD)" />
       {[0, 90, 180, 270].map((a) => <rect key={a} x="31" y="12" width="2" height="4.5" rx="1" fill="#79776c" transform={`rotate(${a} 32 31)`} />)}
-      <path d="M32 31V18" stroke="#1a1a17" strokeWidth="2.8" strokeLinecap="round" />
-      <path d="M32 31l8.5 5" stroke="#1a1a17" strokeWidth="2.8" strokeLinecap="round" />
-      <circle cx="32" cy="31" r="2.6" fill="#1a1a17" />
+      <path d="M32 31V18" stroke="#0a132a" strokeWidth="2.8" strokeLinecap="round" />
+      <path d="M32 31l8.5 5" stroke="#0a132a" strokeWidth="2.8" strokeLinecap="round" />
+      <circle cx="32" cy="31" r="2.6" fill="#0a132a" />
       <path d="M13 22a21 21 0 0 1 14-10" stroke="rgba(255,255,255,.85)" strokeWidth="2.4" strokeLinecap="round" fill="none" />
     </svg>
   );

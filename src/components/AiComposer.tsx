@@ -1454,7 +1454,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                       <KiFigur
                         variante="blau"
                         zustand="ruhig"
-                        className="mt-0.5 h-6 w-6 shrink-0 drop-shadow-[0_2px_5px_rgba(23,20,16,0.18)]"
+                        className="mt-0.5 h-6 w-6 shrink-0 drop-shadow-[0_2px_5px_rgba(8,15,33,0.18)]"
                       />
                       <p className="rounded-3xl rounded-bl-lg bg-fill px-4 py-2.5 text-[15px] leading-snug">{m.text}</p>
                     </div>
@@ -2227,7 +2227,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                   variante="blau"
                   zustand={listening ? "hoeren" : busy ? "denken" : "ruhig"}
                   level={voiceLevel}
-                  className="h-28 w-28 drop-shadow-[0_6px_16px_rgba(23,20,16,0.20)]"
+                  className="h-28 w-28 drop-shadow-[0_6px_16px_rgba(8,15,33,0.20)]"
                 />
               </span>
             </div>
@@ -2283,7 +2283,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
               <KiFigur
                 variante="blau"
                 zustand={busy ? "denken" : "ruhig"}
-                className="h-9 w-9 drop-shadow-[0_3px_7px_rgba(23,20,16,0.22)]"
+                className="h-9 w-9 drop-shadow-[0_3px_7px_rgba(8,15,33,0.22)]"
               />
             </button>
           </div>

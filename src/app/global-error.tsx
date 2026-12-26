@@ -31,7 +31,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
           margin: 0,
           fontFamily: "system-ui, -apple-system, sans-serif",
           background: "#ffffff",
-          color: "#111318",
+          color: "#081023",
         }}
       >
         <main
@@ -59,7 +59,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
               padding: "14px 20px",
               borderRadius: 999,
               border: "none",
-              background: "#1a1916",
+              background: "#0a1329",
               color: "#fff",
               fontSize: 15.5,
               fontWeight: 700,
@@ -79,7 +79,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
               borderRadius: 999,
               border: "none",
               background: "#f1f1f1",
-              color: "#111318",
+              color: "#081023",
               fontSize: 15.5,
               fontWeight: 600,
               cursor: "pointer",

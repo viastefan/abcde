@@ -18,26 +18,26 @@ function timeLabel(iso: string): string {
 }
 
 const KIND_COLOR: Partial<Record<NotificationKind, string>> = {
-  "chat.report": "#1a1a17",
-  "chat.message": "#1a1a17",
+  "chat.report": "#0a132a",
+  "chat.message": "#0a132a",
   "material.request": "#615f56",
   "material.status": "#615f56",
-  "incident.new": "#1a1a17",
+  "incident.new": "#0a132a",
   "incident.status": "#615f56",
-  "cover.assigned": "#1a1a17",
-  "form.submitted": "#1a1a17",
-  assignment: "#1a1a17",
+  "cover.assigned": "#0a132a",
+  "form.submitted": "#0a132a",
+  assignment: "#0a132a",
   "task.done": "#48463f",
   "wage.paid": "#48463f",
-  "wage.change": "#1a1a17",
+  "wage.change": "#0a132a",
   "time.decision": "#615f56",
   inspection: "#4e4337",
   "absence.request": "#615f56",
   "absence.decision": "#615f56",
-  "swap.request": "#1a1a17",
-  "swap.decision": "#1a1a17",
-  report: "#1a1a17",
-  invite: "#1a1a17",
+  "swap.request": "#0a132a",
+  "swap.decision": "#0a132a",
+  report: "#0a132a",
+  invite: "#0a132a",
   "geo.flag": "#615f56",
   "correction.request": "#615f56",
   "correction.decision": "#615f56",
@@ -168,7 +168,7 @@ export default function NotificationsBell({
 
       {open && typeof document !== "undefined" && createPortal(
         <>
-        <div className="pop-scrim fixed inset-0 z-[95] bg-[#0e0e0e]/25" aria-hidden onMouseDown={() => setOpen(false)} />
+        <div className="pop-scrim fixed inset-0 z-[95] bg-[#070d1d]/25" aria-hidden onMouseDown={() => setOpen(false)} />
         <div
           ref={panelRef}
           role="dialog"

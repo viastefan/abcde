@@ -177,7 +177,7 @@ export function SignaturePad({ onSave, busy }: { onSave: (dataUrl: string) => vo
       ctx.lineWidth = 2.2 * dpr;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.strokeStyle = "#111111";
+      ctx.strokeStyle = "#070d1d";
     }
   }, []);
 
@@ -1184,7 +1184,7 @@ export default function Clock({
             lng: activeSite.lng,
             label: activeSite.name,
             sub: activeSite.address || "Objekt",
-            color: atSite ? "#48463f" : "#1a1a17",
+            color: atSite ? "#48463f" : "#0a132a",
             href: osmPointUrl(activeSite.lat, activeSite.lng),
           },
         ]
@@ -1241,7 +1241,7 @@ export default function Clock({
               lng: preSite.lng,
               label: preSite.name,
               sub: preSite.address || "Objekt",
-              color: "#1a1a17",
+              color: "#0a132a",
               href: osmPointUrl(preSite.lat, preSite.lng),
             },
           ]

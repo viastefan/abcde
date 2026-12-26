@@ -78,15 +78,15 @@ const CALM_STYLES = [
 
 /** Dunkle Karte für den Darkmode: tiefe, ruhige Flächen, helle Namen. */
 const NIGHT_STYLES = [
-  { elementType: "geometry", stylers: [{ color: "#0e0e0c" }] },
+  { elementType: "geometry", stylers: [{ color: "#070d1d" }] },
   { elementType: "labels.text.fill", stylers: [{ color: "#9aa0ab" }] },
-  { elementType: "labels.text.stroke", stylers: [{ color: "#1a1a17" }] },
+  { elementType: "labels.text.stroke", stylers: [{ color: "#0a132a" }] },
   { featureType: "poi", stylers: [{ visibility: "off" }] },
   { featureType: "transit", stylers: [{ visibility: "off" }] },
   { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
-  { featureType: "road", elementType: "geometry", stylers: [{ color: "#2b2f38" }] },
-  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#363b46" }] },
-  { featureType: "water", elementType: "geometry", stylers: [{ color: "#060505" }] },
+  { featureType: "road", elementType: "geometry", stylers: [{ color: "#142754" }] },
+  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#193169" }] },
+  { featureType: "water", elementType: "geometry", stylers: [{ color: "#070d1d" }] },
 ];
 
 /** Objekte ohne genaue Adresse haben 0/0 (lib/sitelink): kein Punkt, und ganz ohne Punkt keine Karte. */
@@ -144,7 +144,7 @@ function MapView({
         // Eigene runde Glas-Tasten statt der Google-Bedienelemente.
         zoomControl: false,
         styles: document.documentElement.classList.contains("dark") ? NIGHT_STYLES : CALM_STYLES,
-        backgroundColor: document.documentElement.classList.contains("dark") ? "#060505" : "#f0f0f3",
+        backgroundColor: document.documentElement.classList.contains("dark") ? "#070d1d" : "#f0f0f3",
         // Zwei Finger zoomen und schieben, ein Finger scrollt die Seite weiter.
         gestureHandling: "cooperative",
         clickableIcons: false,
@@ -161,7 +161,7 @@ function MapView({
           title: m.label,
           icon: m.live
             ? { url: liveIcon(), scaledSize: { width: 34, height: 34 } }
-            : { url: pinIcon(m.color || "#1a1a17"), scaledSize: { width: 30, height: 38 } },
+            : { url: pinIcon(m.color || "#0a132a"), scaledSize: { width: 30, height: 38 } },
         });
         bounds.extend({ lat: m.lat, lng: m.lng });
         marker.addListener("click", () => {
