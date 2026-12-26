@@ -184,6 +184,8 @@ struct TodayContainer: View {
         return first + Text(" " + parts[1]).font(.pt(18, .medium)).foregroundStyle(Palette.soft)
     }
 
+    private var placeShown: Bool { onPlace != nil && !state.sites.isEmpty && !idleCardShown && !(entries.isEmpty && state.activeShift == nil && endedToday && !again) }
+
     private var doneCard: some View {
         let list = todayDone
         let total = Int((list.reduce(0) { $0 + $1.netMs() } / 60_000).rounded())
@@ -226,6 +228,7 @@ struct TodayContainer: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)) }
             if !list.isEmpty {
+                VStack(alignment: .leading, spacing: 12) {
                 Button { Haptics.tap(); state.homeRoute = .hours } label: {
                     // Je Objekt eine Zeile mit Bild, Name und Dauer in einer ruhigen Fläche, rechts der Pfeil zum
                     // Stundenzettel (Stefan, 26.12.2026, 06:58: „das hier alles besser darstellen").
@@ -241,12 +244,25 @@ struct TodayContainer: View {
                             }
                         }
                     }
-                    .padding(.horizontal, 14).padding(.vertical, 14)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle())
+                // „Ort ändern" gehört zu den Objekten und steht als Taste direkt darunter (Stefan, 26.12.2026, 07:59).
+                if placeShown, let onPlace {
+                    Button { Haptics.tap(); onPlace() } label: {
+                        HStack(spacing: 7) {
+                            Image(systemName: "mappin.and.ellipse").font(.mark(14, .semibold))
+                            Text(T("Ort ändern")).font(.pt(15, .semibold))
+                        }
+                        .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity).frame(height: 40)
+                        .background(Palette.key, in: Capsule()).contentShape(Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                }
+                }
+                .padding(14)
+                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             }
             if let e = after { nextTile(e) }
             let counts = countTiles
@@ -533,7 +549,7 @@ struct TodayContainer: View {
             // Zeigt eine Ruhe-Karte die Taste schon unter ihrem Start, steht sie hier nicht doppelt.
             // Nach einer fertigen Schicht genügt EINE Taste (Stefan, 26.12.2026): „Noch eine Schicht starten" öffnet die
             // Karte, und dort steht „Woanders starten" direkt unter dem Start. Die Wahl des Objekts bleibt also erreichbar.
-            if let onPlace, !state.sites.isEmpty, !idleCardShown, !(entries.isEmpty && state.activeShift == nil && endedToday && !again) {
+            if let onPlace, placeShown, !(allDone && !todayDone.isEmpty) {
                 Button { Haptics.tap(); onPlace() } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "mappin.and.ellipse").font(.mark(15, .bold))

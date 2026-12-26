@@ -426,13 +426,19 @@ struct TasksCard: View {
                 if visible {
                     VStack(alignment: .leading, spacing: 4) {
                         // Die Zahl der offenen Aufgaben steht live daneben, wie bei „Objekte" (Stefan, 26.12.2026, 07:51).
-                        HStack {
-                            Text(T("Aufgaben")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
-                            if !open.isEmpty {
-                                Text("\(open.count)").font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.faint)
-                                    .contentTransition(.numericText())
+                        // Ein Tipp auf Überschrift oder Zahl öffnet alle Aufgaben (07:58).
+                        NavigationLink { TasksView(embedded: true) } label: {
+                            HStack {
+                                Text(T("Aufgaben")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                                if !open.isEmpty {
+                                    Text("\(open.count)").font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.faint)
+                                        .contentTransition(.numericText())
+                                }
                             }
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(PressStyle())
+                        .accessibilityHint(T("Alle Aufgaben"))
                         if open.isEmpty && !due.isEmpty {
                             Text(T("Alles erledigt.")).font(Typo.body).foregroundStyle(Palette.soft)
                         }

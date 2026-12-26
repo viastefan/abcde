@@ -47,8 +47,8 @@ struct QuickAccessStrip: View {
                                     // Überall dieselbe Schriftgröße (Stefan, 26.12.2026, 07:53).
                                     HStack(spacing: 8) {
                                         Image(e.1).resizable().scaledToFit().frame(width: 20, height: 20)
-                                        Text(e.2).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                                        Spacer(minLength: 0)
+                                        Text(e.2).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.9)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
                                     }
                                     .padding(.horizontal, 12).frame(minHeight: 48)
                                     .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
