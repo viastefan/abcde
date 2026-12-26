@@ -22,9 +22,9 @@ export function GoogleMapsMark({ size = 18 }: { size?: number }) {
       </defs>
       <g clipPath="url(#gm-pin)">
         <polygon points="12,9.1 4,0 24,0 24,6" fill="#EA4335" />
-        <polygon points="12,9.1 4,0 0,0 0,14" fill="#4285F4" />
-        <polygon points="12,9.1 0,14 0,24 8,24" fill="#1970e2" />
-        <polygon points="12,9.1 8,24 24,24 24,6" fill="#10478e" />
+        <polygon points="12,9.1 4,0 0,0 0,14" fill="#506983" />
+        <polygon points="12,9.1 0,14 0,24 8,24" fill="#5279a9" />
+        <polygon points="12,9.1 8,24 24,24 24,6" fill="#334c6b" />
       </g>
       <circle cx="12" cy="9.1" r="2.9" fill="#fff" />
     </svg>

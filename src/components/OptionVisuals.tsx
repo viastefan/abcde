@@ -109,7 +109,7 @@ export function LangFlag({ lang, size = 36 }: { lang: string; size?: number }) {
       <>
         <rect width="36" height="12" fill="#0b152e" />
         <rect y="12" width="36" height="12" fill="#DD2B1F" />
-        <rect y="24" width="36" height="12" fill="#5eb7ff" />
+        <rect y="24" width="36" height="12" fill="#58728f" />
       </>
     );
   } else if (lang === "pl") {

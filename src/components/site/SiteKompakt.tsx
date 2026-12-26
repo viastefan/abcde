@@ -132,7 +132,7 @@ function UmzugBild() {
         else if (u < p.a + p.b) {
           const e = ease((u - p.a) / p.b);
           const mx = (p.cx + p.tx) / 2, my = (p.cy + p.ty) / 2 + (p.ty < p.cy ? -40 : 40) * (p.k % 2 ? 1 : -1);
-          [x, y] = bez(p.cx, p.cy, mx, my, p.tx, p.ty, e); al = 0.95 - e * 0.4; col = "#0e4081";
+          [x, y] = bez(p.cx, p.cy, mx, my, p.tx, p.ty, e); al = 0.95 - e * 0.4; col = "#2e4561";
         } else continue;
         ctx!.globalAlpha = al; ctx!.fillStyle = col; ctx!.beginPath(); ctx!.arc(x, y, p.r, 0, 6.2832); ctx!.fill();
       }

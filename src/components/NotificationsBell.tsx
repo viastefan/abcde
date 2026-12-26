@@ -20,30 +20,30 @@ function timeLabel(iso: string): string {
 const KIND_COLOR: Partial<Record<NotificationKind, string>> = {
   "chat.report": "#0a132a",
   "chat.message": "#0a132a",
-  "material.request": "#615f56",
-  "material.status": "#615f56",
+  "material.request": "#56627b",
+  "material.status": "#56627b",
   "incident.new": "#0a132a",
-  "incident.status": "#615f56",
+  "incident.status": "#56627b",
   "cover.assigned": "#0a132a",
   "form.submitted": "#0a132a",
   assignment: "#0a132a",
   "task.done": "#48463f",
   "wage.paid": "#48463f",
   "wage.change": "#0a132a",
-  "time.decision": "#615f56",
+  "time.decision": "#56627b",
   inspection: "#4e4337",
-  "absence.request": "#615f56",
-  "absence.decision": "#615f56",
+  "absence.request": "#56627b",
+  "absence.decision": "#56627b",
   "swap.request": "#0a132a",
   "swap.decision": "#0a132a",
   report: "#0a132a",
   invite: "#0a132a",
-  "geo.flag": "#615f56",
-  "correction.request": "#615f56",
-  "correction.decision": "#615f56",
+  "geo.flag": "#56627b",
+  "correction.request": "#56627b",
+  "correction.decision": "#56627b",
   "room.done": "#737066",
   "service.due": "#48463f",
-  "device.due": "#615f56",
+  "device.due": "#56627b",
 };
 
 /**
@@ -199,7 +199,7 @@ export default function NotificationsBell({
                   >
                     <span
                       className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: KIND_COLOR[n.kind] || "#615f56" }}
+                      style={{ backgroundColor: KIND_COLOR[n.kind] || "#56627b" }}
                       aria-hidden
                     />
                     <span className="min-w-0 flex-1">

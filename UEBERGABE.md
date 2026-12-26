@@ -231,3 +231,22 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Akzent Hellblau `#7ac2ff`-Bereich, sehr helle Flächen sandfarben, Schrift/Dunkelmodus Marine. Umgefärbt mit `/home/claude/gelb/quell3.py` (nur Sandbox). Logo als Blau-Verlauf unter neuem Namen `public/brand/stundello-s-blau.png` (neuer Name, weil das alte Bild auf Handys im Cache blieb).
 - Mobil: alle `.site-btn` volle Breite, Pfeil-Link daneben als zweite volle Zeile. Hilfe-Startseite (`.dn-home`) neu gestaltet. Tarif „Free": leere Zeile mobil weg. Team-Karten auf /unternehmen als weiße Karten. /demo-start: nur das leuchtende S, kein Ringtext.
 - Offen aus Stefans Bildern (26.12., ~05:00): /ki oben verschwommener Leerbereich unter der Kugel; /unternehmen „Unsere Reise" Einrückung, DACH-Hinweis überlappt Karte; /marktplatz Profil-Karte; /wechsel Import-Demo (Knopf, verschwommener Hinweis, Screenshot-Grafik); /funktionen Foto-Kacheln und Kennzahlen; /gebaeudereinigung großer Leerraum über H1; /nachweis Kopf; Startseite Aufgabenliste (durchgestrichen markiert); Blog-Kopf.
+
+## 26.12.2026, 05:40 – Hellblau-Stand live (v441); Symbole neu (lokal)
+
+- v441 live: Hellblau, Sand, Marine. Danach lokal: App-Symbol, alle Favicons (`public/icons/*`, `public/favicon*`), Manifest-Symbole als hellblaue Fläche mit weißem S; Social-Bilder `og-image.png`/`og-stundello.png` auf Blau umgefärbt; Versionsanhang `?v=85`. Erzeugt per Skript in der Sandbox (PIL), Vorlage `public/brand/stundello-s-blau.png`.
+- Nicht angefasst: `mail-logo*.png`, native App-Symbole (iOS/Android/Desktop), `icons3d`.
+
+## 26.12.2026, 06:05 – lokal, noch nicht live
+
+- Überschriften (h1/h2) sitewide: Gewicht 470, Laufweite −0.038em, Zeilenhöhe 1.13 (Vorbild: die wechselnde Zeile oben auf /ki); h2 mobil 28px. Kopfzeile Gewicht 520. Grau in Überschriften/Text jetzt Blaugrau (`--sx-soft: #8a99b4`, `#56627b`).
+- Anmeldung und Fuß ohne Verlauf (flache Flächen). Instagram klein am Fußende unter dem Kleingedruckten.
+- Symbole: Sandfläche mit hellblauem S (statt blaue Fläche mit weißem S), `?v=86`.
+- Offen: „So arbeitet Nello"-Karten auf /ki neu animieren (Stefan: veraltet); Gewährleistung auf der Website erwähnen – Text erst nach Stefans Angabe, was zugesagt wird (nichts erfinden); dazu die Liste von 05:20.
+
+## 26.12.2026, 07:00 – Akzent Graublau (lokal, noch nicht live)
+
+- Stefan: statt Hellblau das gedeckte Graublau `#5d7a98`; Sand und Marine bleiben. Umgefärbt mit `/home/claude/gelb/quell4.py` (nur Sandbox). Schrift auf Graublau immer weiß (Sammelregel am Ende von `site-head.css`).
+- Logo `public/brand/stundello-s-grau.png` (Graublau-Verlauf), Symbole: Sandfläche mit graublauem S, `?v=87`.
+- „Leistungen je Objekt" ab 980px zweispaltig und bündig. Kopfzeile überall gleich. Anmeldefelder: weißer Grund, feiner Rand, Fokus als ganzer Rahmen (vorher nur Linien oben/unten).
+- Lohn- und Ultra-Karte mit wanderndem Verlauf; Buttons 44px hoch.

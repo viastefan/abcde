@@ -114,7 +114,6 @@ export async function SiteFooter() {
           </p>
           <NewsletterForm className="mt-8" />
           <StoreBadges className="site-foot-stores" />
-          <Bewertungen className="foot-rev" insta />
         </div>
         <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4">
           {SITE_FOOTER_COLS.map((col) => (
@@ -146,6 +145,7 @@ export async function SiteFooter() {
         </div>
       </div>
       <p className="site-foot-fine">{t("site.footer.fine")}</p>
+      <Bewertungen className="foot-rev foot-rev-klein" insta />
      </div>
     </footer>
     </>
