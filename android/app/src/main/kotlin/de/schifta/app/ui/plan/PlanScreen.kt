@@ -74,6 +74,9 @@ import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
+/** Zeitraum für Monat und Woche: ab einer Woche vor dem Ersten, 50 Tage (die Schnittstelle erlaubt 62). */
+internal fun planMonth(day: LocalDate): Pair<String, String> = day.withDayOfMonth(1).minusDays(7).let { Fmt.dayKey(it) to Fmt.dayKey(it.plusDays(50)) }
+
 private enum class Look(val label: Int) { LIST(R.string.plan_list), WEEK(R.string.plan_week), MONTH(R.string.plan_month) }
 
 /**
@@ -100,11 +103,15 @@ fun PlanScreen(vm: MainViewModel, isLead: Boolean = false, plus: (@Composable ()
     }
 
     var who by rememberSaveable { mutableStateOf<String?>(null) }
-    var team by remember { mutableStateOf<List<TeamPlanMember>>(emptyList()) }
     val overview by vm.overview.data.collectAsStateWithLifecycle()
     val own by vm.schedule.data.collectAsStateWithLifecycle()
-    val from = if (look == Look.LIST) today else day.withDayOfMonth(1).minusDays(7)
-    if (isLead) LaunchedEffect(from, own) { vm.teamPlan(Fmt.dayKey(from), Fmt.dayKey(from.plusDays(if (look == Look.LIST) 60 else 50)))?.let { team = it } }
+    val (from, to) = if (look == Look.LIST) Fmt.dayKey(today) to Fmt.dayKey(today.plusDays(60)) else planMonth(day)
+    // Schon geladen (beim Start von „Heute"): das Team steht sofort da, statt erst nur der eigene Plan.
+    var team by remember { mutableStateOf(if (isLead) vm.keptTeamPlan(from, to).orEmpty() else emptyList()) }
+    if (isLead) LaunchedEffect(from, own) {
+        vm.keptTeamPlan(from, to)?.let { team = it }
+        vm.teamPlan(from, to)?.let { team = it }
+    }
     val photos = overview?.members.orEmpty().associate { it.email.lowercase() to it.avatarUrl }
     val shownTeam = if (who == null) team else team.filter { it.email.equals(who, ignoreCase = true) }
 

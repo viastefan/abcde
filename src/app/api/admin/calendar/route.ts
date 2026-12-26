@@ -65,9 +65,10 @@ export async function GET(req: Request) {
     ...memberUsers.map((m) => ({ name: m.name, email: m.email, role: m.role })),
   ];
 
-  const members = [];
-  for (const u of people) {
-    const entries = (await entriesAt(company.id, u.email))
+  // Alle Kräfte zugleich lesen: nacheinander dauerte der Plan bei jeder weiteren Person länger.
+  const members = await Promise.all(people.map(async (u) => {
+    const [plan, worked] = await Promise.all([entriesAt(company.id, u.email), shiftsAt(company.id, u.email)]);
+    const entries = plan
       .filter((e) => e.date >= from && e.date <= to)
       .sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`))
       .map((e) => ({
@@ -83,7 +84,7 @@ export async function GET(req: Request) {
         seriesId: e.seriesId,
         demandId: e.demandId,
       }));
-    const shifts = (await shiftsAt(company.id, u.email))
+    const shifts = worked
       .filter((s) => {
         const key = dateStr(new Date(s.startAt));
         return key >= from && key <= to;
@@ -97,8 +98,8 @@ export async function GET(req: Request) {
         status: s.status,
         label: s.label,
       }));
-    members.push({ name: u.name, email: u.email, role: u.role, entries, shifts });
-  }
+    return { name: u.name, email: u.email, role: u.role, entries, shifts };
+  }));
   members.sort((a, b) => a.name.localeCompare(b.name));
   return NextResponse.json({
     from,

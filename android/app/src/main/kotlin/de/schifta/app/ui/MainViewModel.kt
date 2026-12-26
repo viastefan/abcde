@@ -143,7 +143,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Standort im Einsatz für die Leitung; leer, wenn niemand läuft oder der Abruf scheitert. */
     /** null: gerade nicht erreichbar, dann bleibt stehen, was da war. */
-    suspend fun teamPlan(from: String, to: String): List<de.schifta.app.core.TeamPlanMember>? = runCatching { api.teamPlan(from, to) }.getOrNull()
+    suspend fun teamPlan(from: String, to: String): List<de.schifta.app.core.TeamPlanMember>? {
+        val kept = keptPlans
+        // Nach einem Abmelden gehört die Antwort noch zum alten Konto: dann landet sie in der alten, verworfenen Ablage.
+        return runCatching { api.teamPlan(from, to) }.getOrNull()?.also { kept["$from/$to"] = it }
+    }
+
+    /** Zuletzt geladener Team-Plan, damit der Plan sofort das ganze Team zeigt. */
+    private var keptPlans = java.util.concurrent.ConcurrentHashMap<String, List<de.schifta.app.core.TeamPlanMember>>()
+    fun keptTeamPlan(from: String, to: String): List<de.schifta.app.core.TeamPlanMember>? = keptPlans["$from/$to"]
 
     suspend fun adminLive(): List<de.schifta.app.core.LiveRow> = runCatching { api.adminLive().live }.getOrDefault(emptyList())
 
@@ -352,6 +360,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (_session.value is SessionState.SignedOut) return
         container.session.clear()
         cache.clear()
+        keptPlans = java.util.concurrent.ConcurrentHashMap()
         container.images.clear()
         clearWeb()
         settings.clearAccount()
@@ -435,6 +444,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return try {
             login()
             cache.clear()
+            keptPlans = java.util.concurrent.ConcurrentHashMap()
             createResources()
             settings.demo = demo
             val profile = api.profile()
@@ -487,7 +497,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         tasks.refresh()
         inbox.refresh()
         chats.refresh()
-        if (isLead) overview.refresh()
+        if (isLead) {
+            overview.refresh()
+            val (from, to) = de.schifta.app.ui.plan.planMonth(Fmt.today())
+            viewModelScope.launch { teamPlan(from, to) }
+        }
     }
 
     // ── Schicht ─────────────────────────────────────────────────────────
