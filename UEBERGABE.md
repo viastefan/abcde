@@ -6,15 +6,16 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
 ## 27.12.2026, 00:50, Website im neuen Hellblau: NICHT auf main, wartet auf Stefans Ja
+- Stahlblau ist auf der ganzen Website durch das Hellblau der App ersetzt (`scripts/web-hellblau.py`), auch in Logo, Browser-Symbolen, Mail-Logo, Vorschaubild, App-Ansichten und Filmen. Verläufe und fünf Muster in `styles/hellblau.css`, Umschalter aus Glas.
+- Nello-Kugel im Web ist jetzt durchsichtiges Glas (`lib/orb.ts`, `Iris.tsx`). iPhone und Android müssen die Rechnung noch übernehmen.
+- Neue Dateien: `styles/hellblau.css`, `public/muster/`, `scripts/muster.py`, `scripts/logo/vorschaubild.html`.
+- Live erst mit `bash scripts/live.sh`, wenn Stefan „live" sagt (ein Build).
 
 ## 27.12.2026, 00:35: Hellblau überall, neues App-Symbol, schneller Start (live, sw v494)
 - Website, Web-App, iPhone, Android, Mac: ein Blau `#4B9BF0`. Skripte: `web-hellblau.py`, `hellblau-bilder.py`; `web-stahlblau.py`, `stahlblau-apps.py` und `logo-stahlblau.py` sind gelöscht, NICHT zurückholen.
 - App-Symbol „Aurora Eis" über `app-symbol.py`. Startbildschirm ohne künstliche Wartezeit (vorher 1,6 s iPhone, 1,5 s Web).
 - Rechtstext beim Anmelden ist ein Absatz (`LegalNote` iPhone/Android, `RechtsText` in AuthForm.tsx). `Avatar` auf dem iPhone holt den Zustand aus `AppState.current` statt aus der Umgebung (Absturz auf der Karte beim Kameraflug).
 - Android-Icon liegt nur in xxxhdpi vor (skaliert). Rosa bleibt nur in den zwei Bento-Kästen auf `/reinigung`.
-
-- Stahlblau ist auf der ganzen Website durch das Hellblau der App ersetzt (`scripts/web-hellblau.py`), auch in Logo, Browser-Symbolen, Mail-Logo, Vorschaubild, App-Ansichten und Filmen. Verläufe und fünf Muster in `styles/hellblau.css`, Umschalter aus Glas.
-- Nello-Kugel im Web ist jetzt durchsichtiges Glas (`lib/orb.ts`, `Iris.tsx`). iPhone und Android müssen die Rechnung noch übernehmen.
 
 ## 26.12.2026, 23:25, Website: NICHT auf main, wartet auf Stefans Ja
 
