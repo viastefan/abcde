@@ -20,9 +20,10 @@ const RAND = 2;
 const FORMAT = 483 / 560;
 /** Von kalt nach heiß. Hell bleibt das S grün (nie weiß auf Weiß), dunkel darf die Spitze weiß glühen. */
 // 25.12.2026, 18:08 (Stefan: „Lade-Logo auch im neuen Farbton"): das helle Mint des Neustart-Schilds statt Smaragd.
-// 26.12.2026 (Stefan: „statt Hellblau überall #5d7a98, gedecktes Graublau"): tiefes Graublau über den Markenton bis Sand.
-const HELL = ["#3b4d60", "#5d7a98", "#8aa2bb", "#c3d1df", "#fbf7f1"];
-const DUNKEL = ["#4a637e", "#8aa2bb", "#c3d1df", "#fbf7f1", "#ffffff"];
+// 26.12.2026, 06:38 (Stefan: „das Logo ist zu grau und nicht das Blau von uns"): Das Zeichen bleibt im Markenblau,
+// auch wenn Tasten und Flächen der App das gedeckte Graublau #5d7a98 tragen.
+const HELL = ["#1252a5", "#70bfff", "#7ac3ff", "#84c8ff", "#f7f0e6"];
+const DUNKEL = ["#1252a5", "#7ac3ff", "#84c8ff", "#f7f0e6", "#ffffff"];
 
 export default function ShaderLogo({ size = 96, className = "" }: { size?: number; className?: string }) {
   const [bild, setBild] = useState<HTMLImageElement | null>(null);
