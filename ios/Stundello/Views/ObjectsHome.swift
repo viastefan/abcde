@@ -101,7 +101,7 @@ struct HomeObjectsSection: View {
     private var workerList: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
             header(count: state.sites.count)
-            // Bildkacheln, immer zwei nebeneinander, Name und Adresse stehen im Bild (Stefan, 26.12.2026, 08:31).
+            // Bildkacheln, immer zwei nebeneinander.
             // Bleibt eine übrig, geht sie über die ganze Breite, so entsteht nie eine Lücke.
             let list = showAll ? state.sites : Array(state.sites.prefix(max(limit, 4)))
             VStack(spacing: 8) {
@@ -110,6 +110,8 @@ struct HomeObjectsSection: View {
                         photoTile(list[i])
                         if i + 1 < list.count { photoTile(list[i + 1]) }
                     }
+                    // Beide Karten einer Reihe sind gleich hoch, auch wenn eine keine Adresse hat.
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
             if state.sites.count > max(limit, 4) {
@@ -128,22 +130,24 @@ struct HomeObjectsSection: View {
         NavigationLink {
             ObjectDetailView(row: ObjectRow(id: site.id, name: site.name, city: site.city, address: site.addressLine))
         } label: {
-            Color.clear.frame(maxWidth: .infinity).frame(height: 148)
-                .overlay { PlaceImage(name: site.name, imageUrl: SiteIconStore.shared.photos[site.name.lowercased()], coordinate: site.spot, address: site.addressLine).id(site.id) }
-                .overlay {
-                    // Dunkelblau von unten, damit die weiße Schrift auf jedem Bild lesbar bleibt.
-                    LinearGradient(stops: [.init(color: Color(hex: 0x0A132A).opacity(0), location: 0.25), .init(color: Color(hex: 0x0A132A).opacity(0.62), location: 0.62),
-                                           .init(color: Color(hex: 0x0A132A).opacity(0.86), location: 1)], startPoint: .top, endPoint: .bottom)
-                }
-                .overlay(alignment: .bottomLeading) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(site.name).font(.pt(15, .semibold)).tracking(-0.2).foregroundStyle(.white).lineLimit(1)
-                        if let line = site.addressLine { Text(line).font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.86)).lineLimit(2).multilineTextAlignment(.leading) }
+            // Weiße Karte, das Foto sauber darin, die Schrift darunter statt auf einem dunklen Verlauf (Stefan, 26.12.2026, 22:37: „moderner").
+            VStack(alignment: .leading, spacing: 0) {
+                Color.clear.frame(maxWidth: .infinity).frame(height: 112)
+                    .overlay { PlaceImage(name: site.name, imageUrl: SiteIconStore.shared.photos[site.name.lowercased()], coordinate: site.spot, address: site.addressLine).id(site.id) }
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(site.name).font(.pt(15, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1)
+                    if let a = site.addressParts {
+                        Text(a.street).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                        if !a.town.isEmpty { Text(a.town).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
                     }
-                    .padding(.horizontal, 13).padding(.bottom, 12)
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .padding(.horizontal, 8).padding(.top, 10).padding(.bottom, 8)
+            }
+            .padding(6)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .cardGround(24)
+            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
         .buttonStyle(PressStyle())
         .accessibilityElement(children: .ignore)

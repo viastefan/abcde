@@ -502,7 +502,6 @@ private struct TrophySheet: View {
 struct PointsChip: View {
     @EnvironmentObject private var state: AppState
     @State private var me: GameMe?
-    @State private var filled = false
 
     var body: some View {
         if me?.enabled != false {
@@ -517,28 +516,25 @@ struct PointsChip: View {
         }
     }
 
+    /// Die Zahl groß, darunter die Stufe und was bis zur nächsten fehlt, rechts der Pokal in die Karte geprägt.
+    /// Ohne Balken und ohne Farbe (Stefan, 26.12.2026, 22:38: „viel geiler, Linie raus").
     private var card: some View {
         let lv = me?.level
-        let part = CGFloat(min(1, max(0, lv?.progress ?? 0)))
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("\(me?.available ?? me?.balance ?? 0)").font(.pt(28, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
-                Spacer(minLength: 0)
-                if let n = lv?.name { Text(n).font(.pt(15, .semibold)).foregroundStyle(PageTone.points) }
-            }
-            if let next = lv?.nextName {
-                GeometryReader { g in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Palette.fill)
-                        Capsule().fill(LinearGradient(colors: [PageTone.points.opacity(0.55), PageTone.points], startPoint: .leading, endPoint: .trailing))
-                            .frame(width: filled ? max(8, g.size.width * part) : 8)
-                    }
+        let points = me?.available ?? me?.balance ?? 0
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(points, format: .number).font(.pt(46, .heavy)).tracking(-1.6).foregroundStyle(Palette.ink)
+                    .contentTransition(.numericText(value: Double(points))).lineLimit(1).minimumScaleFactor(0.6)
+                if let n = lv?.name { Text(n).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1) }
+                if let next = lv?.nextName {
+                    Text(T("Noch %d Punkte bis %@", lv?.toGo ?? 0, next)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85).padding(.top, 1)
                 }
-                .frame(height: 8)
-                .onAppear { withAnimation(.easeOut(duration: 0.9).delay(0.15)) { filled = true } }
-                Text(T("Noch %d Punkte bis %@", lv?.toGo ?? 0, next)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
             }
+            Spacer(minLength: 0)
+            SunkIcon(name: "pokal", size: 84)
         }
+        .animation(.schifta, value: points)
+        .padding(.horizontal, 4)
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardGround(22)

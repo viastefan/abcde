@@ -400,7 +400,9 @@ struct DayWagesCard: View {
     }
 
     private func row(_ r: DayRow) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        // Vorschau auf „Heute": nur wer, wo und was es kostet (Stefan, 26.12.2026, 22:44: „weniger Inhalt"). Uhrzeit und Dauer kommen beim Antippen.
+        let short = home && open != r.id
+        return VStack(alignment: .leading, spacing: 12) {
             Button { Haptics.tap(); withAnimation(.schifta) { open = open == r.id ? "" : r.id } } label: {
                 // Zwei klare Zeilen (Stefan, 26.12.2026, 20:18: „cleaner"): Name und Zeit, darunter das Objekt ganz ausgeschrieben; rechts Geld
                 // und Dauer. Die Tageslinie steht erst nach dem Antippen da.
@@ -408,8 +410,8 @@ struct DayWagesCard: View {
                     Avatar(name: r.name, size: 44, email: r.email).background { if r.status != "done" { LiveHalo(size: 44) } }
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(alignment: .firstTextBaseline, spacing: 7) {
-                            Text(r.name.components(separatedBy: " ").first ?? r.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).layoutPriority(1)
-                            Text(Fmt.time(iso: r.startAt) + " – " + (r.endAt == nil ? T("jetzt") : Fmt.time(iso: r.endAt))).font(.pt(14, .medium)).foregroundStyle(r.endAt == nil ? Palette.link : Palette.soft).fixedSize()
+                            Text(short ? r.name : r.name.components(separatedBy: " ").first ?? r.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).layoutPriority(1)
+                            if !short { Text(Fmt.time(iso: r.startAt) + " – " + (r.endAt == nil ? T("jetzt") : Fmt.time(iso: r.endAt))).font(.pt(14, .medium)).foregroundStyle(r.endAt == nil ? Palette.link : Palette.soft).minimumScaleFactor(0.85) }
                         }
                         if let l = r.label, !l.isEmpty { Text(l).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
                     }
@@ -417,7 +419,7 @@ struct DayWagesCard: View {
                     Spacer(minLength: 6)
                     VStack(alignment: .trailing, spacing: 1) {
                         Text(r.wage.map { Fmt.euro($0) } ?? Fmt.duration(ms: Double(r.minutes) * 60_000)).font(.pt(17, .semibold)).tracking(-0.4).foregroundStyle(Palette.ink)
-                        if r.wage != nil { Text(Fmt.duration(ms: Double(r.minutes + (r.goodwill?.minutes ?? 0)) * 60_000)).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
+                        if r.wage != nil, !short { Text(Fmt.duration(ms: Double(r.minutes + (r.goodwill?.minutes ?? 0)) * 60_000)).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
                     }
                     .lineLimit(1).fixedSize()
                 }
