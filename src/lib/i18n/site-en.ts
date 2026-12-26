@@ -161,7 +161,7 @@ export const SITE_EN: Dict = {
   "site.preise.yearly": "Yearly",
   "site.preise.free2": "{n} months free",
     "site.preise.monthLine": "per employee a month, at least {m}.",
-    "site.preise.setup": "One-time setup {p}",
+    "site.preise.setup": "Setup €0, one-time guarantee {p}",
   "site.preise.yearLine": "per employee a month, billed yearly. At least {m} a year.",
   "site.bk.label": "Book a call",
   "site.bk.back": "Back",
@@ -783,7 +783,7 @@ export const SITE_EN: Dict = {
   "site.preise.heroText":
     "Start for free, no demo call needed. Only people who work on jobs count. Owners, dispatchers and clients never do.",
   "site.preise.tableH2": "What you pay each month.",
-  "site.preise.tableText": "With 15 employees you pay {a} for Plus or {b} for Ultra. From employee no. {n} it gets cheaper. Setup is charged once.",
+  "site.preise.tableText": "With 15 employees you pay {a} for Plus or {b} for Ultra. From employee no. {n} it gets cheaper. Setup is €0, the guarantee is charged once.",
   "site.preise.betterH2": "Gets better every month.",
   "site.preise.betterText": "Updates and ongoing development are included in every plan. No surcharge, no new purchase.",
 

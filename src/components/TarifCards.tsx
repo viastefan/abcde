@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useState } from "react";
 import ChurnAsk, { type ChurnValue } from "./ChurnAsk";
 import { useT } from "@/lib/i18n/client";
-import { EINRICHTUNG_EUR, NEUSTART, TARIFE, euro, jahresProMonat, neustartFuer, proKopf, tarifIdOf, ultraRabattFuer, type TarifId } from "@/lib/tarif";
+import { GARANTIE_EUR, NEUSTART, TARIFE, euro, jahresProMonat, neustartFuer, proKopf, tarifIdOf, ultraRabattFuer, type TarifId } from "@/lib/tarif";
 
 type Stand = { tarif: TarifId; isOwner: boolean; ultraJemals?: boolean; ultraRabattProzent?: number };
 
@@ -176,7 +176,7 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
                   <span>{t("tarif.neustart", { date: new Date(`${NEUSTART.bis}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "long" }) })}</span>
                 </p>
               )}
-              {id !== "free" && aktuell === "free" && <p className="tc2-satz relative">{t("tarif.setup", { p: euro(EINRICHTUNG_EUR[id]) })}</p>}
+              {id !== "free" && aktuell === "free" && <p className="tc2-satz relative">{t("tarif.setup", { p: euro(GARANTIE_EUR) })}</p>}
               <ul className="tc2-list relative">
                 {TARIFE[id].features.slice(0, 4).map((p, fi) => (
                   <li key={p}>

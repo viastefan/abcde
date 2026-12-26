@@ -4,7 +4,7 @@ import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
 import FaqListe from "@/components/site/FaqListe";
-import { EINRICHTUNG_EUR, STAFFEL_AB, einstieg, euro, monatspreis, proKopf } from "@/lib/tarif";
+import { GARANTIE_EUR, GARANTIE_MONATE, STAFFEL_AB, einstieg, euro, monatspreis, proKopf } from "@/lib/tarif";
 import { SITE_URL } from "@/lib/siteurl";
 
 
@@ -53,7 +53,7 @@ const groups: FaqGroup[] = [
     items: [
       {
         q: "Was kostet Stundello?",
-        a: `Der Start ist kostenlos. Plus kostet ${euro(proKopf("team") ?? 0)} je Mitarbeiter im Monat, Ultra ${euro(proKopf("ultra") ?? 0)}. Der Mindestpreis liegt bei ${euro(einstieg("team"))} bzw. ${euro(einstieg("ultra"))}, ab dem ${STAFFEL_AB}. Mitarbeiter wird es günstiger. Dazu kommt einmalig die Einrichtung: ${euro(EINRICHTUNG_EUR.team)} bzw. ${euro(EINRICHTUNG_EUR.ultra)}. Bei 15 Mitarbeitern sind das ${euro(monatspreis("team", 15))} oder ${euro(monatspreis("ultra", 15))} im Monat. Zahlst du jährlich, sind zwei Monate gratis. Alle Preise netto.`,
+        a: `Der Start ist kostenlos. Plus kostet ${euro(proKopf("team") ?? 0)} je Mitarbeiter im Monat, Ultra ${euro(proKopf("ultra") ?? 0)}. Der Mindestpreis liegt bei ${euro(einstieg("team"))} bzw. ${euro(einstieg("ultra"))}, ab dem ${STAFFEL_AB}. Mitarbeiter wird es günstiger. Die Einrichtung kostet 0 €. Dazu kommt einmalig die Garantie für ${GARANTIE_MONATE} Monate: ${euro(GARANTIE_EUR)}. Bei 15 Mitarbeitern sind das ${euro(monatspreis("team", 15))} oder ${euro(monatspreis("ultra", 15))} im Monat. Zahlst du jährlich, sind zwei Monate gratis. Alle Preise netto.`,
       },
       {
         q: "Wer zählt als Mitarbeiter?",

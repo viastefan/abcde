@@ -2153,7 +2153,7 @@ export const APP_DE: Dict = {
   "tarif.active": "Aktiv",
   "tarif.popular": "Beliebt",
   "tarif.perMonth": "je Mitarbeiter im Monat",
-  "tarif.setup": "Einrichtung einmalig {p}, wir übernehmen das für dich.",
+  "tarif.setup": "Einrichtung 0 €. Garantie einmalig {p} für 12 Monate.",
   "pr.ok": "Lückenlos geprüft",
   "pr.bad": "Hier stimmt etwas nicht",
   "pr.count": "{n} Einträge",

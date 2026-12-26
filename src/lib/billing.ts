@@ -15,7 +15,7 @@ import Stripe from "stripe";
 import { companyById, companyMembers } from "./company";
 import { updateJson } from "./store";
 import {
-  abrechenbareMitarbeiter, EINRICHTUNG_EUR, einstieg, inklusive, JAHR_BEZAHLTE_MONATE, monatspreis, proKopf, STAFFEL_AB, TARIFE, TEAM_STAFFEL_EUR,
+  abrechenbareMitarbeiter, einstieg, GARANTIE_EUR, GARANTIE_MONATE, inklusive, JAHR_BEZAHLTE_MONATE, monatspreis, proKopf, STAFFEL_AB, TARIFE, TEAM_STAFFEL_EUR,
   ULTRA_STAFFEL_EUR, NEUSTART, neustartFuer, ultraRabattFuer, type TarifId,
 } from "./tarif";
 import type { Company, StoredUser } from "./types";
@@ -70,7 +70,7 @@ async function couponFor(percent: number): Promise<string> {
 }
 
 /**
- * Neustarter-Code für die Kasse: ein Gutschein nur für das Ultra-Produkt (die Einrichtung bleibt voll),
+ * Neustarter-Code für die Kasse: ein Gutschein nur für das Ultra-Produkt (die Garantie bleibt voll),
  * einlösbar bis zum Stichtag. Wird beim ersten Ultra-Checkout einmal angelegt; scheitert das, läuft die
  * Kasse ohne Code-Feld weiter, statt den Kauf zu blockieren.
  */
@@ -130,8 +130,8 @@ export async function bookPlan(company: Company, tarif: Paid, interval: Interval
     mode: "subscription",
     customer,
     customer_update: { name: "auto", address: "auto" },
-    // Einrichtung nur beim ersten Abo dieser Firma.
-    line_items: [{ price, quantity }, ...(company.billing?.subscriptionId ? [] : [{ quantity: 1, price_data: { currency: "eur", unit_amount: cents(EINRICHTUNG_EUR[tarif]), tax_behavior: "exclusive" as const, product_data: { name: `Stundello ${TARIFE[tarif].name}: Einrichtung, einmalig` } } }])],
+    // Einrichtung kostet 0 €. Die Garantie kommt einmalig beim ersten Abo dieser Firma dazu, in beiden Tarifen gleich.
+    line_items: [{ price, quantity }, ...(company.billing?.subscriptionId ? [] : [{ quantity: 1, price_data: { currency: "eur", unit_amount: cents(GARANTIE_EUR), tax_behavior: "exclusive" as const, product_data: { name: `Stundello Garantie, ${GARANTIE_MONATE} Monate, einmalig` } } }])],
     ...(rabatt ? { discounts: [{ coupon: await couponFor(rabatt) }] } : code ? { allow_promotion_codes: true } : {}),
     billing_address_collection: "required",
     tax_id_collection: { enabled: true },

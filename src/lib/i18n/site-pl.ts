@@ -161,7 +161,7 @@ export const SITE_PL: Dict = {
   "site.preise.yearly": "Rocznie",
   "site.preise.free2": "{n} miesiące gratis",
     "site.preise.monthLine": "za pracownika miesięcznie, minimum {m}.",
-    "site.preise.setup": "Wdrożenie jednorazowo {p}",
+    "site.preise.setup": "Wdrożenie 0 €, gwarancja jednorazowo {p}",
   "site.preise.yearLine": "za pracownika miesięcznie, płatne rocznie. Minimum {m} rocznie.",
   "site.bk.label": "Umów rozmowę",
   "site.bk.back": "Wstecz",
@@ -783,7 +783,7 @@ export const SITE_PL: Dict = {
   "site.preise.heroText":
     "Zacznij za darmo, bez rozmowy demo. Liczy się tylko ten, kto pracuje przy zleceniach. Właściciele, dyspozytorzy i klienci nigdy.",
   "site.preise.tableH2": "Ile płacisz miesięcznie.",
-  "site.preise.tableText": "Przy 15 pracownikach płacisz {a} za Plus lub {b} za Ultra. Od {n}. pracownika jest taniej. Wdrożenie płacisz raz.",
+  "site.preise.tableText": "Przy 15 pracownikach płacisz {a} za Plus lub {b} za Ultra. Od {n}. pracownika jest taniej. Wdrożenie kosztuje 0 €, gwarancję płacisz raz.",
   "site.preise.betterH2": "Co miesiąc lepsza.",
   "site.preise.betterText": "Aktualizacje i rozwój są wliczone w każdy pakiet. Bez dopłat, bez ponownego zakupu.",
 

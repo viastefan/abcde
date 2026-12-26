@@ -2,14 +2,15 @@
  * Tarife (Stefan, 11.12.2026): Free + Plus (intern „team") + Ultra.
  *
  * PREIS JE MITARBEITER (Stefan, 15.12.2026, 20:17 und 20:20 Uhr): Plus 48 €
- * je Mitarbeiter und Monat plus 899 € Einrichtung einmalig; Ultra selbst
+ * je Mitarbeiter und Monat plus einmalig 899 € Garantie, Einrichtung 0 €; Ultra selbst
  * kalkuliert (gleiches Verhältnis). „Ab 148 / ab 699" gilt als Mindestpreis.
  * Netto, je Monat. DIES IST DIE EINZIGE PREIS-STELLE — Website,
  * Preis-Rechner, Vergleich, App-Tarifkarte und Doku lesen von hier.
  * Rechnung, Annahmen und Vergleich: docs/preise.md.
  *
- *  - Plus:  48 € je Mitarbeiter, ab dem 26. 36 €, mindestens 148 €, Einrichtung 899 €
- *  - Ultra: 69 € je Mitarbeiter, ab dem 26. 52 €, mindestens 699 €, Einrichtung 1.499 €
+ *  - Plus:  48 € je Mitarbeiter, ab dem 26. 36 €, mindestens 148 €
+ *  - Ultra: 69 € je Mitarbeiter, ab dem 26. 52 €, mindestens 699 €
+ *  - Beide: Einrichtung 0 €, Garantie einmalig 899 € für 12 Monate.
  *  - KI-Eingabe ist in beiden Tarifen enthalten (kein Add-on).
  *
  * Wer zählt: aktive Kräfte mit Zugang (Mitglieder der Firma mit Rolle
@@ -25,14 +26,10 @@ export const ULTRA_STAFFEL_EUR = 52;
 /** Mindestpreis je Firma und Monat (deckt Grundkosten, docs/preise.md). */
 export const TEAM_MINDEST_EUR = 148;
 export const ULTRA_MINDEST_EUR = 699;
-/** Einrichtung, einmalig beim ersten Buchen: Objekte, Team und Pläne übernehmen, Einweisung. */
-export const EINRICHTUNG_EUR: Record<"team" | "ultra", number> = { team: 899, ultra: 1499 };
-
 /**
- * Garantie (Stefan, 16.12.2026): Auf der Website kostet die Einrichtung 0 €; stattdessen gibt es
- * eine Garantie für 12 Monate zu 899 € (netto, einmalig beim ersten Buchen). Änderungswünsche des
- * Kunden werden sofort in der App umgesetzt, wenn sie zu den Branchen passen. Nur Anzeige auf der
- * Website: die Abrechnung (billing.ts) läuft weiter über EINRICHTUNG_EUR, bis das entschieden ist.
+ * Garantie (Stefan, 16.12.2026, bestätigt 26.12.2026, 18:48: „899" und „Einrichtung null"): Die Einrichtung kostet
+ * überall 0 €. Einmalig beim ersten Buchen kommt die Garantie für 12 Monate dazu, 899 € netto, gleich in Plus und Ultra.
+ * Website, App und Kasse (billing.ts) lesen diesen Betrag.
  */
 export const GARANTIE_EUR = 899;
 export const GARANTIE_MONATE = 12;
