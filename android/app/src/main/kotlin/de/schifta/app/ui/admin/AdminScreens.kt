@@ -7,7 +7,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import de.schifta.app.ui.theme.painterResource
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.QuietButton
 import de.schifta.app.ui.home.QuickAccess
@@ -65,13 +64,15 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import de.schifta.app.ui.theme.LiveGreen
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import de.schifta.app.ui.theme.TileGlow
 
 /** Start der Leitung: wer arbeitet gerade (GET /api/admin/overview). */
@@ -183,62 +184,67 @@ private fun OverviewRow(m: OverviewMember, news: Boolean = false, onClick: (() -
 }
 
 /**
- * Das Team auf einen Blick, wie auf dem iPhone (Stefan, 26.12.2026, 12:33): Gesichter ohne weißen Rand, daneben ein freier Platz
- * mit Plus, der zum Einladen führt. Dahinter dieselben Fliesen wie auf der eigenen Karte in „Mehr".
+ * Das Team auf einen Blick, wie auf dem iPhone (Stefan, 26.12.2026, 15:22): jedes Gesicht frei mit seinem Namen darunter, wer
+ * arbeitet, leuchtet grün. Am Ende der freie Platz zum Einladen, nur einmal.
  */
 @Composable
 private fun TeamHero(members: List<OverviewMember>, onInvite: () -> Unit) {
-    val size = if (members.size > 4) 50.dp else 62.dp
     val label = stringResource(R.string.invite_people)
+    val shown = members.take(if (members.size > 4) 3 else 4)
+    val rest = members.size - shown.size
+    val green = LiveGreen
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))) {
         TileGlow(Modifier.matchParentSize())
         Column(Modifier.fillMaxWidth().padding(20.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy((-10).dp), verticalAlignment = Alignment.CenterVertically) {
-                members.take(5).forEachIndexed { i, m -> Avatar(m.name.ifBlank { m.email }, Modifier.zIndex((10 - i).toFloat()), size = size, photo = m.avatarUrl) }
-                Box(
-                    Modifier.padding(start = if (members.isEmpty()) 0.dp else 18.dp).size(size).clip(CircleShape).background(Color.White.copy(alpha = 0.10f))
-                        .clickable(role = Role.Button, onClick = onInvite).semantics { contentDescription = label }
-                        .drawBehind {
-                            val w = 1.5.dp.toPx()
-                            drawCircle(
-                                Color.White.copy(alpha = 0.55f), radius = this.size.minDimension / 2 - w,
-                                style = Stroke(w, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 5.dp.toPx()))),
-                            )
-                        },
-                    contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Filled.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp)) }
-            }
-            // Immer Namen statt „1 Person".
-            val first = members.map { it.name.ifBlank { it.email }.trim() }
-            val short = first.map { it.substringBefore(' ') }
             Text(
-                when {
-                    first.isEmpty() -> stringResource(R.string.team_empty_title)
-                    first.size == 1 -> first[0]
-                    first.size == 2 -> stringResource(R.string.team_two, short[0], short[1])
-                    first.size == 3 -> stringResource(R.string.team_two, short[0] + ", " + short[1], short[2])
-                    else -> stringResource(R.string.team_many, short[0] + ", " + short[1], first.size - 2)
-                },
-                style = MaterialTheme.typography.headlineLarge.copy(fontSize = 25.sp, lineHeight = 30.sp), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 16.dp),
+                if (members.size < 2) stringResource(R.string.team_title) else stringResource(R.string.team_people, members.size),
+                style = MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp, lineHeight = 34.sp), color = Color.White, maxLines = 1,
             )
-            val works = members.count { it.active != null }
-            Text(
-                when {
-                    works > 0 -> stringResource(R.string.live_count, works)
-                    members.size > 1 -> stringResource(R.string.team_people, members.size)
-                    else -> stringResource(if (members.firstOrNull()?.memberRole == "worker") R.string.role_worker else R.string.role_lead)
-                },
-                style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.82f),
-            )
-            Row(
-                Modifier.padding(top = 18.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.2f)).clickable(role = Role.Button, onClick = onInvite).heightIn(min = 44.dp).padding(horizontal = 18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(painterResource(R.drawable.ic_invite), contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(9.dp))
-                Text(label, style = MaterialTheme.typography.titleSmall, color = Color.White, maxLines = 1)
+            Row(Modifier.fillMaxWidth().padding(top = 18.dp), verticalAlignment = Alignment.Top) {
+                shown.forEach { m ->
+                    val name = m.name.ifBlank { m.email }.trim()
+                    HeroSlot(name.substringBefore(' ')) {
+                        Box(Modifier.drawBehind {
+                            if (m.active != null && m.active.status != "paused") {
+                                val r = this.size.minDimension * 0.82f
+                                drawCircle(Brush.radialGradient(listOf(green.copy(alpha = 0.75f), green.copy(alpha = 0f)), radius = r), radius = r)
+                            }
+                        }) { Avatar(name, size = 54.dp, photo = m.avatarUrl) }
+                    }
+                }
+                if (rest > 0) {
+                    HeroSlot(stringResource(R.string.team_more)) {
+                        Box(Modifier.size(54.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+                            Text("+$rest", style = MaterialTheme.typography.titleSmall, color = Color.White)
+                        }
+                    }
+                }
+                HeroSlot(stringResource(R.string.plus_invite)) {
+                    Box(
+                        Modifier.size(54.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.10f))
+                            .clickable(role = Role.Button, onClick = onInvite).semantics { contentDescription = label }
+                            .drawBehind {
+                                val w = 1.5.dp.toPx()
+                                drawCircle(
+                                    Color.White.copy(alpha = 0.55f), radius = this.size.minDimension / 2 - w,
+                                    style = Stroke(w, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 5.dp.toPx()))),
+                                )
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(Icons.Filled.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp)) }
+                }
+                // Bei wenigen Leuten bleiben die Gesichter links beieinander.
+                repeat(5 - shown.size - (if (rest > 0) 1 else 0) - 1) { Spacer(Modifier.weight(1f)) }
             }
         }
+    }
+}
+
+@Composable
+private fun RowScope.HeroSlot(name: String, face: @Composable () -> Unit) {
+    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+        face()
+        Text(name, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.92f), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 7.dp))
     }
 }
 

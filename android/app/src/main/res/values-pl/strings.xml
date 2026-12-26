@@ -424,8 +424,6 @@
     <string name="invite_mail_out">%1$s zaraz dostanie e-mail i dołączy po zalogowaniu.</string>
     <string name="invite_done">Gotowe</string>
     <string name="invite_more">Zaproś kolejną osobę</string>
-    <string name="team_two">%1$s i %2$s</string>
-    <string name="team_many">%1$s i jeszcze %2$d</string>
     <string name="team_people">%1$d osób</string>
     <string name="count_setting">Odliczanie na ekranie blokady</string>
     <string name="count_soon">Zmiana zaraz się zacznie</string>
@@ -510,4 +508,5 @@
     <string name="av_background">Tło</string>
     <string name="av_earrings">Kolczyki</string>
     <string name="av_hearing">Aparat słuchowy</string>
+    <string name="team_more">Więcej</string>
 </resources>

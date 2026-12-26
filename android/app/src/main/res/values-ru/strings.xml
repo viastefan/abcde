@@ -425,8 +425,6 @@
     <string name="invite_mail_out">%1$s скоро получит письмо и присоединится после входа.</string>
     <string name="invite_done">Готово</string>
     <string name="invite_more">Пригласить ещё</string>
-    <string name="team_two">%1$s и %2$s</string>
-    <string name="team_many">%1$s и ещё %2$d</string>
     <string name="team_people">%1$d человек</string>
     <string name="count_setting">Отсчёт на экране блокировки</string>
     <string name="count_soon">Смена скоро начнётся</string>
@@ -511,4 +509,5 @@
     <string name="av_background">Фон</string>
     <string name="av_earrings">Серьги</string>
     <string name="av_hearing">Слуховой аппарат</string>
+    <string name="team_more">Ещё</string>
 </resources>
