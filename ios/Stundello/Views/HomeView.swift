@@ -159,7 +159,10 @@ struct HomeView: View {
                 .padding(.horizontal, Metrics.pagePadding)
                 .padding(.top, 6)
                 .padding(.bottom, 32)
+                // Der Inhalt ist immer genau so breit wie die Seite: nie seitlich schiebbar (Stefan, 26.12.2026, 07:49).
+                .containerRelativeFrame(.horizontal)
             }
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             .avenPullAtEnd(state.lens != .client)
             .pageBackground()
             .refreshable {
@@ -426,6 +429,8 @@ struct TasksCard: View {
             }
             // Vor dem Start stehen die Räume des gezeigten Objekts in der Schicht-Karte; hier dann nur die der anderen.
             RoomsTodayStrip(count: $rooms, at: state.activeShift == nil && shown != nil ? nil : site, hide: state.activeShift == nil ? shown : nil)
+                // Ohne Räume nimmt der leere Streifen keinen zweiten Abstand: gleicher Abstand wie unter „Schnellzugriff" (07:50).
+                .padding(.top, rooms == 0 ? -Metrics.headingGap : 0)
             ForEach(open.prefix(5)) { task in
                 TaskRowView(task: task)
                     .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .bottom).combined(with: .opacity)))
