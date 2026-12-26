@@ -634,10 +634,10 @@ private struct NeedSheet: View {
                 .font(Typo.strong).foregroundStyle(Palette.ink).tint(Palette.switchOn)
                 .padding(.horizontal, 18).cardGround(30).environment(\.onCard, true)
                 if failed { Text(T("Prüfe Tage und Zeiten. Die Endzeit muss nach dem Anfang liegen.")).font(Typo.small).foregroundStyle(Palette.danger) }
-                Spacer(minLength: 0)
-                PrimaryButton(title: T("Anlegen"), isLoading: busy, isEnabled: !site.isEmpty && !days.isEmpty) { save() }
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 30)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 8)
+        } foot: {
+            PrimaryButton(title: T("Anlegen"), isLoading: busy, isEnabled: !site.isEmpty && !days.isEmpty) { save() }
         }
         .sheetGround()
         .onAppear { if site.isEmpty { site = state.sites.first?.name ?? "" } }
@@ -681,10 +681,10 @@ private struct PlanRulesSheet: View {
                 }
                 .tint(Palette.switchOn).padding(.horizontal, 18).cardGround(30).environment(\.onCard, true)
                 .opacity(ready ? 1 : 0.4).disabled(!ready)
-                Spacer(minLength: 0)
-                PrimaryButton(title: T("Speichern"), isLoading: busy, isEnabled: ready) { save() }
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 30)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 8)
+        } foot: {
+            PrimaryButton(title: T("Speichern"), isLoading: busy, isEnabled: ready) { save() }
         }
         .sheetGround()
         .task {

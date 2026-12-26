@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,6 +66,7 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
     val data by vm.inbox.data.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf<AppNotification?>(null) }
     val unread = data?.unread ?: 0
+    var asking by remember { mutableStateOf(false) }
 
     ResourceList(
         vm.inbox,
@@ -71,7 +75,7 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
     ) { inbox ->
         if (inbox.notifications.isNotEmpty()) item(key = "head") { InboxHead(unread) }
         // „Alle gelesen" erscheint nur, wenn es etwas zu tun gibt.
-        if (unread > 0) item(key = "all") { TextKey(stringResource(R.string.mark_all_read), vm::markAllRead) }
+        if (unread > 0) item(key = "all") { TextKey(stringResource(R.string.mark_all_read), { asking = true }) }
         if (inbox.notifications.isEmpty()) {
             item(key = "empty") {
                 EmptyState(stringResource(R.string.inbox_empty_title), text = stringResource(R.string.inbox_empty_text))
@@ -84,6 +88,23 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
                 vm.markRead(n)
             }
         }
+    }
+
+    if (asking) {
+        val c = Schifta.colors
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            containerColor = c.card,
+            title = { Text(stringResource(R.string.inbox_ask_all), color = c.ink) },
+            text = { Text(pluralStringResource(R.plurals.inbox_ask_text, unread, unread), color = c.soft) },
+            confirmButton = {
+                TextKey(stringResource(R.string.mark_all_read), {
+                    vm.markAllRead()
+                    asking = false
+                }, color = c.accent)
+            },
+            dismissButton = { TextKey(stringResource(R.string.cancel), { asking = false }) },
+        )
     }
 
     open?.let { n ->
@@ -99,6 +120,15 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
                 })
                 VSpace(10.dp)
             }
+            QuietButton(
+                stringResource(if (n.level == null) R.string.mark_important else R.string.mark_normal),
+                {
+                    vm.markImportant(n, n.level == null)
+                    open = null
+                },
+                Modifier.fillMaxWidth(),
+            )
+            VSpace(10.dp)
             QuietButton(
                 stringResource(R.string.archive),
                 {
@@ -123,6 +153,7 @@ private fun NotificationRow(n: AppNotification, locale: Locale, onClick: () -> U
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
+                n.level?.let { LevelTag(it) }
                 Text(n.title, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (n.body.isNotBlank()) Text(n.body, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 Text(stamp(n.createdAt, locale), style = MaterialTheme.typography.bodySmall, color = c.faint, modifier = Modifier.padding(top = 3.dp))
@@ -133,6 +164,17 @@ private fun NotificationRow(n: AppNotification, locale: Locale, onClick: () -> U
             }
         }
     }
+}
+
+/** „Dringend" oder „Wichtig" über der Nachricht (Stefan, 26.12.2026, 17:13). */
+@Composable
+private fun LevelTag(level: String) {
+    val hot = level == "dringend"
+    val tone = if (hot) Schifta.colors.danger else Color(0xFFD9622B)
+    Text(
+        stringResource(if (hot) R.string.level_urgent else R.string.level_important), style = MaterialTheme.typography.labelLarge, color = tone, maxLines = 1,
+        modifier = Modifier.padding(bottom = 5.dp).clip(CircleShape).background(tone.copy(alpha = 0.13f)).padding(horizontal = 10.dp, vertical = 3.dp),
+    )
 }
 
 /** Zeichen und Farbe je Art, damit man auf einen Blick sieht, worum es geht (wie InboxView.swift). */

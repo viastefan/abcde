@@ -48,15 +48,22 @@ struct FormSheet<Content: View>: View {
     }
 }
 
-/// Scrollt wie gewohnt. Passt aber alles auf einmal hinein, füllt der Inhalt die ganze Höhe, und ein `Spacer(minLength: 0)` vor den Tasten
-/// schiebt sie an den unteren Rand (Stefan, 26.12.2026, 17:12: „Buttons, wenn der Inhalt zu klein ist, immer unten anheften").
-struct FootScroll<Content: View>: View {
+/// Inhalt scrollt, die Haupttasten bleiben immer unten angeheftet, auch wenn der Inhalt kurz oder lang ist
+/// (Stefan, 26.12.2026, 17:12: „Buttons, wenn der Inhalt zu klein ist, immer unten anheften"). Gleicher Abstand zum Rand in jedem Fenster.
+struct FootScroll<Content: View, Foot: View>: View {
     @ViewBuilder let content: Content
-    @State private var room: CGFloat = 0
+    @ViewBuilder let foot: Foot
     var body: some View {
-        ScrollView { content.frame(minHeight: room > 0 ? room : nil, alignment: .top) }
+        ScrollView { content }
             .scrollBounceBehavior(.basedOnSize)
-            .onScrollGeometryChange(for: CGFloat.self) { g in max(0, g.containerSize.height - g.contentInsets.top - g.contentInsets.bottom) } action: { _, now in room = now }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 10) { foot }
+                    .frame(maxWidth: .infinity).padding(.horizontal, Metrics.pagePadding).padding(.top, 16).padding(.bottom, 4)
+                    .background {
+                        LinearGradient(stops: [.init(color: Palette.paper.opacity(0), location: 0), .init(color: Palette.paper.opacity(0.94), location: 0.24)], startPoint: .top, endPoint: .bottom)
+                            .ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
+                    }
+            }
     }
 }
 

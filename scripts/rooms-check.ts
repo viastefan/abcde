@@ -15,6 +15,7 @@ const cases: [string, string][] = [
   ["Tausche Küche und Flur", `${B} WC Empfang Flur:hoch Küche:runter`],
   ["Neuer Raum Archiv ganz unten", `${B} WC Empfang Küche Flur Archiv:neu`],
   ["Morgen ist der Empfang am wichtigsten, da kommt Besuch", `Empfang(Da kommt Besuch):hoch ${B} WC Küche Flur`],
+  ["Zuerst WC, Flur zuletzt, Sauna dazu", `WC:hoch ${B} Empfang Küche Sauna:neu Flur`],
   ["Wie geht es dir", `${B} WC Empfang Küche Flur`],
   ["Der Empfang heißt jetzt Anmeldung", `${B} WC Anmeldung:name Küche Flur`],
   ["Toiletten ganz nach oben. Küche eins runter.", `WC:hoch ${B} Empfang Flur Küche:runter`],

@@ -28,7 +28,7 @@ struct NelloRooms: View {
                     Text(T("Räume mit Nello")).sheetTitle()
                     Text(model.site).font(.pt(15, .medium)).foregroundStyle(Palette.soft).padding(.leading, 4)
                 }
-                NelloTell(title: T("Sag, was zuerst dran ist"), sub: T("Reihenfolge, neue Räume und Hinweise."), hint: T("Zum Beispiel: Zuerst WC, auf Kalk achten, dann Küche, Flur zuletzt"),
+                NelloTell(title: T("Sag, was zuerst dran ist"), sub: T("Reihenfolge, Räume, Hinweise."), hint: T("Zum Beispiel: Zuerst WC, auf Kalk achten, dann Küche, Flur zuletzt"),
                           button: T("Ordnen"), again: T("So sieht es aus"), live: $live) { try await tell($0) }
                 if !live {
                     WrapRow(spacing: 8) {
@@ -50,21 +50,21 @@ struct NelloRooms: View {
                 }
                 .animation(.spring(response: 0.5, dampingFraction: 0.82), value: draft)
                 if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
-                Spacer(minLength: 0)
-                if draft != nil, !live {
-                    HStack(spacing: 10) {
-                        Button { Haptics.tap(); withAnimation(.schifta) { draft = nil; removed = [] } } label: {
-                            Text(T("Verwerfen")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.surface, in: Capsule())
-                        }
-                        Button { save() } label: {
-                            Group { if model.busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Übernehmen")) } }
-                                .font(.pt(17, .semibold)).foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
-                        }
-                    }
-                    .buttonStyle(PressStyle()).disabled(model.busy).transition(.opacity)
-                }
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 30).padding(.bottom, 14)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 30).padding(.bottom, 8)
+        } foot: {
+            if draft != nil, !live {
+                HStack(spacing: 10) {
+                    Button { Haptics.tap(); withAnimation(.schifta) { draft = nil; removed = [] } } label: {
+                        Text(T("Verwerfen")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.surface, in: Capsule())
+                    }
+                    Button { save() } label: {
+                        Group { if model.busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Übernehmen")) } }
+                            .font(.pt(17, .semibold)).foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
+                    }
+                }
+                .buttonStyle(PressStyle()).disabled(model.busy).transition(.opacity)
+            }
         }
         .scrollDismissesKeyboard(.interactively)
         .sheetGround()

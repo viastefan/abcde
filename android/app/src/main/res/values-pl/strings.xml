@@ -98,7 +98,6 @@
     <string name="area_forms">Formularze</string>
     <string name="area_incidents">Zgłoś wypadek</string>
     <string name="area_complaints">Reklamacje</string>
-    <string name="first_up">Najpierw</string>
     <string name="lw_away">Poza obiektem</string>
     <string name="lw_start_away">Start poza obiektem</string>
     <string name="lw_far">%1$s stąd</string>
@@ -514,4 +513,15 @@
     <string name="plan_month_many">Zmian w tym miesiącu: %1$d</string>
     <string name="plan_next">Następna: %1$s</string>
     <string name="plan_everyone">Zespół</string>
+    <string name="inbox_ask_all">Oznaczyć wszystko jako przeczytane?</string>
+    <string name="mark_important">Oznacz jako ważne</string>
+    <string name="mark_normal">Usuń oznaczenie</string>
+    <string name="level_urgent">Pilne</string>
+    <string name="level_important">Ważne</string>
+    <plurals name="inbox_ask_text">
+        <item quantity="one">%d wiadomość jest nieprzeczytana.</item>
+        <item quantity="few">%d wiadomości są nieprzeczytane.</item>
+        <item quantity="many">%d wiadomości jest nieprzeczytanych.</item>
+        <item quantity="other">%d wiadomości jest nieprzeczytanych.</item>
+    </plurals>
 </resources>

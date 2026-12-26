@@ -634,14 +634,14 @@ struct NewAbsenceSheet: View {
                     .font(Typo.body).foregroundStyle(Palette.ink).padding(18)
                     .cardGround(26).environment(\.onCard, true)
                 if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
-                Spacer(minLength: 0)
-                PrimaryButton(title: kind == .urlaub ? T("Urlaub anfragen") : kind == .krank ? T("Krank melden") : T("Senden"), isLoading: busy, isEnabled: !(from == nil || (needsNote && photoURL == nil))) { send() }
-                if kind == .krank {
-                    Text(needsNote ? T("Deine Leitung verlangt den Krankenschein. Er geht gleich an sie.") : T("Das Foto der Krankmeldung kannst du danach in der Liste hinzufügen."))
-                        .font(Typo.small).foregroundStyle(Palette.soft)
-                }
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 30).padding(.bottom, 32)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 30).padding(.bottom, 8)
+        } foot: {
+            PrimaryButton(title: kind == .urlaub ? T("Urlaub anfragen") : kind == .krank ? T("Krank melden") : T("Senden"), isLoading: busy, isEnabled: !(from == nil || (needsNote && photoURL == nil))) { send() }
+            if kind == .krank {
+                Text(needsNote ? T("Deine Leitung verlangt den Krankenschein. Er geht gleich an sie.") : T("Das Foto der Krankmeldung kannst du danach in der Liste hinzufügen."))
+                    .font(Typo.small).foregroundStyle(Palette.soft)
+            }
         }
         .scrollDismissesKeyboard(.interactively)
         .sheetGround()

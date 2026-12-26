@@ -1572,6 +1572,8 @@ export type AppNotification = {
   files?: ChatFile[];
   /** Von der Person selbst als wichtig markiert (true) oder die Marke entfernt (false); sonst gilt lib/notify-level. */
   important?: boolean;
+  /** Nur in der Antwort der Schnittstelle, nie gespeichert. */
+  level?: "dringend" | "wichtig";
   /** Archiviert (Stefan, 13.12.2026): aus dem Eingang genommen, bleibt
    *  gespeichert und jederzeit unter „Archiv" abrufbar. */
   archivedAt?: string;

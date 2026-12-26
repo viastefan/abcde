@@ -64,10 +64,10 @@ struct MarketPassSheet: View {
                     .buttonStyle(PressStyle()).accessibilityAddTraits(agreed.contains(k) ? .isSelected : [])
                 }
                 if let e = problem ?? model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
-                Spacer(minLength: 0)
-                BigButton(title: T("Freischalten"), busy: model.busy, go: save).disabled(agreed.count < Self.points.count).padding(.top, 8)
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 28).padding(.bottom, 40)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 28).padding(.bottom, 8)
+        } foot: {
+            BigButton(title: T("Freischalten"), busy: model.busy, go: save).disabled(agreed.count < Self.points.count)
         }
         .scrollDismissesKeyboard(.interactively)
         .pageBackground()

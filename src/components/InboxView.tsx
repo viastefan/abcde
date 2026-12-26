@@ -1,6 +1,7 @@
 "use client";
 
 import SubFilter from "./SubFilter";
+import NativeConfirm from "./NativeConfirm";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AppNotification, NotificationBox } from "@/lib/types";
 import { EmptyState, SkeletonRows } from "./UiStates";
@@ -120,7 +121,7 @@ function whenLabel(iso: string): string {
 
 const BOX_LABEL: Record<NotificationBox, string> = { inbox: "Eingang", archive: "Archiv", trash: "Gelöscht" };
 type Counts = { inbox: number; archive: number; trash: number; unread: number };
-type Act = "read" | "unread" | "archive" | "unarchive" | "delete" | "restore";
+type Act = "read" | "unread" | "important" | "normal" | "archive" | "unarchive" | "delete" | "restore";
 const UNDO: Partial<Record<Act, Act>> = { archive: "unarchive", delete: "restore", unarchive: "archive", restore: "delete" };
 const DONE_TEXT: Partial<Record<Act, string>> = {
   archive: "Archiviert",
@@ -277,7 +278,9 @@ export default function InboxView() {
     return Boolean(res?.ok);
   }
 
+  const [asking, setAsking] = useState(false);
   async function markAllRead() {
+    setAsking(false);
     setBusy(true);
     await send("readAll");
     await load(box);
@@ -285,11 +288,12 @@ export default function InboxView() {
   }
 
   async function act(n: AppNotification, action: Act) {
-    const leaves = action !== "read" && action !== "unread";
+    const mark = action === "important" || action === "normal";
+    const leaves = action !== "read" && action !== "unread" && !mark;
     if (leaves) setItems((prev) => prev.filter((x) => x.id !== n.id));
     else {
       const now = new Date().toISOString();
-      setItems((prev) => prev.map((x) => (x.id === n.id ? { ...x, readAt: action === "read" ? x.readAt || now : undefined } : x)));
+      setItems((prev) => prev.map((x) => (x.id !== n.id ? x : mark ? { ...x, level: action === "important" ? "wichtig" : undefined } : { ...x, readAt: action === "read" ? x.readAt || now : undefined })));
     }
     const ok = await send(action, [n.id]);
     if (!ok) {
@@ -354,6 +358,11 @@ export default function InboxView() {
         {box === "inbox" && (
           <ActBtn onClick={() => run(n.readAt ? "unread" : "read")} icon={<circle cx="12" cy="12" r="4.5" />}>
             {n.readAt ? tr("inbox.markUnread") : tr("inbox.markRead")}
+          </ActBtn>
+        )}
+        {box === "inbox" && (
+          <ActBtn onClick={() => run(n.level ? "normal" : "important")} icon={<path d="M12 5v9M12 18.5v.5" />}>
+            {tr(n.level ? "inbox.markNormal" : "inbox.markImportant")}
           </ActBtn>
         )}
         {box === "inbox" && (
@@ -427,6 +436,7 @@ export default function InboxView() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <span className="nb-ic"><img src={`/icons3d/${KIND_ICON[n.kind] || "glocke"}.png`} alt="" aria-hidden /></span>
           <span className="min-w-0 flex-1">
+            {n.level && box === "inbox" && <em className={`nb-level ${n.level === "dringend" ? "is-hot" : ""}`}>{tr(`inbox.${n.level}`)}</em>}
             <span className="nb-top"><b>{n.title}</b><time>{whenLabel(n.createdAt).replace(/ Uhr$/, "").replace(/^Heute, /, "")}</time></span>
             <span className="nb-text">{firstSentence(n.body)}</span>
           </span>
@@ -444,13 +454,14 @@ export default function InboxView() {
 
   return (
     <section className="w-full">
+      <NativeConfirm open={asking} title={tr("inbox.askAll")} message={tr("inbox.askAllText", { n: unread })} confirmLabel={tr("inbox.allRead")} cancelLabel={tr("common.cancel")} onConfirm={() => void markAllRead()} onCancel={() => setAsking(false)} />
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="page-title">{tr("tab.inbox")}</h2>
         {box === "inbox" && unread > 0 && (
           <button
-            onClick={markAllRead}
+            onClick={() => setAsking(true)}
             disabled={busy}
-            className="shrink-0 text-sm font-semibold text-soft transition hover:text-ink disabled:opacity-50"
+            className="shrink-0 min-h-11 text-[15px] font-semibold text-soft transition hover:text-ink disabled:opacity-50"
           >
             {tr("inbox.allRead")}
           </button>

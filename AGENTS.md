@@ -448,6 +448,10 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 
 ## Farben hell und dunkel (26.12.2026, von Stefan freigegeben: „passen, so umsetzen")
 
+- **Tasten unten angeheftet (26.12.2026, 17:12):** In Fenstern stehen die Haupttasten immer fest unten, egal wie kurz oder lang der Inhalt ist. iPhone: `FootScroll { Inhalt } foot: { Tasten }`, Web: klebende Leiste auf Fenstergrund (`.rn-foot`).
+- **Schichtkarte (26.12.2026, 17:10):** Zeiten und Zähler in einer Zeile („19:00 – 22:30 … in 1:28:27"), kein Balken, kein eigener Kasten. Räume nur als Marken, ohne „Zuerst dran" und ohne „Alle 5 Räume".
+- **Nachrichten (26.12.2026, 17:13):** „Alle gelesen" fragt immer nativ nach. `lib/notify-level.ts` bestimmt „Dringend" und „Wichtig"; von Hand geht „Als wichtig markieren".
+- **Räume mit Nello (26.12.2026, 17:14):** Ein Satz ordnet, ergänzt, benennt um, entfernt und setzt Hinweise (`lib/rooms-draft.ts`, `api/rooms` Aktion `tell`). Gespeichert wird erst nach „Übernehmen". Regeln prüfen: `scripts/rooms-check.ts`.
 - **Objektnamen (26.12.2026, 08:02):** Der Name eines Objekts steht in Karten und Zeilen immer in einer Zeile, nie umgebrochen. Wird es eng, weichen Abstände und Bildgröße. Die Schrift schrumpft nie einzeln (kein `minimumScaleFactor` in Listen und Kacheln): Einträge in Karten haben überall 15 pt semibold.
 - **Aufgaben (26.12.2026, 08:05):** Aufgabentitel auf „Heute" immer einzeilig in 15 pt; auf der Aufgaben-Seite groß in 17 pt, bis zu zwei Zeilen, Bereiche direkt abhakbar (08:33). Auf „Heute" so groß wie der Schnellzugriff. Aufgaben am selben Objekt liegen in einem Kasten, Bild und Name des Objekts stehen nur einmal oben.
 - **Kopf-Tasten (26.12.2026, 08:04):** ganz oben ohne Kreis, der Grund blendet erst beim Scrollen weich ein (`HeadIcon`, `HeadItem`).

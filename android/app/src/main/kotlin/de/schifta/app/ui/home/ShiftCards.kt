@@ -59,7 +59,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
@@ -396,8 +395,8 @@ fun spanText(minutes: Int): String {
 }
 
 /**
- * Von wann bis wann, wie `ShiftSpan` auf dem iPhone (26.12.2026, 13:12): links der Beginn, rechts das Ende, dazwischen eine Linie mit
- * Dauer oder Countdown. Sie füllt sich in den letzten zwei Stunden vor dem Beginn und läuft danach bis zum geplanten Ende weiter.
+ * Von wann bis wann, groß und ohne Kasten oder Balken, wie `ShiftSpan` auf dem iPhone (Stefan, 26.12.2026, 17:10): links die
+ * geplante Zeit, rechts in derselben Zeile der Countdown, danach seit wann, sonst die Dauer.
  */
 @Composable
 private fun ShiftSpan(entry: ScheduleEntry, left: Int?) {
@@ -420,38 +419,15 @@ private fun ShiftSpan(entry: ScheduleEntry, left: Int?) {
     val soon = left != null && rest > 0
     val past = -rest / 60_000f
     val late = entry.date == Fmt.dayKey(Fmt.today()) && total != null && past >= 1f && past < total
-    val part = when {
-        soon -> 1f - rest / 7_200_000f
-        late -> past / (total ?: 1)
-        else -> 0f
-    }.coerceIn(0f, 1f)
     val big = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum")
-    Row(
-        Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.fill).padding(horizontal = 16.dp, vertical = 11.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(entry.startTime, style = big, color = c.ink, maxLines = 1)
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            val word = when {
-                soon -> stringResource(R.string.in_time, Fmt.clock(rest))
-                late -> stringResource(R.string.ago, spanText(past.toInt()))
-                total != null -> spanText(total)
-                else -> ""
-            }
-            Text(word, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), color = if (soon || late) c.accent else c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Box(
-                Modifier.padding(top = 5.dp).fillMaxWidth().height(9.dp).drawBehind {
-                    val y = size.height / 2
-                    val w = 3.dp.toPx()
-                    drawLine(c.ink.copy(alpha = 0.10f), Offset(0f, y), Offset(size.width, y), w, StrokeCap.Round)
-                    if (part > 0f) drawLine(c.accent, Offset(0f, y), Offset(size.width * part, y), w, StrokeCap.Round)
-                    drawCircle(if (part > 0f) c.accent else c.faint, 3.5.dp.toPx(), Offset(3.5.dp.toPx(), y))
-                    drawCircle(c.faint.copy(alpha = 0.6f), 3.5.dp.toPx(), Offset(size.width - 3.5.dp.toPx(), y))
-                    if (late) drawCircle(c.accent, 5.dp.toPx(), Offset(size.width * part, y))
-                },
-            )
+    Row(Modifier.padding(top = 14.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(listOfNotNull(entry.startTime, end).joinToString(" – "), style = big, color = c.ink, maxLines = 1, softWrap = false)
+        Spacer(Modifier.weight(1f))
+        when {
+            soon -> Text(stringResource(R.string.in_time, Fmt.clock(rest)), style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"), color = c.accent, maxLines = 1, softWrap = false)
+            late -> Text(stringResource(R.string.ago, spanText(past.toInt())), style = MaterialTheme.typography.titleSmall, color = c.accent, maxLines = 1, softWrap = false)
+            total != null -> Text(spanText(total), style = MaterialTheme.typography.titleSmall, color = c.soft, maxLines = 1, softWrap = false)
         }
-        if (end != null) Text(end, style = big, color = c.ink, maxLines = 1)
     }
 }
 
