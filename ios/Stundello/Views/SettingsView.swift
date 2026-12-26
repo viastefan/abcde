@@ -280,15 +280,10 @@ struct SettingsView: View {
         }
         if state.lens != .client, !state.isFree, !state.needsWay {
             // „Meine Karte“ ist keine eigene Zeile mehr (Stefan, 19.12.2026): sie steckt im Profil, das sich über die Karte ganz oben öffnet.
+            // Wieder als farbige Karte (Stefan, 26.12.2026, 08:58), im Verlauf der App mit warmem Licht.
+            NavigationLink { MarketView() } label: { MarketTeaser(lead: state.lens == .admin) }.buttonStyle(PressStyle())
             Card(padding: 8) {
                 VStack(spacing: 0) {
-                    // Eine Zeile wie alle anderen, kein eigener Kasten (Stefan, 26.12.2026, 08:47).
-                    NavigationLink {
-                        MarketView()
-                    } label: {
-                        RowLabel(symbol: "storefront", title: T("Marktplatz"), showsChevron: true, image: "i3d-markt")
-                            .padding(.horizontal, 12)
-                    }
                     NavigationLink {
                         InboxView()
                     } label: {
@@ -752,5 +747,46 @@ struct DeleteAccountSheet: View {
             }
             working = false
         }
+    }
+}
+
+/// Der Marktplatz in „Mehr": Graublau bis Himmelblau, rechts ein warmes Licht, darüber der Umkreis als feine Ringe.
+struct MarketTeaser: View {
+    let lead: Bool
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var on = false
+    var body: some View {
+        HStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("Marktplatz")).font(.pt(22, .heavy)).tracking(-0.4)
+                Text(lead ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen."))
+                    .font(.pt(15, .medium)).opacity(0.86).fixedSize(horizontal: false, vertical: true)
+                Text(lead ? T("Auftrag einstellen") : T("Aufträge ansehen")).font(.pt(15, .semibold))
+                    .padding(.horizontal, 16).frame(height: 38).background(.white.opacity(0.2), in: Capsule()).padding(.top, 10)
+            }
+            .foregroundStyle(.white).multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            Image("i3d-markt").renderingMode(.template).resizable().scaledToFit().foregroundStyle(.white).frame(width: 74, height: 74)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            ZStack {
+                LinearGradient(colors: [Color(hex: 0x23426A), Color(hex: 0x4376A8), Color(hex: 0x6FA6D8)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                GeometryReader { g in
+                    RadialGradient(colors: [Color(hex: 0xF3D9A6).opacity(0.55), Color(hex: 0xF3D9A6).opacity(0)], center: .center, startRadius: 0, endRadius: g.size.width * 0.34)
+                        .frame(width: g.size.width * 0.68, height: g.size.width * 0.68)
+                        .position(x: g.size.width * (on ? 0.98 : 0.8), y: g.size.height * (on ? 0.95 : 0.1))
+                    ForEach(1..<4, id: \.self) { i in
+                        Circle().strokeBorder(.white.opacity(0.13), lineWidth: 1.5).frame(width: 86 * CGFloat(i), height: 86 * CGFloat(i))
+                            .position(x: g.size.width - 57, y: g.size.height / 2)
+                    }
+                }
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        .contentShape(Rectangle())
+        .onAppear { guard !still else { return }; withAnimation(.easeInOut(duration: 8).repeatForever(autoreverses: true)) { on = true } }
+        .accessibilityElement(children: .combine)
     }
 }

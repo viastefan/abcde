@@ -57,7 +57,7 @@ struct HomeView: View {
         }
         return raw.filter { newest[key($0)]?.id == $0.id }
     }
-    private var openTasks: [SchiftaTask] { dueTasks.filter { !$0.isComplete } }
+    private var openTasks: [SchiftaTask] { dueTasks.filter(\.needsWork) }
 
     private var isLead: Bool { state.lens == .admin }
 
@@ -445,7 +445,7 @@ struct TasksCard: View {
                         .buttonStyle(PressStyle())
                         .accessibilityHint(T("Alle Aufgaben"))
                         if open.isEmpty && !due.isEmpty {
-                            Text(T("Alles erledigt.")).font(Typo.body).foregroundStyle(Palette.soft)
+                            Text(due.contains { $0.stage == .waiting } ? T("Alles abgegeben, die Leitung nimmt ab.") : T("Alles erledigt.")).font(Typo.body).foregroundStyle(Palette.soft)
                         }
                     }
                 }
@@ -453,7 +453,7 @@ struct TasksCard: View {
                 RoomsTodayStrip(count: $rooms, at: state.activeShift == nil && shown != nil ? nil : site, hide: state.activeShift == nil ? shown : nil)
             }
             // Erledigtes bleibt durchgestrichen am Ende seines Objekts stehen, ohne eigene Überschrift: der Haken sagt es schon (16.12.2026).
-            let listed = Array(open.prefix(10)) + Array(due.filter { $0.isComplete }.prefix(5))
+            let listed = Array(open.prefix(10)) + Array(due.filter { !$0.needsWork && $0.date == Fmt.dayKey(Date()) }.prefix(5))
             if !onTop, !listed.isEmpty {
                 TaskSiteGroups(tasks: listed) { TaskRowView(task: $0, hideSite: true) }
             }
@@ -472,7 +472,7 @@ struct TasksCard: View {
                 .buttonStyle(PressStyle())
             }
         }
-        .animation(.spring(response: 0.5, dampingFraction: 0.8), value: due.map { $0.isComplete })
+        .animation(.spring(response: 0.5, dampingFraction: 0.8), value: due.map { $0.stage })
         // Ohne Inhalt auch kein Abstand.
         .padding(.top, visible ? Metrics.sectionGap : 0)
     }

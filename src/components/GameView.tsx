@@ -36,7 +36,7 @@ type MeState = {
   rewards: Reward[];
   redemptions: Redemption[];
 };
-type EventKind = "schicht" | "puenktlich" | "checkliste" | "kontrolle" | "eingesprungen" | "kunde" | "schaden" | "uebergabe" | "material" | "rundgang";
+type EventKind = "schicht" | "puenktlich" | "checkliste" | "kontrolle" | "eingesprungen" | "kunde" | "schaden" | "uebergabe" | "material" | "rundgang" | "bewertung";
 type Settings = { enabled: boolean; points: Record<EventKind, number>; levels: { at: number; name: string }[]; inspectionMin: number };
 type AdminState = {
   settings: Settings;
@@ -72,6 +72,7 @@ const KIND_LABEL: Record<EventKind, string> = {
   uebergabe: "Übergabe-Notiz geschrieben",
   material: "Materialbedarf gemeldet",
   rundgang: "Rundgang dokumentiert",
+  bewertung: "Aufgabe abgenommen, bei 5 Sternen",
 };
 
 const STATUS_LABEL: Record<Status, string> = { angefragt: "Angefragt", aktiv: "Aktiv", eingeloest: "Eingelöst", abgelehnt: "Abgelehnt" };

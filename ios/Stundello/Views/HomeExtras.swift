@@ -166,47 +166,63 @@ struct NewsStrip: View {
         }.map(\.element)
     }
 
-    /// Höchstens vier Zeilen, damit „Heute" nicht nach unten rutscht (Stefan, 17.12.2026, 21:41 Uhr):
-    /// Chat-Zeile plus Streifen; gibt es mehr als vier, bleiben drei und die vierte Zeile heißt „Alle anzeigen".
-    private var total: Int { sorted.count + (state.chatUnread > 0 ? 1 : 0) }
-    private var overflow: Bool { total > 4 }
-    private var visible: [AppNotification] { Array(sorted.prefix(overflow ? 2 + (state.chatUnread > 0 ? 0 : 1) : 4)) }
-
-    private var hasContent: Bool { state.chatUnread > 0 || !sorted.isEmpty }
+    /// Chat-Nachrichten einer Person liegen zusammen: gezeigt wird die neueste, dahinter die Zahl.
+    private struct Pack: Identifiable { let first: AppNotification; let all: [AppNotification]; var id: String { first.id } }
+    private var packs: [Pack] {
+        var out: [Pack] = []
+        for n in sorted {
+            if isChat(n), let i = out.firstIndex(where: { isChat($0.first) && $0.first.title == n.title }) { out[i] = Pack(first: out[i].first, all: out[i].all + [n]) }
+            else { out.append(Pack(first: n, all: [n])) }
+        }
+        return out
+    }
+    private func isChat(_ n: AppNotification) -> Bool { n.kind == "chat.message" }
+    /// Höchstens drei Karten, damit „Heute" nicht nach unten rutscht; der Rest steckt hinter „Alle ansehen".
+    private var visible: [Pack] { Array(packs.prefix(packs.count > 3 ? 2 : 3)) }
+    /// Ungelesenes im Chat, zu dem es keinen Hinweis gibt (älter oder schon weggetippt).
+    private var chatOnly: Bool { state.chatUnread > 0 && !items.contains(where: isChat) }
+    private var hasContent: Bool { chatOnly || !packs.isEmpty }
 
     var body: some View {
-        VStack(spacing: 6) {
-            ForEach(visible.filter { tone($0) == .urgent }) { item in strip(item) }
-            if state.chatUnread > 0 {
+        VStack(spacing: 8) {
+            ForEach(visible) { p in card(p) }
+            if chatOnly {
                 Button { state.openChat() } label: {
-                    row(symbol: "bubble.left.and.bubble.right.fill", tint: Color(light: 0x38495B, dark: 0x587490),
+                    row(symbol: "bubble.left.and.bubble.right.fill", tint: Palette.send,
                         title: state.chatUnread == 1 ? T("1 neue Chat-Nachricht") : T("%d neue Chat-Nachrichten", state.chatUnread),
                         text: nil, urgent: false, dismiss: nil)
                 }
                 .buttonStyle(PressStyle())
             }
-            ForEach(visible.filter { tone($0) != .urgent }) { item in strip(item) }
-            if overflow {
+            if packs.count > 3 {
                 Button { showAll = true } label: {
-                    row(symbol: "tray.full.fill", tint: Color(light: 0x0A132A, dark: 0xB3BACC),
-                        title: T("Alle anzeigen"), text: nil, urgent: false, dismiss: nil)
+                    Text(T("Alle %d ansehen", packs.count)).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
+                        .padding(.horizontal, 16).frame(height: 36).background(Palette.surface, in: Capsule()).frame(minHeight: 44)
                 }
                 .buttonStyle(PressStyle())
             }
         }
         .padding(.top, hasContent ? 16 : 0)
+        .animation(.spring(response: 0.45, dampingFraction: 0.82), value: packs.map(\.id))
         .sheet(isPresented: $showAll) { NavigationStack { InboxView() } }
         .task { await load() }
         .onChange(of: state.inboxUnread) { _, _ in Task { await load() } }
+        // Kommt etwas Neues, während „Heute" offen ist, rutscht es sofort herein.
+        .onChange(of: state.livePulse) { _, _ in Task { await load() } }
     }
 
-    private func strip(_ item: AppNotification) -> some View {
-        let t = tone(item)
-        return Button { dismiss(item); state.open(item) } label: {
-            row(symbol: symbol(t), tint: color(t), title: item.title ?? T("Nachricht"), text: item.body, urgent: t == .urgent) { dismiss(item) }
+    private func card(_ p: Pack) -> some View {
+        let n = p.first
+        return Button { p.all.forEach { dismiss($0) }; state.open(n) } label: {
+            if let plan = n.plan { PlanNews(plan: plan, title: n.title ?? "", close: { dismiss(n) }) }
+            else if isChat(n) { ChatNews(note: n, count: p.all.count, close: { p.all.forEach { dismiss($0) } }) }
+            else {
+                let t = tone(n)
+                row(symbol: symbol(t), tint: color(t), title: n.title ?? T("Nachricht"), text: n.body, urgent: t == .urgent) { dismiss(n) }
+            }
         }
         .buttonStyle(PressStyle())
-        .transition(.opacity.combined(with: .move(edge: .top)))
+        .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
     }
 
     private func row(symbol: String, tint: Color, title: String, text: String?, urgent: Bool, dismiss: (() -> Void)?) -> some View {
@@ -217,9 +233,9 @@ struct NewsStrip: View {
                 .frame(width: 38, height: 38)
                 .background(tint.opacity(0.13), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.pt(16, .semibold)).foregroundStyle(urgent ? tint : Palette.ink).lineLimit(1).multilineTextAlignment(.leading)
+                Text(title).font(.pt(15, .semibold)).foregroundStyle(urgent ? tint : Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                 if let text, !text.isEmpty {
-                    Text(text).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).multilineTextAlignment(.leading)
+                    Text(text).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                 }
             }
             Spacer(minLength: 0)
@@ -246,6 +262,125 @@ struct NewsStrip: View {
         if let res: NotificationsResponse = try? await state.api.get("api/notifications", query: ["box": "inbox", "limit": "12"]) {
             items = (res.notifications?.items ?? []).filter { $0.isUnread }
         }
+    }
+}
+
+/// Neuer, geänderter oder gestrichener Termin (Stefan, 26.12.2026, 08:57): der Tag groß im Verlauf der Marke,
+/// daneben Objekt, Zeit und wie lange es noch hin ist.
+struct PlanNews: View {
+    let plan: NotificationPlan
+    let title: String
+    let close: () -> Void
+    private var day: Date? { Fmt.date(fromDayKey: plan.date) }
+    private var gone: Bool { plan.change == "gestrichen" }
+    private var when: String {
+        guard let day else { return "" }
+        let n = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: Date()), to: Calendar.current.startOfDay(for: day)).day ?? 0
+        return n == 0 ? T("Heute") : n == 1 ? T("Morgen") : n > 1 ? T("In %d Tagen", n) : ""
+    }
+    private var time: String { [plan.startTime, plan.endTime].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "–") }
+    private var head: String {
+        if gone { return T("Termin gestrichen") }
+        if plan.change == "geaendert" { return T("Termin geändert") }
+        return (plan.count ?? 1) > 1 ? T("%d neue Termine", plan.count ?? 1) : T("Neuer Termin")
+    }
+    var body: some View {
+        HStack(spacing: 14) {
+            VStack(spacing: -2) {
+                Text(day.map { $0.formatted(.dateTime.weekday(.abbreviated)) } ?? "").font(.pt(14, .semibold)).opacity(0.85)
+                Text(day.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(28, .heavy)).tracking(-0.8).monospacedDigit()
+            }
+            .foregroundStyle(gone ? Palette.danger : .white)
+            .frame(width: 62, height: 66)
+            .background {
+                if gone { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.danger.opacity(0.1)) }
+                else { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)) }
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(head).foregroundStyle(gone ? Palette.danger : Palette.send)
+                    if !when.isEmpty, !gone { Text(when).foregroundStyle(Palette.soft) }
+                }
+                .font(.pt(14, .semibold)).lineLimit(1)
+                Text(plan.place ?? plan.title ?? title).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(time).font(.pt(15, .medium)).monospacedDigit().foregroundStyle(Palette.soft).strikethrough(gone).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            if let p = plan.place, !p.isEmpty, !gone { SitePhotoBadge(name: p, size: 44) }
+        }
+        .padding(10).padding(.trailing, 26)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay(alignment: .topTrailing) { NewsClose(action: close) }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Chat-Nachricht mit Gesicht, Text und kleiner Vorschau der Anhänge.
+struct ChatNews: View {
+    let note: AppNotification
+    let count: Int
+    let close: () -> Void
+    private var files: [ChatFileInfo] { note.files?.items ?? [] }
+    private var name: String { (note.title ?? "").replacingOccurrences(of: "Nachricht von ", with: "") }
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Avatar(name: name, size: 44, email: (note.ref?.email ?? "").hasPrefix("room:") ? nil : note.ref?.email)
+                .overlay(alignment: .bottomTrailing) {
+                    if count > 1 {
+                        Text("\(count)").font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 5).frame(minWidth: 20, minHeight: 20)
+                            .background(Palette.action, in: Capsule()).offset(x: 5, y: 3)
+                    }
+                }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                if let t = note.body, !t.isEmpty { Text(t).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }
+                if !files.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) { ForEach(files) { f in NewsFile(file: f) } }
+                    }
+                    .padding(.top, 5)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12).padding(.trailing, 22)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay(alignment: .topTrailing) { NewsClose(action: close) }
+    }
+}
+
+/// Anhang im Kleinen: Bilder als Bild, alles andere mit Zeichen und Namen.
+private struct NewsFile: View {
+    @EnvironmentObject private var state: AppState
+    let file: ChatFileInfo
+    @State private var image: UIImage?
+    var body: some View {
+        if file.isImage {
+            Group {
+                if let image { Image(uiImage: image).resizable().scaledToFill() } else { Palette.fill }
+            }
+            .frame(width: 72, height: 56).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .task(id: file.id) { image = await ChatFiles.picture(file.id, api: state.api) }
+            .accessibilityLabel(file.name)
+        } else {
+            HStack(spacing: 7) {
+                Image(systemName: file.symbol).font(.mark(14, .semibold)).foregroundStyle(Palette.send)
+                Text(file.isAudio ? T("Sprachnachricht") : file.name).font(.pt(14, .medium)).foregroundStyle(Palette.ink).lineLimit(1)
+            }
+            .padding(.horizontal, 12).frame(maxWidth: 200).frame(height: 40).background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+    }
+}
+
+private struct NewsClose: View {
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark").font(.mark(11, .bold)).foregroundStyle(Palette.faint).frame(width: 36, height: 36).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle()).accessibilityLabel(T("Schließen"))
     }
 }
 

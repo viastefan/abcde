@@ -62,6 +62,8 @@ struct TaskDetailView: View {
     @State private var areaSheet: String?
     @State private var viewer: AreaPhoto?
     @State private var finishing = false
+    @State private var ask = false
+    @State private var askBack = false
     @Environment(\.dismiss) private var dismiss
 
     private var task: SchiftaTask? { state.tasks.first { $0.id == taskId } }
@@ -129,28 +131,40 @@ struct TaskDetailView: View {
                 .presentationDetents([.medium, .large]).schiftaSheet()
         }
         .fullScreenCover(item: $viewer) { PhotoViewer(photo: $0) }
+        .alert(isLead ? T("Als erledigt markieren?") : T("Aufgabe abgeben?"), isPresented: $ask) {
+            Button(T("Abbrechen"), role: .cancel) {}
+            Button(isLead ? T("Erledigt") : T("Abgeben")) { if let task { finish(task) } }
+        } message: {
+            Text(((task.map { !$0.isComplete && $0.totalCount > 1 } ?? false) ? T("%d von %d Bereichen sind noch offen und werden mit abgehakt.", (task?.totalCount ?? 0) - (task?.doneCount ?? 0), task?.totalCount ?? 0) + " " : "")
+                 + (isLead ? T("Sie gilt damit als abgenommen.") : T("Deine Leitung bekommt sofort Bescheid und nimmt sie ab.")))
+        }
+        .alert(T("Abgabe zurückholen?"), isPresented: $askBack) {
+            Button(T("Abbrechen"), role: .cancel) {}
+            Button(T("Zurückholen")) { Task { await state.withdrawTask(taskId) } }
+        } message: { Text(T("Deine Leitung kann sie dann noch nicht abnehmen.")) }
+        // Öffnet die Leitung eine Abgabe, sieht die Person gleich „Gesehen".
+        .task(id: task?.finishedAt) { if isLead, let task, task.stage == .waiting, task.seenAt == nil { await state.seenTask(task.id) } }
     }
 
     @ViewBuilder
     private func finishArea(_ task: SchiftaTask) -> some View {
-        if let at = ISODate.parse(task.finishedAt) {
-            HStack(spacing: 14) {
-                Image(systemName: "checkmark").font(.mark(18, .heavy)).foregroundStyle(.white)
-                    .frame(width: 46, height: 46).background(Color(hex: 0x41556A), in: Circle())
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("Abgeschlossen")).font(Typo.strong).foregroundStyle(Palette.ink)
-                    Text([task.finishedBy?.split(separator: " ").first.map(String.init), at.formatted(date: .omitted, time: .shortened)].compactMap { $0 }.joined(separator: ", "))
-                        .font(Typo.small).foregroundStyle(Palette.soft)
+        switch task.stage {
+        case .waiting, .accepted:
+            TaskTimeline(task: task)
+            if isLead, task.stage == .waiting { TaskReviewPanel(task: task) }
+            else if !isLead, task.stage == .waiting {
+                Button { askBack = true } label: {
+                    Text(T("Abgabe zurückholen")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, minHeight: 46).background(Palette.smallKey, in: Capsule())
                 }
-                Spacer(minLength: 0)
+                .buttonStyle(PressStyle())
             }
-            .padding(16)
-            .background(Color(hex: 0x41556A).opacity(0.13), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-        } else {
-            Button { finish(task) } label: {
+        default:
+            if task.stage == .back { TaskStatus(task: task, large: true) }
+            Button { ask = true } label: {
                 Group {
                     if finishing { ProgressView().tint(Palette.keyGlyph) } else {
-                        Text(task.isComplete ? T("Abschließen und weitergeben") : T("Alles abschließen, %d offen", task.totalCount - task.doneCount)).font(.pt(17, .bold))
+                        Text(isLead ? T("Als erledigt markieren") : task.isComplete ? T("Abgeben") : T("Alles abhaken und abgeben")).font(.pt(17, .bold))
                     }
                 }
                 .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
@@ -220,6 +234,124 @@ struct TaskDetailView: View {
     }
 }
 
+/// Der Weg einer Abgabe: abgegeben, angekommen, gesehen, abgenommen. Jeder Schritt mit Uhrzeit, live vom Server.
+struct TaskTimeline: View {
+    let task: SchiftaTask
+    private struct Step { let title: String; let sub: String; let done: Bool }
+    private func at(_ iso: String?) -> String { ISODate.parse(iso).map { Fmt.time($0) } ?? "" }
+    private var steps: [Step] {
+        let ok = task.stage == .accepted
+        return [
+            Step(title: T("Abgegeben"), sub: [(task.finishedBy ?? "").split(separator: " ").first.map(String.init), at(task.finishedAt)].compactMap { $0 }.joined(separator: ", "), done: true),
+            Step(title: T("Bei der Leitung angekommen"), sub: at(task.finishedAt), done: true),
+            Step(title: T("Gesehen"), sub: task.seenAt == nil ? T("Noch nicht geöffnet") : [(task.seenBy ?? "").split(separator: " ").first.map(String.init), at(task.seenAt)].compactMap { $0 }.joined(separator: ", "), done: task.seenAt != nil),
+            Step(title: ok ? T("Abgenommen") : T("Abnahme"), sub: ok ? [task.review?.first, at(task.review?.at)].compactMap { $0 }.joined(separator: ", ") : T("Wartet auf die Leitung"), done: ok),
+        ]
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(steps.enumerated()), id: \.offset) { i, s in
+                HStack(alignment: .top, spacing: 14) {
+                    VStack(spacing: 0) {
+                        ZStack {
+                            Circle().fill(s.done ? Palette.action : Palette.fill)
+                            if s.done { Image(systemName: "checkmark").font(.mark(10, .heavy)).foregroundStyle(Palette.startGlyph) }
+                        }
+                        .frame(width: 24, height: 24)
+                        if i < steps.count - 1 { Capsule().fill(steps[i + 1].done ? Palette.action.opacity(0.5) : Palette.fill).frame(width: 3, height: 22).padding(.vertical, 3) }
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(s.title).font(.pt(15, .semibold)).foregroundStyle(s.done ? Palette.ink : Palette.soft)
+                        Text(s.sub).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+            if let r = task.review, task.stage == .accepted, r.stars != nil || !(r.text ?? "").isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 10) {
+                        if let n = r.stars { Stars(count: n, size: 18) }
+                        if (r.points ?? 0) > 0 { Text(T("+%d Punkte", r.points ?? 0)).font(.pt(15, .semibold)).foregroundStyle(Palette.send) }
+                    }
+                    if let t = r.text, !t.isEmpty { Text(t).font(.pt(15, .medium)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) }
+                }
+                .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous)).padding(.top, 14)
+            }
+        }
+        .padding(18)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .animation(.schifta, value: task)
+    }
+}
+
+/// Abnahme durch die Leitung: Sterne, Rückmeldung, abnehmen oder mit Grund zurückgeben.
+struct TaskReviewPanel: View {
+    @EnvironmentObject private var state: AppState
+    let task: SchiftaTask
+    @State private var stars = 0
+    @State private var text = ""
+    @State private var returning = false
+    @State private var again: Set<String> = []
+    @State private var busy = false
+    @State private var error: String?
+
+    private var name: String {
+        let m = state.company?.members?.items.first { $0.email.lowercased() == (task.forEmail ?? "").lowercased() }
+        return m?.displayName.split(separator: " ").first.map(String.init) ?? T("Die Person")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(returning ? T("Was fehlt noch?") : T("Wie ist es geworden?")).font(.pt(20, .heavy)).tracking(-0.3).foregroundStyle(Palette.ink)
+                Text(returning ? T("%@ sieht deinen Grund sofort.", name) : T("Deine Sterne bringen %@ Punkte.", name)).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+            }
+            if returning {
+                if task.areaList.count > 1 {
+                    WrapRow(spacing: 8) {
+                        ForEach(task.areaList) { a in
+                            PickChip(a.label ?? T("Bereich"), on: again.contains(a.id)) { if again.contains(a.id) { again.remove(a.id) } else { again.insert(a.id) } }
+                        }
+                    }
+                }
+            } else {
+                HStack(spacing: 6) {
+                    ForEach(1...5, id: \.self) { i in
+                        Button { Haptics.select(); withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) { stars = i }; error = nil } label: {
+                            Image(systemName: "star.fill").font(.mark(30, .bold)).foregroundStyle(i <= stars ? Color(hex: 0xE8A31B) : Palette.ink.opacity(0.12))
+                                .scaleEffect(i == stars ? 1.12 : 1).frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressStyle()).accessibilityLabel(T("%d von 5 Sternen", i)).accessibilityAddTraits(i == stars ? .isSelected : [])
+                    }
+                }
+            }
+            TextField(returning ? T("z. B. Boden im Wartezimmer noch einmal wischen") : T("Rückmeldung, wenn du magst"), text: $text, axis: .vertical).lineLimit(1...5).fieldStyle()
+            if let error { Text(error).font(.pt(15, .medium)).foregroundStyle(Palette.danger).padding(12).frame(maxWidth: .infinity, alignment: .leading).background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous)) }
+            VStack(spacing: 8) {
+                PrimaryButton(title: returning ? T("Zurückgeben") : T("Abnehmen"), isLoading: busy, isEnabled: returning ? !text.trimmingCharacters(in: .whitespaces).isEmpty : stars > 0) { send() }
+                Button { withAnimation(.schifta) { returning.toggle(); error = nil } } label: {
+                    Text(returning ? T("Doch abnehmen") : T("Noch nicht gut, zurückgeben")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, minHeight: 46).background(Palette.smallKey, in: Capsule())
+                }
+                .buttonStyle(PressStyle()).disabled(busy)
+            }
+        }
+        .padding(18)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+    }
+
+    private func send() {
+        busy = true; error = nil
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        Task {
+            error = await state.reviewTask(task.id, ok: !returning, stars: stars, text: text.trimmingCharacters(in: .whitespacesAndNewlines), areas: Array(again))
+            busy = false
+            Haptics.notify(error == nil ? .success : .error)
+        }
+    }
+}
+
 /// Bereich direkt bearbeiten (Stefan, 15.12.2026): Haken, Foto und Hinweis ohne extra Blatt.
 struct AreaInlineCard: View {
     @EnvironmentObject private var state: AppState
@@ -238,12 +370,12 @@ struct AreaInlineCard: View {
         Card(padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .center, spacing: 14) {
-                    TaskCheck(done: area.isDone) { Task { await state.toggleArea(taskId: task.id, areaId: area.id) } }
+                    TaskCheck(done: area.isDone) { if task.stage != .accepted || isLead { Task { await state.toggleArea(taskId: task.id, areaId: area.id) } } }
                     Button(action: open) {
                         HStack(spacing: 8) {
                             Text(area.label ?? T("Bereich"))
                                 .font(Typo.strong).foregroundStyle(area.isDone ? Palette.soft : Palette.ink)
-                                .strikethrough(area.isDone, color: Palette.faint).multilineTextAlignment(.leading)
+                                .multilineTextAlignment(.leading)
                             if area.isHigh && !area.isDone {
                                 Text(T("Zuerst")).font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph)
                                     .padding(.horizontal, 8).padding(.vertical, 3).background(Palette.live, in: Capsule())

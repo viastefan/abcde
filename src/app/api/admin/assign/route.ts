@@ -117,6 +117,7 @@ export async function POST(req: Request) {
         userEmail: forEmail,
         companyId: company.id,
         kind: "assignment",
+        plan: { date: dates[0], startTime, endTime, place: cleanText(body.label, 80) || title, title, change: "neu", count: created },
         title: created === 1 ? "Neuer Einsatz für dich" : `${created} neue Einsätze für dich`,
         body: `„${title}" · ${startTime}${endTime ? `–${endTime}` : ""} Uhr · erster Termin ${dates[0]}${cleanText(body.label, 80) ? ` · ${cleanText(body.label, 80)}` : ""} — geplant von ${user.name}.${note ? ` Besonderheiten: ${note}` : ""}`,
       });
@@ -149,6 +150,7 @@ export async function POST(req: Request) {
           userEmail: forEmail,
           companyId: company.id,
           kind: "assignment",
+          plan: { date: existing.date, startTime: existing.startTime, endTime: existing.endTime, place: existing.label || existing.title, title: existing.title, change: "gestrichen" },
           title: "Einsatz gestrichen",
           body: `„${existing.title}" am ${existing.date} · ${existing.startTime}${existing.endTime ? `–${existing.endTime}` : ""} Uhr wurde von ${user.name} gestrichen.`,
         });
@@ -181,6 +183,8 @@ export async function POST(req: Request) {
         userEmail: forEmail,
         companyId: company.id,
         kind: "assignment",
+        plan: { date: updated.date, startTime, endTime, place: updated.label || title, title, change: "geaendert" },
+        ref: { type: "shift", id: entryId, email: forEmail },
         title: "Einsatz geändert",
         body: `„${title}" am ${existing.date}: neu ${startTime}${endTime ? `–${endTime}` : ""} Uhr (vorher ${existing.startTime}${existing.endTime ? `–${existing.endTime}` : ""} Uhr) — geändert von ${user.name}.`,
       });

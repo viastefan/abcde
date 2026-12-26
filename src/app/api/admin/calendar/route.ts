@@ -207,6 +207,8 @@ export async function PATCH(req: Request) {
       userEmail: email,
       companyId: company.id,
       kind: "assignment",
+      plan: { date: moved.date, startTime: moved.startTime, endTime: moved.endTime, place: moved.label || moved.title, title: moved.title, change: "geaendert" },
+      ref: { type: "shift", id: moved.id, email },
       title: "Einsatz verschoben",
       body: `„${entry.title}": neu am ${when(moved)} (vorher ${when(entry)}) — geändert von ${user.name}.`,
     });

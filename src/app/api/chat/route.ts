@@ -156,7 +156,7 @@ export async function POST(req: Request) {
     await Promise.all(
       others
         .filter((_, i) => !shut[i])
-        .map((m) => notifyUser({ userEmail: m.email, companyId: company.id, kind: "chat.message", title: `${me.name.split(" ")[0]} in ${room.name}`, body: short.length > 140 ? `${short.slice(0, 140)}…` : short }).catch(() => undefined)),
+        .map((m) => notifyUser({ userEmail: m.email, companyId: company.id, kind: "chat.message", title: `${me.name.split(" ")[0]} in ${room.name}`, body: short.length > 140 ? `${short.slice(0, 140)}…` : short , files, ref: { type: "chat", id: message.id, email: target } }).catch(() => undefined)),
     );
     return NextResponse.json({ message, sick: await sickHint(company, from, text) }, { status: 201 });
   }
@@ -185,6 +185,8 @@ export async function POST(req: Request) {
     kind: "chat.message",
     title: `Nachricht von ${me.name}`,
     body: short.length > 140 ? `${short.slice(0, 140)}…` : short,
+    files,
+    ref: { type: "chat", id: message.id, email: myEmail },
   });
   return NextResponse.json({ message, sick: await sickHint(company, myEmail, text) }, { status: 201 });
 }

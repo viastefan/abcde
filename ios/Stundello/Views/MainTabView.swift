@@ -158,7 +158,7 @@ struct MainTabView: View {
         case .worker where state.needsWay:
             return [.init(0, "sun.max", T("Heute"), on: "sun.max.fill"), .init(2, "ellipsis", T("Mehr"))]
         case .worker:
-            return [.init(0, "sun.max", T("Heute"), on: "sun.max.fill"), .init(1, "checklist", T("Aufgaben"), badge: state.tasks.filter { !$0.isComplete }.count), .init(2, "calendar", T("Plan")),
+            return [.init(0, "sun.max", T("Heute"), on: "sun.max.fill"), .init(1, "checklist", T("Aufgaben"), badge: state.tasks.filter(\.needsWork).count), .init(2, "calendar", T("Plan")),
                     .init(3, "bubble.left.and.bubble.right", T("Chat"), on: "bubble.left.and.bubble.right.fill", badge: state.chatUnread),
                     .init(4, "ellipsis", T("Mehr"), badge: state.inboxUnread)]
         case .admin:

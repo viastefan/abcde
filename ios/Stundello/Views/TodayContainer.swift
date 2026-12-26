@@ -341,12 +341,22 @@ struct TodayContainer: View {
         let run: () -> Void
     }
 
-    private var tasksShown: Bool { allDone && state.tasks.contains { !$0.isComplete } }
+    private var tasksShown: Bool { allDone && countTiles.contains { $0.id == "aufgaben" } }
 
     private var countTiles: [CountTile] {
         var out: [CountTile] = []
-        let open = state.tasks.filter { !$0.isComplete }.count
-        if open > 0 {
+        // Die Zeile bleibt stehen, wenn alles abgegeben ist (Stefan, 26.12.2026, 08:57: „wo ist der Button hin"):
+        // erst offene Aufgaben, dann was auf die Abnahme wartet, zuletzt „abgenommen".
+        let open = state.tasks.filter(\.needsWork).count
+        let waiting = state.tasks.filter { $0.stage == .waiting }.count
+        let today = state.tasks.filter { $0.date == Fmt.dayKey(Date()) && $0.stage == .accepted }.count
+        if isLead, waiting > 0 {
+            out.append(CountTile(id: "aufgaben", title: "\(waiting)", sub: waiting == 1 ? T("Aufgabe zum Abnehmen") : T("Aufgaben zum Abnehmen"), run: { state.homeRoute = .tasks }))
+        } else if open == 0, waiting > 0 {
+            out.append(CountTile(id: "aufgaben", title: "\(waiting)", sub: waiting == 1 ? T("wartet auf Abnahme") : T("warten auf Abnahme"), run: { state.homeRoute = .tasks }))
+        } else if open == 0, today > 0 {
+            out.append(CountTile(id: "aufgaben", title: "\(today)", sub: today == 1 ? T("Aufgabe abgenommen") : T("Aufgaben abgenommen"), run: { state.homeRoute = .tasks }))
+        } else if open > 0 {
             out.append(CountTile(id: "aufgaben", title: "\(open)", sub: open == 1 ? T("offene Aufgabe") : T("offene Aufgaben"), run: { state.homeRoute = .tasks }))
         }
         if state.chatUnread > 0 {

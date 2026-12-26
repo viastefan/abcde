@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="welcome_claim">Смены, которые просто идут.</string>
     <string name="site_photo">Фото объекта</string>
     <string name="photo_take">Сделать фото</string>
@@ -358,7 +358,8 @@
     </plurals>
     <string name="hours_worked">ч работы</string>
     <string name="minutes_worked">мин работы</string>
-    <plurals name="open_tasks">
+    <!-- Die Zahl steht in der App farbig direkt davor. -->
+    <plurals name="open_tasks" tools:ignore="ImpliedQuantity">
         <item quantity="one">открытая задача</item>
         <item quantity="few">открытые задачи</item>
         <item quantity="many">открытых задач</item>

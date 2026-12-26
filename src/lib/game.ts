@@ -4,7 +4,7 @@
  * Gesetze:
  *  - Punkte gibt es NUR für echte, serverseitig geprüfte Ereignisse
  *    (Schicht abgeschlossen, pünktlich, Checkliste vollständig, gute
- *    Kontrolle, eingesprungen, Lob vom Kunden, Hilfe fürs Team:
+ *    Kontrolle, Bewertung einer abgenommenen Aufgabe, eingesprungen, Lob vom Kunden, Hilfe fürs Team:
  *    Schaden mit Foto, Übergabe-Notiz, Materialbedarf gemeldet).
  *  - Jede Buchung steht einzeln im Konto, idempotent über (Art, Bezug)
  *    und in einer Prüfsummen-Kette (sha256 über die vorige Buchung) —
@@ -39,6 +39,7 @@ export const EVENT_KINDS = [
   "uebergabe",
   "material",
   "rundgang",
+  "bewertung",
 ] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];
 
@@ -66,6 +67,7 @@ export const KIND_LABEL: Record<EventKind, string> = {
   uebergabe: "Übergabe-Notiz geschrieben",
   material: "Materialbedarf gemeldet",
   rundgang: "Rundgang dokumentiert",
+  bewertung: "Aufgabe abgenommen, bei 5 Sternen",
 };
 
 export type CoinEntry = {
@@ -110,7 +112,11 @@ export const DEFAULT_POINTS: Record<EventKind, number> = {
   uebergabe: 3,
   material: 3,
   rundgang: 12,
+  bewertung: 10,
 };
+
+/** Anteil der Punkte für eine abgenommene Aufgabe je Sternzahl: 5 Sterne bringen alles, 1 und 2 nichts. Abzüge gibt es nie. */
+export const STAR_SHARE: Record<number, number> = { 5: 1, 4: 0.7, 3: 0.4, 2: 0, 1: 0 };
 
 export const DEFAULT_LEVELS: LevelDef[] = [
   { at: 0, name: "Starter" },
@@ -357,6 +363,8 @@ export async function awardCoins(opts: {
   refId?: string;
   at?: string;
   byEmail?: string;
+  /** Anteil vom eingestellten Punktwert (0 bis 1), z. B. nach Sternen. */
+  share?: number;
 }): Promise<AwardFeedback> {
   const email = opts.userEmail.toLowerCase();
   const settings = await gameSettings(opts.companyId);
@@ -364,7 +372,7 @@ export async function awardCoins(opts: {
   const before = levelFor(lifetimeOf(entries), settings.levels);
   const kind: CoinKind = opts.kind === "aufgabe" ? "checkliste" : opts.kind;
   const isEvent = (EVENT_KINDS as readonly string[]).includes(kind);
-  const coins = isEvent ? (settings.enabled ? settings.points[kind as EventKind] : 0) : Math.round(opts.coins);
+  const coins = isEvent ? (settings.enabled ? Math.round(settings.points[kind as EventKind] * Math.min(1, Math.max(0, opts.share ?? 1))) : 0) : Math.round(opts.coins);
   let awarded = 0;
   if (coins !== 0) {
     const entry = await appendEntry(

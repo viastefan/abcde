@@ -6,6 +6,8 @@ import SwiftUI
 /// Nur im Moment des Abhakens springt ein kurzer Funken-Ring heraus, dazu ein Haptik-Tipp.
 struct TaskCheck: View {
     let done: Bool
+    /// Abgegeben, aber noch nicht abgenommen: heller Kreis mit Haken in der Farbe, erst die Abnahme füllt ihn.
+    var waiting = false
     let action: () -> Void
     @State private var burst = false
     /// Funken nur beim Abhaken, nie auf schon erledigten Zeilen.
@@ -19,12 +21,12 @@ struct TaskCheck: View {
                 Circle()
                     .strokeBorder(done ? Color.clear : Palette.faint.opacity(0.7), lineWidth: 2)
                 Circle()
-                    .fill(Palette.live)
+                    .fill(waiting ? Palette.send.opacity(0.18) : Palette.action)
                     .scaleEffect(done ? 1 : 0.2)
                     .opacity(done ? 1 : 0)
                 Image(systemName: "checkmark")
                     .font(.mark(13, .heavy))
-                    .foregroundStyle(Palette.paper)
+                    .foregroundStyle(waiting ? Palette.send : Palette.startGlyph)
                     .scaleEffect(done ? 1 : 0.2)
                     .opacity(done ? 1 : 0)
                 ForEach(0..<8, id: \.self) { i in
@@ -157,11 +159,13 @@ struct TaskRowView: View {
     /// Aufgaben-Seite (Stefan, 26.12.2026, 08:33): größer, der ganze Titel in bis zu zwei Zeilen, und jeder Bereich lässt sich
     /// direkt hier abhaken, ohne die Aufgabe zu öffnen.
     var large = false
-    @State private var local: Bool?
+    @State private var sending = false
+    private enum Ask: String, Identifiable { case submit, withdraw; var id: String { rawValue } }
+    @State private var ask: Ask?
 
-    private var done: Bool { local ?? task.isComplete }
-    /// Beim Abhaken sofort der Zielstand, sonst der echte Stand der Bereiche.
-    private var shownCount: Int { local.map { $0 ? task.totalCount : 0 } ?? task.doneCount }
+    private var stage: SchiftaTask.Stage { task.stage }
+    private var done: Bool { stage == .waiting || stage == .accepted || sending }
+    private var isLead: Bool { state.lens == .admin }
 
     private var meta: String {
         var parts: [String] = []
@@ -180,12 +184,29 @@ struct TaskRowView: View {
             if large, !done, task.areaList.count > 1 {
                 ForEach(task.areaList) { a in areaLine(a) }.transition(.opacity)
             }
+            TaskStatus(task: task, sending: sending, large: large) { ask = .submit }
+                .padding(.leading, large ? 38 : 32)
         }
-        .animation(.schifta, value: done)
+        .animation(.schifta, value: stage)
+        .animation(.schifta, value: sending)
+        // Native Rückfrage: ein Tipp zu viel gibt nichts ab (Stefan, 26.12.2026, 08:56).
+        .alert(ask == .withdraw ? T("Abgabe zurückholen?") : isLead ? T("Als erledigt markieren?") : T("Aufgabe abgeben?"), isPresented: Binding(get: { ask != nil }, set: { if !$0 { ask = nil } }), presenting: ask) { a in
+            Button(T("Abbrechen"), role: .cancel) {}
+            Button(a == .withdraw ? T("Zurückholen") : isLead ? T("Erledigt") : T("Abgeben")) { a == .withdraw ? withdraw() : submit() }
+        } message: { a in
+            Text(a == .withdraw ? T("Deine Leitung kann sie dann noch nicht abnehmen.")
+                 : (task.isComplete || task.totalCount < 2 ? "" : T("%d von %d Bereichen sind noch offen und werden mit abgehakt.", task.totalCount - task.doneCount, task.totalCount) + " ")
+                   + (isLead ? T("Sie gilt damit als abgenommen.") : T("Deine Leitung bekommt sofort Bescheid und nimmt sie ab.")))
+        }
     }
 
     private func areaLine(_ a: TaskArea) -> some View {
-        Button { Haptics.select(); Task { await state.toggleArea(taskId: task.id, areaId: a.id) } } label: {
+        Button {
+            Haptics.select()
+            // Der letzte Haken fragt gleich, ob abgegeben werden soll.
+            let last = !a.isDone && task.doneCount == task.totalCount - 1
+            Task { await state.toggleArea(taskId: task.id, areaId: a.id); if last { ask = .submit } }
+        } label: {
             HStack(spacing: 10) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 7, style: .continuous).fill(a.isDone ? Palette.action : Palette.fill)
@@ -193,7 +214,7 @@ struct TaskRowView: View {
                 }
                 .frame(width: 22, height: 22)
                 Text(a.label ?? T("Bereich")).font(.pt(15, .medium)).foregroundStyle(a.isDone ? Palette.faint : Palette.ink)
-                    .strikethrough(a.isDone, color: Palette.faint).multilineTextAlignment(.leading)
+                    .multilineTextAlignment(.leading)
                 if a.isHigh, !a.isDone { Image(systemName: "flag.fill").font(.mark(11, .semibold)).foregroundStyle(Palette.danger).accessibilityLabel(T("Wichtig")) }
                 Spacer(minLength: 0)
             }
@@ -206,7 +227,7 @@ struct TaskRowView: View {
     private var line: some View {
         // Kreis etwas kleiner und genau mittig neben dem Text (Stefan, 26.12.2026, 07:48).
         HStack(alignment: .center, spacing: large ? 12 : 10) {
-            TaskCheck(done: done) { toggleAll() }
+            TaskCheck(done: done, waiting: stage != .accepted) { tap() }
                 .scaleEffect(large ? 1 : 0.86)
             NavigationLink {
                 TaskDetailView(taskId: task.id)
@@ -214,14 +235,14 @@ struct TaskRowView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(task.title ?? T("Aufgabe"))
                         // Gleich groß wie der Schnellzugriff und immer eine Zeile (Stefan, 26.12.2026, 08:05); ganz steht der Name in der Aufgabe.
+                        // Nichts wird mehr durchgestrichen: der Kreis und die Zeile darunter sagen, wo sie steht (08:56).
                         .font(.pt(large ? 17 : 15, .semibold))
-                        .foregroundStyle(done ? Palette.faint : Palette.ink)
-                        .strikethrough(done, color: Palette.faint)
+                        .foregroundStyle(Palette.ink)
                         .lineLimit(large ? 2 : 1).multilineTextAlignment(.leading)
                     if !meta.isEmpty {
                         Text(meta)
                             .font(.pt(14, .medium))
-                            .foregroundStyle(Palette.soft.opacity(done ? 0.6 : 1))
+                            .foregroundStyle(Palette.soft)
                             .multilineTextAlignment(.leading)
                             .lineLimit(2)
                     }
@@ -230,29 +251,127 @@ struct TaskRowView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle())
-            if task.totalCount > 1 {
-                TaskCountChip(done: shownCount, total: task.totalCount).padding(.top, -1)
+            if task.totalCount > 1, !done {
+                TaskCountChip(done: task.doneCount, total: task.totalCount).padding(.top, -1)
             }
         }
         // Statt Drei-Punkte-Menü: lange drücken (Stefan, 15.12.2026).
         .contextMenu {
-            Button { toggleAll() } label: {
-                Label(done ? T("Wieder öffnen") : T("Alles erledigt"), systemImage: done ? "arrow.uturn.backward" : "checkmark")
+            if stage != .accepted {
+                Button { tap() } label: {
+                    Label(done ? T("Zurückholen") : isLead ? T("Als erledigt markieren") : T("Abgeben"), systemImage: done ? "arrow.uturn.backward" : "paperplane")
+                }
             }
         }
-        .animation(.schifta, value: done)
-        .onChange(of: task.isComplete) { _, _ in local = nil }
     }
 
-    private func toggleAll() {
-        let target = !done
-        local = target
-        Task {
-            for area in task.areaList where area.isDone != target {
-                await state.toggleArea(taskId: task.id, areaId: area.id)
-            }
-            local = nil
+    private func tap() {
+        guard !sending else { return }
+        Haptics.tap()
+        switch stage {
+        case .accepted: break
+        case .waiting: ask = .withdraw
+        default: ask = .submit
         }
+    }
+
+    private func submit() {
+        withAnimation(.schifta) { sending = true }
+        Task {
+            if await state.finishTask(task.id) != nil { Haptics.notify(.success) }
+            withAnimation(.schifta) { sending = false }
+        }
+    }
+    private func withdraw() { Task { await state.withdrawTask(task.id) } }
+}
+
+// MARK: - Stand der Abgabe
+
+/// Wo die Aufgabe steht (Stefan, 26.12.2026, 08:56): wird übermittelt, angekommen, gesehen, abgenommen mit Sternen,
+/// oder zurück mit Grund. Der Stand kommt live vom Server, dieselbe Zeile auf „Heute" und in „Aufgaben".
+struct TaskStatus: View {
+    @EnvironmentObject private var state: AppState
+    let task: SchiftaTask
+    var sending = false
+    var large = false
+    var submit: () -> Void = {}
+
+    private var isLead: Bool { state.lens == .admin }
+    private func clock(_ iso: String?) -> String { ISODate.parse(iso).map { Fmt.time($0) } ?? "" }
+
+    var body: some View {
+        if sending {
+            HStack(spacing: 7) {
+                ProgressView().controlSize(.mini)
+                Text(T("Wird übermittelt …")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+            }
+            .frame(minHeight: 22).transition(.opacity)
+        } else {
+            switch task.stage {
+            case .open: EmptyView()
+            case .ready:
+                HStack(spacing: 8) {
+                    Text(T("Fertig, noch nicht abgegeben")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                    Spacer(minLength: 0)
+                    small(isLead ? T("Erledigt") : T("Abgeben"), submit)
+                }
+            case .waiting:
+                HStack(spacing: 7) {
+                    line(task.seenAt == nil ? "clock" : "eye",
+                         isLead ? T("Abgegeben um %@", clock(task.finishedAt))
+                         : task.seenAt == nil ? T("Angekommen um %@, wartet auf Abnahme", clock(task.finishedAt))
+                         : T("%@ hat es gesehen, wartet auf Abnahme", first(task.seenBy)))
+                    if isLead {
+                        Spacer(minLength: 0)
+                        NavigationLink { TaskDetailView(taskId: task.id) } label: { face(T("Prüfen")) }.buttonStyle(PressStyle())
+                    }
+                }
+            case .accepted:
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) {
+                        if let n = task.review?.stars { Stars(count: n, size: 13) }
+                        Text((task.review?.points ?? 0) > 0 ? T("Abgenommen, +%d Punkte", task.review?.points ?? 0) : T("Abgenommen"))
+                            .font(.pt(14, .semibold)).foregroundStyle(Palette.send).lineLimit(1)
+                    }
+                    if large, let t = task.review?.text, !t.isEmpty { Text(task.review.map { $0.first + ": " + t } ?? t).font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
+                }
+            case .back:
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("Bitte noch einmal")).font(.pt(14, .semibold)).foregroundStyle(Palette.danger)
+                    if let t = task.review?.text, !t.isEmpty { Text((task.review?.first ?? "") + ": " + t).font(.pt(14, .medium)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) }
+                }
+                .padding(.horizontal, 12).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+        }
+    }
+
+    private func first(_ s: String?) -> String { (s ?? "").split(separator: " ").first.map(String.init) ?? T("Leitung") }
+    private func line(_ symbol: String, _ text: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: symbol).font(.mark(12, .semibold)).foregroundStyle(Palette.send).contentTransition(.symbolEffect(.replace))
+            Text(text).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(large ? 2 : 1).multilineTextAlignment(.leading)
+        }
+        .frame(minHeight: 22)
+    }
+    private func face(_ t: String) -> some View {
+        Text(t).font(.pt(14, .semibold)).foregroundStyle(Palette.smallKeyGlyph).lineLimit(1).fixedSize()
+            .padding(.horizontal, 14).frame(height: 34).background(Palette.smallKey, in: Capsule())
+    }
+    private func small(_ t: String, _ go: @escaping () -> Void) -> some View { Button(action: go) { face(t) }.buttonStyle(PressStyle()) }
+}
+
+/// Bewertung als Sterne.
+struct Stars: View {
+    let count: Int
+    var size: CGFloat = 14
+    var body: some View {
+        HStack(spacing: size * 0.18) {
+            ForEach(1...5, id: \.self) { i in
+                Image(systemName: "star.fill").font(.mark(size, .bold)).foregroundStyle(i <= count ? Color(hex: 0xE8A31B) : Palette.ink.opacity(0.14))
+            }
+        }
+        .accessibilityElement(children: .ignore).accessibilityLabel(T("%d von 5 Sternen", count))
     }
 }
 

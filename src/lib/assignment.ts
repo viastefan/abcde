@@ -526,6 +526,7 @@ export async function decideProposal(opts: {
       userEmail: email,
       companyId: opts.company.id,
       kind: "assignment",
+      plan: { date: proposal.date, startTime: proposal.startTime, endTime: proposal.endTime, place: proposal.siteName, change: "neu" },
       title: "Neuer Einsatz für dich",
       body: `${proposal.siteName || "Einsatz"} am ${proposal.date} ab ${proposal.startTime} Uhr — schau in deinen Plan.`,
     }).catch(() => undefined);
