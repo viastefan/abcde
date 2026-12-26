@@ -263,3 +263,9 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Hilfe: Zähler „23 Artikel …" als kleine runde Pille ohne Schatten.
 - Logo heller (stundello-s-grau2.png). Favicons und Symbol im App-Hinweis aus icon-512 (dunkler Grund, weißes Zeichen), ?v=91.
 - sw.js v448.
+
+## 26.12.2026, 09:30 (Website, lokal, noch nicht auf main)
+- Letzte dunkle Flächen auf /unternehmen in Graublau; Suchlauf nach dunklen Tasten und nach dunkler Schrift auf Blau ist leer.
+- Teilen-Bild og-stundello.png = neues og-image; Mail-Logo public/icons/mail-logo.png = neues App-Symbol.
+- /gebaeudereinigung: Tasten wie überall. sw.js v449.
+- Weiter offen: Abmelden rot + Glas-Logo im Web-Login, „So arbeitet Nello" neu animieren, Unternehmen (Reise-Einzug, DACH-Schild), Marktplatz-Profilkarte, Wechsel-Import-Demo, Funktionen-Kacheln, Gewährleistungstext (wartet auf Stefans Angaben), echter App-Store-Link, NEXT_PUBLIC_APP_URL.
