@@ -276,6 +276,9 @@ struct CalendarNativeView: View {
         return Array(out.prefix(4))
     }
 
+    private static let doneTint = Color(light: 0xF6E6C8, dark: 0x3A3426)
+    private static let doneInk = Color(light: 0x946A28, dark: 0xE9C98C)
+
     private func doneOn(_ k: String) -> Bool {
         if isLead { return members.contains { m in (m.shifts ?? []).contains { ($0.date ?? "") == k && $0.status == "done" } } }
         return state.shifts.contains { $0.isDone && ($0.startDate.map { Fmt.dayKey($0) } ?? "") == k }
@@ -291,7 +294,7 @@ struct CalendarNativeView: View {
                 .font(.pt(15, .semibold))
                 .foregroundStyle(isSel ? Palette.startGlyph : (isToday || holidays[k] != nil ? Palette.live : Palette.ink))
             HStack(spacing: 3) {
-                if doneOn(k) { doneMark(isSel ? Palette.startGlyph : Palette.soft) }
+                if doneOn(k) { doneMark(isSel ? Palette.startGlyph : Self.doneInk) }
                 ForEach(Array(colors.enumerated()), id: \.offset) { _, c in
                     Circle().fill(isSel ? Palette.startGlyph.opacity(0.92) : c).frame(width: 6, height: 6)
                 }
@@ -300,9 +303,9 @@ struct CalendarNativeView: View {
             awayMark.opacity(absences(on: k).isEmpty ? 0 : 1)
         }
         .frame(maxWidth: .infinity, minHeight: 54)
-        // Tage tragen ihre Fläche (Stefan, 26.12.2026, 07:37): geplanter Einsatz im Markenton getönt, Erledigtes ruhig grau.
+        // Tage tragen ihre Fläche (Stefan, 26.12.2026, 07:37): geplanter Einsatz im Markenton getönt, Erledigtes in warmem Sand (08:34), damit es sich klar vom Blau abhebt.
         // Der gewählte Tag ist Graublau mit weißer Schrift; vorher im Dunkeln weiß auf weiß.
-        .background(isSel ? Palette.action : (!colors.isEmpty ? Palette.send.opacity(0.24) : (doneOn(k) ? Palette.fill : (isToday ? Palette.live.opacity(0.12) : Color.clear))),
+        .background(isSel ? Palette.action : (!colors.isEmpty ? Palette.send.opacity(0.24) : (doneOn(k) ? Self.doneTint : (isToday ? Palette.live.opacity(0.12) : Color.clear))),
                     in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .padding(2)
         .contentShape(Rectangle())
@@ -336,7 +339,7 @@ struct CalendarNativeView: View {
                 }
             }
             Spacer(minLength: 6)
-            legendItem(T("Erledigt")) { Image(systemName: "checkmark").font(.mark(11, .black)).foregroundStyle(Palette.soft) }
+            legendItem(T("Erledigt")) { Image(systemName: "checkmark").font(.mark(11, .black)).foregroundStyle(Self.doneInk) }
             Spacer(minLength: 6)
             legendItem(T("Abwesend")) { awayMark }
         }

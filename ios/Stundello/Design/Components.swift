@@ -46,7 +46,10 @@ struct PressStyle: ButtonStyle {
 private struct OnCardKey: EnvironmentKey { static let defaultValue = false }
 extension EnvironmentValues {
     var onCard: Bool { get { self[OnCardKey.self] } set { self[OnCardKey.self] = newValue } }
+    /// In `SoftSwitch` bleiben beide Seiten geladen; nur die sichtbare bestimmt Kopf und Glasverlauf.
+    var pageShown: Bool { get { self[PageShownKey.self] } set { self[PageShownKey.self] = newValue } }
 }
+private struct PageShownKey: EnvironmentKey { static let defaultValue = true }
 
 struct Card<Content: View>: View {
     private let padding: CGFloat
@@ -717,6 +720,7 @@ struct SoftScrollEdges: ViewModifier {
     /// Ganz oben liegt NIE etwas über der Überschrift, erst beim Scrollen.
     @State private var scrolled = false
     @State private var page = UUID()
+    @Environment(\.pageShown) private var shown
     /// Letzter Stand der Liste, um die Richtung zu erkennen (für die Leiste unten). Nur ein Merker, zeichnet nichts neu.
     private final class Mark { var y: CGFloat = 0 }
     @State private var last = Mark()
@@ -735,7 +739,9 @@ struct SoftScrollEdges: ViewModifier {
             .onScrollGeometryChange(for: Bool.self) { g in
                 g.contentOffset.y + g.contentInsets.top > 4
             } action: { _, now in scrolled = now; HeadState.shared.set(page, now) }
-            .onAppear { HeadState.shared.set(page, scrolled, front: true) }
+            .onAppear { if shown { HeadState.shared.set(page, scrolled, front: true) } }
+            // Reiter gewechselt (Liste, Kalender): die jetzt sichtbare Seite gibt den Ton an.
+            .onChange(of: shown) { _, now in if now { HeadState.shared.set(page, scrolled, front: true) } }
             .onDisappear { HeadState.shared.leave(page) }
             .overlay(alignment: .top) { GlassTopEdge(on: scrolled) }
     }
@@ -916,14 +922,15 @@ struct HeadTabsGlass: View {
     @ObservedObject private var head = HeadState.shared
     var body: some View {
         ZStack {
-            Rectangle().fill(.ultraThinMaterial)
-            Palette.paper.opacity(0.5)
+            // Kräftiger als unten: hier liegen Titel und Reiter darüber, durchlaufende Schrift darf sie nie stören (08:34).
+            Rectangle().fill(.regularMaterial)
+            Palette.paper.opacity(0.72)
         }
         .mask {
             LinearGradient(stops: [.init(color: .black, location: 0),
-                                   .init(color: .black, location: 0.5),
-                                   .init(color: .black.opacity(0.8), location: 0.68),
-                                   .init(color: .black.opacity(0.3), location: 0.86),
+                                   .init(color: .black, location: 0.62),
+                                   .init(color: .black.opacity(0.8), location: 0.76),
+                                   .init(color: .black.opacity(0.3), location: 0.89),
                                    .init(color: .black.opacity(0), location: 1)],
                            startPoint: .top, endPoint: .bottom)
         }

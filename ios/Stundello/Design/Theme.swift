@@ -247,8 +247,8 @@ struct SoftSwitch<A: View, B: View>: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            if seenA || !second { a().opacity(second ? 0 : 1).allowsHitTesting(!second).accessibilityHidden(second) }
-            if seenB || second { b().opacity(second ? 1 : 0).allowsHitTesting(second).accessibilityHidden(!second) }
+            if seenA || !second { a().environment(\.pageShown, !second).opacity(second ? 0 : 1).allowsHitTesting(!second).accessibilityHidden(second) }
+            if seenB || second { b().environment(\.pageShown, second).opacity(second ? 1 : 0).allowsHitTesting(second).accessibilityHidden(!second) }
         }
         .animation(.soft, value: second)
         .onAppear { if second { seenB = true } else { seenA = true } }
