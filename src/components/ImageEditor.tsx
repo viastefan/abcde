@@ -155,7 +155,7 @@ export default function ImageEditor({
               setOff((o) => clamp(o));
             }}
             aria-label="Zoom"
-            className="min-w-0 flex-1 accent-[#1a1916]"
+            className="min-w-0 flex-1 accent-[#0a1329]"
           />
           <span className="text-[15px] font-semibold text-faint">+</span>
         </div>

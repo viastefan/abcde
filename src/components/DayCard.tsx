@@ -200,7 +200,7 @@ export default function DayCard({
           <button type="button" onClick={firstSite ? () => window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "objects" } })) : onStart} disabled={busy}>{firstSite ? t("day.firstGo") : busy ? <span className="shift-start-spin" aria-hidden /> : t(isAdmin ? "plus.shift" : "day.startAnyway")}</button>
         </div>
       ) : (
-        <div className={`dc-card ${shift ? (paused ? "is-paused" : "is-running") : "is-idle"}`} style={{ ["--obj" as string]: objectName ? look.color : "#2a2826" }}>
+        <div className={`dc-card ${shift ? (paused ? "is-paused" : "is-running") : "is-idle"}`} style={{ ["--obj" as string]: objectName ? look.color : "#102044" }}>
           <Waves calm={!shift || paused} />
           <div className="dc-top">
             <button type="button" className="dc-obj" onClick={() => onOpen(current)} disabled={!current && !shift}>

@@ -8,7 +8,7 @@ import type { ContractService } from "./types";
 
 export type GigKind = ContractService;
 export const GIG_KINDS: GigKind[] = ["unterhalt", "grund", "glas", "treppenhaus", "bau", "sonder"];
-export const GIG_COLOR: Record<GigKind, string> = { unterhalt: "#2f7de1", grund: "#c93a5e", glas: "#0e7f90", treppenhaus: "#8459d8", bau: "#986905", sonder: "#e0703a" };
+export const GIG_COLOR: Record<GigKind, string> = { unterhalt: "#2f7de1", grund: "#c93a5e", glas: "#6c4e06", treppenhaus: "#8459d8", bau: "#956b08", sonder: "#e0703a" };
 export const RADII = [10, 25, 50, 100];
 export const TEAM_MAX = 4;
 

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
  * Kopfkarte der Bereiche (Stefan, 15.12.2026): großes Zeichen, ein Satz, die
  * Haupttaste. Auch der leere Zustand: statt blasser Punkte steht da, was man tun kann.
  */
-export default function PageHero({ icon, title, text, children, tone = "#06885d" }: { icon: string; title: string; text?: string; children?: ReactNode; tone?: string }) {
+export default function PageHero({ icon, title, text, children, tone = "#48463f" }: { icon: string; title: string; text?: string; children?: ReactNode; tone?: string }) {
   return (
     <section className="phero" style={{ ["--tone" as string]: tone }}>
       <div className="min-w-0 flex-1">

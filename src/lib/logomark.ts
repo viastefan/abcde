@@ -34,7 +34,7 @@ export const LOGO_WORDMARK_D = "M 39.8 51.4 Q 49.0 49.9, 102.3 49.5 L 155.6 49.0
  *   · auf dunklem Grund: #98938E (warmes Grau ≈ Weiss mit ~57 % Kraft)
  */
 export const LOGO_TONES = {
-  strong: { onLight: "#171410", onDark: "#ffffff" },
+  strong: { onLight: "#080f21", onDark: "#ffffff" },
   subtle: { onLight: "#8a8781", onDark: "#98938e" },
 } as const;
 

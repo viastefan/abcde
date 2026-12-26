@@ -124,7 +124,7 @@ export default function NativeConfirm({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="flex-1 py-3 text-[17px] text-[#06885d] transition active:bg-black/5 disabled:opacity-50"
+            className="flex-1 py-3 text-[17px] text-[#48463f] transition active:bg-black/5 disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -134,7 +134,7 @@ export default function NativeConfirm({
             onClick={onConfirm}
             disabled={busy}
             className={`flex-1 py-3 text-[17px] transition active:bg-black/5 disabled:opacity-50 ${
-              destructive ? "font-semibold text-[#ff3b30]" : "font-semibold text-[#06885d]"
+              destructive ? "font-semibold text-[#ff3b30]" : "font-semibold text-[#48463f]"
             }`}
           >
             {confirmLabel}

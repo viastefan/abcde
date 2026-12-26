@@ -86,7 +86,7 @@ export default function AiUsagePanel({ className = "" }: { className?: string })
         <div className="mt-3 h-3 overflow-hidden rounded-full bg-fill" role="meter" aria-valuenow={u.today.requests} aria-valuemin={0} aria-valuemax={u.limit} aria-label="KI-Anfragen heute">
           <div
             className="h-full rounded-full transition-[width] duration-700 ease-out"
-            style={{ width: `${Math.max(pct, u.today.requests ? 3 : 0)}%`, background: near ? "var(--color-danger, #d9534f)" : "var(--color-live, #1a1916)" }}
+            style={{ width: `${Math.max(pct, u.today.requests ? 3 : 0)}%`, background: near ? "var(--color-danger, #d9534f)" : "var(--color-live, #0a1329)" }}
           />
         </div>
         <p className="mt-2.5 text-[14px] font-semibold text-soft">

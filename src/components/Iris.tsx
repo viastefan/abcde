@@ -12,7 +12,7 @@ import { useEffect, useRef } from "react";
  * beim Sprechen, Bézier-Flug der Punkte beim Schreiben eines Wortes
  * inkl. LCG-verstreuter Zuordnung und Overshoot-Easing).
  * Einzige Abweichungen: die Sprache (Swift → TS), die Farben —
- * Stundellos neues Blau #1a1916 (vorne) und Violett #6b6560 (hinten)
+ * Stundellos neues Blau #0a1329 (vorne) und Violett #6b6560 (hinten)
  * statt der Festag-Tinte — und eine Sichtbarkeits-Anhebung der
  * Punkte (Stefan, 11.12.2026, 15:54 Uhr: „deutlich sichtbarer";
  * verschärft 15:58 Uhr: an der Begrüßung praktisch unsichtbar):

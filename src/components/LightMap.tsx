@@ -41,7 +41,7 @@ function project(lat: number, lng: number, zoom: number) {
 /** Ruhige Objekt-Farben (Stundello-Palette, keine Verläufe). */
 // Objektfarben nur aus der Marke (14.12.2026): Tinte, Kupfer, warme Grau-
 // und Sandtöne — kein Gelb, kein Grün, kein Pink mehr.
-const SITE_COLORS = ["#092b20", "#06885d", "#8a7f72", "#5e5850", "#7c8ca3", "#a89b8b", "#2e3f5c", "#b8a58c"];
+const SITE_COLORS = ["#0a132a", "#48463f", "#8a7f72", "#5e5850", "#7c8ca3", "#a89b8b", "#2e3f5c", "#b8a58c"];
 export function siteColor(name: string): string {
   let h = 0;
   for (let i = 0; i < name.length; i++) h = (Math.imul(h, 31) + name.charCodeAt(i)) | 0;
@@ -201,7 +201,7 @@ export default function LightMap({
             ) : (
               <span
                 className={`block h-4 w-4 rounded-full ring-[2.5px] ring-white shadow-md ${isSel ? "scale-125" : ""} transition-transform`}
-                style={{ backgroundColor: m.color || "#092b20" }}
+                style={{ backgroundColor: m.color || "#0a132a" }}
                 aria-hidden
               />
             )}

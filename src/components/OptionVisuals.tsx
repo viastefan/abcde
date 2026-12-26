@@ -11,8 +11,8 @@ import type { ReactNode } from "react";
 /* ---------- Erscheinungsbild: Mini-Bildschirme ---------- */
 
 type Pal = { bg: string; card: string; ink: string; soft: string; dot: string };
-const LIGHT: Pal = { bg: "#fafafa", card: "#FFFFFF", ink: "#092b20", soft: "#DDDDDD", dot: "#092b20" };
-const DARK: Pal = { bg: "#020907", card: "#0f231c", ink: "#eef3f5", soft: "#305246", dot: "#eef3f5" };
+const LIGHT: Pal = { bg: "#fafafa", card: "#FFFFFF", ink: "#0a132a", soft: "#DDDDDD", dot: "#0a132a" };
+const DARK: Pal = { bg: "#070d1d", card: "#091328", ink: "#e5f0fe", soft: "#193169", dot: "#e5f0fe" };
 
 function Screen({ pal }: { pal: Pal }) {
   return (
@@ -107,22 +107,22 @@ export function LangFlag({ lang, size = 36 }: { lang: string; size?: number }) {
   if (lang === "de") {
     body = (
       <>
-        <rect width="36" height="12" fill="#1B1B1B" />
+        <rect width="36" height="12" fill="#0b152e" />
         <rect y="12" width="36" height="12" fill="#DD2B1F" />
-        <rect y="24" width="36" height="12" fill="#F5C518" />
+        <rect y="24" width="36" height="12" fill="#ffde04" />
       </>
     );
   } else if (lang === "pl") {
     body = (
       <>
-        <rect width="36" height="18" fill="#f4f8fa" />
+        <rect width="36" height="18" fill="#eff6ff" />
         <rect y="18" width="36" height="18" fill="#DC143C" />
       </>
     );
   } else if (lang === "ru") {
     body = (
       <>
-        <rect width="36" height="12" fill="#f4f8fa" />
+        <rect width="36" height="12" fill="#eff6ff" />
         <rect y="12" width="36" height="12" fill="#86796a" />
         <rect y="24" width="36" height="12" fill="#D52B1E" />
       </>
@@ -132,9 +132,9 @@ export function LangFlag({ lang, size = 36 }: { lang: string; size?: number }) {
     body = (
       <>
         <rect width="36" height="36" fill="#60584e" />
-        <path d="M0 0L36 36M36 0L0 36" stroke="#f4f8fa" strokeWidth="7" />
+        <path d="M0 0L36 36M36 0L0 36" stroke="#eff6ff" strokeWidth="7" />
         <path d="M0 0L36 36M36 0L0 36" stroke="#D52B1E" strokeWidth="2.5" />
-        <path d="M18 0V36M0 18H36" stroke="#f4f8fa" strokeWidth="10" />
+        <path d="M18 0V36M0 18H36" stroke="#eff6ff" strokeWidth="10" />
         <path d="M18 0V36M0 18H36" stroke="#D52B1E" strokeWidth="5.5" />
       </>
     );

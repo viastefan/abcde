@@ -94,11 +94,11 @@
 /* Inbox 2.0 (14.12.2026): Nachrichten als ruhige Karten, ausgeklappt mit klaren Aktionen. */
 .inbox-row.inbox-row { border-radius: 22px; margin-bottom: 6px; background: rgb(255 255 255 / .55); transition: background .35s cubic-bezier(.32,.72,0,1), box-shadow .35s cubic-bezier(.32,.72,0,1); }
 .dark .inbox-row.inbox-row { background: rgb(255 255 255 / .04); }
-.inbox-row.inbox-row.inbox-unread { background: #fff; box-shadow: 0 1px 0 rgb(26 25 22 / .04), 0 8px 24px -14px rgb(26 25 22 / .18); }
+.inbox-row.inbox-row.inbox-unread { background: #fff; box-shadow: 0 1px 0 rgb(10 19 41 / .04), 0 8px 24px -14px rgb(10 19 41 / .18); }
 .dark .inbox-row.inbox-row.inbox-unread { background: rgb(255 255 255 / .075); box-shadow: none; }
-.inbox-row.inbox-row.is-open { background: #fff; box-shadow: 0 1px 0 rgb(26 25 22 / .04), 0 18px 40px -22px rgb(26 25 22 / .28); }
+.inbox-row.inbox-row.is-open { background: #fff; box-shadow: 0 1px 0 rgb(10 19 41 / .04), 0 18px 40px -22px rgb(10 19 41 / .28); }
 .dark .inbox-row.inbox-row.is-open { background: rgb(255 255 255 / .085); }
 .inbox-tabs.inbox-tabs { padding: 4px; }
 .inbox-tabs .inbox-tab { height: 40px; padding: 0 18px; font-size: 15px; }
-.inbox-act.inbox-act { box-shadow: inset 0 0 0 1px rgb(26 25 22 / .06); }
+.inbox-act.inbox-act { box-shadow: inset 0 0 0 1px rgb(10 19 41 / .06); }
 .dark .inbox-act.inbox-act { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }

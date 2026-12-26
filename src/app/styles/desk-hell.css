@@ -20,11 +20,11 @@
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc { box-shadow: 0 0 0 1px rgb(0 0 0 / .06); }
   /* Schichtkarte: keine Tönung in Objektfarbe, ruhige Fläche; Schilder im hellen Mint. */
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc-card { background-image: none !important; background-color: #f6f6f4 !important; }
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc-pill { background: #dff5ec !important; color: #092b20 !important; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc-pill { background: #d6e7fe !important; color: #0a132a !important; }
   /* Vertrag schicken: Vorlagen und Nebentasten weiß mit Linie, der KI-Kasten neutral, seine Taste im hellen Mint. */
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-tpl button, html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-do button:not(.is-main):not(.is-red) { height: 40px; padding: 0 15px; font-size: 15px; font-weight: 500; background: #fff !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .13) !important; }
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-ask { background: #f6f6f4 !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-ask button { background: #86e2c3 !important; color: #092b20 !important; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-ask button { background: #ffe433 !important; color: #0a132a !important; }
   /* Tasten: weiß mit feiner Linie, dunkle Schrift, kaum Schatten. */
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .clock-card,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .cai-send,
@@ -167,7 +167,7 @@
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .fold-head.is-set,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2):not(.icons-3d) .fo-sheet em,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .uz-done.uz-done {
-    background: #86e2c3 !important; background-image: none !important; color: #092b20 !important; box-shadow: none !important;
+    background: #ffe433 !important; background-image: none !important; color: #0a132a !important; box-shadow: none !important;
   }
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .cal-band,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sp-tog.is-on,
@@ -182,7 +182,7 @@
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ctr-list .is-on,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .hub-rail>i,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .tcr-box.is-on {
-    background: #86e2c3 !important; background-image: none !important;
+    background: #ffe433 !important; background-image: none !important;
   }
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .shift-chip.is-on,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .aik-mic.is-on,
@@ -195,7 +195,7 @@
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ko-two [aria-pressed=true]:last-child,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ctr-list .is-on b,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .hub-rail [aria-current] {
-    color: #092b20 !important;
+    color: #0a132a !important;
   }
   /* Felder: weiß mit feiner Linie statt getönter Fläche, grüner Rand beim Schreiben. */
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .qt-title,
@@ -263,10 +263,10 @@
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ko-note textarea:focus,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .inv-mail input:focus,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .churn-note:focus {
-    box-shadow: inset 0 0 0 1.5px #0e9f6e, 0 0 0 3px rgb(14 159 110 / .14) !important;
+    box-shadow: inset 0 0 0 1.5px #765406, 0 0 0 3px rgb(118 84 6 / .14) !important;
   }
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(input, textarea, select):is(.mat-row, [class*="bg-fill"]):focus {
-    box-shadow: inset 0 0 0 1.5px #0e9f6e, 0 0 0 3px rgb(14 159 110 / .14) !important;
+    box-shadow: inset 0 0 0 1.5px #765406, 0 0 0 3px rgb(118 84 6 / .14) !important;
   }
   /* Fenster: ruhiger Titel. */
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sheet-title-up { font-size: 23px !important; line-height: 1.2 !important; letter-spacing: -.02em !important; }

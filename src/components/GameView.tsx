@@ -76,7 +76,7 @@ const KIND_LABEL: Record<EventKind, string> = {
 
 const STATUS_LABEL: Record<Status, string> = { angefragt: "Angefragt", aktiv: "Aktiv", eingeloest: "Eingelöst", abgelehnt: "Abgelehnt" };
 const STATUS_CLS: Record<Status, string> = {
-  angefragt: "bg-[#f3e7c9] text-[#7a5a12] dark:bg-[#3a3122] dark:text-[#f0d79b]",
+  angefragt: "bg-[#ffec6d] text-[#855f07] dark:bg-[#3a3122] dark:text-[#ffe850]",
   aktiv: "bg-live/15 text-live",
   eingeloest: "bg-fill text-ink",
   abgelehnt: "bg-danger/10 text-danger",

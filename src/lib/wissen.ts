@@ -97,7 +97,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    id: "chemie", title: "Mittel sicher einsetzen", text: "Was sauer, neutral und alkalisch heißt und was nie zusammenkommt.", icon: "preise", tone: "#2f9a5c",
+    id: "chemie", title: "Mittel sicher einsetzen", text: "Was sauer, neutral und alkalisch heißt und was nie zusammenkommt.", icon: "preise", tone: "#896207",
     lessons: [
       { title: "Sauer, neutral, alkalisch", points: ["Sauer (pH unter 7) löst Kalk, Rost und Urinstein.", "Neutral (um 7) ist richtig für fast jede tägliche Fläche.", "Alkalisch (über 7) löst Fett und alten Schmutz."], tip: "Marmor und andere Kalksteine vertragen keine Säure, auch keinen Essig." },
       { title: "Niemals mischen", points: ["Chlorreiniger und Säure ergeben giftiges Chlorgas.", "Auch im Eimer gilt: erst ausspülen, dann das nächste Mittel.", "Ist es doch passiert: raus, lüften, Notruf 112, in der Schweiz 144."] },
@@ -111,7 +111,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    id: "glas", title: "Fenster ohne Streifen", text: "Einwaschen, abziehen, fertig.", icon: "objekte", tone: "#0f8fa8",
+    id: "glas", title: "Fenster ohne Streifen", text: "Einwaschen, abziehen, fertig.", icon: "objekte", tone: "#7d5a07",
     lessons: [
       { title: "Das Werkzeug", points: ["Einwascher, Abzieher mit frischem Gummi, zwei Tücher.", "Lauwarmes Wasser mit wenigen Tropfen Glasreiniger.", "Ein kleiner Riss im Gummi zieht bei jedem Zug einen Streifen."] },
       { title: "Einwaschen und abziehen", points: ["Rahmen zuerst, sonst läuft später Schmutz aufs Glas.", "Glas gleichmäßig einwaschen, bis in die Ecken.", "Oben waagerecht ansetzen, Bahn für Bahn, jede überlappt die vorige ein Stück.", "Nach jedem Zug das Gummi am Tuch abwischen."], tip: "Nicht in praller Sonne: das Wasser trocknet schneller, als du ziehst." },

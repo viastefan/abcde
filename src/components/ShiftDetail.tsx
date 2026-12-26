@@ -41,10 +41,10 @@ type Detail = {
 type Act = "krank" | "absage" | "verschieben" | "frage";
 
 const ACTS: { id: Act; icon: string; tone: string }[] = [
-  { id: "krank", icon: "krank", tone: "#06885d" },
-  { id: "absage", icon: "sanduhr", tone: "#b08a3c" },
+  { id: "krank", icon: "krank", tone: "#48463f" },
+  { id: "absage", icon: "sanduhr", tone: "#e0a00c" },
   { id: "verschieben", icon: "kalender", tone: "#4c74a8" },
-  { id: "frage", icon: "chat", tone: "#4f8a6b" },
+  { id: "frage", icon: "chat", tone: "#737066" },
 ];
 
 const hm = (iso: string) => new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });

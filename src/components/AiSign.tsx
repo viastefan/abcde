@@ -84,7 +84,7 @@ function DotsLogo({ size, mode, color }: { size: number; mode: "assemble" | "idl
     const pts = logoPoints();
     const n = pts.length;
     const seeds = pts.map((_, i) => ({ a: (i / n) * Math.PI * 2, d: ((i * 37) % n) / n, j: ((i * 13) % 7) / 7 }));
-    const ink = color || getComputedStyle(document.documentElement).getPropertyValue("--color-primary").trim() || "#1a1916";
+    const ink = color || getComputedStyle(document.documentElement).getPropertyValue("--color-primary").trim() || "#0a1329";
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const t0 = performance.now();
     let raf = 0;

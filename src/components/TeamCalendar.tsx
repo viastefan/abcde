@@ -265,7 +265,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
       if (!out.some((d) => d.color === c)) out.push({ color: c, own });
       if (out.length >= 3) break;
     }
-    if (out.length < 3 && absenceDays.has(date)) out.push({ color: "#4b6c61", own: true, kind: "abs" });
+    if (out.length < 3 && absenceDays.has(date)) out.push({ color: "#615f56", own: true, kind: "abs" });
     if (out.length < 3 && inspections.some((i) => i.at.slice(0, 10) === date)) out.push({ color: "currentColor", own: true, kind: "insp" });
     return out;
   }
@@ -959,7 +959,7 @@ const field = "h-11 w-full rounded-2xl bg-fill px-4 text-[16px] font-medium outl
 const primaryBtn = "inline-flex h-11 w-full items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-paper transition active:scale-[0.98] disabled:opacity-40";
 
 function Note({ tone, children }: { tone: "ok" | "warn" | "err"; children: React.ReactNode }) {
-  const cls = tone === "ok" ? "bg-live/10 text-live" : tone === "warn" ? "bg-[#f3e7c9] text-[#6b4f10] dark:bg-[#3a3122] dark:text-[#f0d79b]" : "bg-danger/10 text-danger";
+  const cls = tone === "ok" ? "bg-live/10 text-live" : tone === "warn" ? "bg-[#ffec6d] text-[#755406] dark:bg-[#3a3122] dark:text-[#ffe850]" : "bg-danger/10 text-danger";
   return <p className={`rounded-2xl px-4 py-3 text-[15px] font-semibold ${cls}`}>{children}</p>;
 }
 
@@ -1080,7 +1080,7 @@ function AiBar({
                     <span className="min-w-0 flex-1">
                       <span className="block text-[15px] font-semibold leading-snug">{p.label}</span>
                       {p.warnings?.map((w) => (
-                        <span key={w} className="mt-0.5 block text-[14px] font-medium text-[#6b4f10] dark:text-[#f0d79b]">
+                        <span key={w} className="mt-0.5 block text-[14px] font-medium text-[#755406] dark:text-[#ffe850]">
                           {w}
                         </span>
                       ))}
