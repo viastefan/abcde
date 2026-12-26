@@ -421,7 +421,14 @@ struct TasksCard: View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
             if visible {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(T("Aufgaben")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                    // Die Zahl der offenen Aufgaben steht live daneben, wie bei „Objekte" (Stefan, 26.12.2026, 07:51).
+                    HStack {
+                        Text(T("Aufgaben")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                        if !open.isEmpty {
+                            Text("\(open.count)").font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.faint)
+                                .contentTransition(.numericText())
+                        }
+                    }
                     if open.isEmpty && !due.isEmpty {
                         Text(T("Alles erledigt.")).font(Typo.body).foregroundStyle(Palette.soft)
                     }
@@ -431,7 +438,7 @@ struct TasksCard: View {
             RoomsTodayStrip(count: $rooms, at: state.activeShift == nil && shown != nil ? nil : site, hide: state.activeShift == nil ? shown : nil)
                 // Ohne Räume nimmt der leere Streifen keinen zweiten Abstand: gleicher Abstand wie unter „Schnellzugriff" (07:50).
                 .padding(.top, rooms == 0 ? -Metrics.headingGap : 0)
-            ForEach(open.prefix(5)) { task in
+            ForEach(open.prefix(10)) { task in
                 TaskRowView(task: task)
                     .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .bottom).combined(with: .opacity)))
             }
@@ -442,10 +449,11 @@ struct TasksCard: View {
                     .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity).combined(with: .scale(scale: 0.96)), removal: .opacity))
             }
             // Erst ab einer offenen Aufgabe: „0 Aufgaben ansehen" hilft niemandem.
-            if visible && allOpen > 0 {
+            // Bis zu zehn stehen direkt hier; der Knopf kommt erst, wenn es mehr gibt, als hier stehen (07:51).
+            if visible && allOpen > min(open.count, 10) {
                 NavigationLink { TasksView(embedded: true) } label: {
                     HStack(spacing: 4) {
-                        Text(allOpen == 1 ? T("1 Aufgabe ansehen") : allOpen > open.count ? T("Alle %d Aufgaben ansehen", allOpen) : T("%d Aufgaben ansehen", allOpen))
+                        Text(T("Alle %d Aufgaben ansehen", allOpen))
                     }
                     // Kleine ruhige Kapsel links statt einer losen Textzeile (Stefan, 26.12.2026, 07:36).
                     .font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
