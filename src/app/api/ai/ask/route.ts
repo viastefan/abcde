@@ -43,7 +43,8 @@ import { recordProtocol } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, putJson } from "@/lib/store";
 import { TARIFE } from "@/lib/tarif";
-import { netMs, taskStage, weekdayOf, type Company, type StoredUser } from "@/lib/types";
+import type { Fact } from "@/lib/ai/show";
+import { netMs, taskProgress, taskStage, weekdayOf, type Company, type StoredUser } from "@/lib/types";
 
 type AnthropicMessage = { role: "user" | "assistant"; content: unknown };
 
@@ -118,6 +119,12 @@ export async function POST(req: Request) {
 
   const before = Array.isArray(body.history) ? body.history[body.history.length - 1] : null;
   const last = before?.role === "assistant" && typeof before.text === "string" ? before.text.slice(0, 300) : undefined;
+  // Kurze, klare Fragen zu den eigenen Daten beantwortet der Server selbst: sofort, genau und ohne eine Frage vom Kontingent zu nehmen.
+  const quick = !voice && typed.length <= 70 && !body.files && !body.images ? askIntent(typed) : null;
+  if (quick && (quick !== "who" || /arbeit|work|pracuj|работа/i.test(typed))) {
+    const known = await factAnswer(ctx, quick, await getServerLang(), typed).catch(() => null);
+    if (known) return NextResponse.json({ mode: "daten", plan: planInfo(plan), ...known });
+  }
   const resolved = await resolveAiKey(me.email);
   if (!resolved) return rulesAnswer(ctx, plan, typed, null, last);
 
@@ -255,13 +262,14 @@ function filesAsText(raw: unknown): string {
 
 /* ── Regel-Modus ─────────────────────────────────────────────────────── */
 
-/** Antwort aus dem Plan, den Aufgaben und den Zeiten, ohne Sprachmodell. */
-async function factAnswer(ctx: McpContext, ask: Ask, lang: Lang, text: string): Promise<string | null> {
+/** Antwort aus dem Plan, den Aufgaben und den Zeiten, ohne Sprachmodell: als Text und, wo es etwas zu sehen gibt, als Karte. */
+async function factAnswer(ctx: McpContext, ask: Ask, lang: Lang, text: string): Promise<Fact | null> {
   const say = SAY[lang];
   const today = berlinToday();
   const myEmail = ctx.user.email.toLowerCase();
   const dayName = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(LANG_LOCALE[lang], { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
   const span = (e: { startTime?: string; endTime?: string }) => [e.startTime, e.endTime].filter(Boolean).join("–");
+  const plain = (reply: string): Fact => ({ reply });
 
   if (ask === "who" || ask === "next") {
     const all = await loadPeople(ctx.company);
@@ -269,21 +277,39 @@ async function factAnswer(ctx: McpContext, ask: Ask, lang: Lang, text: string): 
       const now = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
       const mine = all.find((p) => p.user.email.toLowerCase() === myEmail)?.entries || [];
       const e = mine.filter((x) => x.date > today || (x.date === today && x.startTime > now)).sort((x, y) => `${x.date}${x.startTime}`.localeCompare(`${y.date}${y.startTime}`))[0];
-      return e ? [e.date === today ? say.today : dayName(e.date), span(e), e.label || e.title].filter(Boolean).join(", ") : say.nextNone;
+      if (!e) return plain(say.nextNone);
+      const day = e.date === today ? say.today : dayName(e.date), site = e.label || e.title;
+      return { reply: [day, span(e), site].filter(Boolean).join(", "), intro: "", show: { kind: "shift", site, day, date: e.date, time: span(e) } };
     }
     const date = dateFromText(toRuleText(text).toLowerCase(), today) || today;
     const rows = (ctx.isAdmin ? all : all.filter((p) => p.user.email.toLowerCase() === myEmail))
       .flatMap((p) => p.entries.filter((e) => e.date === date).map((e) => ({ p, e })))
       .sort((a, b) => a.e.startTime.localeCompare(b.e.startTime));
     const day = date === today ? say.today : say.on(dayName(date));
-    return rows.length ? `${day}:\n${rows.map(({ p, e }) => `${span(e)}  ${p.user.name.split(" ")[0]}, ${e.label || e.title}`).join("\n")}` : say.nobody(day);
+    if (!rows.length) return plain(say.nobody(day));
+    return {
+      reply: `${day}:\n${rows.map(({ p, e }) => `${span(e)}  ${p.user.name.split(" ")[0]}, ${e.label || e.title}`).join("\n")}`,
+      intro: `${day}:`,
+      show: { kind: "people", more: Math.max(0, rows.length - 8), items: rows.slice(0, 8).map(({ p, e }) => ({ name: p.user.name, email: p.user.email.toLowerCase(), text: e.label || e.title, value: span(e) })) },
+    };
   }
 
   if (ask === "hours") {
-    const month = today.slice(0, 7);
-    const berlinMonth = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date(iso)).slice(0, 7);
-    const min = Math.round((await shiftsAt(ctx.company.id, myEmail)).filter((s) => berlinMonth(s.startAt) === month).reduce((n, s) => n + netMs(s), 0) / 60_000);
-    return say.hours(`${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")} h`);
+    const week = /woche|week|tydzie|tygod|недел/i.test(text), from = week ? addDays(today, -weekdayOf(today)) : `${today.slice(0, 7)}-01`;
+    const berlinDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date(iso));
+    const clock = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")} h`;
+    const of = async (email: string) => (await shiftsAt(ctx.company.id, email)).filter((s) => { const d = berlinDay(s.startAt); return d >= from && d <= today; });
+    const sum = (list: Parameters<typeof netMs>[0][]) => Math.round(list.reduce((n, s) => n + netMs(s), 0) / 60_000);
+    const words = (v: string) => (week ? { de: `Diese Woche sind es bisher ${v}.`, en: `So far this week: ${v}.`, pl: `W tym tygodniu jak dotąd ${v}.`, ru: `На этой неделе пока ${v}.` }[lang] : say.hours(v));
+    // „das Team" meint alle; das sieht nur die Leitung.
+    if (ctx.isAdmin && /team|alle|firma|zespół|команд|everyone/i.test(text)) {
+      const rows = (await Promise.all((await teamOf(ctx.company)).map(async (u) => ({ u, min: sum(await of(u.email.toLowerCase())) })))).filter((r) => r.min > 0).sort((a, b) => b.min - a.min);
+      const total = rows.reduce((n, r) => n + r.min, 0);
+      return { reply: words(clock(total)), show: rows.length ? { kind: "people", more: Math.max(0, rows.length - 8), items: rows.slice(0, 8).map(({ u, min }) => ({ name: u.name, email: u.email.toLowerCase(), text: "", value: clock(min) })) } : undefined };
+    }
+    const mine = await of(myEmail), days: Record<string, number> = {};
+    for (const s of mine) { const d = berlinDay(s.startAt); days[d] = Math.round(((days[d] || 0) + netMs(s) / 3_600_000) * 100) / 100; }
+    return { reply: words(clock(sum(mine))), show: mine.length && !week ? { kind: "hours", month: today.slice(0, 7), days } : undefined };
   }
 
   // Alle Aufgaben der Firma sieht die Leitung, alle anderen nur ihre eigenen; „was muss ich heute" meint immer die eigenen.
@@ -292,10 +318,17 @@ async function factAnswer(ctx: McpContext, ask: Ask, lang: Lang, text: string): 
     .filter((t) => ["offen", "zurueck"].includes(taskStage(t))), ctx.company)).sort(byPriority);
   const end = addDays(today, 6 - weekdayOf(today));
   const list = open.filter((t) => (ask === "late" ? t.date < today : ask === "todo" ? t.date <= today : ask === "week" ? t.date <= end : true));
-  if (!list.length) return ask === "late" ? say.lateNone : ask === "week" ? say.weekNone : ask === "todo" ? say.none : say.tasksNone;
+  if (!list.length) return plain(ask === "late" ? say.lateNone : ask === "week" ? say.weekNone : ask === "todo" ? say.none : say.tasksNone);
   const head = ask === "late" ? say.late(list.length) : ask === "week" ? say.week(list.length) : say.tasks(list.length);
   const lines = list.slice(0, 8).map((t) => `• ${[t.title, t.siteName && t.siteName !== t.title ? t.siteName : "", t.room ? `${letterOf(t.room.index)} ${t.room.name}` : "", t.date === today ? "" : dayName(t.date)].filter(Boolean).join(", ")}`);
-  return [head, ...lines, ...(list.length > 8 ? [say.more(list.length - 8)] : [])].join("\n");
+  return {
+    reply: [head, ...lines, ...(list.length > 8 ? [say.more(list.length - 8)] : [])].join("\n"),
+    intro: head,
+    show: {
+      kind: "tasks", more: Math.max(0, list.length - 6),
+      items: list.slice(0, 6).map((t) => { const p = taskProgress(t); return { id: t.id, title: t.title, site: t.siteName && t.siteName !== t.title ? t.siteName : "", day: t.date === today ? say.today : dayName(t.date), late: t.date < today, done: p.done, total: p.total, ...(t.room ? { room: { index: t.room.index, name: t.room.name } } : {}) }; }),
+    },
+  };
 }
 
 async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: string | null, last?: string) {
@@ -304,7 +337,7 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
   // Fragen zu den eigenen Daten, in jeder Sprache der App; dazu gehören alle Vorschläge zum Antippen.
   const ask = askIntent(text);
   const known = ask ? await factAnswer(ctx, ask, lang, text) : smallTalk(text, lang, ctx.user.name.split(" ")[0]);
-  if (known) return NextResponse.json({ ...base, reply: known });
+  if (known) return NextResponse.json({ ...base, ...(typeof known === "string" ? { reply: known } : known) });
   text = toRuleText(text);
   const people = await teamOf(ctx.company);
   const prefix = why ? `${why} Ich antworte im Regel-Modus. ` : "";
@@ -318,7 +351,7 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
     last,
   });
   if (parsed.kind === "none") return NextResponse.json({ ...base, reply: lang === "de" ? prefix + parsed.reply : SAY[lang].lost.join("\n\n") });
-  if (parsed.kind === "read") return NextResponse.json({ ...base, reply: (await factAnswer(ctx, parsed.question, lang, text)) || SAY[lang].taskFailed });
+  if (parsed.kind === "read") return NextResponse.json({ ...base, ...((await factAnswer(ctx, parsed.question, lang, text)) || { reply: SAY[lang].taskFailed }) });
   const allowed = parsed.actions.filter((a) => plan.tools.includes(a.tool));
   if (!allowed.length) {
     return NextResponse.json({

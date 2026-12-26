@@ -319,9 +319,6 @@
 .aik-msg { max-width: 88%; padding: 13px 17px; border-radius: 22px; background: var(--color-fill); font-size: 16.5px; font-weight: var(--w-600); line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; animation: aik-in .4s cubic-bezier(.32,.72,0,1) both; }
 .aik-msg.is-me { align-self: flex-end; background: var(--color-ink); color: var(--color-paper); }
 .aik-fn { display: inline-block; margin: 0 6px 6px 0; padding: 4px 11px; border-radius: 99px; font-size: 14px; font-weight: var(--w-700); background: color-mix(in srgb, currentColor 16%, transparent); }
-.aik-wait { display: flex; gap: 6px; padding: 18px; }
-.aik-wait i { width: 8px; height: 8px; border-radius: 50%; background: var(--color-live); animation: sd-pulse 1s infinite; }
-.aik-wait i:nth-child(2) { animation-delay: .15s; } .aik-wait i:nth-child(3) { animation-delay: .3s; }
 .aik-atts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
 .aik-atts > span { position: relative; display: inline-flex; align-items: center; min-height: 46px; max-width: 220px; padding: 0 34px 0 16px; border-radius: 16px; background: var(--color-fill); font-size: 15px; }
 .aik-atts > span b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--w-700); }

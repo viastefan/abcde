@@ -16,9 +16,24 @@ import { createPortal } from "react-dom";
 import { useSpeechInput } from "@/lib/useSpeechInput";
 import { useT } from "@/lib/i18n/client";
 import Iris from "./Iris";
+import type { Show } from "@/lib/ai/show";
+import { AnswerBar, NelloShow, Reveal, Thinking } from "./NelloAnswer";
 import { VoiceButton } from "./AvenVoice";
 
-type Msg = { role: "user" | "assistant"; text: string; files?: string[] };
+type Msg = {
+  role: "user" | "assistant";
+  text: string;
+  files?: string[];
+  /** Karte mit echten Daten; `intro` ist der kurze Satz darüber (fehlt er, steht dort die ganze Antwort). */
+  show?: Show;
+  intro?: string;
+  /** Gerade ausgeführt: jede Zeile bekommt einen Haken. */
+  did?: string[];
+  /** Eben gekommen: schreibt sich Wort für Wort. */
+  live?: boolean;
+};
+/** Der Satz über der Karte. */
+const head = (m: Msg) => (m.did ? "" : m.show ? (m.intro ?? m.text) : m.text);
 type Att = { id: number; file: File; name: string; preview?: string };
 const MAX_FILE = 2.9 * 1024 * 1024;
 
@@ -189,7 +204,7 @@ export default function AiControl({ isAdmin, initial, dock = false }: { isAdmin:
       return;
     }
     if (data.mode === "regeln") setModel(false);
-    if (typeof data.reply === "string" && data.reply) setLog((l) => [...l, { role: "assistant", text: data.reply }]);
+    if (typeof data.reply === "string" && data.reply) setLog((l) => [...l, { role: "assistant", text: data.reply, intro: data.intro, show: data.show, live: true }]);
     if (typeof data.pendingId === "string" && Array.isArray(data.pending) && data.pending.length) setPending({ id: data.pendingId, items: data.pending });
   }
 
@@ -207,7 +222,7 @@ export default function AiControl({ isAdmin, initial, dock = false }: { isAdmin:
     setText("");
     if (!res?.ok) setNote(data?.error || t("sd.failed"));
     else {
-      setLog((l) => [...l, { role: "assistant", text: data?.reply || t("sd.saved") }]);
+      setLog((l) => [...l, { role: "assistant", text: data?.reply || t("sd.saved"), live: true, ...(data?.actions?.length && !data?.failed?.length ? { did: data.actions as string[] } : {}) }]);
       window.dispatchEvent(new Event("schifta:shifts-changed"));
     }
   }
@@ -291,38 +306,34 @@ export default function AiControl({ isAdmin, initial, dock = false }: { isAdmin:
       {reply && (
         <div className="aik-log" aria-live="polite">
           {log.map((m, i) => (
-            <div key={i} className={`aik-msg ${m.role === "user" ? "is-me" : ""}`}>
+            <div key={i} className={`aik-msg ${m.role === "user" ? "is-me" : "is-ai"}`}>
               {m.files?.map((n, k) => <span key={k} className="aik-fn">{n}</span>)}
-              <p>{m.text}</p>
+              {m.role === "user" ? <p>{m.text}</p> : (
+                <>
+                  {head(m) && <Reveal text={head(m)} live={Boolean(m.live) && i === log.length - 1} />}
+                  {m.show && <NelloShow show={m.show} />}
+                  {m.did && <ul className="nd" aria-label={t("av.did")}>{m.did.map((d, k) => <li key={k}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{d}</li>)}</ul>}
+                  {!busy && i === log.length - 1 && !pending && <AnswerBar question={log[i - 1]?.role === "user" ? log[i - 1].text : ""} answer={m.text} onAgain={!m.did && log[i - 1]?.role === "user" && !log[i - 1].files?.length ? () => void ask(log[i - 1].text) : undefined} />}
+                </>
+              )}
             </div>
           ))}
-          {busy && <div className="aik-msg aik-wait" aria-label={t("av.think")}><i /><i /><i /></div>}
+          {busy && <Thinking />}
           <div ref={endRef} />
         </div>
       )}
       {pending && pending.items.length > 0 && (
-        <div className="aik-pend">
-          <ul className="flex flex-col gap-1.5">
+        <div className="np" role="group" aria-label={t("av.doQ")}>
+          <h3>{t("av.doQ")}</h3>
+          <ul>
             {pending.items.map((a, i) => (
-              <li key={i} className="text-[14.5px] font-semibold leading-snug">
-                {a.label}
-                {a.warnings.map((w) => (
-                  <span key={w} className="mt-1 block rounded-xl bg-primary-faint px-2.5 py-1.5 text-[14px] font-semibold text-ink">
-                    {w}
-                  </span>
-                ))}
+              <li key={i}>
+                <i aria-hidden>{i + 1}</i>
+                <span>{a.label}{a.warnings.map((w) => <small key={w}>{w}</small>)}</span>
               </li>
             ))}
           </ul>
-          <div className="mt-3 flex gap-2">
-            <button
-              type="button"
-              onClick={() => void confirm()}
-              disabled={busy}
-              className="h-11 rounded-full bg-ink px-6 text-[15px] font-bold text-paper transition active:scale-95 disabled:opacity-50"
-            >
-              Ausführen
-            </button>
+          <div>
             <button
               type="button"
               onClick={() => {
@@ -330,14 +341,13 @@ export default function AiControl({ isAdmin, initial, dock = false }: { isAdmin:
                 setPending(null);
               }}
               disabled={busy}
-              className="h-11 rounded-full px-4 text-[15px] font-semibold text-soft transition hover:text-ink disabled:opacity-50"
             >
-              Abbrechen
+              {t("av.doNo")}
             </button>
+            <button type="button" className="is-go" onClick={() => void confirm()} disabled={busy}>{t(pending.items.some((a) => a.warnings.length) ? "av.doAnyway" : "av.doYes")}</button>
           </div>
         </div>
       )}
-
 
       {atts.length > 0 && (
         <div className="aik-atts">
