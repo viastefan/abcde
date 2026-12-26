@@ -8,7 +8,7 @@ struct InboxPack: Identifiable {
     var first: AppNotification { all[0] }
     var fresh: Int { all.filter(\.isUnread).count }
 
-    static func from(_ items: [AppNotification], day: (AppNotification) -> String) -> [InboxPack] {
+    @MainActor static func from(_ items: [AppNotification], day: @MainActor (AppNotification) -> String) -> [InboxPack] {
         var out: [InboxPack] = [], at: [String: Int] = [:]
         for n in items {
             guard n.kind == "chat.message" else { out.append(InboxPack(all: [n])); continue }
