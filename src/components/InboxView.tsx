@@ -138,6 +138,22 @@ function firstSentence(text: string): string {
   return m ? m[0] : flat;
 }
 
+/**
+ * Mehrere Nachrichten aus demselben Gespräch an einem Tag sind eine Zeile (Stefan, 26.12.2026, 21:43): die neueste steht da, die
+ * Anzahl der ungelesenen ersetzt den blauen Punkt. Gleich auf iPhone (InboxPack) und Android.
+ */
+type Pack = { first: AppNotification; all: AppNotification[] };
+const packKey = (n: AppNotification) => (n.kind === "chat.message" ? [n.title, n.ref?.email || "", new Date(n.createdAt).toDateString()].join("|") : n.id);
+function packsOf(list: AppNotification[]): Pack[] {
+  const at = new Map<string, Pack>();
+  for (const n of list) {
+    const k = packKey(n), p = at.get(k);
+    if (p) p.all.push(n);
+    else at.set(k, { first: n, all: [n] });
+  }
+  return [...at.values()];
+}
+
 const BOXES: NotificationBox[] = ["inbox", "archive", "trash"];
 
 /** Ablagen mit gleitender Pille hinter der aktiven Ablage. */
@@ -289,13 +305,16 @@ export default function InboxView() {
 
   async function act(n: AppNotification, action: Act) {
     const mark = action === "important" || action === "normal";
+    // Was als eine Zeile dasteht, wird auch zusammen gelesen, archiviert oder gelöscht.
+    const ids = items.filter((x) => packKey(x) === packKey(n)).map((x) => x.id);
+    if (!ids.includes(n.id)) ids.push(n.id);
     const leaves = action !== "read" && action !== "unread" && !mark;
-    if (leaves) setItems((prev) => prev.filter((x) => x.id !== n.id));
+    if (leaves) setItems((prev) => prev.filter((x) => !ids.includes(x.id)));
     else {
       const now = new Date().toISOString();
-      setItems((prev) => prev.map((x) => (x.id !== n.id ? x : mark ? { ...x, level: action === "important" ? "wichtig" : undefined } : { ...x, readAt: action === "read" ? x.readAt || now : undefined })));
+      setItems((prev) => prev.map((x) => (!ids.includes(x.id) ? x : mark ? { ...x, level: action === "important" ? "wichtig" : undefined } : { ...x, readAt: action === "read" ? x.readAt || now : undefined })));
     }
-    const ok = await send(action, [n.id]);
+    const ok = await send(action, ids);
     if (!ok) {
       setToast({ text: tr("inbox.failed") });
       void load(box);
@@ -308,7 +327,7 @@ export default function InboxView() {
         undo: undo
           ? () => {
               setToast(null);
-              void send(undo, [n.id]).then(() => load(box));
+              void send(undo, ids).then(() => load(box));
             }
           : undefined,
       });
@@ -330,16 +349,19 @@ export default function InboxView() {
 
   const liveDetail = detail ? items.find((x) => x.id === detail.id) || detail : null;
 
+  const packFor = (n: AppNotification) => items.filter((x) => packKey(x) === packKey(n));
+  const isFresh = (n: AppNotification) => packFor(n).some((x) => !x.readAt);
+
   /** Desktop: rechts daneben lesen. */
   function pick(n: AppNotification) {
     setOpenId(n.id);
-    if (box === "inbox" && !n.readAt) void act(n, "read");
+    if (box === "inbox" && isFresh(n)) void act(n, "read");
   }
 
   function openDetail(n: AppNotification) {
     setDetail(n);
     setDetailOpen(true);
-    if (box === "inbox" && !n.readAt) void act(n, "read");
+    if (box === "inbox" && isFresh(n)) void act(n, "read");
   }
 
   function switchBox(b: NotificationBox) {
@@ -395,7 +417,12 @@ export default function InboxView() {
 
   const body = (n: AppNotification) => (
     <>
-      <p className="whitespace-pre-line text-[17px] font-medium leading-relaxed text-ink">{n.body}</p>
+      {(packFor(n).length > 1 ? [...packFor(n)].reverse() : [n]).map((x, _, list) => (
+        <p key={x.id} className="whitespace-pre-line text-[17px] font-medium leading-relaxed text-ink [&+p]:mt-3">
+          {list.length > 1 && <span className="block text-[14px] text-soft">{whenLabel(x.createdAt)}</span>}
+          {x.body}
+        </p>
+      ))}
       {n.ref?.type === "shift" && (
         <button
           type="button"
@@ -428,11 +455,12 @@ export default function InboxView() {
   );
 
   const picked = wide ? shown.find((x) => x.id === openId) || shown[0] || null : null;
-  const row = (n: AppNotification) => {
-    const fresh = !n.readAt && box === "inbox";
+  const row = ({ first: n, all }: Pack) => {
+    const count = box === "inbox" ? all.filter((x) => !x.readAt).length : 0;
+    const fresh = count > 0;
     return (
       <li key={n.id}>
-        <button type="button" onClick={() => (wide ? pick(n) : openDetail(n))} className={`nb-row ${fresh ? "is-new" : ""} ${picked?.id === n.id ? "is-on" : ""}`}>
+        <button type="button" onClick={() => (wide ? pick(n) : openDetail(n))} className={`nb-row ${fresh ? "is-new" : ""} ${picked && all.some((x) => x.id === picked.id) ? "is-on" : ""}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <span className="nb-ic"><img src={`/icons3d/${KIND_ICON[n.kind] || "glocke"}.png`} alt="" aria-hidden /></span>
           <span className="min-w-0 flex-1">
@@ -440,7 +468,7 @@ export default function InboxView() {
             <span className="nb-top"><b>{n.title}</b><time>{whenLabel(n.createdAt).replace(/ Uhr$/, "").replace(/^Heute, /, "")}</time></span>
             <span className="nb-text">{firstSentence(n.body)}</span>
           </span>
-          {fresh && <><i className="nb-dot" aria-hidden /><span className="sr-only">{tr("inbox.unread")}</span></>}
+          {fresh && (count > 1 ? <i className="nb-count">{count}<span className="sr-only"> {tr("inbox.unread")}</span></i> : <><i className="nb-dot" aria-hidden /><span className="sr-only">{tr("inbox.unread")}</span></>)}
         </button>
       </li>
     );
@@ -487,7 +515,7 @@ export default function InboxView() {
             {days.map((d) => (
               <section key={d.title}>
                 <h3>{d.title}</h3>
-                <ul>{d.list.map(row)}</ul>
+                <ul>{packsOf(d.list).map(row)}</ul>
               </section>
             ))}
           </div>
@@ -498,7 +526,7 @@ export default function InboxView() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/icons3d/${KIND_ICON[picked.kind] || "glocke"}.png`} alt="" aria-hidden />
                   <h3>{picked.title}</h3>
-                  <p className="nb-when">{when(picked)}</p>
+                  {packFor(picked).length < 2 && <p className="nb-when">{when(picked)}</p>}
                   {body(picked)}
                   <div className="mt-8">{actions(picked, () => undefined)}</div>
                 </div>
@@ -525,7 +553,7 @@ export default function InboxView() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/icons3d/${KIND_ICON[liveDetail.kind] || "glocke"}.png`} alt="" aria-hidden className="h-16 w-16 object-contain" />
             <h3 className="mt-4 pr-10 text-[26px] font-extrabold leading-tight tracking-tight">{liveDetail.title}</h3>
-            <p className="mb-5 mt-1.5 text-[15px] font-semibold text-soft">{when(liveDetail)}</p>
+            {packFor(liveDetail).length < 2 && <p className="mb-5 mt-1.5 text-[15px] font-semibold text-soft">{when(liveDetail)}</p>}
             {body(liveDetail)}
             <div className="mt-7">{actions(liveDetail, () => setDetailOpen(false))}</div>
           </div>

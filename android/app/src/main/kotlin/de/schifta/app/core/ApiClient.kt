@@ -541,10 +541,10 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         call(NotificationsResponse.serializer(), "GET", "api/notifications", query = mapOf("box" to "inbox"))
 
     /** PATCH /api/notifications { action: read | archive, id } bzw. { action: "readAll" } */
-    suspend fun notificationAction(action: String, id: String? = null) {
+    suspend fun notificationAction(action: String, ids: List<String> = emptyList()) {
         raw("PATCH", "api/notifications", buildJsonObject {
             put("action", action)
-            if (id != null) put("id", id)
+            if (ids.isNotEmpty()) put("ids", kotlinx.serialization.json.JsonArray(ids.map { kotlinx.serialization.json.JsonPrimitive(it) }))
         })
     }
 

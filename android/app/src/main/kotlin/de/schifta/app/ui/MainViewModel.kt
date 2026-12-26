@@ -963,30 +963,34 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     // ── Eingang ─────────────────────────────────────────────────────────
 
-    fun markRead(n: AppNotification) {
-        if (n.readAt != null) return
+    /** Mehrere Nachrichten aus einem Gespräch sind eine Zeile und werden zusammen gelesen oder archiviert (26.12.2026, 21:43). */
+    fun markRead(list: List<AppNotification>) {
+        val ids = list.filter { it.readAt == null }.map { it.id }
+        if (ids.isEmpty()) return
         inbox.update { r ->
             r.copy(
-                notifications = r.notifications.map { if (it.id == n.id) it.copy(readAt = "now") else it },
-                unread = (r.unread - 1).coerceAtLeast(0),
+                notifications = r.notifications.map { if (it.id in ids) it.copy(readAt = "now") else it },
+                unread = (r.unread - ids.size).coerceAtLeast(0),
             )
         }
-        inboxCall { api.notificationAction("read", n.id) }
+        inboxCall { api.notificationAction("read", ids) }
     }
 
-    fun archive(n: AppNotification) {
+    fun archive(list: List<AppNotification>) {
+        val ids = list.map { it.id }
         inbox.update { r ->
             r.copy(
-                notifications = r.notifications.filterNot { it.id == n.id },
-                unread = if (n.readAt == null) (r.unread - 1).coerceAtLeast(0) else r.unread,
+                notifications = r.notifications.filterNot { it.id in ids },
+                unread = (r.unread - r.notifications.count { it.id in ids && it.readAt == null }).coerceAtLeast(0),
             )
         }
-        inboxCall { api.notificationAction("archive", n.id) }
+        inboxCall { api.notificationAction("archive", ids) }
     }
 
-    fun markImportant(n: AppNotification, on: Boolean) {
-        inbox.update { r -> r.copy(notifications = r.notifications.map { if (it.id == n.id) it.copy(level = if (on) "wichtig" else null) else it }) }
-        inboxCall { api.notificationAction(if (on) "important" else "normal", n.id) }
+    fun markImportant(list: List<AppNotification>, on: Boolean) {
+        val ids = list.map { it.id }
+        inbox.update { r -> r.copy(notifications = r.notifications.map { if (it.id in ids) it.copy(level = if (on) "wichtig" else null) else it }) }
+        inboxCall { api.notificationAction(if (on) "important" else "normal", ids) }
     }
 
     fun markAllRead() {

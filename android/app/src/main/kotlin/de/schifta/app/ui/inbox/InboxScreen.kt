@@ -42,6 +42,7 @@ import de.schifta.app.ui.components.QuietButton
 import de.schifta.app.ui.components.ResourceList
 import de.schifta.app.ui.components.SchiftaSheet
 import de.schifta.app.ui.components.SoftCard
+import de.schifta.app.ui.components.CountBadge
 import de.schifta.app.ui.components.StatusDot
 import de.schifta.app.ui.components.TextKey
 import de.schifta.app.ui.components.VSpace
@@ -60,12 +61,16 @@ private fun stamp(iso: String, locale: Locale): String {
     return if (date == Fmt.today()) Fmt.time(iso) else Fmt.dayShort(date, locale) + ", " + Fmt.time(iso)
 }
 
+/** Mehrere Nachrichten aus demselben Gespräch an einem Tag sind eine Zeile, wie `InboxPack` auf dem iPhone. Die neueste steht vorn. */
+private fun packs(list: List<AppNotification>): List<List<AppNotification>> =
+    list.groupBy { n -> if (n.kind == "chat.message") n.title + "|" + n.createdAt.let { Fmt.localDate(it) } else n.id }.values.toList()
+
 /** Eingang: Hinweise der Firma (GET /api/notifications). Antippen öffnet und markiert als gelesen. */
 @Composable
 fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onArea: (Area) -> Unit) {
     val locale = appLocale()
     val data by vm.inbox.data.collectAsStateWithLifecycle()
-    var open by remember { mutableStateOf<AppNotification?>(null) }
+    var open by remember { mutableStateOf<List<AppNotification>?>(null) }
     val unread = data?.unread ?: 0
     var asking by remember { mutableStateOf(false) }
 
@@ -82,11 +87,12 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
                 EmptyState(stringResource(R.string.inbox_empty_title), text = stringResource(R.string.inbox_empty_text))
             }
         }
-        items(inbox.notifications.size, key = { "n-" + inbox.notifications[it].id }) { i ->
-            val n = inbox.notifications[i]
-            NotificationRow(n, locale) {
-                open = n
-                vm.markRead(n)
+        val rows = packs(inbox.notifications)
+        items(rows.size, key = { "n-" + rows[it].first().id }) { i ->
+            val pack = rows[i]
+            NotificationRow(pack, locale) {
+                open = pack
+                vm.markRead(pack)
             }
         }
     }
@@ -108,11 +114,16 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
         )
     }
 
-    open?.let { n ->
+    open?.let { pack ->
+        val n = pack.first()
         SchiftaSheet(onDismiss = { open = null }, title = n.title) {
-            Text(stamp(n.createdAt, locale), style = MaterialTheme.typography.bodyMedium, color = Schifta.colors.soft)
-            VSpace(12.dp)
-            Text(n.body, style = MaterialTheme.typography.bodyLarge, color = Schifta.colors.ink)
+            // Älteste zuerst, wie im Gespräch.
+            pack.reversed().forEachIndexed { i, x ->
+                if (i > 0) VSpace(16.dp)
+                Text(stamp(x.createdAt, locale), style = MaterialTheme.typography.bodyMedium, color = Schifta.colors.soft)
+                VSpace(if (pack.size > 1) 2.dp else 12.dp)
+                Text(x.body, style = MaterialTheme.typography.bodyLarge, color = Schifta.colors.ink)
+            }
             VSpace(24.dp)
             Area.forNotification(n.kind, isLead)?.let { area ->
                 PrimaryButton(stringResource(R.string.open_area, stringResource(area.title)), {
@@ -124,7 +135,7 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
             QuietButton(
                 stringResource(if (n.level == null) R.string.mark_important else R.string.mark_normal),
                 {
-                    vm.markImportant(n, n.level == null)
+                    vm.markImportant(pack, n.level == null)
                     open = null
                 },
                 Modifier.fillMaxWidth(),
@@ -133,7 +144,7 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
             QuietButton(
                 stringResource(R.string.archive),
                 {
-                    vm.archive(n)
+                    vm.archive(pack)
                     open = null
                 },
                 Modifier.fillMaxWidth(),
@@ -143,9 +154,11 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
 }
 
 @Composable
-private fun NotificationRow(n: AppNotification, locale: Locale, onClick: () -> Unit) {
+private fun NotificationRow(pack: List<AppNotification>, locale: Locale, onClick: () -> Unit) {
     val c = Schifta.colors
-    val unread = n.readAt == null
+    val n = pack.first()
+    val fresh = pack.count { it.readAt == null }
+    val unread = fresh > 0
     SoftCard(onClick = onClick, padding = PaddingValues(16.dp)) {
         Row(verticalAlignment = Alignment.Top) {
             val (icon, tone) = face(n.kind)
@@ -161,7 +174,8 @@ private fun NotificationRow(n: AppNotification, locale: Locale, onClick: () -> U
             }
             if (unread) {
                 Spacer(Modifier.width(12.dp))
-                StatusDot(c.accent, Modifier.padding(top = 6.dp), size = 10.dp)
+                // Mehrere ungelesene: die Anzahl statt des Punkts (Stefan, 26.12.2026, 21:43).
+                if (fresh > 1) CountBadge(fresh, Modifier.padding(top = 2.dp)) else StatusDot(c.accent, Modifier.padding(top = 6.dp), size = 10.dp)
             }
         }
     }

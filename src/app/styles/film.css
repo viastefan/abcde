@@ -389,4 +389,8 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   @media (max-width: 640px) { & .inv-kpi li { padding: 14px 10px 14px 12px; } & .inv-kpi b { font-size: 17px; white-space: nowrap; } }
   @media (max-width: 520px) { & .dv-site { margin: 10px 2px 0 4px; font-size: 14px !important; letter-spacing: -.03em; } & .dv-site > :first-child { zoom: .72; margin-right: 6px; } & .dv { font-size: 14px; letter-spacing: -.02em; } }
   & .dv-back { display: block; margin: 3px 4px 0; font-size: 14px; font-weight: 500; color: var(--color-danger); }
+  & .nb-row .nb-count { flex: none; align-self: center; display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 99px; background: #3f6fae; color: #fff; font-size: 14px; font-weight: 700; font-style: normal; line-height: 1; }
+  /* Am Rechner im Hellen waren alle Haupttasten in Detailfenstern auf 24 px gedrückt (min-height: 0 in desk-hell.css). */
+  & .sb-page .sd-main, & .sd-main { flex-shrink: 0; min-height: 44px !important; }
+  & :is(.nb-read h3, h3) + p.text-ink { margin-top: 10px; }
 }
