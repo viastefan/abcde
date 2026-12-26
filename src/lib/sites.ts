@@ -29,7 +29,7 @@ export type SiteRecord = {
 export const STOCK_IMAGES = new Set([
   "praxis-raum-1", "schule-raum-1", "gym-schifta", "studio-putzfee", "handy-arbeit", "hotel-reinigung-1", "hotel-reinigung-2",
   "restaurant-reinigung-1", "restaurant-reinigung-2", "gastro-kueche", "reinigung-treppenhaus", "boden-reinigung-1", "boden-reinigung-2",
-  "objekt-bad", "glas-reinigung-2", "team-buero", "fenster-reinigung-1", "reinigungswagen-1", "boden-saugen-1",
+  "objekt-bad", "buero-raum-1", "glas-reinigung-2", "team-buero", "fenster-reinigung-1", "reinigungswagen-1", "boden-saugen-1",
 ]);
 
 /**
@@ -58,6 +58,10 @@ export function shownImage(s: SiteRecord, hasAddress = false): string | undefine
   if (s.imageUrl === "") return undefined;
   // hasAddress: die Adresse steht oft nur beim Objekt der Firma, nicht in diesem Datensatz (Farbe oder Zeichen
   // gewählt legt ihn an). Ohne das verlor so ein Objekt sein Bild (Demo „Büro am Stadtpark", 22.12.2026).
+  // Ein Beispielbild einer anderen Branche (z. B. das Praxis-Bild beim „Büro am Stadtpark") ist nie gewollt:
+  // sagt der Name klar, was es ist, gilt das Bild dazu (26.12.2026). Eigene Fotos bleiben unberührt.
+  const calm = stockFor(s.name);
+  if (calm && s.imageUrl !== calm && [...STOCK_NO_PEOPLE].some((n) => s.imageUrl === `/photos/${n}.jpg`)) return calm;
   return s.imageUrl || s.autoImageUrl || (s.address || hasAddress ? stockFor(s.name) : undefined);
 }
 
