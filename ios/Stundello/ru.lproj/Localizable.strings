@@ -2567,3 +2567,15 @@
 "Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start. Erfasst wird ein Punkt beim Start und einer beim Ende." = "Без геопозиции смена не начнётся. Фирма требует её при старте. Сохраняется одна точка в начале и одна в конце.";
 "Wartet auf Freigabe" = "Ждёт разрешения";
 "brutto verdient" = "заработано до вычетов";
+"Abruf ausschalten" = "Выключить доступ";
+"Archiv" = "Архив";
+"Archiv ist aus" = "Архив выключен";
+"Archiv-Code zeigen" = "Показать код архива";
+"Der bisherige Code und QR öffnen dein Archiv dann nicht mehr." = "Прежний код и QR больше не откроют архив.";
+"Einschalten" = "Включить";
+"Karte umdrehen" = "Перевернуть карту";
+"Kontonummer" = "Номер аккаунта";
+"Neuer Code" = "Новый код";
+"Neuer Code?" = "Новый код?";
+"QR-Code zum Archiv" = "QR-код архива";
+"Stundenzettel und Unterlagen als PDF laden, ganz ohne Anmeldung." = "Табели и документы в PDF, без входа.";

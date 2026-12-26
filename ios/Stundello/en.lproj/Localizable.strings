@@ -2765,3 +2765,15 @@
 "Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start. Erfasst wird ein Punkt beim Start und einer beim Ende." = "No shift starts without location. Your company requires it at the start. One point is recorded at the start and one at the end.";
 "Wartet auf Freigabe" = "Waiting for approval";
 "brutto verdient" = "earned before tax";
+"Abruf ausschalten" = "Turn off access";
+"Archiv" = "Archive";
+"Archiv ist aus" = "Archive is off";
+"Archiv-Code zeigen" = "Show archive code";
+"Der bisherige Code und QR öffnen dein Archiv dann nicht mehr." = "The previous code and QR will no longer open your archive.";
+"Einschalten" = "Turn on";
+"Karte umdrehen" = "Turn card over";
+"Kontonummer" = "Account number";
+"Neuer Code" = "New code";
+"Neuer Code?" = "New code?";
+"QR-Code zum Archiv" = "QR code to the archive";
+"Stundenzettel und Unterlagen als PDF laden, ganz ohne Anmeldung." = "Load timesheets and records as PDF, without signing in.";

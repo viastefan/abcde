@@ -1,5 +1,6 @@
 import { getPass, passPaths } from "@/lib/market-pass";
 import { NextResponse } from "next/server";
+import { dropArchiv } from "@/lib/archiv";
 import { removeIosDevice } from "@/lib/apns";
 import { recordAudit } from "@/lib/audit";
 import { clearCookieHeader, findUser } from "@/lib/auth";
@@ -199,6 +200,7 @@ export async function POST(req: Request) {
     if (!keepShifts) for (const s of shifts) await deleteJson(`tmax/shifts/${enc(me.email)}/${s.id}.json`);
     for (const n of notifications) await deleteJson(`tmax/notifications/${enc(me.email)}/${n.id}.json`);
     for (const c of contracts) await deleteJson(`tmax/contracts/${enc(me.email)}/${c.id}.json`);
+    await dropArchiv(me.email).catch(() => undefined);
     // Alles, was nur an dieser Person hängt: Push-Geräte, Marktplatz-Profil,
     // eigener KI-Schlüssel, Verfügbarkeit und Sitzungen.
     for (const d of await listIosDevices(me.email)) await removeIosDevice(me.email, d.token);

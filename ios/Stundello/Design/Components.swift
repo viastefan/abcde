@@ -1033,36 +1033,42 @@ struct PageTitleText: View {
     }
 }
 
-/// Welcher Tarif gerade läuft: klein und farbig, im Profil und in den Einstellungen.
+/// Welcher Tarif gerade läuft. Ultra trägt Himmelblau: ein weicher Verlauf, über den in Ruhe ein Lichtstreif zieht (Stefan, 26.12.2026,
+/// 23:50: „die Tags geiler, Gradient himmelblau bei Ultra"). Plus steht schlicht in hellem Blau, Free in Grau.
 struct TarifTag: View {
     let tarif: String?
-    /// Auf der blauen Karte: weiß auf hellem Glas statt eigener Farbe.
-    var onBlue = false
+    @Environment(\.accessibilityReduceMotion) private var still
     static func word(_ tarif: String?) -> String { tarif == "ultra" ? "Ultra" : tarif == "team" ? "Plus" : "Free" }
     var body: some View {
         let ultra = tarif == "ultra", plus = tarif == "team"
-        let tone = ultra ? Color(light: 0x2F7FD6, dark: 0x4B9BF0) : plus ? Color(light: 0x2F7FD6, dark: 0x4B9BF0) : Palette.soft
-        // „Ultra" trägt die Limette der Website: die eine helle Stelle, sonst bleibt die App ruhig (25.12.2026).
-        // Ultra mit lebendem Verlauf, ohne Funken-Zeichen (26.12.2026, 13:33). Früher: lebender Verlauf von Markenblau nach Graublau (Stefan, 26.12.2026, 06:59: „sieht langweilig aus").
-        HStack(spacing: 5) {
-            Text(ultra ? "Ultra" : plus ? "Plus" : "Free").font(.pt(14, .heavy))
-        }
-            .foregroundStyle(ultra || onBlue ? Color.white : tone)
-            .padding(.horizontal, 11).padding(.vertical, 5)
+        Text(Self.word(tarif)).font(.pt(14, .semibold)).tracking(-0.1).lineLimit(1).fixedSize()
+            .foregroundStyle(ultra ? Color.white : plus ? Palette.good : Palette.soft)
+            .shadow(color: ultra ? Color(hex: 0x2F83DA).opacity(0.35) : .clear, radius: 2, y: 0.5)
+            .padding(.horizontal, 12).frame(height: 28)
             .background {
-                if onBlue {
-                    Capsule().fill(Color.white.opacity(0.2))
-                } else if ultra {
-                    TimelineView(.animation(minimumInterval: 1.0 / 20)) { tl in
-                        let k = 0.5 + 0.5 * sin(tl.date.timeIntervalSinceReferenceDate * 1.2)
-                        Capsule().fill(LinearGradient(colors: [Color(hex: 0x7AC3FF), Color(hex: 0x4B9BF0), Color(hex: 0x1252A5)],
-                                                      startPoint: UnitPoint(x: -0.6 + k, y: 0), endPoint: UnitPoint(x: 0.9 + k, y: 1)))
+                if ultra {
+                    TimelineView(.animation(minimumInterval: 1 / 30, paused: still)) { c in
+                        let t = c.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 4.2) / 4.2
+                        GeometryReader { g in
+                            LinearGradient(colors: [Color(hex: 0x8FD0FF), Color(hex: 0x55A5F5), Color(hex: 0x74BCFD)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                                .overlay(alignment: .leading) {
+                                    LinearGradient(colors: [.white.opacity(0), .white.opacity(0.55), .white.opacity(0)], startPoint: .leading, endPoint: .trailing)
+                                        .frame(width: g.size.width * 0.5).rotationEffect(.degrees(16)).offset(x: still ? -g.size.width : g.size.width * CGFloat(t * 3.2 - 0.8))
+                                }
+                        }
                     }
-                } else {
-                    Capsule().fill(tone.opacity(0.15))
-                }
+                    .clipShape(Capsule()).overlay { Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.85), .white.opacity(0.1)], startPoint: .top, endPoint: .bottom), lineWidth: 1) }
+                } else { Capsule().fill(plus ? Palette.calm.opacity(0.16) : Palette.ink.opacity(0.06)) }
             }
-            .accessibilityLabel(T("Tarif") + " " + (ultra ? "Ultra" : plus ? "Plus" : "Free"))
+            .accessibilityLabel(T("Tarif") + " " + Self.word(tarif))
+    }
+}
+
+/// Eine ruhige Marke daneben, etwa die Rolle.
+struct SoftTag: View {
+    let text: String
+    var body: some View {
+        Text(text).font(.pt(14, .semibold)).tracking(-0.1).foregroundStyle(Palette.ink).lineLimit(1).fixedSize().padding(.horizontal, 12).frame(height: 28).background(Palette.wellKey, in: Capsule())
     }
 }
 

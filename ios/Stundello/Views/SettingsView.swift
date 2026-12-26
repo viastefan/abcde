@@ -146,8 +146,8 @@ struct SettingsView: View {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(state.me?.name ?? "").font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
-                    // Der Tarif steht ruhig in derselben Zeile, ohne Marke und Zeichen (Stefan, 26.12.2026, 13:33).
-                    Text([accountLine, tarif.map { TarifTag.word($0) } ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                    // Tarif und Rolle als Marken, Ultra in Himmelblau (Stefan, 26.12.2026, 23:50).
+                    HStack(spacing: 6) { if let tarif { TarifTag(tarif: tarif) }; if !accountLine.isEmpty { SoftTag(text: accountLine) } }.padding(.top, 4).padding(.bottom, 5)
                     Text(mail ?? "").font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).truncationMode(.middle)
                     if state.isDemo { Text(T("Demo mit Beispiel-Daten")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
                     if seen {

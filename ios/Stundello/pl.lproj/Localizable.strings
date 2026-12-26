@@ -2567,3 +2567,15 @@
 "Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start. Erfasst wird ein Punkt beim Start und einer beim Ende." = "Bez lokalizacji zmiana się nie zacznie. Firma wymaga jej na początku. Zapisywany jest jeden punkt na początku i jeden na końcu.";
 "Wartet auf Freigabe" = "Czeka na zgodę";
 "brutto verdient" = "zarobiono brutto";
+"Abruf ausschalten" = "Wyłącz dostęp";
+"Archiv" = "Archiwum";
+"Archiv ist aus" = "Archiwum jest wyłączone";
+"Archiv-Code zeigen" = "Pokaż kod archiwum";
+"Der bisherige Code und QR öffnen dein Archiv dann nicht mehr." = "Dotychczasowy kod i QR nie otworzą już archiwum.";
+"Einschalten" = "Włącz";
+"Karte umdrehen" = "Odwróć kartę";
+"Kontonummer" = "Numer konta";
+"Neuer Code" = "Nowy kod";
+"Neuer Code?" = "Nowy kod?";
+"QR-Code zum Archiv" = "Kod QR do archiwum";
+"Stundenzettel und Unterlagen als PDF laden, ganz ohne Anmeldung." = "Pobierz karty czasu i dokumenty w PDF, bez logowania.";
