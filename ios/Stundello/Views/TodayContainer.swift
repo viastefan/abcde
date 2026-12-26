@@ -267,46 +267,51 @@ struct TodayContainer: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle())
-                // „Ort ändern" gehört zu den Objekten und steht als Taste direkt darunter (Stefan, 26.12.2026, 07:59).
-                if placeShown, let onPlace {
-                    // Dezent: eine ruhige Zeile unter den Objekten statt einer weißen Taste (08:09).
-                    Button { Haptics.tap(); onPlace() } label: {
-                        HStack(spacing: 9) {
-                            Image(systemName: "mappin.and.ellipse").font(.mark(14, .semibold)).frame(width: 32)
-                            Text(T("Ort ändern")).font(.pt(15, .medium))
-                            Spacer(minLength: 0)
-                        }
-                        .foregroundStyle(Palette.soft).frame(height: 28).contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressStyle())
-                }
                 }
                 .padding(14)
                 .background(Palette.fill, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
             }
             if let e = after { nextTile(e) }
+            // Offene Aufgaben und „Ort ändern" teilen sich eine Zeile (Stefan, 26.12.2026, 08:15). „Ort ändern" steht nur da,
+            // wenn es mehr als ein Objekt zur Wahl gibt.
             let counts = countTiles
-            if !counts.isEmpty {
-                HStack(spacing: 10) {
-                    ForEach(counts) { c in
-                        Button { Haptics.tap(); c.run() } label: {
-                            HStack(spacing: 10) {
-                                Text(c.title).font(.pt(15, .heavy)).monospacedDigit().foregroundStyle(Palette.startGlyph)
-                                    .frame(minWidth: 30, minHeight: 30).background(Palette.action, in: Circle())
-                                Text(c.sub).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                                Spacer(minLength: 0)
-                                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint.opacity(0.75))
+            let place = placeShown && state.sites.count > 1
+            if !counts.isEmpty || place {
+                HStack(spacing: 8) {
+                    if let first = counts.first { countButton(first) }
+                    if place, let onPlace {
+                        Button { Haptics.tap(); onPlace() } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "mappin.and.ellipse").font(.mark(13, .semibold))
+                                Text(T("Ort ändern")).font(.pt(14, .semibold)).lineLimit(1).fixedSize()
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 14).frame(minHeight: 52)
-                            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
-                            .contentShape(Rectangle())
+                            .foregroundStyle(Palette.soft)
+                            .padding(.horizontal, 13).frame(minHeight: 48)
+                            .background(Palette.fill, in: Capsule()).contentShape(Capsule())
                         }
                         .buttonStyle(PressStyle())
+                        if counts.isEmpty { Spacer(minLength: 0) }
                     }
                 }
+                ForEach(counts.dropFirst()) { c in countButton(c) }
             }
         }
+    }
+
+    private func countButton(_ c: CountTile) -> some View {
+        Button { Haptics.tap(); c.run() } label: {
+            HStack(spacing: 9) {
+                Text(c.title).font(.pt(15, .heavy)).monospacedDigit().foregroundStyle(Palette.startGlyph)
+                    .frame(minWidth: 28, minHeight: 28).background(Palette.action, in: Circle())
+                Text(c.sub).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 10).padding(.trailing, 8).frame(minHeight: 48)
+            .background(Palette.fill, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PressStyle())
     }
 
     /// Der nächste Einsatz als ruhige Kachel.
