@@ -147,7 +147,7 @@ struct MiniSearch: View {
         .scrollBounceBehavior(.basedOnSize)
         .frame(maxHeight: 380)
         .fixedSize(horizontal: false, vertical: true)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .background(Palette.lift, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
         .shadow(color: .black.opacity(0.12), radius: 18, y: 8)
     }
 
@@ -190,7 +190,7 @@ struct MiniSearch: View {
             Button { close() } label: { Text(T("Fertig")).font(.pt(15, .bold)).foregroundStyle(Palette.link) }
         }
         .padding(.horizontal, 16).frame(height: 50)
-        .background(.regularMaterial, in: Capsule())
+        .background(Palette.lift, in: Capsule())
         .shadow(color: .black.opacity(0.12), radius: 14, y: 6)
     }
 
