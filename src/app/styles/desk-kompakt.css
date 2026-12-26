@@ -1,0 +1,13 @@
+/* Rechner, ab 1024 px (Stefan, 26.12.2026, 06:27 und 06:34): Seitenleiste kleiner und sachlicher, Inhalt nie über die
+   ganze Breite, mehr Rand links und rechts, Eingabezeile im Plan schmaler. Nur die App-Hülle, nicht die Website. */
+@media (min-width: 1024px) {
+  html:has(.sb-page):not(#k1):not(#k2):not(#k3) {
+    & aside.sticky { width: 244px !important; padding-inline: 12px !important; }
+    & aside.sticky .sb-item { font-size: 14px !important; padding: 7px 12px !important; border-radius: 10px !important; gap: 10px !important; min-height: 0 !important; }
+    & aside.sticky .sb-item svg { width: 18px !important; height: 18px !important; }
+    & aside.sticky .side-search { height: 34px !important; border-radius: 10px !important; font-size: 13.5px !important; padding-inline: 12px !important; }
+    & .sb-page { max-width: 1080px !important; width: 100% !important; margin-inline: auto !important; }
+    /* Plan: die Zeile für Nello mittig und nicht über die ganze Breite. */
+    & .cai, & .cai-wrap, & .cai-card { max-width: 720px !important; margin-inline: auto !important; }
+  }
+}
