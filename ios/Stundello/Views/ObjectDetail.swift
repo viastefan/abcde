@@ -129,6 +129,8 @@ struct PlaceImage: View {
     var coordinate: CLLocationCoordinate2D?
     var size = CGSize(width: 800, height: 520)
     var address: String? = nil
+    /// Meldet, dass es kein Bild gibt und das Gebäude in 3D dasteht.
+    var bareNow: Binding<Bool>? = nil
     @State private var auto: UIImage?
     @ObservedObject private var store = SiteIconStore.shared
     @State private var settled = false
@@ -151,6 +153,9 @@ struct PlaceImage: View {
             }
         }
         .clipped()
+        .onChange(of: photo == nil && auto == nil && PlaceImageCache.shared.images[name.lowercased()] == nil && (bare || settled), initial: true) { _, now in
+            if bareNow?.wrappedValue != now { withAnimation(.schifta) { bareNow?.wrappedValue = now } }
+        }
         .task(id: "\(name)|\(photo?.absoluteString ?? "")|\(address ?? "")|\(bare)|\(store.ready)") {
             guard photo == nil, !bare, store.ready else { return }
             defer { if !Task.isCancelled { withAnimation(.schifta) { settled = true } } }
@@ -167,8 +172,10 @@ struct PlaceImage: View {
         GeometryReader { g in
             // Genug Platz: das Zeichen für Objekte, wie beim Anlegen.
             if min(g.size.width, g.size.height) >= 110 {
-                DotHouse(size: min(96, g.size.height * 0.54), calm: true).allowsHitTesting(false)
-                    .frame(width: g.size.width, height: g.size.height).background(Palette.surface)
+                // Ohne Bild steht das Gebäude frei auf dem Grund der Seite, ohne weiße Fläche (Stefan, 26.12.2026, 10:47).
+                DotHouse(size: g.size.height / 1.4, calm: true, kind: store.kind(for: name).id).allowsHitTesting(false)
+                    .frame(width: g.size.width, height: g.size.height)
+                    .background(bareNow == nil ? Palette.surface : .clear)
             } else {
             BigSiteIcon(symbol: store.kind(for: name).symbol, color: store.colorHex(for: name), size: min(72, min(g.size.width, g.size.height) * 0.42))
                 .frame(width: g.size.width, height: g.size.height)
@@ -237,6 +244,8 @@ struct ObjectDetailView: View {
     @State private var looking = false
     @State private var lookBefore: (icon: String?, color: UInt32?) = (nil, nil)
     @ObservedObject private var looks = SiteIconStore.shared
+    /// Kein Bild am Objekt: das Gebäude steht frei, der Name in Tinte darunter.
+    @State private var bareHero = false
 
     private enum Sheet: String, Identifiable { case edit, task, plan, invite; var id: String { rawValue } }
 
@@ -288,7 +297,6 @@ struct ObjectDetailView: View {
         }
         .pageBackground()
         .navigationTitle("")
-        .headBack()
         .foldingHead(row.name, sub: address, after: 200, width: 200)
         .toolbar {
             if isAdmin {
@@ -366,9 +374,13 @@ struct ObjectDetailView: View {
     // Kopf: Bild, Name, Ort
     private var hero: some View {
         ZStack(alignment: .bottomLeading) {
-            PlaceImage(name: row.name, imageUrl: detail?.imageUrl ?? record?.imageUrl ?? row.imageUrl, coordinate: coordinate, address: address)
-                .frame(height: 250).frame(maxWidth: .infinity)
-            LinearGradient(colors: [.clear, .black.opacity(0.65)], startPoint: .center, endPoint: .bottom)
+            PlaceImage(name: row.name, imageUrl: detail?.imageUrl ?? record?.imageUrl ?? row.imageUrl, coordinate: coordinate, address: address, bareNow: $bareHero)
+                .frame(height: bareHero ? 262 : 250).frame(maxWidth: .infinity)
+                .padding(.bottom, bareHero ? 84 : 0)
+            // Nur so viel Schatten, dass der Name lesbar bleibt (Stefan, 26.12.2026, 10:55: „schwarz hier weniger").
+            if !bareHero {
+                LinearGradient(stops: [.init(color: .black.opacity(0), location: 0.52), .init(color: .black.opacity(0.42), location: 1)], startPoint: .top, endPoint: .bottom)
+            }
             HStack(alignment: .bottom, spacing: 12) {
                 if isAdmin {
                     Button { Haptics.tap(); openLook() } label: { SiteBadge(name: row.name, size: 46).contentShape(Rectangle()) }
@@ -377,32 +389,35 @@ struct ObjectDetailView: View {
                     SiteBadge(name: row.name, size: 46)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(row.name).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.8)
+                    Text(row.name).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(bareHero ? Palette.ink : .white).lineLimit(1).minimumScaleFactor(0.7)
+                        .shadow(color: .black.opacity(bareHero ? 0 : 0.35), radius: 8)
                     if let a = address {
                         Button { openRoute() } label: {
                             HStack(spacing: 5) {
                                 Text(a).font(.pt(14, .semibold)).lineLimit(1)
                                 Image(systemName: "arrow.up.right").font(.mark(11, .bold))
                             }
-                            .foregroundStyle(.white.opacity(0.9)).frame(minHeight: 30).contentShape(Rectangle())
+                            .foregroundStyle(bareHero ? Palette.soft : .white.opacity(0.95)).frame(minHeight: 30).contentShape(Rectangle())
                         }
                         .buttonStyle(PressStyle()).accessibilityHint(T("Öffnet Google Maps"))
                     }
                 }
             }
-            .padding(18)
+            .padding(.horizontal, bareHero ? 2 : 18).padding(.bottom, bareHero ? 6 : 18)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: bareHero ? 0 : 26, style: .continuous))
         .overlay(alignment: .topTrailing) {
             if isAdmin {
                 Button { sheet = .edit } label: {
-                    Image(systemName: "camera.fill").font(.mark(14, .bold)).foregroundStyle(.white)
-                        .frame(width: 38, height: 38).background(.ultraThinMaterial.opacity(0.9), in: Circle())
+                    // Auf dem Foto weiß auf dunklem Glas, ohne Foto Tinte auf Weiß: vorher war es weiß auf weiß (Stefan, 26.12.2026, 10:47).
+                    Image(systemName: "camera.fill").font(.mark(14, .bold)).foregroundStyle(bareHero ? Palette.ink : .white)
+                        .frame(width: 40, height: 40).background(bareHero ? AnyShapeStyle(Palette.surface) : AnyShapeStyle(Color.black.opacity(0.35)), in: Circle())
                 }
-                .padding(14)
+                .buttonStyle(PressStyle()).accessibilityLabel(T("Foto ändern"))
+                .padding(.top, bareHero ? 4 : 14).padding(.trailing, bareHero ? 0 : 14)
             }
         }
-        .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
+        .shadow(color: .black.opacity(bareHero ? 0 : 0.06), radius: 5, y: 2)
     }
 
     private var actionRow: some View {
@@ -578,9 +593,6 @@ struct ObjectDetailView: View {
                 }
             }
             .scrollClipDisabled()
-            if assigned.isEmpty && loaded {
-                Text(T("Noch niemand eingeteilt. Tippe auf Einteilen, um einen Einsatz zu planen.")).font(Typo.small).foregroundStyle(Palette.soft)
-            }
         }
     }
 

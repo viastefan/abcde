@@ -54,12 +54,20 @@ struct TodayContainer: View {
     private func close() {
         withAnimation(.spring(response: 0.45, dampingFraction: 0.88)) { openNext = false; selectedSite = current.map { name($0) } }
     }
+    /// Die Karte ganz oben: aufgeklappte nächste Schicht oder eine laufende, die nicht im Plan von heute steht. Beides ist dieselbe
+    /// Karte an derselben Stelle, darum springt beim Starten nichts (Stefan, 26.12.2026, 11:05).
+    private var stageSite: String? { looseShift ? (state.activeShift?.label ?? "") : (state.activeShift == nil ? opened : nil) }
     private func openedCard(_ own: String) -> some View {
-        ShiftCard(shift: nil, overview: isLead ? overview : [], chosen: own, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
+        let live = state.activeShift != nil
+        return ShiftCard(shift: state.activeShift, overview: isLead ? overview : [], chosen: live ? nil : own, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
                   onStart: { startAt(own) }, onPause: onPause, onResume: onResume, onEnd: onEnd, onPlace: onPlace, onClose: allDone ? { close() } : nil)
             .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             // Ein Tipp auf die Karte zeigt wie bisher die Einzelheiten des Einsatzes.
-            .onTapGesture { if let e = state.nextShiftEntries.first(where: { name($0).lowercased() == own.lowercased() }) { onOpen(.entry(e)) } }
+            .onTapGesture {
+                if live { onOpen(.active) }
+                else if let e = state.nextShiftEntries.first(where: { name($0).lowercased() == own.lowercased() }) { onOpen(.entry(e)) }
+                else if entries.isEmpty { onOpen(.idle) }
+            }
             .transition(.asymmetric(insertion: .offset(y: 180).combined(with: .opacity), removal: .offset(y: 120).combined(with: .opacity)))
     }
     private func startAt(_ site: String) {
@@ -146,7 +154,7 @@ struct TodayContainer: View {
     /// Läuft eine Schicht, die zu keinem Plan-Eintrag passt (z. B. ohne Objekt)?
     private var looseShift: Bool {
         guard let a = state.activeShift else { return false }
-        return !entries.contains { name($0).lowercased() == (a.label ?? "").lowercased() }
+        return !entries.contains { name($0).lowercased() == (a.label ?? "").lowercased() && status($0) != .done }
     }
 
     private var current: ScheduleEntry? {
@@ -221,6 +229,24 @@ struct TodayContainer: View {
 
     private var placeShown: Bool { onPlace != nil && !state.sites.isEmpty && !idleCardShown }
 
+    /// Steht oben eine Schicht offen oder läuft sie, fährt „gearbeitet" auf eine ruhige Zeile zusammen (Stefan, 26.12.2026, 11:04).
+    private var doneSmall: Bool { stageSite != nil }
+    private var doneStrip: some View {
+        let total = max(1, Int((todayDone.reduce(0) { $0 + $1.netMs() } / 60_000).rounded()))
+        return Button { Haptics.tap(); state.homeRoute = .hours } label: {
+            HStack(spacing: 9) {
+                Image(systemName: "checkmark.circle.fill").font(.mark(17, .semibold)).foregroundStyle(Palette.faint)
+                Text(T("Heute")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                Spacer(minLength: 8)
+                Text(short(total) + " " + T("gearbeitet")).font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.soft)
+                Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
+            }
+            .lineLimit(1).padding(.leading, 14).padding(.trailing, 16).frame(maxWidth: .infinity, minHeight: 48)
+            .background(Palette.fill, in: Capsule()).contentShape(Capsule())
+        }
+        .buttonStyle(PressStyle())
+    }
+
     private var doneCard: some View {
         let list = todayDone
         let total = Int((list.reduce(0) { $0 + $1.netMs() } / 60_000).rounded())
@@ -243,22 +269,22 @@ struct TodayContainer: View {
                     Spacer(minLength: 0)
                 }
                 if !list.isEmpty {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        // Die Zahl zählt beim Erscheinen einmal hoch (24.12.2026); mit „Bewegung reduzieren" steht sie sofort da.
-                        Text(shown >= 60 ? String(format: "%d:%02d", shown / 60, shown % 60) : "\(shown)")
-                            .font(.pt(38, .heavy)).tracking(-1).monospacedDigit().foregroundStyle(Color.white)
-                            .contentTransition(.numericText(value: Double(shown)))
-                            .lineLimit(1).fixedSize()
-                            .task(id: total) { await countUp(to: total) }
-                        Text(shown >= 60 ? T("Std. gearbeitet") : T("Min. gearbeitet")).font(.pt(15, .medium)).foregroundStyle(Color.white.opacity(0.85)).lineLimit(1)
-                    }
+                    // Zahl und Wort sind EIN Satz auf einer Grundlinie, mit normalem Wortabstand (Stefan, 26.12.2026, 11:01).
+                    // Die Zahl zählt beim Erscheinen einmal hoch (24.12.2026); mit „Bewegung reduzieren" steht sie sofort da.
+                    (Text(shown >= 60 ? String(format: "%d:%02d", shown / 60, shown % 60) : "\(shown)")
+                        .font(.fixed(34, .heavy)).tracking(-0.8).foregroundStyle(Color.white)
+                     + Text(verbatim: " ").font(.fixed(20, .semibold))
+                     + Text(shown >= 60 ? T("Std. gearbeitet") : T("Min. gearbeitet")).font(.fixed(20, .semibold)).foregroundStyle(Color.white.opacity(0.9)))
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .padding(.trailing, 40)
+                        .task(id: total) { await countUp(to: total) }
                 }
             }
             .padding(.leading, 18).padding(.trailing, 14).padding(.top, 14).padding(.bottom, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
             // Der Haken sitzt unten rechts, auf Höhe der Stunden (Stefan, 26.12.2026, 09:55).
             .overlay(alignment: .bottomTrailing) {
-                DoneCoin().padding(.trailing, 16).padding(.bottom, 18)
+                DoneCoin().padding(.trailing, 16).padding(.bottom, 20)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(T("Alles erledigt") + ", " + T("an die Leitung gemeldet"))
             }
@@ -387,7 +413,7 @@ struct TodayContainer: View {
         let run: () -> Void
     }
 
-    private var tasksShown: Bool { allDone && countTiles.contains { $0.id == "aufgaben" } }
+    private var tasksShown: Bool { allDone && !doneSmall && countTiles.contains { $0.id == "aufgaben" } }
 
     private var countTiles: [CountTile] {
         var out: [CountTile] = []
@@ -405,14 +431,7 @@ struct TodayContainer: View {
         } else if open > 0 {
             out.append(CountTile(id: "aufgaben", title: "\(open)", sub: open == 1 ? T("offene Aufgabe") : T("offene Aufgaben"), run: { state.homeRoute = .tasks }))
         }
-        if state.chatUnread > 0 {
-            out.append(CountTile(id: "chat", title: "\(state.chatUnread)", sub: state.chatUnread == 1 ? T("neue Nachricht") : T("neue Nachrichten"),
-                                 run: { state.selectedTab = state.lens == .admin ? 1 : 3 }))
-        }
-        if state.inboxUnread > 0 {
-            let latest = (state.inboxLatest?.title ?? "").trimmingCharacters(in: .whitespaces)
-            out.append(CountTile(id: "neues", title: "\(state.inboxUnread)", sub: latest.isEmpty ? T("Neues von der Leitung") : latest, run: { state.homeRoute = .inbox }))
-        }
+        // Nachrichten und Neues stehen schon weiter oben auf der Seite: nichts steht zweimal (Regel, Stefan, 26.12.2026, 10:44).
         return out
     }
 
@@ -546,19 +565,14 @@ struct TodayContainer: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if !(allDone && !todayDone.isEmpty) { header }
-            if allDone, let own = opened { openedCard(own) }
+            // War heute schon etwas fertig, bleibt der Aufbau beim Starten stehen: kein Kopf, der plötzlich dazukommt.
+            if todayDone.isEmpty || !(allDone || looseShift) { header }
+            if let own = stageSite { openedCard(own) }
             // Alles erledigt (Stefan, 23.12.2026): der Kopf sagt es schon, hier steht, was heute gelaufen ist.
-            if allDone { doneCard }
+            if !todayDone.isEmpty, doneSmall, allDone || looseShift { doneStrip.transition(.opacity) }
+            else if allDone { doneCard.transition(.opacity) }
             // Im Erledigt-Zustand stehen die Schichten schon in der Karte darüber.
-            ForEach(allDone ? [] : ended) { s in endedRow(s) }
-            if looseShift && !entries.isEmpty {
-                ShiftCard(shift: state.activeShift, next: nil, more: 0, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
-                          onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd, onPlace: onPlace)
-                    .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-                    .onTapGesture { onOpen(.active) }
-            }
-            if !allDone, let own = elsewhere { openedCard(own) }
+            ForEach(allDone || looseShift ? [] : ended) { s in endedRow(s) }
             // Ohne ein einziges Objekt gibt es hier nichts zu starten.
             ForEach(state.needsFirstSite ? [] : entries) { e in
                 let st = status(e)
@@ -603,11 +617,11 @@ struct TodayContainer: View {
                     .background(Palette.fill, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
-            } else if entries.isEmpty {
-                ShiftCard(shift: state.activeShift, next: nil, more: 0, overview: isLead ? overview : [], sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
+            } else if entries.isEmpty, stageSite == nil {
+                ShiftCard(shift: nil, next: nil, more: 0, overview: isLead ? overview : [], sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
                           onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd, onPlace: onPlace)
                     .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-                    .onTapGesture { onOpen(state.activeShift != nil ? .active : .idle) }
+                    .onTapGesture { onOpen(.idle) }
             }
             if !entries.isEmpty { ForEach(fresh.prefix(3)) { freshRow($0) } }
             // Läuft schon eine Schicht ohne Objekt: gleich eins anlegen.
@@ -639,7 +653,7 @@ struct TodayContainer: View {
                 .buttonStyle(PressStyle()).frame(maxWidth: .infinity, alignment: allDone ? .leading : .center)
             }
             // Was nach heute kommt, in einer leisen Zeile am Fuß. Im Erledigt-Zustand steht es schon in der Karte unter „Als Nächstes".
-            if !allDone, let e = after { afterRow(e) }
+            if !allDone || doneSmall, let e = after, stageSite?.lowercased() != name(e).lowercased() || state.activeShift != nil { afterRow(e) }
         }
         .environment(\.shiftCardInset, true)
         .onAppear { tasksOnTop.wrappedValue = tasksShown }
@@ -657,6 +671,7 @@ struct TodayContainer: View {
         #endif
         // Kein zweites Blatt nach dem Schichtende: die Bestätigung und der Hinweis oben reichen.
         .animation(.schifta, value: current?.id)
+        .animation(.spring(response: 0.6, dampingFraction: 0.88), value: state.activeShift?.id)
         .animation(.schifta, value: doneCount)
         .animation(.schifta, value: fresh.map(\.id))
         .task(id: "\(state.sites.count)|\(state.company?.members?.items.count ?? 0)|\(state.livePulse)|\(state.planTick)") {

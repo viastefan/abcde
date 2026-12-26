@@ -210,35 +210,68 @@ struct RoomsSection: View {
     /// wie die Räume nach Priorität funktionieren und was das Team davon sieht.
     private var locked: some View {
         Button { Haptics.tap(); how = true } label: {
-            Card(padding: 22) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(T("Welcher Raum ist heute am wichtigsten?")).font(Typo.title).foregroundStyle(Palette.ink)
-                    Text(T("Ordne die Räume von A bis F, und dein Team weiß, wo es anfangen soll. Ab Plus dabei.")).font(Typo.body).foregroundStyle(Palette.soft)
-                    HStack(spacing: 6) {
-                        Text(T("So funktioniert es")).font(.pt(16, .semibold))
-                        Image(systemName: "chevron.right").font(.mark(12, .heavy))
-                    }
-                    .foregroundStyle(Palette.link).padding(.top, 6)
+            ladderCard(T("Welcher Raum zuerst?"), T("Von A bis D geordnet weiß dein Team, wo es anfängt.")) {
+                HStack(spacing: 6) {
+                    Text(T("So funktioniert es")).font(.pt(17, .semibold))
+                    Image(systemName: "chevron.right").font(.mark(12, .heavy))
+                    Spacer(minLength: 0)
+                    Text(T("Ab Plus")).font(.pt(14, .semibold)).foregroundStyle(.white).padding(.horizontal, 12).frame(height: 30).background(.white.opacity(0.18), in: Capsule())
                 }
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .foregroundStyle(.white)
             }
         }
         .buttonStyle(PressStyle())
     }
 
     private var empty: some View {
-        Card(padding: 22) {
-            VStack(alignment: .leading, spacing: 16) {
-                Text(T("Welcher Raum ist am wichtigsten?")).font(Typo.title).foregroundStyle(Palette.ink)
-                Text(T("Oben steht, womit dein Team anfängt. Du kannst das jeden Abend ändern.")).font(Typo.body).foregroundStyle(Palette.soft)
-                PrimaryButton(title: T("Durch das Objekt gehen"), isLoading: model.busy) { walk = true }
-                Button { Task { await model.save((model.info?.starter ?? []).map { ["name": $0] as [String: Any] }) } } label: {
-                    Text(T("Mit einem Vorschlag starten")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48)
+        ladderCard(T("Welcher Raum zuerst?"), T("Von A bis D geordnet weiß dein Team, wo es anfängt.")) {
+            VStack(spacing: 4) {
+                Button { Haptics.tap(); walk = true } label: {
+                    HStack(spacing: 8) {
+                        if model.busy { ProgressView().tint(Color(hex: 0x2C4A6E)) } else { Image(systemName: "camera.viewfinder").font(.mark(16, .semibold)) }
+                        Text(T("Durch das Objekt gehen")).font(.pt(17, .semibold))
+                    }
+                    .foregroundStyle(Color(hex: 0x2C4A6E)).frame(maxWidth: .infinity, minHeight: 48).background(.white, in: Capsule())
                 }
-                .buttonStyle(PressStyle())
+                .buttonStyle(PressStyle()).disabled(model.busy)
+                Button { Task { await model.save((model.info?.starter ?? []).map { ["name": $0] as [String: Any] }) } } label: {
+                    Text(T("Mit einem Vorschlag starten")).font(.pt(15, .semibold)).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle()).disabled(model.busy)
             }
         }
+    }
+
+    /// Die Karte zeigt, worum es geht, statt es zu erklären: vier Räume als Treppe von A bis D auf dem Blau der App
+    /// (Stefan, 26.12.2026, 10:56: „Container Priorität viel moderner, geiler darstellen").
+    private func ladderCard<F: View>(_ title: String, _ text: String, @ViewBuilder _ foot: () -> F) -> some View {
+        let starter = model.info?.starter ?? []
+        let names = Array((starter.count >= 4 ? starter : [T("Empfang"), T("Sanitär"), T("Büro"), T("Flur")]).prefix(4))
+        return VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(.white)
+                Text(text).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(Array(names.enumerated()), id: \.offset) { i, n in
+                    HStack(spacing: 10) {
+                        Text(RoomPriority.letter(i)).font(.fixed(15, .heavy)).foregroundStyle(i == 0 ? Color(hex: 0x2C4A6E) : .white)
+                            .frame(width: 30, height: 30).background(.white.opacity(i == 0 ? 1 : 0.2), in: Circle())
+                        Text(n).font(.pt(15, .semibold)).foregroundStyle(.white).lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(6)
+                    .background(.white.opacity(0.22 - Double(i) * 0.045), in: Capsule())
+                    .padding(.trailing, CGFloat(i) * 34)
+                }
+            }
+            .accessibilityHidden(true)
+            foot()
+        }
+        .multilineTextAlignment(.leading)
+        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)) }
+        .contentShape(Rectangle())
     }
 
     private var plan: some View {

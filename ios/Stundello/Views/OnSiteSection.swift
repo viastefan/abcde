@@ -96,23 +96,36 @@ struct OnSiteSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             if data != nil, canEdit || !services.isEmpty || !supplies.isEmpty {
-                block(T("Reinigungsart"), services.isEmpty ? T("Festlegen") : T("Ändern"), .services) {
-                    if services.isEmpty { empty(canEdit ? T("Noch offen. Dein Team sieht hier, was an diesem Objekt gemacht wird.") : T("Noch nicht festgelegt.")) }
-                    ForEach(services, id: \.id) { s in
-                        if let o = data?.options?.services?.items.first(where: { $0.id == s.id }) {
-                            row(title: o.name, text: s.rhythm ?? o.text) { Image("i3d-\(o.icon)").resizable().scaledToFit().frame(width: 38, height: 38) }
+                block(T("Reinigungsart"), services.isEmpty ? nil : T("Ändern"), .services) {
+                    if services.isEmpty {
+                        starter(["wischmop", "zauber", "aufgaben"], T("Was wird hier gemacht?"), T("Reinigungsart festlegen"), .services)
+                    } else {
+                        // Große Kacheln mit Bild, Name und Rhythmus: auf einen Blick, was hier gemacht wird (Stefan, 26.12.2026, 10:56).
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                            ForEach(services, id: \.id) { s in
+                                if let o = data?.options?.services?.items.first(where: { $0.id == s.id }) { serviceTile(o, s.rhythm) }
+                            }
                         }
                     }
                 }
                 block(T("Tücher und Wischbezüge"), T("Ändern"), .cloths) {
-                    ForEach(cloths) { c in row(title: c.name, text: data?.onsite.cloths?[c.id] ?? "") { ClothView(color: c.id) } }
+                    // Eine Karte, vier Farben nebeneinander: die Farbe zeigt das Tuch, darunter steht, wofür (Stefan, 26.12.2026, 10:57).
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                        ForEach(cloths) { c in clothTile(c) }
+                    }
                 }
-                block(T("Putzmittel"), T("Hinzufügen"), .supplies) {
-                    if supplies.isEmpty { empty(T("Noch keins hinterlegt.")) }
-                    ForEach(supplies, id: \.key) { s in
-                        Button { Haptics.tap(); supply = s } label: {
-                            row(title: s.name, text: s.use ?? "", trailing: s.cloth) { BottleView(supply: s) }
-                        }.buttonStyle(PressStyle())
+                block(T("Putzmittel"), supplies.isEmpty ? nil : T("Hinzufügen"), .supplies) {
+                    if supplies.isEmpty {
+                        starter(["putzmittel"], T("Welche Mittel stehen hier?"), T("Putzmittel hinzufügen"), .supplies)
+                    } else {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(alignment: .top, spacing: 10) {
+                                ForEach(supplies, id: \.key) { s in
+                                    Button { Haptics.tap(); supply = s } label: { supplyTile(s) }.buttonStyle(PressStyle())
+                                }
+                            }
+                        }
+                        .scrollClipDisabled()
                     }
                 }
             }
@@ -153,6 +166,66 @@ struct OnSiteSection: View {
             }
             content()
         }
+    }
+    /// Noch nichts festgelegt: ein Satz, ein Bild, eine Taste. Das Team ohne Rechte sieht nur den Satz.
+    private func starter(_ icons: [String], _ title: String, _ action: String, _ target: Panel) -> some View {
+        Button { Haptics.tap(); panel = target } label: {
+            HStack(spacing: 14) {
+                HStack(spacing: -16) {
+                    ForEach(icons, id: \.self) { Image("i3d-\($0)").resizable().scaledToFit().frame(width: 50, height: 50) }
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(canEdit ? title : T("Noch nicht festgelegt.")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                    if canEdit { Text(action).font(.pt(15, .semibold)).foregroundStyle(Palette.link) }
+                }
+                .lineLimit(1).minimumScaleFactor(0.85)
+                Spacer(minLength: 0)
+                if canEdit { Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint) }
+            }
+            .padding(.horizontal, 16).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle()).disabled(!canEdit)
+    }
+    private func serviceTile(_ o: OnSiteResponse.ServiceOption, _ rhythm: String?) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Image("i3d-\(o.icon)").resizable().scaledToFit().frame(width: 58, height: 58)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(o.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                Text(rhythm ?? T("Nach Bedarf")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+            }
+        }
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+    private func clothTile(_ c: OnSiteResponse.Cloth) -> some View {
+        let tint = ClothView.tint(c.id)
+        return VStack(alignment: .leading, spacing: 12) {
+            ClothView(color: c.id, size: 46).padding(.leading, 2)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(c.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(data?.onsite.cloths?[c.id] ?? "").font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
+            }
+        }
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+        .background { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.surface).overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(LinearGradient(colors: [tint.opacity(0.14), tint.opacity(0.03)], startPoint: .topLeading, endPoint: .bottomTrailing)) } }
+        .accessibilityElement(children: .combine)
+    }
+    private func supplyTile(_ s: OnSiteResponse.Supply) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .bottom) {
+                BottleView(supply: s, scale: 1.35)
+                Spacer(minLength: 0)
+                if let c = s.cloth { ClothView(color: c, size: 28) }
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(s.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(s.use ?? "").font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
+            }
+        }
+        .padding(16).frame(width: 164, alignment: .leading)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
     private func empty(_ t: String) -> some View { Text(t).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
     private func row<I: View>(title: String, text: String, trailing: String? = nil, @ViewBuilder icon: () -> I) -> some View {
@@ -260,48 +333,57 @@ private struct SaveBar: View {
     }
 }
 
-/// Reinigungsarten zum Antippen, darunter wie oft.
+/// Reinigungsarten als Kacheln zum Antippen (zwei nebeneinander, großes Bild, kurzer Name). Wie oft, steht an der gewählten
+/// Kachel als kleines Menü, statt einer langen Reihe Tasten darunter (Stefan, 26.12.2026, 10:56: „übersichtlicher").
 struct ServicePick: View {
     let options: OnSiteResponse.Options?
     @Binding var value: [OnSiteResponse.Service]
     /// In einer aufgeklappten Zeile: ohne eigene Kästen.
     var plain = false
     var body: some View {
-        VStack(spacing: 8) {
-            ForEach(options?.services?.items ?? []) { o in
-                let i = value.firstIndex { $0.id == o.id }
-                VStack(alignment: .leading, spacing: 10) {
-                    Button {
-                        Haptics.select()
-                        withAnimation(.schifta) { if let i { value.remove(at: i) } else { value.append(.init(id: o.id)) } }
-                    } label: {
-                        HStack(spacing: 14) {
-                            Image("i3d-\(o.icon)").resizable().scaledToFit().frame(width: 40, height: 40)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(o.name).font(Typo.strong).foregroundStyle(Palette.ink)
-                                Text(o.text).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading)
-                            }
-                            Spacer(minLength: 0)
-                            Image(systemName: i == nil ? "circle" : "checkmark.circle.fill").font(.mark(24, .semibold)).foregroundStyle(i == nil ? Palette.faint : Palette.live)
-                        }.contentShape(Rectangle())
-                    }.buttonStyle(.plain)
-                    if let i {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 6) {
-                                ForEach(options?.rhythms ?? [], id: \.self) { r in
-                                    let on = value[i].rhythm == r
-                                    Button { Haptics.select(); value[i].rhythm = on ? nil : r } label: {
-                                        Text(r).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink).padding(.horizontal, 13).frame(height: 34).background(on ? Palette.action : Palette.fill, in: Capsule())
-                                    }.buttonStyle(PressStyle())
-                                }
-                            }
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            ForEach(options?.services?.items ?? []) { o in tile(o) }
+        }
+    }
+    private func tile(_ o: OnSiteResponse.ServiceOption) -> some View {
+        let i = value.firstIndex { $0.id == o.id }
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top) {
+                Image("i3d-\(o.icon)").resizable().scaledToFit().frame(width: 54, height: 54)
+                Spacer(minLength: 0)
+                Image(systemName: i == nil ? "circle" : "checkmark.circle.fill").font(.mark(22, .semibold)).foregroundStyle(i == nil ? Palette.faint.opacity(0.6) : Palette.action)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            Text(o.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+            if let i {
+                Menu {
+                    ForEach(options?.rhythms ?? [], id: \.self) { r in
+                        Button { Haptics.select(); if value.indices.contains(i) { value[i].rhythm = value[i].rhythm == r ? nil : r } } label: {
+                            if value[i].rhythm == r { Label(r, systemImage: "checkmark") } else { Text(r) }
                         }
                     }
+                } label: {
+                    HStack(spacing: 5) {
+                        Text(value[i].rhythm ?? T("Wie oft?")).font(.pt(14, .semibold)).lineLimit(1)
+                        Image(systemName: "chevron.down").font(.mark(10, .heavy))
+                    }
+                    .foregroundStyle(Palette.startGlyph).padding(.horizontal, 12).frame(height: 32).background(Palette.action, in: Capsule())
                 }
-                .padding(plain ? 0 : 14).padding(.vertical, plain ? 5 : 0)
-                .background(plain ? Color.clear : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            } else {
+                Text(o.text).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).frame(height: 32, alignment: .top)
             }
         }
+        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            RoundedRectangle(cornerRadius: 26, style: .continuous).fill(plain ? Palette.fill : Palette.surface)
+                .overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.action.opacity(i == nil ? 0 : 0.14)) }
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .onTapGesture {
+            Haptics.select()
+            withAnimation(.schifta) { if let i { value.remove(at: i) } else { value.append(.init(id: o.id)) } }
+        }
+        .accessibilityElement(children: .combine).accessibilityAddTraits(i == nil ? .isButton : [.isButton, .isSelected])
     }
     static func payload(_ v: [OnSiteResponse.Service]) -> [[String: Any]] { v.map { s in s.rhythm.map { ["id": s.id, "rhythm": $0] } ?? ["id": s.id] } }
 }

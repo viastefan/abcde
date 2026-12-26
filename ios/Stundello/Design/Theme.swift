@@ -52,6 +52,8 @@ enum Palette {
     // Dunkel (Stefan, 26.12.2026, 06:55: „komplett dunkler, Blätter aber heller, damit man sie sieht"): fast schwarzes
     // Marine als Grund, Blätter eine Stufe heller.
     static let paper = Color(light: 0xF7F4EE, lightSheet: 0xFFFFFF, dark: 0x03060E, darkSheet: 0x101828)
+    /// Das Creme der Seiten auch in einem Fenster, für die Anmeldung (Stefan, 26.12.2026, 10:45).
+    static let page = Color(light: 0xF7F4EE, lightSheet: 0xF7F4EE, dark: 0x03060E, darkSheet: 0x101828)
     /// Helles Mint des Neustart-Schilds (erst Limette, die war zu giftig), die zweite Akzentfarbe der Website (`--akz2`, Stefan 25.12.2026). Sparsam: Schilder wie „Ultra", sonst nirgends.
     static let lime = Color(hex: 0x5D7A98)
     /// Schrift auf Limette.
@@ -155,16 +157,16 @@ extension Font {
     }
     /// Eine Schriftskala für die ganze App (Stefan, 26.12.2026, 08:09: „riesiges Problem mit der Font-Vereinheitlichung").
     /// Vorher gab es 27 Größen und 51 Mischungen. Jetzt landet jede Angabe auf einer dieser Stufen:
-    /// 14 Nebenzeile, 15 Eintrag, 17 Text und Taste, 20 Abschnitt, 22 Kartentitel, 28 Seitentitel, 34 Begrüßung. Ab 37 nur große Zahlen.
+    /// 14 Nebenzeile, 15 Eintrag, 17 Text und Taste, 20 Abschnitt, 21 Kartentitel, 26 Seitentitel, 31 Begrüßung (Stefan, 26.12.2026, 10:48: „alle großen Header minimal kleiner"). Ab 37 nur große Zahlen.
     private static func even(_ size: CGFloat) -> CGFloat {
         switch size {
         case ..<14.9: return 14
         case ..<16.9: return 15
         case ..<18.9: return 17
         case ..<21.9: return 20
-        case ..<25.9: return 22
-        case ..<30.9: return 28
-        case ..<36.9: return 34
+        case ..<25.9: return 21
+        case ..<30.9: return 26
+        case ..<36.9: return 31
         default: return size
         }
     }

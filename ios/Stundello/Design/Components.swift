@@ -462,6 +462,13 @@ actor AvatarTones {
 }
 
 /// Zeile mit Zeichen (ohne Fläche dahinter), Titel und optionalem Wert.
+/// Der eine Pfeil für Zeilen und Karten: klein, fein, überall gleich (Stefan, 26.12.2026, 06:51 und 10:50).
+struct RowArrow: View {
+    var body: some View {
+        Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint.opacity(0.75)).frame(width: 8)
+    }
+}
+
 struct RowLabel: View {
     /// System-Symbol → 3D-Zeichen aus dem Web (Assets „i3d-…").
     static let image3D: [String: String] = [
@@ -549,10 +556,7 @@ struct RowLabel: View {
                     .background(Palette.sun.opacity(0.22), in: Capsule())
             }
             if showsChevron {
-                // Kleiner, feiner Pfeil in allen Listenzeilen (Stefan, 26.12.2026, 06:51: „Pfeile verbessern und kleiner").
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Palette.faint.opacity(0.75))
+                RowArrow()
             }
         }
         .padding(.vertical, 12)
@@ -839,6 +843,8 @@ private struct PushProbe: UIViewControllerRepresentable {
 /// Leerer Titel: nur der Pfeil, der Titel der Leiste bleibt, wie die Seite ihn setzt.
 struct PageTitleModifier: ViewModifier {
     let title: String
+    /// Kleiner Titel, der beim Scrollen rechts neben dem Pfeil erscheint.
+    var fold: AnyView? = nil
     @State private var pushed = false
     @Environment(\.dismiss) private var dismiss
     @ViewBuilder func body(content: Content) -> some View {
@@ -848,7 +854,7 @@ struct PageTitleModifier: ViewModifier {
             .navigationBarBackButtonHidden(pushed)
             .background { PushProbe { now in if now != pushed { pushed = now } }.frame(width: 0, height: 0).accessibilityHidden(true) }
             .toolbar {
-                if pushed || !title.isEmpty {
+                if pushed || !title.isEmpty || fold != nil {
                     if #available(iOS 26.0, *) {
                         ToolbarItem(placement: .topBarLeading) { head }.sharedBackgroundVisibility(.hidden)
                     } else {
@@ -865,6 +871,7 @@ struct PageTitleModifier: ViewModifier {
                     .buttonStyle(.plain).accessibilityLabel(T("Zurück"))
             }
             if !title.isEmpty { PageTitleText(text: title, small: pushed).headHalo() }
+            if let fold { fold }
         }
         .offset(x: pushed ? -10 : 0)
     }
@@ -887,13 +894,9 @@ struct FoldingHead: ViewModifier {
             } action: { _, now in
                 withAnimation(calm ? .easeOut(duration: 0.15) : .spring(response: 0.42, dampingFraction: 0.86)) { up = now }
             }
-            .toolbar {
-                if #available(iOS 26.0, *) {
-                    ToolbarItem(placement: .topBarLeading) { small }.sharedBackgroundVisibility(.hidden)
-                } else {
-                    ToolbarItem(placement: .topBarLeading) { small }
-                }
-            }
+            // Pfeil und kleiner Titel sind EIN Element: als zwei stand der Titel links vom Pfeil, und der Pfeil hing in der Mitte
+            // (Stefan, 26.12.2026, 10:58: „wieso ist der Pfeil schon wieder so rechts").
+            .modifier(PageTitleModifier(title: "", fold: AnyView(small)))
     }
 
     private var small: some View {

@@ -445,14 +445,27 @@ struct MarketView: View {
     }
 
     @ViewBuilder private func helpers(_ d: MarketResponse) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(T("Wer kann einspringen?")).font(.pt(28, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
-            Text(T("Selbstständige in deiner Nähe. Frag direkt an, sie entscheiden selbst.")).font(Typo.body).foregroundStyle(Palette.soft)
-        }
-        .padding(.top, 8)
         let list = d.people?.items ?? []
         if list.isEmpty {
-            empty(T("Gerade ist niemand in der Nähe"), T("Stell den Auftrag trotzdem ein. Wer passt, bekommt sofort Bescheid."), T("Auftrag einstellen")) { helper = nil; panel = .post }
+            // Niemand in der Nähe ist kein leerer Kasten, sondern der Anfang (Stefan, 26.12.2026, 10:53): die blaue Karte mit dem
+            // Stand und darunter in drei Zeilen, wie es weitergeht.
+            Button { postNew() } label: {
+                MarketTeaser(lead: true, title: T("Wer kann einspringen?"), text: T("Sag Nello, was fehlt. Wer passt, bekommt sofort Bescheid."), key: T("Mit Nello einstellen"))
+            }
+            .buttonStyle(PressStyle())
+            VStack(alignment: .leading, spacing: 18) {
+                stepLine("i3d-chat", T("Du sagst, was fehlt"), T("Objekt, Tag und Uhrzeit, in einem Satz."))
+                stepLine("i3d-glocke", T("Selbstständige melden sich"), T("Nur wer passt und in der Nähe ist."))
+                stepLine("i3d-freigabe", T("Du suchst aus"), T("Erst dann sieht die Person die Adresse."))
+            }
+            .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("Wer kann einspringen?")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                Text(T("Selbstständige in deiner Nähe. Frag direkt an, sie entscheiden selbst.")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+            }
+            .padding(.top, 8)
         }
         let open = (posted ?? []).filter { $0.state == "offen" }
         ForEach(list) { h in
@@ -482,22 +495,33 @@ struct MarketView: View {
     }
 
     @ViewBuilder private var postList: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T("Heute fehlt jemand?")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(.white)
-            Text(T("Stell den Auftrag ein. Selbstständige in der Nähe sehen ihn sofort.")).font(Typo.body).foregroundStyle(.white.opacity(0.74))
-            Button { model.error = nil; helper = nil; panel = .post } label: {
-                Text(T("Auftrag einstellen")).font(.pt(18, .heavy)).foregroundStyle(Color(hex: 0x0A132A)).frame(maxWidth: .infinity, minHeight: 48).background(.white, in: Capsule())
-            }
-            .buttonStyle(PressStyle()).padding(.top, 10)
+        Button { postNew() } label: {
+            MarketTeaser(lead: true, title: T("Heute fehlt jemand?"), text: T("Sag es Nello. Selbstständige in der Nähe sehen den Auftrag sofort."), key: T("Mit Nello einstellen"))
         }
-        .padding(22).frame(maxWidth: .infinity, alignment: .leading)
-        .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous)) }
+        .buttonStyle(PressStyle())
         ForEach(posted ?? []) { g in GigCard(gig: g, fresh: false) { openId = g.id } }
+    }
+
+    /// Aufträge entstehen im Gespräch mit Nello statt in einem langen Formular (Stefan, 26.12.2026, 10:53).
+    private func postNew() {
+        Haptics.tap(); model.error = nil; helper = nil
+        panel = .post
+    }
+
+    private func stepLine(_ icon: String, _ title: String, _ sub: String) -> some View {
+        HStack(spacing: 14) {
+            Image(icon).resizable().scaledToFit().frame(width: 40, height: 40)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                Text(sub).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+            }
+            Spacer(minLength: 0)
+        }
     }
 
     private func empty(_ title: String, _ sub: String, _ button: String?, _ go: @escaping () -> Void) -> some View {
         VStack(spacing: 8) {
-            Text(title).font(.pt(26, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+            Text(title).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
             Text(sub).font(Typo.body).foregroundStyle(Palette.soft)
             if let button {
                 Button(action: go) { Text(button).font(Typo.strong).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 24).frame(minHeight: 48).background(Palette.key, in: Capsule()) }

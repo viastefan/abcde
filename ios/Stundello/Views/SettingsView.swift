@@ -201,36 +201,36 @@ struct SettingsView: View {
         // Deine Karte im Markenverlauf wie die Tageskarte auf „Heute" (Stefan, 26.12.2026, 08:38): Bild, Name und Rolle groß,
         // Tarif als Glasmarke, darunter die ganze Adresse und der Weg zur eigenen Karte. Nichts fällt weg.
         return Button { Haptics.tap(); state.profileOpen = true } label: {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .center, spacing: 14) {
-                    // Nur die Anfangsbuchstaben, kein Foto (Stefan, 16.12.2026).
-                    Avatar(name: who, size: 58, email: mail, ring: false, showPhoto: false)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(state.me?.name ?? "").font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
-                        Text(accountLine).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.86)).lineLimit(1)
-                    }
-                    Spacer(minLength: 0)
-                }
+            // Aufbau wie die Marktplatz-Karte (Stefan, 26.12.2026, 10:49): links Name, Rolle und Tasten, rechts groß das eigene Bild.
+            // Ist kein Bild da, stehen dort die Anfangsbuchstaben.
+            HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(mail ?? "").font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.86)).lineLimit(1).truncationMode(.middle)
+                    Text(state.me?.name ?? "").font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                    HStack(spacing: 8) {
+                        Text(accountLine).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.9)).lineLimit(1)
+                        if let tarif { TarifTag(tarif: tarif, onBlue: true).fixedSize() }
+                    }
+                    Text(mail ?? "").font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.75)).lineLimit(1).truncationMode(.middle)
                     if state.isDemo { Text(T("Demo mit Beispiel-Daten")).font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.7)).lineLimit(1) }
-                }
-                HStack(spacing: 8) {
                     if seen {
                         HStack(spacing: 7) {
                             Image(systemName: "person.text.rectangle").font(.mark(14, .semibold))
-                            Text(T("Meine Karte ansehen")).font(.pt(15, .semibold)).lineLimit(1)
+                            Text(T("Meine Karte ansehen")).font(.pt(15, .semibold)).lineLimit(1).fixedSize()
                         }
                         .foregroundStyle(.white)
                         .padding(.horizontal, 14).frame(height: 38)
                         .background(Color.white.opacity(0.2), in: Capsule())
+                        .padding(.top, 10)
                     }
-                    Spacer(minLength: 0)
-                    if let tarif { TarifTag(tarif: tarif, onBlue: true).fixedSize() }
                 }
+                .layoutPriority(1)
+                Spacer(minLength: 0)
+                Avatar(name: who, size: 92, email: mail, ring: false)
+                    .overlay(Circle().strokeBorder(.white.opacity(0.9), lineWidth: 3))
+                    .shadow(color: Color(hex: 0x0A132A).opacity(0.35), radius: 10, y: 6)
             }
             .multilineTextAlignment(.leading)
-            .padding(18)
+            .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)) }
             .contentShape(Rectangle())
@@ -256,9 +256,9 @@ struct SettingsView: View {
                                     .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
+                            RowArrow()
                         }
-                        BrandCircles(size: 40)
+                        BrandCircles(size: 46)
                     }
                     .multilineTextAlignment(.leading)
                 }
@@ -272,7 +272,7 @@ struct SettingsView: View {
                         Image("i3d-einstellungen").resizable().scaledToFit().frame(width: 42, height: 42)
                         Text(T("Verwaltung")).font(Typo.section).foregroundStyle(Palette.ink)
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
+                        RowArrow()
                     }
                 }
             }
@@ -382,7 +382,7 @@ struct SettingsView: View {
                         Text(T("Farbe")).font(Typo.row).foregroundStyle(Palette.ink)
                         Spacer(minLength: 8)
                         Text(Accent.choices.first { $0.hex == Accent.hex }?.name ?? T("Eigene Farbe")).font(Typo.row).foregroundStyle(Palette.soft).lineLimit(1)
-                        Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
+                        RowArrow()
                     }
                     .padding(.horizontal, 4).frame(minHeight: 44).contentShape(Rectangle())
                 }
@@ -454,7 +454,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 // Schalter und Erklärung stehen auf einer eigenen Seite (Stefan, 26.12.2026, 06:46: „Text raus, Untermenü").
                 NavigationLink { NelloModelPage() } label: {
-                    RowLabel(symbol: "checkmark.shield", title: T("Nello und Sprachmodell"), showsChevron: true)
+                    RowLabel(symbol: "checkmark.shield", title: T("Nello und Sprachmodell"), showsChevron: true).padding(.horizontal, 12)
                 }
                 .buttonStyle(PressStyle())
                 AllPdfButton(row: true)
@@ -586,28 +586,27 @@ struct LocationSettingCard: View {
                     if location.isUndecided { showIntro = true } else { showLocInfo = true }
                 } label: {
                     // Nur die Zeile wie überall sonst; die Erklärung kommt beim Antippen (Stefan, 26.12.2026, 07:39).
-                    RowLabel(symbol: "location.fill", title: T("Standort bei Schichten"), value: value, showsChevron: true)
+                    RowLabel(symbol: "location.fill", title: T("Standort bei Schichten"), value: value, showsChevron: true).padding(.horizontal, 12)
                 }
                 .buttonStyle(PressStyle())
                 .confirmationDialog(T("Standort bei Schichten"), isPresented: $showLocInfo, titleVisibility: .visible) {
                     Button(T("Einstellungen öffnen")) { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
                     Button(T("Abbrechen"), role: .cancel) {}
                 } message: {
+                    if state.lens == .admin { Text(T("Angestellte starten eine Schicht nur mit erlaubtem Standort. Erfasst wird ein Punkt beim Start und einer beim Ende.")) } else {
                     Text(state.mustLocate
                          ? T("Nur in diesem Moment, nie im Hintergrund. Deine Firma verlangt den Standort beim Schichtstart.")
                          : T("Nur in diesem Moment, nie im Hintergrund. Ohne Standort arbeitet die App genauso."))
+                    }
                 }
                 // Leitung: Standort beim Schichtstart von Angestellten verlangen (Vorgabe an).
                 if state.lens == .admin, state.company?.company != nil {
                     Toggle(isOn: Binding(get: { required }, set: { on in required = on; Task { await save(on) } })) {
                         Text(T("Standort beim Schichtstart verlangen")).font(Typo.row).foregroundStyle(Palette.ink)
                     }
-                    .tint(Palette.live)
-                    .padding(.vertical, 12)
-                    Text(T("Angestellte starten eine Schicht nur mit erlaubtem Standort. Erfasst wird ein Punkt beim Start und einer beim Ende."))
-                        .font(Typo.rowSmall)
-                        .foregroundStyle(Palette.soft)
-                        .padding(.horizontal, 4)
+                    // Nur Titel und Schalter; was der Schalter bewirkt, steht beim Tipp auf die Zeile darüber (Stefan, 26.12.2026, 10:50).
+                    .tint(Palette.switchOn)
+                    .padding(.horizontal, 12).padding(.vertical, 9)
                 }
             }
         }
@@ -766,15 +765,19 @@ struct DeleteAccountSheet: View {
 /// Der Marktplatz in „Mehr": Verlauf der App mit warmem Licht, rechts der Marktstand in 3D (Stefan, 26.12.2026, 10:11).
 struct MarketTeaser: View {
     let lead: Bool
+    /// Eigene Worte, z. B. auf der Seite „Vergeben" (Stefan, 26.12.2026, 10:54: dieselbe blaue Karte mit dem Stand auch dort).
+    var title: String? = nil
+    var text: String? = nil
+    var key: String? = nil
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var on = false
     var body: some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("Marktplatz")).font(.pt(22, .heavy)).tracking(-0.4).lineLimit(1)
-                Text(lead ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen."))
+                Text(title ?? T("Marktplatz")).font(.pt(22, .heavy)).tracking(-0.4).lineLimit(title == nil ? 1 : 2).fixedSize(horizontal: false, vertical: true)
+                Text(text ?? (lead ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen.")))
                     .font(.pt(15, .medium)).opacity(0.86).fixedSize(horizontal: false, vertical: true)
-                Text(lead ? T("Auftrag einstellen") : T("Aufträge ansehen")).font(.pt(15, .semibold)).lineLimit(1).allowsTightening(true)
+                Text(key ?? (lead ? T("Auftrag einstellen") : T("Aufträge ansehen"))).font(.pt(15, .semibold)).lineLimit(1).allowsTightening(true)
                     .padding(.horizontal, 16).frame(height: 38).background(.white.opacity(0.2), in: Capsule()).padding(.top, 10)
             }
             .foregroundStyle(.white).multilineTextAlignment(.leading)

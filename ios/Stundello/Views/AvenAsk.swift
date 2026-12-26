@@ -128,9 +128,10 @@ struct AvenAskSheet: View {
                     if messages.isEmpty { welcome }
                     ForEach(messages) { m in bubble(m).id(m.id) }
                     if let p = pending { pendingCard(p).id("pending") }
-                    if !messages.isEmpty { presence }
+                    if thinking { presence.transition(.opacity.combined(with: .scale(scale: 0.7, anchor: .leading))) }
                     Color.clear.frame(height: 1).id("end")
                 }
+                .animation(.schifta, value: thinking)
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 10).padding(.bottom, 12)
                 .opacity(stage >= 2 ? 1 : 0).offset(y: stage >= 2 ? 0 : 26)
             }
@@ -236,7 +237,7 @@ struct AvenAskSheet: View {
     /// und die Vorschläge als schlanke Zeilen, damit nie eine Kachel allein in der Reihe steht.
     private var welcome: some View {
         VStack(spacing: 28) {
-            AvenIris(size: 128, mood: mood).padding(.top, 18)
+            AvenIris(size: 84, mood: mood).padding(.top, 14)
             (Text(state.firstName.isEmpty ? T("Hallo.") : T("Hallo %@.", state.firstName)).foregroundStyle(Palette.ink)
                 + Text("\n" + T("Was soll ich tun?")).foregroundStyle(Palette.ink.opacity(0.42)))
                 .font(.pt(28, .heavy)).tracking(-0.8).multilineTextAlignment(.center)
@@ -293,14 +294,13 @@ struct AvenAskSheet: View {
         .scrollClipDisabled()
     }
 
-    /// Die Iris sitzt immer unter der letzten Nachricht: ruhig, beim Denken lebhaft, beim Antworten schwingend.
+    /// Klein unter der letzten Nachricht, nur solange Nello denkt; danach ist sie weg (Stefan, 26.12.2026, 10:51).
     private var presence: some View {
         HStack(spacing: 14) {
-            AvenIris(size: 38, count: 260, mood: mood, morphs: false)
-            if thinking { ShimmerText(text: T("Nello denkt …")).transition(.opacity) }
+            AvenIris(size: 30, count: 220, mood: .thinking, morphs: false)
+            ShimmerText(text: T("Nello denkt …"))
         }
-        .frame(height: 44)
-        .animation(.schifta, value: thinking)
+        .frame(height: 40)
         .accessibilityElement(children: .combine)
     }
 
@@ -700,7 +700,7 @@ private struct EntranceIris: View {
 }
 
 /// Text, der sich Wort für Wort aufbaut. Der Platz steht von Anfang an fest, nichts springt.
-private struct RevealText: View {
+struct RevealText: View {
     let text: AttributedString
     let live: Bool
     @State private var shown = 0
@@ -735,7 +735,7 @@ private struct RevealText: View {
 }
 
 /// Ruhiger Schein, der durch den Text läuft, solange Aven denkt.
-private struct ShimmerText: View {
+struct ShimmerText: View {
     let text: String
     @Environment(\.accessibilityReduceMotion) private var calm
     var body: some View {

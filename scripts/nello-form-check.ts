@@ -26,4 +26,8 @@ talk("unfall", ["In der Praxis auf der Treppe ausgerutscht", "das linke Knie", "
 talk("nachtrag", ["Yesterday from 8 to 12 at the Kita, forgot to start"], { date: "2026-12-25", startTime: "08:00", endTime: "12:00", siteName: "Kita Sonnenhof", reason: "Forgot to start" }, null, "en");
 talk("nachtrag", ["Wczoraj od 8 do 12, Kita, zapomniałem"], { date: "2026-12-25", startTime: "08:00", endTime: "12:00", siteName: "Kita Sonnenhof" }, null, "pl");
 talk("nachtrag", ["Вчера с 8 до 12, Kita, забыл начать"], { date: "2026-12-25", startTime: "08:00", endTime: "12:00", siteName: "Kita Sonnenhof" }, null, "ru");
+talk("auftrag", ["Ich brauche morgen von 17 bis 20 Uhr zwei Leute für die Praxis, Unterhaltsreinigung, 22 Euro die Stunde", "Schlüssel liegt beim Empfang"], { siteName: "Praxis Dr. Sommer", date: "2026-12-27", startTime: "17:00", endTime: "20:00", spots: 2, kind: "unterhalt", amount: 22, payType: "stunde", note: "Schlüssel liegt beim Empfang" }, null);
+talk("auftrag", ["Am Montag fehlt jemand in der Kita", "8", "11:00", "glas", "20", "nichts"], { siteName: "Kita Sonnenhof", date: "2026-12-28", startTime: "08:00", endTime: "11:00", spots: 1, kind: "glas", amount: 20, note: "Nichts Besonderes" }, null);
+talk("auftrag", ["Hilfe gesucht", "Büro am Stadtpark", "gestern"], { siteName: "Büro am Stadtpark" }, "date");
+talk("auftrag", ["Fenster putzen im Büro am 5. Januar ab 9 Uhr vier Stunden, pauschal 120 Euro"], { siteName: "Büro am Stadtpark", date: "2027-01-05", startTime: "09:00", endTime: "13:00", kind: "glas", amount: 120, payType: "fest" }, "spots");
 console.log(`${ok} richtig, ${bad} falsch`); process.exit(bad ? 1 : 0);

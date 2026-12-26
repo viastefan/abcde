@@ -35,16 +35,16 @@ struct ShiftEndOverlay: View {
                 // in der Farbe des Objekt-Typs (Stefan, 16.12.2026).
                 ZStack {
                     // Die Iris kreist beim Sichern, dann fließen ihre Punkte in den Haken (Stefan, 18.12.2026).
-                    AvenIris(size: 150, mood: .thinking, checkAt: checkAt, checkSize: 250)
+                    AvenIris(size: 132, mood: .thinking, checkAt: checkAt, checkSize: 200)
                         .opacity(sealed ? 0 : 1)
                         .animation(.easeOut(duration: 0.4), value: sealed)
                         .allowsHitTesting(false)
-                    if sealed { SealCheck(size: 250) }
+                    if sealed { SealCheck(size: 200) }
                 }
-                .frame(width: 250, height: 250)
+                .frame(width: 200, height: 200)
                 ZStack(alignment: .top) {
                     if !finished {
-                        Text(steps[min(step, steps.count - 1)]).font(.pt(19, .bold)).foregroundStyle(Palette.soft)
+                        Text(steps[min(step, steps.count - 1)]).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
                             .id(step).transition(.opacity.combined(with: .offset(y: 8)))
                     }
                     if landed { result }
@@ -54,7 +54,7 @@ struct ShiftEndOverlay: View {
                 Spacer(minLength: 0)
                 if landed {
                     Button { close() } label: {
-                        Text(T("Feierabend")).font(.pt(18, .heavy)).foregroundStyle(Palette.keyGlyph)
+                        Text(T("Feierabend")).font(.pt(17, .semibold)).foregroundStyle(Palette.keyGlyph)
                             .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
@@ -71,8 +71,8 @@ struct ShiftEndOverlay: View {
 
     private var result: some View {
         VStack(spacing: 0) {
-            LetterRise(text: T("Schicht beendet"), size: 38)
-            Text(ceremony.satz).font(.pt(18, .semibold)).foregroundStyle(Palette.soft)
+            LetterRise(text: T("Schicht beendet"), size: 31)
+            Text(ceremony.satz).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8).padding(.horizontal, 10)
                 .modifier(Rise(on: shown > 0))
@@ -84,11 +84,11 @@ struct ShiftEndOverlay: View {
                 }
                 .layoutPriority(1)
                 Spacer(minLength: 8)
-                Text(ceremony.duration).font(.pt(22, .heavy)).tracking(-0.5).monospacedDigit().foregroundStyle(Palette.ink)
+                Text(ceremony.duration).font(.pt(20, .semibold)).tracking(-0.4).foregroundStyle(Palette.ink)
                     .lineLimit(1).fixedSize()
             }
             .padding(.leading, 14).padding(.trailing, 18).padding(.vertical, 14)
-            .background(Palette.ink.opacity(0.05), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
             .padding(.top, 24)
             .modifier(Rise(on: shown > 1))
             proof.padding(.top, 10).modifier(Rise(on: shown > 2))
@@ -97,7 +97,7 @@ struct ShiftEndOverlay: View {
 
     private var proof: some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: "checkmark.shield.fill").font(.mark(30, .semibold)).foregroundStyle(Palette.ink).frame(width: 46)
+            Image(systemName: "checkmark.shield.fill").font(.mark(26, .semibold)).foregroundStyle(Palette.action).frame(width: 46)
             VStack(alignment: .leading, spacing: 3) {
                 Text(T("Im Protokoll gesichert")).font(.pt(17, .bold)).foregroundStyle(Palette.ink)
                 Text(T("Zeiten, Pausen und Ort sind festgeschrieben. Jede spätere Änderung bleibt sichtbar."))
@@ -114,7 +114,7 @@ struct ShiftEndOverlay: View {
             Spacer(minLength: 0)
         }
         .padding(.leading, 14).padding(.trailing, 18).padding(.vertical, 18)
-        .background(Palette.ink.opacity(0.05), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
     }
 
     private func grouped(_ s: String) -> String {
@@ -182,13 +182,13 @@ struct TaskDoneOverlay: View {
             Rectangle().fill(.regularMaterial).overlay(Palette.paper.opacity(0.45)).ignoresSafeArea()
             VStack(spacing: 0) {
                 ZStack {
-                    AvenIris(size: 130, mood: .thinking, checkAt: checkAt, checkSize: 220)
+                    AvenIris(size: 120, mood: .thinking, checkAt: checkAt, checkSize: 180)
                         .opacity(sealed ? 0 : 1)
                         .animation(.easeOut(duration: 0.3), value: sealed)
                         .allowsHitTesting(false)
-                    if sealed { SealCheck(size: 220) }
+                    if sealed { SealCheck(size: 180) }
                 }
-                .frame(width: 220, height: 220)
+                .frame(width: 180, height: 180)
                 ZStack(alignment: .top) {
                     if landed { result }
                 }
@@ -204,9 +204,9 @@ struct TaskDoneOverlay: View {
 
     private var result: some View {
         VStack(spacing: 0) {
-            LetterRise(text: (ceremony.told ?? 0) > 0 ? T("Abgegeben") : T("Aufgabe erledigt"), size: 36)
+            LetterRise(text: (ceremony.told ?? 0) > 0 ? T("Abgegeben") : T("Aufgabe erledigt"), size: 30)
             Text((ceremony.told ?? 0) > 0 ? T("Bei der Leitung angekommen, sie nimmt sie jetzt ab.") : T("Alles ist gespeichert."))
-                .font(.pt(17, .semibold)).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
+                .font(.pt(17, .medium)).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
                 .padding(.top, 6).modifier(Rise(on: shown > 0))
             HStack(spacing: 14) {
                 if let p = ceremony.site, !p.isEmpty { SitePhotoBadge(name: p, size: 46) }
@@ -219,7 +219,7 @@ struct TaskDoneOverlay: View {
                 Text(verbatim: "\(ceremony.areas)/\(ceremony.areas)").font(.pt(20, .heavy)).monospacedDigit().foregroundStyle(Palette.live).fixedSize()
             }
             .padding(.leading, 14).padding(.trailing, 18).padding(.vertical, 14)
-            .background(Palette.ink.opacity(0.05), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
             .padding(.top, 20).modifier(Rise(on: shown > 1))
         }
     }
@@ -262,12 +262,12 @@ private struct LetterRise: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(Array(text.enumerated()), id: \.offset) { i, c in
-                Text(String(c)).font(.fixed(size, .heavy)).foregroundStyle(Palette.ink)
+                Text(String(c)).font(.fixed(size, .semibold)).foregroundStyle(Palette.ink)
                     .opacity(on ? 1 : 0).blur(radius: on || reduceMotion ? 0 : 7).offset(y: on || reduceMotion ? 0 : 18)
                     .animation(.spring(response: 0.46, dampingFraction: 0.78).delay(Double(i) * 0.026), value: on)
             }
         }
-        .kerning(-1.2)
+        .kerning(-0.8)
         .lineLimit(1).minimumScaleFactor(0.92)
         .accessibilityElement(children: .ignore).accessibilityLabel(text)
         .onAppear { on = true }
@@ -294,7 +294,7 @@ struct SealCheck: View {
     @State private var glow = false
 
     private var gradient: LinearGradient {
-        LinearGradient(colors: [Color(hex: 0x06163A), Color(hex: 0x064588), Color(hex: 0x587490)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        LinearGradient(colors: [Color(hex: 0x486785), Color(hex: 0x5D7A98), Color(hex: 0x9DC4E8)], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
     var body: some View {
@@ -302,7 +302,7 @@ struct SealCheck: View {
         ZStack {
             CheckShape()
                 .trim(from: 0, to: draw)
-                .stroke(gradient, style: StrokeStyle(lineWidth: size * 0.075, lineCap: .round, lineJoin: .round))
+                .stroke(gradient, style: StrokeStyle(lineWidth: size * 0.07, lineCap: .round, lineJoin: .round))
                 .frame(width: w, height: h)
                 .shadow(color: Color(hex: 0x38495B).opacity(glow ? 0.34 : 0), radius: size * 0.09, y: size * 0.035)
                 .scaleEffect(rise ? 1 : 0.86)

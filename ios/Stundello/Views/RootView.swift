@@ -19,7 +19,7 @@ struct RootView: View {
         Group {
             switch state.phase {
             case .launching:
-                Color(hex: LaunchView.systemDark ? 0x03060F : 0xFFFFFF).ignoresSafeArea()
+                Color(hex: LaunchView.systemDark ? 0x03060F : 0xF7F4EE).ignoresSafeArea()
             case .signedOut:
                 WelcomeView()
             case .signedIn:
@@ -132,8 +132,8 @@ struct LaunchView: View {
             .allowsHitTesting(false)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
-                // Genau das Bild des Standbilds: hell weiß mit blauem S, dunkel Schwarzblau mit weißem S.
-                Color(hex: Self.systemDark ? 0x03060F : 0xFFFFFF).ignoresSafeArea().opacity(leaveAt == nil ? 1 : 0)
+                // Genau das Bild des Standbilds: hell Creme mit weißem S (Stefan, 26.12.2026, 10:51), dunkel Schwarzblau mit weißem S.
+                Color(hex: Self.systemDark ? 0x03060F : 0xF7F4EE).ignoresSafeArea().opacity(leaveAt == nil ? 1 : 0)
             }
             .ignoresSafeArea()
             .overlay(alignment: .bottom) {
@@ -141,7 +141,7 @@ struct LaunchView: View {
                 Text("STUNDELLO")
                     .font(.fixed(10, .bold))
                     .tracking(3.2)
-                    .foregroundStyle(Color(hex: Self.systemDark ? 0x27325A : 0xC9CED9))
+                    .foregroundStyle(Color(hex: Self.systemDark ? 0x27325A : 0xB9BCC6))
                     .padding(.bottom, 54)
                     .opacity(leaveAt == nil ? 1 : 0)
                     .allowsHitTesting(false)
