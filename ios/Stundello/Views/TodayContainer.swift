@@ -185,16 +185,16 @@ struct TodayContainer: View {
         // Groß die Stunden, darunter ein Balken je Objekt, dann die Objekte, der Ausblick und zwei kleine Kacheln.
         return VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(T("Heute gearbeitet")).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
+                Text(T("Heute gearbeitet")).font(.pt(14, .semibold)).foregroundStyle(Color.white.opacity(0.82))
                 if !list.isEmpty {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         // Die Zahl zählt beim Erscheinen einmal hoch (24.12.2026); mit „Bewegung reduzieren" steht sie sofort da.
                         Text(shown >= 60 ? String(format: "%d:%02d", shown / 60, shown % 60) : "\(shown)")
-                            .font(.pt(46, .heavy)).tracking(-1.2).monospacedDigit().foregroundStyle(Palette.ink)
+                            .font(.pt(46, .heavy)).tracking(-1.2).monospacedDigit().foregroundStyle(Color.white)
                             .contentTransition(.numericText(value: Double(shown)))
                             .lineLimit(1).fixedSize()
                             .task(id: total) { await countUp(to: total) }
-                        Text(shown >= 60 ? T("Std.") : T("Min.")).font(.pt(18, .semibold)).foregroundStyle(Palette.soft)
+                        Text(shown >= 60 ? T("Std.") : T("Min.")).font(.pt(18, .semibold)).foregroundStyle(Color.white.opacity(0.82))
                         Spacer(minLength: 0)
                     }
                     // Wo die Zeit hinging: ein Stück je Objekt, in der Farbe des Objekts.
@@ -204,7 +204,7 @@ struct TodayContainer: View {
                         let sum = CGFloat(max(1, groups.reduce(0) { $0 + $1.minutes }))
                         HStack(spacing: gap) {
                             ForEach(groups) { grp in
-                                Capsule().fill(grp.color)
+                                Capsule().fill(Color.white.opacity(0.92))
                                     .frame(width: max(8, free * CGFloat(grp.minutes) / sum))
                             }
                             Spacer(minLength: 0)
@@ -216,10 +216,15 @@ struct TodayContainer: View {
                 }
                 // Weniger Text (Stefan, 25.12.2026, 17:49): ein Wort mit Haken statt eines Satzes. Dass es gemeldet ist, sagt VoiceOver weiter.
                 Label(T("Alles erledigt"), systemImage: "checkmark")
-                    .font(.pt(14, .semibold)).foregroundStyle(Palette.link).lineLimit(1)
+                    .font(.pt(14, .semibold)).foregroundStyle(Color.white).lineLimit(1)
                     .padding(.top, 2)
                     .accessibilityLabel(T("Alles erledigt") + ", " + T("an die Leitung gemeldet"))
             }
+            // Die Stunden des Tages in einer gefüllten Karte im Markenton (Stefan, 26.12.2026, 06:48: „das in Container färben").
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(LinearGradient(colors: [Color(hex: 0x6F8BA8), Color(hex: 0x5D7A98)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                        in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             if !list.isEmpty {
                 Button { Haptics.tap(); state.homeRoute = .hours } label: {
                     VStack(alignment: .leading, spacing: 10) {
