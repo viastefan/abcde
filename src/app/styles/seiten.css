@@ -116,6 +116,14 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   @media (min-width: 1024px) and (max-height: 1039.98px) { & .au-root .lm-canvas { zoom: .88; } }
   @media (min-width: 1024px) and (max-height: 879.98px) { & .au-root .lm-canvas { zoom: .74; } }
 
+  /* ══ Startseite, „Die App für unterwegs": Stadtplan statt Rosa. Rosa steht nur noch bei „Wechsel ohne Neuanfang". ══ */
+  & .site-scope main .bt-ein { background: #3f6fae !important; }
+  & .site-scope main .bt-plan { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none !important; }
+  & .site-scope main .bt-route { stroke-dasharray: 1; animation: bt-route 8s cubic-bezier(.45, .1, .4, 1) infinite; }
+  & .site-scope main .bt-halt { transform-box: fill-box; transform-origin: 50% 50%; animation: bt-halt 8s cubic-bezier(.2, 1.2, .4, 1) infinite; animation-delay: calc(var(--n) * .7s); }
+  & .site-scope main .bt-ein .iph18 { left: 61% !important; }
+  & .site-scope main .bt-ein-push { left: 18px !important; top: auto !important; bottom: 20px !important; width: auto !important; max-width: calc(100% - 36px); padding: 12px 18px 12px 12px !important; border: 0 !important; background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 24px 50px -24px rgb(20 40 74 / .7) !important; } & .site-scope main .bt-ein-push small { overflow: visible !important; }
+
   /* ══ Dunkel ══ */
   &.dark .site-scope main .fk-hero { background: linear-gradient(180deg, #1a2c4a 0%, #0c1629 70%, transparent 100%); } &.dark .site-scope main .fk-hero h1 { color: #fff !important; } &.dark .site-scope main .fk-hero h1 > span:last-child { color: #91b4e4; }
   &.dark .site-scope main .fk-sprung button { background: rgb(255 255 255 / .1); color: #fff; } &.dark .site-scope main .fk-sprung button:hover { background: #3f6fae; }
@@ -142,9 +150,13 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
     & .site-scope main .px-regler { order: 1; } & .site-scope main .px-feld { order: 2; gap: 4px; } & .site-scope main .px-summe { order: 3; gap: 8px; } & .site-scope main .px-summe p { padding: 14px; border-radius: 16px; } & .site-scope main .px-summe b { font-size: clamp(25px, 7.6vw, 34px); }
     & .site-scope main :is(.px-karten, .px-r3) { grid-template-columns: minmax(0, 1fr); gap: 10px; } & .site-scope main .px-k { padding: 10px; border-radius: 24px; } & .site-scope main .px-in { padding: 18px 12px 14px; } & .site-scope main .px-b { height: 214px; border-radius: 16px; } & .site-scope main .px-b1 { padding: 0 14px; } & .site-scope main .px-b1 p { font-size: 16px !important; } & .site-scope main .px-preis b { font-size: 76px; } & .site-scope main .px-liste { grid-template-columns: minmax(0, 1fr); gap: 11px; margin-top: 24px; } & .site-scope main .ist-free .px-in { flex-direction: column; align-items: stretch; gap: 22px; } & .site-scope main .ist-free .px-links { grid-template-columns: 1fr auto; } & .site-scope main .ist-free .px-claim { grid-column: 1 / -1; } & .site-scope main .ist-free .px-preis { grid-row: 1; } & .site-scope main .ist-free .px-preis span { display: none; } & .site-scope main .px-bei { padding: 12px 13px; gap: 8px; font-size: 14px !important; white-space: nowrap; } & .site-scope main .px-bei b { font-size: 17px; } & .site-scope main .px-preis span { max-width: none; } & .site-scope main .px-zyklus button { padding: 0 14px; }
     & .site-scope main .pz-apps :is(span, b) { white-space: nowrap; } & .site-scope main .pz-apps img { width: 32px !important; height: 32px !important; }
+    & .site-scope main .bt-ein { height: 424px !important; } & .site-scope main .bt-ein-push { left: 12px !important; bottom: 14px !important; }
     & .af-support { padding: 0 12px 0 10px; }
   }
 }
+@keyframes bt-route { 0% { stroke-dashoffset: 1; } 62%, 92% { stroke-dashoffset: 0; opacity: 1; } 98%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes bt-halt { 0%, 100% { transform: none; } 4% { transform: scale(1.14); } 9% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bt-route, .bt-halt { animation: none !important; } }
 @keyframes px-wort { 0%, 3% { opacity: 0; } 6%, 88% { opacity: 1; } 92%, 100% { opacity: 0; } }
 @keyframes px-karte { 0%, 24% { opacity: 0; transform: translateY(26px) scale(.96); } 32%, 92% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; transform: none; } }
 @keyframes px-haken { 0%, 40% { transform: scale(0); } 47%, 100% { transform: none; } }

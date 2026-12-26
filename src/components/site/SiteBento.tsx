@@ -43,6 +43,32 @@ function EchteKarte() {
   return <div ref={el} className="bt-echt" />;
 }
 
+/** „Die App für unterwegs": gezeichneter Stadtplan in Stahlblau, die Route läuft von Objekt zu Objekt (Stefan, 26.12.2026, 20:53: nicht zweimal derselbe Hintergrund). */
+function Stadtplan() {
+  const route = "M66 92 C66 150 92 158 128 176 S 166 236 118 268 S 60 330 150 372 S 420 392 520 300 S 596 176 566 92";
+  const orte: [string, number, number][] = [["praxis-raum-1", 66, 92], ["schule-raum-1", 128, 196], ["hotel-reinigung-1", 566, 92]];
+  return (
+    <svg className="bt-plan" viewBox="0 0 640 440" preserveAspectRatio="xMinYMid slice" aria-hidden>
+      <rect width="640" height="440" fill="#3f6fae" />
+      <path d="M-20 330 C90 300 120 380 230 352 S 420 250 660 286 V 470 H -20 Z" fill="#7fa7dc" opacity=".55" />
+      <path d="M196 -10 L330 -10 L300 96 L176 78 Z M470 150 L600 130 L640 230 L500 250 Z" fill="#6f9ad2" opacity=".5" />
+      <g fill="none" stroke="#5f8cc8" strokeLinecap="round">
+        <g strokeWidth="15"><path d="M-20 40 L660 128" /><path d="M-20 214 L660 262" /><path d="M20 -20 L104 470" /><path d="M232 -20 L190 470" /><path d="M500 -20 L588 470" /></g>
+        <g strokeWidth="6"><path d="M-20 116 L230 146" /><path d="M-20 296 L200 306" /><path d="M150 -20 L128 200" /><path d="M56 250 L212 238" /><path d="M430 60 L470 470" /><path d="M560 -20 L660 60" /><path d="M520 180 L660 190" /><path d="M470 330 L660 350" /><path d="M60 400 L330 420" /></g>
+      </g>
+      <path d={route} fill="none" stroke="#fff" strokeOpacity=".3" strokeWidth="7" strokeLinecap="round" />
+      <path className="bt-route" d={route} pathLength={1} fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" />
+      {orte.map(([b, x, y], i) => (
+        <g key={b} className="bt-halt" style={{ ["--n" as string]: i }}>
+          <rect x={x - 32} y={y - 32} width="64" height="64" rx="19" fill="#fff" />
+          <clipPath id={`bt-c${i}`}><rect x={x - 27} y={y - 27} width="54" height="54" rx="14" /></clipPath>
+          <image href={`/photos/k/${b}.webp`} x={x - 27} y={y - 27} width="54" height="54" preserveAspectRatio="xMidYMid slice" clipPath={`url(#bt-c${i})`} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 export default function SiteBento() {
   const [echt, setEcht] = useState(false);
   // Mit Cookie-Zustimmung („Alle akzeptieren“) lädt die echte Karte von selbst (Stefan, 22.12.2026), sonst erst nach Klick.
@@ -174,9 +200,9 @@ export default function SiteBento() {
             <Link href="/download" className="bt-link">{t("site.bt.h.link")}<Pfeil /></Link>
           </div>
           <div className="bt-vis bt-ein" aria-hidden>
-            <i className="mu mu-himmel" />
+            <Stadtplan />
             <Iphone src="/media/handy/heute.webp" />
-            <span className="bt-push bt-ein-push"><i className="bt-push-logo" /><span><b>Stundello</b><small>{t("site.schutz.g.start")} · Praxis Dr. Sommer · 10:00</small></span></span>
+            <span className="bt-push bt-ein-push"><i className="bt-push-logo" /><span><b>{t("site.schutz.g.start")}</b><small>Praxis Dr. Sommer · 10:00</small></span></span>
           </div>
         </article>
 
