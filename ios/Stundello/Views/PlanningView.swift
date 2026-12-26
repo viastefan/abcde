@@ -409,7 +409,7 @@ struct PlanningView: View {
 
     private var proposals: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
-            HStack(spacing: 10) { title(T("Vorschläge")); Text("\(m.open.count)").font(Typo.heading).foregroundStyle(Palette.faint) }
+            HStack(spacing: 10) { title(T("Vorschläge")); CountPill(m.open.count) }
             VStack(spacing: 8) {
                 ForEach(m.open) { row in
                     let p = row.item

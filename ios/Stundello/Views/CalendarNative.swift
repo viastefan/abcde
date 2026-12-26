@@ -530,8 +530,8 @@ struct CalendarNativeView: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Text(cal.isDateInToday(d) ? T("Heute") + ", " + Fmt.dayShort(d) : Fmt.dayLong(d)).sectionHead().contentTransition(.opacity)
+                if !items(on: k).isEmpty { CountPill(items(on: k).count) }
                 Spacer(minLength: 0)
-                if !items(on: k).isEmpty { Text("\(items(on: k).count)").font(Typo.heading).foregroundStyle(Palette.faint) }
             }
             // An einem freien Feiertag genügt eine Karte: was für ein Tag es ist, und daneben die Taste zum Planen (Stefan, 26.12.2026, 12:37).
             dayThings(k, plan: free && isLead)

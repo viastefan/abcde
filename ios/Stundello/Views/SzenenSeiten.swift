@@ -5,8 +5,8 @@ import SwiftUI
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...68
-    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42].contains(nr) }
+    static let nummern = 30...71
+    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71].contains(nr) }
 
     @MainActor @ViewBuilder
     static func seite(_ nr: Int, _ state: AppState) -> some View {
@@ -45,6 +45,15 @@ enum SzenenSeiten {
         case 68:
             Blatt { ScrollView { HintCard(rows: [(T("Zugang"), "Schlüssel im Tresor am Empfang, Hintereingang nutzen."), (T("Material"), "Desinfektionsmittel im Abstellraum links."), (T("Wichtig"), "Alarm vor dem Öffnen ausschalten.")]).padding(20).padding(.top, 20) }
                 .sheetGround().presentationDetents(Metrics.tall).schiftaSheet() }
+        case 69: Blatt { ProfileCard(name: "Lena Hofer", industry: "Reinigung") { _ in ProfileCardKey(symbol: "bubble.left", title: T("Nachricht")); ProfileCardKey(symbol: "phone") }
+                .padding(20).padding(.top, 14).sheetGround().presentationDetents([.height(480)]).schiftaSheet() }
+        case 70: NavigationStack { ScrollView { VStack(alignment: .leading, spacing: 34) {
+            QuickAccessStrip(isLead: false, asList: true)
+            HomeObjectsSection(); EmployerCard(); PointsChip()
+            HStack { Text(T("Aufgaben")).sectionHead(); CountPill(4) }
+            QuietButton(title: T("Fortfahren")) {}
+        }.padding(20) }.pageBackground() }
+        case 71: ZStack { NavigationStack { ScrollView { HomeObjectsSection().padding(20) }.pageBackground() }; MiniSearch(open: true) }
         case 67: MainTabView().onAppear { state.selectedTab = 0 }
         case 60: MainTabView().onAppear { state.selectedTab = 1 }
         case 59: HStack(spacing: 6) { ForEach([VoiceCloud.Mood.listen, .think, .speak], id: \.self) { m in ZStack { VoiceCloud(size: 112, mood: m, level: 0.5); AvenIris(size: 70, mood: .speaking).environment(\.colorScheme, .dark) } } }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Palette.paper)
@@ -123,6 +132,8 @@ enum SzenenSeiten {
 
     nonisolated static func antwort(_ path: String, _ query: [String: String]) -> Any? {
         switch path {
+        case "api/profile/card":
+            return ["card": ["email": "lena@beispiel.de", "name": "Lena Hofer", "role": "worker", "company": "Glanzwerk Landshut", "since": "2024-04-01", "monthMinutes": 4260, "shifts": 26, "working": true, "about": "Ich mag es, wenn es glänzt."] as [String: Any]]
         case "api/game/me":
             return ["enabled": true, "balance": 340, "available": 340, "lifetime": 640,
                     "level": ["level": 3, "name": "Glanzprofi", "from": 500, "nextAt": 900, "nextName": "Meister", "progress": 0.42, "toGo": 260] as [String: Any],

@@ -5,7 +5,8 @@ import SwiftUI
 /// die sich mit jeder Eingabe ändert (Aufgaben, Objekte, Personen, Bereiche).
 struct MiniSearch: View {
     @EnvironmentObject private var state: AppState
-    @State private var open = false
+    @State private var open: Bool
+    init(open: Bool = false) { _open = State(initialValue: open) }
     @State private var query = ""
     @State private var openTask: String?
     @FocusState private var focused: Bool

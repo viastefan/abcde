@@ -299,7 +299,7 @@ struct AnnounceDetail: View {
     @ViewBuilder private func people(_ title: String, _ list: [AnnReader]) -> some View {
         if !list.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 6) { Text(title).foregroundStyle(Palette.ink); Text("\(list.count)").foregroundStyle(Palette.faint) }.font(.pt(20, .heavy))
+                HStack(spacing: 6) { Text(title).foregroundStyle(Palette.ink); CountPill(list.count) }.font(.pt(20, .heavy))
                 VStack(spacing: 0) {
                     ForEach(list, id: \.self) { p in
                         HStack(spacing: 12) {
