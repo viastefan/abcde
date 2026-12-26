@@ -123,6 +123,19 @@ struct ShiftDetailSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .foldingHead(title, sub: [shiftDay.map { Fmt.dayShort($0) }, entry?.timeRange].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "), after: 90)
             .toolbar {
+                HeadItem(.topBarLeading, shift: 0) {
+                    HStack(spacing: 8) {
+                        if let e = detailEntry {
+                            ForEach(info.actions(e, live: isLive).filter { $0 == .absage || $0 == .verschieben }) { a in
+                                let planned = info.info?.planned ?? true
+                                Button { Haptics.tap(); info.error = nil; info.form = a } label: {
+                                    HeadDisc(a == .verschieben ? "calendar" : planned ? "calendar.badge.minus" : "trash")
+                                }
+                                .accessibilityLabel(a.title(planned: planned))
+                            }
+                        }
+                    }
+                }
                 HeadItem(.topBarTrailing) {
                     Button { dismiss() } label: {
                         HeadIcon("xmark")

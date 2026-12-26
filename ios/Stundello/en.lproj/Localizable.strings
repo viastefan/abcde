@@ -2616,3 +2616,7 @@
 "Noch 1 Schicht" = "1 shift left";
 "Alle Räume" = "All rooms";
 "Weitere" = "More";
+"%d Einsätze in diesem Monat" = "%d shifts this month";
+"1 Einsatz in diesem Monat" = "1 shift this month";
+"Diesen Monat nicht eingeplant" = "Not scheduled this month";
+"Nächster: %@" = "Next: %@";

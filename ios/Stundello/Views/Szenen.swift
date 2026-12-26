@@ -122,7 +122,7 @@ enum Szenen {
         case 14: plan = [montag]; wahl = kita
         case 15: schichten = [laeuft(nil, seit: 34)]
         case 36, 42: schichten = [fertig("x", praxis, -420, -210), fertig("y", buero, -180, -62), fertig("z", kita, -60 * 25, -60 * 21), fertig("w", nil, -60 * 170, -60 * 167)]
-        case 41: s.planAsMonth = true
+        case 41, 61: s.planAsMonth = true
         case 18:
             plan = [heute("a", praxis, -420, -210)]; schichten = [fertig("x", praxis, -420, -210)]
             aufgaben = [aufgabe("t1", "Fenster im Wartezimmer", praxis, abgegeben: true), aufgabe("t2", "Küche gründlich", buero, abgegeben: true)]

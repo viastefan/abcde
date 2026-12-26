@@ -29,6 +29,21 @@ final class ShiftInfoModel: ObservableObject {
     @Published var error: String?
     @Published var done: String?
     @Published var gone = false
+    /// Offenes Blatt einer Aktion: Löschen und Verschieben sitzen oben im Kopf, der Rest im Block darunter.
+    @Published var form: ShiftAction?
+
+    func actions(_ entry: ScheduleEntry, live: Bool) -> [ShiftAction] {
+        guard info?.person?.me ?? true, (entry.date ?? "") >= Fmt.dayKey(Date()), info != nil, info?.absence == nil, !gone else { return [] }
+        let hasBoss = info?.employer != nil && info?.employer?.own != true
+        let request = info?.entry?.request ?? entry.request
+        return ShiftAction.allCases.filter { a in
+            switch a {
+            case .krank: return hasBoss && info?.shift?.status != "done"
+            case .frage: return hasBoss
+            case .absage, .verschieben: return !live && info?.shift == nil && request?.status != "offen"
+            }
+        }
+    }
     private let api = APIClient.shared
 
     private struct Reply: Decodable { var message: String?; var deleted: Bool? }
@@ -132,24 +147,14 @@ struct ShiftActionsBlock: View {
     let entry: ScheduleEntry
     let live: Bool
     @ObservedObject var model: ShiftInfoModel
-    @State private var form: ShiftAction?
 
     private var info: ShiftInfo? { model.info }
     private var mine: Bool { info?.person?.me ?? true }
     private var past: Bool { (entry.date ?? "") < Fmt.dayKey(Date()) }
     private var request: ShiftRequestInfo? { info?.entry?.request ?? entry.request }
 
-    private var actions: [ShiftAction] {
-        guard mine, !past, info != nil, info?.absence == nil, !model.gone else { return [] }
-        let hasBoss = info?.employer != nil && info?.employer?.own != true
-        return ShiftAction.allCases.filter { a in
-            switch a {
-            case .krank: return hasBoss && info?.shift?.status != "done"
-            case .frage: return hasBoss
-            case .absage, .verschieben: return !live && info?.shift == nil && request?.status != "offen"
-            }
-        }
-    }
+    /// Löschen und Verschieben stehen als Zeichen oben neben dem Schließen (Stefan, 26.12.2026, 15:28), hier nur Krank melden und Nachfragen.
+    private var actions: [ShiftAction] { model.actions(entry, live: live).filter { $0 == .krank || $0 == .frage } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -176,20 +181,12 @@ struct ShiftActionsBlock: View {
             if let r = request, !model.gone { requestCard(r) }
             if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
             if !actions.isEmpty {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: min(2, actions.count)), spacing: 8) {
                     ForEach(actions) { a in
-                        Button { Haptics.tap(); model.error = nil; form = a } label: {
+                        Button { Haptics.tap(); model.error = nil; model.form = a } label: {
                             // Alle vier gleich: ein Schriftgrad, ein Zeichenmaß, nichts gekürzt (Stefan, 26.12.2026, 09:57).
                             HStack(spacing: 9) {
-                                // Löschen der selbst eingetragenen Schicht zeigt einen Papierkorb, nicht die Sanduhr der Absage.
-                                Group {
-                                    if a == .absage, info?.planned == false {
-                                        Image(systemName: "trash").resizable().scaledToFit().fontWeight(.semibold).foregroundStyle(Palette.danger).padding(1)
-                                    } else {
-                                        Image(a.image).resizable().scaledToFit()
-                                    }
-                                }
-                                .frame(width: 24, height: 24)
+                                Image(a.image).resizable().scaledToFit().frame(width: 24, height: 24)
                                 Text(a.title(planned: info?.planned ?? true)).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
                                     .lineLimit(1).allowsTightening(true)
                                 Spacer(minLength: 0)
@@ -202,7 +199,7 @@ struct ShiftActionsBlock: View {
                 }
             }
         }
-        .sheet(item: $form) { a in
+        .sheet(item: $model.form) { a in
             ShiftRequestForm(action: a, entry: entry, planned: info?.planned ?? true, model: model)
                 .environmentObject(state)
                 .presentationDetents([.medium, .large]).schiftaSheet()
