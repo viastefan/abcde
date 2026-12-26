@@ -77,6 +77,8 @@ export type StoredUser = {
    * Profil/Mitgliederlisten angezeigt. Fehlt es, gilt der Name.
    */
   avatarUrl?: string;
+  /** Selbst gestalteter Avatar (lib/avatar/make), zum Weiterbauen. */
+  avatarMake?: Record<string, string>;
   /** Anbieter, über den dieses Konto angelegt/angemeldet wurde (Social Login). */
   oauthProvider?: "google" | "apple";
   /**
