@@ -93,7 +93,8 @@ fun TileGlow(modifier: Modifier = Modifier, side: Dp = 30.dp) {
             // Der Lichtstreif läuft schräg: je Zeile etwas versetzt.
             val beam = size.width * at - (o.y + s / 2 - size.height / 2) * 0.45f
             val light = (1f - abs(midX - beam) / (size.width * 0.27f)).coerceIn(0f, 1f)
-            val power = (1f + light * 2.4f) * fade
+            // Nur noch ein Hauch (Stefan, 26.12.2026, 13:52: „viel viel dezenter").
+            val power = (0.3f + light * 0.5f) * fade
             drawRoundRect(
                 Brush.linearGradient(listOf(Color.White.copy(alpha = (glaze * power * 1.5f).coerceAtMost(0.5f)), Color.White.copy(alpha = (glaze * power * 0.5f).coerceAtMost(0.3f))), o, Offset(o.x + s, o.y + s)),
                 topLeft = o, size = Size(s, s), cornerRadius = r,

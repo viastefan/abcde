@@ -85,7 +85,7 @@ struct EconomicsSheet: View {
                 head
                 VStack(spacing: 10) {
                     HStack(spacing: 10) {
-                        tile(.price, "vertrag", T("Preis im Vertrag"), e.amount.map { Money.eur($0) } ?? T("Eintragen"), e.amount == nil ? nil : unit(e.billing), Spark.violet)
+                        tile(.price, "preise", T("Preis im Vertrag"), e.amount.map { Money.eur($0) } ?? T("Eintragen"), e.amount == nil ? nil : unit(e.billing), Spark.violet)
                         tile(.labor, "team", T("Lohnkosten"), Money.eur(labor), e.laborComplete == false ? T("noch nicht vollständig") : hoursLine, Spark.teal)
                     }
                     if labor > 0 {

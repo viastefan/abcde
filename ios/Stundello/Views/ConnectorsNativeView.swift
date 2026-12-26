@@ -168,7 +168,7 @@ struct ConnectorsNativeView: View {
             }
             UnevenPair(wide: 0.44, height: 116) {
                 SunkTile(title: T("Zugänge"), icon: "schluessel", tone: Spark.amber, sub: tokenLine) { open = .access }
-                SunkTile(title: T("Eigener Schlüssel"), icon: "vertrag", tone: Spark.blue, sub: aiModeText) { open = .key }
+                SunkTile(title: T("Eigener Schlüssel"), icon: "einstellungen", tone: Spark.blue, sub: aiModeText) { open = .key }
             }
             UnevenPair(wide: 1, height: 96) {
                 SunkTile(title: T("Zuletzt gemacht"), icon: "uhr", tone: Spark.pink, sub: activity.first?.title ?? T("Noch keine Meldungen.")) { open = .done }

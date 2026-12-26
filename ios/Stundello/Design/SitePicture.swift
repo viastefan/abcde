@@ -61,24 +61,22 @@ struct SitePicture<Fallback: View>: View {
     @State private var image: UIImage?
     /// Zu welcher Adresse das geladene Bild gehört: nie das Bild eines anderen Objekts zeigen (26.12.2026).
     @State private var shownURL: URL?
-    @State private var failed = false
 
     var body: some View {
         ZStack {
             if let img = PictureStore.now(url, side: side) ?? (shownURL == url ? image : nil) {
                 Image(uiImage: img).resizable().scaledToFill()
-            } else if failed {
-                fallback
             } else {
-                Palette.fill
+                // Nie eine graue Fläche: bis das Bild da ist (oder wenn es keins gibt), stehen Verlauf oder Anfangsbuchstaben.
+                fallback
             }
         }
         .task(id: url) {
-            image = PictureStore.now(url, side: side); shownURL = url; failed = false
+            image = PictureStore.now(url, side: side); shownURL = url
             guard image == nil else { return }
             let img = await PictureStore.load(url, side: side)
             guard !Task.isCancelled else { return }
-            withAnimation(.easeOut(duration: 0.2)) { image = img; failed = img == nil }
+            withAnimation(.easeOut(duration: 0.2)) { image = img }
         }
     }
 }
