@@ -318,7 +318,7 @@ struct MarketView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 10) {
                 if let d = model.data {
                     top(d)
                     switch current {
@@ -389,7 +389,7 @@ struct MarketView: View {
             Spacer(minLength: 0)
             if posted == nil {
                 Button { model.error = nil; back = nil; panel = .profile } label: {
-                    Avatar(name: d.myName ?? d.me?.name ?? "", size: 46, email: d.myEmail)
+                    Avatar(name: d.myName ?? d.me?.name ?? "", size: 44, email: d.myEmail)
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(T("Dein Profil"))
             }
@@ -399,12 +399,12 @@ struct MarketView: View {
         let on = current == t
         return Button { Haptics.select(); withAnimation(.schifta) { tab = t } } label: {
             HStack(spacing: 6) {
-                Text(title).font(.pt(16, .bold)).lineLimit(1)
+                Text(title).font(.pt(15, .semibold)).lineLimit(1)
                 if n > 0 { Text("\(n)").font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 7).padding(.vertical, 2).background(Palette.live, in: Capsule()) }
             }
             .foregroundStyle(on ? Palette.ink : Palette.soft)
             .padding(.horizontal, 13).frame(minHeight: 40)
-            .background { if on { Capsule().fill(Palette.lift).shadow(color: .black.opacity(0.08), radius: 8, y: 3) } }
+            .background { if on { Capsule().fill(Palette.lift).shadow(color: .black.opacity(0.06), radius: 5, y: 2) } }
             .contentShape(Capsule())
         }
         .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
@@ -430,11 +430,11 @@ struct MarketView: View {
         if d.me == nil, !gigs.isEmpty {
             Button { Haptics.tap(); panel = .profile } label: {
                 HStack(spacing: 14) {
-                    MatchRing(score: 92, size: 46)
-                    Text(T("Mit Profil siehst du, wie gut jeder Auftrag zu dir passt.")).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+                    MatchRing(score: 92, size: 44)
+                    Text(T("Mit Profil siehst du, wie gut jeder Auftrag zu dir passt.")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
                 }
-                .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous)).environment(\.onCard, true)
+                .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
             }
             .buttonStyle(PressStyle())
         }
@@ -483,15 +483,15 @@ struct MarketView: View {
 
     @ViewBuilder private var postList: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("Heute fehlt jemand?")).font(.pt(32, .heavy)).tracking(-1.2).foregroundStyle(.white)
+            Text(T("Heute fehlt jemand?")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(.white)
             Text(T("Stell den Auftrag ein. Selbstständige in der Nähe sehen ihn sofort.")).font(Typo.body).foregroundStyle(.white.opacity(0.74))
             Button { model.error = nil; helper = nil; panel = .post } label: {
-                Text(T("Auftrag einstellen")).font(.pt(18, .heavy)).foregroundStyle(Color(hex: 0x1D1D1F)).frame(maxWidth: .infinity, minHeight: 56).background(.white, in: Capsule())
+                Text(T("Auftrag einstellen")).font(.pt(18, .heavy)).foregroundStyle(Color(hex: 0x0A132A)).frame(maxWidth: .infinity, minHeight: 48).background(.white, in: Capsule())
             }
             .buttonStyle(PressStyle()).padding(.top, 10)
         }
         .padding(22).frame(maxWidth: .infinity, alignment: .leading)
-        .background(MarketMapCard.sky, in: RoundedRectangle(cornerRadius: 38, style: .continuous))
+        .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous)) }
         ForEach(posted ?? []) { g in GigCard(gig: g, fresh: false) { openId = g.id } }
     }
 
@@ -500,12 +500,12 @@ struct MarketView: View {
             Text(title).font(.pt(26, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
             Text(sub).font(Typo.body).foregroundStyle(Palette.soft)
             if let button {
-                Button(action: go) { Text(button).font(Typo.strong).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 24).frame(minHeight: 50).background(Palette.key, in: Capsule()) }
+                Button(action: go) { Text(button).font(Typo.strong).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 24).frame(minHeight: 48).background(Palette.key, in: Capsule()) }
                     .buttonStyle(PressStyle()).padding(.top, 10)
             }
         }
         .multilineTextAlignment(.center).padding(.horizontal, 22).padding(.vertical, 40).frame(maxWidth: .infinity)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 38, style: .continuous)).environment(\.onCard, true)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
     }
 }
 
@@ -538,11 +538,11 @@ struct HelperCard: View {
             if let go {
                 if let a = person.about, !a.isEmpty { Text(a).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
                 if !tags.isEmpty {
-                    WrapRow { ForEach(tags, id: \.self) { t in Text(t).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.ink).padding(.horizontal, 12).frame(minHeight: 34).background(Palette.fill, in: Capsule()) } }
+                    WrapRow { ForEach(tags, id: \.self) { t in Text(t).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).padding(.horizontal, 12).frame(minHeight: 34).background(Palette.fill, in: Capsule()) } }
                 }
                 Button { Haptics.tap(); go() } label: {
                     Text(asked ? T("Angefragt") : T("Anfragen")).font(.pt(17, .heavy)).foregroundStyle(asked ? Palette.ink : Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 52).background(asked ? AnyShapeStyle(Palette.fill) : Palette.key, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 48).background(asked ? AnyShapeStyle(Palette.fill) : Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             }
@@ -599,12 +599,12 @@ struct KindChip: View {
     var body: some View {
         Button { Haptics.select(); go() } label: {
             HStack(spacing: 8) {
-                if let color { Circle().fill(color).frame(width: 11, height: 11) }
+                if let color { Circle().fill(on ? .white : color).frame(width: 8, height: 8) }
                 Text(title).font(.pt(15, .bold)).lineLimit(1)
             }
             .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-            .padding(.horizontal, 15).frame(minHeight: 44)
-            .background(on ? Palette.ink : Palette.surface, in: Capsule())
+            .padding(.horizontal, 14).frame(minHeight: 38)
+            .background(on ? Palette.action : Palette.surface, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -654,50 +654,44 @@ struct GigCard: View {
         return Color(red: r + (1 - r) * t, green: g + (1 - g) * t, blue: b + (1 - b) * t)
     }
 
+    /// Weiße Karte wie überall: links was und wann, rechts der Preis, darunter leise wer und wie viele Plätze (Stefan, 26.12.2026, 08:41).
     var body: some View {
         Button { Haptics.tap(); go() } label: {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .top, spacing: 14) {
-                    // Links: was, wann, wo.
-                    VStack(alignment: .leading, spacing: 5) {
-                        HStack(spacing: 8) {
-                            Circle().fill(tone).frame(width: 10, height: 10)
-                            Text(gig.name).font(.pt(15, .heavy)).foregroundStyle(tone).lineLimit(1).minimumScaleFactor(0.7)
-                        }
-                        .padding(.bottom, 4)
-                        Text(MarketKind.day(gig.date)).font(.pt(22, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
-                        Text("\(gig.start) \(T("bis")) \(gig.end)").font(.pt(17, .bold)).foregroundStyle(Palette.ink.opacity(0.82))
-                        Text(place).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).padding(.top, 2)
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(gig.name).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1)
+                        Text(MarketKind.day(gig.date) + ", " + gig.start + "–" + gig.end).font(.pt(15, .medium)).foregroundStyle(Palette.ink).lineLimit(1)
+                        Text(place).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    // Rechts: Preis, wie berechnet, Stand.
-                    VStack(alignment: .trailing, spacing: 6) {
-                        Text(gig.bookings == nil ? MarketKind.eur(gig.total) : "\(gig.taken)/\(gig.spots)").font(.pt(32, .heavy)).tracking(-1.4).monospacedDigit().foregroundStyle(Palette.ink)
-                        Text(gig.bookings != nil ? T("besetzt") : gig.pay.type == "fest" ? T("Festpreis") : T("%@ je Stunde", MarketKind.eur(gig.pay.amount))).font(Typo.small).foregroundStyle(Palette.soft)
-                        if let tag {
-                            Text(tag.0).font(.pt(14, .bold)).foregroundStyle(tag.1).padding(.horizontal, 11).padding(.vertical, 5).background(tag.1.opacity(0.16), in: Capsule()).padding(.top, 4)
-                        }
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(gig.bookings == nil ? MarketKind.eur(gig.total) : "\(gig.taken)/\(gig.spots)").font(.pt(22, .heavy)).tracking(-0.5).monospacedDigit().foregroundStyle(Palette.ink)
+                        Text(gig.bookings != nil ? T("besetzt") : gig.pay.type == "fest" ? T("Festpreis") : T("%@ je Stunde", MarketKind.eur(gig.pay.amount))).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                     }
-                    .fixedSize(horizontal: true, vertical: false)
+                    .lineLimit(1).fixedSize()
                 }
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
+                    // Die Art als kleiner Farbpunkt, damit man sie auf der Karte und hier wiederfindet.
+                    Circle().fill(tone).frame(width: 8, height: 8).accessibilityHidden(true)
                     if gig.bookings == nil {
-                        Text(gig.company.name).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                        if let s = gig.company.stars { StarText(value: s) }
+                        Text(gig.company.name).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                        if let v = gig.company.stars { StarText(value: v) }
                     }
-                    Spacer(minLength: 8)
-                    HStack(spacing: 4) {
-                        ForEach(0..<min(8, gig.spots), id: \.self) { i in
-                            Circle().fill(i < gig.taken ? tone : .clear).overlay(Circle().strokeBorder(tone, lineWidth: 2)).frame(width: 11, height: 11)
-                        }
+                    Spacer(minLength: 4)
+                    if let tag {
+                        Text(tag.0).font(.pt(14, .semibold)).foregroundStyle(tag.1).lineLimit(1).padding(.horizontal, 10).frame(height: 28).background(tag.1.opacity(0.13), in: Capsule()).fixedSize()
+                    } else if gig.spots > 1 {
+                        Text(T("%d von %d frei", gig.spots - gig.taken, gig.spots)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
                     }
-                    .accessibilityLabel(T("%d von %d frei", gig.spots - gig.taken, gig.spots))
                 }
             }
             .multilineTextAlignment(.leading)
-            .padding(.horizontal, 22).padding(.vertical, 24)
-            .frame(maxWidth: .infinity, minHeight: 190, alignment: .topLeading)
-            .background(gig.isLive ? gig.color.opacity(scheme == .dark ? 0.22 : 0.11) : Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .opacity(gig.isLive ? 1 : 0.72)
+            .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
         .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
@@ -709,7 +703,7 @@ struct StarText: View {
     var body: some View {
         HStack(spacing: 3) {
             Image(systemName: "star.fill").font(.mark(13, .bold)).foregroundStyle(Color(hex: 0xE8A31B))
-            Text(String(format: value == value.rounded() ? "%.0f" : "%.1f", value).replacingOccurrences(of: ".", with: ",")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+            Text(String(format: value == value.rounded() ? "%.0f" : "%.1f", value).replacingOccurrences(of: ".", with: ",")).font(.pt(15, .bold)).foregroundStyle(Palette.ink)
         }
     }
 }

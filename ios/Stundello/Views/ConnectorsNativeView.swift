@@ -177,7 +177,7 @@ struct ConnectorsNativeView: View {
                         pill(T("Token kopieren"), key: "token", text: freshToken)
                     }
                     .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 ForEach(data?.tokens ?? []) { token in
                     HStack(spacing: 12) {
@@ -190,7 +190,7 @@ struct ConnectorsNativeView: View {
                         Spacer(minLength: 0)
                         if token.active != false {
                             Button(role: .destructive) { revoking = token } label: {
-                                Text(T("Widerrufen")).font(Typo.small.weight(.semibold))
+                                Text(T("Widerrufen")).font(.pt(15, .semibold))
                             }
                         }
                     }
@@ -200,9 +200,9 @@ struct ConnectorsNativeView: View {
                         .padding(.horizontal, 14).padding(.vertical, 12)
                         .background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     Button { Task { await createToken() } } label: {
-                        Text(T("Erzeugen")).font(Typo.strong).foregroundStyle(Palette.keyGlyph)
+                        Text(T("Erzeugen")).font(Typo.strong).foregroundStyle(Palette.smallKeyGlyph)
                             .padding(.horizontal, 16).padding(.vertical, 12)
-                            .background(Palette.key, in: Capsule())
+                            .background(Palette.smallKey, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(busy)
                 }
@@ -233,7 +233,7 @@ struct ConnectorsNativeView: View {
                     Text(prompt).font(.system(size: 13, weight: .regular, design: .monospaced))
                         .foregroundStyle(Palette.soft).textSelection(.enabled)
                         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
             }
         }
@@ -259,9 +259,9 @@ struct ConnectorsNativeView: View {
                         .padding(.horizontal, 14).padding(.vertical, 12)
                         .background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     Button { Task { await saveKey() } } label: {
-                        Text(T("Speichern")).font(Typo.strong).foregroundStyle(Palette.keyGlyph)
+                        Text(T("Speichern")).font(Typo.strong).foregroundStyle(Palette.smallKeyGlyph)
                             .padding(.horizontal, 18).padding(.vertical, 11)
-                            .background(Palette.key, in: Capsule())
+                            .background(Palette.smallKey, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(busy || byokKey.count < 20)
                 }

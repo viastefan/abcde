@@ -196,7 +196,7 @@ struct ChatVoiceNote: View {
                 else { bar }
             }
             Text(voiceClock(active && (playing || player.at > 0) ? player.at : total))
-                .font(Typo.small.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.soft)
+                .font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.soft)
         }
         .padding(10).frame(width: 264, alignment: .leading)
         .background(mine ? Palette.fieldSoft : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
@@ -217,7 +217,7 @@ struct ChatVoiceNote: View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(Palette.ink.opacity(0.16))
-                Capsule().fill(Palette.ink).frame(width: max(0, geo.size.width * part))
+                Capsule().fill(Palette.action).frame(width: max(0, geo.size.width * part))
             }
             .frame(height: 4).frame(maxHeight: .infinity)
             .contentShape(Rectangle())
@@ -273,14 +273,14 @@ struct ChatQuote: View {
                 Capsule().fill(Palette.ink.opacity(0.5)).frame(width: 3)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(quote.fromName?.split(separator: " ").first.map(String.init) ?? "")
-                        .font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink).lineLimit(1)
+                        .font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
                     Text(quote.text ?? "")
                         .font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                 }
             }
             .padding(.horizontal, 12).padding(.vertical, 8)
             .fixedSize(horizontal: false, vertical: true)
-            .background(mine ? Palette.fieldSoft : Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(mine ? Palette.fieldSoft : Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(PressStyle())
         .accessibilityLabel(T("Antwort an %@", quote.fromName ?? "") + ": " + (quote.text ?? ""))
@@ -297,7 +297,7 @@ struct ChatReplyBar: View {
         HStack(spacing: 10) {
             Capsule().fill(Palette.link).frame(width: 3)
             VStack(alignment: .leading, spacing: 1) {
-                Text(name == T("Du") ? T("Antwort an dich") : T("Antwort an %@", name)).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(name == T("Du") ? T("Antwort an dich") : T("Antwort an %@", name)).font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
                 Text(text).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
             }
             Spacer(minLength: 0)
@@ -310,7 +310,7 @@ struct ChatReplyBar: View {
         }
         .padding(.leading, 12).padding(.trailing, 6).padding(.vertical, 6)
         .fixedSize(horizontal: false, vertical: true)
-        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 }

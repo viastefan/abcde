@@ -189,16 +189,17 @@ struct FlatTabBar: View {
 
     @EnvironmentObject private var state: AppState
     @Namespace private var glass
+    @ObservedObject private var bar = BarState.shared
     let items: [Item]
 
     var body: some View {
-        let compact = state.barCompact
+        let compact = bar.compact
         // Schmaler und mittig, wie bei Claude (Stefan, 25.12.2026, 17:49): die Zeichen stehen enger beieinander und sind einen Hauch kleiner.
         HStack(spacing: 4) {
             ForEach(items) { item in
                 let on = state.selectedTab == item.id
                 Button {
-                    state.barCompact = false
+                    bar.compact = false
                     state.selectedTab = item.id
                 } label: {
                     // Genau wie die Leiste in Claude (Stefan, 25.12.2026, Bildschirmfoto): nur Zeichen, kein Text,
@@ -224,7 +225,7 @@ struct FlatTabBar: View {
         .simultaneousGesture(DragGesture(minimumDistance: 10, coordinateSpace: .named("leiste")).onChanged { v in
             let step: CGFloat = (compact ? 52 : 58) + 4
             let i = min(max(Int(v.location.x / step), 0), items.count - 1)
-            if items.indices.contains(i), state.selectedTab != items[i].id { state.barCompact = false; state.selectedTab = items[i].id }
+            if items.indices.contains(i), state.selectedTab != items[i].id { bar.compact = false; state.selectedTab = items[i].id }
         })
         .animation(.snappy(duration: 0.28), value: state.selectedTab)
         .frame(maxWidth: .infinity)
@@ -288,7 +289,7 @@ struct FloatingTabBar: View {
                         Text(item.title)
                             .font(.mark(13, on ? .bold : .medium))
                             .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .minimumScaleFactor(0.92)
                     }
                     .foregroundStyle(on ? Palette.ink : Palette.faint)
                     .frame(maxWidth: .infinity, minHeight: 46)
@@ -302,7 +303,7 @@ struct FloatingTabBar: View {
         .padding(5)
         .background(.ultraThinMaterial, in: Capsule())
         .background(Palette.surface.opacity(0.7), in: Capsule())
-        .shadow(color: .black.opacity(0.14), radius: 20, y: 8)
+        .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
         .padding(.horizontal, 20)
         .padding(.bottom, 6)
     }
@@ -328,10 +329,11 @@ struct InboxBell: View {
 }
 
 
-/// Die Kapsel hinter dem gewählten Reiter: ab iOS 26 echtes Glas, davor eine leise Fläche.
+/// Die Kapsel hinter dem gewählten Reiter.
 private struct TabGlass: View {
     var body: some View {
-        if #available(iOS 26.0, *) { Capsule().fill(Palette.ink.opacity(0.05)).glassEffect(.regular, in: .capsule) }
-        else { Capsule().fill(Palette.ink.opacity(0.08)) }
+        // Glas-Anmutung ohne den weichen Systemschatten, der wie ein Fleck wirkte (Stefan, 26.12.2026, 08:01).
+        Capsule().fill(.ultraThinMaterial)
+            .overlay(Capsule().fill(LinearGradient(colors: [Palette.ink.opacity(0.05), Palette.ink.opacity(0.09)], startPoint: .top, endPoint: .bottom)))
     }
 }

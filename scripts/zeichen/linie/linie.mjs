@@ -26,6 +26,7 @@ export const LINIE = {
   schluessel: '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />', // key-round
   team: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" />', // users
   uhr: '<circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" />', // clock
+  unfall: '<path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /> <rect x="2" y="7" width="20" height="14" rx="2.5" /> <path d="M12 11v6" /> <path d="M9 14h6" />', // eigener Verbandskoffer (26.12.2026)
   vertrag: '<path d="m21 17-2.156-1.868A.5.5 0 0 0 18 15.5v.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1c0-2.545-3.991-3.97-8.5-4a1 1 0 0 0 0 5c4.153 0 4.745-11.295 5.708-13.5a2.5 2.5 0 1 1 3.31 3.284" /> <path d="M3 21h18" />', // signature
   wischmop: '<path d="m16 22-1-4" /> <path d="M19 14a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v1a1 1 0 0 0 1 1" /> <path d="M19 14H5l-1.973 6.767A1 1 0 0 0 4 22h16a1 1 0 0 0 .973-1.233z" /> <path d="m8 22 1-4" />', // brush-cleaning
   wunsch: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" />', // lightbulb
@@ -33,11 +34,21 @@ export const LINIE = {
 };
 // Farbig bleiben nur die drei Rollen (AGENTS.md, Farbsystem): Betrieb blau, angestellt violett, eigene Rechnung grün.
 export const ROLLEN = { "rolle-betrieb": ["objekte", "#0a60e8", "#5b9bff"], "rolle-team": ["team", "#6d4aff", "#a590ff"], "rolle-frei": ["geld", "#0e9f6e", "#3fd6a0"] };
-export const TINTE = ["#1b1d1c", "#ffffff"]; // hell, dunkel
-/** Ein Zeichen als SVG: 24er-Raster, Strich 1,9, runde Enden, mit etwas Luft zum Rand. */
-export function linie(name, size, dark) {
+export const TINTE = ["#0a132a", "#f1f3f8"]; // hell, dunkel
+/**
+ * Alle Zeichen gleich groß (Stefan, 26.12.2026, 08:12): `box` ist die gemessene Tinte im 24er-Raster [x, y, b, h].
+ * Jedes Zeichen wird auf dieselbe sichtbare Fläche gebracht und mittig gesetzt, der Strich bleibt überall gleich dick.
+ */
+export const FELD = 31, ZIEL = 21.2, MAX = 24.5;
+export function passung([x, y, b, h]) {
+  const k = Math.min(ZIEL / Math.sqrt(b * h), MAX / Math.max(b, h));
+  return { k, dx: 12 - k * (x + b / 2), dy: 12 - k * (y + h / 2) };
+}
+/** Ein Zeichen als SVG: 24er-Raster, runde Enden, mit etwas Luft zum Rand. */
+export function linie(name, size, dark, box) {
   const rolle = ROLLEN[name];
   const body = LINIE[rolle ? rolle[0] : name];
   const farbe = rolle ? rolle[dark ? 2 : 1] : TINTE[dark ? 1 : 0];
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="-3.5 -3.5 31 31" fill="none" stroke="${farbe}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+  const { k, dx, dy } = box ? passung(box) : { k: 1, dx: 0, dy: 0 };
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="-3.5 -3.5 31 31" fill="none" stroke="${farbe}" stroke-width="${2.3 / k}" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(${dx} ${dy}) scale(${k})">${body}</g></svg>`;
 }

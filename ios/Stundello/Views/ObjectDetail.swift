@@ -200,7 +200,7 @@ struct PlaceMapThumb: View {
                         .overlay { Image(systemName: "mappin.circle.fill").font(.mark(22, .bold)).symbolRenderingMode(.palette).foregroundStyle(.white, Color(hex: 0xE0483A)) }
                         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.white, lineWidth: 3))
-                        .shadow(color: .black.opacity(0.22), radius: 8, y: 3)
+                        .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
                 }
                 .buttonStyle(PressStyle())
                 .accessibilityLabel(T("In Google Maps öffnen"))
@@ -263,7 +263,7 @@ struct ObjectDetailView: View {
                             Image(systemName: "play.fill").font(.mark(16, .heavy))
                             Text(T("Schicht hier starten")).font(.pt(18, .bold))
                         }
-                        .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
+                        .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -288,10 +288,10 @@ struct ObjectDetailView: View {
         }
         .pageBackground()
         .navigationTitle("")
-        .navigationBarTitleDisplayMode(.inline)
+        .headBack()
         .toolbar {
             if isAdmin {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Menu {
                         Button { sheet = .edit } label: { Label(T("Bearbeiten"), systemImage: "pencil") }
                         Button { sheet = .edit } label: { Label(T("Foto ändern"), systemImage: "camera") }
@@ -391,7 +391,7 @@ struct ObjectDetailView: View {
             }
             .padding(18)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 38, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .overlay(alignment: .topTrailing) {
             if isAdmin {
                 Button { sheet = .edit } label: {
@@ -401,7 +401,7 @@ struct ObjectDetailView: View {
                 .padding(14)
             }
         }
-        .shadow(color: .black.opacity(0.12), radius: 18, y: 10)
+        .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
     }
 
     private var actionRow: some View {
@@ -443,11 +443,11 @@ struct ObjectDetailView: View {
 
     private func tile(_ value: String, _ label: String) -> some View {
         VStack(spacing: 2) {
-            Text(value).font(.pt(19, .heavy)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+            Text(value).font(.pt(19, .heavy)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
             Text(label).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 13)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous)).environment(\.onCard, true)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).environment(\.onCard, true)
     }
 
     // Wirtschaftlichkeit
@@ -479,11 +479,11 @@ struct ObjectDetailView: View {
             }
             if e.laborComplete == false {
                 Label(T("Bei manchen fehlt der Stundenlohn – Kosten sind zu niedrig."), systemImage: "exclamationmark.triangle.fill")
-                    .font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+                    .font(.pt(15, .bold)).foregroundStyle(Palette.ink)
             }
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous)).environment(\.onCard, true)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
     }
 
     private func billingLine(_ b: String, _ a: Double) -> String {
@@ -500,7 +500,7 @@ struct ObjectDetailView: View {
             Text(l).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
         }
         .padding(.horizontal, 16).padding(.vertical, 13).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Palette.lift, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Palette.lift, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     // Auftraggeber
@@ -613,7 +613,7 @@ struct ObjectDetailView: View {
         let d = Fmt.date(fromDayKey: date)
         return HStack(spacing: 12) {
             VStack(spacing: 0) {
-                Text(d.map { $0.formatted(.dateTime.weekday(.abbreviated)) } ?? "").font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.live)
+                Text(d.map { $0.formatted(.dateTime.weekday(.abbreviated)) } ?? "").font(.pt(14, .heavy)).foregroundStyle(Palette.live)
                 Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(19, .heavy)).foregroundStyle(Palette.ink)
             }
             .frame(width: 44, height: 46).background(Palette.live.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -662,7 +662,7 @@ struct ObjectDetailView: View {
                             .font(Typo.body).foregroundStyle(Palette.ink)
                     }
                     ForEach(Array((c.scope ?? []).enumerated()), id: \.offset) { _, s in
-                        HStack { Text(s.area ?? "").font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink); Spacer(); Text(s.interval ?? "").font(Typo.small.weight(.bold)).foregroundStyle(Palette.live) }
+                        HStack { Text(s.area ?? "").font(.pt(17, .semibold)).foregroundStyle(Palette.ink); Spacer(); Text(s.interval ?? "").font(.pt(15, .bold)).foregroundStyle(Palette.live) }
                     }
                     if let sp = c.special, !sp.isEmpty { Text(sp).font(Typo.small).foregroundStyle(Palette.soft) }
                 }
@@ -679,7 +679,7 @@ struct ObjectDetailView: View {
                         HStack(alignment: .top, spacing: 12) {
                             Image(systemName: r.0).font(.mark(14, .bold)).foregroundStyle(Palette.live).frame(width: 30, height: 30).background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(r.1).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                                Text(r.1).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
                                 Text(r.2 ?? "").font(Typo.body).foregroundStyle(Palette.ink).textSelection(.enabled)
                             }
                             Spacer(minLength: 0)
@@ -718,7 +718,7 @@ struct ObjectDetailView: View {
                 // Ruhig statt blauem Verlauf (Stefan, 19.12.2026): eine große Zahl, darunter zwei gleich hohe Kacheln, Zeiten als Stunden und Minuten.
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(T("Hier verdient")).font(.pt(13, .heavy)).textCase(.uppercase).tracking(0.4).foregroundStyle(Palette.soft)
+                        Text(T("Hier verdient")).font(.pt(13, .heavy)).tracking(0.4).foregroundStyle(Palette.soft)
                         Text(m.earned.map { Money.eur($0) } ?? Fmt.duration(ms: (m.hours ?? 0) * 3_600_000))
                             .font(.pt(38, .heavy)).tracking(-1).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
                     }
@@ -733,7 +733,7 @@ struct ObjectDetailView: View {
                     }
                 }
                 .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
 
                 if let e = m.employer {
                     Card(padding: 16) {
@@ -747,7 +747,7 @@ struct ObjectDetailView: View {
                                 HStack(spacing: 12) {
                                     Avatar(name: e.name ?? e.company ?? "?", size: 46, email: e.email, url: e.avatarUrl)
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(T("Arbeitgeber")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                                        Text(T("Arbeitgeber")).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
                                         Text(e.company ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                                         if let n = e.name { Text(n).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
                                     }
@@ -798,11 +798,11 @@ struct ObjectDetailView: View {
                 Button { openRoute() } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "location.fill").foregroundStyle(Palette.live)
-                        Text(address).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2)
+                        Text(address).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2)
                         Spacer(minLength: 0)
                         Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                     }
-                    .padding(.horizontal, 16).padding(.vertical, 13).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous)).environment(\.onCard, true)
+                    .padding(.horizontal, 16).padding(.vertical, 13).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).environment(\.onCard, true)
                 }.buttonStyle(PressStyle())
             }
         }
@@ -822,7 +822,7 @@ struct ObjectDetailView: View {
                     Button { openDoc(d) } label: {
                         HStack(spacing: 12) {
                             Image(systemName: SiteFiles.symbol(d.fileName ?? d.title)).foregroundStyle(Palette.ink)
-                            Text(d.title).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                            Text(d.title).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                             Spacer(minLength: 0)
                             Image(systemName: "arrow.up.right").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
                         }

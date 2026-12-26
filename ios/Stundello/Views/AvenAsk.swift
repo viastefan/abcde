@@ -248,7 +248,7 @@ struct AvenAskSheet: View {
                                 Text(idea.text).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(3)
                             }
                             .padding(16).frame(maxWidth: .infinity, minHeight: 122, alignment: .leading)
-                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                         }
                         .buttonStyle(PressStyle())
                     }
@@ -317,12 +317,12 @@ struct AvenAskSheet: View {
             HStack(spacing: 10) {
                 Button { confirm(p, ok: false) } label: {
                     Text(T("Abbrechen")).font(Typo.strong).foregroundStyle(Palette.ink)
-                        .frame(maxWidth: .infinity, minHeight: 50).background(Palette.fill, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                 }.buttonStyle(PressStyle())
                 Button { confirm(p, ok: true) } label: {
                     Text(p.steps.contains { !$0.warnings.isEmpty } ? T("Trotzdem ausführen") : T("Ausführen"))
-                        .font(Typo.strong).lineLimit(1).minimumScaleFactor(0.75).foregroundStyle(Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 50).background(Palette.key, in: Capsule())
+                        .font(Typo.strong).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(Palette.keyGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                 }.buttonStyle(PressStyle())
             }
         }
@@ -344,8 +344,8 @@ struct AvenAskSheet: View {
                 if !images.isEmpty {
                     if isLead {
                         Button { takeOver() } label: {
-                            Label(T("Daten daraus übernehmen"), systemImage: "square.and.arrow.down.fill").font(Typo.strong).foregroundStyle(Palette.keyGlyph)
-                                .padding(.horizontal, 16).frame(minHeight: 42).background(Palette.key, in: Capsule())
+                            Label(T("Daten daraus übernehmen"), systemImage: "square.and.arrow.down.fill").font(Typo.strong).foregroundStyle(Palette.smallKeyGlyph)
+                                .padding(.horizontal, 16).frame(minHeight: 42).background(Palette.smallKey, in: Capsule())
                         }
                         .buttonStyle(PressStyle()).padding(.top, 4).padding(.leading, 2)
                     }
@@ -391,7 +391,7 @@ struct AvenAskSheet: View {
                 }
             }
             .padding(8)
-            .modifier(GlassSurface(shape: RoundedRectangle(cornerRadius: 34, style: .continuous)))
+            .modifier(GlassSurface(shape: RoundedRectangle(cornerRadius: 26, style: .continuous)))
         }
         .padding(.horizontal, 14).padding(.top, 14).padding(.bottom, 8)
         .background {
@@ -431,7 +431,7 @@ struct AvenAskSheet: View {
             .foregroundStyle(mine ? Palette.startGlyph : Palette.ink)
             // Aven spricht frei auf der Seite, nur eigene Fragen sitzen in einer Blase.
             .padding(.horizontal, mine ? 18 : 0).padding(.vertical, mine ? 12 : 0)
-            .background { if mine { RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Palette.ink) } }
+            .background { if mine { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.action) } }
             if !mine { Spacer(minLength: 12) }
         }
         .transition(.opacity.combined(with: .move(edge: .bottom)))
@@ -513,7 +513,7 @@ struct AvenAskSheet: View {
         } else {
             HStack(spacing: 8) {
                 Image(systemName: a.mediaType == "application/pdf" ? "doc.richtext.fill" : "tablecells.fill").font(.mark(18, .bold)).foregroundStyle(Palette.live)
-                Text(a.name).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1).truncationMode(.middle).frame(maxWidth: 150, alignment: .leading)
+                Text(a.name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).truncationMode(.middle).frame(maxWidth: 150, alignment: .leading)
             }
             .padding(.horizontal, 14).frame(height: 60)
             .background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))

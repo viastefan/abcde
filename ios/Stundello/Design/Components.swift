@@ -46,7 +46,10 @@ struct PressStyle: ButtonStyle {
 private struct OnCardKey: EnvironmentKey { static let defaultValue = false }
 extension EnvironmentValues {
     var onCard: Bool { get { self[OnCardKey.self] } set { self[OnCardKey.self] = newValue } }
+    /// In `SoftSwitch` bleiben beide Seiten geladen; nur die sichtbare bestimmt Kopf und Glasverlauf.
+    var pageShown: Bool { get { self[PageShownKey.self] } set { self[PageShownKey.self] = newValue } }
 }
+private struct PageShownKey: EnvironmentKey { static let defaultValue = true }
 
 struct Card<Content: View>: View {
     private let padding: CGFloat
@@ -65,12 +68,6 @@ struct Card<Content: View>: View {
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(tint ?? Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-            // Weiß auf fast weißem Grund: eine Haarlinie hält die Karte zusammen, kein Schatten (25.12.2026).
-            .overlay {
-                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                    .strokeBorder(Color(light: 0x0A132A, dark: 0xFFFFFF).opacity(0.06), lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
             .environment(\.onCard, true)
     }
 }
@@ -106,17 +103,20 @@ struct PrimaryButton: View {
     /// Gefüllt im Graublau mit weißer Schrift: nur dort, wo zwei Tasten untereinander stehen und eine führt.
     var solid: Bool = false
     let action: () -> Void
+    @Environment(\.onCard) private var onCard
+    /// Auf einer weißen Karte wäre die weiße Taste unsichtbar: dort ist sie immer gefüllt (Stefan, 26.12.2026, 08:08).
+    private var filled: Bool { solid || onCard }
 
     private var label: some View {
         HStack(spacing: 10) {
             if isLoading {
-                ProgressView().tint(solid ? Palette.startGlyph : Palette.keyGlyph)
+                ProgressView().tint(filled ? Palette.startGlyph : Palette.keyGlyph)
             }
             Text(title)
                 .font(Typo.strong)
                 .multilineTextAlignment(.center)
         }
-        .foregroundStyle(solid ? Palette.startGlyph : Palette.keyGlyph)
+        .foregroundStyle(filled ? Palette.startGlyph : Palette.keyGlyph)
         .frame(maxWidth: .infinity, minHeight: 30)
     }
 
@@ -126,16 +126,16 @@ struct PrimaryButton: View {
                 // Noch nicht bereit: ruhige graue Fläche mit lesbarer Schrift. Das Glas des Systems
                 // wurde gesperrt fast weiß, Taste und Text waren nicht zu erkennen (Stefan, 16.12.2026).
                 Text(title).font(Typo.strong).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
-                    .padding(.horizontal, 24).frame(maxWidth: .infinity, minHeight: 60)
+                    .padding(.horizontal, 24).frame(maxWidth: .infinity, minHeight: 48)
                     .background(Palette.fill, in: Capsule())
                     .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton).accessibilityHint(T("Noch nicht ausgefüllt"))
             } else {
                 Button(action: action) {
                     label
                         .padding(.horizontal, 24)
-                        .padding(.vertical, 12)
-                        .frame(minHeight: 60)
-                        .background { KeyFace(solid: solid) }
+                        .padding(.vertical, 9)
+                        .frame(minHeight: 48)
+                        .background { KeyFace(solid: filled) }
                         .contentShape(Capsule())
                 }
                 .buttonStyle(PressStyle())
@@ -194,14 +194,53 @@ struct QuietButton: View {
 /// Zeichen für jede Taste oben rechts in der Leiste. Ab iOS 26 legt das System selbst den
 /// Liquid-Glass-Kreis an (44 pt, wie beim Zurück-Pfeil), davor ein gleich großer Material-Kreis.
 /// Deshalb nie einen eigenen Kreis dahinter und nie Text statt Zeichen (Stefan, 15.12.2026).
+/// 26.12.2026, 08:04 (Stefan: „den weißen Hintergrund raus, erst beim Scrollen smooth einblenden"): ganz oben steht nur
+/// das Zeichen; läuft Inhalt darunter durch, kommt der Kreis weich dazu.
 struct HeadIcon: View {
     let name: String
+    @ObservedObject private var head = HeadState.shared
     init(_ name: String) { self.name = name }
     var body: some View {
-        let icon = Image(systemName: name).font(.fixed(17, .bold)).foregroundStyle(Palette.ink)
-        if #available(iOS 26.0, *) { icon.frame(width: 28, height: 28).contentShape(Circle()) }
-        else { icon.frame(width: 44, height: 44).background(.ultraThinMaterial, in: Circle()).contentShape(Circle()) }
+        Image(systemName: name).font(.fixed(17, .bold)).foregroundStyle(Palette.ink)
+            .frame(width: 44, height: 44)
+            .background {
+                Circle().fill(.ultraThinMaterial).overlay(Circle().fill(Palette.surface.opacity(0.72)))
+                    .opacity(head.scrolled ? 1 : 0)
+                    .animation(.easeOut(duration: 0.28), value: head.scrolled)
+            }
+            .contentShape(Circle())
     }
+}
+
+/// Taste im Kopf ohne den festen Glas-Kreis des Systems; den Grund zeichnet `HeadIcon` selbst.
+struct HeadItem<Content: View>: ToolbarContent {
+    let place: ToolbarItemPlacement
+    /// Ohne den Systemkreis rückt die Leiste die Taste 10 pt nach innen; so steht sie wieder auf der Kante der Seite.
+    let shift: CGFloat
+    let content: Content
+    init(_ place: ToolbarItemPlacement, shift: CGFloat = 10, @ViewBuilder content: () -> Content) { self.place = place; self.shift = shift; self.content = content() }
+    var body: some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            ToolbarItem(placement: place) { content.buttonStyle(.plain).offset(x: shift) }.sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: place) { content.buttonStyle(.plain) }
+        }
+    }
+}
+
+/// Ob die vorderste Seite gescrollt ist. Jede Seite meldet sich beim Erscheinen an und beim Verschwinden ab,
+/// so gilt nach dem Schließen eines Blatts wieder der Stand der Seite darunter.
+final class HeadState: ObservableObject {
+    static let shared = HeadState()
+    @Published private(set) var scrolled = false
+    private var pages: [(id: UUID, on: Bool)] = []
+    func set(_ id: UUID, _ on: Bool, front: Bool = false) {
+        if front { pages.removeAll { $0.id == id }; pages.append((id, on)) }
+        else if let i = pages.firstIndex(where: { $0.id == id }) { pages[i].on = on }
+        sync()
+    }
+    func leave(_ id: UUID) { pages.removeAll { $0.id == id }; sync() }
+    private func sync() { let now = pages.last?.on ?? false; if now != scrolled { scrolled = now } }
 }
 
 /// Dieselbe Taste außerhalb der Systemleiste (eigene Köpfe von Blättern).
@@ -470,7 +509,7 @@ struct RowLabel: View {
                 .multilineTextAlignment(.leading)
                 // Lange Wörter („Push-Benachrichtigungen") schrumpfen leicht, statt ein einzelnes „n" in die nächste Zeile zu schieben.
                 .lineLimit(2)
-                .minimumScaleFactor(0.82)
+                .minimumScaleFactor(0.92)
             // Der Wert steht unter dem Namen: daneben wurde er vor dem Pfeil zu „…" (Stefan, 16.12.2026).
             if let value {
                 Text(value).font(Typo.rowSmall).foregroundStyle(Palette.soft).multilineTextAlignment(.leading)
@@ -480,7 +519,7 @@ struct RowLabel: View {
             Spacer(minLength: 8)
             if badge > 0 {
                 Text("\(badge)")
-                    .font(Typo.rowSmall.weight(.bold))
+                    .font(.pt(16, .bold))
                     .foregroundStyle(Palette.ink)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 3)
@@ -579,12 +618,12 @@ struct NoticeModifier: ViewModifier {
         content.overlay(alignment: .top) {
             if let message, !message.isEmpty {
                 Text(message)
-                    .font(Typo.small.weight(.semibold))
+                    .font(.pt(15, .semibold))
                     .foregroundStyle(Palette.paper)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 12)
-                    .background(Palette.ink, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .background(Palette.action, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                     .padding(.horizontal, 20)
                     .padding(.top, 8)
                     .transition(.move(edge: .top).combined(with: .opacity))
@@ -668,29 +707,42 @@ struct ProjectMenu: View {
 }
 
 
+/// Leiste unten schmal oder normal. Eigener kleiner Speicher (26.12.2026): Lag das im AppState, zeichnete jeder
+/// Richtungswechsel beim Scrollen die ganze App neu, und das Scrollen hakte. Jetzt hört nur die Leiste zu.
+final class BarState: ObservableObject {
+    static let shared = BarState()
+    @Published var compact = false
+}
+
 /// Inhalt läuft oben unter Statusleiste/Kopf und unten unter die Leiste durch;
 /// die Ränder blenden weich aus (Liquid Glass ab iOS 26).
 struct SoftScrollEdges: ViewModifier {
     /// Ganz oben liegt NIE etwas über der Überschrift, erst beim Scrollen.
     @State private var scrolled = false
-    @EnvironmentObject private var state: AppState
-    /// Letzter Stand der Liste, um die Richtung zu erkennen (für die Leiste unten).
-    @State private var lastY: CGFloat = 0
+    @State private var page = UUID()
+    @Environment(\.pageShown) private var shown
+    /// Letzter Stand der Liste, um die Richtung zu erkennen (für die Leiste unten). Nur ein Merker, zeichnet nichts neu.
+    private final class Mark { var y: CGFloat = 0 }
+    @State private var last = Mark()
 
     func body(content: Content) -> some View {
         edges(content)
             .onScrollGeometryChange(for: CGFloat.self) { g in
                 (g.contentOffset.y + g.contentInsets.top).rounded()
             } action: { _, y in
-                let delta = y - lastY
+                let delta = y - last.y
                 guard abs(delta) >= 8 || y < 12 else { return }
-                lastY = y
+                last.y = y
                 let compact = y >= 12 && delta > 0
-                if compact != state.barCompact { state.barCompact = compact }
+                if compact != BarState.shared.compact { BarState.shared.compact = compact }
             }
             .onScrollGeometryChange(for: Bool.self) { g in
                 g.contentOffset.y + g.contentInsets.top > 4
-            } action: { _, now in scrolled = now }
+            } action: { _, now in scrolled = now; HeadState.shared.set(page, now) }
+            .onAppear { if shown { HeadState.shared.set(page, scrolled, front: true) } }
+            // Reiter gewechselt (Liste, Kalender): die jetzt sichtbare Seite gibt den Ton an.
+            .onChange(of: shown) { _, now in if now { HeadState.shared.set(page, scrolled, front: true) } }
+            .onDisappear { HeadState.shared.leave(page) }
             .overlay(alignment: .top) { GlassTopEdge(on: scrolled) }
     }
 
@@ -710,23 +762,78 @@ struct SoftScrollEdges: ViewModifier {
 }
 
 
+/// Meldet, ob die Seite wirklich in einen Stapel geschoben wurde. `isPresented` allein genügt nicht: es gilt auch für
+/// die erste Seite eines Blatts, und dort gibt es kein Zurück.
+private struct PushProbe: UIViewControllerRepresentable {
+    let found: (Bool) -> Void
+    func makeUIViewController(context: Context) -> Probe { Probe(found: found) }
+    func updateUIViewController(_ probe: Probe, context: Context) { probe.found = found }
+
+    final class Probe: UIViewController {
+        var found: (Bool) -> Void
+        init(found: @escaping (Bool) -> Void) { self.found = found; super.init(nibName: nil, bundle: nil) }
+        @available(*, unavailable) required init?(coder: NSCoder) { fatalError("init(coder:)") }
+        override func loadView() { let v = UIView(); v.isUserInteractionEnabled = false; v.backgroundColor = .clear; view = v }
+        override func viewWillAppear(_ animated: Bool) { super.viewWillAppear(animated); look() }
+        override func viewDidAppear(_ animated: Bool) { super.viewDidAppear(animated); look() }
+        private func look() {
+            guard let nav = navigationController else { return }
+            var page: UIViewController = self
+            while let up = page.parent, up !== nav { page = up }
+            guard let i = nav.viewControllers.firstIndex(of: page) else { return }
+            if i > 0 {
+                // Ohne den Pfeil des Systems schaltet iOS auch das Wischen vom Rand ab. Hier bleibt es an.
+                PopSwipe.shared.nav = nav
+                nav.interactivePopGestureRecognizer?.delegate = PopSwipe.shared
+                nav.interactivePopGestureRecognizer?.isEnabled = true
+            }
+            found(i > 0)
+        }
+    }
+    private final class PopSwipe: NSObject, UIGestureRecognizerDelegate {
+        static let shared = PopSwipe()
+        weak var nav: UINavigationController?
+        func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+            guard let nav = (g.view?.next as? UINavigationController) ?? nav else { return false }
+            return nav.viewControllers.count > 1 && nav.transitionCoordinator == nil
+        }
+    }
+}
+
 /// Seitentitel im Kopf, immer an derselben Stelle (Stefan, 15.12.2026): auf den
-/// Hauptseiten links oben, auf Unterseiten klein rechts neben dem Pfeil. Nie darunter.
+/// Hauptseiten links oben, auf Unterseiten rechts neben dem Pfeil. Nie darunter.
+/// Zurück-Pfeil ohne festen Kreis (Stefan, 26.12.2026, 08:42: „nie einfärben, erst beim Scrollen"): wie alle Kopf-Tasten.
+/// Leerer Titel: nur der Pfeil, der Titel der Leiste bleibt, wie die Seite ihn setzt.
 struct PageTitleModifier: ViewModifier {
     let title: String
-    @Environment(\.isPresented) private var pushed
-    func body(content: Content) -> some View {
-        content
-            .navigationTitle("")
+    @State private var pushed = false
+    @Environment(\.dismiss) private var dismiss
+    @ViewBuilder func body(content: Content) -> some View {
+        let page = content
             .navigationBarTitleDisplayMode(.inline)
+            // Der Pfeil des Systems geht erst weg, wenn feststeht, dass der eigene da ist.
+            .navigationBarBackButtonHidden(pushed)
+            .background { PushProbe { now in if now != pushed { pushed = now } }.frame(width: 0, height: 0).accessibilityHidden(true) }
             .toolbar {
-                if #available(iOS 26.0, *) {
-                    ToolbarItem(placement: .topBarLeading) { PageTitleText(text: title, small: pushed) }
-                        .sharedBackgroundVisibility(.hidden)
-                } else {
-                    ToolbarItem(placement: .topBarLeading) { PageTitleText(text: title, small: pushed) }
+                if pushed || !title.isEmpty {
+                    if #available(iOS 26.0, *) {
+                        ToolbarItem(placement: .topBarLeading) { head }.sharedBackgroundVisibility(.hidden)
+                    } else {
+                        ToolbarItem(placement: .topBarLeading) { head }
+                    }
                 }
             }
+        if title.isEmpty { page } else { page.navigationTitle("") }
+    }
+    private var head: some View {
+        HStack(spacing: 2) {
+            if pushed {
+                Button { Haptics.tap(); dismiss() } label: { HeadIcon("chevron.left") }
+                    .buttonStyle(.plain).accessibilityLabel(T("Zurück"))
+            }
+            if !title.isEmpty { PageTitleText(text: title, small: pushed) }
+        }
+        .offset(x: pushed ? -10 : 0)
     }
 }
 
@@ -758,7 +865,7 @@ struct PageTitleText: View {
     var body: some View {
         Text(text)
             // Überall groß, auch im Fenster und neben dem Zurück-Pfeil; nur sehr lange Titel kleiner (Stefan, 16.12.2026).
-            .font(.system(size: text.count <= 15 ? (small ? 30 : 28) : (text.count <= 20 ? 25 : 21), weight: .heavy))
+            .font(.pt(text.count <= 15 ? 28 : 22, .heavy))
             .tracking(-0.8)
             .foregroundStyle(Palette.ink)
             .lineLimit(1)
@@ -770,6 +877,8 @@ struct PageTitleText: View {
 /// Welcher Tarif gerade läuft: klein und farbig, im Profil und in den Einstellungen.
 struct TarifTag: View {
     let tarif: String?
+    /// Auf der blauen Karte: weiß auf hellem Glas statt eigener Farbe.
+    var onBlue = false
     var body: some View {
         let ultra = tarif == "ultra", plus = tarif == "team"
         let tone = ultra ? Color(light: 0x064588, dark: 0x587490) : plus ? Color(light: 0x38495B, dark: 0x5D7A98) : Palette.soft
@@ -779,10 +888,12 @@ struct TarifTag: View {
             if ultra { Image(systemName: "sparkles").font(.system(size: 11, weight: .bold)) }
             Text(ultra ? "Ultra" : plus ? "Plus" : "Free").font(.pt(14, .heavy))
         }
-            .foregroundStyle(ultra ? Color.white : tone)
+            .foregroundStyle(ultra || onBlue ? Color.white : tone)
             .padding(.horizontal, 11).padding(.vertical, 5)
             .background {
-                if ultra {
+                if onBlue {
+                    Capsule().fill(Color.white.opacity(0.2))
+                } else if ultra {
                     TimelineView(.animation(minimumInterval: 1.0 / 20)) { tl in
                         let k = 0.5 + 0.5 * sin(tl.date.timeIntervalSinceReferenceDate * 1.2)
                         Capsule().fill(LinearGradient(colors: [Color(hex: 0x7AC3FF), Color(hex: 0x5D7A98), Color(hex: 0x1252A5)],
@@ -825,6 +936,8 @@ struct GlassWords: View {
 
 extension View {
     func pageTitle(_ title: String) -> some View { modifier(PageTitleModifier(title: title)) }
+    /// Unterseite mit eigenem oder ohne Titel: derselbe Zurück-Pfeil.
+    func headBack() -> some View { modifier(PageTitleModifier(title: "")) }
 }
 
 
@@ -844,10 +957,11 @@ struct GlassTopEdge: View {
                         // Nur ganz oben hinter Uhr und Akku löst sich der Inhalt auf; ab der Mitte
                         // des Kopfes liegt keine Farbe mehr (Stefan, 15.12.2026, 21:52 Uhr).
                         LinearGradient(stops: [
-                            .init(color: Palette.paper.opacity(0.94), location: 0),
-                            .init(color: Palette.paper.opacity(0.72), location: 0.22),
-                            .init(color: Palette.paper.opacity(0.28), location: 0.44),
-                            .init(color: Palette.paper.opacity(0), location: 0.66),
+                            // Kräftiger bis unter den Titel (26.12.2026, 08:40): „Mehr" lag sonst lesbar auf der durchlaufenden Liste.
+                            .init(color: Palette.paper.opacity(0.97), location: 0),
+                            .init(color: Palette.paper.opacity(0.95), location: 0.5),
+                            .init(color: Palette.paper.opacity(0.9), location: 0.84),
+                            .init(color: Palette.paper.opacity(0), location: 1),
                         ], startPoint: .top, endPoint: .bottom)
                         .opacity(on ? 1 : 0)
                         .animation(.easeOut(duration: 0.2), value: on)
@@ -858,6 +972,34 @@ struct GlassTopEdge: View {
             }
             .ignoresSafeArea(edges: .top)
         }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Grund hinter festen Reitern oben (Plan, Team): derselbe Glasverlauf wie die Leiste unten, nur gespiegelt. Der Inhalt läuft
+/// unscharf durch und verschwindet nach oben weich, statt an einer harten Fläche abzuschneiden (Stefan, 26.12.2026, 08:11).
+/// Ganz oben ist er unsichtbar, dann bleibt der Grund der Seite sauber.
+struct HeadTabsGlass: View {
+    @ObservedObject private var head = HeadState.shared
+    var body: some View {
+        ZStack {
+            // Kräftiger als unten: hier liegen Titel und Reiter darüber, durchlaufende Schrift darf sie nie stören (08:34).
+            Rectangle().fill(.regularMaterial)
+            Palette.paper.opacity(0.72)
+        }
+        .mask {
+            LinearGradient(stops: [.init(color: .black, location: 0),
+                                   .init(color: .black, location: 0.62),
+                                   .init(color: .black.opacity(0.8), location: 0.76),
+                                   .init(color: .black.opacity(0.3), location: 0.89),
+                                   .init(color: .black.opacity(0), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+        }
+        .padding(.bottom, -34)
+        .ignoresSafeArea(edges: [.top, .horizontal])
+        .opacity(head.scrolled ? 1 : 0)
+        .animation(.easeOut(duration: 0.25), value: head.scrolled)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -941,21 +1083,14 @@ private final class ClearBlurView: UIVisualEffectView {
 
 // MARK: - Fenster von unten
 
-/// Griff aus feinem Glas: bricht das Licht von dem, was darunter vorbeizieht (Stefan, 16.12.2026).
+/// Griff (Stefan, 26.12.2026, 08:46): schmaler, ganz runder Strich in einer ruhigen Farbe. Kein Glas, kein Rand.
 struct SheetGrip: View {
     var body: some View {
-        let shape = Capsule()
-        Group {
-            if #available(iOS 26.0, *) {
-                shape.fill(Palette.ink.opacity(0.14)).frame(width: 44, height: 6).glassEffect(.clear, in: shape)
-            } else {
-                shape.fill(.ultraThinMaterial).frame(width: 44, height: 6).overlay(shape.fill(Palette.ink.opacity(0.18)))
-            }
-        }
-        .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0.06)], startPoint: .top, endPoint: .bottom), lineWidth: 0.7))
-        .padding(.top, 11)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+        Capsule(style: .circular).fill(Palette.ink.opacity(0.18))
+            .frame(width: 36, height: 4)
+            .padding(.top, 10)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
@@ -972,7 +1107,7 @@ extension View {
         padding(.top, Metrics.gripSpace)
             .overlay(alignment: .top) {
                 LinearGradient(colors: [Palette.paper, Palette.paper.opacity(0)], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 18).padding(.top, Metrics.gripSpace).allowsHitTesting(false)
+                    .frame(height: 8).padding(.top, Metrics.gripSpace).allowsHitTesting(false)
             }
             .overlay(alignment: .top) { SheetGrip() }
             .modifier(SheetNotice())

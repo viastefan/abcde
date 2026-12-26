@@ -91,7 +91,7 @@ struct ApprovalsView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(r.label ?? T("Ohne Objekt")).font(Typo.strong).foregroundStyle(Palette.ink)
                         Text(when(r)).font(Typo.small).foregroundStyle(Palette.soft)
-                        ForEach(r.hints, id: \.self) { h in Text(Say.point(h)).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink) }
+                        ForEach(r.hints, id: \.self) { h in Text(Say.point(h)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink) }
                         if let n = r.note { Text(T("Antwort: %@", n)).font(Typo.body).foregroundStyle(Palette.soft) }
                     }
                     Spacer(minLength: 0)
@@ -112,7 +112,7 @@ struct ApprovalsView: View {
 
     private func pill(_ t: String, _ go: @escaping () -> Void) -> some View {
         Button(action: go) {
-            Text(t).font(.pt(15, .heavy)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+            Text(t).font(.pt(15, .heavy)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
                 .padding(.horizontal, 16).frame(minHeight: 44).background(Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle())
     }

@@ -41,11 +41,6 @@ function cleanTime(value: unknown): string | undefined {
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(value) ? value : undefined;
 }
 
-function localToday(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
 async function context() {
   const session = await currentUser();
   if (!session) return { error: NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 }) };
@@ -123,7 +118,7 @@ export async function POST(req: Request) {
   if (!reason) {
     return NextResponse.json({ error: "Bitte einen kurzen Grund angeben." }, { status: 400 });
   }
-  if (date > localToday()) {
+  if (date > berlinToday()) {
     return NextResponse.json({ error: "Ein Nachtrag liegt immer in der Vergangenheit." }, { status: 400 });
   }
   const gross = correctionGrossMinutes({ date, startTime, endTime });

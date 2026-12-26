@@ -462,7 +462,6 @@ final class AppState: ObservableObject {
     /// Pause, Weiter, Beenden: `PATCH /api/shifts` mit `action`.
     /// Standort geht nur beim Beenden mit.
     /// Leiste unten: beim Runterscrollen schmal (nur Zeichen), beim Hochscrollen sofort wieder mit Text.
-    @Published var barCompact = false
     @Published var endCeremony: EndCeremony?
     @Published var taskCeremony: TaskCeremony?
     /// Angenommene Einladung, die noch niemand gesehen hat (JoinOverlay).

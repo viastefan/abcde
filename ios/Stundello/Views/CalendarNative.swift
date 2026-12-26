@@ -276,6 +276,9 @@ struct CalendarNativeView: View {
         return Array(out.prefix(4))
     }
 
+    private static let doneTint = Color(light: 0xF6E6C8, dark: 0x3A3426)
+    private static let doneInk = Color(light: 0x946A28, dark: 0xE9C98C)
+
     private func doneOn(_ k: String) -> Bool {
         if isLead { return members.contains { m in (m.shifts ?? []).contains { ($0.date ?? "") == k && $0.status == "done" } } }
         return state.shifts.contains { $0.isDone && ($0.startDate.map { Fmt.dayKey($0) } ?? "") == k }
@@ -288,10 +291,10 @@ struct CalendarNativeView: View {
         let colors = dots(k, selected: isSel)
         return VStack(spacing: 4) {
             Text("\(cal.component(.day, from: d))")
-                .font(.system(size: 16, weight: isToday || isSel ? .heavy : .semibold))
+                .font(.pt(15, .semibold))
                 .foregroundStyle(isSel ? Palette.startGlyph : (isToday || holidays[k] != nil ? Palette.live : Palette.ink))
             HStack(spacing: 3) {
-                if doneOn(k) { doneMark(isSel ? Palette.startGlyph : Palette.soft) }
+                if doneOn(k) { doneMark(isSel ? Palette.startGlyph : Self.doneInk) }
                 ForEach(Array(colors.enumerated()), id: \.offset) { _, c in
                     Circle().fill(isSel ? Palette.startGlyph.opacity(0.92) : c).frame(width: 6, height: 6)
                 }
@@ -300,9 +303,9 @@ struct CalendarNativeView: View {
             awayMark.opacity(absences(on: k).isEmpty ? 0 : 1)
         }
         .frame(maxWidth: .infinity, minHeight: 54)
-        // Tage tragen ihre Fläche (Stefan, 26.12.2026, 07:37): geplanter Einsatz im Markenton getönt, Erledigtes ruhig grau.
+        // Tage tragen ihre Fläche (Stefan, 26.12.2026, 07:37): geplanter Einsatz im Markenton getönt, Erledigtes in warmem Sand (08:34), damit es sich klar vom Blau abhebt.
         // Der gewählte Tag ist Graublau mit weißer Schrift; vorher im Dunkeln weiß auf weiß.
-        .background(isSel ? Palette.action : (!colors.isEmpty ? Palette.send.opacity(0.24) : (doneOn(k) ? Palette.fill : (isToday ? Palette.live.opacity(0.12) : Color.clear))),
+        .background(isSel ? Palette.action : (!colors.isEmpty ? Palette.send.opacity(0.24) : (doneOn(k) ? Self.doneTint : (isToday ? Palette.live.opacity(0.12) : Color.clear))),
                     in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .padding(2)
         .contentShape(Rectangle())
@@ -336,7 +339,7 @@ struct CalendarNativeView: View {
                 }
             }
             Spacer(minLength: 6)
-            legendItem(T("Erledigt")) { Image(systemName: "checkmark").font(.mark(11, .black)).foregroundStyle(Palette.soft) }
+            legendItem(T("Erledigt")) { Image(systemName: "checkmark").font(.mark(11, .black)).foregroundStyle(Self.doneInk) }
             Spacer(minLength: 6)
             legendItem(T("Abwesend")) { awayMark }
         }
@@ -366,7 +369,7 @@ struct CalendarNativeView: View {
                         Text(n > 0 ? "\(n)" : "·").font(.pt(14, .bold)).foregroundStyle(isSel ? Palette.startGlyph.opacity(0.9) : Palette.live)
                     }
                     .frame(maxWidth: .infinity).padding(.vertical, 10)
-                    .background(isSel ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .background(isSel ? Palette.action : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 .buttonStyle(PressStyle())
             }
@@ -409,36 +412,22 @@ struct CalendarNativeView: View {
 
     private func row(_ item: CalItem) -> some View {
         Button { detail = .entry(item.entry) } label: {
-            HStack(alignment: .top, spacing: 14) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.entry.startTime ?? "").font(.pt(18, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
-                    if let end = item.entry.endTime, !end.isEmpty {
-                        Text(end).font(Typo.small).monospacedDigit().foregroundStyle(Palette.faint)
-                    }
-                }
-                .lineLimit(1).fixedSize(horizontal: true, vertical: false)
-                .frame(minWidth: 58, alignment: .leading)
-                RoundedRectangle(cornerRadius: 2).fill(item.member.map { PersonColor.color($0.email, in: members) } ?? Palette.live).frame(width: 4)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(item.entry.label ?? item.entry.title ?? T("Einsatz")).font(Typo.strong).foregroundStyle(Palette.ink)
-                    if let t = item.entry.title, let l = item.entry.label, t != l { Text(t).font(Typo.small).foregroundStyle(Palette.soft) }
-                    if let c = item.entry.employerName { Text(c).font(Typo.small).foregroundStyle(Palette.soft) }
-                    if item.entry.request?.status == "offen" {
-                        Text(item.entry.request?.kind == "absage" ? T("Absage angefragt") : T("Verschieben angefragt")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.live)
-                    }
-                    if let m = item.member {
-                        HStack(spacing: 6) {
-                            Avatar(name: m.displayName, size: 20, email: m.email)
-                            Text(m.displayName).font(Typo.small).foregroundStyle(Palette.soft)
+            // Dieselbe Karte wie in der Liste (Stefan, 26.12.2026, 08:39); hier kommen Person, Firma und offene Anfrage dazu.
+            PlanFace(entry: item.entry) {
+                if item.member != nil || item.entry.employerName != nil || item.entry.request?.status == "offen" {
+                    HStack(spacing: 8) {
+                        if let m = item.member {
+                            Avatar(name: m.displayName, size: 24, email: m.email)
+                            Text(m.displayName).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                        }
+                        if let c = item.entry.employerName { Text(c).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
+                        Spacer(minLength: 0)
+                        if item.entry.request?.status == "offen" {
+                            Text(item.entry.request?.kind == "absage" ? T("Absage angefragt") : T("Verschieben angefragt")).font(.pt(14, .semibold)).foregroundStyle(Palette.send).lineLimit(1)
                         }
                     }
                 }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
         }
         .buttonStyle(PressStyle())
     }
@@ -586,7 +575,7 @@ struct CalendarNewEntrySheet: View {
                 Text("\(Calendar.current.component(.day, from: d))").font(.pt(21, .heavy)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
             }
             .frame(width: 58, height: 74)
-            .background(on ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background(on ? Palette.action : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

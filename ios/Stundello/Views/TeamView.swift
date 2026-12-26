@@ -50,10 +50,7 @@ struct TeamView: View {
         }
         .pickerStyle(.segmented)
         .padding(.horizontal, Metrics.pagePadding).padding(.top, 4).padding(.bottom, 8)
-        .background(Palette.paper)
-        .background(alignment: .bottom) {
-            LinearGradient(colors: [Palette.paper, Palette.paper.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 14).offset(y: 14).allowsHitTesting(false)
-        }
+        .background { HeadTabsGlass() }
     }
 
     private var teamPage: some View {
@@ -106,19 +103,19 @@ struct TeamView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(members.count == 1 ? T("1 Person") : T("%d Personen", members.count)).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
                 // Wer gerade arbeitet, zeigt der grüne Punkt am Bild.
-                if !waiting.isEmpty { Text(T("%d eingeladen", waiting.count)).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.soft) }
+                if !waiting.isEmpty { Text(T("%d eingeladen", waiting.count)).font(.pt(17, .semibold)).foregroundStyle(Palette.soft) }
             }
             if state.lens == .admin {
                 Button { showInvite = true } label: {
                     Text(T("Mitarbeiter einladen")).font(.pt(17, .heavy))
                         .foregroundStyle(Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 52).background(Palette.key, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                 }.buttonStyle(PressStyle())
             }
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 36, style: .continuous)).environment(\.onCard, true)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
     }
 
     /// Offene Einladungen: jede eine eigene runde Box. Antippen zeigt alle Einzelheiten.
@@ -146,8 +143,8 @@ struct TeamView: View {
                             }
                             .padding(.horizontal, 18).padding(.vertical, 16)
                             .background { PendingGlow() }
-                            .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
-                            .contentShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                            .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                         }
                         .buttonStyle(PressStyle())
                         .accessibilityHint(T("Zeigt alle Einzelheiten"))
@@ -174,7 +171,7 @@ struct TeamView: View {
                             row(m)
                                 .padding(6)
                                 .background { PendingGlow() }
-                                .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+                                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                         }
                     }
                 } else {
@@ -182,7 +179,7 @@ struct TeamView: View {
                         ForEach(list) { m in row(m) }
                     }
                     .padding(6)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous)).environment(\.onCard, true)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
                 }
             }
         }
@@ -374,7 +371,7 @@ struct SitesView: View {
                     PlaceImage(name: item.name, imageUrl: rec?.imageUrl ?? r.imageUrl,
                                coordinate: state.sites.first { $0.name.lowercased() == item.name.lowercased() }.flatMap { s in s.lat.flatMap { la in s.lng.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } } },
                                size: CGSize(width: 200, height: 200), address: item.address)
-                        .frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.name).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2)
                         if let address = item.address, !address.isEmpty {
@@ -399,7 +396,7 @@ struct SitesView: View {
             }
         }
         .padding(14)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous)).environment(\.onCard, true)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
     }
 
     private func mapURL(_ item: Item) -> URL? {

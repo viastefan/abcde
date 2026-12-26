@@ -54,7 +54,7 @@ struct SettingsView: View {
                     // Schnellzugriff steht auch hier (Stefan, 22.12.2026: „wo sind die Schnellzugriffe bei Mehr hin?").
                     if state.lens == .worker, state.company?.company?.id != nil {
                         SectionTitle(text: T("Schnellzugriff")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
-                        QuickAccessStrip(isLead: false, asList: true, skip: ["punkte", "abwesenheit"])
+                        QuickAccessStrip(isLead: false, asList: true, rowsBelow: true, skip: ["punkte", "abwesenheit"])
                     }
                     areasCard
 
@@ -198,61 +198,45 @@ struct SettingsView: View {
         let who = state.me?.name ?? mail ?? ""
         let tarif = state.lens != .client ? state.company?.company?.mine : nil
         let seen = state.lens != .client && !state.isFree && !state.needsWay
-        // Ruhiger (Stefan, 23.12.2026: „zu viele Infos da oben"): oben nur Name, Rolle und Adresse, je eine Zeile.
-        // Tarif und Demo stehen darunter als kleine Marken, der Hinweis zur Karte als eigene Zeile. Nichts fällt weg.
-        return Card(padding: 20) {
-            Button { state.profileOpen = true } label: {
-                // Moderner (Stefan, 25.12.2026): Bild mit feinem Mint-Ring, Name groß, Tarif als kleine Marke oben rechts.
-                // Der Weg zur eigenen Karte ist eine ruhige Zeile mit Pfeil am Fuß. Alles von vorher steht weiter da.
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack(alignment: .top, spacing: 14) {
-                        // Nur die Anfangsbuchstaben, kein Foto (Stefan, 16.12.2026).
-                        Avatar(name: who, size: 60, email: mail, ring: false, showPhoto: false)
-                            .padding(3)
-                            .overlay {
-                                Circle().strokeBorder(
-                                    LinearGradient(colors: [Color(hex: 0x5D7A98), Color(light: 0xF4EEE3, dark: 0x16223F)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                                    lineWidth: 2)
-                            }
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(state.me?.name ?? "").font(Typo.title).foregroundStyle(Palette.ink)
-                                .lineLimit(1).minimumScaleFactor(0.7)
-                            Text(accountLine).font(Typo.rowSmall.weight(.medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
-                            Text(mail ?? "").font(Typo.small).foregroundStyle(Palette.faint)
-                                .lineLimit(1).truncationMode(.middle).minimumScaleFactor(0.85)
-                        }
-                        .padding(.top, 4)
-                        .layoutPriority(1)
-                        Spacer(minLength: 0)
-                        if let tarif { TarifTag(tarif: tarif).fixedSize().padding(.top, 4) }
+        // Deine Karte im Markenverlauf wie die Tageskarte auf „Heute" (Stefan, 26.12.2026, 08:38): Bild, Name und Rolle groß,
+        // Tarif als Glasmarke, darunter die ganze Adresse und der Weg zur eigenen Karte. Nichts fällt weg.
+        return Button { Haptics.tap(); state.profileOpen = true } label: {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .center, spacing: 14) {
+                    // Nur die Anfangsbuchstaben, kein Foto (Stefan, 16.12.2026).
+                    Avatar(name: who, size: 58, email: mail, ring: false, showPhoto: false)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(state.me?.name ?? "").font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(accountLine).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.86)).lineLimit(1)
                     }
-                    if state.isDemo {
-                        HStack(spacing: 7) {
-                            Circle().fill(Palette.link).frame(width: 6, height: 6)
-                            Text(T("Demo mit Beispiel-Daten"))
-                                .font(.pt(13, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
-                            Spacer(minLength: 0)
-                        }
-                    }
-                    if seen {
-                        HStack(spacing: 10) {
-                            Image(systemName: "person.text.rectangle").font(.mark(17, .medium)).foregroundStyle(Palette.ink)
-                            Text(T("So sehen dich Team und Marktplatz"))
-                                .font(Typo.rowSmall.weight(.semibold)).foregroundStyle(Palette.ink)
-                                .lineLimit(1).minimumScaleFactor(0.8)
-                            Spacer(minLength: 4)
-                            Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
-                        }
-                        .padding(.horizontal, 14).frame(minHeight: 48)
-                        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    }
+                    Spacer(minLength: 0)
                 }
-                .multilineTextAlignment(.leading)
-                .contentShape(Rectangle())
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(mail ?? "").font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.86)).lineLimit(1).truncationMode(.middle)
+                    if state.isDemo { Text(T("Demo mit Beispiel-Daten")).font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.7)).lineLimit(1) }
+                }
+                HStack(spacing: 8) {
+                    if seen {
+                        HStack(spacing: 7) {
+                            Image(systemName: "person.text.rectangle").font(.mark(14, .semibold))
+                            Text(T("Meine Karte ansehen")).font(.pt(15, .semibold)).lineLimit(1)
+                        }
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 14).frame(height: 38)
+                        .background(Color.white.opacity(0.2), in: Capsule())
+                    }
+                    Spacer(minLength: 0)
+                    if let tarif { TarifTag(tarif: tarif, onBlue: true).fixedSize() }
+                }
             }
-            .buttonStyle(PressStyle())
-            .accessibilityHint(T("Öffnet deine Daten"))
+            .multilineTextAlignment(.leading)
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)) }
+            .contentShape(Rectangle())
         }
+        .buttonStyle(PressStyle())
+        .accessibilityHint(T("Öffnet deine Daten"))
     }
 
     @ViewBuilder
@@ -299,16 +283,22 @@ struct SettingsView: View {
             NavigationLink {
                 MarketView()
             } label: {
+                // Helle Karte in der Familie der anderen statt des dunklen Blocks (Stefan, 26.12.2026, 08:40).
                 HStack(spacing: 14) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(T("Marktplatz")).font(Typo.title).foregroundStyle(.white)
-                        Text(state.lens == .admin ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen.")).font(Typo.row).foregroundStyle(.white.opacity(0.74))
+                    Image(systemName: "mappin.and.ellipse").font(.mark(22, .semibold)).foregroundStyle(.white)
+                        .frame(width: 52, height: 52)
+                        .background(LinearGradient(colors: [Color(hex: 0x2C4A6E), Color(hex: 0x5D7A98), Color(hex: 0x7AC3FF)], startPoint: .topLeading, endPoint: UnitPoint(x: 1.25, y: 1.25)),
+                                    in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("Marktplatz")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                        Text(state.lens == .admin ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen."))
+                            .font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 0)
-                    Image(systemName: "dot.radiowaves.left.and.right").font(.mark(24, .heavy)).foregroundStyle(Color(hex: Accent.now.dark))
+                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint.opacity(0.75))
                 }
-                .multilineTextAlignment(.leading).padding(22).frame(maxWidth: .infinity, alignment: .leading)
-                .background(MarketMapCard.sky, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                .multilineTextAlignment(.leading).padding(16).padding(.trailing, 4).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             }
             .buttonStyle(PressStyle())
             Card(padding: 8) {
@@ -689,7 +679,7 @@ struct DeleteAccountSheet: View {
                         }
                         if let error {
                             Text(error)
-                                .font(Typo.rowSmall.weight(.semibold))
+                                .font(.pt(16, .semibold))
                                 .foregroundStyle(Palette.danger)
                         }
                         Button {
@@ -718,7 +708,7 @@ struct DeleteAccountSheet: View {
             .scrollDismissesKeyboard(.interactively)
             .pageBackground()
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Button {
                         dismiss()
                     } label: {

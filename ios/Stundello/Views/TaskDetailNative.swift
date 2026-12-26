@@ -115,7 +115,7 @@ struct TaskDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if isLead, let task {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Menu {
                         Button { Task { await TaskEdit.setPriority(state, task: task, high: !task.isHigh) } } label: {
                             Label(task.isHigh ? T("Nicht mehr wichtig") : T("Als wichtig markieren"), systemImage: task.isHigh ? "flag.slash" : "flag.fill")
@@ -145,15 +145,15 @@ struct TaskDetailView: View {
                 Spacer(minLength: 0)
             }
             .padding(16)
-            .background(Color(hex: 0x41556A).opacity(0.13), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+            .background(Color(hex: 0x41556A).opacity(0.13), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         } else {
             Button { finish(task) } label: {
                 Group {
                     if finishing { ProgressView().tint(Palette.keyGlyph) } else {
-                        Text(task.isComplete ? T("Abschließen und weitergeben") : T("Alles abschließen, %d offen", task.totalCount - task.doneCount)).font(.pt(18, .bold))
+                        Text(task.isComplete ? T("Abschließen und weitergeben") : T("Alles abschließen, %d offen", task.totalCount - task.doneCount)).font(.pt(17, .bold))
                     }
                 }
-                .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 60).background(Palette.key, in: Capsule())
+                .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
             }
             .buttonStyle(PressStyle()).disabled(finishing)
         }
@@ -178,7 +178,7 @@ struct TaskDetailView: View {
     private struct AreaRef: Identifiable { let id: String }
 
     private func label(_ t: String) -> some View {
-        Text(t).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+        Text(t).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
     }
 
     private func header(_ task: SchiftaTask) -> some View {
@@ -189,9 +189,30 @@ struct TaskDetailView: View {
                     .padding(.horizontal, 12).padding(.vertical, 6).background(Palette.live, in: Capsule())
             }
             Text(task.title ?? T("Aufgabe")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
-            if let site = task.siteName, !site.isEmpty { Text(site).font(Typo.body).foregroundStyle(Palette.soft) }
+            if let site = task.siteName, !site.isEmpty { siteCard(site) }
             if let note = task.note, !note.isEmpty { Text(note).font(Typo.body).foregroundStyle(Palette.soft) }
         }
+    }
+
+    /// Zu welchem Objekt die Aufgabe gehört: Bild, Name und Adresse, ein Tipp öffnet es (Stefan, 26.12.2026, 08:00).
+    @ViewBuilder private func siteCard(_ name: String) -> some View {
+        let site = state.sites.first { $0.name.lowercased() == name.lowercased() }
+        let card = HStack(spacing: 12) {
+            SitePhotoBadge(name: name, size: 46)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(name).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                if let line = site?.addressLine { Text(line).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .contentShape(Rectangle())
+        .padding(.top, 8)
+        if let site {
+            NavigationLink { ObjectDetailView(row: ObjectRow(id: site.id, name: site.name, city: site.city, address: site.addressLine)) } label: { card }
+                .buttonStyle(PressStyle())
+        } else { card }
     }
 
     private func areaCard(_ task: SchiftaTask, _ area: TaskArea) -> some View {
@@ -311,7 +332,7 @@ struct AreaDetailSheet: View {
                 if let task, let area {
                     VStack(alignment: .leading, spacing: 22) {
                         VStack(alignment: .leading, spacing: 6) {
-                            if let site = task.siteName { Text(site).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft) }
+                            if let site = task.siteName { Text(site).font(.pt(15, .semibold)).foregroundStyle(Palette.soft) }
                             Text(area.label ?? T("Bereich")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
                         }
 
@@ -329,8 +350,8 @@ struct AreaDetailSheet: View {
                             if editingHint {
                                 TextField(T("z. B. Hinten rechts besonders gründlich"), text: $hintDraft, axis: .vertical).lineLimit(1...5).fieldStyle()
                                 Button { Task { await TaskEdit.setHint(state, task: task, areaId: area.id, hint: hintDraft); editingHint = false } } label: {
-                                    Text(T("Speichern")).font(Typo.strong).foregroundStyle(Palette.keyGlyph)
-                                        .padding(.horizontal, 20).padding(.vertical, 11).background(Palette.key, in: Capsule())
+                                    Text(T("Speichern")).font(Typo.strong).foregroundStyle(Palette.smallKeyGlyph)
+                                        .padding(.horizontal, 20).padding(.vertical, 11).background(Palette.smallKey, in: Capsule())
                                 }
                                 .buttonStyle(PressStyle())
                             } else if let hint = area.hint, !hint.isEmpty {
@@ -362,7 +383,7 @@ struct AreaDetailSheet: View {
                                     Text(isLead ? T("Bild hinzufügen (zeigt, wie es sein soll)") : T("Foto hinzufügen"))
                                 }
                                 .font(Typo.strong).foregroundStyle(Palette.ink)
-                                .frame(maxWidth: .infinity, minHeight: 52).background(Palette.fill, in: Capsule())
+                                .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                             }
                             .onChange(of: pick) { _, items in
                                 guard !items.isEmpty else { return }
@@ -373,7 +394,7 @@ struct AreaDetailSheet: View {
                         Button { Task { await state.toggleArea(taskId: task.id, areaId: area.id) } } label: {
                             Label(area.isDone ? T("Wieder öffnen") : T("Als erledigt markieren"), systemImage: area.isDone ? "arrow.uturn.backward" : "checkmark")
                                 .font(.pt(18, .heavy)).foregroundStyle(Palette.keyGlyph)
-                                .frame(maxWidth: .infinity, minHeight: 56).background(Palette.key, in: Capsule())
+                                .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                         }
                         .buttonStyle(PressStyle())
                     }
@@ -381,13 +402,13 @@ struct AreaDetailSheet: View {
                 }
             }
             .pageBackground()
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { dismiss() } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
+            .toolbar { HeadItem(.topBarTrailing) { Button { dismiss() } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
             .fullScreenCover(item: $viewer) { PhotoViewer(photo: $0) }
         }
     }
 
     private func label(_ t: String) -> some View {
-        Text(t).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+        Text(t).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
     }
 
     private func upload(_ items: [PhotosPickerItem]) async {

@@ -54,7 +54,7 @@ struct AgreementsList: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(a.title).font(Typo.strong).foregroundStyle(Palette.ink)
                             Text(a.other + ", " + Fmt.stamp(iso: a.updatedAt)).font(Typo.small).foregroundStyle(Palette.soft)
-                            Text(state(a)).font(Typo.small.weight(.bold)).foregroundStyle(a.myTurn ? Palette.link : a.status == "signed" ? Color(hex: 0x41556A) : Palette.soft)
+                            Text(state(a)).font(.pt(15, .bold)).foregroundStyle(a.myTurn ? Palette.link : a.status == "signed" ? Color(hex: 0x41556A) : Palette.soft)
                         }
                         .multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
@@ -147,7 +147,7 @@ struct AgreementSheet: View {
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(Array((a.steps ?? []).reversed().enumerated()), id: \.offset) { _, s in
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(what(s)).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+                        Text(what(s)).font(.pt(15, .bold)).foregroundStyle(Palette.ink)
                         Text(Fmt.stamp(iso: s.at) + ((s.note ?? "").isEmpty ? "" : ", " + s.note!)).font(Typo.small).foregroundStyle(Palette.soft)
                     }
                 }
@@ -158,7 +158,7 @@ struct AgreementSheet: View {
 
     private func hint(_ t: String, tint: Color = Palette.surface) -> some View {
         Text(t).font(Typo.body).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, alignment: .leading)
-            .padding(18).background(tint, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .padding(18).background(tint, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private func what(_ s: AgreementItem.Step) -> String {
@@ -181,7 +181,7 @@ struct AgreementSheet: View {
                 if s.isEmpty { Color.clear.frame(height: 12) } else {
                     let head = s.count < 80 && s.range(of: #"^(§\s*\d+|\d{1,2}\.\s+\S)"#, options: .regularExpression) != nil
                     let fresh = a.before != nil && a.status == "open" && !old.contains(s)
-                    Text(line).font(.system(.callout, weight: head ? .bold : .regular)).foregroundStyle(ink).lineSpacing(3)
+                    Text(line).font(.pt(15, head ? .bold : .regular)).foregroundStyle(ink).lineSpacing(3)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.vertical, 1).padding(.horizontal, 6)
                         .background(fresh ? Color(hex: 0x38495B).opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
@@ -191,7 +191,7 @@ struct AgreementSheet: View {
             VStack(spacing: 20) { field(a, "company"); field(a, "person") }.padding(.top, 34)
         }
         .padding(.horizontal, 22).padding(.vertical, 28)
-        .background(Color(hex: 0xF7F9FD), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(Color(hex: 0xF7F9FD), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     @ViewBuilder private func field(_ a: AgreementItem, _ side: String) -> some View {
@@ -206,14 +206,14 @@ struct AgreementSheet: View {
             } else if mine {
                 Button { begin() } label: {
                     Text(T("Hier unterschreiben")).font(Typo.strong).foregroundStyle(Color(hex: 0x44596F)).frame(maxWidth: .infinity, minHeight: 92)
-                        .background(Color(hex: 0x38495B).opacity(0.12), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .background(Color(hex: 0x38495B).opacity(0.12), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 .buttonStyle(PressStyle())
             } else {
                 Text(a.status == "open" ? T("Noch offen") : " ").font(Typo.small).foregroundStyle(Color(hex: 0x5B6478)).frame(height: 60, alignment: .bottom)
             }
             Rectangle().fill(Color(hex: 0x131722)).frame(height: 1.5)
-            Text(s?.name ?? (side == "company" ? a.companyName : a.person.name)).font(Typo.small.weight(.bold)).foregroundStyle(Color(hex: 0x131722))
+            Text(s?.name ?? (side == "company" ? a.companyName : a.person.name)).font(.pt(15, .bold)).foregroundStyle(Color(hex: 0x131722))
             Text(s.map { Fmt.stamp(iso: $0.at) } ?? (side == "company" ? T("für die Firma") : T("persönlich"))).font(Typo.small).foregroundStyle(Color(hex: 0x5B6478))
         }
         .id("feld-" + side)
@@ -230,7 +230,7 @@ struct AgreementSheet: View {
         Text(T("Was soll anders sein?")).font(Typo.largeTitle).tracking(-0.7).foregroundStyle(Palette.ink)
         AgreementAI(text: $draft, templateId: a.templateId)
         TextField(T("Text des Vertrags"), text: $draft, axis: .vertical).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(10...400)
-            .padding(20).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .padding(20).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         TextField(T("Warum? Ein kurzer Satz dazu"), text: $why, axis: .vertical).fieldStyle()
     }
 
@@ -238,7 +238,7 @@ struct AgreementSheet: View {
 
     @ViewBuilder private func bar(_ a: AgreementItem, _ proxy: ScrollViewProxy) -> some View {
         VStack(spacing: 10) {
-            if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, alignment: .leading) }
+            if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, alignment: .leading) }
             if editing {
                 BigButton(title: T("Änderung schicken"), busy: busy == "change") { patch(a, ["action": "change", "text": draft, "note": why], "change") }
                     .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines) == a.text.trimmingCharacters(in: .whitespacesAndNewlines))
@@ -276,8 +276,8 @@ struct AgreementSheet: View {
 
     private func quiet(_ t: String, red: Bool = false, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); go() } label: {
-            Text(t).font(Typo.strong).foregroundStyle(red ? Palette.danger : Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
-                .padding(.horizontal, 10).frame(maxWidth: .infinity, minHeight: 52).background(Palette.fill, in: Capsule())
+            Text(t).font(Typo.strong).foregroundStyle(red ? Palette.danger : Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
+                .padding(.horizontal, 10).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle())
     }
@@ -342,7 +342,7 @@ struct AgreementAI: View {
                 .buttonStyle(PressStyle()).disabled(busy || ask.trimmingCharacters(in: .whitespaces).isEmpty).opacity(ask.isEmpty ? 0.45 : 1)
             }
         }
-        .padding(18).background(Color(hex: 0x38495B).opacity(0.12), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .padding(18).background(Color(hex: 0x38495B).opacity(0.12), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private func go() {
@@ -392,7 +392,7 @@ struct AgreementNewSheet: View {
             TextField(T("Name des Vertrags"), text: $title).fieldStyle()
             AgreementAI(text: $text, templateId: templateId)
             TextField(T("Text des Vertrags"), text: $text, axis: .vertical).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(8...400)
-                .padding(20).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .padding(20).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             if text.contains("____") { Text(T("Im Text sind noch Lücken. Füll sie aus, bevor du schickst.")).font(Typo.small).foregroundStyle(Palette.soft) }
         }
     }
@@ -431,7 +431,7 @@ struct SignaturePadView: View {
         Canvas { g, _ in
             for s in strokes { g.stroke(Path(Self.line(s)), with: .color(Color(hex: 0x0B1A45)), style: StrokeStyle(lineWidth: 2.8, lineCap: .round, lineJoin: .round)) }
         }
-        .background(Color(hex: 0x38495B).opacity(0.08), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color(hex: 0x38495B).opacity(0.08), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .contentShape(Rectangle())
         .highPriorityGesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .local)
@@ -492,7 +492,7 @@ struct AgreementsHost: ViewModifier {
     func body(content: Content) -> some View {
         content
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Button { Haptics.tap(); writing = true } label: { HeadIcon("plus") }.accessibilityLabel(T("Vertrag schicken"))
                 }
             }

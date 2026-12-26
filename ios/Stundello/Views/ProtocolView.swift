@@ -105,7 +105,7 @@ struct ProtocolView: View {
             Text(ok ? T("Jeder Eintrag trägt eine Nummer und hängt am Eintrag davor. Ändert jemand etwas nachträglich, fällt es hier auf.") : T("Ein Eintrag wurde nachträglich verändert oder entfernt.")).font(Typo.small).foregroundStyle(.white.opacity(0.75))
         }
         .padding(22).frame(maxWidth: .infinity, alignment: .leading)
-        .background(LinearGradient(colors: [Color(hex: 0x24221F), Color(hex: 0x121110)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 36, style: .continuous))
+        .background(LinearGradient(colors: [Color(hex: 0x24221F), Color(hex: 0x121110)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         .onAppear { shown = true }
     }
     private var sealLine: String {
@@ -120,7 +120,7 @@ struct ProtocolView: View {
             TextField(T("Name, Objekt, Vorgang"), text: $word).font(Typo.strong).foregroundStyle(Palette.ink).autocorrectionDisabled()
             if !word.isEmpty { Button { word = "" } label: { Image(systemName: "xmark.circle.fill").font(.mark(17, .bold)).foregroundStyle(Palette.faint) }.accessibilityLabel(T("Löschen")) }
         }
-        .padding(.horizontal, 18).frame(height: 52).background(Palette.surface, in: Capsule()).environment(\.onCard, true)
+        .padding(.horizontal, 18).frame(height: 48).background(Palette.surface, in: Capsule()).environment(\.onCard, true)
     }
 
     private var filters: some View {
@@ -161,7 +161,7 @@ struct ProtocolView: View {
                 if let symbol { Image(systemName: symbol).font(.mark(13, .bold)).foregroundStyle(on ? Palette.startGlyph : color) }
                 Text(t).font(.pt(16, .bold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
             }
-            .padding(.horizontal, 16).frame(height: 42).background(on ? Palette.ink : Palette.surface, in: Capsule())
+            .padding(.horizontal, 16).frame(height: 42).background(on ? Palette.action : Palette.surface, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -181,7 +181,7 @@ struct ProtocolView: View {
                 ForEach(Array(d.items.enumerated()), id: \.element.id) { i, e in row(e, last: i == d.items.count - 1) }
             }
             .padding(.vertical, 8).padding(.horizontal, 16)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous)).environment(\.onCard, true)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
         }
         .transition(.opacity)
     }

@@ -138,7 +138,7 @@ struct MiniSearch: View {
                     Text(T("Nichts gefunden für „%@“", query)).font(Typo.body).foregroundStyle(Palette.soft).padding(16)
                 }
                 ForEach(groups, id: \.0) { g in
-                    Text(g.0).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                    Text(g.0).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
                         .padding(.horizontal, 16).padding(.top, 10)
                     ForEach(g.1) { h in row(h) }
                 }
@@ -149,7 +149,7 @@ struct MiniSearch: View {
         .frame(maxHeight: 380)
         .fixedSize(horizontal: false, vertical: true)
         .background(Palette.lift, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
-        .shadow(color: .black.opacity(0.12), radius: 18, y: 8)
+        .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
     }
 
     private func row(_ h: Hit) -> some View {
@@ -192,7 +192,7 @@ struct MiniSearch: View {
         }
         .padding(.horizontal, 16).frame(height: 50)
         .background(Palette.lift, in: Capsule())
-        .shadow(color: .black.opacity(0.12), radius: 14, y: 6)
+        .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
     }
 
     private func close() {

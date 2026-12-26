@@ -63,11 +63,11 @@ struct ImportSourceGrid: View {
                 Button { pick(s) } label: {
                     HStack(spacing: 10) {
                         Image(systemName: s.symbol).font(.mark(17, .bold)).foregroundStyle(Palette.live).frame(width: 24)
-                        Text(s.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
+                        Text(s.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 14).frame(maxWidth: .infinity, minHeight: 58)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 .buttonStyle(PressStyle())
             }
@@ -518,14 +518,14 @@ struct ImportFlow: View {
             .pageBackground()
             .toolbar {
                 if model.stage == .ways && start == nil {
-                    ToolbarItem(placement: .topBarLeading) {
+                    HeadItem(.topBarLeading, shift: -10) {
                         Button { withAnimation(.schifta) { model.error = nil; model.stage = .source } } label: {
                             HeadIcon("chevron.left")
                         }
                         .accessibilityLabel(T("Zurück"))
                     }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Button { dismiss() } label: {
                         HeadIcon("xmark")
                     }
@@ -595,7 +595,7 @@ struct ImportFlow: View {
             Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(main ? Palette.startGlyph.opacity(0.6) : Palette.faint)
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(main ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .background(main ? Palette.action : Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
     }
 
     private var waysPage: some View {
@@ -702,7 +702,7 @@ struct ImportFlow: View {
                         model.assign(who.filter { model.strangers.contains($0.key) }, known: Set(team.map(\.email)), state)
                     } label: {
                         Text(T("Zuordnen")).font(Typo.strong).foregroundStyle(Palette.keyGlyph)
-                            .frame(maxWidth: .infinity, minHeight: 50).background(Palette.key, in: Capsule())
+                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(model.busy)
                 }
@@ -788,7 +788,7 @@ struct ImportFlow: View {
             Image(systemName: "pencil").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private func finish(_ d: ImportModel.Draft) -> some View {
@@ -869,7 +869,7 @@ private struct ImportRowEditor: View {
                     ForEach(errors, id: \.self) { Label($0, systemImage: "exclamationmark.circle.fill").font(Typo.strong).foregroundStyle(Palette.danger) }
                     ForEach(fields, id: \.key) { f in
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(f.label).font(Typo.small.weight(.bold)).foregroundStyle(Palette.soft)
+                            Text(f.label).font(.pt(15, .bold)).foregroundStyle(Palette.soft)
                             TextField(f.label, text: Binding(get: { values[f.key] ?? "" }, set: { values[f.key] = $0 }))
                                 .keyboardType(f.key == "email" ? .emailAddress : (f.key == "zip" ? .numberPad : .default))
                                 .textInputAutocapitalization(f.key == "email" ? .never : .words)
@@ -889,7 +889,7 @@ private struct ImportRowEditor: View {
             .pageBackground()
             .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Button { dismiss() } label: { HeadIcon("xmark") }
                         .accessibilityLabel(T("Schließen"))
                 }

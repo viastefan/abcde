@@ -411,6 +411,15 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 
 ## Farben hell und dunkel (26.12.2026, von Stefan freigegeben: „passen, so umsetzen")
 
+- **Objektnamen (26.12.2026, 08:02):** Der Name eines Objekts steht in Karten und Zeilen immer in einer Zeile, nie umgebrochen. Wird es eng, weichen Abstände und Bildgröße. Die Schrift schrumpft nie einzeln (kein `minimumScaleFactor` in Listen und Kacheln): Einträge in Karten haben überall 15 pt semibold.
+- **Aufgaben (26.12.2026, 08:05):** Aufgabentitel auf „Heute" immer einzeilig in 15 pt; auf der Aufgaben-Seite groß in 17 pt, bis zu zwei Zeilen, Bereiche direkt abhakbar (08:33). Auf „Heute" so groß wie der Schnellzugriff. Aufgaben am selben Objekt liegen in einem Kasten, Bild und Name des Objekts stehen nur einmal oben.
+- **Kopf-Tasten (26.12.2026, 08:04):** ganz oben ohne Kreis, der Grund blendet erst beim Scrollen weich ein (`HeadIcon`, `HeadItem`).
+- **Schriftskala iPhone (26.12.2026, 08:09):** nur diese Stufen: 14 Nebenzeile, 15 Eintrag, 17 Text und Taste, 20 Abschnitt, 22 Kartentitel, 28 Seitentitel, 34 Begrüßung, ab 37 große Zahlen. Drei Stärken: Fließtext medium, Einträge und Tasten semibold, Überschriften ab 20 heavy. `.pt()` rundet jede Angabe darauf; nie `.system(size:)` für Text.
+- **Haupttaste (26.12.2026, 08:41):** überall dieselbe: gefüllt im Graublau (`Palette.key` = `Palette.action`), weiße Schrift, 48 hoch. Keine schwarze und keine weiße Taste, Auswahl-Kapseln ebenfalls im Graublau. Der Zurück-Pfeil ist der eigene (`pageTitle`, `headBack`), nie der weiße Systemkreis.
+- **Kleine Tasten in Karten (26.12.2026, 08:45):** neben Text in weißen Karten immer leise grau (`Palette.smallKey`, Schrift in Tinte), nie weiß und nie gefüllt.
+- **Ecken iPhone (26.12.2026, 08:41):** 14 klein, 16 Kachel, 22 Karte in Listen, 26 Karte, 30 großes Blatt. Keine Zwischenwerte.
+- **Schatten (26.12.2026, 08:01):** Tasten und Kapseln haben nie einen weichen, sichtbaren Schatten. Höchstens eine hauchfeine Kante; schwebende Flächen höchstens 6 % Schwarz, Radius 5.
+
 - Hell: Grund `#F7F4EE` (sandhell, nie reines Weiß), Karten `#FFFFFF`, Fläche und Feld `#F1EEE8`, Schrift `#0A132A`, leise `#56607D`, Akzent Graublau `#5D7A98`, Tönung `#E4ECF5`. Auf Blättern (Sheets) umgekehrt: Grund weiß, Karten `#F7F4EE`.
 - Dunkel: immer Blau-Schwarz, nie neutrales Grau oder Schwarz. Grund `#03060E`, Karten `#121B2E`, angehoben `#1C2742`, Fläche `#18223A`, Blätter eine Stufe heller (`#101828`, Karten darin `#1E2940`), Schrift `#F1F3F8`, leise `#B3BACC`, Akzent hell `#9DB4CC`. Keine System-Materialien (`.regularMaterial`) für Fenster, Suchfeld oder Blätter: die werden im Dunkeln grau.
 - Logo und App-Symbol bleiben im Markenblau `#7AC3FF` bzw. weiß auf dunklem Blau-Verlauf. Gefüllte Karten: Verlauf Marine `#0A132A` → `#2C4A6E` → `#5D7A98` → `#7AC3FF`.

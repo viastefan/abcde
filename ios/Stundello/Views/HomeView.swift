@@ -8,6 +8,8 @@ import MapKit
 /// live. Reihenfolge wie im Web (AGENTS.md).
 struct HomeView: View {
     @EnvironmentObject private var state: AppState
+    /// Steht „2 offene Aufgaben" schon in der Tageskarte, entfällt der Abschnitt darunter.
+    @State private var tasksOnTop = false
     @State private var selectedSite: String?
     @State private var showLocationIntro = false
     @State private var confirmEnd = false
@@ -94,7 +96,8 @@ struct HomeView: View {
                                 onResume: { act("resume") },
                                 onEnd: { Haptics.firm(); confirmEnd = true },
                                 onOpen: { shiftTarget = $0 },
-                                onPlace: { pickSite = true }
+                                onPlace: { pickSite = true },
+                                tasksOnTop: $tasksOnTop
                             )
                             .padding(.horizontal, -10)
                         } else {
@@ -123,7 +126,7 @@ struct HomeView: View {
 
                         // Reihenfolge (Stefan, 15.12.2026): Heute, Aufgaben, Schnellzugriff, Team.
                         // Bringt seinen Abstand selbst mit: ohne Aufgaben bleibt hier keine Lücke.
-                        TasksCard(due: dueTasks, open: openTasks, isLead: isLead, site: selectedSite ?? state.sites.first?.name, shown: selectedSite)
+                        TasksCard(due: dueTasks, open: openTasks, isLead: isLead, site: selectedSite ?? state.sites.first?.name, shown: selectedSite, onTop: tasksOnTop)
                     }
 
                     if state.lens != .client {
@@ -135,8 +138,6 @@ struct HomeView: View {
                     }
                     // Erst, wenn gerade jemand arbeitet.
                     if isLead && overview.contains(where: { $0.active != nil }) { TeamCard(members: overview) }
-
-                    if !isLead && !state.sites.isEmpty { PointsChip() }
 
                     HomeObjectsSection()
 
@@ -155,6 +156,8 @@ struct HomeView: View {
                         }
                     }
 
+                    // Punkte ganz am Ende (Stefan, 26.12.2026, 08:32).
+                    if !isLead && !state.sites.isEmpty { PointsChip() }
                 }
                 .padding(.horizontal, Metrics.pagePadding)
                 .padding(.top, 6)
@@ -286,7 +289,7 @@ struct HomeView: View {
     private func greetingLine(_ text: String, _ color: Color, _ offset: Int) -> some View {
         ViewThatFits(in: .horizontal) {
             GlassWords(text: text, color: color, offset: offset).fixedSize()
-            Text(text).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)
+            Text(text).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.92)
         }
     }
 
@@ -410,9 +413,11 @@ struct TasksCard: View {
     var site: String? = nil
     /// Das Objekt, das die Schicht-Karte gerade zeigt (dort stehen seine Räume schon).
     var shown: String? = nil
+    /// Die offenen Aufgaben stehen schon oben in der Tageskarte (Stefan, 26.12.2026, 08:10): dann hier nicht noch einmal.
+    var onTop = false
     @State private var rooms = 0
     /// Jeder Abschnitt auf „Heute" steht nur da, wenn er etwas zu zeigen hat (Stefan, 16.12.2026).
-    private var visible: Bool { !due.isEmpty || rooms > 0 }
+    private var visible: Bool { (!due.isEmpty && !onTop) || rooms > 0 }
 
     private var allOpen: Int { state.tasks.filter { !$0.isComplete }.count }
     private var done: Int { due.count - open.count }
@@ -426,13 +431,19 @@ struct TasksCard: View {
                 if visible {
                     VStack(alignment: .leading, spacing: 4) {
                         // Die Zahl der offenen Aufgaben steht live daneben, wie bei „Objekte" (Stefan, 26.12.2026, 07:51).
-                        HStack {
-                            Text(T("Aufgaben")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
-                            if !open.isEmpty {
-                                Text("\(open.count)").font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.faint)
-                                    .contentTransition(.numericText())
+                        // Ein Tipp auf Überschrift oder Zahl öffnet alle Aufgaben (07:58).
+                        NavigationLink { TasksView(embedded: true) } label: {
+                            HStack {
+                                Text(T("Aufgaben")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                                if !open.isEmpty {
+                                    Text("\(open.count)").font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.faint)
+                                        .contentTransition(.numericText())
+                                }
                             }
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(PressStyle())
+                        .accessibilityHint(T("Alle Aufgaben"))
                         if open.isEmpty && !due.isEmpty {
                             Text(T("Alles erledigt.")).font(Typo.body).foregroundStyle(Palette.soft)
                         }
@@ -441,19 +452,14 @@ struct TasksCard: View {
                 // Vor dem Start stehen die Räume des gezeigten Objekts in der Schicht-Karte; hier dann nur die der anderen.
                 RoomsTodayStrip(count: $rooms, at: state.activeShift == nil && shown != nil ? nil : site, hide: state.activeShift == nil ? shown : nil)
             }
-            ForEach(open.prefix(10)) { task in
-                TaskRowView(task: task)
-                    .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .bottom).combined(with: .opacity)))
-            }
-            // Erledigtes bleibt durchgestrichen darunter stehen, ohne eigene Überschrift:
-            // der Haken sagt es schon (Stefan, 16.12.2026).
-            ForEach(due.filter { $0.isComplete }.prefix(5)) { task in
-                TaskRowView(task: task)
-                    .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity).combined(with: .scale(scale: 0.96)), removal: .opacity))
+            // Erledigtes bleibt durchgestrichen am Ende seines Objekts stehen, ohne eigene Überschrift: der Haken sagt es schon (16.12.2026).
+            let listed = Array(open.prefix(10)) + Array(due.filter { $0.isComplete }.prefix(5))
+            if !onTop, !listed.isEmpty {
+                TaskSiteGroups(tasks: listed) { TaskRowView(task: $0, hideSite: true) }
             }
             // Erst ab einer offenen Aufgabe: „0 Aufgaben ansehen" hilft niemandem.
             // Bis zu zehn stehen direkt hier; der Knopf kommt erst, wenn es mehr gibt, als hier stehen (07:51).
-            if visible && allOpen > min(open.count, 10) {
+            if visible && !onTop && allOpen > min(open.count, 10) {
                 NavigationLink { TasksView(embedded: true) } label: {
                     HStack(spacing: 4) {
                         Text(T("Alle %d Aufgaben ansehen", allOpen))
@@ -628,7 +634,7 @@ struct ShiftCard: View {
                 if let n = targetName { SitePhotoBadge(name: n, size: 66, onColor: false, mark: true) }
                 VStack(alignment: .leading, spacing: 2) {
                     if upcoming != nil {
-                        Text(T("Nächste Schicht")).font(.pt(13, .heavy)).textCase(.uppercase).tracking(0.4).foregroundStyle(Palette.soft).lineLimit(1)
+                        Text(T("Nächste Schicht")).font(.pt(13, .heavy)).tracking(0.4).foregroundStyle(Palette.soft).lineLimit(1)
                     }
                     Text(targetName ?? T("Keine Schicht geplant"))
                         .font(.pt(24, .heavy).leading(.tight)).tracking(-0.5)
@@ -636,7 +642,7 @@ struct ShiftCard: View {
                     // Mit geplanter Schicht steht das Wann in einer eigenen Zeile darunter (nextWhen), hier nur ohne Plan.
                     if upcoming == nil {
                         Text(targetName == nil ? T("Starte trotzdem, du wählst das Objekt.") : fresh != nil ? T("Neu angelegt") : T("Bereit"))
-                            .font(.pt(16, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                            .font(.pt(16, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
                     }
                 }
                 Spacer(minLength: 0)
@@ -665,7 +671,7 @@ struct ShiftCard: View {
                 .foregroundStyle(quiet ? Palette.startGlyph : accent)
                 .frame(maxWidth: .infinity, minHeight: 62)
                 .background(quiet ? Palette.action : Color.white, in: Capsule())
-                .shadow(color: .black.opacity(quiet ? 0 : 0.18), radius: 14, y: 8)
+                .shadow(color: .black.opacity(quiet ? 0 : 0.06), radius: 5, y: 2)
             }
             .buttonStyle(PressStyle())
             .disabled(busy)
@@ -697,7 +703,7 @@ struct ShiftCard: View {
     private func quietKey(_ symbol: String, _ title: String) -> some View {
         HStack(spacing: 8) {
             Image(systemName: symbol).font(.mark(14, .bold))
-            Text(title).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.85)
+            Text(title).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92)
         }
         .foregroundStyle(Palette.ink)
         .frame(maxWidth: .infinity, minHeight: 46)
@@ -712,7 +718,7 @@ struct ShiftCard: View {
                 if ShiftCard.soon(start, ctx.date) {
                     HStack(spacing: 8) {
                         Image(systemName: "clock").font(.mark(14, .bold))
-                        Text(left <= 0 ? T("Beginnt jetzt") : T("Beginnt in %@", ShiftCard.span(left))).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(left <= 0 ? T("Beginnt jetzt") : T("Beginnt in %@", ShiftCard.span(left))).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92)
                         Spacer(minLength: 6)
                         if let end = ShiftCard.minutes(e.endTime), end > start {
                             Text(ShiftCard.span(end - start)).font(.pt(15, .semibold)).lineLimit(1).fixedSize()
@@ -815,7 +821,7 @@ struct ShiftCard: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(paused ? T("Arbeitszeit · angehalten") : T("Arbeitszeit"))
-                    .font(.pt(14, .heavy)).textCase(.uppercase).tracking(0.4)
+                    .font(.pt(14, .heavy)).tracking(0.4)
                     .foregroundStyle(Palette.soft)
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     Text(Fmt.clock(ms: shift.netMs(now: context.date)))
@@ -1083,72 +1089,65 @@ struct PlanCard: View {
     @State private var detail: ShiftTarget?
 
     var body: some View {
-        content
+        PlanFace(entry: entry, clash: clash) { EmptyView() }
             .contentShape(Rectangle())
             .onTapGesture { detail = .entry(entry) }
             .sheet(item: $detail) { ShiftDetailSheet(target: $0) }
     }
 
-    private var tint: Color {
-        let name = entry.label ?? entry.title ?? ""
-        return name.isEmpty ? Palette.primary : SiteIconStore.shared.color(for: name)
-    }
+}
 
-    private var content: some View {
-        Card(padding: 0) {
-            HStack(alignment: .center, spacing: 0) {
-                // Zeit links: Beginn groß, Ende leise darunter.
-                VStack(alignment: .leading, spacing: 2) {
-                    if let start = entry.startTime, !start.isEmpty {
-                        // Uhrzeiten brechen nie um (Fehler vom 19.12.2026: „21:0“ und die letzte „0“ darunter).
-                        Text(start).font(Typo.section).foregroundStyle(Palette.ink).monospacedDigit().lineLimit(1).fixedSize()
-                        if let end = entry.endTime, !end.isEmpty {
-                            Text(end).font(Typo.body).foregroundStyle(Palette.soft).monospacedDigit().lineLimit(1).fixedSize()
-                        }
-                    } else {
-                        Text(T("Ohne Uhrzeit")).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
-                    }
-                }
-                .frame(minWidth: 64, alignment: .leading)
-                .fixedSize(horizontal: true, vertical: false)
-                .padding(.leading, 18)
+/// Das Aussehen eines Einsatzes, gleich in Liste, Kalender und auf „Heute". `extra`: was nur dort dazukommt (Person, Anfrage).
+struct PlanFace<Extra: View>: View {
+    let entry: ScheduleEntry
+    var clash: String? = nil
+    @ViewBuilder let extra: Extra
 
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(tint)
-                    .frame(width: 4)
-                    .padding(.vertical, 18)
-                    .padding(.horizontal, 14)
+    private var place: String { (entry.label ?? "").trimmingCharacters(in: .whitespaces) }
+    private var job: String { (entry.title ?? "").trimmingCharacters(in: .whitespaces) }
 
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(entry.title ?? entry.label ?? T("Einsatz"))
-                        .font(Typo.strong)
-                        .foregroundStyle(Palette.ink)
-                    if let label = entry.label, !label.isEmpty, label != entry.title {
-                        Label {
-                            Text(label).font(Typo.body).foregroundStyle(Palette.soft)
-                        } icon: {
-                            Image(systemName: "mappin.and.ellipse").font(.fixed(12, .semibold)).foregroundStyle(tint)
-                        }
-                    }
-                    if let note = entry.note, !note.isEmpty {
-                        Text(note)
-                            .font(Typo.small)
-                            .foregroundStyle(Palette.soft)
-                            .lineLimit(3)
-                            .padding(.top, 2)
-                    }
-                    if let clash {
-                        Label(clash, systemImage: "exclamationmark.circle.fill")
-                            .font(Typo.small.weight(.bold))
-                            .foregroundStyle(Palette.danger)
-                            .padding(.top, 2)
+    /// Bild und Objekt zuerst, die Zeit bündig rechts, der Hinweis als eigene leise Fläche. Kein Farbstrich mehr (Stefan, 26.12.2026, 08:39).
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
+                if !place.isEmpty { SitePhotoBadge(name: place, size: 52) }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(place.isEmpty ? (job.isEmpty ? T("Einsatz") : job) : place).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1)
+                    if !place.isEmpty, !job.isEmpty, job != place {
+                        Text(job).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 18)
-                .padding(.trailing, 18)
+                .layoutPriority(-1)
+                // Uhrzeiten brechen nie um (Fehler vom 19.12.2026: „21:0“ und die letzte „0“ darunter).
+                if let start = entry.startTime, !start.isEmpty {
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(start).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                        if let end = entry.endTime, !end.isEmpty { Text(T("bis %@", end)).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
+                    }
+                    .monospacedDigit().lineLimit(1).fixedSize()
+                } else {
+                    Text(T("Ohne Uhrzeit")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize()
+                }
+            }
+            extra
+            if let note = entry.note, !note.isEmpty {
+                Text(note).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(3).multilineTextAlignment(.leading)
+                    .padding(.horizontal, 13).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            if let clash {
+                Text(clash).font(.pt(14, .semibold)).foregroundStyle(Palette.danger)
+                    .padding(.horizontal, 13).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
         }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .environment(\.onCard, true)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }
 
@@ -1177,11 +1176,11 @@ struct ShiftRowCard: View {
                         .foregroundStyle(Palette.soft)
                     if shift.approval?.status == "freigegeben" {
                         Text(T("Freigegeben"))
-                            .font(Typo.small.weight(.semibold))
+                            .font(.pt(15, .semibold))
                             .foregroundStyle(Palette.live)
                     } else if shift.approval?.status == "zurueck" {
                         Text(T("Zurückgegeben"))
-                            .font(Typo.small.weight(.semibold))
+                            .font(.pt(15, .semibold))
                             .foregroundStyle(Palette.danger)
                     }
                 }
@@ -1279,7 +1278,7 @@ struct SitePickSheet: View {
                     if top != nil && !rows.isEmpty { Text(T("Doch woanders?")).font(Typo.strong).foregroundStyle(Palette.ink) }
                     if state.sites.count > 6 {
                         TextField(T("Objekt suchen"), text: $query).font(Typo.body)
-                            .padding(.horizontal, 18).frame(height: 50).background(Palette.fill, in: Capsule())
+                            .padding(.horizontal, 18).frame(height: 48).background(Palette.fill, in: Capsule())
                     }
                     VStack(spacing: 2) { ForEach(rows) { h in row(h) } }
                 }
@@ -1307,7 +1306,7 @@ struct SitePickSheet: View {
                 }
                 Spacer(minLength: 0)
                 if let m = h.meters {
-                    Text(far(m)).font(Typo.small.weight(.bold)).padding(.horizontal, 11).padding(.vertical, 5).background(Palette.ink.opacity(0.07), in: Capsule())
+                    Text(far(m)).font(.pt(15, .bold)).padding(.horizontal, 11).padding(.vertical, 5).background(Palette.ink.opacity(0.07), in: Capsule())
                 }
             }
             .foregroundStyle(Palette.ink)
@@ -1316,14 +1315,14 @@ struct SitePickSheet: View {
                     Image(systemName: changing ? "checkmark" : "play.fill").font(.mark(16, .heavy))
                     Text(changing ? T("Dieses Objekt nehmen") : T("Schicht hier starten")).font(.pt(18, .bold))
                 }
-                .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
+                .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
             }
             .buttonStyle(PressStyle())
         }
         .padding(20)
         // Ruhige Karte (19.12.2026): helle Fläche mit Tinte, die Objektfarbe nur als Schein in der Ecke.
         .background {
-            let shape = RoundedRectangle(cornerRadius: 36, style: .continuous)
+            let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
             shape.fill(Palette.surface)
                 .overlay(RadialGradient(colors: [SiteIconStore.shared.color(for: h.site.name).opacity(0.18), .clear], center: .topTrailing, startRadius: 0, endRadius: 320).clipShape(shape))
         }
@@ -1341,9 +1340,9 @@ struct SitePickSheet: View {
                 }
                 Spacer(minLength: 8)
                 if isNow {
-                    Text(T("Gerade")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.soft)
+                    Text(T("Gerade")).font(.pt(15, .bold)).foregroundStyle(Palette.soft)
                 } else if let m = h.meters {
-                    Text(far(m)).font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(Palette.soft)
+                    Text(far(m)).font(.pt(15, .bold)).monospacedDigit().foregroundStyle(Palette.soft)
                 }
             }
             .padding(.vertical, 9).contentShape(Rectangle())
@@ -1364,7 +1363,7 @@ private struct PlaceRadar: View {
                     Circle().fill(Palette.live.opacity(0.28 * (1 - p))).frame(width: 60 + 150 * p, height: 60 + 150 * p)
                 }
                 Circle().fill(Palette.live).frame(width: 18, height: 18).padding(5).background(.white, in: Circle())
-                    .shadow(color: .black.opacity(0.2), radius: 7, y: 3)
+                    .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
             }
         }
         .accessibilityHidden(true)

@@ -34,7 +34,7 @@ struct TeamNowSection: View {
             HStack(spacing: 14) {
                 if p.name.isEmpty {
                     Image(systemName: "mappin").font(.mark(20, .bold)).foregroundStyle(Palette.ink).frame(width: 54, height: 54)
-                        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+                        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 } else { SitePhotoBadge(name: p.name, size: 54) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(p.name.isEmpty ? T("Ohne Objekt") : p.name).font(.pt(19, .heavy)).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(1)
@@ -57,6 +57,6 @@ struct TeamNowSection: View {
             }
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous)).environment(\.onCard, true)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
     }
 }

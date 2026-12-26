@@ -20,7 +20,11 @@ struct FormSheet<Content: View>: View {
             VStack(alignment: .leading, spacing: 24) {
                 Text(title).font(Typo.largeTitle).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
                 content
-                if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                if let error {
+                    Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(16)
+                        .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 24).padding(.top, 20).padding(.bottom, 24)
@@ -114,6 +118,8 @@ struct FormRow<Extra: View>: View {
                     .transition(.opacity)
             }
         }
+        // Beim Auf- und Zuklappen bleibt der Inhalt in seiner Zeile und läuft nicht über die nächste (26.12.2026).
+        .clipped()
     }
 }
 
@@ -127,10 +133,10 @@ struct PickChip<Lead: View>: View {
         Button { Haptics.select(); withAnimation(.schifta) { go() } } label: {
             HStack(spacing: 9) {
                 lead
-                Text(title).font(.pt(16, .bold)).lineLimit(1)
+                Text(title).font(.pt(15, .semibold)).lineLimit(1)
             }
             .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-            .padding(.horizontal, 17).frame(minHeight: 46)
+            .padding(.horizontal, 17).frame(minHeight: 42)
             .background(on ? Palette.action : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])

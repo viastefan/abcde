@@ -67,7 +67,7 @@ struct LoginView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(cleanEmail)
                                 .font(.pt(19, .bold)).foregroundStyle(Palette.ink)
-                                .lineLimit(1).minimumScaleFactor(0.6)
+                                .lineLimit(1).minimumScaleFactor(0.92)
                         }
                     }
 
@@ -77,7 +77,7 @@ struct LoginView: View {
                                 Image("brand-google").resizable().frame(width: 22, height: 22)
                                 Text(T("Mit Google anmelden")).font(Typo.strong).foregroundStyle(Palette.ink)
                             }
-                            .frame(maxWidth: .infinity, minHeight: 60).background(Palette.fill, in: Capsule())
+                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                         }
                         .buttonStyle(PressStyle()).disabled(loading)
                         Text(T("oder mit E-Mail")).font(Typo.small).foregroundStyle(Palette.soft).frame(maxWidth: .infinity)
@@ -127,7 +127,7 @@ struct LoginView: View {
 
                     if let error {
                         Text(error)
-                            .font(Typo.small.weight(.semibold))
+                            .font(.pt(15, .semibold))
                             .foregroundStyle(Palette.danger)
                     } else if let hint {
                         Text(hint)
@@ -154,7 +154,7 @@ struct LoginView: View {
                                 focus = .email
                             }
                         }
-                        .font(Typo.small.weight(.semibold))
+                        .font(.pt(15, .semibold))
                         .foregroundStyle(Palette.ink)
                         .disabled(loading)
                     }
@@ -164,7 +164,7 @@ struct LoginView: View {
                             .font(Typo.small)
                             .foregroundStyle(Palette.soft)
                         Link(T("Datenschutz lesen"), destination: AppConfig.privacyURL)
-                            .font(Typo.small.weight(.semibold))
+                            .font(.pt(15, .semibold))
                             .foregroundStyle(Palette.primary)
                     }
                     .padding(.top, 10)
@@ -177,7 +177,7 @@ struct LoginView: View {
             .scrollContentBackground(.hidden)
             .background(Verlauf(veil: 0.55))
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Button {
                         dismiss()
                     } label: {

@@ -353,7 +353,7 @@ struct PlusToolbar: ToolbarContent {
     var place: PlusPlace = .home
     var body: some ToolbarContent {
         // Das Glas kommt vom System, siehe HeadIcon.
-        ToolbarItem(placement: .topBarTrailing) { PlusMenu(place: place) }
+        HeadItem(.topBarTrailing) { PlusMenu(place: place) }
     }
 }
 
@@ -425,11 +425,11 @@ struct EditAccountSheet: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 18) {
                 Text(T("Konto bearbeiten")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
-                Text(T("Name")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                Text(T("Name")).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
                 TextField(T("Dein Name"), text: $name).fieldStyle()
-                Text(T("E-Mail")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                Text(T("E-Mail")).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
                 Text(state.me?.email ?? "").font(Typo.body).foregroundStyle(Palette.soft)
-                if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
                 Spacer(minLength: 0)
                 Button { save() } label: {
                     Group { if busy { ProgressView().tint(.white) } else { Text(T("Speichern")) } }

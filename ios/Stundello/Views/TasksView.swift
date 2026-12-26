@@ -45,10 +45,10 @@ struct TasksView: View {
     @ViewBuilder
     private func group(_ title: String, _ items: [SchiftaTask], tone: TaskGroupHeader.Tone) -> some View {
         if !items.isEmpty {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 14) {
                 TaskGroupHeader(title: title, count: items.count, tone: tone)
-                ForEach(items) { task in
-                    TaskRowView(task: task, showDate: task.date != todayKey, assignee: assigneeName(task))
+                TaskSiteGroups(tasks: items, large: true) { task in
+                    TaskRowView(task: task, showDate: task.date != todayKey, assignee: assigneeName(task), hideSite: true, large: true)
                 }
             }
         }
@@ -79,7 +79,7 @@ struct TaskCard: View {
         Card(padding: 18) {
             HStack(spacing: 14) {
                 Image(systemName: task.isComplete ? "checkmark.circle.fill" : "circle")
-                    .font(.system(.title2, design: .default, weight: .semibold))
+                    .font(.pt(22, .bold))
                     .foregroundStyle(task.isComplete ? Palette.live : Palette.faint)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(task.title ?? T("Aufgabe"))

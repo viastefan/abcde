@@ -101,28 +101,15 @@ struct HomeObjectsSection: View {
     private var workerList: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
             header(count: state.sites.count)
-            // Kleine Kacheln, immer zwei nebeneinander (Stefan, 26.12.2026, 07:50): Bild oben, Name und Adresse darunter.
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10, alignment: .top), GridItem(.flexible(), spacing: 10, alignment: .top)], spacing: 10) {
-                ForEach(showAll ? state.sites : Array(state.sites.prefix(max(limit, 4)))) { site in
-                    NavigationLink {
-                        ObjectDetailView(row: ObjectRow(id: site.id, name: site.name, city: site.city, address: site.addressLine))
-                    } label: {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Color.clear.frame(height: 92)
-                                .overlay { PlaceImage(name: site.name, imageUrl: SiteIconStore.shared.photos[site.name.lowercased()], coordinate: site.spot, address: site.addressLine).id(site.id) }
-                                .clipped()
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(site.name).font(.pt(15, .bold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(2)
-                                if let line = site.addressLine { Text(line).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2) }
-                            }
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, minHeight: 58, alignment: .topLeading)
-                            .padding(.horizontal, 14).padding(.vertical, 12)
-                        }
-                        .background(Palette.surface)
-                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            // Bildkacheln, immer zwei nebeneinander, Name und Adresse stehen im Bild (Stefan, 26.12.2026, 08:31).
+            // Bleibt eine übrig, geht sie über die ganze Breite, so entsteht nie eine Lücke.
+            let list = showAll ? state.sites : Array(state.sites.prefix(max(limit, 4)))
+            VStack(spacing: 8) {
+                ForEach(Array(stride(from: 0, to: list.count, by: 2)), id: \.self) { i in
+                    HStack(spacing: 8) {
+                        photoTile(list[i])
+                        if i + 1 < list.count { photoTile(list[i + 1]) }
                     }
-                    .buttonStyle(PressStyle())
                 }
             }
             if state.sites.count > max(limit, 4) {
@@ -135,6 +122,33 @@ struct HomeObjectsSection: View {
                 .buttonStyle(PressStyle())
             }
         }
+    }
+
+    private func photoTile(_ site: JobSite) -> some View {
+        NavigationLink {
+            ObjectDetailView(row: ObjectRow(id: site.id, name: site.name, city: site.city, address: site.addressLine))
+        } label: {
+            Color.clear.frame(maxWidth: .infinity).frame(height: 148)
+                .overlay { PlaceImage(name: site.name, imageUrl: SiteIconStore.shared.photos[site.name.lowercased()], coordinate: site.spot, address: site.addressLine).id(site.id) }
+                .overlay {
+                    // Dunkelblau von unten, damit die weiße Schrift auf jedem Bild lesbar bleibt.
+                    LinearGradient(stops: [.init(color: Color(hex: 0x0A132A).opacity(0), location: 0.25), .init(color: Color(hex: 0x0A132A).opacity(0.62), location: 0.62),
+                                           .init(color: Color(hex: 0x0A132A).opacity(0.86), location: 1)], startPoint: .top, endPoint: .bottom)
+                }
+                .overlay(alignment: .bottomLeading) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(site.name).font(.pt(15, .semibold)).tracking(-0.2).foregroundStyle(.white).lineLimit(1)
+                        if let line = site.addressLine { Text(line).font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.86)).lineLimit(2).multilineTextAlignment(.leading) }
+                    }
+                    .padding(.horizontal, 13).padding(.bottom, 12)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .buttonStyle(PressStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel([site.name, site.addressLine].compactMap { $0 }.joined(separator: ", "))
     }
 
     private func load() async {
@@ -312,7 +326,7 @@ struct ShiftMapPreview: View {
         VStack(alignment: .leading, spacing: 8) {
             map(full: false)
                 .frame(height: 170)
-                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .overlay(alignment: .topTrailing) {
                     Button { fullscreen = true } label: {
                         Image(systemName: "arrow.up.left.and.arrow.down.right")
@@ -333,7 +347,7 @@ struct ShiftMapPreview: View {
                     Spacer(minLength: 0)
                     if let dist {
                         Text(dist.text)
-                            .font(Typo.small.weight(.bold)).monospacedDigit()
+                            .font(.pt(15, .bold)).monospacedDigit()
                             .foregroundStyle(dist.there ? Palette.link : Palette.ink)
                             .lineLimit(1).fixedSize().layoutPriority(1)
                     }
@@ -350,7 +364,7 @@ struct ShiftMapPreview: View {
                     .ignoresSafeArea(edges: .bottom)
                     .navigationTitle(site?.name ?? T("Karte"))
                     .navigationBarTitleDisplayMode(.inline)
-                    .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { fullscreen = false } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
+                    .toolbar { HeadItem(.topBarTrailing) { Button { fullscreen = false } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
             }
         }
     }

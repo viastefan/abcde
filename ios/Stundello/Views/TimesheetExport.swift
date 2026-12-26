@@ -62,7 +62,7 @@ struct TimesheetExportSheet: View {
     }
 
     private func lab(_ t: String) -> some View {
-        Text(t).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+        Text(t).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
     }
 
     private func chip(_ t: String, _ on: Bool, _ action: @escaping () -> Void) -> some View {
@@ -146,19 +146,19 @@ struct TimesheetExportSheet: View {
                         Text(hits.count == 0 ? T("Dafür gibt es keine Zeiten.") : hits.count == 1 ? T("1 Schicht, %@", Fmt.duration(ms: hits.ms)) : T("%1$d Schichten, %2$@", hits.count, Fmt.duration(ms: hits.ms)))
                             .font(Typo.strong).foregroundStyle(hits.count == 0 ? Palette.soft : Palette.ink).contentTransition(.numericText())
                     }
-                    if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                    if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
 
                     Button { download() } label: {
                         Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Label(T("Herunterladen"), systemImage: "arrow.down.circle.fill") } }
                             .font(.pt(19, .heavy)).foregroundStyle(Palette.keyGlyph)
-                            .frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
+                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(busy || hits?.count == 0).opacity(hits?.count == 0 ? 0.4 : 1)
                 }
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 32)
             }
             .pageBackground()
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { dismiss() } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
+            .toolbar { HeadItem(.topBarTrailing) { Button { dismiss() } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
             .quickLookPreview($fileURL)
             .task(id: filter) {
                 // Gleich zeigen, was im Zettel stehen wird.
@@ -179,7 +179,7 @@ struct TimesheetExportSheet: View {
         // 4. Januar 2021 war ein Montag.
         let name = cal.date(from: DateComponents(year: 2021, month: 1, day: 3 + d)).map { Fmt.weekdayShort($0) } ?? ""
         return Button { Haptics.select(); if on { days.remove(d) } else { days.insert(d) } } label: {
-            Text(name).font(.pt(15, .heavy)).foregroundStyle(on ? Palette.startGlyph : Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+            Text(name).font(.pt(15, .heavy)).foregroundStyle(on ? Palette.startGlyph : Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
                 .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.action : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])

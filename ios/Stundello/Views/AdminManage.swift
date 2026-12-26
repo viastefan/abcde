@@ -173,7 +173,7 @@ struct SiteEditorSheet: View {
             // niedrig gehalten. Vorher sandfarben auf Sand, das ging im Blatt unter.
             HStack(spacing: 8) {
                 Image(systemName: symbol).font(.mark(15, .semibold)).foregroundStyle(Palette.link)
-                Text(title).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(Palette.ink)
+                Text(title).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(Palette.ink)
             }
             .frame(maxWidth: .infinity, minHeight: 46)
             .background(Palette.lift, in: Capsule())
@@ -373,10 +373,10 @@ struct InviteSheet: View {
                 ForEach(roles, id: \.0) { r in
                     let on = role == r.0
                     Button { Haptics.select(); role = r.0 } label: {
-                        Text(r.1).font(.pt(16, .bold)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(r.1).font(.pt(16, .bold)).lineLimit(1).minimumScaleFactor(0.92)
                             .foregroundStyle(on ? Palette.ink : Palette.soft)
                             .frame(maxWidth: .infinity, minHeight: 46)
-                            .background { if on { Capsule().fill(Palette.lift).shadow(color: .black.opacity(0.08), radius: 8, y: 3) } }
+                            .background { if on { Capsule().fill(Palette.lift).shadow(color: .black.opacity(0.06), radius: 5, y: 2) } }
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
@@ -396,7 +396,7 @@ struct InviteSheet: View {
                     .fieldStyle()
             }
             .padding(.top, 18)
-            if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger).padding(.top, 10).padding(.horizontal, 6) }
+            if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.top, 10).padding(.horizontal, 6) }
         }
     }
 
@@ -426,7 +426,7 @@ struct InviteSheet: View {
         Button(action: go) {
             Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(t) } }
                 .font(.pt(18, .heavy)).foregroundStyle(Palette.keyGlyph)
-                .frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
+                .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
         }.buttonStyle(PressStyle())
     }
     private func quiet(_ t: String, _ go: @escaping () -> Void) -> some View {
@@ -506,7 +506,7 @@ struct FloatingFaces: View {
                             Avatar(name: m.displayName, size: spot.size, email: m.email)
                                 .background(Palette.fill, in: Circle())
                                 .padding(3).background(Palette.paper, in: Circle())
-                                .shadow(color: .black.opacity(0.1), radius: 6, y: 3)
+                                .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
                                 // Gesichter bleiben aufrecht, während sich der Ring dreht.
                                 .rotationEffect(.radians(-a))
                         }
@@ -562,13 +562,13 @@ struct FloatingFaces: View {
 
     private func newcomer(_ core: CGFloat) -> some View {
         ZStack {
-            Circle().fill(Palette.ink)
+            Circle().fill(Palette.action)
             if done { Image(systemName: "checkmark").font(.mark(34, .heavy)).foregroundStyle(Palette.startGlyph).transition(.scale.combined(with: .opacity)) }
             else { Text(initials).font(.pt(32, .heavy)).foregroundStyle(Palette.startGlyph).contentTransition(.numericText()) }
         }
         .frame(width: core, height: core)
         .padding(3).background(Palette.paper, in: Circle())
-        .shadow(color: Color.black.opacity(0.18), radius: 16, y: 9)
+        .shadow(color: Color.black.opacity(0.06), radius: 5, y: 2)
         .scaleEffect(done ? 1.06 : 1)
     }
 }
@@ -617,7 +617,7 @@ struct PayrollAdminView: View {
                 monthBar
                 sumCard
 
-                if let message { Text(message).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.live).padding(.horizontal, 4) }
+                if let message { Text(message).font(.pt(15, .semibold)).foregroundStyle(Palette.live).padding(.horizontal, 4) }
 
                 if !loaded { SkeletonCards(count: 3, height: 110) }
                 else if lines.isEmpty { Card { Text(T("Für diesen Monat gibt es noch keine Zeiten.")).font(Typo.body).foregroundStyle(Palette.soft) } }
@@ -660,7 +660,7 @@ struct PayrollAdminView: View {
                         Button { month = m; Task { await load() } } label: {
                             Text(label(m)).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                                 .padding(.horizontal, 16).padding(.vertical, 10)
-                                .background(on ? Palette.ink : Palette.surface, in: Capsule())
+                                .background(on ? Palette.action : Palette.surface, in: Capsule())
                         }.buttonStyle(PressStyle())
                     }
                 }
@@ -672,7 +672,7 @@ struct PayrollAdminView: View {
 
     private var sumCard: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("Lohnsumme")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.75))
+            Text(T("Lohnsumme")).font(.pt(14, .heavy)).foregroundStyle(.white.opacity(0.75))
             Text(Money.eur(total)).font(.pt(38, .heavy)).tracking(-1).foregroundStyle(.white)
             Text(sumLine).font(Typo.body).foregroundStyle(.white.opacity(0.85))
         }
@@ -714,8 +714,8 @@ struct PayrollAdminView: View {
                         statusPill(l.status)
                     }
                 }
-                if (l.shiftsOpen ?? 0) > 0 { Label(T("%d Schichten noch ungeprüft", l.shiftsOpen ?? 0), systemImage: "exclamationmark.circle.fill").font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
-                if l.changedSinceApproval == true { Label(T("Seit der Freigabe geändert"), systemImage: "arrow.triangle.2.circlepath").font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                if (l.shiftsOpen ?? 0) > 0 { Label(T("%d Schichten noch ungeprüft", l.shiftsOpen ?? 0), systemImage: "exclamationmark.circle.fill").font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
+                if l.changedSinceApproval == true { Label(T("Seit der Freigabe geändert"), systemImage: "arrow.triangle.2.circlepath").font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
                 HStack(spacing: 10) {
                     switch l.status {
                     case "offen":
@@ -779,7 +779,7 @@ struct SiteBadgePreview: View {
     var body: some View {
         Image(systemName: kind.symbol).font(.mark(22, .bold)).foregroundStyle(.white)
             .frame(width: 54, height: 54)
-            .background(Color(hex: color == 0 ? kind.color : color), in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+            .background(Color(hex: color == 0 ? kind.color : color), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .animation(.schifta, value: kind.id)
     }
 }

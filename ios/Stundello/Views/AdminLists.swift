@@ -118,7 +118,7 @@ struct ContractsNativeView: View {
                         if let n = c.noticeMonths { Text(T("Kündigungsfrist") + ": \(Int(n)) " + T("Monate")).font(Typo.small).foregroundStyle(Palette.soft) }
                         if let name = c.contactName, !name.isEmpty {
                             HStack {
-                                Label(name, systemImage: "person.crop.circle").font(Typo.small.weight(.semibold)).foregroundStyle(Palette.ink)
+                                Label(name, systemImage: "person.crop.circle").font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
                                 Spacer(minLength: 0)
                                 if let mail = c.contactEmail, let url = URL(string: "mailto:\(mail)") {
                                     Button { openURL(url) } label: { Image(systemName: "envelope.fill").font(.mark(14, .bold)).foregroundStyle(Palette.ink).frame(width: 34, height: 34).background(Palette.fill, in: Circle()) }.buttonStyle(PressStyle())
@@ -204,11 +204,11 @@ struct InvoicesNativeView: View {
                             if open == inv.id {
                                 VStack(spacing: 6) {
                                     ForEach(Array((inv.items ?? []).enumerated()), id: \.offset) { _, it in
-                                        HStack { Text(it.description ?? "").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2); Spacer(minLength: 8); Text(Money.eur(it.amount)).font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(Palette.ink) }
+                                        HStack { Text(it.description ?? "").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2); Spacer(minLength: 8); Text(Money.eur(it.amount)).font(.pt(15, .bold)).monospacedDigit().foregroundStyle(Palette.ink) }
                                     }
                                     Divider()
-                                    HStack { Text(T("Netto")).font(Typo.small).foregroundStyle(Palette.soft); Spacer(); Text(Money.eur(inv.totalNet)).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink) }
-                                    if let d = dateText(inv.dueDate) { HStack { Text(T("Zahlungsziel")).font(Typo.small).foregroundStyle(Palette.soft); Spacer(); Text(d).font(Typo.small.weight(.bold)).foregroundStyle(overdue ? Palette.danger : Palette.ink) } }
+                                    HStack { Text(T("Netto")).font(Typo.small).foregroundStyle(Palette.soft); Spacer(); Text(Money.eur(inv.totalNet)).font(.pt(15, .bold)).foregroundStyle(Palette.ink) }
+                                    if let d = dateText(inv.dueDate) { HStack { Text(T("Zahlungsziel")).font(Typo.small).foregroundStyle(Palette.soft); Spacer(); Text(d).font(.pt(15, .bold)).foregroundStyle(overdue ? Palette.danger : Palette.ink) } }
                                 }
                                 .transition(.opacity.combined(with: .move(edge: .top)))
                             }
@@ -225,7 +225,7 @@ struct InvoicesNativeView: View {
             Text(v).font(.pt(20, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
             Text(l).font(.pt(14, .bold)).foregroundStyle(c)
         }
-        .padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private func load() async {
@@ -270,7 +270,7 @@ struct MaterialNativeView: View {
             }
             .frame(maxWidth: .infinity).padding(.top, 26)
         }
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { start = Start(label: nil) } label: { HeadIcon("plus") }.accessibilityLabel(T("Neu")) } }
+        .toolbar { HeadItem(.topBarTrailing) { Button { start = Start(label: nil) } label: { HeadIcon("plus") }.accessibilityLabel(T("Neu")) } }
         .sheet(item: $start) { st in MaterialNewSheet(first: st.label, onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }
         .task { await load() }
     }
@@ -284,7 +284,7 @@ struct MaterialNativeView: View {
             }
             Button { Haptics.tap(); start = Start(label: nil) } label: {
                 Text(T("Etwas anderes")).font(Typo.strong).foregroundStyle(Palette.keyGlyph)
-                    .padding(.horizontal, 30).frame(minHeight: 54).background(Palette.key, in: Capsule())
+                    .padding(.horizontal, 30).frame(minHeight: 48).background(Palette.key, in: Capsule())
             }
             .buttonStyle(PressStyle())
         }
@@ -319,7 +319,7 @@ struct MaterialNativeView: View {
                 Spacer(minLength: 8)
                 if mine(o) {
                     Button { Haptics.tap(); cancel(o) } label: {
-                        Text(T("Zurückziehen")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+                        Text(T("Zurückziehen")).font(.pt(15, .bold)).foregroundStyle(Palette.ink)
                             .padding(.horizontal, 18).frame(minHeight: 46).background(Palette.fill, in: Capsule()).fixedSize()
                     }
                     .buttonStyle(PressStyle())
@@ -330,13 +330,13 @@ struct MaterialNativeView: View {
                 let next = o.status == "bestellt" ? "erledigt" : "bestellt"
                 Button { Haptics.tap(); setStatus(o, next) } label: {
                     Text(next == "erledigt" ? T("Ist da") : T("Als bestellt markieren")).font(Typo.strong).foregroundStyle(Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 54).background(Palette.key, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             }
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         .opacity(done ? 0.7 : 1)
         .contextMenu {
             if state.lens == .admin {
@@ -378,7 +378,7 @@ private struct MaterialTrack: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Capsule().fill(i <= step ? (urgent ? Palette.danger : Palette.live) : Palette.fill).frame(height: 7)
                     Text(i == 0 && step == 0 && urgent ? T("Dringend") : name).font(.pt(15, i == step ? .heavy : .semibold))
-                        .foregroundStyle(i == step ? (urgent ? Palette.danger : Palette.ink) : Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                        .foregroundStyle(i == step ? (urgent ? Palette.danger : Palette.ink) : Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -620,7 +620,7 @@ struct DocumentsNativeView: View {
                     Card(padding: 16) {
                         HStack(spacing: 14) {
                             Image(systemName: SiteFiles.symbol(d.fileName ?? "")).font(.mark(20, .bold)).foregroundStyle(.white).frame(width: 46, height: 46)
-                                .background(Palette.hero, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                                .background(Palette.hero, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(d.title ?? d.fileName ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                                 Text([d.siteName, d.sizeBytes.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) }, dateText(d.createdAt)].compactMap { $0 }.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft)
@@ -706,7 +706,7 @@ struct InspectionsNativeView: View {
                                 Image(systemName: a.done == true ? "checkmark.circle.fill" : "circle").foregroundStyle(a.done == true ? Palette.live : Palette.faint)
                                 Text(a.label ?? "").font(Typo.body).foregroundStyle(a.done == true ? Palette.ink : Palette.soft)
                                 Spacer(minLength: 0)
-                                if let c = a.condition, !c.isEmpty { Text(c).font(Typo.small.weight(.bold)).foregroundStyle(Palette.soft) }
+                                if let c = a.condition, !c.isEmpty { Text(c).font(.pt(15, .bold)).foregroundStyle(Palette.soft) }
                             }
                         }
                         if let n = i.note, !n.isEmpty { Text(n).font(Typo.small).foregroundStyle(Palette.soft) }

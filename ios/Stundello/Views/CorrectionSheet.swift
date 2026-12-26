@@ -10,10 +10,15 @@ struct CorrectionSheet: View {
         var date: String; var startTime: String; var endTime: String?; var label: String?
         var id: String { date + startTime + (label ?? "") }
     }
-    private struct Listing: Decodable { var suggestions: LossyList<Gap>? }
+    /// Schon eingereicht: damit man sieht, was daraus geworden ist.
+    private struct Sent: Decodable, Identifiable, Equatable {
+        var id: String; var date: String; var startTime: String; var endTime: String; var label: String?; var status: String?; var userEmail: String?
+    }
+    private struct Listing: Decodable { var suggestions: LossyList<Gap>?; var corrections: LossyList<Sent>? }
     private struct Answer: Decodable { var outcome: String? }
 
     @State private var gaps: [Gap] = []
+    @State private var sent: [Sent] = []
     @State private var day = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
     @State private var from = CorrectionSheet.clock("08:00")
     @State private var to = CorrectionSheet.clock("12:00")
@@ -36,7 +41,17 @@ struct CorrectionSheet: View {
         Calendar.current.isDateInToday(d) ? T("Heute") : Calendar.current.isDateInYesterday(d) ? T("Gestern") : Fmt.dayShort(d)
     }
     private var reasons: [String] { [T("Starten vergessen"), T("Beenden vergessen"), T("Akku leer"), T("Kein Netz"), T("Eingesprungen")] }
-    private var ready: Bool { !reason.trimmingCharacters(in: .whitespaces).isEmpty && CorrectionSheet.text(from) != CorrectionSheet.text(to) }
+    /// Minuten zwischen Anfang und Ende; liegt das Ende früher, geht es über Mitternacht.
+    private var gross: Int {
+        let a = Calendar.current.dateComponents([.hour, .minute], from: from), b = Calendar.current.dateComponents([.hour, .minute], from: to)
+        let d = ((b.hour ?? 0) * 60 + (b.minute ?? 0)) - ((a.hour ?? 0) * 60 + (a.minute ?? 0))
+        return d < 0 ? d + 1440 : d
+    }
+    /// Dieselbe Grenze wie auf dem Server: höchstens 16 Stunden, die Pause kürzer als die Zeit.
+    private var timeOK: Bool { gross > 0 && gross <= 960 && pause < gross }
+    private var worked: String { let m = max(0, gross - pause); return String(format: "%d:%02d", m / 60, m % 60) }
+    private var ready: Bool { !reason.trimmingCharacters(in: .whitespaces).isEmpty && timeOK }
+    private func back(_ n: Int) -> Date { Calendar.current.date(byAdding: .day, value: -n, to: Date()) ?? Date() }
 
     var body: some View {
         FormSheet(title: T("Nachtragen"), button: T("Einreichen"), ready: ready, busy: busy, error: error, go: send) {
@@ -49,7 +64,17 @@ struct CorrectionSheet: View {
             }
             FormCard {
                 FormRow(id: "day", symbol: "i3d-kalender", title: T("Tag"), value: name(day), open: $open) {
-                    DatePicker("", selection: $day, in: ...Date(), displayedComponents: .date).datePickerStyle(.graphical).labelsHidden().tint(Palette.switchOn)
+                    VStack(alignment: .leading, spacing: 10) {
+                        WrapRow(spacing: 8) {
+                            ForEach(0..<3, id: \.self) { n in
+                                PickChip(n == 0 ? T("Heute") : n == 1 ? T("Gestern") : T("Vorgestern"), on: Calendar.current.isDate(day, inSameDayAs: back(n))) { day = back(n) }
+                            }
+                        }
+                        // Feste Höhe und keine Mitbewegung: der Kalender rechnete beim Aufklappen in jedem Bild neu und ruckelte.
+                        DatePicker("", selection: $day, in: ...Date(), displayedComponents: .date).datePickerStyle(.graphical).labelsHidden().tint(Palette.switchOn)
+                            .frame(maxWidth: .infinity).frame(height: 340, alignment: .top)
+                            .transaction { $0.animation = nil }
+                    }
                 }
                 FormRow(id: "time", symbol: "i3d-uhr", title: T("Uhrzeit"), value: CorrectionSheet.text(from) + "–" + CorrectionSheet.text(to), open: $open) {
                     HStack(spacing: 12) {
@@ -69,6 +94,13 @@ struct CorrectionSheet: View {
                         }
                     }
                 }
+                HStack {
+                    Text(T("Arbeitszeit")).font(Typo.strong).foregroundStyle(Palette.ink)
+                    Spacer(minLength: 8)
+                    Text(timeOK ? worked + " " + T("Std.") : gross > 960 ? T("Höchstens 16 Stunden") : T("Zeit prüfen"))
+                        .font(Typo.strong).monospacedDigit().foregroundStyle(timeOK ? Palette.ink : Palette.danger)
+                }
+                .padding(.horizontal, 22).frame(minHeight: 56)
                 FormRow(id: "why", symbol: "i3d-chat", title: T("Grund"), value: reason.isEmpty ? T("Wählen") : reason, missing: reason.isEmpty, open: $open) {
                     VStack(alignment: .leading, spacing: 10) {
                         WrapRow(spacing: 8) { ForEach(reasons, id: \.self) { r in PickChip(r, on: reason == r) { reason = r } } }
@@ -76,9 +108,31 @@ struct CorrectionSheet: View {
                     }
                 }
             }
+            if !sent.isEmpty {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(T("Deine Nachträge")).font(Typo.title).foregroundStyle(Palette.ink)
+                    FormCard {
+                        ForEach(sent) { c in
+                            HStack(spacing: 12) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text((Fmt.date(fromDayKey: c.date).map(name) ?? c.date) + ", " + c.startTime + "–" + c.endTime).font(Typo.strong).foregroundStyle(Palette.ink)
+                                    if let l = c.label, !l.isEmpty { Text(l).font(Typo.small).foregroundStyle(Palette.soft) }
+                                }
+                                Spacer(minLength: 8)
+                                Text(c.status == "freigegeben" ? T("Freigegeben") : c.status == "abgelehnt" ? T("Abgelehnt") : T("Wartet"))
+                                    .font(.pt(15, .semibold)).foregroundStyle(c.status == "abgelehnt" ? Palette.danger : Palette.soft)
+                            }
+                            .padding(.horizontal, 22).padding(.vertical, 12)
+                        }
+                    }
+                }
+            }
         }
         .task {
-            if let r: Listing = try? await state.api.get("api/corrections") { withAnimation(.schifta) { gaps = Array((r.suggestions?.items ?? []).prefix(4)) } }
+            guard let r: Listing = try? await state.api.get("api/corrections") else { return }
+            let me = (state.me?.email ?? "").lowercased()
+            gaps = Array((r.suggestions?.items ?? []).prefix(4))
+            sent = Array((r.corrections?.items ?? []).filter { ($0.userEmail ?? "").lowercased() == me }.sorted { $0.date > $1.date }.prefix(5))
         }
     }
 

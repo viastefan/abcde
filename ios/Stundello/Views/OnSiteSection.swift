@@ -147,7 +147,7 @@ struct OnSiteSection: View {
                 Spacer(minLength: 8)
                 if canEdit, let action, let target {
                     Button { Haptics.tap(); panel = target } label: {
-                        Text(action).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink).padding(.horizontal, 14).frame(minHeight: 36).background(Palette.fill, in: Capsule())
+                        Text(action).font(.pt(15, .bold)).foregroundStyle(Palette.ink).padding(.horizontal, 14).frame(minHeight: 36).background(Palette.fill, in: Capsule())
                     }.buttonStyle(PressStyle())
                 }
             }
@@ -253,7 +253,7 @@ private struct SaveBar: View {
         } label: {
             Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Speichern")) } }
                 .font(.pt(18, .heavy)).foregroundStyle(Palette.keyGlyph)
-                .frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
+                .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
         }
         .buttonStyle(PressStyle()).disabled(!enabled || busy).opacity(enabled ? 1 : 0.35)
         .padding(.horizontal, Metrics.pagePadding).padding(.vertical, 10).background(Palette.paper)
@@ -291,7 +291,7 @@ struct ServicePick: View {
                                 ForEach(options?.rhythms ?? [], id: \.self) { r in
                                     let on = value[i].rhythm == r
                                     Button { Haptics.select(); value[i].rhythm = on ? nil : r } label: {
-                                        Text(r).font(Typo.small.weight(.semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink).padding(.horizontal, 13).frame(height: 34).background(on ? Palette.action : Palette.fill, in: Capsule())
+                                        Text(r).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink).padding(.horizontal, 13).frame(height: 34).background(on ? Palette.action : Palette.fill, in: Capsule())
                                     }.buttonStyle(PressStyle())
                                 }
                             }
@@ -299,7 +299,7 @@ struct ServicePick: View {
                     }
                 }
                 .padding(plain ? 0 : 14).padding(.vertical, plain ? 5 : 0)
-                .background(plain ? Color.clear : Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .background(plain ? Color.clear : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             }
         }
     }
@@ -364,8 +364,8 @@ private struct SupplyPickSheet: View {
                     ForEach(["rot", "gelb", "blau", "gruen"], id: \.self) { c in
                         Button { Haptics.select(); s.cloth = s.cloth == c ? nil : c } label: {
                             ClothView(color: c, size: 36).frame(maxWidth: .infinity, minHeight: 66)
-                                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                                .overlay { if s.cloth == c { RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Palette.ink, lineWidth: 2.5) } }
+                                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                                .overlay { if s.cloth == c { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.ink, lineWidth: 2.5) } }
                         }.buttonStyle(PressStyle())
                     }
                 }

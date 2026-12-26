@@ -86,17 +86,21 @@ enum Palette {
     static var send: Color { plain ? Color(light: 0x5D7A98, dark: 0x9DB4CC) : live }
     static var sendGlyph: Color { Color(light: 0xFFFFFF, dark: 0x0A132A) }
     /// Haupttasten als weiße Kapsel wie „Demo ansehen" auf dem ersten Bildschirm (Stefan, 26.12.2026, 06:26:
-    /// „Buttons eher weiß machen"): hell weiß mit ganz flachem Schatten, dunkel die angehobene Fläche. Die Schrift
+    /// „Buttons eher weiß machen"): hell weiß, nur eine hauchfeine Kante statt eines weichen Schattens (26.12.2026, 08:01), dunkel die angehobene Fläche. Die Schrift
     /// darauf ist die Schriftfarbe. Das Graublau #5D7A98 bleibt für Zeichen, Kreise, Schalter und die Senden-Taste.
-    static var key: AnyShapeStyle {
-        AnyShapeStyle(Color(light: 0xFFFFFF, dark: 0x1B2948).shadow(.drop(color: Color(light: 0x0A132A, dark: 0x000000).opacity(0.10), radius: 7, x: 0, y: 2)))
-    }
-    static var keyGlyph: Color { Color(light: 0x0A132A, dark: 0xF1F3F8) }
+    /// 26.12.2026, 08:41 (Stefan: „alles vereinheitlichen, Buttons"): eine Haupttaste in der ganzen App, gefüllt im Graublau mit
+    /// weißer Schrift. Weiß war auf weißen Karten und Blättern nicht zu sehen.
+    static var key: AnyShapeStyle { AnyShapeStyle(action) }
+    static var keyGlyph: Color { startGlyph }
+    /// Kleine Taste neben Text in einer Karte (Stefan, 26.12.2026, 08:45: „immer grau dezent wie bei Claude"): leise
+    /// graue Kapsel mit Schrift in Tinte. Gefüllt ist nur die eine große Haupttaste.
+    static var smallKey: AnyShapeStyle { AnyShapeStyle(ink.opacity(0.06)) }
+    static var smallKeyGlyph: Color { ink }
     /// Keine eigene Farbe gewählt: Tasten und Kreise bleiben neutral.
     static var isPlain: Bool { plain }
     private static var plain: Bool { Accent.hexIsPlain(Accent.hex) }
     /// Schicht ohne Objekt: fast schwarz statt orange (Stefan, 16.12.2026). Objekte behalten ihre eigene Farbe.
-    static var noSite: Color { plain ? Color(light: 0x0A132A, dark: 0x16223F) : Color(hex: Accent.now.light) }
+    static var noSite: Color { plain ? Color(hex: 0x2C4A6E) : Color(hex: Accent.now.light) }
     /// „Keine Schicht geplant": hell weiß, dunkel dunkel.
     static let quietCard = Color(light: 0xFBF8F3, dark: 0x0C1731)
     /// Große Karten mit weißer Schrift.
@@ -146,7 +150,30 @@ extension Font {
         min(UIFontMetrics.default.scaledValue(for: size), size * most)
     }
     static func pt(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        Font(UIFont.systemFont(ofSize: grown(size, size >= 26 ? 1.3 : 1.6), weight: calm(weight)))
+        let step = even(size)
+        return Font(UIFont.systemFont(ofSize: grown(step, step >= 26 ? 1.3 : 1.6), weight: tone(step, weight)))
+    }
+    /// Eine Schriftskala für die ganze App (Stefan, 26.12.2026, 08:09: „riesiges Problem mit der Font-Vereinheitlichung").
+    /// Vorher gab es 27 Größen und 51 Mischungen. Jetzt landet jede Angabe auf einer dieser Stufen:
+    /// 14 Nebenzeile, 15 Eintrag, 17 Text und Taste, 20 Abschnitt, 22 Kartentitel, 28 Seitentitel, 34 Begrüßung. Ab 37 nur große Zahlen.
+    private static func even(_ size: CGFloat) -> CGFloat {
+        switch size {
+        case ..<14.9: return 14
+        case ..<16.9: return 15
+        case ..<18.9: return 17
+        case ..<21.9: return 20
+        case ..<25.9: return 22
+        case ..<30.9: return 28
+        case ..<36.9: return 34
+        default: return size
+        }
+    }
+    /// Nur drei Stärken: Überschriften (ab 20) kräftig, Einträge und Tasten halbfett, Fließtext ruhig.
+    private static func tone(_ size: CGFloat, _ weight: Font.Weight) -> UIFont.Weight {
+        switch weight {
+        case .ultraLight, .thin, .light, .regular, .medium: return calm(.medium)
+        default: return calm(size >= 20 ? .heavy : .semibold)
+        }
     }
     /// Feste Größe ohne Mitwachsen, aber mit denselben Stärken wie `.pt` (Stefan, 25.12.2026, 18:12: „dieses Font weight
     /// auf alle Titel in der App"): für Stellen, die vorher die nackte Systemschrift nahmen (Uhr, Kürzel im Bild, kleine Marken).
@@ -173,13 +200,14 @@ extension Font {
     /// 25.12.2026 (Stefan: „Font weight dünner, aber nicht zu dünn, an der Website orientieren, trotzdem nativ"):
     /// eine weitere Stufe leichter, wie die Website (Überschriften 600 bis 650, Text 500). Weiter die Systemschrift.
     /// heavy steht jetzt etwa bei bold, bold bei semibold, semibold knapp über medium, medium zwischen regular und medium.
+    /// 26.12.2026, 07:57 (Stefan: „überall minimal dünner, also die fetten Header"): noch ein Hauch leichter, Header am meisten.
     private static func calm(_ weight: Font.Weight) -> UIFont.Weight {
         switch weight {
-        case .black: return UIFont.Weight(rawValue: 0.42)
-        case .heavy: return UIFont.Weight(rawValue: 0.36)
-        case .bold: return UIFont.Weight(rawValue: 0.28)
-        case .semibold: return UIFont.Weight(rawValue: 0.22)
-        case .medium: return UIFont.Weight(rawValue: 0.14)
+        case .black: return UIFont.Weight(rawValue: 0.36)
+        case .heavy: return UIFont.Weight(rawValue: 0.30)
+        case .bold: return UIFont.Weight(rawValue: 0.24)
+        case .semibold: return UIFont.Weight(rawValue: 0.19)
+        case .medium: return UIFont.Weight(rawValue: 0.11)
         case .light: return .light
         case .thin: return .thin
         case .ultraLight: return .ultraLight
@@ -191,7 +219,7 @@ extension Font {
 enum Metrics {
     /// Große Fenster von unten lassen oben Luft, der Griff bleibt gut erreichbar (Stefan, 15.12.2026).
     static let tall: Set<PresentationDetent> = [.fraction(0.88)]
-    static let cardRadius: CGFloat = 34
+    static let cardRadius: CGFloat = 26
     static let fieldRadius: CGFloat = 24
     /// Fenster von unten: so rund wie das Gerät selbst (Stefan, 16.12.2026).
     static let sheetRadius: CGFloat = 54
@@ -223,8 +251,8 @@ struct SoftSwitch<A: View, B: View>: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            if seenA || !second { a().opacity(second ? 0 : 1).allowsHitTesting(!second).accessibilityHidden(second) }
-            if seenB || second { b().opacity(second ? 1 : 0).allowsHitTesting(second).accessibilityHidden(!second) }
+            if seenA || !second { a().environment(\.pageShown, !second).opacity(second ? 0 : 1).allowsHitTesting(!second).accessibilityHidden(second) }
+            if seenB || second { b().environment(\.pageShown, second).opacity(second ? 1 : 0).allowsHitTesting(second).accessibilityHidden(!second) }
         }
         .animation(.soft, value: second)
         .onAppear { if second { seenB = true } else { seenA = true } }

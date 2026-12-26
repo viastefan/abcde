@@ -333,7 +333,7 @@ struct AvenVoiceView: View {
             if talk.phase == .error {
                 Button { if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) } } label: {
                     Text(T("iPhone-Einstellungen öffnen")).font(.pt(17, .heavy)).foregroundStyle(Palette.keyGlyph)
-                        .padding(.horizontal, 24).frame(minHeight: 54).background(Palette.key, in: Capsule())
+                        .padding(.horizontal, 24).frame(minHeight: 48).background(Palette.key, in: Capsule())
                 }.buttonStyle(PressStyle())
             }
         }
@@ -360,13 +360,13 @@ struct AvenVoiceView: View {
             }
             HStack(spacing: 10) {
                 Button { talk.settle(false) } label: {
-                    Text(T("Nein")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 54).background(Palette.fill, in: Capsule())
+                    Text(T("Nein")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                 }
                 Button { talk.settle(true) } label: {
-                    Text(T("Ja, machen")).font(Typo.strong).foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 54).background(Palette.key, in: Capsule())
+                    Text(T("Ja, machen")).font(Typo.strong).foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                 }
             }.buttonStyle(PressStyle())
         }
-        .padding(18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .padding(18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 }

@@ -29,11 +29,11 @@ struct RegionPage: View {
                         Button { Haptics.select(); withAnimation(.schifta) { if !on { pick = Pick(country: c.id, state: "") } } } label: {
                             VStack(spacing: 12) {
                                 FlagView(country: c.id)
-                                Text(c.name).font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                                Text(c.name).font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
                             }
                             .frame(maxWidth: .infinity).padding(.vertical, 18).padding(.horizontal, 4)
-                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-                            .overlay { if on { RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Palette.ink, lineWidth: 2.5) } }
+                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                            .overlay { if on { RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Palette.ink, lineWidth: 2.5) } }
                         }
                         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                     }
@@ -44,10 +44,10 @@ struct RegionPage: View {
                         ForEach(country.states) { s in
                             let on = s.id == pick?.state
                             Button { choose(Pick(country: country.id, state: s.id)) } label: {
-                                Text(s.name).font(.pt(16, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                                Text(s.name).font(.pt(16, .semibold)).lineLimit(1).minimumScaleFactor(0.92)
                                     .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                                     .frame(maxWidth: .infinity, minHeight: 46).padding(.horizontal, 10)
-                                    .background(on ? Palette.ink : Palette.surface, in: Capsule())
+                                    .background(on ? Palette.action : Palette.surface, in: Capsule())
                             }
                             .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                         }
@@ -86,6 +86,6 @@ struct FlagView: View {
         }
         .frame(width: 54, height: 54).clipShape(Circle())
         .overlay { Circle().fill(RadialGradient(colors: [.white.opacity(0.45), .clear], center: UnitPoint(x: 0.32, y: 0.24), startRadius: 0, endRadius: 26)) }
-        .shadow(color: .black.opacity(0.2), radius: 8, y: 5).accessibilityHidden(true)
+        .shadow(color: .black.opacity(0.06), radius: 5, y: 2).accessibilityHidden(true)
     }
 }

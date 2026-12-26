@@ -29,8 +29,8 @@ struct PdfTiles: View {
                         VStack(alignment: .leading, spacing: 14) {
                             PdfGlyph(tone: k.tone).overlay { if busy == k.id { ProgressView().tint(k.tone) } }
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(k.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
-                                Text(k.sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                                Text(k.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
+                                Text(k.sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
                             }
                         }
                         .padding(16).frame(maxWidth: .infinity, alignment: .leading)

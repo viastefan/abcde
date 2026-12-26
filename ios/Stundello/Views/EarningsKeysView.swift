@@ -79,12 +79,12 @@ struct EarningsView: View {
                             Text(T("Pro Person")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
                             VStack(spacing: 4) { ForEach(rows) { personRow($0) } }
                                 .padding(6)
-                                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous)).environment(\.onCard, true)
+                                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
                         }
                         NavigationLink { PayrollAdminView() } label: {
                             Label(T("Löhne freigeben und auszahlen"), systemImage: "arrow.right")
                                 .font(.pt(16, .heavy)).foregroundStyle(Palette.keyGlyph)
-                                .frame(maxWidth: .infinity, minHeight: 54).background(Palette.key, in: Capsule())
+                                .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                         }.buttonStyle(PressStyle())
                     }
                 }
@@ -101,7 +101,7 @@ struct EarningsView: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(monthLabel).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.7))
+            Text(monthLabel).font(.pt(14, .heavy)).foregroundStyle(.white.opacity(0.7))
             Text(Money.eur(total)).font(.pt(44, .heavy)).monospacedDigit().foregroundStyle(.white)
                 .contentTransition(.numericText())
             Text(isLead ? T("Lohnsumme aller Mitarbeitenden") : T("Dein Verdienst bisher"))
@@ -120,17 +120,17 @@ struct EarningsView: View {
                                            .init(color: Color(hex: 0x2C4A6E), location: 0.5), .init(color: Color(hex: 0x5D7A98), location: 0.82),
                                            .init(color: Color(hex: 0x7AC3FF), location: 1.15)],
                                    startPoint: .topLeading, endPoint: .bottomTrailing),
-                    in: RoundedRectangle(cornerRadius: 36, style: .continuous))
+                    in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private func fact(_ v: String, _ l: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(v).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+            Text(v).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.92)
             // Eine Zeile, nie mitten im Wort umbrechen („Freigege ben").
-            Text(l).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.72)).lineLimit(1).minimumScaleFactor(0.7)
+            Text(l).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.72)).lineLimit(1).minimumScaleFactor(0.92)
         }
         .padding(12).frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
-        .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     /// Woraus sich der Betrag zusammensetzt: Balken + Zeilen.
@@ -159,23 +159,23 @@ struct EarningsView: View {
                         Circle().fill(Color(hex: p.2)).frame(width: 9, height: 9)
                         Text(p.0).font(Typo.body).foregroundStyle(Palette.soft)
                         Spacer()
-                        Text(Money.eur(p.1)).font(Typo.body.weight(.bold)).monospacedDigit().foregroundStyle(Palette.ink)
+                        Text(Money.eur(p.1)).font(.pt(17, .bold)).monospacedDigit().foregroundStyle(Palette.ink)
                     }
                 }
                 if let rate = r.hourlyRate {
-                    HStack { Text(T("Stundenlohn")).font(Typo.body).foregroundStyle(Palette.soft); Spacer(); Text(Money.eur(rate)).font(Typo.body.weight(.bold)).foregroundStyle(Palette.ink) }
+                    HStack { Text(T("Stundenlohn")).font(Typo.body).foregroundStyle(Palette.soft); Spacer(); Text(Money.eur(rate)).font(.pt(17, .bold)).foregroundStyle(Palette.ink) }
                 }
                 if (r.freeDays ?? 0) > 0 {
-                    HStack { Text(T("Freie Tage")).font(Typo.body).foregroundStyle(Palette.soft); Spacer(); Text("\(r.freeDays ?? 0)").font(Typo.body.weight(.bold)).foregroundStyle(Palette.ink) }
+                    HStack { Text(T("Freie Tage")).font(Typo.body).foregroundStyle(Palette.soft); Spacer(); Text("\(r.freeDays ?? 0)").font(.pt(17, .bold)).foregroundStyle(Palette.ink) }
                 }
             }
             if (r.shiftsOpen ?? 0) > 0 {
                 Label(T("%d Schichten warten noch auf Freigabe.", r.shiftsOpen ?? 0), systemImage: "hourglass")
-                    .font(Typo.small.weight(.semibold)).foregroundStyle(Palette.live)
+                    .font(.pt(15, .semibold)).foregroundStyle(Palette.live)
             }
         }
         .padding(20)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous)).environment(\.onCard, true)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
     }
 
     private func personRow(_ r: WageRow) -> some View {
@@ -191,7 +191,7 @@ struct EarningsView: View {
                 GeometryReader { g in
                     ZStack(alignment: .leading) {
                         Capsule().fill(Palette.fill)
-                        Capsule().fill(Palette.ink).frame(width: max(4, g.size.width * share))
+                        Capsule().fill(Palette.action).frame(width: max(4, g.size.width * share))
                     }
                 }.frame(height: 5)
                 Text(subline(r))
@@ -288,7 +288,7 @@ struct KeysView: View {
         .pageTitle(T("Schlüssel"))
         .toolbar {
             if isAdmin {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Button { adding = true } label: {
                         HeadIcon("plus")
                     }
@@ -406,7 +406,7 @@ struct KeyAddSheet: View {
                 Button { save() } label: {
                     Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Anlegen")) } }
                         .font(.pt(19, .heavy)).foregroundStyle(Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 58).background(site.isEmpty ? AnyShapeStyle(Palette.faint.opacity(0.55)) : Palette.key, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 48).background(site.isEmpty ? AnyShapeStyle(Palette.faint.opacity(0.55)) : Palette.key, in: Capsule())
                 }.buttonStyle(PressStyle()).disabled(site.isEmpty || busy)
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 30)

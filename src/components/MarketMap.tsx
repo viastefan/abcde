@@ -12,7 +12,7 @@ let script: Promise<void> | null = null;
 const loadScript = () => (script ??= new Promise((ok) => {
   if (window.SchiftaMap) return ok();
   const s = document.createElement("script");
-  s.src = "/market-map.js?v=2"; s.onload = () => ok(); s.onerror = () => { script = null; };
+  s.src = "/market-map.js?v=3"; s.onload = () => ok(); s.onerror = () => { script = null; };
   document.head.appendChild(s);
 }));
 

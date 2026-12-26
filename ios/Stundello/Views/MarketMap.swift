@@ -75,8 +75,6 @@ struct MarketMapCard: View {
     /// Schlüssel für die volle Karte, falls im Server hinterlegt. Ohne ihn zeigt die Seite die freie Einbettung.
     @State private var key: String?
 
-    // Neutral dunkel statt Blau, passend zur ruhigen Oberfläche (25.12.2026).
-    static let sky = RadialGradient(colors: [Color(hex: 0x24304F), Color(hex: 0x121D3A), Color(hex: 0x141716)], center: UnitPoint(x: 0.5, y: 0.34), startRadius: 0, endRadius: 380)
 
     private struct Config: Decodable { var available: Bool?; var key: String? }
     private struct Pin: Encodable { var id: String; var lat: Double; var lng: Double; var label: String; var title: String; var color: String; var top: Bool; var fresh: Bool }
@@ -86,7 +84,7 @@ struct MarketMapCard: View {
     private var payload: String {
         let pins: [Pin] = gigs.prefix(40).map { g in
             Pin(id: g.id, lat: g.lat, lng: g.lng, label: MarketKind.eur(g.total.rounded()), title: "\(g.name), \(g.city), \(MarketKind.day(g.date))",
-                color: Self.tints[g.kind] ?? "#2f7de1", top: (g.match?.score ?? 0) >= 75, fresh: fresh.contains(g.id))
+                color: Self.tints[g.kind] ?? "#5d7a98", top: (g.match?.score ?? 0) >= 75, fresh: fresh.contains(g.id))
         }
         let name = data.myName ?? data.me?.name ?? ""
         let initials = name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined().uppercased()
@@ -102,21 +100,23 @@ struct MarketMapCard: View {
                 Palette.fill
                 if key != nil { MarketMapWeb(payload: payload) { id in Haptics.tap(); onPick(id) } }
             }
-            .frame(height: 380)
-            .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
-            HStack(spacing: 14) {
-                Text("\(gigs.count)").font(.pt(50, .heavy)).tracking(-2.6).foregroundStyle(Palette.ink).contentTransition(.numericText())
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(gigs.count == 1 ? T("Auftrag frei") : T("Aufträge frei")).font(.pt(19, .heavy)).tracking(-0.5).foregroundStyle(Palette.ink)
-                    Text(T("%d km um %@", data.here.radiusKm, data.here.city)).font(Typo.small).foregroundStyle(Palette.soft)
+            .frame(height: 300)
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .padding(8)
+            HStack(spacing: 10) {
+                Text("\(gigs.count)").font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).contentTransition(.numericText())
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(gigs.count == 1 ? T("Auftrag frei") : T("Aufträge frei")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                    Text(T("%d km um %@", data.here.radiusKm, data.here.city)).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 24).padding(.top, 14).padding(.bottom, 12)
-            HStack(spacing: 6) { ForEach([10, 25, 50, 100], id: \.self) { r in radius(r) } }
-                .padding(.horizontal, 14).padding(.bottom, 14)
+            .padding(.horizontal, 18).padding(.top, 6).padding(.bottom, 12)
+            HStack(spacing: 2) { ForEach([10, 25, 50, 100], id: \.self) { r in radius(r) } }
+                .padding(3).background(Palette.fill, in: Capsule())
+                .padding(.horizontal, 12).padding(.bottom, 12)
         }
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 40, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
         .task {
             guard key == nil else { return }
             let c: Config? = try? await state.api.get("api/maps/config")
@@ -127,10 +127,10 @@ struct MarketMapCard: View {
     private func radius(_ r: Int) -> some View {
         let on = data.here.radiusKm == r
         return Button { Haptics.select(); onRadius(r) } label: {
-            Text("\(r) km").font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.8)
+            Text("\(r) km").font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.92)
                 .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .background(on ? Palette.ink : Palette.lift, in: Capsule())
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .background(on ? Palette.action : Color.clear, in: Capsule()).contentShape(Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

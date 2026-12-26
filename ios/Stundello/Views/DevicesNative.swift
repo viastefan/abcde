@@ -167,7 +167,7 @@ struct DevicesNativeView: View {
         }
         .toolbar {
             if lead {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Button { Haptics.tap(); adding = true } label: { HeadIcon("plus") }.accessibilityLabel(T("Gerät anlegen"))
                 }
             }
@@ -256,7 +256,7 @@ struct DeviceDetailView: View {
         .pageTitle(device?.name ?? T("Gerät"))
         .toolbar {
             if lead, device != nil {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Menu {
                         Button { sheet = .edit } label: { Label(T("Ändern"), systemImage: "pencil") }
                         Button(role: .destructive) { askDelete = true } label: { Label(T("Entfernen"), systemImage: "trash") }
@@ -311,7 +311,7 @@ struct DeviceDetailView: View {
                         }
                     }
                 }
-                if let warn = (d.safety?.isEmpty == false ? d.safety : guide?.safety) { Text(warn).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.danger) }
+                if let warn = (d.safety?.isEmpty == false ? d.safety : guide?.safety) { Text(warn).font(.pt(17, .semibold)).foregroundStyle(Palette.danger) }
             }
         }
         let care = (d.care ?? []).isEmpty ? guide?.care ?? [] : d.care ?? []
@@ -385,7 +385,7 @@ struct DeviceDetailView: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .top, spacing: 14) {
                     if let u = absoluteURL(x.photoUrl) {
-                        SitePicture(url: u) { Palette.fill }.frame(width: 72, height: 72).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        SitePicture(url: u) { Palette.fill }.frame(width: 72, height: 72).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     }
                     VStack(alignment: .leading, spacing: 3) {
                         Text(x.text).font(Typo.strong).foregroundStyle(x.doneAt == nil ? Palette.ink : Palette.soft)
@@ -411,7 +411,7 @@ struct DeviceDetailView: View {
             HStack(alignment: .firstTextBaseline) { Text(T("Neu kaufen")).font(Typo.body).foregroundStyle(Palette.soft); Spacer(); Text(span(e.newFrom, e.newTo, e.currency)).font(Typo.strong).foregroundStyle(Palette.ink) }
             if let w = e.why { Text(w).font(Typo.body).foregroundStyle(Palette.ink) }
             Text(T("Schätzung von Nello, %@.", Loan.day(e.at))).font(Typo.small).foregroundStyle(Palette.soft)
-            ForEach(e.sources ?? [], id: \.url) { s in if let u = URL(string: s.url) { Link(s.title, destination: u).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.link) } }
+            ForEach(e.sources ?? [], id: \.url) { s in if let u = URL(string: s.url) { Link(s.title, destination: u).font(.pt(15, .semibold)).foregroundStyle(Palette.link) } }
         }
         .padding(16).background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
@@ -555,7 +555,7 @@ struct DefectVideoPick: View {
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity).frame(height: 150)
-            .background(Palette.ink, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            .background(Palette.action, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -604,7 +604,7 @@ private struct DefectVideoCard: View {
                 ZStack {
                     if loading { ProgressView().tint(.white) } else { Image(systemName: "play.fill").font(.mark(16, .bold)).foregroundStyle(.white) }
                 }
-                .frame(width: 44, height: 44).background(Palette.ink, in: Circle())
+                .frame(width: 44, height: 44).background(Palette.action, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("Video ansehen")).font(Typo.strong).foregroundStyle(Palette.ink)
                     if let s = file.sizeLine { Text(s).font(Typo.small).foregroundStyle(Palette.soft) }

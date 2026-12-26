@@ -7,7 +7,8 @@ struct QuickAccessStrip: View {
     let isLead: Bool
     /// Als graue Liste wie die Zeilen darunter (Mehr-Reiter), statt als Leiste (Stefan, 23.12.2026).
     var asList = false
-    @State private var showAll = false
+    /// In „Mehr" untereinander als Zeilen, auf „Heute" als Kacheln (Stefan, 26.12.2026, 08:38).
+    var rowsBelow = false
     /// In der Liste weglassen, was dort ohnehin als eigene Zeile steht.
     var skip: Set<String> = []
     @EnvironmentObject private var state: AppState
@@ -22,7 +23,7 @@ struct QuickAccessStrip: View {
             ("rundgang", "i3d-rundgang", T("Rundgang")),
             ("nachtrag", "i3d-sanduhr", T("Nachtragen")), ("abwesenheit", "i3d-kalender", T("Abwesenheit")),
             ("material", "i3d-putzmittel", T("Material")), ("aufgaben", "i3d-aufgaben", T("Aufgaben")),
-            ("formulare", "i3d-formular", T("Formulare")), ("unfall", "i3d-krank", T("Unfall melden")), ("beanstandung", "i3d-beanstandung", T("Beanstandungen")), ("punkte", "i3d-pokal", T("Punkte")), ("dokumente", "i3d-dokumente", T("Dokumente")),
+            ("formulare", "i3d-formular", T("Formulare")), ("unfall", "i3d-unfall", T("Unfall melden")), ("beanstandung", "i3d-beanstandung", T("Beanstandung")), ("punkte", "i3d-pokal", T("Punkte")), ("dokumente", "i3d-dokumente", T("Dokumente")),
         ]
         if isLead {
             list += [("vertraege", "i3d-vertrag", T("Verträge")), ("rechnungen", "i3d-rechnung", T("Rechnungen")),
@@ -38,6 +39,18 @@ struct QuickAccessStrip: View {
                 // Nicht mehr alle auf einmal (Stefan, 25.12.2026, 18:06: „Schnellzugriffe sind zu viel"): die ersten fünf,
                 // der Rest klappt mit „Alle anzeigen" auf. Nichts ist weg.
                 let rows = entries.filter { !skip.contains($0.0) }
+                if rowsBelow {
+                    Card(padding: 8) {
+                        VStack(spacing: 0) {
+                            ForEach(rows, id: \.0) { e in
+                                Button { Haptics.tap(); if e.0 == "nachtrag" { correcting = true } else { target = e.0 } } label: {
+                                    RowLabel(symbol: "", title: e.2, showsChevron: true, image: e.1).padding(.horizontal, 12)
+                                }
+                                .buttonStyle(PressStyle())
+                            }
+                        }
+                    }
+                } else {
                 // Ohne weißen Kasten drumherum: die Kacheln stehen frei auf dem Grund (Stefan, 26.12.2026, 07:48).
                     VStack(spacing: 0) {
                         // Kacheln in zwei Spalten statt Zeilen mit Pfeil (Stefan, 26.12.2026, 07:46: „moderner und ohne Pfeil").
@@ -45,13 +58,13 @@ struct QuickAccessStrip: View {
                             ForEach(rows, id: \.0) { e in
                                 Button { Haptics.tap(); if e.0 == "nachtrag" { correcting = true } else { target = e.0 } } label: {
                                     // Überall dieselbe Schriftgröße (Stefan, 26.12.2026, 07:53).
-                                    HStack(spacing: 8) {
-                                        Image(e.1).resizable().scaledToFit().frame(width: 20, height: 20)
-                                        Text(e.2).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                                        Spacer(minLength: 0)
+                                    HStack(spacing: 7) {
+                                        Image(e.1).resizable().scaledToFit().frame(width: 22, height: 22)
+                                        Text(e.2).font(.pt(15, .semibold)).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(1).allowsTightening(true)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
                                     }
-                                    .padding(.horizontal, 12).frame(minHeight: 48)
-                                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                    .padding(.horizontal, 11).frame(minHeight: 48)
+                                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                                     .contentShape(Rectangle())
                                 }
                                 .buttonStyle(PressStyle())
@@ -59,6 +72,7 @@ struct QuickAccessStrip: View {
                         }
                         // Alle stehen sofort da, ohne „Alle anzeigen" (07:53).
                     }
+                }
             } else {
                 // Ruhige Kapseln statt großer Zeichen (Stefan, 23.12.2026: „die Icons sind zu groß"): kleines Zeichen,
                 // Wort daneben, grauer Grund wie „Woanders starten".
@@ -170,8 +184,8 @@ struct FirstStepsCard: View {
     }
 
     private func pill(_ t: String) -> some View {
-        Text(t).font(.pt(14.5, .heavy)).foregroundStyle(Palette.keyGlyph)
-            .padding(.horizontal, 16).frame(height: 38).background(Palette.key, in: Capsule())
+        Text(t).font(.pt(14.5, .heavy)).foregroundStyle(Palette.smallKeyGlyph)
+            .padding(.horizontal, 16).frame(height: 38).background(Palette.smallKey, in: Capsule())
     }
 
     @ViewBuilder
@@ -197,7 +211,7 @@ struct FirstStepsCard: View {
                     TextField(key == "site" ? T("Name, z. B. Praxis Dr. Sommer") : T("Name"), text: $a).fieldStyle()
                     TextField(key == "site" ? T("Adresse (optional)") : T("E-Mail"), text: $b)
                         .keyboardType(key == "person" ? .emailAddress : .default).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
-                    if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                    if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
                     HStack(spacing: 10) {
                         Button { withAnimation(.schifta) { open = nil } } label: {
                             Text(T("Abbrechen")).font(.pt(15, .bold)).foregroundStyle(Palette.ink)

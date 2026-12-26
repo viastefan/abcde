@@ -200,7 +200,7 @@ struct AvenTalkBox<Lead: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if talk.on { listening.transition(.opacity.combined(with: .scale(scale: 0.96))) } else { writing.transition(.opacity) }
-            if let p = talk.problem { Text(p).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
+            if let p = talk.problem { Text(p).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
             HStack(spacing: 10) {
                 if talk.on {
                     disc("keyboard", T("Lieber tippen")) { withAnimation(.schifta) { talk.stop() }; focus.wrappedValue = true }
@@ -209,9 +209,9 @@ struct AvenTalkBox<Lead: View>: View {
                     disc("mic.fill", T("Sprechen")) { speak() }
                 }
                 Button { withAnimation(.schifta) { talk.stop() }; go() } label: {
-                    Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(button).lineLimit(1).minimumScaleFactor(0.8) } }
+                    Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(button).lineLimit(1).minimumScaleFactor(0.92) } }
                         .font(Typo.strong).foregroundStyle(empty && !busy ? Palette.soft : Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 50).background(empty && !busy ? AnyShapeStyle(Palette.fill) : Palette.key, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 48).background(empty && !busy ? AnyShapeStyle(Palette.fill) : Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle()).disabled(busy || empty)
             }

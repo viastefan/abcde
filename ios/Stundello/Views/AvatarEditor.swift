@@ -96,7 +96,7 @@ struct AvatarEditorSheet: View {
             }
         }
         .frame(maxWidth: .infinity).frame(height: side + 36)
-        .clipShape(RoundedRectangle(cornerRadius: 38, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .contentShape(Rectangle())
         .onTapGesture(count: 2) {
             Haptics.tap()

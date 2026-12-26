@@ -74,7 +74,7 @@ struct LearnNativeView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(c.title).font(Typo.strong).foregroundStyle(Palette.ink)
                             Text(c.text).font(Typo.small).foregroundStyle(Palette.soft)
-                            Text(d.done?.contains(c.id) == true ? T("Geschafft") : T("%d Lektionen", c.lessons.count)).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink).padding(.top, 2)
+                            Text(d.done?.contains(c.id) == true ? T("Geschafft") : T("%d Lektionen", c.lessons.count)).font(.pt(15, .bold)).foregroundStyle(Palette.ink).padding(.top, 2)
                         }.multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
                     }
@@ -243,7 +243,7 @@ private struct CourseRunView: View {
                         Text(T("Kurze Frage")).font(Typo.strong).foregroundStyle(Palette.soft)
                         Text(q.q).font(Typo.largeTitle).foregroundStyle(Palette.ink)
                         ForEach(Array(q.options.enumerated()), id: \.offset) { i, o in option(q, i, o) }
-                        if let pick { Text((pick == q.right ? T("Richtig.") : T("Nicht ganz.")) + " " + q.why).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink) }
+                        if let pick { Text((pick == q.right ? T("Richtig.") : T("Nicht ganz.")) + " " + q.why).font(.pt(17, .semibold)).foregroundStyle(Palette.ink) }
                     } else {
                         Text(course.title).font(Typo.strong).foregroundStyle(Palette.soft)
                         Text(T("Geschafft")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
@@ -257,7 +257,7 @@ private struct CourseRunView: View {
             HStack(spacing: 10) {
                 if at > 0, !end {
                     Button { step(-1) } label: {
-                        Text(T("Zurück")).font(.pt(18, .heavy)).foregroundStyle(Palette.ink).padding(.horizontal, 26).frame(minHeight: 62).background(Palette.fill, in: Capsule())
+                        Text(T("Zurück")).font(.pt(18, .heavy)).foregroundStyle(Palette.ink).padding(.horizontal, 26).frame(minHeight: 48).background(Palette.fill, in: Capsule())
                     }.buttonStyle(PressStyle())
                 }
                 BigButton(title: end ? T("Fertig") : at == total - 1 ? T("Abschließen") : T("Weiter"), busy: false) { if end { dismiss() } else { step(1) } }

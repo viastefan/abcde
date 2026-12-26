@@ -47,7 +47,7 @@ struct AnnouncementsView: View {
         .pageBackground()
         .safeAreaInset(edge: .bottom) { if lead { composer } }
         .navigationTitle(T("Ansagen"))
-        .navigationBarTitleDisplayMode(.inline)
+        .headBack()
         .onAppear { state.hideSearch = true }
         .onDisappear { state.hideSearch = false }
         .refreshable { await load() }
@@ -62,7 +62,7 @@ struct AnnouncementsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     if a.isNew { StatusDot(color: Palette.link, size: 10).accessibilityLabel(T("Noch offen")) }
-                    Text(a.mine == true ? T("Du") : (a.fromName ?? "")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(a.mine == true ? T("Du") : (a.fromName ?? "")).font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
                     Spacer(minLength: 8)
                     Text(Fmt.stamp(iso: a.createdAt)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft)
                 }
@@ -75,20 +75,20 @@ struct AnnouncementsView: View {
                         // Der Haken steht frei, nie in einem Kreis.
                         HStack(spacing: 8) {
                             Image(systemName: "checkmark").font(.mark(14, .heavy)).foregroundStyle(Palette.link)
-                            Text(T("Bestätigt: %@", Fmt.stamp(iso: at))).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
+                            Text(T("Bestätigt: %@", Fmt.stamp(iso: at))).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
                         }
                         .padding(.top, 12)
                         .accessibilityElement(children: .combine)
                     } else {
                         Button { confirm(a) } label: {
                             HStack(alignment: .center, spacing: 8) {
-                                if busy == a.id { ProgressView().tint(Palette.keyGlyph) }
+                                if busy == a.id { ProgressView().tint(Palette.smallKeyGlyph) }
                                 else { Image(systemName: "checkmark").font(.mark(14, .heavy)) }
                                 Text(T("Gelesen")).font(Typo.strong)
                             }
-                            .foregroundStyle(Palette.keyGlyph)
+                            .foregroundStyle(Palette.smallKeyGlyph)
                             .padding(.horizontal, 22).frame(minHeight: 46)
-                            .background(Palette.key, in: Capsule())
+                            .background(Palette.smallKey, in: Capsule())
                         }
                         .buttonStyle(PressStyle())
                         .disabled(busy != nil)
@@ -112,7 +112,7 @@ struct AnnouncementsView: View {
                 withAnimation(.schifta) { open = shown ? nil : a.id }
             } label: {
                 HStack(spacing: 10) {
-                    Text(line).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+                    Text(line).font(.pt(15, .bold)).foregroundStyle(Palette.ink)
                     Spacer(minLength: 8)
                     if total > 0 {
                         Image(systemName: "chevron.down").font(.mark(13, .bold)).foregroundStyle(Palette.soft)
@@ -137,13 +137,13 @@ struct AnnouncementsView: View {
             if shown {
                 VStack(alignment: .leading, spacing: 0) {
                     if let waiting = a.open, !waiting.isEmpty {
-                        Text(T("Noch offen")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.soft).padding(.top, 14)
+                        Text(T("Noch offen")).font(.pt(15, .bold)).foregroundStyle(Palette.soft).padding(.top, 14)
                         ForEach(Array(waiting.enumerated()), id: \.offset) { _, p in
                             Text(p.name ?? "").font(Typo.body).foregroundStyle(Palette.ink).padding(.top, 8)
                         }
                     }
                     if let done = a.read, !done.isEmpty {
-                        Text(T("Gelesen")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.soft).padding(.top, 14)
+                        Text(T("Gelesen")).font(.pt(15, .bold)).foregroundStyle(Palette.soft).padding(.top, 14)
                         ForEach(Array(done.enumerated()), id: \.offset) { _, p in
                             HStack(alignment: .firstTextBaseline, spacing: 12) {
                                 Text(p.name ?? "").font(Typo.body).foregroundStyle(Palette.ink)

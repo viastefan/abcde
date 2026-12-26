@@ -83,7 +83,7 @@ struct MarketPassSheet: View {
         TextField(T("Vor- und Nachname"), text: $name).textContentType(.name).fieldStyle()
         DatePicker(T("Geburtsdatum"), selection: Binding(get: { birth }, set: { birth = $0; birthSet = true }), in: ...Date(), displayedComponents: .date)
             .font(Typo.body).foregroundStyle(birthSet ? Palette.ink : Palette.soft)
-            .padding(.horizontal, 20).frame(minHeight: 60).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .padding(.horizontal, 20).frame(minHeight: 60).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         TextField(T("Straße und Hausnummer"), text: $street).textContentType(.fullStreetAddress).fieldStyle()
         HStack(spacing: 8) {
             TextField(T("PLZ"), text: $zip).textContentType(.postalCode).keyboardType(.numberPad).fieldStyle().frame(width: 112)
@@ -109,7 +109,7 @@ struct MarketPassSheet: View {
                 Spacer(minLength: 8)
                 Image(systemName: have ? "checkmark" : "plus").font(.mark(17, .heavy)).foregroundStyle(have ? Color(hex: 0x41556A) : Palette.ink)
             }
-            .padding(.horizontal, 20).frame(minHeight: 66).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .padding(.horizontal, 20).frame(minHeight: 66).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         TextField(T("Betriebshaftpflicht bei"), text: $insurer).fieldStyle()
     }
@@ -129,7 +129,7 @@ struct MarketPassSheet: View {
     private func pick(_ key: String, _ title: String, _ value: Binding<String>) -> some View {
         let on = value.wrappedValue == key
         return Button { Haptics.select(); withAnimation(.soft) { value.wrappedValue = key } } label: {
-            Text(title).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.7).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+            Text(title).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                 .frame(maxWidth: .infinity, minHeight: 48).background(on ? Palette.action : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
@@ -198,7 +198,7 @@ struct PassTick: View {
             Text(text).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
             Spacer(minLength: 0)
         }
-        .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 

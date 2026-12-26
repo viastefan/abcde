@@ -308,7 +308,7 @@ struct CoverCrop: View {
                     Spacer()
                     Button { done(render(frame, base)); Haptics.notify(.success); dismiss() } label: {
                         Text(T("Übernehmen")).font(.pt(18, .heavy)).foregroundStyle(.black)
-                            .frame(maxWidth: .infinity, minHeight: 60).background(.white, in: Capsule())
+                            .frame(maxWidth: .infinity, minHeight: 48).background(.white, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }

@@ -147,7 +147,7 @@ struct ShiftActionsBlock: View {
                     pill(T("Geht bei mir nicht"), main: false) { Task { await model.cannot(pilot, state) } }
                 }
                 .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             }
             if let r = request, !model.gone { requestCard(r) }
             if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
@@ -164,11 +164,11 @@ struct ShiftActionsBlock: View {
                                 }
                                 Text(a.title(planned: info?.planned ?? true)).font(.pt(16, .bold)).tracking(-0.2).foregroundStyle(Palette.ink)
                                     // Eine Zeile, alle vier Kacheln gleich (Stefan, 26.12.2026, 06:39): „Krank melden" brach um.
-                                    .lineLimit(1).minimumScaleFactor(0.8)
+                                    .lineLimit(1).minimumScaleFactor(0.92)
                                 Spacer(minLength: 0)
                             }
                             .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 56)
-                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous)).environment(\.onCard, true)
+                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
                         }
                         .buttonStyle(PressStyle())
                     }
@@ -199,7 +199,7 @@ struct ShiftActionsBlock: View {
                 }
             }
             .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
     }
 
@@ -220,7 +220,7 @@ struct ShiftActionsBlock: View {
     private func pill(_ t: String, main: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(t).font(Typo.strong).foregroundStyle(main ? Palette.startGlyph : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 50).background(main ? Palette.action : Palette.fill, in: Capsule())
+                .frame(maxWidth: .infinity, minHeight: 48).background(main ? Palette.action : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).disabled(model.busy)
     }
@@ -268,7 +268,7 @@ struct ShiftRequestForm: View {
                 Button { submit() } label: {
                     Group { if model.busy { ProgressView().tint(Palette.keyGlyph) } else { Text(button) } }
                         .font(.pt(18, .heavy)).foregroundStyle(Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 56).background(Palette.key, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
                 .disabled(model.busy || (action == .frage && note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
@@ -298,7 +298,7 @@ struct ShiftRequestForm: View {
     private func field<C: View>(@ViewBuilder _ content: () -> C) -> some View {
         content().font(Typo.strong).tint(Palette.switchOn)
             .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 58)
-            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private func clock(_ s: String?) -> Date? {
@@ -334,7 +334,7 @@ struct ShiftPeopleBlock: View {
                 block(T("Arbeitgeber")) {
                     HStack(spacing: 13) {
                         Text(String(e.name.prefix(1)).uppercased()).font(.pt(20, .heavy)).foregroundStyle(Palette.startGlyph)
-                            .frame(width: 46, height: 46).background(Palette.ink, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                            .frame(width: 46, height: 46).background(Palette.action, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(e.name).font(Typo.strong).foregroundStyle(Palette.ink)
                             if e.own != true, let c = e.contact { Text(T("Ansprechperson %@", c.name)).font(Typo.small).foregroundStyle(Palette.soft) }
@@ -404,7 +404,7 @@ struct EmployersSection: View {
                 Button { choose(e) } label: {
                     HStack(spacing: 13) {
                         Text(String(e.name.prefix(1)).uppercased()).font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
-                            .frame(width: 44, height: 44).background(Palette.ink, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .frame(width: 44, height: 44).background(Palette.action, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(e.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                             Text(role(e)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
@@ -415,7 +415,7 @@ struct EmployersSection: View {
                             Text(e.active == true ? T("Gewählt") : T("Wechseln")).font(.pt(15, .bold))
                                 .foregroundStyle(e.active == true ? Palette.live : Palette.startGlyph)
                                 .padding(.horizontal, e.active == true ? 4 : 14).padding(.vertical, 8)
-                                .background(e.active == true ? Color.clear : Palette.ink, in: Capsule())
+                                .background(e.active == true ? Color.clear : Palette.action, in: Capsule())
                         }
                     }
                     .padding(12)
@@ -427,29 +427,29 @@ struct EmployersSection: View {
                 HStack(spacing: 10) {
                     TextField(T("Einladungs-Code"), text: $code).textInputAutocapitalization(.characters).autocorrectionDisabled()
                         .font(.pt(17, .semibold)).submitLabel(.join).onSubmit(join)
-                        .padding(.horizontal, 16).frame(minHeight: 50).background(Palette.fill, in: Capsule())
+                        .padding(.horizontal, 16).frame(minHeight: 48).background(Palette.fill, in: Capsule())
                     Button(action: join) {
-                        Group { if busy == "join" { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Beitreten")) } }
-                            .font(Typo.strong).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 18).frame(minHeight: 50).background(Palette.key, in: Capsule())
+                        Group { if busy == "join" { ProgressView().tint(Palette.smallKeyGlyph) } else { Text(T("Beitreten")) } }
+                            .font(Typo.strong).foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 18).frame(minHeight: 48).background(Palette.smallKey, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(code.trimmingCharacters(in: .whitespaces).isEmpty || busy != nil)
                 }
             } else {
                 Button { withAnimation(.schifta) { joining = true } } label: {
                     Text(list.isEmpty ? T("Firma beitreten") : T("Arbeitgeber hinzufügen")).font(Typo.strong).foregroundStyle(Palette.ink)
-                        .frame(maxWidth: .infinity, minHeight: 50).background(Palette.fill, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
                 // Aus Versehen als Mitarbeiter da, oder jetzt selbst Chef.
                 if !list.contains(where: { $0.role == "owner" }), !state.isDemo {
                     Button { Haptics.tap(); founding = true } label: {
                         Text(T("Eigene Firma gründen")).font(Typo.strong).foregroundStyle(Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 50).background(Palette.fill, in: Capsule())
+                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }
             }
-            if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+            if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
             Text(T("Du kannst bei mehreren Firmen arbeiten. Jede sieht nur ihre eigenen Schichten.")).font(Typo.small).foregroundStyle(Palette.soft)
                 .fixedSize(horizontal: false, vertical: true)
         }

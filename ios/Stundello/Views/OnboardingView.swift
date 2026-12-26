@@ -49,7 +49,7 @@ struct OnboardingView: View {
             } label: {
                 Text(page < last ? T("Weiter") : T("Los geht's"))
                     .font(.pt(19, .heavy)).foregroundStyle(Palette.keyGlyph)
-                    .frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
+                    .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
             }
             .buttonStyle(PressStyle())
             .padding(.horizontal, Metrics.pagePadding)
@@ -84,8 +84,8 @@ struct OnboardingView: View {
                 Text(theme.label).font(Typo.strong).foregroundStyle(Palette.ink)
             }
             .padding(10)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 32, style: .continuous).stroke(selected ? Palette.live : Color.clear, lineWidth: 3))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(selected ? Palette.live : Color.clear, lineWidth: 3))
         }
         .buttonStyle(PressStyle())
     }

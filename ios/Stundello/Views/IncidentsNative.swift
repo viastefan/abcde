@@ -61,7 +61,7 @@ struct IncidentsNativeView: View {
     private var items: [IncidentItem] { res?.incidents?.items ?? [] }
 
     var body: some View {
-        AreaShell(title: T("Unfall melden"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, icon: "i3d-krank",
+        AreaShell(title: T("Unfall melden"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, icon: "i3d-unfall",
                   emptyTitle: T("Noch keine Meldung"), emptyText: T("Verletzt oder fast passiert? Melde es mit Fotos. Die Leitung sieht es sofort."),
                   emptyMore: AnyView(BigButton(title: T("Unfall melden"), busy: false) { reporting = true }.padding(.top, 18)), onRefresh: load) {
             BigButton(title: T("Unfall melden"), busy: false) { Haptics.tap(); reporting = true }
@@ -85,7 +85,7 @@ struct IncidentsNativeView: View {
             }
         }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            HeadItem(.topBarTrailing) {
                 Button { Haptics.tap(); reporting = true } label: { HeadIcon("plus") }.accessibilityLabel(T("Unfall melden"))
             }
         }
@@ -159,7 +159,7 @@ struct IncidentReportSheet: View {
                             ZStack(alignment: .topTrailing) {
                                 IncidentPhoto(dataURL: p, size: 84)
                                 Button { Haptics.tap(); photos.remove(at: n) } label: {
-                                    Image(systemName: "xmark").font(.mark(11, .bold)).foregroundStyle(Palette.paper).frame(width: 24, height: 24).background(Palette.ink, in: Circle())
+                                    Image(systemName: "xmark").font(.mark(11, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 24, height: 24).background(Palette.action, in: Circle())
                                 }.offset(x: 6, y: -6).accessibilityLabel(T("Foto entfernen"))
                             }.padding(.top, 8).padding(.trailing, 8)
                         }

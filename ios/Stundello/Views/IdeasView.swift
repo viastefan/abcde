@@ -49,7 +49,7 @@ struct IdeasView: View {
                 TextField(kind == .idea ? T("Ich wünsche mir …") : T("Ich brauche Hilfe bei …"), text: $text, axis: .vertical)
                     .lineLimit(1...10).frame(minHeight: 96, alignment: .topLeading).fieldStyle()
 
-                if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
                 if sent { Label(T("Danke, ist angekommen."), systemImage: "checkmark.circle.fill").font(Typo.strong).foregroundStyle(Palette.live) }
 
                 Button { send() } label: {
@@ -73,7 +73,7 @@ struct IdeasView: View {
                             Card(padding: 16) {
                                 VStack(alignment: .leading, spacing: 6) {
                                     Text(w.text).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(4)
-                                    Text(statusText(w.status)).font(Typo.small.weight(.semibold)).foregroundStyle(w.status == "live" ? Palette.live : Palette.soft)
+                                    Text(statusText(w.status)).font(.pt(15, .semibold)).foregroundStyle(w.status == "live" ? Palette.live : Palette.soft)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             }

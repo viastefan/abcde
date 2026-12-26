@@ -37,6 +37,8 @@ struct WalkNativeView: View {
     @State private var busy = false
     @State private var live: WalkItem?
     @State private var report: WalkItem?
+    @State private var askStop = false
+    @State private var askEnd = false
 
     private struct R: Decodable { var walks: LossyList<WalkItem>? }
     private struct One: Decodable { var walk: WalkItem }
@@ -48,6 +50,10 @@ struct WalkNativeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 start
+                if past.isEmpty, loaded {
+                    Text(T("Beendete Rundgänge stehen danach hier als Bericht. Dann kannst du auch einen neuen starten."))
+                        .font(.pt(15, .medium)).foregroundStyle(Palette.soft).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.horizontal, 12)
+                }
                 if !past.isEmpty {
                     SectionTitle(text: T("Frühere Rundgänge"))
                     VStack(spacing: 10) {
@@ -73,6 +79,10 @@ struct WalkNativeView: View {
         .sheet(item: $report) { w in
             WalkReportSheet(walk: w).presentationDetents(Metrics.tall).schiftaSheet()
         }
+        .confirmationDialog(T("Rundgang beenden?"), isPresented: $askEnd, titleVisibility: .visible) {
+            if let r = running { Button(T("Beenden und Bericht ansehen")) { end(r) } }
+            Button(T("Weitergehen"), role: .cancel) {}
+        }
     }
 
     private var start: some View {
@@ -81,12 +91,30 @@ struct WalkNativeView: View {
                 .frame(height: 250).accessibilityHidden(true)
             if let r = running {
                 Text(r.title).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
-                PrimaryButton(title: T("Weitergehen"), isLoading: false) { live = r }
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                // Was gerade ist und wo es liegt (Stefan, 26.12.2026, 08:08): sonst weiß niemand, ob etwas verloren geht.
+                VStack(spacing: 2) {
+                    Text(T("Begonnen: %@", Fmt.stamp(iso: r.startedAt)) + ", " + (r.entries.count == 1 ? T("1 Punkt") : T("%d Punkte", r.entries.count)))
+                        .font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                    Text(T("Jeder Punkt wird sofort gespeichert.")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                }
+                .multilineTextAlignment(.center)
+                PrimaryButton(title: T("Weitergehen"), isLoading: busy) { live = r }
+                HStack(spacing: 8) {
+                    side(T("Abbrechen"), danger: true) { askStop = true }
+                    // Ohne Punkt gibt es noch keinen Bericht, dann bleibt nur Weitergehen oder Abbrechen.
+                    if !r.entries.isEmpty { side(T("Beenden"), danger: false) { askEnd = true } }
+                }
+                .disabled(busy)
+                .confirmationDialog(T("Rundgang abbrechen?"), isPresented: $askStop, titleVisibility: .visible) {
+                    Button(T("Rundgang verwerfen"), role: .destructive) { stop(r) }
+                    Button(T("Weitergehen"), role: .cancel) {}
+                } message: { Text(r.entries.isEmpty ? T("Es ist noch nichts aufgenommen.") : T("Alle Punkte und Fotos dieses Rundgangs werden gelöscht.")) }
             } else {
                 VStack(spacing: 4) {
                     Text(site.isEmpty ? T("Wo gehst du durch?") : site).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
                         .contentTransition(.opacity)
-                    if found { Label(T("Du bist hier"), systemImage: "location.fill").font(Typo.small.weight(.bold)).foregroundStyle(Palette.live) }
+                    if found { Label(T("Du bist hier"), systemImage: "location.fill").font(.pt(15, .bold)).foregroundStyle(Palette.live) }
                 }
                 if state.sites.count > 1 || site.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -95,7 +123,7 @@ struct WalkNativeView: View {
                                 Button { Haptics.select(); withAnimation(.schifta) { site = s.name; found = false } } label: {
                                     HStack(spacing: 9) {
                                         SitePhotoBadge(name: s.name, size: 34)
-                                        Text(s.name).font(Typo.small.weight(.bold)).foregroundStyle(site == s.name ? Palette.startGlyph : Palette.ink)
+                                        Text(s.name).font(.pt(15, .bold)).foregroundStyle(site == s.name ? Palette.startGlyph : Palette.ink)
                                     }
                                     .padding(.leading, 7).padding(.trailing, 16).frame(height: 48).background(site == s.name ? Palette.action : Palette.fill, in: Capsule())
                                 }
@@ -110,7 +138,45 @@ struct WalkNativeView: View {
             }
         }
         .padding(22)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 38, style: .continuous)).environment(\.onCard, true)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+    }
+
+    private func side(_ title: String, danger: Bool, go: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); go() } label: {
+            Text(title).font(.pt(15, .semibold)).foregroundStyle(danger ? Palette.danger : Palette.ink)
+                .frame(maxWidth: .infinity).frame(height: 44)
+                .background(danger ? Palette.danger.opacity(0.1) : Palette.fill, in: Capsule()).contentShape(Capsule())
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    private func stop(_ w: WalkItem) {
+        guard !busy else { return }
+        busy = true
+        Task {
+            do {
+                struct Gone: Decodable { var ok: Bool? }
+                let _: Gone = try await state.api.request("PATCH", "api/walkthroughs", body: ["id": w.id, "action": "delete"])
+                Haptics.notify(.success)
+                withAnimation(.schifta) { walks.removeAll { $0.id == w.id }; site = w.title }
+                await load()
+            } catch { state.notice = state.handle(error) }
+            busy = false
+        }
+    }
+
+    private func end(_ w: WalkItem) {
+        guard !busy else { return }
+        busy = true
+        Task {
+            do {
+                let r: One = try await state.api.request("PATCH", "api/walkthroughs", body: ["id": w.id, "action": "finish"])
+                Haptics.notify(.success)
+                await load()
+                report = r.walk
+            } catch { state.notice = state.handle(error) }
+            busy = false
+        }
     }
 
     private func row(_ w: WalkItem) -> some View {
@@ -192,7 +258,7 @@ struct WalkLiveView: View {
                         Text(T("Geh los. Mach ein Foto von allem, was auffällt, auch von dem, was gut ist.")).font(Typo.section).foregroundStyle(Palette.soft).multilineTextAlignment(.center).frame(maxWidth: .infinity)
                     }
                     ForEach(walk.entries.reversed()) { e in WalkEntryCard(entry: e).transition(.move(edge: .bottom).combined(with: .opacity)) }
-                    if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                    if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
                 }
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 70).padding(.bottom, 260)
             }
@@ -205,7 +271,9 @@ struct WalkLiveView: View {
             CameraView { i, _ in withAnimation(.schifta) { shot = i } }.ignoresSafeArea()
         }
         .confirmationDialog(T("Rundgang beenden?"), isPresented: $ask, titleVisibility: .visible) {
-            Button(T("Beenden und Bericht ansehen")) { finish() }
+            if !walk.entries.isEmpty { Button(T("Beenden und Bericht ansehen")) { finish() } }
+            Button(T("Später weitermachen")) { dismiss() }
+            Button(T("Rundgang verwerfen"), role: .destructive) { drop() }
             Button(T("Weitergehen"), role: .cancel) {}
         }
         .interactiveDismissDisabled()
@@ -219,13 +287,13 @@ struct WalkLiveView: View {
                 HStack(spacing: 6) {
                     StatusDot(size: 8)
                     TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                        Text(Fmt.clock(ms: max(0, ctx.date.timeIntervalSince(ISODate.parse(walk.startedAt) ?? ctx.date)) * 1000)).font(Typo.small.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.live)
+                        Text(Fmt.clock(ms: max(0, ctx.date.timeIntervalSince(ISODate.parse(walk.startedAt) ?? ctx.date)) * 1000)).font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.live)
                     }
                 }
             }
             Spacer(minLength: 0)
-            Button { if walk.entries.isEmpty { dismiss() } else { ask = true } } label: {
-                Text(T("Fertig")).font(Typo.strong).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 20).frame(height: 44).background(Palette.key, in: Capsule())
+            Button { ask = true } label: {
+                Text(T("Fertig")).font(Typo.strong).foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 20).frame(height: 44).background(Palette.smallKey, in: Capsule())
             }
             .buttonStyle(PressStyle()).disabled(busy)
         }
@@ -240,7 +308,7 @@ struct WalkLiveView: View {
                     Button { Haptics.select(); withAnimation(.snappy(duration: 0.25)) { grade = g } } label: {
                         HStack(spacing: 6) {
                             Image(systemName: g.symbol).font(.mark(13, .heavy))
-                            Text(g.short).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.75)
+                            Text(g.short).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92)
                         }
                         .padding(.horizontal, 8)
                         .foregroundStyle(grade == g ? .white : Color(hex: g.hex)).frame(maxWidth: .infinity, minHeight: 46)
@@ -255,11 +323,11 @@ struct WalkLiveView: View {
                     Group {
                         if let shot { Image(uiImage: shot).resizable().scaledToFill() } else { Image(systemName: "camera.fill").font(.mark(22, .bold)).foregroundStyle(Palette.ink) }
                     }
-                    .frame(width: 58, height: 58).background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .frame(width: 58, height: 58).background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(shot == nil ? T("Foto aufnehmen") : T("Foto ersetzen"))
                 TextField(T("Was siehst du?"), text: $note, axis: .vertical).lineLimit(1...4).focused($typing).font(Typo.body).foregroundStyle(Palette.ink)
-                    .padding(.horizontal, 18).padding(.vertical, 17).background(Palette.fill, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                    .padding(.horizontal, 18).padding(.vertical, 17).background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 if canAdd {
                     Button { add() } label: {
                         Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "arrow.up").font(.mark(20, .heavy)).foregroundStyle(Palette.startGlyph) } }
@@ -271,7 +339,7 @@ struct WalkLiveView: View {
         }
         .animation(.snappy(duration: 0.3), value: canAdd)
         .padding(16)
-        .background { RoundedRectangle(cornerRadius: 36, style: .continuous).fill(.regularMaterial).overlay(RoundedRectangle(cornerRadius: 36, style: .continuous).fill(Palette.surface.opacity(0.75))).shadow(color: .black.opacity(0.12), radius: 24, y: 10) }
+        .background { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(.regularMaterial).overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.surface.opacity(0.75))).shadow(color: .black.opacity(0.06), radius: 5, y: 2) }
         .padding(.horizontal, 10).padding(.bottom, 6)
     }
 
@@ -290,6 +358,21 @@ struct WalkLiveView: View {
                 withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { walk = r.walk; note = ""; shot = nil; grade = .ok }
                 typing = false
             } catch { self.error = state.handle(error); Haptics.notify(.error) }
+            busy = false
+        }
+    }
+
+    /// Verwerfen löscht Punkte und Fotos dieses Rundgangs, danach steht die Seite wieder auf „Losgehen".
+    private func drop() {
+        guard !busy else { return }
+        busy = true
+        Task {
+            do {
+                struct Gone: Decodable { var ok: Bool? }
+                let _: Gone = try await state.api.request("PATCH", "api/walkthroughs", body: ["id": walk.id, "action": "delete"])
+                Haptics.notify(.success)
+                dismiss()
+            } catch { self.error = state.handle(error) }
             busy = false
         }
     }
@@ -354,7 +437,7 @@ struct WalkReportSheet: View {
                         let n = walk.entries.filter { $0.category == g.rawValue }.count
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(n)").font(.pt(32, .heavy)).foregroundStyle(Color(hex: g.hex))
-                            Text(g.title).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.7)
+                            Text(g.title).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
                         }
                         .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Color(hex: g.hex).opacity(0.11), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                         .accessibilityElement(children: .combine)
@@ -370,7 +453,7 @@ struct WalkReportSheet: View {
                                 HStack(spacing: 8) {
                                     ForEach(people) { p in
                                         Button { Haptics.select(); mail = p.email } label: {
-                                            HStack(spacing: 8) { Avatar(name: p.name ?? p.email, size: 32, email: p.email); Text((p.name ?? p.email).components(separatedBy: " ").first ?? "").font(Typo.small.weight(.bold)) }
+                                            HStack(spacing: 8) { Avatar(name: p.name ?? p.email, size: 32, email: p.email); Text((p.name ?? p.email).components(separatedBy: " ").first ?? "").font(.pt(15, .bold)) }
                                                 .foregroundStyle(mail == p.email ? Palette.startGlyph : Palette.ink).padding(.leading, 6).padding(.trailing, 14).frame(height: 44).background(mail == p.email ? Palette.action : Palette.fill, in: Capsule())
                                         }
                                         .buttonStyle(PressStyle())
@@ -380,7 +463,7 @@ struct WalkReportSheet: View {
                         }
                         TextField(T("E-Mail"), text: $mail).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
                         PrimaryButton(title: T("Senden"), isLoading: busy) { send() }.disabled(!mail.contains("@")).opacity(mail.contains("@") ? 1 : 0.4)
-                        if !sent.isEmpty { Text(sent).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft) }
+                        if !sent.isEmpty { Text(sent).font(.pt(15, .semibold)).foregroundStyle(Palette.soft) }
                     }
                 }
                 if let s = walk.report?.summary {
@@ -412,6 +495,7 @@ struct HouseScene: UIViewRepresentable {
     let name: String
     let color: UIColor
     let grades: [WalkGrade]
+    @Environment(\.colorScheme) private var scheme
 
     func makeCoordinator() -> RoomsScene.Coordinator { RoomsScene.Coordinator { _ in } }
 
@@ -424,12 +508,19 @@ struct HouseScene: UIViewRepresentable {
         cam.camera = SCNCamera()
         cam.camera?.fieldOfView = 32
         cam.position = SCNVector3(x: 0, y: 3.6, z: 8.6)
-        cam.look(at: SCNVector3(x: 0, y: 0.95, z: 0))
+        cam.look(at: SCNVector3(x: 0, y: 0.82, z: 0))
         v.scene?.rootNode.addChildNode(cam)
         let sun = SCNNode()
         sun.light = SCNLight()
         sun.light?.type = .directional
         sun.light?.intensity = 900
+        // Das Haus wirft einen weichen Schatten auf das Podest, dadurch steht es sichtbar darauf.
+        sun.light?.castsShadow = true
+        sun.light?.shadowColor = UIColor.black.withAlphaComponent(0.26)
+        sun.light?.shadowRadius = 6
+        sun.light?.shadowSampleCount = 16
+        sun.light?.shadowMapSize = CGSize(width: 1024, height: 1024)
+        sun.light?.orthographicScale = 4
         sun.eulerAngles = SCNVector3(x: -0.8, y: 0.8, z: 0)
         v.scene?.rootNode.addChildNode(sun)
         let sky = SCNNode()
@@ -444,7 +535,7 @@ struct HouseScene: UIViewRepresentable {
     }
 
     func updateUIView(_ v: SCNView, context: Context) {
-        let house = "h" + name + "|"
+        let house = "h" + name + (scheme == .dark ? "d" : "l") + "|"
         let key = house + grades.map(\.rawValue).joined(separator: ",")
         let c = context.coordinator
         guard c.key != key, let root = v.scene?.rootNode else { return }
@@ -497,11 +588,10 @@ struct HouseScene: UIViewRepresentable {
         let r = SCNNode(geometry: roof)
         r.position = SCNVector3(x: 0, y: Self.H + 0.05, z: 0)
         node.addChildNode(r)
-        let ground = SCNCylinder(radius: 2.5, height: 0.05)
-        ground.materials = [material(UIColor.label.withAlphaComponent(0.07))]
-        let g = SCNNode(geometry: ground)
-        g.position = SCNVector3(x: 0, y: -0.03, z: 0)
-        node.addChildNode(g)
+        // Podest (Stefan, 26.12.2026, 08:44: „sichtbarer, 3D"): zwei runde Stufen mit weicher Kante, die untere kräftiger.
+        let night = scheme == .dark
+        node.addChildNode(step(radius: 2.12, height: 0.16, top: 0, tone: color.mixed(with: night ? .black : .white, night ? 0.42 : 0.72)))
+        node.addChildNode(step(radius: 2.45, height: 0.24, top: -0.16, tone: color.mixed(with: night ? .black : .white, night ? 0.58 : 0.46)))
         // Fenster rundum, ein paar leuchten.
         let dark = material(UIColor(hex: 0xEEF2F6)), lit = material(UIColor(hex: 0x738EA9))
         lit.emission.contents = UIColor(hex: 0x4B627A)
@@ -522,6 +612,20 @@ struct HouseScene: UIViewRepresentable {
             node.addChildNode(wall)
         }
         return node
+    }
+
+    /// Eine runde Stufe mit abgerundeter Kante; `top` ist die Höhe ihrer Oberseite.
+    private func step(radius: CGFloat, height: CGFloat, top: Float, tone: UIColor) -> SCNNode {
+        let path = UIBezierPath(ovalIn: CGRect(x: -radius, y: -radius, width: radius * 2, height: radius * 2))
+        path.flatness = 0.004
+        let disc = SCNShape(path: path, extrusionDepth: height)
+        disc.chamferRadius = 0.05
+        let side = material(tone.mixed(with: .black, 0.1))
+        disc.materials = [material(tone), side, side, material(tone.mixed(with: .white, 0.25)), side]
+        let n = SCNNode(geometry: disc)
+        n.eulerAngles.x = -Float.pi / 2
+        n.position = SCNVector3(x: 0, y: top - Float(height) / 2, z: 0)
+        return n
     }
 
     private func pin(_ i: Int, _ g: WalkGrade) -> SCNNode {

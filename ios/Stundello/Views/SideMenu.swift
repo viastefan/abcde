@@ -37,7 +37,7 @@ struct SideMenu: View {
             .foregroundStyle(Palette.ink)
             .padding(.vertical, 13)
             .padding(.horizontal, 14)
-            .background(active ? Palette.surface : Color.clear, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(active ? Palette.surface : Color.clear, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
@@ -99,7 +99,7 @@ struct SideMenu: View {
                 if !state.sites.isEmpty {
                     Text(T("Projekt"))
                         .font(.pt(14, .bold))
-                        .textCase(.uppercase)
+                        
                         .tracking(0.6)
                         .foregroundStyle(Palette.faint)
                         .padding(.horizontal, 14)
@@ -151,7 +151,7 @@ struct MenuButton: View {
 struct MenuToolbar: ToolbarContent {
     var body: some ToolbarContent {
         if AppConfig.useSidebar {
-            ToolbarItem(placement: .topBarLeading) { MenuButton() }
+            HeadItem(.topBarLeading, shift: -10) { MenuButton() }
         }
     }
 }
