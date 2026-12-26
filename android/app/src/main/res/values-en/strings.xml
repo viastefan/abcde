@@ -383,4 +383,5 @@
     <string name="task_missing_hint">e.g. mop the waiting room floor again</string>
     <string name="task_back">Send back</string>
     <string name="task_stars">%1$d of 5 stars</string>
+    <string name="now_tag">Now</string>
 </resources>

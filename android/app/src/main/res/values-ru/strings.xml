@@ -388,4 +388,5 @@
     <string name="task_missing_hint">напр., ещё раз помыть пол в приёмной</string>
     <string name="task_back">Вернуть</string>
     <string name="task_stars">%1$d из 5 звёзд</string>
+    <string name="now_tag">Сейчас</string>
 </resources>

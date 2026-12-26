@@ -153,24 +153,40 @@ private fun SitePlace(name: String, site: JobSite?, distanceM: Double? = null) {
 }
 
 @Composable
-private fun CardHead(name: String, sub: String) {
+private fun CardHead(name: String, sub: String, now: Boolean = false, onPlace: (() -> Unit)? = null) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         val c = Schifta.colors
         SiteThumb(name, size = 52.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
+            // „Ort ändern" steht leise beim Objekt statt als eigene Taste, wie auf dem iPhone (26.12.2026, 10:16).
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (now) {
+                    Text(
+                        stringResource(R.string.now_tag), style = MaterialTheme.typography.labelMedium, color = c.buttonFg, maxLines = 1,
+                        modifier = Modifier.clip(CircleShape).background(c.buttonBg).padding(horizontal = 9.dp, vertical = 2.dp),
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                if (onPlace != null) {
+                    Text(
+                        stringResource(R.string.start_elsewhere), style = MaterialTheme.typography.labelMedium, color = c.accent, maxLines = 1,
+                        modifier = Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onPlace).padding(horizontal = 6.dp, vertical = 8.dp),
+                    )
+                }
+            }
             Text(name, style = MaterialTheme.typography.titleLarge, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(sub, style = MaterialTheme.typography.titleSmall, color = c.soft)
+            Text(sub, style = MaterialTheme.typography.titleSmall, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
 /** Die nächste Schicht in der Farbe ihres Objekts. */
 @Composable
-fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, rooms: de.schifta.app.core.RoomsTodaySite? = null, onRooms: (() -> Unit)? = null, startsIn: Int? = null, distanceM: Double? = null, onStart: () -> Unit) {
+fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, rooms: de.schifta.app.core.RoomsTodaySite? = null, onRooms: (() -> Unit)? = null, startsIn: Int? = null, distanceM: Double? = null, now: Boolean = false, onPlace: (() -> Unit)? = null, onStart: () -> Unit) {
     val color = LocalSites.current.color(name)
     ColorCard {
-        CardHead(name, if (entry != null) stringResource(R.string.up_next) + ", " + entry.span() else stringResource(R.string.ready))
+        CardHead(name, if (entry != null) stringResource(R.string.up_next) + ", " + entry.span() else stringResource(R.string.ready), now, onPlace)
         // „Beginnt in 1 Std. 20 Min." mit der Dauer daneben: nur heute und nur, solange der Beginn bevorsteht.
         if (startsIn != null && entry != null) StartsSoon(startsIn, minutesBetween(entry.startTime, entry.endTime))
         SitePlace(name, site, distanceM)
@@ -288,7 +304,8 @@ fun RoomChips(rooms: de.schifta.app.core.RoomsTodaySite, onAll: (() -> Unit)?) {
     val c = Schifta.colors
     val open = rooms.rooms.filter { !it.done }.take(3)
     if (open.isEmpty()) return
-    val tones = listOf(0xFFD4462B, 0xFFD9527A, 0xFFE6AE36, 0xFF7FA653, 0xFF5590B5, 0xFF8F8A86)
+    // Eine Reihe wie auf dem iPhone (RoomPriority): warm heißt zuerst, dann das Graublau der Marke, danach immer ruhiger.
+    val tones = listOf(0xFFBE4B2A, 0xFFC87A1E, 0xFF5D7A98, 0xFF8DA3BA, 0xFFB3C1CF, 0xFFCFD4DA)
     Column(Modifier.padding(top = 16.dp)) {
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(enabled = onAll != null, role = Role.Button) { onAll?.invoke() },
@@ -302,11 +319,11 @@ fun RoomChips(rooms: de.schifta.app.core.RoomsTodaySite, onAll: (() -> Unit)?) {
             open.forEach { r ->
                 val i = r.index.coerceIn(0, 5)
                 Row(
-                    Modifier.clip(CircleShape).background(c.card.copy(alpha = 0.72f)).padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+                    Modifier.clip(CircleShape).background(c.fill).padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(26.dp).clip(RoundedCornerShape(8.dp)).background(Color(tones[i])), contentAlignment = Alignment.Center) {
-                        Text("ABCDEF"[i].toString(), style = MaterialTheme.typography.labelLarge, color = Color.White)
+                        Text("ABCDEF"[i].toString(), style = MaterialTheme.typography.labelLarge, color = if (i < 3) Color.White else Color(0xFF0A132A))
                     }
                     Spacer(Modifier.width(8.dp))
                     Text(r.name, style = MaterialTheme.typography.labelLarge, color = c.ink, maxLines = 1)
