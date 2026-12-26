@@ -388,6 +388,49 @@ struct ShiftRequestForm: View {
     }
 }
 
+/// „Gut zu wissen": der eine warme Kasten auf der Seite (Stefan, 26.12.2026, 20:35: „Hinweis mehr einfärben, hervorstechen").
+/// Bernstein wie Priorität B, je Hinweis ein eigenes Zeichen. „Wichtig" steht immer zuerst.
+struct HintCard: View {
+    let rows: [(String, String)]
+    static let tone = Color(light: 0xC87A1E, dark: 0xE8A352)
+    private static let deep = Color(light: 0x8A4F0A, dark: 0xF2BD7C)
+
+    private func symbol(_ t: String) -> String {
+        switch t {
+        case T("Zugang"): return "key.fill"
+        case T("Material"): return "shippingbox.fill"
+        case T("Alarm"): return "bell.fill"
+        case T("Parken"): return "car.fill"
+        case T("Wichtig"): return "exclamationmark"
+        default: return "mappin"
+        }
+    }
+
+    var body: some View {
+        let list = rows.filter { $0.0 == T("Wichtig") } + rows.filter { $0.0 != T("Wichtig") }
+        VStack(alignment: .leading, spacing: 15) {
+            Text(T("Gut zu wissen")).font(.pt(17, .semibold)).tracking(-0.3).foregroundStyle(Self.deep).accessibilityAddTraits(.isHeader)
+            ForEach(list, id: \.0) { r in
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: symbol(r.0)).font(.mark(15, .semibold)).foregroundStyle(.white)
+                        .frame(width: 36, height: 36).background(Color(hex: 0xC87A1E), in: RoundedRectangle(cornerRadius: 12, style: .continuous)).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(r.0).font(.pt(14, .medium)).foregroundStyle(Self.deep)
+                        Text(r.1).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                .fill(LinearGradient(colors: [Self.tone.opacity(0.24), Self.tone.opacity(0.13)], startPoint: .topLeading, endPoint: .bottomTrailing))
+        }
+    }
+}
+
 /// Arbeitgeber, Kolleginnen und Kollegen, Hinweise vor Ort.
 struct ShiftPeopleBlock: View {
     let info: ShiftInfo
@@ -432,14 +475,7 @@ struct ShiftPeopleBlock: View {
                 }
             }
             if !hints.isEmpty {
-                block(T("Gut zu wissen")) {
-                    ForEach(hints, id: \.0) { h in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(h.0).font(Typo.small).foregroundStyle(Palette.soft)
-                            Text(h.1).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                }
+                HintCard(rows: hints)
             }
         }
     }

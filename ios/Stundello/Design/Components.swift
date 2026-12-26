@@ -941,6 +941,14 @@ struct FoldingHead: ViewModifier {
             } action: { _, now in
                 withAnimation(calm ? .easeOut(duration: 0.15) : .spring(response: 0.42, dampingFraction: 0.86)) { up = now }
             }
+            // Fester Grund hinter dem kleinen Titel: sonst liefen Zeilen durch die Schrift (Stefan, 26.12.2026, 20:35, Bild „Zum Objekt").
+            .overlay(alignment: .top) {
+                GeometryReader { g in
+                    LinearGradient(stops: [.init(color: Palette.paper, location: 0), .init(color: Palette.paper, location: 0.78), .init(color: Palette.paper.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: g.safeAreaInsets.top + 26).ignoresSafeArea(edges: .top)
+                }
+                .opacity(up ? 1 : 0).allowsHitTesting(false)
+            }
             // Pfeil und kleiner Titel sind EIN Element: als zwei stand der Titel links vom Pfeil, und der Pfeil hing in der Mitte
             // (Stefan, 26.12.2026, 10:58: „wieso ist der Pfeil schon wieder so rechts").
             .modifier(PageTitleModifier(title: "", fold: AnyView(small)))

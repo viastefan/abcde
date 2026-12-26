@@ -5484,7 +5484,6 @@ html.has-accent.dark .bg-live.text-white, html.has-accent.dark .bg-live .text-wh
 }
 @media (min-width: 1024px) {
   .hub-on .tn { display: none; }
-  .rm-today { display: none; }
 }
 
 /* Immer ruhig (Stefan, 18.12.2026): Das S im Ladebild wird nie gemalt und nie bewegt. */
