@@ -28,7 +28,7 @@ struct NelloRooms: View {
                     Text(T("Räume mit Nello")).sheetTitle()
                     Text(model.site).font(.pt(15, .medium)).foregroundStyle(Palette.soft).padding(.leading, 4)
                 }
-                NelloTell(title: T("Sag, was zuerst dran ist"), sub: T("Reihenfolge, neue Räume und Hinweise."), hint: T("Zum Beispiel: Zuerst WC, auf Kalk achten, dann Küche, Flur zuletzt"),
+                NelloTell(title: T("Sag, was zuerst dran ist"), sub: T("Reihenfolge, Räume, Hinweise."), hint: T("Zum Beispiel: Zuerst WC, auf Kalk achten, dann Küche, Flur zuletzt"),
                           button: T("Ordnen"), again: T("So sieht es aus"), live: $live) { try await tell($0) }
                 if !live {
                     WrapRow(spacing: 8) {
