@@ -18,6 +18,7 @@
 @import "./styles/site-head.css";
 @import "./styles/verlauf.css";
 @import "./styles/desk-hell.css";
+@import "./styles/laufweite.css";
 
 /* Darkmode über die Klasse .dark am <html> (Theme-Wahl in den
    Einstellungen: Hell / Dunkel / System — lib/theme.ts). */
@@ -5562,17 +5563,20 @@ p.text-danger:not(.is-plain)::before, .err-box::before { content: ""; flex: none
 @media (min-width: 900px) { html:not(#_):not(#__) .au-root .au-title, html:not(#_):not(#__) .au-root .au-title * { font-weight: 560 !important; letter-spacing: -.03em !important; } html:not(#_):not(#__) .au-root .au-primary { font-weight: 600 !important; } html:not(#_):not(#__) .au-root .au-field input { font-weight: 500 !important; } }
 
 /* ── Schriftstärken als Stufen (Stefan, 22.12.2026, 13:01 Uhr: „Desktop ein wenig dünner, seriöser") ──
-   Jede feste Stärke in den App-Stilen steht als var(--w-N). Am Handy bleibt N genau N (nichts ändert sich).
-   In der Desktop-App (ab 1024 px, nur in der App-Hülle) ist jede Stufe einen Hauch leichter, ebenso die
-   Tailwind-Stufen. Regel bleibt: nichts unter 500. Neue Stile: var(--w-N) schreiben, nie eine nackte Zahl. */
+   Jede feste Stärke in den App-Stilen steht als var(--w-N). In der App-Hülle ist jede Stufe leichter, ebenso die Tailwind-Stufen, am Handy genauso wie am Rechner
+   (Stefan, 26.12.2026: „Schrift mobil stimmig machen"; vorher galt das nur ab 1024 px, am Handy stand 800 neben 500). Regel bleibt: nichts unter 500. Neue Stile: var(--w-N) schreiben, nie eine nackte Zahl. */
 :root { --w-500: 500; --w-520: 520; --w-530: 530; --w-540: 540; --w-550: 550; --w-560: 560; --w-570: 570; --w-580: 580; --w-600: 600; --w-620: 620; --w-640: 640; --w-650: 650; --w-660: 660; --w-670: 670; --w-680: 680; --w-690: 690; --w-700: 700; --w-720: 720; --w-730: 730; --w-740: 740; --w-750: 750; --w-760: 760; --w-770: 770; --w-780: 780; --w-790: 790; --w-800: 800; --w-820: 820; --w-850: 850; }
-@media (min-width: 1024px) {
-  html:has(.sb-page) {
-    /* 25.12.2026, 18:06 (Stefan: „am Desktop schon dünner, wie auf der Website"): Überschriften um 600 bis 660, Text 500. */
-    --font-weight-normal: 500; --font-weight-medium: 510; --font-weight-semibold: 560; --font-weight-bold: 620; --font-weight-extrabold: 660;
-    --w-500: 500; --w-520: 500; --w-530: 500; --w-540: 500; --w-550: 500; --w-560: 500; --w-570: 505; --w-580: 510; --w-600: 530; --w-620: 545; --w-640: 555; --w-650: 560; --w-660: 570; --w-670: 575; --w-680: 580; --w-690: 590; --w-700: 600; --w-720: 610; --w-730: 615; --w-740: 620; --w-750: 625; --w-760: 630; --w-770: 640; --w-780: 645; --w-790: 650; --w-800: 660; --w-820: 670; --w-850: 690;
-  }
+html:has(.sb-page) {
+  /* 25.12.2026, 18:06 (Stefan: „am Desktop schon dünner, wie auf der Website"): Überschriften um 600 bis 660, Text 500. Seit 26.12. auf jeder Breite. */
+  --font-weight-normal: 500; --font-weight-medium: 510; --font-weight-semibold: 560; --font-weight-bold: 620; --font-weight-extrabold: 660;
+  --w-500: 500; --w-520: 500; --w-530: 500; --w-540: 500; --w-550: 500; --w-560: 500; --w-570: 505; --w-580: 510; --w-600: 530; --w-620: 545; --w-640: 555; --w-650: 560; --w-660: 570; --w-670: 575; --w-680: 580; --w-690: 590; --w-700: 600; --w-720: 610; --w-730: 615; --w-740: 620; --w-750: 625; --w-760: 630; --w-770: 640; --w-780: 645; --w-790: 650; --w-800: 660; --w-820: 670; --w-850: 690;
 }
+/* Fett im Text (b, strong) ist die oberste Stufe der Staffel. Vorher rechnete der Browser „fetter als die Umgebung"
+   und landete in halbfetten Zeilen bei 900, mitten zwischen 560 und 660 (26.12.2026). Ohne Gewicht, damit jede
+   eigene Regel eines Bauteils weiter gewinnt. */
+:where(html:has(.sb-page)) :where(b, strong) { font-weight: var(--font-weight-extrabold); }
+/* Die leisere, kleinere Zeile im Kopf eines Blatts erbte die Laufweite der großen Zeile als feste Länge und stand dadurch gequetscht. */
+.ivs-title-soft { letter-spacing: -.015em; }
 /* Anmeldung am Rechner im Maßsystem der Website: 12er-Ecken statt Pillen */
 @media (min-width: 900px) { html:not(#_):not(#__) .au-root .au-field input { border-radius: 12px !important; } html:not(#_):not(#__) .au-root .au-primary, html:not(#_):not(#__) .au-root .au-social { border-radius: 12px !important; } }
 

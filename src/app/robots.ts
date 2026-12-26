@@ -8,7 +8,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        // Die Konnektor-Adresse darf abgerufen werden: Fügt jemand sie in einen KI-Chat ein, landet der Dienst
+        // bei der Anleitung statt bei „Zugriff blockiert“. Sie gibt ohne Anmeldung keine Daten heraus.
+        allow: ["/", "/api/mcp"],
         disallow: ["/app", "/app/", "/api/", "/login", "/register"],
       },
     ],

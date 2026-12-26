@@ -77,8 +77,13 @@ export default function TaskCheckRow({
 }
 
 const first = (name: string) => name.trim().split(/\s+/)[0] || name;
+/** Kein Name bekannt: aus der Adresse einen lesbaren Vornamen machen („demo-kerstin.j@…" wird „Kerstin"), nie das Adress-Stück zeigen. */
+function nameFromEmail(email: string): string {
+  const part = email.split("@")[0].split(/[^\p{L}]+/u).find((x) => x.length > 1 && x.toLowerCase() !== "demo") || "";
+  return part ? part[0].toUpperCase() + part.slice(1) : "";
+}
 
-function dayWord(date: string, today: string, t: TFn, locale: string): string {
+export function dayWord(date: string, today: string, t: TFn, locale: string): string {
   const n = Math.round((new Date(`${date}T12:00:00`).getTime() - new Date(`${today}T12:00:00`).getTime()) / 86400000);
   if (n === 0) return t("common.today");
   if (n === 1) return t("common.tomorrow");
@@ -90,7 +95,11 @@ function dayWord(date: string, today: string, t: TFn, locale: string): string {
 export function taskMeta(
   t: Task,
   today: string,
-  opts: { isLead?: boolean; myEmail?: string; members?: { name: string; email: string }[]; t?: TFn; locale?: string; hideSite?: boolean; noAreas?: boolean } = {},
+  opts: {
+    isLead?: boolean; myEmail?: string; members?: { name: string; email: string }[]; t?: TFn; locale?: string; hideSite?: boolean; noAreas?: boolean;
+    /** Steht die Aufgabe in einem als überfällig gekennzeichneten Block: "none" lässt das Wann weg, "day" nennt nur den Tag. */
+    overdueAs?: "full" | "day" | "none";
+  } = {},
 ): string {
   const tr = opts.t ?? deT;
   const locale = opts.locale ?? "de-DE";
@@ -99,11 +108,15 @@ export function taskMeta(
     if (!opts.isLead) return "";
     if (opts.myEmail && t.forEmail.toLowerCase() === opts.myEmail.toLowerCase()) return tr("task.you");
     const m = opts.members?.find((x) => x.email.toLowerCase() === t.forEmail.toLowerCase());
-    return first(m?.name || t.forEmail.split("@")[0]);
+    return m?.name ? first(m.name) : nameFromEmail(t.forEmail);
   })();
   const when =
     t.date < today && !p.complete
-      ? tr("task.overdueSince", { day: dayWord(t.date, today, tr, locale) })
+      ? opts.overdueAs === "none"
+        ? ""
+        : opts.overdueAs === "day"
+          ? dayWord(t.date, today, tr, locale)
+          : tr("task.overdueSince", { day: dayWord(t.date, today, tr, locale) })
       : t.date !== today
         ? t.dueTime
           ? tr("task.dayUntil", { day: dayWord(t.date, today, tr, locale), time: t.dueTime })

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { createSessionToken, findUser, sessionCookieHeader } from "@/lib/auth";
 import { companyById } from "@/lib/company";
+import { inviteHasCode } from "@/lib/invite-code";
 import { acceptInvite, inviteByToken } from "@/lib/invites";
 import { notifyUser } from "@/lib/notify";
 import { oauthEnabled } from "@/lib/oauth";
@@ -52,6 +53,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ token: string 
     companyName: company.name,
     inviterName: invite.createdByName,
     expiresAt: invite.expiresAt,
+    // Steht in der Einladungs-Mail ein Code? Dann zeigt die Seite gleich das Code-Feld (der Code selbst bleibt geheim).
+    hasCode: status === "ok" && !session ? await inviteHasCode(invite) : false,
     oauth: { google: oauthEnabled("google"), apple: oauthEnabled("apple") },
     viewer,
   });

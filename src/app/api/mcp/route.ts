@@ -36,9 +36,26 @@ export async function GET(req: Request) {
     const known = await resolveApiToken((req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""));
     return known ? new NextResponse(null, { status: 405, headers: { Allow: "POST" } }) : new NextResponse(null, { status: 401, headers: signIn(req) });
   }
+  const origin = new URL(req.url).origin;
+  // Jemand öffnet die Adresse wie eine Webseite (Mensch im Browser oder ein KI-Chat, in den die Adresse nur
+  // eingefügt wurde, Stefan 26.12.2026: Gemini meldete „Zugriff blockiert“): weiter zur Anleitung, statt
+  // dort mit rohen Daten oder gar nichts zu stehen. Verbundene KIs schicken POST und kommen hier nie vorbei.
+  if ((req.headers.get("accept") || "").includes("text/html")) {
+    return NextResponse.redirect(`${origin}/konnektoren`, 302);
+  }
   return NextResponse.json({
-    name: "schifta-mcp",
+    name: "stundello-mcp",
+    title: "Stundello",
     status: "bereit",
+    about:
+      "Das ist die Konnektor-Adresse von Stundello (Model Context Protocol). Sie ist keine Webseite: Ein KI-Programm ruft sie erst ab, nachdem sie dort als Konnektor eingetragen und die Person bei Stundello angemeldet ist. Die Adresse nur in einen Chat einzufügen, verbindet nichts.",
+    connect: {
+      url: `${origin}/api/mcp`,
+      claude: "Einstellungen, Konnektoren, eigenen Konnektor hinzufügen, Adresse eintragen, bei Stundello anmelden und erlauben.",
+      chatgpt: "Einstellungen, Apps und Konnektoren, eigenen Konnektor anlegen, Adresse eintragen, bei Stundello anmelden und erlauben.",
+      gemini: "gemini.google.com am Computer, Settings, Connected Apps, Custom apps. Google schaltet das nach und nach frei, offiziell bisher nur in den USA.",
+      guide: `${origin}/konnektoren`,
+    },
     auth: "Anmeldung über Stundello (OAuth 2.1) oder Zugriffs-Token aus „KI verbinden“",
     methods: ["initialize", "tools/list", "tools/call", "ping"],
   });

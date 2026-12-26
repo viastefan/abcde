@@ -241,6 +241,7 @@ export const MCP_TOOLS: ToolDef[] = [
       const { findMember } = await import("../company");
       if (await findMember(to, ctx.company.id)) return fail(`${to} gehört schon zum Team.`);
       const { createInvite, markInviteSent } = await import("../invites");
+      const { issueInviteCode } = await import("../invite-code");
       const { sendInviteLinkMail } = await import("../mail");
       const { appBaseUrl } = await import("../appurl");
       const invite = await createInvite(ctx.company, "worker", { email: ctx.user.email, name: ctx.user.name }, to, cleanText(args.site, 80));
@@ -251,6 +252,8 @@ export const MCP_TOOLS: ToolDef[] = [
         url: `${appBaseUrl()}/einladung/${invite.token}`,
         greetName: cleanText(args.name, 40),
         role: "worker",
+        // Nur in der Mail an die eingeladene Adresse; das Ergebnis des Werkzeugs nennt den Code nie.
+        code: await issueInviteCode(invite),
       }).catch(() => false);
       await markInviteSent(invite.token, sent);
       return {

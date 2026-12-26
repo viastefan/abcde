@@ -1329,6 +1329,8 @@ export const APP_EN: Dict = {
   "task.reopenAria": "Reopen {title}",
   "task.you": "You",
   "task.overdueSince": "Overdue since {day}",
+  "task.overdue": "Overdue",
+  "task.sinceDay": "since {day}",
   "task.dayUntil": "{day} by {time}",
   "task.until": "by {time}",
   "task.areasOf": "{done} of {total} areas",

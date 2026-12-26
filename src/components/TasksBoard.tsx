@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { taskProgress, type Task } from "@/lib/types";
 import { RoomsToday } from "./RoomsPanel";
-import TaskCheckRow, { taskMeta } from "./TaskCheckRow";
+import TaskCheckRow, { dayWord, taskMeta } from "./TaskCheckRow";
 import { useTaskChecks } from "@/lib/taskcheck";
 import { useT } from "@/lib/i18n/client";
 
@@ -66,13 +66,21 @@ export default function TasksBoard({
 
   const allOpen = all.filter(isOpen).length;
 
+  // Überfälliges steht in EINEM gekennzeichneten Block (Stefan, 26.12.2026): „Überfällig seit …" einmal im Kopf
+  // statt in jeder Zeile. Liegen die Aufgaben an verschiedenen Tagen zurück, nennt die Zeile nur noch ihren Tag.
+  const shown = open.slice(0, more ? undefined : LIMIT);
+  const late = shown.filter((t) => t.date < today);
+  const dueToday = shown.filter((t) => t.date >= today);
+  const lateDay = late.length > 0 && late.every((t) => t.date === late[0].date) ? late[0].date : "";
+
   const row = (t: Task) => {
     const p = taskProgress(t);
+    const overdueAs = t.date < today && !p.complete ? (lateDay ? "none" : "day") : "full";
     return (
       <li key={t.id} className={p.complete && fresh(t) ? "is-fresh" : undefined}>
         <TaskCheckRow
           task={t}
-          meta={taskMeta(t, today, { isLead, myEmail, members, t: tr, locale, noAreas: true, hideSite: Boolean(siteFilter) })}
+          meta={taskMeta(t, today, { isLead, myEmail, members, t: tr, locale, noAreas: true, hideSite: Boolean(siteFilter), overdueAs })}
           onOpen={() => onOpen(t)}
           trailing={p.total > 1 ? <span className={`tb2-n ${p.complete ? "is-on" : ""}`}>{p.done}/{p.total}</span> : undefined}
         />
@@ -91,7 +99,16 @@ export default function TasksBoard({
       <RoomsToday />
 
       {open.length === 0 && <p className="tb2-empty">{due.length === 0 ? tr("tasks.nothingToday") : tr("tasks.allDoneShort")}</p>}
-      {open.length > 0 && <ul className="tb2-list">{open.slice(0, more ? undefined : LIMIT).map(row)}</ul>}
+      {late.length > 0 && (
+        <div className="tb2-late" role="group" aria-label={tr("task.overdue")}>
+          <p className="tb2-late-h">
+            <b>{tr("task.overdue")}</b>
+            {lateDay && <span>{tr("task.sinceDay", { day: dayWord(lateDay, today, tr, locale) })}</span>}
+          </p>
+          <ul className="tb2-list">{late.map(row)}</ul>
+        </div>
+      )}
+      {dueToday.length > 0 && <ul className="tb2-list">{dueToday.map(row)}</ul>}
       {open.length > LIMIT && (
         <button type="button" onClick={() => setMore((v) => !v)} className="tb2-more" aria-expanded={more}>
           {more ? tr("tasks.less") : `${tr("tasks.more")} (${open.length - LIMIT})`}
