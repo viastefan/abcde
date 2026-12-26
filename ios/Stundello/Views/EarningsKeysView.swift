@@ -76,10 +76,10 @@ struct EarningsView: View {
                     if !isLead { ProtectionLink() }
                     if isLead {
                         VStack(alignment: .leading, spacing: 10) {
-                            Text(T("Pro Person")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                            Text(T("Pro Person")).sectionHead()
                             VStack(spacing: 4) { ForEach(rows) { personRow($0) } }
                                 .padding(6)
-                                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+                                .cardGround(26).environment(\.onCard, true)
                         }
                         NavigationLink { PayrollAdminView() } label: {
                             Label(T("Löhne freigeben und auszahlen"), systemImage: "arrow.right")
@@ -146,7 +146,7 @@ struct EarningsView: View {
         let sum: Double = max(0.01, parts.reduce(0.0) { (s: Double, p: (String, Double, Color)) -> Double in s + p.1 })
         let waiting = r.shiftsOpen ?? 0
         return VStack(alignment: .leading, spacing: 12) {
-            Text(T("Zusammensetzung")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+            Text(T("Zusammensetzung")).sectionHead()
             VStack(spacing: 0) {
                 if parts.count > 1 {
                     GeometryReader { geo in
@@ -178,7 +178,7 @@ struct EarningsView: View {
                 }
             }
             .padding(.horizontal, 18).padding(.vertical, 6)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+            .cardGround(26).environment(\.onCard, true)
         }
     }
     private func line(_ name: String, _ value: String, dot: Color? = nil) -> some View {
@@ -288,7 +288,7 @@ struct KeysView: View {
                             }
                             VStack(spacing: 4) { ForEach(g.1) { keyRow($0) } }
                                 .padding(6)
-                                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
+                                .cardGround(30).environment(\.onCard, true)
                         }
                     }
                 }
@@ -332,7 +332,7 @@ struct KeysView: View {
             Text(l).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 14)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .cardGround(26).environment(\.onCard, true)
     }
 
     private func keyRow(_ k: KeyItem) -> some View {
@@ -396,7 +396,7 @@ struct KeyAddSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Text(T("Schlüssel anlegen")).font(Typo.largeTitle).foregroundStyle(Palette.ink).padding(.top, 24)
+                Text(T("Schlüssel anlegen")).sheetTitle().padding(.top, 24)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(state.sites) { s in

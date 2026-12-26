@@ -88,7 +88,7 @@ struct ShiftEndOverlay: View {
                     .lineLimit(1).fixedSize()
             }
             .padding(.leading, 14).padding(.trailing, 18).padding(.vertical, 14)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .cardGround(30)
             .padding(.top, 24)
             .modifier(Rise(on: shown > 1))
             proof.padding(.top, 10).modifier(Rise(on: shown > 2))
@@ -114,7 +114,7 @@ struct ShiftEndOverlay: View {
             Spacer(minLength: 0)
         }
         .padding(.leading, 14).padding(.trailing, 18).padding(.vertical, 18)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .cardGround(30)
     }
 
     private func grouped(_ s: String) -> String {
@@ -219,7 +219,7 @@ struct TaskDoneOverlay: View {
                 Text(verbatim: "\(ceremony.areas)/\(ceremony.areas)").font(.pt(20, .heavy)).monospacedDigit().foregroundStyle(Palette.live).fixedSize()
             }
             .padding(.leading, 14).padding(.trailing, 18).padding(.vertical, 14)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .cardGround(30)
             .padding(.top, 20).modifier(Rise(on: shown > 1))
         }
     }

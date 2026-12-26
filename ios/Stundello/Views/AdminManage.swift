@@ -80,7 +80,7 @@ struct SiteEditorSheet: View {
             .font(Typo.body).foregroundStyle(Palette.ink).lineLimit(1...3).autocorrectionDisabled().submitLabel(.done)
             .focused($addressFocus)
             .padding(.horizontal, 22).padding(.vertical, 21)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
+            .cardGround().environment(\.onCard, true)
             .onChange(of: address) { _, now in
                 // Die Eingabetaste schließt die Tastatur, statt eine Zeile anzufangen.
                 if now.contains("\n") { address = now.replacingOccurrences(of: "\n", with: ""); addressFocus = false }
@@ -107,7 +107,7 @@ struct SiteEditorSheet: View {
             if existing == nil, !addressFocus {
                 if telling { avenBox } else {
                     HStack(spacing: 10) {
-                        quick(T("Mit Nello"), "sparkles") { telling = true; tellFocus = true }
+                        quick(T("Mit Nello"), nil) { telling = true; tellFocus = true }
                         quick(T("Importieren"), "square.and.arrow.down") { importing = true }
                     }
                 }
@@ -131,7 +131,7 @@ struct SiteEditorSheet: View {
                         .disabled(existing != nil).opacity(existing != nil ? 0.6 : 1)
                 }
                 .padding(.horizontal, 18).padding(.vertical, 18)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
+                .cardGround().environment(\.onCard, true)
                 addressField
                 if addressFocus { FoundPlaces(finder: finder, pick: take) }
             }
@@ -146,7 +146,7 @@ struct SiteEditorSheet: View {
                     SiteInviteField(guests: $guests, text: $guestText)
                 }
                 SiteFilesField(site: existing?.name ?? "", drafts: $files)
-                FormRow(id: "note", symbol: "i3d-schluessel", title: T("Hinweis fürs Team"), value: note.isEmpty ? "" : "1", open: $open) {
+                FormRow(id: "note", symbol: "i3d-schluessel", title: T("Hinweis fürs Team"), value: note, open: $open) {
                     TextField(T("Schlüssel, Zugang, Besonderheiten"), text: $note, axis: .vertical).lineLimit(1...6).fieldStyle()
                 }
             }
@@ -167,17 +167,18 @@ struct SiteEditorSheet: View {
         }
     }
 
-    private func quick(_ title: String, _ symbol: String, _ go: @escaping () -> Void) -> some View {
+    private func quick(_ title: String, _ symbol: String?, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); withAnimation(.schifta) { go() } } label: {
             // Klar sichtbar (Stefan, 26.12.2026: „kaum sichtbar"): helle Kapsel mit feiner Linie, Zeichen in Blau davor,
             // niedrig gehalten. Vorher sandfarben auf Sand, das ging im Blatt unter.
             HStack(spacing: 8) {
-                Image(systemName: symbol).font(.mark(15, .semibold)).foregroundStyle(Palette.link)
+                // Nello trägt immer sein eigenes Zeichen, nie einen Stern (Stefan, 26.12.2026, 12:04).
+                if let symbol { Image(systemName: symbol).font(.mark(15, .semibold)).foregroundStyle(Palette.link) }
+                else { AvenIris(size: 24).allowsHitTesting(false).frame(width: 24, height: 24) }
                 Text(title).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(Palette.ink)
             }
             .frame(maxWidth: .infinity, minHeight: 46)
-            .background(Palette.lift, in: Capsule())
-            .overlay { Capsule().strokeBorder(Palette.ink.opacity(0.16), lineWidth: 1) }
+            .background(Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle())
     }
@@ -218,7 +219,8 @@ struct SiteEditorSheet: View {
                 withAnimation(.schifta) {
                     if let v = d.name, !v.isEmpty { name = v }
                     if let v = d.address, !v.isEmpty { address = v }
-                    if let v = d.note, !v.isEmpty { note = v }
+                    // Der Hinweis klappt gleich auf, damit man sieht, wohin Nello ihn geschrieben hat.
+                    if let v = d.note, !v.isEmpty { note = v; open = "note" }
                     let known = Set((options?.services?.items ?? []).map(\.id))
                     let found = (d.services ?? []).filter { known.contains($0) }
                     if !found.isEmpty { services = found.map { OnSiteResponse.Service(id: $0) } }
@@ -335,9 +337,9 @@ struct InviteSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 FloatingFaces(members: members, newName: cleanName.isEmpty ? cleanEmail : cleanName, done: sent)
-                    .frame(height: focus == nil ? 150 : 104)
+                    .frame(height: focus == nil ? 132 : 92)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(title).font(Typo.largeTitle).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.75)
+                    Text(title).sheetTitle().lineLimit(2).minimumScaleFactor(0.75)
                         .contentTransition(.opacity)
                     Text(subtitle).id(subtitle).transition(.opacity).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 }
@@ -358,7 +360,7 @@ struct InviteSheet: View {
 
     private var title: String {
         if sent { return T("Einladung ist raus") }
-        return T("Dein Team wartet")
+        return role == "client" ? T("Kunde einladen") : role == "admin" ? T("Admin einladen") : T("Dein Team wartet")
     }
     private var subtitle: String {
         guard let result else { return roleText }
@@ -397,6 +399,24 @@ struct InviteSheet: View {
             }
             .padding(.top, 18)
             if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.top, 10).padding(.horizontal, 6) }
+            // Der Link ist ein eigener Weg und steht als ganze Zeile da, nicht als blasser Text unter der Taste (Stefan, 26.12.2026, 12:12).
+            // Admin-Zugang geht nur an eine genaue Adresse, nie über einen offenen Link.
+            if role != "admin", focus == nil {
+                Text(T("Ohne E-Mail")).sectionHead().padding(.leading, 4).padding(.top, 24)
+                Button { Haptics.tap(); link() } label: {
+                    HStack(spacing: 14) {
+                        Image(systemName: "link").font(.mark(18, .medium)).foregroundStyle(Spark.blue).frame(width: 28)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(linking ? T("Link wird erstellt") : T("Link teilen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                            Text(T("Zum Beispiel per WhatsApp oder SMS")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                        }
+                        Spacer(minLength: 0)
+                        if linking { ProgressView() } else { Image(systemName: "square.and.arrow.up").font(.mark(16, .semibold)).foregroundStyle(Palette.soft) }
+                    }
+                    .padding(.horizontal, 18).frame(minHeight: 66).cardGround(22).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle()).disabled(linking).padding(.top, 10).transition(.opacity)
+            }
         }
     }
 
@@ -412,14 +432,10 @@ struct InviteSheet: View {
                     withAnimation(.schifta) { self.result = nil; name = ""; email = "" }
                 }
             } else {
-                main(T("Einladung senden"), busy: busy) { send() }
-                    .disabled(!valid || busy).opacity(valid ? 1 : 0.35)
-                // Admin-Zugang geht nur an eine genaue Adresse, nie über einen offenen Link.
-                if role != "admin", focus == nil { quiet(linking ? T("Link wird erstellt") : T("Oder Link teilen")) { link() }.disabled(linking) }
+                PrimaryButton(title: T("Einladung senden"), isLoading: busy, isEnabled: valid, solid: true) { send() }
             }
         }
-        .padding(.horizontal, Metrics.pagePadding).padding(.top, 10).padding(.bottom, 8)
-        .background(Palette.paper)
+        .padding(.horizontal, 24).padding(.top, 10).padding(.bottom, 8)
     }
 
     private func main(_ t: String, busy: Bool, _ go: @escaping () -> Void) -> some View {
@@ -625,9 +641,13 @@ struct PayrollAdminView: View {
                 ProtectionLink()
 
                 HStack(spacing: 10) {
-                    exportButton("Lohn-Export CSV", "csv")
-                    exportButton("Lohn-Export PDF", "pdf")
+                    Image("i3d-dokumente").resizable().scaledToFit().frame(width: 26, height: 26)
+                    Text(T("Lohn-Export")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                    Spacer(minLength: 0)
+                    exportButton("PDF", "pdf")
+                    exportButton("CSV", "csv")
                 }
+                .padding(.leading, 20).padding(.trailing, 12).frame(minHeight: 62).cardGround()
                 Text(T("Freigeben friert den Betrag ein. „Ausgezahlt“ ist nur der Vermerk, dass du gezahlt hast. Die App überweist nichts.")).font(Typo.small).foregroundStyle(Palette.faint).padding(.horizontal, 4)
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 40)
@@ -664,20 +684,23 @@ struct PayrollAdminView: View {
                         }.buttonStyle(PressStyle())
                     }
                 }
-            }.padding(.horizontal, -Metrics.pagePadding).padding(.horizontal, Metrics.pagePadding)
+            }
+            // Die Reihe läuft bis an den Bildschirmrand, nichts wird mitten im Wort abgeschnitten (Stefan, 26.12.2026, 12:05).
+            .scrollClipDisabled()
         }
     }
 
-    private var sumLine: String { "\(lines.count) \(T("Personen")), \(minutes / 60) h \(minutes % 60) min" }
+    private var sumLine: String { (lines.count == 1 ? T("1 Person") : "\(lines.count) \(T("Personen"))") + ", " + hours(minutes) }
+    private func hours(_ m: Int) -> String { Fmt.duration(ms: Double(m) * 60_000) }
 
     private var sumCard: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("Lohnsumme")).font(.pt(14, .heavy)).foregroundStyle(.white.opacity(0.75))
+            Text(T("Lohnsumme")).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.75))
             Text(Money.eur(total)).font(.pt(38, .heavy)).tracking(-1).foregroundStyle(.white)
             Text(sumLine).font(Typo.body).foregroundStyle(.white.opacity(0.85))
         }
         .padding(24).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.hero, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        .background { TileGlow().clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)) }
     }
 
     private func label(_ m: String) -> String {
@@ -699,36 +722,61 @@ struct PayrollAdminView: View {
         return Text(t).font(.pt(14, .heavy)).foregroundStyle(c).padding(.horizontal, 10).padding(.vertical, 5).background(c.opacity(0.14), in: Capsule())
     }
 
+    /// Eine Person je Karte (neu 26.12.2026, 12:05): Name und Betrag stehen auf einer Linie, Zeiten und Stand darunter. Was noch
+    /// fehlt, ist je eine Zeile zum Antippen und führt genau dorthin. Kein Umbruch in einer Marke, kein Strich statt eines Betrags.
     private func lineCard(_ l: WageLineItem) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 12) {
-                    Avatar(name: l.name ?? l.email, size: 44, email: l.email)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(l.name ?? l.email).font(Typo.strong).foregroundStyle(Palette.ink)
-                        Text("\((l.minutes ?? 0) / 60) h \((l.minutes ?? 0) % 60) min · \(l.shifts ?? 0) \(T("Schichten"))" + (l.hourlyRate.map { " · \(Money.eur($0))/h" } ?? "")).font(Typo.small).foregroundStyle(Palette.soft)
+        let noRate = l.status == "ohne-vertrag", n = l.shifts ?? 0, open = l.shiftsOpen ?? 0
+        let facts = [hours(l.minutes ?? 0), n == 1 ? T("1 Schicht") : "\(n) \(T("Schichten"))"] + (l.hourlyRate.map { [Money.eur($0) + "/h"] } ?? [])
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                Avatar(name: l.name ?? l.email, size: 44, email: l.email)
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(l.name ?? l.email).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                        Spacer(minLength: 0)
+                        if !noRate { Text(Money.eur(l.amount)).font(.pt(20, .heavy)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).fixedSize() }
                     }
-                    Spacer(minLength: 0)
-                    VStack(alignment: .trailing, spacing: 4) {
-                        Text(Money.eur(l.amount)).font(.pt(20, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
-                        statusPill(l.status)
+                    HStack(spacing: 8) {
+                        Text(facts.joined(separator: " · ")).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                        Spacer(minLength: 0)
+                        if !noRate { statusPill(l.status).fixedSize() }
                     }
                 }
-                if (l.shiftsOpen ?? 0) > 0 { Label(T("%d Schichten noch ungeprüft", l.shiftsOpen ?? 0), systemImage: "exclamationmark.circle.fill").font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
-                if l.changedSinceApproval == true { Label(T("Seit der Freigabe geändert"), systemImage: "arrow.triangle.2.circlepath").font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
-                HStack(spacing: 10) {
+            }
+            if noRate || open > 0 || l.changedSinceApproval == true {
+                VStack(spacing: 0) {
+                    if noRate { NavigationLink { ContractsNativeView() } label: { todo("eurosign.circle", T("Stundensatz fehlt"), T("Festlegen")) }.buttonStyle(PressStyle()) }
+                    if open > 0 { NavigationLink { ApprovalsView() } label: { todo("clock.badge.checkmark", open == 1 ? T("1 Schicht ungeprüft") : T("%d Schichten ungeprüft", open), T("Prüfen")) }.buttonStyle(PressStyle()) }
+                    if l.changedSinceApproval == true { todo("arrow.triangle.2.circlepath", T("Seit der Freigabe geändert"), nil) }
+                }
+                .padding(.vertical, 4).background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            }
+            if l.status == "offen" || l.status == "freigegeben" {
+                HStack(spacing: 8) {
                     switch l.status {
                     case "offen":
-                        if (l.shifts ?? 0) > 0 { action(T("Ausgezahlt"), filled: true) { payFor = l } }
-                        action(T("Freigeben"), filled: false) { confirmApprove = l }
-                    case "freigegeben":
-                        action(T("Als ausgezahlt"), filled: true) { payFor = l }
+                        action(T("Freigeben"), filled: n == 0) { confirmApprove = l }
+                        if n > 0 { action(T("Ausgezahlt"), filled: true) { payFor = l } }
+                    default:
                         action(T("Zurücknehmen"), filled: false) { act("revoke", l) }
-                    default: EmptyView()
+                        action(T("Als ausgezahlt"), filled: true) { payFor = l }
                     }
                 }
             }
         }
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading).cardGround().environment(\.onCard, true)
+    }
+    private func todo(_ symbol: String, _ text: String, _ go: String?) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: symbol).font(.mark(16, .medium)).foregroundStyle(Spark.amber).frame(width: 24)
+            Text(text).font(.pt(15, .medium)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+            Spacer(minLength: 4)
+            if let go {
+                Text(go).font(.pt(15, .semibold)).foregroundStyle(Palette.link).fixedSize()
+                Image(systemName: "chevron.right").font(.mark(11, .bold)).foregroundStyle(Palette.link)
+            }
+        }
+        .padding(.horizontal, 14).frame(minHeight: 46).contentShape(Rectangle())
     }
 
     private func action(_ t: String, filled: Bool, _ run: @escaping () -> Void) -> some View {
@@ -745,9 +793,9 @@ struct PayrollAdminView: View {
                 catch { state.notice = state.handle(error) }
             }
         } label: {
-            Label(t, systemImage: "square.and.arrow.down").font(.pt(14, .bold)).foregroundStyle(Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 46).background(Palette.surface, in: Capsule()).environment(\.onCard, true)
-        }.buttonStyle(PressStyle())
+            Text(t).font(.pt(15, .semibold)).foregroundStyle(Palette.smallKeyGlyph)
+                .padding(.horizontal, 15).frame(height: 38).background(Palette.smallKey, in: Capsule())
+        }.buttonStyle(PressStyle()).accessibilityLabel(T("Lohn-Export") + " " + t)
     }
 
     private func act(_ action: String, _ l: WageLineItem, method: String? = nil) {

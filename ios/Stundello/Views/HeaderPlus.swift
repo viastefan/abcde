@@ -424,7 +424,7 @@ struct EditAccountSheet: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 18) {
-                Text(T("Konto bearbeiten")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
+                Text(T("Konto bearbeiten")).sheetTitle()
                 Text(T("Name")).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
                 TextField(T("Dein Name"), text: $name).fieldStyle()
                 Text(T("E-Mail")).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)

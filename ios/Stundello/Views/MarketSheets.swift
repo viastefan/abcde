@@ -34,7 +34,7 @@ struct GigSheet: View {
                 if let m = gig.match, booking == nil, gig.state == "offen" { MatchWhy(match: m) }
                 if let n = gig.note, !n.isEmpty {
                     Text(n).font(Typo.body).foregroundStyle(Palette.ink).padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+                        .cardGround(26).environment(\.onCard, true)
                 }
                 if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
                 if isLead { lead } else if let b = booking { mine(b) } else if gig.state == "offen" { take }
@@ -185,7 +185,7 @@ struct GigSheet: View {
             MarketSafety(gigId: gig.id, name: b.person.name, email: b.person.email, model: model)
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .cardGround(26).environment(\.onCard, true)
         .opacity(b.status == "abgelehnt" ? 0.55 : 1)
     }
     private func half(_ t: String, filled: Bool, _ go: @escaping () -> Void) -> some View {
@@ -376,7 +376,7 @@ struct MarketPlaceField: View {
                     Spacer(minLength: 0)
                     Text(T("Ändern")).font(Typo.strong).foregroundStyle(Palette.link)
                 }
-                .padding(.horizontal, 18).frame(minHeight: 58).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+                .padding(.horizontal, 18).frame(minHeight: 58).cardGround(26).environment(\.onCard, true)
             }
             .buttonStyle(PressStyle())
         } else {
@@ -389,7 +389,7 @@ struct MarketPlaceField: View {
                             Text([h.zip, h.state ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft)
                             Spacer(minLength: 0)
                         }
-                        .padding(.horizontal, 18).frame(minHeight: 52).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).environment(\.onCard, true)
+                        .padding(.horizontal, 18).frame(minHeight: 52).cardGround(22).environment(\.onCard, true)
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -437,7 +437,7 @@ struct MarketProfileSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text(me?.name ?? T("Dein Profil")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
+                Text(me?.name ?? T("Dein Profil")).sheetTitle()
                 if let me { numbers(me) } else { Text(T("Das sehen Betriebe, wenn du dich meldest.")).font(Typo.body).foregroundStyle(Palette.soft) }
 
                 if let c = me?.complete, c < 100 { progress(c) }
@@ -490,7 +490,7 @@ struct MarketProfileSheet: View {
                             Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                         }
                         .padding(.horizontal, 20).frame(minHeight: 62)
-                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                        .cardGround(26)
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -593,7 +593,7 @@ struct MarketProfileSheet: View {
         body["minRate"] = rate.map { "\($0)" } ?? ""
         Task { if await model.call(state, body) { dismiss(); onSaved() } }
     }
-    private func section(_ t: String) -> some View { Text(t).font(.pt(19, .heavy)).foregroundStyle(Palette.ink).padding(.top, 14) }
+    private func section(_ t: String) -> some View { Text(t).sectionHead().padding(.top, 14) }
     private func starText(_ s: Double?) -> String {
         guard let s else { return T("Neu") }
         return String(format: "%.1f ★", s).replacingOccurrences(of: ".", with: ",")
@@ -610,7 +610,7 @@ struct MarketProfileSheet: View {
             Text(a).font(.pt(26, .heavy)).tracking(-1).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
             Text(b).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
         }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .padding(14).frame(maxWidth: .infinity, alignment: .leading).cardGround(26).environment(\.onCard, true)
     }
     private func radiusKey(_ r: Int) -> some View {
         let on = radius == r
@@ -627,7 +627,7 @@ struct MarketProfileSheet: View {
                 Text(sub).font(Typo.small).foregroundStyle(Palette.soft)
             }
         }
-        .tint(Color(hex: 0x41556A)).padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .tint(Color(hex: 0x41556A)).padding(16).cardGround(26).environment(\.onCard, true)
     }
 
     @ViewBuilder private var team: some View {
@@ -649,7 +649,7 @@ struct MarketProfileSheet: View {
                         Spacer()
                         Text(t.code).font(.pt(25, .heavy)).tracking(2).foregroundStyle(Palette.ink)
                     }
-                    .padding(.horizontal, 18).frame(minHeight: 60).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
+                    .padding(.horizontal, 18).frame(minHeight: 60).cardGround(30).environment(\.onCard, true)
                 }
                 .buttonStyle(PressStyle())
             }
@@ -668,7 +668,7 @@ struct MarketProfileSheet: View {
             face()
             Text(label()).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
         }
-        .padding(.vertical, 14).frame(maxWidth: .infinity).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
+        .padding(.vertical, 14).frame(maxWidth: .infinity).cardGround(30).environment(\.onCard, true)
     }
     private func duo(_ hint: String, _ text: Binding<String>, _ key: String, ready: Bool, _ body: @escaping () -> [String: Any]) -> some View {
         HStack(spacing: 8) {

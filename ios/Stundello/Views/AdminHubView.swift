@@ -55,7 +55,7 @@ struct AdminHubView: View {
             VStack(alignment: .leading, spacing: 22) {
                 ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(group.0).font(Typo.section).foregroundStyle(Palette.ink)
+                        Text(group.0).sectionHead()
                         // Zeichen, Schrift und Höhe wie die Zeilen in „Mehr" (Stefan, 26.12.2026, 10:52).
                         Card(rows: true) {
                             VStack(spacing: 0) {

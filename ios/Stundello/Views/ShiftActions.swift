@@ -449,11 +449,11 @@ struct ShiftPeopleBlock: View {
 
     private func block<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 13) {
-            Text(title).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+            Text(title).sectionHead()
             content()
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
+        .cardGround().environment(\.onCard, true)
     }
 }
 
@@ -476,7 +476,7 @@ struct EmployersSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(T("Arbeitgeber")).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+            Text(T("Arbeitgeber")).sectionHead()
             ForEach(list) { e in
                 Button { choose(e) } label: {
                     HStack(spacing: 13) {
@@ -531,7 +531,7 @@ struct EmployersSection: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
+        .cardGround().environment(\.onCard, true)
         .sheet(isPresented: $founding) { OwnCompanySheet().environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet() }
         .task { await load() }
     }

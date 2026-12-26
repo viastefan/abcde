@@ -439,7 +439,7 @@ struct ObjectDetailView: View {
         Button(action: run) {
             HStack(spacing: 7) {
                 Image(systemName: symbol).font(.mark(14, .bold)).foregroundStyle(Palette.live)
-                Text(title).font(.pt(14.5, .bold)).foregroundStyle(Palette.ink)
+                Text(title).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
             }
             .padding(.horizontal, 14).frame(height: 40)
             .background(Palette.surface, in: Capsule()).environment(\.onCard, true)
@@ -463,7 +463,7 @@ struct ObjectDetailView: View {
             Text(label).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 13)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).environment(\.onCard, true)
+        .cardGround(22).environment(\.onCard, true)
     }
 
     // Wirtschaftlichkeit
@@ -471,7 +471,7 @@ struct ObjectDetailView: View {
     private func economics(_ e: ObjectDetailResponse.Economics) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .firstTextBaseline) {
-                Text(T("Wirtschaftlichkeit")).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                Text(T("Wirtschaftlichkeit")).sectionHead()
                 Spacer(minLength: 8)
                 Text(T("letzte 30 Tage")).font(Typo.small).foregroundStyle(Palette.soft)
             }
@@ -499,7 +499,7 @@ struct ObjectDetailView: View {
             }
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .cardGround(26).environment(\.onCard, true)
     }
 
     private func billingLine(_ b: String, _ a: Double) -> String {
@@ -617,7 +617,7 @@ struct ObjectDetailView: View {
                     }
                 }
                 .padding(.vertical, 4)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
+                .cardGround(30).environment(\.onCard, true)
             }
         }
     }
@@ -698,7 +698,7 @@ struct ObjectDetailView: View {
                     .padding(.horizontal, 14).padding(.vertical, 11)
                 }
             }
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
+            .cardGround(30).environment(\.onCard, true)
         }
     }
 
@@ -736,7 +736,7 @@ struct ObjectDetailView: View {
                         .padding(.horizontal, 14).padding(.vertical, 11)
                     }
                 }
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
+                .cardGround(30).environment(\.onCard, true)
             }
         }
     }
@@ -809,7 +809,7 @@ struct ObjectDetailView: View {
                         }
                     }
                     .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .cardGround(26)
                 }
                 .buttonStyle(PressStyle())
 
@@ -856,7 +856,7 @@ struct ObjectDetailView: View {
             }
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .cardGround(26).environment(\.onCard, true)
     }
     private func contact(_ symbol: String, _ title: String, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); go() } label: {
@@ -900,7 +900,7 @@ struct ObjectDetailView: View {
                         Spacer(minLength: 0)
                         Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                     }
-                    .padding(.horizontal, 16).padding(.vertical, 13).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).environment(\.onCard, true)
+                    .padding(.horizontal, 16).padding(.vertical, 13).cardGround(22).environment(\.onCard, true)
                 }.buttonStyle(PressStyle())
             }
         }
@@ -924,7 +924,7 @@ struct ObjectDetailView: View {
                             Spacer(minLength: 0)
                             Image(systemName: "arrow.up.right").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
                         }
-                        .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).environment(\.onCard, true)
+                        .padding(14).cardGround(22).environment(\.onCard, true)
                     }.buttonStyle(PressStyle())
                 }
             }
@@ -934,7 +934,7 @@ struct ObjectDetailView: View {
     private func section<C: View>(_ title: String, trailing: (String, () -> Void)? = nil, all: (() -> Void)? = nil, @ViewBuilder content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(title).font(.pt(21, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                Text(title).sectionHead()
                 Spacer()
                 if let t = trailing {
                     Button(action: t.1) { Label(t.0, systemImage: "plus").font(.pt(14, .bold)).foregroundStyle(Palette.link) }

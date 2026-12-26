@@ -141,7 +141,7 @@ struct TeamView: View {
         let list = groups.filter { $0.isRoom && $0.site != nil }
         if !list.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                Text(T("Gruppen")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                Text(T("Gruppen")).sectionHead()
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
                         ForEach(list) { g in
@@ -158,7 +158,7 @@ struct TeamView: View {
                                     }
                                 }
                                 .padding(16).frame(width: 190, alignment: .leading)
-                                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                                .cardGround(26)
                             }
                             .buttonStyle(PressStyle())
                         }
@@ -175,7 +175,7 @@ struct TeamView: View {
         if !waiting.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(T("Eingeladen")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                    Text(T("Eingeladen")).sectionHead()
                     Text("\(waiting.count)").font(.pt(18, .heavy)).foregroundStyle(Palette.faint)
                 }
                 VStack(spacing: 10) {
@@ -210,8 +210,8 @@ struct TeamView: View {
         if !list.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(title).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
-                    Text("\(list.count)").font(.pt(18, .heavy)).foregroundStyle(Palette.faint)
+                    Text(title).sectionHead()
+                    Text("\(list.count)").font(Typo.heading).monospacedDigit().foregroundStyle(Palette.faint)
                     Spacer()
                 }
                 if let hint { Text(hint).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, -6) }
@@ -230,7 +230,7 @@ struct TeamView: View {
                         ForEach(list) { m in row(m) }
                     }
                     .padding(6)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+                    .cardGround(26).environment(\.onCard, true)
                 }
             }
         }
@@ -414,38 +414,55 @@ struct SitesView: View {
     private func siteCard(_ item: Item) -> some View {
         let rec = records.first { $0.name.lowercased() == item.name.lowercased() }
         let r = row(for: item)
-        return HStack(spacing: 12) {
-            Button { selected = r } label: {
-                HStack(alignment: .center, spacing: 14) {
-                    PlaceImage(name: item.name, imageUrl: rec?.imageUrl ?? r.imageUrl,
-                               coordinate: state.sites.first { $0.name.lowercased() == item.name.lowercased() }.flatMap { s in s.lat.flatMap { la in s.lng.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } } },
-                               size: CGSize(width: 200, height: 200), address: item.address)
-                        .frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(item.name).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2)
-                        if let address = item.address, !address.isEmpty {
-                            Text(address).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading).lineLimit(2)
+        let live = r.liveNow ?? [], open = r.openTasks ?? 0, crew = r.crew ?? []
+        // Neu 26.12.2026, 12:02: großes Bild über die ganze Kartenhöhe, Name und Adresse daneben, darunter nur, was es wirklich gibt.
+        // Nullen („0 im Team, 0 offen") sagen niemandem etwas und fallen weg.
+        return Button { Haptics.tap(); selected = r } label: {
+            HStack(spacing: 16) {
+                PlaceImage(name: item.name, imageUrl: rec?.imageUrl ?? r.imageUrl,
+                           coordinate: state.sites.first { $0.name.lowercased() == item.name.lowercased() }.flatMap { s in s.lat.flatMap { la in s.lng.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } } },
+                           size: CGSize(width: 240, height: 240), address: item.address)
+                    .frame(width: 104, height: 104).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.name).font(Typo.section).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                    if let address = item.address, !address.isEmpty {
+                        Text(address).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading).lineLimit(2)
+                    } else if state.lens == .admin {
+                        Text(T("Adresse fehlt")).font(Typo.small).foregroundStyle(Palette.faint)
+                    }
+                    Spacer(minLength: 6)
+                    HStack(spacing: 10) {
+                        if !live.isEmpty {
+                            HStack(spacing: 6) { LiveBars(color: Palette.link, height: 11); Text(T("%d vor Ort", live.count)) }.foregroundStyle(Palette.link)
+                        } else if !crew.isEmpty {
+                            HStack(spacing: -7) {
+                                ForEach(crew.prefix(4)) { p in
+                                    Avatar(name: p.name, size: 26, email: p.email, url: p.avatarUrl).padding(1.5).background(Palette.surface, in: Circle())
+                                }
+                            }
+                        } else if state.lens == .admin {
+                            Text(T("Noch niemand eingeteilt")).foregroundStyle(Palette.faint).lineLimit(1).minimumScaleFactor(0.8)
                         }
-                        if r.team != nil || r.openTasks != nil {
-                            Text([r.team.map { "\($0) " + T("im Team") }, r.openTasks.map { "\($0) " + T("offen") }].compactMap { $0 }.joined(separator: " · "))
-                                .font(.pt(14, .semibold)).foregroundStyle(Palette.live)
+                        Spacer(minLength: 0)
+                        if open > 0 {
+                            Text("\(open)").monospacedDigit().foregroundStyle(Palette.startGlyph).padding(.horizontal, 7).frame(minWidth: 24, minHeight: 24).background(Palette.action, in: Capsule())
+                                .accessibilityLabel(open == 1 ? T("1 offene Aufgabe") : T("%@ offene Aufgaben", "\(open)"))
                         }
                     }
-                    Spacer(minLength: 0)
+                    .font(.pt(14, .semibold))
                 }
-                .contentShape(Rectangle())
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                RowArrow()
             }
-            .buttonStyle(PressStyle())
-            if let url = mapURL(item) {
-                Button { openURL(url) } label: {
-                    Image(systemName: "map.fill").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
-                        .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
-                }
-                .buttonStyle(PressStyle()).accessibilityLabel(T("In Karten öffnen"))
-            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(10).padding(.trailing, 6)
+            .cardGround(28).contentShape(Rectangle())
         }
-        .padding(14)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .buttonStyle(PressStyle()).environment(\.onCard, true)
+        .contextMenu {
+            if let url = mapURL(item) { Button { openURL(url) } label: { Label(T("In Karten öffnen"), systemImage: "map") } }
+        }
     }
 
     private func mapURL(_ item: Item) -> URL? {

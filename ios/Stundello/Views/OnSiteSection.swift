@@ -158,7 +158,7 @@ struct OnSiteSection: View {
     private func block<C: View>(_ title: String, _ action: String?, _ target: Panel?, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(title).font(.pt(21, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                Text(title).sectionHead()
                 Spacer(minLength: 8)
                 if canEdit, let action, let target {
                     Button { Haptics.tap(); panel = target } label: {
@@ -185,7 +185,7 @@ struct OnSiteSection: View {
                 if canEdit { Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint) }
             }
             .padding(.horizontal, 16).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).contentShape(Rectangle())
+            .cardGround(26).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle()).disabled(!canEdit)
     }
@@ -198,7 +198,7 @@ struct OnSiteSection: View {
             }
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .cardGround(26)
         .accessibilityElement(children: .combine)
     }
     private func clothTile(_ c: OnSiteResponse.Cloth) -> some View {
@@ -227,7 +227,7 @@ struct OnSiteSection: View {
             }
         }
         .padding(16).frame(width: 164, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .cardGround(26)
     }
     private func empty(_ t: String) -> some View { Text(t).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
     private func row<I: View>(title: String, text: String, trailing: String? = nil, @ViewBuilder icon: () -> I) -> some View {
@@ -241,7 +241,7 @@ struct OnSiteSection: View {
             if let trailing { ClothView(color: trailing, size: 28) }
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .cardGround(26)
     }
 
     private func load() async {
@@ -314,7 +314,7 @@ struct StepRow: View {
             Text(text).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .padding(14).cardGround(26)
     }
 }
 
@@ -333,7 +333,7 @@ private struct SaveBar: View {
                 .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
         }
         .buttonStyle(PressStyle()).disabled(!enabled || busy).opacity(enabled ? 1 : 0.35)
-        .padding(.horizontal, Metrics.pagePadding).padding(.vertical, 10).background(Palette.paper)
+        .padding(.horizontal, Metrics.pagePadding).padding(.vertical, 10).sheetGround()
     }
 }
 

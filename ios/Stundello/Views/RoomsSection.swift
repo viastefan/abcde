@@ -132,7 +132,7 @@ struct RoomsHow: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(T("Räume nach Priorität")).font(.pt(28, .heavy)).foregroundStyle(Palette.ink)
+                    Text(T("Räume nach Priorität")).sectionHead()
                     Text(T("Dein Team weiß jeden Tag, wo es anfängt.")).font(Typo.body).foregroundStyle(Palette.soft)
                 }
                 VStack(alignment: .leading, spacing: 18) {
@@ -141,7 +141,7 @@ struct RoomsHow: View {
                     step(3, T("Dein Team sieht es"), T("Auf „Heute“ steht unter „Zuerst dran“, welcher Raum zuerst kommt. Du kannst das jeden Abend ändern."))
                 }
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(T("So sieht es aus")).font(Typo.section).foregroundStyle(Palette.ink)
+                    Text(T("So sieht es aus")).sectionHead()
                     Card(padding: 8) {
                         VStack(spacing: 0) {
                             ForEach(Array(sample.enumerated()), id: \.offset) { i, name in
@@ -168,7 +168,7 @@ struct RoomsHow: View {
             Text("\(n)").font(.fixed(15, .bold)).foregroundStyle(Palette.ink)
                 .frame(width: 30, height: 30).background(Palette.fill, in: Circle())
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(Typo.rowStrong).foregroundStyle(Palette.ink)
+                Text(title).font(Typo.strong).foregroundStyle(Palette.ink)
                 Text(text).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -347,7 +347,7 @@ struct RoomsSection: View {
                 if d != nil { Image(systemName: "checkmark.circle.fill").font(.mark(25, .bold)).foregroundStyle(Color(hex: 0x2F9A5C)).accessibilityLabel(T("Erledigt")) }
             }
             .padding(.horizontal, 14).padding(.vertical, 11).frame(minHeight: 64)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .cardGround(26)
             .contentShape(.dragPreview, RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .buttonStyle(PressStyle())
@@ -582,7 +582,7 @@ private struct RoomPage: View {
                     }
                     if model.canEdit {
                         TextField(T("Worauf kommt es hier an?"), text: $focusText, axis: .vertical).lineLimit(1...4).font(Typo.body).foregroundStyle(Palette.ink)
-                            .padding(18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                            .padding(18).cardGround(26)
                     } else if let f = r.focus, !f.isEmpty {
                         Text(f).font(Typo.section).foregroundStyle(Palette.ink)
                     }
@@ -612,7 +612,7 @@ private struct RoomPage: View {
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
             }
         }
-        .background(Palette.paper)
+        .sheetGround()
         .scrollDismissesKeyboard(.interactively)
         .onAppear { focusText = room?.focus ?? "" }
         .onDisappear {
@@ -642,7 +642,7 @@ private struct RoomPage: View {
                 Button { camera = .info } label: {
                     Color.clear.aspectRatio(1, contentMode: .fit)
                         .overlay { VStack(spacing: 6) { Image(systemName: "camera.fill").font(.mark(22, .bold)); Text(T("Foto dazu")).font(.pt(15, .bold)) }.foregroundStyle(Palette.ink) }
-                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                        .cardGround(26)
                 }
                 .buttonStyle(PressStyle())
             }
@@ -671,7 +671,7 @@ struct EveningWalk: View {
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
         }
-        .background(Palette.paper)
+        .sheetGround()
         .onAppear { model.error = nil }
         .onChange(of: picks) { _, list in
             guard !list.isEmpty else { return }
@@ -735,11 +735,11 @@ struct EveningWalk: View {
             VStack(alignment: .leading, spacing: 10) {
                 Image(systemName: symbol).font(.mark(26, .bold)).foregroundStyle(Palette.live)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(Typo.section).foregroundStyle(Palette.ink)
+                    Text(title).font(Typo.strong).foregroundStyle(Palette.ink)
                     Text(sub).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading)
                 }
             }
-            .padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .padding(18).frame(maxWidth: .infinity, alignment: .leading).cardGround(26)
         }
         .buttonStyle(PressStyle())
     }
@@ -756,7 +756,7 @@ struct EveningWalk: View {
                     Spacer(minLength: 0)
                     if let p = x.photo, shots.indices.contains(p) { Image(uiImage: shots[p]).resizable().scaledToFill().frame(width: 50, height: 50).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous)) }
                 }
-                .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .padding(14).cardGround(26)
             }
             PrimaryButton(title: T("Für morgen übernehmen"), isLoading: model.busy) {
                 Task {
@@ -819,7 +819,7 @@ struct RoomChips: View {
         .task(id: "\(site)|\(state.livePulse)") { await load() }
         .sheet(isPresented: $open, onDismiss: { Task { await load() } }) {
             ScrollView { RoomsSection(site: site).padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32) }
-                .background(Palette.paper).presentationDetents(Metrics.tall).schiftaSheet()
+                .sheetGround().presentationDetents(Metrics.tall).schiftaSheet()
         }
     }
 
@@ -862,7 +862,7 @@ struct RoomsTodayStrip: View {
                                         Text(p.site).font(Typo.small).foregroundStyle(Palette.soft)
                                     }
                                 }
-                                .padding(.leading, 9).padding(.trailing, 18).padding(.vertical, 8).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                                .padding(.leading, 9).padding(.trailing, 18).padding(.vertical, 8).cardGround(22)
                             }
                             .buttonStyle(PressStyle())
                         }
@@ -875,7 +875,7 @@ struct RoomsTodayStrip: View {
         .task(id: "\(at ?? "")|\(hide ?? "")|\(state.activeShift?.id ?? "")") { await load() }
         .sheet(item: $open, onDismiss: { Task { await load() } }) { p in
             ScrollView { RoomsSection(site: p.id).padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32) }
-                .background(Palette.paper).presentationDetents(Metrics.tall).schiftaSheet()
+                .sheetGround().presentationDetents(Metrics.tall).schiftaSheet()
         }
     }
 

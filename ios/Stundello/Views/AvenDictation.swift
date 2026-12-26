@@ -218,7 +218,7 @@ struct AvenTalkBox<Lead: View>: View {
                 .buttonStyle(PressStyle()).disabled(busy || empty)
             }
         }
-        .padding(18).background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        .padding(18).cardGround()
         .onChange(of: talk.on) { _, now in live = now; UIApplication.shared.isIdleTimerDisabled = now }
         .onChange(of: scene) { _, s in if s != .active { talk.stop() } }
         .onDisappear { talk.stop(); UIApplication.shared.isIdleTimerDisabled = false }

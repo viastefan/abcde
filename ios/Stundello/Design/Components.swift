@@ -78,16 +78,64 @@ struct Card<Content: View>: View {
         content
             .padding(.horizontal, padding).padding(.vertical, rows ? 2 : padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(tint ?? Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            .background {
+                if let tint { RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous).fill(tint) }
+                else { Color.clear.cardGround() }
+            }
             .environment(\.onCard, true)
     }
 }
 
 extension View {
     /// Papier-Grund bis unter Statusleiste und Home-Anzeige.
-    func pageBackground() -> some View {
-        background(Palette.paper.ignoresSafeArea())
+    func pageBackground() -> some View { modifier(PageGround()) }
+}
+
+/// Grund einer Seite. In einem Fenster scheint das weiße Glas des Fensters durch; nur weitergeschobene Seiten sind dort
+/// deckend, sonst lägen beim Wechsel zwei Inhalte übereinander.
+struct PageGround: ViewModifier {
+    @Environment(\.glassSheet) private var glass
+    @State private var pushed = false
+    func body(content: Content) -> some View {
+        content
+            .background { if !glass || pushed { Palette.paper.ignoresSafeArea() } }
+            .background { if glass { PushProbe { now in if now != pushed { pushed = now } }.frame(width: 0, height: 0).accessibilityHidden(true) } }
+            .modifier(ClearStack(on: glass))
             .modifier(SoftScrollEdges())
+    }
+}
+private struct ClearStack: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        if on { content.containerBackground(.clear, for: .navigation) } else { content }
+    }
+}
+/// Grund für Fenster ohne eigene Seite: im Glas-Fenster keiner, sonst das Papier.
+private struct SheetGround: ViewModifier {
+    @Environment(\.glassSheet) private var glass
+    func body(content: Content) -> some View { content.background { if !glass { Palette.paper } } }
+}
+extension View { func sheetGround() -> some View { modifier(SheetGround()) } }
+private struct GlassSheetKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// Steht die Seite in einem Glas-Fenster?
+    var glassSheet: Bool { get { self[GlassSheetKey.self] } set { self[GlassSheetKey.self] = newValue } }
+}
+
+/// Weißes Liquid Glass (Stefan, 26.12.2026, 11:15: „alle Pop-ups in diesem exakten 1:1 Liquid Glass, weiß"): was dahinter liegt,
+/// scheint nur als weicher Schleier durch, oben eine helle Lichtkante. So deckend wie im Vorbild, damit Text immer gut lesbar ist.
+struct WhiteGlass<S: InsettableShape>: View {
+    let shape: S
+    var body: some View {
+        shape.fill(.regularMaterial)
+            .overlay { shape.fill(Color(light: 0xFCFCFC, dark: 0x101828).opacity(0.84)) }
+            .overlay { shape.strokeBorder(Palette.glassEdge, lineWidth: 1) }
+    }
+}
+/// Schwebende Glas-Karte über der Seite, wie im Vorbild unten.
+extension View {
+    func glassCard(_ radius: CGFloat = 34) -> some View {
+        background { WhiteGlass(shape: RoundedRectangle(cornerRadius: radius, style: .continuous)).shadow(color: .black.opacity(0.10), radius: 22, y: 8) }
     }
 }
 
@@ -212,8 +260,8 @@ struct HeadIcon: View {
     @ObservedObject private var head = HeadState.shared
     init(_ name: String) { self.name = name }
     var body: some View {
-        // Das X in Blättern mit Griff liegt immer im Liquid-Glass-Kreis (Stefan, 26.12.2026, 10:09), alles andere erst beim Scrollen.
-        if name == "xmark" { HeadDisc(name) } else { plain }
+        // Das X in Blättern mit Griff liegt immer im Liquid-Glass-Kreis, ein Stück von der runden Ecke weg (Stefan, 26.12.2026, 10:09 und 12:00), alles andere erst beim Scrollen.
+        if name == "xmark" { HeadDisc(name).offset(x: -8) } else { plain }
     }
     private var plain: some View {
         Image(systemName: name).font(.fixed(17, .bold)).foregroundStyle(Palette.ink)
@@ -580,13 +628,14 @@ struct EmptyState: View {
     var text: String? = nil
 
     var body: some View {
-        VStack(spacing: 12) {
+        // Titel und Satz stehen als EIN Block dicht beieinander, der Satz ruhig (Stefan, 26.12.2026, 11:59, wie die Texte auf „Heute").
+        VStack(spacing: 3) {
             if let form = EmptyState.forms[symbol] {
-                DotHouse(size: 100, forms: form).padding(.bottom, 8)
+                DotHouse(size: 100, forms: form).padding(.bottom, 16)
             } else if let image = EmptyState.images[symbol] ?? RowLabel.image3D[symbol] {
-                Zeichen(name: image, size: 92).padding(.bottom, 8)
+                Zeichen(name: image, size: 64).opacity(0.75).padding(.bottom, 16)
             } else {
-                Image(systemName: symbol).font(.mark(40, .semibold)).foregroundStyle(Palette.faint)
+                Image(systemName: symbol).font(.mark(36, .regular)).foregroundStyle(Palette.faint).padding(.bottom, 14)
             }
             Text(title)
                 .font(Typo.section)
@@ -597,6 +646,7 @@ struct EmptyState: View {
                     .font(Typo.body)
                     .foregroundStyle(Palette.soft)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity)
@@ -611,10 +661,8 @@ struct SectionTitle: View {
 
     var body: some View {
         Text(text)
-            .font(Typo.section)
-            .foregroundStyle(Palette.ink)
+            .sectionHead()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -948,7 +996,7 @@ struct PageTitleText: View {
     var body: some View {
         Text(text)
             // Überall groß, auch im Fenster und neben dem Zurück-Pfeil; nur sehr lange Titel kleiner (Stefan, 16.12.2026).
-            .font(.pt(text.count <= 15 ? 28 : 22, .heavy))
+            .font(.pt(text.count <= 15 ? 27 : 22, .heavy))
             .tracking(-0.8)
             .foregroundStyle(Palette.ink)
             .lineLimit(1)
@@ -1198,12 +1246,13 @@ extension View {
         // Der Griff hat seinen eigenen Streifen: genug Luft darunter, nichts scrollt durch ihn hindurch.
         padding(.top, Metrics.gripSpace)
             .overlay(alignment: .top) {
-                LinearGradient(colors: [Palette.paper, Palette.paper.opacity(0)], startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [Palette.paper.opacity(0.8), Palette.paper.opacity(0)], startPoint: .top, endPoint: .bottom)
                     .frame(height: 8).padding(.top, Metrics.gripSpace).allowsHitTesting(false)
             }
             .overlay(alignment: .top) { SheetGrip() }
             .modifier(SheetNotice())
-            .background(Palette.paper.ignoresSafeArea())
+            .environment(\.glassSheet, true)
+            .presentationBackground { WhiteGlass(shape: RoundedRectangle(cornerRadius: Metrics.sheetRadius, style: .continuous)).ignoresSafeArea() }
             .presentationDragIndicator(.hidden)
             .presentationCornerRadius(Metrics.sheetRadius)
             .environment(\.barRoom, 0)

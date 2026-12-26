@@ -3,7 +3,7 @@ import UserNotifications
 
 /// Benachrichtigungen mit Logik (Stefan, 15.12.2026). Die App plant sie auf dem Gerät aus
 /// dem echten Stand und plant bei jeder Änderung neu:
-///  · vor der Schicht (15/30/60 Min.), mit Objekt und Adresse
+///  · vor der Schicht (10/15/30/60 Min.), mit Objekt und Adresse
 ///  · 10 Min. nach Beginn, wenn noch nicht gestartet wurde
 ///  · Pause läuft seit 45 Min.
 ///  · Schicht läuft noch 15 Min. nach geplantem Ende (ohne Plan: nach 10 Std.)
@@ -16,7 +16,7 @@ final class Reminders: NSObject, ObservableObject {
     struct Prefs: Codable, Equatable {
         var on = false
         var beforeShift = true
-        var lead = 30
+        var lead = 10
         var notStarted = true
         var longBreak = true
         var forgotten = true
@@ -34,7 +34,13 @@ final class Reminders: NSObject, ObservableObject {
 
     private override init() {
         let data = UserDefaults.standard.data(forKey: Reminders.key)
-        prefs = data.flatMap { try? JSONDecoder().decode(Prefs.self, from: $0) } ?? Prefs()
+        var kept = data.flatMap { try? JSONDecoder().decode(Prefs.self, from: $0) } ?? Prefs()
+        // Zehn Minuten vorher sind jetzt der Standard (Stefan, 26.12.2026, 11:18). Wer nie etwas umgestellt hat, zieht einmal mit.
+        if !UserDefaults.standard.bool(forKey: "schifta.erinnerungen.zehn") {
+            if kept.lead == 30 { kept.lead = 10 }
+            UserDefaults.standard.set(true, forKey: "schifta.erinnerungen.zehn")
+        }
+        prefs = kept
         super.init()
     }
 
@@ -242,14 +248,16 @@ struct PushSettingsRow: View {
         .sheet(isPresented: $open) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    (Text(T("Benachrichtigungen.")).foregroundStyle(Palette.ink) + Text(" ") + Text(T("Du entscheidest, wann sich Stundello meldet.")).foregroundStyle(Palette.soft))
-                        .font(.pt(28, .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("Benachrichtigungen")).sheetTitle()
+                        Text(T("Du entscheidest, wann sich Stundello meldet.")).font(Typo.body).foregroundStyle(Palette.soft).padding(.leading, 4)
+                    }
                     ReminderSettings()
                     PushGroups()
                 }
-                .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
+                .padding(.horizontal, 24).padding(.top, 26).padding(.bottom, 32)
             }
-            .background(Palette.paper)
+            .sheetGround()
             .presentationDetents([.medium, .fraction(0.88)]).schiftaSheet()
         }
         .task { await reminders.refreshStatus() }
@@ -261,54 +269,71 @@ struct ReminderSettings: View {
     @ObservedObject private var reminders = Reminders.shared
     @Environment(\.openURL) private var openURL
 
+    /// Neu 26.12.2026, 11:53: oben der eine Schalter für alles, darunter nach Anlass sortiert. Wie lange vorher, steht als kleine
+    /// Taste direkt in der Zeile, statt als eigene Leiste darunter.
     var body: some View {
-        Card(padding: 18) {
-            VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 0) {
                 Toggle(isOn: Binding(get: { reminders.prefs.on }, set: { v in Task { await reminders.setOn(v) } })) {
-                    HStack(spacing: 14) {
-                        Image("i3d-glocke").resizable().scaledToFit().frame(width: 34, height: 34)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(T("Benachrichtigungen auf diesem iPhone")).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                            Text(reminders.prefs.on ? T("An") : T("Aus")).font(Typo.small).foregroundStyle(Palette.soft)
-                        }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(T("Auf diesem iPhone")).font(Typo.strong).foregroundStyle(Palette.ink)
+                        Text(reminders.denied ? T("In den iPhone-Einstellungen gesperrt") : reminders.prefs.on ? T("Eingeschaltet") : T("Ausgeschaltet")).font(Typo.small).foregroundStyle(Palette.soft).contentTransition(.opacity)
                     }
                 }
-                .frame(minHeight: 48)
+                .frame(minHeight: 62)
                 if reminders.denied {
                     Button { if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) } } label: {
-                        Text(T("In den iPhone-Einstellungen erlauben")).font(Typo.strong).foregroundStyle(Palette.link)
+                        Text(T("In den iPhone-Einstellungen erlauben")).font(.pt(15, .semibold)).foregroundStyle(Palette.link)
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     }
                     .buttonStyle(PressStyle())
                 }
-                if reminders.prefs.on {
-                    row("i3d-uhr", T("Vor der Schicht"), $reminders.prefs.beforeShift)
-                    if reminders.prefs.beforeShift {
-                        Picker(T("Vor der Schicht"), selection: $reminders.prefs.lead) {
-                            ForEach([15, 30, 60], id: \.self) { Text(T("%d Min.", $0)).tag($0) }
-                        }
-                        .pickerStyle(.segmented).padding(.bottom, 8)
-                    }
-                    row("i3d-kalender", T("Schicht nicht gestartet"), $reminders.prefs.notStarted)
-                    row("i3d-sanduhr", T("Pause dauert lange"), $reminders.prefs.longBreak)
-                    row("i3d-uhr", T("Schicht läuft noch"), $reminders.prefs.forgotten)
-                    row("i3d-aufgaben", T("Offene Aufgaben um 17 Uhr"), $reminders.prefs.tasks)
-                }
             }
-            .tint(Palette.switchOn)
+            .padding(.horizontal, 18).padding(.bottom, reminders.denied ? 6 : 0).cardGround(24)
+            if reminders.prefs.on {
+                Text(T("Schicht")).sectionHead().padding(.leading, 4).padding(.top, 14)
+                VStack(spacing: 0) {
+                    row("bell", T("Bevor sie beginnt"), $reminders.prefs.beforeShift) {
+                        if reminders.prefs.beforeShift {
+                            Menu {
+                                Picker(T("Vor der Schicht"), selection: $reminders.prefs.lead) {
+                                    ForEach([10, 15, 30, 60], id: \.self) { Text(T("%d Min. vorher", $0)).tag($0) }
+                                }
+                            } label: {
+                                HStack(spacing: 5) {
+                                    Text(T("%d Min.", reminders.prefs.lead)).font(.pt(15, .semibold)).monospacedDigit()
+                                    Image(systemName: "chevron.up.chevron.down").font(.mark(10, .bold))
+                                }
+                                .foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 12).frame(height: 34).background(Palette.smallKey, in: Capsule())
+                            }
+                            .transition(.opacity)
+                        }
+                    }
+                    row("play.circle", T("Noch nicht gestartet"), $reminders.prefs.notStarted)
+                    row("cup.and.saucer", T("Pause dauert lange"), $reminders.prefs.longBreak)
+                    row("clock", T("Läuft länger als geplant"), $reminders.prefs.forgotten)
+                }
+                .padding(.vertical, 4).cardGround(24)
+                Text(T("Aufgaben")).sectionHead().padding(.leading, 4).padding(.top, 14)
+                VStack(spacing: 0) { row("checklist", T("Offene um 17 Uhr"), $reminders.prefs.tasks) }
+                    .padding(.vertical, 4).cardGround(24)
+            }
         }
+        .tint(Palette.switchOn)
         .animation(.schifta, value: reminders.prefs)
         .onChange(of: reminders.prefs) { _, _ in Haptics.select() }
         .task { await reminders.refreshStatus() }
     }
 
-    private func row(_ icon: String, _ title: String, _ value: Binding<Bool>) -> some View {
-        Toggle(isOn: value) {
-            HStack(spacing: 14) {
-                Image(icon).resizable().scaledToFit().frame(width: 30, height: 30).frame(width: 34)
-                Text(title).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(2)
-            }
+    private func row(_ symbol: String, _ title: String, _ value: Binding<Bool>) -> some View { row(symbol, title, value) { EmptyView() } }
+    private func row<Extra: View>(_ symbol: String, _ title: String, _ value: Binding<Bool>, @ViewBuilder _ extra: () -> Extra) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol).font(.mark(17, .medium)).foregroundStyle(value.wrappedValue ? Palette.ink : Palette.faint).frame(width: 26)
+            Text(title).font(.pt(17, .medium)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+            Spacer(minLength: 4)
+            extra()
+            Toggle(title, isOn: value).labelsHidden()
         }
-        .frame(minHeight: 52)
+        .padding(.horizontal, 18).frame(minHeight: 54)
     }
 }

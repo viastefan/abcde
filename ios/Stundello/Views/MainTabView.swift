@@ -184,16 +184,22 @@ struct FlatTabBar: View {
     }
 
     @EnvironmentObject private var state: AppState
-    @Namespace private var glass
     @ObservedObject private var bar = BarState.shared
     let items: [Item]
+    /// Wo der Finger gerade ist und welches Zeichen darunter liegt. Der Reiter selbst wechselt erst beim Loslassen: vorher baute
+    /// jede Zwischenstation ihre ganze Seite auf, und das Wischen ruckelte (Stefan, 26.12.2026, 12:07).
+    @State private var finger: CGFloat?
+    @State private var hover: Int?
 
     var body: some View {
         let compact = bar.compact
+        let wide: CGFloat = compact ? 52 : 58, high: CGFloat = compact ? 38 : 44, step = wide + 4
+        let at = hover ?? items.firstIndex { $0.id == state.selectedTab } ?? 0
+        let x = finger.map { min(max($0 - wide / 2, 0), step * CGFloat(items.count - 1)) } ?? step * CGFloat(at)
         // Schmaler und mittig, wie bei Claude (Stefan, 25.12.2026, 17:49): die Zeichen stehen enger beieinander und sind einen Hauch kleiner.
         HStack(spacing: 4) {
-            ForEach(items) { item in
-                let on = state.selectedTab == item.id
+            ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
+                let on = at == i
                 Button {
                     bar.compact = false
                     state.selectedTab = item.id
@@ -215,8 +221,7 @@ struct FlatTabBar: View {
                             }
                         }
                         .foregroundStyle(on ? Palette.ink : Palette.soft)
-                        .frame(width: compact ? 52 : 58, height: compact ? 38 : 44)
-                        .background { if on { TabGlass().matchedGeometryEffect(id: "wahl", in: glass) } }
+                        .frame(width: wide, height: high)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle())
@@ -224,14 +229,27 @@ struct FlatTabBar: View {
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
-        // Mit dem Finger über die Leiste wischen wechselt den Reiter, die Glas-Kapsel gleitet mit (Stefan, 26.12.2026, 07:45).
+        // EINE Glas-Kapsel hinter den Zeichen: sie hängt am Finger und gleitet beim Loslassen auf das nächste Zeichen.
+        .background(alignment: .leading) {
+            TabGlass().frame(width: wide, height: high)
+                .scaleEffect(finger == nil ? 1 : 1.1)
+                .offset(x: x)
+                .animation(finger == nil ? .spring(response: 0.36, dampingFraction: 0.78) : .interactiveSpring(response: 0.16, dampingFraction: 0.9), value: x)
+                .animation(.spring(response: 0.3, dampingFraction: 0.7), value: finger == nil)
+                .allowsHitTesting(false)
+        }
         .coordinateSpace(name: "leiste")
-        .simultaneousGesture(DragGesture(minimumDistance: 10, coordinateSpace: .named("leiste")).onChanged { v in
-            let step: CGFloat = (compact ? 52 : 58) + 4
-            let i = min(max(Int(v.location.x / step), 0), items.count - 1)
-            if items.indices.contains(i), state.selectedTab != items[i].id { bar.compact = false; state.selectedTab = items[i].id }
-        })
-        .animation(.snappy(duration: 0.28), value: state.selectedTab)
+        .simultaneousGesture(DragGesture(minimumDistance: 8, coordinateSpace: .named("leiste"))
+            .onChanged { v in
+                finger = v.location.x
+                let i = min(max(Int(v.location.x / step), 0), items.count - 1)
+                if i != at { Haptics.select(); hover = i }
+            }
+            .onEnded { v in
+                let i = min(max(Int(v.location.x / step), 0), items.count - 1)
+                finger = nil; hover = nil
+                if items.indices.contains(i), state.selectedTab != items[i].id { bar.compact = false; state.selectedTab = items[i].id }
+            })
         .animation(.snappy(duration: 0.28), value: items.map(\.badge))
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 10)
@@ -256,7 +274,6 @@ struct FlatTabBar: View {
             .allowsHitTesting(false)
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.86), value: compact)
-        .animation(.spring(response: 0.28, dampingFraction: 0.8), value: state.selectedTab)
     }
 }
 
@@ -334,11 +351,16 @@ struct InboxBell: View {
 }
 
 
-/// Die Kapsel hinter dem gewählten Reiter.
+/// Die Kapsel hinter dem gewählten Reiter: nur Liquid Glass, kein Grau (Stefan, 26.12.2026, 12:07).
 private struct TabGlass: View {
     var body: some View {
-        // Glas-Anmutung ohne den weichen Systemschatten, der wie ein Fleck wirkte (Stefan, 26.12.2026, 08:01).
-        Capsule().fill(.ultraThinMaterial)
-            .overlay(Capsule().fill(LinearGradient(colors: [Palette.ink.opacity(0.05), Palette.ink.opacity(0.09)], startPoint: .top, endPoint: .bottom)))
+        if #available(iOS 26.0, *) {
+            Color.clear.glassEffect(.regular, in: .capsule)
+        } else {
+            Capsule().fill(.regularMaterial)
+                .overlay { Capsule().fill(Color.white.opacity(0.28)) }
+                .overlay { Capsule().strokeBorder(Palette.glassEdge, lineWidth: 1) }
+                .shadow(color: .black.opacity(0.06), radius: 6, y: 2)
+        }
     }
 }

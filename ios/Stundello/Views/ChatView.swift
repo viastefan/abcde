@@ -284,8 +284,8 @@ struct ChatThreadView: View {
 
     /// Unten steht das Feld, vor der ersten Nachricht die Chat-Regeln, bei Blockierten der Weg zurück.
     @ViewBuilder private var foot: some View {
-        if blocked { ChatBlockedBar(person: person).padding(.horizontal, Metrics.pagePadding).padding(.vertical, 10).background(Palette.paper) }
-        else if !safety.rules { ChatRulesCard().padding(.horizontal, Metrics.pagePadding).padding(.vertical, 10).background(Palette.paper) }
+        if blocked { ChatBlockedBar(person: person).padding(.horizontal, Metrics.pagePadding).padding(.vertical, 10).sheetGround() }
+        else if !safety.rules { ChatRulesCard().padding(.horizontal, Metrics.pagePadding).padding(.vertical, 10).sheetGround() }
         else { composer }
     }
 

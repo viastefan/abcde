@@ -226,13 +226,11 @@ struct SettingsView: View {
                 .layoutPriority(1)
                 Spacer(minLength: 0)
                 Avatar(name: who, size: 92, email: mail, ring: false)
-                    .overlay(Circle().strokeBorder(.white.opacity(0.9), lineWidth: 3))
-                    .shadow(color: Color(hex: 0x0A132A).opacity(0.35), radius: 10, y: 6)
             }
             .multilineTextAlignment(.leading)
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)) }
+            .background { TileGlow().clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)) }
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
@@ -421,7 +419,7 @@ struct SettingsView: View {
                 #if DEBUG
                 // Nur in der Entwickler-Fassung: jeden Zustand der Heute-Karte ansehen (Views/Szenen.swift).
                 NavigationLink { SzenenListe() } label: {
-                    RowLabel(symbol: "rectangle.stack.fill", title: "Zustände von Heute", showsChevron: true).padding(.horizontal, 12)
+                    RowLabel(symbol: "rectangle.stack", title: "Zustände von Heute", showsChevron: true).padding(.horizontal, 12)
                 }
                 #endif
                 Link(destination: AppConfig.privacyURL) {

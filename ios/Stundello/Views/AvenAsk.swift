@@ -251,7 +251,7 @@ struct AvenAskSheet: View {
                             Spacer(minLength: 0)
                         }
                         .padding(.horizontal, 16).padding(.vertical, 8).frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .modifier(GlassSurface(shape: RoundedRectangle(cornerRadius: 22, style: .continuous), tint: Palette.action.opacity(0.16)))
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -268,7 +268,7 @@ struct AvenAskSheet: View {
                             Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                         }
                         .padding(.horizontal, 16).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .modifier(GlassSurface(shape: RoundedRectangle(cornerRadius: 22, style: .continuous), tint: Palette.action.opacity(0.16)))
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -285,7 +285,7 @@ struct AvenAskSheet: View {
                     Button { send(idea.text) } label: {
                         Text(idea.text).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
                             .padding(.horizontal, 16).frame(minHeight: 42)
-                            .modifier(GlassSurface(shape: Capsule()))
+                            .modifier(GlassSurface(shape: Capsule(), tint: Palette.action.opacity(0.2)))
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -328,7 +328,7 @@ struct AvenAskSheet: View {
             }
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .cardGround(30)
         .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
@@ -392,7 +392,7 @@ struct AvenAskSheet: View {
                 }
             }
             .padding(6)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .modifier(GlassSurface(shape: RoundedRectangle(cornerRadius: 27, style: .continuous)))
         }
         .padding(.horizontal, Metrics.pagePadding).padding(.top, 14).padding(.bottom, 8)
         .background {
@@ -753,10 +753,12 @@ struct ShimmerText: View {
 }
 
 /// Liquid Glass ab iOS 26, davor feines Material.
-private struct GlassSurface<S: Shape>: ViewModifier {
+/// Eingabe und Vorschläge sind dasselbe Glas (Stefan, 26.12.2026, 11:09); die Vorschläge tragen zusätzlich einen Hauch Farbe.
+struct GlassSurface<S: Shape>: ViewModifier {
     let shape: S
+    var tint: Color? = nil
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) { content.glassEffect(.regular, in: shape) }
+        if #available(iOS 26.0, *) { content.glassEffect(tint.map { .regular.tint($0) } ?? .regular, in: shape) }
         else { content.background(.ultraThinMaterial, in: shape).overlay(shape.stroke(Palette.ink.opacity(0.08), lineWidth: 1)) }
     }
 }

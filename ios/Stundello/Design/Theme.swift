@@ -51,28 +51,30 @@ enum Palette {
     /// ganz helles Sandgrau, die Karten darauf sind weiß. So sieht man jede Karte, ohne dass der Sand stark wird.
     // Dunkel (Stefan, 26.12.2026, 06:55: „komplett dunkler, Blätter aber heller, damit man sie sieht"): fast schwarzes
     // Marine als Grund, Blätter eine Stufe heller.
-    static let paper = Color(light: 0xF7F4EE, lightSheet: 0xFFFFFF, dark: 0x03060E, darkSheet: 0x101828)
-    /// Das Creme der Seiten auch in einem Fenster, für die Anmeldung (Stefan, 26.12.2026, 10:45).
-    static let page = Color(light: 0xF7F4EE, lightSheet: 0xF7F4EE, dark: 0x03060E, darkSheet: 0x101828)
+    /// 26.12.2026, 11:16 (Stefan: „unseren Lightmode komplett überarbeiten, wie bei Cursor 1:1"): aus dem Vorbild gemessen.
+    /// Neutraler Grund F7F7F7, weiße Karten mit Haarlinie EDEDED, Schrift 141414, Nebentext 6F6F6F. Kein Sand, kein Creme mehr.
+    static let paper = Color(light: 0xF7F7F7, lightSheet: 0xFFFFFF, dark: 0x03060E, darkSheet: 0x101828)
+    /// Der Grund der Seiten auch in einem Fenster, für die Anmeldung.
+    static let page = Color(light: 0xF7F7F7, lightSheet: 0xF7F7F7, dark: 0x03060E, darkSheet: 0x101828)
     /// Helles Mint des Neustart-Schilds (erst Limette, die war zu giftig), die zweite Akzentfarbe der Website (`--akz2`, Stefan 25.12.2026). Sparsam: Schilder wie „Ultra", sonst nirgends.
     static let lime = Color(hex: 0x5D7A98)
     /// Schrift auf Limette.
     static let limeInk = Color(hex: 0xFFFFFF)
     /// Karten und Blasen.
-    static let surface = Color(light: 0xFFFFFF, lightSheet: 0xF7F4EE, dark: 0x121B2E, darkSheet: 0x1E2940)
+    static let surface = Color(light: 0xFFFFFF, lightSheet: 0xF5F5F5, dark: 0x121B2E, darkSheet: 0x1E2940)
     /// Liegt auf einer Karte: gewählte Schiene, Kachel in der Karte.
     static let lift = Color(light: 0xFFFFFF, lightSheet: 0xFFFFFF, dark: 0x1C2742, darkSheet: 0x29354F)
     /// Ruhige Zweitfläche: Felder, Kapseln, Nebentasten.
-    static let fill = Color(light: 0xF1EEE8, lightSheet: 0xF1EEE8, dark: 0x18223A, darkSheet: 0x25304A)
+    static let fill = Color(light: 0xF2F2F2, lightSheet: 0xF0F0F0, dark: 0x18223A, darkSheet: 0x25304A)
     /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).
-    static let ink = Color(light: 0x0A132A, dark: 0xF1F3F8)
+    static let ink = Color(light: 0x141414, dark: 0xF1F3F8)
     // Dezenteres, helleres Grau (Stefan, 15.12.2026).
-    static let soft = Color(light: 0x56607D, dark: 0xB3BACC)
-    static let faint = Color(light: 0x858C9E, dark: 0x8A91A6)
+    static let soft = Color(light: 0x666666, dark: 0xB3BACC)
+    static let faint = Color(light: 0x8A8A8A, dark: 0x8A91A6)
     /// Stundello-Blau; im Dunkeln die Kornblume, damit Text lesbar bleibt.
-    static let primary = Color(light: 0x0A132A, dark: 0xF1F3F8)
+    static let primary = Color(light: 0x141414, dark: 0xF1F3F8)
     /// Kornblume als Fläche.
-    static let field = Color(light: 0xF3F0EA, lightSheet: 0xF3F0EA, dark: 0x161F35, darkSheet: 0x232E47)
+    static let field = Color(light: 0xF2F2F2, lightSheet: 0xF0F0F0, dark: 0x161F35, darkSheet: 0x232E47)
     /// Leise blaue Tönung (eigene Chat-Blase, gewählte Kapsel).
     static var fieldSoft: Color { Color(light: Accent.now.bubbleLight, dark: Accent.now.bubbleDark) }
     /// Die Farbe der App, wählbar in „Mehr" (Accent.swift): läuft, im Einsatz, erledigt.
@@ -104,7 +106,7 @@ enum Palette {
     /// Schicht ohne Objekt: fast schwarz statt orange (Stefan, 16.12.2026). Objekte behalten ihre eigene Farbe.
     static var noSite: Color { plain ? Color(hex: 0x2C4A6E) : Color(hex: Accent.now.light) }
     /// „Keine Schicht geplant": hell weiß, dunkel dunkel.
-    static let quietCard = Color(light: 0xFBF8F3, dark: 0x0C1731)
+    static let quietCard = Color(light: 0xFAFAFA, dark: 0x0C1731)
     /// Große Karten mit weißer Schrift.
     static var hero: LinearGradient { Accent.now.gradient }
     /// Wartet, ungelesen: Blau. Gelb gibt es nur noch als Licht in den Fenstern der Objekte (Stefan, 16.12.2026).
@@ -112,14 +114,49 @@ enum Palette {
     /// Dezente Tönungen für Karten (15.12.2026, mehr Farbe): Kupfer-Creme für Schicht und Live,
     /// Sand-Gelb für Aufgaben, kühles Stein-Blau für Team und Plan, Salbei für Erledigtes.
     static var tintCopper: Color { Color(light: Accent.now.tintLight, dark: Accent.now.tintDark) }
-    static let tintSand = Color(light: 0xFBF8F3, dark: 0x0C1731)
-    static let tintStone = Color(light: 0xF4EEE3, dark: 0x101A33)
-    static let tintSage = Color(light: 0xF4EEE3, dark: 0x101A33)
+    static let tintSand = Color(light: 0xFAFAFA, dark: 0x0C1731)
+    static let tintStone = Color(light: 0xF2F2F2, dark: 0x101A33)
+    static let tintSage = Color(light: 0xF2F2F2, dark: 0x101A33)
     /// Löschen und Fehler.
     static let danger = Color(light: 0xC62020, dark: 0xF28B82)
     /// Start-Taste: hell Stundello-Blau (nie schwarz), dunkel hell.
     static let startKey = Color(hex: 0x5D7A98)
     static let startGlyph = Color(hex: 0xFFFFFF)
+}
+
+extension Palette {
+    /// Haarlinie um weiße Karten auf dem hellen Grund, aus dem Vorbild gemessen. Im Dunkeln und in Fenstern gibt es sie nicht.
+    static let edge = Color(uiColor: UIColor { t in
+        t.userInterfaceStyle == .dark || t.userInterfaceLevel == .elevated ? .clear : UIColor(hex: 0xEBEBEB)
+    })
+    /// Lichtkante der Glas-Fenster.
+    static let glassEdge = Color(uiColor: UIColor { t in UIColor.white.withAlphaComponent(t.userInterfaceStyle == .dark ? 0.12 : 0.95) })
+}
+
+/// Farben der Schnellzugriff-Zeichen (Stefan, 26.12.2026, 11:15, wie im Vorbild): ein farbiger Strich je Kachel, gedeckt.
+/// Sonst nirgends: die übrigen Zeichen bleiben in Tinte.
+enum Spark {
+    static let orange = Color(light: 0xD9622B, dark: 0xE08A5E), amber = Color(light: 0xC58A2B, dark: 0xD9AE66)
+    static let blue = Color(light: 0x3F7EE7, dark: 0x7FA9EE), pink = Color(light: 0xCB3E8B, dark: 0xDC7FB0)
+    static let violet = Color(light: 0x7A63D1, dark: 0xA594E3), teal = Color(light: 0x2C8C99, dark: 0x6BB8C2), slate = Color(light: 0x5D7A98, dark: 0x9DB4CC)
+}
+
+extension View {
+    /// Weiße Karte mit Haarlinie: der eine Kartengrund der App.
+    func cardGround(_ radius: CGFloat = Metrics.cardRadius) -> some View {
+        background {
+            RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Palette.surface)
+                .overlay { RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Palette.edge, lineWidth: 1) }
+        }
+    }
+    /// Titel in einem Fenster (Stefan, 26.12.2026, 12:00: „Header minimal weiter rechts und minimal kleiner, überall").
+    func sheetTitle() -> some View {
+        font(.pt(25, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).padding(.leading, 4).accessibilityAddTraits(.isHeader)
+    }
+    /// Überschrift über einem Abschnitt: klein, grau, ruhig.
+    func sectionHead() -> some View {
+        font(Typo.heading).tracking(-0.2).foregroundStyle(Palette.soft).accessibilityAddTraits(.isHeader)
+    }
 }
 
 /// Schrift: Systemschrift, nie dünn, nie unter 14 Punkt, folgt der
@@ -130,8 +167,10 @@ enum Typo {
     static var largeTitle: Font { .pt(34, .heavy) }
     /// 22: Überschrift einer Seite oder Karte.
     static var title: Font { .pt(22, .heavy) }
-    /// 20: Abschnitt.
+    /// 20: Titel in einer Karte.
     static var section: Font { .pt(20, .bold) }
+    /// 17: Überschrift über einem Abschnitt, klein, grau, nicht fett (Stefan, 26.12.2026, 11:15 und 12:14, wie bei Cursor). Immer über `.sectionHead()`.
+    static var heading: Font { .pt(17, .medium) }
     /// 17: Text.
     static var body: Font { .pt(17, .medium) }
     /// 17: betonter Text, Tasten.
@@ -157,7 +196,7 @@ extension Font {
     }
     /// Eine Schriftskala für die ganze App (Stefan, 26.12.2026, 08:09: „riesiges Problem mit der Font-Vereinheitlichung").
     /// Vorher gab es 27 Größen und 51 Mischungen. Jetzt landet jede Angabe auf einer dieser Stufen:
-    /// 14 Nebenzeile, 15 Eintrag, 17 Text und Taste, 20 Abschnitt, 21 Kartentitel, 26 Seitentitel, 31 Begrüßung (Stefan, 26.12.2026, 10:48: „alle großen Header minimal kleiner"). Ab 37 nur große Zahlen.
+    /// 14 Nebenzeile, 15 Eintrag, 17 Text und Taste, 20 Abschnitt, 21 Kartentitel, 25 Seitentitel, 29 Begrüßung (Stefan, 26.12.2026, 11:56: „alle Überschriften oben dezent kleiner"). Ab 37 nur große Zahlen.
     private static func even(_ size: CGFloat) -> CGFloat {
         switch size {
         case ..<14.9: return 14
@@ -165,8 +204,8 @@ extension Font {
         case ..<18.9: return 17
         case ..<21.9: return 20
         case ..<25.9: return 21
-        case ..<30.9: return 26
-        case ..<36.9: return 31
+        case ..<30.9: return 25
+        case ..<36.9: return 29
         default: return size
         }
     }
@@ -213,11 +252,13 @@ extension Font {
     /// ohne die Einstellung ruhig bei medium. Einträge und Text folgen, damit der Abstand zu den Titeln bleibt.
     private static func calm(_ weight: Font.Weight) -> UIFont.Weight {
         switch weight {
-        case .black: return UIFont.Weight(rawValue: 0.26)
-        case .heavy: return UIFont.Weight(rawValue: 0.21)
-        case .bold: return UIFont.Weight(rawValue: 0.18)
-        case .semibold: return UIFont.Weight(rawValue: 0.15)
-        case .medium: return UIFont.Weight(rawValue: 0.08)
+        case .black: return UIFont.Weight(rawValue: 0.30)
+        // 26.12.2026, 11:17 (Stefan: „exakt so dick wie bei Cursor"): Strich zu Höhe im Vorbild 0,20 bei Titeln und 0,17 bei Einträgen,
+        // beides mit „Fetter Text". Titel also einen Hauch kräftiger, Einträge und Text leichter, so stehen die Titel wieder klar vorn.
+        case .heavy: return UIFont.Weight(rawValue: 0.25)
+        case .bold: return UIFont.Weight(rawValue: 0.20)
+        case .semibold: return UIFont.Weight(rawValue: 0.12)
+        case .medium: return UIFont.Weight(rawValue: 0.06)
         case .light: return .light
         case .thin: return .thin
         case .ultraLight: return .ultraLight
@@ -239,7 +280,7 @@ enum Metrics {
     /// Abstand zwischen den Abschnitten auf „Heute", überall derselbe (Stefan, 15.12.2026).
     static let sectionGap: CGFloat = 40
     /// Abstand von der Abschnitts-Überschrift zum Inhalt.
-    static let headingGap: CGFloat = 16
+    static let headingGap: CGFloat = 12
 }
 
 /// Bewegung wie im Web: `cubic-bezier(.32,.72,0,1)`.

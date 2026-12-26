@@ -34,7 +34,7 @@ struct OwnCompanySheet: View {
                         Text(T("Tippe %@ ein, wenn du sicher bist.", word)).font(Typo.strong).foregroundStyle(Palette.danger)
                         TextField(word, text: $typed).textInputAutocapitalization(.characters).autocorrectionDisabled().fieldStyle()
                     }
-                    .padding(20).background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                    .padding(20).cardGround()
                     .transition(.opacity)
                 }
             }

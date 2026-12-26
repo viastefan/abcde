@@ -124,25 +124,27 @@ struct PushGroups: View {
     @ObservedObject private var push = Push.shared
     var body: some View {
         if push.ready {
-            Card(padding: 18) {
-                VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("Aus dem Betrieb")).sectionHead().padding(.leading, 4).padding(.top, 14)
+                VStack(spacing: 0) {
                     ForEach(Push.groups) { g in
                         row(g.icon, g.title, Binding(get: { push.isOn(g) }, set: { push.set(g, $0) }))
                     }
                     row("i3d-sanduhr", T("Nachts still, 22 bis 6 Uhr"), Binding(get: { push.prefs.quiet }, set: { push.setQuiet($0) }))
                 }
-                .tint(Palette.switchOn)
+                .padding(.vertical, 4).cardGround(24)
             }
+            .tint(Palette.switchOn)
         }
     }
 
     private func row(_ icon: String, _ title: String, _ value: Binding<Bool>) -> some View {
         Toggle(isOn: value) {
-            HStack(spacing: 14) {
-                Image(icon).resizable().scaledToFit().frame(width: 30, height: 30).frame(width: 34)
-                Text(title).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(2)
+            HStack(spacing: 12) {
+                Image(icon).renderingMode(.template).resizable().scaledToFit().frame(width: 21, height: 21).foregroundStyle(value.wrappedValue ? Palette.ink : Palette.faint).frame(width: 26)
+                Text(title).font(.pt(17, .medium)).foregroundStyle(Palette.ink).lineLimit(2)
             }
         }
-        .frame(minHeight: 52)
+        .padding(.horizontal, 18).frame(minHeight: 54)
     }
 }

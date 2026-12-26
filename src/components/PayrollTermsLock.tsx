@@ -46,7 +46,7 @@ export default function PayrollTermsLock({ month, members }: { month: string; me
           const data = await res.json();
           const list = (data.terms || []) as Terms[];
           const current = [...list].sort((a, b) => (a.validFrom < b.validFrom ? 1 : -1))[0];
-          out[m.email] = current || { validFrom: `${month}-01`, weeklyTarget: {}, vacationDays: 30 };
+          out[m.email] = current || { validFrom: `${month}-01`, weeklyTarget: {}, vacationDays: 20 };
         }
       }
       if (!cancelled) setTerms(out);

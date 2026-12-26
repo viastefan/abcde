@@ -53,7 +53,7 @@ struct MarketPostSheet: View {
         if let p = placeName { f.append(.init(id: "siteName", icon: "mappin", text: p)) }
         if let d = Fmt.date(fromDayKey: have.words("date")) { f.append(.init(id: "date", icon: "calendar", text: Fmt.dayShort(d))) }
         if let a = have.words("startTime") { f.append(.init(id: have.words("endTime") == nil ? "startTime" : "endTime", icon: "clock", text: have.words("endTime").map { a + " – " + $0 } ?? T("ab %@", a))) }
-        if let k = have.words("kind") { f.append(.init(id: "kind", icon: "sparkles", text: MarketKind.name(k))) }
+        if let k = have.words("kind") { f.append(.init(id: "kind", icon: "bubbles.and.sparkles", text: MarketKind.name(k))) }
         if have["spots"] != nil { f.append(.init(id: "spots", icon: "person.2", text: spots == 1 ? T("1 Person") : T("%d Personen", spots))) }
         if amount > 0 { f.append(.init(id: "amount", icon: "eurosign", text: MarketKind.eur(amount) + " " + (fixed ? T("fest") : T("je Std.")))) }
         return f
@@ -189,7 +189,7 @@ struct MarketPostSheet: View {
                 .buttonStyle(PressStyle()).disabled(thinking)
                 .accessibilityLabel(!said.isEmpty ? T("Senden") : T("Mit Nello sprechen"))
             }
-            .padding(6).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .padding(6).cardGround(28)
             if let p = talk.problem { Text(p).font(.pt(14, .medium)).foregroundStyle(Palette.danger).padding(.horizontal, 8) }
         }
     }
@@ -248,7 +248,7 @@ struct MarketPostSheet: View {
             Text(T("Wir vergeben an ein selbstständiges Unternehmen, geben nur das Ergebnis vor und zahlen die Rechnung direkt.")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 6)
         }
         .padding(8).padding(.bottom, 8)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .cardGround(34)
     }
 
     // MARK: Gespräch

@@ -18,7 +18,7 @@ struct FormSheet<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                Text(title).font(Typo.largeTitle).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+                Text(title).sheetTitle()
                 content
                 if let error {
                     Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger)
@@ -37,7 +37,7 @@ struct FormSheet<Content: View>: View {
             BigButton(title: button, busy: busy, go: go).disabled(!ready)
                 .padding(.horizontal, 24).padding(.top, 14).padding(.bottom, 12)
                 .background {
-                    LinearGradient(stops: [.init(color: Palette.paper.opacity(0), location: 0), .init(color: Palette.paper, location: 0.28)], startPoint: .top, endPoint: .bottom)
+                    LinearGradient(stops: [.init(color: Palette.paper.opacity(0), location: 0), .init(color: Palette.paper.opacity(0.92), location: 0.28)], startPoint: .top, endPoint: .bottom)
                         .ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
                 }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -56,7 +56,7 @@ struct FormHero: View {
         TextField(hint, text: $text, prompt: Text(hint).foregroundStyle(Palette.faint), axis: .vertical)
             .font(.pt(24, .bold)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1...8)
             .padding(.horizontal, 22).padding(.vertical, 22)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            .cardGround()
     }
 }
 
@@ -65,7 +65,7 @@ struct FormCard<Content: View>: View {
     var body: some View {
         VStack(spacing: 0) { content }
             .padding(.vertical, 8)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            .cardGround()
     }
 }
 

@@ -80,7 +80,7 @@ struct LiveWhereSection: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .cardGround(22)
     }
 
     /// Hinweis in 10 % Rot, wie alle Fehlermeldungen.

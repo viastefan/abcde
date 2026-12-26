@@ -73,8 +73,8 @@ struct HomeObjectsSection: View {
 
     private func header(count: Int) -> some View {
         HStack {
-            Text(T("Objekte")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
-            Text("\(count)").font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.faint)
+            Text(T("Objekte")).sectionHead()
+            Text("\(count)").font(Typo.heading).monospacedDigit().foregroundStyle(Palette.faint)
             Spacer()
         }
     }
@@ -252,7 +252,7 @@ struct ObjectCardView: View {
             .padding(18)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
+        .cardGround().environment(\.onCard, true)
         .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
     }
 
@@ -376,7 +376,6 @@ struct ShiftMapPreview: View {
                     .padding(8)
                     .accessibilityLabel(T("Karte vergrößern"))
                 }
-                .overlay(alignment: .bottomTrailing) { if let onRoute { routeKey(onRoute).padding(.trailing, 8).padding(.bottom, 4) } }
                 // Wie weit es ist, steht auf der Karte selbst.
                 .overlay(alignment: .topLeading) {
                     if let dist = distance {
@@ -388,8 +387,8 @@ struct ShiftMapPreview: View {
                             .transition(.opacity)
                     }
                 }
-            // Der Ort klein, daneben „Ort ändern", alles in einer Zeile unter der Karte (Stefan, 26.12.2026, 11:04).
-            if line != nil || onPlace != nil {
+            // Die Adresse klein, daneben die Route, alles in einer Zeile unter der Karte (Stefan, 26.12.2026, 11:21).
+            if line != nil || onRoute != nil || onPlace != nil {
                 HStack(spacing: 10) {
                     if let line {
                         HStack(spacing: 6) {
@@ -399,6 +398,7 @@ struct ShiftMapPreview: View {
                         .foregroundStyle(Palette.soft)
                     }
                     Spacer(minLength: 0)
+                    if let onRoute { routeKey(onRoute) }
                     if let onPlace {
                         Button { Haptics.tap(); onPlace() } label: {
                             Text(T("Ort ändern")).font(.pt(14, .bold)).foregroundStyle(Palette.link).lineLimit(1).fixedSize()

@@ -48,9 +48,13 @@ private struct AbsencesList: Decodable { var absences: [AbsenceEntry]? }
 /// eigenen Plan. Abwesenheiten stehen mit drin.
 struct CalendarNativeView: View {
     @EnvironmentObject private var state: AppState
-    enum Mode: Int { case day, week, month }
+    enum Mode: Int, CaseIterable {
+        case list, day, week, month
+        var title: String { switch self { case .list: return T("Liste"); case .day: return T("Tag"); case .week: return T("Woche"); case .month: return T("Monat") } }
+        var symbol: String { switch self { case .list: return "list.bullet"; case .day: return "calendar.day.timeline.left"; case .week: return "calendar"; case .month: return "square.grid.3x3" } }
+    }
 
-    @State private var mode: Mode = .month
+    @Binding var mode: Mode
     /// Richtung des letzten Wechsels: von dort schiebt sich der neue Monat herein.
     @State private var ahead = true
     @State private var selected = Date()
@@ -126,6 +130,7 @@ struct CalendarNativeView: View {
             let d = weekDays
             return "\(Fmt.date(d.first ?? selected).prefix(5)) – \(Fmt.date(d.last ?? selected).prefix(5))"
         case .day: return Fmt.dayLong(selected)
+        case .list: return T("Meine Einsätze")
         }
     }
 
@@ -135,11 +140,11 @@ struct CalendarNativeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
-                modePicker
-                if isLead { personFilter }
+                // Bei einer einzigen Person gibt es nichts zu filtern.
+                if isLead, members.count > 1 { personFilter }
                 VStack(alignment: .leading, spacing: 18) {
                     switch mode {
-                    case .month: monthGrid.swipeStep(step); daySection(selected)
+                    case .month, .list: monthGrid.swipeStep(step); daySection(selected)
                     case .week: weekStrip; weekList
                     case .day: weekStrip; dayPage.swipeStep(step)
                     }
@@ -148,7 +153,7 @@ struct CalendarNativeView: View {
             }
             .animation(.soft, value: mode)
             .padding(.horizontal, Metrics.pagePadding)
-            .padding(.top, 20)
+            .padding(.top, 8)
             .padding(.bottom, 120)
         }
         .avenPullAtEnd(state.lens != .client)
@@ -177,36 +182,28 @@ struct CalendarNativeView: View {
     private var anchor: Date { mode == .month ? monthStart : (cal.date(from: cal.dateComponents([.year, .month], from: weekDays.first ?? selected)) ?? monthStart) }
     private var windowKey: String { Fmt.dayKey(anchor) }
 
+    /// EIN Kopf statt zweier Umschalter (Stefan, 26.12.2026, 12:10: „ultra modern neu, ohne zwei Tabs extra"): der Zeitraum selbst
+    /// ist die Taste für die Ansicht, rechts blättert eine einzige Kapsel. Gewischt wird weiterhin direkt im Plan.
     private var header: some View {
-        HStack(spacing: 8) {
-            Text(headline).font(.pt(28, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
-                .lineLimit(1).minimumScaleFactor(0.6).contentTransition(.opacity)
-            Spacer(minLength: 6)
-            controls
-        }
-    }
-
-    @ViewBuilder
-    private var controls: some View {
-        Group {
-            roundButton("chevron.left") { step(-1) }
-            Button { withAnimation(.schifta) { selected = Date(); lead = key(monday(Date())) } } label: {
-                Text(T("Heute")).font(Typo.strong).foregroundStyle(Palette.ink)
-                    .padding(.horizontal, 14).frame(height: 40).background(Palette.fill, in: Capsule())
+        PlanHead(text: headline, mode: $mode) {
+            HStack(spacing: 0) {
+                turn("chevron.left", T("Zurück")) { step(-1) }
+                Button { Haptics.tap(); withAnimation(.schifta) { selected = Date(); lead = key(monday(Date())) } } label: {
+                    Text(T("Heute")).font(.pt(15, .semibold)).foregroundStyle(cal.isDateInToday(selected) ? Palette.faint : Palette.ink)
+                        .frame(height: 40).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+                turn("chevron.right", T("Weiter")) { step(1) }
             }
-            .buttonStyle(PressStyle())
-            roundButton("chevron.right") { step(1) }
+            .background(Palette.surface, in: Capsule()).overlay { Capsule().strokeBorder(Palette.edge, lineWidth: 1) }
         }
     }
 
-    private func roundButton(_ symbol: String, filled: Bool = false, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol).font(.mark(15, .bold))
-                .foregroundStyle(filled ? Palette.startGlyph : Palette.ink)
-                .frame(width: 40, height: 40)
-                .background(filled ? Palette.live : Palette.fill, in: Circle())
+    private func turn(_ symbol: String, _ label: String, _ go: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); go() } label: {
+            Image(systemName: symbol).font(.mark(13, .bold)).foregroundStyle(Palette.ink).frame(width: 38, height: 40).contentShape(Rectangle())
         }
-        .buttonStyle(PressStyle())
+        .buttonStyle(PressStyle()).accessibilityLabel(label)
     }
 
     private func step(_ n: Int) {
@@ -217,15 +214,6 @@ struct CalendarNativeView: View {
             if mode == .week { lead = (weekDays.first.flatMap { cal.date(byAdding: .day, value: n * 7, to: $0) }).map { key($0) } }
             else if !weekDays.contains(where: { cal.isDate($0, inSameDayAs: selected) }) { lead = key(monday(selected)) }
         }
-    }
-
-    private var modePicker: some View {
-        Picker("", selection: $mode) {
-            Text(T("Tag")).tag(Mode.day)
-            Text(T("Woche")).tag(Mode.week)
-            Text(T("Monat")).tag(Mode.month)
-        }
-        .pickerStyle(.segmented)
     }
 
     private var personFilter: some View {
@@ -285,7 +273,7 @@ struct CalendarNativeView: View {
             legend.padding(.top, 10).padding(.bottom, 4)
         }
         .padding(12)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
+        .cardGround(30).environment(\.onCard, true)
     }
 
     /// Punkte je Tag: Leitung = eine Farbe je Person, sonst orange. Erledigt und abwesend haben eigene Zeichen.
@@ -299,8 +287,8 @@ struct CalendarNativeView: View {
         return Array(out.prefix(4))
     }
 
-    private static let doneTint = Color(light: 0xF6E6C8, dark: 0x3A3426)
-    private static let doneInk = Color(light: 0x946A28, dark: 0xE9C98C)
+    private static let doneTint = Color(light: 0xEDEDED, dark: 0x232C40)
+    private static let doneInk = Color(light: 0x5D7A98, dark: 0x9DB4CC)
 
     private func doneOn(_ k: String) -> Bool {
         if isLead { return members.contains { m in (m.shifts ?? []).contains { ($0.date ?? "") == k && $0.status == "done" } } }
@@ -327,7 +315,7 @@ struct CalendarNativeView: View {
             awayMark.opacity(absences(on: k).isEmpty ? 0 : 1)
         }
         .frame(maxWidth: .infinity, minHeight: 54)
-        // Tage tragen ihre Fläche (Stefan, 26.12.2026, 07:37): geplanter Einsatz im Markenton getönt, Erledigtes in warmem Sand (08:34), damit es sich klar vom Blau abhebt.
+        // Tage tragen ihre Fläche (Stefan, 26.12.2026, 07:37): geplanter Einsatz im Markenton getönt, Erledigtes ruhig grau mit blauem Haken.
         // Der gewählte Tag ist Graublau mit weißer Schrift; vorher im Dunkeln weiß auf weiß.
         .background(isSel ? Palette.action : (!colors.isEmpty ? Palette.send.opacity(0.24) : (doneOn(k) ? Self.doneTint : (isToday ? Palette.live.opacity(0.12) : Color.clear))),
                     in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -449,7 +437,7 @@ struct CalendarNativeView: View {
                 .buttonStyle(PressStyle())
             }
         }
-        .padding(18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .padding(18).cardGround(28)
     }
 
     private func dayRow(_ d: Date) -> some View {
@@ -481,7 +469,7 @@ struct CalendarNativeView: View {
                 Spacer(minLength: 0)
             }
             .padding(8).padding(.trailing, 8)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .cardGround(20)
         }
         ForEach(absences(on: k)) { a in
             HStack(spacing: 12) {
@@ -494,7 +482,7 @@ struct CalendarNativeView: View {
                 Spacer(minLength: 0)
             }
             .padding(8).padding(.trailing, 8)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .cardGround(20)
         }
         ForEach(items(on: k)) { row($0) }
     }
@@ -520,15 +508,36 @@ struct CalendarNativeView: View {
         .id(k).transition(.asymmetric(insertion: .offset(x: ahead ? 40 : -40).combined(with: .opacity), removal: .opacity))
     }
 
-    /// Der gewählte Tag unter dem Monat.
+    /// Der gewählte Tag unter dem Monat: Datum klein darüber, darunter alles in Karten wie sonst auch. Ist nichts geplant, sagt es
+    /// eine ruhige Zeile, und die Leitung kann von hier aus gleich planen (Stefan, 26.12.2026, 12:11).
     private func daySection(_ d: Date) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(cal.isDateInToday(d) ? T("Heute") + ", " + Fmt.dayShort(d) : Fmt.dayLong(d)).font(Typo.section).foregroundStyle(Palette.ink)
-            dayThings(key(d))
-            if items(on: key(d)).isEmpty, absences(on: key(d)).isEmpty, holidays[key(d)] == nil {
-                Text(T("Nichts geplant.")).font(Typo.body).foregroundStyle(Palette.soft)
+        let k = key(d), free = items(on: k).isEmpty && absences(on: k).isEmpty
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                Text(cal.isDateInToday(d) ? T("Heute") + ", " + Fmt.dayShort(d) : Fmt.dayLong(d)).sectionHead().contentTransition(.opacity)
+                Spacer(minLength: 0)
+                if !items(on: k).isEmpty { Text("\(items(on: k).count)").font(Typo.heading).monospacedDigit().foregroundStyle(Palette.faint) }
+            }
+            dayThings(k)
+            if free {
+                HStack(spacing: 12) {
+                    Text(T("Nichts geplant")).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
+                    Spacer(minLength: 0)
+                    if isLead {
+                        Button { Haptics.tap(); showNew = true } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "plus").font(.mark(13, .bold))
+                                Text(T("Planen")).font(.pt(15, .semibold))
+                            }
+                            .foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 14).frame(height: 38).background(Palette.smallKey, in: Capsule())
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                }
+                .padding(.leading, 18).padding(.trailing, 10).frame(minHeight: 58).cardGround(22)
             }
         }
+        .id(k).transition(.opacity)
     }
 
     private func row(_ item: CalItem) -> some View {
@@ -564,6 +573,35 @@ struct CalendarNativeView: View {
             }
         }
         if let res: AbsencesList = try? await state.api.get("api/absences") { absences = res.absences ?? [] }
+    }
+}
+
+// MARK: - Kopf des Plans
+
+/// Zeitraum groß, daneben ein kleiner Pfeil: ein Tipp öffnet die Ansichten Liste, Tag, Woche und Monat. Rechts, was die Seite braucht.
+struct PlanHead<Side: View>: View {
+    let text: String
+    @Binding var mode: CalendarNativeView.Mode
+    @ViewBuilder let side: Side
+    var body: some View {
+        HStack(spacing: 8) {
+            Menu {
+                Picker(T("Ansicht"), selection: $mode.animation(.soft)) {
+                    ForEach(CalendarNativeView.Mode.allCases, id: \.self) { m in Label(m.title, systemImage: m.symbol).tag(m) }
+                }
+            } label: {
+                HStack(spacing: 7) {
+                    Text(text).font(.pt(21, .heavy)).tracking(-0.5).foregroundStyle(Palette.ink)
+                        .lineLimit(1).minimumScaleFactor(0.65).contentTransition(.opacity)
+                    Image(systemName: "chevron.down").font(.mark(11, .bold)).foregroundStyle(Palette.soft)
+                        .frame(width: 24, height: 24).background(Palette.fill, in: Circle())
+                }
+                .frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .accessibilityLabel(text + ", " + T("Ansicht")).accessibilityValue(mode.title)
+            Spacer(minLength: 4)
+            side.layoutPriority(1)
+        }
     }
 }
 

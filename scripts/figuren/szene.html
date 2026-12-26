@@ -1,12 +1,13 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#888"><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
 <script type="module">
-// Figuren der App in 3D (26.12.2026): Haus, Schlüssel, Chat, Kalender, Aufgaben auf demselben Podest wie beim Rundgang.
+// Figuren der App in 3D. Seit 26.12.2026, 12:18 (Stefan: „erwachsener, dezenter, nicht so blau, mehr im Hintergrund eingebettet, ohne Podest"):
+// ruhiges Steingrau statt Kornblume, kein Podest mehr, dafür ein weicher Schatten direkt auf dem Grund der Seite.
 // Die Maße von Haus und Podest gelten auch für die drehbare Fassung in WalkNative.swift (HouseScene).
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 const q = new URLSearchParams(location.search), size = +(q.get("size") || 720), night = q.get("nacht") === "1", what = q.get("figur") || "haus", turn = +(q.get("dreh") || -0.5), passes = +(q.get("n") || 40);
-const base = new THREE.Color(q.get("farbe") || "#5b86d6");
+const base = new THREE.Color(q.get("farbe") || (night ? "#7d8fa8" : "#98a5b3"));
 const mix = (c, to, k) => c.clone().lerp(new THREE.Color(to), k);
 const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 r.setSize(size, size); r.setPixelRatio(1); r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -28,10 +29,23 @@ function disc(rad, h, top, tone) {
   p.push([0, h]);
   add(new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), 128), mat(tone, 0.55), 0, top - h, 0);
 }
-const white = "#ffffff", black = "#0a132a";
-const gebaeude = ["buero", "hotel", "kaufhaus", "praxis", "schule", "kita", "wohnen", "halle", "oeffentlich", "gastro", "fitness", "autohaus"].includes(what);
-if (what !== "markt") disc(2.12, 0.16, 0, night ? mix(base, black, 0.62) : gebaeude ? new THREE.Color("#e3ecf6") : mix(base, white, 0.66));
-if (what !== "markt") disc(2.45, 0.24, -0.16, night ? mix(base, black, 0.76) : gebaeude ? new THREE.Color("#a9c1dc") : mix(base, white, 0.36));
+const white = "#ffffff", black = "#1b2430";
+if (what !== "markt") {
+  // Boden: nimmt nur Schatten an, sonst durchsichtig. Dazu ein breiter, ganz leiser Hof, der die Figur in die Seite setzt.
+  const floor = new THREE.ShadowMaterial({ color: night ? "#000000" : "#5a6470", opacity: night ? 0.5 : 0.24 });
+  // Der Schatten läuft nach außen aus, sonst endet er mit einer harten Kante am Bildrand.
+  floor.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace("void main() {", "varying vec2 vP;\nvoid main() {\n vP = position.xy;");
+    s.fragmentShader = s.fragmentShader.replace("void main() {", "varying vec2 vP;\nvoid main() {").replace(/}\s*$/, "  gl_FragColor.a *= 1.0 - smoothstep(1.15, 2.2, length(vP * vec2(1.0, 0.9)));\n}");
+  };
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), floor);
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256; const h2 = cv.getContext("2d"), gr = h2.createRadialGradient(128, 128, 0, 128, 128, 128);
+  for (let i = 0; i <= 10; i++) gr.addColorStop(i / 10, `rgba(${night ? "0,0,0" : "70,80,92"},${(night ? 0.45 : 0.17) * Math.pow(1 - i / 10, 1.7)})`); h2.fillStyle = gr; h2.fillRect(0, 0, 256, 256);
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(4.7, 4.0), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
+  halo.rotation.x = -Math.PI / 2; halo.position.y = 0.002; scene.add(halo);
+  cam.fov = 29.5; cam.position.set(0, 3.5, 8.6); cam.lookAt(0, 1.22, 0); cam.updateProjectionMatrix();
+}
 
 function haus() {
   const W = 2.9, H = 2.2, D = 1.9, wall = mat(mix(base, white, 0.34), 0.7), trim = mat(mix(base, white, 0.82), 0.5), dark = mat(mix(base, black, 0.3), 0.5);
@@ -62,24 +76,26 @@ function haus() {
   add(rbox(0.56, 0.66, 0.06, 0.03), trim, 0, 0.42, f + 0.015); add(rbox(0.21, 0.55, 0.05, 0.015), dark, -0.12, 0.4, f + 0.035); add(rbox(0.21, 0.55, 0.05, 0.015), dark, 0.12, 0.4, f + 0.035);
   add(rbox(0.13, 0.3, 0.03, 0.01), lit, -0.12, 0.46, f + 0.056); add(rbox(0.13, 0.3, 0.03, 0.01), lit, 0.12, 0.46, f + 0.056);
   add(rbox(0.86, 0.07, 0.42, 0.03), dark, 0, 0.82, f + 0.18); add(rbox(0.74, 0.07, 0.4, 0.03), trim, 0, 0.035, f + 0.2);
-  const leaf = mat(night ? mix(base, black, 0.1) : mix(base, "#b9d4ef", 0.55), 0.85);                        // Büsche, ohne Grün
+  const leaf = mat(night ? mix(base, black, 0.1) : mix(base, "#d5dade", 0.55), 0.85);                        // Büsche, ohne Grün
   for (const [x, z, s] of [[-1.1, f + 0.32, 0.2], [-0.8, f + 0.38, 0.14], [1.12, f + 0.32, 0.18], [0.84, f + 0.4, 0.13]]) add(new THREE.SphereGeometry(s, 32, 24), leaf, x, s * 0.82, z);
 }
 const extr = (shape, depth, bevel = 0.07) => { const e = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 8, curveSegments: 48 }); e.translate(0, 0, -depth / 2); return e; };
 function schluessel() {
-  // Kopf, Schaft und Bart aus einem Stück, dazu ein Ring. Er steht leicht geneigt auf dem Podest.
-  const s = new THREE.Shape(), R = 0.78, cy = 2.02, hw = 0.17, a0 = Math.asin(hw / R);
+  // Ein echter Schlüssel mit Anhänger (12:18): schmaler Schaft, gezahnter Bart, gebürstetes Metall. Er lehnt schräg, der Anhänger hängt am Ring.
+  const steel = mat(night ? "#aab6c6" : "#c4cbd3", 0.3, { metalness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.3 }), dark = mat(night ? "#76869b" : "#939fac", 0.42, { metalness: 0.4 });
+  const key = new THREE.Group(); g.add(key); key.position.set(0.12, 1.36, 0); key.rotation.z = -0.62; key.rotation.y = 0.2;
+  const s = new THREE.Shape(), R = 0.66, cy = 1.0, hw = 0.13, a0 = Math.asin(hw / R);
   s.absarc(0, cy, R, -Math.PI / 2 + a0, Math.PI * 1.5 - a0, false);
-  const L = [[-hw, 0.1], [hw * 0.2, -0.02], [hw, 0.1], [hw, 0.2], [0.66, 0.2], [0.66, 0.42], [0.4, 0.42], [0.4, 0.6], [0.66, 0.6], [0.66, 0.84], [hw, 0.84]];
-  for (const [x, y] of L) s.lineTo(x, y);
-  s.closePath();
-  const hole = new THREE.Path(); hole.absarc(0, cy + 0.14, 0.3, 0, Math.PI * 2, true); s.holes.push(hole);
-  const key = new THREE.Group(); g.add(key); key.position.y = 0.1; key.rotation.z = -0.12; key.scale.setScalar(1.08);
-  add(extr(s, 0.22, 0.05), mat(mix(base, white, 0.24), 0.34, { clearcoat: 0.7, clearcoatRoughness: 0.25 }), 0, 0, 0, key);
-  const inlay = new THREE.Shape(); inlay.absarc(0, cy, 0.62, 0, Math.PI * 2); const ih = new THREE.Path(); ih.absarc(0, cy + 0.14, 0.42, 0, Math.PI * 2, true); inlay.holes.push(ih);
-  for (const z of [0.16, -0.16]) add(extr(inlay, 0.02, 0.02), mat(mix(base, black, 0.22), 0.45), 0, 0, z, key);
-  add(rbox(0.1, 0.86, 0.04, 0.018), mat(mix(base, black, 0.16), 0.5), 0, 0.72, 0.18, key);
-  const ring = add(new THREE.TorusGeometry(0.4, 0.06, 24, 80), mat(mix(base, white, 0.78), 0.25, { clearcoat: 1 }), 0.16, cy + 0.52, 0, key); ring.rotation.set(0.25, 1.1, 0.2);
+  for (const [x, y] of [[-hw, -1.42], [0, -1.56], [hw, -1.44], [0.3, -1.34], [0.3, -1.2], [0.42, -1.1], [0.42, -0.98], [0.24, -0.88], [0.24, -0.8], [0.38, -0.7], [0.38, -0.58], [hw, -0.46]]) s.lineTo(x, y);
+  s.closePath(); const hole = new THREE.Path(); hole.absarc(0, cy + 0.22, 0.24, 0, Math.PI * 2, true); s.holes.push(hole);
+  add(extr(s, 0.12, 0.035), steel, 0, 0, 0, key);
+  for (const z of [0.105, -0.105]) add(rbox(0.06, 1.5, 0.02, 0.008), dark, -0.03, -0.55, z, key);      // Nut im Schaft
+  const inlay = new THREE.Shape(); inlay.absarc(0, cy, 0.5, 0, Math.PI * 2); const ih = new THREE.Path(); ih.absarc(0, cy + 0.22, 0.31, 0, Math.PI * 2, true); inlay.holes.push(ih);
+  const ring = add(new THREE.TorusGeometry(0.38, 0.035, 20, 80), steel, -0.62, 2.62, 0.02); ring.rotation.set(0.1, 0.75, 0);
+  const tag = new THREE.Group(); g.add(tag); tag.position.set(-0.98, 1.62, 0.12); tag.rotation.z = -0.12; tag.rotation.y = 0.18;
+  const t = rr(0.74, 1.24, 0.2), th = new THREE.Path(); th.absarc(0, 0.44, 0.075, 0, Math.PI * 2, true); t.holes.push(th);
+  add(extr(t, 0.07, 0.03), mat(night ? "#56677f" : "#66788d", 0.5), 0, 0, 0, tag);
+  add(rbox(0.5, 0.4, 0.03, 0.03), mat("#ffffff", 0.6), 0, -0.12, 0.07, tag); for (const [w, y] of [[0.34, -0.06], [0.24, -0.18]]) add(rbox(w, 0.035, 0.02, 0.008), dark, (w - 0.34) / 2, y, 0.092, tag);
 }
 const rr = (w, h, rad) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + rad, y); s.lineTo(x + w - rad, y); s.absarc(x + w - rad, y + rad, rad, -Math.PI / 2, 0); s.lineTo(x + w, y + h - rad); s.absarc(x + w - rad, y + h - rad, rad, 0, Math.PI / 2); s.lineTo(x + rad, y + h); s.absarc(x + rad, y + h - rad, rad, Math.PI / 2, Math.PI); s.lineTo(x, y + rad); s.absarc(x + rad, y + rad, rad, Math.PI, Math.PI * 1.5); return s; };
 function chat() {
@@ -109,7 +125,7 @@ function aufgaben() {
 }
 /** Marktstand für die farbige Karte in „Mehr": hell, mit etwas Sand, ohne Podest. */
 function markt() {
-  const w = mat("#ffffff", 0.5), sky = mat("#8fbdf0", 0.45), sand = mat("#f0d6a4", 0.6), deep = mat("#2f5f96", 0.5);
+  const w = mat("#ffffff", 0.5), sky = mat("#8fa6bd", 0.5), sand = mat("#e2d3b8", 0.6), deep = mat("#46566a", 0.5);
   const W = 3.1, D = 1.7;
   add(rbox(W, 0.95, D, 0.09), w, 0, 0.48, 0); add(rbox(W + 0.22, 0.13, D + 0.22, 0.05), sand, 0, 1.0, 0);
   for (let i = 0; i < 5; i++) add(rbox(0.5, 0.62, 0.05, 0.03), i % 2 ? w : sky, -1.18 + i * 0.59, 0.46, D / 2 + 0.02);
@@ -123,7 +139,7 @@ function markt() {
     const f = add(extr(flap, 0.05, 0.018), m, x, 2.2, 1.2); f.rotation.x = 0.06;
   }
   // Auslage: zwei Kisten mit runden Waren, ein Eimer.
-  for (const [x, c] of [[-0.85, "#5b86d6"], [0.12, "#ffffff"]]) {
+  for (const [x, c] of [[-0.85, "#6d8199"], [0.12, "#ffffff"]]) {
     add(rbox(0.8, 0.26, 0.62, 0.05), sand, x, 1.2, 0.32);
     for (let i = 0; i < 6; i++) add(new THREE.SphereGeometry(0.135, 28, 20), mat(c, 0.35, { clearcoat: 0.6 }), x - 0.24 + (i % 3) * 0.24, 1.38, 0.18 + Math.floor(i / 3) * 0.27);
   }
@@ -134,9 +150,9 @@ function markt() {
 // ---------- Gebäude je Objektart (Stefan, 26.12.2026, 10:55: „Hotel bei Hotel, Kaufhaus bei Kaufhaus") ----------
 // Helle Wände, Blau der Marke, etwas Sand: dieselben Farben wie der Marktstand, der ihm gefällt.
 const C = night
-  ? { wall: "#c3d3ea", side: "#a9bfdf", trim: "#e9f1fb", deep: "#27456f", blue: "#4b79bd", sky: "#8dbaf0", sand: "#d9bd8a", glass: "#5f8fcb", lit: "#ffe2a1", leaf: "#456da6", step: "#8ba3c4" }
-  : { wall: "#ffffff", side: "#e6eef8", trim: "#ffffff", deep: "#2f5f96", blue: "#5b86c4", sky: "#9cc6f3", sand: "#f0d6a4", glass: "#8fbcec", lit: "#ffe7b0", leaf: "#8fb4df", step: "#d7e2f0" };
-const M = {}; for (const k in C) M[k] = mat(C[k], k === "glass" ? 0.14 : 0.55, k === "glass" ? { clearcoat: 1, clearcoatRoughness: 0.05 } : k === "lit" ? { emissive: "#ffd98a", emissiveIntensity: night ? 0.7 : 0.22 } : (k === "wall" || k === "trim") && !night ? { emissive: "#eef4fb", emissiveIntensity: 0.13 } : {});
+  ? { wall: "#b7c0cc", side: "#9aa5b4", trim: "#dbe0e7", deep: "#39465a", blue: "#64748c", sky: "#93a3b8", sand: "#c9b797", glass: "#6b7f99", lit: "#f6dfae", leaf: "#5b6a7d", step: "#7f8b9b" }
+  : { wall: "#ffffff", side: "#eceef0", trim: "#ffffff", deep: "#4a5768", blue: "#7e8d9f", sky: "#b7c1cc", sand: "#e4d9c6", glass: "#aebccb", lit: "#f8e9c6", leaf: "#b3bdc7", step: "#dfe3e7" };
+const M = {}; for (const k in C) M[k] = mat(C[k], k === "glass" ? 0.14 : 0.55, k === "glass" ? { clearcoat: 1, clearcoatRoughness: 0.05 } : k === "lit" ? { emissive: "#ffd98a", emissiveIntensity: night ? 0.7 : 0.22 } : (k === "wall" || k === "trim") && !night ? { emissive: "#f4f5f6", emissiveIntensity: 0.13 } : {});
 const bush = (x, z, s) => add(new THREE.SphereGeometry(s, 32, 24), M.leaf, x, s * 0.82, z);
 const bushes = (f, w) => { bush(-w, f + 0.32, 0.2); bush(-w + 0.3, f + 0.4, 0.14); bush(w, f + 0.32, 0.18); bush(w - 0.28, f + 0.4, 0.13); };
 /** Ein Fenster mit Rahmen und Bank an der Wand `w` (Gruppe, deren +z nach außen zeigt). */

@@ -66,7 +66,7 @@ struct AnnouncementsView: View {
         }
     }
 
-    private func head(_ t: String) -> some View { Text(t).font(.pt(20, .heavy)).tracking(-0.3).foregroundStyle(Palette.ink).padding(.top, 12) }
+    private func head(_ t: String) -> some View { Text(t).sectionHead().padding(.top, 12) }
 
     /// Oben für die Leitung: der eine Weg zu einer neuen Ansage, im Blau der App.
     private var hero: some View {
@@ -99,7 +99,7 @@ struct AnnouncementsView: View {
                 Spacer(minLength: 8)
                 RowArrow()
             }
-            .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous)).contentShape(Rectangle())
+            .padding(14).cardGround(24).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
     }
@@ -116,7 +116,7 @@ struct AnnouncementsView: View {
                     Spacer(minLength: 0)
                     if a.isNew { StatusDot(color: Palette.action, size: 10).accessibilityLabel(T("Noch offen")) }
                 }
-                if let t = a.title, !t.isEmpty { Text(t).font(.pt(20, .heavy)).tracking(-0.3).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) }
+                if let t = a.title, !t.isEmpty { Text(t).font(Typo.section).tracking(-0.3).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) }
                 Text(a.body ?? "").font(.pt(17, .medium)).foregroundStyle(Palette.ink).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
                 if let u = a.until, a.over != true, let d = Fmt.date(fromDayKey: u) { Text(T("Gültig bis %@", Fmt.dayShort(d))).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
             }
@@ -143,7 +143,7 @@ struct AnnouncementsView: View {
             if lead, let total = a.total { readers(a, total: total) }
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .cardGround(28)
     }
 
     /// Nur Leitung: Ring mit Anteil, wer gelesen hat, und die Gesichter derer, die noch fehlen. Ein Tipp zeigt alles.
@@ -314,7 +314,7 @@ struct AnnounceDetail: View {
                         .padding(.horizontal, 14).padding(.vertical, 8)
                     }
                 }
-                .padding(.vertical, 6).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .padding(.vertical, 6).cardGround(24)
             }
         }
     }

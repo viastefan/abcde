@@ -313,7 +313,7 @@ struct ShiftDetailSheet: View {
                 RowArrow()
             }
             .padding(.horizontal, 20).frame(minHeight: 52)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).contentShape(Rectangle())
+            .cardGround(22).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
     }

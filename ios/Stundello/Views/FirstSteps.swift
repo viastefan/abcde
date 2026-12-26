@@ -33,6 +33,13 @@ struct QuickAccessStrip: View {
         return state.sites.isEmpty ? list.filter { !["rundgang", "nachtrag", "punkte", "kontrolle", "loehne"].contains($0.0) } : list
     }
 
+    /// Je Kachel ein gedeckter Farbton für den Strich, wie im Vorbild.
+    private static let tones: [String: Color] = [
+        "rundgang": Spark.orange, "nachtrag": Spark.amber, "abwesenheit": Spark.blue, "material": Spark.teal, "aufgaben": Spark.pink,
+        "formulare": Spark.violet, "unfall": Spark.orange, "beanstandung": Spark.amber, "punkte": Spark.pink, "dokumente": Spark.slate,
+        "vertraege": Spark.violet, "rechnungen": Spark.blue, "loehne": Spark.teal, "kontrolle": Spark.slate,
+    ]
+
     var body: some View {
         Group {
             if asList {
@@ -54,17 +61,19 @@ struct QuickAccessStrip: View {
                 // Ohne weißen Kasten drumherum: die Kacheln stehen frei auf dem Grund (Stefan, 26.12.2026, 07:48).
                     VStack(spacing: 0) {
                         // Kacheln in zwei Spalten statt Zeilen mit Pfeil (Stefan, 26.12.2026, 07:46: „moderner und ohne Pfeil").
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                             ForEach(rows, id: \.0) { e in
                                 Button { Haptics.tap(); if e.0 == "nachtrag" { correcting = true } else { target = e.0 } } label: {
-                                    // Überall dieselbe Schriftgröße (Stefan, 26.12.2026, 07:53).
-                                    HStack(spacing: 7) {
-                                        Image(e.1).resizable().scaledToFit().frame(width: 22, height: 22)
-                                        Text(e.2).font(.pt(15, .semibold)).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(1).allowsTightening(true)
-                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                    // Wie im Vorbild (Stefan, 26.12.2026, 11:15): oben ein kleines farbiges Strichzeichen, darunter das Wort.
+                                    VStack(alignment: .leading, spacing: 0) {
+                                        Image(e.1).renderingMode(.template).resizable().scaledToFit().frame(width: 23, height: 23)
+                                            .foregroundStyle(Self.tones[e.0] ?? Spark.slate)
+                                        Spacer(minLength: 8)
+                                        Text(e.2).font(.pt(17, .semibold)).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
                                     }
-                                    .padding(.horizontal, 11).frame(minHeight: 48)
-                                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                    .padding(.horizontal, 14).padding(.top, 15).padding(.bottom, 13)
+                                    .frame(maxWidth: .infinity, minHeight: 86, alignment: .leading)
+                                    .cardGround(22)
                                     .contentShape(Rectangle())
                                 }
                                 .buttonStyle(PressStyle())
@@ -116,145 +125,6 @@ struct QuickAccessStrip: View {
         case "loehne": PayrollAdminView()
         case "kontrolle": InspectionsNativeView()
         default: WalkNativeView()
-        }
-    }
-}
-
-// MARK: - Erste Schritte (nur Leitung, solange die Firma leer ist)
-
-struct FirstStepsCard: View {
-    @EnvironmentObject private var state: AppState
-    @AppStorage("schifta.firstSteps.off") private var off = false
-    @State private var imports: Int?
-    @State private var members = 0
-    @State private var importing = false
-    @State private var open: String?
-    @State private var a = ""
-    @State private var b = ""
-    @State private var busy = false
-    @State private var error: String?
-
-    private struct Ignore: Decodable {}
-    private struct Batches: Decodable { struct B: Decodable { var undoneAt: String? }; var batches: [B]? }
-
-    private var siteDone: Bool { !state.sites.isEmpty }
-    private var personDone: Bool { members > 0 }
-    private var importDone: Bool { (imports ?? 0) > 0 }
-    private var allDone: Bool { siteDone && personDone && importDone }
-
-    var body: some View {
-        Group {
-            if !off && imports != nil && !allDone {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text(T("Erste Schritte")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
-                        Spacer(minLength: 0)
-                        Button { withAnimation(.schifta) { off = true } } label: {
-                            Image(systemName: "xmark").font(.mark(12, .heavy)).foregroundStyle(Palette.soft)
-                                .frame(width: 32, height: 32).background(Palette.fill, in: Circle())
-                        }.buttonStyle(PressStyle())
-                    }
-                    step("site", "i3d-objekte", T("Erstes Objekt"), siteDone, T("Anlegen"))
-                    step("person", "i3d-team", T("Ersten Mitarbeiter einladen"), personDone, T("Einladen"))
-                    HStack(spacing: 12) {
-                        Zeichen(name: "i3d-dokumente", size: 38).opacity(importDone ? 0.5 : 1)
-                        Text(T("Daten importieren")).font(.pt(16, .semibold)).foregroundStyle(importDone ? Palette.faint : Palette.ink)
-                            .strikethrough(importDone, color: Palette.faint)
-                        Spacer(minLength: 0)
-                        if importDone { doneMark } else {
-                            Button { importing = true } label: { pill(T("Starten")) }.buttonStyle(PressStyle())
-                        }
-                    }
-                    .frame(minHeight: 52)
-                }
-                .padding(20)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-                .transition(.opacity.combined(with: .scale(scale: 0.97)))
-            }
-        }
-        .task { await load() }
-        .sheet(isPresented: $importing, onDismiss: { Task { await load() } }) {
-            ImportFlow().presentationDetents(Metrics.tall).schiftaSheet()
-        }
-    }
-
-    private var doneMark: some View {
-        Image(systemName: "checkmark").font(.mark(14, .heavy)).foregroundStyle(Palette.live)
-            .frame(width: 32, height: 32).background(Palette.live.opacity(0.15), in: Circle())
-    }
-
-    private func pill(_ t: String) -> some View {
-        Text(t).font(.pt(14.5, .heavy)).foregroundStyle(Palette.smallKeyGlyph)
-            .padding(.horizontal, 16).frame(height: 38).background(Palette.smallKey, in: Capsule())
-    }
-
-    @ViewBuilder
-    private func step(_ key: String, _ image: String, _ title: String, _ done: Bool, _ cta: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 12) {
-                Zeichen(name: image, size: 38).opacity(done ? 0.5 : 1)
-                Text(title).font(.pt(16, .semibold)).foregroundStyle(done ? Palette.faint : Palette.ink)
-                    .strikethrough(done, color: Palette.faint)
-                Spacer(minLength: 0)
-                if done { doneMark }
-                else if open != key {
-                    Button {
-                        // Objekte legt man mit Aven an: sprechen, tippen oder Foto.
-                        if key == "site" { Haptics.tap(); state.noteTarget = .siteAven; return }
-                        withAnimation(.schifta) { open = key; a = ""; b = ""; error = nil }
-                    } label: { pill(cta) }.buttonStyle(PressStyle())
-                }
-            }
-            .frame(minHeight: 52)
-            if open == key && !done {
-                VStack(spacing: 8) {
-                    TextField(key == "site" ? T("Name, z. B. Praxis Dr. Sommer") : T("Name"), text: $a).fieldStyle()
-                    TextField(key == "site" ? T("Adresse (optional)") : T("E-Mail"), text: $b)
-                        .keyboardType(key == "person" ? .emailAddress : .default).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
-                    if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
-                    HStack(spacing: 10) {
-                        Button { withAnimation(.schifta) { open = nil } } label: {
-                            Text(T("Abbrechen")).font(.pt(15, .bold)).foregroundStyle(Palette.ink)
-                                .frame(maxWidth: .infinity, minHeight: 46).background(Palette.fill, in: Capsule())
-                        }.buttonStyle(PressStyle())
-                        Button { submit(key) } label: {
-                            Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Speichern")) } }
-                                .font(.pt(15, .heavy)).foregroundStyle(Palette.keyGlyph)
-                                .frame(maxWidth: .infinity, minHeight: 46).background(Palette.key, in: Capsule())
-                        }.buttonStyle(PressStyle()).disabled(busy || a.trimmingCharacters(in: .whitespaces).isEmpty)
-                    }
-                }
-                .transition(.opacity.combined(with: .move(edge: .top)))
-            }
-        }
-    }
-
-    private func submit(_ key: String) {
-        busy = true; error = nil
-        Task {
-            defer { busy = false }
-            do {
-                if key == "site" {
-                    var body: [String: Any] = ["name": a.trimmingCharacters(in: .whitespaces)]
-                    if !b.trimmingCharacters(in: .whitespaces).isEmpty { body["address"] = b.trimmingCharacters(in: .whitespaces) }
-                    let _: Ignore = try await state.api.request("POST", "api/sites", body: body)
-                } else {
-                    let _: Ignore = try await state.api.request("POST", "api/admin/members", body: ["name": a.trimmingCharacters(in: .whitespaces), "email": b.trimmingCharacters(in: .whitespaces)])
-                }
-                withAnimation(.schifta) { open = nil }
-                await state.refreshAll()
-                await load()
-            } catch { self.error = T("Das hat nicht geklappt. Bitte noch einmal.") }
-        }
-    }
-
-    private func load() async {
-        if let r: Batches = try? await state.api.get("api/admin/import") {
-            imports = (r.batches ?? []).filter { $0.undoneAt == nil }.count
-        } else { imports = 0 }
-        if let c: CompanyResponse = try? await state.api.get("api/company") {
-            let me = state.me?.email.lowercased()
-            members = (c.members?.items ?? []).filter { $0.email.lowercased() != me }.count
         }
     }
 }

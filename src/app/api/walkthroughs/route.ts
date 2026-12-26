@@ -102,6 +102,8 @@ async function runPatch(req: Request) {
       photoUrl: await storeWalkPhoto(user.email, walk.id, body.photo),
       geo: cleanGeo(body.geo),
       at: new Date().toISOString(),
+      ...(cleanText(body.room, 80) ? { room: cleanText(body.room, 80) } : {}),
+      ...(Number.isInteger(body.prio) && body.prio >= 0 && body.prio <= 5 ? { prio: body.prio as number } : {}),
     };
     walk.entries.push(entry);
     await putJson(walkPath(user.email, walk.id), walk);

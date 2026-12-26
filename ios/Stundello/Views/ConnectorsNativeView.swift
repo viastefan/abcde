@@ -148,7 +148,7 @@ struct ConnectorsNativeView: View {
             fold(.done, "i3d-uhr", T("Was die KI zuletzt getan hat"), activity.first?.title ?? T("Noch keine Meldungen.")) { activityBody }
         }
         .padding(.vertical, 6)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .cardGround(28)
     }
 
     private var tokenLine: String {

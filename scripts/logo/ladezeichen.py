@@ -1,17 +1,24 @@
-"""Das weiße S fürs Ladebild auf Creme (Stefan, 26.12.2026, 10:51): aus der Form in StundelloS, weich gewölbt, mit Schatten.
+"""Das S fürs Ladebild (Stefan, 26.12.2026, 12:06): flach, ganz leicht hellgrau und in den Grund eingelassen, statt weiß und gewölbt.
+Oben innen ein Hauch Schatten, unten eine feine Lichtkante, mehr nicht. Hell auf F7F7F7, dunkel auf 03060F.
 Aufruf im Ordner ios/Stundello: python3 ../../scripts/logo/ladezeichen.py"""
 from PIL import Image
 import numpy as np, cv2
 a0 = np.array(Image.open('Assets.xcassets/StundelloS.imageset/hell.png').convert('RGBA'))[:, :, 3]
-def make(h, pad):
-    H = h * 3; W = round(a0.shape[1] * H / a0.shape[0]); a = np.pad(cv2.resize(a0, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255, pad * 3)
-    d = cv2.distanceTransform((a > .5).astype(np.uint8), cv2.DIST_L2, 5); r = d.max() * .95
-    z = cv2.GaussianBlur(np.sqrt(np.clip(1 - (1 - np.clip(d / r, 0, 1)) ** 2, 0, 1)) * r * .8, (0, 0), H * .016)
-    gy, gx = np.gradient(z); n = np.dstack([-gx, -gy, np.ones_like(z)]); n /= np.linalg.norm(n, axis=2, keepdims=True)
-    L = np.array([-.4, -.6, .7]); L /= np.linalg.norm(L); k = np.clip((np.clip((n * L).sum(2), -1, 1) + .05) / .8, 0, 1)[..., None]
-    col = np.array([186, 204, 223.]) * (1 - k) + 255 * k
-    sh = cv2.GaussianBlur(np.roll(a, int(H * .035), 0), (0, 0), H * .045) * .26 + cv2.GaussianBlur(np.roll(a, int(H * .01), 0), (0, 0), H * .012) * .14
-    oa = a + sh * (1 - a); rgb = (col * a[..., None] + np.array([64, 92, 124.]) * (sh * (1 - a))[..., None]) / np.maximum(oa, 1e-4)[..., None]
+
+def make(h, pad, face, shade, light, depth):
+    q = 3; H = h * q; W = round(a0.shape[1] * H / a0.shape[0]); P = pad * q
+    a = np.pad(cv2.resize(a0, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255, P)
+    s = H * .012
+    blur = lambda x, k: cv2.GaussianBlur(x, (0, 0), k)
+    # Schatten der oberen Kante fällt nach innen, die Lichtkante liegt knapp unter der Form auf dem Grund.
+    inner = np.clip(blur(1 - np.roll(a, int(s * 1.1), 0), s * 1.6), 0, 1) * a * depth
+    rim = np.clip(np.roll(a, max(1, int(s * .55)), 0) - a, 0, 1)
+    col = np.array(face, np.float32) * (1 - inner[..., None]) + np.array(shade, np.float32) * inner[..., None]
+    oa = a + rim * light * (1 - a)
+    rgb = (col * a[..., None] + 255. * (rim * light * (1 - a))[..., None]) / np.maximum(oa, 1e-4)[..., None]
     out = np.dstack([rgb, oa * 255]).clip(0, 255)
-    return Image.fromarray(cv2.resize(out, (out.shape[1] // 3, out.shape[0] // 3), interpolation=cv2.INTER_AREA).astype(np.uint8), 'RGBA')
-for s, h in ((2, 224), (3, 336)): make(h, h // 6).save(f'Assets.xcassets/LaunchLogo.imageset/hell@{s}x.png')
+    return Image.fromarray(cv2.resize(out, (out.shape[1] // q, out.shape[0] // q), interpolation=cv2.INTER_AREA).round().astype(np.uint8), 'RGBA')
+
+for s, h in ((2, 200), (3, 300)):
+    make(h, h // 6, (228, 228, 230), (176, 177, 182), .95, .75).save(f'Assets.xcassets/LaunchLogo.imageset/hell@{s}x.png')
+    make(h, h // 6, (27, 36, 58), (6, 10, 22), .10, .8).save(f'Assets.xcassets/LaunchLogo.imageset/dunkel@{s}x.png')

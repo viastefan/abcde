@@ -1249,8 +1249,8 @@ export const ABSENCE_LABELS: Record<AbsenceKind, string> = {
   sonstiges: "Sonstiges",
 };
 
-/** Standard-Urlaubsanspruch, solange der Admin nichts anderes gesetzt hat. */
-export const DEFAULT_VACATION_DAYS = 30;
+/** Gesetzlicher Mindesturlaub bei fünf Arbeitstagen, solange nichts anderes festgelegt ist. Genau gerechnet wird in lib/vacation. */
+export const DEFAULT_VACATION_DAYS = 20;
 
 export function vacationEntitlement(user: { vacationDays?: number } | null | undefined): number {
   const v = user?.vacationDays;
@@ -1464,6 +1464,9 @@ export type WalkEntry = {
   photoUrl?: string;
   geo?: GeoPoint;
   at: string;
+  /** Raum aus „Räume nach Priorität" und seine Stufe (0 = A … 5 = F), wenn der Punkt dort aufgenommen wurde. */
+  room?: string;
+  prio?: number;
 };
 
 export type WalkReport = {
