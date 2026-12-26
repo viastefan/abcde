@@ -2035,3 +2035,12 @@
 "Meine Karte ansehen" = "Моя карточка";
 "Zusammensetzung" = "Из чего состоит";
 "Zählt nach der Freigabe mit" = "Засчитается после подтверждения";
+"in %@" = "через %@";
+"in %d Tagen" = "через %d дн.";
+"unter 1 Min." = "меньше 1 мин.";
+"Hier gearbeitet" = "Отработано здесь";
+"%@ pro Std." = "%@ в час";
+"1 Einsatz" = "1 смена";
+"%d Einsätze" = "Смен: %d";
+"Diesen Monat" = "В этом месяце";
+"Nach deiner ersten Schicht hier steht dein Verdienst." = "Ваш заработок появится здесь после первой смены.";

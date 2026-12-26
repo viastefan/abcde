@@ -277,3 +277,6 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - /unternehmen: DACH-Schild am Handy unter der Karte statt darüber.
 - Abmelden in der Web-App ist bereits überall rot (geprüft im Code). sw.js v451.
 - Offen: Glas-Logo im Web-Login, Marktplatz-Profilkarte, Funktionen-Kacheln, Gewährleistungstext (Angaben von Stefan), App-Store-Link, NEXT_PUBLIC_APP_URL.
+
+## 26.12.2026, 09:05 (iPhone Objektseite, lokal, nicht übersetzt)
+- ObjectDetail: „Hier verdient" flacher (Betrag, Stundenlohn rechts, Zeit und Einsätze als Kapseln, Monat nur wenn abweichend, leerer Zustand). „Meine nächsten Einsätze": Dauer und Live-Stand (in 25 Min. / Jetzt / Läuft / Erledigt / Vorbei / Morgen / in n Tagen), Tipp öffnet den Plan. In dieser Umgebung gibt es kein Xcode, der Bau läuft erst über GitHub nach dem Push.

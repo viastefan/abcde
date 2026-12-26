@@ -2035,3 +2035,12 @@
 "Meine Karte ansehen" = "Zobacz moją kartę";
 "Zusammensetzung" = "Składniki";
 "Zählt nach der Freigabe mit" = "Liczy się po zatwierdzeniu";
+"in %@" = "za %@";
+"in %d Tagen" = "za %d dni";
+"unter 1 Min." = "poniżej 1 min";
+"Hier gearbeitet" = "Przepracowane tutaj";
+"%@ pro Std." = "%@ za godz.";
+"1 Einsatz" = "1 zmiana";
+"%d Einsätze" = "Zmiany: %d";
+"Diesen Monat" = "W tym miesiącu";
+"Nach deiner ersten Schicht hier steht dein Verdienst." = "Po pierwszej zmianie zobaczysz tu swój zarobek.";

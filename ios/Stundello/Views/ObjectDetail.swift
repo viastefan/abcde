@@ -599,13 +599,116 @@ struct ObjectDetailView: View {
                         let until = Fmt.dayKey(Calendar.current.date(byAdding: .day, value: 7, to: Date()) ?? Date())
                         let week = mineNext.filter { $0.date <= until }
                         ForEach(Array((week.isEmpty ? Array(mineNext.prefix(1)) : week).enumerated()), id: \.offset) { i, e in
-                            entryRow(date: e.date, from: e.startTime, to: e.endTime, who: nil)
+                            myEntryRow(date: e.date, from: e.startTime, to: e.endTime)
                         }
                     }
                 }
                 .padding(.vertical, 4)
                 .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
             }
+        }
+    }
+
+    /// Stand eines eigenen Einsatzes an diesem Objekt, aus Plan und echten Schichten.
+    private enum Stand { case running, done, now, soon(Int), past, day(Int) }
+
+    private func stand(date: String, from: String?, to: String?, at now: Date) -> Stand {
+        let cal = Calendar.current
+        guard let day = Fmt.date(fromDayKey: date) else { return .day(0) }
+        let away = cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: day)).day ?? 0
+        func moment(_ hm: String?) -> Date? {
+            let p = (hm ?? "").split(separator: ":").compactMap { Int($0) }
+            guard p.count >= 2 else { return nil }
+            return cal.date(bySettingHour: p[0], minute: p[1], second: 0, of: day)
+        }
+        let start = moment(from)
+        var end = moment(to)
+        // Über Mitternacht: das Ende liegt am nächsten Tag.
+        if let a = start, let b = end, b <= a { end = cal.date(byAdding: .day, value: 1, to: b) }
+        let here = state.shifts.filter { ($0.label ?? "").trimmingCharacters(in: .whitespaces).lowercased() == row.name.lowercased() }
+        let open = (start ?? cal.startOfDay(for: day)) <= now && now <= (end ?? .distantFuture)
+        if away == 0 || open, here.contains(where: { $0.isActive }) { return .running }
+        // Erledigt nur, wenn die beendete Schicht wirklich in dieses Zeitfenster fällt (eine Stunde früher zählt mit).
+        if let a = start, let b = end, now >= a.addingTimeInterval(-3600),
+           here.contains(where: { sh in
+               guard sh.isDone, let x = sh.startDate, let y = sh.endDate else { return false }
+               return x < b && y > a.addingTimeInterval(-3600)
+           }) { return .done }
+        if let a = start, away == 0, now < a { return .soon(max(1, Int((a.timeIntervalSince(now) / 60).rounded(.up)))) }
+        if let b = end, now > b { return .past }
+        if start != nil, open { return .now }
+        return .day(away)
+    }
+
+    /// „2 Std." oder „1:30 Std." oder „45 Min."
+    private func span(_ minutes: Int) -> String {
+        let h = minutes / 60, m = minutes % 60
+        if h == 0 { return T("%@ Min.", "\(m)") }
+        return (m == 0 ? "\(h)" : String(format: "%d:%02d", h, m)) + " " + T("Std.")
+    }
+
+    private func planned(_ from: String?, _ to: String?) -> Int? {
+        func min(_ s: String?) -> Int? {
+            let p = (s ?? "").split(separator: ":").compactMap { Int($0) }
+            return p.count >= 2 ? p[0] * 60 + p[1] : nil
+        }
+        guard let a = min(from), let b = min(to), a != b else { return nil }
+        return b > a ? b - a : b + 1440 - a
+    }
+
+    /// Eigener Einsatz (Stefan, 26.12.2026, 08:48: „viel moderner darstellen, Logik auch einbauen"): Tag, Zeit, Dauer und
+    /// rechts der Stand von jetzt. Aktualisiert sich selbst, ein Tipp öffnet den Plan.
+    private func myEntryRow(date: String, from: String?, to: String?) -> some View {
+        TimelineView(.periodic(from: .now, by: 30)) { tl in
+            let d = Fmt.date(fromDayKey: date)
+            let st = stand(date: date, from: from, to: to, at: tl.date)
+            let mark = badge(st)
+            let today = date == Fmt.dayKey(tl.date)
+            let length = planned(from, to).map { span($0) }
+            let dayText = today ? T("Heute") : (d.map { Fmt.dayLong($0) } ?? "")
+            Button { Haptics.tap(); dismiss(); state.selectedTab = 2 } label: {
+                HStack(spacing: 14) {
+                    VStack(spacing: 0) {
+                        Text(d.map { Fmt.weekdayShort($0) } ?? "").font(.pt(13, .semibold)).foregroundStyle(mark.strong ? Color.white.opacity(0.85) : Palette.soft)
+                        Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(20, .bold)).monospacedDigit().foregroundStyle(mark.strong ? Color.white : Palette.ink)
+                    }
+                    .frame(width: 48, height: 50)
+                    .background(mark.strong ? Palette.action : Palette.fill, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text([from, to].compactMap { $0 }.joined(separator: " – ")).font(.pt(18, .semibold)).tracking(-0.2).monospacedDigit()
+                            .foregroundStyle(mark.quiet ? Palette.soft : Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                        Text([dayText, length].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                    }
+                    Spacer(minLength: 6)
+                    if !mark.text.isEmpty {
+                        HStack(spacing: 5) {
+                            if mark.check { Image(systemName: "checkmark").font(.mark(12, .bold)) }
+                            Text(mark.text).font(.pt(14, .semibold)).monospacedDigit().lineLimit(1)
+                        }
+                        .foregroundStyle(mark.strong ? Color.white : Palette.ink)
+                        .padding(.horizontal, 11).frame(height: 30)
+                        .background(mark.strong ? Palette.action : Palette.fill, in: Capsule())
+                        .fixedSize()
+                    }
+                }
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle())
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private func badge(_ s: Stand) -> (text: String, strong: Bool, quiet: Bool, check: Bool) {
+        switch s {
+        case .running: return (T("Läuft"), true, false, false)
+        case .done: return (T("Erledigt"), false, true, true)
+        case .now: return (T("Jetzt"), true, false, false)
+        case .soon(let m): return (T("in %@", span(m)), false, false, false)
+        case .past: return (T("Vorbei"), false, true, false)
+        case .day(let n):
+            if n == 1 { return (T("Morgen"), false, false, false) }
+            return (n > 1 ? T("in %d Tagen", n) : "", false, false, false)
         }
     }
 
@@ -711,29 +814,66 @@ struct ObjectDetailView: View {
         return out.filter { r in !(r.2 ?? "").isEmpty }
     }
 
+    /// Verdienst an diesem Objekt (Stefan, 26.12.2026, 08:48): Betrag links, Zeit und Einsätze in einer Zeile darunter.
+    /// Der Monat steht nur da, wenn er etwas anderes sagt als die Gesamtzahl. Ohne Stundenlohn zählt die Arbeitszeit.
+    private func earnedCard(_ m: MineObject) -> some View {
+        let minutes = Int(((m.hours ?? 0) * 60).rounded())
+        let count = m.shifts ?? 0
+        let worked = count > 0 || minutes > 0
+        let time = minutes < 1 ? T("unter 1 Min.") : span(minutes)
+        let month = Int(((m.hoursMonth ?? 0) * 60).rounded())
+        let otherMonth = m.earnedMonth.map { abs($0 - (m.earned ?? 0)) >= 0.01 } ?? (month != minutes)
+        var parts: [String] = []
+        if let em = m.earnedMonth { parts.append(Money.eur(em)) }
+        if month > 0 || parts.isEmpty { parts.append(span(month)) }
+        let monthText = parts.joined(separator: " · ")
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(m.earned == nil ? T("Hier gearbeitet") : T("Hier verdient")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                Spacer(minLength: 8)
+                if let r = m.hourlyRate, m.earned != nil {
+                    Text(T("%@ pro Std.", Money.eur(r))).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
+                }
+            }
+            if worked {
+                Text(m.earned.map { Money.eur($0) } ?? time)
+                    .font(.pt(36, .bold)).tracking(-1).monospacedDigit().foregroundStyle(Palette.ink)
+                    .contentTransition(.numericText()).lineLimit(1).minimumScaleFactor(0.6)
+                HStack(spacing: 8) {
+                    if m.earned != nil { fact("clock", time) }
+                    fact("calendar", count == 1 ? T("1 Einsatz") : T("%d Einsätze", count))
+                    Spacer(minLength: 0)
+                }
+                if otherMonth {
+                    HStack {
+                        Text(T("Diesen Monat")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                        Spacer(minLength: 8)
+                        Text(monthText)
+                            .font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1)
+                    }
+                }
+            } else {
+                Text(T("Nach deiner ersten Schicht hier steht dein Verdienst.")).font(.pt(16, .medium)).foregroundStyle(Palette.ink)
+            }
+        }
+        .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .animation(.schifta, value: m.earned)
+    }
+
+    private func fact(_ symbol: String, _ text: String) -> some View {
+        HStack(spacing: 7) {
+            Image(systemName: symbol).font(.mark(13, .semibold)).foregroundStyle(Palette.soft)
+            Text(text).font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1)
+        }
+        .padding(.horizontal, 12).frame(height: 34).background(Palette.fill, in: Capsule())
+    }
+
     // Mitarbeiter: Verdienst, Zeiten, Arbeitgeber
     @ViewBuilder private var mineCards: some View {
         if let m = mine {
             VStack(alignment: .leading, spacing: 12) {
-                // Ruhig statt blauem Verlauf (Stefan, 19.12.2026): eine große Zahl, darunter zwei gleich hohe Kacheln, Zeiten als Stunden und Minuten.
-                VStack(alignment: .leading, spacing: 14) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(T("Hier verdient")).font(.pt(13, .heavy)).tracking(0.4).foregroundStyle(Palette.soft)
-                        Text(m.earned.map { Money.eur($0) } ?? Fmt.duration(ms: (m.hours ?? 0) * 3_600_000))
-                            .font(.pt(38, .heavy)).tracking(-1).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
-                    }
-                    HStack(alignment: .top, spacing: 10) {
-                        econFact(Fmt.duration(ms: (m.hours ?? 0) * 3_600_000), T("Stunden gesamt"))
-                        econFact("\(m.shifts ?? 0)", T("Einsätze"))
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                    if let em = m.earnedMonth {
-                        Text(T("Diesen Monat %@ · %@", Money.eur(em), Fmt.duration(ms: (m.hoursMonth ?? 0) * 3_600_000)))
-                            .font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
-                    }
-                }
-                .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                earnedCard(m)
 
                 if let e = m.employer {
                     Card(padding: 16) {
