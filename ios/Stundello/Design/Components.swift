@@ -774,10 +774,24 @@ struct TarifTag: View {
         let ultra = tarif == "ultra", plus = tarif == "team"
         let tone = ultra ? Color(light: 0x064588, dark: 0x587490) : plus ? Color(light: 0x38495B, dark: 0x5D7A98) : Palette.soft
         // „Ultra" trägt die Limette der Website: die eine helle Stelle, sonst bleibt die App ruhig (25.12.2026).
-        Text(ultra ? "Ultra" : plus ? "Plus" : "Free")
-            .font(.pt(14, .heavy)).foregroundStyle(ultra ? Palette.limeInk : tone)
+        // Ultra mit Funken und lebendem Verlauf von Markenblau nach Graublau (Stefan, 26.12.2026, 06:59: „sieht langweilig aus").
+        HStack(spacing: 5) {
+            if ultra { Image(systemName: "sparkles").font(.system(size: 11, weight: .bold)) }
+            Text(ultra ? "Ultra" : plus ? "Plus" : "Free").font(.pt(14, .heavy))
+        }
+            .foregroundStyle(ultra ? Color.white : tone)
             .padding(.horizontal, 11).padding(.vertical, 5)
-            .background(ultra ? Palette.lime : tone.opacity(0.15), in: Capsule())
+            .background {
+                if ultra {
+                    TimelineView(.animation(minimumInterval: 1.0 / 20)) { tl in
+                        let k = 0.5 + 0.5 * sin(tl.date.timeIntervalSinceReferenceDate * 1.2)
+                        Capsule().fill(LinearGradient(colors: [Color(hex: 0x7AC3FF), Color(hex: 0x5D7A98), Color(hex: 0x1252A5)],
+                                                      startPoint: UnitPoint(x: -0.6 + k, y: 0), endPoint: UnitPoint(x: 0.9 + k, y: 1)))
+                    }
+                } else {
+                    Capsule().fill(tone.opacity(0.15))
+                }
+            }
             .accessibilityLabel(T("Tarif") + " " + (ultra ? "Ultra" : plus ? "Plus" : "Free"))
     }
 }
