@@ -537,3 +537,4 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Weiter normal committen und auf `main` pushen, App und Web. Web-Änderungen sammeln sich dort.
 - Live nur, wenn Stefan ausdrücklich „live“ sagt: einmal `bash scripts/live.sh`. Das macht genau einen Build. Reine App-Änderungen (iOS, Android, Desktop) brauchen das nie.
 - Ältere Sätze wie „Push auf main geht live“ gelten nicht mehr.
+- **Kein Sekunden-Puls** (Stefan, 27.12.2026: „stell das unbedingt aus“): Der Puls (`/api/live` ohne `who`) ist in Web und iPhone weg und kommt nicht wieder. Aktuell wird beim Öffnen, beim Zurückkehren, nach eigenen Aktionen und in den langsameren Takten einzelner Ansichten. Keine neuen Abfragen im Sekundentakt bauen.

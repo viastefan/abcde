@@ -50,7 +50,7 @@ struct RootView: View {
         .modifier(ShakeForHelp())
         .task { await state.bootstrap() }
         .task(id: scenePhase == .active && state.phase == .signedIn) {
-            if scenePhase == .active, state.phase == .signedIn { await state.followPulse() }
+            if scenePhase == .active, state.phase == .signedIn { await state.refreshOnOpen() }
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active, state.phase == .signedIn {
