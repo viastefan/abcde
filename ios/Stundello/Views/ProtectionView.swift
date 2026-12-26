@@ -583,12 +583,12 @@ struct ProtectionLink: View {
     var body: some View {
         NavigationLink { ProtectionView() } label: {
             HStack(spacing: 14) {
-                Image("i3d-vertrag").resizable().scaledToFit().frame(width: 40, height: 40)
-                Text(T("Lohn und Zeiten geschützt")).font(Typo.strong).foregroundStyle(Palette.ink)
+                Image("i3d-vertrag").resizable().scaledToFit().frame(width: 30, height: 30)
+                Text(T("Lohn und Zeiten geschützt")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
             }
-            .padding(.horizontal, 18).frame(minHeight: 68)
+            .padding(.horizontal, 18).frame(minHeight: 60)
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }.buttonStyle(PressStyle())
     }

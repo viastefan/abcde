@@ -280,29 +280,15 @@ struct SettingsView: View {
         }
         if state.lens != .client, !state.isFree, !state.needsWay {
             // „Meine Karte“ ist keine eigene Zeile mehr (Stefan, 19.12.2026): sie steckt im Profil, das sich über die Karte ganz oben öffnet.
-            NavigationLink {
-                MarketView()
-            } label: {
-                // Helle Karte in der Familie der anderen statt des dunklen Blocks (Stefan, 26.12.2026, 08:40).
-                HStack(spacing: 14) {
-                    Image(systemName: "mappin.and.ellipse").font(.mark(22, .semibold)).foregroundStyle(.white)
-                        .frame(width: 52, height: 52)
-                        .background(LinearGradient(colors: [Color(hex: 0x2C4A6E), Color(hex: 0x5D7A98), Color(hex: 0x7AC3FF)], startPoint: .topLeading, endPoint: UnitPoint(x: 1.25, y: 1.25)),
-                                    in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("Marktplatz")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
-                        Text(state.lens == .admin ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen."))
-                            .font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint.opacity(0.75))
-                }
-                .multilineTextAlignment(.leading).padding(16).padding(.trailing, 4).frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-            }
-            .buttonStyle(PressStyle())
             Card(padding: 8) {
                 VStack(spacing: 0) {
+                    // Eine Zeile wie alle anderen, kein eigener Kasten (Stefan, 26.12.2026, 08:47).
+                    NavigationLink {
+                        MarketView()
+                    } label: {
+                        RowLabel(symbol: "storefront", title: T("Marktplatz"), showsChevron: true, image: "i3d-markt")
+                            .padding(.horizontal, 12)
+                    }
                     NavigationLink {
                         InboxView()
                     } label: {

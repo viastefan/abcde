@@ -101,19 +101,19 @@ struct EarningsView: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(monthLabel).font(.pt(14, .heavy)).foregroundStyle(.white.opacity(0.7))
+            Text(monthLabel).font(.pt(15, .semibold)).foregroundStyle(.white.opacity(0.8))
             Text(Money.eur(total)).font(.pt(44, .heavy)).monospacedDigit().foregroundStyle(.white)
                 .contentTransition(.numericText())
             Text(isLead ? T("Lohnsumme aller Mitarbeitenden") : T("Dein Verdienst bisher"))
-                .font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.75))
+                .font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.75))
             HStack(spacing: 8) {
                 fact(Money.hours(minutes), T("Stunden"))
                 fact(activeCount, T("Freigegeben"))
                 fact("\(open)", T("Offen"))
             }
-            .padding(.top, 10)
+            .padding(.top, 16)
         }
-        .padding(22).frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
         // 26.12.2026 (Stefan: „Verdienst-Container in geilem Gradient und Icon raus"): Marine nach Blau wie die Profilkarte,
         // ohne Zeichen in der Ecke. Vorher fast schwarz mit einem Preisschild.
         .background(LinearGradient(stops: [.init(color: Color(hex: 0x0A132A), location: 0),
@@ -123,59 +123,72 @@ struct EarningsView: View {
                     in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
+    /// Drei Werte nebeneinander, frei auf der Karte statt in eigenen Kästchen: so passt auch „Freigegeben" ganz hinein.
     private func fact(_ v: String, _ l: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(v).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.92)
-            // Eine Zeile, nie mitten im Wort umbrechen („Freigege ben").
-            Text(l).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.72)).lineLimit(1).minimumScaleFactor(0.92)
+            Text(v).font(.pt(20, .heavy)).tracking(-0.3).monospacedDigit().foregroundStyle(.white)
+            Text(l).font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.75))
         }
-        .padding(12).frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
-        .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .lineLimit(1).fixedSize()
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Woraus sich der Betrag zusammensetzt: Balken + Zeilen.
+    /// Woraus sich der Betrag zusammensetzt (neu 26.12.2026, 08:47): Überschrift frei auf der Seite, darunter ruhige
+    /// Zeilen in einer Größe. Den Balken gibt es erst, wenn es mehr als einen Teil zu vergleichen gibt.
     private func breakdown(_ r: WageRow) -> some View {
-        var parts: [(String, Double, UInt32)] = []
-        parts.append((T("Grundlohn"), r.baseAmount ?? 0, 0x0A132A))
-        parts.append((T("Nacht"), r.nightAmount ?? 0, 0x5B5BD6))
-        parts.append((T("Sonntag"), r.sundayAmount ?? 0, 0x38495B))
-        parts.append((T("Feiertag"), r.holidayAmount ?? 0, 0x18A3A3))
-        parts.append((T("Bonus"), r.bonusAmount ?? 0, 0xE9B90F))
-        parts = parts.filter { (p: (String, Double, UInt32)) -> Bool in p.1 > 0 }
-        let sum: Double = max(1, parts.reduce(0.0) { (s: Double, p: (String, Double, UInt32)) -> Double in s + p.1 })
-        return VStack(alignment: .leading, spacing: 14) {
-            Text(T("So setzt er sich zusammen")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
-            GeometryReader { geo in
-                HStack(spacing: 3) {
-                    ForEach(parts, id: \.0) { p in
-                        Capsule().fill(Color(hex: p.2)).frame(width: max(6, (geo.size.width - CGFloat(parts.count) * 3) * p.1 / sum))
+        var parts: [(String, Double, Color)] = []
+        parts.append((T("Grundlohn"), r.baseAmount ?? 0, Color(light: 0x2C4A6E, dark: 0x5D7A98)))
+        parts.append((T("Nacht"), r.nightAmount ?? 0, Color(light: 0x5D7A98, dark: 0x9DB4CC)))
+        parts.append((T("Sonntag"), r.sundayAmount ?? 0, Color(hex: 0x7AC3FF)))
+        parts.append((T("Feiertag"), r.holidayAmount ?? 0, Color(light: 0x9DB4CC, dark: 0xC9D6E4)))
+        parts.append((T("Bonus"), r.bonusAmount ?? 0, Color(hex: 0xE9B90F)))
+        parts = parts.filter { (p: (String, Double, Color)) -> Bool in p.1 > 0 }
+        let sum: Double = max(0.01, parts.reduce(0.0) { (s: Double, p: (String, Double, Color)) -> Double in s + p.1 })
+        let waiting = r.shiftsOpen ?? 0
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(T("Zusammensetzung")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+            VStack(spacing: 0) {
+                if parts.count > 1 {
+                    GeometryReader { geo in
+                        HStack(spacing: 3) {
+                            ForEach(parts, id: \.0) { p in
+                                Capsule().fill(p.2).frame(width: max(8, (geo.size.width - CGFloat(parts.count - 1) * 3) * p.1 / sum))
+                            }
+                        }
                     }
+                    .frame(height: 8).clipShape(Capsule()).padding(.top, 14).padding(.bottom, 8)
                 }
-            }
-            .frame(height: 12)
-            VStack(spacing: 10) {
-                ForEach(parts, id: \.0) { p in
-                    HStack {
-                        Circle().fill(Color(hex: p.2)).frame(width: 9, height: 9)
-                        Text(p.0).font(Typo.body).foregroundStyle(Palette.soft)
-                        Spacer()
-                        Text(Money.eur(p.1)).font(.pt(17, .bold)).monospacedDigit().foregroundStyle(Palette.ink)
+                ForEach(parts, id: \.0) { p in line(p.0, Money.eur(p.1), dot: parts.count > 1 ? p.2 : nil) }
+                if let rate = r.hourlyRate { line(T("Stundenlohn"), Money.eur(rate)) }
+                if (r.freeDays ?? 0) > 0 { line(T("Freie Tage"), "\(r.freeDays ?? 0)") }
+                if waiting > 0 {
+                    NavigationLink { TimesheetView() } label: {
+                        HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(waiting == 1 ? T("1 Schicht offen") : T("%d Schichten offen", waiting)).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                                Text(T("Zählt nach der Freigabe mit")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                            }
+                            Spacer(minLength: 0)
+                            Text(T("Ansehen")).font(.pt(15, .semibold)).foregroundStyle(Palette.smallKeyGlyph)
+                                .padding(.horizontal, 14).frame(height: 36).background(Palette.smallKey, in: Capsule())
+                        }
+                        .frame(minHeight: 60).contentShape(Rectangle())
                     }
-                }
-                if let rate = r.hourlyRate {
-                    HStack { Text(T("Stundenlohn")).font(Typo.body).foregroundStyle(Palette.soft); Spacer(); Text(Money.eur(rate)).font(.pt(17, .bold)).foregroundStyle(Palette.ink) }
-                }
-                if (r.freeDays ?? 0) > 0 {
-                    HStack { Text(T("Freie Tage")).font(Typo.body).foregroundStyle(Palette.soft); Spacer(); Text("\(r.freeDays ?? 0)").font(.pt(17, .bold)).foregroundStyle(Palette.ink) }
+                    .buttonStyle(PressStyle())
                 }
             }
-            if (r.shiftsOpen ?? 0) > 0 {
-                Label(T("%d Schichten warten noch auf Freigabe.", r.shiftsOpen ?? 0), systemImage: "hourglass")
-                    .font(.pt(15, .semibold)).foregroundStyle(Palette.live)
-            }
+            .padding(.horizontal, 18).padding(.vertical, 6)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
         }
-        .padding(20)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+    }
+    private func line(_ name: String, _ value: String, dot: Color? = nil) -> some View {
+        HStack(spacing: 10) {
+            if let dot { Circle().fill(dot).frame(width: 8, height: 8) }
+            Text(name).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+            Spacer(minLength: 8)
+            Text(value).font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.ink)
+        }
+        .lineLimit(1).frame(minHeight: 46)
     }
 
     private func personRow(_ r: WageRow) -> some View {
