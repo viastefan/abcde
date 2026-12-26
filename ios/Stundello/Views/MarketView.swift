@@ -404,7 +404,7 @@ struct MarketView: View {
             }
             .foregroundStyle(on ? Palette.ink : Palette.soft)
             .padding(.horizontal, 13).frame(minHeight: 40)
-            .background { if on { Capsule().fill(Palette.lift).shadow(color: .black.opacity(0.08), radius: 8, y: 3) } }
+            .background { if on { Capsule().fill(Palette.lift).shadow(color: .black.opacity(0.06), radius: 5, y: 2) } }
             .contentShape(Capsule())
         }
         .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])

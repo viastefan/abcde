@@ -200,7 +200,7 @@ struct PlaceMapThumb: View {
                         .overlay { Image(systemName: "mappin.circle.fill").font(.mark(22, .bold)).symbolRenderingMode(.palette).foregroundStyle(.white, Color(hex: 0xE0483A)) }
                         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.white, lineWidth: 3))
-                        .shadow(color: .black.opacity(0.22), radius: 8, y: 3)
+                        .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
                 }
                 .buttonStyle(PressStyle())
                 .accessibilityLabel(T("In Google Maps öffnen"))
@@ -401,7 +401,7 @@ struct ObjectDetailView: View {
                 .padding(14)
             }
         }
-        .shadow(color: .black.opacity(0.12), radius: 18, y: 10)
+        .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
     }
 
     private var actionRow: some View {

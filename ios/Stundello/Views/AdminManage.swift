@@ -376,7 +376,7 @@ struct InviteSheet: View {
                         Text(r.1).font(.pt(16, .bold)).lineLimit(1).minimumScaleFactor(0.8)
                             .foregroundStyle(on ? Palette.ink : Palette.soft)
                             .frame(maxWidth: .infinity, minHeight: 46)
-                            .background { if on { Capsule().fill(Palette.lift).shadow(color: .black.opacity(0.08), radius: 8, y: 3) } }
+                            .background { if on { Capsule().fill(Palette.lift).shadow(color: .black.opacity(0.06), radius: 5, y: 2) } }
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
@@ -506,7 +506,7 @@ struct FloatingFaces: View {
                             Avatar(name: m.displayName, size: spot.size, email: m.email)
                                 .background(Palette.fill, in: Circle())
                                 .padding(3).background(Palette.paper, in: Circle())
-                                .shadow(color: .black.opacity(0.1), radius: 6, y: 3)
+                                .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
                                 // Gesichter bleiben aufrecht, während sich der Ring dreht.
                                 .rotationEffect(.radians(-a))
                         }
@@ -568,7 +568,7 @@ struct FloatingFaces: View {
         }
         .frame(width: core, height: core)
         .padding(3).background(Palette.paper, in: Circle())
-        .shadow(color: Color.black.opacity(0.18), radius: 16, y: 9)
+        .shadow(color: Color.black.opacity(0.06), radius: 5, y: 2)
         .scaleEffect(done ? 1.06 : 1)
     }
 }

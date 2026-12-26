@@ -231,7 +231,7 @@ private struct LiveMap: View {
                             Avatar(name: p.displayName, size: 46, email: p.email)
                                 .background { if p.active?.status != "paused" { LivePulse(size: 46) } }
                                 .overlay(Circle().strokeBorder(.white, lineWidth: 3))
-                                .shadow(color: .black.opacity(0.22), radius: 8, y: 4)
+                                .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
                         }
                         .buttonStyle(PressStyle()).accessibilityLabel(p.displayName)
                     }

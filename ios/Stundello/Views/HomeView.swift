@@ -671,7 +671,7 @@ struct ShiftCard: View {
                 .foregroundStyle(quiet ? Palette.startGlyph : accent)
                 .frame(maxWidth: .infinity, minHeight: 62)
                 .background(quiet ? Palette.action : Color.white, in: Capsule())
-                .shadow(color: .black.opacity(quiet ? 0 : 0.18), radius: 14, y: 8)
+                .shadow(color: .black.opacity(quiet ? 0 : 0.06), radius: 5, y: 2)
             }
             .buttonStyle(PressStyle())
             .disabled(busy)
@@ -1370,7 +1370,7 @@ private struct PlaceRadar: View {
                     Circle().fill(Palette.live.opacity(0.28 * (1 - p))).frame(width: 60 + 150 * p, height: 60 + 150 * p)
                 }
                 Circle().fill(Palette.live).frame(width: 18, height: 18).padding(5).background(.white, in: Circle())
-                    .shadow(color: .black.opacity(0.2), radius: 7, y: 3)
+                    .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
             }
         }
         .accessibilityHidden(true)

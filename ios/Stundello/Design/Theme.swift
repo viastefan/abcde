@@ -86,10 +86,10 @@ enum Palette {
     static var send: Color { plain ? Color(light: 0x5D7A98, dark: 0x9DB4CC) : live }
     static var sendGlyph: Color { Color(light: 0xFFFFFF, dark: 0x0A132A) }
     /// Haupttasten als weiße Kapsel wie „Demo ansehen" auf dem ersten Bildschirm (Stefan, 26.12.2026, 06:26:
-    /// „Buttons eher weiß machen"): hell weiß mit ganz flachem Schatten, dunkel die angehobene Fläche. Die Schrift
+    /// „Buttons eher weiß machen"): hell weiß, nur eine hauchfeine Kante statt eines weichen Schattens (26.12.2026, 08:01), dunkel die angehobene Fläche. Die Schrift
     /// darauf ist die Schriftfarbe. Das Graublau #5D7A98 bleibt für Zeichen, Kreise, Schalter und die Senden-Taste.
     static var key: AnyShapeStyle {
-        AnyShapeStyle(Color(light: 0xFFFFFF, dark: 0x1B2948).shadow(.drop(color: Color(light: 0x0A132A, dark: 0x000000).opacity(0.10), radius: 7, x: 0, y: 2)))
+        AnyShapeStyle(Color(light: 0xFFFFFF, dark: 0x1B2948).shadow(.drop(color: Color(light: 0x0A132A, dark: 0x000000).opacity(0.07), radius: 1.5, x: 0, y: 0.5)))
     }
     static var keyGlyph: Color { Color(light: 0x0A132A, dark: 0xF1F3F8) }
     /// Keine eigene Farbe gewählt: Tasten und Kreise bleiben neutral.

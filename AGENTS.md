@@ -411,6 +411,8 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 
 ## Farben hell und dunkel (26.12.2026, von Stefan freigegeben: „passen, so umsetzen")
 
+- **Schatten (26.12.2026, 08:01):** Tasten und Kapseln haben nie einen weichen, sichtbaren Schatten. Höchstens eine hauchfeine Kante; schwebende Flächen höchstens 6 % Schwarz, Radius 5.
+
 - Hell: Grund `#F7F4EE` (sandhell, nie reines Weiß), Karten `#FFFFFF`, Fläche und Feld `#F1EEE8`, Schrift `#0A132A`, leise `#56607D`, Akzent Graublau `#5D7A98`, Tönung `#E4ECF5`. Auf Blättern (Sheets) umgekehrt: Grund weiß, Karten `#F7F4EE`.
 - Dunkel: immer Blau-Schwarz, nie neutrales Grau oder Schwarz. Grund `#03060E`, Karten `#121B2E`, angehoben `#1C2742`, Fläche `#18223A`, Blätter eine Stufe heller (`#101828`, Karten darin `#1E2940`), Schrift `#F1F3F8`, leise `#B3BACC`, Akzent hell `#9DB4CC`. Keine System-Materialien (`.regularMaterial`) für Fenster, Suchfeld oder Blätter: die werden im Dunkeln grau.
 - Logo und App-Symbol bleiben im Markenblau `#7AC3FF` bzw. weiß auf dunklem Blau-Verlauf. Gefüllte Karten: Verlauf Marine `#0A132A` → `#2C4A6E` → `#5D7A98` → `#7AC3FF`.

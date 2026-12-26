@@ -150,10 +150,10 @@ struct TaskDetailView: View {
             Button { finish(task) } label: {
                 Group {
                     if finishing { ProgressView().tint(Palette.keyGlyph) } else {
-                        Text(task.isComplete ? T("Abschließen und weitergeben") : T("Alles abschließen, %d offen", task.totalCount - task.doneCount)).font(.pt(18, .bold))
+                        Text(task.isComplete ? T("Abschließen und weitergeben") : T("Alles abschließen, %d offen", task.totalCount - task.doneCount)).font(.pt(17, .bold))
                     }
                 }
-                .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 60).background(Palette.key, in: Capsule())
+                .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 50).background(Palette.key, in: Capsule())
             }
             .buttonStyle(PressStyle()).disabled(finishing)
         }

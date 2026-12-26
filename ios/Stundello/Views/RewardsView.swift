@@ -169,7 +169,7 @@ struct RewardsView: View {
         .padding(24).frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.hero,
                     in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-        .shadow(color: Color.black.opacity(0.2), radius: 20, y: 12)
+        .shadow(color: Color.black.opacity(0.06), radius: 5, y: 2)
     }
 
     private func rewardsSection(_ m: GameMe) -> some View {

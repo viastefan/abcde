@@ -86,6 +86,6 @@ struct FlagView: View {
         }
         .frame(width: 54, height: 54).clipShape(Circle())
         .overlay { Circle().fill(RadialGradient(colors: [.white.opacity(0.45), .clear], center: UnitPoint(x: 0.32, y: 0.24), startRadius: 0, endRadius: 26)) }
-        .shadow(color: .black.opacity(0.2), radius: 8, y: 5).accessibilityHidden(true)
+        .shadow(color: .black.opacity(0.06), radius: 5, y: 2).accessibilityHidden(true)
     }
 }

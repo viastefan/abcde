@@ -230,7 +230,7 @@ struct PairSwitch: View {
         return Button { Haptics.select(); withAnimation(.schifta) { isRight = v } } label: {
             Text(t).font(.pt(16, .bold)).lineLimit(1).minimumScaleFactor(0.75).foregroundStyle(on ? Palette.ink : Palette.soft)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .background { if on { Capsule().fill(Palette.lift).shadow(color: .black.opacity(0.08), radius: 8, y: 3) } }
+                .background { if on { Capsule().fill(Palette.lift).shadow(color: .black.opacity(0.06), radius: 5, y: 2) } }
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])

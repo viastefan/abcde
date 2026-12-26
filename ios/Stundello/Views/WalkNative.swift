@@ -271,7 +271,7 @@ struct WalkLiveView: View {
         }
         .animation(.snappy(duration: 0.3), value: canAdd)
         .padding(16)
-        .background { RoundedRectangle(cornerRadius: 36, style: .continuous).fill(.regularMaterial).overlay(RoundedRectangle(cornerRadius: 36, style: .continuous).fill(Palette.surface.opacity(0.75))).shadow(color: .black.opacity(0.12), radius: 24, y: 10) }
+        .background { RoundedRectangle(cornerRadius: 36, style: .continuous).fill(.regularMaterial).overlay(RoundedRectangle(cornerRadius: 36, style: .continuous).fill(Palette.surface.opacity(0.75))).shadow(color: .black.opacity(0.06), radius: 5, y: 2) }
         .padding(.horizontal, 10).padding(.bottom, 6)
     }
 

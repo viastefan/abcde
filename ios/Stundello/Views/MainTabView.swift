@@ -303,7 +303,7 @@ struct FloatingTabBar: View {
         .padding(5)
         .background(.ultraThinMaterial, in: Capsule())
         .background(Palette.surface.opacity(0.7), in: Capsule())
-        .shadow(color: .black.opacity(0.14), radius: 20, y: 8)
+        .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
         .padding(.horizontal, 20)
         .padding(.bottom, 6)
     }
@@ -329,10 +329,11 @@ struct InboxBell: View {
 }
 
 
-/// Die Kapsel hinter dem gewählten Reiter: ab iOS 26 echtes Glas, davor eine leise Fläche.
+/// Die Kapsel hinter dem gewählten Reiter.
 private struct TabGlass: View {
     var body: some View {
-        if #available(iOS 26.0, *) { Capsule().fill(Palette.ink.opacity(0.05)).glassEffect(.regular, in: .capsule) }
-        else { Capsule().fill(Palette.ink.opacity(0.08)) }
+        // Glas-Anmutung ohne den weichen Systemschatten, der wie ein Fleck wirkte (Stefan, 26.12.2026, 08:01).
+        Capsule().fill(.ultraThinMaterial)
+            .overlay(Capsule().fill(LinearGradient(colors: [Palette.ink.opacity(0.05), Palette.ink.opacity(0.09)], startPoint: .top, endPoint: .bottom)))
     }
 }
