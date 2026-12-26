@@ -699,7 +699,7 @@ struct GigCard: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     VStack(alignment: .trailing, spacing: 1) {
-                        Text(gig.bookings == nil ? MarketKind.eur(gig.total) : "\(gig.taken)/\(gig.spots)").font(.pt(22, .heavy)).tracking(-0.5).monospacedDigit().foregroundStyle(Palette.ink)
+                        Text(gig.bookings == nil ? MarketKind.eur(gig.total) : "\(gig.taken)/\(gig.spots)").font(.pt(22, .heavy)).tracking(-0.5).foregroundStyle(Palette.ink)
                         Text(gig.bookings != nil ? T("besetzt") : gig.pay.type == "fest" ? T("Festpreis") : T("%@ je Stunde", MarketKind.eur(gig.pay.amount))).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                     }
                     .lineLimit(1).fixedSize()

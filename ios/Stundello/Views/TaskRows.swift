@@ -73,7 +73,6 @@ struct TaskCountChip: View {
     var body: some View {
         Text(verbatim: "\(done)/\(total)")
             .font(.pt(14, .bold))
-            .monospacedDigit()
             .contentTransition(.numericText(value: Double(done)))
             .foregroundStyle(full ? Palette.live : Palette.soft)
             .lineLimit(1)
@@ -103,7 +102,7 @@ struct TaskSteps: View {
                 }
             }
             .frame(maxWidth: 128).frame(height: 5)
-            Text(T("%d von %d", done, total)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).contentTransition(.numericText(value: Double(done))).lineLimit(1)
+            Text(T("%d von %d", done, total)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).contentTransition(.numericText(value: Double(done))).lineLimit(1)
             Spacer(minLength: 0)
         }
         .animation(.schifta, value: done)
@@ -158,7 +157,7 @@ struct TaskSiteGroups<Row: View>: View {
                                 Text(p.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                                 Spacer(minLength: 6)
                                 let left = p.tasks.filter(\.needsWork).count
-                                if left > 0 { Text(T("%d offen", left)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).contentTransition(.numericText()) }
+                                if left > 0 { Text(T("%d offen", left)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).contentTransition(.numericText()) }
                             }
                         }
                     }

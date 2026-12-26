@@ -173,7 +173,7 @@ struct ShiftDetailSheet: View {
             HStack(alignment: .bottom, spacing: 10) {
                 VStack(alignment: .leading, spacing: 1) {
                     if let e = detailEntry, !e.timeRange.isEmpty {
-                        Text(e.timeRange).font(.pt(31, .heavy)).tracking(-0.8).monospacedDigit().foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(e.timeRange).font(.pt(31, .heavy)).tracking(-0.8).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
                     } else if isLive, let a = active {
                         Text(T("Seit %@ Uhr", Fmt.time(iso: a.startAt))).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(.white).lineLimit(1)
                     }
@@ -365,7 +365,7 @@ struct ShiftDetailSheet: View {
                                 .font(Typo.small).foregroundStyle(Palette.soft)
                         }
                         Spacer()
-                        Text(Fmt.duration(ms: shift.netMs())).font(Typo.body).monospacedDigit().foregroundStyle(Palette.ink)
+                        Text(Fmt.duration(ms: shift.netMs())).font(Typo.body).foregroundStyle(Palette.ink)
                     }
                 }
                 NavigationLink { TimesheetView() } label: {

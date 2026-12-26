@@ -159,7 +159,7 @@ enum Fmt {
         f.locale = Locale(identifier: "de_DE")
         f.minimumFractionDigits = 2
         f.maximumFractionDigits = 2
-        return (f.string(from: NSNumber(value: value)) ?? String(format: "%.2f", value)) + " €"
+        return (f.string(from: NSNumber(value: value)) ?? String(format: "%.2f", value)) + "\u{202F}€"
     }
 }
 

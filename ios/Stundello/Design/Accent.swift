@@ -150,7 +150,7 @@ struct AccentSheet: View {
                 Circle().fill(tones.live).frame(width: 12, height: 12)
                 Text(T("Schicht läuft")).font(Typo.strong).foregroundStyle(tones.live)
                 Spacer(minLength: 8)
-                Text("3:42").font(.pt(26, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
+                Text("3:42").font(.pt(26, .heavy)).foregroundStyle(Palette.ink)
             }
             Capsule().fill(Palette.fill).frame(height: 10)
                 .overlay(alignment: .leading) { GeometryReader { g in Capsule().fill(tones.live).frame(width: g.size.width * 0.62) } }

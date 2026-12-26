@@ -94,10 +94,18 @@ export default function TasksBoard({
   return (
     <section className={`tb2 ${className}`} aria-label={tr("section.tasks")}>
       {/* Kopf wie in der App: nur die Überschrift. Neu anlegen geht über das Plus oben rechts. */}
-      <h2 className="home-h">{tr("section.tasks")}</h2>
+      {/* Kein „Alle ansehen" unten: die Überschrift mit Zahl und Pfeil öffnet alle (Stefan, 26.12.2026, 20:16). */}
+      <h2 className="home-h">
+        <button type="button" onClick={onAll} className="home-go" aria-label={allOpen > 1 ? tr("tasks.allN", { n: allOpen }) : tr("tasks.all")}>
+          {tr("section.tasks")}{allOpen > 0 && <span>{allOpen}</span>}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </h2>
 
       <RoomsToday />
 
+      {/* Alles Weitere in einem Kasten wie beim Schnellzugriff (Stefan, 26.12.2026, 20:08). */}
+      <div className="tb2-card">
       {open.length === 0 && <p className="tb2-empty">{due.length === 0 ? tr("tasks.nothingToday") : tr("tasks.allDoneShort")}</p>}
       {late.length > 0 && (
         <div className="tb2-late" role="group" aria-label={tr("task.overdue")}>
@@ -128,10 +136,7 @@ export default function TasksBoard({
         </div>
       )}
 
-      <button type="button" onClick={onAll} className="tb2-all">
-        {allOpen > 1 ? tr("tasks.allN", { n: allOpen }) : tr("tasks.all")}
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 5l7 7-7 7" /></svg>
-      </button>
+      </div>
     </section>
   );
 }

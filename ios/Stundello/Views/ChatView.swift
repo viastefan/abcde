@@ -160,13 +160,13 @@ struct ConversationCard: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(convo.person.displayName).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                     Spacer(minLength: 4)
-                    if let at = when { Text(at).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(new > 0 ? Palette.ink : Palette.faint).lineLimit(1).fixedSize() }
+                    if let at = when { Text(at).font(.pt(14, .medium)).foregroundStyle(new > 0 ? Palette.ink : Palette.faint).lineLimit(1).fixedSize() }
                 }
                 HStack(alignment: .top, spacing: 8) {
                     Text(preview).font(Typo.small).foregroundStyle(new > 0 ? Palette.ink : Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
                     if new > 0 {
-                        Text(verbatim: "\(new)").font(.fixed(13, .bold)).monospacedDigit().foregroundStyle(.white).padding(.horizontal, 7).frame(minWidth: 22, minHeight: 22)
+                        Text(verbatim: "\(new)").font(.fixed(13, .bold)).foregroundStyle(.white).padding(.horizontal, 7).frame(minWidth: 22, minHeight: 22)
                             .background(dotColor.gradient, in: Capsule()).accessibilityLabel(T("%d ungelesen", new))
                     }
                 }
@@ -636,7 +636,7 @@ struct AnnouncementsRow: View {
             }
             Spacer(minLength: 56)
             if data.unread > 0 {
-                Text(verbatim: "\(data.unread)").font(.fixed(15, .bold)).monospacedDigit().foregroundStyle(Color(hex: 0x8A3A14))
+                Text(verbatim: "\(data.unread)").font(.fixed(15, .bold)).foregroundStyle(Color(hex: 0x8A3A14))
                     .padding(.horizontal, 9).frame(minWidth: 28, minHeight: 28).background(.white, in: Capsule())
                     .accessibilityLabel(T("%d ungelesen", data.unread))
             }

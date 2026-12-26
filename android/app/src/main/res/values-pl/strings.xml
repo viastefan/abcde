@@ -2,8 +2,8 @@
 <!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->
 <resources>
     <string name="welcome_claim">Zmiany, które po prostu działają.</string>
-    <string name="welcome_hello">Witaj w Stundello</string>
-    <string name="welcome_next">Dalej</string>
+    <string name="welcome_hello">Zaloguj się</string>
+    <string name="welcome_next">Kontynuuj</string>
     <string name="terms">Regulamin</string>
     <string name="site_photo">Zdjęcie obiektu</string>
     <string name="photo_take">Zrób zdjęcie</string>
@@ -541,4 +541,5 @@
     <string name="problem_ask_app">Mam problem z aplikacją.</string>
     <string name="problem_ask_said">Mam problem: %s</string>
     <string name="problem_ask_error">Komunikat: %s</string>
+    <string name="shift_over">po czasie</string>
 </resources>

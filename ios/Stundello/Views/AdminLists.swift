@@ -110,7 +110,7 @@ struct ContractsNativeView: View {
         GlowHead(icon: "dokumente", tone: PageTone.contracts) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(T("Im Monat")).font(.pt(15, .medium)).opacity(0.85)
-                Text(Money.eur(running.reduce(0) { $0 + monthly($1) })).font(.fixed(36, .heavy)).tracking(-1).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                Text(Money.eur(running.reduce(0) { $0 + monthly($1) })).font(.fixed(36, .heavy)).tracking(-1).lineLimit(1).minimumScaleFactor(0.7)
                 Text(running.count == 1 ? T("1 laufender Vertrag") : T("%d laufende Verträge", running.count)).font(.pt(15, .medium)).opacity(0.85)
             }
         }
@@ -138,7 +138,7 @@ struct ContractsNativeView: View {
                     .lineLimit(1)
                     Spacer(minLength: 4)
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text(c.billing == "pauschal" ? Money.eur(c.monthlyFee) : Money.eur(c.hourlyRate)).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
+                        Text(c.billing == "pauschal" ? Money.eur(c.monthlyFee) : Money.eur(c.hourlyRate)).font(Typo.strong).foregroundStyle(Palette.ink)
                         Text(c.billing == "pauschal" ? T("im Monat") : T("pro Stunde")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                     }
                     .lineLimit(1).fixedSize()
@@ -163,7 +163,7 @@ struct ContractsNativeView: View {
                 HStack(spacing: 8) {
                     Text(T("Laufzeit")).foregroundStyle(Palette.soft)
                     Spacer(minLength: 8)
-                    Text(day(c.endDate).map { s + " – " + $0 } ?? T("seit %@", s)).monospacedDigit().foregroundStyle(Palette.ink)
+                    Text(day(c.endDate).map { s + " – " + $0 } ?? T("seit %@", s)).foregroundStyle(Palette.ink)
                 }
                 .font(Typo.small).lineLimit(1).padding(.horizontal, 4).frame(minHeight: 30)
             }
@@ -252,7 +252,7 @@ struct InvoicesNativeView: View {
                                 }
                                 Spacer(minLength: 8)
                                 VStack(alignment: .trailing, spacing: 4) {
-                                    Text(Money.eur(inv.totalGross)).font(.pt(18, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
+                                    Text(Money.eur(inv.totalGross)).font(.pt(18, .heavy)).foregroundStyle(Palette.ink)
                                     if overdue { pill(T("Überfällig"), Palette.danger) }
                                     else if inv.status == "paid" { pill(T("Bezahlt"), Palette.link) }
                                     else if inv.status == "open" { pill(T("Offen"), Palette.live) }
@@ -263,7 +263,7 @@ struct InvoicesNativeView: View {
                             if open == inv.id {
                                 VStack(spacing: 6) {
                                     ForEach(Array((inv.items ?? []).enumerated()), id: \.offset) { _, it in
-                                        HStack { Text(it.description ?? "").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2); Spacer(minLength: 8); Text(Money.eur(it.amount)).font(.pt(15, .bold)).monospacedDigit().foregroundStyle(Palette.ink) }
+                                        HStack { Text(it.description ?? "").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2); Spacer(minLength: 8); Text(Money.eur(it.amount)).font(.pt(15, .bold)).foregroundStyle(Palette.ink) }
                                     }
                                     Divider()
                                     HStack { Text(T("Netto")).font(Typo.small).foregroundStyle(Palette.soft); Spacer(); Text(Money.eur(inv.totalNet)).font(.pt(15, .bold)).foregroundStyle(Palette.ink) }
@@ -281,7 +281,7 @@ struct InvoicesNativeView: View {
 
     private func stat(_ v: String, _ l: String, _ c: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(v).font(.pt(20, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
+            Text(v).font(.pt(20, .heavy)).foregroundStyle(Palette.ink)
             Text(l).font(.pt(14, .bold)).foregroundStyle(c)
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading).cardGround(26)
@@ -362,7 +362,7 @@ struct MaterialNativeView: View {
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
                             Text(l.label ?? "").font(.pt(21, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
-                            Text("\((l.qty ?? "").isEmpty ? "1" : l.qty ?? "1") ×").font(.pt(19, .heavy)).monospacedDigit().foregroundStyle(Palette.soft).fixedSize()
+                            Text("\((l.qty ?? "").isEmpty ? "1" : l.qty ?? "1") ×").font(.pt(19, .heavy)).foregroundStyle(Palette.soft).fixedSize()
                         }
                     }
                 }
@@ -631,7 +631,7 @@ struct MaterialNewSheet: View {
             Text(l.label).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2)
             Spacer(minLength: 10)
             step(l.n > 1 ? "minus" : "trash", T("Weniger")) { change(l.id, -1) }
-            Text("\(l.n)").font(.pt(19, .heavy)).monospacedDigit().foregroundStyle(Palette.ink).frame(minWidth: 30).contentTransition(.numericText())
+            Text("\(l.n)").font(.pt(19, .heavy)).foregroundStyle(Palette.ink).frame(minWidth: 30).contentTransition(.numericText())
             step("plus", T("Mehr")) { change(l.id, 1) }
         }
         .padding(.leading, 22).padding(.trailing, 12).frame(minHeight: 64)

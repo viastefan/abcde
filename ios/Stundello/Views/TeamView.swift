@@ -107,7 +107,7 @@ struct TeamView: View {
                         .animation(.spring(response: 0.5, dampingFraction: 0.78).delay(Double(i) * 0.05), value: appeared)
                 }
                 if rest > 0 {
-                    slot(T("Weitere")) { Text("+\(rest)").font(.pt(17, .bold)).monospacedDigit().frame(width: 54, height: 54).background(.white.opacity(0.18), in: Circle()) }
+                    slot(T("Weitere")) { Text("+\(rest)").font(.pt(17, .bold)).frame(width: 54, height: 54).background(.white.opacity(0.18), in: Circle()) }
                 }
                 if lead {
                     Button { Haptics.tap(); showInvite = true } label: {
@@ -226,7 +226,7 @@ struct TeamView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(title).sectionHead()
-                    Text("\(list.count)").font(Typo.heading).monospacedDigit().foregroundStyle(Palette.faint)
+                    Text("\(list.count)").font(Typo.heading).foregroundStyle(Palette.faint)
                     Spacer()
                 }
                 if let hint { Text(hint).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, -6) }
@@ -461,7 +461,7 @@ struct SitesView: View {
                         Spacer(minLength: 0)
                         if open > 0 {
                             // Eine blaue Zahl allein sagte nicht, was gemeint ist (Stefan, 26.12.2026, 17:11).
-                            Text(open == 1 ? T("1 Aufgabe") : T("%d Aufgaben", open)).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
+                            Text(open == 1 ? T("1 Aufgabe") : T("%d Aufgaben", open)).foregroundStyle(Palette.soft).lineLimit(1)
                                 .accessibilityLabel(open == 1 ? T("1 offene Aufgabe") : T("%@ offene Aufgaben", "\(open)"))
                         }
                     }

@@ -463,7 +463,7 @@ struct ObjectDetailView: View {
 
     private func tile(_ value: String, _ label: String) -> some View {
         VStack(spacing: 1) {
-            Text(value).font(.pt(20, .heavy)).tracking(-0.4).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+            Text(value).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
             Text(label).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
         }
         .frame(maxWidth: .infinity)
@@ -583,18 +583,18 @@ struct ObjectDetailView: View {
             HStack(spacing: 14) {
                 VStack(spacing: -1) {
                     Text(d.map { $0.formatted(.dateTime.weekday(.abbreviated)) } ?? "").font(.pt(14, .semibold)).opacity(0.85)
-                    Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(20, .heavy)).tracking(-0.4).monospacedDigit()
+                    Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(20, .heavy)).tracking(-0.4)
                 }
                 .foregroundStyle(today ? Palette.startGlyph : Palette.ink)
                 .frame(width: 52, height: 54)
                 .background(today ? Palette.action : Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text([from, to].compactMap { $0 }.joined(separator: "–")).font(.pt(17, .semibold)).monospacedDigit().foregroundStyle(Palette.ink)
+                    Text([from, to].compactMap { $0 }.joined(separator: "–")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
                     Text([who?.display, moment(date, from, to)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 if let w = who { Avatar(name: w.display, size: 34, email: w.email, url: w.avatarUrl) }
-                else if let l = length(from, to) { Text(l).font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.soft) }
+                else if let l = length(from, to) { Text(l).font(.pt(15, .semibold)).foregroundStyle(Palette.soft) }
             }
             .padding(.horizontal, 12).padding(.vertical, 8).contentShape(Rectangle())
         }
@@ -738,7 +738,7 @@ struct ObjectDetailView: View {
                         HStack(alignment: .top) {
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(m.earned == nil ? T("Hier gearbeitet") : T("Hier verdient")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
-                                Text(m.earned.map { Money.eur($0) } ?? worked(m.hours)).font(.pt(38, .heavy)).tracking(-1.2).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                                Text(m.earned.map { Money.eur($0) } ?? worked(m.hours)).font(.pt(38, .heavy)).tracking(-1.2).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
                                     .contentTransition(.numericText())
                             }
                             Spacer(minLength: 0)
@@ -754,7 +754,7 @@ struct ObjectDetailView: View {
                                 HStack {
                                     Text(T("Davon diesen Monat")).foregroundStyle(Palette.soft)
                                     Spacer(minLength: 8)
-                                    Text(Money.eur(em)).fontWeight(.semibold).monospacedDigit().foregroundStyle(Palette.ink)
+                                    Text(Money.eur(em)).fontWeight(.semibold).foregroundStyle(Palette.ink)
                                 }
                                 .font(.pt(15, .medium)).lineLimit(1)
                                 GeometryReader { g in
@@ -781,7 +781,7 @@ struct ObjectDetailView: View {
 
     private func mineFact(_ v: String, _ l: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(v).font(.pt(17, .semibold)).monospacedDigit().foregroundStyle(Palette.ink)
+            Text(v).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
             Text(l).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
         }
         .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)

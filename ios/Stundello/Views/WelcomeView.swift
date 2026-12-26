@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Erster Bildschirm: Anmelden oder die Demo ansehen. Datenschutz und
 /// Impressum sind schon hier erreichbar.
-/// Der erste Bildschirm (Stefan, 26.12.2026, 10:23): ganz ruhig. Klein das S, darunter zwei Zeilen, unten eine Taste.
+/// Der erste Bildschirm (Stefan, 26.12.2026, 20:08, Vorbild Cursor): ganz klein das S über „Anmelden", unten eine Taste „Fortfahren".
 /// Die Demo und die Rechtstexte bleiben erreichbar, treten aber zurück.
 struct WelcomeView: View {
     @EnvironmentObject private var state: AppState
@@ -20,24 +20,24 @@ struct WelcomeView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Color.clear.frame(height: geo.size.height * 0.36)
                 // Das S liegt grau im Grund, ein Licht wandert darüber (Stefan, 26.12.2026, 12:42: „Logo eingebettet, eher grau").
-                SunkIcon(name: "logo", size: 64, sweep: true).frame(width: 50, alignment: .leading)
+                SunkIcon(name: "logo", size: 38, sweep: true).frame(width: 30, alignment: .leading)
                     .opacity(stage >= 1 ? 1 : 0).scaleEffect(stage >= 1 ? 1 : 0.86, anchor: .leading)
                 VStack(alignment: .leading, spacing: 2) {
-                    line(T("Willkommen bei Stundello"), Palette.ink, 0)
+                    line(T("Anmelden"), Palette.ink, 0)
                     line(T("Schichten, die einfach laufen."), Palette.soft, 1)
                 }
-                .padding(.top, 22)
+                .padding(.top, 16)
                 .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 24)
                 VStack(spacing: 6) {
                     Button { Haptics.tap(); showLogin = true } label: {
-                        Text(T("Weiter")).font(.pt(17, .semibold)).foregroundStyle(Color(hex: 0x141414)).frame(maxWidth: .infinity, minHeight: 50)
+                        Text(T("Fortfahren")).font(.pt(17, .semibold)).foregroundStyle(Color(hex: 0x141414)).frame(maxWidth: .infinity, minHeight: 50)
                             .background(.white, in: Capsule()).overlay { Capsule().strokeBorder(Palette.edge, lineWidth: 0.8) }.shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 10, y: 3)
                             .contentShape(Capsule())
                     }
                     .buttonStyle(PressStyle())
                     Button { Haptics.tap(); showDemoChoice = true } label: {
-                        Group { if demoLoading { ProgressView().tint(Palette.ink) } else { Text(T("Demo ansehen")).font(Typo.strong).foregroundStyle(Palette.ink) } }
+                        Group { if demoLoading { ProgressView().tint(Palette.ink) } else { Text(T("Demo ansehen")).font(.pt(15, .medium)).foregroundStyle(Palette.soft) } }
                             .frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
                     }
                     .buttonStyle(PressStyle()).disabled(demoLoading)

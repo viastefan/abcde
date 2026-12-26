@@ -197,8 +197,17 @@ fun TasksPeek(vm: MainViewModel, isLead: Boolean, onTasks: () -> Unit) {
     val today = Fmt.dayKey(Fmt.today())
     val open = tasks.orEmpty().filter { it.date <= today && it.completedAt == null && !it.isComplete }.sortedWith(compareBy({ it.date }, { it.dueTime ?: "99" }))
     if (open.isEmpty()) return
-    SectionTitle(stringResource(R.string.tab_tasks))
-    VSpace(12.dp)
+    // Zahl und Pfeil in der Überschrift statt „Alle Aufgaben" darunter (Stefan, 26.12.2026, 20:16).
+    val all = stringResource(R.string.all_tasks)
+    Row(
+        Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = all, onClick = onTasks).padding(end = 10.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        SectionTitle(stringResource(R.string.tab_tasks))
+        Text(open.size.toString(), style = MaterialTheme.typography.bodyLarge, color = c.faint)
+        Text("›", style = MaterialTheme.typography.bodyLarge, color = c.faint)
+    }
+    VSpace(8.dp)
     // Je Objekt eine Karte, wie auf dem iPhone (26.12.2026, 13:15): Bild und Name führen sie an, darunter die Aufgaben groß und ganz
     // ausgeschrieben, der Fortschritt als Stücke, eines je Bereich.
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -231,7 +240,6 @@ fun TasksPeek(vm: MainViewModel, isLead: Boolean, onTasks: () -> Unit) {
             }
         }
     }
-    if (open.size > 3) TextKey(stringResource(R.string.all_tasks), onTasks, color = c.soft)
 }
 
 /** „Heute" für Mitarbeitende, Reihenfolge wie auf dem iPhone: Schicht, Aufgaben, Schnellzugriff. */

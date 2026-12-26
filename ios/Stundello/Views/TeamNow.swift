@@ -50,7 +50,7 @@ struct TeamNowSection: View {
                         Text(who.member.displayName).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                         Spacer(minLength: 8)
                         Text(who.now.paused == true ? T("Pause") : T("seit %@", Fmt.time(iso: who.now.since ?? "")))
-                            .font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
+                            .font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
                     }
                     .accessibilityElement(children: .combine)
                 }

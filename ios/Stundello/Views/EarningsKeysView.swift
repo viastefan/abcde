@@ -105,8 +105,8 @@ struct EarningsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text((isLead ? T("Löhne") : T("Dein Verdienst")) + ", " + monthLabel).font(.pt(15, .medium)).opacity(0.85).lineLimit(1)
-                    Text(Money.eur(total)).font(.fixed(44, .heavy)).tracking(-1.3).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6).contentTransition(.numericText(value: total))
-                    Text(Money.hours(minutes).replacingOccurrences(of: " h", with: " ") + T("Std.") + ", " + (approved == 1 ? T("1 Schicht freigegeben") : T("%d Schichten freigegeben", approved))).font(.pt(15, .medium)).monospacedDigit().opacity(0.85).lineLimit(1).minimumScaleFactor(0.85)
+                    Text(Money.eur(total)).font(.fixed(44, .heavy)).tracking(-1.3).lineLimit(1).minimumScaleFactor(0.6).contentTransition(.numericText(value: total))
+                    Text(Money.hours(minutes).replacingOccurrences(of: " h", with: " ") + T("Std.") + ", " + (approved == 1 ? T("1 Schicht freigegeben") : T("%d Schichten freigegeben", approved))).font(.pt(15, .medium)).opacity(0.85).lineLimit(1).minimumScaleFactor(0.85)
                 }
                 if isLead, total > 0, rows.filter({ ($0.totalAmount ?? 0) > 0 }).count > 1 { shares }
                 if open > 0 {
@@ -190,7 +190,7 @@ struct EarningsView: View {
             if let dot { Circle().fill(dot).frame(width: 8, height: 8) }
             Text(name).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
             Spacer(minLength: 8)
-            Text(value).font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.ink)
+            Text(value).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
         }
         .lineLimit(1).frame(minHeight: 46)
     }
@@ -203,7 +203,7 @@ struct EarningsView: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(r.name ?? r.email).font(Typo.strong).foregroundStyle(Palette.ink)
                     Spacer(minLength: 8)
-                    Text(Money.eur(r.totalAmount)).font(Typo.strong).monospacedDigit().foregroundStyle((r.totalAmount ?? 0) > 0 ? Palette.ink : Palette.faint)
+                    Text(Money.eur(r.totalAmount)).font(Typo.strong).foregroundStyle((r.totalAmount ?? 0) > 0 ? Palette.ink : Palette.faint)
                 }
                 .lineLimit(1)
                 // Den Balken gibt es erst, wenn es etwas zu vergleichen gibt.
@@ -215,7 +215,7 @@ struct EarningsView: View {
                     }
                     .frame(height: 6)
                 }
-                Text(subline(r)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
+                Text(subline(r)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
             }
         }
         .padding(.horizontal, 12).padding(.vertical, 11)

@@ -961,7 +961,6 @@ function SidebarHead({
                   einer Zeile rechts auf derselben Linie, gleiche Abstände. */}
               <span className="sb-headrow flex min-w-0 items-center gap-2">
                 <span className="sb-word min-w-0 flex-1 truncate">{BRAND.name}</span>
-                <button type="button" className={`sb-tarif is-${tarif} shrink-0`} aria-label={t("settings.managePlan")} onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-settings", { detail: "tarif" }))}>{TARIFE[tarif].name}</button>
                 {/* Wird die Leiste schmal gezogen, weichen erst die Lampe, dann der Zurück-Knopf (pages.css, .sb-headbox). */}
                 <span className="sb-h-wish contents"><WishButton /></span>
                 <span className="sb-h-back contents">{backBtn}</span>
@@ -1133,7 +1132,11 @@ function SidebarAccount({
 
   return (
     <div ref={rootRef} className="relative mt-auto">
-      <WishButton reihe />
+      {/* Der Tarif steht unten neben dem Wunsch statt oben im Kopf (Stefan, 26.12.2026, 20:08). */}
+      <div className="sb-fusszeile">
+        <WishButton reihe />
+        <button type="button" className={`sb-tarif is-${tarif}`} aria-label={t("settings.managePlan")} onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-settings", { detail: "tarif" }))}>{TARIFE[tarif].name}</button>
+      </div>
       {/* Fuß der Seitenleiste wie bei Claude (Stefan, 13.12.2026): ein
           fester, ruhiger Container — Profil (öffnet das Menü) links,
           rechts nur Zeichen. Kein blauer Rahmen, kein Text-Knopf „Menü". */}

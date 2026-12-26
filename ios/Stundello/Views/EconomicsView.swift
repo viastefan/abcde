@@ -41,7 +41,7 @@ struct EconomicsCard: View {
                         Text(T("Wirtschaftlichkeit")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
                         if let m = e.margin {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Text(Money.eur(m)).font(.pt(28, .heavy)).tracking(-0.7).monospacedDigit().foregroundStyle(m < 0 ? Palette.danger : Palette.ink)
+                                Text(Money.eur(m)).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(m < 0 ? Palette.danger : Palette.ink)
                                 Text(T("bleiben übrig")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
                             }
                             .lineLimit(1).minimumScaleFactor(0.8)
@@ -137,12 +137,12 @@ struct EconomicsSheet: View {
                         Spacer(minLength: 8)
                         Text((r >= labor ? T("Übrig") : T("Fehlt")) + " " + Money.eur(abs(r - labor)))
                     }
-                    .font(.pt(14, .medium)).monospacedDigit().opacity(0.86).lineLimit(1).minimumScaleFactor(0.85)
+                    .font(.pt(14, .medium)).opacity(0.86).lineLimit(1).minimumScaleFactor(0.85)
                 }
             } else {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("Bisher gekostet")).font(.pt(15, .medium)).opacity(0.82)
-                    Text(Money.eur(labor)).font(.fixed(40, .heavy)).tracking(-1).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                    Text(Money.eur(labor)).font(.fixed(40, .heavy)).tracking(-1).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 Button { Haptics.tap(); part = .price } label: {
                     Text(T("Preis eintragen")).font(.pt(15, .semibold)).foregroundStyle(Color(hex: 0x1B2D45)).padding(.horizontal, 18).frame(height: 42).background(.white, in: Capsule())
@@ -174,7 +174,7 @@ struct EconomicsSheet: View {
         Button { Haptics.tap(); part = p } label: {
             VStack(alignment: .leading, spacing: 0) {
                 Spacer(minLength: 34)
-                Text(value).font(.pt(19, .heavy)).tracking(-0.4).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
+                Text(value).font(.pt(19, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
                 Text(title).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                 Text(sub ?? " ").font(.pt(14, .medium)).foregroundStyle(Palette.faint).lineLimit(1).minimumScaleFactor(0.85)
             }
@@ -219,7 +219,7 @@ private struct PriceSheet: View {
             }
             .pickerStyle(.segmented)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                TextField("0", text: $amount).keyboardType(.decimalPad).focused($typing).font(.fixed(46, .heavy)).tracking(-1.2).monospacedDigit().foregroundStyle(Palette.ink).fixedSize(horizontal: amount.count < 9, vertical: false)
+                TextField("0", text: $amount).keyboardType(.decimalPad).focused($typing).font(.fixed(46, .heavy)).tracking(-1.2).foregroundStyle(Palette.ink).fixedSize(horizontal: amount.count < 9, vertical: false)
                 Text(verbatim: "€").font(.fixed(28, .semibold)).foregroundStyle(Palette.soft)
                 Spacer(minLength: 0)
             }
@@ -288,13 +288,13 @@ private struct LaborSheet: View {
                                     HStack(alignment: .firstTextBaseline) {
                                         Text(l.name).font(Typo.strong).foregroundStyle(Palette.ink)
                                         Spacer(minLength: 8)
-                                        Text(l.cost.map { Money.eur($0) } ?? "–").font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
+                                        Text(l.cost.map { Money.eur($0) } ?? "–").font(Typo.strong).foregroundStyle(Palette.ink)
                                     }
                                     .lineLimit(1)
                                     if let c = l.cost {
                                         GeometryReader { g in Capsule().fill(Palette.ink.opacity(0.07)).overlay(alignment: .leading) { Capsule().fill(Palette.action).frame(width: max(6, g.size.width * c / top)) } }.frame(height: 6)
                                     }
-                                    Text(l.rate.map { hours(l.hours) + " × " + Money.eur($0) } ?? hours(l.hours) + ", " + T("Stundenlohn fehlt")).font(.pt(14, .medium)).monospacedDigit()
+                                    Text(l.rate.map { hours(l.hours) + " × " + Money.eur($0) } ?? hours(l.hours) + ", " + T("Stundenlohn fehlt")).font(.pt(14, .medium))
                                         .foregroundStyle(l.rate == nil ? Palette.danger : Palette.soft).lineLimit(1)
                                 }
                             }
@@ -332,16 +332,16 @@ private struct WishSheet: View {
                 Text(T("Was müsstest du verlangen?")).sheetTitle()
                 VStack(alignment: .leading, spacing: 2) {
                     (Text(Money.eur(price)).font(.fixed(42, .heavy)).tracking(-1.2) + Text(verbatim: " " + unit).font(.fixed(19, .semibold)).foregroundStyle(Palette.soft))
-                        .monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.65).contentTransition(.numericText(value: price)).animation(.snappy(duration: 0.25), value: price)
+                        .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.65).contentTransition(.numericText(value: price)).animation(.snappy(duration: 0.25), value: price)
                     if let a = e.amount, abs(a - price) >= 0.5 {
-                        Text(price > a ? T("%@ mehr als heute", Money.eur(price - a)) : T("%@ weniger als heute", Money.eur(a - price))).font(Typo.body).monospacedDigit().foregroundStyle(Palette.soft)
+                        Text(price > a ? T("%@ mehr als heute", Money.eur(price - a)) : T("%@ weniger als heute", Money.eur(a - price))).font(Typo.body).foregroundStyle(Palette.soft)
                     }
                 }
                 VStack(spacing: 12) {
                     HStack {
                         Text(T("Wunschmarge")).font(Typo.strong)
                         Spacer(minLength: 8)
-                        Text(verbatim: "\(Int(want)) %").font(.pt(20, .heavy)).monospacedDigit().contentTransition(.numericText(value: want))
+                        Text(verbatim: "\(Int(want)) %").font(.pt(20, .heavy)).contentTransition(.numericText(value: want))
                     }
                     .foregroundStyle(Palette.ink)
                     Slider(value: $want, in: 0...70, step: 5).tint(Palette.action).onChange(of: want) { _, _ in Haptics.select() }

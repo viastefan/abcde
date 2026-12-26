@@ -55,7 +55,7 @@ struct PhoneField<F: Hashable>: View {
             } label: {
                 HStack(spacing: 7) {
                     if let c = parts.code {
-                        Text(c.prefix).font(.pt(17, .bold)).monospacedDigit()
+                        Text(c.prefix).font(.pt(17, .bold))
                     } else {
                         Image(systemName: "globe").font(.mark(17, .bold))
                     }

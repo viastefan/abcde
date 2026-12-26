@@ -302,7 +302,7 @@ struct LiveMemberCard: View {
                             .frame(height: 6)
                         }
                     }
-                    if !line.isEmpty, place != nil { Text(line).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).fixedSize() }
+                    if !line.isEmpty, place != nil { Text(line).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).fixedSize() }
                     }
                     .frame(maxWidth: .infinity, alignment: .trailing)
                 }

@@ -94,7 +94,7 @@ struct AnnouncementsView: View {
                 Image(systemName: "clock").font(.mark(18, .semibold)).foregroundStyle(Palette.link).frame(width: 44, height: 44).background(Palette.action.opacity(0.14), in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(a.heading).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                    Text(Fmt.stamp(iso: a.publishAt)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft)
+                    Text(Fmt.stamp(iso: a.publishAt)).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                 }
                 Spacer(minLength: 8)
                 RowArrow()
@@ -112,7 +112,7 @@ struct AnnouncementsView: View {
                         Label(T("Wichtig"), systemImage: "exclamationmark").labelStyle(.titleOnly).font(.pt(14, .semibold)).foregroundStyle(Palette.startGlyph)
                             .padding(.horizontal, 10).frame(height: 26).background(Palette.action, in: Capsule())
                     }
-                    Text([a.mine == true ? T("Du") : (a.fromName ?? ""), Fmt.stamp(iso: a.createdAt)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
+                    Text([a.mine == true ? T("Du") : (a.fromName ?? ""), Fmt.stamp(iso: a.createdAt)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                     Spacer(minLength: 0)
                     if a.isNew { StatusDot(color: Palette.action, size: 10).accessibilityLabel(T("Noch offen")) }
                 }
@@ -233,7 +233,7 @@ struct AnnounceVotes: View {
                         if canVote { Image(systemName: mine ? "checkmark.circle.fill" : "circle").font(.mark(20, .semibold)).foregroundStyle(mine ? Palette.action : Palette.faint) }
                         Text(o).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
                         Spacer(minLength: 8)
-                        if lead { Text("\(n)").font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.soft).contentTransition(.numericText()) }
+                        if lead { Text("\(n)").font(.pt(15, .semibold)).foregroundStyle(Palette.soft).contentTransition(.numericText()) }
                     }
                     .padding(.horizontal, 16).frame(minHeight: 48)
                     .background(alignment: .leading) {
@@ -306,7 +306,7 @@ struct AnnounceDetail: View {
                             Avatar(name: p.name ?? "", size: 38, email: p.email)
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(p.name ?? "").font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                                if let at = p.at { Text(Fmt.stamp(iso: at)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft) }
+                                if let at = p.at { Text(Fmt.stamp(iso: at)).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
                             }
                             Spacer(minLength: 8)
                             if let c = p.choice, let o = item.options, o.indices.contains(c) { Text(o[c]).font(.pt(14, .semibold)).foregroundStyle(Palette.link).lineLimit(1).padding(.horizontal, 11).frame(height: 28).background(Palette.action.opacity(0.15), in: Capsule()) }

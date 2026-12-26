@@ -305,7 +305,7 @@ struct DeviceDetailView: View {
                     VStack(alignment: .leading, spacing: 14) {
                         ForEach(Array(steps.enumerated()), id: \.offset) { i, s in
                             HStack(alignment: .firstTextBaseline, spacing: 14) {
-                                Text("\(i + 1)").font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(Palette.ink).frame(width: 22, alignment: .leading)
+                                Text("\(i + 1)").font(.pt(17, .heavy)).foregroundStyle(Palette.ink).frame(width: 22, alignment: .leading)
                                 Text(s).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -756,7 +756,7 @@ struct DeviceFormSheet: View {
                     }
                 }
                 FormRow(id: "count", symbol: "i3d-team", title: T("Anzahl"), value: "\(count)", open: $open) {
-                    Stepper(value: $count, in: 1...500) { Text("\(count)").font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink) }
+                    Stepper(value: $count, in: 1...500) { Text("\(count)").font(Typo.strong).foregroundStyle(Palette.ink) }
                 }
                 FormRow(id: "maker", symbol: "i3d-vertrag", title: T("Marke und Modell"), value: [brand, model].filter { !$0.isEmpty }.joined(separator: " "), open: $open) {
                     VStack(spacing: 10) { TextField(T("Marke"), text: $brand).fieldStyle(); TextField(T("Modell"), text: $model).fieldStyle() }

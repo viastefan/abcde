@@ -431,15 +431,15 @@ private struct ProfileContent: View {
 
     private var links: some View {
         VStack(spacing: 10) {
-            UnevenPair(wide: 0.57) {
+            UnevenPair(wide: 0.5) {
                 SunkTile(title: T("Meine Stunden"), icon: "uhr", tone: Spark.blue) { place = .hours }
                 SunkTile(title: T("Verdienst"), icon: "geld", tone: Spark.teal) { place = .earnings }
             }
-            UnevenPair(wide: 0.43) {
+            UnevenPair(wide: 0.5) {
                 SunkTile(title: T("Dokumente"), icon: "dokumente", tone: Spark.slate) { place = .documents }
                 SunkTile(title: T("Abwesenheiten"), icon: "kalender", tone: Spark.violet) { place = .absences }
             }
-            UnevenPair(wide: 0.57) {
+            UnevenPair(wide: 0.5) {
                 SunkTile(title: T("Wissen"), icon: "wunsch", tone: Spark.amber) { place = .learn }
                 SunkTile(title: T("Geräte"), icon: "geraet", tone: Spark.orange) { place = .devices }
             }

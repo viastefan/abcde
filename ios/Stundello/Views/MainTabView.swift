@@ -214,7 +214,7 @@ struct FlatTabBar: View {
                         .overlay(alignment: .topTrailing) {
                             // Zahl statt Punkt, auch bei offenen Aufgaben (Stefan, 26.12.2026, 08:54).
                             if item.badge > 0 {
-                                Text(item.badge > 99 ? "99+" : "\(item.badge)").font(.pt(14, .heavy)).monospacedDigit().contentTransition(.numericText())
+                                Text(item.badge > 99 ? "99+" : "\(item.badge)").font(.pt(14, .heavy)).contentTransition(.numericText())
                                     .foregroundStyle(Palette.startGlyph).lineLimit(1).fixedSize()
                                     .padding(.horizontal, 5).frame(minWidth: 20, minHeight: 20).background(Palette.action, in: Capsule())
                                     .alignmentGuide(.trailing) { $0[HorizontalAlignment.center] }

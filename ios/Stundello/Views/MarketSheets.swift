@@ -58,7 +58,7 @@ struct GigSheet: View {
             } else {
                 Text(gig.name).font(.pt(18, .heavy)).foregroundStyle(gig.color)
             }
-            Text(MarketKind.eur(gig.total)).font(.pt(64, .heavy)).tracking(-3.4).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
+            Text(MarketKind.eur(gig.total)).font(.pt(64, .heavy)).tracking(-3.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
             Text(gig.pay.type == "fest" ? T("je Person, Festpreis") : T("je Person, %@ je Stunde", MarketKind.eur(gig.pay.amount))).font(Typo.body).foregroundStyle(Palette.soft)
         }
     }
@@ -561,7 +561,7 @@ struct MarketProfileSheet: View {
             }
             Spacer(minLength: 6)
             round("minus", T("Weniger"), down)
-            Text(value).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).frame(minWidth: 70).contentTransition(.numericText())
+            Text(value).font(.pt(17, .heavy)).foregroundStyle(Palette.ink).lineLimit(1).frame(minWidth: 70).contentTransition(.numericText())
             round("plus", T("Mehr"), up)
         }
     }

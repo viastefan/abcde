@@ -949,7 +949,7 @@ struct FoldingHead: ViewModifier {
     private var small: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(title).font(.pt(17, .heavy)).tracking(-0.3).foregroundStyle(Palette.ink)
-            if let sub, !sub.isEmpty { Text(sub).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft) }
+            if let sub, !sub.isEmpty { Text(sub).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
         }
         .lineLimit(1).truncationMode(.tail)
         .headHalo()

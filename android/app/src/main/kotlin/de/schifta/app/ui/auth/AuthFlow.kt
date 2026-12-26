@@ -124,7 +124,7 @@ private fun WelcomeScreen(vm: MainViewModel, onLogin: () -> Unit) {
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(Modifier.padding(top = top)) {
-                LogoLoader(40.dp, once = true)
+                LogoLoader(30.dp, once = true)
                 Column(
                     Modifier.padding(top = 22.dp).clearAndSetSemantics { contentDescription = "$hello. $claim"; heading() },
                     verticalArrangement = Arrangement.spacedBy(2.dp),
