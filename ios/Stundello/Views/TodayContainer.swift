@@ -314,8 +314,8 @@ struct TodayContainer: View {
                     if place, let onPlace {
                         Button { Haptics.tap(); onPlace() } label: {
                             HStack(spacing: 6) {
-                                Image(systemName: "mappin.and.ellipse").font(.mark(13, .semibold))
-                                Text(T("Ort ändern")).font(.pt(14, .semibold)).lineLimit(1).fixedSize()
+                                Image(systemName: "play.fill").font(.mark(12, .bold))
+                                Text(T("Noch eine Schicht")).font(.pt(14, .semibold)).lineLimit(1).fixedSize()
                             }
                             // Ohne Fläche, damit nur die offenen Aufgaben auffallen (Stefan, 26.12.2026, 08:30: „nicht färben").
                             .foregroundStyle(Palette.ink)

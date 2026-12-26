@@ -86,9 +86,9 @@ struct HomeView: View {
 
                     if isLead { FirstStepsCard() }
                     // Möchte die eigene KI etwas eintragen, wartet es gleich hier.
-                    if state.lens != .client { KiWishes(onlyWaiting: true).padding(.vertical, -8) }
-
+                    // Im selben Stapel wie „Heute": ohne wartenden Eintrag bleibt kein leerer Abstand.
                     VStack(alignment: .leading, spacing: 0) {
+                        if state.lens != .client { KiWishes(onlyWaiting: true) }
                         if state.lens != .client {
                             TodayContainer(
                                 isLead: isLead,
@@ -841,7 +841,7 @@ struct ShiftCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 7) {
                         if paused { Image(systemName: "pause.fill").font(.mark(11, .bold)) } else { LiveBars(color: accent, height: 12) }
-                        Text(paused ? T("Pause") : T("Läuft seit %@ Uhr", Fmt.time(iso: shift.startAt)))
+                        Text(paused ? T("Pause") : T("Seit %@ Uhr", Fmt.time(iso: shift.startAt)))
                             .font(.pt(14, .semibold)).lineLimit(1).contentTransition(.opacity)
                         Spacer(minLength: 6)
                         if let onPlace { placeLink(onPlace) }

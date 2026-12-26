@@ -345,6 +345,7 @@ struct KiWishes: View {
             if !onlyWaiting, loaded { setting }
             if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
         }
+        .padding(.bottom, onlyWaiting && !wishes.isEmpty ? 16 : 0)
         .animation(.schifta, value: wishes)
         .task(id: state.livePulse) { await load() }
     }
