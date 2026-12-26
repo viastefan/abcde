@@ -120,10 +120,11 @@ struct ShiftDetailSheet: View {
                     }
                 }
                 .padding(.horizontal, Metrics.pagePadding)
-                .padding(.top, 20)
+                .padding(.top, 0)
                 .padding(.bottom, 40)
             }
             .pageBackground()
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { dismiss() } label: {
@@ -276,9 +277,10 @@ struct ShiftDetailSheet: View {
                     Button {
                         Haptics.firm(); confirmStart = true
                     } label: {
+                        // Dieselbe Taste wie auf „Heute": Graublau, nicht die Farbe des Objekts (Stefan, 26.12.2026, 06:39).
                         Label(T("Schicht starten"), systemImage: "play.fill")
-                            .font(.pt(19, .heavy)).foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 58).background(tint, in: Capsule())
+                            .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
+                            .frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                     .disabled(state.busyShift)
