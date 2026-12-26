@@ -661,6 +661,18 @@ struct SectionTitle: View {
     }
 }
 
+/// Die Zahl neben einer Überschrift, überall gleich: kleiner als die Schrift, in einer leisen Pille, genau mittig
+/// (Stefan, 26.12.2026, 22:45: „Zahl besser daneben skalieren, überall gleich gut").
+struct CountPill: View {
+    let count: Int
+    init(_ count: Int) { self.count = count }
+    var body: some View {
+        Text("\(count)").font(.pt(14, .semibold)).monospacedDigit().foregroundStyle(Palette.soft).contentTransition(.numericText(value: Double(count)))
+            .padding(.horizontal, 7).frame(minWidth: 24, minHeight: 24)
+            .background(Palette.ink.opacity(0.06), in: Capsule())
+    }
+}
+
 /// Eingabefeld: Fläche statt Rahmen.
 struct FieldBackground: ViewModifier {
     func body(content: Content) -> some View {

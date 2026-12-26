@@ -100,7 +100,7 @@ enum Szenen {
         if nr == 17 { orte = [] }
         s.company = json(["company": ["id": "beispiel", "name": "Glanzwerk Landshut", "ownerEmail": "leitung@beispiel.de", "tarif": "ultra", "industry": "Reinigung", "sites": orte],
                           "isOwner": leitung, "myMemberRole": leitung ? "admin" : "worker",
-                          "members": [["name": "Lena Hofer", "email": "lena@beispiel.de", "memberRole": "worker"], ["name": "Anna Berger", "email": "anna@beispiel.de", "memberRole": "worker"]]])
+                          "members": [["name": "Lena Hofer", "email": "lena@beispiel.de", "memberRole": "worker"], ["name": "Anna Berger", "email": "anna@beispiel.de", "memberRole": "worker"], ["name": "Stefan Huber", "email": "leitung@beispiel.de", "memberRole": "admin"]]])
         var plan: [[String: Any]] = [], schichten: [[String: Any]] = [], aufgaben: [[String: Any]] = []
         let montag = spaeter(2, praxis, "06:00", "09:30")
         switch nr {

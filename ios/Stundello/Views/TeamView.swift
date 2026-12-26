@@ -188,9 +188,9 @@ struct TeamView: View {
     private var invited: some View {
         if !waiting.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline) {
+                HStack {
                     Text(T("Eingeladen")).sectionHead()
-                    Text("\(waiting.count)").font(.pt(18, .heavy)).foregroundStyle(Palette.faint)
+                    CountPill(waiting.count)
                 }
                 VStack(spacing: 10) {
                     ForEach(waiting) { i in
@@ -223,9 +223,9 @@ struct TeamView: View {
     private func group(_ title: String, _ list: [Member], hint: String? = nil) -> some View {
         if !list.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline) {
+                HStack {
                     Text(title).sectionHead()
-                    Text("\(list.count)").font(Typo.heading).foregroundStyle(Palette.faint)
+                    CountPill(list.count)
                     Spacer()
                 }
                 if let hint { Text(hint).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, -6) }

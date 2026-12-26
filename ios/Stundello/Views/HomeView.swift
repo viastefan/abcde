@@ -454,11 +454,8 @@ struct TasksCard: View {
                         HStack {
                             Text(T("Aufgaben")).sectionHead()
                             if allOpen > 0 {
-                                Text("\(allOpen)").font(Typo.heading).foregroundStyle(Palette.faint)
-                                    .contentTransition(.numericText())
+                                CountPill(allOpen)
                             }
-                            // Statt einer Taste „Alle Aufgaben ansehen" unten (Stefan, 26.12.2026, 20:16).
-                            RowArrow()
                         }
                         .contentShape(Rectangle())
                     }

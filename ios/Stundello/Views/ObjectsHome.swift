@@ -74,7 +74,7 @@ struct HomeObjectsSection: View {
     private func header(count: Int) -> some View {
         HStack {
             Text(T("Objekte")).sectionHead()
-            Text("\(count)").font(Typo.heading).foregroundStyle(Palette.faint)
+            CountPill(count)
             Spacer()
         }
     }
