@@ -101,30 +101,31 @@ struct HomeObjectsSection: View {
     private var workerList: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
             header(count: state.sites.count)
-            ForEach(showAll ? state.sites : Array(state.sites.prefix(limit))) { site in
-                NavigationLink {
-                    ObjectDetailView(row: ObjectRow(id: site.id, name: site.name, city: site.city, address: site.addressLine))
-                } label: {
-                    VStack(alignment: .leading, spacing: 0) {
-                        PlaceImage(name: site.name, imageUrl: SiteIconStore.shared.photos[site.name.lowercased()], coordinate: site.spot, address: site.addressLine)
-                            .frame(height: 168)
-                        HStack(spacing: 12) {
+            // Kleine Kacheln, immer zwei nebeneinander (Stefan, 26.12.2026, 07:50): Bild oben, Name und Adresse darunter.
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10, alignment: .top), GridItem(.flexible(), spacing: 10, alignment: .top)], spacing: 10) {
+                ForEach(showAll ? state.sites : Array(state.sites.prefix(max(limit, 4)))) { site in
+                    NavigationLink {
+                        ObjectDetailView(row: ObjectRow(id: site.id, name: site.name, city: site.city, address: site.addressLine))
+                    } label: {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Color.clear.frame(height: 92)
+                                .overlay { PlaceImage(name: site.name, imageUrl: SiteIconStore.shared.photos[site.name.lowercased()], coordinate: site.spot, address: site.addressLine) }
+                                .clipped()
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(site.name).font(Typo.title).tracking(-0.4).foregroundStyle(Palette.ink)
-                                if let line = site.addressLine { Text(line).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2) }
+                                Text(site.name).font(.pt(15, .bold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(2)
+                                if let line = site.addressLine { Text(line).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2) }
                             }
                             .multilineTextAlignment(.leading)
-                            Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
+                            .frame(maxWidth: .infinity, minHeight: 58, alignment: .topLeading)
+                            .padding(.horizontal, 14).padding(.vertical, 12)
                         }
-                        .padding(18)
+                        .background(Palette.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     }
-                    .background(Palette.surface)
-                    .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                    .buttonStyle(PressStyle())
                 }
-                .buttonStyle(PressStyle())
             }
-            if state.sites.count > limit {
+            if state.sites.count > max(limit, 4) {
                 Button { withAnimation(.schifta) { showAll.toggle() } } label: {
                     Text(showAll ? T("Weniger anzeigen") : T("Mehr anzeigen"))
                         .font(Typo.strong).foregroundStyle(Palette.ink)
