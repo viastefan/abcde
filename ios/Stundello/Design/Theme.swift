@@ -92,6 +92,10 @@ enum Palette {
     /// weißer Schrift. Weiß war auf weißen Karten und Blättern nicht zu sehen.
     static var key: AnyShapeStyle { AnyShapeStyle(action) }
     static var keyGlyph: Color { startGlyph }
+    /// Kleine Taste neben Text in einer Karte (Stefan, 26.12.2026, 08:45: „immer grau dezent wie bei Claude"): leise
+    /// graue Kapsel mit Schrift in Tinte. Gefüllt ist nur die eine große Haupttaste.
+    static var smallKey: AnyShapeStyle { AnyShapeStyle(ink.opacity(0.06)) }
+    static var smallKeyGlyph: Color { ink }
     /// Keine eigene Farbe gewählt: Tasten und Kreise bleiben neutral.
     static var isPlain: Bool { plain }
     private static var plain: Bool { Accent.hexIsPlain(Accent.hex) }

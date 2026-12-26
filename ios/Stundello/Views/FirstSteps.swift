@@ -184,8 +184,8 @@ struct FirstStepsCard: View {
     }
 
     private func pill(_ t: String) -> some View {
-        Text(t).font(.pt(14.5, .heavy)).foregroundStyle(Palette.keyGlyph)
-            .padding(.horizontal, 16).frame(height: 38).background(Palette.key, in: Capsule())
+        Text(t).font(.pt(14.5, .heavy)).foregroundStyle(Palette.smallKeyGlyph)
+            .padding(.horizontal, 16).frame(height: 38).background(Palette.smallKey, in: Capsule())
     }
 
     @ViewBuilder

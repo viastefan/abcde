@@ -163,13 +163,16 @@ struct RewardsView: View {
                             .background(Color.white.opacity(s.current == true ? 0.28 : 0.14), in: Capsule())
                         }
                     }
+                    .padding(.horizontal, 24)
                 }
+                // Läuft bis an den Rand der Karte, statt mitten drin abgeschnitten zu werden.
+                .padding(.horizontal, -24)
             }
         }
         .padding(24).frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.hero,
                     in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-        .shadow(color: Color.black.opacity(0.06), radius: 5, y: 2)
+        .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
     }
 
     private func rewardsSection(_ m: GameMe) -> some View {
@@ -188,18 +191,18 @@ struct RewardsView: View {
                     HStack(spacing: 14) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(r.title ?? "").font(Typo.strong).foregroundStyle(Palette.ink)
-                            if let d = r.detail ?? r.description, !d.isEmpty { Text(d).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2) }
+                            if let d = r.detail ?? r.description, !d.isEmpty { Text(d).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
                             Text(T("%d Punkte", cost)).font(.pt(14, .heavy)).foregroundStyle(Palette.live)
                         }
                         Spacer(minLength: 0)
                         Button { redeem(r) } label: {
                             Group {
-                                if busyId == r.id { ProgressView().tint(.white) }
+                                if busyId == r.id { ProgressView().tint(Palette.ink) }
                                 else { Text(pending ? T("Angefragt") : (avail >= cost ? T("Anfragen") : T("Noch %d", max(0, cost - avail)))) }
                             }
-                            .font(.pt(14, .heavy)).foregroundStyle(Palette.keyGlyph)
-                            .padding(.horizontal, 16).padding(.vertical, 10)
-                            .background(pending || avail < cost ? AnyShapeStyle(Palette.faint.opacity(0.6)) : Palette.key, in: Capsule())
+                            .font(.pt(15, .semibold)).foregroundStyle(pending || avail < cost ? Palette.soft : Palette.smallKeyGlyph).lineLimit(1)
+                            .padding(.horizontal, pending || avail < cost ? 0 : 16).frame(minHeight: 40).fixedSize()
+                            .background(pending || avail < cost ? AnyShapeStyle(Color.clear) : Palette.smallKey, in: Capsule())
                         }
                         .buttonStyle(PressStyle())
                         .disabled(pending || avail < cost || busyId != nil)
@@ -225,14 +228,16 @@ struct RewardsView: View {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                 ForEach(list) { t in
                     let on = t.unlocked == true
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(on ? (t.glyph ?? "★") : "🔒").font(.pt(26, .regular))
-                        Text(t.title ?? "").font(Typo.strong).foregroundStyle(on ? Palette.ink : Palette.faint).lineLimit(2)
-                        Text(t.hint ?? "").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Group {
+                            if on { Text(t.glyph ?? "★") } else { Image(systemName: "lock.fill").foregroundStyle(Palette.faint) }
+                        }
+                        .font(.pt(22, .heavy)).foregroundStyle(Palette.ink).frame(height: 30, alignment: .leading)
+                        Text(t.title ?? "").font(.pt(15, .semibold)).foregroundStyle(on ? Palette.ink : Palette.soft).lineLimit(1)
+                        Text(t.hint ?? "").font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(3)
                     }
-                    .padding(16).frame(maxWidth: .infinity, minHeight: 120, alignment: .leading)
-                    .background(on ? Palette.live.opacity(0.1) : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-                    .opacity(on ? 1 : 0.7)
+                    .padding(16).frame(maxWidth: .infinity, minHeight: 128, alignment: .topLeading)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
             }
         }

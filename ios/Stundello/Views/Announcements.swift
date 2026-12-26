@@ -82,13 +82,13 @@ struct AnnouncementsView: View {
                     } else {
                         Button { confirm(a) } label: {
                             HStack(alignment: .center, spacing: 8) {
-                                if busy == a.id { ProgressView().tint(Palette.keyGlyph) }
+                                if busy == a.id { ProgressView().tint(Palette.smallKeyGlyph) }
                                 else { Image(systemName: "checkmark").font(.mark(14, .heavy)) }
                                 Text(T("Gelesen")).font(Typo.strong)
                             }
-                            .foregroundStyle(Palette.keyGlyph)
+                            .foregroundStyle(Palette.smallKeyGlyph)
                             .padding(.horizontal, 22).frame(minHeight: 46)
-                            .background(Palette.key, in: Capsule())
+                            .background(Palette.smallKey, in: Capsule())
                         }
                         .buttonStyle(PressStyle())
                         .disabled(busy != nil)

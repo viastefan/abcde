@@ -344,8 +344,8 @@ struct AvenAskSheet: View {
                 if !images.isEmpty {
                     if isLead {
                         Button { takeOver() } label: {
-                            Label(T("Daten daraus übernehmen"), systemImage: "square.and.arrow.down.fill").font(Typo.strong).foregroundStyle(Palette.keyGlyph)
-                                .padding(.horizontal, 16).frame(minHeight: 42).background(Palette.key, in: Capsule())
+                            Label(T("Daten daraus übernehmen"), systemImage: "square.and.arrow.down.fill").font(Typo.strong).foregroundStyle(Palette.smallKeyGlyph)
+                                .padding(.horizontal, 16).frame(minHeight: 42).background(Palette.smallKey, in: Capsule())
                         }
                         .buttonStyle(PressStyle()).padding(.top, 4).padding(.leading, 2)
                     }

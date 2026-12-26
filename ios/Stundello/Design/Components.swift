@@ -959,8 +959,8 @@ struct GlassTopEdge: View {
                         LinearGradient(stops: [
                             // Kräftiger bis unter den Titel (26.12.2026, 08:40): „Mehr" lag sonst lesbar auf der durchlaufenden Liste.
                             .init(color: Palette.paper.opacity(0.97), location: 0),
-                            .init(color: Palette.paper.opacity(0.9), location: 0.5),
-                            .init(color: Palette.paper.opacity(0.72), location: 0.76),
+                            .init(color: Palette.paper.opacity(0.95), location: 0.5),
+                            .init(color: Palette.paper.opacity(0.9), location: 0.84),
                             .init(color: Palette.paper.opacity(0), location: 1),
                         ], startPoint: .top, endPoint: .bottom)
                         .opacity(on ? 1 : 0)

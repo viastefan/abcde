@@ -429,8 +429,8 @@ struct EmployersSection: View {
                         .font(.pt(17, .semibold)).submitLabel(.join).onSubmit(join)
                         .padding(.horizontal, 16).frame(minHeight: 48).background(Palette.fill, in: Capsule())
                     Button(action: join) {
-                        Group { if busy == "join" { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Beitreten")) } }
-                            .font(Typo.strong).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 18).frame(minHeight: 48).background(Palette.key, in: Capsule())
+                        Group { if busy == "join" { ProgressView().tint(Palette.smallKeyGlyph) } else { Text(T("Beitreten")) } }
+                            .font(Typo.strong).foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 18).frame(minHeight: 48).background(Palette.smallKey, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(code.trimmingCharacters(in: .whitespaces).isEmpty || busy != nil)
                 }

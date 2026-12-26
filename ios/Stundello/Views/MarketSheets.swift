@@ -620,7 +620,7 @@ struct MarketProfileSheet: View {
         HStack(spacing: 8) {
             TextField(hint, text: text).autocorrectionDisabled().fieldStyle()
             Button { Task { await model.call(state, body()) } } label: {
-                Text(key).font(Typo.strong).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 20).frame(minHeight: 48).background(Palette.key, in: Capsule())
+                Text(key).font(Typo.strong).foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 20).frame(minHeight: 48).background(Palette.smallKey, in: Capsule())
             }
             .buttonStyle(PressStyle()).disabled(!ready || model.busy).opacity(ready ? 1 : 0.35)
         }

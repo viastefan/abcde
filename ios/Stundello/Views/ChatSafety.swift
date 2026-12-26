@@ -94,7 +94,7 @@ struct ChatBlockedBar: View {
             Text(T("Du hast %@ blockiert.", person.displayName)).font(Typo.strong).foregroundStyle(Palette.ink)
             Spacer(minLength: 0)
             Button { Task { await ChatSafety.shared.post(state, ["action": "unblock", "email": person.email]) } } label: {
-                Text(T("Entsperren")).font(.pt(15, .heavy)).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 18).frame(minHeight: 44).background(Palette.key, in: Capsule())
+                Text(T("Entsperren")).font(.pt(15, .heavy)).foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 18).frame(minHeight: 44).background(Palette.smallKey, in: Capsule())
             }.buttonStyle(PressStyle())
         }
         .padding(.leading, 20).padding(8)

@@ -25,8 +25,8 @@ struct MyPlanCard: View {
                     if plan == "free" {
                         Button { ask() } label: {
                             Text(asked ? T("Deine Leitung weiß Bescheid") : T("Leitung um Plus bitten")).font(Typo.strong)
-                                .foregroundStyle(asked ? Palette.soft : Palette.keyGlyph).padding(.horizontal, 20).frame(minHeight: 50)
-                                .background(asked ? AnyShapeStyle(Palette.fill) : Palette.key, in: Capsule())
+                                .foregroundStyle(asked ? Palette.soft : Palette.smallKeyGlyph).padding(.horizontal, 20).frame(minHeight: 50)
+                                .background(asked ? AnyShapeStyle(Palette.fill) : Palette.smallKey, in: Capsule())
                         }
                         .buttonStyle(PressStyle()).disabled(busy || asked).padding(.top, 10)
                     }

@@ -293,7 +293,7 @@ struct WalkLiveView: View {
             }
             Spacer(minLength: 0)
             Button { ask = true } label: {
-                Text(T("Fertig")).font(Typo.strong).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 20).frame(height: 44).background(Palette.key, in: Capsule())
+                Text(T("Fertig")).font(Typo.strong).foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 20).frame(height: 44).background(Palette.smallKey, in: Capsule())
             }
             .buttonStyle(PressStyle()).disabled(busy)
         }
