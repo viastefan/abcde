@@ -41,7 +41,7 @@ if (what !== "markt") {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), floor);
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   const cv = document.createElement("canvas"); cv.width = cv.height = 256; const h2 = cv.getContext("2d"), gr = h2.createRadialGradient(128, 128, 0, 128, 128, 128);
-  for (let i = 0; i <= 10; i++) gr.addColorStop(i / 10, `rgba(${night ? "0,0,0" : "70,80,92"},${(night ? 0.45 : 0.17) * Math.pow(1 - i / 10, 1.7)})`); h2.fillStyle = gr; h2.fillRect(0, 0, 256, 256);
+  for (let i = 0; i <= 10; i++) gr.addColorStop(i / 10, `rgba(${night ? "0,0,0" : "70,80,92"},${(night ? 0.45 : 0.12) * Math.pow(1 - i / 10, 1.7)})`); h2.fillStyle = gr; h2.fillRect(0, 0, 256, 256);
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(4.7, 4.0), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
   halo.rotation.x = -Math.PI / 2; halo.position.y = 0.002; scene.add(halo);
   cam.fov = 29.5; cam.position.set(0, 3.5, 8.6); cam.lookAt(0, 1.22, 0); cam.updateProjectionMatrix();
@@ -294,6 +294,17 @@ function autohaus() {
   for (const x of [-0.42, 0.42]) for (const z of [-0.29, 0.29]) { const w = add(new THREE.CylinderGeometry(0.145, 0.145, 0.1, 36), mat("#1d2b44", 0.7), x, 0.145, z, c); w.rotation.x = Math.PI / 2; const h = add(new THREE.CylinderGeometry(0.07, 0.07, 0.12, 24), M.trim, x, 0.145, z, c); h.rotation.x = Math.PI / 2; } add(rbox(0.04, 0.07, 0.42, 0.02), M.lit, 0.67, 0.32, 0, c);
 }
 ({ haus, schluessel, chat, kalender, aufgaben, markt, buero, hotel, kaufhaus, praxis, schule, kita, wohnen, halle, oeffentlich, gastro, fitness, autohaus })[what]();
+// Weiße Fassung (Stefan, 26.12.2026, 22:38: „alle 3D-Objekte wie die Häuser auch weiß eingebettet"): alles aus einem Guss in Weiß wie die
+// geprägten Zeichen (SunkIcon.swift), nur Licht und Schatten zeichnen die Form. Mit ?weiss=0 gibt es die alten Farben.
+if (q.get("weiss") !== "0") {
+  const seen = new Set();
+  g.traverse((n) => { const m = n.material; if (!m || seen.has(m)) return; seen.add(m);
+    if (m.isMeshBasicMaterial) { m.color.set(night ? "#5a6a88" : "#b9bdc4"); return; }
+    const k = m.color.clone().convertLinearToSRGB(), l = 0.3 * k.r + 0.59 * k.g + 0.11 * k.b;
+    if (night) m.color.set("#1b2740").lerp(new THREE.Color("#43536f"), l); else m.color.setScalar(0.845 + 0.155 * l).convertSRGBToLinear();
+    if (m.emissive) m.emissiveIntensity = 0;
+    m.roughness = 0.9; m.clearcoat = 0; m.metalness = 0; });
+}
 g.rotation.y = turn;
 // Weiche Schatten: viele Durchgänge mit leicht versetztem Licht, dann gemittelt.
 const acc = new Float32Array(size * size * 4), buf = new Uint8Array(size * size * 4), gl = r.getContext();

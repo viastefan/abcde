@@ -430,25 +430,37 @@ struct EmployerCard: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.openURL) private var openURL
 
-    private func wide(_ symbol: String, _ label: String, main: Bool, go: @escaping () -> Void) -> some View {
-        Button { Haptics.tap(); go() } label: {
-            HStack(spacing: 7) {
-                Image(systemName: symbol).font(.mark(14, .semibold))
-                Text(label).font(.pt(15, .semibold)).lineLimit(1)
-            }
-            .foregroundStyle(main ? Palette.startGlyph : Palette.ink)
-            .frame(maxWidth: .infinity).frame(height: 42)
-            .background(main ? Palette.action : Palette.fill, in: Capsule()).contentShape(Capsule())
-        }
-        .buttonStyle(PressStyle())
+    /// Runde, ruhige Taste ohne Farbe.
+    private func reach(_ symbol: String) -> some View {
+        Image(systemName: symbol).font(.mark(16, .medium)).foregroundStyle(Palette.ink)
+            .frame(width: 44, height: 44).background(Palette.fill, in: Circle()).contentShape(Circle())
     }
 
-    private func reach(_ symbol: String, _ label: String, go: @escaping () -> Void) -> some View {
-        Button { Haptics.tap(); go() } label: {
-            Image(systemName: symbol).font(.mark(15, .semibold)).foregroundStyle(Palette.send)
-                .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
+    /// Ein Mensch je Zeile: der Name öffnet sein Profil, daneben direkt schreiben oder mailen (Stefan, 26.12.2026, 22:38: „cleaner, ohne blaue Icons").
+    private func person(_ m: Member, _ firm: String?) -> some View {
+        HStack(spacing: 8) {
+            NavigationLink { PersonProfileView(member: m) } label: {
+                HStack(spacing: 13) {
+                    Avatar(name: m.displayName, size: 52, email: m.email, url: m.avatarUrl)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(m.displayName).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink)
+                        Text(isMe(m) ? T("Du") : T("Leitung")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                        if let firm { Text(firm).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
+                    }
+                    .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle())
+            // Sich selbst schreiben ergibt keinen Sinn.
+            if !isMe(m) {
+                NavigationLink { ChatThreadView(person: ChatPerson(name: m.name, email: m.email, role: m.role)) } label: { reach("bubble.left") }
+                    .buttonStyle(PressStyle()).accessibilityLabel(T("Nachricht schreiben"))
+                Button { Haptics.tap(); if let url = URL(string: "mailto:\(m.email)") { openURL(url) } } label: { reach("envelope") }
+                    .buttonStyle(PressStyle()).accessibilityLabel(T("E-Mail"))
+            }
         }
-        .buttonStyle(PressStyle()).accessibilityLabel(label)
     }
 
     private func isMe(_ m: Member) -> Bool { m.email.lowercased() == state.me?.email.lowercased() }
@@ -466,42 +478,8 @@ struct EmployerCard: View {
             VStack(alignment: .leading, spacing: Metrics.headingGap) {
                 Text(state.lens == .admin ? T("Leitung") : T("Arbeitgeber")).sectionHead()
                 VStack(alignment: .leading, spacing: 16) {
-                    // Der Mensch zuerst: großes Bild, Name, darunter Rolle und Firma, dann zwei klare Tasten (Stefan, 26.12.2026, 08:37).
-                    if let boss = leads.first {
-                        HStack(spacing: 14) {
-                            Avatar(name: boss.displayName, size: 64, email: boss.email, url: boss.avatarUrl)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(boss.displayName).font(.pt(20, .semibold)).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(1)
-                                Text(isMe(boss) ? T("Du") : T("Leitung")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
-                                Text(name).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
-                            }
-                            Spacer(minLength: 0)
-                        }
-                        if !isMe(boss) {
-                            HStack(spacing: 8) {
-                                wide("bubble.left.fill", T("Nachricht"), main: true) { state.openChat() }
-                                wide("envelope.fill", T("E-Mail"), main: false) { if let url = URL(string: "mailto:\(boss.email)") { openURL(url) } }
-                            }
-                        }
-                    } else {
-                        Text(name).font(.pt(20, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                    }
-                    // Weitere Leitungen klein darunter.
-                    ForEach(leads.dropFirst()) { lead in
-                        HStack(spacing: 12) {
-                            Avatar(name: lead.displayName, size: 42, email: lead.email, url: lead.avatarUrl)
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text(lead.displayName).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                                Text(isMe(lead) ? T("Du") : T("Leitung")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
-                            }
-                            Spacer(minLength: 0)
-                            // Sich selbst schreiben ergibt keinen Sinn.
-                            if !isMe(lead) {
-                                reach("bubble.left.fill", T("Nachricht schreiben")) { state.openChat() }
-                                reach("envelope.fill", T("E-Mail")) { if let url = URL(string: "mailto:\(lead.email)") { openURL(url) } }
-                            }
-                        }
-                    }
+                    if leads.isEmpty { Text(name).font(.pt(20, .semibold)).foregroundStyle(Palette.ink).lineLimit(1) }
+                    ForEach(leads) { m in person(m, m.id == leads.first?.id ? name : nil) }
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)

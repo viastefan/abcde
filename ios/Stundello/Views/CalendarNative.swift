@@ -176,12 +176,11 @@ struct CalendarNativeView: View {
     private var anchor: Date { mode == .month ? monthStart : (cal.date(from: cal.dateComponents([.year, .month], from: weekDays.first ?? selected)) ?? monthStart) }
     private var windowKey: String { Fmt.dayKey(anchor) }
 
-    /// EIN Kopf statt zweier Umschalter (Stefan, 26.12.2026, 12:10: „ultra modern neu, ohne zwei Tabs extra"): der Zeitraum selbst
-    /// ist die Taste für die Ansicht, rechts blättert eine einzige Kapsel. Gewischt wird weiterhin direkt im Plan.
+    /// Nur EINE Reihe zum Umschalten, und die steht oben auf der Seite; hier der Zeitraum und das Blättern. Gewischt wird direkt im Plan.
     /// Seit 13:32 steht er nicht mehr als zweite Überschrift unter „Plan", sondern im Kalender selbst: Monat links, blättern rechts,
     /// „Heute" nur, wenn man woanders ist.
     private var header: some View {
-        PlanHead(text: headline, mode: $mode) {
+        PlanHead(text: headline) {
             HStack(spacing: 6) {
                 if !cal.isDateInToday(selected) {
                     Button { Haptics.tap(); withAnimation(.schifta) { selected = Date(); lead = key(monday(Date())) } } label: {
@@ -601,10 +600,9 @@ struct CalendarNativeView: View {
 
 // MARK: - Kopf des Plans
 
-/// Zeitraum groß, daneben ein kleiner Pfeil: ein Tipp öffnet die Ansichten Liste, Tag, Woche und Monat. Rechts, was die Seite braucht.
+/// Der Zeitraum, rechts was die Seite braucht. Die Ansichten stehen als Reihe ganz oben (`PlanView.tabs`).
 struct PlanHead<Side: View>: View {
     let text: String
-    @Binding var mode: CalendarNativeView.Mode
     @ViewBuilder let side: Side
     private var words: (String, String) {
         guard let cut = text.lastIndex(of: " "), text[text.index(after: cut)...].count == 4, Int(text[text.index(after: cut)...]) != nil else { return (text, "") }
@@ -612,20 +610,9 @@ struct PlanHead<Side: View>: View {
     }
     var body: some View {
         HStack(spacing: 8) {
-            Menu {
-                Picker(T("Ansicht"), selection: $mode.animation(.soft)) {
-                    ForEach(CalendarNativeView.Mode.allCases, id: \.self) { m in Label(m.title, systemImage: m.symbol).tag(m) }
-                }
-            } label: {
-                HStack(spacing: 7) {
-                    // „Februar" dunkel, „2027" leise dahinter.
-                    (Text(words.0).foregroundStyle(Palette.ink) + Text(words.1).foregroundStyle(Palette.faint)).font(.pt(19, .semibold)).tracking(-0.3)
-                        .lineLimit(1).minimumScaleFactor(0.65).contentTransition(.opacity)
-                    Image(systemName: "chevron.down").font(.mark(11, .bold)).foregroundStyle(Palette.soft)
-                }
-                .frame(minHeight: 44).contentShape(Rectangle())
-            }
-            .accessibilityLabel(text + ", " + T("Ansicht")).accessibilityValue(mode.title)
+            // „Februar" dunkel, „2027" leise dahinter.
+            (Text(words.0).foregroundStyle(Palette.ink) + Text(words.1).foregroundStyle(Palette.faint)).font(.pt(19, .semibold)).tracking(-0.3)
+                .lineLimit(1).minimumScaleFactor(0.65).contentTransition(.opacity).frame(minHeight: 44).accessibilityAddTraits(.isHeader)
             Spacer(minLength: 4)
             side.layoutPriority(1)
         }

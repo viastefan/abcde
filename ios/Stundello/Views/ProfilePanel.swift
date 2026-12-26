@@ -167,6 +167,7 @@ private struct ProfileContent: View {
     @State private var place: Place?
     @State private var open: Part?
     @State private var preview = false
+    @State private var cardHeight: CGFloat = 430
     @FocusState private var focus: Field?
 
     private var leads: Bool { state.me?.role == "lead" }
@@ -298,7 +299,7 @@ private struct ProfileContent: View {
                 .transition(.opacity)
             }
             HStack(spacing: 8) {
-                key("eye", T("So sehen dich andere")) { preview = true }
+                key("eye", T("Vorschau")) { preview = true }.accessibilityHint(T("So sehen dich andere"))
                 if state.lens != .client, !state.isFree, !state.needsWay { key("storefront", T("Marktplatz")) { place = .card } }
             }
         }
@@ -307,8 +308,17 @@ private struct ProfileContent: View {
         .background { SunkGround(radius: 28) }
         .padding(.bottom, 2)
         .sheet(isPresented: $preview) {
-            ScrollView { ProfileCard(name: who, reload: cardTick, industry: state.company?.company?.industry) { _ in EmptyView() }.padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 32) }
-                .sheetGround().presentationDetents(Metrics.tall).schiftaSheet()
+            // Das Fenster ist genau so hoch wie sein Inhalt: vorher blieb unten die halbe Fläche leer (Stefan, 26.12.2026, 22:41).
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Text(T("So sehen dich andere")).sheetTitle()
+                    ProfileCard(name: who, reload: cardTick, industry: state.company?.company?.industry) { _ in EmptyView() }
+                }
+                .padding(.horizontal, Metrics.pagePadding).padding(.top, 14).padding(.bottom, 24)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .sheetGround().presentationDetents([.height(cardHeight + Metrics.gripSpace)]).schiftaSheet()
         }
     }
 
@@ -342,7 +352,9 @@ private struct ProfileContent: View {
                 withAnimation(.schifta) { open = on ? nil : p }
             } label: {
                 HStack(spacing: 14) {
-                    GlowIcon(name: icon, tone: tone, size: 42)
+                    // Ohne graue Kachel, wie die Zeilen in „Mehr" (Stefan, 26.12.2026, 22:43).
+                    Image("gross-" + icon).renderingMode(.template).resizable().scaledToFit().frame(width: 26, height: 26)
+                        .foregroundStyle(Palette.ink).frame(width: 30, height: 42).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(title).font(Typo.strong).foregroundStyle(Palette.ink)
                         if !on { Text(line.isEmpty ? T("Noch nichts eingetragen") : line).font(Typo.small).foregroundStyle(line.isEmpty ? Palette.faint : Palette.soft).truncationMode(.tail) }

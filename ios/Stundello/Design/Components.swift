@@ -208,12 +208,13 @@ struct PrimaryButton: View {
     }
 }
 
-/// Nebentaste: ab iOS 26 klares Liquid Glass (`.glass`), davor ruhige Fläche.
+/// Nebentaste: weiße Kapsel ohne Schatten.
 struct QuietButton: View {
     let title: String
     var systemImage: String? = nil
     var isLoading: Bool = false
     let action: () -> Void
+    @Environment(\.onCard) private var onCard
 
     private var label: some View {
         HStack(spacing: 8) {
@@ -231,23 +232,18 @@ struct QuietButton: View {
     }
 
     var body: some View {
-        Group {
-            if #available(iOS 26.0, *) {
-                Button(action: action) { label }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.capsule)
-                    .controlSize(.extraLarge)
-            } else {
-                Button(action: action) {
-                    label
-                        .padding(.horizontal, 22)
-                        .padding(.vertical, 12)
-                        .frame(minHeight: 54)
-                        .background(Palette.fill, in: Capsule())
+        Button(action: action) {
+            label
+                .padding(.horizontal, 22).padding(.vertical, 9).frame(minHeight: 48)
+                .background {
+                    // Klare weiße Kapsel mit haarfeiner Kante. Das Glas des Systems warf einen breiten grauen Schatten
+                    // (Stefan, 26.12.2026, 22:43: „weniger Schatten, geiler"). Auf einer weißen Karte ruhiges Grau, sonst wäre sie unsichtbar.
+                    Capsule().fill(onCard ? Palette.fill : Palette.lift)
+                        .overlay { if !onCard { Capsule().strokeBorder(Palette.edge, lineWidth: 0.8) } }
                 }
-                .buttonStyle(PressStyle())
-            }
+                .contentShape(Capsule())
         }
+        .buttonStyle(PressStyle())
         .disabled(isLoading)
     }
 }

@@ -862,16 +862,16 @@ struct ShiftSpan: View {
             let left = at.timeIntervalSince(ctx.date), past = -left / 60
             let soon = today && left > 0 && left <= 12 * 3600
             let late = today && past >= 1 && past < Double(length)
+            // Vorbei: kein Wort daneben, die Zeit selbst wird leise (Stefan, 26.12.2026, 22:44).
+            let over = today && past >= Double(length)
             // Zeit und Dauer oder Zähler stehen zusammen links unter dem Namen, nichts mehr allein am rechten Rand
             // (Stefan, 26.12.2026, 20:16: „Wie machen wir das besser"). Der Name führt, die Zeit ist eine Stufe kleiner.
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(from + " – " + to).font(.pt(28, .bold)).tracking(-0.8).foregroundStyle(Palette.ink).layoutPriority(1)
+                Text(from + " – " + to).font(.pt(28, .bold)).tracking(-0.8).foregroundStyle(over ? Palette.soft : Palette.ink).layoutPriority(1)
                 Group {
                     if soon {
                         (Text(T("in %@", "")).font(.pt(17, .medium)) + Text(ShiftCard.countdown(left)).font(.pt(17, .semibold)).monospacedDigit())
                             .foregroundStyle(Palette.link).contentTransition(.numericText(countsDown: true)).animation(.snappy(duration: 0.3), value: Int(left))
-                    } else if today, past >= Double(length) {
-                        Text(T("vorbei")).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
                     } else if late {
                         Text(T("vor %@", ShiftCard.brief(Int(past)))).font(.pt(17, .semibold)).foregroundStyle(Palette.link)
                     } else {
@@ -882,7 +882,7 @@ struct ShiftSpan: View {
             }
             .lineLimit(1).minimumScaleFactor(0.75)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel([T("%@ Uhr", from + " – " + to), soon ? T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up))))) : ShiftCard.span(length)].filter { !$0.isEmpty }.joined(separator: ", "))
+            .accessibilityLabel([T("%@ Uhr", from + " – " + to), soon ? T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up))))) : over ? T("vorbei") : ShiftCard.span(length)].filter { !$0.isEmpty }.joined(separator: ", "))
         }
     }
 }

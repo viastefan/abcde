@@ -190,6 +190,9 @@ struct TaskRowView: View {
     /// direkt hier abhaken, ohne die Aufgabe zu öffnen.
     var large = false
     @State private var sending = false
+    /// Bereiche sind eingefahren, nur was Priorität A hat, steht gleich da (Stefan, 26.12.2026, 22:37).
+    @State private var wide = false
+    private func isFirst(_ a: TaskArea) -> Bool { (a.room ?? task.room)?.index == 0 }
     private enum Ask: String, Identifiable { case submit, withdraw; var id: String { rawValue } }
     @State private var ask: Ask?
 
@@ -212,7 +215,17 @@ struct TaskRowView: View {
         VStack(alignment: .leading, spacing: 6) {
             line
             if large, !done, task.areaList.count > 1 {
-                ForEach(task.areaList) { a in areaLine(a) }.transition(.opacity)
+                ForEach(wide ? task.areaList : task.areaList.filter(isFirst)) { a in areaLine(a) }.transition(.opacity)
+                if !task.areaList.allSatisfy(isFirst) {
+                    Button { Haptics.tap(); withAnimation(.schifta) { wide.toggle() } } label: {
+                        HStack(spacing: 6) {
+                            Text(wide ? T("Weniger anzeigen") : T("Alle Bereiche anzeigen")).font(.pt(14, .semibold))
+                            Image(systemName: "chevron.down").font(.mark(10, .bold)).rotationEffect(.degrees(wide ? 180 : 0))
+                        }
+                        .foregroundStyle(Palette.soft).padding(.leading, 38).frame(minHeight: 36).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle())
+                }
             }
             TaskStatus(task: task, sending: sending, large: large) { ask = .submit }
                 .padding(.leading, 38)

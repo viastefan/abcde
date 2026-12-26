@@ -657,16 +657,12 @@ struct HouseScene: UIViewRepresentable {
     private func build() -> SCNNode {
         let node = SCNNode()
         let night = scheme == .dark
-        let ink = UIColor(hex: 0x0A132A)
         let W = Self.W, H = Self.H, D = Self.D
-        // Ruhiges Steingrau mit einem Hauch der Objektfarbe, wie die übrigen Figuren (Stefan, 26.12.2026, 11:58).
-        let color = self.color.mixed(with: UIColor(hex: night ? 0x7D8FA8 : 0x98A5B3), 0.78)
-        let wall = material(color.mixed(with: .white, 0.34)), trim = material(color.mixed(with: .white, 0.84))
-        let dark = material(color.mixed(with: ink, 0.3)), base = material(color.mixed(with: ink, 0.14)), flat = material(color.mixed(with: ink, 0.12))
-        let glass = material(color.mixed(with: .white, 0.72))
-        glass.roughness.contents = 0.2
-        let lit = material(UIColor(hex: 0xFFE9B8))
-        lit.emission.contents = UIColor(hex: 0xFFD98A).withAlphaComponent(night ? 0.75 : 0.3)
+        // Aus einem Guss in Weiß wie die übrigen Figuren (Stefan, 26.12.2026, 22:38: „weiß eingebettet"), nur Licht und Schatten zeichnen.
+        // Werte wie im Modus „weiss" von `scripts/figuren/szene.html`. Farbe tragen allein die Nadeln des Rundgangs.
+        func tone(_ light: UInt32, _ dark: UInt32) -> SCNMaterial { let m = material(UIColor(hex: night ? dark : light)); m.roughness.contents = 0.9; return m }
+        let wall = tone(0xF4F4F5, 0x34425F), trim = tone(0xFDFDFD, 0x43536F), dark = tone(0xE9EAEB, 0x2B3853), base = tone(0xEDEDEE, 0x2B3853)
+        let flat = tone(0xEDEDEE, 0x2B3853), glass = tone(0xE8E9EA, 0x26324B), lit = tone(0xF8F8F8, 0x3A4965)
 
         box(W + 0.14, 0.16, D + 0.14, 0.05, base, 0, 0.08, 0, in: node)
         box(W, H, D, 0.06, wall, 0, H / 2 + 0.04, 0, in: node)
@@ -711,7 +707,7 @@ struct HouseScene: UIViewRepresentable {
         }
         box(0.86, 0.07, 0.42, 0.03, dark, 0, 0.82, front + 0.18, in: node)
         box(0.74, 0.07, 0.4, 0.03, trim, 0, 0.035, front + 0.2, in: node)
-        let leaf = material(night ? color.mixed(with: ink, 0.1) : color.mixed(with: UIColor(hex: 0xD5DADE), 0.55))
+        let leaf = tone(0xF4F4F5, 0x34425F)
         let bushes: [(Float, Float, Float)] = [(-1.1, 0.32, 0.2), (-0.8, 0.38, 0.14), (1.12, 0.32, 0.18), (0.84, 0.4, 0.13)]
         for (x, z, r) in bushes {
             let ball = SCNSphere(radius: CGFloat(r))

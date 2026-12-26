@@ -146,7 +146,9 @@ struct SunkTile: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                 .background {
                     // Weiß und ohne Farbe, das Zeichen in hellem Grau (Stefan, 26.12.2026, 22:14: „gar nicht färben").
-                    Color.clear.cutMark(80, radius: 24) { SunkIcon(name: icon, size: 80) }
+                    // Seit 22:39 ganz zu sehen, kleiner und leiser: das Zeichen sitzt mit gleichem Abstand oben rechts, nie hinter der Schrift.
+                    SunkIcon(name: icon, size: sub == nil ? 50 : 42).opacity(0.86)
+                        .padding(14).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                 }
                 .cardGround(24)
                 .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
