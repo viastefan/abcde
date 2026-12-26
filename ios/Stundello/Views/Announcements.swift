@@ -82,7 +82,7 @@ struct AnnouncementsView: View {
                     } else {
                         Button { confirm(a) } label: {
                             HStack(alignment: .center, spacing: 8) {
-                                if busy == a.id { ProgressView().tint(Palette.startGlyph) }
+                                if busy == a.id { ProgressView().tint(Palette.keyGlyph) }
                                 else { Image(systemName: "checkmark").font(.mark(14, .heavy)) }
                                 Text(T("Gelesen")).font(Typo.strong)
                             }
