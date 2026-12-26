@@ -524,4 +524,21 @@
         <item quantity="many">%d wiadomości jest nieprzeczytanych.</item>
         <item quantity="other">%d wiadomości jest nieprzeczytanych.</item>
     </plurals>
+    <string name="problem_title">Co nie działa?</string>
+    <string name="problem_failed">To się nie udało</string>
+    <string name="problem_again">Jeszcze raz</string>
+    <string name="problem_hint">Napisz krótko, co się stało.</string>
+    <string name="problem_hint_more">Chcesz coś dodać?</string>
+    <string name="problem_note">Dołączamy: błąd, wersję, urządzenie.</string>
+    <string name="problem_nello">Zapytaj Nello</string>
+    <string name="problem_send">Wyślij do nas</string>
+    <string name="problem_here">Dotarło</string>
+    <string name="problem_here_text">Odezwiemy się do ciebie.</string>
+    <string name="problem_noted">Zapisane</string>
+    <string name="problem_noted_text">Wyślemy, gdy tylko wróci sieć.</string>
+    <string name="problem_close">Gotowe</string>
+    <string name="problem_ask">Mam problem, co mogę zrobić?</string>
+    <string name="problem_ask_app">Mam problem z aplikacją.</string>
+    <string name="problem_ask_said">Mam problem: %s</string>
+    <string name="problem_ask_error">Komunikat: %s</string>
 </resources>

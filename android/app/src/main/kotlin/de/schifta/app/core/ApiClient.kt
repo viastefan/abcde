@@ -152,6 +152,9 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
             },
         )
 
+    /** POST /api/problems: Nachricht aus dem Problem-Pop-up. */
+    suspend fun sendProblem(body: JsonObject): OkResponse = call(OkResponse.serializer(), "POST", "api/problems", body)
+
     /** POST /api/auth/demo { as: "admin" | "worker" } */
     suspend fun demoLogin(asWorker: Boolean): OkResponse =
         call(OkResponse.serializer(), "POST", "api/auth/demo", buildJsonObject { put("as", if (asWorker) "worker" else "admin") })

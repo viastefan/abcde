@@ -237,6 +237,15 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
     CompositionLocalProvider(LocalSites provides remember(looks) { SiteLooks(looks.orEmpty()) }) {
         Pages(vm, profile, demo, nav, me, close, go)
     }
+    ShakeForHelp(vm::openProblem)
+    val problem by vm.problem.collectAsStateWithLifecycle()
+    problem?.let { p ->
+        ProblemSheet(vm, p, onNello = { q ->
+            go(Routes.AVEN)
+            vm.openAven()
+            vm.askAven(q)
+        })
+    }
 }
 
 @Composable

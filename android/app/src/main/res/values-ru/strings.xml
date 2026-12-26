@@ -525,4 +525,21 @@
         <item quantity="many">%d сообщений не прочитано.</item>
         <item quantity="other">%d сообщений не прочитано.</item>
     </plurals>
+    <string name="problem_title">Что не работает?</string>
+    <string name="problem_failed">Не получилось</string>
+    <string name="problem_again">Ещё раз</string>
+    <string name="problem_hint">Напиши коротко, что случилось.</string>
+    <string name="problem_hint_more">Хочешь что-то добавить?</string>
+    <string name="problem_note">Прилагаются: ошибка, версия, устройство.</string>
+    <string name="problem_nello">Спросить Nello</string>
+    <string name="problem_send">Отправить нам</string>
+    <string name="problem_here">Получили</string>
+    <string name="problem_here_text">Мы свяжемся с тобой.</string>
+    <string name="problem_noted">Записано</string>
+    <string name="problem_noted_text">Отправим, как только появится сеть.</string>
+    <string name="problem_close">Готово</string>
+    <string name="problem_ask">У меня проблема, что делать?</string>
+    <string name="problem_ask_app">У меня проблема с приложением.</string>
+    <string name="problem_ask_said">У меня проблема: %s</string>
+    <string name="problem_ask_error">Сообщение: %s</string>
 </resources>

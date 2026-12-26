@@ -34,6 +34,10 @@ export type AppWish = {
   schritt?: WunschSchritt;
   antwort?: string;
   hilfe?: string;
+  /** Gemeldetes Problem statt Wunsch (Pop-up nach einem Fehler oder beim Schütteln). Geht nie an ein Sprachmodell. */
+  art?: "problem";
+  /** Was das Gerät dazu wusste: Fehlermeldung, Ort in der App, Version, Gerät. */
+  technik?: string;
   createdAt: string;
   updatedAt?: string;
 };
@@ -70,6 +74,19 @@ export async function neuerWunsch(company: Company, me: StoredUser, text: string
   return wish;
 }
 
+/**
+ * Problem melden (Stefan, 26.12.2026, 18:56): „Wenn die Schicht nicht startet oder es Probleme gibt". Immer von Hand geprüft,
+ * ohne KI-Urteil, unabhängig von Tarif und Garantie. Steht danach bei „Deine Nachrichten" und in der Wunschliste ganz vorn.
+ */
+export async function neuesProblem(company: Company | null, me: StoredUser, text: string, technik: string, id: string): Promise<AppWish> {
+  const wish: AppWish = {
+    id, nr: wunschNr(id), companyId: company?.id || "frei", email: me.email.toLowerCase(), name: me.name, text, art: "problem", technik: technik || undefined,
+    shape: null, tarif: tarifIdOf(company), status: "eingegangen", schritt: "pruefung", createdAt: new Date().toISOString(),
+  };
+  await putJson(pfad(wish), wish);
+  return wish;
+}
+
 /** Antwort auf eine Rückfrage: anhängen und noch einmal prüfen. */
 export async function wunschErgaenzen(company: Company, me: StoredUser, id: string, text: string): Promise<AppWish | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
@@ -88,6 +105,7 @@ export async function alleWuensche(): Promise<AppWish[]> {
   return (await listJson<AppWish>(WURZEL)).filter((w) => w?.id && w.companyId).map((w) => ({ ...w, nr: w.nr || wunschNr(w.id) }));
 }
 
+const TITEL_PROBLEM: Record<string, string> = { angenommen: "Wir kümmern uns um dein Problem", in_arbeit: "Wir arbeiten an deinem Problem", live: "Dein Problem ist behoben", abgelehnt: "Zu deinem Problem" };
 const TITEL: Record<string, string> = { angenommen: "Dein Wunsch ist angenommen", in_arbeit: "Wir bauen gerade deinen Wunsch", live: "Dein Wunsch ist live", abgelehnt: "Zu deinem Wunsch" };
 
 /** Neuer Stand vom Team oder vom Hintergrund-Lauf. Meldet sich bei der Person, wenn sich wirklich etwas geändert hat. */
@@ -103,7 +121,7 @@ export async function wunschStand(w: AppWish, ziel: "angenommen" | "in_arbeit" |
   });
   if (neu) {
     const was = w.shape?.titel || w.text.slice(0, 60);
-    await notifyUser({ userEmail: w.email, companyId: w.companyId, kind: "wish.status", title: TITEL[ziel], body: satz ? `${was}: ${satz}` : was, mail: ziel === "live" || ziel === "abgelehnt" }).catch(() => undefined);
+    await notifyUser({ userEmail: w.email, companyId: w.companyId, kind: "wish.status", title: (w.art === "problem" ? TITEL_PROBLEM : TITEL)[ziel], body: satz ? `${was}: ${satz}` : was, mail: ziel === "live" || ziel === "abgelehnt" }).catch(() => undefined);
   }
   return neu;
 }

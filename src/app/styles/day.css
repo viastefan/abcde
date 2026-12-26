@@ -801,3 +801,22 @@ html .rn .nf-box textarea { padding: 2px 2px 0; border-radius: 0; background: tr
 .rn-foot { --g: #fff; z-index: 2; background: var(--g); box-shadow: 0 -14px 16px -2px var(--g), 0 40px 0 var(--g); }
 .dark .rn-foot { --g: #101828; }
 .rn > .nf-err { margin: 0 0 12px; }
+
+/* ── Problem-Pop-up (26.12.2026, 18:56) ── */
+.prob { display: flex; flex-direction: column; gap: 12px; }
+.prob h2 { font-size: 26px; font-weight: var(--w-720); letter-spacing: -.03em; line-height: 1.15; }
+.prob-err { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; font-size: 16px; font-weight: var(--w-600); line-height: 1.35; color: #b3261e; background: rgb(179 38 30 / .1); }
+.prob-err span { flex: 1; min-width: 0; }
+.prob-err button { flex: none; height: 38px; padding: 0 16px; border-radius: 99px; font-size: 15px; font-weight: var(--w-650); color: #b3261e; background: rgb(179 38 30 / .1); }
+.dark .prob-err, .dark .prob-err button { color: #ff9d94; background: rgb(255 120 110 / .14); }
+html .prob textarea { width: 100%; min-height: 120px; padding: 16px 18px; border: 0; border-radius: 24px; outline: none; box-shadow: none; resize: none; font-size: 17px; font-weight: 500; line-height: 1.42; background: var(--color-fill); }
+.prob textarea::placeholder { color: var(--color-faint); }
+.prob-note { padding: 0 4px; font-size: 14px; color: var(--color-soft); }
+.prob-foot { display: flex; gap: 10px; margin-top: 8px; }
+.prob-foot button { flex: 1; height: 48px; border-radius: 99px; font-size: 16px; font-weight: var(--w-650); white-space: nowrap; background: var(--color-fill); }
+.prob-foot button[data-main] { color: #fff; background: #3f6fae; }
+.prob-foot button:disabled { opacity: .45; }
+.prob.is-done { align-items: center; padding-top: 8px; text-align: center; }
+.prob.is-done svg { color: #3f6fae; } .dark .prob.is-done svg { color: #91add8; }
+.prob.is-done p { font-size: 16px; color: var(--color-soft); }
+.prob.is-done .prob-foot { width: 100%; }

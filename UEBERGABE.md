@@ -30,6 +30,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Startseite „Standort geprüft": Ortszeile steht unter der Karte statt auf Googles Tasten (`.bt-flaeche`, `film.css`).
 - Fertig auf iPhone und Web: Räume per Satz ordnen, Marken „Dringend/Wichtig", Rückfrage vor „Alle gelesen", Tasten unten fest. Android: Marken, Rückfrage und Schichtkarte.
 - Android zeigt die Objektseite als Webseite, Räume mit Nello gehen dort also auch.
+- Problem-Pop-up und Schütteln auf iPhone, Android und Web. Im Browser am iPhone geht Schütteln nicht (Apple verlangt dafür eine Erlaubnis).
 - OFFEN: Ansagen im Web mit Nello; Avatar aus Foto im Web; Karte „Team heute" und Einsatz-Formular in Android wie auf dem iPhone.
 
 ## 26.12.2026, 14:30 · Website im Farbsystem der App (lokal, nicht gepusht)

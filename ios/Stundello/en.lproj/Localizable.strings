@@ -2650,3 +2650,17 @@
 "Zuerst WC" = "WC first";
 "Zum Beispiel: Zuerst WC, auf Kalk achten, dann Küche, Flur zuletzt" = "For example: WC first, watch for limescale, then kitchen, corridor last";
 "Reihenfolge, Räume, Hinweise." = "Order, rooms, notes.";
+"Was klappt nicht?" = "What is not working?";
+"Nochmal" = "Try again";
+"Schreib kurz, was passiert ist." = "Tell us briefly what happened.";
+"Willst du etwas dazu sagen?" = "Anything you want to add?";
+"Mitgeschickt: Meldung, Version, Gerät." = "Included: error, version, device.";
+"An uns senden" = "Send to us";
+"Ist angekommen" = "We got it";
+"Ist notiert" = "Noted";
+"Wir melden uns bei dir." = "We will get back to you.";
+"Geht raus, sobald du wieder Netz hast." = "It goes out as soon as you are back online.";
+"Ich habe ein Problem: %@" = "I have a problem: %@";
+"Ich habe ein Problem mit der App." = "I have a problem with the app.";
+"Ich habe ein Problem, was kann ich tun?" = "I have a problem, what can I do?";
+"Meldung: %@" = "Message: %@";

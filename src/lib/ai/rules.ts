@@ -111,6 +111,14 @@ export function parseRules(opts: {
   const me = opts.me.name.split(" ")[0];
   if (/^(hi|hey|hallo|hello|servus|moin|grüß ?gott|guten (morgen|tag|abend)|na|yo)\b[\s!.,?👋]*(aven)?[\s!.?]*$/i.test(t)) return { kind: "none", reply: `Hallo ${me}! Was steht an?` };
   if (/^(danke|dankeschön|vielen dank|merci|super|passt|perfekt|top|ok|okay|cool)\b.{0,20}$/i.test(t)) return { kind: "none", reply: "Gern. Sag einfach Bescheid, wenn noch etwas ist." };
+  // Klemmt etwas (auch aus dem Problem-Pop-up „Nello fragen"): sagen, was hilft, statt etwas anzulegen.
+  if (/^ich habe ein problem\b|\b(schicht|app|stundello)\b.{0,40}\bnicht\b|\bstartet nicht\b/.test(t) && !/\b(aufgabe|melde|notiz|schreib|sag)\b|kommt nicht|arbeitet nicht/.test(t)) {
+    const step = /standort|ort(ung)?\b|gps/.test(t) ? "Erlaube Stundello den Standort in den Einstellungen deines Handys und starte noch einmal."
+      : /verbindung|netz|internet|offline|server/.test(t) ? "Prüfe kurz dein Netz, schalte notfalls das WLAN aus und versuch es noch einmal."
+      : /schicht|start/.test(t) ? "Zieh die Seite einmal nach unten, damit sie neu lädt. Läuft schon eine Schicht, beende sie zuerst. Dann starte noch einmal."
+      : "Schließ die App einmal ganz und öffne sie neu.";
+    return { kind: "none", reply: `Das kriegen wir hin. ${step} Hilft das nicht, schüttle dein Handy und schreib uns.` };
+  }
   if (/wie geht('?s| es)/.test(t)) return { kind: "none", reply: `Mir geht's gut, danke. Was kann ich dir abnehmen, ${me}?` };
   if (/(was kannst du|wer bist du|^hilfe\b)/.test(t))
     return { kind: "none", reply: opts.isAdmin ? "Ich bin Nello. Ich plane Einsätze, lege Aufgaben an, schreibe deinem Team, halte Notizen fest und sage dir, wer heute wo arbeitet. Geändert wird erst nach deinem OK." : "Ich bin Nello. Ich sage dir, wann du arbeitest und was offen ist, schreibe deinem Team und halte Notizen fest." };

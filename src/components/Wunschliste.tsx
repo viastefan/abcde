@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 /** Wunschliste fürs Team (Stefan, 26.12.2026): was angenommen ist, zuerst; Stand umstellen, die Person wird automatisch benachrichtigt. */
-type W = { id: string; nr: string; firma?: string; name: string; text: string; tarif: string; garantie?: boolean; status: string; schritt?: string; createdAt: string; shape?: { titel: string; satz: string; bereich: string } | null };
+type W = { id: string; nr: string; firma?: string; name: string; text: string; tarif: string; garantie?: boolean; art?: "problem"; technik?: string; status: string; schritt?: string; createdAt: string; shape?: { titel: string; satz: string; bereich: string } | null };
 const REITER: [string, string, (w: W) => boolean][] = [
   ["bauen", "Zu bauen", (w) => w.status === "in_arbeit" || (w.status === "eingegangen" && w.schritt === "angenommen")],
   ["pruefen", "Zu prüfen", (w) => w.status === "eingegangen" && (!w.schritt || w.schritt === "pruefung")],
@@ -29,7 +29,7 @@ export default function Wunschliste() {
     setNein(null);
     void laden();
   }
-  const liste = (alle || []).filter(REITER.find((r) => r[0] === tab)![2]).sort((a, b) => Number(Boolean(b.garantie)) - Number(Boolean(a.garantie)) || Number(b.tarif === "ultra") - Number(a.tarif === "ultra") || a.createdAt.localeCompare(b.createdAt));
+  const liste = (alle || []).filter(REITER.find((r) => r[0] === tab)![2]).sort((a, b) => Number(b.art === "problem") - Number(a.art === "problem") || Number(Boolean(b.garantie)) - Number(Boolean(a.garantie)) || Number(b.tarif === "ultra") - Number(a.tarif === "ultra") || a.createdAt.localeCompare(b.createdAt));
   return (
     <main className="wl">
       <h1>Wunschliste</h1>
@@ -41,8 +41,9 @@ export default function Wunschliste() {
       <ul>
         {liste.map((w) => (
           <li key={w.id}>
-            <div className="wl-kopf"><b>{w.shape?.titel || "Wunsch"}</b><code>{w.nr}</code></div>
+            <div className="wl-kopf"><b>{w.shape?.titel || (w.art === "problem" ? "Problem" : "Wunsch")}</b><code>{w.nr}</code></div>
             <p>{w.text}</p>
+            {w.technik && <p className="wl-auftrag" style={{ whiteSpace: "pre-line" }}>{w.technik}</p>}
             {w.shape?.satz && <p className="wl-auftrag">{w.shape.satz}</p>}
             <small>{w.firma}, {w.name}, {w.tarif === "ultra" ? "Ultra" : w.tarif === "team" ? "Plus" : "Free"}{w.garantie ? ", mit Garantie" : ""}, {new Date(w.createdAt).toLocaleDateString("de-DE")}{STAND[w.status] ? `, ${STAND[w.status]}` : ""}</small>
             {nein?.id === w.id ? (
