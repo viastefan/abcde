@@ -231,3 +231,8 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Akzent Hellblau `#7ac2ff`-Bereich, sehr helle Flächen sandfarben, Schrift/Dunkelmodus Marine. Umgefärbt mit `/home/claude/gelb/quell3.py` (nur Sandbox). Logo als Blau-Verlauf unter neuem Namen `public/brand/stundello-s-blau.png` (neuer Name, weil das alte Bild auf Handys im Cache blieb).
 - Mobil: alle `.site-btn` volle Breite, Pfeil-Link daneben als zweite volle Zeile. Hilfe-Startseite (`.dn-home`) neu gestaltet. Tarif „Free": leere Zeile mobil weg. Team-Karten auf /unternehmen als weiße Karten. /demo-start: nur das leuchtende S, kein Ringtext.
 - Offen aus Stefans Bildern (26.12., ~05:00): /ki oben verschwommener Leerbereich unter der Kugel; /unternehmen „Unsere Reise" Einrückung, DACH-Hinweis überlappt Karte; /marktplatz Profil-Karte; /wechsel Import-Demo (Knopf, verschwommener Hinweis, Screenshot-Grafik); /funktionen Foto-Kacheln und Kennzahlen; /gebaeudereinigung großer Leerraum über H1; /nachweis Kopf; Startseite Aufgabenliste (durchgestrichen markiert); Blog-Kopf.
+
+## 26.12.2026, 05:40 – Hellblau-Stand live (v441); Symbole neu (lokal)
+
+- v441 live: Hellblau, Sand, Marine. Danach lokal: App-Symbol, alle Favicons (`public/icons/*`, `public/favicon*`), Manifest-Symbole als hellblaue Fläche mit weißem S; Social-Bilder `og-image.png`/`og-stundello.png` auf Blau umgefärbt; Versionsanhang `?v=85`. Erzeugt per Skript in der Sandbox (PIL), Vorlage `public/brand/stundello-s-blau.png`.
+- Nicht angefasst: `mail-logo*.png`, native App-Symbole (iOS/Android/Desktop), `icons3d`.
