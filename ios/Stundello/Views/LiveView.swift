@@ -278,6 +278,7 @@ struct LiveMemberCard: View {
                         }
                         .font(Typo.small)
                     }
+                    .layoutPriority(1)
                     Spacer(minLength: 4)
                     if member.active != nil {
                         TimelineView(.periodic(from: .now, by: 30)) { ctx in
@@ -303,6 +304,7 @@ struct LiveMemberCard: View {
                     }
                     if !line.isEmpty, place != nil { Text(line).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).fixedSize() }
                     }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 if openTasks > 0 && member.active != nil {
                     Text(openTasks == 1 ? T("1 Aufgabe ist offen") : T("%d Aufgaben sind offen", openTasks)).font(Typo.small).foregroundStyle(Palette.soft)

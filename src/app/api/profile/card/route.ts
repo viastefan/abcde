@@ -44,6 +44,8 @@ export async function GET(req: Request) {
       email: person.email,
       name: person.name,
       avatarUrl: person.avatarUrl || null,
+      // Gestalteter Avatar: seine Hintergrundfarbe. Dann steht das Gesicht oben frei und liegt nicht unter dem Namen.
+      tone: (person.avatarDrawn && person.avatarMake?.background) || null,
       role,
       company: company.name,
       since: person.startDate || person.createdAt || null,

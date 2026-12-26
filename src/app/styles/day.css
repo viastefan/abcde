@@ -609,7 +609,9 @@ html.dark { --color-danger: #ff8378; }
 @keyframes pk2-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
 .pk2-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 .pk2-letters { position: absolute; inset: 0 0 34%; z-index: -2; display: grid; place-items: center; font-size: 104px; font-weight: var(--w-800); letter-spacing: -.05em; color: rgb(255 255 255 / .9); }
+.pk2.is-avatar .pk2-photo { top: 14px; height: 46%; object-fit: contain; object-position: 50% 0; }
 .pk2::before { content: ""; position: absolute; inset: 34% 0 0; z-index: -1; background: linear-gradient(to top, rgb(7 13 29 / .92) 0%, rgb(7 13 29 / .74) 38%, rgb(7 13 29 / 0) 100%); }
+.pk2.is-avatar::before { inset: 38% 0 0; background: linear-gradient(to top, rgb(7 13 29 / .92) 0%, rgb(7 13 29 / .84) 62%, rgb(7 13 29 / 0) 100%); }
 .pk2.is-plain::before { background: linear-gradient(to top, rgb(7 13 29 / .7), rgb(7 13 29 / 0)); }
 .pk2-in { width: 100%; padding: 0 20px 18px; }
 .pk2-live { display: inline-flex; align-items: center; gap: 7px; height: 28px; margin-bottom: 10px; padding: 0 11px; border-radius: 99px; background: rgb(255 255 255 / .18); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: 14px; font-weight: var(--w-650); }
@@ -624,9 +626,12 @@ html.dark { --color-danger: #ff8378; }
 .pk2 dl div + div { box-shadow: -1px 0 0 rgb(255 255 255 / .22); }
 .pk2 dt { font-size: 19px; font-weight: var(--w-740); letter-spacing: -.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pk2 dd { margin-top: 2px; font-size: 14px; font-weight: var(--w-520); color: rgb(255 255 255 / .72); white-space: nowrap; }
-.pk2-do { display: flex; gap: 10px; margin-top: 18px; }
-.pk2-do :is(button, a) { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 52px; min-width: 52px; padding: 0 16px; border-radius: 99px; background: rgb(255 255 255 / .16); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .34); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); color: #fff; font-size: 16px; font-weight: var(--w-650); outline: none; transition: transform .2s cubic-bezier(.32,.72,0,1), background-color .2s; }
-.pk2-do :is(button, a):first-child { flex: 1; }
+.pk2-do { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.pk2-do :is(button, a) { white-space: nowrap; flex: none; }
+.pk2-do :is(button, a) { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 52px; min-width: 52px; padding: 0 14px; border-radius: 99px; background: rgb(255 255 255 / .16); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .34); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); color: #fff; font-size: 16px; font-weight: var(--w-650); outline: none; transition: transform .2s cubic-bezier(.32,.72,0,1), background-color .2s; }
+.pk2-do :is(button, a):first-child { flex: 1 0 auto; }
+/* Handy: drei Tasten in einer Reihe, dafür ohne Zeichen. */
+@media (max-width: 460px) { .pf .pk2-do button svg { display: none; } }
 .pk2-do :is(button, a):hover { background: rgb(255 255 255 / .24); }
 .pk2-do :is(button, a):active { transform: scale(.97); }
 .pk2-do :is(button, a):focus-visible { box-shadow: inset 0 0 0 2px #fff; }

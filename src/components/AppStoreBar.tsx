@@ -35,7 +35,7 @@ export default function AppStoreBar() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <span className="storebar-bild" aria-hidden><Iphone src="/media/handy/heute.webp" /></span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="storebar-i ic-h" src="/icons/apple-touch-icon.png?v=91" alt="" width={44} height={44} draggable={false} />
+      <img className="storebar-i ic-h" src="/icons/apple-touch-icon.png?v=92" alt="" width={44} height={44} draggable={false} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="storebar-i ic-d" src="/icons/apple-touch-icon-dark.png?v=91" alt="" width={44} height={44} draggable={false} />
       <p className="storebar-t">{t("site.stores.title")}</p>

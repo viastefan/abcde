@@ -128,6 +128,7 @@ export async function PATCH(req: Request) {
     // Festag-Muster: avatar: null entfernt das Bild (Initialen-Avatar).
     if (body.avatar === null) {
       me.avatarUrl = undefined;
+      me.avatarDrawn = undefined;
       changed.push("Foto entfernt");
     } else {
       const url = await storePhoto(
@@ -138,6 +139,7 @@ export async function PATCH(req: Request) {
         return NextResponse.json({ error: "Dieses Bild geht nicht (JPG/PNG/WebP, max. 2 MB)." }, { status: 400 });
       }
       me.avatarUrl = url;
+      me.avatarDrawn = undefined;
       changed.push("Foto");
     }
   }
@@ -149,6 +151,7 @@ export async function PATCH(req: Request) {
     if (!url) return NextResponse.json({ error: "Der Avatar ließ sich nicht speichern. Bitte versuch es noch einmal." }, { status: 500 });
     me.avatarUrl = url;
     me.avatarMake = make;
+    me.avatarDrawn = true;
     changed.push("Avatar");
   }
   if (!changed.length) return NextResponse.json({ me: profileOf(me) });

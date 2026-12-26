@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Grund hinter dem hellblauen S: der sandhelle Ton der Website (Stefan, 26.12.2026: „Logo-Hintergrund bei App ist das Sandige und darauf das Stundello-Zeichen in Hellblau"). -->
+<!-- Grund hinter dem weißen S: die Akzentfarbe (Stefan, 26.12.2026, 14:00). Dieselben Töne wie in scripts/app-symbol.py. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="270" android:startColor="#234B7D" android:endColor="#050A17" />
+    <gradient android:angle="270" android:startColor="#6C8AA9" android:centerColor="#5D7A98" android:endColor="#516E8C" />
 </shape>
