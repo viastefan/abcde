@@ -3,6 +3,9 @@
 <resources>
     <string name="app_name" translatable="false">Stundello</string>
     <string name="welcome_claim">Schichten, die einfach laufen.</string>
+    <string name="welcome_hello">Willkommen bei Stundello</string>
+    <string name="welcome_next">Weiter</string>
+    <string name="terms">AGB</string>
     <string name="site_photo">Bild des Objekts</string>
     <string name="photo_take">Foto machen</string>
     <string name="photo_pick">Aus Galerie</string>
