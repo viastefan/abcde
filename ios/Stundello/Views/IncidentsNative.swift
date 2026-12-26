@@ -61,7 +61,7 @@ struct IncidentsNativeView: View {
     private var items: [IncidentItem] { res?.incidents?.items ?? [] }
 
     var body: some View {
-        AreaShell(title: T("Unfall melden"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, icon: "i3d-krank",
+        AreaShell(title: T("Unfall melden"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, icon: "i3d-unfall",
                   emptyTitle: T("Noch keine Meldung"), emptyText: T("Verletzt oder fast passiert? Melde es mit Fotos. Die Leitung sieht es sofort."),
                   emptyMore: AnyView(BigButton(title: T("Unfall melden"), busy: false) { reporting = true }.padding(.top, 18)), onRefresh: load) {
             BigButton(title: T("Unfall melden"), busy: false) { Haptics.tap(); reporting = true }
