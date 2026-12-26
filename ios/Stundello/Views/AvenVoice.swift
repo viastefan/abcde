@@ -308,7 +308,7 @@ struct AvenVoiceView: View {
             Button { talk.tap() } label: {
                 ZStack {
                     VoiceCloud(size: 236, mood: cloud, level: talk.level)
-                    AvenIris(size: 150, mood: talk.phase == .think ? .thinking : talk.phase == .speak ? .speaking : .idle, level: talk.phase == .speak ? talk.level : nil)
+                    AvenIris(size: 150, mood: talk.phase == .think ? .thinking : talk.phase == .speak ? .speaking : talk.phase == .listen ? .listening : .idle, level: talk.phase == .speak ? talk.level : nil)
                         .environment(\.colorScheme, .dark).allowsHitTesting(false)
                         .scaleEffect(1 + 0.12 * talk.level)
                         .animation(.easeOut(duration: 0.12), value: talk.level)

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
 import PlanCard from "@/components/PlanCard";
-import { FarbenPersonSync, RoleHaloAvatar, RoleMark } from "./RoleHalo";
+import { RoleHaloAvatar, RoleMark } from "./RoleHalo";
 import AvenDock from "./AvenDock";
 import WishButton from "./WishButton";
 import ProblemHost from "./ProblemHost";
@@ -2164,7 +2164,6 @@ export default function AppShell({
     ];
     return (
       <div className={`lg:flex ${navOpen ? "sb-open" : ""}`}>
-        <FarbenPersonSync avatarUrl={liveAvatarUrl} seed={userEmail || liveUserName} />
         {!embed && <WelcomeSplash />}
         {!embed && <SpellOverlay />}
         <ShiftEndOverlay />
@@ -2299,7 +2298,6 @@ export default function AppShell({
 
   return (
     <div className={`lg:flex ${navOpen ? "sb-open" : ""} ${floatBar ? "has-fbar" : ""}`}>
-      <FarbenPersonSync avatarUrl={liveAvatarUrl} seed={userEmail || liveUserName} />
       {!embed && <WelcomeSplash />}
       {!embed && <SpellOverlay />}
       <ShiftEndOverlay />

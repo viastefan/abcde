@@ -497,4 +497,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Räume und Aufgaben gehören zusammen** (`lib/task-rooms`): der Server erkennt den Raum in Aufgabe und Bereich, sortiert danach und hakt den Raum mit ab.
   Räume stehen immer in der Karte ihres Objekts, klein, mit `PrioTag`, ohne Verlauf.
 - **Stunden im Monat** als Punkte-Diagramm (`DotDays`): antippen ein Tag, ziehen ein Zeitraum.
+- Meldungskarten haben alle denselben Bau: Zeichen 44, Titel und Text je 15, das X immer oben rechts an derselben Stelle.
+- Jeder Zugriff nach außen (Speicher, Mail, Stimme, Zahlung) hat ein Zeitlimit. Beim Blob-Speicher mit eigenem `AbortController`, weil der
+  Baustein `AbortSignal.timeout()` nicht als Abbruch erkennt.
 

@@ -65,7 +65,7 @@ fun PlusMenu(nello: String, onNello: () -> Unit, tiles: List<PlusTile>, moreTitl
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, shape = RoundedCornerShape(20.dp), containerColor = c.card) {
             DropdownMenuItem(
                 text = { Text(nello, style = MaterialTheme.typography.bodyLarge, color = c.ink) },
-                leadingIcon = { AvenIris(24.dp, assemble = false) },
+                leadingIcon = { AvenIris(24.dp) },
                 onClick = { go(onNello) },
             )
             tiles.forEach { Entry(it, go) }

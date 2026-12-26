@@ -119,7 +119,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import de.schifta.app.ui.admin.InviteSheet
 import de.schifta.app.ui.components.PlusMenu
 import de.schifta.app.ui.components.PlusTile
-import de.schifta.app.ui.theme.Spark
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -367,7 +366,7 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
         val empty = company?.company?.sites.isNullOrEmpty()
         if (place == Tab.SITES) {
             PlusMenu(
-                stringResource(R.string.plus_nello_site), stringResource(R.string.plus_nello_site_hint), aven,
+                stringResource(R.string.plus_nello_site), aven,
                 if (empty) listOf(site) else listOf(site, task, PlusTile(R.drawable.i3d_kontrolle, stringResource(R.string.area_inspections)) { onArea(Area.INSPECTIONS) }),
                 stringResource(R.string.plus_from),
                 listOf(

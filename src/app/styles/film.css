@@ -384,3 +384,9 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .sb-page .sd-main, & .sd-main { flex-shrink: 0; min-height: 44px !important; }
   & :is(.nb-read h3, h3) + p.text-ink { margin-top: 10px; }
 }
+
+/* ── Nellos Kugel (Stefan, 26.12.2026, 22:25), components/Iris.tsx. Bis sie gezeichnet ist (oder ohne WebGL) steht ein ruhiger Verlauf. ── */
+.nello-orb { position: relative; display: inline-block; flex: none; }
+.nello-orb::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #7fa6ff, #2756e6 45%, #0b1530); transition: opacity .3s; }
+.nello-orb.is-on::before { opacity: 0; }
+.nello-orb > .iris-cv { position: absolute; left: 50%; top: 50%; width: 130%; height: 130%; max-width: none; transform: translate(-50%, -50%); pointer-events: none; filter: none !important; }

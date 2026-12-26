@@ -160,7 +160,7 @@ fun SettingsPage(
             SectionTitle(stringResource(R.string.group_ai), Modifier.padding(top = 24.dp, bottom = 10.dp))
             RowGroup {
                 // Aven erkennt man überall an der Iris, nie an einem anderen Zeichen.
-                IconRow(R.string.aven_ask, onAven) { AvenIris(28.dp, assemble = false) }
+                IconRow(R.string.aven_ask, onAven) { AvenIris(28.dp) }
                 if (me.isLead) IconRow(R.string.connect_title, onConnect, trail = { BrandDots() }) { LineMark(R.drawable.ic_link) }
                 AvenPermission(vm)
             }
