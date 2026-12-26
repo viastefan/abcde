@@ -126,7 +126,10 @@ struct MainTabView: View {
         // nur der gewählte Reiter hat eine leise Kapsel. Die Systemleiste ist dafür aus.
         .toolbar(.hidden, for: .tabBar)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !AppConfig.useSidebar {
+            // Im Chat und beim Schreiben einer Mitteilung ist die Leiste weg (Stefan, 26.12.2026: „komme nicht auf den
+            // Button, weil er hinter der Fußzeile liegt"): Dort steht unten das Eingabefeld bzw. die Chat-Regeln mit
+            // „Einverstanden", und die lagen hinter der Leiste. Zurück geht es wie gewohnt oben links.
+            if !AppConfig.useSidebar, !state.hideSearch {
                 VStack(spacing: 0) {
                     // Luft über der Leiste (Stefan, 26.12.2026): Ganz unten lag das Letzte hinter der Suchtaste und dem
                     // Glas der Leiste und ließ sich nicht antippen. Jetzt lässt sich jede Seite so weit hochschieben,
