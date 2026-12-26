@@ -22,6 +22,8 @@ enum WalkGrade: String, CaseIterable, Identifiable {
     case ok, mangel, dringend
     var id: String { rawValue }
     var title: String { self == .ok ? T("In Ordnung") : self == .mangel ? T("Zu verbessern") : T("Dringend") }
+    /// Kurz für die drei Tasten nebeneinander: die langen Wörter liefen über den Rand (Stefan, 26.12.2026, 07:03).
+    var short: String { self == .ok ? T("Gut") : self == .mangel ? T("Verbessern") : T("Dringend") }
     var hex: UInt32 { self == .ok ? 0x41556A : self == .mangel ? 0xE0981F : 0xD4462B }
     var symbol: String { self == .ok ? "checkmark" : self == .mangel ? "wrench.adjustable.fill" : "exclamationmark" }
 }
@@ -238,9 +240,11 @@ struct WalkLiveView: View {
                     Button { Haptics.select(); withAnimation(.snappy(duration: 0.25)) { grade = g } } label: {
                         HStack(spacing: 6) {
                             Image(systemName: g.symbol).font(.mark(13, .heavy))
-                            Text(g.title).font(Typo.small.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
+                            Text(g.short).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.75)
                         }
+                        .padding(.horizontal, 8)
                         .foregroundStyle(grade == g ? .white : Color(hex: g.hex)).frame(maxWidth: .infinity, minHeight: 46)
+                        .accessibilityLabel(g.title)
                         .background(grade == g ? Color(hex: g.hex) : Color(hex: g.hex).opacity(0.14), in: Capsule())
                     }
                     .buttonStyle(PressStyle()).accessibilityAddTraits(grade == g ? .isSelected : [])

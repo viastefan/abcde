@@ -287,13 +287,11 @@ private struct ProfileContent: View {
                 }
                 HStack(spacing: 8) {
                     TextField(T("Dein Name"), text: bind(.name), axis: .vertical).lineLimit(1...2)
-                        .font(.pt(18, .bold)).foregroundStyle(Palette.ink)
+                        .font(.pt(22, .heavy)).foregroundStyle(Palette.ink)
                         .textContentType(.name).submitLabel(.done).focused($focus, equals: .name)
                         .onSubmit { focus = nil }
                     mark(.name)
                 }
-                .padding(.horizontal, 14).padding(.vertical, 12).frame(minHeight: 50)
-                .background(Palette.field, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 if let e = error, e.0 == .name { Text(e.1).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
                 Text(T("Über dich")).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft).padding(.top, 4)
                 HStack(spacing: 8) {
@@ -303,8 +301,6 @@ private struct ProfileContent: View {
                         .onChange(of: text[.about] ?? "") { _, v in if v.count > 140 { text[.about] = String(v.prefix(140)) }; if v.contains("\n") { text[.about] = v.replacingOccurrences(of: "\n", with: ""); focus = nil } }
                     mark(.about)
                 }
-                .padding(.horizontal, 14).padding(.vertical, 12).frame(minHeight: 50)
-                .background(Palette.field, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 Text(T("Die Karte oben ist die Vorschau: so sehen dich Team und Leitung, wenn sie auf dein Profil tippen.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, 2)
             }
             .padding(18)

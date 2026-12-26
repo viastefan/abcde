@@ -12,6 +12,7 @@ struct HomeView: View {
     @State private var showLocationIntro = false
     @State private var confirmEnd = false
     @State private var confirmStart = false
+    @State private var startAway: Double?
     @State private var pickSite = false
     @State private var overview: [OverviewMember] = []
     @State private var serverGreeting = ""
@@ -242,7 +243,8 @@ struct HomeView: View {
             Button(T("Abbrechen"), role: .cancel) {}
             Button(T("Starten")) { beginShift() }
         } message: {
-            Text((selectedSite ?? "").isEmpty ? T("Deine Zeit läuft ab jetzt.") : T("%@. Deine Zeit läuft ab jetzt.", selectedSite ?? ""))
+            Text(((selectedSite ?? "").isEmpty ? T("Deine Zeit läuft ab jetzt.") : T("%@. Deine Zeit läuft ab jetzt.", selectedSite ?? ""))
+                 + (startAway.map { " " + T("Du bist gerade %@ vom Objekt entfernt.", $0 >= 1000 ? String(format: "%.0f km", $0 / 1000) : String(format: "%.0f m", $0)) } ?? ""))
         }
     }
 
@@ -312,9 +314,23 @@ struct HomeView: View {
             pickSite = true
             return
         }
-        // Immer erst kurz nachfragen: ein Tipp zu viel startet sonst die Zeit.
+        // Immer erst kurz nachfragen: ein Tipp zu viel startet sonst die Zeit. Wer weit vom Objekt steht, liest das
+        // in der Frage (Stefan, 26.12.2026: „die muss ja erst nachfragen vor Schicht starten").
         Haptics.firm()
-        confirmStart = true
+        startAway = nil
+        let target = state.sites.first { $0.name == (selectedSite ?? "") }
+        if let lat = target?.lat, let lng = target?.lng, lat != 0 || lng != 0, !state.location.isUndecided {
+            Task {
+                let p = await state.location.currentPoint()
+                if let a = p?["lat"] as? Double, let b = p?["lng"] as? Double {
+                    let m = CLLocation(latitude: a, longitude: b).distance(from: CLLocation(latitude: lat, longitude: lng))
+                    if m > 300 { startAway = m }
+                }
+                confirmStart = true
+            }
+        } else {
+            confirmStart = true
+        }
     }
 
     private func beginShift() {

@@ -223,23 +223,29 @@ struct TodayContainer: View {
             // Die Stunden des Tages in einer gefüllten Karte im Markenton (Stefan, 26.12.2026, 06:48: „das in Container färben").
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(LinearGradient(colors: [Color(hex: 0x6F8BA8), Color(hex: 0x5D7A98)], startPoint: .topLeading, endPoint: .bottomTrailing),
+            .background(LinearGradient(stops: [.init(color: Color(hex: 0x0A132A), location: 0), .init(color: Color(hex: 0x2C4A6E), location: 0.5),
+                                               .init(color: Color(hex: 0x5D7A98), location: 0.82), .init(color: Color(hex: 0x7AC3FF), location: 1.15)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing),
                         in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             if !list.isEmpty {
                 Button { Haptics.tap(); state.homeRoute = .hours } label: {
-                    VStack(alignment: .leading, spacing: 10) {
+                    // Je Objekt eine Zeile mit Bild, Name und Dauer in einer ruhigen Fläche, rechts der Pfeil zum
+                    // Stundenzettel (Stefan, 26.12.2026, 06:58: „das hier alles besser darstellen").
+                    VStack(alignment: .leading, spacing: 12) {
                         ForEach(groups) { grp in
-                            HStack(spacing: 10) {
-                                Circle().fill(grp.color).frame(width: 8, height: 8)
-                                // Nur Name und Dauer. Die Uhrzeiten stehen einen Tipp weiter im Stundenzettel.
-                                Text(grp.name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                            HStack(spacing: 12) {
+                                SitePhotoBadge(name: grp.name, size: 34)
+                                Text(grp.name).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
                                 Spacer(minLength: 6)
-                                Text(short(grp.minutes)).font(.pt(14, .semibold)).monospacedDigit()
-                                    .foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
+                                Text(short(grp.minutes)).font(.pt(15, .bold)).monospacedDigit()
+                                    .foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint.opacity(0.75))
                             }
                         }
                     }
+                    .padding(.horizontal, 14).padding(.vertical, 14)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle())
@@ -250,13 +256,16 @@ struct TodayContainer: View {
                 HStack(spacing: 10) {
                     ForEach(counts) { c in
                         Button { Haptics.tap(); c.run() } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(c.title).font(.pt(22, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
-                                Text(c.sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                            HStack(spacing: 10) {
+                                Text(c.title).font(.pt(15, .heavy)).monospacedDigit().foregroundStyle(Palette.startGlyph)
+                                    .frame(minWidth: 30, minHeight: 30).background(Palette.action, in: Circle())
+                                Text(c.sub).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint.opacity(0.75))
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 14).padding(.vertical, 12)
-                            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .padding(.horizontal, 14).frame(minHeight: 52)
+                            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(PressStyle())

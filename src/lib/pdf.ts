@@ -9,6 +9,7 @@ import { coordsText } from "./geo";
 import type { PayrollRow } from "./payroll";
 import { breakMsTotal, driveMsTotal, formatDuration, formatEuro, netMs, type Invoice, type PayrollSettings, type Shift } from "./types";
 
+import { sealPdf } from "./pdf-proof";
 const PAGE_W = 595.28; // A4
 const PAGE_H = 841.89;
 const MARGIN = 56;
@@ -62,8 +63,8 @@ function header(ctx: Ctx) {
 }
 
 async function finish(ctx: Ctx): Promise<Buffer> {
-  const bytes = await ctx.doc.save();
-  return Buffer.from(bytes);
+  // Jede PDF bekommt ihre Prüfnummer (pdf-proof.ts).
+  return sealPdf(ctx.doc);
 }
 
 function dateDe(iso: string): string {

@@ -16,6 +16,7 @@ import { payrollMonth, type PayrollRow } from "./payroll";
 import { PRUEF_NOTICE } from "./protocol";
 import { listJson } from "./store";
 import type { Company, Invoice, StoredUser } from "./types";
+import { sealPdf } from "./pdf-proof";
 
 export const TAX_DISCLAIMER =
   "Steuer-Vorbereitung für den Steuerberater — keine Steuererklärung, keine zertifizierte Abrechnung.";
@@ -185,5 +186,5 @@ export async function taxPdf(
   }
   line(`Summe Rechnungen: ${eur(data.invoicesGross)} EUR brutto`, 11.5, bold, INK, 10);
   footer();
-  return Buffer.from(await doc.save());
+  return sealPdf(doc);
 }

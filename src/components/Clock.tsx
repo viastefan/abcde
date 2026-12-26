@@ -177,7 +177,7 @@ export function SignaturePad({ onSave, busy }: { onSave: (dataUrl: string) => vo
       ctx.lineWidth = 2.2 * dpr;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.strokeStyle = "#070d1d";
+      ctx.strokeStyle = "#03060e";
     }
   }, []);
 

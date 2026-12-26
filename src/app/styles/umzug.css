@@ -48,7 +48,7 @@
 /* ── Website: Umzug als Film (SiteUmzug.tsx) ───────────────────────── */
 .uz { margin: 40px 0; }
 .uz-in { position: relative; overflow: hidden; padding: 60px 28px 40px; border-radius: 44px; background: radial-gradient(60% 70% at 50% 46%, color-mix(in srgb, var(--color-live) 13%, transparent) 0%, color-mix(in srgb, var(--color-live) 0%, transparent) 70%), #f2f1ef; }
-.dark .uz-in { background: radial-gradient(60% 70% at 50% 46%, color-mix(in srgb, var(--color-live) 24%, transparent) 0%, color-mix(in srgb, var(--color-live) 0%, transparent) 70%), #070d1d; }
+.dark .uz-in { background: radial-gradient(60% 70% at 50% 46%, color-mix(in srgb, var(--color-live) 24%, transparent) 0%, color-mix(in srgb, var(--color-live) 0%, transparent) 70%), #03060e; }
 .site-scope.site-scope main .uz-h { max-width: 34ch; margin: 0 auto; text-align: center; font-size: clamp(29px, 3.4vw, 48px); font-weight: var(--w-800); line-height: 1.08; letter-spacing: -.038em; text-wrap: balance; }
 .uz-soft { color: var(--color-soft); }
 .uz-stage { position: relative; height: 520px; max-width: 1180px; margin: 14px auto 0; display: grid; grid-template-columns: minmax(0, 1fr) 250px minmax(0, 1fr); align-items: center; --e: cubic-bezier(.32, .72, 0, 1); }
@@ -89,7 +89,7 @@
 @keyframes uz-ring { 0% { opacity: 0; transform: scale(1.9); } 40% { opacity: 1; } 100% { opacity: 0; transform: scale(.7); } }
 
 .uz-app { position: relative; justify-self: center; width: min(100%, 372px); padding: 22px 18px 18px; border-radius: 34px; background: #fff; box-shadow: 0 44px 80px -44px rgba(10, 19, 41, .55), 0 2px 10px rgba(10, 19, 41, .05); transition: transform .9s var(--e); z-index: 2; }
-.dark .uz-app { background: #070d1d; }
+.dark .uz-app { background: #03060e; }
 .uz-stage[data-phase="3"] .uz-app { transform: scale(1.04); }
 .uz-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
 .uz-sum span { display: flex; align-items: center; justify-content: center; gap: 8px; height: 58px; border-radius: 20px; background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
