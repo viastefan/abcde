@@ -426,7 +426,22 @@ struct MaterialNewSheet: View {
     private func addTyped() {
         guard !typed.isEmpty else { return }
         Haptics.select()
-        withAnimation(.schifta) { add(typed); other = "" }
+        // Ein Satz reicht (Stefan, 26.12.2026): „3 Müllbeutel, Handschuhe und 2 Glasreiniger" wird zu drei Zeilen mit Menge.
+        let parts = typed.replacingOccurrences(of: " und ", with: ",").replacingOccurrences(of: "\n", with: ",")
+            .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        withAnimation(.schifta) {
+            for part in parts {
+                let words = part.split(separator: " ", maxSplits: 1).map(String.init)
+                if words.count == 2, let n = Int(words[0].replacingOccurrences(of: "x", with: "")), n > 0, n < 1000 {
+                    add(words[1])
+                    var l = lines
+                    if let i = l.firstIndex(where: { $0.label.lowercased() == words[1].lowercased() }) { l[i].n += n - 1; lists[key] = l }
+                } else {
+                    add(part)
+                }
+            }
+            other = ""
+        }
     }
     private func toggle(_ n: String) {
         if let i = chosen.firstIndex(of: n) { chosen.remove(at: i); lists[n] = nil } else { chosen.append(n); tab = n }
@@ -510,7 +525,7 @@ struct MaterialNewSheet: View {
             }
             VStack(spacing: 10) {
                 HStack(spacing: 8) {
-                    TextField(T("Etwas anderes"), text: $other).submitLabel(.done).onSubmit(addTyped).fieldStyle()
+                    TextField(T("Schreib, was fehlt: 3 Müllbeutel, Handschuhe"), text: $other).submitLabel(.done).onSubmit(addTyped).fieldStyle()
                     if !typed.isEmpty {
                         Button(action: addTyped) {
                             Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 52, height: 52).background(Palette.action, in: Circle())
