@@ -487,9 +487,10 @@ struct RowLabel: View {
                     .background(Palette.sun.opacity(0.22), in: Capsule())
             }
             if showsChevron {
+                // Kleiner, feiner Pfeil in allen Listenzeilen (Stefan, 26.12.2026, 06:51: „Pfeile verbessern und kleiner").
                 Image(systemName: "chevron.right")
-                    .font(Typo.rowSmall.weight(.bold))
-                    .foregroundStyle(Palette.faint)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Palette.faint.opacity(0.75))
             }
         }
         .padding(.vertical, 12)

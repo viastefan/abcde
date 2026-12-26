@@ -862,7 +862,7 @@ struct ShiftCard: View {
                     .buttonStyle(PressStyle())
                     Button(action: onEnd) {
                         Group {
-                            if busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Beenden")) }
+                            if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Beenden")) }
                         }
                         .font(Typo.strong)
                         .foregroundStyle(Palette.keyGlyph)

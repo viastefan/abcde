@@ -18,6 +18,16 @@ extension Color {
         self.init(uiColor: UIColor(hex: hex))
     }
 
+    /// Wie `init(light:dark:)`, im hellen Modus aber mit eigenem Wert für Blätter (Sheets): iOS meldet dort die
+    /// angehobene Ebene. So dreht sich auf jedem Blatt das Verhältnis um (Stefan, 26.12.2026, 06:49: „hier sollte es
+    /// umgekehrt sein"): Grund weiß, Karten mit einem Stich Sand. Auf Seiten bleibt es Sand mit weißen Karten.
+    init(light: UInt32, lightSheet: UInt32, dark: UInt32) {
+        self.init(uiColor: UIColor { traits in
+            if traits.userInterfaceStyle == .dark { return UIColor(hex: dark) }
+            return UIColor(hex: traits.userInterfaceLevel == .elevated ? lightSheet : light)
+        })
+    }
+
     /// Farbe mit hellem und dunklem Wert; folgt dem Modus von selbst.
     init(light: UInt32, dark: UInt32) {
         self.init(uiColor: UIColor { traits in
@@ -38,15 +48,15 @@ enum Palette {
     // Dunkel: ganz tiefes Schwarzblau, dieselben Werte wie im Web (`.dark` in globals.css) und auf Android (Stefan, 16.12.2026).
     /// 26.12.2026, 06:43 (Stefan: „Lightmode noch mehr wie bei Claude, aber das Sandige reinbringen"): der Grund ist ein
     /// ganz helles Sandgrau, die Karten darauf sind weiß. So sieht man jede Karte, ohne dass der Sand stark wird.
-    static let paper = Color(light: 0xF7F4EE, dark: 0x070D1D)
+    static let paper = Color(light: 0xF7F4EE, lightSheet: 0xFFFFFF, dark: 0x070D1D)
     /// Helles Mint des Neustart-Schilds (erst Limette, die war zu giftig), die zweite Akzentfarbe der Website (`--akz2`, Stefan 25.12.2026). Sparsam: Schilder wie „Ultra", sonst nirgends.
     static let lime = Color(hex: 0x5D7A98)
     /// Schrift auf Limette.
     static let limeInk = Color(hex: 0xFFFFFF)
     /// Karten und Blasen.
-    static let surface = Color(light: 0xFFFFFF, dark: 0x0C1731)
+    static let surface = Color(light: 0xFFFFFF, lightSheet: 0xF7F4EE, dark: 0x0C1731)
     /// Liegt auf einer Karte: gewählte Schiene, Kachel in der Karte.
-    static let lift = Color(light: 0xFFFFFF, dark: 0x16223F)
+    static let lift = Color(light: 0xFFFFFF, lightSheet: 0xFFFFFF, dark: 0x16223F)
     /// Ruhige Zweitfläche: Felder, Kapseln, Nebentasten.
     static let fill = Color(light: 0xF1EEE8, dark: 0x121D3A)
     /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).

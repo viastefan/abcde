@@ -48,12 +48,14 @@ struct QuickAccessStrip: View {
                         }
                         if rows.count > 6 {
                             Button { Haptics.tap(); withAnimation(.schifta) { showAll.toggle() } } label: {
+                                // Mittige, ruhige Kapsel statt einer losen Textzeile (Stefan, 26.12.2026, 06:51).
                                 HStack(spacing: 6) {
-                                    Text(showAll ? T("Weniger anzeigen") : T("Alle anzeigen")).font(Typo.rowSmall.weight(.semibold)).foregroundStyle(Palette.link)
-                                    Image(systemName: showAll ? "chevron.up" : "chevron.down").font(.mark(12, .heavy)).foregroundStyle(Palette.link)
-                                    Spacer(minLength: 0)
+                                    Text(showAll ? T("Weniger anzeigen") : T("Alle anzeigen")).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
+                                    Image(systemName: showAll ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .bold)).foregroundStyle(Palette.soft)
                                 }
-                                .padding(.horizontal, 12).frame(minHeight: 48).contentShape(Rectangle())
+                                .padding(.horizontal, 16).frame(height: 36)
+                                .background(Palette.fill, in: Capsule())
+                                .frame(maxWidth: .infinity).padding(.top, 6).padding(.bottom, 8).contentShape(Rectangle())
                             }
                             .buttonStyle(PressStyle())
                         }
