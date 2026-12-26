@@ -19,9 +19,10 @@ const RAND = 2;
 /** Seitenverhältnis der Vorlage: der Shader passt sie ein und füllt ihre Höhe mit dem S. */
 const FORMAT = 483 / 560;
 /** Von kalt nach heiß. Hell bleibt das S grün (nie weiß auf Weiß), dunkel darf die Spitze weiß glühen. */
-// 25.12.2026, 18:08 (Stefan: „Lade-Logo auch im neuen Farbton"): das helle Mint des Neustart-Schilds (#7ac3ff) statt Smaragd.
-const HELL = ["#1252a5", "#70bfff", "#7ac3ff", "#84c8ff", "#f7f0e6"];
-const DUNKEL = ["#1252a5", "#7ac3ff", "#84c8ff", "#f7f0e6", "#ffffff"];
+// 25.12.2026, 18:08 (Stefan: „Lade-Logo auch im neuen Farbton"): das helle Mint des Neustart-Schilds statt Smaragd.
+// 26.12.2026 (Stefan: „statt Hellblau überall #5d7a98, gedecktes Graublau"): tiefes Graublau über den Markenton bis Sand.
+const HELL = ["#3b4d60", "#5d7a98", "#8aa2bb", "#c3d1df", "#f7f0e6"];
+const DUNKEL = ["#4a637e", "#8aa2bb", "#c3d1df", "#f7f0e6", "#ffffff"];
 
 export default function ShaderLogo({ size = 96, className = "" }: { size?: number; className?: string }) {
   const [bild, setBild] = useState<HTMLImageElement | null>(null);

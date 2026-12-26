@@ -112,7 +112,7 @@ def block(sels, body, pfx=None):
 # Neues Markensystem der Website (Stefan, 26.12.2026): Haupttasten im hellen Blau mit weißer Schrift, auf jeder
 # Breite, hell wie dunkel. Gewähltes bleibt, wie die App es zeichnet (Marine mit heller Schrift, wie die Reiter der Website).
 ALL = "html:has(.sb-page):not(#d1):not(#d2)"
-B = "background: #7ac3ff !important; background-image: none !important; color: #fff !important; box-shadow: none !important;"
+B = "background: #5d7a98 !important; background-image: none !important; color: #fff !important; box-shadow: none !important;"
 F = "box-shadow: inset 0 0 0 1.5px #0a132a !important;"
 out = '''/* ERZEUGT von scripts/desk-hell.py, nicht von Hand ändern.
    Tasten der App im neuen Blau der Website (26.12.2026), auf jeder Breite. Darunter die helle Oberfläche am Rechner

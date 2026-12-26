@@ -8,7 +8,7 @@
    3. Das Eingabefeld sitzt fest am unteren Bildrand, so breit wie die
       Inhalts-Spalte. */
 .cal3-ring { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.7px #615f56; flex: none; display: inline-block; }
-.dark .cal3-ring { box-shadow: inset 0 0 0 1.7px #85c8ff; }
+.dark .cal3-ring { box-shadow: inset 0 0 0 1.7px #5d7a98; }
 .cal3-diamond { width: 6px; height: 6px; transform: rotate(45deg); border-radius: 1.5px; background: var(--color-ink); flex: none; display: inline-block; }
 .cal3-chips { display: none; }
 .cal2-cap.cal3-cap-abs,
@@ -448,7 +448,7 @@
 .shift-glass.shift-glass.is-idle.is-idle {
   color: #fff;
   background:
-    radial-gradient(120% 90% at 0% 0%, rgba(112, 190, 255, .55) 0%, rgba(112, 190, 255, 0) 55%),
+    radial-gradient(120% 90% at 0% 0%, rgba(93, 122, 152, .55) 0%, rgba(93, 122, 152, 0) 55%),
     radial-gradient(90% 80% at 100% 100%, rgba(13, 26, 57, .45) 0%, rgba(13, 26, 57, 0) 60%),
     linear-gradient(155deg, #4d4b43 0%, var(--color-live) 48%, #172d61 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 .5px rgba(255, 255, 255, .18), 0 26px 50px -26px rgba(20, 39, 84, .75);
@@ -456,7 +456,7 @@
 }
 .dark .shift-glass.shift-glass.is-idle.is-idle {
   background:
-    radial-gradient(120% 90% at 0% 0%, rgba(19, 84, 169, .38) 0%, rgba(19, 84, 169, 0) 55%),
+    radial-gradient(120% 90% at 0% 0%, rgba(61, 80, 99, .38) 0%, rgba(61, 80, 99, 0) 55%),
     linear-gradient(155deg, #1a346f 0%, #152959 55%, #0f1d3e 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 26px 50px -26px rgba(0, 0, 0, .8);
 }
@@ -930,7 +930,7 @@ html { background: var(--color-paper); }
 
 .cal2-clash { margin-top: 2px; font-size: 13.5px; font-weight: var(--w-700); color: #b4381c; display: block; line-height: 1.25; }
 .cal2-clash::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #d4482a; margin-right: 6px; vertical-align: 1px; }
-.dark .cal2-clash { color: #6ebeff; }
+.dark .cal2-clash { color: #5d7a97; }
 /* Luftbild am Standort (PlaceCover) */
 .pc{position:absolute;inset:0;overflow:hidden;background:color-mix(in srgb,var(--color-ink) 8%,transparent)}.pc iframe{position:absolute;left:-60px;top:-70px;width:calc(100% + 120px);height:calc(100% + 140px);border:0;pointer-events:none}
 .pc-pin{position:absolute;left:50%;top:50%;translate:-50% -58%;filter:drop-shadow(0 8px 14px rgb(0 0 0/.45))}.pc-pin>*{box-shadow:0 0 0 3.5px #fff}.pc-pin::after{content:"";position:absolute;left:50%;bottom:-9px;width:13px;height:13px;translate:-50% 0;rotate:45deg;border-radius:2px;background:#fff;z-index:-1}
@@ -959,7 +959,7 @@ html { background: var(--color-paper); }
 .prf { display: grid; gap: 28px; }
 .prf > * { min-width: 0; }
 .prf-seal { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 18px; padding: 26px 28px; border-radius: 34px; color: #fff; background: linear-gradient(135deg, #0f1e41, #070f1f); }
-.prf-shield { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 99px; background: rgb(255 255 255 / .1); color: #7bc4ff; animation: prf-pop .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+.prf-shield { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 99px; background: rgb(255 255 255 / .1); color: #5d7a98; animation: prf-pop .5s cubic-bezier(.34, 1.56, .64, 1) both; }
 .prf-seal.is-bad .prf-shield { color: #ff8a7a; }
 .prf-shield svg { width: 32px; height: 32px; }
 @keyframes prf-pop { from { transform: scale(.7); opacity: 0; } }

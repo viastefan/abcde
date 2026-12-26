@@ -77,15 +77,15 @@ html:has(.sb-page):not(#d1):not(#d2) .st-acts a:first-child,
 html:has(.sb-page):not(#d1):not(#d2) .an-btn,
 html:has(.sb-page):not(#d1):not(#d2) .tp-add,
 html:has(.sb-page):not(#d1):not(#d2) .vo-pend > div .vo-main {
-  background: #7ac3ff !important; background-image: none !important; color: #fff !important; box-shadow: none !important;
+  background: #5d7a98 !important; background-image: none !important; color: #fff !important; box-shadow: none !important;
 }
 html:has(.sb-page):not(#d1):not(#d2) :is(button, a, [role="button"], label).bg-ink.text-paper,
 html:has(.sb-page):not(#d1):not(#d2) :is(button, a, [role="button"], label).bg-primary.text-white,
 html:has(.sb-page):not(#d1):not(#d2) :is(button, a, [role="button"], label).bg-ink.text-white {
-  background: #7ac3ff !important; background-image: none !important; color: #fff !important; box-shadow: none !important;
+  background: #5d7a98 !important; background-image: none !important; color: #fff !important; box-shadow: none !important;
 }
-html:has(.sb-page):not(#d1):not(#d2) :is(.dc-card .dc-go, .dc-card .dc-btns button.is-main) { background: #7ac3ff !important; background-image: none !important; color: #fff !important; box-shadow: none !important; }
-html:has(.sb-page):not(#d1):not(#d2) .agr-ask button { background: #7ac3ff !important; background-image: none !important; color: #fff !important; box-shadow: none !important; }
+html:has(.sb-page):not(#d1):not(#d2) :is(.dc-card .dc-go, .dc-card .dc-btns button.is-main) { background: #5d7a98 !important; background-image: none !important; color: #fff !important; box-shadow: none !important; }
+html:has(.sb-page):not(#d1):not(#d2) .agr-ask button { background: #5d7a98 !important; background-image: none !important; color: #fff !important; box-shadow: none !important; }
 @media (min-width: 1024px) {
   /* Flächen: weiße Karten auf hellem, sandigem Grund, feine Linie statt Schatten. */
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) { --pg-card: #ffffff; --pg-shadow: 0 0 0 1px rgb(0 0 0 / .07); --color-fill: #f5efe5; --color-line: #efe7da; --color-divider: #f3ecdf;

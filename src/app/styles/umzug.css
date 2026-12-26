@@ -66,7 +66,7 @@
 .uz-bar { display: flex; align-items: center; gap: 9px; height: 48px; }
 .uz-bar i { flex: none; width: 26px; height: 26px; border-radius: 99px; background: #e9e6e1; }
 .uz-bar em { height: 24px; border-radius: 9px; background: #dcd7cf; }
-.uz-bar:nth-of-type(2n) em { background: #85c8ff; }
+.uz-bar:nth-of-type(2n) em { background: #5d7a98; }
 .uz-cell { display: flex; justify-content: space-between; padding: 9px 13px; border-radius: 9px; font-size: 14.5px; font-weight: var(--w-650); }
 .uz-cell:nth-child(odd) { background: #f2f1ef; }
 .uz-cell em { font-style: normal; }

@@ -149,7 +149,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
 }
 
 function Count({ n, word, tone }: { n: number; word: string; tone: "ok" | "warn" | "bad" | "plain" }) {
-  const color = tone === "ok" ? "text-live" : tone === "bad" ? "text-danger" : tone === "warn" ? "text-[#1f59b7]" : "text-ink";
+  const color = tone === "ok" ? "text-live" : tone === "bad" ? "text-danger" : tone === "warn" ? "text-[#455b71]" : "text-ink";
   return (
     <div className={`${tile} flex-1 px-4 py-3.5`}>
       <div className={`text-[26px] font-bold leading-none tracking-tight ${color}`}>{n}</div>
