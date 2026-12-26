@@ -441,9 +441,12 @@ struct TasksCard: View {
                 NavigationLink { TasksView(embedded: true) } label: {
                     HStack(spacing: 4) {
                         Text(allOpen == 1 ? T("1 Aufgabe ansehen") : allOpen > open.count ? T("Alle %d Aufgaben ansehen", allOpen) : T("%d Aufgaben ansehen", allOpen))
-                        Image(systemName: "chevron.right").font(.mark(12, .bold))
+                        Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold))
                     }
-                    .font(.pt(16, .semibold)).foregroundStyle(Palette.soft).frame(minHeight: 44)
+                    // Kleine ruhige Kapsel links statt einer losen Textzeile (Stefan, 26.12.2026, 07:36).
+                    .font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
+                    .padding(.horizontal, 14).frame(height: 34).background(Palette.surface, in: Capsule())
+                    .frame(minHeight: 44)
                 }
                 .buttonStyle(PressStyle())
             }
