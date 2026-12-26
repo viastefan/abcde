@@ -195,7 +195,7 @@ struct ObjectCardView: View {
                 PlaceImage(name: row.name, imageUrl: row.imageUrl, coordinate: spot, address: street, bareNow: $bare)
                     .padding(.bottom, bare ? 62 : 0)
                 if !bare {
-                    let c = colors.color(for: row.name).mix(with: Color(hex: 0x0A132A), by: 0.72)
+                    let c = colors.color(for: row.name).mix(with: Color(hex: 0x0D0F11), by: 0.72)
                     LinearGradient(stops: [.init(color: c.opacity(0), location: 0.34), .init(color: c.opacity(0.66), location: 0.72), .init(color: c.opacity(0.92), location: 1)], startPoint: .top, endPoint: .bottom)
                 }
                 VStack(alignment: .leading, spacing: 1) {

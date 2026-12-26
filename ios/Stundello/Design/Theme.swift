@@ -51,6 +51,8 @@ enum Palette {
     /// ganz helles Sandgrau, die Karten darauf sind weiß. So sieht man jede Karte, ohne dass der Sand stark wird.
     // Dunkel (Stefan, 26.12.2026, 06:55: „komplett dunkler, Blätter aber heller, damit man sie sieht"): fast schwarzes
     // Marine als Grund, Blätter eine Stufe heller.
+    /// Seit 26.12.2026, 23:09 (Stefan: „darkmode neu dunkler, auch embedded entsprechend“): dunkel ist neutral statt Marine. Grund fast
+    /// schwarz, Karten Anthrazit, Blätter eine Stufe heller, eingelassene Zeichen dunkler als ihre Karte.
     /// 26.12.2026, 11:16 (Stefan: „unseren Lightmode komplett überarbeiten, wie bei Cursor 1:1"): aus dem Vorbild gemessen.
     /// Neutraler Grund F7F7F7, weiße Karten mit Haarlinie EDEDED, Schrift 141414, Nebentext 6F6F6F. Kein Sand, kein Creme mehr.
     static let paper = Color(light: 0xF7F7F7, lightSheet: 0xFFFFFF, dark: 0x050607, darkSheet: 0x121417)
@@ -93,7 +95,7 @@ enum Palette {
     /// Senden-Taste in Eingabefeldern (Stefan, 26.12.2026: „Absende-Button ganz einfärben, wenn etwas eingegeben"):
     /// leer bleibt sie still, mit Text wird sie voll in der kräftigen Farbe der App gefüllt.
     static var send: Color { plain ? calm : live }
-    static var sendGlyph: Color { Color(light: 0xFFFFFF, dark: 0x0A132A) }
+    static var sendGlyph: Color { Color(light: 0xFFFFFF, dark: 0xFFFFFF) }
     /// Haupttasten als weiße Kapsel wie „Demo ansehen" auf dem ersten Bildschirm (Stefan, 26.12.2026, 06:26:
     /// „Buttons eher weiß machen"): hell weiß, nur eine hauchfeine Kante statt eines weichen Schattens (26.12.2026, 08:01), dunkel die angehobene Fläche. Die Schrift
     /// darauf ist die Schriftfarbe. Das Graublau #3F6FAE bleibt für Zeichen, Kreise, Schalter und die Senden-Taste.

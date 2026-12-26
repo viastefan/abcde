@@ -29,8 +29,8 @@ enum Accent {
         /// Container in diesem Gradient"). Eigene Farbwahl: wie bisher zwei Töne.
         var gradient: LinearGradient {
             if top == 0x4F7CC0 {
-                return LinearGradient(stops: [.init(color: Color(hex: 0x0A132A), location: 0), .init(color: Color(hex: 0x2C4A6E), location: 0.5),
-                                              .init(color: Color(hex: 0x3F6FAE), location: 0.82), .init(color: Color(hex: 0x7AC3FF), location: 1.15)],
+                return LinearGradient(stops: [.init(color: Color(hex: 0x2F7FD6), location: 0), .init(color: Color(hex: 0x3E8DE4), location: 0.5),
+                                              .init(color: Color(hex: 0x4B9BF0), location: 0.82), .init(color: Color(hex: 0x7AC3FF), location: 1.15)],
                                       startPoint: .topLeading, endPoint: .bottomTrailing)
             }
             return LinearGradient(colors: [Color(hex: top), Color(hex: bottom)], startPoint: .topLeading, endPoint: .bottomTrailing)

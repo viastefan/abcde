@@ -4,6 +4,17 @@
       "filename": "markt.png",
       "idiom": "universal",
       "scale": "3x"
+    },
+    {
+      "filename": "markt-nacht.png",
+      "idiom": "universal",
+      "scale": "3x",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
     }
   ],
   "info": {

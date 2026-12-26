@@ -195,6 +195,7 @@ struct TaskRowView: View {
     private func isFirst(_ a: TaskArea) -> Bool { (a.room ?? task.room)?.index == 0 }
     private enum Ask: String, Identifiable { case submit, withdraw; var id: String { rawValue } }
     @State private var ask: Ask?
+    @State private var shooting = false
 
     private var stage: SchiftaTask.Stage { task.stage }
     private var done: Bool { stage == .waiting || stage == .accepted || sending }
@@ -206,6 +207,7 @@ struct TaskRowView: View {
         if let time = task.dueTime, !time.isEmpty { parts.append(T("%@ Uhr", time)) }
         if !hideSite, let site = task.siteName, !site.isEmpty { parts.append(site) }
         if let assignee { parts.append(assignee) }
+        if task.photoMissing, stage != .waiting, stage != .accepted { parts.append(T("mit Foto")) }
         var text = parts.joined(separator: " · ")
         if let note = task.note, !note.isEmpty { text += (text.isEmpty ? "" : "\n") + note }
         return text
@@ -233,6 +235,7 @@ struct TaskRowView: View {
         .animation(.schifta, value: stage)
         .animation(.schifta, value: sending)
         // Native Rückfrage: ein Tipp zu viel gibt nichts ab (Stefan, 26.12.2026, 08:56).
+        .fullScreenCover(isPresented: $shooting) { CameraView { image, _ in if let image { submit(image) } }.ignoresSafeArea() }
         .alert(ask == .withdraw ? T("Abgabe zurückholen?") : isLead ? T("Als erledigt markieren?") : T("Aufgabe abgeben?"), isPresented: Binding(get: { ask != nil }, set: { if !$0 { ask = nil } }), presenting: ask) { a in
             Button(T("Abbrechen"), role: .cancel) {}
             Button(a == .withdraw ? T("Zurückholen") : isLead ? T("Erledigt") : T("Abgeben")) { a == .withdraw ? withdraw() : submit() }
@@ -315,14 +318,14 @@ struct TaskRowView: View {
         switch stage {
         case .accepted: break
         case .waiting: ask = .withdraw
-        default: ask = .submit
+        default: if task.photoMissing, !isLead { shooting = true } else { ask = .submit }
         }
     }
 
-    private func submit() {
+    private func submit(_ photo: UIImage? = nil) {
         withAnimation(.schifta) { sending = true }
         Task {
-            if await state.finishTask(task.id) != nil { Haptics.notify(.success) }
+            if await state.finishTask(task.id, photo: photo) != nil { Haptics.notify(.success) }
             withAnimation(.schifta) { sending = false }
         }
     }
