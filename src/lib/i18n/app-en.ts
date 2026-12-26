@@ -1064,6 +1064,7 @@ export const APP_EN: Dict = {
   "home.qs.materials": "Supplies",
   "home.qs.inspections": "Inspection",
   "home.quickAccess": "Quick access",
+  "home.showAll": "Show all",
   "home.siteName": "Location {name}",
   "home.inviteTo": "Invitation to {company}",
   "home.invited": "You’re invited",

@@ -206,6 +206,7 @@ export default function HomeView({
 }) {
   const { t: tr, lang, locale } = useT();
   const [plan, setPlan] = useState<ScheduleEntry[]>([]);
+  const [qkAll, setQkAll] = useState(false);
   const [tasks, setTasks] = useState<Task[]>([]);
   // Team-Stand von heute (/api/projects/today): Wer ist gerade live
   // in einer Schicht — für die Crew-Reihe in der Schicht-Karte
@@ -919,9 +920,12 @@ export default function HomeView({
 
   // Schnellzugriff (13.12.2026): als ruhige Leiste direkt unter der
   // Schicht-Karte, damit Abwesenheit, Nachtrag & Co. nicht untergehen.
+  // Am Handy wie in der iPhone-App (Stefan, 26.12.2026: „mach die Demo so wie die App"): eine ruhige Liste in einer
+  // Karte, die ersten fünf, der Rest klappt mit „Alle anzeigen" auf. Nichts ist weg. Am Rechner bleibt das Raster.
+  const quickFold = quickRows.length > 6;
   const quickStrip = (
-      <nav className="qk" aria-label={tr("home.quickAccess")} data-hscroll>
-      {quickRows.map((row) => (
+      <nav className={`qk ${qkAll || !quickFold ? "is-all" : ""}`} aria-label={tr("home.quickAccess")} data-hscroll>
+      {quickRows.map((row, qi) => (
         <button
           key={row.id}
           type="button"
@@ -931,7 +935,7 @@ export default function HomeView({
               window.setTimeout(() => window.dispatchEvent(new CustomEvent("schifta:open-nachtrag")), 320);
             } else onNavigate(row.id);
           }}
-          className="qk-b"
+          className={`qk-b ${quickFold && qi >= 5 ? "is-more" : ""}`}
         >
           <span className="qk-i">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -939,8 +943,15 @@ export default function HomeView({
             {row.count ? <span className="qk-n">{row.count}</span> : null}
           </span>
           <span className="qk-t">{row.title}</span>
+          <svg className="qk-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 5l7 7-7 7" /></svg>
         </button>
       ))}
+      {quickFold && (
+        <button type="button" className="qk-all" aria-expanded={qkAll} onClick={() => setQkAll((v) => !v)}>
+          {qkAll ? tr("tasks.less") : tr("home.showAll")}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ transform: qkAll ? "rotate(180deg)" : undefined }}><path d="M6 9l6 6 6-6" /></svg>
+        </button>
+      )}
     </nav>
   );
 
