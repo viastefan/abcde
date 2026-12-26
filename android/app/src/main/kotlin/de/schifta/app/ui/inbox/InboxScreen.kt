@@ -46,7 +46,8 @@ import de.schifta.app.ui.components.StatusDot
 import de.schifta.app.ui.components.TextKey
 import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.home.appLocale
-import de.schifta.app.ui.theme.DoneGlow
+import de.schifta.app.ui.theme.SunkGround
+import de.schifta.app.ui.theme.SunkMark
 import de.schifta.app.ui.theme.PageTone
 import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.theme.painterResource
@@ -194,18 +195,20 @@ private fun face(kind: String?): Pair<Int, Color> {
     }
 }
 
-/** Kopf in Farbe: wie viele neue es gibt, das Zeichen groß in den Verlauf eingelassen. */
+/** Kopf, weiß in die Seite eingelassen: wie viele neue es gibt, daneben das Zeichen in seiner Farbe geprägt. */
 @Composable
 private fun InboxHead(unread: Int) {
+    val c = Schifta.colors
+    val tone = if (unread > 0) PageTone.messages else PageTone.slate
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))) {
-        DoneGlow(Modifier.matchParentSize(), if (unread > 0) PageTone.messages else PageTone.slate)
-        Icon(painterResource(R.drawable.i3d_chat), contentDescription = null, tint = Color(0xFF0A132A).copy(alpha = 0.20f), modifier = Modifier.align(Alignment.TopEnd).offset(x = 16.dp, y = (-8).dp).size(116.dp))
-        Column(Modifier.padding(20.dp)) {
+        SunkGround(Modifier.matchParentSize(), tone)
+        SunkMark(R.drawable.i3d_chat, tone, Modifier.align(Alignment.CenterEnd).padding(end = 20.dp).size(56.dp))
+        Column(Modifier.padding(start = 20.dp, end = 84.dp, top = 20.dp, bottom = 20.dp)) {
             Text(
                 if (unread == 0) stringResource(R.string.inbox_all_read) else pluralStringResource(R.plurals.inbox_new, unread, unread),
-                style = MaterialTheme.typography.headlineMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.headlineMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            Text(stringResource(if (unread == 0) R.string.inbox_up_to_date else R.string.inbox_tap_hint), style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.86f))
+            Text(stringResource(if (unread == 0) R.string.inbox_up_to_date else R.string.inbox_tap_hint), style = MaterialTheme.typography.bodyLarge, color = c.soft)
         }
     }
 }

@@ -5,7 +5,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.CornerRadius
-import de.schifta.app.ui.theme.DoneGlow
+import de.schifta.app.ui.theme.SunkGround
 import androidx.compose.material3.Icon
 import androidx.compose.ui.geometry.Offset
 import de.schifta.app.ui.theme.PageTone
@@ -109,27 +109,29 @@ fun TimesheetPage(vm: MainViewModel, onClose: () -> Unit) {
     }
 
     Page(stringResource(R.string.timesheet_title), onClose = onClose) {
-        // Ein Kopf in Farbe wie auf dem iPhone (26.12.2026, 12:51): blättern, die Summe groß, jeder Tag als Balken.
+        // Ein Kopf, weiß eingelassen, wie auf dem iPhone (26.12.2026, 12:51): blättern, die Summe groß, jeder Tag als Balken.
+        val c = Schifta.colors
+        val quiet = c.ink.copy(alpha = 0.08f)
         val days = from.lengthOfMonth()
         val hours = inMonth.groupBy { Fmt.localDate(it.startAt)?.dayOfMonth ?: 0 }.mapValues { (_, l) -> l.sumOf { it.netMs() } / 3_600_000f }
         val top = (hours.values.maxOrNull() ?: 0f).coerceAtLeast(4f)
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))) {
-            DoneGlow(Modifier.matchParentSize(), PageTone.hours)
+            SunkGround(Modifier.matchParentSize(), PageTone.hours)
             Column(Modifier.padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(Fmt.month(from, locale), style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1, modifier = Modifier.weight(1f))
+                    Text(Fmt.month(from, locale), style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, modifier = Modifier.weight(1f))
                     Turn(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.month_prev), back < 24) { back += 1 }
                     Turn(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.month_next), back > 0) { back -= 1 }
                 }
-                Text(Fmt.duration(total), style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"), color = Color.White, maxLines = 1, modifier = Modifier.padding(top = 6.dp))
-                Text(pluralStringResource(R.plurals.shift_count, inMonth.size, inMonth.size), style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.86f))
+                Text(Fmt.duration(total), style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"), color = c.ink, maxLines = 1, modifier = Modifier.padding(top = 6.dp))
+                Text(pluralStringResource(R.plurals.shift_count, inMonth.size, inMonth.size), style = MaterialTheme.typography.bodyLarge, color = c.soft)
                 Canvas(Modifier.padding(top = 18.dp, end = 8.dp).fillMaxWidth().height(52.dp)) {
                     val gap = 3.dp.toPx()
                     val w = (size.width - gap * (days - 1)) / days
                     for (d in 1..days) {
                         val h = hours[d] ?: 0f
                         val tall = if (h > 0f) (size.height * h / top).coerceAtLeast(8.dp.toPx()) else 5.dp.toPx()
-                        drawRoundRect(Color.White.copy(alpha = if (h > 0f) 0.95f else 0.24f), Offset((w + gap) * (d - 1), size.height - tall), Size(w, tall), CornerRadius(w / 2))
+                        drawRoundRect(if (h > 0f) PageTone.hours else quiet, Offset((w + gap) * (d - 1), size.height - tall), Size(w, tall), CornerRadius(w / 2))
                     }
                 }
             }
@@ -157,8 +159,8 @@ private fun Turn(icon: androidx.compose.ui.graphics.vector.ImageVector, label: S
         Modifier.size(48.dp).clip(CircleShape).clickable(enabled = on, role = Role.Button, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(38.dp).clip(CircleShape).background(Color.White.copy(alpha = if (on) 0.18f else 0.08f)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = label, tint = Color.White.copy(alpha = if (on) 1f else 0.4f))
+        Box(Modifier.size(38.dp).clip(CircleShape).background(Schifta.colors.ink.copy(alpha = if (on) 0.07f else 0.03f)), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = label, tint = Schifta.colors.ink.copy(alpha = if (on) 1f else 0.35f))
         }
     }
 }
