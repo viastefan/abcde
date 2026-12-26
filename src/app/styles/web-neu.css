@@ -105,7 +105,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   @media (max-width: 640px) { & .site-scope main .kx-kugel.ah-kopf, & .site-scope main .kx-kugel.ah-kopf .ah-kugel { width: 190px !important; height: 190px !important; } }
 
   /* ── Reste ohne Sand und ohne Marine ── */
-  &:not(.dark) .site-scope main :is(.kq4-f, .mb-chips > i, .pk-r > .pk-ic, .uz-bar > i, .szt-blatt th, .abl-doc > span) { background-color: #f3f3f3 !important; background-image: none !important; }
+  &:not(.dark) .site-scope main :is(.kq4-f, .mb-chips > i, .pk-r:not(.is-ende) > .pk-ic, .uz-bar > i, .szt-blatt th, .abl-doc > span) { background-color: #f3f3f3 !important; background-image: none !important; }
   &:not(.dark) .site-scope main :is(.fs-stage.flaeche, .kon-buehne) { background: radial-gradient(85% 90% at 12% 0%, rgb(93 122 152 / .2), rgb(93 122 152 / .07) 40%, transparent 74%), #f0f0f0 !important; }
   &:not(.dark) .site-scope .iph18-glas { background-color: #f7f7f7 !important; }
   &:not(.dark) .site-scope .bgb.is-app { background-image: radial-gradient(85% 90% at 12% 0%, rgb(93 122 152 / .18), transparent 70%) !important; }
@@ -128,6 +128,8 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .site-scope main :is(.hero-ap-btn:not(.is-dark), .av2-mehr > button):hover { background: var(--rosa) !important; }
   &:not(.dark) .site-scope main .vg-tab :is(.vg-neu, [class*="vg-m"], .vg-z > :last-child) { background-color: #fff3f6 !important; }
   & .site-scope :is(header, footer) a[href="/marktplatz"]:not(.site-btn)::after { background: var(--rosa-taste) !important; color: var(--rosa-text) !important; border-color: transparent !important; }
+  &:not(.dark) .site-scope main .unx-g { background: #f3f3f3 !important; }
+  &:not(.dark) .site-scope main .unx-box:is(:nth-child(2), :nth-child(3)) .unx-g { background: radial-gradient(75% 85% at 96% 4%, #f9d5df 0%, rgb(249 213 223 / .5) 42%, transparent 76%), #fff3f6 !important; }
   & .site-scope main .dn-kurz { background: var(--rosa-hell) !important; border-color: var(--rosa-rand) !important; }
 
   /* ── Zeichen ── */
