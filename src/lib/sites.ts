@@ -17,7 +17,7 @@ export type SiteRecord = {
   note?: string;
   /** Eigenes Zeichen des Objekts (Symbol-Schlüssel, z. B. "praxis"), damit man bei vielen Objekten sofort unterscheidet. */
   icon?: string;
-  /** Objektfarbe als Hex (z. B. "#2F7DE1") — färbt Badge und Heute-Karte. */
+  /** Objektfarbe als Hex (z. B. "#495f77") — färbt Badge und Heute-Karte. */
   color?: string;
   /** Straßenansicht zur Adresse, solange es kein eigenes Foto gibt; `autoImageFor` merkt die geprüfte Adresse. */
   autoImageUrl?: string;

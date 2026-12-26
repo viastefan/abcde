@@ -11,7 +11,7 @@ import { useT } from "@/lib/i18n/client";
  * was das Band nicht schon zeigt.
  */
 type Kind = ShiftEvent["kind"];
-const TONE: Partial<Record<Kind, string>> = { weiter: "#48463f", fahrt: "#5590b5", foto: "#8a6fc0", unterschrift: "#5590b5", freigabe: "#48463f", zurueck: "#d4462b", kulanz: "#186cda", hinweis: "#d4462b" };
+const TONE: Partial<Record<Kind, string>> = { weiter: "#48463f", fahrt: "#5590b5", foto: "#8a6fc0", unterschrift: "#5590b5", freigabe: "#48463f", zurueck: "#d4462b", kulanz: "#4f75a3", hinweis: "#d4462b" };
 const svg = (d: ReactNode) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d}</svg>;
 const CHECK = svg(<path d="m5.5 12.6 4.3 4.3 8.7-9.4" />);
 const ICON: Partial<Record<Kind, ReactNode>> = {

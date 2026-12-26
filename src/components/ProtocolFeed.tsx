@@ -15,7 +15,7 @@ type Feed = { chain: { valid: boolean; count: number; since: string | null }; co
 
 const P = (d: ReactNode) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d}</svg>;
 const AREAS: { id: string; color: string; icon: ReactNode }[] = [
-  { id: "zeiten", color: "#2f7de1", icon: P(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>) },
+  { id: "zeiten", color: "#495f77", icon: P(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>) },
   { id: "plan", color: "#7a5ae0", icon: P(<><rect x="4" y="5.5" width="16" height="15" rx="3" /><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4" /></>) },
   { id: "geld", color: "#48463f", icon: P(<path d="M17 7a6.5 6.5 0 1 0 0 10M4 10.5h8M4 13.5h8" />) },
   { id: "team", color: "#d9577e", icon: P(<><circle cx="9" cy="9" r="3.4" /><path d="M3.5 19c.6-3.2 2.8-4.8 5.5-4.8s4.9 1.6 5.5 4.8M16 6a3.3 3.3 0 0 1 0 6.2M17.8 14.8c1.6.7 2.4 2.2 2.7 4.2" /></>) },

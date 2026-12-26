@@ -76,7 +76,7 @@
 
 /* Auswahl-Kacheln mit Grafik (13.12.2026): Mini-Bildschirm im Rahmen,
    gewählt = feiner Primär-Ring, ohne Fläche dahinter. */
-.opt-tile-frame { box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.08), 0 10px 24px -16px rgba(14, 64, 129, 0.35); transition: box-shadow .25s cubic-bezier(.32,.72,0,1), transform .25s cubic-bezier(.32,.72,0,1); }
+.opt-tile-frame { box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.08), 0 10px 24px -16px rgba(46, 69, 97, 0.35); transition: box-shadow .25s cubic-bezier(.32,.72,0,1), transform .25s cubic-bezier(.32,.72,0,1); }
 .dark .opt-tile-frame { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.08); }
 .opt-tile:active .opt-tile-frame { transform: scale(.96); }
 .opt-tile-frame.is-on, .dark .opt-tile-frame.is-on { box-shadow: 0 0 0 2.5px #070d1d, 0 10px 24px -14px rgba(7, 13, 29, .45); }

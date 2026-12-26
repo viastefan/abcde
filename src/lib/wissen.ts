@@ -83,7 +83,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    id: "sanitaer", title: "Bad und WC", text: "Hygienisch sauber, ohne Keime zu verteilen.", icon: "freigabe", tone: "#2c7be5",
+    id: "sanitaer", title: "Bad und WC", text: "Hygienisch sauber, ohne Keime zu verteilen.", icon: "freigabe", tone: "#496077",
     lessons: [
       { title: "Einwirken lassen", points: ["WC-Reiniger zuerst unter den Rand geben.", "Während er wirkt, kümmerst du dich um Spiegel und Becken.", "Die Zeit auf der Flasche ist kein Vorschlag: vorher löst sich der Kalk nicht."] },
       { title: "Die richtige Reihenfolge", points: ["Spiegel und Ablagen, dann Waschbecken und Armaturen.", "Danach Spender auffüllen und Griffe abwischen.", "Das WC kommt zuletzt, der Boden ganz am Ende."] },
@@ -97,7 +97,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    id: "chemie", title: "Mittel sicher einsetzen", text: "Was sauer, neutral und alkalisch heißt und was nie zusammenkommt.", icon: "preise", tone: "#0e4082",
+    id: "chemie", title: "Mittel sicher einsetzen", text: "Was sauer, neutral und alkalisch heißt und was nie zusammenkommt.", icon: "preise", tone: "#2f4561",
     lessons: [
       { title: "Sauer, neutral, alkalisch", points: ["Sauer (pH unter 7) löst Kalk, Rost und Urinstein.", "Neutral (um 7) ist richtig für fast jede tägliche Fläche.", "Alkalisch (über 7) löst Fett und alten Schmutz."], tip: "Marmor und andere Kalksteine vertragen keine Säure, auch keinen Essig." },
       { title: "Niemals mischen", points: ["Chlorreiniger und Säure ergeben giftiges Chlorgas.", "Auch im Eimer gilt: erst ausspülen, dann das nächste Mittel.", "Ist es doch passiert: raus, lüften, Notruf 112, in der Schweiz 144."] },
@@ -111,7 +111,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    id: "glas", title: "Fenster ohne Streifen", text: "Einwaschen, abziehen, fertig.", icon: "objekte", tone: "#0e4081",
+    id: "glas", title: "Fenster ohne Streifen", text: "Einwaschen, abziehen, fertig.", icon: "objekte", tone: "#2e4561",
     lessons: [
       { title: "Das Werkzeug", points: ["Einwascher, Abzieher mit frischem Gummi, zwei Tücher.", "Lauwarmes Wasser mit wenigen Tropfen Glasreiniger.", "Ein kleiner Riss im Gummi zieht bei jedem Zug einen Streifen."] },
       { title: "Einwaschen und abziehen", points: ["Rahmen zuerst, sonst läuft später Schmutz aufs Glas.", "Glas gleichmäßig einwaschen, bis in die Ecken.", "Oben waagerecht ansetzen, Bahn für Bahn, jede überlappt die vorige ein Stück.", "Nach jedem Zug das Gummi am Tuch abwischen."], tip: "Nicht in praller Sonne: das Wasser trocknet schneller, als du ziehst." },
@@ -137,7 +137,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    id: "firma", title: "Dein eigener Betrieb", text: "Vom ersten Auftrag bis zum Team.", icon: "vertrag", tone: "#2b5eb0",
+    id: "firma", title: "Dein eigener Betrieb", text: "Vom ersten Auftrag bis zum Team.", icon: "vertrag", tone: "#476a94",
     lessons: [
       { title: "Anmelden", points: ["Deutschland: Gewerbe anmelden und in das Verzeichnis der Handwerkskammer eintragen. Ein Meisterbrief ist nicht nötig. Dazu die Berufsgenossenschaft BG BAU.", "Österreich: Denkmal-, Fassaden- und Gebäudereinigung ist ein reglementiertes Gewerbe mit Befähigungsnachweis. Was ohne geht, sagt dir die Wirtschaftskammer.", "Schweiz: als selbstständig bei der Ausgleichskasse anmelden, ab 100 000 CHF Umsatz ins Handelsregister."] },
       { title: "Deinen Stundensatz finden", points: ["Lohn plus Nebenkosten plus Urlaub, Krankheit und Feiertage ergibt die echten Kosten pro Stunde.", "Dazu Material, Fahrt, Versicherung und Verwaltung.", "Erst dann kommt der Gewinn. Wer ihn vergisst, arbeitet umsonst."], tip: "Zähl nach: von 260 Arbeitstagen bleiben nach Urlaub, Feiertagen und Krankheit oft rund 210." },

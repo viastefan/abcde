@@ -959,7 +959,7 @@ const field = "h-11 w-full rounded-2xl bg-fill px-4 text-[16px] font-medium outl
 const primaryBtn = "inline-flex h-11 w-full items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-paper transition active:scale-[0.98] disabled:opacity-40";
 
 function Note({ tone, children }: { tone: "ok" | "warn" | "err"; children: React.ReactNode }) {
-  const cls = tone === "ok" ? "bg-live/10 text-live" : tone === "warn" ? "bg-[#9dd3ff] text-[#0e4081] dark:bg-[#3a3122] dark:text-[#8ccbff]" : "bg-danger/10 text-danger";
+  const cls = tone === "ok" ? "bg-live/10 text-live" : tone === "warn" ? "bg-[#6582a1] text-[#2e4561] dark:bg-[#3a3122] dark:text-[#607e9d]" : "bg-danger/10 text-danger";
   return <p className={`rounded-2xl px-4 py-3 text-[15px] font-semibold ${cls}`}>{children}</p>;
 }
 
@@ -1080,7 +1080,7 @@ function AiBar({
                     <span className="min-w-0 flex-1">
                       <span className="block text-[15px] font-semibold leading-snug">{p.label}</span>
                       {p.warnings?.map((w) => (
-                        <span key={w} className="mt-0.5 block text-[14px] font-medium text-[#0e4081] dark:text-[#8ccbff]">
+                        <span key={w} className="mt-0.5 block text-[14px] font-medium text-[#2e4561] dark:text-[#607e9d]">
                           {w}
                         </span>
                       ))}
@@ -1532,7 +1532,7 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
           <TimeInput className={field}  value={end} onChange={(e) => { touched.current = true; setEnd(e.target.value); }} aria-label={tr("cal.end")} />
         </div>
         {clashNow && (
-          <div className="rounded-2xl bg-[#fbe9e3] px-4 py-3 text-[14.5px] font-semibold text-[#9a2f17] dark:bg-[#3a2621] dark:text-[#7fabf1]" role="alert">
+          <div className="rounded-2xl bg-[#fbe9e3] px-4 py-3 text-[14.5px] font-semibold text-[#9a2f17] dark:bg-[#3a2621] dark:text-[#5b7795]" role="alert">
             Überschneidung: {first || "Die Person"} ist {clashNow.startTime}{clashNow.endTime ? `–${clashNow.endTime}` : ""} bei {clashNow.label || clashNow.title}.
             <button
               type="button"

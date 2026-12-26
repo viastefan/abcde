@@ -22,12 +22,12 @@ const Pin = () => {
     <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden>
       <defs><clipPath id={id}><path d="M12 23.2S4.4 16 4.4 9.7a7.6 7.6 0 0 1 15.2 0C19.6 16 12 23.2 12 23.2z" /></clipPath></defs>
       <g clipPath={`url(#${id})`}>
-        <rect x="3" y="1" width="9" height="11" fill="#4285F4" />
+        <rect x="3" y="1" width="9" height="11" fill="#506983" />
         <rect x="12" y="1" width="9" height="9" fill="#EA4335" />
         <rect x="3" y="1" width="18" height="5" fill="#EA4335" opacity="0" />
-        <path d="M12 10h9v4l-5 4z" fill="#1971e3" />
-        <path d="M3 12h9l4 6-4 6H3z" fill="#10478e" />
-        <rect x="12" y="10" width="9" height="3" fill="#1971e3" />
+        <path d="M12 10h9v4l-5 4z" fill="#527aaa" />
+        <path d="M3 12h9l4 6-4 6H3z" fill="#334c6b" />
+        <rect x="12" y="10" width="9" height="3" fill="#527aaa" />
       </g>
       <circle cx="12" cy="9.7" r="3" fill="#fff" />
     </svg>

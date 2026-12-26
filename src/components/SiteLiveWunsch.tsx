@@ -86,7 +86,7 @@ export default function SiteLiveWunsch() {
           <div aria-hidden className="lw-glow pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full" />
 
           {/* Eingabefeld wie in der App */}
-          <div className="relative flex min-h-[64px] items-center gap-3 rounded-[24px] bg-paper px-5 py-4 shadow-[0_10px_30px_-18px_rgba(14,64,129,.35)]">
+          <div className="relative flex min-h-[64px] items-center gap-3 rounded-[24px] bg-paper px-5 py-4 shadow-[0_10px_30px_-18px_rgba(46,69,97,.35)]">
             <p className="min-w-0 flex-1 text-[17px] font-semibold leading-snug">
               {wish.text.slice(0, typed)}
               {!done && <span className="lw-caret ml-[1px] inline-block h-[1.1em] w-[2px] translate-y-[3px] bg-ink" />}

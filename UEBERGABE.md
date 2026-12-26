@@ -243,3 +243,10 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Anmeldung und Fuß ohne Verlauf (flache Flächen). Instagram klein am Fußende unter dem Kleingedruckten.
 - Symbole: Sandfläche mit hellblauem S (statt blaue Fläche mit weißem S), `?v=86`.
 - Offen: „So arbeitet Nello"-Karten auf /ki neu animieren (Stefan: veraltet); Gewährleistung auf der Website erwähnen – Text erst nach Stefans Angabe, was zugesagt wird (nichts erfinden); dazu die Liste von 05:20.
+
+## 26.12.2026, 07:00 – Akzent Graublau (lokal, noch nicht live)
+
+- Stefan: statt Hellblau das gedeckte Graublau `#5d7a98`; Sand und Marine bleiben. Umgefärbt mit `/home/claude/gelb/quell4.py` (nur Sandbox). Schrift auf Graublau immer weiß (Sammelregel am Ende von `site-head.css`).
+- Logo `public/brand/stundello-s-grau.png` (Graublau-Verlauf), Symbole: Sandfläche mit graublauem S, `?v=87`.
+- „Leistungen je Objekt" ab 980px zweispaltig und bündig. Kopfzeile überall gleich. Anmeldefelder: weißer Grund, feiner Rand, Fokus als ganzer Rahmen (vorher nur Linien oben/unten).
+- Lohn- und Ultra-Karte mit wanderndem Verlauf; Buttons 44px hoch.
