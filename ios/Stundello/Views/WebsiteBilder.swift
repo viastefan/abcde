@@ -21,6 +21,7 @@ enum WebsiteBilder {
             }
         }
         UserDefaults.standard.set(true, forKey: "schifta.firstSteps.off")
+        UserDefaults.standard.set(true, forKey: "schifta.ai.spaeter")
         try? await Task.sleep(nanoseconds: 1_500_000_000)
         switch seite {
         case "heute": break
@@ -47,7 +48,8 @@ enum WebsiteBilder {
         case "fortschritt": RewardsView()
         case "freigaben": ApprovalsView()
         case "live": LiveView(embedded: true)
-        case "ki1", "ki2", "ki3": AvenAskSheet()
+        case "ki1", "ki2", "ki3": AvenAskSheet().toolbar(.hidden, for: .navigationBar)
+        case "beanstandung": ComplaintsNativeView()
         default: WalkNativeView()
         }
     }

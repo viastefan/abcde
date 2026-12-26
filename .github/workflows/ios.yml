@@ -52,11 +52,11 @@ jobs:
           rm -f bilder/warm.png
           WARTEN=35 bild warm2 -bild heute
           rm -f bilder/warm2.png
-          for b in heute team objekte plan mehr aufgaben stunden inbox kontrolle geraete wissen vertraege rechnungen markt fortschritt freigaben live ki1 ki2 ki3; do
+          for b in rundgang beanstandung live ki1 ki2 ki3 heute; do
             W=14; case "$b" in ki2|ki3) W=26;; objekte|heute) W=18;; esac
             WARTEN=$W bild "$b" -bild "$b"
           done
-          for nr in 6 7 10; do N=$(printf %02d "$nr"); bild "s$N" -szene "$nr"; done
+          for nr in 6; do N=$(printf %02d "$nr"); bild "s$N" -szene "$nr"; done
           xcrun simctl launch --terminate-running-process "$ID" "$B" -AppleLanguages "(de)" -AppleLocale de_DE -bild stunden >/dev/null; sleep 14
           ls bilder | wc -l
       - uses: actions/upload-artifact@v4
