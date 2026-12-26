@@ -407,3 +407,11 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Eigenes Zeichen `beanstandung` (Sprechblase mit Ausrufezeichen), nie das von „Kontrolle".
 - „Standort im Einsatz" gibt es jetzt auch auf dem iPhone (`LiveWhere.swift` in „Team live").
 - Demo: `healDemoMember` hängt einen Beispiel-Mitarbeiter ohne Firma beim Abruf von `/api/company` wieder an die Firma seines Raums.
+
+
+## Farben hell und dunkel (26.12.2026, von Stefan freigegeben: „passen, so umsetzen")
+
+- Hell: Grund `#F7F4EE` (sandhell, nie reines Weiß), Karten `#FFFFFF`, Fläche und Feld `#F1EEE8`, Schrift `#0A132A`, leise `#56607D`, Akzent Graublau `#5D7A98`, Tönung `#E4ECF5`. Auf Blättern (Sheets) umgekehrt: Grund weiß, Karten `#F7F4EE`.
+- Dunkel: immer Blau-Schwarz, nie neutrales Grau oder Schwarz. Grund `#03060E`, Karten `#121B2E`, angehoben `#1C2742`, Fläche `#18223A`, Blätter eine Stufe heller (`#101828`, Karten darin `#1E2940`), Schrift `#F1F3F8`, leise `#B3BACC`, Akzent hell `#9DB4CC`. Keine System-Materialien (`.regularMaterial`) für Fenster, Suchfeld oder Blätter: die werden im Dunkeln grau.
+- Logo und App-Symbol bleiben im Markenblau `#7AC3FF` bzw. weiß auf dunklem Blau-Verlauf. Gefüllte Karten: Verlauf Marine `#0A132A` → `#2C4A6E` → `#5D7A98` → `#7AC3FF`.
+- Keine schwarzen Tasten, nirgends. In gefüllten blauen Flächen immer weiße Schrift. Rot nur für Löschen und Abmelden.

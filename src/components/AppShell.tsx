@@ -86,6 +86,18 @@ export type Tab = "home" | "inbox" | "schedule" | "timesheet" | "chat" | "admin"
 type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects" | "earnings" | "learn" | "keys" | "market" | "protokoll" | "incidents" | "complaints" | "special";
 
 const ICONS: Record<string, ReactNode> = {
+  // Linien-Zeichen für die Bereiche, die bisher nur ein Bild hatten (26.12.2026).
+  objects: <path d="M4 20V6.5L12 4v16M12 9h8v11M4 20h16M7.5 9h1M7.5 12.5h1M7.5 16h1M15.5 12.5h1M15.5 16h1" />,
+  absences: <path d="M7 4h10M7 20h10M8 4v3.2c0 1.6 4 3.3 4 4.8s-4 3.2-4 4.8V20M16 4v3.2c0 1.6-4 3.3-4 4.8s4 3.2 4 4.8V20" />,
+  materials: <path d="M9 9h6l1 3v7.5a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5V12l1-3ZM10 9V6h4v3M10 6V4.5h2.5M8.5 14h7" />,
+  forms: <path d="M7 4h8l3 3v13H7V4ZM15 4v3h3M10 11h5M10 14.5h5M10 18h3" />,
+  incidents: <path d="M12 4v10.2a3 3 0 1 1-2.4 0V6.4A2.4 2.4 0 0 1 12 4ZM14.5 7.5h2.5M14.5 10.5h2" />,
+  complaints: <path d="M5 5h14v10.5h-7L8 19v-3.5H5V5ZM12 8v3.5M12 13.2v.1" />,
+  earnings: <path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM14.8 9.2A3.4 3.4 0 0 0 9.4 12a3.4 3.4 0 0 0 5.4 2.8M8 11.2h4.5M8 12.9h4.5" />,
+  keys: <path d="M9 15.5a3.5 3.5 0 1 1 3.2-4.9L19 10.5v3h-2v2h-2.5v-2h-2.3A3.5 3.5 0 0 1 9 15.5ZM8.2 12v.1" />,
+  protokoll: <path d="M6 5h12v15H6V5ZM9 9h6M9 12.5h6M9 16h4" />,
+  learn: <path d="M4 7.5h6l2 2h8V19H4V7.5ZM4 7.5V5.5h6l1.5 2" />,
+  market: <path d="M4.5 9.5 6 5h12l1.5 4.5M5 9.5V19h14V9.5M4.5 9.5a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0M10 19v-4.5h4V19" />,
   home: <path d="M4 11.5L12 4l8 7.5M6 10v9.5h12V10" />,
   // Hinweise (Bündel 10): Glocke = System-Meldungen — klar getrennt
   // vom Chat (Sprechblase = Nachrichten ans Team).
@@ -222,6 +234,20 @@ const ICON3D: Record<string, string> = {
 function icon3d(key: string, size = 27): ReactNode {
   const src = ICON3D[key];
   if (!src) return ICONS[key];
+  const line = ICONS[key];
+  // Am Rechner feine Linien-Zeichen statt der kräftigen Bilder (Stefan, 26.12.2026: „kleiner, weniger dick, nicht zu
+  // dünn"). Mobil bleiben die Bilder. Gibt es kein Linien-Zeichen, bleibt überall das Bild.
+  if (line) {
+    return (
+      <span className="grid place-items-center" aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" className="object-contain lg:hidden" style={{ width: size, height: size }} />
+        <svg className="hidden lg:block" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          {line}
+        </svg>
+      </span>
+    );
+  }
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={src} alt="" aria-hidden className="object-contain" style={{ width: size, height: size }} />

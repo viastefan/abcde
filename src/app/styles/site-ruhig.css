@@ -27,3 +27,17 @@ html:not(#r01):not(#r02):not(#r03):not(#r04):not(#r05):not(#r06):not(#r07):not(#
   & .site-scope footer.site-foot::before { opacity: .16 !important; }
 }
 /* 3c. Anmeldung: der ruhige Grund steht in verlauf.css. */
+
+/* 26.12.2026, 07:33 (Stefan: „nirgendwo schwarze Buttons", neue Ansichten der App auf die Seite): Haupttasten auf der
+   Website, in den Bildern der App dort und bei der Anmeldung tragen das Graublau der App mit weißer Schrift. */
+html:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5):not(#r6):not(#r7):not(#r8):not(#r9):not(#r10):not(#r11):not(#r12):not(#r13):not(#r14):not(#r15):not(#r16) {
+  & :is(.site-scope, .auth-stage) :is(button, a, span, div, label).bg-ink:is(.text-paper, .text-white),
+  & .au-primary, & .site-scope .site-btn.is-main, & .site-scope [class*="mu-"] :is(.is-main, .mu-go, .mu-btn-main) {
+    background: #5d7a98 !important; background-image: none !important; color: #fff !important; box-shadow: none !important;
+  }
+}
+
+/* 26.12.2026, 07:34 (Stefan: „die Texte zu dick, angleichen"): Zeilen in den App-Bildern der Website in normaler Stärke. */
+html:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5):not(#r6):not(#r7):not(#r8):not(#r9):not(#r10):not(#r11):not(#r12):not(#r13):not(#r14):not(#r15):not(#r16) {
+  & .site-scope :is(.lv-task-t, .lv-task, [class*="lv-"] li) { font-weight: 500 !important; }
+}

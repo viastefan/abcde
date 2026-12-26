@@ -2006,3 +2006,11 @@
 "Gut" = "Dobrze";
 "Verbessern" = "Poprawić";
 "Schreib, was fehlt: 3 Müllbeutel, Handschuhe" = "Napisz, czego brakuje: 3 worki, rękawiczki";
+"Standort bei Schichten" = "Lokalizacja przy zmianach";
+"Das steckt in %@" = "Co zawiera %@";
+"Dienstplan mit Tausch, Absage und Freigabe" = "Grafik z zamianą, odwołaniem i akceptacją";
+"Aufgaben und Räume nach Priorität" = "Zadania i pomieszczenia według priorytetu";
+"Stundenzettel und Verdienst als PDF" = "Karta godzin i zarobki jako PDF";
+"Chat mit Team und Leitung" = "Czat z zespołem i kierownictwem";
+"Nello plant, füllt aus und antwortet aus deinen Daten" = "Nello planuje, wypełnia i odpowiada na podstawie twoich danych";
+"Verbindung zu Claude, ChatGPT und anderen" = "Połączenie z Claude, ChatGPT i innymi";

@@ -109,9 +109,10 @@ struct TaskRowView: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        // Kreis etwas kleiner und genau mittig neben dem Text (Stefan, 26.12.2026, 07:48).
+        HStack(alignment: .center, spacing: 10) {
             TaskCheck(done: done) { toggleAll() }
-                .padding(.top, -1)
+                .scaleEffect(0.86)
             NavigationLink {
                 TaskDetailView(taskId: task.id)
             } label: {

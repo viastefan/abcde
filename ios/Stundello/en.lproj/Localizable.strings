@@ -2205,3 +2205,11 @@
 "Gut" = "Good";
 "Verbessern" = "Improve";
 "Schreib, was fehlt: 3 Müllbeutel, Handschuhe" = "Type what is missing: 3 bin bags, gloves";
+"Standort bei Schichten" = "Location for shifts";
+"Das steckt in %@" = "What %@ includes";
+"Dienstplan mit Tausch, Absage und Freigabe" = "Schedule with swaps, cancellations and approval";
+"Aufgaben und Räume nach Priorität" = "Tasks and rooms by priority";
+"Stundenzettel und Verdienst als PDF" = "Timesheet and earnings as PDF";
+"Chat mit Team und Leitung" = "Chat with team and lead";
+"Nello plant, füllt aus und antwortet aus deinen Daten" = "Nello plans, fills in and answers from your data";
+"Verbindung zu Claude, ChatGPT und anderen" = "Connection to Claude, ChatGPT and others";

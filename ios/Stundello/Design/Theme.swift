@@ -57,11 +57,11 @@ enum Palette {
     /// Schrift auf Limette.
     static let limeInk = Color(hex: 0xFFFFFF)
     /// Karten und Blasen.
-    static let surface = Color(light: 0xFFFFFF, lightSheet: 0xF7F4EE, dark: 0x0A1120, darkSheet: 0x1A2438)
+    static let surface = Color(light: 0xFFFFFF, lightSheet: 0xF7F4EE, dark: 0x121B2E, darkSheet: 0x1E2940)
     /// Liegt auf einer Karte: gewählte Schiene, Kachel in der Karte.
-    static let lift = Color(light: 0xFFFFFF, lightSheet: 0xFFFFFF, dark: 0x141D31, darkSheet: 0x232E45)
+    static let lift = Color(light: 0xFFFFFF, lightSheet: 0xFFFFFF, dark: 0x1C2742, darkSheet: 0x29354F)
     /// Ruhige Zweitfläche: Felder, Kapseln, Nebentasten.
-    static let fill = Color(light: 0xF1EEE8, lightSheet: 0xF1EEE8, dark: 0x0F1728, darkSheet: 0x1F2A40)
+    static let fill = Color(light: 0xF1EEE8, lightSheet: 0xF1EEE8, dark: 0x18223A, darkSheet: 0x25304A)
     /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).
     static let ink = Color(light: 0x0A132A, dark: 0xF1F3F8)
     // Dezenteres, helleres Grau (Stefan, 15.12.2026).
@@ -70,7 +70,7 @@ enum Palette {
     /// Stundello-Blau; im Dunkeln die Kornblume, damit Text lesbar bleibt.
     static let primary = Color(light: 0x0A132A, dark: 0xF1F3F8)
     /// Kornblume als Fläche.
-    static let field = Color(light: 0xF3F0EA, lightSheet: 0xF3F0EA, dark: 0x0E1626, darkSheet: 0x1D283D)
+    static let field = Color(light: 0xF3F0EA, lightSheet: 0xF3F0EA, dark: 0x161F35, darkSheet: 0x232E47)
     /// Leise blaue Tönung (eigene Chat-Blase, gewählte Kapsel).
     static var fieldSoft: Color { Color(light: Accent.now.bubbleLight, dark: Accent.now.bubbleDark) }
     /// Die Farbe der App, wählbar in „Mehr" (Accent.swift): läuft, im Einsatz, erledigt.

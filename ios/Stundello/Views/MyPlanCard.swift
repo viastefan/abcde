@@ -7,6 +7,7 @@ struct MyPlanCard: View {
     @EnvironmentObject private var state: AppState
     @AppStorage("schifta.plan.asked") private var askedAt = 0.0
     @State private var busy = false
+    @State private var showWhat = false
     private struct Ok: Decodable {}
 
     private var plan: String { state.company?.company?.mine ?? "free" }
@@ -34,6 +35,11 @@ struct MyPlanCard: View {
                 if plan != "free" { LogoMark(height: 56) }
             }
         }
+        // Die Karte lässt sich antippen und zeigt, was im Tarif steckt (Stefan, 26.12.2026, 07:39). Ohne Preise und Kauf.
+        .contentShape(Rectangle())
+        .onTapGesture { if plan != "free" { Haptics.tap(); showWhat = true } }
+        .accessibilityAddTraits(plan != "free" ? .isButton : [])
+        .sheet(isPresented: $showWhat) { PlanWhatSheet(name: name, ultra: plan == "ultra").presentationDetents([.medium, .large]).schiftaSheet() }
     }
 
     private func ask() {
@@ -46,6 +52,44 @@ struct MyPlanCard: View {
                 withAnimation(.schifta) { askedAt = Date().timeIntervalSince1970 }
             } catch { state.notice = state.handle(error) }
             busy = false
+        }
+    }
+}
+
+
+/// Was im Tarif steckt, kurz und ohne Preise.
+struct PlanWhatSheet: View {
+    let name: String
+    let ultra: Bool
+    private var rows: [(String, String)] {
+        var r: [(String, String)] = [
+            ("calendar", T("Dienstplan mit Tausch, Absage und Freigabe")),
+            ("checklist", T("Aufgaben und Räume nach Priorität")),
+            ("clock", T("Stundenzettel und Verdienst als PDF")),
+            ("bubble.left.and.bubble.right", T("Chat mit Team und Leitung")),
+        ]
+        if ultra {
+            r.append(("sparkles", T("Nello plant, füllt aus und antwortet aus deinen Daten")))
+            r.append(("point.3.connected.trianglepath.dotted", T("Verbindung zu Claude, ChatGPT und anderen")))
+        }
+        return r
+    }
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(T("Das steckt in %@", name)).font(.pt(26, .heavy)).tracking(-0.5).foregroundStyle(Palette.ink)
+                Card(padding: 18) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        ForEach(rows, id: \.1) { row in
+                            HStack(alignment: .top, spacing: 12) {
+                                Image(systemName: row.0).font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.send).frame(width: 24)
+                                Text(row.1).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 30)
         }
     }
 }

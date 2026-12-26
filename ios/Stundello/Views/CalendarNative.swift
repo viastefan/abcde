@@ -300,7 +300,11 @@ struct CalendarNativeView: View {
             awayMark.opacity(absences(on: k).isEmpty ? 0 : 1)
         }
         .frame(maxWidth: .infinity, minHeight: 54)
-        .background(isSel ? Palette.ink : (isToday ? Palette.live.opacity(0.12) : Color.clear), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        // Tage tragen ihre Fläche (Stefan, 26.12.2026, 07:37): geplanter Einsatz im Markenton getönt, Erledigtes ruhig grau.
+        // Der gewählte Tag ist Graublau mit weißer Schrift; vorher im Dunkeln weiß auf weiß.
+        .background(isSel ? Palette.action : (!colors.isEmpty ? Palette.send.opacity(0.24) : (doneOn(k) ? Palette.fill : (isToday ? Palette.live.opacity(0.12) : Color.clear))),
+                    in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(2)
         .contentShape(Rectangle())
         .onTapGesture { withAnimation(.schifta) { selected = d } }
         .onLongPressGesture(minimumDuration: 0.4) {

@@ -134,7 +134,7 @@ struct MainTabView: View {
                     // Luft über der Leiste (Stefan, 26.12.2026): Ganz unten lag das Letzte hinter der Suchtaste und dem
                     // Glas der Leiste und ließ sich nicht antippen. Jetzt lässt sich jede Seite so weit hochschieben,
                     // dass das Letzte frei über Suche und Leiste steht. Die Luft fängt keine Tipps ab.
-                    Color.clear.frame(height: searchShown ? 44 : 12).allowsHitTesting(false)
+                    Color.clear.frame(height: searchShown ? 96 : 36).allowsHitTesting(false)
                     FlatTabBar(items: tabItems)
                 }
             }
@@ -188,6 +188,7 @@ struct FlatTabBar: View {
     }
 
     @EnvironmentObject private var state: AppState
+    @Namespace private var glass
     let items: [Item]
 
     var body: some View {
@@ -210,7 +211,7 @@ struct FlatTabBar: View {
                         }
                         .foregroundStyle(on ? Palette.ink : Palette.soft)
                         .frame(width: compact ? 52 : 58, height: compact ? 38 : 44)
-                        .background(on ? Palette.ink.opacity(0.08) : Color.clear, in: Capsule())
+                        .background { if on { TabGlass().matchedGeometryEffect(id: "wahl", in: glass) } }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle())
@@ -218,6 +219,14 @@ struct FlatTabBar: View {
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
+        // Mit dem Finger über die Leiste wischen wechselt den Reiter, die Glas-Kapsel gleitet mit (Stefan, 26.12.2026, 07:45).
+        .coordinateSpace(name: "leiste")
+        .simultaneousGesture(DragGesture(minimumDistance: 10, coordinateSpace: .named("leiste")).onChanged { v in
+            let step: CGFloat = (compact ? 52 : 58) + 4
+            let i = min(max(Int(v.location.x / step), 0), items.count - 1)
+            if items.indices.contains(i), state.selectedTab != items[i].id { state.barCompact = false; state.selectedTab = items[i].id }
+        })
+        .animation(.snappy(duration: 0.28), value: state.selectedTab)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 10)
         .padding(.top, compact ? 4 : 8)
@@ -315,5 +324,14 @@ struct InboxBell: View {
                 }
         }
         .accessibilityLabel(state.inboxUnread > 0 ? T("Eingang, %d ungelesen", state.inboxUnread) : T("Eingang"))
+    }
+}
+
+
+/// Die Kapsel hinter dem gewählten Reiter: ab iOS 26 echtes Glas, davor eine leise Fläche.
+private struct TabGlass: View {
+    var body: some View {
+        if #available(iOS 26.0, *) { Capsule().fill(Palette.ink.opacity(0.05)).glassEffect(.regular, in: .capsule) }
+        else { Capsule().fill(Palette.ink.opacity(0.08)) }
     }
 }

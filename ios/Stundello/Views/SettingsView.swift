@@ -580,6 +580,7 @@ struct LocationSettingCard: View {
     @ObservedObject var location: LocationManager
     @Environment(\.openURL) private var openURL
     @State private var showIntro = false
+    @State private var showLocInfo = false
     @EnvironmentObject private var state: AppState
     @State private var required = true
 
@@ -598,21 +599,20 @@ struct LocationSettingCard: View {
         Card(padding: 16) {
             VStack(alignment: .leading, spacing: 10) {
                 Button {
-                    if location.isUndecided {
-                        showIntro = true
-                    } else if let url = URL(string: UIApplication.openSettingsURLString) {
-                        openURL(url)
-                    }
+                    if location.isUndecided { showIntro = true } else { showLocInfo = true }
                 } label: {
-                    RowLabel(symbol: "location.fill", title: T("Beim Start und Ende einer Schicht"), value: value, showsChevron: true)
+                    // Nur die Zeile wie überall sonst; die Erklärung kommt beim Antippen (Stefan, 26.12.2026, 07:39).
+                    RowLabel(symbol: "location.fill", title: T("Standort bei Schichten"), value: value, showsChevron: true)
                 }
                 .buttonStyle(PressStyle())
-                Text(state.mustLocate
-                     ? T("Nur in diesem Moment, nie im Hintergrund. Deine Firma verlangt den Standort beim Schichtstart.")
-                     : T("Nur in diesem Moment, nie im Hintergrund. Ohne Standort arbeitet die App genauso."))
-                    .font(Typo.rowSmall)
-                    .foregroundStyle(Palette.soft)
-                    .padding(.horizontal, 4)
+                .confirmationDialog(T("Standort bei Schichten"), isPresented: $showLocInfo, titleVisibility: .visible) {
+                    Button(T("Einstellungen öffnen")) { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
+                    Button(T("Abbrechen"), role: .cancel) {}
+                } message: {
+                    Text(state.mustLocate
+                         ? T("Nur in diesem Moment, nie im Hintergrund. Deine Firma verlangt den Standort beim Schichtstart.")
+                         : T("Nur in diesem Moment, nie im Hintergrund. Ohne Standort arbeitet die App genauso."))
+                }
                 // Leitung: Standort beim Schichtstart von Angestellten verlangen (Vorgabe an).
                 if state.lens == .admin, state.company?.company != nil {
                     Toggle(isOn: Binding(get: { required }, set: { on in required = on; Task { await save(on) } })) {

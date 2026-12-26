@@ -685,7 +685,7 @@ struct TodayContainer: View {
             if entries.count > 1, !allDone {
                 Text(T("%d von %d erledigt", doneCount, entries.count)).font(Typo.small.weight(.bold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
             }
-            Button { Haptics.tap(); state.openPlan() } label: {
+            Button { Haptics.tap(); state.planAsMonth = true; state.openPlan() } label: {
                 Image(systemName: "calendar").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
                     .frame(width: 38, height: 38).background(Palette.fill, in: Circle())
             }
