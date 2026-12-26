@@ -599,7 +599,7 @@ export default function AuthForm({
         <div className="au-stage-wrap">
           {/* Foto statt leerer Fläche (Stefan, 26.12.2026: „Anmeldung echt viel moderner"), davor laufen die App-Szenen. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="au-foto" src="/photos/team-buero-neu.webp" alt="" />
+          <span className="au-foto-rahmen"><img className="au-foto" src="/photos/film/team.webp" alt="" /></span>
           <LoginMotion />
         </div>
 

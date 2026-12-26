@@ -10,6 +10,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - `/funktionen`: `FunktionenShow.tsx` (Fächer, zehn klebende Bühnen, Sprungmarken) und `FunktionenIndex.tsx` (alle Gruppen, kein Inhalt gestrichen). `/preise`: `PreisSeite.tsx` mit großer Fläche und einem Feld je Person. Stile in `src/app/styles/seiten.css` (letzte Datei in globals.css).
 - Kopfzeile hat beim Scrollen den Grundton statt Weiß, ganz oben auf jeder Seite ohne Fläche (`vl-oben` jetzt auch auf Unterseiten).
 - Kontaktfenster: „Support" mit Brief oben rechts, öffnet eine E-Mail.
+- Anmelden/Firma anlegen am Rechner: Foto quer oben, App-Vorschau (`LoginMotion.tsx`) auf eigener Fläche darunter, nichts mehr auf dem Foto (`seiten.css`).
 - iPhone „Heute": `SwipeNote.swift` (rechts gut, links Papierkorb), Logik in `NoteActions.swift`. Direkt freigeben geht nur mit `ref` an der Nachricht (`time`, `absence`, `swap`, neu vom Server) und bei Zeiten nur ohne Auffälligkeit; vier Sekunden „Rückgängig". Ältere Nachrichten ohne `ref` öffnen nur. OFFEN: Wischen auf Android und im Web.
 
 ## 26.12.2026, 19:00: Nello rechts, ruhiges Logo, Menü bildschirmfüllend (live, sw v475)
