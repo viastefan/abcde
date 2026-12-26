@@ -158,7 +158,7 @@ struct TimesheetExportSheet: View {
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 32)
             }
             .pageBackground()
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { dismiss() } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
+            .toolbar { HeadItem(.topBarTrailing) { Button { dismiss() } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
             .quickLookPreview($fileURL)
             .task(id: filter) {
                 // Gleich zeigen, was im Zettel stehen wird.

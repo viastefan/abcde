@@ -350,7 +350,7 @@ struct ShiftMapPreview: View {
                     .ignoresSafeArea(edges: .bottom)
                     .navigationTitle(site?.name ?? T("Karte"))
                     .navigationBarTitleDisplayMode(.inline)
-                    .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { fullscreen = false } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
+                    .toolbar { HeadItem(.topBarTrailing) { Button { fullscreen = false } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
             }
         }
     }

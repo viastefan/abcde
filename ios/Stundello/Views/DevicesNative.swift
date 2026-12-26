@@ -167,7 +167,7 @@ struct DevicesNativeView: View {
         }
         .toolbar {
             if lead {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Button { Haptics.tap(); adding = true } label: { HeadIcon("plus") }.accessibilityLabel(T("Gerät anlegen"))
                 }
             }
@@ -256,7 +256,7 @@ struct DeviceDetailView: View {
         .pageTitle(device?.name ?? T("Gerät"))
         .toolbar {
             if lead, device != nil {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Menu {
                         Button { sheet = .edit } label: { Label(T("Ändern"), systemImage: "pencil") }
                         Button(role: .destructive) { askDelete = true } label: { Label(T("Entfernen"), systemImage: "trash") }

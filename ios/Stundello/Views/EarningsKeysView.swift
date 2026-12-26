@@ -288,7 +288,7 @@ struct KeysView: View {
         .pageTitle(T("Schlüssel"))
         .toolbar {
             if isAdmin {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Button { adding = true } label: {
                         HeadIcon("plus")
                     }

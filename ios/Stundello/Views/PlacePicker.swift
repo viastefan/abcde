@@ -47,7 +47,7 @@ struct PlacePickerSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: T("Ort, PLZ oder Adresse"))
             .onChange(of: query) { _, q in search(q) }
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { dismiss() } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
+            .toolbar { HeadItem(.topBarTrailing) { Button { dismiss() } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
         }
         .presentationDetents(Metrics.tall)
     }

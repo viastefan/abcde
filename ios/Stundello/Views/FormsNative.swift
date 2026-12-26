@@ -103,7 +103,7 @@ struct FormsNativeView: View {
         }
         .toolbar {
             if lead {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Button { Haptics.tap(); building = true } label: { HeadIcon("plus") }.accessibilityLabel(T("Eigene Vorlage"))
                 }
             }

@@ -353,7 +353,7 @@ struct PlusToolbar: ToolbarContent {
     var place: PlusPlace = .home
     var body: some ToolbarContent {
         // Das Glas kommt vom System, siehe HeadIcon.
-        ToolbarItem(placement: .topBarTrailing) { PlusMenu(place: place) }
+        HeadItem(.topBarTrailing) { PlusMenu(place: place) }
     }
 }
 

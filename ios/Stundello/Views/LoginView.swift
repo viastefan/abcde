@@ -177,7 +177,7 @@ struct LoginView: View {
             .scrollContentBackground(.hidden)
             .background(Verlauf(veil: 0.55))
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Button {
                         dismiss()
                     } label: {

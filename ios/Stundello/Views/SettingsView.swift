@@ -718,7 +718,7 @@ struct DeleteAccountSheet: View {
             .scrollDismissesKeyboard(.interactively)
             .pageBackground()
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Button {
                         dismiss()
                     } label: {

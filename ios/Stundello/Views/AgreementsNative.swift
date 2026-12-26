@@ -492,7 +492,7 @@ struct AgreementsHost: ViewModifier {
     func body(content: Content) -> some View {
         content
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Button { Haptics.tap(); writing = true } label: { HeadIcon("plus") }.accessibilityLabel(T("Vertrag schicken"))
                 }
             }

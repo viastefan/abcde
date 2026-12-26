@@ -115,7 +115,7 @@ struct TaskDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if isLead, let task {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Menu {
                         Button { Task { await TaskEdit.setPriority(state, task: task, high: !task.isHigh) } } label: {
                             Label(task.isHigh ? T("Nicht mehr wichtig") : T("Als wichtig markieren"), systemImage: task.isHigh ? "flag.slash" : "flag.fill")
@@ -402,7 +402,7 @@ struct AreaDetailSheet: View {
                 }
             }
             .pageBackground()
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { dismiss() } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
+            .toolbar { HeadItem(.topBarTrailing) { Button { dismiss() } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
             .fullScreenCover(item: $viewer) { PhotoViewer(photo: $0) }
         }
     }

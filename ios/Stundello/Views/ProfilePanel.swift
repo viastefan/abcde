@@ -244,7 +244,7 @@ private struct ProfileContent: View {
                     }
                 }
                 .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
+                    HeadItem(.topBarTrailing) {
                         Button { place = nil } label: { HeadIcon("xmark") }
                             .accessibilityLabel(T("Schließen"))
                     }

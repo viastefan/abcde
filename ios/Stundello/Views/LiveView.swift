@@ -94,7 +94,7 @@ struct LiveView: View {
         }
         .toolbar {
             if !embedded { ToolbarItem(placement: .topBarLeading) { ProjectMenu() } }
-            ToolbarItem(placement: .topBarTrailing) { InboxBell() }
+            HeadItem(.topBarTrailing) { InboxBell() }
         }
         .onChange(of: state.livePulse) { _, _ in Task { await load() } }
         .task {

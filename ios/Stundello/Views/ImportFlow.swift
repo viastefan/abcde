@@ -518,14 +518,14 @@ struct ImportFlow: View {
             .pageBackground()
             .toolbar {
                 if model.stage == .ways && start == nil {
-                    ToolbarItem(placement: .topBarLeading) {
+                    HeadItem(.topBarLeading) {
                         Button { withAnimation(.schifta) { model.error = nil; model.stage = .source } } label: {
                             HeadIcon("chevron.left")
                         }
                         .accessibilityLabel(T("Zurück"))
                     }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Button { dismiss() } label: {
                         HeadIcon("xmark")
                     }
@@ -889,7 +889,7 @@ private struct ImportRowEditor: View {
             .pageBackground()
             .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Button { dismiss() } label: { HeadIcon("xmark") }
                         .accessibilityLabel(T("Schließen"))
                 }

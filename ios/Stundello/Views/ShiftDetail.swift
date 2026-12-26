@@ -126,7 +126,7 @@ struct ShiftDetailSheet: View {
             .pageBackground()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Button { dismiss() } label: {
                         HeadIcon("xmark")
                     }

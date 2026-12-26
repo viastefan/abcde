@@ -291,7 +291,7 @@ struct ObjectDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if isAdmin {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Menu {
                         Button { sheet = .edit } label: { Label(T("Bearbeiten"), systemImage: "pencil") }
                         Button { sheet = .edit } label: { Label(T("Foto ändern"), systemImage: "camera") }

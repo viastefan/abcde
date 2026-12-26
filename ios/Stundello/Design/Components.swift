@@ -194,14 +194,52 @@ struct QuietButton: View {
 /// Zeichen für jede Taste oben rechts in der Leiste. Ab iOS 26 legt das System selbst den
 /// Liquid-Glass-Kreis an (44 pt, wie beim Zurück-Pfeil), davor ein gleich großer Material-Kreis.
 /// Deshalb nie einen eigenen Kreis dahinter und nie Text statt Zeichen (Stefan, 15.12.2026).
+/// 26.12.2026, 08:04 (Stefan: „den weißen Hintergrund raus, erst beim Scrollen smooth einblenden"): ganz oben steht nur
+/// das Zeichen; läuft Inhalt darunter durch, kommt der Kreis weich dazu.
 struct HeadIcon: View {
     let name: String
+    @ObservedObject private var head = HeadState.shared
     init(_ name: String) { self.name = name }
     var body: some View {
-        let icon = Image(systemName: name).font(.fixed(17, .bold)).foregroundStyle(Palette.ink)
-        if #available(iOS 26.0, *) { icon.frame(width: 28, height: 28).contentShape(Circle()) }
-        else { icon.frame(width: 44, height: 44).background(.ultraThinMaterial, in: Circle()).contentShape(Circle()) }
+        Image(systemName: name).font(.fixed(17, .bold)).foregroundStyle(Palette.ink)
+            .frame(width: 44, height: 44)
+            .background {
+                Circle().fill(.ultraThinMaterial).overlay(Circle().fill(Palette.surface.opacity(0.72)))
+                    .opacity(head.scrolled ? 1 : 0)
+                    .scaleEffect(head.scrolled ? 1 : 0.86)
+                    .animation(.easeOut(duration: 0.28), value: head.scrolled)
+            }
+            .contentShape(Circle())
     }
+}
+
+/// Taste im Kopf ohne den festen Glas-Kreis des Systems; den Grund zeichnet `HeadIcon` selbst.
+struct HeadItem<Content: View>: ToolbarContent {
+    let place: ToolbarItemPlacement
+    let content: Content
+    init(_ place: ToolbarItemPlacement, @ViewBuilder content: () -> Content) { self.place = place; self.content = content() }
+    var body: some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            ToolbarItem(placement: place) { content.buttonStyle(.plain) }.sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: place) { content.buttonStyle(.plain) }
+        }
+    }
+}
+
+/// Ob die vorderste Seite gescrollt ist. Jede Seite meldet sich beim Erscheinen an und beim Verschwinden ab,
+/// so gilt nach dem Schließen eines Blatts wieder der Stand der Seite darunter.
+final class HeadState: ObservableObject {
+    static let shared = HeadState()
+    @Published private(set) var scrolled = false
+    private var pages: [(id: UUID, on: Bool)] = []
+    func set(_ id: UUID, _ on: Bool, front: Bool = false) {
+        if front { pages.removeAll { $0.id == id }; pages.append((id, on)) }
+        else if let i = pages.firstIndex(where: { $0.id == id }) { pages[i].on = on }
+        sync()
+    }
+    func leave(_ id: UUID) { pages.removeAll { $0.id == id }; sync() }
+    private func sync() { let now = pages.last?.on ?? false; if now != scrolled { scrolled = now } }
 }
 
 /// Dieselbe Taste außerhalb der Systemleiste (eigene Köpfe von Blättern).
@@ -680,6 +718,7 @@ final class BarState: ObservableObject {
 struct SoftScrollEdges: ViewModifier {
     /// Ganz oben liegt NIE etwas über der Überschrift, erst beim Scrollen.
     @State private var scrolled = false
+    @State private var page = UUID()
     /// Letzter Stand der Liste, um die Richtung zu erkennen (für die Leiste unten). Nur ein Merker, zeichnet nichts neu.
     private final class Mark { var y: CGFloat = 0 }
     @State private var last = Mark()
@@ -697,7 +736,9 @@ struct SoftScrollEdges: ViewModifier {
             }
             .onScrollGeometryChange(for: Bool.self) { g in
                 g.contentOffset.y + g.contentInsets.top > 4
-            } action: { _, now in scrolled = now }
+            } action: { _, now in scrolled = now; HeadState.shared.set(page, now) }
+            .onAppear { HeadState.shared.set(page, scrolled, front: true) }
+            .onDisappear { HeadState.shared.leave(page) }
             .overlay(alignment: .top) { GlassTopEdge(on: scrolled) }
     }
 

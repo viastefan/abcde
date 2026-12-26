@@ -270,7 +270,7 @@ struct MaterialNativeView: View {
             }
             .frame(maxWidth: .infinity).padding(.top, 26)
         }
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { start = Start(label: nil) } label: { HeadIcon("plus") }.accessibilityLabel(T("Neu")) } }
+        .toolbar { HeadItem(.topBarTrailing) { Button { start = Start(label: nil) } label: { HeadIcon("plus") }.accessibilityLabel(T("Neu")) } }
         .sheet(item: $start) { st in MaterialNewSheet(first: st.label, onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }
         .task { await load() }
     }

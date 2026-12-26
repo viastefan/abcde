@@ -47,7 +47,7 @@ struct InboxView: View {
         .pageTitle(T("Nachrichten"))
         .toolbar {
             if unreadCount > 0 {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Button { readAll() } label: { HeadIcon("envelope.open.fill") }
                         .accessibilityLabel(T("Alle gelesen"))
                 }

@@ -242,7 +242,7 @@ struct ChatThreadView: View {
         .onChange(of: voice.full) { _, full in if full { sendVoice() } }
         .toolbar {
             if !person.isRoom, !blocked {
-                ToolbarItem(placement: .topBarTrailing) {
+                HeadItem(.topBarTrailing) {
                     Menu {
                         Button(role: .destructive) { askBlock = person } label: { Label(T("Person blockieren"), systemImage: "hand.raised") }
                     } label: {

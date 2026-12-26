@@ -85,7 +85,7 @@ struct IncidentsNativeView: View {
             }
         }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            HeadItem(.topBarTrailing) {
                 Button { Haptics.tap(); reporting = true } label: { HeadIcon("plus") }.accessibilityLabel(T("Unfall melden"))
             }
         }
