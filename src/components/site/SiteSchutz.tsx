@@ -26,7 +26,7 @@ const Pin = () => {
         <rect x="12" y="1" width="9" height="9" fill="#EA4335" />
         <rect x="3" y="1" width="18" height="5" fill="#EA4335" opacity="0" />
         <path d="M12 10h9v4l-5 4z" fill="#FBBC05" />
-        <path d="M3 12h9l4 6-4 6H3z" fill="#34A853" />
+        <path d="M3 12h9l4 6-4 6H3z" fill="#966508" />
         <rect x="12" y="10" width="9" height="3" fill="#FBBC05" />
       </g>
       <circle cx="12" cy="9.7" r="3" fill="#fff" />

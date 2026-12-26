@@ -63,7 +63,7 @@ function pinIcon(color: string): string {
 }
 
 function liveIcon(): string {
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><circle cx='17' cy='17' r='15' fill='#06885d' opacity='0.25'/><circle cx='17' cy='17' r='9' fill='#06885d' stroke='white' stroke-width='3'/></svg>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><circle cx='17' cy='17' r='15' fill='#48463f' opacity='0.25'/><circle cx='17' cy='17' r='9' fill='#48463f' stroke='white' stroke-width='3'/></svg>`;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
@@ -78,15 +78,15 @@ const CALM_STYLES = [
 
 /** Dunkle Karte für den Darkmode: tiefe, ruhige Flächen, helle Namen. */
 const NIGHT_STYLES = [
-  { elementType: "geometry", stylers: [{ color: "#071510" }] },
+  { elementType: "geometry", stylers: [{ color: "#0e0e0c" }] },
   { elementType: "labels.text.fill", stylers: [{ color: "#9aa0ab" }] },
-  { elementType: "labels.text.stroke", stylers: [{ color: "#092b20" }] },
+  { elementType: "labels.text.stroke", stylers: [{ color: "#1a1a17" }] },
   { featureType: "poi", stylers: [{ visibility: "off" }] },
   { featureType: "transit", stylers: [{ visibility: "off" }] },
   { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
   { featureType: "road", elementType: "geometry", stylers: [{ color: "#2b2f38" }] },
   { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#363b46" }] },
-  { featureType: "water", elementType: "geometry", stylers: [{ color: "#020907" }] },
+  { featureType: "water", elementType: "geometry", stylers: [{ color: "#060505" }] },
 ];
 
 /** Objekte ohne genaue Adresse haben 0/0 (lib/sitelink): kein Punkt, und ganz ohne Punkt keine Karte. */
@@ -144,7 +144,7 @@ function MapView({
         // Eigene runde Glas-Tasten statt der Google-Bedienelemente.
         zoomControl: false,
         styles: document.documentElement.classList.contains("dark") ? NIGHT_STYLES : CALM_STYLES,
-        backgroundColor: document.documentElement.classList.contains("dark") ? "#020907" : "#f0f0f3",
+        backgroundColor: document.documentElement.classList.contains("dark") ? "#060505" : "#f0f0f3",
         // Zwei Finger zoomen und schieben, ein Finger scrollt die Seite weiter.
         gestureHandling: "cooperative",
         clickableIcons: false,
@@ -161,7 +161,7 @@ function MapView({
           title: m.label,
           icon: m.live
             ? { url: liveIcon(), scaledSize: { width: 34, height: 34 } }
-            : { url: pinIcon(m.color || "#092b20"), scaledSize: { width: 30, height: 38 } },
+            : { url: pinIcon(m.color || "#1a1a17"), scaledSize: { width: 30, height: 38 } },
         });
         bounds.extend({ lat: m.lat, lng: m.lng });
         marker.addListener("click", () => {

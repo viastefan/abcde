@@ -149,7 +149,7 @@ function SceneHome() {
   const team = [
     ["p03", "#e8e1d3"],
     ["p04", "#e6dcc8"],
-    ["p06", "#d8e6d3"],
+    ["p06", "#e0dfd9"],
     ["p13", "#ead3d3"],
   ];
   return (

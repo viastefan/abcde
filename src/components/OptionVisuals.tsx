@@ -11,8 +11,8 @@ import type { ReactNode } from "react";
 /* ---------- Erscheinungsbild: Mini-Bildschirme ---------- */
 
 type Pal = { bg: string; card: string; ink: string; soft: string; dot: string };
-const LIGHT: Pal = { bg: "#fafafa", card: "#FFFFFF", ink: "#092b20", soft: "#DDDDDD", dot: "#092b20" };
-const DARK: Pal = { bg: "#020907", card: "#0f231c", ink: "#eef3f5", soft: "#305246", dot: "#eef3f5" };
+const LIGHT: Pal = { bg: "#fafafa", card: "#FFFFFF", ink: "#1a1a17", soft: "#DDDDDD", dot: "#1a1a17" };
+const DARK: Pal = { bg: "#060505", card: "#191916", ink: "#fefae5", soft: "#424039", dot: "#fefae5" };
 
 function Screen({ pal }: { pal: Pal }) {
   return (
@@ -115,14 +115,14 @@ export function LangFlag({ lang, size = 36 }: { lang: string; size?: number }) {
   } else if (lang === "pl") {
     body = (
       <>
-        <rect width="36" height="18" fill="#f4f8fa" />
+        <rect width="36" height="18" fill="#fffcef" />
         <rect y="18" width="36" height="18" fill="#DC143C" />
       </>
     );
   } else if (lang === "ru") {
     body = (
       <>
-        <rect width="36" height="12" fill="#f4f8fa" />
+        <rect width="36" height="12" fill="#fffcef" />
         <rect y="12" width="36" height="12" fill="#86796a" />
         <rect y="24" width="36" height="12" fill="#D52B1E" />
       </>
@@ -132,9 +132,9 @@ export function LangFlag({ lang, size = 36 }: { lang: string; size?: number }) {
     body = (
       <>
         <rect width="36" height="36" fill="#60584e" />
-        <path d="M0 0L36 36M36 0L0 36" stroke="#f4f8fa" strokeWidth="7" />
+        <path d="M0 0L36 36M36 0L0 36" stroke="#fffcef" strokeWidth="7" />
         <path d="M0 0L36 36M36 0L0 36" stroke="#D52B1E" strokeWidth="2.5" />
-        <path d="M18 0V36M0 18H36" stroke="#f4f8fa" strokeWidth="10" />
+        <path d="M18 0V36M0 18H36" stroke="#fffcef" strokeWidth="10" />
         <path d="M18 0V36M0 18H36" stroke="#D52B1E" strokeWidth="5.5" />
       </>
     );

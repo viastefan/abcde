@@ -67,7 +67,7 @@ export default function PlaceSearch({
         autoComplete="off"
       />
       {open && results.length > 0 && (
-        <ul className="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-line dark:bg-[#091c16]">
+        <ul className="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-line dark:bg-[#131210]">
           {results.map((p) => (
             <li key={`${p.zip}-${p.place}`}>
               <button

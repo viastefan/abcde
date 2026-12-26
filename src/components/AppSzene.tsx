@@ -26,7 +26,7 @@ function Live({ x }: { x: Record<string, string> }) {
   const rows = [
     { n: "M", c: "#e9b896", name: "Marco", obj: "Büro am Stadtpark", s: x.on, k: "on", t: `35 ${x.min}` },
     { n: "K", c: "#c9b8e8", name: "Kerstin", obj: "Praxis Dr. Sommer", s: x.on, k: "on", t: `1:12` },
-    { n: "P", c: "#b8d8c4", name: "Petra", obj: "Büro am Stadtpark", s: x.pause, k: "pause", t: `10 ${x.min}` },
+    { n: "P", c: "#cecbc2", name: "Petra", obj: "Büro am Stadtpark", s: x.pause, k: "pause", t: `10 ${x.min}` },
     { n: "L", c: "#d8d4cc", name: "Lena", obj: "Praxis Dr. Sommer", s: x.soon, k: "soon", t: `${x.from} 14:00` },
   ];
   return (

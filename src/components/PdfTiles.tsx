@@ -10,9 +10,9 @@ import { useT } from "@/lib/i18n/client";
 
 export type PdfTile = "times" | "plan" | "history" | "pay" | "all";
 const TILES: { id: PdfTile; href: () => string; tone: string }[] = [
-  { id: "times", href: () => "/api/export/pdf?kind=times", tone: "#06885d" },
+  { id: "times", href: () => "/api/export/pdf?kind=times", tone: "#48463f" },
   { id: "plan", href: () => "/api/export/pdf?kind=plan", tone: "#4c74a8" },
-  { id: "history", href: () => "/api/export/pdf?kind=history", tone: "#4f8a6b" },
+  { id: "history", href: () => "/api/export/pdf?kind=history", tone: "#737066" },
   { id: "pay", href: () => "/api/wages/pdf", tone: "#b08a3c" },
   { id: "all", href: () => "/api/export/pdf?kind=all", tone: "#7a64a8" },
 ];

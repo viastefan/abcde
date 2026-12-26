@@ -211,3 +211,10 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Live seit v437: alles bis einschließlich DACH-Punktkarte, Fragen-Eingabefeld mittig, neues Bento-Foto.
 - Lokal: Startseite Abschnittsabstände gleich (`--abschnitt`), Foto-Abschnitt mit Kopf über dem Bild und ohne Hinweistext; Haupt-Buttons im Hero in Limette; Limette im Marken-Verlauf (`verlauf.css`, nur Web) und in getönten Flächen; Anmelden/Registrieren mit Limette; App-Symbol in der Hero-Bühne (führt zu `APPSTORE_URL`, solange keine echte Adresse gesetzt ist auf /download); `.nz-tx` eingerückt; eigene Sprechblase immer weiß.
 - `appBaseUrl()` behandelt eine vercel.app-Adresse wie „nicht gesetzt" → überall stundello.de (Konnektoren-Seite, MCP-Adresse, Mail-Links). Sauberer: in Vercel `NEXT_PUBLIC_APP_URL` auf https://www.stundello.de setzen. `src/lib/oauth.ts` (Google/Apple-Rückadresse) bewusst nicht angefasst.
+
+## 26.12.2026, 02:50 – Marke auf Pastellgelb (lokal, noch nicht live)
+
+- Stefan hat im Board „Stundello in Gelb" Richtung 4 gewählt: Pastellgelb `#ffe15c`. Grün/Mint ist in `src` komplett umgefärbt (Skript `/home/claude/gelb/quell.py`, nur Sandbox): Mint → Pastellgelb, dunkles Smaragd → fast neutrales warmes Dunkel, blasse Grüntöne → helles Gelb bzw. neutral, kräftiges Mittelgrün → dunkles Honig.
+- Rosa nur ganz leicht in den Bento-Kästen (`.bt-box`), „Kostenlos starten" im Kopf gelb. Logo `public/brand/stundello-s.png` und `stundello-s-mint.png` als Gelb-Verlauf.
+- Noch grün: App-Symbol (Bilddateien), Favicons, native Apps. Die andere Sitzung arbeitet weiter in Mint – vor jedem Push abgleichen, sonst kommt Grün zurück.
+- Ebenfalls lokal: Nello-Kugel halb hinter dem Kasten, Abschnittstexte einheitlich 18/26, „Alles erledigt" als Akzentfläche.
