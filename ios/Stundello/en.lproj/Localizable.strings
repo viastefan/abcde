@@ -2458,3 +2458,7 @@
 "bestätigen" = "confirm";
 "noch %d" = "%d left";
 "von %@ Tagen übrig" = "of %@ days left";
+"Schicht beginnt in %d Minuten" = "Shift starts in %d minutes";
+"Schicht beginnt in" = "Shift starts in";
+"Schicht beginnt jetzt" = "Shift starts now";
+"Countdown im Sperrbildschirm" = "Countdown on the lock screen";

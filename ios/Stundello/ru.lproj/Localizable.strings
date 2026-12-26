@@ -2260,3 +2260,7 @@
 "bestätigen" = "подтвердить";
 "noch %d" = "ещё %d";
 "von %@ Tagen übrig" = "из %@ дней осталось";
+"Schicht beginnt in %d Minuten" = "Смена начнётся через %d минут";
+"Schicht beginnt in" = "Смена начнётся через";
+"Schicht beginnt jetzt" = "Смена начинается";
+"Countdown im Sperrbildschirm" = "Отсчёт на экране блокировки";

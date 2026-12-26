@@ -21,9 +21,11 @@ final class Reminders: NSObject, ObservableObject {
         var longBreak = true
         var forgotten = true
         var tasks = true
+        /// Countdown auf dem Sperrbildschirm. Ohne Wert (alte Einstellungen) gilt an.
+        var lock: Bool?
     }
 
-    @Published var prefs: Prefs { didSet { if prefs != oldValue { save(); sync(); if prefs.on != oldValue.on, let state { Push.shared.sync(state) } } } }
+    @Published var prefs: Prefs { didSet { if prefs != oldValue { save(); sync(); if prefs.lock != oldValue.lock, let state { LockScreen.sync(state) }; if prefs.on != oldValue.on, let state { Push.shared.sync(state) } } } }
     @Published private(set) var denied = false
 
     private static let key = "schifta.erinnerungen"
@@ -213,19 +215,23 @@ struct ReminderSync: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .onAppear { Reminders.shared.attach(state) }
-            .onChange(of: state.schedule) { _, _ in Reminders.shared.sync() }
-            .onChange(of: state.shifts) { _, _ in Reminders.shared.sync() }
+            .onAppear { Reminders.shared.attach(state); LockScreen.sync(state) }
+            .onOpenURL { LockScreen.open($0, state) }
+            .onChange(of: state.sites.count) { _, _ in LockScreen.resume(state) }
+            .onChange(of: state.schedule) { _, _ in Reminders.shared.sync(); LockScreen.sync(state) }
+            .onChange(of: state.shifts) { _, _ in Reminders.shared.sync(); LockScreen.sync(state) }
             .onChange(of: state.tasks) { _, _ in Reminders.shared.sync() }
             .onChange(of: state.phase) { _, _ in
                 Reminders.shared.sync()
                 Push.shared.sync(state)
                 Reminders.shared.resume()
+                LockScreen.sync(state)
+                LockScreen.resume(state)
             }
             .onChange(of: scenePhase) { _, p in
                 guard p == .active else { return }
                 UNUserNotificationCenter.current().setBadgeCount(0)
-                Task { await Reminders.shared.refreshStatus(); Reminders.shared.sync(); Push.shared.sync(state) }
+                Task { await Reminders.shared.refreshStatus(); Reminders.shared.sync(); Push.shared.sync(state); LockScreen.sync(state) }
             }
     }
 }
@@ -290,6 +296,11 @@ struct ReminderSettings: View {
                 }
             }
             .padding(.horizontal, 18).padding(.bottom, reminders.denied ? 6 : 0).cardGround(24)
+            // Der Countdown braucht keine Mitteilungen und steht darum für sich.
+            VStack(spacing: 0) {
+                row("lock.iphone", T("Countdown im Sperrbildschirm"), Binding(get: { reminders.prefs.lock ?? true }, set: { reminders.prefs.lock = $0 }))
+            }
+            .padding(.vertical, 4).cardGround(24)
             if reminders.prefs.on {
                 Text(T("Schicht")).sectionHead().padding(.leading, 4).padding(.top, 14)
                 VStack(spacing: 0) {

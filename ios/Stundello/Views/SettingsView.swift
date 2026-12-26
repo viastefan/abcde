@@ -788,9 +788,9 @@ struct MarketTeaser: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             ZStack {
-                LinearGradient(colors: [Color(hex: 0x23426A), Color(hex: 0x4376A8), Color(hex: 0x6FA6D8)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                LinearGradient(colors: [Color(hex: 0x24374F), Color(hex: 0x4A6785), Color(hex: 0x7F9AB6)], startPoint: .topLeading, endPoint: .bottomTrailing)
                 GeometryReader { g in
-                    RadialGradient(colors: [Color(hex: 0xF3D9A6).opacity(0.55), Color(hex: 0xF3D9A6).opacity(0)], center: .center, startRadius: 0, endRadius: g.size.width * 0.34)
+                    RadialGradient(colors: [Color(hex: 0xF3E4C4).opacity(0.32), Color(hex: 0xF3D9A6).opacity(0)], center: .center, startRadius: 0, endRadius: g.size.width * 0.34)
                         .frame(width: g.size.width * 0.68, height: g.size.width * 0.68)
                         .position(x: g.size.width * (on ? 0.98 : 0.8), y: g.size.height * (on ? 0.95 : 0.1))
                 }

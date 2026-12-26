@@ -17,11 +17,18 @@ targets:
     platform: iOS
     sources:
       - path: Stundello
+      - path: Gemeinsam
+    dependencies:
+      - target: StundelloWidget
     info:
       path: Stundello/Info.plist
       properties:
         CFBundleDisplayName: Stundello
         CFBundleName: Stundello
+        NSSupportsLiveActivities: true
+        CFBundleURLTypes:
+          - CFBundleURLName: de.stundello.app
+            CFBundleURLSchemes: [stundello]
         # Schlichter weißer Grund, danach malt LaunchView das S.
         UILaunchScreen:
           UIColorName: LaunchBackground
@@ -54,6 +61,22 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
         SWIFT_EMIT_LOC_STRINGS: NO
+  # Live-Anzeige zur Schicht auf dem Sperrbildschirm und in der Dynamic Island.
+  StundelloWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: StundelloWidget
+      - path: Gemeinsam
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.stundello.app.widget
+        PRODUCT_NAME: StundelloWidget
+        INFOPLIST_FILE: StundelloWidget-Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
 schemes:
   Stundello:
     build:

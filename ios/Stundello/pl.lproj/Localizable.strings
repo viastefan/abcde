@@ -2260,3 +2260,7 @@
 "bestätigen" = "potwierdź";
 "noch %d" = "jeszcze %d";
 "von %@ Tagen übrig" = "z %@ dni zostało";
+"Schicht beginnt in %d Minuten" = "Zmiana zaczyna się za %d minut";
+"Schicht beginnt in" = "Zmiana zaczyna się za";
+"Schicht beginnt jetzt" = "Zmiana zaczyna się teraz";
+"Countdown im Sperrbildschirm" = "Odliczanie na ekranie blokady";
