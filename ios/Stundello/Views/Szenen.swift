@@ -92,7 +92,7 @@ enum Szenen {
 
     static func fuellen(_ s: AppState, _ nr: Int) {
         aktiv = nr; wahl = nil
-        let leitung = (16...18).contains(nr)
+        let leitung = (16...18).contains(nr) || (SzenenSeiten.nummern.contains(nr) && SzenenSeiten.leitung(nr))
         s.phase = .signedIn
         s.me = json(["name": "Lena Hofer", "email": leitung ? "leitung@beispiel.de" : "lena@beispiel.de", "role": leitung ? "lead" : "solo"])
         var orte = objekte
@@ -121,6 +121,8 @@ enum Szenen {
         case 13: schichten = [fertig("x", buero, -200, -40)]
         case 14: plan = [montag]; wahl = kita
         case 15: schichten = [laeuft(nil, seit: 34)]
+        case 36, 42: schichten = [fertig("x", praxis, -420, -210), fertig("y", buero, -180, -62), fertig("z", kita, -60 * 25, -60 * 21), fertig("w", nil, -60 * 170, -60 * 167)]
+        case 41: s.planAsMonth = true
         case 18:
             plan = [heute("a", praxis, -420, -210)]; schichten = [fertig("x", praxis, -420, -210)]
             aufgaben = [aufgabe("t1", "Fenster im Wartezimmer", praxis, abgegeben: true), aufgabe("t2", "Küche gründlich", buero, abgegeben: true)]
@@ -135,6 +137,7 @@ enum Szenen {
 
     nonisolated static func antwort(_ nr: Int, _ method: String, _ path: String, _ query: [String: String]) -> Data? {
         guard method == "GET" || path == "api/ai/fill" else { return nil }
+        if nr >= 30, let a = SzenenSeiten.antwort(path, query) { return try? JSONSerialization.data(withJSONObject: a) }
         let any: Any
         switch path {
         case "api/greeting": any = ["text": "Guten Morgen, Lena. Schön, dass du da bist."]
@@ -182,9 +185,20 @@ struct SzenenBuehne: View {
         .environmentObject(state).environmentObject(L10n.shared)
     }
 
+    /// Eine ganze Seite, mit `-lang` doppelt so lang auf halber Größe.
+    @ViewBuilder private var ganz: some View {
+        let seite = SzenenSeiten.seite(nr, state).environment(\.pageShown, true)
+        if Szenen.schalter("-lang") {
+            GeometryReader { g in
+                seite.frame(width: g.size.width, height: g.size.height * 2).scaleEffect(0.5, anchor: .topLeading).offset(x: g.size.width / 4)
+            }
+        } else { seite }
+    }
+
     var body: some View {
         Group {
-            if bereit { HomeView().environment(\.pageShown, true).sheet(isPresented: $blatt) { innen } } else { Palette.paper.ignoresSafeArea() }
+            if bereit, nr >= 30 { ganz }
+            else if bereit { HomeView().environment(\.pageShown, true).sheet(isPresented: $blatt) { innen } } else { Palette.paper.ignoresSafeArea() }
         }
         .environmentObject(state)
         .environmentObject(L10n.shared)
@@ -192,7 +206,7 @@ struct SzenenBuehne: View {
         .tracking(-0.15)
         .tint(Palette.ink)
         .preferredColorScheme(Szenen.schalter("-dunkel") ? .dark : Szenen.ausStart != nil ? .light : state.theme.scheme)
-        .onAppear { Szenen.fuellen(state, nr); bereit = true; if nr >= 19 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { blatt = true } } }
+        .onAppear { Szenen.fuellen(state, nr); bereit = true; if (19...22).contains(nr) { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { blatt = true } } }
     }
 }
 

@@ -1,0 +1,131 @@
+#if DEBUG
+import SwiftUI
+
+// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `51`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
+// Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
+
+enum SzenenSeiten {
+    static let nummern = 30...51
+    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42].contains(nr) }
+
+    @MainActor @ViewBuilder
+    static func seite(_ nr: Int, _ state: AppState) -> some View {
+        let row = ObjectRow(id: "o1", name: "Praxis Dr. Sommer", city: "Landshut", address: "Altstadt 12, 84028 Landshut")
+        switch nr {
+        case 30: SettingsView()
+        case 31: NavigationStack { RewardsView() }
+        case 32: NavigationStack { EarningsView() }
+        case 33: NavigationStack { KeysView() }
+        case 34: NavigationStack { InboxView() }
+        case 35: NavigationStack { IdeasView() }
+        case 36: NavigationStack { TimesheetView() }
+        case 37: NavigationStack { LiveView(embedded: true) }
+        case 38: NavigationStack { ObjectDetailView(row: row) }
+        case 39: SzenenAkte()
+        case 40: NavigationStack { ScrollView { HomeObjectsSection().padding(20) }.pageBackground() }
+        case 41: PlanView()
+        case 42: ProfilePanel().onAppear { state.profileOpen = true }
+        case 43: NavigationStack { ConnectorsNativeView() }
+        case 44: ChatListView()
+        case 45: NavigationStack { ContractsNativeView() }
+        case 46: Blatt { LoginView().schiftaSheet(veil: 0.46) }
+        case 47, 48, 49, 50: OnboardingView(startPage: nr == 47 ? 0 : nr == 48 ? 1 : nr == 49 ? 3 : 5) {}
+        default: Blatt { AppearanceSheet().presentationDetents([.fraction(0.72), .large]).schiftaSheet() }
+        }
+    }
+
+    /// Ein Fenster über einer Seite.
+    private struct Blatt<C: View>: View {
+        @ViewBuilder let inhalt: () -> C
+        @State private var offen = false
+        var body: some View { WelcomeView().sheet(isPresented: $offen) { inhalt() }.onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { offen = true } } }
+    }
+
+    private struct SzenenAkte: View {
+        @EnvironmentObject private var state: AppState
+        @State private var d: ObjectDetailResponse?
+        var body: some View {
+            Group { if let d { EconomicsSheet(siteId: "o1", site: "Praxis Dr. Sommer", detail: d) {} } else { Color.clear } }
+                .background(Palette.paper)
+                .task { d = (try? await state.api.get("api/objects", query: ["id": "o1"]) as ObjectDetailEnvelope)?.object }
+        }
+    }
+
+    // MARK: Antworten
+
+    nonisolated private static func iso(_ minuten: Int) -> String { ISO8601DateFormatter().string(from: Date().addingTimeInterval(Double(minuten) * 60)) }
+    nonisolated private static func tag(_ plus: Int) -> String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+        return f.string(from: Date().addingTimeInterval(Double(plus) * 86_400))
+    }
+    nonisolated private static let leute: [[String: Any]] = [["name": "Lena Hofer", "email": "lena@beispiel.de"], ["name": "Anna Berger", "email": "anna@beispiel.de"], ["name": "Marco Weiß", "email": "marco@beispiel.de"]]
+
+    nonisolated static func antwort(_ path: String, _ query: [String: String]) -> Any? {
+        switch path {
+        case "api/game/me":
+            return ["enabled": true, "balance": 340, "available": 340, "lifetime": 640,
+                    "level": ["level": 3, "name": "Glanzprofi", "from": 500, "nextAt": 900, "nextName": "Meister", "progress": 0.42, "toGo": 260] as [String: Any],
+                    "stations": [["key": "a", "label": "Neuling", "sub": "0", "reached": true], ["key": "b", "label": "Helfer", "sub": "200", "reached": true], ["key": "c", "label": "Glanzprofi", "sub": "500", "reached": true],
+                                 ["key": "d", "label": "Meister", "sub": "900", "reached": false, "current": true], ["key": "e", "label": "Legende", "sub": "1500", "reached": false]],
+                    "rewards": [["id": "1", "title": "Kinogutschein", "cost": 300, "detail": "Für zwei Personen"], ["id": "2", "title": "Ein freier Nachmittag", "cost": 800, "detail": "Nach Absprache mit der Leitung"]],
+                    "redemptions": [["id": "r", "title": "Tankgutschein", "cost": 200, "status": "aktiv"]],
+                    "trophies": [["id": "erste-schicht", "title": "Erste Schicht", "hint": "Deine erste abgeschlossene Schicht.", "glyph": "1", "unlocked": true], ["id": "zehn-schichten", "title": "10 Schichten", "hint": "Zehn abgeschlossene Schichten.", "glyph": "10", "unlocked": true],
+                                 ["id": "hundert-schichten", "title": "100 Schichten", "hint": "Hundert.", "glyph": "100", "unlocked": true], ["id": "puenktlich", "title": "Pünktlich", "hint": "Zehnmal pünktlich.", "glyph": "P", "unlocked": false], ["id": "jahr", "title": "Ein Jahr dabei", "hint": "Ein Jahr.", "glyph": "1J", "unlocked": false]],
+                    "ledger": [["id": "1", "coins": 20, "reason": "Schicht pünktlich begonnen", "at": iso(-200)], ["id": "2", "coins": 10, "reason": "Aufgabe abgenommen", "at": iso(-1500)], ["id": "3", "coins": -200, "reason": "Tankgutschein", "at": iso(-3000)]]] as [String: Any]
+        case "api/wages/summary":
+            return ["role": "lead", "month": String(tag(0).prefix(7)), "rows": [["email": "lena@beispiel.de", "name": "Lena Hofer", "minutes": 2520, "totalAmount": 630.0, "shiftsApproved": 14, "shiftsOpen": 2], ["email": "anna@beispiel.de", "name": "Anna Berger", "minutes": 1200, "totalAmount": 300.0, "shiftsApproved": 6, "shiftsOpen": 0],
+                                                                                  ["email": "marco@beispiel.de", "name": "Marco Weiß", "minutes": 0, "shiftsApproved": 0, "shiftsOpen": 4]]] as [String: Any]
+        case "api/keys":
+            return ["role": "lead", "keys": [["id": "1", "siteName": "Praxis Dr. Sommer", "label": "Haupteingang", "holderName": "Lena Hofer", "holderEmail": "lena@beispiel.de"], ["id": "2", "siteName": "Praxis Dr. Sommer", "label": "Keller"], ["id": "3", "siteName": "Kita Sonnenhof", "label": "Tor", "note": "Klemmt etwas, fest drehen"]]] as [String: Any]
+        case "api/notifications":
+            return ["unread": 2, "notifications": [["id": "1", "kind": "chat", "title": "Anna Berger", "body": "Danke euch, bis morgen", "createdAt": iso(-30)], ["id": "2", "kind": "shift.end", "title": "Anna hat die Schicht beendet", "body": "2:30 Std., Büro am Stadtpark", "createdAt": iso(-90)], ["id": "3", "kind": "material", "title": "Material bestellt", "body": "Glasreiniger, 4 Flaschen", "createdAt": iso(-60 * 40), "readAt": iso(-60 * 30)]]] as [String: Any]
+        case "api/wishes": return ["wishes": [["id": "1", "text": "Bitte eine Karte mit allen Objekten.", "status": "in_arbeit"], ["id": "2", "text": "Dunkler Modus wäre schön.", "status": "live"]]]
+        case "api/admin/overview":
+            return ["members": [["name": "Lena Hofer", "email": "lena@beispiel.de", "active": ["status": "running", "startAt": iso(-95), "label": "Praxis Dr. Sommer"], "todayPlan": [["label": "Praxis Dr. Sommer", "startTime": "08:00", "endTime": "23:00"]]] as [String: Any],
+                                ["name": "Anna Berger", "email": "anna@beispiel.de", "active": ["status": "paused", "startAt": iso(-200), "breakStartedAt": iso(-9), "label": "Büro am Stadtpark"]] as [String: Any],
+                                ["name": "Marco Weiß", "email": "marco@beispiel.de"]]]
+        case "api/objects":
+            if query["id"] != nil {
+                return ["object": ["site": ["name": "Praxis Dr. Sommer", "address": "Altstadt 12, 84028 Landshut", "lat": 48.5369, "lng": 12.1522],
+                                   "people": [["email": "lena@beispiel.de", "name": "Lena Hofer", "hourlyRate": 15.0, "assigned": true], ["email": "anna@beispiel.de", "name": "Anna Berger", "assigned": true]],
+                                   "tasks": [["id": "t", "title": "Fenster im Wartezimmer", "progress": ["done": 1, "total": 3]]], "numbers": ["shifts": 14, "hours": 42.0, "byPerson": [["email": "lena@beispiel.de", "minutes": 1980, "shifts": 11], ["email": "anna@beispiel.de", "minutes": 540, "shifts": 3]]],
+                                   "file": ["contract": ["billing": "pauschale", "amount": 890.0], "customer": ["company": "Praxis Dr. Sommer", "contactName": "Dr. Eva Sommer", "phone": "0871 123456", "email": "praxis@beispiel.de"]],
+                                   "economics": ["revenue": 890.0, "labor": 495.0, "laborComplete": false, "margin": 395.0, "marginPct": 44.4, "billing": "pauschale", "amount": 890.0]] as [String: Any]]
+            }
+            return ["objects": [["id": "o1", "name": "Praxis Dr. Sommer", "city": "Landshut", "customer": "Dr. Eva Sommer", "team": 4, "openTasks": 2, "weekMs": 30_600_000.0, "todayTasks": 5, "todayDone": 2, "crew": leute, "liveNow": [["name": "Lena Hofer", "email": "lena@beispiel.de", "startAt": iso(-95)]]] as [String: Any],
+                                ["id": "o2", "name": "Büro am Stadtpark", "city": "Landshut", "team": 1, "absent": 1, "crew": [leute[1]]] as [String: Any]]]
+        case "api/admin/calendar":
+            let wo = ["Praxis Dr. Sommer", "Büro am Stadtpark", "Kita Sonnenhof"]
+            return ["members": leute.enumerated().map { i, p -> [String: Any] in
+                var m = p
+                m["entries"] = [0, 2, 3, 5].map { d in ["id": "\(i)\(d)", "date": tag(d + (i == 2 ? 1 : 0)), "startTime": "0\(7 + i):00", "endTime": "1\(i):30", "label": wo[i], "title": wo[i], "createdAt": iso(-9000)] as [String: Any] }
+                m["shifts"] = [1, 2, 4, 5].map { d in ["id": "s\(i)\(d)", "date": tag(-d), "status": "done", "label": wo[i]] }
+                return m
+            }]
+        case "api/region": return ["region": ["country": "DE", "state": "BY"], "chosen": true, "holidays": [String(tag(0).prefix(4)) + "-12-25": "1. Weihnachtstag", String(tag(0).prefix(4)) + "-12-26": "2. Weihnachtstag"]] as [String: Any]
+        case "api/wissen":
+            let l = ["Baden-Württemberg", "Bayern", "Berlin", "Brandenburg", "Bremen", "Hamburg", "Hessen", "Mecklenburg-Vorpommern", "Niedersachsen", "Nordrhein-Westfalen", "Rheinland-Pfalz", "Saarland", "Sachsen", "Sachsen-Anhalt", "Schleswig-Holstein", "Thüringen"]
+            return ["countries": [["id": "DE", "name": "Deutschland", "stateWord": "Bundesland", "states": l.map { ["id": $0 == "Bayern" ? "BY" : $0, "name": $0] }] as [String: Any], ["id": "AT", "name": "Österreich", "stateWord": "Bundesland", "states": [["id": "W", "name": "Wien"]]] as [String: Any], ["id": "CH", "name": "Schweiz", "stateWord": "Kanton", "states": [["id": "ZH", "name": "Zürich"]]] as [String: Any]]]
+        case "api/connectors": return ["mcpUrl": "https://www.stundello.de/api/mcp", "aiMode": "regeln", "masterPrompt": "Du arbeitest mit Stundello.", "tokens": [["id": "1", "label": "Claude", "active": true]]] as [String: Any]
+        case "api/connectors/activity": return ["items": [["id": "1", "title": "Einsatz für Montag geplant", "status": "fertig", "client": "Claude", "updatedAt": iso(-60)]]]
+        case "api/connectors/wishes": return ["wishes": [], "own": "sofort", "company": "sofort", "lead": true] as [String: Any]
+        case "api/chat":
+            return ["conversations": [["person": ["name": "Anna Berger", "email": "anna@beispiel.de"], "unread": 2, "lastMessage": ["body": "Bin gleich fertig, Schlüssel liegt im Kasten.", "createdAt": iso(-12), "fromEmail": "anna@beispiel.de"]] as [String: Any],
+                                      ["person": ["name": "Alle im Team", "email": "room:alle", "role": "room", "members": leute] as [String: Any], "unread": 0, "lastMessage": ["body": "Frohe Weihnachten euch allen!", "createdAt": iso(-1600), "fromEmail": "leitung@beispiel.de", "fromName": "Stefan Huber"]] as [String: Any],
+                                      ["person": ["name": "Kita Sonnenhof", "email": "room:kita", "role": "room", "site": "Kita Sonnenhof", "members": leute] as [String: Any], "unread": 0] as [String: Any],
+                                      ["person": ["name": "Marco Weiß", "email": "marco@beispiel.de"], "unread": 0, "lastMessage": ["body": "Passt, danke dir", "createdAt": iso(-6000), "fromEmail": "marco@beispiel.de"]] as [String: Any]]]
+        case "api/chat/ansagen": return ["lead": true, "items": [["id": "1", "title": "Neue Handschuhe im Lager", "body": "Bitte ab Montag die blauen nehmen.", "fromName": "Stefan", "createdAt": iso(-400), "mine": true]]] as [String: Any]
+        case "api/contracts":
+            return ["contracts": [["id": "1", "client": "Büro am Stadtpark", "site": "Büro am Stadtpark", "service": "unterhalt", "billing": "stunden", "hourlyRate": 34.5, "hoursPerMonth": 62.0, "rhythm": "Mo bis Fr", "noticeMonths": 3.0, "startDate": "2025-03-01", "contactName": "Jan Keller", "contactEmail": "keller@beispiel.de"] as [String: Any],
+                                  ["id": "2", "client": "Kita Sonnenhof", "site": "Kita Sonnenhof", "service": "glas", "billing": "pauschal", "monthlyFee": 420.0, "rhythm": "Monatlich", "noticeMonths": 1.0, "startDate": "2025-03-01"] as [String: Any],
+                                  ["id": "3", "client": "Praxis Dr. Sommer", "site": "Praxis Dr. Sommer", "service": "unterhalt", "billing": "pauschal", "monthlyFee": 1890.0, "status": "gekuendigt", "startDate": "2025-03-01"] as [String: Any]]]
+        case "api/profile": return ["me": ["name": "Lena Hofer", "email": "lena@beispiel.de", "phone": "+49 163 1234567", "about": "Ich mag es, wenn es glänzt.", "startDate": "2024-04-01", "weeklyHours": 30.0, "vacationDays": 24, "hourlyRate": 15.0] as [String: Any]]
+        case "api/employers": return ["employers": [["id": "beispiel", "name": "Glanzwerk Landshut", "role": "worker", "active": true, "contactName": "Stefan Huber"] as [String: Any]]]
+        case "api/wages": return ["lines": [["month": "2026-11", "status": "ausgezahlt", "amount": 1240.5]]]
+        case "api/privacy": return ["isCompanyOwner": true]
+        case "api/auth/providers": return ["google": true]
+        default: return nil
+        }
+    }
+}
+#endif

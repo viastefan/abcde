@@ -4,6 +4,8 @@ import SwiftUI
 /// dann in drei Schritten, was die App kann. Einmal je Konto und Gerät.
 struct OnboardingView: View {
     @EnvironmentObject private var state: AppState
+    /// Nur für den Prüfstand: gleich auf dieser Seite beginnen.
+    var startPage = 0
     let onFinish: () -> Void
     @State private var page = 0
     @State private var importFrom: ImportSource?
@@ -60,6 +62,7 @@ struct OnboardingView: View {
         }
         .padding(.bottom, 2)
         .pageBackground()
+        .onAppear { if startPage > 0 { page = startPage } }
         .onChange(of: page) { _, _ in Haptics.select() }
         .sheet(item: $importFrom) { s in
             ImportFlow(start: s).environmentObject(state)
