@@ -622,14 +622,15 @@ struct ShiftCard: View {
 
             Button(action: onStart) {
                 HStack(spacing: 12) {
-                    if busy { ProgressView().tint(quiet ? Palette.keyGlyph : accent) } else {
+                    if busy { ProgressView().tint(quiet ? Palette.startGlyph : accent) } else {
                         Image(systemName: "play.fill").font(.mark(20, .bold))
                         Text(T("Schicht starten")).font(.pt(20, .heavy))
                     }
                 }
-                .foregroundStyle(quiet ? Palette.keyGlyph : accent)
+                // Die eine gefüllte Taste der Seite (Stefan, 26.12.2026, 06:36: „Schicht starten färben"): Graublau, weiße Schrift.
+                .foregroundStyle(quiet ? Palette.startGlyph : accent)
                 .frame(maxWidth: .infinity, minHeight: 62)
-                .background(quiet ? Palette.key : AnyShapeStyle(Color.white), in: Capsule())
+                .background(quiet ? Palette.action : Color.white, in: Capsule())
                 .shadow(color: .black.opacity(quiet ? 0 : 0.18), radius: 14, y: 8)
             }
             .buttonStyle(PressStyle())
@@ -683,9 +684,10 @@ struct ShiftCard: View {
                             Text(ShiftCard.span(end - start)).font(.pt(15, .semibold)).lineLimit(1).fixedSize()
                         }
                     }
-                    .foregroundStyle(Palette.link)
+                    // Schrift ganz im Markenton, Fläche leicht darin getönt (Stefan, 26.12.2026, 06:36).
+                    .foregroundStyle(Palette.send)
                     .padding(.horizontal, 14).frame(minHeight: 42)
-                    .background(Palette.link.opacity(0.10), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(Palette.send.opacity(0.14), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
             }
         }

@@ -42,11 +42,11 @@ enum Palette {
     /// Schrift auf Limette.
     static let limeInk = Color(hex: 0x0A132A)
     /// Karten und Blasen.
-    static let surface = Color(light: 0xFBF8F3, dark: 0x0C1731)
+    static let surface = Color(light: 0xFDFBF8, dark: 0x0C1731)
     /// Liegt auf einer Karte: gewählte Schiene, Kachel in der Karte.
     static let lift = Color(light: 0xFFFFFF, dark: 0x16223F)
     /// Ruhige Zweitfläche: Felder, Kapseln, Nebentasten.
-    static let fill = Color(light: 0xF4EEE3, dark: 0x121D3A)
+    static let fill = Color(light: 0xF9F6F0, dark: 0x121D3A)
     /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).
     static let ink = Color(light: 0x0A132A, dark: 0xF1F3F8)
     // Dezenteres, helleres Grau (Stefan, 15.12.2026).
@@ -55,7 +55,7 @@ enum Palette {
     /// Stundello-Blau; im Dunkeln die Kornblume, damit Text lesbar bleibt.
     static let primary = Color(light: 0x0A132A, dark: 0xF1F3F8)
     /// Kornblume als Fläche.
-    static let field = Color(light: 0xF6F1E8, dark: 0x101A33)
+    static let field = Color(light: 0xFAF7F2, dark: 0x101A33)
     /// Leise blaue Tönung (eigene Chat-Blase, gewählte Kapsel).
     static var fieldSoft: Color { Color(light: Accent.now.bubbleLight, dark: Accent.now.bubbleDark) }
     /// Die Farbe der App, wählbar in „Mehr" (Accent.swift): läuft, im Einsatz, erledigt.
@@ -83,7 +83,7 @@ enum Palette {
     /// Schicht ohne Objekt: fast schwarz statt orange (Stefan, 16.12.2026). Objekte behalten ihre eigene Farbe.
     static var noSite: Color { plain ? Color(light: 0x0A132A, dark: 0x16223F) : Color(hex: Accent.now.light) }
     /// „Keine Schicht geplant": hell weiß, dunkel dunkel.
-    static let quietCard = Color(light: 0xFBF8F3, dark: 0x0C1731)
+    static let quietCard = Color(light: 0xFDFBF8, dark: 0x0C1731)
     /// Große Karten mit weißer Schrift.
     static var hero: LinearGradient { Accent.now.gradient }
     /// Wartet, ungelesen: Blau. Gelb gibt es nur noch als Licht in den Fenstern der Objekte (Stefan, 16.12.2026).
@@ -91,9 +91,9 @@ enum Palette {
     /// Dezente Tönungen für Karten (15.12.2026, mehr Farbe): Kupfer-Creme für Schicht und Live,
     /// Sand-Gelb für Aufgaben, kühles Stein-Blau für Team und Plan, Salbei für Erledigtes.
     static var tintCopper: Color { Color(light: Accent.now.tintLight, dark: Accent.now.tintDark) }
-    static let tintSand = Color(light: 0xFBF8F3, dark: 0x0C1731)
-    static let tintStone = Color(light: 0xF4EEE3, dark: 0x101A33)
-    static let tintSage = Color(light: 0xF4EEE3, dark: 0x101A33)
+    static let tintSand = Color(light: 0xFDFBF8, dark: 0x0C1731)
+    static let tintStone = Color(light: 0xF9F6F0, dark: 0x101A33)
+    static let tintSage = Color(light: 0xF9F6F0, dark: 0x101A33)
     /// Löschen und Fehler.
     static let danger = Color(light: 0xC62020, dark: 0xF28B82)
     /// Start-Taste: hell Stundello-Blau (nie schwarz), dunkel hell.

@@ -19,7 +19,7 @@ html:not(#r01):not(#r02):not(#r03):not(#r04):not(#r05):not(#r06):not(#r07):not(#
 
   /* 3a. Flächen hinter den Mockups: eine ruhige, helle Fläche mit einem Hauch Blau oben. Das Punktraster bleibt. */
   &:not(.dark) .site-scope :is(.mu-himmel, .mu-wiese), &:not(.dark) .site-scope .storebar-bild {
-    background: radial-gradient(70% 60% at 50% 0%, rgb(93 122 152 / .10), rgb(93 122 152 / 0) 72%), #f6f4ef !important;
+    background: radial-gradient(70% 60% at 50% 0%, rgb(93 122 152 / .10), rgb(93 122 152 / 0) 72%), #faf9f6 !important;
   }
   &:not(.dark) .site-scope .bt-vis:not(.bt-tarife) { background-image: radial-gradient(70% 60% at 100% 0%, rgb(93 122 152 / .08), rgb(93 122 152 / 0) 70%) !important; }
   /* 3b. Seitengrund und Footer: das Leuchten bleibt nur als Ahnung. */

@@ -212,7 +212,7 @@
 .home-h { font-size: 28px; font-weight: var(--w-800); letter-spacing: -.035em; line-height: 1.05; }
 .home-qk .qk.qk { margin-top: 14px; }
 .home-qk .qk-t { color: var(--color-ink); }
-.dark .qk .qk-n { background: #f8f3eb; color: #070d1d; }
+.dark .qk .qk-n { background: #fbf8f4; color: #070d1d; }
 .home-qk .qk-i { width: 52px; height: 52px; }
 .home-qk .qk-i img { width: 48px; height: 48px; }
 
@@ -475,7 +475,7 @@ html:not(.dark) .dc-ended { background: color-mix(in srgb, var(--obj) 11%, #fff)
 .plan-card:active { transform: scale(.985); }
 .plan-card.is-free { background: rgb(0 0 0 / .045); color: var(--color-ink); }
 .dark .plan-card.is-free { background: rgb(255 255 255 / .07); }
-.plan-card.is-team { color: #0a132a; background: radial-gradient(120% 130% at 100% 0%, #f8f2e8 0%, rgb(248 242 232 / 0) 58%), linear-gradient(150deg, #5d7a98 0%, #5d7a98 100%); }
+.plan-card.is-team { color: #0a132a; background: radial-gradient(120% 130% at 100% 0%, #fbf8f2 0%, rgb(248 242 232 / 0) 58%), linear-gradient(150deg, #5d7a98 0%, #5d7a98 100%); }
 .plan-card.is-ultra { color: #fff; background: radial-gradient(120% 130% at 100% 0%, #0f4386 0%, rgb(15 67 134 / 0) 58%), linear-gradient(150deg, #0e4081 0%, #172d61 100%); }
 .plan-name { display: flex; width: 100%; align-items: center; gap: .28em; font-size: 17px; font-weight: var(--w-620); letter-spacing: -.02em; }
 .plan-name b { font-weight: var(--w-820); }
@@ -497,7 +497,7 @@ html.dark { --color-danger: #ff8378; }
 .sheet-dbody .sheet-title-up * { font-size: inherit !important; line-height: inherit !important; }
 
 /* Standort-Freigabe (15.12.2026): ruhige, klare Zustände statt Grau auf Grau. */
-.lv-status { background: #fbf8f3; }
+.lv-status { background: #fdfbf8; }
 .lv-status.is-live { background: color-mix(in srgb, var(--color-live) 13%, #fff); }
 .dark .lv-status { background: #070d1d; }
 .dark .lv-status.is-live { background: color-mix(in srgb, var(--color-live) 18%, #070d1d); }
@@ -538,7 +538,7 @@ html.dark { --color-danger: #ff8378; }
 /* Jetzt vor Ort */
 .tn { margin-top: 24px; }
 .tn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; margin-top: 12px; }
-.tn article { padding: 18px; border-radius: 32px; background: #fbf8f3; }
+.tn article { padding: 18px; border-radius: 32px; background: #fdfbf8; }
 .dark .tn article { background: #070d1d; }
 .tn header { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
 .tn header b { min-width: 0; font-size: 19px; font-weight: var(--w-770); letter-spacing: -.025em; }
@@ -546,7 +546,7 @@ html.dark { --color-danger: #ff8378; }
 .tn article > button b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16.5px; font-weight: var(--w-700); }
 .tn em { font-style: normal; font-size: 15px; font-weight: var(--w-600); color: var(--color-soft); font-variant-numeric: tabular-nums; }
 .tn-face { position: relative; flex: none; }
-.tn-face::after { content: ""; position: absolute; left: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: #0e4082; box-shadow: 0 0 0 2.5px #fbf8f3; }
+.tn-face::after { content: ""; position: absolute; left: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: #0e4082; box-shadow: 0 0 0 2.5px #fdfbf8; }
 .dark .tn-face::after { background: #405368; box-shadow: 0 0 0 2.5px #070d1d; }
 @media (prefers-reduced-motion: reduce) { .pcs-added, .pcs-added i { animation: none; } }
 

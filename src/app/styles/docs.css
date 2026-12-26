@@ -1,6 +1,6 @@
 /* docs — eigener Block (13.12.2026), wird aus globals.css importiert. */
 
-/* Lohnzettel, Verträge, Vorlagen (13.12.2026). Primär #091227, dunkel Cornflower #f4ece0. */
+/* Lohnzettel, Verträge, Vorlagen (13.12.2026). Primär #091227, dunkel Cornflower #f9f5ee. */
 .docs-link {
   display: inline-flex;
   align-items: center;
@@ -11,7 +11,7 @@
   transition: opacity 0.15s ease;
 }
 .docs-link:hover { opacity: 0.75; }
-.dark .docs-link { color: #f8f3eb; }
+.dark .docs-link { color: #fbf8f4; }
 
 .docs-notice {
   background-color: rgba(92, 121, 151, 0.2);
@@ -35,7 +35,7 @@
 .docs-ai-btn:active { opacity: 0.8; }
 .dark .docs-ai-btn {
   background-color: rgba(248, 243, 235, 0.18);
-  color: #f8f3eb;
+  color: #fbf8f4;
 }
 
 .docs-row {
@@ -64,7 +64,7 @@
 .agr em.is-now { padding: 8px 13px; border-radius: 99px; color: #fff; background: #48463f; }
 .agr em.is-good { color: #0e4081; }
 .dark .agr em.is-good { color: #5d7a98; }
-.agr-leaf { position: relative; display: flex; flex: none; width: 46px; height: 58px; align-items: flex-end; gap: 5px; padding: 0 7px 9px; border-radius: 10px; background: linear-gradient(#e0ded9, #e0ded9) 8px 12px / 24px 3px no-repeat, linear-gradient(#f3eadc, #f3eadc) 8px 20px / 30px 3px no-repeat, linear-gradient(#f3eadc, #f3eadc) 8px 28px / 20px 3px no-repeat, #fbf8f4; }
+.agr-leaf { position: relative; display: flex; flex: none; width: 46px; height: 58px; align-items: flex-end; gap: 5px; padding: 0 7px 9px; border-radius: 10px; background: linear-gradient(#e0ded9, #e0ded9) 8px 12px / 24px 3px no-repeat, linear-gradient(#f8f3ec, #f8f3ec) 8px 20px / 30px 3px no-repeat, linear-gradient(#f8f3ec, #f8f3ec) 8px 28px / 20px 3px no-repeat, #fdfbf9; }
 .agr-leaf i { flex: 1; height: 3px; border-radius: 3px; background: #cfcdc5; transition: background .3s; }
 .agr-leaf i.is-on { background: #48463f; }
 .agr-d { display: flex; flex-direction: column; gap: 16px; padding-bottom: 8px; }
@@ -73,7 +73,7 @@
 .agr-paper, .agr-change { padding: 14px 18px; border-radius: 22px; font-size: 15.5px; font-weight: var(--w-560); line-height: 1.42; color: var(--color-ink); background: var(--color-fill); }
 .agr-change { background: color-mix(in srgb, #48463f 12%, transparent); }
 .agr-sheet { padding: 30px 26px; border-radius: 24px; font-size: 15.5px; line-height: 1.55; color: #081023; background: #fff; box-shadow: 0 1px 0 rgb(0 0 0 / .04), 0 22px 50px -34px rgb(8 16 35 / .4); }
-.dark .agr-sheet { background: #fbf8f4; box-shadow: none; }
+.dark .agr-sheet { background: #fdfbf9; box-shadow: none; }
 .agr-sheet > p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .agr-sheet > p.is-head { margin-top: 6px; font-weight: var(--w-760); letter-spacing: -.015em; }
 .agr-sheet > p.is-new { margin: 0 -8px; padding: 1px 8px; border-radius: 8px; background: rgb(72 70 63 / .13); }
