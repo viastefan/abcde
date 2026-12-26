@@ -6,7 +6,7 @@ import { byokStatus, listApiTokens } from "@/lib/connectors";
 import { berlinDateStr } from "@/lib/planist";
 import { currentUser } from "@/lib/session";
 import { matchSite } from "@/lib/geo";
-import { locationApproved } from "@/lib/location-consent";
+import { liveAllowed } from "@/lib/location-consent";
 import { effectiveVisibility, visibleLocation } from "@/lib/location-visibility";
 import { getJson, listJson } from "@/lib/store";
 import type { LivePosition, ScheduleEntry, Shift, Task } from "@/lib/types";
@@ -163,7 +163,7 @@ export async function GET() {
         p.since = s.startAt;
         p.paused = s.status === "paused";
         let pos: LivePosition | null = null;
-        if (stored?.liveLocationOptIn && visibility !== "none" && (await locationApproved(company.id, p.email))) {
+        if (stored?.liveLocationOptIn && visibility !== "none" && (await liveAllowed(company.id, { email: p.email, role: stored?.role }))) {
           pos = await getJson<LivePosition>(`tmax/livepos/${encodeURIComponent(p.email.toLowerCase())}.json`).catch(() => null);
           if (pos && Date.now() - new Date(pos.at).getTime() > 5 * 60 * 1000) pos = null;
         }

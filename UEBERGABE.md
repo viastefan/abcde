@@ -23,6 +23,11 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Startseite: „Leistungen je Objekt“ steht jetzt als Kasten unter dem Vergleich (`lv-start` in seiten.css), Garantie in voller Breite, Abstände angeglichen.
 - Anmelden/Firma anlegen am Rechner: Foto quer oben, App-Vorschau (`LoginMotion.tsx`) auf eigener Fläche darunter, nichts mehr auf dem Foto (`seiten.css`).
 - iPhone „Heute": `SwipeNote.swift` (rechts gut, links Papierkorb), Logik in `NoteActions.swift`. Direkt freigeben geht nur mit `ref` an der Nachricht (`time`, `absence`, `swap`, neu vom Server) und bei Zeiten nur ohne Auffälligkeit; vier Sekunden „Rückgängig". Ältere Nachrichten ohne `ref` öffnen nur. OFFEN: Wischen auf Android und im Web.
+## 27.12.2026, 00:15: Live-Standort, Profilkarte mit Archiv, Team und Objekte (live, sw v492)
+- iPhone: Live-Standort mit Kamerafahrt, Verdienst am Schichtende, Team-Seite, Objektkarten, Gebäude zum Zusammenbauen, Karte zum Umdrehen.
+- Web: `/archiv`, `api/archiv`, `api/archiv/offen`, `lib/account-pdf.ts` (vorher in der Export-Route).
+- OFFEN: Profilkarte und Archiv-Taste in Web-App und Android; das drehbare Haus im Rundgang (`haus-modell`) ist noch die schlichte Fassung.
+
 ## 26.12.2026, 23:45: Weiß und Hellblau, Foto-Pflicht, Antworten (live, sw v489)
 - Neue Regeln stehen in AGENTS.md ganz unten („Weiß, Hellblau, ein Hauch Sand").
 - Fertig auf iPhone, Web und Android: Foto-Pflicht, Antworten auf Benachrichtigungen mit Wirkung, neue Kugel, Prioritäten in einer Farbe.

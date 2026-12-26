@@ -12,7 +12,7 @@ zusammen, was Stefan über viele Runden festgelegt hat.
   `NODE_OPTIONS=--max-old-space-size=3072 npm run build` grün, Screenshots
   (hell und dunkel, Handy 390 px und Desktop), kurzer deutscher Bericht.
 - Service-Worker-Version in `public/sw.js` (`schifta-vNNN`) je Auslieferung +1.
-- Push auf `main` geht live (www.stundello.de; das Vercel-Projekt heißt seit 22.12.2026 `stundello`, vorher `cleum`). Vorher
+- Push auf `main` geht NICHT automatisch live, siehe „Vercel“ am Ende (www.stundello.de; das Vercel-Projekt heißt seit 22.12.2026 `stundello`, vorher `cleum`). Vorher
   `git fetch origin main && git merge origin/main` — es arbeiten mehrere KIs.
 - Neue Dateien mit `git add -A` aufnehmen, sonst bricht der Deploy.
 - Nichts erfinden: keine Zahlen, Kunden, Logos, Bewertungen.
@@ -519,6 +519,22 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Team heute:** eine Zeile je Person (alle Schichten zusammen), rechts immer die Arbeitszeit, am Schluss „Lohnkosten heute". Kosten je Schicht nach dem Antippen. Die Überschrift führt ins Team.
 - **Foto-Pflicht:** `needsPhoto` an der Aufgabe, geprüft in `lib/task-photo.ts` und in den Apps (`photoMissing`). Ohne Foto nimmt der Server die Abgabe nicht an (409).
 - **Antworten:** jede Benachrichtigung mit `replyTo` lässt sich beantworten (iPhone `NoteReplySheet`, Web `NoteReply`, Android `NoteReply`), auf Wunsch mit Wirkung (`wumms`, `laut`, `sanft`, `konfetti`).
-- **3D-Figuren:** ein glatter Körper, wenige Öffnungen, helles Grau, Fenster hellblau, Türen sandfarben.
+- **3D-Figuren:** Gebäude und Marktstand ausführlich (`scripts/figuren/fein.html`), Schlüssel, Chat, Kalender und Aufgaben schlicht (`szene.html`). Weiß, Hellblau, Sand, kein Podest, kein Dunkelblau.
+- **Pfeile:** keine Pfeile am Ende von Zeilen und Karten (`RowArrow` ist leer). Nur Vor und Zurück bei Monaten und Wochen sowie Auf- und Zuklappen behalten ihre Spitze.
+- **Live-Standort:** bei jedem Schichtstart gefragt (`LiveShare`), nie von selbst an, nur während der Schicht, bei offener App, nicht in der Pause und erst nach Freigabe der Leitung.
+- **Schichtende:** steht der Stundenlohn fest, zählt der Bruttoverdienst hoch. Der Haken wird weiß geprägt (`SealMark`).
+- **Team-Seite:** jeder Mensch einmal, erst wer arbeitet. Gruppen stehen nur im Chat.
+- **Neues Objekt:** `BuildHouse` setzt das passende Gebäude aus Teilen zusammen, sobald die Art erkannt ist.
+- **Objektkarten:** alle gleich hoch (156), Straße und Ort untereinander, darunter mit Luft wer da ist und was offen ist.
+- **Ultra ist himmelblau:** `TarifTag` und `SkyLight`, im Web `.is-ultra`. Kein Dunkelblau mehr.
+- **Profilkarte (`IdentityCard`) und Archiv:** Kontonummer je Konto, Abrufcode nur nach Einschalten, nie gespeichert, sondern gerechnet (`lib/archiv.ts`). `/archiv` öffnet nur das eigene
+  Konto, nie Daten des Teams. PDFs werden beim Abruf frisch gebaut. Mit dem Konto verschwindet auch der Zugang.
 - **Kopfzeile:** Bild und Plus werden über `HeadPin` an fester Stelle gehalten, damit sie beim Wechseln nicht springen.
 - **Kein Text abgeschnitten:** Titel in Listen höchstens zwei Zeilen; Objektnamen bleiben einzeilig.
+
+## Vercel: nichts geht automatisch live (Stefan, 27.12.2026, Kosten)
+
+- Ein Push löst **keinen** Build aus (`git.deploymentEnabled: false` in `vercel.json`). Diese Zeile nie ändern und nichts anderes einbauen, das Builds startet.
+- Weiter normal committen und auf `main` pushen, App und Web. Web-Änderungen sammeln sich dort.
+- Live nur, wenn Stefan ausdrücklich „live“ sagt: einmal `bash scripts/live.sh`. Das macht genau einen Build. Reine App-Änderungen (iOS, Android, Desktop) brauchen das nie.
+- Ältere Sätze wie „Push auf main geht live“ gelten nicht mehr.

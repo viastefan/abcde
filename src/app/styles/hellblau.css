@@ -14,7 +14,7 @@ html {
 html.dark {
   --haupt: #4b93e2; --haupt-text: #8cc3fb;
   --himmel: radial-gradient(90% 110% at 100% 0%, #24548a 0%, rgb(36 84 138 / 0) 66%), radial-gradient(60% 60% at 100% 100%, rgb(214 188 138 / .16), transparent 66%), linear-gradient(120deg, #0f1c2e, #13263f);
-  --himmel-tief: radial-gradient(100% 110% at 100% 0%, #2f69a8 0%, rgb(47 105 168 / 0) 66%), radial-gradient(60% 60% at 100% 100%, rgb(214 188 138 / .18), transparent 66%), linear-gradient(130deg, #14283f, #183350);
+  --himmel-tief: radial-gradient(100% 110% at 100% 0%, #378ce7 0%, rgb(55 140 231 / 0) 66%), radial-gradient(60% 60% at 100% 100%, rgb(214 188 138 / .18), transparent 66%), linear-gradient(130deg, #14283f, #153456);
 }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) {
   /* ── Tasten: die Haupttaste hat oben eine feine Lichtkante, sonst nichts ── */
@@ -103,7 +103,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .site-scope main .px-hero { background: var(--bahn) right -120px bottom -160px / auto 150% no-repeat, var(--voll) !important; }
   & .site-scope main .px-k.ist-team { background: var(--licht) right top / auto 100% no-repeat, var(--voll) !important; }
   & .site-scope main .px-k.ist-ultra { background: radial-gradient(90% 60% at 100% 0%, #8fc8fe 0%, rgb(143 200 254 / 0) 70%), radial-gradient(80% 34% at 100% 100%, #f4e8d0 0%, rgb(244 232 208 / 0) 74%), linear-gradient(180deg, #c3defc, #e4f1fe 60%) !important; }
-  &.dark .site-scope main .px-k.ist-ultra { background: radial-gradient(90% 60% at 100% 0%, #2f69a8 0%, rgb(47 105 168 / 0) 70%), linear-gradient(180deg, #183350, #13263f 60%) !important; }
+  &.dark .site-scope main .px-k.ist-ultra { background: radial-gradient(90% 60% at 100% 0%, #378ce7 0%, rgb(55 140 231 / 0) 70%), linear-gradient(180deg, #153456, #13263f 60%) !important; }
   & .site-scope main .px-b.px-b1 { background: var(--bahn) right bottom / auto 170% no-repeat, rgb(255 255 255 / .14) !important; }
   & .site-scope main .ps-g1 { background: var(--himmel) !important; } & .site-scope main .ps-g2 { background: var(--welle-b) bottom / cover no-repeat, var(--himmel) !important; } & .site-scope main .ps-g3 { background: var(--fliese-b) right top / cover no-repeat, var(--himmel) !important; }
   & .site-scope main .pz-k.ist-chef { background: var(--fliese) right top / cover no-repeat, var(--voll) !important; }

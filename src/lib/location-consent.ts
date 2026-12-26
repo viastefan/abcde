@@ -52,6 +52,14 @@ export async function saveConsent(consent: LocationConsent): Promise<LocationCon
 }
 
 /** Darf für diese Person in dieser Firma Live-Standort laufen? */
+/**
+ * Darf der Live-Standort dieser Person geteilt werden? Wer selbst die Leitung ist, gibt sich nicht noch einmal frei (Stefan, 27.12.2026, 00:08:
+ * „Was soll das ‚Wartet auf Freigabe' hier?"). Die eigene Zustimmung bei jedem Schichtstart bleibt für alle nötig.
+ */
+export async function liveAllowed(companyId: string | null, person: { email: string; role?: string }): Promise<boolean> {
+  return person.role === "lead" || locationApproved(companyId, person.email);
+}
+
 export async function locationApproved(companyId: string | null, email: string): Promise<boolean> {
   if (!companyId) return true; // Solo = eigener Admin, nur Opt-in zählt.
   const consent = await getConsent(companyId, email);

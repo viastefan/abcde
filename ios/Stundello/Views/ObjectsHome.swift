@@ -462,11 +462,12 @@ struct ShiftMapPreview: View {
     /// „Live" als Glas oben links. Ein Tipp schaltet den Standort wieder aus.
     private var liveKey: some View {
         Menu {
+            if !live.approved { Text(T("Deine Leitung muss den Live-Standort einmal freigeben. Sie hat schon Bescheid bekommen.")) }
             Button(role: .destructive) { LiveShare.shared.decline(state) } label: { Label(T("Live-Standort ausschalten"), systemImage: "location.slash") }
         } label: {
             HStack(spacing: 7) {
                 LiveDot(size: 8)
-                Text(live.approved ? T("Live") : T("Wartet auf Freigabe")).font(.pt(14, .semibold)).foregroundStyle(Palette.ink)
+                Text(live.approved ? T("Live") : T("Nur für dich sichtbar")).font(.pt(14, .semibold)).foregroundStyle(Palette.ink)
             }
             .padding(.horizontal, 12).frame(height: 34)
             .modifier(GlassSurface(shape: Capsule()))
