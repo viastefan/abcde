@@ -1133,9 +1133,9 @@ struct GlassTopEdge: View {
                         // Schrift selbst (`headHalo`), nicht durch eine Farbfläche über dem Inhalt.
                         LinearGradient(stops: [
                             .init(color: Palette.paper.opacity(0.66), location: 0),
-                            .init(color: Palette.paper.opacity(0.56), location: 0.42),
-                            .init(color: Palette.paper.opacity(0.34), location: 0.66),
-                            .init(color: Palette.paper.opacity(0.12), location: 0.86),
+                            .init(color: Palette.paper.opacity(0.72), location: 0.42),
+                            .init(color: Palette.paper.opacity(0.64), location: 0.7),
+                            .init(color: Palette.paper.opacity(0.22), location: 0.88),
                             .init(color: Palette.paper.opacity(0), location: 1),
                         ], startPoint: .top, endPoint: .bottom)
                         .opacity(on ? 1 : 0)

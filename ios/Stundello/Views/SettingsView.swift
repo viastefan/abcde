@@ -638,29 +638,32 @@ struct MarketTeaser: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var on = false
     var body: some View {
-        // Der Stand wächst aus dem Boden der Karte heraus und läuft über den Rand, statt klein daneben zu stehen; der Grund glänzt wie
+        // Der Stand steht groß in der Karte, der Grund glänzt wie
         // geputzte Fliesen, wie die Profil- und die Team-Karte (Stefan, 26.12.2026, 12:34).
         VStack(alignment: .leading, spacing: 4) {
             Text(title ?? T("Marktplatz")).font(.pt(22, .heavy)).tracking(-0.4).lineLimit(title == nil ? 1 : 2).fixedSize(horizontal: false, vertical: true)
             Text(text ?? (lead ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen.")))
                 .font(.pt(15, .medium)).opacity(0.86).fixedSize(horizontal: false, vertical: true)
-            Text(key ?? (lead ? T("Auftrag einstellen") : T("Aufträge ansehen"))).font(.pt(15, .semibold)).foregroundStyle(Palette.startGlyph).lineLimit(1)
-                .padding(.horizontal, 16).frame(height: 38).background(Palette.calm, in: Capsule()).padding(.top, 12)
+            // In „Mehr" ohne Taste: die ganze Karte öffnet den Marktplatz (Stefan, 27.12.2026, 00:54).
+            if let key {
+                Text(key).font(.pt(15, .semibold)).foregroundStyle(Palette.startGlyph).lineLimit(1)
+                    .padding(.horizontal, 16).frame(height: 38).background(Palette.calm, in: Capsule()).padding(.top, 12)
+            }
         }
         .foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
-        .padding(.leading, 20).padding(.vertical, 22).padding(.trailing, 176)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, 20).padding(.vertical, 22).padding(.trailing, 188)
+        .frame(maxWidth: .infinity, minHeight: 184, alignment: .leading)
         .background {
             ZStack(alignment: .bottomTrailing) {
                 SunkGround(tone: PageTone.keys)
                 // Die Farben der App: Hellblau, unten ein Hauch Sand (Stefan, 26.12.2026, 23:04: „unser neuer Theme").
                 LinearGradient(stops: [.init(color: Palette.calm.opacity(0), location: 0.25), .init(color: Palette.calm.opacity(on ? 0.26 : 0.18), location: 1)], startPoint: .leading, endPoint: .topTrailing)
                 RadialGradient(colors: [Color(hex: 0xEBD3A2).opacity(on ? 0.5 : 0.34), Color(hex: 0xEBD3A2).opacity(0)], center: UnitPoint(x: 0.9, y: 1.05), startRadius: 0, endRadius: 170)
+                // Groß und rechts wie unten von der Karte angeschnitten, nichts ragt mehr heraus (Stefan, 27.12.2026, 00:54).
+                Image("figur-markt").resizable().scaledToFit().frame(width: 256).offset(x: 62, y: on ? 41 : 44).accessibilityHidden(true)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-        // Der Stand steht nicht in der Karte, er tritt oben und rechts aus ihr heraus (Stefan, 26.12.2026, 23:45).
-        .overlay(alignment: .bottomTrailing) { Image("figur-markt").resizable().scaledToFit().frame(width: 206).offset(x: 11, y: on ? -10 : -7).allowsHitTesting(false).accessibilityHidden(true) }
         .contentShape(Rectangle())
         .onAppear { guard !still else { return }; withAnimation(.easeInOut(duration: 5).repeatForever(autoreverses: true)) { on = true } }
         .accessibilityElement(children: .combine)
