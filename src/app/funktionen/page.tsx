@@ -41,7 +41,7 @@ const groups: Group[] = [
     title: "Start & Zeiten",
     intro: "Ein Klick am Einsatzort — Zeit und Standort sind erfasst, der Rest läuft von selbst.",
     screen: {
-      img: "/screens/pause.png",
+      img: "/screens/pause.png?v=7",
       alt: "Stundello Arbeitsuhr mit laufender Pause",
       title: "Arbeitsuhr mit Pausen",
       text: "Ein Klick startet, ein Klick pausiert — die Pause steht als eigene Zeile im Stundenzettel.",
@@ -69,7 +69,7 @@ const groups: Group[] = [
     title: "Pläne & Putzpläne",
     intro: "Einmal anlegen, was wann wo zu tun ist — die Einsätze entstehen von selbst.",
     screen: {
-      img: "/screens/kalender.png",
+      img: "/screens/kalender.png?v=7",
       alt: "Stundello Monats-Kalender mit Team-Planung",
       title: "Putzpläne & Monats-Kalender",
       text: "Wiederkehrende Pläne je Objekt erzeugen die Einsätze von selbst — der Monat auf einen Blick.",
@@ -142,7 +142,7 @@ const groups: Group[] = [
     title: "Team & Chat",
     intro: "Firma anlegen, Team einladen, kurze Wege — alles in derselben App.",
     screen: {
-      img: "/screens/chat.png",
+      img: "/screens/chat.png?v=7",
       alt: "Stundello Team-Chat",
       title: "Team-Chat",
       text: "Kurze Wege im Team — Nachrichten dort, wo auch die Einsätze stehen.",
@@ -310,7 +310,7 @@ export default function FunktionenPage() {
         <div className="fnx-spiel">
           <div className="fnx-spiel-bild">
             <i className="mu mu-sand" aria-hidden />
-            <Iphone src="/screens/fortschritt.png" alt="Stundello Fortschritt: Level, Coins, Pokale und Prämien" />
+            <Iphone src="/screens/fortschritt.png?v=7" alt="Stundello Fortschritt: Level, Coins, Pokale und Prämien" />
           </div>
           <div className="sbn-k3 fnx-k2">
             {[

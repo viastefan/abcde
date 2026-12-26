@@ -84,8 +84,8 @@ export default function AblaufPage() {
                 </div>
                 <div className="abl-bild" aria-hidden>
                   <i className={`mu mu-${["himmel", "wiese", "sand"][i]}`} />
-                  {i === 0 && <Iphone src="/media/handy/heute.webp" />}
-                  {i === 1 && <Iphone src="/media/handy/aufgaben.webp" />}
+                  {i === 0 && <Iphone src="/media/handy/heute.webp?v=7" />}
+                  {i === 1 && <Iphone src="/media/handy/aufgaben.webp?v=7" />}
                   {i === 2 && (
                     <div className="abl-doc">
                       <b>Stundenzettel</b>

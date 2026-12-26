@@ -58,7 +58,7 @@ export default function FunktionenShow() {
         onTouchEnd={(e) => { const a = tipp.current, p = e.changedTouches[0]; tipp.current = null; if (!a) return; const dx = p.clientX - a.x, dy = p.clientY - a.y; if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) geh(dx < 0 ? 1 : -1); }}>
         {ITEMS.map((x, i) => (
           <picture key={x.id} className={i === at ? "is-on" : ""} aria-hidden={i !== at}>
-            <source media="(max-width: 760px)" srcSet={`/media/funktionen/${x.id}-h.jpg?v=6`} />
+            <source media="(max-width: 760px)" srcSet={`/media/funktionen/${x.id}-h.jpg?v=7`} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/media/funktionen/${x.id}.jpg?v=6`} alt={t(`site.fs.${x.id}.p`)} loading={i < 2 ? "eager" : "lazy"} />
           </picture>

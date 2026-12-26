@@ -10,15 +10,15 @@ import { getServerT } from "@/lib/i18n/server";
 const VORTEILE = [
   {
     k: "site.vorteile.1",
-    img: "/screens/admin-heute.png",
+    img: "/screens/admin-heute.png?v=7",
   },
   {
     k: "site.vorteile.2",
-    img: "/screens/heute.png",
+    img: "/screens/heute.png?v=7",
   },
   {
     k: "site.vorteile.3",
-    img: "/screens/aufgaben.png",
+    img: "/screens/aufgaben.png?v=7",
   },
 ];
 

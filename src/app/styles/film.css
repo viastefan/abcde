@@ -231,3 +231,5 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 @keyframes kt-sucht { 0% { opacity: 1; transform: translateY(0); } 40% { transform: translateY(calc(200% + 8px)); } 100% { opacity: 1; transform: translateY(calc(100% + 4px)); } }
 @keyframes kt-waechst { to { transform: none; } }
 @keyframes kt-strich { to { stroke-dashoffset: 0; } }
+/* Tarif-Schild in der Web-App: dunkel lesbar (Stefan, 26.12.2026) */
+html.dark:not(#_):not(#__):not(#___) :is(.sb-tarif, .tarif-tag):is(.is-ultra, .is-team) { color: #cfe0f5 !important; background: rgb(63 111 174 / .42) !important; }
