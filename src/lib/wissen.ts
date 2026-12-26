@@ -158,6 +158,19 @@ export type Article = { slug: string; title: string; text: string; img: string; 
 
 export const ARTICLES: Article[] = [
   {
+    slug: "einladung-mit-code", title: "Einladung mit Code: Das Konto entsteht in einem Schritt", text: "In der Einladungs-Mail steht jetzt ein 6-stelliger Code. Name und Code eingeben, und die neue Person ist im Team. Eine zweite Mail braucht es dafür nicht mehr.", img: "/screens/heute.png", tag: "Neu in Stundello", date: "26. Dezember 2026", iso: "2026-12-26",
+    body: [
+      { p: "Eine neue Kollegin fängt an, und sie soll ihre Schichten am ersten Tag in der App sehen. Bisher lief das so: Einladung öffnen, mit der E-Mail-Adresse anmelden, auf eine zweite Mail mit dem Anmelde-Code warten. Genau an dieser Stelle blieben manche hängen. Jetzt steht der Code gleich in der Einladung." },
+      { h: "So läuft es für die eingeladene Person", list: ["In der Mail steht ein 6-stelliger Code. Ein Klick auf „Einladung annehmen“ öffnet die Seite, der Code ist dort schon eingetragen.", "Den eigenen Namen eingeben und auf „Konto anlegen und beitreten“ klicken.", "Das Konto ist angelegt, die Person ist im Team und gleich angemeldet. Ein Passwort braucht sie nicht."] },
+      { h: "Was sich für dich als Leitung ändert", p: "Am Einladen ändert sich nichts. Du gibst wie bisher die E-Mail-Adresse ein und wählst die Rolle. Den Code selbst siehst du nie, er steht nur in der Mail an die eingeladene Adresse. Nimmt die Person an, bekommst du den Hinweis „Neues Mitglied in deiner Firma“. Mit „Erneut senden“ geht eine neue Mail mit einem neuen Code raus, der alte gilt dann nicht mehr. Ein Link, den du selbst weitergibst, zum Beispiel in WhatsApp, hat keinen Code. Dort meldet sich die Person weiter mit ihrer E-Mail-Adresse an." },
+      { h: "Wie der Code geschützt ist", list: ["Der Code gehört zu genau einer Einladung und zu der Adresse, an die sie ging. Ohne den Einladungs-Link gilt er nicht.", "Stundello speichert den Code nicht im Klartext und gibt ihn an keiner Stelle wieder aus.", "Je Code sind höchstens sechs Eingaben möglich, je Adresse höchstens zwölf am Tag.", "Der Code gilt so lange wie die Einladung: 14 Tage, bei einer Admin-Einladung 7 Tage. Er lässt sich nur einmal einlösen."] },
+      { h: "Wenn es zur Adresse schon ein Konto gibt", p: "Der Code aus der Einladung legt nur neue Konten an. Gibt es zur Adresse schon ein Konto, meldet er dort niemanden an. Stattdessen geht ein normaler Anmelde-Code raus, der 5 Minuten gilt. Erst damit tritt die Person bei. So öffnet ein Code, der tagelang im Postfach liegt, kein bestehendes Konto." },
+      { h: "Wenn der Code nicht zur Hand ist", p: "Unter dem Feld steht „Kein Code zur Hand? Code per Mail“. Darüber meldet sich die Person mit ihrer E-Mail-Adresse an, so wie bisher. Wurde der Code zu oft falsch eingegeben, gilt er nicht mehr. Dann hilft derselbe Weg, oder du sendest die Einladung erneut." },
+      { p: "In Stundello lädst du dein Team per E-Mail oder per Link ein. Nach dem Beitritt sehen die Putzfeen ihre Schichten und Aufgaben in der App und starten ihre Schicht am Objekt." },
+      { link: { label: "Hilfe: Mit Code beitreten", url: "https://www.stundello.de/docs/mit-code-beitreten" } },
+    ],
+  },
+  {
     slug: "minijob-grenze-2027", title: "Minijob 2027: Die Grenze steigt auf 633 Euro", text: "Ab dem 1. Januar 2027 steigt der gesetzliche Mindestlohn und mit ihm die Verdienstgrenze im Minijob. Was das für Stunden, Verträge und Vertretungen heißt.", img: "/photos/boden-reinigung-1.jpg", tag: "Lohn", date: "25. Dezember 2026", iso: "2026-12-25", countries: ["DE"],
     body: [
       { p: "In vielen Reinigungsfirmen arbeitet ein Teil des Teams im Minijob. Zum Jahreswechsel ändern sich dafür zwei Zahlen: Der gesetzliche Mindestlohn steigt am 1. Januar 2027 von 13,90 € auf 14,60 €. Die Verdienstgrenze im Minijob steigt von 603 € auf 633 € im Monat. Aufs Jahr gerechnet sind das 7.596 €." },
