@@ -35,9 +35,10 @@ end = time.time() + 60
 texts = []
 while ok and time.time() < end:
     texts = [t for t, *_ in seen() if t]
-    if any("Demo Reinigung" in t for t in texts):
+    # Der Firmenname steht nicht mehr auf „Heute": echte Daten erkennt man an den Objekten der Demo.
+    if any(w in t for t in texts for w in ("Demo Reinigung", "Büro am Stadtpark", "Praxis Dr. Sommer", "Kita Sonnenhof")):
         print("Läuft:", texts[:14])
         sys.exit(0)
     time.sleep(2)
-print("Zeigt keine Daten:", texts[:20])
+print("::error::Verkleinerte Fassung zeigt keine Daten:", texts[:20])
 sys.exit(1)

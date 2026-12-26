@@ -600,7 +600,7 @@ private struct NeedSheet: View {
     @State private var failed = false
 
     var body: some View {
-        ScrollView {
+        FootScroll {
             VStack(alignment: .leading, spacing: 24) {
                 Text(T("Wer wird wo gebraucht?")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -634,6 +634,7 @@ private struct NeedSheet: View {
                 .font(Typo.strong).foregroundStyle(Palette.ink).tint(Palette.switchOn)
                 .padding(.horizontal, 18).cardGround(30).environment(\.onCard, true)
                 if failed { Text(T("Prüfe Tage und Zeiten. Die Endzeit muss nach dem Anfang liegen.")).font(Typo.small).foregroundStyle(Palette.danger) }
+                Spacer(minLength: 0)
                 PrimaryButton(title: T("Anlegen"), isLoading: busy, isEnabled: !site.isEmpty && !days.isEmpty) { save() }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 30)
@@ -664,7 +665,7 @@ private struct PlanRulesSheet: View {
     @State private var busy = false
 
     var body: some View {
-        ScrollView {
+        FootScroll {
             VStack(alignment: .leading, spacing: 22) {
                 Text(T("Regeln für die Planung")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
                 VStack(spacing: 0) {
@@ -680,6 +681,7 @@ private struct PlanRulesSheet: View {
                 }
                 .tint(Palette.switchOn).padding(.horizontal, 18).cardGround(30).environment(\.onCard, true)
                 .opacity(ready ? 1 : 0.4).disabled(!ready)
+                Spacer(minLength: 0)
                 PrimaryButton(title: T("Speichern"), isLoading: busy, isEnabled: ready) { save() }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 30)

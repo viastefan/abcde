@@ -692,6 +692,8 @@ struct AppNotification: Decodable, Identifiable, Equatable {
     var plan: NotificationPlan?
     /// Anhänge einer Chat-Nachricht für die Vorschau.
     var files: LossyList<ChatFileInfo>?
+    /// „dringend" oder „wichtig".
+    var level: String?
 
     var isUnread: Bool { readAt == nil }
 }

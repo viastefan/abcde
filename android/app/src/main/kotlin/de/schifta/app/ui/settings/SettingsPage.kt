@@ -136,7 +136,8 @@ fun SettingsPage(
         val plan = when (firm?.company?.meinTarif) { "ultra" -> "Ultra"; "team" -> "Plus"; else -> null }
         ProfileHero(
             name = me.name.ifBlank { me.email }, photo = me.avatarUrl,
-            role = listOfNotNull(stringResource(if (me.isClient) R.string.role_client else if (me.isLead) R.string.role_lead else R.string.role_worker), profile.company?.name?.takeIf { it.isNotBlank() }).joinToString(", "),
+            role = stringResource(if (me.isClient) R.string.role_client else if (me.isLead) R.string.role_lead else R.string.role_worker),
+            company = profile.company?.name?.takeIf { it.isNotBlank() },
             email = me.email,
             note = if (demo) stringResource(R.string.demo_badge) else null,
             plan = plan?.takeIf { !me.isClient }?.let { if (firm?.company?.tarifVon == "firma") stringResource(R.string.plan_via_company, it) else it },
@@ -449,7 +450,7 @@ private fun BrandDots() = Row(Modifier.padding(end = 4.dp), horizontalArrangemen
 
 /** Kopf von „Mehr" wie auf dem iPhone: geputzte Fliesen im Markenverlauf mit Bild, Name, Rolle und Adresse, darunter „Meine Karte". */
 @Composable
-private fun ProfileHero(name: String, photo: String?, role: String, email: String, note: String?, plan: String?, onCard: () -> Unit) {
+private fun ProfileHero(name: String, photo: String?, role: String, company: String?, email: String, note: String?, plan: String?, onCard: () -> Unit) {
     Box(Modifier.fillMaxWidth().clip(CardShape)) { TileGlow(Modifier.matchParentSize()); Column(Modifier.fillMaxWidth().padding(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Avatar(name, size = 58.dp, photo = photo)
@@ -457,7 +458,9 @@ private fun ProfileHero(name: String, photo: String?, role: String, email: Strin
             Column(Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.headlineSmall, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 // Der Tarif steht ruhig in derselben Zeile, ohne Marke (Stefan, 26.12.2026, 13:33).
-                Text(listOfNotNull(role, plan).joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(listOfNotNull(role, plan).joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // Die Firma in eigener Zeile wie auf dem iPhone: in einer Zeile war hinten alles abgeschnitten.
+                if (company != null) Text(company, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.72f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         VSpace(14.dp)

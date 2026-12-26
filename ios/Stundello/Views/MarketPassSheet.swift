@@ -49,7 +49,7 @@ struct MarketPassSheet: View {
     }
 
     var body: some View {
-        ScrollView {
+        FootScroll {
             VStack(alignment: .leading, spacing: 10) {
                 Text(pass?.ok == true ? T("Deine Angaben") : T("Einmal freischalten")).sheetTitle()
                 Text(demo ? T("Beispieldaten. Trag hier nichts Echtes ein.") : T("Ansehen kannst du alles. Zum Annehmen brauchen wir einmal diese Angaben.")).font(Typo.body).foregroundStyle(Palette.soft)
@@ -64,6 +64,7 @@ struct MarketPassSheet: View {
                     .buttonStyle(PressStyle()).accessibilityAddTraits(agreed.contains(k) ? .isSelected : [])
                 }
                 if let e = problem ?? model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
+                Spacer(minLength: 0)
                 BigButton(title: T("Freischalten"), busy: model.busy, go: save).disabled(agreed.count < Self.points.count).padding(.top, 8)
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 28).padding(.bottom, 40)

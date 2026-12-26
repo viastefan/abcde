@@ -460,7 +460,8 @@ struct SitesView: View {
                         }
                         Spacer(minLength: 0)
                         if open > 0 {
-                            Text("\(open)").monospacedDigit().foregroundStyle(Palette.startGlyph).padding(.horizontal, 7).frame(minWidth: 24, minHeight: 24).background(Palette.action, in: Capsule())
+                            // Eine blaue Zahl allein sagte nicht, was gemeint ist (Stefan, 26.12.2026, 17:11).
+                            Text(open == 1 ? T("1 Aufgabe") : T("%d Aufgaben", open)).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
                                 .accessibilityLabel(open == 1 ? T("1 offene Aufgabe") : T("%@ offene Aufgaben", "\(open)"))
                         }
                     }

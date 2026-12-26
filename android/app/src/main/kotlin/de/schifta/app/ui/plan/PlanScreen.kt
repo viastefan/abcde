@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -57,6 +57,16 @@ import de.schifta.app.ui.home.PlanCard
 import de.schifta.app.ui.home.appLocale
 import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.theme.cardGround
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.schifta.app.core.ScheduleEntry
+import de.schifta.app.core.TeamPlanMember
+import de.schifta.app.ui.components.Avatar
+import de.schifta.app.ui.theme.painterResource
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -69,15 +79,16 @@ private enum class Look(val label: Int) { LIST(R.string.plan_list), WEEK(R.strin
 /**
  * Plan: meine Einsätze (GET /api/schedule). Ein einziger Kopf wie auf dem iPhone (Stefan, 26.12.2026, 12:10): der Monat ist
  * zugleich das Menü für Liste, Woche und Monat, statt zweier Umschalter darunter. Unter Woche und Monat steht der gewählte Tag.
+ * Die Leitung sieht das ganze Team (26.12.2026, 17:00, wie auf dem iPhone): Gesichter je Tag, nach einer Person gefiltert die Uhrzeiten.
  */
 @Composable
-fun PlanScreen(vm: MainViewModel, plus: (@Composable () -> Unit)? = null) {
+fun PlanScreen(vm: MainViewModel, isLead: Boolean = false, plus: (@Composable () -> Unit)? = null) {
     val locale = appLocale()
     val today = Fmt.today()
     val todayKey = Fmt.dayKey(today)
     val todayWord = stringResource(R.string.today)
     val tomorrowWord = stringResource(R.string.tomorrow)
-    var look by rememberSaveable { mutableStateOf(Look.LIST) }
+    var look by rememberSaveable { mutableStateOf(if (isLead) Look.MONTH else Look.LIST) }
     var picked by rememberSaveable { mutableStateOf(todayKey) }
     val day = Fmt.parseDay(picked) ?: today
     val heading: (LocalDate) -> String = { d ->
@@ -88,10 +99,29 @@ fun PlanScreen(vm: MainViewModel, plus: (@Composable () -> Unit)? = null) {
         }
     }
 
-    ResourceList(vm.schedule, title = null) { all ->
+    var who by rememberSaveable { mutableStateOf<String?>(null) }
+    var team by remember { mutableStateOf<List<TeamPlanMember>>(emptyList()) }
+    val overview by vm.overview.data.collectAsStateWithLifecycle()
+    val own by vm.schedule.data.collectAsStateWithLifecycle()
+    val from = if (look == Look.LIST) today else day.withDayOfMonth(1).minusDays(7)
+    if (isLead) LaunchedEffect(from, own) { vm.teamPlan(Fmt.dayKey(from), Fmt.dayKey(from.plusDays(if (look == Look.LIST) 60 else 50)))?.let { team = it } }
+    val photos = overview?.members.orEmpty().associate { it.email.lowercase() to it.avatarUrl }
+    val shownTeam = if (who == null) team else team.filter { it.email.equals(who, ignoreCase = true) }
+
+    ResourceList(vm.schedule, title = null) { mine ->
+        // Einsatz und Person; bei der Mitarbeit nur der eigene Plan, ohne Namen.
+        val rows: List<Pair<ScheduleEntry, TeamPlanMember?>> = if (team.isEmpty()) mine.map { it to null } else shownTeam.flatMap { m -> m.entries.map { it to m } }
+        val all = rows.map { it.first }
+        val single = team.isEmpty() || who != null
+        val marks = HashMap<String, DayMark>()
+        shownTeam.forEach { m -> m.shifts.forEach { s -> if (s.status == "done" && s.date != null) marks[s.date] = DayMark(done = true) } }
+        rows.groupBy { it.first.date }.forEach { (key, list) ->
+            marks[key] = if (single) DayMark(time = list.minOf { it.first.startTime }) else DayMark(faces = list.mapNotNull { it.second }.distinctBy { it.email }.take(3).map { it.name.ifBlank { it.email } to photos[it.email.lowercase()] })
+        }
         item(key = "head") {
             Head(Fmt.month(if (look == Look.LIST) today else day, locale), look, onLook = { look = it }, onToday = if (look != Look.LIST && day != today) ({ picked = todayKey }) else null, plus = plus)
         }
+        if (team.size > 1) item(key = "who") { People(team, photos, who) { who = it } }
         if (look == Look.LIST) {
             val upcoming = all.filter { it.date >= todayKey }.sortedWith(compareBy({ it.date }, { it.startTime }))
             if (upcoming.isEmpty()) {
@@ -101,16 +131,21 @@ fun PlanScreen(vm: MainViewModel, plus: (@Composable () -> Unit)? = null) {
             }
             upcoming.groupBy { it.date }.forEach { (key, entries) ->
                 item(key = "h-$key") { SectionTitle(Fmt.parseDay(key)?.let(heading) ?: key, Modifier.padding(top = 12.dp, bottom = 2.dp)) }
-                items(entries.size, key = { "p-" + entries[it].id + "-" + it }) { i -> PlanCard(entries[i]) }
-            }
-        } else {
-            val busy = all.mapTo(HashSet()) { it.date }
-            item(key = "grid-$look") {
-                Box(Modifier.fillMaxWidth().cardGround(RoundedCornerShape(26.dp)).padding(vertical = 12.dp)) {
-                    if (look == Look.WEEK) Weeks(day, today, busy, locale) { picked = Fmt.dayKey(it) } else Months(day, today, busy, locale) { picked = Fmt.dayKey(it) }
+                items(entries.size, key = { "p-" + key + entries[it].id + "-" + it }) { i ->
+                    val m = if (who == null) rows.firstOrNull { it.first === entries[i] }?.second else null
+                    PlanCard(entries[i], who = m?.name, photo = m?.let { photos[it.email.lowercase()] })
                 }
             }
-            val here = all.filter { it.date == picked }.sortedBy { it.startTime }
+        } else {
+            item(key = "grid-$look") {
+                Box(Modifier.fillMaxWidth().cardGround(RoundedCornerShape(26.dp)).padding(vertical = 12.dp)) {
+                    if (look == Look.WEEK) Weeks(day, today, marks, locale) { picked = Fmt.dayKey(it) } else Months(day, today, marks, locale) { picked = Fmt.dayKey(it) }
+                }
+            }
+            if (who != null && look == Look.MONTH) item(key = "next") {
+                NextLine(all, day, today, locale) { picked = it }
+            }
+            val here = rows.filter { it.first.date == picked }.sortedBy { it.first.startTime }
             item(key = "day") { SectionTitle(heading(day), Modifier.padding(top = 14.dp, bottom = 2.dp)) }
             if (here.isEmpty()) {
                 item(key = "free") {
@@ -120,7 +155,10 @@ fun PlanScreen(vm: MainViewModel, plus: (@Composable () -> Unit)? = null) {
                     )
                 }
             }
-            items(here.size, key = { "d-" + here[it].id + "-" + it }) { i -> PlanCard(here[i]) }
+            items(here.size, key = { "d-" + here[it].first.id + "-" + it }) { i ->
+                val m = if (who == null) here[i].second else null
+                PlanCard(here[i].first, who = m?.name, photo = m?.let { photos[it.email.lowercase()] })
+            }
         }
     }
 }
@@ -175,7 +213,7 @@ private fun monday(d: LocalDate): LocalDate = d.minusDays((d.dayOfWeek.value - 1
 
 /** Sieben Tage nebeneinander, zum Wischen. Der gewählte Wochentag bleibt beim Blättern derselbe. */
 @Composable
-private fun Weeks(day: LocalDate, today: LocalDate, busy: Set<String>, locale: Locale, onDay: (LocalDate) -> Unit) {
+private fun Weeks(day: LocalDate, today: LocalDate, marks: Map<String, DayMark>, locale: Locale, onDay: (LocalDate) -> Unit) {
     val base = monday(today)
     val page = (MIDDLE_WEEK + ChronoUnit.WEEKS.between(base, monday(day))).toInt().coerceIn(0, 2 * MIDDLE_WEEK)
     val state = rememberPagerState(page) { 2 * MIDDLE_WEEK + 1 }
@@ -187,13 +225,13 @@ private fun Weeks(day: LocalDate, today: LocalDate, busy: Set<String>, locale: L
         Letters(locale)
         HorizontalPager(state) { p ->
             val start = base.plusWeeks((p - MIDDLE_WEEK).toLong())
-            Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) { for (i in 0L..6L) DayCell(start.plusDays(i), day, today, busy, true, locale, Modifier.weight(1f), onDay) }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) { for (i in 0L..6L) DayCell(start.plusDays(i), day, today, marks, true, locale, Modifier.weight(1f), onDay) }
         }
     }
 }
 
 @Composable
-private fun Months(day: LocalDate, today: LocalDate, busy: Set<String>, locale: Locale, onDay: (LocalDate) -> Unit) {
+private fun Months(day: LocalDate, today: LocalDate, marks: Map<String, DayMark>, locale: Locale, onDay: (LocalDate) -> Unit) {
     val base = YearMonth.from(today)
     val page = (MIDDLE_MONTH + ChronoUnit.MONTHS.between(base, YearMonth.from(day))).toInt().coerceIn(0, 2 * MIDDLE_MONTH)
     val state = rememberPagerState(page) { 2 * MIDDLE_MONTH + 1 }
@@ -210,7 +248,7 @@ private fun Months(day: LocalDate, today: LocalDate, busy: Set<String>, locale: 
             val m = base.plusMonths((p - MIDDLE_MONTH).toLong())
             val first = monday(m.atDay(1))
             Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
-                for (w in 0L..5L) Row { for (i in 0L..6L) { val d = first.plusDays(w * 7 + i); DayCell(d, day, today, busy, YearMonth.from(d) == m, locale, Modifier.weight(1f), onDay) } }
+                for (w in 0L..5L) Row { for (i in 0L..6L) { val d = first.plusDays(w * 7 + i); DayCell(d, day, today, marks, YearMonth.from(d) == m, locale, Modifier.weight(1f), onDay) } }
             }
         }
     }
@@ -223,24 +261,94 @@ private fun Letters(locale: Locale) = Row(Modifier.fillMaxWidth().padding(horizo
     }
 }
 
-/** Ein Tag: gewählt im gefüllten Kreis, heute in der Akzentfarbe, ein Punkt, wenn etwas geplant ist. */
+/** Das eine Zeichen eines Tages: Uhrzeit für eine Person, Gesichter fürs Team, Haken für Erledigtes. */
+private data class DayMark(val time: String? = null, val faces: List<Pair<String, String?>> = emptyList(), val done: Boolean = false)
+
+/** Gesichter mit Namen darunter; ist jemand gewählt, treten die anderen zurück. Bis zu fünf Plätze ohne Schieben. */
 @Composable
-private fun DayCell(d: LocalDate, day: LocalDate, today: LocalDate, busy: Set<String>, inside: Boolean, locale: Locale, modifier: Modifier, onDay: (LocalDate) -> Unit) {
+private fun People(team: List<TeamPlanMember>, photos: Map<String, String?>, who: String?, onPick: (String?) -> Unit) {
+    val c = Schifta.colors
+    val fits = team.size <= 4
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).then(if (fits) Modifier else Modifier.horizontalScroll(rememberScrollState()))) {
+        val slot = if (fits) Modifier.weight(1f) else Modifier.width(72.dp)
+        Person(stringResource(R.string.plan_everyone), who == null, slot, { onPick(null) }) {
+            Box(Modifier.size(50.dp).clip(CircleShape).background(if (who == null) c.buttonBg else c.fill), contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.tab_team), contentDescription = null, tint = if (who == null) c.buttonFg else c.ink, modifier = Modifier.size(23.dp))
+            }
+        }
+        team.forEach { m ->
+            val name = m.name.ifBlank { m.email }
+            val on = m.email.equals(who, ignoreCase = true)
+            Person(name.substringBefore(' '), on, slot, { onPick(if (on) null else m.email) }) {
+                Avatar(name, Modifier.alpha(if (who == null || on) 1f else 0.42f), size = 50.dp, photo = photos[m.email.lowercase()])
+            }
+        }
+    }
+}
+
+@Composable
+private fun Person(name: String, on: Boolean, modifier: Modifier, onClick: () -> Unit, face: @Composable () -> Unit) {
+    val c = Schifta.colors
+    Column(
+        modifier.clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick).semantics { selected = on }.padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        face()
+        Text(
+            name, style = MaterialTheme.typography.bodyMedium, color = if (on) c.buttonFg else c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 6.dp).clip(CircleShape).background(if (on) c.buttonBg else Color.Transparent).padding(horizontal = 9.dp, vertical = 2.dp),
+        )
+    }
+}
+
+/** Für eine gewählte Person: wie oft im Monat und wann das nächste Mal. Ein Tipp springt dorthin. */
+@Composable
+private fun NextLine(all: List<ScheduleEntry>, day: LocalDate, today: LocalDate, locale: Locale, onDay: (String) -> Unit) {
+    val c = Schifta.colors
+    val count = all.count { it.date.startsWith(Fmt.dayKey(day).take(7)) }
+    val next = all.filter { it.date >= Fmt.dayKey(today) }.minByOrNull { it.date + it.startTime }
+    Column(
+        Modifier.padding(top = 10.dp).fillMaxWidth().cardGround(RoundedCornerShape(22.dp))
+            .then(if (next != null) Modifier.clickable(role = Role.Button) { onDay(next.date) } else Modifier).padding(horizontal = 18.dp, vertical = 13.dp),
+    ) {
+        Text(
+            when (count) { 0 -> stringResource(R.string.plan_month_none); 1 -> stringResource(R.string.plan_month_one); else -> stringResource(R.string.plan_month_many, count) },
+            style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        val date = next?.let { Fmt.parseDay(it.date) }
+        if (next != null && date != null) Text(
+            stringResource(R.string.plan_next, listOf(Fmt.dayShort(date, locale), next.startTime, next.place).filter { it.isNotBlank() }.joinToString(", ")),
+            style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** Ein Tag: gewählt gefüllt, heute zart getönt, darunter Uhrzeit, Gesichter oder Haken. */
+@Composable
+private fun DayCell(d: LocalDate, day: LocalDate, today: LocalDate, marks: Map<String, DayMark>, inside: Boolean, locale: Locale, modifier: Modifier, onDay: (LocalDate) -> Unit) {
     val c = Schifta.colors
     val on = d == day && inside
-    val planned = Fmt.dayKey(d) in busy
-    val label = Fmt.dayLong(d, locale)
-    // Größer, und statt eines Punktes eine kurze Linie unter der Zahl (wie auf dem iPhone, 26.12.2026, 13:16).
-    Box(
-        modifier.heightIn(min = 54.dp).padding(2.dp).clip(RoundedCornerShape(18.dp)).background(if (on) c.buttonBg else if (d == today && inside) c.accent.copy(alpha = 0.12f) else Color.Transparent)
+    val mark = if (inside) marks[Fmt.dayKey(d)] else null
+    val label = listOfNotNull(Fmt.dayLong(d, locale), mark?.time, mark?.faces?.joinToString(", ") { it.first }?.takeIf { it.isNotBlank() }).joinToString(", ")
+    val ground = when { on -> c.buttonBg; mark?.time != null -> c.accent.copy(alpha = 0.16f); d == today && inside -> c.accent.copy(alpha = 0.12f); else -> Color.Transparent }
+    Column(
+        modifier.height(60.dp).padding(2.dp).clip(RoundedCornerShape(18.dp)).background(ground)
             .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onDay(d) }.semantics { contentDescription = label; selected = on },
-        contentAlignment = Alignment.Center,
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Text(
             "${d.dayOfMonth}", style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), maxLines = 1,
             color = when { on -> c.buttonFg; !inside -> c.faint.copy(alpha = 0.45f); d == today -> c.accent; else -> c.ink },
-            modifier = Modifier.offset(y = (-4).dp),
         )
-        if (planned && inside) Box(Modifier.offset(y = 14.dp).size(width = 22.dp, height = 4.dp).clip(CircleShape).background(if (on) c.buttonFg else c.accent))
+        Box(Modifier.height(21.dp), contentAlignment = Alignment.Center) {
+            when {
+                mark == null -> Unit
+                mark.time != null -> Text(mark.time, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum", letterSpacing = (-0.5).sp), color = if (on) c.buttonFg else c.accent, maxLines = 1, softWrap = false)
+                mark.faces.isNotEmpty() -> Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
+                    mark.faces.forEachIndexed { i, f -> Avatar(f.first, Modifier.zIndex((3 - i).toFloat()), size = 20.dp, photo = f.second) }
+                }
+                mark.done -> Icon(Icons.Filled.Check, contentDescription = null, tint = if (on) c.buttonFg else c.accent, modifier = Modifier.size(16.dp))
+            }
+        }
     }
 }

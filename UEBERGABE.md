@@ -55,7 +55,10 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Einsatz: Löschen und Verschieben als Zeichen in der Kopfkarte (nicht in die Kopfleiste legen, iOS fasst sie dort samt X zu „…" zusammen).
 - Heute: im Behälter keine zweite Fläche, Räume laufen nicht mehr über den Rand („+3").
 - Akzent überall Stahlblau `#3F6FAE` (siehe AGENTS.md). Das neue Layout der Website liegt weiter auf `website-bilder`, auf `main` ist nur die Farbe.
-- Offen: Stapel für Web und Android (Android öffnet dafür die Webseite).
+- Stapel „Zeiten freigeben" auch im Web am Handy (`src/components/ApprovalDeck.tsx`), die Android-App zeigt dieselbe Seite. Am Rechner bleibt die Liste.
+- Android-Plan: Die Leitung sieht das ganze Team mit Personenfilter, Gesichtern je Tag, Uhrzeiten für eine Person und „Nächster" (`plan/PlanScreen.kt`, `GET /api/admin/calendar`). Startansicht für die Leitung: Monat.
+- Web wie die Apps: „Live" grün (`--live-an`), Schein statt Ring, Anfangsbuchstaben hellgrau (`.av-ini`), Teamliste ohne Trennlinien.
+- Android-Prüflauf: Fehlergründe stehen als Anmerkung am Lauf; `smoke.py` erkennt echte Daten an den Objekten statt am Firmennamen.
 
 ## Stand 26.12.2026, 14:30 Uhr
 

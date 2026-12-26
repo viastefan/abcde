@@ -277,6 +277,9 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
 
     // ── Plan, Firma, Objekte ────────────────────────────────────────────
 
+    /** Höchstens 62 Tage auf einmal. */
+    suspend fun teamPlan(from: String, to: String): List<TeamPlanMember> = call(TeamPlan.serializer(), "GET", "api/admin/calendar", query = mapOf("from" to from, "to" to to)).members
+
     suspend fun schedule(): List<ScheduleEntry> = call(ScheduleResponse.serializer(), "GET", "api/schedule").entries
 
     /** Der Satz oben auf „Heute", nur auf Deutsch. */

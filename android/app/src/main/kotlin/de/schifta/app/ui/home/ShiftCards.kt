@@ -78,6 +78,7 @@ import de.schifta.app.core.Shift
 import de.schifta.app.ui.Intents
 import de.schifta.app.ui.components.LocalPhotos
 import de.schifta.app.ui.components.PauseGlyph
+import de.schifta.app.ui.components.Avatar
 import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.theme.cardGround
 import kotlinx.coroutines.delay
@@ -282,7 +283,7 @@ fun ScheduleEntry.span(): String =
 
 /** Ein Einsatz im Plan: weiße Karte, Bild, Name einzeilig, Zeit rechts, Hinweis leise darunter. [onStart]: startet genau diesen Einsatz, [onOpen]: holt ihn in die große Karte. */
 @Composable
-fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, onOpen: (() -> Unit)? = null, plate: Color = Schifta.colors.card) {
+fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, onOpen: (() -> Unit)? = null, plate: Color = Schifta.colors.card, who: String? = null, photo: String? = null) {
     val c = Schifta.colors
     Column(
         Modifier.fillMaxWidth().cardGround(RoundedCornerShape(22.dp), plate)
@@ -306,6 +307,13 @@ fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, onOpen: (() ->
                     Modifier.padding(start = 10.dp).size(44.dp).clip(CircleShape).background(if (plate == c.fill) c.card else c.fill).clickable(role = Role.Button, onClick = onStart),
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.start_named, entry.place), tint = c.ink, modifier = Modifier.size(20.dp)) }
+            }
+        }
+        if (who != null) {
+            Row(Modifier.padding(top = 10.dp, start = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Avatar(who, size = 26.dp, photo = photo)
+                Spacer(Modifier.width(9.dp))
+                Text(who, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         entry.note?.takeIf { it.isNotBlank() }?.let {
@@ -423,9 +431,9 @@ private fun ShiftSpan(entry: ScheduleEntry, left: Int?) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(entry.startTime, style = big, color = c.ink, maxLines = 1)
-        Column(Modifier.weight(1f).padding(horizontal = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.weight(1f).padding(horizontal = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             val word = when {
-                soon -> stringResource(R.string.begins_in) + " " + Fmt.clock(rest)
+                soon -> stringResource(R.string.in_time, Fmt.clock(rest))
                 late -> stringResource(R.string.ago, spanText(past.toInt()))
                 total != null -> spanText(total)
                 else -> ""

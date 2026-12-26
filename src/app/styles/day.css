@@ -717,3 +717,59 @@ html.dark { --color-danger: #ff8378; }
 .dc-card.is-idle { animation: dc-lift .42s cubic-bezier(.32,.72,0,1); }
 @media (prefers-reduced-motion: reduce) { .dc-card.is-idle { animation: none; } }
 .dark .home-qk .qk .qk-all.qk-all { color: #91add8; }
+
+/* ── Zeiten freigeben als Kartenstapel auf dem Handy (26.12.2026), siehe ApprovalDeck.tsx ── */
+.ad { margin-top: 18px; }
+.ad-deck { position: relative; height: 288px; margin-bottom: 18px; }
+.ad-deck[data-tall] { height: 372px; }
+.ad-card {
+  position: absolute; inset: 0 0 26px; display: flex; flex-direction: column; overflow: hidden; border-radius: 30px; background: var(--color-surface, #fff);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .035); transform-origin: 50% 100%; transition: transform .34s cubic-bezier(.3,1.25,.5,1); touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.ad-card[data-drag] { transition: none; }
+.ad-card + .ad-card::after { content: ""; position: absolute; inset: 0; background: rgb(22 38 59 / .045); }
+.ad-card + .ad-card + .ad-card::after { background: rgb(22 38 59 / .09); }
+.ad-card header { padding: 20px; color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--ad) 24%, #0a132a), color-mix(in srgb, var(--ad) 72%, #0a132a) 60%, var(--ad)); }
+.ad-who { display: flex; align-items: center; gap: 12px; }
+.ad-who > span { min-width: 0; }
+.ad-who b, .ad-who i { display: block; font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-who b { font-size: 17px; font-weight: var(--w-680); }
+.ad-who i { font-size: 15px; font-weight: 500; opacity: .86; }
+.ad-card strong { display: block; margin-top: 12px; font-size: 38px; line-height: 1.1; font-weight: var(--w-680); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.ad-body { padding: 16px 20px; }
+.ad-body p { font-size: 15px; font-weight: 500; color: var(--color-soft); font-variant-numeric: tabular-nums; }
+.ad-body b { display: block; margin-top: 8px; font-size: 16px; font-weight: var(--w-680); }
+.ad-mark { position: absolute; z-index: 2; top: 18px; left: 18px; padding: 10px 18px; border-radius: 99px; font-size: 16px; font-weight: var(--w-680); color: #16263b; background: #fff; pointer-events: none; }
+.ad-mark[data-left] { left: auto; right: 18px; }
+.ad-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ad-keys button { height: 48px; border-radius: 99px; font-size: 16px; font-weight: var(--w-650); color: var(--color-ink); background: var(--color-fill); }
+.ad-keys button[data-main] { color: #fff; background: #3f6fae; }
+.ad-keys button:disabled { opacity: .5; }
+.ad-why input { width: 100%; height: 48px; margin-bottom: 10px; padding: 0 20px; border-radius: 99px; font-size: 16px; font-weight: 500; background: var(--color-fill); outline: none; }
+.ad-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin-top: 8px; padding: 0 4px; font-size: 15px; font-weight: 500; color: var(--color-soft); }
+.ad-link { min-height: 44px; font-size: 15px; font-weight: var(--w-650); color: #2b4a78; }
+.dark .ad-link { color: #91add8; }
+.ad-own { padding: 0 4px; font-size: 15px; font-weight: 500; color: var(--color-soft); }
+.dark .ad-card { background: #111a2c; box-shadow: none; }
+.dark .ad-card + .ad-card::after { background: rgb(255 255 255 / .05); }
+.dark .ad-card + .ad-card + .ad-card::after { background: rgb(255 255 255 / .09); }
+@media (prefers-reduced-motion: reduce) { .ad-card { transition: none; } }
+
+/* ── Wie in den Apps (26.12.2026): Anfangsbuchstaben immer hellgrau, „Live" immer grün, Schein statt Ring, keine Trennlinien ── */
+.av-ini { color: #141414; background: #e9ebee; }
+.dark .av-ini { color: #f1f3f8; background: #2a3650; }
+.ad-card .av-ini { color: #141414; background: #e9ebee; }
+:root { --live-an: #34c759; }
+.dark { --live-an: #30d158; }
+.tp-list > li + li, .dark .tp-list > li + li { border-top: 0; }
+.tp-face.is-live, .dark .tp-face.is-live { box-shadow: 0 0 13px 3px color-mix(in srgb, var(--live-an) 72%, transparent); }
+.tp-face.is-paused, .dark .tp-face.is-paused { box-shadow: none; }
+.tp-cap.is-live.is-live, .dark .tp-cap.is-live.is-live { color: var(--color-ink); background: color-mix(in srgb, var(--live-an) 15%, transparent); }
+.tp-cap.is-live i { background: var(--live-an); animation: live-schein 2s infinite; }
+@keyframes live-schein { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--live-an) 45%, transparent); } 75%, 100% { box-shadow: 0 0 0 7px transparent; } }
+.tp-time, .dark .tp-time { font-weight: var(--w-650); color: var(--color-ink); }
+.tn-face::after, .dark .tn-face::after { background: var(--live-an); }
+.tm-ping, .dark .tm-ping, .oc2-live i { background: var(--live-an); }
+@media (prefers-reduced-motion: reduce) { .tp-cap.is-live i { animation: none; } }
+.hrs-live { background: var(--live-an); }
+.hrs-n.is-live, .dark .hrs-n.is-live { color: var(--color-ink); }

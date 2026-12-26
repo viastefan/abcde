@@ -1570,6 +1570,8 @@ export type AppNotification = {
   plan?: NotificationPlan;
   /** Anhänge der Chat-Nachricht für die kleine Vorschau. */
   files?: ChatFile[];
+  /** Von der Person selbst als wichtig markiert (true) oder die Marke entfernt (false); sonst gilt lib/notify-level. */
+  important?: boolean;
   /** Archiviert (Stefan, 13.12.2026): aus dem Eingang genommen, bleibt
    *  gespeichert und jederzeit unter „Archiv" abrufbar. */
   archivedAt?: string;
