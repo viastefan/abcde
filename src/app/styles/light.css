@@ -7,7 +7,7 @@ html:not(.dark):root {
   --color-paperfix: #ffffff;
   --color-ink: #0a132a;
   --color-inkfix: #0a132a;
-  --color-soft: #615f56;
+  --color-soft: #56627b;
   --color-faint: #7a776c;
   --color-line: #f3eadc;
   --color-divider: #f6f0e6;
@@ -16,7 +16,7 @@ html:not(.dark):root {
   --color-primary: #0a132a;
   --color-primary-soft: #f6f0e6;
   --color-primary-faint: #fbf8f3;
-  --color-secondary: #615f56;
+  --color-secondary: #56627b;
   --color-secondary-soft: #f6f0e6;
   --color-field: #fbf8f3;
   --pg-card: #fbf8f3;
@@ -65,7 +65,7 @@ html:not(.dark):root .sel-on { background-color: #f3eadc; }
 
 /* PDF-Kacheln und Anmeldung: gleiche Flächen wie überall. */
 html:not(.dark):root .pdf button, html:not(.dark):root .pdf button:hover { background: #fbf8f3; box-shadow: none; }
-html:not(.dark) .auth-stage.au-root { --au-ground: #ffffff; --au-fill: #fbf8f3; --au-fill-2: #f3eadc; --au-soft: #615f56; --au-faint: #86898a; --au-ink: #0a132a; }
+html:not(.dark) .auth-stage.au-root { --au-ground: #ffffff; --au-fill: #fbf8f3; --au-fill-2: #f3eadc; --au-soft: #56627b; --au-faint: #86898a; --au-ink: #0a132a; }
 html:not(.dark) .auth-stage .lm-stage { background: #fbf8f3; }
 html:not(.dark):root :is(.ko-areas li:not(.is-add), .ko-note textarea, .ko-note button, .ko-follow) { background: #ffffff; }
 html:not(.dark):root .ko-areas .is-add { box-shadow: inset 0 0 0 2px #f3eadc; }

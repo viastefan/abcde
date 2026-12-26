@@ -7,12 +7,12 @@
       und die Woche zeigt alle sieben Tage untereinander.
    3. Das Eingabefeld sitzt fest am unteren Bildrand, so breit wie die
       Inhalts-Spalte. */
-.cal3-ring { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.7px #615f56; flex: none; display: inline-block; }
+.cal3-ring { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.7px #56627b; flex: none; display: inline-block; }
 .dark .cal3-ring { box-shadow: inset 0 0 0 1.7px #85c8ff; }
 .cal3-diamond { width: 6px; height: 6px; transform: rotate(45deg); border-radius: 1.5px; background: var(--color-ink); flex: none; display: inline-block; }
 .cal3-chips { display: none; }
 .cal2-cap.cal3-cap-abs,
-.cal3-pop-bar.cal3-cap-abs { background: repeating-linear-gradient(135deg, #615f56 0 3px, rgba(107, 101, 96, .3) 3px 6px); }
+.cal3-pop-bar.cal3-cap-abs { background: repeating-linear-gradient(135deg, #56627b 0 3px, rgba(107, 101, 96, .3) 3px 6px); }
 .cal3-cap-insp {
   display: grid; place-items: center; width: 22px; height: 22px; margin-inline: -9px; flex: none;
   border-radius: 50%; background: var(--color-ink); color: var(--color-paper);

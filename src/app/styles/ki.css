@@ -56,7 +56,7 @@
   box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .9);
 }
 .ki-say { padding: 14px 18px; display: flex; flex-direction: column; gap: 3px; }
-.ki-say-lbl { font-size: 14px; font-weight: var(--w-650); color: #615f56; }
+.ki-say-lbl { font-size: 14px; font-weight: var(--w-650); color: #56627b; }
 .ki-say-txt { font-size: 17px; font-weight: var(--w-700); letter-spacing: -.01em; }
 .ki-caret { display: inline-block; width: 2px; height: 18px; margin-left: 2px; vertical-align: -3px; background: #0a132a; animation: ki-blink 1s steps(2) infinite; }
 @keyframes ki-blink { 50% { opacity: 0; } }

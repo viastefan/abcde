@@ -65,12 +65,12 @@ export const metadata: Metadata = {
   // ThemeSync. Versions-Nummer bei jeder Änderung erhöhen (?v=66).
   icons: {
     icon: [
-      { url: "/icons/fav-site-lm-32.png?v=85", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: light)" },
-      { url: "/icons/fav-site-lm-48.png?v=85", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: light)" },
-      { url: "/icons/fav-site-dm-32.png?v=85", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: dark)" },
-      { url: "/icons/fav-site-dm-48.png?v=85", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: dark)" },
+      { url: "/icons/fav-site-lm-32.png?v=86", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: light)" },
+      { url: "/icons/fav-site-lm-48.png?v=86", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: light)" },
+      { url: "/icons/fav-site-dm-32.png?v=86", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: dark)" },
+      { url: "/icons/fav-site-dm-48.png?v=86", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: dark)" },
     ],
-    apple: "/icons/apple-touch-icon.png?v=85",
+    apple: "/icons/apple-touch-icon.png?v=86",
   },
 };
 

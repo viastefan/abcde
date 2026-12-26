@@ -3840,7 +3840,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 }
 
 /* Ein einheitliches Grau für alle grauen Texte (Überschrift-Zweitteile, Fließtext) */
-html .site-scope { --site-gray: #9a9d9e; }
+html .site-scope { --site-gray: #8a99b4; }
 html.dark .site-scope { --site-gray: #7d8f89; }
 html .site-scope.site-scope.site-scope.site-scope main :is(.bz-h span:not(.fsl-h1l), .fsl-title span, .av-h span, .pt-h span, .km-h span, .welt-soft, .welt-grau, .sg-h > span:not(.sg-h1l), .vr-h span, .bz-big .bz-soft) { color: var(--site-gray) !important; }
 html .site-scope.site-scope.site-scope.site-scope main .bz-big .bz-soft b { color: var(--color-ink) !important; }
@@ -6845,7 +6845,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope 
 
 /* 21.12. Stefan, 23:21: Maße der Startseite neu, nach einer Vorlage vermessen (H1 56/64, H2 40/44, Kartentitel 16/22, Kartentext 14/20,
    Text 16/22, klein 12/16; Überschriften fast schwarz, Text grau; Karten 12 px, innen 10 px). Dazu Nello-Abschnitt, Abschluss mit Foto, Fuß, Bewegung. */
-.site-scope { --sx-ink: #070d1d; --sx-mut: #193169; --sx-soft: #94a6a0; --sx-line: #f4ecdf; --sx-box: #f7f8fa; --sx-card: #fff; }
+.site-scope { --sx-ink: #070d1d; --sx-mut: #193169; --sx-soft: #8a99b4; --sx-line: #f4ecdf; --sx-box: #f7f8fa; --sx-card: #fff; }
 html.dark .site-scope { --sx-ink: #fff; --sx-mut: rgba(255,255,255,.7); --sx-soft: rgba(255,255,255,.5); --sx-line: rgba(255,255,255,.12); --sx-box: rgba(255,255,255,.05); --sx-card: rgba(255,255,255,.08); }
 .site-scope :is(.hbn, .bt, .nz, .av2, .bn) { width: min(1232px, 92vw); }
 .site-scope .bt { --bt-ink: var(--sx-ink); --bt-mut: var(--sx-mut); --bt-box: var(--sx-box); --bt-card: var(--sx-card); --bt-line: var(--sx-line); }
@@ -6907,7 +6907,7 @@ html.dark .site-scope .av2-gross { background: linear-gradient(180deg, rgba(255,
 .site-scope .av2-b { margin: 0; max-width: 86%; padding: 11px 14px; border-radius: 12px 12px 12px 4px; background: #faf5ee; font-size: 14px; line-height: 20px; font-weight: 500; }
 .site-scope .av2-ich { align-self: flex-end; background: #0a132a; color: #fff; border-radius: 12px 12px 4px 12px; }
 .site-scope .av2-ok { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #0e4081; } .site-scope .av2-ok i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.site-scope .av2-denkt { margin: auto 0 0; display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; color: #94a6a0; }
+.site-scope .av2-denkt { margin: auto 0 0; display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; color: #8a99b4; }
 .site-scope .av2-denkt i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: bt-p 1.2s ease-in-out infinite; } .site-scope .av2-denkt i:nth-child(2) { animation-delay: .15s; } .site-scope .av2-denkt i:nth-child(3) { animation-delay: .3s; margin-right: 8px; }
 .site-scope .av2-zettel { flex: 14 64 129; height: 300px; border-radius: 0 14px 0 0; border: 0; color: #fff;  justify-content: center; align-items: center; text-align: center; gap: 6px; }
 .site-scope .av2-zettel small { font-size: 14px; opacity: .75; font-weight: 500; } .site-scope .av2-zettel b { font-size: 34px; line-height: 40px; font-weight: 550; letter-spacing: -.02em; } .site-scope .av2-zettel span { font-size: 13px; opacity: .8; max-width: 14em; }
@@ -7783,7 +7783,7 @@ html:not(#_):not(#__):not(#___) .site-scope .site-foot .site-foot-card { backgro
 html.dark:not(#_):not(#__):not(#___) .site-scope .site-foot .site-foot-card { background: rgba(255,255,255,.05) !important; }
 html:not(#_):not(#__) .site-scope .site-foot .site-foot-bottom { margin-top: 40px !important; padding-top: 20px !important; border-top: 1px solid rgba(10,19,42,.08) !important; }
 html.dark:not(#_):not(#__) .site-scope .site-foot .site-foot-bottom { border-top-color: rgba(255,255,255,.1) !important; }
-html:not(#_):not(#__) .site-scope .site-foot .site-foot-fine { margin-top: 16px !important; color: #94a6a0 !important; }
+html:not(#_):not(#__) .site-scope .site-foot .site-foot-fine { margin-top: 16px !important; color: #8a99b4 !important; }
 html:not(#_):not(#__) .site-scope .site-foot :is(input[type=email], .nl-feld, .nl-form) { border-radius: 12px !important; }
 html:not(#_):not(#__) .site-scope .site-foot .site-foot-brand .site-btn, html:not(#_):not(#__) .site-scope .site-foot .site-foot-brand button[type=submit] { border-radius: 10px !important; }
 html:not(#_):not(#__) .site-scope .site-foot .store-badge { border-radius: 10px !important; }
@@ -9265,7 +9265,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 /* ===== 25.12.2026: Stundello ist grün (Stefan: „von Blau zu modernem Grün, auch im Logo", Richtung „Frisches Mint").
    Alle Blautöne der Website sind umgerechnet (gleicher Farbton 164°, Akzent #12b886-Familie, dunkle Töne = sehr dunkles Grün).
    Hier die gemeinsamen Marken-Token für Website-Seiten; die App nach dem Login nutzt ihre eigenen Werte weiter. ===== */
-html:not(.dark):has(.site-scope):root, html:not(.dark):not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope { --color-inkfix: #0a132a; --color-ink: #0a132a; --color-soft: #615f56; --color-faint: #7a776c; --color-line: #f3eadc; --color-divider: #f6f0e6; --color-fill: #fbf8f3; --color-accent: #0a132a; --color-primary: #0a132a; --color-field: #fbf8f3; --color-petrol: #0a132a; --color-primary-soft: #f6f0e6; --color-secondary: #615f56; --color-secondary-soft: #f6f0e6; --color-live: #48463f; --color-pause: #615f56; --color-warn: #615f56; --color-primary-faint: #fbf8f3; --pg-card: #fbf8f3; --page-card: #fbf8f3; --page-field: #fbf8f3; --area-surface: #fbf8f3; --lift: #fbf8f3; }
+html:not(.dark):has(.site-scope):root, html:not(.dark):not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope { --color-inkfix: #0a132a; --color-ink: #0a132a; --color-soft: #56627b; --color-faint: #7a776c; --color-line: #f3eadc; --color-divider: #f6f0e6; --color-fill: #fbf8f3; --color-accent: #0a132a; --color-primary: #0a132a; --color-field: #fbf8f3; --color-petrol: #0a132a; --color-primary-soft: #f6f0e6; --color-secondary: #56627b; --color-secondary-soft: #f6f0e6; --color-live: #48463f; --color-pause: #56627b; --color-warn: #56627b; --color-primary-faint: #fbf8f3; --pg-card: #fbf8f3; --page-card: #fbf8f3; --page-field: #fbf8f3; --area-surface: #fbf8f3; --lift: #fbf8f3; }
 html.dark:has(.site-scope), html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope { --color-paper: #070d1d; --color-ink: #f8f3eb; --color-soft: #b8b5a8; --color-faint: #889c95; --color-line: #091328; --color-divider: #070d1d; --color-fill: #070d1d; --color-primary-soft: #091328; --color-primary-faint: #070d1d; --color-secondary-soft: #091328; --color-primary: #f8f3eb; --task-card: #070d1d; --area-surface: #070d1d; --tg-ic-blue: #cecbc2; --tg-ic-violet: #d3d1ca; --tg-ic-teal: #c9c6bc; --page-card: #070d1d; --page-field: #091328; --color-link: #1458b1; }
 html.dark:has(.site-scope), html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope { --color-live: #104891; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .dach-pulse { fill: #0a132a; } html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope .dach-pulse { fill: #f8f3eb; }
@@ -9660,3 +9660,21 @@ html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#__
 
 /* 26.12.2026, 05:25: Überschriften-Stapel wieder bündig mit dem Text der Unterseiten (kein Einzug mehr); Kästen darunter unverändert */
 html:has(.site-scope):not(#_):not(#__) { --kopf-ein: 0px; }
+
+/* 26.12.2026, 05:50: Überschriften etwas leichter, h2 mobil etwas kleiner, Kopfzeile etwas dünner; Grau in Überschriften als Blaugrau passend zur Marke */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b) .site-scope main :is(h1, h2) { font-weight: 520 !important; }
+@media (max-width: 700px) { html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b) .site-scope main h2:not(.dn-sec) { font-size: 28px !important; line-height: 31px !important; } }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b) .site-scope .site-head :is(a, button, summary) { font-weight: 520 !important; }
+
+/* 26.12.2026, 06:00: Überschriften im Schnitt der KI-Zeile (leicht, eng gesetzt); Anmeldung und Fuß ohne Verlauf; Instagram klein am Fußende */
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b) .site-scope main :is(h1, h2), html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b) .site-scope main :is(h1, h2) :is(span, em, b, i) { font-weight: 470 !important; letter-spacing: -.038em !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b) .site-scope main :is(h1, h2) { line-height: 1.13 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(.dark) .auth-stage.au-root { background: #fbf8f3 !important; background-image: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b).dark .auth-stage.au-root { background: #070d1d !important; background-image: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b) .auth-stage.au-root::before, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b) .auth-stage.au-root::after { background-image: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(.dark) .site-scope .site-foot { background: #f7f3ec !important; background-image: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(.dark) .site-scope .site-foot .site-foot-card { background: #fbf8f3 !important; background-image: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b).dark .site-scope .site-foot, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b).dark .site-scope .site-foot .site-foot-card { background-image: none !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b) .site-scope .site-foot .foot-rev-klein { margin: 10px 0 0 !important; padding: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b) .site-scope .site-foot .foot-rev-klein .rev-c { display: inline-flex; align-items: center; gap: 6px; font-size: 13px !important; line-height: 18px !important; font-weight: 500 !important; color: #8a99b4 !important; background: none !important; padding: 0 !important; min-height: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b) .site-scope .site-foot .foot-rev-klein .rev-c svg { width: 15px !important; height: 15px !important; }

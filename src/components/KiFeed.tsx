@@ -25,7 +25,7 @@ type Conn = { id: string; label: string; client: string | null; lastUsedAt: stri
 const MARK: Record<string, { t: string; c: string }> = {
   claude: { t: "C", c: "#0a132a" },
   codex: { t: "Cx", c: "#0a132a" },
-  muse: { t: "M", c: "#615f56" },
+  muse: { t: "M", c: "#56627b" },
   chatgpt: { t: "G", c: "#48463f" },
   cursor: { t: "Cu", c: "#938d87" },
   gemini: { t: "Ge", c: "#9c9286" },

@@ -1694,7 +1694,7 @@ html.dark .site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm
   color: #0a132a;
   --color-paper: #ffffff;
   --color-ink: #0a132a;
-  --color-soft: #615f56;
+  --color-soft: #56627b;
   --color-faint: #7a776c;
   --color-line: #f3eadc;
   --color-divider: #fbf8f3;
@@ -2298,7 +2298,7 @@ html:not(.dark) .shift-list { background: rgba(252, 250, 246, 0.6); }
 .tg .tg-ic, .tg-ic { color: var(--tg-ic); }
 .tg-green  { --tg-bg: #f2efec; --tg-ic: var(--color-live); --tg-fg: #5d5347; }
 .tg-blue   { --tg-bg: #f1efed; --tg-ic: #95887a; --tg-fg: #675e53; }
-.tg-violet { --tg-bg: #f0f0ef; --tg-ic: #615f56; --tg-fg: #676460; }
+.tg-violet { --tg-bg: #f0f0ef; --tg-ic: #56627b; --tg-fg: #676460; }
 .tg-red    { --tg-bg: #fbe5e4; --tg-ic: #dc3b3f; --tg-fg: #9e2328; }
 .tg-teal   { --tg-bg: #eae8e6; --tg-ic: #5e5244; --tg-fg: #162b5e; }
 .tg-grey   { --tg-bg: rgba(0, 0, 0,.065); --tg-ic: #77715f; --tg-fg: #162c5f; }
@@ -2308,7 +2308,7 @@ html:not(.dark) .shift-list { background: rgba(252, 250, 246, 0.6); }
 .dark .tg-red    { --tg-bg: rgba(238,92,92,.17); --tg-ic: #f17e7e; --tg-fg: #f7b9b8; }
 .dark .tg-teal   { --tg-bg: rgba(139, 126, 111,.15); --tg-ic: #95a8a2; --tg-fg: #86c9ff; }
 .dark .tg-grey   { --tg-bg: rgba(250,246,239,.075); --tg-ic: #c2bfb4; --tg-fg: #ddd8cd; }
-:root { --tg-ic-green: var(--color-live); --tg-ic-blue: #95887a; --tg-ic-violet: #615f56; --tg-ic-red: #dc3b3f; --tg-ic-teal: #887c6f; }
+:root { --tg-ic-green: var(--color-live); --tg-ic-blue: #95887a; --tg-ic-violet: #56627b; --tg-ic-red: #dc3b3f; --tg-ic-teal: #887c6f; }
 .dark { --tg-ic-green: var(--color-live-hi); --tg-ic-blue: #cecbc2; --tg-ic-violet: #d3d1ca; --tg-ic-red: #f17e7e; --tg-ic-teal: #c9c6bc; }
 
 /* ── Paket daten: Kalender (Modernisierung Paket 1, 13.12.2026) ─────────
@@ -5019,7 +5019,7 @@ html:not(.dark) .shift-start::before {
   .au-root .au-foot .au-text-btn { min-height: calc(44px * var(--au-s)); }
   .au-root .au-otp-box { transform-origin: center; }
 }
-html:not(.dark) .au-root { --au-fill: #faf6ef; --au-fill-2: #e6e6e6; --au-soft: #615f56; --au-faint: #8a8a8a; --au-ink: #0a132a; }
+html:not(.dark) .au-root { --au-fill: #faf6ef; --au-fill-2: #e6e6e6; --au-soft: #56627b; --au-faint: #8a8a8a; --au-ink: #0a132a; }
 
 /* ── Dashboard 3.0 (14.12.2026): Objekte + Aufgaben ── */
 .hob { margin-top: 2.5rem; }

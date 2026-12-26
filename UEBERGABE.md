@@ -236,3 +236,10 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 
 - v441 live: Hellblau, Sand, Marine. Danach lokal: App-Symbol, alle Favicons (`public/icons/*`, `public/favicon*`), Manifest-Symbole als hellblaue Fläche mit weißem S; Social-Bilder `og-image.png`/`og-stundello.png` auf Blau umgefärbt; Versionsanhang `?v=85`. Erzeugt per Skript in der Sandbox (PIL), Vorlage `public/brand/stundello-s-blau.png`.
 - Nicht angefasst: `mail-logo*.png`, native App-Symbole (iOS/Android/Desktop), `icons3d`.
+
+## 26.12.2026, 06:05 – lokal, noch nicht live
+
+- Überschriften (h1/h2) sitewide: Gewicht 470, Laufweite −0.038em, Zeilenhöhe 1.13 (Vorbild: die wechselnde Zeile oben auf /ki); h2 mobil 28px. Kopfzeile Gewicht 520. Grau in Überschriften/Text jetzt Blaugrau (`--sx-soft: #8a99b4`, `#56627b`).
+- Anmeldung und Fuß ohne Verlauf (flache Flächen). Instagram klein am Fußende unter dem Kleingedruckten.
+- Symbole: Sandfläche mit hellblauem S (statt blaue Fläche mit weißem S), `?v=86`.
+- Offen: „So arbeitet Nello"-Karten auf /ki neu animieren (Stefan: veraltet); Gewährleistung auf der Website erwähnen – Text erst nach Stefans Angabe, was zugesagt wird (nichts erfinden); dazu die Liste von 05:20.
