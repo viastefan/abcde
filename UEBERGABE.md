@@ -21,6 +21,10 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - iPhone „Zeiten freigeben": Kartenstapel (`Design/SwipeDeck.swift`), nach rechts freigeben, nach links zurückschicken, dieselben Wege als Tasten. Vier Sekunden „Rückgängig", danach geht es an den Server, beim Verlassen sofort. Auffälliges liegt oben. „Alle als Liste zeigen" bringt die bisherige Ansicht.
 - iPhone Nello spricht und hört: `Design/VoiceCloud.swift` hinter der Punktkugel, folgt der Lautstärke. Hellblau hören, violett nachdenken, türkis antworten, grau Pause.
 - Objektbild zeigt beim Laden die Farbe des Objekts statt Grau.
+- Untere Leiste: die Kapsel blieb hängen, wenn das System die Wischgeste abbrach. Jetzt `@GestureState`; eigene Gesten immer so bauen.
+- Team-Karte: Gesichter mit Namen darunter, Einladen nur noch einmal. Plan: Gesichter je Tag, für eine gewählte Person Uhrzeiten und eine Zeile „Nächster"; Häkchen und Abwesenheiten folgen jetzt dem Filter.
+- Einsatz: Löschen und Verschieben als Zeichen in der Kopfkarte (nicht in die Kopfleiste legen, iOS fasst sie dort samt X zu „…" zusammen).
+- Heute: im Behälter keine zweite Fläche, Räume laufen nicht mehr über den Rand („+3").
 - Offen: Stapel für Web und Android (Android öffnet dafür die Webseite).
 
 ## Stand 26.12.2026, 14:30 Uhr

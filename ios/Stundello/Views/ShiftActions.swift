@@ -153,7 +153,7 @@ struct ShiftActionsBlock: View {
     private var past: Bool { (entry.date ?? "") < Fmt.dayKey(Date()) }
     private var request: ShiftRequestInfo? { info?.entry?.request ?? entry.request }
 
-    /// Löschen und Verschieben stehen als Zeichen oben neben dem Schließen (Stefan, 26.12.2026, 15:28), hier nur Krank melden und Nachfragen.
+    /// Löschen und Verschieben stehen als Zeichen in der Kopfkarte (Stefan, 26.12.2026, 15:28), hier nur Krank melden und Nachfragen.
     private var actions: [ShiftAction] { model.actions(entry, live: live).filter { $0 == .krank || $0 == .frage } }
 
     var body: some View {

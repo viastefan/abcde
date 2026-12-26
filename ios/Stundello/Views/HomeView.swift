@@ -574,7 +574,8 @@ struct ShiftCard: View {
         // plus der Schein in der Ecke, dezent genug, dass dunkle Schrift überall gut lesbar bleibt.
         // 25.12.2026, 18:06 (Stefan: „der erste Container gefällt mir gar nicht mit den Farben"): keine Tönung mehr.
         // Läuft die Schicht, wandert ein ruhiger Verlauf als Linie um die Karte (Stefan, 26.12.2026, 11:05).
-        return shape.fill(inset ? Palette.lift : Palette.surface)
+        // Im Behälter nie eine zweite Fläche: im Dunkeln stand hier ein Kasten im Kasten (Stefan, 26.12.2026, 15:23).
+        return shape.fill(inset ? Color.clear : Palette.surface)
             .overlay { if live { LiveEdge(radius: Metrics.cardRadius, paused: paused).transition(.opacity) } }
     }
 

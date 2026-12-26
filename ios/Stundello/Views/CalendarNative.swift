@@ -27,14 +27,6 @@ struct CalResponse: Decodable {
     var me: String?
 }
 
-enum PersonColor {
-    static let palette: [Color] = [Color(hex: 0x3F7EE7), Color(hex: 0xD9622B), Color(hex: 0x2FA36B), Color(hex: 0x8E5CE6), Color(hex: 0xD6A21E), Color(hex: 0xD6477A), Color(hex: 0x1FA7B5), Color(hex: 0x5D7A98)]
-    static func color(_ email: String, in members: [CalMember]) -> Color {
-        let i = members.firstIndex { $0.email.lowercased() == email.lowercased() } ?? abs(email.hashValue)
-        return palette[i % palette.count]
-    }
-}
-
 private struct CalItem: Identifiable {
     let id: String
     let entry: ScheduleEntry
