@@ -642,7 +642,7 @@ struct ShiftCard: View {
             if onPlace != nil || canRoute {
                 HStack(spacing: 8) {
                     if let onPlace {
-                        Button { Haptics.tap(); onPlace() } label: { quietKey("mappin.and.ellipse", T("Woanders starten")) }
+                        Button { Haptics.tap(); onPlace() } label: { quietKey("mappin.and.ellipse", T("Ort ändern")) }
                             .buttonStyle(PressStyle())
                     }
                     if canRoute {
