@@ -147,6 +147,20 @@ struct AvenAskSheet: View {
         .overlay { if stage < 3 { entrance } }
         .task { await enter() }
         .task {
+            #if DEBUG
+            if let b = WebsiteBilder.seite, b.hasPrefix("ki") {
+                try? await Task.sleep(nanoseconds: 2_500_000_000)
+                messages = []
+                if b == "ki1" { input = WebsiteBilder.satz } else {
+                    send(WebsiteBilder.satz)
+                    if b == "ki3" {
+                        for _ in 0..<40 where pending == nil { try? await Task.sleep(nanoseconds: 500_000_000) }
+                        if let p = pending { confirm(p, ok: true) }
+                    }
+                }
+                return
+            }
+            #endif
             if messages.isEmpty { messages = History.load(state.me?.email) }
             if let q = state.avenDraft { state.avenDraft = nil; send(q) }
             await loadStatus()

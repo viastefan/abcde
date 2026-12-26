@@ -12,7 +12,7 @@ struct RootView: View {
     @AppStorage("schifta.onboarded") private var onboardedEmails = ""
 
     private var key: String { (state.me?.email ?? "").lowercased() }
-    private var seenOnboarding: Bool { key.isEmpty || onboardedEmails.split(separator: ",").contains(Substring(key)) }
+    private var seenOnboarding: Bool { ProcessInfo.processInfo.arguments.contains("-bild") || key.isEmpty || onboardedEmails.split(separator: ",").contains(Substring(key)) }
     private func markOnboarded() { if !key.isEmpty { onboardedEmails += (onboardedEmails.isEmpty ? "" : ",") + key } }
 
     var body: some View {
@@ -47,7 +47,12 @@ struct RootView: View {
         .notice($state.notice)
         .animation(.easeOut(duration: 0.25), value: state.phase)
         .modifier(ReminderSync())
-        .task { await state.bootstrap() }
+        .task {
+            await state.bootstrap()
+            #if DEBUG
+            await WebsiteBilder.start(state)
+            #endif
+        }
         .task(id: scenePhase == .active && state.phase == .signedIn) {
             if scenePhase == .active, state.phase == .signedIn { await state.followPulse() }
         }

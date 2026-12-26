@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Wohin das Seitenmenü im Dashboard führt.
 enum HomeRoute: Hashable {
-    case tasks, plan, hours, inbox, sites, team, absences, earnings, keys
+    case tasks, plan, hours, inbox, sites, team, absences, earnings, keys, bild
 }
 
 /// Seitenmenü wie in der mobilen Web-App (Stefan, 15.12.2026): liegt hinter

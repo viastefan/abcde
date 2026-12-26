@@ -208,6 +208,12 @@ struct HomeView: View {
                 case .absences: AbsencesView()
                 case .earnings: EarningsView()
                 case .keys: KeysView()
+                case .bild:
+                    #if DEBUG
+                    WebsiteBilder.ansicht
+                    #else
+                    EmptyView()
+                    #endif
                 }
             }
             .onChange(of: state.livePulse) { _, _ in Task { await loadOverview() } }
