@@ -6,6 +6,7 @@
  */
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { BRAND } from "@/lib/brand";
+import { sealPdf } from "@/lib/pdf-proof";
 
 const PAGE_W = 595.28;
 const PAGE_H = 841.89;
@@ -160,7 +161,7 @@ export async function textDocPdf(input: {
       p.drawText(t, { x: PAGE_W - MARGIN - regular.widthOfTextAtSize(t, 8.5), y: MARGIN / 2, size: 8.5, font: regular, color: GREY });
     });
   }
-  return Buffer.from(await doc.save());
+  return sealPdf(doc);
 }
 
 /** Mehrere Dokumente zu einem PDF zusammenfügen (z. B. alle Lohnzettel). */
