@@ -518,7 +518,7 @@
   --color-divider: #070d1d;
   --color-ink: #f8f3eb;
   --color-soft: #b5b2a5;
-  --color-faint: #778882;
+  --color-faint: #757b8a;
   --site-soft: color-mix(in srgb, #f8f3eb 62%, #070d1d);
   background: #070d1d;
 }

@@ -83,12 +83,12 @@
 .agr-signs img, .agr-gap, .agr-signs button { height: 92px; }
 .agr-signs img { width: 100%; object-fit: contain; object-position: left bottom; animation: agr-in .5s cubic-bezier(.32,.72,0,1) both; }
 @keyframes agr-in { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0); } }
-.agr-gap { display: flex; align-items: flex-end; padding-bottom: 10px; font-size: 15px; color: #889c95; }
+.agr-gap { display: flex; align-items: flex-end; padding-bottom: 10px; font-size: 15px; color: #858c9e; }
 .agr-signs button { width: 100%; border-radius: 18px; font-size: 16px; font-weight: var(--w-720); color: #152959; background: rgb(72 70 63 / .1); animation: agr-call 2.4s ease-in-out infinite; }
 @keyframes agr-call { 50% { background: rgb(72 70 63 / .19); } }
 .agr-pad { display: block; width: 100%; height: 190px; border-radius: 18px; background: rgb(72 70 63 / .07); touch-action: none; cursor: crosshair; }
 .agr-signs hr { margin: 6px 0 8px; height: 1.5px; border: 0; background: #081023; }
-.agr-signs small { font-size: 14px; line-height: 1.35; color: #596c66; }
+.agr-signs small { font-size: 14px; line-height: 1.35; color: #575d6e; }
 .agr-signs small b { display: block; font-weight: var(--w-700); color: #081023; }
 .agr-do { display: flex; flex-wrap: wrap; gap: 10px; }
 .agr-do button, .agr-tpl button { height: 52px; padding: 0 22px; border-radius: 99px; font-size: 16px; font-weight: var(--w-700); color: var(--color-ink); background: var(--color-fill); transition: transform .25s cubic-bezier(.32,.72,0,1), opacity .2s; }

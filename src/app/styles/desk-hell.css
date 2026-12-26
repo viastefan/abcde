@@ -1,203 +1,116 @@
-/* ERZEUGT von scripts/desk-hell.py, nicht von Hand ändern. Stefan, 25.12.2026, 18:31:
-   „Mach Buttons weiß, weniger Schatten, besser einfach alles". Nur Rechner (ab 1024 px), nur hell, nur App-Hülle. */
+/* ERZEUGT von scripts/desk-hell.py, nicht von Hand ändern.
+   Tasten der App im neuen Blau der Website (26.12.2026), auf jeder Breite. Darunter die helle Oberfläche am Rechner
+   (ab 1024 px, nur hell, nur App-Hülle): weiße Karten auf sandhellem Grund, feine Linie statt Schatten. */
+html:has(.sb-page):not(#d1):not(#d2) .cai-send,
+html:has(.sb-page):not(#d1):not(#d2) .kc-send.is-ready,
+html:has(.sb-page):not(#d1):not(#d2) .tc-free .tc-btn,
+html:has(.sb-page):not(#d1):not(#d2) .plan-hint-go,
+html:has(.sb-page):not(#d1):not(#d2) .qt-add button,
+html:has(.sb-page):not(#d1):not(#d2) .qt-go,
+html:has(.sb-page):not(#d1):not(#d2) .walk-go,
+html:has(.sb-page):not(#d1):not(#d2) .walk-end,
+html:has(.sb-page):not(#d1):not(#d2) .walk-send,
+html:has(.sb-page):not(#d1):not(#d2) .ivs-main,
+html:has(.sb-page):not(#d1):not(#d2) .wsh-send,
+html:has(.sb-page):not(#d1):not(#d2) .aik-send,
+html:has(.sb-page):not(#d1):not(#d2) .pcs-add,
+html:has(.sb-page):not(#d1):not(#d2) .obj-addbtn,
+html:has(.sb-page):not(#d1):not(#d2) .shift-pill.is-resume,
+html:has(.sb-page):not(#d1):not(#d2) .shift-pill.is-stop,
+html:has(.sb-page):not(#d1):not(#d2) .sp2-new,
+html:has(.sb-page):not(#d1):not(#d2) .pcs-save,
+html:has(.sb-page):not(#d1):not(#d2) .pcs-invadd,
+html:has(.sb-page):not(#d1):not(#d2) .shift-dock .shift-ico.is-stop,
+html:has(.sb-page):not(#d1):not(#d2) .pf-id > button > span:last-child,
+html:has(.sb-page):not(#d1):not(#d2) .pf-join button,
+html:has(.sb-page):not(#d1):not(#d2) .sd-main,
+html:has(.sb-page):not(#d1):not(#d2) .sd-addr a,
+html:has(.sb-page):not(#d1):not(#d2) .aik-atts > span button,
+html:has(.sb-page):not(#d1):not(#d2) .se-in > button,
+html:has(.sb-page):not(#d1):not(#d2) .vo-main.vo-main,
+html:has(.sb-page):not(#d1):not(#d2) .tsf footer button.is-main,
+html:has(.sb-page):not(#d1):not(#d2) .dc-card .dc-go,
+html:has(.sb-page):not(#d1):not(#d2) .dc-card .dc-btns button.is-main,
+html:has(.sb-page):not(#d1):not(#d2) .ph-field.has-text button,
+html:has(.sb-page):not(#d1):not(#d2) .agr > header button,
+html:has(.sb-page):not(#d1):not(#d2) .agr-do button.is-main,
+html:has(.sb-page):not(#d1):not(#d2) .kih-cta,
+html:has(.sb-page):not(#d1):not(#d2) .scj-go,
+html:has(.sb-page):not(#d1):not(#d2) .scj-sheet-go,
+html:has(.sb-page):not(#d1):not(#d2) .mg-main,
+html:has(.sb-page):not(#d1):not(#d2) .mk-none button,
+html:has(.sb-page):not(#d1):not(#d2) .mk-go,
+html:has(.sb-page):not(#d1):not(#d2) .mk-yn .is-main,
+html:has(.sb-page):not(#d1):not(#d2) .mk-talk form button,
+html:has(.sb-page):not(#d1):not(#d2) .mk-two button,
+html:has(.sb-page):not(#d1):not(#d2) .mk-people li>button,
+html:has(.sb-page):not(#d1):not(#d2) .mk-cover>button,
+html:has(.sb-page):not(#d1):not(#d2) .mk-which .is-new,
+html:has(.sb-page):not(#d1):not(#d2) .jo .se-go,
+html:has(.sb-page):not(#d1):not(#d2) .dc-none button,
+html:has(.sb-page):not(#d1):not(#d2) .phero-do button,
+html:has(.sb-page):not(#d1):not(#d2) .wk-go,
+html:has(.sb-page):not(#d1):not(#d2) .ab-send,
+html:has(.sb-page):not(#d1):not(#d2) .ab-act .is-main,
+html:has(.sb-page):not(#d1):not(#d2) .dv-acts .is-main,
+html:has(.sb-page):not(#d1):not(#d2) .ky-do .is-main,
+html:has(.sb-page):not(#d1):not(#d2) .wk-side .walk-end,
+html:has(.sb-page):not(#d1):not(#d2) .wi-nav .is-main,
+html:has(.sb-page):not(#d1):not(#d2) .ap .ap-do .is-main,
+html:has(.sb-page):not(#d1):not(#d2) .ap footer .is-main,
+html:has(.sb-page):not(#d1):not(#d2) .ct-sick .is-main,
+html:has(.sb-page):not(#d1):not(#d2) .rm-add button,
+html:has(.sb-page):not(#d1):not(#d2) .du .is-main,
+html:has(.sb-page):not(#d1):not(#d2) .ko-areas .is-add button,
+html:has(.sb-page):not(#d1):not(#d2) .ko-save,
+html:has(.sb-page):not(#d1):not(#d2) :is(.ctr,.ctr-d) .is-main,
+html:has(.sb-page):not(#d1):not(#d2) .inv-d .is-main,
+html:has(.sb-page):not(#d1):not(#d2) .inv-mail button,
+html:has(.sb-page):not(#d1):not(#d2) .inv-go,
+html:has(.sb-page):not(#d1):not(#d2) .st-ki .is-plus,
+html:has(.sb-page):not(#d1):not(#d2) .obj-go,
+html:has(.sb-page):not(#d1):not(#d2) .wsh-go,
+html:has(.sb-page):not(#d1):not(#d2) .tc-mine button,
+html:has(.sb-page):not(#d1):not(#d2) .td-finish,
+html:has(.sb-page):not(#d1):not(#d2) .vb-btn,
+html:has(.sb-page):not(#d1):not(#d2) .st-acts a:first-child,
+html:has(.sb-page):not(#d1):not(#d2) .an-btn,
+html:has(.sb-page):not(#d1):not(#d2) .tp-add,
+html:has(.sb-page):not(#d1):not(#d2) .vo-pend > div .vo-main {
+  background: #7ac3ff !important; background-image: none !important; color: #fff !important; box-shadow: none !important;
+}
+html:has(.sb-page):not(#d1):not(#d2) :is(button, a, [role="button"], label).bg-ink.text-paper,
+html:has(.sb-page):not(#d1):not(#d2) :is(button, a, [role="button"], label).bg-primary.text-white,
+html:has(.sb-page):not(#d1):not(#d2) :is(button, a, [role="button"], label).bg-ink.text-white {
+  background: #7ac3ff !important; background-image: none !important; color: #fff !important; box-shadow: none !important;
+}
+html:has(.sb-page):not(#d1):not(#d2) :is(.dc-card .dc-go, .dc-card .dc-btns button.is-main) { background: #7ac3ff !important; background-image: none !important; color: #fff !important; box-shadow: none !important; }
+html:has(.sb-page):not(#d1):not(#d2) .agr-ask button { background: #7ac3ff !important; background-image: none !important; color: #fff !important; box-shadow: none !important; }
 @media (min-width: 1024px) {
-  /* Flächen: weiße Karten auf hellem, neutralem Grund, feine Linie statt Schatten. */
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) { --pg-card: #ffffff; --pg-shadow: 0 0 0 1px rgb(0 0 0 / .07); --color-fill: #f1f1ef; --color-line: #e7e7e4; --color-divider: #eeeeeb;
-    --color-primary-faint: #ffffff; --color-primary-soft: #f1f1ef; --color-secondary-soft: #f1f1ef; --color-field: #f1f1ef;
+  /* Flächen: weiße Karten auf hellem, sandigem Grund, feine Linie statt Schatten. */
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) { --pg-card: #ffffff; --pg-shadow: 0 0 0 1px rgb(0 0 0 / .07); --color-fill: #f5efe5; --color-line: #efe7da; --color-divider: #f3ecdf;
+    --color-primary-faint: #ffffff; --color-primary-soft: #f5efe5; --color-secondary-soft: #f5efe5; --color-field: #f5efe5;
     --lift: #ffffff; --page-card: #ffffff; --page-field: #ffffff; --area-surface: #ffffff; }
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(.dc, .pf section, .wo-card, .task-group, .task-card, .shift-list, .hob-empty, .inbox-row.inbox-unread, .inbox-row.is-open, .obj-card, .tp-card, .cal2-card, .mom-card, .cai-bar, .contract-sum, .gm-tile):not(#_) { background-color: #ffffff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / .06) !important; }
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .card-soft:not(.site-scope *):not(.auth-stage *):not([class*="bg-"]):not([class*="tile-"]):not(#_) { background-color: #ffffff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / .06) !important; }
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(.dc, .pf section, .wo-card, .task-group, .task-card, .shift-list, .hob-empty, .inbox-row.inbox-unread, .obj-card, .tp-card, .cal2-card, .contract-sum, .gm-tile, .rounded-panel, .card-soft, .rounded-card, .tc.tc, .tv-card, .ws-hero, .ws-days ul, .pu-hero, .pu-group, .phero, .wk-stage, .wk-side, .mt2-shelf, .mt2-cart, .ab-acc, .ab-new, .ab-list, .fo, .dv, .wi-land, .wi-days, .wi-card, .ap-set, .ap-event, .ap-old, .mom-card, .dw:not(.is-home), .dw.is-home > ul, .tsb-card, .ko-stage, .ctr-side):not(.site-scope *) > * { --color-fill: #f1f1ef; --lift: #f6f6f4; --page-field: #f6f6f4; --area-surface: #f6f6f4; }
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) [class~="bg-fill"]:not(.site-scope *) > * { --color-fill: #f1f1ef; --lift: #f6f6f4; --page-field: #f6f6f4; --area-surface: #f6f6f4; }
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(.sheet-surface, .sheet-surface-paper, [role="dialog"], [role="menu"]):not(#_) { --color-fill: #f1f1ef; --lift: #f6f6f4; --page-field: #f6f6f4; --area-surface: #f6f6f4; }
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sheet-surface :is(.os-services li, .os-cloths li, .os-sup button):not(.rounded-card *):not(.card-soft *) { background-color: #f6f6f4 !important; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(.dc, .pf section, .wo-card, .task-group, .task-card, .shift-list, .hob-empty, .inbox-row.inbox-unread, .obj-card, .tp-card, .cal2-card, .contract-sum, .gm-tile, .rounded-panel, .card-soft, .rounded-card, .tc.tc, .tv-card, .ws-hero, .ws-days ul, .pu-hero, .pu-group, .phero, .wk-stage, .wk-side, .mt2-shelf, .mt2-cart, .ab-acc, .ab-new, .ab-list, .fo, .dv, .wi-land, .wi-days, .wi-card, .ap-set, .ap-event, .ap-old, .mom-card, .dw:not(.is-home), .dw.is-home > ul, .tsb-card, .ko-stage, .ctr-side):not(.site-scope *) > * { --color-fill: #f5efe5; --lift: #fbf8f3; --page-field: #fbf8f3; --area-surface: #fbf8f3; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) [class~="bg-fill"]:not(.site-scope *) > * { --color-fill: #f5efe5; --lift: #fbf8f3; --page-field: #fbf8f3; --area-surface: #fbf8f3; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(.sheet-surface, .sheet-surface-paper, [role="dialog"], [role="menu"]):not(#_) { --color-fill: #f5efe5; --lift: #fbf8f3; --page-field: #fbf8f3; --area-surface: #fbf8f3; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sheet-surface :is(.os-services li, .os-cloths li, .os-sup button):not(.rounded-card *):not(.card-soft *) { background-color: #fbf8f3 !important; }
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .pdf button,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .pdf button:hover { background-color: #ffffff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / .06) !important; }
 
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) body, html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sb-page { background: #f6f6f4 !important; }
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) body, html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sb-page { background: #fbf8f3 !important; }
   /* Weniger Schatten: eine feine Linie statt weicher Wolken. */
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .shadow-pop, html:not(.dark):has(.sb-page):not(#d1):not(#d2) .shadow-sm, html:not(.dark):has(.sb-page):not(#d1):not(#d2) .shadow-md, html:not(.dark):has(.sb-page):not(#d1):not(#d2) .shadow-lg { box-shadow: 0 0 0 1px rgb(0 0 0 / .07) !important; }
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc { box-shadow: 0 0 0 1px rgb(0 0 0 / .06); }
-  /* Schichtkarte: keine Tönung in Objektfarbe, ruhige Fläche; Schilder im hellen Mint. */
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc-card { background-image: none !important; background-color: #f6f6f4 !important; }
+  /* Schichtkarte: ruhige Fläche ohne Verlauf; Schilder in Sand. */
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc-card { background-image: none !important; background-color: #fbf8f3 !important; }
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc-pill { background: #f4ece0 !important; color: #0a132a !important; }
-  /* Vertrag schicken: Vorlagen und Nebentasten weiß mit Linie, der KI-Kasten neutral, seine Taste im hellen Mint. */
+  /* Vertrag schicken: Vorlagen und Nebentasten weiß mit Linie, der KI-Kasten ruhig. */
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-tpl button, html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-do button:not(.is-main):not(.is-red) { height: 40px; padding: 0 15px; font-size: 15px; font-weight: 500; background: #fff !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .13) !important; }
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-ask { background: #f6f6f4 !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-ask button { background: #7ac3ff !important; color: #0a132a !important; }
-  /* Tasten: weiß mit feiner Linie, dunkle Schrift, kaum Schatten. */
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .clock-card,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .cai-send,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .kc-send.is-ready,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .tc-free .tc-btn,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .plan-hint-go,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .qt-add button,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .qt-go,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .walk-go,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .walk-end,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .walk-send,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ivs-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .wsh-send,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .aik-send,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .pcs-add,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .obj-addbtn,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .shift-pill.is-resume,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .shift-pill.is-stop,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sp2-new,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .pcs-save,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .pcs-invadd,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .shift-dock .shift-ico.is-stop,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .pf-id > button > span:last-child,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .pf-join button,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sd-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sd-addr a,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .aik-atts > span button,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .se-in > button,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .vo-main.vo-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .tsf footer button.is-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc-card .dc-go,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc-card .dc-btns button.is-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ph-field.has-text button,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr > header button,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-do button.is-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .kih-cta,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .scj-go,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .scj-sheet-go,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .mg-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .mk-none button,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .mk-go,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .mk-yn .is-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .mk-talk form button,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .mk-two button,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .mk-people li>button,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .mk-cover>button,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .mk-which .is-new,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .jo .se-go,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc-none button,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .phero-do button,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .wk-go,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ab-send,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ab-act .is-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dv-acts .is-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ky-do .is-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .wk-side .walk-end,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .wi-nav .is-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ap .ap-do .is-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ap footer .is-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ct-sick .is-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .rm-add button,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .du .is-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ko-areas .is-add button,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ko-save,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(.ctr,.ctr-d) .is-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .inv-d .is-main,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .inv-mail button,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .inv-go,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .st-ki .is-plus,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .obj-go,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .wsh-go,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .tc-mine button,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .td-finish,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .vb-btn,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .st-acts a:first-child,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .an-btn,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .tp-add,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .vo-pend > div .vo-main {
-    background: #fff !important; background-image: none !important; color: var(--color-ink) !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14), 0 1px 2px rgb(0 0 0 / .05) !important;
-  }
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(button, a, [role="button"], label).bg-ink.text-paper,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(button, a, [role="button"], label).bg-primary.text-white,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(button, a, [role="button"], label).bg-ink.text-white {
-    background: #fff !important; background-image: none !important; color: var(--color-ink) !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14), 0 1px 2px rgb(0 0 0 / .05) !important;
-  }
-  /* Gewähltes (Reiter, Kapseln, Schieber): helles Mint mit dunkler Schrift. */
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .cai-chip.is-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .qt-chip.is-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .walk-chip.is-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .kc-dock.is-open .kc-send.is-ready,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ab-chip.is-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sp2-check.is-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .av-chip.is-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .prf-chips button[aria-pressed="true"],
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .slf-acts button[aria-pressed="true"],
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .slf-kinds button[aria-checked="true"],
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .slf-files button[aria-pressed="true"],
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .tsf-days button[aria-pressed="true"],
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dc-card .dc-chips button.is-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .mk-chips [aria-pressed=true],
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .mk-mapfoot .mk-km [aria-checked=true],
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .nb-chips button[aria-pressed="true"],
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .wk-who button[aria-pressed="true"],
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ab-kinds [aria-checked=true],
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dv-kinds [aria-checked="true"],
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .rg-states button[aria-checked="true"],
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .os-pick li>div [aria-pressed="true"],
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ap-modes .is-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .tsb-tab td button.is-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ko-sites .is-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ko-levels [aria-pressed=true],
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .inv-quick [aria-pressed=true],
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .wsh-kinds button[aria-pressed=true],
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sub-tray-in button[aria-pressed="true"],
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .churn-chip.is-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .schifta-calendar .ec-today .ec-day-number,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .cal-sel,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .nt-chip.sel-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .wage-chip-done,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .tc-free .tc-badge,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .pcs-res-b,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .cal3-cap-insp,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .cal3-chip.is-insp,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sb-role.sb-role,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .se-check,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .pf-emp > span:first-child,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .pf-emp em,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sd-emp > span,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .aik-msg.is-me,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .aik-mic.is-voice,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .pcs-added i,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ph-tile.is-page,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .mk-talk li.is-me,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .mk-sites i,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ws-bars .is-today small,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .rc-grid .is-a i,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .rc-grid .is-b i,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .wsh-mine em.is-in_arbeit,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .dv-cam-video,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .fold-head.is-set,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2):not(.icons-3d) .fo-sheet em,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .uz-done.uz-done {
-    background: #7ac3ff !important; background-image: none !important; color: #0a132a !important; box-shadow: none !important;
-  }
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .cal-band,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sp-tog.is-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .tb-bar>span,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .cal3-diamond,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .tp-cap.is-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .tp-dot.is-ok,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .shift-dock-dot,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .cal-days>i,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ab-dots .is-used,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ab-bar2 i,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ctr-list .is-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .hub-rail>i,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .tcr-box.is-on {
-    background: #7ac3ff !important; background-image: none !important;
-  }
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .shift-chip.is-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .aik-mic.is-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .cal-days [aria-pressed=true],
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr em.is-now,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .irc-mood.is-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .bk-day.is-on,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ko-sites .is-on b,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ko-two [aria-pressed=true]:first-child,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ko-two [aria-pressed=true]:last-child,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ctr-list .is-on b,
-  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .hub-rail [aria-current] {
-    color: #0a132a !important;
-  }
-  /* Felder: weiß mit feiner Linie statt getönter Fläche, grüner Rand beim Schreiben. */
+  html:not(.dark):has(.sb-page):not(#d1):not(#d2) .agr-ask { background: #fbf8f3 !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
+  /* Felder: weiß mit feiner Linie statt getönter Fläche, dunkler Rand beim Schreiben (nie blau). */
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .qt-title,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .qt-note,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ab-note,
@@ -263,10 +176,10 @@
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .ko-note textarea:focus,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .inv-mail input:focus,
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .churn-note:focus {
-    box-shadow: inset 0 0 0 1.5px #0e4081, 0 0 0 3px rgb(14 64 129 / .14) !important;
+    box-shadow: inset 0 0 0 1.5px #0a132a !important;
   }
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) :is(input, textarea, select):is(.mat-row, [class*="bg-fill"]):focus {
-    box-shadow: inset 0 0 0 1.5px #0e4081, 0 0 0 3px rgb(14 64 129 / .14) !important;
+    box-shadow: inset 0 0 0 1.5px #0a132a !important;
   }
   /* Fenster: ruhiger Titel. */
   html:not(.dark):has(.sb-page):not(#d1):not(#d2) .sheet-title-up { font-size: 23px !important; line-height: 1.2 !important; letter-spacing: -.02em !important; }

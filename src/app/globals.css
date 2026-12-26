@@ -19,6 +19,7 @@
 @import "./styles/verlauf.css";
 @import "./styles/desk-hell.css";
 @import "./styles/laufweite.css";
+@import "./styles/site-ruhig.css";
 
 /* Darkmode über die Klasse .dark am <html> (Theme-Wahl in den
    Einstellungen: Hell / Dunkel / System — lib/theme.ts). */
@@ -601,7 +602,7 @@ html.is-welcome .welcome-splash { display: flex; }
   --color-paper: #040404; /* Midnight: tiefes Blau, fast Schwarz (16.12.2026, 23:20) */
   --color-ink: #eef0f6;
   --color-soft: #b8b5a8;
-  --color-faint: #788e87;
+  --color-faint: #757d91;
   --color-line: #091328;
   --color-divider: #070d1d;
   --color-fill: #070d1d;
@@ -2306,7 +2307,7 @@ html:not(.dark) .shift-list { background: rgba(252, 250, 246, 0.6); }
 .dark .tg-blue   { --tg-bg: rgba(195, 192, 181,.17); --tg-ic: #cecbc2; --tg-fg: #f8f3eb; }
 .dark .tg-violet { --tg-bg: rgba(193, 191, 180,.19); --tg-ic: #d3d1ca; --tg-fg: #f8f3eb; }
 .dark .tg-red    { --tg-bg: rgba(238,92,92,.17); --tg-ic: #f17e7e; --tg-fg: #f7b9b8; }
-.dark .tg-teal   { --tg-bg: rgba(139, 126, 111,.15); --tg-ic: #95a8a2; --tg-fg: #86c9ff; }
+.dark .tg-teal   { --tg-bg: rgba(139, 126, 111,.15); --tg-ic: #9399aa; --tg-fg: #86c9ff; }
 .dark .tg-grey   { --tg-bg: rgba(250,246,239,.075); --tg-ic: #c2bfb4; --tg-fg: #ddd8cd; }
 :root { --tg-ic-green: var(--color-live); --tg-ic-blue: #95887a; --tg-ic-violet: #615f56; --tg-ic-red: #dc3b3f; --tg-ic-teal: #887c6f; }
 .dark { --tg-ic-green: var(--color-live-hi); --tg-ic-blue: #cecbc2; --tg-ic-violet: #d3d1ca; --tg-ic-red: #f17e7e; --tg-ic-teal: #c9c6bc; }
@@ -2501,7 +2502,7 @@ html:not(.dark) .shift-list { background: rgba(252, 250, 246, 0.6); }
 /* Lesbarkeit: die leiseste Text-Stufe erfüllt jetzt AA (gemessen):
    hell #67635a auf Creme 5,3:1 / auf Karte 5,8:1; dunkel #a29d91 auf
    Grund 6,7:1. Eine „kaum sichtbar"-Stufe gibt es nicht mehr. */
-.dark { --color-faint: #889c95; }
+.dark { --color-faint: #858c9e; }
 
 /* Dunkel = ganz tiefes Schwarzblau (Stefan, 16.12.2026), überall dieselben Werte:
    Web hier, iPhone in Theme.swift, Android in Theme.kt. Nie wieder warmes Braun. */
@@ -2732,7 +2733,7 @@ html:not(.dark) .shift-list { background: rgba(252, 250, 246, 0.6); }
   --au-fill-2: #0a142b;
   --au-ink: #f8f3eb;
   --au-soft: #b8b5a8;
-  --au-faint: #889c95;
+  --au-faint: #858c9e;
   --au-link: #f8f3eb;
   --au-ring: rgba(248, 243, 235, 0.35);
   --au-err: #ff9d8c;

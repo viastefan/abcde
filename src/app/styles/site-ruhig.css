@@ -1,0 +1,29 @@
+/* Ruhige Website (Stefan, 26.12.2026, 05:28 bis 05:29 Uhr). Eine eigene, kleine Schicht ganz am Ende, damit sie
+   neben den großen Website-Stilen nicht untergeht:
+   1. Tasten sind niedrig. Nie hoch, auch nicht, wenn die Umgebung sie strecken will.
+   2. Schrift auf den blauen Tasten ist weiß.
+   3. Verläufe gibt es fast keine mehr: Flächen hinter den Mockups, Seitengrund, Footer, Anmeldung.
+   Die lange Kette vorn gibt den Regeln Vorrang vor site-head.css (dort bis zu 13 Glieder). */
+html:not(#r01):not(#r02):not(#r03):not(#r04):not(#r05):not(#r06):not(#r07):not(#r08):not(#r09):not(#r10):not(#r11):not(#r12):not(#r13):not(#r14):not(#r15):not(#r16) {
+
+  /* 1. Tasten: eine Höhe, kein Strecken. */
+  & .site-scope :is(a, button).site-btn { flex-grow: 0 !important; max-height: 48px !important; }
+  @media (max-width: 899.98px) {
+    & .site-scope main :is(a, button).site-btn { flex: 0 0 auto !important; height: 46px !important; min-height: 0 !important; padding-block: 0 !important; }
+    & .site-scope main :has(> .site-btn) > .site-arrow-link { min-height: 44px !important; }
+  }
+
+  /* 2. Blaue Tasten: weiße Schrift, auch die Zeichen darin. */
+  & .site-scope :is(a.site-btn, button.site-btn, .af-go, a.bg-ink[class*="rounded-full"]:not([class*="h-6"]), button.bg-ink[class*="rounded-full"], .hero-ap-btn.is-dark, .ps-cta, .gr-cta > .is-main, .sbn-acts > .site-btn:first-child, .un-acts > .site-btn),
+  & .site-scope :is(a.site-btn, button.site-btn, .af-go, a.bg-ink[class*="rounded-full"]:not([class*="h-6"]), button.bg-ink[class*="rounded-full"], .hero-ap-btn.is-dark, .ps-cta, .gr-cta > .is-main) :is(svg, span, b) { color: #fff !important; }
+
+  /* 3a. Flächen hinter den Mockups: eine ruhige, helle Fläche mit einem Hauch Blau oben. Das Punktraster bleibt. */
+  &:not(.dark) .site-scope :is(.mu-himmel, .mu-wiese), &:not(.dark) .site-scope .storebar-bild {
+    background: radial-gradient(70% 60% at 50% 0%, rgb(122 195 255 / .10), rgb(122 195 255 / 0) 72%), #f6f4ef !important;
+  }
+  &:not(.dark) .site-scope .bt-vis:not(.bt-tarife) { background-image: radial-gradient(70% 60% at 100% 0%, rgb(122 195 255 / .08), rgb(122 195 255 / 0) 70%) !important; }
+  /* 3b. Seitengrund und Footer: das Leuchten bleibt nur als Ahnung. */
+  & .site-scope.bg-paper::before { opacity: .22 !important; }
+  & .site-scope footer.site-foot::before { opacity: .16 !important; }
+}
+/* 3c. Anmeldung: der ruhige Grund steht in verlauf.css. */

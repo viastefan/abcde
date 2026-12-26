@@ -644,20 +644,17 @@ html.dark { --color-danger: #ff8378; }
    noch ein Signal: ein weicher Schein in der Ecke, das Zeichen des Objekts und, sobald
    die Schicht läuft, ein feiner farbiger Rand. Farbe heißt damit „hier lebt etwas“. */
 .dc-card, .dc-card.is-paused {
-  --dc-surface: #f5f6f8;
+  --dc-surface: #ffffff;
   color: var(--color-ink);
-  background:
-    radial-gradient(110% 85% at 100% 0%, color-mix(in srgb, var(--obj) 15%, transparent) 0%, transparent 62%),
-    var(--dc-surface);
+  /* Kein Verlauf mehr in der ersten Box (Stefan, 26.12.2026): ruhige, einfarbige Fläche. */
+  background: var(--dc-surface);
   box-shadow: none;
   transition: box-shadow .5s, background .5s;
 }
 .dark .dc-card, .dark .dc-card.is-paused { --dc-surface: #070e1f; }
-/* Läuft: der Rand trägt die Farbe, der Schein wird kräftiger. */
+/* Läuft: der Rand trägt die Farbe, die Fläche bleibt einfarbig. */
 .dc-card:not(.is-idle) {
-  background:
-    radial-gradient(120% 95% at 100% 0%, color-mix(in srgb, var(--obj) 24%, transparent) 0%, transparent 66%),
-    var(--dc-surface);
+  background: var(--dc-surface);
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--obj) 72%, transparent);
 }
 .dc-card.is-paused { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--obj) 30%, transparent); }
