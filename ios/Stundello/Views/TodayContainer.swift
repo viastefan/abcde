@@ -273,10 +273,8 @@ struct TodayContainer: View {
             let counts = countTiles
             let place = placeShown && state.sites.count > 1
             if !counts.isEmpty || place {
-                HStack(spacing: 10) {
-                    // Jeder Zähler ein runder Knopf mit Zeichen und Zahl, ohne Text (Stefan, 26.12.2026, 08:51).
-                    ForEach(counts) { c in countButton(c) }
-                    Spacer(minLength: 0)
+                HStack(spacing: 8) {
+                    if let first = counts.first { countButton(first) } else { Spacer(minLength: 0) }
                     if place, let onPlace {
                         Button { Haptics.tap(); onPlace() } label: {
                             HStack(spacing: 6) {
@@ -291,23 +289,23 @@ struct TodayContainer: View {
                         .buttonStyle(PressStyle())
                     }
                 }
+                ForEach(counts.dropFirst()) { c in countButton(c) }
             }
         }
     }
 
+    /// Ausgeschrieben und mittig, die Zahl in der Farbe der App (Stefan, 26.12.2026, 08:53).
     private func countButton(_ c: CountTile) -> some View {
         Button { Haptics.tap(); c.run() } label: {
-            Image(c.icon).resizable().scaledToFit().frame(width: 28, height: 28)
-                .frame(width: 48, height: 48).background(Palette.fill, in: Circle())
-                .overlay(alignment: .topTrailing) {
-                    Text(c.title).font(.pt(14, .heavy)).monospacedDigit().foregroundStyle(Palette.startGlyph).contentTransition(.numericText())
-                        .padding(.horizontal, 6).frame(minWidth: 23, minHeight: 23).background(Palette.action, in: Capsule())
-                        .overlay(Capsule().strokeBorder(Palette.surface, lineWidth: 2).padding(-2))
-                        .offset(x: 5, y: -3)
-                }
-                .padding(.trailing, 4).contentShape(Circle())
+            HStack(spacing: 5) {
+                Text(c.title).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(Palette.send).contentTransition(.numericText())
+                Text(c.sub).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+            }
+            .lineLimit(1).padding(.horizontal, 14)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(Palette.fill, in: Capsule())
+            .contentShape(Capsule())
         }
-        .accessibilityElement(children: .ignore).accessibilityAddTraits(.isButton).accessibilityLabel(c.title + " " + c.sub)
         .buttonStyle(PressStyle())
     }
 
@@ -341,7 +339,6 @@ struct TodayContainer: View {
     /// Kleine Zahl-Kachel unter dem Ausblick.
     private struct CountTile: Identifiable {
         let id: String
-        let icon: String
         let title: String
         let sub: String
         let run: () -> Void
@@ -353,15 +350,15 @@ struct TodayContainer: View {
         var out: [CountTile] = []
         let open = state.tasks.filter { !$0.isComplete }.count
         if open > 0 {
-            out.append(CountTile(id: "aufgaben", icon: "i3d-aufgaben", title: "\(open)", sub: open == 1 ? T("offene Aufgabe") : T("offene Aufgaben"), run: { state.homeRoute = .tasks }))
+            out.append(CountTile(id: "aufgaben", title: "\(open)", sub: open == 1 ? T("offene Aufgabe") : T("offene Aufgaben"), run: { state.homeRoute = .tasks }))
         }
         if state.chatUnread > 0 {
-            out.append(CountTile(id: "chat", icon: "i3d-chat", title: "\(state.chatUnread)", sub: state.chatUnread == 1 ? T("neue Nachricht") : T("neue Nachrichten"),
+            out.append(CountTile(id: "chat", title: "\(state.chatUnread)", sub: state.chatUnread == 1 ? T("neue Nachricht") : T("neue Nachrichten"),
                                  run: { state.selectedTab = state.lens == .admin ? 1 : 3 }))
         }
         if state.inboxUnread > 0 {
             let latest = (state.inboxLatest?.title ?? "").trimmingCharacters(in: .whitespaces)
-            out.append(CountTile(id: "neues", icon: "i3d-glocke", title: "\(state.inboxUnread)", sub: latest.isEmpty ? T("Neues von der Leitung") : latest, run: { state.homeRoute = .inbox }))
+            out.append(CountTile(id: "neues", title: "\(state.inboxUnread)", sub: latest.isEmpty ? T("Neues von der Leitung") : latest, run: { state.homeRoute = .inbox }))
         }
         return out
     }

@@ -711,6 +711,7 @@ struct RangeCalendar: View {
                 }
             }
             .id(month).transition(.opacity)
+            .swipeStep { n in withAnimation(.schifta) { month = cal.date(byAdding: .month, value: n, to: month) ?? month } }
         }
         .task(id: cal.component(.year, from: month)) {
             struct R: Decodable { var holidays: [String: String]? }

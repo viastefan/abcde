@@ -158,7 +158,7 @@ struct MainTabView: View {
         case .worker where state.needsWay:
             return [.init(0, "sun.max", T("Heute"), on: "sun.max.fill"), .init(2, "ellipsis", T("Mehr"))]
         case .worker:
-            return [.init(0, "sun.max", T("Heute"), on: "sun.max.fill"), .init(1, "checklist", T("Aufgaben")), .init(2, "calendar", T("Plan")),
+            return [.init(0, "sun.max", T("Heute"), on: "sun.max.fill"), .init(1, "checklist", T("Aufgaben"), badge: state.tasks.filter { !$0.isComplete }.count), .init(2, "calendar", T("Plan")),
                     .init(3, "bubble.left.and.bubble.right", T("Chat"), on: "bubble.left.and.bubble.right.fill", badge: state.chatUnread),
                     .init(4, "ellipsis", T("Mehr"), badge: state.inboxUnread)]
         case .admin:
@@ -208,7 +208,15 @@ struct FlatTabBar: View {
                         .font(.mark(compact ? 20 : 21, on ? .semibold : .regular))
                         .frame(height: 24)
                         .overlay(alignment: .topTrailing) {
-                            if item.badge > 0 { StatusDot(color: Palette.link, size: 9).offset(x: 7, y: -2) }
+                            // Zahl statt Punkt, auch bei offenen Aufgaben (Stefan, 26.12.2026, 08:54).
+                            if item.badge > 0 {
+                                Text(item.badge > 99 ? "99+" : "\(item.badge)").font(.pt(14, .heavy)).monospacedDigit().contentTransition(.numericText())
+                                    .foregroundStyle(Palette.startGlyph).lineLimit(1).fixedSize()
+                                    .padding(.horizontal, 5).frame(minWidth: 20, minHeight: 20).background(Palette.action, in: Capsule())
+                                    .alignmentGuide(.trailing) { $0[HorizontalAlignment.center] }
+                                    .offset(x: 3, y: -8)
+                                    .transition(.scale.combined(with: .opacity))
+                            }
                         }
                         .foregroundStyle(on ? Palette.ink : Palette.soft)
                         .frame(width: compact ? 52 : 58, height: compact ? 38 : 44)
@@ -216,7 +224,7 @@ struct FlatTabBar: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle())
-                .accessibilityLabel(item.title)
+                .accessibilityLabel(item.title).accessibilityValue(item.badge > 0 ? "\(item.badge)" : "")
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
@@ -228,6 +236,7 @@ struct FlatTabBar: View {
             if items.indices.contains(i), state.selectedTab != items[i].id { bar.compact = false; state.selectedTab = items[i].id }
         })
         .animation(.snappy(duration: 0.28), value: state.selectedTab)
+        .animation(.snappy(duration: 0.28), value: items.map(\.badge))
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 10)
         .padding(.top, compact ? 4 : 8)

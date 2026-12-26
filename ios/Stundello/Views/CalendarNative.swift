@@ -51,6 +51,8 @@ struct CalendarNativeView: View {
     enum Mode: Int { case day, week, month }
 
     @State private var mode: Mode = .month
+    /// Richtung des letzten Wechsels: von dort schiebt sich der neue Monat herein.
+    @State private var ahead = true
     @State private var selected = Date()
     @State private var members: [CalMember] = []
     @State private var absences: [AbsenceEntry] = []
@@ -127,9 +129,9 @@ struct CalendarNativeView: View {
                 if isLead { personFilter }
                 VStack(alignment: .leading, spacing: 18) {
                     switch mode {
-                    case .month: monthGrid; daySection(selected)
-                    case .week: weekStrip; ForEach(weekDays, id: \.self) { daySection($0, compact: true) }
-                    case .day: daySection(selected)
+                    case .month: monthGrid.swipeStep(step); daySection(selected)
+                    case .week: weekStrip.swipeStep(step); ForEach(weekDays, id: \.self) { daySection($0, compact: true) }
+                    case .day: daySection(selected).swipeStep(step)
                     }
                 }
                 .id(mode).transition(.opacity)
@@ -197,6 +199,7 @@ struct CalendarNativeView: View {
 
     private func step(_ n: Int) {
         let unit: Calendar.Component = mode == .month ? .month : (mode == .week ? .weekOfYear : .day)
+        ahead = n > 0
         withAnimation(.schifta) { selected = cal.date(byAdding: unit, value: n, to: selected) ?? selected }
     }
 
@@ -252,6 +255,7 @@ struct CalendarNativeView: View {
                 }
             }
             let days = monthDays
+            VStack(spacing: 6) {
             ForEach(0..<(days.count / 7), id: \.self) { row in
                 HStack(spacing: 4) {
                     ForEach(0..<7, id: \.self) { col in
@@ -259,6 +263,9 @@ struct CalendarNativeView: View {
                     }
                 }
             }
+            }
+            .id(monthStart)
+            .transition(.asymmetric(insertion: .offset(x: ahead ? 60 : -60).combined(with: .opacity), removal: .opacity))
             legend.padding(.top, 10).padding(.bottom, 4)
         }
         .padding(12)
