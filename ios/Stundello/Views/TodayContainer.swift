@@ -223,7 +223,9 @@ struct TodayContainer: View {
             // Die Stunden des Tages in einer gefüllten Karte im Markenton (Stefan, 26.12.2026, 06:48: „das in Container färben").
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(LinearGradient(colors: [Color(hex: 0x6F8BA8), Color(hex: 0x5D7A98)], startPoint: .topLeading, endPoint: .bottomTrailing),
+            .background(LinearGradient(stops: [.init(color: Color(hex: 0x0A132A), location: 0), .init(color: Color(hex: 0x2C4A6E), location: 0.5),
+                                               .init(color: Color(hex: 0x5D7A98), location: 0.82), .init(color: Color(hex: 0x7AC3FF), location: 1.15)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing),
                         in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             if !list.isEmpty {
                 Button { Haptics.tap(); state.homeRoute = .hours } label: {
