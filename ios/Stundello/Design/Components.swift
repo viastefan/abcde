@@ -555,8 +555,7 @@ struct EmptyState: View {
     var body: some View {
         VStack(spacing: 12) {
             if let form = EmptyState.forms[symbol] {
-                // Avens Punkte bauen das Zeichen, leise im Grund.
-                DotHouse(size: 84, forms: form).padding(.bottom, 12)
+                DotHouse(size: 100, forms: form).padding(.bottom, 8)
             } else if let image = EmptyState.images[symbol] ?? RowLabel.image3D[symbol] {
                 Zeichen(name: image, size: 92).padding(.bottom, 8)
             } else {
@@ -835,6 +834,52 @@ struct PageTitleModifier: ViewModifier {
         }
         .offset(x: pushed ? -10 : 0)
     }
+}
+
+/// Der große Titel wandert beim Scrollen klein nach oben links in den Kopf und beim Zurückscrollen wieder heraus
+/// (Stefan, 26.12.2026, 09:58). `after` ist die Strecke, nach der der große Titel unter dem Kopf verschwunden ist.
+struct FoldingHead: ViewModifier {
+    let title: String
+    let sub: String?
+    let after: CGFloat
+    var width: CGFloat = 260
+    @State private var up = false
+    @Environment(\.accessibilityReduceMotion) private var calm
+
+    func body(content: Content) -> some View {
+        content
+            .onScrollGeometryChange(for: Bool.self) { g in
+                g.contentOffset.y + g.contentInsets.top > after
+            } action: { _, now in
+                withAnimation(calm ? .easeOut(duration: 0.15) : .spring(response: 0.42, dampingFraction: 0.86)) { up = now }
+            }
+            .toolbar {
+                if #available(iOS 26.0, *) {
+                    ToolbarItem(placement: .topBarLeading) { small }.sharedBackgroundVisibility(.hidden)
+                } else {
+                    ToolbarItem(placement: .topBarLeading) { small }
+                }
+            }
+    }
+
+    private var small: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title).font(.pt(17, .heavy)).tracking(-0.3).foregroundStyle(Palette.ink)
+            if let sub, !sub.isEmpty { Text(sub).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft) }
+        }
+        .lineLimit(1).truncationMode(.tail)
+        .frame(width: width, alignment: .leading)
+        .scaleEffect(up || calm ? 1 : 1.18, anchor: .bottomLeading)
+        .offset(y: up || calm ? 0 : 18)
+        .blur(radius: up || calm ? 0 : 4)
+        .opacity(up ? 1 : 0)
+        .allowsHitTesting(false)
+        .accessibilityHidden(!up)
+    }
+}
+
+extension View {
+    func foldingHead(_ title: String, sub: String? = nil, after: CGFloat, width: CGFloat = 260) -> some View { modifier(FoldingHead(title: title, sub: sub, after: after, width: width)) }
 }
 
 /// Fester Untergrund hinter dem Titel in Sheets: der Inhalt läuft beim Scrollen nicht mehr durch die Überschrift.

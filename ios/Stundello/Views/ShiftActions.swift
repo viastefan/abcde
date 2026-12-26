@@ -155,19 +155,22 @@ struct ShiftActionsBlock: View {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                     ForEach(actions) { a in
                         Button { Haptics.tap(); model.error = nil; form = a } label: {
-                            HStack(spacing: 10) {
+                            // Alle vier gleich: ein Schriftgrad, ein Zeichenmaß, nichts gekürzt (Stefan, 26.12.2026, 09:57).
+                            HStack(spacing: 9) {
                                 // Löschen der selbst eingetragenen Schicht zeigt einen Papierkorb, nicht die Sanduhr der Absage.
-                                if a == .absage, info?.planned == false {
-                                    Image(systemName: "trash").font(.mark(19, .semibold)).foregroundStyle(Palette.danger).frame(width: 26, height: 26)
-                                } else {
-                                    Image(a.image).resizable().scaledToFit().frame(width: 26, height: 26)
+                                Group {
+                                    if a == .absage, info?.planned == false {
+                                        Image(systemName: "trash").resizable().scaledToFit().fontWeight(.semibold).foregroundStyle(Palette.danger).padding(1)
+                                    } else {
+                                        Image(a.image).resizable().scaledToFit()
+                                    }
                                 }
-                                Text(a.title(planned: info?.planned ?? true)).font(.pt(16, .bold)).tracking(-0.2).foregroundStyle(Palette.ink)
-                                    // Eine Zeile, alle vier Kacheln gleich (Stefan, 26.12.2026, 06:39): „Krank melden" brach um.
-                                    .lineLimit(1).minimumScaleFactor(0.92)
+                                .frame(width: 24, height: 24)
+                                Text(a.title(planned: info?.planned ?? true)).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                                    .lineLimit(1).allowsTightening(true)
                                 Spacer(minLength: 0)
                             }
-                            .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 56)
+                            .padding(.leading, 14).padding(.trailing, 8).frame(maxWidth: .infinity, minHeight: 50)
                             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
                         }
                         .buttonStyle(PressStyle())

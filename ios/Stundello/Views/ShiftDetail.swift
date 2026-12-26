@@ -125,6 +125,7 @@ struct ShiftDetailSheet: View {
             }
             .pageBackground()
             .navigationBarTitleDisplayMode(.inline)
+            .foldingHead(title, sub: [shiftDay.map { Fmt.dayShort($0) }, entry?.timeRange].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "), after: isLive ? 40 : 84)
             .toolbar {
                 HeadItem(.topBarTrailing) {
                     Button { dismiss() } label: {
@@ -170,7 +171,7 @@ struct ShiftDetailSheet: View {
                 Text(T("Geplant")).font(.pt(14, .heavy)).foregroundStyle(Palette.soft)
                     .padding(.horizontal, 12).padding(.vertical, 8).background(Palette.fill, in: Capsule())
             }
-            Text(title).font(.pt(32, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+            Text(title).font(.pt(32, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
             // Tag und Schicht (Stefan, 15.12.2026): Tag kräftig, Schicht dezent darunter.
             VStack(alignment: .leading, spacing: 2) {
                 if let day = dayLine { Text(day).foregroundStyle(Palette.ink) }

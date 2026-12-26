@@ -508,7 +508,7 @@ struct HouseScene: UIViewRepresentable {
         cam.camera = SCNCamera()
         cam.camera?.fieldOfView = 32
         cam.position = SCNVector3(x: 0, y: 3.6, z: 8.6)
-        cam.look(at: SCNVector3(x: 0, y: 0.82, z: 0))
+        cam.look(at: SCNVector3(x: 0, y: 0.95, z: 0))
         v.scene?.rootNode.addChildNode(cam)
         let sun = SCNNode()
         sun.light = SCNLight()
@@ -576,41 +576,96 @@ struct HouseScene: UIViewRepresentable {
 
     private static let W: Float = 2.9, H: Float = 2.2, D: Float = 1.9
 
+    /// Ein Quader mit weicher Kante, gleich an seinem Platz.
+    @discardableResult
+    private func box(_ w: Float, _ h: Float, _ d: Float, _ r: CGFloat, _ m: SCNMaterial, _ x: Float, _ y: Float, _ z: Float, in parent: SCNNode) -> SCNNode {
+        let g = SCNBox(width: CGFloat(w), height: CGFloat(h), length: CGFloat(d), chamferRadius: min(r, CGFloat(min(w, h, d)) / 2))
+        g.chamferSegmentCount = r > 0.025 ? 5 : 2
+        g.materials = [m]
+        let n = SCNNode(geometry: g)
+        n.position = SCNVector3(x: x, y: y, z: z)
+        parent.addChildNode(n)
+        return n
+    }
+    private func tube(_ r: CGFloat, _ h: CGFloat, _ m: SCNMaterial, _ x: Float, _ y: Float, _ z: Float, in parent: SCNNode) {
+        let g = SCNCylinder(radius: r, height: h)
+        g.materials = [m]
+        let n = SCNNode(geometry: g)
+        n.position = SCNVector3(x: x, y: y, z: z)
+        parent.addChildNode(n)
+    }
+
+    /// Das Haus im Detail (Stefan, 26.12.2026, 09:57: „verfeinern"): Sockel, Gesims, Attika mit Aufbau, Fenster mit Rahmen,
+    /// Sprossen und Bank, Eingang mit Vordach und Stufe. Maße wie in `scripts/figuren/szene.html`, dort lässt es sich ansehen.
     private func build() -> SCNNode {
         let node = SCNNode()
-        let body = SCNBox(width: CGFloat(Self.W), height: CGFloat(Self.H), length: CGFloat(Self.D), chamferRadius: 0.06)
-        body.materials = [material(color.mixed(with: .white, 0.3))]
-        let b = SCNNode(geometry: body)
-        b.position = SCNVector3(x: 0, y: Self.H / 2, z: 0)
-        node.addChildNode(b)
-        let roof = SCNBox(width: CGFloat(Self.W) + 0.16, height: 0.12, length: CGFloat(Self.D) + 0.16, chamferRadius: 0.05)
-        roof.materials = [material(color.mixed(with: .black, 0.18))]
-        let r = SCNNode(geometry: roof)
-        r.position = SCNVector3(x: 0, y: Self.H + 0.05, z: 0)
-        node.addChildNode(r)
-        // Podest (Stefan, 26.12.2026, 08:44: „sichtbarer, 3D"): zwei runde Stufen mit weicher Kante, die untere kräftiger.
         let night = scheme == .dark
-        node.addChildNode(step(radius: 2.12, height: 0.16, top: 0, tone: color.mixed(with: night ? .black : .white, night ? 0.42 : 0.72)))
-        node.addChildNode(step(radius: 2.45, height: 0.24, top: -0.16, tone: color.mixed(with: night ? .black : .white, night ? 0.58 : 0.46)))
-        // Fenster rundum, ein paar leuchten.
-        let dark = material(UIColor(hex: 0xEEF2F6)), lit = material(UIColor(hex: 0x738EA9))
-        lit.emission.contents = UIColor(hex: 0x4B627A)
+        let ink = UIColor(hex: 0x0A132A)
+        let W = Self.W, H = Self.H, D = Self.D
+        let wall = material(color.mixed(with: .white, 0.34)), trim = material(color.mixed(with: .white, 0.84))
+        let dark = material(color.mixed(with: ink, 0.3)), base = material(color.mixed(with: ink, 0.14)), flat = material(color.mixed(with: ink, 0.12))
+        let glass = material(color.mixed(with: .white, 0.72))
+        glass.roughness.contents = 0.2
+        let lit = material(UIColor(hex: 0xFFE9B8))
+        lit.emission.contents = UIColor(hex: 0xFFD98A).withAlphaComponent(night ? 0.75 : 0.3)
+
+        box(W + 0.14, 0.16, D + 0.14, 0.05, base, 0, 0.08, 0, in: node)
+        box(W, H, D, 0.06, wall, 0, H / 2 + 0.04, 0, in: node)
+        box(W + 0.2, 0.12, D + 0.2, 0.05, trim, 0, H + 0.04, 0, in: node)
+        box(W + 0.1, 0.2, D + 0.1, 0.05, dark, 0, H + 0.18, 0, in: node)
+        box(W - 0.12, 0.06, D - 0.12, 0.02, flat, 0, H + 0.27, 0, in: node)
+        box(0.62, 0.3, 0.5, 0.05, trim, 0.72, H + 0.42, -0.2, in: node)
+        box(0.7, 0.05, 0.58, 0.02, dark, 0.72, H + 0.58, -0.2, in: node)
+        tube(0.055, 0.3, trim, -0.85, H + 0.4, 0.25, in: node)
+        tube(0.085, 0.05, dark, -0.85, H + 0.56, 0.25, in: node)
+        tube(0.055, 0.22, trim, -0.6, H + 0.36, 0.25, in: node)
+        tube(0.085, 0.05, dark, -0.6, H + 0.48, 0.25, in: node)
+
         for side in 0..<4 {
             let wide = side % 2 == 0, cols = wide ? 5 : 3
-            let span = wide ? Self.W : Self.D, depth = (wide ? Self.D : Self.W) / 2 + 0.005
-            let wall = SCNNode()
-            wall.eulerAngles.y = Float(side) * .pi / 2
+            let span = wide ? W : D, depth = (wide ? D : W) / 2
+            let holder = SCNNode(), face = SCNNode()
+            holder.eulerAngles.y = Float(side) * .pi / 2
+            for y: Float in [0.79, 1.45] { box(span + 0.03, 0.035, 0.04, 0.012, trim, 0, y, depth, in: face) }
             for row in 0..<3 {
-                for col in 0..<cols {
-                    let w = SCNBox(width: 0.3, height: 0.4, length: 0.04, chamferRadius: 0.02)
-                    w.materials = [(row * 5 + col * 3 + side) % 4 == 0 ? lit : dark]
-                    let n = SCNNode(geometry: w)
-                    n.position = SCNVector3(x: (Float(col) + 0.5) / Float(cols) * span - span / 2, y: 0.42 + Float(row) * 0.66, z: depth)
-                    wall.addChildNode(n)
+                // Vorne unten in der Mitte sitzt der Eingang.
+                for col in 0..<cols where !(side == 0 && row == 0 && col == 2) {
+                    let x = (Float(col) + 0.5) / Float(cols) * span - span / 2, y = 0.5 + Float(row) * 0.66
+                    let on = (row * 5 + col * 3 + side) % 4 == 0
+                    box(0.36, 0.46, 0.05, 0.02, trim, x, y, depth + 0.012, in: face)
+                    box(0.28, 0.38, 0.05, 0.012, on ? lit : glass, x, y, depth + 0.022, in: face)
+                    box(0.28, 0.022, 0.03, 0.008, trim, x, y + 0.03, depth + 0.045, in: face)
+                    box(0.022, 0.38, 0.03, 0.008, trim, x, y, depth + 0.045, in: face)
+                    box(0.42, 0.045, 0.1, 0.015, trim, x, y - 0.25, depth + 0.035, in: face)
                 }
             }
-            node.addChildNode(wall)
+            // Die vielen kleinen Teile je Seite werden zu einem: das Drehen bleibt flüssig.
+            holder.addChildNode(face.flattenedClone())
+            node.addChildNode(holder)
         }
+
+        let front = D / 2
+        box(0.56, 0.66, 0.06, 0.03, trim, 0, 0.42, front + 0.015, in: node)
+        for x: Float in [-0.12, 0.12] {
+            box(0.21, 0.55, 0.05, 0.015, dark, x, 0.4, front + 0.035, in: node)
+            box(0.13, 0.3, 0.03, 0.01, lit, x, 0.46, front + 0.056, in: node)
+        }
+        box(0.86, 0.07, 0.42, 0.03, dark, 0, 0.82, front + 0.18, in: node)
+        box(0.74, 0.07, 0.4, 0.03, trim, 0, 0.035, front + 0.2, in: node)
+        let leaf = material(night ? color.mixed(with: ink, 0.1) : color.mixed(with: UIColor(hex: 0xB9D4EF), 0.55))
+        let bushes: [(Float, Float, Float)] = [(-1.1, 0.32, 0.2), (-0.8, 0.38, 0.14), (1.12, 0.32, 0.18), (0.84, 0.4, 0.13)]
+        for (x, z, r) in bushes {
+            let ball = SCNSphere(radius: CGFloat(r))
+            ball.segmentCount = 32
+            ball.materials = [leaf]
+            let n = SCNNode(geometry: ball)
+            n.position = SCNVector3(x: x, y: r * 0.82, z: front + z)
+            node.addChildNode(n)
+        }
+
+        // Podest (Stefan, 26.12.2026, 08:44: „sichtbarer, 3D"): zwei runde Stufen mit weicher Kante, die untere kräftiger.
+        node.addChildNode(step(radius: 2.12, height: 0.16, top: 0, tone: night ? color.mixed(with: ink, 0.62) : color.mixed(with: .white, 0.72)))
+        node.addChildNode(step(radius: 2.45, height: 0.24, top: -0.16, tone: night ? color.mixed(with: ink, 0.76) : color.mixed(with: .white, 0.44)))
         return node
     }
 

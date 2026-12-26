@@ -289,6 +289,7 @@ struct ObjectDetailView: View {
         .pageBackground()
         .navigationTitle("")
         .headBack()
+        .foldingHead(row.name, sub: address, after: 200, width: 200)
         .toolbar {
             if isAdmin {
                 HeadItem(.topBarTrailing) {
