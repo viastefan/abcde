@@ -50,7 +50,7 @@ export default function ShaderLogo({ size = 96, className = "" }: { size?: numbe
   return (
     <span className={`sl ${bild ? "is-an" : ""} ${className}`} style={{ width: w, height: size }} aria-hidden>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="sl-ruhig" src="/brand/stundello-s.png" alt="" width={w} height={size} draggable={false} />
+      <img className="sl-ruhig" src="/brand/stundello-s-mint.png" alt="" width={w} height={size} draggable={false} />
       {bild && (
         <ShaderMount
           className="sl-glut"

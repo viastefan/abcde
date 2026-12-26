@@ -217,6 +217,7 @@ export const APP_PL: Dict = {
   "agr.to": "Kto",
   "agr.noPeople": "Najpierw zaproś kogoś do firmy.",
   "agr.name": "Nazwa umowy",
+  "agr.tplLabel": "Szablon",
   "agr.gaps": "W tekście są jeszcze luki. Uzupełnij je przed wysłaniem.",
   "agr.send": "Wyślij do podpisu",
   "agr.ai": "Napisz z AI",
