@@ -131,7 +131,7 @@ export default function ComplaintsView() {
 
   return (
     <section>
-      <PageHero icon="beanstandung" tone="#48463f" title={t("bst.introTitle")} text={openCount > 0 ? t(openCount === 1 ? "bst.openOne" : "bst.openMany", { n: openCount }) : t(lead ? "bst.introLead" : "bst.intro")} />
+      <PageHero icon="beanstandung" tone="#5d7a98" title={t("bst.introTitle")} text={openCount > 0 ? t(openCount === 1 ? "bst.openOne" : "bst.openMany", { n: openCount }) : t(lead ? "bst.introLead" : "bst.intro")} />
       <div className="mt2">
         <div className="mt2-cart">
           <NelloFill topic="beanstandung" example={t("nf.exComplaint")} known={site ? { siteName: site } : undefined}

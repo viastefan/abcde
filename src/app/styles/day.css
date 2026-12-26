@@ -506,7 +506,6 @@ html.dark { --color-danger: #ff8378; }
 .dark .lv-opt { background: #03060e; }
 
 /* Desktop (15.12.2026): das Plus oben rechts darf das Kalender-Symbol der Heute-Karte nie überdecken. */
-@media (min-width: 1024px) { .sb-page .dc-cal { margin-right: 60px; } }
 
 /* Kontrast-Feinschliff (15.12.2026) */
 
@@ -595,7 +594,7 @@ html.dark { --color-danger: #ff8378; }
 .mo-way { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
 .mo-way li { padding-top: 15px; position: relative; font-size: 15px; font-weight: var(--w-600); color: var(--color-soft); white-space: nowrap; }
 .mo-way li::before { content: ""; position: absolute; inset: 0 0 auto; height: 7px; border-radius: 9px; background: var(--color-fill); }
-.mo-way .is-on::before { background: #48463f; }
+.mo-way .is-on::before { background: #5d7a98; }
 .dark .mo-way .is-on::before { background: #405368; }
 .mo-way .is-now { font-weight: var(--w-800); color: var(--color-ink); }
 .mo-way.is-urgent .is-on::before { background: var(--color-danger); }

@@ -426,6 +426,8 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Prioritäten (26.12.2026, 10:14):** A `#BE4B2A`, B `#C87A1E`, dann Graublau immer ruhiger: `#5D7A98`, `#8DA3BA`, `#B3C1CF`, `#CFD4DA`; ab D steht der Buchstabe in Tinte. Gleich in Web (`rooms-data.ts`), iPhone (`RoomPriority`) und Android.
 - **Überschriften leichter (26.12.2026, 10:23):** Titel wie „Inbox" in Stefans Vorbild, nicht fett. Die Werte stehen in `Theme.swift` und `Theme.kt`, nie einzeln setzen.
 - **Erster Bildschirm (26.12.2026, 10:23):** klein das S, zwei Zeilen, unten „Weiter", darunter leise „Demo ansehen" und die Rechtstexte. iPhone `WelcomeView`, Android `WelcomeScreen`.
+- **Fenster am Rechner (26.12.2026, 10:36):** alle gleich und schlank: höchstens 460 breit (groß 600), Ecken 20 außen und 12 innen, Titel 19, Text 14,5, Felder und Tasten 42 hoch, Schließen 32. Plus-Menü 300 breit. Maße stehen gesammelt in `desk-kompakt.css`, nicht einzeln setzen.
+- **Schrift Web-App (26.12.2026, 10:26):** Laufweite eng (Staffel in `scripts/laufweite.py`), Begrüßung 32 px, Texte kräftiger. Kein Braun oder Steingrau mehr, dafür Graublau.
 - **Zustände ansehen (26.12.2026, 10:17):** `Szenen.swift` (nur Entwicklungs-Fassung) zeigt jeden Zustand der Heute-Karte mit Beispieldaten, in der App unter Mehr → „Zustände von Heute", im Prüfstand als Bilder auf dem Zweig `pruefstand-iphone`. Neue Zustände dort ergänzen.
 - **Kleine Tasten in Karten (26.12.2026, 08:45):** neben Text in weißen Karten immer leise grau (`Palette.smallKey`, Schrift in Tinte), nie weiß und nie gefüllt.
 - **Ecken iPhone (26.12.2026, 08:41):** 14 klein, 16 Kachel, 22 Karte in Listen, 26 Karte, 30 großes Blatt. Keine Zwischenwerte.

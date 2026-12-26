@@ -47,15 +47,16 @@ export function InviteCloud({ members, size = 168 }: { members: Member[]; size?:
   );
 }
 
-const MOSAIC = [
-  "/photos/portrait-kraft-1.jpg",
-  "/photos/hotel-reinigung-2.jpg",
-  "/photos/team-einsatz-2.jpg",
-  "/photos/einsatz-anfahrt-1.jpg",
-  "/photos/boden-reinigung-1.jpg",
-  "/photos/sanitaer-detail-1.jpg",
-  "/photos/praxis-raum-1.jpg",
-  "/photos/reinigungswagen-1.jpg",
+/** Bild und Höhe des Ausschnitts: Köpfe werden nie angeschnitten. */
+const MOSAIC: [string, string][] = [
+  ["/photos/portrait-kraft-1.jpg", "8%"],
+  ["/photos/hotel-reinigung-2.jpg", "50%"],
+  ["/photos/team-einsatz-2.jpg", "20%"],
+  ["/photos/einsatz-anfahrt-1.jpg", "0%"],
+  ["/photos/boden-reinigung-1.jpg", "12%"],
+  ["/photos/sanitaer-detail-1.jpg", "50%"],
+  ["/photos/praxis-raum-1.jpg", "50%"],
+  ["/photos/reinigungswagen-1.jpg", "20%"],
 ];
 
 /** Foto-Kacheln wie auf der Website, davor die Gesichter des Teams. */
@@ -63,8 +64,8 @@ export function InviteMosaic({ members, height = 200 }: { members: Member[]; hei
   return (
     <div className="ivm" style={{ height }}>
       <div className="ivm-grid" aria-hidden>
-        {MOSAIC.map((src, i) => (
-          <span key={src} className="ivm-tile" style={{ backgroundImage: `url(${src})`, ["--i" as string]: i, ["--c" as string]: i % 4, ["--r" as string]: Math.floor(i / 4) }} />
+        {MOSAIC.map(([src, y], i) => (
+          <span key={src} className="ivm-tile" style={{ backgroundImage: `url(${src})`, ["--y" as string]: y, ["--i" as string]: i, ["--c" as string]: i % 4, ["--r" as string]: Math.floor(i / 4) }} />
         ))}
       </div>
       <div className="ivm-front">

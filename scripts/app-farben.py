@@ -80,7 +80,7 @@ for f in FILES:
 
 # ── Keine schwarzen und keine weißen Tasten ─────────────────────────────────────────────────────
 # Alles, was die Schriftfarbe als Fläche trägt (gewählte Kapsel, Haupttaste, Zähler), wird Graublau mit weißer Schrift.
-# Hell gilt das hier nur am Handy; am Rechner regelt es desk-hell.py.
+# Gilt hell und dunkel, am Handy und am Rechner.
 OHNE = ("::selection", ".cal-band", ".clock-card", ".fs-m", ".ki-", ".kip-", ".kih-", ".pc-", ".irc-", ".au-", ".site-", ".auth", ".tc-free", ".tile-blue", ".obj-seg-on")
 def teile(sel):
     weg, d, cur = [], 0, ""
@@ -102,7 +102,7 @@ def tasten(pfx, einzug=""):
     out.append(einzug + ",\n".join(einzug + pfx + " " + t for t in blau).lstrip() + " { background-color: #5d7a98 !important; color: #fff !important; }")
     out.append(einzug + pfx + ' [class~="bg-ink"] :is(.text-white, [class*="text-white/"], .text-paper):not(.auth-stage *):not(.site-scope *) { color: #fff !important; }')
 def schrift(pfx): out.append(pfx + ' :is(.inbox-tab[aria-selected="true"], [class~="bg-primary"] :is(.text-white, [class*="text-white/"])) { color: #fff !important; }')
-out.append("@media (max-width: 1023.98px) {"); schrift(HELL); tasten(HELL, "  "); out.append("}")
+schrift(HELL); tasten(HELL)
 tasten(DUNKEL)
 schrift(DUNKEL)
 

@@ -786,7 +786,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
               onClick={() => setProjectSheetOpen(true)}
               className="shrink-0 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition hover:opacity-90"
             >
-              Projekt anlegen
+              Objekt anlegen
             </button>
           </div>
           {(company.sites || []).length > 0 && (
