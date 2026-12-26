@@ -36,17 +36,19 @@ enum Palette {
     /// Neues Markensystem der Website (Stefan, 26.12.2026): Schrift und Dunkelmodus Marine, Karten sandhell auf weißem Grund,
     /// Haupttasten Hellblau mit weißer Schrift. Kein Grün mehr, auch nicht angehaucht.
     // Dunkel: ganz tiefes Schwarzblau, dieselben Werte wie im Web (`.dark` in globals.css) und auf Android (Stefan, 16.12.2026).
-    static let paper = Color(light: 0xFFFFFF, dark: 0x070D1D)
+    /// 26.12.2026, 06:43 (Stefan: „Lightmode noch mehr wie bei Claude, aber das Sandige reinbringen"): der Grund ist ein
+    /// ganz helles Sandgrau, die Karten darauf sind weiß. So sieht man jede Karte, ohne dass der Sand stark wird.
+    static let paper = Color(light: 0xF7F4EE, dark: 0x070D1D)
     /// Helles Mint des Neustart-Schilds (erst Limette, die war zu giftig), die zweite Akzentfarbe der Website (`--akz2`, Stefan 25.12.2026). Sparsam: Schilder wie „Ultra", sonst nirgends.
     static let lime = Color(hex: 0x5D7A98)
     /// Schrift auf Limette.
-    static let limeInk = Color(hex: 0x0A132A)
+    static let limeInk = Color(hex: 0xFFFFFF)
     /// Karten und Blasen.
-    static let surface = Color(light: 0xFBF8F3, dark: 0x0C1731)
+    static let surface = Color(light: 0xFFFFFF, dark: 0x0C1731)
     /// Liegt auf einer Karte: gewählte Schiene, Kachel in der Karte.
     static let lift = Color(light: 0xFFFFFF, dark: 0x16223F)
     /// Ruhige Zweitfläche: Felder, Kapseln, Nebentasten.
-    static let fill = Color(light: 0xF4EEE3, dark: 0x121D3A)
+    static let fill = Color(light: 0xF1EEE8, dark: 0x121D3A)
     /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).
     static let ink = Color(light: 0x0A132A, dark: 0xF1F3F8)
     // Dezenteres, helleres Grau (Stefan, 15.12.2026).
@@ -55,7 +57,7 @@ enum Palette {
     /// Stundello-Blau; im Dunkeln die Kornblume, damit Text lesbar bleibt.
     static let primary = Color(light: 0x0A132A, dark: 0xF1F3F8)
     /// Kornblume als Fläche.
-    static let field = Color(light: 0xF6F1E8, dark: 0x101A33)
+    static let field = Color(light: 0xF3F0EA, dark: 0x101A33)
     /// Leise blaue Tönung (eigene Chat-Blase, gewählte Kapsel).
     static var fieldSoft: Color { Color(light: Accent.now.bubbleLight, dark: Accent.now.bubbleDark) }
     /// Die Farbe der App, wählbar in „Mehr" (Accent.swift): läuft, im Einsatz, erledigt.

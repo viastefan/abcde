@@ -130,7 +130,7 @@ out = '''/* ERZEUGT von scripts/desk-hell.py, nicht von Hand ändern.
     --color-primary-faint: #ffffff; --color-primary-soft: #faf6f1; --color-secondary-soft: #faf6f1; --color-field: #faf6f1;
     --lift: #ffffff; --page-card: #ffffff; --page-field: #ffffff; --area-surface: #ffffff; }
 %(surf)s
-  %(P)s body, %(P)s .sb-page { background: #fdfbf8 !important; }
+  %(P)s body, %(P)s .sb-page { background: #f7f4ee !important; }
   /* Weniger Schatten: eine feine Linie statt weicher Wolken. */
   %(P)s .shadow-pop, %(P)s .shadow-sm, %(P)s .shadow-md, %(P)s .shadow-lg { box-shadow: 0 0 0 1px rgb(0 0 0 / .07) !important; }
   %(P)s .dc { box-shadow: 0 0 0 1px rgb(0 0 0 / .06); }
@@ -149,8 +149,11 @@ out = '''/* ERZEUGT von scripts/desk-hell.py, nicht von Hand ändern.
   }
   /* Fenster: ruhiger Titel. */
   %(P)s .sheet-title-up { font-size: 23px !important; line-height: 1.2 !important; letter-spacing: -.02em !important; }
+  /* Tasten am Rechner nie hoch (Stefan, 26.12.2026: „die Buttons am Desktop nicht so groß"): höchstens 46 px, Schrift 15 px. */
+%(klein)s  %(P)s :is(.dc-card .dc-go, .dc-card .dc-btns button.is-main, .agr-ask button) { min-height: 0 !important; max-height: 46px !important; font-size: 15px !important; }
 }
 ''' % dict(P=PFX, ALL=ALL, B=B, F=F, surf=surf,
+    klein=block(btn, "min-height: 0 !important; max-height: 46px !important; font-size: 15px !important;") if btn else "",
     btn=block(btn, B, ALL).replace("\n  ", "\n").replace("  html", "html", 1) if btn else "",
     field=block(field, "background: #fff !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14) !important;"),
     focus=block([s + ":focus" for s in field], F))

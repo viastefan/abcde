@@ -277,17 +277,25 @@ private struct ProfileContent: View {
                         .buttonStyle(PressStyle())
                 }
             }
-            VStack(alignment: .leading, spacing: 2) {
+            // Name und der Satz über sich stehen in einer weißen Karte mit beschrifteten Feldern (Stefan, 26.12.2026, 06:45:
+            // „Das hier passt nicht": Name, Schild und blasser Platzhalter hingen lose unter der Karte).
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Text(T("Name")).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
+                    Spacer(minLength: 0)
+                    if state.lens != .client, let t = state.company?.company?.mine { TarifTag(tarif: t) }
+                }
                 HStack(spacing: 8) {
                     TextField(T("Dein Name"), text: bind(.name), axis: .vertical).lineLimit(1...2)
-                        .font(.pt(22, .heavy)).foregroundStyle(Palette.ink)
+                        .font(.pt(18, .bold)).foregroundStyle(Palette.ink)
                         .textContentType(.name).submitLabel(.done).focused($focus, equals: .name)
                         .onSubmit { focus = nil }
                     mark(.name)
                 }
-                if state.lens != .client, let t = state.company?.company?.mine { TarifTag(tarif: t).padding(.top, 6) }
+                .padding(.horizontal, 14).padding(.vertical, 12).frame(minHeight: 50)
+                .background(Palette.field, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 if let e = error, e.0 == .name { Text(e.1).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
-                // Meine Karte: ein Satz über sich, die Karte oben zeigt sofort, wie andere einen sehen.
+                Text(T("Über dich")).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft).padding(.top, 4)
                 HStack(spacing: 8) {
                     TextField(T("Ein Satz über dich"), text: bind(.about), axis: .vertical).lineLimit(1...3)
                         .font(.pt(17, .medium)).foregroundStyle(Palette.ink)
@@ -295,10 +303,12 @@ private struct ProfileContent: View {
                         .onChange(of: text[.about] ?? "") { _, v in if v.count > 140 { text[.about] = String(v.prefix(140)) }; if v.contains("\n") { text[.about] = v.replacingOccurrences(of: "\n", with: ""); focus = nil } }
                     mark(.about)
                 }
-                .padding(.top, 6)
+                .padding(.horizontal, 14).padding(.vertical, 12).frame(minHeight: 50)
+                .background(Palette.field, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 Text(T("Die Karte oben ist die Vorschau: so sehen dich Team und Leitung, wenn sie auf dein Profil tippen.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, 2)
             }
-            .padding(.horizontal, 4)
+            .padding(18)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
         }
         .padding(.bottom, 8)
     }
