@@ -141,7 +141,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   @media (max-width: 860px) {
     & .site-scope main .lv-start { background: var(--fliese-b) right -40px top -60px / auto 260px no-repeat, linear-gradient(170deg, #cfe5fd 0%, #e6f2fe 46%, #f6efdf 100%) !important; }
     &.dark .site-scope main .lv-start { background: var(--fliese-b) right -40px top -60px / auto 260px no-repeat, linear-gradient(170deg, #1d4470 0%, #14283f 60%) !important; }
-    &:not(.dark) .site-scope main .sdt-in { background: var(--kranz-b) right -250px top -250px / 500px no-repeat, radial-gradient(120% 60% at 100% 0%, #cfe6fe 0%, rgb(207 230 254 / 0) 68%), radial-gradient(80% 30% at 100% 100%, #f6ecd9 0%, rgb(246 236 217 / 0) 70%), #fff !important; }
+    &:not(.dark) .site-scope main .sdt-in { background: radial-gradient(120% 60% at 100% 0%, #cfe6fe 0%, rgb(207 230 254 / 0) 68%), radial-gradient(80% 30% at 100% 100%, #f6ecd9 0%, rgb(246 236 217 / 0) 70%), #fff !important; }
     & .site-scope main .wg { background: var(--bahn) right -120px bottom -120px / 520px no-repeat, var(--voll) !important; }
     & .site-scope main .px-hero { background: var(--bahn) right -160px bottom -160px / 560px no-repeat, var(--voll) !important; }
     & .site-scope .mf-s1, & .site-scope .mf-s1 .mf-i { background: var(--bahn-l) left -120px bottom -160px / 560px no-repeat, linear-gradient(160deg, #4b9bf0, #3789e5) !important; }
@@ -150,4 +150,10 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
     & .site-scope main .pz-k.ist-chef { background: var(--fliese) right -60px top -60px / auto 260px no-repeat, var(--voll) !important; }
   }
   @media (max-width: 960px) { &.dark .site-scope .hbn-ger { background: linear-gradient(180deg, rgb(9 20 36 / .5), rgb(9 20 36 / .62)) !important; } }
+  /* 27.12.: Lesbarkeit auf weißen Karten im Dunkeln, Haken im Vergleich, das echte App-Symbol */
+  &.dark .site-scope main .vg .vg-z > p.vg-b i { color: #8cc3fb !important; }
+  &.dark .site-scope main .kr-chat .av2-b:not(.av2-ich) { color: #141414 !important; }
+  &.dark .site-scope main .kq4-ja em:last-child { color: #141414 !important; background: #ececec !important; }
+  &.dark .af-voll .af-nr, &.dark .af-voll .af-direkt :is(a, button) { color: #2f83da !important; }
+  & .site-scope main .vg .vg-s { background: url("/icons/icon-192.png?v=97") center / cover !important; }
 }
