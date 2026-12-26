@@ -305,7 +305,7 @@ private struct ProfileContent: View {
 
     private var role: String {
         switch state.lens {
-        case .admin: return T("Leitung")
+        case .admin: return state.company?.isOwner == true ? T("Inhaber") : state.company?.company != nil ? T("Admin") : T("Leitung")
         case .client: return T("Auftraggeber")
         case .worker: return workerWord(state.company?.company?.industry)
         }

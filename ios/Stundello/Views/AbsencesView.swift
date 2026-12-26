@@ -75,7 +75,16 @@ enum PhotoEncoder {
         format.scale = 1
         let renderer = UIGraphicsImageRenderer(size: size, format: format)
         let scaled = renderer.image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
-        guard let jpeg = scaled.jpegData(compressionQuality: quality) else { return nil }
+        // Der Server nimmt höchstens rund 2 MB (lib/photos.ts). Ein Foto bei wenig Licht rauscht und wird als JPEG
+        // groß: dann Stufe für Stufe stärker packen, statt dass das Bild stillschweigend abgelehnt wird (26.12.2026).
+        var q = quality
+        guard var jpeg = scaled.jpegData(compressionQuality: q) else { return nil }
+        while jpeg.count > 1_400_000, q > 0.4 {
+            q -= 0.1
+            guard let smaller = scaled.jpegData(compressionQuality: q) else { break }
+            jpeg = smaller
+        }
+        if jpeg.count > 1_900_000, maxSide > 900 { return dataURL(from: scaled, maxSide: maxSide * 0.7, quality: 0.7) }
         return "data:image/jpeg;base64," + jpeg.base64EncodedString()
     }
 }

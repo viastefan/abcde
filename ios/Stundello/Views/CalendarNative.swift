@@ -464,6 +464,7 @@ struct CalendarNewEntrySheet: View {
 
     @State private var day: Date
     @State private var who = ""
+    @State private var inviting = false
     @State private var site = ""
     @State private var what = ""
     @State private var note = ""
@@ -532,10 +533,25 @@ struct CalendarNewEntrySheet: View {
     /// Läuft bis an den Rand, nichts wird mitten im Inhalt abgeschnitten.
     private var faces: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 14) { ForEach(members) { m in face(m) } }
-                .padding(.horizontal, 18).padding(.vertical, 6)
+            HStack(spacing: 14) {
+                ForEach(members) { m in face(m) }
+                // Noch niemand im Team (Stefan, 26.12.2026): neben dem eigenen Bild steht ein Kreis mit Plus zum Einladen.
+                if state.lens == .admin, members.count <= 1 {
+                    Button { Haptics.tap(); inviting = true } label: {
+                        VStack(spacing: 10) {
+                            Image(systemName: "plus").font(.mark(22, .semibold)).foregroundStyle(Palette.ink)
+                                .frame(width: 60, height: 60).background(Palette.fill, in: Circle())
+                            Text(T("Einladen")).font(.pt(15, .bold)).foregroundStyle(Palette.soft).lineLimit(1)
+                        }
+                        .frame(width: 74)
+                    }
+                    .buttonStyle(PressStyle())
+                }
+            }
+            .padding(.horizontal, 18).padding(.vertical, 6)
         }
         .padding(.horizontal, -24)
+        .sheet(isPresented: $inviting) { InviteSheet().presentationDetents(Metrics.tall).schiftaSheet() }
     }
     private func face(_ m: CalMember) -> some View {
         let on = who == m.email

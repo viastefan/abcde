@@ -34,7 +34,8 @@ struct DotHouse: View {
     }
 
     private struct Shape { let dots: [Dot]; let height: Double }
-    private static let gap = 0.108
+    // 26.12.2026 (Stefan: „in weniger Punkten und dezenter und kein Blau"): gröberes Raster, also gut die Hälfte der Punkte.
+    private static let gap = 0.148
     private static let loop = 11.0
 
     /// Alle Formen haben gleich viele Punkte, damit die Kugel beim Wechsel nicht springt.
@@ -340,14 +341,15 @@ struct DotHouse: View {
         let cw = cos(yaw), sw = sin(yaw), cp = cos(pitch), sp = sin(pitch)
         let dark = scheme == .dark
         // Leise (Stefan, 17.12.2026, 16:47 Uhr): gedecktes Blau und Weiß, weniger Punkte, eher im Grund als davor.
-        let ink: SIMD3<Double> = dark ? SIMD3(0.59, 0.67, 0.87) : SIMD3(0.46, 0.565, 0.775)
-        let off: SIMD3<Double> = dark ? SIMD3(0.17, 0.23, 0.37) : SIMD3(0.815, 0.845, 0.915)
+        // Seit 26.12.2026 ohne Blau: warmes Grau auf Sand, im Dunkeln helles Grau.
+        let ink: SIMD3<Double> = dark ? SIMD3(0.70, 0.71, 0.74) : SIMD3(0.60, 0.575, 0.535)
+        let off: SIMD3<Double> = dark ? SIMD3(0.25, 0.27, 0.32) : SIMD3(0.875, 0.85, 0.80)
         let round = reduceMotion ? 0 : Int(t / Self.loop)
         guard let shape = Self.shapes[forms[(first + round) % max(1, forms.count)]] else { return }
         // Gelb gibt es nur hier: Licht in den Fenstern der Gebäude. Kalender und Listen leuchten blau (Stefan, 16.12.2026).
         let form = forms[(first + round) % max(1, forms.count)]
         _ = form
-        let warm: SIMD3<Double> = dark ? SIMD3(0.8, 0.9, 1) : SIMD3(0.04, 0.38, 0.91)
+        let warm: SIMD3<Double> = dark ? SIMD3(0.96, 0.94, 0.88) : SIMD3(0.36, 0.34, 0.31)
         let n = shape.dots.count
         let lightsOut = 1 - Self.ease((c - 9.2) / 0.4)
 
@@ -405,7 +407,7 @@ struct DotHouse: View {
             let dia = s * 0.031 * scale * (1 + 0.12 * on) * (0.55 + 0.45 * k) * grain
             let away = radius * scale * (1 + (1 - born) * 0.3)
             let rect = CGRect(x: cx + x * away - dia / 2, y: cy + y * away - dia / 2, width: dia, height: dia)
-            g.fill(Path(ellipseIn: rect), with: .color(Color(red: tone.x, green: tone.y, blue: tone.z).opacity(alpha * 0.8)))
+            g.fill(Path(ellipseIn: rect), with: .color(Color(red: tone.x, green: tone.y, blue: tone.z).opacity(alpha * 0.62)))
         }
     }
 }

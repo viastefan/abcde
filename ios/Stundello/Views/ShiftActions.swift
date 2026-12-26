@@ -156,7 +156,12 @@ struct ShiftActionsBlock: View {
                     ForEach(actions) { a in
                         Button { Haptics.tap(); model.error = nil; form = a } label: {
                             HStack(spacing: 10) {
-                                Image(a.image).resizable().scaledToFit().frame(width: 36, height: 36)
+                                // Löschen der selbst eingetragenen Schicht zeigt einen Papierkorb, nicht die Sanduhr der Absage.
+                                if a == .absage, info?.planned == false {
+                                    Image(systemName: "trash").font(.mark(22, .semibold)).foregroundStyle(Palette.danger).frame(width: 36, height: 36)
+                                } else {
+                                    Image(a.image).resizable().scaledToFit().frame(width: 36, height: 36)
+                                }
                                 Text(a.title(planned: info?.planned ?? true)).font(.pt(16, .bold)).tracking(-0.2).foregroundStyle(Palette.ink)
                                     .lineLimit(2).minimumScaleFactor(0.85).multilineTextAlignment(.leading)
                                 Spacer(minLength: 0)
