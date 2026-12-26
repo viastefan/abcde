@@ -40,7 +40,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import de.schifta.app.ui.theme.HeroBrush
+import de.schifta.app.ui.theme.TileGlow
+import de.schifta.app.ui.web.LineMark
 import de.schifta.app.ui.components.CardShape
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.Role
@@ -147,7 +148,7 @@ fun SettingsPage(
             RowGroup {
                 // Aven erkennt man überall an der Iris, nie an einem anderen Zeichen.
                 IconRow(R.string.aven_ask, onAven) { AvenIris(28.dp, assemble = false) }
-                if (me.isLead) IconRow(R.string.connect_title, onConnect) { BrandDots() }
+                if (me.isLead) IconRow(R.string.connect_title, onConnect, trail = { BrandDots() }) { LineMark(R.drawable.ic_link) }
                 AvenPermission(vm)
             }
         }
@@ -395,27 +396,28 @@ private fun AvenPermission(vm: MainViewModel) {
     )
 }
 
-/** Claude, ChatGPT und Gemini als ein Zeichen, so groß wie die anderen in der Liste. */
+/** Claude, ChatGPT und Gemini in überlappenden Kreisen, rechts in der Zeile. */
 @Composable
-private fun BrandDots() = androidx.compose.foundation.layout.Box(Modifier.size(38.dp)) {
-    listOf(
-        R.drawable.brand_claude to androidx.compose.ui.Alignment.TopCenter,
-        R.drawable.brand_openai to androidx.compose.ui.Alignment.BottomStart,
-        R.drawable.brand_gemini to androidx.compose.ui.Alignment.BottomEnd,
-    ).forEach { (mark, place) ->
-        androidx.compose.foundation.Image(
-            androidx.compose.ui.res.painterResource(mark),
-            contentDescription = null,
-            modifier = Modifier.align(place).size(17.dp),
-            colorFilter = if (mark == R.drawable.brand_openai) androidx.compose.ui.graphics.ColorFilter.tint(Schifta.colors.ink) else null,
-        )
+private fun BrandDots() = Row(Modifier.padding(end = 4.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy((-7).dp)) {
+    listOf(R.drawable.brand_claude, R.drawable.brand_openai, R.drawable.brand_gemini).forEach { mark ->
+        Box(
+            Modifier.size(28.dp).clip(CircleShape).background(Schifta.colors.card).padding(1.5.dp).clip(CircleShape).background(Schifta.colors.fill),
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.foundation.Image(
+                androidx.compose.ui.res.painterResource(mark),
+                contentDescription = null,
+                modifier = Modifier.size(15.dp),
+                colorFilter = if (mark == R.drawable.brand_openai) androidx.compose.ui.graphics.ColorFilter.tint(Schifta.colors.ink) else null,
+            )
+        }
     }
 }
 
-/** Kopf von „Mehr" wie auf dem iPhone: der Markenverlauf mit Bild, Name, Rolle und Adresse, darunter „Meine Karte". */
+/** Kopf von „Mehr" wie auf dem iPhone: geputzte Fliesen im Markenverlauf mit Bild, Name, Rolle und Adresse, darunter „Meine Karte". */
 @Composable
 private fun ProfileHero(name: String, photo: String?, role: String, email: String, note: String?, plan: String?, onCard: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(CardShape).background(HeroBrush).padding(18.dp)) {
+    Box(Modifier.fillMaxWidth().clip(CardShape)) { TileGlow(Modifier.matchParentSize()); Column(Modifier.fillMaxWidth().padding(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Avatar(name, size = 58.dp, photo = photo)
             Spacer(Modifier.width(14.dp))
@@ -441,5 +443,5 @@ private fun ProfileHero(name: String, photo: String?, role: String, email: Strin
                 )
             }
         }
-    }
+    } }
 }

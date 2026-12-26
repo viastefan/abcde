@@ -57,6 +57,10 @@ object Intents {
         return start(context, Intent.createChooser(send, title))
     }
 
+    /** Text oder Link über das Teilen-Menü des Geräts weitergeben. */
+    fun shareText(context: Context, text: String): Boolean =
+        start(context, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
+
     /** Vorbereitete Mail an den Support (z. B. „Nachricht melden"). */
     fun mailSupport(context: Context, subject: String, body: String): Boolean {
         val uri = Uri.parse(

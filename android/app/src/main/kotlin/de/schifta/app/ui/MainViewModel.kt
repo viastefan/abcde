@@ -142,6 +142,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     suspend fun allowLive(email: String): Boolean = runCatching { api.allowLive(email) }.isSuccess
 
+    /** Vollständige Adresse zu einem Pfad der Website. */
+    fun webAddress(path: String): String = if (path.startsWith("http")) path else de.schifta.app.BuildConfig.BASE_URL + (if (path.startsWith("/")) path else "/$path")
+
+    suspend fun invite(name: String, email: String, role: String): Result<de.schifta.app.core.InviteAnswer> =
+        runCatching { api.invite(name, email, role) }.onSuccess {
+            company.refresh()
+            overview.refresh()
+        }
+
+    suspend fun inviteLink(role: String): Result<String> =
+        runCatching { webAddress(api.inviteLink(role).path ?: throw de.schifta.app.core.ApiException(-1, null)) }
+
     /** Räume des Objekts nach Priorität; null, wenn es keine gibt oder der Abruf scheitert (dann steht einfach nichts da). */
     suspend fun roomsToday(site: String): de.schifta.app.core.RoomsTodaySite? =
         runCatching { api.roomsToday(site).sites.firstOrNull() }.getOrNull()
