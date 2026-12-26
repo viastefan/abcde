@@ -142,7 +142,7 @@ struct TeamView: View {
         let me = m.email.lowercased() == myEmail
         let works = me ? state.activeShift != nil : state.working[m.email.lowercased()] != nil
         let face = slot(me ? T("Du") : (m.displayName.components(separatedBy: " ").first ?? m.displayName)) {
-            Avatar(name: m.displayName, size: 54, email: m.email, live: false).environment(\.colorScheme, .light)
+            Avatar(name: m.displayName, size: 54, email: m.email, live: false)
                 .opacity(m.accessState == "ausstehend" ? 0.55 : 1)
                 .background { if works { LiveHalo(size: 54) } }
         }

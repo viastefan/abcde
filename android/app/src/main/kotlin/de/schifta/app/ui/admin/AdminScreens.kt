@@ -73,7 +73,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
-import de.schifta.app.ui.theme.TileGlow
+import de.schifta.app.ui.theme.SunkGround
 
 /** Start der Leitung: wer arbeitet gerade (GET /api/admin/overview). */
 @Composable
@@ -189,16 +189,18 @@ private fun OverviewRow(m: OverviewMember, news: Boolean = false, onClick: (() -
  */
 @Composable
 private fun TeamHero(members: List<OverviewMember>, onInvite: () -> Unit) {
+    val c = Schifta.colors
     val label = stringResource(R.string.invite_people)
     val shown = members.take(if (members.size > 4) 3 else 4)
     val rest = members.size - shown.size
     val green = LiveGreen
+    val ring = c.ink.copy(alpha = 0.28f)
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))) {
-        TileGlow(Modifier.matchParentSize())
+        SunkGround(Modifier.matchParentSize(), radius = 28.dp)
         Column(Modifier.fillMaxWidth().padding(20.dp)) {
             Text(
                 if (members.size < 2) stringResource(R.string.team_title) else stringResource(R.string.team_people, members.size),
-                style = MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp, lineHeight = 34.sp), color = Color.White, maxLines = 1,
+                style = MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp, lineHeight = 34.sp), color = c.ink, maxLines = 1,
             )
             Row(Modifier.fillMaxWidth().padding(top = 18.dp), verticalAlignment = Alignment.Top) {
                 shown.forEach { m ->
@@ -214,24 +216,24 @@ private fun TeamHero(members: List<OverviewMember>, onInvite: () -> Unit) {
                 }
                 if (rest > 0) {
                     HeroSlot(stringResource(R.string.team_more)) {
-                        Box(Modifier.size(54.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                            Text("+$rest", style = MaterialTheme.typography.titleSmall, color = Color.White)
+                        Box(Modifier.size(54.dp).clip(CircleShape).background(c.ink.copy(alpha = 0.07f)), contentAlignment = Alignment.Center) {
+                            Text("+$rest", style = MaterialTheme.typography.titleSmall, color = c.ink)
                         }
                     }
                 }
                 HeroSlot(stringResource(R.string.plus_invite)) {
                     Box(
-                        Modifier.size(54.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.10f))
+                        Modifier.size(54.dp).clip(CircleShape).background(c.ink.copy(alpha = 0.07f))
                             .clickable(role = Role.Button, onClick = onInvite).semantics { contentDescription = label }
                             .drawBehind {
                                 val w = 1.5.dp.toPx()
                                 drawCircle(
-                                    Color.White.copy(alpha = 0.55f), radius = this.size.minDimension / 2 - w,
+                                    ring, radius = this.size.minDimension / 2 - w,
                                     style = Stroke(w, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 5.dp.toPx()))),
                                 )
                             },
                         contentAlignment = Alignment.Center,
-                    ) { Icon(Icons.Filled.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp)) }
+                    ) { Icon(Icons.Filled.Add, contentDescription = null, tint = c.ink, modifier = Modifier.size(24.dp)) }
                 }
                 // Bei wenigen Leuten bleiben die Gesichter links beieinander.
                 repeat(5 - shown.size - (if (rest > 0) 1 else 0) - 1) { Spacer(Modifier.weight(1f)) }
@@ -244,7 +246,7 @@ private fun TeamHero(members: List<OverviewMember>, onInvite: () -> Unit) {
 private fun RowScope.HeroSlot(name: String, face: @Composable () -> Unit) {
     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
         face()
-        Text(name, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.92f), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 7.dp))
+        Text(name, style = MaterialTheme.typography.bodyMedium, color = Schifta.colors.soft, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 7.dp))
     }
 }
 

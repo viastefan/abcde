@@ -10,8 +10,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,23 +25,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlin.math.abs
-import kotlin.math.floor
-import kotlin.math.sin
 
 /** Weiße Karte mit Haarlinie: der eine Kartengrund der App, wie `cardGround` auf dem iPhone (26.12.2026). */
 @Composable
@@ -63,49 +66,7 @@ enum class Spark(private val light: Color, private val dark: Color) {
         @Composable get() = if (Schifta.colors.isDark) dark else light
 }
 
-private val Brand = listOf(Color(0xFF0A132A), Color(0xFF2C4A6E), Color(0xFF3F6FAE))
-
-/**
- * Geputzte Fliesen im Markenverlauf, wie `TileGlow` auf dem iPhone: jede glänzt ein wenig anders, links laufen sie weich aus,
- * und ein Lichtstreif wandert langsam darüber. Sind Bewegungen am Gerät aus, steht er.
- */
-@Composable
-fun TileGlow(modifier: Modifier = Modifier, side: Dp = 30.dp) {
-    val run = rememberInfiniteTransition(label = "fliesen")
-    val at by run.animateFloat(0.35f, 1.15f, infiniteRepeatable(tween(6_000), RepeatMode.Reverse), label = "licht")
-    Canvas(modifier) {
-        drawRect(Brush.linearGradient(Brand, Offset.Zero, Offset(size.width, size.height)))
-        val gap = 2.5.dp.toPx()
-        val s = side.toPx()
-        val step = s + gap
-        val cols = (size.width / step).toInt() + 2
-        val rows = (size.height / step).toInt() + 2
-        // Rechts beginnt das Raster bündig, damit oben rechts keine schmalen Reste stehen.
-        val x0 = size.width - (cols - 1) * step + gap / 2
-        val r = CornerRadius(6.dp.toPx())
-        for (row in 0 until rows) for (col in 0 until cols) {
-            val o = Offset(x0 + col * step, row * step - s * 0.35f)
-            val midX = o.x + s / 2
-            val fade = ((midX / size.width.coerceAtLeast(1f) - 0.18f) / 0.62f).coerceIn(0f, 1f)
-            if (fade <= 0f) continue
-            val v = abs(sin((col * 37 + row * 91) * 12.9898) * 43758.5453)
-            val glaze = 0.035f + (v - floor(v)).toFloat() * 0.075f
-            // Der Lichtstreif läuft schräg: je Zeile etwas versetzt.
-            val beam = size.width * at - (o.y + s / 2 - size.height / 2) * 0.45f
-            val light = (1f - abs(midX - beam) / (size.width * 0.27f)).coerceIn(0f, 1f)
-            // Nur noch ein Hauch (Stefan, 26.12.2026, 13:52: „viel viel dezenter").
-            val power = (0.3f + light * 0.5f) * fade
-            drawRoundRect(
-                Brush.linearGradient(listOf(Color.White.copy(alpha = (glaze * power * 1.5f).coerceAtMost(0.5f)), Color.White.copy(alpha = (glaze * power * 0.5f).coerceAtMost(0.3f))), o, Offset(o.x + s, o.y + s)),
-                topLeft = o, size = Size(s, s), cornerRadius = r,
-            )
-            drawRoundRect(
-                Brush.linearGradient(listOf(Color.White.copy(alpha = (0.13f * power).coerceAtMost(0.4f)), Color.Transparent), o, Offset(midX, o.y + s)),
-                topLeft = o, size = Size(s, s), cornerRadius = r, style = Stroke(0.8.dp.toPx()),
-            )
-        }
-    }
-}
+private val Night = Color(0xFF0A132A)
 
 /** Farbton einer Seite, dieselben Werte wie `PageTone` auf dem iPhone. */
 object PageTone {
@@ -136,35 +97,59 @@ fun LiveDot(modifier: Modifier = Modifier, size: Dp = 9.dp) {
     }
 }
 
-/** Verlauf einer Farbe von tief nach hell, wie auf den großen Karten. Ohne [tone] der Markenverlauf. */
-private fun deep(tone: Color?): List<Color> = if (tone == null) Brand else listOf(lerp(tone, Brand[0], 0.80f), lerp(tone, Brand[0], 0.42f), lerp(tone, Brand[0], 0.06f))
-
-/** Der Verlauf der großen Karten, im Ton des Objekts oder der Seite: ein Licht wandert ganz langsam. */
-@Composable
-fun DoneGlow(modifier: Modifier = Modifier, tone: Color? = null) {
-    val light = if (tone == null) Color(0xFF7AC3FF) else lerp(tone, Color.White, 0.42f)
-    val ground = deep(tone)
-    val run = rememberInfiniteTransition(label = "tag")
-    val at by run.animateFloat(0f, 1f, infiniteRepeatable(tween(7_000), RepeatMode.Reverse), label = "licht")
-    Canvas(modifier) {
-        drawRect(Brush.linearGradient(ground, Offset.Zero, Offset(size.width, size.height)))
-        val center = Offset(size.width * (0.45f + 0.5f * at), size.height * (1.15f - 0.25f * at))
-        drawRect(Brush.radialGradient(listOf(light.copy(alpha = 0.5f), light.copy(alpha = 0f)), center, size.width * 0.42f))
-    }
-}
-
 /** Kachel im Verlauf einer Farbe: von hell nach tief, oben links ein weiches Licht. Der Inhalt liegt weiß darauf. */
 fun Modifier.toneTile(tone: Color, shape: Shape): Modifier = clip(shape).drawBehind {
-    drawRect(Brush.linearGradient(listOf(lerp(tone, Color.White, 0.30f), tone, lerp(tone, Brand[0], 0.38f)), Offset.Zero, Offset(size.width, size.height)))
+    drawRect(Brush.linearGradient(listOf(lerp(tone, Color.White, 0.30f), tone, lerp(tone, Night, 0.38f)), Offset.Zero, Offset(size.width, size.height)))
     drawRect(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.34f), Color.Transparent), Offset(size.width * 0.22f, size.height * 0.1f), size.width * 0.75f))
 }
 
-/** Der Haken ist groß in den Verlauf eingelassen, statt als Münze darauf zu liegen. Er zeichnet sich einmal. */
+/**
+ * Weiße Fläche, in die Seite eingelassen, wie `SunkGround` auf dem iPhone (Stefan, 26.12.2026, 20:55: „statt gefärbter Boxen weiß,
+ * embedded, überall, auch der Profil-Container oben"). Oben ein weicher Schatten nach innen, dazu ein Hauch der Farbe des Themas.
+ * Schrift darauf ist Tinte, nie weiß.
+ */
+@Composable
+fun SunkGround(modifier: Modifier = Modifier, tone: Color? = null, radius: Dp = 26.dp) {
+    val dark = Schifta.colors.isDark
+    val hue = tone ?: PageTone.slate
+    Canvas(modifier) {
+        val r = radius.toPx()
+        drawRoundRect(if (dark) Color(0xFF0C1424) else Color(0xFFFCFCFD), cornerRadius = CornerRadius(r))
+        drawRoundRect(
+            Brush.radialGradient(listOf(hue.copy(alpha = if (dark) 0.20f else 0.10f), hue.copy(alpha = 0f)), Offset(size.width * 0.96f, size.height * 0.1f), 240.dp.toPx()),
+            cornerRadius = CornerRadius(r),
+        )
+        // Der Schatten nach innen: sechs immer engere Ringe, oben breiter als an den Seiten, unten keiner.
+        val whole = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r))) }
+        for (k in 1..6) {
+            val d = k * 1.1.dp.toPx()
+            val inner = Path().apply { addRoundRect(RoundRect(d * 0.45f, d, size.width - d * 0.45f, size.height + r, CornerRadius(r))) }
+            drawPath(Path.combine(PathOperation.Difference, whole, inner), Color.Black.copy(alpha = if (dark) 0.10f else 0.020f))
+        }
+        drawRoundRect(
+            Brush.verticalGradient(listOf(Color.Black.copy(alpha = if (dark) 0.4f else 0.09f), Color.Black.copy(alpha = if (dark) 0.1f else 0.03f))),
+            topLeft = Offset(0.5.dp.toPx(), 0.5.dp.toPx()), size = Size(size.width - 1.dp.toPx(), size.height - 1.dp.toPx()), cornerRadius = CornerRadius(r), style = Stroke(1.dp.toPx()),
+        )
+    }
+}
+
+/** Zeichen in seiner Farbe in die weiße Fläche geprägt: unten eine helle Kante, darauf nur ein Hauch der Farbe. */
+@Composable
+fun SunkMark(icon: Int, tone: Color, modifier: Modifier = Modifier) {
+    val dark = Schifta.colors.isDark
+    Box(modifier) {
+        Icon(painterResource(icon), contentDescription = null, tint = if (dark) Color.White.copy(alpha = 0.10f) else Color.White, modifier = Modifier.fillMaxSize().offset(y = 1.2.dp))
+        Icon(painterResource(icon), contentDescription = null, tint = tone.copy(alpha = if (dark) 0.34f else 0.24f), modifier = Modifier.fillMaxSize())
+    }
+}
+
+/** Der Haken ist in die weiße Fläche geprägt, statt als Münze darauf zu liegen. Er zeichnet sich einmal. */
 @Composable
 fun SunkCheck(modifier: Modifier = Modifier) {
+    val dark = Schifta.colors.isDark
     val pen = remember { Animatable(0f) }
     LaunchedEffect(Unit) { pen.animateTo(1f, tween(800, delayMillis = 250, easing = LinearOutSlowInEasing)) }
-    Canvas(modifier.graphicsLayer { alpha = 0.62f }) {
+    Canvas(modifier) {
         val whole = Path().apply {
             moveTo(size.width * 0.14f, size.height * 0.54f)
             lineTo(size.width * 0.40f, size.height * 0.84f)
@@ -173,10 +158,10 @@ fun SunkCheck(modifier: Modifier = Modifier) {
         val measure = PathMeasure().apply { setPath(whole, false) }
         val line = Path().also { measure.getSegment(0f, measure.length * pen.value, it, true) }
         if (pen.value <= 0f) return@Canvas
-        val stroke = Stroke(22.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val stroke = Stroke(15.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
         val d = 1.2.dp.toPx()
-        translate(0f, d) { drawPath(line, Color.White.copy(alpha = 0.22f), style = stroke) }
-        translate(0f, -d) { drawPath(line, Color(0xFF0A132A).copy(alpha = 0.30f), style = stroke) }
-        drawPath(line, Brush.linearGradient(listOf(Color(0xFF33578C), Color(0xFF7FA3CB)), Offset(0f, size.height), Offset(size.width, 0f)), style = stroke)
+        translate(0f, d) { drawPath(line, if (dark) Color(0xFF22304C) else Color.White, style = stroke) }
+        translate(0f, -d) { drawPath(line, if (dark) Color(0xFF050A14) else Color(0xFFB4C3D8), style = stroke) }
+        drawPath(line, Brush.linearGradient(if (dark) listOf(Color(0xFF1D2C48), Color(0xFF2B3E61)) else listOf(Color(0xFFC9D6E8), Color(0xFFDDE6F1)), Offset(0f, size.height), Offset(size.width, 0f)), style = stroke)
     }
 }

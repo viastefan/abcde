@@ -789,7 +789,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
           {(view !== "tag" || dayNote(selectedDay)) && (
           <h3 className="mt-7 text-[22px] font-extrabold tracking-[-0.02em]">
             {view !== "tag" && fmtDay(selectedDay, locale)}
-            {dayNote(selectedDay) && <span className={`${view !== "tag" ? "ml-2" : ""} ${dayNote(selectedDay)!.holiday ? "text-primary" : "text-faint"}`}>{dayNote(selectedDay)!.name}</span>}
+            {dayNote(selectedDay) && <span className={`${view !== "tag" ? "mt-0.5 block text-[17px] font-semibold tracking-normal sm:ml-2 sm:mt-0 sm:inline sm:text-[22px] sm:font-extrabold" : ""} ${dayNote(selectedDay)!.holiday ? "text-primary" : "text-faint"}`}>{dayNote(selectedDay)!.name}</span>}
           </h3>
           )}
           {itemsFor(selectedDay).length === 0 ? (

@@ -29,3 +29,18 @@ export function useIsAdminEmail(email: string | undefined): boolean {
   const current = useSyncExternalStore(subscribe, () => adminEmail, () => "");
   return !!email && !!current && email.trim().toLowerCase() === current;
 }
+
+/**
+ * Gesichter des Teams (26.12.2026): Listen ohne Bild-Adresse (Kalender, Aufgaben) zeigten Kürzel wie „KB", obwohl es ein Foto gibt.
+ * Die Shell kennt das Team und legt die Bilder hier ab; jeder Avatar mit Adresse holt sich seins.
+ */
+let faces = new Map<string, string>();
+export function setFaces(people: { email?: string; avatarUrl?: string }[] | null | undefined) {
+  const next = new Map((people || []).filter((p) => p.email && p.avatarUrl).map((p) => [p.email!.toLowerCase(), p.avatarUrl!]));
+  if (next.size === faces.size && [...next].every(([k, v]) => faces.get(k) === v)) return;
+  faces = next;
+  subs.forEach((fn) => fn());
+}
+export function useFace(email: string | undefined): string | undefined {
+  return useSyncExternalStore(subscribe, () => (email ? faces.get(email.trim().toLowerCase()) : undefined), () => undefined);
+}

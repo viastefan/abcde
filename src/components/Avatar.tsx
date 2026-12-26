@@ -6,7 +6,7 @@
  * ist (lib/avatar). Kein grauer Platzhalter mehr, überall gleich.
  */
 import { nameInitials } from "@/lib/avatar";
-import { useIsAdminEmail } from "@/lib/admin-ring";
+import { useFace, useIsAdminEmail } from "@/lib/admin-ring";
 
 export default function Avatar(props: {
   name: string;
@@ -66,11 +66,13 @@ export function AvatarFace({
   size?: number;
   className?: string;
 }) {
-  if (avatarUrl) {
+  const known = useFace(avatarUrl ? undefined : email);
+  const src = avatarUrl || known;
+  if (src) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={avatarUrl}
+        src={src}
         alt={name}
         width={size}
         height={size}

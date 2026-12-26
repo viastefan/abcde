@@ -40,7 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import de.schifta.app.ui.theme.TileGlow
+import de.schifta.app.ui.theme.SunkGround
 import de.schifta.app.ui.web.LineMark
 import de.schifta.app.ui.components.CardShape
 import androidx.compose.ui.text.style.TextOverflow
@@ -451,27 +451,28 @@ private fun BrandDots() = Row(Modifier.padding(end = 4.dp), horizontalArrangemen
 /** Kopf von „Mehr" wie auf dem iPhone: geputzte Fliesen im Markenverlauf mit Bild, Name, Rolle und Adresse, darunter „Meine Karte". */
 @Composable
 private fun ProfileHero(name: String, photo: String?, role: String, company: String?, email: String, note: String?, plan: String?, onCard: () -> Unit) {
-    Box(Modifier.fillMaxWidth().clip(CardShape)) { TileGlow(Modifier.matchParentSize()); Column(Modifier.fillMaxWidth().padding(18.dp)) {
+    val c = Schifta.colors
+    Box(Modifier.fillMaxWidth().clip(CardShape)) { SunkGround(Modifier.matchParentSize()); Column(Modifier.fillMaxWidth().padding(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Avatar(name, size = 58.dp, photo = photo)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(name, style = MaterialTheme.typography.headlineSmall, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(name, style = MaterialTheme.typography.headlineSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 // Der Tarif steht ruhig in derselben Zeile, ohne Marke (Stefan, 26.12.2026, 13:33).
-                Text(listOfNotNull(role, plan).joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(listOfNotNull(role, plan).joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 // Die Firma in eigener Zeile wie auf dem iPhone: in einer Zeile war hinten alles abgeschnitten.
-                if (company != null) Text(company, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.72f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (company != null) Text(company, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         VSpace(14.dp)
-        Text(email, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.7f))
+        Text(email, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = c.soft)
         VSpace(14.dp)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.16f)).clickable(role = Role.Button, onClick = onCard).heightIn(min = 44.dp).padding(horizontal = 16.dp),
+                Modifier.clip(CircleShape).background(c.ink.copy(alpha = 0.07f)).clickable(role = Role.Button, onClick = onCard).heightIn(min = 44.dp).padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text(stringResource(R.string.pk_mine), style = MaterialTheme.typography.titleSmall, color = Color.White, maxLines = 1) }
+            ) { Text(stringResource(R.string.pk_mine), style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1) }
         }
     } }
 }
