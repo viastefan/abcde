@@ -878,10 +878,10 @@ struct LiveKey: View {
             if s.isPaused {
                 let since = s.openBreakStart ?? now
                 let t = Fmt.clock(ms: max(0, now.timeIntervalSince(since) * 1000))
-                return Face(icon: "cup.and.saucer.fill", title: t, sub: T("Pause seit %@ Uhr", Fmt.time(since)), side: T("Weiterarbeiten"), spoken: T("Weiterarbeiten") + ", " + T("Pause seit %@ Uhr", Fmt.time(since)), clock: true)
+                return Face(icon: "cup.and.saucer.fill", title: t, sub: T("Seit %@", Fmt.time(since)), side: T("Weiterarbeiten"), spoken: T("Weiterarbeiten") + ", " + T("Pause seit %@ Uhr", Fmt.time(since)), clock: true)
             }
             let ms = s.netMs(now: now)
-            return Face(title: Fmt.clock(ms: ms), sub: T("Seit %@ Uhr", Fmt.time(iso: s.startAt)), side: T("Beenden"), spoken: T("Beenden") + ", " + T("Arbeitszeit %@", Fmt.duration(ms: ms)), clock: true)
+            return Face(title: Fmt.clock(ms: ms), sub: T("Seit %@", Fmt.time(iso: s.startAt)), side: T("Beenden"), spoken: T("Beenden") + ", " + T("Arbeitszeit %@", Fmt.duration(ms: ms)), clock: true)
         }
         var f = Face(title: T("Schicht starten"), spoken: T("Schicht starten"))
         guard let e = entry, !e.timeRange.isEmpty else { return f }

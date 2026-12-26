@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `Konnektoren & MCP — ${BRAND.name}`,
     description: "Deine eigene KI steuert Stundello — per MCP, mit deinen Rechten, jederzeit widerrufbar.",
-    images: [{ url: "/og-stundello.png?v=4", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
@@ -93,7 +93,7 @@ export default function KonnektorenPage() {
             <KonLinien />
             <span className="kon-mitte">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/favicon-site.svg?v=97" alt="" width={36} height={36} />
+              <img src="/favicon-site.svg?v=98" alt="" width={36} height={36} />
               <b>Stundello</b><small>{MCP_URL}</small>
             </span>
           </div>

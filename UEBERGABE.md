@@ -5,9 +5,9 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## 27.12.2026, 00:35: Hellblau überall, neues App-Symbol, schneller Start (live, sw v494)
+## 27.12.2026, 00:35: Hellblau überall, neues App-Symbol, schneller Start (live, sw v495)
 - Website, Web-App, iPhone, Android, Mac: ein Blau `#4B9BF0`. Skripte: `web-hellblau.py`, `hellblau-bilder.py`; `web-stahlblau.py`, `stahlblau-apps.py` und `logo-stahlblau.py` sind gelöscht, NICHT zurückholen.
-- App-Symbol „Aurora Eis" über `app-symbol.py`. Startbildschirm ohne künstliche Wartezeit (vorher 1,6 s iPhone, 1,5 s Web).
+- App-Symbol „Zwei Bänder" über `app-symbol.py`. Startbildschirm ohne künstliche Wartezeit (vorher 1,6 s iPhone, 1,5 s Web).
 - Rechtstext beim Anmelden ist ein Absatz (`LegalNote` iPhone/Android, `RechtsText` in AuthForm.tsx). `Avatar` auf dem iPhone holt den Zustand aus `AppState.current` statt aus der Umgebung (Absturz auf der Karte beim Kameraflug).
 - Android-Icon liegt nur in xxxhdpi vor (skaliert). Rosa bleibt nur in den zwei Bento-Kästen auf `/reinigung`.
 
