@@ -29,7 +29,7 @@ export const kindOf = (name: string): RoomKind => ROOM_KINDS.find((k) => k.re.te
 export const LETTERS = ["A", "B", "C", "D", "E", "F"] as const;
 export const letterOf = (i: number) => LETTERS[Math.min(i, 5)];
 /** Eine Farbe, abgestuft: A volles Hellblau, danach immer heller (Stefan, 26.12.2026, 23:23). Gleich wie `RoomPriority` in der App. */
-export const PRIO_COLORS = ["#4b9bf0", "#a9d0f9", "#cbe2fb", "#e0edfc", "#eaf1f9", "#eff1f4"];
+export const PRIO_COLORS = ["#4b9bf0", "#a9d0f9", "#cbe2fb", "#e0edfc", "#e5f1fe", "#eff1f4"];
 export const colorOf = (i: number) => PRIO_COLORS[Math.min(i, 5)];
 /** Weiß steht nur auf dem vollen Hellblau. */
 export const glyphOf = (i: number) => (i === 0 ? "#ffffff" : "#141518");

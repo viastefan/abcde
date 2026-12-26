@@ -35,13 +35,13 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `${BRAND.name} — ${BRAND.tagline}`,
     description: BRAND.description,
-    images: [{ url: "/og-stundello.png?v=2", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }],
   },
   twitter: {
     card: "summary_large_image",
     title: `${BRAND.name} — ${BRAND.tagline}`,
     description: BRAND.description,
-    images: ["/og-stundello.png?v=2"],
+    images: ["/og-stundello.png?v=5"],
   },
   robots: { index: true, follow: true },
   // Statusleisten-Regel (Stefan, 11.12.2026, 15:38 Uhr): Über dem
@@ -65,12 +65,12 @@ export const metadata: Metadata = {
   // ThemeSync. Versions-Nummer bei jeder Änderung erhöhen (?v=66).
   icons: {
     icon: [
-      { url: "/icons/fav-site-lm-32.png?v=96", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: light)" },
-      { url: "/icons/fav-site-lm-48.png?v=96", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: light)" },
-      { url: "/icons/fav-site-dm-32.png?v=96", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: dark)" },
-      { url: "/icons/fav-site-dm-48.png?v=96", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: dark)" },
+      { url: "/icons/fav-site-lm-32.png?v=97", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: light)" },
+      { url: "/icons/fav-site-lm-48.png?v=97", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: light)" },
+      { url: "/icons/fav-site-dm-32.png?v=97", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: dark)" },
+      { url: "/icons/fav-site-dm-48.png?v=97", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: dark)" },
     ],
-    apple: "/icons/apple-touch-icon.png?v=96",
+    apple: "/icons/apple-touch-icon.png?v=97",
   },
 };
 
@@ -79,7 +79,7 @@ export const viewport: Viewport = {
   // ThemeSync setzt danach den exakten Seitengrund der gewählten Ansicht.
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#03060e" },
+    { media: "(prefers-color-scheme: dark)", color: "#050607" },
   ],
   width: "device-width",
   initialScale: 1,

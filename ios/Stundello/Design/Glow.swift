@@ -5,8 +5,8 @@ import SwiftUI
 
 /// Farbton einer Seite, derselbe wie auf ihrer Kachel im Schnellzugriff.
 enum PageTone {
-    static let messages = Color(hex: 0x3F7EE7), money = Color(hex: 0x2C8C99), points = Color(hex: 0xCB3E8B), keys = Color(hex: 0xC58A2B)
-    static let ai = Color(hex: 0x7A63D1), ideas = Color(hex: 0xD9622B), hours = Color(hex: 0x3F7EE7), contracts = Color(hex: 0x7A63D1), live = Color(hex: 0x2FA36B), slate = Color(hex: 0x4B9BF0)
+    static let messages = Color(hex: 0x4B9BF0), money = Color(hex: 0x2C8C99), points = Color(hex: 0xCB3E8B), keys = Color(hex: 0xC58A2B)
+    static let ai = Color(hex: 0x7A63D1), ideas = Color(hex: 0xD9622B), hours = Color(hex: 0x4B9BF0), contracts = Color(hex: 0x7A63D1), live = Color(hex: 0x2FA36B), slate = Color(hex: 0x4B9BF0)
 }
 
 private let nightInk = Color(hex: 0x141518)

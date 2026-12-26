@@ -13,8 +13,8 @@ struct PdfTiles: View {
 
     private var list: [Kind] {
         [
-            Kind(id: "times", title: T("Stundenzettel"), sub: T("Dieser Monat"), path: "api/export/pdf", query: ["kind": "times"], tone: Color(hex: 0x27426B)),
-            Kind(id: "plan", title: T("Dienstplan"), sub: T("Kommende Einsätze"), path: "api/export/pdf", query: ["kind": "plan"], tone: Color(hex: 0x3F6BAE)),
+            Kind(id: "times", title: T("Stundenzettel"), sub: T("Dieser Monat"), path: "api/export/pdf", query: ["kind": "times"], tone: Color(hex: 0x4B9BF0)),
+            Kind(id: "plan", title: T("Dienstplan"), sub: T("Kommende Einsätze"), path: "api/export/pdf", query: ["kind": "plan"], tone: Color(hex: 0x7DB9F7)),
             Kind(id: "history", title: T("Alle Schichten"), sub: T("Monat für Monat"), path: "api/export/pdf", query: ["kind": "history"], tone: Color(hex: 0x4F8A6B)),
             Kind(id: "pay", title: T("Lohnzettel"), sub: T("Letzter Stand"), path: "api/wages/pdf", query: [:], tone: Color(hex: 0xB08A3C)),
             Kind(id: "all", title: T("Alles von mir"), sub: T("Plan, Zeiten, Löhne"), path: "api/export/pdf", query: ["kind": "all"], tone: Color(hex: 0x7A64A8)),

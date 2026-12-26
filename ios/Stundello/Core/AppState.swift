@@ -541,8 +541,9 @@ final class AppState: ObservableObject {
 
     // MARK: Live
 
-    /// Zählt hoch, sobald sich in der Firma etwas geändert hat; Ansichten mit eigenen Daten hören darauf.
+    /// Zählt hoch, wenn die App wieder geöffnet wird; Ansichten mit eigenen Daten hören darauf.
     @Published var livePulse = 0
+    private var openedOnce = false
     /// Wer gerade eine laufende Schicht hat (nur für die Leitung): der grüne Punkt am Profilbild.
     @Published var working: [String: WorkingNow] = [:]
 
@@ -555,27 +556,12 @@ final class AppState: ObservableObject {
         }
     }
 
-    /// Puls (Stefan, 15.12.2026): fragt nur EINEN Wert ab (`GET /api/live`) und lädt erst neu,
-    /// wenn er sich ändert. Leitung alle 4 Sekunden, Team alle 12. Läuft, solange die App offen ist.
-    func followPulse() async {
-        struct Pulse: Decodable { var v: Double? }
-        var last: Double?
+    /// Kein Dauer-Puls mehr (Stefan, 27.12.2026: „stell das unbedingt aus“, Vercel-Kosten): vorher fragte die App
+    /// alle 4 Sekunden den Server. Jetzt einmal je Öffnen; `refreshAll` holt beim Zurückkehren den ganzen Stand.
+    func refreshOnOpen() async {
         await refreshWorking()
-        while !Task.isCancelled {
-            if let p: Pulse = try? await api.get("api/live"), let v = p.v {
-                if let last, last != v {
-                    async let a: Void = refreshShifts()
-                    async let b: Void = refreshTasks()
-                    async let c: Void = refreshSchedule()
-                    async let d: Void = refreshBadges()
-                    _ = await (a, b, c, d)
-                    livePulse += 1
-                    await refreshWorking()
-                }
-                last = v
-            }
-            try? await Task.sleep(nanoseconds: lens == .admin ? 4_000_000_000 : 12_000_000_000)
-        }
+        if openedOnce { livePulse += 1 }
+        openedOnce = true
     }
 
     // MARK: Aufgaben

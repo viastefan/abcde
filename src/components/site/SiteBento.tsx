@@ -50,7 +50,7 @@ function Stadtplan() {
   return (
     <svg className="bt-plan" viewBox="0 0 640 440" preserveAspectRatio="xMinYMid slice" aria-hidden>
       <rect width="640" height="440" fill="#4b9bf0" />
-      <path d="M-20 330 C90 300 120 380 230 352 S 420 250 660 286 V 470 H -20 Z" fill="#7fa7dc" opacity=".55" />
+      <path d="M-20 330 C90 300 120 380 230 352 S 420 250 660 286 V 470 H -20 Z" fill="#77b6f8" opacity=".55" />
       <path d="M196 -10 L330 -10 L300 96 L176 78 Z M470 150 L600 130 L640 230 L500 250 Z" fill="#82baf5" opacity=".5" />
       <g fill="none" stroke="#71b0f3" strokeLinecap="round">
         <g strokeWidth="15"><path d="M-20 40 L660 128" /><path d="M-20 214 L660 262" /><path d="M20 -20 L104 470" /><path d="M232 -20 L190 470" /><path d="M500 -20 L588 470" /></g>

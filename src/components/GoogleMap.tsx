@@ -80,13 +80,13 @@ const CALM_STYLES = [
 /** Dunkle Karte für den Darkmode: tiefe, ruhige Flächen, helle Namen. */
 const NIGHT_STYLES = [
   { elementType: "geometry", stylers: [{ color: "#0c0d0f" }] },
-  { elementType: "labels.text.fill", stylers: [{ color: "#9aa0ab" }] },
-  { elementType: "labels.text.stroke", stylers: [{ color: "#0a132a" }] },
+  { elementType: "labels.text.fill", stylers: [{ color: "#9e9fa0" }] },
+  { elementType: "labels.text.stroke", stylers: [{ color: "#121314" }] },
   { featureType: "poi", stylers: [{ visibility: "off" }] },
   { featureType: "transit", stylers: [{ visibility: "off" }] },
   { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
-  { featureType: "road", elementType: "geometry", stylers: [{ color: "#142754" }] },
-  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#646977" }] },
+  { featureType: "road", elementType: "geometry", stylers: [{ color: "#2687ed" }] },
+  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#68696a" }] },
   { featureType: "water", elementType: "geometry", stylers: [{ color: "#0c0d0f" }] },
 ];
 

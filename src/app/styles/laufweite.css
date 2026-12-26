@@ -1,5 +1,6 @@
 /* ERZEUGT von scripts/laufweite.py. Nicht von Hand ändern, Skript neu laufen lassen. */
 html:has(.sb-page):not(#l1):not(#l2) .qk-n { letter-spacing: -.016em; }
+html:has(.sb-page):not(#l1):not(#l2):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) { letter-spacing: -.024em !important; }
 html:has(.sb-page):not(#l1):not(#l2) .mk-sky>button,
 html:has(.sb-page):not(#l1):not(#l2) .mk-when b,
 html:has(.sb-page):not(#l1):not(#l2) .mk-p b,
@@ -65,5 +66,8 @@ html:has(.sb-page):not(#l1):not(#l2) .home-qk .qk-t.qk-t { letter-spacing: -.008
 }
 @media (max-width: 639px) {
 html:has(.sb-page):not(#l1):not(#l2) .ph-tile span { letter-spacing: -.024em; }
+}
+@media (min-width: 1024px) {
+html:has(.sb-page):not(#l1):not(#l2):has(.sb-page):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5) { letter-spacing: -.016em !important; }
 }
 html:has(.sb-page):not(#l1):not(#l2) body { letter-spacing: -.016em; }

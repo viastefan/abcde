@@ -54,7 +54,7 @@ export default function HeroCards({ lead }: { lead?: ReactNode }) {
             <div className={`hero-pop-box ${open === "dash" ? "is-dash" : ""}`} onClick={(e) => e.stopPropagation()}>
               {open === "video" ? (
                 <video ref={video} poster="/media/erklaer/poster.jpg" controls playsInline preload="auto">
-                  <source src="/media/erklaer/schifta-erklaert.mp4" type="video/mp4" />
+                  <source src="/media/erklaer/schifta-erklaert.mp4?v=2" type="video/mp4" />
                 </video>
               ) : (
                 <>

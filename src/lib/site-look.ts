@@ -12,22 +12,22 @@ export type SiteLook = { color: string; imageUrl?: string; address?: string; ico
 type Raw = { imageOff?: boolean; color?: string; icon?: string; imageUrl?: string; address?: string };
 
 const KINDS: [string, string, string[]][] = [
-  ["praxis", "#3e6aad", ["praxis", "arzt", "dr.", "zahn", "physio", "therap"]],
-  ["klinik", "#253f67", ["klinik", "krankenhaus", "pflege", "senioren"]],
-  ["fitness", "#3f6bae", ["fitness", "gym", "injoy", "sport", "studio", "mcfit"]],
-  ["schule", "#5B5BD6", ["schule", "uni", "akademie", "gymnasium"]],
+  ["praxis", "#4a9af0", ["praxis", "arzt", "dr.", "zahn", "physio", "therap"]],
+  ["klinik", "#3790ee", ["klinik", "krankenhaus", "pflege", "senioren"]],
+  ["fitness", "#4b9bf0", ["fitness", "gym", "injoy", "sport", "studio", "mcfit"]],
+  ["schule", "#7ab5f4", ["schule", "uni", "akademie", "gymnasium"]],
   ["kita", "#E25C9B", ["kita", "kindergarten", "krippe", "hort"]],
   ["hotel", "#8E5CE6", ["hotel", "pension", "gästehaus", "hostel"]],
-  ["gastro", "#3f6bae", ["restaurant", "café", "cafe", "gasthof", "bistro", "bar ", "bäckerei", "kantine"]],
-  ["laden", "#253f66", ["laden", "shop", "markt", "boutique", "store", "apotheke"]],
-  ["lager", "#5f6f86", ["lager", "halle", "logistik", "cargo"]],
-  ["treppenhaus", "#6B7280", ["treppenhaus", "stiege"]],
-  ["wohnen", "#27436c", ["wohnung", "haus", "villa", "wohnanlage", "whg"]],
+  ["gastro", "#4b9bf0", ["restaurant", "café", "cafe", "gasthof", "bistro", "bar ", "bäckerei", "kantine"]],
+  ["laden", "#3690ee", ["laden", "shop", "markt", "boutique", "store", "apotheke"]],
+  ["lager", "#6c6d6e", ["lager", "halle", "logistik", "cargo"]],
+  ["treppenhaus", "#707172", ["treppenhaus", "stiege"]],
+  ["wohnen", "#3a92ee", ["wohnung", "haus", "villa", "wohnanlage", "whg"]],
   ["bank", "#6b685e", ["bank", "sparkasse", "versicherung"]],
-  ["auto", "#27426b", ["auto", "kfz"]],
-  ["werkstatt", "#4a5568", ["werkstatt", "handwerk"]],
+  ["auto", "#3a91ee", ["auto", "kfz"]],
+  ["werkstatt", "#535455", ["werkstatt", "handwerk"]],
   ["kirche", "#8A7A64", ["kirche", "rathaus", "amt", "gemeinde"]],
-  ["buero", "#3e6aad", ["büro", "buero", "office", "kanzlei", "agentur", "gmbh"]],
+  ["buero", "#4a9af0", ["büro", "buero", "office", "kanzlei", "agentur", "gmbh"]],
 ];
 /** Zum Auswählen, gleiche Kennungen und Reihenfolge wie SiteIconKind.all (SiteIcons.swift). */
 export const SITE_KINDS: { id: string; title: string }[] = [
@@ -37,7 +37,7 @@ export const SITE_KINDS: { id: string; title: string }[] = [
 /** Suchwort für /api/object-icon je Zeichen. */
 export const KIND_WORD: Record<string, string> = { praxis: "praxis", klinik: "klinik", buero: "büro", fitness: "fitness", schule: "schule", kita: "kita", hotel: "hotel", gastro: "restaurant", laden: "laden", lager: "lager", wohnen: "wohnhaus", treppenhaus: "treppenhaus", bank: "bank", auto: "autohaus", werkstatt: "werkstatt", kirche: "rathaus", sonst: "gebäude" };
 /** Farben zur Auswahl (SiteIconStore.palette). */
-export const SITE_COLORS = ["#27426b", "#315489", "#253f66", "#27436c", "#8E5CE6", "#E25C9B", "#3f6bae", "#E0483A", "#5B5BD6", "#7c8896"];
+export const SITE_COLORS = ["#3a91ee", "#2887ed", "#3690ee", "#3a92ee", "#8E5CE6", "#E25C9B", "#4b9bf0", "#E0483A", "#7ab5f4", "#858687"];
 /** Zeichen aus dem Namen, leer wenn nichts passt. */
 export function guessKind(name: string): string {
   const n = name.trim().toLowerCase();
@@ -45,9 +45,9 @@ export function guessKind(name: string): string {
 }
 /** Was für ein Objekt gespeichert ist (für das Bearbeiten). */
 export const savedSiteLook = async (name: string) => { refreshSiteLooks(); return (await load()).get(key(name)); };
-const REST = ["#315489", "#8E5CE6", "#253f66", "#E25C9B", "#3f6bae", "#27436c", "#5B5BD6"];
+const REST = ["#2887ed", "#8E5CE6", "#3690ee", "#E25C9B", "#4b9bf0", "#3a92ee", "#7ab5f4"];
 /** Ohne Objekt: Kupfer, wie die Schicht-Karte der App. */
-export const NO_SITE_COLOR = "#102044";
+export const NO_SITE_COLOR = "#1e1f20";
 
 export function guessColor(name: string): string {
   const n = name.trim().toLowerCase();

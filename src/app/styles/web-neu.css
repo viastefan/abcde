@@ -75,12 +75,12 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .site-scope main .nz-bild li { border-radius: 12px !important; background: #fff !important; border: 1px solid #f0f0f0 !important; box-shadow: 0 1px 2px rgb(20 20 20 / .04) !important; color: #141414 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   & .site-scope main .nz-bild li span { color: inherit !important; }
   & .site-scope main .nz-bild li svg { color: var(--haupt-text, #4b9bf0) !important; }
-  &.dark .site-scope main .nz-bild li { background: #18223a !important; border-color: rgb(255 255 255 / .08) !important; color: #fff !important; }
+  &.dark .site-scope main .nz-bild li { background: #212223 !important; border-color: rgb(255 255 255 / .08) !important; color: #fff !important; }
 
   /* ── Preise: Gesichter und ruhige Zeichen ── */
   & .site-scope .ps-g1 img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; margin-left: -10px; box-shadow: 0 0 0 3px #f3f3f3; }
   & .site-scope .ps-g1 img:first-child { margin-left: 0; }
-  &.dark .site-scope .ps-g1 img { box-shadow: 0 0 0 3px #0d1730; }
+  &.dark .site-scope .ps-g1 img { box-shadow: 0 0 0 3px #161718; }
   & .site-scope .ps-g1 .ps-zahl { display: grid; place-items: center; min-width: 46px; height: 46px; margin-left: 10px; border-radius: 12px; background: var(--haupt, #4b9bf0); color: #fff !important; font-size: 18px; font-weight: 560; }
   &:not(.dark) .site-scope .ps-g :is(i) { background: var(--haupt, #4b9bf0) !important; }
   &:not(.dark) .site-scope .ps-g2 i.is-ab { background: #a7cef8 !important; }
@@ -118,22 +118,22 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 
   /* ── Rosa NUR als Hintergrund der zwei Bento-Kästen „Umzug" und „Handy", mit Muster (Stefan, 26.12.2026, 14:23:
      „nur bei zwei Boxen, nicht überall"). Nebentasten, Marken und Hinweise sind neutral. Die Namen --rosa… bleiben, die Werte nicht. ── */
-  & { --rosa: #e2e4e7; --rosa-hell: #f0f6fc; --rosa-rand: #e4e7ea; --rosa-taste: #ececee; --rosa-text: #1f61a7; }
-  &.dark { --rosa: rgb(255 255 255 / .18); --rosa-hell: rgb(255 255 255 / .05); --rosa-rand: rgb(255 255 255 / .1); --rosa-taste: rgb(255 255 255 / .1); --rosa-text: #d5e6f8; }
-  &:not(.dark) .site-scope :is(.mu-sand, .kq4-3 .kq4-f, .ps-r3 article:nth-child(2) .ps-g) { background: radial-gradient(75% 85% at 96% 4%, rgb(75 155 240 / .3), transparent 76%), #eaf3fc !important; }
-  &.dark .site-scope .mu-sand { background: radial-gradient(75% 85% at 96% 4%, rgb(75 155 240 / .3), transparent 74%), #0d1730 !important; }
+  & { --rosa: #e2e4e7; --rosa-hell: #eef6fe; --rosa-rand: #e4e7ea; --rosa-taste: #ececee; --rosa-text: #308cee; }
+  &.dark { --rosa: rgb(255 255 255 / .18); --rosa-hell: rgb(255 255 255 / .05); --rosa-rand: rgb(255 255 255 / .1); --rosa-taste: rgb(255 255 255 / .1); --rosa-text: #d0e6fd; }
+  &:not(.dark) .site-scope :is(.mu-sand, .kq4-3 .kq4-f, .ps-r3 article:nth-child(2) .ps-g) { background: radial-gradient(75% 85% at 96% 4%, rgb(75 155 240 / .3), transparent 76%), #e8f3fe !important; }
+  &.dark .site-scope .mu-sand { background: radial-gradient(75% 85% at 96% 4%, rgb(75 155 240 / .3), transparent 74%), #161718 !important; }
   &:not(.dark) .site-scope main :is(.bt-um .bt-vis, .bt-ein .mu) { background: radial-gradient(75% 85% at 96% 4%, #f7c6d4 0%, rgb(249 213 223 / .55) 44%, transparent 78%), radial-gradient(60% 70% at 0% 100%, rgb(249 205 217 / .75), transparent 72%), #ffeff3 !important; }
-  &.dark .site-scope main :is(.bt-um .bt-vis, .bt-ein .mu) { background: radial-gradient(75% 85% at 96% 4%, rgb(255 170 195 / .26), transparent 74%), #0d1730 !important; }
+  &.dark .site-scope main :is(.bt-um .bt-vis, .bt-ein .mu) { background: radial-gradient(75% 85% at 96% 4%, rgb(255 170 195 / .26), transparent 74%), #161718 !important; }
   & .site-scope main .bt-um .bt-vis::before { background: repeating-linear-gradient(135deg, rgb(176 72 108 / .2) 0 1px, transparent 1px 13px) !important; opacity: 1 !important; filter: none !important; -webkit-mask: linear-gradient(120deg, #000, rgb(0 0 0 / .25) 55%, #000); mask: linear-gradient(120deg, #000, rgb(0 0 0 / .25) 55%, #000); }
   & .site-scope main .bt-ein .mu::before { background: repeating-radial-gradient(circle at 84% 112%, rgb(176 72 108 / .2) 0 1px, transparent 1px 26px) !important; opacity: 1 !important; filter: none !important; -webkit-mask: none; mask: none; }
   & .site-scope :is(.sbn-marke, .hd-beta, .nav-beta, .site-beta, .ps-zyklus em, .foot-beta) { background: var(--rosa-taste) !important; color: var(--rosa-text) !important; border-color: transparent !important; }
   & .site-scope .sbn-marke :is(i, span)::before, & .site-scope .sbn-marke > i { background-color: var(--haupt, #4b9bf0) !important; }
   & .site-scope main :is(.hero-ap-btn:not(.is-dark), .sbn-acts > a:not(.site-btn):nth-child(2), .sbn-acts > .is-zweit, .av2-mehr > button, .av2-frage em:not(.is-ja), .kq4-ja > em:last-child:not(:first-child), .unx-ja > u) { background: var(--rosa-taste) !important; color: var(--sx-ink) !important; border-color: transparent !important; box-shadow: none !important; }
   & .site-scope main :is(.hero-ap-btn:not(.is-dark), .av2-mehr > button):hover { background: var(--rosa) !important; }
-  &:not(.dark) .site-scope main .vg-tab :is(.vg-neu, [class*="vg-m"], .vg-z > :last-child) { background-color: #eaf3fc !important; }
+  &:not(.dark) .site-scope main .vg-tab :is(.vg-neu, [class*="vg-m"], .vg-z > :last-child) { background-color: #e8f3fe !important; }
   & .site-scope :is(header, footer) a[href="/marktplatz"]:not(.site-btn)::after { background: var(--rosa-taste) !important; color: var(--rosa-text) !important; border-color: transparent !important; }
   &:not(.dark) .site-scope main .unx-g { background: #f3f3f3 !important; }
-  &:not(.dark) .site-scope main .unx-box:is(:nth-child(2), :nth-child(3)) .unx-g { background: #e2eefa !important; }
+  &:not(.dark) .site-scope main .unx-box:is(:nth-child(2), :nth-child(3)) .unx-g { background: #dfeefd !important; }
   & .site-scope main .dn-kurz { background: var(--rosa-hell) !important; border-color: var(--rosa-rand) !important; }
 
   /* ── Zeichen ── */
@@ -225,7 +225,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .dh-sx-a.is-on { background: #f4f4f4 !important; }
   & .dh-sx-a b { font-size: 15px !important; line-height: 22px !important; font-weight: 520 !important; letter-spacing: 0 !important; color: #141414; }
   & .dh-sx-a small { font-size: 13px !important; font-weight: 500 !important; color: #8a8a8a !important; }
-  &.dark .dh-sx { background: rgb(3 6 14 / .66) !important; } &.dark .dh-sx-box { background: #121417 !important; border-color: rgb(255 255 255 / .1); color: #fff !important; }
+  &.dark .dh-sx { background: rgb(5 6 7 / .66) !important; } &.dark .dh-sx-box { background: #121417 !important; border-color: rgb(255 255 255 / .1); color: #fff !important; }
   &.dark .dh-sx-in, &.dark .dh-sx-a.is-on { background: rgb(255 255 255 / .08) !important; } &.dark .dh-sx-in input, &.dark .dh-sx-a b { color: #fff !important; } &.dark .dh-sx-x { background: rgb(255 255 255 / .1) !important; color: rgb(255 255 255 / .7) !important; }
 
   /* ── Fuß: kein Kasten, kein eigener Grund; Kleingedrucktes über die ganze Breite, © unten links ── */
@@ -275,7 +275,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .af-voll .af-erg.is-empf { background: rgb(255 255 255 / .78) !important; border: 1px solid #f0f0f0; box-shadow: none !important; }
   & .af-voll .af-okring { justify-self: start !important; margin: 0 0 14px !important; display: block !important; width: 30px !important; }
   & .af-voll .af-direkt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 24px 0 0; font-size: 15px; line-height: 22px; font-weight: 500; color: #6f6f6f; }
-  & .af-voll .af-direkt :is(a, button) { padding: 0; border: 0; background: none; font: inherit; color: #2379d5; text-decoration: none; cursor: pointer; }
+  & .af-voll .af-direkt :is(a, button) { padding: 0; border: 0; background: none; font: inherit; color: #2f83da; text-decoration: none; cursor: pointer; }
   & .af-voll .af-wir { flex: none; display: flex; align-items: center; justify-content: center; gap: 0; margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: #6f6f6f; }
   & .af-voll .af-wir img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; object-position: 50% 25%; box-shadow: 0 0 0 2px #fff; } & .af-voll .af-wir img + img { margin-left: -8px; } & .af-voll .af-wir span { margin-left: 10px; }
 
@@ -291,7 +291,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
     & .au-root .au-grid { grid-template-columns: minmax(420px, 1fr) minmax(0, 1.15fr) !important; max-width: none !important; gap: 0 !important; padding: 12px !important; height: 100vh !important; }
     & .au-root .au-stage-wrap { order: 2; position: relative; height: calc(100vh - 24px) !important; max-height: none !important; aspect-ratio: auto !important; border-radius: 20px; overflow: hidden; }
     & .au-root .au-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; }
-    & .au-root .lm-stage { position: absolute !important; inset: 0 !important; border-radius: 0 !important; background: linear-gradient(200deg, transparent 40%, rgb(20 28 38 / .34)) !important; place-items: end start !important; padding: 32px; }
+    & .au-root .lm-stage { position: absolute !important; inset: 0 !important; border-radius: 0 !important; background: linear-gradient(200deg, transparent 40%, rgb(26 27 28 / .34)) !important; place-items: end start !important; padding: 32px; }
     & .au-root .lm-canvas { width: min(340px, 74%) !important; }
     & .au-root .lm-canvas :is(.lm-card, .lm-toast, .lm-note, .lm-row) { box-shadow: 0 24px 50px -28px rgb(20 20 20 / .55); }
     & .au-root .lm-btn { border-radius: 10px !important; }

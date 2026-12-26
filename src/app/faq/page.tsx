@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `Fragen & Antworten — ${BRAND.name}`,
     description: "Alles Wichtige zu Stundello — ohne Kleingedrucktes.",
-    images: [{ url: "/og-stundello.png?v=2", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 

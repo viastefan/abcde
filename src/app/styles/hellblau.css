@@ -4,7 +4,7 @@
    --himmel  Weiß in Hellblau in einen Hauch Sand, wie die Marktplatz-Karte der App, für dunkle Schrift
    Muster aus public/muster (scripts/muster.py). Nie zweimal dasselbe Muster nebeneinander. */
 html {
-  --haupt: #4b9bf0; --haupt-text: #2673c8;
+  --haupt: #4b9bf0; --haupt-text: #2f83da;
   --voll: radial-gradient(80% 90% at 100% 0%, rgb(255 253 248 / .46), transparent 58%), radial-gradient(120% 130% at 100% 0%, #93cbfe 0%, rgb(147 203 254 / 0) 64%), linear-gradient(160deg, #4495ed, #3789e5);
   --himmel: radial-gradient(90% 100% at 100% 0%, #b8dafd 0%, rgb(184 218 253 / 0) 64%), radial-gradient(70% 70% at 100% 100%, #f4ead6 0%, rgb(244 234 214 / 0) 66%), linear-gradient(120deg, #f1f7ff, #e3f0fe);
   --himmel-tief: radial-gradient(100% 110% at 100% 0%, #9ccdfd 0%, rgb(156 205 253 / 0) 66%), radial-gradient(70% 70% at 100% 100%, #f1e4ca 0%, rgb(241 228 202 / 0) 66%), linear-gradient(130deg, #dcecfd, #cbe3fc);

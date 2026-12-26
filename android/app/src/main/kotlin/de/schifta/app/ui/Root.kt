@@ -146,7 +146,7 @@ fun SchiftaRoot(vm: MainViewModel) {
                     // Start: das S steht ruhig, unten klein der Name, fast im Grund (wie auf dem iPhone).
                     de.schifta.app.ui.components.SunkMark(112.dp)
                     androidx.compose.material3.Text(
-                        "STUNDELLO", color = if (c.isDark) androidx.compose.ui.graphics.Color(0xFF27325A) else androidx.compose.ui.graphics.Color(0xFFD2D2D2),
+                        "STUNDELLO", color = if (c.isDark) androidx.compose.ui.graphics.Color(0xFF3A3B3C) else androidx.compose.ui.graphics.Color(0xFFD2D2D2),
                         fontSize = 10.sp, letterSpacing = 3.2.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                         modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 40.dp),
                     )

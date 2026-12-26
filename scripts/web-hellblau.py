@@ -1,74 +1,73 @@
 #!/usr/bin/env python3
-"""Stahlblau #3F6FAE → Hellblau #4B9BF0 im ganzen Web (Stefan, 26.12.2026, 23:51: „neues Hellblau auf der App, mach das auf die komplette
-Website"). Ersetzt web-stahlblau.py. Mehrfach ausführbar: das Neue liegt außerhalb des gesuchten Bereichs.
-Schrift in der Akzentfarbe wird dunkler (#2673C8), damit sie auf Weiß lesbar bleibt.
-Aufruf:  python3 scripts/web-hellblau.py src           Farben im Code
-         python3 scripts/web-hellblau.py bild DATEI …  Bildschirmfotos der App (Webp/Png), Fotos nie
-         python3 scripts/web-hellblau.py cube DATEI     Farbtabelle für Filme"""
-import re, sys, colorsys, pathlib
-TEXT = "#2673c8"
-# Gespeicherte Wahl, Objektfarben und fremde Logos bleiben.
-AUS = {"BrandLogo.tsx", "StoreBadges.tsx", "accent.ts", "avatar.ts", "AvatarStudio.tsx", "site-look.ts", "sites.ts", "wissen.ts", "onsite-data.ts", "taskicons.tsx", "market-data.ts", "rooms-data.ts"}
-L_ = [(0, 0), (.21, .215), (.29, .37), (.38, .505), (.465, .618), (1, 1)]
-S_ = [(0, .6), (.21, .61), (.29, .68), (.38, .72), (.465, .846), (1, .846)]
-def lin(t, x):
-    for (a, b), (c, d) in zip(t, t[1:]):
-        if x <= c: return b + (d - b) * (x - a) / (c - a)
-    return t[-1][1]
-def neu(r, g, b):
-    h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255); h *= 360
-    if (r, g, b) == (63, 111, 174): return (75, 155, 240)
-    if 205 <= h <= 219.5 and .36 <= s <= .565 and .19 <= l < .985: n, t = lin(L_, l), lin(S_, l)
-    elif 203 <= h <= 217 and .2 <= s < .36 and l >= .84: n, t = l, .72
-    else: return None
-    return tuple(round(v * 255) for v in colorsys.hls_to_rgb(211 / 360, n, t))
-def code(root):
-    def schrift(t, i):
-        k = t.rfind(";", 0, i); a = max(k, t.rfind("{", 0, i), t.rfind(",", 0, i) if "gradient" not in t[max(k, 0):i] else -1)
-        return re.search(r"(^|[\s{;(\"'])(color|--[\w-]*(link|text)[\w-]*)\s*:\s*[\"']?(var\([\w-]+,\s*)?$", t[max(a, 0):i]) is not None
-    n = 0
-    for q in pathlib.Path(root).rglob("*"):
-        if q.suffix not in (".css", ".tsx", ".ts") or q.name in AUS: continue
-        t = o = q.read_text()
-        def hx(m):
-            x = m[1]; rgb = tuple(int(x[i:i + 2], 16) for i in (0, 2, 4)); c = neu(*rgb)
-            if not c: return m[0]
-            l = colorsys.rgb_to_hls(*[v / 255 for v in rgb])[1]
-            if .4 < l < .56 and schrift(t, m.start()): return TEXT + x[6:]
-            return "#%02x%02x%02x" % c + x[6:]
-        def rg(m):
-            c = neu(int(m[2]), int(m[4]), int(m[6])); return m[0] if not c else f"{m[1]}{c[0]}{m[3]}{c[1]}{m[5]}{c[2]}"
-        t = re.sub(r"#([0-9a-fA-F]{8}|[0-9a-fA-F]{6})(?![0-9a-zA-Z_-])", hx, t)
-        t = re.sub(r"(rgba?\(\s*)(\d{1,3})(\s*,\s*|\s+)(\d{1,3})(\s*,\s*|\s+)(\d{1,3})(?=[\s,/)])", rg, t)
-        t = re.sub(r"(:\s*)(\d{1,3})( )(\d{1,3})( )(\d{1,3})(?=\s*[;}])", rg, t)
-        if t != o: q.write_text(t); n += 1
-    print("geändert", n)
-def karte(a):
-    """a: Feld (…, 3) in 0…1. Gibt das umgefärbte Feld und das Gewicht zurück; nur das alte Stahlblau und seine Abstufungen ändern sich."""
-    import numpy as np
-    mx, mn = a.max(-1), a.min(-1); d = mx - mn; l = (mx + mn) / 2
-    s = np.where(d > 0, d / (1 - np.abs(2 * l - 1) + 1e-6), 0)
-    r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    h = np.where((mx == b) & (d > 0), 60 * ((r - g) / (d + 1e-6) + 4), 0)
-    w = np.clip((9 - np.abs(h - 214)) / 3, 0, 1) * np.clip((s - .30) / .06, 0, 1) * np.clip((.62 - s) / .05, 0, 1) * (d > .02) * (l > .19)
-    nl = np.interp(l, [x for x, _ in L_], [y for _, y in L_]); ns = np.interp(l, [x for x, _ in S_], [y for _, y in S_])
-    c = (1 - np.abs(2 * nl - 1)) * ns; H = 211 / 60; x = c * (1 - abs(H % 2 - 1)); m = nl - c / 2
-    return np.clip(a * (1 - w[..., None]) + np.stack([m, m + x, m + c], -1) * w[..., None], 0, 1), w
-def bild(paths):
-    import numpy as np
-    from PIL import Image
-    for p in paths:
-        im = Image.open(p); al = im.getchannel("A") if im.mode == "RGBA" else None
-        o, w = karte(np.asarray(im.convert("RGB")).astype(np.float32) / 255)
-        out = Image.fromarray((o * 255 + .5).astype(np.uint8))
-        if al is not None: out.putalpha(al)
-        out.save(p, **({"quality": 90, "method": 6} if str(p).endswith("webp") else {"quality": 88, "optimize": True} if str(p).endswith("jpg") else {"optimize": True}))
-        print(p, f"{(w > .5).mean():.1%}")
-def cube(p, n=65):
-    """Farbtabelle für ffmpeg:  ffmpeg -i alt.mp4 -vf lut3d=hellblau.cube:interp=tetrahedral neu.mp4"""
-    import numpy as np
-    g = np.linspace(0, 1, n); b, gg, r = np.meshgrid(g, g, g, indexing="ij")
-    o, _ = karte(np.stack([r, gg, b], -1))
-    pathlib.Path(p).write_text(f"LUT_3D_SIZE {n}\n" + "\n".join("%.5f %.5f %.5f" % tuple(v) for v in o.reshape(-1, 3)) + "\n")
-if __name__ == "__main__":
-    {"bild": lambda: bild(sys.argv[2:]), "cube": lambda: cube(sys.argv[2])}.get(sys.argv[1], lambda: code(sys.argv[1]))()
+"""Ein Blau überall: Hellblau #4B9BF0 (Stefan, 27.12.2026, 00:12: „Hellblau überall", App, Web-App, Website, App-Symbol).
+Ersetzt web-stahlblau.py. Stahlblau, Marine und Graublau werden je nach Aufgabe umgesetzt:
+  fast schwarzes Marine      -> neutrales Schwarz oder Dunkelgrau, gleiche Helligkeit
+  dunkles und mittleres Blau -> Fläche #4B9BF0 (Abstufungen bleiben), Schrift #2F83DA, im Dunkeln Schrift #7DB9F7, Fläche neutral
+  blaustichiges Grau         -> neutrales Grau
+Mehrfach ausführbar. Aufruf nach jedem Zusammenführen: python3 scripts/web-hellblau.py src"""
+import colorsys, pathlib, re, sys
+
+LASSEN = {(0x4b,0x9b,0xf0),(0x4b,0x93,0xe2),(0x2f,0x83,0xda),(0x7d,0xb9,0xf7),(0x7a,0xc3,0xff),(0x5a,0xa9,0xf6),(0x55,0xa5,0xf5),(0x62,0xae,0xf7),
+          # Farben fremder Marken
+          (0x42,0x85,0xf4),(0x1a,0x73,0xe8),(0x06,0x68,0xe1),(0x00,0x81,0xfb),(0x08,0x66,0xff),(0x18,0x77,0xf2),(0x25,0xd3,0x66),(0x0a,0x66,0xc2)}
+NICHT = {"BrandLogo.tsx", "BrandLogos.tsx", "archiv.module.css",
+         "hellblau.css", "orb.ts"}   # von Hand abgestimmte Verläufe der Website und die Glaskugel
+
+def um(r, g, b, schrift, dunkel):
+    if max(r, g, b) > 255 or (r, g, b) in LASSEN: return None
+    h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+    if not (195 <= h * 360 <= 245) or b - r < 8 or s < .08: return None
+    if 207 <= h * 360 <= 215 and s >= .76 and l > .4: return None   # ist schon unser Hellblau
+    lum = round(.3 * r + .59 * g + .11 * b)
+    grau = lambda v: (max(0, v - 1), v, min(255, v + 1))
+    def blau(l2, s2=.845): return tuple(round(v * 255) for v in colorsys.hls_to_rgb(210.9 / 360, min(.985, l2), s2))
+    if l < .165 or (l < .34 and dunkel and not schrift): return grau(lum)
+    if s < .26 and l < .6: return grau(lum)
+    if schrift and l < .34 and not dunkel: return (0x14, 0x14, 0x14)   # dunkles Marine als Schrift wird Tinte, nicht Blau
+    if schrift and l < .6: return (0x7d, 0xb9, 0xf7) if dunkel else (0x2f, 0x83, 0xda)
+    if l < .34: return blau(.52 + (l - .165) * .5)
+    if l < .6: return blau(.618 + (l - .465) * .75)
+    if s < .2: return grau(lum)
+    return blau(max(l, .72), .9)   # leise Tönung bleibt eine Tönung
+
+FARBE = re.compile(r"#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?(?![0-9a-zA-Z_-])|(rgba?\(\s*)(\d{1,3})(\s*,\s*|\s+)(\d{1,3})(\s*,\s*|\s+)(\d{1,3})(?=[\s,/)])")
+
+def tausche(text, schrift, dunkel):
+    def f(m):
+        if m[1]:
+            c = um(*(int(m[1][i:i + 2], 16) for i in (0, 2, 4)), schrift, dunkel)
+            return m[0] if not c else "#%02x%02x%02x" % c + (m[2] or "")
+        c = um(int(m[4]), int(m[6]), int(m[8]), schrift, dunkel)
+        return m[0] if not c else f"{m[3]}{c[0]}{m[5]}{c[1]}{m[7]}{c[2]}"
+    return FARBE.sub(f, text)
+
+SCHRIFT = re.compile(r"^\s*(?:color|-webkit-text-fill-color|caret-color|text-decoration-color|stroke)\s*$")
+
+def css(t):
+    aus, i, waehler = [], 0, ""
+    # Regel für Regel: der Wähler sagt hell oder dunkel, die Eigenschaft Schrift oder Fläche.
+    for m in re.finditer(r"([^{}]*)([{}])", t):
+        stueck, klammer = m[1], m[2]
+        if klammer == "{": waehler = stueck; aus.append(stueck + "{")
+        else:
+            d = ".dark" in waehler.replace(":not(.dark)", "") or "is-dark" in waehler or "dunkel" in waehler
+            teile = re.split(r"(;)", stueck)
+            for k, p in enumerate(teile):
+                if ":" in p:
+                    name, wert = p.split(":", 1)
+                    nackt = re.sub(r"/\*.*?\*/", "", name, flags=re.S)
+                    teile[k] = name + ":" + tausche(wert, bool(SCHRIFT.match(nackt)), d)
+            aus.append("".join(teile) + "}")
+        i = m.end()
+    return "".join(aus) + t[i:]
+
+def code(t):
+    t = re.sub(r"(text-\[)(#[0-9a-fA-F]{6})(\])", lambda m: m[1] + tausche(m[2], True, False) + m[3], t)
+    return tausche(t, False, False)
+
+n = 0
+for q in pathlib.Path(sys.argv[1]).rglob("*"):
+    if q.suffix not in (".css", ".tsx", ".ts") or q.name in NICHT: continue
+    o = q.read_text(); t = css(o) if q.suffix == ".css" else code(o)
+    if t != o: q.write_text(t); n += 1
+print("geändert", n)

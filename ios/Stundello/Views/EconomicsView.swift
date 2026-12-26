@@ -15,7 +15,7 @@ struct MarginBand: View {
         GeometryReader { g in
             HStack(spacing: 3) {
                 if cost > 0.004 {
-                    RoundedRectangle(cornerRadius: height / 2, style: .continuous).fill(LinearGradient(colors: [Color(hex: 0x1E3352), Color(hex: 0x4B9BF0)], startPoint: .leading, endPoint: .trailing))
+                    RoundedRectangle(cornerRadius: height / 2, style: .continuous).fill(LinearGradient(colors: [Color(hex: 0xA9D0F9), Color(hex: 0x4B9BF0)], startPoint: .leading, endPoint: .trailing))
                         .frame(width: max(height, (g.size.width - 3) * (grown ? cost : 0.5)))
                 }
                 RoundedRectangle(cornerRadius: height / 2, style: .continuous)

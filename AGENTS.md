@@ -412,7 +412,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 
 - **Hell, überall gleich (iPhone `Theme.swift`, Android `Theme.kt`, Web-App `scripts/app-farben.py` und `desk-hell.py`):** Grund `#F7F7F7`,
   weiße Karten mit Haarlinie `#EBEBEB`, Fläche in der Karte `#F2F2F2`, Schrift `#141414`, leise `#666666`, blass `#8A8A8A`, Tasten weiter
-  Stahlblau `#3F6FAE` mit weißer Schrift. In Fenstern umgekehrt: Grund weiß, Karten `#F5F5F5` ohne Linie. Kein Sand, kein Creme, kein Marine als Schrift.
+  Hellblau `#4B9BF0` mit weißer Schrift. In Fenstern umgekehrt: Grund weiß, Karten `#F5F5F5` ohne Linie. Kein Sand, kein Creme, kein Marine als Schrift.
   Dunkel bleibt, wie es war. Die Website behält ihr eigenes Farbsystem.
 - **Karte:** immer `.cardGround()` (iPhone) oder `Modifier.cardGround()` (Android), nie Fläche und Linie einzeln.
 - **Überschrift über einem Abschnitt:** klein (17), grau, nicht fett: `.sectionHead()` / `SectionTitle`. Titel in Fenstern: `.sheetTitle()`.
@@ -439,10 +439,10 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Team auf „Heute" ist eine Karte** (`DayWagesCard(home:team:)`): Summe, wer arbeitet oder fertig ist, darunter der Rest.
 - **Plan:** Monat und Blättern stehen im Kalender selbst, „Heute" nur, wenn ein anderer Tag gewählt ist.
 - **Wunsch-Garantie (26.12.2026, 17:08):** freiwillig, 899 € netto einmalig, 12 Monate, endet von selbst. Einrichtung kostet 0 €. Nie Termine zusagen, nie „sofort umgesetzt“ schreiben. Fertige Wünsche mit Nummer in `src/lib/wuensche-live.ts` eintragen.
-- **Akzent Hellblau, auch auf der Website (Stefan, 26.12.2026, 23:51):** `#4B9BF0` überall, als Schrift auf hellem Grund `#2673C8` (`var(--haupt)`, `var(--haupt-text)`). Stahlblau `#3F6FAE` nicht mehr verwenden. Nach jedem Zusammenführen `python3 scripts/web-hellblau.py src`; Avatar-Listen und Objektfarben bleiben, gespeicherte Werte verweisen darauf. Bildschirmfotos und Filme: `web-hellblau.py bild …` und `cube …`.
+- **Ein Blau überall (Stefan, 27.12.2026, 00:12: „Hellblau überall"):** `#4B9BF0` (dunkel `#4B93E2`, als Schrift `#2F83DA`, dunkel `#7DB9F7`) auf Website, Web-App, iPhone, Android und Mac. Stahlblau `#3F6FAE`, Graublau `#5D7A98` und Marine gibt es nicht mehr. Nach jedem Zusammenführen `python3 scripts/web-hellblau.py src` (mehrfach ausführbar, nach den erzeugten CSS-Dateien zuletzt); neue Bilder und Filme mit altem Blau einmal durch `scripts/hellblau-bilder.py`. Avatar-Listen bleiben, gespeicherte Avatare verweisen auf ihre Werte.
 - **Flächen und Muster der Website:** nur `src/app/styles/hellblau.css` (letzte Datei). `--voll` (kräftig, weiße Schrift), `--himmel` und `--himmel-tief` (hell, dunkle Schrift), dazu genau fünf Muster aus der Arbeit der Kunden (`scripts/muster.py`): Wischbahn, Fensterlicht, Zeitkranz, Wasser, Fliesen. Nie dasselbe Muster nebeneinander, nie ein Muster hinter kleiner Schrift, kein Punktraster.
 - **Umschalter und Auswahl-Kapseln:** Liquid Glass, volle Rundung, gewählt weiß mit Lichtkante (Stefan, 26.12.2026, 23:51: „alle Tab buttons immer Liquid Glass").
-- **App-Symbol:** weißes S auf der Akzentfarbe `#4B9BF0` (Web seit 27.12.2026; iPhone, Android und Desktop noch im alten Blau). Nur über `scripts/app-symbol.py` erzeugen, danach `?v=` in layout.tsx und manifest.ts erhöhen.
+- **App-Symbol „Aurora Eis" (Stefan, 27.12.2026, 00:28):** weißer Grund, darauf das S wie flüssiges Eis (Weiß, Hellblau, Azur, Türkis), 70 % der Höhe. Dasselbe S steht neben dem Schriftzug der Website und im Browser-Tab. Lade- und Anmeldezeichen bleiben weiß eingelassen. Nur über `scripts/app-symbol.py` erzeugen, danach `?v=` in layout.tsx und manifest.ts erhöhen. Das Vorschaubild für geteilte Links kommt aus `scripts/logo/vorschaubild.html` (Hellblau mit Wischbahn und weißem S).
 - **Avatar statt Foto:** Merkmale in `src/lib/avatar/lists.ts` (danach `npx tsx scripts/avatar-listen.ts` für die Apps), gezeichnet mit DiceBear (MIT),
   Stil „Jonna" (CC0), Bild unter `/api/avatar`, gespeichert mit `PATCH /api/profile { avatarMake }`. „Avatar aus dem Foto" liest Farben nur auf dem Gerät.
 - **Ansage mit Nello:** ein Satz → `POST /api/ai/announce` (Regeln in `src/lib/ansage-draft.ts`, Prüfung `scripts/ansage-check.ts`). Krankheit und Unfall gehen nie
@@ -465,7 +465,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Aufgaben (26.12.2026, 08:05):** Aufgabentitel auf „Heute" immer einzeilig in 15 pt; auf der Aufgaben-Seite groß in 17 pt, bis zu zwei Zeilen, Bereiche direkt abhakbar (08:33). Auf „Heute" so groß wie der Schnellzugriff. Aufgaben am selben Objekt liegen in einem Kasten, Bild und Name des Objekts stehen nur einmal oben.
 - **Kopf-Tasten (26.12.2026, 08:04):** ganz oben ohne Kreis, der Grund blendet erst beim Scrollen weich ein (`HeadIcon`, `HeadItem`).
 - **Schriftskala iPhone (26.12.2026, 08:09):** nur diese Stufen: 14 Nebenzeile, 15 Eintrag, 17 Text und Taste, 20 Abschnitt, 22 Kartentitel, 28 Seitentitel, 34 Begrüßung, ab 37 große Zahlen. Drei Stärken: Fließtext medium, Einträge und Tasten semibold, Überschriften ab 20 heavy. `.pt()` rundet jede Angabe darauf; nie `.system(size:)` für Text.
-- **Haupttaste (26.12.2026, 08:41):** überall dieselbe: gefüllt im Stahlblau `#3F6FAE` (`Palette.key` = `Palette.action`), weiße Schrift, 48 hoch. Keine schwarze und keine weiße Taste, Auswahl-Kapseln ebenfalls im Graublau. Der Zurück-Pfeil ist der eigene (`pageTitle`, `headBack`), nie der weiße Systemkreis.
+- **Haupttaste (26.12.2026, 08:41):** überall dieselbe: gefüllt im Hellblau `#4B9BF0` (`Palette.key` = `Palette.action`), weiße Schrift, 48 hoch. Keine schwarze und keine weiße Taste, Auswahl-Kapseln ebenfalls im Hellblau. Der Zurück-Pfeil ist der eigene (`pageTitle`, `headBack`), nie der weiße Systemkreis.
 - **Aufgaben: Abgabe und Abnahme (26.12.2026, 08:56):** Stände `offen`, `bereit`, `wartet`, `abgenommen`, `zurueck` (`taskStage` in `lib/types.ts`, `SchiftaTask.stage` auf dem iPhone). Abhaken fragt immer nativ nach. Die Leitung nimmt mit 1 bis 5 Sternen ab (Punkte nach `STAR_SHARE` in `lib/game.ts`, nie Abzug) oder gibt mit Grund zurück. Nichts wird durchgestrichen, der Stand steht als Zeile darunter.
 - **Neues auf „Heute" (26.12.2026, 08:57):** Termine als Karte mit Tag im Verlauf (`PlanNews`), Chat mit Gesicht und Anhang-Vorschau (`ChatNews`). Hinweise tragen dafür `plan` und `files`.
 - **3D-Figuren (26.12.2026, 09:57):** Haus, Schlüssel, Chat, Kalender und Aufgaben stehen als 3D-Figur (ohne Podest), hell und dunkel, überall gleich (`figur-*`, Quelle `scripts/figuren`, bauen mit `bauen.mjs`). Keine Punkte-Grafiken mehr, Punkte nur bei Nello. Das drehbare Haus beim Rundgang hat dieselben Maße (`HouseScene`).
@@ -483,9 +483,9 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Ecken iPhone (26.12.2026, 08:41):** 14 klein, 16 Kachel, 22 Karte in Listen, 26 Karte, 30 großes Blatt. Keine Zwischenwerte.
 - **Schatten (26.12.2026, 08:01):** Tasten und Kapseln haben nie einen weichen, sichtbaren Schatten. Höchstens eine hauchfeine Kante; schwebende Flächen höchstens 6 % Schwarz, Radius 5.
 
-- Hell (überholt, siehe „Neuer heller Look"): Grund `#F7F4EE` (sandhell, nie reines Weiß), Karten `#FFFFFF`, Fläche und Feld `#F1EEE8`, Schrift `#0A132A`, leise `#56607D`, Akzent Stahlblau `#3F6FAE`, Tönung `#E4ECF5`. Auf Blättern (Sheets) umgekehrt: Grund weiß, Karten `#F7F4EE`.
+- Hell (überholt, siehe „Neuer heller Look"): Grund `#F7F4EE` (sandhell, nie reines Weiß), Karten `#FFFFFF`, Fläche und Feld `#F1EEE8`, Schrift `#0A132A`, leise `#56607D`, Akzent Hellblau `#4B9BF0`, Tönung `#E4ECF5`. Auf Blättern (Sheets) umgekehrt: Grund weiß, Karten `#F7F4EE`.
 - Dunkel: immer Blau-Schwarz, nie neutrales Grau oder Schwarz. Grund `#03060E`, Karten `#121B2E`, angehoben `#1C2742`, Fläche `#18223A`, Blätter eine Stufe heller (`#101828`, Karten darin `#1E2940`), Schrift `#F1F3F8`, leise `#B3BACC`, Akzent hell `#9DB4CC`. Keine System-Materialien (`.regularMaterial`) für Fenster, Suchfeld oder Blätter: die werden im Dunkeln grau.
-- Logo bleibt im Markenblau `#7AC3FF`; das App-Symbol siehe oben (weiß auf Akzentfarbe). Gefüllte Karten: Verlauf Marine `#0A132A` → `#2C4A6E` → `#3F6FAE` → `#7AC3FF`.
+- Logo bleibt im Markenblau `#7AC3FF`; das App-Symbol siehe oben. Gefüllte Karten: Verlauf `#74B7FA` → `#4B9BF0` → `#3585DE`.
 - Keine schwarzen Tasten, nirgends. In gefüllten blauen Flächen immer weiße Schrift. Rot nur für Löschen und Abmelden.
 
 ## Weiß, ohne Farbe (Stefan, 26.12.2026, 22:12 bis 22:30; gilt vor allem Älteren darüber)
@@ -503,7 +503,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Jeder Zugriff nach außen (Speicher, Mail, Stimme, Zahlung) hat ein Zeitlimit. Beim Blob-Speicher mit eigenem `AbortController`, weil der
   Baustein `AbortSignal.timeout()` nicht als Abbruch erkennt.
 
-## Weiß, Hellblau, ein Hauch Sand (Stefan, 26.12.2026, 22:36 bis 23:38; gilt in den Apps, in der Web-App und seit 23:51 auch auf der Website vor allem Älteren)
+## Weiß, Hellblau, ein Hauch Sand (Stefan, 26.12.2026, 22:36 bis 23:38; gilt in den Apps und in der Web-App vor allem Älteren; seit 27.12.2026 auch auf der Website)
 - **Leitsatz (23:26):** so clean, einfach und übersichtlich wie möglich, obwohl viel dahintersteckt. Nichts streichen, sondern eine Ebene tiefer legen: zu sieht man nur
   das Nötigste, ein Tipp zeigt den Rest. In einer Spalte steht immer dieselbe Art Wert (nie mal Euro, mal Minuten), jede Zahl hat eine Beschriftung, jeder Mensch und jedes
   Objekt steht nur einmal.
@@ -538,3 +538,4 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Weiter normal committen und auf `main` pushen, App und Web. Web-Änderungen sammeln sich dort.
 - Live nur, wenn Stefan ausdrücklich „live“ sagt: einmal `bash scripts/live.sh`. Das macht genau einen Build. Reine App-Änderungen (iOS, Android, Desktop) brauchen das nie.
 - Ältere Sätze wie „Push auf main geht live“ gelten nicht mehr.
+- **Kein Sekunden-Puls** (Stefan, 27.12.2026: „stell das unbedingt aus“): Der Puls (`/api/live` ohne `who`) ist in Web und iPhone weg und kommt nicht wieder. Aktuell wird beim Öffnen, beim Zurückkehren, nach eigenen Aktionen und in den langsameren Takten einzelner Ansichten. Keine neuen Abfragen im Sekundentakt bauen.

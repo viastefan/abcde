@@ -28,17 +28,17 @@ export default function PruefenForm() {
   }
 
   const card = { background: "#fff", borderRadius: 24, padding: 22 } as const;
-  const field = { width: "100%", height: 50, borderRadius: 14, border: 0, background: "#f1eee8", padding: "0 16px", fontSize: 17, fontWeight: 600, color: "#0a132a", boxSizing: "border-box" } as const;
+  const field = { width: "100%", height: 50, borderRadius: 14, border: 0, background: "#f1eee8", padding: "0 16px", fontSize: 17, fontWeight: 600, color: "#121314", boxSizing: "border-box" } as const;
   const ready = code.replace(/[^0-9a-zA-Z]/g, "").length === 12;
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <div style={{ ...card, display: "grid", gap: 12 }}>
-        <label htmlFor="pn" style={{ fontSize: 14, fontWeight: 600, color: "#56607d" }}>Nummer von der PDF</label>
+        <label htmlFor="pn" style={{ fontSize: 14, fontWeight: 600, color: "#5f6061" }}>Nummer von der PDF</label>
         <input id="pn" value={code} onChange={(e) => setCode(e.target.value)} placeholder="ABCD-EFGH-JKLM" autoComplete="off" spellCheck={false} style={field} />
-        <label htmlFor="pf" style={{ fontSize: 14, fontWeight: 600, color: "#56607d" }}>Datei dazu (freiwillig, bleibt auf deinem Gerät)</label>
+        <label htmlFor="pf" style={{ fontSize: 14, fontWeight: 600, color: "#5f6061" }}>Datei dazu (freiwillig, bleibt auf deinem Gerät)</label>
         <input id="pf" type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} style={{ fontSize: 15 }} />
         <button type="button" onClick={check} disabled={!ready || busy}
-          style={{ height: 46, borderRadius: 999, border: 0, background: ready ? "#4b9bf0" : "#e7e3db", color: ready ? "#fff" : "#56607d", fontSize: 16, fontWeight: 700, cursor: ready ? "pointer" : "default" }}>
+          style={{ height: 46, borderRadius: 999, border: 0, background: ready ? "#4b9bf0" : "#e7e3db", color: ready ? "#fff" : "#5f6061", fontSize: 16, fontWeight: 700, cursor: ready ? "pointer" : "default" }}>
           {busy ? "Prüfe …" : "Prüfen"}
         </button>
       </div>
@@ -53,10 +53,10 @@ export default function PruefenForm() {
               <p style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>
                 {res.fileMatches === false ? "Die Nummer ist echt, die Datei wurde aber verändert." : res.fileMatches ? "Echt und unverändert." : "Die Nummer stammt aus Stundello."}
               </p>
-              <p style={{ margin: 0, fontSize: 15, color: "#56607d" }}>
+              <p style={{ margin: 0, fontSize: 15, color: "#5f6061" }}>
                 Nr. {res.code} · erzeugt am {res.at ? new Date(res.at).toLocaleString("de-DE", { dateStyle: "long", timeStyle: "short" }) : ""} · {res.pages} {res.pages === 1 ? "Seite" : "Seiten"}
               </p>
-              {!res.fileChecked && <p style={{ margin: 0, fontSize: 14, color: "#56607d" }}>Wähle die Datei dazu aus, dann siehst du auch, ob sie unverändert ist.</p>}
+              {!res.fileChecked && <p style={{ margin: 0, fontSize: 14, color: "#5f6061" }}>Wähle die Datei dazu aus, dann siehst du auch, ob sie unverändert ist.</p>}
             </div>
           )}
         </div>

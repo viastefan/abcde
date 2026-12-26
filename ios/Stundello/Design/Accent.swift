@@ -57,13 +57,13 @@ enum Accent {
         }
         let p = rgb(c)
         if (p.max() ?? 0) - (p.min() ?? 0) < 0.09 {
-            return Tones(light: 0x141414, dark: 0xF2F3F4, top: 0x24304F, bottom: 0x0A132A, tintLight: 0xFAFAFA, tintDark: 0x0D0F11, bubbleLight: 0xEFEFEF, bubbleDark: 0x16223F)
+            return Tones(light: 0x141414, dark: 0xF2F3F4, top: 0x3A3B3C, bottom: 0x141414, tintLight: 0xFAFAFA, tintDark: 0x0D0F11, bubbleLight: 0xEFEFEF, bubbleDark: 0x2C3036)
         }
         let light = until(c, 0x000000) { contrast($0, 0xFFFFFF) >= 4.6 }
-        let dark = until(c, 0xFFFFFF) { contrast($0, 0x03060F) >= 6.5 }
+        let dark = until(c, 0xFFFFFF) { contrast($0, 0x050607) >= 6.5 }
         return Tones(light: light, dark: dark, top: light, bottom: mix(light, 0x000000, 0.28),
-                     tintLight: mix(light, 0xFFFFFF, 0.88), tintDark: mix(dark, 0x03060F, 0.9),
-                     bubbleLight: mix(light, 0xFFFFFF, 0.82), bubbleDark: mix(dark, 0x03060F, 0.78))
+                     tintLight: mix(light, 0xFFFFFF, 0.88), tintDark: mix(dark, 0x050607, 0.9),
+                     bubbleLight: mix(light, 0xFFFFFF, 0.82), bubbleDark: mix(dark, 0x050607, 0.78))
     }
 
     private static func until(_ c: UInt32, _ to: UInt32, _ ok: (UInt32) -> Bool) -> UInt32 {

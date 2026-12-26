@@ -29,31 +29,31 @@ import type { ObjectRow } from "./objects/shared";
 import { useT } from "@/lib/i18n/client";
 
 const KIND_DOT: Record<string, string> = {
-  "chat.report": "#0a132a",
+  "chat.report": "#121314",
   "chat.message": "#8a8f98",
-  "material.request": "#56627b",
-  "material.status": "#56627b",
-  "incident.new": "#0a132a",
-  "incident.status": "#56627b",
+  "material.request": "#606162",
+  "material.status": "#606162",
+  "incident.new": "#121314",
+  "incident.status": "#606162",
   "cover.assigned": "#8a8f98",
   assignment: "#8a8f98",
-  "absence.request": "#56627b",
-  "absence.decision": "#56627b",
+  "absence.request": "#606162",
+  "absence.decision": "#606162",
   "swap.request": "#8a8f98",
   "swap.decision": "#8a8f98",
   "task.done": "#4b9bf0",
   "task.review": "#4b9bf0",
   "wage.paid": "#4b9bf0",
-  "wage.change": "#0a132a",
-  "time.decision": "#56627b",
-  "correction.request": "#56627b",
-  "correction.decision": "#56627b",
+  "wage.change": "#121314",
+  "time.decision": "#606162",
+  "correction.request": "#606162",
+  "correction.decision": "#606162",
   inspection: "#4e4337",
   report: "#8a8f98",
-  invite: "#0a132a",
+  invite: "#121314",
   "geo.flag": "#b84a72",
   "shift.reminder": "#8a8f98",
-  "game.reward": "#56627b",
+  "game.reward": "#606162",
 };
 
 type GroupPerson = {
@@ -391,7 +391,7 @@ export default function AppTopBar({
             <button type="button" aria-label="Schließen" className="fixed inset-0 z-[60] cursor-default" onClick={() => setAcctMenu(false)} />
             <div
               role="menu"
-              className="absolute left-4 z-[61] w-56 overflow-hidden rounded-[20px] bg-white p-1.5 text-[16px] font-semibold shadow-[0_18px_50px_-12px_rgba(0,0,0,.35)] dark:bg-[#141e36]"
+              className="absolute left-4 z-[61] w-56 overflow-hidden rounded-[20px] bg-white p-1.5 text-[16px] font-semibold shadow-[0_18px_50px_-12px_rgba(0,0,0,.35)] dark:bg-[#1d1e1f]"
               style={{ top: "calc(100% + 4px)" }}
             >
               {onSettings && (

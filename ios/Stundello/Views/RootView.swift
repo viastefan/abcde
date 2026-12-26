@@ -19,7 +19,7 @@ struct RootView: View {
         Group {
             switch state.phase {
             case .launching:
-                Color(hex: LaunchView.systemDark ? 0x03060F : 0xF7F7F7).ignoresSafeArea()
+                Color(hex: LaunchView.systemDark ? 0x050607 : 0xF7F7F7).ignoresSafeArea()
             case .signedOut:
                 WelcomeView()
             case .signedIn:
@@ -50,7 +50,7 @@ struct RootView: View {
         .modifier(ShakeForHelp())
         .task { await state.bootstrap() }
         .task(id: scenePhase == .active && state.phase == .signedIn) {
-            if scenePhase == .active, state.phase == .signedIn { await state.followPulse() }
+            if scenePhase == .active, state.phase == .signedIn { await state.refreshOnOpen() }
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active, state.phase == .signedIn {
@@ -134,7 +134,7 @@ struct LaunchView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
                 // Genau das Bild des Standbilds: der neutrale Grund mit eingelassenem S (Stefan, 26.12.2026, 12:06).
-                Color(hex: Self.systemDark ? 0x03060F : 0xF7F7F7).ignoresSafeArea().opacity(leaveAt == nil ? 1 : 0)
+                Color(hex: Self.systemDark ? 0x050607 : 0xF7F7F7).ignoresSafeArea().opacity(leaveAt == nil ? 1 : 0)
             }
             .ignoresSafeArea()
             .overlay(alignment: .bottom) {
@@ -142,12 +142,12 @@ struct LaunchView: View {
                 Text("STUNDELLO")
                     .font(.fixed(10, .bold))
                     .tracking(3.2)
-                    .foregroundStyle(Color(hex: Self.systemDark ? 0x27325A : 0xC2C2C5))
+                    .foregroundStyle(Color(hex: Self.systemDark ? 0x3A3B3C : 0xC2C2C5))
                     .padding(.bottom, 54)
                     .opacity(leaveAt == nil ? 1 : 0)
                     .allowsHitTesting(false)
             }
-            .animation(.easeInOut(duration: 0.38), value: leaveAt)
+            .animation(.easeOut(duration: 0.18), value: leaveAt)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(AppConfig.brandName)
             .onAppear {
@@ -157,11 +157,11 @@ struct LaunchView: View {
             .task(id: ready) {
                 guard ready else { return }
                 if !calm {
-                    // Kurz stehen lassen, damit man die Bewegung sieht, auch wenn die App sofort da ist.
-                    let left = 1.25 - (Date.timeIntervalSinceReferenceDate - began)
+                    // Nicht künstlich warten (Stefan, 27.12.2026, 00:25: „Ladescreen ist zu langsam"): nur so lange, dass nichts aufblitzt.
+                    let left = 0.12 - (Date.timeIntervalSinceReferenceDate - began)
                     if left > 0 { try? await Task.sleep(nanoseconds: UInt64(left * 1_000_000_000)) }
                     leaveAt = Date.timeIntervalSinceReferenceDate
-                    try? await Task.sleep(nanoseconds: 380_000_000)
+                    try? await Task.sleep(nanoseconds: 180_000_000)
                 }
                 done()
             }

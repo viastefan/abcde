@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Grund hinter dem weißen S: die Akzentfarbe (Stefan, 26.12.2026, 14:00). Dieselben Töne wie in scripts/app-symbol.py. -->
+<!-- Weißer Grund hinter dem S „Aurora Eis" (Stefan, 27.12.2026), siehe scripts/app-symbol.py. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="270" android:startColor="#4E7BBF" android:centerColor="#3F6FAE" android:endColor="#39619E" />
+    <solid android:color="#FFFFFF" />
 </shape>

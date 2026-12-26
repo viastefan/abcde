@@ -29,7 +29,7 @@ struct SwipeDeck<Item: Identifiable, Face: View>: View {
                 card(item)
                     .overlay(alignment: drag.width > 0 ? .topLeading : .topTrailing) { if i == 0 { mark } }
                     // Die Karten dahinter sind etwas dunkler, im Dunkeln etwas heller: so bleibt der Stapel zu erkennen.
-                    .overlay { RoundedRectangle(cornerRadius: 32, style: .continuous).fill(Color(light: 0x16263B, dark: 0xFFFFFF).opacity(0.045 * depth)).allowsHitTesting(false) }
+                    .overlay { RoundedRectangle(cornerRadius: 32, style: .continuous).fill(Color(light: 0x141414, dark: 0xFFFFFF).opacity(0.045 * depth)).allowsHitTesting(false) }
                     .scaleEffect(1 - 0.05 * depth, anchor: .bottom)
                     .offset(y: 13 * depth)
                     .offset(x: i == 0 ? drag.width : 0, y: i == 0 ? drag.height * 0.25 : 0)
@@ -59,7 +59,7 @@ struct SwipeDeck<Item: Identifiable, Face: View>: View {
     /// Was beim Loslassen passiert, steht schon während des Ziehens auf der Karte.
     private var mark: some View {
         let on = min(1, Double(abs(drag.width) / reach))
-        return Text(drag.width > 0 ? right : left).font(.pt(17, .heavy)).foregroundStyle(Color(hex: 0x16263B))
+        return Text(drag.width > 0 ? right : left).font(.pt(17, .heavy)).foregroundStyle(Color(hex: 0x141414))
             .padding(.horizontal, 18).frame(height: 44).background(.white, in: Capsule())
             .scaleEffect(0.85 + 0.15 * on).opacity(on).padding(18)
     }

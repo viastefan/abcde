@@ -84,7 +84,7 @@ struct MarketMapCard: View {
     private var payload: String {
         let pins: [Pin] = gigs.prefix(40).map { g in
             Pin(id: g.id, lat: g.lat, lng: g.lng, label: MarketKind.eur(g.total.rounded()), title: "\(g.name), \(g.city), \(MarketKind.day(g.date))",
-                color: Self.tints[g.kind] ?? "#3f6fae", top: (g.match?.score ?? 0) >= 75, fresh: fresh.contains(g.id))
+                color: Self.tints[g.kind] ?? "#4b9bf0", top: (g.match?.score ?? 0) >= 75, fresh: fresh.contains(g.id))
         }
         let name = data.myName ?? data.me?.name ?? ""
         let initials = name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined().uppercased()

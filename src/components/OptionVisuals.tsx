@@ -11,8 +11,8 @@ import type { ReactNode } from "react";
 /* ---------- Erscheinungsbild: Mini-Bildschirme ---------- */
 
 type Pal = { bg: string; card: string; ink: string; soft: string; dot: string };
-const LIGHT: Pal = { bg: "#fafafa", card: "#FFFFFF", ink: "#0a132a", soft: "#DDDDDD", dot: "#0a132a" };
-const DARK: Pal = { bg: "#03060e", card: "#091328", ink: "#fbf8f4", soft: "#646977", dot: "#fbf8f4" };
+const LIGHT: Pal = { bg: "#fafafa", card: "#FFFFFF", ink: "#121314", soft: "#DDDDDD", dot: "#121314" };
+const DARK: Pal = { bg: "#050607", card: "#111213", ink: "#fbf8f4", soft: "#68696a", dot: "#fbf8f4" };
 
 function Screen({ pal }: { pal: Pal }) {
   return (
@@ -107,7 +107,7 @@ export function LangFlag({ lang, size = 36 }: { lang: string; size?: number }) {
   if (lang === "de") {
     body = (
       <>
-        <rect width="36" height="12" fill="#0b152e" />
+        <rect width="36" height="12" fill="#141516" />
         <rect y="12" width="36" height="12" fill="#DD2B1F" />
         <rect y="24" width="36" height="12" fill="#3f92eb" />
       </>
