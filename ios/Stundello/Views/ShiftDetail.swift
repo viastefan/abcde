@@ -180,7 +180,20 @@ struct ShiftDetailSheet: View {
                     if let day = dayLine { Text(foreign ? [info.info?.person?.name, day].compactMap { $0 }.joined(separator: ", ") : day).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.88)).lineLimit(1).minimumScaleFactor(0.85) }
                 }
                 Spacer(minLength: 0)
-                if let crew = info.info?.crew, !crew.isEmpty {
+                // Löschen und Verschieben klein und nur als Zeichen neben der Uhrzeit (Stefan, 26.12.2026, 15:28). Wer dabei ist, steht dann nur weiter unten.
+                if let e = detailEntry, !quick(e).isEmpty {
+                    HStack(spacing: 8) {
+                        ForEach(quick(e)) { a in
+                            let planned = info.info?.planned ?? true
+                            Button { Haptics.tap(); info.error = nil; info.form = a } label: {
+                                Image(systemName: a == .verschieben ? "calendar" : planned ? "calendar.badge.minus" : "trash").font(.fixed(16, .semibold)).foregroundStyle(.white)
+                                    .frame(width: 38, height: 38).background(.white.opacity(0.2), in: Circle()).frame(minHeight: 44).contentShape(Rectangle())
+                            }
+                            .buttonStyle(PressStyle()).accessibilityLabel(a.title(planned: planned))
+                        }
+                    }
+                    .transition(.opacity)
+                } else if let crew = info.info?.crew, !crew.isEmpty {
                     HStack(spacing: -9) {
                         ForEach(crew.prefix(3)) { p in Avatar(name: p.name, size: 32, email: p.email, url: p.avatarUrl).overlay(Circle().strokeBorder(.white.opacity(0.9), lineWidth: 2)) }
                     }
@@ -189,9 +202,11 @@ struct ShiftDetailSheet: View {
             }
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)) }
-        .accessibilityElement(children: .combine)
+        .background { SiteGlow(name: siteName).clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)) }
+        .accessibilityElement(children: .contain)
     }
+
+    private func quick(_ e: ScheduleEntry) -> [ShiftAction] { info.actions(e, live: isLive).filter { $0 == .absage || $0 == .verschieben } }
 
     /// „Beginnt in 40 Min.", „Heute", „Morgen", „In 3 Tagen", „Vorbei" oder „Erledigt".
     private var whenLine: String? {

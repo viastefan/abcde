@@ -37,12 +37,12 @@ export async function setKiMode(companyId: string, email: string | null, mode: K
 const NAMES: Record<string, string> = {
   schifta_correction_create: "Zeit nachtragen", schifta_complaint_create: "Beanstandung melden", schifta_material_order: "Material melden", schifta_form_submit: "Formular einreichen",
   schifta_absence_request: "Abwesenheit beantragen", schifta_note_create: "Notiz anlegen", schifta_task_create: "Aufgabe anlegen", schifta_schedule_create: "Schicht planen", schifta_schedule_move: "Schicht verschieben",
-  schifta_chat_send: "Nachricht senden", schifta_team_invite: "Person einladen", schifta_site_create: "Objekt anlegen", schifta_import: "Liste übernehmen", schifta_report_create: "Kunden-Bericht erstellen",
+  schifta_chat_send: "Nachricht senden", schifta_announcement_create: "Ansage senden", schifta_team_invite: "Person einladen", schifta_site_create: "Objekt anlegen", schifta_import: "Liste übernehmen", schifta_report_create: "Kunden-Bericht erstellen",
   schifta_plan_propose: "Plan vorschlagen", schifta_plan_auto: "Plan erstellen", schifta_busy_set: "Belegte Zeit eintragen", schifta_busy_clear: "Belegte Zeit löschen",
 };
 const LABELS: Record<string, string> = {
   date: "Tag", from: "Von", to: "Bis", startTime: "Beginn", endTime: "Ende", breakMinutes: "Pause", siteName: "Objekt", site: "Objekt", name: "Name", title: "Titel", text: "Text", note: "Notiz", reason: "Grund", room: "Raum",
-  kind: "Art", forEmail: "Für", toEmail: "An", email: "E-Mail", assigneeEmail: "Für", items: "Artikel", areas: "Bereiche", address: "Adresse", urgent: "Dringend", message: "Nachricht", month: "Monat", values: "Antworten",
+  kind: "Art", forEmail: "Für", toEmail: "An", email: "E-Mail", assigneeEmail: "Für", items: "Artikel", areas: "Bereiche", address: "Adresse", urgent: "Dringend", message: "Nachricht", month: "Monat", values: "Antworten", body: "Text", sites: "Objekte", people: "Personen", options: "Antworten", important: "Wichtig", until: "Gültig bis",
 };
 const day = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v.slice(8)}.${v.slice(5, 7)}.${v.slice(0, 4)}` : v);
 const say = (v: unknown): string => {

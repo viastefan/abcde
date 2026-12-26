@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -59,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import de.schifta.app.R
 import de.schifta.app.core.ProfileCardData
 import de.schifta.app.ui.MainViewModel
+import de.schifta.app.ui.avatar.FaceSheet
 import java.time.OffsetDateTime
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -99,10 +101,14 @@ fun ProfileCard(
             .widthIn(max = 440.dp)
             .aspectRatio(0.8f)
             .clip(RoundedCornerShape(26.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF0A132A), Color(0xFF2C4A6E), Color(0xFF5D7A98)))),
+            .background(Brush.linearGradient(listOf(Color(0xFF0A132A), Color(0xFF2C4A6E), Color(0xFF3F6FAE)))),
     ) {
         val bitmap = picture
-        if (bitmap != null) {
+        val tone = card?.tone?.toLongOrNull(16)
+        if (bitmap != null && tone != null) {
+            Box(Modifier.fillMaxSize().background(Color(0xFF000000 or tone)))
+            Image(bitmap.asImageBitmap(), contentDescription = null, modifier = Modifier.align(Alignment.TopCenter).padding(top = 14.dp).fillMaxHeight(0.5f).aspectRatio(1f, matchHeightConstraintsFirst = true))
+        } else if (bitmap != null) {
             Image(bitmap.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, -0.56f), modifier = Modifier.fillMaxSize())
         } else {
             Text(
@@ -132,7 +138,7 @@ fun ProfileCard(
                 Text(shown, color = Color.White, fontSize = 27.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 if (lead) {
                     Spacer(Modifier.width(7.dp))
-                    Box(Modifier.size(20.dp).clip(CircleShape).background(Color(0xFF5D7A98)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(20.dp).clip(CircleShape).background(Color(0xFF3F6FAE)), contentAlignment = Alignment.Center) {
                         Text("✓", color = Color.White, fontSize = 13.sp, lineHeight = 13.sp, fontWeight = FontWeight.Black)
                     }
                 }
@@ -206,7 +212,7 @@ fun PersonSheet(vm: MainViewModel, email: String, name: String, photo: String?, 
  * Verlassen des Feldes oder mit „Fertig"; die Karte darüber zeigt sofort, wie andere einen sehen.
  */
 @Composable
-fun ProfileEdit(vm: MainViewModel, name: String, about: String) {
+fun ProfileEdit(vm: MainViewModel, name: String, about: String, photo: String? = null) {
     val c = Schifta.colors
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
@@ -218,6 +224,10 @@ fun ProfileEdit(vm: MainViewModel, name: String, about: String) {
         if (value == before.trim() || (field == "name" && value.isEmpty())) return
         scope.launch { failed = !vm.saveProfile(field, value) }
     }
+    var facing by remember { mutableStateOf(false) }
+    if (facing) FaceSheet(vm, name, photo, onDismiss = { facing = false })
+    PrimaryButton(stringResource(R.string.av_change), { facing = true })
+    VSpace(12.dp)
     SoftCard {
         Text(stringResource(R.string.pk_mine), style = MaterialTheme.typography.titleLarge, color = c.ink)
         VSpace(12.dp)

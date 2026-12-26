@@ -239,6 +239,8 @@ data class Me(
 data class ProfileCardData(
     val email: String = "", val name: String = "", val avatarUrl: String? = null, val role: String = "worker", val company: String = "",
     val since: String? = null, val monthMinutes: Int = 0, val shifts: Int = 0, val working: Boolean = false, val phone: String? = null,
+    /** Gestalteter Avatar: seine Hintergrundfarbe, das Gesicht steht dann frei über dem Namen. */
+    val tone: String? = null,
     val about: String? = null, val stars: Double? = null,
 )
 @Serializable data class ProfileCardResponse(val card: ProfileCardData? = null)
@@ -302,7 +304,7 @@ data class ChatMessage(
 
 /** Ansage der Leitung an das ganze Team, mit Lesebestätigung (GET /api/chat/ansagen). */
 @Serializable
-data class AnnReader(val name: String = "", val at: String? = null)
+data class AnnReader(val name: String = "", val at: String? = null, val choice: Int? = null)
 
 @Serializable
 data class AnnItem(
@@ -317,13 +319,54 @@ data class AnnItem(
     val total: Int? = null,
     val read: List<AnnReader> = emptyList(),
     val open: List<AnnReader> = emptyList(),
+    val title: String? = null,
+    val important: Boolean = false,
+    /** Frage mit Antworten zum Antippen, dazu meine Antwort. */
+    val options: List<String>? = null,
+    val myChoice: Int? = null,
+    /** Noch geplant (nur Leitung). */
+    val publishAt: String? = null,
 ) {
     /** Wartet auf meine Bestätigung. */
     val isNew: Boolean get() = needsMe && readAt == null
 }
 
 @Serializable
-data class Announcements(val lead: Boolean = false, val items: List<AnnItem> = emptyList()) {
+data class AnnSite(val name: String = "", val count: Int = 0)
+
+@Serializable
+data class AnnMate(val name: String = "", val email: String = "")
+
+@Serializable
+data class AvatarMakeResponse(val me: Me? = null) {
+    @Serializable
+    data class Me(val avatarMake: Map<String, String>? = null)
+}
+
+/** Neue Ansage, von Hand oder von Nello ausgefüllt (POST /api/ai/announce). */
+@Serializable
+data class AnnDraft(
+    val title: String = "",
+    val body: String = "",
+    val sites: List<String> = emptyList(),
+    val people: List<String> = emptyList(),
+    val important: Boolean = false,
+    val options: List<String> = emptyList(),
+    val publishAt: String? = null,
+    val until: String? = null,
+)
+
+@Serializable
+data class AnnDraftReply(val draft: AnnDraft? = null)
+
+@Serializable
+data class Announcements(
+    val lead: Boolean = false,
+    val items: List<AnnItem> = emptyList(),
+    /** Wen die Leitung auswählen kann. */
+    val sites: List<AnnSite> = emptyList(),
+    val people: List<AnnMate> = emptyList(),
+) {
     val unread: Int get() = items.count { it.isNew }
 
     /** Die Leitung sieht die Zeile immer, alle anderen erst, wenn es eine Ansage gibt. */

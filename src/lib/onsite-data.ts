@@ -27,9 +27,9 @@ export const RHYTHMS = ["täglich", "mehrmals pro Woche", "wöchentlich", "alle 
 
 export const CLOTHS: { id: ClothColor; name: string; hex: string; text: string }[] = [
   { id: "rot", name: "Rot", hex: "#d9413a", text: "Toilette und Urinal" },
-  { id: "gelb", name: "Gelb", hex: "#597491", text: "Waschbecken, Fliesen, Armaturen" },
-  { id: "blau", name: "Blau", hex: "#4b627a", text: "Tische, Türen, Oberflächen" },
-  { id: "gruen", name: "Grün", hex: "#334b69", text: "Küche, in Praxen Patientenbereich" },
+  { id: "gelb", name: "Gelb", hex: "#3c67a7", text: "Waschbecken, Fliesen, Armaturen" },
+  { id: "blau", name: "Blau", hex: "#33578c", text: "Tische, Türen, Oberflächen" },
+  { id: "gruen", name: "Grün", hex: "#28456f", text: "Küche, in Praxen Patientenbereich" },
 ];
 export const DEFAULT_CLOTHS = Object.fromEntries(CLOTHS.map((c) => [c.id, c.text])) as Record<ClothColor, string>;
 export const EMPTY_ONSITE: OnSite = { services: [], supplies: [], cloths: DEFAULT_CLOTHS };

@@ -2,6 +2,7 @@ import { rateOn } from "@/lib/wage-terms";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
+import { cleanMake, pngOf } from "@/lib/avatar/make";
 import { companyOfUser } from "@/lib/company";
 import { storePhoto } from "@/lib/photos";
 import { currentUser } from "@/lib/session";
@@ -41,6 +42,7 @@ function profileOf(me: StoredUser) {
     name: me.name,
     email: me.email,
     avatarUrl: me.avatarUrl,
+    avatarMake: me.avatarMake || null,
     phone: me.phone || "",
     street: me.street || "",
     zip: me.zip || "",
@@ -74,7 +76,7 @@ export async function GET() {
   });
 }
 
-/** { name?, avatar? (Data-URL), phone?, street?, … } — fehlende Werte ändern nichts. */
+/** { name?, avatar? (Data-URL), avatarMake? (Merkmale aus lib/avatar/make), phone?, street?, … } — fehlende Werte ändern nichts. */
 export async function PATCH(req: Request) {
   const session = await currentUser();
   if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
@@ -126,6 +128,7 @@ export async function PATCH(req: Request) {
     // Festag-Muster: avatar: null entfernt das Bild (Initialen-Avatar).
     if (body.avatar === null) {
       me.avatarUrl = undefined;
+      me.avatarDrawn = undefined;
       changed.push("Foto entfernt");
     } else {
       const url = await storePhoto(
@@ -136,8 +139,20 @@ export async function PATCH(req: Request) {
         return NextResponse.json({ error: "Dieses Bild geht nicht (JPG/PNG/WebP, max. 2 MB)." }, { status: 400 });
       }
       me.avatarUrl = url;
+      me.avatarDrawn = undefined;
       changed.push("Foto");
     }
+  }
+  // Selbst gestalteter Avatar: die Merkmale bleiben gespeichert, damit man später daran weiterbauen kann. Als Bild liegt er dort, wo
+  // sonst das Foto liegt, darum zeigen ihn alle Seiten ohne Sonderfall.
+  if (body.avatarMake && typeof body.avatarMake === "object") {
+    const make = cleanMake(body.avatarMake);
+    const url = await storePhoto(`tmax/users/${encodeURIComponent(me.email.toLowerCase())}/avatar`, `data:image/png;base64,${(await pngOf(make, 512)).toString("base64")}`);
+    if (!url) return NextResponse.json({ error: "Der Avatar ließ sich nicht speichern. Bitte versuch es noch einmal." }, { status: 500 });
+    me.avatarUrl = url;
+    me.avatarMake = make;
+    me.avatarDrawn = true;
+    changed.push("Avatar");
   }
   if (!changed.length) return NextResponse.json({ me: profileOf(me) });
   await saveUser(me);

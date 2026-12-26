@@ -1,6 +1,5 @@
 "use client";
 
-import Iris from "./Iris";
 import { rememberJoin } from "@/lib/joinCode";
 
 import { useT } from "@/lib/i18n/client";
@@ -598,9 +597,14 @@ export default function AuthForm({
       <div className="au-grid">
         {/* Desktop: Motion-Bühne im runden Container */}
         <div className="au-stage-wrap">
+          {/* Foto statt leerer Fläche (Stefan, 26.12.2026: „Anmeldung echt viel moderner"), davor laufen die App-Szenen. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="au-foto" src="/photos/team-buero-neu.webp" alt="" />
           <LoginMotion />
         </div>
 
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="au-handyfoto" src="/photos/team-buero-neu.webp" alt="" />
         <div className="au-side">
           {/* Handy: Start-Schirm — Marke oben, unten die Wege */}
           <div
@@ -634,7 +638,7 @@ export default function AuthForm({
                 disabled={demoBusy}
                 tabIndex={formOpen ? -1 : 0}
               >
-                {demoBusy ? <span role="status" aria-label={t("auth.demoNoAccount")} className="inline-grid place-items-center align-middle"><Iris size={30} tone="blau" state="thinking" /></span> : t("auth.demoNoAccount")}
+                {demoBusy ? <span role="status" aria-label={t("auth.demoNoAccount")} className="inline-grid place-items-center align-middle"><Spinner /></span> : t("auth.demoNoAccount")}
               </button>
             </div>
             <p className="au-start-legal">
@@ -872,7 +876,7 @@ export default function AuthForm({
           {/* Desktop: Demo + Rechtliches ruhig unter der Karte */}
           <div className="au-desk-extra">
             <button type="button" className="au-text-btn" onClick={() => void startDemo()} disabled={demoBusy}>
-              {demoBusy ? <span role="status" aria-label={t("auth.demoNoAccount")} className="inline-grid place-items-center align-middle"><Iris size={30} tone="blau" state="thinking" /></span> : t("auth.demoNoAccount")}
+              {demoBusy ? <span role="status" aria-label={t("auth.demoNoAccount")} className="inline-grid place-items-center align-middle"><Spinner /></span> : t("auth.demoNoAccount")}
             </button>
             {demoError && <p className="au-error" role="alert">{demoError}</p>}
           </div>

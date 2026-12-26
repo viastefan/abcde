@@ -38,7 +38,7 @@ export default function PruefenForm() {
         <label htmlFor="pf" style={{ fontSize: 14, fontWeight: 600, color: "#56607d" }}>Datei dazu (freiwillig, bleibt auf deinem Gerät)</label>
         <input id="pf" type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} style={{ fontSize: 15 }} />
         <button type="button" onClick={check} disabled={!ready || busy}
-          style={{ height: 46, borderRadius: 999, border: 0, background: ready ? "#5d7a98" : "#e7e3db", color: ready ? "#fff" : "#56607d", fontSize: 16, fontWeight: 700, cursor: ready ? "pointer" : "default" }}>
+          style={{ height: 46, borderRadius: 999, border: 0, background: ready ? "#3f6fae" : "#e7e3db", color: ready ? "#fff" : "#56607d", fontSize: 16, fontWeight: 700, cursor: ready ? "pointer" : "default" }}>
           {busy ? "Prüfe …" : "Prüfen"}
         </button>
       </div>

@@ -1,3 +1,4 @@
+import Spitze from "@/components/site/Spitze";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
@@ -98,7 +99,7 @@ export default function UnternehmenPage() {
               </a>
               <div className="un-acts">
                 <Link href="/kontakt" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[15px] font-bold">Mit uns sprechen</Link>
-                <a href="#team" className="site-arrow-link">Das Team <span aria-hidden>→</span></a>
+                <a href="#team" className="site-arrow-link">Das Team<Spitze /></a>
               </div>
             </div>
             <DachMap className="un-dach" />
@@ -185,7 +186,7 @@ export default function UnternehmenPage() {
               {FAKTEN.map(([k, v]) => (
                 <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
               ))}
-              <div><dt>Kontakt</dt><dd><Link href="/kontakt">Zur Kontaktseite</Link></dd></div>
+              <div><dt>Kontakt</dt><dd><Link href="/kontakt">Schreib uns</Link></dd></div>
             </dl>
           </section>
 
@@ -206,7 +207,7 @@ export default function UnternehmenPage() {
             <h2>Lern uns kennen. <span>Oder fang einfach an.</span></h2>
             <div className="un-acts">
               <Link href="/register?von=unternehmen" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[15px] font-bold">Kostenlos starten</Link>
-              <Link href="/kontakt" className="site-arrow-link">Mit uns sprechen <span aria-hidden>→</span></Link>
+              <Link href="/kontakt" className="site-arrow-link">Mit uns sprechen<Spitze /></Link>
             </div>
           </section>
 

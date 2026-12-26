@@ -1,5 +1,6 @@
 package de.schifta.app.ui
 
+import de.schifta.app.core.AnnDraft
 import de.schifta.app.core.Connectors
 import de.schifta.app.core.GoogleLogin
 import de.schifta.app.core.AvenLine
@@ -175,6 +176,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Ein Feld des eigenen Profils speichern; true, wenn es geklappt hat. Danach steht der neue Stand überall. */
     suspend fun saveProfile(field: String, value: String): Boolean =
         runCatching { api.saveProfile(field, value) }.isSuccess && loadProfile(showUnreachable = false)
+
+    // Eigenes Bild (26.12.2026, 13:52): Foto, gestalteter Avatar oder nur die Anfangsbuchstaben.
+    private suspend fun bytes(uri: Uri): ByteArray? =
+        withContext(Dispatchers.IO) { runCatching { getApplication<Application>().contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull() }
+    suspend fun readPhoto(uri: Uri) = bytes(uri)?.let { withContext(Dispatchers.Default) { Attachments.decode(it, 1200) } }
+    suspend fun setAvatarPhoto(uri: Uri): Boolean {
+        val jpeg = bytes(uri)?.let { withContext(Dispatchers.Default) { Attachments.face(it) } }
+        if (jpeg == null) {
+            say(UiText.Res(R.string.file_failed))
+            return false
+        }
+        return face { api.saveFace(photo = "data:image/jpeg;base64," + android.util.Base64.encodeToString(jpeg, android.util.Base64.NO_WRAP)) }
+    }
+    suspend fun saveAvatar(make: Map<String, String>): Boolean = face { api.saveFace(make = make) }
+    suspend fun clearAvatar(): Boolean = face { api.saveFace() }
+    suspend fun avatarMake(): Map<String, String>? = runCatching { api.avatarMake() }.getOrNull()
+    private suspend fun face(block: suspend () -> Unit): Boolean = safetyCall(block).also {
+        if (it) {
+            loadProfile(showUnreachable = false)
+            company.refresh()
+        }
+    }
 
     /** Profilkarte laden; ohne Netz bleibt die Karte bei Name und Foto. */
     suspend fun profileCard(email: String?) = runCatching { api.profileCard(email) }.getOrNull()
@@ -679,17 +702,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     // ── Ansagen ─────────────────────────────────────────────────────────
 
     /** „Gelesen" bestätigen (POST /api/chat/ansagen { id }). Die Zeile zeigt es sofort, der Server liefert die Zeit nach. */
-    suspend fun confirmAnnouncement(id: String): Boolean = safetyCall {
-        api.confirmAnnouncement(id)
+    suspend fun confirmAnnouncement(id: String, choice: Int? = null): Boolean = safetyCall {
+        api.confirmAnnouncement(id, choice)
         val now = java.time.Instant.ofEpochMilli(ServerClock.now()).toString()
-        announcements.update { all -> all.copy(items = all.items.map { if (it.id == id && it.readAt == null) it.copy(readAt = now) else it }) }
+        announcements.update { all -> all.copy(items = all.items.map { if (it.id == id) it.copy(readAt = it.readAt ?: now, myChoice = choice ?: it.myChoice) else it }) }
         announcements.refresh()
     }
 
-    /** Ansage an alle (POST /api/chat { broadcast: true, body }), nur Leitung. */
-    suspend fun sendAnnouncement(text: String): Boolean = safetyCall {
-        api.sendAnnouncement(text)
+    /** Ansage verschicken (POST /api/chat/ansagen), nur Leitung. */
+    suspend fun sendAnnouncement(d: AnnDraft): Boolean = safetyCall {
+        api.sendAnnouncement(d)
         announcements.refresh()
+    }
+
+    /** Nello macht aus einem Satz die fertige Ansage. */
+    suspend fun draftAnnouncement(text: String): AnnDraft? {
+        var out: AnnDraft? = null
+        safetyCall { out = api.draftAnnouncement(text) }
+        return out
     }
 
     /** Leere Datei, in die die Kamera-App das Foto schreibt. */

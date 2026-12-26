@@ -60,23 +60,14 @@ struct QuickAccessStrip: View {
                 } else {
                 // Ohne weißen Kasten drumherum: die Kacheln stehen frei auf dem Grund (Stefan, 26.12.2026, 07:48).
                     VStack(spacing: 0) {
-                        // Kacheln in zwei Spalten statt Zeilen mit Pfeil (Stefan, 26.12.2026, 07:46: „moderner und ohne Pfeil").
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                            ForEach(rows, id: \.0) { e in
-                                Button { Haptics.tap(); if e.0 == "nachtrag" { correcting = true } else { target = e.0 } } label: {
-                                    // Wie im Vorbild (Stefan, 26.12.2026, 11:15): oben ein kleines farbiges Strichzeichen, darunter das Wort.
-                                    VStack(alignment: .leading, spacing: 0) {
-                                        Image(e.1).renderingMode(.template).resizable().scaledToFit().frame(width: 23, height: 23)
-                                            .foregroundStyle(Self.tones[e.0] ?? Spark.slate)
-                                        Spacer(minLength: 8)
-                                        Text(e.2).font(.pt(17, .semibold)).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
-                                    }
-                                    .padding(.horizontal, 14).padding(.top, 15).padding(.bottom, 13)
-                                    .frame(maxWidth: .infinity, minHeight: 86, alignment: .leading)
-                                    .cardGround(22)
-                                    .contentShape(Rectangle())
+                        // Versetzte Kacheln (Stefan, 26.12.2026, 12:40: „noch neuartiger"): mal ist die linke breiter, mal die rechte. Das Zeichen
+                        // liegt groß in seiner Farbe eingelassen oben rechts und läuft über den Rand, das Wort steht unten links.
+                        VStack(spacing: 10) {
+                            ForEach(Array(stride(from: 0, to: rows.count, by: 2)), id: \.self) { i in
+                                UnevenPair(wide: (i / 2).isMultiple(of: 2) ? 0.57 : 0.43) {
+                                    tile(rows[i])
+                                    if i + 1 < rows.count { tile(rows[i + 1]) }
                                 }
-                                .buttonStyle(PressStyle())
                             }
                         }
                         // Alle stehen sofort da, ohne „Alle anzeigen" (07:53).
@@ -107,6 +98,10 @@ struct QuickAccessStrip: View {
         }
         .navigationDestination(item: $target) { key in destination(key) }
         .sheet(isPresented: $correcting) { CorrectionSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+    }
+
+    private func tile(_ e: (String, String, String)) -> some View {
+        SunkTile(title: e.2, icon: String(e.1.dropFirst(4)), tone: Self.tones[e.0] ?? Spark.slate) { if e.0 == "nachtrag" { correcting = true } else { target = e.0 } }
     }
 
     @ViewBuilder

@@ -55,6 +55,15 @@ object Attachments {
         return ByteArrayOutputStream().also { small.compress(Bitmap.CompressFormat.JPEG, 82, it) }.toByteArray()
     }
 
+    /** Profilbild: quadratisch, oben etwas mehr als unten, damit kein Kopf angeschnitten wird. */
+    fun face(raw: ByteArray): ByteArray? {
+        val b = decode(raw, 1200) ?: return null
+        val s = minOf(b.width, b.height)
+        val cut = Bitmap.createBitmap(b, (b.width - s) / 2, (b.height - s) / 5, max(1, s), max(1, s))
+        val small = if (s > 1000) Bitmap.createScaledBitmap(cut, 1000, 1000, true) else cut
+        return ByteArrayOutputStream().also { small.compress(Bitmap.CompressFormat.JPEG, 86, it) }.toByteArray()
+    }
+
     private fun shrink(raw: ByteArray): ByteArray? {
         val bitmap = decode(raw, MAX_SIDE) ?: return null
         val side = max(bitmap.width, bitmap.height)
@@ -98,7 +107,8 @@ class ChatImages(context: Context, private val api: ApiClient) {
 
     fun now(id: String): Bitmap? = memory.get(id)
 
-    suspend fun load(id: String): Bitmap? = now(id) ?: withContext(Dispatchers.IO) {
+    /** [side]: so groß wird es höchstens gelesen. */
+    suspend fun load(id: String, side: Int = 900): Bitmap? = now(id) ?: withContext(Dispatchers.IO) {
         // Eine Adresse (Profilbild) oder die Nummer eines Chat-Fotos.
         val address = if (id.contains('/')) id else "/api/chat/file?id=$id"
         val file = File(dir, if (id.contains('/')) "p" + Integer.toHexString(id.hashCode()) + id.length else id.filter { it.isLetterOrDigit() || it == '-' })
@@ -109,7 +119,7 @@ class ChatImages(context: Context, private val api: ApiClient) {
                 api.image(address, part)
                 part.renameTo(file)
             }
-            Attachments.decode(file.readBytes(), 900)?.also { memory.put(id, it) }
+            Attachments.decode(file.readBytes(), side)?.also { memory.put(id, it) }
         }.getOrNull()
     }
 

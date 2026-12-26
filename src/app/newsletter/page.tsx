@@ -5,7 +5,6 @@ import { BRAND } from "@/lib/brand";
 import SiteNav from "@/components/SiteNav";
 import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
 import NewsletterForm from "@/components/site/NewsletterForm";
-import SiteIcon from "@/components/site/SiteIcon";
 import { getServerT } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const STAND = ["ok", "ab", "ungueltig", "spaeter"] as const;
-const THEMEN = [["geraet", "t1"], ["wunsch", "t2"], ["objekte", "t3"]] as const;
+const THEMEN = [["app", "t1"], ["praxis", "t2"], ["branche", "t3"]] as const;
 const ABLAUF = ["a1", "a2", "a3"] as const;
 
 /**
@@ -41,7 +40,19 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
               {fertig ? (
                 <Link href="/" className="site-btn nls-heim inline-flex h-12 items-center px-6 text-[15px] font-semibold transition">{t("site.nl.heim")}</Link>
               ) : (
-                <NewsletterForm className="nl-gross" />
+                <>
+                  <NewsletterForm className="nl-gross" />
+                  {/* Die Menschen dahinter (Stefan, 26.12.2026: „echte Menschen Bilder einfügen") */}
+                  <Link href="/unternehmen#team" className="nls-leute">
+                    <span aria-hidden>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/images/stefan-480w.webp" alt="" width={44} height={44} />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/images/ramon-960w.webp" alt="" width={44} height={44} />
+                    </span>
+                    <span><b>Stefan &amp; Ramon</b><small>{t("site.nl.leute")}</small></span>
+                  </Link>
+                </>
               )}
             </div>
             {!fertig && (
@@ -49,7 +60,7 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
                 <b>{t("site.nl.drin")}</b>
                 <ul>
                   {THEMEN.map(([ico, k]) => (
-                    <li key={k}><SiteIcon name={ico} size={44} /><span><b>{t(`site.nl.${k}`)}</b><span>{t(`site.nl.${k}d`)}</span></span></li>
+                    <li key={k}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`/photos/nl/${ico}.webp`} alt="" width={88} height={88} loading="lazy" decoding="async" draggable={false} /><span><b>{t(`site.nl.${k}`)}</b><span>{t(`site.nl.${k}d`)}</span></span></li>
                   ))}
                 </ul>
               </div>

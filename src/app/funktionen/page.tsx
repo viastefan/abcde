@@ -1,3 +1,4 @@
+import Spitze from "@/components/site/Spitze";
 import SiteIcon from "@/components/site/SiteIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -278,9 +279,9 @@ export default function FunktionenPage() {
         <h2>Im Büro am Rechner.</h2>
         <p className="kon-p">Heute, Plan, Team und Objekte in einem Fenster. Am Rechner genauso wie auf dem Handy.</p>
         <figure className="fnx-film">
-          <video autoPlay muted loop playsInline preload="metadata" poster="/media/buero/buero-desktop-poster.webp" aria-label="Stundello am Rechner im Büro: Heute, Plan, Team und Objekte">
-            <source src="/media/buero/buero-desktop-m.mp4" type="video/mp4" media="(max-width: 860px)" />
-            <source src="/media/buero/buero-desktop.mp4" type="video/mp4" />
+          <video autoPlay muted loop playsInline preload="metadata" poster="/media/buero/buero-desktop-poster.webp?v=6" aria-label="Stundello am Rechner im Büro: Heute, Plan, Team und Objekte">
+            <source src="/media/buero/buero-desktop-m.mp4?v=6" type="video/mp4" media="(max-width: 860px)" />
+            <source src="/media/buero/buero-desktop.mp4?v=6" type="video/mp4" />
           </video>
         </figure>
       </section>
@@ -294,7 +295,7 @@ export default function FunktionenPage() {
             <summary>{g.title}</summary>
             <p>{g.intro}</p>
             <ul>{g.features.map((f) => <li key={f.title}><b>{f.title}</b>{f.text}</li>)}</ul>
-            {g.link ? <Link href={g.link.href}>{g.link.label} →</Link> : null}
+            {g.link ? <Link href={g.link.href}>{g.link.label}<Spitze /></Link> : null}
           </details>
         ))}
       </section>

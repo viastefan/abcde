@@ -705,6 +705,7 @@ export const SITE_DE: Dict = {
   "site.nl.s.ungueltig.p": "Trag dich einfach noch einmal ein, dann schicken wir dir einen neuen Link.",
   "site.nl.s.spaeter.h": "Bitte versuch es gleich noch einmal.",
   "site.nl.s.spaeter.p": "Es gab gerade zu viele Aufrufe. In ein paar Minuten klappt es wieder.",
+  "site.nl.leute": "Die beiden hinter Stundello",
   "site.nl.drin": "Das steht drin",
   "site.nl.t1": "Neues aus der App",
   "site.nl.t1d": "Was sich in Stundello geändert hat.",

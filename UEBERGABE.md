@@ -4,6 +4,27 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 (Claude Code im Terminal). Regeln stehen in [AGENTS.md](./AGENTS.md), dieser Text sagt nur, wo wir stehen.
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
+
+## 26.12.2026, Nachmittag: Marktplatz-Film, Punktraster weg, Nello-Bilder, Preise (lokal, noch nicht auf main)
+- `/marktplatz` ist ein Scroll-Film: `MarktFilm.tsx` (fünf Szenen auf stehender Leinwand, Beta als drehendes Siegel), `MarktTafeln`, `MarktWand`; Bilder in `public/photos/film/`. Die vier Schritte stehen jetzt im Film statt in Kästen.
+- `src/app/styles/film.css` ist die letzte Datei in globals.css: Kopfzeile oben ohne Linie, alle Punktraster aus, „Ein Tag mit Nello" (`KiTagBild.tsx`), Preisabschnitt.
+- `/preise`: Abschnitt „Abrechnung & App-Zugang" (`PreisZugang.tsx`, de/en/pl/ru); bis 3 (Plus) und 10 (Ultra) Mitarbeiter steht „Fester Preis". Preise selbst unverändert.
+- Rosa steht NUR noch in den zwei Bento-Kästen „Wechsel ohne Neuanfang“ (Schräglinien) und „Die App für unterwegs“ (Ringe), sonst nirgends (Stefan, 14:23). Textlinks haben nur eine Pfeilspitze (`Spitze.tsx`).
+- Akzent im Web (Website und Web-App) ist jetzt Stahlblau #3f6fae statt #5d7a98 (Stefan, 15:21). Nach jedem Zusammenführen `python3 scripts/web-stahlblau.py src` laufen lassen (stellt neu dazugekommene alte Töne um). Seit 16 Uhr auch iPhone, Android, Logo (`stundello-s-stahl.png`) und App-Symbol; für die Apps `python3 scripts/stahlblau-apps.py`.
+- OFFEN, braucht Stefans Entscheidung: Die Website sagt „Einrichtung 0 €, Garantie 899 €", der Checkout (`billing.ts`) rechnet 899 € (Plus) und 1.499 € (Ultra) als Einrichtung ab. „Nur wer im Einsatz arbeitet" zählt im Code jedes Mitglied mit Rolle Mitarbeiter. iPhone-App nennt stundello.de als Ort zum Tarifwechsel (Apple 3.1.1).
+
+## 26.12.2026, 14:30 · Website im Farbsystem der App (lokal, nicht gepusht)
+- Neue zentrale Datei `src/app/styles/web-neu.css` (letzte in globals.css): Grund #f7f7f7, weiße Karten, Rand #e4e4e4, innen #f3f3f3/#f5f5f5, Text #141414. Muster (`mu-*`) hell, nirgends mehr dunkle Kästen im hellen Modus außer App-Symbol und Foto-Bändern.
+- Überschriften waren durch `font-variation-settings: "wght" 620` festgenagelt (15 Stellen), jetzt `normal`, Gewicht 500; kleine Texte 500.
+- Frühere Farb-Ersetzung hatte `flex: 1 1 0` zu `flex: 46 69 97` gemacht (5 Stellen, u. a. Nello-Bühne). Behoben. Bei Farb-Ersetzungen nie nackte Zahlentripel ersetzen.
+- Hilfe: `src/lib/docs-mehr.ts` baut alle 23 Artikel aus (Bild, Kurzfassung, Abschnitte, Fragen), Aufbau wie Blog (`bga`), Karten `DocsKarten`. Nello-Kollektion mit echter Nello-Figur.
+- `SiteIcon`: Verlauf und Korn wie `Unikat`, keine Kachel. Name `nello` zeigt die Figur.
+- Kontakt: `/kontakt` öffnet nur noch `Anfrage` (bildschirmfüllend, weiß, fließend, 5 Schritte). Jeder Link auf /kontakt öffnet das Fenster. `KontaktFormular` und `StandorteKarte` sind ohne Verwendung.
+- Startseite und KI: Rauch (`public/media/rauch-1/2.webp`). Gebäudereinigung: nur Überschrift, Foto randlos.
+- Anmeldung am Rechner: Formular links, Foto rechts. Web-App am Rechner: Leiste weiß, Plus 38 px in der Ecke, Nello-Kugel weg (Nello über Plus oder ⌘J).
+- Zweitfarbe Rosa (13:26): Variablen `--rosa*` in web-neu.css (#f9d5df, #fff3f6, #fce7ed). Für jede zweite Bildfläche, Marken, Nebentasten, hervorgehobene Zeilen. Haupttasten und Gewähltes bleiben #5d7a98, nie Orange daneben.
+- App-Bilder: nativ aus dem Lauf 1a0b10a8 (Zweig website-bilder), Rechner-Bilder und drei Filme neu.
+- Im Simulator schließt sich die App bei `-bild live` (Startbildschirm im Bild), in beiden Läufen. Noch zu prüfen.
 ## Stand 26.12.2026, 13:00 Uhr
 
 - Neuer heller Look auf iPhone, Android und in der Web-App (Regeln: AGENTS.md „Neuer heller Look").
@@ -14,6 +35,26 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Android: Der Wecker für den Countdown ist nach einem Neustart des Geräts weg, bis die App einmal geöffnet wird. Im Tiefschlaf darf das Gerät ihn einige Minuten verzögern.
 - **Nello ohne KI:** Ohne `ANTHROPIC_API_KEY` (Vercel) oder eigenen Schlüssel unter „KI verbinden" arbeitet Nello mit festen Regeln. Den Schlüssel trägt nur Stefan ein.
 - Offen in der Web-App: Abschnitts-Überschriften sind dort noch groß und schwarz, Kacheln im Schnellzugriff ohne Farbe.
+
+## Stand 26.12.2026, nach 14:30 Uhr (Ideen aus beui.dev und orb-ui.com)
+
+- Beide sind React-Bibliotheken (MIT). Übernommen ist nur die Idee, gebaut in SwiftUI, kein kopierter Code.
+- iPhone „Zeiten freigeben": Kartenstapel (`Design/SwipeDeck.swift`), nach rechts freigeben, nach links zurückschicken, dieselben Wege als Tasten. Vier Sekunden „Rückgängig", danach geht es an den Server, beim Verlassen sofort. Auffälliges liegt oben. „Alle als Liste zeigen" bringt die bisherige Ansicht.
+- iPhone Nello spricht und hört: `Design/VoiceCloud.swift` hinter der Punktkugel, folgt der Lautstärke. Hellblau hören, violett nachdenken, türkis antworten, grau Pause.
+- Objektbild zeigt beim Laden die Farbe des Objekts statt Grau.
+- Untere Leiste: die Kapsel blieb hängen, wenn das System die Wischgeste abbrach. Jetzt `@GestureState`; eigene Gesten immer so bauen.
+- Team-Karte: Gesichter mit Namen darunter, Einladen nur noch einmal. Plan: Gesichter je Tag, für eine gewählte Person Uhrzeiten und eine Zeile „Nächster"; Häkchen und Abwesenheiten folgen jetzt dem Filter.
+- Einsatz: Löschen und Verschieben als Zeichen in der Kopfkarte (nicht in die Kopfleiste legen, iOS fasst sie dort samt X zu „…" zusammen).
+- Heute: im Behälter keine zweite Fläche, Räume laufen nicht mehr über den Rand („+3").
+- Offen: Stapel für Web und Android (Android öffnet dafür die Webseite).
+
+## Stand 26.12.2026, 14:30 Uhr
+
+- Neu: Avatar-Studio (iPhone, Web, Android), Ansagen mit Nello (Server, iPhone, Android; im Web noch das alte einfache Feld), Einsatz planen neu (iPhone),
+  App-Symbol in der Akzentfarbe, Team heute als eine Karte (iPhone; Android zeigt weiter „Arbeitet gerade").
+- Prüfstand iPhone: welche Szenen fotografiert werden, steht in `ios/pruefstand.txt`.
+- „Avatar aus dem Foto" ist eine Näherung aus Farben. Auf Android ohne Personen-Maske, dort ungenauer. Im Web gibt es sie nicht.
+- Android: neue Bilder für den Play Store nötig, sobald das Aussehen steht.
 
 ## Warum lokal
 
@@ -294,3 +335,16 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Neu: Nello füllt Eingaben, Eintragen über die eigene KI mit oder ohne Freigabe, Heute-Karte neu, leichtere Titel, ruhiger Startbildschirm, Marktplatz melden und blockieren, Prioritätsfarben (Regeln in AGENTS.md unter „Farben hell und dunkel").
 - Google Play: Texte (`android/store/texte.md`, Längen prüfen mit `android/tools/texte-check.py`), Datenangaben (`android/STORE.md`) und Funktionsgrafik sind auf dem neuen Stand. Offen: D-U-N-S-Nummer, Vertrag, Gebühr und Unterschrift der Fassung (macht Stefan), neue Bilder aus dem API-34-Lauf mit `android/tools/store-bilder.py`.
 - Vor der Einreichung zu klären: Punkt 1 ganz oben (öffentliche Blob-Ablage) und die Rechtsgrundlage für Gesundheitsangaben auf der Datenschutzseite (Art. 9 DSGVO), die ein Mensch prüfen muss.
+
+## 26.12.2026, 11:00 (Website und Web-App, lokal, noch nicht auf main)
+- NEU `src/app/styles/tasten.css` (letzter Import in globals.css): eine Stelle für alle Tasten, Reiter, Kapseln, Häkchen. Graublau #5d7a98 mit weißer Schrift, hell und dunkel, Website und Web-App. Neue Tasten dort eintragen, nie Marine/Schwarz.
+- Cookie-Hinweis: drei gut sichtbare Tasten. Offenes Handy-Menü: Kopfzeile gleiche Fläche wie das Menü, nichts liegt darüber.
+- Container auf Weiß: #f1f4f7 mit Rand #e1e6ec.
+- Alle App-Bilder und die drei Filme (Bühne, Büro, Reinigung) neu aus der aktuellen Web-App (Demo Petra, 26.12.). Karte in den Bildern ist gezeichnet, keine echte.
+- Deutschland-Flagge in „Wissen" wieder Schwarz-Rot-Gold. Objektnamen in Kontrolle und Schicht-Karte einzeilig. sw.js v452.
+
+## 26.12.2026, 12:45 (Website, lokal, noch nicht auf main)
+- App-Bilder am Handy jetzt aus der NATIVEN iPhone-App (Demo als Leitung, Simulator auf GitHub). Zweig `website-bilder` (nur Aufnahme, nie nach main), Ergebnis in `website-bilder-ablage`. Startargument dort: `-bild NAME`. Umwandlung: Statuszeile bleibt im Rahmen, Kamera-Insel liegt genau unter der des Rahmens (`.iph18-glas img` ohne Abstand).
+- Rechner-Bilder und drei Filme aus der aktuellen Web-App (= Desktop-App). Karte darin gezeichnet.
+- Noch aus der Web-App: die drei Nello-Bilder `media/mockups/ki-*.webp`. „Kontrolle" zeigt am Handy die Aufgaben-Seite, weil die Demo dort leer ist.
+- /newsletter mit Menschen: Stefan und Ramon, drei Fotos statt Zeichen (`public/photos/nl`). sw.js v453.

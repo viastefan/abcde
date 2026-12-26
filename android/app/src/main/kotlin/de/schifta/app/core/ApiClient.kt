@@ -6,6 +6,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.booleanOrNull
@@ -177,6 +180,16 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     suspend fun saveProfile(field: String, value: String) {
         raw("PATCH", "api/profile", buildJsonObject { put(field, value) }, emptyMap())
     }
+
+    /** Eigenes Bild: Foto als Data-URL, die Merkmale eines Avatars, oder null für nur die Anfangsbuchstaben. */
+    suspend fun saveFace(photo: String? = null, make: Map<String, String>? = null) {
+        raw("PATCH", "api/profile", buildJsonObject {
+            if (make != null) putJsonObject("avatarMake") { make.forEach { (k, v) -> put(k, v) } } else put("avatar", photo?.let { JsonPrimitive(it) } ?: JsonNull)
+        })
+    }
+
+    /** Der zuletzt gestaltete Avatar. */
+    suspend fun avatarMake(): Map<String, String>? = call(AvatarMakeResponse.serializer(), "GET", "api/profile").me?.avatarMake
 
     /** Profilkarte einer Person der eigenen Firma; ohne E-Mail die eigene. */
     suspend fun profileCard(email: String?): ProfileCardData? =
@@ -421,17 +434,31 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     suspend fun announcements(): Announcements = call(Announcements.serializer(), "GET", "api/chat/ansagen")
 
     /** POST /api/chat/ansagen { id }: ich habe diese Ansage gelesen. */
-    suspend fun confirmAnnouncement(id: String) {
-        raw("POST", "api/chat/ansagen", buildJsonObject { put("id", id) })
-    }
-
-    /** POST /api/chat { broadcast: true, body }: Ansage der Leitung an alle. */
-    suspend fun sendAnnouncement(text: String) {
-        raw("POST", "api/chat", buildJsonObject {
-            put("broadcast", true)
-            put("body", text)
+    suspend fun confirmAnnouncement(id: String, choice: Int? = null) {
+        raw("POST", "api/chat/ansagen", buildJsonObject {
+            put("id", id)
+            if (choice != null) put("choice", choice)
         })
     }
+
+    /** POST /api/chat/ansagen { action: "neu", … }: Ansage der Leitung an alle, an Objekte oder Personen. */
+    suspend fun sendAnnouncement(d: AnnDraft) {
+        raw("POST", "api/chat/ansagen", buildJsonObject {
+            put("action", "neu")
+            put("title", d.title.trim())
+            put("body", d.body.trim())
+            put("important", d.important)
+            if (d.sites.isNotEmpty()) put("sites", JsonArray(d.sites.map { JsonPrimitive(it) }))
+            if (d.people.isNotEmpty()) put("people", JsonArray(d.people.map { JsonPrimitive(it) }))
+            if (d.options.size > 1) put("options", JsonArray(d.options.map { JsonPrimitive(it) }))
+            d.publishAt?.let { put("publishAt", it) }
+            d.until?.let { put("until", it) }
+        })
+    }
+
+    /** Ein Satz an Nello wird zur fertigen Ansage. Verschickt wird sie erst mit der Taste. */
+    suspend fun draftAnnouncement(text: String): AnnDraft? =
+        call(AnnDraftReply.serializer(), "POST", "api/ai/announce", buildJsonObject { put("text", text) }).draft
 
     /** PATCH /api/chat { action: "read", with } */
     suspend fun markThreadRead(withEmail: String) {

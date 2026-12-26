@@ -49,6 +49,7 @@ Kunden-Berichte erzeugen.
 - \`schifta_tasks_list\` — Aufgaben lesen.
 - \`schifta_task_create\` — Aufgabe anlegen (Person, Titel, Datum, Bereiche als Checkliste).
 - \`schifta_chat_send\` — Nachricht an eine Person aus dem Team schicken.
+- \`schifta_announcement_create\` — Ansage an alle, an Objekte oder Personen, mit Lesebestätigung (nur Leitung).
 - \`schifta_absences_list\` — Abwesenheiten lesen (Urlaub, krank, Sonstiges).
 - \`schifta_absence_request\` — Urlaub oder Abwesenheit für mich beantragen.
 - \`schifta_correction_create\` — vergessene Arbeitszeit für mich nachtragen.

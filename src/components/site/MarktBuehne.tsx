@@ -14,9 +14,9 @@ const JOBS = [
   { bild: "/photos/k/reinigung-treppenhaus.webp", t: "Treppenhaus Lindenstraße", wann: "site.mb.j3", geld: "190 €" },
 ];
 const LEUTE = [
-  { bild: "/kugel/p04.webp", n: "Anna", km: "3 km" },
-  { bild: "/kugel/p03.webp", n: "Marco", km: "5 km" },
-  { bild: "/kugel/p07.webp", n: "Kerstin", km: "8 km" },
+  { bild: "/kugel/p07.webp", n: "Anna", km: "3 km" },
+  { bild: "/kugel/p04.webp", n: "Marco", km: "5 km" },
+  { bild: "/kugel/p20.webp", n: "Kerstin", km: "8 km" },
 ];
 
 export default function MarktBuehne() {

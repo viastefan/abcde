@@ -16,6 +16,8 @@ struct ProfileCardData: Decodable, Equatable {
     /// Vom Marktplatz („Meine Karte"): Satz über sich und Bewertung.
     var about: String?
     var stars: Double?
+    /// Gestalteter Avatar: seine Hintergrundfarbe. Dann steht das Gesicht oben frei und liegt nicht unter dem Namen.
+    var tone: String?
 }
 
 /// Profilkarte (Stefan, 17.12.2026): so sieht jedes Profil aus, Mitarbeit wie Leitung. Das Foto füllt die Karte,
@@ -63,14 +65,15 @@ struct ProfileCard<Actions: View>: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            LinearGradient(colors: [Color(hex: 0x06163A), Color(hex: 0x064588), Color(hex: 0x587490)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            LinearGradient(colors: [Color(hex: 0x06163A), Color(hex: 0x064588), Color(hex: 0x3C66A5)], startPoint: .topLeading, endPoint: .bottomTrailing)
             if let photo {
+                let tone = card?.tone.map { AvatarArt.color($0) }
+                if let tone { tone }
                 GeometryReader { g in
-                    AsyncImage(url: photo, transaction: Transaction(animation: .schifta)) { phase in
-                        if let img = phase.image { img.resizable().scaledToFill() } else { Color.clear }
-                    }
-                    .frame(width: g.size.width, height: g.size.height, alignment: .top)
-                    .clipped()
+                    let side = min(g.size.width, g.size.height * 0.5)
+                    SitePicture(url: photo) { Color.clear }
+                        .frame(width: tone == nil ? g.size.width : side, height: tone == nil ? g.size.height : side, alignment: .top).clipped()
+                        .frame(width: g.size.width).padding(.top, tone == nil ? 0 : 14)
                 }
             } else {
                 Text(initials).font(.fixed(104, .heavy)).tracking(-4).foregroundStyle(.white.opacity(0.9))
@@ -82,7 +85,7 @@ struct ProfileCard<Actions: View>: View {
             VStack(alignment: .leading, spacing: 0) {
                 if card?.working == true {
                     HStack(spacing: 7) {
-                        Circle().fill(Color(hex: 0x5D7A98)).frame(width: 8, height: 8)
+                        Circle().fill(Color(hex: 0x3F6FAE)).frame(width: 8, height: 8)
                         Text(T("Im Einsatz")).font(.pt(14, .semibold))
                     }
                     .padding(.horizontal, 11).frame(height: 28).background(.ultraThinMaterial, in: Capsule()).padding(.bottom, 10)
@@ -91,7 +94,7 @@ struct ProfileCard<Actions: View>: View {
                     Text(shown).font(.pt(27, .heavy)).tracking(-0.8).lineLimit(2).minimumScaleFactor(0.8)
                     if leads {
                         Image(systemName: "checkmark.seal.fill").font(.mark(19, .bold))
-                            .symbolRenderingMode(.palette).foregroundStyle(.white, Color(hex: 0x5B7794))
+                            .symbolRenderingMode(.palette).foregroundStyle(.white, Color(hex: 0x3D69AA))
                             .accessibilityLabel(T("Leitung"))
                     }
                 }

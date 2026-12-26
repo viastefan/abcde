@@ -9,7 +9,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useT } from "@/lib/i18n/client";
 
-export type Card = { email: string; name: string; avatarUrl: string | null; role: "owner" | "admin" | "worker"; company: string; since: string | null; monthMinutes: number; shifts: number; sites: number; working: boolean; phone: string | null; self: boolean; about?: string | null; city?: string | null; stars?: number | null; ratings?: number; jobs?: number; hasCard?: boolean };
+export type Card = { email: string; name: string; avatarUrl: string | null; tone?: string | null; role: "owner" | "admin" | "worker"; company: string; since: string | null; monthMinutes: number; shifts: number; sites: number; working: boolean; phone: string | null; self: boolean; about?: string | null; city?: string | null; stars?: number | null; ratings?: number; jobs?: number; hasCard?: boolean };
 
 export function useCard(email: string | undefined, tick = 0): Card | null {
   const [card, setCard] = useState<Card | null>(null);
@@ -35,7 +35,7 @@ export default function ProfilKarte({ card, name, avatarUrl, children }: { card:
   const since = card?.since ? new Date(card.since).toLocaleDateString(locale, { month: "short", year: "numeric" }) : "–";
   const lead = card && card.role !== "worker";
   return (
-    <article className={`pk2 ${photo ? "" : "is-plain"}`}>
+    <article className={`pk2 ${photo ? "" : "is-plain"} ${photo && card?.tone ? "is-avatar" : ""}`} style={photo && card?.tone ? { background: `#${card.tone}` } : undefined}>
       {photo ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img className="pk2-photo" src={photo} alt="" draggable={false} />
@@ -47,7 +47,7 @@ export default function ProfilKarte({ card, name, avatarUrl, children }: { card:
         <h2>
           {shown}
           {lead && (
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-label={t("pf.role.owner")} role="img"><path fill="#5b7794" d="m12 1.800 2.500 1.900 3.100-.1 1 3 2.600 1.800-1 3 1 3-2.600 1.800-1 3-3.100-.1L12 22.200l-2.500-1.900-3.100.1-1-3-2.600-1.800 1-3-1-3L5.400 6.600l1-3 3.100.1Z" /><path d="m8.300 12.200 2.500 2.500 4.900-5.200" fill="none" stroke="#fff" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-label={t("pf.role.owner")} role="img"><path fill="#3d69aa" d="m12 1.800 2.500 1.900 3.100-.1 1 3 2.600 1.800-1 3 1 3-2.600 1.800-1 3-3.100-.1L12 22.200l-2.500-1.900-3.100.1-1-3-2.600-1.800 1-3-1-3L5.400 6.600l1-3 3.100.1Z" /><path d="m8.300 12.200 2.500 2.500 4.900-5.200" fill="none" stroke="#fff" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" /></svg>
           )}
         </h2>
         <p>{card ? `${t(`pf.role.${card.role}`)} · ${card.company}` : "\u00a0"}</p>

@@ -24,6 +24,15 @@ struct ApprovalsView: View {
     @State private var busy = false
     @State private var open: String?
     @State private var back: Row?
+    /// Stapel oder Liste. Der Stapel ist der schnelle Weg, die Liste zeigt alles nach Person.
+    @AppStorage("freigaben-liste") private var asList = false
+    /// Gerade freigegeben, aber noch nicht verschickt: so lange lässt es sich zurücknehmen.
+    @State private var waiting: [Row] = []
+    @State private var sending: Task<Void, Never>?
+
+    private var mine: [Row] { rows.filter { $0.own == true } }
+    /// Auffälliges zuerst: das braucht einen Blick, der Rest geht schnell.
+    private var stack: [Row] { rows.filter { $0.own != true && !$0.hints.isEmpty } + rows.filter { $0.own != true && $0.hints.isEmpty } }
 
     private var people: [Person] {
         var order: [String] = []
@@ -44,7 +53,13 @@ struct ApprovalsView: View {
                 } else if rows.isEmpty {
                     EmptyState(symbol: "checkmark.circle", title: T("Alles freigegeben"), text: T("Neue Zeiten stehen hier, sobald jemand eine Schicht beendet."))
                 }
-                ForEach(people) { p in personSection(p) }
+                if asList || stack.isEmpty { ForEach(people) { p in personSection(p) } } else { deck }
+                if !stack.isEmpty {
+                    Button { Haptics.select(); withAnimation(.schifta) { asList.toggle() } } label: {
+                        Text(asList ? T("Als Stapel zeigen") : T("Alle als Liste zeigen")).font(Typo.strong).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(PressStyle())
+                }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 60)
         }
@@ -52,7 +67,96 @@ struct ApprovalsView: View {
         .pageTitle(T("Zeiten freigeben"))
         .refreshable { await load() }
         .task { await load() }
+        .onDisappear { flush() }
         .sheet(item: $back) { r in SendBackSheet(row: r) { Task { await load() } } }
+    }
+
+    /// Karten zum Wischen (Anregung: beui.dev, MIT): nach rechts freigeben, nach links zurückschicken. Dieselben zwei Wege stehen als Tasten darunter.
+    private var deck: some View {
+        let fine = stack.filter { $0.hints.isEmpty }
+        return VStack(spacing: 18) {
+            SwipeDeck(items: stack, right: T("Freigeben"), left: T("Zurück")) { r in approve(r) } onLeft: { r in back = r } card: { r in face(r) }
+            HStack(spacing: 10) {
+                Button { if let r = stack.first { back = r } } label: {
+                    Text(T("Zurückschicken")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
+                }
+                Button { if let r = stack.first { approve(r) } } label: {
+                    Text(T("Freigeben")).font(Typo.strong).foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
+                }
+            }
+            .buttonStyle(PressStyle()).disabled(busy)
+            HStack {
+                Text(stack.count == 1 ? T("Noch 1 Schicht") : T("Noch %d Schichten", stack.count)).font(.pt(15, .medium)).monospacedDigit().foregroundStyle(Palette.soft).contentTransition(.numericText())
+                Spacer(minLength: 8)
+                if !waiting.isEmpty {
+                    Button { undo() } label: { Text(T("Rückgängig")).font(.pt(15, .semibold)).foregroundStyle(Palette.link).frame(minHeight: 44).contentShape(Rectangle()) }
+                        .buttonStyle(PressStyle()).transition(.opacity)
+                } else if fine.count > 1 {
+                    Button { decide(fine.map(\.id)) } label: { Text(T("Alle %d passenden freigeben", fine.count)).font(.pt(15, .semibold)).foregroundStyle(Palette.link).frame(minHeight: 44).contentShape(Rectangle()) }
+                        .buttonStyle(PressStyle()).disabled(busy)
+                }
+            }
+            .padding(.horizontal, 4)
+            if !mine.isEmpty { Text(T("Deine eigenen Zeiten gibt die Inhaberin oder eine andere Leitung frei.")).font(Typo.small).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4) }
+        }
+    }
+
+    private func face(_ r: Row) -> some View {
+        let name = (r.label ?? "").trimmingCharacters(in: .whitespaces), tone = name.isEmpty ? Palette.noSite : SiteIconStore.shared.color(for: name)
+        return VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 12) {
+                    Avatar(name: r.userName, size: 46, email: r.userEmail, live: false).environment(\.colorScheme, .light)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(r.userName).font(.pt(17, .semibold)).lineLimit(1)
+                        Text(name.isEmpty ? T("Ohne Objekt") : name).font(.pt(15, .medium)).opacity(0.86).lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                }
+                Text(Money.hours(r.netMinutes)).font(.pt(44, .heavy)).tracking(-1.6).monospacedDigit().lineLimit(1)
+            }
+            .foregroundStyle(.white).padding(20).frame(maxWidth: .infinity, alignment: .leading)
+            .background { DoneGlow(tone: tone) }
+            VStack(alignment: .leading, spacing: 12) {
+                Text(when(r)).font(.pt(15, .medium)).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                DayTrack(from: r.startAt, to: r.endAt, tint: tone)
+                if r.hints.isEmpty, r.note == nil { Text(T("Passt zum Plan")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink) }
+                ForEach(r.hints.prefix(3), id: \.self) { h in Text(Say.point(h)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(2) }
+                if let n = r.note { Text(T("Antwort: %@", n)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2) }
+                Spacer(minLength: 0)
+            }
+            .padding(20).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).background(Palette.surface)
+        }
+        .frame(height: stack.prefix(3).contains { $0.hints.count + ($0.note == nil ? 0 : 1) > 1 } ? 350 : 278).clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 32, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }
+    }
+
+    /// Verschwindet sofort und geht nach vier Sekunden raus, dazwischen reicht „Rückgängig". Beim Verlassen der Seite sofort.
+    private func approve(_ r: Row) {
+        Haptics.firm()
+        withAnimation(.schifta) { rows.removeAll { $0.id == r.id }; waiting.append(r) }
+        sending?.cancel()
+        sending = Task {
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            if !Task.isCancelled { flush() }
+        }
+    }
+    private func undo() {
+        sending?.cancel(); Haptics.tap()
+        withAnimation(.schifta) { rows = waiting.reversed() + rows; waiting = [] }
+    }
+    private func flush() {
+        sending?.cancel()
+        let ids = waiting.map(\.id)
+        guard !ids.isEmpty else { return }
+        waiting = []
+        Task {
+            do {
+                for start in stride(from: 0, to: ids.count, by: 200) {
+                    let _: Ok = try await state.api.request("PATCH", "api/admin/times", body: ["decision": "freigegeben", "ids": Array(ids[start..<min(start + 200, ids.count)])])
+                }
+            } catch { state.notice = state.handle(error); await load() }
+        }
     }
 
     private func personSection(_ p: Person) -> some View {
@@ -136,7 +240,7 @@ struct ApprovalsView: View {
     private func load() async {
         do {
             let r: Listing = try await state.api.get("api/admin/times")
-            withAnimation(.schifta) { rows = (r.times?.items ?? []).filter { $0.approval == nil } }
+            withAnimation(.schifta) { rows = (r.times?.items ?? []).filter { t in t.approval == nil && !waiting.contains { $0.id == t.id } } }
             failed = false
         } catch { failed = true; if !rows.isEmpty { state.notice = state.handle(error) } }
         loaded = true

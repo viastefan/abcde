@@ -279,6 +279,14 @@ struct AvenVoiceView: View {
         case .locked, .error: return ""
         }
     }
+    private var cloud: VoiceCloud.Mood {
+        switch talk.phase {
+        case .listen: return .listen
+        case .think: return .think
+        case .speak: return .speak
+        case .pause, .locked, .error: return .rest
+        }
+    }
     private var line: String {
         switch talk.phase {
         case .listen: return talk.heard.isEmpty ? T("Sag einfach, was du brauchst.") : talk.heard
@@ -298,11 +306,14 @@ struct AvenVoiceView: View {
             .padding(.top, 14)
             Spacer(minLength: 0)
             Button { talk.tap() } label: {
-                AvenIris(size: 220, mood: talk.phase == .think ? .thinking : talk.phase == .speak ? .speaking : .idle)
-                    .allowsHitTesting(false)
-                    .scaleEffect(1 + 0.16 * talk.level)
-                    .opacity(talk.phase == .pause || talk.phase == .locked || talk.phase == .error ? 0.55 : 1)
-                    .animation(.easeOut(duration: 0.12), value: talk.level)
+                ZStack {
+                    VoiceCloud(size: 236, mood: cloud, level: talk.level)
+                    AvenIris(size: 150, mood: talk.phase == .think ? .thinking : talk.phase == .speak ? .speaking : .idle, level: talk.phase == .speak ? talk.level : nil)
+                        .environment(\.colorScheme, .dark).allowsHitTesting(false)
+                        .scaleEffect(1 + 0.12 * talk.level)
+                        .animation(.easeOut(duration: 0.12), value: talk.level)
+                }
+                .frame(width: 280, height: 280).contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(status)

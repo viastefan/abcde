@@ -91,7 +91,7 @@ export default function KiRollen() {
             <p className="kr-p">{t("site.kr.b3.p")}</p>
             <div className="kr-zwei">
               <div className="kr-k">
-                <div className="kr-f"><i className="mu mu-nacht" aria-hidden /><div className="av2-frage"><b>{t("site.av2.s3.q")}</b><small>Büro am Stadtpark · 06:00–10:00</small><span><em className="is-ja">{t("site.av2.s3.ja")}</em><em>{t("site.av2.s3.nein")}</em></span></div></div>
+                <div className="kr-f"><i className="mu mu-wiese" aria-hidden /><div className="av2-frage"><b>{t("site.av2.s3.q")}</b><small>Büro am Stadtpark · 06:00–10:00</small><span><em className="is-ja">{t("site.av2.s3.ja")}</em><em>{t("site.av2.s3.nein")}</em></span></div></div>
                 <b>{t("site.av2.s3.t")}</b><p>{t("site.av2.s3.p")}</p>
               </div>
               <div className="kr-k">

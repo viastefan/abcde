@@ -7,13 +7,14 @@ struct PdfTiles: View {
     struct Kind: Identifiable { let id: String; let title: String; let sub: String; let path: String; let query: [String: String]; let tone: Color }
     @EnvironmentObject private var state: AppState
     var kinds: [String] = ["times", "plan", "history", "pay", "all"]
+    var title: String? = nil
     @State private var busy: String?
     @State private var file: URL?
 
     private var list: [Kind] {
         [
-            Kind(id: "times", title: T("Stundenzettel"), sub: T("Dieser Monat"), path: "api/export/pdf", query: ["kind": "times"], tone: Color(hex: 0x3A4A5C)),
-            Kind(id: "plan", title: T("Dienstplan"), sub: T("Kommende Einsätze"), path: "api/export/pdf", query: ["kind": "plan"], tone: Color(hex: 0x4C74A8)),
+            Kind(id: "times", title: T("Stundenzettel"), sub: T("Dieser Monat"), path: "api/export/pdf", query: ["kind": "times"], tone: Color(hex: 0x27426B)),
+            Kind(id: "plan", title: T("Dienstplan"), sub: T("Kommende Einsätze"), path: "api/export/pdf", query: ["kind": "plan"], tone: Color(hex: 0x3F6BAE)),
             Kind(id: "history", title: T("Alle Schichten"), sub: T("Monat für Monat"), path: "api/export/pdf", query: ["kind": "history"], tone: Color(hex: 0x4F8A6B)),
             Kind(id: "pay", title: T("Lohnzettel"), sub: T("Letzter Stand"), path: "api/wages/pdf", query: [:], tone: Color(hex: 0xB08A3C)),
             Kind(id: "all", title: T("Alles von mir"), sub: T("Plan, Zeiten, Löhne"), path: "api/export/pdf", query: ["kind": "all"], tone: Color(hex: 0x7A64A8)),
@@ -22,7 +23,7 @@ struct PdfTiles: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
-            SectionTitle(text: T("Als PDF laden"))
+            SectionTitle(text: title ?? T("Als PDF laden"))
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
                 ForEach(list) { k in
                     Button { load(k) } label: {

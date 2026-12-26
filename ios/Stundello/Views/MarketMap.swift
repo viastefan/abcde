@@ -84,7 +84,7 @@ struct MarketMapCard: View {
     private var payload: String {
         let pins: [Pin] = gigs.prefix(40).map { g in
             Pin(id: g.id, lat: g.lat, lng: g.lng, label: MarketKind.eur(g.total.rounded()), title: "\(g.name), \(g.city), \(MarketKind.day(g.date))",
-                color: Self.tints[g.kind] ?? "#5d7a98", top: (g.match?.score ?? 0) >= 75, fresh: fresh.contains(g.id))
+                color: Self.tints[g.kind] ?? "#3f6fae", top: (g.match?.score ?? 0) >= 75, fresh: fresh.contains(g.id))
         }
         let name = data.myName ?? data.me?.name ?? ""
         let initials = name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined().uppercased()
@@ -143,7 +143,7 @@ struct MatchRing: View {
     var size: CGFloat = 76
     @State private var shown: CGFloat = 0
 
-    static func tint(_ s: Int) -> Color { s >= 75 ? Color(hex: 0x41556A) : s >= 50 ? Palette.link : Palette.faint }
+    static func tint(_ s: Int) -> Color { s >= 75 ? Color(hex: 0x2C4B7A) : s >= 50 ? Palette.link : Palette.faint }
 
     var body: some View {
         let c = Self.tint(score)
@@ -191,7 +191,7 @@ struct MatchWhy: View {
     }
     private func tint(_ p: MarketMatch.Part) -> Color {
         let q = p.got / max(1, p.max)
-        return q >= 0.75 ? Color(hex: 0x41556A) : q >= 0.4 ? Palette.link : Palette.danger
+        return q >= 0.75 ? Color(hex: 0x2C4B7A) : q >= 0.4 ? Palette.link : Palette.danger
     }
 
     var body: some View {

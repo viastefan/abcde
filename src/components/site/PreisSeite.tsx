@@ -31,6 +31,7 @@ const TX: Record<string, Record<Lang, string>> = {
   pro: { de: "je Mitarbeiter und Monat", en: "per employee and month", pl: "za pracownika miesięcznie", ru: "за сотрудника в месяц" },
   frei: { de: "kostenlos, für immer", en: "free, forever", pl: "za darmo, na zawsze", ru: "бесплатно, навсегда" },
   bei: { de: "Bei {n} Mitarbeitern", en: "With {n} employees", pl: "Przy {n} pracownikach", ru: "При {n} сотрудниках" },
+  fest: { de: "Fester Preis bis {n} Mitarbeiter", en: "Flat price up to {n} employees", pl: "Stała cena do {n} pracowników", ru: "Твёрдая цена до {n} сотрудников" },
   monat: { de: "im Monat", en: "per month", pl: "miesięcznie", ru: "в месяц" },
   netto: { de: "Alle Preise netto.", en: "All prices excl. VAT.", pl: "Wszystkie ceny netto.", ru: "Все цены без НДС." },
   jahrHin: { de: "jährlich bezahlt", en: "billed yearly", pl: "płatne rocznie", ru: "при оплате за год" },
@@ -80,6 +81,8 @@ export default function PreisSeite() {
     const v = proKopf(id) ?? 0;
     return jahr ? jahresProMonat(v) : v;
   };
+  // Bis zu dieser Teamgröße gilt der Mindestpreis: dann steht er als fester Preis da (Stefan, 26.12.2026).
+  const bisFest = (id: TarifId) => Math.floor(einstieg(id) / (proKopf(id) || Infinity));
   const summe = (id: TarifId) => {
     const v = monatspreis(id, n);
     return jahr ? jahresProMonat(v) : v;
@@ -130,7 +133,7 @@ export default function PreisSeite() {
                   <span>&nbsp;</span>
                 ) : (
                   <>
-                    <span>{tx("bei", { n })}</span>
+                    <span>{n <= bisFest(id) ? tx("fest", { n: bisFest(id) }) : tx("bei", { n })}</span>
                     <b>{euro(summe(id))} <small>{tx("monat")}</small></b>
                   </>
                 )}
@@ -171,7 +174,10 @@ export default function PreisSeite() {
       <section ref={rRef} className={`ps-regeln${rSeen ? " is-sicht" : ""}`}>
         <h2>{tx("rH")}</h2>
         <div className="ps-r3">
-          <article><div className="ps-g ps-g1" aria-hidden>{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} className={i > 3 ? "is-aus" : ""} style={{ ["--n" as string]: i }} />)}</div><h3>{tx("r1h")}</h3><p>{tx("r1")}</p></article>
+          <article><div className="ps-g ps-g1" aria-hidden>{["p04", "p03", "p07", "p01"].map((b, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={b} src={`/kugel/${b}.webp`} alt="" width={44} height={44} style={{ ["--n" as string]: i }} />
+          ))}<b className="ps-zahl">4</b></div><h3>{tx("r1h")}</h3><p>{tx("r1")}</p></article>
           <article><div className="ps-g ps-g2" aria-hidden>{[100, 100, 100, 75, 75, 75].map((h, i) => <i key={i} style={{ height: `${h}%`, ["--n" as string]: i }} className={h < 100 ? "is-ab" : ""} />)}<b className="ps-ab">{STAFFEL_AB}</b></div><h3>{tx("r2h", { n: STAFFEL_AB })}</h3><p>{tx("r2", { n: STAFFEL_AB, a: euro(TEAM_STAFFEL_EUR), b: euro(ULTRA_STAFFEL_EUR) })}</p></article>
           <article><div className="ps-g ps-g3" aria-hidden>{Array.from({ length: 12 }, (_, i) => <i key={i} className={i >= JAHR_BEZAHLTE_MONATE ? "is-frei" : ""} style={{ ["--n" as string]: i }} />)}</div><h3>{tx("r3h")}</h3><p>{tx("r3", { a: euro(einstieg("team")), b: euro(einstieg("ultra")), m: JAHR_BEZAHLTE_MONATE })}</p></article>
         </div>

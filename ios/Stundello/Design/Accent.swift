@@ -28,9 +28,9 @@ enum Accent {
         /// Standard: der Markenverlauf von Marine über Graublau nach Hellblau (Stefan, 26.12.2026, 07:10: „weitere blaue
         /// Container in diesem Gradient"). Eigene Farbwahl: wie bisher zwei Töne.
         var gradient: LinearGradient {
-            if top == 0x6F8BA8 {
+            if top == 0x4F7CC0 {
                 return LinearGradient(stops: [.init(color: Color(hex: 0x0A132A), location: 0), .init(color: Color(hex: 0x2C4A6E), location: 0.5),
-                                              .init(color: Color(hex: 0x5D7A98), location: 0.82), .init(color: Color(hex: 0x7AC3FF), location: 1.15)],
+                                              .init(color: Color(hex: 0x3F6FAE), location: 0.82), .init(color: Color(hex: 0x7AC3FF), location: 1.15)],
                                       startPoint: .topLeading, endPoint: .bottomTrailing)
             }
             return LinearGradient(colors: [Color(hex: top), Color(hex: bottom)], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -53,7 +53,7 @@ enum Accent {
     static func tones(_ c: UInt32) -> Tones {
         if c == linkBlue {
             // Standard (Stefan, 16.12.2026: „weg vom Orange"): Tasten in Navy, Markenblau für alles, was läuft (17.12.2026).
-            return Tones(light: 0x5D7A98, dark: 0x9DB4CC, top: 0x6F8BA8, bottom: 0x5D7A98, tintLight: 0xFAFAFA, tintDark: 0x0C1731, bubbleLight: 0xE4ECF5, bubbleDark: 0x22314F)
+            return Tones(light: 0x3F6FAE, dark: 0x91ADD8, top: 0x4F7CC0, bottom: 0x3F6FAE, tintLight: 0xFAFAFA, tintDark: 0x0C1731, bubbleLight: 0xE4ECF5, bubbleDark: 0x22314F)
         }
         let p = rgb(c)
         if (p.max() ?? 0) - (p.min() ?? 0) < 0.09 {

@@ -1,9 +1,25 @@
 package de.schifta.app.ui.times
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.CornerRadius
+import de.schifta.app.ui.theme.DoneGlow
+import androidx.compose.material3.Icon
+import androidx.compose.ui.geometry.Offset
+import de.schifta.app.ui.theme.PageTone
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.geometry.Size
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -25,7 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.schifta.app.R
@@ -37,8 +52,6 @@ import de.schifta.app.ui.components.EmptyState
 import de.schifta.app.ui.components.LoadingBox
 import de.schifta.app.ui.components.Page
 import de.schifta.app.ui.components.PrimaryButton
-import de.schifta.app.ui.components.RoundKey
-import de.schifta.app.ui.components.SoftCard
 import de.schifta.app.ui.components.TextKey
 import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.home.ShiftCard
@@ -96,29 +109,30 @@ fun TimesheetPage(vm: MainViewModel, onClose: () -> Unit) {
     }
 
     Page(stringResource(R.string.timesheet_title), onClose = onClose) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            RoundKey(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.month_prev), { if (back < 24) back += 1 })
-            Text(
-                Fmt.month(from, locale),
-                style = MaterialTheme.typography.titleLarge,
-                color = c.ink,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f),
-            )
-            if (back > 0) {
-                RoundKey(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.month_next), { back -= 1 })
-            } else {
-                Spacer(Modifier.size(48.dp))
+        // Ein Kopf in Farbe wie auf dem iPhone (26.12.2026, 12:51): blättern, die Summe groß, jeder Tag als Balken.
+        val days = from.lengthOfMonth()
+        val hours = inMonth.groupBy { Fmt.localDate(it.startAt)?.dayOfMonth ?: 0 }.mapValues { (_, l) -> l.sumOf { it.netMs() } / 3_600_000f }
+        val top = (hours.values.maxOrNull() ?: 0f).coerceAtLeast(4f)
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))) {
+            DoneGlow(Modifier.matchParentSize(), PageTone.hours)
+            Column(Modifier.padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 20.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(Fmt.month(from, locale), style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1, modifier = Modifier.weight(1f))
+                    Turn(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.month_prev), back < 24) { back += 1 }
+                    Turn(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.month_next), back > 0) { back -= 1 }
+                }
+                Text(Fmt.duration(total), style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"), color = Color.White, maxLines = 1, modifier = Modifier.padding(top = 6.dp))
+                Text(pluralStringResource(R.plurals.shift_count, inMonth.size, inMonth.size), style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.86f))
+                Canvas(Modifier.padding(top = 18.dp, end = 8.dp).fillMaxWidth().height(52.dp)) {
+                    val gap = 3.dp.toPx()
+                    val w = (size.width - gap * (days - 1)) / days
+                    for (d in 1..days) {
+                        val h = hours[d] ?: 0f
+                        val tall = if (h > 0f) (size.height * h / top).coerceAtLeast(8.dp.toPx()) else 5.dp.toPx()
+                        drawRoundRect(Color.White.copy(alpha = if (h > 0f) 0.95f else 0.24f), Offset((w + gap) * (d - 1), size.height - tall), Size(w, tall), CornerRadius(w / 2))
+                    }
+                }
             }
-        }
-        VSpace(16.dp)
-        SoftCard(color = c.accentSoft) {
-            Text(Fmt.duration(total), style = MaterialTheme.typography.displaySmall, color = c.ink)
-            Text(
-                pluralStringResource(R.plurals.shift_count, inMonth.size, inMonth.size),
-                style = MaterialTheme.typography.bodyLarge,
-                color = c.soft,
-            )
         }
         VSpace(16.dp)
         PrimaryButton(stringResource(R.string.open_pdf), { pdf(false) }, loading = busy)
@@ -132,6 +146,19 @@ fun TimesheetPage(vm: MainViewModel, onClose: () -> Unit) {
                     ShiftCard(s, showDay = Fmt.localDate(s.startAt)?.let { Fmt.dayShort(it, locale) })
                 }
             }
+        }
+    }
+}
+
+/** Runde Taste zum Blättern auf dem farbigen Kopf. */
+@Composable
+private fun Turn(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.size(48.dp).clip(CircleShape).clickable(enabled = on, role = Role.Button, onClickLabel = label, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.size(38.dp).clip(CircleShape).background(Color.White.copy(alpha = if (on) 0.18f else 0.08f)), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = label, tint = Color.White.copy(alpha = if (on) 1f else 0.4f))
         }
     }
 }

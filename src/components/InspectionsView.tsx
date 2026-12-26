@@ -38,7 +38,7 @@ function downscale(file: File): Promise<string> {
 }
 
 const share = (i: Inspection) => Math.round((i.areas.filter((a) => a.done).length / Math.max(1, i.areas.length)) * 100);
-const tone = (p: number) => (p >= 90 ? "#2f4561" : p >= 70 ? "#4e667f" : "#d4462b");
+const tone = (p: number) => (p >= 90 ? "#253f67" : p >= 70 ? "#355a92" : "#d4462b");
 
 function Ring({ value, size, children }: { value: number; size: number; children?: React.ReactNode }) {
   const r = 44;
@@ -155,7 +155,7 @@ export default function InspectionsView({ hideTitle = false }: { hideTitle?: boo
           <header>
             <Ring value={pct} size={112}><b>{judged}</b>/{rows.length}</Ring>
             <div>
-              <h3>{site}</h3>
+              <h3 className="insp-h">{site}</h3>
               <p>{bad > 0 ? t(bad === 1 ? "ko.bad1" : "ko.badN", { n: bad }) : judged === rows.length && judged > 0 ? t("ko.allGood") : t("ko.lead")}</p>
             </div>
             {judged < rows.length && <button type="button" className="ko-all" onClick={() => { setMsg(null); setAreas(rows.map((a) => ({ ...a, ok: a.ok ?? true }))); }}>{t(judged ? "ko.restGood" : "ko.everything")}</button>}

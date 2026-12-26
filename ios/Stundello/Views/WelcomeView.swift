@@ -19,7 +19,8 @@ struct WelcomeView: View {
         GeometryReader { geo in
             VStack(alignment: .leading, spacing: 0) {
                 Color.clear.frame(height: geo.size.height * 0.36)
-                GlowingMark(dark: scheme == .dark, calm: calm, height: 38)
+                // Das S liegt grau im Grund, ein Licht wandert darüber (Stefan, 26.12.2026, 12:42: „Logo eingebettet, eher grau").
+                SunkIcon(name: "logo", size: 64, sweep: true).frame(width: 50, alignment: .leading)
                     .opacity(stage >= 1 ? 1 : 0).scaleEffect(stage >= 1 ? 1 : 0.86, anchor: .leading)
                 VStack(alignment: .leading, spacing: 2) {
                     line(T("Willkommen bei Stundello"), Palette.ink, 0)
@@ -29,7 +30,12 @@ struct WelcomeView: View {
                 .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 24)
                 VStack(spacing: 6) {
-                    PrimaryButton(title: T("Weiter"), solid: true) { showLogin = true }
+                    Button { Haptics.tap(); showLogin = true } label: {
+                        Text(T("Weiter")).font(.pt(17, .semibold)).foregroundStyle(Color(hex: 0x141414)).frame(maxWidth: .infinity, minHeight: 50)
+                            .background(.white, in: Capsule()).overlay { Capsule().strokeBorder(Palette.edge, lineWidth: 0.8) }.shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 10, y: 3)
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(PressStyle())
                     Button { Haptics.tap(); showDemoChoice = true } label: {
                         Group { if demoLoading { ProgressView().tint(Palette.ink) } else { Text(T("Demo ansehen")).font(Typo.strong).foregroundStyle(Palette.ink) } }
                             .frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
@@ -54,7 +60,7 @@ struct WelcomeView: View {
         .task { await perform() }
         .sheet(isPresented: $showLogin) {
             LoginView()
-                .schiftaSheet()
+                .schiftaSheet(veil: 0.46)
         }
         .confirmationDialog(T("Demo ansehen"), isPresented: $showDemoChoice, titleVisibility: .visible) {
             Button(T("Als Leitung")) { startDemo(asWorker: false) }
@@ -123,9 +129,9 @@ private struct WelcomeFilm: View {
     // Das ganz helle Blau des Hellmodus, weit ausgebreitet (Stefan, 19.12.2026, 20:49 Uhr): kein Pfirsich, kein schweres Navy.
     private static let lights: [Light] = [
         // 26.12.2026: Graublau und Sand, ruhig und hell; kein kräftiges Blau mehr.
-        Light(x: 0.14, y: 0.10, r: 0.86, dx: 0.30, dy: 0.16, period: 14, color: 0xB7C8DA, alpha: 0.46),
+        Light(x: 0.14, y: 0.10, r: 0.86, dx: 0.30, dy: 0.16, period: 14, color: 0xAFC3E2, alpha: 0.46),
         Light(x: 0.92, y: 0.22, r: 0.80, dx: -0.36, dy: 0.20, period: 17, color: 0xF1E7D6, alpha: 0.70),
-        Light(x: 0.40, y: 0.62, r: 0.74, dx: 0.28, dy: -0.22, period: 19, color: 0x9DB4CC, alpha: 0.22),
+        Light(x: 0.40, y: 0.62, r: 0.74, dx: 0.28, dy: -0.22, period: 19, color: 0x91ADD8, alpha: 0.22),
         Light(x: 0.82, y: 0.70, r: 0.70, dx: -0.30, dy: -0.16, period: 13, color: 0xE0E7EE, alpha: 0.70),
     ]
 

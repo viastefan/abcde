@@ -1,5 +1,6 @@
 package de.schifta.app.ui.home
 
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
@@ -198,21 +199,35 @@ fun TasksPeek(vm: MainViewModel, isLead: Boolean, onTasks: () -> Unit) {
     if (open.isEmpty()) return
     SectionTitle(stringResource(R.string.tab_tasks))
     VSpace(12.dp)
-    // Zeilen in einer weißen Karte: Bild des Objekts, Titel einzeilig, wie viel davon erledigt ist.
-    Column(Modifier.fillMaxWidth().cardGround(CardShape).padding(vertical = 6.dp)) {
-        open.take(3).forEach { t ->
-            Row(
-                Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onTasks).heightIn(min = 54.dp).padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SiteThumb(t.siteName?.takeIf { it.isNotBlank() } ?: t.title, size = 34.dp)
-                Spacer(Modifier.width(11.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(t.title, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    val meta = listOfNotNull(t.siteName?.takeIf { it.isNotBlank() }, if (isLead) names[t.forEmail.lowercase()] else null)
-                    if (meta.isNotEmpty()) Text(meta.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    // Je Objekt eine Karte, wie auf dem iPhone (26.12.2026, 13:15): Bild und Name führen sie an, darunter die Aufgaben groß und ganz
+    // ausgeschrieben, der Fortschritt als Stücke, eines je Bereich.
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        open.take(3).groupBy { it.siteName?.trim().orEmpty() }.forEach { (site, list) ->
+            Column(Modifier.fillMaxWidth().cardGround(CardShape).clickable(role = Role.Button, onClick = onTasks).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                if (site.isNotEmpty()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SiteThumb(site, size = 40.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Text(site, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
-                if (t.areas.isNotEmpty()) Text("${t.doneCount}/${t.areas.size}", style = MaterialTheme.typography.labelMedium, color = c.soft, modifier = Modifier.padding(start = 10.dp))
+                list.forEach { t ->
+                    Column {
+                        Text(t.title, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        if (isLead) names[t.forEmail.lowercase()]?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1) }
+                        if (t.areas.size > 1) {
+                            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Row(Modifier.width(120.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    val n = t.areas.size.coerceAtMost(8)
+                                    val filled = if (t.areas.size <= 8) t.doneCount else t.doneCount * 8 / t.areas.size
+                                    repeat(n) { i -> Box(Modifier.weight(1f).height(5.dp).clip(CircleShape).background(if (i < filled) c.accent else c.ink.copy(alpha = 0.10f))) }
+                                }
+                                Spacer(Modifier.width(10.dp))
+                                Text(stringResource(R.string.of_count, t.doneCount, t.areas.size), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1)
+                            }
+                        }
+                    }
+                }
             }
         }
     }

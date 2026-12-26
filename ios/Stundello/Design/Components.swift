@@ -126,9 +126,11 @@ extension EnvironmentValues {
 /// scheint nur als weicher Schleier durch, oben eine helle Lichtkante. So deckend wie im Vorbild, damit Text immer gut lesbar ist.
 struct WhiteGlass<S: InsettableShape>: View {
     let shape: S
+    /// Wie dicht der weiße Schleier ist. Weniger lässt mehr vom Grund durchscheinen.
+    var veil: Double = 0.84
     var body: some View {
-        shape.fill(.regularMaterial)
-            .overlay { shape.fill(Color(light: 0xFCFCFC, dark: 0x101828).opacity(0.84)) }
+        shape.fill(veil < 0.6 ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(.regularMaterial))
+            .overlay { shape.fill(Color(light: 0xFCFCFC, dark: 0x101828).opacity(veil)) }
             .overlay { shape.strokeBorder(Palette.glassEdge, lineWidth: 1) }
     }
 }
@@ -419,19 +421,16 @@ struct Avatar: View {
             // Initialen in der gewählten Farbe der App. Ohne eigene Farbe ruhig: auf Weiß grau, auf grauen Karten weiß (Stefan, 16.12.2026).
             .foregroundStyle(Palette.isPlain ? Palette.ink : Palette.startGlyph)
             .frame(width: size, height: size)
-            .background(Palette.isPlain ? (onCard ? Palette.lift : Palette.fill) : Palette.live, in: Circle())
+            // Immer ein zartes Grau dahinter, auf jeder Fläche: auf weißen Karten war der Kreis weiß auf weiß und nicht zu sehen (Stefan, 26.12.2026, 13:27).
+            .background(Palette.isPlain ? Color(light: 0xE9EBEE, dark: 0x2A3650) : Palette.live, in: Circle())
     }
 
     var body: some View {
         Group {
             if let url = photoURL {
-                AsyncImage(url: url) { phase in
-                    if let image = phase.image {
-                        image.resizable().scaledToFill()
-                    } else {
-                        fallback
-                    }
-                }
+                // Einmal geladen, steht das Gesicht danach sofort da. Der Lader des Systems gab beim Scrollen oft auf, dann standen in der
+                // Chat-Liste nur Buchstaben, obwohl es ein Foto gibt (Stefan, 26.12.2026, 13:27).
+                SitePicture(url: url, side: size > 110 ? PictureStore.large : PictureStore.face) { fallback }
                 .frame(width: size, height: size)
                 .clipShape(Circle())
             } else {
@@ -443,8 +442,8 @@ struct Avatar: View {
             if isLive {
                 let d = max(8, size * 0.22)
                 let rim = max(1.5, size * 0.045)
-                Circle().fill(Color(light: 0x41556A, dark: 0x587490)).frame(width: d, height: d)
-                    .padding(rim).background(onCard ? Palette.surface : Palette.paper, in: Circle())
+                LiveDot(size: d)
+                    .padding(rim).background { Circle().fill(onCard ? Palette.surface : Palette.paper).padding(rim * 0.2) }
                     .offset(x: size * 0.1464 - d / 2 - rim, y: -(size * 0.1464 - d / 2 - rim))
                     .transition(.scale.combined(with: .opacity))
             }
@@ -1010,13 +1009,13 @@ struct TarifTag: View {
     let tarif: String?
     /// Auf der blauen Karte: weiß auf hellem Glas statt eigener Farbe.
     var onBlue = false
+    static func word(_ tarif: String?) -> String { tarif == "ultra" ? "Ultra" : tarif == "team" ? "Plus" : "Free" }
     var body: some View {
         let ultra = tarif == "ultra", plus = tarif == "team"
-        let tone = ultra ? Color(light: 0x064588, dark: 0x587490) : plus ? Color(light: 0x38495B, dark: 0x5D7A98) : Palette.soft
+        let tone = ultra ? Color(light: 0x064588, dark: 0x3C66A5) : plus ? Color(light: 0x264169, dark: 0x3F6FAE) : Palette.soft
         // „Ultra" trägt die Limette der Website: die eine helle Stelle, sonst bleibt die App ruhig (25.12.2026).
-        // Ultra mit Funken und lebendem Verlauf von Markenblau nach Graublau (Stefan, 26.12.2026, 06:59: „sieht langweilig aus").
+        // Ultra mit lebendem Verlauf, ohne Funken-Zeichen (26.12.2026, 13:33). Früher: lebender Verlauf von Markenblau nach Graublau (Stefan, 26.12.2026, 06:59: „sieht langweilig aus").
         HStack(spacing: 5) {
-            if ultra { Image(systemName: "sparkles").font(.system(size: 11, weight: .bold)) }
             Text(ultra ? "Ultra" : plus ? "Plus" : "Free").font(.pt(14, .heavy))
         }
             .foregroundStyle(ultra || onBlue ? Color.white : tone)
@@ -1027,7 +1026,7 @@ struct TarifTag: View {
                 } else if ultra {
                     TimelineView(.animation(minimumInterval: 1.0 / 20)) { tl in
                         let k = 0.5 + 0.5 * sin(tl.date.timeIntervalSinceReferenceDate * 1.2)
-                        Capsule().fill(LinearGradient(colors: [Color(hex: 0x7AC3FF), Color(hex: 0x5D7A98), Color(hex: 0x1252A5)],
+                        Capsule().fill(LinearGradient(colors: [Color(hex: 0x7AC3FF), Color(hex: 0x3F6FAE), Color(hex: 0x1252A5)],
                                                       startPoint: UnitPoint(x: -0.6 + k, y: 0), endPoint: UnitPoint(x: 0.9 + k, y: 1)))
                     }
                 } else {
@@ -1242,17 +1241,22 @@ private struct SheetNotice: ViewModifier {
 
 extension View {
     /// Ein Aussehen für jedes Fenster von unten: Glas-Griff und runde Ecken.
-    func schiftaSheet() -> some View {
+    func schiftaSheet(veil: Double = 0.84) -> some View {
         // Der Griff hat seinen eigenen Streifen: genug Luft darunter, nichts scrollt durch ihn hindurch.
-        padding(.top, Metrics.gripSpace)
-            .overlay(alignment: .top) {
-                LinearGradient(colors: [Palette.paper.opacity(0.8), Palette.paper.opacity(0)], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 8).padding(.top, Metrics.gripSpace).allowsHitTesting(false)
+        // Der Inhalt selbst läuft nach oben weich aus. Früher lag dort ein heller Streifen, dessen Kante man in jedem Fenster sah
+        // (Stefan, 26.12.2026, 13:14: „siehst du oben diese Kante, mach die raus").
+        mask {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [.black.opacity(0), .black], startPoint: .top, endPoint: .bottom).frame(height: 12)
+                Color.black
             }
+            .ignoresSafeArea()
+        }
+            .padding(.top, Metrics.gripSpace)
             .overlay(alignment: .top) { SheetGrip() }
             .modifier(SheetNotice())
             .environment(\.glassSheet, true)
-            .presentationBackground { WhiteGlass(shape: RoundedRectangle(cornerRadius: Metrics.sheetRadius, style: .continuous)).ignoresSafeArea() }
+            .presentationBackground { WhiteGlass(shape: RoundedRectangle(cornerRadius: Metrics.sheetRadius, style: .continuous), veil: veil).ignoresSafeArea() }
             .presentationDragIndicator(.hidden)
             .presentationCornerRadius(Metrics.sheetRadius)
             .environment(\.barRoom, 0)

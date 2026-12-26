@@ -1,5 +1,6 @@
 "use client";
 
+import Spitze from "@/components/site/Spitze";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
@@ -99,7 +100,7 @@ export default function SiteKi({ more = true }: { more?: boolean }) {
 
         {more && (
           <Link href="/ki" className="site-arrow-link kx-more">
-            {t("site.ki.more")} <span aria-hidden>→</span>
+            {t("site.ki.more")}<Spitze />
           </Link>
         )}
       </div>

@@ -1,14 +1,14 @@
 "use client";
 
 import { useT } from "@/lib/i18n/client";
+import { KONTAKT_MAIL, WHATSAPP_NUMMER } from "@/lib/kontakt";
+
+export { KONTAKT_MAIL, WHATSAPP_NUMMER };
 
 /**
  * Kontakt-Tasten (Website, 13.12.2026): öffnen den Website-Chat
  * („schifta:open-chat", optional direkt im Anliegen) oder die Mail.
  */
-/** WhatsApp-Nummer (nur Ziffern, mit Landesvorwahl) für wa.me. */
-export const WHATSAPP_NUMMER = "491637044875";
-export const KONTAKT_MAIL = "dirnbergerstefan8@gmail.com";
 
 export function openSiteChat(topic?: string) {
   window.dispatchEvent(new CustomEvent("schifta:open-chat", { detail: topic ? { topic } : {} }));

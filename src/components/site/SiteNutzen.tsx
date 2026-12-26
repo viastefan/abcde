@@ -13,13 +13,11 @@ const TABS = [
   { k: "zeit", bild: "sand" },
   { k: "plan", bild: "himmel" },
   { k: "team", bild: "wiese" },
-  { k: "buero", bild: "nacht" },
+  { k: "buero", bild: "himmel" },
 ] as const;
 
-const Stern = () => (
-  <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
-    <path d="M10 2.5v4M10 13.5v4M2.5 10h4M13.5 10h4M4.7 4.7l2.6 2.6M12.7 12.7l2.6 2.6M15.3 4.7l-2.6 2.6M7.3 12.7l-2.6 2.6" />
-  </svg>
+const Haken = () => (
+  <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4.500 10.500l3.700 3.700 7.300-8.200" /></svg>
 );
 
 export default function SiteNutzen() {
@@ -48,7 +46,7 @@ export default function SiteNutzen() {
           ))}
           <ul key={x.k}>
             {["a", "b", "c", "d"].map((p, n) => (
-              <li key={p} style={{ ["--n" as string]: n }}><Stern /><span>{t(`site.nz.${x.k}.${p}`)}</span></li>
+              <li key={p} style={{ ["--n" as string]: n }}><Haken /><span>{t(`site.nz.${x.k}.${p}`)}</span></li>
             ))}
           </ul>
         </div>

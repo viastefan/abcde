@@ -5,7 +5,7 @@ import Image from "next/image";
  * aufgeblasen und beschnitten, sondern stehen als kleines Handy auf einer ruhigen Fläche. Fotos füllen den Rahmen.
  */
 export default function BlogBild({ src, gross = false }: { src: string; gross?: boolean }) {
-  const app = src.startsWith("/screens/");
+  const app = src.startsWith("/screens/") || src.endsWith("-h.jpg") || src.startsWith("/media/mockups/ki");
   return (
     <span className={`bgb ${app ? "is-app" : "is-foto"}${gross ? " is-gross" : ""}`} aria-hidden>
       {app && <i className="bgb-raster" />}

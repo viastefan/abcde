@@ -137,9 +137,9 @@ struct NewsStrip: View {
         switch t {
         case .urgent: return Color(hex: 0xD93A2B)
         // Nur Markentöne (17.12.2026): Blau, Navy, Cyan. Rot bleibt allein dem Dringenden.
-        case .money, .plan: return Color(light: 0x38495B, dark: 0x587490)
-        case .team: return Color(light: 0x064588, dark: 0x587490)
-        case .reward: return Color(light: 0x38495B, dark: 0x5D7A98)
+        case .money, .plan: return Color(light: 0x264169, dark: 0x3C66A5)
+        case .team: return Color(light: 0x064588, dark: 0x3C66A5)
+        case .reward: return Color(light: 0x264169, dark: 0x3F6FAE)
         case .general: return Color(light: 0x0A132A, dark: 0xB3BACC)
         }
     }
@@ -295,7 +295,7 @@ struct PlanNews: View {
             .frame(width: 62, height: 66)
             .background {
                 if gone { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.danger.opacity(0.1)) }
-                else { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)) }
+                else { SiteGlow(name: plan.place).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)) }
             }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {

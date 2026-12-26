@@ -45,7 +45,7 @@ for sel, body, ctx in rules(open(ROOT + "/src/app/styles/light.css", encoding="u
 out.append("  " + HELL + " body { background: #f7f7f7; }")
 # Haarlinie um weiße Karten auf dem Grund, nicht um Karten in Karten und nicht in Fenstern.
 FENSTER = ':is(.sheet-surface, .sheet-surface-paper, [role="dialog"])'
-out.append("  " + HELL + " :is(" + KARTEN + "):not(:is(" + KARTEN + ") *):not(" + FENSTER + " *) { box-shadow: 0 0 0 1px #ebebeb; }")
+out.append("  " + HELL + " :is(" + KARTEN + "):not(:is(" + KARTEN + ") *):not(" + FENSTER + " *) { box-shadow: 0 0 0 1px rgb(0 0 0 / .035); }")
 out.append("}")
 
 # Schrift neutral statt Marine, auf jeder Breite.
@@ -106,7 +106,7 @@ for f in FILES:
             gesehen.add(t); blau.append(t)
 blau += [f'[class~="{k}"]:not(.auth-stage *):not(.site-scope *)' for k in ("bg-ink", "bg-primary")] + [".hub-rail b"]
 def tasten(pfx, einzug=""):
-    out.append(einzug + ",\n".join(einzug + pfx + " " + t for t in blau).lstrip() + " { background-color: #5d7a98 !important; color: #fff !important; }")
+    out.append(einzug + ",\n".join(einzug + pfx + " " + t for t in blau).lstrip() + " { background-color: #3f6fae !important; color: #fff !important; }")
     out.append(einzug + pfx + ' [class~="bg-ink"] :is(.text-white, [class*="text-white/"], .text-paper):not(.auth-stage *):not(.site-scope *) { color: #fff !important; }')
 def schrift(pfx): out.append(pfx + ' :is(.inbox-tab[aria-selected="true"], [class~="bg-primary"] :is(.text-white, [class*="text-white/"])) { color: #fff !important; }')
 schrift(HELL); tasten(HELL)

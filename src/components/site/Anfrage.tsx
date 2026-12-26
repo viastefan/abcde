@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import Logo from "@/components/Logo";
+import { KONTAKT_MAIL, WHATSAPP_NUMMER, openSiteChat } from "@/components/KontaktActions";
 import { useT } from "@/lib/i18n/client";
 import { TEAM_PREIS_EUR_PRO_PERSON, ULTRA_PREIS_EUR_PRO_PERSON } from "@/lib/tarif";
 
@@ -10,6 +12,7 @@ import { TEAM_PREIS_EUR_PRO_PERSON, ULTRA_PREIS_EUR_PRO_PERSON } from "@/lib/tar
  * Felder mit Platzhalter im Feld, der beim Antippen klein nach oben links wandert.
  * Zwei Wege: „passt" (Einstiegsfrage mit Tarif-Empfehlung) und „kontakt" (Anfrage an das Team).
  * Öffnen von überall: window.dispatchEvent(new CustomEvent("stundello:anfrage", { detail: { modus: "passt" } })).
+ * Seit 26.12.2026 bildschirmfüllend auf weißem, fließendem Grund; ersetzt die alte Kontaktseite.
  * Gesendet wird an /api/leads; dort gehen Team-Mail und Bestätigung an den Interessenten über Resend raus.
  */
 export function oeffneAnfrage(modus: "kontakt" | "passt" = "kontakt", thema?: string) {
@@ -57,6 +60,14 @@ const TX: Record<string, Record<Lang, string>> = {
   firma: { de: "Firma (optional)", en: "Company (optional)", pl: "Firma (opcjonalnie)", ru: "Фирма (необязательно)" },
   wie: { de: "Wie erreichen wir dich?", en: "How do we reach you?", pl: "Jak się z Tobą skontaktować?", ru: "Как с вами связаться?" },
   kontakt: { de: "E-Mail oder Telefon", en: "Email or phone", pl: "E-mail lub telefon", ru: "E-mail или телефон" },
+  teamF: { de: "Wie viele arbeiten bei dir im Einsatz?", en: "How many people work in the field?", pl: "Ile osób pracuje u Ciebie w terenie?", ru: "Сколько человек работает у вас на объектах?" },
+  notizF: { de: "Was sollen wir vorher wissen?", en: "What should we know beforehand?", pl: "Co powinniśmy wiedzieć wcześniej?", ru: "Что нам стоит знать заранее?" },
+  notiz: { de: "Deine Nachricht (optional)", en: "Your message (optional)", pl: "Twoja wiadomość (opcjonalnie)", ru: "Ваше сообщение (необязательно)" },
+  skip: { de: "Überspringen", en: "Skip", pl: "Pomiń", ru: "Пропустить" },
+  direkt: { de: "Oder direkt:", en: "Or directly:", pl: "Lub bezpośrednio:", ru: "Или напрямую:" },
+  mail: { de: "E-Mail", en: "Email", pl: "E-mail", ru: "E-mail" },
+  chat: { de: "Chat", en: "Chat", pl: "Czat", ru: "Чат" },
+  wirP: { de: "Stefan und Ramon antworten dir persönlich.", en: "Stefan and Ramon reply to you personally.", pl: "Stefan i Ramon odpowiadają osobiście.", ru: "Стефан и Рамон ответят вам лично." },
   senden: { de: "Absenden", en: "Send", pl: "Wyślij", ru: "Отправить" },
   sendet: { de: "Sendet …", en: "Sending …", pl: "Wysyłanie …", ru: "Отправка …" },
   danke: { de: "Danke. Wir melden uns.", en: "Thanks. We'll get back to you.", pl: "Dziękujemy. Odezwiemy się.", ru: "Спасибо. Мы свяжемся с вами." },
@@ -80,14 +91,16 @@ export function Feld({ label, value, onChange, type = "text", autoFocus, name, a
   );
 }
 
-export default function Anfrage() {
+export default function Anfrage({ seite = false }: { seite?: boolean } = {}) {
   const { lang } = useT();
   const L = (k: string, v?: Record<string, string | number>) => {
     let s = TX[k]?.[lang as Lang] ?? TX[k]?.de ?? k;
     if (v) for (const [a, b] of Object.entries(v)) s = s.replace(`{${a}}`, String(b));
     return s;
   };
-  const [offen, setOffen] = useState(false);
+  const [offen, setOffenRoh] = useState(seite);
+  // Auf der Kontaktseite führt Schließen zur Startseite, sonst klappt das Fenster nur zu.
+  const setOffen = (an: boolean) => { if (!an && seite) window.location.href = "/"; else setOffenRoh(an); };
   const [modus, setModus] = useState<"kontakt" | "passt">("kontakt");
   const [schritt, setSchritt] = useState(0);
   const [team, setTeam] = useState("");
@@ -97,6 +110,7 @@ export default function Anfrage() {
   const [name, setName] = useState("");
   const [firma, setFirma] = useState("");
   const [kontakt, setKontakt] = useState("");
+  const [notiz, setNotiz] = useState("");
   const [status, setStatus] = useState<"" | "sendet" | "ok" | "fehler">("");
   const box = useRef<HTMLDivElement>(null);
 
@@ -109,8 +123,17 @@ export default function Anfrage() {
       setStatus("");
       setOffen(true);
     };
+    // Jeder Link auf /kontakt öffnet das Fenster (Stefan, 26.12.2026: Seite raus, Pop-up rein). Neuer Tab bleibt möglich.
+    const link = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.('a[href="/kontakt"]');
+      if (!a) return;
+      e.preventDefault(); e.stopPropagation();
+      on(new CustomEvent("stundello:anfrage", { detail: { modus: "kontakt" } }));
+    };
     window.addEventListener("stundello:anfrage", on);
-    return () => window.removeEventListener("stundello:anfrage", on);
+    document.addEventListener("click", link, true);
+    return () => { window.removeEventListener("stundello:anfrage", on); document.removeEventListener("click", link, true); };
   }, []);
 
   useEffect(() => {
@@ -130,7 +153,7 @@ export default function Anfrage() {
     return "plus";
   })();
 
-  const schritte = modus === "passt" ? 4 : 3;
+  const schritte = modus === "passt" ? 4 : 5;
   const weiter = () => setSchritt((s) => Math.min(s + 1, schritte));
   const zuKontakt = () => { setModus("kontakt"); setThema("erstgespraech"); setSchritt(1); };
 
@@ -145,7 +168,7 @@ export default function Anfrage() {
         contact: kontakt,
         page: typeof window !== "undefined" ? window.location.pathname : "",
         source: "anfrage-dialog",
-        booking: { ...(firma ? { company: firma } : {}), ...(team ? { team } : {}), ...(needs.length ? { needs } : {}) },
+        booking: { ...(firma ? { company: firma } : {}), ...(team ? { team } : {}), ...(needs.length ? { needs } : {}), ...(notiz.trim() ? { note: notiz.trim() } : {}) },
       }),
     }).catch(() => null);
     if (r && r.ok) { setStatus("ok"); setSchritt(schritte); } else setStatus("fehler");
@@ -173,22 +196,30 @@ export default function Anfrage() {
     );
   } else {
     if (status === "ok") inhalt = (<div className="af-erg"><span className="af-okring" aria-hidden><svg viewBox="0 0 12 12" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg></span><h2>{L("danke")}</h2><p className="af-text">{L("dankeP")}</p><div className="af-acts"><button type="button" className="af-go" onClick={() => setOffen(false)}>{L("schliessen")}</button></div></div>);
-    else if (schritt === 0) inhalt = (<><h2>{L("worum")}</h2><div className="af-ks">{THEMEN.map((x) => <Kachel key={x} on={thema === x} onClick={() => { setThema(x); setTimeout(weiter, 180); }}>{L(`t-${x}`)}</Kachel>)}</div></>);
+    else if (schritt === 0) inhalt = (<><h2>{L("worum")}</h2><div className="af-ks">{THEMEN.map((x) => <Kachel key={x} on={thema === x} onClick={() => { setThema(x); setTimeout(weiter, 180); }}>{L(`t-${x}`)}</Kachel>)}</div>
+      <p className="af-direkt"><span>{L("direkt")}</span><a href={`https://wa.me/${WHATSAPP_NUMMER}`} target="_blank" rel="noopener noreferrer">WhatsApp</a><a href={`mailto:${KONTAKT_MAIL}`}>{L("mail")}</a><button type="button" onClick={() => { setOffenRoh(false); openSiteChat(); }}>{L("chat")}</button></p></>);
     else if (schritt === 1) inhalt = (<form onSubmit={(e) => { e.preventDefault(); if (name.trim()) weiter(); }}><h2>{L("wer")}</h2><div className="af-felder"><Feld label={L("name")} value={name} onChange={setName} autoFocus name="name" autoComplete="name" /><Feld label={L("firma")} value={firma} onChange={setFirma} name="organization" autoComplete="organization" /></div><div className="af-acts"><button type="submit" className="af-go" disabled={!name.trim()}>{L("weiter")}</button></div></form>);
+    else if (schritt === 2) inhalt = (<><h2>{L("teamF")}</h2><div className="af-ks">{TEAM.map((x) => <Kachel key={x} on={team === x} onClick={() => { setTeam(x); setTimeout(weiter, 180); }}>{x}</Kachel>)}</div><div className="af-acts"><button type="button" className="af-zweit" onClick={weiter}>{L("skip")}</button></div></>);
+    else if (schritt === 3) inhalt = (<form onSubmit={(e) => { e.preventDefault(); weiter(); }}><h2>{L("notizF")}</h2><div className="af-felder"><div className={`af-feld${notiz ? " is-voll" : ""}`}><textarea id="af-notiz" rows={4} maxLength={1200} autoFocus placeholder={L("notiz")} aria-label={L("notiz")} value={notiz} onChange={(e) => setNotiz(e.target.value)} /></div></div><div className="af-acts"><button type="submit" className="af-go">{notiz.trim() ? L("weiter") : L("skip")}</button></div></form>);
     else inhalt = (<form onSubmit={(e) => { e.preventDefault(); if (kontakt.trim()) senden(); }}><h2>{L("wie")}</h2><div className="af-felder"><Feld label={L("kontakt")} value={kontakt} onChange={setKontakt} autoFocus name="contact" autoComplete="email" /></div>{status === "fehler" && <p className="af-err">{L("fehler")}</p>}<div className="af-acts"><button type="submit" className="af-go" disabled={!kontakt.trim() || status === "sendet"}>{status === "sendet" ? L("sendet") : L("senden")}</button></div></form>);
   }
 
   const fortschritt = Math.min(1, (schritt + (status === "ok" ? 1 : 0)) / schritte);
   return (
-    <div className="af" role="dialog" aria-modal="true" aria-label={modus === "passt" ? L("passtH") : L("kontaktH")} onClick={() => setOffen(false)}>
+    <div className="af af-voll" role="dialog" aria-modal="true" aria-label={modus === "passt" ? L("passtH") : L("kontaktH")}>
+      <span className="af-fluss" aria-hidden><i /><i /><i /></span>
       <div ref={box} className="af-box" onClick={(e) => e.stopPropagation()}>
         <div className="af-kopf">
           <span className="af-bar" aria-hidden><i style={{ transform: `scaleX(${Math.max(0.06, fortschritt)})` }} /></span>
-          <span className="af-titel">{modus === "passt" ? L("passtH") : L("kontaktH")}</span>
+          <span className="af-titel"><Logo size={24} /></span>
           {schritt > 0 && status !== "ok" && <button type="button" className="af-ico" aria-label={L("zurueck")} onClick={() => setSchritt(schritt - 1)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg></button>}
           <button type="button" className="af-ico" aria-label={L("schliessen")} onClick={() => setOffen(false)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         </div>
-        <div className="af-in" key={`${modus}-${schritt}-${status}`}>{inhalt}</div>
+        <div className="af-in" key={`${modus}-${schritt}-${status}`}>
+          {status !== "ok" && !(modus === "passt" && schritt === 3) && <p className="af-nr">{schritt + 1} / {modus === "passt" ? 3 : 5}</p>}
+          {inhalt}
+        </div>
+        <p className="af-wir">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/images/stefan-480w.webp" alt="Stefan" width={28} height={28} />{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/images/ramon-960w.webp" alt="Ramon" width={28} height={28} /><span>{L("wirP")}</span></p>
       </div>
     </div>
   );

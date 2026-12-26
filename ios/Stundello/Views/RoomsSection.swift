@@ -27,7 +27,7 @@ struct RoomSheetResponse: Decodable {
 enum RoomPriority {
     /// Eine Reihe statt bunter Farben (Stefan, 26.12.2026, 10:14: „Prioritäten-Farben besser setzen"): warm heißt zuerst, dann das
     /// Graublau der Marke, danach immer ruhiger. Rot bleibt Fehlern und Löschen vorbehalten. Gleich in Web (rooms-data.ts) und Android.
-    static let colors: [UInt32] = [0xBE4B2A, 0xC87A1E, 0x5D7A98, 0x8DA3BA, 0xB3C1CF, 0xCFD4DA]
+    static let colors: [UInt32] = [0xBE4B2A, 0xC87A1E, 0x3F6FAE, 0x789BCF, 0xA4BBDE, 0xCFD4DA]
     /// Auf den hellen Stufen steht der Buchstabe in Tinte.
     static func glyph(_ i: Int) -> Color { i < 3 ? .white : Color(hex: 0x0A132A) }
     static func hex(_ i: Int) -> UInt32 { colors[min(i, 5)] }
@@ -138,7 +138,7 @@ struct RoomsHow: View {
                 VStack(alignment: .leading, spacing: 18) {
                     step(1, T("Durch das Objekt gehen"), T("Du gehst einmal durch und machst Fotos, Nello schlägt die Räume vor. Du kannst sie auch eintippen."))
                     step(2, T("Reihenfolge festlegen"), T("Zieh die Räume in die richtige Reihenfolge. Oben steht A, damit fängt dein Team an."))
-                    step(3, T("Dein Team sieht es"), T("Auf „Heute“ steht unter „Zuerst dran“, welcher Raum zuerst kommt. Du kannst das jeden Abend ändern."))
+                    step(3, T("Dein Team sieht es"), T("Auf „Heute“ steht, welcher Raum zuerst kommt. Du kannst das jeden Abend ändern."))
                 }
                 VStack(alignment: .leading, spacing: 12) {
                     Text(T("So sieht es aus")).sectionHead()
@@ -786,40 +786,40 @@ struct RoomChips: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
             if !list.isEmpty {
-                Button { Haptics.tap(); open = true } label: {
-                    HStack(spacing: 3) {
-                        Text(T("Zuerst dran")).font(.pt(14, .bold)).foregroundStyle(Palette.soft).lineLimit(1)
-                        Spacer(minLength: 8)
-                        Text(T("Alle %@ Räume", "\(total)")).font(.pt(14, .bold)).foregroundStyle(Palette.soft).lineLimit(1)
-                        Image(systemName: "chevron.right").font(.mark(11, .heavy)).foregroundStyle(Palette.soft)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(list) { r in
-                            Button { Haptics.tap(); open = true } label: {
-                                HStack(spacing: 8) {
-                                    PrioTag(index: r.index, size: 26)
-                                    Text(r.name).font(.pt(14, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
-                                }
-                                .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
-                                .background(Palette.fill, in: Capsule())
-                            }
-                            .buttonStyle(PressStyle())
-                        }
-                    }
-                    .padding(.horizontal, 24)
-                }
-                // Läuft bis an den Rand der Karte, sonst ist die erste oder letzte Marke mitten im Zeichen abgeschnitten (26.12.2026, 10:14).
-                .padding(.horizontal, -24)
+                // Nur noch die Marken selbst (Stefan, 26.12.2026, 12:48: „Zuerst dran raus, Alle 5 Räume raus"); ein Tipp öffnet alle Räume.
+                // Nur ganze Marken innerhalb der Karte, der Rest steht als Zahl dahinter: rechts lief die Reihe über den Rand (Stefan, 26.12.2026, 15:23).
+                ViewThatFits(in: .horizontal) { line(3); line(2); line(1) }
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .task(id: "\(site)|\(state.livePulse)") { await load() }
         .sheet(isPresented: $open, onDismiss: { Task { await load() } }) {
             ScrollView { RoomsSection(site: site).padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32) }
                 .sheetGround().presentationDetents(Metrics.tall).schiftaSheet()
+        }
+    }
+
+    private func line(_ count: Int) -> some View {
+        let shown = Array(list.prefix(count)), rest = total - shown.count
+        return HStack(spacing: 8) {
+            ForEach(shown) { r in
+                Button { Haptics.tap(); open = true } label: {
+                    HStack(spacing: 8) {
+                        PrioTag(index: r.index, size: 26)
+                        Text(r.name).font(.pt(14, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
+                    }
+                    .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
+                    .background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+            }
+            if rest > 0 {
+                Button { Haptics.tap(); open = true } label: {
+                    Text("+\(rest)").font(.pt(14, .bold)).monospacedDigit().foregroundStyle(Palette.soft).fixedSize()
+                        .padding(.horizontal, 13).frame(height: 38).background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle()).accessibilityLabel(T("Alle Räume"))
+            }
         }
     }
 
@@ -850,7 +850,6 @@ struct RoomsTodayStrip: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if !list.isEmpty {
-                Text(T("Zuerst dran")).font(.pt(15, .bold)).foregroundStyle(Palette.soft)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(list) { p in

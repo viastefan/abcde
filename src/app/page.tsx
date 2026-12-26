@@ -79,9 +79,12 @@ export default function Home() {
         <SiteNav infoBar />
         <ScrollFx />
 
+        <div className="hero-mit-rauch">
+        <span className="hero-rauch" aria-hidden><i /><i /></span>
         <HeroGrow>
           <HeroStory />
         </HeroGrow>
+        </div>
         <HeroBuehne />
         <div className="welt-kasten"><HeroWelt /></div>
 

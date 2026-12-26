@@ -140,12 +140,9 @@ struct HomeView: View {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(T("Schnellzugriff")).sectionHead()
                             QuickAccessStrip(isLead: isLead, asList: true).padding(.top, Metrics.headingGap)
-                            if isLead { DayWagesCard(home: true) }
+                            if isLead { DayWagesCard(home: true, team: overview) }
                         }
                     }
-                    // Erst, wenn gerade jemand arbeitet.
-                    if isLead && overview.contains(where: { $0.active != nil }) { TeamCard(members: overview) }
-
                     HomeObjectsSection()
 
                     if !isLead, let briefSite = briefingSite {
@@ -504,66 +501,6 @@ struct TasksCard: View {
     }
 }
 
-// MARK: - Team live (Leitung)
-
-struct TeamCard: View {
-    let members: [OverviewMember]
-    @State private var appeared = false
-    private var live: [OverviewMember] { members.filter { $0.active != nil } }
-
-    var body: some View {
-        NavigationLink {
-            LiveView(embedded: true)
-        } label: {
-            // Überschrift steht draußen wie bei „Aufgaben"; im Container nur die Leute.
-            VStack(alignment: .leading, spacing: Metrics.headingGap) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(T("Team"))
-                        .font(.pt(28, .heavy)).tracking(-0.7)
-                        .foregroundStyle(Palette.ink)
-                    Spacer()
-                    HStack(spacing: 6) {
-                        StatusDot(color: live.isEmpty ? Palette.faint : Palette.live, size: 8)
-                        Text(live.isEmpty ? T("Niemand live") : T("%d von %d live", live.count, members.count))
-                            .font(.pt(14, .bold))
-                            .foregroundStyle(live.isEmpty ? Palette.soft : Palette.live)
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background((live.isEmpty ? Palette.fill : Palette.live.opacity(0.12)), in: Capsule())
-                }
-                Card(padding: 16) {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 14) {
-                            ForEach(Array(members.sorted { ($0.active != nil ? 0 : 1) < ($1.active != nil ? 0 : 1) }.enumerated()), id: \.element.id) { i, m in
-                                VStack(spacing: 6) {
-                                    Avatar(name: m.displayName, size: 54, email: m.email)
-                                        .overlay(Circle().strokeBorder(m.active != nil ? Palette.live : .clear, lineWidth: 2.5).padding(-3))
-                                    Text(m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName)
-                                        .font(.pt(14, .semibold))
-                                        .foregroundStyle(Palette.soft)
-                                        .lineLimit(1)
-                                        .opacity(appeared ? 1 : 0)
-                                }
-                                .frame(width: 66)
-                                // Wie auf der Website: erst alle gestapelt links, dann fahren sie nacheinander auseinander.
-                                .offset(x: appeared ? 0 : -CGFloat(i) * 80, y: appeared ? 0 : 6)
-                                .scaleEffect(appeared ? 1 : 0.55)
-                                .opacity(appeared ? 1 : 0)
-                                .animation(.spring(response: 0.55, dampingFraction: 0.72).delay(Double(i) * 0.07), value: appeared)
-                            }
-                        }
-                        .padding(.vertical, 4)
-                    }
-                }
-            }
-        }
-        .buttonStyle(PressStyle())
-        .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { appeared = true } }
-        .onDisappear { appeared = false }
-    }
-}
-
 // MARK: - Schicht-Karte
 
 /// Die Linie um die laufende Schicht: ein Verlauf im Blau der Marke wandert langsam rundherum. In der Pause steht er still und blass.
@@ -578,7 +515,7 @@ struct LiveEdge: View {
             let d = hypot(g.size.width, g.size.height)
             TimelineView(.animation(minimumInterval: 1 / 30, paused: still || paused)) { tl in
                 AngularGradient(stops: [
-                    .init(color: Color(hex: 0x9DC4E8), location: 0), .init(color: Color(hex: 0x5D7A98), location: 0.22),
+                    .init(color: Color(hex: 0x9DC4E8), location: 0), .init(color: Color(hex: 0x3F6FAE), location: 0.22),
                     .init(color: Color(hex: 0x2C4A6E), location: 0.42), .init(color: Color(hex: 0x7AA9DC), location: 0.6),
                     .init(color: Color(hex: 0xC9DDF0), location: 0.8), .init(color: Color(hex: 0x9DC4E8), location: 1),
                 ], center: .center)
@@ -643,7 +580,8 @@ struct ShiftCard: View {
         // plus der Schein in der Ecke, dezent genug, dass dunkle Schrift überall gut lesbar bleibt.
         // 25.12.2026, 18:06 (Stefan: „der erste Container gefällt mir gar nicht mit den Farben"): keine Tönung mehr.
         // Läuft die Schicht, wandert ein ruhiger Verlauf als Linie um die Karte (Stefan, 26.12.2026, 11:05).
-        return shape.fill(inset ? Palette.lift : Palette.surface)
+        // Im Behälter nie eine zweite Fläche: im Dunkeln stand hier ein Kasten im Kasten (Stefan, 26.12.2026, 15:23).
+        return shape.fill(inset ? Color.clear : Palette.surface)
             .overlay { if live { LiveEdge(radius: Metrics.cardRadius, paused: paused).transition(.opacity) } }
     }
 
@@ -660,10 +598,7 @@ struct ShiftCard: View {
             if let shift {
                 clock(shift).transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .topLeading)))
             } else {
-                if let e = upcoming {
-                    nextWhen(e).transition(.opacity)
-                    startsSoon(e)
-                }
+                if let e = upcoming { nextWhen(e).transition(.opacity) }
                 // Was zuerst dran ist, steht direkt bei der Schicht: Räume dieses Objekts nach Priorität.
                 if !place.isEmpty, fresh == nil, !state.isFree { RoomChips(site: place).transition(.opacity) }
                 if let fresh { SiteSetupRows(site: fresh, invitations: invitations) }
@@ -707,7 +642,7 @@ struct ShiftCard: View {
             VStack(alignment: .leading, spacing: 1) {
                 if let shift {
                     HStack(spacing: 7) {
-                        if shift.isPaused { Image(systemName: "pause.fill").font(.mark(11, .bold)) } else { LiveBars(color: Palette.link, height: 12) }
+                        if shift.isPaused { Image(systemName: "pause.fill").font(.mark(11, .bold)) } else { LiveBars(color: Palette.on, height: 12) }
                         Text(shift.isPaused ? T("Pause") : T("Seit %@ Uhr", Fmt.time(iso: shift.startAt))).lineLimit(1).contentTransition(.opacity)
                     }
                     .font(.pt(15, .medium)).foregroundStyle(Palette.link).transition(.opacity)
@@ -856,38 +791,6 @@ struct ShiftCard: View {
         return selectedSite
     }
 
-    /// Zählt sekundengenau bis zum Beginn herunter (Stefan, 26.12.2026, 11:18), nur heute und nur, solange er noch bevorsteht.
-    /// Darunter läuft eine feine Linie mit, die sich in den letzten zwei Stunden füllt.
-    @ViewBuilder private func startsSoon(_ e: ScheduleEntry) -> some View {
-        if e.date == Fmt.dayKey(Date()), let start = ShiftCard.minutes(e.startTime), ShiftCard.soon(start, Date()) {
-            TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                let at = Calendar.current.startOfDay(for: ctx.date).addingTimeInterval(Double(start) * 60)
-                let left = at.timeIntervalSince(ctx.date)
-                if ShiftCard.soon(start, ctx.date) {
-                    HStack(spacing: 8) {
-                        Text(left <= 0 ? T("Beginnt jetzt") : T("Beginnt in")).font(.pt(15, .medium)).lineLimit(1)
-                        Spacer(minLength: 6)
-                        if left > 0 {
-                            Text(ShiftCard.countdown(left)).font(.pt(20, .heavy)).tracking(-0.3).monospacedDigit().lineLimit(1)
-                                .contentTransition(.numericText(countsDown: true)).animation(.snappy(duration: 0.3), value: Int(left))
-                        }
-                    }
-                    .foregroundStyle(Palette.link)
-                    .padding(.horizontal, 16).frame(minHeight: 48)
-                    .background(alignment: .bottomLeading) {
-                        GeometryReader { g in
-                            Capsule().fill(Palette.link.opacity(0.75)).frame(width: max(0, (g.size.width - 32) * min(1, max(0, 1 - left / 7200))), height: 2.5)
-                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading).padding(.horizontal, 16)
-                        }
-                    }
-                    .background(Palette.link.opacity(0.10), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(left <= 0 ? T("Beginnt jetzt") : T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up))))))
-                }
-            }
-        }
-    }
     /// 4845 s → „1:20:45", unter einer Stunde „20:45".
     static func countdown(_ s: TimeInterval) -> String {
         let n = max(0, Int(s.rounded(.up)))
@@ -916,19 +819,14 @@ struct ShiftCard: View {
         return h > 0 ? T("%@ Std.", "\(h)") : T("%@ Min.", "\(r)")
     }
 
-    /// Wann die nächste Schicht ist (Stefan, 26.12.2026: „Schicht und Zeit besser darstellen"): die Uhrzeit groß und
-    /// ganz ausgeschrieben in einer eigenen Zeile, darunter der Tag mit „Heute" oder „Morgen". Vorher stand beides in
-    /// einer Zeile neben dem Bild und wurde abgeschnitten („08:00 – 1…").
+    /// Beginn und Ende stehen sich gegenüber, dazwischen der Weg von einem zum anderen (Stefan, 26.12.2026, 13:12: „muss besser werden").
+    /// Auf dem Weg steht, was gerade zählt: die Dauer, vor dem Beginn der Countdown, und danach, wie lange er her ist.
     @ViewBuilder private func nextWhen(_ e: ScheduleEntry) -> some View {
-        // Der Tag steht schon klein über dem Objekt.
-        VStack(alignment: .leading, spacing: 2) {
-            if !e.timeRange.isEmpty {
-                Text(T("%@ Uhr", e.timeRange))
-                    .font(.pt(20, .bold)).tracking(-0.3).monospacedDigit()
-                    .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
-            }
+        if let a = ShiftCard.minutes(e.startTime), let b = ShiftCard.minutes(e.endTime), a != b {
+            ShiftSpan(from: e.startTime ?? "", to: e.endTime ?? "", start: a, length: b > a ? b - a : b - a + 1440, today: e.date == Fmt.dayKey(Date()))
+        } else if !e.timeRange.isEmpty {
+            Text(T("%@ Uhr", e.timeRange)).font(.pt(22, .bold)).tracking(-0.4).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func nextChip(_ e: ScheduleEntry) -> String {
@@ -958,6 +856,63 @@ struct ShiftCard: View {
         .padding(.horizontal, 14).padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.ink.opacity(0.07), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+}
+
+/// Von wann bis wann: links der Beginn, rechts das Ende, dazwischen eine Linie mit Dauer oder Countdown. Sie füllt sich in den letzten zwei
+/// Stunden vor dem Beginn; ist er vorbei, wandert der Punkt mit der Uhrzeit weiter bis zum geplanten Ende.
+struct ShiftSpan: View {
+    let from: String
+    let to: String
+    /// Beginn in Minuten seit Mitternacht.
+    let start: Int
+    let length: Int
+    let today: Bool
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+            let at = Calendar.current.startOfDay(for: ctx.date).addingTimeInterval(Double(start) * 60)
+            let left = at.timeIntervalSince(ctx.date), past = -left / 60
+            let soon = today && left > 0 && left <= 12 * 3600
+            let late = today && past >= 1 && past < Double(length)
+            let part = soon ? 1 - left / 7200 : late ? past / Double(max(1, length)) : 0
+            HStack(spacing: 14) {
+                time(from)
+                VStack(spacing: 6) {
+                    Group {
+                        if soon { Text(T("in %@", ShiftCard.countdown(left))).fontWeight(.semibold).foregroundStyle(Palette.link).contentTransition(.numericText(countsDown: true)).animation(.snappy(duration: 0.3), value: Int(left)) }
+                        else if late { Text(T("vor %@", ShiftCard.brief(Int(past)))).fontWeight(.semibold).foregroundStyle(Palette.link) }
+                        else { Text(ShiftCard.brief(length)).foregroundStyle(Palette.soft) }
+                    }
+                    .font(.pt(14, .medium)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.85)
+                    way(min(1, max(0, part)), late: late)
+                }
+                time(to)
+            }
+            .padding(.horizontal, 16).padding(.top, 11).padding(.bottom, 14)
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel([T("%@ Uhr", from + " – " + to), soon ? T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up))))) : ShiftCard.span(length)].joined(separator: ", "))
+        }
+    }
+
+    private func time(_ t: String) -> some View {
+        Text(t).font(.pt(25, .heavy)).tracking(-0.7).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+    }
+
+    private func way(_ part: Double, late: Bool) -> some View {
+        GeometryReader { g in
+            let w = g.size.width
+            ZStack(alignment: .leading) {
+                Capsule().fill(Palette.ink.opacity(0.10)).frame(height: 3)
+                if part > 0 { Capsule().fill(Palette.link).frame(width: max(3, w * part), height: 3) }
+                Circle().fill(part > 0 ? Palette.link : Palette.faint).frame(width: 7, height: 7)
+                Circle().fill(Palette.faint.opacity(0.6)).frame(width: 7, height: 7).offset(x: w - 7)
+                if late { Circle().fill(Palette.link).frame(width: 11, height: 11).offset(x: min(w - 11, max(0, w * part - 5.5))) }
+            }
+            .frame(maxHeight: .infinity)
+        }
+        .frame(height: 11)
     }
 }
 

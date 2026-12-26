@@ -82,7 +82,7 @@ export default function DocsSearch({ index }: { index: DocsIndexItem[] }) {
 
   const hits = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-    if (!words.length) return index.slice(0, 8);
+    if (!words.length) return index.slice(0, 6);
     return index
       .map((p) => {
         const t = p.title.toLowerCase();
@@ -95,7 +95,7 @@ export default function DocsSearch({ index }: { index: DocsIndexItem[] }) {
       .filter((x): x is { p: DocsIndexItem; score: number } => !!x)
       .sort((a, b) => b.score - a.score)
       .map((x) => x.p)
-      .slice(0, 8);
+      .slice(0, 7);
   }, [q, index]);
 
   if (!open) return null;
@@ -116,6 +116,7 @@ export default function DocsSearch({ index }: { index: DocsIndexItem[] }) {
           />
           <button type="button" className="dh-sx-x" onClick={() => setOpen(false)}>esc</button>
         </div>
+        {!q.trim() && <p className="dh-sx-h">Oft gesucht</p>}
         <ul className="dh-sx-list">
           {hits.length === 0 && <li className="dh-sx-none">Nichts gefunden. Frag uns direkt, wir antworten persönlich.</li>}
           {hits.map((h, i) => (
@@ -123,7 +124,6 @@ export default function DocsSearch({ index }: { index: DocsIndexItem[] }) {
               <Link href={`/docs/${h.slug}`} onClick={() => setOpen(false)} onMouseEnter={() => setSel(i)} className={`dh-sx-a${i === sel ? " is-on" : ""}`}>
                 <b>{h.title}</b>
                 <small>{h.group}</small>
-                <span>{h.intro}</span>
               </Link>
             </li>
           ))}

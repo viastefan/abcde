@@ -1,8 +1,10 @@
 "use client";
 
+import Spitze from "@/components/site/Spitze";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AvenHoeren from "./AvenHoeren";
+import KiTagBild from "./KiTagBild";
 import Iris from "@/components/Iris";
 import { useT } from "@/lib/i18n/client";
 import { splitLead } from "@/lib/splitLead";
@@ -54,6 +56,7 @@ export function KiKopf() {
   const worte = satz.split(" ");
   return (
     <section className="kx kx-kopf kx-kopf-neu">
+      <span className="hero-rauch" aria-hidden><i /><i /></span>
       <AvenHoeren kopf onLauf={lauf} />
       <h1 className={`kx-hallo${spricht ? " is-spricht" : ""}`}>
         <span className={`kx-hallo-w${weg && !spricht ? " is-weg" : ""}`} key={spricht ? hoer.z : i} aria-live="polite">
@@ -150,6 +153,7 @@ export function KiTag() {
                 <p className="kt-p">{m.p}</p>
                 <div className="kt-chat">
                   <div className="kt-b"><b>{d.du}</b><p>{m.du}</p></div>
+                  <KiTagBild n={i} lang={lang} />
                   <div className="kt-b kt-b-aven">
                     <b><span aria-hidden><Iris state="idle" size={18} tone="blau" /></span>Nello</b>
                     <p>{m.aven}</p>
@@ -291,7 +295,7 @@ export function KiTarife({ preise }: { preise: { free: string; team: string; ult
         ))}
       </div>
       <div className="kx-tf-link">
-        <Link href="/preise" className="site-arrow-link">{t("site.kx.tf.all")} <span aria-hidden>→</span></Link>
+        <Link href="/preise" className="site-arrow-link">{t("site.kx.tf.all")}<Spitze /></Link>
       </div>
     </section>
   );

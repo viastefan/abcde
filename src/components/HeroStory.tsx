@@ -1,5 +1,6 @@
 "use client";
 
+import Spitze from "@/components/site/Spitze";
 import HeroDownload from "./HeroDownload";
 import HeroCards from "./HeroCards";
 import { useEffect, type ReactNode } from "react";
@@ -37,8 +38,8 @@ function Uhr3D() {
   return (
     <svg className="hbd-uhr" viewBox="3 2 58 58" aria-hidden>
       <defs>
-        <radialGradient id="hbR" cx=".34" cy=".26" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset=".55" stopColor="#5e7b99" /><stop offset="1" stopColor="#5d7a98" /></radialGradient>
-        <linearGradient id="hbB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#5d7a98" /><stop offset=".5" stopColor="#2e4561" /><stop offset="1" stopColor="#0a132a" /></linearGradient>
+        <radialGradient id="hbR" cx=".34" cy=".26" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset=".55" stopColor="#3f6fae" /><stop offset="1" stopColor="#3f6fae" /></radialGradient>
+        <linearGradient id="hbB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3f6fae" /><stop offset=".5" stopColor="#253f66" /><stop offset="1" stopColor="#0a132a" /></linearGradient>
         <radialGradient id="hbD" cx=".4" cy=".3" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#fcfbf9" /></radialGradient>
       </defs>
       <circle cx="32" cy="31" r="28" fill="url(#hbB)" />
@@ -121,7 +122,7 @@ export default function HeroStory() {
               <Link href="/demo-start" prefetch className="hero-ap-btn is-dark">{t("site.hero.try")}</Link>
               <HeroDownload className="hero-ap-btn" />
             </div>
-            <Link href="/ablauf" prefetch className="site-arrow-link hero-more">{t("site.hero.more")} <span aria-hidden>→</span></Link>
+            <Link href="/ablauf" prefetch className="site-arrow-link hero-more">{t("site.hero.more")}<Spitze /></Link>
           </>
         }
       />

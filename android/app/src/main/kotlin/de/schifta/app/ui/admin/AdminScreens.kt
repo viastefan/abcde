@@ -145,7 +145,7 @@ private fun OverviewRow(m: OverviewMember, news: Boolean = false, onClick: (() -
                 if (active != null) {
                     val paused = active.status == "paused"
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        StatusDot(if (paused) c.pause else c.live)
+                        if (paused) StatusDot(c.pause) else de.schifta.app.ui.theme.LiveDot(size = 10.dp)
                         Spacer(Modifier.width(8.dp))
                         Text(
                             if (paused) {

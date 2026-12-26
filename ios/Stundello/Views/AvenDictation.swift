@@ -249,9 +249,11 @@ struct AvenTalkBox<Lead: View>: View {
     private var listening: some View {
         VStack(spacing: 14) {
             Button { withAnimation(.schifta) { talk.stop() } } label: {
-                AvenIris(size: 112, mood: .speaking, level: talk.level).allowsHitTesting(false)
-                    .scaleEffect(1 + 0.12 * talk.level).animation(.easeOut(duration: 0.12), value: talk.level)
-                    .frame(width: 150, height: 136).contentShape(Rectangle())
+                ZStack {
+                    VoiceCloud(size: 124, level: talk.level)
+                    AvenIris(size: 78, mood: .speaking, level: talk.level).environment(\.colorScheme, .dark).allowsHitTesting(false)
+                }
+                .frame(width: 156, height: 146).contentShape(Rectangle())
             }
             .buttonStyle(.plain).accessibilityLabel(T("Zuhören beenden"))
             if empty {
