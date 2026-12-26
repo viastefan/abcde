@@ -19,7 +19,7 @@ struct RootView: View {
         Group {
             switch state.phase {
             case .launching:
-                Color(hex: LaunchView.systemDark ? 0x070D1D : 0xFFFFFF).ignoresSafeArea()
+                Color(hex: LaunchView.systemDark ? 0x03060F : 0xFFFFFF).ignoresSafeArea()
             case .signedOut:
                 WelcomeView()
             case .signedIn:
@@ -92,7 +92,7 @@ struct GlowingMark: View {
                         let w = Double(size.width), h = Double(size.height)
                         let blobs: [(UInt32, Double, Double, Double, Double, Double, Double)] = [
                             (0x1252A5, dark ? 0.0 : 0.60, 0.30, 0.72, 0.62, 1.5, 0.0),
-                            (0x84C8FF, 0.85, 0.66, 0.30, 0.58, 1.9, 2.1),
+                            (0x84C8FF, dark ? 0.22 : 0.85, 0.66, 0.30, 0.58, 1.9, 2.1),
                             (dark ? 0xFFFFFF : 0xF7F0E6, 0.90, 0.50, 0.50, 0.40, 2.4, 4.0),
                         ]
                         for b in blobs {
@@ -133,7 +133,7 @@ struct LaunchView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
                 // Genau das Bild des Standbilds: hell weiß mit blauem S, dunkel Schwarzblau mit weißem S.
-                Color(hex: Self.systemDark ? 0x070D1D : 0xFFFFFF).ignoresSafeArea().opacity(leaveAt == nil ? 1 : 0)
+                Color(hex: Self.systemDark ? 0x03060F : 0xFFFFFF).ignoresSafeArea().opacity(leaveAt == nil ? 1 : 0)
             }
             .ignoresSafeArea()
             .overlay(alignment: .bottom) {
